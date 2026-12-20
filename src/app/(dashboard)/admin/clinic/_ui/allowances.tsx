@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { ListFinder, useListFind } from "@/components/admin/list-finder";
+import { StudentLink } from "@/components/admin/student-link";
 import type { Res } from "@/components/clinic/result";
 import { byName, type FindChip } from "@/lib/admin/find";
 import type { ClinicAllowanceBody, ClinicAllowanceRow, ClinicAllowances } from "@/lib/clinic/types";
@@ -68,7 +69,7 @@ export function Allowances({
       return;
     }
     setBusy(true);
-    const x = await save(bulkBody(data.cohortId, picked, mode, v, note)).catch(() => ({ ok: false as const, error: "Could not reach the server." }));
+    const x = await save(bulkBody(data.cohortId, picked, mode, v, note)).catch(() => ({ ok: false as const, error: "Could not reach the server. Check your internet, then try again." }));
     setBusy(false);
     if (!x.ok) return setMsg({ ok: false, text: x.error });
     setMsg({ ok: true, text: `Changed for ${x.data.changed} ${x.data.changed === 1 ? "student" : "students"}.` });
@@ -164,7 +165,7 @@ function AllowanceTr({ r, cohortId, canWrite, openFirst = false, picked, onPick,
     const x = Number(v);
     if (!Number.isInteger(x) || x < 0) return setErr("Type a whole number.");
     setBusy(true);
-    const res = await save({ cohortId, userIds: [r.userId], set: x, ...(note.trim() ? { note: note.trim() } : {}) }).catch(() => ({ ok: false as const, error: "Could not reach the server." }));
+    const res = await save({ cohortId, userIds: [r.userId], set: x, ...(note.trim() ? { note: note.trim() } : {}) }).catch(() => ({ ok: false as const, error: "Could not reach the server. Check your internet, then try again." }));
     setBusy(false);
     if (!res.ok) return setErr(res.error);
     setEdit(false);
@@ -180,7 +181,7 @@ function AllowanceTr({ r, cohortId, canWrite, openFirst = false, picked, onPick,
           </td>
         ) : null}
         <td className={table.td}>
-          <span className="font-semibold [overflow-wrap:anywhere]">{r.name ?? "Student"}</span>
+          <StudentLink userId={r.userId} cohort={cohortId}>{r.name ?? "Student"}</StudentLink>
           {r.roll ? <span className="ml-2 text-muted-foreground">{r.roll}</span> : null}
           {r.log.length ? (
             <details className="mt-1">

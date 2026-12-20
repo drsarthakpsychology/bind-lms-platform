@@ -120,6 +120,17 @@ describe("leave queue", () => {
       { id: "r1", userId: "u1", cohortId: "c1", kind: "leave", sessions: [{ id: "s", date: "2026-11-21", start: "10:00", title: "Saturday class" }], leaveAt: null, reason: "Family", status: "pending", overLimit: true, cost: 1, decidedAt: null, decisionNote: null, createdAt: "x", name: "Zoya Qureshi", roll: null, balance: { allowance: 5, used: 5, pending: 1, left: 0 }, overLimitNow: true },
     ],
   };
+  it("a long queue gets a finder; a short one stays plain", () => {
+    const many: ClinicLeaveQueue = { v: 1, requests: Array.from({ length: 9 }, (_, i) => ({ ...q.requests[0], id: `r${i}`, name: i === 4 ? "Asha Rao" : `Student ${i}`, overLimit: i === 4, overLimitNow: i === 4, kind: i === 2 ? ("early" as const) : ("leave" as const) })) };
+    const { unmount } = render(<LeaveQueue data={q} decide={vi.fn()} canWrite={false} />);
+    expect(screen.queryByRole("textbox", { name: "Find a student" })).toBeNull();
+    unmount();
+    render(<LeaveQueue data={many} decide={vi.fn()} canWrite={false} />);
+    expect(screen.getByRole("button", { name: "Over the limit 1" })).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", { name: "Find a student" }), { target: { value: "ash" } });
+    expect(screen.getByRole("status").textContent).toBe("1 of 9");
+    expect(screen.getByRole("link", { name: "Asha Rao" }).getAttribute("href")).toBe("/admin/students/u1?tab=clinic&cohort=c1");
+  });
   it("marks over the limit and hides Approve for View Admin", () => {
     render(<LeaveQueue data={q} decide={vi.fn()} canWrite={false} />);
     expect(screen.getByText("Over the limit")).toBeInTheDocument();

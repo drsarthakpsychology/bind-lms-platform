@@ -121,7 +121,7 @@ export function QuietPanel({
       });
       const j = (await res.json().catch(() => null)) as (Result & { sentIds?: string[] }) | null;
       if (!res.ok || !j) {
-        setResult({ sent: 0, failed: [], skipped: 0, notConfigured: false, error: j?.error ?? "Something went wrong. Nothing was sent." });
+        setResult({ sent: 0, failed: [], skipped: 0, notConfigured: false, error: j?.error ?? "Could not reach the server. Nothing was sent. Check your internet, then send again." });
       } else {
         const sentIds = new Set(j.sentIds ?? []);
         setEmailed((e) => new Set([...e, ...sentIds]));

@@ -39,7 +39,7 @@ export function LoginQuick({
     const res = await resetCredentialAction(email).catch(() => null);
     setBusy(null);
     if (!res?.setupUrl) {
-      toast.error(res?.error ?? "Couldn't make a login link.");
+      toast.error(res?.error ?? "No login link was made. Check your internet, then try again.");
       return;
     }
     const text = loginDetailsText(name, email, res.setupUrl, window.location.origin);

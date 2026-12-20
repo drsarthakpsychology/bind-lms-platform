@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { cookies, headers } from "next/headers";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { CheckCircle2, ChevronDown, ChevronLeft, FileText, Paperclip, Play } from "lucide-react";
+import { CheckCircle2, ChevronLeft, FileText, Paperclip, Play } from "lucide-react";
 
 import { getSession } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -30,8 +30,6 @@ import { MaterialsList } from "./materials-list";
 import { LazyMaterialUploader as MaterialUploader } from "@/components/course/admin-tools-lazy";
 
 import { EmptyState } from "@/components/design-system/empty-state";
-import { QuizCheck } from "@/components/practice/quiz-check";
-import { QUIZ_BANK } from "@/lib/quiz/quiz-bank";
 import { MobileStickyAction } from "@/components/mobile/mobile-sticky-action";
 import { RefreshOnSave } from "@/components/save/refresh-on-save";
 import { leaveWithoutSession } from "@/lib/auth/session-redirect";
@@ -39,10 +37,6 @@ import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { UiV2 } from "@/components/ds/v2";
 import { LessonScreenV2 } from "@/components/learn-v2/lesson";
-
-// "Check what stuck": the risk-assessment + reporting items are the most
-// universally relevant after any lesson (the order-steps spine).
-const LESSON_QUIZ_ITEMS = QUIZ_BANK.filter((i) => i.type === "order_steps").slice(0, 4);
 
 export default async function LessonPage({
   params,
@@ -274,7 +268,6 @@ export default async function LessonPage({
           picker={pickerLessons.length > 1 ? <LessonPicker courseId={courseId} courseTitle={course?.title ?? "Course"} lessons={pickerLessons} currentId={lessonId} /> : null}
           complete={<ContinueControl lessonId={lessonId} courseId={courseId} continueTarget={continueTarget} label={forwardLabel} isFinalLesson={!nextLesson} alreadyComplete={lastLessonCompleted} />}
           nav={<LessonNav prevHref={prevHref} nextHref={continueTarget} nextLabel={nextLesson ? "Next lecture" : "Finish course"} />}
-          quiz={<QuizCheck items={LESSON_QUIZ_ITEMS} />}
           task={studentTask?.published ? <TaskBlock task={studentTask.task} viewerId={profile.id} compact /> : null}
           materials={
             <>
@@ -423,30 +416,6 @@ export default async function LessonPage({
           <TaskBlock task={studentTask.task} viewerId={profile.id} compact />
         </div>
       ) : null}
-
-      {/* Check what stuck: a quick retention check, folded so it never sits
-          between the video and the next step. */}
-      {tab === "watch" && (
-        <section aria-label="Check what stuck">
-          <details className="group rounded-2xl border-2 border-foreground bg-card">
-            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-3 transition-colors hover:bg-accent [&::-webkit-details-marker]:hidden">
-              <span className="min-w-0">
-                <span className="block text-h3">Check what stuck</span>
-                <span className="mt-0.5 block text-small text-muted-foreground">
-                  Four quick questions. Not a test.
-                </span>
-              </span>
-              <ChevronDown
-                className="size-5 shrink-0 transition-transform duration-fast ease-snappy group-open:rotate-180"
-                aria-hidden
-              />
-            </summary>
-            <div className="border-t-2 border-foreground/10 p-4">
-              <QuizCheck items={LESSON_QUIZ_ITEMS} />
-            </div>
-          </details>
-        </section>
-      )}
 
       {/* Materials tab */}
       {tab === "materials" && (

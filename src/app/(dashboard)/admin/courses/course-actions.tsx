@@ -1,14 +1,23 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
+
+import { useOptimisticSave } from "@/components/admin/optimistic";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
+import { btn } from "../_v2/kit";
 import { setCoursePublished, deleteCourse } from "./actions";
 
-import { Button } from "@/components/ui/button";
-import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
-
+/**
+ * A course's own actions: publish or set to draft (one tap, shown at once,
+ * with Undo on the toast, since it is put back just as easily), and Delete
+ * behind a menu, which asks first because it cannot be undone.
+ */
 export function CourseActions({
   courseId,
   isPublished,
@@ -16,189 +25,102 @@ export function CourseActions({
 }: {
   courseId: string;
   isPublished: boolean;
-  /** Hide the "Open builder" nav when already inside the builder. */
+  /** Hide the "Open" link when already inside the course. */
   showOpenBuilder?: boolean;
 }) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const pub = useOptimisticSave(isPublished);
+  const [isDeleting, startDelete] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [menuView, setMenuView] = useState<"menu" | "delete">("menu");
-  const [publishConfirmOpen, setPublishConfirmOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
-  function handleTogglePublish() {
-    setError(null);
-    startTransition(async () => {
-      const result = await setCoursePublished(courseId, !isPublished);
-      if (result.error) {
-        setError(result.error);
-        toast.error(result.error);
-      } else {
-        toast.success(isPublished ? "Course set to draft" : "Course published");
-        router.refresh();
-      }
-    });
-  }
-
-  function handleTogglePublishConfirmed() {
-    // Unpublishing (published → draft) hides the course from students: confirm.
-    if (isPublished) {
-      setPublishConfirmOpen(true);
-    } else {
-      handleTogglePublish();
-    }
+  function setPublished(next: boolean, undo = true) {
+    pub.commit(
+      next,
+      () => setCoursePublished(courseId, next),
+      {
+        then: (ok) => {
+          if (!ok) return;
+          toast.success(next ? "Published. Students can see this course." : "Set to draft. Students cannot see this course.", undo ? { duration: 8000, action: { label: "Undo", onClick: () => setPublished(!next, false) } } : undefined);
+        },
+      },
+    );
   }
 
   function handleDelete() {
     setError(null);
-    startTransition(async () => {
+    startDelete(async () => {
       try {
         const result = await deleteCourse(courseId);
-        setMenuOpen(false);
-        setMenuView("menu");
-        if (result.error) {
-          setError(result.error);
-          toast.error(result.error);
-        } else {
-          toast.success("Course deleted");
-          router.refresh();
-        }
-      } catch (err) {
-        setMenuOpen(false);
-        setMenuView("menu");
-        const message = err instanceof Error ? err.message : "Could not delete the course.";
-        setError(message);
-        toast.error(message);
+        if (result.error) return setError(result.error);
+        setConfirming(false);
+        toast.success("Course deleted.");
+        if (showOpenBuilder) router.refresh();
+        else router.push("/admin/courses");
+      } catch {
+        setError("Not deleted. Check your internet and try again.");
       }
     });
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2">
-      {showOpenBuilder && (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => router.push(`/admin/courses/${courseId}`)}
-        >
-          <Pencil className="size-3.5" aria-hidden />
-          Open builder
-        </Button>
-      )}
+    <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+      {showOpenBuilder ? (
+        <Link href={`/admin/courses/${courseId}`} className={btn.quiet}>
+          Open
+        </Link>
+      ) : null}
 
-      <Button
-        type="button"
-        variant={isPublished ? "secondary" : "default"}
-        size="sm"
-        onClick={handleTogglePublishConfirmed}
-        disabled={isPending}
-      >
-        {isPending && <Loader2 className="size-3 animate-spin" aria-hidden />}
-        {isPublished ? "Set to draft" : "Publish"}
-      </Button>
+      <button type="button" className={pub.shown ? btn.quiet : btn.primary} onClick={() => setPublished(!pub.shown)} aria-busy={pub.busy || undefined}>
+        {pub.shown ? "Set to draft" : "Publish"}
+      </button>
 
-      {/* Confirm before unpublishing. It hides the course from students. */}
-      <MobileBottomSheet
-        open={publishConfirmOpen}
-        onOpenChange={setPublishConfirmOpen}
-        title="Unpublish this course?"
-        description="Students will no longer see this course until you publish it again."
-        footer={
-          <div className="flex flex-col gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => {
-                setPublishConfirmOpen(false);
-                handleTogglePublish();
-              }}
-              disabled={isPending}
-              className="w-full"
-            >
-              Set to draft
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setPublishConfirmOpen(false)}
-              className="w-full"
-            >
-              Cancel
-            </Button>
-          </div>
-        }
-      />
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button type="button" aria-label="More for this course" className={cn(btn.ghost, "px-0")}>
+            <MoreHorizontal aria-hidden />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem
+            className="text-status-alert-fg focus:text-status-alert-fg"
+            onSelect={() => {
+              setError(null);
+              setConfirming(true);
+            }}
+          >
+            Delete course
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
 
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        aria-label="Course actions"
-        onClick={() => {
-          setMenuView("menu");
-          setError(null);
-          setMenuOpen(true);
-        }}
-      >
-        <MoreHorizontal className="size-4" aria-hidden />
-      </Button>
+      {pub.error ? (
+        <p role="alert" className="w-full text-right type-small text-status-alert-fg">
+          {pub.shown ? "Still published." : "Still a draft."} {pub.error}
+        </p>
+      ) : null}
 
-      <MobileBottomSheet
-        open={menuOpen}
-        onOpenChange={(next) => !next && setMenuOpen(false)}
-        title={menuView === "delete" ? "Delete this course?" : "Course actions"}
-        description={
-          menuView === "delete"
-            ? "This deletes the course with its lectures, videos, handouts and student watch progress. It cannot be undone. A course with student hand-ins is not deleted: set it to draft instead."
-            : undefined
-        }
-        footer={
-          menuView === "delete" ? (
-            <div className="flex flex-col gap-2">
-              <Button
-                type="button"
-                variant="destructive"
-                onClick={handleDelete}
-                disabled={isPending}
-                className="w-full"
-              >
-                {isPending && <Loader2 className="size-4 animate-spin" aria-hidden />}
-                {isPending ? "Deleting…" : "Delete course"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setMenuView("menu")}
-                className="w-full"
-              >
-                Cancel
-              </Button>
-            </div>
-          ) : undefined
-        }
-      >
-        {error && (
-          <p role="alert" className="mb-2 text-sm text-status-alert-fg">
-            {error}
-          </p>
-        )}
-        {menuView === "menu" ? (
-          <div className="flex flex-col gap-1">
-            <button
-              type="button"
-              onClick={() => {
-                setError(null);
-                setMenuView("delete");
-              }}
-              className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-small font-medium text-status-alert-fg transition-colors hover:bg-accent"
-            >
-              <Trash2 className="size-4" aria-hidden />
-              Delete course
+      <Dialog open={confirming} onOpenChange={(o) => !o && !isDeleting && setConfirming(false)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Delete this course?</DialogTitle>
+            <DialogDescription>Its lectures, videos, handouts and student watch progress are deleted too. This cannot be undone. A course with student hand-ins is not deleted: set it to draft instead.</DialogDescription>
+          </DialogHeader>
+          {error ? (
+            <p role="alert" className="type-small text-status-alert-fg">
+              {error}
+            </p>
+          ) : null}
+          <DialogFooter>
+            <button type="button" className={btn.quiet} onClick={() => setConfirming(false)} disabled={isDeleting}>
+              Keep it
             </button>
-          </div>
-        ) : null}
-      </MobileBottomSheet>
+            <button type="button" className={btn.danger} onClick={handleDelete} disabled={isDeleting}>
+              {isDeleting ? "Deleting" : "Delete course"}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

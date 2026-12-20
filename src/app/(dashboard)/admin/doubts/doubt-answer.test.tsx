@@ -1,0 +1,72 @@
+// @vitest-environment jsdom
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const push = vi.fn();
+const refresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
+const toast = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
+vi.mock("sonner", () => ({ toast }));
+const actions = vi.hoisted(() => ({ replyFromInbox: vi.fn(async () => ({ error: null as string | null })), draftDoubtAnswer: vi.fn(async () => ({ error: null as string | null, text: "A drafted answer." })) }));
+vi.mock("../inbox/actions", () => actions);
+
+import { DoubtAnswer } from "./doubt-answer";
+
+const base = { id: "d1", body: "What is thought broadcast?", topic: "Psychopathology", concern: false, replies: [], canWrite: true, prevHref: null, nextHref: "/admin/doubts/d2?view=open", position: 1, total: 4 };
+const box = () => screen.getByRole("textbox", { name: "Your reply" }) as HTMLTextAreaElement;
+
+beforeEach(() => {
+  for (const f of [push, refresh, toast, toast.success, toast.error, actions.replyFromInbox, actions.draftDoubtAnswer]) f.mockClear();
+});
+
+describe("answering a doubt inside the admin area", () => {
+  it("Reply and next sends the answer and opens the next doubt of the same list", async () => {
+    render(<DoubtAnswer {...base} />);
+    expect(screen.getByRole("button", { name: "Reply and next" })).toBeDisabled();
+    fireEvent.change(box(), { target: { value: " It is a first rank symptom. " } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Reply and next" })));
+    expect(actions.replyFromInbox).toHaveBeenCalledWith("d1", "It is a first rank symptom.");
+    expect(push).toHaveBeenCalledWith("/admin/doubts/d2?view=open");
+  });
+
+  it("Ctrl and Enter sends; on the last one the button says Send reply and the page stays", async () => {
+    render(<DoubtAnswer {...base} nextHref={null} />);
+    fireEvent.change(box(), { target: { value: "Answer" } });
+    await act(async () => fireEvent.keyDown(box(), { key: "Enter", ctrlKey: true }));
+    expect(actions.replyFromInbox).toHaveBeenCalledTimes(1);
+    expect(push).not.toHaveBeenCalled();
+    expect(refresh).toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Send reply" })).toBeInTheDocument();
+  });
+
+  it("a reply that fails keeps the words and says so", async () => {
+    actions.replyFromInbox.mockResolvedValueOnce({ error: "Only the Super Admin can reply." });
+    render(<DoubtAnswer {...base} />);
+    fireEvent.change(box(), { target: { value: "Answer" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Reply and next" })));
+    expect(box().value).toBe("Answer");
+    expect(screen.getByRole("alert").textContent).toBe("Not sent. Your words are still in the box. Only the Super Admin can reply.");
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("an AI draft never asks first: it fills the box and Undo brings back what was written", async () => {
+    render(<DoubtAnswer {...base} />);
+    fireEvent.change(box(), { target: { value: "My own words" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Draft with AI" })));
+    expect(box().value).toBe("A drafted answer.");
+    expect(screen.getByText("AI draft. Check the facts and edit it before you send.")).toBeInTheDocument();
+    const opts = toast.mock.calls.at(-1)![1] as { action: { label: string; onClick: () => void } };
+    expect(opts.action.label).toBe("Undo");
+    act(() => opts.action.onClick());
+    expect(box().value).toBe("My own words");
+    expect(actions.replyFromInbox).not.toHaveBeenCalled();
+  });
+
+  it("a View Admin reads the thread and moves through the queue, with no reply box", () => {
+    render(<DoubtAnswer {...base} canWrite={false} replies={[{ id: "r1", author: "Dr Rao", body: "See Fish.", when: "2 days ago", solution: true }]} />);
+    expect(screen.getByText("See Fish.")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByRole("link", { name: /Next/ }).getAttribute("href")).toBe("/admin/doubts/d2?view=open");
+  });
+});

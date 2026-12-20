@@ -19,7 +19,7 @@ export function RemindButton({ cohortId, remind, due }: { cohortId: string; remi
         className={btn.quiet}
         onClick={async () => {
           setBusy(true);
-          const x = await remind(cohortId).catch(() => ({ ok: false as const, error: "Could not reach the server." }));
+          const x = await remind(cohortId).catch(() => ({ ok: false as const, error: "Could not reach the server. Check your internet, then try again." }));
           setBusy(false);
           setMsg(x.ok ? `Reminded ${x.data.notified} ${x.data.notified === 1 ? "student" : "students"}.` : x.error);
         }}

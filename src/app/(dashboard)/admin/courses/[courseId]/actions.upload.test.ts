@@ -59,6 +59,7 @@ import {
   attachVideoToLesson,
   cancelVideoUpload,
   createLessonWithVideo,
+  updateLesson,
   finishVideoUpload,
   listVideoUploadParts,
   prepareVideoUpload,
@@ -163,6 +164,51 @@ describe("createLessonWithVideo says whether students can watch it", () => {
     expect(r.error).toBeTruthy();
     noTech(r.error);
     expect(h.db.tables.lessons).toHaveLength(1);
+  });
+});
+
+describe("a new lecture goes last in its own week", () => {
+  it("added to week 1 it plays before week 2, and later lectures move down one", async () => {
+    h.heads.set(NEW, 99);
+    h.db = makeTestDb({
+      lessons: [
+        { id: "l1", course_id: C1, week: 1, order_index: 1, status: "unlocked" },
+        { id: "l2", course_id: C1, week: 2, order_index: 2, status: "unlocked" },
+        { id: "l3", course_id: C1, week: 2, order_index: 3, status: "unlocked" },
+        { id: "x", course_id: C2, week: 1, order_index: 1, status: "unlocked" },
+      ],
+      media_assets: [],
+    });
+    const fd = new FormData();
+    fd.set("title", "Late addition");
+    fd.set("videoPath", NEW);
+    fd.set("orderIndex", "4");
+    fd.set("week", "1");
+    const r = await createLessonWithVideo(C1, { error: null }, fd);
+    expect(r.error).toBeNull();
+    const by = (id: string) => h.db.tables.lessons.find((l) => l.id === id)!;
+    expect(by(r.lessonId!)).toMatchObject({ week: 1, order_index: 2 });
+    expect(by("l1").order_index).toBe(1);
+    expect(by("l2").order_index).toBe(3);
+    expect(by("l3").order_index).toBe(4);
+    // Another course is never touched.
+    expect(by("x").order_index).toBe(1);
+  });
+  it("moving a lecture to another week from its editor puts it last in that week", async () => {
+    h.db = makeTestDb({
+      lessons: [
+        { id: "l1", course_id: C1, title: "A", week: 1, order_index: 1 },
+        { id: "l2", course_id: C1, title: "B", week: 2, order_index: 2 },
+        { id: "l3", course_id: C1, title: "C", week: 3, order_index: 3 },
+      ],
+    });
+    expect((await updateLesson("l3", C1, { title: "C", description: "", week: 1 })).error).toBeNull();
+    const by = (id: string) => h.db.tables.lessons.find((l) => l.id === id)!;
+    expect(by("l3")).toMatchObject({ week: 1, order_index: 2 });
+    expect(by("l2").order_index).toBe(3);
+    // Same week: the number is left alone.
+    expect((await updateLesson("l1", C1, { title: "A2", description: "", week: 1 })).error).toBeNull();
+    expect(by("l1")).toMatchObject({ title: "A2", order_index: 1 });
   });
 });
 

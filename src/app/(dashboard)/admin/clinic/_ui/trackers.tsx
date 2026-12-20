@@ -1,16 +1,16 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { Download } from "lucide-react";
 
 import { ListFinder, useListFind } from "@/components/admin/list-finder";
+import { StudentLink } from "@/components/admin/student-link";
 import { RemindSheet, type RemindNotify } from "@/components/admin/remind-sheet";
 import { BATCH_LABEL } from "@/components/clinic/format";
 import { byName } from "@/lib/admin/find";
 import type { ClinicTrackerRow, ClinicTrackers } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
-import { Empty, Figures, Meter, Status, btn, nameLink, table } from "../../_v2/kit";
+import { Empty, Figures, Meter, Status, btn, table } from "../../_v2/kit";
 import { LOW_ATTENDANCE, TRACKER_CHIPS, cohortTotals, trackerCsv, trackerDraft } from "./tracker-logic";
 
 /**
@@ -101,9 +101,9 @@ export function Trackers({
                 return (
                   <tr key={r.userId} className={table.tr}>
                     <td className={table.td}>
-                      <Link href={`/admin/clinic/trackers/${r.userId}?cohort=${data.cohortId}`} className={nameLink}>
+                      <StudentLink userId={r.userId} cohort={data.cohortId}>
                         {r.name ?? "Student"}
-                      </Link>
+                      </StudentLink>
                       {r.roll ? <span className="ml-2 text-muted-foreground">{r.roll}</span> : null}
                       <span className="block text-muted-foreground lg:hidden type-num">
                         {r.cases.done} of {r.cases.total} cases

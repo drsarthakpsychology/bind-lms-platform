@@ -84,7 +84,7 @@ export function RemovePersonSheet({ target, open, onOpenChange, start }: { targe
           router.refresh();
         }
       } catch {
-        setError("Something went wrong. Nothing was changed. Try again.");
+        setError("Could not reach the server. Nothing was changed. Check your internet, then try again.");
       }
     });
   }

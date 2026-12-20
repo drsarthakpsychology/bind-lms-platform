@@ -7,10 +7,14 @@ import { BATCH_LABEL, dayShort } from "@/components/clinic/format";
 import type { Res } from "@/components/clinic/result";
 import { changeAsk, teamWord } from "@/components/clinic/round-format";
 import type { ClinicBatch, ClinicDayDecisionBody, ClinicDayDecisionRoundFields, ClinicDayRequestQueue, ClinicDayRequestRoundFields, ClinicScheduleSync, ClinicTeamSchedule } from "@/lib/app-api/contract";
+import { ListFinder } from "@/components/admin/list-finder";
+import { matchesPerson } from "@/lib/admin/find";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Notice, Rows, RowItem, Status, Tag, btn, control } from "../../_v2/kit";
 import { Confirm } from "./round";
 import { WEEKDAY_LONG, dayKeyLabel, scheduleSyncLine } from "./teams-logic";
+
+const DAY_NOUN = { one: "day", many: "days" };
 
 /* ------------------------------------------------- fixed day requests */
 
@@ -89,7 +93,7 @@ function RequestRow({ r, decide, canWrite, teams }: { r: Req; decide: Decide; ca
     setPending(decision);
     setErr(null);
     const apply = decision === "approve" && r.kind === "date" ? { toDate: toDate || null } : decision === "approve" && r.kind === "batch" && toTeam ? { toTeamId: toTeam } : undefined;
-    const x = await decide(r.id, { decision, note: note.trim() || undefined, ...(asChange ? { change: true } : {}), ...(apply ? { apply } : {}) }).catch(() => ({ ok: false as const, error: "Could not reach the server." }));
+    const x = await decide(r.id, { decision, note: note.trim() || undefined, ...(asChange ? { change: true } : {}), ...(apply ? { apply } : {}) }).catch(() => ({ ok: false as const, error: "Could not reach the server. Check your internet, then try again." }));
     busy.current = false;
     setPending(null);
     if (!x.ok) setErr(x.error);
@@ -211,6 +215,9 @@ export function TeamScheduleView({ data, update, canWrite }: { data: ClinicTeamS
   const [pending, setPending] = React.useState(false);
   const [msg, setMsg] = React.useState<{ tone: "ok" | "alert"; text: string } | null>(null);
   const [showAll, setShowAll] = React.useState(false);
+  // Find a student: keep only the days that student comes on, with the name marked.
+  const [who, setWho] = React.useState("");
+  const slowWho = React.useDeferredValue(who);
   if (!data.ready) return <Notice>The team schedule is not switched on yet. It starts once the OPD teams database update is run.</Notice>;
   if (!data.teamsOn) return <Empty>No teams yet. Make teams first; the schedule then fills itself.</Empty>;
 
@@ -219,7 +226,7 @@ export function TeamScheduleView({ data, update, canWrite }: { data: ClinicTeamS
     busy.current = true;
     setPending(true);
     setMsg(null);
-    const r = await update({ cohortId: data.cohortId }).catch(() => ({ ok: false as const, error: "Could not reach the server." }));
+    const r = await update({ cohortId: data.cohortId }).catch(() => ({ ok: false as const, error: "Could not reach the server. Check your internet, then try again." }));
     busy.current = false;
     setPending(false);
     if (!r.ok) setMsg({ tone: "alert", text: r.error });
@@ -230,7 +237,9 @@ export function TeamScheduleView({ data, update, canWrite }: { data: ClinicTeamS
   }
 
   const waiting = data.pending.length + data.unplaced;
-  const days = showAll ? data.days : data.days.slice(0, 40);
+  const finding = slowWho.trim() !== "";
+  const found = finding ? data.days.filter((d) => d.people.some((p) => matchesPerson({ name: p.name }, slowWho))) : data.days;
+  const days = showAll || finding ? found : found.slice(0, 40);
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-5)]">
       <div className="flex min-w-0 flex-col gap-2">
@@ -240,8 +249,7 @@ export function TeamScheduleView({ data, update, canWrite }: { data: ClinicTeamS
         {waiting ? (
           <Notice>
             {data.pending.length ? `${data.pending.length} ${data.pending.length === 1 ? "student's" : "students'"} days would change. ` : ""}
-            {data.unplaced ? `${data.unplaced} new ${data.unplaced === 1 ? "student goes" : "students go"} into a new team. ` : ""}
-            Tap Update schedule to apply.
+            {data.unplaced ? `${data.unplaced} new ${data.unplaced === 1 ? "student goes" : "students go"} into a new team.` : ""}
           </Notice>
         ) : (
           <p className="type-small font-semibold">The schedule is up to date.</p>
@@ -284,7 +292,16 @@ export function TeamScheduleView({ data, update, canWrite }: { data: ClinicTeamS
         </Notice>
       ) : null}
 
-      <Block title="By day" count={data.days.length}>
+      <Block title="By day" count={finding ? undefined : data.days.length}>
+        <ListFinder label="Find a student" query={who} onQuery={setWho} shown={found.length} total={data.days.length} noun={DAY_NOUN} narrowed={finding} onClear={() => setWho("")} sticky note={finding && found.length ? "Only the days this student comes on" : undefined} />
+        {finding && !found.length ? (
+          <Empty>
+            No student with that name is on the schedule.{" "}
+            <button type="button" onClick={() => setWho("")} className="font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:underline">
+              Show every day
+            </button>
+          </Empty>
+        ) : null}
         <Rows label="OPD days">
           {days.map((d) => {
             const over = d.people.length > d.seats;
@@ -302,14 +319,23 @@ export function TeamScheduleView({ data, update, canWrite }: { data: ClinicTeamS
                 </div>
                 {d.people.length ? (
                   <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">
-                    {d.people.map((p) => (p.extra ? `${p.name ?? "Student"} (extra${p.teamName ? `, ${p.teamName}` : ""})` : p.name ?? "Student")).join(", ")}
+                    {d.people.map((p, i) => {
+                      const words = p.extra ? `${p.name ?? "Student"} (extra${p.teamName ? `, ${p.teamName}` : ""})` : p.name ?? "Student";
+                      const hit = finding && matchesPerson({ name: p.name }, slowWho);
+                      return (
+                        <React.Fragment key={p.userId}>
+                          {i ? ", " : ""}
+                          {hit ? <mark className="rounded bg-[color-mix(in_oklab,var(--link)_14%,transparent)] px-0.5 font-semibold text-foreground">{words}</mark> : words}
+                        </React.Fragment>
+                      );
+                    })}
                   </p>
                 ) : null}
               </RowItem>
             );
           })}
         </Rows>
-        {!showAll && data.days.length > days.length ? (
+        {!showAll && !finding && data.days.length > days.length ? (
           <button type="button" className={cn(btn.quiet, "self-start")} onClick={() => setShowAll(true)}>
             Show all {data.days.length} days
           </button>

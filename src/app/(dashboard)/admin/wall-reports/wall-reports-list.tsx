@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { toast } from "sonner";
 import { haptic } from "@/lib/haptics";
 import { Flag, CheckCircle2 } from "lucide-react";
 import { Empty, Notice, btn } from "../_v2/kit";
@@ -23,23 +24,42 @@ export function WallReportsList({ reports, v2 = false }: { reports: ReportRow[];
   const [busy, setBusy] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
+  /** Set a report's state; false when it did not save (the error line says why). */
+  async function send(id: string, status: "open" | "resolved"): Promise<boolean> {
+    const res = await fetch("/api/admin/wall-reports", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reportId: id, status }),
+    }).catch(() => null);
+    if (res?.ok) return true;
+    const j = (await res?.json().catch(() => null)) as { error?: string } | null;
+    setError(`Not saved. ${j?.error ?? "Check your internet, then try again."}`);
+    return false;
+  }
+
   async function resolve(id: string) {
     if (busy) return;
+    const at = rows.findIndex((x) => x.id === id);
+    const row = rows[at];
+    if (!row) return;
     setBusy(id);
+    setError(null);
     haptic("tap");
     try {
-      const res = await fetch("/api/admin/wall-reports", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reportId: id, status: "resolved" }),
-      });
-      if (!res.ok) {
-        const j = (await res.json().catch(() => null)) as { error?: string } | null;
-        setError(j?.error ?? "Could not resolve.");
-        return;
-      }
+      if (!(await send(id, "resolved"))) return;
       setRows((r) => r.filter((x) => x.id !== id));
       haptic("success");
+      // Resolving only changes the report's state, so Undo opens it again and puts the row back where it was.
+      toast.success("Report resolved.", {
+        duration: 8000,
+        action: {
+          label: "Undo",
+          onClick: () =>
+            void send(id, "open").then((ok) => {
+              if (ok) setRows((r) => (r.some((x) => x.id === id) ? r : [...r.slice(0, at), row, ...r.slice(at)]));
+            }),
+        },
+      });
     } finally {
       setBusy(null);
     }

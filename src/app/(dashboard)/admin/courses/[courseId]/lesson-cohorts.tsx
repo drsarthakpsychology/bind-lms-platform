@@ -14,7 +14,7 @@ export function LessonCohortChips({ sharedWith, cohorts }: { sharedWith: string[
   const label = shareLabel(sharedWith, cohorts);
   if (label.kind === "none") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border-2 border-dashed border-status-alert-fg bg-status-alert-bg px-2.5 py-0.5 text-xs font-bold text-status-alert-fg">
+      <span className="inline-flex items-center rounded bg-status-alert-bg px-1.5 py-0.5 type-caption font-semibold text-status-alert-fg">
         Not shared, no cohort can see it
       </span>
     );
@@ -23,8 +23,8 @@ export function LessonCohortChips({ sharedWith, cohorts }: { sharedWith: string[
   return (
     <>
       {names.map((n) => (
-        <span key={n} className="inline-flex items-center gap-1 rounded-full border-2 border-foreground bg-brand px-2.5 py-0.5 text-xs font-bold text-brand-foreground">
-          <Users className="size-3" aria-hidden />
+        <span key={n} className="inline-flex items-center gap-1 rounded bg-[var(--ds-tint)] px-1.5 py-0.5 type-caption text-foreground">
+          <Users className="size-3 text-muted-foreground" aria-hidden />
           {n}
         </span>
       ))}
@@ -64,23 +64,23 @@ export function LessonCohortEditor({ lessonId, lessonTitle, sharedWith, cohorts 
   return (
     <details className="group/share relative">
       <summary
-        className="inline-flex h-8 cursor-pointer list-none items-center gap-1 rounded-md border-2 border-foreground bg-card px-3 text-xs font-bold [&::-webkit-details-marker]:hidden"
+        className="inline-flex min-h-11 cursor-pointer list-none items-center gap-0.5 rounded type-caption font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring lg:min-h-0 [&::-webkit-details-marker]:hidden"
         aria-label={`Change who can watch ${lessonTitle}`}
       >
         Change
         <ChevronDown className="size-3.5 transition-transform duration-fast ease-snappy group-open/share:rotate-180" aria-hidden />
       </summary>
-      <fieldset className="mt-2 w-full min-w-56 space-y-1 rounded-md border-2 border-foreground bg-background p-2.5 hard-shadow-sm sm:absolute sm:left-0 sm:z-20 sm:w-64">
+      <fieldset className="mt-2 w-full min-w-56 space-y-1 rounded-md border border-[var(--ds-card-line)] bg-background p-2.5 shadow-[var(--ds-shadow-pop,0_8px_24px_rgb(0_0_0/0.12))] sm:absolute sm:left-0 sm:z-20 sm:w-64">
         <legend className="sr-only">Who can watch {lessonTitle}</legend>
         <p className="px-1 pb-1 text-caption font-semibold text-muted-foreground">Who can watch it</p>
         {cohorts.map((c) => (
-          <label key={c.id} className="flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-1.5 text-sm font-semibold hover:bg-muted">
+          <label key={c.id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-1.5 type-small font-semibold hover:bg-[var(--ds-tint)] lg:min-h-9">
             <input
               type="checkbox"
               checked={isOn(c.id)}
               disabled={busy !== null}
               onChange={(e) => toggle(c.id, e.target.checked)}
-              className="size-4 accent-[#1d44d8]"
+              className="size-5 accent-[var(--link)]"
             />
             <span className="min-w-0 flex-1 break-words">
               {c.name}

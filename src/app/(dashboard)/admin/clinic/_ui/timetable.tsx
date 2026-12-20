@@ -95,7 +95,7 @@ function DraftFields({ d, set, mode }: { d: Draft; set: (d: Draft) => void; mode
 }
 
 function fail(): { ok: false; error: string } {
-  return { ok: false, error: "Could not reach the server." };
+  return { ok: false, error: "Could not reach the server. Check your internet, then try again." };
 }
 
 export function WeeklyTimetable({ cohortId, slots, actions, canWrite, today }: { cohortId: string; slots: ClinicSlot[]; actions: TimetableActions; canWrite: boolean; today: string }) {

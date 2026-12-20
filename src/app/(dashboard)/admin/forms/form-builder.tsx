@@ -148,7 +148,7 @@ export function FormBuilder({ formId, initial, reservedKeys, responses }: Builde
             <h2 className="text-h3">Questions</h2>
             {responses > 0 ? (
               <p className="text-small text-muted-foreground">
-                {responses} people already answered. Removing or changing a question keeps their old answers.
+                {Number.isFinite(responses) ? `${responses} people` : "People"} already answered. Removing or changing a question keeps their old answers.
               </p>
             ) : null}
             {rows.length === 0 ? <p className="text-small text-muted-foreground">No questions yet.</p> : null}

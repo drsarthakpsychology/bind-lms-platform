@@ -140,7 +140,7 @@ export function BadgeIssue({ canWrite, badges, students, cohorts, initialBadge, 
               disabled={checking}
               onClick={async () => {
                 setChecking(true);
-                const r = await awardAllBadges().catch(() => ({ error: "Couldn't reach the server.", awarded: 0, skipped: 0 }));
+                const r = await awardAllBadges().catch(() => ({ error: "Could not reach the server. Check your internet, then try again.", awarded: 0, skipped: 0 }));
                 setChecking(false);
                 setCheckNote(r.error ? r.error : `${r.awarded} new badge${r.awarded === 1 ? "" : "s"} given.`);
               }}

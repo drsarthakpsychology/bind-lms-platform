@@ -26,7 +26,7 @@ export function SettingsV2({ canWrite, signatories, signatures, email }: { canWr
   async function save() {
     if (busy) return;
     setBusy(true);
-    const r = await saveDefaultSignatories(list).catch(() => ({ error: "Couldn't reach the server." }));
+    const r = await saveDefaultSignatories(list).catch(() => ({ error: "Could not reach the server. Check your internet, then try again." }));
     setBusy(false);
     setNote(r.error ? { tone: "alert", text: r.error } : { tone: "ok", text: "Saved. New certificates start with these." });
     if (!r.error) router.refresh();
@@ -137,7 +137,7 @@ function NewSignature({ onDone }: { onDone: () => void }) {
       r.onerror = () => rej(new Error("read"));
       r.readAsDataURL(file);
     }).catch(() => "");
-    const r = dataUrl ? await uploadSignatureImage(name, dataUrl).catch(() => ({ error: "Couldn't reach the server." })) : { error: "Couldn't read that file." };
+    const r = dataUrl ? await uploadSignatureImage(name, dataUrl).catch(() => ({ error: "Could not reach the server. Check your internet, then try again." })) : { error: "Couldn't read that file." };
     setBusy(false);
     setMsg(r.error ? { tone: "alert", text: r.error } : { tone: "ok", text: "Signature saved." });
     if (!r.error) {

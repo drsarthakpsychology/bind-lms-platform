@@ -1,7 +1,7 @@
-import { BATCH_LABEL } from "@/components/clinic/format";
+import { BATCH_LABEL, LEAVE_STATUS_LABEL, askLine, cases } from "@/components/clinic/format";
 import type { FindChip } from "@/lib/admin/find";
 import { cohortAverage } from "@/lib/clinic/attendance";
-import type { ClinicTrackerRow } from "@/lib/clinic/types";
+import type { ClinicStudentDetail, ClinicTrackerRow, ClinicVisit } from "@/lib/clinic/types";
 import { csvCell } from "@/lib/insights/learning";
 
 /**
@@ -50,4 +50,48 @@ export function trackerDraft(chip: string): { who: string; title: string; text: 
   if (chip === "low") return { who: `have attendance under ${LOW_ATTENDANCE}%`, title: "Your clinic attendance", text: `Your clinic attendance is under ${LOW_ATTENDANCE} percent.\n\nPlease come to the coming sessions. If something is stopping you, tell the staff.` };
   if (chip === "noleave") return { who: "have no leaves left", title: "Your leaves", text: "You have no leaves left for the clinic.\n\nPlease plan to come to every session. Tell the staff if you need help." };
   return null;
+}
+
+/** One OPD day in plain words: the case count sent, or what is still open. */
+export function visitWords(v: Pick<ClinicVisit, "state" | "log">): string {
+  if (v.log) return v.log.absent ? "Absent, counted as a leave" : cases(v.log.cases);
+  if (v.state === "upcoming") return "Coming up";
+  if (v.state === "missed") return "Missed, counted as a leave";
+  if (v.state === "due") return "Count due";
+  if (v.state === "on_leave") return "On leave";
+  if (v.state === "absent") return "Absent";
+  return "Today";
+}
+
+const clock = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }) : "");
+
+/** One student's clinic record as a spreadsheet file: the totals, then every session, OPD day and leave. */
+export function studentClinicCsv(d: ClinicStudentDetail): string {
+  const r = d.row;
+  const line = (cells: (string | number | null)[]) => cells.map((v) => (typeof v === "number" ? String(v) : csvCell(v ?? ""))).join(",");
+  const out = [
+    line(["Name", r.name ?? ""]),
+    line(["Roll", r.roll ?? ""]),
+    line(["Batch", r.batch ? BATCH_LABEL[r.batch] : ""]),
+    line(["Attendance %", r.attendance.percent ?? ""]),
+    line(["Came to", r.attendance.countedPresent, "of", r.attendance.counted]),
+    line(["Absent", r.attendance.absent]),
+    line(["Leaves left", r.leave.left, "of", r.leave.allowance]),
+    line(["Cases done", r.cases.done, "of", r.cases.total]),
+    line(["OPD visits done", r.visits.done, "of", r.visits.planned]),
+    line(["Case counts due", r.visits.due]),
+    "",
+    line(["Sessions"]),
+    line(["Date", "Session", "Status", "In", "Out", "Late"]),
+    ...d.sessions.map((s) => line([s.date, s.title, s.my.status.replace(/_/g, " "), clock(s.my.inAt), clock(s.my.outAt), s.my.late ? "Late" : ""])),
+    "",
+    line(["OPD days"]),
+    line(["Date", "Batch", "Status", "Cases"]),
+    ...d.visits.map((v) => line([v.date, BATCH_LABEL[v.batch], visitWords(v), v.log && !v.log.absent ? v.log.cases : ""])),
+    "",
+    line(["Leave"]),
+    line(["Asked for", "Sessions", "Status", "Reason"]),
+    ...d.leave.map((l) => line([askLine(l), l.sessions.map((s) => s.date).join(" "), LEAVE_STATUS_LABEL[l.status], l.reason ?? ""])),
+  ];
+  return `${out.join("\r\n")}\r\n`;
 }

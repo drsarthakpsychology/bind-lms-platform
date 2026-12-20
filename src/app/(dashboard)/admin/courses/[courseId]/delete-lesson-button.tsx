@@ -2,70 +2,58 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Trash2 } from "lucide-react";
+
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { btn } from "../../_v2/kit";
 import { deleteLesson } from "./actions";
 
-import { Button } from "@/components/ui/button";
-import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
-
-export function DeleteLessonButton({ lessonId, courseId }: { lessonId: string; courseId: string }) {
+/**
+ * Delete a lecture. This is the one place in the lecture list that asks
+ * first: the video, handouts, task and watch progress go with it and cannot
+ * be brought back.
+ */
+export function DeleteLessonDialog({ lessonId, courseId, title, onClose }: { lessonId: string; courseId: string; title: string; onClose: () => void }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [confirmOpen, setConfirmOpen] = useState(false);
 
   function handleDelete() {
     setError(null);
     startTransition(async () => {
       try {
         const result = await deleteLesson(lessonId, courseId);
-        if (result.error) {
-          // Keep the sheet open so the error (rendered inside it) is visible.
-          setError(result.error);
-          return;
-        }
-        setConfirmOpen(false);
+        if (result.error) return setError(result.error);
+        onClose();
         router.refresh();
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Could not delete the lesson.");
+      } catch {
+        setError("Not deleted. Check your internet and try again.");
       }
     });
   }
 
   return (
-    <>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => setConfirmOpen(true)}
-      >
-        <Trash2 className="size-3.5 text-status-alert-fg" aria-hidden />
-        Delete
-      </Button>
-      <MobileBottomSheet
-        open={confirmOpen}
-        onOpenChange={setConfirmOpen}
-        title="Delete this lesson?"
-        description="This deletes the lecture with its video, handouts, task and student watch progress. It cannot be undone. A lecture with student hand-ins is not deleted: set it to Hidden instead."
-        footer={
-          <div className="flex flex-col gap-2">
-            <Button type="button" variant="destructive" onClick={handleDelete} disabled={isPending} className="w-full">
-              {isPending && <Loader2 className="size-4 animate-spin" aria-hidden />}
-              {isPending ? "Deleting…" : "Delete lesson"}
-            </Button>
-            <Button type="button" variant="outline" onClick={() => setConfirmOpen(false)} className="w-full">
-              Cancel
-            </Button>
-          </div>
-        }
-      >
-        {error && (
-          <p role="alert" className="text-sm text-status-alert-fg">
+    <Dialog open onOpenChange={(o) => !o && !isPending && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Delete this lecture?</DialogTitle>
+          <DialogDescription className="[overflow-wrap:anywhere]">
+            {title}. Its video, handouts, task and student watch progress are deleted too. This cannot be undone. A lecture with student hand-ins is not deleted: set it to Hidden instead.
+          </DialogDescription>
+        </DialogHeader>
+        {error ? (
+          <p role="alert" className="type-small text-status-alert-fg">
             {error}
           </p>
-        )}
-      </MobileBottomSheet>
-    </>
+        ) : null}
+        <DialogFooter>
+          <button type="button" className={btn.quiet} onClick={onClose} disabled={isPending}>
+            Keep it
+          </button>
+          <button type="button" className={btn.danger} onClick={handleDelete} disabled={isPending}>
+            {isPending ? "Deleting" : "Delete lecture"}
+          </button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

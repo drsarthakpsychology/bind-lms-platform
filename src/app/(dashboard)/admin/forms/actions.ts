@@ -127,8 +127,9 @@ export async function removeForm(id: string, confirmed: boolean): Promise<{ erro
   await admin.from("link_forms").update({ is_active: false }).eq("id", id);
   const again = await countSubmissions(admin, id);
   if (again > 0) {
-    await admin.from("link_forms").update({ is_active: form.isActive }).eq("id", id);
-    return { error: null, outcome: "needs_confirm", responses: again };
+    // An answer came in (or the count failed) while deleting: keep the form closed, never delete it.
+    refresh(id);
+    return { error: null, outcome: "archived", responses: again };
   }
   const { error } = await admin.from("link_forms").delete().eq("id", id);
   if (error) return { error: "Could not delete the form." };

@@ -4,8 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal } from "lucide-react";
 import { btn as kitBtn } from "../_v2/kit";
@@ -15,23 +13,26 @@ import { useOptimisticSave } from "@/components/admin/optimistic";
 
 const btn = "inline-flex min-h-11 items-center rounded-md border-2 border-foreground bg-card px-4 text-sm font-bold hover:bg-accent disabled:opacity-50";
 
-/** Super Admin buttons for one form: edit, open or close, copy, delete. */
+/**
+ * Super Admin buttons for one form: edit, open or close, copy, delete.
+ * Nothing asks first. Open and close say so with Undo. Delete removes an empty
+ * form; a form with answers is closed instead (its answers are never deleted
+ * from here), and the toast says so with Undo.
+ */
 export function FormRowActions({ id, title, active, responses, afterDelete, v2 = false }: { id: string; title: string; active: boolean; responses: number; afterDelete?: string; /** New design: one quiet "More" menu. */ v2?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = React.useState<string | null>(null);
-  const [confirm, setConfirm] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   // Open or close answers on the tap; a failed save flips it back and says why.
   const open = useOptimisticSave(active);
   const isOpen = open.shown;
 
-  function toggle() {
+  function toggle(next = !isOpen, undo = true) {
     if (busy !== null || open.busy) return;
     setError(null);
-    const next = !isOpen;
     open.commit(next, async () => {
       const res = await setFormOpen(id, next);
-      if (!res.error) toast.success(next ? "Form open" : "Form closed");
+      if (!res.error) toast.success(next ? "Form open. It takes answers now." : "Form closed. No new answers.", undo ? { duration: 8000, action: { label: "Undo", onClick: () => toggle(!next, false) } } : undefined);
       return res;
     });
   }
@@ -49,20 +50,18 @@ export function FormRowActions({ id, title, active, responses, afterDelete, v2 =
     }
   }
 
-  async function remove(confirmed: boolean) {
+  async function remove() {
     if (busy !== null) return;
     setError(null);
     setBusy("delete");
-    const res = await removeForm(id, confirmed).catch(() => ({ error: SAVE_FAILED, outcome: undefined }));
+    const wasOpen = isOpen;
+    // `true`: a form with answers is closed, never deleted, so there is nothing to ask.
+    const res = await removeForm(id, true).catch(() => ({ error: SAVE_FAILED, outcome: undefined }));
     setBusy(null);
-    if (res.error) {
-      setConfirm(false);
-      return setError(`Not deleted. ${res.error}`);
-    }
-    if (res.outcome === "needs_confirm") return setConfirm(true);
-    setConfirm(false);
-    if (res.outcome === "archived") {
-      toast.success("Form closed. All answers are kept.");
+    if (res.error) return setError(`Not deleted. ${res.error}`);
+    // "needs_confirm": an answer came in while deleting. The form is closed, not deleted; stay here.
+    if (res.outcome === "archived" || res.outcome === "needs_confirm") {
+      toast.success(`"${title}" has answers, so it was closed, not deleted. Every answer is kept.`, wasOpen ? { duration: 8000, action: { label: "Undo", onClick: () => toggle(true, false) } } : undefined);
       router.refresh();
     } else {
       toast.success("Form deleted");
@@ -70,27 +69,6 @@ export function FormRowActions({ id, title, active, responses, afterDelete, v2 =
       else router.refresh();
     }
   }
-
-  const dialog = (
-    <Dialog open={confirm} onOpenChange={setConfirm}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>This form has answers</DialogTitle>
-          <DialogDescription>
-            {`"${title}" has answers, so it will not be deleted. It will be closed instead: no new answers, and every old answer stays here.`}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <button type="button" className={kitBtn.quiet} onClick={() => setConfirm(false)}>
-            Cancel
-          </button>
-          <button type="button" className={kitBtn.danger} disabled={busy === "delete"} onClick={() => remove(true)}>
-            {busy === "delete" ? "Closing" : "Close form"}
-          </button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
 
   if (v2) {
     return (
@@ -108,10 +86,9 @@ export function FormRowActions({ id, title, active, responses, afterDelete, v2 =
             <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => toggle()}>{isOpen ? "Close form" : "Open form"}</DropdownMenuItem>
             <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => void copy()}>Make a copy</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" className="min-h-11 lg:min-h-9" onSelect={() => (responses > 0 ? setConfirm(true) : void remove(false))}>Delete</DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" className="min-h-11 lg:min-h-9" onSelect={() => void remove()}>Delete</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        {dialog}
         <SaveError message={open.error ? `Not changed. ${open.error}` : error} />
       </>
     );
@@ -122,7 +99,7 @@ export function FormRowActions({ id, title, active, responses, afterDelete, v2 =
       <Link href={`/admin/forms/${id}/edit`} className={btn}>
         Edit
       </Link>
-      <button type="button" className={btn} disabled={busy !== null} aria-busy={open.busy || undefined} onClick={toggle}>
+      <button type="button" className={btn} disabled={busy !== null} aria-busy={open.busy || undefined} onClick={() => toggle()}>
         {isOpen ? "Close form" : "Open form"}
       </button>
       <button type="button" className={btn} disabled={busy !== null} onClick={copy}>
@@ -132,29 +109,11 @@ export function FormRowActions({ id, title, active, responses, afterDelete, v2 =
         type="button"
         className="inline-flex min-h-11 items-center rounded-md border-2 border-destructive bg-card px-4 text-sm font-bold text-destructive hover:bg-status-alert-bg disabled:opacity-50"
         disabled={busy !== null}
-        onClick={() => (responses > 0 ? setConfirm(true) : remove(false))}
+        onClick={() => void remove()}
       >
-        {busy === "delete" && !confirm ? "Deleting…" : "Delete"}
+        {busy === "delete" ? (responses > 0 ? "Closing…" : "Deleting…") : "Delete"}
       </button>
 
-      <Dialog open={confirm} onOpenChange={setConfirm}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>This form has answers</DialogTitle>
-            <DialogDescription>
-              {`"${title}" has answers, so it will not be deleted. It will be closed instead: no new answers, and every old answer stays here.`}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" className="min-h-11" onClick={() => setConfirm(false)}>
-              Cancel
-            </Button>
-            <Button variant="destructive" className="min-h-11" disabled={busy === "delete"} onClick={() => remove(true)}>
-              {busy === "delete" ? "Closing…" : "Close form"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
       <SaveError message={open.error ? `Not changed. ${open.error}` : error} className="basis-full" />
     </>
   );

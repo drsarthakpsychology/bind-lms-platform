@@ -171,13 +171,13 @@ function ReviewRowItem({ row, accepting = false, canWrite, maxMarks, notReady, t
   async function preview(f: LectureRowView["files"][number]) {
     if (fileUrls[f.id]) return;
     const r = await getSubmissionFileUrl(f.storagePath);
-    if (r.error || !r.url) setError(r.error ?? "Could not prepare the file.");
+    if (r.error || !r.url) setError(r.error ?? "The file would not open. Try again in a minute.");
     else setFileUrls((p) => ({ ...p, [f.id]: r.url! }));
   }
   async function listen() {
     if (!row.audioPath) return;
     const r = await getSubmissionAudioUrl(row.audioPath);
-    if (r.error || !r.url) setError(r.error ?? "Could not prepare playback.");
+    if (r.error || !r.url) setError(r.error ?? "The recording would not open. Try again in a minute.");
     else setAudioUrl(r.url);
   }
 

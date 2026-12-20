@@ -21,6 +21,7 @@ import { cleanTaskSetup, lectureIsOpen, startTaskDueClock, DUE_NOT_SET, QUIZ_NEE
 import { readQuizKey, taskDb } from "@/lib/course/assignment";
 import { kindOf } from "@/lib/course/task";
 import { saveLessonTask } from "./assignment-actions";
+import { orderChanges, placeAtEndOfWeek, type Slot } from "./lecture-order-edit";
 import { notifyTaskLive } from "@/lib/notify/tasks";
 
 export type SignedUploadResult =
@@ -106,11 +107,11 @@ export async function enrollStudent(
         { onConflict: "user_id,course_id" },
       );
 
-    if (error) return { error: "Could not enroll the student." };
+    if (error) return { error: "The student was not added. Try again in a minute." };
     revalidatePath(`/admin/courses/${courseId}`);
     return { error: null };
   } catch {
-    return { error: "Could not enroll the student." };
+    return { error: "The student was not added. Try again in a minute." };
   }
 }
 
@@ -377,6 +378,22 @@ function taskFromForm(formData: FormData): TaskSetup | null {
   }
 }
 
+type Db = Awaited<ReturnType<typeof createClient>>;
+
+/** The course's lectures as places (week, number), or null when they could not be read. */
+async function lessonSlots(supabase: Db, courseId: string): Promise<Slot[] | null> {
+  const { data, error } = await supabase.from("lessons").select("id, week, order_index").eq("course_id", courseId);
+  if (error || !data) return null;
+  return data.map((r) => ({ id: String(r.id), week: Number(r.week) || 1, order: Number(r.order_index) || 0 }));
+}
+
+/** Write the new numbers of lectures that moved to make room. Best effort: a miss leaves the order close, never a lecture lost. */
+async function writeSlots(supabase: Db, courseId: string, changes: readonly Slot[]): Promise<void> {
+  await Promise.all(changes.map((c) => supabase.from("lessons").update({ week: c.week, order_index: c.order }).eq("id", c.id).eq("course_id", courseId)));
+}
+
+const NEW_LECTURE = "__new__";
+
 export async function createLessonWithVideo(
   courseId: string,
   _prevState: CreateLessonState,
@@ -423,6 +440,12 @@ export async function createLessonWithVideo(
   }
 
   const supabase = await createClient();
+  const week = Number.isFinite(weekRaw) && weekRaw >= 1 ? Math.round(weekRaw) : 1;
+  // Last in its week, not last in the course: students play by number alone, so
+  // a lecture added to an earlier week must get a number before the later weeks.
+  const slots = await lessonSlots(supabase, courseId);
+  const placed = slots ? placeAtEndOfWeek(slots, NEW_LECTURE, week) : null;
+  const newOrder = placed?.find((s) => s.id === NEW_LECTURE)?.order;
 
   const { data: lesson, error: lessonError } = await supabase
     .from("lessons")
@@ -430,8 +453,8 @@ export async function createLessonWithVideo(
       course_id: courseId,
       title,
       description: description || null,
-      order_index: Number.isFinite(orderIndexRaw) ? orderIndexRaw : 0,
-      week: Number.isFinite(weekRaw) && weekRaw >= 1 ? Math.round(weekRaw) : 1,
+      order_index: newOrder ?? (Number.isFinite(orderIndexRaw) ? orderIndexRaw : 0),
+      week,
       requires_assignment: lockWatched,
       video_storage_path: videoPath,
       video_provider: "r2",
@@ -442,6 +465,7 @@ export async function createLessonWithVideo(
     .single();
 
   if (lessonError || !lesson) return { error: "Could not create the lesson." };
+  if (slots && placed) await writeSlots(supabase, courseId, orderChanges(slots, placed.filter((s) => s.id !== NEW_LECTURE)));
 
   // Record the source object on media_assets so the stream proxy resolves it
   // as an R2 legacy single-file (provider=r2, master_playlist=null). publish-lecture
@@ -655,11 +679,17 @@ export async function updateLesson(
     }
 
     const supabase = await createClient();
+    // A new week from the editor: last in that week, and the course renumbered so numbers rise with the week.
+    const slots = await lessonSlots(supabase, courseId);
+    const was = slots?.find((s) => s.id === lessonId);
+    const placed = slots && was && was.week !== week ? placeAtEndOfWeek(slots, lessonId, week) : null;
+    const mine = placed?.find((s) => s.id === lessonId);
     const { error: lessonError } = await supabase
       .from("lessons")
-      .update({ title, description: fields.description.trim() || null, week })
+      .update({ title, description: fields.description.trim() || null, week, ...(mine ? { order_index: mine.order } : {}) })
       .eq("id", lessonId);
     if (lessonError) return { error: "Could not update the lesson." };
+    if (slots && placed) await writeSlots(supabase, courseId, orderChanges(slots, placed).filter((s) => s.id !== lessonId));
 
     let needsDbStep = false;
     let notice: string | null = null;
@@ -733,39 +763,37 @@ export async function setAssignmentPublished(
   }
 }
 
-/** Move a lesson one slot up/down within its course (swaps order_index). */
-export async function moveLesson(
-  lessonId: string,
+/**
+ * Save the order of a course's lectures in one go: each lecture's week and
+ * its number in the course. The editor sends only the lectures that changed.
+ * Every id is checked against this course before anything is written.
+ */
+export async function saveLessonOrder(
   courseId: string,
-  direction: "up" | "down",
+  items: { id: string; week: number; order: number }[],
 ): Promise<{ error: string | null }> {
   try {
-    if (!(await requireSuperAdmin())) return { error: "Not authorized." };
+    if (!(await requireSuperAdmin())) return { error: "Only a Super Admin can change the order." };
+    if (!Array.isArray(items) || items.length > 2000) return { error: "Could not save the order. Refresh the page and try again." };
+    const clean = items.map((i) => ({ id: String(i.id), week: Math.round(Number(i.week)), order: Math.round(Number(i.order)) }));
+    if (clean.some((i) => !/^[0-9a-f-]{36}$/i.test(i.id) || !Number.isFinite(i.week) || i.week < 1 || i.week > 520 || !Number.isFinite(i.order) || i.order < 1)) {
+      return { error: "Could not save the order. Refresh the page and try again." };
+    }
+    if (!clean.length) return { error: null };
 
     const supabase = await createClient();
-    const { data: ordered } = await supabase
-      .from("lessons")
-      .select("id, order_index")
-      .eq("course_id", courseId)
-      .order("order_index", { ascending: true })
-      .order("id", { ascending: true });
+    const { data: own, error: readError } = await supabase.from("lessons").select("id").eq("course_id", courseId);
+    if (readError) return { error: "The order was not saved. Try again in a minute." };
+    const mine = new Set((own ?? []).map((r) => r.id as string));
+    if (clean.some((i) => !mine.has(i.id))) return { error: "A lecture in this list was deleted. Refresh the page and try again." };
 
-    const rows = ordered ?? [];
-    const idx = rows.findIndex((r) => r.id === lessonId);
-    if (idx === -1) return { error: "Lesson not found." };
-    const swapIdx = direction === "up" ? idx - 1 : idx + 1;
-    if (swapIdx < 0 || swapIdx >= rows.length) return { error: null }; // already at edge
-
-    const a = rows[idx];
-    const b = rows[swapIdx];
-    const { error } = await supabase.from("lessons").update({ order_index: b.order_index }).eq("id", a.id);
-    if (!error) await supabase.from("lessons").update({ order_index: a.order_index }).eq("id", b.id);
-    if (error) return { error: "Could not reorder the lesson." };
-
+    const results = await Promise.all(clean.map((i) => supabase.from("lessons").update({ week: i.week, order_index: i.order }).eq("id", i.id).eq("course_id", courseId)));
     revalidatePath(`/admin/courses/${courseId}`);
+    revalidatePath(`/courses/${courseId}`);
+    if (results.some((r) => r.error)) return { error: "Some lectures did not move. The list now shows the saved order; move them again." };
     return { error: null };
   } catch {
-    return { error: "Could not reorder the lesson." };
+    return { error: "The order was not saved. Try again in a minute." };
   }
 }
 

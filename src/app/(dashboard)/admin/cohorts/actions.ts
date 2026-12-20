@@ -217,10 +217,31 @@ export async function sendLoginLink(email: string): Promise<Result> {
 
 /* ------------------------------------------------------------- membership */
 
-export async function removeFromCohort(cohortId: string, userId: string): Promise<Result> {
+/** What a removed membership held, so Undo puts back the very same row (the join date is used to pick a person's latest cohort). */
+export type RemovedMembership = { addedAt: string; addedBy: string | null };
+
+export async function removeFromCohort(cohortId: string, userId: string): Promise<Result & { was?: RemovedMembership }> {
   if (!(await requireSuperAdmin())) return { error: "Not authorized." };
-  const { error } = await createAdminClient().from("cohort_members").delete().eq("cohort_id", cohortId).eq("user_id", userId);
+  const { data, error } = await createAdminClient().from("cohort_members").delete().eq("cohort_id", cohortId).eq("user_id", userId).select("added_at, added_by");
   if (error) return { error: error.message };
+  refresh(cohortId);
+  revalidatePath(`/admin/students/${userId}`);
+  const row = (data ?? [])[0] as { added_at?: string | null; added_by?: string | null } | undefined;
+  return { error: null, was: row?.added_at ? { addedAt: row.added_at, addedBy: row.added_by ?? null } : undefined };
+}
+
+/** Undo for removeFromCohort: the same membership row, with its first join date. Nothing else was deleted, so this is the whole reversal. */
+export async function restoreToCohort(cohortId: string, userId: string, was: RemovedMembership): Promise<Result> {
+  const me = await requireSuperAdmin();
+  if (!me) return { error: "Not authorized." };
+  // The join date comes back from the browser: only a real date in the past is kept, anything else becomes now.
+  const at = Date.parse(String(was?.addedAt ?? ""));
+  const addedAt = Number.isFinite(at) && at <= Date.now() ? new Date(at).toISOString() : new Date().toISOString();
+  const addedBy = was?.addedBy === null ? null : typeof was?.addedBy === "string" && /^[0-9a-f-]{36}$/i.test(was.addedBy) ? was.addedBy : me.id;
+  const { error } = await createAdminClient()
+    .from("cohort_members")
+    .upsert({ cohort_id: cohortId, user_id: userId, added_at: addedAt, added_by: addedBy }, { onConflict: "cohort_id,user_id", ignoreDuplicates: true });
+  if (error) return { error: `Not put back. ${error.message} Add them again from the cohort page.` };
   refresh(cohortId);
   revalidatePath(`/admin/students/${userId}`);
   return { error: null };

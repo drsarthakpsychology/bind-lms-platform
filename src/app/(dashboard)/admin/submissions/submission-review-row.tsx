@@ -29,6 +29,7 @@ export function SubmissionReviewRow({
   courseTitle,
   lessonTitle,
   lessonHref = null,
+  reviewHref = null,
   assignmentTitle,
   submittedAt,
   isLate,
@@ -48,6 +49,8 @@ export function SubmissionReviewRow({
   lessonTitle: string;
   /** The lecture's task review (per-lecture view). */
   lessonHref?: string | null;
+  /** This hand-in on a page of its own, with Next and Previous. */
+  reviewHref?: string | null;
   assignmentTitle: string;
   submittedAt: string;
   isLate: boolean;
@@ -168,6 +171,11 @@ export function SubmissionReviewRow({
 
       {open && (
         <CardContent className={v2 ? "space-y-4 px-0 pt-2 pb-5" : "space-y-4 border-t-2 border-border"}>
+          {reviewHref ? (
+            <a href={reviewHref} className="mr-4 inline-flex min-h-9 items-center text-small font-semibold text-link underline underline-offset-4">
+              Open on a full page
+            </a>
+          ) : null}
           {lessonHref ? (
             <a href={lessonHref} className="inline-flex min-h-9 items-center text-small font-semibold text-link underline underline-offset-4">
               Open this lecture&apos;s task review

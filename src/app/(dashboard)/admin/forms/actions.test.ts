@@ -56,6 +56,13 @@ describe("form actions", () => {
     expect(ops).toEqual([{ op: "update", payload: { is_active: false } }]);
   });
 
+  it("an answer that arrives while deleting keeps the form closed, never deleted", async () => {
+    countSubmissions.mockResolvedValueOnce(0).mockResolvedValueOnce(1);
+    expect(await removeForm("f1", true)).toEqual({ error: null, outcome: "archived", responses: 1 });
+    expect(ops.map((o) => o.op)).toEqual(["update"]);
+    expect(ops[0].payload).toEqual({ is_active: false });
+  });
+
   it("deletes a form with no answers", async () => {
     countSubmissions.mockResolvedValue(0);
     expect(await removeForm("f1", false)).toEqual({ error: null, outcome: "deleted" });

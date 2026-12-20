@@ -117,7 +117,7 @@ export function RosterActions({ rows, v2 = false }: { rows: InviteRow[]; /** Adm
     const res = await resetCredentialAction(email);
     setLinkBusy(null);
     if (res.error || !res.setupUrl) {
-      setFeedback({ ok: false, text: res.error ?? "Could not make a setup link." });
+      setFeedback({ ok: false, text: res.error ?? "No setup link was made. Check your internet, then try again." });
       return;
     }
     try {

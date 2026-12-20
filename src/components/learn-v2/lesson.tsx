@@ -1,6 +1,6 @@
 import * as React from "react";
 import Link from "next/link";
-import { Check, ChevronDown, MessageCircleQuestion, Play } from "lucide-react";
+import { Check, MessageCircleQuestion, Play } from "lucide-react";
 
 import { MobileStickyAction } from "@/components/mobile/mobile-sticky-action";
 import { cn } from "@/lib/utils";
@@ -18,7 +18,7 @@ export type LessonTab = "watch" | "materials" | "assignment";
  * lectures as a quiet list on the right.
  *
  * Pure composition: the page loads the data and hands in the player, the
- * forward button, the materials, the assignment and the quiz as they are.
+ * forward button, the materials and the assignment as they are.
  */
 export function LessonScreenV2({
   courseId,
@@ -41,7 +41,6 @@ export function LessonScreenV2({
   materials,
   assignment,
   task,
-  quiz,
   showDoubts,
 }: {
   courseId: string;
@@ -69,7 +68,6 @@ export function LessonScreenV2({
   assignment: React.ReactNode;
   /** The student's "Your task" block, under the video on About (null: no task). */
   task?: React.ReactNode;
-  quiz: React.ReactNode;
   showDoubts: boolean;
 }) {
   const base = `/courses/${courseId}/lessons/${lessonId}`;
@@ -126,15 +124,8 @@ export function LessonScreenV2({
             )}
             {!watched ? <div>{complete}</div> : null}
             {task ? <div className={s.task}>{task}</div> : null}
-            <div className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
-              <details className="group min-w-0">
-                <summary className="-mx-2 flex min-h-14 cursor-pointer list-none items-center gap-4 rounded-lg px-2 outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-                  <span className="min-w-0 flex-1 type-body font-semibold">Check what stuck</span>
-                  <ChevronDown className="size-5 shrink-0 text-muted-foreground transition-transform duration-[var(--ds-state)] ease-[var(--ds-ease)] group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
-                </summary>
-                <div className="ds-fold-body pt-2 pb-6">{quiz}</div>
-              </details>
-              {showDoubts ? (
+            {showDoubts ? (
+              <div className="flex min-w-0 flex-col border-y border-[var(--ds-hairline)]">
                 <Link
                   href="/doubts"
                   className="group/row -mx-2 flex min-h-14 min-w-0 items-center gap-4 rounded-lg px-2 outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring"
@@ -142,8 +133,8 @@ export function LessonScreenV2({
                   <span className="min-w-0 flex-1 type-body font-semibold">Ask a doubt</span>
                   <MessageCircleQuestion className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                 </Link>
-              ) : null}
-            </div>
+              </div>
+            ) : null}
           </div>
         ) : null}
 

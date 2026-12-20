@@ -13,6 +13,7 @@ import { FilterBar } from "@/components/admin/filter-bar";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { DoubtsV2 } from "../_v2/review";
+import { doubtQueue, doubtViewOf, keepQuery } from "@/lib/admin/queue";
 
 export const metadata: Metadata = { title: "Doubts & concerns" };
 export const dynamic = "force-dynamic";
@@ -45,12 +46,9 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
     createAdminClient().from("cohorts").select("id, name").order("created_at"),
   ]);
   const cohortName = new Map((cohorts ?? []).map((c) => [c.id as string, c.name as string]));
-  const concerns = items.filter((d) => d.kind === "complaint" && d.status !== "hidden");
-  const open = items.filter((d) => d.kind === "doubt" && d.status === "open" && d.replies === 0);
-  const viewList = view === "concerns" ? concerns : view === "open" ? open : items.filter((d) => d.kind === "doubt");
-  const needle = (sp.q ?? "").trim().toLowerCase().slice(0, 100);
-  const status = ["open", "solved", "hidden"].includes(sp.status ?? "") ? sp.status : null;
-  const list = viewList.filter((d) => (!status || d.status === status) && (!needle || `${d.title} ${d.author} ${d.topic ?? ""}`.toLowerCase().includes(needle)));
+  const { list, concerns, open, needle, status } = doubtQueue(items, { view: doubtViewOf(view), q: sp.q, status: sp.status });
+  // A row opens the doubt inside the admin area, with this list's view and filters kept for Next.
+  const keep = keepQuery({ view, cohort: sp.cohort, q: sp.q, status: sp.status });
   const q = (v: string, c?: string) => `/admin/doubts?view=${v}${c ? `&cohort=${c}` : ""}`;
 
   if (v2) {
@@ -58,7 +56,7 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
       <DoubtsV2
         ready
         view={view}
-        views={VIEWS.map((v) => ({ id: v.id, label: v.label, href: q(v.id, sp.cohort), count: v.id === "concerns" ? concerns.length : v.id === "open" ? open.length : null }))}
+        views={VIEWS.map((v) => ({ id: v.id, label: v.label, href: q(v.id, sp.cohort), count: v.id === "concerns" ? concerns : v.id === "open" ? open : null }))}
         filter={
           <FilterBar
             v2
@@ -69,6 +67,7 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
             ]}
           />
         }
+        hrefFor={(doubtId) => `/admin/doubts/${doubtId}${keep}`}
         list={list.map((d) => ({ id: d.id, title: d.title, concern: d.kind === "complaint", author: d.author, cohort: d.cohortId ? cohortName.get(d.cohortId) ?? "Cohort" : "No cohort", when: agoLabel(d.createdAt), replies: d.replies, solved: d.status === "solved" }))}
         emptyText={needle || status ? "Nothing matches these filters." : view === "concerns" ? "No private concerns." : "Nothing here."}
       />
@@ -80,7 +79,7 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
       <PageHeader title="Doubts & concerns" description="Reply to students. Private concerns are seen only by the student and the VIBHA team." />
       <nav aria-label="Views" className="flex flex-wrap gap-1 rounded-2xl border-2 border-foreground bg-card p-1">
         {VIEWS.map((v) => {
-          const n = v.id === "concerns" ? concerns.length : v.id === "open" ? open.length : null;
+          const n = v.id === "concerns" ? concerns : v.id === "open" ? open : null;
           return (
             <Link key={v.id} href={q(v.id, sp.cohort)} aria-current={view === v.id ? "page" : undefined} className={cn("flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-bold", view === v.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent")}>
               {v.label}
@@ -100,7 +99,7 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
         <ul className="divide-y-2 divide-foreground/10 overflow-hidden rounded-2xl border-2 border-foreground bg-card">
           {list.map((d) => (
             <li key={d.id}>
-              <Link href={`/doubts/${d.id}`} className="flex items-start gap-3 px-4 py-3 hover:bg-accent">
+              <Link href={`/admin/doubts/${d.id}${keep}`} className="flex items-start gap-3 px-4 py-3 hover:bg-accent">
                 {d.kind === "complaint" ? <ShieldAlert className="mt-0.5 size-5 shrink-0 text-status-alert-fg" aria-hidden /> : <MessageCircleQuestion className="mt-0.5 size-5 shrink-0 text-link" aria-hidden />}
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold break-words">{d.title}</span>

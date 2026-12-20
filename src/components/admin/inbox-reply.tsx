@@ -109,12 +109,15 @@ export function InlineReply({
             className="pointer-coarse:min-h-11"
             disabled={pending || drafting}
             onClick={() => {
-              if (text.trim() && !window.confirm("Replace what you've written with an AI draft?")) return;
+              // No question first: the draft goes in, and Undo on the toast brings back what was written.
+              const before = text;
+              const wasAi = fromAi;
               startDraft(async () => {
                 const r = await draftDoubtAnswer(id);
-                if (r.error || !r.text) return void toast.error(r.error ?? "No draft.");
+                if (r.error || !r.text) return void toast.error(r.error ?? "No draft came back. Write the reply yourself, or press Draft with AI again.");
                 setText(r.text);
                 setFromAi(true);
+                if (before.trim()) toast("The draft replaced what you wrote.", { duration: 8000, action: { label: "Undo", onClick: () => { setText(before); setFromAi(wasAi); } } });
               });
             }}
           >

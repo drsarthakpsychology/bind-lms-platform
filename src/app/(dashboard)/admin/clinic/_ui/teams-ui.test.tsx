@@ -113,6 +113,18 @@ describe("TeamScheduleView", () => {
     expect(screen.getByText("Gets: Tue 15 Dec, morning")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Update schedule" })).toBeTruthy();
   });
+  it("Find a student keeps only that student's days and marks the name", () => {
+    const two: ClinicTeamSchedule = { ...sched, days: [...sched.days, { date: "2026-12-08", weekday: 2, batch: "evening", seats: 6, team: { id: "t2", name: "Team Pons" }, frozen: false, people: [{ userId: "b", name: "Bina", teamName: "Team Pons", extra: false }] }] };
+    render(<TeamScheduleView data={two} update={noop} canWrite={false} />);
+    expect(screen.getAllByRole("listitem").filter((li) => li.closest('[aria-label="OPD days"]')).length).toBe(2);
+    fireEvent.change(screen.getByRole("textbox", { name: "Find a student" }), { target: { value: "ash" } });
+    const days = screen.getAllByRole("listitem").filter((li) => li.closest('[aria-label="OPD days"]'));
+    expect(days.length).toBe(1);
+    expect(days[0].querySelector("mark")?.textContent).toBe("Asha");
+    expect(screen.getByText("1 of 2")).toBeTruthy();
+    fireEvent.change(screen.getByRole("textbox", { name: "Find a student" }), { target: { value: "zzz" } });
+    expect(screen.getByText(/No student with that name is on the schedule/)).toBeTruthy();
+  });
 });
 
 describe("TeamPanel (student)", () => {

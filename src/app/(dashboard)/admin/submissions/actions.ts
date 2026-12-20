@@ -169,7 +169,7 @@ export async function getSubmissionAudioUrl(audioPath: string): Promise<{ url: s
   }
 
   const { data, error } = await admin.storage.from("submissions").createSignedUrl(audioPath, 60 * 15);
-  if (error || !data) return { url: null, error: "Could not prepare playback." };
+  if (error || !data) return { url: null, error: "The recording would not open. Try again in a minute." };
 
   return { url: data.signedUrl, error: null };
 }
@@ -190,7 +190,7 @@ export async function returnFeedback(submissionId: string, feedback: string, sco
     { feedback: feedback.trim() || null, score, status: "returned", returned_at: new Date().toISOString() },
     reviewerOf(me.id),
   );
-  if (error) return { error: "Could not return the feedback." };
+  if (error) return { error: "The feedback was not sent back. Try again in a minute." };
   if (!written) return { error: CHANGED };
 
   done();
@@ -203,7 +203,7 @@ export async function getSubmissionFileUrl(storagePath: string): Promise<{ url: 
 
   const admin = createAdminClient();
   const { data, error } = await admin.storage.from("submissions").createSignedUrl(storagePath, 60 * 15);
-  if (error || !data) return { url: null, error: "Could not prepare the file." };
+  if (error || !data) return { url: null, error: "The file would not open. Try again in a minute." };
 
   return { url: data.signedUrl, error: null };
 }
