@@ -44,9 +44,8 @@ export function soft<T>(r: Res<T>, fallback: T): T | null {
 
 /** Like soft(), but a missing step answers 503 with plain words (for writes and the screens that need the step). */
 export function needStep<T>(r: Res<T>, fallback: T): T {
-  const v = soft(r, fallback);
-  if (v === null) throw new ApiFail("unavailable", PAPERS_NOT_READY);
-  return v;
+  if (r.error && stepMissing(r.error)) throw new ApiFail("unavailable", PAPERS_NOT_READY);
+  return must(r as never, fallback);
 }
 
 /** Every row of a query, 1000 at a time; null when the step is missing. */
