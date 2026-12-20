@@ -218,7 +218,7 @@ export function LectureReviewScreen({ lessonId }: { lessonId: string }) {
       <PlainLoaded q={q} what="this lecture's task" skeleton={<RowsSkeleton rows={6} />}>
         {(data) =>
           !t || !s || !nums ? (
-            <EmptyState title="No task on this lecture" body="Switch one on from the lecture's page on the website." testID="task-none" />
+            <EmptyState title="No task on this lecture" body="Set one up in Courses: open the lecture, then Set up a task." testID="task-none" />
           ) : (
             <>
               <Facts

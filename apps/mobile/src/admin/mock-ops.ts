@@ -5,15 +5,24 @@
  */
 import type { RawResponse } from "@/api/client";
 import type * as A from "./contract";
+import { CATCH_ALL_SENTENCE } from "./screens/review-tasks";
 
 type Ok = <T>(data: T, status?: number) => RawResponse;
 type Fail = (status: number, code: "not_found" | "conflict" | "bad_request" | "forbidden", message: string) => RawResponse;
 type Is = (method: string, pattern: string) => string[] | null;
 
-type OpsState = { lessons: A.AdminLessonCourse[]; running: Record<string, { id: string; name: string }[]>; lastShare: string | null; devices: A.MyDeviceLine[]; cohorts: { id: string; name: string; status: string; startsOn: string | null; endsOn: string | null }[] };
+type OpsState = { tasks: Record<string, A.LessonTaskEditor>; taskDefault: A.TaskDefaultSetup; lessons: A.AdminLessonCourse[]; running: Record<string, { id: string; name: string }[]>; lastShare: string | null; devices: A.MyDeviceLine[]; cohorts: { id: string; name: string; status: string; startsOn: string | null; endsOn: string | null }[] };
+
+const MOCK_DEFAULT: A.TaskDefaultSetup = { on: true, kind: "linkedin", parts: [], dueHours: 72, allowLate: true, required: true, lockWatched: false, instructions: "Write a LinkedIn post about what you learned from this lecture. Make the post public, then paste its link here." };
+const blankSetup = (d: A.TaskDefaultSetup): A.LessonTaskSetup => ({ on: false, kind: d.kind, parts: d.parts.length ? d.parts : ["text"], instructions: d.instructions, dueHours: d.dueHours, dueMoved: false, dueAt: null, allowLate: d.allowLate, required: d.required, lockWatched: d.lockWatched, objectives: "", prompts: [], guidelines: "", minWords: null, maxWords: null, rubric: "", maxMarks: null, resubmit: "until_accepted", quiz: [] });
 
 function fresh(): OpsState {
   return {
+    taskDefault: { ...MOCK_DEFAULT },
+    // Lecture 3 has a hidden written task.
+    tasks: {
+      l3: { id: "l3", exists: true, live: false, hasHandIns: false, needsDbStep: false, lectureOpen: false, setup: { ...blankSetup(MOCK_DEFAULT), on: false, kind: "text", instructions: "Write what you learned from this lecture and how you would use it.", dueHours: 48 } },
+    },
     lessons: [
       {
         id: "course1",
@@ -42,7 +51,9 @@ function fresh(): OpsState {
 let s = fresh();
 /** Tests: act as an older server that has none of these routes (each answers 404). */
 let gone = false;
-export const opsMock = { reset: () => void ((s = fresh()), (gone = false)), state: () => s, offline: (on: boolean) => void (gone = on) };
+/** Tests: a server from before the task editor (its task and default task routes answer the catch-all 404). */
+let noEditor = false;
+export const opsMock = { reset: () => void ((s = fresh()), (gone = false), (noEditor = false)), state: () => s, offline: (on: boolean) => void (gone = on), olderTasks: (on: boolean) => void (noEditor = on) };
 
 const STEPS: A.DatabaseStep[] = [
   { id: "attendance", title: "Attendance tracking", turnsOn: "Start and stop tracking for each session, and on time marks.", state: "waiting", canCheck: true },
@@ -130,10 +141,49 @@ export function opsRoute(is: Is, body: Record<string, unknown>, role: "admin" | 
     Object.assign(l, { title: String(body.title ?? l.title).trim(), description: String(body.description ?? ""), week: Number(body.week) || l.week });
     return ok({ id: l.id, notice: null });
   }
+  if (noEditor && (is("GET", "/admin/lessons/:id/task") || is("PUT", "/admin/lessons/:id/task") || is("GET", "/admin/task-default") || is("PUT", "/admin/task-default"))) return fail(404, "not_found", CATCH_ALL_SENTENCE);
+  if ((m = is("GET", "/admin/lessons/:id/task"))) {
+    if (writer()) return writer();
+    const l = lessonOf(m[0]!);
+    if (!l) return fail(404, "not_found", "That lecture is not there any more. Pull down to refresh.");
+    return ok<A.LessonTaskEditor>(s.tasks[l.id] ?? { id: l.id, exists: false, live: false, hasHandIns: false, needsDbStep: false, lectureOpen: l.status === "unlocked", setup: blankSetup(s.taskDefault) });
+  }
+  if ((m = is("PUT", "/admin/lessons/:id/task"))) {
+    if (writer()) return writer();
+    const l = lessonOf(m[0]!);
+    if (!l) return fail(404, "not_found", "That lecture is not there any more. Pull down to refresh.");
+    const setup = (body.setup ?? null) as A.LessonTaskSetup | null;
+    if (!setup || typeof setup !== "object") return fail(400, "bad_request", "The task settings were not sent. Try again.");
+    const was = s.tasks[l.id];
+    if (setup.on) {
+      if (!String(setup.instructions ?? "").trim()) return fail(400, "bad_request", "Add instructions for the task, or choose No task.");
+      if (setup.kind === "quiz") {
+        if (!setup.quiz?.length) return fail(400, "bad_request", "Add at least one question.");
+        const bad = setup.quiz.findIndex((q) => !q.q.trim() || q.options.some((o) => !o.trim()) || q.answer === null);
+        if (bad >= 0) return fail(400, "bad_request", `Pick the right option for question ${bad + 1}.`);
+      }
+    }
+    if (!setup.on && !was) return ok<A.LessonTaskSaveResult>({ id: l.id, notice: null, needsDbStep: false, wentLive: false, task: { id: l.id, exists: false, live: false, hasHandIns: false, needsDbStep: false, lectureOpen: l.status === "unlocked", setup } });
+    const wentLive = setup.on && !was?.live;
+    const task: A.LessonTaskEditor = { id: l.id, exists: true, live: setup.on, hasHandIns: was?.hasHandIns ?? false, needsDbStep: false, lectureOpen: l.status === "unlocked", setup };
+    s.tasks[l.id] = task;
+    l.task = { live: setup.on };
+    return ok<A.LessonTaskSaveResult>({ id: l.id, notice: null, needsDbStep: false, wentLive, task });
+  }
+  if (is("GET", "/admin/task-default")) return ok<A.TaskDefaultData>({ value: s.taskDefault, canWrite: role === "admin" });
+  if (is("PUT", "/admin/task-default")) {
+    if (writer()) return writer();
+    const v = (body.value ?? null) as A.TaskDefaultSetup | null;
+    if (!v || typeof v !== "object") return fail(400, "bad_request", "The default was not sent. Try again.");
+    if (v.on && v.kind === "custom" && !v.parts?.length) return fail(400, "bad_request", "Tick at least one thing students can send.");
+    s.taskDefault = { ...v };
+    return ok<A.TaskDefaultData>({ value: s.taskDefault, canWrite: true });
+  }
   if ((m = is("POST", "/admin/lessons/:id/task"))) {
     if (writer()) return writer();
     const l = lessonOf(m[0]!);
-    if (!l?.task) return fail(404, "not_found", "There is no task on this lecture yet. Add it on the website.");
+    if (!l?.task) return fail(404, "not_found", "There is no task on this lecture yet. Set one up first.");
+    if (s.tasks[l.id]) s.tasks[l.id] = { ...s.tasks[l.id]!, live: body.live === true, setup: { ...s.tasks[l.id]!.setup, on: body.live === true } };
     l.task = { live: body.live === true };
     return ok({ id: l.id, live: l.task.live });
   }

@@ -31,6 +31,15 @@ export type {
   LessonDetailsBody,
   LessonDetailsResult,
   LessonOrderBody,
+  LessonTaskEditor,
+  LessonTaskKind,
+  LessonTaskPart,
+  LessonTaskQuestion,
+  LessonTaskResubmit,
+  LessonTaskSaveResult,
+  LessonTaskSetup,
+  TaskDefaultData,
+  TaskDefaultSetup,
 } from "@/api/contract";
 
 // ---------------------------------------------------------------- copied part

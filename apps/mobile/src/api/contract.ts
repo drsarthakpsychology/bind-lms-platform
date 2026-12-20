@@ -3077,6 +3077,51 @@ export type LessonDetailsResult = { id: string; notice: string | null };
 export type LessonVideoBody = { videoKey: string };
 /** POST /admin/lessons/:id/task: show or hide the lecture's task (it must already exist). */
 export type LessonTaskBody = { live: boolean };
+/** A lecture task's kind, as the website's "Task for students" block offers it. */
+export type LessonTaskKind = "linkedin" | "link" | "text" | "file" | "quiz" | "custom";
+/** What a student may send for a custom task. */
+export type LessonTaskPart = "text" | "link" | "file";
+export type LessonTaskResubmit = "until_accepted" | "once" | "never";
+/** One quiz question as the editor holds it. `answer`: the right option (0 based), null until picked. 2 to 5 options. */
+export type LessonTaskQuestion = { id: string; q: string; options: string[]; answer: number | null; why: string };
+/**
+ * The website's "Task for students" block (TaskSetup in src/lib/course/task-default.ts), field for field.
+ * `on: false` hides the task and keeps every hand-in. `dueMoved: false`: due `dueHours` after students can
+ * watch the lecture; `dueMoved: true`: due at `dueAt` (null: no due time).
+ */
+export type LessonTaskSetup = {
+  on: boolean;
+  kind: LessonTaskKind;
+  parts: LessonTaskPart[];
+  instructions: string;
+  dueHours: number | null;
+  dueMoved: boolean;
+  dueAt: string | null;
+  allowLate: boolean;
+  required: boolean;
+  lockWatched: boolean;
+  objectives: string;
+  prompts: string[];
+  guidelines: string;
+  minWords: number | null;
+  maxWords: number | null;
+  rubric: string;
+  maxMarks: number | null;
+  resubmit: LessonTaskResubmit;
+  quiz: LessonTaskQuestion[];
+};
+/** GET /admin/lessons/:id/task (Super Admin): the task editor's starting values, quiz answers included. `exists`: a task row is there (shown or hidden). `hasHandIns`: the kind is locked. `lectureOpen`: students can watch the lecture now (the due clock runs from then). */
+export type LessonTaskEditor = { id: string; setup: LessonTaskSetup; exists: boolean; live: boolean; hasHandIns: boolean; needsDbStep: boolean; lectureOpen: boolean };
+/** PUT /admin/lessons/:id/task (Super Admin): save the block, as the website's lecture page does (saveLessonTask). */
+export type LessonTaskSaveBody = { setup: LessonTaskSetup };
+/** `notice`: one plain line when something saved only in part. `task`: the task as it now stands, null when it could not be read again. */
+export type LessonTaskSaveResult = { id: string; notice: string | null; needsDbStep: boolean; wentLive: boolean; task: LessonTaskEditor | null };
+/** The "Default task" every new lecture starts with (a quiz cannot be the default). Lectures already uploaded do not change. */
+export type TaskDefaultSetup = { on: boolean; kind: Exclude<LessonTaskKind, "quiz">; parts: LessonTaskPart[]; dueHours: number | null; allowLate: boolean; required: boolean; lockWatched: boolean; instructions: string };
+/** GET /admin/task-default (any admin). */
+export type TaskDefaultData = { value: TaskDefaultSetup; canWrite: boolean };
+/** PUT /admin/task-default (Super Admin). */
+export type TaskDefaultSaveBody = { value: TaskDefaultSetup };
 /** POST /admin/courses/:id/upload. The phone sends the bytes straight to video storage through the links these steps sign; the file never passes through the website. */
 export type LectureUploadBody =
   | { step: "start"; fileName: string; size: number; contentType: string }

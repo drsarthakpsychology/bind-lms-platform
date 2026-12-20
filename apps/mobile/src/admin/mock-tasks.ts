@@ -27,7 +27,7 @@ export const TASK_WORDS = {
   changed: "This changed since you opened it. Reload the page.",
   sqlStep: "Run the database step 2026_12_13_lecture_tasks.sql first.",
   noteNeeded: "Write a note for the student first.",
-  dueNotSet: "The lecture is unlocked, but the task's due time could not be set. Set it on the website.",
+  dueNotSet: "The lecture is unlocked, but the task's due time could not be set. Open the lecture in Courses and save its task.",
 };
 const REDO_NOTES = ["I could not open this post. Make it public and send the link again.", "This post is not about this lecture.", "This is not your own post."];
 

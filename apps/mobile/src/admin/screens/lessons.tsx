@@ -11,7 +11,9 @@ import { LectureUploader } from "../lecture-uploader";
 import { inOrder, orderChanges, placeWords, stepLecture, type Slot } from "../lecture-order";
 import { LESSON_ORDER, LESSON_STATUS, VIDEO_WORDS, courseTitleProblem, lessonTitleProblem, opsCalls, useCourseCohorts, useLessons, weekFrom } from "../ops";
 import { useAdminRole } from "../role";
+import { taskSummary, useLessonTask, useTaskDefault } from "../task-editor";
 import { ControlSwitch, EmptyState, Group, Locked, Panel, Screen } from "../ui";
+import { DefaultTaskSheet, TaskEditorSheet } from "./lesson-task";
 
 /**
  * The confirm sheet's words for a status change, from where it starts. Only a
@@ -53,7 +55,11 @@ function LessonSheet({ lesson, courseId, statusReady, onClose, onNotice, onUndo 
   const [error, setError] = React.useState<string | null>(null);
   const [weekError, setWeekError] = React.useState<string | null>(null);
   const [replacing, setReplacing] = React.useState(false);
+  const [taskOpen, setTaskOpen] = React.useState(false);
   const [id, setId] = React.useState<string | null>(null);
+  // The lecture's task (Super Admin). An older server without the editor answers "missing": no editor then.
+  const tq = useLessonTask(lesson?.id ?? null, !viewOnly);
+  const task = tq.data && tq.data !== "missing" ? tq.data : null;
   if (lesson && lesson.id !== id) {
     setId(lesson.id);
     setTitle(lesson.title);
@@ -63,6 +69,7 @@ function LessonSheet({ lesson, courseId, statusReady, onClose, onNotice, onUndo 
     setWeekError(null);
     setAsk(null);
     setReplacing(false);
+    setTaskOpen(false);
   }
   if (!lesson) return <Sheet open={false} onClose={onClose} />;
   const words = ask ? statusChangeWords(lesson.title, lesson.status, ask) : null;
@@ -108,7 +115,7 @@ function LessonSheet({ lesson, courseId, statusReady, onClose, onNotice, onUndo 
   const changedDetails = notes !== (lesson.description ?? "") || week.trim() !== String(lesson.week ?? 1);
   return (
     <>
-      <Sheet open={!ask} onClose={onClose} title={lesson.title} testID="lesson-sheet">
+      <Sheet open={!ask && !taskOpen} onClose={onClose} title={lesson.title} testID="lesson-sheet">
         <View style={{ gap: space[4] }}>
           {statusReady ? (
             <Locked>
@@ -121,6 +128,13 @@ function LessonSheet({ lesson, courseId, statusReady, onClose, onNotice, onUndo 
           ) : (
             <Notice tone="warn">Hiding and locking lessons needs a database step first. Every lesson is open for now.</Notice>
           )}
+          {task && !viewOnly ? (
+            <View style={{ gap: space[2] }} testID="lesson-task-editor">
+              <T v="bodyStrong">Task for students</T>
+              <T v="small" tone="muted" testID="lesson-task-summary">{taskSummary(task)}</T>
+              <Button kind="quiet" label={task.exists ? "Edit task" : "Set up a task"} onPress={() => setTaskOpen(true)} testID="lesson-task-edit" />
+            </View>
+          ) : null}
           {lesson.task && !viewOnly ? <ControlSwitch title="Show the task to students" meta="Hiding keeps every hand-in." value={lesson.task.live} onChange={(v) => void setTask(v)} testID="lesson-task" /> : null}
           {viewOnly ? null : (
             <>
@@ -144,6 +158,7 @@ function LessonSheet({ lesson, courseId, statusReady, onClose, onNotice, onUndo 
           <Button kind="text" full label="Close" onPress={onClose} />
         </View>
       </Sheet>
+      {task && !viewOnly ? <TaskEditorSheet lessonId={lesson.id} lessonTitle={lesson.title} open={taskOpen} onClose={() => setTaskOpen(false)} onSaved={onUndo} onNotice={onNotice} /> : null}
       <ConfirmSheet open={!!ask} onClose={() => setAsk(null)} title={words?.title ?? ""} body={words?.body ?? ""} confirm={words?.confirm ?? "Save"} danger={words?.danger} busy={busy === "lesson-status"} onConfirm={() => void setStatus()} testID="lesson-confirm" />
     </>
   );
@@ -325,7 +340,8 @@ function NewCourseSheet({ open, onClose, onMade }: { open: boolean; onClose: () 
 /**
  * Courses and lectures: what students see in each course, and the course
  * builder (new course, rename, open or draft, lecture order, add a lecture
- * with its video, notes, week, the task switch, replace video). A tap on a
+ * with its video, notes, week, the task and its switch, the default task,
+ * replace video). A tap on a
  * lecture opens it. A View Admin reads only.
  */
 export function AdminLessonsScreen() {
@@ -338,6 +354,9 @@ export function AdminLessonsScreen() {
   const [manage, setManage] = React.useState<string | null>(null);
   const [adding, setAdding] = React.useState<string | null>(null);
   const [making, setMaking] = React.useState(false);
+  const [defaultOpen, setDefaultOpen] = React.useState(false);
+  // The "Default task" every new lecture starts with. null: an older server without it.
+  const dq = useTaskDefault();
   const [notice, setNotice] = React.useState<string | null>(null);
   const [undo, setUndo] = React.useState<Undo | null>(null);
   const all = q.data?.courses ?? [];
@@ -367,6 +386,7 @@ export function AdminLessonsScreen() {
                 </Notice>
               ) : null}
               {viewOnly ? null : <Button label="New course" icon={<Plus size={18} color={c.ink} />} onPress={() => setMaking(true)} testID="course-new" />}
+              {dq.data ? <Button kind="quiet" label="Default task for new lectures" onPress={() => setDefaultOpen(true)} testID="task-default-open" /> : null}
               {d.courses.length > 1 ? <FilterChips label="Course" value={course} onChange={setCourse} options={[{ id: "", name: "All" }, ...d.courses.map((x) => ({ id: x.id, name: x.title }))]} testID="lessons-course" /> : null}
               {!d.courses.length ? <EmptyState title="No courses yet" body={viewOnly ? "A Super Admin makes the first course." : "Press New course to make the first one."} /> : null}
               {shown.map((x) => (
@@ -390,6 +410,7 @@ export function AdminLessonsScreen() {
       <LessonSheet lesson={open} courseId={openCourse} statusReady={q.data?.statusReady ?? true} onClose={() => setOpenId(null)} onNotice={setNotice} onUndo={setUndo} />
       <CourseSheet course={all.find((x) => x.id === manage) ?? null} onClose={() => setManage(null)} onUndo={setUndo} />
       <AddLectureSheet course={all.find((x) => x.id === adding) ?? null} onClose={() => setAdding(null)} />
+      <DefaultTaskSheet open={defaultOpen} onClose={() => setDefaultOpen(false)} onSaved={setUndo} />
       <NewCourseSheet
         open={making}
         onClose={() => setMaking(false)}
