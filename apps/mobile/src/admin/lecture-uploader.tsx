@@ -37,6 +37,8 @@ export function LectureUploader({
   const [video, setVideo] = React.useState<PickedVideo | null>(null);
   const [phase, setPhase] = React.useState<Phase>({ at: "idle" });
   const job = React.useRef<UploadJob | null>(null);
+  /** A started upload that Try again can carry on (kept in state so the screen can draw it). */
+  const [resumable, setResumable] = React.useState(false);
   const server = React.useCallback((body: Parameters<typeof opsCalls.uploadStep>[1]) => opsCalls.uploadStep(courseId, body), [courseId]);
 
   // Leaving the screen mid-upload stops it and lets storage drop the unfinished parts.
@@ -70,8 +72,10 @@ export function LectureUploader({
     if (!r) return;
     if ("error" in r) return setPhase({ at: "failed", line: r.error });
     setVideo(r);
-    job.current = newUploadJob(r);
-    await go(job.current);
+    const j = newUploadJob(r);
+    job.current = j;
+    setResumable(true);
+    await go(j);
   };
 
   const cancel = async () => {
@@ -79,6 +83,7 @@ export function LectureUploader({
     if (!j) return;
     await cancelUpload(server, j);
     job.current = null;
+    setResumable(false);
     setVideo(null);
     setPhase({ at: "idle" });
   };
@@ -103,7 +108,7 @@ export function LectureUploader({
         </View>
       ) : null}
       {phase.at === "failed" ? (
-        <Notice tone="warn" testID={`${testID}-failed`} action={job.current ? <Button kind="text" label="Try again" onPress={() => void go(job.current!)} testID={`${testID}-retry`} /> : undefined}>
+        <Notice tone="warn" testID={`${testID}-failed`} action={resumable ? <Button kind="text" label="Try again" onPress={() => (job.current ? void go(job.current) : undefined)} testID={`${testID}-retry`} /> : undefined}>
           {phase.line}
         </Notice>
       ) : null}
@@ -112,7 +117,7 @@ export function LectureUploader({
           Video sent. It plays now; the sharper copies are made after you save.
         </T>
       ) : null}
-      {phase.at === "idle" || (phase.at === "failed" && !job.current) ? <Button kind="quiet" label={label} onPress={() => void choose()} testID={`${testID}-pick`} /> : null}
+      {phase.at === "idle" || (phase.at === "failed" && !resumable) ? <Button kind="quiet" label={label} onPress={() => void choose()} testID={`${testID}-pick`} /> : null}
     </View>
   );
 }
