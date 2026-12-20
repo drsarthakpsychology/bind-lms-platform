@@ -73,7 +73,7 @@ export function csvName(live: Pick<ClinicLiveAttendance, "session">): string {
 
 /** One row per student: in and out times (clinic time), late, by hand, on time by, note. */
 export function attendanceCsv(live: ClinicLiveAttendance): string {
-  const head = ["Session", "Date", "Day", "Planned", "Started", "Student", "Roll", "Status", "In", "Out", "Minutes", "Late", "By hand", "Counted on time by", "Note"];
+  const head = ["Session", "Date", "Day", "Planned", "Started", "Student", "Roll", "Status", "In", "Out", "Minutes", "Late", "By hand", "Counted on time by", "Note", "Online"];
   const s = live.session;
   const started = live.tracking?.startedAt ? `${localDate(Date.parse(live.tracking.startedAt))} ${clock(live.tracking.startedAt)}` : "";
   const lines = [head.map(cell).join(",")];
@@ -95,6 +95,8 @@ export function attendanceCsv(live: ClinicLiveAttendance): string {
         r.manual ? "Yes" : "No",
         r.onTime ? `${r.onTimeBy ?? "Admin"}${r.onTimeAt ? ` at ${clock(r.onTimeAt)}` : ""}` : "",
         r.note,
+        // Online present (watched the recording) counts as present; "Waiting" until the class is over.
+        r.online ? "Yes" : r.onlineHeld ? "Waiting" : "",
       ]
         .map(cell)
         .join(","),

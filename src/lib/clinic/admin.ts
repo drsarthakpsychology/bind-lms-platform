@@ -91,7 +91,7 @@ export async function overview(db: Db, cohort: string | null | undefined, canWri
   const day = date && isDate(date) ? date : today;
   const { cohorts, cohortId } = await adminCohort(db, cohort);
   if (!cohortId) return { v: 1, cohorts, cohortId: null, today, date: day, sessionDays: [], sessions: [], pendingLeave: 0, logsDue: 0, canWrite };
-  const b = await loadBundle(db, cohortId);
+  const b = await loadBundle(db, cohortId, undefined, { now });
   const people = await cohortStudents(db, cohortId);
   const slots = new Map(must(await db.from("clinic_timetable_slots").select("*").contains("cohort_ids", [cohortId]), [] as SlotRow[]).map((x) => [x.id, x]));
   const sessions = b.sessions
@@ -578,6 +578,8 @@ export function liveRows(b: Bundle, row: SessionRow, people: readonly Person[], 
     const at = earlyLeaveMap([l]).get(s.id);
     if (at) early.set(l.user_id, at);
   }
+  // Online present still waiting for this class to end (a scan in person wins).
+  const held = new Set((b.online ?? []).filter((m) => m.session_id === s.id && !m.applied_at).map((m) => m.user_id));
   const rows: ClinicAttendanceRow[] = [];
   const counts = { expected: 0, in: 0, out: 0, late: 0, onLeave: 0, missing: 0 };
   const today = todayOf(now);
@@ -603,12 +605,14 @@ export function liveRows(b: Bundle, row: SessionRow, people: readonly Person[], 
       outAt: att?.out_at ?? null,
       late: st.late,
       minutes: st.minutes,
-      manual: att?.in_method === "manual" || att?.out_method === "manual",
+      manual: att?.mode !== "online" && (att?.in_method === "manual" || att?.out_method === "manual"),
       note: att?.note ?? null,
       earlyLeaveAt: early.get(p.userId) ?? null,
       mark: markOf({ status: st.status, required, minutes: st.minutes, late: st.late, earlyLeaveAt: early.get(p.userId) ?? null }),
       missedOpd: st.status === "on_leave" && missedOpd,
       ...onTimeOf(att),
+      ...(att?.mode === "online" && att.in_at ? { online: true } : {}),
+      ...(held.has(p.userId) && !att?.in_at && st.status !== "on_leave" ? { onlineHeld: true } : {}),
     });
   }
   const order = (r: ClinicAttendanceRow) => (r.inAt ? 1 : r.status === "on_leave" ? 2 : 0);
@@ -620,13 +624,14 @@ export async function liveAttendance(db: Db, sessionId: string, now: number): Pr
   const row = await sandboxRow(must(await db.from("clinic_sessions").select("*").eq("id", sessionId).maybeSingle(), null as SessionRow | null));
   if (!row) throw new ApiFail("not_found");
   const cohortId = row.cohort_ids[0]!;
-  const b = await loadBundle(db, cohortId);
+  const b = await loadBundle(db, cohortId, undefined, { now });
   // A session shared by more than one cohort: everyone's rows.
   if (row.cohort_ids.length > 1) {
     for (const c of row.cohort_ids.slice(1)) {
-      const o = await loadBundle(db, c);
+      const o = await loadBundle(db, c, undefined, { now });
       b.assignments.push(...o.assignments);
       b.leaves.push(...o.leaves);
+      if (o.online) b.online = [...(b.online ?? []), ...o.online];
     }
   }
   if (!b.sessionById.has(row.id)) b.sessions.push(row);
@@ -667,7 +672,8 @@ export async function manualMark(db: Db, sessionId: string, body: ClinicManualMa
     // The time stays. A typed note is still worth keeping.
     if (existing && body.note?.trim()) must(await db.from("clinic_attendance").update({ note, updated_at: stamp }).eq("id", existing.id), null);
   } else if (body.direction === "in") {
-    if (existing) must(await db.from("clinic_attendance").update({ in_at: iso, in_method: "manual", note, marked_by: actor, updated_at: stamp }).eq("id", existing.id), null);
+    // A hand mark on an online row means they came in person after all.
+    if (existing) must(await db.from("clinic_attendance").update({ in_at: iso, in_method: "manual", note, marked_by: actor, updated_at: stamp, ...(existing.mode === "online" ? { mode: "in_person" } : {}) }).eq("id", existing.id), null);
     else {
       const r = (await db.from("clinic_attendance").insert({ session_id: sessionId, user_id: body.userId, in_at: iso, in_method: "manual", note, marked_by: actor, updated_at: stamp })) as { error: { code?: string } | null };
       // The student's own scan landed in the same moment: theirs stays, and this mark made nothing.
@@ -1148,7 +1154,7 @@ export async function remindLogs(db: Db, cohort: string, actor: string, now: num
 export async function trackers(db: Db, cohort: string | null | undefined, now: number): Promise<ClinicTrackers> {
   const cohortId = await requireCohort(db, cohort);
   const today = todayOf(now);
-  const b = await loadBundle(db, cohortId);
+  const b = await loadBundle(db, cohortId, undefined, { now });
   const people = await cohortStudents(db, cohortId);
   await reconcileMissed(db, b, people.map((p) => p.userId), today);
   return { v: 1, cohortId, rows: people.map((p) => trackerRow(b, p, today, now)) };
@@ -1160,7 +1166,7 @@ export async function studentDetail(db: Db, userId: string, cohort: string | nul
   const p = people.find((x) => x.userId === userId);
   if (!p) throw new ApiFail("not_found", "That student is not in this cohort.");
   const today = todayOf(now);
-  const b = await loadBundle(db, cohortId, userId);
+  const b = await loadBundle(db, cohortId, userId, { now });
   await reconcileMissed(db, b, [userId], today);
   const map = new Map(b.sessions.map((s) => [s.id, toSession(s)]));
   const log = must(await db.from("clinic_leave_allowance_log").select("*").eq("cohort_id", cohortId).eq("user_id", userId).order("created_at", { ascending: false }).limit(50), [] as AllowanceLogRow[]);

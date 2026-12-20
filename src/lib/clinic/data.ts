@@ -11,6 +11,8 @@ import { approvedLeaveMap, balance, earlyLeaveMap } from "./leave";
 import { localDate } from "./time";
 import { offlineDone, softAll } from "./papers/records";
 import { batchOfKind, toSession } from "./timetable";
+import { marksForBundle } from "./online-apply";
+import type { OnlineMarkRow } from "./online";
 import { scanGate, studentCheckIn, trackingOf } from "./tracking";
 import {
   DEFAULT_OPD_SETTINGS,
@@ -190,9 +192,11 @@ export type Bundle = {
   prefs: OpdPrefRow[];
   /** Offline and admin-added case records that count (empty before the papers database step). */
   offline?: { user_id: string; source: "opd" | "offline" | "admin"; completion: "completed" | "verified" | "void" }[];
+  /** Online attendance marks (src/lib/clinic/online.ts); null before that database step. */
+  online?: OnlineMarkRow[] | null;
 };
 
-export async function loadBundle(db: Db, cohortId: string, userId?: string): Promise<Bundle> {
+export async function loadBundle(db: Db, cohortId: string, userId?: string, opts: { now?: number } = {}): Promise<Bundle> {
   const own = <Q extends { eq: (c: string, v: string) => Q }>(q: Q): Q => (userId ? q.eq("user_id", userId) : q);
   const [settings, sessions, leaves, assignments, logs, allowances, quotas, extras, prefs, offline] = await Promise.all([
     loadSettings(db, cohortId),
@@ -214,7 +218,9 @@ export async function loadBundle(db: Db, cohortId: string, userId?: string): Pro
   } else {
     for (const ids of chunk(sessions.map((s) => s.id))) att.push(...(await fetchAll<AttendanceRow>(() => db.from("clinic_attendance").select("*").in("session_id", ids))));
   }
-  return { cohortId, settings, sessions, sessionById, att, leaves, assignments, logs, allowances, quotas, extras, prefs, offline };
+  // Online attendance: held marks whose class is over are written now, so every view counts them.
+  const online = await marksForBundle(db, cohortId, userId, sessionById, att, opts.now ?? Date.now());
+  return { cohortId, settings, sessions, sessionById, att, leaves, assignments, logs, allowances, quotas, extras, prefs, offline, online };
 }
 
 /* ------------------------------------------------------------- views */
@@ -245,6 +251,7 @@ export function mySessions(b: Bundle, userId: string, sessions: readonly Session
   const assigned = new Set(b.assignments.filter((a) => a.user_id === userId).map((a) => `${a.date}|${a.batch}`));
   const attBy = new Map(b.att.filter((a) => a.user_id === userId).map((a) => [a.session_id, a]));
   const missed = missedOpdSessions(b, userId, localDate(now));
+  const held = new Set((b.online ?? []).filter((m) => m.user_id === userId && !m.applied_at).map((m) => m.session_id));
   return sessions.map((row) => {
     const s = toSession(row);
     const isAssigned = s.batch ? assigned.has(`${s.date}|${s.batch}`) : false;
@@ -273,6 +280,9 @@ export function mySessions(b: Bundle, userId: string, sessions: readonly Session
         earlyLeaveAt,
         mark: markOf({ status: st.status, required, minutes: st.minutes, late: st.late, earlyLeaveAt }),
         missedOpd: st.status === "on_leave" && missedOpd,
+        // Online attendance: full present with a quiet label; a held mark waits for the class to end.
+        ...(att?.mode === "online" && att.in_at ? { online: true } : {}),
+        ...(held.has(s.id) && !att?.in_at && st.status !== "on_leave" && st.status !== "cancelled" ? { onlineHeld: true } : {}),
       },
     };
   });
@@ -280,7 +290,7 @@ export function mySessions(b: Bundle, userId: string, sessions: readonly Session
 
 /** The summary for a list of my sessions: the one shared count. */
 export function summaryOf(list: readonly ClinicMySession[]) {
-  return summarize(list.map((s) => ({ status: s.my.status, required: s.required, minutes: s.my.minutes, late: s.my.late, earlyLeaveAt: s.my.earlyLeaveAt })));
+  return summarize(list.map((s) => ({ status: s.my.status, required: s.required, minutes: s.my.minutes, late: s.my.late, earlyLeaveAt: s.my.earlyLeaveAt, online: s.my.online })));
 }
 
 /**

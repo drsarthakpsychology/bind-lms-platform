@@ -86,6 +86,28 @@ export type {
   ClinicAttendanceCsv,
 } from "@/lib/app-api/contract";
 
+/** Online attendance for in-person classes (20 Dec 2026). */
+export type {
+  ClinicOnlineStatus,
+  ClinicOnlineSession,
+  ClinicOnlineRequest,
+  ClinicOnlineChoice,
+  ClinicMyOnline,
+  ClinicOnlineRequestBody,
+  ClinicOnlineRequestResult,
+  ClinicOnlineWithdrawResult,
+  ClinicOnlineQueueRow,
+  ClinicOnlineQueue,
+  ClinicOnlineDecideBody,
+  ClinicOnlineDecideResult,
+  ClinicOnlineAssignBody,
+  ClinicOnlineAssignResult,
+  ClinicOnlineBatch,
+  ClinicOnlineAssignOptions,
+  ClinicOnlineUndoBody,
+  ClinicOnlineUndoResult,
+} from "@/lib/app-api/contract";
+
 /** OPD preference rounds (round 13). */
 export type {
   ClinicTimePref,
@@ -180,6 +202,10 @@ export type AttendanceRow = {
   /** The Confirm press that made each mark (after supabase/migrations_pending/2026_11_21_attendance_confirm.sql). */
   in_attempt?: string | null;
   out_attempt?: string | null;
+  /** In person (default) or online (after supabase/migrations_pending/2026_12_20_online_attendance.sql; absent before). */
+  mode?: "in_person" | "online";
+  /** The online mark that made this row (clinic_online_marks). */
+  online_mark_id?: string | null;
 };
 
 export type AllowanceRow = { user_id: string; cohort_id: string; allowance: number };

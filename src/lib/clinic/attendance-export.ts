@@ -23,7 +23,7 @@ export async function rangeAttendanceCsv(db: Db, cohort: string | null | undefin
   if (daysBetween(from, to) > RANGE_MAX_DAYS) throw new ApiFail("bad_request", `Pick ${RANGE_MAX_DAYS} days or fewer.`, { fields: ["to"] });
   const { cohorts, cohortId } = await adminCohort(db, cohort);
   if (!cohortId) throw new ApiFail("not_found", "Make a cohort first.");
-  const b = await loadBundle(db, cohortId);
+  const b = await loadBundle(db, cohortId, undefined, { now });
   const people = await cohortStudents(db, cohortId);
   const rows = bySchedule(b.sessions.filter((r) => r.date >= from && r.date <= to).map((row) => ({ row, date: row.date, start: toSession(row).start })));
   const built = rows.map(({ row }) => ({ row, ...liveRows(b, row, people, now) }));

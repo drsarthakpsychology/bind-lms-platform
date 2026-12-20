@@ -112,6 +112,8 @@ export type CountInput = {
   late?: boolean;
   /** Approved "leave early" time for this session, if any. */
   earlyLeaveAt?: string | null;
+  /** Present online (watched the recording): full present, counted only in `online` as well. */
+  online?: boolean;
 };
 
 export type SessionCount = {
@@ -157,6 +159,7 @@ export function markOf(x: CountInput): AttendanceMark | null {
  */
 export function summarize(list: readonly CountInput[]): ClinicAttendanceSummary {
   const t = { required: 0, attended: 0, late: 0, onLeave: 0, absent: 0, noScanOut: 0, minutes: 0, counted: 0, countedPresent: 0, leftEarly: 0, present: 0 };
+  let online = 0;
   for (const x of list) {
     const c = countSession(x);
     if (!c) continue;
@@ -174,12 +177,14 @@ export function summarize(list: readonly CountInput[]): ClinicAttendanceSummary 
     if (c.mark === "late") t.late++;
     if (c.mark === "left_early") t.leftEarly++;
     if (c.mark === "absent") t.absent++;
+    if (c.came && x.online) online++;
     // An approved early leave is not a missing scan out.
     if (x.status === "no_scan_out" && c.mark !== "left_early") t.noScanOut++;
     t.minutes += x.minutes ?? 0;
   }
   const percent = t.counted > 0 ? Math.round((t.countedPresent / t.counted) * 100) : null;
-  return { ...t, percent };
+  // `online` only when there is any, so older answers keep their exact shape.
+  return { ...t, percent, ...(online ? { online } : {}) };
 }
 
 /** The cohort's average percentage: students with a percentage only, test accounts never. */
