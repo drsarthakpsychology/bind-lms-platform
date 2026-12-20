@@ -3,6 +3,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { Button, Field, Row, RowsSkeleton, Sheet, T } from "@/ds";
+import { dur } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { useAdminAction } from "../api";
 import type { AdminLessonCourse, AdminLessonRow, CourseCohortChoices, LessonStatus } from "../contract";
@@ -11,6 +12,7 @@ import { LectureUploader } from "../lecture-uploader";
 import { inOrder, orderChanges, placeWords, stepLecture, type Slot } from "../lecture-order";
 import { LESSON_ORDER, LESSON_STATUS, VIDEO_WORDS, courseTitleProblem, lessonTitleProblem, opsCalls, useCourseCohorts, useCourseMaterials, useCoursePeople, useLessons, weekFrom } from "../ops";
 import { useAdminRole } from "../role";
+import { setTestMode, useTestMode } from "../test-mode";
 import { taskSummary, useLessonTask, useTaskDefault } from "../task-editor";
 import { ControlSwitch, EmptyState, Group, Locked, Panel, Screen } from "../ui";
 import { DefaultTaskSheet, TaskEditorSheet } from "./lesson-task";
@@ -188,6 +190,10 @@ function CohortPick({ choices, value, onChange }: { choices: CourseCohortChoices
 function AddLectureSheet({ course, onClose }: { course: AdminLessonCourse | null; onClose: () => void }) {
   const { run, busy } = useAdminAction();
   const cq = useCourseCohorts(course?.id ?? null);
+  // Test mode keeps the admin away from real courses: the server refuses the upload's first step.
+  // Say so before the video is picked, with the way out, instead of a bare "Not authorized." after it.
+  const testing = useTestMode() === "admin";
+  const [leaving, setLeaving] = React.useState(false);
   const [shareWith, setShareWith] = React.useState("");
   const [shareFor, setShareFor] = React.useState<string | null>(null);
   const [title, setTitle] = React.useState("");
@@ -214,7 +220,7 @@ function AddLectureSheet({ course, onClose }: { course: AdminLessonCourse | null
   }
   if (!course) return <Sheet open={false} onClose={onClose} />;
   const needsCohort = (cq.data?.cohorts.length ?? 0) > 0;
-  const cohortReady = !cq.isLoading && (!needsCohort || Boolean(shareWith));
+  const cohortReady = !testing && !cq.isLoading && (!needsCohort || Boolean(shareWith));
   const save = async () => {
     if (needsCohort && !shareWith) return setError("Pick who this recording is for.");
     const p = lessonTitleProblem(title);
@@ -229,6 +235,26 @@ function AddLectureSheet({ course, onClose }: { course: AdminLessonCourse | null
   return (
     <Sheet open onClose={onClose} title={`Add a lecture to ${course.title}`} testID="lecture-add-sheet">
       <View style={{ gap: space[4] }}>
+        {testing ? (
+          <Notice
+            tone="warn"
+            testID="lecture-add-test-mode"
+            action={
+              <Button
+                kind="text"
+                label="Turn off test mode"
+                busy={leaving}
+                onPress={() => {
+                  setLeaving(true);
+                  void setTestMode(false).finally(() => setLeaving(false));
+                }}
+                testID="lecture-add-test-mode-off"
+              />
+            }
+          >
+            Test mode is on. Lectures cannot be added to a real course in test mode.
+          </Notice>
+        ) : null}
         <Field label="Title" value={title} onChangeText={setTitle} maxLength={200} testID="lecture-add-title" />
         <Field label="Week" value={week} onChangeText={setWeek} keyboardType="number-pad" maxLength={3} testID="lecture-add-week" />
         <Field label="Notes under the video (optional)" value={notes} onChangeText={setNotes} area maxLength={5000} testID="lecture-add-notes" />
@@ -243,11 +269,11 @@ function AddLectureSheet({ course, onClose }: { course: AdminLessonCourse | null
               setTitle((t) => (t.trim() ? t : v.name.replace(/\.[a-z0-9]+$/i, "")));
             }}
           />
-        ) : cq.isLoading ? null : (
+        ) : cq.isLoading || testing ? null : (
           <T v="small" tone="muted">Pick who the recording is for, then pick the video.</T>
         )}
         {error ? <Notice tone="warn" testID="lecture-add-error">{error}</Notice> : null}
-        <Button label="Save lecture" disabled={!key} busy={busy === "lecture-add"} onPress={() => save()} testID="lecture-add-save" />
+        <Button label="Save lecture" disabled={!key || testing} busy={busy === "lecture-add"} onPress={() => save()} testID="lecture-add-save" />
         <Button kind="text" full label="Close" onPress={onClose} />
       </View>
     </Sheet>
@@ -444,7 +470,8 @@ export function AdminLessonsScreen() {
         onClose={() => setMaking(false)}
         onMade={(id) => {
           setMaking(false);
-          void q.refetch().then(() => setAdding(id));
+          // Open the next sheet once this one has slid away: two windows at once glitch on Android.
+          void q.refetch().then(() => setTimeout(() => setAdding(id), dur.sheetOut + 100));
         }}
       />
     </Screen>

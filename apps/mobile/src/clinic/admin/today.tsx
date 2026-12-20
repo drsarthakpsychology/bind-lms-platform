@@ -137,6 +137,10 @@ export function SessionCard({ s, current, prefix, today, manage, cohorts }: { s:
   );
 }
 
+/** One cell of the Clinic button grid: two to a line, equal widths. */
+const QUICK_CELL = { flexGrow: 1, flexBasis: "40%", minWidth: 0 } as const;
+const STRETCH = { alignSelf: "stretch" } as const;
+
 /** The note students see on today's schedule. */
 function NoteSheet({ open, onClose, date, note, cohortId }: { open: boolean; onClose: () => void; date: string; note: string | null; cohortId: string }) {
   const [text, setText] = React.useState(note ?? "");
@@ -268,32 +272,34 @@ export function AdminClinicScreen() {
               {isToday ? <StartBanner sessions={d.sessions} today={d.today} /> : null}
               {pick.length > 1 ? <Pills label="Cohort" value={d.cohortId} onChange={(id) => cohortStore.set({ id })} options={pick} testID="clinic-cohort" /> : null}
               {hiddenEnded && !showEnded ? <SmallButton label="Show ended batches" onPress={() => setShowEnded(true)} testID="clinic-show-ended" /> : null}
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }} testID="clinic-quick">
-                <View style={{ flexGrow: 1, flexBasis: 150 }}>
-                  <Button
-                    label={curS ? "Today's session" : "No session today"}
-                    icon={<QrCode size={20} color={c.onPrimary} />}
-                    disabled={!curS}
-                    onPress={() => curS && (curS.tracking?.ready && curS.tracking.state === "not_started" ? openSession(curS.id) : openCode(curS.id))}
-                    testID="clinic-today-session"
-                  />
-                </View>
-                <View style={{ flexGrow: 1, flexBasis: 150 }}>
-                  <Button kind="quiet" label="Calendar" icon={<CalendarDays size={20} color={c.ink} />} onPress={() => setCalendar(true)} testID="clinic-calendar" />
-                </View>
-                <Locked>
-                  <View style={{ flexGrow: 1, flexBasis: 150 }}>
-                    <Button kind="quiet" label="Add session" icon={<Plus size={20} color={c.ink} />} onPress={() => setAdding("new")} testID="clinic-new-session" />
+              {/* Today's session on its own line, then an even two-column grid (360dp and up):
+                  same height everywhere, labels never cut off, 44px targets. */}
+              <View style={{ gap: space[2] }} testID="clinic-quick">
+                <Button
+                  label={curS ? "Today's session" : "No session today"}
+                  icon={<QrCode size={20} color={c.onPrimary} />}
+                  disabled={!curS}
+                  onPress={() => curS && (curS.tracking?.ready && curS.tracking.state === "not_started" ? openSession(curS.id) : openCode(curS.id))}
+                  testID="clinic-today-session"
+                />
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
+                  <View style={QUICK_CELL}>
+                    <Button small kind="quiet" style={STRETCH} label="Calendar" icon={<CalendarDays size={18} color={c.ink} />} onPress={() => setCalendar(true)} testID="clinic-calendar" />
                   </View>
-                </Locked>
-                <View style={{ flexGrow: 1, flexBasis: 100 }}>
-                  <Button kind="quiet" label="OPD" icon={<Hospital size={20} color={c.ink} />} onPress={() => go("/admin/clinic/opd-hub")} testID="clinic-opd-hub" />
-                </View>
-                <View style={{ flexGrow: 1, flexBasis: 100 }}>
-                  <Button kind="quiet" label={d.pendingLeaves ? `Leave · ${d.pendingLeaves}` : "Leave"} icon={<CalendarOff size={20} color={c.ink} />} onPress={() => go("/admin/clinic/leaves")} testID="clinic-leaves" />
-                </View>
-                <View style={{ flexGrow: 1, flexBasis: 100 }}>
-                  <Button kind="quiet" label="Attendance" icon={<ClipboardList size={20} color={c.ink} />} onPress={() => go("/admin/clinic/sessions")} testID="clinic-sessions" />
+                  <View style={QUICK_CELL}>
+                    <Locked>
+                      <Button small kind="quiet" style={STRETCH} label="Add session" icon={<Plus size={18} color={c.ink} />} onPress={() => setAdding("new")} testID="clinic-new-session" />
+                    </Locked>
+                  </View>
+                  <View style={QUICK_CELL}>
+                    <Button small kind="quiet" style={STRETCH} label="OPD" icon={<Hospital size={18} color={c.ink} />} onPress={() => go("/admin/clinic/opd-hub")} testID="clinic-opd-hub" />
+                  </View>
+                  <View style={QUICK_CELL}>
+                    <Button small kind="quiet" style={STRETCH} label={d.pendingLeaves ? `Leave · ${d.pendingLeaves}` : "Leave"} icon={<CalendarOff size={18} color={c.ink} />} onPress={() => go("/admin/clinic/leaves")} testID="clinic-leaves" />
+                  </View>
+                  <View style={{ ...QUICK_CELL, flexBasis: "100%" }}>
+                    <Button small kind="quiet" style={STRETCH} label="Attendance" icon={<ClipboardList size={18} color={c.ink} />} onPress={() => go("/admin/clinic/sessions")} testID="clinic-sessions" />
+                  </View>
                 </View>
               </View>
               {d.lastSession ? (

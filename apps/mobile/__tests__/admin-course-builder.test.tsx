@@ -13,6 +13,7 @@ import { orderChanges, stepLecture } from "@/admin/lecture-order";
 import { opsMock } from "@/admin/mock-ops";
 import { courseTitleProblem, lessonsFrom, weekFrom } from "@/admin/ops";
 import { AdminLessonsScreen } from "@/admin/screens/lessons";
+import { setTestMode } from "@/admin/test-mode";
 import { session } from "@/auth";
 import { render } from "./utils";
 
@@ -171,6 +172,20 @@ describe("course builder screen (Super Admin)", () => {
     await fireEvent.press(screen.getByTestId("lecture-add-save"));
     await waitFor(() => expect(opsMock.state().lessons[0]!.lessons.some((l) => l.title === "Lecture 5: Psychosis")).toBe(true));
     expect(opsMock.state().lastShare).toBe("co3");
+  });
+
+  it("in test mode it says so before the video is picked, and Turn off test mode opens the upload", async () => {
+    await setTestMode(true);
+    expect(session.store.get().me?.testMode?.as).toBe("admin");
+    await render(<AdminLessonsScreen />);
+    await fireEvent.press(await screen.findByTestId("lecture-add-course1"));
+    expect(await screen.findByTestId("lecture-add-test-mode")).toBeTruthy();
+    await fireEvent.press(await screen.findByTestId("lecture-add-cohort-co3"));
+    // Before the fix the picker showed here, and the server refused the upload's first step.
+    expect(screen.queryByTestId("lecture-upload-pick")).toBeNull();
+    await fireEvent.press(screen.getByTestId("lecture-add-test-mode-off"));
+    expect(await screen.findByTestId("lecture-upload-pick")).toBeTruthy();
+    expect(screen.queryByTestId("lecture-add-test-mode")).toBeNull();
   });
 
   it("sets a course to draft with Undo instead of a confirm", async () => {

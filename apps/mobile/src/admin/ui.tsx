@@ -252,7 +252,8 @@ export function Panel({ children, rows, style, testID }: { children?: React.Reac
 export function Head({ children, count, action }: { children: string; count?: number; action?: { label: string; onPress: () => void; testID?: string } }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 24, paddingHorizontal: space[1] }}>
-      <T v="label" tone="muted" accessibilityRole="header">
+      {/* A long heading ("2 Choices · 12 of 40 answered, closes 3 Jan") wraps instead of running off a 360dp screen. */}
+      <T v="label" tone="muted" accessibilityRole="header" style={{ flexShrink: 1 }}>
         {children}
       </T>
       {count ? (
@@ -262,7 +263,7 @@ export function Head({ children, count, action }: { children: string; count?: nu
       ) : null}
       <View style={{ flex: 1 }} />
       {action ? (
-        <Press testID={action.testID} accessibilityRole="link" accessibilityLabel={action.label} onPress={action.onPress} hitSlop={12} style={{ minHeight: 24, justifyContent: "center" }}>
+        <Press testID={action.testID} accessibilityRole="link" accessibilityLabel={action.label} onPress={action.onPress} hitSlop={12} style={{ minHeight: 24, justifyContent: "center", flexShrink: 0 }}>
           <T v="small" tone="link">
             {action.label}
           </T>
