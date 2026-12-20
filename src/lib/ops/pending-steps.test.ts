@@ -14,7 +14,9 @@ import { stepsSummary } from "./pending-steps-words";
  */
 const SCHEMA: Record<string, string[]> = {
   clinic_sessions: ["id", "tracking_started_at", "tracking_started_by", "tracking_stopped_at", "tracking_stopped_by"],
-  clinic_attendance: ["id", "session_id", "on_time", "on_time_by", "on_time_at"],
+  clinic_attendance: ["id", "session_id", "on_time", "on_time_by", "on_time_at", "mode", "online_mark_id"],
+  clinic_online_requests: ["id"],
+  clinic_online_marks: ["id"],
   clinic_teams: ["id"],
   clinic_team_members: ["team_id", "user_id"],
   clinic_day_requests: ["id"],

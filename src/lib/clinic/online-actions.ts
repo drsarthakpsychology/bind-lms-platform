@@ -5,6 +5,7 @@
  * operations and answers as the app routes. A student acts for themselves;
  * any admin reads; only the Super Admin writes.
  */
+import { revalidatePath } from "next/cache";
 import type { z } from "zod";
 import { requireAdmin, requireSession, requireSuperAdminSandbox } from "@/lib/auth/guards";
 import { ApiFail, MESSAGE } from "@/lib/app-api/respond";
@@ -22,7 +23,10 @@ async function run<T>(role: Role, fn: (userId: string) => Promise<T>, write = fa
     const p = role === "super" ? await requireSuperAdminSandbox() : role === "admin" ? await requireAdmin() : await requireSession();
     if (!p) return { ok: false, code: role === "self" ? "unauthenticated" : "forbidden", error: role === "self" ? MESSAGE.unauthenticated : MESSAGE.forbidden };
     if (write && !(await rateLimitWrite(`web:${role === "self" ? "clinic" : "clinic-admin"}:${p.id}`, 60))) throw new ApiFail("rate_limited");
-    return { ok: true, data: await fn(p.id) };
+    const data = await fn(p.id);
+    // Kept pages are out of date after a save (instant Back must not show the old list).
+    if (write) revalidatePath(role === "self" ? "/leave" : "/admin/clinic/online");
+    return { ok: true, data };
   } catch (e) {
     if (e instanceof ApiFail) return { ok: false, code: e.code, error: e.message, ...(Array.isArray(e.details?.fields) ? { fields: e.details.fields as string[] } : {}) };
     console.error("clinic online action failed:", e instanceof Error ? (e.stack ?? e.message) : e);

@@ -4,6 +4,7 @@
  * The website's door to the online attendance actions (src/lib/clinic/online-actions.ts),
  * the same pass-through as bridge.ts: plain words for "not switched on yet".
  */
+import { revalidatePath } from "next/cache";
 import type { Res } from "@/components/clinic/result";
 import type { ClinicActionResult } from "@/lib/clinic/actions";
 import * as A from "@/lib/clinic/online-actions";
@@ -16,8 +17,15 @@ async function pass<T>(p: Promise<ClinicActionResult<T>>): Promise<Res<T>> {
 }
 
 export async function loadMyOnline() { return pass(A.clinicMyOnline()); }
-export async function requestOnline(body: ClinicOnlineRequestBody) { return pass(A.clinicRequestOnline(body)); }
-export async function withdrawOnline(id: string) { return pass(A.clinicWithdrawOnline(id)); }
+/** Student saves: the Leave page is out of date after them. */
+async function student<T>(p: Promise<ClinicActionResult<T>>): Promise<Res<T>> {
+  const r = await pass(p);
+  if (r.ok) revalidatePath("/leave");
+  return r;
+}
+
+export async function requestOnline(body: ClinicOnlineRequestBody) { return student(A.clinicRequestOnline(body)); }
+export async function withdrawOnline(id: string) { return student(A.clinicWithdrawOnline(id)); }
 export async function loadOnlineQueue(cohort: string | undefined, status: string) { return pass(A.clinicOnlineQueue(cohort ?? null, status)); }
 export async function decideOnline(body: ClinicOnlineDecideBody) { return pass(A.clinicDecideOnline(body)); }
 export async function loadOnlineAssign(cohort: string | undefined, from?: string, to?: string) { return pass(A.clinicOnlineAssignOptions(cohort ?? null, from ?? null, to ?? null)); }
