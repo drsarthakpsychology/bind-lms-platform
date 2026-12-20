@@ -243,8 +243,8 @@ export function AdminLeavesScreen() {
       footer={
         canWrite && live.length ? (
           <ActionBar count={live.length} onClear={() => setPicked([])} noun="requests" testID="aleave-bar">
-            <SmallButton label="Approve" busy={busy === "clinic"} onPress={() => many("approve")} testID="aleave-bar-approve" />
-            <SmallButton label="Not approve" danger onPress={() => many("reject")} testID="aleave-bar-reject" />
+            <SmallButton label="Approve" busy={busy === "clinic"} onPress={() => { if (!busy) void many("approve"); }} testID="aleave-bar-approve" />
+            <SmallButton label="Not approve" danger busy={busy === "clinic"} onPress={() => { if (!busy) void many("reject"); }} testID="aleave-bar-reject" />
           </ActionBar>
         ) : null
       }
