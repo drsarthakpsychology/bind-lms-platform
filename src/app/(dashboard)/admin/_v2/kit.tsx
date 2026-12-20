@@ -55,6 +55,7 @@ export function AdminPage({
   lead,
   actions,
   back,
+  crumbs,
   width = "wide",
   className,
   children,
@@ -63,6 +64,8 @@ export function AdminPage({
   lead?: React.ReactNode;
   actions?: React.ReactNode;
   back?: { href: string; label: string };
+  /** Where you are, from the top: every step but the last is a link. Shown instead of `back`. */
+  crumbs?: { label: string; href?: string }[];
   width?: "default" | "wide" | "reading";
   className?: string;
   children: React.ReactNode;
@@ -72,7 +75,9 @@ export function AdminPage({
       <div data-admin-v2 className="contents">
       <header className="flex min-w-0 flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-6">
         <div className="min-w-0 space-y-1">
-          {back ? (
+          {crumbs?.length ? (
+            <Crumbs items={crumbs} />
+          ) : back ? (
             <Link href={back.href} className="-ml-1 inline-flex min-h-11 items-center gap-1 px-1 type-small font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:min-h-8">
               <span aria-hidden>←</span> {back.label}
             </Link>
@@ -85,6 +90,31 @@ export function AdminPage({
       {children}
       </div>
     </PageFrame>
+  );
+}
+
+/** Breadcrumbs: "Courses / Clinical Psychology / Students". The last one is where you are. */
+export function Crumbs({ items }: { items: { label: string; href?: string }[] }) {
+  return (
+    <nav aria-label="Breadcrumb" className="-ml-1">
+      <ol className="flex min-w-0 flex-wrap items-center gap-x-1 type-small text-muted-foreground">
+        {items.map((c, i) => {
+          const last = i === items.length - 1;
+          return (
+            <li key={`${i}-${c.label}`} className="inline-flex min-w-0 items-center gap-1">
+              {c.href && !last ? (
+                <Link href={c.href} className="inline-flex min-h-11 items-center px-1 font-semibold outline-none [overflow-wrap:anywhere] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:min-h-8">
+                  {c.label}
+                </Link>
+              ) : (
+                <span aria-current={last ? "page" : undefined} className="px-1 [overflow-wrap:anywhere]">{c.label}</span>
+              )}
+              {last ? null : <span aria-hidden>/</span>}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 }
 

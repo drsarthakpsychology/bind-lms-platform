@@ -221,7 +221,7 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
     // needs no storage permission; the picker never opens the camera (only the attendance scanner does).
     // Never set cameraPermission: false here: expo-image-picker then strips CAMERA from the whole app
     // (tools:node="remove"), which silently breaks the attendance scanner and hides it in Android settings.
-    ["expo-image-picker", { photosPermission: "Vibha Psychology opens your photos only when you choose a signature image for certificates.", cameraPermission: "Vibha Psychology uses the camera only to scan the attendance code at your session." }],
+    ["expo-image-picker", { photosPermission: "Vibha Psychology opens your photos only when you choose a signature image for certificates or a lecture video to upload.", cameraPermission: "Vibha Psychology uses the camera only to scan the attendance code at your session." }],
     // Recording and playback happen only while the app is open. Both background options are off: the plugin's
     // default adds a media playback service plus FOREGROUND_SERVICE permissions (a Play declaration) and the iPhone audio mode.
     ["expo-audio", { microphonePermission: "Vibha Psychology uses the microphone only when you record an answer to an assignment.", enableBackgroundPlayback: false, enableBackgroundRecording: false }],

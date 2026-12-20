@@ -112,7 +112,7 @@ describe("as the Super Admin", () => {
 
   it("unlocks a lesson with one tap and a confirm, and renames one", async () => {
     await render(<AdminLessonsScreen />);
-    expect(await screen.findByText("Uploads are done on the website")).toBeTruthy();
+    expect(await screen.findByTestId("course-new")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("lesson-l3"));
     await fireEvent.press(screen.getByTestId("lesson-state-unlocked"));
     expect(screen.getByText(/Unlock Lecture 3/)).toBeTruthy();
