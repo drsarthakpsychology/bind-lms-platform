@@ -315,6 +315,55 @@ describe("priority and teams", () => {
     expect(daysOf(plan({ ...input, rules: { ...RULES, bump: "off" } }).schedule, "H")).toEqual([]);
   });
 
+  describe("the High priority seat taking step on its own", () => {
+    // One morning seat a day. H (High) needs 1 visit and can only come on 10 Mar.
+    const sessions = ["2027-03-02", "2027-03-03", "2027-03-10", "2027-03-11", "2027-03-12"].map((date) => ({ date, batch: "morning" as const, seats: 1, open: true }));
+    const H = student("H", { priority: "high", required: 1, away: ["2027-03-03", "2027-03-11", "2027-03-12"] });
+    const mk = (over: Partial<EngineInput>): EngineInput => ({ today, seed: 1, rules: RULES, sessions, students: [H], current: [], ...over });
+
+    it("takes the seat of a lower student and gives them the next free day before their end", () => {
+      // No free day before 10 Mar, so nobody is simply pulled forward into a free seat.
+      const noEarly = sessions.map((x) => (x.date === "2027-03-03" ? { ...x, seats: 0 } : x));
+      const input = mk({ sessions: [...noEarly, { date: "2027-03-13", batch: "morning", seats: 1, open: true }], students: [{ ...H, away: [...H.away, "2027-03-13"] }, student("L", { priority: "low", required: 1 })], current: [day("l10", "L", "2027-03-10")] });
+      const out = plan(input);
+      expect(daysOf(out.schedule, "H")).toEqual(["2027-03-10"]);
+      expect(daysOf(out.schedule, "L")).toEqual(["2027-03-11"]);
+      expect(out.changes.find((c) => c.userId === "L")).toMatchObject({ kind: "moved", code: "bumped_by_priority", forced: true, countsToBudget: true });
+      // When L has no other free day between their start and end, L keeps the seat and H waits.
+      const ends = plan({ ...input, students: [input.students[0]!, student("L", { priority: "low", required: 1, startDate: "2027-03-10", endDate: "2027-03-10" })] });
+      expect(daysOf(ends.schedule, "L")).toEqual(["2027-03-10"]);
+      expect(ends.waiting.map((w) => w.userId)).toEqual(["H"]);
+    });
+
+    it("never takes a seat inside the hold window", () => {
+      const input = mk({ sessions: sessions.map((x) => (x.date === "2027-03-02" ? { ...x, seats: 0 } : x)), students: [student("H", { priority: "high", required: 1, away: ["2027-03-10", "2027-03-11", "2027-03-12"] }), student("L", { priority: "low", required: 1 })], current: [day("l3", "L", "2027-03-03")] });
+      const out = plan(input);
+      expect(daysOf(out.schedule, "L")).toEqual(["2027-03-03"]);
+      expect(out.waiting.map((w) => w.userId)).toEqual(["H"]);
+    });
+
+    it("does not take a seat from a student with no automatic moves left this week", () => {
+      const input = mk({ students: [{ ...H, away: [...H.away, "2027-03-13"] }, student("L", { priority: "low", required: 1, recentAutoMoves: 2 })], current: [day("l10", "L", "2027-03-10")], sessions: [...sessions, { date: "2027-03-13", batch: "morning", seats: 1, open: true }] });
+      const out = plan(input);
+      expect(daysOf(out.schedule, "L")).toEqual(["2027-03-10"]);
+      expect(out.waiting.map((w) => w.userId)).toEqual(["H"]);
+    });
+
+    it("picks the lower ranked of two possible students, and they can still finish", () => {
+      const input = mk({
+        sessions: [...sessions.map((x) => (x.date === "2027-03-03" ? { ...x, seats: 0 } : x)), { date: "2027-03-10", batch: "evening", seats: 1, open: true }, { date: "2027-03-13", batch: "morning", seats: 1, open: true }],
+        students: [student("H", { priority: "high", required: 1, shift: "both", away: ["2027-03-03", "2027-03-11", "2027-03-12", "2027-03-13"] }), student("L", { priority: "low", required: 1, shift: "both" }), student("N", { priority: "normal", required: 1, shift: "both" })],
+        current: [day("l10", "L", "2027-03-10", "evening"), day("n10", "N", "2027-03-10")],
+      });
+      const out = plan(input);
+      expect(daysOf(out.schedule, "H")).toEqual(["2027-03-10 evening"]);
+      expect(daysOf(out.schedule, "N")).toEqual(["2027-03-10"]);
+      const moved = out.changes.find((c) => c.userId === "L")!;
+      expect(moved).toMatchObject({ kind: "moved", code: "bumped_by_priority", from: { id: "l10" } });
+      expect(out.cannotFinish).toEqual([]);
+    });
+  });
+
   it("puts team mates in the same session when it costs nobody anything", () => {
     const sessions = sessionsFor(today, 10, { morning: 3, evening: 3 });
     const input: EngineInput = {

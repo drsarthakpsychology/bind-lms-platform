@@ -59,8 +59,13 @@ export function daysOf(schedule: readonly { userId: string; date: string; batch:
     .sort();
 }
 
-/** A random cohort for property tests. Everything comes from the seed. */
-export function randomCohort(seed: number, opts: { maxStudents?: number; weeks?: number } = {}): EngineInput {
+/**
+ * A random cohort for property tests. Everything comes from the seed.
+ * `tight`: 0 to 2 seats a session, up to 120 students, about 30 percent of days
+ * pinned, more leave and holidays (the crowded case where seats are fought over).
+ */
+export function randomCohort(seed: number, opts: { maxStudents?: number; weeks?: number; tight?: boolean } = {}): EngineInput {
+  const tight = !!opts.tight;
   const rng = mulberry32(seed);
   const int = (lo: number, hi: number) => lo + Math.floor(rng() * (hi - lo + 1));
   const pick = <T>(xs: readonly T[]): T => xs[Math.floor(rng() * xs.length)]!;
@@ -73,12 +78,12 @@ export function randomCohort(seed: number, opts: { maxStudents?: number; weeks?:
     for (const batch of ["morning", "evening"] as const) {
       if (rng() < 0.15) continue;
       // Sunday seats are sent on purpose sometimes: the engine must ignore them.
-      sessions.push({ date, batch, seats: int(0, 8), open: rng() > 0.05 });
+      sessions.push({ date, batch, seats: tight ? int(0, 2) : int(0, 8), open: rng() > 0.05 });
     }
   }
-  const holidays = rng() < 0.4 ? [addDays(today, int(0, horizon))] : [];
+  const holidays = tight ? Array.from({ length: int(1, 4) }, () => addDays(today, int(0, horizon))) : rng() < 0.4 ? [addDays(today, int(0, horizon))] : [];
   const cancelled = rng() < 0.4 ? [{ date: addDays(today, int(0, horizon)), batch: pick(["morning", "evening"] as const) }] : [];
-  const n = int(3, opts.maxStudents ?? 40);
+  const n = int(3, opts.maxStudents ?? (tight ? 120 : 40));
   const teams = ["t1", "t2", "t3", null];
   const statuses = ["active", "active", "active", "active", "on_hold", "finished_by_admin", "withdrawn", "needs_details"] as const;
   const students: EngineStudent[] = [];
@@ -97,7 +102,7 @@ export function randomCohort(seed: number, opts: { maxStudents?: number; weeks?:
       startDate,
       endDate: rng() < 0.85 ? addDays(startDate, int(10, 90)) : null,
       away,
-      leave: rng() < 0.2 ? [addDays(today, int(0, 14))] : [],
+      leave: rng() < (tight ? 0.5 : 0.2) ? Array.from({ length: tight ? int(1, 4) : 1 }, () => addDays(today, int(0, 14))) : [],
       required,
       done: int(0, required),
       inFlight: rng() < 0.2 ? 1 : 0,
@@ -113,7 +118,7 @@ export function randomCohort(seed: number, opts: { maxStudents?: number; weeks?:
       if (weekday(date) === 0) continue;
       current.push(
         day(`r${rowId++}`, id, date, pick(["morning", "evening"] as const), {
-          pinned: rng() < 0.1,
+          pinned: rng() < (tight ? 0.3 : 0.1),
           logged: date < today ? rng() < 0.7 : false,
           origin: rng() < 0.05 ? "admin" : pick(["legacy", "round", "engine"] as const),
         }),

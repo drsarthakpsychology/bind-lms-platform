@@ -494,25 +494,34 @@ export function planOpd(input: EngineInput): EngineOutput {
   };
 
   /* ---------------------------------------------------------- D. make room */
+  /**
+   * For each High student still short of days (best ranked first): of every
+   * seat outside the hold window that they could use, take the one held by the
+   * lowest ranked lower priority student who can be given another free day at
+   * once (so they can still finish) and has automatic moves left. Ties go to
+   * the earliest seat.
+   */
   const bumpOnce = (): boolean => {
     const highs = active.filter((st) => st.tier === 0 && st.deficit > 0).sort((a, b) => compareRank(a.rank, a.id, b.rank, b.id));
     for (const u of highs) {
+      let best: { sess: Sess; vr: Row; to: Sess } | null = null;
       for (const sess of sessions) {
         if (!sess.usable || sess.date <= holdEnd || !u.elig[sess.idx] || sess.rows.size < sess.seats) continue;
         if (u.freed.has(sess.date) || (u.dates.get(sess.date) ?? 0) > 0 || (u.weeks.get(sess.week) ?? 0) >= rules.maxPerWeek) continue;
-        const victims = [...sess.rows]
-          .filter((r) => r.st && r.st.active && r.st.tier > u.tier && !r.pinned && !r.used && budgetLeft(r.st))
-          .sort((a, b) => compareRank(b.st!.rank, b.userId, a.st!.rank, a.userId));
-        for (const vr of victims) {
-          const v = vr.st!;
+        for (const vr of sess.rows) {
+          const v = vr.st;
+          if (!v || !v.active || v.tier <= u.tier || vr.pinned || vr.used || vr.date <= holdEnd || !budgetLeft(v)) continue;
+          if (best && compareRank(v.rank, v.id, best.vr.st!.rank, best.vr.userId) <= 0) continue;
           const to = sessions.find((s2) => s2 !== sess && s2.usable && canTake(v, s2, vr));
-          if (!to) continue;
-          moveRow(vr, to, "bumped_by_priority", { bumpedFor: u.id });
-          sess.freers.length = 0;
-          addRow(u, sess, { tookSeatFrom: v.id });
-          return true;
+          if (to) best = { sess, vr, to };
         }
       }
+      if (!best) continue;
+      const v = best.vr.st!;
+      moveRow(best.vr, best.to, "bumped_by_priority", { bumpedFor: u.id });
+      best.sess.freers.length = 0;
+      addRow(u, best.sess, { tookSeatFrom: v.id });
+      return true;
     }
     return false;
   };
