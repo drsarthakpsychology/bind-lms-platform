@@ -91,8 +91,9 @@ export function StudentRanges({ ranges, userId, name, cohortId, write, actions, 
       action: {
         label: "Undo",
         onClick: async () => {
-          if (!actions.addRange) return;
-          const put = await actions.addRange({ cohortId, userId, from: gone.from, to: gone.to, status: gone.status, ...(gone.reason ? { reason: gone.reason } : {}) });
+          // The same stretch back (same maker), with the status it had.
+          if (!actions.patchRange) return;
+          const put = await actions.patchRange(gone.id, { cohortId, status: gone.status });
           if (!put.ok) return void toast.error(failText(put));
           toast(`Put back: ${rangeText(gone)}.`);
           after();

@@ -24,7 +24,7 @@ import { timesOf } from "../teams";
 import type { SessionRow } from "../types";
 import { boardRowOf, durationOf, rulesView } from "./board";
 import { cohortCompleted, completedText, markOpdDirty, opdSettingsRaw, OPD_NOT_READY, readyOpd, softOpd, type DirtyReason } from "./guard";
-import { MAX_SELF_DAYS, checkSingleDates, rangeView, readRanges } from "./away-ranges";
+import { MAX_SELF_DAYS, checkSingleDates, rangeView, readRanges, shown } from "./away-ranges";
 import { recordEvent } from "./history";
 import { studentNotice, type EventRow } from "./notify";
 
@@ -342,7 +342,7 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
       canEditDetails: !completed && !profile.details_locked,
       editableFrom,
       openDates,
-      ...(ranges ? { ranges: ranges.map(rangeView), maxRangeDays: MAX_SELF_DAYS } : {}),
+      ...(ranges ? { ranges: ranges.filter(shown).map(rangeView), maxRangeDays: MAX_SELF_DAYS } : {}),
     },
   };
 }

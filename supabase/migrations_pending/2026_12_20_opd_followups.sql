@@ -20,14 +20,14 @@ end $$;
 
 -- 2. Stretches of OPD days away. approved: the planner keeps the student off every date in it.
 --    pending: asked for by the student (longer than 31 days), not used until an admin approves.
---    declined: kept for the history, not used.
+--    declined: kept for the history, not used. removed: taken away, never shown, kept for Undo.
 create table if not exists public.clinic_opd_away_ranges (
   id uuid primary key default gen_random_uuid(),
   cohort_id uuid not null references public.cohorts (id) on delete cascade,
   user_id uuid not null references auth.users (id) on delete cascade,
   from_date date not null,
   to_date date not null,
-  status text not null default 'approved' check (status in ('approved', 'pending', 'declined')),
+  status text not null default 'approved',
   reason text check (reason is null or char_length(reason) <= 300),
   created_by uuid references auth.users (id) on delete set null,
   decided_by uuid references auth.users (id) on delete set null,
@@ -37,6 +37,9 @@ create table if not exists public.clinic_opd_away_ranges (
   constraint clinic_opd_away_ranges_order check (to_date >= from_date),
   constraint clinic_opd_away_ranges_length check (to_date - from_date < 366)
 );
+-- removed: taken away by the student or an admin; kept so an Undo puts back the same stretch with the same maker.
+alter table public.clinic_opd_away_ranges drop constraint if exists clinic_opd_away_ranges_status_check;
+alter table public.clinic_opd_away_ranges add constraint clinic_opd_away_ranges_status_check check (status in ('approved', 'pending', 'declined', 'removed'));
 create index if not exists clinic_opd_away_ranges_student on public.clinic_opd_away_ranges (cohort_id, user_id, from_date);
 create index if not exists clinic_opd_away_ranges_pending on public.clinic_opd_away_ranges (cohort_id) where status = 'pending';
 

@@ -27,7 +27,7 @@ import { requireAdmin } from "@/lib/auth/guards";
 import type { Profile } from "@/lib/auth/session";
 import { clinicDb } from "@/lib/clinic/db";
 import { OPD_NOT_READY } from "@/lib/clinic/engine/guard";
-import { rangeView, readRanges } from "@/lib/clinic/engine/away-ranges";
+import { rangeView, readRanges, shown } from "@/lib/clinic/engine/away-ranges";
 import { loadCohort } from "@/lib/clinic/engine/load";
 import { oldPapers, removeOldPapers, studentCases } from "@/lib/clinic/papers/docs";
 import { getReminders, putReminders, realSend, remindersSchema } from "@/lib/clinic/papers/email-reminders";
@@ -114,7 +114,7 @@ export async function opdStudentDetail(cohortId: unknown, userId: unknown): Prom
     const today = loaded.input.today;
     return {
       userId: uid,
-      ...(ranges ? { ranges: ranges.map(rangeView) } : {}),
+      ...(ranges ? { ranges: ranges.filter(shown).map(rangeView) } : {}),
       days: loaded.assignments
         .filter((a) => a.user_id === uid)
         .map((a) => {

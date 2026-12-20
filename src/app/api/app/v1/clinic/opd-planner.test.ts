@@ -370,17 +370,33 @@ describe("stretches of OPD days away", () => {
     expect(back.error?.message).toMatch(/Ask the admin/);
   });
 
-  it("the admin approves, changes and removes any stretch; the removed one comes back with POST (Undo)", async () => {
+  it("the admin approves, changes and removes any stretch; Undo puts back the same stretch, same maker", async () => {
     const long = await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2027-01-04", to: "2027-02-10" });
     const id = long.data.range.id as string;
-    const ok = await send(adminRangePatch as Fn, `/clinic/admin/opd/away-ranges/${id}`, T.admin, { cohortId: COHORT, status: "approved", to: "2027-01-31" }, "PATCH", { id });
-    expect(ok.data.range).toMatchObject({ status: "approved", to: "2027-01-31", days: 28, byAdmin: true, userId: STUDENT_ID });
-    expect((await send(adminRangePatch as Fn, `/clinic/admin/opd/away-ranges/${id}`, T.view, { cohortId: COHORT, status: "declined" }, "PATCH", { id })).status).toBe(403);
+    const patch = (b: Row, t = T.admin) => send(adminRangePatch as Fn, `/clinic/admin/opd/away-ranges/${id}`, t, { cohortId: COHORT, ...b }, "PATCH", { id });
+    // Approve, then Undo (back to waiting): still the student's own, nobody decided it.
+    expect((await patch({ status: "approved" })).data.range).toMatchObject({ status: "approved", byAdmin: false });
+    const undone = await patch({ status: "pending" });
+    expect(undone.data.range).toMatchObject({ status: "pending", byAdmin: false });
+    expect(tables().clinic_opd_away_ranges![0]).toMatchObject({ decided_by: null, created_by: STUDENT_ID });
+    // Decline, Undo.
+    expect((await patch({ status: "declined" })).data.range.status).toBe("declined");
+    expect((await patch({ status: "pending" })).data.range).toMatchObject({ status: "pending", byAdmin: false });
+    // Change the dates, Undo with the old ones.
+    expect((await patch({ status: "approved", to: "2027-01-31" })).data.range).toMatchObject({ to: "2027-01-31", days: 28, byAdmin: false, userId: STUDENT_ID });
+    expect((await patch({ to: "2027-02-10", status: "pending" })).data.range).toMatchObject({ to: "2027-02-10", byAdmin: false });
+    expect((await patch({ status: "declined" }, T.view)).status).toBe(403);
+    // Remove: hidden everywhere; Undo (PATCH the status it had) brings back the same row, same maker.
     const gone = await send(adminRangeRemove as Fn, `/clinic/admin/opd/away-ranges/${id}?cohort=${COHORT}`, T.admin, undefined, "DELETE", { id });
-    expect(gone.status).toBe(200);
-    expect(tables().clinic_opd_away_ranges).toHaveLength(0);
-    const again = await send(adminRangeAdd as Fn, "/clinic/admin/opd/away-ranges", T.admin, { cohortId: COHORT, userId: STUDENT_ID, from: gone.data.range.from, to: gone.data.range.to, status: gone.data.range.status });
-    expect(again.data.range).toMatchObject({ from: "2027-01-04", to: "2027-01-31", status: "approved" });
+    expect(gone.data.range).toMatchObject({ id, status: "pending", byAdmin: false });
+    expect((await get(boardGet as Fn, `/clinic/admin/opd/board?cohort=${COHORT}`, T.admin)).data.awayRequests).toEqual([]);
+    expect((await get(myOpdGet as Fn, "/clinic/opd", T.student)).data.plan.availability.ranges).toEqual([]);
+    const back = await patch({ status: gone.data.range.status });
+    expect(back.data.range).toMatchObject({ id, status: "pending", byAdmin: false, from: "2027-01-04", to: "2027-02-10" });
+    expect(tables().clinic_opd_away_ranges).toHaveLength(1);
+    // An admin's own stretch says so.
+    const mine = await send(adminRangeAdd as Fn, "/clinic/admin/opd/away-ranges", T.admin, { cohortId: COHORT, userId: STUDENT_ID, from: "2027-03-01", to: "2027-03-05" });
+    expect(mine.data.range).toMatchObject({ byAdmin: true, status: "approved" });
   });
 });
 

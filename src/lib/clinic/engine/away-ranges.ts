@@ -29,7 +29,8 @@ export type RangeRow = {
   user_id: string;
   from_date: string;
   to_date: string;
-  status: ClinicOpdAwayRangeStatus;
+  /** removed: taken away (kept so an Undo puts back the same stretch with the same maker). Never shown. */
+  status: ClinicOpdAwayRangeStatus | "removed";
   reason: string | null;
   created_by: string | null;
   decided_by: string | null;
@@ -50,7 +51,8 @@ export function rangeDays(from: string, to: string): number {
   return daysBetween(from, to) + 1;
 }
 
-export function rangeView(r: RangeRow): ClinicOpdAwayRange {
+/** A stretch as shown. byAdmin says who MADE it (an admin, or the student), whoever changed or decided it later. */
+export function rangeView(r: RangeRow & { status: ClinicOpdAwayRangeStatus }): ClinicOpdAwayRange {
   return {
     id: r.id,
     from: r.from_date,
@@ -58,12 +60,15 @@ export function rangeView(r: RangeRow): ClinicOpdAwayRange {
     days: rangeDays(r.from_date, r.to_date),
     status: r.status,
     reason: r.reason ?? null,
-    byAdmin: Boolean(r.decided_by) || (r.created_by !== null && r.created_by !== r.user_id),
+    byAdmin: r.created_by !== null && r.created_by !== r.user_id,
     createdAt: r.created_at,
   };
 }
 
-/** Every stretch of a cohort (or one student), or null before the update. */
+/** A stretch that is shown (not removed). */
+export const shown = (r: RangeRow): r is RangeRow & { status: ClinicOpdAwayRangeStatus } => r.status !== "removed";
+
+/** Every stretch of a cohort (or one student), removed ones included, or null before the update. */
 export async function readRanges(db: Db, cohortId: string, userId?: string | null): Promise<RangeRow[] | null> {
   let q = db.from("clinic_opd_away_ranges").select("*").eq("cohort_id", cohortId);
   if (userId) q = q.eq("user_id", userId);
@@ -168,7 +173,8 @@ const one = async (db: Db, id: string): Promise<RangeRow> => {
     throw new Error(r.error.message ?? "could not read the stretch");
   }
   if (!r.data) throw new ApiFail("not_found", "That stretch of days away was not found. Reload and try again.");
-  return r.data;
+  // A copy: a write that follows must not change what was read.
+  return { ...r.data };
 };
 
 async function write(db: Db, op: PromiseLike<{ data: unknown; error: Err }>): Promise<RangeRow | null> {
@@ -213,7 +219,7 @@ export async function addMyRange(db: Db, userId: string, body: { cohortId?: stri
       const w = (await db.from("clinic_opd_away").upsert(dates.map((date) => ({ cohort_id: m.cohortId, user_id: userId, date, kind: "away", reason, created_by: userId })), { onConflict: "cohort_id,user_id,date", ignoreDuplicates: true })) as { error: Err };
       if (w.error) throw new ApiFail("unavailable", OPD_NOT_READY);
     }
-  } else range = res.data?.[0] ? rangeView(res.data[0]) : null;
+  } else range = res.data?.[0] && shown(res.data[0]) ? rangeView(res.data[0]) : null;
   await recordEvent(db, { cohort_id: m.cohortId, user_id: userId, entity: "student", action: "availability", actor: userId, after: { awayFrom: from, awayTo: to, status }, reason });
   if (status === "approved") await markOpdDirty(db, m.cohortId, "availability", now);
   const plan = await myOpdPlan(db, userId, m.cohortId, now);
@@ -224,14 +230,14 @@ export async function addMyRange(db: Db, userId: string, body: { cohortId?: stri
 /** DELETE /clinic/opd/away-ranges/:id: take back my stretch while it waits, or before it starts. */
 export async function removeMyRange(db: Db, userId: string, id: string, now: number): Promise<ClinicOpdAwayRangeResult> {
   const r = await one(db, id);
-  if (r.user_id !== userId) throw new ApiFail("not_found", "That stretch of days away was not found. Reload and try again.");
+  if (r.user_id !== userId || r.status === "removed") throw new ApiFail("not_found", "That stretch of days away was not found. Reload and try again.");
   const m = await mine(db, userId, r.cohort_id);
   if (!m) throw new ApiFail("unavailable", OPD_NOT_READY);
   await openCohort(db, r.cohort_id);
   const notice = typeof m.raw.notice_days === "number" ? m.raw.notice_days : 2;
   const editableFrom = addDays(localDate(now), notice);
   if (r.status === "approved" && r.from_date < editableFrom) throw new ApiFail("conflict", "This stretch has started or starts in the next few days. Ask the admin to change it.");
-  await write(db, db.from("clinic_opd_away_ranges").delete().eq("id", id).eq("user_id", userId).select("*"));
+  await write(db, db.from("clinic_opd_away_ranges").update({ status: "removed", updated_at: new Date(now).toISOString() }).eq("id", id).eq("user_id", userId).select("*"));
   await recordEvent(db, { cohort_id: r.cohort_id, user_id: userId, entity: "student", action: "availability", actor: userId, before: { awayFrom: r.from_date, awayTo: r.to_date, status: r.status } });
   if (r.status === "approved") await markOpdDirty(db, r.cohort_id, "availability", now);
   const plan = await myOpdPlan(db, userId, r.cohort_id, now);
@@ -241,7 +247,7 @@ export async function removeMyRange(db: Db, userId: string, id: string, now: num
 
 /* -------------------------------------------------------------- admin */
 
-const adminView = (r: RangeRow): ClinicOpdAdminAwayRangeResult => ({ range: { ...rangeView(r), userId: r.user_id } });
+const adminView = (r: RangeRow & { status: ClinicOpdAwayRangeStatus }): ClinicOpdAdminAwayRangeResult => ({ range: { ...rangeView(r), userId: r.user_id } });
 
 /** POST /clinic/admin/opd/away-ranges (permission checked by the caller). Any length; approved unless said. */
 export async function adminAddRange(db: Db, actor: string, body: { cohortId: string; userId: string; from: string; to: string; status?: ClinicOpdAwayRangeStatus; reason?: string }, now: number): Promise<ClinicOpdAdminAwayRangeResult> {
@@ -257,7 +263,7 @@ export async function adminAddRange(db: Db, actor: string, body: { cohortId: str
       .insert({ id: crypto.randomUUID(), cohort_id: body.cohortId, user_id: body.userId, from_date: from, to_date: to, status, reason: body.reason?.trim().slice(0, 300) || null, created_by: actor, decided_by: actor, decided_at: at, created_at: at, updated_at: at })
       .select("*"),
   );
-  if (!row) throw new Error("the stretch was not saved");
+  if (!row || !shown(row)) throw new Error("the stretch was not saved");
   await recordEvent(db, { cohort_id: body.cohortId, user_id: body.userId, entity: "student", action: "availability", actor, after: { awayFrom: from, awayTo: to, status }, reason: body.reason ?? null });
   if (status === "approved") await markOpdDirty(db, body.cohortId, "availability", now);
   return adminView(row);
@@ -271,21 +277,27 @@ export async function adminPatchRange(db: Db, actor: string, id: string, body: {
   const { from, to } = checkDates(body.from ?? r.from_date, body.to ?? r.to_date);
   const at = new Date(now).toISOString();
   const patch: Record<string, unknown> = { from_date: from, to_date: to, updated_at: at, decided_by: actor, decided_at: at };
+  if (r.status === "removed" && !body.status) throw new ApiFail("not_found", "That stretch of days away was not found. Reload and try again.");
   if (body.status) patch.status = body.status;
+  // Back to waiting (the Undo of an approve or decline): nobody has decided it now. Who made it never changes.
+  if (body.status === "pending") Object.assign(patch, { decided_by: null, decided_at: null });
   if (body.reason !== undefined) patch.reason = body.reason?.trim().slice(0, 300) || null;
   const row = await write(db, db.from("clinic_opd_away_ranges").update(patch).eq("id", id).select("*"));
-  if (!row) throw new ApiFail("not_found", "That stretch of days away was not found. Reload and try again.");
+  if (!row || !shown(row)) throw new ApiFail("not_found", "That stretch of days away was not found. Reload and try again.");
   await recordEvent(db, { cohort_id: r.cohort_id, user_id: r.user_id, entity: "student", action: "availability", actor, before: { awayFrom: r.from_date, awayTo: r.to_date, status: r.status }, after: { awayFrom: from, awayTo: to, status: row.status } });
   if (r.status === "approved" || row.status === "approved") await markOpdDirty(db, r.cohort_id, "availability", now);
   return adminView(row);
 }
 
-/** DELETE /clinic/admin/opd/away-ranges/:id: answers the removed stretch (POST it back to undo). */
+/**
+ * DELETE /clinic/admin/opd/away-ranges/:id: the stretch is marked removed (kept, never shown).
+ * Answers it with the status it had, so PATCH { status } puts back the same stretch, same maker (Undo).
+ */
 export async function adminRemoveRange(db: Db, actor: string, id: string, cohortId: string, now: number): Promise<ClinicOpdAdminAwayRangeResult> {
   const r = await one(db, id);
-  if (r.cohort_id !== cohortId) throw new ApiFail("not_found", "That stretch of days away was not found. Reload and try again.");
+  if (r.cohort_id !== cohortId || !shown(r)) throw new ApiFail("not_found", "That stretch of days away was not found. Reload and try again.");
   await openCohort(db, r.cohort_id);
-  await write(db, db.from("clinic_opd_away_ranges").delete().eq("id", id).select("*"));
+  await write(db, db.from("clinic_opd_away_ranges").update({ status: "removed", updated_at: new Date(now).toISOString() }).eq("id", id).select("*"));
   await recordEvent(db, { cohort_id: r.cohort_id, user_id: r.user_id, entity: "student", action: "availability", actor, before: { awayFrom: r.from_date, awayTo: r.to_date, status: r.status } });
   if (r.status === "approved") await markOpdDirty(db, r.cohort_id, "availability", now);
   return adminView(r);
@@ -296,6 +308,7 @@ export async function pendingRequests(db: Db, cohortId: string, nameOf: (id: str
   const rows = await readRanges(db, cohortId).catch(() => null);
   if (!rows) return undefined;
   return rows
+    .filter(shown)
     .filter((r) => r.status === "pending")
     .sort((a, b) => a.created_at.localeCompare(b.created_at))
     .map((r) => ({ ...rangeView(r), userId: r.user_id, name: nameOf(r.user_id) }));

@@ -343,14 +343,16 @@ describe("days away on the board", () => {
   it("the admin removes a student's stretch and Undo puts the same one back", async () => {
     const r = { ...req, status: "approved" as const };
     const removeRange = vi.fn(async () => ok({ range: r }));
-    const addRange = vi.fn(async () => ok({ range: r }));
+    const addRange = vi.fn();
+    const patchRange = vi.fn(async () => ok({ range: r }));
     const after = vi.fn();
-    render(<StudentRanges ranges={[r]} userId="u1" name="Asha Rao" cohortId="c1" write actions={{ addRange, removeRange, patchRange: vi.fn() }} after={after} />);
+    render(<StudentRanges ranges={[r]} userId="u1" name="Asha Rao" cohortId="c1" write actions={{ addRange, removeRange, patchRange }} after={after} />);
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Remove" })));
     expect(removeRange).toHaveBeenCalledWith("r1", "c1");
     const [, opts] = toast.success.mock.calls[0] as [string, { action: { onClick: () => Promise<void> } }];
     await act(async () => opts.action.onClick());
-    expect(addRange).toHaveBeenCalledWith({ cohortId: "c1", userId: "u1", from: "2027-01-04", to: "2027-02-10", status: "approved", reason: "Rural posting" });
+    expect(patchRange).toHaveBeenCalledWith("r1", { cohortId: "c1", status: "approved" });
+    expect(addRange).not.toHaveBeenCalled();
   });
 
   it("changing a stretch sends the new dates; Undo sends the old ones", async () => {
