@@ -4,7 +4,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => null }));
 
 import { makeTestDb } from "@/lib/app-api/test-db";
-import { finishUpload, listMyCases, looksLikePdf, myPaperFile, startUpload, sweepStuckUploads } from "./docs";
+import { finishUpload, listMyCases, looksLikePdf, myPaperFile, oldPapers, removableFrom, removeOldPapers, startUpload, sweepStuckUploads } from "./docs";
 import { assertPaperKey, type PaperStore } from "./storage";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
@@ -157,5 +157,40 @@ describe("case papers before the SQL", () => {
     expect((await listMyCases(d, STUDENT, null, NOW)).cases).toEqual([]);
     await expect(startUpload(d, s.store, STUDENT, CASE, { kind: "case", clientId: CLIENT, bytes: 10 }, NOW)).rejects.toMatchObject({ code: "unavailable" });
     expect(await sweepStuckUploads(d, s.store, NOW)).toEqual({ abandoned: 0 });
+  });
+});
+
+describe("Remove old papers (Super Admin, 3 years after completion)", () => {
+  const ADMIN = { id: "22222222-2222-4222-8222-222222222222", role: "admin" };
+  async function withPaper(completedAt: string | null) {
+    const d = db();
+    const s = fakeStore();
+    const up = await upload(d, s);
+    await finishUpload(d, s.store, STUDENT, up.paperId, NOW);
+    (d.tables.cohorts[0] as Record<string, unknown>).completed_at = completedAt;
+    return { d, s, id: up.paperId };
+  }
+
+  it("keeps papers while the cohort runs and for 3 years after", async () => {
+    expect(removableFrom("2023-11-15")).toBe("2026-11-15");
+    expect(removableFrom("2024-02-29")).toBe("2027-03-01");
+    const running = await withPaper(null);
+    expect(await oldPapers(running.d, ADMIN, COHORT, NOW)).toMatchObject({ eligible: false, count: 1, removableFrom: null });
+    await expect(removeOldPapers(running.d, running.s.store, ADMIN, COHORT, 1, NOW)).rejects.toMatchObject({ code: "conflict" });
+    const recent = await withPaper("2024-01-10T00:00:00Z");
+    await expect(removeOldPapers(recent.d, recent.s.store, ADMIN, COHORT, 1, NOW)).rejects.toMatchObject({ code: "conflict", message: expect.stringMatching(/from 2027-01-10/) });
+  });
+
+  it("only the Super Admin, only with the count shown; files go, rows stay stamped", async () => {
+    const { d, s, id } = await withPaper("2023-11-01T00:00:00Z");
+    await expect(oldPapers(d, { id: "99999999-9999-4999-8999-999999999999", role: "view_admin" }, COHORT, NOW)).rejects.toMatchObject({ code: "forbidden" });
+    expect(await oldPapers(d, ADMIN, COHORT, NOW)).toMatchObject({ eligible: true, count: 1 });
+    await expect(removeOldPapers(d, s.store, ADMIN, COHORT, 5, NOW)).rejects.toMatchObject({ code: "conflict", details: { count: 1 } });
+    expect(s.files.size).toBe(1);
+    expect(await removeOldPapers(d, s.store, ADMIN, COHORT, 1, NOW)).toEqual({ removed: 1, failed: 0, left: 0 });
+    expect(s.files.size).toBe(0);
+    expect(d.tables.clinic_case_papers.find((p) => p.id === id)).toMatchObject({ status: "submitted", removed_at: expect.any(String) });
+    await expect(myPaperFile(d, s.store, STUDENT, id, false, NOW)).rejects.toMatchObject({ code: "not_found" });
+    expect((await oldPapers(d, ADMIN, COHORT, NOW)).count).toBe(0);
   });
 });

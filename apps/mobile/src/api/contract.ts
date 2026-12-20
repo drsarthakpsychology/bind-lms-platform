@@ -2831,5 +2831,19 @@ export type ClinicOpdEmailReminders = {
 };
 /** PUT body: any of the fields; `test: true` sends one to me only. */
 export type ClinicOpdEmailRemindersBody = Partial<Omit<ClinicOpdEmailReminders, "cohortId" | "lastRunOn">> & { cohortId: string; test?: boolean };
+/** GET /clinic/admin/opd/papers/remove-old?cohort= (Super Admin): papers that may be removed (cohort completed more than 3 years ago). */
+export type ClinicOpdOldPapers = {
+  cohortId: string;
+  completedAt: string | null;
+  /** The first day papers may be removed (3 years after completion), null while the cohort runs. */
+  removableFrom: string | null;
+  eligible: boolean;
+  /** Papers still stored (shown in the confirm). */
+  count: number;
+  bytes: number;
+};
+/** POST /clinic/admin/opd/papers/remove-old : confirmCount must equal the count shown (409 with the new count otherwise). */
+export type ClinicOpdRemoveOldPapersBody = { cohortId: string; confirmCount: number };
+export type ClinicOpdRemoveOldPapersResult = { removed: number; failed: number; left: number };
 /** PATCH /admin/cohorts/:id (added): mark completed or reopen. */
 export type CohortCompleteBody = { complete?: true; reopen?: true; reason?: string };

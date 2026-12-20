@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import type { ClinicOpdOldPapers, ClinicOpdRemoveOldPapersResult } from "@/lib/app-api/contract";
 import type { ClinicMyOpdCases, ClinicOpdCase, ClinicOpdFileLink, ClinicOpdPaper, ClinicOpdPaperDone, ClinicOpdPaperKind, ClinicOpdPaperUpload } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
 import { must, studentCohort, type Db } from "../data";
@@ -19,6 +20,7 @@ import {
   type CasePaperRow,
   type CaseRecordRow,
   type PaperRules,
+  type Staff,
 } from "./records";
 import { PAPER_CONTENT_TYPE, type PaperStore } from "./storage";
 
@@ -285,6 +287,7 @@ export async function finishUpload(db: Db, store: PaperStore, userId: string, pa
 
 /** A short signed link to one paper. Callers check who may read it first. */
 export async function signedPaperLink(db: Db, store: PaperStore, p: CasePaperRow, actor: string, download: boolean, now: number): Promise<ClinicOpdFileLink> {
+  if (p.removed_at) throw new ApiFail("not_found", "This paper was removed after the keeping period.");
   if (!UPLOADED.includes(p.status) && p.status !== "superseded") throw new ApiFail("not_found", "That paper has no file yet.");
   const url = await store.signGet(p.r2_key, `${p.kind === "mmcq" ? "mmcq-paper" : "case-paper"}-v${p.version}.pdf`, download, READ_SECONDS);
   await logEvent(db, { cohort_id: p.cohort_id, user_id: p.user_id, entity: "paper", entity_id: p.id, action: download ? "paper_downloaded" : "paper_opened", actor });
@@ -326,4 +329,64 @@ export async function sweepStuckUploads(db: Db, store: PaperStore, now: number):
   const rows = soft((await db.from("clinic_case_papers").select("*").eq("status", "uploading").lt("created_at", cutoff).limit(500)) as Res<CasePaperRow[]>, []) ?? [];
   for (const p of rows) await abandon(db, store, p, now);
   return { abandoned: rows.length };
+}
+
+/* --------------------------------------------------------- retention */
+
+export const KEEP_YEARS = 3;
+const NEEDS_UPDATE = "Removing old papers starts once the OPD papers database update is run.";
+
+/** The first day papers may be removed: the completion date plus 3 years (29 Feb becomes 1 Mar). */
+export function removableFrom(completedOn: string): string {
+  const d = new Date(`${completedOn}T00:00:00Z`);
+  d.setUTCFullYear(d.getUTCFullYear() + KEEP_YEARS);
+  return d.toISOString().slice(0, 10);
+}
+
+type CohortLite = { id: string; completed_at?: string | null; reopened_at?: string | null };
+
+async function oldPapersState(db: Db, who: Staff, cohortId: string, now: number) {
+  if (who.role !== "admin") throw new ApiFail("forbidden", "Only the Super Admin can remove old papers.");
+  const c = must(await db.from("cohorts").select("*").eq("id", cohortId).maybeSingle(), null as CohortLite | null);
+  if (!c) throw new ApiFail("not_found", "That cohort was not found.");
+  const completed = c.completed_at && !(c.reopened_at && c.reopened_at > c.completed_at) ? c.completed_at : null;
+  const from = completed ? removableFrom(localDate(Date.parse(completed))) : null;
+  const eligible = Boolean(from && localDate(now) >= from);
+  const r = (await db.from("clinic_case_papers").select("id, r2_key, bytes, removed_at").eq("cohort_id", cohortId).is("removed_at", null).order("id")) as Res<Pick<CasePaperRow, "id" | "r2_key" | "bytes" | "removed_at">[]>;
+  if (r.error && stepMissing(r.error)) throw new ApiFail("unavailable", /removed_at/.test(r.error.message ?? "") || r.error.code === "42703" ? NEEDS_UPDATE : PAPERS_NOT_READY);
+  const rows = must(r as never, [] as Pick<CasePaperRow, "id" | "r2_key" | "bytes" | "removed_at">[]);
+  return { completed, from, eligible, rows };
+}
+
+/** GET /clinic/admin/opd/papers/remove-old: what "Remove old papers" would remove. Super Admin only. */
+export async function oldPapers(db: Db, who: Staff, cohortId: string, now: number): Promise<ClinicOpdOldPapers> {
+  const s = await oldPapersState(db, who, cohortId, now);
+  return { cohortId, completedAt: s.completed, removableFrom: s.from, eligible: s.eligible, count: s.rows.length, bytes: s.rows.reduce((n, p) => n + (p.bytes ?? 0), 0) };
+}
+
+/**
+ * POST /clinic/admin/opd/papers/remove-old: delete the PDFs of a cohort completed more than 3 years
+ * ago and stamp the rows removed (the rows stay). Never automatic. `confirmCount` must equal the
+ * number the Super Admin was shown, so nothing unexpected is removed. Up to 500 per press; `left`
+ * says how many remain.
+ */
+export async function removeOldPapers(db: Db, store: PaperStore, who: Staff, cohortId: string, confirmCount: number, now: number): Promise<ClinicOpdRemoveOldPapersResult> {
+  const s = await oldPapersState(db, who, cohortId, now);
+  if (!s.completed) throw new ApiFail("conflict", "This cohort is not completed, so its papers are kept.");
+  if (!s.eligible) throw new ApiFail("conflict", `Papers are kept for ${KEEP_YEARS} years after the cohort is completed. They can be removed from ${s.from}.`);
+  if (confirmCount !== s.rows.length) throw new ApiFail("conflict", `The number of papers is now ${s.rows.length}. Check it and confirm again.`, { count: s.rows.length });
+  const at = new Date(now).toISOString();
+  let removed = 0;
+  let failed = 0;
+  for (const p of s.rows.slice(0, 500)) {
+    try {
+      await store.remove(p.r2_key);
+      needStep(await db.from("clinic_case_papers").update({ removed_at: at, removed_by: who.id, updated_at: at }).eq("id", p.id), null);
+      removed++;
+    } catch {
+      failed++;
+    }
+  }
+  await logEvent(db, { cohort_id: cohortId, user_id: null, entity: "paper", entity_id: null, action: "papers_removed", actor: who.id, facts: { removed, failed, keepYears: KEEP_YEARS } });
+  return { removed, failed, left: s.rows.length - removed };
 }

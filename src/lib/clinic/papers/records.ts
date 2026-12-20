@@ -105,6 +105,8 @@ export type CasePaperRow = {
   reviewer_id: string | null;
   reviewed_at: string | null;
   review_note: string | null;
+  /** Set when the file was removed after the keeping period (2026_12_20_opd_papers_extra.sql). */
+  removed_at?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -141,6 +143,9 @@ export type StaffPermission = "opd.papers.review" | "opd.schedule" | "opd.cases"
 export const NO_PERMISSION = "You do not have permission for this. Ask the Super Admin to give it to you.";
 
 /**
+ * Stopgap until WP3's src/lib/clinic/perm.ts (`can(me, permission, cohortId)`) lands: that one
+ * replaces staffCan and requireStaff, with the same rule.
+ *
  * May this person do this for the cohort? The Super Admin always; a View Admin with the permission
  * for that cohort or for every cohort (supabase/migrations_pending/2026_12_20_opd_permissions.sql).
  * Anyone else never. Before that SQL is pasted only the Super Admin can.
