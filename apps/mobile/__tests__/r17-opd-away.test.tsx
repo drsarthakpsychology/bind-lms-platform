@@ -175,4 +175,32 @@ describe("admin: days away to approve and each student's stretches", () => {
     await wf(() => expect(patch).toHaveBeenLastCalledWith(expect.stringMatching(/^\/clinic\/admin\/opd\/away-ranges\//), expect.objectContaining({ status: "approved" })));
     await wf(() => expect(screen.getByText(rangeLine({ from: a, to: addDays(a, 9) }))).toBeTruthy());
   });
+  it("approved and not approved stretches on the student's row can be changed and removed", async () => {
+    const board = (await api.get<W.ClinicOpdBoard>("/clinic/admin/opd/board")) as W.ClinicOpdBoard;
+    const row = board.rows.find((r) => (r.ranges ?? []).length)!;
+    const g = row.ranges![0]!;
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ id: row.userId });
+    const patch = jest.spyOn(api, "patch");
+    await render(withToast(<AdminOpdStudentScreen />));
+    // Approve it: the row then lists it as counted, and it can still be changed.
+    await fireEvent.press(await screen.findByTestId(`opd-range-${g.id}`, {}, { timeout: 8000 }));
+    await fireEvent.press(await screen.findByTestId("opd-range-approve"));
+    await wf(() => expect(screen.getByTestId(`opd-range-${g.id}`)).toBeTruthy());
+    await wf(() => expect(screen.getByText(/^Counted/)).toBeTruthy());
+    await fireEvent.press(screen.getByTestId(`opd-range-${g.id}`));
+    expect(screen.queryByTestId("opd-range-approve")).toBeNull();
+    await fireEvent.press(await screen.findByTestId("opd-range-decline"));
+    await wf(() => expect(screen.getByText(/^Not approved/)).toBeTruthy());
+    await fireEvent.press(screen.getByTestId(`opd-range-${g.id}`));
+    await fireEvent.press(await screen.findByTestId("opd-range-change"));
+    const to = addDays(g.from, 3);
+    await fireEvent.press(await screen.findByTestId(`opd-range-pick-grid-${g.from}`));
+    await fireEvent.press(screen.getByTestId(`opd-range-pick-grid-${to}`));
+    await fireEvent.press(screen.getByTestId("opd-range-pick-save"));
+    await wf(() => expect(patch).toHaveBeenLastCalledWith(`/clinic/admin/opd/away-ranges/${g.id}`, expect.objectContaining({ from: g.from, to })));
+    await wf(() => expect(screen.getByText(rangeLine({ from: g.from, to }))).toBeTruthy());
+    await fireEvent.press(screen.getByTestId(`opd-range-${g.id}`));
+    await fireEvent.press(await screen.findByTestId("opd-range-remove"));
+    await wf(() => expect(screen.queryByTestId(`opd-range-${g.id}`)).toBeNull());
+  });
 });
