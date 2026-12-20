@@ -389,7 +389,7 @@ export function planRoute(c: TeamsCtx, path: string, base?: () => W.ClinicMyOpd)
   /* admin */
   const part = seg[3];
   const write = method !== "GET";
-  if (write && c.cohortId === "c1") return fail(409, "conflict", "This cohort is completed, so it is view only. Reopen it to change anything.");
+  if (write && c.cohortId === "c1") return fail(409, "conflict", "This batch has ended, so it is view only. Reopen the batch to change anything.");
   if (part === "board" && method === "GET") return ok(board(st, c, c.who));
   if (part === "engine" && method === "PATCH" && seg.length === 4) {
     if (b.mode === "off" || b.mode === "review" || b.mode === "auto") st.mode = b.mode;

@@ -22,7 +22,7 @@ import { CohortDone, CohortLectures } from "./lecture-share";
 export const COHORT_STATUS: Record<CohortStatus, { label: string; tone: Tone }> = {
   upcoming: { label: "Upcoming", tone: "info" },
   active: { label: "Running", tone: "ok" },
-  ended: { label: "Finished", tone: "quiet" },
+  ended: { label: "Ended", tone: "quiet" },
 };
 
 type CohortDraft = { name: string; status: CohortStatus; starts: string; ends: string; courseId: string };
@@ -197,7 +197,8 @@ export function AdminCohortScreen() {
                 { value: String(d.behind), label: "behind", onPress: d.behind ? () => pushOnce(`/admin/activity?view=behind`) : undefined },
               ]}
             />
-            {canWrite ? <CohortDone id={String(id)} name={d.name} completed={d.completedAt === undefined ? d.status === "ended" : Boolean(d.completedAt)} /> : null}
+            {canWrite ? <CohortDone id={String(id)} name={d.name} completed={Boolean(d.completedAt) || d.status === "ended"} /> : null}
+            {d.status === "ended" || d.completedAt ? <Quiet>This batch has ended. Automatic messages are off; what you send yourself still goes.</Quiet> : null}
             {d.sessions.length ? (
               <Quiet>
                 Next: {d.sessions[0]!.title}, {day(d.sessions[0]!.at, true)}

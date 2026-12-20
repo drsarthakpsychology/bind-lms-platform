@@ -95,7 +95,7 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
   return (
     <AdminPage
       title="OPD planner"
-      lead={b.readOnly ? "Completed cohort. View only." : undefined}
+      lead={b.readOnly ? "Batch ended. View only." : undefined}
       actions={
         <>
           <CohortSwitcher cohorts={b.cohorts} current={b.cohortId} href={`/admin/clinic/opd-board?cohort={cohort}${view === "students" ? "" : `&view=${view}`}`} />

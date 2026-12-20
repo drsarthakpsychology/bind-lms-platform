@@ -103,6 +103,10 @@ describe("OPD preferences pop-up check", () => {
     tables().cohorts![0]!.completed_at = "2026-12-01T00:00:00Z";
     expect((await get(checkGet, "/api/app/v1/clinic/opd/prefs-check", T.student)).data).toMatchObject({ mustFill: false });
   });
+  it("never asks in a batch marked ended by its status alone", async () => {
+    tables().cohorts![0]!.status = "ended";
+    expect((await get(checkGet, "/api/app/v1/clinic/opd/prefs-check", T.student)).data).toMatchObject({ mustFill: false });
+  });
   it("goes away the moment the student saves length and time of day", async () => {
     const s = await send(availability, "/api/app/v1/clinic/opd/availability", T.student, { durationKey: "other", durationWeeks: 6, shift: "morning" }, "PUT");
     expect(s.status).toBe(200);

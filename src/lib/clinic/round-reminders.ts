@@ -2,6 +2,7 @@ import "server-only";
 import { batchIdFor, sendNotifications, type NotifyInput, type NotifyReport } from "@/lib/notify/send";
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { isTestCohort } from "@/lib/test-mode/rules";
+import { isEnded } from "@/lib/cohorts/ended";
 import { chunk, fetchAll, must, type Db } from "./data";
 import { closeWords, invitedSet, type RoundPrefRow, type RoundRow } from "./rounds";
 import { stepMissing } from "./teams";
@@ -12,7 +13,7 @@ import { stepMissing } from "./teams";
  * close, only students with no answer get: "Last day for your OPD
  * preference". The send-once key `opd-round:<roundId>:last-day` makes a repeat
  * or overlapping run send nothing new. Test cohorts and test accounts are left
- * out. With an invite list only invited students are reminded. Before the
+ * out, and so is a batch marked ended. With an invite list only invited students are reminded. Before the
  * database step it does nothing.
  */
 export type RoundReminderReport = { ok: boolean; rounds: number; sent: number; errors: string[]; note?: string };
@@ -32,8 +33,9 @@ export async function runRoundReminders({ db, now, notify }: RoundReminderDeps):
   const errors: string[] = [];
   for (const r of due) {
     try {
-      const cohort = must(await db.from("cohorts").select("*").eq("id", r.cohort_id).maybeSingle(), null as { id: string; name?: string | null; is_test?: boolean | null } | null);
-      if (!cohort || isTestCohort(cohort)) continue;
+      const cohort = must(await db.from("cohorts").select("*").eq("id", r.cohort_id).maybeSingle(), null as { id: string; name?: string | null; is_test?: boolean | null; status?: string | null; completed_at?: string | null } | null);
+      // An ended batch is never reminded.
+      if (!cohort || isTestCohort(cohort) || isEnded(cohort)) continue;
       const members = await fetchAll<{ user_id: string }>(() => db.from("cohort_members").select("user_id").eq("cohort_id", r.cohort_id).order("user_id"));
       const students: string[] = [];
       for (const ids of chunk(members.map((m) => m.user_id))) {

@@ -7,6 +7,7 @@ import { isQuotaStop } from "@/lib/email/pace";
 import { appUrl } from "@/lib/app-url";
 import { explainFailure } from "@/lib/email/pace";
 import { suppressedAddresses } from "@/lib/email/suppress";
+import { endedOnlyUserIds } from "@/lib/cohorts/ended";
 import { CLAIM_STALE_MS, CATCH_UP_MS, answerPreview, answersNeedingNotice, emailDecision, esc, makeThrottle, type AnswerRow, type DoubtRef, type FollowupRow } from "./rules";
 
 /**
@@ -142,6 +143,8 @@ async function sendDueEmails(admin: Admin, opts: { now: number; limit: number })
   const doubt = new Map((doubts ?? []).map((d) => [d.id as string, d]));
   const site = appUrl();
   const bounced = await suppressedAddresses(admin, (people ?? []).map((p) => String(p.email ?? "")));
+  // The answer is still on their bell; the automatic follow-up email skips someone whose every batch has ended.
+  const ended = await endedOnlyUserIds(admin, [...new Set(rows.map((r) => r.user_id))]);
 
   let emailed = 0;
   let emailFailed = 0;
@@ -157,7 +160,7 @@ async function sendDueEmails(admin: Admin, opts: { now: number; limit: number })
     if (decision !== "email") continue;
     const p = person.get(f.user_id);
     const d = doubt.get(f.doubt_id);
-    if (!n || !p?.email || p.status === "blocked" || !d || d.status === "hidden" || bounced.has(String(p.email).trim().toLowerCase())) {
+    if (!n || !p?.email || p.status === "blocked" || !d || d.status === "hidden" || ended.has(f.user_id) || bounced.has(String(p.email).trim().toLowerCase())) {
       await admin.from("doubt_followups").update({ email_status: "skipped" }).eq("reply_id", f.reply_id).is("email_status", null);
       continue;
     }

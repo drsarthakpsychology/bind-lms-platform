@@ -95,6 +95,12 @@ describe("OPD preference last-day reminder", () => {
     expect(notices()).toHaveLength(0);
   });
 
+  it("a batch marked ended is never reminded", async () => {
+    seed({ cohorts: [{ id: C, name: "Cohort 2", status: "ended", completed_at: "2026-12-01T00:00:00Z" }] });
+    expect((await run(CLOSE - 20 * HOUR)).sent).toBe(0);
+    expect(notices()).toHaveLength(0);
+  });
+
   it("before the database step it does nothing and says so", async () => {
     seed({}, ["clinic_opd_rounds", "clinic_opd_round_prefs"]);
     const r = await run(CLOSE - HOUR);

@@ -19,6 +19,10 @@ import { rangeLine } from "../plan";
 import { RangeSheet } from "../range-pick";
 import type * as W from "@/api/contract";
 import { AttendOnlinePart } from "./online-part";
+import { useMe } from "@/api/queries";
+
+/** Shown instead of the ask buttons once every batch of this student has ended. */
+export const ENDED_ASKS = "Your batch has ended, so new leave and online attendance requests are closed. Your history stays here.";
 
 /** The longest reason for a session leave (the server keeps 500 letters). */
 export const LEAVE_REASON_MAX = 500;
@@ -356,6 +360,7 @@ export function LeaveScreen() {
   const q = useLeave();
   const qc = useQueryClient();
   const c = useTheme();
+  const ended = useMe().data?.batchEnded === true;
   const [sheet, setSheet] = React.useState<"ask" | "early" | "days" | null>(null);
   const today = todayIST();
   const refresh = () => void qc.invalidateQueries({ queryKey: clinicKeys.all });
@@ -454,11 +459,17 @@ export function LeaveScreen() {
                   </View>
                 </View>
               </Stone>
-              <View style={{ gap: space[3] }}>
-                <Button label="Ask for leave" onPress={() => setSheet("ask")} testID="leave-ask" />
-                {p.daysOff ? <Button kind="quiet" label="Days off OPD" onPress={() => setSheet("days")} testID="leave-days-off" /> : null}
-                <Button kind="quiet" label="Leave early" onPress={() => setSheet("early")} testID="leave-early" />
-              </View>
+              {ended ? (
+                <T v="small" tone="muted" testID="leave-batch-ended">
+                  {ENDED_ASKS}
+                </T>
+              ) : (
+                <View style={{ gap: space[3] }}>
+                  <Button label="Ask for leave" onPress={() => setSheet("ask")} testID="leave-ask" />
+                  {p.daysOff ? <Button kind="quiet" label="Days off OPD" onPress={() => setSheet("days")} testID="leave-days-off" /> : null}
+                  <Button kind="quiet" label="Leave early" onPress={() => setSheet("early")} testID="leave-early" />
+                </View>
+              )}
               <View style={{ gap: space[2] }}>
                 <Label>My requests</Label>
                 {p.requests.length || p.daysOff?.ranges.length ? (
@@ -472,10 +483,10 @@ export function LeaveScreen() {
                     )}
                   </StoneList>
                 ) : (
-                  <QuietEmpty sketch="tray" action={{ label: "Ask for leave", onPress: () => setSheet("ask") }} title="No requests yet" body="What you ask for shows here, with the admin's answer." />
+                  <QuietEmpty sketch="tray" action={ended ? undefined : { label: "Ask for leave", onPress: () => setSheet("ask") }} title="No requests yet" body="What you ask for shows here, with the admin's answer." />
                 )}
               </View>
-              <AttendOnlinePart />
+              {ended ? null : <AttendOnlinePart />}
               <AskSheet open={sheet === "ask"} onClose={() => setSheet(null)} page={p} onDone={done} />
               <EarlySheet open={sheet === "early"} onClose={() => setSheet(null)} page={p} onDone={done} />
               {sheet === "days" && p.daysOff ? (

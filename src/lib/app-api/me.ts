@@ -1,4 +1,5 @@
 import "server-only";
+import { isEndedOnly } from "@/lib/cohorts/ended";
 import type { Profile } from "@/lib/auth/session";
 import { gateFailure, type ApiGate } from "@/lib/auth/api-gate";
 import { isLecturesOnly } from "@/lib/auth/scope";
@@ -69,13 +70,14 @@ async function singleLesson(userId: string): Promise<string | null> {
 /** Everything the app needs to know about the signed-in account. */
 export async function buildMe(profile: Profile, name: string | null): Promise<Me> {
   const student = profile.role === "student";
-  const [blocks, flags, cohorts, unread, lessonId, test] = await Promise.all([
+  const [blocks, flags, cohorts, unread, lessonId, test, ended] = await Promise.all([
     student ? loadMyBlocks(profile.id) : Promise.resolve([] as string[]),
     readFlags(),
     profile.role === "admin" || profile.role === "view_admin" ? Promise.resolve([]) : loadMyCohorts(profile.id),
     unreadCount(profile.id),
     isLecturesOnly(profile) ? singleLesson(profile.id) : Promise.resolve(null),
     scopeForProfile(profile).catch(() => null),
+    student || profile.role === "alumni" ? isEndedOnly(createAdminClient(), profile.id).catch(() => false) : Promise.resolve(false),
   ]);
   return {
     id: profile.id,
@@ -93,5 +95,6 @@ export async function buildMe(profile: Profile, name: string | null): Promise<Me
     watermark: watermarkFor(profile, name),
     unreadNotifications: unread,
     testMode: test ? { as: test.as } : null,
+    batchEnded: ended,
   };
 }

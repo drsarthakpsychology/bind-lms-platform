@@ -47,7 +47,8 @@ export async function opdPrefsCheck(db: Db, user: { id: string; role: string }):
   if (!c) return NONE;
   const raw = await opdSettingsRaw(db, c.cohortId);
   if (!raw) return NONE;
-  if ((await cohortCompleted(db, c.cohortId)).completed) return NONE;
+  // An ended batch never asks (its students keep access, nothing more is asked of them).
+  if ((await cohortCompleted(db, c.cohortId)).ended) return NONE;
   // "*": before the OPD list column exists nobody is on the list, so nobody is asked.
   const own = (t: string) => db.from(t).select("*").eq("cohort_id", c.cohortId).eq("user_id", user.id).maybeSingle();
   const profile = softOpd(await own("clinic_opd_students"), null as Profile | null);

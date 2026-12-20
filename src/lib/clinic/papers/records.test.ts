@@ -142,7 +142,7 @@ describe("completed and test cohorts", () => {
   it("a completed cohort refuses a case log in plain words", async () => {
     const d = db();
     (d.tables.cohorts[0] as Record<string, unknown>).completed_at = "2026-11-15T00:00:00Z";
-    await expect(submitCaseLog(d, STUDENT, { assignmentId: A1, cases: 2 }, NOW)).rejects.toMatchObject({ code: "conflict", message: expect.stringMatching(/^Your cohort is completed/) });
+    await expect(submitCaseLog(d, STUDENT, { assignmentId: A1, cases: 2 }, NOW)).rejects.toMatchObject({ code: "conflict", message: expect.stringMatching(/^Your batch has ended/) });
     expect(d.tables.clinic_case_logs).toHaveLength(0);
     // Reopened later: allowed again.
     (d.tables.cohorts[0] as Record<string, unknown>).reopened_at = "2026-11-16T00:00:00Z";

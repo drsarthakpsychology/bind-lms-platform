@@ -196,7 +196,7 @@ describe("BoardView", () => {
   it("read only (View Admin, or a completed cohort): no Plan now, Apply or Remove", () => {
     const b = board({ readOnly: true, needsFix: [{ userId: "u1", name: "Asha Rao", date: "2026-12-22", batch: "morning", text: "Approved leave" }], proposal: { id: "r9", trigger: "weekly", status: "proposed", startedAt: "", finishedAt: null, counts: { added: 1, moved: 0, removed: 0, students: 1 }, violations: [], error: null, by: null, changes: [] } });
     render(<BoardView board={b} today="2026-12-20" canWrite actions={actions()} />);
-    expect(screen.getByText(/This cohort is completed/)).toBeTruthy();
+    expect(screen.getByText(/This batch has ended/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Plan now" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();

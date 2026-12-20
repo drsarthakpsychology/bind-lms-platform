@@ -200,7 +200,7 @@ export async function assertCohortOpen(db: Db, cohortId: string, forStudent = fa
   const r = (await db.from("cohorts").select("*").eq("id", cohortId).maybeSingle()) as Res<CohortState>;
   const c = r.error ? null : r.data;
   if (!isCompleted(c)) return;
-  throw new ApiFail("conflict", forStudent ? "Your cohort is completed, so OPD can no longer be changed. Ask the admin if something is missing." : `${c!.name?.trim() || "This cohort"} is completed. Reopen it to make changes.`);
+  throw new ApiFail("conflict", forStudent ? "Your batch has ended, so OPD can no longer be changed. Ask the admin if something is missing." : `${c!.name?.trim() || "This batch"} has ended. Reopen the batch to make changes.`);
 }
 
 /** Cohorts the hourly jobs leave alone: completed ones and test ones. */

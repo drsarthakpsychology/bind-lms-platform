@@ -237,7 +237,7 @@ function CasesBody({ b, userId }: { b: Board; userId: string }) {
   if (q.isError && !q.data && notSetUp(q.error)) return <EmptyState title="Case records are not here yet" body="They show once the website and the case papers database update are live." testID="cases-off" />;
   return (
     <View style={{ gap: space[5] }}>
-      {b.readOnly ? <Notice>This cohort is completed, so it is view only. Reopen it to change anything.</Notice> : null}
+      {b.readOnly ? <Notice>This batch has ended, so it is view only. Reopen the batch to change anything.</Notice> : null}
       {canAct ? <AddOffline b={b} userId={userId} name={name} /> : null}
       <ClinicLoaded admin q={q} what="the cases" skeleton={<ClinicSectionsSkeleton sections={1} rows={4} />}>
         {(cases) => (

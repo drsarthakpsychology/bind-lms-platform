@@ -15,6 +15,7 @@ import {
   removeFromCohort,
   restoreToCohort,
   sendLoginLink,
+  setCohortCompleted,
   setCohortLessons,
   setPersonCohorts,
   setPersonLessons,
@@ -268,7 +269,7 @@ export function CohortSettings({ cohort }: { cohort: { id: string; name: string;
         <select id="c-status" className={field} value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="upcoming">Upcoming</option>
           <option value="active">Running</option>
-          <option value="ended">Finished</option>
+          <option value="ended">Ended</option>
         </select>
       </div>
       <div className="space-y-1.5">
@@ -283,6 +284,33 @@ export function CohortSettings({ cohort }: { cohort: { id: string; name: string;
         {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Check aria-hidden />} Save
       </Button>
     </form>
+  );
+}
+
+/* ------------------------------------------------ mark batch ended / reopen */
+/**
+ * "Mark batch ended" / "Reopen batch". No question first: it happens on the
+ * click and the toast offers Undo. Students keep lectures, resources and
+ * certificates; automatic reminders, emails and notices stop.
+ */
+export function BatchEndedButton({ cohortId, name, ended }: { cohortId: string; name: string; ended: boolean }) {
+  const router = useRouter();
+  const [pending, start] = React.useTransition();
+  const go = (end: boolean, isUndo = false) =>
+    start(async () => {
+      const r = await setCohortCompleted(cohortId, end);
+      if (r.error) return void toast.error(r.error);
+      router.refresh();
+      if (isUndo) return void toast.success("Undone.");
+      toast.success(end ? `${name} has ended. Students keep their lectures and resources. Automatic reminders and emails stop.` : `${name} is running again.`, {
+        duration: 8000,
+        action: { label: "Undo", onClick: () => go(!end, true) },
+      });
+    });
+  return (
+    <Button type="button" variant="outline" disabled={pending} onClick={() => go(!ended)} data-testid={ended ? "batch-reopen" : "batch-end"}>
+      {pending ? <Loader2 className="animate-spin" aria-hidden /> : null} {ended ? "Reopen batch" : "Mark batch ended"}
+    </Button>
   );
 }
 

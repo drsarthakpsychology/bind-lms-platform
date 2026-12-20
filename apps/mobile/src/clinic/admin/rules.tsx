@@ -168,7 +168,7 @@ function RulesBody({ b }: { b: Board }) {
   const canAct = superAdmin && b.canWrite && !b.readOnly;
   return (
     <View style={{ gap: space[5] }}>
-      {canAct ? null : <Notice testID="rules-readonly">{b.readOnly ? "This cohort is completed, so it is view only. Reopen it to change anything." : READ_ONLY}</Notice>}
+      {canAct ? null : <Notice testID="rules-readonly">{b.readOnly ? "This batch has ended, so it is view only. Reopen the batch to change anything." : READ_ONLY}</Notice>}
       <RulesForm key={JSON.stringify(rulesDraft(b.rules))} b={b} canAct={canAct} />
       <StartRules key={JSON.stringify(b.rules.startRules)} b={b} canAct={canAct} />
       {canAct ? <OpdListGroup b={b} /> : null}

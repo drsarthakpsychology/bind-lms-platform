@@ -56,6 +56,17 @@ function fill() {
   fireEvent.click(screen.getByRole("button", { name: "Send request" }));
 }
 
+describe("an ended batch", () => {
+  it("shows the plain line instead of the forms, and keeps the history", () => {
+    const actions: LeaveActions = { request: vi.fn(), early: vi.fn(), cancel: vi.fn() };
+    render(<LeavePanel data={data()} upcoming={[session("s1")]} actions={actions} ended="Your batch has ended." />);
+    expect(screen.getByText("Your batch has ended.")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Ask for leave" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Send request" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "My requests" })).toBeInTheDocument();
+  });
+});
+
 describe("asking for leave answers on the tap", () => {
   it("the request shows at once with Sent, before the server answers; kept when it says yes", async () => {
     const answer = deferred<{ ok: true; data: ClinicLeaveRequest }>();

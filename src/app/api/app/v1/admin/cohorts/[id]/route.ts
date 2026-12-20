@@ -20,7 +20,7 @@ export const GET = appRoute<{ id: string }>({ auth: "admin" }, async ({ user, pa
  * inside: this path is a bearer route). Answers the cohort as GET does.
  */
 export const PATCH = appRoute<{ id: string }>({ auth: "bearer" }, async ({ user, params, body, limitWrite }): Promise<AdminCohortDetail> => {
-  if (!isSuperAdmin(user.profile)) throw new ApiFail("forbidden", "Only the Super Admin can complete or reopen a cohort.");
+  if (!isSuperAdmin(user.profile)) throw new ApiFail("forbidden", "Only the Super Admin can end or reopen a batch.");
   if (!isUuid(params.id)) throw new ApiFail("not_found");
   const b = await body(completeSchema, 2 * 1024);
   await limitWrite(`app:admin-cohort:${user.profile.id}`, 30);

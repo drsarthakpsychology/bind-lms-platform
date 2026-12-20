@@ -1,6 +1,7 @@
 import "server-only";
 import { batchIdFor, sendNotifications, type NotifyInput, type NotifyReport } from "@/lib/notify/send";
 import { isTestCohort } from "@/lib/test-mode/rules";
+import { isEnded } from "@/lib/cohorts/ended";
 import { chunk, fetchAll, type Db } from "./data";
 import { hhmm, localDate } from "./time";
 import { dueReminder, reminderKey, reminderNotice } from "./start-reminder";
@@ -44,12 +45,12 @@ export async function runStartReminders({ db, now, notify }: StartReminderDeps):
     .filter((x): x is { r: SessionRow; n: 1 | 2 } => x.n !== null);
   if (!due.length) return { ok: true, sessions: open.length, due: 0, sent: 0, errors: [] };
 
-  // A session made only for a test cohort tells no real admin.
+  // A session made only for a test cohort, or only for ended batches, tells no admin.
   const cohortIds = [...new Set(due.flatMap((x) => x.r.cohort_ids ?? []))];
   const testIds = new Set<string>();
   for (const part of chunk(cohortIds)) {
     const { data } = await db.from("cohorts").select("*").in("id", part);
-    for (const c of (data ?? []) as { id: string; name?: string | null; is_test?: boolean | null }[]) if (isTestCohort(c)) testIds.add(c.id);
+    for (const c of (data ?? []) as { id: string; name?: string | null; is_test?: boolean | null; status?: string | null; completed_at?: string | null }[]) if (isTestCohort(c) || isEnded(c)) testIds.add(c.id);
   }
   const real = due.filter((x) => (x.r.cohort_ids ?? []).some((id) => !testIds.has(id)));
   if (!real.length) return { ok: true, sessions: open.length, due: 0, sent: 0, errors: [] };

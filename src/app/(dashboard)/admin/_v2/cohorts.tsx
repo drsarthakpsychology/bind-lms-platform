@@ -11,7 +11,7 @@ import { AdminPage, Block, Empty, Figures, Meter, More, Notice, RowLink, Rows, S
 const STATUS: Record<string, { label: string; tone: Tone }> = {
   upcoming: { label: "Upcoming", tone: "info" },
   active: { label: "Running", tone: "ok" },
-  ended: { label: "Finished", tone: "quiet" },
+  ended: { label: "Ended", tone: "quiet" },
 };
 export const cohortStatus = (s: string | null | undefined) => STATUS[s ?? ""] ?? STATUS.upcoming;
 

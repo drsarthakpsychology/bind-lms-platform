@@ -5,6 +5,7 @@ import { addDays } from "@/lib/learn/engine";
 import { istToday } from "@/lib/practice/streaks";
 import { loadStandingFresh } from "@/lib/standing/board";
 import { batchIdFor, sendNotifications } from "@/lib/notify/send";
+import { endedCohortIds } from "@/lib/cohorts/ended";
 import { awardEligibleBadges, ensureBadgeCatalog } from "@/lib/achievements/server";
 import { issueMeritCertificate, meritAchievement } from "@/lib/achievements/merit";
 import { closeRows, leagueGroups, loadStudents, loadWeekRows, pointsBetween, type Student } from "./data";
@@ -102,6 +103,12 @@ const STRICT = { strict: true } as const;
 const STOPPED = "stopped early: nothing more was saved, run the job again";
 
 export type StandingReport = { week: string; monday: boolean; closed: number; students: number; notified: number; snapshots: number; badges: number; catalog: number; errors: string[] };
+
+/** Students whose every batch is marked ended: league points still count, but no automatic notice goes to them. */
+async function endedOnly(admin: Admin, students: readonly Student[]): Promise<Set<string>> {
+  const ended = await endedCohortIds(admin, [...new Set(students.flatMap((s) => s.cohortIds ?? []))]);
+  return new Set(students.filter((s) => s.cohortIds?.length && s.cohortIds.every((c) => ended.has(c))).map((s) => s.id));
+}
 
 export async function runStandingJob(now: Date = new Date(), opts: { notify?: boolean } = {}): Promise<StandingReport> {
   const admin = createAdminClient();
@@ -234,7 +241,8 @@ export async function runStandingJob(now: Date = new Date(), opts: { notify?: bo
   // manual run) finds today's batch and skips whoever already has it.
   if (opts.notify !== false) {
     const batchId = batchIdFor(`standing:${today}`);
-    const failed = await inChunks(messages, 8, async (m) => {
+    const quiet = await endedOnly(admin, students);
+    const failed = await inChunks(messages.filter((m) => !quiet.has(m.userId)), 8, async (m) => {
       const res = await sendNotifications({ userIds: [m.userId], title: m.title, html: `<p>${esc(m.body)}</p><p><a href="/leaderboard">See your league</a></p>`, type: "message", sentBy: null, alsoEmail: false, batchId });
       if (!res.error) {
         if (res.created) report.notified++;
@@ -321,6 +329,7 @@ export async function runMonthlyJob(now: Date = new Date()): Promise<MonthlyRepo
   // Champion titles: the tier each student held in the month's last league week.
   const tiers = new Map<string, number>(students.map((s) => [s.id, 1]));
   for (const r of rows) if (tiers.has(r.user_id)) tiers.set(r.user_id, clampTier(r.tier));
+  const quiet = await endedOnly(admin, students);
   for (const [id, tier] of champions(tiers, mp)) {
     const title = championTitle(tier, label);
     if (by.get(id)?.title === title) continue;
@@ -330,6 +339,7 @@ export async function runMonthlyJob(now: Date = new Date()): Promise<MonthlyRepo
       continue;
     }
     report.titles++;
+    if (quiet.has(id)) continue;
     const n = await sendNotifications({ userIds: [id], title: `You're the ${title}`, html: `<p>Most league points in ${esc(title.split(" Champion")[0])} for ${esc(label)}. The title now shows next to your name.</p><p><a href="/leaderboard">See the leaderboard</a></p>`, type: "message", sentBy: null, batchId: batchIdFor(`champion:${month}`) }).catch((e: unknown) => ({ error: e instanceof Error ? e.message : String(e) }));
     if (n.error) errors.push(`champion notice: ${n.error}`);
   }

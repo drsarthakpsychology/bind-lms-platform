@@ -69,7 +69,7 @@ export default async function OpdPapersPage({ searchParams }: { searchParams: Pr
     <AdminPage
       title="OPD case papers"
       back={{ href: `/admin/clinic/opd-board?cohort=${data.cohortId}`, label: "OPD planner" }}
-      lead={completed ? "Completed cohort. View only." : undefined}
+      lead={completed ? "Batch ended. View only." : undefined}
       actions={<CohortSwitcher cohorts={cohorts} current={data.cohortId} href={`/admin/clinic/opd-board/papers?cohort={cohort}${show === "waiting" ? "" : `&show=${show}`}`} />}
     >
       {paper ? (

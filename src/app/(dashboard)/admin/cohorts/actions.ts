@@ -401,9 +401,12 @@ export async function reopenDetails(userId: string): Promise<Result> {
 }
 
 /**
- * Mark a cohort completed (view only: OPD planning, notices and reminder emails
- * stop) or reopen it. Recorded in the OPD history. Before the OPD planning
- * database update this answers that the update is needed.
+ * Mark a batch ended or reopen it ("Mark batch ended" / "Reopen batch"). An
+ * ended batch keeps its students' access (lectures, resources, certificates,
+ * history) but every automatic message stops (src/lib/cohorts/ended.ts) and
+ * OPD planning is view only. Recorded in the OPD history. Before the OPD
+ * planning database update it sets the status alone, which the automatic
+ * senders read the same way.
  */
 export async function setCohortCompleted(cohortId: string, completed: boolean, reason?: string): Promise<Result> {
   const me = await requireSuperAdmin();
@@ -411,7 +414,10 @@ export async function setCohortCompleted(cohortId: string, completed: boolean, r
   try {
     await completeOpdCohort(createAdminClient() as unknown as Db, me, cohortId, completed ? { complete: true, reason } : { reopen: true, reason }, Date.now());
   } catch (e) {
-    return { error: e instanceof ApiFail ? e.message : "Not saved. Nothing was changed. Try again." };
+    if (e instanceof ApiFail && e.code === "unavailable") {
+      const { error } = await createAdminClient().from("cohorts").update({ status: completed ? "ended" : "active" }).eq("id", cohortId);
+      if (error) return { error: "Not saved. Nothing was changed. Try again." };
+    } else return { error: e instanceof ApiFail ? e.message : "Not saved. Nothing was changed. Try again." };
   }
   refresh(cohortId);
   return { error: null };

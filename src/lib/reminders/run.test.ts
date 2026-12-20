@@ -115,6 +115,13 @@ describe("the reminder run", () => {
     expect(bell()).toEqual([`${ANU}: Class in 30 minutes`, `${ANU}: OPD today, evening 5 to 8`, `${RAVI}: Class in 30 minutes`, `${TEST}: Practice class in 30 minutes`]);
   });
 
+  it("an ended batch gets no reminders, its students keep nothing due", async () => {
+    (db.tables.cohorts as Record<string, unknown>[])[0].status = "ended";
+    (db.tables.cohorts as Record<string, unknown>[])[0].completed_at = "2026-11-10T00:00:00Z";
+    await run("09:30");
+    expect(bell()).toEqual([`${TEST}: Practice class in 30 minutes`]);
+  });
+
   it("sends each reminder once, however often the clock runs", async () => {
     await run("09:30");
     const again = await run("09:40");

@@ -108,10 +108,10 @@ describe("as the Super Admin", () => {
     expect([...lectureShareState.links.get("c2")!]).toEqual(["l1"]);
   });
 
-  it("marks a cohort completed and Undo reopens it", async () => {
+  it("marks a batch ended and Undo reopens it", async () => {
     await render(<CohortDone id="c2" name="Cohort Two" completed={false} />);
     await fireEvent.press(screen.getByTestId("cohort-complete"));
-    expect(await screen.findByText(/Cohort Two is completed/)).toBeTruthy();
+    expect(await screen.findByText(/Cohort Two has ended/)).toBeTruthy();
     expect(lectureShareState.completed.get("c2")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("cohort-done-undo"));
     await waitFor(() => expect(lectureShareState.completed.get("c2")).toBeNull());
