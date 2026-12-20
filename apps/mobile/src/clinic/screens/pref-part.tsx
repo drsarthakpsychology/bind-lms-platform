@@ -31,7 +31,7 @@ const draftOf = (p: W.ClinicMyRound["pref"]): Draft => (p ? { timePref: p.timePr
 const TIME_ICON: Record<W.ClinicTimePref, typeof Sun> = { morning: Sun, evening: Moon, either: SunMoon };
 
 /** Three soft pebbles: morning, evening, either is fine. */
-function TimeChoice({ value, onChange, times }: { value: W.ClinicTimePref | null; onChange: (v: W.ClinicTimePref) => void; times: W.ClinicBatchTimes }) {
+export function TimeChoice({ value, onChange, times }: { value: W.ClinicTimePref | null; onChange: (v: W.ClinicTimePref) => void; times: W.ClinicBatchTimes }) {
   const c = useTheme();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={PREF_WORDS.time} style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
@@ -96,7 +96,7 @@ function DayTicks({ days, value, onChange }: { days: number[]; value: number[]; 
   );
 }
 
-function Sub({ title, help, children }: { title: string; help?: string; children: React.ReactNode }) {
+export function Sub({ title, help, children }: { title: string; help?: string; children: React.ReactNode }) {
   return (
     <View style={{ gap: space[2] }}>
       <T v="bodyStrong">{title}</T>

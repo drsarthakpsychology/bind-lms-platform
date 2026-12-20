@@ -25,6 +25,9 @@ const teamsMock: typeof import("./mock-teams") | null = process.env.EXPO_PUBLIC_
 /** OPD preference rounds on samples (./mock-rounds): mock builds only, like the teams. */
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const roundsMock: typeof import("./mock-rounds") | null = process.env.EXPO_PUBLIC_API_MODE === "mock" ? require("./mock-rounds") : null;
+/** Adaptive OPD on samples (./mock-plan): mock builds only, like the rounds. */
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const planMock: typeof import("./mock-plan") | null = process.env.EXPO_PUBLIC_API_MODE === "mock" ? require("./mock-plan") : null;
 
 const ME = "u-student";
 const C2: W.ClinicCohortRef = { id: "c2", name: "Cohort Two" };
@@ -189,6 +192,7 @@ export const clinicMock = {
     off = false;
     teamsMock?.resetTeamsMock();
     roundsMock?.resetRoundsMock();
+    planMock?.resetPlanMock();
   },
   /** Tests and screenshots: the server has the routes but not the tables yet. */
   setOff(v: boolean) {
@@ -492,6 +496,9 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
     const cohortId = (typeof body.cohortId === "string" && body.cohortId) || query.cohort || "c2";
     const people = s.students.filter((p) => p.cohortId === cohortId);
     const findS = (id: string) => s.sessions.find((x) => x.id === id);
+    // Adaptive OPD: the board, planner, days, why, history and papers (./mock-plan).
+    const planned = planMock?.planRoute(teamsCtx(cohortId, people), path);
+    if (planned) return planned;
     const live = (x: Sess): W.ClinicLiveAttendance => ({
       v: 1,
       session: wire(x),
@@ -967,7 +974,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
   if (is("GET", "/clinic/today")) {
     const v = visits(s, id);
     const t = v.find((x) => x.date === today && x.state !== "on_leave");
-    return ok<W.ClinicToday & W.ClinicTodayRoundFields>({ v: 1, date: today, cohortId: me.cohortId, note: s.notes[today] ?? null, sessions: sortT(mySessions().filter((x) => x.date === today)).map((x) => mine(s, x, id)), opd: t ? { batch: t.batch, start: t.start, end: t.end, sessionId: t.sessionId, assignmentId: t.assignmentId } : null, leavesLeft: balance(s, id).left, logsDue: v.filter((x) => x.state === "due").length, ...(roundsMock?.roundToday(teamsCtx(me.cohortId, s.students.filter((p) => p.cohortId === me.cohortId))) ?? {}) });
+    return ok<W.ClinicToday & W.ClinicTodayRoundFields>({ v: 1, date: today, cohortId: me.cohortId, note: s.notes[today] ?? null, sessions: sortT(mySessions().filter((x) => x.date === today)).map((x) => mine(s, x, id)), opd: t ? { batch: t.batch, start: t.start, end: t.end, sessionId: t.sessionId, assignmentId: t.assignmentId } : null, leavesLeft: balance(s, id).left, logsDue: v.filter((x) => x.state === "due").length, ...(roundsMock?.roundToday(teamsCtx(me.cohortId, s.students.filter((p) => p.cohortId === me.cohortId))) ?? {}), ...(planMock?.todayPlanFields(teamsCtx(me.cohortId, s.students.filter((p) => p.cohortId === me.cohortId))) ?? {}) });
   }
   if (is("GET", "/clinic/week")) {
     const from = /^\d{4}-\d{2}-\d{2}$/.test(query.start ?? "") ? query.start! : addDays(today, -WEEKDAYS.indexOf(weekdayOf(today)));
@@ -1123,7 +1130,10 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
     return ok({ cancelled: true });
   }
   const myOpd = (): W.ClinicMyOpd => ({ v: 1, cohortId: me.cohortId, batch: me.batch, canChooseBatch: !me.batchLocked, casesPerVisit: s.settings.casesPerVisit, quota: quota(s, me), visits: visits(s, id) });
-  if (is("GET", "/clinic/opd")) return ok(myOpd());
+  const myCtx = () => teamsCtx(me.cohortId, s.students.filter((p) => p.cohortId === me.cohortId));
+  if (is("GET", "/clinic/opd")) return ok({ ...myOpd(), ...(planMock?.planFields(myCtx()) ?? {}) });
+  const planned = planMock?.planRoute(myCtx(), path, myOpd);
+  if (planned) return planned;
   if (is("PUT", "/clinic/opd/batch")) {
     if (me.batchLocked) return fail(409, "conflict", "Your batch is set. Ask the admin to change it.");
     if (body.batch !== "morning" && body.batch !== "evening") return fail(400, "bad_request", "Pick Morning or Evening.");

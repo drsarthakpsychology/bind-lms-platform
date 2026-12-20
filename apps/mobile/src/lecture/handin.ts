@@ -74,7 +74,7 @@ function passing(e: unknown): boolean {
 const pause = (ms: number) => (ms > 0 ? new Promise<void>((r) => setTimeout(r, ms)) : Promise.resolve());
 
 /** Run `step` up to UPLOAD_TRIES times, waiting a little longer each time; a refusal stops at once. */
-async function withTries<T>(step: () => Promise<T>): Promise<T> {
+export async function withTries<T>(step: () => Promise<T>): Promise<T> {
   for (let n = 0; ; n++) {
     try {
       return await step();
@@ -90,7 +90,7 @@ async function withTries<T>(step: () => Promise<T>): Promise<T> {
  * is sent (0 to 1). Stopped only when it stalls: no more bytes sent for `handInTiming.stallMs`.
  * A slow upload that keeps moving is never cut off.
  */
-async function put(uri: string, prep: PrepareUploadResult, onShare?: (share: number) => void): Promise<void> {
+export async function put(uri: string, prep: Pick<PrepareUploadResult, "uploadUrl" | "headers">, onShare?: (share: number) => void): Promise<void> {
   if (prep.uploadUrl.startsWith("mock://")) return; // the app's mock server: nothing to send
   let timer: ReturnType<typeof setTimeout> | null = null;
   let stall: (e: ApiFailure) => void = () => undefined;

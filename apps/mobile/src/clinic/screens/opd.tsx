@@ -17,6 +17,9 @@ import { DEFAULT_TIMES, timesLine, useMyTeam } from "../teams";
 import { Line, StoneList, VisitPill } from "../ui";
 import { useMyRound } from "../rounds";
 import type { OpdVisitRound } from "../safe";
+import { go } from "@/api/prefetch";
+import { PLAN_WORDS } from "../plan";
+import { PlanPart } from "./plan-part";
 import { PrefPart } from "./pref-part";
 import { SchedulePart } from "./schedule-part";
 import { TeamPart } from "./team-part";
@@ -60,7 +63,7 @@ function BatchChoice({ onPick, times }: { onPick: (b: Batch) => void; times: Cli
 }
 
 /** The log for one visit: how many cases (0 allowed) or "I was absent", and a one-line note. */
-function LogSheet({ visit, onClose, onDone }: { visit: OpdVisit | null; onClose: () => void; onDone: () => void }) {
+function LogSheet({ visit, onClose, onDone }: { visit: OpdVisit | null; onClose: () => void; onDone: (papersDue: number) => void }) {
   const c = useTheme();
   const [n, setN] = React.useState(2);
   const [note, setNote] = React.useState("");
@@ -71,9 +74,9 @@ function LogSheet({ visit, onClose, onDone }: { visit: OpdVisit | null; onClose:
     setBusy(true);
     setError(null);
     try {
-      await clinicCalls.logCases({ assignmentId: visit.id, cases: absent ? 0 : n, absent, note: note.trim() || undefined });
+      const r = await clinicCalls.logCases({ assignmentId: visit.id, cases: absent ? 0 : n, absent, note: note.trim() || undefined });
       setNote("");
-      onDone();
+      onDone(r.papersDue);
     } catch (e) {
       haptic.warn();
       setError(messageOf(e));
@@ -140,6 +143,9 @@ function VisitRow({ v, onLog }: { v: OpdVisitRound; onLog: () => void }) {
     </Line>
   );
 }
+
+/** "Upload 2 case papers." after a case log. */
+export const papersWord = (n: number): string => (n === 1 ? "Upload 1 case paper." : `Upload ${n} case papers.`);
 
 /** The round's place while its answer is on the way: one card, the shape of the preference form. */
 function RoundSkeleton() {
@@ -209,7 +215,9 @@ export function OpdScreen() {
           {(p: OpdPage) => {
             const needed = visitsNeeded(p.total, p.done, p.casesPerVisit);
             // In an OPD team the days follow the team, not the cases left: no visits estimate.
-            const inTeam = Boolean(team.data?.ready && team.data.team) || published;
+            // Planned ahead (adaptive OPD): the planner gives the days, so no visits estimate and no one-time pick.
+            const plan = p.plan ?? null;
+            const inTeam = Boolean(team.data?.ready && team.data.team) || published || !!plan;
             const toLog = p.visits.filter((v) => v.status === "to_log");
             const coming = p.visits.filter((v) => v.status === "upcoming" || v.status === "today");
             const past = p.visits.filter((v) => !["upcoming", "today", "to_log"].includes(v.status)).reverse();
@@ -223,6 +231,7 @@ export function OpdScreen() {
                     </View>
                   </LoadSwap>
                 ) : null}
+                {plan ? <PlanPart plan={plan} /> : null}
                 <Stone pad={space[5]} testID="opd-cases">
                   <View style={{ flexDirection: "row", alignItems: "center", gap: space[5] }}>
                     <View style={{ alignItems: "center", justifyContent: "center" }}>
@@ -238,6 +247,11 @@ export function OpdScreen() {
                       {p.extras ? (
                         <T v="small" tone="muted" num>
                           Includes {p.extras} extra {p.extras === 1 ? "case" : "cases"}
+                        </T>
+                      ) : null}
+                      {plan?.cases.offline ? (
+                        <T v="small" tone="muted" num testID="opd-offline">
+                          {PLAN_WORDS.offline(plan.cases.offline)}
                         </T>
                       ) : null}
                       {p.done >= p.total ? (
@@ -257,7 +271,7 @@ export function OpdScreen() {
                     </View>
                   </View>
                 </Stone>
-                {!p.batch && roundKnown && !rd ? <BatchChoice onPick={setBatch} times={times} /> : null}
+                {!p.batch && roundKnown && !rd && !plan ? <BatchChoice onPick={setBatch} times={times} /> : null}
                 {roundWait || published ? null : <TeamPart data={team.data} />}
                 {toLog.length ? (
                   <View style={{ gap: space[2] }}>
@@ -296,13 +310,15 @@ export function OpdScreen() {
                 <LogSheet
                   visit={logging}
                   onClose={() => setLogging(null)}
-                  onDone={() => {
+                  onDone={(papersDue) => {
                     setLogging(null);
+                    // Cases stated now need their papers: the toast offers the way there.
+                    const say = (line: string) => (papersDue ? toast.show(`${line} ${papersWord(papersDue)}`, { action: { label: "Upload", onPress: () => go("/clinic/papers") } }) : toast.show(line));
                     // The new count comes from the server's own tally, then the ring fills and sparks.
                     void qc
                       .fetchQuery({ ...opdQuery, staleTime: 0 })
-                      .then((next) => celebrate({ win: true, result: () => toast.show(`Saved. ${casesLine(next.done, next.total)}`), particles: () => setFire((x) => x + 1) }))
-                      .catch(() => toast.show("Saved"))
+                      .then((next) => celebrate({ win: true, result: () => say(`Saved. ${casesLine(next.done, next.total)}`), particles: () => setFire((x) => x + 1) }))
+                      .catch(() => say("Saved."))
                       .finally(refresh);
                   }}
                 />
