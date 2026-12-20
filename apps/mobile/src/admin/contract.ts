@@ -9,7 +9,22 @@
  * Every field can still arrive missing or null from an older server, so the
  * screens read these through the normalisers in ./safe.ts, never raw.
  */
-import type { AppTarget, Page, Scope } from "@/api/contract";
+import type { AppTarget, CourseVideoState, Page, Scope } from "@/api/contract";
+
+export type {
+  CourseCohortChoices,
+  CourseCreateBody,
+  CourseCreateResult,
+  CourseEditBody,
+  CourseVideoState,
+  LectureUploadBody,
+  LectureUploadStart,
+  LessonCreateBody,
+  LessonCreateResult,
+  LessonDetailsBody,
+  LessonDetailsResult,
+  LessonOrderBody,
+} from "@/api/contract";
 
 // ---------------------------------------------------------------- copied part
 
@@ -805,7 +820,20 @@ export type CohortCreateBody = { name: string; startsOn?: string | null; status?
 export type CohortEditBody = { name?: string; status?: "upcoming" | "active" | "ended"; startsOn?: string | null; endsOn?: string | null };
 
 export type LessonStatus = "hidden" | "live" | "unlocked";
-export type AdminLessonRow = { id: string; title: string; week: number | null; status: LessonStatus; hasVideo: boolean };
+/** The fields after `hasVideo` come from the course builder (Dec 2026); an older server leaves them out. */
+export type AdminLessonRow = {
+  id: string;
+  title: string;
+  week: number | null;
+  status: LessonStatus;
+  hasVideo: boolean;
+  /** Its number in the course (students play by this). */
+  order?: number;
+  description?: string;
+  video?: CourseVideoState;
+  /** The lecture's task, when it has one: shown to students or hidden. */
+  task?: { live: boolean } | null;
+};
 export type AdminLessonCourse = { id: string; title: string; published: boolean; lessons: AdminLessonRow[] };
 /** GET /admin/lessons. statusReady=false: the go-live step is not pasted, every lesson is open. */
 export type AdminLessons = { courses: AdminLessonCourse[]; statusReady: boolean; canWrite: boolean };

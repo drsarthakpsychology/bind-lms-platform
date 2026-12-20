@@ -1,64 +1,48 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { createCourse, type CreateCourseState } from "./actions";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const initialState: CreateCourseState = { error: null };
 
+/**
+ * Step 1 of New course: the name. The course starts as a draft (hidden from
+ * students); once it is made, the course opens on its lecture list with the
+ * first lecture's form already open (step 2), and Publish is on that page
+ * (step 3).
+ */
 export function CreateCourseForm() {
   const [state, formAction, pending] = useActionState(createCourse, initialState);
-  const formRef = useRef<HTMLFormElement>(null);
-  const wasPending = useRef(false);
-  const [isPublished, setIsPublished] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
-    if (wasPending.current && !pending && !state.error) {
-      formRef.current?.reset();
-      setIsPublished(false);
-    }
-    wasPending.current = pending;
-  }, [pending, state.error]);
+    if (!pending && !state.error && state.id) router.push(`/admin/courses/${state.id}?new=1`);
+  }, [pending, state.error, state.id, router]);
 
   return (
-    <form ref={formRef} action={formAction} className="flex flex-wrap items-end gap-4">
-      <div className="min-w-[220px] flex-1 space-y-1.5">
-        <Label htmlFor="title">Course title</Label>
-        <Input
-          id="title"
-          name="title"
-          type="text"
-          required
-          placeholder="Clinical Psychiatry Foundations"
-        />
+    <form action={formAction} className="flex flex-col gap-4">
+      <div className="space-y-1.5">
+        <Label htmlFor="title">Course name</Label>
+        <Input id="title" name="title" type="text" required maxLength={200} autoFocus placeholder="Clinical Psychiatry Foundations" />
       </div>
 
-      <label className="flex h-9 items-center gap-2 pb-0.5 text-sm text-foreground">
-        {/* Hidden input synced to the Switch: Radix Switch submits no value,
-            and the server action reads `isPublished === "on"`. */}
-        <Switch
-          checked={isPublished}
-          onCheckedChange={setIsPublished}
-          aria-label="Published"
-        />
-        <input type="hidden" name="isPublished" value={isPublished ? "on" : ""} />
-        Published
-      </label>
-
-      <Button type="submit" disabled={pending}>
-        {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
-        {pending ? "Creating…" : "Create course"}
-      </Button>
+      <div>
+        <Button type="submit" disabled={pending || Boolean(state.id)}>
+          {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
+          {pending ? "Making the course…" : "Make the course"}
+        </Button>
+      </div>
 
       {state.error && (
-        <Alert variant="destructive" role="alert" className="w-full">
-          <AlertTitle>Could not create course</AlertTitle>
+        <Alert variant="destructive" role="alert">
+          <AlertTitle>The course was not made</AlertTitle>
           <AlertDescription>{state.error}</AlertDescription>
         </Alert>
       )}

@@ -22,11 +22,14 @@ export function CourseActions({
   courseId,
   isPublished,
   showOpenBuilder = true,
+  showOpen = showOpenBuilder,
 }: {
   courseId: string;
   isPublished: boolean;
-  /** Hide the "Open" link when already inside the course. */
+  /** False when already inside the course (after Delete it goes back to the list). */
   showOpenBuilder?: boolean;
+  /** The "Open" link. The course list leaves it out: the course name already opens it. */
+  showOpen?: boolean;
 }) {
   const router = useRouter();
   const pub = useOptimisticSave(isPublished);
@@ -65,7 +68,7 @@ export function CourseActions({
 
   return (
     <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-      {showOpenBuilder ? (
+      {showOpen ? (
         <Link href={`/admin/courses/${courseId}`} className={btn.quiet}>
           Open
         </Link>

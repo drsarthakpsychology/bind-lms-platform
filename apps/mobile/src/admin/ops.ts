@@ -18,6 +18,7 @@ const enc = encodeURIComponent;
 const get = (path: string) => api.get<unknown>(path);
 
 const LESSON_STATES: readonly A.LessonStatus[] = ["hidden", "live", "unlocked"];
+const VIDEO_STATES: readonly A.CourseVideoState[] = ["none", "getting-ready", "ready", "failed"];
 const STEP_STATES: readonly A.DatabaseStep["state"][] = ["applied", "waiting", "unknown"];
 const pick = <T extends string>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d);
 
@@ -39,7 +40,13 @@ export function lessonsFrom(v: unknown): A.AdminLessons {
           lessons: arr(c.lessons)
             .map((y) => {
               const l = obj(y);
-              return { id: str(l.id), title: str(l.title, "Lesson"), week: numOr(l.week), status: ready ? pick(l.status, LESSON_STATES, "unlocked") : "unlocked", hasVideo: bool(l.hasVideo) };
+              const row: A.AdminLessonRow = { id: str(l.id), title: str(l.title, "Lesson"), week: numOr(l.week), status: ready ? pick(l.status, LESSON_STATES, "unlocked") : "unlocked", hasVideo: bool(l.hasVideo) };
+              // Course builder fields: only when the server sends them (an older server does not).
+              if (typeof l.order === "number") row.order = l.order;
+              if (typeof l.description === "string") row.description = l.description;
+              if (l.video !== undefined) row.video = pick(l.video, VIDEO_STATES, bool(l.hasVideo) ? "ready" : "none");
+              if (l.task !== undefined) row.task = l.task && typeof l.task === "object" ? { live: bool(obj(l.task).live) } : null;
+              return row;
             })
             .filter((l) => l.id),
         };
@@ -144,7 +151,60 @@ export const STEP_WORD: Record<A.DatabaseStep["state"], { label: string; tone: "
 
 /* ---------------------------------------------------------------- reads */
 
-export const useLessons = () => useQuery({ queryKey: k("lessons12"), queryFn: async () => lessonsFrom(await get("/admin/lessons")) });
+/** `watch`: check again every 30 s while a lecture's video is still getting ready (the course builder). */
+export const useLessons = (watch = false) =>
+  useQuery({
+    queryKey: k("lessons12"),
+    queryFn: async () => lessonsFrom(await get("/admin/lessons")),
+    refetchInterval: watch ? (q) => (q.state.data?.courses.some((c) => c.lessons.some((l) => l.video === "getting-ready")) ? 30_000 : false) : false,
+  });
+
+/** Who a new recording can be for (GET /admin/courses/:id/cohorts). An older server without the route: nothing to pick. */
+export function cohortChoicesFrom(v: unknown): A.CourseCohortChoices {
+  const r = obj(v);
+  const cohorts = arr(r.cohorts)
+    .map((x) => ({ id: str(obj(x).id), name: str(obj(x).name, "Cohort") }))
+    .filter((c) => c.id);
+  const choice = typeof r.choice === "string" && cohorts.some((c) => c.id === r.choice) ? r.choice : null;
+  return { cohorts, choice, all: typeof r.all === "string" && r.all ? r.all : null };
+}
+export const useCourseCohorts = (courseId: string | null) =>
+  useQuery({
+    queryKey: k("course-cohorts", courseId ?? ""),
+    enabled: Boolean(courseId),
+    staleTime: 30_000,
+    queryFn: async () => {
+      try {
+        return cohortChoicesFrom(await get(`/admin/courses/${enc(courseId ?? "")}/cohorts`));
+      } catch (e) {
+        // An older server has no such route: the save itself still checks the cohort.
+        if (e && typeof e === "object" && (e as { status?: number }).status === 404) return { cohorts: [], choice: null, all: null } satisfies A.CourseCohortChoices;
+        throw e;
+      }
+    },
+  });
+
+/** A course name the server will take, or what to fix. */
+export function courseTitleProblem(title: string): string | null {
+  const t = title.trim();
+  if (!t) return "Give the course a name.";
+  if (t.length > 200) return "Keep the name under 200 letters.";
+  return null;
+}
+
+/** A week number the server will take (1 to 520), or null. */
+export function weekFrom(text: string): number | null {
+  const n = Number(text.trim());
+  return Number.isInteger(n) && n >= 1 && n <= 520 ? n : null;
+}
+
+/** The words for a lecture's video. */
+export const VIDEO_WORDS: Record<A.CourseVideoState, string> = {
+  none: "No video yet",
+  "getting-ready": "Getting the video ready",
+  ready: "Video ready",
+  failed: "Video could not be prepared. Replace it",
+};
 export const useMyDevices = () => useQuery({ queryKey: k("my-devices12"), queryFn: async () => devicesFrom(await get("/admin/devices/mine")) });
 export const useDatabaseSteps = () => useQuery({ queryKey: k("db-steps12"), queryFn: async () => stepsFrom(await get("/admin/database-steps")), staleTime: 60_000 });
 
@@ -155,6 +215,23 @@ export const opsCalls = {
   editCohort: (id: string, body: A.CohortEditBody) => api.patch<{ id: string }>(`/admin/cohorts/${enc(id)}/settings`, body),
   setLessonStatus: (id: string, status: A.LessonStatus) => api.patch<{ id: string }>(`/admin/lessons/${enc(id)}`, { status } satisfies A.LessonEditBody),
   renameLesson: (id: string, title: string) => api.patch<{ id: string }>(`/admin/lessons/${enc(id)}`, { title } satisfies A.LessonEditBody),
+  // Course builder (Dec 2026): the website's own course actions behind /admin/courses.
+  createCourse: async (body: A.CourseCreateBody): Promise<A.CourseCreateResult> => {
+    const r = obj(await api.post<unknown>("/admin/courses", body));
+    return { id: str(r.id), title: str(r.title, body.title), published: bool(r.published) };
+  },
+  editCourse: (id: string, body: A.CourseEditBody) => api.patch<{ id: string }>(`/admin/courses/${enc(id)}`, body),
+  saveOrder: (courseId: string, body: A.LessonOrderBody) => api.put<{ saved: number }>(`/admin/courses/${enc(courseId)}/order`, body),
+  addLecture: async (courseId: string, body: A.LessonCreateBody): Promise<A.LessonCreateResult> => {
+    const r = obj(await api.post<unknown>(`/admin/courses/${enc(courseId)}/lessons`, body));
+    const st = r.status;
+    return { id: str(r.id), notice: typeof r.notice === "string" && r.notice.trim() ? r.notice : null, status: st === "hidden" || st === "live" || st === "unlocked" ? st : null };
+  },
+  saveDetails: (id: string, body: A.LessonDetailsBody) => api.put<A.LessonDetailsResult>(`/admin/lessons/${enc(id)}/details`, body),
+  setTaskLive: (id: string, live: boolean) => api.post<{ id: string; live: boolean }>(`/admin/lessons/${enc(id)}/task`, { live }),
+  replaceVideo: (id: string, videoKey: string) => api.post<{ id: string }>(`/admin/lessons/${enc(id)}/video`, { videoKey }),
+  /** One step of a lecture upload (src/admin/lecture-upload.ts sends the bytes). */
+  uploadStep: (courseId: string, body: A.LectureUploadBody) => api.post<unknown>(`/admin/courses/${enc(courseId)}/upload`, body),
   signOutDevice: (body: A.SignOutDeviceBody) => api.post<{ signedOut: true }>("/admin/devices/mine/sign-out", body),
   signOutOthers: () => api.post<{ signedOut: true }>("/admin/devices/mine/sign-out-others", {}),
 };

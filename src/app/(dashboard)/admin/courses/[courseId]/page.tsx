@@ -7,6 +7,7 @@ import { loadCourseCohorts } from "@/lib/cohorts/admin-data";
 import { TASK_KIND_LABELS, kindOf } from "@/lib/course/task";
 import { createClient } from "@/lib/supabase/server";
 import { CourseShellV2, COURSE_TABS, type CourseTab } from "../../_v2/courses";
+import { NewCourseSteps } from "../new/steps";
 import { Block } from "../../_v2/kit";
 import { CourseActions } from "../course-actions";
 import { CoursePeoplePanel } from "./course-people";
@@ -68,10 +69,19 @@ export default async function CourseDetailPage({ params, searchParams }: { param
   const { data: course } = await supabase.from("courses").select("id, title, is_published").eq("id", courseId).single();
   if (!course) notFound();
 
+  // Just made through New course: say what comes next until the first lecture is in.
+  const justMade = canWrite && sp.new === "1" && tab === "lectures";
+  let guide: React.ReactNode = null;
+  if (justMade) {
+    const { count } = await supabase.from("lessons").select("id", { count: "exact", head: true }).eq("course_id", courseId);
+    guide = <NewCourseSteps at={(count ?? 0) > 0 ? 3 : 2} />;
+  }
   const shell = (children: React.ReactNode) => (
     <CourseShellV2
       courseId={courseId}
       tab={tab}
+      name={course.title}
+      guide={guide}
       title={canWrite ? <RenameCourse courseId={course.id} title={course.title} /> : course.title}
       published={course.is_published}
       actions={canWrite ? <CourseActions courseId={course.id} isPublished={course.is_published} showOpenBuilder={false} /> : undefined}

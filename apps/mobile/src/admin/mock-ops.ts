@@ -10,7 +10,7 @@ type Ok = <T>(data: T, status?: number) => RawResponse;
 type Fail = (status: number, code: "not_found" | "conflict" | "bad_request" | "forbidden", message: string) => RawResponse;
 type Is = (method: string, pattern: string) => string[] | null;
 
-type OpsState = { lessons: A.AdminLessonCourse[]; devices: A.MyDeviceLine[]; cohorts: { id: string; name: string; status: string; startsOn: string | null; endsOn: string | null }[] };
+type OpsState = { lessons: A.AdminLessonCourse[]; running: Record<string, { id: string; name: string }[]>; lastShare: string | null; devices: A.MyDeviceLine[]; cohorts: { id: string; name: string; status: string; startsOn: string | null; endsOn: string | null }[] };
 
 function fresh(): OpsState {
   return {
@@ -22,11 +22,14 @@ function fresh(): OpsState {
         lessons: [
           { id: "l1", title: "Lecture 1: The clinical interview", week: 1, status: "unlocked", hasVideo: true },
           { id: "l2", title: "Lecture 2: Mental state examination", week: 1, status: "unlocked", hasVideo: true },
-          { id: "l3", title: "Lecture 3: Mood disorders", week: 2, status: "live", hasVideo: true },
+          { id: "l3", title: "Lecture 3: Mood disorders", week: 2, status: "live", hasVideo: true, order: 3, description: "", video: "ready", task: { live: false } },
           { id: "l4", title: "Lecture 4: Anxiety disorders", week: 2, status: "hidden", hasVideo: false },
         ],
       },
     ],
+    // Course 1 has two running cohorts: a new recording must say which (or all).
+    running: { course1: [{ id: "co2", name: "Cohort Two" }, { id: "co3", name: "Cohort Three" }] },
+    lastShare: null,
     devices: [
       { kind: "phone", id: "p1", name: "Pixel 8 (Android app)", detail: "This phone", current: true },
       { kind: "phone", id: "p2", name: "Old phone (iPhone app)", detail: "Last seen 2 Dec, 9:10 pm", current: false },
@@ -64,6 +67,82 @@ export function opsRoute(is: Is, body: Record<string, unknown>, role: "admin" | 
     }
     if (body.status === "hidden" || body.status === "live" || body.status === "unlocked") l.status = body.status;
     return ok({ id: l.id, status: l.status, title: l.title });
+  }
+  // Course builder (Dec 2026). Uploads answer a mock:// link: nothing is sent.
+  const writer = () => (role === "admin" ? null : fail(403, "forbidden", "Only a Super Admin can change courses."));
+  const lessonOf = (id: string) => s.lessons.flatMap((c) => c.lessons).find((x) => x.id === id);
+  if (is("POST", "/admin/courses")) {
+    const title = typeof body.title === "string" ? body.title.trim() : "";
+    if (!title) return fail(400, "bad_request", "Title is required.");
+    const id = `course${s.lessons.length + 1}`;
+    s.lessons.push({ id, title, published: body.published === true, lessons: [] });
+    return writer() ?? ok({ id, title, published: body.published === true });
+  }
+  if ((m = is("POST", "/admin/courses/:id/upload"))) {
+    if (writer()) return writer();
+    if (body.step === "start") return ok({ mode: "single", url: "mock://upload", key: `lessons/${m[0]}/source/mock-${String(body.fileName)}` });
+    if (body.step === "exists") return ok({ exists: true });
+    return ok({ finished: true });
+  }
+  if ((m = is("GET", "/admin/courses/:id/cohorts"))) {
+    const live = s.running[m[0]!] ?? [];
+    return ok<A.CourseCohortChoices>({ cohorts: live, choice: live.length === 1 ? live[0]!.id : null, all: live.length > 1 ? "all" : null });
+  }
+  if ((m = is("POST", "/admin/courses/:id/lessons"))) {
+    if (writer()) return writer();
+    const c = s.lessons.find((x) => x.id === m![0]);
+    if (!c) return fail(404, "not_found", "That course is not there any more. Pull down to refresh.");
+    const live = s.running[c.id] ?? [];
+    const share = typeof body.shareWith === "string" ? body.shareWith : "";
+    if (live.length && !share) return fail(400, "bad_request", "Pick which cohort this recording is for.");
+    if (live.length && share !== "all" && !live.some((x) => x.id === share)) return fail(400, "bad_request", "That cohort isn't running in this course. Pick again.");
+    s.lastShare = share || null;
+    const title = typeof body.title === "string" ? body.title.trim() : "";
+    if (!title) return fail(400, "bad_request", "Give the lecture a title.");
+    const id = `l${100 + c.lessons.length}`;
+    const week = Number(body.week) || 1;
+    c.lessons.push({ id, title, week, status: "hidden", hasVideo: true, order: c.lessons.length + 1, description: String(body.description ?? ""), video: "getting-ready", task: null });
+    return ok({ id, notice: null, status: "hidden" });
+  }
+  if ((m = is("PUT", "/admin/courses/:id/order"))) {
+    if (writer()) return writer();
+    const items = Array.isArray(body.items) ? (body.items as { id: string; week: number; order: number }[]) : [];
+    for (const it of items) {
+      const l = lessonOf(it.id);
+      if (l) Object.assign(l, { week: it.week, order: it.order });
+    }
+    const c = s.lessons.find((x) => x.id === m![0]);
+    if (c) c.lessons.sort((a, b) => (a.week ?? 0) - (b.week ?? 0) || (a.order ?? 0) - (b.order ?? 0));
+    return ok({ saved: items.length });
+  }
+  if ((m = is("PATCH", "/admin/courses/:id"))) {
+    if (writer()) return writer();
+    const c = s.lessons.find((x) => x.id === m![0]);
+    if (!c) return fail(404, "not_found", "That course is not there any more. Pull down to refresh.");
+    if (typeof body.title === "string") c.title = body.title.trim();
+    if (typeof body.published === "boolean") c.published = body.published;
+    return ok({ id: c.id, title: c.title, published: c.published });
+  }
+  if ((m = is("PUT", "/admin/lessons/:id/details"))) {
+    if (writer()) return writer();
+    const l = lessonOf(m[0]!);
+    if (!l) return fail(404, "not_found", "That lecture is not there any more. Pull down to refresh.");
+    Object.assign(l, { title: String(body.title ?? l.title).trim(), description: String(body.description ?? ""), week: Number(body.week) || l.week });
+    return ok({ id: l.id, notice: null });
+  }
+  if ((m = is("POST", "/admin/lessons/:id/task"))) {
+    if (writer()) return writer();
+    const l = lessonOf(m[0]!);
+    if (!l?.task) return fail(404, "not_found", "There is no task on this lecture yet. Add it on the website.");
+    l.task = { live: body.live === true };
+    return ok({ id: l.id, live: l.task.live });
+  }
+  if ((m = is("POST", "/admin/lessons/:id/video"))) {
+    if (writer()) return writer();
+    const l = lessonOf(m[0]!);
+    if (!l) return fail(404, "not_found", "That lecture is not there any more. Pull down to refresh.");
+    Object.assign(l, { hasVideo: true, video: "getting-ready" });
+    return ok({ id: l.id, video: "getting-ready" });
   }
   if (is("POST", "/admin/cohorts/create")) {
     const name = typeof body.name === "string" ? body.name.trim() : "";

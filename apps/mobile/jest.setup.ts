@@ -98,6 +98,10 @@ jest.mock("expo-secure-store", () => {
 // The photo picker (admin signature upload): picks a small PNG unless a test says otherwise.
 jest.mock("expo-image-picker", () => ({
   launchImageLibraryAsync: jest.fn(async () => ({ canceled: false, assets: [{ uri: "file:///sig.png", base64: "iVBORw0KGgo=", mimeType: "image/png", width: 300, height: 100 }] })),
+  // The lecture video picker's full-quality settings (src/admin/lecture-upload.ts).
+  UIImagePickerControllerQualityType: { High: 0, Medium: 1, Low: 2 },
+  VideoExportPreset: { Passthrough: 0 },
+  UIImagePickerPreferredAssetRepresentationMode: { Automatic: "automatic", Compatible: "compatible", Current: "current" },
 }));
 
 // Fingerprint and face: a phone with a fingerprint set up that always matches (tests switch it per case).
