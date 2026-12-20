@@ -1,4 +1,5 @@
 import "server-only";
+import { refuseInEngineMode } from "./engine/guard";
 import type { ClinicBatch, ClinicDayDecisionBody, ClinicDayDecisionRoundFields, ClinicDayRequest, ClinicDayRequestBody, ClinicDayRequestQueue, ClinicDayRequestRoundFields, ClinicMyTeam } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
@@ -110,6 +111,7 @@ export async function decideDayRequest(db: Db, id: string, body: ClinicDayDecisi
   // A change request (round 13) has its own decision.
   if (!isWeekdayRow(row)) return decideChange(db, row, body, actor, now);
   const approve = body.decision === "approve";
+  if (approve) await refuseInEngineMode(db, row.cohort_id);
   // A fixed weekday would be undone by nothing in round mode, and would change nothing: refused.
   if (approve && (await roundModeOf(db, row.cohort_id))) throw new ApiFail("conflict", ROUND_MODE);
   // A change of mind (round 12): approved to not approved, or not approved to approved. Older apps never send `change`.

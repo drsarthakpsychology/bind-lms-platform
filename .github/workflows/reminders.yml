@@ -62,6 +62,31 @@ jobs:
             -H "Authorization: Bearer ${CRON_SECRET}" \
             "${APP_URL%/}/api/internal/cron?task=clinic-reminders"
 
+  opd-plan:
+    # Same 10 minute schedule as the clinic reminders: automatic OPD planning
+    # (weekly run, daily top-up, re-plan after a change). Each plan is written
+    # once; a repeat or overlapping run changes nothing.
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/10 0-18 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    concurrency:
+      group: opd-plan
+      cancel-in-progress: false
+    steps:
+      - name: Plan OPD days
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          for n in APP_URL CRON_SECRET; do
+            [ -n "${!n:-}" ] || { echo "::error::GitHub secret $n is missing or empty."; exit 1; }
+          done
+          # -f: an error answer (401, 500 …) fails this run instead of being hidden.
+          curl -fsS --retry 1 --retry-delay 10 --max-time 90 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${APP_URL%/}/api/internal/cron?task=opd-plan"
+
   task-reminders:
     if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/30 * * * *'
     runs-on: ubuntu-latest
