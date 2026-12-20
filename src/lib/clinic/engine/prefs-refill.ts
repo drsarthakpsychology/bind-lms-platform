@@ -170,8 +170,13 @@ export async function setOpdList(db: Db, body: ClinicOpdListBody, actor: { id: s
   const emails = [...new Set((body.emails ?? []).map((e) => e.trim().toLowerCase()).filter(Boolean))];
   if (emails.length) {
     const found = new Map<string, string>();
-    for (const part of chunk(emails)) {
-      for (const r of await fetchAll<{ id: string; email: string | null }>(() => db.from("profiles").select("id, email").in("email", part))) if (r.email) found.set(r.email.toLowerCase(), r.id);
+    // Emails are matched in any capitals: first the cohort's own students, then anyone else (for "not in this cohort").
+    for (const part of chunk([...inCohort])) {
+      for (const r of await fetchAll<{ id: string; email: string | null }>(() => db.from("profiles").select("id, email").in("id", part).order("id"))) if (r.email) found.set(r.email.trim().toLowerCase(), r.id);
+    }
+    const rest = emails.filter((e) => !found.has(e));
+    for (const part of chunk(rest)) {
+      for (const r of await fetchAll<{ id: string; email: string | null }>(() => db.from("profiles").select("id, email").in("email", part).order("id"))) if (r.email && !found.has(r.email.toLowerCase())) found.set(r.email.toLowerCase(), r.id);
     }
     for (const e of emails) {
       const id = found.get(e);

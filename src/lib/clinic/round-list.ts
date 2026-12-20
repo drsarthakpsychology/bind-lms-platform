@@ -39,7 +39,8 @@ export function listPrefs(input: { students: readonly ListStudentRow[]; away: re
     if (!inWindow(d)) return;
     (awayBy.get(u) ?? awayBy.set(u, new Set()).get(u)!).add(d);
   };
-  for (const a of input.away) if (a.kind === "away") add(a.user_id, a.date);
+  // Days the student marked away and days the admin blocked are both days off.
+  for (const a of input.away) if (a.kind === "away" || a.kind === "blocked") add(a.user_id, a.date);
   for (const r of input.ranges) {
     if (r.status !== "approved" && r.status !== "pending") continue;
     if (r.to_date < r.from_date) continue;

@@ -211,8 +211,16 @@ export async function loadListAnswers(db: Db, cohortId: string, window?: { from:
       return [];
     }
   };
-  const students = await read<ListStudentRow>(() => db.from("clinic_opd_students").select("*").eq("cohort_id", cohortId));
-  const away = await read<ListAwayRow>(() => db.from("clinic_opd_away").select("user_id, date, kind").eq("cohort_id", cohortId));
+  // Paged reads: the API returns at most 1000 rows, and a big cohort has far more dates away than that.
+  const paged = async <T>(build: () => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> => {
+    try {
+      return await fetchAll<T>(build as never) as T[];
+    } catch {
+      return [];
+    }
+  };
+  const students = await paged<ListStudentRow>(() => db.from("clinic_opd_students").select("*").eq("cohort_id", cohortId).order("user_id"));
+  const away = await paged<ListAwayRow>(() => db.from("clinic_opd_away").select("user_id, date, kind").eq("cohort_id", cohortId).order("user_id").order("date"));
   const ranges = ((await readRanges(db, cohortId).catch(() => null)) ?? []) as ListRangeRow[];
   return { prefs: listPrefs({ students, away, ranges, ...(window ?? {}) }), taking: listTaking(students) };
 }
@@ -371,7 +379,7 @@ export async function myRound(db: Db, userId: string, cohort: string | null | un
   const settings = await loadSettings(db, c.cohortId);
   const times = timesOf(settings);
   const { dates, weekdays } = roundDates(cur, settings);
-  const invited = takesPart(await invitedSet(db, cur), userId);
+  const invited = takesPart(await takingSet(db, cur), userId);
   const pref = invited ? must(await db.from("clinic_opd_round_prefs").select("*").eq("round_id", cur.id).eq("user_id", userId).maybeSingle(), null as RoundPrefRow | null) : null;
   const status = studentStatus(cur, now);
   const locked = isLocked(pref);
@@ -458,7 +466,7 @@ export async function savePref(db: Db, userId: string, body: ClinicRoundPrefBody
   const c = await studentCohort(db, userId, r.cohort_id);
   if (!c) throw new ApiFail("forbidden", "You are not in a cohort yet.");
   const rounds = unready(await loadRounds(db, r.cohort_id));
-  if (!takesPart(await invitedSet(db, r), userId)) throw new ApiFail("forbidden", NOT_INVITED_LINE);
+  if (!takesPart(await takingSet(db, r), userId)) throw new ApiFail("forbidden", NOT_INVITED_LINE);
   if (currentRound(rounds)?.id !== r.id || !isOpenNow(r, now)) throw new ApiFail("conflict", CLOSED_LINE);
   const had = must(await db.from("clinic_opd_round_prefs").select("*").eq("round_id", r.id).eq("user_id", userId).maybeSingle(), null as RoundPrefRow | null);
   if (isLocked(had)) throw new ApiFail("conflict", LOCKED_LINE);
@@ -478,7 +486,7 @@ export async function prefFromOldPick(db: Db, cohortId: string, userId: string, 
     const rounds = await loadRounds(db, cohortId);
     const cur = rounds ? currentRound(rounds) : null;
     if (!cur || !isOpenNow(cur, now)) return;
-    if (!takesPart(await invitedSet(db, cur), userId)) return;
+    if (!takesPart(await takingSet(db, cur), userId)) return;
     const had = must(await db.from("clinic_opd_round_prefs").select("user_id").eq("round_id", cur.id).eq("user_id", userId).maybeSingle(), null as { user_id: string } | null);
     if (had) return;
     // No days were ticked: the student may still fill the whole form once (not locked), after the invite step.
@@ -495,7 +503,7 @@ export async function todayRoundFields(db: Db, cohortId: string, userId: string,
   if (!rounds || !cur) return {};
   const today = todayOf(now);
   let prefDue: ClinicTodayRoundFields["prefDue"] = null;
-  if (isOpenNow(cur, now) && takesPart(await invitedSet(db, cur), userId)) {
+  if (isOpenNow(cur, now) && takesPart(await takingSet(db, cur), userId)) {
     const filled = must(await db.from("clinic_opd_round_prefs").select("user_id").eq("round_id", cur.id).eq("user_id", userId).maybeSingle(), null as { user_id: string } | null);
     prefDue = { closesAt: new Date(Date.parse(cur.prefs_close_at)).toISOString(), filled: Boolean(filled) };
   }
@@ -514,7 +522,7 @@ export async function opdRoundFields(db: Db, cohortId: string, userId: string, b
   const cur = currentRound(rounds);
   if (!cur) return { round: null, visits: [...visits] };
   // Not on this round's invite list: nothing new about the round (their published days still show).
-  const invited = takesPart(await invitedSet(db, cur), userId);
+  const invited = takesPart(await takingSet(db, cur), userId);
   const filled = invited ? must(await db.from("clinic_opd_round_prefs").select("user_id").eq("round_id", cur.id).eq("user_id", userId).maybeSingle(), null as { user_id: string } | null) : null;
   const round = invited ? { status: studentStatus(cur, now), filled: Boolean(filled), closesAt: new Date(Date.parse(cur.prefs_close_at)).toISOString() } : null;
   if (!publishedRound(rounds)) return { round, visits: [...visits] };

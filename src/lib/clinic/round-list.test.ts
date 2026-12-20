@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { listPrefs, listTaking, timePrefOf } from "./round-list";
 
 describe("OPD list answers as round answers", () => {
-  it("maps shift, single dates away and stretches (Sundays skipped, admin blocks left out)", () => {
+  it("maps shift, single dates away and stretches (Sundays skipped, admin blocks count as days off)", () => {
     const m = listPrefs({
       students: [
         { user_id: "a", shift: "morning", on_list: true },
@@ -19,7 +19,7 @@ describe("OPD list answers as round answers", () => {
         { user_id: "b", from_date: "2027-01-12", to_date: "2027-01-12", status: "declined" },
       ],
     });
-    expect(m.get("a")).toMatchObject({ time_pref: "morning", unavailable: ["2027-01-04", "2027-01-09", "2027-01-11"] });
+    expect(m.get("a")).toMatchObject({ time_pref: "morning", unavailable: ["2027-01-04", "2027-01-05", "2027-01-09", "2027-01-11"] });
     expect(m.get("b")).toMatchObject({ time_pref: "either", unavailable: [] });
     expect(m.has("c")).toBe(false);
   });
