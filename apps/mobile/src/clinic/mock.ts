@@ -28,6 +28,9 @@ const roundsMock: typeof import("./mock-rounds") | null = process.env.EXPO_PUBLI
 /** Adaptive OPD on samples (./mock-plan): mock builds only, like the rounds. */
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const planMock: typeof import("./mock-plan") | null = process.env.EXPO_PUBLIC_API_MODE === "mock" ? require("./mock-plan") : null;
+/** Online attendance on samples (./mock-online): mock builds only, like the plan. */
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const onlineMock: typeof import("./mock-online") | null = process.env.EXPO_PUBLIC_API_MODE === "mock" ? require("./mock-online") : null;
 
 const ME = "u-student";
 const C2: W.ClinicCohortRef = { id: "c2", name: "Cohort Two" };
@@ -193,6 +196,7 @@ export const clinicMock = {
     teamsMock?.resetTeamsMock();
     roundsMock?.resetRoundsMock();
     planMock?.resetPlanMock();
+    onlineMock?.resetOnlineMock();
   },
   /** Tests and screenshots: the server has the routes but not the tables yet. */
   setOff(v: boolean) {
@@ -241,6 +245,15 @@ function myOf(s: State, x: Sess, userId: string): W.ClinicMySession["my"] {
   else if (x.date < today) status = "absent";
   else status = "upcoming";
   const earlyLeaveAt = early?.leaveAt ?? null;
+  // Online attendance (./mock-online): written as full present once scanning has closed (60 minutes after the end); held until then. A scan in person wins.
+  if (!scan?.inAt && required && (status === "absent" || status === "upcoming") && onlineMock?.hasMark(userId, x.id)) {
+    if (now() > Date.parse(iso(x.date, x.end)) + 3600_000) {
+      const inAt = iso(x.date, x.start);
+      const outAt = iso(x.date, x.end);
+      return { status: "present", inAt, outAt, late: false, minutes: Math.round((Date.parse(outAt) - Date.parse(inAt)) / 60_000), leaveId: null, earlyLeaveAt: null, mark: "present", missedOpd: false, online: true };
+    }
+    return { status, inAt: null, outAt: null, late: false, minutes: null, leaveId: null, earlyLeaveAt: null, mark: status === "absent" ? "absent" : null, missedOpd: false, onlineHeld: true };
+  }
   const came = status === "present" || status === "late" || status === "in" || status === "no_scan_out";
   const mark = status === "on_leave" ? "on_leave" : came ? (earlyLeaveAt ? "left_early" : late ? "late" : "present") : status === "absent" ? "absent" : null;
   return { status, inAt: scan?.inAt ?? null, outAt: scan?.outAt ?? null, late, minutes, leaveId: leave?.id ?? null, earlyLeaveAt, mark, missedOpd: false };
@@ -430,6 +443,7 @@ function summary(s: State, id: string, cohortId: string): W.ClinicAttendanceSumm
     countedPresent,
     present: n("present"),
     leftEarly: n("left_early"),
+    ...(req.some((r) => r.my.online) ? { online: req.filter((r) => r.my.online).length } : {}),
   };
 }
 
@@ -488,6 +502,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
   let m: string[] | null;
   const person = (p: Student) => ({ id: p.id, name: p.name, roll: p.roll, batch: p.batch });
   const teamsCtx = (cohortId: string, people: Student[]): TeamsCtx => ({ method, seg, query, body, who, cohortId, people: people.map(person), others: s.students.filter((p) => p.cohortId !== cohortId).map(person), me: ME, today });
+  const onlineCtx = (cohortId: string) => ({ method, seg, query, body, who, today, me: ME, cohortId, cohorts: [C2, C1], people: s.students.map((p) => ({ id: p.id, name: p.name, roll: p.roll, cohortId: p.cohortId })), sessions: s.sessions, inPerson: (u: string, sid: string) => !!s.scans[sk(sid, u)]?.inAt, onLeave: (u: string, sid: string) => !!approvedLeave(s, sid, u) });
 
   /* --------------------------------------------------------- admin */
   if (path.startsWith("/clinic/admin")) {
@@ -499,6 +514,8 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
     // Adaptive OPD: the board, planner, days, why, history and papers (./mock-plan).
     const planned = planMock?.planRoute(teamsCtx(cohortId, people), path);
     if (planned) return planned;
+    const onAdmin = onlineMock?.onlineRoute(onlineCtx(cohortId));
+    if (onAdmin) return onAdmin;
     const live = (x: Sess): W.ClinicLiveAttendance => ({
       v: 1,
       session: wire(x),
@@ -508,7 +525,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
         .map((p) => {
           const my = myOf(s, x, p.id);
           const scan = s.scans[sk(x.id, p.id)];
-          return { userId: p.id, name: p.name, roll: p.roll, status: my.status, inAt: my.inAt, outAt: my.outAt, late: my.late, minutes: my.minutes, manual: !!scan?.manual, note: scan?.note ?? null, earlyLeaveAt: my.earlyLeaveAt, mark: my.mark, missedOpd: my.missedOpd, onTime: !!scan?.onTime, onTimeBy: scan?.onTime ? "Admin" : null, onTimeAt: scan?.onTime?.at ?? null };
+          return { userId: p.id, name: p.name, roll: p.roll, status: my.status, inAt: my.inAt, outAt: my.outAt, late: my.late, minutes: my.minutes, manual: !!scan?.manual, note: scan?.note ?? null, earlyLeaveAt: my.earlyLeaveAt, mark: my.mark, missedOpd: my.missedOpd, onTime: !!scan?.onTime, onTimeBy: scan?.onTime ? "Admin" : null, onTimeAt: scan?.onTime?.at ?? null, ...(my.online ? { online: true } : {}), ...(my.onlineHeld ? { onlineHeld: true } : {}) };
         })
         .sort((a, b) => a.name.localeCompare(b.name)),
       counts: liveCounts(s, x),
@@ -1129,6 +1146,8 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
     l.status = "cancelled";
     return ok({ cancelled: true });
   }
+  const onMine = onlineMock?.onlineRoute(onlineCtx(me.cohortId));
+  if (onMine) return onMine;
   const myOpd = (): W.ClinicMyOpd => ({ v: 1, cohortId: me.cohortId, batch: me.batch, canChooseBatch: !me.batchLocked, casesPerVisit: s.settings.casesPerVisit, quota: quota(s, me), visits: visits(s, id) });
   const myCtx = () => teamsCtx(me.cohortId, s.students.filter((p) => p.cohortId === me.cohortId));
   if (is("GET", "/clinic/opd")) return ok({ ...myOpd(), ...(planMock?.planFields(myCtx()) ?? {}) });
