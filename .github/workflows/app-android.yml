@@ -19,6 +19,7 @@
 #     APP_API_URL               server address, default
 #                               https://vibhapsychology.com/api/app/v1
 #     EAS_PROJECT_ID            the Expo project id (needed for push tokens)
+#     FACEBOOK_APP_ID           a Facebook app id, so "Add to Instagram" opens the Story editor
 #
 # Website download: a run by hand with api_mode = live also publishes the APK
 # as a GitHub release (tag android-<run number>, with android-latest.json).
@@ -72,6 +73,7 @@ jobs:
       EXPO_PUBLIC_API_MODE: ${{ inputs.api_mode || vars.APP_API_MODE || 'mock' }}
       EXPO_PUBLIC_API_URL: ${{ vars.APP_API_URL || 'https://vibhapsychology.com/api/app/v1' }}
       EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+      FACEBOOK_APP_ID: ${{ vars.FACEBOOK_APP_ID }}
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false"
     steps:
       - uses: actions/checkout@v5

@@ -3,7 +3,7 @@ import Constants from "expo-constants";
 /**
  * Every default the owner may want to change lives here.
  */
-const extra = (Constants.expoConfig?.extra ?? {}) as { apiUrl?: string; apiMode?: string; site?: string };
+const extra = (Constants.expoConfig?.extra ?? {}) as { apiUrl?: string; apiMode?: string; site?: string; facebookAppId?: string };
 
 export const config = {
   appName: "Vibha Psychology",
@@ -11,6 +11,8 @@ export const config = {
   /** "mock": fixtures inside the app. "live": the real server. */
   apiMode: (process.env.EXPO_PUBLIC_API_MODE ?? extra.apiMode ?? "live") as "mock" | "live",
   site: extra.site ?? "https://vibhapsychology.com",
+  /** Instagram asks for a Facebook app id to open its Story editor straight away. Without one, "Add to Instagram" lets Instagram ask Story, Feed or Chats. */
+  facebookAppId: (extra.facebookAppId ?? "").trim() || null,
   appVersion: Constants.expoConfig?.version ?? "1.0.0",
   /** The build number (Android versionCode), which goes up on every upload even when the version stays. */
   appBuild: String(Constants.expoConfig?.android?.versionCode ?? Constants.expoConfig?.ios?.buildNumber ?? "1"),

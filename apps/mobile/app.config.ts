@@ -241,6 +241,9 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
     // "mock" serves fixtures from inside the app (no server needed). "live" calls apiUrl.
     apiMode: process.env.EXPO_PUBLIC_API_MODE ?? "live",
     site: `https://${SITE}`,
+    // Instagram's Story editor opens straight away only with a Facebook app id (GitHub variable FACEBOOK_APP_ID, digits only).
+    // Without it, "Add to Instagram" still opens Instagram, which asks Story, Feed or Chats.
+    facebookAppId: /^\d{5,20}$/.test((process.env.FACEBOOK_APP_ID ?? "").trim()) ? (process.env.FACEBOOK_APP_ID ?? "").trim() : undefined,
     eas: { projectId: EAS_PROJECT_ID },
     // What this build has for push, so Settings can say plainly when notifications are not set up.
     push: { projectId: Boolean(EAS_PROJECT_ID), firebase: Boolean(GOOGLE_SERVICES) },

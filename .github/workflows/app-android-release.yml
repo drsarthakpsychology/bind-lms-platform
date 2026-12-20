@@ -17,6 +17,7 @@
 # Variables (Settings > Secrets and variables > Actions > Variables), all optional:
 #   APP_API_URL                server address, default https://vibhapsychology.com/api/app/v1
 #   EAS_PROJECT_ID             the Expo project id (push messages need it)
+#   FACEBOOK_APP_ID            a Facebook app id, so "Add to Instagram" opens the Story editor
 #   APP_BUILD_OFFSET           a number added to the run number to make the build number.
 #                              Only needed if Play ever says "version code already used".
 #
@@ -55,6 +56,7 @@ jobs:
       EXPO_PUBLIC_API_MODE: ${{ inputs.api_mode || 'live' }}
       EXPO_PUBLIC_API_URL: ${{ vars.APP_API_URL || 'https://vibhapsychology.com/api/app/v1' }}
       EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+      FACEBOOK_APP_ID: ${{ vars.FACEBOOK_APP_ID }}
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false"
     steps:
       - name: Check the signing secrets are there
