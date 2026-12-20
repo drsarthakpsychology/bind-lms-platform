@@ -144,7 +144,7 @@ export function mulberry32(seed: number): () => number {
 }
 
 /** A stable number per seed and string (FNV-1a, then a final mix). */
-function hash32(seed: number, s: string): number {
+export function hash32(seed: number, s: string): number {
   let h = (0x811c9dc5 ^ (seed >>> 0)) >>> 0;
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);
