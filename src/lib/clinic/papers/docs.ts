@@ -11,6 +11,7 @@ import {
   DEFAULT_PAPER_RULES,
   PAPERS_NOT_READY,
   assertCohortOpen,
+  idleCohorts,
   logEvent,
   needStep,
   paperRules,
@@ -146,7 +147,7 @@ async function ownCase(db: Db, userId: string, caseId: string): Promise<CaseReco
 /** POST /clinic/opd/cases/:id/papers/upload */
 export async function startUpload(db: Db, store: PaperStore, userId: string, caseId: string, body: z.infer<typeof uploadSchema>, now: number): Promise<ClinicOpdPaperUpload> {
   const rec = await ownCase(db, userId, caseId);
-  await assertCohortOpen(db, rec.cohort_id);
+  await assertCohortOpen(db, rec.cohort_id, true);
   const rules = await paperRules(db, rec.cohort_id);
   if (body.kind !== "other" && !rules.kinds.includes(body.kind)) throw new ApiFail("bad_request", "This paper is not needed for this case.");
   if (body.bytes > rules.maxBytes) throw new ApiFail("too_large", tooBigText(rules.maxBytes));
@@ -237,7 +238,7 @@ export async function finishUpload(db: Db, store: PaperStore, userId: string, pa
   // Sent again after it was handed in: the same answer, nothing written.
   if (UPLOADED.includes(p.status)) return done(p);
   if (p.status !== "uploading") throw new ApiFail("conflict", UPLOAD_EXPIRED);
-  await assertCohortOpen(db, p.cohort_id);
+  await assertCohortOpen(db, p.cohort_id, true);
 
   const rules = await paperRules(db, p.cohort_id);
   const head = await store.head(p.r2_key);
@@ -321,7 +322,7 @@ export async function removeMyPaper(db: Db, store: PaperStore, userId: string, p
   if (!p) throw new ApiFail("not_found", "That paper was not found.");
   const rec = await ownCase(db, userId, p.case_id);
   if (p.status === "submitted") {
-    await assertCohortOpen(db, p.cohort_id);
+    await assertCohortOpen(db, p.cohort_id, true);
     const upd = (await db.from("clinic_case_papers").update({ status: "abandoned", updated_at: new Date(now).toISOString() }).eq("id", p.id).eq("status", "submitted")) as Res<unknown>;
     needStep(upd, null);
     await store.remove(p.r2_key).catch(() => undefined);
@@ -337,7 +338,10 @@ export async function removeMyPaper(db: Db, store: PaperStore, userId: string, p
 /** Uploads never finished within a day are marked abandoned and their files removed. Quiet before the SQL. */
 export async function sweepStuckUploads(db: Db, store: PaperStore, now: number): Promise<{ abandoned: number }> {
   const cutoff = new Date(now - 24 * 3_600_000).toISOString();
-  const rows = soft((await db.from("clinic_case_papers").select("*").eq("status", "uploading").lt("created_at", cutoff).limit(500)) as Res<CasePaperRow[]>, []) ?? [];
+  const found = soft((await db.from("clinic_case_papers").select("*").eq("status", "uploading").lt("created_at", cutoff).limit(500)) as Res<CasePaperRow[]>, []) ?? [];
+  // Completed and test cohorts are left as they are.
+  const idle = found.length ? await idleCohorts(db) : new Set<string>();
+  const rows = found.filter((p) => !idle.has(p.cohort_id));
   let abandoned = 0;
   for (const p of rows) if (await abandon(db, store, p, now)) abandoned++;
   return { abandoned };

@@ -141,6 +141,9 @@ describe("abandoning an upload", () => {
     const s = fakeStore();
     await upload(d, s);
     (d.tables.clinic_case_papers[0] as Record<string, unknown>).created_at = "2026-11-14T00:00:00Z";
+    (d.tables.cohorts[0] as Record<string, unknown>).completed_at = "2026-11-15T00:00:00Z";
+    expect(await sweepStuckUploads(d, s.store, NOW)).toEqual({ abandoned: 0 });
+    (d.tables.cohorts[0] as Record<string, unknown>).completed_at = null;
     expect(await sweepStuckUploads(d, s.store, NOW)).toEqual({ abandoned: 1 });
     expect(s.files.size).toBe(0);
   });

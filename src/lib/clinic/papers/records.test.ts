@@ -138,6 +138,26 @@ describe("offline cases and corrections (admins only)", () => {
   });
 });
 
+describe("completed and test cohorts", () => {
+  it("a completed cohort refuses a case log in plain words", async () => {
+    const d = db();
+    (d.tables.cohorts[0] as Record<string, unknown>).completed_at = "2026-11-15T00:00:00Z";
+    await expect(submitCaseLog(d, STUDENT, { assignmentId: A1, cases: 2 }, NOW)).rejects.toMatchObject({ code: "conflict", message: expect.stringMatching(/^Your cohort is completed/) });
+    expect(d.tables.clinic_case_logs).toHaveLength(0);
+    // Reopened later: allowed again.
+    (d.tables.cohorts[0] as Record<string, unknown>).reopened_at = "2026-11-16T00:00:00Z";
+    await expect(submitCaseLog(d, STUDENT, { assignmentId: A1, cases: 2 }, NOW)).resolves.toBeTruthy();
+  });
+
+  it("the catch-up leaves completed and test cohorts alone", async () => {
+    const log = { id: "l1", assignment_id: A1, cohort_id: COHORT, user_id: STUDENT, date: "2026-11-13", cases: 2, absent: false };
+    const done = db([], { clinic_case_logs: [log], cohorts: [{ id: COHORT, name: "Cohort 2", completed_at: "2026-11-15T00:00:00Z" }] });
+    expect((await catchUpRecords(done, null, NOW)).added).toBe(0);
+    const test = db([], { clinic_case_logs: [log], cohorts: [{ id: COHORT, name: "Cohort 2", is_test: true }] });
+    expect((await catchUpRecords(test, null, NOW)).added).toBe(0);
+  });
+});
+
 describe("catch-up", () => {
   it("gives existing logs their records once, with no due date", async () => {
     const d = db([], { clinic_case_logs: [{ id: "l1", assignment_id: A1, cohort_id: COHORT, user_id: STUDENT, date: "2026-11-13", cases: 2, absent: false }] });

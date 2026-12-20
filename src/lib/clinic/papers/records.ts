@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { tableMissing } from "@/lib/app-api/devices";
 import { isHiddenAccount } from "@/lib/people/hidden";
+import { isTestCohort } from "@/lib/test-mode/rules";
 import { ApiFail } from "@/lib/app-api/respond";
 import { assertSandbox, must, type Db } from "../data";
 import { paperDueOn, type PaperStatus } from "../opd-store";
@@ -184,13 +185,28 @@ export function reachableStudent(p: AccountLite, now: number): boolean {
 
 /* ------------------------------------------------- cohort guard */
 
-/** A completed cohort is view only until it is reopened. Quiet before the SQL (no completed column). */
-export async function assertCohortOpen(db: Db, cohortId: string): Promise<void> {
-  const r = (await db.from("cohorts").select("*").eq("id", cohortId).maybeSingle()) as Res<{ name?: string | null; completed_at?: string | null; reopened_at?: string | null }>;
+type CohortState = { id: string; name?: string | null; is_test?: boolean | null; completed_at?: string | null; reopened_at?: string | null };
+
+/** Completed (and not reopened since). */
+export function isCompleted(c: Pick<CohortState, "completed_at" | "reopened_at"> | null | undefined): boolean {
+  return Boolean(c?.completed_at && !(c.reopened_at && c.reopened_at > c.completed_at));
+}
+
+/**
+ * A completed cohort is view only until it is reopened. Quiet before the SQL (no completed column).
+ * `forStudent` gives the student's plain words instead of the admin's.
+ */
+export async function assertCohortOpen(db: Db, cohortId: string, forStudent = false): Promise<void> {
+  const r = (await db.from("cohorts").select("*").eq("id", cohortId).maybeSingle()) as Res<CohortState>;
   const c = r.error ? null : r.data;
-  if (!c?.completed_at) return;
-  if (c.reopened_at && c.reopened_at > c.completed_at) return;
-  throw new ApiFail("conflict", `${c.name?.trim() || "This cohort"} is completed. Reopen it to make changes.`);
+  if (!isCompleted(c)) return;
+  throw new ApiFail("conflict", forStudent ? "Your cohort is completed, so OPD can no longer be changed. Ask the admin if something is missing." : `${c!.name?.trim() || "This cohort"} is completed. Reopen it to make changes.`);
+}
+
+/** Cohorts the hourly jobs leave alone: completed ones and test ones. */
+export async function idleCohorts(db: Db): Promise<Set<string>> {
+  const r = (await db.from("cohorts").select("*")) as Res<CohortState[]>;
+  return new Set((r.data ?? []).filter((c) => isCompleted(c) || isTestCohort(c)).map((c) => c.id));
 }
 
 /** The student is a member of the cohort, else not found (never says who is where). */
@@ -561,10 +577,13 @@ export async function catchUpRecords(db: Db, cohortId: string | null, now: numbe
       return (cohortId ? q.eq("cohort_id", cohortId) : q).order("case_id");
     })) ?? [];
   const papered = new Set(papers.filter((p) => KEPT_PAPER.includes(p.status)).map((p) => p.case_id));
+  // Completed and test cohorts are left as they are.
+  const idle = await idleCohorts(db);
   const byAssignment = new Map<string, CaseRecordRow[]>();
   for (const r of records) if (r.assignment_id) byAssignment.set(r.assignment_id, [...(byAssignment.get(r.assignment_id) ?? []), r]);
   const report: CatchUpReport = { ok: true, logs: logs.length, added: 0, restored: 0, voided: 0, blocked: 0 };
   for (const l of logs) {
+    if (idle.has(l.cohort_id)) continue;
     const plan = planRecordSync(byAssignment.get(l.assignment_id) ?? [], papered, l.absent ? 0 : l.cases);
     report.blocked += plan.blocked.length;
     if (!plan.insert.length && !plan.restore.length && !plan.void.length) continue;

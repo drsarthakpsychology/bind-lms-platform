@@ -43,7 +43,7 @@ import { addDays, dateRange, hhmm, instant, isDate, mondayOf } from "./time";
 import { opdRoundFields, prefFromOldPick, todayRoundFields } from "./rounds";
 import { toSession } from "./timetable";
 import { paperDueOn } from "./opd-store";
-import { applyRecordSync, blockedText, loadRecordSync, paperRules, papersStillDue, planRecordSync } from "./papers/records";
+import { applyRecordSync, assertCohortOpen, blockedText, loadRecordSync, paperRules, papersStillDue, planRecordSync } from "./papers/records";
 import type { AttendanceRow, DayNoteRow, LeaveRow, SecretRow, SessionRow } from "./types";
 
 /**
@@ -323,6 +323,7 @@ export async function submitCaseLog(db: Db, userId: string, body: ClinicCaseLogB
   if (!a) throw new ApiFail("not_found", "That OPD day was not found.");
   const today = todayOf(now);
   if (a.date > today) throw new ApiFail("bad_request", "Send the log on or after the day.");
+  await assertCohortOpen(db, a.cohort_id, true);
   const absent = Boolean(body.absent);
   const cases = absent ? 0 : body.cases;
   const sync = await loadRecordSync(db, a.id);
