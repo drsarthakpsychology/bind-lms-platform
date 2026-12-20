@@ -60,6 +60,8 @@ export function rulesView(raw: Record<string, unknown>, startRules: readonly Opd
     offlineDocDays: n(raw.offline_doc_days, 14),
     paperMaxMb: n(raw.paper_max_mb, 15),
     docKinds: kinds.length ? kinds : ["case"],
+    // Only once the column exists (2026_12_20_opd_choices_lock.sql).
+    ...("choices_lock_on" in raw ? { choicesLockOn: typeof raw.choices_lock_on === "string" ? raw.choices_lock_on.slice(0, 10) : null } : {}),
     startRules: [...startRules].sort((a, b) => a.duration_key.localeCompare(b.duration_key)).map((r) => ({ durationKey: r.duration_key, startDate: r.start_date })),
     version: n(raw.plan_version, 0),
   };

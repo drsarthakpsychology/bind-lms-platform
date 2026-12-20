@@ -2597,6 +2597,8 @@ export type ClinicOpdAvailability = {
   ranges?: ClinicOpdAwayRange[];
   /** The longest stretch I can set without the admin (31). */
   maxRangeDays?: number;
+  /** The admin's "students can change choices until" date has passed: read only, ask the admin. Absent on older servers. */
+  locked?: boolean;
 };
 
 /** GET /clinic/opd: the new plan block. */
@@ -2613,6 +2615,8 @@ export type ClinicMyOpdPlan = {
   papers: { due: number; overdue: number; changes: number };
   updates: ClinicOpdUpdate[];
   availability: ClinicOpdAvailability;
+  /** Every published OPD day of mine, past ones too (done: the visit is logged). Absent on older servers. */
+  schedule?: { date: string; batch: ClinicBatch; done: boolean }[];
 };
 /** One answer the OPD planner needs from a student: internship length, weeks (for "other"), time of day. */
 export type ClinicOpdPrefField = "durationKey" | "durationWeeks" | "shift";
@@ -2733,6 +2737,8 @@ export type ClinicOpdRules = {
   offlineDocDays: number;
   paperMaxMb: number;
   docKinds: ("case" | "mmcq")[];
+  /** Students can change their OPD choices until this date (India), then only the admin. Null: no lock. Absent on older servers. */
+  choicesLockOn?: string | null;
   startRules: { durationKey: ClinicOpdDurationKey; startDate: string }[];
   /** Goes up on every schedule write; send it back with every change. */
   version: number;

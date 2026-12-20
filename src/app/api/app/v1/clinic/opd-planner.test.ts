@@ -298,7 +298,7 @@ describe("student availability", () => {
 describe("days off OPD from the Leave screen (beyond the allowance)", () => {
   it("the Leave screen offers days off; asked with a reason it goes in even when starting soon; the admin sees it in the leave queue", async () => {
     const leave = await get(myLeaveGet as Fn, "/clinic/leave", T.student);
-    expect(leave.data.daysOff).toMatchObject({ ranges: [], editableFrom: "2026-12-16", today: TODAY, maxDays: 31, reasonMax: 300 });
+    expect(leave.data.daysOff).toMatchObject({ ranges: [], editableFrom: "2026-12-16", today: TODAY, maxDays: 366, reasonMax: 300 });
     // From the Leave screen a reason is needed, and a past day is refused in plain words.
     const noReason = await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-14", to: "2026-12-15", ask: true });
     expect(noReason.status).toBe(400);
@@ -339,18 +339,18 @@ describe("days off OPD from the Leave screen (beyond the allowance)", () => {
 });
 
 describe("stretches of OPD days away", () => {
-  it("up to 31 days is used at once and the planner keeps the student off it; longer waits for the admin", async () => {
+  it("any length is used at once, no admin OK (owner, 20 Dec 2026), and the planner keeps the student off it", async () => {
     const short = await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-16", to: "2026-12-31", reason: "Exams" });
     expect(short.status).toBe(200);
     expect(short.data.range).toMatchObject({ from: "2026-12-16", to: "2026-12-31", days: 16, status: "approved", byAdmin: false });
     expect(short.data.plan.availability.ranges).toHaveLength(1);
-    expect(short.data.plan.availability.maxRangeDays).toBe(31);
+    expect(short.data.plan.availability.maxRangeDays).toBe(366);
     const long = await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2027-01-04", to: "2027-02-10" });
-    expect(long.data.range).toMatchObject({ days: 38, status: "pending" });
-    // The board lists the waiting one with the student's name.
+    expect(long.data.range).toMatchObject({ days: 38, status: "approved" });
+    // Nothing waits for the admin.
     const board = await get(boardGet as Fn, `/clinic/admin/opd/board?cohort=${COHORT}`, T.admin);
-    expect(board.data.awayRequests).toEqual([expect.objectContaining({ id: long.data.range.id, userId: STUDENT_ID, status: "pending", days: 38 })]);
-    // The planner never gives the student a day inside the approved stretch.
+    expect(board.data.awayRequests).toEqual([]);
+    // The planner never gives the student a day inside the stretch.
     tables().clinic_opd_settings![0]!.engine_mode = "auto";
     await send(planNow as Fn, "/clinic/admin/opd/engine/run", T.admin, { cohortId: COHORT });
     const mine = tables().clinic_opd_assignments!.filter((a) => a.user_id === STUDENT_ID).map((a) => String(a.date));
@@ -376,31 +376,24 @@ describe("stretches of OPD days away", () => {
     expect((await send(planNow as Fn, "/clinic/admin/opd/engine/run", T.admin, { cohortId: COHORT })).status).toBe(200);
   });
 
-  it("the 31 day limit is per block: chained, overlapping and Sunday-gap stretches add up; a real gap does not", async () => {
+  it("chained, overlapping and single dates of any length are all used at once", async () => {
     const add = (from: string, to: string) => send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from, to });
-    expect((await add("2026-12-16", "2027-01-15")).data.range.status).toBe("approved"); // 31 days
-    expect((await add("2027-01-16", "2027-01-20")).data.range.status).toBe("pending"); // chained the next day
-    tables().clinic_opd_away_ranges = [];
-    expect((await add("2026-12-20", "2026-12-30")).data.range.status).toBe("approved");
-    expect((await add("2026-12-25", "2027-01-25")).data.range.status).toBe("pending"); // overlapping: 20 Dec to 25 Jan
-    tables().clinic_opd_away_ranges = [];
-    expect((await add("2026-12-16", "2027-01-02")).data.range.status).toBe("approved"); // to Saturday 2 Jan
-    expect((await add("2027-01-04", "2027-01-20")).data.range.status).toBe("pending"); // only Sunday 3 Jan between
-    tables().clinic_opd_away_ranges = [];
-    expect((await add("2026-12-16", "2027-01-02")).data.range.status).toBe("approved");
-    expect((await add("2027-01-05", "2027-01-20")).data.range.status).toBe("approved"); // Sunday and Monday between: a new block
+    expect((await add("2026-12-16", "2027-01-15")).data.range.status).toBe("approved");
+    expect((await add("2027-01-16", "2027-01-20")).data.range.status).toBe("approved");
+    expect((await add("2026-12-25", "2027-02-25")).data.range.status).toBe("approved");
+    expect((await send(availability as Fn, "/clinic/opd/availability", T.student, { away: ["2027-02-26", "2027-03-03", "2027-03-17", "2027-03-21"] }, "PUT")).status).toBe(200);
   });
 
-  it("single dates count too: they may not grow a block past 31 days, and a stretch next to them is checked with them", async () => {
-    expect((await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-16", to: "2027-01-15" })).data.range.status).toBe("approved");
-    const next = await send(availability as Fn, "/clinic/opd/availability", T.student, { away: ["2027-01-16"] }, "PUT");
-    expect(next.status).toBe(400);
-    expect(next.error?.message).toMatch(/more than 31 days in a row away/);
-    expect((await send(availability as Fn, "/clinic/opd/availability", T.student, { away: ["2027-01-20"] }, "PUT")).status).toBe(200);
-    tables().clinic_opd_away_ranges = [];
-    // Single dates 21 to 26 Jan, then a stretch 27 Jan to 25 Feb: one block of 36 days.
-    await send(availability as Fn, "/clinic/opd/availability", T.student, { away: ["2027-01-21", "2027-01-22", "2027-01-23", "2027-01-25", "2027-01-26"] }, "PUT");
-    expect((await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2027-01-27", to: "2027-02-25" })).data.range.status).toBe("pending");
+  it("after the admin's change-choices-until date, students' choices are read only and say ask the admin", async () => {
+    tables().clinic_opd_settings![0]!.choices_lock_on = "2026-12-13";
+    const plan = await send(availability as Fn, "/clinic/opd/availability", T.student, { away: ["2026-12-21"] }, "PUT");
+    expect(plan.status).toBe(409);
+    expect(plan.error?.message).toBe("Choices are locked. Ask the admin to change.");
+    expect((await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-21", to: "2026-12-23" })).status).toBe(409);
+    // The Leave screen's ask still reaches the admin.
+    expect((await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-21", to: "2026-12-23", reason: "Family function", ask: true })).status).toBe(200);
+    tables().clinic_opd_settings![0]!.choices_lock_on = "2026-12-14";
+    expect((await send(availability as Fn, "/clinic/opd/availability", T.student, { away: ["2026-12-21"] }, "PUT")).status).toBe(200);
   });
 
   it("a start too soon, a reversed stretch: plain words; a started stretch is changed only by the admin", async () => {
