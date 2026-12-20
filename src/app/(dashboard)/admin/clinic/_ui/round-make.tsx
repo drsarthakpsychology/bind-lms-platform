@@ -38,7 +38,7 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
   const [asking, setAsking] = React.useState(false);
   const { pending, msg, act } = useAct();
 
-  if (!r || r.status === "cancelled") return <Empty>Open preferences first.</Empty>;
+  if (!r || r.status === "cancelled") return null;
   if (r.status === "published" || r.status === "publishing") return <Empty>This schedule is published. Start the next period to make a new one.</Empty>;
 
   const stillOpen = r.status === "collecting" && r.open;

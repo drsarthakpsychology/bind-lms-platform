@@ -32,6 +32,7 @@ export const roundOpenSchema = z.object({
   maxUnavailable: z.number().int().min(0).max(60).optional(),
   copyFromRoundId: uuid.optional(),
   notify: z.boolean().optional(),
+  fromList: z.boolean().optional(),
   emails: emails.optional(),
 });
 export const roundPatchSchema = z.discriminatedUnion("action", [

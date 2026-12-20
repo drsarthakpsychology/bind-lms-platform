@@ -128,7 +128,11 @@ function OpenRound({ v, setLast }: { v: W.ClinicRoundAdmin; setLast: SetLastInvi
     }
   };
   return (
-    <Section title={last ? "Start the next period" : "Ask students for their OPD preference"}>
+    <>
+    <Section title="Make the schedule from the OPD list">
+      <FromListStart v={v} />
+    </Section>
+    <Section title={last ? "Or ask again for the next period" : "Or ask students again"}>
       <View style={{ gap: space[4] }} testID="round-open-form">
         <DateField label="OPD starts on" value={start} onChange={setStart} min={today} testID="round-start" />
         <DateField label="OPD ends on" value={end} onChange={setEnd} min={start} testID="round-end" />
@@ -165,6 +169,30 @@ function OpenRound({ v, setLast }: { v: W.ClinicRoundAdmin; setLast: SetLastInvi
         </View>
       </Sheet>
     </Section>
+    </>
+  );
+}
+
+/**
+ * Make the schedule from the OPD list answers (owner, 20 Dec 2026): students
+ * answer once on the OPD list, so no second round of questions. The round
+ * starts closed and nobody is told.
+ */
+export function FromListStart({ v }: { v: W.ClinicRoundAdmin }) {
+  const today = todayIST();
+  const { once, busy } = useOneAction();
+  const start = v.defaults.startDate && v.defaults.startDate >= today ? v.defaults.startDate : addDays(today, 1);
+  const end = v.defaults.endDate && v.defaults.endDate >= start ? v.defaults.endDate : addDays(start, 62);
+  const go = () =>
+    once(
+      () => adminRoundCalls.open({ cohortId: v.cohortId ?? "", startDate: start, endDate: end, notify: false, fromList: true }),
+      () => "Done. The schedule uses the OPD list answers. Pick leads next.",
+    );
+  return (
+    <View style={{ gap: space[3] }} testID="round-from-list">
+      <T tone="muted">Use what students said on the OPD list: morning or evening and the days they cannot come. Nobody is asked again.</T>
+      <Button label="Use OPD list answers" busy={busy} needsServer onPress={() => void go()} testID="round-from-list-go" />
+    </View>
   );
 }
 
@@ -416,7 +444,7 @@ function LeadsTab({ v, canWrite }: { v: W.ClinicRoundAdmin; canWrite: boolean })
   const [leads, setLeads] = React.useState<string[]>(r?.leadIds ?? []);
   const [q, setQ] = React.useState("");
   const { once, busy } = useOneAction();
-  if (!live(r)) return <Quiet>Open preferences first. Leads are picked for each round.</Quiet>;
+  if (!live(r)) return canWrite ? <FromListStart v={v} /> : <Quiet>Nothing to pick yet. Leads are picked for each schedule.</Quiet>;
   const editable = canWrite && r!.status !== "publishing";
   const liveLine = leadsLiveLine(v, leads);
   const shown = v.people.filter((p) => !q.trim() || (p.name ?? "").toLowerCase().includes(q.trim().toLowerCase()) || (p.roll ?? "").toLowerCase().includes(q.trim().toLowerCase()));
@@ -479,7 +507,7 @@ function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canW
   const [perVisit, setPerVisit] = React.useState(d.casesPerVisit);
   const [keep, setKeep] = React.useState(false);
   const { once, busy } = useOneAction();
-  if (!live(r)) return <Quiet>Open preferences first.</Quiet>;
+  if (!live(r)) return canWrite ? <FromListStart v={v} /> : <Quiet>Nothing to make yet.</Quiet>;
   const round = r!;
   const moved = start !== round.startDate || end !== round.endDate;
   const room = preview?.made ? roomLines(preview.room, preview.stats, preview.visitsEach) : [];

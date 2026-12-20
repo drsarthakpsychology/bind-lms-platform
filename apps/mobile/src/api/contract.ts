@@ -2240,7 +2240,7 @@ export type ClinicRoundAdmin = {
   inviteCopied?: number;
 };
 /** POST /clinic/admin/opd/round: open a round. Closing time: `closesAt` (ISO instant), or `closesOn` + `closesTime` (India date and "HH:MM"); default 5 days from now, 9 pm India time. `copyFromRoundId`: copy those answers and close at once. */
-export type ClinicRoundOpenBody = { cohortId: string; startDate: string; endDate: string; closesAt?: string; closesOn?: string; closesTime?: string; maxUnavailable?: number; copyFromRoundId?: string; notify?: boolean; /** Optional invite list: emails, each string may hold many (lines, commas, spaces or semicolons). */ emails?: string[] };
+export type ClinicRoundOpenBody = { cohortId: string; startDate: string; endDate: string; closesAt?: string; closesOn?: string; closesTime?: string; maxUnavailable?: number; copyFromRoundId?: string; notify?: boolean; /** Make the schedule from the OPD list answers: the round starts closed, nobody is asked or told. */ fromList?: boolean; /** Optional invite list: emails, each string may hold many (lines, commas, spaces or semicolons). */ emails?: string[] };
 /** PATCH /clinic/admin/opd/round/:id */
 export type ClinicRoundPatchBody =
   | { action: "close" }

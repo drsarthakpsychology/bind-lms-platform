@@ -25,7 +25,7 @@ import type { OpdPlace } from "../_ui/opd-steps-logic";
 import { ClinicLoadError } from "../_ui/load-error";
 import { CohortSwitch } from "../_ui/overview";
 import { clinicAdmin } from "../_ui/page-bits";
-import { PrefsTab, RoundNotReady } from "../_ui/round";
+import { FromListStart, PrefsTab, RoundNotReady } from "../_ui/round";
 import { RoundLeads } from "../_ui/round-leads";
 import { ROUND_TABS, defaultTab, periodWords, type RoundTab } from "../_ui/round-logic";
 import { RoundMake } from "../_ui/round-make";
@@ -75,6 +75,7 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
     <AdminPage title="OPD" lead={lead} actions={switcher(view)}>
       <OpdSteps cohortId={cohortId} here={PLACE[view]} />
       {view === "prefs" ? <PrefsTab data={a} actions={{ open: openRound, patch: patchRound, remind: remindRound }} canWrite={write} /> : null}
+      {(view === "leads" || view === "make" || view === "preview") && (!r || r.status === "cancelled") ? <FromListStart data={a} open={openRound} canWrite={write} /> : null}
       {view === "leads" ? <RoundLeads key={(r?.leadIds ?? []).join()} data={a} patch={patchRound} canWrite={write} /> : null}
       {view === "make" ? <RoundMake data={a} make={makeRound} canWrite={write} previewHref={href("preview")} /> : null}
       {view === "preview" ? <PreviewBody a={a} canWrite={write} publishedHref={href("published")} /> : null}
@@ -100,7 +101,7 @@ function publishedId(a: ClinicRoundAdmin): string | null {
 
 async function PreviewBody({ a, canWrite, publishedHref }: { a: ClinicRoundAdmin; canWrite: boolean; publishedHref: string }) {
   const r = a.round;
-  if (!r || r.status === "cancelled") return <Empty>Open preferences first.</Empty>;
+  if (!r || r.status === "cancelled") return null;
   if (r.status === "published") {
     return (
       <Empty>

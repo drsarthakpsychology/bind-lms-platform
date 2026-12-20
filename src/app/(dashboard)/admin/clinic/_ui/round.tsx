@@ -35,6 +35,30 @@ export type PrefsActions = {
 
 type Line = { tone: "ok" | "alert"; text: string } | null;
 
+/**
+ * Make the schedule from the OPD list answers (owner, 20 Dec 2026): students
+ * answer once on the OPD list, so nobody is asked again. The round starts
+ * closed and nobody is told; the admin goes on to leads and Make schedule.
+ */
+export function FromListStart({ data, open, canWrite }: { data: ClinicRoundAdmin; open: PrefsActions["open"]; canWrite: boolean }) {
+  const [today] = React.useState(() => localDate(Date.now()));
+  const { pending, msg, act } = useAct();
+  if (!canWrite) return <Empty>Nothing is made yet.</Empty>;
+  const start = data.defaults.startDate && data.defaults.startDate >= today ? data.defaults.startDate : addDays(today, 1);
+  const end = data.defaults.endDate && data.defaults.endDate >= start ? data.defaults.endDate : addDays(start, 62);
+  return (
+    <Block title="Make the schedule from the OPD list">
+      <p className="type-small text-muted-foreground">Uses what students said on the OPD list: morning or evening and the days they cannot come. Nobody is asked again.</p>
+      <div>
+        <button type="button" className={btn.primary} disabled={pending !== null} onClick={() => void act("fromList", () => open({ cohortId: data.cohortId!, startDate: start, endDate: end, notify: false, fromList: true }), () => "Done. Pick leads next, then make the schedule.")}>
+          {pending === "fromList" ? "Starting..." : `Use OPD list answers (${periodWords(start, end)})`}
+        </button>
+      </div>
+      <Msg msg={msg} />
+    </Block>
+  );
+}
+
 /** One action at a time: pending at once, a second tap ignored, the answer shown, the page refreshed. */
 export function useAct() {
   const router = useRouter();
@@ -226,6 +250,8 @@ export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; 
   const { pending, msg, act } = useAct();
   if (!r || r.status === "cancelled" || r.status === "published")
     return (
+      <>
+      <FromListStart data={data} open={actions.open} canWrite={canWrite} />
       <OpenRound
         data={data}
         open={actions.open}
@@ -235,6 +261,7 @@ export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; 
           setCopied(d.inviteCopied ?? null);
         }}
       />
+      </>
     );
   const invite = data.invite;
   const listOn = Boolean(invite?.on);
