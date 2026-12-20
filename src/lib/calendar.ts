@@ -7,9 +7,11 @@
  * the weekday(s), the time, and the number of weeks.
  */
 
+import { TIME_RE, addDays, instant, isDate, weekday } from "@/lib/clinic/time";
+
 export interface CohortScheduleInput {
   startDate: string; // YYYY-MM-DD
-  startTime: string; // HH:MM (24h, local)
+  startTime: string; // HH:MM (24h, India time)
   weekdays: number[]; // 0=Sun .. 6=Sat
   weeks: number; // number of weeks
   title: string;
@@ -24,18 +26,18 @@ export interface Session {
 
 export function buildSchedule(input: CohortScheduleInput): Session[] {
   const sessions: Session[] = [];
-  const start = new Date(`${input.startDate}T${input.startTime}:00`);
-  if (Number.isNaN(start.getTime()) || input.weeks < 1) return sessions;
+  // The date and time are India time (the cohort's clock), whatever zone the
+  // server runs in: on a UTC server a bare "09:00" would become 2:30 pm India.
+  if (!isDate(input.startDate) || !TIME_RE.test(input.startTime) || input.weeks < 1) return sessions;
+  const startDay = weekday(input.startDate);
 
   for (let w = 0; w < input.weeks; w++) {
     for (const day of input.weekdays) {
-      const d = new Date(start);
-      d.setDate(start.getDate() + w * 7 + ((day - start.getDay() + 7) % 7));
-      // Only include dates >= the start date.
-      if (d < start) continue;
-      const end = new Date(d.getTime() + input.durationMinutes * 60_000);
+      const date = addDays(input.startDate, w * 7 + ((day - startDay + 7) % 7));
+      const start = new Date(instant(date, input.startTime));
+      const end = new Date(start.getTime() + input.durationMinutes * 60_000);
       sessions.push({
-        start: d,
+        start,
         end,
         summary: `${input.title}: Week ${w + 1}`,
       });
