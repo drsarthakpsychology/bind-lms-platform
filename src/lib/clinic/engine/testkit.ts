@@ -190,3 +190,23 @@ export function pileUpCohort(seed: number): EngineInput {
   }
   return { ...input, current };
 }
+
+/**
+ * The same cohort with some students linked as travelling together (pairs and
+ * groups of three), from its own random numbers so the cohort itself does not
+ * change.
+ */
+export function withPairs(input: EngineInput, seed: number): EngineInput {
+  const rng = mulberry32((seed * 40503 + 17) >>> 0);
+  const ids = [...input.students].map((s) => s.userId).sort();
+  const pairOf = new Map<string, string>();
+  let g = 0;
+  for (let i = 0; i + 1 < ids.length; i++) {
+    if (rng() > 0.35) continue;
+    const size = rng() < 0.25 && i + 2 < ids.length ? 3 : 2;
+    for (let k = 0; k < size; k++) pairOf.set(ids[i + k]!, `g${g}`);
+    g++;
+    i += size - 1;
+  }
+  return { ...input, students: input.students.map((s) => (pairOf.has(s.userId) ? { ...s, pairId: pairOf.get(s.userId)! } : s)) };
+}

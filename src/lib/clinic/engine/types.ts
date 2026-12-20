@@ -7,6 +7,9 @@
  *
  * Days are planned per student. Teams are discussion groups only: `teamId` is
  * used to seat team mates together when that costs nobody anything.
+ * `pairId` links students who travel together (set by an admin, never by a
+ * student): the planner prefers putting them on the same session (see plan.ts)
+ * and says why when it cannot (`pairSplits`).
  */
 
 export type Shift = "morning" | "evening";
@@ -75,6 +78,12 @@ export type EngineStudent = {
   /** This student's own expected cases per visit, for example their real average. Falls back to the cohort value. */
   expectedCasesPerVisit?: number | null;
   teamId: string | null;
+  /**
+   * Students who travel together share one id (set by an admin only). The planner puts them on the
+   * same session whenever that breaks no rule and costs nobody at risk or of higher priority a seat.
+   * A preference only: the checker does not enforce it.
+   */
+  pairId?: string | null;
   /** Automatic moves of this student's days in the last 7 days (from the history). */
   recentAutoMoves: number;
   /** Dates freed for this student in the last 48 hours. The engine does not give these back. */
@@ -132,7 +141,7 @@ export type RankFacts = {
   usableDates: number;
 };
 
-export type DecidedBy = "at_risk" | "priority" | "slack" | "progress" | "waited" | "team" | "tie";
+export type DecidedBy = "at_risk" | "priority" | "pair" | "slack" | "progress" | "waited" | "team" | "tie";
 
 export type AddCode = "added_need";
 export type MoveCode = "pulled_forward" | "bumped_by_priority";
@@ -260,6 +269,31 @@ export type ProblemCode = "overfull" | "held_before_start" | "held_wrong_shift" 
 /** Things the engine saw and left for the admin (it never fixes these by itself). */
 export type Problem = { code: ProblemCode; userId?: string; date?: string; batch?: Shift; text: string };
 
+/** Why a linked student is not on a session another student of their pair is on. */
+export type PairSplitCode =
+  | "away"
+  | "leave"
+  | "on_hold"
+  | "needs_details"
+  | "before_start"
+  | "after_end"
+  | "time_of_day"
+  | "other_time"
+  | "done"
+  | "enough_days"
+  | "too_close"
+  | "closed"
+  | "full"
+  | "recently_freed"
+  | "week_limit"
+  | "kept";
+
+/**
+ * A session where students linked as travelling together are split: `together` have a day there,
+ * `apart` do not, each with the reason. No names (the admin board adds them).
+ */
+export type PairSplit = SeatRef & { pairId: string; together: string[]; apart: { userId: string; code: PairSplitCode; text: string }[] };
+
 export type DayWhy = { userId: string; date: string; batch: Shift; code: ChangeCode; facts: ChangeFacts };
 
 export type EngineOutput = {
@@ -283,6 +317,8 @@ export type EngineOutput = {
   ranks: Record<string, RankFacts>;
   /** Automatic moves counted against each student's weekly limit by this plan. */
   budgetUsed: Record<string, number>;
+  /** Sessions from today on where students linked as travelling together are split, with why (dates in order). */
+  pairSplits: PairSplit[];
   stats: { students: number; added: number; removed: number; moved: number; passes: number; settled: boolean };
 };
 

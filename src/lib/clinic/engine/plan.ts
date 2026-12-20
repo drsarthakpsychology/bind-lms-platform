@@ -1,6 +1,6 @@
 import { hash32 } from "../round-plan";
 import { addDays, DATE_RE, daysBetween, mondayOf, weekday } from "../time";
-import { cannotFinishText, cannotPlanText, changeReason, freeText, problemText, waitingText } from "./explain";
+import { cannotFinishText, cannotPlanText, changeReason, freeText, pairSplitText, problemText, waitingText } from "./explain";
 import { casesLeft, casesPerVisit, perVisitOutOfRange, requiredValid, compareCore, compareRank, decidedBy, lastDateOf, normRules, rankFacts, TIER, visitsNeeded } from "./rank";
 import type {
   CannotFinish,
@@ -18,6 +18,8 @@ import type {
   FreeSeat,
   FreeSeatCode,
   OpenedBy,
+  PairSplit,
+  PairSplitCode,
   PlannedDay,
   Problem,
   ProblemCode,
@@ -57,6 +59,14 @@ import type {
  *      they can still finish).
  *   B to D repeat until nothing more can change.
  *
+ * Students who travel together (same `pairId`, set by an admin) are kept on
+ * the same session whenever that breaks no rule: in B and C a student whose
+ * travel partner already has that session goes ahead of anyone who is neither
+ * at risk nor of higher priority; a new day goes to the other time of day of
+ * the same date when the partner is there and that leaves a seat for everyone
+ * else who wants it; and a day is never pulled forward away from a partner.
+ * Where they still end up apart, `pairSplits` says why, per session.
+ *
  * Every rule in B to D is decided from the state of the plan alone, never
  * from the order things happened in. So running the engine again on its own
  * result (see `nextInput`) changes nothing.
@@ -83,6 +93,8 @@ type Sess = {
   /** Whose change opened a seat here in this run (oldest first). */
   freers: OpenedBy[];
   teams: Map<string, number>;
+  /** Students of each travel pair or group on this session. */
+  pairs: Map<string, number>;
 };
 
 type St = {
@@ -141,7 +153,8 @@ export function inputHash(input: EngineInput): string {
     cancelled: (input.cancelled ?? []).map((c) => sk(c.date, c.batch)).sort(),
     students: [...input.students]
       .sort((a, b) => cmp(a.userId, b.userId))
-      .map((s) => [s.userId, s.status, s.priority, s.shift, s.startDate, s.endDate, [...s.away].sort(), [...(s.leave ?? [])].sort(), s.required, s.done, s.inFlight, s.expectedCasesPerVisit ?? null, s.teamId, s.recentAutoMoves, [...s.recentlyFreed].sort()]),
+      // The travel pair is added only when set, so the hash of a cohort with no pairs stays as it was.
+      .map((s) => [s.userId, s.status, s.priority, s.shift, s.startDate, s.endDate, [...s.away].sort(), [...(s.leave ?? [])].sort(), s.required, s.done, s.inFlight, s.expectedCasesPerVisit ?? null, s.teamId, s.recentAutoMoves, [...s.recentlyFreed].sort(), ...(s.pairId ? [s.pairId] : [])]),
     current: [...input.current].sort((a, b) => cmp(a.id, b.id)).map((d) => [d.id, d.userId, d.date, d.batch, isProtected(d), d.logged, !!d.attended]),
   });
   const hex = (n: number) => n.toString(16).padStart(8, "0");
@@ -201,7 +214,7 @@ export function planOpd(input: EngineInput): EngineOutput {
   const mkSess = (date: string, batch: Shift, seats: number, open: boolean, why: EngineSession["closedReason"] | null): Sess => {
     const closed = holidays.has(date) || why === "holiday" ? "holiday" : cancelled.has(sk(date, batch)) || why === "cancelled" ? "cancelled" : null;
     const usable = open && !closed && weekday(date) !== 0;
-    return { idx: -1, key: sk(date, batch), date, batch, seats, usable, closed, week: week(date), rows: new Set(), freers: [], teams: new Map() };
+    return { idx: -1, key: sk(date, batch), date, batch, seats, usable, closed, week: week(date), rows: new Set(), freers: [], teams: new Map(), pairs: new Map() };
   };
   for (const s of input.sessions) {
     if (s.date < today || sessByKey.has(sk(s.date, s.batch))) continue;
@@ -276,6 +289,7 @@ export function planOpd(input: EngineInput): EngineOutput {
     bump(st.dates, sess.date, 1);
     bump(st.weeks, sess.week, 1);
     if (st.s.teamId) bump(sess.teams, st.s.teamId, 1);
+    if (st.s.pairId) bump(sess.pairs, st.s.pairId, 1);
   };
   const detach = (row: Row) => {
     const sess = row.sess;
@@ -286,6 +300,7 @@ export function planOpd(input: EngineInput): EngineOutput {
     bump(st.dates, sess.date, -1);
     bump(st.weeks, sess.week, -1);
     if (st.s.teamId) bump(sess.teams, st.s.teamId, -1);
+    if (st.s.pairId) bump(sess.pairs, st.s.pairId, -1);
   };
 
   const existing: Row[] = [];
@@ -435,17 +450,21 @@ export function planOpd(input: EngineInput): EngineOutput {
     for (const r of st.rows) if (!r.pinned && !r.used && r.date > holdEnd && (!best || r.date > best.date)) best = r;
     return best;
   };
-  const mates = (st: St, sess: Sess) => (st.s.teamId ? (sess.teams.get(st.s.teamId) ?? 0) : 0);
+  const teamMates = (st: St, sess: Sess) => (st.s.teamId ? (sess.teams.get(st.s.teamId) ?? 0) : 0);
+  /** Others of the student's travel pair or group on this session (the student's own day not counted). */
+  const pairMates = (st: St, sess: Sess, own?: Row) => (st.s.pairId ? (sess.pairs.get(st.s.pairId) ?? 0) - (own && own.sess === sess ? 1 : 0) : 0);
+  /** Travel partners count far more than team mates. */
+  const mates = (st: St, sess: Sess, own?: Row) => pairMates(st, sess, own) * 1000 + teamMates(st, sess);
   /**
-   * The other time of day on the same date, when it has more team mates and
-   * costs nobody anything: it keeps at least one free seat for every other
-   * student who could still want it (a day still needed, or a day to pull
-   * forward).
+   * The other time of day on the same date, when it has more travel partners
+   * or team mates and costs nobody anything: it keeps at least one free seat
+   * for every other student who could still want it (a day still needed, or a
+   * day to pull forward).
    */
   const withMates = (st: St, sess: Sess, moving?: Row): Sess => {
-    if (!st.s.teamId) return sess;
+    if (!st.s.teamId && !st.s.pairId) return sess;
     const other = sessByKey.get(sk(sess.date, sess.batch === "morning" ? "evening" : "morning"));
-    if (!other || other.idx < 0 || !canTake(st, other, moving) || mates(st, other) <= mates(st, sess)) return sess;
+    if (!other || other.idx < 0 || !canTake(st, other, moving) || mates(st, other, moving) <= mates(st, sess, moving)) return sess;
     let wanting = 0;
     for (const o of active) {
       if (o === st || !o.elig[other.idx]) continue;
@@ -453,11 +472,12 @@ export function planOpd(input: EngineInput): EngineOutput {
     }
     return other.seats - other.rows.size > wanting ? other : sess;
   };
-  /** True when this student could pull a day forward into this session. */
+  /** True when this student could pull a day forward into this session (never away from a travel partner). */
   const wantsMove = (st: St, sess: Sess): boolean => {
     if (!budgetLeft(st)) return false;
     const row = latestMovable(st);
-    return !!row && row.date > sess.date && daysBetween(sess.date, row.date) >= gain && canTake(st, sess, row);
+    if (!row || row.date <= sess.date || daysBetween(sess.date, row.date) < gain || !canTake(st, sess, row)) return false;
+    return !(pairMates(st, row.sess, row) > 0 && pairMates(st, sess) === 0);
   };
   const moveRow = (row: Row, to: Sess, code: "pulled_forward" | "bumped_by_priority", facts: ChangeFacts) => {
     const st = row.st!;
@@ -480,7 +500,9 @@ export function planOpd(input: EngineInput): EngineOutput {
   };
 
   /* ---------------------------------------------------------- B and C */
-  type Cand = { st: St; row: Row | null; mate: boolean };
+  type Cand = { st: St; row: Row | null; mate: boolean; pair: boolean };
+  /** At risk first, then priority: a travel partner never goes ahead of either. */
+  const riskTier = (a: RankFacts, b: RankFacts) => Number(b.atRisk) - Number(a.atRisk) || a.tier - b.tier;
   const fillAndPull = (): boolean => {
     let changed = false;
     for (const sess of sessions) {
@@ -490,15 +512,15 @@ export function planOpd(input: EngineInput): EngineOutput {
         for (const st of active) {
           if (!st.elig[sess.idx]) continue;
           if (st.deficit > 0) {
-            if (canTake(st, sess)) cands.push({ st, row: null, mate: mates(st, sess) > 0 });
+            if (canTake(st, sess)) cands.push({ st, row: null, mate: teamMates(st, sess) > 0, pair: pairMates(st, sess) > 0 });
             continue;
           }
-          if (wantsMove(st, sess)) cands.push({ st, row: latestMovable(st), mate: mates(st, sess) > 0 });
+          if (wantsMove(st, sess)) cands.push({ st, row: latestMovable(st), mate: teamMates(st, sess) > 0, pair: pairMates(st, sess) > 0 });
         }
         if (!cands.length) break;
-        cands.sort((a, b) => compareCore(a.st.rank, b.st.rank) || Number(b.mate) - Number(a.mate) || compareRank(a.st.rank, a.st.id, b.st.rank, b.st.id));
+        cands.sort((a, b) => riskTier(a.st.rank, b.st.rank) || Number(b.pair) - Number(a.pair) || compareCore(a.st.rank, b.st.rank) || Number(b.mate) - Number(a.mate) || compareRank(a.st.rank, a.st.id, b.st.rank, b.st.id));
         const win = cands[0]!;
-        const runnersUp = cands.slice(1, 4).map((c) => ({ userId: c.st.id, decidedBy: decidedBy(win.st.rank, c.st.rank, win.mate && !c.mate) }));
+        const runnersUp = cands.slice(1, 4).map((c) => ({ userId: c.st.id, decidedBy: decidedBy(win.st.rank, c.st.rank, win.mate && !c.mate, win.pair && !c.pair) }));
         const to = withMates(win.st, sess, win.row ?? undefined);
         if (win.row) moveRow(win.row, to, "pulled_forward", { runnersUp });
         else addRow(win.st, to, { runnersUp });
@@ -726,6 +748,52 @@ export function planOpd(input: EngineInput): EngineOutput {
     free.push({ date: sess.date, batch: sess.batch, free: n, code, text: freeText(sess, n, code) });
   }
 
+  /* ---------------------------------------------------------- travel pairs split */
+  const pairSplits: PairSplit[] = [];
+  const groups = new Map<string, St[]>();
+  for (const st of students) {
+    const g = st.s.pairId;
+    // Someone who left or was marked finished is no longer travelling with the others.
+    if (!g || st.s.status === "withdrawn" || st.s.status === "finished_by_admin") continue;
+    groups.set(g, [...(groups.get(g) ?? []), st]);
+  }
+  const apartCode = (st: St, sess: Sess): PairSplitCode => {
+    const s = st.s;
+    if (st.away.has(sess.date)) return "away";
+    if (st.leave.has(sess.date)) return "leave";
+    if (s.status === "on_hold") return "on_hold";
+    if (s.status === "needs_details") return "needs_details";
+    if (sess.date < s.startDate) return "before_start";
+    if (st.last && sess.date > st.last) return "after_end";
+    if (s.shift !== "both" && s.shift !== sess.batch) return "time_of_day";
+    if ((st.dates.get(sess.date) ?? 0) > 0) return "other_time";
+    if (st.need === 0) return "done";
+    if (upcomingOf(st) >= st.need) return "enough_days";
+    if (!sess.usable) return "closed";
+    if (sess.date < noticeStart) return "too_close";
+    if (sess.rows.size >= sess.seats) return "full";
+    if (st.freed.has(sess.date)) return "recently_freed";
+    if ((st.weeks.get(sess.week) ?? 0) >= rules.maxPerWeek) return "week_limit";
+    return "kept";
+  };
+  for (const [pairId, list] of [...groups].sort(([a], [b]) => cmp(a, b))) {
+    if (list.length < 2) continue;
+    const seen = new Map<string, Sess>();
+    for (const st of list) for (const r of st.rows) seen.set(r.sess.key, r.sess);
+    for (const sess of [...seen.values()].sort((a, b) => cmp(a.date, b.date) || cmp(a.batch, b.batch) * -1)) {
+      const here = new Set([...sess.rows].map((r) => r.userId));
+      const together = list.filter((st) => here.has(st.id)).map((st) => st.id).sort();
+      const apart = list
+        .filter((st) => !here.has(st.id))
+        .sort((a, b) => cmp(a.id, b.id))
+        .map((st) => {
+          const code = apartCode(st, sess);
+          return { userId: st.id, code, text: pairSplitText(code) };
+        });
+      if (apart.length) pairSplits.push({ pairId, date: sess.date, batch: sess.batch, together, apart });
+    }
+  }
+
   const deleteIds = changes.filter((c) => c.from).map((c) => c.from!.id).sort();
   const inserts = changes.filter((c) => c.to).map((c) => ({ userId: c.userId, date: c.to!.date, batch: c.to!.batch }));
   return {
@@ -742,6 +810,7 @@ export function planOpd(input: EngineInput): EngineOutput {
     why,
     ranks,
     budgetUsed,
+    pairSplits,
     stats: {
       students: students.length,
       added: changes.filter((c) => c.kind === "added").length,

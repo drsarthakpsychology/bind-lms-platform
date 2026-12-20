@@ -116,9 +116,10 @@ export function compareRank(a: RankFacts, aId: string, b: RankFacts, bId: string
 }
 
 /** Which factor put the winner ahead of the other student. */
-export function decidedBy(winner: RankFacts, other: RankFacts, team = false): DecidedBy {
+export function decidedBy(winner: RankFacts, other: RankFacts, team = false, pair = false): DecidedBy {
   if (winner.atRisk !== other.atRisk) return "at_risk";
   if (winner.tier !== other.tier) return "priority";
+  if (pair) return "pair";
   if (winner.slack !== other.slack) return "slack";
   if (winner.progress !== other.progress) return "progress";
   if (winner.waitedDays !== other.waitedDays) return "waited";
