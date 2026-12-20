@@ -82,6 +82,7 @@ export function TravelPartners({ b, row, canAct }: { b: Board; row: W.ClinicOpdB
   const act = usePairActions(b.cohortId);
   const [picking, setPicking] = React.useState(false);
   const [text, setText] = React.useState("");
+  // Older servers send no partner list at all; newer ones send one on every row (maybe empty).
   if (row.travelsWith === undefined) return null;
   const partners = row.travelsWith;
   if (!canAct && !partners.length) return null;
