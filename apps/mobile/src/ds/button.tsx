@@ -155,7 +155,15 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
     <Pressable {...a11y} testID={testID} onPress={press} onPressIn={pressIn} onPressOut={pressOut} disabled={stopped} hitSlop={small ? 4 : 0} style={[{ alignSelf: full === false || small ? "flex-start" : "stretch", opacity: blocked && kind !== "primary" ? 0.6 : 1 }, style]}>
       <Animated.View style={[{ minHeight: small ? 44 : tall ? TALL : kind === "primary" || kind === "ink" ? layout.primary : layout.target, paddingHorizontal: small ? space[4] : space[5], paddingVertical: small ? space[2] : space[3], borderRadius: 999, backgroundColor: fill, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[2] }, sunk]}>
         <Animated.View style={[{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[2], flexShrink: 1 }, labelFace]}>
-          <T v={small ? "small" : "button"} tone={tone} center style={[{ flexShrink: 1 }, small ? { fontFamily: fonts.bold } : null]}>
+          <T
+            v={small ? "small" : "button"}
+            tone={tone}
+            center
+            // Small labels are short words ("OPD"): never break them inside a word (Android mis-measures bold text and split "OPD" over two lines).
+            numberOfLines={small ? 1 : undefined}
+            textBreakStrategy="simple"
+            style={[small ? { flexShrink: 0, fontFamily: fonts.bold } : { flexShrink: 1 }]}
+          >
             {label}
           </T>
           {spinning ? <ActivityIndicator size="small" color={c.muted} /> : icon}
