@@ -1,0 +1,40 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+const fake = vi.hoisted(() => ({ latest: null as null | Record<string, unknown> }));
+vi.mock("@/lib/app-download/r2-store", () => ({ readPublishedApk: vi.fn(async () => fake.latest) }));
+vi.mock("@/components/site/site-header", () => ({ SiteHeader: () => null }));
+vi.mock("@/components/site/site-footer", () => ({ SiteFooter: () => null }));
+
+import AppPage from "./page";
+
+const html = async () => renderToStaticMarkup(await AppPage());
+
+beforeEach(() => {
+  fake.latest = null;
+});
+
+describe("/app", () => {
+  it("says the app will be here soon when nothing is published, with no download button", async () => {
+    const h = await html();
+    expect(h).toContain("Get the VIBHA app on Android");
+    expect(h).toContain("The Android app will be here soon.");
+    expect(h).not.toContain('href="/app/android"');
+    expect(h).toContain("Coming soon on the App Store.");
+  });
+
+  it("shows the download button, version and size when published", async () => {
+    fake.latest = { versionName: "1.0.0", versionCode: 31, size: 82 * 1024 * 1024, key: "app/android/vibha-31.apk" };
+    const h = await html();
+    expect(h).toContain('href="/app/android"');
+    expect(h).toContain("Download for Android");
+    expect(h).toContain("Version 1.0.0 (31), 82 MB");
+    expect(h).toContain("allow installs from this browser");
+  });
+
+  it("uses no en or em dashes", async () => {
+    fake.latest = { versionName: "1.0.0", versionCode: 31, size: 1024 * 1024, key: "app/android/vibha-31.apk" };
+    expect(await html()).not.toMatch(/[\u2013\u2014]/);
+  });
+});

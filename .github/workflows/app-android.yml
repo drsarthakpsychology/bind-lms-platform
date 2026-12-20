@@ -20,6 +20,12 @@
 #                               https://vibhapsychology.com/api/app/v1
 #     EAS_PROJECT_ID            the Expo project id (needed for push tokens)
 #
+# Website download: a run by hand with api_mode = live also publishes the APK
+# as a GitHub release (tag android-<run number>, with android-latest.json).
+# The website copies it to its own storage within about 10 minutes and serves
+# it at /app. Push builds and mock builds publish nothing.
+# How it works: docs/app/ANDROID_DOWNLOAD.md
+#
 # For Google Play use "App Android release" (app-android-release.yml): it makes
 # the signed .aab bundle Play needs, with the real server by default.
 #
@@ -54,6 +60,9 @@ jobs:
     name: Build the APK
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      version_name: ${{ steps.version.outputs.name }}
+      version_code: ${{ steps.version.outputs.code }}
     defaults:
       run:
         working-directory: apps/mobile
@@ -105,6 +114,19 @@ jobs:
           [ "$HAS_FIREBASE" = "true" ] || echo "::warning::No GOOGLE_SERVICES_JSON secret: this APK cannot get push notifications."
           [ -n "$EAS_PROJECT_ID" ] || echo "::warning::No EAS_PROJECT_ID variable: this APK cannot get push notifications."
 
+      - name: Work out the build number (live builds run by hand only)
+        # Each website version gets a higher Android version code, so phones
+        # accept it as an update over the one before.
+        if: github.event_name == 'workflow_dispatch' && inputs.api_mode == 'live'
+        run: echo "APP_BUILD_NUMBER=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+
+      - name: Note the version
+        id: version
+        run: |
+          name=$(sed -n 's/^const VERSION = "\([^"]*\)";.*/\1/p' app.config.ts | head -1)
+          echo "name=${name:-1.0.0}" >> "$GITHUB_OUTPUT"
+          echo "code=${APP_BUILD_NUMBER:-1}" >> "$GITHUB_OUTPUT"
+
       - name: Make the Android project
         run: npx expo prebuild --platform android --no-install --clean
 
@@ -138,3 +160,62 @@ jobs:
           path: out/*.apk
           retention-days: 30
           if-no-files-found: error
+
+  # Only a live build run by hand goes to the website. This job alone may
+  # write to the repository (to make the release); the build job may not.
+  publish:
+    name: Publish the APK for the website
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.api_mode == 'live'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency:
+      group: app-android-publish
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: vibha-psychology-android-${{ github.run_number }}
+          path: out
+
+      - name: Make the release (android-${{ github.run_number }})
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_NAME: ${{ needs.build.outputs.version_name }}
+          VERSION_CODE: ${{ needs.build.outputs.version_code }}
+        run: |
+          set -euo pipefail
+          apk="out/vibha-psychology-live-${GITHUB_RUN_NUMBER}.apk"
+          [ -f "$apk" ] || { echo "::error::$apk is missing."; exit 1; }
+          [[ "$VERSION_CODE" =~ ^[0-9]{1,9}$ ]] || { echo "::error::Bad version code: $VERSION_CODE"; exit 1; }
+          [[ "$VERSION_NAME" =~ ^[0-9A-Za-z.+_-]{1,32}$ ]] || { echo "::error::Bad version name: $VERSION_NAME"; exit 1; }
+          size=$(stat -c %s "$apk")
+          sha=$(sha256sum "$apk" | cut -d' ' -f1)
+          jq -n --arg name "$VERSION_NAME" --argjson code "$VERSION_CODE" --argjson run "$GITHUB_RUN_NUMBER" \
+            --argjson size "$size" --arg sha "$sha" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '{versionName: $name, versionCode: $code, runNumber: $run, size: $size, sha256: $sha, builtAt: $at}' > out/android-latest.json
+          cat out/android-latest.json
+          tag="android-${GITHUB_RUN_NUMBER}"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # A re-run of this job: replace the files on the same release.
+            gh release upload "$tag" "$apk" out/android-latest.json --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" "$apk" out/android-latest.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Android app ${VERSION_NAME} (${VERSION_CODE})" \
+              --notes "Android app for the website download (/app). Built from ${GITHUB_SHA}." --latest
+          fi
+
+      - name: Ask the website to fetch it now
+        # Optional: the website also checks by itself every 10 minutes (app-apk-sync.yml).
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "${APP_URL:-}" ] || [ -z "${CRON_SECRET:-}" ]; then
+            echo "No APP_URL or CRON_SECRET secret: the website picks it up on its next check."
+            exit 0
+          fi
+          curl -fsS --max-time 280 -H "Authorization: Bearer ${CRON_SECRET}" "${APP_URL%/}/api/internal/cron?task=apk-sync" \
+            || echo "::warning::The website did not take it yet. It checks again within 10 minutes."

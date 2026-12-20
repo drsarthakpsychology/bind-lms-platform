@@ -1,5 +1,5 @@
 import { MiddleTruncate } from "@/components/ui/middle-truncate";
-import { Bell } from "lucide-react";
+import { Bell, Smartphone } from "lucide-react";
 import { ColourBlindToggle } from "@/components/settings/colour-blind-toggle";
 import { ReactionsToggle } from "@/components/reactions/reactions-toggle";
 import { getSession } from "@/lib/auth/session";
@@ -113,6 +113,14 @@ export default async function SettingsPage() {
             leading={<Bell className="size-4 text-foreground" aria-hidden />}
             title="Your notifications"
             subtitle="Replies to your posts and anything that needs you."
+          />
+        </MobileSection>
+
+        <MobileSection title="The app">
+          <MobileListItem
+            href="/app"
+            leading={<Smartphone className="size-4 text-foreground" aria-hidden />}
+            title="Get the Android app"
           />
         </MobileSection>
 
