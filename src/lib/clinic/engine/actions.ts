@@ -9,6 +9,7 @@
  *
  * Each answers { ok: true, data } or { ok: false, code, error } (plain words).
  */
+import { revalidatePath } from "next/cache";
 import type { z } from "zod";
 import { requireAdmin, requireSession, requireSuperAdminSandbox } from "@/lib/auth/guards";
 import type { Profile } from "@/lib/auth/session";
@@ -97,5 +98,11 @@ export async function myOpdPlanCard(cohortId?: string | null) {
   return run("self", (p) => myOpdPlan(clinicDb(), p.id, cohort(cohortId), Date.now()));
 }
 export async function saveMyOpdAvailability(body: unknown) {
-  return run("self", (p) => saveAvailability(clinicDb(), p.id, parse(s.availabilitySchema, body), Date.now()), "opd-self");
+  const r = await run("self", (p) => saveAvailability(clinicDb(), p.id, parse(s.availabilitySchema, body), Date.now()), "opd-self");
+  // The OPD page and Home show the new availability (also after Back).
+  if (r.ok) {
+    revalidatePath("/opd");
+    revalidatePath("/dashboard");
+  }
+  return r;
 }

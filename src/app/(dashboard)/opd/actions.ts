@@ -86,9 +86,7 @@ export async function myOpdPlan() {
   return myOpdPlanCard();
 }
 
-/** Save my availability, then the OPD page and Home show it. */
+/** Save my availability (the action refreshes the OPD page and Home itself). */
 export async function saveMyAvailability(body: unknown) {
-  const r = await saveMyOpdAvailability(body);
-  if (r.ok) fresh();
-  return r;
+  return saveMyOpdAvailability(body);
 }
