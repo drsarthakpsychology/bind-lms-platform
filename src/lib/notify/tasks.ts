@@ -4,6 +4,7 @@ import { allRowsIn } from "@/lib/db/all-rows";
 import { loadTaskRosterAll } from "@/lib/admin/task-roster";
 import { batchIdFor, sendNotifications } from "@/lib/notify/send";
 import { isMissingColumn } from "@/lib/course/assignment";
+import { endedOnlyUserIds } from "@/lib/cohorts/ended";
 
 /**
  * Notices about lecture tasks. Each goes through sendNotifications (bell and
@@ -15,6 +16,9 @@ import { isMissingColumn } from "@/lib/course/assignment";
  *   task-redo:<submissionId>:<redo_count>   "Do it again", with the note
  *   task-ok:<submissionId>                  accepted
  *   task-nudge:<lessonId>:<day>             "remind those who have not sent", once a day
+ * The automatic ones (a task went live, due tomorrow, due now) skip students
+ * whose every batch is marked ended. Notices a person causes (a review, the
+ * admin's remind button) still go.
  * Nothing here throws: a failure comes back as `error`.
  * Not tied to the clinic reminder choices (src/lib/reminders/prefs.ts).
  */
@@ -99,6 +103,13 @@ async function sentIds(assignmentId: string): Promise<Set<string>> {
 const taskLink = (l: Lecture) => `/courses/${l.courseId}/lessons/${l.id}?tab=assignment`;
 const body = (text: string, l: Lecture, label = "Open your task") => `<p>${esc(text)}</p><p><a href="${taskLink(l)}">${label}</a></p>`;
 
+/** Drops students whose every batch has ended (automatic notices only). */
+async function stillRunning(userIds: string[]): Promise<string[]> {
+  if (!userIds.length) return userIds;
+  const ended = await endedOnlyUserIds(createAdminClient(), userIds);
+  return ended.size ? userIds.filter((u) => !ended.has(u)) : userIds;
+}
+
 async function send(key: string, userIds: string[], title: string, html: string, sentBy: string | null = null): Promise<TaskNoticeResult> {
   if (!userIds.length) return { sent: 0, skipped: "nobody to tell" };
   const res = await sendNotifications({ userIds, title, html, type: "message", sentBy, batchId: batchIdFor(key) });
@@ -121,7 +132,7 @@ export async function notifyTaskLive(assignmentId: string): Promise<TaskNoticeRe
     const lecture = (await readLectures([task.lessonId])).get(task.lessonId);
     if (!lecture?.open) return { sent: 0, skipped: "lecture is not open to students" };
     const roster = await loadTaskRosterAll(task.lessonId);
-    return await send(`task-new:${task.id}`, roster.map((s) => s.id), `New task for ${lecture.title}`, body(`There is a new task for ${lecture.title}.`, lecture));
+    return await send(`task-new:${task.id}`, await stillRunning(roster.map((s) => s.id)), `New task for ${lecture.title}`, body(`There is a new task for ${lecture.title}.`, lecture));
   } catch (e) {
     return fail(e);
   }
@@ -220,7 +231,7 @@ export async function runTaskReminders(now: Date = new Date()): Promise<TaskRemi
       if (!lecture?.open) continue;
       const window = taskWindow(now, t.dueAt) as "soon" | "due";
       const [roster, sent] = await Promise.all([loadTaskRosterAll(t.lessonId), sentIds(t.id)]);
-      const todo = roster.filter((s) => !sent.has(s.id)).map((s) => s.id);
+      const todo = await stillRunning(roster.filter((s) => !sent.has(s.id)).map((s) => s.id));
       const res =
         window === "soon"
           ? await send(`task-soon:${t.id}`, todo, `Your task for ${lecture.title} is due tomorrow`, body(`Your task for ${lecture.title} is due tomorrow.`, lecture))

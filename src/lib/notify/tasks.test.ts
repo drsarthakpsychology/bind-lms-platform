@@ -94,6 +94,30 @@ describe("a task going live", () => {
   });
 });
 
+describe("ended batches", () => {
+  const endBatch = () => {
+    db.tables.cohorts = [{ id: "co1", name: "Cohort 1", status: "ended", completed_at: "2026-12-01T00:00:00Z" }];
+  };
+  it("a task going live tells nobody in an ended batch", async () => {
+    endBatch();
+    expect((await notifyTaskLive(A)).sent).toBe(0);
+    expect(notices()).toHaveLength(0);
+  });
+  it("due tomorrow and due now tell nobody in an ended batch", async () => {
+    endBatch();
+    expect((await runTaskReminders(at(-23 * HOUR))).sent).toBe(0);
+    expect((await runTaskReminders(at(10 * 60_000))).sent).toBe(0);
+    expect(notices()).toHaveLength(0);
+  });
+  it("someone also in a running batch still hears", async () => {
+    endBatch();
+    db.tables.cohorts.push({ id: "co2", name: "Cohort 2", status: "active" });
+    db.tables.cohort_members.push({ user_id: "a", cohort_id: "co2" });
+    await notifyTaskLive(A);
+    expect(who()).toEqual(["a"]);
+  });
+});
+
 describe("timed reminders", () => {
   it("sends 'due tomorrow' in the soon window to must-do students who sent nothing, once", async () => {
     db.tables.submissions = [{ id: "s1", assignment_id: A, user_id: "b", status: "pending_review" }];
