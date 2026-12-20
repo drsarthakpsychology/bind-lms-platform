@@ -2,52 +2,119 @@ import { describe, expect, it } from "vitest";
 import { checkPlan } from "./check";
 import { planOpd } from "./plan";
 import { day, RULES, sessionsFor, student } from "./testkit";
-import type { EngineInput, EngineOutput, PlannedDay } from "./types";
+import type { ChangeCode, EngineChange, EngineInput, EngineOutput, PlannedDay, Shift } from "./types";
 
-/** The checker must catch a broken plan, or the property tests prove nothing. */
-describe("checkPlan catches broken plans", () => {
-  const today = "2027-03-01";
-  const input: EngineInput = {
-    today,
-    seed: 1,
-    rules: RULES,
-    sessions: sessionsFor(today, 20, { morning: 1 }),
-    students: [student("X", { required: 2, startDate: "2027-03-04", endDate: "2027-03-12", away: ["2027-03-05"], recentlyFreed: ["2027-03-06"] }), student("Y", { required: 1 })],
-    current: [day("y1", "Y", "2027-03-02"), day("p1", "Y", "2027-03-15", "morning", { pinned: true })],
-  };
-  const good = planOpd(input);
-  const withDay = (d: Partial<PlannedDay>): EngineOutput => {
-    const extra: PlannedDay = { id: null, userId: "X", date: "2027-03-09", batch: "morning", pinned: false, used: false, state: "added", ...d };
-    return { ...good, schedule: [...good.schedule, extra], apply: { ...good.apply, inserts: [...good.apply.inserts, { userId: extra.userId, date: extra.date, batch: extra.batch }] } };
-  };
-  const rules = (o: EngineOutput) => [...new Set(checkPlan(input, o).map((v) => v.rule))];
+/**
+ * The checker must catch broken plans on its own, whatever the planner's
+ * labels say. Each bad plan here is hand made and internally consistent
+ * (schedule, change list and write list agree), and carries misleading labels.
+ */
+const today = "2027-03-01"; // Monday; hold to 3 Mar, new days from 3 Mar
+const base: EngineInput = {
+  today,
+  seed: 1,
+  rules: RULES,
+  sessions: sessionsFor(today, 30, { morning: 1, evening: 1 }),
+  students: [
+    student("X", { required: 2, startDate: "2027-03-02", endDate: "2027-03-26", away: ["2027-03-05"], recentlyFreed: ["2027-03-06"] }),
+    student("Y", { required: 1 }),
+    student("H", { required: 1, priority: "high" }),
+  ],
+  current: [day("x10", "X", "2027-03-10"), day("x12", "X", "2027-03-12"), day("y02", "Y", "2027-03-02"), day("p15", "Y", "2027-03-15", "morning", { pinned: true })],
+};
 
-  it("accepts the engine's own plan", () => {
-    expect(checkPlan(input, good)).toEqual([]);
+type Ins = { userId: string; date: string; batch?: Shift };
+
+/** A consistent output with the given deletes and inserts, labelled as the caller likes. */
+function fake(input: EngineInput, deletes: { id: string; code: ChangeCode; countsToBudget?: boolean }[], inserts: Ins[]): EngineOutput {
+  const out = planOpd({ ...input, current: [] });
+  const byId = new Map(input.current.map((d) => [d.id, d]));
+  const del = new Set(deletes.map((d) => d.id));
+  const schedule: PlannedDay[] = [
+    ...input.current.filter((d) => d.date >= input.today && !del.has(d.id)).map((d): PlannedDay => ({ id: d.id, userId: d.userId, date: d.date, batch: d.batch, pinned: !!d.pinned, used: !!d.logged, state: "kept" })),
+    ...inserts.map((x): PlannedDay => ({ id: null, userId: x.userId, date: x.date, batch: x.batch ?? "morning", pinned: false, used: false, state: "added" })),
+  ];
+  const changes: EngineChange[] = [
+    ...deletes.map((d): EngineChange => {
+      const row = byId.get(d.id)!;
+      return { kind: "removed", userId: row.userId, code: d.code, from: { id: row.id, date: row.date, batch: row.batch }, to: null, forced: true, countsToBudget: d.countsToBudget ?? false, reason: "", facts: {} };
+    }),
+    ...inserts.map((x): EngineChange => ({ kind: "added", userId: x.userId, code: "added_need", from: null, to: { date: x.date, batch: x.batch ?? "morning" }, forced: false, countsToBudget: false, reason: "", facts: {} })),
+  ];
+  return { ...out, schedule, changes, apply: { deleteIds: deletes.map((d) => d.id), inserts: inserts.map((x) => ({ userId: x.userId, date: x.date, batch: x.batch ?? "morning" })) } };
+}
+const rulesOf = (input: EngineInput, o: EngineOutput) => [...new Set(checkPlan(input, o).map((v) => v.rule))].sort();
+
+describe("checkPlan is an independent last gate", () => {
+  it("accepts the engine's own plan and an empty plan", () => {
+    expect(checkPlan(base, planOpd(base))).toEqual([]);
+    expect(checkPlan(base, fake(base, [], []))).toEqual([]);
   });
-  it("finds each kind of broken rule", () => {
-    expect(rules(withDay({ date: "2027-03-07" }))).toContain("new_day"); // Sunday
-    expect(rules(withDay({ date: "2027-03-03" }))).toContain("new_day"); // before start
-    expect(rules(withDay({ date: "2027-03-05" }))).toContain("new_day"); // away
-    expect(rules(withDay({ date: "2027-03-06" }))).toContain("new_day"); // freed lately
-    expect(rules(withDay({ date: "2027-03-13" }))).toContain("new_day"); // after end
-    expect(rules(withDay({ batch: "evening" }))).toContain("new_day"); // wrong time, no session
-    const xDay = good.schedule.find((d) => d.userId === "X")!;
-    expect(rules(withDay({ date: xDay.date, userId: "Y" }))).toContain("seats");
-    expect(rules(withDay({ date: xDay.date }))).toContain("one_a_day");
-    expect(rules(withDay({ date: "2027-03-11" }))).toContain("surplus");
-    const noHeld = { ...good, schedule: good.schedule.filter((d) => d.id !== "y1"), apply: { ...good.apply, deleteIds: ["y1"] } };
-    expect(rules(noHeld)).toContain("hold");
-    const noPin = { ...good, schedule: good.schedule.filter((d) => d.id !== "p1"), apply: { ...good.apply, deleteIds: ["p1"] } };
-    expect(rules(noPin)).toEqual(expect.arrayContaining(["pinned", "apply"]));
+
+  it("catches a removal wrongly labelled away", () => {
+    expect(rulesOf(base, fake(base, [{ id: "x12", code: "removed_away" }], []))).toEqual(["removal"]);
   });
-  it("finds a move over the change limit or under the smallest gain", () => {
-    const tight: EngineInput = { ...input, students: input.students.map((s) => ({ ...s, recentAutoMoves: 2 })) };
-    const moved: EngineOutput = {
-      ...good,
-      changes: [{ kind: "moved", userId: "X", code: "pulled_forward", from: { id: "z", date: "2027-03-10", batch: "morning" }, to: { date: "2027-03-09", batch: "morning" }, forced: false, countsToBudget: true, reason: "", facts: {} }],
-    };
-    const found = [...new Set(checkPlan(tight, moved).map((v) => v.rule))];
-    expect(found).toEqual(expect.arrayContaining(["budget", "gain"]));
+
+  it("catches a removal wrongly labelled finished", () => {
+    expect(rulesOf(base, fake(base, [{ id: "x12", code: "released_done" }], []))).toEqual(["removal"]);
+  });
+
+  it("catches a budget bypass where the move says it does not count", () => {
+    const tight = { ...base, students: base.students.map((s) => (s.userId === "X" ? { ...s, recentAutoMoves: 2 } : s)) };
+    expect(rulesOf(tight, fake(tight, [{ id: "x12", code: "removed_shift", countsToBudget: false }], [{ userId: "X", date: "2027-03-08" }]))).toEqual(["budget"]);
+  });
+
+  it("catches an unforced later move labelled as a time of day change", () => {
+    expect(rulesOf(base, fake(base, [{ id: "x10", code: "removed_shift" }], [{ userId: "X", date: "2027-03-19" }]))).toEqual(["later"]);
+  });
+
+  it("catches a move earlier by less than the smallest gain", () => {
+    expect(rulesOf(base, fake(base, [{ id: "x10", code: "pulled_forward" }], [{ userId: "X", date: "2027-03-09" }]))).toEqual(["gain"]);
+  });
+
+  it("allows a later move when a higher priority student took that seat", () => {
+    expect(rulesOf(base, fake(base, [{ id: "x10", code: "bumped_by_priority" }], [{ userId: "X", date: "2027-03-19" }, { userId: "H", date: "2027-03-10" }]))).toEqual([]);
+  });
+
+  it("catches a day deleted and inserted again", () => {
+    expect(rulesOf(base, fake(base, [{ id: "x12", code: "removed_seats_cut" }], [{ userId: "X", date: "2027-03-12" }]))).toContain("reinsert");
+  });
+
+  it("catches a day taken off inside the hold window with no reason", () => {
+    expect(rulesOf(base, fake(base, [{ id: "y02", code: "removed_closed" }], [{ userId: "Y", date: "2027-03-04" }]))).toContain("hold");
+  });
+
+  it("catches a pinned day deleted", () => {
+    expect(rulesOf(base, fake(base, [{ id: "p15", code: "removed_away" }], []))).toContain("apply");
+  });
+
+  it("catches each broken rule for a new day", () => {
+    const one = (date: string, batch: Shift = "morning", userId = "X") => rulesOf(base, fake(base, [{ id: "x12", code: "pulled_forward" }], [{ userId, date, batch }]));
+    expect(one("2027-03-07")).toContain("new_day"); // Sunday
+    expect(one("2027-03-05")).toContain("new_day"); // away
+    expect(one("2027-03-06")).toContain("new_day"); // freed lately
+    expect(one("2027-03-29")).toContain("new_day"); // after end
+    expect(one("2027-03-02")).toContain("new_day"); // inside the notice days
+    expect(one("2027-03-08", "evening")).toContain("new_day"); // wrong time of day
+    expect(one("2027-03-15")).toContain("seats"); // Y's pinned day fills it
+    expect(one("2027-03-10")).toContain("one_a_day");
+    expect(rulesOf(base, fake(base, [], [{ userId: "X", date: "2027-03-08" }]))).toContain("surplus");
+    expect(rulesOf(base, fake(base, [], [{ userId: "Z", date: "2027-03-08" }]))).toContain("new_day");
+  });
+
+  it("catches a finished student left with a day", () => {
+    const done = { ...base, students: base.students.map((s) => (s.userId === "X" ? { ...s, done: 2 } : s)) };
+    expect(rulesOf(done, fake(done, [{ id: "x10", code: "released_done" }], []))).toEqual(["finished"]);
+    expect(rulesOf(done, fake(done, [{ id: "x10", code: "released_done" }, { id: "x12", code: "released_done" }], []))).toEqual([]);
+  });
+
+  it("leaves a student with broken case numbers untouched", () => {
+    const broken = { ...base, students: base.students.map((s) => (s.userId === "X" ? { ...s, required: Number.NaN } : s)) };
+    expect(rulesOf(broken, fake(broken, [{ id: "x12", code: "released_done" }], []))).toEqual(["cannot_plan"]);
+  });
+
+  it("catches a write list that does not match the schedule", () => {
+    const o = fake(base, [{ id: "x12", code: "released_surplus" }], []);
+    expect(rulesOf(base, { ...o, apply: { deleteIds: [], inserts: [] } })).toContain("apply");
   });
 });

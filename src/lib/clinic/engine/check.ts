@@ -1,182 +1,268 @@
 import { addDays, daysBetween, mondayOf, weekday } from "../time";
-import { isProtected } from "./plan";
-import { lastDateOf, normRules, visitsNeeded } from "./rank";
-import type { ChangeCode, EngineInput, EngineOutput, Shift, Violation } from "./types";
+import type { EngineDay, EngineInput, EngineOutput, EngineStudent, Shift, Violation } from "./types";
 
 /**
- * Checks a plan against the hard rules. Pure. Returns every broken rule; an
- * empty list means the plan is safe to apply. Used by the tests on hundreds of
- * random cohorts, and by the server as a last check before writing.
+ * The last gate before a plan is written. Pure, and on purpose independent of
+ * the planner: it imports nothing from plan.ts or rank.ts and trusts none of
+ * the planner's labels (codes, "forced", "countsToBudget", "state"). It works
+ * only from the input and the write list (`apply`): which rows are deleted and
+ * which are inserted. An empty list means the plan is safe to apply.
  *
- * Rules:
- *   seats       no session has more people than seats, unless it was already
- *               over before the plan and the plan added nobody to it
- *   pinned      pinned, admin, logged and attended days are kept as they are
- *   hold        nothing inside the hold window is moved or removed, except a
- *               student who finished or a date that became impossible
- *   new_day     every added or moved day: open, not a Sunday, holiday or
- *               cancelled session, the student active, within their start and
- *               last date, their time of day, not away or on leave, at least
- *               the notice days ahead, not a date freed for them lately, and
- *               within the most days in a week
- *   one_a_day   at most one day per student per date
- *   finished    a student who needs no more visits has no unprotected day left
- *   surplus     no student is given more days than visits needed
- *   budget      automatic moves respect the change limit for the week
- *   gain        a pulled forward day gains at least the smallest gain
- *   apply       the write list only deletes rows it may delete
+ * Rules (the `rule` field of each violation):
+ *   apply      the write list deletes only rows that exist, are from today on,
+ *              and are not pinned, admin, logged or attended; the plan's
+ *              schedule and change list match the write list
+ *   reinsert   a row is deleted and the same student, date and time inserted
+ *   seats      no session has more people than seats, unless it was already
+ *              over before and the plan inserted nobody there
+ *   new_day    every inserted day: the student is known, plannable and
+ *              active; the session is open, not a Sunday, holiday or
+ *              cancelled; within start and last date; their time of day; not
+ *              away or on leave; at least the notice days ahead; not a date
+ *              freed for them lately; within the most days in a week
+ *   one_a_day  an inserted day never makes two days on one date
+ *   hold       inside the hold window only these removals are allowed: the
+ *              student finished, left or is on hold, the session is closed,
+ *              the student is away or on leave, the date is after their last
+ *              date, or a second day on the same date
+ *   removal    a day taken off with no reason in the input (no forced reason
+ *              and the student would be left with fewer days than visits
+ *              still needed)
+ *   later      a day moved later with no forced reason (seat taken by a
+ *              higher priority student counts as a reason)
+ *   gain       a day moved earlier by less than the smallest gain
+ *   budget     moves worked out from the write list, plus the moves already
+ *              made this week, stay within the change limit
+ *   finished   a student who needs no more visits keeps no unprotected day
+ *   surplus    a student is never given days beyond the visits still needed
+ *   cannot_plan a student whose case numbers are missing or broken is left
+ *              exactly as they are
  */
 
-/** Removals allowed inside the hold window: the student finished or left, or the date became impossible. */
-export const HOLD_EXCEPTIONS: ReadonlySet<ChangeCode> = new Set<ChangeCode>([
-  "released_done",
-  "removed_away",
-  "removed_leave",
-  "removed_holiday",
-  "removed_cancelled",
-  "removed_closed",
-  "removed_after_end",
-  "removed_withdrawn",
-  "removed_on_hold",
-  "removed_duplicate",
-]);
+/* ------------------------------------------------------------ own small helpers */
+
+const PRIORITY_TIER: Record<string, number> = { high: 0, normal: 1, low: 2 };
+
+function wholeIn(v: unknown, lo: number, hi: number, dflt: number): number {
+  return typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.floor(v))) : dflt;
+}
+
+function perVisit(v: unknown): number | null {
+  return typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.min(10, Math.max(0.5, v)) : null;
+}
+
+/** True when the student's required cases are a real, non negative number. */
+function plannable(s: EngineStudent): boolean {
+  return typeof s.required === "number" && Number.isFinite(s.required) && s.required >= 0;
+}
+
+/** Visits still needed, from the input only. */
+function needOf(s: EngineStudent, cohortPerVisit: number): number {
+  if (s.status === "finished_by_admin") return 0;
+  const nonNeg = (n: unknown) => (typeof n === "number" && Number.isFinite(n) && n > 0 ? n : 0);
+  const left = s.required - nonNeg(s.done) - nonNeg(s.inFlight);
+  if (left <= 0) return 0;
+  const cpv = perVisit(s.expectedCasesPerVisit) ?? cohortPerVisit;
+  return Math.ceil(left / cpv - 1e-9);
+}
+
+function lastOf(s: EngineStudent, cohortEnd: string | null): string | null {
+  const a = s.endDate ?? null;
+  if (a && cohortEnd) return a < cohortEnd ? a : cohortEnd;
+  return a ?? cohortEnd;
+}
+
+const keyOf = (userId: string, date: string, batch: Shift) => `${userId}|${date}|${batch}`;
+const sessKey = (date: string, batch: Shift) => `${date}|${batch}`;
+const locked = (d: EngineDay) => !!d.pinned || d.origin === "admin" || !!d.logged || !!d.attended;
+
+/** Removal reasons that are allowed inside the hold window. */
+const HOLD_OK = new Set(["status", "finished", "closed", "away", "after_end", "duplicate"]);
 
 export function checkPlan(input: EngineInput, out: EngineOutput): Violation[] {
   const v: Violation[] = [];
-  const rules = normRules(input.rules);
+  const r = input.rules;
+  const holdDays = wholeIn(r.holdDays, 0, 60, 0);
+  const noticeDays = wholeIn(r.noticeDays, 0, 60, 0);
+  const budget = wholeIn(r.changeBudget, 0, 99, 0);
+  const minGain = wholeIn(r.minGainDays, 1, 60, 1);
+  const maxPerWeek = wholeIn(r.maxPerWeek, 1, 6, 6);
+  const cohortPerVisit = perVisit(r.expectedCasesPerVisit) ?? 1;
+  const cohortEnd = r.cohortEnd ?? null;
   const today = input.today;
-  const holdEnd = addDays(today, rules.holdDays);
-  const noticeStart = addDays(today, rules.noticeDays);
-  const sk = (date: string, batch: Shift) => `${date}|${batch}`;
+  const holdEnd = addDays(today, holdDays);
+  const noticeStart = addDays(today, noticeDays);
 
+  /* sessions as the input describes them */
   const holidays = new Set(input.holidays ?? []);
-  const cancelled = new Set((input.cancelled ?? []).map((c) => sk(c.date, c.batch)));
+  const cancelled = new Set((input.cancelled ?? []).map((c) => sessKey(c.date, c.batch)));
   const sessions = new Map<string, { seats: number; usable: boolean }>();
   for (const s of input.sessions) {
-    const k = sk(s.date, s.batch);
-    if (sessions.has(k)) continue;
+    const k = sessKey(s.date, s.batch);
     const usable = !!s.open && weekday(s.date) !== 0 && !holidays.has(s.date) && !cancelled.has(k);
     sessions.set(k, { seats: Math.max(0, Math.floor(Number.isFinite(s.seats) ? s.seats : 0)), usable });
   }
+  const usableSeats = (date: string, batch: Shift) => {
+    const s = sessions.get(sessKey(date, batch));
+    return s && s.usable ? s.seats : 0;
+  };
+  const isUsable = (date: string, batch: Shift) => !!sessions.get(sessKey(date, batch))?.usable;
+
   const students = new Map(input.students.map((s) => [s.userId, s]));
-  const before = new Map(input.current.map((d) => [d.id, d]));
+  const byId = new Map(input.current.map((d) => [d.id, d]));
   const future = input.current.filter((d) => d.date >= today);
 
-  /* every day in the plan */
-  const bySession = new Map<string, number>();
-  const newBySession = new Map<string, number>();
-  const oldBySession = new Map<string, number>();
-  for (const d of future) oldBySession.set(sk(d.date, d.batch), (oldBySession.get(sk(d.date, d.batch)) ?? 0) + 1);
-  const perDate = new Map<string, number>();
-  const weekCount = new Map<string, number>();
-  for (const d of input.current) {
-    if (d.date >= today) continue;
-    const k = `${d.userId}|${mondayOf(d.date)}`;
-    weekCount.set(k, (weekCount.get(k) ?? 0) + 1);
-  }
-  for (const d of out.schedule) {
-    const k = sk(d.date, d.batch);
-    bySession.set(k, (bySession.get(k) ?? 0) + 1);
-    if (d.state !== "kept") newBySession.set(k, (newBySession.get(k) ?? 0) + 1);
-    const pd = `${d.userId}|${d.date}`;
-    perDate.set(pd, (perDate.get(pd) ?? 0) + 1);
-    const wk = `${d.userId}|${mondayOf(d.date)}`;
-    weekCount.set(wk, (weekCount.get(wk) ?? 0) + 1);
-    if (d.date < today) v.push({ rule: "past", userId: d.userId, date: d.date, batch: d.batch, text: "A past day is in the plan." });
-  }
-  for (const [k, n] of bySession) {
-    const sess = sessions.get(k);
-    const seats = sess?.usable ? sess.seats : 0;
-    if (n <= seats) continue;
-    const [date, batch] = k.split("|") as [string, Shift];
-    if ((newBySession.get(k) ?? 0) > 0 || n > (oldBySession.get(k) ?? 0)) {
-      v.push({ rule: "seats", date, batch, text: `${n} people on a session with ${seats} seats.` });
-    }
-  }
-  for (const [pd, n] of perDate) {
-    if (n <= 1) continue;
-    const [userId, date] = pd.split("|") as [string, string];
-    // Two days kept from before (both protected) are reported, not counted here.
-    const added = out.schedule.some((d) => d.userId === userId && d.date === date && d.state !== "kept");
-    if (added) v.push({ rule: "one_a_day", userId, date, text: "Two days on one date." });
-  }
-
-  /* kept and protected days */
-  const keptIds = new Set(out.schedule.filter((d) => d.id !== null).map((d) => d.id!));
-  const removedCode = new Map<string, ChangeCode>();
-  for (const c of out.changes) if (c.from) removedCode.set(c.from.id, c.code);
-  for (const d of future) {
-    const gone = !keptIds.has(d.id);
-    if ((isProtected(d) || d.logged || d.attended) && gone) {
-      v.push({ rule: "pinned", userId: d.userId, date: d.date, batch: d.batch, text: "A pinned, admin or used day was moved or removed." });
+  /* ---------------------------------------------------------- the write list */
+  const deleted = new Set<string>();
+  for (const id of out.apply.deleteIds) {
+    const d = byId.get(id);
+    if (!d) {
+      v.push({ rule: "apply", text: `Deletes a row that does not exist: ${id}.` });
       continue;
     }
-    if (gone && d.date <= holdEnd) {
-      const code = removedCode.get(d.id);
-      if (!code || !HOLD_EXCEPTIONS.has(code)) v.push({ rule: "hold", userId: d.userId, date: d.date, batch: d.batch, text: `A day inside the hold window was changed (${code ?? "no reason"}).` });
-    }
+    if (deleted.has(id)) v.push({ rule: "apply", userId: d.userId, date: d.date, batch: d.batch, text: "Deletes the same row twice." });
+    deleted.add(id);
+    if (d.date < today) v.push({ rule: "apply", userId: d.userId, date: d.date, batch: d.batch, text: "Deletes a past day." });
+    if (locked(d)) v.push({ rule: "apply", userId: d.userId, date: d.date, batch: d.batch, text: "Deletes a pinned, admin, logged or attended day." });
   }
-  for (const id of out.apply.deleteIds) {
-    const d = before.get(id);
-    if (!d) v.push({ rule: "apply", text: `Deletes a row that does not exist: ${id}.` });
-    else if (isProtected(d) || d.logged || d.attended || d.date < today) v.push({ rule: "apply", userId: d.userId, date: d.date, batch: d.batch, text: "Deletes a row it must not touch." });
-  }
-  const scheduleNew = out.schedule.filter((d) => d.state !== "kept").length;
-  if (out.apply.inserts.length !== scheduleNew) v.push({ rule: "apply", text: `Inserts ${out.apply.inserts.length} rows but the plan has ${scheduleNew} new days.` });
+  const inserts = out.apply.inserts;
+  const kept = future.filter((d) => !deleted.has(d.id));
 
-  /* new and moved days */
-  for (const d of out.schedule) {
-    if (d.state === "kept") continue;
-    const s = students.get(d.userId);
+  // The schedule and change list must say the same as the write list.
+  const sig = (xs: { userId: string; date: string; batch: Shift }[]) => xs.map((x) => keyOf(x.userId, x.date, x.batch)).sort().join(",");
+  const derived = [...kept, ...inserts];
+  if (sig(out.schedule) !== sig(derived)) v.push({ rule: "apply", text: "The schedule does not match the rows kept plus the rows inserted." });
+  const keptIdsInSchedule = out.schedule.filter((d) => d.id !== null).map((d) => d.id!).sort().join(",");
+  if (keptIdsInSchedule !== kept.map((d) => d.id).sort().join(",")) v.push({ rule: "apply", text: "The schedule keeps different rows from the write list." });
+  const fromIds = out.changes.filter((c) => c.from).map((c) => c.from!.id).sort().join(",");
+  if (fromIds !== [...deleted].sort().join(",")) v.push({ rule: "apply", text: "The change list and the write list delete different rows." });
+  if (sig(out.changes.filter((c) => c.to).map((c) => ({ userId: c.userId, ...c.to! }))) !== sig(inserts)) v.push({ rule: "apply", text: "The change list and the write list insert different days." });
+
+  const deletedKeys = new Set([...deleted].map((id) => byId.get(id)!).map((d) => keyOf(d.userId, d.date, d.batch)));
+  for (const x of inserts) {
+    if (deletedKeys.has(keyOf(x.userId, x.date, x.batch))) v.push({ rule: "reinsert", userId: x.userId, date: x.date, batch: x.batch, text: "A day was deleted and inserted again." });
+  }
+
+  /* ---------------------------------------------------------- seats */
+  const count = (xs: { date: string; batch: Shift }[]) => {
+    const m = new Map<string, number>();
+    for (const x of xs) m.set(sessKey(x.date, x.batch), (m.get(sessKey(x.date, x.batch)) ?? 0) + 1);
+    return m;
+  };
+  const before = count(future);
+  const after = count(derived);
+  const insertedAt = count(inserts);
+  for (const [k, n] of after) {
+    const [date, batch] = k.split("|") as [string, Shift];
+    const seats = usableSeats(date, batch);
+    if (n <= seats) continue;
+    if ((insertedAt.get(k) ?? 0) > 0 || n > (before.get(k) ?? 0)) v.push({ rule: "seats", date, batch, text: `${n} people on a session with ${seats} seats.` });
+  }
+
+  /* ---------------------------------------------------------- inserted days */
+  const perDate = new Map<string, number>();
+  for (const d of derived) perDate.set(`${d.userId}|${d.date}`, (perDate.get(`${d.userId}|${d.date}`) ?? 0) + 1);
+  const perWeek = new Map<string, number>();
+  for (const d of [...input.current.filter((x) => x.date < today), ...derived]) {
+    const k = `${d.userId}|${mondayOf(d.date)}`;
+    perWeek.set(k, (perWeek.get(k) ?? 0) + 1);
+  }
+  for (const d of inserts) {
     const bad = (rule: string, text: string) => v.push({ rule, userId: d.userId, date: d.date, batch: d.batch, text });
+    const s = students.get(d.userId);
     if (!s) {
       bad("new_day", "A day for someone who is not a student of the cohort.");
       continue;
     }
-    const sess = sessions.get(sk(d.date, d.batch));
-    if (!sess || !sess.usable) bad("new_day", "No OPD on that session (closed, holiday, cancelled or Sunday).");
-    if (weekday(d.date) === 0) bad("new_day", "A Sunday.");
+    if (!plannable(s)) bad("cannot_plan", "A day for a student whose case numbers are missing or broken.");
+    if (!isUsable(d.date, d.batch)) bad("new_day", "No OPD on that session (closed, holiday, cancelled, Sunday or not listed).");
     if (s.status !== "active") bad("new_day", `Student is ${s.status}.`);
     if (d.date < s.startDate) bad("new_day", "Before the start date.");
-    const last = lastDateOf(s, rules);
+    const last = lastOf(s, cohortEnd);
     if (last && d.date > last) bad("new_day", "After the last date.");
     if (s.shift !== "both" && s.shift !== d.batch) bad("new_day", "Wrong time of day.");
     if (s.away.includes(d.date)) bad("new_day", "On a date away.");
     if ((s.leave ?? []).includes(d.date)) bad("new_day", "On approved leave.");
     if (d.date < noticeStart) bad("new_day", "Closer than the notice days.");
     if (s.recentlyFreed.includes(d.date)) bad("new_day", "A date freed for this student lately.");
-    if ((weekCount.get(`${d.userId}|${mondayOf(d.date)}`) ?? 0) > rules.maxPerWeek) bad("new_day", "More days in one week than allowed.");
+    if ((perWeek.get(`${d.userId}|${mondayOf(d.date)}`) ?? 0) > maxPerWeek) bad("new_day", "More days in one week than allowed.");
+    if ((perDate.get(`${d.userId}|${d.date}`) ?? 0) > 1) bad("one_a_day", "Two days on one date.");
   }
 
-  /* per student */
-  const upcoming = new Map<string, { unprotected: number; added: number; total: number }>();
-  for (const d of out.schedule) {
-    const u = upcoming.get(d.userId) ?? { unprotected: 0, added: 0, total: 0 };
-    if (!d.used) {
-      u.total++;
-      if (!d.pinned) u.unprotected++;
-      if (d.state !== "kept") u.added++;
+  /* ---------------------------------------------------------- removals and moves, per student */
+  const futureByUser = new Map<string, EngineDay[]>();
+  for (const d of future) futureByUser.set(d.userId, [...(futureByUser.get(d.userId) ?? []), d]);
+  const insertsByUser = new Map<string, typeof inserts>();
+  for (const x of inserts) insertsByUser.set(x.userId, [...(insertsByUser.get(x.userId) ?? []), x]);
+  const users = new Set([...futureByUser.keys(), ...insertsByUser.keys()]);
+
+  /** A reason from the input alone why this day had to go, or null. */
+  const forcedReason = (s: EngineStudent, d: EngineDay, need: number): string | null => {
+    if (s.status === "withdrawn" || s.status === "on_hold") return "status";
+    if (need === 0) return "finished";
+    if (!isUsable(d.date, d.batch)) return "closed";
+    if (s.away.includes(d.date) || (s.leave ?? []).includes(d.date)) return "away";
+    const last = lastOf(s, cohortEnd);
+    if (last && d.date > last) return "after_end";
+    if ((futureByUser.get(s.userId) ?? []).some((o) => o.id !== d.id && o.date === d.date)) return "duplicate";
+    if (d.date < s.startDate) return "before_start";
+    if (s.shift !== "both" && s.shift !== d.batch) return "shift";
+    if ((before.get(sessKey(d.date, d.batch)) ?? 0) > usableSeats(d.date, d.batch)) return "seats_cut";
+    return null;
+  };
+
+  for (const userId of [...users].sort()) {
+    const s = students.get(userId);
+    const mine = futureByUser.get(userId) ?? [];
+    const dels = mine.filter((d) => deleted.has(d.id));
+    const ins = insertsByUser.get(userId) ?? [];
+    const bad = (rule: string, text: string, d?: { date: string; batch: Shift }) => v.push({ rule, userId, date: d?.date, batch: d?.batch, text });
+    if (!s) {
+      for (const d of dels) bad("removal", "A day of someone not on the student list was taken off.", d);
+      continue;
     }
-    upcoming.set(d.userId, u);
-  }
-  const budget = new Map<string, number>();
-  for (const c of out.changes) {
-    if (c.countsToBudget) budget.set(c.userId, (budget.get(c.userId) ?? 0) + 1);
-    if (c.code === "pulled_forward" && c.from && c.to) {
-      const g = daysBetween(c.to.date, c.from.date);
-      if (g < rules.minGainDays) v.push({ rule: "gain", userId: c.userId, date: c.to.date, text: `Moved only ${g} days earlier.` });
+    if (!plannable(s)) {
+      if (dels.length) bad("cannot_plan", "A day of a student whose case numbers are missing or broken was taken off.");
+      continue;
     }
-  }
-  for (const s of input.students) {
-    const need = visitsNeeded(s, rules);
-    const u = upcoming.get(s.userId);
-    if (u && need === 0) {
-      const beforeUnprotected = future.filter((d) => d.userId === s.userId && !isProtected(d) && !d.logged && !d.attended);
-      if (beforeUnprotected.some((d) => keptIds.has(d.id)) || u.added > 0) v.push({ rule: "finished", userId: s.userId, text: "Needs no more visits but still has a day." });
+    const need = needOf(s, cohortPerVisit);
+    const forced: EngineDay[] = [];
+    const voluntary: EngineDay[] = [];
+    for (const d of dels) {
+      const why = forcedReason(s, d, need);
+      if (d.date <= holdEnd && !(why && HOLD_OK.has(why))) bad("hold", `A day inside the hold window was taken off (${why ?? "no reason"}).`, d);
+      (why ? forced : voluntary).push(d);
     }
-    if (u && u.added > 0 && u.total > need) v.push({ rule: "surplus", userId: s.userId, text: `Given ${u.total} days for ${need} visits.` });
-    const used = budget.get(s.userId) ?? 0;
-    if (used > 0 && used + Math.max(0, s.recentAutoMoves) > rules.changeBudget) v.push({ rule: "budget", userId: s.userId, text: `${used} automatic moves with ${s.recentAutoMoves} already this week.` });
+    const afterUnused = kept.filter((d) => d.userId === userId && !d.logged && !d.attended).length + ins.length;
+
+    // Inserts make up for forced removals first (in any direction), then pair with voluntary removals as moves.
+    const spare = Math.max(0, ins.length - forced.length);
+    const moves = Math.min(voluntary.length, spare);
+    const releases = voluntary.length - moves;
+    if (releases > 0 && afterUnused < need) bad("removal", `A day was taken off with no reason, leaving ${afterUnused} days for ${need} visits.`);
+
+    // Pair the voluntary removals with the earliest inserts (the kindest pairing for the gain rule).
+    const vSorted = [...voluntary].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).slice(voluntary.length - moves);
+    const iSorted = [...ins].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).slice(0, moves);
+    for (let i = 0; i < moves; i++) {
+      const from = vSorted[i]!;
+      const to = iSorted[i]!;
+      const g = daysBetween(to.date, from.date);
+      if (g >= minGain) continue;
+      // The only unforced reason to move later or by less: a higher priority student was given that seat.
+      const tier = PRIORITY_TIER[s.priority] ?? 1;
+      const tookBy = inserts.some((x) => x.date === from.date && x.batch === from.batch && (PRIORITY_TIER[students.get(x.userId)?.priority ?? "normal"] ?? 1) < tier);
+      if (tookBy) continue;
+      bad(g < 0 ? "later" : "gain", g < 0 ? `Moved ${-g} days later with no reason.` : `Moved only ${g} days earlier.`, to);
+    }
+    const recent = typeof s.recentAutoMoves === "number" && Number.isFinite(s.recentAutoMoves) ? Math.max(0, s.recentAutoMoves) : 0;
+    if (moves > 0 && moves + recent > budget) bad("budget", `${moves} automatic moves with ${recent} already this week; the limit is ${budget}.`);
+
+    if (need === 0) {
+      const left = kept.filter((d) => d.userId === userId && !locked(d));
+      if (left.length || ins.length) bad("finished", "Needs no more visits but still has a day.");
+    }
+    if (ins.length > 0 && afterUnused > need) bad("surplus", `Given ${afterUnused} days for ${need} visits.`);
   }
   return v;
 }
