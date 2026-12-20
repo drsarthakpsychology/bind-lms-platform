@@ -9,6 +9,7 @@ import { KIND_LABEL, dayLong, dayShort, timeRange } from "@/components/clinic/fo
 import type { Res } from "@/components/clinic/result";
 import { addMonths, checkEdit, dayA11y, draftOf, editPatch, editedLine, keyMove, monthGrid, monthLabel, monthOf, summarise, undoPatch, type EditDraft, type EditPatch } from "@/lib/clinic/calendar";
 import type { ClinicCohortRef, ClinicKind, ClinicSession, ClinicSessionPatch } from "@/lib/clinic/types";
+import { cohortWords } from "@/lib/clinic/calendar";
 import { CLINIC_KINDS } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { Field, btn, control } from "../../_v2/kit";
@@ -274,11 +275,6 @@ export function SessionCalendar({ month, date, today, sessions, days, base, view
 
 const addDaysIso = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 /** ", Cohort 1 and Cohort 2" when a session is for more than one cohort. */
-export const cohortWords = (s: Pick<ClinicSession, "cohortIds">, cohorts: readonly ClinicCohortRef[]) => {
-  if (s.cohortIds.length < 2) return "";
-  const names = s.cohortIds.map((id) => cohorts.find((c) => c.id === id)?.name).filter(Boolean) as string[];
-  return names.length ? `, ${names.slice(0, -1).join(", ")}${names.length > 1 ? " and " : ""}${names[names.length - 1]}` : "";
-};
 export const whereWord = (s: ClinicSession) => (s.kind === "online_class" || (s.onlineLink && !s.place) ? "Online" : s.place || "In person");
 
 /** Up to three dots (filled: on; ring: cancelled), then a count. */

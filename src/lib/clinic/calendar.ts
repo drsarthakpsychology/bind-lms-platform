@@ -198,3 +198,10 @@ export function editedLine(p: EditPatch, after: { date: string; start: string; e
   if (p.date || p.start || p.end) return `Moved to ${dayLabel(after.date)}, ${hm(after.start)} to ${hm(after.end)}.`;
   return "Saved.";
 }
+
+/** ", Cohort 1 and Cohort 2" when a session belongs to two or more cohorts; "" otherwise. */
+export const cohortWords = (s: { cohortIds: readonly string[] }, cohorts: readonly { id: string; name: string }[]): string => {
+  if (s.cohortIds.length < 2) return "";
+  const names = s.cohortIds.map((id) => cohorts.find((c) => c.id === id)?.name).filter(Boolean) as string[];
+  return names.length ? `, ${names.slice(0, -1).join(", ")}${names.length > 1 ? " and " : ""}${names[names.length - 1]}` : "";
+};

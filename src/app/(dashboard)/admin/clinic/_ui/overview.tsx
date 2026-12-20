@@ -8,7 +8,8 @@ import { Block, Empty, Figures, Rows, RowItem, Status, btn, nameLink } from "../
 import { StartButton, type ToolsApi } from "./attendance-tools";
 import { StartBanner } from "./start-banner";
 import { DayControl, NewSession, SessionActions, type SessionDayActions } from "./session-day";
-import { SessionCalendar, SessionQuickEdit, UndoProvider, cohortWords } from "./session-calendar";
+import { SessionCalendar, SessionQuickEdit, UndoProvider } from "./session-calendar";
+import { cohortWords } from "@/lib/clinic/calendar";
 import { repeatTag } from "./session-words";
 
 /** Picks the cohort (links, so each cohort has an address). Hidden with one cohort. */
