@@ -5,7 +5,6 @@ import { Fold } from "@/components/ds/parts";
 import { AvailabilityForm } from "@/components/clinic/availability-form";
 import { CasePapers } from "@/components/clinic/case-papers";
 import { OpdPlanCard } from "@/components/clinic/opd-plan-card";
-import { myOpdPlanCard, saveMyOpdAvailability } from "@/lib/clinic/engine/actions";
 import { AskChange } from "@/components/clinic/change-request";
 import { MySchedule } from "@/components/clinic/my-schedule";
 import { OpdPanel } from "@/components/clinic/opd-panel";
@@ -16,7 +15,7 @@ import { chooseBatch, loadMyOpd, sendCaseLog } from "../_clinic/bridge";
 import { askRoundChange, loadMyRound, saveChatLink, saveRoundPref, withdrawRoundChange } from "../_clinic/round-bridge";
 import { askFixedDay, loadMyTeam, withdrawFixedDay } from "../_clinic/team-bridge";
 import { ClinicNotReady } from "../_clinic/not-ready";
-import { finishMyPaper, myOpdCases, myPaperLink, startMyPaper, takeBackMyPaper } from "./actions";
+import { finishMyPaper, myOpdCases, myOpdPlan, myPaperLink, saveMyAvailability, startMyPaper, takeBackMyPaper } from "./actions";
 
 export const metadata: Metadata = { title: "OPD cases" };
 export const dynamic = "force-dynamic";
@@ -33,7 +32,7 @@ export default async function OpdPage() {
     loadMyTeam(),
     loadMyRound().catch(() => null),
     // The planned days and case papers (after the OPD planning update; before it, or on any error, left out).
-    myOpdPlanCard().catch(() => null),
+    myOpdPlan().catch(() => null),
     myOpdCases().catch(() => null),
   ]);
   const plan = planRes?.ok ? planRes.data : null;
@@ -52,7 +51,7 @@ export default async function OpdPage() {
       {plan ? <OpdPlanCard plan={plan} onFillIn="#opd-availability" cases={!res.ok} /> : null}
       {plan && plan.status === "needs_details" ? (
         <div id="opd-availability" className="scroll-mt-24">
-          <AvailabilityForm a={plan.availability} save={saveMyOpdAvailability} />
+          <AvailabilityForm a={plan.availability} save={saveMyAvailability} />
         </div>
       ) : null}
       {res.ok ? (
@@ -79,7 +78,7 @@ export default async function OpdPage() {
       {plan && plan.status !== "needs_details" && (plan.availability.canEdit || plan.availability.canEditDetails) ? (
         <Fold title="Dates you cannot come">
           <div id="opd-availability" className="py-3">
-            <AvailabilityForm a={plan.availability} save={saveMyOpdAvailability} />
+            <AvailabilityForm a={plan.availability} save={saveMyAvailability} />
           </div>
         </Fold>
       ) : null}

@@ -7,11 +7,14 @@
  * and taking back a paper nobody has opened yet. A student only ever acts for
  * themselves. Each answers { ok: true, data } or { ok: false, code, error }.
  */
+import { revalidatePath } from "next/cache";
+
 import type { ApiErrorCode, ClinicMyOpdCases, ClinicOpdCase, ClinicOpdFileLink, ClinicOpdPaperDone, ClinicOpdPaperUpload } from "@/lib/app-api/contract";
 import { ApiFail, MESSAGE } from "@/lib/app-api/respond";
 import { requireSession } from "@/lib/auth/guards";
 import type { Profile } from "@/lib/auth/session";
 import { clinicDb } from "@/lib/clinic/db";
+import { myOpdPlanCard, saveMyOpdAvailability } from "@/lib/clinic/engine/actions";
 import { finishUpload, listMyCases, myPaperFile, removeMyPaper, startUpload, uploadSchema } from "@/lib/clinic/papers/docs";
 import { paperStore } from "@/lib/clinic/papers/storage";
 import { idOrNull, isUuid } from "@/lib/clinic/schemas";
@@ -39,6 +42,12 @@ async function run<T>(fn: (p: Profile) => Promise<T>, limit = false): Promise<My
   }
 }
 
+/** After a save the OPD page and Home show the new state (also after Back). */
+function fresh(): void {
+  revalidatePath("/opd");
+  revalidatePath("/dashboard");
+}
+
 const id = (v: unknown, what: string) => {
   if (typeof v !== "string" || !isUuid(v)) throw new ApiFail("not_found", what);
   return v;
@@ -57,7 +66,9 @@ export async function startMyPaper(caseId: unknown, body: unknown): Promise<MyPa
 }
 
 export async function finishMyPaper(paperId: unknown): Promise<MyPapersResult<ClinicOpdPaperDone>> {
-  return run((p) => finishUpload(clinicDb(), paperStore(), p.id, id(paperId, "That upload was not found. Upload the paper again."), Date.now()), true);
+  const r = await run((p) => finishUpload(clinicDb(), paperStore(), p.id, id(paperId, "That upload was not found. Upload the paper again."), Date.now()), true);
+  if (r.ok) fresh();
+  return r;
 }
 
 export async function myPaperLink(paperId: unknown): Promise<MyPapersResult<ClinicOpdFileLink>> {
@@ -65,5 +76,19 @@ export async function myPaperLink(paperId: unknown): Promise<MyPapersResult<Clin
 }
 
 export async function takeBackMyPaper(paperId: unknown): Promise<MyPapersResult<ClinicOpdCase>> {
-  return run((p) => removeMyPaper(clinicDb(), paperStore(), p.id, id(paperId, "That paper was not found."), Date.now()), true);
+  const r = await run((p) => removeMyPaper(clinicDb(), paperStore(), p.id, id(paperId, "That paper was not found."), Date.now()), true);
+  if (r.ok) fresh();
+  return r;
+}
+
+/** My planned OPD days (null before the OPD planning update or when I am in no cohort). */
+export async function myOpdPlan() {
+  return myOpdPlanCard();
+}
+
+/** Save my availability, then the OPD page and Home show it. */
+export async function saveMyAvailability(body: unknown) {
+  const r = await saveMyOpdAvailability(body);
+  if (r.ok) fresh();
+  return r;
 }

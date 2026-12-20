@@ -19,7 +19,7 @@ import { loadToday } from "../_clinic/bridge";
 import { loadMyRound } from "../_clinic/round-bridge";
 import { PrefPopup } from "@/components/clinic/pref-popup";
 import { OpdHomeCard, homeCardOf } from "@/components/clinic/opd-plan-card";
-import { myOpdPlanCard } from "@/lib/clinic/engine/actions";
+import { myOpdPlan } from "../opd/actions";
 
 /**
  * Home (plan section 8): one Continue card, today's goal, and the three
@@ -66,7 +66,7 @@ async function HomeData({ v2, sectionOff = false }: { v2: boolean; sectionOff?: 
     // The OPD preference popup (invited students with an open, unsaved preference).
     loadMyRound().catch(() => null),
     // My OPD (after the OPD planning update; before it, or with no plan, nothing shows).
-    myOpdPlanCard().catch(() => null),
+    myOpdPlan().catch(() => null),
   ]);
   const opdPlan = opd?.ok && opd.data ? homeCardOf(opd.data) : null;
   const clinic =
