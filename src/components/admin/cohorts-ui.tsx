@@ -11,6 +11,7 @@ import {
   createCohort,
   reopenDetails,
   removeFromCohort,
+  restoreToCohort,
   sendLoginLink,
   setCohortLessons,
   setPersonCohorts,
@@ -18,6 +19,7 @@ import {
   setPersonScope,
   updateCohort,
   type AddRow,
+  type RemovedMembership,
 } from "@/app/(dashboard)/admin/cohorts/actions";
 import { pasteCount } from "@/app/(dashboard)/admin/students/people-paste";
 import type { NameMatch } from "@/app/(dashboard)/admin/students/people-paste";
@@ -403,15 +405,32 @@ export function MemberActions({ cohortId, userId, email, setUp }: { cohortId: st
         disabled={pending}
         aria-label={`Remove ${email} from this cohort`}
         onClick={() => {
-          if (!window.confirm(`Remove ${email} from this cohort? Their account stays; they just lose this cohort's lectures.`)) return;
+          // No question first: the account stays and only the membership goes, so Undo puts it back exactly.
           setErr(null);
           setRemoved(true);
           start(async () => {
-            const r = await removeFromCohort(cohortId, userId).catch(() => ({ error: SAVE_FAILED }));
+            const r: { error: string | null; was?: RemovedMembership } = await removeFromCohort(cohortId, userId).catch(() => ({ error: SAVE_FAILED }));
             if (r.error) {
               setRemoved(false);
               setErr(`Still in this cohort. ${r.error}`);
-            } else router.refresh();
+              return;
+            }
+            router.refresh();
+            const was = r.was;
+            if (!was) return;
+            toast.success(`${email} removed from this cohort. Their account stays.`, {
+              duration: 8000,
+              action: {
+                label: "Undo",
+                onClick: () =>
+                  start(async () => {
+                    const back = await restoreToCohort(cohortId, userId, was).catch(() => ({ error: SAVE_FAILED }));
+                    if (back.error) return void toast.error(back.error);
+                    setRemoved(false);
+                    router.refresh();
+                  }),
+              },
+            });
           });
         }}
         className="inline-grid size-8 place-items-center rounded-md border-2 border-destructive text-destructive"
@@ -527,7 +546,8 @@ export function PersonAccess({
                   if (r.error) {
                     setSc(prev);
                     fail("scope", r.error);
-                  } else toast.success(v === "full" ? "Full platform on" : "Lectures only");
+                  }
+                  // Saved: the pressed button already says so, and one tap on the other is the undo.
                 });
               }}
               data-keep={v2 ? "" : undefined}

@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { toast } from "sonner";
 import { haptic } from "@/lib/haptics";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { cn } from "@/lib/utils";
-import { btn } from "../_v2/kit";
 
 type Status = "off" | "live" | "unlocked";
 
@@ -69,12 +69,20 @@ export function FlagToggle({
   );
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState(false);
-  /** Hiding takes a feature away from students: asked first, as in the app. */
-  const [askHide, setAskHide] = React.useState(false);
+  // The latest value and busy state, for an Undo pressed after later renders.
+  const now = React.useRef({ value, busy });
+  React.useLayoutEffect(() => {
+    now.current = { value, busy };
+  });
 
-  async function handleChange(next: Status) {
-    if (busy || next === value) return;
-    const prev = value;
+  /**
+   * Every pick saves at once. Hiding takes a feature away from students, so it
+   * says so with Undo (back to what it was) instead of asking first.
+   */
+  async function handleChange(next: Status, undo = true) {
+    if (now.current.busy || next === now.current.value) return;
+    const prev = now.current.value;
+    now.current = { value: next, busy: true };
     haptic("tap");
     setValue(next);
     setError(false);
@@ -87,6 +95,7 @@ export function FlagToggle({
       });
       if (!res.ok) throw new Error(`flag save failed: ${res.status}`);
       haptic("success");
+      if (next === "off" && undo) toast.success(`${label} is hidden from students.`, { duration: 8000, action: { label: "Undo", onClick: () => void handleChange(prev, false) } });
     } catch {
       setValue(prev);
       setError(true);
@@ -97,37 +106,8 @@ export function FlagToggle({
   }
 
   function pick(next: Status) {
-    if (busy || next === value) return;
-    if (next === "off") {
-      haptic("tap");
-      setAskHide(true);
-      return;
-    }
-    setAskHide(false);
     void handleChange(next);
   }
-
-  const confirmHide = askHide ? (
-    <div role="group" aria-label={`Hide ${label}?`} className="flex min-w-0 flex-col gap-2 pt-2">
-      <p className="type-small [overflow-wrap:anywhere]">Hide {label}? Students stop seeing it until you switch it back.</p>
-      <span className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          disabled={busy}
-          className={btn.danger}
-          onClick={() => {
-            setAskHide(false);
-            void handleChange("off");
-          }}
-        >
-          Hide
-        </button>
-        <button type="button" className={btn.ghost} onClick={() => setAskHide(false)}>
-          Keep it
-        </button>
-      </span>
-    </div>
-  ) : null;
 
   if (v2) {
     return (
@@ -137,13 +117,12 @@ export function FlagToggle({
           {description ? <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{description}</p> : null}
           {error && !busy ? (
             <p role="alert" className="type-small font-semibold text-status-alert-fg">
-              Could not save. Try again.
+              Not saved, the switch went back. Check your internet, then pick it again.
             </p>
           ) : null}
         </div>
         <div className="flex w-full min-w-0 shrink-0 flex-col md:w-72">
           <SegmentedControl<Status> value={value} onValueChange={pick} options={OPTIONS} label={`${label} status`} className="w-full [&>button]:flex-1" />
-          {confirmHide}
         </div>
       </li>
     );
@@ -173,11 +152,10 @@ export function FlagToggle({
         label={`${label} status`}
         className="mt-auto w-full pt-3 [&>button]:flex-1"
       />
-      {confirmHide}
 
       {error && !busy && (
         <p className="mt-2 text-caption font-medium text-destructive">
-          Couldn&apos;t save. Try again.
+          Not saved, the switch went back. Check your internet, then pick it again.
         </p>
       )}
     </div>

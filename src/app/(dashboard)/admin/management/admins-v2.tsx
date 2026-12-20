@@ -17,7 +17,8 @@ type Ask = { kind: "role"; row: AdminRow; to: Role } | { kind: "remove"; row: Ad
 
 /**
  * Admins (new design). The list first: who, what they can do, and their
- * account state; changing a role and removing someone both ask first. Adding
+ * account state. Giving someone full access (Super Admin) and removing someone
+ * ask first; making someone read only happens on the pick, with Undo. Adding
  * someone gives a one-time setup link, shown once with Copy.
  */
 export function AdminsV2({ admins: fromServer, me }: { admins: AdminRow[]; me: { id: string; email: string | null } }) {
@@ -33,7 +34,7 @@ export function AdminsV2({ admins: fromServer, me }: { admins: AdminRow[]; me: {
   const [email, setEmail] = React.useState("");
   const [role, setRole] = React.useState<Role>("view_admin");
   const [busy, setBusy] = React.useState<string | null>(null);
-  const [note, setNote] = React.useState<{ ok: boolean; text: string } | null>(null);
+  const [note, setNote] = React.useState<{ ok: boolean; text: string; undo?: () => void } | null>(null);
   const [setup, setSetup] = React.useState<{ email: string; url: string } | null>(null);
   const [copied, setCopied] = React.useState(false);
   const [ask, setAsk] = React.useState<Ask>(null);
@@ -54,6 +55,25 @@ export function AdminsV2({ admins: fromServer, me }: { admins: AdminRow[]; me: {
     router.refresh();
   }
 
+  /** Read only is the safe direction and is undone in one tap, so it does not ask. */
+  async function changeRole(row: AdminRow, to: Role, undoable: boolean) {
+    if (busy) return;
+    const from = row.role;
+    setBusy("confirm");
+    setNote(null);
+    patch.set([row.id], { role: to });
+    const res = await setAdminRole(row.id, to).catch(() => ({ error: "Could not reach the server. Check your internet, then try again." }));
+    setBusy(null);
+    if (res.error) {
+      patch.drop([row.id]);
+      setNote({ ok: false, text: `Role not changed, it went back. ${res.error}` });
+      return;
+    }
+    patch.settle([row.id]);
+    setNote({ ok: true, text: `${row.email} is now ${ROLE[to]}.`, undo: undoable ? () => void changeRole({ ...row, role: to }, from, false) : undefined });
+    router.refresh();
+  }
+
   async function confirm() {
     if (!ask || busy) return;
     const now = ask;
@@ -65,7 +85,7 @@ export function AdminsV2({ admins: fromServer, me }: { admins: AdminRow[]; me: {
       setAsk(null);
       patch.set([now.row.id], { role: now.to });
     }
-    const res = await (now.kind === "role" ? setAdminRole(now.row.id, now.to) : removeAdmin(now.row.id)).catch(() => ({ error: "Couldn't reach the server." }));
+    const res = await (now.kind === "role" ? setAdminRole(now.row.id, now.to) : removeAdmin(now.row.id)).catch(() => ({ error: "Could not reach the server. Check your internet, then try again." }));
     setBusy(null);
     if (!role) setAsk(null);
     if (res.error) {
@@ -101,7 +121,11 @@ export function AdminsV2({ admins: fromServer, me }: { admins: AdminRow[]; me: {
     <select
       value={a.role}
       aria-label={`Role for ${a.email}`}
-      onChange={(e) => setAsk({ kind: "role", row: a, to: e.target.value as Role })}
+      onChange={(e) => {
+        const to = e.target.value as Role;
+        if (to === "admin") setAsk({ kind: "role", row: a, to });
+        else void changeRole(a, to, true);
+      }}
       className={cn(control, "w-full sm:w-auto")}
     >
       <option value="view_admin">View Admin</option>
@@ -124,7 +148,14 @@ export function AdminsV2({ admins: fromServer, me }: { admins: AdminRow[]; me: {
     <div className="flex min-w-0 flex-col gap-[var(--ds-6)]">
       {note ? (
         note.ok ? (
-          <p role="status" className="rounded-md bg-status-success-bg px-3 py-2.5 type-small font-semibold [overflow-wrap:anywhere]">{note.text}</p>
+          <p role="status" className="flex flex-wrap items-center gap-x-3 rounded-md bg-status-success-bg px-3 py-2.5 type-small font-semibold [overflow-wrap:anywhere]">
+            {note.text}
+            {note.undo ? (
+              <button type="button" onClick={note.undo} disabled={busy !== null} className="-my-2 inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:underline lg:min-h-8">
+                Undo
+              </button>
+            ) : null}
+          </p>
         ) : (
           <Notice tone="alert">{note.text}</Notice>
         )
