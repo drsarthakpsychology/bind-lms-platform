@@ -128,6 +128,13 @@ describe("Clear OPD preferences for the cohort", () => {
     expect(r.status).toBe(400);
     expect(tables().clinic_opd_students!.find((x) => x.user_id === sid(1))).toMatchObject({ duration_key: "2m", shift: "both" });
   });
+  it("tells only students on the OPD list; a student off the list is cleared but not emailed", async () => {
+    seed({});
+    tables().clinic_opd_students!.find((x) => x.user_id === sid(1))!.on_list = false;
+    const r = await send(clearPost, "/api/app/v1/clinic/admin/opd/prefs-clear", T.admin, { cohortId: COHORT, confirmName: "Cohort 2" });
+    expect(r.status).toBe(200);
+    expect(r.data).toMatchObject({ cleared: 3, notified: 2 });
+  });
   it("deletes only the preference answers, keeps every other table, tells each student, marks a re-plan and an audit row", async () => {
     const keep = { clinic_opd_assignments: [{ id: "a1", cohort_id: COHORT, user_id: sid(1), date: "2026-12-20", batch: "morning", state: "published" }], clinic_case_logs: [{ assignment_id: "a1", user_id: sid(1), cases: 2, absent: false }], clinic_opd_away: [{ cohort_id: COHORT, user_id: sid(1), date: "2026-12-22", kind: "away" }] };
     seed({ extra: keep });

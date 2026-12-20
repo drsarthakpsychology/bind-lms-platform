@@ -109,6 +109,12 @@ export async function clearOpdPrefs(db: Db, body: ClinicOpdPrefsClearBody, deps:
   if (!sameName(body.confirmName, name)) throw new ApiFail("bad_request", `Type the cohort name exactly: ${name}`, { fields: ["confirmName"] });
 
   const ids = (await cohortStudents(db, cohortId)).map((p) => p.userId);
+  // Only students on the OPD list are told (others are never asked to fill them).
+  const ticked = new Set<string>();
+  for (const part of chunk(ids)) {
+    const r = (await db.from("clinic_opd_students").select("user_id, on_list").eq("cohort_id", cohortId).in("user_id", part)) as { data: { user_id: string; on_list: boolean | null }[] | null; error: unknown };
+    for (const row of r.data ?? []) if (row.on_list === true) ticked.add(row.user_id);
+  }
   const stamp = new Date(now).toISOString();
   for (const part of chunk(ids)) {
     // Only the answers: status, admin dates, dates away and everything else stay.
@@ -128,9 +134,9 @@ export async function clearOpdPrefs(db: Db, body: ClinicOpdPrefsClearBody, deps:
   await auditQuietly(db as never, { action: "clinic.opd.prefs_cleared", targetType: "cohort", targetId: cohortId, details: { students: ids.length }, actor: deps.actor });
 
   let notified = 0;
-  if (ids.length) {
+  if (ticked.size) {
     try {
-      const r = await deps.notify({ userIds: ids, title: REFILL_NOTICE.title, html: REFILL_NOTICE.html, sentBy: deps.actor.id, alsoEmail: true });
+      const r = await deps.notify({ userIds: [...ticked], title: REFILL_NOTICE.title, html: REFILL_NOTICE.html, sentBy: deps.actor.id, alsoEmail: true });
       notified = r.created;
     } catch (e) {
       console.warn("opd prefs refill notice:", e instanceof Error ? e.message : e);

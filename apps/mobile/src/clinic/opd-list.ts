@@ -58,7 +58,7 @@ export const nameMatches = (typed: string, name: string) => typed.trim().replace
 
 export const CLEAR_WORDS = {
   open: "Clear OPD preferences",
-  warn: (n: number, cohort: string) => `This deletes how long and which time for all ${n} ${n === 1 ? "student" : "students"} of ${cohort}. Each one gets a notice and an email to fill them again. There is no Undo.`,
+  warn: (n: number, cohort: string) => `This deletes how long and which time for all ${n} ${n === 1 ? "student" : "students"} of ${cohort}. Students on the OPD list get a notice and an email to fill them again; others are not told. There is no Undo.`,
   type: (cohort: string) => `Type ${cohort} to confirm`,
   go: "Delete and ask again",
   done: (n: number, sent: number) => `Cleared for ${n} ${n === 1 ? "student" : "students"}. Notice sent to ${sent}.`,
