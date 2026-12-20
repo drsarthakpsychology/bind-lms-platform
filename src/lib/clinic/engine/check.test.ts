@@ -52,11 +52,11 @@ describe("checkPlan is an independent last gate", () => {
   });
 
   it("catches a removal wrongly labelled away", () => {
-    expect(rulesOf(base, fake(base, [{ id: "x12", code: "removed_away" }], []))).toEqual(["removal"]);
+    expect(rulesOf(base, fake(base, [{ id: "x12", code: "removed_away" }], []))).toEqual(["removal", "short"]);
   });
 
   it("catches a removal wrongly labelled finished", () => {
-    expect(rulesOf(base, fake(base, [{ id: "x12", code: "released_done" }], []))).toEqual(["removal"]);
+    expect(rulesOf(base, fake(base, [{ id: "x12", code: "released_done" }], []))).toEqual(["removal", "short"]);
   });
 
   it("catches a budget bypass where the move says it does not count", () => {
@@ -129,6 +129,26 @@ describe("checkPlan is an independent last gate", () => {
     expect(checkPlan(over, all).filter((x) => x.rule === "later").map((x) => x.userId).length).toBe(2);
     // Cutting just one, given a later day, is fine.
     expect(checkPlan(over, fake(over, [{ id: "c", code: "removed_seats_cut" }], [{ userId: "C", date: "2027-03-22" }]))).toEqual([]);
+  });
+
+  it("lets only one of two days on the same date count as a second day", () => {
+    // Today 1 Mar. W needs 3 visits and has two days on 2 Mar (inside the hold window). Losing both, with nothing back, is wrong.
+    const dup: EngineInput = {
+      ...base,
+      students: [student("W", { required: 3, shift: "both" })],
+      current: [day("w1", "W", "2027-03-02", "morning"), day("w2", "W", "2027-03-02", "evening")],
+    };
+    const both = rulesOf(dup, fake(dup, [{ id: "w1", code: "removed_duplicate" }, { id: "w2", code: "removed_duplicate" }], []));
+    expect(both).toEqual(expect.arrayContaining(["hold", "removal", "short"]));
+    // Losing one of them is allowed, but the student must be given another day when a seat is free.
+    expect(rulesOf(dup, fake(dup, [{ id: "w2", code: "removed_duplicate" }], []))).toEqual(["short"]);
+    expect(rulesOf(dup, fake(dup, [{ id: "w2", code: "removed_duplicate" }], [{ userId: "W", date: "2027-03-08" }, { userId: "W", date: "2027-03-09" }]))).toEqual([]);
+  });
+
+  it("catches a forced removal left unreplaced while a seat the student could use is free", () => {
+    const away = { ...base, students: base.students.map((s) => (s.userId === "X" ? { ...s, away: ["2027-03-05", "2027-03-12"] } : s)) };
+    expect(rulesOf(away, fake(away, [{ id: "x12", code: "removed_away" }], []))).toEqual(["short"]);
+    expect(rulesOf(away, fake(away, [{ id: "x12", code: "removed_away" }], [{ userId: "X", date: "2027-03-08" }]))).toEqual([]);
   });
 
   it("catches a write list that does not match the schedule", () => {
