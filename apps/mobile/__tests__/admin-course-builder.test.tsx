@@ -13,6 +13,7 @@ import { orderChanges, stepLecture } from "@/admin/lecture-order";
 import { opsMock } from "@/admin/mock-ops";
 import { courseTitleProblem, lessonsFrom, weekFrom } from "@/admin/ops";
 import { AdminLessonsScreen } from "@/admin/screens/lessons";
+import { setTestMode } from "@/admin/test-mode";
 import { session } from "@/auth";
 import { render } from "./utils";
 
@@ -174,7 +175,6 @@ describe("course builder screen (Super Admin)", () => {
   });
 
   it("in test mode it says so before the video is picked, and Turn off test mode opens the upload", async () => {
-    const { setTestMode } = require("@/admin/test-mode") as typeof import("@/admin/test-mode");
     await setTestMode(true);
     expect(session.store.get().me?.testMode?.as).toBe("admin");
     await render(<AdminLessonsScreen />);
