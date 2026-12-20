@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { tableMissing } from "@/lib/app-api/devices";
+import { isHiddenAccount } from "@/lib/people/hidden";
 import { ApiFail } from "@/lib/app-api/respond";
 import { assertSandbox, must, type Db } from "../data";
 import { paperDueOn, type PaperStatus } from "../opd-store";
@@ -163,6 +164,22 @@ export async function staffCan(db: Db, who: Staff, perm: StaffPermission, cohort
 
 export async function requireStaff(db: Db, who: Staff, perm: StaffPermission, cohortId: string): Promise<void> {
   if (!(await staffCan(db, who, perm, cohortId))) throw new ApiFail("forbidden", NO_PERMISSION);
+}
+
+/* ------------------------------------------------- who gets mail */
+
+export type AccountLite = { role?: string | null; status?: string | null; expires_at?: string | null; email?: string | null; is_test?: boolean | null };
+
+/**
+ * A real student who can be written to: role student, not blocked or paused, access not ended,
+ * not a test or robot account. The same rule as src/lib/clinic/round-reminders.ts (role, blocked,
+ * hidden) and src/lib/reminders/run.ts (blocked, paused, expires_at); no shared helper existed.
+ */
+export function reachableStudent(p: AccountLite, now: number): boolean {
+  if (p.role !== "student") return false;
+  if (p.status === "blocked" || p.status === "paused") return false;
+  if (p.expires_at && Date.parse(p.expires_at) <= now) return false;
+  return !isHiddenAccount(p);
 }
 
 /* ------------------------------------------------- cohort guard */

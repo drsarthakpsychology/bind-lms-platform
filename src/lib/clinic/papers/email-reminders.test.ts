@@ -24,9 +24,9 @@ function db(missing: string[] = [], enabled = true) {
       cohorts: [{ id: COHORT, name: "Cohort 2" }],
       cohort_members: [ASHA, RAVI, MEERA].map((u) => ({ cohort_id: COHORT, user_id: u })),
       profiles: [
-        { id: ASHA, name: "Asha", email: "asha@example.com" },
-        { id: RAVI, name: "Ravi", email: "ravi@example.com" },
-        { id: MEERA, name: "Meera", email: "meera@example.com" },
+        { id: ASHA, name: "Asha", email: "asha@example.com", role: "student" },
+        { id: RAVI, name: "Ravi", email: "ravi@example.com", role: "student" },
+        { id: MEERA, name: "Meera", email: "meera@example.com", role: "student" },
         { id: ADMIN, name: "Owner", email: "owner@example.com", role: "admin" },
       ],
       clinic_opd_settings: [{ cohort_id: COHORT }],
@@ -125,6 +125,18 @@ describe("OPD reminder emails", () => {
     expect(r.note).toMatch(/not switched on/);
     expect(s.calls).toHaveLength(0);
     expect(await getReminders(db(["clinic_opd_email_settings"]), COHORT)).toMatchObject({ enabled: false, everyDays: 3, sendTime: "18:00" });
+  });
+});
+
+describe("who can get a reminder", () => {
+  it("students only; blocked, paused, ended and test accounts never", async () => {
+    for (const over of [{ role: "admin" }, { role: "view_admin" }, { status: "blocked" }, { status: "paused" }, { expires_at: "2026-11-01T00:00:00Z" }, { is_test: true }]) {
+      const d = db();
+      Object.assign(d.tables.profiles.find((p) => p.id === ASHA)!, over);
+      const s = fakeSend();
+      await runOpdEmails({ db: d, now: EVENING, send: s.send });
+      expect(s.calls[0].targets.map((t) => t.email), JSON.stringify(over)).toEqual(["ravi@example.com"]);
+    }
   });
 });
 

@@ -7,7 +7,6 @@ import { appUrl } from "@/lib/app-url";
 import type { ComposeInput, PersonalReport } from "@/lib/email/personal";
 import { mergeVars, type PersonalTarget } from "@/lib/email/personal-plan";
 import { richToEmailHtml, textToHtml } from "@/lib/email/rich-html";
-import { isHiddenAccount } from "@/lib/people/hidden";
 import { isTestCohort } from "@/lib/test-mode/rules";
 import { assertSandbox, chunk, type Db } from "../data";
 import { paperState, periodKey } from "../opd-store";
@@ -23,6 +22,8 @@ import {
   stepMissing,
   type CasePaperRow,
   type CaseRecordRow,
+  reachableStudent,
+  type AccountLite,
   type Staff,
 } from "./records";
 
@@ -232,11 +233,11 @@ async function runCohort(db: Db, s: SettingsRow, today: string, now: number, sen
   const owing = attentionCounts(records, papers, rules.kinds, today);
   if (audience === "papers") eligible = eligible.filter((u) => (owing.get(u) ?? 0) > 0);
 
-  // People: real, not blocked, with an email address.
+  // People: students only, not blocked, paused or ended, not test accounts, with an email address.
   const people = new Map<string, { email: string; name: string | null }>();
   for (const part of chunk(eligible)) {
-    const rows = needStep((await db.from("profiles").select("id, name, email, status, is_test").in("id", part)) as Res<{ id: string; name: string | null; email: string | null; status?: string | null; is_test?: boolean | null }[]>, []);
-    for (const p of rows) if (p.email && p.status !== "blocked" && !isHiddenAccount(p)) people.set(p.id, { email: p.email, name: p.name });
+    const rows = needStep((await db.from("profiles").select("id, name, email, role, status, expires_at, is_test").in("id", part)) as Res<({ id: string; name: string | null; email: string | null } & AccountLite)[]>, []);
+    for (const p of rows) if (p.email && reachableStudent(p, now)) people.set(p.id, { email: p.email, name: p.name });
   }
   eligible = eligible.filter((u) => people.has(u));
   report.due += eligible.length;
