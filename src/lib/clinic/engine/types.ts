@@ -167,6 +167,8 @@ export type ChangeFacts = {
   bumpedFor?: string;
   /** The student whose seat was taken (they were given another day). */
   tookSeatFrom?: string;
+  /** For a seat taken by High priority: true only when the plan checked that the student who gave it up still has every visit they need planned. */
+  otherCanFinish?: boolean;
   /** Visits the student still needed when this was decided. */
   need?: number;
   /** The student's ranking facts when this was decided. */
@@ -242,9 +244,18 @@ export type CannotPlanCode = "required_missing";
 /** A student whose numbers are missing or broken. The engine leaves every day of theirs untouched. */
 export type CannotPlan = { userId: string; code: CannotPlanCode; reason: string };
 
-export type FreeSeat = SeatRef & { free: number; code: "too_close" | "nobody_eligible"; text: string };
+/**
+ * Why a seat stayed free:
+ *   too_close        closer than the notice days, so it is not filled by itself
+ *   held_back        someone who still needs days could come, but a rule holds them back
+ *                    (most days in a week, a date freed for them lately, change limit, smallest gain)
+ *   nobody_needs     students could come that day, but none of them needs another day
+ *   nobody_eligible  no student who is still planned can come that day at all
+ */
+export type FreeSeatCode = "too_close" | "held_back" | "nobody_needs" | "nobody_eligible";
+export type FreeSeat = SeatRef & { free: number; code: FreeSeatCode; text: string };
 
-export type ProblemCode = "overfull" | "held_after_end" | "held_before_start" | "held_wrong_shift" | "not_settled" | "cases_per_visit_limited" | "cohort_cases_per_visit_limited";
+export type ProblemCode = "overfull" | "held_before_start" | "held_wrong_shift" | "not_settled" | "cases_per_visit_limited" | "cohort_cases_per_visit_limited";
 
 /** Things the engine saw and left for the admin (it never fixes these by itself). */
 export type Problem = { code: ProblemCode; userId?: string; date?: string; batch?: Shift; text: string };

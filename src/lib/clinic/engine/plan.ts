@@ -16,6 +16,7 @@ import type {
   EngineSession,
   EngineStudent,
   FreeSeat,
+  FreeSeatCode,
   OpenedBy,
   PlannedDay,
   Problem,
@@ -587,6 +588,16 @@ export function planOpd(input: EngineInput): EngineOutput {
   }
 
   /* ---------------------------------------------------------- E. report */
+  // Say "can still finish" about a student who gave up a seat only when it is true.
+  const shortOf = (st: St) => st.need - upcomingOf(st);
+  for (const sess of sessByKey.values()) {
+    for (const r of sess.rows) {
+      if (r.code === "bumped_by_priority" && r.st) r.facts = { ...r.facts, otherCanFinish: shortOf(r.st) <= 0 };
+      const from = r.facts.tookSeatFrom ? stById.get(r.facts.tookSeatFrom) : undefined;
+      if (from) r.facts = { ...r.facts, otherCanFinish: shortOf(from) <= 0 };
+    }
+  }
+
   const changes: EngineChange[] = [];
   const why: Record<string, DayWhy> = {};
   const mk = (c: Omit<EngineChange, "reason">): EngineChange => ({ ...c, reason: changeReason(c) });
@@ -675,11 +686,29 @@ export function planOpd(input: EngineInput): EngineOutput {
     cannotFinish.push({ userId: st.id, code: cf, lastDate: st.last, visitsNeeded: st.need, visitsPlanned: planned, visitsShort: short, casesShort, reason: cannotFinishText(cf, { lastDate: st.last, visitsShort: short, casesShort }) });
   }
 
+  /** Who could come to a free session at all, from their dates, time of day and dates away. */
+  const couldCome = (st: St, sess: Sess) =>
+    st.active &&
+    sess.date >= st.s.startDate &&
+    (!st.last || sess.date <= st.last) &&
+    (st.s.shift === "both" || st.s.shift === sess.batch) &&
+    !st.away.has(sess.date) &&
+    !st.leave.has(sess.date) &&
+    (st.dates.get(sess.date) ?? 0) === 0;
+  const freeCode = (sess: Sess): FreeSeatCode => {
+    let someone = false;
+    for (const st of students) {
+      if (!couldCome(st, sess)) continue;
+      if (st.need > 0) return "held_back";
+      someone = true;
+    }
+    return someone ? "nobody_needs" : "nobody_eligible";
+  };
   const free: FreeSeat[] = [];
   for (const sess of sessions) {
     const n = sess.seats - sess.rows.size;
     if (!sess.usable || n <= 0) continue;
-    const code = sess.date < noticeStart ? "too_close" : "nobody_eligible";
+    const code = sess.date < noticeStart ? "too_close" : freeCode(sess);
     free.push({ date: sess.date, batch: sess.batch, free: n, code, text: freeText(sess, n, code) });
   }
 

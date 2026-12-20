@@ -2,6 +2,7 @@ import { weekday } from "../time";
 import type {
   CannotFinishCode,
   CannotPlanCode,
+  FreeSeatCode,
   ChangeCode,
   ChangeFacts,
   DecidedBy,
@@ -121,7 +122,8 @@ export function changeReason(c: Pick<EngineChange, "kind" | "code" | "from" | "t
   if (c.kind === "added" && c.to) {
     const need = f.need && f.need > 0 ? `Needs ${plural(f.need, "more visit", "more visits")}. ` : "";
     if (f.tookSeatFrom) {
-      return `${need}High priority, so ${fmtSeat(c.to)} was taken from ${who(f.tookSeatFrom, nameOf)}, who was given another day and can still finish.`;
+      const still = f.otherCanFinish ? " and can still finish" : "";
+      return `${need}High priority, so ${fmtSeat(c.to)} was taken from ${who(f.tookSeatFrom, nameOf)}, who was given another day${still}.`;
     }
     return `${need}${capital(fmtSeat(c.to))} is the earliest free seat that fits their dates.${opened ? ` The seat opened because ${opened}.` : ""}`;
   }
@@ -132,7 +134,8 @@ export function changeReason(c: Pick<EngineChange, "kind" | "code" | "from" | "t
       return `Moved ${plural(Math.abs(gain), "day", "days")} earlier, from ${fmtDay(c.from.date)} to ${fmtSeat(c.to)}.${opened ? ` The seat opened because ${opened}.` : ""}`;
     }
     if (c.code === "bumped_by_priority") {
-      return `Moved from ${fmtDay(c.from.date)} to ${fmtSeat(c.to)} so ${f.bumpedFor && nameOf ? who(f.bumpedFor, nameOf) : "a High priority student"} can finish in time. This student can still finish too.`;
+      const still = f.otherCanFinish ? " This student can still finish too." : "";
+      return `Moved from ${fmtDay(c.from.date)} to ${fmtSeat(c.to)} to make room for ${f.bumpedFor && nameOf ? who(f.bumpedFor, nameOf) : "a High priority student"}.${still}`;
     }
     return `${removedSentence(c.code, c.from)} New day: ${fmtSeat(c.to)}.`;
   }
@@ -185,8 +188,15 @@ export function cannotPlanText(code: CannotPlanCode): string {
   }
 }
 
-export function freeText(seat: SeatRef, free: number, code: "too_close" | "nobody_eligible"): string {
-  return `${capital(fmtSeat(seat))}: ${free} free. ${code === "too_close" ? "Too close to fill by itself." : "Nobody else can come that day."}`;
+const FREE_WORDS: Record<FreeSeatCode, string> = {
+  too_close: "Too close to fill by itself.",
+  held_back: "Someone could use it, but the limits on changes hold them back.",
+  nobody_needs: "No one needs this day.",
+  nobody_eligible: "Nobody else can come that day.",
+};
+
+export function freeText(seat: SeatRef, free: number, code: FreeSeatCode): string {
+  return `${capital(fmtSeat(seat))}: ${free} free. ${FREE_WORDS[code]}`;
 }
 
 export function problemText(code: ProblemCode, seat?: SeatRef, extra?: { over?: number; perVisit?: number }): string {
@@ -197,8 +207,6 @@ export function problemText(code: ProblemCode, seat?: SeatRef, extra?: { over?: 
       return `Cases in one visit looked wrong for the cohort, so ${roundOne(extra?.perVisit ?? 1)} was used to plan. Check the setting.`;
     case "overfull":
       return `${seat ? capital(fmtSeat(seat)) : "A session"} has ${plural(extra?.over ?? 1, "student", "students")} more than its seats. Nobody was taken off automatically.`;
-    case "held_after_end":
-      return `${seat ? capital(fmtDay(seat.date)) : "A day"} is after this student's last date. It is too close to change automatically.`;
     case "held_before_start":
       return `${seat ? capital(fmtDay(seat.date)) : "A day"} is before this student's OPD start date. It is too close to change automatically.`;
     case "held_wrong_shift":
@@ -224,7 +232,7 @@ export function decidedByText(by: DecidedBy): string {
     case "team":
       return "has no team mate in this session";
     default:
-      return "equal on everything, so the cohort's fixed order decided";
+      return "equal on everything else, so a fixed draw decided, and it gives the same answer every time";
   }
 }
 
@@ -249,7 +257,10 @@ export function explainDay(out: Pick<EngineOutput, "why" | "changes">, userId: s
   const others = (w.facts.runnersUp ?? []).map((r) => `Why not ${who(r.userId, nameOf)}: ${decidedByText(r.decidedBy)}.`);
   const rules: string[] = ["Start date", "Last date", "Time of day", "Dates away", "Seats in the session"];
   if (w.code === "pulled_forward") rules.push("Smallest gain for a move", "Most automatic changes in a week");
-  if (w.code === "bumped_by_priority" || w.facts.tookSeatFrom) rules.push("High priority may take a seat", "The other student can still finish");
+  if (w.code === "bumped_by_priority" || w.facts.tookSeatFrom) {
+    rules.push("High priority may take a seat");
+    if (w.facts.otherCanFinish) rules.push("The other student can still finish");
+  }
   if (change?.forced && w.code !== "bumped_by_priority") rules.push("The old day could not stay");
   return { why, others, rules };
 }

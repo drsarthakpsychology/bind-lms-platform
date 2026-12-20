@@ -398,6 +398,40 @@ describe("priority and teams", () => {
 
 /* ------------------------------------------------------------------ words */
 describe("explain", () => {
+  it("says why a seat stayed free, only as far as it is true", () => {
+    const today = "2027-03-01";
+    const sessions = [
+      { date: "2027-03-02", batch: "morning" as const, seats: 1, open: true },
+      { date: "2027-03-08", batch: "morning" as const, seats: 1, open: true },
+      { date: "2027-03-09", batch: "morning" as const, seats: 1, open: true },
+      { date: "2027-03-10", batch: "morning" as const, seats: 1, open: true },
+    ];
+    const input: EngineInput = {
+      today,
+      seed: 1,
+      rules: { ...RULES, changeBudget: 0 },
+      sessions,
+      students: [
+        student("Done", { required: 1, done: 1, away: ["2027-03-10"] }), // could come on 8 and 9 Mar, needs nothing
+        student("Late", { required: 1, away: ["2027-03-08", "2027-03-10"] }), // has 20 Mar, no moves left, could come on 9 Mar
+      ],
+      current: [day("late", "Late", "2027-03-20")],
+    };
+    const out = plan({ ...input, sessions: [...sessions, { date: "2027-03-20", batch: "morning", seats: 1, open: true }] });
+    const code = (date: string) => out.free.find((f) => f.date === date)?.code;
+    expect(code("2027-03-02")).toBe("too_close");
+    expect(code("2027-03-08")).toBe("nobody_needs");
+    expect(code("2027-03-09")).toBe("held_back");
+    expect(code("2027-03-10")).toBe("nobody_eligible");
+    expect(out.free.find((f) => f.date === "2027-03-08")!.text).toBe("Mon 8 Mar, morning: 1 free. No one needs this day.");
+  });
+
+  it("only says the other student can still finish when the plan checked it", () => {
+    const c = { kind: "moved" as const, code: "bumped_by_priority" as const, from: { id: "x", date: "2027-03-10", batch: "morning" as const }, to: { date: "2027-03-12", batch: "morning" as const } };
+    expect(changeReason({ ...c, facts: {} })).toBe("Moved from Wed 10 Mar to Fri 12 Mar, morning to make room for a High priority student.");
+    expect(changeReason({ ...c, facts: { otherCanFinish: true } })).toBe("Moved from Wed 10 Mar to Fri 12 Mar, morning to make room for a High priority student. This student can still finish too.");
+  });
+
   it("has no dashes or jargon in the fixed wordings", () => {
     const s = changeReason({ kind: "removed", code: "removed_away", from: { id: "x", date: "2027-03-02", batch: "morning" }, to: null, facts: {} });
     expect(s).toBe("Away on Tue 2 Mar, so that day was taken off.");
