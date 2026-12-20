@@ -12,6 +12,13 @@
 import type { AppTarget, CourseVideoState, Page, Scope } from "@/api/contract";
 
 export type {
+  AdminCohortLectures,
+  AdminCohortLecturesBody,
+  AdminHeldLecture,
+  AdminLectureItem,
+  AdminLectureState,
+  AdminPersonLectures,
+  AdminPersonLecturesBody,
   CourseCohortChoices,
   CourseCreateBody,
   CourseCreateResult,
