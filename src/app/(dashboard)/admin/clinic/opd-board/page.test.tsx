@@ -31,6 +31,10 @@ vi.mock("@/lib/clinic/engine/actions", () => ({
   opdSaveRules: vi.fn(),
   opdSaveStartRules: vi.fn(),
   opdWhy: vi.fn(),
+  opdCohorts: async () => ({ ok: false, code: "forbidden", error: "x" }),
+  opdPrefsCount: async () => ({ ok: false, code: "forbidden", error: "x" }),
+  opdSetList: vi.fn(),
+  opdClearAllPrefs: vi.fn(),
 }));
 vi.mock("./actions", () => ({
   opdAddOfflineCases: vi.fn(),

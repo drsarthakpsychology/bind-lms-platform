@@ -68,12 +68,14 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
 
   const board = await opdBoard(cohort ?? null);
   if (!board.ok) {
+    // Before a cohort has OPD planning the Super Admin can still paste its OPD list (that sets it up with the planner off).
+    const first = board.code === "unavailable" && isSuperAdmin(me) ? await opdCohorts(cohort ?? null) : null;
     return (
       <AdminPage title="OPD planner">
         {board.code === "unavailable" ? (
           <>
             <NotSetUp />
-            {isSuperAdmin(me) ? <FirstList cohort={cohort ?? null} /> : null}
+            {first?.ok && first.data.cohortId ? <FirstList cohorts={first.data.cohorts} cohortId={first.data.cohortId} /> : null}
           </>
         ) : board.code === "not_found" ? (
           <Empty>Make a cohort first. Then its students show here.</Empty>
@@ -166,14 +168,12 @@ async function ListPart({ cohortId, cohortName }: { cohortId: string; cohortName
 }
 
 /** Before a cohort has OPD planning: the Super Admin can still paste the OPD list (that sets the cohort up with the planner off). */
-async function FirstList({ cohort }: { cohort: string | null }) {
-  const c = await opdCohorts(cohort);
-  if (!c.ok || !c.data.cohortId) return null;
-  const name = c.data.cohorts.find((x) => x.id === c.data.cohortId)?.name ?? "this cohort";
+function FirstList({ cohorts, cohortId }: { cohorts: { id: string; name: string }[]; cohortId: string }) {
+  const name = cohorts.find((x) => x.id === cohortId)?.name ?? "this cohort";
   return (
     <div className="flex min-w-0 flex-col gap-4 pt-4">
-      <CohortSwitcher cohorts={c.data.cohorts} current={c.data.cohortId} href="/admin/clinic/opd-board?cohort={cohort}" />
-      <OpdListPanel cohortId={c.data.cohortId} cohortName={name} summary={null} actions={{ setList: opdSetList }} />
+      <CohortSwitcher cohorts={cohorts} current={cohortId} href="/admin/clinic/opd-board?cohort={cohort}" />
+      <OpdListPanel cohortId={cohortId} cohortName={name} summary={null} actions={{ setList: opdSetList }} />
     </div>
   );
 }
