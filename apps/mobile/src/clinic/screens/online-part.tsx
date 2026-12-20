@@ -3,7 +3,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type * as W from "@/api/contract";
-import { messageOf } from "@/api/errors";
+import { ApiFailure, messageOf } from "@/api/errors";
 import { Button, Field, Label, Sheet, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { space, useTheme } from "@/theme";
@@ -74,7 +74,15 @@ function OnlineSheet({ open, onClose, d, onSent }: { open: boolean; onClose: () 
           </T>
         ) : (
           <>
-            <Field label="Reason (optional)" value={reason} onChangeText={setReason} maxLength={200} placeholder="For example: college exam" testID="online-reason" />
+            <Field
+              label="Reason (optional)"
+              value={reason}
+              onChangeText={(v) => {
+                // A changed form is a new request: a new key, so the server does not answer with the one sent before.
+                formId.current = null;
+                setReason(v);
+              }}
+              maxLength={200} placeholder="For example: college exam" testID="online-reason" />
             {error ? (
               <T v="small" tone="alert" accessibilityRole="alert" testID="online-error">
                 {error}
@@ -154,13 +162,17 @@ export function AttendOnlinePart() {
       setWithdrawing(null);
     }
   };
-  const askAgain = async (r: W.ClinicOnlineRequest) => {
+  // One key for this Undo, kept for Try again, so a lost answer never stores the request twice.
+  const askAgain = async (r: W.ClinicOnlineRequest, key = onlineFormId()) => {
     try {
-      await onlineCalls.ask({ sessionIds: [r.session.id], ...(r.reason ? { reason: r.reason } : {}), ...(d.cohortId ? { cohortId: d.cohortId } : {}), clientId: onlineFormId() });
+      await onlineCalls.ask({ sessionIds: [r.session.id], ...(r.reason ? { reason: r.reason } : {}), ...(d.cohortId ? { cohortId: d.cohortId } : {}), clientId: key });
+      haptic.success();
       toast.show("Undone. Your request is back.");
     } catch (e) {
       haptic.warn();
-      toast.show(messageOf(e));
+      // Refused for good (for example the 2 days are over): say why, nothing to try again.
+      const again = !(e instanceof ApiFailure && (e.code === "conflict" || e.code === "bad_request"));
+      toast.show(messageOf(e), again ? { action: { label: "Try again", onPress: () => void askAgain(r, key) } } : undefined);
     }
     refresh();
   };

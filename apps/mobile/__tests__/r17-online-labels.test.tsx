@@ -1,11 +1,11 @@
 /**
  * The quiet "Online" label (docs/app/ONLINE_ATTENDANCE.md): a student's own
- * rows say "Present, online" or "Online, waiting"; the admin's session list
+ * rows say "Present, online", or "Online" for a class still to count; the admin's session list
  * says "Online", or "Online, counted after the class" for a class still to
  * come. Every field is optional: an older server's answer reads exactly as
  * before.
  */
-import { screen, waitFor, within } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react-native";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
@@ -32,8 +32,9 @@ async function signInAs(email: string) {
 describe("words and readers", () => {
   it("online present and an online mark still to count have their own words; nothing else changes", () => {
     expect(stateWord("done", false, { online: true })).toBe("Present, online");
-    expect(stateWord("upcoming", false, { onlineHeld: true })).toBe("Online, waiting");
-    expect(stateWord("missed", false, { onlineHeld: true })).toBe("Online, waiting");
+    // Given, counted once the class is over: plain "Online" (never "waiting", which reads like a request not yet decided).
+    expect(stateWord("upcoming", false, { onlineHeld: true })).toBe("Online");
+    expect(stateWord("missed", false, { onlineHeld: true })).toBe("Online");
     // A scan in person wins: the row says what really happened.
     expect(stateWord("in", false, { onlineHeld: true })).toBe("In");
     expect(stateWord("leave", false, { onlineHeld: true })).toBe("On leave");
@@ -89,6 +90,13 @@ describe("on screen", () => {
     await render(<AdminSessionScreen />);
     await wf(() => expect(screen.getByTestId("roster-u-student-online")).toBeTruthy());
     expect(within(screen.getByTestId("roster-u-student-online")).getByText("Online")).toBeTruthy();
+    // An Online chip, and online rows are not counted under In or Left.
+    await fireEvent.press(screen.getByTestId("roster-find-chips-online"));
+    await wf(() => expect(screen.getByTestId("roster-u-student")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("roster-find-chips-out"));
+    await wf(() => expect(screen.queryByTestId("roster-u-student")).toBeNull());
+    await fireEvent.press(screen.getByTestId("roster-find-chips-in"));
+    await wf(() => expect(screen.queryByTestId("roster-u-student")).toBeNull());
 
     await signInAs("ananya@example.com");
     await render(<AttendanceScreen />);

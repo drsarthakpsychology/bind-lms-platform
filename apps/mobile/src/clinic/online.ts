@@ -23,9 +23,13 @@ const KINDS = ["opd_morning", "opd_evening", "class", "online_class", "early_cla
 const STATUSES = ["pending", "approved", "declined", "withdrawn"] as const;
 const oneOf = <T extends string>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d);
 
-/** The routes are not on this server (404) or its database step is not done (503). */
+/**
+ * The routes are not on this server (404), or its database step is not done (503 with the
+ * server's own `unavailable`). Any other 503 is a server that is down for a moment: an error
+ * with "Pull to try again", never "not set up".
+ */
 export function onlineOff(e: unknown): boolean {
-  return e instanceof ApiFailure && (e.status === 404 || e.status === 503 || e.code === "not_found" || e.code === "unavailable");
+  return e instanceof ApiFailure && (e.status === 404 || e.code === "not_found" || e.code === "unavailable");
 }
 
 /* ----------------------------------------------------------------- readers */

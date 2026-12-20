@@ -54,6 +54,8 @@ describe("readers and choices", () => {
   it("404 and 503 read as not set up; other failures do not", () => {
     expect(onlineOff(new ApiFailure("not_found", "x", 404))).toBe(true);
     expect(onlineOff(new ApiFailure("unavailable", "x", 503))).toBe(true);
+    // A 503 without the server's own code is a server down for a moment, not "not set up".
+    expect(onlineOff(new ApiFailure("server_error", "x", 503))).toBe(false);
     expect(onlineOff(new ApiFailure("network", "x", 0))).toBe(false);
     expect(onlineOff(new ApiFailure("conflict", "x", 409))).toBe(false);
   });
@@ -118,6 +120,56 @@ describe("Attend online on the Leave screen", () => {
     expect(keys).toHaveLength(2);
     expect(keys[0]).toBe(keys[1]);
     await wf(() => expect(within(screen.getByTestId("online-requests")).getAllByText("Waiting")).toHaveLength(1));
+  });
+
+  it("after a failed send, an edited reason is a new request with a new key", async () => {
+    const real = api.post.bind(api);
+    let first = true;
+    const post = jest.spyOn(api, "post").mockImplementation(((path: string, body?: unknown) => {
+      if (path === "/clinic/online" && first) {
+        first = false;
+        return Promise.reject(new ApiFailure("network", "Check your internet and try again."));
+      }
+      return real(path, body);
+    }) as typeof api.post);
+    await render(withToast(<LeaveScreen />));
+    await fireEvent.press(await screen.findByTestId("online-ask", {}, { timeout: 8000 }));
+    await fireEvent.press(screen.getAllByTestId(/^online-pick-/)[0]!);
+    await fireEvent.press(screen.getByTestId("online-send"));
+    await wf(() => expect(screen.getByTestId("online-error").props.children).toBe("Check your internet and try again."));
+    await fireEvent.changeText(screen.getByTestId("online-reason"), "College exam");
+    await new Promise((r) => setTimeout(r, 600));
+    await fireEvent.press(screen.getByTestId("online-send"));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Sent. You will get a notification when it is decided."));
+    const keys = post.mock.calls.filter((x) => x[0] === "/clinic/online").map((x) => (x[1] as W.ClinicOnlineRequestBody).clientId);
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).not.toBe(keys[1]);
+  });
+
+  it("a failed Undo of a withdraw offers Try again with the same key", async () => {
+    await render(withToast(<LeaveScreen />));
+    await fireEvent.press(await screen.findByTestId("online-ask", {}, { timeout: 8000 }));
+    await fireEvent.press(screen.getAllByTestId(/^online-pick-/)[0]!);
+    await fireEvent.press(screen.getByTestId("online-send"));
+    await fireEvent.press((await screen.findAllByTestId(/^oreq-.+-withdraw$/, {}, { timeout: 8000 }))[0]!);
+    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Request withdrawn"));
+    const real = api.post.bind(api);
+    let fail = true;
+    const post = jest.spyOn(api, "post").mockImplementation(((path: string, body?: unknown) => {
+      if (path === "/clinic/online" && fail) {
+        fail = false;
+        return Promise.reject(new ApiFailure("network", "Check your internet and try again."));
+      }
+      return real(path, body);
+    }) as typeof api.post);
+    await fireEvent.press(screen.getByTestId("toast-action"));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Check your internet and try again."));
+    expect(within(screen.getByTestId("toast-action")).getByText("Try again")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("toast-action"));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Undone. Your request is back."));
+    const keys = post.mock.calls.filter((x) => x[0] === "/clinic/online").map((x) => (x[1] as W.ClinicOnlineRequestBody).clientId);
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).toBe(keys[1]);
   });
 
   it("withdraws a waiting request at once, with Undo that asks again", async () => {

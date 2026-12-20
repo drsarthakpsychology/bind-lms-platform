@@ -10,13 +10,15 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react-nativ
 import * as React from "react";
 
 import type * as W from "@/api/contract";
+import { ApiFailure } from "@/api/errors";
 import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
 import { AdminOnlineScreen, assignBody, assignMissing, queueOrder } from "@/clinic/admin/online";
 import { AdminClinicScreen } from "@/clinic/admin/today";
 import { cohortStore } from "@/clinic/api";
 import { setOnlineMock } from "@/clinic/mock-online";
-import { assignLine, decideLine, previewLine, readQueue } from "@/clinic/online";
+import { todayIST } from "@/clinic/logic";
+import { assignLine, decideLine, onlineOff, previewLine, readQueue } from "@/clinic/online";
 import { ToastHost } from "@/ds/toast";
 import { render } from "./utils";
 
@@ -145,9 +147,41 @@ describe("the requests queue", () => {
     await wf(() => expect(screen.getByText("Online attendance is not set up yet")).toBeTruthy());
   });
 
-  it("one entry in the clinic tools", async () => {
+  it("one entry in the clinic tools, with how many are waiting", async () => {
     await render(<AdminClinicScreen />);
-    await wf(() => expect(screen.getByTestId("clinic-online")).toBeTruthy());
+    await wf(() => expect(within(screen.getByTestId("clinic-online")).getByText("1 waiting")).toBeTruthy());
+  });
+
+  it("a server that is down (503 without its own code) is an error to pull again, not 'not set up'", async () => {
+    const real = api.get.bind(api);
+    jest.spyOn(api, "get").mockImplementation(((path: string, opts?: unknown) => (path.startsWith("/clinic/admin/online") ? Promise.reject(new ApiFailure("server_error", "Something went wrong on our side. Try again in a minute.", 503)) : real(path, opts as never))) as typeof api.get);
+    await render(<AdminOnlineScreen />);
+    await wf(() => expect(screen.getByText("Could not load. Pull to try again.")).toBeTruthy());
+    expect(screen.queryByText("Online attendance is not set up yet")).toBeNull();
+    expect(onlineOff(new ApiFailure("server_error", "x", 503))).toBe(false);
+    expect(onlineOff(new ApiFailure("unavailable", "x", 503))).toBe(true);
+  });
+
+  it("a failed Undo says why and offers Try again", async () => {
+    const real = api.post.bind(api);
+    let fail = true;
+    const post = jest.spyOn(api, "post").mockImplementation(((path: string, body?: unknown) => {
+      if (path === "/clinic/admin/online/undo" && fail) {
+        fail = false;
+        return Promise.reject(new ApiFailure("network", "Check your internet and try again."));
+      }
+      return real(path, body);
+    }) as typeof api.post);
+    await render(withToast(<AdminOnlineScreen />));
+    await fireEvent.press(await screen.findByTestId("oq-or1-check", {}, { timeout: 8000 }));
+    await fireEvent.press(await screen.findByTestId("online-approve"));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Approved: 1 request."));
+    await fireEvent.press(screen.getByTestId("toast-action"));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Check your internet and try again."));
+    expect(within(screen.getByTestId("toast-action")).getByText("Try again")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("toast-action"));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Undone."));
+    expect(post.mock.calls.filter((x) => x[0] === "/clinic/admin/online/undo")).toHaveLength(2);
   });
 });
 
@@ -213,5 +247,37 @@ describe("Mark online", () => {
     // Back at the students, with nothing picked.
     await wf(() => expect(screen.getByTestId("online-students-find-search")).toBeTruthy());
     expect(screen.queryByTestId("online-students-bar")).toBeNull();
+  });
+
+  it("classes hidden by a date change are dropped: never counted or saved", async () => {
+    const post = jest.spyOn(api, "post");
+    const today = todayIST();
+    await render(withToast(<AdminOnlineScreen />));
+    await screen.findByTestId("oq-or1", {}, { timeout: 8000 });
+    await fireEvent.press(screen.getByText("Mark online"));
+    await fireEvent.press(await screen.findByTestId("os-u12-check", {}, { timeout: 8000 }));
+    await fireEvent.press(screen.getByTestId("online-next"));
+    await fireEvent.press(await screen.findByTestId("online-classes-all", {}, { timeout: 8000 }));
+    const all = screen.getAllByTestId(/^oc-.+-check$/).map((x) => String(x.props.testID).slice(3, -6));
+    const later = all.filter((id) => !id.endsWith(today) && /\d{4}-\d{2}-\d{2}$/.test(id) && id.slice(-10) > today);
+    expect(later.length).toBeGreaterThan(0);
+    // The last day becomes today: the later classes leave the list.
+    await fireEvent.press(screen.getByTestId("online-to"));
+    await fireEvent.press(await screen.findByTestId("date-today"));
+    await wf(() => expect(screen.queryByTestId(`oc-${later[0]}-check`)).toBeNull());
+    await fireEvent.press(screen.getByTestId("online-check"));
+    await wf(() => expect(post.mock.calls.some((x) => x[0] === "/clinic/admin/online/assign")).toBe(true));
+    const sent = (post.mock.calls.find((x) => x[0] === "/clinic/admin/online/assign")![1] as W.ClinicOnlineAssignBody).sessionIds ?? [];
+    expect(sent.length).toBeGreaterThan(0);
+    for (const id of later) expect(sent).not.toContain(id);
+    // Back to the wider dates: the hidden picks did not come back.
+    await fireEvent.press(screen.getByTestId("online-to"));
+    await fireEvent.press(await screen.findByTestId("date-next"));
+    const y = Number(today.slice(0, 4));
+    const m = Number(today.slice(5, 7));
+    const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
+    await fireEvent.press(await screen.findByTestId(`date-${next}-28`));
+    const back = await screen.findByTestId(`oc-${later[0]}-check`, {}, { timeout: 8000 });
+    expect(back.props.accessibilityState).toMatchObject({ checked: false });
   });
 });

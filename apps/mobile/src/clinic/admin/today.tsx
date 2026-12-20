@@ -10,6 +10,7 @@ import { Button, Field, IconDot, Row, Sheet, T } from "@/ds";
 import { Enter } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { adminClinicCalls, cohortStore, useAdminClinicToday } from "../api";
+import { useOnlineQueue } from "../online";
 import { ClinicDaySkeleton, ClinicLoaded, Pills } from "./kit";
 import { SmallButton } from "@/admin/kit";
 import { dateLabel, minutesOf, rangeLabel, sessionTitle, timeLabel } from "../logic";
@@ -227,6 +228,9 @@ export function StartBanner({ sessions, today }: { sessions: AdminSession[]; tod
 export function AdminClinicScreen() {
   const [day, setDay] = React.useState<string | undefined>(undefined);
   const q = useAdminClinicToday(day);
+  // Online attendance requests waiting (0 while it is not set up, or on an older server).
+  const oq = useOnlineQueue();
+  const onlineWaiting = oq.data?.ready ? oq.data.counts.pending : 0;
   const { refresh, refreshing } = useRefreshAdmin();
   const [note, setNote] = React.useState(false);
   const [adding, setAdding] = React.useState<"new" | "next" | null>(null);
@@ -292,7 +296,7 @@ export function AdminClinicScreen() {
                 <Panel rows>
                   <Row title="Attendance by session" meta="Find a session by name, see who came, download the list" icon={<IconDot icon={ClipboardList} />} onPress={() => go("/admin/clinic/sessions")} testID="clinic-sessions" />
                   <Row title="Leave requests" meta="Approve or turn down, with a reason" icon={<IconDot icon={CalendarOff} />} trailing={d.pendingLeaves ? `${d.pendingLeaves} waiting` : undefined} onPress={() => go("/admin/clinic/leaves")} testID="clinic-leaves" />
-                  <Row title="Online attendance" meta="Requests to attend online, and marking students online present" icon={<IconDot icon={MonitorPlay} />} onPress={() => go("/admin/clinic/online")} testID="clinic-online" />
+                  <Row title="Online attendance" meta="Requests to attend online, and marking students online present" icon={<IconDot icon={MonitorPlay} />} trailing={onlineWaiting ? `${onlineWaiting} waiting` : undefined} onPress={() => go("/admin/clinic/online")} testID="clinic-online" />
                   <Row title="Allowances" meta="Leaves and OPD cases for each student" icon={<IconDot icon={SlidersHorizontal} />} onPress={() => go("/admin/clinic/allowances")} testID="clinic-allowances" />
                   <Row title="Timetable" meta="Repeating sessions and the next two weeks" icon={<IconDot icon={CalendarClock} />} onPress={() => go("/admin/clinic/timetable")} testID="clinic-timetable" />
                   <Row title="OPD board" meta="Days, cases, papers and planning for each student" icon={<IconDot icon={Hospital} />} onPress={() => go("/admin/clinic/board")} testID="clinic-opd-board" />

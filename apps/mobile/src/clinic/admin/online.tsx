@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -7,7 +8,8 @@ import { DateField } from "@/admin/date-field";
 import type { FindChip } from "@/admin/find";
 import { FinderLink, ListFinder, useListFind } from "@/admin/finder";
 import { ActionBar, FilterChips, Quiet, ScrollTabs, SelectRow, SmallButton, Status } from "@/admin/kit";
-import { useAdminRole } from "@/admin/role";
+import { guarded, useAdminRole } from "@/admin/role";
+import { ApiFailure, messageOf, reasonOf } from "@/api/errors";
 import { EmptyState, Footer, LockLine, Pinned, Screen, SlotRows } from "@/admin/ui";
 import { Button, Field, Label, screenList, Sheet, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
@@ -46,9 +48,28 @@ const whenAt = (iso: string) => {
 };
 
 /** Undo for one action, from a toast or the Recent list. */
+/** Undo for one action. A failed Undo says why and offers Try again (every Undo step can be repeated); not when it was already undone. */
 function useUndo() {
-  const { run } = useAdminAction();
-  return React.useCallback((batchId: string) => run("clinic", () => adminOnlineCalls.undo(batchId), { done: "Undone." }), [run]);
+  const qc = useQueryClient();
+  const { role } = useAdminRole();
+  return React.useCallback(
+    function undo(batchId: string): Promise<unknown> {
+      return guarded(role, "clinic", async () => {
+        try {
+          await adminOnlineCalls.undo(batchId);
+          haptic.success();
+          toast.show("Undone.");
+        } catch (e) {
+          haptic.warn();
+          const again = !(e instanceof ApiFailure && e.code === "conflict");
+          toast.show(messageOf(e), again ? { action: { label: "Try again", onPress: () => void undo(batchId) } } : undefined);
+        } finally {
+          void qc.invalidateQueries({ queryKey: ["admin"] });
+        }
+      });
+    },
+    [qc, role],
+  );
 }
 
 /* ---------------------------------------------------------------- requests */
@@ -254,6 +275,11 @@ function RecentSheet({ open, onClose, batches }: { open: boolean; onClose: () =>
 
 type Mode = "pick" | "week";
 
+/** The classes to show and pick from: the ones inside the dates picked. */
+export function shownSessions(list: W.ClinicOnlineSession[], from: string, to: string): W.ClinicOnlineSession[] {
+  return list.filter((s) => (!from || s.date >= from) && (!to || s.date <= to));
+}
+
 /** What the Confirm sends; also the key a preview belongs to. */
 export function assignBody(o: { cohortId: string; userIds: string[]; mode: Mode; sessionIds: string[]; days: Weekday[]; from: string; to: string; reason: string }): W.ClinicOnlineAssignBody {
   const base = { cohortId: o.cohortId, userIds: [...o.userIds].sort(), ...(o.reason.trim() ? { reason: o.reason.trim() } : {}) };
@@ -286,10 +312,21 @@ function MarkPart({ o, from, to, setRange }: { o: AssignOptions; from: string; t
   const students = React.useMemo(() => o.students.map((p) => ({ ...p, id: p.userId })), [o.students]);
   const find = useListFind({ items: students, person: studentPerson });
   const cohortId = o.cohortId ?? "";
-  const body = assignBody({ cohortId, userIds: users, mode, sessionIds, days, from, to, reason });
+  // Only classes on screen: inside the dates picked (the old list stays drawn while the new dates load).
+  const sessions = React.useMemo(() => shownSessions(o.sessions, from, to), [o.sessions, from, to]);
+  // A date change hides some classes: their picks go too, so nothing hidden is counted or saved.
+  // Adjusted while drawing (React's pattern for state that follows a prop), not in an effect.
+  const [listSeen, setListSeen] = React.useState(sessions);
+  if (listSeen !== sessions) {
+    setListSeen(sessions);
+    const kept = sessionIds.filter((id) => sessions.some((s) => s.id === id));
+    if (kept.length !== sessionIds.length) setSessionIds(kept);
+  }
+  const visibleIds = sessionIds.filter((id) => sessions.some((s) => s.id === id));
+  const body = assignBody({ cohortId, userIds: users, mode, sessionIds: visibleIds, days, from, to, reason });
   const key = JSON.stringify({ ...body, reason: undefined });
   const ready = preview && preview.key === key ? preview.r : null;
-  const missing = assignMissing({ userIds: users, mode, sessionIds, days, from, to });
+  const missing = assignMissing({ userIds: users, mode, sessionIds: visibleIds, days, from, to });
   const toggle = <V,>(set: React.Dispatch<React.SetStateAction<V[]>>, v: V) => set((p) => (p.includes(v) ? p.filter((x) => x !== v) : [...p, v]));
 
   if (!canWrite) {
@@ -374,7 +411,6 @@ function MarkPart({ o, from, to, setRange }: { o: AssignOptions; from: string; t
     );
   }
 
-  const sessions = o.sessions;
   return (
     <>
       <Footer>
@@ -503,7 +539,7 @@ export function AdminOnlineScreen() {
   return (
     <Screen listSlot testID="admin-online" title="Online attendance" lead={waiting ? `${waiting} waiting` : undefined} onRefresh={refresh} refreshing={refreshing}>
       {q.isError && !d ? (
-        <EmptyState title="Could not load online attendance" body="Check the internet, then pull down to try again." testID="online-error" />
+        <EmptyState title="Could not load. Pull to try again." body={reasonOf(q.error)} testID="online-error" />
       ) : !d ? (
         <ClinicRequestsSkeleton />
       ) : off ? (
@@ -517,7 +553,7 @@ export function AdminOnlineScreen() {
           ) : opts.data ? (
             <MarkPart key={`m-${cohortId}`} o={opts.data} from={range.from} to={range.to} setRange={(from, to) => setRangeState({ from, to })} />
           ) : opts.isError ? (
-            <EmptyState title="Could not load the students" body="Check the internet, then pull down to try again." />
+            <EmptyState title="Could not load. Pull to try again." body={reasonOf(opts.error)} />
           ) : (
             <ClinicRequestsSkeleton />
           )}

@@ -216,10 +216,10 @@ export function clockOf(iso: string | null | undefined): string {
 /** Online attendance on a student's session (docs/app/ONLINE_ATTENDANCE.md), as the server says it. */
 export type OnlineMark = { online?: boolean; onlineHeld?: boolean } | null | undefined;
 
-/** "Present, online" (watched the recording, full present) or "Online, waiting" (counted once the class is over); null otherwise. */
+/** "Present, online" (watched the recording, full present) or "Online" (given, counted once the class is over; never "waiting", which reads like a request not yet decided); null otherwise. */
 export function onlineWord(s: AttendState, o?: OnlineMark): string | null {
   if (o?.online && s === "done") return "Present, online";
-  if (o?.onlineHeld && (s === "upcoming" || s === "open" || s === "missed")) return "Online, waiting";
+  if (o?.onlineHeld && (s === "upcoming" || s === "open" || s === "missed")) return "Online";
   return null;
 }
 
