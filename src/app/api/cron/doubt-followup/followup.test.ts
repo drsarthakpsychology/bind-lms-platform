@@ -56,6 +56,14 @@ describe("doubt follow-up email", () => {
     expect(db.tables.doubt_followups.map((f) => [f.email_status, f.email_claimed_at])).toEqual([[null, null], [null, null]]);
   });
 
+  it("does not email someone whose every batch has ended", async () => {
+    db.tables.cohorts = [{ id: "co", status: "ended", completed_at: iso(NOW - 86_400_000) }];
+    db.tables.cohort_members = [{ user_id: "u1", cohort_id: "co" }];
+    await runDoubtFollowups({ now: NOW });
+    expect(send).not.toHaveBeenCalled();
+    expect(db.tables.doubt_followups.every((f) => f.email_status === "skipped")).toBe(true);
+  });
+
   it("does not email an address that bounced", async () => {
     db.tables.email_sends = [{ id: "e", recipient: "a@x.co", subject: "x", status: "sent", bounced_at: iso(NOW - 3600_000), created_at: iso(NOW - 3600_000) }];
     await runDoubtFollowups({ now: NOW });
