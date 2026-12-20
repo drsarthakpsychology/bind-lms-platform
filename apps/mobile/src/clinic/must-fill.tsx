@@ -53,7 +53,7 @@ function Gate({ missing }: { missing: NonNullable<ReturnType<typeof readPrefsChe
   if (done || !p?.plan || !p.plan.availability.canEditDetails) return null;
   const need = missingLine(missing);
   return (
-    <Modal visible animationType="fade" onRequestClose={() => undefined} statusBarTranslucent navigationBarTranslucent>
+    <Modal visible animationType="fade" onRequestClose={() => undefined} testID="opd-must-fill-modal" statusBarTranslucent navigationBarTranslucent>
       <View style={{ flex: 1, backgroundColor: c.bg }} accessibilityViewIsModal testID="opd-must-fill">
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + space[5], paddingBottom: insets.bottom + space[6], paddingHorizontal: layout.gutter, gap: space[5], maxWidth: 640, width: "100%", alignSelf: "center" }}>
           <View style={{ gap: space[2] }}>
