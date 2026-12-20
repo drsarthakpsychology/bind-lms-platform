@@ -48,7 +48,7 @@ type Round = {
   /** Saved answers the admin opened for one more save. */
   unlocked: string[];
 };
-type S = { rounds: Round[]; changes: Change[]; seq: number; ready: boolean; weekdays: number[]; caseTarget: number; casesPerVisit: number; seats: number };
+type S = { rounds: Round[]; changes: Change[]; seq: number; ready: boolean; weekdays: number[]; caseTarget: number; casesPerVisit: number; seats: number; seatChanges?: W.ClinicSeatChange[] };
 
 const TIMES: W.ClinicBatchTimes = { morning: { start: "11:00", end: "14:00" }, evening: { start: "17:00", end: "20:00" } };
 const NAMES = ["Team Cortex", "Team Synapse", "Team Axon", "Team Thalamus", "Team Pons", "Team Insula", "Team Amygdala", "Team Hippocampus"];
@@ -238,7 +238,7 @@ function admin(st: S, c: TeamsCtx, extra: Partial<W.ClinicRoundAdmin> = {}): W.C
       return lockOn() ? { ...person, invited: !r || listed(r, p.id), locked: !!r && isLocked(r, p.id), email: emailOf(p) } : person;
     }),
     leads: { suggested: { morning: sug(m), evening: sug(n - m), total: sug(m) + sug(n - m) }, needed: Math.ceil(m / 7) + Math.ceil((n - m) / 7), picked: { morning: 0, evening: 0, either: 0 } },
-    defaults: { startDate: r?.startDate ?? null, endDate: r?.endDate ?? null, weekdays: st.weekdays, seatsPerSession: st.seats, caseTarget: st.caseTarget, casesPerVisit: st.casesPerVisit },
+    defaults: { startDate: r?.startDate ?? null, endDate: r?.endDate ?? null, weekdays: st.weekdays, seatsPerSession: st.seats, caseTarget: st.caseTarget, casesPerVisit: st.casesPerVisit, seatChanges: st.seatChanges ?? [] },
     liveTeams: pub?.teams?.length ?? 0,
     history: st.rounds.filter((x) => x.status === "published").map((x) => ({ id: x.id, startDate: x.startDate, endDate: x.endDate, publishedAt: x.publishedAt })),
     ...(inviteOn() && st.ready ? { invite: { on: r?.mode === "list", count: r?.mode === "list" ? r.invites.length : 0, mode: r?.mode ?? "everyone", ...(r?.mode === "everyone" && r.invites.length ? { kept: r.invites.length } : {}) } } : {}),
@@ -501,6 +501,8 @@ export function roundsRoute(c: TeamsCtx): RawResponse | null {
     if (typeof b.endDate === "string") r.endDate = b.endDate;
     if (Array.isArray(b.weekdays) && b.weekdays.length) st.weekdays = (b.weekdays as unknown[]).map(Number);
     if (typeof b.seatsPerSession === "number") st.seats = b.seatsPerSession;
+    if (b.seats && typeof b.seats === "object") st.seats = Math.max(Number((b.seats as { morning?: number }).morning ?? 0), Number((b.seats as { evening?: number }).evening ?? 0)) || st.seats;
+    if (Array.isArray(b.seatChanges)) st.seatChanges = b.seatChanges as W.ClinicSeatChange[];
     if (b.reroll) r.seed = (r.seed * 31 + 7) >>> 0;
     if (!b.keepHandMoves) r.edits = 0;
     r.teams = deal(st, r, c);

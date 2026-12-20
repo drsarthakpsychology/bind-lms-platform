@@ -270,6 +270,24 @@ describe("OPD schedule screens", () => {
     expect((make.mock.calls as unknown[][])[0]![1]).toMatchObject({ reroll: true, keepHandMoves: false });
   });
 
+  it("students per day: morning and evening apart, and different numbers for some dates", async () => {
+    const make = vi.fn(async () => ({ ok: true as const, data: preview() }));
+    const a = admin({ round: { ...admin().round!, status: "collecting", open: false, leadIds: ["u0", "u100"], edits: 0 } });
+    render(<RoundMake data={a} make={make} canWrite previewHref="/p" />);
+    fireEvent.change(screen.getByLabelText("Evening"), { target: { value: "4" } });
+    expect(screen.queryByLabelText("First day")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Change for some dates" }));
+    fireEvent.change(screen.getByLabelText("First day"), { target: { value: "2027-01-11" } });
+    fireEvent.change(screen.getByLabelText("Last day (empty: one day)"), { target: { value: "2027-01-16" } });
+    fireEvent.change(screen.getByLabelText("Morning (empty: as usual)"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add these dates" }));
+    expect(screen.getByText(/morning no OPD, evening as usual/)).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Make schedule" }));
+    });
+    expect((make.mock.calls as unknown[][])[0]![1]).toMatchObject({ seats: { morning: 7, evening: 4 }, seatChanges: [{ from: "2027-01-11", to: "2027-01-16", morning: 0, evening: null }] });
+  });
+
   it("change requests: approve with no replacement asks first", async () => {
     const decide = vi.fn(async () => ({ ok: true as const, data: {} }));
     const data = {

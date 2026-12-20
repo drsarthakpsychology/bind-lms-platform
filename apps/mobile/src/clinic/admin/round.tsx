@@ -470,7 +470,10 @@ function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canW
   const [start, setStart] = React.useState(r?.startDate ?? d.startDate ?? todayIST());
   const [end, setEnd] = React.useState(r?.endDate ?? d.endDate ?? todayIST());
   const [days, setDays] = React.useState<string[]>(d.weekdays.map(String));
-  const [seats, setSeats] = React.useState(d.seatsPerSession);
+  // Students per day, morning and evening apart, and different numbers for some dates (owner, 20 Dec 2026).
+  const [seatsM, setSeatsM] = React.useState(d.seatsPerSession);
+  const [seatsE, setSeatsE] = React.useState(d.seatsPerSession);
+  const [changes, setChanges] = React.useState<W.ClinicSeatChange[]>(d.seatChanges ?? []);
   const [more, setMore] = React.useState(false);
   const [cases, setCases] = React.useState(d.caseTarget);
   const [perVisit, setPerVisit] = React.useState(d.casesPerVisit);
@@ -480,7 +483,7 @@ function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canW
   const round = r!;
   const moved = start !== round.startDate || end !== round.endDate;
   const room = preview?.made ? roomLines(preview.room, preview.stats, preview.visitsEach) : [];
-  const make = () => void once(() => adminRoundCalls.make(round.id, { startDate: start, endDate: end, weekdays: days.map(Number).sort((a, b) => a - b), seatsPerSession: seats, caseTarget: cases, casesPerVisit: perVisit, ...(v.liveTeams ? { keepTeams: keep } : {}) }), "Schedule made. Nothing is published yet.").then((x) => x && onMade());
+  const make = () => void once(() => adminRoundCalls.make(round.id, { startDate: start, endDate: end, weekdays: days.map(Number).sort((a, b) => a - b), seats: { morning: seatsM, evening: seatsE }, ...(changes.length || d.seatChanges?.length ? { seatChanges: changes } : {}), caseTarget: cases, casesPerVisit: perVisit, ...(v.liveTeams ? { keepTeams: keep } : {}) }), "Schedule made. Nothing is published yet.").then((x) => x && onMade());
   return (
     <View style={{ gap: space[4] }}>
       {round.open ? (
@@ -496,12 +499,20 @@ function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canW
         </T>
       ) : null}
       <MultiPills label="OPD days of the week" value={days} onChange={setDays} options={[1, 2, 3, 4, 5, 6, 0].map((x) => ({ id: String(x), name: WEEKDAY_SHORT[x]! }))} testID="make-day" />
+      <T v="bodyStrong">Students per day</T>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
         <T v="body" style={{ flex: 1 }}>
-          Students in one OPD session
+          Morning
         </T>
-        <Stepper value={seats} onChange={setSeats} min={1} max={60} label="Students in one OPD session" small testID="make-seats" />
+        <Stepper value={seatsM} onChange={setSeatsM} min={0} max={60} label="Morning students per day" small testID="make-seats-morning" />
       </View>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
+        <T v="body" style={{ flex: 1 }}>
+          Evening
+        </T>
+        <Stepper value={seatsE} onChange={setSeatsE} min={0} max={60} label="Evening students per day" small testID="make-seats-evening" />
+      </View>
+      <SeatChanges value={changes} onChange={setChanges} canWrite={canWrite} min={start} />
       <Button kind="text" full={false} label={more ? "Less" : "More"} onPress={() => setMore((x) => !x)} testID="make-more" />
       {more ? (
         <View style={{ gap: space[3] }}>
@@ -534,6 +545,60 @@ function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canW
         </T>
       ))}
       {canWrite ? <Button label="Make schedule" busy={busy} disabled={round.open || !days.length || end < start} needsServer onPress={make} testID="make-go" /> : null}
+    </View>
+  );
+}
+
+const sideWords = (n: number | null) => (n === null ? "as usual" : n === 0 ? "no OPD" : String(n));
+const changeDates = (c: W.ClinicSeatChange) => (c.from === c.to ? dayMonth(c.from) : `${dayMonth(c.from)} to ${dayMonth(c.to)}`);
+
+/** Different numbers for a day, a week or any dates: one button until asked for, then a short sheet. */
+export function SeatChanges({ value, onChange, canWrite, min }: { value: W.ClinicSeatChange[]; onChange: (v: W.ClinicSeatChange[]) => void; canWrite: boolean; min?: string }) {
+  const [open, setOpen] = React.useState(false);
+  const [from, setFrom] = React.useState(min ?? todayIST());
+  const [to, setTo] = React.useState(min ?? todayIST());
+  const [m, setM] = React.useState<number | null>(null);
+  const [e, setE] = React.useState<number | null>(null);
+  const add = () => {
+    if (to < from || (m === null && e === null)) return;
+    onChange([...value, { from, to, morning: m, evening: e }]);
+    setOpen(false);
+    setM(null);
+    setE(null);
+  };
+  return (
+    <View style={{ gap: space[2] }} testID="seat-changes">
+      {value.map((c, i) => (
+        <View key={`${c.from}-${c.to}-${i}`} style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 44 }}>
+          <T v="small" num style={{ flex: 1 }}>
+            {`${changeDates(c)}: morning ${sideWords(c.morning)}, evening ${sideWords(c.evening)}`}
+          </T>
+          {canWrite ? <SmallButton label="Remove" onPress={() => onChange(value.filter((_, j) => j !== i))} testID={`seat-change-remove-${i}`} /> : null}
+        </View>
+      ))}
+      {canWrite ? <Button kind="quiet" full={false} label="Change for some dates" onPress={() => setOpen(true)} testID="seat-change-open" /> : null}
+      <Sheet open={open} onClose={() => setOpen(false)} title="Change for some dates" testID="seat-change-sheet">
+        <View style={{ gap: space[3] }}>
+          <DateField label="First day" value={from} onChange={(x) => { setFrom(x); if (to < x) setTo(x); }} min={min} testID="seat-change-from" />
+          <DateField label="Last day" value={to} onChange={setTo} min={from} testID="seat-change-to" />
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
+            <T v="body" style={{ flex: 1 }}>
+              {`Morning: ${sideWords(m)}`}
+            </T>
+            <Stepper value={m ?? 0} onChange={setM} min={0} max={60} label="Morning students per day on these dates" small testID="seat-change-morning" />
+          </View>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
+            <T v="body" style={{ flex: 1 }}>
+              {`Evening: ${sideWords(e)}`}
+            </T>
+            <Stepper value={e ?? 0} onChange={setE} min={0} max={60} label="Evening students per day on these dates" small testID="seat-change-evening" />
+          </View>
+          <T v="small" tone="muted">
+            0 means no OPD then. Make the schedule again to use it.
+          </T>
+          <Button label="Add" disabled={to < from || (m === null && e === null)} onPress={add} testID="seat-change-add" />
+        </View>
+      </Sheet>
     </View>
   );
 }

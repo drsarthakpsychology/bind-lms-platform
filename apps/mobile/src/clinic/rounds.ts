@@ -38,6 +38,16 @@ function readPerson(v: unknown): W.ClinicTeamPerson {
   return { userId: str(m.userId), name: strOr(m.name), lead: bool(m.lead) };
 }
 
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const sideOf = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : null);
+/** Different numbers for some dates, as the server sent them (bad rows dropped). */
+export function seatChangesOf(raw: unknown[]): W.ClinicSeatChange[] {
+  return raw
+    .filter((x): x is Record<string, unknown> => !!x && typeof x === "object")
+    .filter((x) => typeof x.from === "string" && DAY_RE.test(x.from) && typeof x.to === "string" && DAY_RE.test(x.to))
+    .map((x) => ({ from: x.from as string, to: x.to as string, morning: sideOf(x.morning), evening: sideOf(x.evening) }));
+}
+
 export function readChange(v: unknown): W.ClinicChangeRequest | null {
   const base = readRequest(v);
   if (!base) return null;
@@ -169,7 +179,7 @@ export function readRoundAdmin(v: unknown): W.ClinicRoundAdmin {
         ...("email" in p ? { email: strOr(p.email) } : {}),
       })),
     leads: { suggested: { morning: num(sug.morning), evening: num(sug.evening), total: num(sug.total) }, needed: num(l.needed), picked: { morning: num(picked.morning), evening: num(picked.evening), either: num(picked.either) } },
-    defaults: { startDate: strOr(def.startDate), endDate: strOr(def.endDate), weekdays: weekdays(def.weekdays), seatsPerSession: num(def.seatsPerSession, 7), caseTarget: num(def.caseTarget, 7), casesPerVisit: num(def.casesPerVisit, 2) },
+    defaults: { startDate: strOr(def.startDate), endDate: strOr(def.endDate), weekdays: weekdays(def.weekdays), seatsPerSession: num(def.seatsPerSession, 7), caseTarget: num(def.caseTarget, 7), casesPerVisit: num(def.casesPerVisit, 2), ...(Array.isArray(def.seatChanges) ? { seatChanges: seatChangesOf(def.seatChanges) } : {}) },
     liveTeams: num(d.liveTeams),
     history: arr<Raw>(d.history)
       .filter((h) => str(h.id))

@@ -10,7 +10,7 @@ import { monthWeeks } from "@/clinic/date-grid";
 import { setPhoneOffsetForTest } from "@/clinic/logic";
 import { setRoundsMock } from "@/clinic/mock-rounds";
 import { PrefPopup, resetPrefPopupForTest } from "@/clinic/pref-popup";
-import { closeLine, fairnessLines, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadsLiveLine, nextOpdCard, POPUP_WORDS, popupDue, PREF_WORDS, prefCard, prefSummary, readMyRound, readPreview, readRoundAdmin, roomLines, suggestLine } from "@/clinic/rounds";
+import { seatChangesOf, closeLine, fairnessLines, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadsLiveLine, nextOpdCard, POPUP_WORDS, popupDue, PREF_WORDS, prefCard, prefSummary, readMyRound, readPreview, readRoundAdmin, roomLines, suggestLine } from "@/clinic/rounds";
 import { resetPushOnce } from "@/api/prefetch";
 import { router } from "expo-router";
 import { OpdScreen } from "@/clinic/screens/opd";
@@ -370,10 +370,15 @@ describe("OPD rounds: admin", () => {
     });
     await fireEvent.press(screen.getByText("Make"));
     await wf(() => expect(screen.getByTestId("make-go")).toBeTruthy());
+    // Students per day: morning and evening apart.
+    expect(screen.getByTestId("make-seats-morning")).toBeTruthy();
+    expect(screen.getByTestId("make-seats-evening")).toBeTruthy();
+    expect(screen.getByTestId("seat-change-open")).toBeTruthy();
     await act(async () => {
       fireEvent.press(screen.getByTestId("make-go"));
     });
     await wf(() => expect(screen.getByTestId("preview-view")).toBeTruthy());
+    expect(post.mock.calls.find((c) => String(c[0]).endsWith("/make"))?.[1]).toMatchObject({ seats: { morning: expect.any(Number), evening: expect.any(Number) } });
     expect(screen.getByTestId("fair-time")).toBeTruthy();
     // Shuffle asks first, even with no changes by hand.
     const makes = () => post.mock.calls.filter((c) => String(c[0]).endsWith("/make")).length;
@@ -888,5 +893,14 @@ describe("OPD invite: admin", () => {
     expect(screen.queryByTestId("round-invite-all")).toBeNull();
     expect(screen.queryAllByTestId(/^round-uninvite-/)).toEqual([]);
     expect(screen.queryAllByTestId(/^round-unlock-/)).toEqual([]);
+  });
+});
+
+describe("different numbers for some dates (app adapter)", () => {
+  it("keeps good rows, drops bad ones; a side that is not a number stays as usual", () => {
+    expect(seatChangesOf([{ from: "2027-01-04", to: "2027-01-09", morning: 3, evening: null }, { from: "x", to: "2027-01-01" }, null, { from: "2027-01-05", to: "2027-01-05", morning: "7", evening: 0 }])).toEqual([
+      { from: "2027-01-04", to: "2027-01-09", morning: 3, evening: null },
+      { from: "2027-01-05", to: "2027-01-05", morning: null, evening: 0 },
+    ]);
   });
 });

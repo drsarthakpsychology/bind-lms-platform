@@ -2219,7 +2219,8 @@ export type ClinicRoundAdmin = {
   counts: { morning: number; evening: number; either: number; none: number };
   people: ClinicRoundPerson[];
   leads: { suggested: { morning: number; evening: number; total: number }; needed: number; picked: { morning: number; evening: number; either: number } };
-  defaults: { startDate: string | null; endDate: string | null; weekdays: number[]; seatsPerSession: number; caseTarget: number; casesPerVisit: number };
+  /** `seatChanges`: different numbers for some dates (absent from older servers). */
+  defaults: { startDate: string | null; endDate: string | null; weekdays: number[]; seatsPerSession: number; caseTarget: number; casesPerVisit: number; seatChanges?: ClinicSeatChange[] };
   liveTeams: number;
   history: { id: string; startDate: string; endDate: string; publishedAt: string | null }[];
   /**
@@ -2266,6 +2267,8 @@ export type ClinicRoundMakeBody = {
   seatsPerSession?: number;
   /** Different numbers for morning and evening (wins over seatsPerSession). */
   seats?: { morning?: number; evening?: number };
+  /** Different numbers for a day, a week or any dates (the last one covering a date wins). Sending it replaces the list. */
+  seatChanges?: ClinicSeatChange[];
   caseTarget?: number;
   casesPerVisit?: number;
   holidays?: string[];
@@ -2275,6 +2278,11 @@ export type ClinicRoundMakeBody = {
   /** With reroll: keep students moved by hand where they are. */
   keepHandMoves?: boolean;
 };
+/**
+ * Students per day for some dates only: from and to inclusive (one day: the
+ * same date). A side left null keeps the usual number; 0 means no OPD then.
+ */
+export type ClinicSeatChange = { from: string; to: string; morning: number | null; evening: number | null };
 export type ClinicPlanReason = "time_full" | "no_answer" | "guest_day" | "short" | "joined_late" | "moved_by_hand";
 export type ClinicPlanStats = {
   time: { asked: number; got: number };

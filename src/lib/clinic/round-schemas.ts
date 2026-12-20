@@ -56,6 +56,10 @@ export const roundMakeSchema = z.object({
   caseTarget: z.number().int().min(1).max(100).optional(),
   casesPerVisit: z.number().int().min(1).max(20).optional(),
   holidays: z.array(date).max(120).optional(),
+  seatChanges: z
+    .array(z.object({ from: date, to: date, morning: z.number().int().min(0).max(200).nullable(), evening: z.number().int().min(0).max(200).nullable() }).refine((c) => c.to >= c.from, { message: "The last day is before the first day." }))
+    .max(60)
+    .optional(),
   keepTeams: z.boolean().optional(),
   reroll: z.boolean().optional(),
   keepHandMoves: z.boolean().optional(),
