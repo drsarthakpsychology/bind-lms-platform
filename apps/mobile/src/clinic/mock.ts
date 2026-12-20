@@ -863,7 +863,30 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
           const bal = balance(s, l.userId);
           return { ...l, name: p.name, roll: p.roll, balance: bal, overLimitNow: l.status === "pending" && l.cost > 0 && bal.allowance - bal.used < l.cost };
         });
-      return ok<W.ClinicLeaveQueue>({ v: 1, requests: rows });
+      const daysOff = planMock?.queueDaysOff(teamsCtx(cohortId, people), status);
+      return ok<W.ClinicLeaveQueue & W.ClinicLeaveQueueDaysOffFields>({ v: 1, requests: rows, ...(daysOff ? { daysOff } : {}) });
+    }
+    if (is("POST", "/clinic/admin/leave/bulk")) {
+      const ids = Array.isArray(body.ids) ? (body.ids as string[]) : [];
+      if (!ids.length) return fail(400, "bad_request", "Pick at least one request.");
+      const done: W.ClinicLeaveRequest[] = [];
+      const failed: { id: string; message: string }[] = [];
+      for (const lid of ids) {
+        const l = s.leaves.find((x) => x.id === lid);
+        if (!l) failed.push({ id: lid, message: "That request is not here." });
+        else if (body.decision === "undo") {
+          if (l.status === "pending") failed.push({ id: lid, message: "This request is already waiting." });
+          else {
+            Object.assign(l, { status: "pending", decidedAt: null, decisionNote: null });
+            done.push(l);
+          }
+        } else if (l.status !== "pending") failed.push({ id: lid, message: "This request was already decided." });
+        else {
+          Object.assign(l, { status: body.decision === "approve" ? "approved" : "rejected", decisionNote: typeof body.note === "string" && body.note.trim() ? body.note.trim() : null, decidedAt: nowIso() });
+          done.push(l);
+        }
+      }
+      return ok<W.ClinicLeaveBulkResult>({ done, failed });
     }
     if ((m = is("POST", "/clinic/admin/leave/:id"))) {
       const l = s.leaves.find((x) => x.id === m![0]);
@@ -1106,7 +1129,10 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
     const sessions = sortT(mySessions().filter((x) => x.date <= today)).map((x) => mine(s, x, id));
     return ok<W.ClinicMyAttendance>({ v: 1, cohortId: me.cohortId, summary: summary(s, id, me.cohortId), sessions });
   }
-  if (is("GET", "/clinic/leave")) return ok<W.ClinicMyLeave>({ v: 1, cohortId: me.cohortId, balance: balance(s, id), requests: s.leaves.filter((l) => l.userId === id).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)) });
+  if (is("GET", "/clinic/leave")) {
+    const daysOff = planMock?.leaveDaysOff(teamsCtx(me.cohortId, s.students.filter((p) => p.cohortId === me.cohortId)));
+    return ok<W.ClinicMyLeave & W.ClinicMyLeaveDaysOffFields>({ v: 1, cohortId: me.cohortId, balance: balance(s, id), requests: s.leaves.filter((l) => l.userId === id).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)), ...(daysOff ? { daysOff } : {}) });
+  }
   if (is("POST", "/clinic/leave")) {
     const ids = Array.isArray(body.sessionIds) ? (body.sessionIds as string[]) : [];
     const reason = String(body.reason ?? "").trim();

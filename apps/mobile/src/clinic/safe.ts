@@ -9,7 +9,7 @@ import { byName } from "@/admin/find";
 import { arr, bool, num, numOr, obj, str, strOr } from "@/admin/safe";
 import * as C from "./contract";
 import { addDays, minutesOf, todayIST } from "./logic";
-import { readMyPlan, readTodayPlan } from "./plan";
+import { readMyPlan, readRanges, readTodayPlan } from "./plan";
 
 type Raw = Record<string, unknown>;
 const oneOf = <T extends string>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d);
@@ -221,7 +221,10 @@ export function leavePage(v: unknown, weeks: unknown[]): C.LeavePage {
   const upcoming = weeks
     .flatMap((w) => week(w).days.flatMap((d) => d.sessions))
     .filter((s) => s.date >= t && s.status !== "cancelled" && s.mine && s.mine.state !== "leave" && s.mine.state !== "done" && !seen.has(s.id) && !!seen.add(s.id));
-  return { ...balance(r.balance), requests: arr(r.requests).map(leave), upcoming: sortT(upcoming) };
+  const d = r.daysOff && typeof r.daysOff === "object" ? obj(r.daysOff) : null;
+  const today = d ? str(d.today, t) : t;
+  const daysOff = d && Array.isArray(d.ranges) ? { ranges: readRanges(d.ranges), editableFrom: str(d.editableFrom, addDays(today, 2)), today, maxDays: Math.max(1, Math.round(num(d.maxDays, 31))), reasonMax: Math.max(20, Math.round(num(d.reasonMax, 300))) } : undefined;
+  return { ...balance(r.balance), requests: arr(r.requests).map(leave), upcoming: sortT(upcoming), ...(daysOff ? { daysOff } : {}) };
 }
 
 const VISIT: Record<string, C.OpdVisitStatus> = { upcoming: "upcoming", today: "today", due: "to_log", done: "logged", absent: "absent", missed: "absent", on_leave: "leave" };

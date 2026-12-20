@@ -11,10 +11,17 @@ import { AreaProvider, layout, space, useTheme } from "@/theme";
 import { clinicCalls, clinicKeys, useLeave } from "../api";
 import { ClinicLoaded } from "../loaded";
 import type { ClinicSession, LeavePage, LeaveRequest } from "../contract";
-import { canLeaveEarly, dateLabel, earlyTimes, INDIA_TIME, inIndia, phoneAbroad, rangeLabel, relDay, requestTitle, sessionTitle, timeLabel, todayIST } from "../logic";
+import { addDays, canLeaveEarly, dateLabel, earlyTimes, INDIA_TIME, inIndia, phoneAbroad, rangeLabel, relDay, requestTitle, sessionTitle, timeLabel, todayIST } from "../logic";
 import { LeavePill, StoneList } from "../ui";
 import { onlineKeys } from "../online";
+import { planCalls } from "../plan-api";
+import { rangeLine } from "../plan";
+import { RangeSheet } from "../range-pick";
+import type * as W from "@/api/contract";
 import { AttendOnlinePart } from "./online-part";
+
+/** The longest reason for a session leave (the server keeps 500 letters). */
+export const LEAVE_REASON_MAX = 500;
 
 /** A whole-row tick: the row is the target (56px), the box shows the state. */
 export function PickRow({ on, onPress, title, meta, radio, testID }: { on: boolean; onPress: () => void; title: string; meta?: string; radio?: boolean; testID?: string }) {
@@ -127,7 +134,7 @@ function AskSheet({ open, onClose, page, onDone }: { open: boolean; onClose: () 
             {page.left <= 0 ? "You have no leaves left." : `That is more than the ${page.left} ${page.left === 1 ? "leave" : "leaves"} you have left.`} You can still ask; the admin decides.
           </T>
         ) : null}
-        <Field label="Reason" value={reason} onChangeText={setReason} maxLength={200} placeholder="For example: family function" testID="leave-reason" />
+        <Field label="Reason" value={reason} onChangeText={setReason} maxLength={LEAVE_REASON_MAX} area placeholder="For example: family function" testID="leave-reason" />
         {error ? (
           <T v="small" tone="alert" accessibilityRole="alert" testID="leave-error">
             {error}
@@ -274,6 +281,43 @@ function RequestRow({ r, onCancel, today }: { r: LeaveRequest; onCancel: () => v
   );
 }
 
+const RANGE_PILL = { pending: "pending", approved: "approved", declined: "rejected" } as const;
+
+/** Leave requests and days off together, newest first. */
+export function requestsAndDaysOff(requests: LeaveRequest[], ranges: W.ClinicOpdAwayRange[]): ({ type: "leave"; r: LeaveRequest } | { type: "days"; r: W.ClinicOpdAwayRange })[] {
+  const all = [...requests.map((r) => ({ type: "leave" as const, r, at: r.createdAt })), ...ranges.map((r) => ({ type: "days" as const, r, at: r.createdAt }))];
+  return all.sort((a, b) => b.at.localeCompare(a.at)).map(({ type, r }) => ({ type, r }) as { type: "leave"; r: LeaveRequest } | { type: "days"; r: W.ClinicOpdAwayRange });
+}
+
+/** One stretch of days off OPD in My requests: take it back while it waits, or before it starts. */
+function DaysOffRow({ r, editableFrom, busy, onTakeBack }: { r: W.ClinicOpdAwayRange; editableFrom: string; busy: boolean; onTakeBack: () => void }) {
+  const canTakeBack = r.status === "pending" || (r.status === "approved" && r.from >= editableFrom);
+  return (
+    <View testID={`days-${r.id}`} style={{ paddingVertical: space[3], paddingHorizontal: space[4], gap: space[1] }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
+        <T v="bodyStrong" style={{ flex: 1 }}>
+          Days off OPD
+        </T>
+        <LeavePill s={RANGE_PILL[r.status]} testID={`days-${r.id}-status`} />
+      </View>
+      <T v="small" tone="muted" num>
+        {rangeLine(r)}
+      </T>
+      {r.reason ? <T v="small">{r.reason}</T> : null}
+      {r.byAdmin ? (
+        <T v="small" tone="muted">
+          Set by the admin
+        </T>
+      ) : null}
+      {canTakeBack ? (
+        <View style={{ alignItems: "flex-start" }}>
+          <Button kind="text" label="Take back" busy={busy} needsServer onPress={onTakeBack} testID={`days-${r.id}-take-back`} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 function LeaveSkeleton() {
   return (
     <View style={{ gap: space[4] }}>
@@ -312,7 +356,7 @@ export function LeaveScreen() {
   const q = useLeave();
   const qc = useQueryClient();
   const c = useTheme();
-  const [sheet, setSheet] = React.useState<"ask" | "early" | null>(null);
+  const [sheet, setSheet] = React.useState<"ask" | "early" | "days" | null>(null);
   const today = todayIST();
   const refresh = () => void qc.invalidateQueries({ queryKey: clinicKeys.all });
   // The requests on screen when a new one was sent: any row not in it is the new one, and drops into the list.
@@ -342,6 +386,37 @@ export function LeaveScreen() {
     } finally {
       lock.current = false;
       setCancelling(null);
+    }
+  };
+  // Days off OPD: the same stretch as on the OPD page, sent from here with a reason (ask).
+  const [daysBusy, setDaysBusy] = React.useState<string | null>(null);
+  const askDays = async (from: string, to: string, reason: string) => {
+    setDaysBusy("add");
+    try {
+      const r = await planCalls.addRange({ from, to, reason, ask: true });
+      haptic.success();
+      toast.show(r.range?.status === "pending" ? "Sent. The admin reads your reason and decides." : `Saved. No OPD days for you, ${rangeLine({ from, to })}.`);
+      done();
+    } catch (e) {
+      haptic.warn();
+      toast.show(messageOf(e));
+    } finally {
+      setDaysBusy(null);
+    }
+  };
+  const takeBackDays = async (id: string) => {
+    if (daysBusy) return;
+    setDaysBusy(id);
+    try {
+      await planCalls.removeRange(id);
+      haptic.success();
+      toast.show("Taken back");
+      refresh();
+    } catch (e) {
+      haptic.warn();
+      toast.show(messageOf(e));
+    } finally {
+      setDaysBusy(null);
     }
   };
   const p0 = q.data;
@@ -381,15 +456,20 @@ export function LeaveScreen() {
               </Stone>
               <View style={{ gap: space[3] }}>
                 <Button label="Ask for leave" onPress={() => setSheet("ask")} testID="leave-ask" />
+                {p.daysOff ? <Button kind="quiet" label="Days off OPD" onPress={() => setSheet("days")} testID="leave-days-off" /> : null}
                 <Button kind="quiet" label="Leave early" onPress={() => setSheet("early")} testID="leave-early" />
               </View>
               <View style={{ gap: space[2] }}>
                 <Label>My requests</Label>
-                {p.requests.length ? (
+                {p.requests.length || p.daysOff?.ranges.length ? (
                   <StoneList drop={drop}>
-                    {p.requests.map((r) => (
-                      <RequestRow key={r.id} r={r} today={today} onCancel={() => setAsking(r)} />
-                    ))}
+                    {requestsAndDaysOff(p.requests, p.daysOff?.ranges ?? []).map((x) =>
+                      x.type === "leave" ? (
+                        <RequestRow key={x.r.id} r={x.r} today={today} onCancel={() => setAsking(x.r)} />
+                      ) : (
+                        <DaysOffRow key={x.r.id} r={x.r} editableFrom={p.daysOff!.editableFrom} busy={daysBusy === x.r.id} onTakeBack={() => void takeBackDays(x.r.id)} />
+                      ),
+                    )}
                   </StoneList>
                 ) : (
                   <QuietEmpty sketch="tray" action={{ label: "Ask for leave", onPress: () => setSheet("ask") }} title="No requests yet" body="What you ask for shows here, with the admin's answer." />
@@ -398,6 +478,21 @@ export function LeaveScreen() {
               <AttendOnlinePart />
               <AskSheet open={sheet === "ask"} onClose={() => setSheet(null)} page={p} onDone={done} />
               <EarlySheet open={sheet === "early"} onClose={() => setSheet(null)} page={p} onDone={done} />
+              {sheet === "days" && p.daysOff ? (
+                <RangeSheet
+                  open
+                  title="Days off OPD"
+                  first={p.daysOff.today}
+                  last={addDays(p.daysOff.today, 182)}
+                  max={p.daysOff.maxDays}
+                  others={p.daysOff.ranges.filter((g) => g.status !== "declined")}
+                  ask={{ editableFrom: p.daysOff.editableFrom, reasonMax: p.daysOff.reasonMax }}
+                  busy={daysBusy === "add"}
+                  onClose={() => setSheet(null)}
+                  onSave={(f, t, r) => void askDays(f, t, r)}
+                  testID="days-sheet"
+                />
+              ) : null}
               <ConfirmStep
                 open={!!asking}
                 onClose={() => setAsking(null)}

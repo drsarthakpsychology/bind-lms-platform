@@ -1,3 +1,4 @@
+import type * as W from "@/api/contract";
 /**
  * Schedule, attendance, leave and OPD cases: the shapes the clinic SCREENS
  * read. The server's own shapes are the `Clinic*` types in
@@ -131,7 +132,7 @@ export type LeaveRequest = {
   decidedAt: string | null;
 };
 
-export type LeavePage = { allowance: number; used: number; pending: number; left: number; requests: LeaveRequest[]; /** My sessions from today on that a leave can be asked for. */ upcoming: ClinicSession[] };
+export type LeavePage = { allowance: number; used: number; pending: number; left: number; requests: LeaveRequest[]; /** My sessions from today on that a leave can be asked for. */ upcoming: ClinicSession[]; /** Days off OPD from the same screen; absent for a student with no OPD yet, and from older servers. */ daysOff?: W.ClinicMyLeaveDaysOff };
 
 export type OpdVisitStatus =
   | "upcoming"
