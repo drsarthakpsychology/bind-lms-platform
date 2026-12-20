@@ -12,7 +12,7 @@ import { space, useTheme } from "@/theme";
 import { adminClinicCalls, cohortStore, useAdminClinicToday, useSessionMonth } from "../api";
 import { useOnlineQueue } from "../online";
 import { ClinicDaySkeleton, ClinicLoaded, Pills } from "./kit";
-import { SmallButton } from "@/admin/kit";
+import { SearchBox, SmallButton } from "@/admin/kit";
 import { addDays, dateLabel, minutesOf, rangeLabel, relDay, sessionTitle, timeLabel } from "../logic";
 import type { AdminSession, Ref } from "../contract";
 import { KIND_ICON } from "../parts";
@@ -240,6 +240,11 @@ export function AdminClinicScreen() {
   const [note, setNote] = React.useState(false);
   const [adding, setAdding] = React.useState<"new" | "next" | null>(null);
   const [calendar, setCalendar] = React.useState(false);
+  const [find, setFind] = React.useState("");
+  const findGo = () => {
+    const t = find.trim();
+    go(t ? `/admin/clinic/trackers?q=${encodeURIComponent(t)}` : "/admin/clinic/trackers");
+  };
   const [showEnded, setShowEnded] = React.useState(false);
   const c = useTheme();
   // Coming up: the next two weeks after today (the calendar's own reader).
@@ -290,6 +295,16 @@ export function AdminClinicScreen() {
                 <View style={{ flexGrow: 1, flexBasis: 100 }}>
                   <Button kind="quiet" label="Attendance" icon={<ClipboardList size={20} color={c.ink} />} onPress={() => go("/admin/clinic/sessions")} testID="clinic-sessions" />
                 </View>
+              </View>
+              {d.lastSession ? (
+                <Locked>
+                  <SmallButton label={`Add the next one after ${sessionTitle(d.lastSession)}`} onPress={() => setAdding("next")} testID="clinic-next-session" />
+                </Locked>
+              ) : null}
+              {/* Find any student fast: opens Progress with their name typed in. */}
+              <View style={{ flexDirection: "row", gap: space[2], alignItems: "center" }}>
+                <SearchBox value={find} onChange={setFind} onSubmit={findGo} placeholder="Find a student" label="Find a student by name or roll number" testID="clinic-find" />
+                <SmallButton label="Find" onPress={findGo} testID="clinic-find-go" />
               </View>
               {!isToday ? (
                 <View style={{ gap: space[1] }}>

@@ -1,9 +1,9 @@
-import { CalendarCheck, CalendarOff, ChevronLeft, ChevronRight, ClipboardList, Hospital } from "lucide-react-native";
+import { CalendarCheck, CalendarOff, ChevronLeft, ChevronRight, FileUp, Hospital, QrCode } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
 import { go } from "@/api/prefetch";
-import { BackBar, OwnHeader, IconDot, Label, QuietEmpty, RoundButton, Row, RowList, RowsSkeleton, Screen, Skeleton, Stone, T } from "@/ds";
+import { BackBar, OwnHeader, IconDot, Label, Pebbles, QuietEmpty, RoundButton, Row, RowList, RowsSkeleton, Screen, Skeleton, Stone, T } from "@/ds";
 import { Press, Swap } from "@/motion";
 import { AreaProvider, fonts, space, useTheme } from "@/theme";
 import { useClinicWeek } from "../api";
@@ -182,6 +182,15 @@ export function ScheduleScreen() {
     <AreaProvider area="home">
       <OwnHeader />
       <Screen area="home" safeTop top={<BackBar home="/home" />} title="Schedule" field={field} testID="clinic-schedule" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+        {/* The things students do most, one tap each (owner, 20 Dec 2026): scan, case paper, OPD days, leave. */}
+        <Pebbles
+          items={[
+            { label: "Scan", icon: QrCode, onPress: () => go("/clinic/scan"), testID: "clinic-quick-scan" },
+            { label: "Case paper", icon: FileUp, onPress: () => go("/clinic/papers"), testID: "clinic-quick-papers" },
+            { label: "My OPD", icon: Hospital, onPress: () => go("/clinic/opd"), testID: "clinic-quick-opd" },
+            { label: "Leave", icon: CalendarOff, onPress: () => go("/clinic/leave"), testID: "clinic-quick-leave" },
+          ]}
+        />
         <ClinicLoaded q={q} what="your schedule" skeleton={<WeekSkeleton />}>
           {(w) => (
             <View style={{ gap: space[5] }}>
@@ -209,8 +218,6 @@ export function ScheduleScreen() {
         <View style={{ gap: space[2] }}>
           <Label>More</Label>
           <RowList bare>
-            <Row title="Leave" meta="Ask for a day off or to leave early" icon={<IconDot icon={CalendarOff} />} onPress={() => go("/clinic/leave")} testID="go-leave" />
-            <Row title="OPD cases" meta="Your batch, visits and case logs" icon={<IconDot icon={ClipboardList} />} onPress={() => go("/clinic/opd")} testID="go-opd" />
             <Row title="My attendance" meta="Your percent and every session" icon={<IconDot icon={CalendarCheck} />} onPress={() => go("/clinic/attendance")} testID="go-attendance" />
           </RowList>
         </View>

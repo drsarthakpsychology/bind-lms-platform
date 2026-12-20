@@ -121,6 +121,7 @@ export function tooFewLine(min: number): string {
 }
 
 /** The Home and Clinic card while answers are open. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for callers that still pass it
 export function prefCard(due: { closesAt: string; filled: boolean }, _off?: boolean): { title: string; meta: string } {
   return due.filled ? { title: "Your OPD preference is saved", meta: "Only the admin can change it now" } : { title: "Fill your OPD preference", meta: "Morning or evening, and days you cannot come" };
 }

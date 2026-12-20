@@ -94,16 +94,17 @@ describe("words", () => {
 });
 
 describe("admin Clinic: pick a day", () => {
-  it("shows today, dots the days with sessions, and opens any picked day", async () => {
+  it("shows today, the calendar opens in a sheet with the days dotted, and opens any picked day", async () => {
     await render(<AdminClinicScreen />);
     const c = classToday();
     await wf(() => expect(screen.getByTestId(`a-s-${c.id}-card`)).toBeTruthy());
-    expect(screen.getByTestId("clinic-day-label").props.children).toContain("Today");
+    // Today: no day line (the header says the date), no calendar on the page.
+    expect(screen.queryByTestId("clinic-day-label")).toBeNull();
+    expect(screen.queryByTestId(`cal-dot-${today}`)).toBeNull();
     expect(screen.getByTestId(`a-s-${c.id}-repeat`).props.children).toBe(repeatTag(c));
-    // The calendar is on the screen: today's sessions are dotted.
+    await fireEvent.press(screen.getByTestId("clinic-calendar"));
     await wf(() => expect(screen.getByTestId(`cal-dot-${today}`)).toBeTruthy());
     const other = clinicMock.state().sessions.find((x) => x.date < today && x.date >= L.addDays(today, -6) && x.cohortIds.includes("c2") && !x.cancelled)!;
-    // The calendar opens on this month (its grid shows whole weeks, so last week's days are usually there).
     if (!screen.queryByTestId(`cal-${other.date}`)) await fireEvent.press(screen.getByTestId("cal-prev"));
     await wf(() => expect(screen.getByTestId(`cal-${other.date}`)).toBeTruthy());
     await fireEvent.press(screen.getByTestId(`cal-${other.date}`));
@@ -113,7 +114,7 @@ describe("admin Clinic: pick a day", () => {
     expect(screen.queryByTestId(`a-s-${other.id}-code`)).toBeNull();
     expect(screen.queryByTestId(`a-s-${other.id}-start`)).toBeNull();
     expect(screen.getByTestId(`a-s-${other.id}-list`)).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("clinic-day-today"));
+    await fireEvent.press(screen.getByTestId("clinic-show-today"));
     await wf(() => expect(screen.getByTestId(`a-s-${c.id}-start`)).toBeTruthy());
   });
 });
