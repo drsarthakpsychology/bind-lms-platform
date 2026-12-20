@@ -2786,8 +2786,32 @@ export type ClinicOpdAdminPaper = ClinicOpdPaper & {
   dueOn: string | null;
   reviewer: string | null;
 };
-/** GET /clinic/admin/opd/papers?cohort=&student=&from=&to=&state=&kind=&cursor= */
-export type ClinicOpdAdminPapers = { v: 1; cohortId: string; canReview: boolean; papers: ClinicOpdAdminPaper[]; cursor: string | null };
+/** Quick filters of the papers list: missing (due date passed, nothing uploaded), late (uploaded after the due date), waiting (to review), accepted, redo (asked for changes or not accepted). */
+export type ClinicOpdPaperFilter = "missing" | "late" | "waiting" | "accepted" | "redo";
+/** A paper a case still needs (no file yet). */
+export type ClinicOpdMissingPaper = {
+  caseId: string;
+  userId: string;
+  name: string | null;
+  roll: string | null;
+  caseDate: string;
+  caseSource: ClinicOpdCaseSource;
+  kind: ClinicOpdPaperKind;
+  dueOn: string | null;
+  state: ClinicOpdPaperState;
+};
+/** GET /clinic/admin/opd/papers?cohort=&student=&q=&from=&to=&state=&kind=&cursor= (state: a ClinicOpdPaperFilter). */
+export type ClinicOpdAdminPapers = {
+  v: 1;
+  cohortId: string;
+  canReview: boolean;
+  papers: ClinicOpdAdminPaper[];
+  cursor: string | null;
+  /** Cases whose paper is missing (with no state filter, or state=missing). Absent on older servers. */
+  missing?: ClinicOpdMissingPaper[];
+  /** How many in each quick filter (before the search and date filters). Absent on older servers. */
+  counts?: Record<ClinicOpdPaperFilter, number>;
+};
 /** POST /clinic/admin/opd/papers/:id/review (a note is needed for changes and reject). */
 export type ClinicOpdPaperReviewBody = { decision: "approve" | "changes" | "reject"; note?: string };
 /** POST /clinic/admin/opd/papers/:id/relink */
