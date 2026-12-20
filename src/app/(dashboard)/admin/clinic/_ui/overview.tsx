@@ -12,18 +12,35 @@ import { SessionCalendar, SessionQuickEdit, UndoProvider } from "./session-calen
 import { cohortWords } from "@/lib/clinic/calendar";
 import { repeatTag } from "./session-words";
 
-/** Picks the cohort (links, so each cohort has an address). Hidden with one cohort. */
+/**
+ * Picks the cohort (links, so each cohort has an address). Hidden with one cohort.
+ * Ended batches stay out of the row; "Show ended batches" opens them (view only).
+ */
 export function CohortSwitch({ cohorts, current, hrefFor }: { cohorts: ClinicCohortRef[]; current: string | null; hrefFor: (id: string) => string }) {
-  if (cohorts.length < 2) return null;
+  const { live, ended } = splitEnded(cohorts, current);
+  if (live.length + ended.length < 2) return null;
+  const pill = (c: ClinicCohortRef) => (
+    <Link key={c.id} href={hrefFor(c.id)} aria-current={c.id === current ? "page" : undefined} className={cn(btn.ghost, c.id === current && "bg-[var(--ds-tint)] text-foreground")}>
+      {c.name}
+      {c.ended ? <span className="type-caption text-muted-foreground">Ended</span> : null}
+    </Link>
+  );
   return (
-    <nav aria-label="Cohort" className="flex min-w-0 flex-wrap gap-1">
-      {cohorts.map((c) => (
-        <Link key={c.id} href={hrefFor(c.id)} aria-current={c.id === current ? "page" : undefined} className={cn(btn.ghost, c.id === current && "bg-[var(--ds-tint)] text-foreground")}>
-          {c.name}
-        </Link>
-      ))}
+    <nav aria-label="Cohort" className="flex min-w-0 flex-wrap items-center gap-1">
+      {live.length > 1 || live.some((c) => c.id === current && c.ended) ? live.map(pill) : null}
+      {ended.length ? (
+        <details className="group min-w-0">
+          <summary className={cn(btn.ghost, "cursor-pointer list-none text-muted-foreground [&::-webkit-details-marker]:hidden")}>Show ended batches</summary>
+          <span className="mt-1 flex min-w-0 flex-wrap gap-1">{ended.map(pill)}</span>
+        </details>
+      ) : null}
     </nav>
   );
+}
+
+/** Running batches (plus the open one even when it ended) and the ended ones kept behind "Show ended batches". */
+export function splitEnded<T extends { id: string; ended?: boolean }>(cohorts: readonly T[], current: string | null): { live: T[]; ended: T[] } {
+  return { live: cohorts.filter((c) => !c.ended || c.id === current), ended: cohorts.filter((c) => c.ended && c.id !== current) };
 }
 
 /**

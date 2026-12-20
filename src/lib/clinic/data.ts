@@ -10,6 +10,7 @@ import { isOpen, markOf, myStatus, summarize } from "./attendance";
 import { quotaOf, toVisit, visitTally, countsAsLeave } from "./cases";
 import { approvedLeaveMap, balance, daysOffCovers, earlyLeaveMap, type DaysOffRow } from "./leave";
 import { localDate } from "./time";
+import { isEnded } from "@/lib/cohorts/ended";
 import { offlineDone, softAll } from "./papers/records";
 import { batchOfKind, toSession } from "./timetable";
 import { marksForBundle } from "./online-apply";
@@ -100,10 +101,11 @@ export async function cohortStudents(db: Db, cohortId: string): Promise<Person[]
  * test mode on, only the admin's own test cohort. Test cohorts never show to
  * anyone else.
  */
-export async function cohortList(db: Db): Promise<{ id: string; name: string; status?: string | null; completed?: boolean }[]> {
-  const rows = must(await db.from("cohorts").select("*").order("created_at", { ascending: false }), [] as { id: string; name: string; is_test?: boolean | null; status?: string | null; completed_at?: string | null }[]);
-  // Newest first; a completed cohort (status ended with completed_at, after the OPD planning update) is marked.
-  return cohortsFor(rows, await currentTestScope()).map((r) => ({ id: r.id, name: r.name, status: r.status ?? null, completed: Boolean(r.completed_at) }));
+export async function cohortList(db: Db): Promise<{ id: string; name: string; status?: string | null; completed?: boolean; ended?: boolean }[]> {
+  const rows = must(await db.from("cohorts").select("*").order("created_at", { ascending: false }), [] as { id: string; name: string; is_test?: boolean | null; status?: string | null; completed_at?: string | null; reopened_at?: string | null }[]);
+  // Newest first; a completed cohort (status ended with completed_at, after the OPD planning update) is marked,
+  // and so is every batch marked ended ("Mark batch ended", src/lib/cohorts/ended.ts).
+  return cohortsFor(rows, await currentTestScope()).map((r) => ({ id: r.id, name: r.name, status: r.status ?? null, completed: Boolean(r.completed_at), ended: isEnded(r) }));
 }
 
 /** Test mode on: a row must belong to the admin's test cohort, or the change is refused. */
@@ -113,16 +115,16 @@ export async function assertSandbox(cohortIds: readonly (string | null | undefin
   if (!cohortsAllowed(cohortIds.filter((c): c is string => typeof c === "string"), scope)) throw new ApiFail("forbidden", TEST_MODE_REFUSED);
 }
 
-/** The admin's cohort: the one asked for, else the newest active one that is not completed, else the newest. */
-export async function adminCohort(db: Db, requested: string | null | undefined): Promise<{ cohorts: { id: string; name: string }[]; cohortId: string | null }> {
+/** The admin's cohort: the one asked for, else the newest active one that has not ended, else the newest that has not ended, else the newest. */
+export async function adminCohort(db: Db, requested: string | null | undefined): Promise<{ cohorts: { id: string; name: string; ended?: true }[]; cohortId: string | null }> {
   const list = await cohortList(db);
-  // The answer keeps its older shape ({ id, name } each): older app builds read exactly that.
-  const cohorts = list.map((c) => ({ id: c.id, name: c.name }));
+  // The answer keeps its older shape ({ id, name } each, plus `ended: true` on an ended batch): older app builds read id and name only.
+  const cohorts = list.map((c) => (c.ended ? { id: c.id, name: c.name, ended: true as const } : { id: c.id, name: c.name }));
   if (requested) {
     if (!cohorts.some((c) => c.id === requested)) throw new ApiFail("not_found", "That cohort was not found.");
     return { cohorts, cohortId: requested };
   }
-  const live = list.find((c) => c.status === "active" && !c.completed);
+  const live = list.find((c) => c.status === "active" && !c.completed && !c.ended) ?? list.find((c) => !c.ended);
   return { cohorts, cohortId: live?.id ?? list[0]?.id ?? null };
 }
 

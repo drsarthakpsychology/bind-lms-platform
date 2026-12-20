@@ -184,7 +184,8 @@ export type MyAttendance = {
 
 /* -------------------------------------------------------------- admin */
 
-export type Ref = { id: string; name: string };
+/** `ended`: the batch was marked ended (pickers hide it unless asked). Absent on running batches and from older servers. */
+export type Ref = { id: string; name: string; ended?: boolean };
 export type SessionCounts = { expected: number; in: number; out: number; missing: number; late: number; leave: number };
 /**
  * The admin's Start tracking for a session. `ready` is false until the

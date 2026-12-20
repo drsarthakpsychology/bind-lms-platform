@@ -1698,7 +1698,8 @@ export type ClinicCaseLogBody = { assignmentId: string; cases: number; absent?: 
 
 /* ----------------------------- admin ----------------------------- */
 
-export type ClinicCohortRef = { id: string; name: string };
+/** `ended`: the batch was marked ended (pickers hide it unless asked). Absent on running batches and from older servers. */
+export type ClinicCohortRef = { id: string; name: string; ended?: boolean };
 
 /** GET /clinic/admin/overview?cohort=&date= (date: any day, default today, India time) */
 export type ClinicAdminOverview = {
