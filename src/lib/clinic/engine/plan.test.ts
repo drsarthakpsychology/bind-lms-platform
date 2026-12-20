@@ -230,6 +230,20 @@ describe("stability", () => {
     expect(out.apply.inserts).toEqual([]);
   });
 
+  it("of two days on one date keeps the one on a session with room", () => {
+    // 9 Mar morning has no seats, 9 Mar evening has 2. W needs 3 visits.
+    const input = base({
+      rules: { ...RULES, changeBudget: 0 },
+      sessions: sessionsFor(today, 40, { morning: 0, evening: 2 }),
+      students: [student("W", { required: 3, shift: "both" })],
+      current: [day("wm", "W", "2027-03-09", "morning"), day("we", "W", "2027-03-09", "evening")],
+    });
+    const out = plan(input);
+    expect(out.schedule.filter((d) => d.id).map((d) => d.id)).toEqual(["we"]);
+    expect(out.changes.find((c) => c.from?.id === "wm")).toMatchObject({ code: "removed_duplicate" });
+    expect(daysOf(out.schedule, "W")).toHaveLength(3);
+  });
+
   it("frees a surplus day on an overfull session before cutting someone else for seats", () => {
     // 10 Mar has 1 seat and 2 people. X (High) has a spare day there; Z (Lower) has only that day.
     const input = base({

@@ -314,7 +314,17 @@ export function planOpd(input: EngineInput): EngineOutput {
   /* ---------------------------------------------------------- A. keep */
   for (const st of students) {
     const s = st.s;
-    const mine = [...st.rows];
+    // Of two days on one date, keep the better one: protected or used first, then one on an open
+    // session with room that fits the student, then an open session, then morning before evening.
+    const keepScore = (r: Row) =>
+      r.pinned || r.used
+        ? 3
+        : r.sess.usable && r.sess.seats > 0 && r.sess.rows.size <= r.sess.seats && (s.shift === "both" || s.shift === r.batch) && !st.away.has(r.date) && !st.leave.has(r.date)
+          ? 2
+          : r.sess.usable && r.sess.seats > 0
+            ? 1
+            : 0;
+    const mine = [...st.rows].sort((a, b) => cmp(a.date, b.date) || keepScore(b) - keepScore(a) || cmp(a.batch, b.batch) * -1 || cmp(a.origId ?? "", b.origId ?? ""));
     const seen = new Set<string>();
     for (const r of mine) if (r.pinned || r.used) seen.add(r.date);
     for (const r of mine) {
