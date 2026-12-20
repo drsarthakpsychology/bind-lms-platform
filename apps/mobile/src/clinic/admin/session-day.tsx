@@ -377,7 +377,7 @@ export function removedLine(r: { removed: boolean; cancelled?: boolean; keptBeca
  * on it (else the usual Cancel), and "Stop repeating" for a weekly one.
  * Each asks first. `extra`: more buttons in the same row (Move).
  */
-export function SessionManage({ s, prefix, extra }: { s: AdminSession; prefix: string; extra?: React.ReactNode }) {
+export function SessionManage({ s, prefix, extra, hideCancel = false }: { s: AdminSession; prefix: string; extra?: React.ReactNode; /** The calendar has its own Cancel session (with Undo): only Remove and Stop repeating here. */ hideCancel?: boolean }) {
   const [ask, setAsk] = React.useState<"remove" | "cancel" | null>(null);
   const { run, busy } = useAdminAction();
   const close = () => setAsk(null);
@@ -389,7 +389,7 @@ export function SessionManage({ s, prefix, extra }: { s: AdminSession; prefix: s
     <Locked>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
         {s.status !== "cancelled" ? extra : null}
-        {s.status !== "cancelled" ? s.removable ? <SmallButton label="Remove this session" danger onPress={() => setAsk("remove")} testID={`${prefix}-${s.id}-remove`} /> : <SmallButton label="Cancel" danger onPress={() => setAsk("cancel")} testID={`${prefix}-${s.id}-cancel`} /> : null}
+        {s.status !== "cancelled" ? s.removable ? <SmallButton label="Remove this session" danger onPress={() => setAsk("remove")} testID={`${prefix}-${s.id}-remove`} /> : hideCancel ? null : <SmallButton label="Cancel" danger onPress={() => setAsk("cancel")} testID={`${prefix}-${s.id}-cancel`} /> : null}
         {repeats ? <StopRepeating slotId={s.slotId!} title={title} testID={`${prefix}-${s.id}-stop`} /> : null}
       </View>
       <ConfirmSheet

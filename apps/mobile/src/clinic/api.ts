@@ -5,6 +5,7 @@ import type * as W from "@/api/contract";
 import { api } from "@/auth";
 import { onRealSignOut } from "@/lib/real-sign-out";
 import { createStore } from "@/lib/store";
+import type { EditPatch } from "./calendar";
 import type * as C from "./contract";
 import { addDays, mondayOf, todayIST } from "./logic";
 import * as S from "./safe";
@@ -136,6 +137,17 @@ export const clinicAdminQo = {
   }),
 };
 
+/** The calendar: every session of the cohort from `from` to `to` (a month's whole weeks). */
+export function useSessionMonth(from: string, to: string, enabled = true) {
+  cohortStore.use((s) => s.id);
+  return useQuery({
+    queryKey: ak("month", `${from}|${to}`),
+    queryFn: async () => S.sessionMonth(await get("/clinic/admin/sessions", cq({ from, to }))),
+    enabled,
+    placeholderData: (prev) => prev,
+  });
+}
+
 export function useAdminClinicToday(day?: string) {
   cohortStore.use((s) => s.id);
   return useQuery({ ...clinicAdminQo.today(day), placeholderData: day ? (prev) => prev : undefined });
@@ -233,6 +245,10 @@ export const adminClinicCalls = {
     const r = (await api.post<unknown>(`/clinic/admin/timetable/${enc(slotId)}/stop`, { dryRun } satisfies W.ClinicStopRepeatBody)) as Partial<W.ClinicStopRepeatResult> | null;
     return { removed: Number(r?.removed ?? 0), kept: Number(r?.kept ?? 0), endsOn: typeof r?.endsOn === "string" ? r.endsOn : null };
   },
+  /** The calendar's Edit: only the fields that changed (cohorts too on a new server; an older one keeps them, see the answer's cohortIds). */
+  editSession: async (id: string, patch: EditPatch, notify: boolean) => S.session(await api.patch<unknown>(`/clinic/admin/sessions/${enc(id)}`, { ...(patch as W.ClinicSessionPatch), notify } satisfies W.ClinicSessionPatch)),
+  /** Cancel or put back on, at once (the toast has Undo). */
+  setSessionStatus: async (id: string, status: "scheduled" | "cancelled") => S.session(await api.patch<unknown>(`/clinic/admin/sessions/${enc(id)}`, { status, notify: true } satisfies W.ClinicSessionPatch)),
   moveSession: (id: string, b: { date: string; start: string; end: string; note: string | null }) => api.patch<unknown>(`/clinic/admin/sessions/${enc(id)}`, { date: b.date, start: b.start, end: b.end, note: b.note, notify: true } satisfies W.ClinicSessionPatch),
   cancelSession: (id: string, note: string | null) => api.patch<unknown>(`/clinic/admin/sessions/${enc(id)}`, { status: "cancelled", note, notify: true } satisfies W.ClinicSessionPatch),
   dayNote: (cohortId: string, date: string, note: string) => api.put<unknown>("/clinic/admin/notes", { cohortId, date, note } satisfies W.ClinicDayNoteBody),

@@ -13,10 +13,12 @@ import { adminClinicCalls, cohortStore, useAdminClinicToday } from "../api";
 import { useOnlineQueue } from "../online";
 import { ClinicDaySkeleton, ClinicLoaded, Pills } from "./kit";
 import { SmallButton } from "@/admin/kit";
-import { dateLabel, minutesOf, rangeLabel, sessionTitle, timeLabel } from "../logic";
-import type { AdminSession } from "../contract";
+import { dateLabel, minutesOf, rangeLabel, relDay, sessionTitle, timeLabel } from "../logic";
+import type { AdminSession, Ref } from "../contract";
 import { KIND_ICON } from "../parts";
-import { DayPicker, NewSessionSheet, nextDraft, repeatTag, SessionManage } from "./session-day";
+import { NewSessionSheet, nextDraft, repeatTag, SessionManage } from "./session-day";
+import { SessionCalendar, SessionQuick } from "./session-calendar";
+import { openingDay } from "../calendar";
 
 /** "8 in · 2 left · 3 not here · 1 late". */
 export function countsLine(s: AdminSession): string {
@@ -47,7 +49,7 @@ export function currentSession(list: AdminSession[], now = nowIst()): string | n
  * done from here all day: Show code and Who is in. `prefix` keeps the Home and
  * Clinic test ids apart.
  */
-export function SessionCard({ s, current, prefix, today, manage }: { s: AdminSession; current: boolean; prefix: string; /** Today in India: Show code and Start tracking only on the session's own day. */ today?: string; /** Remove, Cancel, Stop repeating under the card. */ manage?: boolean }) {
+export function SessionCard({ s, current, prefix, today, manage, cohorts }: { s: AdminSession; current: boolean; prefix: string; /** Today in India: Show code and Start tracking only on the session's own day. */ today?: string; /** Remove, Cancel, Stop repeating under the card. */ manage?: boolean; /** With `manage`: Edit and Cancel session with Undo (the calendar). */ cohorts?: Ref[] }) {
   const c = useTheme();
   const Icon = KIND_ICON[s.kind] ?? CalendarClock;
   const cancelled = s.status === "cancelled";
@@ -130,7 +132,8 @@ export function SessionCard({ s, current, prefix, today, manage }: { s: AdminSes
           <SmallButton label="Who is in" onPress={() => openSession(s.id)} testID={`${prefix}-${s.id}-list`} />
         </View>
       ) : null}
-      {manage ? <SessionManage s={s} prefix={prefix} /> : null}
+      {manage && cohorts ? <SessionQuick s={s} cohorts={cohorts} prefix={prefix} /> : null}
+      {manage ? <SessionManage s={s} prefix={prefix} hideCancel={!!cohorts} /> : null}
     </Panel>
   );
 }
@@ -228,6 +231,18 @@ export function StartBanner({ sessions, today }: { sessions: AdminSession[]; tod
 export function AdminClinicScreen() {
   const [day, setDay] = React.useState<string | undefined>(undefined);
   const q = useAdminClinicToday(day);
+  // Opened with no day: today if it has a session that is on, else the next day that has one (once).
+  const [jumped, setJumped] = React.useState(false);
+  const [opened, setOpened] = React.useState(false);
+  const first = q.data;
+  if (!opened && day === undefined && first && first.date === first.today) {
+    setOpened(true);
+    const next = first.sessions.some((s) => s.status !== "cancelled") ? first.today : openingDay(first.today, first.sessionDays);
+    if (next !== first.today) {
+      setJumped(true);
+      setDay(next);
+    }
+  }
   // Online attendance requests waiting (0 while it is not set up, or on an older server).
   const oq = useOnlineQueue();
   const onlineWaiting = oq.data?.ready ? oq.data.counts.pending : 0;
@@ -248,7 +263,25 @@ export function AdminClinicScreen() {
             <View style={{ gap: space[5] }}>
               {isToday ? <StartBanner sessions={d.sessions} today={d.today} /> : null}
               {d.cohorts.length > 1 ? <Pills label="Cohort" value={d.cohortId} onChange={(id) => cohortStore.set({ id })} options={d.cohorts} testID="clinic-cohort" /> : null}
-              <DayPicker date={d.date} today={d.today} dots={d.sessionDays} onPick={(v) => setDay(v === d.today ? undefined : v)} />
+              <SessionCalendar
+                date={d.date}
+                today={d.today}
+                days={d.sessionDays}
+                onPick={(v) => {
+                  setJumped(false);
+                  setDay(v === d.today ? undefined : v);
+                }}
+              />
+              <View style={{ gap: space[1] }}>
+                <T v="bodyStrong" num testID="clinic-day-label" accessibilityLiveRegion="polite">
+                  {relDay(d.date, d.today) === dateLabel(d.date) ? dateLabel(d.date, true) : `${relDay(d.date, d.today)}, ${dateLabel(d.date)}`}
+                </T>
+                {jumped && d.date !== d.today ? (
+                  <T v="small" tone="muted" testID="clinic-jumped">
+                    No sessions today. Showing the next day with sessions.
+                  </T>
+                ) : null}
+              </View>
               <Locked>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
                   <View style={{ flexGrow: 1, flexBasis: 150 }}>
@@ -272,7 +305,7 @@ export function AdminClinicScreen() {
                 {d.sessions.length ? (
                   d.sessions.map((s, i) => (
                     <Enter key={s.id} i={i}>
-                      <SessionCard s={s} current={s.id === cur} prefix="a-s" today={d.today} manage />
+                      <SessionCard s={s} current={s.id === cur} prefix="a-s" today={d.today} manage cohorts={d.cohorts} />
                     </Enter>
                   ))
                 ) : (

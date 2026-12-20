@@ -289,6 +289,9 @@ export function tracking(v: unknown): C.Tracking | null {
 
 export const adminSession = (v: unknown): C.AdminSession => ({ ...session(v), counts: counts(obj(v).counts), tracking: tracking(obj(v).tracking), removable: obj(v).removable === true, removeKeeps: obj(v).removeKeeps === "open" || obj(v).removeKeeps === "repeats" ? (obj(v).removeKeeps as "open" | "repeats") : null });
 
+/** GET /clinic/admin/sessions?from=&to=: the calendar's month, in start order. */
+export const sessionMonth = (v: unknown): C.AdminSession[] => sortT(arr(obj(v).sessions).map(adminSession));
+
 /** GET /clinic/admin/overview, with today's note from GET /clinic/admin/sessions. */
 export function adminToday(v: unknown, sessions?: unknown): C.AdminClinicToday {
   const r = obj(v);

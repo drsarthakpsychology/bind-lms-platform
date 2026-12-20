@@ -688,6 +688,16 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
         Object.assign(x, { movedFrom: x.movedFrom ?? `${x.date} ${x.start}`, ...next });
       }
       if (b.note !== undefined && b.status !== "cancelled") x.note = b.note;
+      // The calendar's Edit (2026-12): any field, cohorts too.
+      if (b.title !== undefined) x.title = b.title.trim();
+      if (b.kind !== undefined) x.kind = b.kind;
+      if (b.place !== undefined) x.place = b.place || null;
+      if (b.onlineLink !== undefined) x.link = b.onlineLink || null;
+      if (b.compulsory !== undefined) x.compulsory = b.compulsory;
+      if (b.cohortIds !== undefined) {
+        if (!b.cohortIds.length) return fail(400, "bad_request", "Pick at least one cohort.");
+        x.cohortIds = [...new Set(b.cohortIds)];
+      }
       return ok(wire(x));
     }
     if ((m = is("DELETE", "/clinic/admin/sessions/:id"))) {

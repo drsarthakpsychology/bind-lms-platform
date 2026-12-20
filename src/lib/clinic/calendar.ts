@@ -61,18 +61,19 @@ export function monthGrid(month: string): { month: string; from: string; to: str
 }
 
 /** The fields of a session the calendar reads. */
-export type CalSession = { id: string; date: string; start: string; end: string; status: "scheduled" | "cancelled"; kind: string; onlineLink?: string | null; place?: string | null; cohortIds?: string[] };
+/** `status`: "cancelled" counts as cancelled; anything else ("scheduled", the app's "moved") is on. */
+export type CalSession = { id: string; date: string; start: string; end: string; status: string; kind: string; onlineLink?: string | null; /** The app's name for onlineLink. */ link?: string | null; place?: string | null; cohortIds?: string[] };
 
 /** What one day holds: sessions that are on, cancelled ones, how many are online. */
-export type DaySummary = { date: string; on: number; cancelled: number; online: number; inPerson: number; sessions: CalSession[] };
+export type DaySummary<S extends CalSession = CalSession> = { date: string; on: number; cancelled: number; online: number; inPerson: number; sessions: S[] };
 
-const isOnline = (s: CalSession) => s.kind === "online_class" || (!!s.onlineLink && !s.place);
+const isOnline = (s: CalSession) => s.kind === "online_class" || (!!(s.onlineLink ?? s.link) && !s.place);
 
 /** Sessions by day, each day's in start order. */
-export function summarise<S extends CalSession>(sessions: readonly S[]): Map<string, DaySummary & { sessions: S[] }> {
-  const out = new Map<string, DaySummary & { sessions: S[] }>();
+export function summarise<S extends CalSession>(sessions: readonly S[]): Map<string, DaySummary<S>> {
+  const out = new Map<string, DaySummary<S>>();
   for (const s of [...sessions].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))) {
-    const d = out.get(s.date) ?? { date: s.date, on: 0, cancelled: 0, online: 0, inPerson: 0, sessions: [] as S[] };
+    const d: DaySummary<S> = out.get(s.date) ?? { date: s.date, on: 0, cancelled: 0, online: 0, inPerson: 0, sessions: [] };
     d.sessions.push(s);
     if (s.status === "cancelled") d.cancelled += 1;
     else {

@@ -100,13 +100,13 @@ describe("admin Clinic: pick a day", () => {
     await wf(() => expect(screen.getByTestId(`a-s-${c.id}-card`)).toBeTruthy());
     expect(screen.getByTestId("clinic-day-label").props.children).toContain("Today");
     expect(screen.getByTestId(`a-s-${c.id}-repeat`).props.children).toBe(repeatTag(c));
-    await fireEvent.press(screen.getByTestId("clinic-day"));
-    await wf(() => expect(screen.getByTestId(`date-dot-${today}`)).toBeTruthy());
+    // The calendar is on the screen: today's sessions are dotted.
+    await wf(() => expect(screen.getByTestId(`cal-dot-${today}`)).toBeTruthy());
     const other = clinicMock.state().sessions.find((x) => x.date < today && x.date >= L.addDays(today, -6) && x.cohortIds.includes("c2") && !x.cancelled)!;
-    // The calendar opens on this month; step back when the day is in the month before.
-    if (other.date.slice(0, 7) !== today.slice(0, 7)) await fireEvent.press(screen.getByTestId("date-prev"));
-    await wf(() => expect(screen.getByTestId(`date-${other.date}`)).toBeTruthy());
-    await fireEvent.press(screen.getByTestId(`date-${other.date}`));
+    // The calendar opens on this month (its grid shows whole weeks, so last week's days are usually there).
+    if (!screen.queryByTestId(`cal-${other.date}`)) await fireEvent.press(screen.getByTestId("cal-prev"));
+    await wf(() => expect(screen.getByTestId(`cal-${other.date}`)).toBeTruthy());
+    await fireEvent.press(screen.getByTestId(`cal-${other.date}`));
     await wf(() => expect(screen.getByTestId(`a-s-${other.id}-card`)).toBeTruthy());
     expect(screen.getByTestId("clinic-day-label").props.children).not.toContain("Today");
     // Another day: no Show code and no Start tracking, only who was in.
@@ -203,11 +203,11 @@ describe("Mistaken sessions", () => {
     expect(clinicMock.state().sessions.some((x) => x.slotId === "sl3" && x.date === mid.date)).toBe(false);
   });
 
-  it("a session with a mark offers Cancel, never Remove", async () => {
+  it("a session with a mark offers Cancel session, never Remove", async () => {
     const c = classToday();
     clinicMock.state().scans[`${c.id}|u-student`] = { inAt: new Date().toISOString(), outAt: null, manual: true, note: "test", onTime: null };
     await render(<AdminClinicScreen />);
-    await wf(() => expect(screen.getByTestId(`a-s-${c.id}-cancel`)).toBeTruthy());
+    await wf(() => expect(screen.getByTestId(`a-s-${c.id}-cancel-now`)).toBeTruthy());
     expect(screen.queryByTestId(`a-s-${c.id}-remove`)).toBeNull();
   });
 
