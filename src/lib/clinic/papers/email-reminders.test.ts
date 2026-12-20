@@ -6,7 +6,7 @@ vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => null })
 import { makeTestDb } from "@/lib/app-api/test-db";
 import type { ComposeInput, PersonalReport } from "@/lib/email/personal";
 import type { PersonalTarget } from "@/lib/email/personal-plan";
-import { DEFAULT_BODY, periodDueAt, periodToRun, composeReminder, getReminders, papersLine, putReminders, runOpdEmails, type ComposeFn } from "./email-reminders";
+import { DEFAULT_BODY, periodDueAt, periodToRun, switchedOnAt, composeReminder, getReminders, papersLine, putReminders, runOpdEmails, type ComposeFn } from "./email-reminders";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
 const ASHA = "11111111-1111-4111-8111-111111111111";
@@ -212,5 +212,69 @@ describe("reminder settings", () => {
     d.tables.staff_permissions = [];
     await expect(putReminders(d, { id: "99999999-9999-4999-8999-999999999999", role: "view_admin" }, { cohortId: COHORT, enabled: true }, EVENING, s.send)).rejects.toMatchObject({ code: "forbidden" });
     await expect(putReminders(db(["clinic_opd_email_settings"]), { id: ADMIN, role: "admin" }, { cohortId: COHORT, enabled: true }, EVENING, s.send)).rejects.toMatchObject({ code: "unavailable" });
+  });
+});
+
+describe("switching emails on", () => {
+  // Wednesday 18 Nov 2026, 10:00 in India: the first day of period 107 (every 3 days), before 18:00.
+  const MORNING = Date.parse("2026-11-18T04:30:00Z");
+
+  it("before the send time does not send the previous period at once; the first email goes at the send time", async () => {
+    // Period 106 fell due on Sun 15 Nov 18:00, long before the switch on.
+    expect(periodToRun(MORNING, 3, "18:00", MORNING - 60_000)).toBeNull();
+    // Without a switch on moment (older rows) the old catch up stays.
+    expect(periodToRun(MORNING, 3, "18:00")).toBe(106);
+    // A period that fell due after the switch on is still caught up by a late run.
+    expect(periodToRun(MORNING, 3, "18:00", periodDueAt(106, 3, "18:00") - 1)).toBe(106);
+
+    const d = db([], false);
+    const s = fakeSend();
+    await putReminders(d, { id: ADMIN, role: "admin" }, { cohortId: COHORT, enabled: true }, MORNING, s.send);
+    const row = d.tables.clinic_opd_email_settings[0] as { enabled_at?: string };
+    expect(row.enabled_at).toBe(new Date(MORNING).toISOString());
+    await runOpdEmails({ db: d, now: MORNING + 60_000, send: s.send });
+    expect(s.calls).toHaveLength(0);
+    // 18:30 the same day: period 107 goes out.
+    await runOpdEmails({ db: d, now: Date.parse("2026-11-18T13:00:00Z"), send: s.send });
+    expect(s.calls).toHaveLength(1);
+  });
+
+  it("saving again while on keeps the first switch on moment; switching off and on moves it", async () => {
+    const d = db([], false);
+    const s = fakeSend();
+    await putReminders(d, { id: ADMIN, role: "admin" }, { cohortId: COHORT, enabled: true }, MORNING, s.send);
+    await putReminders(d, { id: ADMIN, role: "admin" }, { cohortId: COHORT, subject: "OPD" }, MORNING + 3_600_000, s.send);
+    expect((d.tables.clinic_opd_email_settings[0] as { enabled_at?: string }).enabled_at).toBe(new Date(MORNING).toISOString());
+    await putReminders(d, { id: ADMIN, role: "admin" }, { cohortId: COHORT, enabled: false }, MORNING + 2 * 3_600_000, s.send);
+    await putReminders(d, { id: ADMIN, role: "admin" }, { cohortId: COHORT, enabled: true }, MORNING + 3 * 3_600_000, s.send);
+    expect((d.tables.clinic_opd_email_settings[0] as { enabled_at?: string }).enabled_at).toBe(new Date(MORNING + 3 * 3_600_000).toISOString());
+  });
+
+  it("before the enabled_at column exists the save still works and the last save time stands in", async () => {
+    const d = db([], false);
+    const real = d.from.bind(d);
+    let refused = 0;
+    d.from = ((t: string) => {
+      const q = real(t);
+      if (t !== "clinic_opd_email_settings") return q;
+      const up = q.upsert.bind(q);
+      q.upsert = ((row: Record<string, unknown>, o?: unknown) => {
+        if ("enabled_at" in row) {
+          refused++;
+          return Promise.resolve({ data: null, error: { code: "PGRST204", message: "Could not find the 'enabled_at' column" } });
+        }
+        return up(row, o as never);
+      }) as typeof q.upsert;
+      return q;
+    }) as typeof d.from;
+    const s = fakeSend();
+    const r = await putReminders(d, { id: ADMIN, role: "admin" }, { cohortId: COHORT, enabled: true }, MORNING, s.send);
+    expect(refused).toBe(1);
+    expect(r.enabled).toBe(true);
+    const row = d.tables.clinic_opd_email_settings[0] as { enabled_at?: string; updated_at?: string };
+    expect(row.enabled_at).toBeUndefined();
+    expect(switchedOnAt(row)).toBe(MORNING);
+    await runOpdEmails({ db: d, now: MORNING + 60_000, send: s.send });
+    expect(s.calls).toHaveLength(0);
   });
 });

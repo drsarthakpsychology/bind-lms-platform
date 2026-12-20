@@ -94,7 +94,19 @@ type SettingsRow = {
   body: string | null;
   last_run_on: string | null;
   updated_by: string | null;
+  updated_at?: string | null;
+  /** When emails were last switched on (2026_12_20_opd_papers_extra.sql). Missing before it is pasted. */
+  enabled_at?: string | null;
 };
+
+/**
+ * The moment emails were switched on: enabled_at, or before that column exists the last save
+ * (updated_at), which is never earlier than the switch on. Null when neither is known.
+ */
+export function switchedOnAt(r: Pick<SettingsRow, "enabled_at" | "updated_at">): number | null {
+  const at = Date.parse(r.enabled_at ?? r.updated_at ?? "");
+  return Number.isFinite(at) ? at : null;
+}
 
 const defaults = (cohortId: string): ClinicOpdEmailReminders => ({ cohortId, enabled: false, everyDays: 3, sendTime: "18:00", audience: "active", subject: DEFAULT_SUBJECT, body: DEFAULT_BODY, lastRunOn: null });
 
@@ -149,9 +161,10 @@ export async function putReminders(db: Db, who: Staff, body: z.infer<typeof remi
   const bad = unknownFields(`${body.subject ?? ""} ${body.body ?? ""}`);
   if (bad.length) throw new ApiFail("bad_request", `Only {first_name} and {link} can be used in the email. Remove {${bad[0]}}.`);
   const cur = await getReminders(db, body.cohortId);
-  const row = {
+  const enabled = body.enabled ?? cur.enabled;
+  const row: Record<string, unknown> = {
     cohort_id: body.cohortId,
-    enabled: body.enabled ?? cur.enabled,
+    enabled,
     every_days: body.everyDays ?? cur.everyDays,
     send_time: (body.sendTime ?? cur.sendTime).slice(0, 5),
     audience: body.audience ?? cur.audience,
@@ -160,7 +173,14 @@ export async function putReminders(db: Db, who: Staff, body: z.infer<typeof remi
     updated_by: who.id,
     updated_at: new Date(now).toISOString(),
   };
-  const saved0 = (await db.from("clinic_opd_email_settings").upsert(row, { onConflict: "cohort_id" })) as Res<unknown>;
+  // Switched on now: remember when, so the period before this moment is never sent as a catch up.
+  if (enabled && !cur.enabled) row.enabled_at = row.updated_at;
+  let saved0 = (await db.from("clinic_opd_email_settings").upsert(row, { onConflict: "cohort_id" })) as Res<unknown>;
+  if (saved0.error && "enabled_at" in row && missingColumn(saved0.error, "enabled_at")) {
+    // Before 2026_12_20_opd_papers_extra.sql: updated_at (set just now) stands in for enabled_at.
+    delete row.enabled_at;
+    saved0 = (await db.from("clinic_opd_email_settings").upsert(row, { onConflict: "cohort_id" })) as Res<unknown>;
+  }
   // The "papers" choice needs 2026_12_20_opd_papers_extra.sql (the older rule allows only active and all).
   if (saved0.error?.code === "23514" && row.audience === "papers") throw new ApiFail("unavailable", "Sending only to students with papers needing attention starts once the OPD papers database update is run.");
   needStep(saved0, null);
@@ -206,6 +226,10 @@ export function casesComplete(q: { total: number; done: number }): boolean {
   return q.total > 0 && q.done >= q.total;
 }
 
+function missingColumn(e: { code?: string; message?: string }, col: string): boolean {
+  return (e.code === "PGRST204" || e.code === "42703") && (e.message ?? "").includes(col);
+}
+
 /** When a period's emails become due: its first day at the send time (India). */
 export function periodDueAt(period: number, everyDays: number, sendTime: string): number {
   const every = Math.max(1, Math.min(14, Math.floor(everyDays) || 1));
@@ -216,13 +240,19 @@ export function periodDueAt(period: number, everyDays: number, sendTime: string)
  * The period to send now: the latest one whose due time has passed. So a late or missed run
  * (GitHub starts are often late) still sends that period's emails at the next run, never skipping
  * one; the per-student claim keeps it to one email per period. Nothing goes out from 11 pm to 6 am.
+ *
+ * The previous period is only caught up when it fell due AFTER emails were switched on
+ * (`enabledAt`): switching emails on in the morning before the send time must not send the
+ * previous period straight away; the first email goes at today's send time.
  */
-export function periodToRun(now: number, everyDays: number, sendTime: string): number | null {
+export function periodToRun(now: number, everyDays: number, sendTime: string, enabledAt: number | null = null): number | null {
   const t = localTime(now);
   if (t < "06:00" || t >= "23:00") return null;
   const p = periodKey(localDate(now), everyDays);
   if (now >= periodDueAt(p, everyDays, sendTime)) return p;
-  return p > 0 ? p - 1 : null;
+  if (p <= 0) return null;
+  if (enabledAt !== null && periodDueAt(p - 1, everyDays, sendTime) <= enabledAt) return null;
+  return p - 1;
 }
 
 /** The cron task "opd-emails" (hourly is enough): sends what is due, once per student per period. */
@@ -234,7 +264,7 @@ export async function runOpdEmails({ db, now, send }: ReminderDeps): Promise<Rem
   for (const s of rows) {
     report.cohorts++;
     try {
-      const period = periodToRun(now, s.every_days ?? 3, s.send_time ?? "18:00");
+      const period = periodToRun(now, s.every_days ?? 3, s.send_time ?? "18:00", switchedOnAt(s));
       if (period === null) continue;
       const cohort = ((await db.from("cohorts").select("*").eq("id", s.cohort_id).maybeSingle()) as Res<{ id: string; name?: string | null; is_test?: boolean | null; completed_at?: string | null; reopened_at?: string | null }>).data;
       if (!cohort || isTestCohort(cohort)) continue;

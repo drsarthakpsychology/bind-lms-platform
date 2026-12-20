@@ -1,5 +1,5 @@
 -- 2026_12_20_opd_papers_extra.sql
--- OPD case papers: a third choice for who gets the reminder email (only students with papers needing attention), a "removed" stamp for papers removed after the keeping period, and tighter reading of paper rows (only the student, the Super Admin and staff allowed to review papers; the storage key never). Safe to run twice.
+-- OPD case papers: a third choice for who gets the reminder email (only students with papers needing attention), the moment reminder emails were switched on, a "removed" stamp for papers removed after the keeping period, and tighter reading of paper rows (only the student, the Super Admin and staff allowed to review papers; the storage key never). Safe to run twice.
 --
 -- Paste AFTER 2026_12_20_opd_adaptive.sql, outside class hours. If it stops with "lock timeout",
 -- wait a minute and paste it again. Before it is pasted the website keeps working; only the
@@ -16,6 +16,8 @@ begin
     -- active: students still doing OPD (default); papers: only those with papers needing attention; all: every student in the cohort.
     alter table public.clinic_opd_email_settings drop constraint if exists clinic_opd_email_settings_audience_check;
     alter table public.clinic_opd_email_settings add constraint clinic_opd_email_settings_audience_check check (audience in ('active', 'papers', 'all'));
+    -- When emails were last switched on: a period that fell due before that moment is never sent late.
+    alter table public.clinic_opd_email_settings add column if not exists enabled_at timestamptz;
   end if;
 end $$;
 
