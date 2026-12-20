@@ -173,6 +173,21 @@ describe("course builder screen (Super Admin)", () => {
     expect(opsMock.state().lastShare).toBe("co3");
   });
 
+  it("in test mode it says so before the video is picked, and Turn off test mode opens the upload", async () => {
+    const { setTestMode } = require("@/admin/test-mode") as typeof import("@/admin/test-mode");
+    await setTestMode(true);
+    expect(session.store.get().me?.testMode?.as).toBe("admin");
+    await render(<AdminLessonsScreen />);
+    await fireEvent.press(await screen.findByTestId("lecture-add-course1"));
+    expect(await screen.findByTestId("lecture-add-test-mode")).toBeTruthy();
+    await fireEvent.press(await screen.findByTestId("lecture-add-cohort-co3"));
+    // Before the fix the picker showed here, and the server refused the upload's first step.
+    expect(screen.queryByTestId("lecture-upload-pick")).toBeNull();
+    await fireEvent.press(screen.getByTestId("lecture-add-test-mode-off"));
+    expect(await screen.findByTestId("lecture-upload-pick")).toBeTruthy();
+    expect(screen.queryByTestId("lecture-add-test-mode")).toBeNull();
+  });
+
   it("sets a course to draft with Undo instead of a confirm", async () => {
     await render(<AdminLessonsScreen />);
     await fireEvent.press(await screen.findByTestId("course-manage-course1"));
