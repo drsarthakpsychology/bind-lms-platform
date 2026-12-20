@@ -225,8 +225,22 @@ describe("stability", () => {
     const out = plan(input);
     expect(out.schedule.filter((d) => d.userId === "X").map((d) => d.id)).toEqual(["x15"]);
     expect(out.changes).toHaveLength(1);
-    expect(out.changes[0]).toMatchObject({ kind: "removed", code: "removed_seats_cut", from: { id: "x10" } });
+    // X's day on the overfull session is a surplus day, so it is freed as surplus and nobody is cut.
+    expect(out.changes[0]).toMatchObject({ kind: "removed", code: "released_surplus", from: { id: "x10" } });
     expect(out.apply.inserts).toEqual([]);
+  });
+
+  it("frees a surplus day on an overfull session before cutting someone else for seats", () => {
+    // 10 Mar has 1 seat and 2 people. X (High) has a spare day there; Z (Lower) has only that day.
+    const input = base({
+      rules: { ...RULES, changeBudget: 0 },
+      students: [student("X", { priority: "high", required: 1 }), student("Z", { priority: "low", required: 1 })],
+      current: [day("x10", "X", "2027-03-10"), day("x15", "X", "2027-03-15"), day("z10", "Z", "2027-03-10")],
+    });
+    const out = plan(input);
+    expect(out.schedule.map((d) => d.id).sort()).toEqual(["x15", "z10"]);
+    expect(out.changes).toHaveLength(1);
+    expect(out.changes[0]).toMatchObject({ kind: "removed", userId: "X", code: "released_surplus", from: { id: "x10" } });
   });
 
   it("frees surplus days, latest first, when the student logged more cases than expected", () => {

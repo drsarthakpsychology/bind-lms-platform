@@ -373,7 +373,21 @@ export function planOpd(input: EngineInput): EngineOutput {
   };
   students.forEach(rerank);
 
-  // Seats cut: a session with more people than seats loses its lowest ranked days, outside the hold window.
+  /** Free up to the student's surplus (days beyond visits needed), outside the hold window, from the rows `pick` allows, latest first. */
+  const freeSurplus = (st: St, pick: (r: Row) => boolean) => {
+    if (!st.active) return;
+    const upcoming = st.rows.filter((r) => !r.used).sort((a, b) => cmp(a.date, b.date) || cmp(a.batch, b.batch) * -1);
+    let surplus = upcoming.length - st.need;
+    for (let i = upcoming.length - 1; i >= 0 && surplus > 0; i--) {
+      const r = upcoming[i]!;
+      if (r.pinned || r.date <= holdEnd || !pick(r)) continue;
+      remove(r, "released_surplus");
+      surplus--;
+    }
+  };
+  // Surplus days on a session with more people than seats go first: that frees a seat nobody has to be cut for.
+  for (const st of students) freeSurplus(st, (r) => r.sess.usable && r.sess.rows.size > r.sess.seats);
+  // Seats cut: a session that still has more people than seats loses its lowest ranked days, outside the hold window.
   for (const sess of sessions) {
     if (!sess.usable || sess.rows.size <= sess.seats) continue;
     const cands = [...sess.rows].filter((r) => r.st && !r.pinned && !r.used && r.date > holdEnd).sort((a, b) => compareRank(b.st!.rank, b.userId, a.st!.rank, a.userId));
@@ -384,19 +398,9 @@ export function planOpd(input: EngineInput): EngineOutput {
     // The freed places here are not free seats: nobody may be told this session "opened".
     sess.freers.length = 0;
   }
-  // More days than visits needed: free the latest ones, outside the hold window.
+  // Any other days beyond visits needed: free the latest ones, outside the hold window.
   // This comes after the seat cuts, so a day is never freed here and then needed again for a day cut above.
-  for (const st of students) {
-    if (!st.active) continue;
-    const upcoming = st.rows.filter((r) => !r.used).sort((a, b) => cmp(a.date, b.date));
-    let surplus = upcoming.length - st.need;
-    for (let i = upcoming.length - 1; i >= 0 && surplus > 0; i--) {
-      const r = upcoming[i]!;
-      if (r.pinned || r.date <= holdEnd) continue;
-      remove(r, "released_surplus");
-      surplus--;
-    }
-  }
+  for (const st of students) freeSurplus(st, () => true);
   students.forEach(rerank);
 
   const active = students.filter((st) => st.active && st.need > 0);
