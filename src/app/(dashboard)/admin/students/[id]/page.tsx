@@ -8,7 +8,8 @@ import { loadStudentMessages } from "@/lib/people/student-messages";
 import { loadRoster } from "@/lib/people/roster-data";
 import { loadStudentDetail } from "@/lib/analytics/activity";
 import { agoLabel, buildTimeline, daysAgoIso, type TimelineEvent } from "@/lib/analytics/timeline";
-import { loadAllLessons, loadCohortSummaries, loadPersonAccess } from "@/lib/cohorts/admin-data";
+import { loadCohortSummaries, loadPersonAccess, loadPersonLectures } from "@/lib/cohorts/admin-data";
+import { HeldLectureList } from "@/components/admin/held-lectures";
 import { normalise } from "@/lib/learn/engine";
 import { selectOwnedCredentials } from "@/lib/achievements/owned";
 import { ACCOUNT_LABEL, ACCOUNT_NEXT, ACCOUNT_TONE } from "@/lib/people/account-status";
@@ -360,9 +361,11 @@ async function ClinicTab({ id, cohorts, cohort }: { id: string; cohorts: { id: s
 }
 
 async function AccessTab({ id, email, canWrite, person, r, isTest, v2 }: { id: string; email: string; canWrite: boolean; person: NonNullable<Awaited<ReturnType<typeof loadPersonAccess>>>; r: Row; isTest: boolean; v2?: boolean }) {
-  const [lessons, { cohorts }] = await Promise.all([loadAllLessons(), loadCohortSummaries()]);
-  const admin = createAdminClient();
-  const { data: links } = person.cohortIds.size ? await admin.from("lesson_cohorts").select("lesson_id").in("cohort_id", [...person.cohortIds]) : { data: [] };
+  // One read for "what they hold now", the same one the roster counts and the app use (src/lib/cohorts/held.ts).
+  const [{ held, cohorts: mine, lessons }, { cohorts }] = await Promise.all([loadPersonLectures(id), loadCohortSummaries()]);
+  const cohortLinks = mine.map((c) => ({ ...c, lessonIds: held.filter((h) => h.fromCohorts.some((f) => f.id === c.id)).map((h) => h.id) }));
+  const cohortLessonIds = cohortLinks.flatMap((c) => c.lessonIds);
+  const firstName = (r?.name || email).split(/[\s@]/)[0] || "They";
   const status = person.profile.status === "blocked" ? "blocked" : "active";
   if (v2) {
     return (
@@ -377,11 +380,16 @@ async function AccessTab({ id, email, canWrite, person, r, isTest, v2 }: { id: s
               scope={String(person.profile.scope ?? "full")}
               lessons={lessons}
               grantIds={[...person.grantIds]}
-              cohortLessonIds={(links ?? []).map((l) => l.lesson_id as string)}
+              cohortLessonIds={cohortLessonIds}
+              cohortLinks={cohortLinks}
+              name={firstName}
               detailsConfirmed={Boolean(person.details?.confirmed_at)}
             />
           ) : (
-            <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">View Admins can see access but not change it.</p>
+            <div className="space-y-3">
+              <HeldLectureList v2 held={held} name={firstName} />
+              <p className="type-small text-muted-foreground">View Admins can see access but not change it.</p>
+            </div>
           )
         }
         status={r ? { label: ACCOUNT_LABEL[r.account], tone: toneOf(ACCOUNT_TONE[r.account]) } : null}
@@ -410,11 +418,16 @@ async function AccessTab({ id, email, canWrite, person, r, isTest, v2 }: { id: s
             scope={String(person.profile.scope ?? "full")}
             lessons={lessons}
             grantIds={[...person.grantIds]}
-            cohortLessonIds={(links ?? []).map((l) => l.lesson_id as string)}
+            cohortLessonIds={cohortLessonIds}
+            cohortLinks={cohortLinks}
+            name={firstName}
             detailsConfirmed={Boolean(person.details?.confirmed_at)}
           />
         ) : (
-          <p className="rounded-2xl border-2 border-foreground/20 bg-card p-4 text-sm">View Admins can see access but not change it.</p>
+          <div className="space-y-3 rounded-2xl border-2 border-foreground/20 bg-card p-4">
+            <HeldLectureList held={held} name={firstName} />
+            <p className="text-sm">View Admins can see access but not change it.</p>
+          </div>
         )}
       </div>
       <aside className="space-y-4 lg:sticky lg:top-20">
