@@ -195,3 +195,35 @@ describe("planner rules", () => {
     expect(screen.getByTestId("rules-start-1m")).toBeTruthy();
   });
 });
+
+describe("OPD email words", () => {
+  beforeEach(async () => {
+    mock.reset();
+    await signInAs("admin@example.com");
+  });
+
+  it("saves the subject, audience and words with Undo; a field it cannot fill says what to remove", async () => {
+    const put = jest.spyOn(api, "put");
+    await render(withToast(<AdminOpdBoardScreen />));
+    await fireEvent.changeText(await screen.findByTestId("board-emails-body", {}, { timeout: 8000 }), "Hello {name}");
+    await fireEvent.press(screen.getByTestId("board-emails-words-save"));
+    expect(screen.getByTestId("board-emails-words-error").props.children).toBe("Only {first_name} and {link} can be used. Remove {name}.");
+    await fireEvent.changeText(screen.getByTestId("board-emails-body"), "Hello ");
+    await fireEvent.press(screen.getByTestId("board-emails-add-name"));
+    await fireEvent.changeText(screen.getByTestId("board-emails-subject"), "Your OPD days");
+    await fireEvent.press(screen.getByTestId("board-emails-audience-all"));
+    expect(screen.getByText("Hello Asha")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("board-emails-words-save"));
+    await wf(() => expect(put).toHaveBeenLastCalledWith("/clinic/admin/opd/email-reminders", { cohortId: expect.any(String), audience: "all", subject: "Your OPD days", body: "Hello {first_name}" }));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Email saved."));
+    await fireEvent.press(screen.getByTestId("toast-action"));
+    await wf(() => expect(put).toHaveBeenLastCalledWith("/clinic/admin/opd/email-reminders", { cohortId: expect.any(String), audience: "active", subject: "Check your OPD schedule", body: "Hello {first_name}. Your OPD days are in the app: {link}" }));
+  });
+  it("a View Admin sees the words as a preview only", async () => {
+    await signInAs("viewadmin@example.com");
+    await render(<AdminOpdBoardScreen />);
+    expect(await screen.findByTestId("board-emails-preview", {}, { timeout: 8000 })).toBeTruthy();
+    expect(screen.queryByTestId("board-emails-subject")).toBeNull();
+    expect(screen.queryByTestId("board-emails-words-save")).toBeNull();
+  });
+});
