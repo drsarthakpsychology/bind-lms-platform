@@ -16,9 +16,16 @@ end $$;
 do $$
 begin
   if to_regclass('public.clinic_case_papers') is not null then
+    -- Back to the rule of 2026_12_20_opd_adaptive.sql: every admin reads paper rows.
+    drop policy if exists clinic_case_papers_admin_select on public.clinic_case_papers;
+    create policy clinic_case_papers_admin_select on public.clinic_case_papers for select to authenticated using ((select public.is_admin()));
+    revoke select on public.clinic_case_papers from authenticated;
+    grant select on public.clinic_case_papers to authenticated;
     alter table public.clinic_case_papers drop column if exists removed_by;
     alter table public.clinic_case_papers drop column if exists removed_at;
   end if;
 end $$;
+
+drop function if exists public.clinic_can_review_papers(uuid);
 
 commit;

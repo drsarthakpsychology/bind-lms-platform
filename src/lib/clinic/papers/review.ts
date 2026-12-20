@@ -237,7 +237,8 @@ export async function adminPaperView(db: Db, p: CasePaperRow, rec: CaseRecordRow
 /** POST /clinic/admin/opd/papers/:id/relink: the paper was put on the wrong case of the same student. */
 export async function relinkPaper(db: Db, who: Staff, paperId: string, body: z.infer<typeof relinkSchema>, now: number): Promise<ClinicOpdAdminPaper> {
   const p = await loadPaper(db, paperId);
-  await requireStaff(db, who, "opd.cases", p.cohort_id);
+  // Moving a paper shows its details: the review permission, like every paper read.
+  await requireStaff(db, who, "opd.papers.review", p.cohort_id);
   await assertSandbox([p.cohort_id]);
   await assertCohortOpen(db, p.cohort_id);
   if (p.case_id === body.caseId) return adminPaperView(db, p, needStep((await db.from("clinic_case_records").select("*").eq("id", p.case_id).maybeSingle()) as Res<CaseRecordRow>, null as CaseRecordRow | null));

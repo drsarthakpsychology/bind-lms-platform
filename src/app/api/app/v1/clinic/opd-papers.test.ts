@@ -132,6 +132,24 @@ describe("OPD papers routes", () => {
     expect((await get(adminCases, `/clinic/admin/opd/cases?cohort=${COHORT}&student=${PEER}`, T.admin)).data.cases).toHaveLength(2);
   });
 
+  it("paper details only for staff who may review papers; the storage key never", async () => {
+    const id = await uploadOne();
+    const q = `/clinic/admin/opd/cases?cohort=${COHORT}&student=${STUDENT_ID}`;
+    expect((await get(adminCases, q, T.view)).status).toBe(403);
+    // A View Admin who may enter cases but not review papers: answers without paper details.
+    G.db.tables.staff_permissions.push({ user_id: VIEW_ID, permission: "opd.cases", cohort_id: null });
+    const added = await send(addOffline, "/clinic/admin/opd/cases", T.view, { cohortId: COHORT, userId: STUDENT_ID, count: 1 });
+    expect(added.status).toBe(200);
+    expect(added.data[0].history).toEqual([]);
+    expect((await get(adminCases, q, T.view)).status).toBe(403);
+    G.db.tables.staff_permissions.push({ user_id: VIEW_ID, permission: "opd.papers.review", cohort_id: COHORT });
+    const full = await get(adminCases, q, T.view);
+    expect(full.status).toBe(200);
+    expect(full.data.cases.find((c: { id: string }) => c.id === CASE).history[0].id).toBe(id);
+    const answers = [full, await get(myCases, "/clinic/opd/cases", T.student), await get(adminPapers, "/clinic/admin/opd/papers", T.view)];
+    for (const a of answers) expect(JSON.stringify(a.data)).not.toMatch(/r2_key|opd-papers\//);
+  });
+
   it("works quietly before the database update", async () => {
     seed(["clinic_case_records", "clinic_case_papers", "clinic_opd_email_settings", "clinic_opd_events"]);
     const mine = await get(myCases, "/clinic/opd/cases", T.student);

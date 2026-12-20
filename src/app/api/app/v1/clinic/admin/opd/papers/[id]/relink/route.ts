@@ -7,7 +7,7 @@ import type { ClinicOpdAdminPaper } from "@/lib/app-api/contract";
 
 export const runtime = "nodejs";
 
-/** POST /api/app/v1/clinic/admin/opd/papers/:id/relink { caseId, reason? }: move a paper to another case of the same student. Staff permission "opd.cases". */
+/** POST /api/app/v1/clinic/admin/opd/papers/:id/relink { caseId, reason? }: move a paper to another case of the same student. Staff permission "opd.papers.review". */
 export const POST = appRoute<{ id: string }>({ auth: "admin", sandbox: true }, async ({ user, params, body, limitWrite }): Promise<ClinicOpdAdminPaper> => {
   if (!isUuid(params.id)) throw new ApiFail("not_found", "That paper was not found.");
   const b = await body(relinkSchema, 2048);

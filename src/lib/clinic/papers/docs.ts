@@ -115,6 +115,11 @@ export async function listMyCases(db: Db, userId: string, cohort: string | null,
   return { v: 1, cohortId: c.cohortId, maxBytes: rules.maxBytes, kinds: rules.kinds, cases: got?.cases ?? [] };
 }
 
+/** A case without paper details (file names, review notes, versions), for staff who may not review papers. */
+export function withoutPaperDetails(c: ClinicOpdCase): ClinicOpdCase {
+  return { ...c, papers: c.papers.map((p) => ({ kind: p.kind, state: p.state, current: null })), history: [] };
+}
+
 /** One student's cases for the admin (same shape as the student's own list). 503 before the SQL. */
 export async function studentCases(db: Db, cohortId: string, userId: string, now: number): Promise<ClinicMyOpdCases> {
   const got = await casesOf(db, cohortId, userId, localDate(now));

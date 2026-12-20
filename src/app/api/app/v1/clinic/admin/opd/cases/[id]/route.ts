@@ -2,8 +2,8 @@ import { clinicDb } from "@/lib/clinic/db";
 import { appRoute } from "@/lib/app-api/route";
 import { ApiFail } from "@/lib/app-api/respond";
 import { isUuid } from "@/lib/clinic/schemas";
-import { caseCorrectSchema, correctCase } from "@/lib/clinic/papers/records";
-import { oneCase } from "@/lib/clinic/papers/docs";
+import { caseCorrectSchema, correctCase, staffCan } from "@/lib/clinic/papers/records";
+import { oneCase, withoutPaperDetails } from "@/lib/clinic/papers/docs";
 import type { ClinicOpdCase } from "@/lib/app-api/contract";
 
 export const runtime = "nodejs";
@@ -15,5 +15,6 @@ export const PATCH = appRoute<{ id: string }>({ auth: "admin", sandbox: true }, 
   await limitWrite(`app:clinic-admin:${user.profile.id}`, 120);
   const db = clinicDb();
   const rec = await correctCase(db, user.profile, params.id, b, Date.now());
-  return oneCase(db, rec, Date.now());
+  const c = await oneCase(db, rec, Date.now());
+  return (await staffCan(db, user.profile, "opd.papers.review", rec.cohort_id)) ? c : withoutPaperDetails(c);
 });
