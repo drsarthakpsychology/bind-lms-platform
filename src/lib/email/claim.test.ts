@@ -18,7 +18,7 @@ vi.mock("@/lib/auth/roster", () => ({
 import { BEFORE_EMAIL_STEP, fakeDb, type FakeDb } from "@/lib/certificates/fake-db";
 import { deliverEmails, drainEmailQueue } from "@/lib/certificates/server";
 import { CLAIM_STALE_MS, resetClaimMode, rowSendKey } from "./claim";
-import { ALREADY_SENT, ALREADY_WAITING, BEING_SENT, sendPersonalEmails, sendWaitingPersonal } from "./personal";
+import { ALREADY_SENT, ALREADY_WAITING, BEING_SENT, SKIPPED_ENDED, automaticCohortOf, sendPersonalEmails, sendWaitingPersonal } from "./personal";
 import { SKIPPED_BOUNCED } from "./suppress";
 
 const as = (db: FakeDb) => db as never;
@@ -61,6 +61,27 @@ describe.each(modes)("Send waiting emails (%s)", (_label, opts) => {
     expect(db.tables.email_sends.map((r) => r.status)).toEqual(["sent", "sent", "sent"]);
     // Each row is sent with its own idempotency key.
     expect(send.mock.calls.map((c) => (c[5] as { idempotencyKey: string }).idempotencyKey).sort()).toEqual([rowSendKey("email_sends", "a"), rowSendKey("email_sends", "b"), rowSendKey("email_sends", "c")]);
+  });
+
+  it("an automatic OPD email of a batch marked ended is not sent from the queue; a person's email still goes", async () => {
+    const db = fakeDb(
+      {
+        cohorts: [{ id: "co-end", status: "ended", completed_at: old(86_400_000) }, { id: "co-run", status: "active" }],
+        email_sends: [
+          pending("a", "a@x.co", { template_id: "opd-reminder:co-end:2026-12" }),
+          pending("b", "b@x.co", { template_id: "opd-change:co-end:u1:k" }),
+          pending("c", "c@x.co", { template_id: "opd-reminder:co-run:2026-12" }),
+          pending("d", "d@x.co", { template_id: "pipeline" }),
+        ],
+      },
+      opts,
+    );
+    const r = await sendWaitingPersonal(as(db), { all: true });
+    expect(r).toMatchObject({ sent: 2, failed: 2 });
+    expect(send.mock.calls.map((c) => c[0]).sort()).toEqual(["c@x.co", "d@x.co"]);
+    expect(db.tables.email_sends.filter((x) => x.error_reason === SKIPPED_ENDED).map((x) => x.id).sort()).toEqual(["a", "b"]);
+    expect(automaticCohortOf("form:1")).toBeNull();
+    expect(automaticCohortOf("opd-reminder-test:co:1")).toBeNull();
   });
 
   it("a used-up allowance puts the row back to waiting (not failed)", async () => {

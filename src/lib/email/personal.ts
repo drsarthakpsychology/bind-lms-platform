@@ -11,6 +11,7 @@ import { escapeHtml, richToEmailHtml, textToHtml } from "./rich-html";
 import { mergeVars, planPersonal, renderMerge, type PersonalTarget } from "./personal-plan";
 import { fillDesigned } from "./designed-html";
 import { allRows } from "@/lib/db/all-rows";
+import { endedCohortIds } from "@/lib/cohorts/ended";
 
 /**
  * Send one personal email to each person in a group, through the same Resend
@@ -266,6 +267,18 @@ export type WaitingScope = { templateIds?: string[]; prefixes?: string[]; all?: 
 
 type Filterable = { in(c: string, v: string[]): Filterable; or(e: string): Filterable; like(c: string, v: string): Filterable; gte(c: string, v: string): Filterable };
 
+/** Not sent because the email was automatic and its batch has since been marked ended. */
+export const SKIPPED_ENDED = "Not sent: this batch has ended.";
+
+/**
+ * The batch an automatic email belongs to (OPD reminder and OPD change emails
+ * carry it in their template id), or null for an email a person chose to send.
+ */
+export function automaticCohortOf(templateId: string | null | undefined): string | null {
+  const m = /^opd-(?:reminder|change):([^:]+):/.exec(String(templateId ?? ""));
+  return m ? m[1]! : null;
+}
+
 /** Narrow a query on email_sends to the waiting emails a scope covers. */
 function scoped<T>(query: T, scope: WaitingScope): T {
   let q = query as unknown as Filterable;
@@ -290,7 +303,7 @@ export async function sendWaitingPersonal(admin: SupabaseClient, templateIds: st
   if (!emailConfigured()) return { error: "Email isn't set up on this site.", sent: 0, failed: 0, left: 0 };
   await recoverStuck(admin, "email_sends", now());
   const { data, error } = await scoped(
-    admin.from("email_sends").select("id, recipient, subject, body_text, html, retried_at").eq("status", waitingStatus("email_sends")),
+    admin.from("email_sends").select("id, recipient, subject, body_text, html, retried_at, template_id").eq("status", waitingStatus("email_sends")),
     scope,
   )
     .order("created_at", { ascending: true })
@@ -298,6 +311,9 @@ export async function sendWaitingPersonal(admin: SupabaseClient, templateIds: st
   if (error) return { error: "Couldn't read the waiting emails.", sent: 0, failed: 0, left: 0 };
   const rows = (data ?? []).filter((r) => claimable(r, "email_sends", now()));
   const blocked = await suppressedAddresses(admin, rows.map((r) => String(r.recipient)));
+  // Automatic emails of a batch marked ended since they were saved are not sent.
+  const autoCohorts = [...new Set(rows.map((r) => automaticCohortOf(r.template_id as string | null)).filter((c): c is string => Boolean(c)))];
+  const endedBatches = autoCohorts.length ? await endedCohortIds(admin, autoCohorts) : new Set<string>();
   let sent = 0;
   let failed = 0;
   for (const row of rows) {
@@ -307,6 +323,12 @@ export async function sendWaitingPersonal(admin: SupabaseClient, templateIds: st
     if (!claim.claimed) continue; // another run has it
     if (isSuppressed(blocked, String(row.recipient))) {
       await finishRow(admin, "email_sends", String(row.id), claim.mode, { status: "failed", error_reason: SKIPPED_BOUNCED });
+      failed++;
+      continue;
+    }
+    const batch = automaticCohortOf(row.template_id as string | null);
+    if (batch && endedBatches.has(batch)) {
+      await finishRow(admin, "email_sends", String(row.id), claim.mode, { status: "failed", error_reason: SKIPPED_ENDED });
       failed++;
       continue;
     }
