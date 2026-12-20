@@ -45,48 +45,102 @@ export async function loadMarks(db: Db, cohortId: string, userId?: string): Prom
   return out;
 }
 
+/** Lists in parts of this many (one claim update and one insert per part). */
+const PART = 200;
+
+function parts<T>(list: readonly T[]): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < list.length; i += PART) out.push(list.slice(i, i + PART));
+  return out;
+}
+
+/** Claims marks not applied yet with this outcome, in one update; answers the ids claimed. */
+async function claim(db: Db, ids: readonly string[], outcome: "online" | "in_person", stamp: string): Promise<Set<string>> {
+  if (!ids.length) return new Set();
+  const got = softOnline<{ id: string }[]>(await db.from("clinic_online_marks").update({ applied_at: stamp, outcome }).in("id", [...ids]).is("applied_at", null).select("id"), []);
+  return new Set((got ?? []).map((g) => g.id));
+}
+
 /**
  * Applies every due mark in `marks` (class over, not applied yet): an online
  * attendance row when the student has none with a check-in, else the scan in
- * person wins and the mark is closed as "in_person". Each mark is claimed
- * first, so two readers at once never write it twice. Updates `marks` and
- * `att` in place; answers the attendance rows written.
+ * person wins and the mark is closed as "in_person". Marks are claimed first
+ * (so two readers at once never write twice), in parts: one claim update per
+ * outcome and one insert per part, not round trips per mark. A part whose
+ * insert meets a scan made at the same moment is done one by one (the scan
+ * wins); a part that fails otherwise is freed for the next reader. Updates
+ * `marks` and `att` in place; answers the attendance rows written.
  */
 export async function applyDueMarks(db: Db, marks: OnlineMarkRow[], sessionById: ReadonlyMap<string, SessionRow>, att: AttendanceRow[], now: number): Promise<AttendanceRow[]> {
   const due = marks.filter((m) => !m.applied_at && sessionById.has(m.session_id) && markDue(sessionById.get(m.session_id)!, now));
   if (!due.length) return [];
   const stamp = new Date(now).toISOString();
-  const attBy = new Map(att.map((a) => [`${a.session_id}|${a.user_id}`, a]));
+  const key = (sessionId: string, userId: string) => `${sessionId}|${userId}`;
+  const attBy = new Map(att.map((a) => [key(a.session_id, a.user_id), a]));
   const written: AttendanceRow[] = [];
-  for (const m of due) {
-    const have = attBy.get(`${m.session_id}|${m.user_id}`);
-    const outcome = have?.in_at ? "in_person" : "online";
-    const claim = softOnline<{ id: string }[]>(await db.from("clinic_online_marks").update({ applied_at: stamp, outcome }).eq("id", m.id).is("applied_at", null).select("id"), []);
-    if (!claim?.length) continue; // another reader took it (or the step is gone)
-    m.applied_at = stamp;
+  const keep = (row: AttendanceRow) => {
+    written.push(row);
+    const have = attBy.get(key(row.session_id, row.user_id));
+    if (have) Object.assign(have, row);
+    else {
+      att.push(row);
+      attBy.set(key(row.session_id, row.user_id), row);
+    }
+  };
+  const settle = (m: OnlineMarkRow, outcome: OnlineMarkRow["outcome"], applied: string | null) => {
+    m.applied_at = applied;
     m.outcome = outcome;
-    if (outcome === "in_person") continue;
-    const row = onlineAttendance(m, sessionById.get(m.session_id)!, stamp);
-    let r: Res<AttendanceRow>;
-    if (have) r = await db.from("clinic_attendance").update(row).eq("id", have.id).is("in_at", null).select("*").maybeSingle();
-    else r = await db.from("clinic_attendance").insert(row).select("*").maybeSingle();
-    if (r.error || !r.data) {
-      // A scan in person landed at the same moment (it wins), or the write failed: close or free the mark.
-      const scanned = r.error?.code === "23505" || (!r.error && !r.data);
-      await db.from("clinic_online_marks").update(scanned ? { outcome: "in_person" } : { applied_at: null, outcome: null }).eq("id", m.id);
-      m.outcome = scanned ? "in_person" : null;
-      if (!scanned) m.applied_at = null;
-      if (r.error && !scanned) console.error("clinic online apply:", r.error.code, r.error.message);
+  };
+
+  for (const part of parts(due)) {
+    const scanned = part.filter((m) => attBy.get(key(m.session_id, m.user_id))?.in_at);
+    const online = part.filter((m) => !attBy.get(key(m.session_id, m.user_id))?.in_at);
+    // A scan in person wins: closed with nothing written.
+    for (const id of await claim(db, scanned.map((m) => m.id), "in_person", stamp)) settle(scanned.find((m) => m.id === id)!, "in_person", stamp);
+    const mine = await claim(db, online.map((m) => m.id), "online", stamp);
+    const claimed = online.filter((m) => mine.has(m.id));
+    for (const m of claimed) settle(m, "online", stamp);
+    // A row with no check-in already there (rare): filled in one by one. The rest: one insert.
+    const fill = claimed.filter((m) => attBy.has(key(m.session_id, m.user_id)));
+    const fresh = claimed.filter((m) => !attBy.has(key(m.session_id, m.user_id)));
+    for (const m of fill) {
+      const have = attBy.get(key(m.session_id, m.user_id))!;
+      const r = (await db.from("clinic_attendance").update(onlineAttendance(m, sessionById.get(m.session_id)!, stamp)).eq("id", have.id).is("in_at", null).select("*").maybeSingle()) as Res<AttendanceRow>;
+      if (r.data) keep(r.data);
+      else await closeOrFree(db, m, r.error, settle);
+    }
+    if (!fresh.length) continue;
+    const r = (await db.from("clinic_attendance").insert(fresh.map((m) => onlineAttendance(m, sessionById.get(m.session_id)!, stamp))).select("*")) as Res<AttendanceRow[]>;
+    if (!r.error) {
+      for (const row of r.data ?? []) keep(row);
       continue;
     }
-    written.push(r.data);
-    if (have) Object.assign(have, r.data);
-    else {
-      att.push(r.data);
-      attBy.set(`${m.session_id}|${m.user_id}`, r.data);
+    if (r.error.code !== "23505") {
+      // Not written: free the whole part for the next reader.
+      console.error("clinic online apply:", r.error.code, r.error.message);
+      await db.from("clinic_online_marks").update({ applied_at: null, outcome: null }).in("id", fresh.map((m) => m.id));
+      for (const m of fresh) settle(m, null, null);
+      continue;
+    }
+    // A scan landed at the same moment for one of them: one by one, so only that one loses.
+    for (const m of fresh) {
+      const one = (await db.from("clinic_attendance").insert(onlineAttendance(m, sessionById.get(m.session_id)!, stamp)).select("*").maybeSingle()) as Res<AttendanceRow>;
+      if (one.data) keep(one.data);
+      else await closeOrFree(db, m, one.error, settle);
     }
   }
   return written;
+}
+
+/** A mark whose row was not written: a scan got there first (closed as in person), or the write failed (freed). */
+async function closeOrFree(db: Db, m: OnlineMarkRow, error: Res<unknown>["error"], settle: (m: OnlineMarkRow, outcome: OnlineMarkRow["outcome"], applied: string | null) => void): Promise<void> {
+  const scanned = !error || error.code === "23505";
+  await db.from("clinic_online_marks").update(scanned ? { outcome: "in_person" } : { applied_at: null, outcome: null }).eq("id", m.id);
+  if (scanned) settle(m, "in_person", m.applied_at);
+  else {
+    settle(m, null, null);
+    console.error("clinic online apply:", error?.code, error?.message);
+  }
 }
 
 /**
