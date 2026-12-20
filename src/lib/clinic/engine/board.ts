@@ -1,4 +1,5 @@
 import "server-only";
+import { allRows } from "@/lib/db/all-rows";
 import { ApiFail } from "@/lib/app-api/respond";
 import type {
   ClinicOpdBoard,
@@ -69,10 +70,10 @@ type PaperCount = { due: number; overdue: number; toReview: number };
 async function paperCounts(db: Db, cohortId: string, today: string): Promise<Map<string, PaperCount>> {
   const out = new Map<string, PaperCount>();
   const get = (u: string) => out.get(u) ?? out.set(u, { due: 0, overdue: 0, toReview: 0 }).get(u)!;
-  const records = softOpd(await db.from("clinic_case_records").select("id, user_id, completion, paper_due_on").eq("cohort_id", cohortId).neq("completion", "void").limit(20000), [] as { id: string; user_id: string; completion: string; paper_due_on: string | null }[]);
+  const records = softOpd(await allRows(() => db.from("clinic_case_records").select("id, user_id, completion, paper_due_on").eq("cohort_id", cohortId).neq("completion", "void").order("id")), [] as { id: string; user_id: string; completion: string; paper_due_on: string | null }[]);
   if (!records?.length) return out;
   const live = new Set<string>();
-  const papers = softOpd(await db.from("clinic_case_papers").select("case_id, user_id, kind, status").eq("cohort_id", cohortId).limit(20000), [] as { case_id: string; user_id: string; kind: string; status: string }[]) ?? [];
+  const papers = softOpd(await allRows(() => db.from("clinic_case_papers").select("id, case_id, user_id, kind, status").eq("cohort_id", cohortId).order("id")), [] as { case_id: string; user_id: string; kind: string; status: string }[]) ?? [];
   for (const p of papers) {
     if (p.kind === "case" && ["submitted", "under_review", "approved"].includes(p.status)) live.add(p.case_id);
     if (p.status === "submitted" || p.status === "under_review") get(p.user_id).toReview++;

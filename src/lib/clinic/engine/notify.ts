@@ -106,7 +106,7 @@ export type NoticeReport = { sent: number; held: number; quiet: number; errors: 
 export async function sendScheduleNotices(db: Db, cohortId: string, now: number, notify: (i: NotifyInput) => Promise<NotifyReport>): Promise<NoticeReport> {
   const report: NoticeReport = { sent: 0, held: 0, quiet: 0, errors: [] };
   const since = new Date(now - 14 * DAY_MS).toISOString();
-  const rows = softOpd(await db.from("clinic_opd_events").select("*").eq("cohort_id", cohortId).eq("entity", "assignment").is("notified_at", null).gte("created_at", since).order("created_at").limit(2000), [] as EventRow[]);
+  const rows = softOpd(await db.from("clinic_opd_events").select("*").eq("cohort_id", cohortId).eq("entity", "assignment").is("notified_at", null).gte("created_at", since).order("created_at").order("id").limit(1000), [] as EventRow[]);
   if (!rows?.length) return report;
   const stamp = new Date(now).toISOString();
   const mark = async (ids: string[], key: string | null, channels: string[]) => {

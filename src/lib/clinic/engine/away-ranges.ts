@@ -1,4 +1,5 @@
 import "server-only";
+import { allRows } from "@/lib/db/all-rows";
 import { ApiFail } from "@/lib/app-api/respond";
 import type { ClinicOpdAdminAwayRangeResult, ClinicOpdAwayRange, ClinicOpdAwayRangeResult, ClinicOpdAwayRangeStatus } from "@/lib/app-api/contract";
 import { cohortStudents, type Db } from "../data";
@@ -70,9 +71,11 @@ export const shown = (r: RangeRow): r is RangeRow & { status: ClinicOpdAwayRange
 
 /** Every stretch of a cohort (or one student), removed ones included, or null before the update. */
 export async function readRanges(db: Db, cohortId: string, userId?: string | null): Promise<RangeRow[] | null> {
-  let q = db.from("clinic_opd_away_ranges").select("*").eq("cohort_id", cohortId);
-  if (userId) q = q.eq("user_id", userId);
-  const r = (await q.order("from_date", { ascending: false }).limit(5000)) as { data: RangeRow[] | null; error: Err };
+  const r = (await allRows<RangeRow>(() => {
+    let q = db.from("clinic_opd_away_ranges").select("*").eq("cohort_id", cohortId);
+    if (userId) q = q.eq("user_id", userId);
+    return q.order("from_date", { ascending: false }).order("id");
+  })) as { data: RangeRow[] | null; error: Err };
   if (r.error) {
     if (rangesMissing(r.error)) return null;
     throw new Error(r.error.message ?? "could not read the stretches of days away");
