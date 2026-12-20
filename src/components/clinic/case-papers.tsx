@@ -146,7 +146,7 @@ function PaperSlot({ c, p, many, maxBytes, actions, put }: { c: ClinicOpdCase; p
         </p>
         <span className="flex flex-wrap items-center gap-2">
           {phase.at === "sending" ? (
-            <button type="button" className={textButton} onClick={() => ctl.current?.abort()}>
+            <button type="button" className={cn(textButton, "min-w-11 justify-center px-2")} onClick={() => ctl.current?.abort()}>
               Cancel
             </button>
           ) : phase.at === "failed" && phase.retry ? (
@@ -159,12 +159,12 @@ function PaperSlot({ c, p, many, maxBytes, actions, put }: { c: ClinicOpdCase; p
             </button>
           ) : null}
           {p.current && (p.state === "submitted" || p.state === "under_review" || p.state === "approved") && phase.at !== "sending" ? (
-            <button type="button" className={textButton} disabled={busy} onClick={() => void view()}>
+            <button type="button" className={cn(textButton, "min-w-11 justify-center px-2")} disabled={busy} onClick={() => void view()}>
               View
             </button>
           ) : null}
           {p.current && p.state === "submitted" && phase.at !== "sending" ? (
-            <button type="button" className={textButton} disabled={busy} onClick={() => void takeBack()}>
+            <button type="button" className={cn(textButton, "min-w-11 justify-center px-2")} disabled={busy} onClick={() => void takeBack()}>
               Remove
             </button>
           ) : null}

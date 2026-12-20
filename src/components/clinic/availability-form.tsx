@@ -175,7 +175,7 @@ export function AvailabilityForm({ a, save, onSaved }: { a: ClinicOpdAvailabilit
                         {Number(d.slice(8, 10))}
                       </button>
                     ) : (
-                      <span key={`${m.key}-${i}`} aria-hidden />
+                      <span key={`gap-${m.key}-${i}`} aria-hidden />
                     ),
                   )}
                 </div>
