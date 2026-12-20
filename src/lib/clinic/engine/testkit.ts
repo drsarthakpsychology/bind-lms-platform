@@ -161,3 +161,32 @@ export function shuffled(input: EngineInput, seed: number): EngineInput {
   };
   return { ...input, sessions: mix(input.sessions), students: mix(input.students).map((s) => ({ ...s, away: mix(s.away) })), current: mix(input.current) };
 }
+
+/**
+ * An overbooked pile-up: the crowded cohort, but every student holds up to 5
+ * existing days, often both times of day on one date, about 30 percent pinned,
+ * on sessions of 0 to 2 seats. Many sessions start over their seats.
+ */
+export function pileUpCohort(seed: number): EngineInput {
+  const input = randomCohort(seed, { tight: true });
+  const rng = mulberry32((seed * 2654435761) >>> 0);
+  const int = (lo: number, hi: number) => lo + Math.floor(rng() * (hi - lo + 1));
+  const dates = [...new Set(input.sessions.map((s) => s.date))].sort();
+  const current: EngineDay[] = input.current.filter((d) => d.date < input.today);
+  let rowId = 0;
+  for (const s of input.students) {
+    for (let k = int(0, 5); k > 0; k--) {
+      const date = dates[int(0, Math.max(0, Math.min(dates.length - 1, 20)))];
+      if (!date || weekday(date) === 0) continue;
+      const pinned = rng() < 0.3;
+      const batch = rng() < 0.5 ? "morning" : "evening";
+      current.push(day(`p${rowId++}`, s.userId, date, batch, { pinned, origin: rng() < 0.05 ? "admin" : "engine" }));
+      // A same-date pair: the other time of day too.
+      if (rng() < 0.35 && k > 1) {
+        current.push(day(`p${rowId++}`, s.userId, date, batch === "morning" ? "evening" : "morning", { pinned: rng() < 0.3 }));
+        k--;
+      }
+    }
+  }
+  return { ...input, current };
+}

@@ -3,7 +3,7 @@ import { addDays, mondayOf, weekday } from "../time";
 import { checkPlan } from "./check";
 import { hasDash } from "./explain";
 import { nextInput, planOpd } from "./plan";
-import { randomCohort, shuffled } from "./testkit";
+import { pileUpCohort, randomCohort, shuffled } from "./testkit";
 import type { EngineInput, EngineOutput, Shift } from "./types";
 
 const SEEDS = 400;
@@ -122,6 +122,31 @@ for (const tight of [false, true]) {
     });
   });
 }
+
+describe("OPD engine on overbooked pile-ups (0 to 2 seats, up to 5 days each, same-date pairs, pins)", () => {
+  it("passes the independent checker on 1500 seeds, also when run again on its own result", () => {
+    const failures: string[] = [];
+    for (let seed = 1; seed <= 1500; seed++) {
+      const input = pileUpCohort(seed);
+      const out = planOpd(input);
+      const v = checkPlan(input, out);
+      if (v.length) failures.push(`seed ${seed}: ${v.slice(0, 3).map((x) => `${x.rule} ${x.userId ?? ""} ${x.date ?? ""} ${x.batch ?? ""} ${x.text}`).join("; ")}`);
+      const next = nextInput(input, out);
+      const again = planOpd(next);
+      if (again.changes.length) failures.push(`seed ${seed}: second run changed ${again.changes.length} days`);
+      const v2 = checkPlan(next, again);
+      if (v2.length) failures.push(`seed ${seed} second run: ${v2[0]!.rule} ${v2[0]!.text}`);
+    }
+    expect(failures).toEqual([]);
+  });
+
+  it("gives the same plan in any order", () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const input = pileUpCohort(seed);
+      expect(strip(planOpd(shuffled(input, seed * 13))), `seed ${seed}`).toBe(strip(planOpd(input)));
+    }
+  });
+});
 
 describe("input hash", () => {
   it("changes when an input changes", () => {

@@ -340,7 +340,23 @@ export function checkPlan(input: EngineInput, out: EngineOutput): Violation[] {
     for (const d of cands) dupShared.set(d.id, "duplicate");
     pools.push({ cands, quota: group.length - 1, map: dupShared });
   }
-  const peel = (pool: { cands: EngineDay[]; quota: number; map: Map<string, string> }) => {
+  /**
+   * For a tie when taking back a second-day reason: how much room a seat cut
+   * still has on the row's session (its people over seats, less the removals
+   * already explained there and the rows waiting for a seat cut). The row
+   * with the most room loses the second-day reason first, since a seat cut
+   * can still cover it.
+   */
+  const seatRoom = (d: EngineDay): number => {
+    const k = sessKey(d.date, d.batch);
+    const o = over(k);
+    if (o <= 0) return Number.NEGATIVE_INFINITY;
+    const dels = deletedBySession.get(k) ?? [];
+    const explained = dels.filter((x) => base.get(x.id) || dupShared.has(x.id)).length;
+    const waiting = dels.filter((x) => shared.has(x.id) && !dupShared.has(x.id)).length;
+    return o - explained - waiting;
+  };
+  const peel = (pool: { cands: EngineDay[]; quota: number; map: Map<string, string> }, room: (d: EngineDay) => number = () => 0) => {
     const holding = [...pool.cands];
     while (holding.length > pool.quota) {
       let pick = 0;
@@ -352,7 +368,7 @@ export function checkPlan(input: EngineInput, out: EngineOutput): Violation[] {
         pool.map.delete(d.id);
         const harm = studentRules(d.userId).length - withIt;
         pool.map.set(d.id, reason);
-        if (harm < least) {
+        if (harm < least || (harm === least && room(d) > room(holding[pick]!))) {
           least = harm;
           pick = i;
         }
@@ -361,7 +377,7 @@ export function checkPlan(input: EngineInput, out: EngineOutput): Violation[] {
       holding.splice(pick, 1);
     }
   };
-  for (const pool of pools) peel(pool);
+  for (const pool of pools) peel(pool, seatRoom);
   // Seat cuts: on a session that was over its seats, only (people before minus seats) removals,
   // less those with another reason, may count as cut for seats.
   for (const [k, dels] of [...deletedBySession].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
