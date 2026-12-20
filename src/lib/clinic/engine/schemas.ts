@@ -98,3 +98,8 @@ export const awayRangeSchema = z.object({ cohortId: uuid.optional(), from: date,
 export const adminAwayRangeSchema = z.object({ cohortId: uuid, userId: uuid, from: date, to: date, status: rangeStatus.optional(), reason: z.string().trim().max(300).optional() }).strict();
 /** PATCH /clinic/admin/opd/away-ranges/:id */
 export const adminAwayRangePatchSchema = z.object({ cohortId: uuid, from: date.optional(), to: date.optional(), status: rangeStatus.optional(), reason: z.string().trim().max(300).nullable().optional() }).strict();
+/** POST /clinic/admin/opd/pairs: two to four students by id or roll number (an admin only). */
+export const pairSchema = z
+  .object({ cohortId: uuid, userIds: z.array(uuid).max(4).optional(), rolls: z.array(z.string().trim().min(1).max(40)).max(4).optional() })
+  .strict()
+  .refine((b) => (b.userIds?.length ?? 0) + (b.rolls?.length ?? 0) >= 1, "Pick the students who travel together.");

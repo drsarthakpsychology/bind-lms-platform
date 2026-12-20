@@ -1,6 +1,7 @@
 import "server-only";
 import { ApiFail } from "@/lib/app-api/respond";
 import { blockedDates, readRanges } from "./away-ranges";
+import { readPairs } from "./pairs";
 
 /** Said when the students' stretches of days away cannot be read: nothing is planned. */
 export const AWAY_READ_FAILED = "The planner could not read the students' days away, so it planned nothing. Try again in a few minutes.";
@@ -159,6 +160,9 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
 
   const teams: Record<string, string> = {};
   for (const t of teamRows) if (students.has(t.user_id)) teams[t.user_id] ??= t.team_id;
+  // Students who travel together (2026_12_20_opd_pairs_mail.sql; none before it). Only students of this cohort.
+  const pairs: Record<string, string> = {};
+  for (const [u, g] of await readPairs(db, cohortId)) if (students.has(u)) pairs[u] = g;
 
   // Stretches of days away count as dates away (2026_12_20_opd_followups.sql; none before it): approved
   // ones, and ones still waiting for the admin (never plan a student on a day they said they cannot come).
@@ -195,6 +199,7 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
     events,
     cancelled,
     teams,
+    pairs,
   };
   const names = new Map(people.map((p) => [p.userId, { name: p.name, roll: p.roll }]));
   const built = buildEngineInput(bundle, now);
