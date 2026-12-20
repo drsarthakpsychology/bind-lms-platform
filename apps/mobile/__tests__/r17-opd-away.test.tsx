@@ -15,17 +15,22 @@ import { addDays, todayIST } from "@/clinic/logic";
 import { canTakeBack, RANGE_STATE, rangeLine, readRanges } from "@/clinic/plan";
 import { nextSpan } from "@/clinic/range-pick";
 import { AvailabilityScreen } from "@/clinic/screens/availability";
+import { AdminOpdBoardScreen } from "@/clinic/admin/board";
+import { AdminOpdStudentScreen } from "@/clinic/admin/student-sheet";
+import { useLocalSearchParams } from "expo-router";
 import { ToastHost } from "@/ds/toast";
 import { render } from "./utils";
 
 const wf = (fn: () => void) => waitFor(fn, { timeout: 8000 });
 jest.setTimeout(30_000);
 
+async function signInAs(email: string) {
+  if (session.store.get().phase !== "visitor" && session.store.get().phase !== "loading") await session.signOut();
+  await session.signIn(email, "pw");
+  await session.choosePin("2580");
+}
 beforeAll(async () => {
   await session.boot();
-  if (session.store.get().phase !== "visitor" && session.store.get().phase !== "loading") await session.signOut();
-  await session.signIn("ananya@example.com", "pw");
-  await session.choosePin("2580");
 });
 beforeEach(() => mock.reset());
 afterEach(() => jest.restoreAllMocks());
@@ -68,6 +73,7 @@ describe("stretches: reading and words", () => {
 });
 
 describe("Away for a week or more", () => {
+  beforeAll(() => signInAs("ananya@example.com"));
   const from = addDays(todayIST(), 5);
   async function pick(a: string, b: string) {
     await fireEvent.press(await screen.findByTestId("avail-range-add", {}, { timeout: 8000 }));
@@ -118,5 +124,55 @@ describe("Away for a week or more", () => {
     await render(<AvailabilityScreen />);
     await wf(() => expect(screen.getByTestId("avail-save")).toBeTruthy());
     expect(screen.queryByTestId("avail-range-add")).toBeNull();
+  });
+});
+
+describe("admin: days away to approve and each student's stretches", () => {
+  beforeAll(() => signInAs("admin@example.com"));
+  afterEach(() => (useLocalSearchParams as jest.Mock).mockReturnValue({}));
+
+  it("the board lists stretches waiting for approval; Approve saves at once and Undo puts it back to waiting", async () => {
+    const patch = jest.spyOn(api, "patch");
+    await render(withToast(<AdminOpdBoardScreen />));
+    const box = await screen.findByTestId("board-away", {}, { timeout: 8000 });
+    expect(box).toBeTruthy();
+    const approve = screen.getAllByTestId(/^board-away-.+-approve$/)[0]!;
+    const id = String(approve.props.testID).replace(/^board-away-/, "").replace(/-approve$/, "");
+    await fireEvent.press(approve);
+    await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Approved: .+, .+ days\.$/));
+    expect(patch).toHaveBeenCalledWith(`/clinic/admin/opd/away-ranges/${id}`, expect.objectContaining({ status: "approved" }));
+    await fireEvent.press(screen.getByTestId("toast-action"));
+    await wf(() => expect(patch).toHaveBeenLastCalledWith(`/clinic/admin/opd/away-ranges/${id}`, expect.objectContaining({ status: "pending" })));
+    await wf(() => expect(screen.getByTestId("board-away")).toBeTruthy());
+  });
+  it("Decline from the board", async () => {
+    const patch = jest.spyOn(api, "patch");
+    await render(withToast(<AdminOpdBoardScreen />));
+    await fireEvent.press((await screen.findAllByTestId(/^board-away-.+-decline$/, {}, { timeout: 8000 }))[0]!);
+    await wf(() => expect(patch).toHaveBeenCalledWith(expect.stringMatching(/^\/clinic\/admin\/opd\/away-ranges\//), expect.objectContaining({ status: "declined" })));
+    await wf(() => expect(screen.queryByTestId("board-away")).toBeNull());
+  });
+  it("a student's stretches: add, then remove with Undo by the status it had", async () => {
+    const board = await (async () => {
+      const r = (await api.get<W.ClinicOpdBoard>("/clinic/admin/opd/board")) as W.ClinicOpdBoard;
+      return r;
+    })();
+    const userId = board.rows[0]!.userId;
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ id: userId });
+    const patch = jest.spyOn(api, "patch");
+    await render(withToast(<AdminOpdStudentScreen />));
+    await fireEvent.press(await screen.findByTestId("opd-range-add", {}, { timeout: 8000 }));
+    const a = addDays(todayIST(), 4);
+    await fireEvent.press(await screen.findByTestId(`opd-range-pick-grid-${a}`));
+    await fireEvent.press(screen.getByTestId(`opd-range-pick-grid-${addDays(a, 9)}`));
+    await fireEvent.press(screen.getByTestId("opd-range-pick-save"));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toBe(`Added: ${rangeLine({ from: a, to: addDays(a, 9) })}. It counts at once.`));
+    const row = await screen.findByText(rangeLine({ from: a, to: addDays(a, 9) }), {}, { timeout: 8000 });
+    await fireEvent.press(row);
+    await fireEvent.press(await screen.findByTestId("opd-range-remove"));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Removed: /));
+    await fireEvent.press(screen.getByTestId("toast-action"));
+    await wf(() => expect(patch).toHaveBeenLastCalledWith(expect.stringMatching(/^\/clinic\/admin\/opd\/away-ranges\//), expect.objectContaining({ status: "approved" })));
+    await wf(() => expect(screen.getByText(rangeLine({ from: a, to: addDays(a, 9) }))).toBeTruthy());
   });
 });

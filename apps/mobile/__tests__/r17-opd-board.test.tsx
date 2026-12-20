@@ -16,7 +16,7 @@ import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
 import { AdminOpdBoardScreen, weekRows } from "@/clinic/admin/board";
 import { AdminOpdPapersScreen, reviewQueue } from "@/clinic/admin/papers";
-import { AdminOpdStudentScreen, doneLine, openSessions, studentDays, undoOf } from "@/clinic/admin/student-sheet";
+import { AdminOpdStudentScreen, doneLine, openSessions, studentDays, undoFor, undoOf } from "@/clinic/admin/student-sheet";
 import { setPlanMock } from "@/clinic/mock-plan";
 import { plannerLine, readBoard, readRefusal, readRun, runResultLine } from "@/clinic/plan";
 import { ToastHost } from "@/ds/toast";
@@ -68,8 +68,11 @@ describe("board readers and words", () => {
     const seat = { userId: "u", date: "2026-12-22", batch: "morning" as const };
     expect(undoOf({ ...seat, action: "pin" })?.action).toBe("unpin");
     expect(undoOf({ ...seat, action: "add" })).toMatchObject({ action: "remove", blockDate: false });
-    expect(undoOf({ ...seat, action: "remove", blockDate: false })?.action).toBe("add");
-    expect(undoOf({ ...seat, action: "remove", blockDate: true })).toBeNull();
+    // A remove is undone only with the exact restore the server answered.
+    expect(undoOf({ ...seat, action: "remove", blockDate: false })).toBeNull();
+    const undo = { userId: "u", date: seat.date, batch: seat.batch, pinned: true, origin: "admin" as const, unblock: true, awayBefore: null };
+    expect(undoFor({ ...seat, action: "remove", blockDate: true }, { undo })).toEqual({ action: "restore", userId: "u", date: seat.date, batch: seat.batch, restore: undo, reason: "Undo" });
+    expect(undoFor({ ...seat, action: "remove" }, { undo: null })).toBeNull();
     expect(undoOf({ ...seat, action: "move", toDate: "2026-12-24", toBatch: "evening" })).toMatchObject({ date: "2026-12-24", batch: "evening", toDate: "2026-12-22", toBatch: "morning" });
     expect(doneLine({ ...seat, action: "pin" }, "Asha")).toBe("Pinned Tue 22 Dec, morning. The planner will not move it.");
   });
@@ -147,7 +150,7 @@ describe("one student's OPD", () => {
   });
   afterEach(() => (useLocalSearchParams as jest.Mock).mockReturnValue({}));
 
-  it("pins a day at once with Undo; removing a blocked date has no Undo", async () => {
+  it("pins a day at once with Undo; a remove is put back exactly with the server's restore", async () => {
     const post = jest.spyOn(api, "post");
     await render(withToast(<AdminOpdStudentScreen />));
     const day = (await screen.findAllByTestId(/^opd-day-\d{4}-\d{2}-\d{2}-(morning|evening)$/, {}, { timeout: 8000 }))[0]!;
@@ -161,8 +164,20 @@ describe("one student's OPD", () => {
     await fireEvent.press(await screen.findByTestId("opd-day-remove"));
     await fireEvent.press(await screen.findByTestId("opd-remove-go"));
     await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Removed /));
-    expect(screen.queryByTestId("toast-action")).toBeNull();
     expect(post).toHaveBeenCalledWith("/clinic/admin/opd/days", expect.objectContaining({ action: "remove", blockDate: true }));
+    await fireEvent.press(screen.getByTestId("toast-action"));
+    await wf(() => expect(post).toHaveBeenLastCalledWith("/clinic/admin/opd/days", expect.objectContaining({ action: "restore", restore: expect.objectContaining({ userId: "u3", unblock: true }) })));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Undone\. Put back /));
+  });
+  it("a restore whose follow-up step did not work says what is left to do", async () => {
+    setPlanMock({ restoreNote: true });
+    await render(withToast(<AdminOpdStudentScreen />));
+    await fireEvent.press((await screen.findAllByTestId(/^opd-day-\d{4}-\d{2}-\d{2}-(morning|evening)$/, {}, { timeout: 8000 }))[0]!);
+    await fireEvent.press(await screen.findByTestId("opd-day-remove"));
+    await fireEvent.press(await screen.findByTestId("opd-remove-go"));
+    await wf(() => expect(screen.getByTestId("toast-action")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("toast-action"));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("The day is back, but the block on that date could not be taken away. Remove it under dates away."));
   });
   it("why this day, history and the staff-only details", async () => {
     await render(<AdminOpdStudentScreen />);

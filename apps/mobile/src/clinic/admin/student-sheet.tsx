@@ -26,6 +26,7 @@ import {
 } from "../plan";
 import { boardCalls, useBoard, useOpdHistory, useOpdWeek, useWhy } from "../plan-api";
 import { BOARD_OFF } from "./board";
+import { StudentStretches } from "./away";
 import { ClinicLoaded, ClinicSectionsSkeleton, Pills } from "./kit";
 
 type Seat = W.ClinicOpdSeat;
@@ -88,8 +89,8 @@ export function undoOf(a: DayAction): DayAction | null {
     case "add":
       return { ...back, action: "remove", date: a.date, batch: a.batch, blockDate: false };
     case "remove":
-      // A date also blocked for the student would need the block lifted as well: not offered.
-      return a.blockDate ? null : { ...back, action: "add", date: a.date, batch: a.batch };
+      // A remove is put back exactly with the `undo` the server answers (see undoFor), never by adding the day again.
+      return null;
     case "move":
       return a.toDate
         ? {
@@ -106,6 +107,12 @@ export function undoOf(a: DayAction): DayAction | null {
   }
 }
 
+/** Undo for a change just made: a remove uses the exact restore the server answered (none means no Undo). */
+export function undoFor(a: DayAction, r: Pick<W.ClinicOpdDayActionResult, "undo">): DayAction | null {
+  if (a.action === "remove") return r.undo ? { action: "restore", userId: a.userId, date: a.date, batch: a.batch, restore: r.undo, reason: "Undo" } : null;
+  return undoOf(a);
+}
+
 export function doneLine(a: DayAction, name: string): string {
   const s = seatShort(a);
   switch (a.action) {
@@ -117,6 +124,8 @@ export function doneLine(a: DayAction, name: string): string {
       return `Added ${s} for ${name}.`;
     case "remove":
       return `Removed ${s} for ${name}.`;
+    case "restore":
+      return `Put back ${s} for ${name}.`;
     case "move":
       return `Moved ${name} to ${seatShort({ date: a.toDate ?? a.date, batch: a.toBatch ?? a.batch })}.`;
     default:
@@ -153,7 +162,13 @@ function useDayActions(b: Board, name: string) {
         });
         version.current = r.version;
         haptic.success();
-        const undo = opts.undoing ? null : undoOf(a);
+        // A restore whose follow-up step did not work: the day is back, and the server says what is left to do.
+        if (r.note) {
+          haptic.warn();
+          toast.show(r.note);
+          return;
+        }
+        const undo = opts.undoing ? null : undoFor(a, r);
         toast.show(
           opts.undoing ? `Undone. ${doneLine(a, name)}` : doneLine(a, name),
           undo
@@ -571,6 +586,7 @@ function SheetBody({ b, userId }: { b: Board; userId: string }) {
           <Quiet>{week.isPending ? "Loading their days…" : "No OPD days from today on."}</Quiet>
         )}
       </Group>
+      <StudentStretches b={b} row={row as BoardRow} canAct={canAct} />
       <Details key={`${row.priority}-${row.status}`} b={b} row={row} canAct={canAct} />
       <Group title="History" testID="opd-history">
         {items.length ? (
