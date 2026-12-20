@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { ApiFail } from "@/lib/app-api/respond";
 import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, makeR2Client } from "@/lib/media/r2";
 
 /**
@@ -89,3 +90,9 @@ export const r2PaperStore: PaperStore = {
     );
   },
 };
+
+/** The R2 store, or 503 with plain words when storage is not set up on this site. */
+export function paperStore(): PaperStore {
+  if (!process.env.R2_BUCKET_NAME || !process.env.CLOUDFLARE_ACCOUNT_ID) throw new ApiFail("unavailable", "Paper uploads are not set up on this site yet.");
+  return r2PaperStore;
+}

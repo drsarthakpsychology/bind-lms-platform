@@ -33,7 +33,7 @@ export async function GET(req: Request) {
 }
 
 /** The tasks that exist. Only these are recorded. */
-const TASKS = new Set(["keepalive", "prune-logs", "infra-snapshot", "alumni-transition", "release-scheduled", "clinic-reminders", "task-reminders", "start-reminders", "push-receipts", "send-reminders", "drain-email-queues", "apk-sync"]);
+const TASKS = new Set(["keepalive", "prune-logs", "infra-snapshot", "alumni-transition", "release-scheduled", "clinic-reminders", "task-reminders", "start-reminders", "push-receipts", "send-reminders", "drain-email-queues", "apk-sync", "opd-emails"]);
 
 async function runTask(task: string): Promise<NextResponse> {
   switch (task) {
@@ -185,6 +185,34 @@ async function runTask(task: string): Promise<NextResponse> {
       const [{ syncAndroidApk }, { r2ApkStore }] = await Promise.all([import("@/lib/app-download/android"), import("@/lib/app-download/r2-store")]);
       const report = await syncAndroidApk({ fetch: (url, init) => fetch(url, init), store: r2ApkStore });
       return cronResponse(task, { ...report });
+    }
+    case "opd-emails": {
+      // OPD case papers (hourly): "check your OPD schedule" emails where an admin
+      // switched them on (every few days after the set time, India time, once per
+      // student per period); case records caught up with the case logs; uploads
+      // never finished within a day removed. Each part in its own try. Quiet
+      // before the OPD planning database update.
+      const [{ clinicDb }, { runOpdEmails, realSend }, { catchUpRecords }, { sweepStuckUploads }, { r2PaperStore }] = await Promise.all([
+        import("@/lib/clinic/db"),
+        import("@/lib/clinic/papers/email-reminders"),
+        import("@/lib/clinic/papers/records"),
+        import("@/lib/clinic/papers/docs"),
+        import("@/lib/clinic/papers/storage"),
+      ]);
+      const db = clinicDb();
+      const now = Date.now();
+      const part = async <T,>(fn: () => Promise<T>) => {
+        try {
+          return await fn();
+        } catch (e) {
+          return { ok: false, error: e instanceof Error ? e.message : String(e) };
+        }
+      };
+      const emails = await part(() => runOpdEmails({ db, now, send: realSend(db) }));
+      const records = await part(() => catchUpRecords(db, null, now));
+      const uploads = await part(() => (process.env.R2_BUCKET_NAME ? sweepStuckUploads(db, r2PaperStore, now) : Promise.resolve({ abandoned: 0 })));
+      const errors = [emails, records, uploads].flatMap((r) => ("errors" in r && Array.isArray(r.errors) ? r.errors : "error" in r && typeof r.error === "string" ? [r.error] : []));
+      return cronResponse(task, { errors, emails, records, uploads });
     }
     default:
       return NextResponse.json({ error: "unknown task" }, { status: 400 });

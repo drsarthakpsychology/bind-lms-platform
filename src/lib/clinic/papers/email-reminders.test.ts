@@ -1,0 +1,128 @@
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => null }));
+
+import { makeTestDb } from "@/lib/app-api/test-db";
+import type { ComposeInput, PersonalReport } from "@/lib/email/personal";
+import type { PersonalTarget } from "@/lib/email/personal-plan";
+import { DEFAULT_BODY, getReminders, putReminders, runOpdEmails } from "./email-reminders";
+
+const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
+const ASHA = "11111111-1111-4111-8111-111111111111";
+const RAVI = "44444444-4444-4444-8444-444444444444";
+const MEERA = "55555555-5555-4555-8555-555555555555";
+const ADMIN = "22222222-2222-4222-8222-222222222222";
+/** Monday 16 Nov 2026, 18:30 in India. */
+const EVENING = Date.parse("2026-11-16T13:00:00Z");
+/** Same day, 17:00 in India. */
+const BEFORE_SIX = Date.parse("2026-11-16T11:30:00Z");
+
+function db(missing: string[] = [], enabled = true) {
+  return makeTestDb(
+    {
+      cohorts: [{ id: COHORT, name: "Cohort 2" }],
+      cohort_members: [ASHA, RAVI, MEERA].map((u) => ({ cohort_id: COHORT, user_id: u })),
+      profiles: [
+        { id: ASHA, name: "Asha", email: "asha@example.com" },
+        { id: RAVI, name: "Ravi", email: "ravi@example.com" },
+        { id: MEERA, name: "Meera", email: "meera@example.com" },
+        { id: ADMIN, name: "Owner", email: "owner@example.com", role: "admin" },
+      ],
+      clinic_opd_settings: [{ cohort_id: COHORT }],
+      clinic_opd_email_settings: [{ cohort_id: COHORT, enabled, every_days: 3, send_time: "18:00:00", audience: "active", subject: null, body: null, last_run_on: null, updated_by: ADMIN }],
+      clinic_opd_email_sends: [],
+      clinic_opd_students: [{ cohort_id: COHORT, user_id: MEERA, status: "finished_by_admin" }],
+      clinic_opd_assignments: [{ id: "a1", cohort_id: COHORT, user_id: ASHA, date: "2026-11-18", batch: "morning", state: "published" }],
+      clinic_case_records: [
+        // Asha: overdue paper. Ravi: paper approved. Meera: overdue but finished by the admin.
+        { id: "r1", cohort_id: COHORT, user_id: ASHA, completion: "completed", paper_due_on: "2026-11-15", case_date: "2026-11-13" },
+        { id: "r2", cohort_id: COHORT, user_id: RAVI, completion: "completed", paper_due_on: "2026-11-15", case_date: "2026-11-13" },
+        { id: "r3", cohort_id: COHORT, user_id: MEERA, completion: "completed", paper_due_on: "2026-11-15", case_date: "2026-11-13" },
+      ],
+      clinic_case_papers: [{ id: "p2", case_id: "r2", cohort_id: COHORT, user_id: RAVI, kind: "case", version: 1, status: "approved" }],
+    },
+    missing,
+    { clinic_opd_email_sends: [["cohort_id", "user_id", "period_key"]] },
+  );
+}
+
+function fakeSend() {
+  const calls: { targets: PersonalTarget[]; input: ComposeInput }[] = [];
+  const send = async (targets: PersonalTarget[], input: ComposeInput): Promise<PersonalReport> => {
+    calls.push({ targets, input });
+    return { error: null, sent: targets.map((t) => String(t.name)), queued: [], failed: [], noEmail: [], duplicates: 0, remainingToday: 90, queueFailed: false, byEmail: targets.map((t) => ({ email: String(t.email), outcome: "sent" as const })) };
+  };
+  return { send, calls };
+}
+
+describe("OPD reminder emails", () => {
+  it("sends only to students still doing OPD with papers to upload, after 6 pm, with plain words", async () => {
+    const d = db();
+    const s = fakeSend();
+    expect((await runOpdEmails({ db: d, now: BEFORE_SIX, send: s.send })).claimed).toBe(0);
+    const r = await runOpdEmails({ db: d, now: EVENING, send: s.send });
+    expect(r).toMatchObject({ claimed: 1, sent: 1, errors: [] });
+    expect(s.calls[0].targets.map((t) => t.email)).toEqual(["asha@example.com"]);
+    expect(s.calls[0].targets[0].vars).toMatchObject({ next_day: expect.stringMatching(/18 Nov, morning$/), link: expect.stringMatching(/\/opd$/) });
+    expect(s.calls[0].input.body).toBe(DEFAULT_BODY);
+    expect(s.calls[0].input.subject + s.calls[0].input.body).not.toMatch(/[\u2013\u2014]/);
+    expect(d.tables.clinic_opd_email_sends[0]).toMatchObject({ user_id: ASHA, status: "sent" });
+  });
+
+  it("never sends twice in a period, even when switched off and on again", async () => {
+    const d = db();
+    const s = fakeSend();
+    await runOpdEmails({ db: d, now: EVENING, send: s.send });
+    await runOpdEmails({ db: d, now: EVENING + 3_600_000, send: s.send });
+    (d.tables.clinic_opd_email_settings[0] as { enabled: boolean }).enabled = false;
+    await runOpdEmails({ db: d, now: EVENING + 2 * 3_600_000, send: s.send });
+    (d.tables.clinic_opd_email_settings[0] as { enabled: boolean }).enabled = true;
+    await runOpdEmails({ db: d, now: EVENING + 86_400_000, send: s.send });
+    expect(s.calls).toHaveLength(1);
+    // The next period (three days later) sends again.
+    await runOpdEmails({ db: d, now: EVENING + 3 * 86_400_000, send: s.send });
+    expect(s.calls).toHaveLength(2);
+  });
+
+  it("never sends when switched off", async () => {
+    const s = fakeSend();
+    const r = await runOpdEmails({ db: db([], false), now: EVENING, send: s.send });
+    expect(r.cohorts).toBe(0);
+    expect(s.calls).toHaveLength(0);
+  });
+
+  it("a bounced address is recorded as skipped, not sent", async () => {
+    const d = db();
+    const send = async (targets: PersonalTarget[]): Promise<PersonalReport> => ({ error: null, sent: [], queued: [], failed: [{ name: "Asha", reason: "Skipped: this address bounced." }], noEmail: [], duplicates: 0, remainingToday: 90, queueFailed: false, byEmail: targets.map((t) => ({ email: String(t.email), outcome: "failed" as const, reason: "Skipped: this address bounced." })) });
+    const r = await runOpdEmails({ db: d, now: EVENING, send });
+    expect(r.failed).toBe(1);
+    expect(d.tables.clinic_opd_email_sends[0]).toMatchObject({ status: "failed" });
+  });
+
+  it("does nothing before the SQL is pasted", async () => {
+    const s = fakeSend();
+    const r = await runOpdEmails({ db: db(["clinic_opd_email_settings"]), now: EVENING, send: s.send });
+    expect(r.note).toMatch(/not switched on/);
+    expect(s.calls).toHaveLength(0);
+    expect(await getReminders(db(["clinic_opd_email_settings"]), COHORT)).toMatchObject({ enabled: false, everyDays: 3, sendTime: "18:00" });
+  });
+});
+
+describe("reminder settings", () => {
+  it("the Super Admin saves them; dashes are taken out; a test goes to the admin only", async () => {
+    const d = db();
+    const s = fakeSend();
+    const r = await putReminders(d, { id: ADMIN, role: "admin" }, { cohortId: COHORT, enabled: true, everyDays: 4, body: "Hi {name} \u2014 check OPD", test: true }, EVENING, s.send);
+    expect(r).toMatchObject({ enabled: true, everyDays: 4, body: "Hi {name}, check OPD", test: { sent: true } });
+    expect(s.calls[0].targets.map((t) => t.email)).toEqual(["owner@example.com"]);
+  });
+
+  it("a View Admin without opd.settings cannot change them; before the SQL it answers 503", async () => {
+    const s = fakeSend();
+    const d = db();
+    d.tables.staff_permissions = [];
+    await expect(putReminders(d, { id: "99999999-9999-4999-8999-999999999999", role: "view_admin" }, { cohortId: COHORT, enabled: true }, EVENING, s.send)).rejects.toMatchObject({ code: "forbidden" });
+    await expect(putReminders(db(["clinic_opd_email_settings"]), { id: ADMIN, role: "admin" }, { cohortId: COHORT, enabled: true }, EVENING, s.send)).rejects.toMatchObject({ code: "unavailable" });
+  });
+});

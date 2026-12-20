@@ -112,6 +112,20 @@ export async function listMyCases(db: Db, userId: string, cohort: string | null,
   return { v: 1, cohortId: c.cohortId, maxBytes: rules.maxBytes, kinds: rules.kinds, cases: got?.cases ?? [] };
 }
 
+/** One student's cases for the admin (same shape as the student's own list). 503 before the SQL. */
+export async function studentCases(db: Db, cohortId: string, userId: string, now: number): Promise<ClinicMyOpdCases> {
+  const got = await casesOf(db, cohortId, userId, localDate(now));
+  if (!got) throw new ApiFail("unavailable", PAPERS_NOT_READY);
+  return { v: 1, cohortId, maxBytes: got.rules.maxBytes, kinds: got.rules.kinds, cases: got.cases };
+}
+
+/** One case for the admin, after a correction (a voided case is shown too). */
+export async function oneCase(db: Db, rec: CaseRecordRow, now: number): Promise<ClinicOpdCase> {
+  const rules = await paperRules(db, rec.cohort_id);
+  const papers = needStep((await db.from("clinic_case_papers").select("*").eq("case_id", rec.id)) as Res<CasePaperRow[]>, []);
+  return caseView(rec, papers, rules.kinds, localDate(now));
+}
+
 /* ----------------------------------------------------------- upload */
 
 async function ownCase(db: Db, userId: string, caseId: string): Promise<CaseRecordRow> {
@@ -282,6 +296,26 @@ export async function myPaperFile(db: Db, store: PaperStore, userId: string, pap
   const p = needStep((await db.from("clinic_case_papers").select("*").eq("id", paperId).eq("user_id", userId).maybeSingle()) as Res<CasePaperRow>, null as CasePaperRow | null);
   if (!p) throw new ApiFail("not_found", "That paper was not found.");
   return signedPaperLink(db, store, p, userId, download, now);
+}
+
+/**
+ * DELETE /clinic/opd/papers/:id: take back my own paper while nobody has opened it yet (status
+ * submitted), for a wrong file. The file is removed; the row stays as "abandoned" (history).
+ */
+export async function removeMyPaper(db: Db, store: PaperStore, userId: string, paperId: string, now: number): Promise<ClinicOpdCase> {
+  const p = needStep((await db.from("clinic_case_papers").select("*").eq("id", paperId).eq("user_id", userId).maybeSingle()) as Res<CasePaperRow>, null as CasePaperRow | null);
+  if (!p) throw new ApiFail("not_found", "That paper was not found.");
+  const rec = await ownCase(db, userId, p.case_id);
+  if (p.status === "submitted") {
+    await assertCohortOpen(db, p.cohort_id);
+    const upd = (await db.from("clinic_case_papers").update({ status: "abandoned", updated_at: new Date(now).toISOString() }).eq("id", p.id).eq("status", "submitted")) as Res<unknown>;
+    needStep(upd, null);
+    await store.remove(p.r2_key).catch(() => undefined);
+    await logEvent(db, { cohort_id: p.cohort_id, user_id: userId, entity: "paper", entity_id: p.id, action: "paper_removed", actor: userId, before: { status: "submitted", version: p.version } });
+  } else if (p.status !== "abandoned") {
+    throw new ApiFail("conflict", p.status === "uploading" ? "This upload is not finished." : "This paper is already being reviewed, so it cannot be removed.");
+  }
+  return oneCase(db, rec, now);
 }
 
 /* ----------------------------------------------------------- nightly */

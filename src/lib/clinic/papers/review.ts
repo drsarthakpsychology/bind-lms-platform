@@ -215,10 +215,14 @@ export async function reviewPaper(db: Db, who: Staff, paperId: string, body: z.i
     const n = decisionNotice(body.decision, p.kind, rec?.case_date ?? localDate(now), note);
     await notify({ userIds: [p.user_id], title: n.title, text: n.text, sentBy: who.id, link: "/opd" }).catch(() => 0);
   }
-  const names = await namesOf(db, [p.user_id, who.id]);
-  const after = { ...p, ...patch } as CasePaperRow;
+  return adminPaperView(db, { ...p, ...patch } as CasePaperRow, rec);
+}
+
+/** One paper as the admin list shows it. */
+export async function adminPaperView(db: Db, p: CasePaperRow, rec: CaseRecordRow | null): Promise<ClinicOpdAdminPaper> {
+  const names = await namesOf(db, [p.user_id, ...(p.reviewer_id ? [p.reviewer_id] : [])]);
   return {
-    ...toPaper(after),
+    ...toPaper(p),
     caseId: p.case_id,
     userId: p.user_id,
     name: names.get(p.user_id)?.name ?? null,
@@ -226,17 +230,17 @@ export async function reviewPaper(db: Db, who: Staff, paperId: string, body: z.i
     caseDate: rec?.case_date ?? "",
     caseSource: rec?.source ?? "opd",
     dueOn: rec?.paper_due_on ?? null,
-    reviewer: names.get(who.id)?.name ?? null,
+    reviewer: p.reviewer_id ? (names.get(p.reviewer_id)?.name ?? null) : null,
   };
 }
 
 /** POST /clinic/admin/opd/papers/:id/relink: the paper was put on the wrong case of the same student. */
-export async function relinkPaper(db: Db, who: Staff, paperId: string, body: z.infer<typeof relinkSchema>, now: number): Promise<{ paperId: string; caseId: string }> {
+export async function relinkPaper(db: Db, who: Staff, paperId: string, body: z.infer<typeof relinkSchema>, now: number): Promise<ClinicOpdAdminPaper> {
   const p = await loadPaper(db, paperId);
   await requireStaff(db, who, "opd.cases", p.cohort_id);
   await assertSandbox([p.cohort_id]);
   await assertCohortOpen(db, p.cohort_id);
-  if (p.case_id === body.caseId) return { paperId: p.id, caseId: p.case_id };
+  if (p.case_id === body.caseId) return adminPaperView(db, p, needStep((await db.from("clinic_case_records").select("*").eq("id", p.case_id).maybeSingle()) as Res<CaseRecordRow>, null as CaseRecordRow | null));
   const target = needStep((await db.from("clinic_case_records").select("*").eq("id", body.caseId).maybeSingle()) as Res<CaseRecordRow>, null as CaseRecordRow | null);
   if (!target || target.user_id !== p.user_id || target.cohort_id !== p.cohort_id || target.completion === "void") throw new ApiFail("not_found", "That case was not found for this student.");
   const there = needStep((await db.from("clinic_case_papers").select("*").eq("case_id", target.id).eq("kind", p.kind)) as Res<CasePaperRow[]>, []);
@@ -245,5 +249,5 @@ export async function relinkPaper(db: Db, who: Staff, paperId: string, body: z.i
   const at = new Date(now).toISOString();
   needStep(await db.from("clinic_case_papers").update({ case_id: target.id, version, due_on: target.paper_due_on ?? null, updated_at: at }).eq("id", p.id), null);
   await logEvent(db, { cohort_id: p.cohort_id, user_id: p.user_id, entity: "paper", entity_id: p.id, action: "paper_relinked", actor: who.id, before: { caseId: p.case_id, version: p.version }, after: { caseId: target.id, version }, reason: body.reason ?? null });
-  return { paperId: p.id, caseId: target.id };
+  return adminPaperView(db, { ...p, case_id: target.id, version, due_on: target.paper_due_on ?? null }, target);
 }
