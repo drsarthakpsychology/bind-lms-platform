@@ -220,8 +220,10 @@ function AddLectureSheet({ course, onClose }: { course: AdminLessonCourse | null
   }
   if (!course) return <Sheet open={false} onClose={onClose} />;
   const needsCohort = (cq.data?.cohorts.length ?? 0) > 0;
-  const cohortReady = !testing && !cq.isLoading && (!needsCohort || Boolean(shareWith));
+  // The video can go up straight away: who it is for only matters when it is saved.
+  const cohortReady = !testing;
   const save = async () => {
+    if (cq.isError) return setError("The cohorts did not load. Tap Try again above, then save.");
     if (needsCohort && !shareWith) return setError("Pick who this recording is for.");
     const p = lessonTitleProblem(title);
     if (p) return setError(p);
@@ -259,7 +261,11 @@ function AddLectureSheet({ course, onClose }: { course: AdminLessonCourse | null
         <Field label="Week" value={week} onChangeText={setWeek} keyboardType="number-pad" maxLength={3} testID="lecture-add-week" />
         <Field label="Notes under the video (optional)" value={notes} onChangeText={setNotes} area maxLength={5000} testID="lecture-add-notes" />
         {cq.data && needsCohort ? <CohortPick choices={cq.data} value={shareWith} onChange={setShareWith} /> : null}
-        {cq.isError ? <Notice tone="warn" testID="lecture-add-cohort-error">Could not load the cohorts. Pull down to refresh, then try again.</Notice> : null}
+        {cq.isError ? (
+          <Notice tone="warn" testID="lecture-add-cohort-error" action={<Button kind="text" label="Try again" onPress={() => void cq.refetch()} testID="lecture-add-cohort-retry" />}>
+            Could not load the cohorts. You can still pick the video now.
+          </Notice>
+        ) : null}
         {cohortReady ? (
           <LectureUploader
             courseId={course.id}
@@ -269,9 +275,7 @@ function AddLectureSheet({ course, onClose }: { course: AdminLessonCourse | null
               setTitle((t) => (t.trim() ? t : v.name.replace(/\.[a-z0-9]+$/i, "")));
             }}
           />
-        ) : cq.isLoading || testing ? null : (
-          <T v="small" tone="muted">Pick who the recording is for, then pick the video.</T>
-        )}
+        ) : null}
         {error ? <Notice tone="warn" testID="lecture-add-error">{error}</Notice> : null}
         <Button label="Save lecture" disabled={!key || testing} busy={busy === "lecture-add"} onPress={() => save()} testID="lecture-add-save" />
         <Button kind="text" full label="Close" onPress={onClose} />

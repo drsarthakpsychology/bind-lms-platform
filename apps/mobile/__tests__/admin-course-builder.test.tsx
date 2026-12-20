@@ -156,13 +156,13 @@ describe("course builder screen (Super Admin)", () => {
     await waitFor(() => expect(opsMock.state().lessons.find((c) => c.title === "Child psychology")!.lessons[0]).toMatchObject({ title: "Intro", status: "hidden", video: "getting-ready" }));
   });
 
-  it("a course with running cohorts asks who the recording is for before the upload, and keeps the typed title", async () => {
+  it("a course with running cohorts asks who the recording is for (the video can be picked straight away), and keeps the typed title", async () => {
     await render(<AdminLessonsScreen />);
     await fireEvent.press(await screen.findByTestId("lecture-add-course1"));
     expect(await screen.findByTestId("lecture-add-cohort")).toBeTruthy();
     expect(screen.getByText("All cohorts")).toBeTruthy();
-    // No upload before the choice.
-    expect(screen.queryByTestId("lecture-upload-pick")).toBeNull();
+    // The video can be picked straight away: the first step never waits on the cohort list.
+    expect(screen.getByTestId("lecture-upload-pick")).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId("lecture-add-title"), "Lecture 5: Psychosis");
     await fireEvent.press(screen.getByTestId("lecture-add-cohort-co3"));
     const pick = ImagePicker.launchImageLibraryAsync as jest.Mock;
@@ -172,6 +172,18 @@ describe("course builder screen (Super Admin)", () => {
     await fireEvent.press(screen.getByTestId("lecture-add-save"));
     await waitFor(() => expect(opsMock.state().lessons[0]!.lessons.some((l) => l.title === "Lecture 5: Psychosis")).toBe(true));
     expect(opsMock.state().lastShare).toBe("co3");
+  });
+
+  it("without a cohort picked, Save says what to do instead of failing", async () => {
+    await render(<AdminLessonsScreen />);
+    await fireEvent.press(await screen.findByTestId("lecture-add-course1"));
+    await fireEvent.changeText(screen.getByTestId("lecture-add-title"), "Lecture 6");
+    const pick = ImagePicker.launchImageLibraryAsync as jest.Mock;
+    pick.mockResolvedValueOnce({ canceled: false, assets: [{ uri: "file:///v.mp4", fileName: "raw.mp4", fileSize: 10 * MB, mimeType: "video/mp4" }] });
+    await fireEvent.press(await screen.findByTestId("lecture-upload-pick"));
+    expect(await screen.findByTestId("lecture-upload-done")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("lecture-add-save"));
+    expect(await screen.findByText("Pick who this recording is for.")).toBeTruthy();
   });
 
   it("in test mode it says so before the video is picked, and Turn off test mode opens the upload", async () => {
