@@ -196,8 +196,8 @@ export function checkPlan(input: EngineInput, out: EngineOutput): Violation[] {
   for (const x of inserts) insertsByUser.set(x.userId, [...(insertsByUser.get(x.userId) ?? []), x]);
   const users = new Set([...futureByUser.keys(), ...insertsByUser.keys()]);
 
-  /** A reason from the input alone why this day had to go, or null. */
-  const forcedReason = (s: EngineStudent, d: EngineDay, need: number): string | null => {
+  /** A reason from the input alone why this day had to go, or null. Seat cuts and second days on a date are shared out below. */
+  const baseReason = (s: EngineStudent, d: EngineDay, need: number): string | null => {
     if (s.status === "withdrawn" || s.status === "on_hold") return "status";
     if (need === 0) return "finished";
     if (!isUsable(d.date, d.batch)) return "closed";
@@ -207,29 +207,41 @@ export function checkPlan(input: EngineInput, out: EngineOutput): Violation[] {
     if ((futureByUser.get(s.userId) ?? []).some((o) => o.id !== d.id && o.date === d.date)) return "duplicate";
     if (d.date < s.startDate) return "before_start";
     if (s.shift !== "both" && s.shift !== d.batch) return "shift";
-    if ((before.get(sessKey(d.date, d.batch)) ?? 0) > usableSeats(d.date, d.batch)) return "seats_cut";
     return null;
   };
+  const needs = new Map<string, number>();
+  for (const s of input.students) if (plannable(s)) needs.set(s.userId, needOf(s, cohortPerVisit));
+  const base = new Map<string, string | null>();
+  for (const id of deleted) {
+    const d = byId.get(id)!;
+    const s = students.get(d.userId);
+    if (s && plannable(s)) base.set(id, baseReason(s, d, needs.get(d.userId)!));
+  }
+  /** Rows given a shared-out reason (a seat cut). */
+  const shared = new Map<string, string>();
+  const reasonOf = (id: string): string | null => base.get(id) ?? shared.get(id) ?? null;
 
-  for (const userId of [...users].sort()) {
+  /** Every rule about one student's removals and moves, given the reasons decided so far. */
+  const studentRules = (userId: string): Violation[] => {
+    const out: Violation[] = [];
     const s = students.get(userId);
     const mine = futureByUser.get(userId) ?? [];
     const dels = mine.filter((d) => deleted.has(d.id));
     const ins = insertsByUser.get(userId) ?? [];
-    const bad = (rule: string, text: string, d?: { date: string; batch: Shift }) => v.push({ rule, userId, date: d?.date, batch: d?.batch, text });
+    const bad = (rule: string, text: string, d?: { date: string; batch: Shift }) => out.push({ rule, userId, date: d?.date, batch: d?.batch, text });
     if (!s) {
       for (const d of dels) bad("removal", "A day of someone not on the student list was taken off.", d);
-      continue;
+      return out;
     }
     if (!plannable(s)) {
       if (dels.length) bad("cannot_plan", "A day of a student whose case numbers are missing or broken was taken off.");
-      continue;
+      return out;
     }
-    const need = needOf(s, cohortPerVisit);
+    const need = needs.get(userId)!;
     const forced: EngineDay[] = [];
     const voluntary: EngineDay[] = [];
     for (const d of dels) {
-      const why = forcedReason(s, d, need);
+      const why = reasonOf(d.id);
       if (d.date <= holdEnd && !(why && HOLD_OK.has(why))) bad("hold", `A day inside the hold window was taken off (${why ?? "no reason"}).`, d);
       (why ? forced : voluntary).push(d);
     }
@@ -263,6 +275,55 @@ export function checkPlan(input: EngineInput, out: EngineOutput): Violation[] {
       if (left.length || ins.length) bad("finished", "Needs no more visits but still has a day.");
     }
     if (ins.length > 0 && afterUnused > need) bad("surplus", `Given ${afterUnused} days for ${need} visits.`);
+    return out;
+  };
+
+  /**
+   * Shared reasons (seat cuts) go to at most `quota` removed rows of a pool.
+   * Every candidate starts with the reason; then, while a pool has more than
+   * its quota, the reason is taken back from the row where that does the least
+   * harm. So a fair plan is never refused because of the order rows were
+   * looked at, and an unfair one always is.
+   */
+  const pools: { cands: EngineDay[]; quota: number }[] = [];
+  const deletedBySession = new Map<string, EngineDay[]>();
+  for (const id of [...deleted].sort()) {
+    const d = byId.get(id)!;
+    deletedBySession.set(sessKey(d.date, d.batch), [...(deletedBySession.get(sessKey(d.date, d.batch)) ?? []), d]);
   }
+  // Seat cuts: on a session that was over its seats, only (people before minus seats) removals,
+  // less those with another reason, may count as cut for seats.
+  for (const [k, dels] of [...deletedBySession].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+    const [date, batch] = k.split("|") as [string, Shift];
+    const over = (before.get(k) ?? 0) - usableSeats(date, batch);
+    if (over <= 0) continue;
+    const explained = dels.filter((d) => base.get(d.id)).length;
+    const cands = dels.filter((d) => base.has(d.id) && !base.get(d.id));
+    pools.push({ cands, quota: Math.max(0, over - explained) });
+    for (const d of cands) shared.set(d.id, "seats_cut");
+  }
+  for (const pool of pools) {
+    const holding = [...pool.cands];
+    while (holding.length > pool.quota) {
+      let pick = 0;
+      let least = Number.POSITIVE_INFINITY;
+      for (let i = 0; i < holding.length; i++) {
+        const d = holding[i]!;
+        const withIt = studentRules(d.userId).length;
+        const reason = shared.get(d.id)!;
+        shared.delete(d.id);
+        const harm = studentRules(d.userId).length - withIt;
+        shared.set(d.id, reason);
+        if (harm < least) {
+          least = harm;
+          pick = i;
+        }
+      }
+      shared.delete(holding[pick]!.id);
+      holding.splice(pick, 1);
+    }
+  }
+
+  for (const userId of [...users].sort()) v.push(...studentRules(userId));
   return v;
 }

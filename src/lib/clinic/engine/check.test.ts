@@ -113,6 +113,24 @@ describe("checkPlan is an independent last gate", () => {
     expect(rulesOf(broken, fake(broken, [{ id: "x12", code: "released_done" }], []))).toEqual(["cannot_plan"]);
   });
 
+  it("counts only the extra people on an overfull session as cut for seats", () => {
+    // 2 seats, 3 people: one may be cut. Removing all three and moving them 10 to 12 days later is not allowed.
+    const over: EngineInput = {
+      ...base,
+      sessions: base.sessions.map((x) => (x.date === "2027-03-10" && x.batch === "morning" ? { ...x, seats: 2 } : x)),
+      students: [student("A", { required: 1 }), student("B", { required: 1 }), student("C", { required: 1 })],
+      current: [day("a", "A", "2027-03-10"), day("b", "B", "2027-03-10"), day("c", "C", "2027-03-10")],
+    };
+    const all = fake(over, [{ id: "a", code: "removed_seats_cut" }, { id: "b", code: "removed_seats_cut" }, { id: "c", code: "removed_seats_cut" }], [
+      { userId: "A", date: "2027-03-20" },
+      { userId: "B", date: "2027-03-21" },
+      { userId: "C", date: "2027-03-22" },
+    ]);
+    expect(checkPlan(over, all).filter((x) => x.rule === "later").map((x) => x.userId).length).toBe(2);
+    // Cutting just one, given a later day, is fine.
+    expect(checkPlan(over, fake(over, [{ id: "c", code: "removed_seats_cut" }], [{ userId: "C", date: "2027-03-22" }]))).toEqual([]);
+  });
+
   it("catches a write list that does not match the schedule", () => {
     const o = fake(base, [{ id: "x12", code: "released_surplus" }], []);
     expect(rulesOf(base, { ...o, apply: { deleteIds: [], inserts: [] } })).toContain("apply");
