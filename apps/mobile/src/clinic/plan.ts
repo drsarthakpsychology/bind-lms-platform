@@ -86,6 +86,8 @@ function readAvailability(v: unknown): W.ClinicOpdAvailability {
     openDates: days(r.openDates),
     // Stretches of days away: only when the server sends them (newer servers, after the update).
     ...(Array.isArray(r.ranges) ? { ranges: readRanges(r.ranges), maxRangeDays: Math.max(1, Math.round(num(r.maxRangeDays, 31))) } : {}),
+    // After the admin's "change choices until" date (newer servers).
+    ...(r.locked === true ? { locked: true } : {}),
   };
 }
 
@@ -150,6 +152,18 @@ export function readMyPlan(v: unknown): W.ClinicMyOpdPlan | null {
       .filter((x) => x.text)
       .slice(0, 10),
     availability: readAvailability(r.availability),
+    // Every published OPD day (newer servers): the whole schedule calendar.
+    ...(Array.isArray(r.schedule)
+      ? {
+          schedule: arr<Raw>(r.schedule)
+            .map((x) => {
+              const s = readSeat(x);
+              return s ? { date: s.date, batch: s.batch, done: bool(x.done) } : null;
+            })
+            .filter((x): x is { date: string; batch: W.ClinicBatch; done: boolean } => !!x)
+            .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)),
+        }
+      : {}),
   };
 }
 
@@ -256,6 +270,8 @@ export function readRules(v: unknown): W.ClinicOpdRules {
     startRules: arr<Raw>(r.startRules)
       .map((x) => ({ durationKey: oneOf(x.durationKey, DURATIONS, null), startDate: day(x.startDate) }))
       .filter((x): x is { durationKey: W.ClinicOpdDurationKey; startDate: string } => !!x.durationKey && !!x.startDate),
+    // Newer servers, after the choices lock database step.
+    ...("choicesLockOn" in r ? { choicesLockOn: day(r.choicesLockOn) } : {}),
     version: num(r.version),
   };
 }

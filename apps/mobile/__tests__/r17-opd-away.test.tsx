@@ -92,15 +92,15 @@ describe("Away for a week or more", () => {
     await fireEvent.press(screen.getByTestId("avail-range-sheet-save"));
   }
 
-  it("a week counts at once; more than 31 days waits for the admin; a waiting one can be taken back with Undo", async () => {
+  it("a stretch of any length counts at once (owner, 20 Dec 2026); one can be taken back with Undo", async () => {
     await render(withToast(<AvailabilityScreen />));
     await pick(from, addDays(from, 6));
     await wf(() => expect(screen.getByTestId("toast").props.children).toBe(`Saved: ${rangeLine({ from, to: addDays(from, 6) })}.`));
     await wf(() => expect(screen.getByText(RANGE_STATE.approved)).toBeTruthy());
-    const far = addDays(from, 20);
-    await pick(far, addDays(far, 39));
-    await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Sent to the admin: .*It counts once they approve\.$/));
-    await wf(() => expect(screen.getByText(RANGE_STATE.pending)).toBeTruthy());
+    const far = addDays(from, 10);
+    await pick(far, addDays(far, 22));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toBe(`Saved: ${rangeLine({ from: far, to: addDays(far, 22) })}.`));
+    await wf(() => expect(screen.getAllByText(RANGE_STATE.approved)).toHaveLength(2));
     const back = screen.getAllByTestId(/^avail-range-.+-back$/);
     await fireEvent.press(back[0]!);
     await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Taken back: /));
@@ -119,8 +119,8 @@ describe("Away for a week or more", () => {
   });
   it("Take back is sent once however fast it is pressed", async () => {
     await render(<AvailabilityScreen />);
-    await pick(addDays(from, 30), addDays(from, 75));
-    await wf(() => expect(screen.getByText(RANGE_STATE.pending)).toBeTruthy());
+    await pick(addDays(from, 10), addDays(from, 20));
+    await wf(() => expect(screen.getByText(RANGE_STATE.approved)).toBeTruthy());
     const del = jest.spyOn(api, "del");
     const back = screen.getAllByTestId(/^avail-range-.+-back$/)[0]!;
     await fireEvent.press(back);

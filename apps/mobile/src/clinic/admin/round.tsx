@@ -14,7 +14,7 @@ import { addDays, BATCH_NAME, dateLabel, parseClock, todayIST } from "../logic";
 import { adminRoundCalls, ADMIN_STATUS_WORD, changeAsk, changeDecisionLine, closeLine, dayMonth, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadsLiveLine, roomLines, suggestLine, timePrefLabel, useChangeQueue, useRoundAdmin, useRoundPreview, type ChangeRow } from "../rounds";
 import { WEEKDAY_SHORT } from "../teams";
 import { ClinicLoaded, MultiPills, Stepper } from "./kit";
-import { PreviewBody, useOneAction } from "./round-preview";
+import { PreviewBody, UndoBar, useOneAction } from "./round-preview";
 
 /**
  * OPD schedule for the admin (plan section B): 1 Preferences (open the round,
@@ -761,6 +761,8 @@ function Body({ v, last, setLast, start }: { v: W.ClinicRoundAdmin; last: LastIn
   const canWrite = v.canWrite && role.canWrite;
   const r = v.round;
   const [tab, setTab] = React.useState<Tab>(() => start ?? tabFor(r));
+  // One-tap Undo after publishing (a few minutes).
+  const [undo, setUndo] = React.useState<{ id: string; until: string } | null>(null);
   const pq = useRoundPreview(r && r.status !== "collecting" && r.status !== "cancelled" && r.status !== "published" ? r.id : null);
   const p = pq.data;
   // The newest published schedule: this round, or (while the next period collects answers) the last one published.
@@ -785,16 +787,19 @@ function Body({ v, last, setLast, start }: { v: W.ClinicRoundAdmin; last: LastIn
         ) : tab === "preview" ? (
           r && (r.status === "draft" || r.status === "closed" || r.status === "publishing") ? (
             <ClinicLoaded admin q={pq} what="the preview" skeleton={<RowsSkeleton rows={6} />}>
-              {(x) => <PreviewBody p={x} round={r} canWrite={canWrite} casesPerVisit={casesPerVisit} live={false} onPublished={() => setTab("published")} />}
+              {(x) => <PreviewBody p={x} round={r} canWrite={canWrite} casesPerVisit={casesPerVisit} live={false} onPublished={(u) => { if (u) setUndo({ id: r.id, until: u }); setTab("published"); }} />}
             </ClinicLoaded>
           ) : (
             <Quiet>{r?.status === "published" ? "This schedule is published. See Published." : "No schedule yet. Make it under Make."}</Quiet>
           )
         ) : tab === "published" ? (
           pub ? (
+            <>
+            {undo && canWrite && undo.id === pub.id ? <UndoBar roundId={undo.id} until={undo.until} onUndone={() => { setUndo(null); setTab("preview"); }} /> : null}
             <ClinicLoaded admin q={ppq} what="the published schedule" skeleton={<RowsSkeleton rows={6} />}>
               {(x) => <PreviewBody p={x} round={pub} canWrite={canWrite} casesPerVisit={casesPerVisit} live />}
             </ClinicLoaded>
+            </>
           ) : (
             <Quiet>Nothing is published yet.</Quiet>
           )

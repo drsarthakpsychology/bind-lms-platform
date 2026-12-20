@@ -67,6 +67,7 @@ export function AdminOpdHubScreen() {
       <Group title={`2 Choices · ${lines.choices}`}>
         <Panel rows>
           <Row title="Answers and closing date" icon={<IconDot icon={ClipboardList} />} onPress={() => sched("prefs")} testID="hub-answers" />
+          <Row title="Last day to change choices" meta="After it, only you can change them" icon={<IconDot icon={ClipboardList} />} onPress={() => go("/admin/clinic/rules")} testID="hub-lock" />
           <Row title="Students' choices" meta="Morning or evening, days away" icon={<IconDot icon={Users} />} onPress={() => go("/admin/clinic/board")} testID="hub-choices" />
         </Panel>
       </Group>

@@ -30,7 +30,8 @@ const fail = (status: number, code: string, message: string, details?: unknown):
 const NOT_READY = "Automatic OPD planning is not switched on yet. It starts once the OPD planning database update is run.";
 const HOURS: Record<B, { start: string; end: string }> = { morning: { start: "11:00", end: "14:00" }, evening: { start: "17:00", end: "20:00" } };
 const SEATS = 6;
-const MAX_DAYS = 31;
+// Owner, 20 Dec 2026: any number of days away without the admin (the server allows up to a year at once).
+const MAX_DAYS = 366;
 /** The longest run of days away (a stretch or single dates joined when they touch: the next day, or only a Sunday between). */
 function longestRun(dates: string[]): number {
   const ds = [...new Set(dates)].sort();

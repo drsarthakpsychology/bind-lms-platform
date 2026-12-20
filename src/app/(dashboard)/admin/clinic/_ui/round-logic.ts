@@ -215,6 +215,8 @@ export function publishAsk(o: { start: string; end: string; students: number; te
 /** What Publish did, in one line. */
 export function publishedLine(r: ClinicRoundPublishResult): string {
   if (r.already) return "This schedule was already published. Nobody was told again.";
+  // Held for Undo: students are told in a few minutes, unless you undo.
+  if (r.undoUntil) return r.notified === 0 ? "Published. Students are told in 5 minutes unless you undo." : "Published.";
   return r.notified ? `Published. ${plural(r.notified, "student", "students")} told.` : "Published. Nobody was told.";
 }
 

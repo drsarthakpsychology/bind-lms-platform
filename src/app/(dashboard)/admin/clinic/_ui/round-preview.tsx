@@ -57,6 +57,7 @@ export function RoundPreview({
   const router = useRouter();
   const [view, setView] = React.useState<"team" | "day">("team");
   const [ask, setAsk] = React.useState<null | "shuffle" | "discard" | "publish">(null);
+  const until = React.useRef<string | null>(null);
   const [tell, setTell] = React.useState(true);
   const { pending, msg, act } = useAct();
   const live = preview.status === "published";
@@ -158,10 +159,19 @@ export function RoundPreview({
               pending={pending !== null}
               onBack={() => setAsk(null)}
               onYes={() =>
-                void act("publish", () => actions.publish(preview.roundId, { notify: tell }), (d) => publishedLine(d), false).then((ok) => {
+                void act(
+                  "publish",
+                  () => actions.publish(preview.roundId, { notify: tell, holdNotices: true }),
+                  (d) => {
+                    until.current = d.undoUntil ?? null;
+                    return publishedLine(d);
+                  },
+                  false,
+                ).then((ok) => {
                   if (ok) {
                     setAsk(null);
-                    router.push(publishedHref);
+                    // One-tap Undo on the Published view for a few minutes.
+                    router.push(until.current ? `${publishedHref}&undo=${encodeURIComponent(until.current)}` : publishedHref);
                     router.refresh();
                   }
                 })

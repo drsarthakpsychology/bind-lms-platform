@@ -123,6 +123,8 @@ export type RoundParams = {
 /** The live state a publish replaced, so Undo can put it back. */
 export type UndoSnap = {
   held: true;
+  /** Published with "Tell students" off: nothing is sent after the Undo time either. */
+  quiet?: boolean;
   at: string;
   from: string;
   end: string;
@@ -1354,7 +1356,8 @@ export async function publishRound(db: Db, id: string, body: ClinicRoundPublishB
   await assertSandbox([r.cohort_id]);
   if (r.status === "published") {
     // Published, but the notices never went (a failure right after step 8): send them now, once.
-    const notified = !r.notified_at && r.plan ? await sendPublishNotices(db, r, r.plan, await ctxFor(db, r, now), actor, now) : 0;
+    // Held for Undo: the cron sends them once the Undo time is over.
+    const notified = !r.notified_at && r.plan && !r.undo?.held ? await sendPublishNotices(db, r, r.plan, await ctxFor(db, r, now), actor, now) : 0;
     return { published: 0, removed: 0, notified, teams: r.plan?.teams.length ?? 0, archived: 0, already: true };
   }
   await refuseInEngineMode(db, r.cohort_id);
@@ -1374,7 +1377,7 @@ export async function publishRound(db: Db, id: string, body: ClinicRoundPublishB
   const cohortId = r.cohort_id;
   // Undo (owner, 20 Dec 2026): what is live now is kept a few minutes and the notices wait.
   let snap: UndoSnap | null = null;
-  if (body.holdNotices === true && body.notify !== false && !r.notified_at) {
+  if (body.holdNotices === true && !r.notified_at) {
     const scope = new Set(ctx.input.students.map((x) => x.userId));
     const people = new Set(plan.people.map((p) => p.userId));
     const rows = (ctx.b.assignments as (AssignmentPlus & { state?: string })[]).filter((a) => scope.has(a.user_id) && a.date >= ctx.window.from && a.date <= ctx.window.end && (a.state ?? "published") === "published");
@@ -1384,6 +1387,7 @@ export async function publishRound(db: Db, id: string, body: ClinicRoundPublishB
     // A deep copy: what was read must not change with the writes that follow.
     snap = structuredClone({
       held: true as const,
+      quiet: body.notify === false,
       at: iso(now),
       from: ctx.window.from,
       end: ctx.window.end,
@@ -1463,7 +1467,8 @@ export async function publishRound(db: Db, id: string, body: ClinicRoundPublishB
   must(await db.from("clinic_opd_settings").upsert(settingsPatch, { onConflict: "cohort_id" }), null);
   // 8. Published, with the team rows written into the plan. No notices asked: marked as done, so a later press sends none.
   const finalPlan: RoundPlan = { ...plan, teams: plan.teams.map((t) => ({ ...t, teamId: rowByKey.get(t.key) ?? t.teamId })) };
-  const quiet = body.notify === false && !r.notified_at;
+  // Held for Undo, quiet or not: notified_at stays empty until the Undo time is over.
+  const quiet = body.notify === false && !r.notified_at && !snap;
   // Held for Undo: notified_at stays empty; the clinic cron sends them once the Undo time is over.
   must(await db.from("clinic_opd_rounds").update({ status: "published", plan: finalPlan, published_at: iso(now), published_by: actor, updated_at: iso(now), ...(quiet ? { notified_at: iso(now) } : {}) }).eq("id", r.id), null);
   // 9. One notice per student, once.
@@ -1521,7 +1526,8 @@ export async function sendHeldNotices(db: Db, now: number): Promise<number> {
   let sent = 0;
   for (const r of must(res, [] as RoundRow[])) {
     if (!r.undo?.held || !r.plan || !r.published_at || now - Date.parse(r.published_at) < UNDO_MS) continue;
-    sent += await sendPublishNotices(db, r, r.plan, await ctxFor(db, r, now), r.published_by, now);
+    if (r.undo.quiet) must(await db.from("clinic_opd_rounds").update({ notified_at: iso(now) }).eq("id", r.id).is("notified_at", null), null);
+    else sent += await sendPublishNotices(db, r, r.plan, await ctxFor(db, r, now), r.published_by, now);
     must(await db.from("clinic_opd_rounds").update({ undo: null }).eq("id", r.id), null);
   }
   return sent;

@@ -22,6 +22,7 @@ import {
 import { opdRules, opdSaveRules } from "@/lib/clinic/engine/actions";
 import { AdminPage, Empty, link } from "../../_v2/kit";
 import { ChoicesLock } from "../_ui/choices-lock";
+import { UndoPublish } from "../_ui/undo-publish";
 import { OpdSteps } from "../_ui/opd-steps";
 import type { OpdPlace } from "../_ui/opd-steps-logic";
 import { ClinicLoadError } from "../_ui/load-error";
@@ -48,7 +49,7 @@ const previewActions: PreviewActions = { edit: editRoundPreview, make: makeRound
  * schedule, checks the preview, publishes, and decides change requests.
  * Nothing goes live before Publish. View-only admins see every step, no buttons.
  */
-export default async function OpdSchedulePage({ searchParams }: { searchParams: Promise<{ cohort?: string; view?: string; status?: string }> }) {
+export default async function OpdSchedulePage({ searchParams }: { searchParams: Promise<{ cohort?: string; view?: string; status?: string; undo?: string }> }) {
   const sp = await searchParams;
   const { canWrite, cohort } = await clinicAdmin(Promise.resolve(sp));
   const ov = await loadOverview(cohort);
@@ -82,6 +83,7 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
       {view === "leads" ? <RoundLeads key={(r?.leadIds ?? []).join()} data={a} patch={patchRound} canWrite={write} /> : null}
       {view === "make" ? <RoundMake data={a} make={makeRound} canWrite={write} previewHref={href("preview")} /> : null}
       {view === "preview" ? <PreviewBody a={a} canWrite={write} publishedHref={href("published")} /> : null}
+      {view === "published" && write && sp.undo && r?.status === "published" ? <UndoPublish roundId={r.id} until={sp.undo} patch={patchRound} previewHref={href("preview")} /> : null}
       {view === "published" ? <PublishedBody a={a} canWrite={write} /> : null}
       {view === "requests" ? <RequestsBody cohortId={cohortId} status={sp.status === "all" ? "all" : "pending"} waiting={waiting} canWrite={write} href={href} /> : null}
     </AdminPage>

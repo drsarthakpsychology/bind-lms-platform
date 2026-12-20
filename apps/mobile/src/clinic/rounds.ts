@@ -285,7 +285,7 @@ export function readPreview(v: unknown): W.ClinicRoundPreview {
 
 export function readPublish(v: unknown): W.ClinicRoundPublishResult {
   const d = obj(v);
-  return { published: num(d.published), removed: num(d.removed), notified: num(d.notified), teams: num(d.teams), archived: num(d.archived), already: bool(d.already) };
+  return { published: num(d.published), removed: num(d.removed), notified: num(d.notified), teams: num(d.teams), archived: num(d.archived), already: bool(d.already), ...(typeof d.undoUntil === "string" ? { undoUntil: d.undoUntil } : {}) };
 }
 
 export type ChangeRow = W.ClinicDayRequestQueue["requests"][number] & { kind: "weekday" | W.ClinicChangeKind; fromDate: string | null; toBatch: W.ClinicBatch | null; replacements: W.ClinicMakeupOption[] };

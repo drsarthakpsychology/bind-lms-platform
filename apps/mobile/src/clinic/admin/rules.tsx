@@ -163,6 +163,39 @@ function StartRules({ b, canAct }: { b: Board; canAct: boolean }) {
   );
 }
 
+/** "Students can change choices until" (owner, 20 Dec 2026): after it students see their choices read only. */
+function ChoicesLock({ b, canAct }: { b: Board; canAct: boolean }) {
+  const was = b.rules.choicesLockOn ?? "";
+  const [on, setOn] = React.useState(was);
+  const { busy, run } = useSave();
+  if (!("choicesLockOn" in b.rules)) return null;
+  const save = async (v: string | null) => {
+    const r = await run("lock", () => boardCalls.saveRules({ cohortId: b.cohortId, choicesLockOn: v }));
+    if (r) toast.show(v ? `Saved. Students can change choices until ${dateLabel(v)}.` : "Saved. Students can change choices any time.");
+  };
+  return (
+    <Group title="Students can change choices until" testID="rules-lock">
+      <Panel style={{ gap: space[3] }}>
+        <T v="small" tone="muted">
+          {"After this day students see their choices but cannot change them. You still can."}
+        </T>
+        {canAct ? (
+          <>
+            <DateField label="Last day" value={on} onChange={setOn} optional="No last day" testID="rules-lock-date" />
+            {on !== was ? (
+              <View style={{ alignItems: "flex-start" }}>
+                <Button small full={false} kind="quiet" label="Save last day" busy={busy === "lock"} onPress={() => void save(on || null)} testID="rules-lock-save" />
+              </View>
+            ) : null}
+          </>
+        ) : (
+          <Row title="Last day" trailing={was ? dateLabel(was) : "None"} testID="rules-lock-view" />
+        )}
+      </Panel>
+    </Group>
+  );
+}
+
 function RulesBody({ b }: { b: Board }) {
   const { canWrite: superAdmin } = useAdminRole();
   const canAct = superAdmin && b.canWrite && !b.readOnly;
@@ -171,6 +204,7 @@ function RulesBody({ b }: { b: Board }) {
       {canAct ? null : <Notice testID="rules-readonly">{b.readOnly ? "This batch has ended, so it is view only. Reopen the batch to change anything." : READ_ONLY}</Notice>}
       <RulesForm key={JSON.stringify(rulesDraft(b.rules))} b={b} canAct={canAct} />
       <StartRules key={JSON.stringify(b.rules.startRules)} b={b} canAct={canAct} />
+      <ChoicesLock key={b.rules.choicesLockOn ?? "none"} b={b} canAct={canAct} />
       {canAct ? <OpdListGroup b={b} /> : null}
     </View>
   );

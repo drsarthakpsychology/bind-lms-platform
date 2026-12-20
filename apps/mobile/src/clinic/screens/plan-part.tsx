@@ -10,6 +10,7 @@ import { space, useTheme } from "@/theme";
 import { todayIST } from "../logic";
 import { PLAN_WORDS } from "../plan";
 import { Line, StoneList } from "../ui";
+import { WholeSchedule } from "../whole-schedule";
 
 /** The calm line every adaptive OPD screen shows before the server has the plan. */
 export const NOT_SET_UP = { title: "OPD planning is not set up yet", body: "Your OPD days, availability and case papers show here once VIBHA switches it on." };
@@ -96,6 +97,7 @@ export function PlanPart({ plan, testID = "opd-plan" }: { plan: W.ClinicMyOpdPla
           )}
         </View>
       </Stone>
+      {plan.schedule?.length ? <WholeSchedule days={plan.schedule} today={today} testID={`${testID}-whole`} /> : null}
       {plan.updates.length ? (
         <View style={{ gap: space[2] }}>
           <Label action={plan.updates.length > 3 && !all ? <Button kind="text" full={false} small label="Show all" onPress={() => setAll(true)} testID={`${testID}-all-changes`} /> : undefined}>{PLAN_WORDS.changes}</Label>
