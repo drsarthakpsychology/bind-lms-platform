@@ -9,6 +9,7 @@ import type { ClinicOpdEmailReminders, ClinicOpdEmailRemindersBody } from "@/lib
 import { cn } from "@/lib/utils";
 import { Block, Field, Notice, btn, control } from "../../_v2/kit";
 import { failText, type EmailActions } from "./board-actions";
+import { whenText } from "./board-logic";
 
 /**
  * "Check your OPD schedule" emails for one cohort: on or off (saves on the
@@ -27,6 +28,11 @@ export function previewText(text: string, link: string): string {
 /** Fields written in the text that the email cannot fill. */
 export function badFields(text: string): string[] {
   return [...new Set([...text.matchAll(/\{\s*([a-zA-Z_]+)\s*\}/g)].map((m) => m[1]!.toLowerCase()).filter((k) => !(EMAIL_FIELDS as readonly string[]).includes(k)))];
+}
+
+/** The toast after switching emails on: when the first one really goes, from the server's rule. */
+export function onLine(nextSendAt: string | null): string {
+  return nextSendAt ? `Reminder emails on. The first goes ${whenText(nextSendAt, "")} India time.` : "Reminder emails on.";
 }
 
 const AUDIENCE: { id: ClinicOpdEmailReminders["audience"]; label: string }[] = [
@@ -57,7 +63,7 @@ export function BoardEmails({ data, write, actions, link }: { data: ClinicOpdEma
       return void toast.error(failText(r));
     }
     if (undo) toast(next ? "Reminder emails are on again." : "Reminder emails are off again.");
-    else toast.success(next ? `Reminder emails on. The first goes at ${time} India time.` : "Reminder emails off.", { duration: 8000, action: { label: "Undo", onClick: () => void toggle(!next, true) } });
+    else toast.success(next ? onLine(r.data.nextSendAt ?? null) : "Reminder emails off.", { duration: 8000, action: { label: "Undo", onClick: () => void toggle(!next, true) } });
     router.refresh();
   }
 
@@ -109,7 +115,7 @@ export function BoardEmails({ data, write, actions, link }: { data: ClinicOpdEma
           <span className="min-w-0">
             <span className="block type-small font-semibold">Send reminder emails</span>
             <span className="block type-caption text-muted-foreground">
-              {on ? `On. ${data.lastRunOn ? `Last sent ${dayShort(data.lastRunOn)}.` : "Not sent yet."}` : "Off. Nothing is sent."}
+              {on ? `On. ${data.lastRunOn ? `Last sent ${dayShort(data.lastRunOn)}. ` : ""}${data.nextSendAt ? `Next: ${whenText(data.nextSendAt, "")} India time.` : ""}` : "Off. Nothing is sent."}
             </span>
           </span>
           <input type="checkbox" role="switch" checked={on} disabled={!write || busy !== null} onChange={(e) => void toggle(e.target.checked)} className="size-5 shrink-0 accent-[var(--link)]" />

@@ -6,7 +6,7 @@ vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => null })
 import { makeTestDb } from "@/lib/app-api/test-db";
 import type { ComposeInput, PersonalReport } from "@/lib/email/personal";
 import type { PersonalTarget } from "@/lib/email/personal-plan";
-import { DEFAULT_BODY, periodDueAt, periodToRun, switchedOnAt, composeReminder, getReminders, papersLine, putReminders, runOpdEmails, type ComposeFn } from "./email-reminders";
+import { DEFAULT_BODY, nextSendAt, periodDueAt, periodToRun, switchedOnAt, composeReminder, getReminders, papersLine, putReminders, runOpdEmails, type ComposeFn } from "./email-reminders";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
 const ASHA = "11111111-1111-4111-8111-111111111111";
@@ -275,6 +275,27 @@ describe("switching emails on", () => {
     expect(row.enabled_at).toBeUndefined();
     expect(switchedOnAt(row)).toBe(MORNING);
     await runOpdEmails({ db: d, now: MORNING + 60_000, send: s.send });
+    expect(s.calls).toHaveLength(0);
+  });
+});
+
+describe("the current period follows the same switch on rule", () => {
+  // Wednesday 18 Nov 2026 (first day of period 107, every 3 days). Due 18:00 India time.
+  const SEVEN_PM = Date.parse("2026-11-18T13:30:00Z");
+  it("switched on after today's send time: nothing now; the first email at the next period", async () => {
+    expect(periodToRun(SEVEN_PM, 3, "18:00", SEVEN_PM - 60_000)).toBeNull();
+    expect(periodToRun(SEVEN_PM, 3, "18:00", periodDueAt(107, 3, "18:00") - 1)).toBe(107);
+    expect(new Date(nextSendAt(SEVEN_PM, 3, "18:00", SEVEN_PM)!).toISOString()).toBe(new Date(periodDueAt(108, 3, "18:00")).toISOString());
+    // Switched on in the morning: today at 18:00.
+    const morning = Date.parse("2026-11-18T04:30:00Z");
+    expect(nextSendAt(morning, 3, "18:00", morning)).toBe(periodDueAt(107, 3, "18:00"));
+    expect(nextSendAt(morning, 3, "18:00", morning, false)).toBeNull();
+
+    const d = db([], false);
+    const s = fakeSend();
+    const r = await putReminders(d, { id: ADMIN, role: "admin" }, { cohortId: COHORT, enabled: true }, SEVEN_PM, s.send);
+    expect(r.nextSendAt).toBe(new Date(periodDueAt(108, 3, "18:00")).toISOString());
+    await runOpdEmails({ db: d, now: SEVEN_PM + 60_000, send: s.send });
     expect(s.calls).toHaveLength(0);
   });
 });

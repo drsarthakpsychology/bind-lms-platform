@@ -145,9 +145,12 @@ export const remindersSchema = z
   .strict();
 
 /** GET /clinic/admin/opd/email-reminders?cohort= (defaults, switched off, before the SQL). */
-export async function getReminders(db: Db, cohortId: string): Promise<ClinicOpdEmailReminders> {
+export async function getReminders(db: Db, cohortId: string, now: number = Date.now()): Promise<ClinicOpdEmailReminders> {
   const r = soft((await db.from("clinic_opd_email_settings").select("*").eq("cohort_id", cohortId).maybeSingle()) as Res<SettingsRow>, null as SettingsRow | null);
-  return r ? toView(r) : defaults(cohortId);
+  if (!r) return defaults(cohortId);
+  const v = toView(r);
+  const next = nextSendAt(now, v.everyDays, v.sendTime, switchedOnAt(r), v.enabled);
+  return { ...v, nextSendAt: next === null ? null : new Date(next).toISOString() };
 }
 
 export type ComposeFn = (t: PersonalTarget & { email: string }) => { subject: string; text: string; html: string };
@@ -184,7 +187,7 @@ export async function putReminders(db: Db, who: Staff, body: z.infer<typeof remi
   // The "papers" choice needs 2026_12_20_opd_papers_extra.sql (the older rule allows only active and all).
   if (saved0.error?.code === "23514" && row.audience === "papers") throw new ApiFail("unavailable", "Sending only to students with papers needing attention starts once the OPD papers database update is run.");
   needStep(saved0, null);
-  const saved = await getReminders(db, body.cohortId);
+  const saved = await getReminders(db, body.cohortId, now);
   if (!body.test) return saved;
   const me = (await db.from("profiles").select("id, name, email").eq("id", who.id).maybeSingle()) as Res<{ id: string; name: string | null; email: string | null }>;
   if (!me.data?.email) return { ...saved, test: { sent: false, reason: "Your account has no email address." } };
@@ -249,10 +252,26 @@ export function periodToRun(now: number, everyDays: number, sendTime: string, en
   const t = localTime(now);
   if (t < "06:00" || t >= "23:00") return null;
   const p = periodKey(localDate(now), everyDays);
-  if (now >= periodDueAt(p, everyDays, sendTime)) return p;
+  // The same rule for every period: only one that fell due after emails were switched on.
+  const after = (q: number) => enabledAt === null || periodDueAt(q, everyDays, sendTime) > enabledAt;
+  if (now >= periodDueAt(p, everyDays, sendTime)) return after(p) ? p : null;
   if (p <= 0) return null;
-  if (enabledAt !== null && periodDueAt(p - 1, everyDays, sendTime) <= enabledAt) return null;
-  return p - 1;
+  return after(p - 1) ? p - 1 : null;
+}
+
+/**
+ * When the next reminder email goes out: the first period due after both now and the moment emails
+ * were switched on (the rule periodToRun follows). Null when switched off.
+ */
+export function nextSendAt(now: number, everyDays: number, sendTime: string, enabledAt: number | null, enabled = true): number | null {
+  if (!enabled) return null;
+  const from = Math.max(now, enabledAt ?? now);
+  const p = periodKey(localDate(from), everyDays);
+  for (let q = Math.max(0, p - 1); q <= p + 3; q++) {
+    const due = periodDueAt(q, everyDays, sendTime);
+    if (due > from) return due;
+  }
+  return null;
 }
 
 /** The cron task "opd-emails" (hourly is enough): sends what is due, once per student per period. */

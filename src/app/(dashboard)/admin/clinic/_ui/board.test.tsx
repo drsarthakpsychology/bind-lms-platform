@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ClinicOpdBoard, ClinicOpdBoardRow, ClinicOpdRules } from "@/lib/app-api/contract";
 import type { BoardActions } from "./board-actions";
-import { BoardEmails, badFields, previewText } from "./board-emails";
+import { BoardEmails, badFields, onLine, previewText } from "./board-emails";
 import { BOARD_CHIPS, cannotFinish, mondayOfDate, needsAttention, parseDates, plannerLine, rowState, seatsText, weekGrid } from "./board-logic";
 import { BoardSettings } from "./board-settings";
 import { changedFields } from "./board-student";
@@ -299,5 +299,11 @@ describe("planner settings and emails", () => {
     expect(save).toHaveBeenCalledWith(expect.objectContaining({ cohortId: "c1", sendTime: "19:00", test: true }));
     await act(async () => fireEvent.click(screen.getByRole("switch")));
     expect(save).toHaveBeenLastCalledWith({ cohortId: "c1", enabled: true });
+  });
+
+  it("switching emails on says when the first one really goes (the server's next send time)", () => {
+    // 2026-12-23 12:30 UTC is Wed 23 Dec, 6 pm in India.
+    expect(onLine("2026-12-23T12:30:00.000Z")).toBe("Reminder emails on. The first goes Wed 23 Dec, 6 pm India time.");
+    expect(onLine(null)).toBe("Reminder emails on.");
   });
 });

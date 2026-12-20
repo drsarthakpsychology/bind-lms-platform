@@ -2854,9 +2854,11 @@ export type ClinicOpdEmailReminders = {
   subject: string;
   body: string;
   lastRunOn: string | null;
+  /** When the next reminder email goes out (ISO), null when switched off. Absent on older servers. */
+  nextSendAt?: string | null;
 };
 /** PUT body: any of the fields; `test: true` sends one to me only. */
-export type ClinicOpdEmailRemindersBody = Partial<Omit<ClinicOpdEmailReminders, "cohortId" | "lastRunOn">> & { cohortId: string; test?: boolean };
+export type ClinicOpdEmailRemindersBody = Partial<Omit<ClinicOpdEmailReminders, "cohortId" | "lastRunOn" | "nextSendAt">> & { cohortId: string; test?: boolean };
 /** GET /clinic/admin/opd/papers/remove-old?cohort= (Super Admin): papers that may be removed (cohort completed more than 3 years ago). */
 export type ClinicOpdOldPapers = {
   cohortId: string;
