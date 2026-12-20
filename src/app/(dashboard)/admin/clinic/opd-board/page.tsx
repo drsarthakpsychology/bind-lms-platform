@@ -7,13 +7,16 @@ import { pickCohort, COHORT_COOKIE } from "@/lib/admin/cohort-cookie";
 import { appUrl } from "@/lib/app-url";
 import { isSuperAdmin, requireAdmin } from "@/lib/auth/guards";
 import {
+  opdAddAwayRange,
   opdApplyRun,
   opdBoard,
   opdDayAction,
   opdDiscardRun,
   opdHistory,
+  opdPatchAwayRange,
   opdPatchStudent,
   opdPlanNow,
+  opdRemoveAwayRange,
   opdSaveRules,
   opdSaveStartRules,
   opdWhy,
@@ -107,6 +110,9 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
             history: opdHistory,
             detail: opdStudentDetail,
             addOffline: opdAddOfflineCases,
+            addRange: opdAddAwayRange,
+            patchRange: opdPatchAwayRange,
+            removeRange: opdRemoveAwayRange,
           }}
         />
       ) : null}

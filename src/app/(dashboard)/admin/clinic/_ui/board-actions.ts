@@ -5,6 +5,9 @@
  */
 import type {
   ApiErrorCode,
+  ClinicOpdAdminAwayRangeBody,
+  ClinicOpdAdminAwayRangePatch,
+  ClinicOpdAdminAwayRangeResult,
   ClinicMyOpdCases,
   ClinicOpdAdminPaper,
   ClinicOpdAdminPapers,
@@ -40,6 +43,10 @@ export type BoardActions = {
   history: (cohortId: string, q: { userId?: string | null; cursor?: string | null }) => Promise<ActionRes<ClinicOpdHistory>>;
   detail: (cohortId: string, userId: string) => Promise<ActionRes<OpdStudentDetail>>;
   addOffline: (body: ClinicOpdOfflineCasesBody) => Promise<ActionRes<{ cohortId: string; userId: string; ids: string[] }>>;
+  /** Stretches of days away (optional: older pages and tests leave them out). */
+  addRange?: (body: ClinicOpdAdminAwayRangeBody) => Promise<ActionRes<ClinicOpdAdminAwayRangeResult>>;
+  patchRange?: (rangeId: string, body: ClinicOpdAdminAwayRangePatch) => Promise<ActionRes<ClinicOpdAdminAwayRangeResult>>;
+  removeRange?: (rangeId: string, cohortId: string) => Promise<ActionRes<ClinicOpdAdminAwayRangeResult>>;
 };
 
 export type SettingsActions = {

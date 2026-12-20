@@ -83,7 +83,7 @@ export type OpdStudentStaffRow = {
 export type OpdMemberRow = { user_id: string; added_at: string; batch?: Shift | null };
 
 /** clinic_opd_away */
-export type OpdAwayRow = { user_id: string; date: string; kind: "away" | "blocked" };
+export type OpdAwayRow = { user_id: string; date: string; kind: "away" | "blocked"; /** From an approved stretch of days away (not a row of its own). */ range?: true };
 
 /** clinic_case_quotas base and the sum of clinic_case_extras. */
 export type OpdQuotaRow = { user_id: string; base: number | null; extras: number };

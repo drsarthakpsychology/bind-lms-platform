@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { chipClass, chipRow, fieldClass, labelClass, primaryButton } from "@/components/ds/parts";
-import type { ClinicOpdAvailability, ClinicOpdAvailabilityBody, ClinicOpdDurationKey, ClinicOpdShift } from "@/lib/app-api/contract";
+import type { ClinicOpdAvailability, ClinicOpdAvailabilityBody, ClinicOpdAwayRange, ClinicOpdDurationKey, ClinicOpdShift } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
 import { WEEKDAYS_SHORT, dayShort, weekdayOf } from "./format";
 import type { Res } from "./result";
@@ -61,7 +61,12 @@ function mondayKey(d: string): string {
   return new Date(t).toISOString().slice(0, 10);
 }
 
-export function AvailabilityForm({ a, save, onSaved }: { a: ClinicOpdAvailability; save: (body: ClinicOpdAvailabilityBody) => Promise<Res<unknown>>; onSaved?: () => void }) {
+export type StretchActions = {
+  add: (body: { from: string; to: string; reason?: string }) => Promise<Res<{ range: ClinicOpdAwayRange | null }>>;
+  remove: (rangeId: string) => Promise<Res<unknown>>;
+};
+
+export function AvailabilityForm({ a, save, onSaved, stretch }: { a: ClinicOpdAvailability; save: (body: ClinicOpdAvailabilityBody) => Promise<Res<unknown>>; onSaved?: () => void; /** A week or a month away in one go. */ stretch?: StretchActions }) {
   const router = useRouter();
   const id = React.useId();
   const [duration, setDuration] = React.useState<ClinicOpdDurationKey | null>(a.durationKey);
@@ -145,9 +150,11 @@ export function AvailabilityForm({ a, save, onSaved }: { a: ClinicOpdAvailabilit
           </p>
         ) : null}
 
+        {a.canEdit && stretch ? <AwayStretches a={a} actions={stretch} /> : null}
+
         {a.canEdit && months.length ? (
           <fieldset className="flex min-w-0 flex-col gap-3">
-            <legend className={cn(labelClass, "mb-1")}>Dates you cannot come</legend>
+            <legend className={cn(labelClass, "mb-1")}>{stretch ? "Single dates you cannot come" : "Dates you cannot come"}</legend>
             <p className="type-small text-muted-foreground">OPD runs Monday to Saturday. Tap any date you are away.</p>
             {months.map((m) => (
               <div key={m.key} className="flex min-w-0 flex-col gap-1">
@@ -198,5 +205,96 @@ export function AvailabilityForm({ a, save, onSaved }: { a: ClinicOpdAvailabilit
         ) : null}
       </form>
     </section>
+  );
+}
+
+/** "Mon 4 Jan to Sun 31 Jan (28 days)" */
+export function stretchText(r: { from: string; to: string; days: number }): string {
+  return r.from === r.to ? dayShort(r.from) : `${dayShort(r.from)} to ${dayShort(r.to)} (${r.days} days)`;
+}
+
+const daysIn = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000) + 1;
+
+/**
+ * Away for a week or a month: a first and a last day in one go. Up to the most a student may set
+ * (31 days) is used at once; longer waits for the admin. Each stretch shows as one line.
+ */
+function AwayStretches({ a, actions }: { a: ClinicOpdAvailability; actions: StretchActions }) {
+  const router = useRouter();
+  const id = React.useId();
+  const max = a.maxRangeDays ?? 31;
+  const [from, setFrom] = React.useState("");
+  const [to, setTo] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
+  const days = from && to && to >= from ? daysIn(from, to) : 0;
+
+  async function add() {
+    if (!from || !to) return setMsg({ ok: false, text: "Pick your first and last day away." });
+    if (to < from) return setMsg({ ok: false, text: "The last day is before the first day. Swap them." });
+    if (from < a.editableFrom) return setMsg({ ok: false, text: `Days before ${dayShort(a.editableFrom)} cannot be changed now. Start on that day or later, or ask the admin.` });
+    if (a.ranges === undefined && days > max) return setMsg({ ok: false, text: `Pick up to ${max} days for now, or ask the admin.` });
+    setBusy(true);
+    setMsg(null);
+    const r = await actions.add({ from, to });
+    setBusy(false);
+    if (!r.ok) return setMsg({ ok: false, text: r.error || "Could not save. Check your connection and try again." });
+    const waits = r.data.range?.status === "pending";
+    setMsg({ ok: true, text: waits ? `Saved. More than ${max} days needs the admin's OK. It shows below until then.` : `Saved. No OPD days from ${dayShort(from)} to ${dayShort(to)}.` });
+    setFrom("");
+    setTo("");
+    router.refresh();
+  }
+
+  async function remove(r: ClinicOpdAwayRange) {
+    setBusy(true);
+    const res = await actions.remove(r.id);
+    setBusy(false);
+    if (!res.ok) return setMsg({ ok: false, text: res.error || "Could not remove it. Try again." });
+    setMsg({ ok: true, text: "Removed." });
+    router.refresh();
+  }
+
+  const ranges = (a.ranges ?? []).filter((r) => r.status !== "declined" || r.to >= a.editableFrom);
+  return (
+    <fieldset className="flex min-w-0 flex-col gap-2">
+      <legend className={cn(labelClass, "mb-1")}>Away for a week or more</legend>
+      <p className="type-small text-muted-foreground">Pick your first and last day away. Up to {max} days is saved at once. Longer needs the admin&apos;s OK.</p>
+      <div className="flex min-w-0 flex-wrap items-end gap-3">
+        <label className="flex min-w-0 flex-col gap-1.5">
+          <span className="type-small">First day</span>
+          <input id={`${id}-f`} type="date" min={a.editableFrom} value={from} onChange={(e) => setFrom(e.target.value)} className={cn(fieldClass, "w-48")} />
+        </label>
+        <label className="flex min-w-0 flex-col gap-1.5">
+          <span className="type-small">Last day</span>
+          <input id={`${id}-t`} type="date" min={from || a.editableFrom} value={to} onChange={(e) => setTo(e.target.value)} className={cn(fieldClass, "w-48")} />
+        </label>
+        <button type="button" className={cn(chipClass(false), "min-h-12")} disabled={busy} onClick={() => void add()}>
+          {busy ? "Saving" : days ? `Save ${days} ${days === 1 ? "day" : "days"}` : "Save these days"}
+        </button>
+      </div>
+      {msg ? (
+        <p role={msg.ok ? "status" : "alert"} className={cn("type-small", msg.ok ? "text-status-success-fg" : "text-status-alert-fg")}>
+          {msg.text}
+        </p>
+      ) : null}
+      {ranges.length ? (
+        <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
+          {ranges.map((r) => (
+            <li key={r.id} className="flex min-h-12 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 type-small">
+              <span className="min-w-0">
+                <span className="font-semibold">{stretchText(r)}</span>
+                {r.status === "pending" ? <span className="block text-status-pending-fg">Waiting for the admin&apos;s OK</span> : r.status === "declined" ? <span className="block text-status-alert-fg">Not approved. Ask the admin.</span> : r.byAdmin ? <span className="block text-muted-foreground">Set by the admin</span> : null}
+              </span>
+              {r.status === "pending" || (r.status === "approved" && r.from >= a.editableFrom) ? (
+                <button type="button" className={cn(chipClass(false), "min-w-11")} disabled={busy} onClick={() => void remove(r)}>
+                  Remove
+                </button>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </fieldset>
   );
 }

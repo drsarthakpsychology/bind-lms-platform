@@ -1,6 +1,9 @@
 import "server-only";
 import { ApiFail } from "@/lib/app-api/respond";
 import type {
+  ClinicOpdAdminAwayRangeBody,
+  ClinicOpdAdminAwayRangePatch,
+  ClinicOpdAdminAwayRangeResult,
   ClinicOpdBoard,
   ClinicOpdDayActionBody,
   ClinicOpdDayActionResult,
@@ -21,6 +24,7 @@ import { boardRowOf, opdBoard, type BoardQuery } from "./board";
 import { cohortCompleted, completedText, opdSettingsRaw, OPD_NOT_READY, modeOf, readyOpd, softOpd } from "./guard";
 import { opdHistory, recordEvent, whyDay } from "./history";
 import { sendScheduleNotices } from "./notify";
+import { adminAddRange, adminPatchRange, adminRemoveRange } from "./away-ranges";
 import { applyProposal, discardProposal, runPlanner, runView, type PlanDeps, type RunOutcome, type RunRow } from "./run";
 import { getRules, patchStudent, saveRules, saveStartRules } from "./students";
 
@@ -177,4 +181,27 @@ export async function completeCohort(db: Db, who: Who, cohortId: string, body: {
   if (!rows[0]) throw new ApiFail("conflict", body.complete ? "This cohort is already completed." : "This cohort is not completed, so there is nothing to reopen.");
   await recordEvent(db, { cohort_id: cohortId, entity: "cohort", action: body.complete ? "completed" : "reopened", actor: who.id, reason: body.reason ?? null });
   return { id: rows[0].id, status: rows[0].status, completedAt: rows[0].completed_at };
+}
+
+/* ------------------------------------------------ stretches of days away */
+
+/** Add a stretch for a student (an admin override; any length). */
+export async function addAwayRange(db: Db, who: Who, body: ClinicOpdAdminAwayRangeBody, now: number): Promise<ClinicOpdAdminAwayRangeResult> {
+  await writeCohort(db, body.cohortId);
+  await writable(db, who, body.cohortId);
+  return adminAddRange(db, who!.id, body, now);
+}
+
+/** Change, approve or decline a stretch. */
+export async function patchAwayRange(db: Db, who: Who, id: string, body: ClinicOpdAdminAwayRangePatch, now: number): Promise<ClinicOpdAdminAwayRangeResult> {
+  await writeCohort(db, body.cohortId);
+  await writable(db, who, body.cohortId);
+  return adminPatchRange(db, who!.id, id, body, now);
+}
+
+/** Remove a stretch; answers it so it can be put back. */
+export async function removeAwayRange(db: Db, who: Who, id: string, cohortId: string, now: number): Promise<ClinicOpdAdminAwayRangeResult> {
+  await writeCohort(db, cohortId);
+  await writable(db, who, cohortId);
+  return adminRemoveRange(db, who!.id, id, cohortId, now);
 }

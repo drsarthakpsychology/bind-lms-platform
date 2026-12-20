@@ -27,6 +27,7 @@ import { requireAdmin } from "@/lib/auth/guards";
 import type { Profile } from "@/lib/auth/session";
 import { clinicDb } from "@/lib/clinic/db";
 import { OPD_NOT_READY } from "@/lib/clinic/engine/guard";
+import { rangeView, readRanges } from "@/lib/clinic/engine/away-ranges";
 import { loadCohort } from "@/lib/clinic/engine/load";
 import { oldPapers, removeOldPapers, studentCases } from "@/lib/clinic/papers/docs";
 import { getReminders, putReminders, realSend, remindersSchema } from "@/lib/clinic/papers/email-reminders";
@@ -108,10 +109,12 @@ export async function opdStudentDetail(cohortId: unknown, userId: unknown): Prom
     const b = loaded.bundle;
     const logged = new Map(b.logs.filter((l) => l.user_id === uid).map((l) => [l.assignment_id, l]));
     const prof = b.profiles.find((p) => p.user_id === uid) ?? null;
+    const ranges = await readRanges(clinicDb(), cid, uid).catch(() => null);
     const staff = b.staff.find((p) => p.user_id === uid) ?? null;
     const today = loaded.input.today;
     return {
       userId: uid,
+      ...(ranges ? { ranges: ranges.map(rangeView) } : {}),
       days: loaded.assignments
         .filter((a) => a.user_id === uid)
         .map((a) => {
@@ -128,7 +131,8 @@ export async function opdStudentDetail(cohortId: unknown, userId: unknown): Prom
           };
         })
         .sort((x, y) => `${x.date}|${x.batch}`.localeCompare(`${y.date}|${y.batch}`)),
-      away: b.away.filter((a) => a.user_id === uid && a.kind === "away" && a.date >= today).map((a) => a.date).sort(),
+      // Single dates only: dates from a stretch are shown as the stretch.
+      away: b.away.filter((a) => a.user_id === uid && a.kind === "away" && !a.range && a.date >= today).map((a) => a.date).sort(),
       blocked: b.away.filter((a) => a.user_id === uid && a.kind === "blocked" && a.date >= today).map((a) => a.date).sort(),
       priority: staff?.priority ?? "normal",
       note: staff?.note ?? null,

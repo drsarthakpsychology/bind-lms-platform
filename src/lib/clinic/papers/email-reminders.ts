@@ -95,7 +95,7 @@ type SettingsRow = {
   last_run_on: string | null;
   updated_by: string | null;
   updated_at?: string | null;
-  /** When emails were last switched on (2026_12_20_opd_papers_extra.sql). Missing before it is pasted. */
+  /** When emails were last switched on (2026_12_20_opd_followups.sql). Missing before it is pasted. */
   enabled_at?: string | null;
 };
 
@@ -180,7 +180,7 @@ export async function putReminders(db: Db, who: Staff, body: z.infer<typeof remi
   if (enabled && !cur.enabled) row.enabled_at = row.updated_at;
   let saved0 = (await db.from("clinic_opd_email_settings").upsert(row, { onConflict: "cohort_id" })) as Res<unknown>;
   if (saved0.error && "enabled_at" in row && missingColumn(saved0.error, "enabled_at")) {
-    // Before 2026_12_20_opd_papers_extra.sql: updated_at (set just now) stands in for enabled_at.
+    // Before 2026_12_20_opd_followups.sql: updated_at (set just now) stands in for enabled_at.
     delete row.enabled_at;
     saved0 = (await db.from("clinic_opd_email_settings").upsert(row, { onConflict: "cohort_id" })) as Res<unknown>;
   }

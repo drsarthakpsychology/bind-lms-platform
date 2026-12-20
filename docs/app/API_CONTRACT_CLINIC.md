@@ -221,8 +221,8 @@ Student routes (planned):
 
 | Method | Path | Body / query | Answer |
 | --- | --- | --- | --- |
-| GET | `/clinic/opd` | `?cohort=` | `ClinicMyOpd & ClinicMyOpdPlanFields` (`plan` added; `quota.done` now also counts offline cases) |
-| GET | `/clinic/today` | `?cohort=` | adds `ClinicTodayOpdPlanFields.opdPlan` |
+| GET | `/clinic/opd` | `?cohort=` | `ClinicMyOpd & ClinicMyOpdPlanFields` (`plan` added when it can be read, left out otherwise; `quota.done` now also counts offline cases) |
+| GET | `/clinic/today` | `?cohort=` | adds `ClinicTodayOpdPlanFields.opdPlan` (left out when there is no plan) |
 | PUT | `/clinic/opd/availability` | `ClinicOpdAvailabilityBody` | `ClinicMyOpd & ClinicMyOpdPlanFields` |
 | POST | `/clinic/opd/logs` | `ClinicCaseLogBody` (the stated count) | `ClinicVisit & ClinicVisitPlanFields` |
 | GET | `/clinic/opd/cases` | `?cohort=` | `ClinicMyOpdCases` |
@@ -230,12 +230,16 @@ Student routes (planned):
 | POST | `/clinic/opd/papers/:id/done` | | `ClinicOpdPaperDone` |
 | GET | `/clinic/opd/papers/:id/file` | | `ClinicOpdFileLink` |
 | DELETE | `/clinic/opd/papers/:id` | (only while submitted) | `ClinicOpdCase` |
+| POST | `/clinic/opd/away-ranges` | `ClinicOpdAwayRangeBody` (a first and last day, both included, from `availability.editableFrom` on) | `ClinicOpdAwayRangeResult`: up to `availability.maxRangeDays` (31) calendar days is `approved` and used by the planner at once; longer is `pending` until an admin approves. Before 2026_12_20_opd_followups.sql: up to 31 days is saved as single dates away and `range` is null; longer answers 503. |
+| DELETE | `/clinic/opd/away-ranges/:id` | (a pending stretch, or an approved one that starts on or after `editableFrom`; otherwise 409 "Ask the admin") | `ClinicOpdAwayRangeResult` (`range` null) |
+
+My stretches come back in `plan.availability.ranges` (newest first) with `maxRangeDays`. Show each as one line ("Mon 4 Jan to Wed 10 Feb, 38 days"), with "Waiting for the admin's OK" for `pending` and "Not approved" for `declined`. `availability.away` stays the single dates only.
 
 Admin routes (planned; reads any admin, writes the Super Admin or a View Admin with the matching permission; a completed cohort is view only):
 
 | Method | Path | Body / query | Answer |
 | --- | --- | --- | --- |
-| GET | `/clinic/admin/opd/board` | `?cohort=&list=&q=&sort=` | `ClinicOpdBoard` |
+| GET | `/clinic/admin/opd/board` | `?cohort=&list=&q=&sort=` | `ClinicOpdBoard` (adds `awayRequests`: stretches waiting for approval, with the student's name; rows add `staffNote`, admins only) |
 | PATCH | `/clinic/admin/opd/engine` | `ClinicOpdRulesBody` | `ClinicOpdRules` |
 | PUT | `/clinic/admin/opd/start-rules` | `ClinicOpdStartRulesBody` | `ClinicOpdRules` |
 | POST | `/clinic/admin/opd/engine/run` | `ClinicOpdRunBody` | `ClinicOpdRun` |
@@ -251,7 +255,12 @@ Admin routes (planned; reads any admin, writes the Super Admin or a View Admin w
 | POST | `/clinic/admin/opd/papers/:id/review` | `ClinicOpdPaperReviewBody` | `ClinicOpdAdminPaper` |
 | GET | `/clinic/admin/opd/papers/:id/file` | `?download=1` | `ClinicOpdFileLink` |
 | POST | `/clinic/admin/opd/papers/:id/relink` | `ClinicOpdPaperRelinkBody` | `ClinicOpdAdminPaper` |
-| GET, PUT | `/clinic/admin/opd/email-reminders` | `?cohort=` / `ClinicOpdEmailRemindersBody` | `ClinicOpdEmailReminders` |
+| GET, PUT | `/clinic/admin/opd/email-reminders` | `?cohort=` / `ClinicOpdEmailRemindersBody` | `ClinicOpdEmailReminders` (adds `nextSendAt`: when the next email really goes; a period that fell due before emails were switched on is never sent) |
+| POST | `/clinic/admin/opd/away-ranges` | `ClinicOpdAdminAwayRangeBody` (any length; `approved` unless `status` is given). Also the Undo of a remove: send the removed stretch back. | `ClinicOpdAdminAwayRangeResult` |
+| PATCH | `/clinic/admin/opd/away-ranges/:id` | `ClinicOpdAdminAwayRangePatch` (new dates, or `status` approved / declined / pending; Undo of an approve is `status: "pending"`) | `ClinicOpdAdminAwayRangeResult` |
+| DELETE | `/clinic/admin/opd/away-ranges/:id` | `?cohort=` | `ClinicOpdAdminAwayRangeResult` (the removed stretch, to put back) |
 | PATCH | `/admin/cohorts/:id` | `CohortCompleteBody` | the cohort |
+
+Stretches of days away (`clinic_opd_away_ranges`, 2026_12_20_opd_followups.sql): the planner keeps a student off every Monday to Saturday date of an `approved` stretch, like a single date away; `pending` and `declined` are not used. Admin changes and removals are overrides and mark the cohort for re-planning. The student panel on the board lists a student's stretches to change or remove (admin detail: `ranges`).
 
 When the planner runs: weekly at the cohort's day and time; "Plan again now"; and, with `auto_topups`, straight after a student finishes and on the first cron tick after a missed day. Approved leave, a cancelled session, fewer seats, a holiday, on hold or withdrawn, and every admin edit mark the cohort for re-planning. A run whose input hash equals the last applied one is `noop`. Every plan goes through `checkPlan` first: any broken rule means `refused`, nothing is written, and the admin is told with the broken rules (student, date, rule).

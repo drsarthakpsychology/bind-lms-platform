@@ -2520,6 +2520,21 @@ export type ClinicOpdPlanDay = {
 /** A change to my days, newest first. `text` is ready to show (no dashes). */
 export type ClinicOpdUpdate = { id: string; at: string; text: string; was?: ClinicOpdSeat | null; now?: ClinicOpdSeat | null };
 
+/** A stretch of OPD days away, from and to both included (a week, a month). */
+export type ClinicOpdAwayRangeStatus = "approved" | "pending" | "declined";
+export type ClinicOpdAwayRange = {
+  id: string;
+  from: string;
+  to: string;
+  /** Calendar days in it, both ends included. */
+  days: number;
+  /** approved: the planner keeps the student off these dates. pending: waits for an admin (longer than the most a student may set). declined: not used. */
+  status: ClinicOpdAwayRangeStatus;
+  reason: string | null;
+  /** Set or changed by an admin. */
+  byAdmin: boolean;
+  createdAt: string;
+};
 /** My availability form. */
 export type ClinicOpdAvailability = {
   shift: ClinicOpdShift | null;
@@ -2537,6 +2552,10 @@ export type ClinicOpdAvailability = {
   editableFrom: string;
   /** Every OPD date that can be marked (Monday to Saturday with OPD). */
   openDates: string[];
+  /** My stretches of days away (newest first). Absent on older servers and before the update. */
+  ranges?: ClinicOpdAwayRange[];
+  /** The longest stretch I can set without the admin (31). */
+  maxRangeDays?: number;
 };
 
 /** GET /clinic/opd: the new plan block. */
@@ -2560,6 +2579,16 @@ export type ClinicMyOpdPlanFields = { plan?: ClinicMyOpdPlan | null };
 export type ClinicTodayOpdPlanFields = {
   opdPlan?: { status: ClinicOpdPlanStatus; next: (ClinicOpdSeat & { start: string; end: string }) | null; casesDone: number; casesRequired: number; papersDue: number } | null;
 };
+/** POST /clinic/opd/away-ranges: a stretch of days I cannot come. Up to maxRangeDays is used at once; longer waits for the admin. */
+export type ClinicOpdAwayRangeBody = { cohortId?: string; from: string; to: string; reason?: string };
+/** POST and DELETE /clinic/opd/away-ranges answer: the stretch (null when saved as single dates before the update) and my plan card. */
+export type ClinicOpdAwayRangeResult = { range: ClinicOpdAwayRange | null; plan: ClinicMyOpdPlan };
+/** POST /clinic/admin/opd/away-ranges: add a stretch for a student (any length; approved unless a status is given). */
+export type ClinicOpdAdminAwayRangeBody = { cohortId: string; userId: string; from: string; to: string; status?: ClinicOpdAwayRangeStatus; reason?: string };
+/** PATCH /clinic/admin/opd/away-ranges/:id: change the dates or approve / decline. */
+export type ClinicOpdAdminAwayRangePatch = { cohortId: string; from?: string; to?: string; status?: ClinicOpdAwayRangeStatus; reason?: string | null };
+/** The admin answers (DELETE answers the stretch that was removed, to put it back with POST). */
+export type ClinicOpdAdminAwayRangeResult = { range: ClinicOpdAwayRange & { userId: string } };
 /** PUT /clinic/opd/availability: answers ClinicMyOpd & ClinicMyOpdPlanFields. shift and duration only while canEditDetails. */
 export type ClinicOpdAvailabilityBody = {
   cohortId?: string;
@@ -2700,6 +2729,8 @@ export type ClinicOpdBoard = {
   proposal: (ClinicOpdRun & { changes: { userId: string; name: string | null; text: string }[] }) | null;
   /** Marked for re-planning, and why. */
   dirty: { since: string; reasons: string[] } | null;
+  /** Stretches of days away waiting for approval. Absent on older servers and before the update. */
+  awayRequests?: (ClinicOpdAwayRange & { userId: string; name: string | null })[];
 };
 /** PATCH /clinic/admin/opd/students/:userId (any of these, plus a reason). */
 export type ClinicOpdStudentPatch = {

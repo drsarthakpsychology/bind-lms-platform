@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest";
 
 import type { ClinicMyOpdCases, ClinicMyOpdPlan, ClinicOpdCase } from "@/lib/app-api/contract";
-import { AvailabilityForm, monthsOf } from "./availability-form";
+import { AvailabilityForm, monthsOf, stretchText } from "./availability-form";
 import { CasePapers, canUpload, newId, stateText } from "./case-papers";
 import { OpdHomeCard, OpdPlanCard, TENTATIVE, casesText, homeCardOf, papersLine, statusLine } from "./opd-plan-card";
 import { NOT_PDF, checkPdf, startsLikePdf, uploadPaper } from "./paper-upload";
@@ -191,5 +191,48 @@ describe("upload ids", () => {
     } finally {
       Object.defineProperty(crypto, "randomUUID", { value: real, configurable: true });
     }
+  });
+});
+
+describe("away for a week or more", () => {
+  const ranges = [
+    { id: "r1", from: "2027-01-04", to: "2027-02-10", days: 38, status: "pending" as const, reason: null, byAdmin: false, createdAt: "" },
+    { id: "r2", from: "2026-12-28", to: "2027-01-02", days: 6, status: "approved" as const, reason: null, byAdmin: true, createdAt: "" },
+  ];
+  it("saves a first and last day in one go; a long stretch says it waits for the admin; each shows as one line", async () => {
+    expect(stretchText(ranges[0])).toBe("Mon 4 Jan to Wed 10 Feb (38 days)");
+    const add = vi.fn(async () => ({ ok: true as const, data: { range: ranges[0] } }));
+    const remove = vi.fn(async () => ({ ok: true as const, data: null }));
+    const { container } = render(<AvailabilityForm a={{ ...plan().availability, ranges, maxRangeDays: 31 }} save={vi.fn()} stretch={{ add, remove }} />);
+    expect(screen.getByText("Mon 4 Jan to Wed 10 Feb (38 days)")).toBeTruthy();
+    expect(screen.getByText("Waiting for the admin's OK")).toBeTruthy();
+    expect(screen.getByText("Set by the admin")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("First day"), { target: { value: "2027-01-04" } });
+    fireEvent.change(screen.getByLabelText("Last day"), { target: { value: "2027-02-10" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save 38 days" })));
+    expect(add).toHaveBeenCalledWith({ from: "2027-01-04", to: "2027-02-10" });
+    expect(screen.getByRole("status").textContent).toMatch(/needs the admin's OK/);
+    await act(async () => fireEvent.click(screen.getAllByRole("button", { name: "Remove" })[0]));
+    expect(remove).toHaveBeenCalledWith("r1");
+    expect(container.textContent).not.toMatch(DASH);
+  });
+
+  it("a reversed or too early stretch says what to do and sends nothing", async () => {
+    const add = vi.fn();
+    render(<AvailabilityForm a={plan().availability} save={vi.fn()} stretch={{ add, remove: vi.fn() }} />);
+    fireEvent.change(screen.getByLabelText("First day"), { target: { value: "2026-12-30" } });
+    fireEvent.change(screen.getByLabelText("Last day"), { target: { value: "2026-12-24" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save these days" })));
+    expect(screen.getByRole("alert").textContent).toBe("The last day is before the first day. Swap them.");
+    fireEvent.change(screen.getByLabelText("First day"), { target: { value: "2026-12-21" } });
+    fireEvent.change(screen.getByLabelText("Last day"), { target: { value: "2026-12-24" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: /Save 4 days/ })));
+    expect(screen.getByRole("alert").textContent).toMatch(/cannot be changed now/);
+    // Before the update (no ranges yet): more than 31 days is not sent.
+    fireEvent.change(screen.getByLabelText("First day"), { target: { value: "2026-12-22" } });
+    fireEvent.change(screen.getByLabelText("Last day"), { target: { value: "2027-02-22" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: /Save 63 days/ })));
+    expect(screen.getByRole("alert").textContent).toBe("Pick up to 31 days for now, or ask the admin.");
+    expect(add).not.toHaveBeenCalled();
   });
 });

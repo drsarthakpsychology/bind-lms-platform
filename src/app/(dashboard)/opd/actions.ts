@@ -14,7 +14,7 @@ import { ApiFail, MESSAGE } from "@/lib/app-api/respond";
 import { requireSession } from "@/lib/auth/guards";
 import type { Profile } from "@/lib/auth/session";
 import { clinicDb } from "@/lib/clinic/db";
-import { myOpdPlanCard, saveMyOpdAvailability } from "@/lib/clinic/engine/actions";
+import { myOpdPlanCard, removeMyOpdAwayRange, saveMyOpdAvailability, saveMyOpdAwayRange } from "@/lib/clinic/engine/actions";
 import { finishUpload, listMyCases, myPaperFile, removeMyPaper, startUpload, uploadSchema } from "@/lib/clinic/papers/docs";
 import { paperStore } from "@/lib/clinic/papers/storage";
 import { idOrNull, isUuid } from "@/lib/clinic/schemas";
@@ -89,4 +89,14 @@ export async function myOpdPlan() {
 /** Save my availability (the action refreshes the OPD page and Home itself). */
 export async function saveMyAvailability(body: unknown) {
   return saveMyOpdAvailability(body);
+}
+
+/** A stretch of days away (up to 31 days at once; longer waits for the admin). Refreshes itself. */
+export async function saveMyAwayStretch(body: unknown) {
+  return saveMyOpdAwayRange(body);
+}
+
+/** Take back my stretch while it waits or before it starts. */
+export async function removeMyAwayStretch(rangeId: unknown) {
+  return removeMyOpdAwayRange(rangeId);
 }

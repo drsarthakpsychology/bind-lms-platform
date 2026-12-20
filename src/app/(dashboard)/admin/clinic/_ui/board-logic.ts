@@ -4,6 +4,7 @@
  * tests share one source. India time throughout (dates are YYYY-MM-DD).
  */
 import type {
+  ClinicOpdAwayRange,
   ClinicBatch,
   ClinicOpdBoard,
   ClinicOpdBoardRow,
@@ -231,6 +232,8 @@ export type OpdStudentDay = {
 export type OpdStudentDetail = {
   userId: string;
   days: OpdStudentDay[];
+  /** Stretches of days away (absent before the update). */
+  ranges?: ClinicOpdAwayRange[];
   away: string[];
   blocked: string[];
   priority: ClinicOpdPriority;
@@ -288,4 +291,14 @@ export function parseDates(text: string): { dates: string[]; bad: string[] } {
 /** The OPD weekday name of a date: "Sunday" has no OPD. */
 export function isSunday(date: string): boolean {
   return weekdayOf(date) === 0;
+}
+
+/** "Mon 4 Jan to Sun 31 Jan, 28 days" */
+export function rangeText(r: { from: string; to: string; days: number }): string {
+  return r.from === r.to ? `${dayShort(r.from)}, 1 day` : `${dayShort(r.from)} to ${dayShort(r.to)}, ${r.days} days`;
+}
+
+/** The status of a stretch in a few words ("" when it is in use). */
+export function rangeStatusText(status: ClinicOpdAwayRange["status"]): string {
+  return status === "pending" ? "Waiting for approval" : status === "declined" ? "Declined" : "";
 }

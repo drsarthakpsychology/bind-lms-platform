@@ -1,4 +1,5 @@
 import "server-only";
+import { approvedDates, readRanges } from "./away-ranges";
 import { chunk, cohortStudents, fetchAll, must, namesOf, type Db } from "../data";
 import { buildEngineInput, type OpdAssignmentRow, type OpdAwayRow, type OpdBundle, type OpdCancelledRow, type OpdCaseLogRow, type OpdCaseRecordRow, type OpdEventRow, type OpdMemberRow, type OpdQuotaRow, type OpdSettingsRow, type OpdStartRuleRow, type OpdStudentRow, type OpdStudentStaffRow } from "../opd-store";
 import { addDays, hhmm, localDate, localTime } from "../time";
@@ -153,6 +154,14 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
   const teams: Record<string, string> = {};
   for (const t of teamRows) if (students.has(t.user_id)) teams[t.user_id] ??= t.team_id;
 
+  // Approved stretches of days away count as dates away (2026_12_20_opd_followups.sql; none before it).
+  const stretches = approvedDates((await readRanges(db, cohortId).catch(() => null)) ?? [], today);
+  const awayAll = [...away];
+  if (stretches.size) {
+    const have = new Set(away.map((a) => `${a.user_id}|${a.date}`));
+    for (const [user, dates] of stretches) for (const date of dates) if (!have.has(`${user}|${date}`)) awayAll.push({ user_id: user, date, kind: "away", range: true });
+  }
+
   const bundle: OpdBundle = {
     cohortId,
     settings,
@@ -160,7 +169,7 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
     members,
     profiles: profiles.filter((p) => students.has(p.user_id)),
     staff: staff.filter((p) => students.has(p.user_id)),
-    away: away.filter((a) => students.has(a.user_id)),
+    away: awayAll.filter((a) => students.has(a.user_id)),
     leave,
     quotas: quotaRows,
     assignments,

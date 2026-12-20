@@ -14,6 +14,7 @@ import type { ClinicBatch, ClinicOpdBoardRow, ClinicOpdDayActionBody, ClinicOpdD
 import { cn } from "@/lib/utils";
 import { Empty, Facts, Field, Notice, Status, btn, control } from "../../_v2/kit";
 import { failText, type ActionRes, type BoardActions } from "./board-actions";
+import { StudentRanges } from "./board-ranges";
 import {
   DURATION_OPTIONS,
   PRIORITY_LABEL,
@@ -207,6 +208,8 @@ function Panel({ row, cohortId, write, change, actions }: { row: ClinicOpdBoardR
         ) : null}
         {write ? <AddDay row={row} change={change} after={after} /> : null}
       </section>
+
+      {d?.ranges ? <StudentRanges ranges={d.ranges} userId={row.userId} name={row.name} cohortId={cohortId} write={write} actions={actions} after={after} /> : null}
 
       {past.length ? (
         <Fold title={`Past days (${past.length})`}>
@@ -449,7 +452,7 @@ function StaffFields({ d, cohortId, actions, after }: { d: OpdStudentDetail; coh
         <Field label="Cases expected in one visit" hint="Empty: the cohort setting.">
           <input type="number" min={1} max={10} step="0.5" inputMode="decimal" value={perVisit} onChange={(e) => setPerVisit(e.target.value)} className={control} />
         </Field>
-        <Field label="Dates away" hint="The student's own. Dates like 2026-12-21, with commas." className="sm:col-span-2">
+        <Field label="Single dates away" hint="The student's own single dates. Stretches are under Days away. Dates like 2026-12-21, with commas." className="sm:col-span-2">
           <input type="text" value={away} onChange={(e) => setAway(e.target.value)} className={control} />
         </Field>
         <Field label="Dates the planner must not use" hint="Only staff see and change these." className="sm:col-span-2">

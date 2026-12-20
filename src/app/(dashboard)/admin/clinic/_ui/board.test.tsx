@@ -10,6 +10,7 @@ import { BoardSettings } from "./board-settings";
 import { changedFields } from "./board-student";
 import { BoardView } from "./board-view";
 import { BoardWeek } from "./board-week";
+import { StudentRanges } from "./board-ranges";
 
 const push = vi.fn();
 const refresh = vi.fn();
@@ -305,5 +306,52 @@ describe("planner settings and emails", () => {
     // 2026-12-23 12:30 UTC is Wed 23 Dec, 6 pm in India.
     expect(onLine("2026-12-23T12:30:00.000Z")).toBe("Reminder emails on. The first goes Wed 23 Dec, 6 pm India time.");
     expect(onLine(null)).toBe("Reminder emails on.");
+  });
+});
+
+describe("days away on the board", () => {
+  const req = { id: "r1", from: "2027-01-04", to: "2027-02-10", days: 38, status: "pending" as const, reason: "Rural posting", byAdmin: false, createdAt: "", userId: "u1", name: "Asha Rao" };
+  it("a long stretch waits on the board; Approve has Undo, which puts it back to waiting", async () => {
+    const patchRange = vi.fn(async () => ok({ range: { ...req, status: "approved" as const } }));
+    render(<BoardView board={board({ awayRequests: [req] })} today="2026-12-20" canWrite actions={actions({ patchRange })} />);
+    expect(screen.getByText("Days away to approve")).toBeTruthy();
+    expect(screen.getByText(/Mon 4 Jan to Wed 10 Feb, 38 days/)).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Approve" })));
+    expect(patchRange).toHaveBeenCalledWith("r1", { cohortId: board().cohortId, status: "approved" });
+    const [, opts] = toast.success.mock.calls[0] as [string, { action: { label: string; onClick: () => void } }];
+    await act(async () => opts.action.onClick());
+    expect(patchRange).toHaveBeenLastCalledWith("r1", { cohortId: board().cohortId, status: "pending" });
+  });
+
+  it("read only: the list shows, no Approve", () => {
+    render(<BoardView board={board({ awayRequests: [req] })} today="2026-12-20" canWrite={false} actions={actions()} />);
+    expect(screen.getByText("Days away to approve")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+  });
+
+  it("the admin removes a student's stretch and Undo puts the same one back", async () => {
+    const r = { ...req, status: "approved" as const };
+    const removeRange = vi.fn(async () => ok({ range: r }));
+    const addRange = vi.fn(async () => ok({ range: r }));
+    const after = vi.fn();
+    render(<StudentRanges ranges={[r]} userId="u1" name="Asha Rao" cohortId="c1" write actions={{ addRange, removeRange, patchRange: vi.fn() }} after={after} />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Remove" })));
+    expect(removeRange).toHaveBeenCalledWith("r1", "c1");
+    const [, opts] = toast.success.mock.calls[0] as [string, { action: { onClick: () => Promise<void> } }];
+    await act(async () => opts.action.onClick());
+    expect(addRange).toHaveBeenCalledWith({ cohortId: "c1", userId: "u1", from: "2027-01-04", to: "2027-02-10", status: "approved", reason: "Rural posting" });
+  });
+
+  it("changing a stretch sends the new dates; Undo sends the old ones", async () => {
+    const r = { ...req, status: "approved" as const };
+    const patchRange = vi.fn(async () => ok({ range: { ...r, to: "2027-01-31", days: 28 } }));
+    render(<StudentRanges ranges={[r]} userId="u1" name="Asha Rao" cohortId="c1" write actions={{ addRange: vi.fn(), removeRange: vi.fn(), patchRange }} after={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
+    fireEvent.change(screen.getByLabelText("To"), { target: { value: "2027-01-31" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
+    expect(patchRange).toHaveBeenCalledWith("r1", { cohortId: "c1", from: "2027-01-04", to: "2027-01-31" });
+    const [, opts] = toast.success.mock.calls[0] as [string, { action: { onClick: () => Promise<void> } }];
+    await act(async () => opts.action.onClick());
+    expect(patchRange).toHaveBeenLastCalledWith("r1", { cohortId: "c1", from: "2027-01-04", to: "2027-02-10", status: "approved" });
   });
 });

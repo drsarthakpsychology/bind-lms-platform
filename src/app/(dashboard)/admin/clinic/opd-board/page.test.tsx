@@ -20,6 +20,9 @@ vi.mock("@/lib/clinic/engine/actions", () => ({
     return h.board;
   },
   opdApplyRun: vi.fn(),
+  opdAddAwayRange: vi.fn(),
+  opdPatchAwayRange: vi.fn(),
+  opdRemoveAwayRange: vi.fn(),
   opdDayAction: vi.fn(),
   opdDiscardRun: vi.fn(),
   opdHistory: vi.fn(),

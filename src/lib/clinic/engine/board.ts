@@ -17,6 +17,7 @@ import { OPD_NOT_READY, softOpd } from "./guard";
 import { loadCohort, type Loaded } from "./load";
 import { planOpd } from "./plan";
 import { casesLeft } from "./rank";
+import { pendingRequests } from "./away-ranges";
 import { impossibleDays, runView, type RunRow } from "./run";
 import type { EngineOutput } from "./types";
 
@@ -205,6 +206,7 @@ export async function opdBoard(db: Db, who: Who, cohort: string | null | undefin
     ...impossibleDays(loaded.input, loaded.input.current).map((f) => ({ date: f.date, batch: f.batch, userId: f.userId, name: nameOf(f.userId), text: f.text })),
     ...loaded.strangers.map((f) => ({ date: f.date, batch: f.batch, userId: f.userId, name: nameOf(f.userId), text: "No longer a student of this cohort" })),
   ];
+  const awayRequests = await pendingRequests(db, cohortId, nameOf);
   const dirtyReasons = Array.isArray(s.dirty_reasons) ? (s.dirty_reasons as unknown[]).map(String) : [];
   return {
     v: 1,
@@ -220,6 +222,7 @@ export async function opdBoard(db: Db, who: Who, cohort: string | null | undefin
     lastRun: last ? runView(last, anyName) : null,
     proposal: waitingRun ? { ...runView(waitingRun, anyName), changes: proposalChanges } : null,
     dirty: s.dirty_at ? { since: s.dirty_at, reasons: dirtyReasons } : null,
+    ...(awayRequests ? { awayRequests } : {}),
   };
 }
 

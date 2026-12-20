@@ -90,3 +90,11 @@ export const availabilitySchema = z
   .strict();
 
 export const completeSchema = z.object({ complete: z.literal(true).optional(), reopen: z.literal(true).optional(), reason: reason.optional() }).refine((b) => Boolean(b.complete) !== Boolean(b.reopen), { message: "complete or reopen", path: ["complete"] });
+
+const rangeStatus = z.enum(["approved", "pending", "declined"]);
+/** POST /clinic/opd/away-ranges */
+export const awayRangeSchema = z.object({ cohortId: uuid.optional(), from: date, to: date, reason: z.string().trim().max(300).optional() }).strict();
+/** POST /clinic/admin/opd/away-ranges */
+export const adminAwayRangeSchema = z.object({ cohortId: uuid, userId: uuid, from: date, to: date, status: rangeStatus.optional(), reason: z.string().trim().max(300).optional() }).strict();
+/** PATCH /clinic/admin/opd/away-ranges/:id */
+export const adminAwayRangePatchSchema = z.object({ cohortId: uuid, from: date.optional(), to: date.optional(), status: rangeStatus.optional(), reason: z.string().trim().max(300).nullable().optional() }).strict();

@@ -24,6 +24,7 @@ import { timesOf } from "../teams";
 import type { SessionRow } from "../types";
 import { boardRowOf, durationOf, rulesView } from "./board";
 import { cohortCompleted, completedText, markOpdDirty, opdSettingsRaw, OPD_NOT_READY, readyOpd, softOpd, type DirtyReason } from "./guard";
+import { MAX_SELF_DAYS, rangeView, readRanges } from "./away-ranges";
 import { recordEvent } from "./history";
 import { studentNotice, type EventRow } from "./notify";
 
@@ -206,7 +207,7 @@ type Mine = {
   joinedOn: string;
 };
 
-async function mine(db: Db, userId: string, cohort: string | null | undefined): Promise<Mine | null> {
+export async function mine(db: Db, userId: string, cohort: string | null | undefined): Promise<Mine | null> {
   const c = await studentCohort(db, userId, cohort);
   if (!c) return null;
   const raw = await opdSettingsRaw(db, c.cohortId);
@@ -319,6 +320,7 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
   const lastOpen = (raw.end_date as string | null) ?? endDate ?? addDays(today, 26 * 7);
   const openDates = [...new Set(sessionsFor({ seats: (raw.seats ?? {}) as never, holidays: (raw.holidays as string[] | null) ?? [], cancelled: [], from: editableFrom, to: lastOpen < editableFrom ? editableFrom : lastOpen }).filter((s) => s.open && s.seats > 0).map((s) => s.date))];
   const completed = (await cohortCompleted(db, cohortId)).completed;
+  const ranges = await readRanges(db, cohortId, userId).catch(() => null);
   return {
     status,
     tentative: true,
@@ -340,6 +342,7 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
       canEditDetails: !completed && !profile.details_locked,
       editableFrom,
       openDates,
+      ...(ranges ? { ranges: ranges.map(rangeView), maxRangeDays: MAX_SELF_DAYS } : {}),
     },
   };
 }

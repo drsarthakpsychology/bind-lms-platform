@@ -10,7 +10,6 @@ begin
     update public.clinic_opd_email_settings set audience = 'active' where audience = 'papers';
     alter table public.clinic_opd_email_settings drop constraint if exists clinic_opd_email_settings_audience_check;
     alter table public.clinic_opd_email_settings add constraint clinic_opd_email_settings_audience_check check (audience in ('active', 'all'));
-    alter table public.clinic_opd_email_settings drop column if exists enabled_at;
   end if;
 end $$;
 
