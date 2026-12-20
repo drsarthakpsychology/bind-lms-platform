@@ -669,6 +669,8 @@ export const achievements: Achievements = {
   earned: [
     { credentialId: "VIBHA-C2-0123-M1", type: "certificate", status: "issued", title: "Module 1: Foundations of clinical work", description: "Completed with 9 of 10 in the module test.", icon: null, tone: "blue", issuedAt: "2026-11-06T12:00:00.000Z", revokedAt: null, revokeReason: null, kind: "module", expiresAt: null, verifyUrl: "https://vibhapsychology.com/verify/VIBHA-C2-0123-M1" },
     { credentialId: "b-streak-7", type: "badge", status: "issued", title: "Seven days in a row", description: "Studied every day for a week.", icon: "flame", tone: "lime", issuedAt: "2026-11-12T18:00:00.000Z", revokedAt: null, revokeReason: null, kind: null, expiresAt: null, verifyUrl: null },
+    // As the live server sends a badge: one character for its mark, a tone, no verifyUrl (the app makes it).
+    { credentialId: "VIBHA-B-ms-case-10", type: "badge", status: "issued", title: "Case reader", description: "Solved 10 daily cases.", icon: "⌕", tone: "blue", issuedAt: "2026-11-20T09:30:00.000Z", revokedAt: null, revokeReason: null, kind: null, expiresAt: null, verifyUrl: null },
   ],
   progress: [
     { id: "p-m2", type: "certificate", title: "Module 2: Mood disorders", description: "Finish the module and pass its test.", icon: null, tone: "blue", earned: false, status: "in progress", progress: "1 of 4 sections read" },

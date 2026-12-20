@@ -10,6 +10,8 @@ import { space, useTheme } from "@/theme";
 import { issued } from "./certificates";
 import { Group, Load } from "./parts";
 
+/** The answer for a badge (the website's check page covers badges too). */
+const BADGE_WORD = { valid: "This badge is genuine", provisional: "This badge is genuine", revoked: "This badge was withdrawn", expired: "This badge has expired", not_issued: "This badge has not been given yet", unknown: "We could not find this badge" } as const;
 const WORD = { valid: "This certificate is genuine", provisional: "A genuine provisional certificate", revoked: "This certificate was withdrawn", expired: "This certificate has expired", not_issued: "This certificate has not been issued yet", unknown: "We could not find this certificate" } as const;
 
 /** Public: anyone with the link can check a certificate. The answer first, in words and a mark; the facts under it. */
@@ -18,7 +20,7 @@ export function VerifyScreen() {
   const { certificateId = "" } = useLocalSearchParams<{ certificateId: string }>();
   const q = useVerify(String(certificateId));
   return (
-    <Screen testID="verify" title="Check a certificate" lead="From VIBHA School of Psychology" gap={space[5]}>
+    <Screen testID="verify" title={q.data?.what === "Badge" ? "Check a badge" : "Check a certificate"} lead="From VIBHA School of Psychology" gap={space[5]}>
       <Load q={q} what="this certificate" skeleton={<RowsSkeleton rows={3} />}>
         {(v) => {
           const good = v.status === "valid" || v.status === "provisional";
@@ -29,7 +31,7 @@ export function VerifyScreen() {
                   <View style={{ flexDirection: "row", alignItems: "center", gap: space[4] }}>
                     <View style={{ width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: good ? c.lime : c.alertBg }}>{good ? <Check size={26} color={c.onLime} strokeWidth={3} /> : <X size={26} color={c.alertFg} strokeWidth={3} />}</View>
                     <T v="h2" style={{ flex: 1 }}>
-                      {WORD[v.status]}
+                      {(v.what === "Badge" ? BADGE_WORD : WORD)[v.status] ?? WORD.unknown}
                     </T>
                   </View>
                 </Stone>

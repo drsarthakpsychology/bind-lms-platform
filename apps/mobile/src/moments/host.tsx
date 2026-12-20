@@ -6,7 +6,7 @@ import type { Home } from "@/api/contract";
 import { keys, queryClient, useAchievements, useMe } from "@/api/queries";
 import { api } from "@/auth";
 import { prefs } from "@/lib/storage";
-import { shareCertificate } from "@/screens/me/certificates";
+import { pushOnce } from "@/api/prefetch";
 import { ThemeProvider } from "@/theme";
 import { CertificateMoment } from "./certificate";
 import { closeMoment, devMoment, freshCertificates, moments, showMoment, today } from "./store";
@@ -90,7 +90,12 @@ export function MomentHost() {
       <Modal visible={!!now} transparent animationType="none" statusBarTranslucent onRequestClose={close}>
         {now?.kind === "cert" ? (
           <ThemeProvider force="dark">
-            <CertificateMoment key={now.cert.credentialId} cert={now.cert} onClose={close} onShare={(c) => void shareCertificate(c)} />
+            <CertificateMoment key={now.cert.credentialId} cert={now.cert} onClose={close} onShare={(c) => {
+                // The ready-made share image lives on the certificate's screen: close the moment and open it there.
+                close();
+                pushOnce(`/certificate/${encodeURIComponent(c.credentialId)}?share=1`);
+              }}
+            />
           </ThemeProvider>
         ) : now?.kind === "streak" ? (
           <StreakPanel days={now.days} onClose={close} />
