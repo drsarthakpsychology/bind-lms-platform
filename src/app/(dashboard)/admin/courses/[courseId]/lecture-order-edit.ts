@@ -76,6 +76,17 @@ export function stepLecture(list: readonly Slot[], id: string, dir: "up" | "down
   return moveLecture(sorted, id, { week: me.week + 1, beforeId: first ? first.id : null });
 }
 
+/**
+ * Where a lecture goes when it is added to a week, or put in another week from
+ * its editor: last in that week. The whole course comes back renumbered, so the
+ * numbers rise with the week (students play by number alone). `id` may be a
+ * lecture not in the list yet.
+ */
+export function placeAtEndOfWeek(list: readonly Slot[], id: string, week: number): Slot[] {
+  const all = list.some((s) => s.id === id) ? list : [...list, { id, week: Math.max(1, Math.round(week) || 1), order: Number.MAX_SAFE_INTEGER }];
+  return moveLecture(all, id, { week, beforeId: null });
+}
+
 /** Only the lectures whose week or number is different now: what one save has to write. */
 export function orderChanges(before: readonly Slot[], after: readonly Slot[]): Slot[] {
   const was = new Map(before.map((s) => [s.id, s]));

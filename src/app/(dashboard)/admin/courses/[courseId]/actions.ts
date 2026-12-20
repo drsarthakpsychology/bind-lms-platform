@@ -21,6 +21,7 @@ import { cleanTaskSetup, lectureIsOpen, startTaskDueClock, DUE_NOT_SET, QUIZ_NEE
 import { readQuizKey, taskDb } from "@/lib/course/assignment";
 import { kindOf } from "@/lib/course/task";
 import { saveLessonTask } from "./assignment-actions";
+import { orderChanges, placeAtEndOfWeek, type Slot } from "./lecture-order-edit";
 import { notifyTaskLive } from "@/lib/notify/tasks";
 
 export type SignedUploadResult =
@@ -377,6 +378,22 @@ function taskFromForm(formData: FormData): TaskSetup | null {
   }
 }
 
+type Db = Awaited<ReturnType<typeof createClient>>;
+
+/** The course's lectures as places (week, number), or null when they could not be read. */
+async function lessonSlots(supabase: Db, courseId: string): Promise<Slot[] | null> {
+  const { data, error } = await supabase.from("lessons").select("id, week, order_index").eq("course_id", courseId);
+  if (error || !data) return null;
+  return data.map((r) => ({ id: String(r.id), week: Number(r.week) || 1, order: Number(r.order_index) || 0 }));
+}
+
+/** Write the new numbers of lectures that moved to make room. Best effort: a miss leaves the order close, never a lecture lost. */
+async function writeSlots(supabase: Db, courseId: string, changes: readonly Slot[]): Promise<void> {
+  await Promise.all(changes.map((c) => supabase.from("lessons").update({ week: c.week, order_index: c.order }).eq("id", c.id).eq("course_id", courseId)));
+}
+
+const NEW_LECTURE = "__new__";
+
 export async function createLessonWithVideo(
   courseId: string,
   _prevState: CreateLessonState,
@@ -423,6 +440,12 @@ export async function createLessonWithVideo(
   }
 
   const supabase = await createClient();
+  const week = Number.isFinite(weekRaw) && weekRaw >= 1 ? Math.round(weekRaw) : 1;
+  // Last in its week, not last in the course: students play by number alone, so
+  // a lecture added to an earlier week must get a number before the later weeks.
+  const slots = await lessonSlots(supabase, courseId);
+  const placed = slots ? placeAtEndOfWeek(slots, NEW_LECTURE, week) : null;
+  const newOrder = placed?.find((s) => s.id === NEW_LECTURE)?.order;
 
   const { data: lesson, error: lessonError } = await supabase
     .from("lessons")
@@ -430,8 +453,8 @@ export async function createLessonWithVideo(
       course_id: courseId,
       title,
       description: description || null,
-      order_index: Number.isFinite(orderIndexRaw) ? orderIndexRaw : 0,
-      week: Number.isFinite(weekRaw) && weekRaw >= 1 ? Math.round(weekRaw) : 1,
+      order_index: newOrder ?? (Number.isFinite(orderIndexRaw) ? orderIndexRaw : 0),
+      week,
       requires_assignment: lockWatched,
       video_storage_path: videoPath,
       video_provider: "r2",
@@ -442,6 +465,7 @@ export async function createLessonWithVideo(
     .single();
 
   if (lessonError || !lesson) return { error: "Could not create the lesson." };
+  if (slots && placed) await writeSlots(supabase, courseId, orderChanges(slots, placed.filter((s) => s.id !== NEW_LECTURE)));
 
   // Record the source object on media_assets so the stream proxy resolves it
   // as an R2 legacy single-file (provider=r2, master_playlist=null). publish-lecture
@@ -655,11 +679,17 @@ export async function updateLesson(
     }
 
     const supabase = await createClient();
+    // A new week from the editor: last in that week, and the course renumbered so numbers rise with the week.
+    const slots = await lessonSlots(supabase, courseId);
+    const was = slots?.find((s) => s.id === lessonId);
+    const placed = slots && was && was.week !== week ? placeAtEndOfWeek(slots, lessonId, week) : null;
+    const mine = placed?.find((s) => s.id === lessonId);
     const { error: lessonError } = await supabase
       .from("lessons")
-      .update({ title, description: fields.description.trim() || null, week })
+      .update({ title, description: fields.description.trim() || null, week, ...(mine ? { order_index: mine.order } : {}) })
       .eq("id", lessonId);
     if (lessonError) return { error: "Could not update the lesson." };
+    if (slots && placed) await writeSlots(supabase, courseId, orderChanges(slots, placed).filter((s) => s.id !== lessonId));
 
     let needsDbStep = false;
     let notice: string | null = null;

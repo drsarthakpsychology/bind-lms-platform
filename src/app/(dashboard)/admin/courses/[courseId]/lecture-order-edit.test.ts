@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { inOrder, moveLecture, moveToPlace, orderChanges, placeWords, stepLecture, type Slot } from "./lecture-order-edit";
+import { inOrder, moveLecture, moveToPlace, orderChanges, placeAtEndOfWeek, placeWords, stepLecture, type Slot } from "./lecture-order-edit";
 
 const course: Slot[] = [
   { id: "a", week: 1, order: 1 },
@@ -62,5 +62,14 @@ describe("lecture order", () => {
 
   it("says the place in words", () => {
     expect(placeWords(course, "d")).toBe("week 2, place 2 of 2");
+  });
+
+  it("a new or re-weeked lecture goes last in its week and the numbers rise with the week", () => {
+    const added = placeAtEndOfWeek(course, "n", 1);
+    expect(shape(added)).toBe("a1 b1 n1 c2 d2 e4");
+    expect(added.map((s) => s.order)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(orderChanges(course, added.filter((s) => s.id !== "n")).map((s) => s.id)).toEqual(["c", "d", "e"]);
+    expect(shape(placeAtEndOfWeek(course, "n", 9))).toBe("a1 b1 c2 d2 e4 n9");
+    expect(shape(placeAtEndOfWeek(course, "e", 1))).toBe("a1 b1 e1 c2 d2");
   });
 });
