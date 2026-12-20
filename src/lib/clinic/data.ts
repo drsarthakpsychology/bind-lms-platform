@@ -7,7 +7,7 @@ import { cohortsAllowed, cohortsFor, TEST_MODE_REFUSED } from "@/lib/test-mode/r
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { isOpen, markOf, myStatus, summarize } from "./attendance";
 import { quotaOf, toVisit, visitTally, countsAsLeave } from "./cases";
-import { approvedLeaveMap, balance, earlyLeaveMap } from "./leave";
+import { approvedLeaveMap, balance, daysOffCovers, earlyLeaveMap, type DaysOffRow } from "./leave";
 import { localDate } from "./time";
 import { offlineDone, softAll } from "./papers/records";
 import { batchOfKind, toSession } from "./timetable";
@@ -194,6 +194,8 @@ export type Bundle = {
   offline?: { user_id: string; source: "opd" | "offline" | "admin"; completion: "completed" | "verified" | "void" }[];
   /** Online attendance marks (src/lib/clinic/online.ts); null before that database step. */
   online?: OnlineMarkRow[] | null;
+  /** Approved stretches of OPD days off: an assigned day inside one is excused (leave.ts daysOffCovers). Empty when unreadable. */
+  daysOff?: DaysOffRow[];
 };
 
 export async function loadBundle(db: Db, cohortId: string, userId?: string, opts: { now?: number } = {}): Promise<Bundle> {
@@ -220,7 +222,20 @@ export async function loadBundle(db: Db, cohortId: string, userId?: string, opts
   }
   // Online attendance: held marks whose class is over are written now, so every view counts them.
   const online = await marksForBundle(db, cohortId, userId, sessionById, att, opts.now ?? Date.now());
-  return { cohortId, settings, sessions, sessionById, att, leaves, assignments, logs, allowances, quotas, extras, prefs, offline, online };
+  const daysOff = await approvedDaysOff(db, cohortId, userId);
+  return { cohortId, settings, sessions, sessionById, att, leaves, assignments, logs, allowances, quotas, extras, prefs, offline, online, daysOff };
+}
+
+/** Approved stretches of OPD days off. Never fails a read: no table yet (or any error) is no stretches. */
+async function approvedDaysOff(db: Db, cohortId: string, userId?: string): Promise<DaysOffRow[]> {
+  try {
+    let q = db.from("clinic_opd_away_ranges").select("user_id, from_date, to_date").eq("cohort_id", cohortId).eq("status", "approved");
+    if (userId) q = q.eq("user_id", userId);
+    const r = (await q.limit(5000)) as { data: DaysOffRow[] | null; error: unknown };
+    return r.error || !Array.isArray(r.data) ? [] : r.data;
+  } catch {
+    return [];
+  }
 }
 
 /* ------------------------------------------------------------- views */
@@ -251,15 +266,19 @@ export function mySessions(b: Bundle, userId: string, sessions: readonly Session
   const assigned = new Set(b.assignments.filter((a) => a.user_id === userId).map((a) => `${a.date}|${a.batch}`));
   const attBy = new Map(b.att.filter((a) => a.user_id === userId).map((a) => [a.session_id, a]));
   const missed = missedOpdSessions(b, userId, localDate(now));
+  // An assigned OPD day inside approved days off counts as on leave (no penalty), like an approved leave.
+  const off = (date: string, assignedDay: boolean) => assignedDay && daysOffCovers(b.daysOff, userId, date);
   const held = new Set((b.online ?? []).filter((m) => m.user_id === userId && !m.applied_at).map((m) => m.session_id));
   return sessions.map((row) => {
     const s = toSession(row);
     const isAssigned = s.batch ? assigned.has(`${s.date}|${s.batch}`) : false;
     const required = s.batch ? isAssigned : s.compulsory;
     const att = attBy.get(s.id) ?? null;
-    const missedOpd = !leaveMap.has(s.id) && missed.has(s.id);
+    // Days off excuse only a day not come to: a student who came anyway is present.
+    const excused = leaveMap.has(s.id) || (!att?.in_at && off(s.date, isAssigned));
+    const missedOpd = !excused && missed.has(s.id);
     const tracking = trackingOf(row);
-    const st = myStatus({ session: s, now, required, att, onLeave: leaveMap.has(s.id), missedOpdLeave: missedOpd, lateMinutes: b.settings.late_minutes, startedAt: tracking.startedAt });
+    const st = myStatus({ session: s, now, required, att, onLeave: excused, missedOpdLeave: missedOpd, lateMinutes: b.settings.late_minutes, startedAt: tracking.startedAt });
     const earlyLeaveAt = early.get(s.id) ?? null;
     // Round 15: check-in stopped or the session ended by the admin (absent otherwise, and from older servers).
     const checkIn = studentCheckIn(tracking, scanGate(s, tracking, now), { inAt: att?.in_at ?? null, outAt: att?.out_at ?? null });
@@ -318,7 +337,7 @@ export function myVisits(b: Bundle, userId: string, today: string): ClinicVisit[
         today,
         log: logs.get(a.id) ?? null,
         attended: s ? attIn.has(s.id) : false,
-        onLeave: s ? leaveMap.has(s.id) : false,
+        onLeave: (s ? leaveMap.has(s.id) : false) || (!(s && attIn.has(s.id)) && !(logs.get(a.id) && !logs.get(a.id)!.absent) && daysOffCovers(b.daysOff, userId, a.date)),
         session: s ? { id: s.id, start: s.start_time.slice(0, 5), end: s.end_time.slice(0, 5), cancelled: s.status === "cancelled" } : null,
       });
     });

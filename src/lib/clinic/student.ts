@@ -9,6 +9,7 @@ import type {
   ClinicLeaveRequest,
   ClinicMyAttendance,
   ClinicMyLeave,
+  ClinicMyLeaveDaysOffFields,
   ClinicMyOpd,
   ClinicMyOpdRoundFields,
   ClinicScanBody,
@@ -38,6 +39,7 @@ import {
   type Db,
 } from "./data";
 import { checkLeaveSessions, overLimit, sessionsTaken, toLeaveRequest } from "./leave";
+import { myLeaveDaysOff } from "./engine/away-ranges";
 import { normalizeCode, parseQr, verifyCode, verifyToken } from "./qr";
 import { addDays, dateRange, hhmm, instant, isDate, mondayOf } from "./time";
 import { opdRoundFields, prefFromOldPick, todayRoundFields } from "./rounds";
@@ -205,11 +207,13 @@ export async function scan(db: Db, userId: string, body: ClinicScanBody, now: nu
 
 /* ------------------------------------------------------------- leave */
 
-export async function getMyLeave(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<ClinicMyLeave> {
+export async function getMyLeave(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<ClinicMyLeave & ClinicMyLeaveDaysOffFields> {
   const ctx = await context(db, userId, cohort, now);
   if (!ctx) return { v: 1, cohortId: null, balance: { allowance: 0, used: 0, pending: 0, left: 0 }, requests: [] };
   const map = sessionMap(ctx.b);
-  return { v: 1, cohortId: ctx.cohortId, balance: balanceOf(ctx.b, userId), requests: ctx.b.leaves.map((l) => toLeaveRequest(l, map)) };
+  // Days off OPD from the same screen (absent for a student with no OPD yet).
+  const daysOff = await myLeaveDaysOff(db, userId, ctx.cohortId, now);
+  return { v: 1, cohortId: ctx.cohortId, balance: balanceOf(ctx.b, userId), requests: ctx.b.leaves.map((l) => toLeaveRequest(l, map)), ...(daysOff ? { daysOff } : {}) };
 }
 
 async function requireCtx(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<Ctx> {

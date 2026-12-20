@@ -1,6 +1,6 @@
 import "server-only";
 import { ApiFail } from "@/lib/app-api/respond";
-import type { ClinicOpdAdminAwayRangeResult, ClinicOpdAwayRange, ClinicOpdAwayRangeResult, ClinicOpdAwayRangeStatus } from "@/lib/app-api/contract";
+import type { ClinicMyLeaveDaysOff, ClinicOpdAdminAwayRangeResult, ClinicOpdAwayRange, ClinicOpdAwayRangeResult, ClinicOpdAwayRangeStatus } from "@/lib/app-api/contract";
 import { cohortStudents, type Db } from "../data";
 import { addDays, daysBetween, isDate, localDate, weekday } from "../time";
 import { fmtDay } from "./explain";
@@ -20,6 +20,8 @@ import { mine, myOpdPlan } from "./students";
  */
 
 export const MAX_SELF_DAYS = 31;
+/** The longest reason a stretch keeps (the database column's limit). */
+export const REASON_MAX = 300;
 const MAX_DAYS = 366;
 export const RANGES_NOT_READY = "Long stretches of days away start once the OPD update is run. Pick up to 31 days for now, or ask the admin.";
 
@@ -189,7 +191,7 @@ async function write(db: Db, op: PromiseLike<{ data: unknown; error: Err }>): Pr
 /* ------------------------------------------------------------ student */
 
 /** POST /clinic/opd/away-ranges: my stretch. Up to 31 days is used at once; longer waits for the admin. */
-export async function addMyRange(db: Db, userId: string, body: { cohortId?: string; from: string; to: string; reason?: string }, now: number): Promise<ClinicOpdAwayRangeResult> {
+export async function addMyRange(db: Db, userId: string, body: { cohortId?: string; from: string; to: string; reason?: string; ask?: boolean }, now: number): Promise<ClinicOpdAwayRangeResult> {
   const m = await mine(db, userId, body.cohortId);
   if (!m) throw new ApiFail("unavailable", OPD_NOT_READY);
   await openCohort(db, m.cohortId);
@@ -198,11 +200,15 @@ export async function addMyRange(db: Db, userId: string, body: { cohortId?: stri
   const today = localDate(now);
   const notice = typeof m.raw.notice_days === "number" ? m.raw.notice_days : 2;
   const editableFrom = addDays(today, notice);
-  if (from < editableFrom) throw new ApiFail("bad_request", `Days before ${fmtDay(editableFrom)} cannot be changed now. Start the stretch on that day or later, or ask the admin.`, { fields: ["from"] });
+  // From the Leave screen (ask): a reason is needed, and days off starting soon go to the admin instead of being refused.
+  if (body.ask && (body.reason?.trim().length ?? 0) < 2) throw new ApiFail("bad_request", "Write the reason, so the admin can decide.", { fields: ["reason"] });
+  if (body.ask && from < today) throw new ApiFail("bad_request", "Days that are over cannot be asked for. Start on today or a later day.", { fields: ["from"] });
+  if (!body.ask && from < editableFrom) throw new ApiFail("bad_request", `Days before ${fmtDay(editableFrom)} cannot be changed now. Start the stretch on that day or later, or ask the admin.`, { fields: ["from"] });
+  const soon = from < editableFrom;
   // The limit is per block: this stretch with the student's own stretches and single dates it touches.
   const own = await ownSpans(db, m.cohortId, userId);
-  const status: ClinicOpdAwayRangeStatus = overSelfLimit({ from, to }, [...own.ranges, ...own.singles.map((d) => ({ from: d, to: d }))]) ? "pending" : "approved";
-  const reason = body.reason?.trim().slice(0, 300) || null;
+  const status: ClinicOpdAwayRangeStatus = soon || overSelfLimit({ from, to }, [...own.ranges, ...own.singles.map((d) => ({ from: d, to: d }))]) ? "pending" : "approved";
+  const reason = body.reason?.trim().slice(0, REASON_MAX) || null;
   const at = new Date(now).toISOString();
   const res = (await db
     .from("clinic_opd_away_ranges")
@@ -243,6 +249,26 @@ export async function removeMyRange(db: Db, userId: string, id: string, now: num
   const plan = await myOpdPlan(db, userId, r.cohort_id, now);
   if (!plan) throw new ApiFail("unavailable", OPD_NOT_READY);
   return { range: null, plan };
+}
+
+/**
+ * GET /clinic/leave's days off block: my stretches and the dates that decide how a new one is
+ * handled. Undefined for a student with no OPD yet, or before the table exists (the screen then
+ * offers sessions only). Never fails the Leave screen.
+ */
+export async function myLeaveDaysOff(db: Db, userId: string, cohortId: string, now: number): Promise<ClinicMyLeaveDaysOff | undefined> {
+  try {
+    const m = await mine(db, userId, cohortId);
+    if (!m || m.profile.status === "withdrawn") return undefined;
+    if ((await cohortCompleted(db, m.cohortId)).completed) return undefined;
+    const rows = await readRanges(db, m.cohortId, userId);
+    if (!rows) return undefined;
+    const today = localDate(now);
+    const notice = typeof m.raw.notice_days === "number" ? m.raw.notice_days : 2;
+    return { ranges: rows.filter(shown).map(rangeView), editableFrom: addDays(today, notice), today, maxDays: MAX_SELF_DAYS, reasonMax: REASON_MAX };
+  } catch {
+    return undefined;
+  }
 }
 
 /* -------------------------------------------------------------- admin */

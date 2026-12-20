@@ -41,6 +41,19 @@ export function approvedLeaveMap(requests: readonly LeaveRow[]): Map<string, str
   return out;
 }
 
+/** An approved stretch of OPD days off (clinic_opd_away_ranges), as the attendance count needs it. */
+export type DaysOffRow = { user_id: string; from_date: string; to_date: string };
+
+/**
+ * Approved OPD days off excuse an assigned OPD day inside them, exactly like an approved leave:
+ * no missed day, no leave used, not an absence. This covers a stretch approved after the
+ * schedule was made (the planner had not moved the student yet). Beyond the allowance too.
+ */
+export function daysOffCovers(rows: readonly DaysOffRow[] | undefined, userId: string, date: string): boolean {
+  if (!rows?.length) return false;
+  return rows.some((r) => r.user_id === userId && r.from_date <= date && date <= r.to_date);
+}
+
 /** Session id to the approved early-leave time. */
 export function earlyLeaveMap(requests: readonly LeaveRow[]): Map<string, string> {
   const out = new Map<string, string>();

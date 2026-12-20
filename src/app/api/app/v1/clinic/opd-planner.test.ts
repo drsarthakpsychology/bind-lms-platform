@@ -37,6 +37,8 @@ import { DELETE as rangeTakeBack } from "./opd/away-ranges/[id]/route";
 import { POST as adminRangeAdd } from "./admin/opd/away-ranges/route";
 import { DELETE as adminRangeRemove, PATCH as adminRangePatch } from "./admin/opd/away-ranges/[id]/route";
 import { GET as todayGet } from "./today/route";
+import { GET as myLeaveGet } from "./leave/route";
+import { GET as leaveQueueGet } from "./admin/leave/route";
 import { PATCH as cohortPatch } from "../admin/cohorts/[id]/route";
 import { dayAction, setRules } from "@/lib/clinic/engine/ops";
 import { clinicDb } from "@/lib/clinic/db";
@@ -290,6 +292,47 @@ describe("student availability", () => {
     expect(again.status).toBe(409);
     expect(again.error?.message).toBe("Ask the admin to change how long or which time.");
     expect((await send(availability as Fn, "/clinic/opd/availability", T.student, { away: [] }, "PUT")).data.plan.availability.away).toEqual([]);
+  });
+});
+
+describe("days off OPD from the Leave screen (beyond the allowance)", () => {
+  it("the Leave screen offers days off; asked with a reason it goes in even when starting soon; the admin sees it in the leave queue", async () => {
+    const leave = await get(myLeaveGet as Fn, "/clinic/leave", T.student);
+    expect(leave.data.daysOff).toMatchObject({ ranges: [], editableFrom: "2026-12-16", today: TODAY, maxDays: 31, reasonMax: 300 });
+    // From the Leave screen a reason is needed, and a past day is refused in plain words.
+    const noReason = await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-14", to: "2026-12-15", ask: true });
+    expect(noReason.status).toBe(400);
+    expect(noReason.error?.message).toBe("Write the reason, so the admin can decide.");
+    expect((await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-13", to: "2026-12-15", reason: "Fever", ask: true })).error?.message).toMatch(/Start on today or a later day/);
+    // Starting today (inside the notice days): waits for the admin instead of being refused.
+    const soon = await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-14", to: "2026-12-15", reason: "Fever since last night", ask: true });
+    expect(soon.status).toBe(200);
+    expect(soon.data.range).toMatchObject({ status: "pending", reason: "Fever since last night", days: 2 });
+    // Later and short: counts at once, as on the OPD page.
+    const later = await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-21", to: "2026-12-23", reason: "Family function", ask: true });
+    expect(later.data.range.status).toBe("approved");
+    // The OPD page itself is unchanged: starting today is still refused there.
+    expect((await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-14", to: "2026-12-14" })).status).toBe(400);
+    expect((await get(myLeaveGet as Fn, "/clinic/leave", T.student)).data.daysOff.ranges).toHaveLength(2);
+    // One place for the admin: waiting days off with the full reason and the name.
+    const q = await get(leaveQueueGet as Fn, `/clinic/admin/leave?cohort=${COHORT}`, T.view);
+    expect(q.data.daysOff).toEqual([expect.objectContaining({ id: soon.data.range.id, userId: STUDENT_ID, cohortId: COHORT, name: "Asha Rao", status: "pending", reason: "Fever since last night" })]);
+    const ok = await send(adminRangePatch as Fn, `/clinic/admin/opd/away-ranges/${soon.data.range.id}`, T.admin, { cohortId: COHORT, status: "approved" }, "PATCH", { id: soon.data.range.id });
+    expect(ok.status).toBe(200);
+    expect((await get(leaveQueueGet as Fn, `/clinic/admin/leave?cohort=${COHORT}`, T.view)).data.daysOff).toEqual([]);
+    const approved = await get(leaveQueueGet as Fn, `/clinic/admin/leave?cohort=${COHORT}&status=approved`, T.view);
+    expect(approved.data.daysOff.map((r: { id: string }) => r.id).sort()).toEqual([soon.data.range.id, later.data.range.id].sort());
+    // Undo of the approval: back to waiting.
+    await send(adminRangePatch as Fn, `/clinic/admin/opd/away-ranges/${soon.data.range.id}`, T.admin, { cohortId: COHORT, status: "pending" }, "PATCH", { id: soon.data.range.id });
+    expect((await get(leaveQueueGet as Fn, `/clinic/admin/leave?cohort=${COHORT}`, T.view)).data.daysOff).toHaveLength(1);
+  });
+
+  it("an admin's own stretches stay off the leave queue; no days off block before the table exists", async () => {
+    await send(adminRangeAdd as Fn, "/clinic/admin/opd/away-ranges", T.admin, { cohortId: COHORT, userId: STUDENT_ID, from: "2026-12-21", to: "2026-12-23", status: "pending" });
+    expect((await get(leaveQueueGet as Fn, `/clinic/admin/leave?cohort=${COHORT}`, T.view)).data.daysOff).toEqual([]);
+    (G.db as unknown as { missing: Set<string> }).missing.add("clinic_opd_away_ranges");
+    expect((await get(myLeaveGet as Fn, "/clinic/leave", T.student)).data.daysOff).toBeUndefined();
+    expect((await get(leaveQueueGet as Fn, `/clinic/admin/leave?cohort=${COHORT}`, T.view)).data.daysOff).toBeUndefined();
   });
 });
 

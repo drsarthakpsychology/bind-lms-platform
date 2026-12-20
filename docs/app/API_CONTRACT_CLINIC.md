@@ -71,6 +71,7 @@ One step scan errors: 400 `bad_request` (code or token wrong, too old, already s
 | GET | `/clinic/admin/attendance/sessions` | `?cohort=&from=&to=&q=&kind=` (default: last 30 days and next 7) | `ClinicSessionAttendanceList` | built |
 | GET | `/clinic/admin/leave` | `?cohort=&status=pending\|approved\|rejected\|all` | `ClinicLeaveQueue` | built |
 | POST | `/clinic/admin/leave/:id` | `ClinicLeaveDecisionBody` | `ClinicLeaveRequest` | built |
+| POST | `/clinic/admin/leave/bulk` | `ClinicLeaveBulkBody` (approve, reject, or undo a decision of the last 15 minutes) | `ClinicLeaveBulkResult` | built |
 | GET | `/clinic/admin/allowances` | `?cohort=` | `ClinicAllowances` | built |
 | PUT | `/clinic/admin/allowances` | `ClinicAllowanceBody` (`set` or `add`; no `userIds` = whole cohort) | `ClinicAllowanceResult` | built |
 | GET | `/clinic/admin/opd/settings` | `?cohort=` | `ClinicOpdSettings` | built |
