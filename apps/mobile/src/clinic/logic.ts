@@ -213,8 +213,20 @@ export function clockOf(iso: string | null | undefined): string {
   return timeLabel(`${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`);
 }
 
-/** The words for a student's state in a session. */
-export function stateWord(s: AttendState, late = false): string {
+/** Online attendance on a student's session (docs/app/ONLINE_ATTENDANCE.md), as the server says it. */
+export type OnlineMark = { online?: boolean; onlineHeld?: boolean } | null | undefined;
+
+/** "Present, online" (watched the recording, full present) or "Online" (given, counted once the class is over; never "waiting", which reads like a request not yet decided); null otherwise. */
+export function onlineWord(s: AttendState, o?: OnlineMark): string | null {
+  if (o?.online && s === "done") return "Present, online";
+  if (o?.onlineHeld && (s === "upcoming" || s === "open" || s === "missed")) return "Online";
+  return null;
+}
+
+/** The words for a student's state in a session. `o`: the session's online attendance, when there is any. */
+export function stateWord(s: AttendState, late = false, o?: OnlineMark): string {
+  const online = onlineWord(s, o);
+  if (online) return online;
   switch (s) {
     case "upcoming":
       return "Later";

@@ -8,6 +8,7 @@ import { createStore } from "@/lib/store";
 import type * as C from "./contract";
 import { addDays, mondayOf, todayIST } from "./logic";
 import * as S from "./safe";
+import { onlineQo } from "./online";
 
 /**
  * Clinic server data (docs/app/API_CONTRACT_CLINIC.md): schedule,
@@ -175,7 +176,7 @@ export function clinicRouteReads(path: string[]): { queryKey: readonly unknown[]
   const [a, b, c, d] = path;
   if (a === "clinic") {
     if (b === "schedule") return [clinicQo.week(mondayOf(todayIST()))];
-    if (b === "leave") return [clinicQo.leave()];
+    if (b === "leave") return [clinicQo.leave(), onlineQo.mine()];
     if (b === "opd" || b === "availability") return [clinicQo.opd()];
     if (b === "attendance") return [clinicQo.attendance()];
     return [];
@@ -184,6 +185,7 @@ export function clinicRouteReads(path: string[]): { queryKey: readonly unknown[]
     if (!c) return [clinicAdminQo.today()];
     if ((c === "session" || c === "code") && d) return [clinicAdminQo.session(d)];
     if (c === "leaves") return [clinicAdminQo.leaves("pending")];
+    if (c === "online") return [onlineQo.queue()];
     if (c === "sessions") return [clinicAdminQo.sessionList()];
     if (c === "allowances" || c === "trackers") return [clinicAdminQo.trackers()];
     if (c === "timetable") return [clinicAdminQo.timetable()];

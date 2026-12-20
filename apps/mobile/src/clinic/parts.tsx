@@ -9,7 +9,7 @@ import { Press } from "@/motion";
 import { openLink as open } from "@/lib/open";
 import { layout, space, useAccent, useTheme } from "@/theme";
 import type { AttendState, ClinicSession, LeaveStatus, OpdVisitStatus, RosterState, SessionKind } from "./contract";
-import { clockOf, inIndia, isOpd, LEAVE_WORD, rangeLabel, ROSTER_WORD, sessionTitle, stateWord, timeLabel, VISIT_WORD } from "./logic";
+import { clockOf, inIndia, isOpd, LEAVE_WORD, onlineWord, rangeLabel, ROSTER_WORD, sessionTitle, stateWord, timeLabel, VISIT_WORD, type OnlineMark } from "./logic";
 
 export const KIND_ICON: Record<SessionKind, typeof Users> = { opd_morning: Hospital, opd_evening: Hospital, class: Users, online_class: MonitorPlay, early_class: Sunrise, other: CalendarClock };
 
@@ -18,7 +18,12 @@ export const ROSTER_TONE: Record<RosterState, Tone> = { in: "ok", out: "quiet", 
 export const LEAVE_TONE: Record<LeaveStatus, Tone> = { pending: "info", approved: "ok", rejected: "alert", cancelled: "quiet" };
 export const VISIT_TONE: Record<OpdVisitStatus, Tone> = { upcoming: "quiet", today: "info", to_log: "warn", logged: "ok", absent: "alert", leave: "quiet" };
 
-export const StateWord = ({ s, late }: { s: AttendState; late?: boolean }) => <Status tone={STATE_TONE[s]}>{stateWord(s, late)}</Status>;
+/** The tone of a state; online present reads as present, an online mark still to count stays quiet. */
+export function stateTone(s: AttendState, o?: OnlineMark): Tone {
+  const w = onlineWord(s, o);
+  return w ? (o?.online ? "ok" : "quiet") : STATE_TONE[s];
+}
+export const StateWord = ({ s, late, o }: { s: AttendState; late?: boolean; o?: OnlineMark }) => <Status tone={stateTone(s, o)}>{stateWord(s, late, o)}</Status>;
 export const RosterWord = ({ s }: { s: RosterState }) => <Status tone={ROSTER_TONE[s]}>{ROSTER_WORD[s]}</Status>;
 export const LeaveWord = ({ s, testID }: { s: LeaveStatus; testID?: string }) => <Status tone={LEAVE_TONE[s]} testID={testID}>{LEAVE_WORD[s]}</Status>;
 export const VisitWord = ({ s }: { s: OpdVisitStatus }) => <Status tone={VISIT_TONE[s]}>{VISIT_WORD[s]}</Status>;
@@ -41,8 +46,8 @@ export function SessionLine({ s, trailing, onPress, testID, hideState }: { s: Cl
   const cancelled = s.status === "cancelled";
   const where = s.place || (s.link || s.kind === "online_class" ? "Online" : "");
   const meta = `${inIndia(rangeLabel(s.start, s.end))}${where ? ` · ${where}` : ""}`;
-  const right = trailing ?? (!hideState && s.mine ? <StateWord s={s.mine.state} late={s.mine.late} /> : null);
-  const label = `${sessionTitle(s)}, ${meta}${cancelled ? ", cancelled" : ""}${s.mine ? `, ${stateWord(s.mine.state, s.mine.late)}` : ""}`;
+  const right = trailing ?? (!hideState && s.mine ? <StateWord s={s.mine.state} late={s.mine.late} o={s.mine} /> : null);
+  const label = `${sessionTitle(s)}, ${meta}${cancelled ? ", cancelled" : ""}${s.mine ? `, ${stateWord(s.mine.state, s.mine.late, s.mine)}` : ""}`;
   const body = (
     <View style={{ flexDirection: "row", gap: space[3], alignItems: "flex-start", paddingVertical: space[3], minHeight: layout.row }}>
       <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: a.on ? a.wash : c.tint }}>

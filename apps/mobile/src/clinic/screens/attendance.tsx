@@ -8,7 +8,7 @@ import { AreaProvider, space, useTheme } from "@/theme";
 import { useMyAttendance } from "../api";
 import { ClinicLoaded } from "../loaded";
 import type { MyAttendance } from "../contract";
-import { clockOf, dateLabel, hoursLine, inIndia, rangeLabel, relDay, todayIST } from "../logic";
+import { clockOf, dateLabel, hoursLine, inIndia, rangeLabel, relDay, stateWord, todayIST } from "../logic";
 import { Line, StatePill, StoneList } from "../ui";
 
 /** The session's own hours, then when the student came in and left. India's clock, labelled on a phone abroad. */
@@ -85,6 +85,11 @@ function Body({ d }: { d: MyAttendance }) {
           {d.leftEarly === 1 ? "1 session left early with approval. It counts as present." : `${d.leftEarly} sessions left early with approval. They count as present.`}
         </T>
       ) : null}
+      {d.online ? (
+        <T v="small" tone="muted" style={{ paddingHorizontal: space[1] }} num testID="att-online">
+          {d.online === 1 ? "1 session present online. It counts as present." : `${d.online} sessions present online. They count as present.`}
+        </T>
+      ) : null}
       {d.noOut ? (
         <T v="small" style={{ color: c.warnFg, paddingHorizontal: space[1] }} num>
           {d.noOut === 1 ? "1 session has no scan out. Remember to mark OUT when you leave." : `${d.noOut} sessions have no scan out. Remember to mark OUT when you leave.`}
@@ -95,7 +100,7 @@ function Body({ d }: { d: MyAttendance }) {
         {d.rows.length ? (
           <StoneList>
             {d.rows.map((r) => (
-              <Line key={r.sessionId} testID={`att-${r.sessionId}`} label={`${r.title}, ${r.date === today ? "today" : dateLabel(r.date)}${timesOf(r, ", ", ", in ", ", out ")}`}>
+              <Line key={r.sessionId} testID={`att-${r.sessionId}`} label={`${r.title}, ${r.date === today ? "today" : dateLabel(r.date)}${timesOf(r, ", ", ", in ", ", out ")}, ${stateWord(r.state, r.late, r)}`}>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <T v="bodyStrong">{r.title}</T>
                   <T v="small" tone="muted" num>
@@ -105,11 +110,11 @@ function Body({ d }: { d: MyAttendance }) {
                   </T>
                   {big ? (
                     <View style={{ alignSelf: "flex-start", marginTop: space[1] }}>
-                      <StatePill s={r.state} late={r.late} />
+                      <StatePill s={r.state} late={r.late} o={r} testID={`att-${r.sessionId}-state`} />
                     </View>
                   ) : null}
                 </View>
-                {big ? null : <StatePill s={r.state} late={r.late} />}
+                {big ? null : <StatePill s={r.state} late={r.late} o={r} testID={`att-${r.sessionId}-state`} />}
               </Line>
             ))}
           </StoneList>

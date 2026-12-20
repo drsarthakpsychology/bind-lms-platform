@@ -10,8 +10,8 @@ import { haptic } from "@/lib/haptics";
 import { curves, dur, Press, presets, staggerDelay, useMotionTier } from "@/motion";
 import { fonts, layout, space, useTheme, type Palette } from "@/theme";
 import type { AttendState, ClinicSession, LeaveStatus, OpdVisitStatus } from "./contract";
-import { inIndia, LEAVE_WORD, rangeLabel, sessionTitle, stateWord, timeLabel, VISIT_WORD } from "./logic";
-import { KIND_ICON, LEAVE_TONE, STATE_TONE, VISIT_TONE } from "./parts";
+import { inIndia, LEAVE_WORD, rangeLabel, sessionTitle, stateWord, timeLabel, VISIT_WORD, type OnlineMark } from "./logic";
+import { KIND_ICON, LEAVE_TONE, stateTone, VISIT_TONE } from "./parts";
 
 /**
  * The student clinic screens' own parts, in the Layers look (docs/DESIGN.md).
@@ -54,7 +54,11 @@ export function Pill({ tone, children, testID }: { tone: Tone; children: string;
   );
 }
 
-export const StatePill = ({ s, late }: { s: AttendState; late?: boolean }) => <Pill tone={STATE_TONE[s]}>{stateWord(s, late)}</Pill>;
+export const StatePill = ({ s, late, o, testID }: { s: AttendState; late?: boolean; /** Online attendance on this session, when the server says so. */ o?: OnlineMark; testID?: string }) => (
+  <Pill tone={stateTone(s, o)} testID={testID}>
+    {stateWord(s, late, o)}
+  </Pill>
+);
 export const LeavePill = ({ s, testID }: { s: LeaveStatus; testID?: string }) => (
   <Pill tone={LEAVE_TONE[s]} testID={testID}>
     {LEAVE_WORD[s]}
@@ -104,10 +108,10 @@ export function SessionLine2({ s, onPress, testID }: { s: ClinicSession; onPress
   const Icon = KIND_ICON[s.kind] ?? KIND_ICON.other;
   const cancelled = s.status === "cancelled";
   const where = s.place || (s.link || s.kind === "online_class" ? "Online" : "");
-  const label = `${sessionTitle(s)}, ${inIndia(rangeLabel(s.start, s.end))}${where ? `, ${where}` : ""}${cancelled ? ", cancelled" : ""}${s.mine ? `, ${stateWord(s.mine.state, s.mine.late)}` : ""}`;
+  const label = `${sessionTitle(s)}, ${inIndia(rangeLabel(s.start, s.end))}${where ? `, ${where}` : ""}${cancelled ? ", cancelled" : ""}${s.mine ? `, ${stateWord(s.mine.state, s.mine.late, s.mine)}` : ""}`;
   // Large text: the state goes under the words, so the title keeps the width and never breaks inside a word.
   const big = useBigText();
-  const pill = s.mine && !cancelled ? <StatePill s={s.mine.state} late={s.mine.late} /> : null;
+  const pill = s.mine && !cancelled ? <StatePill s={s.mine.state} late={s.mine.late} o={s.mine} /> : null;
   return (
     <Line testID={testID} onPress={onPress} label={label}>
       <View style={{ width: 62 }}>

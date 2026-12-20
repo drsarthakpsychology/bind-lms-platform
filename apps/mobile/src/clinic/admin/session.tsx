@@ -5,7 +5,7 @@ import { View } from "react-native";
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
 import type { FindChip } from "@/admin/find";
 import { FinderLink, ListFinder, useListFind } from "@/admin/finder";
-import { OptionRow, Quiet, SelectRow, SmallButton } from "@/admin/kit";
+import { OptionRow, Quiet, SelectRow, SmallButton, Status } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
 import { Button, Field, screenList, Sheet, T, toast } from "@/ds";
 import { Footer, Pinned, Screen, SlotRows } from "@/admin/ui";
@@ -124,6 +124,9 @@ function QuickNote({ label, on, onPress }: { label: string; on: boolean; onPress
   );
 }
 
+/** An online mark for a class not over yet: it counts once the class is over, unless the student scans in. */
+export const ONLINE_HELD = "Online, counted after the class";
+
 /** "On time, set by Owner. In 8:41 am · Out 11:58 am": the real times always stay. */
 export function rosterTimes(r: RosterRow): string {
   const times = [r.inAt ? `In ${clockOf(r.inAt)}${r.late && !r.onTime ? ", late" : ""}` : "", r.outAt ? `Out ${clockOf(r.outAt)}` : "", r.leaveAt ? `Leaving at ${timeLabel(r.leaveAt)}` : ""].filter(Boolean).join(" · ");
@@ -156,13 +159,24 @@ function RosterLine({ r, onPress, canWrite, picking, picked, onPick, onTimeFor }
             Marked by hand: {r.note}
           </T>
         ) : null}
+        {r.onlineHeld && !r.online ? (
+          <T v="small" tone="muted" testID={`roster-${r.studentId}-held`}>
+            {ONLINE_HELD}
+          </T>
+        ) : null}
         {onTimeFor && !picking && r.inAt && (r.onTime || r.late) ? (
           <View style={{ flexDirection: "row", marginTop: space[1] }}>
             <OnTimeButton r={r} sessionId={onTimeFor} />
           </View>
         ) : null}
       </View>
-      <RosterWord s={r.state} />
+      {r.online ? (
+        <Status tone="quiet" testID={`roster-${r.studentId}-online`}>
+          Online
+        </Status>
+      ) : (
+        <RosterWord s={r.state} />
+      )}
     </View>
   );
   if (picking && canWrite && onPick) {
@@ -180,7 +194,7 @@ function RosterLine({ r, onPress, canWrite, picking, picked, onPick, onTimeFor }
         <Press
           testID={`roster-${r.studentId}`}
           accessibilityRole="button"
-          accessibilityLabel={`${r.name}. ${times || "No scan"}. Mark by hand`}
+          accessibilityLabel={`${r.name}. ${r.online ? "Online. " : r.onlineHeld ? `${ONLINE_HELD}. ` : ""}${times || "No scan"}. Mark by hand`}
           onPress={() => {
             onPress();
           }}
@@ -207,12 +221,14 @@ function RosterCard({ first, last, children }: { first: boolean; last: boolean; 
 /** The state chips; their counts stand in for the old row of number tiles. */
 export const ROSTER_CHIPS: FindChip<RosterRow>[] = [
   { id: "all", label: "Everyone" },
-  { id: "in", label: "In", test: (r) => r.state === "in" },
-  { id: "out", label: "Left", test: (r) => r.state === "out" || r.state === "no_out" || r.state === "left_early" },
-  { id: "missing", label: "Not here", test: (r) => r.state === "missing" },
+  { id: "in", label: "In", test: (r) => r.state === "in" && !r.online },
+  { id: "out", label: "Left", test: (r) => (r.state === "out" || r.state === "no_out" || r.state === "left_early") && !r.online },
+  { id: "missing", label: "Not here", test: (r) => r.state === "missing" && !r.onlineHeld },
   { id: "late", label: "Late", test: (r) => r.late },
   { id: "leave", label: "On leave", test: (r) => r.state === "leave" },
 ];
+/** The same chips with Online (present online, or online counted after the class): shown only when the session has any, so no empty chip sits there. */
+export const ROSTER_CHIPS_ONLINE: FindChip<RosterRow>[] = [...ROSTER_CHIPS.slice(0, 3), { id: "online", label: "Online", test: (r) => !!r.online || (!!r.onlineHeld && r.state === "missing") }, ...ROSTER_CHIPS.slice(3)];
 const rosterPerson = (r: RosterRow) => ({ name: r.name, roll: r.roll });
 
 export function SessionBody({ d }: { d: AdminSessionDetail }) {
@@ -227,7 +243,8 @@ export function SessionBody({ d }: { d: AdminSessionDetail }) {
   const s = d.session;
   const ready = !!d.tracking?.ready;
   // The list is in name order (a row never jumps while it is read); who is in, late or missing is a chip.
-  const find = useListFind({ items: d.roster, person: rosterPerson, chips: ROSTER_CHIPS });
+  const chips = d.roster.some((r) => r.online || r.onlineHeld) ? ROSTER_CHIPS_ONLINE : ROSTER_CHIPS;
+  const find = useListFind({ items: d.roster, person: rosterPerson, chips });
   const rows = find.rows;
   const typing = !!find.query.trim();
   const { run: runUndo } = useAdminAction();
@@ -269,7 +286,7 @@ export function SessionBody({ d }: { d: AdminSessionDetail }) {
       <Pinned>
         <ListFinder
           find={find}
-          chips={ROSTER_CHIPS}
+          chips={chips}
           placeholder="Find a student"
           label="Find a student by name or roll number"
           line={`${n.in + n.out} of ${n.expected} came`}

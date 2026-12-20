@@ -84,7 +84,7 @@ export function session(v: unknown): C.ClinicSession {
     slotId: r.slotId === undefined ? (r.origin === "timetable" ? "" : null) : strOr(r.slotId),
     // Round 15: check-in stopped or the session ended (absent from older servers).
     ...(checkInLine(r.checkIn) ? { checkIn: checkInLine(r.checkIn) } : {}),
-    mine: my && state ? { state: cancelled ? "cancelled" : state, inAt, outAt, late: bool(my.late) || my.status === "late", leaveAt: strOr(my.earlyLeaveAt), missedOpd: my.status === "on_leave" && bool(my.missedOpd) } : null,
+    mine: my && state ? { state: cancelled ? "cancelled" : state, inAt, outAt, late: bool(my.late) || my.status === "late", leaveAt: strOr(my.earlyLeaveAt), missedOpd: my.status === "on_leave" && bool(my.missedOpd), ...(my.online === true ? { online: true } : {}), ...(my.onlineHeld === true ? { onlineHeld: true } : {}) } : null,
   };
 }
 
@@ -252,7 +252,7 @@ export function attendance(v: unknown): C.MyAttendance {
   const rows = sortT(arr(r.sessions).filter(mineOnly).map(session))
     .filter((x) => x.mine && x.mine.state !== "upcoming" && x.mine.state !== "open" && x.status !== "cancelled")
     .reverse()
-    .map((x) => ({ sessionId: x.id, date: x.date, start: x.start, end: x.end, title: x.title || "Session", kind: x.kind, state: x.mine!.state, inAt: x.mine!.inAt, outAt: x.mine!.outAt, late: x.mine!.late, missedOpd: x.mine!.missedOpd }));
+    .map((x) => ({ sessionId: x.id, date: x.date, start: x.start, end: x.end, title: x.title || "Session", kind: x.kind, state: x.mine!.state, inAt: x.mine!.inAt, outAt: x.mine!.outAt, late: x.mine!.late, missedOpd: x.mine!.missedOpd, ...(x.mine!.online ? { online: true } : {}), ...(x.mine!.onlineHeld ? { onlineHeld: true } : {}) }));
   // Every number comes from the server's one shared count. An older server sends no `counted`: fall back to its own numbers.
   const late = num(s.late);
   const leftEarly = num(s.leftEarly);
@@ -260,7 +260,8 @@ export function attendance(v: unknown): C.MyAttendance {
   const counted = hasCount ? num(s.counted) : Math.max(0, num(s.required) - num(s.onLeave));
   const came = hasCount ? num(s.countedPresent) : Math.min(num(s.attended), counted);
   const present = typeof s.present === "number" ? num(s.present) : Math.max(0, num(s.attended) - late);
-  return { pct: numOr(s.percent), present, leftEarly, came, counted, late, missed: num(s.absent), onLeave: num(s.onLeave), noOut: num(s.noScanOut), total: num(s.required), minutes: num(s.minutes), rows };
+  const online = num(s.online);
+  return { pct: numOr(s.percent), present, leftEarly, came, counted, late, missed: num(s.absent), onLeave: num(s.onLeave), noOut: num(s.noScanOut), total: num(s.required), minutes: num(s.minutes), rows, ...(online > 0 ? { online } : {}) };
 }
 
 /* --------------------------------------------------------------- admin */
@@ -333,7 +334,7 @@ export function sessionDetail(v: unknown): C.AdminSessionDetail {
     .map((o) => {
       const inAt = strOr(o.inAt);
       const outAt = strOr(o.outAt);
-      return { studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), roll: strOr(o.roll), state: rosterState(o.status, outAt, inAt, o.mark), inAt, outAt, late: bool(o.late) || o.status === "late", manual: bool(o.manual), note: strOr(o.note), leaveAt: strOr(o.earlyLeaveAt), onTime: bool(o.onTime), onTimeBy: strOr(o.onTimeBy), onTimeAt: strOr(o.onTimeAt) };
+      return { studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), roll: strOr(o.roll), state: rosterState(o.status, outAt, inAt, o.mark), inAt, outAt, late: bool(o.late) || o.status === "late", manual: bool(o.manual), note: strOr(o.note), leaveAt: strOr(o.earlyLeaveAt), onTime: bool(o.onTime), onTimeBy: strOr(o.onTimeBy), onTimeAt: strOr(o.onTimeAt), ...(o.online === true ? { online: true } : {}), ...(o.onlineHeld === true ? { onlineHeld: true } : {}) };
     })
     .sort(byName);
   const t = tracking(r.tracking);

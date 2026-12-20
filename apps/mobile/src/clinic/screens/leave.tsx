@@ -13,6 +13,8 @@ import { ClinicLoaded } from "../loaded";
 import type { ClinicSession, LeavePage, LeaveRequest } from "../contract";
 import { canLeaveEarly, dateLabel, earlyTimes, INDIA_TIME, inIndia, phoneAbroad, rangeLabel, relDay, requestTitle, sessionTitle, timeLabel, todayIST } from "../logic";
 import { LeavePill, StoneList } from "../ui";
+import { onlineKeys } from "../online";
+import { AttendOnlinePart } from "./online-part";
 
 /** A whole-row tick: the row is the target (56px), the box shows the state. */
 export function PickRow({ on, onPress, title, meta, radio, testID }: { on: boolean; onPress: () => void; title: string; meta?: string; radio?: boolean; testID?: string }) {
@@ -347,7 +349,10 @@ export function LeaveScreen() {
   return (
     <AreaProvider area="home">
       <OwnHeader />
-      <Screen area="home" safeTop top={<BackBar home="/home" />} title="Leave" field={field} testID="clinic-leave" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+      <Screen area="home" safeTop top={<BackBar home="/home" />} title="Leave" field={field} testID="clinic-leave" onRefresh={() => {
+          void q.refetch();
+          void qc.invalidateQueries({ queryKey: onlineKeys.mine });
+        }} refreshing={q.isRefetching}>
         <ClinicLoaded q={q} what="your leave" skeleton={<LeaveSkeleton />}>
           {(p) => (
             <View style={{ gap: space[5] }}>
@@ -390,6 +395,7 @@ export function LeaveScreen() {
                   <QuietEmpty sketch="tray" action={{ label: "Ask for leave", onPress: () => setSheet("ask") }} title="No requests yet" body="What you ask for shows here, with the admin's answer." />
                 )}
               </View>
+              <AttendOnlinePart />
               <AskSheet open={sheet === "ask"} onClose={() => setSheet(null)} page={p} onDone={done} />
               <EarlySheet open={sheet === "early"} onClose={() => setSheet(null)} page={p} onDone={done} />
               <ConfirmStep
