@@ -7,6 +7,8 @@ import { isTestCohort } from "@/lib/test-mode/rules";
 import { ApiFail } from "./respond";
 import { startTaskDueClock, DUE_NOT_SET } from "@/lib/course/task-default";
 import { notifyTaskLive } from "@/lib/notify/tasks";
+import { pickPending } from "@/lib/media/encode-queue";
+import type { CourseVideoState } from "./contract";
 
 /**
  * Round 12 admin pieces for the app (cohort make and edit, lessons status and
@@ -116,7 +118,23 @@ export const lessonEditSchema = z
   })
   .refine((b) => b.status !== undefined || b.title !== undefined, "empty");
 
-export type AdminLessonRow = { id: string; title: string; week: number | null; status: LessonStatus; hasVideo: boolean };
+/**
+ * One lecture. The fields after `hasVideo` were added for the course builder
+ * on the phone; older app builds ignore them.
+ */
+export type AdminLessonRow = {
+  id: string;
+  title: string;
+  week: number | null;
+  status: LessonStatus;
+  hasVideo: boolean;
+  /** Its number in the course (students play by this). */
+  order?: number;
+  description?: string;
+  video?: CourseVideoState;
+  /** The lecture's task, when it has one: shown to students or hidden. */
+  task?: { live: boolean } | null;
+};
 export type AdminLessonCourse = { id: string; title: string; published: boolean; lessons: AdminLessonRow[] };
 export type AdminLessons = { courses: AdminLessonCourse[]; statusReady: boolean; canWrite: boolean };
 
@@ -125,6 +143,48 @@ function columnMissing(e: { code?: string; message?: string } | null | undefined
 }
 
 const asStatus = (v: unknown): LessonStatus => (LESSON_STATUSES.includes(v as LessonStatus) ? (v as LessonStatus) : "unlocked");
+
+/**
+ * The website editor's video words: no file, failed, or ready (a file with no
+ * status is ready). Ready but still waiting for its quality copies reads
+ * "getting-ready". Pure.
+ */
+export function videoState(path: unknown, status: unknown, waiting: boolean): CourseVideoState {
+  if (!path) return "none";
+  if (status === "failed") return "failed";
+  if (status !== "ready" && status !== null && status !== undefined) return "getting-ready";
+  return waiting ? "getting-ready" : "ready";
+}
+
+/**
+ * What the course builder adds to each lecture: notes, video status, the
+ * quality copies still waiting, and the task. Best effort: a read that fails
+ * leaves those fields out instead of failing the list.
+ */
+async function lessonExtras(db: Db): Promise<{
+  text: Map<string, string>;
+  status: Map<string, string | null>;
+  media: { lesson_id: string; provider: string | null; bucket: string | null; key_prefix: string | null; master_playlist: string | null }[];
+  tasks: Map<string, boolean>;
+}> {
+  const out = { text: new Map<string, string>(), status: new Map<string, string | null>(), media: [] as { lesson_id: string; provider: string | null; bucket: string | null; key_prefix: string | null; master_playlist: string | null }[], tasks: new Map<string, boolean>() };
+  try {
+    const [l, m, a] = await Promise.all([
+      allRows(() => db.from("lessons").select("id, description, video_status").order("id", { ascending: true })),
+      allRows(() => db.from("media_assets").select("lesson_id, provider, bucket, key_prefix, master_playlist").is("master_playlist", null).order("lesson_id", { ascending: true })),
+      allRows(() => db.from("assignments").select("lesson_id, is_published").order("lesson_id", { ascending: true })),
+    ]);
+    for (const r of (l.error ? [] : (l.data ?? [])) as { id: string; description?: string | null; video_status?: string | null }[]) {
+      out.text.set(String(r.id), r.description ?? "");
+      out.status.set(String(r.id), r.video_status ?? null);
+    }
+    if (!m.error) out.media = (m.data ?? []) as typeof out.media;
+    for (const r of (a.error ? [] : (a.data ?? [])) as { lesson_id: string | null; is_published: boolean | null }[]) if (r.lesson_id) out.tasks.set(String(r.lesson_id), r.is_published === true);
+  } catch {
+    /* the list still shows without them */
+  }
+  return out;
+}
 
 /** Every course with its lessons in the website builder's order. */
 export async function lessonsList(db: Db, canWrite: boolean): Promise<AdminLessons> {
@@ -143,10 +203,23 @@ export async function lessonsList(db: Db, canWrite: boolean): Promise<AdminLesso
     if (again.error) throw new ApiFail("server_error");
     rows = again.data as Record<string, unknown>[] | null;
   }
+  const extra = await lessonExtras(db);
+  const waiting = new Set(pickPending(extra.media, (rows ?? []).map((r) => ({ id: String(r.id), video_storage_path: typeof r.video_storage_path === "string" ? r.video_storage_path : null }))).map((j) => j.lessonId));
   const by = new Map<string, AdminLessonRow[]>();
   for (const r of rows ?? []) {
     const list = by.get(String(r.course_id)) ?? [];
-    list.push({ id: String(r.id), title: String(r.title ?? "Lesson"), week: typeof r.week === "number" ? r.week : null, status: statusReady ? asStatus(r.status) : "unlocked", hasVideo: Boolean(r.video_storage_path) });
+    const id = String(r.id);
+    list.push({
+      id,
+      title: String(r.title ?? "Lesson"),
+      week: typeof r.week === "number" ? r.week : null,
+      status: statusReady ? asStatus(r.status) : "unlocked",
+      hasVideo: Boolean(r.video_storage_path),
+      order: typeof r.order_index === "number" ? r.order_index : undefined,
+      description: typeof extra.text.get(id) === "string" ? extra.text.get(id) : "",
+      video: videoState(r.video_storage_path, extra.status.get(id), waiting.has(id)),
+      task: extra.tasks.has(id) ? { live: extra.tasks.get(id) === true } : null,
+    });
     by.set(String(r.course_id), list);
   }
   return {

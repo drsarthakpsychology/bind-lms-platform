@@ -5,28 +5,37 @@ import { requireSuperAdmin } from "@/lib/auth/guards";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { guardedDelete } from "@/lib/admin/delete-guard";
 
-export type CreateCourseState = { error: string | null };
+export type CreateCourseState = { error: string | null; id?: string | null };
+
+/**
+ * Make a course and answer its id. The website's form and the app's
+ * "New course" both come here. Super Admin only.
+ */
+export async function createCourseRecord(title: string, isPublished: boolean): Promise<{ error: string | null; id?: string }> {
+  if (!(await requireSuperAdmin())) return { error: "Not authorized." };
+  const clean = String(title ?? "").trim();
+  if (!clean) return { error: "Title is required." };
+  if (clean.length > 200) return { error: "Keep the course name under 200 letters." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("courses")
+    .insert({ title: clean, is_published: Boolean(isPublished) })
+    .select("id")
+    .single();
+
+  if (error || !data) return { error: "The course was not made. Try again in a minute." };
+
+  revalidatePath("/admin/courses");
+  return { error: null, id: String((data as { id: string }).id) };
+}
 
 export async function createCourse(
   _prevState: CreateCourseState,
   formData: FormData,
 ): Promise<CreateCourseState> {
-  if (!(await requireSuperAdmin())) return { error: "Not authorized." };
-
-  const title = String(formData.get("title") ?? "").trim();
-  const isPublished = formData.get("isPublished") === "on";
-
-  if (!title) return { error: "Title is required." };
-
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("courses")
-    .insert({ title, is_published: isPublished });
-
-  if (error) return { error: "The course was not made. Try again in a minute." };
-
-  revalidatePath("/admin/courses");
-  return { error: null };
+  const r = await createCourseRecord(String(formData.get("title") ?? ""), formData.get("isPublished") === "on");
+  return { error: r.error, id: r.id ?? null };
 }
 
 export async function setCoursePublished(

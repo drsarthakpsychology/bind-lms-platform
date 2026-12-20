@@ -3030,3 +3030,42 @@ export type ClinicOnlineAssignOptions = {
 /** POST /clinic/admin/online/undo { batchId } (Super Admin): exactly reverses that action. */
 export type ClinicOnlineUndoBody = { batchId: string };
 export type ClinicOnlineUndoResult = { undone: number };
+
+// ------------------------------------------ course builder on the phone (admin)
+// The website's course builder (src/app/(dashboard)/admin/courses) through
+// /api/app/v1/admin. Super Admin writes; a View Admin reads only.
+
+/** Where a lecture's video stands. "getting-ready": uploaded, the 1080p, 720p, 480p and 240p copies are still being made (it already plays as the uploaded file). */
+export type CourseVideoState = "none" | "getting-ready" | "ready" | "failed";
+/** POST /admin/courses { title, published }. */
+export type CourseCreateBody = { title: string; published?: boolean };
+export type CourseCreateResult = { id: string; title: string; published: boolean };
+/** PATCH /admin/courses/:id: only the fields that change. */
+export type CourseEditBody = { title?: string; published?: boolean };
+export type CourseEditResult = { id: string; title?: string; published?: boolean };
+/** PUT /admin/courses/:id/order: only the lectures that moved. `order` is the number in the course (1 and up). */
+export type LessonOrderBody = { items: { id: string; week: number; order: number }[] };
+/** POST /admin/courses/:id/lessons: a new lecture with a video already uploaded (`videoKey` from the upload steps). `shareWith`: a cohort id, "all", or left out. */
+export type LessonCreateBody = { title: string; description?: string; week: number; videoKey: string; shareWith?: string };
+export type LessonCreateResult = { id: string; notice: string | null; status: "hidden" | "live" | "unlocked" | null };
+/** PUT /admin/lessons/:id/details. */
+export type LessonDetailsBody = { title: string; description: string; week: number };
+export type LessonDetailsResult = { id: string; notice: string | null };
+/** POST /admin/lessons/:id/video: put a newly uploaded video on the lecture (Replace video). */
+export type LessonVideoBody = { videoKey: string };
+/** POST /admin/lessons/:id/task: show or hide the lecture's task (it must already exist). */
+export type LessonTaskBody = { live: boolean };
+/** POST /admin/courses/:id/upload. The phone sends the bytes straight to video storage through the links these steps sign; the file never passes through the website. */
+export type LectureUploadBody =
+  | { step: "start"; fileName: string; size: number; contentType: string }
+  | { step: "sign"; key: string; uploadId: string; parts: number[] }
+  | { step: "list"; key: string; uploadId: string }
+  | { step: "finish"; key: string; uploadId: string; partCount: number }
+  | { step: "exists"; key: string }
+  | { step: "cancel"; key: string; uploadId: string };
+export type LectureUploadStart =
+  | { mode: "single"; url: string; key: string }
+  | { mode: "parts"; key: string; uploadId: string; partSize: number; partCount: number };
+export type LectureUploadSigned = { urls: Record<string, string> };
+export type LectureUploadParts = { parts: number[] };
+export type LectureUploadExists = { exists: boolean };
