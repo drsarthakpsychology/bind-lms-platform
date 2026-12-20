@@ -61,7 +61,7 @@ export type ClinicSession = {
   /** Round 15: the admin stopped check-in or ended the session; the plain line to show. Absent from older servers. */
   checkIn?: string | null;
   /** For a student, when it is theirs (a compulsory class or an OPD day they are assigned to): their state. */
-  mine: { state: AttendState; inAt: string | null; outAt: string | null; late: boolean; leaveAt: string | null; /** On leave because an assigned OPD day was missed. */ missedOpd?: boolean } | null;
+  mine: { state: AttendState; inAt: string | null; outAt: string | null; late: boolean; leaveAt: string | null; /** On leave because an assigned OPD day was missed. */ missedOpd?: boolean; /** Present online (watched the recording): full present. */ online?: boolean; /** Online present given, added once the class is over (an in person scan wins). */ onlineHeld?: boolean } | null;
 };
 
 /* ------------------------------------------------------------ student */
@@ -177,7 +177,9 @@ export type MyAttendance = {
   total: number;
   minutes: number;
   /** `start`/`end`: the session's planned times ("08:20"). */
-  rows: { sessionId: string; date: string; title: string; kind: SessionKind; state: AttendState; inAt: string | null; outAt: string | null; late: boolean; missedOpd?: boolean; start?: string; end?: string }[];
+  rows: { sessionId: string; date: string; title: string; kind: SessionKind; state: AttendState; inAt: string | null; outAt: string | null; late: boolean; missedOpd?: boolean; start?: string; end?: string; online?: boolean; onlineHeld?: boolean }[];
+  /** Of the sessions came to, the ones present online (already in `came` and `present`). Absent from older servers. */
+  online?: number;
 };
 
 /* -------------------------------------------------------------- admin */
@@ -215,6 +217,10 @@ export type RosterRow = {
   onTime?: boolean;
   onTimeBy?: string | null;
   onTimeAt?: string | null;
+  /** Present online (watched the recording), counted as present. */
+  online?: boolean;
+  /** Online present given, counted once the class is over. */
+  onlineHeld?: boolean;
 };
 export type AdminSessionDetail = {
   session: AdminSession;

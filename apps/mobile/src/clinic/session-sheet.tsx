@@ -54,7 +54,7 @@ export function SessionSheet({ s, onClose, today }: { s: ClinicSession | null; o
             {x.mine && !cancelled ? (
               <Fact label="You">
                 <View style={{ gap: space[1] }}>
-                  <StatePill s={x.mine.state} late={x.mine.late} />
+                  <StatePill s={x.mine.state} late={x.mine.late} o={x.mine} />
                   {x.mine.inAt ? (
                     <T v="small" tone="muted" num>
                       {inIndia(`In ${clockOf(x.mine.inAt)}${x.mine.outAt ? ` · Out ${clockOf(x.mine.outAt)}` : ""}`)}

@@ -5,7 +5,7 @@ import { View } from "react-native";
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
 import type { FindChip } from "@/admin/find";
 import { FinderLink, ListFinder, useListFind } from "@/admin/finder";
-import { OptionRow, Quiet, SelectRow, SmallButton } from "@/admin/kit";
+import { OptionRow, Quiet, SelectRow, SmallButton, Status } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
 import { Button, Field, screenList, Sheet, T, toast } from "@/ds";
 import { Footer, Pinned, Screen, SlotRows } from "@/admin/ui";
@@ -124,6 +124,9 @@ function QuickNote({ label, on, onPress }: { label: string; on: boolean; onPress
   );
 }
 
+/** An online mark for a class not over yet: it counts once the class is over, unless the student scans in. */
+export const ONLINE_HELD = "Online, counted after the class";
+
 /** "On time, set by Owner. In 8:41 am · Out 11:58 am": the real times always stay. */
 export function rosterTimes(r: RosterRow): string {
   const times = [r.inAt ? `In ${clockOf(r.inAt)}${r.late && !r.onTime ? ", late" : ""}` : "", r.outAt ? `Out ${clockOf(r.outAt)}` : "", r.leaveAt ? `Leaving at ${timeLabel(r.leaveAt)}` : ""].filter(Boolean).join(" · ");
@@ -156,13 +159,24 @@ function RosterLine({ r, onPress, canWrite, picking, picked, onPick, onTimeFor }
             Marked by hand: {r.note}
           </T>
         ) : null}
+        {r.onlineHeld && !r.online ? (
+          <T v="small" tone="muted" testID={`roster-${r.studentId}-held`}>
+            {ONLINE_HELD}
+          </T>
+        ) : null}
         {onTimeFor && !picking && r.inAt && (r.onTime || r.late) ? (
           <View style={{ flexDirection: "row", marginTop: space[1] }}>
             <OnTimeButton r={r} sessionId={onTimeFor} />
           </View>
         ) : null}
       </View>
-      <RosterWord s={r.state} />
+      {r.online ? (
+        <Status tone="quiet" testID={`roster-${r.studentId}-online`}>
+          Online
+        </Status>
+      ) : (
+        <RosterWord s={r.state} />
+      )}
     </View>
   );
   if (picking && canWrite && onPick) {
@@ -180,7 +194,7 @@ function RosterLine({ r, onPress, canWrite, picking, picked, onPick, onTimeFor }
         <Press
           testID={`roster-${r.studentId}`}
           accessibilityRole="button"
-          accessibilityLabel={`${r.name}. ${times || "No scan"}. Mark by hand`}
+          accessibilityLabel={`${r.name}. ${r.online ? "Online. " : r.onlineHeld ? `${ONLINE_HELD}. ` : ""}${times || "No scan"}. Mark by hand`}
           onPress={() => {
             onPress();
           }}
