@@ -1,0 +1,431 @@
+import type * as W from "@/api/contract";
+import { ApiFailure } from "@/api/errors";
+import { arr, bool, num, obj, str, strOr } from "@/admin/safe";
+import { dateLabel, inIndia, rangeLabel, relDay, timeLabel } from "./logic";
+
+/**
+ * Adaptive OPD (docs/app/API_CONTRACT_CLINIC.md, "Adaptive OPD"): days are
+ * planned ahead per student and can change as others finish their cases.
+ * Every answer goes through the readers below, so a missing or odd field never
+ * breaks a screen, and every field the server added is optional: an older
+ * server, or one before the OPD planning database update, simply has no plan
+ * and nothing new shows (the student screens), or the screen says calmly that
+ * OPD planning is not set up yet (the admin board).
+ *
+ * Pure: no calls here (those are in ./plan-api.ts), so ./api.ts can read the
+ * plan block of GET /clinic/opd without a loop between the files.
+ */
+
+type Raw = Record<string, unknown>;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const CLOCK = /^\d{1,2}:\d{2}$/;
+const day = (v: unknown): string | null => (typeof v === "string" && DATE.test(v) ? v : null);
+const days = (v: unknown): string[] => [...new Set(arr<unknown>(v).map(day).filter((x): x is string => !!x))].sort();
+const clock = (v: unknown, d: string): string => (typeof v === "string" && CLOCK.test(v) ? v : d);
+function oneOf<T extends string>(v: unknown, list: readonly T[], d: T): T;
+function oneOf<T extends string>(v: unknown, list: readonly T[], d: null): T | null;
+function oneOf<T extends string>(v: unknown, list: readonly T[], d: T | null): T | null {
+  return list.includes(v as T) ? (v as T) : d;
+}
+/** Server text is written without dashes; a stray one never reaches a student. */
+export const noDash = (s: string): string => s.replace(/\s*[\u2013\u2014]\s*/g, ", ");
+
+export const BATCHES = ["morning", "evening"] as const;
+export const SHIFTS = ["morning", "evening", "both"] as const;
+export const DURATIONS = ["1m", "2m", "3m", "other"] as const;
+export const PRIORITIES = ["high", "normal", "low"] as const;
+export const STUDENT_STATUSES = ["active", "on_hold", "finished_by_admin", "withdrawn", "needs_details"] as const;
+export const PLAN_STATUSES = ["needs_details", "not_started", "waiting", "scheduled", "finished", "on_hold"] as const;
+export const BOARD_LISTS = ["to_schedule", "waiting", "cases_left", "papers_upload", "papers_review", "finished", "not_started", "changed_week"] as const;
+const MODES = ["off", "review", "auto"] as const;
+const TRIGGERS = ["weekly", "manual", "finish", "missed", "dirty", "fill"] as const;
+const RUN_STATUSES = ["running", "applied", "proposed", "noop", "refused", "failed", "discarded", "stale"] as const;
+
+/** The OPD planning update is not in the database yet (503), or the server is older (404). */
+export function notSetUp(e: unknown): boolean {
+  return e instanceof ApiFailure && (e.code === "unavailable" || e.status === 503 || e.code === "not_found" || e.status === 404);
+}
+
+/* ---------------------------------------------------------------- student */
+
+export function readSeat(v: unknown): W.ClinicOpdSeat | null {
+  const r = obj(v);
+  const d = day(r.date);
+  const b = oneOf(r.batch, BATCHES, null);
+  return d && b ? { date: d, batch: b } : null;
+}
+
+function readDuration(v: unknown): W.ClinicMyOpdPlan["duration"] {
+  if (!v || typeof v !== "object") return null;
+  const r = obj(v);
+  const key = oneOf(r.key, DURATIONS, null);
+  if (!key) return null;
+  const weeks = r.weeks === null || r.weeks === undefined ? null : Math.max(0, Math.round(num(r.weeks)));
+  return { key, weeks, label: noDash(str(r.label, durationLabel(key, weeks))) };
+}
+
+export function durationLabel(key: W.ClinicOpdDurationKey, weeks: number | null): string {
+  if (key === "1m") return "1 month";
+  if (key === "2m") return "2 months";
+  if (key === "3m") return "3 months";
+  return weeks ? `${weeks} ${weeks === 1 ? "week" : "weeks"}` : "Other";
+}
+
+function readAvailability(v: unknown): W.ClinicOpdAvailability {
+  const r = obj(v);
+  const weeks = r.durationWeeks === null || r.durationWeeks === undefined ? null : Math.max(1, Math.round(num(r.durationWeeks, 1)));
+  return {
+    shift: oneOf(r.shift, SHIFTS, null),
+    durationKey: oneOf(r.durationKey, DURATIONS, null),
+    durationWeeks: weeks,
+    away: days(r.away),
+    blocked: days(r.blocked),
+    canEdit: bool(r.canEdit),
+    canEditDetails: bool(r.canEditDetails),
+    editableFrom: day(r.editableFrom) ?? "",
+    openDates: days(r.openDates),
+  };
+}
+
+/** The plan block of GET /clinic/opd; null when the server sends none (older server, or before the update). */
+export function readMyPlan(v: unknown): W.ClinicMyOpdPlan | null {
+  if (!v || typeof v !== "object") return null;
+  const r = obj(v);
+  const status = oneOf(r.status, PLAN_STATUSES, null);
+  if (!status) return null;
+  const c = obj(r.cases);
+  const p = obj(r.papers);
+  const required = Math.max(0, num(c.required));
+  const done = Math.max(0, num(c.done));
+  return {
+    status,
+    tentative: true,
+    duration: readDuration(r.duration),
+    startDate: day(r.startDate),
+    endDate: day(r.endDate),
+    shift: oneOf(r.shift, SHIFTS, null),
+    upcoming: arr<Raw>(r.upcoming)
+      .map((x): W.ClinicOpdPlanDay | null => {
+        const s = readSeat(x);
+        if (!s) return null;
+        const t = DEFAULT_HOURS[s.batch];
+        return { assignmentId: str(x.assignmentId), ...s, start: clock(x.start, t.start), end: clock(x.end, t.end), pinned: bool(x.pinned), teamMates: Math.max(0, Math.round(num(x.teamMates))) };
+      })
+      .filter((x): x is W.ClinicOpdPlanDay => !!x)
+      .sort((a, b) => (a.date === b.date ? (a.batch < b.batch ? 1 : -1) : a.date < b.date ? -1 : 1)),
+    cases: { done, offline: Math.max(0, num(c.offline)), required, remaining: Math.max(0, typeof c.remaining === "number" ? num(c.remaining) : required - done) },
+    papers: { due: Math.max(0, num(p.due)), overdue: Math.max(0, num(p.overdue)), changes: Math.max(0, num(p.changes)) },
+    updates: arr<Raw>(r.updates)
+      .map((x) => ({ id: str(x.id), at: str(x.at), text: noDash(str(x.text)), was: readSeat(x.was), now: readSeat(x.now) }))
+      .filter((x) => x.text)
+      .slice(0, 10),
+    availability: readAvailability(r.availability),
+  };
+}
+
+export type TodayPlan = NonNullable<W.ClinicTodayOpdPlanFields["opdPlan"]>;
+/** The OPD line of GET /clinic/today; null when the server sends none. */
+export function readTodayPlan(v: unknown): TodayPlan | null {
+  if (!v || typeof v !== "object") return null;
+  const r = obj(v);
+  const status = oneOf(r.status, PLAN_STATUSES, null);
+  if (!status) return null;
+  const n = r.next && typeof r.next === "object" ? obj(r.next) : null;
+  const seat = n ? readSeat(n) : null;
+  return {
+    status,
+    next: seat ? { ...seat, start: clock(n!.start, DEFAULT_HOURS[seat.batch].start), end: clock(n!.end, DEFAULT_HOURS[seat.batch].end) } : null,
+    casesDone: Math.max(0, num(r.casesDone)),
+    casesRequired: Math.max(0, num(r.casesRequired)),
+    papersDue: Math.max(0, num(r.papersDue)),
+  };
+}
+
+/** The usual OPD hours, when a day comes without its session's own times. */
+export const DEFAULT_HOURS: Record<W.ClinicBatch, { start: string; end: string }> = { morning: { start: "11:00", end: "14:00" }, evening: { start: "17:00", end: "20:00" } };
+
+export const SHIFT_NAME: Record<W.ClinicOpdShift, string> = { morning: "Morning", evening: "Evening", both: "Either" };
+
+/** "Morning, 11 am to 2 pm" (with India time on a phone abroad). */
+export function shiftLine(s: W.ClinicOpdShift): string {
+  if (s === "both") return "Either, morning or evening";
+  const h = DEFAULT_HOURS[s];
+  return `${SHIFT_NAME[s]}, ${inIndia(rangeLabel(h.start, h.end))}`;
+}
+
+/** "Tue 8 Dec, morning, 11 am to 2 pm" ("Today" or "Tomorrow" for those days). */
+export function seatLine(d: { date: string; batch: W.ClinicBatch; start: string; end: string }, today: string): string {
+  return `${relDay(d.date, today)}, ${d.batch}, ${inIndia(rangeLabel(d.start, d.end))}`;
+}
+
+/** Every line the student plan shows. No dashes anywhere. */
+export const PLAN_WORDS = {
+  title: "My OPD",
+  tentative: "Planned ahead. Your days can change as others finish their cases.",
+  next: (d: { date: string; batch: W.ClinicBatch; start: string; end: string }, today: string) => `Next OPD: ${seatLine(d, today)}`,
+  cases: (done: number, required: number) => {
+    if (!required) return done ? `Cases: ${done} done.` : "Cases: none yet.";
+    const left = Math.max(0, required - done);
+    return left ? `Cases: ${done} of ${required} done. ${left} to go.` : `Cases: all ${required} done.`;
+  },
+  offline: (n: number) => (n ? `Includes ${n} done offline.` : ""),
+  internship: (p: Pick<W.ClinicMyOpdPlan, "duration" | "startDate">) => {
+    const parts = [p.duration ? `Internship: ${p.duration.label}.` : "", p.startDate ? `OPD from ${dateLabel(p.startDate)}.` : ""].filter(Boolean);
+    return parts.join(" ");
+  },
+  papers: (p: W.ClinicMyOpdPlan["papers"]) => {
+    const n = p.due + p.overdue + p.changes;
+    if (!n) return "";
+    const extra = [p.overdue ? `${p.overdue} late` : "", p.changes ? `${p.changes} to redo` : ""].filter(Boolean).join(", ");
+    return `Case papers to upload: ${n}${extra ? ` (${extra})` : ""}`;
+  },
+  status: (p: Pick<W.ClinicMyOpdPlan, "status" | "startDate" | "cases">): string => {
+    switch (p.status) {
+      case "needs_details":
+        return "Tell us about your internship so we can plan your OPD days.";
+      case "not_started":
+        return p.startDate ? `Your OPD starts on ${dateLabel(p.startDate)}. Your days will show here before then.` : "Your OPD has not started yet. Your days will show here before then.";
+      case "waiting":
+        return "You are on the list. Your OPD days will show here as soon as there is room.";
+      case "finished":
+        return p.cases.required ? `You have finished all ${p.cases.required} cases. No more OPD days are needed.` : "You have finished your cases. No more OPD days are needed.";
+      case "on_hold":
+        return "Your OPD is on hold. The admin will let you know.";
+      default:
+        return "";
+    }
+  },
+  fillIn: "Fill in",
+  teamMates: (n: number) => (n ? `Also in this session: ${n} from your team` : ""),
+  changes: "Recent changes",
+  availability: "Your OPD availability",
+  papersLink: "Case papers",
+};
+
+/* ------------------------------------------------------------------ admin */
+
+export function readRules(v: unknown): W.ClinicOpdRules {
+  const r = obj(v);
+  const n = (k: string, d: number) => Math.max(0, Math.round(num(r[k], d)));
+  return {
+    mode: oneOf(r.mode, MODES, "off"),
+    holdDays: n("holdDays", 2),
+    noticeDays: n("noticeDays", 2),
+    changeBudget: n("changeBudget", 2),
+    minGainDays: n("minGainDays", 2),
+    maxPerWeek: n("maxPerWeek", 0),
+    bump: r.bump === "high_only" ? "high_only" : "off",
+    expectedCasesPerVisit: n("expectedCasesPerVisit", 2),
+    weeklyRunDay: Math.min(6, n("weeklyRunDay", 0)),
+    weeklyRunTime: clock(r.weeklyRunTime, "21:00"),
+    autoTopUps: bool(r.autoTopUps),
+    docGraceDays: n("docGraceDays", 2),
+    offlineDocDays: n("offlineDocDays", 14),
+    paperMaxMb: n("paperMaxMb", 15) || 15,
+    docKinds: arr<unknown>(r.docKinds).filter((k): k is "case" | "mmcq" => k === "case" || k === "mmcq"),
+    startRules: arr<Raw>(r.startRules)
+      .map((x) => ({ durationKey: oneOf(x.durationKey, DURATIONS, null), startDate: day(x.startDate) }))
+      .filter((x): x is { durationKey: W.ClinicOpdDurationKey; startDate: string } => !!x.durationKey && !!x.startDate),
+    version: num(r.version),
+  };
+}
+
+function readViolation(v: unknown): W.ClinicOpdViolation {
+  const r = obj(v);
+  const s = readSeat(r);
+  return { rule: str(r.rule), userId: strOr(r.userId), name: strOr(r.name), date: s?.date ?? day(r.date), batch: s?.batch ?? null, text: noDash(str(r.text, "A rule was broken.")) };
+}
+
+export function readRun(v: unknown): W.ClinicOpdRun | null {
+  if (!v || typeof v !== "object") return null;
+  const r = obj(v);
+  if (!str(r.id)) return null;
+  const c = obj(r.counts);
+  return {
+    id: str(r.id),
+    trigger: oneOf(r.trigger, TRIGGERS, "manual"),
+    status: oneOf(r.status, RUN_STATUSES, "failed"),
+    startedAt: str(r.startedAt),
+    finishedAt: strOr(r.finishedAt),
+    counts: { added: num(c.added), moved: num(c.moved), removed: num(c.removed), students: num(c.students) },
+    violations: arr(r.violations).map(readViolation),
+    error: strOr(r.error) ? noDash(str(r.error)) : null,
+    by: strOr(r.by),
+  };
+}
+
+export function readBoardRow(v: unknown): W.ClinicOpdBoardRow | null {
+  const r = obj(v);
+  if (!str(r.userId)) return null;
+  const c = obj(r.cases);
+  const p = obj(r.papers);
+  const required = Math.max(0, num(c.required));
+  const done = Math.max(0, num(c.done));
+  return {
+    userId: str(r.userId),
+    name: strOr(r.name),
+    roll: strOr(r.roll),
+    status: oneOf(r.status, STUDENT_STATUSES, "active"),
+    priority: oneOf(r.priority, PRIORITIES, "normal"),
+    duration: readDuration(r.duration),
+    shift: oneOf(r.shift, SHIFTS, null),
+    startDate: day(r.startDate),
+    endDate: day(r.endDate),
+    cases: { done, offline: Math.max(0, num(c.offline)), required, remaining: Math.max(0, typeof c.remaining === "number" ? num(c.remaining) : required - done) },
+    next: readSeat(r.next),
+    papers: { due: Math.max(0, num(p.due)), overdue: Math.max(0, num(p.overdue)), toReview: Math.max(0, num(p.toReview)) },
+    lists: arr<unknown>(r.lists).filter((x): x is W.ClinicOpdBoardList => BOARD_LISTS.includes(x as W.ClinicOpdBoardList)),
+    note: strOr(r.note) ? noDash(str(r.note)) : null,
+  };
+}
+
+export type Board = W.ClinicOpdBoard & { ready: true };
+export type BoardState = Board | { ready: false; cohortId: string | null };
+
+export function readBoard(v: unknown): Board {
+  const r = obj(v);
+  const counts = obj(r.counts);
+  const proposal = r.proposal && typeof r.proposal === "object" ? obj(r.proposal) : null;
+  const run = proposal ? readRun(proposal) : null;
+  const dirty = r.dirty && typeof r.dirty === "object" ? obj(r.dirty) : null;
+  return {
+    ready: true,
+    v: 1,
+    cohortId: str(r.cohortId),
+    cohorts: arr<Raw>(r.cohorts)
+      .filter((x) => str(x.id))
+      .map((x) => ({ id: str(x.id), name: str(x.name, "Cohort"), completed: bool(x.completed) })),
+    readOnly: bool(r.readOnly),
+    canWrite: bool(r.canWrite),
+    counts: Object.fromEntries(BOARD_LISTS.map((k) => [k, Math.max(0, num(counts[k]))])) as Record<W.ClinicOpdBoardList, number>,
+    rows: arr(r.rows)
+      .map(readBoardRow)
+      .filter((x): x is W.ClinicOpdBoardRow => !!x),
+    free: arr<Raw>(r.free)
+      .map((x) => {
+        const s = readSeat(x);
+        return s ? { ...s, free: Math.max(0, num(x.free)), text: noDash(str(x.text)) } : null;
+      })
+      .filter((x): x is W.ClinicOpdBoard["free"][number] => !!x),
+    needsFix: arr<Raw>(r.needsFix)
+      .map((x) => {
+        const s = readSeat(x);
+        return s && str(x.userId) ? { ...s, userId: str(x.userId), name: strOr(x.name), text: noDash(str(x.text)) } : null;
+      })
+      .filter((x): x is W.ClinicOpdBoard["needsFix"][number] => !!x),
+    rules: readRules(r.rules),
+    lastRun: readRun(r.lastRun),
+    proposal:
+      run && proposal
+        ? {
+            ...run,
+            changes: arr<Raw>(proposal.changes)
+              .map((x) => ({ userId: str(x.userId), name: strOr(x.name), text: noDash(str(x.text)) }))
+              .filter((x) => x.text),
+          }
+        : null,
+    dirty: dirty ? { since: str(dirty.since), reasons: arr<unknown>(dirty.reasons).map((x) => noDash(str(x))).filter(Boolean) } : null,
+  };
+}
+
+export function readWhy(v: unknown): W.ClinicOpdWhy {
+  const r = obj(v);
+  const lines = (x: unknown) => arr<unknown>(x).map((s) => noDash(str(s))).filter(Boolean);
+  return { why: lines(r.why), others: lines(r.others), rules: lines(r.rules) };
+}
+
+export function readHistory(v: unknown): W.ClinicOpdHistory {
+  const r = obj(v);
+  return {
+    v: 1,
+    items: arr<Raw>(r.items)
+      .filter((x) => str(x.id))
+      .map((x) => ({ id: str(x.id), at: str(x.at), userId: strOr(x.userId), name: strOr(x.name), action: str(x.action), code: strOr(x.code), auto: bool(x.auto), by: strOr(x.by), was: readSeat(x.was), now: readSeat(x.now), text: noDash(str(x.text)), reason: strOr(x.reason) })),
+    cursor: strOr(r.cursor),
+  };
+}
+
+/** Why a day change was refused, from the 409 or 422 details. */
+export function readRefusal(e: unknown): W.ClinicOpdApplyRefusal | null {
+  if (!(e instanceof ApiFailure)) return null;
+  const d = obj(e.details);
+  const status = oneOf(d.status, ["stale", "refused", "conflict", "over_seats", "completed", "no_settings", "engine_off"] as const, null);
+  if (!status) return null;
+  return {
+    status,
+    rows: arr<Raw>(d.rows).map((x) => ({ id: strOr(x.id) ?? undefined, userId: strOr(x.userId) ?? undefined, date: day(x.date) ?? undefined, batch: oneOf(x.batch, BATCHES, null) ?? undefined, why: str(x.why) })),
+    sessions: arr<Raw>(d.sessions)
+      .map((x) => {
+        const s = readSeat(x);
+        return s ? { ...s, used: num(x.used), seats: num(x.seats) } : null;
+      })
+      .filter((x): x is W.ClinicOpdSeat & { used: number; seats: number } => !!x),
+    version: typeof d.version === "number" ? d.version : undefined,
+  };
+}
+
+/* ---------------------------------------------------------- admin words */
+
+export const LIST_NAME: Record<W.ClinicOpdBoardList, string> = {
+  to_schedule: "To schedule",
+  waiting: "Waiting",
+  cases_left: "Cases left",
+  papers_upload: "Papers to upload",
+  papers_review: "Papers to review",
+  finished: "Finished",
+  not_started: "Not started yet",
+  changed_week: "Changed this week",
+};
+export const MODE_NAME: Record<W.ClinicOpdEngineMode, string> = { off: "Off", review: "Show me first", auto: "On" };
+export const PRIORITY_NAME: Record<W.ClinicOpdPriority, string> = { high: "High", normal: "Normal", low: "Lower" };
+export const STATUS_NAME: Record<W.ClinicOpdStudentStatus, string> = { active: "Active", on_hold: "On hold", finished_by_admin: "Finished", withdrawn: "Left", needs_details: "Details missing" };
+
+/** "6:10 pm" today, "Tue 8 Dec, 6:10 pm" another day (India time). */
+export function whenLine(iso: string, today: string): string {
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return "";
+  const d = new Date(t + 330 * 60_000);
+  const date = d.toISOString().slice(0, 10);
+  const hm = `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+  return date === today ? timeLabel(hm) : `${dateLabel(date)}, ${timeLabel(hm)}`;
+}
+
+/** The planner strip: "Automatic planning: On · Last planned 6:10 pm". */
+export function plannerLine(b: Pick<W.ClinicOpdBoard, "rules" | "lastRun">, today: string): string {
+  const mode = `Automatic planning: ${MODE_NAME[b.rules.mode]}`;
+  const last = b.lastRun?.finishedAt ?? b.lastRun?.startedAt;
+  return last ? `${mode} · Last planned ${whenLine(last, today)}` : mode;
+}
+
+/** What a run did, in a few words: "3 added, 2 moved, 1 removed". */
+export function runCounts(c: W.ClinicOpdRun["counts"]): string {
+  const parts = [c.added ? `${c.added} added` : "", c.moved ? `${c.moved} moved` : "", c.removed ? `${c.removed} removed` : ""].filter(Boolean);
+  return parts.length ? parts.join(", ") : "No changes";
+}
+
+/** The answer to "Plan now", as one toast line. */
+export function runResultLine(r: W.ClinicOpdRun): string {
+  switch (r.status) {
+    case "proposed":
+      return `Ready to review: ${runCounts(r.counts).toLowerCase()}.`;
+    case "applied":
+      return `Planned: ${runCounts(r.counts).toLowerCase()}.`;
+    case "noop":
+      return "Planned. Nothing needed to change.";
+    case "refused":
+      return "The plan broke a rule, so nothing was changed. See why below.";
+    case "running":
+      return "Planning is running. Pull to refresh in a minute.";
+    default:
+      return r.error ?? "The plan could not be made. Nothing was changed. Try again in a few minutes.";
+  }
+}
+
+/** "Mon 7 Dec, morning" for a seat. */
+export const seatShort = (s: W.ClinicOpdSeat): string => `${dateLabel(s.date)}, ${s.batch}`;
+
+/** The row's second line on the board: "1 month · 4 of 7 cases · Next Tue 8 Dec, morning". */
+export function boardMeta(r: W.ClinicOpdBoardRow): string {
+  const parts = [r.duration?.label ?? "", `${r.cases.done} of ${r.cases.required} cases`, r.next ? `Next ${seatShort(r.next)}` : "", r.priority !== "normal" ? `${PRIORITY_NAME[r.priority]} priority` : "", r.status !== "active" ? STATUS_NAME[r.status] : ""];
+  return parts.filter(Boolean).join(" · ");
+}

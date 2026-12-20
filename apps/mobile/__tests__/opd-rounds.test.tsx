@@ -290,7 +290,7 @@ describe("OPD rounds: the OPD screen", () => {
     const real = api.get.bind(api);
     let fail: ApiFailure = new ApiFailure("network", "No internet", 0);
     jest.spyOn(api, "get").mockImplementation(((path: string, o?: unknown) =>
-      path === "/clinic/opd/round" ? Promise.reject(fail) : path === "/clinic/opd" ? real(path, o as never).then((r) => ({ ...(r as object), batch: null, canChooseBatch: true })) : real(path, o as never)) as never);
+      path === "/clinic/opd/round" ? Promise.reject(fail) : path === "/clinic/opd" ? real(path, o as never).then((r) => ({ ...(r as object), batch: null, canChooseBatch: true, plan: undefined })) : real(path, o as never)) as never);
     const v = await render(<OpdScreen />);
     await wf(() => expect(screen.getByTestId("opd-cases-line")).toBeTruthy());
     await new Promise((r) => setTimeout(r, 300));

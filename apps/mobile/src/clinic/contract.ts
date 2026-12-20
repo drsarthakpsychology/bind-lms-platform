@@ -9,7 +9,7 @@
  * Dates are "YYYY-MM-DD" in India time, clock times "HH:MM" (24 hour),
  * moments ISO 8601.
  */
-import type { ClinicKind } from "@/api/contract";
+import type { ClinicKind, ClinicMyOpdPlan, ClinicTodayOpdPlanFields } from "@/api/contract";
 
 export type SessionKind = ClinicKind;
 export type Batch = "morning" | "evening";
@@ -75,6 +75,8 @@ export type ClinicToday = {
   /** Past OPD days still waiting for a case log. */
   logsDue: number;
   leavesLeft: number | null;
+  /** Adaptive OPD: my next planned day, cases and papers to upload (absent on older servers and before the database update). */
+  opdPlan?: ClinicTodayOpdPlanFields["opdPlan"];
 };
 
 export type ClinicWeek = {
@@ -153,6 +155,8 @@ export type OpdPage = {
   done: number;
   casesPerVisit: number;
   visits: OpdVisit[];
+  /** Adaptive OPD: my planned days, cases, papers and availability (absent on older servers and before the database update). */
+  plan?: ClinicMyOpdPlan;
 };
 
 export type MyAttendance = {
