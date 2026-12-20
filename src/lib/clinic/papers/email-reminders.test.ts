@@ -129,6 +129,18 @@ describe("OPD reminder emails", () => {
 });
 
 describe("who can get a reminder", () => {
+  it("a student whose required cases are all done (OPD and offline) is no longer doing OPD", async () => {
+    const d = db();
+    d.tables.clinic_case_quotas = [{ cohort_id: COHORT, user_id: RAVI, base: 2 }, { cohort_id: COHORT, user_id: ASHA, base: 7 }];
+    d.tables.clinic_case_records.push(
+      { id: "o1", cohort_id: COHORT, user_id: RAVI, source: "offline", completion: "verified", paper_due_on: null, case_date: "2026-11-01" },
+      { id: "o2", cohort_id: COHORT, user_id: RAVI, source: "offline", completion: "verified", paper_due_on: null, case_date: "2026-11-01" },
+    );
+    const s = fakeSend();
+    await runOpdEmails({ db: d, now: EVENING, send: s.send });
+    expect(s.calls[0].targets.map((t) => t.email)).toEqual(["asha@example.com"]);
+  });
+
   it("students only; blocked, paused, ended and test accounts never", async () => {
     for (const over of [{ role: "admin" }, { role: "view_admin" }, { status: "blocked" }, { status: "paused" }, { expires_at: "2026-11-01T00:00:00Z" }, { is_test: true }]) {
       const d = db();

@@ -8,7 +8,7 @@ import type { ComposeInput, PersonalReport } from "@/lib/email/personal";
 import { mergeVars, type PersonalTarget } from "@/lib/email/personal-plan";
 import { richToEmailHtml, textToHtml } from "@/lib/email/rich-html";
 import { isTestCohort } from "@/lib/test-mode/rules";
-import { assertSandbox, chunk, type Db } from "../data";
+import { assertSandbox, chunk, loadBundle, myVisits, quotaFor, type Db } from "../data";
 import { paperState, periodKey } from "../opd-store";
 import { localDate, localTime, TIME_RE } from "../time";
 import {
@@ -31,11 +31,12 @@ import {
  * "Check your OPD schedule" emails (owner brief 7.2, decision D14).
  *
  *   Off until an admin switches it on, per cohort. Every few days (default 3) after a set
- *   time (default 6 pm India time), every student still doing OPD (not finished, withdrawn or
- *   on hold) is reminded to check their OPD schedule: it is planned ahead and can change.
+ *   time (default 6 pm India time), every student still doing OPD (required cases not all done,
+ *   not marked finished, withdrawn or on hold) is reminded to check their OPD schedule: it is planned ahead and can change.
  *   A student with case papers needing attention (missing after the due date, or sent back for
  *   changes) gets one more plain line with how many. Other audiences: "papers" (only students
- *   with papers needing attention) and "all" (every student in the cohort).
+ *   with papers needing attention, even when their cases are done) and "all" (every student
+ *   in the cohort but withdrawn).
  *   Students cannot turn it off. Bounced addresses are skipped, and everything goes through the
  *   existing email path (Resend, the daily limit, the nightly email drain).
  *
@@ -195,6 +196,11 @@ export function attentionCounts(records: readonly CaseRecordRow[], papers: reado
   return out;
 }
 
+/** All required cases done (a student with no requirement set is never "complete"). */
+export function casesComplete(q: { total: number; done: number }): boolean {
+  return q.total > 0 && q.done >= q.total;
+}
+
 /** The cron task "opd-emails" (hourly is enough): sends what is due, once per student per period. */
 export async function runOpdEmails({ db, now, send }: ReminderDeps): Promise<ReminderRunReport> {
   const report: ReminderRunReport = { ok: true, cohorts: 0, due: 0, claimed: 0, sent: 0, queued: 0, skipped: 0, failed: 0, errors: [] };
@@ -232,6 +238,11 @@ async function runCohort(db: Db, s: SettingsRow, today: string, now: number, sen
   const papers = (await softAll<CasePaperRow>(() => db.from("clinic_case_papers").select("*").eq("cohort_id", cohortId).order("id"))) ?? [];
   const owing = attentionCounts(records, papers, rules.kinds, today);
   if (audience === "papers") eligible = eligible.filter((u) => (owing.get(u) ?? 0) > 0);
+  // Students whose required cases are all done (OPD and offline) are no longer doing OPD.
+  if (audience === "active" && eligible.length) {
+    const b = await loadBundle(db, cohortId);
+    eligible = eligible.filter((u) => !casesComplete(quotaFor(b, u, myVisits(b, u, today))));
+  }
 
   // People: students only, not blocked, paused or ended, not test accounts, with an email address.
   const people = new Map<string, { email: string; name: string | null }>();
