@@ -334,7 +334,9 @@ async function write(deps: PlanDeps, loaded: Loaded, runId: string, args: ApplyA
 
 /* ------------------------------------------------------ Show me first */
 
-/** Apply a waiting proposal (the admin pressed Apply). Refused when the days changed since it was made. */
+export const FACTS_CHANGED = "The facts changed since this plan was made. Plan again now.";
+
+/** Apply a waiting proposal (the admin pressed Apply). Refused when anything the plan depends on changed since it was made. */
 export async function applyProposal(deps: PlanDeps, runId: string, actor: string): Promise<RunOutcome> {
   const { db, now } = deps;
   const run = softOpd(await db.from("clinic_opd_runs").select("*").eq("id", runId).maybeSingle(), null as RunRow | null);
@@ -342,6 +344,12 @@ export async function applyProposal(deps: PlanDeps, runId: string, actor: string
   if (run.status !== "proposed" || !run.proposal) return { status: run.status, runId, error: "This plan is no longer waiting. Plan again now." };
   const loaded = await loadCohort(db, run.cohort_id, now);
   if (!loaded) return { status: "not_ready", runId: null };
+  // The plan was made for the facts of that moment. Any change since (a log, leave, a quota, a mark waiting,
+  // another day) can make it wrong even when the days themselves did not change: refused, nothing written.
+  if (inputHash(loaded.input) !== run.proposal.inputHash || loaded.settings.dirty_at) {
+    await finishRun(db, runId, { status: "stale", error: FACTS_CHANGED }, now);
+    return { status: "stale", runId, error: FACTS_CHANGED };
+  }
   const args = { ...(run.proposal.args as ApplyArgs), p_actor: actor, p_run: runId };
   // Claim it so two presses never apply twice.
   const claimed = await db.from("clinic_opd_runs").update({ decided_by: actor, decided_at: new Date(now).toISOString() }).eq("id", runId).eq("status", "proposed").is("decided_at", null).select("id");
@@ -353,8 +361,8 @@ export async function applyProposal(deps: PlanDeps, runId: string, actor: string
     return { status: "applied", runId, counts: (run.summary?.counts as RunOutcome["counts"]) ?? undefined, notices };
   }
   if (r.status === "stale") {
-    await finishRun(db, runId, { status: "stale", error: "The days changed since this plan was made." }, now);
-    return { status: "stale", runId, error: "The days changed since this plan was made. Plan again now." };
+    await finishRun(db, runId, { status: "stale", error: FACTS_CHANGED }, now);
+    return { status: "stale", runId, error: FACTS_CHANGED };
   }
   return refuse(deps, loaded, runId, dbViolations(r), run.summary ?? {}, null, null);
 }

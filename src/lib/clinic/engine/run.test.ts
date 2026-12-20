@@ -195,6 +195,21 @@ describe("planner run: Show me first", () => {
     expect(days()).toHaveLength(0);
   });
 
+  it("Apply after the facts changed (a quota, or a change marked) is refused and writes nothing", async () => {
+    await runPlanner(deps, COHORT, { trigger: "manual", actor: ADMIN });
+    T().clinic_case_quotas![0]!.base = 10;
+    const a = await applyProposal(deps, String(runs()[0]!.id), ADMIN);
+    expect(a).toMatchObject({ status: "stale", error: "The facts changed since this plan was made. Plan again now." });
+    expect(calls).toHaveLength(0);
+    expect(days()).toHaveLength(0);
+
+    setup({ settings: { engine_mode: "review" } });
+    await runPlanner(deps, COHORT, { trigger: "manual", actor: ADMIN });
+    T().clinic_opd_settings![0]!.dirty_at = new Date(NOW).toISOString();
+    expect((await applyProposal(deps, String(runs()[0]!.id), ADMIN)).status).toBe("stale");
+    expect(calls).toHaveLength(0);
+  });
+
   it("Discard throws the proposal away", async () => {
     await runPlanner(deps, COHORT, { trigger: "manual", actor: ADMIN });
     expect((await discardProposal(db, String(runs()[0]!.id), ADMIN, NOW)).status).toBe("discarded");
