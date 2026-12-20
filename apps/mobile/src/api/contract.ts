@@ -2477,3 +2477,334 @@ export type SmartRevise = {
   later: (SmartReviseItem & { when: string })[];
   week: { days: { day: string; active: boolean }[]; modules: number };
 };
+
+/* ---------------------------------------------------------------------------
+ * Clinic: adaptive OPD (Phase 3). Days planned per student, case records,
+ * case papers (PDF), reminder emails. docs/app/API_CONTRACT_CLINIC.md, "Adaptive OPD".
+ * Every field on an older answer is optional; older app builds keep reading
+ * batch, quota, visits and round exactly as before.
+ * ------------------------------------------------------------------------- */
+
+/** Morning, evening, or either. */
+export type ClinicOpdShift = "morning" | "evening" | "both";
+/** Internship length: 1, 2 or 3 months, or other (then weeks). */
+export type ClinicOpdDurationKey = "1m" | "2m" | "3m" | "other";
+export type ClinicOpdPriority = "high" | "normal" | "low";
+/** Set by the admin. needs_details is worked out: length or time of day missing. */
+export type ClinicOpdStudentStatus = "active" | "on_hold" | "finished_by_admin" | "withdrawn" | "needs_details";
+/** What the student's OPD card says. */
+export type ClinicOpdPlanStatus = "needs_details" | "not_started" | "waiting" | "scheduled" | "finished" | "on_hold";
+/** A paper per case and kind: pending (not due yet), overdue, then the uploaded states. */
+export type ClinicOpdPaperState = "pending" | "overdue" | "submitted" | "under_review" | "approved" | "changes_requested" | "rejected";
+export type ClinicOpdPaperKind = "case" | "mmcq" | "other";
+/** opd: from a visit's stated count; offline: entered by an admin; admin: a missing case added by an admin. */
+export type ClinicOpdCaseSource = "opd" | "offline" | "admin";
+/** verified: offline, checked by an admin. void: marked not done (does not count). */
+export type ClinicOpdCaseCompletion = "completed" | "verified" | "void";
+export type ClinicOpdSeat = { date: string; batch: ClinicBatch };
+
+/** One upcoming OPD day of mine. Tentative: it can change as others finish. */
+export type ClinicOpdPlanDay = {
+  assignmentId: string;
+  date: string;
+  batch: ClinicBatch;
+  /** "HH:MM": the session's own times when one exists, else the time of day's. */
+  start: string;
+  end: string;
+  /** Fixed by the admin: the planner never moves it. */
+  pinned: boolean;
+  /** How many from my discussion team are on the same session. */
+  teamMates: number;
+};
+
+/** A change to my days, newest first. `text` is ready to show (no dashes). */
+export type ClinicOpdUpdate = { id: string; at: string; text: string; was?: ClinicOpdSeat | null; now?: ClinicOpdSeat | null };
+
+/** My availability form. */
+export type ClinicOpdAvailability = {
+  shift: ClinicOpdShift | null;
+  durationKey: ClinicOpdDurationKey | null;
+  durationWeeks: number | null;
+  /** Dates I said I cannot come. */
+  away: string[];
+  /** Dates the admin blocked (read only). */
+  blocked: string[];
+  /** Dates away can be added or removed now. */
+  canEdit: boolean;
+  /** Length and time of day can still be set (only before the first save; after that, the admin). */
+  canEditDetails: boolean;
+  /** The first date that can still be changed (today plus the notice days). */
+  editableFrom: string;
+  /** Every OPD date that can be marked (Monday to Saturday with OPD). */
+  openDates: string[];
+};
+
+/** GET /clinic/opd: the new plan block. */
+export type ClinicMyOpdPlan = {
+  status: ClinicOpdPlanStatus;
+  tentative: true;
+  duration: { key: ClinicOpdDurationKey; weeks: number | null; label: string } | null;
+  startDate: string | null;
+  endDate: string | null;
+  shift: ClinicOpdShift | null;
+  upcoming: ClinicOpdPlanDay[];
+  /** done counts OPD and offline cases; remaining is required minus done, never below 0. */
+  cases: { done: number; offline: number; required: number; remaining: number };
+  papers: { due: number; overdue: number; changes: number };
+  updates: ClinicOpdUpdate[];
+  availability: ClinicOpdAvailability;
+};
+/** GET /clinic/opd (absent on older servers and before the database update). */
+export type ClinicMyOpdPlanFields = { plan?: ClinicMyOpdPlan | null };
+/** GET /clinic/today */
+export type ClinicTodayOpdPlanFields = {
+  opdPlan?: { status: ClinicOpdPlanStatus; next: (ClinicOpdSeat & { start: string; end: string }) | null; casesDone: number; casesRequired: number; papersDue: number } | null;
+};
+/** PUT /clinic/opd/availability: answers ClinicMyOpd & ClinicMyOpdPlanFields. shift and duration only while canEditDetails. */
+export type ClinicOpdAvailabilityBody = {
+  cohortId?: string;
+  shift?: ClinicOpdShift;
+  durationKey?: ClinicOpdDurationKey;
+  durationWeeks?: number | null;
+  /** The full list of dates away from editableFrom on (earlier dates are kept as they are). */
+  away?: string[];
+};
+
+/** One uploaded version of a paper. */
+export type ClinicOpdPaper = {
+  id: string;
+  kind: ClinicOpdPaperKind;
+  version: number;
+  status: "uploading" | "submitted" | "under_review" | "approved" | "changes_requested" | "rejected" | "superseded" | "abandoned";
+  bytes: number | null;
+  name: string | null;
+  uploadedAt: string | null;
+  late: boolean;
+  reviewedAt: string | null;
+  /** Shown with changes_requested and rejected. */
+  reviewNote: string | null;
+};
+/** One case: a visit's stated case or an offline case entered by the admin. */
+export type ClinicOpdCase = {
+  id: string;
+  source: ClinicOpdCaseSource;
+  completion: ClinicOpdCaseCompletion;
+  date: string;
+  label: string | null;
+  assignmentId: string | null;
+  /** Due by the end of this day (India time). */
+  paperDueOn: string | null;
+  /** One per kind the cohort needs (case, and mmcq when asked for). */
+  papers: { kind: ClinicOpdPaperKind; state: ClinicOpdPaperState; current: ClinicOpdPaper | null }[];
+  /** Every version, newest first. */
+  history: ClinicOpdPaper[];
+};
+/** GET /clinic/opd/cases?cohort= */
+export type ClinicMyOpdCases = { v: 1; cohortId: string | null; maxBytes: number; kinds: ClinicOpdPaperKind[]; cases: ClinicOpdCase[] };
+/** POST /clinic/opd/cases/:id/papers/upload. The same clientId on a retry gives the same paper. */
+export type ClinicOpdPaperUploadBody = { kind: ClinicOpdPaperKind; clientId: string; bytes: number; name?: string };
+/** A short-lived private upload place (send the file with this method and these headers). */
+export type ClinicOpdPaperUpload = { paperId: string; uploadUrl: string; method: "PUT"; headers: Record<string, string>; expiresAt: string; maxBytes: number };
+/** POST /clinic/opd/papers/:id/done: the server checks the file (PDF, size) and answers the case. */
+export type ClinicOpdPaperDone = { paper: ClinicOpdPaper; case: ClinicOpdCase };
+/** GET /clinic/opd/papers/:id/file and the admin one: a short-lived private address. */
+export type ClinicOpdFileLink = { url: string; expiresAt: string };
+/** POST /clinic/opd/logs answer (added): the cases this log made, and how many papers they still need. */
+export type ClinicVisitPlanFields = { caseIds?: string[]; papersDue?: number };
+
+/* ------------------------------- admin ------------------------------- */
+
+/** off: never runs; review: makes a proposal to Apply or Discard; auto: writes by itself. */
+export type ClinicOpdEngineMode = "off" | "review" | "auto";
+export type ClinicOpdRunTrigger = "weekly" | "manual" | "finish" | "missed" | "dirty" | "fill";
+export type ClinicOpdRunStatus = "running" | "applied" | "proposed" | "noop" | "refused" | "failed" | "discarded" | "stale";
+/** The planner rules of one cohort. */
+export type ClinicOpdRules = {
+  mode: ClinicOpdEngineMode;
+  holdDays: number;
+  noticeDays: number;
+  changeBudget: number;
+  minGainDays: number;
+  maxPerWeek: number;
+  bump: "off" | "high_only";
+  expectedCasesPerVisit: number;
+  /** 0 Sunday to 6 Saturday, and "HH:MM", India time. */
+  weeklyRunDay: number;
+  weeklyRunTime: string;
+  autoTopUps: boolean;
+  docGraceDays: number;
+  offlineDocDays: number;
+  paperMaxMb: number;
+  docKinds: ("case" | "mmcq")[];
+  startRules: { durationKey: ClinicOpdDurationKey; startDate: string }[];
+  /** Goes up on every schedule write; send it back with every change. */
+  version: number;
+};
+/** PATCH /clinic/admin/opd/engine?cohort= : any of the rules (not version). Answers ClinicOpdRules. */
+export type ClinicOpdRulesBody = Partial<Omit<ClinicOpdRules, "version" | "startRules">> & { cohortId: string };
+/** PUT /clinic/admin/opd/start-rules */
+export type ClinicOpdStartRulesBody = { cohortId: string; rules: { durationKey: ClinicOpdDurationKey; startDate: string | null }[] };
+/** A broken rule found by the checker; the plan was not written. */
+export type ClinicOpdViolation = { rule: string; userId: string | null; name: string | null; date: string | null; batch: ClinicBatch | null; text: string };
+export type ClinicOpdRun = {
+  id: string;
+  trigger: ClinicOpdRunTrigger;
+  status: ClinicOpdRunStatus;
+  startedAt: string;
+  finishedAt: string | null;
+  counts: { added: number; moved: number; removed: number; students: number };
+  violations: ClinicOpdViolation[];
+  /** A plain line for failed runs. */
+  error: string | null;
+  by: string | null;
+};
+/** POST /clinic/admin/opd/engine/run { cohortId, version } and .../runs/:id/apply | discard. */
+export type ClinicOpdRunBody = { cohortId: string; version: number };
+
+export type ClinicOpdBoardList = "to_schedule" | "waiting" | "cases_left" | "papers_upload" | "papers_review" | "finished" | "not_started" | "changed_week";
+export type ClinicOpdBoardRow = {
+  userId: string;
+  name: string | null;
+  roll: string | null;
+  status: ClinicOpdStudentStatus;
+  priority: ClinicOpdPriority;
+  duration: { key: ClinicOpdDurationKey; weeks: number | null; label: string } | null;
+  shift: ClinicOpdShift | null;
+  startDate: string | null;
+  endDate: string | null;
+  cases: { done: number; offline: number; required: number; remaining: number };
+  next: ClinicOpdSeat | null;
+  papers: { due: number; overdue: number; toReview: number };
+  lists: ClinicOpdBoardList[];
+  /** Plain words when the student waits or cannot finish in time. */
+  note: string | null;
+};
+/** GET /clinic/admin/opd/board?cohort=&list=&q=&sort= */
+export type ClinicOpdBoard = {
+  v: 1;
+  cohortId: string;
+  cohorts: (ClinicCohortRef & { completed: boolean })[];
+  /** A completed cohort is view only. */
+  readOnly: boolean;
+  canWrite: boolean;
+  counts: Record<ClinicOpdBoardList, number>;
+  rows: ClinicOpdBoardRow[];
+  free: (ClinicOpdSeat & { free: number; text: string })[];
+  /** Days kept that can no longer happen (leave approved, session cancelled, after internship end): fix by hand. */
+  needsFix: (ClinicOpdSeat & { userId: string; name: string | null; text: string })[];
+  rules: ClinicOpdRules;
+  lastRun: ClinicOpdRun | null;
+  /** Review mode: the waiting proposal. */
+  proposal: (ClinicOpdRun & { changes: { userId: string; name: string | null; text: string }[] }) | null;
+  /** Marked for re-planning, and why. */
+  dirty: { since: string; reasons: string[] } | null;
+};
+/** PATCH /clinic/admin/opd/students/:userId (any of these, plus a reason). */
+export type ClinicOpdStudentPatch = {
+  cohortId: string;
+  priority?: ClinicOpdPriority;
+  status?: Exclude<ClinicOpdStudentStatus, "needs_details">;
+  shift?: ClinicOpdShift | null;
+  durationKey?: ClinicOpdDurationKey | null;
+  durationWeeks?: number | null;
+  startOverride?: string | null;
+  endOverride?: string | null;
+  casesPerVisit?: number | null;
+  away?: string[];
+  blocked?: string[];
+  note?: string | null;
+  /** Let the student set length and time of day again. */
+  unlockDetails?: boolean;
+  reason?: string;
+};
+/** POST /clinic/admin/opd/days */
+export type ClinicOpdDayActionBody = {
+  cohortId: string;
+  action: "add" | "remove" | "move" | "pin" | "unpin" | "fill";
+  userId: string;
+  date: string;
+  batch: ClinicBatch;
+  /** move: the new date and time of day. */
+  toDate?: string;
+  toBatch?: ClinicBatch;
+  /** remove: do not give this date to the student again (adds a blocked date). */
+  blockDate?: boolean;
+  /** After "This session is full" was confirmed. */
+  allowOver?: boolean;
+  version: number;
+  reason?: string;
+};
+/** Why a day change was refused (409 or 422, in error.details). */
+export type ClinicOpdApplyRefusal = {
+  status: "stale" | "refused" | "conflict" | "over_seats" | "completed" | "no_settings" | "engine_off";
+  /** refused: each row and why (past, logged, attended, has_cases, protected, sunday, holiday, not_member). */
+  rows?: { id?: string; userId?: string; date?: string; batch?: ClinicBatch; why: string }[];
+  /** over_seats: the full sessions. */
+  sessions?: (ClinicOpdSeat & { used: number; seats: number })[];
+  version?: number;
+};
+/** GET /clinic/admin/opd/why?cohort=&user=&date=&batch= */
+export type ClinicOpdWhy = { why: string[]; others: string[]; rules: string[] };
+export type ClinicOpdHistoryItem = {
+  id: string;
+  at: string;
+  userId: string | null;
+  name: string | null;
+  action: string;
+  code: string | null;
+  auto: boolean;
+  by: string | null;
+  was: ClinicOpdSeat | null;
+  now: ClinicOpdSeat | null;
+  text: string;
+  reason: string | null;
+};
+/** GET /clinic/admin/opd/history?cohort=&user=&entity=&cursor= */
+export type ClinicOpdHistory = { v: 1; items: ClinicOpdHistoryItem[]; cursor: string | null };
+/** POST /clinic/admin/opd/cases: offline cases. Either a count, or one row per case. */
+export type ClinicOpdOfflineCasesBody = {
+  cohortId: string;
+  userId: string;
+  count?: number;
+  cases?: { date: string; label?: string; remarks?: string }[];
+  /** Mark them checked (completion verified). */
+  verified?: boolean;
+  remarks?: string;
+  reason?: string;
+};
+/** PATCH /clinic/admin/opd/cases/:id */
+export type ClinicOpdCaseCorrectBody = { date?: string; label?: string | null; remarks?: string | null; verified?: boolean; void?: boolean; reason?: string };
+/** PATCH /clinic/admin/opd/case-logs/:assignmentId: an admin corrects a stated count. */
+export type ClinicOpdCaseLogCorrectBody = { cases: number; absent?: boolean; reason: string };
+export type ClinicOpdAdminPaper = ClinicOpdPaper & {
+  caseId: string;
+  userId: string;
+  name: string | null;
+  roll: string | null;
+  caseDate: string;
+  caseSource: ClinicOpdCaseSource;
+  dueOn: string | null;
+  reviewer: string | null;
+};
+/** GET /clinic/admin/opd/papers?cohort=&student=&from=&to=&state=&kind=&cursor= */
+export type ClinicOpdAdminPapers = { v: 1; cohortId: string; canReview: boolean; papers: ClinicOpdAdminPaper[]; cursor: string | null };
+/** POST /clinic/admin/opd/papers/:id/review (a note is needed for changes and reject). */
+export type ClinicOpdPaperReviewBody = { decision: "approve" | "changes" | "reject"; note?: string };
+/** POST /clinic/admin/opd/papers/:id/relink */
+export type ClinicOpdPaperRelinkBody = { caseId: string; reason?: string };
+/** GET|PUT /clinic/admin/opd/email-reminders?cohort= . Fields in subject and body: {name} {next_day} {cases_left} {link}. */
+export type ClinicOpdEmailReminders = {
+  cohortId: string;
+  enabled: boolean;
+  everyDays: number;
+  /** "HH:MM", India time. */
+  sendTime: string;
+  audience: "active" | "all";
+  subject: string;
+  body: string;
+  lastRunOn: string | null;
+};
+/** PUT body: any of the fields; `test: true` sends one to me only. */
+export type ClinicOpdEmailRemindersBody = Partial<Omit<ClinicOpdEmailReminders, "cohortId" | "lastRunOn">> & { cohortId: string; test?: boolean };
+/** PATCH /admin/cohorts/:id (added): mark completed or reopen. */
+export type CohortCompleteBody = { complete?: true; reopen?: true; reason?: string };
