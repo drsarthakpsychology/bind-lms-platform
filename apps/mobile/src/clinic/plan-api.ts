@@ -5,7 +5,9 @@ import { api } from "@/auth";
 import { cohortStore, clinicKeys } from "./api";
 import { addDays, mondayOf, todayIST } from "./logic";
 import { noCases, readAdminPapers, readCase, readLink, readMyCases, type AdminPapers, type MyCases } from "./papers";
-import { notSetUp, readBoard, readBoardRow, readHistory, readRules, readRun, readWhy, type BoardState } from "./plan";
+import { notSetUp, readBoard, readBoardRow, readHistory, readMyPlan, readRange, readRules, readRun, readWhy, type BoardState } from "./plan";
+import { ApiFailure } from "@/api/errors";
+import { obj } from "@/admin/safe";
 import * as S from "./safe";
 
 /**
@@ -41,9 +43,24 @@ export const planCalls = {
   saveAvailability: async (body: W.ClinicOpdAvailabilityBody) => S.opdPage(await api.put<unknown>("/clinic/opd/availability", body)),
   /** Take back my own paper before anyone opens it (a wrong file). */
   takeBack: async (paperId: string) => readCase(await api.del<unknown>(`/clinic/opd/papers/${enc(paperId)}`)),
+  /** A stretch of days I cannot come (from and to both included). Up to the most I may set counts at once; longer waits for the admin. */
+  addRange: async (body: W.ClinicOpdAwayRangeBody) => rangeResult(await api.post<unknown>("/clinic/opd/away-ranges", body)),
+  /** Take back my own stretch (a waiting one, or a counted one not started yet). */
+  removeRange: async (id: string) => rangeResult(await api.del<unknown>(`/clinic/opd/away-ranges/${enc(id)}`)),
   /** A 5 minute private link to my own paper. */
   myFile: async (paperId: string) => readLink(await get(`/clinic/opd/papers/${enc(paperId)}/file`)),
 };
+
+function rangeResult(v: unknown): { range: W.ClinicOpdAwayRange | null; plan: W.ClinicMyOpdPlan | null } {
+  const r = obj(v);
+  return { range: r.range ? readRange(r.range) : null, plan: readMyPlan(r.plan) };
+}
+function adminRange(v: unknown): W.ClinicOpdAdminAwayRangeResult["range"] {
+  const r = obj(obj(v).range);
+  const g = readRange(r);
+  if (!g || typeof r.userId !== "string") throw new ApiFailure("server_error", "The change was saved, but the answer could not be read. Pull down to refresh.", 0);
+  return { ...g, userId: r.userId };
+}
 
 /* ------------------------------------------------------------------ admin */
 
@@ -89,9 +106,16 @@ export const boardCalls = {
   apply: async (runId: string) => readRun(await api.post<unknown>(`/clinic/admin/opd/engine/runs/${enc(runId)}/apply`, {}, { timeoutMs: 90_000 })),
   discard: async (runId: string) => readRun(await api.post<unknown>(`/clinic/admin/opd/engine/runs/${enc(runId)}/discard`, {})),
   day: async (body: W.ClinicOpdDayActionBody): Promise<W.ClinicOpdDayActionResult> => {
-    const r = (await api.post<unknown>("/clinic/admin/opd/days", body)) as { version?: unknown; row?: unknown } | null;
-    return { version: typeof r?.version === "number" ? r.version : body.version + 1, row: r?.row ? readBoardRow(r.row) : null };
+    const r = (await api.post<unknown>("/clinic/admin/opd/days", body)) as { version?: unknown; row?: unknown; undo?: unknown; note?: unknown } | null;
+    const u = obj(r?.undo);
+    // A remove answers how to put the day back exactly; an older server sends nothing (then no Undo).
+    const undo: W.ClinicOpdDayUndo | null = typeof u.userId === "string" && typeof u.date === "string" && (u.batch === "morning" || u.batch === "evening") ? (u as unknown as W.ClinicOpdDayUndo) : null;
+    return { version: typeof r?.version === "number" ? r.version : body.version + 1, row: r?.row ? readBoardRow(r.row) : null, undo, ...(typeof r?.note === "string" && r.note ? { note: r.note } : {}) };
   },
+  /** Stretches of days away for a student: add (any length), change or approve / decline, remove (answers the stretch with the status it had, for Undo). */
+  addRange: async (body: W.ClinicOpdAdminAwayRangeBody) => adminRange(await api.post<unknown>("/clinic/admin/opd/away-ranges", body)),
+  patchRange: async (id: string, body: W.ClinicOpdAdminAwayRangePatch) => adminRange(await api.patch<unknown>(`/clinic/admin/opd/away-ranges/${enc(id)}`, body)),
+  removeRange: async (id: string, cohortId: string) => adminRange(await api.del<unknown>(`/clinic/admin/opd/away-ranges/${enc(id)}`, { query: { cohort: cohortId } })),
   student: async (userId: string, body: W.ClinicOpdStudentPatch) => readBoardRow(await api.patch<unknown>(`/clinic/admin/opd/students/${enc(userId)}`, body)),
   review: async (paperId: string, body: W.ClinicOpdPaperReviewBody) => api.post<unknown>(`/clinic/admin/opd/papers/${enc(paperId)}/review`, body),
   file: async (paperId: string) => readLink(await get(`/clinic/admin/opd/papers/${enc(paperId)}/file`)),
