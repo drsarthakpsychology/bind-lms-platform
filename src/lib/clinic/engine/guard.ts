@@ -3,6 +3,7 @@ import { tableMissing } from "@/lib/app-api/devices";
 import { ApiFail } from "@/lib/app-api/respond";
 import { chunk, must, type Db } from "../data";
 import type { EngineMode } from "../opd-store";
+import { isEnded } from "@/lib/cohorts/ended";
 
 /**
  * The OPD planner's guard for the older schedule tools, and the small shared
@@ -126,10 +127,14 @@ export async function markOpdDirty(db: Db, cohortId: string, reason: DirtyReason
   }
 }
 
-/** The cohort is completed (status ended with completed_at set). False before the update. */
-export async function cohortCompleted(db: Db, cohortId: string): Promise<{ completed: boolean; name: string | null }> {
-  const row = softOpd(await db.from("cohorts").select("*").eq("id", cohortId).maybeSingle(), null as { name?: string | null; completed_at?: string | null } | null);
-  return { completed: Boolean(row?.completed_at), name: row?.name ?? null };
+/**
+ * The cohort is completed (status ended with completed_at set). False before the update.
+ * `ended` also counts a batch whose status alone says ended (src/lib/cohorts/ended.ts):
+ * students are no longer asked for anything there.
+ */
+export async function cohortCompleted(db: Db, cohortId: string): Promise<{ completed: boolean; ended: boolean; name: string | null }> {
+  const row = softOpd(await db.from("cohorts").select("*").eq("id", cohortId).maybeSingle(), null as { name?: string | null; status?: string | null; completed_at?: string | null } | null);
+  return { completed: Boolean(row?.completed_at), ended: Boolean(row?.completed_at) || isEnded(row), name: row?.name ?? null };
 }
 
 export const completedText = (name: string | null) => `${name?.trim() || "This batch"} has ended. Reopen the batch to make changes.`;
