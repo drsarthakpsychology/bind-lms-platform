@@ -5,6 +5,8 @@ import { View } from "react-native";
 
 import type * as W from "@/api/contract";
 import { messageOf } from "@/api/errors";
+import { go } from "@/api/prefetch";
+import { FinderLink } from "@/admin/finder";
 import { Check, ConfirmSheet, Facts, Notice, Quiet, SmallButton, Tag } from "@/admin/kit";
 import { guarded, useAdminRole } from "@/admin/role";
 import { EmptyState, Group, Panel, Screen } from "@/admin/ui";
@@ -556,6 +558,7 @@ function SheetBody({ b, userId }: { b: Board; userId: string }) {
           },
         ]}
       />
+      <FinderLink label="Cases: see, add or correct" onPress={() => go(`/admin/clinic/cases/${encodeURIComponent(userId)}`)} testID="opd-cases-open" />
       {row.note ? <Notice tone="warn">{row.note}</Notice> : null}
       <Group
         title="OPD days"

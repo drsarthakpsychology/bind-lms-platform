@@ -91,6 +91,15 @@ export function readMyCases(v: unknown): MyCases {
       .sort((a, b) => (a.date === b.date ? 0 : a.date < b.date ? 1 : -1)),
   };
 }
+/** One student's cases for the admin (GET /clinic/admin/opd/cases): cases marked not done stay, so they can be counted again. Newest first. */
+export function readAdminCases(v: unknown): W.ClinicOpdCase[] {
+  return arr(obj(v).cases)
+    .map(readCase)
+    .filter((x): x is W.ClinicOpdCase => !!x)
+    .sort((a, b) => (a.date === b.date ? 0 : a.date < b.date ? 1 : -1));
+}
+/** POST /clinic/admin/opd/cases answers the new cases. */
+export const readCaseList = (v: unknown): W.ClinicOpdCase[] => arr(v).map(readCase).filter((x): x is W.ClinicOpdCase => !!x);
 export const noCases = (ready: boolean): MyCases => ({ ready, v: 1, cohortId: null, maxBytes: DEFAULT_MAX_BYTES, kinds: [], cases: [] });
 
 export function readUpload(v: unknown): W.ClinicOpdPaperUpload {
@@ -115,7 +124,7 @@ export function readLink(v: unknown): W.ClinicOpdFileLink {
   return { url, expiresAt: str(r.expiresAt) };
 }
 
-function readAdminPaper(v: unknown): W.ClinicOpdAdminPaper | null {
+export function readAdminPaper(v: unknown): W.ClinicOpdAdminPaper | null {
   const p = readPaper(v);
   const r = obj(v);
   const caseDate = day(r.caseDate);

@@ -21,9 +21,9 @@ type Day = { date: string; batch: B; pinned: boolean };
 type Range = W.ClinicOpdAwayRange & { removedFrom?: W.ClinicOpdAwayRangeStatus };
 type Stu = { ranges: Range[]; userId: string; status: W.ClinicOpdStudentStatus; priority: W.ClinicOpdPriority; durationKey: W.ClinicOpdDurationKey | null; weeks: number | null; shift: W.ClinicOpdShift | null; away: string[]; blocked: string[]; locked: boolean; note: string | null; days: Day[]; done: number; offline: number; required: number; changedAt: string | null };
 type Paper = W.ClinicOpdPaper & { caseId: string; userId: string; clientId: string; reviewer: string | null };
-type Case = { id: string; userId: string; source: W.ClinicOpdCaseSource; date: string; label: string | null; dueOn: string };
+type Case = { id: string; userId: string; source: W.ClinicOpdCaseSource; date: string; label: string | null; dueOn: string; completion?: W.ClinicOpdCaseCompletion; assignmentId?: string | null; voidReason?: string | null };
 type Ev = W.ClinicOpdHistoryItem;
-type St = { ready: boolean; mode: W.ClinicOpdEngineMode; version: number; students: Map<string, Stu>; cases: Case[]; papers: Paper[]; lastRun: W.ClinicOpdRun | null; proposal: (W.ClinicOpdRun & { changes: { userId: string; name: string | null; text: string }[] }) | null; events: Ev[]; seq: number; refuseNext: boolean; /** Travel groups: student to group id. */ pairs: Map<string, string>; emails: W.ClinicOpdEmailReminders };
+type St = { ready: boolean; mode: W.ClinicOpdEngineMode; version: number; students: Map<string, Stu>; cases: Case[]; papers: Paper[]; lastRun: W.ClinicOpdRun | null; proposal: (W.ClinicOpdRun & { changes: { userId: string; name: string | null; text: string }[] }) | null; events: Ev[]; seq: number; refuseNext: boolean; /** Travel groups: student to group id. */ pairs: Map<string, string>; emails: W.ClinicOpdEmailReminders; /** Rules changed on the rules screen. */ ruleSet: Partial<W.ClinicOpdRules>; offlineKeys: Map<string, string[]> };
 
 const ok = <X,>(data: X): RawResponse => ({ status: 200, json: { ok: true, data } });
 const fail = (status: number, code: string, message: string, details?: unknown): RawResponse => ({ status, json: { ok: false, error: { code, message, ...(details ? { details } : {}) } } });
@@ -80,7 +80,7 @@ export function setPlanMock(o: { ready?: boolean; refuse?: boolean; restoreNote?
 }
 
 function fresh(c: TeamsCtx): St {
-  const st: St = { ready: wanted.ready, mode: "review", version: 7, students: new Map(), cases: [], papers: [], lastRun: null, proposal: null, events: [], seq: 1, refuseNext: wanted.refuse, pairs: new Map(), emails: { cohortId: c.cohortId, enabled: false, everyDays: 7, sendTime: "18:00", audience: "active", subject: "Check your OPD schedule", body: "Hello {first_name}. Your OPD days are in the app: {link}", lastRunOn: null, nextSendAt: null, changeEmails: false, changeEmailsReady: true } };
+  const st: St = { ready: wanted.ready, mode: "review", version: 7, students: new Map(), cases: [], papers: [], lastRun: null, proposal: null, events: [], seq: 1, refuseNext: wanted.refuse, pairs: new Map(), ruleSet: {}, offlineKeys: new Map(), emails: { cohortId: c.cohortId, enabled: false, everyDays: 7, sendTime: "18:00", audience: "active", subject: "Check your OPD schedule", body: "Hello {first_name}. Your OPD days are in the app: {link}", lastRunOn: null, nextSendAt: null, changeEmails: false, changeEmailsReady: true } };
   const today = c.today;
   const people = [...c.people, ...(c.others ?? [])];
   people.forEach((p, i) => {
@@ -107,6 +107,7 @@ function fresh(c: TeamsCtx): St {
     .slice(0, 3)
     .forEach((p, i) => {
       mk(`case-o${i}`, p.id, "opd", addDays(today, -3 - i), addDays(today, -1 - i));
+      st.cases[st.cases.length - 1]!.assignmentId = `as-o${i}`;
       st.papers.push(paper(`pp-o${i}`, `case-o${i}`, p.id, "submitted", iso(addDays(today, -2 - i)), { late: i === 2 }));
     });
   st.lastRun = { id: "run-1", trigger: "weekly", status: "applied", startedAt: iso(addDays(today, -1), "21:00"), finishedAt: iso(addDays(today, -1), "21:01"), counts: { added: 4, moved: 2, removed: 1, students: 5 }, violations: [], error: null, by: null };
@@ -128,10 +129,10 @@ function caseOut(st: St, cs: Case, today: string): W.ClinicOpdCase {
   return {
     id: cs.id,
     source: cs.source,
-    completion: cs.source === "offline" ? "verified" : "completed",
+    completion: cs.completion ?? (cs.source === "offline" ? "verified" : "completed"),
     date: cs.date,
     label: cs.label,
-    assignmentId: null,
+    assignmentId: cs.assignmentId ?? null,
     paperDueOn: cs.dueOn,
     papers: kindsOf().map((k) => {
       const x = paperState(st, cs, k, today);
@@ -142,7 +143,7 @@ function caseOut(st: St, cs: Case, today: string): W.ClinicOpdCase {
 }
 function papersOf(st: St, userId: string, today: string) {
   const out = { due: 0, overdue: 0, changes: 0, toReview: 0 };
-  for (const cs of st.cases.filter((x) => x.userId === userId))
+  for (const cs of st.cases.filter((x) => x.userId === userId && x.completion !== "void"))
     for (const k of kindsOf()) {
       const x = paperState(st, cs, k, today);
       if (x.state === "pending") out.due++;
@@ -225,7 +226,7 @@ function groupOf(st: St, userId: string): string[] {
   return g ? [...st.pairs].filter(([, x]) => x === g).map(([id]) => id) : [];
 }
 function rules(st: St): W.ClinicOpdRules {
-  return { mode: st.mode, holdDays: 2, noticeDays: 2, changeBudget: 2, minGainDays: 2, maxPerWeek: 0, bump: "high_only", expectedCasesPerVisit: 2, weeklyRunDay: 0, weeklyRunTime: "21:00", autoTopUps: true, docGraceDays: 2, offlineDocDays: 14, paperMaxMb: 15, docKinds: ["case"], startRules: [], version: st.version };
+  return { mode: st.mode, holdDays: 2, noticeDays: 2, changeBudget: 2, minGainDays: 2, maxPerWeek: 3, bump: "high_only", expectedCasesPerVisit: 2, weeklyRunDay: 0, weeklyRunTime: "21:00", autoTopUps: true, docGraceDays: 2, offlineDocDays: 14, paperMaxMb: 15, docKinds: ["case"], startRules: [], ...st.ruleSet, version: st.version };
 }
 function board(st: St, c: TeamsCtx, who: string): W.ClinicOpdBoard {
   const rows = c.people.map((p) => st.students.get(p.id)).filter((u): u is Stu => !!u).map((u) => rowOf(st, c, u));
@@ -292,7 +293,7 @@ export function todayPlanFields(c: TeamsCtx): W.ClinicTodayOpdPlanFields {
 }
 
 const OWN = /^\/clinic\/opd\/(availability|cases|papers|away-ranges)/;
-const ADMIN = /^\/clinic\/admin\/opd\/(board|engine|days|students|why|history|papers|away-ranges|pairs|email-reminders)/;
+const ADMIN = /^\/clinic\/admin\/opd\/(board|engine|days|students|why|history|papers|away-ranges|pairs|email-reminders|cases|case-logs|start-rules)/;
 
 /** The new routes; null for every other path. `base` is GET /clinic/opd's answer, for the availability save. */
 export function planRoute(c: TeamsCtx, path: string, base?: () => W.ClinicMyOpd): RawResponse | null {
@@ -392,7 +393,80 @@ export function planRoute(c: TeamsCtx, path: string, base?: () => W.ClinicMyOpd)
   if (part === "board" && method === "GET") return ok(board(st, c, c.who));
   if (part === "engine" && method === "PATCH" && seg.length === 4) {
     if (b.mode === "off" || b.mode === "review" || b.mode === "auto") st.mode = b.mode;
+    const keys = ["holdDays", "noticeDays", "changeBudget", "minGainDays", "maxPerWeek", "bump", "expectedCasesPerVisit", "weeklyRunDay", "weeklyRunTime", "autoTopUps", "docGraceDays", "offlineDocDays", "paperMaxMb", "docKinds"] as const;
+    if (typeof b.maxPerWeek === "number" && (b.maxPerWeek < 1 || b.maxPerWeek > 6)) return fail(400, "bad_request", "Most OPD days in a week: choose from 1 to 6.");
+    st.ruleSet = { ...st.ruleSet, ...Object.fromEntries(keys.filter((k) => b[k] !== undefined).map((k) => [k, b[k]])) };
     return ok(rules(st));
+  }
+  if (part === "start-rules" && method === "PUT") {
+    const list = Array.isArray(b.rules) ? (b.rules as { durationKey: W.ClinicOpdDurationKey; startDate: string | null }[]) : [];
+    st.ruleSet = { ...st.ruleSet, startRules: list.filter((r): r is { durationKey: W.ClinicOpdDurationKey; startDate: string } => !!r.startDate) };
+    return ok(rules(st));
+  }
+  if (part === "cases") {
+    const caseView = (x: Case) => caseOut(st, x, today);
+    if (method === "GET" && seg.length === 4) {
+      const who = c.query.student ?? "";
+      if (!st.students.has(who)) return fail(404, "not_found", "That student is not in this cohort.");
+      return ok<W.ClinicMyOpdCases>({ v: 1, cohortId: c.cohortId, maxBytes: 15 * 1024 * 1024, kinds: kindsOf(), cases: st.cases.filter((x) => x.userId === who).map(caseView).sort((x, y) => (x.date < y.date ? 1 : -1)) });
+    }
+    if (method === "POST" && seg.length === 4) {
+      const userId = typeof b.userId === "string" ? b.userId : "";
+      const u = st.students.get(userId);
+      if (!u) return fail(404, "not_found", "That student is not in this cohort.");
+      const key = typeof b.clientId === "string" ? b.clientId : "";
+      const seen = key ? st.offlineKeys.get(key) : undefined;
+      if (seen) return ok(st.cases.filter((x) => seen.includes(x.id)).map(caseView));
+      const n = typeof b.count === "number" ? b.count : 0;
+      if (!Number.isInteger(n) || n < 1 || n > 50) return fail(400, "bad_request", "Write how many cases, from 1 to 50.");
+      const ids = Array.from({ length: n }, () => `case-x${++st.seq}`);
+      for (const id of ids) st.cases.push({ id, userId, source: "offline", date: today, label: null, dueOn: addDays(today, 14), completion: b.verified ? "verified" : "completed" });
+      u.offline += n;
+      if (key) st.offlineKeys.set(key, ids);
+      return ok(st.cases.filter((x) => ids.includes(x.id)).map(caseView));
+    }
+    if (method === "PATCH" && seg.length === 5) {
+      const cs = st.cases.find((x) => x.id === decodeURIComponent(seg[4]!));
+      if (!cs) return fail(404, "not_found", "That case was not found.");
+      if (typeof b.date === "string") {
+        if (b.date > today) return fail(400, "bad_request", "A case date cannot be in the future.");
+        if (cs.assignmentId) return fail(400, "bad_request", "This case belongs to an OPD day. Correct that day's case count instead.");
+        cs.date = b.date;
+      }
+      if (b.label !== undefined) cs.label = typeof b.label === "string" && b.label.trim() ? b.label.trim() : null;
+      const was = cs.completion ?? (cs.source === "offline" ? "verified" : "completed");
+      if (typeof b.verified === "boolean" && was !== "void") cs.completion = b.verified ? "verified" : "completed";
+      if (b.void === true && was !== "void") {
+        if (typeof b.reason !== "string" || !b.reason.trim()) return fail(400, "bad_request", "Say why this case is marked not done.");
+        if (st.papers.some((p) => p.caseId === cs.id && p.status !== "superseded" && p.status !== "abandoned")) return fail(409, "conflict", "A paper is uploaded for this case, so it cannot be marked not done. Move the paper to another case first.");
+        cs.completion = "void";
+        cs.voidReason = b.reason.trim();
+      } else if (b.void === false && was === "void") {
+        cs.completion = cs.source === "offline" ? "verified" : "completed";
+        cs.voidReason = null;
+      }
+      return ok(caseView(cs));
+    }
+  }
+  if (part === "case-logs" && method === "POST" && seg[4] === "catch-up") return ok({ ok: true, logs: 4, added: 1, restored: 0, voided: 0, blocked: 0 });
+  if (part === "case-logs" && method === "PATCH" && seg.length === 5) {
+    const aid = decodeURIComponent(seg[4]!);
+    const mine = st.cases.filter((x) => x.assignmentId === aid);
+    if (!mine.length) return fail(404, "not_found", "That OPD day was not found.");
+    if (typeof b.reason !== "string" || !b.reason.trim()) return fail(400, "bad_request", "Say why the count changes.");
+    const n = b.absent ? 0 : typeof b.cases === "number" ? b.cases : 0;
+    const live = mine.filter((x) => x.completion !== "void");
+    if (n < live.length) for (const x of live.slice(n)) x.completion = "void";
+    else {
+      const dead = mine.filter((x) => x.completion === "void");
+      for (let i = live.length; i < n; i++) {
+        const back = dead.shift();
+        if (back) back.completion = "completed";
+        else st.cases.push({ ...mine[0]!, id: `case-x${++st.seq}`, completion: "completed" });
+      }
+    }
+    const first = mine[0]!;
+    return ok<W.ClinicVisit>({ assignmentId: aid, date: first.date, batch: "morning", start: "11:00", end: "14:00", sessionId: null, state: n || !b.absent ? "done" : "absent", log: { cases: n, absent: !!b.absent, note: null } });
   }
   if (part === "engine" && method === "POST" && seg[4] === "run") {
     if (st.mode === "off") return fail(409, "conflict", "Automatic planning is off for this cohort. Set it to Show me first or On.");
@@ -590,6 +664,12 @@ export function planRoute(c: TeamsCtx, path: string, base?: () => W.ClinicMyOpd)
     if (method === "GET" && seg[5] === "file") {
       if (p.status === "submitted") p.status = "under_review";
       return ok<W.ClinicOpdFileLink>({ url: "https://example.com/paper.pdf", expiresAt: new Date(Date.now() + 300_000).toISOString() });
+    }
+    if (method === "POST" && seg[5] === "relink") {
+      const to = st.cases.find((x) => x.id === b.caseId && x.userId === p.userId);
+      if (!to) return fail(404, "not_found", "That case was not found for this student. Pick another case.");
+      p.caseId = to.id;
+      return ok<W.ClinicOpdAdminPaper>({ ...paperOut(p), caseId: p.caseId, userId: p.userId, name: nameOf(p.userId), roll: null, caseDate: to.date, caseSource: to.source, dueOn: to.dueOn, reviewer: p.reviewer });
     }
     if (method === "POST" && seg[5] === "review") {
       const d = b.decision;

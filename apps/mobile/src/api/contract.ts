@@ -2866,6 +2866,8 @@ export type ClinicOpdOfflineCasesBody = {
   verified?: boolean;
   remarks?: string;
   reason?: string;
+  /** The same key on a retry adds the cases once (the server answers the first result). */
+  clientId?: string;
 };
 /** PATCH /clinic/admin/opd/cases/:id */
 export type ClinicOpdCaseCorrectBody = { date?: string; label?: string | null; remarks?: string | null; verified?: boolean; void?: boolean; reason?: string };

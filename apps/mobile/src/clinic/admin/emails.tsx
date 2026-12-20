@@ -13,15 +13,16 @@ import { space } from "@/theme";
 import { timeLabel } from "../logic";
 import type { Board } from "../plan";
 import { boardCalls, useOpdEmails } from "../plan-api";
+import { EmailWordsPanel } from "./email-words";
 import { LineRow, Pills, Stepper } from "./kit";
 
 /**
  * The OPD emails of a cohort, on the board (same settings as the website):
  * the schedule email every few days (it lists each student's next OPD days),
  * the "your OPD days changed" email for changes within 2 days, and a test of
- * either, filled with one student's days, to me or to a test account. The
- * words of the schedule email are edited on the website. An older server
- * without these settings: nothing shows.
+ * either, filled with one student's days, to me or to a test account, and
+ * the words, send time and audience of the schedule email (./email-words).
+ * An older server without these settings: nothing shows.
  */
 
 export const CHANGE_NOT_READY = "Starts once the OPD pairs and emails database update is run.";
@@ -118,10 +119,16 @@ function Body({ b, e, canAct }: { b: Board; e: W.ClinicOpdEmailReminders; canAct
             <SmallButton label="Send a test" onPress={() => setTesting(true)} testID="board-emails-test" />
           </View>
         ) : null}
-        <T v="small" tone="muted">
-          Change the words of the email on the website.
-        </T>
       </Panel>
+      <EmailWordsPanel
+        key={`${e.sendTime}|${e.audience}|${e.subject}|${e.body}`}
+        e={e}
+        canAct={canAct}
+        busy={busy === "words"}
+        onSave={(body, undo) =>
+          void save("words", body).then((r) => r && toast.show("Email saved.", { action: { label: "Undo", onPress: () => void save("words", undo).then((x) => x && toast.show("Undone. The email is as it was.")) } }))
+        }
+      />
       {testing ? <TestSheet b={b} changeKnown={changeKnown} busy={busy === "test"} onClose={() => setTesting(false)} onSend={(body) => save("test", { ...body, test: true })} /> : null}
     </Group>
   );
