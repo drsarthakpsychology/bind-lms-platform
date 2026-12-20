@@ -37,7 +37,8 @@ vi.mock("@/lib/supabase/server", () => ({
   }),
 }));
 
-import { addPeopleToCohort, removeFromCohort, restoreToCohort, setPersonCohorts } from "./actions";
+import { addPeopleToCohort, removeFromCohort, restoreToCohort, setCohortLessons, setPersonCohorts, setPersonLesson, setPersonLessons } from "./actions";
+import { getStreamVerdict, setStreamVerdict } from "@/lib/media/stream-cache";
 
 beforeEach(() => {
   h.failOn = new Set();
@@ -127,5 +128,63 @@ describe("remove from a cohort, then Undo", () => {
     await restoreToCohort("old", "u1", { addedAt: "yesterday-ish", addedBy: null });
     expect(Number.isFinite(Date.parse(String(row()!.added_at)))).toBe(true);
     expect(row()!.added_by).toBeNull();
+  });
+});
+
+describe("lectures from Cohort 1 given to a Cohort 2 student, then taken back", () => {
+  beforeEach(() => {
+    h.db = makeTestDb({
+      cohorts: [
+        { id: "c1", name: "Cohort 1", course_id: "k" },
+        { id: "c2", name: "Cohort 2", course_id: "k" },
+      ],
+      courses: [{ id: "k", title: "Psychology", is_published: true }],
+      lessons: ["own", "a", "b", "c", "d"].map((id, i) => ({ id, title: `Lecture ${id}`, week: 1, order_index: i, status: "unlocked", course_id: "k", video_storage_path: `v/${id}`, description: null })),
+      cohort_members: [{ cohort_id: "c2", user_id: "s1" }],
+      lesson_cohorts: [
+        { cohort_id: "c2", lesson_id: "own" },
+        ...["a", "b", "c", "d"].map((lesson_id) => ({ cohort_id: "c1", lesson_id })),
+      ],
+      lesson_grants: [],
+      profiles: [{ id: "s1", email: "s1@x.co" }],
+    });
+  });
+
+  it("giving four saves at once and answers the real count", async () => {
+    const r = await setPersonLessons("s1", ["a", "b", "c", "d"], true);
+    expect(r).toMatchObject({ error: null, openCount: 5 });
+    expect(h.db.tables.lesson_grants.map((g) => g.lesson_id).sort()).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("taking all four back leaves exactly their one lecture, and stops cached video", async () => {
+    await setPersonLessons("s1", ["a", "b", "c", "d"], true);
+    setStreamVerdict("s1", "a", { ok: true, authorized: true, resolved: null });
+    setStreamVerdict("app:s1", "b", { ok: true, authorized: true, resolved: null });
+    const r = await setPersonLessons("s1", ["a", "b", "c", "d"], false);
+    expect(r).toMatchObject({ error: null, openCount: 1, stillViaCohort: [] });
+    expect(h.db.tables.lesson_grants).toEqual([]);
+    expect(getStreamVerdict("s1", "a")).toBeNull();
+    expect(getStreamVerdict("app:s1", "b")).toBeNull();
+  });
+
+  it("taking one back that their cohort also has says it stays open", async () => {
+    await setPersonLesson("s1", "own", true);
+    const r = await setPersonLesson("s1", "own", false);
+    expect(r).toMatchObject({ error: null, openCount: 1, stillViaCohort: ["own"] });
+  });
+
+  it("a failed save says so and changes nothing", async () => {
+    h.failOn.add("lesson_grants:upsert");
+    const r = await setPersonLessons("s1", ["a"], true);
+    expect(r.error).toBeTruthy();
+    expect(h.db.tables.lesson_grants).toEqual([]);
+  });
+
+  it("sharing and unsharing with a cohort answers how many it has now", async () => {
+    expect(await setCohortLessons("c2", ["a", "b"], true)).toEqual({ error: null, sharedCount: 3 });
+    setStreamVerdict("s1", "a", { ok: true, authorized: true, resolved: null });
+    expect(await setCohortLessons("c2", ["a", "b"], false)).toEqual({ error: null, sharedCount: 1 });
+    expect(h.db.tables.lesson_cohorts.filter((l) => l.cohort_id === "c2").map((l) => l.lesson_id)).toEqual(["own"]);
+    expect(getStreamVerdict("s1", "a")).toBeNull();
   });
 });

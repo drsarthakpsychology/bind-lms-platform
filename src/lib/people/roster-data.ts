@@ -10,6 +10,7 @@ import { removalOf } from "./removal-rules";
 import { accountStatus, NEEDS_ACTION, type AccountStatus } from "./account-status";
 import { attentionFlags, type AttentionFlag } from "./attention";
 import { isTestCohort } from "@/lib/test-mode/rules";
+import { heldCounts, heldLectures, isOpenLesson, type HeldLesson } from "@/lib/cohorts/held";
 
 /**
  * One row per real student with everything an admin screen needs: the single
@@ -35,7 +36,12 @@ export type RosterRow = {
   activeDays30: number;
   lecturesDone: number;
   lecturesStarted: number;
-  /** Lectures this person can watch (shared with their cohorts + one-off grants). */
+  /**
+   * Lectures this person can open right now (shared with their cohorts plus
+   * lectures given to them; locked, hidden and empty ones are not counted).
+   * Worked out by src/lib/cohorts/held.ts, the same list the admin access
+   * screens show, so a taken-away lecture leaves the count at once.
+   */
   lecturesAvailable: number;
   watchMin: number;
   xp: number;
@@ -53,7 +59,7 @@ export const loadRoster = cache((): Promise<Roster> => requestMemo("people:roste
 
 async function readRoster(): Promise<Roster> {
   const admin = createAdminClient();
-  const [activity, profilesRes, cohortsRes, membersRes, linksRes, grantsRes, invitesRes, tokensRes, detailsRes, lessonsRes, failedRes] = await Promise.all([
+  const [activity, profilesRes, cohortsRes, membersRes, linksRes, grantsRes, invitesRes, tokensRes, detailsRes, lessonsRes, failedRes, coursesRes, completedRes] = await Promise.all([
     loadActivity(),
     allRows(() => admin.from("profiles").select("id, email, name, role, roll_number, mobile_number, scope, status, block_reason, expires_at, active_session_token, is_test, created_at").eq("role", "student").order("id")),
     admin.from("cohorts").select("id, name, status, course_id, starts_on, ends_on").order("created_at", { ascending: true }),
@@ -63,8 +69,11 @@ async function readRoster(): Promise<Roster> {
     allRows(() => admin.from("credential_invites").select("email, status, setup_completed_at, created_at").order("created_at", { ascending: false }).order("id")),
     allRows(() => admin.from("account_setup_tokens").select("user_id, email, expires_at, used_at, revoked_at, created_at").order("created_at", { ascending: false }).order("id")),
     allRows(() => admin.from("student_details").select("user_id, confirmed_at").order("user_id")),
-    allRows(() => admin.from("lessons").select("id, status").order("id")),
+    allRows(() => admin.from("lessons").select("id, status, course_id, video_storage_path, description").order("id")),
     allRows(() => admin.from("email_sends").select("recipient, status, created_at").eq("status", "failed").gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString()).order("id")),
+    admin.from("courses").select("id, is_published"),
+    // Finished lectures, so "done" only counts lectures the person still holds (never "4 of 1").
+    allRows(() => admin.from("progress").select("user_id, lesson_id").eq("is_completed", true).order("user_id").order("lesson_id")),
   ]);
 
   const act = new Map(activity.rows.map((r) => [r.id, r]));
@@ -88,7 +97,27 @@ async function readRoster(): Promise<Roster> {
     set.add(g.lesson_id as string);
     grants.set(g.user_id as string, set);
   }
-  const published = (lessonsRes.data ?? []).filter((l) => !l.status || l.status === "published").length;
+  const coursePublished = new Map((coursesRes.error ? [] : (coursesRes.data ?? [])).map((c) => [c.id as string, Boolean(c.is_published)]));
+  const lessonRows: HeldLesson[] = (lessonsRes.data ?? []).map((l) => ({
+    id: l.id as string,
+    title: "",
+    course_id: String(l.course_id ?? ""),
+    course_title: "",
+    week: null,
+    status: (l.status as string | null) ?? null,
+    playable: Boolean(l.video_storage_path || l.description),
+    // An unread courses table never hides lectures from the count.
+    coursePublished: coursesRes.error ? true : (coursePublished.get(String(l.course_id ?? "")) ?? false),
+  }));
+  // People in no cohort with nothing given keep the old rule (every open lecture).
+  const openLessonIds = new Set(lessonRows.filter(isOpenLesson).map((l) => l.id));
+  const published = openLessonIds.size;
+  const completedBy = new Map<string, Set<string>>();
+  for (const p of completedRes.error ? [] : (completedRes.data ?? [])) {
+    const set = completedBy.get(p.user_id as string) ?? new Set<string>();
+    set.add(p.lesson_id as string);
+    completedBy.set(p.user_id as string, set);
+  }
   // Newest invite / token per person (queries are newest first).
   const invite = new Map<string, { status: string; setup_completed_at: string | null }>();
   for (const i of invitesRes.error ? [] : (invitesRes.data ?? [])) {
@@ -115,8 +144,13 @@ async function readRoster(): Promise<Roster> {
       const email = String(p.email ?? "");
       const a = act.get(id);
       const myCohorts = (memberOf.get(id) ?? []).filter((c) => cohortName.has(c));
-      const available = new Set<string>(grants.get(id) ?? []);
-      for (const c of myCohorts) for (const l of lessonsOfCohort.get(c) ?? []) available.add(l);
+      const mine = grants.get(id);
+      const usesList = myCohorts.length > 0 || Boolean(mine?.size);
+      const held = usesList ? heldLectures({ lessons: lessonRows, myCohorts: myCohorts.map((c) => ({ id: c, name: "" })), links: lessonsOfCohort, grants: mine ?? [] }) : [];
+      const done = completedBy.get(id);
+      // Unread progress rows: fall back to the activity total rather than show 0.
+      const counts = usesList ? heldCounts(held, done) : { open: published, done: [...(done ?? [])].filter((l) => openLessonIds.has(l)).length };
+      const lecturesDone = completedRes.error ? (a?.lecturesDone ?? 0) : counts.done;
       const inv = invite.get(email.toLowerCase());
       const tok = token.get(id);
       const account = accountStatus(
@@ -152,9 +186,9 @@ async function readRoster(): Promise<Roster> {
         min7: a?.min7 ?? 0,
         min30: a?.min30 ?? 0,
         activeDays30: a?.activeDays30 ?? 0,
-        lecturesDone: a?.lecturesDone ?? 0,
+        lecturesDone,
         lecturesStarted: a?.lecturesStarted ?? 0,
-        lecturesAvailable: myCohorts.length || available.size ? available.size : published,
+        lecturesAvailable: counts.open,
         watchMin: a?.watchMin ?? 0,
         xp: a?.xp ?? 0,
         detailsDone: detailsDone.has(id),

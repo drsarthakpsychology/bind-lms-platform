@@ -17,6 +17,7 @@ import { accountLabel, accountTone, ago, day, pct, plural, type Tone } from "../
 import { FilterChips, Figures, Loaded, Meter, Quiet, ScrollTabs, Status } from "../kit";
 import { openCompose, openStudent } from "../nav";
 import { useAdminRole } from "../role";
+import { CohortDone, CohortLectures } from "./lecture-share";
 
 export const COHORT_STATUS: Record<CohortStatus, { label: string; tone: Tone }> = {
   upcoming: { label: "Upcoming", tone: "info" },
@@ -159,6 +160,7 @@ function CohortPeople({ people, tab, onTyping }: { people: Member[]; tab: "membe
 const TABS = [
   { id: "members" as const, name: "Members" },
   { id: "progress" as const, name: "Progress" },
+  { id: "lectures" as const, name: "Lectures" },
   { id: "messages" as const, name: "Messages" },
 ];
 
@@ -195,6 +197,7 @@ export function AdminCohortScreen() {
                 { value: String(d.behind), label: "behind", onPress: d.behind ? () => pushOnce(`/admin/activity?view=behind`) : undefined },
               ]}
             />
+            {canWrite ? <CohortDone id={String(id)} name={d.name} completed={d.completedAt === undefined ? d.status === "ended" : Boolean(d.completedAt)} /> : null}
             {d.sessions.length ? (
               <Quiet>
                 Next: {d.sessions[0]!.title}, {day(d.sessions[0]!.at, true)}
@@ -203,7 +206,9 @@ export function AdminCohortScreen() {
               </>
             )}
             <ScrollTabs tabs={TABS} value={tab} onChange={setTab} />
-            {tab !== "messages" ? (
+            {tab === "lectures" ? (
+              <CohortLectures id={String(id)} />
+            ) : tab !== "messages" ? (
               <CohortPeople people={d.people} tab={tab} onTyping={setFinding} />
             ) : d.messages.length ? (
               <RowList>

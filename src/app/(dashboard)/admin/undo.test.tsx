@@ -28,6 +28,7 @@ const cohorts = vi.hoisted(() => ({
   setCohortLessons: vi.fn(),
   setPersonCohorts: vi.fn(),
   setPersonLesson: vi.fn(),
+  setPersonLessons: vi.fn(),
   setPersonScope: vi.fn(),
   updateCohort: vi.fn(),
 }));

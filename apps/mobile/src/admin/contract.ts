@@ -12,6 +12,13 @@
 import type { AppTarget, CourseVideoState, Page, Scope } from "@/api/contract";
 
 export type {
+  AdminCohortLectures,
+  AdminCohortLecturesBody,
+  AdminHeldLecture,
+  AdminLectureItem,
+  AdminLectureState,
+  AdminPersonLectures,
+  AdminPersonLecturesBody,
   CourseCohortChoices,
   CourseCreateBody,
   CourseCreateResult,
@@ -613,6 +620,8 @@ export type AdminCohortDetail = AdminCohortRow & {
   /** Planned sessions (none sent yet: the website keeps them in its calendar). */
   sessions: { title: string; at: string }[];
   canWrite: boolean;
+  /** When it was marked completed (view only), or null. Missing from older servers and before the OPD database step. */
+  completedAt?: string | null;
 };
 
 /** A saved signature image (a short-lived address to draw it). */

@@ -17,6 +17,7 @@ import { SEED_OSCE_STATIONS } from "@/lib/practice/osce";
 import { FORMULATION_CASES } from "@/lib/practice/formulation-cases";
 import { filterLibrary, getLibraryDocs } from "@/lib/corpus/library";
 import { loadMyCourses } from "@/lib/course/mine";
+import { loadStudentAccess } from "@/lib/cohorts/access";
 import { loadCourseOverview } from "@/components/course/course-overview";
 import { createAdminClient } from "@/lib/supabase/server";
 import { createIndex, searchDocs, type SearchDoc } from "./engine";
@@ -168,12 +169,31 @@ function contentIndex() {
 // ------------------------------------------------------- per-person rows
 
 const TTL = 60_000;
-const lectureCache = new Map<string, { at: number; docs: Doc[] }>();
+const lectureCache = new Map<string, { at: number; key: string; docs: Doc[] }>();
+
+/**
+ * What this person may watch, as one string. The cached search rows are kept
+ * only while it is unchanged: a lecture taken away (or given) shows in search
+ * at the next search, never up to a minute later. The read is the same one
+ * every lecture page makes (fresh each request).
+ */
+async function accessKey(profile: Profile, now: number): Promise<string> {
+  if (isAdminLike(profile)) return "admin";
+  try {
+    const a = await loadStudentAccess(profile.id);
+    const sorted = (x: Iterable<string>) => [...x].sort().join(",");
+    return `${sorted(a.cohortIds)}|${sorted(a.cohortLessonIds)}|${sorted(a.grantedLessonIds)}`;
+  } catch {
+    // Unreadable: never reuse a cached list.
+    return `unread:${now}`;
+  }
+}
 
 /** This person's lectures and course files, exactly as their Lectures page lists them (openable ones only). */
 async function lectureDocs(profile: Profile, now: number): Promise<Doc[]> {
+  const key = await accessKey(profile, now);
   const hit = lectureCache.get(profile.id);
-  if (hit && now - hit.at < TTL) return hit.docs;
+  if (hit && hit.key === key && now - hit.at < TTL) return hit.docs;
   const out: Doc[] = [];
   const mine = await loadMyCourses(profile, profile.scope);
   const models = await Promise.all(mine.map((c) => loadCourseOverview(c.id, profile).catch(() => null)));
@@ -190,7 +210,7 @@ async function lectureDocs(profile: Profile, now: number): Promise<Doc[]> {
       }
     }
   }
-  lectureCache.set(profile.id, { at: now, docs: out });
+  lectureCache.set(profile.id, { at: now, key, docs: out });
   if (lectureCache.size > 500) lectureCache.delete(lectureCache.keys().next().value!);
   return out;
 }

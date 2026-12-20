@@ -3091,3 +3091,20 @@ export type LectureUploadStart =
 export type LectureUploadSigned = { urls: Record<string, string> };
 export type LectureUploadParts = { parts: number[] };
 export type LectureUploadExists = { exists: boolean };
+
+// ------------------------------------------------- lecture sharing (admin)
+
+/** Whether students can open a lecture right now, and if not, why. */
+export type AdminLectureState = "open" | "locked" | "hidden" | "empty" | "course_hidden";
+/** One lecture, as the admin sharing screens list it (teaching order). */
+export type AdminLectureItem = { id: string; title: string; courseId: string; courseTitle: string; week: number | null; state: AdminLectureState };
+/** GET/POST /admin/cohorts/:id/lectures: every lecture, ticked when shared with this cohort. */
+export type AdminCohortLectures = { v: 1; cohortId: string; cohortName: string; canWrite: boolean; sharedCount: number; items: (AdminLectureItem & { shared: boolean })[] };
+/** POST /admin/cohorts/:id/lectures: share (true) or stop sharing (false). Saved at once; answers the list as saved. */
+export type AdminCohortLecturesBody = { lessonIds: string[]; shared: boolean };
+/** A lecture one person holds right now, and where it comes from. */
+export type AdminHeldLecture = AdminLectureItem & { fromCohorts: { id: string; name: string }[]; given: boolean };
+/** GET/POST /admin/students/:id/lectures: exactly which lectures this person has now (openCount counts the ones they can open), and the rest that can be given. */
+export type AdminPersonLectures = { v: 1; userId: string; canWrite: boolean; cohorts: { id: string; name: string }[]; openCount: number; held: AdminHeldLecture[]; others: AdminLectureItem[] };
+/** POST /admin/students/:id/lectures: give (true) or take back (false). Saved at once; answers the list as saved. */
+export type AdminPersonLecturesBody = { lessonIds: string[]; give: boolean };

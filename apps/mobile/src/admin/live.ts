@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { keys } from "@/api/queries";
 import { api } from "@/auth";
+import type { AdminCohortLectures, AdminHeldLecture, AdminLectureItem, AdminLectureState, AdminPersonLectures } from "@/api/contract";
 import { arr, num, numOr, obj, str, strOr } from "./safe";
 
 const k = keys.admin;
@@ -252,4 +253,49 @@ export const liveCalls = {
     const outcome = (v: unknown): AddRow["outcome"] => (v === "created" || v === "added" || v === "already" ? v : "failed");
     return { rows: arr(r.rows).map((x): AddRow => ({ email: str(obj(x).email), outcome: outcome(obj(x).outcome), mailed: bool(obj(x).mailed), reason: strOr(obj(x).reason) ?? undefined })), invalid: arr(r.invalid).map((x) => str(x)) };
   },
+};
+
+/* ---------------------------------------------------- lecture sharing */
+
+
+const STATES: AdminLectureState[] = ["open", "locked", "hidden", "empty", "course_hidden"];
+function lectureItemFrom(v: unknown): AdminLectureItem {
+  const l = obj(v);
+  const state = STATES.includes(l.state as AdminLectureState) ? (l.state as AdminLectureState) : "open";
+  return { id: str(l.id), title: str(l.title, "Lecture"), courseId: str(l.courseId), courseTitle: str(l.courseTitle, "Course"), week: numOr(l.week), state };
+}
+const pairs = (v: unknown) => arr(v).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id);
+
+export function cohortLecturesFrom(v: unknown, id: string): AdminCohortLectures {
+  const d = obj(v);
+  const items = arr(d.items).map((x) => ({ ...lectureItemFrom(x), shared: obj(x).shared === true })).filter((x) => x.id);
+  return { v: 1, cohortId: str(d.cohortId, id), cohortName: str(d.cohortName, "Cohort"), canWrite: d.canWrite === true, sharedCount: num(d.sharedCount, items.filter((i) => i.shared).length), items };
+}
+
+export function personLecturesFrom(v: unknown, id: string): AdminPersonLectures {
+  const d = obj(v);
+  const held: AdminHeldLecture[] = arr(d.held).map((x) => ({ ...lectureItemFrom(x), fromCohorts: pairs(obj(x).fromCohorts), given: obj(x).given === true })).filter((x) => x.id);
+  return {
+    v: 1,
+    userId: str(d.userId, id),
+    canWrite: d.canWrite === true,
+    cohorts: pairs(d.cohorts),
+    openCount: num(d.openCount, held.filter((h) => h.state === "open").length),
+    held,
+    others: arr(d.others).map(lectureItemFrom).filter((x) => x.id),
+  };
+}
+
+export const cohortLecturesKey = (id: string) => k("cohort-lectures", id);
+export const personLecturesKey = (id: string) => k("person-lectures", id);
+export const useCohortLectures = (id: string) => useQuery({ queryKey: cohortLecturesKey(id), queryFn: async () => cohortLecturesFrom(await get(`/admin/cohorts/${enc(id)}/lectures`), id), enabled: id.length > 0 });
+export const usePersonLectures = (id: string) => useQuery({ queryKey: personLecturesKey(id), queryFn: async () => personLecturesFrom(await get(`/admin/students/${enc(id)}/lectures`), id), enabled: id.length > 0 });
+
+export const lectureCalls = {
+  /** Share (true) or stop sharing (false). Saved at once; answers the cohort's list as saved. */
+  shareWithCohort: async (id: string, lessonIds: string[], shared: boolean) => cohortLecturesFrom(await api.post<unknown>(`/admin/cohorts/${enc(id)}/lectures`, { lessonIds, shared }), id),
+  /** Give (true) or take back (false). Saved at once; answers the person's list as saved. */
+  giveToPerson: async (id: string, lessonIds: string[], give: boolean) => personLecturesFrom(await api.post<unknown>(`/admin/students/${enc(id)}/lectures`, { lessonIds, give }), id),
+  /** Mark a cohort completed (view only) or reopen it. */
+  completeCohort: (id: string, complete: boolean) => api.patch<unknown>(`/admin/cohorts/${enc(id)}`, complete ? { complete: true } : { reopen: true }),
 };

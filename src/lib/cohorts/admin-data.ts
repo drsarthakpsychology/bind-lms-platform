@@ -4,12 +4,25 @@ import { isHiddenAccount } from "@/lib/people/hidden";
 import { createAdminClient } from "@/lib/supabase/server";
 import type { CohortRow } from "./access";
 import type { CourseCohortLite } from "./rules";
+import { heldLectures, type HeldLecture } from "./held";
 import { isTestCohort } from "@/lib/test-mode/rules";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
 
 export type CohortSummary = CohortRow & { members: number; lectures: number; detailsDone: number };
 
-export type LessonLite = { id: string; title: string; week: number | null; order_index: number; status: string | null; course_id: string; course_title: string };
+export type LessonLite = {
+  id: string;
+  title: string;
+  week: number | null;
+  order_index: number;
+  status: string | null;
+  course_id: string;
+  course_title: string;
+  /** Has a video or text (students can open it once unlocked). */
+  playable: boolean;
+  /** Its course is published. */
+  coursePublished: boolean;
+};
 
 export type MemberRow = {
   userId: string;
@@ -57,9 +70,9 @@ export async function loadCohortSummaries(): Promise<{ cohorts: CohortSummary[];
 /** All lectures, newest course last, in teaching order. */
 export async function loadAllLessons(): Promise<LessonLite[]> {
   const admin = createAdminClient();
-  const { data } = await allRows(() => admin.from("lessons").select("id, title, week, order_index, status, course_id, courses(title)").order("order_index", { ascending: true }).order("id"));
+  const { data } = await allRows(() => admin.from("lessons").select("id, title, week, order_index, status, course_id, video_storage_path, description, courses(title, is_published)").order("order_index", { ascending: true }).order("id"));
   return (data ?? []).map((l) => {
-    const c = (Array.isArray(l.courses) ? l.courses[0] : l.courses) as { title?: string } | null;
+    const c = (Array.isArray(l.courses) ? l.courses[0] : l.courses) as { title?: string; is_published?: boolean | null } | null;
     return {
       id: l.id as string,
       title: l.title as string,
@@ -68,8 +81,40 @@ export async function loadAllLessons(): Promise<LessonLite[]> {
       status: (l.status as string | null) ?? null,
       course_id: l.course_id as string,
       course_title: c?.title ?? "Course",
+      playable: Boolean(l.video_storage_path || l.description),
+      coursePublished: c?.is_published !== false,
     };
   });
+}
+
+/**
+ * Exactly which lectures one person holds right now (shared with their
+ * cohorts, or given to them), with where each comes from. The admin access
+ * screens on the website and in the app read this.
+ */
+export async function loadPersonLectures(userId: string): Promise<{ held: HeldLecture[]; cohorts: { id: string; name: string }[]; lessons: LessonLite[] }> {
+  const admin = createAdminClient();
+  const [lessons, { data: members, error: mErr }, { data: grants, error: gErr }] = await Promise.all([
+    loadAllLessons(),
+    admin.from("cohort_members").select("cohort_id").eq("user_id", userId),
+    admin.from("lesson_grants").select("lesson_id").eq("user_id", userId),
+  ]);
+  if (mErr || gErr) throw new Error("Could not read this person's lectures.");
+  const ids = [...new Set((members ?? []).map((m) => m.cohort_id as string))];
+  const { data: rows, error: cErr } = ids.length ? await admin.from("cohorts").select("id, name").in("id", ids) : { data: [], error: null };
+  if (cErr) throw new Error("Could not read this person's lectures.");
+  const names = new Map((rows ?? []).map((c) => [c.id as string, String(c.name ?? "Cohort")]));
+  const cohorts = ids.filter((id) => names.has(id)).map((id) => ({ id, name: names.get(id)! }));
+  const links = new Map<string, string[]>();
+  if (cohorts.length) {
+    const { data, error } = await allRowsIn(
+      cohorts.map((c) => c.id),
+      (c) => admin.from("lesson_cohorts").select("lesson_id, cohort_id").in("cohort_id", c).order("cohort_id").order("lesson_id"),
+    );
+    if (error) throw new Error("Could not read this person's lectures.");
+    for (const l of data ?? []) links.set(l.cohort_id as string, [...(links.get(l.cohort_id as string) ?? []), l.lesson_id as string]);
+  }
+  return { held: heldLectures({ lessons, myCohorts: cohorts, links, grants: (grants ?? []).map((g) => g.lesson_id as string) }), cohorts, lessons };
 }
 
 /** One cohort: its row, members and the lecture ids shared with it. */

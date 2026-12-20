@@ -4,7 +4,9 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { SaveError, SAVE_FAILED } from "@/components/ds/save";
+import { SavedMark, SaveError, SAVE_FAILED } from "@/components/ds/save";
+import { heldLectures, type HeldLecture } from "@/lib/cohorts/held";
+import { HeldLectureList } from "./held-lectures";
 import { Check, Loader2, Mail, Minus, Plus, Settings2, UserMinus, X } from "lucide-react";
 import {
   addPeopleFromPaste,
@@ -15,7 +17,7 @@ import {
   sendLoginLink,
   setCohortLessons,
   setPersonCohorts,
-  setPersonLesson,
+  setPersonLessons,
   setPersonScope,
   updateCohort,
   type AddRow,
@@ -30,7 +32,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 type CohortOpt = { id: string; name: string; status?: string };
-type Lesson = { id: string; title: string; week: number | null; status: string | null; course_id: string; course_title: string };
+type Lesson = { id: string; title: string; week: number | null; status: string | null; course_id: string; course_title: string; playable?: boolean; coursePublished?: boolean };
 
 const field = "h-11 w-full rounded-xl border-2 border-foreground bg-card px-3 text-sm font-medium";
 
@@ -296,26 +298,55 @@ function groupLessons(lessons: Lesson[]) {
 }
 
 export function LessonSharing({ cohortId, cohortName, lessons, sharedIds }: { cohortId: string; cohortName: string; lessons: Lesson[]; sharedIds: string[] }) {
+  const router = useRouter();
   const [shared, setShared] = React.useState(() => new Set(sharedIds));
-  const [pending, start] = React.useTransition();
+  const sharedRef = React.useRef(shared);
+  const busyRef = React.useRef(false);
+  const [pending, setPending] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
-  const apply = (ids: string[], on: boolean) => {
-    if (pending) return;
+  const [savedLine, setSavedLine] = React.useState<string | null>(null);
+  const title = (ids: string[]) => (ids.length === 1 ? (lessons.find((l) => l.id === ids[0])?.title ?? "1 lecture") : `${ids.length} lectures`);
+  /**
+   * Ticks change on the tap and save at once (no Apply step). The line by the
+   * count says when it is saved, with the count read back from the database;
+   * every change also offers Undo, so "Share none" is never a disaster.
+   */
+  const apply = (ids: string[], on: boolean, isUndo = false) => {
+    if (busyRef.current) return;
+    // Only what actually changes (so Undo puts back exactly this).
+    const change = ids.filter((id) => sharedRef.current.has(id) !== on);
+    if (!change.length) return;
     setErr(null);
-    const prev = new Set(shared);
-    const next = new Set(shared);
-    for (const id of ids) {
+    setSavedLine(null);
+    const prev = new Set(sharedRef.current);
+    const next = new Set(sharedRef.current);
+    for (const id of change) {
       if (on) next.add(id);
       else next.delete(id);
     }
+    sharedRef.current = next;
     setShared(next);
-    start(async () => {
-      const r = await setCohortLessons(cohortId, ids, on).catch(() => ({ error: SAVE_FAILED }));
+    busyRef.current = true;
+    setPending(true);
+    void (async () => {
+      const r: { error: string | null; sharedCount?: number } = await setCohortLessons(cohortId, change, on).catch(() => ({ error: SAVE_FAILED }));
+      busyRef.current = false;
+      setPending(false);
       if (r.error) {
+        sharedRef.current = prev;
         setShared(prev);
         setErr(`Not saved, the ticks went back. ${r.error}`);
+        return;
       }
-    });
+      const n = typeof r.sharedCount === "number" ? r.sharedCount : next.size;
+      setSavedLine(`Saved. ${cohortName} now has ${n} ${n === 1 ? "lecture" : "lectures"}.`);
+      router.refresh();
+      if (isUndo) return;
+      toast.success(`${on ? "Shared" : "Stopped sharing"}: ${title(change)}. ${on ? `${cohortName} can watch ${change.length === 1 ? "it" : "them"} now.` : `${cohortName} can no longer watch ${change.length === 1 ? "it" : "them"}, in the app too.`}`, {
+        duration: 8000,
+        action: { label: "Undo", onClick: () => apply(change, !on, true) },
+      });
+    })();
   };
   const all = lessons.map((l) => l.id);
   return (
@@ -323,8 +354,16 @@ export function LessonSharing({ cohortId, cohortName, lessons, sharedIds }: { co
       <div className="flex flex-wrap items-center gap-2">
         <p className="mr-auto text-sm text-muted-foreground">
           <span className="font-bold text-foreground">{shared.size}</span> of {lessons.length} lectures shared with {cohortName}
-          {pending ? <Loader2 className="ml-2 inline size-4 animate-spin" aria-hidden /> : null}
         </p>
+        {pending ? (
+          <span role="status" className="inline-flex w-full items-center gap-1.5 text-caption font-semibold text-muted-foreground">
+            <Loader2 className="size-3.5 animate-spin" aria-hidden /> Saving
+          </span>
+        ) : savedLine ? (
+          <SavedMark className="w-full">{savedLine}</SavedMark>
+        ) : (
+          <p className="w-full text-caption text-muted-foreground">Every tick saves at once. There is nothing else to press.</p>
+        )}
         <SaveError message={err} className="w-full" />
         <Button type="button" size="sm" variant="outline" onClick={() => apply(all, true)}>
           <Plus aria-hidden /> Share all
@@ -453,6 +492,8 @@ export function PersonAccess({
   lessons,
   grantIds,
   cohortLessonIds,
+  cohortLinks,
+  name = "They",
   detailsConfirmed,
   v2 = false,
 }: {
@@ -463,6 +504,10 @@ export function PersonAccess({
   lessons: Lesson[];
   grantIds: string[];
   cohortLessonIds: string[];
+  /** Their cohorts and the lectures each shares, so the list can say where each lecture comes from. */
+  cohortLinks?: { id: string; name: string; lessonIds: string[] }[];
+  /** First name, for "Asha has 1 lecture right now". */
+  name?: string;
   detailsConfirmed: boolean;
   /** Admin v2: sections split by hairlines (no boxes), quiet toggles, 44px targets on touch. Class names only. */
   v2?: boolean;
@@ -476,6 +521,65 @@ export function PersonAccess({
   // Every change shows at once; a failed save puts it back and says why under its section.
   const [err, setErr] = React.useState<{ where: "cohorts" | "scope" | "lessons" | "details"; text: string } | null>(null);
   const fail = (where: "cohorts" | "scope" | "lessons" | "details", e: string) => setErr({ where, text: `Not saved, it went back. ${e}` });
+  const [lessonBusy, setLessonBusy] = React.useState(false);
+  // Undo runs from a toast after later renders: it reads the latest list, never the one from when the toast opened.
+  const grantsRef = React.useRef(grants);
+  const busyRef = React.useRef(false);
+  React.useEffect(() => {
+    grantsRef.current = grants;
+  }, [grants]);
+  const [savedLine, setSavedLine] = React.useState<string | null>(null);
+  const links = React.useMemo(() => {
+    const m = new Map<string, string[]>();
+    if (cohortLinks) for (const c of cohortLinks) m.set(c.id, c.lessonIds);
+    // Older callers: only the ids, under one "their cohort" name.
+    else if (cohortLessonIds.length) m.set("_", cohortLessonIds);
+    return m;
+  }, [cohortLinks, cohortLessonIds]);
+  const myCohorts = React.useMemo(() => (cohortLinks ? cohortLinks.map((c) => ({ id: c.id, name: c.name })) : cohortLessonIds.length ? [{ id: "_", name: "Their cohort" }] : []), [cohortLinks, cohortLessonIds]);
+  const held: HeldLecture[] = React.useMemo(() => heldLectures({ lessons, myCohorts, links, grants }), [lessons, myCohorts, links, grants]);
+  const countLine = (n: number) => `${name} now has ${n} ${n === 1 ? "lecture" : "lectures"}`;
+
+  /**
+   * Give or take away lectures for this person. The list changes on the tap
+   * and saves at once; the line beside the heading says when it is saved and
+   * how many lectures they have now (read back from the database), with Undo.
+   */
+  const changeGrant = (ids: string[], give: boolean, title: string, isUndo = false) => {
+    if (busyRef.current || !ids.length) return;
+    setErr(null);
+    setSavedLine(null);
+    const before = new Set(grantsRef.current);
+    const next = new Set(grantsRef.current);
+    for (const id of ids) {
+      if (give) next.add(id);
+      else next.delete(id);
+    }
+    grantsRef.current = next;
+    setGrants(next);
+    busyRef.current = true;
+    setLessonBusy(true);
+    void (async () => {
+      const r: { error: string | null; openCount?: number; stillViaCohort?: string[] } = await setPersonLessons(userId, ids, give).catch(() => ({ error: SAVE_FAILED }));
+      busyRef.current = false;
+      setLessonBusy(false);
+      if (r.error) {
+        grantsRef.current = before;
+        setGrants(before);
+        fail("lessons", r.error);
+        return;
+      }
+      const n = typeof r.openCount === "number" ? r.openCount : heldLectures({ lessons, myCohorts, links, grants: next }).filter((h) => h.open).length;
+      const still = r.stillViaCohort?.length ? " It stays open through their cohort." : "";
+      setSavedLine(`Saved. ${countLine(n)}.`);
+      router.refresh();
+      if (isUndo) return;
+      toast.success(`${give ? "Given" : "Taken away"}: ${title}. ${countLine(n)}.${still}`, {
+        duration: 8000,
+        action: { label: "Undo", onClick: () => changeGrant(ids, !give, title, true) },
+      });
+    })();
+  };
 
   return (
     <div className={v2 ? "flex min-w-0 flex-col" : "space-y-6"}>
@@ -565,58 +669,54 @@ export function PersonAccess({
         <p className={v2 ? "mt-2 type-small text-muted-foreground" : "mt-2 text-caption text-muted-foreground"}>Lectures only: Home, Lectures, Notes and Games. Full platform adds Practice, Journal, Wall and Medicines.</p>
       </section>
 
-      <section className={v2 ? V2_SECTION : "rounded-2xl border-2 border-foreground bg-card p-4"}>
-        <h2 className={v2 ? "type-h3" : "text-base font-bold"}>Extra lectures</h2>
-        <p className={v2 ? "type-small text-muted-foreground" : "text-caption text-muted-foreground"}>Give this one person a lecture their cohort doesn&apos;t have (for example a missed class from another batch).</p>
-        <ul className={v2 ? "mt-3 max-h-96 overflow-y-auto border-y border-[var(--ds-hairline)]" : "mt-3 max-h-96 overflow-y-auto"}>
-          {lessons.map((l) => {
-            const viaCohort = fromCohort.has(l.id);
-            const on = viaCohort || grants.has(l.id);
-            return (
-              <li key={l.id} className={v2 ? "border-b border-[var(--ds-hairline)] last:border-0" : "border-b border-foreground/10 last:border-0"}>
-                <label className={cn("flex items-center gap-3", v2 ? "min-h-12 py-2" : "py-2", viaCohort ? "cursor-default" : "cursor-pointer")}>
-                  <input
-                    type="checkbox"
-                    className="size-4 accent-[#1d44d8]"
-                    checked={on}
-                    disabled={viaCohort || pending}
-                    onChange={(e) => {
-                      const want = e.target.checked;
-                      setErr(null);
-                      setGrants((g) => {
-                        const next = new Set(g);
-                        if (want) next.add(l.id);
-                        else next.delete(l.id);
-                        return next;
-                      });
-                      start(async () => {
-                        const r = await setPersonLesson(userId, l.id, want).catch(() => ({ error: SAVE_FAILED }));
-                        if (r.error) {
-                          setGrants((g) => {
-                            const back = new Set(g);
-                            if (want) back.delete(l.id);
-                            else back.add(l.id);
-                            return back;
-                          });
-                          fail("lessons", r.error);
-                        }
-                      });
-                    }}
-                  />
-                  <span className={v2 ? "min-w-0 flex-1 type-small" : "min-w-0 flex-1 text-sm"}>
-                    <span className={v2 ? "font-semibold [overflow-wrap:anywhere]" : "font-medium"}>{l.title}</span>
-                    <span className={v2 ? "block text-muted-foreground [overflow-wrap:anywhere]" : "block text-caption text-muted-foreground"}>
-                      {l.course_title}
-                      {l.week ? ` · Week ${l.week}` : ""}
-                      {viaCohort ? " · from their cohort" : grants.has(l.id) ? " · given to them" : ""}
-                    </span>
-                  </span>
-                </label>
-              </li>
-            );
-          })}
-        </ul>
+      <section className={v2 ? V2_SECTION : "rounded-2xl border-2 border-foreground bg-card p-4"} aria-busy={lessonBusy || undefined}>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h2 className={v2 ? "type-h3" : "text-base font-bold"}>Lectures</h2>
+          {lessonBusy ? (
+            <span role="status" className="inline-flex items-center gap-1.5 text-caption font-semibold text-muted-foreground">
+              <Loader2 className="size-3.5 animate-spin" aria-hidden /> Saving
+            </span>
+          ) : savedLine ? (
+            <SavedMark>{savedLine}</SavedMark>
+          ) : null}
+        </div>
+        <p className={v2 ? "type-small text-muted-foreground" : "text-caption text-muted-foreground"}>Every change saves at once. There is nothing else to press.</p>
+        <div className="mt-3">
+          <HeldLectureList v2={v2} held={held} name={name} busy={lessonBusy} onTakeAway={(h) => changeGrant([h.id], false, h.title)} />
+        </div>
         <SaveError message={err?.where === "lessons" ? err.text : null} className="mt-2" />
+        <details className="mt-4 group/give">
+          <summary className={cn("inline-flex min-h-11 cursor-pointer list-none items-center gap-1 font-semibold text-link outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-h-9 [&::-webkit-details-marker]:hidden", v2 ? "type-small" : "text-sm")}>
+            <Plus className="size-4" aria-hidden /> Give a lecture their cohort doesn&apos;t have
+          </summary>
+          <ul className={v2 ? "mt-2 max-h-96 overflow-y-auto border-y border-[var(--ds-hairline)]" : "mt-2 max-h-96 overflow-y-auto"}>
+            {lessons.map((l) => {
+              const viaCohort = fromCohort.has(l.id);
+              const on = viaCohort || grants.has(l.id);
+              return (
+                <li key={l.id} className={v2 ? "border-b border-[var(--ds-hairline)] last:border-0" : "border-b border-foreground/10 last:border-0"}>
+                  <label className={cn("flex items-center gap-3", v2 ? "min-h-12 py-2" : "py-2", viaCohort ? "cursor-default" : "cursor-pointer")}>
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-[#1d44d8]"
+                      checked={on}
+                      disabled={viaCohort || lessonBusy}
+                      onChange={(e) => changeGrant([l.id], e.target.checked, l.title)}
+                    />
+                    <span className={v2 ? "min-w-0 flex-1 type-small" : "min-w-0 flex-1 text-sm"}>
+                      <span className={v2 ? "font-semibold [overflow-wrap:anywhere]" : "font-medium"}>{l.title}</span>
+                      <span className={v2 ? "block text-muted-foreground [overflow-wrap:anywhere]" : "block text-caption text-muted-foreground"}>
+                        {l.course_title}
+                        {l.week ? ` · Week ${l.week}` : ""}
+                        {viaCohort ? " · from their cohort" : grants.has(l.id) ? " · given to them" : ""}
+                      </span>
+                    </span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
       </section>
 
       {detailsConfirmed ? (

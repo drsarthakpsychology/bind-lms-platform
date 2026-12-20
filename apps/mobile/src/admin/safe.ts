@@ -34,8 +34,12 @@ export function safeRow(v: unknown): A.AdminStudentRow {
   const r = obj(v);
   const email = str(r.email);
   const cohorts = arr(r.cohorts).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id);
-  const done = num(r.lecturesDone);
   const avail = num(r.lecturesAvailable);
+  // Finished can never be more than they have now. The old rule raised "have"
+  // to "finished", so a student who had 4 lectures taken away still showed
+  // "4 of 4" instead of their real 1 (older servers counted finished lectures
+  // they no longer had).
+  const done = Math.min(num(r.lecturesDone), avail);
   return {
     id: str(r.id),
     name: str(r.name) || email.split("@")[0] || "Student",
@@ -52,7 +56,7 @@ export function safeRow(v: unknown): A.AdminStudentRow {
     minutes7: num(r.minutes7),
     activeDays30: num(r.activeDays30),
     lecturesDone: done,
-    lecturesAvailable: Math.max(avail, done),
+    lecturesAvailable: avail,
     xp: num(r.xp),
     flags: arr(r.flags).filter((f): f is A.AttentionFlag => (FLAGS as readonly unknown[]).includes(f)),
     status: oneOf(r.status, ["active", "paused", "ended"] as const, bool(r.blocked) ? "paused" : "active"),
@@ -759,7 +763,7 @@ export function cohortFrom(v: unknown, id: string): X.CohortDetail {
     ...row,
     people: arr(r.people).map((x) => {
       const m = obj(x);
-      return { id: str(m.id), name: str(m.name) || str(m.email).split("@")[0] || "Student", rollNumber: strOr(m.rollNumber), account: str(m.account, "active"), presence: oneOf(m.presence, PRESENCE, "never"), lastSeen: strOr(m.lastSeen), done: num(m.done), available: Math.max(num(m.available), num(m.done)) };
+      return { id: str(m.id), name: str(m.name) || str(m.email).split("@")[0] || "Student", rollNumber: strOr(m.rollNumber), account: str(m.account, "active"), presence: oneOf(m.presence, PRESENCE, "never"), lastSeen: strOr(m.lastSeen), done: Math.min(num(m.done), num(m.available)), available: num(m.available) };
     }).filter((m) => m.id),
     messages: arr(r.messages).map((x) => {
       const b = obj(x);
@@ -767,6 +771,8 @@ export function cohortFrom(v: unknown, id: string): X.CohortDetail {
     }).filter((b) => b.batchId),
     hoursWeek: num(r.hoursWeek),
     sessions: arr(r.sessions).map((x) => ({ title: str(obj(x).title), at: str(obj(x).at) })).filter((x) => x.title && x.at),
+    // Older servers do not send it: undefined, and the screen goes by the status.
+    completedAt: r.completedAt === undefined ? undefined : strOr(r.completedAt),
   };
 }
 

@@ -18,6 +18,7 @@ import { liveMock, liveRoute } from "./mock-live";
 import { labList, labRecord } from "./mock-lab";
 import { opsMock, opsRoute } from "./mock-ops";
 import { tasksMock, tasksRoute } from "./mock-tasks";
+import { lectureShareRoute, lectureShareState } from "./mock-lecture-share";
 
 const MIN = 60_000;
 const ago = (min: number) => new Date(Date.now() - min * MIN).toISOString();
@@ -208,6 +209,7 @@ export const adminMock = {
     liveMock.reset();
     opsMock.reset();
     tasksMock.reset();
+    lectureShareState.reset();
   },
   state: () => s,
 };
@@ -506,12 +508,14 @@ export async function adminRoute(req: RawRequest, role: "admin" | "view_admin", 
   }
 
   /* ------------------------------------------------------- cohorts */
+  const shares = lectureShareRoute(is, body, s.students, role, ok, fail);
+  if (shares) return shares;
   if (is("GET", "/admin/cohorts")) return ok({ v: 1, items: empty ? [] : cohorts(), unassigned: empty ? 0 : 2, ready: true, canWrite: role === "admin" });
   if ((m = is("GET", "/admin/cohorts/:id"))) {
     const row = cohorts().find((c) => c.id === m![0]);
     if (!row) return notFound();
     const members = s.students.filter((r) => r.cohorts.some((c) => c.id === row.id)).map((r) => ({ id: r.id, name: r.name, rollNumber: r.rollNumber, account: r.account, presence: r.presence, lastSeen: r.lastSeen, done: r.lecturesDone, available: r.lecturesAvailable }));
-    return ok<X.CohortDetail>({ ...row, people: members, messages: row.id === "c2" ? s.batches.filter((b) => b.total > 1) : [], hoursWeek: Math.round(members.length * 2.4), sessions: row.status === "ended" ? [] : [{ title: "Live case discussion", at: ago(-60 * 30) }, { title: "Doubt clearing", at: ago(-60 * 24 * 4) }] });
+    return ok<X.CohortDetail>({ ...row, ...(lectureShareState.completed.has(row.id) ? { completedAt: lectureShareState.completed.get(row.id) ?? null } : {}), people: members, messages: row.id === "c2" ? s.batches.filter((b) => b.total > 1) : [], hoursWeek: Math.round(members.length * 2.4), sessions: row.status === "ended" ? [] : [{ title: "Live case discussion", at: ago(-60 * 30) }, { title: "Doubt clearing", at: ago(-60 * 24 * 4) }] });
   }
 
   /* -------------------------------------------------------- people */
