@@ -7,7 +7,7 @@ import { ChevronLeft, Mail, MessageCircle, Phone } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/server";
 import { emailFromKey, loadPipeline, loadTimeline, STAGE_LABEL } from "@/lib/crm/people";
 import { emailAllowance } from "@/lib/email/personal";
-import { sourceOf } from "@/lib/crm/views";
+import { sourceOf, istDay } from "@/lib/crm/views";
 import { personFacts } from "@/lib/crm/person-facts";
 import { PersonQuick } from "./person-quick";
 import { PersonActions } from "./person-actions";
@@ -40,7 +40,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   const p = people.find((x) => x.email === email.toLowerCase());
   if (!p) notFound();
   const wa = p.phone ? `https://wa.me/${p.phone.replace(/\D/g, "").replace(/^(\d{10})$/, "91$1")}` : null;
-  const follow = p.followUpAt ? new Date(p.followUpAt).toISOString().slice(0, 10) : "";
+  const follow = p.followUpAt ? istDay(p.followUpAt) : "";
 
   if (uiV2For(await readFlags(), me.role)) {
     return (

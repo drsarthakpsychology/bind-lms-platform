@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/design-system/empty-state";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { localDate } from "@/lib/clinic/time";
+import { formatDateIST } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -113,7 +114,7 @@ export default async function AdminEnquiriesPage({ searchParams }: { searchParam
                   <Link href={`/admin/emails?folder=compose&to=${encodeURIComponent(row.email)}`} className="inline-flex h-9 items-center rounded-md border-2 border-foreground px-3 text-sm font-bold">Email</Link>
                   <Link href={`/admin/people/${personKey(row.email)}`} className="inline-flex h-9 items-center rounded-md border-2 border-foreground px-3 text-sm font-bold">Pipeline record</Link>
                   {!isStudent ? <Link href={`/admin/students/add?email=${encodeURIComponent(row.email)}`} className="inline-flex h-9 items-center rounded-md border-2 border-foreground bg-primary px-3 text-sm font-bold text-primary-foreground">Make a student</Link> : null}
-                  <span className="ml-auto text-caption text-muted-foreground">{new Date(row.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} · {row.source ?? "website"}</span>
+                  <span className="ml-auto text-caption text-muted-foreground">{formatDateIST(row.created_at)} · {row.source ?? "website"}</span>
                 </div>
               </li>
             );

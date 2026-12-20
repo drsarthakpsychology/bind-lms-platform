@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth/guards";
 import { loadTeacherData } from "@/lib/lab/teacher";
 import { filterRows, teacherCsv } from "@/lib/lab/teacher-core";
+import { localDate } from "@/lib/clinic/time";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest) {
   return new NextResponse("﻿" + teacherCsv(rows), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="lab-work-${new Date().toISOString().slice(0, 10)}.csv"`,
+      "Content-Disposition": `attachment; filename="lab-work-${localDate(Date.now())}.csv"`,
       "Cache-Control": "no-store",
     },
   });

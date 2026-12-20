@@ -17,6 +17,8 @@ import { csvCell } from "@/lib/forms/csv";
 import { mobileDisplay, waNumber } from "@/lib/crm/views";
 import { Empty, Meter, Status, Tag, btn, control, link, table, toneOf, type Tone } from "./kit";
 import { someFailed, useRowPatches } from "@/components/admin/optimistic";
+import { formatDateIST } from "@/lib/format";
+import { localDate } from "@/lib/clinic/time";
 
 /** The account words for a row, with a lock or unlock that is still saving shown at once. */
 function accountView(r: StudentRowLite, patch: "locked" | "unlocked" | undefined): { label: string; tone: Tone } {
@@ -28,6 +30,16 @@ function accountView(r: StudentRowLite, patch: "locked" | "unlocked" | undefined
 const PRESENCE_LABEL: Record<Presence, string> = { now: "On now", today: "Today", week: "This week", quiet: "Quiet 7+ days", never: "Never" };
 const PRESENCE_TONE: Record<Presence, Tone> = { now: "ok", today: "info", week: "info", quiet: "warn", never: "quiet" };
 
+/**
+ * The day the admin picked for "Access ends". It is saved as the end of that
+ * day in UTC (see admin/students/actions.ts), so it is read back in UTC; in
+ * India time it would show the next day.
+ */
+function accessEndDay(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
 function ago(iso: string | null): string {
   if (!iso) return "Never";
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
@@ -36,7 +48,7 @@ function ago(iso: string | null): string {
   const h = Math.round(m / 60);
   if (h < 24) return `${h} h ago`;
   const d = Math.round(h / 24);
-  return d < 31 ? `${d} d ago` : new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return d < 31 ? `${d} d ago` : formatDateIST(iso, { year: false });
 }
 
 /** The download. Cells go through the shared safe cell (a name starting with = runs as no formula; +91 numbers stay as they are). */
@@ -133,7 +145,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
     const blob = new Blob([csv(list)], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `vibha-students-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `vibha-students-${localDate(Date.now())}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
   }
@@ -297,7 +309,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                             <div><dt className="type-caption text-muted-foreground">Mobile</dt><dd className="font-semibold">{r.mobile ? <a className={link} href={`https://wa.me/${waNumber(r.mobile)}`} target="_blank" rel="noopener noreferrer">{mobileDisplay(r.mobile)}</a> : "Not given"}</dd></div>
                             <div><dt className="type-caption text-muted-foreground">Access</dt><dd className="font-semibold">{r.scope === "full" ? "Full platform" : "Lectures only"}</dd></div>
                             <div><dt className="type-caption text-muted-foreground">Last 7 days</dt><dd className="font-semibold type-num">{r.min7} min on VIBHA</dd></div>
-                            <div><dt className="type-caption text-muted-foreground">Access ends</dt><dd className="font-semibold">{r.expiresAt ? new Date(r.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "No end date"}</dd></div>
+                            <div><dt className="type-caption text-muted-foreground">Access ends</dt><dd className="font-semibold">{r.expiresAt ? accessEndDay(r.expiresAt) : "No end date"}</dd></div>
                           </dl>
                           <div className="mt-3 flex flex-wrap items-center gap-2">
                             <Link href={`/admin/students/${r.id}`} className={btn.ink}>Open profile</Link>

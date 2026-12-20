@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { haptic } from "@/lib/haptics";
 import { Flag, CheckCircle2 } from "lucide-react";
 import { Empty, Notice, btn } from "../_v2/kit";
+import { formatDateIST } from "@/lib/format";
 
 interface ReportRow {
   id: string;
@@ -111,7 +112,7 @@ export function WallReportsList({ reports, v2 = false }: { reports: ReportRow[];
           <div className="flex items-center justify-between text-caption text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <Flag className="size-3.5 text-status-pending-fg" aria-hidden />
-              Reported · {new Date(r.createdAt).toLocaleDateString()}
+              Reported · {formatDateIST(r.createdAt)}
             </span>
           </div>
           {r.label ? <p className="mt-2 text-small font-semibold">{r.label}</p> : null}
