@@ -6,7 +6,6 @@ import { AvailabilityForm } from "@/components/clinic/availability-form";
 import { CasePapers } from "@/components/clinic/case-papers";
 import { OpdPlanCard } from "@/components/clinic/opd-plan-card";
 import { OpdScheduleCalendar } from "@/components/clinic/opd-schedule-calendar";
-import { localDate } from "@/lib/clinic/time";
 import { AskChange } from "@/components/clinic/change-request";
 import { MySchedule } from "@/components/clinic/my-schedule";
 import { OpdPanel } from "@/components/clinic/opd-panel";
@@ -53,7 +52,7 @@ export default async function OpdPage() {
     <PageFrame title="OPD cases">
       <OpdQuickActions papers={Boolean(cases)} away={Boolean(plan && (plan.availability.canEdit || plan.availability.canEditDetails))} />
       {plan ? <OpdPlanCard plan={plan} onFillIn="#opd-availability" cases={!res.ok} /> : null}
-      {plan?.schedule?.length ? <OpdScheduleCalendar days={plan.schedule} today={localDate(Date.now())} /> : null}
+      {plan?.schedule?.length ? <OpdScheduleCalendar days={plan.schedule} /> : null}
       {plan && plan.status === "needs_details" ? (
         <div id="opd-availability" className="scroll-mt-24">
           <AvailabilityForm a={plan.availability} save={saveMyAvailability} stretch={{ add: saveMyAwayStretch, remove: removeMyAwayStretch }} />

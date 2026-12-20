@@ -1,5 +1,8 @@
 "use client";
 
+import * as React from "react";
+
+import { localDate } from "@/lib/clinic/time";
 import { cn } from "@/lib/utils";
 import { WEEKDAYS_SHORT, dayShort } from "./format";
 import { monthsOf } from "./date-grid";
@@ -14,7 +17,9 @@ export type ScheduleDay = { date: string; batch: "morning" | "evening"; done: bo
 
 const BATCH = { morning: "Morning", evening: "Evening" } as const;
 
-export function OpdScheduleCalendar({ days, today }: { days: readonly ScheduleDay[]; today: string }) {
+export function OpdScheduleCalendar({ days, today: given }: { days: readonly ScheduleDay[]; /** India date; defaults to today. */ today?: string }) {
+  const [now] = React.useState(() => localDate(Date.now()));
+  const today = given ?? now;
   if (!days.length) return null;
   const sorted = [...days].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const byDate = new Map(sorted.map((d) => [d.date, d]));
