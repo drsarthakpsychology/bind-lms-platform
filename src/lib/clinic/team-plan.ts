@@ -4,17 +4,17 @@ import { daysBetween, weekday } from "./time";
 
 /**
  * OPD by teams: the pure parts (no database, no clock). Teams are made from
- * the students of one time of day; teams then take turns, one team per OPD
- * day and time of day. Students with an approved fixed weekday come on that
- * weekday instead, as many times as their team comes.
+ * the students of one time of day. Team membership is permanent within a
+ * published schedule; the number of students who attend a given OPD session
+ * is decided separately (per session, per student), never by team size.
  *
- * Team size rule (owner: "5 to 6, can be 7, not too much"): each team aims
- * for 6, never more than 7. With L leads and N students the sizes differ by
- * at most one. When N is more than 7 x L, nothing is made and the owner is
- * told how many more leads to pick.
+ * Team size is only a suggestion for how many leads to pick. A team may hold
+ * any number of members, from one (its lead alone) upward: there is no
+ * minimum and no maximum. Teams are kept balanced, but a team is never
+ * rejected for being too small or too large.
  */
 
-export const TEAM_RULE = { min: 5, target: 6, max: 7 } as const;
+export const TEAM_RULE = { min: 1, target: 6, max: 999 } as const;
 
 /** Brain parts, in the order they are used. A name is never used twice in a cohort. */
 export const TEAM_NAMES: readonly string[] = [
@@ -41,15 +41,15 @@ export function nextTeamNames(used: Iterable<string>, count: number): string[] {
   return out;
 }
 
-/** The fewest teams (leads) that keep every team at 7 or under. */
+/** The fewest leads that can carry a team: one, whenever there is any student. */
 export function leadsNeeded(students: number): number {
-  return students > 0 ? Math.ceil(students / TEAM_RULE.max) : 0;
+  return students > 0 ? 1 : 0;
 }
 
-/** The number of leads that gives teams closest to 6 (never over 7). */
+/** The number of leads that gives teams closest to `target` (a suggestion only). */
 export function suggestedLeads(students: number): number {
   if (students <= 0) return 0;
-  return Math.max(leadsNeeded(students), Math.round(students / TEAM_RULE.target), 1);
+  return Math.max(1, Math.round(students / TEAM_RULE.target));
 }
 
 export type BuildPerson = { userId: string; name: string | null };
@@ -57,14 +57,14 @@ export type BuiltTeam = { name: string; leadId: string | null; members: string[]
 export type BuildResult =
   | { ok: true; teams: BuiltTeam[]; sizes: number[]; small: boolean }
   | { ok: false; reason: "no_students" }
-  | { ok: false; reason: "too_many"; students: number; leads: number; leadsNeeded: number; more: number }
   | { ok: false; reason: "bad_lead"; userId: string };
 
 /**
  * Makes new teams from students not in a team yet (all of one time of day).
- * One team per lead; with no leads (students who joined later) as few teams as
- * keep each at 7 or under, with no lead yet. Deterministic: the same input
- * always gives the same teams (people sorted by name, then id, dealt in turn).
+ * One team per lead; with no leads (students who joined later) a single team
+ * with no lead yet. Deterministic: the same input always gives the same teams
+ * (people sorted by name, then id, dealt in turn). Sizes are as balanced as
+ * possible, but a team of any size is valid.
  */
 export function buildTeams(input: { people: readonly BuildPerson[]; leadIds: readonly string[]; usedNames: Iterable<string> }): BuildResult {
   const people = [...new Map(input.people.map((p) => [p.userId, p])).values()].sort((a, b) => (a.name ?? "").localeCompare(b.name ?? "") || a.userId.localeCompare(b.userId));
@@ -74,7 +74,6 @@ export function buildTeams(input: { people: readonly BuildPerson[]; leadIds: rea
   for (const l of leads) if (!ids.has(l)) return { ok: false, reason: "bad_lead", userId: l };
   const n = people.length;
   const count = leads.length || leadsNeeded(n);
-  if (n > count * TEAM_RULE.max) return { ok: false, reason: "too_many", students: n, leads: count, leadsNeeded: leadsNeeded(n), more: leadsNeeded(n) - count };
   // Leads in the order of the sorted people, so the result does not depend on tick order.
   const leadOrder = people.filter((p) => leads.includes(p.userId)).map((p) => p.userId);
   const sizes = Array.from({ length: count }, (_, i) => Math.floor(n / count) + (i < n % count ? 1 : 0));
@@ -87,7 +86,7 @@ export function buildTeams(input: { people: readonly BuildPerson[]; leadIds: rea
     teams[t % count]!.members.push(p.userId);
     t++;
   }
-  return { ok: true, teams, sizes, small: n >= TEAM_RULE.min && Math.min(...sizes) < TEAM_RULE.min };
+  return { ok: true, teams, sizes, small: false };
 }
 
 /* ----------------------------------------------------------- rotation */

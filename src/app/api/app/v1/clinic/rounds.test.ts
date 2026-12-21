@@ -290,14 +290,11 @@ describe("OPD rounds: make, preview, publish", () => {
     expect((await makeR()).status).toBe(409);
     await closeR();
     await leads([STUDENT_ID]);
+    // One morning lead and the default 7 seats: the whole morning side is one team that does not fit a session, refused with the numbers.
     const short = await makeR();
     expect(short.status).toBe(409);
-    expect(short.error!.message).toMatch(/^(Morning|Evening): \d+ students, 1 lead\. Teams of 7 at most need 2 (morning|evening) leads\. Pick 1 more (morning|evening) lead, or make anyway and some teams get \d+\.$/);
-    // Make anyway: one bigger team instead of a stop.
-    // Make anyway with teams bigger than a session: refused with the numbers, then made with enough seats.
-    const tight = await makeR({ allowBigTeams: true });
-    expect(tight.status).toBe(409);
-    expect(tight.error!.message).toMatch(/^Seats per session \(\d+\) is less than a team \(\d+\)\. Set seats to at least \d+\.$/);
+    expect(short.error!.message).toMatch(/^Seats per session \(\d+\) is less than a team \(\d+\)\. Set seats to at least \d+\.$/);
+    // Enough seats: one team of the whole morning side.
     const big = await makeR({ allowBigTeams: true, seats: { morning: 20, evening: 20 } });
     expect(big.status).toBe(200);
     expect(big.data.teams).toHaveLength(1);
@@ -748,7 +745,8 @@ describe("OPD rounds: invite list and save once", () => {
     const m = await makeR();
     expect(m.status).toBe(200);
     const placed = (m.data.teams as { members: { userId: string }[] }[]).flatMap((t) => t.members.map((x) => x.userId)).sort();
-    expect(placed).toEqual([STUDENT_ID, sid(1), sid(2), sid(7)].sort());
+    // sid(7) answered "evening" but there is no evening lead, so they stay unplaced (still on the list, reported as not placed).
+    expect(placed).toEqual([STUDENT_ID, sid(1), sid(2)].sort());
   });
 
   it("uninvite keeps the answer; the student drops out; an emptied list means nobody; inviteAll opens it to everyone", async () => {

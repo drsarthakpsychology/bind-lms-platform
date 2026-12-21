@@ -108,7 +108,7 @@ export type RoundPlan = {
 };
 export type MakeResult =
   | { ok: true; plan: RoundPlan }
-  | { ok: false; reason: "no_students" | "no_days" | "bad_lead" | "more_leads" | "no_leads"; batch?: ClinicBatch; more?: number; students?: number; leads?: number; biggest?: number };
+  | { ok: false; reason: "no_students" | "no_days" | "bad_lead" | "no_leads"; batch?: ClinicBatch };
 
 /** Hand edits on a draft. `swapLead`: `a` and `b` are team keys; the two leads trade teams. */
 export type PlanEdit =
@@ -486,7 +486,6 @@ export function makeSchedule(input: RoundInput): MakeResult {
 export function makeScheduleWith(input: RoundInput, opts: { improve: boolean }): MakeResult {
   const ctx = ctxOf(input);
   const rng = mulberry32(input.seed);
-  const max = Math.max(1, Math.floor(input.rule.max));
   if (!ctx.students.length) return { ok: false, reason: "no_students" };
   if (!ctx.sessions.morning.length && !ctx.sessions.evening.length) return { ok: false, reason: "no_days" };
   const ids = new Set(ctx.students.map((s) => s.userId));
@@ -601,50 +600,16 @@ export function makeScheduleWith(input: RoundInput, opts: { improve: boolean }):
     for (const u of mates) setSide(u, b);
   }
   const timeFull = new Set<string>();
-  // Who moves to the other time of day first: not in a travel group, said either or nothing, lost fewer times, answered latest.
-  const mover = (b: ClinicBatch): RoundStudent | null => {
-    const cands = ctx.students.filter((s) => side.get(s.userId) === b && !pinned(s.userId) && !groupOf.has(s.userId));
-    cands.sort(
-      (x, y) =>
-        Number(Boolean(fixedPref(x))) - Number(Boolean(fixedPref(y))) ||
-        x.lostBefore - y.lostBefore ||
-        cmp(y.submittedAt ?? "￿", x.submittedAt ?? "￿") ||
-        byTie(ctx)(x.userId, y.userId),
-    );
-    return cands[0] ?? null;
-  };
   const move = (s: RoundStudent, to: ClinicBatch) => {
     setSide(s.userId, to);
     if (fixedPref(s) && fixedPref(s) !== to) timeFull.add(s.userId);
   };
-  for (const b of SIDES) {
-    const o = other(b);
-    while (N[b] > max * L[b] && N[o] < max * L[o]) {
-      const s = mover(b);
-      if (!s) break;
-      move(s, o);
-    }
-  }
   if (L.morning + L.evening === 0) return { ok: false, reason: "no_leads", students: N.morning + N.evening, leads: 0 };
   if (input.allowBig) {
-    // Make anyway: a time of day with no lead sends its students to the other one, then teams even out across both.
+    // Make anyway: a time of day with no lead sends its students to the other one.
     for (const b of SIDES) {
       if (L[b] > 0) continue;
       for (const s of ctx.students) if (side.get(s.userId) === b && !leadSet.has(s.userId)) move(s, other(b));
-    }
-    for (let guard = 0; guard < 10000 && L.morning && L.evening; guard++) {
-      const per = (b: ClinicBatch, add = 0) => Math.ceil((N[b] + add) / L[b]);
-      const b: ClinicBatch = per("morning") >= per("evening") ? "morning" : "evening";
-      const o = other(b);
-      if (per(b) <= max || per(o, 1) >= per(b)) break;
-      const s = mover(b);
-      if (!s) break;
-      move(s, o);
-    }
-  } else {
-    for (const b of SIDES) {
-      if (N[b] <= max * L[b]) continue;
-      return { ok: false, reason: "more_leads", batch: b, more: Math.ceil(N[b] / max) - L[b], students: N[b], leads: L[b], biggest: L[b] ? Math.ceil(N[b] / L[b]) : N[b] };
     }
   }
   for (const b of SIDES) if (N[b] > 0 && !ctx.sessions[b].length) return { ok: false, reason: "no_days", batch: b };
@@ -659,6 +624,7 @@ export function makeScheduleWith(input: RoundInput, opts: { improve: boolean }):
     let teams: WTeam[];
     if (!keep) {
       teams = leads.filter((l) => side.get(l) === b).map((l) => ({ key: `lead:${l}`, teamId: null, name: "", batch: b, leadId: l, members: [l] }));
+      if (!teams.length) continue; // students on a side with no lead stay unplaced (reported, not lost)
       for (const l of teams) placed.add(l.leadId!);
       const n = people.length;
       const Lb = teams.length;
@@ -715,6 +681,7 @@ export function makeScheduleWith(input: RoundInput, opts: { improve: boolean }):
         teams.push({ key: `lead:${l}`, teamId: null, name: "", batch: b, leadId: l, members: [l] });
         placed.add(l);
       }
+      if (!teams.length) continue; // students on a side with no lead stay unplaced (reported, not lost)
       for (const u of people) {
         const k = locked.get(u);
         const t = k ? teams.find((x) => x.key === k) : undefined;
@@ -819,8 +786,9 @@ export function makeScheduleWith(input: RoundInput, opts: { improve: boolean }):
   const byUser = new Map<string, PlanVisit[]>();
   for (const v of visits) byUser.set(v.userId, [...(byUser.get(v.userId) ?? []), v]);
   const people = ctx.students.map((s) => {
-    const t = keyOf.get(s.userId)!;
-    return personOf(ctx, s.userId, t.batch, t.key, byUser.get(s.userId) ?? [], room, { timeFull: timeFull.has(s.userId), hand: locked.has(s.userId) });
+    const t = keyOf.get(s.userId);
+    const batch = t?.batch ?? side.get(s.userId) ?? "morning";
+    return personOf(ctx, s.userId, batch, t?.key ?? "", byUser.get(s.userId) ?? [], room, { timeFull: timeFull.has(s.userId), hand: locked.has(s.userId) });
   });
   const plan: RoundPlan = { v: 1, seed: input.seed >>> 0, visitsEach: room, teams, visits, people, short: shortOf(people, room), stats: null as unknown as PlanStats };
   plan.stats = planStats(plan, input);
@@ -1144,7 +1112,8 @@ export function leadEstimate(people: readonly { userId: string; timePref: "morni
   const moved = { morning: 0, evening: 0 };
   for (const b of SIDES) {
     const o = other(b);
-    while (N[b] > limit * L[b] && N[o] < limit * L[o]) {
+    // Only a side that has a lead can be "full"; a side with no lead keeps its students (reported, not moved).
+    while (L[b] > 0 && N[b] > limit * L[b] && N[o] < limit * L[o]) {
       if (flexOn[b] > 0) flexOn[b]--;
       else if (asked[b] > 0) {
         asked[b]--;
@@ -1170,7 +1139,7 @@ export function leadEstimate(people: readonly { userId: string; timePref: "morni
   }
   const biggest = Math.max(...SIDES.map((b) => (L[b] ? Math.ceil(big[b] / L[b]) : 0)));
   const over: LeadEstimate["over"] = [];
-  for (const b of SIDES) if (N[b] > limit * L[b]) over.push({ batch: b, students: N[b], leads: L[b], more: Math.ceil(N[b] / limit) - L[b], biggest });
+  for (const b of SIDES) if (L[b] > 0 && N[b] > limit * L[b]) over.push({ batch: b, students: N[b], leads: L[b], more: Math.ceil(N[b] / limit) - L[b], biggest });
   const unanswered = people.filter((p) => p.answered === false || (p.answered === undefined && !p.timePref)).length;
   return { sides: { morning: { students: N.morning, leads: L.morning }, evening: { students: N.evening, leads: L.evening } }, unanswered, moved, over };
 }

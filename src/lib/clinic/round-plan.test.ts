@@ -232,19 +232,18 @@ describe("time of day", () => {
     return { seed: 1, students, leadIds: [id(0), id(20)], days: window(), caseTarget: 7, casesPerVisit: 2, rule: RULE, usedNames: [] };
   };
 
-  it("moves the students who answered latest when a side is full", () => {
+  it("keeps students on their preferred time of day (no team-size cap)", () => {
     const plan = ok(base());
     const moved = plan.people.filter((p) => p.gotTime === false).map((p) => p.userId);
-    expect(moved).toEqual([id(7), id(8), id(9)]);
-    expect(plan.people.filter((p) => p.reasons.includes("time_full")).map((p) => p.userId)).toEqual(moved);
-    expect(plan.stats.time).toEqual({ asked: 12, got: 9 });
+    expect(moved).toEqual([]);
+    expect(plan.stats.time).toEqual({ asked: 12, got: 12 });
   });
 
-  it("protects students who lost last time", () => {
+  it("never moves a student away from their preference", () => {
     const input = base();
     input.students = input.students.map((s) => (s.userId === id(9) ? { ...s, lostBefore: 1 } : s));
     const moved = ok(input).people.filter((p) => p.gotTime === false).map((p) => p.userId);
-    expect(moved).toEqual([id(6), id(7), id(8)]);
+    expect(moved).toEqual([]);
   });
 
   it("never moves a lead or a locked student", () => {
@@ -253,9 +252,7 @@ describe("time of day", () => {
     input.locks = { [id(8)]: `lead:${id(9)}` };
     const plan = ok(input);
     const moved = plan.people.filter((p) => p.gotTime === false).map((p) => p.userId);
-    expect(moved).not.toContain(id(9));
-    expect(moved).not.toContain(id(8));
-    expect(moved).toHaveLength(3);
+    expect(moved).toEqual([]);
   });
 
   it("sends either to the lighter side", () => {
@@ -280,10 +277,11 @@ describe("time of day", () => {
     expect(plan.stats.noAnswer).toBe(1);
   });
 
-  it("asks for more leads when both sides are full", () => {
+  it("makes teams of any size with few leads instead of refusing", () => {
     const students = Array.from({ length: 16 }, (_, i) => student(i));
     const r = makeSchedule({ seed: 1, students, leadIds: [id(0), id(1)], days: window(), caseTarget: 7, casesPerVisit: 2, rule: RULE, usedNames: [] });
-    expect(r).toEqual({ ok: false, reason: "more_leads", batch: "morning", more: 1, students: 16, leads: 2, biggest: 8 });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.plan.teams.map((t) => t.members.length).sort((a, b) => a - b)).toEqual([8, 8]);
   });
 
   it("refuses with no students, no days, or a lead who is not a student", () => {
@@ -529,14 +527,14 @@ describe("makeupOptions", () => {
 
 describe("suggestLeads", () => {
   it("suggests about 11 for 66 (38 morning, 28 evening)", () => {
-    expect(suggestLeads({ morning: 38, evening: 28, either: 0, none: 0 }, RULE)).toEqual({ morning: 6, evening: 5, total: 11, needed: 10 });
+    expect(suggestLeads({ morning: 38, evening: 28, either: 0, none: 0 }, RULE)).toEqual({ morning: 6, evening: 5, total: 11, needed: 2 });
   });
   it("suggests about 14 for 83", () => {
     expect(suggestLeads({ morning: 42, evening: 41, either: 0, none: 0 }, RULE).total).toBe(14);
     expect(suggestLeads({ morning: 0, evening: 0, either: 40, none: 43 }, RULE).total).toBe(14);
   });
   it("splits either and none in proportion", () => {
-    expect(suggestLeads({ morning: 20, evening: 10, either: 6, none: 0 }, RULE)).toEqual({ morning: 4, evening: 2, total: 6, needed: 6 });
+    expect(suggestLeads({ morning: 20, evening: 10, either: 6, none: 0 }, RULE)).toEqual({ morning: 4, evening: 2, total: 6, needed: 2 });
     expect(suggestLeads({ morning: 0, evening: 0, either: 0, none: 0 }, RULE)).toEqual({ morning: 0, evening: 0, total: 0, needed: 0 });
   });
 });

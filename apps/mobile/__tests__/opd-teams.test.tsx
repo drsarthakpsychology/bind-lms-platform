@@ -150,7 +150,7 @@ describe("OPD teams: admin", () => {
     await fireEvent.press(screen.getByTestId("make-morning"));
     await wf(() => expect(screen.getByTestId("lead-sheet")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("lead-m0"));
-    expect(screen.getByTestId("lead-line").props.children).toBe("Too many in each team. Pick 1 more.");
+    expect(screen.getByTestId("lead-line").props.children).toBe("About 12 in each team.");
     await fireEvent.press(screen.getByTestId("lead-m6"));
     expect(screen.getByTestId("lead-line").props.children).toBe("About 6 in each team.");
     await act(async () => {

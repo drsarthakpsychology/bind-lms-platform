@@ -37,7 +37,7 @@ import { notifyClinic } from "@/lib/notify/clinic";
 import { opdNotice } from "./round-notice";
 import { assertSandbox, chunk, cohortStudents, fetchAll, loadBundle, loadSettings, must, namesOf, opdSessionOf, requireCohort, studentCohort, todayOf, type Bundle, type Db, type Person } from "./data";
 import { opdDays, type GenDay } from "./opd";
-import { applyEdit, biggestTeam, checkPlan, makeSchedule, makeupOptions, moreLeadsText, planStats, regiveDays, repairPlan, roomCheck, suggestLeads, type PlanProblem, type RepairMove, type RepairTrim, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
+import { applyEdit, biggestTeam, checkPlan, makeSchedule, makeupOptions, planStats, regiveDays, repairPlan, roomCheck, suggestLeads, type PlanProblem, type RepairMove, type RepairTrim, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
 import { TEAM_RULE, changedUsers, diffPlan, nextTeamNames, type LiveRow, type RotWant } from "./team-plan";
 import { clockWords, isWeekdayRow, loadTeams, nextDaysLine, roundModeOf, soft, stepMissing, timesOf, toDayRequest, type DayRequestRow, type MemberRow, type TeamRow } from "./teams";
 import { parseEmails } from "./invite-emails";
@@ -147,6 +147,8 @@ export { parseEmails };
 
 export const ROUNDS_NOT_READY = "OPD preferences are not switched on yet. They start once the OPD preferences database update is run.";
 export const CASE_TARGET = 7;
+/** Students per OPD session when the admin has not set one (a fallback only, not a team-size rule). */
+export const DEFAULT_SEATS_PER_SESSION = 7;
 const BATCHES = ["morning", "evening"] as const;
 const LIVE: ClinicRoundAdminStatus[] = ["collecting", "closed", "draft", "publishing"];
 const CLOSED_LINE = "Preferences are closed now. Your last saved answer is kept.";
@@ -309,7 +311,7 @@ export function seatsFor(params: RoundParams, settings: OpdSettingsRow): ClinicS
     const row = base[String(w)] ?? {};
     const one = (b: ClinicBatch) => {
       const own = Number(row[b] ?? 0);
-      return params.seats?.[b] ?? params.seatsPerSession ?? (own > 0 ? own : hasSeats(base, w) ? 0 : TEAM_RULE.max);
+      return params.seats?.[b] ?? params.seatsPerSession ?? (own > 0 ? own : hasSeats(base, w) ? 0 : DEFAULT_SEATS_PER_SESSION);
     };
     out[String(w)] = { morning: one("morning"), evening: one("evening") };
   }
@@ -616,8 +618,8 @@ export async function roundAdmin(db: Db, cohort: string | null | undefined, canW
     startDate: settings.start_date,
     endDate: settings.end_date,
     weekdays: settingsWeekdays(settings),
-    // One whole team per session: never fewer seats than a team (the old 2 per session left nobody a day).
-    seatsPerSession: Math.max(TEAM_RULE.max, ...Object.values(settings.seats ?? {}).flatMap((r) => [Number(r.morning ?? 0), Number(r.evening ?? 0)])),
+    // Students per session: the largest configured number, or the default when none are set.
+    seatsPerSession: Math.max(DEFAULT_SEATS_PER_SESSION, ...Object.values(settings.seats ?? {}).flatMap((r) => [Number(r.morning ?? 0), Number(r.evening ?? 0)])),
     caseTarget: CASE_TARGET,
     casesPerVisit: settings.cases_per_visit,
   };
@@ -1125,9 +1127,6 @@ function refuseMake(res: Extract<ReturnType<typeof makeSchedule>, { ok: false }>
       throw new ApiFail("conflict", "A lead you picked is not a student of this cohort any more. Pick the leads again.");
     case "no_leads":
       throw new ApiFail("conflict", "Pick at least one lead first. Each team is built around one lead.");
-    default: {
-      throw new ApiFail("conflict", moreLeadsText({ batch: res.batch ?? "morning", more: res.more ?? 1, students: res.students ?? 0, leads: res.leads ?? 0, biggest: res.biggest ?? 0 }, TEAM_RULE.max), { batch: res.batch ?? null, more: res.more ?? 1, students: res.students ?? null, leads: res.leads ?? null, biggest: res.biggest ?? null, canMakeAnyway: true });
-    }
   }
 }
 

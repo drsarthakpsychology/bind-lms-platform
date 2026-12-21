@@ -67,12 +67,12 @@ export function sideCounts(people: readonly Pick<ClinicRoundAdmin["people"][numb
   return { rest, morningSaid: m, eveningSaid: e };
 }
 
-/** "So far 38 morning and 28 evening. Pick about 11 leads: 6 morning and 5 evening. That gives teams of 5 to 7." */
+/** "So far 38 morning and 28 evening. Pick about 11 leads: 6 morning and 5 evening. Teams are kept balanced." */
 export function suggestLine(a: Pick<ClinicRoundAdmin, "people" | "leads">): string {
   const s = sideCounts(a.people);
   const head = s.rest ? `So far ${s.morningSaid} morning, ${s.eveningSaid} evening and ${s.rest} either or not answered.` : `So far ${s.morningSaid} morning and ${s.eveningSaid} evening.`;
   const g = a.leads.suggested;
-  return `${head} Pick about ${plural(g.total, "lead", "leads")}: ${g.morning} morning and ${g.evening} evening. That gives teams of ${TEAM_RULE.min} to ${TEAM_RULE.max}.`;
+  return `${head} Pick about ${plural(g.total, "lead", "leads")}: ${g.morning} morning and ${g.evening} evening. Teams are kept balanced.`;
 }
 
 /** What Make will do with these leads (same steps as the scheduler), over students on the list only. */

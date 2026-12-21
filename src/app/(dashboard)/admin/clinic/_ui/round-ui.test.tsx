@@ -100,7 +100,7 @@ describe("OPD schedule words", () => {
     const a = admin();
     expect(answeredLine(a)).toBe("41 of 66 have answered");
     expect(countsLine(a.counts)).toBe("Morning 24, Evening 13, Either 4, Not answered 25");
-    expect(suggestLine(a)).toBe("So far 38 morning and 28 evening. Pick about 11 leads: 6 morning and 5 evening. That gives teams of 5 to 7.");
+    expect(suggestLine(a)).toBe("So far 38 morning and 28 evening. Pick about 11 leads: 6 morning and 5 evening. Teams are kept balanced.");
     const six = ["u0", "u1", "u2", "u3", "u4", "u5"];
     expect(leadsLiveLines(a.people, [...six, "u100", "u101", "u102", "u103", "u104"])).toEqual([
       { text: "Morning 6 leads for 38 students, Evening 5 leads for 28 students.", alert: false },
@@ -108,7 +108,7 @@ describe("OPD schedule words", () => {
     ]);
     expect(leadsLiveLines(a.people, ["u0", "u1", "u2", "u3", "u4", "u100", "u101", "u102", "u103"])).toEqual([
       { text: "Morning 5 leads for 38 students, Evening 4 leads for 28 students.", alert: false },
-      { text: "Morning: 38 students, 5 leads. Teams of 7 at most need 6 morning leads. Pick 1 more morning lead, or make anyway and some teams get 8.", alert: true },
+      { text: "9 teams of about 7.", alert: false },
     ]);
   });
 
@@ -215,7 +215,7 @@ describe("OPD schedule screens", () => {
     const { unmount } = render(<RoundLeads data={admin()} patch={patch} canWrite />);
     expect(screen.getByText(/Pick about 11 leads/)).toBeTruthy();
     fireEvent.click(screen.getAllByRole("checkbox")[0]!);
-    expect(screen.getByText("Morning: 38 students, 1 lead. Teams of 7 at most need 6 morning leads. Pick 5 more morning leads, or make anyway and some teams get 66.")).toBeTruthy();
+    expect(screen.getByText("Morning 1 lead for 38 students, Evening 0 leads for 28 students.")).toBeTruthy();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Save leads" }));
     });

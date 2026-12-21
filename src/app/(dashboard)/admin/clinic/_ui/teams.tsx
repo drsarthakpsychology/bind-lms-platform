@@ -151,10 +151,9 @@ function LeadPicker({ batch, data, make }: { batch: ClinicBatch; data: ClinicTea
   const [leads, setLeads] = React.useState<string[]>([]);
   const { pending, msg, act } = useAct();
   const perTeam = leads.length ? Math.ceil(free.length / leads.length) : 0;
-  const tooMany = leads.length > 0 && perTeam > data.rule.max;
   const line = w.hasTeams
     ? `${free.length} new ${free.length === 1 ? "student" : "students"}. They go into a new team. Pick a lead if you like.`
-    : `${free.length} students. Tick about ${w.suggestedLeads} ${w.suggestedLeads === 1 ? "lead" : "leads"} (at least ${w.leadsNeeded}). Each lead gets a team of ${data.rule.min} to ${data.rule.max}.`;
+    : `${free.length} students. Tick about ${w.suggestedLeads} ${w.suggestedLeads === 1 ? "lead" : "leads"} (at least ${w.leadsNeeded}). Each lead gets a team, kept as even as possible.`;
   return (
     <div className="flex min-w-0 flex-col gap-3 border-y border-[var(--ds-hairline)] py-3">
       <p className="type-small">{line}</p>
@@ -182,17 +181,13 @@ function LeadPicker({ batch, data, make }: { batch: ClinicBatch; data: ClinicTea
       <div className="flex min-w-0 flex-wrap items-center gap-3">
         <button
           type="button"
-          disabled={pending !== null || (!w.hasTeams && leads.length === 0) || tooMany}
+          disabled={pending !== null || (!w.hasTeams && leads.length === 0)}
           className={btn.primary}
           onClick={() => act("make", () => make({ cohortId: data.cohortId, batch, leadIds: leads }), (d) => scheduleSyncLine(d.sync))}
         >
           {pending ? "Making teams" : leads.length ? `Make ${leads.length} ${leads.length === 1 ? "team" : "teams"}` : "Make a new team"}
         </button>
-        {leads.length ? (
-          <span className={cn("type-small type-num", tooMany ? "text-status-alert-fg" : "text-muted-foreground")}>
-            {tooMany ? `Too many in each team. Pick ${w.leadsNeeded - leads.length} more.` : `About ${perTeam} in each team.`}
-          </span>
-        ) : null}
+        {leads.length ? <span className="type-small type-num text-muted-foreground">About {perTeam} in each team.</span> : null}
       </div>
       <Msg msg={msg} />
     </div>

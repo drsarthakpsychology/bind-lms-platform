@@ -17,7 +17,7 @@ type Team = { id: string; name: string; batch: B; leadId: string | null; members
 type Req = { id: string; userId: string; weekday: number; reason: string; status: W.ClinicDayRequestStatus; decisionNote: string | null; createdAt: string; decidedAt: string | null };
 type T = { teams: Team[]; reqs: Req[]; times: W.ClinicBatchTimes; seq: number; /** Names the schedule has not caught up with (shown as "what Update schedule would change"). */ dirty: Set<string>; applied: boolean };
 
-const RULE = { min: 5, target: 6, max: 7 };
+const RULE = { min: 1, target: 6, max: 999 };
 const DEFAULT_TIMES: W.ClinicBatchTimes = { morning: { start: "11:00", end: "14:00" }, evening: { start: "17:00", end: "20:00" } };
 const FREEZE_DAYS = 2;
 /** OPD runs Monday, Wednesday and Friday (the mock timetable's days). */
@@ -89,7 +89,7 @@ function view(s: T, c: TeamsCtx): W.ClinicTeamsView {
   const inTeam = new Set(s.teams.flatMap((x) => x.members));
   const waiting = (["morning", "evening"] as const).map((batch) => {
     const n = c.people.filter((p) => p.batch === batch && !inTeam.has(p.id)).length;
-    return { batch, count: n, suggestedLeads: Math.ceil(n / RULE.target), leadsNeeded: Math.ceil(n / RULE.target), hasTeams: s.teams.some((x) => x.batch === batch) };
+    return { batch, count: n, suggestedLeads: n > 0 ? Math.max(1, Math.round(n / RULE.target)) : 0, leadsNeeded: n > 0 ? 1 : 0, hasTeams: s.teams.some((x) => x.batch === batch) };
   });
   return {
     v: 1,

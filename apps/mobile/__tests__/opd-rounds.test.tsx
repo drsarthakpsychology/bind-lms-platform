@@ -90,7 +90,7 @@ describe("OPD rounds: reading and words", () => {
   });
   it("the lead suggestion and the live line", () => {
     const counts = { morning: 38, evening: 28, either: 0, none: 0 };
-    expect(suggestLine({ counts, leads: { suggested: { morning: 6, evening: 5, total: 11 }, needed: 10, picked: { morning: 0, evening: 0, either: 0 } } })).toBe("So far 38 morning and 28 evening. Pick about 11 leads: 6 morning and 5 evening. That gives teams of 5 to 7.");
+    expect(suggestLine({ counts, leads: { suggested: { morning: 6, evening: 5, total: 11 }, needed: 10, picked: { morning: 0, evening: 0, either: 0 } } })).toBe("So far 38 morning and 28 evening. Pick about 11 leads: 6 morning and 5 evening. Teams are kept balanced.");
     const base = { name: null, roll: null, weekdays: [], away: 0, awayDates: [], submittedAt: null, filledByAdmin: false, lead: false, inSchedule: false };
     const people = [
       ...Array.from({ length: 38 }, (_, i) => ({ ...base, userId: `m${i}`, timePref: "morning" as const, answered: true, source: "form" as const })),
@@ -102,7 +102,7 @@ describe("OPD rounds: reading and words", () => {
     ]);
     expect(leadsLiveLines({ people }, ["m0", "m1", "m2", "m3", "m4", "e0", "e1", "e2", "e3"])).toEqual([
       { text: "Morning 5 leads for 38 students, Evening 4 leads for 28 students.", alert: false },
-      { text: "Morning: 38 students, 5 leads. Teams of 7 at most need 6 morning leads. Pick 1 more morning lead, or make anyway and some teams get 8.", alert: true },
+      { text: "9 teams of about 7.", alert: false },
     ]);
     // Only students on the OPD list count (owner, 21 Dec 2026: 10 leads, yet "add one more"); missing answers are named.
     const listed = [
