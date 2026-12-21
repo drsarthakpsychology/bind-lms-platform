@@ -17,7 +17,7 @@ import { chooseBatch, loadMyOpd, sendCaseLog } from "../_clinic/bridge";
 import { askRoundChange, loadMyRound, saveChatLink, saveRoundPref, withdrawRoundChange } from "../_clinic/round-bridge";
 import { askFixedDay, loadMyTeam, withdrawFixedDay } from "../_clinic/team-bridge";
 import { ClinicNotReady } from "../_clinic/not-ready";
-import { finishMyPaper, myOpdCases, myOpdPlan, myPaperLink, removeMyAwayStretch, saveMyAvailability, saveMyAwayStretch, startMyPaper, takeBackMyPaper } from "./actions";
+import { finishMyPaper, myOpdCases, myOpdPlan, myPaperLink, removeMyAwayStretch, saveMyAvailability, saveMyAwayStretch, startMyPaper, takeBackMyPaper, tellAdminOpdProblem } from "./actions";
 
 export const metadata: Metadata = { title: "OPD cases" };
 export const dynamic = "force-dynamic";
@@ -55,7 +55,7 @@ export default async function OpdPage() {
       {plan?.schedule?.length ? <OpdScheduleCalendar days={plan.schedule} /> : null}
       {plan && plan.status === "needs_details" ? (
         <div id="opd-availability" className="scroll-mt-24">
-          <AvailabilityForm a={plan.availability} save={saveMyAvailability} stretch={{ add: saveMyAwayStretch, remove: removeMyAwayStretch }} />
+          <AvailabilityForm a={plan.availability} save={saveMyAvailability} stretch={{ add: saveMyAwayStretch, remove: removeMyAwayStretch }} tellAdmin={tellAdminOpdProblem} />
         </div>
       ) : null}
       {res.ok ? (
@@ -86,7 +86,7 @@ export default async function OpdPage() {
       {plan && plan.status !== "needs_details" && (plan.availability.canEdit || plan.availability.canEditDetails || plan.availability.locked) ? (
         <Fold title="Days you cannot come">
           <div id="opd-availability" className="py-3">
-            <AvailabilityForm a={plan.availability} save={saveMyAvailability} stretch={{ add: saveMyAwayStretch, remove: removeMyAwayStretch }} />
+            <AvailabilityForm a={plan.availability} save={saveMyAvailability} stretch={{ add: saveMyAwayStretch, remove: removeMyAwayStretch }} tellAdmin={tellAdminOpdProblem} />
           </div>
         </Fold>
       ) : null}

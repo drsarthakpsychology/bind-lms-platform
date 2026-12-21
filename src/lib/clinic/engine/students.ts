@@ -19,14 +19,15 @@ import type {
 } from "@/lib/app-api/contract";
 import { cohortStudents, fetchAll, must, studentCohort, type Db } from "../data";
 import { missingOpdPrefs, sessionsFor, startDateFor, type OpdStartRuleRow, type OpdStudentRow, type OpdStudentStaffRow } from "../opd-store";
-import { addDays, hhmm, isDate, localDate, weekday } from "../time";
+import { addDays, daysBetween, hhmm, isDate, localDate, weekday } from "../time";
 import { batchOfKind } from "../timetable";
 import { timesOf } from "../teams";
 import type { SessionRow } from "../types";
 import { boardRowOf, durationOf, rulesView } from "./board";
-import { cohortCompleted, completedText, markOpdDirty, opdSettingsRaw, OPD_NOT_READY, readyOpd, softOpd, type DirtyReason } from "./guard";
+import { cohortCompleted, completedText, markOpdDirty, notReadyFail, opdSettingsRaw, OPD_NOT_READY, readyOpd, softOpd, type DirtyReason } from "./guard";
 import { MAX_SELF_DAYS, rangeView, readRanges, shown } from "./away-ranges";
 import { recordEvent } from "./history";
+import { opdWindow, windowSet } from "./opd-window";
 import { studentNotice, type EventRow } from "./notify";
 
 /**
@@ -41,7 +42,7 @@ const MAX_AWAY = 120;
 
 async function settingsOrFail(db: Db, cohortId: string): Promise<Record<string, unknown>> {
   const raw = await opdSettingsRaw(db, cohortId);
-  if (!raw) throw new ApiFail("unavailable", OPD_NOT_READY);
+  if (!raw) throw await notReadyFail(db, cohortId);
   return raw;
 }
 
@@ -171,7 +172,10 @@ export async function saveRules(db: Db, body: ClinicOpdRulesBody, actor: string,
     ["paperMaxMb", "paper_max_mb"],
     ["docKinds", "doc_kinds"],
     ["choicesLockOn", "choices_lock_on"],
+    ["startDate", "start_date"],
+    ["endDate", "end_date"],
   ];
+  checkDates(body, raw, now);
   const patch: Record<string, unknown> = {};
   const before: Record<string, unknown> = {};
   for (const [k, col] of map) {
@@ -188,8 +192,52 @@ export async function saveRules(db: Db, body: ClinicOpdRulesBody, actor: string,
     const modeChanged = patch.engine_mode !== undefined;
     await recordEvent(db, { cohort_id: cohortId, entity: "rule", action: modeChanged ? "mode" : "rules", actor, before, after: patch });
     if (patch.engine_mode !== "off") await markOpdDirty(db, cohortId, "rules", now);
+    if (patch.start_date !== undefined || patch.end_date !== undefined) {
+      await syncRoundDates(db, cohortId, (patch.start_date ?? raw.start_date) as string, (patch.end_date ?? raw.end_date) as string, now);
+      await markOpdDirty(db, cohortId, "start_date", now);
+    }
   }
   return getRules(db, cohortId);
+}
+
+/**
+ * The admin's dates (owner, 21 Dec 2026): the OPD start and end are both set,
+ * the end is not before the start, and the last day students can change
+ * their choices is tomorrow or later (a lock date of today or earlier would
+ * lock everyone out the moment it is saved).
+ */
+export function checkDates(body: Pick<ClinicOpdRulesBody, "startDate" | "endDate" | "choicesLockOn">, raw: Record<string, unknown>, now: number): void {
+  if (body.choicesLockOn) {
+    const prev = typeof raw.choices_lock_on === "string" ? raw.choices_lock_on.slice(0, 10) : null;
+    const tomorrow = addDays(localDate(now), 1);
+    if (body.choicesLockOn !== prev && body.choicesLockOn < tomorrow) throw new ApiFail("bad_request", "Pick tomorrow or a later day. Students need time to fill the form.", { fields: ["choicesLockOn"] });
+  }
+  if (body.startDate === undefined && body.endDate === undefined) return;
+  const start = body.startDate ?? (typeof raw.start_date === "string" ? raw.start_date.slice(0, 10) : null);
+  const end = body.endDate ?? (typeof raw.end_date === "string" ? raw.end_date.slice(0, 10) : null);
+  if (!start) throw new ApiFail("bad_request", "Pick the OPD start date.", { fields: ["startDate"] });
+  if (!end) throw new ApiFail("bad_request", "Pick the OPD end date.", { fields: ["endDate"] });
+  if (end < start) throw new ApiFail("bad_request", "The end date must be on or after the start date.", { fields: ["endDate"] });
+  if (daysBetween(start, end) > 366) throw new ApiFail("bad_request", "Pick at most one year.", { fields: ["endDate"] });
+}
+
+/**
+ * New OPD dates also move a round that is still being prepared (collecting,
+ * closed or a draft), so Make uses the same dates the students see. A
+ * published round keeps the dates it was published with.
+ */
+async function syncRoundDates(db: Db, cohortId: string, start: string, end: string, now: number): Promise<void> {
+  try {
+    const r = (await db.from("clinic_opd_rounds").select("*").eq("cohort_id", cohortId).in("status", ["collecting", "closed", "draft"])) as { data: { id: string; params?: Record<string, unknown> | null }[] | null; error: unknown };
+    for (const row of r.data ?? []) {
+      const params = { ...(row.params ?? {}) };
+      delete params.startDate;
+      delete params.endDate;
+      await db.from("clinic_opd_rounds").update({ start_date: start, end_date: end, params, updated_at: new Date(now).toISOString() }).eq("id", row.id);
+    }
+  } catch (e) {
+    console.warn("opd round dates not moved:", e instanceof Error ? e.message : e);
+  }
 }
 
 /** PUT /clinic/admin/opd/start-rules: the OPD start date per internship length (null removes one). */
@@ -302,14 +350,18 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
     .map((d) => ({ assignmentId: d.id, date: d.date, batch: d.batch, ...sessionTime(d.date, d.batch), pinned: Boolean(d.pinned), teamMates: mates.get(`${d.date}|${d.batch}`) ?? 0 }));
 
   const shift = (profile.shift ?? pref?.batch ?? null) as ClinicOpdShift | null;
-  const startDate = startDateFor(profile, starts ?? [], (raw.start_date as string | null) ?? null, m.joinedOn);
+  // The OPD dates the admin set (one source: the settings, else the newest round's).
+  const win = await opdWindow(db, cohortId, raw);
+  const datesSet = windowSet(win);
+  const startDate = startDateFor(profile, starts ?? [], win.start, m.joinedOn);
   const endDate = (() => {
     if (profile.end_override) return profile.end_override;
     const d = durationOf(profile.duration_key, profile.duration_weeks);
     const n = d ? (d.key === "1m" ? 30 : d.key === "2m" ? 60 : d.key === "3m" ? 90 : (d.weeks ?? 0) * 7) : 0;
     return n ? addDays(startDate, n - 1) : null;
   })();
-  const detailsMissing = missingOpdPrefs(profile, pref?.batch ?? null).length > 0;
+  // Before the admin sets the OPD dates nobody is asked: the card says calmly that days come later (no "tell us" nag).
+  const detailsMissing = missingOpdPrefs(profile, pref?.batch ?? null).length > 0 && datesSet;
   const status: ClinicOpdPlanStatus =
     profile.status === "on_hold" || profile.status === "withdrawn"
       ? "on_hold"
@@ -333,10 +385,10 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
 
   const notice = typeof raw.notice_days === "number" ? raw.notice_days : 2;
   const editableFrom = addDays(today, notice);
-  const lastOpen = (raw.end_date as string | null) ?? endDate ?? addDays(today, 26 * 7);
-  // Only dates inside the cohort's OPD start to end, as the admin set them.
-  const opdStart = typeof raw.start_date === "string" && raw.start_date > editableFrom ? raw.start_date : editableFrom;
-  const openDates = [...new Set(sessionsFor({ seats: (raw.seats ?? {}) as never, holidays: (raw.holidays as string[] | null) ?? [], cancelled: [], from: opdStart, to: lastOpen < opdStart ? opdStart : lastOpen }).filter((s) => s.open && s.seats > 0).map((s) => s.date))];
+  const lastOpen = win.end ?? endDate ?? addDays(today, 26 * 7);
+  // Only dates inside the cohort's OPD start to end, as the admin set them. None before both are set (students are not asked yet).
+  const opdStart = win.start && win.start > editableFrom ? win.start : editableFrom;
+  const openDates = !datesSet ? [] : [...new Set(sessionsFor({ seats: (raw.seats ?? {}) as never, holidays: (raw.holidays as string[] | null) ?? [], cancelled: [], from: opdStart, to: lastOpen < opdStart ? opdStart : lastOpen }).filter((s) => s.open && s.seats > 0).map((s) => s.date))];
   const locked = choicesLocked(raw, today);
   const allDays = softOpd(await allRows(() => own("clinic_opd_assignments").eq("state", "published").order("date").order("id")), [] as { id: string; date: string; batch: ClinicBatch }[]) ?? [];
   const completed = (await cohortCompleted(db, cohortId)).completed;
@@ -359,11 +411,13 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
       away: awayRows.filter((a) => a.kind === "away" && a.date >= today).map((a) => a.date).sort(),
       blocked: awayRows.filter((a) => a.kind === "blocked" && a.date >= today).map((a) => a.date).sort(),
       canEdit: !completed && !locked && profile.status !== "withdrawn" && status !== "finished",
-      canEditDetails: !completed && !locked && !profile.details_locked,
+      // Changeable any time until the admin's last day (owner, 21 Dec 2026: no "pick once").
+      canEditDetails: !completed && !locked && profile.status !== "withdrawn",
       editableFrom,
       openDates,
       ...(ranges ? { ranges: ranges.filter(shown).map(rangeView), maxRangeDays: MAX_SELF_DAYS } : {}),
       ...(locked ? { locked: true } : {}),
+      datesSet,
     },
     schedule: allDays.map((d) => ({ date: d.date, batch: d.batch, done: loggedIds.has(d.id) })),
   };
@@ -371,7 +425,7 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
 
 /**
  * PUT /clinic/opd/availability: the student's internship length and time of day
- * (once; after that only the admin) and their dates away from editableFrom on.
+ * (changeable until the admin's last day) and their dates away from editableFrom on.
  * Answers the plan card.
  */
 export async function saveAvailability(db: Db, userId: string, body: ClinicOpdAvailabilityBody, now: number): Promise<ClinicMyOpdPlan> {
@@ -391,7 +445,6 @@ export async function saveAvailability(db: Db, userId: string, body: ClinicOpdAv
     ((body.shift !== undefined && body.shift !== profile.shift) ||
       (body.durationKey !== undefined && body.durationKey !== profile.duration_key) ||
       (body.durationWeeks !== undefined && (body.durationWeeks ?? null) !== (profile.duration_weeks ?? null)));
-  if (changesDetails && profile.details_locked) throw new ApiFail("conflict", "Ask the admin to change morning or evening.");
   if (profile.status === "withdrawn") throw new ApiFail("conflict", "Your OPD is closed. Ask the admin.");
 
   const patch: Record<string, unknown> = {};
@@ -402,9 +455,10 @@ export async function saveAvailability(db: Db, userId: string, body: ClinicOpdAv
     patch.shift = body.shift ?? profile.shift;
     patch.duration_key = key;
     patch.duration_weeks = weeks;
+    // Saved, but never locked: the student can change it until the admin's last day.
     if (patch.shift) {
       patch.details_saved_at = new Date(now).toISOString();
-      patch.details_locked = true;
+      patch.details_locked = false;
     }
   }
   if (Object.keys(patch).length || !("cohort_id" in (profile as object))) {

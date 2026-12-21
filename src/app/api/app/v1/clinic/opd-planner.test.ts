@@ -279,18 +279,20 @@ describe("OPD planner routes: student panel, why, history", () => {
 });
 
 describe("student availability", () => {
-  it("saves length and time of day once, then only dates away; answers the plan card", async () => {
+  it("saves the time of day and dates away, and both can be changed again until the last day; answers the plan card", async () => {
     tables().clinic_opd_students = tables().clinic_opd_students!.filter((p) => p.user_id !== STUDENT_ID);
     const first = await send(availability as Fn, "/clinic/opd/availability", T.student, { shift: "morning", durationKey: "1m", away: ["2026-12-15", "2026-12-23"] }, "PUT");
     expect(first.status).toBe(200);
     expect(first.data.plan).toMatchObject({ status: "waiting", shift: "morning", tentative: true, duration: { key: "1m", label: "1 month" } });
     // Inside the notice days (the 15th) is not changed by the student.
     expect(first.data.plan.availability.away).toEqual(["2026-12-23"]);
-    expect(first.data.plan.availability.canEditDetails).toBe(false);
+    // No "pick once" (owner, 21 Dec 2026): still changeable.
+    expect(first.data.plan.availability.canEditDetails).toBe(true);
     expect(tables().clinic_opd_prefs!.find((p) => p.user_id === STUDENT_ID)).toMatchObject({ batch: "morning" });
     const again = await send(availability as Fn, "/clinic/opd/availability", T.student, { shift: "evening" }, "PUT");
-    expect(again.status).toBe(409);
-    expect(again.error?.message).toBe("Ask the admin to change morning or evening.");
+    expect(again.status).toBe(200);
+    expect(again.data.plan.shift).toBe("evening");
+    expect(tables().clinic_opd_prefs!.find((p) => p.user_id === STUDENT_ID)).toMatchObject({ batch: "evening" });
     expect((await send(availability as Fn, "/clinic/opd/availability", T.student, { away: [] }, "PUT")).data.plan.availability.away).toEqual([]);
   });
 });

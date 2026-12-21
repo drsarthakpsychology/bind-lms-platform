@@ -29,7 +29,7 @@ export function statusLine(status: ClinicOpdPlanStatus, p: { startDate: string |
     case "not_started":
       return p.startDate ? `Your OPD starts on ${dayLong(p.startDate)}. Your days will show here before then.` : "Your OPD has not started yet. Your days will show here before then.";
     case "waiting":
-      return "You are on the list. Your OPD days will show here as soon as there is room.";
+      return "Your OPD days show here once the schedule is published.";
     case "finished":
       return p.required ? `You have finished all ${p.required} cases. No more OPD days are needed.` : "You have finished your OPD. No more days are needed.";
     case "needs_details":

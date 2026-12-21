@@ -13,7 +13,8 @@ import { Line, StoneList } from "../ui";
 import { WholeSchedule } from "../whole-schedule";
 
 /** The calm line every adaptive OPD screen shows before the server has the plan. */
-export const NOT_SET_UP = { title: "OPD planning is not set up yet", body: "Your OPD days, availability and case papers show here once VIBHA switches it on." };
+/** No plan yet (the planner is off, or OPD is not set up for the cohort): one calm line, never "not switched on" (owner, 21 Dec 2026). */
+export const NOT_SET_UP = { title: "No OPD days yet", body: "Your OPD days show here once the schedule is published." };
 
 /** A small link button under the card ("Availability", "Case papers 2"), 44px tall. */
 function CardLink({ label, icon: Icon, count, onPress, testID }: { label: string; icon: typeof FileText; count?: number; onPress: () => void; testID: string }) {

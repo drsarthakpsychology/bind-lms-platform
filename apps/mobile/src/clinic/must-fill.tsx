@@ -9,7 +9,7 @@ import { Button, T } from "@/ds";
 import { layout, space, useTheme } from "@/theme";
 import { clinicKeys, useOpd } from "./api";
 import { MUST_FILL, missingLine, readPrefsCheck } from "./opd-list";
-import { Form } from "./screens/availability";
+import { Form, type SaveBar } from "./screens/availability";
 
 /**
  * OPD preferences must be filled: the student's own availability form (the
@@ -49,13 +49,15 @@ function Gate({ missing }: { missing: NonNullable<ReturnType<typeof readPrefsChe
   const qc = useQueryClient();
   const opd = useOpd();
   const [done, setDone] = React.useState(false);
+  // Save is pinned at the bottom of the pop-up, in reach without scrolling past the calendar.
+  const [bar, setBar] = React.useState<SaveBar | null>(null);
   const p = opd.data;
-  if (done || !p?.plan || !p.plan.availability.canEditDetails) return null;
+  if (done || !p?.plan || !p.plan.availability.canEditDetails || p.plan.availability.datesSet === false) return null;
   const need = missingLine(missing);
   return (
     <Modal visible animationType="fade" onRequestClose={() => undefined} testID="opd-must-fill-modal" statusBarTranslucent navigationBarTranslucent>
       <View style={{ flex: 1, backgroundColor: c.bg }} accessibilityViewIsModal testID="opd-must-fill">
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + space[5], paddingBottom: insets.bottom + space[6], paddingHorizontal: layout.gutter, gap: space[5], maxWidth: 640, width: "100%", alignSelf: "center" }}>
+        <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + space[5], paddingBottom: space[6], paddingHorizontal: layout.gutter, gap: space[5], maxWidth: 640, width: "100%", alignSelf: "center" }}>
           <View style={{ gap: space[2] }}>
             <T v="h1" accessibilityRole="header">
               {MUST_FILL.title}
@@ -66,6 +68,7 @@ function Gate({ missing }: { missing: NonNullable<ReturnType<typeof readPrefsChe
           </View>
           <Form
             p={p}
+            pin={setBar}
             onSaved={() => {
               setDone(true);
               void qc.invalidateQueries({ queryKey: prefsCheckKey });
@@ -73,6 +76,18 @@ function Gate({ missing }: { missing: NonNullable<ReturnType<typeof readPrefsChe
           />
           <Button kind="text" label={MUST_FILL.signOut} onPress={() => void session.signOut()} testID="opd-must-fill-sign-out" />
         </ScrollView>
+        {bar ? (
+          <View style={{ borderTopWidth: 1, borderTopColor: c.hairline, backgroundColor: c.bg, paddingHorizontal: layout.gutter, paddingTop: space[3], paddingBottom: insets.bottom + space[3], gap: space[2] }} testID="opd-must-fill-save-bar">
+            <View style={{ maxWidth: 640, width: "100%", alignSelf: "center", gap: space[2] }}>
+              {bar.error ? (
+                <T v="small" tone={bar.disabled ? "muted" : "alert"} accessibilityRole={bar.disabled ? undefined : "alert"} testID={bar.disabled ? "avail-gaps" : "avail-error"}>
+                  {bar.error}
+                </T>
+              ) : null}
+              <Button label={bar.busy ? "Saving" : "Save"} busy={bar.busy} needsServer disabled={bar.disabled} onPress={bar.onPress} testID="avail-save" />
+            </View>
+          </View>
+        ) : null}
       </View>
     </Modal>
   );

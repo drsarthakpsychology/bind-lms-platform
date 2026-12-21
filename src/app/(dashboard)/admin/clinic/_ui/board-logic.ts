@@ -21,6 +21,10 @@ import { addDays, dayShort, timeRange, weekdayOf } from "@/components/clinic/for
 /* ------------------------------------------------------------- words */
 
 export const NOT_SET_UP = "OPD planning is not set up yet";
+/** The planner is off (the same words as src/lib/clinic/engine/guard.ts ENGINE_OFF_LINE). */
+export const ENGINE_OFF_LINE = "Automatic planning is off. You make the schedule in step 4.";
+/** The server's words when the database update really is missing (guard.ts OPD_NOT_READY); any other reason is shown as the server says it. */
+export const DB_MISSING = /database update/i;
 export const NOT_SET_UP_LINE = "It starts once the OPD planning database update is run. Until then the OPD and OPD schedule pages work as before.";
 
 export const MODE_LABEL: Record<ClinicOpdEngineMode, string> = { off: "Off", review: "Show me first", auto: "Automatic" };
@@ -72,7 +76,8 @@ export function whenText(iso: string | null | undefined, today: string): string 
 
 /** The planner strip: "Automatic. Last planned 6:10 pm." */
 export function plannerLine(b: Pick<ClinicOpdBoard, "rules" | "lastRun" | "dirty">, today: string): string {
-  const parts = [`Planner: ${MODE_LABEL[b.rules.mode]}.`];
+  // Off is a calm fact, never "not switched on": the admin makes the schedule by hand (owner, 21 Dec 2026).
+  const parts = [b.rules.mode === "off" ? ENGINE_OFF_LINE : `Planner: ${MODE_LABEL[b.rules.mode]}.`];
   if (b.lastRun?.finishedAt) parts.push(`Last planned ${whenText(b.lastRun.finishedAt, today)}.`);
   if (b.rules.mode !== "off") parts.push(`Plans by itself every ${WEEKDAY_NAMES[b.rules.weeklyRunDay] ?? "week"} at ${timeRange(b.rules.weeklyRunTime, null)}.`);
   if (b.dirty && b.rules.mode !== "off") parts.push("Changes are waiting to be planned.");

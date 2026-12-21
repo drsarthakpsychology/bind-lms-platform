@@ -171,7 +171,7 @@ describe("availability", () => {
   it("before the database update it says so calmly", async () => {
     setPlanMock({ ready: false });
     await render(<AvailabilityScreen />);
-    await wf(() => expect(screen.getByText("OPD planning is not set up yet")).toBeTruthy());
+    await wf(() => expect(screen.getByText("No OPD days yet")).toBeTruthy());
   });
 });
 
@@ -296,7 +296,7 @@ describe("the case papers screen", () => {
     setPlanMock({ ready: false });
     jest.spyOn(api, "get").mockRejectedValueOnce(new ApiFailure("unavailable", "Not yet", 503));
     await render(<PapersScreen />);
-    await wf(() => expect(screen.getByText("OPD planning is not set up yet")).toBeTruthy());
+    await wf(() => expect(screen.getByText("No OPD days yet")).toBeTruthy());
     await act(async () => undefined);
   });
 });

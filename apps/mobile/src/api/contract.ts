@@ -2589,7 +2589,7 @@ export type ClinicOpdAvailability = {
   blocked: string[];
   /** Dates away can be added or removed now. */
   canEdit: boolean;
-  /** Length and time of day can still be set (only before the first save; after that, the admin). */
+  /** Time of day can still be set or changed (until the admin's last day; older servers: only before the first save). */
   canEditDetails: boolean;
   /** The first date that can still be changed (today plus the notice days). */
   editableFrom: string;
@@ -2601,6 +2601,8 @@ export type ClinicOpdAvailability = {
   maxRangeDays?: number;
   /** The admin's "students can change choices until" date has passed: read only, ask the admin. Absent on older servers. */
   locked?: boolean;
+  /** False until the admin sets the OPD start and end dates: nothing to fill yet (openDates is empty). Absent on older servers (read as true). */
+  datesSet?: boolean;
 };
 
 /** GET /clinic/opd: the new plan block. */
@@ -2631,15 +2633,29 @@ export type ClinicOpdPrefField = "durationKey" | "durationWeeks" | "shift";
  */
 export type ClinicOpdPrefsCheck = { mustFill: boolean; cohortId: string | null; missing: ClinicOpdPrefField[] };
 /** GET /clinic/admin/opd/prefs-clear?cohort=: what a clear would touch (for the confirm step). */
-export type ClinicOpdPrefsSummary = { cohortId: string; cohortName: string; students: number; onList: number; filled: number; waiting: number };
+export type ClinicOpdPrefsSummary = {
+  cohortId: string;
+  cohortName: string;
+  students: number;
+  onList: number;
+  filled: number;
+  waiting: number;
+  /** The cohort's OPD dates (students are asked only once both are set) and the last day students can change. Absent on older servers. */
+  startDate?: string | null;
+  endDate?: string | null;
+  lockOn?: string | null;
+};
 /** POST /clinic/admin/opd/list (Super Admin): put students on the OPD list or take them off, by id or by email. */
 export type ClinicOpdListBody = { cohortId: string; onList: boolean; userIds?: string[]; emails?: string[] };
 /** The answer: who changed, emails with no account, emails of someone who is not a student of the cohort, and the new counts. */
 export type ClinicOpdListResult = { changed: number; notFound: string[]; notInCohort: string[]; summary: ClinicOpdPrefsSummary };
 /** POST /clinic/admin/opd/prefs-clear (Super Admin): delete every student's OPD preferences of the cohort and ask them to fill them again. confirmName must match the cohort's name. */
 export type ClinicOpdPrefsClearBody = { cohortId: string; confirmName: string };
-/** The answer: how many students were cleared and how many got the notice. */
-export type ClinicOpdPrefsClearResult = { cleared: number; notified: number; summary: ClinicOpdPrefsSummary };
+/** The answer: how many students were cleared and how many got the notice (0 now: the notice waits until undoUntil), days away and stretches cleared. */
+export type ClinicOpdPrefsClearResult = { cleared: number; notified: number; awayCleared?: number; undoUntil?: string; summary: ClinicOpdPrefsSummary };
+/** POST /clinic/admin/opd/prefs-clear/undo (Super Admin): within 5 minutes of a clear, put every answer and day away back. Older servers answer 404. */
+export type ClinicOpdPrefsUndoBody = { cohortId: string };
+export type ClinicOpdPrefsUndoResult = { restored: number; summary: ClinicOpdPrefsSummary };
 /** GET /clinic/opd (absent on older servers and before the database update). */
 export type ClinicMyOpdPlanFields = { plan?: ClinicMyOpdPlan | null };
 /** GET /clinic/today */
@@ -2741,6 +2757,9 @@ export type ClinicOpdRules = {
   docKinds: ("case" | "mmcq")[];
   /** Students can change their OPD choices until this date (India), then only the admin. Null: no lock. Absent on older servers. */
   choicesLockOn?: string | null;
+  /** The cohort's OPD start and end dates. Absent on older servers. */
+  startDate?: string | null;
+  endDate?: string | null;
   startRules: { durationKey: ClinicOpdDurationKey; startDate: string }[];
   /** Goes up on every schedule write; send it back with every change. */
   version: number;

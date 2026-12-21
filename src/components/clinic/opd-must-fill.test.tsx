@@ -28,10 +28,31 @@ describe("OPD preferences pop-up (website)", () => {
   it("a save without everything says what to fill and stays open", async () => {
     const save = vi.fn(async () => ({ ok: true as const, data: null }));
     render(<OpdMustFill a={a} missing={["shift"]} save={save} />);
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByText("Choose morning or evening.")).toBeTruthy();
+    // Save stays off with plain lines saying what is missing: dates (or the tick) and the time.
+    expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByTestId("avail-gaps").textContent).toBe("Mark the dates you cannot come, or tick I can come on all OPD days. Choose morning or evening.");
+    fireEvent.click(screen.getByRole("checkbox", { name: "I can come on all OPD days" }));
+    expect(screen.getByTestId("avail-gaps").textContent).toBe("Choose morning or evening.");
     expect(save).not.toHaveBeenCalled();
     expect(screen.queryByRole("dialog")).not.toBeNull();
+  });
+  it("order on one page: dates first, then the tick, then morning or evening, then Save and the tell the admin link", () => {
+    render(<OpdMustFill a={a} missing={["shift"]} save={async () => ({ ok: true, data: null })} tellAdmin={async () => ({ error: null })} />);
+    const html = screen.getByTestId("opd-must-fill").innerHTML;
+    const at = (id: string) => html.indexOf(`data-testid="${id}"`);
+    expect(at("avail-sec-away")).toBeLessThan(at("avail-all-days"));
+    expect(at("avail-all-days")).toBeLessThan(at("avail-sec-time"));
+    expect(at("avail-sec-time")).toBeLessThan(at("avail-save"));
+    expect(at("avail-save")).toBeLessThan(at("opd-tell-admin"));
+  });
+  it("Problem filling this? sends the admin a private note with what the student wrote", async () => {
+    const tell = vi.fn(async () => ({ error: null }));
+    render(<OpdMustFill a={a} missing={["shift"]} save={async () => ({ ok: true, data: null })} tellAdmin={tell} />);
+    fireEvent.click(screen.getByText("Problem filling this? Tell the admin"));
+    fireEvent.change(screen.getByLabelText("What went wrong?"), { target: { value: "The calendar does not open" } });
+    fireEvent.click(screen.getByText("Send to the admin"));
+    expect(await screen.findByText("Sent. The admin replies in Doubts.")).toBeTruthy();
+    expect(tell).toHaveBeenCalledWith("The calendar does not open");
   });
   it("never asks the internship length", () => {
     render(<OpdMustFill a={a} missing={["shift"]} save={async () => ({ ok: true, data: null })} />);
@@ -41,6 +62,7 @@ describe("OPD preferences pop-up (website)", () => {
   it("goes away the moment the save is done", async () => {
     const save = vi.fn(async () => ({ ok: true as const, data: null }));
     render(<OpdMustFill a={a} missing={["shift"]} save={save} />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "I can come on all OPD days" }));
     fireEvent.click(screen.getByRole("button", { name: "Morning" }));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

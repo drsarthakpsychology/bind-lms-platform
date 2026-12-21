@@ -19,6 +19,7 @@ import { finishUpload, listMyCases, myPaperFile, removeMyPaper, startUpload, upl
 import { paperStore } from "@/lib/clinic/papers/storage";
 import { idOrNull, isUuid } from "@/lib/clinic/schemas";
 import { rateLimitWrite } from "@/lib/rate-limit";
+import { askDoubt } from "../doubts/actions";
 
 export type MyPapersResult<T> = { ok: true; data: T } | { ok: false; code: ApiErrorCode; error: string };
 
@@ -99,4 +100,16 @@ export async function saveMyAwayStretch(body: unknown) {
 /** Take back my stretch while it waits or before it starts. */
 export async function removeMyAwayStretch(rangeId: unknown) {
   return removeMyOpdAwayRange(rangeId);
+}
+
+/**
+ * "Problem filling this? Tell the admin": a private concern through the
+ * existing Doubts system (only the student and the VIBHA team see it), with
+ * the subject filled in.
+ */
+export async function tellAdminOpdProblem(text: unknown): Promise<{ error: string | null }> {
+  const body = typeof text === "string" ? text.trim().slice(0, 2000) : "";
+  if (body.length < 3) return { error: "Write a few words about the problem." };
+  const r = await askDoubt({ title: "OPD form problem", body, markAs: "complaint" });
+  return { error: r.error ?? null };
 }

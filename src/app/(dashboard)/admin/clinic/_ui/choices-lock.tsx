@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import type { Res } from "@/components/clinic/result";
 import { dayShort } from "@/components/clinic/format";
+import { addDays, localDate } from "@/lib/clinic/time";
 import type { ClinicOpdRules } from "@/lib/app-api/contract";
 import { Block, Field, btn, control } from "../../_v2/kit";
 
@@ -18,13 +19,17 @@ export function ChoicesLock({ cohortId, value, save, canWrite }: { cohortId: str
   const [on, setOn] = React.useState(value ?? "");
   const [busy, setBusy] = React.useState(false);
   const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
+  // Tomorrow at the earliest (the server says the same): a lock date of today would lock everyone out at once.
+  const [tomorrow] = React.useState(() => addDays(localDate(Date.now()), 1));
+  const early = Boolean(on && on !== value && on < tomorrow);
   async function send(next: string | null) {
+    if (next && next !== value && next < tomorrow) return setMsg({ ok: false, text: "Pick tomorrow or a later day. Students need time to fill the form." });
     setBusy(true);
     setMsg(null);
     const r = await save({ cohortId, choicesLockOn: next }).catch(() => ({ ok: false as const, error: "Could not reach the server. Try again." }));
     setBusy(false);
     if (!r.ok) return setMsg({ ok: false, text: r.error });
-    setMsg({ ok: true, text: next ? `Saved. Students can change choices until ${dayShort(next)}.` : "Saved. Students can change choices any time." });
+    setMsg({ ok: true, text: next ? `Saved. Students can change until ${dayShort(next)}.` : "Saved. Students can change any time." });
     router.refresh();
   }
   return (
@@ -32,9 +37,9 @@ export function ChoicesLock({ cohortId, value, save, canWrite }: { cohortId: str
       {canWrite ? (
         <div className="flex min-w-0 flex-wrap items-end gap-3">
           <Field label="Last day" className="w-56">
-            <input type="date" value={on} onChange={(e) => setOn(e.target.value)} className={control} />
+            <input type="date" value={on} min={tomorrow} onChange={(e) => setOn(e.target.value)} className={control} data-testid="choices-lock-date" />
           </Field>
-          <button type="button" className={btn.ink} disabled={busy || !on} onClick={() => void send(on)}>
+          <button type="button" className={btn.ink} disabled={busy || !on || early} onClick={() => void send(on)}>
             {busy ? "Saving" : "Save"}
           </button>
           {value ? (
@@ -46,6 +51,7 @@ export function ChoicesLock({ cohortId, value, save, canWrite }: { cohortId: str
       ) : (
         <p className="type-small">{value ? dayShort(value) : "No last day."}</p>
       )}
+      {value ? <p className="type-small font-semibold" data-testid="choices-lock-line">{`Students can change until ${dayShort(value)}.`}</p> : null}
       <p className="type-small text-muted-foreground">After this day students see their choices but cannot change them. You still can.</p>
       {msg ? (
         <p role={msg.ok ? "status" : "alert"} className={msg.ok ? "type-small text-muted-foreground" : "type-small text-status-alert-fg"}>

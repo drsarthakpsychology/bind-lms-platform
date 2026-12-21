@@ -105,6 +105,6 @@ describe("against an older server (no plan, no opdPlan)", () => {
   it("availability says calmly that planning is not set up", async () => {
     serve(true);
     await render(<AvailabilityScreen />);
-    await wf(() => expect(screen.getByText("OPD planning is not set up yet")).toBeTruthy());
+    await wf(() => expect(screen.getByText("No OPD days yet")).toBeTruthy());
   });
 });

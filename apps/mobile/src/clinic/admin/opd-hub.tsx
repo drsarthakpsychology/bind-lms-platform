@@ -5,7 +5,9 @@ import { go } from "@/api/prefetch";
 import { useRefreshAdmin } from "@/admin/api";
 import { Group, Panel, Screen } from "@/admin/ui";
 import { IconDot, Row } from "@/ds";
+import { Notice } from "@/admin/kit";
 import { dateLabel } from "../logic";
+import { DATES_WORDS } from "../opd-list";
 import { useBoard } from "../plan-api";
 import { useChangeQueue, useRoundAdmin } from "../rounds";
 
@@ -23,6 +25,8 @@ export type HubFacts = {
   waiting: number | null;
   round: { status: string; open: boolean; closesAt: string; endDate: string; leads: number } | null;
   requests: number | null;
+  /** True when the OPD start or end date is missing (students are not asked yet). */
+  datesMissing?: boolean;
 };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -33,7 +37,7 @@ export function hubLines(f: HubFacts): Record<"list" | "choices" | "arrange" | "
   const filled = f.filled === null ? null : `${f.filled} filled, ${f.waiting ?? 0} waiting`;
   const until = r && r.open && r.closesAt ? `open till ${dateLabel(r.closesAt.slice(0, 10))}` : null;
   return {
-    list: f.onList === null ? "Who does OPD" : f.onList ? plural(f.onList, "student", "students") : "Nobody yet. Add emails",
+    list: f.datesMissing ? "Set OPD dates first" : f.onList === null ? "Who does OPD" : f.onList ? plural(f.onList, "student", "students") : "Nobody yet. Add emails",
     choices: filled && until ? `${filled}, ${until}` : (filled ?? (until ? `Answers ${until}` : "Morning or evening, days away")),
     arrange: r && r.leads ? plural(r.leads, "lead", "leads") : "Partners, leads, numbers",
     schedule: !r || r.status === "cancelled" ? "Not made yet" : r.status === "published" ? `Published till ${dateLabel(r.endDate)}` : r.status === "draft" || r.status === "publishing" ? "Ready to review" : "Not made yet",
@@ -50,17 +54,26 @@ export function AdminOpdHubScreen() {
   const { refresh, refreshing } = useRefreshAdmin();
   const b = board.data && board.data.ready ? board.data : null;
   const rv = round.data && round.data.ready ? round.data.round : null;
+  // Students are asked only once both OPD dates are set (an older server sends neither: nothing shown).
+  const noDates = Boolean(b && "startDate" in b.rules && (!b.rules.startDate || !b.rules.endDate));
   const lines = hubLines({
     onList: b?.prefsCount ? b.prefsCount.onList : null,
     filled: b?.prefsCount ? b.prefsCount.filled : null,
     waiting: b?.prefsCount ? b.prefsCount.waiting : null,
     round: rv ? { status: rv.status, open: rv.open, closesAt: rv.closesAt, endDate: rv.endDate, leads: rv.leadIds.length } : null,
     requests: changes.data && changes.data.ready ? changes.data.requests.length : null,
+    datesMissing: noDates,
   });
   return (
     <Screen title="OPD" testID="admin-opd-hub" onRefresh={refresh} refreshing={refreshing}>
+      {noDates ? (
+        <Notice tone="warn" testID="hub-dates-first">
+          {DATES_WORDS.missing}
+        </Notice>
+      ) : null}
       <Group title={`1 OPD list · ${lines.list}`}>
         <Panel rows>
+          {noDates ? <Row title={DATES_WORDS.set} meta="Start and end" icon={<IconDot icon={CalendarCheck} />} onPress={() => go("/admin/clinic/rules")} testID="hub-dates" /> : null}
           <Row title="OPD list" meta="Paste emails, tick or untick students" icon={<IconDot icon={ListChecks} />} onPress={() => go("/admin/clinic/rules")} testID="hub-list" />
         </Panel>
       </Group>

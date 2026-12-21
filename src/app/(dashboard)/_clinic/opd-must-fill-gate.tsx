@@ -3,7 +3,7 @@ import type { ClinicOpdAvailability, ClinicOpdPrefField } from "@/lib/app-api/co
 import { clinicDb } from "@/lib/clinic/db";
 import { opdPrefsCheck } from "@/lib/clinic/engine/prefs-refill";
 import { myOpdPlan } from "@/lib/clinic/engine/students";
-import { removeMyAwayStretch, saveMyAvailability, saveMyAwayStretch } from "../opd/actions";
+import { removeMyAwayStretch, saveMyAvailability, saveMyAwayStretch, tellAdminOpdProblem } from "../opd/actions";
 
 /**
  * The server rule (opdPrefsCheck) and, only when the student must fill their
@@ -28,5 +28,5 @@ async function mustFillForm(userId: string, role: string): Promise<{ a: ClinicOp
 export async function OpdMustFillGate({ userId, role }: { userId: string; role: string }) {
   const form = await mustFillForm(userId, role);
   if (!form) return null;
-  return <OpdMustFill a={form.a} missing={form.missing} save={saveMyAvailability} stretch={{ add: saveMyAwayStretch, remove: removeMyAwayStretch }} />;
+  return <OpdMustFill a={form.a} missing={form.missing} save={saveMyAvailability} stretch={{ add: saveMyAwayStretch, remove: removeMyAwayStretch }} tellAdmin={tellAdminOpdProblem} />;
 }

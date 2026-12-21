@@ -14,7 +14,7 @@ import { durationDays, missingOpdPrefs, type OpdStartRuleRow } from "../opd-stor
 import { addDays, hhmm } from "../time";
 import { can, type Who } from "../perm";
 import { fmtSeat } from "./explain";
-import { OPD_NOT_READY, softOpd } from "./guard";
+import { notReadyFail, softOpd } from "./guard";
 import { loadCohort, type Loaded } from "./load";
 import { planOpd } from "./plan";
 import { casesLeft } from "./rank";
@@ -61,6 +61,9 @@ export function rulesView(raw: Record<string, unknown>, startRules: readonly Opd
     paperMaxMb: n(raw.paper_max_mb, 15),
     docKinds: kinds.length ? kinds : ["case"],
     // Only once the column exists (2026_12_20_opd_choices_lock.sql).
+    // The OPD dates the admin set (students are asked only once both are set).
+    startDate: typeof raw.start_date === "string" ? raw.start_date.slice(0, 10) : null,
+    endDate: typeof raw.end_date === "string" ? raw.end_date.slice(0, 10) : null,
     ...("choices_lock_on" in raw ? { choicesLockOn: typeof raw.choices_lock_on === "string" ? raw.choices_lock_on.slice(0, 10) : null } : {}),
     startRules: [...startRules].sort((a, b) => a.duration_key.localeCompare(b.duration_key)).map((r) => ({ durationKey: r.duration_key, startDate: r.start_date })),
     version: n(raw.plan_version, 0),
@@ -193,7 +196,7 @@ export async function opdBoard(db: Db, who: Who, cohort: string | null | undefin
   const { cohortId } = await adminCohort(db, cohort);
   if (!cohortId) throw new ApiFail("not_found", "Make a cohort first.");
   const loaded = await loadCohort(db, cohortId, now);
-  if (!loaded) throw new ApiFail("unavailable", OPD_NOT_READY);
+  if (!loaded) throw await notReadyFail(db, cohortId);
   const list = await cohortList(db);
   const me = list.find((c) => c.id === cohortId);
   const readOnly = Boolean(me?.completed);

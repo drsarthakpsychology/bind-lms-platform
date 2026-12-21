@@ -205,7 +205,15 @@ async function runTask(task: string): Promise<NextResponse> {
       } catch (e) {
         changeEmails = { error: e instanceof Error ? e.message : String(e) };
       }
-      return cronResponse(task, { ...report, changeEmails });
+      // The "fill your OPD preferences again" notices of a clear whose 5 minutes of Undo are over. Its own try.
+      let refill: unknown;
+      try {
+        const [{ clinicDb }, { sendHeldRefillNotices }, { sendNotifications }] = await Promise.all([import("@/lib/clinic/db"), import("@/lib/clinic/engine/prefs-refill"), import("@/lib/notify/send")]);
+        refill = await sendHeldRefillNotices(clinicDb(), sendNotifications, Date.now());
+      } catch (e) {
+        refill = { error: e instanceof Error ? e.message : String(e) };
+      }
+      return cronResponse(task, { ...report, changeEmails, refill });
     }
     case "opd-emails": {
       // OPD case papers (hourly): "check your OPD schedule" emails where an admin

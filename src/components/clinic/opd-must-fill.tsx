@@ -9,6 +9,7 @@ import { useBodyScrollLock } from "@/lib/hooks/use-visual-viewport";
 import { cn } from "@/lib/utils";
 import { AvailabilityForm, type StretchActions } from "./availability-form";
 import type { Res } from "./result";
+import type { TellAdminSend } from "./tell-admin";
 
 /**
  * OPD preferences must be filled: the student's own availability form (the
@@ -37,7 +38,7 @@ export function missingLine(missing: readonly ClinicOpdPrefField[]): string | nu
   return `Still needed: ${list}.`;
 }
 
-export function OpdMustFill({ a, missing, save, stretch }: { a: ClinicOpdAvailability; missing: readonly ClinicOpdPrefField[]; save: (body: Parameters<React.ComponentProps<typeof AvailabilityForm>["save"]>[0]) => Promise<Res<unknown>>; stretch?: StretchActions }) {
+export function OpdMustFill({ a, missing, save, stretch, tellAdmin }: { a: ClinicOpdAvailability; missing: readonly ClinicOpdPrefField[]; save: (body: Parameters<React.ComponentProps<typeof AvailabilityForm>["save"]>[0]) => Promise<Res<unknown>>; stretch?: StretchActions; tellAdmin?: TellAdminSend }) {
   const [done, setDone] = React.useState(false);
   const box = React.useRef<HTMLDivElement>(null);
   useBodyScrollLock(!done);
@@ -75,7 +76,7 @@ export function OpdMustFill({ a, missing, save, stretch }: { a: ClinicOpdAvailab
             {need ? ` ${need}` : ""}
           </p>
         </header>
-        <AvailabilityForm a={a} save={save} stretch={stretch} onSaved={() => setDone(true)} />
+        <AvailabilityForm a={a} save={save} stretch={stretch} tellAdmin={tellAdmin} onSaved={() => setDone(true)} />
         <form action={logout} className="border-t border-[var(--ds-hairline)] pt-4">
           <button type="submit" className={cn(quietButton, "w-full justify-center")}>
             {MUST_FILL.signOut}

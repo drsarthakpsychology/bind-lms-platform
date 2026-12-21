@@ -23,6 +23,8 @@ export type OpdStepFacts = {
   waiting: number | null;
   round: { status: string; open: boolean; closesAt: string; endDate: string; leads: number } | null;
   requests: number | null;
+  /** True when the OPD start or end date is missing (students are not asked yet). Absent: not known. */
+  datesMissing?: boolean;
 };
 
 export function opdSteps(cohortId: string): OpdStep[] {
@@ -99,6 +101,7 @@ export function stepStatus(id: OpdStepId, f: OpdStepFacts): string {
   const r = f.round;
   switch (id) {
     case "list":
+      if (f.datesMissing) return "Set OPD dates first";
       return f.onList === null ? "Who does OPD" : f.onList ? plural(f.onList, "student", "students") : "Nobody yet. Add emails";
     case "choices": {
       const filled = f.filled === null ? null : `${f.filled} filled, ${f.waiting ?? 0} waiting`;

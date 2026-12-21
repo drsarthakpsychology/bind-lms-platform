@@ -76,6 +76,7 @@ export type PapersActions = {
 
 /** A failed action in one line that says what to do (the server's words, or a plain fallback). */
 export function failText(r: { ok: false; code: string; error: string }): string {
-  if (r.code === "unavailable") return "OPD planning is not set up yet. It starts once the OPD planning database update is run.";
+  // "Database update" only when it really is missing; any other reason in the server's own words.
+  if (r.code === "unavailable" && (!r.error || /database update/i.test(r.error))) return "OPD planning is not set up yet. It starts once the OPD planning database update is run.";
   return r.error || "That did not work. Reload the page and try again.";
 }

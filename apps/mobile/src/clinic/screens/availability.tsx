@@ -4,12 +4,13 @@ import { View } from "react-native";
 
 import type * as W from "@/api/contract";
 import { messageOf } from "@/api/errors";
-import { BackBar, Button, EmptyState, OwnHeader, Screen, Skeleton, Stone, T, toast } from "@/ds";
+import { BackBar, Button, EmptyState, OwnHeader, Screen, Skeleton, Stone, SwitchRow, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { AreaProvider, space } from "@/theme";
 import { clinicKeys, useOpd } from "../api";
 import { AwayCalendar } from "../away-calendar";
-import { asDays, draftChanged, draftFrom, savePlan, type AwayDraft } from "../away-cal";
+import { asDays, awayItems, draftChanged, draftFrom, formGaps, FORM_WORDS, marksIn, savePlan, startAllDays, type AwayDraft } from "../away-cal";
+import { TellAdmin } from "../tell-admin";
 import { ClinicLoaded } from "../loaded";
 import { addDays, daysBetween, todayIST } from "../logic";
 import { canTakeBack, rangeDays, SHIFT_NAME } from "../plan";
@@ -26,11 +27,11 @@ export const AVAIL_WORDS = {
   title: "Your OPD availability",
   time: "Morning or evening?",
   away: "Dates you cannot come",
-  once: "You pick this once. After that, ask the admin to change it.",
+  once: "You can change this until the last day the admin set.",
   fixed: "Ask the admin to change it.",
   closed: "Dates away cannot be changed right now. Ask the admin if you need to.",
   noDates: "No OPD dates to mark yet.",
-  pickTime: "Choose a time of day.",
+  pickTime: "Choose morning or evening.",
   saved: (editableFrom: string, today: string) => {
     const n = editableFrom ? daysBetween(today, editableFrom) : 0;
     return n > 0 ? `Saved. You can add dates you are away until ${n} ${n === 1 ? "day" : "days"} before.` : "Saved.";
@@ -85,6 +86,7 @@ export function Form({ p, onSaved, pin }: { p: OpdPage; onSaved?: () => void; pi
   const [shift, setShift] = React.useState<W.ClinicOpdShift | null>(a.shift);
   const [base, setBase] = React.useState<AwayDraft>(() => startDraft(a));
   const [draft, setDraft] = React.useState<AwayDraft>(base);
+  const [tick, setTick] = React.useState(() => startAllDays(Boolean(a.shift), base));
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   // Only dates still open to change can be tapped; dates the admin blocked are not offered.
@@ -92,9 +94,18 @@ export function Form({ p, onSaved, pin }: { p: OpdPage; onSaved?: () => void; pi
   const stretches = a.ranges !== undefined;
   const max = a.maxRangeDays ?? 31;
   const long = stretches && max < 366 && draft.spans.some((s) => !s.id && rangeDays(s.from, s.to) > max);
-  const changed = shift !== a.shift || draftChanged(base, draft);
+  const marked = marksIn(draft);
+  // Marking a date means the tick no longer holds.
+  const allDays = tick && marked === 0;
+  const askAway = a.canEdit && open.length > 0;
+  const gaps = formGaps({ marked, allDays, shift, askAway, askTime: a.canEditDetails });
+  const changed = shift !== a.shift || draftChanged(base, draft) || allDays !== startAllDays(Boolean(a.shift), base);
   const save = async () => {
     if (busy) return;
+    if (gaps.length) {
+      haptic.warn();
+      return setError(gaps[0]!);
+    }
     const step = savePlan(base, draft);
     const r = availabilityBody(a, { shift, away: stretches ? step.days : asDays(draft, open) }, null);
     if ("error" in r) {
@@ -147,23 +158,59 @@ export function Form({ p, onSaved, pin }: { p: OpdPage; onSaved?: () => void; pi
       setBusy(false);
     }
   };
-  const showSave = a.canEdit || a.canEditDetails;
-  const saveOff = !changed && !a.canEditDetails;
+  const showSave = (a.canEdit || a.canEditDetails) && !a.locked && a.datesSet !== false;
+  // Off while something is missing (the line under it says what), or when nothing changed.
+  const saveOff = gaps.length > 0 || (!changed && Boolean(a.shift));
+  const hint = error ?? (gaps.length ? gaps.join(" ") : null);
   const saveRef = React.useRef(save);
   React.useLayoutEffect(() => {
     saveRef.current = save;
   });
   React.useEffect(() => {
-    pin?.(showSave ? { busy, disabled: saveOff, error, onPress: () => void saveRef.current() } : null);
-  }, [pin, showSave, busy, saveOff, error]);
+    pin?.(showSave ? { busy, disabled: saveOff, error: hint, onPress: () => void saveRef.current() } : null);
+  }, [pin, showSave, busy, saveOff, hint]);
   React.useEffect(() => () => pin?.(null), [pin]);
+  // The OPD dates are not set yet: nothing to fill (students are not asked until they are).
+  if (a.datesSet === false) {
+    return (
+      <T tone="muted" testID="avail-not-yet">
+        {FORM_WORDS.notYet}
+      </T>
+    );
+  }
+  // After the admin's last day: the answers, read only.
+  if (a.locked) {
+    const items = awayItems(draft);
+    return (
+      <View style={{ gap: space[4] }} testID="avail-locked">
+        <Sub title={AVAIL_WORDS.away}>
+          {items.length ? (
+            <View style={{ gap: 2 }}>
+              {items.map((it) => (
+                <T key={it.key} v="small">
+                  {it.words}
+                </T>
+              ))}
+            </View>
+          ) : (
+            <T v="small">{FORM_WORDS.noAway}</T>
+          )}
+        </Sub>
+        <Sub title={AVAIL_WORDS.time}>
+          <T v="small">{a.shift ? SHIFT_NAME[a.shift] : "Not chosen"}</T>
+        </Sub>
+        <T v="bodyStrong">{FORM_WORDS.locked}</T>
+        <TellAdmin />
+      </View>
+    );
+  }
   return (
     <View style={{ gap: space[6] }}>
       <View testID="avail-sec-away">
         <Sub title={AVAIL_WORDS.away}>
           {!a.canEdit ? (
-            <T v="small" tone="muted" testID={a.locked ? "avail-locked" : undefined}>
-              {a.locked ? AVAIL_WORDS.locked : AVAIL_WORDS.closed}
+            <T v="small" tone="muted">
+              {AVAIL_WORDS.closed}
             </T>
           ) : open.length ? (
             <View style={{ gap: space[2] }}>
@@ -173,6 +220,7 @@ export function Form({ p, onSaved, pin }: { p: OpdPage; onSaved?: () => void; pi
                   {AVAIL_WORDS.long(max)}
                 </T>
               ) : null}
+              <SwitchRow title={FORM_WORDS.allDays} meta={marked > 0 ? FORM_WORDS.allDaysBusy : undefined} value={allDays} disabled={marked > 0} onChange={setTick} testID="avail-all-days" />
             </View>
           ) : (
             <T v="small" tone="muted">
@@ -204,14 +252,15 @@ export function Form({ p, onSaved, pin }: { p: OpdPage; onSaved?: () => void; pi
       </View>
       {pin ? null : (
         <>
-          {error ? (
-            <T v="small" tone="alert" accessibilityRole="alert" testID="avail-error">
-              {error}
+          {hint ? (
+            <T v="small" tone={error ? "alert" : "muted"} accessibilityRole={error ? "alert" : undefined} testID={error ? "avail-error" : "avail-gaps"}>
+              {hint}
             </T>
           ) : null}
           {showSave ? <Button label={busy ? "Saving" : "Save"} busy={busy} needsServer disabled={saveOff} onPress={save} testID="avail-save" /> : null}
         </>
       )}
+      <TellAdmin />
     </View>
   );
 }
@@ -224,7 +273,7 @@ export function AvailabilityScreen() {
   const footer = bar ? (
     <View style={{ gap: space[2] }} testID="avail-save-bar">
       {bar.error ? (
-        <T v="small" tone="alert" accessibilityRole="alert" testID="avail-error">
+        <T v="small" tone={bar.disabled ? "muted" : "alert"} accessibilityRole={bar.disabled ? undefined : "alert"} testID={bar.disabled ? "avail-gaps" : "avail-error"}>
           {bar.error}
         </T>
       ) : null}

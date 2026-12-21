@@ -10,7 +10,9 @@ import { Group, Panel } from "@/admin/ui";
 import { Button, Field, Row, SwitchRow, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { space } from "@/theme";
-import { CLEAR_WORDS, filledNotListed, listResultLine, nameMatches, parseEmails, prefsSummaryLine } from "../opd-list";
+import { DateField } from "@/admin/date-field";
+import { dateLabel } from "../logic";
+import { CLEAR_WORDS, DATES_WORDS, datesLine, datesMissing, filledNotListed, listResultLine, lockLine, nameMatches, parseEmails, prefsSummaryLine } from "../opd-list";
 import { DURATIONS, durationLabel, SHIFT_NAME, type Board } from "../plan";
 import { boardCalls } from "../plan-api";
 import { Pills, Stepper } from "./kit";
@@ -19,8 +21,9 @@ import { Pills, Stepper } from "./kit";
  * OPD list and OPD preferences in the app, Super Admin only (as on the
  * website): paste emails to put students on the OPD list (only they are asked
  * to fill OPD preferences, and once a cohort has a list only they are planned),
- * filled and waiting counts, "Filled, not on the OPD list" with Tick, clear
- * all (typed cohort name, no Undo); and on one student: on the list or not,
+ * the OPD dates (students are asked only once both are set), filled and
+ * waiting counts, "Filled, not on the OPD list" with Tick, clear all (typed
+ * cohort name, Undo for 5 minutes); and on one student: on the list or not,
  * filled or waiting, clear (Undo) and set them for the student (Undo).
  */
 
@@ -67,6 +70,8 @@ export function OpdListGroup({ b }: { b: Board }) {
   };
   const counts = summary.data ?? (b.prefsCount ? { ...b.prefsCount } : null);
   return (
+    <>
+    {summary.data && "startDate" in summary.data && !b.readOnly ? <OpdDatesGroup key={`${summary.data.startDate}|${summary.data.endDate}`} b={b} s={summary.data} /> : null}
     <Group title="OPD list" testID="opd-list">
       <Panel style={{ gap: space[3] }}>
         {counts ? (
@@ -87,6 +92,42 @@ export function OpdListGroup({ b }: { b: Board }) {
       </Panel>
       <FilledNotListedPart b={b} />
       {summary.data && !b.readOnly ? <ClearAll b={b} cohortName={cohortName} students={summary.data.students} /> : null}
+    </Group>
+    </>
+  );
+}
+
+/** The OPD start and end dates. Until both are set nobody is asked; the line says so with the fields right under it. */
+function OpdDatesGroup({ b, s }: { b: Board; s: W.ClinicOpdPrefsSummary }) {
+  const { busy, run } = useRun();
+  const [start, setStart] = React.useState(s.startDate ?? "");
+  const [end, setEnd] = React.useState(s.endDate ?? "");
+  const missing = datesMissing(s);
+  const bad = Boolean(start && end && end < start);
+  const changed = start !== (s.startDate ?? "") || end !== (s.endDate ?? "");
+  const save = async () => {
+    if (!start || !end) return toast.show("Pick both dates.");
+    const r = await run(() => boardCalls.saveRules({ cohortId: b.cohortId, startDate: start, endDate: end }));
+    if (r) toast.show(missing ? DATES_WORDS.saved : "Saved.");
+  };
+  const line = datesLine(s, dateLabel);
+  const lock = lockLine(s.lockOn, dateLabel);
+  return (
+    <Group title={DATES_WORDS.title} testID="opd-dates">
+      <Panel style={{ gap: space[3] }}>
+        {missing ? (
+          <Notice tone="warn" testID="opd-dates-missing">
+            {DATES_WORDS.missing}
+          </Notice>
+        ) : line ? (
+          <T v="small" num testID="opd-dates-line">
+            {lock ? `${line} ${lock}` : line}
+          </T>
+        ) : null}
+        <DateField label={DATES_WORDS.start} value={start} onChange={setStart} testID="opd-dates-start" />
+        <DateField label={DATES_WORDS.end} value={end} onChange={setEnd} min={start || undefined} error={bad ? "The end date must be on or after the start date." : null} testID="opd-dates-end" />
+        {changed || missing ? <Button label={busy ? "Saving" : missing ? DATES_WORDS.set : "Save dates"} busy={busy} disabled={!start || !end || bad} onPress={() => void save()} testID="opd-dates-save" /> : null}
+      </Panel>
     </Group>
   );
 }
@@ -118,14 +159,34 @@ function ClearAll({ b, cohortName, students }: { b: Board; cohortName: string; s
   const { busy, run } = useRun();
   const [open, setOpen] = React.useState(false);
   const [typed, setTyped] = React.useState("");
+  // Undo shows until the server's 5 minutes are over, then goes by itself.
+  const [undoUntil, setUndoUntil] = React.useState<number | null>(null);
+  React.useEffect(() => {
+    if (undoUntil === null) return;
+    const t = setTimeout(() => setUndoUntil(null), Math.max(0, undoUntil - Date.now()));
+    return () => clearTimeout(t);
+  }, [undoUntil]);
   const ok = nameMatches(typed, cohortName);
+  const back = async () => {
+    const r = await run(() => boardCalls.undoClearPrefs(b.cohortId));
+    setUndoUntil(null);
+    if (r) toast.show(CLEAR_WORDS.undone(r.restored));
+  };
   const go = async () => {
     const r = await run(() => boardCalls.clearAllPrefs({ cohortId: b.cohortId, confirmName: typed }));
     if (!r) return;
-    toast.show(CLEAR_WORDS.done(r.cleared, r.notified));
+    if (r.undoUntil) setUndoUntil(Date.parse(r.undoUntil));
+    toast.show(CLEAR_WORDS.done(r.cleared), r.undoUntil ? { action: { label: CLEAR_WORDS.undo, onPress: () => void back() } } : undefined);
     setOpen(false);
     setTyped("");
   };
+  if (undoUntil !== null)
+    return (
+      <Panel style={{ gap: space[2] }} testID="opd-clear-undo-row">
+        <T v="small">Cleared. Students are told after 5 minutes.</T>
+        <Button label={busy ? "Undoing" : CLEAR_WORDS.undo} busy={busy} onPress={() => void back()} testID="opd-clear-undo" />
+      </Panel>
+    );
   if (!open) return <Button kind="danger" label={CLEAR_WORDS.open} onPress={() => setOpen(true)} testID="opd-clear-open" />;
   return (
     <Panel style={{ gap: space[3] }} testID="opd-clear">
