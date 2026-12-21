@@ -334,10 +334,13 @@ describe("OPD rounds: the OPD screen", () => {
     await wf(() => expect(screen.getByTestId("batch-morning")).toBeTruthy());
   });
 
-  it("an open round shows the form at the top", async () => {
+  it("an open round shows the one OPD form at the top, with the days that suit as step 3 of 4", async () => {
     await render(<OpdScreen />);
-    await wf(() => expect(screen.getByTestId("pref-form")).toBeTruthy());
+    await wf(() => expect(screen.getByTestId("opd-form")).toBeTruthy());
+    expect(screen.queryByTestId("pref-form")).toBeNull();
     expect(screen.getByTestId("opd-cases-line")).toBeTruthy();
+    if (screen.queryByTestId("opd-form-change")) await fireEvent.press(screen.getByTestId("opd-form-change"));
+    expect(screen.getByTestId("opd-form-step-line").props.children).toBe("Step 1 of 4");
   });
 
   it("published: the schedule shows and the old team part does not", async () => {
@@ -352,7 +355,8 @@ describe("OPD rounds: the OPD screen", () => {
     setRoundsMock("next");
     await render(<OpdScreen />);
     await wf(() => expect(screen.getByTestId("schedule-part")).toBeTruthy());
-    expect(screen.getByTestId("pref-form")).toBeTruthy();
+    expect(screen.getByTestId("opd-form")).toBeTruthy();
+    expect(screen.queryByTestId("pref-form")).toBeNull();
   });
 });
 

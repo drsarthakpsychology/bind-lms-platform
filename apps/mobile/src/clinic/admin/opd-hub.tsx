@@ -12,8 +12,8 @@ import { useBoard } from "../plan-api";
 import { useChangeQueue, useRoundAdmin } from "../rounds";
 
 /**
- * OPD in the app, one place in the owner's order (20 Dec 2026): 1 OPD list,
- * 2 Choices, 3 Arrange, 4 Schedule, 5 Requests, 6 Case papers, 7 Progress.
+ * OPD in the app, one place in the owner's order (21 Dec 2026): 1 OPD list and
+ * dates, 2 Students' answers, 3 Arrange, 4 Schedule, 5 Requests, 6 Case papers, 7 Progress.
  * Each step says where it stands in one line and opens the screens it holds
  * (the OPD board, OPD schedule, OPD teams and OPD timetable, moved under one
  * roof). Older servers: the lines fall back to what each step is for.
@@ -39,13 +39,68 @@ export function hubLines(f: HubFacts): Record<"list" | "choices" | "arrange" | "
   return {
     list: f.datesMissing ? "Set OPD dates first" : f.onList === null ? "Who does OPD" : f.onList ? plural(f.onList, "student", "students") : "Nobody yet. Add emails",
     choices: filled && until ? `${filled}, ${until}` : (filled ?? (until ? `Answers ${until}` : "Morning or evening, days away")),
-    arrange: r && r.leads ? plural(r.leads, "lead", "leads") : "Partners, leads, numbers",
+    arrange: r && r.leads ? plural(r.leads, "lead", "leads") : "Partners, leads, teams",
     schedule: !r || r.status === "cancelled" ? "Not made yet" : r.status === "published" ? `Published till ${dateLabel(r.endDate)}` : r.status === "draft" || r.status === "publishing" ? "Ready to review" : "Not made yet",
     requests: f.requests === null ? "Changes and leave" : f.requests ? `${f.requests} waiting` : "None waiting",
   };
 }
 
-const sched = (tab: string) => go(`/admin/clinic/schedule?tab=${tab}`);
+/** One row of the hub: where it goes. Each destination appears once (owner, 21 Dec 2026: no two rows open the same screen). */
+export type HubRow = { id: string; title: string; meta?: string; to: string; icon: typeof Users };
+export type HubGroup = { key: "list" | "choices" | "arrange" | "schedule" | "requests" | "papers" | "progress"; n: number; label: string; rows: HubRow[] };
+
+const sched = (tab: string) => `/admin/clinic/schedule?tab=${tab}`;
+
+/**
+ * The steps and their rows, in order. Before 21 Dec 2026 four rows opened the
+ * same settings screen (dates, OPD list, last day, numbers) and two opened the
+ * same student board (choices, travel partners): merged, one row each.
+ */
+export function hubGroups(): HubGroup[] {
+  return [
+    { key: "list", n: 1, label: "OPD list and dates", rows: [{ id: "hub-list", title: "OPD list and dates", meta: "Dates, last day to change, the list, numbers", to: "/admin/clinic/rules", icon: ListChecks }] },
+    { key: "choices", n: 2, label: "Students' answers", rows: [{ id: "hub-answers", title: "Answers", meta: "Who answered, closing date, remind", to: sched("prefs"), icon: ClipboardList }] },
+    {
+      key: "arrange",
+      n: 3,
+      label: "Arrange",
+      rows: [
+        { id: "hub-partners", title: "Students and travel partners", meta: "Each student's answers. Open one to keep two together", to: "/admin/clinic/board", icon: Users },
+        { id: "hub-leads", title: "Team leads", to: sched("leads"), icon: Users },
+        { id: "hub-teams", title: "Teams", to: "/admin/clinic/teams", icon: Users },
+        { id: "hub-quota", title: "Cases per student", meta: "Set it, or nobody gets OPD days", to: "/admin/clinic/allowances", icon: ListChecks },
+      ],
+    },
+    {
+      key: "schedule",
+      n: 4,
+      label: "Schedule",
+      rows: [
+        { id: "hub-make", title: "Make", to: sched("make"), icon: CalendarCheck },
+        { id: "hub-preview", title: "Review and publish", to: sched("preview"), icon: CalendarCheck },
+        { id: "hub-published", title: "Published", to: sched("published"), icon: CalendarCheck },
+      ],
+    },
+    { key: "requests", n: 5, label: "Requests", rows: [{ id: "hub-changes", title: "Change requests", to: sched("requests"), icon: Inbox }] },
+    { key: "papers", n: 6, label: "Case papers", rows: [{ id: "hub-papers", title: "Case papers", meta: "Check uploaded papers", to: "/admin/clinic/papers", icon: FileText }] },
+    {
+      key: "progress",
+      n: 7,
+      label: "Progress",
+      rows: [
+        { id: "hub-trackers", title: "Students' progress", meta: "Cases and attendance", to: "/admin/clinic/trackers", icon: ChartColumn },
+        { id: "hub-cases", title: "OPD days and seats", to: "/admin/clinic/opd", icon: ChartColumn },
+      ],
+    },
+  ];
+}
+
+/** Destinations that more than one row opens (empty: every row is its own place). */
+export function hubDuplicates(groups: readonly HubGroup[]): string[] {
+  const n = new Map<string, number>();
+  for (const r of groups.flatMap((g) => g.rows)) n.set(r.to, (n.get(r.to) ?? 0) + 1);
+  return [...n].filter(([, k]) => k > 1).map(([to]) => to);
+}
 
 export function AdminOpdHubScreen() {
   const board = useBoard();
@@ -64,6 +119,7 @@ export function AdminOpdHubScreen() {
     requests: changes.data && changes.data.ready ? changes.data.requests.length : null,
     datesMissing: noDates,
   });
+  const lineOf = (k: HubGroup["key"]): string | null => (k in lines ? lines[k as keyof typeof lines] : null);
   return (
     <Screen title="OPD" testID="admin-opd-hub" onRefresh={refresh} refreshing={refreshing}>
       {noDates ? (
@@ -71,51 +127,18 @@ export function AdminOpdHubScreen() {
           {DATES_WORDS.missing}
         </Notice>
       ) : null}
-      <Group title={`1 OPD list · ${lines.list}`}>
-        <Panel rows>
-          {noDates ? <Row title={DATES_WORDS.set} meta="Start and end" icon={<IconDot icon={CalendarCheck} />} onPress={() => go("/admin/clinic/rules")} testID="hub-dates" /> : null}
-          <Row title="OPD list" meta="Paste emails, tick or untick students" icon={<IconDot icon={ListChecks} />} onPress={() => go("/admin/clinic/rules")} testID="hub-list" />
-        </Panel>
-      </Group>
-      <Group title={`2 Choices · ${lines.choices}`}>
-        <Panel rows>
-          <Row title="Answers and closing date" icon={<IconDot icon={ClipboardList} />} onPress={() => sched("prefs")} testID="hub-answers" />
-          <Row title="Last day to change choices" meta="After it, only you can change them" icon={<IconDot icon={ClipboardList} />} onPress={() => go("/admin/clinic/rules")} testID="hub-lock" />
-          <Row title="Students' choices" meta="Morning or evening, days away" icon={<IconDot icon={Users} />} onPress={() => go("/admin/clinic/board")} testID="hub-choices" />
-        </Panel>
-      </Group>
-      <Group title={`3 Arrange · ${lines.arrange}`}>
-        <Panel rows>
-          <Row title="Travel partners" meta="Open a student to keep two together" icon={<IconDot icon={Users} />} onPress={() => go("/admin/clinic/board")} testID="hub-partners" />
-          <Row title="Team leads" icon={<IconDot icon={Users} />} onPress={() => sched("leads")} testID="hub-leads" />
-          <Row title="Teams" icon={<IconDot icon={Users} />} onPress={() => go("/admin/clinic/teams")} testID="hub-teams" />
-          <Row title="Cases per student" meta="Set it, or nobody gets OPD days" icon={<IconDot icon={ListChecks} />} onPress={() => go("/admin/clinic/allowances")} testID="hub-quota" />
-          <Row title="Numbers and dates" meta="People per visit and per day" icon={<IconDot icon={ListChecks} />} onPress={() => go("/admin/clinic/rules")} testID="hub-numbers" />
-        </Panel>
-      </Group>
-      <Group title={`4 Schedule · ${lines.schedule}`}>
-        <Panel rows>
-          <Row title="Make" icon={<IconDot icon={CalendarCheck} />} onPress={() => sched("make")} testID="hub-make" />
-          <Row title="Review and publish" icon={<IconDot icon={CalendarCheck} />} onPress={() => sched("preview")} testID="hub-preview" />
-          <Row title="Published" icon={<IconDot icon={CalendarCheck} />} onPress={() => sched("published")} testID="hub-published" />
-        </Panel>
-      </Group>
-      <Group title={`5 Requests · ${lines.requests}`}>
-        <Panel rows>
-          <Row title="Change requests" icon={<IconDot icon={Inbox} />} onPress={() => sched("requests")} testID="hub-changes" />
-        </Panel>
-      </Group>
-      <Group title="6 Case papers">
-        <Panel rows>
-          <Row title="Case papers" meta="Check uploaded papers" icon={<IconDot icon={FileText} />} onPress={() => go("/admin/clinic/papers")} testID="hub-papers" />
-        </Panel>
-      </Group>
-      <Group title="7 Progress">
-        <Panel rows>
-          <Row title="Students' progress" meta="Cases and attendance" icon={<IconDot icon={ChartColumn} />} onPress={() => go("/admin/clinic/trackers")} testID="hub-trackers" />
-          <Row title="Cases and OPD days" icon={<IconDot icon={ChartColumn} />} onPress={() => go("/admin/clinic/opd")} testID="hub-cases" />
-        </Panel>
-      </Group>
+      {hubGroups().map((g) => {
+        const line = lineOf(g.key);
+        return (
+          <Group key={g.key} title={line ? `${g.n} ${g.label} · ${line}` : `${g.n} ${g.label}`}>
+            <Panel rows>
+              {g.rows.map((r) => (
+                <Row key={r.id} title={r.id === "hub-list" && noDates ? DATES_WORDS.set : r.title} meta={r.meta} icon={<IconDot icon={r.icon} />} onPress={() => go(r.to)} testID={r.id} />
+              ))}
+            </Panel>
+          </Group>
+        );
+      })}
     </Screen>
   );
 }

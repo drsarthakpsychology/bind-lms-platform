@@ -53,13 +53,14 @@ function useOnce() {
   return { busy, run };
 }
 
-export function TeamPart({ data }: { data: (W.ClinicMyTeam & W.ClinicMyTeamRoundFields) | undefined }) {
+/** `askHere` false: the ask is in the one OPD form (step 3); the request, its status and Withdraw still show here. */
+export function TeamPart({ data, askHere = true }: { data: (W.ClinicMyTeam & W.ClinicMyTeamRoundFields) | undefined; askHere?: boolean }) {
   if (!data?.ready) return null;
   return (
     <View style={{ gap: space[5] }} testID="opd-team-part">
       <MyTeam data={data} />
       {/* A schedule made from preferences has no "same day every week": changes go through Ask for a change. */}
-      {data.batch && data.mode !== "round" ? <FixedDay data={data} /> : null}
+      {data.batch && data.mode !== "round" && (askHere || data.request) ? <FixedDay data={data} askHere={askHere} /> : null}
     </View>
   );
 }
@@ -92,7 +93,7 @@ function MyTeam({ data }: { data: W.ClinicMyTeam }) {
   );
 }
 
-function FixedDay({ data }: { data: W.ClinicMyTeam }) {
+function FixedDay({ data, askHere }: { data: W.ClinicMyTeam; askHere: boolean }) {
   const [open, setOpen] = React.useState(false);
   const [day, setDay] = React.useState<string | null>(null);
   const [reason, setReason] = React.useState("");
@@ -134,7 +135,7 @@ function FixedDay({ data }: { data: W.ClinicMyTeam }) {
       {r && (r.status === "pending" || r.status === "approved") ? (
         <Button kind="text" full={false} label="Withdraw" disabled={busy} onPress={() => setWithdrawing(true)} testID="opd-fixed-withdraw" />
       ) : null}
-      {data.canRequest ? <Button kind="quiet" label="Ask to come on the same day every week" onPress={() => setOpen(true)} testID="opd-fixed-open" /> : null}
+      {askHere && data.canRequest ? <Button kind="quiet" label="Ask to come on the same day every week" onPress={() => setOpen(true)} testID="opd-fixed-open" /> : null}
       <ConfirmStep
         open={withdrawing && !!r}
         onClose={() => setWithdrawing(false)}

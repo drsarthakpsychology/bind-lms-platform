@@ -85,19 +85,38 @@ describe("joining other days away", () => {
 
 describe("Dates you cannot come: one calendar for single days and stretches", () => {
   beforeAll(() => signInAs("ananya@example.com"));
-  const DAY = /^avail-away-\d{4}-\d{2}-\d{2}$/;
+  const DAY = /^opd-form-away-\d{4}-\d{2}-\d{2}$/;
   const dateOf = (n: { props: { testID?: string } }) => String(n.props.testID).slice(-10);
   /** The tappable dates on the month shown. */
   /** The tappable dates on the first month that has enough of them (the test never depends on today's date). */
+  /** The one OPD form: open its steps (Change on a filled answer), pick a time, Next to the dates. */
+  const toDates = async () => {
+    await screen.findByTestId("opd-form", {}, { timeout: 8000 });
+    if (screen.queryByTestId("opd-form-change")) await fireEvent.press(screen.getByTestId("opd-form-change"));
+    // The time can be fixed already (then step 1 shows it read only).
+    const time = screen.queryByTestId("pref-time-morning");
+    if (time && !screen.queryAllByTestId(/^pref-time-/).some((t) => t.props.accessibilityState?.checked)) await fireEvent.press(time);
+    await fireEvent.press(screen.getByTestId("opd-form-next"));
+  };
+  /** Next through the rest of the steps (ticking days that suit when asked), then Submit. */
+  const finish = async () => {
+    for (let i = 0; i < 4 && !screen.queryByTestId("opd-form-submit"); i++) {
+      for (const t of screen.queryAllByTestId(/^opd-form-day-\d$/).slice(0, 2)) if (!t.props.accessibilityState?.checked) await fireEvent.press(t);
+      if (screen.queryByTestId("opd-form-all-days") && !screen.queryAllByTestId(/^opd-form-away-item-/).length) await fireEvent(screen.getByTestId("opd-form-all-days"), "onChange", true);
+      await fireEvent.press(screen.getByTestId("opd-form-next"));
+    }
+    await fireEvent.press(screen.getByTestId("opd-form-submit"));
+  };
   const days = async (need = 9) => {
+    if (!screen.queryByTestId("opd-form-step-dates")) await toDates();
     let d = (await screen.findAllByTestId(DAY, {}, { timeout: 8000 })).map(dateOf);
-    for (let i = 0; d.length < need && i < 3 && screen.queryByTestId("avail-away-next"); i++) {
-      await fireEvent.press(screen.getByTestId("avail-away-next"));
+    for (let i = 0; d.length < need && i < 3 && screen.queryByTestId("opd-form-away-next"); i++) {
+      await fireEvent.press(screen.getByTestId("opd-form-away-next"));
       d = screen.getAllByTestId(DAY).map(dateOf);
     }
     return d;
   };
-  const tap = (d: string) => fireEvent.press(screen.getByTestId(`avail-away-${d}`));
+  const tap = (d: string) => fireEvent.press(screen.getByTestId(`opd-form-away-${d}`));
   const order = (...ids: string[]) => {
     const seen: string[] = [];
     type Node = { props?: { testID?: string }; children?: (Node | string)[] | null };
@@ -111,15 +130,17 @@ describe("Dates you cannot come: one calendar for single days and stretches", ()
     return ids.map((id) => seen.indexOf(id));
   };
 
-  it("the order is: dates you cannot come, then morning or evening, then Save", async () => {
+  it("the one form, step by step: morning or evening first, then the dates you cannot come, then the review", async () => {
     await render(<AvailabilityScreen />);
+    await screen.findByTestId("opd-form", {}, { timeout: 8000 });
+    if (screen.queryByTestId("opd-form-change")) await fireEvent.press(screen.getByTestId("opd-form-change"));
+    expect(screen.getByTestId("opd-form-step-time")).toBeTruthy();
+    expect(screen.getByTestId("opd-form-step-line").props.children).toMatch(/^Step 1 of [34]$/);
     await days();
-    const [away, time, save] = order("avail-sec-away", "avail-sec-time", "avail-save");
-    expect(away).toBeGreaterThan(-1);
-    expect(away).toBeLessThan(time!);
-    expect(time).toBeLessThan(save!);
-    expect(screen.getByTestId("avail-away-mode-day").props.accessibilityState.checked).toBe(true);
-    expect(screen.getByTestId("avail-away-help").props.children).toBe(AWAY_WORDS.help);
+    expect(screen.getByTestId("opd-form-step-line").props.children).toMatch(/^Step 2 of [34]$/);
+    expect(screen.getByTestId("opd-form-away-mode-day").props.accessibilityState.checked).toBe(true);
+    expect(screen.getByTestId("opd-form-away-help").props.children).toBe(AWAY_WORDS.help);
+    expect(screen.getByTestId("opd-form-back")).toBeTruthy();
   });
 
   it("taps separate single days; tap again undoes; the list and count follow; Save sends them", async () => {
@@ -131,15 +152,15 @@ describe("Dates you cannot come: one calendar for single days and stretches", ()
     await tap(b);
     await tap(c);
     await tap(b);
-    expect(screen.getByTestId(`avail-away-${a}`).props.accessibilityState.checked).toBe(true);
-    expect(screen.getByTestId(`avail-away-${b}`).props.accessibilityState.checked).toBe(false);
-    expect(screen.getByTestId("avail-away-count").props.children).toBe("2 days away");
-    expect(screen.getByTestId(`avail-away-item-day:${a}`)).toBeTruthy();
+    expect(screen.getByTestId(`opd-form-away-${a}`).props.accessibilityState.checked).toBe(true);
+    expect(screen.getByTestId(`opd-form-away-${b}`).props.accessibilityState.checked).toBe(false);
+    expect(screen.getByTestId("opd-form-away-count").props.children).toBe("2 days away");
+    expect(screen.getByTestId(`opd-form-away-item-day:${a}`)).toBeTruthy();
     // Remove one from the list.
-    await fireEvent.press(screen.getByTestId(`avail-away-remove-day:${c}`));
-    expect(screen.queryByTestId(`avail-away-item-day:${c}`)).toBeNull();
-    expect(screen.getByTestId("avail-away-count").props.children).toBe("1 day away");
-    await fireEvent.press(screen.getByTestId("avail-save"));
+    await fireEvent.press(screen.getByTestId(`opd-form-away-remove-day:${c}`));
+    expect(screen.queryByTestId(`opd-form-away-item-day:${c}`)).toBeNull();
+    expect(screen.getByTestId("opd-form-away-count").props.children).toBe("1 day away");
+    await finish();
     await wf(() => expect(put).toHaveBeenCalledWith("/clinic/opd/availability", expect.objectContaining({ away: expect.arrayContaining([a]) })));
     const sent = (put.mock.calls[0]![1] as { away: string[] }).away;
     expect(sent).not.toContain(b);
@@ -150,17 +171,17 @@ describe("Dates you cannot come: one calendar for single days and stretches", ()
     const post = jest.spyOn(api, "post");
     await render(withToast(<AvailabilityScreen />));
     const d = await days();
-    await fireEvent.press(screen.getByTestId("avail-away-mode-span"));
-    expect(screen.getByTestId("avail-away-help").props.children).toBe(AWAY_WORDS.spanFirst);
+    await fireEvent.press(screen.getByTestId("opd-form-away-mode-span"));
+    expect(screen.getByTestId("opd-form-away-help").props.children).toBe(AWAY_WORDS.spanFirst);
     const [from, to] = [d[1]!, d[5]!];
     await tap(from);
-    expect(screen.getByTestId("avail-away-help").props.children).toBe(AWAY_WORDS.spanLast);
+    expect(screen.getByTestId("opd-form-away-help").props.children).toBe(AWAY_WORDS.spanLast);
     await tap(to);
-    expect(screen.getByTestId("avail-away-help").props.children).toBe(AWAY_WORDS.spanFirst);
-    for (const x of d.filter((x) => x >= from && x <= to)) expect(screen.getByTestId(`avail-away-${x}`).props.accessibilityState.checked).toBe(true);
-    expect(screen.getAllByTestId(/^avail-away-band-/).length).toBeGreaterThan(0);
+    expect(screen.getByTestId("opd-form-away-help").props.children).toBe(AWAY_WORDS.spanFirst);
+    for (const x of d.filter((x) => x >= from && x <= to)) expect(screen.getByTestId(`opd-form-away-${x}`).props.accessibilityState.checked).toBe(true);
+    expect(screen.getAllByTestId(/^opd-form-away-band-/).length).toBeGreaterThan(0);
     expect(screen.getByText(spanWords(from, to))).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("avail-save"));
+    await finish();
     await wf(() => expect(post).toHaveBeenCalledWith("/clinic/opd/away-ranges", { from, to }));
     await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Saved/));
   });
@@ -171,15 +192,15 @@ describe("Dates you cannot come: one calendar for single days and stretches", ()
     await render(<AvailabilityScreen />);
     const d = await days();
     await tap(d[0]!);
-    await fireEvent.press(screen.getByTestId("avail-away-mode-span"));
+    await fireEvent.press(screen.getByTestId("opd-form-away-mode-span"));
     await tap(d[3]!);
     await tap(d[6]!);
-    await fireEvent.press(screen.getByTestId("avail-away-mode-day"));
+    await fireEvent.press(screen.getByTestId("opd-form-away-mode-day"));
     await tap(d[8]!);
     // A day inside the stretch says how to change it.
     await tap(d[4]!);
-    expect(screen.getByTestId("avail-away-note").props.children).toBe(AWAY_WORDS.inSpan(spanWords(d[3]!, d[6]!)));
-    await fireEvent.press(screen.getByTestId("avail-save"));
+    expect(screen.getByTestId("opd-form-away-note").props.children).toBe(AWAY_WORDS.inSpan(spanWords(d[3]!, d[6]!)));
+    await finish();
     await wf(() => expect(post).toHaveBeenCalledWith("/clinic/opd/away-ranges", { from: d[3], to: d[6] }));
     const sent = (put.mock.calls[0]![1] as { away: string[] }).away;
     expect(sent).toEqual(expect.arrayContaining([d[0], d[8]]));
@@ -189,18 +210,21 @@ describe("Dates you cannot come: one calendar for single days and stretches", ()
   it("a saved stretch is listed with where it stands; taking it off is sent once with Save, however fast Save is pressed", async () => {
     await render(<AvailabilityScreen />);
     const d = await days();
-    await fireEvent.press(screen.getByTestId("avail-away-mode-span"));
+    await fireEvent.press(screen.getByTestId("opd-form-away-mode-span"));
     await tap(d[2]!);
     await tap(d[4]!);
-    await fireEvent.press(screen.getByTestId("avail-save"));
-    await wf(() => expect(screen.getAllByTestId(/^avail-away-remove-range:/).length).toBeGreaterThan(0));
+    await finish();
+    // After Submit: the summary with Change; Change opens the steps again with the saved stretch listed.
+    await fireEvent.press(await screen.findByTestId("opd-form-change", {}, { timeout: 8000 }));
+    await fireEvent.press(screen.getByTestId("opd-form-next"));
+    await wf(() => expect(screen.getAllByTestId(/^opd-form-away-remove-range:/).length).toBeGreaterThan(0));
     const del = jest.spyOn(api, "del");
-    const rm = screen.getAllByTestId(/^avail-away-remove-range:/)[0]!;
+    const rm = screen.getAllByTestId(/^opd-form-away-remove-range:/)[0]!;
     await fireEvent.press(rm);
     // The button holds a press for half a second after a save that went to the server.
     await act(() => new Promise((r) => setTimeout(r, 600)));
-    await fireEvent.press(screen.getByTestId("avail-save"));
-    await fireEvent.press(screen.getByTestId("avail-save"));
+    await finish();
+    if (screen.queryByTestId("opd-form-submit")) await fireEvent.press(screen.getByTestId("opd-form-submit"));
     await wf(() => expect(del).toHaveBeenCalledTimes(1));
   });
 
@@ -209,9 +233,9 @@ describe("Dates you cannot come: one calendar for single days and stretches", ()
     const d = await days(1);
     const first = addDays(todayIST(), 3);
     expect(d.every((x) => x >= first)).toBe(true);
-    const off = screen.getAllByTestId(/^avail-away-off-\d{4}/, { includeHiddenElements: true }).map(dateOf);
+    const off = screen.getAllByTestId(/^opd-form-away-off-\d{4}/, { includeHiddenElements: true }).map(dateOf);
     expect(off.length).toBeGreaterThan(0);
-    for (const x of off) expect(screen.queryByTestId(`avail-away-${x}`)).toBeNull();
+    for (const x of off) expect(screen.queryByTestId(`opd-form-away-${x}`)).toBeNull();
     // Every Sunday shown is off.
     for (const x of off.concat(d)) if (new Date(`${x}T00:00:00Z`).getUTCDay() === 0) expect(off).toContain(x);
   });
@@ -219,11 +243,11 @@ describe("Dates you cannot come: one calendar for single days and stretches", ()
   it("more than one month: the arrows move between months", async () => {
     await render(<AvailabilityScreen />);
     await days(1);
-    const title = screen.getByTestId("avail-away-month").props.children as string;
-    await fireEvent.press(screen.getByTestId("avail-away-next"));
-    await wf(() => expect(screen.getByTestId("avail-away-month").props.children).not.toBe(title));
-    await fireEvent.press(screen.getByTestId("avail-away-prev"));
-    await wf(() => expect(screen.getByTestId("avail-away-month").props.children).toBe(title));
+    const title = screen.getByTestId("opd-form-away-month").props.children as string;
+    await fireEvent.press(screen.getByTestId("opd-form-away-next"));
+    await wf(() => expect(screen.getByTestId("opd-form-away-month").props.children).not.toBe(title));
+    await fireEvent.press(screen.getByTestId("opd-form-away-prev"));
+    await wf(() => expect(screen.getByTestId("opd-form-away-month").props.children).toBe(title));
   });
 
   it("single dates that would make too long a block are refused with the server's line", async () => {
@@ -231,8 +255,8 @@ describe("Dates you cannot come: one calendar for single days and stretches", ()
     jest.spyOn(api, "put").mockRejectedValue(new ApiFailure("bad_request", line, 400));
     await render(<AvailabilityScreen />);
     await tap((await days(1))[0]!);
-    await fireEvent.press(screen.getByTestId("avail-save"));
-    await wf(() => expect(screen.getByTestId("avail-error").props.children).toBe(line));
+    await finish();
+    await wf(() => expect(screen.getByTestId("opd-form-gap").props.children).toBe(line));
   });
 
   it("an older server sends no stretches: a stretch is saved as single OPD days", async () => {
@@ -248,10 +272,10 @@ describe("Dates you cannot come: one calendar for single days and stretches", ()
     const post = jest.spyOn(api, "post");
     await render(<AvailabilityScreen />);
     const d = await days();
-    await fireEvent.press(screen.getByTestId("avail-away-mode-span"));
+    await fireEvent.press(screen.getByTestId("opd-form-away-mode-span"));
     await tap(d[0]!);
     await tap(d[3]!);
-    await fireEvent.press(screen.getByTestId("avail-save"));
+    await finish();
     await wf(() => expect(put).toHaveBeenCalled());
     expect((put.mock.calls[0]![1] as { away: string[] }).away).toEqual(expect.arrayContaining(d.slice(0, 4)));
     expect(post).not.toHaveBeenCalled();

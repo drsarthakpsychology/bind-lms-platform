@@ -9,11 +9,13 @@ import { Button, T } from "@/ds";
 import { layout, space, useTheme } from "@/theme";
 import { clinicKeys, useOpd } from "./api";
 import { MUST_FILL, missingLine, readPrefsCheck } from "./opd-list";
-import { Form, type SaveBar } from "./screens/availability";
+import { OpdForm, StepFooter, type StepBar } from "./opd-form";
+import { useMyRound } from "./rounds";
+import { useMyTeam } from "./teams";
 
 /**
- * OPD preferences must be filled: the student's own availability form (the
- * same one as on the OPD screen) over the student tabs, until the server says
+ * OPD preferences must be filled: the ONE OPD form (the same steps as on the
+ * OPD screen) over the student tabs, until the server says
  * they are complete. Only for students the admin put on the OPD list. No close:
  * the Android back button does nothing, there is no scrim to tap; Sign out
  * stays. It goes away the moment the save is done. An older server answers
@@ -48,9 +50,11 @@ function Gate({ missing }: { missing: NonNullable<ReturnType<typeof readPrefsChe
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const opd = useOpd();
+  const round = useMyRound();
+  const team = useMyTeam();
   const [done, setDone] = React.useState(false);
-  // Save is pinned at the bottom of the pop-up, in reach without scrolling past the calendar.
-  const [bar, setBar] = React.useState<SaveBar | null>(null);
+  // Back and Next are pinned at the bottom of the pop-up, in reach without scrolling past the calendar.
+  const [bar, setBar] = React.useState<StepBar | null>(null);
   const p = opd.data;
   if (done || !p?.plan || !p.plan.availability.canEditDetails || p.plan.availability.datesSet === false) return null;
   const need = missingLine(missing);
@@ -66,8 +70,10 @@ function Gate({ missing }: { missing: NonNullable<ReturnType<typeof readPrefsChe
               {need ? `${MUST_FILL.line} ${need}` : MUST_FILL.line}
             </T>
           </View>
-          <Form
-            p={p}
+          <OpdForm
+            a={p.plan.availability}
+            round={round.data ?? null}
+            team={team.data?.ready ? team.data : null}
             pin={setBar}
             onSaved={() => {
               setDone(true);
@@ -77,14 +83,9 @@ function Gate({ missing }: { missing: NonNullable<ReturnType<typeof readPrefsChe
           <Button kind="text" label={MUST_FILL.signOut} onPress={() => void session.signOut()} testID="opd-must-fill-sign-out" />
         </ScrollView>
         {bar ? (
-          <View style={{ borderTopWidth: 1, borderTopColor: c.hairline, backgroundColor: c.bg, paddingHorizontal: layout.gutter, paddingTop: space[3], paddingBottom: insets.bottom + space[3], gap: space[2] }} testID="opd-must-fill-save-bar">
-            <View style={{ maxWidth: 640, width: "100%", alignSelf: "center", gap: space[2] }}>
-              {bar.error ? (
-                <T v="small" tone={bar.disabled ? "muted" : "alert"} accessibilityRole={bar.disabled ? undefined : "alert"} testID={bar.disabled ? "avail-gaps" : "avail-error"}>
-                  {bar.error}
-                </T>
-              ) : null}
-              <Button label={bar.busy ? "Saving" : "Save"} busy={bar.busy} needsServer disabled={bar.disabled} onPress={bar.onPress} testID="avail-save" />
+          <View style={{ borderTopWidth: 1, borderTopColor: c.hairline, backgroundColor: c.bg, paddingHorizontal: layout.gutter, paddingTop: space[3], paddingBottom: insets.bottom + space[3] }} testID="opd-must-fill-save-bar">
+            <View style={{ maxWidth: 640, width: "100%", alignSelf: "center" }}>
+              <StepFooter bar={bar} />
             </View>
           </View>
         ) : null}

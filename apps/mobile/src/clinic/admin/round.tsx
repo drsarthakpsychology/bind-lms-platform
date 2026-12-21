@@ -13,6 +13,8 @@ import { space, useTheme } from "@/theme";
 import { addDays, BATCH_NAME, dateLabel, parseClock, todayIST } from "../logic";
 import { adminRoundCalls, ADMIN_STATUS_WORD, changeAsk, changeDecisionLine, closeLine, dayMonth, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadsLiveLine, roomLines, suggestLine, timePrefLabel, useChangeQueue, useRoundAdmin, useRoundPreview, type ChangeRow } from "../rounds";
 import { WEEKDAY_SHORT } from "../teams";
+import { go } from "@/api/prefetch";
+import { useBoard } from "../plan-api";
 import { ClinicLoaded, MultiPills, Stepper } from "./kit";
 import { PreviewBody, UndoBar, useOneAction } from "./round-preview";
 
@@ -90,11 +92,38 @@ function InviteResultBlock({ r, onClose }: { r: InviteResult; onClose: () => voi
   );
 }
 
+/**
+ * The OPD dates from step 1 (the one place they are set, owner 21 Dec 2026).
+ * Null on an older server that does not send them: the round keeps its own
+ * date pickers then.
+ */
+export function useStep1Dates(): { start: string | null; end: string | null } | null {
+  const board = useBoard();
+  const b = board.data && board.data.ready ? board.data : null;
+  return b && "startDate" in b.rules ? { start: b.rules.startDate ?? null, end: b.rules.endDate ?? null } : null;
+}
+
+/** "OPD dates: 22 Dec to 22 Feb." with the way to step 1, or the line to set them first. */
+function Step1Dates({ dates }: { dates: { start: string | null; end: string | null } }) {
+  const set = Boolean(dates.start && dates.end);
+  return (
+    <View style={{ gap: space[2] }} testID="round-step1-dates">
+      <T>{set ? `OPD dates: ${dayMonth(dates.start!)} to ${dayMonth(dates.end!)}.` : "Set the OPD dates in step 1 first."}</T>
+      <Button kind="text" full={false} label={set ? "Change them in step 1" : "Go to step 1"} onPress={() => go("/admin/clinic/rules")} testID="round-step1-go" />
+    </View>
+  );
+}
+
 function OpenRound({ v, setLast }: { v: W.ClinicRoundAdmin; setLast: SetLastInvite }) {
   const today = todayIST();
   const last = v.history.find((h) => h.publishedAt);
-  const [start, setStart] = React.useState(v.defaults.startDate && v.defaults.startDate >= today ? v.defaults.startDate : addDays(today, 7));
-  const [end, setEnd] = React.useState(v.defaults.endDate && v.defaults.endDate >= today ? v.defaults.endDate : addDays(today, 62));
+  const step1 = useStep1Dates();
+  const [ownStart, setStart] = React.useState(v.defaults.startDate && v.defaults.startDate >= today ? v.defaults.startDate : addDays(today, 7));
+  const [ownEnd, setEnd] = React.useState(v.defaults.endDate && v.defaults.endDate >= today ? v.defaults.endDate : addDays(today, 62));
+  // With step 1's dates the round uses them as they are; no second date picker.
+  const start = step1 ? (step1.start ?? "") : ownStart;
+  const end = step1 ? (step1.end ?? "") : ownEnd;
+  const noDates = Boolean(step1 && (!step1.start || !step1.end));
   const [closesOn, setClosesOn] = React.useState(addDays(today, 5));
   const [closesTime, setClosesTime] = React.useState("9 pm");
   const [copy, setCopy] = React.useState(false);
@@ -110,6 +139,7 @@ function OpenRound({ v, setLast }: { v: W.ClinicRoundAdmin; setLast: SetLastInvi
   const check = () => {
     const t = parseClock(closesTime);
     if (!copy && !t) return setError("Write the time like 9 pm.");
+    if (noDates) return setError("Set the OPD dates in step 1 first.");
     if (end < start) return setError("The end date must be on or after the start date.");
     setError(null);
     setAsking(listFeature && !copy && !typed && !copiesList ? "noList" : "open");
@@ -134,8 +164,14 @@ function OpenRound({ v, setLast }: { v: W.ClinicRoundAdmin; setLast: SetLastInvi
     </Section>
     <Section title={last ? "Or ask again for the next period" : "Or ask students again"}>
       <View style={{ gap: space[4] }} testID="round-open-form">
-        <DateField label="OPD starts on" value={start} onChange={setStart} min={today} testID="round-start" />
-        <DateField label="OPD ends on" value={end} onChange={setEnd} min={start} testID="round-end" />
+        {step1 ? (
+          <Step1Dates dates={step1} />
+        ) : (
+          <>
+            <DateField label="OPD starts on" value={start} onChange={setStart} min={today} testID="round-start" />
+            <DateField label="OPD ends on" value={end} onChange={setEnd} min={start} testID="round-end" />
+          </>
+        )}
         {last ? (
           <View>
             <OptionRow label="Ask students again" meta="The form opens with their last answers filled in" on={!copy} onPress={() => setCopy(false)} testID="round-ask-again" />
@@ -181,9 +217,12 @@ function OpenRound({ v, setLast }: { v: W.ClinicRoundAdmin; setLast: SetLastInvi
 export function FromListStart({ v }: { v: W.ClinicRoundAdmin }) {
   const today = todayIST();
   const { once, busy } = useOneAction();
-  const start = v.defaults.startDate && v.defaults.startDate >= today ? v.defaults.startDate : addDays(today, 1);
-  const end = v.defaults.endDate && v.defaults.endDate >= start ? v.defaults.endDate : addDays(start, 62);
-  const go = () =>
+  const step1 = useStep1Dates();
+  const fixed = step1?.start && step1.end ? step1 : null;
+  const start = fixed ? fixed.start! : v.defaults.startDate && v.defaults.startDate >= today ? v.defaults.startDate : addDays(today, 1);
+  const end = fixed ? fixed.end! : v.defaults.endDate && v.defaults.endDate >= start ? v.defaults.endDate : addDays(start, 62);
+  const blocked = Boolean(step1 && !fixed);
+  const start1 = () =>
     once(
       () => adminRoundCalls.open({ cohortId: v.cohortId ?? "", startDate: start, endDate: end, notify: false, fromList: true }),
       () => "Done. The schedule uses the OPD list answers. Pick leads next.",
@@ -191,7 +230,8 @@ export function FromListStart({ v }: { v: W.ClinicRoundAdmin }) {
   return (
     <View style={{ gap: space[3] }} testID="round-from-list">
       <T tone="muted">Use what students said on the OPD list: morning or evening and the days they cannot come. Nobody is asked again.</T>
-      <Button label="Use OPD list answers" busy={busy} needsServer onPress={() => void go()} testID="round-from-list-go" />
+      {step1 && blocked ? <Step1Dates dates={step1} /> : null}
+      <Button label="Use OPD list answers" busy={busy} needsServer disabled={blocked} onPress={() => void start1()} testID="round-from-list-go" />
     </View>
   );
 }

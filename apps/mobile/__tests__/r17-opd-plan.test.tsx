@@ -155,15 +155,22 @@ describe("availability", () => {
     expect(availabilityBody(first, { shift: "both", away: [] })).toEqual({ body: { shift: "both", away: [] } });
     expect(AVAIL_WORDS.saved("2026-12-23", "2026-12-20")).toBe("Saved. You can add dates you are away until 3 days before.");
   });
-  it("length and time are fixed after the first save; dates away save at once", async () => {
+  it("a fixed time stays read only; Change, a date, Submit saves the dates without the time", async () => {
     const said = jest.spyOn(toast, "show");
     const put = jest.spyOn(api, "put");
     await render(<AvailabilityScreen />);
-    await wf(() => expect(screen.getByTestId("avail-fixed")).toBeTruthy());
-    expect(screen.getByText(AVAIL_WORDS.fixed)).toBeTruthy();
-    const cell = screen.getAllByTestId(/^avail-away-\d{4}/)[0]!;
+    // The one form: a filled answer shows the summary; Change opens the steps. The time is fixed here (read only on step 1).
+    await screen.findByTestId("opd-form", {}, { timeout: 8000 });
+    if (screen.queryByTestId("opd-form-change")) await fireEvent.press(screen.getByTestId("opd-form-change"));
+    expect(screen.queryByTestId("pref-time-morning")).toBeNull();
+    await fireEvent.press(screen.getByTestId("opd-form-next"));
+    const cell = (await screen.findAllByTestId(/^opd-form-away-\d{4}/, {}, { timeout: 8000 }))[0]!;
     await fireEvent.press(cell);
-    await fireEvent.press(screen.getByTestId("avail-save"));
+    for (let i = 0; i < 3 && !screen.queryByTestId("opd-form-submit"); i++) {
+      for (const t of screen.queryAllByTestId(/^opd-form-day-\d$/).slice(0, 2)) await fireEvent.press(t);
+      await fireEvent.press(screen.getByTestId("opd-form-next"));
+    }
+    await fireEvent.press(screen.getByTestId("opd-form-submit"));
     await wf(() => expect(put).toHaveBeenCalledWith("/clinic/opd/availability", expect.objectContaining({ away: expect.any(Array) })));
     expect((put.mock.calls[0]![1] as W.ClinicOpdAvailabilityBody).shift).toBeUndefined();
     await wf(() => expect(said).toHaveBeenCalledWith(expect.stringMatching(/^Saved\./)));
