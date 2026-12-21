@@ -6,6 +6,7 @@ import type {
   ClinicBatch,
   ClinicBatchTimes,
   ClinicChatLinkBody,
+  ClinicKind,
   ClinicChangeRequest,
   ClinicMakeupOption,
   ClinicMyOpdRoundFields,
@@ -1389,6 +1390,50 @@ async function tellChanged(db: Db, cohortId: string, users: readonly string[], t
   return n;
 }
 
+const OPD_KIND: Record<ClinicBatch, ClinicKind> = { morning: "opd_morning", evening: "opd_evening" };
+const OPD_TITLE: Record<ClinicBatch, string> = { morning: "OPD Morning", evening: "OPD Evening" };
+
+/**
+ * Ensures an OPD clinic session exists for every (date, time of day) in the
+ * published plan, so the schedule shows in the attendance and clinic
+ * interfaces. Idempotent: an existing session for that date, kind and cohort
+ * is reused (the timetable may already have made one); publishing twice or
+ * retrying never creates a duplicate. The roster stays the individual
+ * `clinic_opd_assignments`; no one is marked present or absent here.
+ */
+async function syncOpdSessions(db: Db, cohortId: string, plan: RoundPlan, times: ClinicBatchTimes, actor: string): Promise<number> {
+  const keys = [...new Set(plan.visits.map((v) => `${v.date}|${v.batch}`))].sort();
+  let created = 0;
+  for (const k of keys) {
+    const [date, batch] = k.split("|") as [string, ClinicBatch];
+    const existing = soft(await db.from("clinic_sessions").select("id").eq("date", date).eq("kind", OPD_KIND[batch]).contains("cohort_ids", [cohortId]).limit(1), [] as { id: string }[]);
+    if (existing?.length) continue;
+    const t = times[batch];
+    const ins = await db.from("clinic_sessions").insert({
+      id: crypto.randomUUID(),
+      cohort_ids: [cohortId],
+      slot_id: null,
+      date,
+      start_time: t.start,
+      end_time: t.end,
+      kind: OPD_KIND[batch],
+      title: OPD_TITLE[batch],
+      place: null,
+      online_link: null,
+      compulsory: false,
+      status: "scheduled",
+      origin: "one_off",
+      note: null,
+      moved_from: null,
+      created_by: actor,
+    });
+    if (ins.error?.code === "23505") continue; // a concurrent publish made it first
+    must(ins, null);
+    created++;
+  }
+  return created;
+}
+
 /** POST /clinic/admin/opd/round/:id/publish. Every step is an upsert or a diff: pressing again after a failure finishes the job. */
 export async function publishRound(db: Db, id: string, body: ClinicRoundPublishBody, actor: string, now: number): Promise<ClinicRoundPublishResult> {
   let r = await loadRound(db, id);
@@ -1495,6 +1540,8 @@ export async function publishRound(db: Db, id: string, body: ClinicRoundPublishB
   // 6. Days.
   const days = await writeDays(db, ctx, plan, null, rowByKey, actor, now);
   must(await db.from("clinic_opd_assignments").delete().eq("cohort_id", cohortId).eq("state", "draft"), null);
+  // 6b. Actual OPD sessions, one per scheduled (date, time of day). Idempotent: never duplicates.
+  await syncOpdSessions(db, cohortId, plan, timesOf(ctx.b.settings), actor);
   // 7. Case quota where there is none.
   const have = new Set(ctx.b.quotas.map((q) => q.user_id));
   const quotas = plan.people.filter((p) => !have.has(p.userId)).map((p) => ({ user_id: p.userId, cohort_id: cohortId, base: ctx.input.caseTarget, updated_by: actor, updated_at: iso(now) }));

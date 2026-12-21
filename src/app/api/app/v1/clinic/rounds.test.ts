@@ -371,10 +371,16 @@ describe("OPD rounds: make, preview, publish", () => {
     expect(mine.length).toBeGreaterThan(0);
     expect(mine.every((a) => a.round_id === roundId() && typeof a.team_id === "string")).toBe(true);
     expect(tables().clinic_case_quotas!.find((q) => q.user_id === STUDENT_ID)!.base).toBe(7);
+    // OPD sessions are made, one per scheduled (date, time of day), for this cohort only.
+    const opdSessions = () => (tables().clinic_sessions ?? []).filter((s) => s.kind === "opd_morning" || s.kind === "opd_evening");
+    expect(opdSessions().length).toBeGreaterThan(0);
+    expect(opdSessions().every((s) => (s.cohort_ids as string[]).includes(COHORT))).toBe(true);
+    expect(opdSessions().every((s) => (s.start_time as string) < (s.end_time as string))).toBe(true);
     const n = notices();
     const again = await publishR();
     expect(again.data).toMatchObject({ already: true, notified: 0 });
     expect(notices()).toBe(n);
+    expect(opdSessions().length).toBeGreaterThan(0);
     // The student's view.
     const view = await get(myRound, "/clinic/opd/round", T.student);
     expect(view.data.round.status).toBe("published");
