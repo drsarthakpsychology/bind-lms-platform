@@ -4,6 +4,8 @@ import { clinicDb } from "@/lib/clinic/db";
 import { opdPrefsCheck } from "@/lib/clinic/engine/prefs-refill";
 import { myOpdPlan } from "@/lib/clinic/engine/students";
 import { removeMyAwayStretch, saveMyAvailability, saveMyAwayStretch, tellAdminOpdProblem } from "../opd/actions";
+import { loadMyRound, saveRoundPref } from "./round-bridge";
+import { askFixedDay, loadMyTeam } from "./team-bridge";
 
 /**
  * The server rule (opdPrefsCheck) and, only when the student must fill their
@@ -28,5 +30,15 @@ async function mustFillForm(userId: string, role: string): Promise<{ a: ClinicOp
 export async function OpdMustFillGate({ userId, role }: { userId: string; role: string }) {
   const form = await mustFillForm(userId, role);
   if (!form) return null;
-  return <OpdMustFill a={form.a} missing={form.missing} save={saveMyAvailability} stretch={{ add: saveMyAwayStretch, remove: removeMyAwayStretch }} tellAdmin={tellAdminOpdProblem} />;
+  // The same further questions as the OPD page; either failing only leaves step 3 out.
+  const [round, team] = await Promise.all([loadMyRound().catch(() => null), loadMyTeam().catch(() => null)]);
+  return (
+    <OpdMustFill
+      a={form.a}
+      missing={form.missing}
+      round={round?.ok ? round.data : null}
+      team={team?.ok && team.data.ready ? team.data : null}
+      actions={{ save: saveMyAvailability, stretch: { add: saveMyAwayStretch, remove: removeMyAwayStretch }, savePref: saveRoundPref, askFixedDay, tellAdmin: tellAdminOpdProblem }}
+    />
+  );
 }

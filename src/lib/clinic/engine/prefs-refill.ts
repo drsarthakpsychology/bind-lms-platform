@@ -42,8 +42,7 @@ export function mustFillOf(profile: Profile | null, oldBatch: Shift | null | und
   if (profile && profile.status !== "active") return { mustFill: false, missing };
   // Nobody is asked before the admin sets the OPD start and end dates (owner, 21 Dec 2026).
   if (when.datesSet === false) return { mustFill: false, missing };
-  // After the admin's last day only the admin changes answers: no pop-up the student cannot save.
-  if (when.locked) return { mustFill: false, missing };
+  // The admin's last day locks filled answers only (owner, 21 Dec 2026): a student who never filled still gets the form.
   return { mustFill: true, missing };
 }
 

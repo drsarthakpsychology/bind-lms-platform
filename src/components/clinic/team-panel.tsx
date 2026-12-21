@@ -28,12 +28,13 @@ const REQ: Record<NonNullable<ClinicMyTeam["request"]>["status"], { text: string
   withdrawn: { text: "Withdrawn", tone: "quiet" },
 };
 
-export function TeamPanel({ data, actions }: { data: ClinicMyTeam & ClinicMyTeamRoundFields; actions: TeamActions }) {
+/** `askHere` false: the ask lives in the OPD form (step 3); the request, its status and Withdraw still show here. */
+export function TeamPanel({ data, actions, askHere = true }: { data: ClinicMyTeam & ClinicMyTeamRoundFields; actions: TeamActions; askHere?: boolean }) {
   if (!data.ready) return null;
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
       <MyTeam data={data} />
-      {data.batch && data.mode !== "round" ? <FixedDay data={data} actions={actions} /> : null}
+      {data.batch && data.mode !== "round" && (askHere || data.request) ? <FixedDay data={data} actions={actions} askHere={askHere} /> : null}
     </div>
   );
 }
@@ -67,7 +68,7 @@ function MyTeam({ data }: { data: ClinicMyTeam }) {
   );
 }
 
-function FixedDay({ data, actions }: { data: ClinicMyTeam; actions: TeamActions }) {
+function FixedDay({ data, actions, askHere }: { data: ClinicMyTeam; actions: TeamActions; askHere: boolean }) {
   const router = useRouter();
   const busy = React.useRef(false);
   const [open, setOpen] = React.useState(false);
@@ -114,12 +115,12 @@ function FixedDay({ data, actions }: { data: ClinicMyTeam; actions: TeamActions 
           ) : null}
         </div>
       ) : null}
-      {data.canRequest && !open ? (
+      {askHere && data.canRequest && !open ? (
         <button type="button" className={cn(quietButton, "sm:self-start")} onClick={() => setOpen(true)}>
           Ask to come on the same day every week
         </button>
       ) : null}
-      {data.canRequest && open ? (
+      {askHere && data.canRequest && open ? (
         <form
           className="flex min-w-0 flex-col gap-3"
           onSubmit={(e) => {
