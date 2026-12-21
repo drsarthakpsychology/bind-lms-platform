@@ -11,7 +11,7 @@ import { ListRow, Screen, SlotRows } from "@/admin/ui";
 import { Button, Field, RowsSkeleton, screenList, Section, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { addDays, BATCH_NAME, dateLabel, parseClock, todayIST } from "../logic";
-import { adminRoundCalls, ADMIN_STATUS_WORD, changeAsk, changeDecisionLine, closeLine, dayMonth, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadsLiveLine, roomLines, suggestLine, timePrefLabel, useChangeQueue, useRoundAdmin, useRoundPreview, type ChangeRow } from "../rounds";
+import { adminRoundCalls, ADMIN_STATUS_WORD, changeAsk, changeDecisionLine, closeLine, dayMonth, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadEstimateOf, leadsLiveLines, moreLeadsText, roomLines, suggestLine, timePrefLabel, useChangeQueue, useRoundAdmin, useRoundPreview, type ChangeRow } from "../rounds";
 import { WEEKDAY_SHORT } from "../teams";
 import { go } from "@/api/prefetch";
 import { useBoard } from "../plan-api";
@@ -486,17 +486,22 @@ function LeadsTab({ v, canWrite }: { v: W.ClinicRoundAdmin; canWrite: boolean })
   const { once, busy } = useOneAction();
   if (!live(r)) return canWrite ? <FromListStart v={v} /> : <Quiet>Nothing to pick yet. Leads are picked for each schedule.</Quiet>;
   const editable = canWrite && r!.status !== "publishing";
-  const liveLine = leadsLiveLine(v, leads);
-  const shown = v.people.filter((p) => !q.trim() || (p.name ?? "").toLowerCase().includes(q.trim().toLowerCase()) || (p.roll ?? "").toLowerCase().includes(q.trim().toLowerCase()));
+  const liveLines = leadsLiveLines(v, leads);
+  // Only students on the OPD list can lead (a lead off the list still shows, to untick).
+  const shown = v.people.filter((p) => (p.taking !== false || leads.includes(p.userId)) && (!q.trim() || (p.name ?? "").toLowerCase().includes(q.trim().toLowerCase()) || (p.roll ?? "").toLowerCase().includes(q.trim().toLowerCase())));
   const same = leads.length === r!.leadIds.length && leads.every((x) => r!.leadIds.includes(x));
   return (
     <View style={{ gap: space[4] }}>
       <T v="small" testID="lead-suggest">
         {suggestLine(v)}
       </T>
-      <T v="small" tone={liveLine.alert ? "alert" : "muted"} num testID="lead-live">
-        {liveLine.text}
-      </T>
+      <View style={{ gap: space[1] }} testID="lead-live">
+        {liveLines.map((l) => (
+          <T key={l.text} v="small" tone={l.alert ? "alert" : "muted"} num>
+            {l.text}
+          </T>
+        ))}
+      </View>
       <SearchBox value={q} onChange={setQ} placeholder="Find a student" label="Find a student" testID="lead-search" />
       {editable ? <Button label={`Save ${leads.length} ${leads.length === 1 ? "lead" : "leads"}`} disabled={same} busy={busy} needsServer onPress={() => once(() => adminRoundCalls.patch(r!.id, { action: "leads", leadIds: leads }), "Leads saved")} testID="lead-save" /> : null}
       {shown.length ? (
@@ -551,7 +556,9 @@ function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canW
   const round = r!;
   const moved = start !== round.startDate || end !== round.endDate;
   const room = preview?.made ? roomLines(preview.room, preview.stats, preview.visitsEach) : [];
-  const make = () => void once(() => adminRoundCalls.make(round.id, { startDate: start, endDate: end, weekdays: days.map(Number).sort((a, b) => a - b), seats: { morning: seatsM, evening: seatsE }, ...(changes.length || d.seatChanges?.length ? { seatChanges: changes } : {}), caseTarget: cases, casesPerVisit: perVisit, ...(v.liveTeams ? { keepTeams: keep } : {}) }), "Schedule made. Nothing is published yet.").then((x) => x && onMade());
+  // Too few leads for teams of 7: say so with the numbers; "Make anyway" lets some teams grow.
+  const short = leadEstimateOf(v, round.leadIds).over.map((o) => moreLeadsText(o, 7));
+  const make = (big = false) => void once(() => adminRoundCalls.make(round.id, { startDate: start, endDate: end, weekdays: days.map(Number).sort((a, b) => a - b), seats: { morning: seatsM, evening: seatsE }, ...(changes.length || d.seatChanges?.length ? { seatChanges: changes } : {}), caseTarget: cases, casesPerVisit: perVisit, ...(v.liveTeams ? { keepTeams: keep } : {}), ...(big ? { allowBigTeams: true } : {}) }), "Schedule made. Nothing is published yet.").then((x) => x && onMade());
   return (
     <View style={{ gap: space[4] }}>
       {round.open ? (
@@ -612,7 +619,17 @@ function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canW
           {x.text}
         </T>
       ))}
-      {canWrite ? <Button label="Make schedule" busy={busy} disabled={round.open || !days.length || end < start} needsServer onPress={make} testID="make-go" /> : null}
+      {short.length ? (
+        <Notice tone="warn" testID="make-short">
+          {short.map((t) => (
+            <T key={t} v="small">
+              {t}
+            </T>
+          ))}
+        </Notice>
+      ) : null}
+      {canWrite ? <Button label="Make schedule" busy={busy} disabled={round.open || !days.length || end < start} needsServer onPress={() => make()} testID="make-go" /> : null}
+      {canWrite && short.length ? <Button kind="quiet" label="Make anyway" busy={busy} disabled={round.open || !days.length || end < start} needsServer onPress={() => make(true)} testID="make-anyway" /> : null}
     </View>
   );
 }

@@ -2193,6 +2193,8 @@ export type ClinicRoundPerson = {
   /** form: answered; old: time of day from the earlier pick only; none: nothing. */
   source: "form" | "old" | "none";
   inSchedule: boolean;
+  /** On the OPD list (or the invite list) for this round: only these students are placed and counted. Absent on older servers (read as true). */
+  taking?: boolean;
   /** On the invite list (true for everyone when the list is off). */
   invited?: boolean;
   /** Saved and locked: the student cannot change it until "Let them change it". */
@@ -2287,6 +2289,8 @@ export type ClinicRoundMakeBody = {
   reroll?: boolean;
   /** With reroll: keep students moved by hand where they are. */
   keepHandMoves?: boolean;
+  /** "Make anyway": with too few leads, teams grow past the most per team, evenly. Kept on the round once sent; false turns it off. */
+  allowBigTeams?: boolean;
 };
 /**
  * Students per day for some dates only: from and to inclusive (one day: the

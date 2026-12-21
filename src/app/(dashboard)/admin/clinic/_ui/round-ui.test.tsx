@@ -11,7 +11,7 @@ import {
   countsLine,
   defaultTab,
   fairnessLines,
-  leadsLiveLine,
+  leadsLiveLines,
   publishAsk,
   publishedLine,
   remakeAsk,
@@ -102,8 +102,30 @@ describe("OPD schedule words", () => {
     expect(countsLine(a.counts)).toBe("Morning 24, Evening 13, Either 4, Not answered 25");
     expect(suggestLine(a)).toBe("So far 38 morning and 28 evening. Pick about 11 leads: 6 morning and 5 evening. That gives teams of 5 to 7.");
     const six = ["u0", "u1", "u2", "u3", "u4", "u5"];
-    expect(leadsLiveLine(a.people, [...six, "u100", "u101", "u102", "u103", "u104"])).toEqual({ text: "11 leads picked: 6 morning, 5 evening. About 6 in each team.", alert: false });
-    expect(leadsLiveLine(a.people, ["u0", "u1", "u2", "u3", "u4", "u100", "u101", "u102", "u103"])).toEqual({ text: "Morning needs 1 more lead. Teams would be over 7.", alert: true });
+    expect(leadsLiveLines(a.people, [...six, "u100", "u101", "u102", "u103", "u104"])).toEqual([
+      { text: "Morning 6 leads for 38 students, Evening 5 leads for 28 students.", alert: false },
+      { text: "11 teams of about 6.", alert: false },
+    ]);
+    expect(leadsLiveLines(a.people, ["u0", "u1", "u2", "u3", "u4", "u100", "u101", "u102", "u103"])).toEqual([
+      { text: "Morning 5 leads for 38 students, Evening 4 leads for 28 students.", alert: false },
+      { text: "Morning: 38 students, 5 leads. Teams of 7 at most need 6 morning leads. Pick 1 more morning lead, or make anyway and some teams get 8.", alert: true },
+    ]);
+  });
+
+  it("the lead check counts only students on the OPD list, and says when answers are missing", () => {
+    // Owner, 21 Dec 2026: 10 leads picked, yet "add one more". Students off the OPD list were counted.
+    const onList = [...Array.from({ length: 13 }, (_, i) => person(i, "morning")), person(13, "evening"), person(14, "evening"), person(15, "either"), ...Array.from({ length: 49 }, (_, i) => person(200 + i, null, false))];
+    const offList = Array.from({ length: 4 }, (_, i) => ({ ...person(300 + i, "morning"), taking: false }));
+    const people = [...onList.map((p) => ({ ...p, taking: true })), ...offList];
+    const leads = ["u0", "u1", "u2", "u3", "u200", "u201", "u202", "u203", "u204", "u205"];
+    const lines = leadsLiveLines(people, leads);
+    expect(lines.some((l) => l.alert)).toBe(false);
+    expect(lines[0]!.text).toMatch(/^Morning \d+ leads for \d+ students, Evening \d+ leads? for \d+ students\.$/);
+    const nums = [...lines[0]!.text.matchAll(/(\d+) leads? for (\d+) students/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    expect(nums.reduce((n, [l]) => n + l!, 0)).toBe(10);
+    expect(nums.reduce((n, [, s]) => n + s!, 0)).toBe(65);
+    expect(lines.at(-1)!.text).toBe("49 have not answered yet, so these numbers will change.");
+    for (const l of lines) expect(l.text).not.toMatch(DASH);
   });
 
   it("room, fairness and publish lines", () => {
@@ -193,7 +215,7 @@ describe("OPD schedule screens", () => {
     const { unmount } = render(<RoundLeads data={admin()} patch={patch} canWrite />);
     expect(screen.getByText(/Pick about 11 leads/)).toBeTruthy();
     fireEvent.click(screen.getAllByRole("checkbox")[0]!);
-    expect(screen.getByText("Morning needs 5 more leads. Teams would be over 7.")).toBeTruthy();
+    expect(screen.getByText("Morning: 38 students, 1 lead. Teams of 7 at most need 6 morning leads. Pick 5 more morning leads, or make anyway and some teams get 66.")).toBeTruthy();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Save leads" }));
     });

@@ -174,6 +174,7 @@ export function readRoundAdmin(v: unknown): W.ClinicRoundAdmin {
         lead: bool(p.lead),
         source: SOURCES.includes(p.source as "form") ? (p.source as "form" | "old" | "none") : "none",
         inSchedule: bool(p.inSchedule),
+        ...("taking" in p ? { taking: bool(p.taking, true) } : {}),
         ...("invited" in p ? { invited: bool(p.invited, true) } : {}),
         ...("locked" in p ? { locked: bool(p.locked) } : {}),
         ...("email" in p ? { email: strOr(p.email) } : {}),
@@ -450,36 +451,154 @@ export function suggestLine(a: Pick<W.ClinicRoundAdmin, "counts" | "leads">, rul
   return `So far ${sofar}. Pick about ${plural(s.total, "lead", "leads")}: ${s.morning} morning and ${s.evening} evening. That gives teams of ${rule.min} to ${rule.max}.`;
 }
 
+/* Lead check: the same steps as the server's scheduler (src/lib/clinic/round-plan.ts leadEstimate, leadCheckLines). Keep the two in step. */
+
+const cmpStr = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+const otherSide = (b: W.ClinicBatch): W.ClinicBatch => (b === "morning" ? "evening" : "morning");
+
+/** The lead check before Make, per time of day. */
+export type LeadEstimate = {
+  sides: Record<W.ClinicBatch, { students: number; leads: number }>;
+  /** Students with no answer yet (placed where there is room, so the numbers will change). */
+  unanswered: number;
+  /** Students who asked for this time of day but go to the other because it is full. */
+  moved: Record<W.ClinicBatch, number>;
+  /** Times of day with teams over `max`: how many more leads, and the biggest team if made anyway. */
+  over: { batch: W.ClinicBatch; students: number; leads: number; more: number; biggest: number }[];
+};
+
 /**
- * The live line under the lead ticks: how many picked on each side and about
- * how many in each team, or which side needs more leads (alert).
+ * What Make will do with these leads, in numbers: the same steps as
+ * `makeSchedule` step 1 (leads who said either go where there are more
+ * students per lead, students who said either or nothing are spread by lead,
+ * a full time of day sends students to the other one). Only students on the
+ * OPD list should be passed in.
  */
-export function leadsLiveLine(a: Pick<W.ClinicRoundAdmin, "counts" | "people">, leadIds: string[], max = 7): { text: string; alert: boolean } {
-  const c = a.counts;
-  const known = c.morning + c.evening;
-  const rest = c.either + c.none;
-  const mShare = known ? c.morning / known : 0.5;
-  const n = { morning: c.morning + rest * mShare, evening: c.evening + rest * (1 - mShare) };
-  const by = new Map(a.people.map((p) => [p.userId, p.timePref]));
+export function leadEstimate(people: readonly { userId: string; timePref: "morning" | "evening" | "either" | null; answered?: boolean }[], leadIds: readonly string[], max: number): LeadEstimate {
+  const limit = Math.max(1, Math.floor(max));
+  const byId = new Map(people.map((p) => [p.userId, p]));
+  const leads = [...new Set(leadIds)].filter((u) => byId.has(u)).sort(cmpStr);
+  const leadSet = new Set(leads);
+  const fixed = (u: string): W.ClinicBatch | null => {
+    const t = byId.get(u)?.timePref;
+    return t === "morning" || t === "evening" ? t : null;
+  };
   const L = { morning: 0, evening: 0 };
-  let either = 0;
-  for (const id of leadIds) {
-    const t = by.get(id);
-    if (t === "morning" || t === "evening") L[t]++;
-    else either++;
+  const N = { morning: 0, evening: 0 };
+  const asked = { morning: 0, evening: 0 };
+  const flexLeads: string[] = [];
+  for (const l of leads) {
+    const b = fixed(l);
+    if (!b) flexLeads.push(l);
+    else {
+      L[b]++;
+      N[b]++;
+    }
   }
-  // A lead who said either goes to the side with more students per lead.
-  for (; either > 0; either--) {
-    const side = n.morning / Math.max(1, L.morning) >= n.evening / Math.max(1, L.evening) ? "morning" : "evening";
-    L[side]++;
+  const demand = { morning: 0, evening: 0 };
+  let flexStudents = 0;
+  for (const p of byId.values()) {
+    if (leadSet.has(p.userId)) continue;
+    const b = fixed(p.userId);
+    if (b) {
+      demand[b]++;
+      asked[b]++;
+    } else flexStudents++;
   }
+  const load = (b: W.ClinicBatch) => (L[b] === 0 ? (demand[b] + N[b] > 0 ? Infinity : -1) : (demand[b] + N[b]) / L[b]);
+  for (let i = 0; i < flexLeads.length; i++) {
+    const b: W.ClinicBatch = load("evening") > load("morning") || (load("evening") === load("morning") && L.evening < L.morning) ? "evening" : "morning";
+    L[b]++;
+    N[b]++;
+  }
+  N.morning += demand.morning;
+  N.evening += demand.evening;
+  const flexOn = { morning: 0, evening: 0 };
+  for (let i = 0; i < flexStudents; i++) {
+    const ratio = (b: W.ClinicBatch) => (L[b] > 0 ? (N[b] + 1) / L[b] : Infinity);
+    const b: W.ClinicBatch = ratio("evening") < ratio("morning") || (ratio("evening") === ratio("morning") && N.evening < N.morning) ? "evening" : "morning";
+    N[b]++;
+    flexOn[b]++;
+  }
+  const moved = { morning: 0, evening: 0 };
   for (const b of BATCHES) {
-    const need = Math.ceil(n[b] / max) - L[b];
-    if (n[b] > 0 && need > 0) return { text: `${cap(b)} needs ${plural(need, "more lead", "more leads")}. Teams would be over ${max}.`, alert: true };
+    const o = otherSide(b);
+    while (N[b] > limit * L[b] && N[o] < limit * L[o]) {
+      if (flexOn[b] > 0) flexOn[b]--;
+      else if (asked[b] > 0) {
+        asked[b]--;
+        moved[b]++;
+      } else break;
+      N[b]--;
+      N[o]++;
+      flexOn[o]++;
+    }
   }
-  const total = L.morning + L.evening;
-  const about = total ? Math.round((n.morning + n.evening) / total) : 0;
-  return { text: `${plural(total, "lead", "leads")} picked: ${L.morning} morning, ${L.evening} evening. About ${about} in each team.`, alert: false };
+  // Made anyway: a time of day with no lead joins the other one, then teams even out across both (as makeSchedule does).
+  const big = { ...N };
+  for (const b of BATCHES) if (L[b] === 0 && L[otherSide(b)] > 0) {
+    big[otherSide(b)] += big[b];
+    big[b] = 0;
+  }
+  for (let guard = 0; guard < 10000 && L.morning && L.evening; guard++) {
+    const per = (b: W.ClinicBatch, add = 0) => Math.ceil((big[b] + add) / L[b]);
+    const b: W.ClinicBatch = per("morning") >= per("evening") ? "morning" : "evening";
+    if (per(b) <= limit || per(otherSide(b), 1) >= per(b)) break;
+    big[b]--;
+    big[otherSide(b)]++;
+  }
+  const biggest = Math.max(...BATCHES.map((b) => (L[b] ? Math.ceil(big[b] / L[b]) : 0)));
+  const over: LeadEstimate["over"] = [];
+  for (const b of BATCHES) if (N[b] > limit * L[b]) over.push({ batch: b, students: N[b], leads: L[b], more: Math.ceil(N[b] / limit) - L[b], biggest });
+  const unanswered = people.filter((p) => p.answered === false || (p.answered === undefined && !p.timePref)).length;
+  return { sides: { morning: { students: N.morning, leads: L.morning }, evening: { students: N.evening, leads: L.evening } }, unanswered, moved, over };
+}
+
+const sideCap = (b: W.ClinicBatch) => (b === "morning" ? "Morning" : "Evening");
+
+/** "Morning: 43 students, 6 leads. Teams of 7 at most need 7 morning leads. Pick 1 more morning lead, or make anyway and some teams get 8." */
+export function moreLeadsText(o: { batch: W.ClinicBatch; students: number; leads: number; more: number; biggest: number }, max: number): string {
+  const b = o.batch;
+  const head = `${sideCap(b)}: ${plural(o.students, "student", "students")}, ${o.leads ? plural(o.leads, "lead", "leads") : "no lead"}. Teams of ${max} at most need ${plural(o.leads + o.more, `${b} lead`, `${b} leads`)}.`;
+  const anyway = !o.leads ? `make anyway and they join the ${otherSide(b)} teams` : o.biggest > max ? `make anyway and some teams get ${o.biggest}` : "make anyway and some teams get bigger";
+  const more = o.leads ? "more " : "";
+  return `${head} Pick ${plural(o.more, `${more}${b} lead`, `${more}${b} leads`)}, or ${anyway}.`;
+}
+
+/**
+ * The lines under the lead ticks, from `leadEstimate`: students and leads per
+ * time of day, what is short (with the numbers), who moves to the other time
+ * of day, and how many have not answered.
+ */
+export function leadCheckLines(e: LeadEstimate, max: number): { text: string; alert: boolean }[] {
+  const out: { text: string; alert: boolean }[] = [];
+  const s = e.sides;
+  const total = s.morning.leads + s.evening.leads;
+  const students = s.morning.students + s.evening.students;
+  if (!total) out.push({ text: `No leads picked yet. ${plural(students, "student is", "students are")} on the OPD list. Each team is built around one lead.`, alert: false });
+  else {
+    const part = (b: W.ClinicBatch) => `${sideCap(b)} ${plural(s[b].leads, "lead", "leads")} for ${plural(s[b].students, "student", "students")}`;
+    const shown = BATCHES.filter((b) => s[b].leads || s[b].students);
+    out.push({ text: `${shown.map(part).join(", ")}.`, alert: false });
+    if (e.over.length) for (const o of e.over) out.push({ text: moreLeadsText(o, max), alert: true });
+    else out.push({ text: `${plural(total, "team", "teams")} of about ${Math.round(students / total)}.`, alert: false });
+    for (const b of BATCHES) {
+      const n = e.moved[b];
+      if (n) out.push({ text: `${plural(n, "student", "students")} who asked for ${b} will get ${otherSide(b)}, because ${b} teams are full. Pick another ${b} lead to keep them in the ${b}.`, alert: false });
+    }
+  }
+  if (e.unanswered) out.push({ text: `${e.unanswered} ${e.unanswered === 1 ? "has" : "have"} not answered yet, so these numbers will change.`, alert: false });
+  return out;
+}
+
+/** The lines under the lead ticks, over students on the OPD list only (older servers send no `taking`: everyone counts). */
+export function leadsLiveLines(a: Pick<W.ClinicRoundAdmin, "people">, leadIds: readonly string[], max = 7): { text: string; alert: boolean }[] {
+  return leadCheckLines(leadEstimate(a.people.filter((p) => p.taking !== false), leadIds, max), max);
+}
+
+/** What Make will do with these leads, over students on the OPD list only. */
+export function leadEstimateOf(a: Pick<W.ClinicRoundAdmin, "people">, leadIds: readonly string[], max = 7): LeadEstimate {
+  return leadEstimate(a.people.filter((p) => p.taking !== false), leadIds, max);
 }
 
 /** Each time of day: enough OPD days for its teams, or how short it is and the three ways to fix it. */

@@ -283,7 +283,7 @@ describe("time of day", () => {
   it("asks for more leads when both sides are full", () => {
     const students = Array.from({ length: 16 }, (_, i) => student(i));
     const r = makeSchedule({ seed: 1, students, leadIds: [id(0), id(1)], days: window(), caseTarget: 7, casesPerVisit: 2, rule: RULE, usedNames: [] });
-    expect(r).toEqual({ ok: false, reason: "more_leads", batch: "morning", more: 1 });
+    expect(r).toEqual({ ok: false, reason: "more_leads", batch: "morning", more: 1, students: 16, leads: 2, biggest: 8 });
   });
 
   it("refuses with no students, no days, or a lead who is not a student", () => {

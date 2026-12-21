@@ -6,7 +6,7 @@ import type { ClinicRoundAdmin } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Notice, btn, control } from "../../_v2/kit";
 import { Msg, useAct, type PrefsActions } from "./round";
-import { TIME_WORD, leadsLiveLine, suggestLine } from "./round-logic";
+import { TIME_WORD, leadsLiveLines, suggestLine } from "./round-logic";
 
 /**
  * OPD schedule, step 2 (admin): pick the leads, while answers are open or
@@ -20,18 +20,24 @@ export function RoundLeads({ data, patch, canWrite }: { data: ClinicRoundAdmin; 
   const { pending, msg, act } = useAct();
   if (!r || r.status === "cancelled") return null;
   if (r.status === "published" || r.status === "publishing") return <Empty>The schedule is published. Change a lead in the Published tab.</Empty>;
-  const live = leadsLiveLine(data.people, leads);
+  const live = leadsLiveLines(data.people, leads);
   const saved = [...(r.leadIds ?? [])].sort().join() === [...leads].sort().join();
   const needle = q.trim().toLowerCase();
-  const shown = needle ? data.people.filter((p) => `${p.name ?? ""} ${p.roll ?? ""}`.toLowerCase().includes(needle)) : data.people;
+  // Only students on the OPD list can lead (a lead off the list is still shown, to untick).
+  const pickable = data.people.filter((p) => p.taking !== false || leads.includes(p.userId));
+  const shown = needle ? pickable.filter((p) => `${p.name ?? ""} ${p.roll ?? ""}`.toLowerCase().includes(needle)) : pickable;
   const leadPeople = data.people.filter((p) => leads.includes(p.userId));
 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-5)]">
       <p className="max-w-[75ch] type-small">{suggestLine(data)}</p>
-      <p role="status" className={cn("type-small font-semibold type-num", live.alert ? "text-status-alert-fg" : undefined)}>
-        {live.text}
-      </p>
+      <div role="status" className="flex min-w-0 flex-col gap-1">
+        {live.map((l) => (
+          <p key={l.text} className={cn("max-w-[75ch] type-small type-num [overflow-wrap:anywhere]", l.alert ? "font-semibold text-status-alert-fg" : undefined)}>
+            {l.text}
+          </p>
+        ))}
+      </div>
       {canWrite ? (
         <Block title="Pick leads" count={leads.length}>
           <input type="search" aria-label="Find a student" placeholder="Find a student" value={q} onChange={(e) => setQ(e.target.value)} className={cn(control, "w-full sm:w-72")} />

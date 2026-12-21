@@ -288,9 +288,14 @@ describe("OPD rounds: make, preview, publish", () => {
     await leads([STUDENT_ID]);
     const short = await makeR();
     expect(short.status).toBe(409);
-    expect(short.error!.message).toMatch(/^(Morning|Evening) needs 1 more lead\. Teams would be over 7\.$/);
+    expect(short.error!.message).toMatch(/^(Morning|Evening): \d+ students, 1 lead\. Teams of 7 at most need 2 (morning|evening) leads\. Pick 1 more (morning|evening) lead, or make anyway and some teams get \d+\.$/);
+    // Make anyway: one bigger team instead of a stop.
+    const big = await makeR({ allowBigTeams: true });
+    expect(big.status).toBe(200);
+    expect(big.data.teams).toHaveLength(1);
+    expect(big.data.teams[0].members.length).toBeGreaterThan(7);
     await leads([STUDENT_ID, sid(7)]);
-    const r = await makeR();
+    const r = await makeR({ allowBigTeams: false });
     expect(r.status).toBe(200);
     expect(r.data).toMatchObject({ made: true, status: "draft", visitsEach: 4 });
     expect(r.data.teams).toHaveLength(2);

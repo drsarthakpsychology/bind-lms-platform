@@ -1,5 +1,6 @@
 import { dayMonth, teamWord } from "@/components/clinic/round-format";
 import type { ClinicBatch, ClinicPlanReason, ClinicPlanStats, ClinicRoundAdmin, ClinicRoundPreview, ClinicRoundPublishResult, ClinicTimePref } from "@/lib/app-api/contract";
+import { leadCheckLines, leadEstimate, type LeadEstimate } from "@/lib/clinic/round-plan";
 import { TEAM_RULE } from "@/lib/clinic/team-plan";
 import { addDays, weekday } from "@/lib/clinic/time";
 
@@ -48,19 +49,22 @@ export function countsLine(c: ClinicRoundAdmin["counts"]): string {
 
 export const TIME_WORD: Record<ClinicTimePref, string> = { morning: "Morning", evening: "Evening", either: "Either" };
 
-/** Students per time of day for the lead estimate: morning and evening as said (or picked earlier), the rest split in proportion. */
-export function sideCounts(people: readonly Pick<ClinicRoundAdmin["people"][number], "timePref">[]): Record<ClinicBatch, number> & { rest: number; morningSaid: number; eveningSaid: number } {
+type LeadPerson = Pick<ClinicRoundAdmin["people"][number], "userId" | "timePref" | "answered" | "taking">;
+
+/** Only students on the OPD list (or invite list) count; older servers send no `taking`, so everyone counts. */
+export const takingPeople = <P extends Pick<ClinicRoundAdmin["people"][number], "taking">>(people: readonly P[]): P[] => people.filter((p) => p.taking !== false);
+
+/** Students per time of day said so far (on the list only): morning, evening, and the rest (either or not answered). */
+export function sideCounts(people: readonly Pick<ClinicRoundAdmin["people"][number], "timePref" | "taking">[]): { rest: number; morningSaid: number; eveningSaid: number } {
   let m = 0;
   let e = 0;
   let rest = 0;
-  for (const p of people) {
+  for (const p of takingPeople(people)) {
     if (p.timePref === "morning") m++;
     else if (p.timePref === "evening") e++;
     else rest++;
   }
-  const said = m + e;
-  const mShare = said ? Math.round((rest * m) / said) : Math.ceil(rest / 2);
-  return { morning: m + mShare, evening: e + (rest - mShare), rest, morningSaid: m, eveningSaid: e };
+  return { rest, morningSaid: m, eveningSaid: e };
 }
 
 /** "So far 38 morning and 28 evening. Pick about 11 leads: 6 morning and 5 evening. That gives teams of 5 to 7." */
@@ -71,40 +75,14 @@ export function suggestLine(a: Pick<ClinicRoundAdmin, "people" | "leads">): stri
   return `${head} Pick about ${plural(g.total, "lead", "leads")}: ${g.morning} morning and ${g.evening} evening. That gives teams of ${TEAM_RULE.min} to ${TEAM_RULE.max}.`;
 }
 
-/** Leads by time of day: leads who said either (or nothing) go one at a time to the side with more students per lead. */
-export function leadSides(people: readonly Pick<ClinicRoundAdmin["people"][number], "userId" | "timePref">[], leadIds: readonly string[]): Record<ClinicBatch, number> {
-  const n = sideCounts(people);
-  const set = new Set(leadIds);
-  const out = { morning: 0, evening: 0 };
-  let flex = 0;
-  for (const p of people) {
-    if (!set.has(p.userId)) continue;
-    if (p.timePref === "morning" || p.timePref === "evening") out[p.timePref]++;
-    else flex++;
-  }
-  for (; flex > 0; flex--) {
-    const perM = out.morning ? n.morning / out.morning : Infinity;
-    const perE = out.evening ? n.evening / out.evening : Infinity;
-    if (perM >= perE) out.morning++;
-    else out.evening++;
-  }
-  return out;
+/** What Make will do with these leads (same steps as the scheduler), over students on the list only. */
+export function leadEstimateOf(people: readonly LeadPerson[], leadIds: readonly string[]): LeadEstimate {
+  return leadEstimate(takingPeople(people), leadIds, TEAM_RULE.max);
 }
 
-/** The live line under the lead ticks: "11 leads picked: 6 morning, 5 evening. About 6 in each team." or what is missing. */
-export function leadsLiveLine(people: readonly Pick<ClinicRoundAdmin["people"][number], "userId" | "timePref">[], leadIds: readonly string[]): { text: string; alert: boolean } {
-  const n = sideCounts(people);
-  const l = leadSides(people, leadIds);
-  for (const b of ["morning", "evening"] as const) {
-    if (n[b] > 0 && n[b] > TEAM_RULE.max * l[b]) {
-      const more = Math.ceil(n[b] / TEAM_RULE.max) - l[b];
-      return { text: `${b === "morning" ? "Morning" : "Evening"} needs ${plural(more, "more lead", "more leads")}. Teams would be over ${TEAM_RULE.max}.`, alert: true };
-    }
-  }
-  const total = l.morning + l.evening;
-  if (!total) return { text: "No leads picked yet.", alert: false };
-  const about = Math.round((n.morning + n.evening) / total);
-  return { text: `${plural(total, "lead", "leads")} picked: ${l.morning} morning, ${l.evening} evening. About ${about} in each team.`, alert: false };
+/** The lines under the lead ticks: "Morning 6 leads for 43 students, Evening 4 leads for 22 students.", what is short, and how many have not answered. */
+export function leadsLiveLines(people: readonly LeadPerson[], leadIds: readonly string[]): { text: string; alert: boolean }[] {
+  return leadCheckLines(leadEstimateOf(people, leadIds), TEAM_RULE.max);
 }
 
 /** OPD dates from `from` (or today, if later) to `to` on the given weekdays (holidays not known here). */
