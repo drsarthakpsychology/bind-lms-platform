@@ -161,8 +161,8 @@ describe("clinic polish", () => {
     await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
     const rowsBefore = screen.queryAllByTestId(/^req-[^-]+$/).length;
     await fireEvent.press(screen.getByTestId("leave-ask"));
-    await wf(() => expect(screen.getAllByTestId(/^leave-pick-/).length).toBeGreaterThan(0));
-    await fireEvent.press(screen.getAllByTestId(/^leave-pick-/)[0]!);
+    await wf(() => expect(screen.getAllByTestId(/^leave-cal-\d{4}-\d{2}-\d{2}$/).length).toBeGreaterThan(0));
+    await fireEvent.press(screen.getAllByTestId(/^leave-cal-\d{4}-\d{2}-\d{2}$/)[0]!);
     await fireEvent.changeText(screen.getByTestId("leave-reason"), "Family function");
     await act(async () => {
       fireEvent.press(screen.getByTestId("leave-send"));

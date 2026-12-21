@@ -1,13 +1,15 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
+import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { useReducedMotion } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 
 import { T } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { Press, presets, Swap } from "@/motion";
 import { space, useTheme } from "@/theme";
-import { addSpan, awayDates, awayItems, AWAY_WORDS, bandAt, calMonths, countWords, removeMark, spanAt, spanWords, toggleDay, type AwayDraft, type AwayMode } from "./away-cal";
+import { addSpan, awayDates, awayItems, AWAY_WORDS, bandAt, calMonths, countWords, removeMark, spanAt, spanWords, toggleDay, type AwayDraft, type AwayItem, type AwayMode, type CalWords } from "./away-cal";
 
 /**
  * Dates you cannot come: the one calendar students mark days away on.
@@ -23,6 +25,12 @@ import { addSpan, awayDates, awayItems, AWAY_WORDS, bandAt, calMonths, countWord
  * `limit`: the most OPD days that can be marked in all (a stretch counts each
  * OPD day in it); a change past it is refused with a plain line.
  *
+ * Reused for Ask for leave: `words` swaps the help lines, `summary` replaces
+ * the count line, `itemNote` adds a small line under each picked day or stretch.
+ *
+ * One month at a time: arrows, or a sideways swipe on the days, move between
+ * months (never a long list of months to scroll).
+ *
  * Motion: Press feedback on every day (select haptic), the band and marks fade
  * in on the state curve (180ms), months swap sideways with `Swap`. Reduce
  * Motion: everything lands in place.
@@ -35,7 +43,7 @@ const DOT = 40;
 let keyN = 0;
 const newKey = () => `new:${Date.now().toString(36)}${(keyN++).toString(36)}`;
 
-export function AwayCalendar({ open, value, onChange, today, limit, onLimit, disabled, testID = "away-cal" }: { open: string[]; value: AwayDraft; onChange: (next: AwayDraft) => void; today: string; limit?: number; onLimit?: () => void; disabled?: boolean; testID?: string }) {
+export function AwayCalendar({ open, value, onChange, today, limit, onLimit, disabled, words = AWAY_WORDS, summary, itemNote, testID = "away-cal" }: { open: string[]; value: AwayDraft; onChange: (next: AwayDraft) => void; today: string; limit?: number; onLimit?: () => void; disabled?: boolean; words?: CalWords; summary?: React.ReactNode; itemNote?: (item: AwayItem) => string | null; testID?: string }) {
   const c = useTheme();
   const reduce = useReducedMotion();
   const can = React.useMemo(() => new Set(open), [open]);
@@ -64,7 +72,7 @@ export function AwayCalendar({ open, value, onChange, today, limit, onLimit, dis
   const tap = (d: string) => {
     if (mode === "day") {
       const r = toggleDay(value, d);
-      if (r.inSpan) return setNote(AWAY_WORDS.inSpan(spanWords(r.inSpan.from, r.inSpan.to)));
+      if (r.inSpan) return setNote(words.inSpan(spanWords(r.inSpan.from, r.inSpan.to)));
       commit(r.draft);
       return;
     }
@@ -85,18 +93,32 @@ export function AwayCalendar({ open, value, onChange, today, limit, onLimit, dis
     setFirst(null);
     setNote(null);
   };
-  const go = (step: -1 | 1) => setPage({ i: Math.max(0, Math.min(months.length - 1, mi + step)), dir: step });
+  const go = (step: -1 | 1) => setPage((p) => {
+    const at = Math.min(p.i, Math.max(0, months.length - 1));
+    return { i: Math.max(0, Math.min(months.length - 1, at + step)), dir: step };
+  });
+  // A sideways swipe on the days moves a month (left: next, right: previous); taps and up-down scrolls pass through.
+  const swipe = usePanGesture({
+    enabled: months.length > 1,
+    activeOffsetX: [-20, 20],
+    failOffsetY: [-12, 12],
+    onDeactivate: (e) => {
+      "worklet";
+      if (Math.abs(e.translationX) < 40 && Math.abs(e.velocityX) < 400) return;
+      scheduleOnRN(go, e.translationX < 0 ? 1 : -1);
+    },
+  });
 
   if (!month) {
     return (
       <T v="small" tone="muted" testID={`${testID}-none`}>
-        {AWAY_WORDS.none}
+        {words.none}
       </T>
     );
   }
   const items = awayItems(value).filter((it) => it.span || can.has(it.from));
   const count = awayDates(value, open).length;
-  const help = mode === "span" ? (first ? AWAY_WORDS.spanLast : AWAY_WORDS.spanFirst) : AWAY_WORDS.help;
+  const help = mode === "span" ? (first ? words.spanLast : words.spanFirst) : words.help;
 
   return (
     <View style={{ gap: space[3] }} testID={testID}>
@@ -143,8 +165,10 @@ export function AwayCalendar({ open, value, onChange, today, limit, onLimit, dis
         ))}
       </View>
 
+      <GestureDetector gesture={swipe}>
+      <View collapsable={false}>
       <Swap k={month.key} dir={page.dir}>
-        <View>
+        <View testID={`${testID}-days`}>
           {month.weeks.map((w, wi) => (
             <View key={wi} style={{ flexDirection: "row" }}>
               {w.map((d, col) => {
@@ -211,7 +235,7 @@ export function AwayCalendar({ open, value, onChange, today, limit, onLimit, dis
                     key={d}
                     testID={`${testID}-${d}`}
                     accessibilityRole="checkbox"
-                    accessibilityLabel={`${spanWords(d, d)}${isToday ? `, ${AWAY_WORDS.today}` : ""}, ${marked ? "away" : "can come"}`}
+                    accessibilityLabel={`${spanWords(d, d)}${isToday ? `, ${AWAY_WORDS.today}` : ""}, ${marked ? words.marked : words.unmarked}`}
                     accessibilityState={{ checked: marked, disabled: !tappable }}
                     disabled={!tappable}
                     feel="select"
@@ -228,6 +252,8 @@ export function AwayCalendar({ open, value, onChange, today, limit, onLimit, dis
           ))}
         </View>
       </Swap>
+      </View>
+      </GestureDetector>
 
       {note ? (
         <T v="small" tone="alert" accessibilityRole="alert" testID={`${testID}-note`}>
@@ -235,9 +261,13 @@ export function AwayCalendar({ open, value, onChange, today, limit, onLimit, dis
         </T>
       ) : null}
 
-      <T v="bodyStrong" num testID={`${testID}-count`}>
-        {countWords(count)}
-      </T>
+      {summary === undefined ? (
+        <T v="bodyStrong" num testID={`${testID}-count`}>
+          {countWords(count)}
+        </T>
+      ) : (
+        summary
+      )}
       {items.length ? (
         <View style={{ gap: space[1] }} testID={`${testID}-list`}>
           {items.map((it) => (
@@ -246,6 +276,11 @@ export function AwayCalendar({ open, value, onChange, today, limit, onLimit, dis
                 <T v="body" num>
                   {it.words}
                 </T>
+                {itemNote?.(it) ? (
+                  <T v="small" tone="muted" num testID={`${testID}-item-${it.key}-note`}>
+                    {itemNote(it)}
+                  </T>
+                ) : null}
                 {it.status === "pending" || it.status === "declined" ? (
                   <T v="small" tone={it.status === "declined" ? "alert" : "muted"} testID={`${testID}-item-${it.key}-state`}>
                     {it.status === "declined" ? AWAY_WORDS.declined : AWAY_WORDS.pending}

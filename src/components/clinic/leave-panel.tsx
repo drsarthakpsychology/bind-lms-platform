@@ -8,9 +8,12 @@ import type { ClinicOpdAwayRange, ClinicOpdAwayRangeBody } from "@/lib/app-api/c
 import type { ClinicEarlyLeaveBody, ClinicLeaveBody, ClinicLeaveRequest, ClinicMyLeave, ClinicMyLeaveDaysOff, ClinicMyLeaveDaysOffFields, ClinicMySession } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { SuccessMark } from "@/components/ds/motion";
-import { KIND_LABEL, LEAVE_STATUS_LABEL, clock, dayShort, leaves, timeRange } from "./format";
+import { KIND_LABEL, LEAVE_STATUS_LABEL, clock, dayShort, timeRange } from "./format";
 import type { Res } from "./result";
 import { StatusText } from "./sessions";
+import { AwayCalendar, SAVE_BAR } from "./away-calendar";
+import { LEAVE_WORDS, leaveCountLine, leaveItemNote, leaveOpenDays, leaveOverLine, leavePickedIds, type AwayDraft } from "./away-cal";
+import { localDate } from "@/lib/clinic/time";
 
 /**
  * Leave: how many are left, ask for one or more sessions off or for days off
@@ -35,13 +38,6 @@ export const LEAVE_REASON_MAX = 500;
 /** Sessions a student can ask leave for: upcoming, required, not cancelled, not already on leave. */
 export function leaveable(sessions: ClinicMySession[]): ClinicMySession[] {
   return sessions.filter((s) => s.required && s.status !== "cancelled" && s.my.status === "upcoming" && !s.my.leaveId);
-}
-
-/** The note under the picker: how this request sits against the leaves left. */
-export function overLimitLine(picked: number, left: number): string | null {
-  if (!picked) return null;
-  if (picked <= left) return `Uses ${leaves(picked)}. ${leaves(left - picked)} left after this.`;
-  return left > 0 ? `You have ${leaves(left)} left. This asks for ${picked}, so it goes over the limit and the admin decides.` : "No leaves left. You can still ask; the admin decides.";
 }
 
 const STATUS_TONE = { pending: "warn", approved: "ok", rejected: "alert", cancelled: "quiet" } as const;
@@ -84,6 +80,7 @@ export function LeavePanel({ data, upcoming, actions, ended }: { data: ClinicMyL
   const router = useRouter();
   const b = data.balance;
   const daysOff = actions.daysOff && data.daysOff ? { info: data.daysOff, act: actions.daysOff } : null;
+  const [today] = React.useState(() => data.daysOff?.today ?? localDate(Date.now()));
   const [what, setWhat] = React.useState<"sessions" | "days">("sessions");
   // Changes the server has confirmed, kept until the refreshed rows arrive (then the server's rows are the truth).
   const [confirmed, setConfirmed] = React.useState<LeaveChange[]>([]);
@@ -122,7 +119,49 @@ export function LeavePanel({ data, upcoming, actions, ended }: { data: ClinicMyL
 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
-      <div className="flex min-w-0 flex-col gap-3">
+      {ended ? (
+        <p data-batch-ended className="type-small text-muted-foreground">
+          {ended}
+        </p>
+      ) : (
+      <>
+      <section aria-labelledby="ask-leave" className="flex min-w-0 flex-col gap-3">
+        <h2 id="ask-leave" className="type-h3">
+          Ask for leave
+        </h2>
+        {daysOff ? (
+          <div role="radiogroup" aria-label="What you need" className="flex min-w-0 flex-wrap gap-2">
+            {(
+              [
+                ["sessions", "Leave"],
+                ["days", "Days off OPD"],
+              ] as const
+            ).map(([id, label]) => (
+              <button key={id} type="button" role="radio" aria-checked={what === id} onClick={() => setWhat(id)} className={chipClass(what === id)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {daysOff && what === "days" ? (
+          <DaysOffForm info={daysOff.info} add={daysOff.act.add} />
+        ) : (
+          <RequestForm
+            sessions={leaveable(upcoming).filter((s) => !asked.has(s.id))}
+            left={b.left}
+            today={today}
+            send={(body, picked) => send({ type: "add", request: draftRequest("leave", picked, body.reason) }, () => actions.request(body), (d) => ({ type: "add", request: d as ClinicLeaveRequest }))}
+          />
+        )}
+      </section>
+      <EarlyForm
+        sessions={upcoming.filter((s) => s.status !== "cancelled" && s.required && s.my.status !== "on_leave")}
+        send={(body, session) => send({ type: "add", request: draftRequest("early", [session], body.reason, body.leaveAt) }, () => actions.early(body), (d) => ({ type: "add", request: d as ClinicLeaveRequest }))}
+      />
+      </>
+      )}
+
+      <div className="flex min-w-0 flex-col gap-3" data-leave-balance>
       <div className="flex min-w-0 flex-wrap items-end gap-x-10 gap-y-3">
         <p className="flex flex-col">
           <span className="type-display type-num">{b.left}</span>
@@ -145,51 +184,10 @@ export function LeavePanel({ data, upcoming, actions, ended }: { data: ClinicMyL
       </div>
       {b.left <= 0 ? (
         <p data-no-leave className="type-small font-semibold text-status-pending-fg">
-          No leaves left. You can still ask; the admin reads your reason and decides.
+          No leaves left. You can still ask. If the admin approves, your attendance is not cut.
         </p>
       ) : null}
       </div>
-
-      {ended ? (
-        <p data-batch-ended className="type-small text-muted-foreground">
-          {ended}
-        </p>
-      ) : (
-      <>
-      <section aria-labelledby="ask-leave" className="flex min-w-0 flex-col gap-3">
-        <h2 id="ask-leave" className="type-h3">
-          Ask for leave
-        </h2>
-        {daysOff ? (
-          <div role="radiogroup" aria-label="What you need" className="flex min-w-0 flex-wrap gap-2">
-            {(
-              [
-                ["sessions", "Sessions"],
-                ["days", "Days off OPD"],
-              ] as const
-            ).map(([id, label]) => (
-              <button key={id} type="button" role="radio" aria-checked={what === id} onClick={() => setWhat(id)} className={chipClass(what === id)}>
-                {label}
-              </button>
-            ))}
-          </div>
-        ) : null}
-        {daysOff && what === "days" ? (
-          <DaysOffForm info={daysOff.info} add={daysOff.act.add} />
-        ) : (
-          <RequestForm
-            sessions={leaveable(upcoming).filter((s) => !asked.has(s.id))}
-            left={b.left}
-            send={(body, picked) => send({ type: "add", request: draftRequest("leave", picked, body.reason) }, () => actions.request(body), (d) => ({ type: "add", request: d as ClinicLeaveRequest }))}
-          />
-        )}
-      </section>
-      <EarlyForm
-        sessions={upcoming.filter((s) => s.status !== "cancelled" && s.required && s.my.status !== "on_leave")}
-        send={(body, session) => send({ type: "add", request: draftRequest("early", [session], body.reason, body.leaveAt) }, () => actions.early(body), (d) => ({ type: "add", request: d as ClinicLeaveRequest }))}
-      />
-      </>
-      )}
 
       <section aria-labelledby="my-requests" className="flex min-w-0 flex-col gap-2">
         <h2 id="my-requests" className="type-h3">
@@ -280,34 +278,44 @@ export function leaveFormId(): string {
   return `lv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-function RequestForm({ sessions, left, send }: { sessions: ClinicMySession[]; left: number; send: (body: ClinicLeaveBody, picked: ClinicMySession[]) => Promise<string | null> }) {
-  const [picked, setPicked] = React.useState<string[]>([]);
+const NO_DAYS: AwayDraft = { days: [], spans: [] };
+
+/**
+ * Ask for leave on the calendar: one day at a time, or several days in a row
+ * (tap the first day, then the last). Only days with an upcoming session can
+ * be tapped; a picked day asks for its session(s). What is sent is the same as
+ * before (session ids), so nothing changes for the admin.
+ */
+function RequestForm({ sessions, left, today, send }: { sessions: ClinicMySession[]; left: number; today: string; send: (body: ClinicLeaveBody, picked: ClinicMySession[]) => Promise<string | null> }) {
+  const [draft, setDraft] = React.useState<AwayDraft>(NO_DAYS);
   const [reason, setReason] = React.useState("");
   const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
   // One id per filled form, kept when it did not go, so sending again never makes a second request.
   const formId = React.useRef<string | null>(null);
-  const note = overLimitLine(picked.length, left);
-  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  const days = React.useMemo(() => leaveOpenDays(sessions), [sessions]);
+  const picked = leavePickedIds(draft, sessions);
+  const countLine = leaveCountLine(picked.length, left);
+  const overLine = leaveOverLine(picked.length, left);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!picked.length || !reason.trim()) {
-      setMsg({ ok: false, text: !picked.length ? "Pick at least one session." : "Write a reason." });
+      setMsg({ ok: false, text: !picked.length ? "Pick at least one day." : "Write a reason." });
       return;
     }
     // On the tap: the request shows in My requests, the form clears and says Sent.
     formId.current ??= leaveFormId();
     const body = { sessionIds: picked, reason: reason.trim(), clientId: formId.current };
-    const chosen = sessions.filter((s) => picked.includes(s.id));
-    const before = { picked, reason };
-    setPicked([]);
+    const chosen = picked.map((id) => sessions.find((s) => s.id === id)!).filter(Boolean);
+    const before = { draft, reason };
+    setDraft(NO_DAYS);
     setReason("");
     setMsg({ ok: true, text: "You will get a notice when the admin decides." });
     const err = await send(body, chosen);
     if (!err) formId.current = null;
     if (err) {
-      // It did not go: the request leaves the list by itself; the form gets its words back.
-      setPicked(before.picked);
+      // It did not go: the request leaves the list by itself; the form gets its days and words back.
+      setDraft(before.draft);
       setReason(before.reason);
       setMsg({ ok: false, text: `Not sent. ${err}` });
     }
@@ -315,49 +323,57 @@ function RequestForm({ sessions, left, send }: { sessions: ClinicMySession[]; le
 
   return (
     <>
-      {sessions.length ? (
-        <form onSubmit={submit} className="flex min-w-0 flex-col gap-4">
-          <fieldset className="min-w-0">
-            <legend className={cn(labelClass, "pb-2")}>Sessions you will miss</legend>
-            <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
-              {sessions.map((s) => (
-                <li key={s.id} className="min-w-0">
-                  <label className="flex min-h-14 min-w-0 cursor-pointer items-center gap-3 py-2">
-                    <input type="checkbox" checked={picked.includes(s.id)} onChange={() => toggle(s.id)} className="size-5 shrink-0 accent-[var(--link)]" />
-                    <span className="flex min-w-0 flex-col">
-                      <span className="type-body font-semibold [overflow-wrap:anywhere]">{s.title || KIND_LABEL[s.kind]}</span>
-                      <span className="type-small text-muted-foreground type-num">
-                        {dayShort(s.date)}, {timeRange(s.start, s.end)}
-                      </span>
-                    </span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </fieldset>
-          {note ? <p className={cn("type-small", picked.length > left ? "font-semibold text-status-pending-fg" : "text-muted-foreground")}>{note}</p> : null}
+      {days.length ? (
+        <form onSubmit={submit} className="flex min-w-0 flex-col gap-4" data-leave-form>
+          <AwayCalendar
+            open={days}
+            value={draft}
+            onChange={(d) => {
+              setMsg(null);
+              setDraft(d);
+            }}
+            today={today}
+            label={LEAVE_WORDS.label}
+            idPrefix="leave"
+            words={LEAVE_WORDS}
+            itemNote={(it) => leaveItemNote(it, draft, sessions)}
+            summary={
+              <div className="flex min-w-0 flex-col gap-1">
+                <p aria-live="polite" data-testid="leave-count" className={cn("type-num", countLine ? "type-body font-semibold" : "type-small text-muted-foreground")}>
+                  {countLine ?? LEAVE_WORDS.noneYet}
+                </p>
+                {overLine ? (
+                  <p data-testid="leave-over" className="type-small font-semibold text-status-pending-fg">
+                    {overLine}
+                  </p>
+                ) : null}
+              </div>
+            }
+          />
           <label className="flex min-w-0 flex-col gap-1.5">
             <span className={labelClass}>Reason</span>
             <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} maxLength={LEAVE_REASON_MAX} className={cn(fieldClass, "min-h-24 resize-y")} />
             <LettersLeft text={reason} max={LEAVE_REASON_MAX} />
           </label>
-          <button type="submit" className={cn(primaryButton, "ds-press sm:self-start")}>
-            Send request
-          </button>
-          {msg ? (
-            msg.ok ? (
-              <SentBand>{msg.text}</SentBand>
-            ) : (
-              <p role="alert" className="type-small text-status-alert-fg [overflow-wrap:anywhere]">
-                {msg.text}
-              </p>
-            )
-          ) : null}
+          <div className={SAVE_BAR} data-save-bar>
+            {msg ? (
+              msg.ok ? (
+                <SentBand>{msg.text}</SentBand>
+              ) : (
+                <p role="alert" className="type-small text-status-alert-fg [overflow-wrap:anywhere]">
+                  {msg.text}
+                </p>
+              )
+            ) : null}
+            <button type="submit" className={cn(primaryButton, "ds-press sm:self-start")}>
+              Send request
+            </button>
+          </div>
         </form>
       ) : (
         <>
           {msg?.ok ? <SentBand>{msg.text}</SentBand> : null}
-          <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">No upcoming sessions to ask leave for.</p>
+          <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">{LEAVE_WORDS.none}</p>
         </>
       )}
     </>

@@ -4,7 +4,8 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => null }));
 
 import { cohortAverage, countSession, MARK_LABEL, markOf, summarize, type CountInput } from "./attendance";
-import { mySessions, summaryOf, trackerRow, type Bundle } from "./data";
+import { balanceOf, mySessions, summaryOf, trackerRow, type Bundle } from "./data";
+import { overLimitOnApprove } from "./leave";
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { DEFAULT_OPD_SETTINGS, type AssignmentRow, type AttendanceRow, type LeaveRow, type SessionRow } from "./types";
 
@@ -117,6 +118,44 @@ describe("summarize: the percentage", () => {
       { status: "upcoming", required: true, minutes: null },
     ]);
     expect(s).toMatchObject({ percent: 100, counted: 1, required: 1 });
+  });
+});
+
+describe("an approved leave never cuts attendance, within the allowance or beyond it", () => {
+  // Five days in a row, Mon 16 to Fri 20 Nov; the allowance is 3.
+  const days = ["2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20"];
+  const five = days.map((d, i) => sess(`d${i}`, d));
+  const came = att("x", "07:55", "10:00", "2026-11-13");
+  const other = sess("x", "2026-11-13");
+
+  it("approved within the allowance: on leave, out of the percent, uses leaves", () => {
+    const b = bundle({ sessions: [other, ...five.slice(0, 2)], att: [came], leaves: [leave({ session_ids: ["d0", "d1"] })] });
+    const r = run(b);
+    expect(r.by("d0").my.mark).toBe("on_leave");
+    expect(r.by("d1").my.mark).toBe("on_leave");
+    expect(r.sum).toMatchObject({ percent: 100, absent: 0, onLeave: 2 });
+    expect(balanceOf(b, U)).toMatchObject({ allowance: 3, used: 2, left: 1 });
+  });
+
+  it("approved beyond the allowance (asked with too few leaves, approved anyway): still on leave, not absent", () => {
+    const row = leave({ session_ids: days.map((_, i) => `d${i}`), status: "pending", over_limit: true });
+    const before = bundle({ sessions: [other, ...five], leaves: [row] });
+    // Approving would go past the allowance: the admin sees it, and may still approve.
+    expect(overLimitOnApprove(balanceOf(before, U), row)).toBe(true);
+    const b = bundle({ sessions: [other, ...five], att: [came], leaves: [{ ...row, status: "approved" }] });
+    const r = run(b);
+    for (let i = 0; i < 5; i++) expect(r.by(`d${i}`).my.mark).toBe("on_leave");
+    expect(r.sum).toMatchObject({ percent: 100, counted: 1, absent: 0, onLeave: 5 });
+    expect(balanceOf(b, U)).toMatchObject({ allowance: 3, used: 5, left: 0 });
+  });
+
+  it("rejected (also beyond the allowance): each session counts as absent, as today", () => {
+    const b = bundle({ sessions: [other, ...five.slice(0, 2)], att: [came], leaves: [leave({ session_ids: ["d0", "d1"], status: "rejected", over_limit: true })] });
+    const r = run(b);
+    expect(r.by("d0").my.mark).toBe("absent");
+    expect(r.by("d1").my.mark).toBe("absent");
+    expect(r.sum).toMatchObject({ percent: 33, absent: 2, onLeave: 0 });
+    expect(balanceOf(b, U)).toMatchObject({ used: 0, left: 3 });
   });
 });
 

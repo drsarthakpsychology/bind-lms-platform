@@ -72,7 +72,7 @@ describe("Leave screen", () => {
     await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("leave-ask"));
     await wf(() => expect(screen.getByTestId("leave-sheet")).toBeTruthy());
-    await fireEvent.press(screen.queryAllByTestId(/^leave-pick-/)[0]!);
+    await fireEvent.press(screen.getAllByTestId(/^leave-cal-\d{4}-\d{2}-\d{2}$/)[0]!);
     await fireEvent.changeText(screen.getByTestId("leave-reason"), "Family function");
     const real = api.post.bind(api);
     let first = true;

@@ -20,6 +20,8 @@ import { RangeSheet } from "../range-pick";
 import type * as W from "@/api/contract";
 import { AttendOnlinePart } from "./online-part";
 import { useMe } from "@/api/queries";
+import { AwayCalendar } from "../away-calendar";
+import { LEAVE_WORDS, leaveCountLine, leaveItemNote, leaveOpenDays, leaveOverLine, leavePickedIds, type AwayDraft } from "../away-cal";
 
 /** Shown instead of the ask buttons once every batch of this student has ended. */
 export const ENDED_ASKS = "Your batch has ended, so new leave and online attendance requests are closed. Your history stays here.";
@@ -86,18 +88,35 @@ export function leaveFormId(): string {
   return `lv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-/** Ask for leave: tick one or more upcoming sessions, write why. */
-function AskSheet({ open, onClose, page, onDone }: { open: boolean; onClose: () => void; page: LeavePage; onDone: () => void }) {
+/** Sessions still free to ask leave for: not in a waiting or approved leave request already. */
+export function askable(page: Pick<LeavePage, "upcoming" | "requests">): ClinicSession[] {
+  const taken = new Set(page.requests.filter((r) => r.kind === "leave" && (r.status === "pending" || r.status === "approved")).flatMap((r) => r.sessions.map((s) => s.id)));
+  return page.upcoming.filter((s) => !taken.has(s.id));
+}
+
+const NO_DAYS: AwayDraft = { days: [], spans: [] };
+
+/**
+ * Ask for leave: pick the days on the calendar (one day at a time, or several
+ * days in a row), write why. Only days with an upcoming session can be tapped;
+ * a picked day asks for its session(s). What is sent is the same as before
+ * (session ids), so the admin side is unchanged.
+ */
+export function AskSheet({ open, onClose, page, onDone }: { open: boolean; onClose: () => void; page: LeavePage; onDone: () => void }) {
   const today = todayIST();
-  const [picked, setPicked] = React.useState<string[]>([]);
+  const sessions = React.useMemo(() => askable(page), [page]);
+  const days = React.useMemo(() => leaveOpenDays(sessions), [sessions]);
+  const [draft, setDraft] = React.useState<AwayDraft>(NO_DAYS);
   const [reason, setReason] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   // One id per filled form, kept after a failure, so Try again never sends a second request.
   const formId = React.useRef<string | null>(null);
-  const over = picked.length > 0 && picked.length > page.left;
+  const picked = leavePickedIds(draft, sessions);
+  const countLine = leaveCountLine(picked.length, page.left);
+  const overLine = leaveOverLine(picked.length, page.left);
   const send = async () => {
-    if (!picked.length) return setError("Tick at least one session.");
+    if (!picked.length) return setError("Pick at least one day.");
     if (reason.trim().length < 3) return setError("Write a short reason.");
     setError(null);
     setBusy(true);
@@ -107,7 +126,7 @@ function AskSheet({ open, onClose, page, onDone }: { open: boolean; onClose: () 
       formId.current = null;
       haptic.success();
       toast.show("Sent. You will get a notification when it is decided.");
-      setPicked([]);
+      setDraft(NO_DAYS);
       setReason("");
       onDone();
     } catch (e) {
@@ -120,31 +139,42 @@ function AskSheet({ open, onClose, page, onDone }: { open: boolean; onClose: () 
   return (
     <Sheet open={open} onClose={onClose} title="Ask for leave" testID="leave-sheet">
       <View style={{ gap: space[4] }}>
-        <T v="small" tone="muted">
-          Each session you miss uses one leave.
-        </T>
-        <View>
-          {page.upcoming.map((s) => (
-            <PickRow key={s.id} on={picked.includes(s.id)} onPress={() => setPicked((p) => (p.includes(s.id) ? p.filter((x) => x !== s.id) : [...p, s.id]))} title={sessionTitle(s)} meta={sessLine(s, today)} testID={`leave-pick-${s.id}`} />
-          ))}
-          {!page.upcoming.length ? (
-            <T v="small" tone="muted">
-              No upcoming sessions to ask for.
-            </T>
-          ) : null}
-        </View>
-        {over ? (
-          <T v="small" tone="alert" testID="leave-over">
-            {page.left <= 0 ? "You have no leaves left." : `That is more than the ${page.left} ${page.left === 1 ? "leave" : "leaves"} you have left.`} You can still ask; the admin decides.
-          </T>
+        <AwayCalendar
+          open={days}
+          value={draft}
+          onChange={(d) => {
+            setError(null);
+            setDraft(d);
+          }}
+          today={today}
+          disabled={busy}
+          words={LEAVE_WORDS}
+          itemNote={(it) => leaveItemNote(it, draft, sessions)}
+          summary={
+            <View style={{ gap: space[1] }}>
+              <T v={countLine ? "bodyStrong" : "small"} tone={countLine ? undefined : "muted"} num accessibilityLiveRegion="polite" testID="leave-count">
+                {countLine ?? LEAVE_WORDS.noneYet}
+              </T>
+              {overLine ? (
+                <T v="small" tone="alert" testID="leave-over">
+                  {overLine}
+                </T>
+              ) : null}
+            </View>
+          }
+          testID="leave-cal"
+        />
+        {days.length ? (
+          <>
+            <Field label="Reason" value={reason} onChangeText={setReason} maxLength={LEAVE_REASON_MAX} area placeholder="For example: family function" testID="leave-reason" />
+            {error ? (
+              <T v="small" tone="alert" accessibilityRole="alert" testID="leave-error">
+                {error}
+              </T>
+            ) : null}
+            <Button label="Ask for leave" busy={busy} needsServer onPress={() => void send()} testID="leave-send" />
+          </>
         ) : null}
-        <Field label="Reason" value={reason} onChangeText={setReason} maxLength={LEAVE_REASON_MAX} area placeholder="For example: family function" testID="leave-reason" />
-        {error ? (
-          <T v="small" tone="alert" accessibilityRole="alert" testID="leave-error">
-            {error}
-          </T>
-        ) : null}
-        <Button label={picked.length > 1 ? `Ask for ${picked.length} sessions` : "Ask for leave"} busy={busy} needsServer onPress={() => void send()} testID="leave-send" />
       </View>
     </Sheet>
   );
@@ -436,7 +466,27 @@ export function LeaveScreen() {
         <ClinicLoaded q={q} what="your leave" skeleton={<LeaveSkeleton />}>
           {(p) => (
             <View style={{ gap: space[5] }}>
-              <Stone pad={space[5]}>
+              {/* The asks come first, so Ask for leave is on screen without scrolling. */}
+              {ended ? (
+                <T v="small" tone="muted" testID="leave-batch-ended">
+                  {ENDED_ASKS}
+                </T>
+              ) : (
+                <View style={{ gap: space[3] }} testID="leave-actions">
+                  <Button label="Ask for leave" onPress={() => setSheet("ask")} testID="leave-ask" />
+                  <View style={{ flexDirection: "row", gap: space[3] }}>
+                    {p.daysOff ? (
+                      <View style={{ flex: 1 }}>
+                        <Button kind="quiet" label="Days off OPD" onPress={() => setSheet("days")} testID="leave-days-off" />
+                      </View>
+                    ) : null}
+                    <View style={{ flex: 1 }}>
+                      <Button kind="quiet" label="Leave early" onPress={() => setSheet("early")} testID="leave-early" />
+                    </View>
+                  </View>
+                </View>
+              )}
+              <Stone pad={space[5]} testID="leave-left-ring">
                 <View style={{ flexDirection: "row", alignItems: "center", gap: space[5] }}>
                   <ProgressRing pct={p.allowance ? Math.max(0, Math.min(100, Math.round((p.left / p.allowance) * 100))) : 0} size={96} stroke={9} color={p.left > 0 ? (c.dark ? c.lime : c.brand) : c.danger} track={c.dark ? c.fieldTint : c.hairline} label={`${p.left} of ${p.allowance} leaves left`}>
                     <RollingNumber v="h1" value={Math.max(0, p.left)} />
@@ -449,7 +499,7 @@ export function LeaveScreen() {
                     </T>
                     {p.left <= 0 ? (
                       <T v="small" tone="alert" testID="leave-left-line">
-                        No leaves left. You can still ask; the admin decides.
+                        No leaves left. You can still ask. If the admin approves, your attendance is not cut.
                       </T>
                     ) : (
                       <T v="small" tone="muted">
@@ -459,18 +509,7 @@ export function LeaveScreen() {
                   </View>
                 </View>
               </Stone>
-              {ended ? (
-                <T v="small" tone="muted" testID="leave-batch-ended">
-                  {ENDED_ASKS}
-                </T>
-              ) : (
-                <View style={{ gap: space[3] }}>
-                  <Button label="Ask for leave" onPress={() => setSheet("ask")} testID="leave-ask" />
-                  {p.daysOff ? <Button kind="quiet" label="Days off OPD" onPress={() => setSheet("days")} testID="leave-days-off" /> : null}
-                  <Button kind="quiet" label="Leave early" onPress={() => setSheet("early")} testID="leave-early" />
-                </View>
-              )}
-              <View style={{ gap: space[2] }}>
+              <View style={{ gap: space[2] }} testID="leave-mine">
                 <Label>My requests</Label>
                 {p.requests.length || p.daysOff?.ranges.length ? (
                   <StoneList drop={drop}>

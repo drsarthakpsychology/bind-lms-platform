@@ -7,7 +7,7 @@ import { labelClass, primaryButton, quietButton, textButton } from "@/components
 import type { ClinicMyRound, ClinicRoundPrefBody, ClinicTimePref } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
 import { localDate } from "@/lib/clinic/time";
-import { AwayCalendar } from "./away-calendar";
+import { AwayCalendar, SAVE_BAR } from "./away-calendar";
 import { asDays, draftFrom, type AwayDraft } from "./away-cal";
 import { WEEKDAYS } from "./format";
 import type { Res } from "./result";
@@ -289,7 +289,7 @@ function PrefForm({
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap gap-2">
+        <div className={cn(SAVE_BAR, "flex-row flex-wrap")} data-save-bar>
           <button type="submit" disabled={pending} className={cn(primaryButton, "sm:self-start")}>
             {pending ? PREF.saving : PREF.save}
           </button>

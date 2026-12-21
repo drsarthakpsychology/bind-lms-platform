@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
-import { addSpan, awayDates, awayItems, AWAY_WORDS, bandAt, calMonths, countWords, removeMark, spanAt, spanWords, toggleDay, type AwayDraft, type AwayMode } from "./away-cal";
+import { addSpan, awayDates, awayItems, AWAY_WORDS, bandAt, calMonths, countWords, removeMark, spanAt, spanWords, toggleDay, type AwayDraft, type AwayItem, type AwayMode, type CalWords } from "./away-cal";
 
 /**
  * Dates you cannot come: the one calendar students mark days away on (same
@@ -15,9 +15,19 @@ import { addSpan, awayDates, awayItems, AWAY_WORDS, bandAt, calMonths, countWord
  * tapped; Sundays and other days are greyed. One month at a time with arrows.
  * Under it: the list of what is marked, each with a remove button, and a count.
  *
+ * Reused for Ask for leave: `words` swaps the help lines, `summary` replaces
+ * the count line, `itemNote` adds a small line under each picked day or stretch.
+ *
  * Motion: press feedback (ds-press) and a 180ms colour fill; nothing moves
  * with reduced motion.
  */
+
+/**
+ * The bar a form's Save sits in under the calendar: it stays at the bottom of
+ * the screen (above the phone tab bar) while the form is longer than the
+ * screen, so Save is always in reach without scrolling.
+ */
+export const SAVE_BAR = "sticky bottom-[var(--nav-h,0px)] z-10 -mx-1 flex min-w-0 flex-col gap-2 border-t border-[var(--ds-hairline)] bg-background px-1 py-3";
 
 const HEAD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -34,6 +44,9 @@ export function AwayCalendar({
   disabled = false,
   label = AWAY_WORDS.title,
   idPrefix = "away",
+  words = AWAY_WORDS,
+  summary,
+  itemNote,
 }: {
   open: readonly string[];
   value: AwayDraft;
@@ -46,6 +59,11 @@ export function AwayCalendar({
   disabled?: boolean;
   label?: string;
   idPrefix?: string;
+  words?: CalWords;
+  /** Replaces the count line under the calendar. */
+  summary?: React.ReactNode;
+  /** A small line under a marked day or stretch. */
+  itemNote?: (item: AwayItem) => string | null;
 }) {
   const can = React.useMemo(() => new Set(open), [open]);
   const months = React.useMemo(() => (open.length ? calMonths(open[0]!, open[open.length - 1]!) : []), [open]);
@@ -70,7 +88,7 @@ export function AwayCalendar({
   const tap = (d: string) => {
     if (mode === "day") {
       const r = toggleDay(value, d);
-      if (r.inSpan) return setNote(AWAY_WORDS.inSpan(spanWords(r.inSpan.from, r.inSpan.to)));
+      if (r.inSpan) return setNote(words.inSpan(spanWords(r.inSpan.from, r.inSpan.to)));
       return commit(r.draft);
     }
     if (!first) {
@@ -88,10 +106,10 @@ export function AwayCalendar({
     setNote(null);
   };
 
-  if (!month) return <p className="type-small text-muted-foreground">{AWAY_WORDS.none}</p>;
+  if (!month) return <p className="type-small text-muted-foreground" data-testid={`${idPrefix}-none`}>{words.none}</p>;
   const items = awayItems(value).filter((it) => it.span || can.has(it.from));
   const count = awayDates(value, open).length;
-  const help = mode === "span" ? (first ? AWAY_WORDS.spanLast : AWAY_WORDS.spanFirst) : AWAY_WORDS.help;
+  const help = mode === "span" ? (first ? words.spanLast : words.spanFirst) : words.help;
 
   return (
     <div className="flex min-w-0 max-w-md flex-col gap-3" data-testid={`${idPrefix}-cal`}>
@@ -183,7 +201,7 @@ export function AwayCalendar({
               key={d}
               type="button"
               aria-pressed={marked}
-              aria-label={`${spanWords(d, d)}${isToday ? `, ${AWAY_WORDS.today}` : ""}${marked ? ", away" : ""}`}
+              aria-label={`${spanWords(d, d)}${isToday ? `, ${AWAY_WORDS.today}` : ""}${marked ? `, ${words.marked}` : ""}`}
               disabled={!tappable}
               onClick={() => tap(d)}
               data-date={d}
@@ -202,15 +220,20 @@ export function AwayCalendar({
         </p>
       ) : null}
 
-      <p className="type-body font-semibold type-num" data-testid={`${idPrefix}-count`}>
-        {countWords(count)}
-      </p>
+      {summary === undefined ? (
+        <p className="type-body font-semibold type-num" data-testid={`${idPrefix}-count`}>
+          {countWords(count)}
+        </p>
+      ) : (
+        summary
+      )}
       {items.length ? (
-        <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-b border-[var(--ds-hairline)]" aria-label="Marked away">
+        <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-b border-[var(--ds-hairline)]" aria-label={label}>
           {items.map((it) => (
             <li key={it.key} className="flex min-h-12 min-w-0 items-center justify-between gap-3 py-1">
               <span className="min-w-0 type-body type-num">
                 {it.words}
+                {itemNote?.(it) ? <span className="block type-small text-muted-foreground" data-testid={`${idPrefix}-note-${it.key}`}>{itemNote(it)}</span> : null}
                 {it.status === "pending" ? <span className="block type-small text-status-pending-fg">{AWAY_WORDS.pending}</span> : it.status === "declined" ? <span className="block type-small text-status-alert-fg">{AWAY_WORDS.declined}</span> : null}
               </span>
               {it.removable && !disabled ? (

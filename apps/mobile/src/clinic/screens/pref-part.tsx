@@ -112,7 +112,10 @@ export function Sub({ title, help, children }: { title: string; help?: string; c
   );
 }
 
-export function PrefPart({ data }: { data: W.ClinicMyRound | undefined }) {
+/** What a pinned Save needs (the OPD screen pins it at the bottom, so it is in reach without scrolling). */
+export type PrefSaveBar = { busy: boolean; done: boolean; line: { text: string; alert: boolean } | null; onPress: () => void };
+
+export function PrefPart({ data, pin }: { data: W.ClinicMyRound | undefined; pin?: (bar: PrefSaveBar | null) => void }) {
   const r = data?.ready ? data.round : null;
   const qc = useQueryClient();
   const [editing, setEditing] = React.useState(false);
@@ -125,28 +128,21 @@ export function PrefPart({ data }: { data: W.ClinicMyRound | undefined }) {
   const [lockedNow, setLockedNow] = React.useState(false);
   const [asking, setAsking] = React.useState(false);
   const [saved, flashSaved] = useDoneFlash();
-  if (!data || !r || r.status === "published" || data.invited === false) return null;
-  const pref = data.pref;
-  // Only a server that locks answers sends `locked`; an older one keeps the old edit-until-closing flow.
-  const saveOnce = data.locked !== undefined;
-  const locked = (data.locked === true || lockedNow) && !!pref;
-  const canEdit = data.canEdit && r.status === "open" && !closedNow && !locked;
-  const showForm = canEdit && (!pref || editing);
-  const min = r.minWeekdays;
-
-  const start = () => {
-    setDraft(draftOf(pref));
-    setAwayDraft(draftFrom(pref?.unavailable ?? []));
-    setLine(null);
-    setAtLimit(false);
-    setEditing(true);
-  };
+  // The pinned Save always runs the latest check (it reads this form's current answers).
+  const trySaveRef = React.useRef<() => void>(() => {});
+  const formShown = !!data && !!r && r.status === "open" && data.invited !== false && data.canEdit && !closedNow && !((data.locked === true || lockedNow) && !!data.pref) && (!data.pref || editing);
+  React.useEffect(() => {
+    pin?.(formShown ? { busy, done: saved, line, onPress: () => trySaveRef.current() } : null);
+  }, [pin, formShown, busy, saved, line]);
+  React.useEffect(() => () => pin?.(null), [pin]);
   /** Checks the form; with save once, asks first. */
   const trySave = () => {
-    if (busy) return;
+    if (busy || !r) return;
+    const min = r.minWeekdays;
     if (!draft.timePref) return setLine({ text: "Pick morning, evening or either.", alert: true });
     if (draft.weekdays.length < min) return setLine({ text: PREF_WORDS.tooFew(min), alert: true });
-    if (saveOnce) {
+    // Only a server that locks answers sends `locked`: it asks first.
+    if (data?.locked !== undefined) {
       setLine(null);
       setAsking(true);
       return;
@@ -154,7 +150,7 @@ export function PrefPart({ data }: { data: W.ClinicMyRound | undefined }) {
     void save();
   };
   const save = async () => {
-    if (busy || !draft.timePref) return;
+    if (busy || !draft.timePref || !r) return;
     setBusy(true);
     setLine(null);
     try {
@@ -189,6 +185,24 @@ export function PrefPart({ data }: { data: W.ClinicMyRound | undefined }) {
     } finally {
       setBusy(false);
     }
+  };
+  React.useLayoutEffect(() => {
+    trySaveRef.current = trySave;
+  });
+  if (!data || !r || r.status === "published" || data.invited === false) return null;
+  const pref = data.pref;
+  // Only a server that locks answers sends `locked`; an older one keeps the old edit-until-closing flow.
+  const saveOnce = data.locked !== undefined;
+  const locked = (data.locked === true || lockedNow) && !!pref;
+  const canEdit = data.canEdit && r.status === "open" && !closedNow && !locked;
+  const showForm = canEdit && (!pref || editing);
+
+  const start = () => {
+    setDraft(draftOf(pref));
+    setAwayDraft(draftFrom(pref?.unavailable ?? []));
+    setLine(null);
+    setAtLimit(false);
+    setEditing(true);
   };
 
   const view = showForm ? "form" : pref ? (locked && r.status === "open" && !closedNow ? "locked" : canEdit ? "summary" : "closed") : "empty";
@@ -238,12 +252,16 @@ export function PrefPart({ data }: { data: W.ClinicMyRound | undefined }) {
                   <DayTicks days={r.weekdays} value={draft.weekdays} onChange={(weekdays) => setDraft((d) => ({ ...d, weekdays }))} />
                 </Sub>
               ) : null}
-              {line ? (
-                <T v="small" tone={line.alert ? "alert" : "muted"} accessibilityRole="alert" testID="pref-line">
-                  {line.text}
-                </T>
-              ) : null}
-              <Button label={busy ? PREF_WORDS.saving : PREF_WORDS.save} busy={busy} done={saved} doneLabel="Saved" needsServer onPress={trySave} testID="pref-save" />
+              {pin ? null : (
+                <>
+                  {line ? (
+                    <T v="small" tone={line.alert ? "alert" : "muted"} accessibilityRole="alert" testID="pref-line">
+                      {line.text}
+                    </T>
+                  ) : null}
+                  <Button label={busy ? PREF_WORDS.saving : PREF_WORDS.save} busy={busy} done={saved} doneLabel="Saved" needsServer onPress={trySave} testID="pref-save" />
+                </>
+              )}
               {pref ? <Button kind="text" label="Keep my last answer" disabled={busy} onPress={() => setEditing(false)} testID="pref-cancel" /> : null}
             </View>
           ) : view === "summary" && pref ? (
@@ -291,5 +309,19 @@ export function PrefPart({ data }: { data: W.ClinicMyRound | undefined }) {
         </View>
       </Sheet>
     </Stone>
+  );
+}
+
+/** The pinned Save of the OPD preferences form, for the screen's footer. */
+export function PrefSaveFooter({ bar }: { bar: PrefSaveBar }) {
+  return (
+    <View style={{ gap: space[2] }} testID="pref-save-bar">
+      {bar.line ? (
+        <T v="small" tone={bar.line.alert ? "alert" : "muted"} accessibilityRole="alert" testID="pref-line">
+          {bar.line.text}
+        </T>
+      ) : null}
+      <Button label={bar.busy ? PREF_WORDS.saving : PREF_WORDS.save} busy={bar.busy} done={bar.done} doneLabel="Saved" needsServer onPress={bar.onPress} testID="pref-save" />
+    </View>
   );
 }

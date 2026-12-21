@@ -6,7 +6,8 @@ import { describe, expect, it, vi } from "vitest";
 import jsQR from "@/vendor/jsqr/jsqr";
 import type { ClinicMyOpd, ClinicMySession, ClinicScanConfirm, ClinicScanIdentify } from "@/lib/clinic/types";
 import { addDays, cleanCode, clock, dayShort, duration, instantClock, scanFailure, scanText, timeRange } from "./format";
-import { leaveable, overLimitLine } from "./leave-panel";
+import { leaveable } from "./leave-panel";
+import { leaveCountLine, leaveOverLine } from "./away-cal";
 import { OpdPanel, needsLog } from "./opd-panel";
 import { qrPath } from "./qr";
 import { ScanPanel } from "./scan-panel";
@@ -150,11 +151,12 @@ describe("leave", () => {
     expect(leaveable(list).map((s) => s.id)).toEqual(["s1"]);
   });
 
-  it("says when a request goes over the limit", () => {
-    expect(overLimitLine(0, 3)).toBeNull();
-    expect(overLimitLine(2, 3)).toBe("Uses 2 leaves. 1 leave left after this.");
-    expect(overLimitLine(3, 1)).toMatch(/over the limit/);
-    expect(overLimitLine(1, 0)).toMatch(/No leaves left/);
+  it("says how many leaves a request uses, and when it goes over the limit", () => {
+    expect(leaveCountLine(0, 3)).toBeNull();
+    expect(leaveCountLine(2, 3)).toBe("This uses 2 leaves. You have 3 left.");
+    expect(leaveOverLine(2, 3)).toBeNull();
+    expect(leaveOverLine(3, 1)).toBe("You have 1 leave left. You can still ask. If the admin approves, your attendance is not cut.");
+    expect(leaveOverLine(1, 0)).toMatch(/^You have no leaves left\. You can still ask\./);
   });
 });
 
