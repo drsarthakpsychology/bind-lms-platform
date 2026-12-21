@@ -15,8 +15,8 @@ import { TEAM_RULE } from "./team-plan";
 const RULE = { min: TEAM_RULE.min, target: TEAM_RULE.target, max: TEAM_RULE.max };
 const id = (i: number) => `s${String(i).padStart(3, "0")}`;
 
-function days(): GenDay[] {
-  const row = { morning: 7, evening: 7 };
+function days(n = 7): GenDay[] {
+  const row = { morning: n, evening: n };
   const seats = Object.fromEntries([1, 2, 3, 4, 5, 6].map((d) => [String(d), row]));
   return opdDays({ seats, startDate: "2027-01-04", endDate: "2027-03-27", holidays: [], from: "2027-01-04" });
 }
@@ -115,7 +115,8 @@ describe("teams around leads (Cohort 2, 21 Dec 2026)", () => {
   });
 
   it("too few leads is a clear warning with the numbers, and Make anyway grows teams evenly", () => {
-    const input = cohort2({ leadIds: [id(0), id(1), id(2), id(3), id(20), id(21), id(22), id(23)] });
+    // Bigger teams need as many seats per session as the biggest team (a team comes on the same day).
+    const input = cohort2({ leadIds: [id(0), id(1), id(2), id(3), id(20), id(21), id(22), id(23)], days: days(12) });
     const r = makeSchedule(input);
     expect(r.ok).toBe(false);
     if (r.ok) return;
@@ -140,7 +141,7 @@ describe("teams around leads (Cohort 2, 21 Dec 2026)", () => {
 
   it("Make anyway with only morning leads puts the evening students in morning teams", () => {
     const students = Array.from({ length: 30 }, (_, i) => person(i, i < 24 ? "morning" : "evening"));
-    const input: RoundInput = { seed: 7, students, leadIds: [id(0), id(1), id(2)], days: days(), caseTarget: 7, casesPerVisit: 2, rule: RULE, usedNames: [] };
+    const input: RoundInput = { seed: 7, students, leadIds: [id(0), id(1), id(2)], days: days(12), caseTarget: 7, casesPerVisit: 2, rule: RULE, usedNames: [] };
     const r = makeSchedule(input);
     expect(r.ok).toBe(false);
     const plan = made({ ...input, allowBig: true });

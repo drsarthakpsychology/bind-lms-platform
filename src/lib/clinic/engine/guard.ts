@@ -107,7 +107,30 @@ export type DirtyReason = "case_log" | "finish" | "offline_case" | "quota" | "av
  * nothing while the planner is off or before the update. Never throws: the
  * action that marked it has already been saved.
  */
+/** Reasons that can take a published day away: the published schedule repairs itself after them (round mode only). */
+const REPAIR_REASONS: ReadonlySet<DirtyReason> = new Set(["leave", "availability", "status", "member", "case_log"]);
+
 export async function markOpdDirty(db: Db, cohortId: string, reason: DirtyReason, now: number): Promise<boolean> {
+  const marked = await markOnly(db, cohortId, reason, now);
+  if (REPAIR_REASONS.has(reason)) await repairAfterChange(db, cohortId, now);
+  return marked;
+}
+
+/**
+ * The published round schedule (automatic planning off) moves days the student can no longer
+ * come to (../rounds.ts repairPublished). Loaded at call time (rounds.ts imports this file).
+ * Never throws: the change that called it is already saved.
+ */
+async function repairAfterChange(db: Db, cohortId: string, now: number): Promise<void> {
+  try {
+    const { repairPublished } = await import("../rounds");
+    await repairPublished(db, cohortId, null, now);
+  } catch (e) {
+    console.warn("opd repair not run:", e instanceof Error ? e.message : e);
+  }
+}
+
+async function markOnly(db: Db, cohortId: string, reason: DirtyReason, now: number): Promise<boolean> {
   try {
     // One statement in the database: the reason is added to the list, never written over (two marks at once both count).
     if (typeof db.rpc === "function") {

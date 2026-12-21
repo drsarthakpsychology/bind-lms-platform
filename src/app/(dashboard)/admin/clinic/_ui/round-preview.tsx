@@ -101,6 +101,8 @@ export function RoundPreview({
         </Notice>
       ) : null}
 
+      {live && canWrite ? <GiveDaysAgain preview={preview} live={actions.live} /> : null}
+
       {lines.length ? (
         <Block title={live ? "How it came out" : "How fair it is"}>
           <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
@@ -221,6 +223,51 @@ export function RoundPreview({
       )}
 
       {live && preview.notInSchedule?.length ? <NotInSchedule preview={preview} add={actions.live} canWrite={canWrite} /> : null}
+    </div>
+  );
+}
+
+/**
+ * Published: "Give days again, same teams" (owner, 21 Dec 2026). Teams, leads and members stay;
+ * the OPD days are worked out again with this many seats per session (default: the biggest team,
+ * so a whole team fits one session). Students are told at once.
+ */
+export function GiveDaysAgain({ preview, live }: { preview: ClinicRoundPreview; live: PreviewActions["live"] }) {
+  const biggest = Math.max(1, ...preview.teams.map((t) => t.members.length));
+  const noDays = preview.made && preview.days.length === 0;
+  const [open, setOpen] = React.useState(false);
+  const [seats, setSeats] = React.useState(biggest);
+  const [tell, setTell] = React.useState(true);
+  const { pending, msg, act } = useAct();
+  return (
+    <div className="flex min-w-0 flex-col gap-2" data-testid="give-days">
+      {!open ? (
+        <span className="flex flex-wrap gap-2">
+          <button type="button" className={noDays ? btn.primary : btn.quiet} onClick={() => setOpen(true)}>
+            Give days again, same teams
+          </button>
+        </span>
+      ) : (
+        <Confirm
+          title="Give the OPD days again?"
+          body="Teams, leads and members stay as they are. The OPD days from tomorrow are worked out again. Days already done or with cases logged stay."
+          yes="Give days again"
+          pending={pending !== null}
+          onBack={() => setOpen(false)}
+          onYes={() => void act("regive", () => live(preview.roundId, { action: "regive", seats, notify: tell }), () => (tell ? "Days given again. Students are told now." : "Days given again.")).then((ok) => ok && setOpen(false))}
+        >
+          <label className="flex min-h-11 items-center gap-3 lg:min-h-9">
+            <span className="type-small">Seats per session</span>
+            <input type="number" min={1} max={200} value={seats} onChange={(e) => setSeats(Math.max(1, Number(e.target.value) || 1))} className={cn(control, "w-24")} aria-label="Seats per session" />
+          </label>
+          {seats < biggest ? <p className="type-small text-status-alert-fg">A team has {biggest} students. With fewer seats a team does not fit one session.</p> : null}
+          <label className="flex min-h-11 items-center gap-3 lg:min-h-9">
+            <input type="checkbox" checked={tell} onChange={(e) => setTell(e.target.checked)} className="size-5 accent-[var(--link)]" />
+            <span className="type-small">Tell students</span>
+          </label>
+        </Confirm>
+      )}
+      <Msg msg={msg} />
     </div>
   );
 }

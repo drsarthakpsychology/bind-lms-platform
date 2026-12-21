@@ -83,6 +83,7 @@ export const liveEditSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("visit"), userId: uuid, fromDate: date, toDate: date, ...notify }),
   z.object({ action: z.literal("add"), userId: uuid, toTeamId: uuid.optional(), ...notify }),
   z.object({ action: z.literal("remove"), userId: uuid, ...notify }),
+  z.object({ action: z.literal("regive"), seats: z.number().int().min(1).max(200).optional(), ...notify }),
   z.object({ action: z.literal("chatLink"), teamId: uuid, link: z.string().trim().max(300).nullable() }),
 ]);
 /** The change request decision: the old body plus `apply`. */
