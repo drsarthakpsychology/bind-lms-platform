@@ -27,7 +27,7 @@ import { addSpan, awayDates, awayItems, AWAY_WORDS, bandAt, calMonths, countWord
  * the screen (above the phone tab bar) while the form is longer than the
  * screen, so Save is always in reach without scrolling.
  */
-export const SAVE_BAR = "sticky bottom-[var(--nav-h,0px)] z-10 -mx-1 flex min-w-0 flex-col gap-2 border-t border-[var(--ds-hairline)] bg-background px-1 py-3";
+export const SAVE_BAR = "flex min-w-0 flex-col gap-2 border-t border-[var(--ds-hairline)] pt-3";
 
 const HEAD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
