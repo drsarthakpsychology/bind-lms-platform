@@ -71,8 +71,13 @@ export function startDraft(a: W.ClinicOpdAvailability): AwayDraft {
  * taken off, then the time and single days, then the new stretches, each as
  * the server already takes them. An older server with no stretches gets
  * every day as a single day. `onSaved` runs after a save that worked.
+ *
+ * `pin`: the screen pins Save at the bottom (always in reach, never below a
+ * long scroll); the form hands it what the button needs and leaves its own out.
  */
-export function Form({ p, onSaved }: { p: OpdPage; onSaved?: () => void }) {
+export type SaveBar = { busy: boolean; disabled: boolean; error: string | null; onPress: () => void };
+
+export function Form({ p, onSaved, pin }: { p: OpdPage; onSaved?: () => void; pin?: (bar: SaveBar | null) => void }) {
   const plan = p.plan!;
   const a = plan.availability;
   const qc = useQueryClient();
@@ -142,6 +147,16 @@ export function Form({ p, onSaved }: { p: OpdPage; onSaved?: () => void }) {
       setBusy(false);
     }
   };
+  const showSave = a.canEdit || a.canEditDetails;
+  const saveOff = !changed && !a.canEditDetails;
+  const saveRef = React.useRef(save);
+  React.useLayoutEffect(() => {
+    saveRef.current = save;
+  });
+  React.useEffect(() => {
+    pin?.(showSave ? { busy, disabled: saveOff, error, onPress: () => void saveRef.current() } : null);
+  }, [pin, showSave, busy, saveOff, error]);
+  React.useEffect(() => () => pin?.(null), [pin]);
   return (
     <View style={{ gap: space[6] }}>
       <View testID="avail-sec-away">
@@ -187,12 +202,16 @@ export function Form({ p, onSaved }: { p: OpdPage; onSaved?: () => void }) {
           </Stone>
         )}
       </View>
-      {error ? (
-        <T v="small" tone="alert" accessibilityRole="alert" testID="avail-error">
-          {error}
-        </T>
-      ) : null}
-      {a.canEdit || a.canEditDetails ? <Button label={busy ? "Saving" : "Save"} busy={busy} needsServer disabled={!changed && !a.canEditDetails} onPress={save} testID="avail-save" /> : null}
+      {pin ? null : (
+        <>
+          {error ? (
+            <T v="small" tone="alert" accessibilityRole="alert" testID="avail-error">
+              {error}
+            </T>
+          ) : null}
+          {showSave ? <Button label={busy ? "Saving" : "Save"} busy={busy} needsServer disabled={saveOff} onPress={save} testID="avail-save" /> : null}
+        </>
+      )}
     </View>
   );
 }
@@ -200,12 +219,24 @@ export function Form({ p, onSaved }: { p: OpdPage; onSaved?: () => void }) {
 /** Your OPD availability: internship length and time of day (set once), and the dates you cannot come. */
 export function AvailabilityScreen() {
   const q = useOpd();
+  // Save is pinned at the bottom of the screen, so it is in reach without scrolling past the calendar.
+  const [bar, setBar] = React.useState<SaveBar | null>(null);
+  const footer = bar ? (
+    <View style={{ gap: space[2] }} testID="avail-save-bar">
+      {bar.error ? (
+        <T v="small" tone="alert" accessibilityRole="alert" testID="avail-error">
+          {bar.error}
+        </T>
+      ) : null}
+      <Button label={bar.busy ? "Saving" : "Save"} busy={bar.busy} needsServer disabled={bar.disabled} onPress={bar.onPress} testID="avail-save" />
+    </View>
+  ) : undefined;
   return (
     <AreaProvider area="home">
       <OwnHeader />
-      <Screen area="home" safeTop plain top={<BackBar home="/clinic/opd" />} title={AVAIL_WORDS.title} testID="clinic-availability" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+      <Screen area="home" safeTop plain top={<BackBar home="/clinic/opd" />} title={AVAIL_WORDS.title} testID="clinic-availability" onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={footer}>
         <ClinicLoaded q={q} what="your OPD availability" skeleton={<Skeleton h={320} r={26} />}>
-          {(p: OpdPage) => (p.plan ? <Form key={p.plan.availability.editableFrom} p={p} /> : <EmptyState mood="soon" title={NOT_SET_UP.title} body={NOT_SET_UP.body} testID="avail-off" />)}
+          {(p: OpdPage) => (p.plan ? <Form key={p.plan.availability.editableFrom} p={p} pin={setBar} /> : <EmptyState mood="soon" title={NOT_SET_UP.title} body={NOT_SET_UP.body} testID="avail-off" />)}
         </ClinicLoaded>
       </Screen>
     </AreaProvider>

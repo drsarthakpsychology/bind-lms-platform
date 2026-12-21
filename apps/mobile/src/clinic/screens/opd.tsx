@@ -20,7 +20,7 @@ import type { OpdVisitRound } from "../safe";
 import { go } from "@/api/prefetch";
 import { PLAN_WORDS } from "../plan";
 import { PlanPart } from "./plan-part";
-import { PrefPart } from "./pref-part";
+import { PrefPart, PrefSaveFooter, type PrefSaveBar } from "./pref-part";
 import { SchedulePart } from "./schedule-part";
 import { TeamPart } from "./team-part";
 import type { ClinicBatchTimes } from "@/api/contract";
@@ -176,6 +176,8 @@ export function OpdScreen() {
   // A published schedule (also while the next period's preferences are open: then both show).
   const published = !!(rd && round.data?.schedule);
   const asking = !!rd && rd.status !== "published";
+  // While the preferences form is open its Save is pinned at the bottom: in reach without scrolling past the calendar.
+  const [prefBar, setPrefBar] = React.useState<PrefSaveBar | null>(null);
   // Until the round answer is in, neither the old one-time pick nor the old team part shows (no swap after).
   // Without any answer (offline, nothing saved) the old pick is never offered: a round may exist.
   const roundWait = round.isPending;
@@ -210,7 +212,7 @@ export function OpdScreen() {
   return (
     <AreaProvider area="home">
       <OwnHeader />
-      <Screen area="home" safeTop top={<BackBar home="/home" />} title="OPD cases" field={field} testID="clinic-opd" onRefresh={() => void Promise.all([q.refetch(), round.refetch(), team.refetch()])} refreshing={q.isRefetching}>
+      <Screen area="home" safeTop top={<BackBar home="/home" />} title="OPD cases" field={field} footer={prefBar ? <PrefSaveFooter bar={prefBar} /> : undefined} testID="clinic-opd" onRefresh={() => void Promise.all([q.refetch(), round.refetch(), team.refetch()])} refreshing={q.isRefetching}>
         <ClinicLoaded q={q} what="your OPD cases" skeleton={<OpdSkeleton />}>
           {(p: OpdPage) => {
             const needed = visitsNeeded(p.total, p.done, p.casesPerVisit);
@@ -226,7 +228,7 @@ export function OpdScreen() {
                 {roundWait || asking || published ? (
                   <LoadSwap ready={!roundWait} skeleton={<RoundSkeleton />}>
                     <View style={{ gap: space[5] }}>
-                      {asking ? <PrefPart key={rd!.id} data={round.data} /> : null}
+                      {asking ? <PrefPart key={rd!.id} data={round.data} pin={setPrefBar} /> : null}
                       {published ? <SchedulePart data={round.data} /> : null}
                     </View>
                   </LoadSwap>
