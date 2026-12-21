@@ -147,7 +147,7 @@ describe("MyPreference", () => {
     expect(screen.getByRole("alert").textContent).toBe("Tick at least two days.");
     expect(save).not.toHaveBeenCalled();
     fireEvent.click(screen.getByLabelText("Friday"));
-    fireEvent.click(screen.getByRole("button", { name: "6 January 2027" }));
+    fireEvent.click(screen.getByRole("button", { name: /^6 Jan/ }));
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: PREF.save }));
     });
@@ -171,13 +171,39 @@ describe("MyPreference", () => {
 
   it("stops at the most dates and says so", () => {
     render(<MyPreference data={mine()} actions={{ save: vi.fn() }} />);
-    fireEvent.click(screen.getByRole("button", { name: "4 January 2027" }));
-    fireEvent.click(screen.getByRole("button", { name: "6 January 2027" }));
-    fireEvent.click(screen.getByRole("button", { name: "8 January 2027" }));
+    fireEvent.click(screen.getByRole("button", { name: /^4 Jan/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^6 Jan/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^8 Jan/ }));
     expect(screen.getByText(PREF.atLimit)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "8 January 2027" }).getAttribute("aria-pressed")).toBe("false");
+    expect(screen.getByRole("button", { name: /^8 Jan/ }).getAttribute("aria-pressed")).toBe("false");
     // Only OPD dates can be tapped.
-    expect(screen.queryByRole("button", { name: "5 January 2027" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^5 Jan/ })).toBeNull();
+  });
+
+  it("dates you cannot come are first, then the time, then the days; a stretch is saved as single dates within the limit", async () => {
+    const save = vi.fn(async () => ({ ok: true as const, data: mine({ pref: PREF_ROW }) }));
+    const { container } = render(<MyPreference data={mine({ round: { ...ROUND, maxUnavailable: 3 } })} actions={{ save }} />);
+    const away = container.querySelector('[data-testid="pref-sec-away"]')!;
+    const time = container.querySelector('[data-testid="pref-sec-time"]')!;
+    expect(away.compareDocumentPosition(time) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(time.compareDocumentPosition(screen.getByText(PREF.daysHelp)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "Several days in a row" }));
+    // 4 to 11 Jan holds four OPD dates: over the limit of three, refused with the line.
+    fireEvent.click(screen.getByRole("button", { name: /^4 Jan/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^11 Jan/ }));
+    expect(screen.getByText(PREF.atLimit)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^6 Jan/ }).getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: /^4 Jan/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^8 Jan/ }));
+    expect(screen.queryByText(PREF.atLimit)).toBeNull();
+    expect(screen.getByText("4 to 8 Jan")).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "Evening, 5 to 8 pm" }));
+    fireEvent.click(screen.getByLabelText("Monday"));
+    fireEvent.click(screen.getByLabelText("Friday"));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: PREF.save }));
+    });
+    expect(save).toHaveBeenCalledWith({ roundId: ROUND.id, timePref: "evening", weekdays: [1, 5], unavailable: ["2027-01-04", "2027-01-06", "2027-01-08"] });
   });
 
   it("open and filled: the summary and Change", () => {
@@ -224,7 +250,7 @@ describe("DateGrid", () => {
     const onChange = vi.fn();
     const onLimit = vi.fn();
     render(<DateGrid label="Away" start="2027-01-04" end="2027-01-31" open={["2027-01-04", "2027-01-06"]} value={["2027-01-04"]} onChange={onChange} max={1} onLimit={onLimit} />);
-    fireEvent.click(screen.getByRole("button", { name: "6 January 2027" }));
+    fireEvent.click(screen.getByRole("button", { name: /^6 Jan/ }));
     expect(onLimit).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: "4 January 2027, away" }));
     expect(onChange).toHaveBeenCalledWith([]);

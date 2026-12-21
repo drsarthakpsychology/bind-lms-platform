@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation";
 import { labelClass, primaryButton, quietButton, textButton } from "@/components/ds/parts";
 import type { ClinicMyRound, ClinicRoundPrefBody, ClinicTimePref } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
-import { DateGrid } from "./date-grid";
+import { localDate } from "@/lib/clinic/time";
+import { AwayCalendar } from "./away-calendar";
+import { asDays, draftFrom, type AwayDraft } from "./away-cal";
 import { WEEKDAYS } from "./format";
 import type { Res } from "./result";
 import { PREF, offIndia, prefState, prefSummary, savedLine, timeChoice, tooFewLine } from "./round-format";
@@ -141,6 +143,8 @@ function PrefForm({
   const [time, setTime] = React.useState<ClinicTimePref | null>(data.pref?.timePref ?? null);
   const [days, setDays] = React.useState<number[]>(() => (data.pref?.weekdays ?? []).filter((d) => round.weekdays.includes(d)));
   const [away, setAway] = React.useState<string[]>(() => (data.pref?.unavailable ?? []).filter((d) => round.openDates.includes(d)));
+  const [today] = React.useState(() => localDate(Date.now()));
+  const [awayDraft, setAwayDraft] = React.useState<AwayDraft>(() => draftFrom(away));
   const [atLimit, setAtLimit] = React.useState(false);
   const [pending, setPending] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
@@ -193,7 +197,33 @@ function PrefForm({
     <form onSubmit={submit} className="flex min-w-0 flex-col gap-5" noValidate>
       <p className="max-w-[60ch] type-small text-muted-foreground">{PREF.lead}</p>
 
-      <fieldset className="flex min-w-0 flex-col gap-2">
+      {round.openDates.length ? (
+        <fieldset className="flex min-w-0 flex-col gap-2" data-testid="pref-sec-away">
+          <legend className={cn(labelClass, "mb-1")}>{PREF.away}</legend>
+          <p className="max-w-[60ch] type-small text-muted-foreground">{PREF.awayHelp}</p>
+          <AwayCalendar
+            label={PREF.away}
+            open={round.openDates}
+            value={awayDraft}
+            today={today}
+            limit={round.maxUnavailable}
+            onLimit={() => setAtLimit(true)}
+            onChange={(next) => {
+              setAtLimit(false);
+              setAwayDraft(next);
+              setAway(asDays(next, round.openDates));
+            }}
+            idPrefix="pref-away"
+          />
+          {atLimit ? (
+            <p role="status" className="type-small font-semibold">
+              {PREF.atLimit}
+            </p>
+          ) : null}
+        </fieldset>
+      ) : null}
+
+      <fieldset className="flex min-w-0 flex-col gap-2" data-testid="pref-sec-time">
         <legend className={cn(labelClass, "mb-2")}>{PREF.time}</legend>
         <div role="radiogroup" aria-label={PREF.time} className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-3">
           {TIME_PREFS.map((p) => (
@@ -241,31 +271,6 @@ function PrefForm({
               );
             })}
           </div>
-        </fieldset>
-      ) : null}
-
-      {round.openDates.length ? (
-        <fieldset className="flex min-w-0 flex-col gap-2">
-          <legend className={cn(labelClass, "mb-1")}>{PREF.away}</legend>
-          <p className="max-w-[60ch] type-small text-muted-foreground">{PREF.awayHelp}</p>
-          <DateGrid
-            label={PREF.away}
-            start={round.startDate}
-            end={round.endDate}
-            open={round.openDates}
-            value={away}
-            max={round.maxUnavailable}
-            onChange={(next) => {
-              setAtLimit(false);
-              setAway(next);
-            }}
-            onLimit={() => setAtLimit(true)}
-          />
-          {atLimit ? (
-            <p role="status" className="type-small font-semibold">
-              {PREF.atLimit}
-            </p>
-          ) : null}
         </fieldset>
       ) : null}
 
