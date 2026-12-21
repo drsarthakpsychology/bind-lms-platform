@@ -385,6 +385,7 @@ export function PreviewBody({ p, round, canWrite, casesPerVisit, live, onPublish
   const [publishing, setPublishing] = React.useState(false);
   const [shuffling, setShuffling] = React.useState(false);
   const [discarding, setDiscarding] = React.useState(false);
+  const [regive, setRegive] = React.useState(false);
   const { once, busy } = useOneAction();
   if (!p.made) return <Quiet>{live ? "Nothing is published yet." : "No schedule yet. Make it in step 3."}</Quiet>;
   const hard = p.problems.filter((x) => x.hard);
@@ -420,6 +421,11 @@ export function PreviewBody({ p, round, canWrite, casesPerVisit, live, onPublish
         <T v="caption" tone="muted" num>
           {`${p.edits} ${p.edits === 1 ? "change" : "changes"} made by hand.`}
         </T>
+      ) : null}
+      {live && canWrite ? (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
+          <SmallButton label="Give days again, same teams" onPress={() => setRegive(true)} testID="pv-regive" />
+        </View>
       ) : null}
       {draft && canWrite ? (
         <View style={{ gap: space[2] }}>
@@ -469,6 +475,7 @@ export function PreviewBody({ p, round, canWrite, casesPerVisit, live, onPublish
       <AddSheet key={adding?.userId ?? "none"} person={adding} p={p} roundId={round.id} onClose={() => setAdding(null)} />
       <PublishSheet open={publishing} round={round} people={people} roundId={round.id} onClose={() => setPublishing(false)} onDone={(u) => onPublished?.(u)} />
       <ShuffleSheet open={shuffling} p={p} roundId={round.id} onClose={() => setShuffling(false)} />
+      <RegiveSheet open={regive} p={p} roundId={round.id} onClose={() => setRegive(false)} />
       <Sheet open={discarding} onClose={() => setDiscarding(false)} title="Start over?" testID="pv-discard-sheet">
         <View style={{ gap: space[4] }}>
           <T tone="muted">This schedule is thrown away. Answers and leads are kept.</T>
@@ -476,6 +483,38 @@ export function PreviewBody({ p, round, canWrite, casesPerVisit, live, onPublish
         </View>
       </Sheet>
     </View>
+  );
+}
+
+/**
+ * "Give days again, same teams" on the published schedule (owner, 21 Dec 2026): teams, leads and
+ * members stay; the OPD days from tomorrow are worked out again with this many seats per session
+ * (default: the biggest team). Students are told a few minutes later.
+ */
+function RegiveSheet({ open, p, roundId, onClose }: { open: boolean; p: W.ClinicRoundPreview; roundId: string; onClose: () => void }) {
+  const { once, busy } = useOneAction();
+  const biggest = Math.max(1, ...p.teams.map((t) => t.members.length));
+  const [seats, setSeats] = React.useState(biggest);
+  const [tell, setTell] = React.useState(true);
+  if (!open) return null;
+  const go = () => once(() => adminRoundCalls.live(roundId, { action: "regive", seats, notify: tell }), tell ? "Days given again. Students are told in a few minutes." : "Days given again.").then((r) => r && onClose());
+  return (
+    <Sheet open onClose={onClose} title="Give the OPD days again?" testID="pv-regive-sheet">
+      <View style={{ gap: space[4] }}>
+        <T tone="muted">Teams, leads and members stay as they are. The OPD days from tomorrow are worked out again. Days already done or with cases logged stay.</T>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
+          <T v="body" style={{ flex: 1 }} num>{`Seats per session: ${seats}`}</T>
+          <SmallButton label="Fewer" onPress={() => setSeats((n) => Math.max(1, n - 1))} testID="pv-regive-less" />
+          <SmallButton label="More" onPress={() => setSeats((n) => Math.min(200, n + 1))} testID="pv-regive-more" />
+        </View>
+        {seats < biggest ? <T v="small" tone="muted">{`A team has ${biggest} students. With fewer seats a team does not fit one session.`}</T> : null}
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space[1] }}>
+          <Check on={tell} onPress={() => setTell((x) => !x)} label="Tell students" testID="pv-regive-tell" />
+          <T v="body">Tell students</T>
+        </View>
+        <Button label="Give days again" busy={busy} needsServer onPress={() => void go()} testID="pv-regive-go" />
+      </View>
+    </Sheet>
   );
 }
 

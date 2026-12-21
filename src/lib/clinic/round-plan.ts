@@ -94,7 +94,18 @@ export type PlanStats = {
   /** Guest visits (a make-up day with another team). */
   guests: number;
 };
-export type RoundPlan = { v: 1; seed: number; visitsEach: number; teams: PlanTeam[]; visits: PlanVisit[]; people: PlanPerson[]; short: { userId: string; missing: number }[]; stats: PlanStats };
+export type RoundPlan = {
+  v: 1;
+  seed: number;
+  visitsEach: number;
+  teams: PlanTeam[];
+  visits: PlanVisit[];
+  people: PlanPerson[];
+  short: { userId: string; missing: number }[];
+  stats: PlanStats;
+  /** After publish: days taken off by leave or a day away that found no free later day yet (`repairPlan` tries again each time). */
+  needsDay?: { userId: string; date: string; batch: ClinicBatch }[];
+};
 export type MakeResult =
   | { ok: true; plan: RoundPlan }
   | { ok: false; reason: "no_students" | "no_days" | "bad_lead" | "more_leads" | "no_leads"; batch?: ClinicBatch; more?: number; students?: number; leads?: number; biggest?: number };
@@ -107,6 +118,7 @@ export type PlanEdit =
   | { action: "visit"; userId: string; fromDate: string; toDate: string };
 
 export type PlanProblemCode =
+  | "no_visits"
   | "away"
   | "before_join"
   | "away_fixed"
@@ -962,6 +974,13 @@ export function checkPlan(plan: RoundPlan, input: RoundInput): PlanProblem[] {
   const out: PlanProblem[] = [];
   const name = (u: string) => ctx.byId.get(u)?.name || "A student";
   const teamByKey = new Map(plan.teams.map((t) => [t.key, t]));
+  // 0. A schedule where nobody gets a day (students per day smaller than a team) is never published.
+  // Also refused: fewer visits each than the case target needs because a team does not fit in a session.
+  if (plan.people.length && ctx.V > 0) {
+    const none = !plan.visits.some((v) => !ctx.fixedKeys.has(`${v.userId}|${v.date}`));
+    const seats = Math.max(0, ...input.days.map((d) => d.seats));
+    if (none || (plan.visitsEach < ctx.V && seats < biggestTeam(plan))) out.push({ code: "no_visits", hard: true, text: noVisitsText(plan, input) });
+  }
   const teamOf = new Map<string, PlanTeam>();
   for (const t of plan.teams)
     for (const m of t.members) {
@@ -1269,4 +1288,191 @@ export function restoreVisit(plan: RoundPlan, input: RoundInput, userId: string,
   const teamKey = there.includes(own.key) ? own.key : (there[0] ?? own.key);
   addVisit(book, { userId, date, batch, teamKey, guest: teamKey !== own.key });
   return { ok: true, plan: finish(ctx, plan, teams, book.visits, new Set([userId]), new Set()) };
+}
+
+/** Why nobody got a day, with the numbers (students per day smaller than a team, or no dates). */
+export function noVisitsText(plan: Pick<RoundPlan, "teams">, input: Pick<RoundInput, "days">): string {
+  if (!input.days.length) return "Nobody gets an OPD day: there are no OPD dates in this period. Check the dates and the OPD days of the week, then make the schedule again.";
+  const biggest = Math.max(0, ...plan.teams.map((t) => t.members.length));
+  const seats = Math.max(0, ...input.days.map((d) => d.seats));
+  if (biggest > seats) return seatsTooFewText(seats, biggest);
+  return "Nobody gets an OPD day. Check the dates and students per day, then make the schedule again.";
+}
+
+/** The refusal when a team does not fit in one session. */
+export const seatsTooFewText = (seats: number, biggest: number) => `Seats per session (${seats}) is less than a team (${biggest}). Set seats to at least ${biggest}.`;
+
+/** The biggest team a plan has (0 with no teams). */
+export const biggestTeam = (plan: Pick<RoundPlan, "teams">) => Math.max(0, ...plan.teams.map((t) => t.members.length));
+
+/** One repair: a visit moved to a later day (`to`), or taken off with no free day left (`to` null). */
+export type RepairMove = { userId: string; from: string; to: string | null; batch: ClinicBatch; teamKey: string | null; guest: boolean };
+export type RepairResult = { plan: RoundPlan; changed: boolean; moves: RepairMove[]; dropped: string[] };
+
+/**
+ * After publish (owner, 21 Dec 2026: "if anyone takes leave later, it gets rebuilt"). On the
+ * current facts:
+ *   - students no longer in the input (taken off the OPD list, left the cohort) leave their team
+ *     and lose their days from `from` on; a lead who leaves takes the lead off the team,
+ *   - a visit from `from` on, on a date the student now cannot come (approved leave, a new day
+ *     away or stretch), moves to the nearest later OPD day of the same time of day with a free
+ *     seat: their own team's day, unless another team's day comes more than a week sooner (then
+ *     they go with that team, never taking it past max + 1 on that day),
+ *   - travel partners who lose the same day move together when one day has room for both,
+ *   - no free day: the visit goes on `needsDay` and is tried again on every later repair.
+ * Days before `from`, kept days (`fixedVisits`) and logged days (`kept`, "userId|date") never
+ * change, nobody changes team, and leads stay with their team. Pure; same facts, same answer.
+ */
+export function repairPlan(plan: RoundPlan, input: RoundInput, from: string, kept: ReadonlySet<string> = new Set()): RepairResult {
+  const ctx = ctxOf(input);
+  const fixed = (u: string, d: string) => ctx.fixedKeys.has(`${u}|${d}`) || kept.has(`${u}|${d}`);
+  const inPlan = new Set([...plan.people.map((p) => p.userId), ...plan.teams.flatMap((t) => t.members)]);
+  const dropped = [...inPlan].filter((u) => !ctx.byId.has(u)).sort(cmp);
+  const gone = new Set(dropped);
+  const teams: PlanTeam[] = plan.teams.map((t) => ({ ...t, members: t.members.filter((m) => !gone.has(m)), leadId: t.leadId && gone.has(t.leadId) ? null : t.leadId, days: [...t.days] }));
+  const teamOf = new Map<string, PlanTeam>();
+  for (const t of teams) for (const m of t.members) teamOf.set(m, t);
+  type Lost = { userId: string; date: string; batch: ClinicBatch; again: boolean };
+  const lost: Lost[] = [];
+  const keep: PlanVisit[] = [];
+  for (const v of plan.visits) {
+    const later = v.date >= from && !fixed(v.userId, v.date);
+    if (gone.has(v.userId)) {
+      if (!later) keep.push(v);
+      continue;
+    }
+    if (later && teamOf.has(v.userId) && !canCome(ctx, v.userId, v.date)) lost.push({ userId: v.userId, date: v.date, batch: v.batch, again: false });
+    else keep.push(v);
+  }
+  for (const n of plan.needsDay ?? []) if (teamOf.has(n.userId) && !lost.some((l) => l.userId === n.userId && l.date === n.date)) lost.push({ ...n, again: true });
+  const book = bookOf(keep);
+  const onDay = teamsOnDay(teams);
+  const cap = input.rule.max + 1;
+  const hostCount = (key: string, date: string, batch: ClinicBatch) => book.visits.filter((v) => v.teamKey === key && v.date === date && v.batch === batch).length;
+  const place = (users: readonly string[], after: string, own: PlanTeam): { date: string; teamKey: string; guest: boolean } | null => {
+    let mine: { date: string; teamKey: string; guest: boolean } | null = null;
+    let guest: { date: string; teamKey: string; guest: boolean } | null = null;
+    for (const s of ctx.sessions[own.batch]) {
+      if (s.date <= after || s.date < from) continue;
+      if (users.some((u) => book.dates.get(u)?.has(s.date) || !canCome(ctx, u, s.date))) continue;
+      if (seatsFree(ctx, book, s.date, own.batch) < users.length) continue;
+      const there = onDay.get(sk(s.date, own.batch)) ?? [];
+      if (there.includes(own.key)) {
+        mine = { date: s.date, teamKey: own.key, guest: false };
+        break;
+      }
+      if (!guest) {
+        const host = there.filter((k) => hostCount(k, s.date, own.batch) + users.length <= cap).sort((a, b) => hostCount(a, s.date, own.batch) - hostCount(b, s.date, own.batch) || cmp(a, b))[0];
+        if (host) guest = { date: s.date, teamKey: host, guest: true };
+      }
+    }
+    if (mine && (!guest || daysBetween(guest.date, mine.date) <= 7)) return mine;
+    return guest ?? mine;
+  };
+  // Travel partners who lost the same date in the same team move as one.
+  const groups = groupsOf(input.together, new Set(teamOf.keys()));
+  const groupOf = new Map<string, number>();
+  groups.forEach((g, i) => g.forEach((u) => groupOf.set(u, i)));
+  const units = new Map<string, Lost[]>();
+  for (const l of [...lost].sort((a, b) => cmp(a.date, b.date) || cmp(a.userId, b.userId))) {
+    const g = groupOf.get(l.userId);
+    const k = `${g === undefined ? l.userId : `g${g}:${teamOf.get(l.userId)!.key}`}|${l.date}`;
+    units.set(k, [...(units.get(k) ?? []), l]);
+  }
+  const moves: RepairMove[] = [];
+  const stuck: { userId: string; date: string; batch: ClinicBatch }[] = [];
+  const put = (l: Lost, got: { date: string; teamKey: string; guest: boolean } | null) => {
+    const own = teamOf.get(l.userId)!;
+    if (got) {
+      addVisit(book, { userId: l.userId, date: got.date, batch: own.batch, teamKey: got.teamKey, guest: got.guest });
+      moves.push({ userId: l.userId, from: l.date, to: got.date, batch: own.batch, teamKey: got.teamKey, guest: got.guest });
+      return;
+    }
+    stuck.push({ userId: l.userId, date: l.date, batch: l.batch });
+    if (!l.again) moves.push({ userId: l.userId, from: l.date, to: null, batch: l.batch, teamKey: null, guest: false });
+  };
+  for (const unit of units.values()) {
+    const own = teamOf.get(unit[0]!.userId)!;
+    const together = unit.length > 1 ? place(unit.map((l) => l.userId), unit[0]!.date, own) : null;
+    if (together) for (const l of unit) put(l, together);
+    else for (const l of unit) put(l, place([l.userId], l.date, own));
+  }
+  const before = JSON.stringify(plan.needsDay ?? []);
+  stuck.sort((a, b) => cmp(a.date, b.date) || cmp(a.userId, b.userId));
+  const changed = dropped.length > 0 || moves.length > 0 || JSON.stringify(stuck) !== before;
+  if (!changed) return { plan, changed: false, moves: [], dropped: [] };
+  const base: RoundPlan = { ...plan, people: plan.people.filter((p) => !gone.has(p.userId)) };
+  delete base.needsDay;
+  const next = finish(ctx, base, teams, book.visits, new Set(moves.map((m) => m.userId)), new Set());
+  if (stuck.length) next.needsDay = stuck;
+  return { plan: next, changed: true, moves, dropped };
+}
+
+/**
+ * "Give days again, same teams" (owner, 21 Dec 2026): the teams, leads and members of a plan
+ * stay exactly as they are; only the team days and the visits are worked out again on the
+ * current facts (new seats per session, new dates away). The same day steps as `makeSchedule`
+ * (3 and 6): how many days each side can give, the days per team, own team days in date order,
+ * then make-ups. Students no longer in the input leave their team; nobody is added.
+ */
+export function regiveDays(plan: RoundPlan, input: RoundInput): RoundPlan {
+  const ctx = ctxOf(input);
+  const teams: PlanTeam[] = plan.teams.map((t) => {
+    const members = t.members.filter((m) => ctx.byId.has(m));
+    return { ...t, members, leadId: t.leadId && members.includes(t.leadId) ? t.leadId : null, days: [] };
+  });
+  const keyOf = new Map<string, PlanTeam>();
+  for (const t of teams) for (const m of t.members) keyOf.set(m, t);
+  const base = newBook();
+  for (const f of ctx.fixed) addVisit(base, { userId: f.userId, date: f.date, batch: f.batch, teamKey: "", guest: keyOf.get(f.userId)?.batch !== f.batch });
+  let room = ctx.V;
+  for (const b of SIDES) {
+    const ts = teams.filter((t) => t.batch === b);
+    if (!ts.length) continue;
+    const biggest = Math.max(...ts.map((t) => t.members.length));
+    const slots = ctx.sessions[b].reduce((n, s) => n + Math.floor(Math.max(0, s.seats - (base.used.get(sk(s.date, b)) ?? 0)) / Math.max(1, biggest)), 0);
+    room = Math.min(room, Math.floor(slots / ts.length));
+  }
+  room = Math.max(0, room);
+  for (const b of SIDES) {
+    const ts = teams.filter((t) => t.batch === b);
+    if (!ts.length) continue;
+    const days = assignDays(ctx, ts, b, room, base);
+    for (const t of ts) t.days = [...(days.get(t.key) ?? [])].sort(cmp);
+  }
+  const onDay = teamsOnDay(teams);
+  const book = newBook();
+  for (const f of ctx.fixed) {
+    const own = keyOf.get(f.userId);
+    const there = onDay.get(sk(f.date, f.batch)) ?? [];
+    const teamKey = own && there.includes(own.key) ? own.key : (there[0] ?? own?.key ?? "");
+    addVisit(book, { userId: f.userId, date: f.date, batch: f.batch, teamKey, guest: teamKey !== own?.key });
+  }
+  const missed = new Map<string, string[]>();
+  const calendar = teams.flatMap((t) => t.days.map((d) => ({ d, t }))).sort((a, b) => cmp(a.d, b.d) || cmp(a.t.batch, b.t.batch));
+  for (const { d, t } of calendar) {
+    for (const m of t.members) {
+      if ((book.count.get(m) ?? 0) >= room || book.dates.get(m)?.has(d)) continue;
+      if (!canCome(ctx, m, d) || seatsFree(ctx, book, d, t.batch) <= 0) {
+        missed.set(m, [...(missed.get(m) ?? []), d]);
+        continue;
+      }
+      addVisit(book, { userId: m, date: d, batch: t.batch, teamKey: t.key, guest: false });
+    }
+  }
+  const needy = [...keyOf.keys()].sort((a, b) => (book.count.get(a) ?? 0) - (book.count.get(b) ?? 0) || cmp(ctx.byId.get(a)!.submittedAt ?? "\uffff", ctx.byId.get(b)!.submittedAt ?? "\uffff") || byTie(ctx)(a, b));
+  for (const u of needy) {
+    const t = keyOf.get(u)!;
+    makeUps(ctx, book, u, t.batch, t.key, room, missed.get(u) ?? [], onDay);
+  }
+  const visits = sortVisits(book.visits);
+  const was = new Map(plan.people.map((p) => [p.userId, p]));
+  const people = [...keyOf.keys()].sort(cmp).map((u) => {
+    const t = keyOf.get(u)!;
+    const p = was.get(u);
+    return personOf(ctx, u, t.batch, t.key, visits.filter((v) => v.userId === u), room, { timeFull: Boolean(p?.reasons.includes("time_full")), hand: Boolean(p?.reasons.includes("moved_by_hand")) });
+  });
+  const next: RoundPlan = { v: 1, seed: plan.seed, visitsEach: room, teams, visits, people, short: shortOf(people, room), stats: null as unknown as PlanStats };
+  next.stats = planStats(next, input);
+  return next;
 }

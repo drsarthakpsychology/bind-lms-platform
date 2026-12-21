@@ -4,7 +4,7 @@ import { isHiddenAccount } from "@/lib/people/hidden";
 import { isTestCohort } from "@/lib/test-mode/rules";
 import { isEnded } from "@/lib/cohorts/ended";
 import { chunk, fetchAll, must, type Db } from "./data";
-import { closeWords, invitedSet, sendHeldNotices, type RoundPrefRow, type RoundRow } from "./rounds";
+import { closeWords, invitedSet, repairPublished, sendHeldNotices, type RoundPrefRow, type RoundRow } from "./rounds";
 import { stepMissing } from "./teams";
 
 /**
@@ -30,6 +30,13 @@ export async function runRoundReminders({ db, now, notify }: RoundReminderDeps):
     held = await sendHeldNotices(db, now);
   } catch (e) {
     heldErrors.push(`held notices: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  // Safety pass: each published schedule repairs days hit by leave or days away it missed (repairPublished never throws).
+  try {
+    const pub = await db.from("clinic_opd_rounds").select("cohort_id").eq("status", "published");
+    for (const c of new Set((pub.data as { cohort_id: string }[] | null)?.map((x) => x.cohort_id) ?? [])) await repairPublished(db, c, null, now);
+  } catch (e) {
+    heldErrors.push(`repair: ${e instanceof Error ? e.message : String(e)}`);
   }
   const res = await db.from("clinic_opd_rounds").select("*").eq("status", "collecting").order("id");
   if (res.error && stepMissing(res.error)) return { ok: heldErrors.length === 0, rounds: 0, sent: held, errors: heldErrors, note: "OPD preferences are not switched on yet" };
