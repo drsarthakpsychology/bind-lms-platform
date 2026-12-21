@@ -37,7 +37,7 @@ import { notifyClinic } from "@/lib/notify/clinic";
 import { opdNotice } from "./round-notice";
 import { assertSandbox, chunk, cohortStudents, fetchAll, loadBundle, loadSettings, must, namesOf, opdSessionOf, requireCohort, studentCohort, todayOf, type Bundle, type Db, type Person } from "./data";
 import { opdDays, type GenDay } from "./opd";
-import { applyEdit, biggestTeam, checkPlan, makeSchedule, makeupOptions, planStats, regiveDays, repairPlan, roomCheck, suggestLeads, type PlanProblem, type RepairMove, type RepairTrim, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
+import { applyEdit, checkPlan, makeSchedule, makeupOptions, planStats, regiveDays, repairPlan, roomCheck, suggestLeads, type PlanProblem, type RepairMove, type RepairTrim, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
 import { TEAM_RULE, changedUsers, diffPlan, nextTeamNames, type LiveRow, type RotWant } from "./team-plan";
 import { clockWords, isWeekdayRow, loadTeams, nextDaysLine, roundModeOf, soft, stepMissing, timesOf, toDayRequest, type DayRequestRow, type MemberRow, type TeamRow } from "./teams";
 import { parseEmails } from "./invite-emails";
@@ -1130,12 +1130,6 @@ function refuseMake(res: Extract<ReturnType<typeof makeSchedule>, { ok: false }>
   }
 }
 
-/** A plan where nobody gets a day, or fewer days than the case target needs because a team does not fit in a session, is refused with the numbers. */
-function refuseNoVisits(plan: RoundPlan, input: RoundInput): void {
-  const bad = checkPlan(plan, input).find((p) => p.code === "no_visits");
-  if (bad) throw new ApiFail("conflict", bad.text, { seatsAtLeast: biggestTeam(plan) });
-}
-
 /** POST /clinic/admin/opd/round/:id/make: a draft schedule on the round. Nothing live changes. */
 export async function makeRound(db: Db, id: string, body: ClinicRoundMakeBody, actor: string, now: number): Promise<ClinicRoundPreview> {
   const r = await loadRound(db, id);
@@ -1170,7 +1164,6 @@ export async function makeRound(db: Db, id: string, body: ClinicRoundMakeBody, a
   const ctx = await makeCtx(db, { ...r, locks }, params, seed, now);
   const res = makeSchedule(ctx.input);
   if (!res.ok) refuseMake(res);
-  refuseNoVisits(res.plan, ctx.input);
   const rows = must(
     await db
       .from("clinic_opd_rounds")
@@ -1246,19 +1239,16 @@ async function previewFrom(db: Db, ctx: MakeCtx): Promise<ClinicRoundPreview> {
     else d.teams.add(teamName.get(v.teamKey) ?? v.teamKey);
     byDay.set(k, d);
   }
-  const sizes: Record<ClinicBatch, { count: number; size: number }> = { morning: { count: 0, size: 0 }, evening: { count: 0, size: 0 } };
+  const sizes: Record<ClinicBatch, { count: number; students: number }> = { morning: { count: 0, students: 0 }, evening: { count: 0, students: 0 } };
   for (const t of plan.teams) {
     sizes[t.batch].count++;
-    sizes[t.batch].size = Math.max(sizes[t.batch].size, t.members.length);
+    sizes[t.batch].students += t.members.length;
   }
   // Hard problems block Publish; the others are warnings.
   const problems =
     r.status === "published"
-      ? // Published: what still needs the admin (nobody has a day; days that found no free later day).
-        [
-          ...checkPlan(plan, ctx.input).filter((p) => p.code === "no_visits").map((p) => ({ code: p.code, hard: false, text: p.text })),
-          ...(plan.needsDay ?? []).map((n) => ({ code: "needs_day", hard: false, userId: n.userId, date: n.date, text: needsDayText(n, names) })),
-        ]
+      ? // Published: what still needs the admin (days that found no free later day).
+        (plan.needsDay ?? []).map((n) => ({ code: "needs_day", hard: false, userId: n.userId, date: n.date, text: needsDayText(n, names) }))
       : checkPlan(plan, ctx.input).map((p) => ({ code: p.code, hard: p.hard, ...(p.userId ? { userId: p.userId } : {}), ...(p.date ? { date: p.date } : {}), text: problemText(p) }));
   const out: ClinicRoundPreview = {
     ...base,
@@ -1812,11 +1802,10 @@ export async function liveEdit(db: Db, id: string, edit: ClinicRoundLiveEdit, ac
  */
 async function regiveLive(db: Db, r: RoundRow, edit: Extract<ClinicRoundLiveEdit, { action: "regive" }>, actor: string, now: number): Promise<ClinicRoundPreview> {
   const plan = r.plan!;
-  const seats = edit.seats ?? Math.max(1, biggestTeam(plan));
+  const seats = edit.seats ?? DEFAULT_SEATS_PER_SESSION;
   const params: RoundParams = { ...(r.params ?? {}), seats: { morning: seats, evening: seats }, keepTeams: true };
   const ctx = await makeCtx(db, r, params, seedOf(r) ?? 0, now);
   const next = regiveDays(plan, ctx.input);
-  refuseNoVisits(next, ctx.input);
   const hard = checkPlan(next, ctx.input).filter((p) => p.hard);
   if (hard.length) throw new ApiFail("conflict", `Fix these first: ${hard.slice(0, 3).map(problemText).join(" ")}`, { problems: hard.map(problemText) });
   // Claimed first (edits counter): two presses never both write. A held publish Undo ends here (the days changed).

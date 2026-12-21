@@ -99,26 +99,25 @@ export function visitsFor(caseTarget: number, casesPerVisit: number): number {
   return Math.ceil(Math.max(1, caseTarget) / Math.max(1, casesPerVisit));
 }
 
-/** Rough room before Make: per time of day, team OPD days needed against team OPD days the dates hold. */
+/** Rough room before Make: per time of day, individual visits needed against the seats the dates hold. */
 export function roomEstimate(o: { dates: number; leads: Record<ClinicBatch, number>; students: Record<ClinicBatch, number>; seats: Record<ClinicBatch, number>; visits: number }): Record<ClinicBatch, { need: number; have: number; teams: number }> {
   const one = (b: ClinicBatch) => {
-    const teams = o.leads[b];
-    const size = teams ? Math.ceil(o.students[b] / teams) : 0;
-    const perSession = size ? Math.max(1, Math.floor(o.seats[b] / size)) : 1;
-    return { need: teams * o.visits, have: o.dates * perSession, teams };
+    const need = o.students[b] * o.visits;
+    const have = o.dates * Math.max(0, o.seats[b]);
+    return { need, have, teams: o.leads[b] };
   };
   return { morning: one("morning"), evening: one("evening") };
 }
 
-/** "Each team needs 4 OPD days. Morning: 6 teams need 24 days, your dates have 26. ..." or the short line per time of day. */
+/** "Each student needs 4 OPD visits. Morning: 156 visits needed, your dates hold 180 seats. ..." or the short line per time of day. */
 export function roomLines(room: Record<ClinicBatch, { need: number; have: number; teams?: number }>, visits: number): { text: string; alert: boolean }[] {
-  const out: { text: string; alert: boolean }[] = [{ text: `Each team needs ${plural(visits, "OPD day", "OPD days")}.`, alert: false }];
+  const out: { text: string; alert: boolean }[] = [{ text: `Each student needs ${plural(visits, "OPD visit", "OPD visits")}.`, alert: false }];
   for (const b of ["morning", "evening"] as const) {
     const r = room[b];
     if (!r.need) continue;
     const word = b === "morning" ? "Morning" : "Evening";
-    if (r.have < r.need) out.push({ text: `${word} is short by ${plural(r.need - r.have, "OPD day", "OPD days")}. Add ${b === "evening" ? "an" : "a"} ${b} day of the week, a later end date, or more students in one session.`, alert: true });
-    else out.push({ text: `${word}: ${r.teams !== undefined ? `${plural(r.teams, "team", "teams")} need` : "teams need"} ${plural(r.need, "day", "days")}, your dates have ${r.have}.`, alert: false });
+    if (r.have < r.need) out.push({ text: `${word} is short by ${plural(r.need - r.have, "seat", "seats")}. Add ${b === "evening" ? "an" : "a"} ${b} day of the week, a later end date, or more students in one session.`, alert: true });
+    else out.push({ text: `${word}: ${plural(r.need, "visit", "visits")} needed, your dates hold ${plural(r.have, "seat", "seats")}.`, alert: false });
   }
   return out;
 }

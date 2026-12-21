@@ -130,9 +130,9 @@ describe("OPD schedule words", () => {
 
   it("room, fairness and publish lines", () => {
     expect(roomLines({ morning: { need: 24, have: 26, teams: 6 }, evening: { need: 20, have: 16, teams: 5 } }, 4).map((l) => l.text)).toEqual([
-      "Each team needs 4 OPD days.",
-      "Morning: 6 teams need 24 days, your dates have 26.",
-      "Evening is short by 4 OPD days. Add an evening day of the week, a later end date, or more students in one session.",
+      "Each student needs 4 OPD visits.",
+      "Morning: 24 visits needed, your dates hold 26 seats.",
+      "Evening is short by 4 seats. Add an evening day of the week, a later end date, or more students in one session.",
     ]);
     const lines = fairnessLines(STATS, { people: 66, visitsEach: 4, casesPerVisit: 2, names: (u) => u });
     expect(lines.map((l) => l.text)).toEqual([

@@ -285,20 +285,16 @@ describe("OPD rounds: preferences", () => {
 });
 
 describe("OPD rounds: make, preview, publish", () => {
-  it("make refuses while open, says which time of day needs a lead, then makes a draft with nothing live", async () => {
+  it("make refuses while open, then makes a draft with nothing live", async () => {
     await openR();
     expect((await makeR()).status).toBe(409);
     await closeR();
     await leads([STUDENT_ID]);
-    // One morning lead and the default 7 seats: the whole morning side is one team that does not fit a session, refused with the numbers.
+    // One morning lead and the default 7 seats: the whole morning side is one team; students attend individually, so this is fine.
     const short = await makeR();
-    expect(short.status).toBe(409);
-    expect(short.error!.message).toMatch(/^Seats per session \(\d+\) is less than a team \(\d+\)\. Set seats to at least \d+\.$/);
-    // Enough seats: one team of the whole morning side.
-    const big = await makeR({ allowBigTeams: true, seats: { morning: 20, evening: 20 } });
-    expect(big.status).toBe(200);
-    expect(big.data.teams).toHaveLength(1);
-    expect(big.data.teams[0].members.length).toBeGreaterThan(7);
+    expect(short.status).toBe(200);
+    expect(short.data.teams).toHaveLength(1);
+    expect(short.data.teams[0].members.length).toBeGreaterThan(7);
     await leads([STUDENT_ID, sid(7)]);
     const r = await makeR({ allowBigTeams: false });
     expect(r.status).toBe(200);
@@ -1186,13 +1182,15 @@ describe("OPD published schedule: give days again, and the schedule repairs itse
   const round = () => tables().clinic_opd_rounds![0]! as Row & { plan: { teams: { key: string; leadId: string | null; members: string[] }[]; visits: { userId: string; date: string }[] }; undo: Row | null; notified_at: string | null };
   const titles = (u: string) => (tables().notifications ?? []).filter((n) => n.user_id === u).map((n) => String(n.title));
 
-  it("Make with fewer seats than a team is refused with the numbers", async () => {
+  it("Make with fewer seats than a team works: students attend individually", async () => {
     await openR();
     await closeR();
     await leads([STUDENT_ID, sid(7)]);
     const r = await makeR({ seats: { morning: 2, evening: 2 } });
-    expect(r.status).toBe(409);
-    expect(r.error!.message).toMatch(/^Seats per session \(2\) is less than a team \(\d\)\. Set seats to at least \d\.$/);
+    expect(r.status).toBe(200);
+    expect(r.data.teams).toHaveLength(2);
+    // A session holds at most its 2 seats, even though the teams are bigger.
+    for (const d of r.data.days as { seats: number; used: number }[]) expect(d.used).toBeLessThanOrEqual(d.seats);
   });
 
   it("Give days again keeps every team, lead and member, writes the days and tells every student at once", async () => {

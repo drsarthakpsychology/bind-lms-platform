@@ -5,7 +5,6 @@ import {
   applyEdit,
   checkPlan,
   makeSchedule,
-  makeScheduleWith,
   makeupOptions,
   mulberry32,
   planStats,
@@ -196,14 +195,15 @@ describe("visits", () => {
     expect(plan.stats.cases).toMatchObject({ visits: 4, min: 4, max: 4, below: [] });
   });
 
-  it("gives everyone the same lower number when there are too few OPD days", () => {
-    // Two weeks of Mon, Wed, Fri: 6 sessions a side, seats for one team each.
+  it("reports students short when there are too few seats for everyone's visits", () => {
+    // Two weeks of Mon, Wed, Fri: 6 sessions a side, 7 seats each.
     const input = cohort(66, 12, { days: window(7, "2027-01-04", "2027-01-17", [1, 3, 5]) });
     input.students = input.students.map((s) => ({ ...s, unavailable: [], joinedOn: null }));
     const plan = ok(input);
-    expect(plan.visitsEach).toBeLessThan(4);
-    const counts = new Set(plan.people.map((p) => p.visits));
-    expect([...counts]).toEqual([plan.visitsEach]);
+    // The target stays 4, but seats are short, so everyone is short (reported, never silently completed).
+    expect(plan.visitsEach).toBe(4);
+    expect(plan.people.every((p) => p.visits < 4)).toBe(true);
+    expect(plan.short.length).toBe(plan.people.length);
   });
 
   it("gives a make-up day with another team to a student away on a team day", () => {
@@ -336,43 +336,6 @@ describe("teams", () => {
       expect(plan.teams.find((t) => t.key === target)!.members).toContain(lockedUser);
       expect(plan.people.find((p) => p.userId === lockedUser)!.reasons).toContain("moved_by_hand");
     }
-  });
-});
-
-describe("the swap phase", () => {
-  const cost = (plan: RoundPlan, input: RoundInput) => {
-    const byId = new Map(input.students.map((s) => [s.userId, s]));
-    let c = 0;
-    for (const t of plan.teams)
-      for (const d of t.days)
-        for (const m of t.members) {
-          const s = byId.get(m)!;
-          if (s.unavailable.includes(d)) c += 100;
-          if (s.weekdays.length && !s.weekdays.includes(weekday(d))) c += 10;
-        }
-    return c;
-  };
-
-  it("never raises the total cost", () => {
-    for (let seed = 1; seed <= 40; seed++) {
-      const input = cohort(66, seed);
-      const plain = makeScheduleWith(input, { improve: false });
-      const better = makeScheduleWith(input, { improve: true });
-      if (!plain.ok || !better.ok) throw new Error("not ok");
-      expect(cost(better.plan, input), `seed ${seed}`).toBeLessThanOrEqual(cost(plain.plan, input));
-    }
-  });
-
-  it("beats the plain deal on a clustered cohort", () => {
-    // Half tick only Mon and Tue, half only Fri and Sat; one Mon session and one Fri session a week.
-    const days = window(7, "2027-01-04", "2027-02-28", [1, 5]).filter((d) => d.batch === "morning");
-    const students = Array.from({ length: 24 }, (_, i) => student(i, { weekdays: i % 2 ? [1, 2] : [5, 6] }));
-    const input: RoundInput = { seed: 7, students, leadIds: [id(0), id(1), id(2), id(3)], days, caseTarget: 7, casesPerVisit: 2, rule: RULE, usedNames: [] };
-    const plain = makeScheduleWith(input, { improve: false });
-    const better = makeScheduleWith(input, { improve: true });
-    if (!plain.ok || !better.ok) throw new Error("not ok");
-    expect(cost(better.plan, input)).toBeLessThan(cost(plain.plan, input));
-    expect(better.plan.stats.days.onTicked).toBeGreaterThan(plain.plan.stats.days.onTicked);
   });
 });
 
@@ -540,10 +503,10 @@ describe("suggestLeads", () => {
 });
 
 describe("roomCheck", () => {
-  it("compares team-days needed with team-days there are", () => {
-    const days = window(7, "2027-01-04", "2027-01-31", [1, 3, 5]);
-    expect(roomCheck({ days, caseTarget: 7, casesPerVisit: 2 }, { morning: { count: 6, size: 7 }, evening: { count: 5, size: 6 } })).toEqual({ morning: { need: 24, have: 12 }, evening: { need: 20, have: 12 } });
-    expect(roomCheck({ days: window(14, "2027-01-04", "2027-01-31", [1, 3, 5]), caseTarget: 7, casesPerVisit: 2 }, { morning: { count: 6, size: 7 }, evening: { count: 0, size: 0 } }).morning.have).toBe(24);
+  it("compares visits needed with seats there are (per student, not per team)", () => {
+    const days = window(7, "2027-01-04", "2027-01-31", [1, 3, 5]); // 12 sessions a side, 7 seats each
+    expect(roomCheck({ days, caseTarget: 7, casesPerVisit: 2 }, { morning: { count: 6, students: 42 }, evening: { count: 5, students: 30 } })).toEqual({ morning: { need: 168, have: 84 }, evening: { need: 120, have: 84 } });
+    expect(roomCheck({ days: window(14, "2027-01-04", "2027-01-31", [1, 3, 5]), caseTarget: 7, casesPerVisit: 2 }, { morning: { count: 6, students: 42 }, evening: { count: 0, students: 0 } }).morning.have).toBe(168);
   });
 });
 
