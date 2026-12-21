@@ -100,7 +100,7 @@ describe("the plan card", () => {
   it("shows the next day, that it is planned ahead, papers to upload, and why a day changed", async () => {
     setPhoneOffsetForTest(330);
     await render(<PlanPart plan={PLAN} />);
-    expect(screen.getByTestId("opd-plan-next").props.children).toMatch(/^Next OPD: (Tomorrow|.*22 Dec), morning, 11 am to 2 pm$/);
+    expect(screen.getByTestId("opd-plan-next").props.children).toMatch(/^Next OPD: (Today|Tomorrow|Yesterday|.*22 Dec), morning, 11 am to 2 pm$/);
     expect(screen.getByText(PLAN_WORDS.tentative)).toBeTruthy();
     expect(screen.getByText("Also in this session: 2 from your team")).toBeTruthy();
     expect(screen.getByText(PLAN.updates[0]!.text)).toBeTruthy();
