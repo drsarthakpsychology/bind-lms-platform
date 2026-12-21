@@ -63,17 +63,36 @@ describe("My OPD card", () => {
   });
 });
 
+const day = (re: RegExp) => screen.getByRole("button", { name: re });
+
 describe("availability form", () => {
-  it("dates are Monday to Saturday by month; dates away are tapped and saved from the first changeable date", async () => {
+  it("dates you cannot come first, then morning or evening, then Save", () => {
+    const { container } = render(<AvailabilityForm a={{ ...plan().availability, shift: null, canEditDetails: true }} save={vi.fn()} />);
+    const away = container.querySelector('[data-testid="avail-sec-away"]')!;
+    const time = container.querySelector('[data-testid="avail-sec-time"]')!;
+    const save = screen.getByRole("button", { name: "Save" });
+    expect(away.compareDocumentPosition(time) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(time.compareDocumentPosition(save) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "One day at a time" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("radio", { name: "Several days in a row" })).toBeTruthy();
+    expect(container.textContent).not.toMatch(DASH);
+  });
+
+  it("only OPD dates from the first changeable date can be tapped; single days save as before", async () => {
     const m = monthsOf(["2026-12-21", "2026-12-22", "2026-12-26", "2026-12-28", "2027-01-02"]);
     expect(m.map((x) => x.label)).toEqual(["December 2026", "January 2027"]);
-    expect(m[0].weeks[0]).toEqual(["2026-12-21", "2026-12-22", null, null, null, "2026-12-26"]);
     const save = vi.fn(async () => ({ ok: true as const, data: null }));
     render(<AvailabilityForm a={plan().availability} save={save} />);
     expect(screen.getByText(/Ask the admin to change it/)).toBeTruthy();
-    expect((screen.getByRole("button", { name: /Mon 21 Dec/ }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole("button", { name: /Mon 28 Dec, set by the admin/ }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: /Sat 26 Dec/ }));
+    // Before the first changeable date, a Sunday, a day the admin blocked: not buttons.
+    expect(screen.queryByRole("button", { name: /^21 Dec/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^27 Dec/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^28 Dec/ })).toBeNull();
+    fireEvent.click(day(/^26 Dec/));
+    fireEvent.click(day(/^22 Dec/));
+    fireEvent.click(day(/^22 Dec/)); // tapped again: off
+    expect(day(/^26 Dec/).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText("2 days away")).toBeTruthy();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
     expect(save).toHaveBeenCalledWith({ away: ["2026-12-24", "2026-12-26"] });
     expect(screen.getByRole("status").textContent).toMatch(/^Saved\./);
@@ -193,64 +212,95 @@ describe("upload ids", () => {
   });
 });
 
-describe("away for a week or more", () => {
-  const ranges = [
-    { id: "r1", from: "2027-01-04", to: "2027-02-10", days: 38, status: "pending" as const, reason: null, byAdmin: false, createdAt: "" },
-    { id: "r2", from: "2026-12-28", to: "2027-01-02", days: 6, status: "approved" as const, reason: null, byAdmin: true, createdAt: "" },
-  ];
-  it("saves a first and last day in one go; a long stretch says it waits for the admin; each shows as one line", async () => {
-    expect(stretchText(ranges[0])).toBe("Mon 4 Jan to Wed 10 Feb (38 days)");
-    const add = vi.fn(async () => ({ ok: true as const, data: { range: ranges[0] } }));
-    const remove = vi.fn(async () => ({ ok: true as const, data: null }));
-    const { container } = render(<AvailabilityForm a={{ ...plan().availability, ranges, maxRangeDays: 31 }} save={vi.fn()} stretch={{ add, remove }} />);
-    expect(screen.getByText("Mon 4 Jan to Wed 10 Feb (38 days)")).toBeTruthy();
-    expect(screen.getByText("Waiting for the admin's OK")).toBeTruthy();
-    expect(screen.getByText("Set by the admin")).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("First day"), { target: { value: "2027-01-04" } });
-    fireEvent.change(screen.getByLabelText("Last day"), { target: { value: "2027-02-10" } });
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save 38 days" })));
-    expect(add).toHaveBeenCalledWith({ from: "2027-01-04", to: "2027-02-10" });
-    expect(screen.getByRole("status").textContent).toMatch(/needs the admin's OK/);
-    await act(async () => fireEvent.click(screen.getAllByRole("button", { name: "Remove" })[0]));
-    expect(remove).toHaveBeenCalledWith("r1");
+describe("days away on one calendar: single days and stretches", () => {
+  // Jan 2027 OPD days (Monday to Saturday), editable from 4 Jan.
+  const jan = Array.from({ length: 28 }, (_, i) => new Date(Date.UTC(2027, 0, 4 + i)).toISOString().slice(0, 10)).filter((d) => new Date(`${d}T00:00:00Z`).getUTCDay() !== 0);
+  const a = (over: Partial<ClinicMyOpdPlan["availability"]> = {}) => ({ ...plan().availability, away: [], blocked: [], editableFrom: "2027-01-04", openDates: jan, ranges: [], maxRangeDays: 31, ...over });
+
+  it("several separate days, then a whole stretch, on the same calendar; the list and count follow", async () => {
+    const add = vi.fn(async (b: { from: string; to: string }) => ({ ok: true as const, data: { range: { id: "new1", ...b, days: 7, status: "approved" as const, reason: null, byAdmin: false, createdAt: "" } } }));
+    const save = vi.fn(async () => ({ ok: true as const, data: null }));
+    const { container } = render(<AvailabilityForm a={a()} save={save} stretch={{ add, remove: vi.fn() }} />);
+    fireEvent.click(day(/^5 Jan/));
+    fireEvent.click(day(/^7 Jan/));
+    fireEvent.click(day(/^12 Jan/));
+    fireEvent.click(screen.getByRole("radio", { name: "Several days in a row" }));
+    expect(screen.getByText("Tap the first day you are away.")).toBeTruthy();
+    fireEvent.click(day(/^25 Jan/));
+    expect(screen.getByText("Now tap the last day.")).toBeTruthy();
+    fireEvent.click(day(/^30 Jan/));
+    // One joined band: the days between are marked too.
+    expect(day(/^27 Jan/).getAttribute("aria-pressed")).toBe("true");
+    expect(container.querySelectorAll("[data-band]").length).toBeGreaterThan(0);
+    expect(screen.getByText("25 to 30 Jan")).toBeTruthy();
+    expect(screen.getByText("9 days away")).toBeTruthy();
+    // Remove one single day from the list.
+    fireEvent.click(screen.getByRole("button", { name: "Remove 7 Jan" }));
+    expect(screen.getByText("8 days away")).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
+    expect(save).toHaveBeenCalledWith({ away: ["2027-01-05", "2027-01-12"] });
+    expect(add).toHaveBeenCalledWith({ from: "2027-01-25", to: "2027-01-30" });
     expect(container.textContent).not.toMatch(DASH);
   });
 
-  it("on the calendar: tap a first and a last day for a stretch, single days show as chips that come off, locked says ask the admin", async () => {
-    const add = vi.fn(async () => ({ ok: true as const, data: { range: null } }));
+  it("a saved stretch shows where it stands; taking it off is sent with Save; a long new one says it waits", async () => {
+    const ranges = [
+      { id: "r1", from: "2027-01-18", to: "2027-01-23", days: 6, status: "pending" as const, reason: null, byAdmin: false, createdAt: "" },
+      { id: "r2", from: "2026-12-28", to: "2027-01-02", days: 6, status: "approved" as const, reason: null, byAdmin: true, createdAt: "" },
+    ];
+    const remove = vi.fn(async () => ({ ok: true as const, data: null }));
+    const add = vi.fn(async (b: { from: string; to: string }) => ({ ok: true as const, data: { range: { id: "n", ...b, days: 40, status: "pending" as const, reason: null, byAdmin: false, createdAt: "" } } }));
     const save = vi.fn(async () => ({ ok: true as const, data: null }));
-    const { unmount } = render(<AvailabilityForm a={{ ...plan().availability, maxRangeDays: 366 }} save={save} stretch={{ add, remove: vi.fn() }} />);
-    expect(screen.getByRole("button", { name: "Remove Thu 24 Dec" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "A stretch of days" }));
-    fireEvent.click(screen.getByRole("button", { name: /Wed 23 Dec/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Sat 26 Dec/ }));
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save 4 days" })));
-    expect(add).toHaveBeenCalledWith({ from: "2026-12-23", to: "2026-12-26" });
-    fireEvent.click(screen.getByRole("button", { name: "Remove Thu 24 Dec" }));
+    render(<AvailabilityForm a={a({ ranges, maxRangeDays: 3 })} save={save} stretch={{ add, remove }} />);
+    expect(screen.getByText("18 to 23 Jan")).toBeTruthy();
+    expect(screen.getByText("Waiting for the admin's OK")).toBeTruthy();
+    // A stretch already past changing has no remove button.
+    expect(screen.queryByRole("button", { name: "Remove 28 Dec to 2 Jan" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Remove 18 to 23 Jan" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Several days in a row" }));
+    fireEvent.click(day(/^4 Jan/));
+    fireEvent.click(day(/^9 Jan/));
+    expect(screen.getByText("More than 3 days in a row waits for the admin's OK.")).toBeTruthy();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
-    expect(save).toHaveBeenCalledWith({ away: [] });
-    unmount();
-    render(<AvailabilityForm a={{ ...plan().availability, canEdit: false, locked: true }} save={save} />);
-    expect(screen.getByText("Choices are locked. Ask the admin to change.")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+    expect(remove).toHaveBeenCalledWith("r1");
+    expect(add).toHaveBeenCalledWith({ from: "2027-01-04", to: "2027-01-09" });
+    expect(screen.getByRole("status").textContent).toMatch(/waits for the admin's OK/);
   });
 
-  it("a reversed or too early stretch says what to do and sends nothing", async () => {
-    const add = vi.fn();
-    render(<AvailabilityForm a={plan().availability} save={vi.fn()} stretch={{ add, remove: vi.fn() }} />);
-    fireEvent.change(screen.getByLabelText("First day"), { target: { value: "2026-12-30" } });
-    fireEvent.change(screen.getByLabelText("Last day"), { target: { value: "2026-12-24" } });
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save these days" })));
-    expect(screen.getByRole("alert").textContent).toBe("The last day is before the first day. Swap them.");
-    fireEvent.change(screen.getByLabelText("First day"), { target: { value: "2026-12-21" } });
-    fireEvent.change(screen.getByLabelText("Last day"), { target: { value: "2026-12-24" } });
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: /Save 4 days/ })));
-    expect(screen.getByRole("alert").textContent).toMatch(/cannot be changed now/);
-    // Before the update (no ranges yet): more than 31 days is not sent.
-    fireEvent.change(screen.getByLabelText("First day"), { target: { value: "2026-12-22" } });
-    fireEvent.change(screen.getByLabelText("Last day"), { target: { value: "2027-02-22" } });
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: /Save 63 days/ })));
-    expect(screen.getByRole("alert").textContent).toBe("Pick up to 31 days for now, or ask the admin.");
-    expect(add).not.toHaveBeenCalled();
+  it("a day inside a stretch says how to change it; a stretch over a saved one is refused", () => {
+    const ranges = [{ id: "r1", from: "2027-01-18", to: "2027-01-23", days: 6, status: "approved" as const, reason: null, byAdmin: false, createdAt: "" }];
+    render(<AvailabilityForm a={a({ ranges })} save={vi.fn()} stretch={{ add: vi.fn(), remove: vi.fn() }} />);
+    fireEvent.click(day(/^20 Jan/));
+    expect(screen.getByRole("alert").textContent).toBe("This day is in 18 to 23 Jan. Remove that below to change it.");
+    fireEvent.click(screen.getByRole("radio", { name: "Several days in a row" }));
+    fireEvent.click(day(/^15 Jan/));
+    fireEvent.click(day(/^19 Jan/));
+    expect(screen.getByRole("alert").textContent).toMatch(/^That overlaps 18 to 23 Jan/);
+  });
+
+  it("an older server with no stretches: a stretch is saved as single days", async () => {
+    const save = vi.fn(async () => ({ ok: true as const, data: null }));
+    render(<AvailabilityForm a={a({ ranges: undefined, maxRangeDays: undefined })} save={save} />);
+    fireEvent.click(screen.getByRole("radio", { name: "Several days in a row" }));
+    fireEvent.click(day(/^9 Jan/));
+    fireEvent.click(day(/^12 Jan/));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
+    // Sunday 10 Jan has no OPD, so it is not sent.
+    expect(save).toHaveBeenCalledWith({ away: ["2027-01-09", "2027-01-11", "2027-01-12"] });
+  });
+
+  it("more than one month: arrows move between months; locked says ask the admin", () => {
+    const feb = ["2027-02-01", "2027-02-02"];
+    const { unmount } = render(<AvailabilityForm a={a({ openDates: [...jan, ...feb] })} save={vi.fn()} />);
+    expect(screen.getByText("January 2027")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Previous month" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+    expect(screen.getByText("February 2027")).toBeTruthy();
+    expect(day(/^2 Feb/)).toBeTruthy();
+    expect(stretchText({ from: "2027-01-04", to: "2027-02-10", days: 38 })).toBe("Mon 4 Jan to Wed 10 Feb (38 days)");
+    unmount();
+    render(<AvailabilityForm a={{ ...plan().availability, canEdit: false, locked: true }} save={vi.fn()} />);
+    expect(screen.getByText("Choices are locked. Ask the admin to change.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
   });
 });

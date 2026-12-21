@@ -85,7 +85,7 @@ describe("against the current server", () => {
     serve(false);
     await render(<AvailabilityScreen />);
     await wf(() => expect(screen.getByTestId("avail-fixed")).toBeTruthy());
-    expect(screen.getByTestId("avail-range-r1-state").props.children).toBe("Waiting for the admin's OK");
+    expect(screen.getByTestId("avail-away-item-range:r1-state").props.children).toBe("Waiting for the admin's OK");
   });
 });
 
