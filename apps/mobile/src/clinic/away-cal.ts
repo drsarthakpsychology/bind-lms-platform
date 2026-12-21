@@ -198,4 +198,75 @@ export const AWAY_WORDS = {
   today: "today",
   pending: "Waiting for the admin's OK",
   declined: "Not approved",
+  /** How a picked day and an open day read to a screen reader. */
+  marked: "away",
+  unmarked: "can come",
 };
+
+/** The words the calendar shows; a screen that reuses it for something else passes its own. */
+export type CalWords = Pick<typeof AWAY_WORDS, "help" | "spanFirst" | "spanLast" | "none" | "marked" | "unmarked"> & { inSpan: (words: string) => string };
+
+/* ------------------------------------------------ ask for leave */
+
+/**
+ * Ask for leave on the same calendar: only days with an upcoming session of
+ * this student can be tapped; a picked day picks every session on it. The
+ * server counts one leave per session (sessionIds), so the count line counts
+ * sessions too.
+ */
+export type LeaveSessionLite = { id: string; date: string; start?: string };
+
+export const LEAVE_WORDS: CalWords & { label: string; noneYet: string } = {
+  label: "Days you will miss",
+  help: "Tap the days you will miss. Tap again to undo.",
+  spanFirst: "Tap the first day you will miss.",
+  spanLast: "Now tap the last day.",
+  none: "No upcoming sessions to ask leave for.",
+  marked: "picked",
+  unmarked: "not picked",
+  inSpan: (words: string) => `This day is in ${words}. Remove that below to change it.`,
+  noneYet: "No days picked yet.",
+};
+
+/** The days that have a session to ask leave for: sorted, each once. */
+export function leaveOpenDays(sessions: readonly LeaveSessionLite[]): string[] {
+  return [...new Set(sessions.map((s) => s.date).filter(isDate))].sort();
+}
+
+/** The session ids on the picked days (single days and stretches), earliest first. This is what is sent. */
+export function leavePickedIds(draft: AwayDraft, sessions: readonly LeaveSessionLite[]): string[] {
+  const days = new Set(awayDates(draft, leaveOpenDays(sessions)));
+  return sessions
+    .filter((s) => days.has(s.date))
+    .sort((a, b) => (a.date === b.date ? (a.start ?? "").localeCompare(b.start ?? "") : a.date < b.date ? -1 : 1))
+    .map((s) => s.id);
+}
+
+/** "1 leave", "3 leaves", "no leaves" */
+export function leavesWords(n: number): string {
+  return n <= 0 ? "no leaves" : `${n} ${n === 1 ? "leave" : "leaves"}`;
+}
+
+/** "This uses 3 leaves. You have 5 left." Nothing while no day is picked. */
+export function leaveCountLine(uses: number, left: number): string | null {
+  if (uses <= 0) return null;
+  return `This uses ${leavesWords(uses)}. You have ${Math.max(0, left)} left.`;
+}
+
+/** Asking for more than is left: still allowed, and an approved leave never cuts attendance. */
+export function leaveOverLine(uses: number, left: number): string | null {
+  if (uses <= 0 || uses <= left) return null;
+  const l = Math.max(0, left);
+  return `You have ${leavesWords(l)} left. You can still ask. If the admin approves, your attendance is not cut.`;
+}
+
+/** The small line under a picked day or stretch: how many days, and sessions when a day has more than one. */
+export function leaveItemNote(item: { from: string; span: boolean; words?: string }, draft: AwayDraft, sessions: readonly LeaveSessionLite[]): string | null {
+  const span = item.span ? draft.spans.find((s) => s.from === item.from && s.status !== "declined") : null;
+  const to = span ? span.to : item.from;
+  const inside = sessions.filter((s) => s.date >= item.from && s.date <= to);
+  const days = new Set(inside.map((s) => s.date)).size;
+  const n = inside.length;
+  if (span) return n === days ? `${days} ${days === 1 ? "day" : "days"}` : `${days} ${days === 1 ? "day" : "days"}, ${n} sessions`;
+  return n > 1 ? `${n} sessions` : null;
+}

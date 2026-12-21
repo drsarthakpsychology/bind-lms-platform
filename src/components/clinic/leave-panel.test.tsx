@@ -8,10 +8,12 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 import type { ClinicLeaveRequest, ClinicMyLeave, ClinicMySession } from "@/lib/clinic/types";
 import { LeavePanel, applyLeaveChange, draftRequest, type LeaveActions } from "./leave-panel";
 
-const session = (id: string): ClinicMySession =>
+// s1 on Sun 20 Dec, s2 on Mon 21 Dec (each session its own day unless a date is given).
+const DATES: Record<string, string> = { s1: "2026-12-20", s2: "2026-12-21" };
+const session = (id: string, date = DATES[id] ?? "2026-12-20"): ClinicMySession =>
   ({
     id,
-    date: "2026-12-20",
+    date,
     start: "10:00",
     end: "12:00",
     title: `Ward round ${id}`,
@@ -50,8 +52,11 @@ describe("leave changes on the screen", () => {
   });
 });
 
+/** A day on the leave calendar (a button only when it has a session to ask for). */
+const day = (d: string) => document.querySelector<HTMLButtonElement>(`[data-testid="leave-cal"] button[data-date="${d}"]`);
+
 function fill() {
-  fireEvent.click(screen.getByRole("checkbox", { name: /Ward round s1/ }));
+  fireEvent.click(day("2026-12-20")!);
   fireEvent.change(screen.getAllByRole("textbox", { name: "Reason" })[0], { target: { value: "Fever" } });
   fireEvent.click(screen.getByRole("button", { name: "Send request" }));
 }
@@ -76,7 +81,7 @@ describe("asking for leave answers on the tap", () => {
     // Before the answer: in My requests, out of the picker, the band says Sent.
     expect(screen.getByText("Sent")).toBeInTheDocument();
     expect(screen.queryByText("No requests yet.")).toBeNull();
-    expect(screen.queryByRole("checkbox", { name: /Ward round s1/ })).toBeNull();
+    expect(day("2026-12-20")).toBeNull();
     await act(async () => answer.resolve({ ok: true, data: request("real-1") }));
     expect(refresh).toHaveBeenCalled();
     expect(screen.getByText("Sent")).toBeInTheDocument();
@@ -93,7 +98,7 @@ describe("asking for leave answers on the tap", () => {
     expect(screen.getByRole("alert").textContent).toBe("Not sent. Leave is closed for this week.");
     expect(screen.getByText("No requests yet.")).toBeInTheDocument();
     expect(screen.queryByText("Sent")).toBeNull();
-    expect((screen.getByRole("checkbox", { name: /Ward round s1/ }) as HTMLInputElement).checked).toBe(true);
+    expect(day("2026-12-20")!.getAttribute("aria-pressed")).toBe("true");
     expect((screen.getAllByRole("textbox", { name: "Reason" })[0] as HTMLTextAreaElement).value).toBe("Fever");
   });
 
@@ -110,7 +115,7 @@ describe("asking for leave answers on the tap", () => {
     expect(ids[0]).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
     expect(ids[1]).toBe(ids[0]);
     await act(async () => {
-      fireEvent.click(screen.getByRole("checkbox", { name: /Ward round s2/ }));
+      fireEvent.click(day("2026-12-21")!);
       fireEvent.change(screen.getAllByRole("textbox", { name: "Reason" })[0], { target: { value: "Exam" } });
       fireEvent.click(screen.getByRole("button", { name: "Send request" }));
     });
@@ -156,7 +161,7 @@ describe("no leaves left and days off OPD, from the same Leave screen", () => {
   it("with no leaves left the screen says so plainly, and a session request still goes to the admin", async () => {
     const actions: LeaveActions = { request: vi.fn(async () => ({ ok: true as const, data: request("x") })), early: vi.fn(), cancel: vi.fn() };
     render(<LeavePanel data={none()} upcoming={[session("s1")]} actions={actions} />);
-    expect(screen.getByText(/No leaves left\. You can still ask; the admin reads your reason and decides\./)).toBeInTheDocument();
+    expect(screen.getByText(/^No leaves left\. You can still ask\. If the admin approves, your attendance is not cut\./)).toBeInTheDocument();
     // The reason may be long: up to 500 letters.
     expect(screen.getAllByRole("textbox", { name: /Reason/ })[0]).toHaveAttribute("maxlength", "500");
     await act(async () => fill());
@@ -194,5 +199,108 @@ describe("no leaves left and days off OPD, from the same Leave screen", () => {
     expect(screen.getByText("Exams at college")).toBeInTheDocument();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Take back" })));
     expect(remove).toHaveBeenCalledWith("g1");
+  });
+});
+
+describe("ask for leave on the calendar", () => {
+  // Wed 13, Thu 14, Fri 15 Jan; Wed 20 Jan has two sessions; Fri 22 Jan.
+  const jan = () => [session("s13", "2027-01-13"), session("s14", "2027-01-14"), session("s15", "2027-01-15"), session("s20", "2027-01-20"), { ...session("s20b", "2027-01-20"), start: "15:00" } as ClinicMySession, session("s22", "2027-01-22")];
+  const actions = (): LeaveActions => ({ request: vi.fn(async () => ({ ok: true as const, data: request("new") })), early: vi.fn(), cancel: vi.fn() });
+  const count = () => screen.getByTestId("leave-count").textContent;
+  const spanMode = () => fireEvent.click(screen.getByRole("radio", { name: "Several days in a row" }));
+
+  it("only days with a session can be tapped; the others are greyed", () => {
+    render(<LeavePanel data={data()} upcoming={jan()} actions={actions()} />);
+    expect(screen.getByText("January 2027")).toBeInTheDocument();
+    expect(day("2027-01-13")).not.toBeNull();
+    expect(day("2027-01-16")).toBeNull();
+    expect(day("2027-01-21")).toBeNull();
+    expect(count()).toBe("No days picked yet.");
+    expect(screen.getByTestId("leave-help").textContent).toBe("Tap the days you will miss. Tap again to undo.");
+  });
+
+  it("separate single days: listed, counted one leave per session, tap again to undo", () => {
+    render(<LeavePanel data={data()} upcoming={jan()} actions={actions()} />);
+    fireEvent.click(day("2027-01-13")!);
+    expect(count()).toBe("This uses 1 leave. You have 3 left.");
+    fireEvent.click(day("2027-01-20")!);
+    expect(screen.getByRole("button", { name: "Remove 13 Jan" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remove 20 Jan" })).toBeInTheDocument();
+    expect(screen.getByText("2 sessions")).toBeInTheDocument();
+    expect(count()).toBe("This uses 3 leaves. You have 3 left.");
+    expect(screen.queryByTestId("leave-over")).toBeNull();
+    fireEvent.click(day("2027-01-13")!);
+    expect(count()).toBe("This uses 2 leaves. You have 3 left.");
+  });
+
+  it("several days in a row: tap the first day, then the last (13 to 15 Jan)", () => {
+    render(<LeavePanel data={data()} upcoming={jan()} actions={actions()} />);
+    spanMode();
+    expect(screen.getByTestId("leave-help").textContent).toBe("Tap the first day you will miss.");
+    fireEvent.click(day("2027-01-13")!);
+    expect(screen.getByTestId("leave-help").textContent).toBe("Now tap the last day.");
+    fireEvent.click(day("2027-01-15")!);
+    expect(screen.getByRole("button", { name: "Remove 13 to 15 Jan" })).toBeInTheDocument();
+    expect(screen.getByText("3 days")).toBeInTheDocument();
+    expect(count()).toBe("This uses 3 leaves. You have 3 left.");
+  });
+
+  it("over the limit: says so plainly and still lets the student ask", async () => {
+    const a = actions();
+    render(<LeavePanel data={data()} upcoming={jan()} actions={a} />);
+    spanMode();
+    fireEvent.click(day("2027-01-13")!);
+    fireEvent.click(day("2027-01-22")!);
+    expect(count()).toBe("This uses 6 leaves. You have 3 left.");
+    expect(screen.getByTestId("leave-over").textContent).toBe("You have 3 leaves left. You can still ask. If the admin approves, your attendance is not cut.");
+    fireEvent.change(screen.getAllByRole("textbox", { name: "Reason" })[0], { target: { value: "Family wedding" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send request" })));
+    expect(a.request).toHaveBeenCalledWith(expect.objectContaining({ sessionIds: ["s13", "s14", "s15", "s20", "s20b", "s22"] }));
+  });
+
+  it("a stretch and single days together, one removed: sends the session ids of the days left, earliest first", async () => {
+    const a = actions();
+    render(<LeavePanel data={data()} upcoming={jan()} actions={a} />);
+    spanMode();
+    fireEvent.click(day("2027-01-15")!);
+    fireEvent.click(day("2027-01-13")!);
+    fireEvent.click(screen.getByRole("radio", { name: "One day at a time" }));
+    fireEvent.click(day("2027-01-22")!);
+    fireEvent.click(day("2027-01-20")!);
+    expect(count()).toBe("This uses 6 leaves. You have 3 left.");
+    fireEvent.click(screen.getByRole("button", { name: "Remove 20 Jan" }));
+    expect(count()).toBe("This uses 4 leaves. You have 3 left.");
+    fireEvent.change(screen.getAllByRole("textbox", { name: "Reason" })[0], { target: { value: "Exams" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send request" })));
+    expect(a.request).toHaveBeenCalledWith({ sessionIds: ["s13", "s14", "s15", "s22"], reason: "Exams", clientId: expect.stringMatching(/^lv-/) });
+  });
+
+  it("no day picked: asks for one, sends nothing", () => {
+    const a = actions();
+    render(<LeavePanel data={data()} upcoming={jan()} actions={a} />);
+    fireEvent.change(screen.getAllByRole("textbox", { name: "Reason" })[0], { target: { value: "Exams" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send request" }));
+    expect(screen.getByRole("alert").textContent).toBe("Pick at least one day.");
+    expect(a.request).not.toHaveBeenCalled();
+  });
+
+  it("one month at a time, with arrows to the next month", () => {
+    render(<LeavePanel data={data()} upcoming={[...jan(), session("f1", "2027-02-03")]} actions={actions()} />);
+    expect(screen.getByTestId("leave-month").textContent).toBe("January 2027");
+    expect(day("2027-02-03")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+    expect(screen.getByTestId("leave-month").textContent).toBe("February 2027");
+    expect(day("2027-02-03")).not.toBeNull();
+  });
+
+  it("Ask for leave comes first, above the leaves left and My requests", () => {
+    render(<LeavePanel data={data([request("r1")])} upcoming={jan()} actions={actions()} />);
+    const ask = screen.getByRole("heading", { name: "Ask for leave" });
+    const left = screen.getByText("Leaves left");
+    const mine = screen.getByRole("heading", { name: "My requests" });
+    expect(ask.compareDocumentPosition(left) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(ask.compareDocumentPosition(mine) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Send sits in the bar that stays on screen while the form is long.
+    expect(screen.getByRole("button", { name: "Send request" }).closest("[data-save-bar]")).not.toBeNull();
   });
 });

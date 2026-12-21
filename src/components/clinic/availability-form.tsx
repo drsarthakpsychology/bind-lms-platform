@@ -7,7 +7,7 @@ import { chipClass, chipRow, labelClass, primaryButton } from "@/components/ds/p
 import type { ClinicOpdAvailability, ClinicOpdAvailabilityBody, ClinicOpdAwayRange, ClinicOpdShift } from "@/lib/app-api/contract";
 import { localDate } from "@/lib/clinic/time";
 import { cn } from "@/lib/utils";
-import { AwayCalendar } from "./away-calendar";
+import { AwayCalendar, SAVE_BAR } from "./away-calendar";
 import { asDays, AWAY_WORDS, daysIn, draftFrom, savePlan, type AwayDraft } from "./away-cal";
 import { dayShort, weekdayOf } from "./format";
 import type { Res } from "./result";
@@ -180,17 +180,23 @@ export function AvailabilityForm({ a, save, onSaved, stretch }: { a: ClinicOpdAv
           </p>
         ) : null}
 
-        {msg ? (
+        {a.canEdit || a.canEditDetails ? (
+          <div className={SAVE_BAR} data-save-bar>
+            {msg ? (
+              <p role={msg.ok ? "status" : "alert"} className={cn("type-small", msg.ok ? "text-status-success-fg" : "text-status-alert-fg")}>
+                {msg.text}
+              </p>
+            ) : null}
+            <div>
+              <button type="submit" className={primaryButton} disabled={busy}>
+                {busy ? "Saving" : "Save"}
+              </button>
+            </div>
+          </div>
+        ) : msg ? (
           <p role={msg.ok ? "status" : "alert"} className={cn("type-small", msg.ok ? "text-status-success-fg" : "text-status-alert-fg")}>
             {msg.text}
           </p>
-        ) : null}
-        {a.canEdit || a.canEditDetails ? (
-          <div>
-            <button type="submit" className={primaryButton} disabled={busy}>
-              {busy ? "Saving" : "Save"}
-            </button>
-          </div>
         ) : null}
       </form>
     </section>
