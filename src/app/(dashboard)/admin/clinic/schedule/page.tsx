@@ -19,16 +19,15 @@ import {
   publishRound,
   remindRound,
 } from "../../../_clinic/round-bridge";
-import { opdRules, opdSaveRules } from "@/lib/clinic/engine/actions";
+import { opdRules } from "@/lib/clinic/engine/actions";
 import { AdminPage, Empty, link } from "../../_v2/kit";
-import { ChoicesLock } from "../_ui/choices-lock";
 import { UndoPublish } from "../_ui/undo-publish";
 import { OpdSteps } from "../_ui/opd-steps";
 import type { OpdPlace } from "../_ui/opd-steps-logic";
 import { ClinicLoadError } from "../_ui/load-error";
 import { CohortSwitch } from "../_ui/overview";
 import { clinicAdmin } from "../_ui/page-bits";
-import { FromListStart, PrefsTab, RoundNotReady } from "../_ui/round";
+import { FromListStart, PrefsTab, RoundNotReady, type OpdDatesFromStep1 } from "../_ui/round";
 import { RoundLeads } from "../_ui/round-leads";
 import { ROUND_TABS, defaultTab, periodWords, type RoundTab } from "../_ui/round-logic";
 import { RoundMake } from "../_ui/round-make";
@@ -57,7 +56,9 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
     return <AdminPage title="OPD">{ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="the OPD schedule" />}</AdminPage>;
   }
   const cohortId = ov.data.cohortId;
-  const [res, waiting] = await Promise.all([loadRoundAdmin(cohortId), loadChangeRequests(cohortId, "pending")]);
+  const [res, waiting, rules] = await Promise.all([loadRoundAdmin(cohortId), loadChangeRequests(cohortId, "pending"), opdRules(cohortId).catch(() => null)]);
+  // The OPD dates live in step 1 only; opening a round uses them (an older server without them keeps the round's own pickers).
+  const opdDates: OpdDatesFromStep1 | undefined = rules?.ok && "startDate" in rules.data ? { start: rules.data.startDate ?? null, end: rules.data.endDate ?? null, href: `/admin/clinic/opd-board?cohort=${cohortId}&view=list` } : undefined;
   const switcher = (view: string) => <CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(id) => `/admin/clinic/schedule?view=${view}&cohort=${id}`} />;
   if (!res.ok || !res.data.ready) {
     return (
@@ -77,9 +78,8 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
   return (
     <AdminPage title="OPD" lead={lead} actions={switcher(view)}>
       <OpdSteps cohortId={cohortId} here={PLACE[view]} />
-      {view === "prefs" ? <LockPart cohortId={cohortId} canWrite={write} /> : null}
-      {view === "prefs" ? <PrefsTab data={a} actions={{ open: openRound, patch: patchRound, remind: remindRound }} canWrite={write} /> : null}
-      {(view === "leads" || view === "make" || view === "preview") && (!r || r.status === "cancelled") ? <FromListStart data={a} open={openRound} canWrite={write} /> : null}
+      {view === "prefs" ? <PrefsTab data={a} actions={{ open: openRound, patch: patchRound, remind: remindRound }} canWrite={write} opdDates={opdDates} /> : null}
+      {(view === "leads" || view === "make" || view === "preview") && (!r || r.status === "cancelled") ? <FromListStart data={a} open={openRound} canWrite={write} opdDates={opdDates} /> : null}
       {view === "leads" ? <RoundLeads key={(r?.leadIds ?? []).join()} data={a} patch={patchRound} canWrite={write} /> : null}
       {view === "make" ? <RoundMake data={a} make={makeRound} canWrite={write} previewHref={href("preview")} /> : null}
       {view === "preview" ? <PreviewBody a={a} canWrite={write} publishedHref={href("published")} /> : null}
@@ -143,11 +143,4 @@ async function RequestsBody({ cohortId, status, waiting, canWrite, href }: { coh
       {res.ok ? <DayRequestQueue data={res.data} decide={decideRoundChange} canWrite={canWrite} label="Change requests" notReady="Change requests are not switched on yet. They start once the OPD preferences database update is run." teams={teams} /> : <ClinicLoadError res={res} what="the change requests" />}
     </>
   );
-}
-
-/** "Students can change choices until" (step 2). Left out before its database step, or when the rules cannot be read. */
-async function LockPart({ cohortId, canWrite }: { cohortId: string; canWrite: boolean }) {
-  const r = await opdRules(cohortId).catch(() => null);
-  if (!r?.ok || !("choicesLockOn" in r.data)) return null;
-  return <ChoicesLock cohortId={cohortId} value={r.data.choicesLockOn ?? null} save={opdSaveRules} canWrite={canWrite} />;
 }

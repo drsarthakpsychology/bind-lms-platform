@@ -10,7 +10,7 @@ import type { ClinicOpdRules } from "@/lib/app-api/contract";
 import { Block, Field, btn, control } from "../../_v2/kit";
 
 /**
- * Step 2 (owner, 20 Dec 2026): "Students can change choices until <date>".
+ * Step 1, with the OPD dates (owner, 21 Dec 2026; was in step 2): "Students can change choices until <date>".
  * After that date students see their choices read only and ask the admin;
  * admin changes still work. Students are not shown the date before it.
  */

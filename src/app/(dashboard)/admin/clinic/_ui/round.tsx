@@ -36,21 +36,44 @@ export type PrefsActions = {
 type Line = { tone: "ok" | "alert"; text: string } | null;
 
 /**
+ * The OPD dates from step 1 (the one place they are set, owner 21 Dec 2026).
+ * When given, opening a round uses them as they are (no second date picker);
+ * when either is missing, the admin is sent to step 1 first.
+ */
+export type OpdDatesFromStep1 = { start: string | null; end: string | null; href: string };
+
+/** "OPD dates: 22 Dec to 22 Feb. Change them in step 1." or the line to set them first. */
+function Step1Dates({ dates }: { dates: OpdDatesFromStep1 }) {
+  const set = Boolean(dates.start && dates.end);
+  return (
+    <p className="type-small" data-testid="round-step1-dates">
+      {set ? `OPD dates: ${periodWords(dates.start!, dates.end!)}. ` : "Set the OPD dates in step 1 first. "}
+      <a className="font-semibold text-link underline-offset-4 hover:underline" href={dates.href}>
+        {set ? "Change them in step 1" : "Go to step 1"}
+      </a>
+    </p>
+  );
+}
+
+/**
  * Make the schedule from the OPD list answers (owner, 20 Dec 2026): students
  * answer once on the OPD list, so nobody is asked again. The round starts
  * closed and nobody is told; the admin goes on to leads and Make schedule.
  */
-export function FromListStart({ data, open, canWrite }: { data: ClinicRoundAdmin; open: PrefsActions["open"]; canWrite: boolean }) {
+export function FromListStart({ data, open, canWrite, opdDates }: { data: ClinicRoundAdmin; open: PrefsActions["open"]; canWrite: boolean; opdDates?: OpdDatesFromStep1 }) {
   const [today] = React.useState(() => localDate(Date.now()));
   const { pending, msg, act } = useAct();
   if (!canWrite) return <Empty>Nothing is made yet.</Empty>;
-  const start = data.defaults.startDate && data.defaults.startDate >= today ? data.defaults.startDate : addDays(today, 1);
-  const end = data.defaults.endDate && data.defaults.endDate >= start ? data.defaults.endDate : addDays(start, 62);
+  const fixed = opdDates?.start && opdDates.end ? opdDates : null;
+  const start = fixed ? fixed.start! : data.defaults.startDate && data.defaults.startDate >= today ? data.defaults.startDate : addDays(today, 1);
+  const end = fixed ? fixed.end! : data.defaults.endDate && data.defaults.endDate >= start ? data.defaults.endDate : addDays(start, 62);
+  const blocked = Boolean(opdDates && !fixed);
   return (
     <Block title="Make the schedule from the OPD list">
       <p className="type-small text-muted-foreground">Uses what students said on the OPD list: morning or evening and the days they cannot come. Nobody is asked again.</p>
+      {opdDates ? <Step1Dates dates={opdDates} /> : null}
       <div>
-        <button type="button" className={btn.primary} disabled={pending !== null} onClick={() => void act("fromList", () => open({ cohortId: data.cohortId!, startDate: start, endDate: end, notify: false, fromList: true }), () => "Done. Pick leads next, then make the schedule.")}>
+        <button type="button" className={btn.primary} disabled={pending !== null || blocked} onClick={() => void act("fromList", () => open({ cohortId: data.cohortId!, startDate: start, endDate: end, notify: false, fromList: true }), () => "Done. Pick leads next, then make the schedule.")}>
           {pending === "fromList" ? "Starting..." : `Use OPD list answers (${periodWords(start, end)})`}
         </button>
       </div>
@@ -119,11 +142,14 @@ function defaultClose(now: number): { on: string; time: string } {
 }
 
 /** B1 and B9: open preferences for a period (or start the next period). */
-export function OpenRound({ data, open, canWrite, onOpened }: { data: ClinicRoundAdmin; open: PrefsActions["open"]; canWrite: boolean; onOpened?: (d: ClinicRoundAdmin) => void }) {
+export function OpenRound({ data, open, canWrite, onOpened, opdDates }: { data: ClinicRoundAdmin; open: PrefsActions["open"]; canWrite: boolean; onOpened?: (d: ClinicRoundAdmin) => void; opdDates?: OpdDatesFromStep1 }) {
   const [now] = React.useState(() => Date.now());
   const last = data.history[0] ?? null;
-  const [start, setStart] = React.useState(data.defaults.startDate ?? "");
-  const [end, setEnd] = React.useState(data.defaults.endDate ?? "");
+  const [ownStart, setStart] = React.useState(data.defaults.startDate ?? "");
+  const [ownEnd, setEnd] = React.useState(data.defaults.endDate ?? "");
+  // With step 1's dates the round uses them; the date pickers below show only on an older server without them.
+  const start = opdDates ? (opdDates.start ?? "") : ownStart;
+  const end = opdDates ? (opdDates.end ?? "") : ownEnd;
   const [closeOn, setCloseOn] = React.useState(defaultClose(now).on);
   const [closeAt, setCloseAt] = React.useState(defaultClose(now).time);
   const [copy, setCopy] = React.useState(false);
@@ -165,13 +191,18 @@ export function OpenRound({ data, open, canWrite, onOpened }: { data: ClinicRoun
           if (okDates) setAsking(true);
         }}
       >
+        {opdDates ? <Step1Dates dates={opdDates} /> : null}
         <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Field label="OPD starts on">
-            <input type="date" required value={start} onChange={(e) => setStart(e.target.value)} className={control} />
-          </Field>
-          <Field label="OPD ends on">
-            <input type="date" required value={end} min={start || undefined} onChange={(e) => setEnd(e.target.value)} className={control} />
-          </Field>
+          {!opdDates ? (
+            <>
+              <Field label="OPD starts on">
+                <input type="date" required value={start} onChange={(e) => setStart(e.target.value)} className={control} />
+              </Field>
+              <Field label="OPD ends on">
+                <input type="date" required value={end} min={start || undefined} onChange={(e) => setEnd(e.target.value)} className={control} />
+              </Field>
+            </>
+          ) : null}
           {!copy ? (
             <>
               <Field label="Students can answer until" hint="India time">
@@ -233,7 +264,7 @@ export function OpenRound({ data, open, canWrite, onOpened }: { data: ClinicRoun
 type Person = ClinicRoundAdmin["people"][number];
 
 /** B2: who has answered, the buttons while open, and each student's answer. */
-export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; actions: PrefsActions; canWrite: boolean }) {
+export function PrefsTab({ data, actions, canWrite, opdDates }: { data: ClinicRoundAdmin; actions: PrefsActions; canWrite: boolean; opdDates?: OpdDatesFromStep1 }) {
   const r = data.round;
   const [filter, setFilter] = React.useState<"all" | "none">("all");
   const [ask, setAsk] = React.useState<null | "remind" | "close" | "cancel" | "extend" | "reopen">(null);
@@ -251,11 +282,12 @@ export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; 
   if (!r || r.status === "cancelled" || r.status === "published")
     return (
       <>
-      <FromListStart data={data} open={actions.open} canWrite={canWrite} />
+      <FromListStart data={data} open={actions.open} canWrite={canWrite} opdDates={opdDates} />
       <OpenRound
         data={data}
         open={actions.open}
         canWrite={canWrite}
+        opdDates={opdDates}
         onOpened={(d) => {
           setInviteResult(d.inviteResult ?? null);
           setCopied(d.inviteCopied ?? null);

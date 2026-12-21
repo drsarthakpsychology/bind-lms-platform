@@ -13,7 +13,7 @@ import { ClinicLoadError } from "../_ui/load-error";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "OPD" };
 
-/** OPD step 7, cases: each student's cases and morning or evening, the OPD days by seats (generate, move, publish), and their settings. */
+/** OPD step 7: the OPD days by seats (generate, move, publish) and their seats and settings. Cases per student: step 3 (part=cases). */
 export default async function OpdAdminPage({ searchParams }: { searchParams: Promise<{ cohort?: string; part?: string }> }) {
   const sp = await searchParams;
   const { canWrite, cohort, q } = await clinicAdmin(Promise.resolve(sp));
@@ -25,30 +25,29 @@ export default async function OpdAdminPage({ searchParams }: { searchParams: Pro
   const [settings, quotas, plan] = await Promise.all([loadOpdSettings(cohortId), loadQuotas(cohortId), loadPlan(cohortId)]);
   const unset = quotas.ok ? casesUnsetLine(quotas.data.rows) : null;
   const casesHref = `/admin/clinic/opd?part=cases&cohort=${cohortId}`;
-  // Step 3, Arrange: cases per student on their own (moved here from step 7, owner 20 Dec 2026).
+  // Step 3, Arrange: cases per student, its one place (the table was left on step 7 by mistake; owner 21 Dec 2026).
   if (sp.part === "cases") {
     return (
       <AdminPage title="OPD" actions={<CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(id) => `/admin/clinic/opd?part=cases&cohort=${id}`} />}>
         <OpdSteps cohortId={cohortId} here="quota" />
         {unset ? <Notice>{unset}</Notice> : null}
-        {unset ? <Notice>{unset}</Notice> : null}
-      <p className="type-small">
-        Cases per student is now in step 3, Arrange.{" "}
-        <Link className={link} href={casesHref}>
-          Open cases per student
-        </Link>
-      </p>
+        <Block title="Cases per student">{quotas.ok ? <QuotaTable data={quotas.data} actions={{ setQuota, addExtra, setBatch: setStudentBatch }} canWrite={canWrite} /> : <ClinicLoadError res={quotas} what="the cases" />}</Block>
       </AdminPage>
     );
   }
   return (
     <AdminPage title="OPD" lead={plan.ok ? planSummary(plan.data) || undefined : undefined} actions={<CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(id) => `/admin/clinic/opd?cohort=${id}`} />}>
       <OpdSteps cohortId={cohortId} here="cases" />
-      <Block title="Cases per student">{quotas.ok ? <QuotaTable data={quotas.data} actions={{ setQuota, addExtra, setBatch: setStudentBatch }} canWrite={canWrite} /> : <ClinicLoadError res={quotas} what="the cases" />}</Block>
+      <p className="type-small">
+        Cases per student is in step 3, Arrange.{" "}
+        <Link className={link} href={casesHref}>
+          Open cases per student
+        </Link>
+      </p>
       <Block title="OPD days">{plan.ok ? <OpdPlan key={`${plan.data.state}-${plan.data.days.length}`} plan={plan.data} actions={{ generate: generatePlan, move: movePlan, publish: publishPlan, discard: discardPlan }} canWrite={canWrite} /> : <ClinicLoadError res={plan} what="the OPD days" />}</Block>
       {settings.ok ? (
-        <More summary="Seats, dates and settings">
-          <OpdSettingsForm s={settings.data} save={saveOpdSettings} canWrite={canWrite} />
+        <More summary="Seats and settings">
+          <OpdSettingsForm s={settings.data} save={saveOpdSettings} canWrite={canWrite} datesHref={`/admin/clinic/opd-board?cohort=${cohortId}&view=list`} />
         </More>
       ) : (
         <ClinicLoadError res={settings} what="the settings" />
