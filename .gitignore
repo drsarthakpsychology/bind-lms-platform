@@ -81,3 +81,4 @@ __pycache__/
 
 # Offline backups (scripts/make-offline-backup.sh)
 /backup-out/
+.env*

@@ -28,6 +28,7 @@ import { GET as admin, POST as openRound } from "./admin/opd/round/route";
 import { PATCH as patchRound } from "./admin/opd/round/[id]/route";
 import { sendHeldNotices, UNDO_MS } from "@/lib/clinic/rounds";
 import { POST as remind } from "./admin/opd/round/[id]/remind/route";
+import { POST as resend } from "./admin/opd/round/[id]/resend/route";
 import { POST as make } from "./admin/opd/round/[id]/make/route";
 import { GET as preview, PATCH as editPreview } from "./admin/opd/round/[id]/preview/route";
 import { POST as publish } from "./admin/opd/round/[id]/publish/route";
@@ -502,6 +503,18 @@ describe("OPD rounds: round mode switches the old rotation off", () => {
 });
 
 describe("OPD rounds: after publish", () => {
+  it("resend schedule email sends again to every assigned student without changing the schedule", async () => {
+    await published();
+    const before = notices();
+    const r = await send(resend, `/clinic/admin/opd/round/${roundId()}/resend`, T.admin, {}, "POST", { id: roundId() });
+    expect(r.status).toBe(200);
+    expect(r.data.notified).toBeGreaterThan(0);
+    expect(notices() - before).toBeGreaterThan(0);
+    // The schedule is unchanged and still published.
+    expect(tables().clinic_opd_rounds![0]!.status).toBe("published");
+    expect(tables().clinic_opd_assignments!.filter((a) => a.state === "published").length).toBeGreaterThan(0);
+  });
+
   it("the team chat link: lead only, https only", async () => {
     await published();
     expect((await send(chatLink, "/clinic/opd/team/chat-link", T.other, { link: "https://chat.example.com/x" }, "PUT")).status).toBe(403);

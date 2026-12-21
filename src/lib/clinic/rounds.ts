@@ -1643,6 +1643,26 @@ async function sendPublishNotices(db: Db, r: RoundRow, plan: RoundPlan, ctx: Mak
   return notified;
 }
 
+/**
+ * Resend the published schedule notice to every assigned student, on demand,
+ * without changing the schedule or the once-only `notified_at` flag. Uses a
+ * fresh key each press, so a deliberate resend is never deduplicated away.
+ */
+export async function resendSchedule(db: Db, id: string, actor: string, now: number): Promise<{ notified: number }> {
+  const r = await loadRound(db, id);
+  await assertSandbox([r.cohort_id]);
+  if (r.status !== "published" || !r.plan) throw new ApiFail("conflict", "This schedule is not published.");
+  const ctx = await ctxFor(db, r, now);
+  const times = timesOf(ctx.b.settings);
+  const stamp = iso(now);
+  let notified = 0;
+  for (const t of r.plan.teams) {
+    const lead = t.leadId ? ctx.names.get(t.leadId) ?? null : null;
+    for (const u of t.members) notified += await opdNotice({ userId: u, title: "Your OPD schedule", text: scheduleText(r.plan, t, u, lead, times, ctx.window.from), sentBy: actor, key: `opd-round:${r.id}:resend:${stamp}:${u}` });
+  }
+  return { notified };
+}
+
 /* --------------------------------------------- after publish, by hand */
 
 async function savePlan(db: Db, r: RoundRow, plan: RoundPlan, now: number): Promise<RoundRow> {
