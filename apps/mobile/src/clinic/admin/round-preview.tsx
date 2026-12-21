@@ -424,6 +424,11 @@ export function PreviewBody({ p, round, canWrite, casesPerVisit, live, onPublish
       {draft && canWrite ? (
         <View style={{ gap: space[2] }}>
           <Button label="Publish" disabled={hard.length > 0} onPress={() => setPublishing(true)} testID="pv-publish" />
+          {hard.length > 0 ? (
+            <T v="small" tone="muted" testID="pv-publish-why">
+              Publish is off until the problems above are fixed.
+            </T>
+          ) : null}
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
             <SmallButton label="Shuffle teams again" onPress={() => setShuffling(true)} testID="pv-shuffle" />
             <SmallButton label="Start over" danger onPress={() => setDiscarding(true)} testID="pv-discard" />

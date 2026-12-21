@@ -287,3 +287,15 @@ export function swapLine(a: { name: string; batch: string; leadName?: string | n
   const side = a.batch !== b.batch ? " Each changes time of day with the team." : "";
   return `${la} moves to ${teamWord(b.name)} and ${lb} to ${teamWord(a.name)}, each as lead. Their OPD days from tomorrow follow the new team; days already gone or with cases logged stay.${side} Both teams are told.`;
 }
+
+/**
+ * The OPD dates the round screens show: step 1's dates, or the round's own
+ * dates when step 1 has none saved (a round always carries its dates).
+ * Undefined on an older server that sends no dates (the round keeps its pickers).
+ */
+export function opdDatesOf(rules: { ok: boolean; data?: unknown } | null, round: { startDate: string; endDate: string; status: string } | null, cohortId: string): { start: string | null; end: string | null; href: string } | undefined {
+  const d = rules?.ok ? (rules.data as { startDate?: string | null; endDate?: string | null } | undefined) : undefined;
+  if (!d || !("startDate" in d)) return undefined;
+  const live = round && round.status !== "cancelled" ? round : null;
+  return { start: d.startDate ?? live?.startDate ?? null, end: d.endDate ?? live?.endDate ?? null, href: `/admin/clinic/opd-board?cohort=${cohortId}&view=list` };
+}

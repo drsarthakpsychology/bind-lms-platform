@@ -19,7 +19,7 @@ import {
   publishRound,
   remindRound,
 } from "../../../_clinic/round-bridge";
-import { opdRules } from "@/lib/clinic/engine/actions";
+import { opdRules, opdSaveRules } from "@/lib/clinic/engine/actions";
 import { AdminPage, Empty, link } from "../../_v2/kit";
 import { UndoPublish } from "../_ui/undo-publish";
 import { OpdSteps } from "../_ui/opd-steps";
@@ -29,7 +29,7 @@ import { CohortSwitch } from "../_ui/overview";
 import { clinicAdmin } from "../_ui/page-bits";
 import { FromListStart, PrefsTab, RoundNotReady, type OpdDatesFromStep1 } from "../_ui/round";
 import { RoundLeads } from "../_ui/round-leads";
-import { ROUND_TABS, defaultTab, periodWords, type RoundTab } from "../_ui/round-logic";
+import { ROUND_TABS, defaultTab, opdDatesOf, periodWords, type RoundTab } from "../_ui/round-logic";
 import { RoundMake } from "../_ui/round-make";
 import { RoundPreview, type PreviewActions } from "../_ui/round-preview";
 import { DayRequestQueue } from "../_ui/team-schedule";
@@ -58,7 +58,8 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
   const cohortId = ov.data.cohortId;
   const [res, waiting, rules] = await Promise.all([loadRoundAdmin(cohortId), loadChangeRequests(cohortId, "pending"), opdRules(cohortId).catch(() => null)]);
   // The OPD dates live in step 1 only; opening a round uses them (an older server without them keeps the round's own pickers).
-  const opdDates: OpdDatesFromStep1 | undefined = rules?.ok && "startDate" in rules.data ? { start: rules.data.startDate ?? null, end: rules.data.endDate ?? null, href: `/admin/clinic/opd-board?cohort=${cohortId}&view=list` } : undefined;
+  const opdDates = opdDatesOf(rules, res.ok ? res.data.round : null, cohortId);
+  const plannerOn = rules?.ok ? rules.data.mode !== "off" : false;
   const switcher = (view: string) => <CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(id) => `/admin/clinic/schedule?view=${view}&cohort=${id}`} />;
   if (!res.ok || !res.data.ready) {
     return (
@@ -81,7 +82,7 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
       {view === "prefs" ? <PrefsTab data={a} actions={{ open: openRound, patch: patchRound, remind: remindRound }} canWrite={write} opdDates={opdDates} /> : null}
       {(view === "leads" || view === "make" || view === "preview") && (!r || r.status === "cancelled") ? <FromListStart data={a} open={openRound} canWrite={write} opdDates={opdDates} /> : null}
       {view === "leads" ? <RoundLeads key={(r?.leadIds ?? []).join()} data={a} patch={patchRound} canWrite={write} /> : null}
-      {view === "make" ? <RoundMake data={a} make={makeRound} canWrite={write} previewHref={href("preview")} /> : null}
+      {view === "make" ? <RoundMake data={a} make={makeRound} canWrite={write} previewHref={href("preview")} plannerOn={plannerOn} switchOff={opdSaveRules} /> : null}
       {view === "preview" ? <PreviewBody a={a} canWrite={write} publishedHref={href("published")} /> : null}
       {view === "published" && write && sp.undo && r?.status === "published" ? <UndoPublish roundId={r.id} until={sp.undo} patch={patchRound} previewHref={href("preview")} /> : null}
       {view === "published" ? <PublishedBody a={a} canWrite={write} /> : null}

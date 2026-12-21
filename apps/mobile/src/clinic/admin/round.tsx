@@ -3,7 +3,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type * as W from "@/api/contract";
-import { useRefreshAdmin } from "@/admin/api";
+import { adminFailLine, useRefreshAdmin } from "@/admin/api";
 import { DateField } from "@/admin/date-field";
 import { Check, FilterChips, Notice, OptionRow, Quiet, ScrollTabs, SearchBox, SmallButton, Tag, TabSwap } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
@@ -14,7 +14,7 @@ import { addDays, BATCH_NAME, dateLabel, parseClock, todayIST } from "../logic";
 import { adminRoundCalls, ADMIN_STATUS_WORD, changeAsk, changeDecisionLine, closeLine, dayMonth, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadEstimateOf, leadsLiveLines, moreLeadsText, roomLines, suggestLine, timePrefLabel, useChangeQueue, useRoundAdmin, useRoundPreview, type ChangeRow } from "../rounds";
 import { WEEKDAY_SHORT } from "../teams";
 import { go } from "@/api/prefetch";
-import { useBoard } from "../plan-api";
+import { boardCalls, useBoard } from "../plan-api";
 import { ClinicLoaded, MultiPills, Stepper } from "./kit";
 import { PreviewBody, UndoBar, useOneAction } from "./round-preview";
 
@@ -97,11 +97,29 @@ function InviteResultBlock({ r, onClose }: { r: InviteResult; onClose: () => voi
  * Null on an older server that does not send them: the round keeps its own
  * date pickers then.
  */
-export function useStep1Dates(): { start: string | null; end: string | null } | null {
+export function useStep1Dates(round?: { startDate: string; endDate: string; status: string } | null): { start: string | null; end: string | null } | null {
   const board = useBoard();
   const b = board.data && board.data.ready ? board.data : null;
-  return b && "startDate" in b.rules ? { start: b.rules.startDate ?? null, end: b.rules.endDate ?? null } : null;
+  return b && "startDate" in b.rules ? step1DatesOf(b.rules, round) : null;
 }
+
+/** Step 1's dates, or the round's own dates when step 1 has none saved (the round always carries its dates). */
+export function step1DatesOf(rules: { startDate?: string | null; endDate?: string | null }, round?: { startDate: string; endDate: string; status: string } | null): { start: string | null; end: string | null } {
+  const live = round && round.status !== "cancelled" ? round : null;
+  return { start: rules.startDate ?? live?.startDate ?? null, end: rules.endDate ?? live?.endDate ?? null };
+}
+
+/** Why Make schedule cannot be tapped yet, in plain words (null: it can). */
+export function makeWhy(x: { open: boolean; noLeads: boolean; days: number; start: string; end: string }): string | null {
+  if (x.open) return "Make schedule is off because preferences are still open. Close them first.";
+  if (x.noLeads) return "Make schedule is off because no leads are picked. Pick leads first.";
+  if (!x.start || !x.end) return "Make schedule is off because the From and To dates are empty.";
+  if (x.end < x.start) return "Make schedule is off because the To date is before the From date.";
+  if (!x.days) return "Make schedule is off because no OPD day of the week is ticked.";
+  return null;
+}
+
+export const PLANNER_ON_LINE = "The automatic planner is on, so teams with leads cannot be made here. Switch the planner off to make teams with your leads.";
 
 /** "OPD dates: 22 Dec to 22 Feb." with the way to step 1, or the line to set them first. */
 function Step1Dates({ dates }: { dates: { start: string | null; end: string | null } }) {
@@ -117,7 +135,7 @@ function Step1Dates({ dates }: { dates: { start: string | null; end: string | nu
 function OpenRound({ v, setLast }: { v: W.ClinicRoundAdmin; setLast: SetLastInvite }) {
   const today = todayIST();
   const last = v.history.find((h) => h.publishedAt);
-  const step1 = useStep1Dates();
+  const step1 = useStep1Dates(v.round);
   const [ownStart, setStart] = React.useState(v.defaults.startDate && v.defaults.startDate >= today ? v.defaults.startDate : addDays(today, 7));
   const [ownEnd, setEnd] = React.useState(v.defaults.endDate && v.defaults.endDate >= today ? v.defaults.endDate : addDays(today, 62));
   // With step 1's dates the round uses them as they are; no second date picker.
@@ -217,7 +235,7 @@ function OpenRound({ v, setLast }: { v: W.ClinicRoundAdmin; setLast: SetLastInvi
 export function FromListStart({ v }: { v: W.ClinicRoundAdmin }) {
   const today = todayIST();
   const { once, busy } = useOneAction();
-  const step1 = useStep1Dates();
+  const step1 = useStep1Dates(v.round);
   const fixed = step1?.start && step1.end ? step1 : null;
   const start = fixed ? fixed.start! : v.defaults.startDate && v.defaults.startDate >= today ? v.defaults.startDate : addDays(today, 1);
   const end = fixed ? fixed.end! : v.defaults.endDate && v.defaults.endDate >= start ? v.defaults.endDate : addDays(start, 62);
@@ -551,6 +569,9 @@ function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canW
   const [cases, setCases] = React.useState(d.caseTarget);
   const [perVisit, setPerVisit] = React.useState(d.casesPerVisit);
   const [keep, setKeep] = React.useState(false);
+  const [failed, setFailed] = React.useState<string | null>(null);
+  const board = useBoard();
+  const plannerOn = !!(board.data && board.data.ready && board.data.rules.mode !== "off");
   const { once, busy } = useOneAction();
   if (!live(r)) return canWrite ? <FromListStart v={v} /> : <Quiet>Nothing to make yet.</Quiet>;
   const round = r!;
@@ -558,7 +579,18 @@ function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canW
   const room = preview?.made ? roomLines(preview.room, preview.stats, preview.visitsEach) : [];
   // Too few leads for teams of 7: say so with the numbers; "Make anyway" lets some teams grow.
   const short = leadEstimateOf(v, round.leadIds).over.map((o) => moreLeadsText(o, 7));
-  const make = (big = false) => void once(() => adminRoundCalls.make(round.id, { startDate: start, endDate: end, weekdays: days.map(Number).sort((a, b) => a - b), seats: { morning: seatsM, evening: seatsE }, ...(changes.length || d.seatChanges?.length ? { seatChanges: changes } : {}), caseTarget: cases, casesPerVisit: perVisit, ...(v.liveTeams ? { keepTeams: keep } : {}), ...(big ? { allowBigTeams: true } : {}) }), "Schedule made. Nothing is published yet.").then((x) => x && onMade());
+  const why = makeWhy({ open: round.open, noLeads: false, days: days.length, start, end });
+  const make = (big = false, plannerFirst = false) => void once(async () => {
+    setFailed(null);
+    try {
+      if (plannerFirst) await boardCalls.setMode(v.cohortId ?? "", "off");
+      return await makeCall(big);
+    } catch (e) {
+      setFailed(adminFailLine(e, 0));
+      throw e;
+    }
+  }, "Schedule made. Nothing is published yet.").then((x) => x && onMade());
+  const makeCall = (big: boolean) => adminRoundCalls.make(round.id, { startDate: start, endDate: end, weekdays: days.map(Number).sort((a, b) => a - b), seats: { morning: seatsM, evening: seatsE }, ...(changes.length || d.seatChanges?.length ? { seatChanges: changes } : {}), caseTarget: cases, casesPerVisit: perVisit, ...(v.liveTeams ? { keepTeams: keep } : {}), ...(big ? { allowBigTeams: true } : {}) });
   return (
     <View style={{ gap: space[4] }}>
       {round.open ? (
@@ -628,8 +660,24 @@ function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canW
           ))}
         </Notice>
       ) : null}
-      {canWrite ? <Button label="Make schedule" busy={busy} disabled={round.open || !days.length || end < start} needsServer onPress={() => make()} testID="make-go" /> : null}
-      {canWrite && short.length ? <Button kind="quiet" label="Make anyway" busy={busy} disabled={round.open || !days.length || end < start} needsServer onPress={() => make(true)} testID="make-anyway" /> : null}
+      {plannerOn ? (
+        <Notice tone="warn" testID="make-planner-on">
+          <T v="small">{PLANNER_ON_LINE}</T>
+          {canWrite ? <Button label="Switch planner off and make" busy={busy} disabled={!!why} needsServer onPress={() => make(false, true)} testID="make-planner-off" /> : <T v="small" tone="muted">Only a full admin can switch the planner off.</T>}
+        </Notice>
+      ) : null}
+      {failed ? (
+        <T v="small" tone="alert" accessibilityRole="alert" testID="make-error">
+          {failed}
+        </T>
+      ) : null}
+      {canWrite && !plannerOn ? <Button label="Make schedule" busy={busy} disabled={!!why} needsServer onPress={() => make()} testID="make-go" /> : null}
+      {canWrite && !plannerOn && short.length ? <Button kind="quiet" label="Make anyway" busy={busy} disabled={!!why} needsServer onPress={() => make(true)} testID="make-anyway" /> : null}
+      {canWrite && why ? (
+        <T v="small" tone="muted" testID="make-why">
+          {why}
+        </T>
+      ) : null}
     </View>
   );
 }

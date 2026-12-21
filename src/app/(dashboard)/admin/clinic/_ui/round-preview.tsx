@@ -128,6 +128,11 @@ export function RoundPreview({
               Start over
             </button>
           </div>
+          {hard.length ? (
+            <p className="type-small text-muted-foreground" data-testid="publish-why">
+              Publish is off until the problems above are fixed.
+            </p>
+          ) : null}
           {ask === "shuffle" && shuffle.moved ? (
             <div role="group" aria-label="Confirm" className="flex min-w-0 flex-col gap-2 border-y border-[var(--ds-hairline)] py-3">
               <p className="type-small font-semibold [overflow-wrap:anywhere]">{shuffle.title}</p>
