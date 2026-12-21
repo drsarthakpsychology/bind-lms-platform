@@ -19,7 +19,7 @@ import type {
 } from "@/lib/app-api/contract";
 import { cohortStudents, fetchAll, must, studentCohort, type Db } from "../data";
 import { missingOpdPrefs, startDateFor, type OpdStartRuleRow, type OpdStudentRow, type OpdStudentStaffRow } from "../opd-store";
-import { addDays, daysBetween, hhmm, isDate, localDate, weekday } from "../time";
+import { addDays, daysBetween, hhmm, instant, isDate, localDate, weekday } from "../time";
 import { batchOfKind } from "../timetable";
 import { timesOf } from "../teams";
 import type { SessionRow } from "../types";
@@ -28,7 +28,7 @@ import { cohortCompleted, completedText, markOpdDirty, notReadyFail, opdSettings
 import { MAX_SELF_DAYS, rangeView, readRanges, shown } from "./away-ranges";
 import { recordEvent } from "./history";
 import { opdWindow, windowSet } from "./opd-window";
-import { answerLocked, studentOpenDates } from "./student-form";
+import { answerLocked, lockedAt, lockInstant, studentOpenDates } from "./student-form";
 import { studentNotice, type EventRow } from "./notify";
 
 /**
@@ -173,10 +173,13 @@ export async function saveRules(db: Db, body: ClinicOpdRulesBody, actor: string,
     ["paperMaxMb", "paper_max_mb"],
     ["docKinds", "doc_kinds"],
     ["choicesLockOn", "choices_lock_on"],
+    ["choicesLockAt", "choices_lock_at"],
     ["startDate", "start_date"],
     ["endDate", "end_date"],
   ];
+  body = lockBody(body, true);
   checkDates(body, raw, now);
+  body = lockBody(body, "choices_lock_at" in raw);
   const patch: Record<string, unknown> = {};
   const before: Record<string, unknown> = {};
   for (const [k, col] of map) {
@@ -202,16 +205,35 @@ export async function saveRules(db: Db, body: ClinicOpdRulesBody, actor: string,
 }
 
 /**
- * The admin's dates (owner, 21 Dec 2026): the OPD start and end are both set,
- * the end is not before the start, and the last day students can change
- * their choices is tomorrow or later (a lock date of today or earlier would
- * lock everyone out the moment it is saved).
+ * One lock moment from either shape (owner, 21 Dec 2026): the new app and site
+ * send choicesLockAt (date and time); an older build sends only a date, which
+ * means the end of that day (23:59, India). The India date is always kept in
+ * choicesLockOn so older builds keep working. Before the database step adds
+ * choices_lock_at, only the date is saved.
  */
-export function checkDates(body: Pick<ClinicOpdRulesBody, "startDate" | "endDate" | "choicesLockOn">, raw: Record<string, unknown>, now: number): void {
-  if (body.choicesLockOn) {
-    const prev = typeof raw.choices_lock_on === "string" ? raw.choices_lock_on.slice(0, 10) : null;
-    const tomorrow = addDays(localDate(now), 1);
-    if (body.choicesLockOn !== prev && body.choicesLockOn < tomorrow) throw new ApiFail("bad_request", "Pick tomorrow or a later day. Students need time to fill the form.", { fields: ["choicesLockOn"] });
+export function lockBody(body: ClinicOpdRulesBody, hasAtColumn: boolean): ClinicOpdRulesBody {
+  const out = { ...body };
+  if (out.choicesLockAt !== undefined) {
+    out.choicesLockOn = out.choicesLockAt ? localDate(Date.parse(out.choicesLockAt)) : null;
+  } else if (out.choicesLockOn !== undefined) {
+    out.choicesLockAt = out.choicesLockOn ? new Date(instant(out.choicesLockOn, "23:59")).toISOString() : null;
+  }
+  if (!hasAtColumn) delete out.choicesLockAt;
+  return out;
+}
+
+/**
+ * The admin's dates (owner, 21 Dec 2026): the OPD start and end are both set,
+ * the end is not before the start, and the moment students can change
+ * their choices until is still ahead (a moment already past would lock
+ * everyone out the moment it is saved).
+ */
+export function checkDates(body: Pick<ClinicOpdRulesBody, "startDate" | "endDate" | "choicesLockOn" | "choicesLockAt">, raw: Record<string, unknown>, now: number): void {
+  const at = body.choicesLockAt ?? (body.choicesLockOn ? new Date(instant(body.choicesLockOn, "23:59")).toISOString() : null);
+  if (at) {
+    // An unchanged moment is never refused (saving other rules after it passed).
+    const prev = lockInstant(raw);
+    if (Date.parse(at) !== prev && Date.parse(at) <= now) throw new ApiFail("bad_request", "Pick a date and time that is still ahead. Students need time to fill the form.", { fields: ["choicesLockAt"] });
   }
   if (body.startDate === undefined && body.endDate === undefined) return;
   const start = body.startDate ?? (typeof raw.start_date === "string" ? raw.start_date.slice(0, 10) : null);
@@ -264,10 +286,9 @@ async function oldBatchOf(db: Db, cohortId: string, userId: string): Promise<Cli
   return r?.batch ?? null;
 }
 
-/** Students can change choices until the admin's date (inclusive); after it, only the admin (owner, 20 Dec 2026). */
-export function choicesLocked(raw: Record<string, unknown>, today: string): boolean {
-  const on = typeof raw.choices_lock_on === "string" ? raw.choices_lock_on.slice(0, 10) : null;
-  return Boolean(on && today > on);
+/** Students can change choices until the admin's date and time; after it, only the admin (owner, 20 Dec 2026; time added 21 Dec 2026). */
+export function choicesLocked(raw: Record<string, unknown>, now: number): boolean {
+  return lockedAt(raw, now);
 }
 export const LOCKED_CHOICES = "Choices are locked. Ask the admin to change.";
 
@@ -398,7 +419,7 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
   // No seats per weekday set yet reads as Monday to Saturday (as rounds do): the calendar is never empty inside set dates.
   const openDates = !datesSet ? [] : studentOpenDates({ seats: (raw.seats ?? {}) as never, holidays: (raw.holidays as string[] | null) ?? [], from: opdStart, to: lastOpen < opdStart ? opdStart : lastOpen });
   // The last day locks a filled answer only: a student who has not filled can still fill.
-  const locked = answerLocked(raw.choices_lock_on as string | null, today, Boolean(shift));
+  const locked = answerLocked(raw, now, Boolean(shift));
   const allDays = softOpd(await allRows(() => own("clinic_opd_assignments").eq("state", "published").order("date").order("id")), [] as { id: string; date: string; batch: ClinicBatch }[]) ?? [];
   const completed = (await cohortCompleted(db, cohortId)).completed;
   const ranges = await readRanges(db, cohortId, userId).catch(() => null);
@@ -443,7 +464,7 @@ export async function saveAvailability(db: Db, userId: string, body: ClinicOpdAv
   const { cohortId, raw, profile } = m;
   await notCompleted(db, cohortId);
   const today = localDate(now);
-  if (answerLocked(raw.choices_lock_on as string | null, today, Boolean(profile.shift ?? (await oldBatchOf(db, cohortId, userId))))) throw new ApiFail("conflict", LOCKED_CHOICES);
+  if (answerLocked(raw, now, Boolean(profile.shift ?? (await oldBatchOf(db, cohortId, userId))))) throw new ApiFail("conflict", LOCKED_CHOICES);
   const notice = typeof raw.notice_days === "number" ? raw.notice_days : 2;
   const editableFrom = addDays(today, notice);
   // The internship length is the admin's (20 Dec 2026): an older app may still send one; it only fills a blank.

@@ -11,7 +11,7 @@
  */
 import type { ClinicSeats } from "@/lib/app-api/contract";
 import { sessionsFor } from "../opd-store";
-import { addDays, daysBetween, isDate, weekday } from "../time";
+import { addDays, daysBetween, instant, isDate, weekday } from "../time";
 
 const hasAnySeats = (seats: ClinicSeats | null | undefined) => Object.values(seats ?? {}).some((row) => row && (Number(row.morning ?? 0) > 0 || Number(row.evening ?? 0) > 0));
 
@@ -28,11 +28,30 @@ export function studentOpenDates(input: { seats: ClinicSeats | null | undefined;
 }
 
 /**
- * The admin's "students can change until" date locks a FILLED answer only.
+ * The instant students' choices lock (owner, 21 Dec 2026: a date AND a time).
+ * choices_lock_at when the column has a value; otherwise the older date-only
+ * rule (locked from the start of the day after choices_lock_on, India time).
+ */
+export function lockInstant(raw: { choices_lock_at?: unknown; choices_lock_on?: unknown }): number | null {
+  if (typeof raw.choices_lock_at === "string") {
+    const at = Date.parse(raw.choices_lock_at);
+    if (!Number.isNaN(at)) return at;
+  }
+  const on = typeof raw.choices_lock_on === "string" ? raw.choices_lock_on.slice(0, 10) : null;
+  return on && isDate(on) ? instant(addDays(on, 1), "00:00") : null;
+}
+
+/** Past the lock instant (locked from the first moment after it). */
+export function lockedAt(raw: { choices_lock_at?: unknown; choices_lock_on?: unknown }, now: number): boolean {
+  const at = lockInstant(raw);
+  return at !== null && now > at;
+}
+
+/**
+ * The admin's "students can change until" date and time locks a FILLED answer only.
  * A student who has not filled yet can always fill (owner, 21 Dec 2026: never
  * lock a student out of a form they never got to see).
  */
-export function answerLocked(lockOn: string | null | undefined, today: string, filled: boolean): boolean {
-  const on = typeof lockOn === "string" ? lockOn.slice(0, 10) : null;
-  return Boolean(on && today > on && filled);
+export function answerLocked(raw: { choices_lock_at?: unknown; choices_lock_on?: unknown }, now: number, filled: boolean): boolean {
+  return filled && lockedAt(raw, now);
 }

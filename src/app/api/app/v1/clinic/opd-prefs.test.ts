@@ -286,10 +286,12 @@ describe("End to end: the student's OPD form and the admin's dates", () => {
     const s2 = await send(availability, "/api/app/v1/clinic/opd/availability", T.student, { shift: "evening", away: ["2026-12-22"] }, "PUT");
     expect(s2.status).toBe(200);
     expect(me()).toMatchObject({ shift: "evening", details_locked: false });
-    // The admin's last day: today is refused, tomorrow works.
-    const early = await send(rulesPatch, "/api/app/v1/clinic/admin/opd/engine", T.admin, { cohortId: COHORT, choicesLockOn: TODAY }, "PATCH");
+    // The admin's last moment: one already past is refused (the date and time are checked together).
+    const early = await send(rulesPatch, "/api/app/v1/clinic/admin/opd/engine", T.admin, { cohortId: COHORT, choicesLockAt: new Date(instant(TODAY, "08:00")).toISOString() }, "PATCH");
     expect(early.status).toBe(400);
-    expect(early.error?.message).toBe("Pick tomorrow or a later day. Students need time to fill the form.");
+    expect(early.error?.message).toBe("Pick a date and time that is still ahead. Students need time to fill the form.");
+    // Before the lock-time database step (no choices_lock_at column): the date still saves, with no error.
+    expect("choices_lock_at" in settings()).toBe(false);
     expect((await send(rulesPatch, "/api/app/v1/clinic/admin/opd/engine", T.admin, { cohortId: COHORT, choicesLockOn: "2026-12-15" }, "PATCH")).status).toBe(200);
     // On the last day itself the student can still change.
     vi.setSystemTime(instant("2026-12-15", "20:00"));
@@ -300,10 +302,23 @@ describe("End to end: the student's OPD form and the admin's dates", () => {
     const late = await send(availability, "/api/app/v1/clinic/opd/availability", T.student, { shift: "evening" }, "PUT");
     expect(late.status).toBe(409);
     expect(late.error?.message).toBe("Choices are locked. Ask the admin to change.");
-    // Cleared after the last day: no pop-up the student could not save.
+    // Cleared after the last day: a student who has no answer can still fill (the lock holds filled answers only).
     me().shift = null;
     tables().clinic_opd_prefs = tables().clinic_opd_prefs!.filter((p) => p.user_id !== STUDENT_ID);
-    expect(await check()).toMatchObject({ mustFill: false });
+    expect(await check()).toMatchObject({ mustFill: true });
+    // With the lock-time column: locked right after the exact minute, open on it.
+    me().shift = "evening";
+    tables().clinic_opd_prefs = [];
+    settings().choices_lock_at = null;
+    vi.setSystemTime(instant("2026-12-14", "09:00"));
+    const timed = await send(rulesPatch, "/api/app/v1/clinic/admin/opd/engine", T.admin, { cohortId: COHORT, choicesLockAt: new Date(instant("2026-12-14", "18:00")).toISOString() }, "PATCH");
+    expect(timed.status).toBe(200);
+    expect(settings()).toMatchObject({ choices_lock_on: "2026-12-14" });
+    expect(Date.parse(settings().choices_lock_at as string)).toBe(instant("2026-12-14", "18:00"));
+    vi.setSystemTime(instant("2026-12-14", "18:00"));
+    expect((await send(availability, "/api/app/v1/clinic/opd/availability", T.student, { shift: "morning" }, "PUT")).status).toBe(200);
+    vi.setSystemTime(instant("2026-12-14", "18:01"));
+    expect((await send(availability, "/api/app/v1/clinic/opd/availability", T.student, { shift: "evening" }, "PUT")).status).toBe(409);
   });
   it("a cohort whose dates sit only on a round (as Cohort 2 did) still shows the calendar; opening a round writes the settings", async () => {
     Object.assign(settings(), { start_date: null, end_date: null });

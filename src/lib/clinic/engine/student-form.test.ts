@@ -5,6 +5,8 @@ vi.mock("server-only", () => ({}));
 import { weekday } from "../time";
 import { windowOf, windowSet } from "./opd-window";
 import { answerLocked, studentOpenDates } from "./student-form";
+import { checkDates, lockBody } from "./students";
+import { instant } from "../time";
 
 /**
  * Cohort 2 live (21 Dec 2026): settings start and end empty, seats {}, lock
@@ -30,11 +32,41 @@ describe("Cohort 2 live state", () => {
     expect(dates.some((d) => weekday(d) === 0)).toBe(false);
   });
 
-  it("keeps the lock date open on the day itself, and an unfilled student can fill after it", () => {
-    expect(answerLocked(SETTINGS.choices_lock_on, "2026-12-21", true)).toBe(false);
-    expect(answerLocked(SETTINGS.choices_lock_on, "2026-12-22", true)).toBe(true);
-    expect(answerLocked(SETTINGS.choices_lock_on, "2026-12-22", false)).toBe(false);
-    expect(answerLocked(null, "2027-01-01", true)).toBe(false);
+  it("date only (no lock time column yet): open through the last day, locked after it; an unfilled student can fill", () => {
+    const raw = { choices_lock_on: SETTINGS.choices_lock_on };
+    expect(answerLocked(raw, instant("2026-12-21", "23:59"), true)).toBe(false);
+    expect(answerLocked(raw, instant("2026-12-22", "00:01"), true)).toBe(true);
+    expect(answerLocked(raw, instant("2026-12-22", "00:01"), false)).toBe(false);
+    expect(answerLocked({ choices_lock_on: null }, instant("2027-01-01", "09:00"), true)).toBe(false);
+  });
+
+  it("date and time: open to the exact minute, locked right after (India time)", () => {
+    const raw = { choices_lock_on: "2026-12-25", choices_lock_at: "2026-12-25T12:30:00+00:00" }; // 6:00 pm India
+    expect(answerLocked(raw, instant("2026-12-25", "18:00"), true)).toBe(false);
+    expect(answerLocked(raw, instant("2026-12-25", "18:00") + 1, true)).toBe(true);
+    expect(answerLocked(raw, instant("2026-12-25", "18:01"), true)).toBe(true);
+    expect(answerLocked(raw, instant("2026-12-25", "18:01"), false)).toBe(false);
+    // The time wins over the date: an earlier time on the same day locks earlier than 23:59.
+    expect(answerLocked(raw, instant("2026-12-25", "20:00"), true)).toBe(true);
+  });
+
+  it("lockBody: date and time keep the India date; a date alone means 23:59; no column keeps the date only", () => {
+    const at = new Date(instant("2026-12-25", "18:00")).toISOString();
+    expect(lockBody({ cohortId: "c", choicesLockAt: at }, true)).toMatchObject({ choicesLockAt: at, choicesLockOn: "2026-12-25" });
+    expect(lockBody({ cohortId: "c", choicesLockOn: "2026-12-25" }, true).choicesLockAt).toBe(new Date(instant("2026-12-25", "23:59")).toISOString());
+    const old = lockBody({ cohortId: "c", choicesLockAt: at }, false);
+    expect(old.choicesLockOn).toBe("2026-12-25");
+    expect("choicesLockAt" in old).toBe(false);
+    expect(lockBody({ cohortId: "c", choicesLockAt: null }, true)).toMatchObject({ choicesLockAt: null, choicesLockOn: null });
+  });
+
+  it("checkDates: a moment that has passed is refused, an unchanged one is not", () => {
+    const now = instant("2026-12-21", "12:00");
+    const past = new Date(instant("2026-12-21", "11:00")).toISOString();
+    expect(() => checkDates({ choicesLockAt: past }, {}, now)).toThrow(/still ahead/);
+    expect(() => checkDates({ choicesLockAt: new Date(instant("2026-12-21", "12:01")).toISOString() }, {}, now)).not.toThrow();
+    expect(() => checkDates({ choicesLockAt: past }, { choices_lock_at: past }, now)).not.toThrow();
+    expect(() => checkDates({ choicesLockOn: "2026-12-21" }, {}, now)).not.toThrow(); // 23:59 today is still ahead
   });
 });
 

@@ -111,7 +111,7 @@ function OpdDatesGroup({ b, s }: { b: Board; s: W.ClinicOpdPrefsSummary }) {
     if (r) toast.show(missing ? DATES_WORDS.saved : "Saved.");
   };
   const line = datesLine(s, dateLabel);
-  const lock = lockLine(s.lockOn, dateLabel);
+  const lock = lockLine(s.lockOn, dateLabel, s.lockAt);
   return (
     <Group title={DATES_WORDS.title} testID="opd-dates">
       <Panel style={{ gap: space[3] }}>

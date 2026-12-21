@@ -1,4 +1,5 @@
 import type * as W from "@/api/contract";
+import { istParts, timeLabel } from "./logic";
 
 /**
  * OPD list and OPD preferences: the reading of the server's answers and the
@@ -80,7 +81,14 @@ export const DATES_WORDS = {
 export function datesLine(s: { startDate?: string | null; endDate?: string | null }, fmt: (d: string) => string): string | null {
   return s.startDate && s.endDate ? `OPD dates: ${fmt(s.startDate)} to ${fmt(s.endDate)}.` : null;
 }
-export const lockLine = (lockOn: string | null | undefined, fmt: (d: string) => string) => (lockOn ? `Students can change until ${fmt(lockOn)}.` : null);
+export function lockLine(lockOn: string | null | undefined, fmt: (d: string) => string, lockAt?: string | null): string | null {
+  const at = lockAt ? Date.parse(lockAt) : NaN;
+  if (!Number.isNaN(at)) {
+    const p = istParts(at);
+    return `Students can change until ${fmt(p.date)}, ${timeLabel(p.time)}.`;
+  }
+  return lockOn ? `Students can change until ${fmt(lockOn)}.` : null;
+}
 /** True when the server says a date is missing (an older server sends neither: not shown). */
 export const datesMissing = (s: { startDate?: string | null; endDate?: string | null } | null | undefined) => Boolean(s && "startDate" in s && (!s.startDate || !s.endDate));
 
@@ -106,5 +114,6 @@ export function readSummary(v: unknown): W.ClinicOpdPrefsSummary {
     waiting: n(o.waiting),
     // Newer servers only (an older one sends none of them).
     ...("startDate" in o ? { startDate: d(o.startDate), endDate: d(o.endDate), lockOn: d(o.lockOn) } : {}),
+    ...("lockAt" in o && typeof o.lockAt === "string" ? { lockAt: o.lockAt } : {}),
   };
 }

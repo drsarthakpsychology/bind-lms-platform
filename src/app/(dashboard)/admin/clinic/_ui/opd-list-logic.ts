@@ -1,4 +1,6 @@
 import type { ClinicOpdListResult, ClinicOpdPrefsSummary } from "@/lib/app-api/contract";
+import { clock } from "@/components/clinic/format";
+import { localDate, localTime } from "@/lib/clinic/time";
 
 /**
  * The OPD list and preferences words (website admin). The app keeps the same
@@ -55,8 +57,12 @@ export function datesLine(s: { startDate?: string | null; endDate?: string | nul
   return s.startDate && s.endDate ? `OPD dates: ${fmt(s.startDate)} to ${fmt(s.endDate)}.` : null;
 }
 
-/** "Students can change until Thu 24 Dec." (null: no last day). */
-export const lockLine = (lockOn: string | null | undefined, fmt: (d: string) => string) => (lockOn ? `Students can change until ${fmt(lockOn)}.` : null);
+/** "Students can change until Thu 24 Dec, 6 pm." (with the time, India); a date only before the lock-time database step. Null: no last day. */
+export function lockLine(lockOn: string | null | undefined, fmt: (d: string) => string, lockAt?: string | null): string | null {
+  const at = lockAt ? Date.parse(lockAt) : NaN;
+  if (!Number.isNaN(at)) return `Students can change until ${fmt(localDate(at))}, ${clock(localTime(at))}.`;
+  return lockOn ? `Students can change until ${fmt(lockOn)}.` : null;
+}
 
 /** True when the summary says the OPD dates are missing (an older server sends neither: not shown). */
 export const datesMissing = (s: { startDate?: string | null; endDate?: string | null } | null | undefined) => Boolean(s && "startDate" in s && (!s.startDate || !s.endDate));

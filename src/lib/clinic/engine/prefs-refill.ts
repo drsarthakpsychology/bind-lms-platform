@@ -62,7 +62,7 @@ export async function opdPrefsCheck(db: Db, user: { id: string; role: string }):
   const profile = softOpd(await own("clinic_opd_students"), null as Profile | null);
   const pref = softOpd(await own("clinic_opd_prefs"), null as { batch: Shift | null } | null);
   const datesSet = windowSet(await opdWindow(db, c.cohortId, raw));
-  const r = mustFillOf(profile, pref?.batch ?? null, { datesSet, locked: choicesLocked(raw, localDate(Date.now())) });
+  const r = mustFillOf(profile, pref?.batch ?? null, { datesSet, locked: choicesLocked(raw, Date.now()) });
   return { mustFill: r.mustFill, cohortId: c.cohortId, missing: r.mustFill ? r.missing : [] };
 }
 
@@ -90,7 +90,8 @@ export async function opdPrefsSummary(db: Db, cohortId: string): Promise<ClinicO
   const on = ids.filter((id) => profiles.get(id)?.on_list === true);
   const waiting = on.filter((id) => missingOpdPrefs(profiles.get(id) ?? null, prefs.get(id) ?? null).length > 0).length;
   const lockOn = typeof raw.choices_lock_on === "string" ? raw.choices_lock_on.slice(0, 10) : null;
-  return { cohortId, cohortName: name, students: ids.length, onList: on.length, filled: on.length - waiting, waiting, startDate: win.start, endDate: win.end, lockOn };
+  const lockAt = typeof raw.choices_lock_at === "string" ? raw.choices_lock_at : null;
+  return { cohortId, cohortName: name, students: ids.length, onList: on.length, filled: on.length - waiting, waiting, startDate: win.start, endDate: win.end, lockOn, ...("choices_lock_at" in raw ? { lockAt } : {}) };
 }
 
 /** The typed name must match the cohort's name (spacing and case do not count). */

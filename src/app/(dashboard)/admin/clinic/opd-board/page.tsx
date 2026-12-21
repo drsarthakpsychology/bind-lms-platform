@@ -112,7 +112,7 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
       {view === "list" && superAdmin && !b.readOnly ? <ListPart cohortId={b.cohortId} cohortName={b.cohorts.find((c) => c.id === b.cohortId)?.name ?? "this cohort"} /> : null}
       {view === "list" && (!superAdmin || b.readOnly) ? <Empty>Only the Super Admin changes the OPD list.</Empty> : null}
       {/* The last day students can change their answers: here with the OPD dates (step 1), its one place. */}
-      {view === "list" && "choicesLockOn" in b.rules ? <ChoicesLock cohortId={b.cohortId} value={b.rules.choicesLockOn ?? null} save={opdSaveRules} canWrite={write} /> : null}
+      {view === "list" && "choicesLockOn" in b.rules ? <ChoicesLock cohortId={b.cohortId} value={b.rules.choicesLockOn ?? null} at={"choicesLockAt" in b.rules ? b.rules.choicesLockAt ?? null : null} save={opdSaveRules} canWrite={write} /> : null}
       {view === "students" ? (
         <BoardView
           board={b}

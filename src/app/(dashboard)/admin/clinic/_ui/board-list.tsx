@@ -30,7 +30,7 @@ export type ListActions = {
   saveDates?: (body: ClinicOpdRulesBody) => Promise<ActionRes<ClinicOpdRules>>;
 };
 
-type Summary = Pick<ClinicOpdPrefsSummary, "onList" | "filled" | "waiting" | "students"> & Partial<Pick<ClinicOpdPrefsSummary, "startDate" | "endDate" | "lockOn">>;
+type Summary = Pick<ClinicOpdPrefsSummary, "onList" | "filled" | "waiting" | "students"> & Partial<Pick<ClinicOpdPrefsSummary, "startDate" | "endDate" | "lockOn" | "lockAt">>;
 
 export function OpdListPanel({ cohortId, cohortName, summary, actions }: { cohortId: string; cohortName: string; summary: Summary | null; actions: ListActions }) {
   return (
@@ -70,7 +70,7 @@ export function OpdDates({ cohortId, summary, save }: { cohortId: string; summar
     router.refresh();
   }
   const set = datesLine(summary, dayShort);
-  const lock = lockLine(summary.lockOn, dayShort);
+  const lock = lockLine(summary.lockOn, dayShort, summary.lockAt);
   return (
     <Block title={DATES_WORDS.title}>
       {missing ? (
