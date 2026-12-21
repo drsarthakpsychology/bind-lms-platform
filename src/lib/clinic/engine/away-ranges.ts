@@ -228,7 +228,7 @@ export async function addMyRange(db: Db, userId: string, body: { cohortId?: stri
   await openCohort(db, m.cohortId);
   if (m.profile.status === "withdrawn") throw new ApiFail("conflict", "Your OPD is closed. Ask the admin.");
   // After the admin's "change choices until" date, only the Leave screen's ask still works.
-  if (!body.ask && choicesLocked(m.raw, localDate(now))) throw new ApiFail("conflict", LOCKED_CHOICES);
+  if (!body.ask && choicesLocked(m.raw, now)) throw new ApiFail("conflict", LOCKED_CHOICES);
   const { from, to } = checkDates(body.from, body.to);
   const today = localDate(now);
   const notice = typeof m.raw.notice_days === "number" ? m.raw.notice_days : 2;
@@ -273,7 +273,7 @@ export async function removeMyRange(db: Db, userId: string, id: string, now: num
   const m = await mine(db, userId, r.cohort_id);
   if (!m) throw new ApiFail("unavailable", OPD_NOT_READY);
   await openCohort(db, r.cohort_id);
-  if (choicesLocked(m.raw, localDate(now))) throw new ApiFail("conflict", LOCKED_CHOICES);
+  if (choicesLocked(m.raw, now)) throw new ApiFail("conflict", LOCKED_CHOICES);
   const notice = typeof m.raw.notice_days === "number" ? m.raw.notice_days : 2;
   const editableFrom = addDays(localDate(now), notice);
   if (r.status === "approved" && r.from_date < editableFrom) throw new ApiFail("conflict", "This stretch has started or starts in the next few days. Ask the admin to change it.");

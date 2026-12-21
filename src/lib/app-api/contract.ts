@@ -2656,6 +2656,7 @@ export type ClinicOpdPrefsSummary = {
   startDate?: string | null;
   endDate?: string | null;
   lockOn?: string | null;
+  lockAt?: string | null;
 };
 /** POST /clinic/admin/opd/list (Super Admin): put students on the OPD list or take them off, by id or by email. */
 export type ClinicOpdListBody = { cohortId: string; onList: boolean; userIds?: string[]; emails?: string[] };
@@ -2769,6 +2770,8 @@ export type ClinicOpdRules = {
   docKinds: ("case" | "mmcq")[];
   /** Students can change their OPD choices until this date (India), then only the admin. Null: no lock. Absent on older servers. */
   choicesLockOn?: string | null;
+  /** The exact moment (ISO instant, shown in India time) students can change until. Absent before the lock-time database step; then only the date above applies. */
+  choicesLockAt?: string | null;
   /** The cohort's OPD start and end dates. Absent on older servers. */
   startDate?: string | null;
   endDate?: string | null;

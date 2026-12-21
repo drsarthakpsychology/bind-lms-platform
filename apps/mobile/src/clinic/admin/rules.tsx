@@ -11,7 +11,7 @@ import { EmptyState, Group, Panel, Screen } from "@/admin/ui";
 import { Button, Row, SwitchRow, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { space } from "@/theme";
-import { addDays, dateLabel, timeLabel, todayIST } from "../logic";
+import { dateLabel, istInstant, istParts, timeLabel } from "../logic";
 import { RULE_NUMBERS, rulesChange, rulesDraft, startDates, startLabel, startRulesBody, START_KEYS, WEEKDAY_NAMES, type Board, type RuleNumber, type RulesDraft } from "../plan";
 import { boardCalls, useBoard } from "../plan-api";
 import { BOARD_OFF } from "./board";
@@ -163,41 +163,49 @@ function StartRules({ b, canAct }: { b: Board; canAct: boolean }) {
   );
 }
 
-/** "Students can change choices until" (owner, 20 Dec 2026): after it students see their choices read only. */
+/** "Students can change choices until" (owner, 20 Dec 2026; with a time, 21 Dec 2026): after it students see their choices read only. */
 function ChoicesLock({ b, canAct }: { b: Board; canAct: boolean }) {
-  const was = b.rules.choicesLockOn ?? "";
-  const [on, setOn] = React.useState(was);
+  // The saved moment: the exact time when the server has one, else the end of the saved day (the older rule).
+  const savedAt = b.rules.choicesLockAt ? Date.parse(b.rules.choicesLockAt) : b.rules.choicesLockOn ? istInstant(b.rules.choicesLockOn, "23:59") : NaN;
+  const was = Number.isNaN(savedAt) ? null : istParts(savedAt);
+  const [date, setDate] = React.useState(was?.date ?? "");
+  const [time, setTime] = React.useState(was?.time ?? "23:59");
+  const [timeOpen, setTimeOpen] = React.useState(false);
+  const [now] = React.useState(() => Date.now());
   const { busy, run } = useSave();
   if (!("choicesLockOn" in b.rules)) return null;
-  // Tomorrow at the earliest (the server says the same): a last day of today would lock everyone out at once.
-  const tomorrow = addDays(todayIST(), 1);
-  const early = Boolean(on && on !== was && on < tomorrow);
-  const save = async (v: string | null) => {
-    const r = await run("lock", () => boardCalls.saveRules({ cohortId: b.cohortId, choicesLockOn: v }));
-    if (r) toast.show(v ? `Saved. Students can change until ${dateLabel(v)}.` : "Saved. Students can change any time.");
+  const picked = date ? istInstant(date, time) : NaN;
+  const changed = !was || date !== was.date || time !== was.time;
+  // Still ahead (the server says the same): a moment already past would lock everyone out at once.
+  const early = Boolean(changed && !Number.isNaN(picked) && picked <= now);
+  const lineOf = (p: { date: string; time: string }) => `Students can change until ${dateLabel(p.date)}, ${timeLabel(p.time)}.`;
+  const save = async (v: number | null) => {
+    const r = await run("lock", () => boardCalls.saveRules({ cohortId: b.cohortId, choicesLockAt: v === null ? null : new Date(v).toISOString() }));
+    if (r) toast.show(v === null ? "Saved. Students can change any time." : `Saved. ${lineOf(istParts(v))}`);
   };
   return (
     <Group title="Students can change choices until" testID="rules-lock">
       <Panel style={{ gap: space[3] }}>
         <T v="small" tone="muted">
-          {"After this day students see their choices but cannot change them. You still can."}
+          {"After this time students see their choices but cannot change them. You still can."}
         </T>
         {canAct ? (
           <>
             {was ? (
               <T v="bodyStrong" testID="rules-lock-line">
-                {`Students can change until ${dateLabel(was)}.`}
+                {lineOf(was)}
               </T>
             ) : null}
-            <DateField label="Last day" value={on} onChange={setOn} optional="No last day" min={tomorrow} error={early ? "Pick tomorrow or a later day. Students need time to fill the form." : null} testID="rules-lock-date" />
-            {on !== was && !early ? (
+            <DateField label="Last day" value={date} onChange={setDate} optional="No last day" min={istParts(now).date} error={early ? "Pick a date and time that is still ahead. Students need time to fill the form." : null} testID="rules-lock-date" />
+            {date ? <TimeField label="Time (India time)" value={time} onChange={setTime} open={timeOpen} onOpen={setTimeOpen} testID="rules-lock-time" /> : null}
+            {changed && !early && (date || was) ? (
               <View style={{ alignItems: "flex-start" }}>
-                <Button small full={false} kind="quiet" label="Save last day" busy={busy === "lock"} onPress={() => void save(on || null)} testID="rules-lock-save" />
+                <Button small full={false} kind="quiet" label="Save last day" busy={busy === "lock"} onPress={() => void save(date ? picked : null)} testID="rules-lock-save" />
               </View>
             ) : null}
           </>
         ) : (
-          <Row title="Last day" trailing={was ? dateLabel(was) : "None"} testID="rules-lock-view" />
+          <Row title="Last day" trailing={was ? `${dateLabel(was.date)}, ${timeLabel(was.time)}` : "None"} testID="rules-lock-view" />
         )}
       </Panel>
     </Group>
@@ -212,7 +220,7 @@ function RulesBody({ b }: { b: Board }) {
       {canAct ? null : <Notice testID="rules-readonly">{b.readOnly ? "This batch has ended, so it is view only. Reopen the batch to change anything." : READ_ONLY}</Notice>}
       <RulesForm key={JSON.stringify(rulesDraft(b.rules))} b={b} canAct={canAct} />
       <StartRules key={JSON.stringify(b.rules.startRules)} b={b} canAct={canAct} />
-      <ChoicesLock key={b.rules.choicesLockOn ?? "none"} b={b} canAct={canAct} />
+      <ChoicesLock key={`${b.rules.choicesLockOn ?? "none"}|${b.rules.choicesLockAt ?? ""}`} b={b} canAct={canAct} />
       {canAct ? <OpdListGroup b={b} /> : null}
     </View>
   );

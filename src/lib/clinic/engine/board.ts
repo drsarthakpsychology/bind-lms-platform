@@ -64,6 +64,7 @@ export function rulesView(raw: Record<string, unknown>, startRules: readonly Opd
     // The OPD dates the admin set (students are asked only once both are set).
     startDate: typeof raw.start_date === "string" ? raw.start_date.slice(0, 10) : null,
     endDate: typeof raw.end_date === "string" ? raw.end_date.slice(0, 10) : null,
+    ...("choices_lock_at" in raw ? { choicesLockAt: typeof raw.choices_lock_at === "string" ? new Date(raw.choices_lock_at).toISOString() : null } : {}),
     ...("choices_lock_on" in raw ? { choicesLockOn: typeof raw.choices_lock_on === "string" ? raw.choices_lock_on.slice(0, 10) : null } : {}),
     startRules: [...startRules].sort((a, b) => a.duration_key.localeCompare(b.duration_key)).map((r) => ({ durationKey: r.duration_key, startDate: r.start_date })),
     version: n(raw.plan_version, 0),

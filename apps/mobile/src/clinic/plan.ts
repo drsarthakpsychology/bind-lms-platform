@@ -283,6 +283,7 @@ export function readRules(v: unknown): W.ClinicOpdRules {
       .filter((x): x is { durationKey: W.ClinicOpdDurationKey; startDate: string } => !!x.durationKey && !!x.startDate),
     // Newer servers, after the choices lock database step.
     ...("choicesLockOn" in r ? { choicesLockOn: day(r.choicesLockOn) } : {}),
+    ...("choicesLockAt" in r && typeof r.choicesLockAt === "string" ? { choicesLockAt: r.choicesLockAt } : {}),
     ...("startDate" in r ? { startDate: day(r.startDate) } : {}),
     ...("endDate" in r ? { endDate: day(r.endDate) } : {}),
     version: num(r.version),

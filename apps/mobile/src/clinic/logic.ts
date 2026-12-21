@@ -9,6 +9,18 @@ import { WEEKDAYS } from "./contract";
 
 const IST_MS = 5.5 * 3600_000;
 
+/** An instant as India date and "HH:MM". */
+export function istParts(at: number): { date: string; time: string } {
+  const s = new Date(at + IST_MS).toISOString();
+  return { date: s.slice(0, 10), time: s.slice(11, 16) };
+}
+
+/** The instant of an India date and "HH:MM". */
+export function istInstant(date: string, time: string): number {
+  const [h, m] = time.split(":").map(Number);
+  return Date.parse(`${date}T00:00:00Z`) + ((h ?? 0) * 60 + (m ?? 0)) * 60_000 - IST_MS;
+}
+
 /** Today in India time, "YYYY-MM-DD". */
 export function todayIST(now = Date.now()): string {
   return new Date(now + IST_MS).toISOString().slice(0, 10);

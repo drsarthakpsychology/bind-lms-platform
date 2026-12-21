@@ -29,6 +29,7 @@ export const rulesSchema = z
     paperMaxMb: z.number().int().min(1).max(20).optional(),
     docKinds: z.array(z.enum(["case", "mmcq"])).min(1).max(2).optional(),
     choicesLockOn: date.nullable().optional(),
+    choicesLockAt: z.string().datetime({ offset: true }).nullable().optional(),
     startDate: date.optional(),
     endDate: date.optional(),
   })
