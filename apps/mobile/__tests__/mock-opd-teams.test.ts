@@ -47,8 +47,8 @@ describe("sample OPD teams in mock mode (admin)", () => {
     const teams = readTeams(await api.get("/clinic/admin/opd/teams", { query: { cohort: "c2" } }));
     expect(teams.ready).toBe(true);
     expect(teams.teams.length).toBeGreaterThan(0);
-    expect(teams.rule).toEqual({ min: 5, target: 6, max: 7 });
-    expect(teams.teams.every((t) => t.small)).toBe(true);
+    expect(teams.rule).toEqual({ min: 1, target: 6, max: 999 });
+    expect(teams.teams.every((t) => !t.small)).toBe(true);
     const q = readQueue(await api.get("/clinic/admin/opd/day-requests", { query: { cohort: "c2", status: "pending" } }));
     expect(q.requests).toHaveLength(1);
     const sch = readSchedule(await api.get("/clinic/admin/opd/schedule", { query: { cohort: "c2" } }));

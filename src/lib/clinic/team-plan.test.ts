@@ -35,17 +35,18 @@ describe("buildTeams", () => {
     expect(sizes(40, 6)).toEqual([7, 7, 7, 7, 6, 6]);
   });
 
-  it("refuses teams over 7 and says how many more leads are needed", () => {
+  it("makes teams of any size, one per lead, never refusing for size", () => {
     const r = buildTeams({ people: people(23), leadIds: ids(23).slice(0, 3), usedNames: [] });
-    expect(r).toEqual({ ok: false, reason: "too_many", students: 23, leads: 3, leadsNeeded: 4, more: 1 });
-    expect(leadsNeeded(40)).toBe(6);
+    expect(r.ok && r.teams.map((t) => t.members.length)).toEqual([8, 8, 7]);
+    // One lead can carry any number of students; the suggestion aims for ~6.
+    expect(leadsNeeded(40)).toBe(1);
     expect(suggestedLeads(40)).toBe(7);
     expect(suggestedLeads(11)).toBe(2);
   });
 
-  it("flags small teams but still makes them", () => {
+  it("never flags a team as small just because it has few members", () => {
     const r = buildTeams({ people: people(7), leadIds: ids(7).slice(0, 2), usedNames: [] });
-    expect(r.ok && r.small).toBe(true);
+    expect(r.ok && r.small).toBe(false);
   });
 
   it("puts each lead in their own team, first in the list", () => {
@@ -65,8 +66,9 @@ describe("buildTeams", () => {
   it("students who join later form a new team with the next name and no lead", () => {
     const r = buildTeams({ people: people(3, "late"), leadIds: [], usedNames: ["Team Cortex", "Team Amygdala"] });
     expect(r).toMatchObject({ ok: true, teams: [{ name: "Team Hippocampus", leadId: null, members: ids(3, "late") }] });
+    // No lead and no size limit: one team holds them all.
     const big = buildTeams({ people: people(9, "late"), leadIds: [], usedNames: [] });
-    expect(big.ok && big.teams.map((t) => t.members.length)).toEqual([5, 4]);
+    expect(big.ok && big.teams.map((t) => t.members.length)).toEqual([9]);
   });
 
   it("refuses a lead who is not one of the students", () => {
@@ -75,7 +77,7 @@ describe("buildTeams", () => {
   });
 
   it("keeps the rule in one place", () => {
-    expect(TEAM_RULE).toEqual({ min: 5, target: 6, max: 7 });
+    expect(TEAM_RULE).toEqual({ min: 1, target: 6, max: 999 });
   });
 });
 

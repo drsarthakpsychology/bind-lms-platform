@@ -69,7 +69,6 @@ function LeadSheet({ batch, view, onClose }: { batch: W.ClinicBatch | null; view
   const w = view.waiting.find((x) => x.batch === batch);
   const free = view.students.filter((s) => s.batch === batch && !s.teamId);
   const per = leads.length ? Math.ceil(free.length / leads.length) : 0;
-  const tooMany = leads.length > 0 && per > view.rule.max;
   const submit = async () => {
     const r = await once(() => adminTeamCalls.make({ cohortId: view.cohortId, batch, leadIds: leads }), (x) => syncLine(x.sync));
     if (r) {
@@ -81,7 +80,7 @@ function LeadSheet({ batch, view, onClose }: { batch: W.ClinicBatch | null; view
     <Sheet open onClose={onClose} title={`${BATCH_NAME[batch]}: pick leads`} testID="lead-sheet">
       <View style={{ gap: space[3] }}>
         <T v="small" tone="muted">
-          {w?.hasTeams ? "New students go into a new team. A lead is optional." : `Tick about ${w?.suggestedLeads ?? 1} (at least ${w?.leadsNeeded ?? 1}). Each team gets ${view.rule.min} to ${view.rule.max}.`}
+          {w?.hasTeams ? "New students go into a new team. A lead is optional." : `Tick about ${w?.suggestedLeads ?? 1} (at least ${w?.leadsNeeded ?? 1}). Each lead gets a team, kept as even as possible.`}
         </T>
         <View>
           {free.map((s) => (
@@ -94,11 +93,11 @@ function LeadSheet({ batch, view, onClose }: { batch: W.ClinicBatch | null; view
           ))}
         </View>
         {leads.length ? (
-          <T v="small" tone={tooMany ? "alert" : "muted"} num testID="lead-line">
-            {tooMany ? `Too many in each team. Pick ${(w?.leadsNeeded ?? 0) - leads.length} more.` : `About ${per} in each team.`}
+          <T v="small" tone="muted" num testID="lead-line">
+            {`About ${per} in each team.`}
           </T>
         ) : null}
-        <Button label={leads.length ? `Make ${leads.length} ${leads.length === 1 ? "team" : "teams"}` : "Make a new team"} busy={busy} disabled={tooMany || (!w?.hasTeams && !leads.length)} needsServer onPress={() => submit()} testID="lead-make" />
+        <Button label={leads.length ? `Make ${leads.length} ${leads.length === 1 ? "team" : "teams"}` : "Make a new team"} busy={busy} disabled={!w?.hasTeams && !leads.length} needsServer onPress={() => submit()} testID="lead-make" />
       </View>
     </Sheet>
   );

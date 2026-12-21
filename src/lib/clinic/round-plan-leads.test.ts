@@ -41,7 +41,7 @@ function cohort2(over: Partial<RoundInput> = {}): RoundInput {
 
 function made(input: RoundInput): RoundPlan {
   const r = makeSchedule(input);
-  if (!r.ok) throw new Error(`not made: ${r.reason} ${r.batch ?? ""} ${r.more ?? ""}`);
+  if (!r.ok) throw new Error(`not made: ${r.reason} ${r.batch ?? ""}`);
   return r.plan;
 }
 
@@ -114,39 +114,34 @@ describe("teams around leads (Cohort 2, 21 Dec 2026)", () => {
     expect(lines.at(-1)!.text).toBe("49 have not answered yet, so these numbers will change.");
   });
 
-  it("too few leads is a clear warning with the numbers, and Make anyway grows teams evenly", () => {
-    // Bigger teams need as many seats per session as the biggest team (a team comes on the same day).
+  it("8 leads for 65 students makes 8 balanced teams instead of refusing", () => {
     const input = cohort2({ leadIds: [id(0), id(1), id(2), id(3), id(20), id(21), id(22), id(23)], days: days(12) });
-    const r = makeSchedule(input);
-    expect(r.ok).toBe(false);
-    if (r.ok) return;
-    expect(r.reason).toBe("more_leads");
-    const text = moreLeadsText({ batch: r.batch!, students: r.students!, leads: r.leads!, more: r.more!, biggest: r.biggest! }, RULE.max);
-    expect(text).toMatch(/^(Morning|Evening): \d+ students, \d+ leads?\. Teams of 7 at most need \d+ (morning|evening) leads\. Pick \d+ more (morning|evening) leads?, or make anyway and some teams get \d+\.$/);
-    expect(text).not.toMatch(/[\u2013\u2014]/);
-    const people = input.students.map((s) => ({ userId: s.userId, timePref: s.timePref, answered: Boolean(s.submittedAt) }));
-    const e = leadEstimate(people, input.leadIds, RULE.max);
-    expect(e.over.length).toBeGreaterThan(0);
-    expect(leadCheckLines(e, RULE.max).some((l) => l.alert && l.text.includes("make anyway"))).toBe(true);
-
-    const plan = made({ ...input, allowBig: true });
+    const plan = made(input);
     expect(plan.teams).toHaveLength(8);
-    expect(teamRules(plan, input, 9)).toEqual([]);
-    expect(Math.max(...plan.teams.map((t) => t.members.length))).toBe(Math.max(...e.over.map((o) => o.biggest)));
+    expect(teamRules(plan, input, 999)).toEqual([]);
+    // No team-size refusal: the lead check reports nothing "over" anymore.
+    const people = input.students.map((s) => ({ userId: s.userId, timePref: s.timePref, answered: Boolean(s.submittedAt) }));
+    expect(leadEstimate(people, input.leadIds, RULE.max).over).toEqual([]);
+    expect(leadCheckLines(leadEstimate(people, input.leadIds, RULE.max), RULE.max).some((l) => l.alert)).toBe(false);
   });
 
   it("the example in the brief reads as written", () => {
     expect(moreLeadsText({ batch: "morning", students: 43, leads: 6, more: 1, biggest: 8 }, 7)).toBe("Morning: 43 students, 6 leads. Teams of 7 at most need 7 morning leads. Pick 1 more morning lead, or make anyway and some teams get 8.");
   });
 
-  it("Make anyway with only morning leads puts the evening students in morning teams", () => {
+  it("a time of day with no lead keeps its students unplaced; Make anyway sends them to the other side", () => {
     const students = Array.from({ length: 30 }, (_, i) => person(i, i < 24 ? "morning" : "evening"));
     const input: RoundInput = { seed: 7, students, leadIds: [id(0), id(1), id(2)], days: days(12), caseTarget: 7, casesPerVisit: 2, rule: RULE, usedNames: [] };
     const r = makeSchedule(input);
-    expect(r.ok).toBe(false);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.plan.teams.map((t) => t.batch)).toEqual(["morning", "morning", "morning"]);
+      // The six evening students have no evening lead, so they are not placed (but reported, not lost).
+      expect(r.plan.people.filter((p) => p.batch === "evening")).toHaveLength(6);
+    }
     const plan = made({ ...input, allowBig: true });
     expect(plan.teams.map((t) => t.batch)).toEqual(["morning", "morning", "morning"]);
-    expect(teamRules(plan, input, 10)).toEqual([]);
+    expect(plan.teams.reduce((n, t) => n + t.members.length, 0)).toBe(30);
   });
 
   it("no lead at all is refused in plain words, also with Make anyway", () => {

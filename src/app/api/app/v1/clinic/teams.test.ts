@@ -155,11 +155,13 @@ describe("OPD teams: making teams", () => {
     expect((again.data.view.teams as { name: string }[])[0]!.name).toBe("Team Cortex");
   });
 
-  it("too few leads: says how many more", async () => {
+  it("one lead makes one team of any size (no minimum or maximum)", async () => {
     const r = await build([STUDENT_ID]);
-    expect(r.status).toBe(409);
-    expect(r.error!.message).toContain("Pick 1 more");
-    expect(G.db.tables.clinic_teams).toHaveLength(0);
+    expect(r.status).toBe(200);
+    const teams = (r.data.view.teams ?? []) as { members: unknown[] }[];
+    expect(teams).toHaveLength(1);
+    expect(teams[0]!.members).toHaveLength(12);
+    expect(G.db.tables.clinic_teams).toHaveLength(1);
   });
 
   it("a student who joins later goes into a new team with the next name", async () => {

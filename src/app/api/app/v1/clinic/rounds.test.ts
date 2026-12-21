@@ -28,6 +28,7 @@ import { GET as admin, POST as openRound } from "./admin/opd/round/route";
 import { PATCH as patchRound } from "./admin/opd/round/[id]/route";
 import { sendHeldNotices, UNDO_MS } from "@/lib/clinic/rounds";
 import { POST as remind } from "./admin/opd/round/[id]/remind/route";
+import { POST as resend } from "./admin/opd/round/[id]/resend/route";
 import { POST as make } from "./admin/opd/round/[id]/make/route";
 import { GET as preview, PATCH as editPreview } from "./admin/opd/round/[id]/preview/route";
 import { POST as publish } from "./admin/opd/round/[id]/publish/route";
@@ -285,23 +286,16 @@ describe("OPD rounds: preferences", () => {
 });
 
 describe("OPD rounds: make, preview, publish", () => {
-  it("make refuses while open, says which time of day needs a lead, then makes a draft with nothing live", async () => {
+  it("make refuses while open, then makes a draft with nothing live", async () => {
     await openR();
     expect((await makeR()).status).toBe(409);
     await closeR();
     await leads([STUDENT_ID]);
+    // One morning lead and the default 7 seats: the whole morning side is one team; students attend individually, so this is fine.
     const short = await makeR();
-    expect(short.status).toBe(409);
-    expect(short.error!.message).toMatch(/^(Morning|Evening): \d+ students, 1 lead\. Teams of 7 at most need 2 (morning|evening) leads\. Pick 1 more (morning|evening) lead, or make anyway and some teams get \d+\.$/);
-    // Make anyway: one bigger team instead of a stop.
-    // Make anyway with teams bigger than a session: refused with the numbers, then made with enough seats.
-    const tight = await makeR({ allowBigTeams: true });
-    expect(tight.status).toBe(409);
-    expect(tight.error!.message).toMatch(/^Seats per session \(\d+\) is less than a team \(\d+\)\. Set seats to at least \d+\.$/);
-    const big = await makeR({ allowBigTeams: true, seats: { morning: 20, evening: 20 } });
-    expect(big.status).toBe(200);
-    expect(big.data.teams).toHaveLength(1);
-    expect(big.data.teams[0].members.length).toBeGreaterThan(7);
+    expect(short.status).toBe(200);
+    expect(short.data.teams).toHaveLength(1);
+    expect(short.data.teams[0].members.length).toBeGreaterThan(7);
     await leads([STUDENT_ID, sid(7)]);
     const r = await makeR({ allowBigTeams: false });
     expect(r.status).toBe(200);
@@ -378,10 +372,16 @@ describe("OPD rounds: make, preview, publish", () => {
     expect(mine.length).toBeGreaterThan(0);
     expect(mine.every((a) => a.round_id === roundId() && typeof a.team_id === "string")).toBe(true);
     expect(tables().clinic_case_quotas!.find((q) => q.user_id === STUDENT_ID)!.base).toBe(7);
+    // OPD sessions are made, one per scheduled (date, time of day), for this cohort only.
+    const opdSessions = () => (tables().clinic_sessions ?? []).filter((s) => s.kind === "opd_morning" || s.kind === "opd_evening");
+    expect(opdSessions().length).toBeGreaterThan(0);
+    expect(opdSessions().every((s) => (s.cohort_ids as string[]).includes(COHORT))).toBe(true);
+    expect(opdSessions().every((s) => (s.start_time as string) < (s.end_time as string))).toBe(true);
     const n = notices();
     const again = await publishR();
     expect(again.data).toMatchObject({ already: true, notified: 0 });
     expect(notices()).toBe(n);
+    expect(opdSessions().length).toBeGreaterThan(0);
     // The student's view.
     const view = await get(myRound, "/clinic/opd/round", T.student);
     expect(view.data.round.status).toBe("published");
@@ -503,6 +503,18 @@ describe("OPD rounds: round mode switches the old rotation off", () => {
 });
 
 describe("OPD rounds: after publish", () => {
+  it("resend schedule email sends again to every assigned student without changing the schedule", async () => {
+    await published();
+    const before = notices();
+    const r = await send(resend, `/clinic/admin/opd/round/${roundId()}/resend`, T.admin, {}, "POST", { id: roundId() });
+    expect(r.status).toBe(200);
+    expect(r.data.notified).toBeGreaterThan(0);
+    expect(notices() - before).toBeGreaterThan(0);
+    // The schedule is unchanged and still published.
+    expect(tables().clinic_opd_rounds![0]!.status).toBe("published");
+    expect(tables().clinic_opd_assignments!.filter((a) => a.state === "published").length).toBeGreaterThan(0);
+  });
+
   it("the team chat link: lead only, https only", async () => {
     await published();
     expect((await send(chatLink, "/clinic/opd/team/chat-link", T.other, { link: "https://chat.example.com/x" }, "PUT")).status).toBe(403);
@@ -748,7 +760,8 @@ describe("OPD rounds: invite list and save once", () => {
     const m = await makeR();
     expect(m.status).toBe(200);
     const placed = (m.data.teams as { members: { userId: string }[] }[]).flatMap((t) => t.members.map((x) => x.userId)).sort();
-    expect(placed).toEqual([STUDENT_ID, sid(1), sid(2), sid(7)].sort());
+    // sid(7) answered "evening" but there is no evening lead, so they stay unplaced (still on the list, reported as not placed).
+    expect(placed).toEqual([STUDENT_ID, sid(1), sid(2)].sort());
   });
 
   it("uninvite keeps the answer; the student drops out; an emptied list means nobody; inviteAll opens it to everyone", async () => {
@@ -1188,13 +1201,15 @@ describe("OPD published schedule: give days again, and the schedule repairs itse
   const round = () => tables().clinic_opd_rounds![0]! as Row & { plan: { teams: { key: string; leadId: string | null; members: string[] }[]; visits: { userId: string; date: string }[] }; undo: Row | null; notified_at: string | null };
   const titles = (u: string) => (tables().notifications ?? []).filter((n) => n.user_id === u).map((n) => String(n.title));
 
-  it("Make with fewer seats than a team is refused with the numbers", async () => {
+  it("Make with fewer seats than a team works: students attend individually", async () => {
     await openR();
     await closeR();
     await leads([STUDENT_ID, sid(7)]);
     const r = await makeR({ seats: { morning: 2, evening: 2 } });
-    expect(r.status).toBe(409);
-    expect(r.error!.message).toMatch(/^Seats per session \(2\) is less than a team \(\d\)\. Set seats to at least \d\.$/);
+    expect(r.status).toBe(200);
+    expect(r.data.teams).toHaveLength(2);
+    // A session holds at most its 2 seats, even though the teams are bigger.
+    for (const d of r.data.days as { seats: number; used: number }[]) expect(d.used).toBeLessThanOrEqual(d.seats);
   });
 
   it("Give days again keeps every team, lead and member, writes the days and tells every student at once", async () => {
