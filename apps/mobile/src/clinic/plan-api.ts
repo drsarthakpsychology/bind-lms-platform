@@ -181,10 +181,21 @@ export const boardCalls = {
   setList: async (body: W.ClinicOpdListBody) => readListResult(await api.post<unknown>("/clinic/admin/opd/list", body)),
   /** How many students, on the list, filled and waiting. Super Admin. */
   prefsSummary: async (cohortId: string) => readSummary(await get("/clinic/admin/opd/prefs-clear", { cohort: cohortId })),
-  /** Delete every student's OPD preferences in the cohort and ask them again (typed cohort name; no Undo). Super Admin. */
-  clearAllPrefs: async (body: W.ClinicOpdPrefsClearBody) => {
+  /** Delete every student's OPD preferences (and days away of students on the list) and ask them again (typed cohort name; Undo for 5 minutes). Super Admin. */
+  clearAllPrefs: async (body: W.ClinicOpdPrefsClearBody): Promise<W.ClinicOpdPrefsClearResult> => {
     const r = obj(await api.post<unknown>("/clinic/admin/opd/prefs-clear", body));
-    return { cleared: typeof r.cleared === "number" ? r.cleared : 0, notified: typeof r.notified === "number" ? r.notified : 0, summary: readSummary(r.summary) };
+    return {
+      cleared: typeof r.cleared === "number" ? r.cleared : 0,
+      notified: typeof r.notified === "number" ? r.notified : 0,
+      ...(typeof r.awayCleared === "number" ? { awayCleared: r.awayCleared } : {}),
+      ...(typeof r.undoUntil === "string" && Number.isFinite(Date.parse(r.undoUntil)) ? { undoUntil: r.undoUntil } : {}),
+      summary: readSummary(r.summary),
+    };
+  },
+  /** Within 5 minutes of a clear: everything back, nobody told. Super Admin. */
+  undoClearPrefs: async (cohortId: string): Promise<W.ClinicOpdPrefsUndoResult> => {
+    const r = obj(await api.post<unknown>("/clinic/admin/opd/prefs-clear/undo", { cohortId } satisfies W.ClinicOpdPrefsUndoBody));
+    return { restored: typeof r.restored === "number" ? r.restored : 0, summary: readSummary(r.summary) };
   },
   /** Give every case log of the cohort its case records (safe to repeat). Super Admin. */
   catchUp: async (cohortId: string) => readCatchUp(await api.post<unknown>("/clinic/admin/opd/case-logs/catch-up", {}, { query: { cohort: cohortId }, timeoutMs: 60_000 })),

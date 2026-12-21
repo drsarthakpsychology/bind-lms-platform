@@ -57,12 +57,32 @@ export const prefsSummaryLine = (s: Pick<W.ClinicOpdPrefsSummary, "onList" | "fi
 export const nameMatches = (typed: string, name: string) => typed.trim().replace(/\s+/g, " ").toLowerCase() === name.trim().replace(/\s+/g, " ").toLowerCase();
 
 export const CLEAR_WORDS = {
-  open: "Clear OPD preferences",
-  warn: (n: number, cohort: string) => `This deletes how long and which time for all ${n} ${n === 1 ? "student" : "students"} of ${cohort}. Students on the OPD list get a notice and an email to fill them again; others are not told. There is no Undo.`,
+  open: "Clear everyone's preferences",
+  warn: (n: number, cohort: string) => `This deletes morning or evening for all ${n} ${n === 1 ? "student" : "students"} of ${cohort}, and the dates away students on the OPD list set. They see the form again at once. They get a notice and an email after 5 minutes. You can Undo for 5 minutes.`,
   type: (cohort: string) => `Type ${cohort} to confirm`,
   go: "Delete and ask again",
-  done: (n: number, sent: number) => `Cleared for ${n} ${n === 1 ? "student" : "students"}. Notice sent to ${sent}.`,
+  done: (n: number) => `Cleared for ${n} ${n === 1 ? "student" : "students"}. Undo for 5 minutes.`,
+  undo: "Undo",
+  undone: (n: number) => `Undone. Answers back for ${n} ${n === 1 ? "student" : "students"}. Nobody was told.`,
 };
+
+/** Students are not asked until both OPD dates are set (owner, 21 Dec 2026). The website's words in opd-list-logic.ts. */
+export const DATES_WORDS = {
+  title: "OPD dates",
+  missing: "Set the OPD start and end dates first. Students are asked only after that.",
+  set: "Set OPD dates",
+  start: "OPD starts",
+  end: "OPD ends",
+  saved: "Saved. Students on the OPD list are asked now.",
+};
+
+/** "OPD dates: 22 Dec to 27 Mar." or null when either is missing. */
+export function datesLine(s: { startDate?: string | null; endDate?: string | null }, fmt: (d: string) => string): string | null {
+  return s.startDate && s.endDate ? `OPD dates: ${fmt(s.startDate)} to ${fmt(s.endDate)}.` : null;
+}
+export const lockLine = (lockOn: string | null | undefined, fmt: (d: string) => string) => (lockOn ? `Students can change until ${fmt(lockOn)}.` : null);
+/** True when the server says a date is missing (an older server sends neither: not shown). */
+export const datesMissing = (s: { startDate?: string | null; endDate?: string | null } | null | undefined) => Boolean(s && "startDate" in s && (!s.startDate || !s.endDate));
 
 /** Students who filled OPD preferences but are not ticked. */
 export const filledNotListed = <T extends { onList?: boolean | null; prefs?: "filled" | "waiting" }>(rows: readonly T[]): T[] => rows.filter((r) => r.onList !== true && r.prefs === "filled");
@@ -76,5 +96,15 @@ export function readListResult(v: unknown): W.ClinicOpdListResult {
 export function readSummary(v: unknown): W.ClinicOpdPrefsSummary {
   const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
   const n = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : 0);
-  return { cohortId: typeof o.cohortId === "string" ? o.cohortId : "", cohortName: typeof o.cohortName === "string" ? o.cohortName : "this cohort", students: n(o.students), onList: n(o.onList), filled: n(o.filled), waiting: n(o.waiting) };
+  const d = (x: unknown) => (typeof x === "string" && /^\d{4}-\d{2}-\d{2}/.test(x) ? x.slice(0, 10) : null);
+  return {
+    cohortId: typeof o.cohortId === "string" ? o.cohortId : "",
+    cohortName: typeof o.cohortName === "string" ? o.cohortName : "this cohort",
+    students: n(o.students),
+    onList: n(o.onList),
+    filled: n(o.filled),
+    waiting: n(o.waiting),
+    // Newer servers only (an older one sends none of them).
+    ...("startDate" in o ? { startDate: d(o.startDate), endDate: d(o.endDate), lockOn: d(o.lockOn) } : {}),
+  };
 }

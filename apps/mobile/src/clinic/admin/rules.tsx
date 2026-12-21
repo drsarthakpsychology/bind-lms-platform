@@ -11,7 +11,7 @@ import { EmptyState, Group, Panel, Screen } from "@/admin/ui";
 import { Button, Row, SwitchRow, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { space } from "@/theme";
-import { dateLabel, timeLabel } from "../logic";
+import { addDays, dateLabel, timeLabel, todayIST } from "../logic";
 import { RULE_NUMBERS, rulesChange, rulesDraft, startDates, startLabel, startRulesBody, START_KEYS, WEEKDAY_NAMES, type Board, type RuleNumber, type RulesDraft } from "../plan";
 import { boardCalls, useBoard } from "../plan-api";
 import { BOARD_OFF } from "./board";
@@ -169,9 +169,12 @@ function ChoicesLock({ b, canAct }: { b: Board; canAct: boolean }) {
   const [on, setOn] = React.useState(was);
   const { busy, run } = useSave();
   if (!("choicesLockOn" in b.rules)) return null;
+  // Tomorrow at the earliest (the server says the same): a last day of today would lock everyone out at once.
+  const tomorrow = addDays(todayIST(), 1);
+  const early = Boolean(on && on !== was && on < tomorrow);
   const save = async (v: string | null) => {
     const r = await run("lock", () => boardCalls.saveRules({ cohortId: b.cohortId, choicesLockOn: v }));
-    if (r) toast.show(v ? `Saved. Students can change choices until ${dateLabel(v)}.` : "Saved. Students can change choices any time.");
+    if (r) toast.show(v ? `Saved. Students can change until ${dateLabel(v)}.` : "Saved. Students can change any time.");
   };
   return (
     <Group title="Students can change choices until" testID="rules-lock">
@@ -181,8 +184,13 @@ function ChoicesLock({ b, canAct }: { b: Board; canAct: boolean }) {
         </T>
         {canAct ? (
           <>
-            <DateField label="Last day" value={on} onChange={setOn} optional="No last day" testID="rules-lock-date" />
-            {on !== was ? (
+            {was ? (
+              <T v="bodyStrong" testID="rules-lock-line">
+                {`Students can change until ${dateLabel(was)}.`}
+              </T>
+            ) : null}
+            <DateField label="Last day" value={on} onChange={setOn} optional="No last day" min={tomorrow} error={early ? "Pick tomorrow or a later day. Students need time to fill the form." : null} testID="rules-lock-date" />
+            {on !== was && !early ? (
               <View style={{ alignItems: "flex-start" }}>
                 <Button small full={false} kind="quiet" label="Save last day" busy={busy === "lock"} onPress={() => void save(on || null)} testID="rules-lock-save" />
               </View>

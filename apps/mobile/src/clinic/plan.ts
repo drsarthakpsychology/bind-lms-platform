@@ -97,6 +97,8 @@ function readAvailability(v: unknown): W.ClinicOpdAvailability {
     ...(Array.isArray(r.ranges) ? { ranges: readRanges(r.ranges), maxRangeDays: Math.max(1, Math.round(num(r.maxRangeDays, 31))) } : {}),
     // After the admin's "change choices until" date (newer servers).
     ...(r.locked === true ? { locked: true } : {}),
+    // Newer servers: false until the admin sets the OPD dates (nothing to fill yet).
+    ...(r.datesSet === false ? { datesSet: false } : r.datesSet === true ? { datesSet: true } : {}),
   };
 }
 
@@ -281,6 +283,8 @@ export function readRules(v: unknown): W.ClinicOpdRules {
       .filter((x): x is { durationKey: W.ClinicOpdDurationKey; startDate: string } => !!x.durationKey && !!x.startDate),
     // Newer servers, after the choices lock database step.
     ...("choicesLockOn" in r ? { choicesLockOn: day(r.choicesLockOn) } : {}),
+    ...("startDate" in r ? { startDate: day(r.startDate) } : {}),
+    ...("endDate" in r ? { endDate: day(r.endDate) } : {}),
     version: num(r.version),
   };
 }

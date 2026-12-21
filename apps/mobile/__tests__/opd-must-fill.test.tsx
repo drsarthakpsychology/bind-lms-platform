@@ -15,6 +15,7 @@ import { filledNotListed, listResultLine, missingLine, MUST_FILL, nameMatches, p
 import { prefsUndo } from "@/clinic/admin/opd-prefs";
 import { readBoardRow } from "@/clinic/plan";
 import { AVAIL_WORDS } from "@/clinic/screens/availability";
+import { FORM_WORDS } from "@/clinic/away-cal";
 import { render } from "./utils";
 
 const wf = (fn: () => void) => waitFor(fn, { timeout: 8000 });
@@ -30,7 +31,7 @@ beforeEach(() => mock.reset());
 afterEach(() => jest.restoreAllMocks());
 
 /** The server says mustFill; the OPD page lets the student set length and time. */
-function serverSays(must: boolean | "404") {
+function serverSays(must: boolean | "404", over: Record<string, unknown> = {}) {
   const real = api.get.bind(api);
   jest.spyOn(api, "get").mockImplementation((async (path: string, ...rest: unknown[]) => {
     if (path === "/clinic/opd/prefs-check") {
@@ -40,7 +41,7 @@ function serverSays(must: boolean | "404") {
     const out = (await (real as (...a: unknown[]) => Promise<unknown>)(path, ...rest)) as Record<string, unknown>;
     if (path === "/clinic/opd" && out.plan) {
       const plan = out.plan as { availability: Record<string, unknown> };
-      plan.availability = { ...plan.availability, canEditDetails: true, durationKey: null, durationWeeks: null, shift: null };
+      plan.availability = { ...plan.availability, canEditDetails: true, durationKey: null, durationWeeks: null, shift: null, ...over };
     }
     return out;
   }) as typeof api.get);
@@ -71,8 +72,13 @@ describe("OPD preferences pop-up (app)", () => {
     const put = jest.spyOn(api, "put").mockImplementation((async () => api.get("/clinic/opd")) as typeof api.put);
     await render(<OpdMustFill />);
     await wf(() => expect(screen.getByTestId("avail-save")).toBeTruthy());
-    await fireEvent.press(screen.getByTestId("avail-save"));
-    await wf(() => expect(screen.getByTestId("avail-error").props.children).toBe(AVAIL_WORDS.pickTime));
+    // Save is pinned under the form, off, with plain lines saying what is missing.
+    expect(screen.getByTestId("opd-must-fill-save-bar")).toBeTruthy();
+    expect(screen.getByTestId("avail-save").props.accessibilityState?.disabled).toBe(true);
+    expect(screen.getByTestId("avail-gaps").props.children).toBe(`${FORM_WORDS.needAway} ${AVAIL_WORDS.pickTime}`);
+    await fireEvent.press(screen.getByTestId("avail-all-days"));
+    await wf(() => expect(screen.getByTestId("avail-gaps").props.children).toBe(AVAIL_WORDS.pickTime));
+    expect(put).not.toHaveBeenCalled();
     expect(screen.getByTestId("opd-must-fill")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("pref-time-morning"));
     await fireEvent.press(screen.getByTestId("avail-save"));
@@ -101,6 +107,22 @@ describe("OPD preferences pop-up (app)", () => {
     await fireEvent.press(screen.getByTestId("pref-time-evening"));
     await fireEvent.press(screen.getByTestId("avail-save"));
     await wf(() => expect(put).toHaveBeenCalledWith("/clinic/opd/availability", expect.objectContaining({ shift: "evening", away: expect.arrayContaining([d]) })));
+  });
+  it("Problem filling this? sends the admin a private note through Doubts, subject filled in", async () => {
+    serverSays(true);
+    const post = jest.spyOn(api, "post").mockResolvedValue({ id: "d1" } as never);
+    await render(<OpdMustFill />);
+    await wf(() => expect(screen.getByTestId("opd-tell-admin-open")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("opd-tell-admin-open"));
+    await fireEvent.changeText(screen.getByTestId("opd-tell-admin-text"), "The calendar does not show my dates");
+    await fireEvent.press(screen.getByTestId("opd-tell-admin-send"));
+    await wf(() => expect(post).toHaveBeenCalledWith("/doubts", expect.objectContaining({ title: "OPD form problem", body: "The calendar does not show my dates", markAs: "complaint" })));
+  });
+  it("before the admin sets the OPD dates: nothing shows, even if asked", async () => {
+    serverSays(true, { datesSet: false, openDates: [] });
+    await render(<OpdMustFill />);
+    await new Promise((r) => setTimeout(r, 300));
+    expect(screen.queryByTestId("opd-must-fill")).toBeNull();
   });
   it("not asked, or an older server: nothing shows", async () => {
     serverSays(false);
