@@ -2353,7 +2353,7 @@ export type ClinicRoundLiveEdit =
   | { action: "visit"; userId: string; fromDate: string; toDate: string; notify?: boolean }
   | { action: "add"; userId: string; toTeamId?: string; notify?: boolean }
   | { action: "remove"; userId: string; notify?: boolean }
-  /** "Give days again, same teams" (21 Dec 2026): teams, leads and members stay; the days are worked out again with this many seats per session (default: the biggest team). The notices wait a few minutes, as after Publish. Older servers answer 400. */
+  /** "Give days again, same teams" (21 Dec 2026): teams, leads and members stay; the days are worked out again with this many seats per session (default: the biggest team). Every student is told their team, time and days at once (notice and email). Older servers answer 400. */
   | { action: "regive"; seats?: number; notify?: boolean }
   /** The team's group chat link (https:// only, 300 characters), or null to clear it. Nobody is told. */
   | { action: "chatLink"; teamId: string; link: string | null };

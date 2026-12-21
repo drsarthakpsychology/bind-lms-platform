@@ -115,16 +115,20 @@ async function main() {
   const db = recording(tables, out);
   const { internals } = await import("@/lib/clinic/rounds");
   const actor = String(round.published_by ?? "");
-  const preview = await internals.liveEdit(db as never, roundId, { action: "regive", seats: Number(seatsArg), notify: true }, actor, now);
+  // notify false: this script never sends anything. The notices are the last statement below (the cron sends them).
+  const preview = await internals.liveEdit(db as never, roundId, { action: "regive", seats: Number(seatsArg), notify: false }, actor, now);
   const visits = preview.teams.reduce((n, t) => n + t.members.reduce((m, x) => m + x.visits, 0), 0);
   console.log(`-- Give days again, same teams: round ${roundId}, ${seatsArg} seats per session, at ${new Date(now).toISOString()}`);
   console.log(`-- ${preview.teams.length} teams, ${visits} visits, ${preview.visitsEach} each, ${preview.days.length} sessions used. Problems: ${preview.problems.map((p) => p.text).join(" ") || "none"}`);
   console.log("BEGIN;");
   for (const s of out) console.log(`${s}\n`);
   console.log("COMMIT;");
-  console.log("-- The notices: the round now has notified_at NULL and undo.held true (undo.regive true, undo.at = the time above).");
-  console.log("-- The clinic-reminders cron (every 10 minutes) sends each student their team, time and days once, 5 minutes after undo.at");
-  console.log("-- (rounds.ts sendHeldNotices, which claims notified_at first so it sends only once). For no notices: set undo.quiet true.");
+  console.log("");
+  console.log("-- LAST STEP, the notices (run only once the days above look right). This hands the round to the clinic-reminders cron");
+  console.log("-- (every 10 minutes, src/lib/clinic/rounds.ts sendHeldNotices): it claims notified_at first, so each student is told");
+  console.log("-- their team, time of day, lead and days exactly once. After the new code is live the same notice also goes by email.");
+  console.log(`UPDATE clinic_opd_rounds SET notified_at = NULL, undo = ${"'"}{"held":true,"at":"${new Date(now - 6 * 60_000).toISOString()}"}'::jsonb WHERE id = '${roundId}' AND status = 'published';`);
+  console.log("-- Once the new code is live, the button Give days again, same teams (Published tab) does all of the above in one press.");
 }
 
 main().catch((e) => {

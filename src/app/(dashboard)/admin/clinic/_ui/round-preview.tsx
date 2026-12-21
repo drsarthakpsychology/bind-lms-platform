@@ -230,7 +230,7 @@ export function RoundPreview({
 /**
  * Published: "Give days again, same teams" (owner, 21 Dec 2026). Teams, leads and members stay;
  * the OPD days are worked out again with this many seats per session (default: the biggest team,
- * so a whole team fits one session). Students are told a few minutes later.
+ * so a whole team fits one session). Students are told at once.
  */
 export function GiveDaysAgain({ preview, live }: { preview: ClinicRoundPreview; live: PreviewActions["live"] }) {
   const biggest = Math.max(1, ...preview.teams.map((t) => t.members.length));
@@ -254,7 +254,7 @@ export function GiveDaysAgain({ preview, live }: { preview: ClinicRoundPreview; 
           yes="Give days again"
           pending={pending !== null}
           onBack={() => setOpen(false)}
-          onYes={() => void act("regive", () => live(preview.roundId, { action: "regive", seats, notify: tell }), () => (tell ? "Days given again. Students are told in a few minutes." : "Days given again.")).then((ok) => ok && setOpen(false))}
+          onYes={() => void act("regive", () => live(preview.roundId, { action: "regive", seats, notify: tell }), () => (tell ? "Days given again. Students are told now." : "Days given again.")).then((ok) => ok && setOpen(false))}
         >
           <label className="flex min-h-11 items-center gap-3 lg:min-h-9">
             <span className="type-small">Seats per session</span>

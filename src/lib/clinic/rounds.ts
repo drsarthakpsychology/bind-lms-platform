@@ -37,7 +37,7 @@ import { notifyClinic } from "@/lib/notify/clinic";
 import { opdNotice } from "./round-notice";
 import { assertSandbox, chunk, cohortStudents, fetchAll, loadBundle, loadSettings, must, namesOf, opdSessionOf, requireCohort, studentCohort, todayOf, type Bundle, type Db, type Person } from "./data";
 import { opdDays, type GenDay } from "./opd";
-import { applyEdit, biggestTeam, checkPlan, makeSchedule, makeupOptions, moreLeadsText, planStats, regiveDays, repairPlan, roomCheck, suggestLeads, type PlanProblem, type RepairMove, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
+import { applyEdit, biggestTeam, checkPlan, makeSchedule, makeupOptions, moreLeadsText, planStats, regiveDays, repairPlan, roomCheck, suggestLeads, type PlanProblem, type RepairMove, type RepairTrim, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
 import { TEAM_RULE, changedUsers, diffPlan, nextTeamNames, type LiveRow, type RotWant } from "./team-plan";
 import { clockWords, isWeekdayRow, loadTeams, nextDaysLine, roundModeOf, soft, stepMissing, timesOf, toDayRequest, type DayRequestRow, type MemberRow, type TeamRow } from "./teams";
 import { parseEmails } from "./invite-emails";
@@ -127,8 +127,6 @@ export type RoundParams = {
 /** The live state a publish replaced, so Undo can put it back. */
 export type UndoSnap = {
   held: true;
-  /** Held by "Give days again" (not a publish): there is no Undo, the notices still wait. */
-  regive?: boolean;
   /** Published with "Tell students" off: nothing is sent after the Undo time either. */
   quiet?: boolean;
   at: string;
@@ -618,8 +616,8 @@ export async function roundAdmin(db: Db, cohort: string | null | undefined, canW
     startDate: settings.start_date,
     endDate: settings.end_date,
     weekdays: settingsWeekdays(settings),
-    // One whole team per session: never fewer seats than the biggest team can have (the old 2 per session left nobody a day).
-    seatsPerSession: Math.max(TEAM_RULE.max + 1, ...Object.values(settings.seats ?? {}).flatMap((r) => [Number(r.morning ?? 0), Number(r.evening ?? 0)])),
+    // One whole team per session: never fewer seats than a team (the old 2 per session left nobody a day).
+    seatsPerSession: Math.max(TEAM_RULE.max, ...Object.values(settings.seats ?? {}).flatMap((r) => [Number(r.morning ?? 0), Number(r.evening ?? 0)])),
     caseTarget: CASE_TARGET,
     casesPerVisit: settings.cases_per_visit,
   };
@@ -1037,9 +1035,10 @@ async function makeCtx(db: Db, round: RoundRow, params: RoundParams, seed: numbe
   const b = await loadBundle(db, cohortId);
   // With an invite list only invited students are placed.
   const list = await takingSet(db, round);
-  const people = (await cohortStudents(db, cohortId)).filter((p) => takesPart(list, p.userId));
   const prefs = await prefsWithList(db, round);
   const prefOf = new Map(prefs.map((p) => [p.user_id, p]));
+  // With a list (OPD list or invites), only students who filled the form are in OPD (owner, 21 Dec 2026).
+  const people = (await cohortStudents(db, cohortId)).filter((p) => takesPart(list, p.userId) && (!list || prefOf.has(p.userId)));
   const oldBatch = new Map(b.prefs.map((p) => [p.user_id, p.batch]));
   const reqs = (soft(await db.from("clinic_day_requests").select("*").eq("cohort_id", cohortId), [] as DayRequestRow[]) ?? []).filter(isWeekdayRow);
   const fixedDay = new Map(reqs.filter((r) => r.status === "approved").map((r) => [r.user_id, r.weekday]));
@@ -1094,7 +1093,7 @@ async function makeCtx(db: Db, round: RoundRow, params: RoundParams, seed: numbe
     seed,
     students,
     // In invite only mode, only leads on the list (makeRound refuses first, naming them).
-    leadIds: (round.lead_ids ?? []).filter((u) => takesPart(list, u)),
+    leadIds: (round.lead_ids ?? []).filter((u) => takesPart(list, u) && (!list || prefOf.has(u))),
     days,
     caseTarget: params.caseTarget ?? CASE_TARGET,
     casesPerVisit: params.casesPerVisit ?? b.settings.cases_per_visit,
@@ -1535,7 +1534,7 @@ export async function publishRound(db: Db, id: string, body: ClinicRoundPublishB
  */
 async function undoPublish(db: Db, r: RoundRow, now: number): Promise<void> {
   const snap = r.undo;
-  if (r.status !== "published" || !snap?.held || snap.regive || !r.published_at) throw new ApiFail("conflict", "There is nothing to undo.");
+  if (r.status !== "published" || !snap?.held || !r.published_at) throw new ApiFail("conflict", "There is nothing to undo.");
   if (now - Date.parse(r.published_at) > UNDO_MS || r.notified_at) throw new ApiFail("conflict", "Too late to undo. The students have been told. Change the schedule by hand instead.");
   const cohortId = r.cohort_id;
   const users = new Set(snap.users);
@@ -1576,9 +1575,7 @@ export async function sendHeldNotices(db: Db, now: number): Promise<number> {
   if (res.error && stepMissing(res.error)) return 0;
   let sent = 0;
   for (const r of must(res, [] as RoundRow[])) {
-    // The hold runs from the last publish or "Give days again" (undo.at), else from the publish.
-    const since = Date.parse(r.undo?.at ?? r.published_at ?? "");
-    if (!r.undo?.held || !r.plan || !r.published_at || !(now - since >= UNDO_MS)) continue;
+    if (!r.undo?.held || !r.plan || !r.published_at || now - Date.parse(r.published_at) < UNDO_MS) continue;
     // A schedule where nobody has a day is never announced: it stays held until the days are given again.
     if (!r.undo.quiet && r.plan.people.length && !r.plan.visits.length) continue;
     if (r.undo.quiet) must(await db.from("clinic_opd_rounds").update({ notified_at: iso(now) }).eq("id", r.id).is("notified_at", null), null);
@@ -1605,7 +1602,7 @@ async function sendPublishNotices(db: Db, r: RoundRow, plan: RoundPlan, ctx: Mak
   let notified = 0;
   for (const t of plan.teams) {
     const lead = t.leadId ? ctx.names.get(t.leadId) ?? null : null;
-    for (const u of t.members) notified += await opdNotice({ userId: u, title: "Your OPD schedule is ready", text: scheduleText(plan, t, u, lead, times, ctx.window.from), sentBy: actor, key: `opd-round:${r.id}:schedule:${stamp}` });
+    for (const u of t.members) notified += await opdNotice({ userId: u, title: "Your OPD schedule is ready", text: scheduleText(plan, t, u, lead, times, ctx.window.from), sentBy: actor, key: `opd-round:${r.id}:schedule:${r.edits ?? 0}:${stamp}` });
   }
   return notified;
 }
@@ -1811,8 +1808,8 @@ export async function liveEdit(db: Db, id: string, edit: ClinicRoundLiveEdit, ac
  * members stay exactly as they are; the team days and visits are worked out again with `seats`
  * per session (default: the biggest team, so one whole team fits a session) on today's facts.
  * Then the same writes as Publish step 6 and the OPD settings (no team, member or time of day
- * writes: those do not change). Days before tomorrow and logged days never change. The notices
- * wait UNDO_MS like after Publish (the clinic cron sends them); with notify false nobody is told.
+ * writes: those do not change). Days before tomorrow and logged days never change. Every student
+ * is told their team, time and days at once (notice and email); with notify false nobody is told.
  */
 async function regiveLive(db: Db, r: RoundRow, edit: Extract<ClinicRoundLiveEdit, { action: "regive" }>, actor: string, now: number): Promise<ClinicRoundPreview> {
   const plan = r.plan!;
@@ -1823,15 +1820,12 @@ async function regiveLive(db: Db, r: RoundRow, edit: Extract<ClinicRoundLiveEdit
   refuseNoVisits(next, ctx.input);
   const hard = checkPlan(next, ctx.input).filter((p) => p.hard);
   if (hard.length) throw new ApiFail("conflict", `Fix these first: ${hard.slice(0, 3).map(problemText).join(" ")}`, { problems: hard.map(problemText) });
-  // Claimed first (edits counter): two presses never both write.
-  const held = !r.notified_at && r.undo?.held ? r.undo : null;
-  const undo: UndoSnap = held
-    ? { ...held, at: iso(now), ...(edit.notify === false ? { quiet: true } : {}) }
-    : { held: true, regive: true, quiet: edit.notify === false, at: iso(now), from: ctx.window.from, end: ctx.window.end, users: [], assignments: [], teams: [], members: [], prefs: [], newQuotas: [], settings: null };
+  // Claimed first (edits counter): two presses never both write. A held publish Undo ends here (the days changed).
+  const quiet = edit.notify === false;
   const rows = must(
     await db
       .from("clinic_opd_rounds")
-      .update({ plan: next, params, edits: (r.edits ?? 0) + 1, updated_at: iso(now), notified_at: null, undo })
+      .update({ plan: next, params, edits: (r.edits ?? 0) + 1, updated_at: iso(now), notified_at: quiet ? iso(now) : null, undo: null })
       .eq("id", r.id)
       .eq("edits", r.edits ?? 0)
       .select("*"),
@@ -1841,6 +1835,8 @@ async function regiveLive(db: Db, r: RoundRow, edit: Extract<ClinicRoundLiveEdit
   const rowByKey = new Map(next.teams.filter((t) => t.teamId).map((t) => [t.key, t.teamId!]));
   await writeDays(db, ctx, next, null, rowByKey, actor, now);
   must(await db.from("clinic_opd_settings").upsert({ cohort_id: r.cohort_id, start_date: ctx.window.start, end_date: ctx.window.end, seats: seatsFor(params, ctx.b.settings), updated_by: actor, updated_at: iso(now) }, { onConflict: "cohort_id" }), null);
+  // Told right away (owner, 21 Dec 2026: no countdown here, so no wait): one notice and email each, claimed once.
+  if (!quiet) await sendPublishNotices(db, rows[0], next, ctx, actor, now);
   return previewOf(db, r.id, now);
 }
 
@@ -1858,8 +1854,8 @@ function needsDayText(n: { userId: string; date: string }, names: Map<string, st
  * logged in the OPD history and told to the student by notice and email. Days with no free later
  * day show on the admin board as "needs a day". Never throws.
  */
-export async function repairPublished(db: Db, cohortId: string, actor: string | null, now: number): Promise<{ moved: number; dropped: number; needsDay: number }> {
-  const none = { moved: 0, dropped: 0, needsDay: 0 };
+export async function repairPublished(db: Db, cohortId: string, actor: string | null, now: number): Promise<{ moved: number; dropped: number; needsDay: number; trimmed: number }> {
+  const none = { moved: 0, dropped: 0, needsDay: 0, trimmed: 0 };
   try {
     const rounds = await loadRounds(db, cohortId);
     const r = rounds ? publishedRound(rounds) : null;
@@ -1867,7 +1863,9 @@ export async function repairPublished(db: Db, cohortId: string, actor: string | 
     if (await engineOn(db, cohortId)) return none;
     const ctx = await ctxFor(db, r, now);
     const kept = new Set((ctx.b.assignments as AssignmentPlus[]).filter((a) => ctx.logged.has(a.id)).map((a) => `${a.user_id}|${a.date}`));
-    const res = repairPlan(r.plan, ctx.input, ctx.window.from, kept);
+    const done = new Map<string, number>();
+    for (const l of ctx.b.logs) if (!l.absent) done.set(l.user_id, (done.get(l.user_id) ?? 0) + (Number(l.cases) || 0));
+    const res = repairPlan(r.plan, ctx.input, ctx.window.from, kept, done);
     if (!res.changed) return { ...none, needsDay: r.plan.needsDay?.length ?? 0 };
     // The plan first (claimed by the edits counter: two repairs at once never both write), then the live days.
     await savePlan(db, r, res.plan, now);
@@ -1878,12 +1876,12 @@ export async function repairPublished(db: Db, cohortId: string, actor: string | 
         must(await db.from("clinic_team_members").delete().eq("cohort_id", cohortId).in("user_id", part), null);
       }
     }
-    const users = new Set([...res.moves.map((m) => m.userId), ...res.dropped]);
+    const users = new Set([...res.moves.map((m) => m.userId), ...res.dropped, ...res.trimmed.map((t) => t.userId)]);
     if (users.size) await writeDays(db, ctx, res.plan, users, rowByKey, actor, now);
-    await logMoves(db, cohortId, res.moves, res.dropped, actor, now);
+    await logMoves(db, cohortId, res.moves, res.dropped, res.trimmed, actor, now);
     // Before the schedule notice went out (held for Undo) nobody is told: that notice reads the repaired plan.
-    if (r.notified_at) await tellMoves(r, res.moves, res.dropped, timesOf(ctx.b.settings), actor, now);
-    return { moved: res.moves.filter((m) => m.to).length, dropped: res.dropped.length, needsDay: res.plan.needsDay?.length ?? 0 };
+    if (r.notified_at) await tellMoves(r, res.moves, res.dropped, res.trimmed, timesOf(ctx.b.settings), actor, now);
+    return { moved: res.moves.filter((m) => m.to).length, dropped: res.dropped.length, needsDay: res.plan.needsDay?.length ?? 0, trimmed: res.trimmed.length };
   } catch (e) {
     console.warn("opd repair stopped:", e instanceof Error ? e.message : e);
     return none;
@@ -1891,7 +1889,7 @@ export async function repairPublished(db: Db, cohortId: string, actor: string | 
 }
 
 /** History rows (the admin's OPD history): "Planned automatically: moved ... to ...". Already told here, so the other senders skip them. */
-async function logMoves(db: Db, cohortId: string, moves: readonly RepairMove[], dropped: readonly string[], actor: string | null, now: number): Promise<void> {
+async function logMoves(db: Db, cohortId: string, moves: readonly RepairMove[], dropped: readonly string[], trimmed: readonly RepairTrim[], actor: string | null, now: number): Promise<void> {
   const stamp = iso(now);
   const rows = [
     ...moves.map((m) => ({
@@ -1911,6 +1909,7 @@ async function logMoves(db: Db, cohortId: string, moves: readonly RepairMove[], 
       emailed_at: stamp,
       email_key: "none",
     })),
+    ...trimmed.map((t) => ({ cohort_id: cohortId, user_id: t.userId, entity: "assignment", action: "removed", auto: true, actor, from_date: t.date, from_batch: t.batch, to_date: null, to_batch: null, reason: "Cases done: this day is no longer needed.", facts: {}, notified_at: stamp, emailed_at: stamp, email_key: "none" })),
     ...dropped.map((u) => ({ cohort_id: cohortId, user_id: u, entity: "student", action: "out_of_schedule", auto: true, actor, reason: "Off the OPD list: out of the schedule.", facts: {}, notified_at: stamp, emailed_at: stamp, email_key: "none" })),
   ];
   if (!rows.length) return;
@@ -1918,11 +1917,17 @@ async function logMoves(db: Db, cohortId: string, moves: readonly RepairMove[], 
   if (res.error) console.warn("opd repair history not saved:", res.error.code, res.error.message);
 }
 
-async function tellMoves(r: RoundRow, moves: readonly RepairMove[], dropped: readonly string[], times: ClinicBatchTimes, actor: string | null, now: number): Promise<void> {
+async function tellMoves(r: RoundRow, moves: readonly RepairMove[], dropped: readonly string[], trimmed: readonly RepairTrim[], times: ClinicBatchTimes, actor: string | null, now: number): Promise<void> {
   const at = (b: ClinicBatch) => `${clockWords(times[b].start)} to ${clockWords(times[b].end)}`;
   for (const m of moves) {
     const text = m.to ? `Your OPD day moved from ${fmtDay(m.from)} to ${fmtDay(m.to)}, ${at(m.batch)}${m.guest ? ", with another team that day" : ""}.` : `Your OPD day on ${fmtDay(m.from)} is off. There is no free day left yet; the admin will give you a new one.`;
     await opdNotice({ userId: m.userId, title: "Your OPD day moved", text, sentBy: actor, key: `opd-move:${r.id}:${m.userId}:${m.from}:${m.to ?? "none"}` });
+  }
+  const cutBy = new Map<string, string[]>();
+  for (const t of trimmed) cutBy.set(t.userId, [...(cutBy.get(t.userId) ?? []), t.date]);
+  for (const [u, dates] of cutBy) {
+    const list = dates.sort().map(fmtDay).join(", ");
+    await opdNotice({ userId: u, title: "Fewer OPD days for you", text: `You have logged the cases you need, so ${dates.length === 1 ? "this OPD day is" : "these OPD days are"} off: ${list}.`, sentBy: actor, key: `opd-cut:${r.id}:${u}:${dates.join(",")}` });
   }
   for (const u of dropped) await opdNotice({ userId: u, title: "Your OPD days changed", text: "You are out of the OPD schedule for now. Ask the admin if this is a mistake.", sentBy: actor, key: `opd-out:${r.id}:${u}:${localDate(now)}` });
 }

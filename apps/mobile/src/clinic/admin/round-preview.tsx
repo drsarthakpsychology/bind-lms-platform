@@ -489,7 +489,7 @@ export function PreviewBody({ p, round, canWrite, casesPerVisit, live, onPublish
 /**
  * "Give days again, same teams" on the published schedule (owner, 21 Dec 2026): teams, leads and
  * members stay; the OPD days from tomorrow are worked out again with this many seats per session
- * (default: the biggest team). Students are told a few minutes later.
+ * (default: the biggest team). Students are told at once.
  */
 function RegiveSheet({ open, p, roundId, onClose }: { open: boolean; p: W.ClinicRoundPreview; roundId: string; onClose: () => void }) {
   const { once, busy } = useOneAction();
@@ -497,7 +497,7 @@ function RegiveSheet({ open, p, roundId, onClose }: { open: boolean; p: W.Clinic
   const [seats, setSeats] = React.useState(biggest);
   const [tell, setTell] = React.useState(true);
   if (!open) return null;
-  const go = () => once(() => adminRoundCalls.live(roundId, { action: "regive", seats, notify: tell }), tell ? "Days given again. Students are told in a few minutes." : "Days given again.").then((r) => r && onClose());
+  const go = () => once(() => adminRoundCalls.live(roundId, { action: "regive", seats, notify: tell }), tell ? "Days given again. Students are told now." : "Days given again.").then((r) => r && onClose());
   return (
     <Sheet open onClose={onClose} title="Give the OPD days again?" testID="pv-regive-sheet">
       <View style={{ gap: space[4] }}>

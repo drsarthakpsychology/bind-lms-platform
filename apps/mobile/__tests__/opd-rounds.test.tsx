@@ -549,6 +549,22 @@ describe("OPD rounds: admin", () => {
     await wf(() => expect(patch.mock.calls.some((c) => String(c[0]).endsWith("/live") && (c[1] as { action?: string }).action === "swapLead" && typeof (c[1] as { a?: string }).a === "string")).toBe(true));
   });
 
+  it("published: Give days again, same teams asks first, starts at the biggest team, then sends the seats", async () => {
+    setRoundsMock("published");
+    await signIn("admin@example.com");
+    const patch = jest.spyOn(api, "patch");
+    await render(<AdminRoundScreen />);
+    await wf(() => expect(screen.getByTestId("published-view")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("pv-regive"));
+    await wf(() => expect(screen.getByTestId("pv-regive-sheet")).toBeTruthy());
+    expect(patch).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId("pv-regive-more"));
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("pv-regive-go"));
+    });
+    await wf(() => expect(patch.mock.calls.some((c) => String(c[0]).endsWith("/live") && (c[1] as { action?: string }).action === "regive" && typeof (c[1] as { seats?: number }).seats === "number" && (c[1] as { notify?: boolean }).notify === true)).toBe(true));
+  });
+
   it("a view-only admin gets no Change button on decided requests", async () => {
     setRoundsMock("published");
     await signIn("ananya@example.com");

@@ -1307,7 +1307,9 @@ export const biggestTeam = (plan: Pick<RoundPlan, "teams">) => Math.max(0, ...pl
 
 /** One repair: a visit moved to a later day (`to`), or taken off with no free day left (`to` null). */
 export type RepairMove = { userId: string; from: string; to: string | null; batch: ClinicBatch; teamKey: string | null; guest: boolean };
-export type RepairResult = { plan: RoundPlan; changed: boolean; moves: RepairMove[]; dropped: string[] };
+/** A later day taken off because the student already has the cases they need. */
+export type RepairTrim = { userId: string; date: string; batch: ClinicBatch };
+export type RepairResult = { plan: RoundPlan; changed: boolean; moves: RepairMove[]; dropped: string[]; trimmed: RepairTrim[] };
 
 /**
  * After publish (owner, 21 Dec 2026: "if anyone takes leave later, it gets rebuilt"). On the
@@ -1317,13 +1319,16 @@ export type RepairResult = { plan: RoundPlan; changed: boolean; moves: RepairMov
  *   - a visit from `from` on, on a date the student now cannot come (approved leave, a new day
  *     away or stretch), moves to the nearest later OPD day of the same time of day with a free
  *     seat: their own team's day, unless another team's day comes more than a week sooner (then
- *     they go with that team, never taking it past max + 1 on that day),
+ *     they go with that team, never taking it past max + 1 on that day), else a session no team
+ *     has that day,
  *   - travel partners who lose the same day move together when one day has room for both,
  *   - no free day: the visit goes on `needsDay` and is tried again on every later repair.
  * Days before `from`, kept days (`fixedVisits`) and logged days (`kept`, "userId|date") never
- * change, nobody changes team, and leads stay with their team. Pure; same facts, same answer.
+ * change, nobody changes team, and leads stay with their team. A student who logged cases keeps
+ * only the later days they still need (ceil((caseTarget - done) / casesPerVisit), the earliest
+ * ones); the days freed are not given to anyone else. Pure; same facts, same answer.
  */
-export function repairPlan(plan: RoundPlan, input: RoundInput, from: string, kept: ReadonlySet<string> = new Set()): RepairResult {
+export function repairPlan(plan: RoundPlan, input: RoundInput, from: string, kept: ReadonlySet<string> = new Set(), done: ReadonlyMap<string, number> = new Map()): RepairResult {
   const ctx = ctxOf(input);
   const fixed = (u: string, d: string) => ctx.fixedKeys.has(`${u}|${d}`) || kept.has(`${u}|${d}`);
   const inPlan = new Set([...plan.people.map((p) => p.userId), ...plan.teams.flatMap((t) => t.members)]);
@@ -1345,13 +1350,33 @@ export function repairPlan(plan: RoundPlan, input: RoundInput, from: string, kep
     else keep.push(v);
   }
   for (const n of plan.needsDay ?? []) if (teamOf.has(n.userId) && !lost.some((l) => l.userId === n.userId && l.date === n.date)) lost.push({ ...n, again: true });
-  const book = bookOf(keep);
+  // Cases logged (owner, 21 Dec 2026: more cases on a day means fewer OPD days): later days past what is still needed go.
+  const trimmed: RepairTrim[] = [];
+  const cut = new Set<string>();
+  for (const [u, n] of done) {
+    if (!teamOf.has(u) || !(n > 0)) continue;
+    const need = Math.max(0, Math.ceil((input.caseTarget - n) / ctx.cpv));
+    const later = keep.filter((v) => v.userId === u && v.date >= from && !fixed(u, v.date)).sort((a, b) => cmp(a.date, b.date));
+    for (const v of later.slice(need)) {
+      trimmed.push({ userId: u, date: v.date, batch: v.batch });
+      cut.add(`${u}|${v.date}`);
+    }
+    // Days lost to leave are only made up while still needed.
+    const room = Math.max(0, need - later.length);
+    let left = room;
+    for (let i = lost.length - 1; i >= 0; i--) if (lost[i]!.userId === u) {
+      if (left > 0) left--;
+      else lost.splice(i, 1);
+    }
+  }
+  const book = bookOf(keep.filter((v) => !cut.has(`${v.userId}|${v.date}`)));
   const onDay = teamsOnDay(teams);
   const cap = input.rule.max + 1;
   const hostCount = (key: string, date: string, batch: ClinicBatch) => book.visits.filter((v) => v.teamKey === key && v.date === date && v.batch === batch).length;
   const place = (users: readonly string[], after: string, own: PlanTeam): { date: string; teamKey: string; guest: boolean } | null => {
     let mine: { date: string; teamKey: string; guest: boolean } | null = null;
     let guest: { date: string; teamKey: string; guest: boolean } | null = null;
+    let alone: { date: string; teamKey: string; guest: boolean } | null = null;
     for (const s of ctx.sessions[own.batch]) {
       if (s.date <= after || s.date < from) continue;
       if (users.some((u) => book.dates.get(u)?.has(s.date) || !canCome(ctx, u, s.date))) continue;
@@ -1365,9 +1390,11 @@ export function repairPlan(plan: RoundPlan, input: RoundInput, from: string, kep
         const host = there.filter((k) => hostCount(k, s.date, own.batch) + users.length <= cap).sort((a, b) => hostCount(a, s.date, own.batch) - hostCount(b, s.date, own.batch) || cmp(a, b))[0];
         if (host) guest = { date: s.date, teamKey: host, guest: true };
       }
+      // Last choice: a session no team has that day (as the scheduler's own make-ups do).
+      if (!alone && !there.length) alone = { date: s.date, teamKey: own.key, guest: false };
     }
     if (mine && (!guest || daysBetween(guest.date, mine.date) <= 7)) return mine;
-    return guest ?? mine;
+    return guest ?? mine ?? alone;
   };
   // Travel partners who lost the same date in the same team move as one.
   const groups = groupsOf(input.together, new Set(teamOf.keys()));
@@ -1399,13 +1426,13 @@ export function repairPlan(plan: RoundPlan, input: RoundInput, from: string, kep
   }
   const before = JSON.stringify(plan.needsDay ?? []);
   stuck.sort((a, b) => cmp(a.date, b.date) || cmp(a.userId, b.userId));
-  const changed = dropped.length > 0 || moves.length > 0 || JSON.stringify(stuck) !== before;
-  if (!changed) return { plan, changed: false, moves: [], dropped: [] };
+  const changed = dropped.length > 0 || moves.length > 0 || trimmed.length > 0 || JSON.stringify(stuck) !== before;
+  if (!changed) return { plan, changed: false, moves: [], dropped: [], trimmed: [] };
   const base: RoundPlan = { ...plan, people: plan.people.filter((p) => !gone.has(p.userId)) };
   delete base.needsDay;
-  const next = finish(ctx, base, teams, book.visits, new Set(moves.map((m) => m.userId)), new Set());
+  const next = finish(ctx, base, teams, book.visits, new Set([...moves.map((m) => m.userId), ...trimmed.map((t) => t.userId)]), new Set());
   if (stuck.length) next.needsDay = stuck;
-  return { plan: next, changed: true, moves, dropped };
+  return { plan: next, changed: true, moves, dropped, trimmed };
 }
 
 /**

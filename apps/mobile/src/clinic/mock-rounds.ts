@@ -590,6 +590,9 @@ export function roundsRoute(c: TeamsCtx): RawResponse | null {
     } else if (a === "chatLink") {
       const t = r.teams.find((x) => x.teamId === b.teamId);
       if (t) t.chatLink = typeof b.link === "string" && b.link ? b.link : null;
+    } else if (a === "regive") {
+      // "Give days again, same teams": the teams stay; the mock keeps its days.
+      if (typeof b.seats === "number" && b.seats < Math.max(...r.teams.map((t) => t.members.length))) return fail(409, "conflict", "Seats per session is less than a team.");
     } else if (a === "visit") return fail(409, "conflict", "That date has passed, so it cannot be changed.");
     else return bad("That change is not known.");
     r.edits++;

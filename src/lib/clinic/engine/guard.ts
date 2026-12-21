@@ -108,7 +108,7 @@ export type DirtyReason = "case_log" | "finish" | "offline_case" | "quota" | "av
  * action that marked it has already been saved.
  */
 /** Reasons that can take a published day away: the published schedule repairs itself after them (round mode only). */
-const REPAIR_REASONS: ReadonlySet<DirtyReason> = new Set(["leave", "availability", "status", "member"]);
+const REPAIR_REASONS: ReadonlySet<DirtyReason> = new Set(["leave", "availability", "status", "member", "case_log"]);
 
 export async function markOpdDirty(db: Db, cohortId: string, reason: DirtyReason, now: number): Promise<boolean> {
   const marked = await markOnly(db, cohortId, reason, now);
