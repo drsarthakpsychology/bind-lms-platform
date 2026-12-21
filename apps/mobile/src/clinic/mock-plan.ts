@@ -326,7 +326,7 @@ export function planRoute(c: TeamsCtx, path: string, base?: () => W.ClinicMyOpd)
       }
       if (away) {
         const next = [...me.away.filter((d) => d < addDays(today, 3)), ...away].sort();
-        if (longestRun([...next, ...liveRanges(me).flatMap((g) => spanDates(g.from, g.to))]) > MAX_DAYS) return fail(400, "bad_request", `That makes more than ${MAX_DAYS} days in a row away. Add it as a stretch under Away for a week or more, so the admin can approve it.`);
+        if (longestRun([...next, ...liveRanges(me).flatMap((g) => spanDates(g.from, g.to))]) > MAX_DAYS) return fail(400, "bad_request", `That makes more than ${MAX_DAYS} days in a row away. Mark them with Several days in a row instead, so the admin can approve it.`);
         me.away = next;
       }
       return ok({ ...(base ? base() : {}), plan: myPlan(st, c) });

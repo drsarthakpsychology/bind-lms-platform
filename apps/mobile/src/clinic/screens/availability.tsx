@@ -8,12 +8,11 @@ import { BackBar, Button, EmptyState, OwnHeader, Screen, Skeleton, Stone, T, toa
 import { haptic } from "@/lib/haptics";
 import { AreaProvider, space } from "@/theme";
 import { clinicKeys, useOpd } from "../api";
-import { DateGrid } from "../date-grid";
+import { AwayCalendar } from "../away-calendar";
+import { asDays, draftChanged, draftFrom, savePlan, type AwayDraft } from "../away-cal";
 import { ClinicLoaded } from "../loaded";
-import { addDays, dateLabel, daysBetween, todayIST } from "../logic";
-import { canTakeBack, RANGE_STATE, rangeLine, SHIFT_NAME } from "../plan";
-import { RangeSheet } from "../range-pick";
-import { Line, StoneList } from "../ui";
+import { addDays, daysBetween, todayIST } from "../logic";
+import { canTakeBack, rangeDays, SHIFT_NAME } from "../plan";
 import { planCalls } from "../plan-api";
 import { DEFAULT_TIMES } from "../teams";
 import type { OpdPage } from "../contract";
@@ -21,16 +20,12 @@ import { NOT_SET_UP } from "./plan-part";
 import { Sub, TimeChoice } from "./pref-part";
 
 export const AVAIL_WORDS = {
-  ranges: "Away for a week or more",
-  rangesHelp: (max: number) => (max >= 366 ? "Tap the first and last day on the calendar." : `Pick the first and last day. More than ${max} days in a row away, with any days away next to it, waits for the admin's OK.`),
   locked: "Choices are locked. Ask the admin to change.",
-  remove: (label: string) => `Remove ${label}`,
-  addRange: "Add days away",
-  rangeSaved: (r: W.ClinicOpdAwayRange | null, line: string) => (r?.status === "pending" ? `Sent to the admin: ${line}. It counts once they approve.` : `Saved: ${line}.`),
+  long: (max: number) => `More than ${max} days in a row waits for the admin's OK.`,
+  waits: (max: number) => `Saved. More than ${max} days in a row waits for the admin's OK.`,
   title: "Your OPD availability",
   time: "Morning or evening?",
   away: "Dates you cannot come",
-  awayHelp: "OPD runs Monday to Saturday. Tap any date you are away.",
   once: "You pick this once. After that, ask the admin to change it.",
   fixed: "Ask the admin to change it.",
   closed: "Dates away cannot be changed right now. Ask the admin if you need to.",
@@ -62,165 +57,143 @@ export function availabilityBody(a: W.ClinicOpdAvailability, d: { shift: W.Clini
   return { body };
 }
 
-/** The availability form itself (also inside the OPD preferences pop-up). `onSaved` runs after a save that worked. */
+/** The draft the calendar starts from: single days that can still change, and my stretches (an old declined one is left out). */
+export function startDraft(a: W.ClinicOpdAvailability): AwayDraft {
+  const open = (d: string) => !a.editableFrom || d >= a.editableFrom;
+  const ranges = (a.ranges ?? []).filter((g) => g.status !== "declined" || open(g.to));
+  return draftFrom(a.away.filter(open), ranges, (g) => canTakeBack(g as W.ClinicOpdAwayRange, a.editableFrom));
+}
+
+/**
+ * The availability form itself (also inside the must-fill pop-up), in this
+ * order: the dates you cannot come (one calendar for single days and
+ * stretches), then morning or evening, then Save. Save sends the stretches
+ * taken off, then the time and single days, then the new stretches, each as
+ * the server already takes them. An older server with no stretches gets
+ * every day as a single day. `onSaved` runs after a save that worked.
+ */
 export function Form({ p, onSaved }: { p: OpdPage; onSaved?: () => void }) {
   const plan = p.plan!;
   const a = plan.availability;
   const qc = useQueryClient();
   const today = todayIST();
   const [shift, setShift] = React.useState<W.ClinicOpdShift | null>(a.shift);
-  const [away, setAway] = React.useState<string[]>(a.away);
+  const [base, setBase] = React.useState<AwayDraft>(() => startDraft(a));
+  const [draft, setDraft] = React.useState<AwayDraft>(base);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   // Only dates still open to change can be tapped; dates the admin blocked are not offered.
   const open = React.useMemo(() => a.openDates.filter((x) => (!a.editableFrom || x >= a.editableFrom) && !a.blocked.includes(x)), [a]);
-  const changed = shift !== a.shift || away.join() !== a.away.join();
+  const stretches = a.ranges !== undefined;
+  const max = a.maxRangeDays ?? 31;
+  const long = stretches && max < 366 && draft.spans.some((s) => !s.id && rangeDays(s.from, s.to) > max);
+  const changed = shift !== a.shift || draftChanged(base, draft);
   const save = async () => {
-    const r = availabilityBody(a, { shift, away }, null);
+    if (busy) return;
+    const step = savePlan(base, draft);
+    const r = availabilityBody(a, { shift, away: stretches ? step.days : asDays(draft, open) }, null);
     if ("error" in r) {
       haptic.warn();
       return setError(r.error);
     }
     setError(null);
     setBusy(true);
+    let last: W.ClinicMyOpdPlan | null = null;
+    let waits = false;
+    // Each step that worked is kept, so a retry after a failure only sends what is left.
+    let now = base;
+    let cur = draft;
     try {
+      if (a.canEdit && stretches) {
+        for (const id of step.remove) {
+          const x = await planCalls.removeRange(id);
+          last = x.plan ?? last;
+          now = { ...now, spans: now.spans.filter((s) => s.id !== id) };
+          setBase(now);
+        }
+      }
       const next = await planCalls.saveAvailability(r.body);
-      qc.setQueryData(clinicKeys.opd, next);
+      last = next.plan ?? last;
+      now = { ...now, days: [...(r.body.away ?? now.days)] };
+      setBase(now);
+      if (a.canEdit && stretches) {
+        for (const s of draft.spans.filter((x) => !x.id)) {
+          const x = await planCalls.addRange({ from: s.from, to: s.to });
+          last = x.plan ?? last;
+          if (x.range?.status === "pending") waits = true;
+          const savedId = x.range?.id ?? s.key;
+          const saved = { ...s, key: `range:${savedId}`, id: savedId, status: x.range?.status ?? ("approved" as const) };
+          now = { ...now, spans: [...now.spans, saved] };
+          cur = { ...cur, spans: cur.spans.map((y) => (y.key === s.key ? saved : y)) };
+          setBase(now);
+          setDraft(cur);
+        }
+      }
+      qc.setQueryData<OpdPage>(clinicKeys.opd, (old) => (old && last ? { ...old, plan: last } : old));
       haptic.success();
-      toast.show(AVAIL_WORDS.saved(next.plan?.availability.editableFrom ?? a.editableFrom, today));
+      toast.show(waits ? AVAIL_WORDS.waits(max) : AVAIL_WORDS.saved(last?.availability.editableFrom ?? a.editableFrom, today));
       void qc.invalidateQueries({ queryKey: clinicKeys.all });
       onSaved?.();
     } catch (e) {
       haptic.warn();
       setError(messageOf(e));
+      void qc.invalidateQueries({ queryKey: clinicKeys.all });
     } finally {
       setBusy(false);
     }
   };
   return (
-    <View style={{ gap: space[5] }}>
-      {a.canEditDetails ? (
-        <>
-          <Sub title={AVAIL_WORDS.time}>
-            <TimeChoice value={toPref(shift)} times={DEFAULT_TIMES} onChange={(t) => setShift(toShift(t))} />
-          </Sub>
-          <T v="small" tone="muted" testID="avail-once">
-            {AVAIL_WORDS.once}
-          </T>
-        </>
-      ) : (
-        <Stone quiet testID="avail-fixed">
-          <View style={{ gap: 2 }}>
-            <T v="bodyStrong">{a.shift ? `Time: ${SHIFT_NAME[a.shift].toLowerCase()}` : "Your time of day is with the admin."}</T>
+    <View style={{ gap: space[6] }}>
+      <View testID="avail-sec-away">
+        <Sub title={AVAIL_WORDS.away}>
+          {!a.canEdit ? (
+            <T v="small" tone="muted" testID={a.locked ? "avail-locked" : undefined}>
+              {a.locked ? AVAIL_WORDS.locked : AVAIL_WORDS.closed}
+            </T>
+          ) : open.length ? (
+            <View style={{ gap: space[2] }}>
+              <AwayCalendar open={open} value={draft} onChange={setDraft} today={today} testID="avail-away" />
+              {long ? (
+                <T v="small" tone="muted" testID="avail-long">
+                  {AVAIL_WORDS.long(max)}
+                </T>
+              ) : null}
+            </View>
+          ) : (
             <T v="small" tone="muted">
-              {AVAIL_WORDS.fixed}
+              {AVAIL_WORDS.noDates}
+            </T>
+          )}
+        </Sub>
+      </View>
+      <View testID="avail-sec-time">
+        {a.canEditDetails ? (
+          <View style={{ gap: space[2] }}>
+            <Sub title={AVAIL_WORDS.time}>
+              <TimeChoice value={toPref(shift)} times={DEFAULT_TIMES} onChange={(t) => setShift(toShift(t))} />
+            </Sub>
+            <T v="small" tone="muted" testID="avail-once">
+              {AVAIL_WORDS.once}
             </T>
           </View>
-        </Stone>
-      )}
-      <Sub title={AVAIL_WORDS.away} help={a.canEdit && open.length ? AVAIL_WORDS.awayHelp : undefined}>
-        {!a.canEdit ? (
-          <T v="small" tone="muted" testID={a.locked ? "avail-locked" : undefined}>
-            {a.locked ? AVAIL_WORDS.locked : AVAIL_WORDS.closed}
-          </T>
-        ) : open.length ? (
-          <View style={{ gap: space[3] }}>
-            <DateGrid from={open[0]!} to={open[open.length - 1]!} open={open} picked={away.filter((x) => open.includes(x))} onChange={(next) => setAway([...away.filter((x) => !open.includes(x)), ...next].sort())} testID="avail-away" />
-            {away.filter((x) => open.includes(x)).length ? (
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }} testID="avail-chips">
-                {away
-                  .filter((x) => open.includes(x))
-                  .map((d) => (
-                    <Button key={d} small kind="quiet" full={false} label={AVAIL_WORDS.remove(dateLabel(d))} onPress={() => setAway(away.filter((x) => x !== d))} testID={`avail-chip-${d}`} />
-                  ))}
-              </View>
-            ) : null}
-          </View>
         ) : (
-          <T v="small" tone="muted">
-            {AVAIL_WORDS.noDates}
-          </T>
+          <Stone quiet testID="avail-fixed">
+            <View style={{ gap: 2 }}>
+              <T v="bodyStrong">{a.shift ? `Time: ${SHIFT_NAME[a.shift].toLowerCase()}` : "Your time of day is with the admin."}</T>
+              <T v="small" tone="muted">
+                {AVAIL_WORDS.fixed}
+              </T>
+            </View>
+          </Stone>
         )}
-      </Sub>
-      {a.ranges ? <Stretches a={a} /> : null}
+      </View>
       {error ? (
         <T v="small" tone="alert" accessibilityRole="alert" testID="avail-error">
           {error}
         </T>
       ) : null}
-      {a.canEdit || a.canEditDetails ? <Button label={busy ? "Saving" : "Save"} busy={busy} needsServer disabled={!changed && !a.canEditDetails} onPress={() => void save()} testID="avail-save" /> : null}
+      {a.canEdit || a.canEditDetails ? <Button label={busy ? "Saving" : "Save"} busy={busy} needsServer disabled={!changed && !a.canEditDetails} onPress={save} testID="avail-save" /> : null}
     </View>
-  );
-}
-
-/**
- * Away for a week or more: each stretch with where it stands (counted, waiting
- * for the admin, not approved), a way to add one on a calendar, and Take back
- * while it is allowed (with Undo, which sends the same stretch again).
- */
-function Stretches({ a }: { a: W.ClinicOpdAvailability }) {
-  const qc = useQueryClient();
-  const [adding, setAdding] = React.useState(false);
-  const [busy, setBusy] = React.useState(false);
-  const max = a.maxRangeDays ?? 31;
-  const ranges = a.ranges ?? [];
-  const keep = (plan: W.ClinicMyOpdPlan | null) => {
-    if (plan) qc.setQueryData<OpdPage>(clinicKeys.opd, (old) => (old ? { ...old, plan } : old));
-    void qc.invalidateQueries({ queryKey: clinicKeys.all });
-  };
-  const add = async (from: string, to: string, reason: string, again = false) => {
-    setBusy(true);
-    try {
-      const r = await planCalls.addRange({ from, to, ...(reason ? { reason } : {}) });
-      haptic.success();
-      setAdding(false);
-      keep(r.plan);
-      toast.show(again ? `Undone. ${AVAIL_WORDS.rangeSaved(r.range, rangeLine({ from, to }))}` : AVAIL_WORDS.rangeSaved(r.range, rangeLine({ from, to })));
-    } catch (e) {
-      haptic.warn();
-      toast.show(messageOf(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-  const takeBack = async (g: W.ClinicOpdAwayRange) => {
-    // One press, one take back: a second tap while it is on its way does nothing.
-    if (busy) return;
-    setBusy(true);
-    try {
-      const r = await planCalls.removeRange(g.id);
-      haptic.success();
-      keep(r.plan);
-      toast.show(`Taken back: ${rangeLine(g)}.`, { action: { label: "Undo", onPress: () => void add(g.from, g.to, g.reason ?? "", true) } });
-    } catch (e) {
-      haptic.warn();
-      toast.show(messageOf(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <Sub title={AVAIL_WORDS.ranges} help={a.canEdit ? AVAIL_WORDS.rangesHelp(max) : undefined}>
-      {ranges.length ? (
-        <StoneList testID="avail-ranges">
-          {ranges.map((g) => (
-            <Line key={g.id} testID={`avail-range-${g.id}`}>
-              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                <T v="bodyStrong" num>
-                  {rangeLine(g)}
-                </T>
-                <T v="small" tone={g.status === "declined" ? "alert" : "muted"} testID={`avail-range-${g.id}-state`}>
-                  {RANGE_STATE[g.status]}
-                </T>
-              </View>
-              {a.canEdit && canTakeBack(g, a.editableFrom) ? <Button small kind="text" full={false} label="Take back" disabled={busy} onPress={() => void takeBack(g)} testID={`avail-range-${g.id}-back`} /> : null}
-            </Line>
-          ))}
-        </StoneList>
-      ) : null}
-      {a.canEdit && a.editableFrom ? <Button kind="quiet" label={AVAIL_WORDS.addRange} onPress={() => setAdding(true)} testID="avail-range-add" /> : null}
-      {adding ? <RangeSheet open title={AVAIL_WORDS.addRange} first={opdFirst(a)} last={opdLast(a)} max={max} others={[...ranges.filter((g) => g.status !== "declined"), ...a.away.map((d) => ({ from: d, to: d }))]} busy={busy} onClose={() => setAdding(false)} onSave={(f, t, r) => void add(f, t, r)} testID="avail-range-sheet" /> : null}
-    </Sub>
   );
 }
 

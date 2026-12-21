@@ -166,6 +166,39 @@ describe("OPD rounds: the student's form", () => {
     expect(screen.getByTestId("pref-limit").props.children).toBe(PREF_WORDS.atLimit);
   });
 
+  it("dates you cannot come are first, then the time, then the days; a stretch saves as single dates within the limit", async () => {
+    const put = jest.spyOn(api, "put").mockImplementation((async () => FILLED) as never);
+    await render(<PrefPart data={{ ...ROUND, round: { ...ROUND.round!, maxUnavailable: 3 } }} />);
+    const seen: string[] = [];
+    type Node = { props?: { testID?: string }; children?: (Node | string)[] | null };
+    const walk = (n: Node | Node[] | string | null) => {
+      if (!n || typeof n === "string") return;
+      if (Array.isArray(n)) return n.forEach(walk);
+      if (n.props?.testID) seen.push(n.props.testID);
+      (n.children ?? []).forEach((c) => walk(c));
+    };
+    walk(screen.toJSON() as never);
+    expect(seen.indexOf("pref-sec-away")).toBeGreaterThan(-1);
+    expect(seen.indexOf("pref-sec-away")).toBeLessThan(seen.indexOf("pref-sec-time"));
+    expect(seen.indexOf("pref-sec-time")).toBeLessThan(seen.indexOf("pref-day-1"));
+    await fireEvent.press(screen.getByTestId("pref-away-mode-span"));
+    // 4 to 11 Jan holds four OPD dates: over the limit of three, refused with the line.
+    await fireEvent.press(screen.getByTestId("pref-away-2027-01-04"));
+    await fireEvent.press(screen.getByTestId("pref-away-2027-01-11"));
+    expect(screen.getByTestId("pref-limit").props.children).toBe(PREF_WORDS.atLimit);
+    expect(screen.getByTestId("pref-away-2027-01-06").props.accessibilityState.checked).toBe(false);
+    await fireEvent.press(screen.getByTestId("pref-away-2027-01-04"));
+    await fireEvent.press(screen.getByTestId("pref-away-2027-01-08"));
+    expect(screen.queryByTestId("pref-limit")).toBeNull();
+    expect(screen.getByText("4 to 8 Jan")).toBeTruthy();
+    expect(screen.getByTestId("pref-away-count").props.children).toBe("3 days away");
+    await fireEvent.press(screen.getByTestId("pref-time-evening"));
+    await fireEvent.press(screen.getByTestId("pref-day-1"));
+    await fireEvent.press(screen.getByTestId("pref-day-5"));
+    await fireEvent.press(screen.getByTestId("pref-save"));
+    await wf(() => expect(put).toHaveBeenCalledWith("/clinic/opd/round/pref", { roundId: "rd1", timePref: "evening", weekdays: [1, 5], unavailable: ["2027-01-04", "2027-01-06", "2027-01-08"] }));
+  });
+
   it("filled: the summary with Change opens the form with the answer", async () => {
     setPhoneOffsetForTest(330);
     await render(<PrefPart data={FILLED} />);

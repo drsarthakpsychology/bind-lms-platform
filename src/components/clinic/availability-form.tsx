@@ -136,7 +136,8 @@ export function AvailabilityForm({ a, save, onSaved, stretch }: { a: ClinicOpdAv
         const x = await stretch.add({ from: s.from, to: s.to });
         if (!x.ok) return fail(x.error);
         if (x.data.range?.status === "pending") waits = true;
-        const saved = { ...s, id: x.data.range?.id ?? s.key, status: x.data.range?.status ?? ("approved" as const) };
+        const savedId = x.data.range?.id ?? s.key;
+        const saved = { ...s, key: `range:${savedId}`, id: savedId, status: x.data.range?.status ?? ("approved" as const) };
         now = { ...now, spans: [...now.spans, saved] };
         cur = { ...cur, spans: cur.spans.map((y) => (y.key === s.key ? saved : y)) };
         setBase(now);

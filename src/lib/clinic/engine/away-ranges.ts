@@ -171,7 +171,7 @@ async function ownSpans(db: Db, cohortId: string, userId: string): Promise<{ ran
   };
 }
 
-export const SINGLES_OVER_LIMIT = `That makes more than ${MAX_SELF_DAYS} days in a row away. Add it as a stretch under Away for a week or more, so the admin can approve it.`;
+export const SINGLES_OVER_LIMIT = `That makes more than ${MAX_SELF_DAYS} days in a row away. Mark them with Several days in a row instead, so the admin can approve it.`;
 
 /**
  * Single dates a student saves may not grow a block of days away past MAX_SELF_DAYS (that needs the

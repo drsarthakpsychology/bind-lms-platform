@@ -10,7 +10,9 @@ import { haptic } from "@/lib/haptics";
 import { Press, Swap } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { clinicKeys } from "../api";
-import { DateGrid } from "../date-grid";
+import { AwayCalendar } from "../away-calendar";
+import { asDays, draftFrom, type AwayDraft } from "../away-cal";
+import { todayIST } from "../logic";
 import { closeLine, PREF_WORDS, prefSummary, roundCalls, roundKeys, timePrefLabel } from "../rounds";
 import { WEEKDAY_LONG, WEEKDAY_SHORT } from "../teams";
 
@@ -117,6 +119,7 @@ export function PrefPart({ data }: { data: W.ClinicMyRound | undefined }) {
   const [draft, setDraft] = React.useState<Draft>(() => draftOf(data?.pref ?? null));
   const [line, setLine] = React.useState<{ text: string; alert: boolean } | null>(null);
   const [atLimit, setAtLimit] = React.useState(false);
+  const [awayDraft, setAwayDraft] = React.useState<AwayDraft>(() => draftFrom(data?.pref?.unavailable ?? []));
   const [busy, setBusy] = React.useState(false);
   const [closedNow, setClosedNow] = React.useState(false);
   const [lockedNow, setLockedNow] = React.useState(false);
@@ -133,6 +136,7 @@ export function PrefPart({ data }: { data: W.ClinicMyRound | undefined }) {
 
   const start = () => {
     setDraft(draftOf(pref));
+    setAwayDraft(draftFrom(pref?.unavailable ?? []));
     setLine(null);
     setAtLimit(false);
     setEditing(true);
@@ -200,37 +204,38 @@ export function PrefPart({ data }: { data: W.ClinicMyRound | undefined }) {
               <T v="small" tone="muted">
                 {PREF_WORDS.intro}
               </T>
+              {r.openDates.length ? (
+                <View testID="pref-sec-away">
+                  <Sub title={PREF_WORDS.away} help={PREF_WORDS.awayHelp}>
+                    <AwayCalendar
+                      open={r.openDates}
+                      value={awayDraft}
+                      today={todayIST()}
+                      limit={r.maxUnavailable}
+                      onLimit={() => setAtLimit(true)}
+                      onChange={(next) => {
+                        setAtLimit(false);
+                        setAwayDraft(next);
+                        setDraft((d) => ({ ...d, unavailable: asDays(next, r.openDates) }));
+                      }}
+                      testID="pref-away"
+                    />
+                    {atLimit ? (
+                      <T v="small" tone="alert" accessibilityRole="alert" testID="pref-limit">
+                        {PREF_WORDS.atLimit}
+                      </T>
+                    ) : null}
+                  </Sub>
+                </View>
+              ) : null}
+              <View testID="pref-sec-time">
               <Sub title={PREF_WORDS.time}>
                 <TimeChoice value={draft.timePref} times={r.times} onChange={(timePref) => setDraft((d) => ({ ...d, timePref }))} />
               </Sub>
+              </View>
               {r.weekdays.length ? (
                 <Sub title={PREF_WORDS.days} help={PREF_WORDS.daysHelp}>
                   <DayTicks days={r.weekdays} value={draft.weekdays} onChange={(weekdays) => setDraft((d) => ({ ...d, weekdays }))} />
-                </Sub>
-              ) : null}
-              {r.openDates.length ? (
-                <Sub title={PREF_WORDS.away} help={PREF_WORDS.awayHelp}>
-                  <DateGrid
-                    from={r.startDate}
-                    to={r.endDate}
-                    open={r.openDates}
-                    picked={draft.unavailable}
-                    limit={r.maxUnavailable}
-                    onLimit={() => {
-                      haptic.warn();
-                      setAtLimit(true);
-                    }}
-                    onChange={(unavailable) => {
-                      setAtLimit(false);
-                      setDraft((d) => ({ ...d, unavailable }));
-                    }}
-                    testID="pref-away"
-                  />
-                  {atLimit ? (
-                    <T v="small" tone="alert" accessibilityRole="alert" testID="pref-limit">
-                      {PREF_WORDS.atLimit}
-                    </T>
-                  ) : null}
                 </Sub>
               ) : null}
               {line ? (

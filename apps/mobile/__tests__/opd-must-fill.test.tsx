@@ -79,6 +79,29 @@ describe("OPD preferences pop-up (app)", () => {
     await wf(() => expect(put).toHaveBeenCalledWith("/clinic/opd/availability", expect.objectContaining({ shift: "morning" })));
     await wf(() => expect(screen.queryByTestId("opd-must-fill")).toBeNull());
   });
+  it("in the pop-up the calendar of dates you cannot come is first; a marked day is saved with the time", async () => {
+    serverSays(true);
+    const put = jest.spyOn(api, "put").mockImplementation((async () => api.get("/clinic/opd")) as typeof api.put);
+    await render(<OpdMustFill />);
+    const days = await screen.findAllByTestId(/^avail-away-\d{4}-\d{2}-\d{2}$/, {}, { timeout: 8000 });
+    const seen: string[] = [];
+    type Node = { props?: { testID?: string }; children?: (Node | string)[] | null };
+    const walk = (n: Node | Node[] | string | null) => {
+      if (!n || typeof n === "string") return;
+      if (Array.isArray(n)) return n.forEach(walk);
+      if (n.props?.testID) seen.push(n.props.testID);
+      (n.children ?? []).forEach((c) => walk(c));
+    };
+    walk(screen.toJSON() as never);
+    expect(seen.indexOf("avail-sec-away")).toBeGreaterThan(-1);
+    expect(seen.indexOf("avail-sec-away")).toBeLessThan(seen.indexOf("avail-sec-time"));
+    expect(seen.indexOf("avail-sec-time")).toBeLessThan(seen.indexOf("avail-save"));
+    const d = String(days[0]!.props.testID).slice(-10);
+    await fireEvent.press(days[0]!);
+    await fireEvent.press(screen.getByTestId("pref-time-evening"));
+    await fireEvent.press(screen.getByTestId("avail-save"));
+    await wf(() => expect(put).toHaveBeenCalledWith("/clinic/opd/availability", expect.objectContaining({ shift: "evening", away: expect.arrayContaining([d]) })));
+  });
   it("not asked, or an older server: nothing shows", async () => {
     serverSays(false);
     await render(<OpdMustFill />);
