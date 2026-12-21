@@ -267,6 +267,8 @@ describe("End to end: the student's OPD form and the admin's dates", () => {
     Object.assign(settings(), { start_date: null, end_date: null, choices_lock_on: null });
     expect(await check()).toMatchObject({ mustFill: false });
     expect(await myAvailability()).toMatchObject({ datesSet: false, openDates: [] });
+    // The card does not nag either: days show once the schedule is published.
+    expect(((await get(opdGet, "/api/app/v1/clinic/opd", T.student)).data as { plan: { status: string } }).plan.status).not.toBe("needs_details");
     // The admin sets the dates (step 1): one source, the settings.
     const d = await send(rulesPatch, "/api/app/v1/clinic/admin/opd/engine", T.admin, { cohortId: COHORT, startDate: "2026-12-21", endDate: "2027-01-30" }, "PATCH");
     expect(d.status).toBe(200);

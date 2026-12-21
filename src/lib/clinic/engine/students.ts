@@ -360,7 +360,8 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
     const n = d ? (d.key === "1m" ? 30 : d.key === "2m" ? 60 : d.key === "3m" ? 90 : (d.weeks ?? 0) * 7) : 0;
     return n ? addDays(startDate, n - 1) : null;
   })();
-  const detailsMissing = missingOpdPrefs(profile, pref?.batch ?? null).length > 0;
+  // Before the admin sets the OPD dates nobody is asked: the card says calmly that days come later (no "tell us" nag).
+  const detailsMissing = missingOpdPrefs(profile, pref?.batch ?? null).length > 0 && datesSet;
   const status: ClinicOpdPlanStatus =
     profile.status === "on_hold" || profile.status === "withdrawn"
       ? "on_hold"
