@@ -41,7 +41,7 @@ function cohort2(over: Partial<RoundInput> = {}): RoundInput {
 
 function made(input: RoundInput): RoundPlan {
   const r = makeSchedule(input);
-  if (!r.ok) throw new Error(`not made: ${r.reason} ${r.batch ?? ""} ${r.more ?? ""}`);
+  if (!r.ok) throw new Error(`not made: ${r.reason} ${r.batch ?? ""}`);
   return r.plan;
 }
 

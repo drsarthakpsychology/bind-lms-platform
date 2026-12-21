@@ -598,7 +598,7 @@ export function makeScheduleWith(input: RoundInput): MakeResult {
     setSide(s.userId, to);
     if (fixedPref(s) && fixedPref(s) !== to) timeFull.add(s.userId);
   };
-  if (L.morning + L.evening === 0) return { ok: false, reason: "no_leads", students: N.morning + N.evening, leads: 0 };
+  if (L.morning + L.evening === 0) return { ok: false, reason: "no_leads" };
   if (input.allowBig) {
     // Make anyway: a time of day with no lead sends its students to the other one.
     for (const b of SIDES) {

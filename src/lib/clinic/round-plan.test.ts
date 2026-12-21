@@ -56,7 +56,7 @@ function cohort(n: number, seed: number, opts: { morningShare?: number; days?: G
 
 function ok(input: RoundInput): RoundPlan {
   const r = makeSchedule(input);
-  if (!r.ok) throw new Error(`${r.reason} ${r.batch ?? ""} ${r.more ?? ""}`);
+  if (!r.ok) throw new Error(`${r.reason} ${r.batch ?? ""}`);
   return r.plan;
 }
 
