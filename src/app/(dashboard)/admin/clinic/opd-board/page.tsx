@@ -33,6 +33,7 @@ import { AdminPage, Empty, LoadError, Notice } from "../../_v2/kit";
 import { OpdSteps } from "../_ui/opd-steps";
 import type { OpdPlace } from "../_ui/opd-steps-logic";
 import { BoardEmails } from "../_ui/board-emails";
+import { ChoicesLock } from "../_ui/choices-lock";
 import { FilledNotListed, OpdListPanel } from "../_ui/board-list";
 import { prefsSummaryLine } from "../_ui/opd-list-logic";
 import { casesUnsetLine } from "../_ui/opd-logic";
@@ -54,10 +55,10 @@ const VIEWS: View[] = ["list", "students", "week", "rules", "emails"];
 const PLACE: Record<View, OpdPlace> = { list: "list", students: "students", week: "week", rules: "numbers", emails: "emails" };
 
 /**
- * OPD, one cohort at a time, inside the OPD steps: the OPD list (step 1), the
- * students, their days and travel partners (step 3), a calm week of sessions
- * and seats (step 4), the numbers and start dates (step 3) and the reminder
- * emails (step 2). Any admin reads; the Super Admin changes. Before the
+ * OPD, one cohort at a time, inside the OPD steps: the OPD list, its dates and
+ * the last day to change answers (step 1), the numbers and start days (step 1),
+ * the reminder emails (step 2), the students and travel partners (step 3) and
+ * a calm week of sessions and seats (step 4). Any admin reads; the Super Admin changes. Before the
  * OPD planning database update it says so calmly and nothing else.
  */
 export default async function OpdBoardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -110,6 +111,8 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
       {view === "list" && write ? <FilledNotListed cohortId={b.cohortId} rows={b.rows} setList={opdSetList} /> : null}
       {view === "list" && superAdmin && !b.readOnly ? <ListPart cohortId={b.cohortId} cohortName={b.cohorts.find((c) => c.id === b.cohortId)?.name ?? "this cohort"} /> : null}
       {view === "list" && (!superAdmin || b.readOnly) ? <Empty>Only the Super Admin changes the OPD list.</Empty> : null}
+      {/* The last day students can change their answers: here with the OPD dates (step 1), its one place. */}
+      {view === "list" && "choicesLockOn" in b.rules ? <ChoicesLock cohortId={b.cohortId} value={b.rules.choicesLockOn ?? null} save={opdSaveRules} canWrite={write} /> : null}
       {view === "students" ? (
         <BoardView
           board={b}

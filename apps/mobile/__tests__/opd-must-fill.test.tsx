@@ -66,46 +66,48 @@ describe("OPD preferences pop-up (app)", () => {
     modal.props.onRequestClose();
     expect(screen.getByTestId("opd-must-fill")).toBeTruthy();
   });
-  it("a save without everything says what to fill; a full save closes it", async () => {
+  /** A save that worked answers what the server would: the OPD page, or the round answer. */
+  const okPut = () => jest.spyOn(api, "put").mockImplementation((async (path: string) => api.get(path === "/clinic/opd/round/pref" ? "/clinic/opd/round" : "/clinic/opd")) as typeof api.put);
+  /** Next through the rest (ticking days that suit when asked), then Submit. */
+  const finish = async () => {
+    for (let i = 0; i < 4 && !screen.queryByTestId("opd-form-submit"); i++) {
+      for (const t of screen.queryAllByTestId(/^opd-form-day-\d$/).slice(0, 2)) await fireEvent.press(t);
+      await fireEvent.press(screen.getByTestId("opd-form-next"));
+    }
+    await fireEvent.press(screen.getByTestId("opd-form-submit"));
+  };
+  it("the one form, a step at a time: Next says what is missing; Submit at the end closes it", async () => {
     serverSays(true);
-    // The answer of a save that worked: the OPD page (the mock student's length and time are locked, so it is read back).
-    const put = jest.spyOn(api, "put").mockImplementation((async () => api.get("/clinic/opd")) as typeof api.put);
+    const put = okPut();
     await render(<OpdMustFill />);
-    await wf(() => expect(screen.getByTestId("avail-save")).toBeTruthy());
-    // Save is pinned under the form, off, with plain lines saying what is missing.
+    await wf(() => expect(screen.getByTestId("opd-form-next")).toBeTruthy());
+    // Back and Next are pinned under the form.
     expect(screen.getByTestId("opd-must-fill-save-bar")).toBeTruthy();
-    expect(screen.getByTestId("avail-save").props.accessibilityState?.disabled).toBe(true);
-    expect(screen.getByTestId("avail-gaps").props.children).toBe(`${FORM_WORDS.needAway} ${AVAIL_WORDS.pickTime}`);
-    await fireEvent.press(screen.getByTestId("avail-all-days"));
-    await wf(() => expect(screen.getByTestId("avail-gaps").props.children).toBe(AVAIL_WORDS.pickTime));
+    expect(screen.getByTestId("opd-form-step-line").props.children).toMatch(/^Step 1 of [34]$/);
+    await fireEvent.press(screen.getByTestId("opd-form-next"));
+    await wf(() => expect(screen.getByTestId("opd-form-gap").props.children).toBe(AVAIL_WORDS.pickTime));
+    await fireEvent.press(screen.getByTestId("pref-time-morning"));
+    await fireEvent.press(screen.getByTestId("opd-form-next"));
+    await wf(() => expect(screen.getByTestId("opd-form-step-dates")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("opd-form-next"));
+    await wf(() => expect(screen.getByTestId("opd-form-gap").props.children).toBe(FORM_WORDS.needAway));
+    await fireEvent(screen.getByTestId("opd-form-all-days"), "onChange", true);
     expect(put).not.toHaveBeenCalled();
     expect(screen.getByTestId("opd-must-fill")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("pref-time-morning"));
-    await fireEvent.press(screen.getByTestId("avail-save"));
+    await finish();
     await wf(() => expect(put).toHaveBeenCalledWith("/clinic/opd/availability", expect.objectContaining({ shift: "morning" })));
     await wf(() => expect(screen.queryByTestId("opd-must-fill")).toBeNull());
   });
-  it("in the pop-up the calendar of dates you cannot come is first; a marked day is saved with the time", async () => {
+  it("in the pop-up: morning or evening first, then the calendar; a marked day is saved with the time", async () => {
     serverSays(true);
-    const put = jest.spyOn(api, "put").mockImplementation((async () => api.get("/clinic/opd")) as typeof api.put);
+    const put = okPut();
     await render(<OpdMustFill />);
-    const days = await screen.findAllByTestId(/^avail-away-\d{4}-\d{2}-\d{2}$/, {}, { timeout: 8000 });
-    const seen: string[] = [];
-    type Node = { props?: { testID?: string }; children?: (Node | string)[] | null };
-    const walk = (n: Node | Node[] | string | null) => {
-      if (!n || typeof n === "string") return;
-      if (Array.isArray(n)) return n.forEach(walk);
-      if (n.props?.testID) seen.push(n.props.testID);
-      (n.children ?? []).forEach((c) => walk(c));
-    };
-    walk(screen.toJSON() as never);
-    expect(seen.indexOf("avail-sec-away")).toBeGreaterThan(-1);
-    expect(seen.indexOf("avail-sec-away")).toBeLessThan(seen.indexOf("avail-sec-time"));
-    expect(seen.indexOf("avail-sec-time")).toBeLessThan(seen.indexOf("avail-save"));
+    await fireEvent.press(await screen.findByTestId("pref-time-evening", {}, { timeout: 8000 }));
+    await fireEvent.press(screen.getByTestId("opd-form-next"));
+    const days = await screen.findAllByTestId(/^opd-form-away-\d{4}-\d{2}-\d{2}$/, {}, { timeout: 8000 });
     const d = String(days[0]!.props.testID).slice(-10);
     await fireEvent.press(days[0]!);
-    await fireEvent.press(screen.getByTestId("pref-time-evening"));
-    await fireEvent.press(screen.getByTestId("avail-save"));
+    await finish();
     await wf(() => expect(put).toHaveBeenCalledWith("/clinic/opd/availability", expect.objectContaining({ shift: "evening", away: expect.arrayContaining([d]) })));
   });
   it("Problem filling this? sends the admin a private note through Doubts, subject filled in", async () => {

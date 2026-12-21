@@ -3,17 +3,15 @@
 import * as React from "react";
 
 import { quietButton } from "@/components/ds";
-import type { ClinicOpdAvailability, ClinicOpdPrefField } from "@/lib/app-api/contract";
+import type { ClinicMyRound, ClinicMyTeam, ClinicOpdAvailability, ClinicOpdPrefField } from "@/lib/app-api/contract";
 import { logout } from "@/lib/auth/actions";
 import { useBodyScrollLock } from "@/lib/hooks/use-visual-viewport";
 import { cn } from "@/lib/utils";
-import { AvailabilityForm, type StretchActions } from "./availability-form";
-import type { Res } from "./result";
-import type { TellAdminSend } from "./tell-admin";
+import { OpdForm, type OpdFormActions } from "./opd-form";
 
 /**
- * OPD preferences must be filled: the student's own availability form (the
- * same one as on the OPD page) over every page, until the server says they
+ * OPD preferences must be filled: the ONE OPD form (the same steps as on the
+ * OPD page) over every page, until the server says they
  * are complete. No close button, Escape and a tap outside do nothing; Sign
  * out stays. It goes away the moment the save is done.
  */
@@ -38,7 +36,7 @@ export function missingLine(missing: readonly ClinicOpdPrefField[]): string | nu
   return `Still needed: ${list}.`;
 }
 
-export function OpdMustFill({ a, missing, save, stretch, tellAdmin }: { a: ClinicOpdAvailability; missing: readonly ClinicOpdPrefField[]; save: (body: Parameters<React.ComponentProps<typeof AvailabilityForm>["save"]>[0]) => Promise<Res<unknown>>; stretch?: StretchActions; tellAdmin?: TellAdminSend }) {
+export function OpdMustFill({ a, missing, actions, round, team }: { a: ClinicOpdAvailability; missing: readonly ClinicOpdPrefField[]; actions: OpdFormActions; round?: ClinicMyRound | null; team?: (ClinicMyTeam & { mode?: "rotation" | "round" }) | null }) {
   const [done, setDone] = React.useState(false);
   const box = React.useRef<HTMLDivElement>(null);
   useBodyScrollLock(!done);
@@ -76,7 +74,7 @@ export function OpdMustFill({ a, missing, save, stretch, tellAdmin }: { a: Clini
             {need ? ` ${need}` : ""}
           </p>
         </header>
-        <AvailabilityForm a={a} save={save} stretch={stretch} tellAdmin={tellAdmin} onSaved={() => setDone(true)} />
+        <OpdForm a={a} round={round} team={team} actions={actions} onSaved={() => setDone(true)} />
         <form action={logout} className="border-t border-[var(--ds-hairline)] pt-4">
           <button type="submit" className={cn(quietButton, "w-full justify-center")}>
             {MUST_FILL.signOut}

@@ -163,11 +163,15 @@ describe("the main action is in reach without scrolling", () => {
     expect(mine).toBeGreaterThan(ring!);
   });
 
-  it("OPD availability: Save is pinned at the bottom of the screen, not under the calendar", async () => {
+  it("OPD form: Back and Next are pinned at the bottom of the screen, not under the calendar", async () => {
     await render(<AvailabilityScreen />);
-    await wf(() => expect(screen.getByTestId("avail-save")).toBeTruthy());
-    const [form, bar, save] = order("avail-sec-time", "avail-save-bar", "avail-save");
-    expect(bar).toBeGreaterThan(form!);
-    expect(save).toBeGreaterThan(bar!);
+    await screen.findByTestId("opd-form", {}, { timeout: 8000 });
+    if (screen.queryByTestId("opd-form-change")) await fireEvent.press(screen.getByTestId("opd-form-change"));
+    if (screen.queryByTestId("pref-time-morning")) await fireEvent.press(screen.getByTestId("pref-time-morning"));
+    await fireEvent.press(screen.getByTestId("opd-form-next"));
+    await wf(() => expect(screen.getByTestId("opd-form-back")).toBeTruthy());
+    const [cal, bar, next] = order("opd-form-step-dates", "opd-form-bar", "opd-form-next");
+    expect(bar).toBeGreaterThan(cal!);
+    expect(next).toBeGreaterThan(bar!);
   });
 });

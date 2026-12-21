@@ -105,7 +105,9 @@ describe("admin (app)", () => {
     serve({ "/clinic/admin/opd/board": (out) => ({ ...out, rules: { ...(out.rules as object), startDate: null, endDate: null } }) });
     await render(<AdminOpdHubScreen />);
     await wf(() => expect(screen.getByTestId("hub-dates-first")).toBeTruthy());
-    expect(screen.getByTestId("hub-dates")).toBeTruthy();
+    // One row for the list, the dates and the last day: it says what to do first.
+    expect(screen.getByTestId("hub-list")).toBeTruthy();
+    expect(screen.getByText(DATES_WORDS.set)).toBeTruthy();
   });
   it("a cohort with no OPD settings is not called a database problem", async () => {
     const real = api.get.bind(api);
@@ -126,15 +128,16 @@ describe("student (app)", () => {
   it("after the last day: the answers read only, ask the admin, no Save", async () => {
     serve({ "/clinic/opd": (out) => (out.plan ? { ...out, plan: { ...(out.plan as object), availability: { ...((out.plan as { availability: object }).availability), canEdit: false, canEditDetails: false, locked: true, shift: "evening", away: [] } } } : out) });
     await render(<AvailabilityScreen />);
-    await wf(() => expect(screen.getByTestId("avail-locked")).toBeTruthy());
+    await wf(() => expect(screen.getByTestId("opd-form-locked")).toBeTruthy());
     expect(screen.getByText(FORM_WORDS.locked)).toBeTruthy();
-    expect(screen.getByText("Evening")).toBeTruthy();
-    expect(screen.queryByTestId("avail-save")).toBeNull();
+    expect(screen.getByText(/^Evening/)).toBeTruthy();
+    expect(screen.queryByTestId("opd-form-change")).toBeNull();
+    expect(screen.queryByTestId("opd-form-submit")).toBeNull();
   });
   it("before the OPD dates are set: one calm line, nothing to fill", async () => {
     serve({ "/clinic/opd": (out) => (out.plan ? { ...out, plan: { ...(out.plan as object), availability: { ...((out.plan as { availability: object }).availability), datesSet: false, openDates: [] } } } : out) });
     await render(<AvailabilityScreen />);
-    await wf(() => expect(screen.getByTestId("avail-not-yet")).toBeTruthy());
-    expect(screen.queryByTestId("avail-save")).toBeNull();
+    await wf(() => expect(screen.getByTestId("opd-form-not-yet")).toBeTruthy());
+    expect(screen.queryByTestId("opd-form-next")).toBeNull();
   });
 });

@@ -19,6 +19,7 @@ import { useMyRound } from "../rounds";
 import type { OpdVisitRound } from "../safe";
 import { go } from "@/api/prefetch";
 import { PLAN_WORDS } from "../plan";
+import { OpdForm, StepFooter, type StepBar } from "../opd-form";
 import { PlanPart } from "./plan-part";
 import { PrefPart, PrefSaveFooter, type PrefSaveBar } from "./pref-part";
 import { SchedulePart } from "./schedule-part";
@@ -178,6 +179,8 @@ export function OpdScreen() {
   const asking = !!rd && rd.status !== "published";
   // While the preferences form is open its Save is pinned at the bottom: in reach without scrolling past the calendar.
   const [prefBar, setPrefBar] = React.useState<PrefSaveBar | null>(null);
+  // The one OPD form's Back and Next, pinned the same way.
+  const [formBar, setFormBar] = React.useState<StepBar | null>(null);
   // Until the round answer is in, neither the old one-time pick nor the old team part shows (no swap after).
   // Without any answer (offline, nothing saved) the old pick is never offered: a round may exist.
   const roundWait = round.isPending;
@@ -212,23 +215,31 @@ export function OpdScreen() {
   return (
     <AreaProvider area="home">
       <OwnHeader />
-      <Screen area="home" safeTop top={<BackBar home="/home" />} title="OPD cases" field={field} footer={prefBar ? <PrefSaveFooter bar={prefBar} /> : undefined} testID="clinic-opd" onRefresh={() => void Promise.all([q.refetch(), round.refetch(), team.refetch()])} refreshing={q.isRefetching}>
+      <Screen area="home" safeTop top={<BackBar home="/home" />} title="OPD cases" field={field} footer={formBar ? <StepFooter bar={formBar} /> : prefBar ? <PrefSaveFooter bar={prefBar} /> : undefined} testID="clinic-opd" onRefresh={() => void Promise.all([q.refetch(), round.refetch(), team.refetch()])} refreshing={q.isRefetching}>
         <ClinicLoaded q={q} what="your OPD cases" skeleton={<OpdSkeleton />}>
           {(p: OpdPage) => {
             const needed = visitsNeeded(p.total, p.done, p.casesPerVisit);
             // In an OPD team the days follow the team, not the cases left: no visits estimate.
             // Planned ahead (adaptive OPD): the planner gives the days, so no visits estimate and no one-time pick.
             const plan = p.plan ?? null;
+            const av = plan?.availability;
+            // The ONE OPD form (time, dates, more questions, review) replaces the separate round form whenever the server sends the plan.
+            const oneForm = Boolean(av && (av.datesSet === false || av.canEdit || av.canEditDetails || av.locked));
             const inTeam = Boolean(team.data?.ready && team.data.team) || published || !!plan;
             const toLog = p.visits.filter((v) => v.status === "to_log");
             const coming = p.visits.filter((v) => v.status === "upcoming" || v.status === "today");
             const past = p.visits.filter((v) => !["upcoming", "today", "to_log"].includes(v.status)).reverse();
             return (
               <View style={{ gap: space[5] }}>
-                {roundWait || asking || published ? (
+                {oneForm && av ? (
+                  <LoadSwap ready={!roundWait && !team.isPending} skeleton={<RoundSkeleton />}>
+                    <OpdForm key={av.editableFrom} a={av} round={round.data ?? null} team={team.data?.ready ? team.data : null} pin={setFormBar} />
+                  </LoadSwap>
+                ) : null}
+                {roundWait || (asking && !oneForm) || published ? (
                   <LoadSwap ready={!roundWait} skeleton={<RoundSkeleton />}>
                     <View style={{ gap: space[5] }}>
-                      {asking ? <PrefPart key={rd!.id} data={round.data} pin={setPrefBar} /> : null}
+                      {asking && !oneForm ? <PrefPart key={rd!.id} data={round.data} pin={setPrefBar} /> : null}
                       {published ? <SchedulePart data={round.data} /> : null}
                     </View>
                   </LoadSwap>
@@ -274,7 +285,7 @@ export function OpdScreen() {
                   </View>
                 </Stone>
                 {!p.batch && roundKnown && !rd && !plan ? <BatchChoice onPick={setBatch} times={times} /> : null}
-                {roundWait || published ? null : <TeamPart data={team.data} />}
+                {roundWait || published ? null : <TeamPart data={team.data} askHere={!oneForm} />}
                 {toLog.length ? (
                   <View style={{ gap: space[2] }}>
                     <Label>Log your cases</Label>

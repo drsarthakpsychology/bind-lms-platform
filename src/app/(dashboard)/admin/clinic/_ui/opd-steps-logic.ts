@@ -2,8 +2,8 @@ import { dayMonth } from "@/components/clinic/round-format";
 import { localDate } from "@/lib/clinic/time";
 
 /**
- * The one OPD area, in the owner's order (20 Dec 2026): who does OPD, what
- * students choose, how the admin arranges them, the schedule, requests, case
+ * The one OPD area, in the owner's order (21 Dec 2026): who does OPD and the
+ * dates, what students answered, how the admin arranges them, the schedule, requests, case
  * papers and progress. Each step names the pages it holds (the old OPD
  * planner, OPD schedule, OPD teams and OPD pages, moved under one roof), and
  * says in one line where it stands. No React, so tests read it directly.
@@ -33,13 +33,22 @@ export function opdSteps(cohortId: string): OpdStep[] {
   const sched = (view: string) => `/admin/clinic/schedule?view=${view}&${c}`;
   const teams = (view: string) => `/admin/clinic/teams?view=${view}&${c}`;
   return [
-    { id: "list", n: 1, label: "OPD list", places: [{ id: "list", label: "OPD list", href: board("list") }] },
+    {
+      id: "list",
+      n: 1,
+      label: "OPD list and dates",
+      places: [
+        // The OPD list, the OPD start and end dates and the last day to change answers: one page.
+        { id: "list", label: "List, dates and last day", href: board("list") },
+        { id: "numbers", label: "Numbers and start days", href: board("rules") },
+      ],
+    },
     {
       id: "choices",
       n: 2,
-      label: "Choices",
+      label: "Students' answers",
       places: [
-        { id: "answers", label: "Answers and closing date", href: sched("prefs") },
+        { id: "answers", label: "Answers", href: sched("prefs") },
         { id: "emails", label: "Reminder emails", href: board("emails") },
       ],
     },
@@ -52,7 +61,6 @@ export function opdSteps(cohortId: string): OpdStep[] {
         { id: "leads", label: "Team leads", href: sched("leads") },
         { id: "teams", label: "Teams", href: teams("teams") },
         { id: "quota", label: "Cases per student", href: `/admin/clinic/opd?part=cases&${c}` },
-        { id: "numbers", label: "Numbers and dates", href: board("rules") },
       ],
     },
     {
@@ -63,7 +71,7 @@ export function opdSteps(cohortId: string): OpdStep[] {
         { id: "make", label: "Make", href: sched("make") },
         { id: "preview", label: "Review and publish", href: sched("preview") },
         { id: "published", label: "Published", href: sched("published") },
-        { id: "week", label: "Week by week", href: board("week") },
+        { id: "week", label: "Seats by week", href: board("week") },
         { id: "team-days", label: "Team days", href: teams("schedule") },
       ],
     },
@@ -83,10 +91,17 @@ export function opdSteps(cohortId: string): OpdStep[] {
       label: "Progress",
       places: [
         { id: "trackers", label: "Students' progress", href: `/admin/clinic/trackers?${c}` },
-        { id: "cases", label: "Cases and OPD days", href: `/admin/clinic/opd?${c}` },
+        { id: "cases", label: "OPD days and seats", href: `/admin/clinic/opd?${c}` },
       ],
     },
   ];
+}
+
+/** Every page's address, once: no two steps or tabs open the same page (owner, 21 Dec 2026). */
+export function duplicateDestinations(steps: readonly OpdStep[]): string[] {
+  const seen = new Map<string, number>();
+  for (const p of steps.flatMap((s) => s.places)) seen.set(p.href, (seen.get(p.href) ?? 0) + 1);
+  return [...seen].filter(([, n]) => n > 1).map(([h]) => h);
 }
 
 /** The step a page belongs to. */
@@ -107,10 +122,10 @@ export function stepStatus(id: OpdStepId, f: OpdStepFacts): string {
       const filled = f.filled === null ? null : `${f.filled} filled, ${f.waiting ?? 0} waiting`;
       const until = r && r.open && r.closesAt ? `open till ${dayMonth(localDate(Date.parse(r.closesAt)))}` : null;
       if (filled && until) return `${filled}, ${until}`;
-      return filled ?? (until ? `Answers ${until}` : "Time, days away, length");
+      return filled ?? (until ? `Answers ${until}` : "Time, days away");
     }
     case "arrange":
-      return r && r.leads ? plural(r.leads, "lead", "leads") : "Partners, leads, numbers";
+      return r && r.leads ? plural(r.leads, "lead", "leads") : "Partners, leads, teams";
     case "schedule":
       if (!r || r.status === "cancelled") return "Not made yet";
       if (r.status === "published") return `Published till ${dayMonth(r.endDate)}`;

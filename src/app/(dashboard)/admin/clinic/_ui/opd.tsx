@@ -51,7 +51,7 @@ const BATCHES: ClinicBatch[] = ["morning", "evening"];
 /* Settings                                                            */
 /* ------------------------------------------------------------------ */
 
-export function OpdSettingsForm({ s, save, canWrite }: { s: ClinicOpdSettings; save: OpdAdminActions["saveSettings"]; canWrite: boolean }) {
+export function OpdSettingsForm({ s, save, canWrite, datesHref }: { s: ClinicOpdSettings; save: OpdAdminActions["saveSettings"]; canWrite: boolean; /** Where the OPD dates are set (step 1). Given: the dates show here read only. */ datesHref?: string }) {
   const router = useRouter();
   const [grid, setGrid] = React.useState(() => Object.fromEntries(ORDER.map((w) => [String(w), { morning: String(s.seats[String(w)]?.morning ?? ""), evening: String(s.seats[String(w)]?.evening ?? "") }])));
   const [startDate, setStart] = React.useState(s.startDate ?? "");
@@ -86,13 +86,25 @@ export function OpdSettingsForm({ s, save, canWrite }: { s: ClinicOpdSettings; s
   return (
     <form onSubmit={submit} className="flex min-w-0 flex-col gap-5">
       <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-5">
+        {datesHref ? (
+          <p className="type-small" data-testid="opd-settings-dates">
+            {startDate && endDate ? `OPD dates: ${startDate} to ${endDate}. ` : "No OPD dates yet. "}
+            <a className="font-semibold text-link underline-offset-4 hover:underline" href={datesHref}>
+              Set them in step 1
+            </a>
+          </p>
+        ) : null}
         <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <Field label="First day">
-            <input type="date" value={startDate} onChange={(e) => setStart(e.target.value)} className={control} />
-          </Field>
-          <Field label="Last day">
-            <input type="date" value={endDate} onChange={(e) => setEnd(e.target.value)} className={control} />
-          </Field>
+          {!datesHref ? (
+            <>
+              <Field label="First day">
+                <input type="date" value={startDate} onChange={(e) => setStart(e.target.value)} className={control} />
+              </Field>
+              <Field label="Last day">
+                <input type="date" value={endDate} onChange={(e) => setEnd(e.target.value)} className={control} />
+              </Field>
+            </>
+          ) : null}
           <Field label="Cases per visit">
             <input inputMode="numeric" value={perVisit} onChange={(e) => setPerVisit(e.target.value.replace(/\D/g, ""))} className={control} />
           </Field>

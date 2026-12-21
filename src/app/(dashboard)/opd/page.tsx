@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 
 import { PageFrame } from "@/components/ds";
-import { Fold } from "@/components/ds/parts";
-import { AvailabilityForm } from "@/components/clinic/availability-form";
 import { CasePapers } from "@/components/clinic/case-papers";
 import { OpdPlanCard } from "@/components/clinic/opd-plan-card";
 import { OpdScheduleCalendar } from "@/components/clinic/opd-schedule-calendar";
 import { AskChange } from "@/components/clinic/change-request";
 import { MySchedule } from "@/components/clinic/my-schedule";
+import { OpdForm } from "@/components/clinic/opd-form";
 import { OpdPanel } from "@/components/clinic/opd-panel";
 import { OpdQuickActions } from "@/components/clinic/quick-actions";
 import { MyPreference } from "@/components/clinic/pref-form";
@@ -47,15 +46,25 @@ export default async function OpdPage() {
   const published = Boolean(r?.schedule) || r?.round?.status === "published";
   // Published, but this student has no team and no days in it: one plain line where the days go.
   const absent = notInSchedule(r);
-  const form = Boolean(r) && state !== "published";
+  // Older servers without the plan card keep the round form; otherwise everything is asked in the one OPD form.
+  const form = Boolean(r) && state !== "published" && !plan;
+  const av = plan?.availability;
+  const showForm = Boolean(av && (av.datesSet === false || av.canEdit || av.canEditDetails || av.locked));
   return (
     <PageFrame title="OPD cases">
       <OpdQuickActions papers={Boolean(cases)} away={Boolean(plan && (plan.availability.canEdit || plan.availability.canEditDetails))} />
       {plan ? <OpdPlanCard plan={plan} onFillIn="#opd-availability" cases={!res.ok} /> : null}
       {plan?.schedule?.length ? <OpdScheduleCalendar days={plan.schedule} /> : null}
-      {plan && plan.status === "needs_details" ? (
+      {/* The ONE student OPD form (time, dates you cannot come, more questions, review). Replaces the separate forms. */}
+      {showForm && plan ? (
         <div id="opd-availability" className="scroll-mt-24">
-          <AvailabilityForm a={plan.availability} save={saveMyAvailability} stretch={{ add: saveMyAwayStretch, remove: removeMyAwayStretch }} tellAdmin={tellAdminOpdProblem} />
+          <OpdForm
+            a={plan.availability}
+            round={mine?.ok ? mine.data : null}
+            team={t}
+            times={r?.round?.times ?? (team.ok ? team.data.times : undefined)}
+            actions={{ save: saveMyAvailability, stretch: { add: saveMyAwayStretch, remove: removeMyAwayStretch }, savePref: saveRoundPref, askFixedDay, tellAdmin: tellAdminOpdProblem }}
+          />
         </div>
       ) : null}
       {res.ok ? (
@@ -73,7 +82,7 @@ export default async function OpdPage() {
               <AskChange data={r} actions={{ ask: askRoundChange, withdraw: withdrawRoundChange }} />
             </>
           ) : null}
-          {t && !published ? <TeamPanel data={t} actions={{ ask: askFixedDay, withdraw: withdrawFixedDay }} /> : null}
+          {t && !published ? <TeamPanel data={t} actions={{ ask: askFixedDay, withdraw: withdrawFixedDay }} askHere={!showForm} /> : null}
         </OpdPanel>
       ) : (
         <ClinicNotReady error={res.error} />
@@ -82,13 +91,6 @@ export default async function OpdPage() {
         <div id="case-papers" className="scroll-mt-24">
           <CasePapers data={cases} actions={{ start: startMyPaper, finish: finishMyPaper, link: myPaperLink, takeBack: takeBackMyPaper }} />
         </div>
-      ) : null}
-      {plan && plan.status !== "needs_details" && (plan.availability.canEdit || plan.availability.canEditDetails || plan.availability.locked) ? (
-        <Fold title="Days you cannot come">
-          <div id="opd-availability" className="py-3">
-            <AvailabilityForm a={plan.availability} save={saveMyAvailability} stretch={{ add: saveMyAwayStretch, remove: removeMyAwayStretch }} tellAdmin={tellAdminOpdProblem} />
-          </div>
-        </Fold>
       ) : null}
     </PageFrame>
   );

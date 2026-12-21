@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { comingUp, currentSession } from "./home-logic";
-import { opdSteps, stepOf, stepStatus, type OpdStepFacts } from "./opd-steps-logic";
+import { duplicateDestinations, opdSteps, stepOf, stepStatus, type OpdStepFacts } from "./opd-steps-logic";
 import { splitEnded } from "./overview";
 
 const none: OpdStepFacts = { onList: null, filled: null, waiting: null, round: null, requests: null };
@@ -9,12 +9,23 @@ const none: OpdStepFacts = { onList: null, filled: null, waiting: null, round: n
 describe("OPD steps", () => {
   it("seven steps in the owner's order, every page in exactly one", () => {
     const steps = opdSteps("c1");
-    expect(steps.map((s) => s.label)).toEqual(["OPD list", "Choices", "Arrange", "Schedule", "Requests", "Case papers", "Progress"]);
+    expect(steps.map((s) => s.label)).toEqual(["OPD list and dates", "Students' answers", "Arrange", "Schedule", "Requests", "Case papers", "Progress"]);
     const places = steps.flatMap((s) => s.places.map((p) => p.id));
     expect(new Set(places).size).toBe(places.length);
     expect(stepOf("leads", steps).id).toBe("arrange");
     expect(stepOf("fixed", steps).id).toBe("requests");
     expect(steps.every((s) => s.places.every((p) => p.href.includes("cohort=c1")))).toBe(true);
+  });
+
+  it("no two steps or tabs open the same page, and the dates and numbers sit in step 1", () => {
+    const steps = opdSteps("c1");
+    expect(duplicateDestinations(steps)).toEqual([]);
+    const labels = steps.flatMap((s) => s.places.map((p) => p.label));
+    expect(new Set(labels).size).toBe(labels.length);
+    expect(stepOf("numbers", steps).id).toBe("list");
+    expect(stepOf("quota", steps).id).toBe("arrange");
+    expect(steps.find((s) => s.id === "arrange")!.places.map((p) => p.id)).not.toContain("numbers");
+    expect(duplicateDestinations([{ id: "list", n: 1, label: "x", places: [{ id: "list", label: "a", href: "/x" }, { id: "numbers", label: "b", href: "/x" }] }])).toEqual(["/x"]);
   });
 
   it("one plain status line each", () => {

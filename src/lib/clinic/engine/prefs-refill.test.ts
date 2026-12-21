@@ -68,10 +68,10 @@ describe("the pop-up rule", () => {
     // No "pick once" any more: a saved-before student whose time was cleared is asked again.
     expect(mustFillOf({ ...full, shift: null, on_list: true, details_locked: true }, null).mustFill).toBe(true);
   });
-  it("asks nobody before the OPD start and end dates are set, and nobody after the last day", () => {
+  it("asks nobody before the OPD start and end dates are set; after the last day an unfilled student is still asked", () => {
     const want = { ...full, shift: null, on_list: true };
     expect(mustFillOf(want, null, { datesSet: false }).mustFill).toBe(false);
-    expect(mustFillOf(want, null, { datesSet: true, locked: true }).mustFill).toBe(false);
+    expect(mustFillOf(want, null, { datesSet: true, locked: true }).mustFill).toBe(true);
     expect(mustFillOf(want, null, { datesSet: true, locked: false }).mustFill).toBe(true);
   });
   it("the typed cohort name ignores case and spacing", () => {

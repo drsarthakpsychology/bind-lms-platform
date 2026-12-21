@@ -4,7 +4,7 @@
  * card, the Today stone and the availability screen appear; the same answers
  * from an older server (no plan, no opdPlan) leave the screens as they were.
  */
-import { screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import * as React from "react";
 
 import type * as W from "@/api/contract";
@@ -84,8 +84,15 @@ describe("against the current server", () => {
   it("availability shows the form and the stretches with their state", async () => {
     serve(false);
     await render(<AvailabilityScreen />);
-    await wf(() => expect(screen.getByTestId("avail-fixed")).toBeTruthy());
-    expect(screen.getByTestId("avail-away-item-range:r1-state").props.children).toBe("Waiting for the admin's OK");
+    // The summary lists the waiting stretch; Change opens the steps, where the calendar lists it with its state.
+    await wf(() => expect(screen.getByTestId("opd-form")).toBeTruthy());
+    if (screen.queryByTestId("opd-form-summary")) {
+      expect(screen.getByText(/Waiting for the admin/)).toBeTruthy();
+      await fireEvent.press(screen.getByTestId("opd-form-change"));
+    }
+    if (screen.queryByTestId("pref-time-morning")) await fireEvent.press(screen.getByTestId("pref-time-morning"));
+    await fireEvent.press(screen.getByTestId("opd-form-next"));
+    await wf(() => expect(screen.getByTestId("opd-form-away-item-range:r1-state").props.children).toBe("Waiting for the admin's OK"));
   });
 });
 
