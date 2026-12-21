@@ -15,7 +15,7 @@ export const GET = appRoute({ auth: "superAdmin" }, async ({ query }): Promise<C
   return opdPrefsSummary(db, await requireCohort(db, idOrNull(query.get("cohort"))));
 });
 
-/** POST { cohortId, confirmName }: delete every student's OPD preferences in the cohort and ask them to fill them again. No Undo. Super Admin only. */
+/** POST { cohortId, confirmName }: delete every student's OPD preferences (and the days away students on the list set) and ask them to fill them again. Undo for 5 minutes (prefs-clear/undo). Super Admin only. */
 export const POST = appRoute({ auth: "superAdmin", sandbox: true }, async ({ user, body, limitWrite }): Promise<ClinicOpdPrefsClearResult> => {
   const b = await body(prefsClearSchema, 2 * 1024);
   await limitWrite(`app:clinic-prefs-clear:${user.profile.id}`, 5);

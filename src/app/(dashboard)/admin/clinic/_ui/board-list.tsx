@@ -4,16 +4,18 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import type { ClinicOpdListBody, ClinicOpdListResult, ClinicOpdPrefsClearBody, ClinicOpdPrefsClearResult, ClinicOpdPrefsSummary } from "@/lib/app-api/contract";
+import { dayShort } from "@/components/clinic/format";
+import type { ClinicOpdListBody, ClinicOpdListResult, ClinicOpdPrefsClearBody, ClinicOpdPrefsClearResult, ClinicOpdPrefsSummary, ClinicOpdPrefsUndoBody, ClinicOpdPrefsUndoResult, ClinicOpdRules, ClinicOpdRulesBody } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
 import { Block, Field, btn, control } from "../../_v2/kit";
 import { failText, type ActionRes } from "./board-actions";
-import { CLEAR_WORDS, listResultLine, nameMatches, parseEmails, prefsSummaryLine } from "./opd-list-logic";
+import { CLEAR_WORDS, DATES_WORDS, datesLine, datesMissing, listResultLine, lockLine, nameMatches, parseEmails, prefsSummaryLine } from "./opd-list-logic";
 
 /**
  * The OPD list and preferences, Super Admin only: paste emails to put students
  * on the OPD list (only they are asked to fill OPD preferences), the counts,
- * and "clear and ask again" for the whole cohort (typed name, no Undo).
+ * the OPD dates (students are asked only once both are set), and "clear and
+ * ask again" for the whole cohort (typed name, Undo for 5 minutes).
  * Ticking one student off or on, and clearing or setting one student's
  * preferences, is on the student's panel.
  */
@@ -22,10 +24,18 @@ export type ListActions = {
   setList: (body: ClinicOpdListBody) => Promise<ActionRes<ClinicOpdListResult>>;
   /** Optional: before the planner is set up only the list is shown. */
   clearAll?: (body: ClinicOpdPrefsClearBody) => Promise<ActionRes<ClinicOpdPrefsClearResult>>;
+  /** Within 5 minutes of a clear: everything back, nobody told. */
+  undoClear?: (body: ClinicOpdPrefsUndoBody) => Promise<ActionRes<ClinicOpdPrefsUndoResult>>;
+  /** The OPD start and end dates (the planner rules' save). */
+  saveDates?: (body: ClinicOpdRulesBody) => Promise<ActionRes<ClinicOpdRules>>;
 };
 
-export function OpdListPanel({ cohortId, cohortName, summary, actions }: { cohortId: string; cohortName: string; summary: Pick<ClinicOpdPrefsSummary, "onList" | "filled" | "waiting" | "students"> | null; actions: ListActions }) {
+type Summary = Pick<ClinicOpdPrefsSummary, "onList" | "filled" | "waiting" | "students"> & Partial<Pick<ClinicOpdPrefsSummary, "startDate" | "endDate" | "lockOn">>;
+
+export function OpdListPanel({ cohortId, cohortName, summary, actions }: { cohortId: string; cohortName: string; summary: Summary | null; actions: ListActions }) {
   return (
+    <>
+    {actions.saveDates && summary && "startDate" in summary ? <OpdDates cohortId={cohortId} summary={summary} save={actions.saveDates} /> : null}
     <Block title="OPD list">
       {summary ? (
         <p className="type-small type-num" data-testid="opd-list-summary">
@@ -33,7 +43,62 @@ export function OpdListPanel({ cohortId, cohortName, summary, actions }: { cohor
         </p>
       ) : null}
       <PasteList cohortId={cohortId} save={actions.setList} />
-      {actions.clearAll && summary ? <ClearAll cohortId={cohortId} cohortName={cohortName} students={summary.students} clear={actions.clearAll} /> : null}
+      {actions.clearAll && summary ? <ClearAll cohortId={cohortId} cohortName={cohortName} students={summary.students} clear={actions.clearAll} undo={actions.undoClear} /> : null}
+    </Block>
+    </>
+  );
+}
+
+/** Step 1: the OPD start and end dates. Until both are set nobody is asked; the line says so with the fields right under it. */
+export function OpdDates({ cohortId, summary, save }: { cohortId: string; summary: Summary; save: NonNullable<ListActions["saveDates"]> }) {
+  const router = useRouter();
+  const [start, setStart] = React.useState(summary.startDate ?? "");
+  const [end, setEnd] = React.useState(summary.endDate ?? "");
+  const [busy, setBusy] = React.useState(false);
+  const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
+  const missing = datesMissing(summary);
+  const bad = Boolean(start && end && end < start);
+  async function send() {
+    if (!start || !end) return setMsg({ ok: false, text: "Pick both dates." });
+    if (bad) return setMsg({ ok: false, text: "The end date must be on or after the start date." });
+    setBusy(true);
+    setMsg(null);
+    const r = await save({ cohortId, startDate: start, endDate: end });
+    setBusy(false);
+    if (!r.ok) return setMsg({ ok: false, text: failText(r) });
+    setMsg({ ok: true, text: missing ? DATES_WORDS.saved : "Saved." });
+    router.refresh();
+  }
+  const set = datesLine(summary, dayShort);
+  const lock = lockLine(summary.lockOn, dayShort);
+  return (
+    <Block title={DATES_WORDS.title}>
+      {missing ? (
+        <p className="type-small font-semibold text-status-alert-fg" data-testid="opd-dates-missing">
+          {DATES_WORDS.missing}
+        </p>
+      ) : set ? (
+        <p className="type-small type-num" data-testid="opd-dates-line">
+          {set}
+          {lock ? ` ${lock}` : ""}
+        </p>
+      ) : null}
+      <div className="flex min-w-0 flex-wrap items-end gap-3">
+        <Field label={DATES_WORDS.start} className="w-48">
+          <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className={control} data-testid="opd-dates-start" />
+        </Field>
+        <Field label={DATES_WORDS.end} className="w-48">
+          <input type="date" value={end} min={start || undefined} onChange={(e) => setEnd(e.target.value)} className={control} data-testid="opd-dates-end" />
+        </Field>
+        <button type="button" className={btn.ink} disabled={busy || !start || !end || bad} onClick={() => void send()} data-testid="opd-dates-save">
+          {busy ? "Saving" : missing ? DATES_WORDS.set : "Save"}
+        </button>
+      </div>
+      {msg ? (
+        <p role={msg.ok ? "status" : "alert"} className={cn("type-small", msg.ok ? "text-foreground" : "text-status-alert-fg")} data-testid="opd-dates-result">
+          {msg.text}
+        </p>
+      ) : null}
     </Block>
   );
 }
@@ -77,9 +142,26 @@ function PasteList({ cohortId, save }: { cohortId: string; save: ListActions["se
   );
 }
 
-function ClearAll({ cohortId, cohortName, students, clear }: { cohortId: string; cohortName: string; students: number; clear: NonNullable<ListActions["clearAll"]> }) {
+function ClearAll({ cohortId, cohortName, students, clear, undo }: { cohortId: string; cohortName: string; students: number; clear: NonNullable<ListActions["clearAll"]>; undo?: ListActions["undoClear"] }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
+  // Undo shows until the server's time is over (5 minutes), then goes by itself.
+  const [undoUntil, setUndoUntil] = React.useState<number | null>(null);
+  React.useEffect(() => {
+    if (undoUntil === null) return;
+    const t = window.setTimeout(() => setUndoUntil(null), Math.max(0, undoUntil - Date.now()));
+    return () => window.clearTimeout(t);
+  }, [undoUntil]);
+  async function back() {
+    if (!undo) return;
+    setBusy(true);
+    const r = await undo({ cohortId });
+    setBusy(false);
+    setUndoUntil(null);
+    if (!r.ok) return void toast.error(failText(r));
+    toast.success(CLEAR_WORDS.undone(r.data.restored));
+    router.refresh();
+  }
   const [typed, setTyped] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
@@ -90,7 +172,8 @@ function ClearAll({ cohortId, cohortName, students, clear }: { cohortId: string;
     const r = await clear({ cohortId, confirmName: typed });
     setBusy(false);
     if (!r.ok) return setErr(failText(r));
-    toast.success(CLEAR_WORDS.done(r.data.cleared, r.data.notified));
+    toast.success(CLEAR_WORDS.done(r.data.cleared));
+    if (r.data.undoUntil) setUndoUntil(Date.parse(r.data.undoUntil));
     setOpen(false);
     setTyped("");
     setErr(null);
@@ -98,7 +181,14 @@ function ClearAll({ cohortId, cohortName, students, clear }: { cohortId: string;
   }
   return (
     <div className="flex min-w-0 flex-col gap-3 border-t border-[var(--ds-hairline)] pt-4">
-      {!open ? (
+      {undoUntil !== null && undo ? (
+        <div className="flex min-w-0 flex-wrap items-center gap-3" data-testid="opd-clear-undo-row">
+          <p className="type-small">Cleared. Students are told after 5 minutes.</p>
+          <button type="button" className={btn.ink} disabled={busy} onClick={() => void back()} data-testid="opd-clear-undo">
+            {busy ? "Undoing" : CLEAR_WORDS.undo}
+          </button>
+        </div>
+      ) : !open ? (
         <div>
           <button type="button" className={btn.danger} onClick={() => setOpen(true)} data-testid="opd-clear-open">
             {CLEAR_WORDS.open}

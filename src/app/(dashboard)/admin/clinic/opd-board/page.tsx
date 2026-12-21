@@ -23,6 +23,7 @@ import {
   opdUnlinkPair,
   opdWhy,
   opdClearAllPrefs,
+  opdUndoClearPrefs,
   opdCohorts,
   opdPrefsCount,
   opdSetList,
@@ -36,7 +37,7 @@ import { FilledNotListed, OpdListPanel } from "../_ui/board-list";
 import { prefsSummaryLine } from "../_ui/opd-list-logic";
 import { casesUnsetLine } from "../_ui/opd-logic";
 import { loadQuotas } from "../../../_clinic/bridge";
-import { NOT_SET_UP, NOT_SET_UP_LINE } from "../_ui/board-logic";
+import { DB_MISSING, NOT_SET_UP, NOT_SET_UP_LINE } from "../_ui/board-logic";
 import { BoardSettings } from "../_ui/board-settings";
 import { BoardView } from "../_ui/board-view";
 import { BoardWeek } from "../_ui/board-week";
@@ -76,7 +77,7 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
       <AdminPage title="OPD">
         {board.code === "unavailable" ? (
           <>
-            <NotSetUp />
+            <NotSetUp error={board.error} />
             {first?.ok && first.data.cohortId ? <FirstList cohorts={first.data.cohorts} cohortId={first.data.cohortId} /> : null}
           </>
         ) : board.code === "not_found" ? (
@@ -142,14 +143,14 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
 
 async function WeekPart({ cohortId, week }: { cohortId: string; week: string | null }) {
   const w = await opdWeek(cohortId, week);
-  if (!w.ok) return w.code === "unavailable" ? <NotSetUp /> : <LoadError what="the week" />;
+  if (!w.ok) return w.code === "unavailable" ? <NotSetUp error={w.error} /> : <LoadError what="the week" />;
   return <BoardWeek week={w.data} hrefFor={(monday) => `/admin/clinic/opd-board?cohort=${cohortId}&view=week${monday ? `&week=${monday}` : ""}`} />;
 }
 
 async function EmailsPart({ cohortId, readOnly }: { cohortId: string; readOnly: boolean }) {
   const r = await opdEmails(cohortId);
   if (!r.ok) {
-    if (r.code === "unavailable") return <NotSetUp />;
+    if (r.code === "unavailable") return <NotSetUp error={r.error} />;
     if (r.code === "forbidden") return <Notice>Only the Super Admin, or staff given the settings permission, can see and change reminder emails.</Notice>;
     return <LoadError what="the reminder emails" />;
   }
@@ -159,7 +160,7 @@ async function EmailsPart({ cohortId, readOnly }: { cohortId: string; readOnly: 
 
 async function ListPart({ cohortId, cohortName }: { cohortId: string; cohortName: string }) {
   const sum = await opdPrefsCount(cohortId);
-  return <OpdListPanel cohortId={cohortId} cohortName={sum.ok ? sum.data.cohortName : cohortName} summary={sum.ok ? sum.data : null} actions={{ setList: opdSetList, clearAll: opdClearAllPrefs }} />;
+  return <OpdListPanel cohortId={cohortId} cohortName={sum.ok ? sum.data.cohortName : cohortName} summary={sum.ok ? sum.data : null} actions={{ setList: opdSetList, clearAll: opdClearAllPrefs, undoClear: opdUndoClearPrefs, saveDates: opdSaveRules }} />;
 }
 
 /** Before a cohort has OPD planning: the Super Admin can still paste the OPD list (that sets the cohort up with the planner off). */
@@ -173,11 +174,13 @@ function FirstList({ cohorts, cohortId }: { cohorts: { id: string; name: string 
   );
 }
 
-function NotSetUp() {
+/** "Database update" words only when the database step really is missing; otherwise the server's own plain reason. */
+function NotSetUp({ error }: { error?: string }) {
+  const db = !error || DB_MISSING.test(error);
   return (
-    <div className="flex min-w-0 flex-col gap-1 border-y border-[var(--ds-hairline)] py-6">
-      <p className="type-body font-semibold">{NOT_SET_UP}.</p>
-      <p className="max-w-[60ch] type-small text-muted-foreground">{NOT_SET_UP_LINE}</p>
+    <div className="flex min-w-0 flex-col gap-1 border-y border-[var(--ds-hairline)] py-6" data-testid="opd-not-set-up">
+      <p className="type-body font-semibold">{db ? `${NOT_SET_UP}.` : error}</p>
+      {db ? <p className="max-w-[60ch] type-small text-muted-foreground">{NOT_SET_UP_LINE}</p> : null}
     </div>
   );
 }

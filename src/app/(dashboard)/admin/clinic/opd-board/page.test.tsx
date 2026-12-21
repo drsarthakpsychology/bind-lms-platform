@@ -65,10 +65,17 @@ beforeEach(() => {
 
 describe("OPD planner page", () => {
   it("before the OPD planning update: one calm line, nothing else", async () => {
-    h.board = { ok: false, code: "unavailable", error: "x" };
+    h.board = { ok: false, code: "unavailable", error: "Automatic OPD planning is not switched on yet. It starts once the OPD planning database update is run." };
     render(await OpdBoardPage({ searchParams: Promise.resolve({}) }));
     expect(screen.getByText("OPD planning is not set up yet.")).toBeTruthy();
     expect(screen.queryByText("Students")).toBeNull();
+  });
+
+  it("a cohort with no OPD settings yet is not called a database problem", async () => {
+    h.board = { ok: false, code: "unavailable", error: "OPD is not set up for this cohort yet. Put students on the OPD list in step 1 to start." };
+    render(await OpdBoardPage({ searchParams: Promise.resolve({}) }));
+    expect(screen.getByText("OPD is not set up for this cohort yet. Put students on the OPD list in step 1 to start.")).toBeTruthy();
+    expect(screen.queryByText(/database update/)).toBeNull();
   });
 
   it("opens on the cohort remembered from last time when the address names none", async () => {

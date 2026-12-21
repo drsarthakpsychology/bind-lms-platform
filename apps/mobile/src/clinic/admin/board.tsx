@@ -18,7 +18,7 @@ import { space } from "@/theme";
 import { cohortStore } from "../api";
 import { dateLabel, todayIST } from "../logic";
 import type { OpdPlan } from "../contract";
-import { BOARD_LISTS, boardMeta, LIST_NAME, MODE_NAME, plannerLine, runCounts, runResultLine, seatShort, type Board } from "../plan";
+import { BOARD_LISTS, boardMeta, LIST_NAME, MODE_NAME, offWords, plannerLine, runCounts, runResultLine, seatShort, type Board } from "../plan";
 import { boardCalls, useBoard, useOpdWeek, weekDays } from "../plan-api";
 import { AwayRequests } from "./away";
 import { OpdEmails } from "./emails";
@@ -263,7 +263,7 @@ export function AdminOpdBoardScreen() {
   return (
     <Screen listSlot testID="admin-opd-board" title="OPD board" onRefresh={refresh} refreshing={refreshing}>
       <ClinicLoaded admin q={q} what="the OPD board" skeleton={<ClinicListSkeleton search chips rows={6} />}>
-        {(d) => (d.ready ? <BoardBody b={d} show={typeof params.show === "string" ? params.show : null} /> : <EmptyState title={BOARD_OFF.title} body={BOARD_OFF.body} testID="board-off" />)}
+        {(d) => (d.ready ? <BoardBody b={d} show={typeof params.show === "string" ? params.show : null} /> : <EmptyState {...offWords(d.why, BOARD_OFF)} testID="board-off" />)}
       </ClinicLoaded>
     </Screen>
   );

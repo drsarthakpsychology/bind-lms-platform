@@ -72,7 +72,18 @@ const cq = (extra?: Record<string, string | number | undefined>) => ({ cohort: c
 export type PaperQuery = { state?: W.ClinicOpdPaperFilter | ""; student?: string };
 
 export const boardQo = {
-  board: () => ({ queryKey: ak("opd-board"), queryFn: () => soft<BoardState>(async () => readBoard(await get("/clinic/admin/opd/board", cq())), { ready: false, cohortId: cohortStore.get().id }) }),
+  board: () => ({
+    queryKey: ak("opd-board"),
+    queryFn: async (): Promise<BoardState> => {
+      try {
+        return readBoard(await get("/clinic/admin/opd/board", cq()));
+      } catch (e) {
+        // The server's reason travels along, so "database update" words show only when that is the reason.
+        if (notSetUp(e)) return { ready: false, cohortId: cohortStore.get().id, why: e instanceof ApiFailure && e.status !== 404 ? e.message : undefined };
+        throw e;
+      }
+    },
+  }),
   /** The published days around a week (seats and who is on each), for the week view and the student's days. */
   week: (monday: string) => ({ queryKey: ak("opd-week", monday), queryFn: async () => S.plan(await get("/clinic/admin/opd/plan", cq({ state: "published" }))) }),
   why: (userId: string, date: string, batch: W.ClinicBatch) => ({ queryKey: ak("opd-why", `${userId}:${date}:${batch}`), queryFn: async () => readWhy(await get("/clinic/admin/opd/why", cq({ user: userId, date, batch }))) }),

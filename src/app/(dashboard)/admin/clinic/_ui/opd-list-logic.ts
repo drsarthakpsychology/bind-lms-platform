@@ -31,9 +31,32 @@ export const nameMatches = (typed: string, name: string) => typed.trim().replace
 
 export const CLEAR_WORDS = {
   title: "Clear OPD preferences and ask students to fill them again",
-  open: "Clear OPD preferences",
-  warn: (n: number, cohort: string) => `This deletes how long and which time for all ${n} ${n === 1 ? "student" : "students"} of ${cohort}. Students on the OPD list get a notice and an email to fill them again; others are not told. There is no Undo.`,
+  open: "Clear everyone's preferences",
+  warn: (n: number, cohort: string) => `This deletes morning or evening for all ${n} ${n === 1 ? "student" : "students"} of ${cohort}, and the dates away students on the OPD list set. They see the form again at once. They get a notice and an email after 5 minutes. You can Undo for 5 minutes.`,
   type: (cohort: string) => `Type ${cohort} to confirm`,
   go: "Delete and ask again",
-  done: (n: number, sent: number) => `Cleared for ${n} ${n === 1 ? "student" : "students"}. Notice sent to ${sent}.`,
+  done: (n: number) => `Cleared for ${n} ${n === 1 ? "student" : "students"}. Undo for 5 minutes.`,
+  undo: "Undo",
+  undone: (n: number) => `Undone. Answers back for ${n} ${n === 1 ? "student" : "students"}. Nobody was told.`,
 };
+
+/** Step 1 and OPD home (owner, 21 Dec 2026): students are not asked until both OPD dates are set. */
+export const DATES_WORDS = {
+  title: "OPD dates",
+  missing: "Set the OPD start and end dates first. Students are asked only after that.",
+  set: "Set OPD dates",
+  start: "OPD starts",
+  end: "OPD ends",
+  saved: "Saved. Students on the OPD list are asked now.",
+};
+
+/** "OPD dates: Tue 22 Dec to Sat 27 Mar." or null when either is missing. */
+export function datesLine(s: { startDate?: string | null; endDate?: string | null }, fmt: (d: string) => string): string | null {
+  return s.startDate && s.endDate ? `OPD dates: ${fmt(s.startDate)} to ${fmt(s.endDate)}.` : null;
+}
+
+/** "Students can change until Thu 24 Dec." (null: no last day). */
+export const lockLine = (lockOn: string | null | undefined, fmt: (d: string) => string) => (lockOn ? `Students can change until ${fmt(lockOn)}.` : null);
+
+/** True when the summary says the OPD dates are missing (an older server sends neither: not shown). */
+export const datesMissing = (s: { startDate?: string | null; endDate?: string | null } | null | undefined) => Boolean(s && "startDate" in s && (!s.startDate || !s.endDate));

@@ -6,6 +6,7 @@ import { missingOpdPrefs, opdListInUse, statusFor } from "../opd-store";
 import { checkPlan } from "./check";
 import { planOpd } from "./plan";
 import { mustFillOf, sameName } from "./prefs-refill";
+import { windowOf } from "./opd-window";
 import { daysOf, RULES, sessionsFor, student } from "./testkit";
 import type { EngineInput } from "./types";
 
@@ -64,10 +65,26 @@ describe("the pop-up rule", () => {
     expect(mustFillOf({ ...full, shift: null, on_list: false }, null).mustFill).toBe(false);
     expect(mustFillOf(null, null).mustFill).toBe(false);
     expect(mustFillOf({ ...full, shift: null, on_list: true, status: "on_hold" }, null).mustFill).toBe(false);
-    expect(mustFillOf({ ...full, shift: null, on_list: true, details_locked: true }, null).mustFill).toBe(false);
+    // No "pick once" any more: a saved-before student whose time was cleared is asked again.
+    expect(mustFillOf({ ...full, shift: null, on_list: true, details_locked: true }, null).mustFill).toBe(true);
+  });
+  it("asks nobody before the OPD start and end dates are set, and nobody after the last day", () => {
+    const want = { ...full, shift: null, on_list: true };
+    expect(mustFillOf(want, null, { datesSet: false }).mustFill).toBe(false);
+    expect(mustFillOf(want, null, { datesSet: true, locked: true }).mustFill).toBe(false);
+    expect(mustFillOf(want, null, { datesSet: true, locked: false }).mustFill).toBe(true);
   });
   it("the typed cohort name ignores case and spacing", () => {
     expect(sameName(" cohort  2 ", "Cohort 2")).toBe(true);
     expect(sameName("Cohort 1", "Cohort 2")).toBe(false);
+  });
+});
+
+describe("the OPD dates: one source", () => {
+  it("the settings first; a round's dates (its changed dates first) only while the settings are empty", () => {
+    expect(windowOf({ start_date: "2026-12-22", end_date: "2027-03-27" }, { start_date: "2027-01-01", end_date: "2027-02-01" })).toEqual({ start: "2026-12-22", end: "2027-03-27", source: "settings" });
+    expect(windowOf({ start_date: null, end_date: null }, { start_date: "2026-12-22", end_date: "2027-03-20", params: { endDate: "2027-03-27" } })).toEqual({ start: "2026-12-22", end: "2027-03-27", source: "round" });
+    expect(windowOf({ start_date: null, end_date: null }, null)).toEqual({ start: null, end: null, source: null });
+    expect(windowOf({ start_date: "2026-12-22", end_date: null }, null)).toEqual({ start: "2026-12-22", end: null, source: null });
   });
 });

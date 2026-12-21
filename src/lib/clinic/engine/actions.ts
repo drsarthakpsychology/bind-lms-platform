@@ -23,7 +23,7 @@ import * as ops from "./ops";
 import * as s from "./schemas";
 import { addMyRange, removeMyRange } from "./away-ranges";
 import { myOpdPlan, saveAvailability } from "./students";
-import { clearOpdPrefs, opdPrefsSummary, setOpdList } from "./prefs-refill";
+import { clearOpdPrefs, opdPrefsSummary, setOpdList, undoClearOpdPrefs } from "./prefs-refill";
 import { adminCohort } from "../data";
 import { sendNotifications } from "@/lib/notify/send";
 
@@ -70,9 +70,15 @@ export async function opdSetList(body: unknown) {
 export async function opdPrefsCount(cohortId: unknown) {
   return run("super", () => opdPrefsSummary(clinicDb(), id(cohortId)));
 }
-/** Super Admin: delete every student's OPD preferences in the cohort and ask them to fill them again. No Undo. */
+/** Super Admin: delete every student's OPD preferences (and days away of students on the list) and ask them to fill them again. Undo for 5 minutes. */
 export async function opdClearAllPrefs(body: unknown) {
   const r = await run("super", (p) => clearOpdPrefs(clinicDb(), parse(s.prefsClearSchema, body), { notify: sendNotifications, actor: { id: p.id, email: p.email ?? null } }, Date.now()), "opd-run");
+  if (r.ok) revalidatePath("/admin/clinic/opd-board");
+  return r;
+}
+/** Super Admin: within 5 minutes, put everything a clear took back. Nobody is told. */
+export async function opdUndoClearPrefs(body: unknown) {
+  const r = await run("super", (p) => undoClearOpdPrefs(clinicDb(), parse(s.prefsUndoSchema, body).cohortId, { id: p.id, email: p.email ?? null }, Date.now()), "opd-run");
   if (r.ok) revalidatePath("/admin/clinic/opd-board");
   return r;
 }

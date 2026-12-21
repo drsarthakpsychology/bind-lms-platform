@@ -45,7 +45,7 @@ describe("My OPD card", () => {
 
   it("each status has one plain line", () => {
     expect(statusLine("not_started", { startDate: "2027-01-18", required: 7 })).toBe("Your OPD starts on Monday 18 Jan. Your days will show here before then.");
-    expect(statusLine("waiting", { startDate: null, required: 7 })).toMatch(/as soon as there is room/);
+    expect(statusLine("waiting", { startDate: null, required: 7 })).toBe("Your OPD days show here once the schedule is published.");
     expect(statusLine("finished", { startDate: null, required: 7 })).toBe("You have finished all 7 cases. No more OPD days are needed.");
     expect(statusLine("on_hold", { startDate: null, required: 7 })).toBe("Your OPD is on hold. The admin will let you know.");
     expect(statusLine("scheduled", { startDate: null, required: 7 })).toBeNull();
@@ -101,8 +101,9 @@ describe("availability form", () => {
   it("the first time: only morning or evening is needed before saving; the length is never asked", async () => {
     const save = vi.fn(async () => ({ ok: true as const, data: null }));
     render(<AvailabilityForm a={{ ...plan().availability, shift: null, durationKey: null, canEditDetails: true }} save={save} />);
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
-    expect(screen.getByRole("alert").textContent).toBe("Choose morning or evening.");
+    // Save stays off and says what is missing.
+    expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByTestId("avail-gaps").textContent).toBe("Choose morning or evening.");
     expect(screen.queryByText(/internship/i)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Either" }));
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
@@ -299,8 +300,10 @@ describe("days away on one calendar: single days and stretches", () => {
     expect(day(/^2 Feb/)).toBeTruthy();
     expect(stretchText({ from: "2027-01-04", to: "2027-02-10", days: 38 })).toBe("Mon 4 Jan to Wed 10 Feb (38 days)");
     unmount();
-    render(<AvailabilityForm a={{ ...plan().availability, canEdit: false, locked: true }} save={vi.fn()} />);
-    expect(screen.getByText("Choices are locked. Ask the admin to change.")).toBeTruthy();
+    render(<AvailabilityForm a={{ ...plan().availability, canEdit: false, canEditDetails: false, locked: true }} save={vi.fn()} />);
+    // After the last day: the answers read only, and ask the admin.
+    expect(screen.getByTestId("avail-locked")).toBeTruthy();
+    expect(screen.getByText("Ask the admin to change it.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
   });
 });

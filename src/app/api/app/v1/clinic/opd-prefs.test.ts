@@ -32,6 +32,11 @@ import { instant } from "@/lib/clinic/time";
 import { GET as checkGet } from "./opd/prefs-check/route";
 import { GET as summaryGet, POST as clearPost } from "./admin/opd/prefs-clear/route";
 import { POST as listPost } from "./admin/opd/list/route";
+import { POST as undoPost } from "./admin/opd/prefs-clear/undo/route";
+import { PATCH as rulesPatch } from "./admin/opd/engine/route";
+import { GET as opdGet } from "./opd/route";
+import { sendHeldRefillNotices } from "@/lib/clinic/engine/prefs-refill";
+import { sendNotifications } from "@/lib/notify/send";
 import { PATCH as studentPatch } from "./admin/opd/students/[userId]/route";
 import { GET as boardGet } from "./admin/opd/board/route";
 import { PUT as availability } from "./opd/availability/route";
@@ -76,6 +81,10 @@ type Fn = (r: Request, c: never) => Promise<Response>;
 const get = (fn: Fn, path: string, t: string) => fn(appReq(path, { token: t }), noParams as never).then(read);
 const send = (fn: Fn, path: string, t: string, body: unknown, method = "POST", p?: Record<string, string>) => fn(appReq(path, { token: t, body, method }), (p ? params(p) : noParams) as never).then(read);
 const me = () => tables().clinic_opd_students!.find((r) => r.user_id === STUDENT_ID)!;
+const notify = sendNotifications as never;
+const check = async () => (await get(checkGet, "/api/app/v1/clinic/opd/prefs-check", T.student)).data as { mustFill: boolean };
+const myAvailability = async () => ((await get(opdGet, "/api/app/v1/clinic/opd", T.student)).data as { plan: { availability: Record<string, unknown> } }).plan.availability;
+const settings = () => tables().clinic_opd_settings![0]!;
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -137,18 +146,43 @@ describe("Clear OPD preferences for the cohort", () => {
     tables().clinic_opd_students!.find((x) => x.user_id === sid(1))!.on_list = false;
     const r = await send(clearPost, "/api/app/v1/clinic/admin/opd/prefs-clear", T.admin, { cohortId: COHORT, confirmName: "Cohort 2" });
     expect(r.status).toBe(200);
-    expect(r.data).toMatchObject({ cleared: 3, notified: 2 });
+    expect(r.data).toMatchObject({ cleared: 3, notified: 0 });
+    // The notice waits for the 5 minutes of Undo, then goes to students on the list only.
+    expect(sent).toEqual([]);
+    vi.setSystemTime(NOW + 6 * 60_000);
+    expect(await sendHeldRefillNotices(G.db as never, notify, NOW + 6 * 60_000)).toEqual({ clears: 1, sent: 2 });
+    expect(sent[0]!.userIds.sort()).toEqual([STUDENT_ID, sid(2)].sort());
+    // Once only.
+    expect(await sendHeldRefillNotices(G.db as never, notify, NOW + 20 * 60_000)).toEqual({ clears: 0, sent: 0 });
   });
-  it("deletes only the preference answers, keeps every other table, tells each student, marks a re-plan and an audit row", async () => {
-    const keep = { clinic_opd_assignments: [{ id: "a1", cohort_id: COHORT, user_id: sid(1), date: "2026-12-20", batch: "morning", state: "published" }], clinic_case_logs: [{ assignment_id: "a1", user_id: sid(1), cases: 2, absent: false }], clinic_opd_away: [{ cohort_id: COHORT, user_id: sid(1), date: "2026-12-22", kind: "away" }] };
+  it("deletes the answers and the students' own days away (single and stretches), keeps admin entries and every other table, marks a re-plan and an audit row", async () => {
+    const keep = {
+      clinic_opd_assignments: [{ id: "a1", cohort_id: COHORT, user_id: sid(1), date: "2026-12-20", batch: "morning", state: "published" }],
+      clinic_case_logs: [{ assignment_id: "a1", user_id: sid(1), cases: 2, absent: false }],
+      clinic_opd_away: [
+        { cohort_id: COHORT, user_id: sid(1), date: "2026-12-22", kind: "away", created_by: sid(1) },
+        { cohort_id: COHORT, user_id: sid(1), date: "2026-12-23", kind: "away", created_by: ADMIN_ID },
+        { cohort_id: COHORT, user_id: sid(1), date: "2026-12-24", kind: "blocked", created_by: ADMIN_ID },
+      ],
+      clinic_opd_away_ranges: [
+        { id: "r1", cohort_id: COHORT, user_id: sid(1), from_date: "2027-01-04", to_date: "2027-01-09", status: "approved", created_by: sid(1) },
+        { id: "r2", cohort_id: COHORT, user_id: sid(1), from_date: "2027-02-01", to_date: "2027-02-06", status: "approved", created_by: ADMIN_ID },
+      ],
+    };
     seed({ extra: keep });
-    const before = JSON.stringify([tables().clinic_opd_assignments, tables().clinic_case_logs, tables().clinic_opd_away, tables().clinic_attendance, tables().clinic_case_records]);
+    const before = JSON.stringify([tables().clinic_opd_assignments, tables().clinic_case_logs, tables().clinic_attendance, tables().clinic_case_records]);
     const r = await send(clearPost, "/api/app/v1/clinic/admin/opd/prefs-clear", T.admin, { cohortId: COHORT, confirmName: " cohort  2 " });
     expect(r.status).toBe(200);
-    expect(r.data).toMatchObject({ cleared: 3, notified: 3, summary: { onList: 3, filled: 0, waiting: 3 } });
+    expect(r.data).toMatchObject({ cleared: 3, notified: 0, awayCleared: 2, summary: { onList: 3, filled: 0, waiting: 3 } });
+    expect(Date.parse(r.data.undoUntil)).toBe(NOW + 5 * 60_000);
     for (const s of tables().clinic_opd_students!) expect(s).toMatchObject({ duration_key: null, duration_weeks: null, shift: null, details_locked: false, status: "active", on_list: true });
     expect(tables().clinic_opd_prefs).toEqual([]);
-    expect(JSON.stringify([tables().clinic_opd_assignments, tables().clinic_case_logs, tables().clinic_opd_away, tables().clinic_attendance, tables().clinic_case_records])).toBe(before);
+    expect(tables().clinic_opd_away!.map((a) => a.date).sort()).toEqual(["2026-12-23", "2026-12-24"]);
+    expect(tables().clinic_opd_away_ranges!.map((x) => [x.id, x.status])).toEqual([["r1", "removed"], ["r2", "approved"]]);
+    expect(JSON.stringify([tables().clinic_opd_assignments, tables().clinic_case_logs, tables().clinic_attendance, tables().clinic_case_records])).toBe(before);
+    expect(sent).toEqual([]);
+    vi.setSystemTime(NOW + 6 * 60_000);
+    await sendHeldRefillNotices(G.db as never, notify, NOW + 6 * 60_000);
     expect(sent[0]).toMatchObject({ title: "Fill your OPD preferences again", alsoEmail: true });
     expect(tables().clinic_opd_settings![0]!.dirty_reasons).toContain("availability");
     expect(tables().admin_audit_log!.some((a) => a.action === "clinic.opd.prefs_cleared")).toBe(true);
@@ -194,5 +228,110 @@ describe("OPD list", () => {
   it("a View Admin cannot clear one student or change the list through the student panel", async () => {
     const r = await send(studentPatch, `/api/app/v1/clinic/admin/opd/students/${sid(1)}`, T.view, { cohortId: COHORT, clearPrefs: true }, "PATCH", { userId: sid(1) });
     expect(r.status).toBe(403);
+  });
+});
+
+describe("Clear everyone: Undo within 5 minutes", () => {
+  it("Undo puts every answer, day away and stretch back; the students are never told", async () => {
+    seed({ extra: { clinic_opd_away: [{ cohort_id: COHORT, user_id: sid(1), date: "2026-12-22", kind: "away", created_by: sid(1), reason: null }], clinic_opd_away_ranges: [{ id: "r1", cohort_id: COHORT, user_id: sid(1), from_date: "2027-01-04", to_date: "2027-01-09", status: "approved", created_by: sid(1) }] } });
+    const was = tables().clinic_opd_students!.find((x) => x.user_id === sid(1))!.shift;
+    expect((await send(clearPost, "/api/app/v1/clinic/admin/opd/prefs-clear", T.admin, { cohortId: COHORT, confirmName: "Cohort 2" })).status).toBe(200);
+    expect(tables().clinic_opd_away).toEqual([]);
+    vi.setSystemTime(NOW + 4 * 60_000);
+    // A View Admin or a student cannot press Undo.
+    expect((await send(undoPost, "/api/app/v1/clinic/admin/opd/prefs-clear/undo", T.view, { cohortId: COHORT })).status).toBe(403);
+    const u = await send(undoPost, "/api/app/v1/clinic/admin/opd/prefs-clear/undo", T.admin, { cohortId: COHORT });
+    expect(u.status).toBe(200);
+    expect(u.data).toMatchObject({ restored: 3, summary: { filled: 2, waiting: 1 } });
+    expect(tables().clinic_opd_students!.find((x) => x.user_id === sid(1))!.shift).toBe(was);
+    expect(tables().clinic_opd_prefs!.some((p) => p.user_id === sid(1))).toBe(true);
+    expect(tables().clinic_opd_away!.map((a) => a.date)).toEqual(["2026-12-22"]);
+    expect(tables().clinic_opd_away_ranges![0]!.status).toBe("approved");
+    // Undo twice: nothing to undo. The held notice is never sent.
+    expect((await send(undoPost, "/api/app/v1/clinic/admin/opd/prefs-clear/undo", T.admin, { cohortId: COHORT })).status).toBe(409);
+    expect(await sendHeldRefillNotices(G.db as never, notify, NOW + 30 * 60_000)).toEqual({ clears: 0, sent: 0 });
+    expect(sent).toEqual([]);
+  });
+  it("after 5 minutes Undo is refused in plain words", async () => {
+    await send(clearPost, "/api/app/v1/clinic/admin/opd/prefs-clear", T.admin, { cohortId: COHORT, confirmName: "Cohort 2" });
+    vi.setSystemTime(NOW + 6 * 60_000);
+    const u = await send(undoPost, "/api/app/v1/clinic/admin/opd/prefs-clear/undo", T.admin, { cohortId: COHORT });
+    expect(u.status).toBe(409);
+    expect(u.error?.message).toBe("Too late to undo. The 5 minutes are over.");
+  });
+});
+
+describe("End to end: the student's OPD form and the admin's dates", () => {
+  it("student path: no dates, no pop-up; dates set, must fill; fill and Save, pop-up gone; change until the last day; after it read only", async () => {
+    // On the list, nothing filled, but the OPD dates are not set yet (and no round): nobody is asked.
+    Object.assign(settings(), { start_date: null, end_date: null, choices_lock_on: null });
+    expect(await check()).toMatchObject({ mustFill: false });
+    expect(await myAvailability()).toMatchObject({ datesSet: false, openDates: [] });
+    // The admin sets the dates (step 1): one source, the settings.
+    const d = await send(rulesPatch, "/api/app/v1/clinic/admin/opd/engine", T.admin, { cohortId: COHORT, startDate: "2026-12-21", endDate: "2027-01-30" }, "PATCH");
+    expect(d.status).toBe(200);
+    expect(d.data).toMatchObject({ startDate: "2026-12-21", endDate: "2027-01-30" });
+    expect(await check()).toMatchObject({ mustFill: true, missing: ["shift"] });
+    const a = await myAvailability();
+    expect(a).toMatchObject({ datesSet: true, canEdit: true, canEditDetails: true });
+    expect((a.openDates as string[])[0]).toBe("2026-12-21");
+    expect((a.openDates as string[]).at(-1)).toBe("2027-01-30");
+    // Fill: dates on the calendar and morning, then Save. The pop-up is gone.
+    const s1 = await send(availability, "/api/app/v1/clinic/opd/availability", T.student, { shift: "morning", away: ["2026-12-22", "2026-12-28"] }, "PUT");
+    expect(s1.status).toBe(200);
+    expect(await check()).toMatchObject({ mustFill: false });
+    // Changeable again (no pick once).
+    const s2 = await send(availability, "/api/app/v1/clinic/opd/availability", T.student, { shift: "evening", away: ["2026-12-22"] }, "PUT");
+    expect(s2.status).toBe(200);
+    expect(me()).toMatchObject({ shift: "evening", details_locked: false });
+    // The admin's last day: today is refused, tomorrow works.
+    const early = await send(rulesPatch, "/api/app/v1/clinic/admin/opd/engine", T.admin, { cohortId: COHORT, choicesLockOn: TODAY }, "PATCH");
+    expect(early.status).toBe(400);
+    expect(early.error?.message).toBe("Pick tomorrow or a later day. Students need time to fill the form.");
+    expect((await send(rulesPatch, "/api/app/v1/clinic/admin/opd/engine", T.admin, { cohortId: COHORT, choicesLockOn: "2026-12-15" }, "PATCH")).status).toBe(200);
+    // On the last day itself the student can still change.
+    vi.setSystemTime(instant("2026-12-15", "20:00"));
+    expect((await send(availability, "/api/app/v1/clinic/opd/availability", T.student, { shift: "morning" }, "PUT")).status).toBe(200);
+    // The day after: read only, and the server refuses a change.
+    vi.setSystemTime(instant("2026-12-16", "09:00"));
+    expect(await myAvailability()).toMatchObject({ locked: true, canEdit: false, canEditDetails: false, shift: "morning" });
+    const late = await send(availability, "/api/app/v1/clinic/opd/availability", T.student, { shift: "evening" }, "PUT");
+    expect(late.status).toBe(409);
+    expect(late.error?.message).toBe("Choices are locked. Ask the admin to change.");
+    // Cleared after the last day: no pop-up the student could not save.
+    me().shift = null;
+    tables().clinic_opd_prefs = tables().clinic_opd_prefs!.filter((p) => p.user_id !== STUDENT_ID);
+    expect(await check()).toMatchObject({ mustFill: false });
+  });
+  it("a cohort whose dates sit only on a round (as Cohort 2 did) still shows the calendar; opening a round writes the settings", async () => {
+    Object.assign(settings(), { start_date: null, end_date: null });
+    tables().clinic_opd_rounds = [{ id: "rd1", cohort_id: COHORT, status: "closed", start_date: "2026-12-22", end_date: "2027-01-16", params: {}, created_at: "2026-12-13T00:00:00Z" }];
+    expect(await check()).toMatchObject({ mustFill: true });
+    const a = await myAvailability();
+    expect(a).toMatchObject({ datesSet: true });
+    expect((a.openDates as string[])[0]).toBe("2026-12-22");
+    // Saving dates in step 1 also moves the round still being prepared, so Make uses the same dates.
+    await send(rulesPatch, "/api/app/v1/clinic/admin/opd/engine", T.admin, { cohortId: COHORT, startDate: "2026-12-28", endDate: "2027-02-27" }, "PATCH");
+    expect(tables().clinic_opd_rounds![0]).toMatchObject({ start_date: "2026-12-28", end_date: "2027-02-27" });
+    expect(settings()).toMatchObject({ start_date: "2026-12-28", end_date: "2027-02-27" });
+  });
+  it("the admin's dates must make sense", async () => {
+    const bad = await send(rulesPatch, "/api/app/v1/clinic/admin/opd/engine", T.admin, { cohortId: COHORT, startDate: "2027-01-10", endDate: "2027-01-01" }, "PATCH");
+    expect(bad.status).toBe(400);
+    expect(bad.error?.message).toBe("The end date must be on or after the start date.");
+  });
+  it("admin path: clear everyone brings the pop-up back; Undo takes it away again", async () => {
+    await send(availability, "/api/app/v1/clinic/opd/availability", T.student, { shift: "morning", away: [] }, "PUT");
+    expect(await check()).toMatchObject({ mustFill: false });
+    await send(clearPost, "/api/app/v1/clinic/admin/opd/prefs-clear", T.admin, { cohortId: COHORT, confirmName: "Cohort 2" });
+    expect(await check()).toMatchObject({ mustFill: true });
+    await send(undoPost, "/api/app/v1/clinic/admin/opd/prefs-clear/undo", T.admin, { cohortId: COHORT });
+    expect(await check()).toMatchObject({ mustFill: false });
+    expect(me()).toMatchObject({ shift: "morning" });
+  });
+  it("the admin's step 1 summary carries the dates and the last day", async () => {
+    settings().choices_lock_on = "2026-12-20";
+    const r = await get(summaryGet, `/api/app/v1/clinic/admin/opd/prefs-clear?cohort=${COHORT}`, T.admin);
+    expect(r.data).toMatchObject({ startDate: "2026-12-01", endDate: "2027-02-27", lockOn: "2026-12-20" });
   });
 });

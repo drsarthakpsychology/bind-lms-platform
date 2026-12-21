@@ -42,6 +42,15 @@ const TRIGGERS = ["weekly", "manual", "finish", "missed", "dirty", "fill"] as co
 const RUN_STATUSES = ["running", "applied", "proposed", "noop", "refused", "failed", "discarded", "stale"] as const;
 
 /** The OPD planning update is not in the database yet (503), or the server is older (404). */
+/** The planner is off (the server's guard.ts ENGINE_OFF_LINE). */
+export const ENGINE_OFF_LINE = "Automatic planning is off. You make the schedule in step 4.";
+
+/** The words for "not set up": the database update only when that is really the reason (the server says so), else the server's own reason. */
+export function offWords(why: string | undefined, fallback: { title: string; body: string }): { title: string; body: string } {
+  if (!why || /database update/i.test(why)) return fallback;
+  return { title: "OPD is not set up for this cohort yet", body: why };
+}
+
 export function notSetUp(e: unknown): boolean {
   return e instanceof ApiFailure && (e.code === "unavailable" || e.status === 503 || e.code === "not_found" || e.status === 404);
 }
@@ -230,7 +239,7 @@ export const PLAN_WORDS = {
       case "not_started":
         return p.startDate ? `Your OPD starts on ${dateLabel(p.startDate)}. Your days will show here before then.` : "Your OPD has not started yet. Your days will show here before then.";
       case "waiting":
-        return "You are on the list. Your OPD days will show here as soon as there is room.";
+        return "Your OPD days show here once the schedule is published.";
       case "finished":
         return p.cases.required ? `You have finished all ${p.cases.required} cases. No more OPD days are needed.` : "You have finished your cases. No more OPD days are needed.";
       case "on_hold":
@@ -392,7 +401,7 @@ export function readEmailReminders(v: unknown): W.ClinicOpdEmailReminders & { te
 }
 
 export type Board = W.ClinicOpdBoard & { ready: true };
-export type BoardState = Board | { ready: false; cohortId: string | null };
+export type BoardState = Board | { ready: false; cohortId: string | null; why?: string };
 
 export function readBoard(v: unknown): Board {
   const r = obj(v);
@@ -516,7 +525,8 @@ export function whenLine(iso: string, today: string): string {
 
 /** The planner strip: "Automatic planning: On · Last planned 6:10 pm". */
 export function plannerLine(b: Pick<W.ClinicOpdBoard, "rules" | "lastRun">, today: string): string {
-  const mode = `Automatic planning: ${MODE_NAME[b.rules.mode]}`;
+  // Off is a calm fact, never "not switched on": the admin makes the schedule in step 4 (owner, 21 Dec 2026).
+  const mode = b.rules.mode === "off" ? ENGINE_OFF_LINE : `Automatic planning: ${MODE_NAME[b.rules.mode]}`;
   const last = b.lastRun?.finishedAt ?? b.lastRun?.startedAt;
   return last ? `${mode} · Last planned ${whenLine(last, today)}` : mode;
 }

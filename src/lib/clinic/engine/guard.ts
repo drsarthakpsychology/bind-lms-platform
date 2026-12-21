@@ -20,6 +20,11 @@ export const ENGINE_MODE = "This cohort is planned automatically. Open OPD to ch
 /** New OPD screens and writes before the database update. */
 export const OPD_NOT_READY = "Automatic OPD planning is not switched on yet. It starts once the OPD planning database update is run.";
 
+/** The cohort has no OPD settings yet, though the database is ready: not a database problem (owner, 21 Dec 2026). */
+export const OPD_NO_SETTINGS = "OPD is not set up for this cohort yet. Put students on the OPD list in step 1 to start.";
+/** The planner is off: a calm fact, never "not switched on" (the admin makes the schedule by hand). */
+export const ENGINE_OFF_LINE = "Automatic planning is off. You make the schedule in step 4.";
+
 type DbError = { code?: string; message?: string } | null | undefined;
 type Res<T> = { data: T | null; error: DbError };
 
@@ -143,4 +148,22 @@ export const completedText = (name: string | null) => `${name?.trim() || "This b
 export async function refuseCompleted(db: Db, cohortId: string): Promise<void> {
   const c = await cohortCompleted(db, cohortId);
   if (c.completed) throw new ApiFail("conflict", completedText(c.name));
+}
+
+/**
+ * Why a cohort has no OPD settings: the database step is really missing
+ * (OPD_NOT_READY, the only time "database update" words show), or this
+ * cohort simply has no row yet (OPD_NO_SETTINGS). Both answer 503 as before.
+ */
+export async function notReadyFail(db: Db, cohortId: string): Promise<ApiFail> {
+  try {
+    const r = (await db.from("clinic_opd_settings").select("*").eq("cohort_id", cohortId).maybeSingle()) as { data: Record<string, unknown> | null; error: DbError };
+    if (r.error && opdStepMissing(r.error)) return new ApiFail("unavailable", OPD_NOT_READY);
+    if (r.error) return new ApiFail("unavailable", OPD_NO_SETTINGS);
+    // A row without the planner's columns: the update is not in yet.
+    if (r.data && typeof r.data.engine_mode !== "string") return new ApiFail("unavailable", OPD_NOT_READY);
+    return new ApiFail("unavailable", OPD_NO_SETTINGS);
+  } catch {
+    return new ApiFail("unavailable", OPD_NOT_READY);
+  }
 }

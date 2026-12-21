@@ -57,7 +57,7 @@ describe("board readers and words", () => {
     const run = readRun({ id: "r", status: "proposed", counts: { added: 2, moved: 1 } })!;
     expect(runResultLine(run)).toBe("Ready to review: 2 added, 1 moved.");
     expect(runResultLine({ ...run, status: "refused" })).not.toMatch(DASH);
-    expect(plannerLine({ rules: readBoard({}).rules, lastRun: null }, "2026-12-20")).toBe("Automatic planning: Off");
+    expect(plannerLine({ rules: readBoard({}).rules, lastRun: null }, "2026-12-20")).toBe("Automatic planning is off. You make the schedule in step 4.");
   });
   it("reads why a day change was refused", () => {
     const e = new ApiFailure("conflict", "This session is full.", 409, { status: "over_seats", sessions: [{ date: "2026-12-22", batch: "morning", used: 6, seats: 6 }] });

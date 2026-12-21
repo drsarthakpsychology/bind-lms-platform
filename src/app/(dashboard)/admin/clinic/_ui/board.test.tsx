@@ -131,7 +131,7 @@ describe("planner words and rules", () => {
     expect(plannerLine({ rules: RULES, lastRun: { id: "r", trigger: "weekly", status: "applied", startedAt: "", finishedAt: "2026-12-20T12:40:00Z", counts: { added: 1, moved: 0, removed: 0, students: 1 }, violations: [], error: null, by: null }, dirty: null }, "2026-12-20")).toBe(
       "Planner: Show me first. Last planned 6:10 pm. Plans by itself every Sunday at 6 pm.",
     );
-    expect(plannerLine({ rules: { ...RULES, mode: "off" }, lastRun: null, dirty: { since: "", reasons: [] } }, "2026-12-20")).toBe("Planner: Off.");
+    expect(plannerLine({ rules: { ...RULES, mode: "off" }, lastRun: null, dirty: { since: "", reasons: [] } }, "2026-12-20")).toBe("Automatic planning is off. You make the schedule in step 4.");
   });
 
   it("the week has Monday to Saturday, seats used of seats and who comes", () => {

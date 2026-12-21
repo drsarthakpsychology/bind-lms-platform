@@ -270,3 +270,42 @@ export function leaveItemNote(item: { from: string; span: boolean; words?: strin
   if (span) return n === days ? `${days} ${days === 1 ? "day" : "days"}` : `${days} ${days === 1 ? "day" : "days"}, ${n} sessions`;
   return n > 1 ? `${n} sessions` : null;
 }
+
+/**
+ * The OPD form (owner, 21 Dec 2026), the same on the website and in the app,
+ * all on one page in this order: the dates you cannot come (or "I can come
+ * on all OPD days", one of the two is needed), then morning or evening, then
+ * Save. Save stays off with one plain line saying what is missing.
+ */
+export const FORM_WORDS = {
+  allDays: "I can come on all OPD days",
+  allDaysBusy: "Unmark your dates to tick this.",
+  needAway: "Mark the dates you cannot come, or tick I can come on all OPD days.",
+  needTime: "Choose morning or evening.",
+  time: "Morning or evening?",
+  change: "You can change this until the last day the admin set.",
+  locked: "Ask the admin to change it.",
+  lockedTitle: "Your answers",
+  noAway: "You can come on all OPD days.",
+  notYet: "Your OPD dates are not set yet. This form opens once they are.",
+  problem: "Problem filling this? Tell the admin",
+  problemSubject: "OPD form problem",
+  problemLabel: "What went wrong?",
+  problemSend: "Send to the admin",
+  problemShort: "Write a few words about the problem.",
+  problemSent: "Sent. The admin replies in Doubts.",
+};
+
+/** What still stops Save, as plain lines (empty: Save can go). */
+export function formGaps(f: { marked: number; allDays: boolean; shift: string | null; askAway: boolean; askTime: boolean }): string[] {
+  const out: string[] = [];
+  if (f.askAway && f.marked === 0 && !f.allDays) out.push(FORM_WORDS.needAway);
+  if (f.askTime && !f.shift) out.push(FORM_WORDS.needTime);
+  return out;
+}
+
+/** The tick starts on for a student who saved before with no dates away (they said they can come on all days). */
+export const startAllDays = (saved: boolean, draft: AwayDraft) => saved && draft.days.length === 0 && draft.spans.length === 0;
+
+/** How many marks the draft has (single days and stretches). */
+export const marksIn = (draft: AwayDraft) => draft.days.length + draft.spans.length;

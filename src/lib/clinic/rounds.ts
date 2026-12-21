@@ -848,6 +848,8 @@ export async function openRound(db: Db, body: ClinicRoundOpenBody, actor: string
   });
   if (ins.error?.code === "23505") throw new ApiFail("conflict", "An OPD round is already going for this cohort. Publish or cancel it first.");
   unready(soft(ins, null));
+  // The OPD settings hold the dates too: one source for the student form and every other screen.
+  await followDates(db, cohortId, body.startDate, body.endDate, actor, now);
   const round = await loadRound(db, id);
   // The invite list: the emails given, else the previous round's list carried forward.
   let inviteResult: InviteResult | undefined;
@@ -874,6 +876,16 @@ export async function openRound(db: Db, body: ClinicRoundOpenBody, actor: string
   }
   const out = await roundAdmin(db, cohortId, true, now);
   return { ...out, ...(inviteResult ? { inviteResult } : {}), ...(inviteCopied ? { inviteCopied } : {}) };
+}
+
+/**
+ * The round's dates written to the OPD settings as well (src/lib/clinic/engine/opd-window.ts):
+ * the student form reads the settings, so a round never leaves them empty again.
+ * Quiet on failure: the round itself is saved.
+ */
+async function followDates(db: Db, cohortId: string, start: string, end: string, actor: string, now: number): Promise<void> {
+  const r = await db.from("clinic_opd_settings").upsert({ cohort_id: cohortId, start_date: start, end_date: end, updated_by: actor, updated_at: iso(now) }, { onConflict: "cohort_id" });
+  if (r.error) console.warn("opd dates not copied to settings:", r.error.code, r.error.message);
 }
 
 /** Moves a round from one status to another only if nobody changed it meanwhile. */
@@ -1124,6 +1136,7 @@ export async function makeRound(db: Db, id: string, body: ClinicRoundMakeBody, a
   // A new shuffle loses lead changes made by hand (the confirm said so).
   if (body.reroll || seedOf(r) === null) delete params.handLeads;
   if (params.startDate && params.endDate && params.endDate < params.startDate) throw new ApiFail("bad_request", "The end date must be on or after the start date.", { fields: ["endDate"] });
+  if (body.startDate || body.endDate) await followDates(db, r.cohort_id, params.startDate ?? r.start_date, params.endDate ?? r.end_date, actor, now);
   const fresh = Boolean(body.reroll) || seedOf(r) === null;
   const seed = fresh ? newSeed() : seedOf(r)!;
   const keepMoves = !body.reroll || Boolean(body.keepHandMoves);
