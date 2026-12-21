@@ -426,13 +426,15 @@ describe("OPD rounds: admin", () => {
       fireEvent.press(screen.getByTestId("lead-save"));
     });
     await fireEvent.press(screen.getByText("Make"));
-    await wf(() => expect(screen.getByTestId("make-go")).toBeTruthy());
+    // The planner is on in the mock cohort: Make shows the one box instead of a dead button.
+    await wf(() => expect(screen.getByTestId("make-planner-on")).toBeTruthy());
+    expect(screen.queryByTestId("make-go")).toBeNull();
     // Students per day: morning and evening apart.
     expect(screen.getByTestId("make-seats-morning")).toBeTruthy();
     expect(screen.getByTestId("make-seats-evening")).toBeTruthy();
     expect(screen.getByTestId("seat-change-open")).toBeTruthy();
     await act(async () => {
-      fireEvent.press(screen.getByTestId("make-go"));
+      fireEvent.press(screen.getByTestId("make-planner-off"));
     });
     await wf(() => expect(screen.getByTestId("preview-view")).toBeTruthy());
     expect(post.mock.calls.find((c) => String(c[0]).endsWith("/make"))?.[1]).toMatchObject({ seats: { morning: expect.any(Number), evening: expect.any(Number) } });

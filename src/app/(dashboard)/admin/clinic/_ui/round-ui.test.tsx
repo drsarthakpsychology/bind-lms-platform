@@ -22,7 +22,7 @@ import {
   swapLine,
 } from "./round-logic";
 import { RoundPreview } from "./round-preview";
-import { RoundMake } from "./round-make";
+import { PLANNER_ON_LINE, RoundMake, makeBlockedWhy } from "./round-make";
 import { DayRequestQueue, noReplacementLine } from "./team-schedule";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => undefined, refresh: () => undefined }) }));
@@ -308,6 +308,52 @@ describe("OPD schedule screens", () => {
       fireEvent.click(screen.getByRole("button", { name: "Make schedule" }));
     });
     expect((make.mock.calls as unknown[][])[0]![1]).toMatchObject({ seats: { morning: 7, evening: 4 }, seatChanges: [{ from: "2027-01-11", to: "2027-01-16", morning: 0, evening: null }] });
+  });
+
+  it("planner on: one box, Switch planner off and make saves mode off, then makes", async () => {
+    const order: string[] = [];
+    const make = vi.fn(async () => (order.push("make"), { ok: true as const, data: preview() }));
+    const switchOff = vi.fn(async () => (order.push("off"), { ok: true as const, data: {} }));
+    const a = admin({ round: { ...admin().round!, status: "closed", open: false, leadIds: ["u0", "u100"] } });
+    render(<RoundMake data={a} make={make} canWrite previewHref="/p" plannerOn switchOff={switchOff} />);
+    expect(screen.getByText(PLANNER_ON_LINE)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Make schedule" })).toBeNull();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Switch planner off and make" }));
+    });
+    expect(switchOff).toHaveBeenCalledWith({ cohortId: "c1", mode: "off" });
+    expect(order).toEqual(["off", "make"]);
+  });
+
+  it("planner on: a failed switch shows the message and does not make", async () => {
+    const make = vi.fn();
+    const switchOff = vi.fn(async () => ({ ok: false as const, error: "Could not save the rules." }));
+    const a = admin({ round: { ...admin().round!, status: "closed", open: false, leadIds: ["u0", "u100"] } });
+    render(<RoundMake data={a} make={make} canWrite previewHref="/p" plannerOn switchOff={switchOff} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Switch planner off and make" }));
+    });
+    expect(make).not.toHaveBeenCalled();
+    expect(screen.getByText("Could not save the rules.")).toBeTruthy();
+  });
+
+  it("a Make error is shown on screen", async () => {
+    const make = vi.fn(async () => ({ ok: false as const, error: "Something is wrong with the leads." }));
+    const a = admin({ round: { ...admin().round!, status: "closed", open: false, leadIds: ["u0", "u100"] } });
+    render(<RoundMake data={a} make={make} canWrite previewHref="/p" />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Make schedule" }));
+    });
+    expect(screen.getByText("Something is wrong with the leads.")).toBeTruthy();
+  });
+
+  it("a disabled Make says why", () => {
+    const a = admin({ round: { ...admin().round!, status: "closed", open: false, leadIds: [] } });
+    render(<RoundMake data={a} make={vi.fn()} canWrite previewHref="/p" />);
+    expect((screen.getByRole("button", { name: "Make schedule" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByTestId("make-why").textContent).toMatch(/no leads are picked/);
+    expect(makeBlockedWhy({ stillOpen: false, noLeads: false, days: 3, dates: 5, from: "2027-01-04", to: "2027-02-28" })).toBeNull();
+    expect(makeBlockedWhy({ stillOpen: true, noLeads: false, days: 3, dates: 5, from: "a", to: "b" })).toMatch(/still open/);
   });
 
   it("change requests: approve with no replacement asks first", async () => {

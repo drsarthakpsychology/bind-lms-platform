@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { WEEKDAYS_SHORT, dayShort } from "@/components/clinic/format";
 import type { Res } from "@/components/clinic/result";
-import type { ClinicRoundAdmin, ClinicRoundMakeBody, ClinicRoundPreview, ClinicSeatChange } from "@/lib/app-api/contract";
+import type { ClinicOpdRulesBody, ClinicRoundAdmin, ClinicRoundMakeBody, ClinicRoundPreview, ClinicSeatChange } from "@/lib/app-api/contract";
 import { seatChangeDates } from "@/lib/clinic/seat-changes";
 import { localDate } from "@/lib/clinic/time";
 import { cn } from "@/lib/utils";
@@ -20,7 +20,20 @@ import { datesOn, leadEstimateOf, periodWords, remakeAsk, roomEstimate, roomLine
  * per day, morning and evening apart, with different numbers for some dates. The rest is under More with sensible defaults.
  * Make schedule makes a draft only; nothing is published.
  */
-export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicRoundAdmin; make: (id: string, body: ClinicRoundMakeBody) => Promise<Res<ClinicRoundPreview>>; canWrite: boolean; previewHref: string }) {
+export const PLANNER_ON_LINE = "The automatic planner is on, so teams with leads cannot be made here. Switch the planner off to make teams with your leads.";
+
+/** Why Make schedule cannot be tapped yet, in plain words (null: it can). */
+export function makeBlockedWhy(x: { stillOpen: boolean; noLeads: boolean; days: number; dates: number; from: string; to: string }): string | null {
+  if (x.stillOpen) return "Make schedule is off because preferences are still open. Close them first.";
+  if (x.noLeads) return "Make schedule is off because no leads are picked. Pick leads first.";
+  if (!x.from || !x.to) return "Make schedule is off because the From and To dates are empty.";
+  if (x.to < x.from) return "Make schedule is off because the To date is before the From date.";
+  if (!x.days) return "Make schedule is off because no OPD day of the week is ticked.";
+  if (!x.dates) return "Make schedule is off because no OPD day falls between From and To. Change the dates or the days.";
+  return null;
+}
+
+export function RoundMake({ data, make, canWrite, previewHref, plannerOn = false, switchOff }: { data: ClinicRoundAdmin; make: (id: string, body: ClinicRoundMakeBody) => Promise<Res<ClinicRoundPreview>>; canWrite: boolean; previewHref: string; plannerOn?: boolean; switchOff?: (body: ClinicOpdRulesBody) => Promise<Res<unknown>> }) {
   const router = useRouter();
   const r = data.round;
   const d = data.defaults;
@@ -63,7 +76,8 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
   const outside = (from && from !== r.startDate) || (to && to !== r.endDate);
   // Making a draft again with hand changes asks first, as "Shuffle teams again" does.
   const ask = r.status === "draft" ? remakeAsk(r.edits) : null;
-  const run = (fresh: boolean, bigTeams = big) => {
+  const blockedWhy = makeBlockedWhy({ stillOpen, noLeads, days: weekdays.length, dates, from, to });
+  const run = (fresh: boolean, bigTeams = big, plannerFirst = false) => {
     const body: ClinicRoundMakeBody = {
       startDate: from,
       endDate: to,
@@ -79,7 +93,14 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
       ...(fresh ? { reroll: true, keepHandMoves: false } : {}),
       ...(bigTeams ? { allowBigTeams: true } : {}),
     };
-    void act("make", () => make(r.id, body), () => null, false).then((ok) => {
+    const call = async (): Promise<Res<ClinicRoundPreview>> => {
+      if (plannerFirst && switchOff) {
+        const off = await switchOff({ cohortId: data.cohortId!, mode: "off" });
+        if (!off.ok) return off;
+      }
+      return make(r.id, body);
+    };
+    void act("make", call, () => null, false).then((ok) => {
       if (ok) {
         setAsking(false);
         setBig(false);
@@ -93,12 +114,30 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
       className="flex min-w-0 flex-col gap-[var(--ds-5)]"
       onSubmit={(e) => {
         e.preventDefault();
+        if (plannerOn) return;
         if (ask) setAsking(true);
         else run(false);
       }}
     >
       {stillOpen ? <Notice>Preferences are still open. Close them first.</Notice> : null}
       {noLeads ? <Notice>Pick leads first.</Notice> : null}
+      {plannerOn ? (
+        <Notice tone="alert">
+          <span className="flex min-w-0 flex-col gap-2" data-testid="planner-on-box">
+            <span className="type-small [overflow-wrap:anywhere]">{PLANNER_ON_LINE}</span>
+            {canWrite && switchOff ? (
+              <span className="flex flex-wrap items-center gap-2">
+                <button type="button" className={btn.ink} disabled={pending !== null || Boolean(blockedWhy)} onClick={() => (ask ? setAsking(true) : run(false, big, true))}>
+                  {pending === "make" ? "Making the schedule" : "Switch planner off and make"}
+                </button>
+                {blockedWhy ? <span className="type-caption text-muted-foreground">{blockedWhy}</span> : null}
+              </span>
+            ) : (
+              <span className="type-caption text-muted-foreground">Only a full admin can switch the planner off.</span>
+            )}
+          </span>
+        </Notice>
+      ) : null}
       <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Field label="From">
           <input type="date" required disabled={!canWrite} value={from} onChange={(e) => setFrom(e.target.value)} className={control} />
@@ -210,16 +249,17 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
             <span className="flex flex-wrap gap-2">
               <button
                 type="button"
-                disabled={pending !== null || stillOpen || !weekdays.length || !dates}
+                disabled={pending !== null || Boolean(blockedWhy)}
                 className={btn.quiet}
                 onClick={() => {
                   setBig(true);
                   if (ask) setAsking(true);
-                  else run(false, true);
+                  else run(false, true, plannerOn);
                 }}
               >
                 Make anyway
               </button>
+              {blockedWhy ? <span className="type-caption text-muted-foreground">{blockedWhy}</span> : null}
             </span>
           </span>
         </Notice>
@@ -228,10 +268,10 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
         <div role="group" aria-label="Confirm" className="flex min-w-0 flex-col gap-2 border-y border-[var(--ds-hairline)] py-3">
           <p className="type-small font-semibold">{ask}</p>
           <span className="flex flex-wrap gap-2">
-            <button type="button" disabled={pending !== null} className={btn.ink} onClick={() => run(false)}>
+            <button type="button" disabled={pending !== null} className={btn.ink} onClick={() => run(false, big, plannerOn)}>
               Keep my moves
             </button>
-            <button type="button" disabled={pending !== null} className={btn.quiet} onClick={() => run(true)}>
+            <button type="button" disabled={pending !== null} className={btn.quiet} onClick={() => run(true, big, plannerOn)}>
               Start fresh
             </button>
             <button
@@ -250,9 +290,18 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
       ) : null}
       {canWrite ? (
         <>
-          <button type="submit" disabled={pending !== null || stillOpen || noLeads || !weekdays.length || !dates} className={cn(btn.primary, "self-start")}>
-            {pending ? "Making the schedule" : r.status === "draft" ? "Make schedule again" : "Make schedule"}
-          </button>
+          {plannerOn ? null : (
+            <span className="flex min-w-0 flex-wrap items-center gap-2">
+              <button type="submit" disabled={pending !== null || Boolean(blockedWhy)} className={cn(btn.primary, "self-start")}>
+                {pending ? "Making the schedule" : r.status === "draft" ? "Make schedule again" : "Make schedule"}
+              </button>
+              {blockedWhy ? (
+                <span className="type-small text-muted-foreground [overflow-wrap:anywhere]" data-testid="make-why">
+                  {blockedWhy}
+                </span>
+              ) : null}
+            </span>
+          )}
           <p className="type-caption text-muted-foreground">Nothing is published. You see a preview first.</p>
         </>
       ) : null}
