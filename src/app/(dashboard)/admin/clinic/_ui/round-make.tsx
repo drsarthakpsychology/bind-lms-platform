@@ -11,7 +11,9 @@ import { localDate } from "@/lib/clinic/time";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Field, More, Notice, btn, control } from "../../_v2/kit";
 import { Msg, useAct } from "./round";
-import { datesOn, leadSides, periodWords, remakeAsk, roomEstimate, roomLines, sideCounts, visitsFor } from "./round-logic";
+import { moreLeadsText } from "@/lib/clinic/round-plan";
+import { TEAM_RULE } from "@/lib/clinic/team-plan";
+import { datesOn, leadEstimateOf, periodWords, remakeAsk, roomEstimate, roomLines, visitsFor } from "./round-logic";
 
 /**
  * OPD schedule (admin): the dates, the OPD days of the week and the students
@@ -36,6 +38,8 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
   const [keep, setKeep] = React.useState(data.history.length > 0);
   const [today] = React.useState(() => localDate(Date.now()));
   const [asking, setAsking] = React.useState(false);
+  // "Make anyway": too few leads, so some teams get more than the most per team.
+  const [big, setBig] = React.useState(false);
   const { pending, msg, act } = useAct();
 
   if (!r || r.status === "cancelled") return null;
@@ -45,10 +49,13 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
   const noLeads = !r.leadIds.length;
   const visits = visitsFor(caseTarget, perVisit);
   const dates = from && to && to >= from ? datesOn(from, to, weekdays, today).filter((x) => !holidays.includes(x)).length : 0;
+  // Only students on the OPD list count, split the way the scheduler splits them.
+  const est = leadEstimateOf(data.people, r.leadIds);
+  const short = est.over.map((o) => moreLeadsText(o, TEAM_RULE.max));
   const room = roomEstimate({
     dates,
-    leads: leadSides(data.people, r.leadIds),
-    students: sideCounts(data.people),
+    leads: { morning: est.sides.morning.leads, evening: est.sides.evening.leads },
+    students: { morning: est.sides.morning.students, evening: est.sides.evening.students },
     seats: { morning: seatsM, evening: seatsE },
     visits,
   });
@@ -56,7 +63,7 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
   const outside = (from && from !== r.startDate) || (to && to !== r.endDate);
   // Making a draft again with hand changes asks first, as "Shuffle teams again" does.
   const ask = r.status === "draft" ? remakeAsk(r.edits) : null;
-  const run = (fresh: boolean) => {
+  const run = (fresh: boolean, bigTeams = big) => {
     const body: ClinicRoundMakeBody = {
       startDate: from,
       endDate: to,
@@ -70,10 +77,12 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
       ...(data.liveTeams ? { keepTeams: keep } : {}),
       // Start fresh: a new shuffle that drops the hand moves. Keep: the same shuffle, moves kept.
       ...(fresh ? { reroll: true, keepHandMoves: false } : {}),
+      ...(bigTeams ? { allowBigTeams: true } : {}),
     };
     void act("make", () => make(r.id, body), () => null, false).then((ok) => {
       if (ok) {
         setAsking(false);
+        setBig(false);
         router.push(previewHref);
       }
     });
@@ -190,6 +199,31 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
         <p className="type-caption text-muted-foreground">An estimate from the leads you picked. The preview shows the real numbers.</p>
       </Block>
 
+      {canWrite && !noLeads && (short.length || (msg?.tone === "alert" && msg.text.includes("make anyway"))) ? (
+        <Notice>
+          <span className="flex min-w-0 flex-col gap-2">
+            {(short.length ? short : [msg!.text]).map((t) => (
+              <span key={t} className="type-small [overflow-wrap:anywhere]">
+                {t}
+              </span>
+            ))}
+            <span className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={pending !== null || stillOpen || !weekdays.length || !dates}
+                className={btn.quiet}
+                onClick={() => {
+                  setBig(true);
+                  if (ask) setAsking(true);
+                  else run(false, true);
+                }}
+              >
+                Make anyway
+              </button>
+            </span>
+          </span>
+        </Notice>
+      ) : null}
       {canWrite && asking && ask ? (
         <div role="group" aria-label="Confirm" className="flex min-w-0 flex-col gap-2 border-y border-[var(--ds-hairline)] py-3">
           <p className="type-small font-semibold">{ask}</p>
@@ -200,7 +234,15 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
             <button type="button" disabled={pending !== null} className={btn.quiet} onClick={() => run(true)}>
               Start fresh
             </button>
-            <button type="button" disabled={pending !== null} className={btn.ghost} onClick={() => setAsking(false)}>
+            <button
+              type="button"
+              disabled={pending !== null}
+              className={btn.ghost}
+              onClick={() => {
+                setAsking(false);
+                setBig(false);
+              }}
+            >
               Back
             </button>
           </span>

@@ -65,6 +65,7 @@ export const roundMakeSchema = z.object({
   keepTeams: z.boolean().optional(),
   reroll: z.boolean().optional(),
   keepHandMoves: z.boolean().optional(),
+  allowBigTeams: z.boolean().optional(),
 });
 export const previewEditSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("move"), userId: uuid, toTeamKey: z.string().min(1).max(80) }),

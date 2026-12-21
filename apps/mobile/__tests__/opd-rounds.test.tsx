@@ -10,7 +10,7 @@ import { monthWeeks } from "@/clinic/date-grid";
 import { setPhoneOffsetForTest } from "@/clinic/logic";
 import { setRoundsMock } from "@/clinic/mock-rounds";
 import { PrefPopup, resetPrefPopupForTest } from "@/clinic/pref-popup";
-import { seatChangesOf, closeLine, fairnessLines, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadsLiveLine, nextOpdCard, POPUP_WORDS, popupDue, PREF_WORDS, prefCard, prefSummary, readMyRound, readPreview, readRoundAdmin, roomLines, suggestLine } from "@/clinic/rounds";
+import { seatChangesOf, closeLine, fairnessLines, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadsLiveLines, nextOpdCard, POPUP_WORDS, popupDue, PREF_WORDS, prefCard, prefSummary, readMyRound, readPreview, readRoundAdmin, roomLines, suggestLine } from "@/clinic/rounds";
 import { resetPushOnce } from "@/api/prefetch";
 import { router } from "expo-router";
 import { OpdScreen } from "@/clinic/screens/opd";
@@ -91,9 +91,29 @@ describe("OPD rounds: reading and words", () => {
   it("the lead suggestion and the live line", () => {
     const counts = { morning: 38, evening: 28, either: 0, none: 0 };
     expect(suggestLine({ counts, leads: { suggested: { morning: 6, evening: 5, total: 11 }, needed: 10, picked: { morning: 0, evening: 0, either: 0 } } })).toBe("So far 38 morning and 28 evening. Pick about 11 leads: 6 morning and 5 evening. That gives teams of 5 to 7.");
-    const people = [...Array.from({ length: 6 }, (_, i) => ({ userId: `m${i}`, timePref: "morning" as const })), ...Array.from({ length: 5 }, (_, i) => ({ userId: `e${i}`, timePref: "evening" as const }))].map((p) => ({ ...p, name: null, roll: null, answered: true, weekdays: [], away: 0, awayDates: [], submittedAt: null, filledByAdmin: false, lead: false, source: "form" as const, inSchedule: false }));
-    expect(leadsLiveLine({ counts, people }, people.map((p) => p.userId))).toEqual({ text: "11 leads picked: 6 morning, 5 evening. About 6 in each team.", alert: false });
-    expect(leadsLiveLine({ counts, people }, ["m0", "m1", "m2", "m3", "m4", "e0", "e1", "e2", "e3", "e4"])).toEqual({ text: "Morning needs 1 more lead. Teams would be over 7.", alert: true });
+    const base = { name: null, roll: null, weekdays: [], away: 0, awayDates: [], submittedAt: null, filledByAdmin: false, lead: false, inSchedule: false };
+    const people = [
+      ...Array.from({ length: 38 }, (_, i) => ({ ...base, userId: `m${i}`, timePref: "morning" as const, answered: true, source: "form" as const })),
+      ...Array.from({ length: 28 }, (_, i) => ({ ...base, userId: `e${i}`, timePref: "evening" as const, answered: true, source: "form" as const })),
+    ];
+    expect(leadsLiveLines({ people }, ["m0", "m1", "m2", "m3", "m4", "m5", "e0", "e1", "e2", "e3", "e4"])).toEqual([
+      { text: "Morning 6 leads for 38 students, Evening 5 leads for 28 students.", alert: false },
+      { text: "11 teams of about 6.", alert: false },
+    ]);
+    expect(leadsLiveLines({ people }, ["m0", "m1", "m2", "m3", "m4", "e0", "e1", "e2", "e3"])).toEqual([
+      { text: "Morning 5 leads for 38 students, Evening 4 leads for 28 students.", alert: false },
+      { text: "Morning: 38 students, 5 leads. Teams of 7 at most need 6 morning leads. Pick 1 more morning lead, or make anyway and some teams get 8.", alert: true },
+    ]);
+    // Only students on the OPD list count (owner, 21 Dec 2026: 10 leads, yet "add one more"); missing answers are named.
+    const listed = [
+      ...Array.from({ length: 13 }, (_, i) => ({ ...base, userId: `a${i}`, timePref: "morning" as const, answered: true, source: "form" as const, taking: true })),
+      ...Array.from({ length: 2 }, (_, i) => ({ ...base, userId: `b${i}`, timePref: "evening" as const, answered: true, source: "form" as const, taking: true })),
+      ...Array.from({ length: 50 }, (_, i) => ({ ...base, userId: `n${i}`, timePref: null, answered: false, source: "none" as const, taking: true })),
+      ...Array.from({ length: 4 }, (_, i) => ({ ...base, userId: `x${i}`, timePref: "morning" as const, answered: true, source: "form" as const, taking: false })),
+    ];
+    const lines = leadsLiveLines({ people: listed }, ["a0", "a1", "a2", "a3", "n0", "n1", "n2", "n3", "n4", "n5"]);
+    expect(lines.some((l) => l.alert)).toBe(false);
+    expect(lines.at(-1)!.text).toBe("50 have not answered yet, so these numbers will change.");
   });
   it("the fairness strip and the room lines", () => {
     const stats: W.ClinicPlanStats = { time: { asked: 60, got: 58 }, days: { visits: 264, onTicked: 214, all: 52, most: 11, none: 3 }, awayClashes: 0, cases: { visits: 264, min: 4, max: 4, below: [] }, sizes: { morning: { teams: 6, min: 6, max: 7 }, evening: { teams: 5, min: 5, max: 6 } }, noAnswer: 6, guests: 0 };

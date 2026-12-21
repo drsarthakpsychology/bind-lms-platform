@@ -36,11 +36,12 @@ import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
 import { assertSandbox, chunk, cohortStudents, fetchAll, loadBundle, loadSettings, must, namesOf, opdSessionOf, requireCohort, studentCohort, todayOf, type Bundle, type Db, type Person } from "./data";
 import { opdDays, type GenDay } from "./opd";
-import { applyEdit, checkPlan, makeSchedule, makeupOptions, planStats, roomCheck, suggestLeads, type PlanProblem, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
+import { applyEdit, checkPlan, makeSchedule, makeupOptions, moreLeadsText, planStats, roomCheck, suggestLeads, type PlanProblem, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
 import { TEAM_RULE, changedUsers, diffPlan, nextTeamNames, type LiveRow, type RotWant } from "./team-plan";
 import { clockWords, isWeekdayRow, loadTeams, nextDaysLine, roundModeOf, soft, stepMissing, timesOf, toDayRequest, type DayRequestRow, type MemberRow, type TeamRow } from "./teams";
 import { parseEmails } from "./invite-emails";
 import { readRanges } from "./engine/away-ranges";
+import { readPairs } from "./engine/pairs";
 import { listPrefs, listTaking, type ListAwayRow, type ListPref, type ListRangeRow, type ListStudentRow } from "./round-list";
 import { addDays, instant, localDate, localTime, weekday } from "./time";
 import { batchOfKind } from "./timetable";
@@ -116,6 +117,8 @@ export type RoundParams = {
   /** Students per day for some dates only (applySeatChanges). */
   seatChanges?: ClinicSeatChange[];
   keepTeams?: boolean;
+  /** "Make anyway": teams may grow past the most per team when there are too few leads. */
+  allowBigTeams?: boolean;
   /** Lead changes by hand in the draft (not scheduler input). */
   handLeads?: number;
 };
@@ -648,6 +651,7 @@ export async function roundAdmin(db: Db, cohort: string | null | undefined, canW
       lead: leads.has(p.userId),
       source: pr ? ("form" as const) : old ? ("old" as const) : ("none" as const),
       inSchedule: placed.has(p.userId),
+      taking: takesPart(list, p.userId),
       ...(inviteRows ? { invited: takesPart(list, p.userId), locked: isLocked(pr), email: emails.get(p.userId) ?? null } : {}),
     };
   });
@@ -1074,6 +1078,11 @@ async function makeCtx(db: Db, round: RoundRow, params: RoundParams, seed: numbe
   const logged = new Set(b.logs.map((l) => l.assignment_id));
   const known = new Set(people.map((p) => p.userId));
   const fixedVisits = b.assignments.filter((a) => logged.has(a.id) && known.has(a.user_id) && a.date >= from && a.date <= end).map((a) => ({ userId: a.user_id, date: a.date, batch: a.batch }));
+  // Students who travel together (admin links): one team each group. None before the pairs update.
+  const pairIds = await readPairs(db, cohortId).catch(() => new Map<string, string>());
+  const byPair = new Map<string, string[]>();
+  for (const [u, g] of pairIds) if (known.has(u)) byPair.set(g, [...(byPair.get(g) ?? []), u]);
+  const together = [...byPair.values()].filter((g) => g.length > 1).map((g) => g.sort()).sort((a, b) => (a[0]! < b[0]! ? -1 : 1));
   const keepTeams = params.keepTeams
     ? loaded.teams.map((t) => ({ teamId: t.id, name: t.name, batch: t.batch, leadId: t.lead_id, members: loaded.members.filter((m) => m.team_id === t.id && known.has(m.user_id)).map((m) => m.user_id) }))
     : undefined;
@@ -1090,9 +1099,11 @@ async function makeCtx(db: Db, round: RoundRow, params: RoundParams, seed: numbe
     ...(keepTeams ? { keepTeams } : {}),
     locks: { ...(round.locks ?? {}) },
     fixedVisits,
+    together,
+    ...(params.allowBigTeams ? { allowBig: true } : {}),
   };
   const hash = createHash("sha256")
-    .update(JSON.stringify({ students: input.students.map((s) => ({ ...s, name: null })), leadIds: [...input.leadIds].sort(), days: input.days, caseTarget: input.caseTarget, casesPerVisit: input.casesPerVisit, keep: Boolean(keepTeams) }))
+    .update(JSON.stringify({ students: input.students.map((s) => ({ ...s, name: null })), leadIds: [...input.leadIds].sort(), days: input.days, caseTarget: input.caseTarget, casesPerVisit: input.casesPerVisit, keep: Boolean(keepTeams), ...(together.length ? { together } : {}) }))
     .digest("hex")
     .slice(0, 32);
   return { round, b, people, params, input, hash, live: loaded, allTeams, window: { start, end, from }, logged, names: new Map(people.map((p) => [p.userId, p.name])) };
@@ -1109,9 +1120,10 @@ function refuseMake(res: Extract<ReturnType<typeof makeSchedule>, { ok: false }>
       throw new ApiFail("conflict", `There are no ${res.batch ? `${res.batch} ` : ""}OPD dates between these dates. Check the OPD days of the week and the dates.`);
     case "bad_lead":
       throw new ApiFail("conflict", "A lead you picked is not a student of this cohort any more. Pick the leads again.");
+    case "no_leads":
+      throw new ApiFail("conflict", "Pick at least one lead first. Each team is built around one lead.");
     default: {
-      const more = res.more ?? 1;
-      throw new ApiFail("conflict", `${cap(res.batch ?? "morning")} needs ${plural(more, "more lead", "more leads")}. Teams would be over ${TEAM_RULE.max}.`, { batch: res.batch ?? null, more });
+      throw new ApiFail("conflict", moreLeadsText({ batch: res.batch ?? "morning", more: res.more ?? 1, students: res.students ?? 0, leads: res.leads ?? 0, biggest: res.biggest ?? 0 }, TEAM_RULE.max), { batch: res.batch ?? null, more: res.more ?? 1, students: res.students ?? null, leads: res.leads ?? null, biggest: res.biggest ?? null, canMakeAnyway: true });
     }
   }
 }
@@ -1129,7 +1141,7 @@ export async function makeRound(db: Db, id: string, body: ClinicRoundMakeBody, a
   const prev = r.params ?? {};
   const params: RoundParams = {
     ...prev,
-    ...Object.fromEntries(Object.entries({ startDate: body.startDate, endDate: body.endDate, weekdays: body.weekdays, seatsPerSession: body.seatsPerSession, seats: body.seats, caseTarget: body.caseTarget, casesPerVisit: body.casesPerVisit, holidays: body.holidays, seatChanges: body.seatChanges, keepTeams: body.keepTeams }).filter(([, v]) => v !== undefined)),
+    ...Object.fromEntries(Object.entries({ startDate: body.startDate, endDate: body.endDate, weekdays: body.weekdays, seatsPerSession: body.seatsPerSession, seats: body.seats, caseTarget: body.caseTarget, casesPerVisit: body.casesPerVisit, holidays: body.holidays, seatChanges: body.seatChanges, keepTeams: body.keepTeams, allowBigTeams: body.allowBigTeams }).filter(([, v]) => v !== undefined)),
   };
   // First schedule for a cohort: new random teams; from the second period on: keep the same teams.
   if (params.keepTeams === undefined) params.keepTeams = hadPublished;

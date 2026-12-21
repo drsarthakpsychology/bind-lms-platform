@@ -68,6 +68,10 @@ export type RoundInput = {
   locks?: Record<string, string>;
   /** Kept as they are, counted. */
   fixedVisits?: { userId: string; date: string; batch: ClinicBatch }[];
+  /** Students who travel together (admin links): each group goes in one team when it can. */
+  together?: string[][];
+  /** "Make anyway": too few leads for teams of `rule.max` is no stop; teams grow past it, evenly. */
+  allowBig?: boolean;
 };
 
 export type PlanTeam = { key: string; teamId: string | null; name: string; batch: ClinicBatch; leadId: string | null; members: string[]; days: string[] };
@@ -91,7 +95,9 @@ export type PlanStats = {
   guests: number;
 };
 export type RoundPlan = { v: 1; seed: number; visitsEach: number; teams: PlanTeam[]; visits: PlanVisit[]; people: PlanPerson[]; short: { userId: string; missing: number }[]; stats: PlanStats };
-export type MakeResult = { ok: true; plan: RoundPlan } | { ok: false; reason: "no_students" | "no_days" | "bad_lead" | "more_leads"; batch?: ClinicBatch; more?: number };
+export type MakeResult =
+  | { ok: true; plan: RoundPlan }
+  | { ok: false; reason: "no_students" | "no_days" | "bad_lead" | "more_leads" | "no_leads"; batch?: ClinicBatch; more?: number; students?: number; leads?: number; biggest?: number };
 
 /** Hand edits on a draft. `swapLead`: `a` and `b` are team keys; the two leads trade teams. */
 export type PlanEdit =
@@ -431,6 +437,33 @@ function shortOf(people: readonly PlanPerson[], each: number) {
   return people.filter((p) => p.visits < each).map((p) => ({ userId: p.userId, missing: each - p.visits }));
 }
 
+/** Travel groups among these students: each student in one group, groups of two or more, sorted. */
+function groupsOf(together: RoundInput["together"], ids: ReadonlySet<string>): string[][] {
+  const seen = new Set<string>();
+  const out: string[][] = [];
+  for (const g of together ?? []) {
+    const m = [...new Set(g)].filter((u) => ids.has(u) && !seen.has(u)).sort(cmp);
+    if (m.length < 2) continue;
+    for (const u of m) seen.add(u);
+    out.push(m);
+  }
+  return out.sort((a, b) => cmp(a[0]!, b[0]!));
+}
+
+/** Moves the newest-dealt movable member (not a lead, not `stays`) from the largest team to the smallest until sizes are within one. */
+function evenOut(teams: WTeam[], stays: (u: string) => boolean, order: (a: string, b: string) => number) {
+  if (teams.length < 2) return;
+  for (let guard = 0; guard < 1000; guard++) {
+    const big = teams.reduce((m, t, i) => (t.members.length > teams[m]!.members.length ? i : m), 0);
+    const small = teams.reduce((m, t, i) => (t.members.length < teams[m]!.members.length ? i : m), 0);
+    if (teams[big]!.members.length - teams[small]!.members.length <= 1) break;
+    const u = teams[big]!.members.filter((m) => m !== teams[big]!.leadId && !stays(m)).sort(order).at(-1);
+    if (!u) break;
+    teams[big]!.members = teams[big]!.members.filter((m) => m !== u);
+    teams[small]!.members.push(u);
+  }
+}
+
 /* --------------------------------------------------------- makeSchedule */
 
 export function makeSchedule(input: RoundInput): MakeResult {
@@ -518,35 +551,89 @@ export function makeScheduleWith(input: RoundInput, opts: { improve: boolean }):
       N[p]++;
     } else flex.push(s);
   }
+  // Students who travel together share a time of day: a lead or a locked
+  // member decides it, else most of those who asked, else (nobody asked) the
+  // first one dealt below takes the others along.
+  const groups = groupsOf(input.together, ids);
+  const groupOf = new Map<string, number>();
+  groups.forEach((g, i) => g.forEach((u) => groupOf.set(u, i)));
+  const pinned = (u: string) => leadSet.has(u) || locked.has(u);
+  const setSide = (u: string, b: ClinicBatch) => {
+    const was = side.get(u);
+    if (was === b) return;
+    if (was) N[was]--;
+    side.set(u, b);
+    N[b]++;
+  };
+  for (const g of groups) {
+    const anchor = g.find(pinned);
+    let to: ClinicBatch | null = anchor ? side.get(anchor) ?? null : null;
+    if (!to) {
+      const asked = { morning: 0, evening: 0 };
+      for (const u of g) {
+        const p = fixedPref(ctx.byId.get(u));
+        if (p) asked[p]++;
+      }
+      to = asked.morning + asked.evening === 0 ? null : asked.evening > asked.morning ? "evening" : "morning";
+    }
+    if (to) for (const u of g) if (!pinned(u)) setSide(u, to);
+  }
   flex.sort((a, b) => Number(!a.submittedAt) - Number(!b.submittedAt) || byTie(ctx)(a.userId, b.userId));
   for (const s of flex) {
-    const ratio = (b: ClinicBatch) => (L[b] > 0 ? (N[b] + 1) / L[b] : Infinity);
+    if (side.has(s.userId)) continue;
+    const mates = groupOf.has(s.userId) ? groups[groupOf.get(s.userId)!]!.filter((u) => !side.has(u)) : [s.userId];
+    const ratio = (b: ClinicBatch) => (L[b] > 0 ? (N[b] + mates.length) / L[b] : Infinity);
     const rm = ratio("morning");
     const re = ratio("evening");
     const b = re < rm || (re === rm && N.evening < N.morning) ? "evening" : "morning";
-    side.set(s.userId, b);
-    N[b]++;
+    for (const u of mates) setSide(u, b);
   }
   const timeFull = new Set<string>();
+  // Who moves to the other time of day first: not in a travel group, said either or nothing, lost fewer times, answered latest.
+  const mover = (b: ClinicBatch): RoundStudent | null => {
+    const cands = ctx.students.filter((s) => side.get(s.userId) === b && !pinned(s.userId) && !groupOf.has(s.userId));
+    cands.sort(
+      (x, y) =>
+        Number(Boolean(fixedPref(x))) - Number(Boolean(fixedPref(y))) ||
+        x.lostBefore - y.lostBefore ||
+        cmp(y.submittedAt ?? "￿", x.submittedAt ?? "￿") ||
+        byTie(ctx)(x.userId, y.userId),
+    );
+    return cands[0] ?? null;
+  };
+  const move = (s: RoundStudent, to: ClinicBatch) => {
+    setSide(s.userId, to);
+    if (fixedPref(s) && fixedPref(s) !== to) timeFull.add(s.userId);
+  };
   for (const b of SIDES) {
     const o = other(b);
     while (N[b] > max * L[b] && N[o] < max * L[o]) {
-      const cands = ctx.students.filter((s) => side.get(s.userId) === b && !leadSet.has(s.userId) && !locked.has(s.userId));
-      if (!cands.length) break;
-      cands.sort(
-        (x, y) =>
-          Number(Boolean(fixedPref(x))) - Number(Boolean(fixedPref(y))) ||
-          x.lostBefore - y.lostBefore ||
-          cmp(y.submittedAt ?? "￿", x.submittedAt ?? "￿") ||
-          byTie(ctx)(x.userId, y.userId),
-      );
-      const loser = cands[0]!;
-      side.set(loser.userId, o);
-      N[b]--;
-      N[o]++;
-      if (fixedPref(loser)) timeFull.add(loser.userId);
+      const s = mover(b);
+      if (!s) break;
+      move(s, o);
     }
-    if (N[b] > max * L[b]) return { ok: false, reason: "more_leads", batch: b, more: Math.ceil(N[b] / max) - L[b] };
+  }
+  if (L.morning + L.evening === 0) return { ok: false, reason: "no_leads", students: N.morning + N.evening, leads: 0 };
+  if (input.allowBig) {
+    // Make anyway: a time of day with no lead sends its students to the other one, then teams even out across both.
+    for (const b of SIDES) {
+      if (L[b] > 0) continue;
+      for (const s of ctx.students) if (side.get(s.userId) === b && !leadSet.has(s.userId)) move(s, other(b));
+    }
+    for (let guard = 0; guard < 10000 && L.morning && L.evening; guard++) {
+      const per = (b: ClinicBatch, add = 0) => Math.ceil((N[b] + add) / L[b]);
+      const b: ClinicBatch = per("morning") >= per("evening") ? "morning" : "evening";
+      const o = other(b);
+      if (per(b) <= max || per(o, 1) >= per(b)) break;
+      const s = mover(b);
+      if (!s) break;
+      move(s, o);
+    }
+  } else {
+    for (const b of SIDES) {
+      if (N[b] <= max * L[b]) continue;
+      return { ok: false, reason: "more_leads", batch: b, more: Math.ceil(N[b] / max) - L[b], students: N[b], leads: L[b], biggest: L[b] ? Math.ceil(N[b] / L[b]) : N[b] };
+    }
   }
   for (const b of SIDES) if (N[b] > 0 && !ctx.sessions[b].length) return { ok: false, reason: "no_days", batch: b };
 
@@ -573,6 +660,15 @@ export function makeScheduleWith(input: RoundInput, opts: { improve: boolean }):
           placed.add(u);
         }
       }
+      // Travel groups next, each whole into one team: a partner's team (a lead), else the team with most room.
+      for (const g of [...groups].sort((x, y) => y.length - x.length || cmp(x[0]!, y[0]!))) {
+        const mine = g.filter((u) => side.get(u) === b && !placed.has(u));
+        if (!mine.length) continue;
+        let i = teams.findIndex((t) => g.some((u) => t.members.includes(u)));
+        if (i < 0) i = teams.reduce((m, t, k) => (size[k]! - t.members.length > size[m]! - teams[m]!.members.length ? k : m), 0);
+        teams[i]!.members.push(...mine);
+        for (const u of mine) placed.add(u);
+      }
       const rest = shuffle(people.filter((u) => !placed.has(u)), rng);
       let at = 0;
       for (const u of rest) {
@@ -588,6 +684,7 @@ export function makeScheduleWith(input: RoundInput, opts: { improve: boolean }):
         teams[pick]!.members.push(u);
         at = pick + 1;
       }
+      evenOut(teams, (m) => locked.has(m) || groupOf.has(m), byTie(ctx));
     } else {
       teams = keptAlive
         .filter((t) => t.batch === b)
@@ -616,20 +713,13 @@ export function makeScheduleWith(input: RoundInput, opts: { improve: boolean }):
       }
       const smallest = () => teams.reduce((m, t, i) => (t.members.length < teams[m]!.members.length ? i : m), 0);
       for (const u of people.filter((x) => !placed.has(x)).sort(byTie(ctx))) {
-        teams[smallest()]!.members.push(u);
+        // A travel partner already in a team takes this student along.
+        const g = groupOf.get(u);
+        const mate = g === undefined ? undefined : teams.find((t) => groups[g]!.some((m) => m !== u && t.members.includes(m)));
+        (mate ?? teams[smallest()]!).members.push(u);
         placed.add(u);
       }
-      // Even out: move the newest-dealt movable member from the largest team to the smallest.
-      for (let guard = 0; guard < 1000; guard++) {
-        const big = teams.reduce((m, t, i) => (t.members.length > teams[m]!.members.length ? i : m), 0);
-        const small = smallest();
-        if (teams[big]!.members.length - teams[small]!.members.length <= 1) break;
-        const movable = teams[big]!.members.filter((m) => m !== teams[big]!.leadId && !locked.has(m)).sort(byTie(ctx));
-        const u = movable.at(-1);
-        if (!u) break;
-        teams[big]!.members = teams[big]!.members.filter((m) => m !== u);
-        teams[small]!.members.push(u);
-      }
+      evenOut(teams, (m) => locked.has(m) || groupOf.has(m), byTie(ctx));
     }
     teamsBy[b] = teams;
   }
@@ -655,7 +745,8 @@ export function makeScheduleWith(input: RoundInput, opts: { improve: boolean }):
   room = Math.max(0, room);
 
   /* 4 and 5. IMPROVE by swaps, days again; keep whichever costs less */
-  const fixedPeople = new Set([...locked.keys()]);
+  // Locked students and travel groups are never swapped apart.
+  const fixedPeople = new Set([...locked.keys(), ...groupOf.keys()]);
   for (const b of SIDES) {
     const plain = teamsBy[b];
     if (!plain.length) continue;
@@ -965,6 +1056,142 @@ export function suggestLeads(counts: { morning: number; evening: number; either:
   const morning = one(nm);
   const evening = one(ne);
   return { morning, evening, total: morning + evening, needed: Math.ceil(nm / max) + Math.ceil(ne / max) };
+}
+
+/** The lead check before Make, per time of day. */
+export type LeadEstimate = {
+  sides: Record<ClinicBatch, { students: number; leads: number }>;
+  /** Students with no answer yet (placed where there is room, so the numbers will change). */
+  unanswered: number;
+  /** Students who asked for this time of day but go to the other because it is full. */
+  moved: Record<ClinicBatch, number>;
+  /** Times of day with teams over `max`: how many more leads, and the biggest team if made anyway. */
+  over: { batch: ClinicBatch; students: number; leads: number; more: number; biggest: number }[];
+};
+
+/**
+ * What Make will do with these leads, in numbers: the same steps as
+ * `makeSchedule` step 1 (leads who said either go where there are more
+ * students per lead, students who said either or nothing are spread by lead,
+ * a full time of day sends students to the other one). Only students on the
+ * OPD list should be passed in.
+ */
+export function leadEstimate(people: readonly { userId: string; timePref: "morning" | "evening" | "either" | null; answered?: boolean }[], leadIds: readonly string[], max: number): LeadEstimate {
+  const limit = Math.max(1, Math.floor(max));
+  const byId = new Map(people.map((p) => [p.userId, p]));
+  const leads = [...new Set(leadIds)].filter((u) => byId.has(u)).sort(cmp);
+  const leadSet = new Set(leads);
+  const fixed = (u: string): ClinicBatch | null => {
+    const t = byId.get(u)?.timePref;
+    return t === "morning" || t === "evening" ? t : null;
+  };
+  const L = { morning: 0, evening: 0 };
+  const N = { morning: 0, evening: 0 };
+  const asked = { morning: 0, evening: 0 };
+  const flexLeads: string[] = [];
+  for (const l of leads) {
+    const b = fixed(l);
+    if (!b) flexLeads.push(l);
+    else {
+      L[b]++;
+      N[b]++;
+    }
+  }
+  const demand = { morning: 0, evening: 0 };
+  let flexStudents = 0;
+  for (const p of byId.values()) {
+    if (leadSet.has(p.userId)) continue;
+    const b = fixed(p.userId);
+    if (b) {
+      demand[b]++;
+      asked[b]++;
+    } else flexStudents++;
+  }
+  const load = (b: ClinicBatch) => (L[b] === 0 ? (demand[b] + N[b] > 0 ? Infinity : -1) : (demand[b] + N[b]) / L[b]);
+  for (let i = 0; i < flexLeads.length; i++) {
+    const b: ClinicBatch = load("evening") > load("morning") || (load("evening") === load("morning") && L.evening < L.morning) ? "evening" : "morning";
+    L[b]++;
+    N[b]++;
+  }
+  N.morning += demand.morning;
+  N.evening += demand.evening;
+  const flexOn = { morning: 0, evening: 0 };
+  for (let i = 0; i < flexStudents; i++) {
+    const ratio = (b: ClinicBatch) => (L[b] > 0 ? (N[b] + 1) / L[b] : Infinity);
+    const b: ClinicBatch = ratio("evening") < ratio("morning") || (ratio("evening") === ratio("morning") && N.evening < N.morning) ? "evening" : "morning";
+    N[b]++;
+    flexOn[b]++;
+  }
+  const moved = { morning: 0, evening: 0 };
+  for (const b of SIDES) {
+    const o = other(b);
+    while (N[b] > limit * L[b] && N[o] < limit * L[o]) {
+      if (flexOn[b] > 0) flexOn[b]--;
+      else if (asked[b] > 0) {
+        asked[b]--;
+        moved[b]++;
+      } else break;
+      N[b]--;
+      N[o]++;
+      flexOn[o]++;
+    }
+  }
+  // Made anyway: a time of day with no lead joins the other one, then teams even out across both (as makeSchedule does).
+  const big = { ...N };
+  for (const b of SIDES) if (L[b] === 0 && L[other(b)] > 0) {
+    big[other(b)] += big[b];
+    big[b] = 0;
+  }
+  for (let guard = 0; guard < 10000 && L.morning && L.evening; guard++) {
+    const per = (b: ClinicBatch, add = 0) => Math.ceil((big[b] + add) / L[b]);
+    const b: ClinicBatch = per("morning") >= per("evening") ? "morning" : "evening";
+    if (per(b) <= limit || per(other(b), 1) >= per(b)) break;
+    big[b]--;
+    big[other(b)]++;
+  }
+  const biggest = Math.max(...SIDES.map((b) => (L[b] ? Math.ceil(big[b] / L[b]) : 0)));
+  const over: LeadEstimate["over"] = [];
+  for (const b of SIDES) if (N[b] > limit * L[b]) over.push({ batch: b, students: N[b], leads: L[b], more: Math.ceil(N[b] / limit) - L[b], biggest });
+  const unanswered = people.filter((p) => p.answered === false || (p.answered === undefined && !p.timePref)).length;
+  return { sides: { morning: { students: N.morning, leads: L.morning }, evening: { students: N.evening, leads: L.evening } }, unanswered, moved, over };
+}
+
+const sideCap = (b: ClinicBatch) => (b === "morning" ? "Morning" : "Evening");
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** "Morning: 43 students, 6 leads. Teams of 7 at most need 7 morning leads. Pick 1 more morning lead, or make anyway and some teams get 8." */
+export function moreLeadsText(o: { batch: ClinicBatch; students: number; leads: number; more: number; biggest: number }, max: number): string {
+  const b = o.batch;
+  const head = `${sideCap(b)}: ${plural(o.students, "student", "students")}, ${o.leads ? plural(o.leads, "lead", "leads") : "no lead"}. Teams of ${max} at most need ${plural(o.leads + o.more, `${b} lead`, `${b} leads`)}.`;
+  const anyway = !o.leads ? `make anyway and they join the ${other(b)} teams` : o.biggest > max ? `make anyway and some teams get ${o.biggest}` : "make anyway and some teams get bigger";
+  const more = o.leads ? "more " : "";
+  return `${head} Pick ${plural(o.more, `${more}${b} lead`, `${more}${b} leads`)}, or ${anyway}.`;
+}
+
+/**
+ * The lines under the lead ticks, from `leadEstimate`: students and leads per
+ * time of day, what is short (with the numbers), who moves to the other time
+ * of day, and how many have not answered.
+ */
+export function leadCheckLines(e: LeadEstimate, max: number): { text: string; alert: boolean }[] {
+  const out: { text: string; alert: boolean }[] = [];
+  const s = e.sides;
+  const total = s.morning.leads + s.evening.leads;
+  const students = s.morning.students + s.evening.students;
+  if (!total) out.push({ text: `No leads picked yet. ${plural(students, "student is", "students are")} on the OPD list. Each team is built around one lead.`, alert: false });
+  else {
+    const part = (b: ClinicBatch) => `${sideCap(b)} ${plural(s[b].leads, "lead", "leads")} for ${plural(s[b].students, "student", "students")}`;
+    const shown = SIDES.filter((b) => s[b].leads || s[b].students);
+    out.push({ text: `${shown.map(part).join(", ")}.`, alert: false });
+    if (e.over.length) for (const o of e.over) out.push({ text: moreLeadsText(o, max), alert: true });
+    else out.push({ text: `${plural(total, "team", "teams")} of about ${Math.round(students / total)}.`, alert: false });
+    for (const b of SIDES) {
+      const n = e.moved[b];
+      if (n) out.push({ text: `${plural(n, "student", "students")} who asked for ${b} will get ${other(b)}, because ${b} teams are full. Pick another ${b} lead to keep them in the ${b}.`, alert: false });
+    }
+  }
+  if (e.unanswered) out.push({ text: `${e.unanswered} ${e.unanswered === 1 ? "has" : "have"} not answered yet, so these numbers will change.`, alert: false });
+  return out;
 }
 
 /**
