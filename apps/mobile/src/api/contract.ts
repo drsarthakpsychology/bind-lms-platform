@@ -3400,3 +3400,82 @@ export type CourseMaterialBody =
 /** The answer to `prepare` and `replace`: PUT the file's bytes to `url` with exactly these `headers`. */
 export type CourseMaterialUpload = { materialId: string; url: string; headers: Record<string, string>; previous?: string | null };
 export type CourseMaterialResult = { done: true; id?: string };
+
+// ---------------------------------------------------------------------------
+// End of the course: one page record, and letter, certificate and data requests
+// ---------------------------------------------------------------------------
+
+/** GET /me/record, GET /admin/students/:id/record. Only saved numbers: a part with nothing saved is null or empty. Never a patient's detail. */
+export type CourseRecord = {
+  v: 1;
+  name: string;
+  roll: string | null;
+  batch: string | null;
+  /** yyyy-mm-dd. `to` is null while the batch still runs. */
+  from: string | null;
+  to: string | null;
+  /** OPD cases: saved so far, the number asked of everyone, and the extra ones given on top. */
+  cases: { done: number; base: number; extra: number } | null;
+  /** Percent of the sessions that count, as on the attendance page. */
+  attendance: { percent: number; came: number; counted: number } | null;
+  assignments: { sent: number; accepted: number } | null;
+  /** Module tests passed at the course's pass mark. */
+  tests: { passed: string[]; total: number; passMark: number } | null;
+  /** Skills with saved evidence, most first. */
+  skills: { name: string; times: number }[];
+  /** yyyy-mm-dd, India. */
+  madeOn: string;
+};
+/** GET /me/record/pdf, GET /me/requests/:id/file, GET /admin/students/:id/record/pdf, GET /admin/course-requests/:id/letter/pdf */
+export type CourseFile = { fileName: string; mimeType: string; base64: string };
+
+export type CourseRequestKind = "letter" | "certificate" | "data";
+export type CourseRequestStatus = "waiting" | "preparing" | "ready" | "declined" | "withdrawn";
+/** A printed certificate only: how far it has come. */
+export type CourseRequestStep = "printed" | "posted" | "collected";
+export type CourseRequest = {
+  id: string;
+  kind: CourseRequestKind;
+  status: CourseRequestStatus;
+  step: CourseRequestStep | null;
+  purpose: string | null;
+  addressedTo: string | null;
+  neededBy: string | null;
+  about: string | null;
+  delivery: "post" | "collect" | null;
+  /** The reason it was declined, or a note from the admin. */
+  note: string | null;
+  /** A data copy: when the download closes (ISO). */
+  readyUntil: string | null;
+  /** A data copy: the student can download it now. */
+  canDownload: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+/** GET /me/requests. `ready` false: not switched on yet. `certificate`: the student has a certificate that can be printed. */
+export type MyCourseRequests = { v: 1; ready: boolean; certificate: boolean; items: CourseRequest[] };
+/** POST /me/requests. `clientId`: the same one on a second try, so a form is never stored twice. */
+export type CourseRequestBody =
+  | { kind: "letter"; purpose: string; addressedTo: string; neededBy?: string | null; about: string; clientId: string }
+  | { kind: "certificate"; delivery: "post"; address: string; phone: string; clientId: string }
+  | { kind: "certificate"; delivery: "collect"; clientId: string }
+  | { kind: "data"; clientId: string };
+
+/** One request on the admin's list. `address` only for a certificate to post, and only for the Super Admin. */
+export type AdminCourseRequest = CourseRequest & {
+  userId: string;
+  name: string | null;
+  roll: string | null;
+  address: { address: string; phone: string } | null;
+  /** The certificate to print (its number). */
+  credentialId: string | null;
+  letterSaved: boolean;
+};
+/** GET /admin/course-requests: waiting, being worked on, and finished (newest first). */
+export type AdminCourseRequests = { v: 1; ready: boolean; canWrite: boolean; waiting: AdminCourseRequest[]; working: AdminCourseRequest[]; done: AdminCourseRequest[] };
+export type CourseRequestDecision = "approve" | "decline" | "ready" | "printed" | "posted" | "collected" | "take_back";
+/** POST /admin/course-requests/decide. `note` is the reason, needed to decline. */
+export type CourseRequestDecideBody = { id: string; decision: CourseRequestDecision; note?: string };
+export type CourseRequestDecideResult = { status: CourseRequestStatus; step: CourseRequestStep | null; message: string };
+/** GET and PUT /admin/course-requests/:id/letter. `saved` false: the draft made from the student's record, not saved yet. */
+export type CourseLetter = { id: string; name: string; purpose: string; addressedTo: string; neededBy: string | null; about: string; body: string; saved: boolean };

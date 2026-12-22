@@ -157,6 +157,10 @@ export const DELETE_PLAN: readonly PlanStep[] = [
   { group: "account", table: "student_details", col: "user_id" },
   { group: "account", table: "credential_invites", col: "user_id" },
   { group: "account", table: "account_setup_tokens", col: "user_id" },
+  // Letter, certificate and data requests (the postal address and the letter hang from the request).
+  { group: "account", table: "course_request_addresses", col: "user_id" },
+  { group: "account", table: "course_request_letters", col: "user_id" },
+  { group: "account", table: "course_requests", col: "user_id" },
   // Progress, answers, test results, highlights and notes. Journal shares point at journal entries: they go first.
   { group: "learning", table: "journal_shares", col: "shared_by" },
   { group: "learning", table: "journal_entries", col: "user_id" },
