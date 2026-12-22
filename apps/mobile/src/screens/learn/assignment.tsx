@@ -34,7 +34,7 @@ export function AssignmentScreen() {
   return (
     <Screen
       testID="assignment"
-      title={a?.title ?? (l ? "Assignment" : undefined)}
+      title={a?.title ?? (l ? "Task" : undefined)}
       lead={l ? `Week ${l.week} · ${l.title}` : undefined}
       field={a ? <Pill tone="field">{due ?? "No due date"}</Pill> : undefined}
       gap={space[5]}

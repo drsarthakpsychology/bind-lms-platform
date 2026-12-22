@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { PersistedClient } from "@tanstack/react-query-persist-client";
 import { dehydrate, MutationCache, QueryCache, QueryClient, queryOptions, type Query, type QueryCache as QC, useMutation, useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { Platform } from "react-native";
@@ -10,11 +9,15 @@ import * as A from "./adapt";
 import * as K from "./adapt-core";
 import * as L from "./adapt-learn";
 import { ApiFailure, retrySoon } from "./errors";
+import { cacheStorage } from "./cache-store";
 import { onWriteConflict } from "./client";
 import { configureOnline, PROBE_TIMEOUT_MS } from "./online";
 import { outbox } from "./outbox";
 
 const DAY = 24 * 60 * 60 * 1000;
+
+/** How long a saved answer is kept on the phone. */
+export const KEEP_DAYS = 14;
 
 /**
  * When a read tries again. Not reaching the server: up to three more times, waiting
@@ -70,8 +73,9 @@ export const focusRefetch = (): boolean => Platform.OS === "web";
 /**
  * Server data. TanStack Query keeps a copy of every answer, shows it at once
  * the next time the screen opens, and refreshes it quietly. The copy is kept
- * on the phone between launches (a week, so a student who was away for a few
- * days still opens on their content) and wiped on sign-out. Video addresses
+ * on the phone between launches (two weeks, so a student who was away still
+ * opens on their content; clinic pages say when it was updated) and wiped on
+ * sign-out. Video addresses
  * and test questions are never kept.
  *
  * networkMode "offlineFirst": the first try always goes out (the offline flag
@@ -84,7 +88,7 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 30_000,
-      gcTime: 7 * DAY,
+      gcTime: KEEP_DAYS * DAY,
       networkMode: "offlineFirst",
       retry: shouldRetry,
       retryDelay,
@@ -109,12 +113,18 @@ queryClient.getQueryCache().subscribe((e) => {
 });
 
 /**
- * The most the phone's cache copy may hold (characters of JSON). Android's storage
- * cannot read back one value over about 2 MB: a bigger copy was written but failed
- * to load at the next start, so the app opened on nothing. Over this size, the
- * oldest copies are left out (tab screens are kept first).
+ * The most each of the phone's two copies may hold (characters of JSON); over it, the
+ * oldest answers are left out (tab screens are kept first). Both are read when the app
+ * opens, so they are kept to what a small phone reads in a moment.
+ *  - the everyday copy: Today, clinic, progress, lists. Small, written often.
+ *  - the reading copy: lesson text, notes, medicines. Bigger, and it seldom changes,
+ *    so it has its own file and is written only when something in it did.
  */
 export const PERSIST_MAX_CHARS = 1_500_000;
+export const PERSIST_TEXT_CHARS = 6_000_000;
+/** Reading matter (the first word of the key). */
+export const TEXT_KEYS = new Set(["section", "module", "figure", "library", "quick-notes", "quick-note", "note", "notes", "term", "terms", "practise-read"]);
+const isText = (q: { queryKey: readonly unknown[] }) => TEXT_KEYS.has(String(q.queryKey[0]));
 
 /** The copy to write: everything if it fits, else tab screens first and then the newest. */
 export function fitCache(client: PersistedClient, max = PERSIST_MAX_CHARS): PersistedClient {
@@ -256,14 +266,38 @@ export const whenIdle: WhenIdle = (fn) => {
  * copy is written at once (`flush`), so nothing recent is lost if the phone closes it.
  * Writes go one after another; sign-out's remove drops a waiting save and the remembered text.
  * `keep` leaves out of a copy read back anything that must not be on the phone (a copy written
- * before a key joined the never-kept list).
+ * before a key joined the never-kept list). `shape` names the shape of the saved answers: a copy
+ * of another shape gives back only the student's unsent work, never its answers.
  */
-export function createCachePersister(storage: Storage, key: string, every = SAVE_EVERY_MS, idle: WhenIdle = whenIdle, keep?: (q: DehydratedQuery) => boolean) {
+export function createCachePersister(storage: Storage, key: string, every = SAVE_EVERY_MS, idle: WhenIdle = whenIdle, keep?: (q: DehydratedQuery) => boolean, shape?: string) {
   let latest: PersistedClient | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let cancelIdle: (() => void) | null = null;
   let chain: Promise<void> = Promise.resolve();
   const memo = createTextMemo();
+  const textMemo = createTextMemo();
+  const textKey = `${key}.text`;
+  /** What the reading copy held when it was last written (null: not known yet). */
+  let textMark: string | null = null;
+  const markOf = (qs: DehydratedQuery[]) => qs.map((q) => `${q.queryHash}@${q.state.dataUpdatedAt}`).join("|");
+  const write = async (c: PersistedClient): Promise<void> => {
+    const all = c.clientState.queries;
+    const text = all.filter(isText);
+    const rest = text.length ? { ...c, clientState: { ...c.clientState, queries: all.filter((q) => !isText(q)) } } : c;
+    await storage.setItem(key, serializeCache(rest, PERSIST_MAX_CHARS, memo));
+    const mark = markOf(text);
+    if (mark === (textMark ?? "")) return;
+    await storage.setItem(textKey, serializeCache({ ...c, clientState: { mutations: [], queries: text } }, PERSIST_TEXT_CHARS, textMemo));
+    textMark = mark;
+  };
+  const read = async (k: string): Promise<PersistedClient | undefined> => {
+    const text = await storage.getItem(k);
+    if (!text) return undefined;
+    const c = JSON.parse(text) as PersistedClient;
+    if (!c?.clientState) return c;
+    if (shape !== undefined && c.buster !== shape) return { ...c, buster: shape, clientState: { ...c.clientState, queries: [] } };
+    return keep && c.clientState.queries ? { ...c, clientState: { ...c.clientState, queries: c.clientState.queries.filter(keep) } } : c;
+  };
   const stop = () => {
     if (timer) clearTimeout(timer);
     timer = null;
@@ -277,7 +311,7 @@ export function createCachePersister(storage: Storage, key: string, every = SAVE
     if (!c) return chain;
     chain = chain.then(async () => {
       try {
-        await storage.setItem(key, serializeCache(c, PERSIST_MAX_CHARS, memo));
+        await write(c);
       } catch {
         /* the next save writes it again */
       }
@@ -298,17 +332,22 @@ export function createCachePersister(storage: Storage, key: string, every = SAVE
       return Promise.resolve();
     },
     restoreClient: async (): Promise<PersistedClient | undefined> => {
-      const text = await storage.getItem(key);
-      if (!text) return undefined;
-      const c = JSON.parse(text) as PersistedClient;
-      if (!keep || !c?.clientState?.queries) return c;
-      return { ...c, clientState: { ...c.clientState, queries: c.clientState.queries.filter(keep) } };
+      // The reading copy on its own trouble never costs the everyday one.
+      const [main, text] = await Promise.all([read(key), read(textKey).catch(() => undefined)]);
+      const more = text?.clientState?.queries;
+      if (!main?.clientState || !more?.length) return main;
+      textMark = markOf(more);
+      return { ...main, clientState: { ...main.clientState, queries: [...main.clientState.queries, ...more] } };
     },
     removeClient: (): Promise<void> => {
       stop();
       latest = null;
       memo.clear();
-      chain = chain.then(() => storage.removeItem(key)).catch(() => undefined);
+      textMemo.clear();
+      chain = chain.then(async () => {
+        textMark = null;
+        await Promise.all([storage.removeItem(key), storage.removeItem(textKey)]);
+      }).catch(() => undefined);
       return chain;
     },
     /** Write the waiting copy now (the app is leaving the front). */
@@ -326,13 +365,17 @@ export function createCachePersister(storage: Storage, key: string, every = SAVE
 export const NEVER_PERSIST = new Set(["stream", "checkpoint", "config", "game", "prepSet", "setup", "admin"]);
 const keepable = (q: { queryKey: readonly unknown[] }) => !NEVER_PERSIST.has(String(q.queryKey[0]));
 
-export const persister = createCachePersister(AsyncStorage, "vibha.cache.v1", SAVE_EVERY_MS, whenIdle, keepable);
+/**
+ * The shape of the saved answers: worked out by the build from the files that define them
+ * (app.config.ts `cacheShape`). An app update that did not touch those files keeps everything
+ * saved on the phone; one that did starts fresh, but still sends unsent work.
+ */
+export const CACHE_SHAPE = `c4-${config.cacheShape}`;
+export const persister = createCachePersister(cacheStorage, "vibha.cache.v1", SAVE_EVERY_MS, whenIdle, keepable, CACHE_SHAPE);
 export const persistOptions = {
   persister,
-  maxAge: 7 * DAY,
-  // Copies saved by another build are dropped: their shape may be one this build's screens no longer read
-  // (the version stays 1.0.0 across many uploads, so the build number is part of it).
-  buster: `c3-${config.appVersion}-${config.appBuild}`,
+  maxAge: KEEP_DAYS * DAY,
+  buster: CACHE_SHAPE,
   dehydrateOptions: {
     shouldDehydrateQuery: (q: { queryKey: readonly unknown[]; state: { status: string } }) => q.state.status === "success" && keepable(q),
     // Queued writes still waiting for the internet are kept on the phone and sent after a restart.

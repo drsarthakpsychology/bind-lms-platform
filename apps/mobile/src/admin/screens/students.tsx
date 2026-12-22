@@ -239,7 +239,7 @@ export function AdminStudentsScreen() {
   });
 
   return (
-    <Screen tab title="People" lead={q.data ? `${shown.length} of ${rows.length} students` : undefined} right={<><BarAction label="Access for many students" icon={SlidersHorizontal} onPress={() => pushOnce("/admin/access")} testID="students-access" /><BarAction label="Add a student" icon={UserPlus} onPress={() => pushOnce("/admin/students/new")} testID="students-add" /></>} testID="admin-students" gap={space[4]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={bar} list={list}>
+    <Screen tab title="Students" lead={q.data ? `${shown.length} of ${rows.length} students` : undefined} right={<><BarAction label="Access for many students" icon={SlidersHorizontal} onPress={() => pushOnce("/admin/access")} testID="students-access" /><BarAction label="Add a student" icon={UserPlus} onPress={() => pushOnce("/admin/students/new")} testID="students-add" /></>} testID="admin-students" gap={space[4]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={bar} list={list}>
       <View style={{ flexDirection: "row", gap: space[2], alignItems: "center" }}>
         <SearchBox value={f.search} onChange={(search) => setF((x) => ({ ...x, search }))} placeholder="Name, email, roll, mobile" label="Search students" testID="students-search" />
         <Pressable

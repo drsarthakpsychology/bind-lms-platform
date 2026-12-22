@@ -179,7 +179,7 @@ export async function setStudyReminder(on: boolean, time: string): Promise<void>
   const [h = "19", m = "0"] = (time || "19:00").split(":");
   await Promise.resolve()
     .then(() => Notifications.scheduleNotificationAsync({
-    content: { title: "Time to study", body: "Ten minutes today keeps your streak going.", data: { target: { screen: "home", web: "/dashboard" } } },
+    content: { title: "Time to study", body: "Ten minutes is a good start.", data: { target: { screen: "home", web: "/dashboard" } } },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: Number(h) || 19, minute: Number(m) || 0, channelId: "default" },
   }))
     .catch(() => undefined);

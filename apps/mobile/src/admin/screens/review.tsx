@@ -224,7 +224,7 @@ function HandInsScreen() {
   const { refresh, refreshing } = useRefreshAdmin();
   const n = subs.data?.pending ?? 0;
   return (
-    <Screen title="Assignments to mark" lead={subs.data ? (n ? `${n} waiting for you` : "Nothing waiting") : "Work students handed in"} testID="admin-review" gap={space[5]} onRefresh={refresh} refreshing={refreshing}>
+    <Screen title="Tasks to check" lead={subs.data ? (n ? `${n} waiting for you` : "Nothing waiting") : "Work students handed in"} testID="admin-review" gap={space[5]} onRefresh={refresh} refreshing={refreshing}>
       <T v="small" tone="muted">
         Give a mark and feedback, or approve it as it is. The student gets a notice.
       </T>

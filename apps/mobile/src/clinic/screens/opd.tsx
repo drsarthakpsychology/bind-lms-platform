@@ -5,16 +5,18 @@ import { View } from "react-native";
 
 import { ConfirmSheet } from "@/admin/kit";
 import { messageOf } from "@/api/errors";
+import { useOffline } from "@/api/online";
 import { BackBar, OwnHeader, Button, Field, FieldCard, IconButton, Label, pebbleShape, QuietEmpty, Screen, Sheet, Skeleton, SkeletonCard, SkeletonGroup, Stone, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { Burst, LoadSwap, Press, ProgressRing, RollingNumber, useCelebrate } from "@/motion";
 import { AreaProvider, space, useTheme } from "@/theme";
 import { clinicCalls, clinicKeys, opdQuery, useOpd } from "../api";
 import { ClinicLoaded } from "../loaded";
+import { queueCaseCount, waitingCases } from "../log-queue";
 import type { Batch, OpdPage, OpdVisit } from "../contract";
-import { BATCH_NAME, casesLine, inIndia, pct, rangeLabel, relDay, todayIST, visitsNeeded } from "../logic";
+import { BATCH_NAME, casesLine, inIndia, isUnsent, pct, rangeLabel, relDay, todayIST, visitsNeeded } from "../logic";
 import { DEFAULT_TIMES, timesLine, useMyTeam } from "../teams";
-import { Line, StoneList, VisitPill } from "../ui";
+import { Line, Pill, StoneList, VisitPill } from "../ui";
 import { useMyRound } from "../rounds";
 import type { OpdVisitRound } from "../safe";
 import { go } from "@/api/prefetch";
@@ -64,14 +66,22 @@ function BatchChoice({ onPick, times }: { onPick: (b: Batch) => void; times: Cli
 }
 
 /** The log for one visit: how many cases (0 allowed) or "I was absent", and a one-line note. */
-function LogSheet({ visit, onClose, onDone }: { visit: OpdVisit | null; onClose: () => void; onDone: (papersDue: number) => void }) {
+function LogSheet({ visit, onClose, onDone, onKept }: { visit: OpdVisit | null; onClose: () => void; onDone: (papersDue: number) => void; /** No internet: the count is kept on the phone and sent later. */ onKept: () => void }) {
   const c = useTheme();
   const [n, setN] = React.useState(2);
   const [note, setNote] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const offline = useOffline();
+  const keep = () => {
+    if (!visit) return;
+    queueCaseCount({ assignmentId: visit.id, cases: n, note: note.trim() || undefined });
+    setNote("");
+    onKept();
+  };
   const send = async (absent: boolean) => {
     if (!visit) return;
+    if (offline && !absent) return keep();
     setBusy(true);
     setError(null);
     try {
@@ -79,6 +89,8 @@ function LogSheet({ visit, onClose, onDone }: { visit: OpdVisit | null; onClose:
       setNote("");
       onDone(r.papersDue);
     } catch (e) {
+      // The answer never came: the same count is kept and sent again (the server keeps one per day).
+      if (!absent && isUnsent(e)) return keep();
       haptic.warn();
       setError(messageOf(e));
     } finally {
@@ -111,8 +123,8 @@ function LogSheet({ visit, onClose, onDone }: { visit: OpdVisit | null; onClose:
             {error}
           </T>
         ) : null}
-        <Button label={`Save ${n} ${n === 1 ? "case" : "cases"}`} busy={busy} needsServer onPress={() => send(false)} testID="log-save" />
-        <Button kind="quiet" label="I was absent" disabled={busy} onPress={() => void send(true)} testID="log-absent" />
+        <Button label={`Save ${n} ${n === 1 ? "case" : "cases"}`} busy={busy} onPress={() => send(false)} testID="log-save" />
+        <Button kind="quiet" label="I was absent" disabled={busy} needsServer onPress={() => void send(true)} testID="log-absent" />
       </View>
     </Sheet>
   );
@@ -121,6 +133,7 @@ function LogSheet({ visit, onClose, onDone }: { visit: OpdVisit | null; onClose:
 function VisitRow({ v, onLog }: { v: OpdVisitRound; onLog: () => void }) {
   const today = todayIST();
   const canLog = v.status === "to_log" || v.status === "today";
+  const waiting = waitingCases.use((l) => l.find((x) => x.assignmentId === v.id)?.cases);
   return (
     <Line testID={`visit-${v.id}`}>
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -145,7 +158,7 @@ function VisitRow({ v, onLog }: { v: OpdVisitRound; onLog: () => void }) {
           </T>
         ) : null}
       </View>
-      {canLog ? <Button small={v.status === "to_log"} kind={v.status === "to_log" ? "primary" : "text"} full={false} label="Log cases" onPress={onLog} testID={`visit-${v.id}-log`} /> : <VisitPill s={v.status} />}
+      {waiting !== undefined ? <Pill tone="warn" testID={`visit-${v.id}-waiting`}>{`${waiting} ${waiting === 1 ? "case" : "cases"}, waiting to send`}</Pill> : canLog ? <Button small={v.status === "to_log"} kind={v.status === "to_log" ? "primary" : "text"} full={false} label="Log cases" onPress={onLog} testID={`visit-${v.id}-log`} /> : <VisitPill s={v.status} />}
     </Line>
   );
 }
@@ -328,6 +341,11 @@ export function OpdScreen() {
                 <LogSheet
                   visit={logging}
                   onClose={() => setLogging(null)}
+                  onKept={() => {
+                    setLogging(null);
+                    haptic.success();
+                    toast.show("Saved on this phone. It sends by itself when you are online.");
+                  }}
                   onDone={(papersDue) => {
                     setLogging(null);
                     // Cases stated now need their papers: the toast offers the way there.

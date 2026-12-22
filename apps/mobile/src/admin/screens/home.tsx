@@ -7,20 +7,24 @@ import { View } from "react-native";
 
 import { AdminTodayBlock } from "@/clinic/admin/today";
 import { useAdminClinicToday } from "@/clinic/api";
-import { Row, Skeleton, SkeletonGroup, SkeletonRow, SkeletonStatRow, SkeletonTitle, T } from "@/ds";
+import { useOnlineQueue } from "@/clinic/online";
+import type { AdminPapers } from "@/clinic/papers";
+import { useAdminPapers } from "@/clinic/plan-api";
+import { useDayRequests } from "@/clinic/teams";
+import { Block, BlockGrid, Row, Skeleton, SkeletonGroup, SkeletonRow, SkeletonTitle, T } from "@/ds";
 import { config } from "@/lib/config";
-import { space, useTheme } from "@/theme";
-import { useAdminHome } from "../api";
+import { useTheme } from "@/theme";
+import { useAdminHome, useEnquiries } from "../api";
 import { useFailedEmails, useWallReports } from "../live";
 import type { AdminHome } from "../contract";
 import { todoHref } from "../safe";
 import { attentionGroups } from "../format";
-import { Dot, Loaded, Meter } from "../kit";
+import { Dot, Loaded } from "../kit";
 import { openCompose, openStudent } from "../nav";
 import { useAdminRole, VIEW_ONLY_LINE } from "../role";
-import { BarAction, Group, Panel, Screen, Tiles } from "../ui";
+import { BarAction, Group, Panel, Screen } from "../ui";
 
-/** One line of the Needs attention list: the count, what it is, who. */
+/** One line of the Waiting for you list: the count, what it is, who. */
 function TodoRow({ count, label, detail, urgent, onPress, testID }: { count: number; label: string; detail: string; urgent?: boolean; onPress: () => void; testID?: string }) {
   const c = useTheme();
   return (
@@ -47,76 +51,91 @@ function openTodo(web: string) {
   else void openLink(`${config.site}${to.web}`);
 }
 
+type Todo = { key: string; count: number; label: string; detail: string; urgent: boolean; go: () => void };
+
 /**
- * Admin Home: what needs attention right now, the numbers that matter, who is
- * on, and how each cohort is doing. (Today's sessions with Show code sit above
- * this, from the clinic.)
+ * What waits at the clinic and in admissions, each queue once, with its count:
+ * case PDFs, leave, online attendance, OPD day changes, new enquiries. A queue
+ * the server does not have (or this admin may not open) counts as nothing.
+ */
+export function useWaiting(): Todo[] {
+  const clinic = useAdminClinicToday().data;
+  const papers = useAdminPapers({ state: "waiting" }).data;
+  const online = useOnlineQueue().data;
+  const days = useDayRequests("pending").data;
+  const enquiries = useEnquiries().data?.items;
+  const nPapers = papers?.ready ? ((papers as AdminPapers).counts?.waiting ?? 0) : 0;
+  const nOnline = online?.ready ? online.counts.pending : 0;
+  const nDays = days?.ready ? days.requests.filter((r) => r.status === "pending").length : 0;
+  const nNew = enquiries?.filter((e) => !e.answered).length ?? 0;
+  const list: Todo[] = [
+    { key: "papers", count: nPapers, label: "Case PDFs", detail: "to accept", urgent: false, go: () => pushOnce("/admin/clinic/papers") },
+    { key: "leave", count: clinic?.pendingLeaves ?? 0, label: "Leave requests", detail: "to decide", urgent: false, go: () => pushOnce("/admin/clinic/leaves") },
+    { key: "online", count: nOnline, label: "Online attendance", detail: "to decide", urgent: false, go: () => pushOnce("/admin/clinic/online") },
+    { key: "days", count: nDays, label: "OPD day changes", detail: "to decide", urgent: false, go: () => pushOnce("/admin/clinic/teams") },
+    { key: "enquiries", count: nNew, label: "New enquiries", detail: "to answer", urgent: false, go: () => pushOnce("/admin/people?tab=enquiries") },
+  ];
+  return list.filter((t) => t.count > 0);
+}
+
+/**
+ * Admin Today: the queues waiting for a decision as tiles, then everything
+ * else to do as a list, then who is on VIBHA. (Today's sessions with Show
+ * code sit above this, from the clinic.) Each queue is here once.
  */
 export function AdminHomeView({ data }: { data: AdminHome }) {
   const clinic = useAdminClinicToday().data;
   const failed = useFailedEmails().data?.items.length ?? 0;
   const reports = useWallReports().data?.length ?? 0;
+  const waiting = useWaiting();
   const groups = attentionGroups(data.needsLook);
   const names = (rows: { name: string }[]) => (rows.length <= 2 ? rows.map((r) => r.name).join(" and ") : `${rows[0]!.name}, ${rows[1]!.name} and ${rows.length - 2} more`);
   const toGrade = data.today.submissionsToGrade;
-  // The server's own list (the website's Home, same words and counts) when it sends one.
+  // The server's own list (the website's Today, same words and counts) when it sends one.
   const fromServer = data.todo.map((t) => ({ key: t.id, count: t.count, label: t.label, detail: t.detail, urgent: t.urgent, go: () => openTodo(t.target.web) }));
-  const todo = fromServer.length ? fromServer : [
+  const todo: Todo[] = fromServer.length ? fromServer : [
     ...groups.map((g) => ({ key: g.flag as string, count: g.students.length, label: g.label, detail: names(g.students), urgent: false, go: () => (g.students.length === 1 ? openStudent(g.students[0]!.id) : pushOnce(`/admin/students?flag=${g.flag}`)) })),
     ...(data.counts.openComplaints ? [{ key: "concerns", count: data.counts.openComplaints, label: "Private concerns", detail: "Students raised a concern. Answer them first.", urgent: true, go: () => pushOnce("/admin/doubts?view=complaint") }] : []),
-    ...(toGrade ? [{ key: "grade", count: toGrade, label: "Waiting for a grade", detail: "Hand-ins students sent in.", urgent: false, go: () => pushOnce("/admin/review") }] : []),
+    ...(toGrade ? [{ key: "grade", count: toGrade, label: "Tasks to check", detail: "Work students sent in.", urgent: false, go: () => pushOnce("/admin/review") }] : []),
   ];
-  if (clinic?.pendingLeaves) todo.push({ key: "leave", count: clinic.pendingLeaves, label: "Leave requests", detail: "Students asked for leave. Approve or turn down.", urgent: false, go: () => pushOnce("/admin/clinic/leaves") });
-  if (clinic?.logsDue) todo.push({ key: "logs", count: clinic.logsDue, label: "Case logs due", detail: "OPD days with no cases logged yet.", urgent: false, go: () => pushOnce("/admin/clinic/trackers?show=logs") });
+  if (clinic?.logsDue) todo.push({ key: "logs", count: clinic.logsDue, label: "Cases not written up", detail: "OPD days with no cases logged yet.", urgent: false, go: () => pushOnce("/admin/clinic/trackers?show=logs") });
   if (reports && !todo.some((t) => t.key.includes("wall"))) todo.push({ key: "wall", count: reports, label: "Wall reports", detail: "Posts and doubts students reported. Read and mark handled.", urgent: false, go: () => pushOnce("/admin/wall-reports") });
   if (failed && !todo.some((t) => t.key.includes("email") && t.label.toLowerCase().includes("fail"))) todo.push({ key: "failed-emails", count: failed, label: "Emails that did not arrive", detail: "Send them again, or clear them.", urgent: false, go: () => pushOnce("/admin/failed-emails") });
-  const total = todo.reduce((n, t) => n + t.count, 0);
+  const total = [...todo, ...waiting].reduce((n, t) => n + t.count, 0);
   return (
     <>
-      <Group title="To do today" count={total || undefined} testID="needs-look">
+      <Group title="Waiting for you" count={total || undefined} testID="needs-look">
+        {waiting.length ? (
+          <BlockGrid>
+            {waiting.map((t, i) => (
+              <Block key={t.key} wide={i === 0 && waiting.length % 2 === 1} tone={i === 0 ? "blue" : "soft"} label={t.label} big={String(t.count)} note={t.detail} onPress={t.go} testID={`todo-${t.key}`} />
+            ))}
+          </BlockGrid>
+        ) : null}
         {todo.length ? (
           <Panel rows>
             {todo.map((t) => (
               <TodoRow key={t.key} testID={`todo-${t.key}`} count={t.count} label={t.label} detail={t.detail} urgent={t.urgent} onPress={t.go} />
             ))}
           </Panel>
-        ) : (
+        ) : waiting.length ? null : (
           <Panel>
             <T v="bodyStrong">All clear today</T>
             <T v="small" tone="muted">
-              Nothing needs you right now. New doubts, leave requests and hand-ins show here.
+              Nothing needs you right now. Requests, case PDFs, enquiries and doubts show here.
             </T>
           </Panel>
         )}
       </Group>
-      <Group title="Numbers">
-        <Tiles
-          items={[
-            { value: data.counts.students, label: "students", onPress: () => pushOnce("/admin/students"), testID: "home-students" },
-            { value: data.counts.activeThisWeek, label: "active this week", onPress: () => pushOnce("/admin/activity") },
-            { value: data.counts.locked, label: "paused", tone: "warn", onPress: () => pushOnce("/admin/students?account=locked"), testID: "home-locked" },
-          ]}
+      <Panel rows>
+        <Row
+          testID="home-live"
+          title={data.live.length ? `${data.live.length} on VIBHA now` : "Nobody on VIBHA right now"}
+          meta={data.live.length ? "See who and what they are doing" : "See this week in Activity"}
+          icon={<Dot tone={data.live.length ? "ok" : "quiet"} />}
+          onPress={() => pushOnce(data.live.length ? "/admin/activity?view=live" : "/admin/activity")}
         />
-        <Panel rows>
-          <Row
-            testID="home-live"
-            title={data.live.length ? `${data.live.length} on VIBHA now` : "Nobody on VIBHA right now"}
-            meta={data.live.length ? "See who and what they are doing" : "See this week in Activity"}
-            icon={<Dot tone={data.live.length ? "ok" : "quiet"} />}
-            onPress={() => pushOnce(data.live.length ? "/admin/activity?view=live" : "/admin/activity")}
-          />
-          <Row testID="home-insights" title="Learning" meta="Who is behind, and what the class finds hard" onPress={() => pushOnce("/admin/teaching")} />
-        </Panel>
-      </Group>
-      {data.cohorts.length ? (
-        <Group title="Cohorts" action={{ label: "All cohorts", onPress: () => pushOnce("/admin/cohorts") }}>
-          <Panel rows>
-            {data.cohorts.map((x) => (
-              <Row key={x.id} title={x.name} meta={`${x.week} active this week${x.behind ? ` · ${x.behind} behind` : ""}`} trailing={`${x.members} students`} below={<View style={{ paddingTop: space[1] }}><Meter pct={x.pct} label={`${x.pct}%`} /></View>} onPress={() => pushOnce(`/admin/cohort/${x.id}`)} />
-            ))}
-          </Panel>
-        </Group>
-      ) : null}
+      </Panel>
     </>
   );
 }
@@ -129,8 +148,6 @@ export function AdminHomeSkeleton() {
       {[0, 1, 2].map((i) => (
         <SkeletonRow key={i} i={i} />
       ))}
-      <SkeletonTitle w="30%" />
-      <SkeletonStatRow n={3} />
       <Skeleton h={56} r={12} />
     </SkeletonGroup>
   );

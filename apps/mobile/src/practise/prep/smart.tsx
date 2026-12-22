@@ -61,7 +61,7 @@ function PayoutPanel({ p, title, right, total, lesson, children }: { p: SmartPay
       scoreOf={lesson ? "of 3 stars" : `of ${total}`}
       right={right}
       total={total}
-      line={p.goalHit ? "Daily goal done. Come back tomorrow to keep your streak." : undefined}
+      line={p.goalHit ? "Daily goal done. Well done." : undefined}
       stats={[
         { label: "XP", value: `+${p.xp}` },
         { label: "Streak", value: `${p.streak.count} ${p.streak.count === 1 ? "day" : "days"}` },

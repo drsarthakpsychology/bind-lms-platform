@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -26,6 +27,17 @@ const GOOGLE_SERVICES = googleServices();
 /** The Expo project id push tokens need (GitHub variable EAS_PROJECT_ID). A made-up value is ignored. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EAS_PROJECT_ID = UUID.test((process.env.EAS_PROJECT_ID ?? "").trim()) ? (process.env.EAS_PROJECT_ID ?? "").trim() : undefined;
+/**
+ * The shape of the server answers the app keeps on the phone, as a short code made from the
+ * files that define them. An update that leaves these files alone keeps what is saved on the
+ * phone (src/api/queries.ts, CACHE_SHAPE). Comments and spacing do not count.
+ */
+const SHAPE_FILES = ["src/api/contract.ts", "src/api/adapt.ts", "src/api/adapt-core.ts", "src/api/adapt-learn.ts", "src/api/map-wall.ts", "src/api/learn.ts", "src/api/queries.ts", "src/clinic/contract.ts", "src/clinic/safe.ts", "src/clinic/plan.ts", "src/clinic/papers.ts", "src/clinic/rounds.ts", "src/clinic/teams.ts", "src/clinic/online.ts", "src/library/quick-notes.ts", "src/library/quick-notes-types.ts", "src/practise/contract.ts", "src/practise/api.ts"];
+export function cacheShape(read: (file: string) => string = (f) => fs.readFileSync(path.join(__dirname, f), "utf8")): string {
+  const bare = SHAPE_FILES.map((f) => read(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/\s+/g, ""));
+  return crypto.createHash("sha256").update(bare.join("\n")).digest("hex").slice(0, 12);
+}
+
 /**
  * Version shown in the stores. Raise it by hand for each public release (1.0.0, 1.0.1, 1.1.0).
  * The build number (Android versionCode, iPhone buildNumber) must go up on every upload:
@@ -238,6 +250,7 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
     // Instagram's Story editor opens straight away only with a Facebook app id (GitHub variable FACEBOOK_APP_ID, digits only).
     // Without it, "Add to Instagram" still opens Instagram, which asks Story, Feed or Chats.
     facebookAppId: /^\d{5,20}$/.test((process.env.FACEBOOK_APP_ID ?? "").trim()) ? (process.env.FACEBOOK_APP_ID ?? "").trim() : undefined,
+    cacheShape: cacheShape(),
     eas: { projectId: EAS_PROJECT_ID },
     // What this build has for push, so Settings can say plainly when notifications are not set up.
     push: { projectId: Boolean(EAS_PROJECT_ID), firebase: Boolean(GOOGLE_SERVICES) },

@@ -147,7 +147,7 @@ export function ShopScreen() {
       onRefresh={() => void q.refetch()}
       refreshing={q.isRefetching}
       field={
-        <View accessible accessibilityLabel={`Your XP: ${bal}. ${d.streak.count > 0 ? `${d.streak.count} day streak${d.streak.alive ? "" : ", lost"}` : "No streak yet"}`} style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: space[4], backgroundColor: c.brand, borderRadius: layout.radiusLg, paddingVertical: space[3], paddingHorizontal: space[4] }}>
+        <View accessible accessibilityLabel={`Your XP: ${bal}. ${d.streak.count > 0 ? `${d.streak.count} day streak` : "No streak yet"}`} style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: space[4], backgroundColor: c.brand, borderRadius: layout.radiusLg, paddingVertical: space[3], paddingHorizontal: space[4] }}>
           <View>
             <T v="caption" tone="onBrand">
               Your XP
@@ -167,7 +167,7 @@ export function ShopScreen() {
               </T>
             </View>
             <T v="caption" tone="onBrand">
-              {d.streak.alive || d.streak.count <= 0 ? "Streak" : "Streak lost"}
+              Streak
             </T>
           </View>
         </View>

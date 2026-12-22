@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 import { pushOnce } from "@/api/prefetch";
-import { FileCheck, MessageCircleQuestion, Trophy, Video } from "lucide-react-native";
+import { FileCheck, Microscope, Trophy, Video } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -143,12 +143,12 @@ function ClassView({ d }: { d: Learning }) {
 
 function StudentWork() {
   return (
-    <Group title="Student work">
+    <Group title="Lectures and work">
       <Panel rows>
-        <Row title="Doubts and concerns" meta="Questions students asked you" icon={<IconDot icon={MessageCircleQuestion} />} onPress={() => pushOnce("/admin/doubts")} testID="learn-doubts" />
-        <Row title="Assignments to mark" meta="Work students handed in" icon={<IconDot icon={FileCheck} />} onPress={() => pushOnce("/admin/review")} testID="learn-review" />
+        <Row title="Tasks to check" meta="Work students handed in" icon={<IconDot icon={FileCheck} />} onPress={() => pushOnce("/admin/review")} testID="learn-review" />
         <Row title="Leaderboard" meta="Points, every student" icon={<IconDot icon={Trophy} />} onPress={() => pushOnce("/admin/leaderboard")} testID="learn-board" />
-        <Row title="Lessons" meta="Hide, lock or unlock each lecture, and fix its title" icon={<IconDot icon={Video} />} onPress={() => pushOnce("/admin/lessons")} testID="learn-courses" />
+        <Row title="Lab work" meta="Who did each practical, their numbers and reports" icon={<IconDot icon={Microscope} />} onPress={() => pushOnce("/admin/lab")} testID="learn-lab" />
+        <Row title="Courses" meta="Add, hide, lock or unlock each lecture" icon={<IconDot icon={Video} />} onPress={() => pushOnce("/admin/lessons")} testID="learn-courses" />
       </Panel>
     </Group>
   );
@@ -159,13 +159,13 @@ export function LearningScreen() {
   const [view, setView] = React.useState<"students" | "class">(params.view === "class" ? "class" : "students");
   const q = useLearning();
   return (
-    <Screen tab title="Learning" lead="How every student is studying" testID="admin-learning" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+    <Screen tab title="Teaching" testID="admin-learning" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+      <StudentWork />
       <FilterChips label="View" value={view} onChange={setView} testID="learn-view" options={[{ id: "students", name: "Each student" }, { id: "class", name: "Whole class" }]} />
       <Loaded q={q} what="learning" skeleton={<RowsSkeleton rows={8} />}>
         {(d) => (view === "class" ? <ClassView d={d} /> : <StudentList d={d} />)}
       </Loaded>
       <TaskLectureRows />
-      <StudentWork />
     </Screen>
   );
 }

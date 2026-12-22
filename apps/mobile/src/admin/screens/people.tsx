@@ -302,7 +302,7 @@ function Enquiries() {
   );
 }
 
-/** People: who to contact next. Quick views, search, and email several at once. */
+/** Enquiries: who to contact next. Quick views, search, and email several at once. */
 export function AdminPeopleScreen() {
   const c = useTheme();
   const params = useLocalSearchParams<{ tab?: string; view?: string }>();
@@ -315,7 +315,7 @@ export function AdminPeopleScreen() {
   return (
     <Screen
       listSlot
-      title="People"
+      title="Enquiries"
       testID="admin-people"
       gap={space[4]}
       onRefresh={refresh}
@@ -331,8 +331,8 @@ export function AdminPeopleScreen() {
     >
       <ScrollTabs
         tabs={[
-          { id: "pipeline" as const, name: "Pipeline" },
-          { id: "enquiries" as const, name: "Enquiries" },
+          { id: "pipeline" as const, name: "Everyone" },
+          { id: "enquiries" as const, name: "Form messages" },
         ]}
         value={tab}
         onChange={setTab}

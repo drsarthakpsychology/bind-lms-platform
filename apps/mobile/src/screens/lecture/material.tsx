@@ -14,6 +14,7 @@ import { Fetched } from "@/screens/learn/parts";
 import { config } from "@/lib/config";
 import { OnceHint } from "@/lib/once";
 import { openLink } from "@/lib/open";
+import { useVideoCaptureBlock } from "@/lib/screenshots";
 import { fixed, layout, space, useTheme } from "@/theme";
 
 /**
@@ -193,6 +194,7 @@ function ImageView({ m }: { m: Material }) {
 }
 
 function MediaPlayer({ m, headers }: { m: Material; headers: Record<string, string> }) {
+  useVideoCaptureBlock();
   const player = useVideoPlayer({ uri: fileUrl(m), headers }, (p) => {
     p.staysActiveInBackground = false;
   });

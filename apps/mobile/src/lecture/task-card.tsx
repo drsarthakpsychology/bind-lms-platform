@@ -184,7 +184,7 @@ export function TaskCard({ a, requires, onOpen, now }: { a: Assignment; requires
   const kind = taskKind(a);
   if (!kind) {
     if (a.submission) return null;
-    return <Tile testID="lecture-assignment-card" icon={NotebookPen} title={a.title} meta={requires ? "Hand this in to finish the lecture" : "Assignment for this lecture"} trailing={<Pill tone="warm">To do</Pill>} onPress={onOpen} />;
+    return <Tile testID="lecture-assignment-card" icon={NotebookPen} title={a.title} meta={requires ? "Hand this in to finish the lecture" : "Task for this lecture"} trailing={<Pill tone="warm">To do</Pill>} onPress={onOpen} />;
   }
   const pill = statusPill(a, now);
   const due = taskState(a) === "not_done" || taskState(a) === "redo" ? dueText(a.dueAt, now) : null;

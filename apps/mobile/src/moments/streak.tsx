@@ -62,7 +62,7 @@ export function StreakPanel({ days, onClose }: { days: number; onClose: () => vo
   const copyStyle = useAnimatedStyle(() => ({ opacity: copy.value, transform: [{ translateY: (1 - copy.value) * 8 }] }));
   const filled = Math.min(7, days);
   const dow = new Date().getDay();
-  const line = days === 1 ? "Day one. Come back tomorrow to keep it going." : `${days} days in a row. Keep the flame going tomorrow.`;
+  const line = days === 1 ? "Day one. A good start." : `${days} days in a row. Well done.`;
   return (
     <View style={{ flex: 1, justifyContent: "flex-end" }} testID="moment-streak" onTouchStart={() => setTouched(true)}>
       <Animated.View style={[{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.32)" }, scrimStyle]}>

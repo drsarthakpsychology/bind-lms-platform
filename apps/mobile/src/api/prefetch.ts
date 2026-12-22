@@ -3,6 +3,8 @@ import { router } from "expo-router";
 
 import { adminQo } from "@/admin/api";
 import { clinicAdminQo, clinicQo, clinicRouteReads } from "@/clinic/api";
+import { addDays, mondayOf, todayIST } from "@/clinic/logic";
+import { teamQo } from "@/clinic/teams";
 import { session } from "@/auth";
 import { prepSetPathOf, prepSetQuery, readQuery } from "@/practise/api";
 import type * as C from "./contract";
@@ -78,14 +80,22 @@ export function tabReads(me: C.Me | null): Read[] {
   if (me.access.lecturesOnly) return [qo.home(), qo.courses(), qo.doubts(false)];
   const reads: (Read | false)[] = [
     qo.home(),
-    // Home's "Your day" block (schedule, OPD day, scan).
+    // The tiles of Today and Clinic: my OPD days, the class week and the next, my team. Kept on the
+    // phone, so they are there with no internet too.
     clinicQo.today(),
+    clinicQo.opd(),
+    clinicQo.week(mondayOf(todayIST())),
+    teamQo.mine(),
     qo.achievements(),
     qo.progress(),
     can.lectures !== false && qo.courses(),
     can.study !== false && qo.study(),
     can.study !== false && quickQo.library(),
     learnQo.assignments(),
+    clinicQo.week(addDays(mondayOf(todayIST()), 7)),
+    // Leave balance and my attendance, for the clinic with no internet.
+    clinicQo.leave(),
+    clinicQo.attendance(),
     (can.practice !== false || can.games !== false) && readQuery("/practise"),
     (can.practice !== false || can.games !== false) && readQuery("/prep"),
     can.medicines !== false && qo.medicines(),
@@ -132,7 +142,7 @@ export function routeReads(href: string): Read[] {
       return [qo.section(b, c), qo.module(b), learnQo.marks()];
     case "notes":
       return b ? [isQuickId(b) ? quickQo.note(b) : learnQo.note(b)] : [quickQo.library()];
-    // The Study tab: modules and Quick Notes.
+    // Modules and notes.
     case "library":
       return [qo.study(), quickQo.library()];
     case "reference":
