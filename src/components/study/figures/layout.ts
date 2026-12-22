@@ -49,12 +49,14 @@ export function layoutLabels(viewBox: string, labels: FigureLabel[], px: number)
   const mid = x0 + w / 2;
   // Split by which half the part is in, then even the two sides out.
   const sides: { left: FigureLabel[]; right: FigureLabel[] } = { left: [], right: [] };
-  for (const l of labels) (l.x < mid ? sides.left : sides.right).push(l);
+  for (const l of labels) (l.side ? sides[l.side] : l.x < mid ? sides.left : sides.right).push(l);
   const balance = () => {
     const [big, small] = sides.left.length > sides.right.length ? [sides.left, sides.right] : [sides.right, sides.left];
     while (big.length - small.length > 2) {
-      big.sort((a, b) => Math.abs(b.x - mid) - Math.abs(a.x - mid));
-      small.push(big.pop() as FigureLabel);
+      // The one nearest the middle moves over; a label with a fixed side stays.
+      const free = big.filter((l) => !l.side).sort((a, b) => Math.abs(a.x - mid) - Math.abs(b.x - mid))[0];
+      if (!free) break;
+      small.push(...big.splice(big.indexOf(free), 1));
     }
   };
   balance();

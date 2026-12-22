@@ -223,7 +223,7 @@ export const sleepCentres: FigureDef = {
     { id: "tmn", name: "Tuberomammillary nucleus", x: 290, y: 258, about: "Histamine wake neurons; blocking histamine H1 receptors (promethazine, mirtazapine, quetiapine) causes drowsiness." },
     { id: "raphe", name: "Raphe (serotonin)", x: 352, y: 258, about: "Active in waking, quieter in deep sleep and silent in REM sleep." },
     { id: "ppt", name: "PPT and LDT", x: 362, y: 286, about: "Acetylcholine neurons that switch on REM sleep and its dreaming." },
-    { id: "lc", name: "Locus coeruleus", x: 370, y: 302, about: "Noradrenaline wake neurons, silent in REM sleep; prazosin calms them to reduce PTSD nightmares." },
+    { id: "lc", name: "Locus coeruleus", x: 370, y: 302, about: "Noradrenaline wake neurons, silent in REM sleep; prazosin blocks the alpha-1 receptors their signal lands on, which is why it is tried for PTSD nightmares." },
     { id: "pineal", name: "Pineal gland", x: 404, y: 206, about: "Releases melatonin at night under the clock's control; melatonin given in the evening shifts the clock earlier." },
     { id: "melatonin", name: "Clock to pineal route", x: 330, y: 222, about: "The clock reaches the pineal by a long route through the spinal cord and sympathetic chain, drawn here as a short dashed line." },
   ],
@@ -248,7 +248,7 @@ export const hypothalamus: FigureDef = {
       <path d={sm([[80, 60], [260, 40], [460, 60], [500, 140], [470, 170], [320, 170], [150, 170], [90, 140]], true)} fill={C.t3} stroke={C.ink} strokeWidth={2} data-part="thalamus" />
       <path d={sm([[90, 170], [460, 170], [480, 230], [440, 300], [380, 320], [300, 330], [230, 340], [150, 320], [80, 270], [70, 210]], true)} fill={C.t1} stroke={C.ink} strokeWidth={2} />
       <Groove d="M90 172 C200 176 360 176 470 170" w={2} dash="6 5" part="sulcus" />
-      <path d={sm(ell(96, 160, 16, 14, 10))} fill={C.paper} stroke={C.ink} strokeWidth={1.6} />
+      <path d={sm(ell(96, 160, 16, 14, 10))} fill={C.paper} stroke={C.ink} strokeWidth={1.6} data-part="commissure" />
       <path d="M86 176 C80 220 84 270 100 310" stroke={C.ink} strokeWidth={2} fill="none" />
       <path d={sm(ell(126, 334, 34, 16, 12))} fill={C.paper} stroke={C.ink} strokeWidth={1.8} data-part="chiasm" />
       <path d="M236 338 C240 360 238 380 232 396" stroke={C.ink} strokeWidth={14} strokeLinecap="round" fill="none" />
@@ -271,7 +271,6 @@ export const hypothalamus: FigureDef = {
       ).map(([id, x, y, rx, ry, f]) => (
         <path key={id} d={sm(ell(x, y, rx, ry, 12))} fill={f} stroke={C.ink} strokeWidth={1.4} strokeDasharray={id === "lateral" ? "5 4" : undefined} data-part={id} />
       ))}
-      <Note x={24} y={130} size={13} anchor="start">Anterior commissure</Note>
       <Note x={60} y={40} anchor="start" size={13}>Front</Note>
     </g>
   ),
@@ -289,6 +288,7 @@ export const hypothalamus: FigureDef = {
     { id: "posterior", name: "Posterior nucleus", x: 400, y: 220, about: "Helps keep the body warm and awake." },
     { id: "tmn", name: "Tuberomammillary nucleus", x: 410, y: 286, about: "Histamine wake neurons; antihistamines sedate by blocking their signal." },
     { id: "mammillary", name: "Mammillary body", x: 370, y: 318, about: "Part of the memory circuit, damaged in Wernicke and Korsakoff syndrome." },
+    { id: "commissure", name: "Anterior commissure", x: 96, y: 160, about: "A small bundle of fibres joining the two halves of the brain. It marks the front edge of the hypothalamus." },
     { id: "chiasm", name: "Optic chiasm", x: 126, y: 334, about: "The crossing of the optic nerves under the front of the hypothalamus." },
     { id: "stalk", name: "Pituitary stalk", x: 238, y: 370, about: "Carries nerve fibres and portal blood vessels to the pituitary gland." },
   ],

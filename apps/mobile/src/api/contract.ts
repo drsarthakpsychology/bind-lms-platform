@@ -799,7 +799,7 @@ export type WidgetKind =
   | "guess" | "decide" | "sort" | "build" | "moodline" | "worked" | "synapse" | "reveal" | "flow" | "curve" | "layers" | "brainmap"
   | "journey" | "neuron" | "pathways" | "receptor" | "conditioning" | "memoryflow" | "stress" | "timeline" | "compare" | "attention"
   | "dissonance" | "conservation" | "experiment" | "release" | "thoughtrecord" | "hypnogram" | "strange" | "illusion" | "nervoussystem"
-  | "brainexplorer" | "actionpotential" | "synapse3d" | "genogram" | "hpaloop" | "brainslicer" | "amesroom" | "figure";
+  | "brainexplorer" | "actionpotential" | "synapse3d" | "genogram" | "hpaloop" | "brainslicer" | "amesroom" | "figure" | "link";
 
 export type GuessData = { prompt: Inline; min: number; max: number; step?: number; unit: string; answer: [number, number]; reveal: Inline; clinician?: Inline };
 export type DecideData = { scene: Inline; ask: Inline; choices: { label: Inline; verdict: "best" | "ok" | "harm"; outcome: Inline; why: Inline }[] };
@@ -810,14 +810,34 @@ export type WorkedData = { title: Inline; steps: { q: Inline; a: Inline }[]; you
 export type SynapseData = { drug: "ssri" | "snri" | "maoi" | "none"; caption?: Inline };
 export type RevealData = { prompt: Inline; answer: Inline };
 export type FlowData = { title?: Inline; layout: "chain" | "cycle" | "tree"; nodes: { id: string; label: Inline; detail?: Inline; parent?: string }[]; edgeLabels?: Record<string, Inline>; caption?: Inline };
-export type CurveData = { kind: "normal" | "sdt" | "forgetting" | "inverted-u" | "dose-response" | "half-life"; title?: Inline; caption?: Inline };
+export type CurveData = {
+  kind: "normal" | "sdt" | "forgetting" | "inverted-u" | "dose-response" | "half-life";
+  title?: Inline;
+  caption?: Inline;
+  /** normal: a sample-size slider (the curve of sample means gets narrower). */
+  sample?: boolean;
+  /** normal: a second curve this many standard deviations to the right (an effect size). */
+  second?: number;
+  /** sdt: per cent of people who have the condition; adds a "how common" slider and counts per 1,000. */
+  common?: number;
+  /** sdt: a LOW score means the condition is present (memory tests), so "yes" is on the left. */
+  low?: boolean;
+  /** sdt: names for the two groups, for example "well" and "has dementia". */
+  groups?: [string, string];
+  /** dose-response: what the picture opens on. */
+  show?: "potency" | "partial" | "antagonist" | "harm";
+  /** half-life: hours for the level to halve, hours between doses, and what the picture opens on. */
+  halfLife?: number;
+  every?: number;
+  plan?: "steady" | "miss" | "stop" | "load";
+};
 export type LayersData = { title?: Inline; shape: "pyramid" | "rings" | "stack" | "iceberg"; layers: { label: Inline; detail: Inline }[]; caption?: Inline };
 export type BrainMapData = { title?: Inline; focus?: string[]; notes?: Record<string, Inline>; caption?: Inline };
-export type JourneyData = { drug: string; target: string; route?: "oral" | "iv" | "nasal" | "depot"; routes?: ("oral" | "iv" | "nasal" | "depot")[]; notes?: Record<string, Inline>; title?: Inline; caption?: Inline };
+export type JourneyData = { drug: string; target: string; route?: "oral" | "iv" | "nasal" | "depot" | "sublingual"; routes?: ("oral" | "iv" | "nasal" | "depot" | "sublingual")[]; notes?: Record<string, Inline>; title?: Inline; caption?: Inline };
 export type NeuronData = { title?: Inline; myelinated?: boolean; caption?: Inline };
 export type PathwaysData = { system: "dopamine"; title?: Inline; caption?: Inline; start?: "none" | "d2" | "d2-2a" | "partial" };
 export type ReceptorData = { receptor?: string; title?: Inline; caption?: Inline };
-export type ConditioningData = { kind: "classical" | "operant"; title?: Inline; caption?: Inline };
+export type ConditioningData = { kind: "classical" | "operant" | "relief"; cue?: string; event?: string; response?: string; title?: Inline; caption?: Inline };
 export type MemoryFlowData = { title?: Inline; caption?: Inline };
 export type StressData = { title?: Inline; caption?: Inline };
 export type TimelineData = { prompt: Inline; events: { label: Inline; when?: string }[]; why?: Inline };
@@ -841,6 +861,8 @@ export type BrainSlicerData = { title?: Inline; caption?: Inline; start?: "slice
 export type AmesRoomData = { title?: Inline; caption?: Inline };
 /** `id` names a figure of the figure library: fetch it with GET /study/figures/:id. */
 export type FigureData = { id: string; title?: string; caption?: string; focus?: string[]; quiz?: boolean };
+/** The same picture as its home copy, as one closed line that opens in place. Give `figure`, or `home` with `kind`. `pic` is filled in when the course is built. */
+export type LinkData = { figure?: string; home?: string; kind?: WidgetKind; n?: number; title?: string; note?: Inline; with?: Record<string, unknown>; pic?: { kind: WidgetKind; data: unknown } };
 
 /** Each widget kind with its data type. */
 export type WidgetDataByKind = {
@@ -850,7 +872,7 @@ export type WidgetDataByKind = {
   timeline: TimelineData; compare: CompareData; attention: AttentionData; dissonance: DissonanceData; conservation: ConservationData;
   experiment: ExperimentData; release: ReleaseData; thoughtrecord: ThoughtRecordData; hypnogram: HypnogramData; strange: StrangeData;
   illusion: IllusionData; nervoussystem: NervousSystemData; brainexplorer: BrainExplorerData; actionpotential: ActionPotentialData;
-  synapse3d: Synapse3dData; genogram: GenogramData; hpaloop: HpaLoopData; brainslicer: BrainSlicerData; amesroom: AmesRoomData; figure: FigureData;
+  synapse3d: Synapse3dData; genogram: GenogramData; hpaloop: HpaLoopData; brainslicer: BrainSlicerData; amesroom: AmesRoomData; figure: FigureData; link: LinkData;
 };
 
 export type WidgetBlock = { [K in WidgetKind]: { t: "widget"; kind: K; v: 1; data: WidgetDataByKind[K] } }[WidgetKind];

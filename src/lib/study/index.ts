@@ -1,4 +1,5 @@
 import { parseModule, sectionMinutes } from "./parse";
+import { resolveLinks } from "./links";
 import type { ModuleMeta, Section, StudyModule } from "./types";
 import * as m_antidepressants from "@/content/study/antidepressants";
 import * as m_antipsychotics from "@/content/study/antipsychotics";
@@ -55,7 +56,7 @@ function build(src: { meta: ModuleMeta; text: string }): StudyModule {
   return { ...src.meta, sections, minutes: reading + 45 + src.meta.activities.length * 15 };
 }
 
-export const MODULES: StudyModule[] = SOURCES.map(build).sort((a, b) => a.num - b.num);
+export const MODULES: StudyModule[] = resolveLinks(SOURCES.map(build).sort((a, b) => a.num - b.num));
 
 export function moduleById(id: string): StudyModule | undefined {
   return MODULES.find((m) => m.id === id);

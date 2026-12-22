@@ -219,7 +219,7 @@ export const ear: FigureDef = {
       <circle cx={338} cy={238} r={6} fill={C.paper} stroke={C.ink} strokeWidth={1.4} data-part="round" />
       <path d="M440 210 C490 196 540 190 600 188" stroke={C.ink} strokeWidth={12} fill="none" />
       <path d="M440 210 C490 196 540 190 600 188" stroke={C.t2} strokeWidth={9} fill="none" data-line="cn8" />
-      <Note x={70} y={370} size={13}>Outer</Note>
+      <Note x={110} y={96} size={13}>Outer</Note>
       <Note x={300} y={130} size={13}>Middle</Note>
       <Note x={520} y={120} size={13}>Inner</Note>
     </g>
