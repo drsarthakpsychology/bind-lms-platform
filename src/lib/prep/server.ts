@@ -2,8 +2,9 @@ import "server-only";
 /**
  * Prep's database side. Writes use the service role; students only read their
  * own rows. Every call is wrapped: if the prep tables (2026_11_prep.sql) or the
- * learning-engine tables don't exist yet, reads come back empty and writes are
- * dropped quietly, so /prep still works (nothing is remembered).
+ * learning-engine tables don't exist yet, reads come back empty and a failed
+ * write is logged (never silently dropped), so /prep still works while the
+ * operator can see that progress is not being persisted.
  */
 import { createAdminClient } from "@/lib/supabase/server";
 import { recordAttempts } from "@/lib/learn/model/server";
@@ -47,8 +48,13 @@ async function one(q: PromiseLike<{ data: unknown; error: unknown }>): Promise<R
 async function safe(p: PromiseLike<{ error: unknown }>): Promise<boolean> {
   try {
     const { error } = await p;
+    if (error) {
+      const msg = typeof error === "object" && error && "message" in error ? String((error as { message: unknown }).message) : String(error);
+      console.warn("[prep] write failed, progress may not be saved:", msg);
+    }
     return !error;
-  } catch {
+  } catch (e) {
+    console.warn("[prep] write failed, progress may not be saved:", e instanceof Error ? e.message : String(e));
     return false;
   }
 }
