@@ -686,3 +686,9 @@ evidence and a remediation path.
 - **Remediation (owner-action to confirm, then code fix):** confirm the voice R2
   bucket has no public domain; if it does, disable it and switch the cache-hit
   path to a signed URL (the media layer already mints signed stream tokens).
+
+### 4. REL-01 — add a GitHub token so the APK sync survives a private repo (2026-12-22)
+The code now reads `GITHUB_TOKEN` (or `GH_TOKEN`) server-side in
+`src/lib/app-download/android.ts` so the website can keep syncing the APK after
+the repo goes private. Action: add a Vercel env `GITHUB_TOKEN` (read:contents,
+scoped to this repo) before making the repo private (see item 1 above).

@@ -49,14 +49,14 @@ Master list of all findings from the two Dec 2026 audits (whole-system security/
 - [ ] **UI UX-01** OPD student page repeats schedule + stacks too many jobs → Plan / Availability / Papers views.
 - [ ] **UI UX-02** Leave page combines too many tasks → Leave / Attend online / My requests views.
 - [ ] **UI UX-03** Public forms up to 60 q one page → optional sections/steps.
-- [ ] **UI UX-04** Form builder expands every question → collapsible cards.
+- [~] **UI UX-04** Form builder expands every question → collapsible cards (agent).
 - [ ] **UI UX-05** Mock interview saves only at the end → save each question + resume.
 - [ ] **UI UX-06** Timed mock answers client-only until hand-in → persist attempt, restore deadline.
-- [ ] **UI UX-07** Bulk student paste commits without review → preview + confirm.
+- [~] **UI UX-07** Bulk student paste commits without review → preview + confirm (agent).
 - [ ] **UI UX-08** Triage uses opaque session IDs, no deep link → human context + direct link.
 - [ ] **UI UX-09** Timetable stacks weekly pattern + instance generation + sessions → split views.
-- [ ] **UI UX-10** New lecture exposes full task builder → compact summary, reveal on customise.
-- [ ] **UI UX-11** Exam Prep 22-subject catalogue hard to scan → search + groups.
+- [~] **UI UX-10** New lecture exposes full task builder → compact summary, reveal on customise (agent).
+- [~] **UI UX-11** Exam Prep 22-subject catalogue hard to scan → search + groups (agent).
 - [ ] **UI UX-12** Native Practise hub opens website without explanation → label handoffs + parity map.
 - [ ] **UI UX-13** Legacy + V2 nav coexist (dup of repo UX-01) → one source of truth.
 
