@@ -187,9 +187,9 @@ export function ScheduleScreen() {
         <Pebbles
           items={[
             ...(scan ? [{ label: "Scan", icon: QrCode, onPress: () => go("/clinic/scan"), testID: "clinic-quick-scan" }] : []),
-            { label: "Case paper", icon: FileUp, onPress: () => go("/clinic/papers"), testID: "clinic-quick-papers" },
+            { label: "My cases", icon: FileUp, onPress: () => go("/clinic/papers"), testID: "clinic-quick-papers" },
             { label: "My OPD", icon: Hospital, onPress: () => go("/clinic/opd"), testID: "clinic-quick-opd" },
-            { label: "Leave", icon: CalendarOff, onPress: () => go("/clinic/leave"), testID: "clinic-quick-leave" },
+            { label: "I can't come", icon: CalendarOff, onPress: () => go("/clinic/leave"), testID: "clinic-quick-leave" },
           ]}
         />
         <ClinicLoaded q={q} what="your schedule" skeleton={<WeekSkeleton />}>

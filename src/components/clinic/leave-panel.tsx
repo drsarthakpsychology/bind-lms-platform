@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 
-import { chipClass, fieldClass, labelClass, primaryButton, quietButton, textButton } from "@/components/ds/parts";
+import { fieldClass, labelClass, primaryButton, quietButton, textButton } from "@/components/ds/parts";
 import type { ClinicOpdAwayRange, ClinicOpdAwayRangeBody } from "@/lib/app-api/contract";
 import type { ClinicEarlyLeaveBody, ClinicLeaveBalance, ClinicLeaveBody, ClinicLeaveRequest, ClinicMyLeave, ClinicMyLeaveDaysOff, ClinicMyLeaveDaysOffFields, ClinicMySession } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
@@ -396,9 +396,6 @@ function LettersLeft({ text, max }: { text: string; max: number }) {
   );
 }
 
-const daysIn = (from: string, to: string) =>
-  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000) + 1;
-
 /** "Mon 4 Jan to Sun 31 Jan, 28 days" */
 export function daysOffText(r: { from: string; to: string; days: number }): string {
   return r.from === r.to
@@ -406,125 +403,7 @@ export function daysOffText(r: { from: string; to: string; days: number }): stri
     : `${dayShort(r.from)} to ${dayShort(r.to)}, ${r.days} days`;
 }
 
-/** What happens to days off picked now: counted at once, or sent to the admin (and why). */
-export function daysOffNote(
-  info: Pick<ClinicMyLeaveDaysOff, "editableFrom" | "maxDays">,
-  from: string,
-  to: string,
-): string | null {
-  if (!from || !to || to < from) return null;
-  if (from < info.editableFrom)
-    return `Starts before ${dayShort(info.editableFrom)}, so the admin decides. It does not use a leave.`;
-  if (daysIn(from, to) > info.maxDays)
-    return `More than ${info.maxDays} days, so the admin decides. It does not use a leave.`;
-  return "Counts at once. It does not use a leave.";
-}
-
-/**
- * Days off OPD: a first and a last day, and why. The same stretch the OPD page makes (the
- * planner keeps the student off those days). Sent from here it always goes in: starting soon
- * or longer than the limit, it waits for the admin.
- */
-function DaysOffForm({
-  info,
-  add,
-}: {
-  info: ClinicMyLeaveDaysOff;
-  add: NonNullable<LeaveActions["daysOff"]>["add"];
-}) {
-  const router = useRouter();
-  const id = React.useId();
-  const [from, setFrom] = React.useState("");
-  const [to, setTo] = React.useState("");
-  const [reason, setReason] = React.useState("");
-  const [busy, setBusy] = React.useState(false);
-  const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
-  const note = daysOffNote(info, from, to);
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!from || !to) return setMsg({ ok: false, text: "Pick your first and last day off." });
-    if (to < from)
-      return setMsg({ ok: false, text: "The last day is before the first day. Swap them." });
-    if (from < info.today) return setMsg({ ok: false, text: "Pick today or a later day." });
-    if (reason.trim().length < 2)
-      return setMsg({ ok: false, text: "Write the reason, so the admin can decide." });
-    setBusy(true);
-    setMsg(null);
-    const r = await add({ from, to, reason: reason.trim(), ask: true }).catch(() => ({
-      ok: false as const,
-      error: UNREACHABLE,
-    }));
-    setBusy(false);
-    if (!r.ok) return setMsg({ ok: false, text: `Not sent. ${r.error || UNREACHABLE}` });
-    const waits = r.data.range?.status === "pending";
-    setMsg({
-      ok: true,
-      text: waits
-        ? "The admin reads your reason and decides. You will get a notice."
-        : `No OPD days for you from ${dayShort(from)} to ${dayShort(to)}.`,
-    });
-    setFrom("");
-    setTo("");
-    setReason("");
-    router.refresh();
-  }
-
-  return (
-    <form onSubmit={submit} className="flex min-w-0 flex-col gap-4" data-days-off-form>
-      <div className="flex min-w-0 flex-wrap items-end gap-3">
-        <label className="flex min-w-0 flex-col gap-1.5">
-          <span className={labelClass}>First day off</span>
-          <input
-            id={`${id}-f`}
-            type="date"
-            min={info.today}
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-            className={cn(fieldClass, "w-48")}
-          />
-        </label>
-        <label className="flex min-w-0 flex-col gap-1.5">
-          <span className={labelClass}>Last day off</span>
-          <input
-            id={`${id}-t`}
-            type="date"
-            min={from || info.today}
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-            className={cn(fieldClass, "w-48")}
-          />
-        </label>
-      </div>
-      {note ? <p className="type-small text-muted-foreground">{note}</p> : null}
-      <label className="flex min-w-0 flex-col gap-1.5">
-        <span className={labelClass}>Reason</span>
-        <textarea
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-          rows={3}
-          maxLength={info.reasonMax}
-          className={cn(fieldClass, "min-h-24 resize-y")}
-        />
-        <LettersLeft text={reason} max={info.reasonMax} />
-      </label>
-      <button type="submit" disabled={busy} className={cn(primaryButton, "ds-press sm:self-start")}>
-        {busy ? "Sending" : "Send request"}
-      </button>
-      {msg ? (
-        msg.ok ? (
-          <SentBand>{msg.text}</SentBand>
-        ) : (
-          <p role="alert" className="type-small [overflow-wrap:anywhere] text-status-alert-fg">
-            {msg.text}
-          </p>
-        )
-      ) : null}
-    </form>
-  );
-}
-
-const RANGE_WORD = { pending: "Waiting", approved: "Approved", declined: "Not approved" } as const;
+const RANGE_WORD = { pending: "Waiting", approved: "Approved", declined: "Declined" } as const;
 const RANGE_TONE = { pending: "warn", approved: "ok", declined: "alert" } as const;
 
 /** One stretch of days off in My requests. Take back while it waits, or before it starts. */
