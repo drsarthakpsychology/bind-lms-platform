@@ -65,6 +65,7 @@ export function MockExam({ specId, title, intro, rules }: { specId: string; titl
   const heading = React.useRef<HTMLHeadingElement>(null);
   const autoTried = React.useRef(false);
   const submitRef = React.useRef<(auto: boolean) => void>(() => undefined);
+  const latestRef = React.useRef<{ attemptId: string; answers: Record<string, number | null>; marked: string[] } | null>(null);
 
   const sections = paper?.sections ?? [];
   const sizes = sections.map((s) => s.questions.length);
@@ -132,15 +133,24 @@ export function MockExam({ specId, title, intro, rules }: { specId: string; titl
     if (phase !== "exam" && phase !== "confirm") return;
     if (!paper?.attemptId) return;
     const attemptId = paper.attemptId;
+    const markedList = Object.keys(marked).filter((k) => marked[k]);
+    latestRef.current = { attemptId, answers, marked: markedList };
     const t = setTimeout(() => {
-      void saveMockProgress({
-        attemptId,
-        answers,
-        marked: Object.keys(marked).filter((k) => marked[k]),
-      }).catch(() => {});
+      latestRef.current = null;
+      void saveMockProgress({ attemptId, answers, marked: markedList }).catch(() => {});
     }, 500);
     return () => clearTimeout(t);
   }, [answers, marked, paper, phase]);
+
+  // Flush a pending autosave when the component unmounts (e.g. the student
+  // answers and navigates away inside the debounce window).
+  React.useEffect(() => {
+    return () => {
+      const p = latestRef.current;
+      latestRef.current = null;
+      if (p) void saveMockProgress(p).catch(() => {});
+    };
+  }, []);
 
   React.useEffect(() => {
     if (phase === "exam") heading.current?.focus({ preventScroll: true });
@@ -208,7 +218,12 @@ export function MockExam({ specId, title, intro, rules }: { specId: string; titl
       setVisited({ [target.id]: true });
       track(target.id);
     }
-    setPhase("exam");
+    // If the clock already ran out (still within the grace window), don't
+    // auto-submit on the next tick: land on the review screen so the student
+    // can check their answers before handing in.
+    const expired = resume.deadline <= Date.now();
+    if (expired) autoTried.current = true;
+    setPhase(expired ? "confirm" : "exam");
   }
 
   async function submit(isAuto: boolean) {

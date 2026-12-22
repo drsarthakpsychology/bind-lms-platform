@@ -93,7 +93,7 @@ export default async function RolePlayPage(props: {
         .maybeSingle();
       if (peerProfile) {
         recommendedPeer = {
-          name: String(peerProfile.name),
+          name: peerProfile.name ?? "A classmate",
           reason: `Their sessions show strength where you miss most (${mySpots[0].label.toLowerCase()}): a practice pair that teaches both of you.`,
         };
       }

@@ -366,7 +366,7 @@ export async function loadUnfinishedMock(userId: string, specId: string, now = n
   const list = await rows(
     db
       .from("prep_mock_attempts")
-      .select("id, paper, deadline_at, answers, marked")
+      .select("id, paper, deadline_at, answers, marked, spec_id")
       .eq("user_id", userId)
       .eq("spec_id", specId)
       .is("submitted_at", null)
