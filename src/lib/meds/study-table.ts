@@ -4,16 +4,12 @@
  * a test is written down; Study tables call these, so the two never disagree.
  * Output is course markdown (src/lib/study/parse.ts).
  */
-import { ANTIDEPRESSANTS } from "./antidepressants";
-import { ANTIPSYCHOTICS } from "./antipsychotics";
-import { OTHERS, SLEEP_ANXIETY, STABILISERS } from "./others";
+import { FACTS } from "./facts";
 import type { MedFacts } from "./types";
 import { halfLifeOf } from "./visuals";
 
-const ALL: MedFacts[] = [...ANTIDEPRESSANTS, ...ANTIPSYCHOTICS, ...STABILISERS, ...SLEEP_ANXIETY, ...OTHERS];
-
 function med(id: string): MedFacts {
-  const m = ALL.find((x) => x.id === id);
+  const m = FACTS.find((x) => x.id === id);
   if (!m) throw new Error(`No medicine page for "${id}"`);
   return m;
 }

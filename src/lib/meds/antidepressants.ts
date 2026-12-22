@@ -28,7 +28,6 @@ export const ANTIDEPRESSANTS: MedFacts[] = [
       { label: "Older adults", text: "Start at 25 mg; check sodium after 2 to 4 weeks." },
       { label: "Heart disease", text: "Preferred SSRI after a heart attack." },
     ],
-    tell: ["Take it daily, morning or night, with food if it upsets the stomach", "Early side effects usually settle in 1 to 2 weeks", "Benefit takes 2 to 6 weeks; don't stop when you feel better", "Don't stop suddenly; your doctor will reduce it slowly"],
     related: ["escitalopram", "fluoxetine", "paroxetine"],
   },
   {
@@ -56,7 +55,6 @@ export const ANTIDEPRESSANTS: MedFacts[] = [
       { label: "Older adults", text: "Usually 5 to 10 mg; maximum 10 mg." },
       { label: "Heart disease", text: "Use with care; sertraline is often preferred." },
     ],
-    tell: ["Once daily", "Give it 4 to 6 weeks", "Tell us about palpitations or fainting"],
     related: ["sertraline", "fluoxetine"],
   },
   {
@@ -84,7 +82,6 @@ export const ANTIDEPRESSANTS: MedFacts[] = [
       { label: "Children and adolescents", text: "First-choice antidepressant, alongside CBT." },
       { label: "Eating disorders", text: "Used for bulimia at 60 mg; not helpful for weight restoration in anorexia." },
     ],
-    tell: ["Take it in the morning", "Missing one dose is not a problem", "Takes several weeks to work fully"],
     related: ["sertraline", "fluvoxamine"],
   },
   {
@@ -112,7 +109,6 @@ export const ANTIDEPRESSANTS: MedFacts[] = [
       { label: "Pregnancy", text: "Avoid if possible; sertraline is usually preferred." },
       { label: "Older adults", text: "Anticholinergic effects make it a poor choice." },
     ],
-    tell: ["Never stop suddenly; dizziness and 'electric shocks' can follow", "Can cause weight gain"],
     related: ["sertraline", "escitalopram"],
   },
   {
@@ -137,7 +133,6 @@ export const ANTIDEPRESSANTS: MedFacts[] = [
     checks: ["Full medicine list before starting", "Clozapine level if combined"],
     interactions: ["Clozapine and olanzapine: levels rise several-fold", "Theophylline, warfarin, caffeine: levels rise", "Tizanidine and ramelteon: avoid"],
     groups: [{ label: "Children", text: "Licensed for OCD in children from 8 years." }],
-    tell: ["Tell every doctor you take it", "Cut down on coffee; caffeine builds up"],
     related: ["clomipramine", "sertraline"],
   },
   {
@@ -163,7 +158,6 @@ export const ANTIDEPRESSANTS: MedFacts[] = [
     checks: ["Blood pressure at start and with dose changes", "Overdose risk: dispense small amounts if suicidal"],
     interactions: ["Serotonergic drugs", "Other medicines that raise BP"],
     groups: [{ label: "Heart disease or high BP", text: "Use with care; check BP regularly." }],
-    tell: ["Take with food", "Don't stop suddenly", "Have your blood pressure checked"],
     related: ["duloxetine", "desvenlafaxine", "sertraline"],
   },
   {
@@ -187,7 +181,6 @@ export const ANTIDEPRESSANTS: MedFacts[] = [
     checks: ["Blood pressure", "Kidney function"],
     interactions: ["Serotonergic drugs"],
     groups: [{ label: "Kidney disease", text: "Lower dose." }],
-    tell: ["Swallow whole; the empty tablet shell may appear in stools"],
     related: ["venlafaxine", "duloxetine"],
   },
   {
@@ -212,7 +205,6 @@ export const ANTIDEPRESSANTS: MedFacts[] = [
     checks: ["Alcohol use and liver disease before starting", "Blood pressure"],
     interactions: ["Fluvoxamine and ciprofloxacin raise levels (CYP1A2)", "Raises some CYP2D6 drugs"],
     groups: [{ label: "Liver disease or heavy drinking", text: "Avoid." }],
-    tell: ["Swallow the capsule whole", "Nausea at the start usually settles"],
     related: ["venlafaxine", "amitriptyline"],
   },
   {
@@ -241,7 +233,6 @@ export const ANTIDEPRESSANTS: MedFacts[] = [
       { label: "Older adults", text: "Useful when sleep and appetite are poor; watch falls." },
       { label: "Diabetes or obesity", text: "Weight gain is a drawback." },
     ],
-    tell: ["Take at night", "Watch your diet; it increases appetite", "Don't drive if drowsy"],
     related: ["trazodone", "sertraline"],
   },
   {
@@ -266,7 +257,6 @@ export const ANTIDEPRESSANTS: MedFacts[] = [
     checks: ["Seizure history, eating disorder history, alcohol use", "Blood pressure"],
     interactions: ["Raises CYP2D6 drugs (tricyclics, some antipsychotics, metoprolol)", "Other drugs that lower seizure threshold"],
     groups: [{ label: "Epilepsy and eating disorders", text: "Avoid." }],
-    tell: ["Last dose before 5 pm to protect sleep", "Don't double a missed dose"],
     related: ["sertraline", "methylphenidate"],
   },
   {
@@ -291,7 +281,6 @@ export const ANTIDEPRESSANTS: MedFacts[] = [
     checks: ["Blood pressure on standing in older people"],
     interactions: ["Ketoconazole and some HIV drugs raise levels (CYP3A4)", "Other sedatives"],
     groups: [{ label: "Older adults", text: "Low doses for sleep; risk of falls." }],
-    tell: ["Stand up slowly", "An erection lasting over 4 hours needs emergency care"],
     related: ["mirtazapine", "zolpidem"],
   },
   {
@@ -319,7 +308,6 @@ export const ANTIDEPRESSANTS: MedFacts[] = [
       { label: "Older adults", text: "Avoid at antidepressant doses." },
       { label: "Heart disease", text: "Avoid after recent heart attack or with arrhythmias." },
     ],
-    tell: ["Take at night", "Stand up slowly", "Keep it away from children and anyone at risk"],
     related: ["imipramine", "clomipramine", "duloxetine"],
   },
   {
@@ -343,7 +331,6 @@ export const ANTIDEPRESSANTS: MedFacts[] = [
     checks: ["ECG if cardiac risk", "Small supplies if risk of overdose"],
     interactions: ["CYP2D6 inhibitors raise levels", "MAOIs"],
     groups: [{ label: "Children", text: "Specialist only; cardiac risk." }],
-    tell: ["Keep safely away from children"],
     related: ["amitriptyline", "clomipramine"],
   },
   {
@@ -368,7 +355,6 @@ export const ANTIDEPRESSANTS: MedFacts[] = [
     checks: ["ECG at higher doses", "Seizure history"],
     interactions: ["SSRIs raise levels", "MAOIs: dangerous"],
     groups: [{ label: "Epilepsy", text: "Use with great care." }],
-    tell: ["Benefit in OCD takes weeks to months"],
     related: ["fluvoxamine", "amitriptyline"],
   },
   {
@@ -392,7 +378,6 @@ export const ANTIDEPRESSANTS: MedFacts[] = [
     checks: ["Liver tests on schedule", "Stop if enzymes over 3 times normal or jaundice"],
     interactions: ["Fluvoxamine and ciprofloxacin: avoid (levels rise sharply)"],
     groups: [{ label: "Liver disease, over 75", text: "Avoid." }],
-    tell: ["Take at bedtime", "Report dark urine, yellow eyes or itching at once"],
     related: ["mirtazapine", "vortioxetine"],
   },
   {
@@ -417,7 +402,6 @@ export const ANTIDEPRESSANTS: MedFacts[] = [
     checks: ["Usual antidepressant review"],
     interactions: ["Bupropion, fluoxetine, paroxetine raise levels: halve the dose"],
     groups: [{ label: "Older adults", text: "Start at 5 mg." }],
-    tell: ["Nausea is common at first; take with food"],
     related: ["escitalopram", "agomelatine"],
   },
 ];

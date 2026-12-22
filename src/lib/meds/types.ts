@@ -44,7 +44,6 @@ export type Med = {
   checks: string[];
   interactions: string[];
   groups: { label: string; text: string }[];
-  tell: string[];
   related: string[];
   /** Danger signs, what shows in a session, timing and what to tell the family (./care). */
   care: Care;

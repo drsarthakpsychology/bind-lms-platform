@@ -28,7 +28,6 @@ export const ANTIPSYCHOTICS: MedFacts[] = [
       { label: "Older adults with dementia", text: "Raised stroke and death risk; avoid in Lewy body." },
       { label: "Pregnancy", text: "Long experience; used when needed." },
     ],
-    tell: ["Tell us at once about neck or jaw spasms or eyes rolling up", "Restlessness can be a side effect, not just nerves"],
     related: ["risperidone", "chlorpromazine", "trihexyphenidyl"],
   },
   {
@@ -53,7 +52,6 @@ export const ANTIPSYCHOTICS: MedFacts[] = [
     checks: ["BP lying and standing", "Liver tests if jaundice", "Metabolic checks"],
     interactions: ["Alcohol and sedatives", "Other anticholinergics"],
     groups: [{ label: "Older adults", text: "Avoid: falls, confusion." }],
-    tell: ["Use sunscreen and cover up", "Stand up slowly"],
     related: ["haloperidol", "quetiapine"],
   },
   {
@@ -77,7 +75,6 @@ export const ANTIPSYCHOTICS: MedFacts[] = [
     checks: ["Movements"],
     interactions: ["Anticholinergic load in combinations"],
     groups: [{ label: "Older adults", text: "Avoid combinations with anticholinergics." }],
-    tell: ["Ask whether you still need the added anticholinergic"],
     related: ["haloperidol", "trihexyphenidyl"],
   },
   {
@@ -106,7 +103,6 @@ export const ANTIPSYCHOTICS: MedFacts[] = [
       { label: "Young women", text: "Prolactin problems are common; discuss." },
       { label: "Dementia", text: "Short-term only for severe aggression; stroke risk." },
     ],
-    tell: ["Tell us if periods change or there's breast discharge", "Stand up slowly at first"],
     related: ["paliperidone", "aripiprazole", "olanzapine"],
   },
   {
@@ -131,7 +127,6 @@ export const ANTIPSYCHOTICS: MedFacts[] = [
     checks: ["Kidney function", "Metabolic monitoring", "Prolactin symptoms"],
     interactions: ["Carbamazepine lowers levels"],
     groups: [{ label: "Kidney disease", text: "Tablets: lower dose; avoid if severe. Monthly injection: not recommended in moderate or severe kidney disease." }],
-    tell: ["Keep your injection dates; a reminder on your phone helps"],
     related: ["risperidone", "aripiprazole"],
   },
   {
@@ -160,7 +155,6 @@ export const ANTIPSYCHOTICS: MedFacts[] = [
       { label: "Diabetes or obesity", text: "Usually avoid; choose aripiprazole or lurasidone." },
       { label: "Pregnancy", text: "Used when needed; watch for gestational diabetes." },
     ],
-    tell: ["Watch your diet and stay active from the start", "If you stop smoking, tell us; your dose may need lowering"],
     related: ["quetiapine", "clozapine", "aripiprazole"],
   },
   {
@@ -188,7 +182,6 @@ export const ANTIPSYCHOTICS: MedFacts[] = [
       { label: "Parkinson's disease", text: "Preferred (low dose) when an antipsychotic is needed." },
       { label: "Older adults", text: "Falls risk; start very low." },
     ],
-    tell: ["Take at night", "Stand up slowly in the first weeks"],
     related: ["olanzapine", "lurasidone", "lithium"],
   },
   {
@@ -217,7 +210,6 @@ export const ANTIPSYCHOTICS: MedFacts[] = [
       { label: "Obesity or diabetes", text: "A good choice." },
       { label: "Young women", text: "No prolactin rise." },
     ],
-    tell: ["Restlessness can be a side effect; tell us", "Tell us about any new urge to gamble or spend"],
     related: ["risperidone", "lurasidone", "propranolol"],
   },
   {
@@ -241,7 +233,6 @@ export const ANTIPSYCHOTICS: MedFacts[] = [
     checks: ["Kidney function", "ECG if cardiac risk", "Prolactin symptoms"],
     interactions: ["Other QT drugs"],
     groups: [{ label: "Kidney disease", text: "Reduce the dose." }],
-    tell: ["Tell us about breast changes, period changes or sexual problems"],
     related: ["risperidone", "aripiprazole"],
   },
   {
@@ -265,7 +256,6 @@ export const ANTIPSYCHOTICS: MedFacts[] = [
     checks: ["Metabolic checks (low risk)"],
     interactions: ["Ketoconazole, clarithromycin (avoid)", "Carbamazepine, rifampicin (avoid)"],
     groups: [{ label: "Obesity or diabetes", text: "A good choice." }],
-    tell: ["Always take with a meal"],
     related: ["quetiapine", "aripiprazole"],
   },
   {
@@ -291,7 +281,6 @@ export const ANTIPSYCHOTICS: MedFacts[] = [
     checks: ["Blood count weekly for at least the first 18 weeks, then less often; the exact schedule follows the country's rules and the clinic's monitoring service", "Troponin and CRP weekly for 4 weeks", "Bowels every visit", "Metabolic checks", "Restart from 12.5 mg after 48 hours missed"],
     interactions: ["Smoking lowers levels; stopping raises them sharply", "Fluvoxamine and ciprofloxacin raise levels", "Carbamazepine: avoid (it can also lower the white cells)", "Benzodiazepines such as lorazepam: rarely, sudden collapse or stopped breathing, most likely when the two are first combined"],
     groups: [{ label: "Parkinson's disease", text: "Very low doses for psychosis." }],
-    tell: ["Fever, sore throat or mouth ulcers: get a blood test the same day", "No bowel movement for 2 days or tummy pain: urgent review", "If you miss more than 2 days, do not go back to your usual dose. Call the clinic: it has to be started again from a low dose", "Tell us if you stop or start smoking"],
     related: ["olanzapine", "risperidone"],
   },
   {
@@ -316,7 +305,6 @@ export const ANTIPSYCHOTICS: MedFacts[] = [
     checks: ["Movements"],
     interactions: ["Other antipsychotics add EPS"],
     groups: [{ label: "Older adults", text: "Low doses." }],
-    tell: ["Keep your injection dates"],
     related: ["haloperidol", "paliperidone"],
   },
 ];

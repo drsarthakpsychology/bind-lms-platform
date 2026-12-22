@@ -589,12 +589,12 @@ SSRIs are first-line for depression and most anxiety disorders: effective, reaso
 ### Typical adult daily doses (for learning; check current guidelines)
 These ranges are for understanding prescriptions. They are not advice for anyone to take or change a medicine.
 
-${doseTable(["sertraline", "escitalopram", "fluoxetine", "paroxetine", "fluvoxamine"], ["| Citalopram | 20 mg: start; 20 to 40 mg: usual dose; 40 mg: maximum (20 mg over 65, or with CYP2C19 inhibitors) |"])}
+${doseTable(["sertraline", "escitalopram", "fluoxetine", "paroxetine", "fluvoxamine", "citalopram"])}
 :::
 
 :::clinician
 ### SSRIs: brands and practice notes
-${notesTable({ sertraline: "Raise by 25 to 50 mg steps once tolerated and if response partial; take with food", escitalopram: "Single step to 20 mg if needed; ECG if cardiac risk or other QT drugs", fluoxetine: "Morning; slow to reach steady state, so dose increases are judged later; strong CYP2D6 inhibitor", paroxetine: "Morning; taper very slowly on stopping", fluvoxamine: "Raise by 50 mg steps; check clozapine, olanzapine and theophylline levels" }, ["| Citalopram | | Avoid with other QT-prolonging drugs |"])}
+${notesTable({ sertraline: "Raise by 25 to 50 mg steps once tolerated and if response partial; take with food", escitalopram: "Single step to 20 mg if needed; ECG if cardiac risk or other QT drugs", fluoxetine: "Morning; slow to reach steady state, so dose increases are judged later; strong CYP2D6 inhibitor", paroxetine: "Morning; taper very slowly on stopping", fluvoxamine: "Raise by 50 mg steps; check clozapine, olanzapine and theophylline levels", citalopram: "Avoid with other QT-prolonging drugs" })}
 
 **Before starting:** ask about past mania or hypomania; current medicines (NSAIDs, anticoagulants, tramadol, triptans, other serotonergic drugs); sodium in older adults or those on diuretics; ECG if cardiac disease or before higher-dose citalopram or escitalopram.
 :::
@@ -745,12 +745,12 @@ A small number of days' supply can kill. Features: anticholinergic signs (dry fl
 
 :::student
 ### Typical adult daily doses (for learning; check current guidelines)
-${doseTable(["amitriptyline", "imipramine", "clomipramine"], ["| Nortriptyline | 25 mg: start; 75 to 100 mg: usual dose; 150 mg: maximum |"])}
+${doseTable(["amitriptyline", "imipramine", "clomipramine", "nortriptyline"])}
 :::
 
 :::clinician
 ### Tricyclics: brands and practice notes
-${notesTable({ amitriptyline: "Raise by 25 mg steps every few days as tolerated; ECG if over 50 or cardiac risk", imipramine: "As above", clomipramine: "Seizure risk rises with dose; strongly serotonergic" }, ["| Nortriptyline | | Therapeutic window: levels useful |"])}
+${notesTable({ amitriptyline: "Raise by 25 mg steps every few days as tolerated; ECG if over 50 or cardiac risk", imipramine: "As above", clomipramine: "Seizure risk rises with dose; strongly serotonergic", nortriptyline: "Therapeutic window: levels useful" })}
 
 Combination tablets with a tricyclic and a benzodiazepine or antipsychotic are widely sold in India (for example amitriptyline with chlordiazepoxide). Prefer single agents so each dose can be adjusted and stopped separately.
 :::

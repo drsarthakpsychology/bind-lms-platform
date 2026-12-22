@@ -162,7 +162,7 @@ Doses, brands and tests are on each medicine's own page, under Medicines.
 | Agomelatine | MT1 and MT2 agonism, 5-HT2C antagonism | Liver tests at baseline, 3, 6, 12 and 24 weeks and after dose rises; avoid with fluvoxamine (CYP1A2) |
 | Amitriptyline | SERT and NET block; H1, M1, alpha-1 antagonism; sodium channel block | ECG if cardiac risk or over 50; overdose of about 10 to 20 times the daily dose can be fatal |
 | Clomipramine | Most serotonergic tricyclic | OCD; seizures at high dose; anticholinergic |
-| Nortriptyline, 25 to 50 mg, up to 150 mg | More noradrenergic; fewer anticholinergic effects | Plasma level window about 50 to 150 ng/mL |
+| Nortriptyline | More noradrenergic; fewer anticholinergic effects | Plasma level window about 50 to 150 ng/mL |
 | Moclobemide, 150 mg twice daily, up to 600 mg | Reversible MAO-A inhibitor; tyramine is displaced from the enzyme | Fewer dietary restrictions at usual doses |
 | Phenelzine, tranylcypromine | Irreversible; MAO-A and MAO-B | Strict diet and drug lists; 2-week washout after stopping before other antidepressants |
 
@@ -269,8 +269,8 @@ Doses, brands and tests are on each medicine's own page, under Medicines.
 | Lurasidone | CYP3A4 substrate (contraindicated with strong inhibitors and inducers) |
 | Ziprasidone, 40 to 80 mg twice daily with food | QTc prolongation |
 | Cariprazine, 1.5 to 6 mg | D3-preferring partial agonist; long-lived active metabolites (weeks) |
-| Fluphenazine decanoate, 12.5 to 50 mg every 2 to 4 weeks | Test dose; EPS |
-| Zuclopenthixol decanoate, 200 to 400 mg every 2 to 4 weeks | Acuphase (acetate) for acute disturbance in specialist settings |
+| Fluphenazine decanoate | Test dose; EPS |
+| Zuclopenthixol decanoate | Acuphase (acetate) for acute disturbance in specialist settings |
 
 **Movement side effects**: acute dystonia (hours to days; anticholinergic IM: promethazine 25 to 50 mg or procyclidine 5 to 10 mg), akathisia (days to weeks; reduce dose, propranolol 10 to 30 mg two or three times daily, mirtazapine 15 mg, benzodiazepine short term), parkinsonism (weeks; reduce dose or switch; trihexyphenidyl 2 to 6 mg, Pacitane, if needed), tardive dyskinesia (months to years; switch to clozapine or quetiapine; valbenazine and deutetrabenazine are approved in the US). Rate with Simpson-Angus, Barnes Akathisia and AIMS scales.
 

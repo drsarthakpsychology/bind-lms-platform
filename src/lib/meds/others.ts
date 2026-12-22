@@ -28,7 +28,6 @@ export const STABILISERS: MedFacts[] = [
       { label: "Older adults", text: "Lower targets; toxicity at lower levels." },
       { label: "Kidney disease", text: "Avoid or use with great care." },
     ],
-    tell: ["Drink enough water, more in summer and during illness. Vomiting, loose motions, fever, or shaking that gets worse: contact the doctor the same day and ask before taking the next dose", "Don't take painkillers like ibuprofen without asking", "Take it at the same time daily; the blood test is 12 hours after the dose", "Never stop suddenly"],
     related: ["valproate", "lamotrigine", "quetiapine"],
   },
   {
@@ -57,7 +56,6 @@ export const STABILISERS: MedFacts[] = [
       { label: "Men", text: "There may be a small risk to children fathered while taking it. UK advice: use effective contraception, with the partner, during treatment and for 3 months after stopping." },
       { label: "Anyone under 55 starting it", text: "UK rules: two specialists must agree there is no other effective or tolerated treatment first. Rules in India may differ; follow the prescriber." },
     ],
-    tell: ["Use reliable contraception and tell us if you plan pregnancy", "Men: use contraception during treatment and for 3 months after stopping", "Do not stop it suddenly without advice", "Report tummy pain, vomiting or yellow eyes"],
     related: ["lithium", "carbamazepine", "lamotrigine"],
   },
   {
@@ -81,7 +79,6 @@ export const STABILISERS: MedFacts[] = [
     checks: ["HLA-B*15:02 gene test before starting, where available: the risk gene is less common in India than in South East Asia, but the rash is serious", "Blood count, sodium and liver tests"],
     interactions: ["Lowers the pill, antipsychotics, antidepressants, warfarin", "Avoid with clozapine"],
     groups: [{ label: "Pregnancy", text: "Neural tube defect risk; folic acid 5 mg if planning." }],
-    tell: ["Use non-hormonal contraception", "Stop and get help if a rash or mouth ulcers appear"],
     related: ["oxcarbazepine", "valproate"],
   },
   {
@@ -105,7 +102,6 @@ export const STABILISERS: MedFacts[] = [
     checks: ["Sodium, especially in older adults"],
     interactions: ["Lowers the pill"],
     groups: [{ label: "Older adults", text: "Watch sodium closely." }],
-    tell: ["Report confusion, headache or vomiting (low sodium)"],
     related: ["carbamazepine"],
   },
   {
@@ -130,7 +126,6 @@ export const STABILISERS: MedFacts[] = [
     checks: ["Skin at every visit in the first 8 weeks", "Missed for about 5 days: not restarted at the old dose. The doctor starts again from the lowest dose"],
     interactions: ["Valproate doubles levels", "Carbamazepine and the oestrogen pill lower levels"],
     groups: [{ label: "Pregnancy", text: "Relatively safer; levels fall in pregnancy." }],
-    tell: ["Stop and see a doctor the same day for any rash, mouth ulcers or fever", "Don't restart at your old dose after missing several days"],
     related: ["lithium", "quetiapine", "lurasidone"],
   },
 ];
@@ -158,7 +153,6 @@ export const SLEEP_ANXIETY: MedFacts[] = [
     checks: ["Plan a short course", "Breathing after injections"],
     interactions: ["Alcohol, opioids, other sedatives", "Olanzapine injection: the two injections are not given together (breathing and blood pressure)"],
     groups: [{ label: "Liver disease", text: "Preferred benzodiazepine." }],
-    tell: ["Not for long-term use", "Don't drive or drink", "After regular use, never stop suddenly: it can cause fits. The doctor plans a slow reduction"],
     related: ["clonazepam", "diazepam"],
   },
   {
@@ -183,7 +177,6 @@ export const SLEEP_ANXIETY: MedFacts[] = [
     checks: ["Review need every visit", "Plan a taper"],
     interactions: ["Alcohol, opioids, pregabalin"],
     groups: [{ label: "Older adults", text: "Avoid long-term use." }],
-    tell: ["Use for a short time only", "Never stop suddenly after long use"],
     related: ["lorazepam", "alprazolam", "propranolol"],
   },
   {
@@ -207,7 +200,6 @@ export const SLEEP_ANXIETY: MedFacts[] = [
     checks: ["Avoid new long-term prescriptions", "Plan a switch and taper for long-term users"],
     interactions: ["Ketoconazole and clarithromycin raise levels", "Alcohol, opioids"],
     groups: [{ label: "Anyone with substance use", text: "Avoid." }],
-    tell: ["Ask us for a plan to stop safely"],
     related: ["clonazepam", "diazepam", "sertraline"],
   },
   {
@@ -231,7 +223,6 @@ export const SLEEP_ANXIETY: MedFacts[] = [
     checks: ["Liver disease (use lorazepam instead)"],
     interactions: ["Alcohol, opioids"],
     groups: [{ label: "Liver disease, older adults", text: "Avoid or reduce: it builds up." }],
-    tell: ["Don't drive or drink", "After regular use, never stop suddenly: it can cause fits. The doctor plans a slow reduction"],
     related: ["chlordiazepoxide", "lorazepam"],
   },
   {
@@ -255,7 +246,6 @@ export const SLEEP_ANXIETY: MedFacts[] = [
     checks: ["Liver function", "Withdrawal score (CIWA-Ar)"],
     interactions: ["Alcohol (never drink during detox)"],
     groups: [{ label: "Liver disease", text: "Use lorazepam instead." }],
-    tell: ["Don't drink during the course", "Take vitamins (thiamine) as prescribed"],
     related: ["diazepam", "lorazepam", "naltrexone"],
   },
   {
@@ -279,7 +269,6 @@ export const SLEEP_ANXIETY: MedFacts[] = [
     checks: ["Treat the cause of insomnia; CBT-I first"],
     interactions: ["Alcohol and other sedatives"],
     groups: [{ label: "Older adults", text: "Falls; avoid if possible." }],
-    tell: ["Take it in bed, not before", "Stop it if you do anything you don't remember at night"],
     related: ["melatonin", "trazodone"],
   },
   {
@@ -303,7 +292,6 @@ export const SLEEP_ANXIETY: MedFacts[] = [
     checks: ["Sleep routine first"],
     interactions: ["Fluvoxamine raises levels"],
     groups: [{ label: "Children", text: "Useful in autism and ADHD (specialist)." }],
-    tell: ["Take at the same time each evening", "Keep screens off before bed"],
     related: ["zolpidem", "trazodone"],
   },
   {
@@ -327,7 +315,6 @@ export const SLEEP_ANXIETY: MedFacts[] = [
     checks: ["Asthma history", "Pulse and BP"],
     interactions: ["Other heart rate-lowering drugs (verapamil)"],
     groups: [{ label: "Asthma", text: "Avoid." }, { label: "Diabetes", text: "Can hide low-sugar warning signs." }],
-    tell: ["Don't stop suddenly after regular use"],
     related: ["clonazepam", "aripiprazole"],
   },
   {
@@ -351,7 +338,6 @@ export const SLEEP_ANXIETY: MedFacts[] = [
     checks: ["None specific"],
     interactions: ["MAOIs", "Grapefruit and ketoconazole raise levels"],
     groups: [{ label: "People at risk of dependence", text: "A good alternative to benzodiazepines." }],
-    tell: ["Takes 2 to 4 weeks to help"],
     related: ["sertraline", "pregabalin"],
   },
   {
@@ -375,7 +361,6 @@ export const SLEEP_ANXIETY: MedFacts[] = [
     checks: ["Kidney function", "Substance use history"],
     interactions: ["Opioids, alcohol, benzodiazepines"],
     groups: [{ label: "History of substance misuse", text: "Avoid." }],
-    tell: ["Don't stop suddenly"],
     related: ["duloxetine", "buspirone"],
   },
 ];
@@ -403,7 +388,6 @@ export const OTHERS: MedFacts[] = [
     checks: ["Height, weight, pulse, BP every visit", "Cardiac history"],
     interactions: ["MAOIs", "Other stimulants"],
     groups: [{ label: "Tics", text: "May worsen; atomoxetine is an alternative." }],
-    tell: ["Give it after breakfast", "Keep it locked away"],
     related: ["atomoxetine", "bupropion"],
   },
   {
@@ -427,7 +411,6 @@ export const OTHERS: MedFacts[] = [
     checks: ["Pulse, BP, growth", "Mood"],
     interactions: ["Fluoxetine and paroxetine raise levels"],
     groups: [{ label: "Tic disorders", text: "A good choice." }],
-    tell: ["Give it 6 to 12 weeks"],
     related: ["methylphenidate"],
   },
   {
@@ -451,7 +434,6 @@ export const OTHERS: MedFacts[] = [
     checks: ["Pulse before starting; ECG if slow pulse or heart disease"],
     interactions: ["Beta blockers (slow pulse)", "Anticholinergics cancel its effect"],
     groups: [{ label: "Heart conduction problems", text: "Use with care." }],
-    tell: ["Report fainting or dizziness"],
     related: ["memantine"],
   },
   {
@@ -475,7 +457,6 @@ export const OTHERS: MedFacts[] = [
     checks: ["Kidney function"],
     interactions: ["Amantadine and ketamine (similar action)"],
     groups: [{ label: "Kidney disease", text: "Reduce the dose." }],
-    tell: ["Benefits are modest; review after a few months"],
     related: ["donepezil"],
   },
   {
@@ -499,7 +480,6 @@ export const OTHERS: MedFacts[] = [
     checks: ["Opioid-free before the first tablet (urine test): 7 to 10 days with no short-acting opioid, and up to 2 weeks after buprenorphine or methadone", "Liver tests"],
     interactions: ["Opioid painkillers won't work"],
     groups: [{ label: "Severe liver disease", text: "Avoid." }],
-    tell: ["Carry a card saying you take naltrexone", "Opioid painkillers won't work while you're on it"],
     related: ["acamprosate", "disulfiram", "buprenorphine"],
   },
   {
@@ -522,7 +502,6 @@ export const OTHERS: MedFacts[] = [
     checks: ["Kidney function"],
     interactions: ["Few"],
     groups: [{ label: "Kidney disease", text: "Avoid if severe." }],
-    tell: ["Keep taking it even if you slip once; tell us"],
     related: ["naltrexone", "disulfiram"],
   },
   {
@@ -545,7 +524,6 @@ export const OTHERS: MedFacts[] = [
     checks: ["Consent and understanding", "Heart disease", "Liver tests"],
     interactions: ["Alcohol in any form", "Metronidazole", "Warfarin and phenytoin levels rise"],
     groups: [{ label: "Heart disease, psychosis, pregnancy", text: "Avoid." }],
-    tell: ["Avoid alcohol in mouthwash, syrups and sauces", "A reaction can happen up to 2 weeks after the last tablet"],
     related: ["naltrexone", "acamprosate"],
   },
   {
@@ -570,7 +548,6 @@ export const OTHERS: MedFacts[] = [
     checks: ["Withdrawal score before the first dose", "Other sedatives", "Liver tests"],
     interactions: ["Benzodiazepines, alcohol, pregabalin", "Naltrexone: do not combine. It can bring on sudden, severe withdrawal"],
     groups: [{ label: "Pregnancy", text: "Continue; safer than withdrawal." }],
-    tell: ["Let the tablet dissolve under the tongue; don't swallow or chew", "Never combine with sleeping pills or alcohol"],
     related: ["naltrexone"],
   },
   {
@@ -594,7 +571,6 @@ export const OTHERS: MedFacts[] = [
     checks: ["Review whether it's still needed every few months"],
     interactions: ["Other anticholinergics (tricyclics, chlorpromazine, antihistamines)", "Cancels cholinesterase inhibitors"],
     groups: [{ label: "Older adults", text: "Avoid if possible." }],
-    tell: ["Don't take extra; ask if you still need it"],
     related: ["propranolol", "haloperidol"],
   },
 ];

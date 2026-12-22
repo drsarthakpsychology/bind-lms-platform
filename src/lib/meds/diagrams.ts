@@ -53,6 +53,8 @@ const PICTURE: Record<string, MedDiagram["kind"]> = {
   lithium: "figure", valproate: "neuron", carbamazepine: "neuron", oxcarbazepine: "neuron", lamotrigine: "neuron",
   lorazepam: "synapse", clonazepam: "synapse", alprazolam: "synapse", diazepam: "synapse", chlordiazepoxide: "synapse", zolpidem: "hypnogram", melatonin: "brainmap", propranolol: "nervous", buspirone: "receptor", pregabalin: "synapse",
   methylphenidate: "synapse", atomoxetine: "synapse", donepezil: "synapse", memantine: "synapse", naltrexone: "receptor", acamprosate: "synapse", buprenorphine: "dose",
+  citalopram: "synapse", nortriptyline: "synapse", dosulepin: "receptor", zuclopenthixol: "halfLife", fluphenazine: "halfLife", levosulpiride: "receptor", zopiclone: "hypnogram", etizolam: "synapse", clobazam: "synapse",
+  hydroxyzine: "receptor", promethazine: "receptor", gabapentin: "synapse", clonidine: "receptor", rivastigmine: "synapse", methadone: "receptor",
   trihexyphenidyl: "pathways",
 };
 /** Pictures about blood tests sit with the tests, not under "How it works". */
@@ -67,7 +69,7 @@ export function medicinePicture(med: Pick<Med, "id" | "name">, mech: Mechanism |
 }
 
 /** Which synapse picture fits each medicine that is not a reuptake blocker or a GABA medicine. */
-const SYNAPSE: Record<string, SynapseAction> = { pregabalin: "calcium", donepezil: "enzyme", memantine: "nmda", acamprosate: "glutamate" };
+const SYNAPSE: Record<string, SynapseAction> = { pregabalin: "calcium", gabapentin: "calcium", donepezil: "enzyme", rivastigmine: "enzyme", memantine: "nmda", acamprosate: "glutamate" };
 /** Which dose-response shape each medicine's curve shows. */
 const DOSE: Record<string, DoseShape> = { lithium: "window", trazodone: "targets", buprenorphine: "ceiling" };
 

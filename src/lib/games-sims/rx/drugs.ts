@@ -61,7 +61,7 @@ export const EMPHASIS: Record<string, { ae?: string; mon?: string }> = {
   aripiprazole: { ae: "akathisia", mon: "restlessness" },
   quetiapine: { ae: "sleepiness", mon: "BP lying" },
   clozapine: { ae: "agranulocytosis", mon: "blood count" },
-  lithium: { ae: "toxicity", mon: "kidney and thyroid" },
+  lithium: { ae: "toxicity", mon: "kidney, thyroid" },
   valproate: { ae: "birth defects", mon: "pregnancy" },
   carbamazepine: { ae: "stevens", mon: "HLA" },
   lamotrigine: { ae: "stevens", mon: "skin" },
@@ -104,6 +104,8 @@ const MIXED: Record<string, Topic> = {
   methylphenidate: "child",
   atomoxetine: "child",
   donepezil: "neurocognitive",
+  rivastigmine: "neurocognitive",
+  clonidine: "child",
   memantine: "neurocognitive",
 };
 
@@ -121,6 +123,7 @@ export function familyOf(m: Med): string {
     [/^snri/, "snri"],
     [/tricyclic/, "tca"],
     [/benzodiazepine/, "benzo"],
+    [/d2 antagonist/, "fga"],
     [/first-generation/, "fga"],
     [/second-generation/, "sga"],
     [/mood stabiliser|anticonvulsant/, "ms"],

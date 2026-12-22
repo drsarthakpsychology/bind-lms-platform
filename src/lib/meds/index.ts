@@ -1,11 +1,9 @@
-import { ANTIDEPRESSANTS } from "./antidepressants";
-import { ANTIPSYCHOTICS } from "./antipsychotics";
-import { OTHERS, SLEEP_ANXIETY, STABILISERS } from "./others";
 import { CARE } from "./care";
-import type { Med, MedGroup } from "./types";
+import { FACTS } from "./facts";
+import type { Med } from "./types";
 
-export const MEDS: Med[] = [...ANTIDEPRESSANTS, ...ANTIPSYCHOTICS, ...STABILISERS, ...SLEEP_ANXIETY, ...OTHERS].map((m) => ({ ...m, care: CARE[m.id] }));
-export const GROUPS: MedGroup[] = ["Antidepressants", "Antipsychotics", "Mood stabilisers", "Anxiety and sleep", "ADHD, dementia and addiction", "Side-effect medicines"];
+export const MEDS: Med[] = FACTS.map((m) => ({ ...m, care: CARE[m.id] }));
+export { GROUPS } from "./facts";
 
 export function medById(id: string): Med | undefined {
   return MEDS.find((m) => m.id === id);

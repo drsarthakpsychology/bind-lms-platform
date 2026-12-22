@@ -46,9 +46,9 @@ export function dangerParts(d: { now: string[]; sameDay: string[]; slow: string[
 const names = (lines: string[]) => lines.map((l) => l.split(/[:;(]/)[0].trim());
 
 /** "Pregnancy" and the like always has a line, first. */
-export function groupFacts(med: Pick<Med, "groups">): { label: string; text: string }[] {
+export function groupFacts(med: Pick<Med, "id" | "groups">): { label: string; text: string }[] {
   const has = med.groups.some((g) => /pregnan/i.test(g.label));
-  return has ? med.groups : [{ label: "Pregnancy and breastfeeding", text: PREGNANCY }, ...med.groups];
+  return has ? [...med.groups].sort((a, b) => Number(/pregnan/i.test(b.label)) - Number(/pregnan/i.test(a.label))) : [{ label: "Pregnancy and breastfeeding", text: PREGNANCY[med.id] }, ...med.groups];
 }
 
 export function medicineSections(med: Med, mech: Mechanism | null | undefined, visuals: readonly MedVisual[], half: { hl: string; meaning: string } | null): PageSection[] {
