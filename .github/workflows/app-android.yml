@@ -141,6 +141,13 @@ jobs:
         working-directory: apps/mobile/android
         run: |
           set -euo pipefail
+          # A live publish must be signed with the production upload key, never
+          # the debug/test key, or the website would serve an APK that cannot
+          # install over the previous release.
+          if [ "${EXPO_PUBLIC_API_MODE:-}" = "live" ] && [ -z "${KEYSTORE_B64:-}" ]; then
+            echo "::error::A live build needs ANDROID_KEYSTORE_BASE64 (the production upload key)."
+            exit 1
+          fi
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           # Build the release APK with no injected signing (unsigned), then sign
           # it with apksigner. apksigner signs with the v2 scheme (and v1 where
