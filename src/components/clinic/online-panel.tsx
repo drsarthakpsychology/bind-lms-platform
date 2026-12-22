@@ -1,10 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 
 import { fieldClass, labelClass, primaryButton, textButton } from "@/components/ds/parts";
-import type { ClinicMyOnline, ClinicOnlineRequest, ClinicOnlineRequestBody, ClinicOnlineRequestResult, ClinicOnlineStatus } from "@/lib/clinic/types";
+import type { ClinicOnlineChoice, ClinicOnlineRequest, ClinicOnlineRequestBody, ClinicOnlineRequestResult, ClinicOnlineStatus } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { SuccessMark } from "@/components/ds/motion";
 import { dayShort, timeRange, type StatusTone } from "./format";
@@ -14,8 +13,9 @@ import { StatusText } from "./sessions";
 /**
  * Online attendance: a student who cannot come to an in-person class watches
  * the recording and asks to be marked present online. Pick classes (up to 2
- * days after they end, or coming ones), an optional reason, send. Waiting
- * requests can be withdrawn.
+ * days after they end, or coming ones), an optional reason, send. The Leave
+ * page splits the old one panel: `OnlineAsk` is the request form (the "Attend
+ * online" view), and the requests themselves join "My requests" (`OnlineRow`).
  */
 
 export type OnlineActions = {
@@ -33,20 +33,8 @@ const STATUS: Record<ClinicOnlineStatus, { text: string; tone: StatusTone }> = {
 const formId = () => `on-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 const UNREACHABLE = "Could not reach the server. Check your connection and send again.";
 
-export function OnlinePanel({ data, actions }: { data: ClinicMyOnline; actions: OnlineActions }) {
-  const router = useRouter();
-  const [, startTransition] = React.useTransition();
-  // Requests sent or withdrawn on this screen show at once; the refreshed rows replace them.
-  const [local, setLocal] = React.useState<{ added: ClinicOnlineRequest[]; gone: string[] }>({ added: [], gone: [] });
-  const [seen, setSeen] = React.useState(data);
-  if (seen !== data) {
-    setSeen(data);
-    setLocal({ added: [], gone: [] });
-  }
-  const requests = [...local.added.filter((a) => !data.requests.some((r) => r.id === a.id)), ...data.requests].map((r) => (local.gone.includes(r.id) && r.status === "pending" ? { ...r, status: "withdrawn" as const, canWithdraw: false } : r));
-  const asked = new Set(requests.filter((r) => r.status === "pending" || r.status === "approved").map((r) => r.session.id));
-  const choices = data.choices.filter((c) => !asked.has(c.id));
-
+/** The "Attend online" view: pick classes, an optional reason, send. */
+export function OnlineAsk({ choices, request, onSubmitted }: { choices: ClinicOnlineChoice[]; request: OnlineActions["request"]; onSubmitted: (created: ClinicOnlineRequest[]) => void }) {
   const [picked, setPicked] = React.useState<string[]>([]);
   const [reason, setReason] = React.useState("");
   const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
@@ -61,32 +49,18 @@ export function OnlinePanel({ data, actions }: { data: ClinicMyOnline; actions: 
     idRef.current ??= formId();
     setBusy(true);
     setMsg(null);
-    const res = await actions.request({ sessionIds: picked, reason: reason.trim() || undefined, clientId: idRef.current }).catch(() => ({ ok: false as const, error: UNREACHABLE }));
+    const res = await request({ sessionIds: picked, reason: reason.trim() || undefined, clientId: idRef.current }).catch(() => ({ ok: false as const, error: UNREACHABLE }));
     setBusy(false);
     if (!res.ok) return setMsg({ ok: false, text: `Not sent. ${res.error || UNREACHABLE}` });
     idRef.current = null;
-    setLocal((l) => ({ ...l, added: [...res.data.requests, ...l.added] }));
+    onSubmitted(res.data.requests);
     setPicked([]);
     setReason("");
     setMsg({ ok: true, text: "You will get a notice when the admin decides." });
-    startTransition(() => router.refresh());
   }
 
-  async function withdraw(id: string): Promise<string | null> {
-    setLocal((l) => ({ ...l, gone: [...l.gone, id] }));
-    const res = await actions.withdraw(id).catch(() => ({ ok: false as const, error: UNREACHABLE }));
-    if (!res.ok) {
-      setLocal((l) => ({ ...l, gone: l.gone.filter((x) => x !== id) }));
-      return res.error || UNREACHABLE;
-    }
-    startTransition(() => router.refresh());
-    return null;
-  }
-
-  if (!data.ready) return null;
   const past = choices.filter((c) => c.past);
   const coming = choices.filter((c) => !c.past);
-  const shown = requests.filter((r) => r.status !== "withdrawn" || local.gone.includes(r.id));
 
   return (
     <section aria-labelledby="online-att" className="flex min-w-0 flex-col gap-4">
@@ -124,18 +98,11 @@ export function OnlinePanel({ data, actions }: { data: ClinicMyOnline; actions: 
           </p>
         )
       ) : null}
-      {shown.length ? (
-        <ul aria-label="My online requests" className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
-          {shown.map((r) => (
-            <OnlineRow key={r.id} r={r} withdraw={() => withdraw(r.id)} />
-          ))}
-        </ul>
-      ) : null}
     </section>
   );
 }
 
-function ClassList({ legend, list, picked, toggle }: { legend: string; list: ClinicMyOnline["choices"]; picked: string[]; toggle: (id: string) => void }) {
+function ClassList({ legend, list, picked, toggle }: { legend: string; list: ClinicOnlineChoice[]; picked: string[]; toggle: (id: string) => void }) {
   return (
     <fieldset className="min-w-0">
       <legend className={cn(labelClass, "pb-2")}>{legend}</legend>
@@ -158,7 +125,8 @@ function ClassList({ legend, list, picked, toggle }: { legend: string; list: Cli
   );
 }
 
-function OnlineRow({ r, withdraw }: { r: ClinicOnlineRequest; withdraw: () => Promise<string | null> }) {
+/** One online request in "My requests". Withdraw while it waits. */
+export function OnlineRow({ r, withdraw }: { r: ClinicOnlineRequest; withdraw: () => Promise<string | null> }) {
   const [err, setErr] = React.useState<string | null>(null);
   const st = STATUS[r.status];
   return (

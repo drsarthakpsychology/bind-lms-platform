@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { chipClass, fieldClass, labelClass, primaryButton, quietButton, textButton } from "@/components/ds/parts";
 import type { ClinicOpdAwayRange, ClinicOpdAwayRangeBody } from "@/lib/app-api/contract";
-import type { ClinicEarlyLeaveBody, ClinicLeaveBody, ClinicLeaveRequest, ClinicMyLeave, ClinicMyLeaveDaysOff, ClinicMyLeaveDaysOffFields, ClinicMySession } from "@/lib/clinic/types";
+import type { ClinicEarlyLeaveBody, ClinicLeaveBalance, ClinicLeaveBody, ClinicLeaveRequest, ClinicMyLeave, ClinicMyLeaveDaysOff, ClinicMyLeaveDaysOffFields, ClinicMySession } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { SuccessMark } from "@/components/ds/motion";
 import { KIND_LABEL, LEAVE_STATUS_LABEL, clock, dayShort, timeRange } from "./format";
@@ -17,8 +17,11 @@ import { localDate } from "@/lib/clinic/time";
 
 /**
  * Leave: how many are left, ask for one or more sessions off or for days off
- * OPD (a stretch of dates), ask to leave one session early (free), and the
- * student's own requests. Asking works with no leaves left too: the admin decides.
+ * OPD (a stretch of dates), ask to leave one session early (free). Asking works
+ * with no leaves left too: the admin decides. The Leave page splits the old
+ * one-screen panel into views: the forms live in `LeaveAsk`, the balance line
+ * in `LeaveBalance`, and the requests in the Leave page's "My requests" view
+ * (built from `RequestRow` and `DaysOffRow` here plus the online rows).
  */
 
 export type LeaveActions = {
@@ -76,55 +79,47 @@ export function draftRequest(kind: "leave" | "early", sessions: ClinicMySession[
 
 const UNREACHABLE = "Could not reach the server.";
 
-export function LeavePanel({ data, upcoming, actions, ended }: { data: ClinicMyLeave & ClinicMyLeaveDaysOffFields; upcoming: ClinicMySession[]; actions: LeaveActions; /** The batch has ended: no new asks, this line instead. History stays. */ ended?: string }) {
-  const router = useRouter();
+/** How the forms hand a change to the screen: show it, send it, keep it when the server agrees. */
+export type LeaveSend = (c: LeaveChange, call: () => Promise<Res<unknown>>, keep: (data: unknown) => LeaveChange) => Promise<string | null>;
+
+/** The compact leave-balance line above the views: leaves left, allowed, used, waiting. */
+export function LeaveBalance({ balance, waiting }: { balance: ClinicLeaveBalance; waiting: number }) {
+  const b = balance;
+  return (
+    <div data-leave-balance className="flex min-w-0 flex-col gap-1">
+      <p className="type-body">
+        <span className="type-num font-semibold">{b.left}</span> <span className="text-muted-foreground">leaves left</span>
+        <span className="text-muted-foreground">
+          {" "}· Allowed {b.allowance} · Used {b.used}
+          {waiting ? ` · Waiting ${waiting}` : ""}
+        </span>
+      </p>
+      {b.left <= 0 ? (
+        <p data-no-leave className="type-small font-semibold text-status-pending-fg">
+          No leaves left. You can still ask. If the admin approves, your attendance is not cut.
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** The Leave view: session leave + OPD days off (the Leave vs Days-off selector) + leave a session early. */
+export function LeaveAsk({ data, upcoming, actions, send, asked, ended }: { data: ClinicMyLeave & ClinicMyLeaveDaysOffFields; upcoming: ClinicMySession[]; actions: LeaveActions; send: LeaveSend; asked: Set<string>; /** The batch has ended: no new asks, this line instead. */ ended?: string }) {
   const b = data.balance;
   const daysOff = actions.daysOff && data.daysOff ? { info: data.daysOff, act: actions.daysOff } : null;
   const [today] = React.useState(() => data.daysOff?.today ?? localDate(Date.now()));
   const [what, setWhat] = React.useState<"sessions" | "days">("sessions");
-  // Changes the server has confirmed, kept until the refreshed rows arrive (then the server's rows are the truth).
-  const [confirmed, setConfirmed] = React.useState<LeaveChange[]>([]);
-  const [seen, setSeen] = React.useState(data.requests);
-  if (seen !== data.requests) {
-    setSeen(data.requests);
-    setConfirmed([]);
+
+  if (ended) {
+    return (
+      <p data-batch-ended className="type-small text-muted-foreground">
+        {ended}
+      </p>
+    );
   }
-  const base = React.useMemo(() => confirmed.reduce(applyLeaveChange, data.requests), [confirmed, data.requests]);
-  // Changes still on their way: shown at once, gone again by themselves if the send fails.
-  const [shown, change] = React.useOptimistic(base, applyLeaveChange);
-  const [, startTransition] = React.useTransition();
-
-  /** Show `c` at once, send it, keep it when the server says yes. Resolves with the error in words, or null. */
-  const send = React.useCallback(
-    (c: LeaveChange, call: () => Promise<Res<unknown>>, keep: (data: unknown) => LeaveChange) =>
-      new Promise<string | null>((resolve) => {
-        startTransition(async () => {
-          change(c);
-          const res = await call().catch(() => ({ ok: false as const, error: UNREACHABLE }));
-          if (!res.ok) {
-            resolve(res.error || UNREACHABLE);
-            return;
-          }
-          startTransition(() => setConfirmed((d) => [...d, keep(res.data)]));
-          router.refresh();
-          resolve(null);
-        });
-      }),
-    [change, router],
-  );
-
-  // Sessions already asked for (on the screen) leave the picker at once.
-  const asked = new Set(shown.filter((r) => r.status === "pending" && r.kind === "leave").flatMap((r) => r.sessions.map((s) => s.id)));
-  const waiting = Math.max(b.pending, shown.filter((r) => r.status === "pending" && r.kind === "leave").length);
 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
-      {ended ? (
-        <p data-batch-ended className="type-small text-muted-foreground">
-          {ended}
-        </p>
-      ) : (
-      <>
       <section aria-labelledby="ask-leave" className="flex min-w-0 flex-col gap-3">
         <h2 id="ask-leave" className="type-h3">
           Ask for leave
@@ -158,55 +153,6 @@ export function LeavePanel({ data, upcoming, actions, ended }: { data: ClinicMyL
         sessions={upcoming.filter((s) => s.status !== "cancelled" && s.required && s.my.status !== "on_leave")}
         send={(body, session) => send({ type: "add", request: draftRequest("early", [session], body.reason, body.leaveAt) }, () => actions.early(body), (d) => ({ type: "add", request: d as ClinicLeaveRequest }))}
       />
-      </>
-      )}
-
-      <div className="flex min-w-0 flex-col gap-3" data-leave-balance>
-      <div className="flex min-w-0 flex-wrap items-end gap-x-10 gap-y-3">
-        <p className="flex flex-col">
-          <span className="type-display type-num">{b.left}</span>
-          <span className="type-small text-muted-foreground">Leaves left</span>
-        </p>
-        <p className="flex flex-col pb-1">
-          <span className="type-h3 type-num">{b.allowance}</span>
-          <span className="type-caption text-muted-foreground">Allowed</span>
-        </p>
-        <p className="flex flex-col pb-1">
-          <span className="type-h3 type-num">{b.used}</span>
-          <span className="type-caption text-muted-foreground">Used</span>
-        </p>
-        {waiting ? (
-          <p className="flex flex-col pb-1">
-            <span className="type-h3 type-num">{waiting}</span>
-            <span className="type-caption text-muted-foreground">Waiting</span>
-          </p>
-        ) : null}
-      </div>
-      {b.left <= 0 ? (
-        <p data-no-leave className="type-small font-semibold text-status-pending-fg">
-          No leaves left. You can still ask. If the admin approves, your attendance is not cut.
-        </p>
-      ) : null}
-      </div>
-
-      <section aria-labelledby="my-requests" className="flex min-w-0 flex-col gap-2">
-        <h2 id="my-requests" className="type-h3">
-          My requests
-        </h2>
-        {shown.length || daysOff?.info.ranges.length ? (
-          <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
-            {myRequestsOrder(shown, daysOff?.info.ranges ?? []).map((x) =>
-              x.type === "leave" ? (
-                <RequestRow key={x.r.id} r={x.r} withdraw={() => send({ type: "cancel", id: x.r.id }, () => actions.cancel(x.r.id), () => ({ type: "cancel", id: x.r.id }))} />
-              ) : (
-                <DaysOffRow key={x.r.id} r={x.r} info={daysOff!.info} remove={daysOff!.act.remove} />
-              ),
-            )}
-          </ul>
-        ) : (
-          <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">No requests yet.</p>
-        )}
-      </section>
     </div>
   );
 }
@@ -228,7 +174,8 @@ function sessionLabel(s: { date: string; start: string; title: string }) {
   return `${dayShort(s.date)}, ${clock(s.start)}, ${s.title}`;
 }
 
-function RequestRow({ r, withdraw }: { r: ClinicLeaveRequest; withdraw: () => Promise<string | null> }) {
+/** One leave request in "My requests". Withdraw while it waits. */
+export function RequestRow({ r, withdraw }: { r: ClinicLeaveRequest; withdraw: () => Promise<string | null> }) {
   const [err, setErr] = React.useState<string | null>(null);
   const draft = r.id.startsWith("draft-");
   const what = r.kind === "early" ? `Leave early${r.leaveAt ? ` at ${r.leaveAt.includes("T") ? r.leaveAt : clock(r.leaveAt)}` : ""}` : r.kind === "missed" ? "Missed OPD day" : r.cost === 1 ? "1 leave" : `${r.cost} leaves`;
@@ -468,26 +415,6 @@ function LettersLeft({ text, max }: { text: string; max: number }) {
   );
 }
 
-/** Leave requests and days off together, newest first (as the student sent them). */
-export function myRequestsOrder(
-  requests: ClinicLeaveRequest[],
-  ranges: ClinicOpdAwayRange[],
-): ({ type: "leave"; r: ClinicLeaveRequest } | { type: "days"; r: ClinicOpdAwayRange })[] {
-  const all = [
-    ...requests.map((r) => ({ type: "leave" as const, r, at: r.createdAt })),
-    ...ranges.map((r) => ({ type: "days" as const, r, at: r.createdAt })),
-  ];
-  // Drafts (sending now) have no time yet: they go first.
-  const key = (x: { r: { id: string }; at: string }) => (x.r.id.startsWith("draft-") ? "9" : x.at);
-  return all
-    .sort((a, b) => key(b).localeCompare(key(a)))
-    .map(
-      ({ type, r }) =>
-        ({ type, r }) as
-          { type: "leave"; r: ClinicLeaveRequest } | { type: "days"; r: ClinicOpdAwayRange },
-    );
-}
-
 const daysIn = (from: string, to: string) =>
   Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000) + 1;
 
@@ -620,7 +547,7 @@ const RANGE_WORD = { pending: "Waiting", approved: "Approved", declined: "Not ap
 const RANGE_TONE = { pending: "warn", approved: "ok", declined: "alert" } as const;
 
 /** One stretch of days off in My requests. Take back while it waits, or before it starts. */
-function DaysOffRow({
+export function DaysOffRow({
   r,
   info,
   remove,

@@ -6,7 +6,7 @@ const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 
 import type { ClinicLeaveRequest, ClinicMyLeave, ClinicMySession } from "@/lib/clinic/types";
-import { LeavePanel, applyLeaveChange, draftRequest, type LeaveActions } from "./leave-panel";
+import { LeaveAsk, LeaveBalance, applyLeaveChange, draftRequest, type LeaveActions, type LeaveSend } from "./leave-panel";
 
 // s1 on Sun 20 Dec, s2 on Mon 21 Dec (each session its own day unless a date is given).
 const DATES: Record<string, string> = { s1: "2026-12-20", s2: "2026-12-21" };
@@ -26,6 +26,9 @@ const session = (id: string, date = DATES[id] ?? "2026-12-20"): ClinicMySession 
 const request = (id: string, over: Partial<ClinicLeaveRequest> = {}): ClinicLeaveRequest => ({ ...draftRequest("leave", [session("s1")], "Fever"), id, ...over });
 
 const data = (requests: ClinicLeaveRequest[] = []): ClinicMyLeave => ({ v: 1, cohortId: "c", balance: { allowance: 4, used: 1, pending: 0, left: 3 }, requests });
+
+/** The forms' `send`: call the action and answer with its error (the optimistic list is tested on the Leave page). */
+const send: LeaveSend = (c, call) => call().then((res) => (res.ok ? null : (res.error || "Could not reach the server.")));
 
 function deferred<T>() {
   let resolve!: (v: T) => void;
@@ -61,52 +64,35 @@ function fill() {
   fireEvent.click(screen.getByRole("button", { name: "Send request" }));
 }
 
-describe("an ended batch", () => {
-  it("shows the plain line instead of the forms, and keeps the history", () => {
-    const actions: LeaveActions = { request: vi.fn(), early: vi.fn(), cancel: vi.fn() };
-    render(<LeavePanel data={data()} upcoming={[session("s1")]} actions={actions} ended="Your batch has ended." />);
-    expect(screen.getByText("Your batch has ended.")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Ask for leave" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Send request" })).toBeNull();
-    expect(screen.getByRole("heading", { name: "My requests" })).toBeInTheDocument();
+describe("the leave-balance line", () => {
+  it("says leaves left, allowed, used, and waiting", () => {
+    render(<LeaveBalance balance={{ allowance: 4, used: 1, pending: 2, left: 3 }} waiting={2} />);
+    expect(screen.getByText(/3/)).toBeInTheDocument();
+    expect(screen.getByText(/Allowed 4 · Used 1 · Waiting 2/)).toBeInTheDocument();
+  });
+
+  it("with no leaves left says so plainly", () => {
+    render(<LeaveBalance balance={{ allowance: 2, used: 2, pending: 0, left: 0 }} waiting={0} />);
+    expect(screen.getByText(/^No leaves left\. You can still ask\. If the admin approves, your attendance is not cut\./)).toBeInTheDocument();
   });
 });
 
-describe("asking for leave answers on the tap", () => {
-  it("the request shows at once with Sent, before the server answers; kept when it says yes", async () => {
-    const answer = deferred<{ ok: true; data: ClinicLeaveRequest }>();
-    const actions: LeaveActions = { request: vi.fn(() => answer.promise), early: vi.fn(), cancel: vi.fn() };
-    render(<LeavePanel data={data()} upcoming={[session("s1"), session("s2")]} actions={actions} />);
-    await act(async () => fill());
-    // Before the answer: in My requests, out of the picker, the band says Sent.
-    expect(screen.getByText("Sent")).toBeInTheDocument();
-    expect(screen.queryByText("No requests yet.")).toBeNull();
-    expect(day("2026-12-20")).toBeNull();
-    await act(async () => answer.resolve({ ok: true, data: request("real-1") }));
-    expect(refresh).toHaveBeenCalled();
-    expect(screen.getByText("Sent")).toBeInTheDocument();
-    expect(screen.queryByText("No requests yet.")).toBeNull();
+describe("an ended batch", () => {
+  it("shows the plain line instead of the forms", () => {
+    const actions: LeaveActions = { request: vi.fn(), early: vi.fn(), cancel: vi.fn() };
+    render(<LeaveAsk data={data()} upcoming={[session("s1")]} actions={actions} send={send} asked={new Set()} ended="Your batch has ended." />);
+    expect(screen.getByText("Your batch has ended.")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Ask for leave" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Send request" })).toBeNull();
   });
+});
 
-  it("a failure takes it back and says why, with the form filled again", async () => {
-    const answer = deferred<{ ok: false; error: string }>();
-    const actions: LeaveActions = { request: vi.fn(() => answer.promise), early: vi.fn(), cancel: vi.fn() };
-    render(<LeavePanel data={data()} upcoming={[session("s1")]} actions={actions} />);
-    await act(async () => fill());
-    expect(screen.queryByText("No requests yet.")).toBeNull();
-    await act(async () => answer.resolve({ ok: false, error: "Leave is closed for this week." }));
-    expect(screen.getByRole("alert").textContent).toBe("Not sent. Leave is closed for this week.");
-    expect(screen.getByText("No requests yet.")).toBeInTheDocument();
-    expect(screen.queryByText("Sent")).toBeNull();
-    expect(day("2026-12-20")!.getAttribute("aria-pressed")).toBe("true");
-    expect((screen.getAllByRole("textbox", { name: "Reason" })[0] as HTMLTextAreaElement).value).toBe("Fever");
-  });
-
-  it("sending again after a failure uses the same client id; a new form after success gets a new one", async () => {
+describe("asking for leave", () => {
+  it("sends a client id, the same again after a failure", async () => {
     const first = deferred<{ ok: false; error: string }>();
     const ask = vi.fn<(b: { clientId?: string }) => Promise<{ ok: true; data: ClinicLeaveRequest } | { ok: false; error: string }>>(() => first.promise);
     const actions = { request: ask, early: vi.fn(), cancel: vi.fn() } as unknown as LeaveActions;
-    render(<LeavePanel data={data()} upcoming={[session("s1"), session("s2")]} actions={actions} />);
+    render(<LeaveAsk data={data()} upcoming={[session("s1"), session("s2")]} actions={actions} send={send} asked={new Set()} />);
     await act(async () => fill());
     await act(async () => first.resolve({ ok: false, error: "Request timed out." }));
     ask.mockImplementation(async () => ({ ok: true as const, data: request("real-1") }));
@@ -114,19 +100,13 @@ describe("asking for leave answers on the tap", () => {
     const ids = ask.mock.calls.map((c) => c[0].clientId);
     expect(ids[0]).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
     expect(ids[1]).toBe(ids[0]);
-    await act(async () => {
-      fireEvent.click(day("2026-12-21")!);
-      fireEvent.change(screen.getAllByRole("textbox", { name: "Reason" })[0], { target: { value: "Exam" } });
-      fireEvent.click(screen.getByRole("button", { name: "Send request" }));
-    });
-    expect(ask.mock.calls[2]![0].clientId).not.toBe(ids[0]);
   });
 
   it("leave early sends a client id, the same again after a failure", async () => {
     const first = deferred<{ ok: false; error: string }>();
     const early = vi.fn<(b: { clientId?: string }) => Promise<{ ok: true; data: ClinicLeaveRequest } | { ok: false; error: string }>>(() => first.promise);
     const actions = { request: vi.fn(), early, cancel: vi.fn() } as unknown as LeaveActions;
-    render(<LeavePanel data={data()} upcoming={[session("s1")]} actions={actions} />);
+    render(<LeaveAsk data={data()} upcoming={[session("s1")]} actions={actions} send={send} asked={new Set()} />);
     const fillEarly = () => {
       fireEvent.change(screen.getByLabelText("Session"), { target: { value: "s1" } });
       fireEvent.change(screen.getByLabelText("Leave at"), { target: { value: "11:00" } });
@@ -140,28 +120,15 @@ describe("asking for leave answers on the tap", () => {
     expect(ids[0]).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
     expect(ids[1]).toBe(ids[0]);
   });
-
-  it("withdraw shows at once, and goes back with words when it fails", async () => {
-    const answer = deferred<{ ok: false; error: string }>();
-    const actions: LeaveActions = { request: vi.fn(), early: vi.fn(), cancel: vi.fn(() => answer.promise) };
-    render(<LeavePanel data={data([request("r1")])} upcoming={[]} actions={actions} />);
-    expect(screen.getByRole("button", { name: "Withdraw" })).toBeInTheDocument();
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Withdraw" })));
-    expect(screen.queryByRole("button", { name: "Withdraw" })).toBeNull();
-    await act(async () => answer.resolve({ ok: false, error: "Already decided." }));
-    expect(screen.getByRole("button", { name: "Withdraw" })).toBeInTheDocument();
-    expect(screen.getByRole("alert").textContent).toBe("Not withdrawn. Already decided.");
-  });
 });
 
-describe("no leaves left and days off OPD, from the same Leave screen", () => {
+describe("no leaves left and days off OPD, from the Leave view", () => {
   const daysOff = { ranges: [], editableFrom: "2026-12-22", today: "2026-12-20", maxDays: 31, reasonMax: 300 };
   const none = (): ClinicMyLeave => ({ v: 1, cohortId: "c", balance: { allowance: 2, used: 2, pending: 0, left: 0 }, requests: [] });
 
-  it("with no leaves left the screen says so plainly, and a session request still goes to the admin", async () => {
+  it("with no leaves left a session request still goes to the admin, and the reason may be long", async () => {
     const actions: LeaveActions = { request: vi.fn(async () => ({ ok: true as const, data: request("x") })), early: vi.fn(), cancel: vi.fn() };
-    render(<LeavePanel data={none()} upcoming={[session("s1")]} actions={actions} />);
-    expect(screen.getByText(/^No leaves left\. You can still ask\. If the admin approves, your attendance is not cut\./)).toBeInTheDocument();
+    render(<LeaveAsk data={none()} upcoming={[session("s1")]} actions={actions} send={send} asked={new Set()} />);
     // The reason may be long: up to 500 letters.
     expect(screen.getAllByRole("textbox", { name: /Reason/ })[0]).toHaveAttribute("maxlength", "500");
     await act(async () => fill());
@@ -170,14 +137,14 @@ describe("no leaves left and days off OPD, from the same Leave screen", () => {
 
   it("no days off choice when the server sends none (no OPD yet, or an older server)", () => {
     const actions: LeaveActions = { request: vi.fn(), early: vi.fn(), cancel: vi.fn(), daysOff: { add: vi.fn(), remove: vi.fn() } };
-    render(<LeavePanel data={data()} upcoming={[session("s1")]} actions={actions} />);
+    render(<LeaveAsk data={data()} upcoming={[session("s1")]} actions={actions} send={send} asked={new Set()} />);
     expect(screen.queryByRole("radio", { name: "Days off OPD" })).toBeNull();
   });
 
   it("days off: picks dates and a reason, says the admin decides when it starts soon, and sends ask", async () => {
     const add = vi.fn(async () => ({ ok: true as const, data: { range: { id: "g1", from: "2026-12-21", to: "2026-12-24", days: 4, status: "pending" as const, reason: "Fever", byAdmin: false, createdAt: "2026-12-20T05:00:00Z" } } }));
     const actions: LeaveActions = { request: vi.fn(), early: vi.fn(), cancel: vi.fn(), daysOff: { add, remove: vi.fn() } };
-    render(<LeavePanel data={{ ...none(), daysOff }} upcoming={[session("s1")]} actions={actions} />);
+    render(<LeaveAsk data={{ ...none(), daysOff }} upcoming={[session("s1")]} actions={actions} send={send} asked={new Set()} />);
     fireEvent.click(screen.getByRole("radio", { name: "Days off OPD" }));
     fireEvent.change(screen.getByLabelText("First day off"), { target: { value: "2026-12-21" } });
     fireEvent.change(screen.getByLabelText("Last day off"), { target: { value: "2026-12-24" } });
@@ -189,17 +156,6 @@ describe("no leaves left and days off OPD, from the same Leave screen", () => {
     expect(add).toHaveBeenCalledWith({ from: "2026-12-21", to: "2026-12-24", reason: "Fever since last night", ask: true });
     expect(screen.getByText(/The admin reads your reason and decides/)).toBeInTheDocument();
   });
-
-  it("days off show in My requests with their status; one waiting can be taken back", async () => {
-    const remove = vi.fn(async () => ({ ok: true as const, data: {} }));
-    const ranges = [{ id: "g1", from: "2026-12-28", to: "2027-01-02", days: 6, status: "pending" as const, reason: "Exams at college", byAdmin: false, createdAt: "2026-12-20T05:00:00Z" }];
-    const actions: LeaveActions = { request: vi.fn(), early: vi.fn(), cancel: vi.fn(), daysOff: { add: vi.fn(), remove } };
-    render(<LeavePanel data={{ ...data([request("old", { createdAt: "2026-12-01T00:00:00Z" })]), daysOff: { ...daysOff, ranges } }} upcoming={[]} actions={actions} />);
-    expect(screen.getByText("Days off OPD", { selector: "span" })).toBeInTheDocument();
-    expect(screen.getByText("Exams at college")).toBeInTheDocument();
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Take back" })));
-    expect(remove).toHaveBeenCalledWith("g1");
-  });
 });
 
 describe("ask for leave on the calendar", () => {
@@ -209,8 +165,10 @@ describe("ask for leave on the calendar", () => {
   const count = () => screen.getByTestId("leave-count").textContent;
   const spanMode = () => fireEvent.click(screen.getByRole("radio", { name: "Several days in a row" }));
 
+  const renderAsk = (upcoming: ClinicMySession[], a: LeaveActions = actions()) => render(<LeaveAsk data={data()} upcoming={upcoming} actions={a} send={send} asked={new Set()} />);
+
   it("only days with a session can be tapped; the others are greyed", () => {
-    render(<LeavePanel data={data()} upcoming={jan()} actions={actions()} />);
+    renderAsk(jan());
     expect(screen.getByText("January 2027")).toBeInTheDocument();
     expect(day("2027-01-13")).not.toBeNull();
     expect(day("2027-01-16")).toBeNull();
@@ -220,7 +178,7 @@ describe("ask for leave on the calendar", () => {
   });
 
   it("separate single days: listed, counted one leave per session, tap again to undo", () => {
-    render(<LeavePanel data={data()} upcoming={jan()} actions={actions()} />);
+    renderAsk(jan());
     fireEvent.click(day("2027-01-13")!);
     expect(count()).toBe("This uses 1 leave. You have 3 left.");
     fireEvent.click(day("2027-01-20")!);
@@ -234,7 +192,7 @@ describe("ask for leave on the calendar", () => {
   });
 
   it("several days in a row: tap the first day, then the last (13 to 15 Jan)", () => {
-    render(<LeavePanel data={data()} upcoming={jan()} actions={actions()} />);
+    renderAsk(jan());
     spanMode();
     expect(screen.getByTestId("leave-help").textContent).toBe("Tap the first day you will miss.");
     fireEvent.click(day("2027-01-13")!);
@@ -247,7 +205,7 @@ describe("ask for leave on the calendar", () => {
 
   it("over the limit: says so plainly and still lets the student ask", async () => {
     const a = actions();
-    render(<LeavePanel data={data()} upcoming={jan()} actions={a} />);
+    renderAsk(jan(), a);
     spanMode();
     fireEvent.click(day("2027-01-13")!);
     fireEvent.click(day("2027-01-22")!);
@@ -260,7 +218,7 @@ describe("ask for leave on the calendar", () => {
 
   it("a stretch and single days together, one removed: sends the session ids of the days left, earliest first", async () => {
     const a = actions();
-    render(<LeavePanel data={data()} upcoming={jan()} actions={a} />);
+    renderAsk(jan(), a);
     spanMode();
     fireEvent.click(day("2027-01-15")!);
     fireEvent.click(day("2027-01-13")!);
@@ -277,7 +235,7 @@ describe("ask for leave on the calendar", () => {
 
   it("no day picked: asks for one, sends nothing", () => {
     const a = actions();
-    render(<LeavePanel data={data()} upcoming={jan()} actions={a} />);
+    renderAsk(jan(), a);
     fireEvent.change(screen.getAllByRole("textbox", { name: "Reason" })[0], { target: { value: "Exams" } });
     fireEvent.click(screen.getByRole("button", { name: "Send request" }));
     expect(screen.getByRole("alert").textContent).toBe("Pick at least one day.");
@@ -285,22 +243,11 @@ describe("ask for leave on the calendar", () => {
   });
 
   it("one month at a time, with arrows to the next month", () => {
-    render(<LeavePanel data={data()} upcoming={[...jan(), session("f1", "2027-02-03")]} actions={actions()} />);
+    renderAsk([...jan(), session("f1", "2027-02-03")]);
     expect(screen.getByTestId("leave-month").textContent).toBe("January 2027");
     expect(day("2027-02-03")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Next month" }));
     expect(screen.getByTestId("leave-month").textContent).toBe("February 2027");
     expect(day("2027-02-03")).not.toBeNull();
-  });
-
-  it("Ask for leave comes first, above the leaves left and My requests", () => {
-    render(<LeavePanel data={data([request("r1")])} upcoming={jan()} actions={actions()} />);
-    const ask = screen.getByRole("heading", { name: "Ask for leave" });
-    const left = screen.getByText("Leaves left");
-    const mine = screen.getByRole("heading", { name: "My requests" });
-    expect(ask.compareDocumentPosition(left) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(ask.compareDocumentPosition(mine) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // Send sits in the bar that stays on screen while the form is long.
-    expect(screen.getByRole("button", { name: "Send request" }).closest("[data-save-bar]")).not.toBeNull();
   });
 });
