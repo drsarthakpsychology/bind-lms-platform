@@ -65,6 +65,8 @@ export function medicinePicture(med: Pick<Med, "id" | "name">, mech: Mechanism |
   const kind = PICTURE[med.id];
   const diagram = kind && medicineDiagrams(med, mech, visuals).find((d) => d.kind === kind);
   if (!diagram) return null;
+  // The sentence above the picture already says what the medicine does at the pump or the GABA channel: not again under it.
+  if (diagram.kind === "synapse" && (diagram.action === "reuptake" || diagram.action === "gaba")) return { place: "how-it-works", diagram: { ...diagram, caption: null } };
   return { place: diagram.kind === "figure" && TEST_PICTURES.has(diagram.id) ? "monitoring" : "how-it-works", diagram };
 }
 

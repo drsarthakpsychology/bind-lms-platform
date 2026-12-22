@@ -13,6 +13,7 @@ import { medicinePicture, type MedDiagram } from "./diagrams";
 import type { Mechanism } from "./mechanisms";
 import { DOSE_NOTE, SECTION_NAMES, type SectionId } from "./sections";
 import type { Dose, Med } from "./types";
+import { usesLine } from "./uses";
 import type { MedVisual } from "./visuals";
 
 export type DangerPart = { key: "now" | "sameDay" | "slow"; title: string; points: string[] };
@@ -42,6 +43,8 @@ export function dangerParts(d: { now: string[]; sameDay: string[]; slow: string[
   return (["now", "sameDay", "slow"] as const).filter((k) => d[k].length).map((k) => ({ key: k, title: DANGER_TITLES[k], points: d[k] }));
 }
 
+/** The start of a line, cut at a word. */
+const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n).replace(/[\s,;.]+\S*$/, "")}...` : s);
 /** The part before the first colon: "NSAIDs, ACE inhibitors: levels rise" folds to its names. */
 const names = (lines: string[]) => lines.map((l) => l.split(/[:;(]/)[0].trim());
 
@@ -60,13 +63,13 @@ export function medicineSections(med: Med, mech: Mechanism | null | undefined, v
   const stopping = [...c.stopping, ...(half ? [half.hl ? `Half-life (the time for half to leave the body): ${half.hl}. ${half.meaning}` : half.meaning] : [])];
   const open = { open: true, brief: "" };
   return [
-    { id: "uses", title: t.uses, points: med.uses, ...open, uses: med.uses, standout: [] },
+    { id: "uses", title: t.uses, points: med.uses, open: true, brief: usesLine(med.uses), uses: med.uses, standout: [] },
     { id: "warnings", title: t.warnings, points: danger.flatMap((p) => p.points.map((x) => `${p.title}: ${x}`)), ...open, tone: "alert", parts: danger },
     { id: "notice", title: t.notice, points: c.notice, ...open },
     { id: "timeline", title: t.timeline, points: c.time.map((s) => `${s.when}: ${s.what}`), ...open, steps: c.time },
     { id: "tell", title: t.tell, points: c.tell, ...open },
     { id: "different", title: t.different, points: med.standout, ...open },
-    { id: "monitoring", title: t.monitoring, points: med.checks, open: false, brief: names(med.checks).slice(0, 2).join(". "), diagrams: pic?.place === "monitoring" ? [pic.diagram] : [] },
+    { id: "monitoring", title: t.monitoring, points: med.checks, open: false, brief: clip(med.checks.join(". "), 90), diagrams: pic?.place === "monitoring" ? [pic.diagram] : [] },
     { id: "interactions", title: t.interactions, points: med.interactions, open: false, brief: names(med.interactions).slice(0, 3).join(". ") },
     { id: "groups", title: t.groups, points: facts.map((g) => `${g.label}: ${g.text}`), open: false, brief: facts.map((g) => g.label).join(". "), facts },
     { id: "stopping", title: t.stopping, points: stopping, open: false, brief: "Missed doses, and coming off it safely" },

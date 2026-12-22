@@ -33,7 +33,7 @@ const cmp = (title: string, a: [string, string[], string], b: [string, string[],
 const D2_PATHS = "With D2 blocked, psychosis eases in the mesolimbic pathway, but stiffness (nigrostriatal), raised prolactin (tuberoinfundibular) and flatness (mesocortical) can follow.";
 
 export const MED_VISUALS: Record<string, MedVisual[]> = {
-  sertraline: [ssri("sertraline"), half("sertraline", "about 22 to 36 hours", "Once a day is enough, and stopping suddenly gives fewer discontinuation symptoms than paroxetine.")],
+  sertraline: [ssri("sertraline"), half("sertraline", "about 22 to 36 hours", "Once a day is enough.")],
   escitalopram: [ssri("escitalopram"), half("escitalopram", "about 27 to 32 hours", "Once a day; steady within about a week.")],
   fluoxetine: [ssri("fluoxetine"), half("fluoxetine", "2 to 4 days, and its active product norfluoxetine about 2 weeks", "Long half-life: levels take weeks to settle and weeks to fall, so missed doses matter little and stopping is gentle, but interactions last for weeks after the last dose.")],
   paroxetine: [ssri("paroxetine"), half("paroxetine", "about 24 hours, and it slows its own breakdown", "When doses stop, levels fall fast, which is why paroxetine gives the most discontinuation symptoms among SSRIs. Taper slowly.")],

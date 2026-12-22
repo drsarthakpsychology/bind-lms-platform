@@ -178,7 +178,7 @@ export function MedicinePageView({ page, jump }: { page: MedicinePage; jump?: st
         <View style={{ gap: space[4] }}>
           {uses ? (
             <View testID="med-section-uses" onLayout={at("uses")}>
-              <T v="reading">{`For: ${uses.points.join(", ")}`}</T>
+              <T v="reading">{`For: ${uses.brief || uses.points.join(", ")}`}</T>
             </View>
           ) : null}
           <JumpChips items={rest.map((x) => ({ id: x.id, name: x.title }))} onJump={go} />

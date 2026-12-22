@@ -45,7 +45,7 @@ export function MedicinePage({ med, sections, family = null, related, study = nu
                 {uses ? (
                   <p id="uses" data-section="uses" className="type-reading [overflow-wrap:anywhere]">
                     <span className="font-semibold">For: </span>
-                    {uses.points.join(", ")}
+                    {uses.brief}
                   </p>
                 ) : null}
               </div>

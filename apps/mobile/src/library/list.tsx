@@ -106,8 +106,8 @@ export function LibraryScreen() {
       testID={`${prefix}-${m.id}`}
       icon={<ClassMark group={m.group} spine />}
       title={m.name}
-      meta={qualifier ? `${m.cls} · ${qualifier}` : [m.uses.slice(0, 3).join(", "), m.brands.slice(0, 2).join(", ")].filter(Boolean).join(" · ")}
-      accessibilityLabel={`${m.name}. ${qualifier ? `${m.cls}, ${qualifier}` : `${m.cls}. For ${m.uses.slice(0, 3).join(", ")}`}${pinned.includes(m.id) ? ". Pinned" : ""}`}
+      meta={qualifier ? `${m.cls} · ${qualifier}` : [m.line, m.brands.slice(0, 2).join(", ")].filter(Boolean).join(" · ")}
+      accessibilityLabel={`${m.name}. ${qualifier ? `${m.cls}, ${qualifier}` : `${m.cls}. For ${m.line}`}${pinned.includes(m.id) ? ". Pinned" : ""}`}
       trailing={pinned.includes(m.id) ? <Pin size={16} color={c.muted} fill={c.muted} accessibilityLabel="Pinned" /> : undefined}
       chevron={false}
       onPress={() => pushOnce(`/medicine/${encodeURIComponent(m.id)}`)}

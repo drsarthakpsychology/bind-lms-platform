@@ -9,7 +9,7 @@ export const ANTIDEPRESSANTS: MedFacts[] = [
     cls: "SSRI",
     forms: "Tablets 25, 50, 100 mg",
     student: "A widely used, well-tolerated antidepressant. It keeps serotonin around longer in the brain. It is a common first choice for depression and anxiety, and is often preferred in heart disease and during pregnancy or breastfeeding.",
-    clinician: "SSRI with weak dopamine reuptake inhibition at higher doses. Few CYP interactions at usual doses, linear kinetics, half-life about 26 hours. Good cardiac safety data after myocardial infarction (SADHART).",
+    clinician: "SSRI with weak dopamine reuptake inhibition at higher doses. Few CYP interactions at usual doses, linear kinetics, half-life about 26 hours. Good cardiac safety data after myocardial infarction.",
     standout: ["First-line choice in heart disease", "Often preferred in pregnancy and breastfeeding", "Loose stools are more common than with other SSRIs"],
     uses: ["Depression", "Panic disorder", "OCD", "PTSD", "Social anxiety", "Premenstrual dysphoric disorder"],
     doses: [

@@ -12,9 +12,10 @@ export function medById(id: string): Med | undefined {
 export { searchMeds, type MedIndexRow } from "./search";
 import type { MedIndexRow } from "./search";
 
+import { usesLine } from "./uses";
 /** What the medicine is for, in one short line: the list shows this, never a dose. */
 export function usedFor(m: { uses: string[] }): string {
-  return m.uses.slice(0, 3).join(", ");
+  return usesLine(m.uses.slice(0, 3));
 }
 
 export function medIndex(): MedIndexRow[] {
