@@ -18,3 +18,6 @@ export const teamEditSchema = z.discriminatedUnion("action", [
 export const timesSchema = z.object({ cohortId: uuid, times: z.object({ morning: z.object({ start: hhmm, end: hhmm }), evening: z.object({ start: hhmm, end: hhmm }) }) });
 export const scheduleSyncSchema = z.object({ cohortId: uuid, notify: z.boolean().optional() });
 export const teamMessageSchema = z.object({ cohortId: uuid, teamId: uuid, subject: z.string().trim().max(140).optional(), text: z.string().trim().min(1).max(1000) });
+export const teamShareSchema = z.object({ share: z.boolean() });
+export const teamPostSchema = z.object({ text: z.string().trim().min(1).max(1000) });
+export const teamReplySchema = z.object({ text: z.string().trim().min(1).max(500), memberId: uuid.optional() });

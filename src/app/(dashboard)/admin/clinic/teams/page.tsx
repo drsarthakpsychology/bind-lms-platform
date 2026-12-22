@@ -5,7 +5,7 @@ import { changeTeam, decideFixedDay, loadDayRequests, loadTeamSchedule, loadTeam
 import { opdSetList } from "@/lib/clinic/engine/actions";
 import { findFrom } from "@/lib/admin/find";
 import type { ClinicTeamsModeFields } from "@/lib/app-api/contract";
-import { AdminPage, Notice, link } from "../../_v2/kit";
+import { AdminPage, Notice, btn, link } from "../../_v2/kit";
 import { OpdSteps } from "../_ui/opd-steps";
 import type { OpdPlace } from "../_ui/opd-steps-logic";
 import { ClinicLoadError } from "../_ui/load-error";
@@ -39,7 +39,15 @@ export default async function OpdTeamsPage({ searchParams }: { searchParams: Pro
   const teams = await loadTeams(cohortId);
   const roundMode = teams.ok && (teams.data as typeof teams.data & ClinicTeamsModeFields).mode === "round";
   return (
-    <AdminPage title="OPD" actions={<CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(id) => `/admin/clinic/teams?view=${view}&cohort=${id}`} />}>
+    <AdminPage title="OPD" actions={
+        <>
+          <Link className={btn.quiet} href={`/admin/clinic/team-updates?cohort=${cohortId}`}>
+            Team updates
+          </Link>
+          <CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(id) => `/admin/clinic/teams?view=${view}&cohort=${id}`} />
+        </>
+      }
+    >
       {roundMode ? (
         <Notice>
           <span>

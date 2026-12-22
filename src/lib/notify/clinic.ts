@@ -14,7 +14,7 @@ export const CLINIC_LINK = "/clinic";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
 
-type ClinicNotifyInput = { userIds: readonly string[]; title: string; text: string; sentBy: string | null; link?: string };
+type ClinicNotifyInput = { userIds: readonly string[]; title: string; text: string; sentBy: string | null; link?: string; linkLabel?: string };
 
 /** How a clinic bell/push send went: `notified` written, `failed` lost to a write error. */
 export type ClinicNotifyResult = { notified: number; failed: number };
@@ -37,7 +37,7 @@ export async function notifyClinicResult(input: ClinicNotifyInput): Promise<Clin
       credential_id: null,
       title: input.title.slice(0, 140),
       body: input.text.slice(0, 500),
-      body_html: `<p>${esc(input.text.slice(0, 1000))}</p><p><a href="${link}">Open your schedule</a></p>`,
+      body_html: `<p>${esc(input.text.slice(0, 1000))}</p><p><a href="${link}">${esc(input.linkLabel ?? "Open your schedule")}</a></p>`,
       href: `/notifications/${id}`,
       sent_by: input.sentBy,
     };

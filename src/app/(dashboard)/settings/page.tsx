@@ -20,6 +20,7 @@ import { ReminderSwitches } from "@/components/settings/reminder-switches";
 import { loadReminderPrefs } from "@/lib/reminders/prefs";
 import { loadMyDevices } from "@/lib/auth/my-devices";
 import { DevicesSection } from "./devices-section";
+import { TeamNumberSetting } from "@/components/clinic/team/number-setting";
 
 /**
  * /settings: grouped progressive account screen (T41).
@@ -60,6 +61,7 @@ export default async function SettingsPage() {
         whatsappHref={`https://wa.me/${LEGAL.phone.replace(/[^\d]/g, "")}`}
         reminders={reminders}
         devices={devices}
+        teamNumber={role === "student" ? <TeamNumberSetting /> : null}
       />
     );
   }
@@ -106,6 +108,8 @@ export default async function SettingsPage() {
         ) : null}
 
         {devices}
+
+        {role === "student" ? <TeamNumberSetting /> : null}
 
         <MobileSection title="Notifications">
           <MobileListItem

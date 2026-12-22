@@ -101,6 +101,7 @@ export function nativeFor(web: string | undefined): string | null {
   // The website's own clinic pages (the app keeps them under /clinic).
   if (a === "leave" || a === "opd") return `/clinic/${a}`;
   if (a === "schedule") return "/clinic/schedule";
+  if (a === "team") return "/clinic/team";
   if (a === "attendance") return b === "scan" ? "/clinic/scan" : "/clinic/attendance";
   return null;
 }
