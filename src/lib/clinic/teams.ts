@@ -427,7 +427,7 @@ export const MAX_TEAM_SUBJECT = 140;
 
 /** Web-only: the admin writes one message to every member of a team. */
 export type TeamMessageBody = { cohortId: string; teamId: string; subject?: string; text: string };
-/** How the send went: `notified` bells written, `failed` lost to a write error, `total` the team's size. */
+/** How the send went, in students: `notified` have the notice, `failed` do not, `total` the team's size. */
 export type TeamMessageResult = { notified: number; failed: number; total: number };
 
 /**
@@ -456,8 +456,11 @@ export async function messageTeam(db: Db, body: TeamMessageBody, actor: string):
   // skip the email).
   const html = `${textToHtml(text)}<p><a href="${appUrl()}/opd">Open your schedule</a></p>`;
   const result = await sendNotifications({ userIds: members.map((m) => m.user_id), title, html, type: "message", sentBy: actor, alsoEmail: true });
-  const failed = Math.max(0, members.length - result.created) + result.emailFailed;
-  return { notified: result.created, failed, total: members.length };
+  // Nobody got it: say why, never "sent to 0". A stop part way still counts who it reached.
+  if (result.error && !result.created) throw new ApiFail(result.needsDbStep ? "unavailable" : "server_error", result.error);
+  if (result.error) console.error("messageTeam: stopped part way:", result.error);
+  // Counted in students: a failed or waiting email copy is not a missed student, they have the notice in the app.
+  return { notified: result.created, failed: Math.max(0, members.length - result.created), total: members.length };
 }
 
 /**

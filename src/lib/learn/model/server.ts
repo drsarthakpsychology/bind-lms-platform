@@ -13,6 +13,8 @@ import "server-only";
  */
 import { createAdminClient } from "@/lib/supabase/server";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
+import { clientIdMissing } from "@/lib/save/once";
+import { isTransient, withRetry, type DbError } from "@/lib/save/retry";
 import { loadHistory } from "@/lib/history/server";
 import { topConfusions, type ConfusionPair, type ConfusionRow } from "./confusions";
 import { isCalibrated } from "./elo";
@@ -153,15 +155,52 @@ async function safe(p: PromiseLike<{ error?: unknown }>): Promise<boolean> {
   }
 }
 
-/** What a model write means. "unavailable" = the model is not installed (drop, don't retry). */
+/** A failed write: sent again only when the failure was a passing one. One the database refuses would fail for ever. */
+function failed(what: string, error: DbError): ModelWriteStatus {
+  if (isTransient(error)) return "retry";
+  console.error(`student model: ${what} refused:`, error?.code, error?.message);
+  return "unavailable";
+}
+
+type ModelWrite = { skills: Json[]; items: Json[]; cards: Json[]; confusions: Json[] };
+
+/**
+ * Store one save's rows. First choice: the database function learn_model_save
+ * (2026_12_23_learn_model_save.sql), which stores all of them or none, once
+ * per save id. Until that file runs: one table after the other, each tried a
+ * few times, with skill_state (it carries the save id) last, so a save is only
+ * marked as stored when the rest of it is.
+ */
+async function writeModel(db: Admin, userId: string, w: ModelWrite, clientId: string | null): Promise<ModelWriteStatus> {
+  if (typeof db.rpc === "function") {
+    const r = await withRetry(() => db.rpc("learn_model_save", { p_user: userId, p_client: clientId, p_skills: w.skills, p_items: w.items, p_cards: w.cards, p_confusions: w.confusions }) as unknown as PromiseLike<{ error: DbError }>);
+    if (!r.error) return "saved";
+    if (r.error.code !== "PGRST202" && r.error.code !== "42883") return failed("save", r.error);
+  }
+  const put = (table: string, rows: Json[], onConflict: string) => withRetry(() => db.from(table).upsert(rows, { onConflict }) as unknown as PromiseLike<{ error: DbError }>);
+  let refused = false;
+  for (const [table, rows, key] of [["item_stats", w.items, "item"], ["review_cards", w.cards, "user_id,item"], ["confusions", w.confusions, "user_id,chosen,correct"]] as const) {
+    if (!rows.length) continue;
+    const { error } = await put(table, rows, key);
+    if (!error) continue;
+    if (failed(table, error) === "retry") return "retry";
+    refused = true; // The other parts can still be stored.
+  }
+  if (!w.skills.length) return refused ? "unavailable" : "saved";
+  let { error } = await put("skill_state", w.skills.map((r) => ({ ...r, client_id: clientId })), "user_id,skill");
+  // The client_id column is not pasted yet: store as before.
+  if (error && clientIdMissing(error)) ({ error } = await put("skill_state", w.skills, "user_id,skill"));
+  return error ? failed("skill_state", error) : "saved";
+}
+
+/** What a model write means. "unavailable" = the model is not installed, or the database refuses the rows (drop, don't retry). */
 export type ModelWriteStatus = "saved" | "retry" | "unavailable";
 
 /**
  * Record graded answers: updates skill_state (ability + mastery), item_stats
  * (question difficulty), review_cards (spaced review) and confusions (mix-ups).
- * Inspects every write and the read that feeds it: a transient failure is
- * "retry", a missing model is "unavailable", and only a fully-stored write is
- * "saved".
+ * A passing failure is "retry" (nothing of this save is marked as stored), a
+ * missing model or a refused write is "unavailable".
  */
 export async function recordAttempts(userId: string, attempts: Attempt[], now = new Date(), clientId?: string | null): Promise<ModelWriteStatus> {
   const list = attempts.filter((a) => a.skill && Number.isFinite(a.outcome)).slice(0, 100);
@@ -181,7 +220,7 @@ export async function recordAttempts(userId: string, attempts: Attempt[], now = 
     if (status === "error") return "retry";
     if (status === "missing") return "unavailable";
     const next = applyAttempts(rows, list, now);
-    const skillRows = [...next.changed.skills].map((k) => ({ ...skillDb(userId, next.skills.get(k)!), client_id: clientId ?? null }));
+    const skillRows = [...next.changed.skills].map((k) => skillDb(userId, next.skills.get(k)!));
     const itemRows = [...next.changed.items].map((k) => {
       const r = next.items.get(k)!;
       return { item: r.item, b: r.b, n: r.n, updated_at: now.toISOString() };
@@ -194,13 +233,7 @@ export async function recordAttempts(userId: string, attempts: Attempt[], now = 
       const c = next.confusions.get(k)!;
       return { user_id: userId, chosen: c.chosen, correct: c.correct, n: c.n, last_at: c.lastAt, skill: c.skill ?? null };
     });
-    const [sSkill, sItem, sCard, sConf] = await Promise.all([
-      skillRows.length ? safe(db.from("skill_state").upsert(skillRows, { onConflict: "user_id,skill" })) : Promise.resolve(true),
-      itemRows.length ? safe(db.from("item_stats").upsert(itemRows, { onConflict: "item" })) : Promise.resolve(true),
-      cardRows.length ? safe(db.from("review_cards").upsert(cardRows, { onConflict: "user_id,item" })) : Promise.resolve(true),
-      confRows.length ? safe(db.from("confusions").upsert(confRows, { onConflict: "user_id,chosen,correct" })) : Promise.resolve(true),
-    ]);
-    return [sSkill, sItem, sCard, sConf].every(Boolean) ? "saved" : "retry";
+    return await writeModel(db, userId, { skills: skillRows, items: itemRows, cards: cardRows, confusions: confRows }, clientId ?? null);
   } catch {
     return "retry";
   }

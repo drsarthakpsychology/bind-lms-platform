@@ -172,7 +172,7 @@ export const DELETE_PLAN: readonly PlanStep[] = [
   { group: "learning", table: "journal_shares", col: "shared_by" },
   { group: "learning", table: "journal_entries", col: "user_id" },
   ...[
-    "progress", "learn_progress", "learn_events", "answer_history", "review_cards", "card_reviews", "skill_state", "study_marks",
+    "progress", "learn_progress", "learn_events", "answer_history", "review_cards", "card_reviews", "skill_state", "learn_saves", "study_marks",
     "library_notes", "confusions", "hint_ledger", "xp_ledger", "placement", "streaks", "streak_repairs",
     "league_weeks", "standing_snapshots", "ratings", "tip_dismissals", "attention_checks", "checkins", "competency_events",
     "supervision_entries", "corpus_dictations", "page_visits", "psych_user_acknowledgements", "ai_case_flags",

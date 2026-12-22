@@ -100,4 +100,16 @@ describe("messageTeam", () => {
     const r = await messageTeam(clinicDb(), { cohortId: COHORT, teamId: TEAM, text: "Hello" }, ADMIN_ID);
     expect(r).toEqual({ notified: 1, failed: 2, total: 3 });
   });
+
+  it("counts students, not emails: a failed email copy is not a missed student", async () => {
+    seed();
+    h.sendNotifications.mockResolvedValueOnce(OK(3, 2));
+    expect(await messageTeam(clinicDb(), { cohortId: COHORT, teamId: TEAM, text: "Hello" }, ADMIN_ID)).toEqual({ notified: 3, failed: 0, total: 3 });
+  });
+
+  it("says the reason when nobody got it", async () => {
+    seed();
+    h.sendNotifications.mockResolvedValueOnce({ ...OK(0), error: "The notice could not be saved." });
+    await expect(messageTeam(clinicDb(), { cohortId: COHORT, teamId: TEAM, text: "Hello" }, ADMIN_ID)).rejects.toMatchObject({ message: "The notice could not be saved." });
+  });
 });
