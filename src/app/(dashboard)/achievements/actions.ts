@@ -114,7 +114,11 @@ export async function downloadMyCertificate(credentialId: string): Promise<{ url
     .maybeSingle();
   if (error) ({ data, error } = await admin.from("credentials").select("pdf_storage_path, status, user_id").eq("credential_id", credentialId).maybeSingle());
   if (!data || !ownsCredential(data as { user_id?: unknown; recipient_email?: unknown }, me.id, me.email)) return { url: null, error: "Not found." };
-  if (data.status !== "issued" || !data.pdf_storage_path) return { url: null, error: "Certificate not yet issued." };
+  if (data.status !== "issued") return { url: null, error: "Certificate not yet issued." };
+  // Studio certificates may have been issued without a stored PDF (the PDF is
+  // redrawn from the record on demand). Point at the redraw route instead of
+  // failing with a misleading "not issued" error.
+  if (!data.pdf_storage_path) return { url: `/api/certificates/${credentialId}/pdf`, error: null };
   const url = await credentialDownloadUrl(data.pdf_storage_path as string, 60 * 15);
   return { url, error: null };
 }

@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { getSession } from "@/lib/auth/session";
+import { isLecturesOnly } from "@/lib/auth/scope";
 import { logEvents, recordAttempt } from "@/lib/learn/model/server";
 import { record } from "@/lib/history/server";
 import { bankItem, gradeChoice } from "@/lib/learn/model/topics";
@@ -13,6 +14,7 @@ const answer = z.object({ item: z.string().min(1).max(20), choice, ms: z.number(
 async function learner(): Promise<string | null> {
   const s = await getSession();
   if (s.status !== "ok") return null;
+  if (isLecturesOnly(s.profile)) return null;
   return s.profile.role === "student" || s.profile.role === "alumni" ? s.profile.id : null;
 }
 

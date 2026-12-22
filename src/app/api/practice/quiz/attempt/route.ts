@@ -4,13 +4,16 @@ import { requireStudentApi } from "@/lib/auth/api-guard";
 import { createAdminClient } from "@/lib/supabase/server";
 import { rateLimitWrite } from "@/lib/rate-limit";
 import { clientKey, insertOnce } from "@/lib/save/once";
+import { QUIZ_BANK } from "@/lib/quiz/quiz-bank";
 
 export const runtime = "nodejs";
 
 const schema = z.object({
   itemId: z.string().min(1).max(100),
   chosen: z.number().int(),
-  correct: z.boolean(),
+  // Sent by older clients but ignored: the server re-derives correctness from
+  // the quiz bank, never trusting the browser's own flag.
+  correct: z.boolean().optional(),
 });
 
 /**
@@ -31,13 +34,18 @@ export async function POST(req: Request) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "invalid body" }, { status: 400 });
 
+  // The server scores the answer itself; the browser's `correct` flag is never trusted.
+  const item = QUIZ_BANK.find((q) => q.id === parsed.data.itemId);
+  if (!item) return NextResponse.json({ error: "unknown item" }, { status: 400 });
+  const correct = parsed.data.chosen === item.correct;
+
   // Written by the server only: students cannot add their own attempts directly (2026_11_22_status.sql).
   // A phone retry of the same answer is stored once (clientKey).
   const { error } = await insertOnce(createAdminClient(), "quiz_attempts", {
     user_id: user.id,
     item_id: parsed.data.itemId,
     chosen: parsed.data.chosen,
-    correct: parsed.data.correct,
+    correct,
   }, clientKey(req, body));
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
