@@ -268,8 +268,15 @@ function actionLine(m: Med, { receptor: r }: Mechanism): string {
     const rest = r.note.split(/(?<=\.) /).filter((x) => !/on its own|benzodiazepine site/.test(x));
     return [`${m.name} binds the GABA-A receptor at its own side site, not where GABA sits. It makes each GABA signal stronger but does not open the channel on its own.`, ...rest].join(" ");
   }
-  if (r.messenger) return `${m.name} does not bind ${r.name}. ${r.messenger} acts there as the ${r.pick.toLowerCase()}. ${r.note}`;
-  return `${m.name} is ${/^[AEIOU]/i.test(r.pick) ? "an" : "a"} ${r.pick.toLowerCase()} at ${r.name}. ${r.note}`;
+  const pick = r.pick.toLowerCase();
+  if (r.messenger) {
+    // The note often says these things itself: never the same sentence twice.
+    const note = r.note.replace(/^\w+ does not bind [^.;]*\. /, "");
+    const acts = /full agonist/i.test(note) ? "" : `${r.messenger} acts there as the ${pick}. `;
+    return `${m.name} does not bind ${r.name}. ${acts}${note}`;
+  }
+  if (r.note.startsWith(m.name) && r.note.split(". ")[0].toLowerCase().includes(pick)) return r.note;
+  return `${m.name} is ${/^[aeiou]/.test(pick) ? "an" : "a"} ${pick} at ${r.name}. ${r.note}`;
 }
 
 function toDrug(m: Med): Drug | null {
