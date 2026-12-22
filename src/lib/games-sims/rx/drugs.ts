@@ -59,7 +59,7 @@ export const EMPHASIS: Record<string, { ae?: string; mon?: string }> = {
   olanzapine: { ae: "weight gain", mon: "weight and waist" },
   risperidone: { ae: "prolactin", mon: "periods" },
   aripiprazole: { ae: "akathisia", mon: "restlessness" },
-  quetiapine: { ae: "sleepiness", mon: "BP lying" },
+  quetiapine: { ae: "sleepiness", mon: "blood pressure lying" },
   clozapine: { ae: "agranulocytosis", mon: "blood count" },
   lithium: { ae: "toxicity", mon: "kidney, thyroid" },
   valproate: { ae: "birth defects", mon: "pregnancy" },
