@@ -154,7 +154,10 @@ export function EditorPane(props: {
   drugId: string;
   initialDocument: MedicationDocument;
   initialStatus: string;
+  /** False for a View Admin: the editor is read-only (no edit, no publish). */
+  canWrite?: boolean;
 }) {
+  const canWrite = props.canWrite ?? true;
   const { document, published, busy, notice, errors, reason, setReason, activeBlock, setActiveBlock, savedAt, register, setRegister, editBlock, addBlock, removeBlock, addSection, publish, setSources } = useMedicineEditor(props);
 
 
@@ -185,19 +188,21 @@ export function EditorPane(props: {
           <DocumentView
             document={document}
             register={register}
-            editable
+            editable={canWrite}
             onEdit={editBlock}
             onAddBlock={addBlock}
             onRemoveBlock={removeBlock}
             onSource={(block) => setActiveBlock(block)}
           />
-          <button
-            type="button"
-            onClick={addSection}
-            className="mt-6 w-full rounded-md border-2 border-dashed border-border px-3 py-3 text-sm text-muted-foreground hover:bg-accent"
-          >
-            + Add section
-          </button>
+          {canWrite ? (
+            <button
+              type="button"
+              onClick={addSection}
+              className="mt-6 w-full rounded-md border-2 border-dashed border-border px-3 py-3 text-sm text-muted-foreground hover:bg-accent"
+            >
+              + Add section
+            </button>
+          ) : null}
         </div>
       </div>
 
@@ -222,26 +227,32 @@ export function EditorPane(props: {
         </div>
 
         <div className="mt-3 rounded-md border-2 border-border p-3">
-          <input
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder="Change note (optional)…"
-            className="mb-2 w-full rounded-md border-2 border-border px-2 py-1 text-sm"
-          />
-          <button
-            type="button"
-            onClick={publish}
-            disabled={busy !== null}
-            className="w-full rounded-md border-2 border-foreground bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground"
-          >
-            {busy === "publish" ? "Publishing…" : published ? "Republish changes" : "Publish to students"}
-          </button>
-          {notice ? <p className="mt-2 text-caption">{notice}</p> : null}
-          {errors.length ? (
-            <ul className="mt-2 list-disc pl-5 text-caption text-destructive">
-              {errors.map((e, i) => <li key={i}>{e}</li>)}
-            </ul>
-          ) : null}
+          {canWrite ? (
+            <>
+              <input
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="Change note (optional)…"
+                className="mb-2 w-full rounded-md border-2 border-border px-2 py-1 text-sm"
+              />
+              <button
+                type="button"
+                onClick={publish}
+                disabled={busy !== null}
+                className="w-full rounded-md border-2 border-foreground bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground"
+              >
+                {busy === "publish" ? "Publishing…" : published ? "Republish changes" : "Publish to students"}
+              </button>
+              {notice ? <p className="mt-2 text-caption">{notice}</p> : null}
+              {errors.length ? (
+                <ul className="mt-2 list-disc pl-5 text-caption text-destructive">
+                  {errors.map((e, i) => <li key={i}>{e}</li>)}
+                </ul>
+              ) : null}
+            </>
+          ) : (
+            <p className="text-caption text-muted-foreground">You have view-only access. Ask a Super Admin to make changes.</p>
+          )}
         </div>
 
         {/* Selected block source panel */}

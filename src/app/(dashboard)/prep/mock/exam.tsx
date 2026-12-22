@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Check, Circle, Clock, Eraser, Flag, LayoutGrid, 
 import { CELL_LABEL, WARN_MS, cellState, clock, clockWords, step, type CellState } from "@/lib/prep/exam";
 import type { MockResultView } from "@/lib/prep/results";
 import { cn } from "@/lib/utils";
-import { resumeMock, saveMockProgress, startMock, submitMock, type MockPaperView } from "../actions";
+import { abandonMock, resumeMock, saveMockProgress, startMock, submitMock, type MockPaperView } from "../actions";
 import { KEYS_MOCK, KeysHint, Options, QuestionBody, useShortcuts } from "../question";
 import { btnInk, btnPlain, btnPrimary, card } from "../ui";
 import { MockResult } from "./result";
@@ -65,6 +65,7 @@ export function MockExam({ specId, title, intro, rules }: { specId: string; titl
   const heading = React.useRef<HTMLHeadingElement>(null);
   const autoTried = React.useRef(false);
   const submitRef = React.useRef<(auto: boolean) => void>(() => undefined);
+  const latestRef = React.useRef<{ attemptId: string; answers: Record<string, number | null>; marked: string[] } | null>(null);
 
   const sections = paper?.sections ?? [];
   const sizes = sections.map((s) => s.questions.length);
@@ -132,15 +133,24 @@ export function MockExam({ specId, title, intro, rules }: { specId: string; titl
     if (phase !== "exam" && phase !== "confirm") return;
     if (!paper?.attemptId) return;
     const attemptId = paper.attemptId;
+    const markedList = Object.keys(marked).filter((k) => marked[k]);
+    latestRef.current = { attemptId, answers, marked: markedList };
     const t = setTimeout(() => {
-      void saveMockProgress({
-        attemptId,
-        answers,
-        marked: Object.keys(marked).filter((k) => marked[k]),
-      }).catch(() => {});
+      latestRef.current = null;
+      void saveMockProgress({ attemptId, answers, marked: markedList }).catch(() => {});
     }, 500);
     return () => clearTimeout(t);
   }, [answers, marked, paper, phase]);
+
+  // Flush a pending autosave when the component unmounts (e.g. the student
+  // answers and navigates away inside the debounce window).
+  React.useEffect(() => {
+    return () => {
+      const p = latestRef.current;
+      latestRef.current = null;
+      if (p) void saveMockProgress(p).catch(() => {});
+    };
+  }, []);
 
   React.useEffect(() => {
     if (phase === "exam") heading.current?.focus({ preventScroll: true });
@@ -208,7 +218,12 @@ export function MockExam({ specId, title, intro, rules }: { specId: string; titl
       setVisited({ [target.id]: true });
       track(target.id);
     }
-    setPhase("exam");
+    // If the clock already ran out (still within the grace window), don't
+    // auto-submit on the next tick: land on the review screen so the student
+    // can check their answers before handing in.
+    const expired = resume.deadline <= Date.now();
+    if (expired) autoTried.current = true;
+    setPhase(expired ? "confirm" : "exam");
   }
 
   async function submit(isAuto: boolean) {
@@ -296,7 +311,7 @@ export function MockExam({ specId, title, intro, rules }: { specId: string; titl
             <button type="button" className={cn(btnPrimary, "w-full text-base")} onClick={() => void resumePaper()}>
               Resume <ArrowRight className="size-4" aria-hidden />
             </button>
-            <button type="button" className={cn(btnPlain, "w-full text-base")} onClick={() => { setResume(null); void begin(); }}>
+            <button type="button" className={cn(btnPlain, "w-full text-base")} onClick={() => { if (resume.attemptId) void abandonMock(resume.attemptId); setResume(null); void begin(); }}>
               Start a new mock
             </button>
           </div>

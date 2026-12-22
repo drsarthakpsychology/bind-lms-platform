@@ -80,6 +80,7 @@ export default async function DrugEditorPage({ params }: { params: Promise<{ dru
         drugId={drugRow?.id ?? ""}
         initialDocument={initialDocument}
         initialStatus={doc?.status ?? "draft"}
+        canWrite={isSuperAdmin(me)}
       />
     </div>
   );

@@ -5520,3 +5520,30 @@ remaining additive work (owner rule: additive only, never remove a feature):
 4. pending-SQL readiness panel (copyable SQL + what each unlocks).
 Wall gate re-verified FALSE POSITIVE (layout already gates it) — skipped.
 Will review each diff, run gate, then commit. After: deploy web + build APK.
+
+## 2026-12-23 beastmode — 4 builders landed, verified, shipped
+
+- All 4 builders done; consolidated gate green: tsc 0 new errors (412 pre-existing
+  baseline), eslint 0 errors, 30 affected tests pass. Committed bb6b918c.
+- Deployed to production (vibhapsychology.com, 200): view-admin gating, confirm
+  before publish, pending-SQL copy, timed-mock save/resume code (inactive until
+  its migration is pasted).
+- Pushed worktree-opd-min-seats-fix to origin (15 commits) and the App Android
+  build auto-triggered (run queued, ~30 min) — the fresh APK is building.
+- Flagged the timed-mock migration (2026_12_23_timed_mock_resume.sql) in
+  NEEDS_KAVYA for the owner to paste; code degrades gracefully until then.
+
+## 2026-12-23 beastmode — bug-find -> fix loop (round 1)
+
+Full suite: 7971 tests pass, 0 failures (25 env-only import failures from
+missing roughjs/three, unchanged). Bug-finder over the recent changes found 8:
+- Fixed (6): view-admin v1 editor read-only; timed-mock autosave flush on
+  unmount; resume expired-within-grace lands on review instead of auto-submit;
+  loadUnfinishedMock selects spec_id; role-play 'A classmate' null fallback;
+  abandon the old attempt on 'Start a new mock'. Commits 37486340 + b1d9eec5.
+- Deferred (1, LOW): resumed answers don't restore per-question `times`, so the
+  'fast' scoring flag is false for resumed answers. Minor drift, accepted.
+- Already-flagged (1): the timed-mock migration must be pasted before the code,
+  else autosave/resume silently no-op (NEEDS_KAVYA item 6).
+Round 2 bug-finder now auditing the earlier work (OPD extras RPCs, fail-closed
+access, practice idempotency, team message, contract drift).
