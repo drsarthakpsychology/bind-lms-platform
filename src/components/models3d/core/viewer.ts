@@ -81,6 +81,7 @@ export class Viewer {
     this.gl = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: !dense || this.level === 2, alpha: true, powerPreference: "default" });
     this.gl.outputColorSpace = THREE.SRGBColorSpace;
     this.gl.toneMapping = THREE.NoToneMapping;
+    this.gl.localClippingEnabled = true;
     this.scene.add(this.root);
     this.scene.add(new THREE.HemisphereLight("#ffffff", "#9aa0b4", 1.5));
     const key = new THREE.DirectionalLight("#fff6ec", 2.1);

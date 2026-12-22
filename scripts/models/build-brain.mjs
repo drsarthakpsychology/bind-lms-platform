@@ -11,6 +11,8 @@
  * borders shade smoothly, thins the meshes, bakes soft shade into the grooves
  * (one byte per vertex), and packs everything as small whole numbers, gzipped.
  * The right side is the mirror image of the left, so only the left is stored.
+ * Browsers keep these files for a year: after a rebuild, raise the number in
+ * the file names here and in core/brain-model.ts.
  * File layout: see src/components/models3d/core/brain-file.ts.
  */
 import fs from "node:fs";
@@ -32,6 +34,7 @@ const PARTS = [
   // cortex, one joined surface
   ...[["sfg", 1833], ["mfg", 1787], ["ifg", 1744], ["orbital", 1793], ["precentral", 1800], ["postcentral", 1797], ["spl", 1835], ["supramarginal", 1841], ["angular", 1732], ["stg-front", 1837], ["stg-back", 1839], ["mtg", 1789], ["itg", 1746], ["fusiform", 1783], ["parahippocampal", 1785], ["occipital", 1791], ["cingulate", 1739], ["insula", 1748]].map(([id, f]) => ({ id, files: [f], group: "cortex", side: "L", keep: 0.8 })),
   { id: "white", files: [1758], group: "white", side: "L", keep: 0.3 },
+  { id: "capsule", files: [1750], group: "white", side: "L", keep: 0.22 },
   { id: "cerebellum", files: [1781], group: "hind", side: "L", keep: 0.45 },
   { id: "pons", files: [1775], group: "hind", side: "L", keep: 0.35 },
   { id: "medulla", files: [1769], group: "hind", side: "L", keep: 0.4 },
@@ -220,5 +223,5 @@ function build(name, factor) {
   console.log(name, "stored triangles", tris, "verts", aos.length, "KB", (gz.length / 1024).toFixed(0));
   for (const m of head.meshes) console.log("  ", m.id, m.side, m.verts, m.indices / 3);
 }
-build("brain-full.bin", 1);
-build("brain-light.bin", 0.4);
+build("brain-full-1.bin", 1);
+build("brain-light-1.bin", 0.4);

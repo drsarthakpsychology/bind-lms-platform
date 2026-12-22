@@ -2,7 +2,7 @@
 
 | What | Where | Source | Licence |
 |---|---|---|---|
-| Brain (all gyri, deep parts, brainstem, cerebellum, ventricles, optic nerves) | `public/models/brain-full.bin`, `public/models/brain-light.bin` | BodyParts3D 4.0, © The Database Center for Life Science (Japan), https://dbarchive.biosciencedbc.jp/en/bodyparts3d/ | Creative Commons Attribution 4.0 International (checked 23 Dec 2026 on the source's licence page). Commercial use and changes are allowed with credit. |
+| Brain (all gyri, deep parts, brainstem, cerebellum, ventricles, optic nerves) | `public/models/brain-full-1.bin`, `public/models/brain-light-1.bin` | BodyParts3D 4.0, © The Database Center for Life Science (Japan), https://dbarchive.biosciencedbc.jp/en/bodyparts3d/ | Creative Commons Attribution 4.0 International (checked 23 Dec 2026 on the source's licence page). Commercial use and changes are allowed with credit. |
 
 Credit line required by the source, word for word:
 

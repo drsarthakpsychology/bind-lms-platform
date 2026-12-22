@@ -126,7 +126,7 @@ function unpack(meshes: BrainMesh[], light: boolean): BrainData {
 const cache = new Map<string, Promise<BrainData>>();
 /** Loads the brain once per page; `bytes` lets the app hand over its own copy. */
 export function loadBrain(light: boolean, bytes?: () => Promise<ArrayBuffer>): Promise<BrainData> {
-  const url = `/models/brain-${light ? "light" : "full"}.bin`;
+  const url = `/models/brain-${light ? "light" : "full"}-1.bin`;
   let p = cache.get(url);
   if (!p) {
     p = (bytes ? bytes() : fetch(url).then((r) => { if (!r.ok) throw new Error(`model ${r.status}`); return r.arrayBuffer(); }))
@@ -180,7 +180,7 @@ export const isRegion = (id: string): id is RegionId => id in REGION_PIECES;
 const INSIDE = new Set<RegionId>(["thalamus", "hypothalamus", "amygdala", "hippocampus", "basal-ganglia", "accumbens", "vta", "nigra", "corpus-callosum", "pituitary", "pineal", "ventricles", "insula"]);
 export const isInside = (id: RegionId) => INSIDE.has(id);
 
-export type BrainViewId = "side" | "middle" | "inside" | "top" | "below" | "front" | "back";
+export type BrainViewId = "side" | "middle" | "inside" | "top" | "below" | "front" | "back" | "cut" | "corner" | "head";
 export const BRAIN_VIEWS: Record<BrainViewId, View & { say: string }> = {
   side: { id: "side", name: "Side", pos: [-0.9, 0.55, 6.1], target: [0, -0.06, 0], say: "The left side. The front of the brain points left." },
   middle: { id: "middle", name: "Cut in half", pos: [-0.25, 0.3, 6.2], target: [0, -0.06, 0], say: "The left half is taken away, so you see the inner face of the right half. The front points left." },
@@ -188,6 +188,9 @@ export const BRAIN_VIEWS: Record<BrainViewId, View & { say: string }> = {
   top: { id: "top", name: "Top", pos: [0, 6.3, 0.35], target: [0, 0, 0], say: "From above. The front points left." },
   below: { id: "below", name: "Below", pos: [0, -6.2, 0.9], target: [0, 0, 0], say: "From below. The front points left." },
   front: { id: "front", name: "Front", pos: [-6.3, 0.35, 0.5], target: [0, 0, 0], say: "From the front, as if you faced the person." },
+  cut: { id: "cut", name: "Front cut", pos: [-5.9, 0.9, 1.9], target: [0, -0.12, 0], say: "The front half is cut away from ear to ear, so you look at the slice from the front." },
+  corner: { id: "corner", name: "Corner", pos: [-3.5, 2.7, 5.0], target: [0, -0.1, 0], say: "Seen from the front left, a little above." },
+  head: { id: "head", name: "Head", pos: [-4.4, 2.7, 4.6], target: [0, 0.02, 0], say: "The head seen from the front left, a little above." },
   back: { id: "back", name: "Back", pos: [6.3, 0.35, 0.5], target: [0, 0, 0], say: "From the back." },
 };
 
@@ -254,6 +257,12 @@ export type BrainLook = {
   /** A signal making its trip once, and the paths it has already lit. */
   trip?: { key: string; pts: Vec[]; ms: number; color: string } | null;
   trail?: { pts: Vec[]; color: string }[];
+  /** Cuts the solid brain: keeps what lies below, behind or to the right of `at`. */
+  cut?: { plane: "axial" | "coronal" | "sagittal"; at: number };
+  /** Shows the eyes and the nerves behind them. */
+  eyes?: boolean;
+  /** A clear head round the brain, with things resting on it. */
+  head?: { c: Vec; r: Vec; coil?: Vec; pads?: Vec[]; pulse?: number };
 };
 
 /** `flow`: 1 normal, less when a medicine lowers it. `bar`: the colour of a bar across the tract, where it is blocked. */
@@ -292,6 +301,10 @@ export class BrainModel implements Model<BrainLook> {
       parent.add(mesh);
       if (ghost && veil) parent.add(ghost, veil);
       const color = new THREE.Color(base);
+      mat.onBeforeCompile = (sh) => {
+        // where a cut opens a part, its inside shows as one flat, solid colour
+        sh.fragmentShader = sh.fragmentShader.replace("#include <colorspace_fragment>", "if (!gl_FrontFacing) gl_FragColor.rgb = diffuse;\n#include <colorspace_fragment>");
+      };
       this.items.push({ piece, id, side, mesh, mat, ghost, veil, gmat, color: color.clone(), alpha: 1, glow: 0, ghostNow: 0, to: { color, alpha: 1, ghost: 0, glow: 0 } });
     };
     const attrs = new Map<Float32Array, THREE.BufferAttribute>();
@@ -321,7 +334,7 @@ export class BrainModel implements Model<BrainLook> {
   private base(piece: string) {
     if (CORTEX_PIECES.includes(piece)) return TISSUE.cortex;
     if (HIND.includes(piece)) return TISSUE.hind;
-    if (piece === "white" || piece === "callosum" || piece === "optic" || piece === "fornix") return TISSUE.white;
+    if (piece === "white" || piece === "capsule" || piece === "callosum" || piece === "optic" || piece === "fornix") return TISSUE.white;
     if (piece.startsWith("ventricle")) return TISSUE.vent;
     if (piece === "eye") return TISSUE.eye;
     if (piece === "nigra") return "#3b3436";
@@ -346,6 +359,9 @@ export class BrainModel implements Model<BrainLook> {
     const half = view === "middle";
     const clear = look.clear || view === "inside";
     const list = pick && !focus.includes(pick) ? [...focus, pick] : focus;
+    const cutting = !!look.cut || view === "cut";
+    this.setCut(look.cut ?? (view === "cut" ? { plane: "coronal", at: 0.05 } : null));
+    this.setHead();
     const deepPlay = new Set(list.filter(isInside).flatMap((r) => REGION_PIECES[r].pieces));
     for (const it of this.items) {
       const cortex = CORTEX_PIECES.includes(it.id);
@@ -364,7 +380,7 @@ export class BrainModel implements Model<BrainLook> {
         // the surface: solid from outside; glass when looking in, except a picked outer part
         if (clear) { ghost = !(picked && it.side !== "R"); solid = !ghost; }
         if (half && it.side === "L") { solid = false; ghost = false; }
-      } else if (it.id === "white") {
+      } else if ((it.id === "white" || it.id === "capsule")) {
         solid = !clear && !(half && it.side === "L");
         // cut in half, the white core would hide the deep parts of the right side
         if (half) solid = false;
@@ -376,8 +392,9 @@ export class BrainModel implements Model<BrainLook> {
         const wanted = deepPlay.has(it.id) || picked;
         solid = (clear || half) && (wanted || ["callosum"].includes(it.id) && half || (half && ["thalamus", "hypothalamus", "fornix", "pituitary", "pineal"].includes(it.id)));
         if (half && it.side === "L" && !["callosum"].includes(it.id)) solid = wanted && !["optic", "eye"].includes(it.id) && it.id !== "ventricle";
-        if (it.id === "eye" || it.id === "optic") solid = false;
+        if (it.id === "eye" || it.id === "optic") solid = !!look.eyes;
       }
+      if (cutting) { solid = it.id !== "eye" && it.id !== "optic"; ghost = false; }
       // a picked deep part shows through the deep parts lying over it
       const dim = solid && inner && clear && !picked && !!pick && isInside(pick);
       it.to.alpha = solid ? (dim ? 0.26 : 1) : 0;
@@ -392,6 +409,131 @@ export class BrainModel implements Model<BrainLook> {
     this.first = false;
     this.viewer.tick((dt) => this.step(dt));
   }
+
+  private planes: THREE.Plane[] = [];
+  private frame: THREE.Object3D | null = null;
+  private cutAxis = "";
+  private setCut(cut: { plane: "axial" | "coronal" | "sagittal"; at: number } | null) {
+    const axis = cut?.plane ?? "";
+    if (axis !== this.cutAxis) {
+      this.cutAxis = axis;
+      const n = axis === "axial" ? new THREE.Vector3(0, -1, 0) : axis === "coronal" ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, -1);
+      this.planes = cut ? [new THREE.Plane(n, 0)] : [];
+      for (const it of this.items) {
+        it.mat.clippingPlanes = cut ? this.planes : null;
+        it.mat.side = cut ? THREE.DoubleSide : THREE.FrontSide;
+        it.mat.needsUpdate = true;
+      }
+      if (this.frame) drop(this.frame);
+      this.frame = null;
+      if (cut && this.look.cut) {
+        const [w, h] = axis === "axial" ? [3.9, 3.1] : axis === "coronal" ? [3.1, 3.3] : [3.9, 3.3];
+        const f = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(w, h)), new THREE.LineBasicMaterial({ color: this.viewer.colors.brand }));
+        const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: this.viewer.colors.brand, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false }));
+        f.add(face);
+        if (axis === "axial") f.rotation.x = -Math.PI / 2;
+        if (axis === "coronal") f.rotation.y = Math.PI / 2;
+        this.group.add(f);
+        this.frame = f;
+      }
+    }
+    // coronal positions count towards the front, which is -x
+    if (cut) this.planes[0].constant = cut.at;
+    if (cut && this.frame) this.frame.position.set(axis === "coronal" ? -cut.at : 0, axis === "axial" ? cut.at : 0, axis === "sagittal" ? cut.at : 0);
+  }
+
+  private headKey = "";
+  private headGroup: THREE.Group | null = null;
+  private setHead() {
+    const hd = this.look.head;
+    const key = hd ? JSON.stringify([hd.coil, hd.pads]) : "";
+    const pulse = hd?.pulse ?? 0;
+    if (key !== this.headKey) {
+      this.headKey = key;
+      if (this.headGroup) drop(this.headGroup);
+      this.headGroup = null;
+      if (hd) {
+        const g = new THREE.Group();
+        const c = new THREE.Vector3(...hd.c), r = new THREE.Vector3(...hd.r);
+        const shell = new THREE.SphereGeometry(1, 48, 32);
+        shell.setAttribute("color", new THREE.BufferAttribute(new Float32Array(shell.attributes.position.count * 3).fill(1), 3));
+        const skin = glass("#a9795a");
+        skin.uniforms.o.value = 0.55;
+        const m = new THREE.Mesh(shell, skin);
+        m.position.copy(c);
+        m.scale.copy(r);
+        m.renderOrder = 7;
+        m.userData.ghost = true;
+        g.add(m);
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.42, 18), skin);
+        nose.position.set(c.x - r.x * 0.98, c.y - 0.62, 0);
+        nose.rotation.z = 0.5;
+        nose.geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(nose.geometry.attributes.position.count * 3).fill(1), 3));
+        nose.userData.ghost = true;
+        g.add(nose);
+        const out = (p: Vec) => {
+          const d = new THREE.Vector3(...p).sub(c);
+          const k = 1 / Math.sqrt((d.x / r.x) ** 2 + (d.y / r.y) ** 2 + (d.z / r.z) ** 2);
+          const at = c.clone().addScaledVector(d, k * 1.03);
+          const n = new THREE.Vector3(((at.x - c.x) / r.x ** 2), ((at.y - c.y) / r.y ** 2), ((at.z - c.z) / r.z ** 2)).normalize();
+          return { at, n };
+        };
+        if (hd.coil) {
+          const { at, n } = out(hd.coil);
+          const coil = new THREE.Group();
+          const m2 = new THREE.MeshStandardMaterial({ color: this.viewer.colors.brand, roughness: 0.35 });
+          for (const x of [-0.27, 0.27]) for (const rr of [0.25, 0.17]) {
+            const t = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.035, 10, 40), m2);
+            t.position.x = x;
+            coil.add(t);
+          }
+          const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.9, 12), m2);
+          arm.position.set(0, 0.45, 0.12);
+          coil.add(arm);
+          coil.position.copy(at);
+          coil.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+          g.add(coil);
+        }
+        for (const p of hd.pads ?? []) {
+          const { at, n } = out(p);
+          const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.06, 32), new THREE.MeshStandardMaterial({ color: this.viewer.colors.danger, roughness: 0.35 }));
+          pad.position.copy(at);
+          pad.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
+          g.add(pad);
+        }
+        this.group.add(g);
+        this.headGroup = g;
+      }
+    }
+    if (hd?.coil && pulse && pulse !== this.lastPulse && !this.viewer.still) {
+      // rings run from the coil into the cortex just under it
+      const from = new THREE.Vector3(...hd.coil).multiplyScalar(1.32), to = new THREE.Vector3(...hd.coil).multiplyScalar(0.92);
+      const rings = new THREE.Group();
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), from.clone().normalize());
+      for (let i = 0; i < 3; i++) {
+        const t = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.022, 8, 36), new THREE.MeshBasicMaterial({ color: this.viewer.colors.primary, transparent: true, depthTest: false }));
+        t.quaternion.copy(q);
+        t.renderOrder = 9;
+        rings.add(t);
+      }
+      this.group.add(rings);
+      const t0 = performance.now();
+      this.viewer.tick(() => {
+        const t = (performance.now() - t0) / 1000;
+        rings.children.forEach((o, i) => {
+          const f = (t * 2.2 + i / 3) % 1;
+          o.position.lerpVectors(from, to, f);
+          o.scale.setScalar(1.25 - 0.8 * f);
+          ((o as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = Math.sin(Math.PI * f);
+        });
+        if (t < 3) return true;
+        drop(rings);
+        return false;
+      });
+    }
+    this.lastPulse = pulse;
+  }
+  private lastPulse = 0;
 
   home() {
     this.viewer.go(BRAIN_VIEWS[this.look.view]);
