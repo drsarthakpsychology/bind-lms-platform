@@ -2564,6 +2564,8 @@ export type ClinicOpdPlanDay = {
   pinned: boolean;
   /** How many from my discussion team are on the same session. */
   teamMates: number;
+  /** The names of the teammates on the same session (absent on older servers). */
+  teamMateNames?: string[];
 };
 
 /** A change to my days, newest first. `text` is ready to show (no dashes). */

@@ -152,7 +152,7 @@ export function readMyPlan(v: unknown): W.ClinicMyOpdPlan | null {
         const s = readSeat(x);
         if (!s) return null;
         const t = DEFAULT_HOURS[s.batch];
-        return { assignmentId: str(x.assignmentId), ...s, start: clock(x.start, t.start), end: clock(x.end, t.end), pinned: bool(x.pinned), teamMates: Math.max(0, Math.round(num(x.teamMates))) };
+        return { assignmentId: str(x.assignmentId), ...s, start: clock(x.start, t.start), end: clock(x.end, t.end), pinned: bool(x.pinned), teamMates: Math.max(0, Math.round(num(x.teamMates))), teamMateNames: arr<unknown>(x.teamMateNames).map((n) => str(n)).filter(Boolean) };
       })
       .filter((x): x is W.ClinicOpdPlanDay => !!x)
       .sort((a, b) => (a.date === b.date ? (a.batch < b.batch ? 1 : -1) : a.date < b.date ? -1 : 1)),
@@ -213,6 +213,13 @@ export function seatLine(d: { date: string; batch: W.ClinicBatch; start: string;
   return `${relDay(d.date, today)}, ${d.batch}, ${inIndia(rangeLabel(d.start, d.end))}`;
 }
 
+/** "Riya", "Riya and Aman", "Riya, Aman and Priya", "Riya, Aman, Priya and 2 more". */
+export function namesLine(names: readonly string[], max = 3): string {
+  const shown = names.slice(0, max);
+  if (names.length > max) return `${shown.join(", ")} and ${names.length - max} more`;
+  return shown.length <= 2 ? shown.join(" and ") : `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}`;
+}
+
 /** Every line the student plan shows. No dashes anywhere. */
 export const PLAN_WORDS = {
   title: "My OPD",
@@ -251,7 +258,10 @@ export const PLAN_WORDS = {
     }
   },
   fillIn: "Fill in",
-  teamMates: (n: number) => (n ? `Also in this session: ${n} from your team` : ""),
+  teamMates: (n: number, names?: readonly string[]) => {
+    if (names && names.length) return `With ${namesLine(names)}`;
+    return n ? `Also in this session: ${n} from your team` : "";
+  },
   changes: "Recent changes",
   availability: "Your OPD availability",
   papersLink: "Case papers",

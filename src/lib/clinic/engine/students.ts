@@ -17,7 +17,7 @@ import type {
   ClinicOpdStudentPatch,
   ClinicOpdUpdate,
 } from "@/lib/app-api/contract";
-import { cohortStudents, fetchAll, must, studentCohort, type Db } from "../data";
+import { cohortStudents, fetchAll, must, namesOf, studentCohort, type Db } from "../data";
 import { missingOpdPrefs, startDateFor, type OpdStartRuleRow, type OpdStudentRow, type OpdStudentStaffRow } from "../opd-store";
 import { addDays, daysBetween, hhmm, instant, isDate, localDate, weekday } from "../time";
 import { batchOfKind } from "../timetable";
@@ -364,18 +364,26 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
     return s ? { start: hhmm(s.start_time), end: hhmm(s.end_time) } : times[batch];
   };
   let mates = new Map<string, number>();
+  let mateNames = new Map<string, string[]>();
   if (teamRow?.team_id) {
     const ms = softOpd(await db.from("clinic_team_members").select("user_id").eq("team_id", teamRow.team_id), [] as { user_id: string }[]) ?? [];
     const others = ms.map((x) => x.user_id).filter((u) => u !== userId);
     if (others.length) {
-      const theirs = must(await db.from("clinic_opd_assignments").select("user_id, date, batch").eq("cohort_id", cohortId).eq("state", "published").gte("date", today).in("user_id", others.slice(0, 200)), [] as { date: string; batch: string }[]);
+      const nm = await namesOf(db, others);
+      const theirs = must(await db.from("clinic_opd_assignments").select("user_id, date, batch").eq("cohort_id", cohortId).eq("state", "published").gte("date", today).in("user_id", others.slice(0, 200)), [] as { user_id: string; date: string; batch: string }[]);
       mates = new Map<string, number>();
-      for (const t of theirs) mates.set(`${t.date}|${t.batch}`, (mates.get(`${t.date}|${t.batch}`) ?? 0) + 1);
+      mateNames = new Map<string, string[]>();
+      for (const t of theirs) {
+        const key = `${t.date}|${t.batch}`;
+        mates.set(key, (mates.get(key) ?? 0) + 1);
+        const name = nm.get(t.user_id)?.name;
+        if (name) mateNames.set(key, [...(mateNames.get(key) ?? []), name]);
+      }
     }
   }
   const upcoming: ClinicOpdPlanDay[] = days
     .filter((d) => !loggedIds.has(d.id))
-    .map((d) => ({ assignmentId: d.id, date: d.date, batch: d.batch, ...sessionTime(d.date, d.batch), pinned: Boolean(d.pinned), teamMates: mates.get(`${d.date}|${d.batch}`) ?? 0 }));
+    .map((d) => ({ assignmentId: d.id, date: d.date, batch: d.batch, ...sessionTime(d.date, d.batch), pinned: Boolean(d.pinned), teamMates: mates.get(`${d.date}|${d.batch}`) ?? 0, teamMateNames: mateNames.get(`${d.date}|${d.batch}`) ?? [] }));
 
   const shift = (profile.shift ?? pref?.batch ?? null) as ClinicOpdShift | null;
   // The OPD dates the admin set (one source: the settings, else the newest round's).

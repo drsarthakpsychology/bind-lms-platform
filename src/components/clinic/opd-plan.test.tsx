@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ClinicMyOpdCases, ClinicMyOpdPlan, ClinicOpdCase } from "@/lib/app-api/contract";
 import { AvailabilityForm, monthsOf, stretchText } from "./availability-form";
 import { CasePapers, canUpload, newId, stateText } from "./case-papers";
-import { OpdHomeCard, OpdPlanCard, TENTATIVE, casesText, homeCardOf, papersLine, statusLine } from "./opd-plan-card";
+import { OpdHomeCard, OpdPlanCard, TENTATIVE, casesText, homeCardOf, namesLine, papersLine, statusLine } from "./opd-plan-card";
 import { NOT_PDF, checkPdf, startsLikePdf, uploadPaper } from "./paper-upload";
 
 const refresh = vi.fn();
@@ -41,6 +41,29 @@ describe("My OPD card", () => {
     expect(screen.getByText("2 from your team")).toBeTruthy();
     expect(screen.getByText(/Was: Sat 26 Dec, morning/)).toBeTruthy();
     expect(container.textContent).not.toMatch(DASH);
+  });
+
+  it("shows teammate names when the server sends them, and falls back to the count otherwise", () => {
+    render(
+      <OpdPlanCard
+        plan={plan({
+          upcoming: [
+            { assignmentId: "a1", date: "2026-12-22", batch: "morning", start: "11:00", end: "14:00", pinned: false, teamMates: 2, teamMateNames: ["Riya", "Aman"] },
+            { assignmentId: "a2", date: "2026-12-26", batch: "morning", start: "11:00", end: "14:00", pinned: false, teamMates: 3 },
+          ],
+        })}
+      />,
+    );
+    expect(screen.getByText("With Riya and Aman")).toBeTruthy();
+    expect(screen.getByText("3 from your team")).toBeTruthy();
+  });
+
+  it("namesLine joins names in plain English", () => {
+    expect(namesLine([])).toBe("");
+    expect(namesLine(["Riya"])).toBe("Riya");
+    expect(namesLine(["Riya", "Aman"])).toBe("Riya and Aman");
+    expect(namesLine(["Riya", "Aman", "Priya"])).toBe("Riya, Aman and Priya");
+    expect(namesLine(["Riya", "Aman", "Priya", "Dev"])).toBe("Riya, Aman, Priya and 1 more");
   });
 
   it("each status has one plain line", () => {

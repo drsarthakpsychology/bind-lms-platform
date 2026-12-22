@@ -62,9 +62,9 @@ export function PlanPart({ plan, testID = "opd-plan" }: { plan: W.ClinicMyOpdPla
               <T v="h3" num testID={`${testID}-next`}>
                 {PLAN_WORDS.next(next, today)}
               </T>
-              {next.teamMates ? (
+              {next.teamMates || (next.teamMateNames?.length ?? 0) ? (
                 <T v="small" tone="muted">
-                  {PLAN_WORDS.teamMates(next.teamMates)}
+                  {PLAN_WORDS.teamMates(next.teamMates, next.teamMateNames)}
                 </T>
               ) : null}
             </View>

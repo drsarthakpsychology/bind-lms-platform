@@ -23,6 +23,13 @@ export function dayLine(d: { date: string; batch: "morning" | "evening"; start?:
   return `${long ? dayLong(d.date) : dayShort(d.date)}, ${BATCH[d.batch]}${t ? `, ${t}` : ""}`;
 }
 
+/** "Riya", "Riya and Aman", "Riya, Aman and Priya", "Riya, Aman, Priya and 2 more". */
+export function namesLine(names: readonly string[], max = 3): string {
+  const shown = names.slice(0, max);
+  if (names.length > max) return `${shown.join(", ")} and ${names.length - max} more`;
+  return shown.length <= 2 ? shown.join(" and ") : `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}`;
+}
+
 /** The one line for a status with nothing planned yet (null when days are planned). */
 export function statusLine(status: ClinicOpdPlanStatus, p: { startDate: string | null; required: number }): string | null {
   switch (status) {
@@ -117,7 +124,7 @@ export function OpdPlanCard({ plan, onFillIn, cases = true }: { plan: ClinicMyOp
             {plan.upcoming.map((d) => (
               <li key={d.assignmentId} className="flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-x-3 py-2 type-small">
                 <span>{dayLine(d)}</span>
-                {d.teamMates ? <span className="text-muted-foreground">{d.teamMates === 1 ? "1 from your team" : `${d.teamMates} from your team`}</span> : null}
+                {d.teamMateNames && d.teamMateNames.length ? <span className="text-muted-foreground">With {namesLine(d.teamMateNames)}</span> : d.teamMates ? <span className="text-muted-foreground">{d.teamMates === 1 ? "1 from your team" : `${d.teamMates} from your team`}</span> : null}
               </li>
             ))}
           </ul>
