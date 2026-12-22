@@ -991,7 +991,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       s.draft = null;
       const published = Object.values(fut).reduce((n, d) => n + d.morning.length + d.evening.length, 0);
       const notified = new Set(Object.values(fut).flatMap((d) => [...d.morning, ...d.evening])).size;
-      return ok<W.ClinicPublishResult>({ published, removed: Math.max(0, before - published), notified });
+      return ok<W.ClinicPublishResult>({ published, removed: Math.max(0, before - published), notified, notifyFailed: 0 });
     }
     if (is("DELETE", "/clinic/admin/opd/plan")) {
       const n = s.draft ? Object.values(s.draft).reduce((k, d) => k + d.morning.length + d.evening.length, 0) : 0;
