@@ -9,7 +9,7 @@ import { byName } from "@/admin/find";
 import { arr, bool, num, numOr, obj, str, strOr } from "@/admin/safe";
 import * as C from "./contract";
 import { addDays, isOpdKind, minutesOf, todayIST } from "./logic";
-import { readMyPlan, readRange, readRanges, readTodayPlan } from "./plan";
+import { readMyPlan, readRanges, readTodayPlan } from "./plan";
 
 type Raw = Record<string, unknown>;
 const oneOf = <T extends string>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d);

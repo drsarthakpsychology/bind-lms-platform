@@ -13,7 +13,6 @@ describe("OPD steps", () => {
     const places = steps.flatMap((s) => s.places.map((p) => p.id));
     expect(new Set(places).size).toBe(places.length);
     expect(stepOf("leads", steps).id).toBe("arrange");
-    expect(stepOf("fixed", steps).id).toBe("requests");
     expect(steps.every((s) => s.places.every((p) => p.href.includes("cohort=c1")))).toBe(true);
   });
 

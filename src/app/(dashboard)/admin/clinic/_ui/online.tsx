@@ -6,24 +6,16 @@ import { toast } from "sonner";
 
 import { WEEKDAYS_SHORT, dayShort, timeRange } from "@/components/clinic/format";
 import { ListFinder, useListFind } from "@/components/admin/list-finder";
-import { useRowPatches } from "@/components/admin/optimistic";
-import { StudentLink } from "@/components/admin/student-link";
 import type { Res } from "@/components/clinic/result";
-import type { FindChip } from "@/lib/admin/find";
 import type {
   ClinicOnlineAssignBody,
   ClinicOnlineAssignOptions,
   ClinicOnlineAssignResult,
-  ClinicOnlineDecideBody,
-  ClinicOnlineDecideResult,
-  ClinicOnlineQueue,
-  ClinicOnlineQueueRow,
-  ClinicOnlineStatus,
   ClinicOnlineUndoResult,
 } from "@/lib/clinic/types";
 import { localDate } from "@/lib/clinic/time";
 import { cn } from "@/lib/utils";
-import { Block, Empty, Field, Rows, RowItem, Status, btn, control } from "../../_v2/kit";
+import { Block, Empty, Field, Rows, RowItem, btn, control } from "../../_v2/kit";
 
 /**
  * Mark online, admin side: pick students and classes (or

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import type { ClinicRoundAdmin } from "@/lib/app-api/contract";
-import type { Res } from "@/components/clinic/result";
 import { loadOverview } from "../../../_clinic/bridge";
 import {
   editLiveRound,
@@ -24,7 +23,7 @@ import type { OpdPlace } from "../_ui/opd-steps-logic";
 import { ClinicLoadError } from "../_ui/load-error";
 import { CohortSwitch } from "../_ui/overview";
 import { clinicAdmin } from "../_ui/page-bits";
-import { FromListStart, PrefsTab, RoundNotReady, type OpdDatesFromStep1 } from "../_ui/round";
+import { FromListStart, PrefsTab, RoundNotReady } from "../_ui/round";
 import { RoundLeads } from "../_ui/round-leads";
 import { ROUND_TABS, defaultTab, opdDatesOf, periodWords, type RoundTab } from "../_ui/round-logic";
 import { RoundMake } from "../_ui/round-make";
