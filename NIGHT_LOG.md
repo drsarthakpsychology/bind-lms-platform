@@ -5475,3 +5475,22 @@ Kavya: "run the sql, take access, do github". Done:
   /app/android 200 (R2 signed URL), extras routes 401.
 - Follow-up: swap the GITHUB_TOKEN for a fine-grained PAT (contents: read, this
   repo only) for least privilege.
+
+## 2026-12-23 beastmode — whole-platform workflow standardisation (Stage 0 discovery)
+
+Kavya invoked /beastmode with the whole-platform brief + these calls:
+- "dont make github private yet" — reverted the repo to PUBLIC (was made private
+  last turn). books branch already deleted, so no copyrighted PDFs are exposed.
+- OPD: "no start/do tracking; I give attendance, they submit PDF in a few days;
+  they can't scan because sometimes I'm not there." DECISION (logged, not asked):
+  (1) drop the case-count "log cases" tracking step for students, keep attendance
+  admin-given; (2) replace the "scan to PDF" requirement with phone-camera
+  photo -> PDF capture (web + Android) so a student never needs a scanner or me
+  present; (3) keep the admin review (approve/changes) gate on the paper.
+  Evidence: src/components/clinic/paper-upload.ts checkPdf requires "%PDF-";
+  case-papers.tsx accepts application/pdf only.
+- Build the mobile APK at the end of the programme. Continue all pending work.
+
+Discovery in flight: 4 read-only agents (student journeys, admin journeys, mobile
+parity, UX-01..13 re-verification). Will synthesise the Product/Implementation
+matrix and roadmap, then implement (no stop-and-approve per beastmode).
