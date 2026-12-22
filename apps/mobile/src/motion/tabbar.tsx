@@ -65,8 +65,6 @@ function TabItem({ label, Icon, focused, onPress, onLongPress, a11y }: { label: 
       onPressOut={() => press.set(reduce ? 0 : withSpring(0, springs.press))}
       style={{ flex: 1, minWidth: 0, minHeight: BAR_H, alignItems: "center", justifyContent: "center" }}
     >
-      {/* Not colour alone: the current tab also carries a bar on the edge and a heavier icon. */}
-      {focused ? <View testID="tab-mark" style={{ position: "absolute", top: 0, width: 32, height: 3, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: c.accent }} /> : null}
       <Animated.View style={[{ alignItems: "center", gap: 3 }, iconStyle]}>
         {Icon ? <Icon size={23} color={color} strokeWidth={focused ? 2.4 : 1.9} /> : null}
         {/* Every tab shows its name. Follows the phone's text size as far as a fifth of the screen allows. */}
@@ -79,10 +77,31 @@ function TabItem({ label, Icon, focused, onPress, onLongPress, a11y }: { label: 
 }
 
 /**
+ * The blue mark over the current tab (not colour alone: the current tab also
+ * has a heavier icon and name). It glides to the tab just pressed, on the UI
+ * thread; the screen itself is already there. Reduce Motion: it is simply there.
+ */
+function TabMark({ index, count }: { index: number; count: number }) {
+  const c = useTheme();
+  const reduce = useReducedMotion();
+  const w = useSharedValue(0);
+  const at = useSharedValue(index);
+  React.useEffect(() => at.set(reduce ? index : withSpring(index, springs.snappy)), [index, reduce, at]);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateX: count ? (w.value / count) * at.value : 0 }] }));
+  return (
+    <View pointerEvents="none" onLayout={(e: LayoutChangeEvent) => w.set(e.nativeEvent.layout.width)} style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3 }}>
+      <Animated.View testID="tab-mark" style={[{ width: `${100 / Math.max(1, count)}%`, alignItems: "center" }, style]}>
+        <View style={{ width: 32, height: 3, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: c.accent }} />
+      </Animated.View>
+    </View>
+  );
+}
+
+/**
  * The bottom tab bar: five names in a row, always written, on the page's own
  * colour with a hairline above. The current one is blue with a bar over it.
- * The screens switch at once and nothing slides: tabs are peers, pressed all
- * day. The page scrolls under the bar; `Screen tab` pads its content to clear it.
+ * The mark glides to the new tab; the screens switch at once and never slide:
+ * tabs are peers, pressed all day. The page scrolls under the bar; `Screen tab` pads its content to clear it.
  *
  * Pass as `tabBar` to Expo Router's <Tabs>; give each screen its icon via `icons`.
  */
@@ -98,14 +117,15 @@ export function MotionTabBar({ state, descriptors, emitter, navigateToTab, inset
     switches += 1;
   }, [state.index]);
   if (kb.up) return null;
+  // The tabs this account has, in order.
+  const shown = state.routes.filter((r) => StyleSheet.flatten((descriptors[r.key]?.options as BottomTabNavigationOptions | undefined)?.tabBarItemStyle)?.display !== "none");
   return (
     <Animated.View onLayout={(e: LayoutChangeEvent) => reportTabBar(Math.round(e.nativeEvent.layout.height))} style={[{ position: "absolute", left: 0, right: 0, bottom: 0, paddingBottom: insets.bottom, paddingLeft: Math.max(insets.left, 4), paddingRight: Math.max(insets.right, 4), backgroundColor: c.bg, borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.cardLine }, kb.style]}>
       <View accessibilityRole="tablist" testID="tab-bar" style={{ flexDirection: "row", width: "100%", maxWidth: 560, alignSelf: "center" }}>
-        {state.routes.map((route, index) => {
-          const focused = index === state.index;
+        <TabMark index={Math.max(0, shown.findIndex((r) => r.key === state.routes[state.index]?.key))} count={shown.length} />
+        {shown.map((route) => {
+          const focused = route.key === state.routes[state.index]?.key;
           const options = descriptors[route.key]?.options as BottomTabNavigationOptions | undefined;
-          // A tab this account does not have: not drawn.
-          if (StyleSheet.flatten(options?.tabBarItemStyle)?.display === "none") return null;
           const label = typeof options?.title === "string" ? options.title : route.name;
           return (
             <TabItem

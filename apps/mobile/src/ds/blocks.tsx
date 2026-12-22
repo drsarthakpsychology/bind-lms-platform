@@ -1,8 +1,9 @@
 import { ArrowRight } from "lucide-react-native";
 import * as React from "react";
 import { View, type ViewStyle } from "react-native";
+import Animated from "react-native-reanimated";
 
-import { Press } from "@/motion";
+import { Press, RollingNumber, useEnter } from "@/motion";
 import { fonts, layout, space, useTheme, type Palette } from "@/theme";
 import { Stone } from "./layers";
 import { T, useBigText } from "./text";
@@ -51,6 +52,25 @@ export type BlockProps = {
   testID?: string;
 };
 
+/** A tile's place in its grid, so tiles rise in one after another. */
+const Place = React.createContext(0);
+
+/** Rises in when it first appears (never again on a refresh), 40ms after the tile before it. */
+function Rise({ style, children }: { style: ViewStyle; children: React.ReactNode }) {
+  const entering = useEnter(React.useContext(Place));
+  return (
+    <Animated.View entering={entering} style={style}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/** "3", "82%", "2/8": a count that rolls up to its number. A date ("5 Jan") stays still. */
+export function countOf(big: string): { value: number; rest: string } | null {
+  const m = /^(\d{1,4})(%|\/\d{1,4})?$/.exec(big);
+  return m ? { value: Number(m[1]), rest: m[2] ?? "" } : null;
+}
+
 /** The size of a big number: "5 Jan" on a half tile must not run out of room. */
 function bigSize(text: string, wide: boolean): number {
   if (wide) return text.length > 9 ? 36 : 52;
@@ -65,6 +85,8 @@ export function Block({ label, side, big, title, note, icon: Icon, tone = "soft"
   const size = big ? bigSize(big, !!wide || large) : 0;
   const face: ViewStyle = { borderRadius: layout.radiusLg, backgroundColor: k.bg, padding: space[4], minHeight: wide ? 116 : 124, flexGrow: 1, justifyContent: "space-between", gap: space[3] };
   const place: ViewStyle = { flexBasis: wide || large ? "100%" : "46%", flexGrow: 1 };
+  const count = big ? countOf(big) : null;
+  const numeral = { fontFamily: fonts.big, fontSize: size, lineHeight: Math.round(size * 1.06), letterSpacing: -size * 0.04, color: k.fg, flexShrink: 0 };
   const say = [label, side, big, title, note].filter(Boolean).join(". ");
   const body = (
     <>
@@ -81,8 +103,10 @@ export function Block({ label, side, big, title, note, icon: Icon, tone = "soft"
         ) : null}
       </View>
       <View style={wide && big && !large ? { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: space[3] } : { gap: space[1] }}>
-        {big ? (
-          <T num maxFontSizeMultiplier={1.2} style={{ fontFamily: fonts.big, fontSize: size, lineHeight: Math.round(size * 1.06), letterSpacing: -size * 0.04, color: k.fg, flexShrink: 0 }}>
+        {count ? (
+          <RollingNumber value={count.value} suffix={count.rest} cap={1.2} style={numeral} />
+        ) : big ? (
+          <T num maxFontSizeMultiplier={1.2} style={numeral}>
             {big}
           </T>
         ) : null}
@@ -100,30 +124,35 @@ export function Block({ label, side, big, title, note, icon: Icon, tone = "soft"
       {children}
     </>
   );
-  if (grow)
-    return (
-      <Stone grow={grow} testID={testID} accessibilityLabel={say} pad={0} style={place} face={face}>
-        {body}
-      </Stone>
-    );
-  if (!onPress)
-    return (
-      <View testID={testID} accessible accessibilityLabel={say} style={[face, place]}>
-        {body}
-      </View>
-    );
+  const fill: ViewStyle = { flexGrow: 1 };
   return (
-    <Press testID={testID} accessibilityRole="button" accessibilityLabel={say} onPress={onPress} scale={0.98} style={place} innerStyle={face}>
-      {body}
-    </Press>
+    <Rise style={place}>
+      {grow ? (
+        <Stone grow={grow} testID={testID} accessibilityLabel={say} pad={0} style={fill} face={face}>
+          {body}
+        </Stone>
+      ) : onPress ? (
+        <Press testID={testID} accessibilityRole="button" accessibilityLabel={say} onPress={onPress} scale={0.97} style={fill} innerStyle={face}>
+          {body}
+        </Press>
+      ) : (
+        <View testID={testID} accessible accessibilityLabel={say} style={face}>
+          {body}
+        </View>
+      )}
+    </Rise>
   );
 }
 
-/** Tiles, two to a row. */
+/** Tiles, two to a row, arriving one after another. */
 export function BlockGrid({ children, testID }: { children: React.ReactNode; testID?: string }) {
   return (
     <View testID={testID} style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] + 2 }}>
-      {children}
+      {React.Children.toArray(children).map((child, i) => (
+        <Place.Provider key={(React.isValidElement(child) && child.key) || i} value={i}>
+          {child}
+        </Place.Provider>
+      ))}
     </View>
   );
 }
@@ -133,7 +162,8 @@ export function BlockLink({ label, meta, icon: Icon, tone = "soft", onPress, tes
   const c = useTheme();
   const k = blockColors(c, tone);
   return (
-    <Press testID={testID} accessibilityRole="button" accessibilityLabel={meta ? `${label}. ${meta}` : label} onPress={onPress} scale={0.98} style={{ flexBasis: "100%", flexGrow: 1 }} innerStyle={{ minHeight: layout.row, flexDirection: "row", alignItems: "center", gap: space[3], borderRadius: layout.radiusLg, backgroundColor: k.bg, paddingHorizontal: space[4], paddingVertical: space[3] }}>
+    <Rise style={{ flexBasis: "100%", flexGrow: 1 }}>
+    <Press testID={testID} accessibilityRole="button" accessibilityLabel={meta ? `${label}. ${meta}` : label} onPress={onPress} scale={0.97} innerStyle={{ minHeight: layout.row, flexDirection: "row", alignItems: "center", gap: space[3], borderRadius: layout.radiusLg, backgroundColor: k.bg, paddingHorizontal: space[4], paddingVertical: space[3] }}>
       {Icon ? <Icon size={20} color={k.fg} strokeWidth={2} /> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
         <T v="bodyStrong" style={{ color: k.fg }}>
@@ -147,5 +177,6 @@ export function BlockLink({ label, meta, icon: Icon, tone = "soft", onPress, tes
       </View>
       <ArrowRight size={18} color={k.quiet} strokeWidth={2} />
     </Press>
+    </Rise>
   );
 }

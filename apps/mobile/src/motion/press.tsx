@@ -52,7 +52,8 @@ export function pressTo(v: 0 | 1, move: PressMove, reduce: boolean): number {
   "worklet";
   if (move === "timing") return reduce ? v : withTiming(v, { duration: dur.press, easing: curves.standard });
   if (reduce) return withTiming(v, { duration: dur.micro });
-  return withSpring(v, v === 0 && move === "squish" ? springs.bouncy : springs.press);
+  // Down quickly, and back up with a small spring (owner, 23 Dec 2026: every press answers and springs back).
+  return withSpring(v, v === 0 ? springs.bouncy : springs.press);
 }
 
 /**

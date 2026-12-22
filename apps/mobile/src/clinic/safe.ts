@@ -248,6 +248,9 @@ export function opdPage(v: unknown): C.OpdPage & { visits: OpdVisitRound[] } {
   return { batch: oneOrNull(r.batch, BATCHES), batchLocked: !bool(r.canChooseBatch), total: num(q.total, num(q.base) + extras), extras, done: num(q.done), casesPerVisit: num(r.casesPerVisit, 2), visits, ...(plan ? { plan } : {}) };
 }
 
+/** What a certificate needs, in percent: the batch's own setting, 75 until the server sends one. */
+export const neededPct = (v: unknown): number => (typeof v === "number" && v >= 0 && v <= 100 ? Math.round(v) : 75);
+
 export function attendance(v: unknown): C.MyAttendance {
   const r = obj(v);
   const s = obj(r.summary);
@@ -263,7 +266,7 @@ export function attendance(v: unknown): C.MyAttendance {
   const came = hasCount ? num(s.countedPresent) : Math.min(num(s.attended), counted);
   const present = typeof s.present === "number" ? num(s.present) : Math.max(0, num(s.attended) - late);
   const online = num(s.online);
-  return { pct: numOr(s.percent), present, leftEarly, came, counted, late, missed: num(s.absent), onLeave: num(s.onLeave), noOut: num(s.noScanOut), total: num(s.required), minutes: num(s.minutes), rows, ...(online > 0 ? { online } : {}) };
+  return { pct: numOr(s.percent), present, leftEarly, came, counted, late, missed: num(s.absent), onLeave: num(s.onLeave), noOut: num(s.noScanOut), total: num(s.required), minutes: num(s.minutes), needed: neededPct(r.attendanceMin ?? s.attendanceMin), rows, ...(online > 0 ? { online } : {}) };
 }
 
 /* --------------------------------------------------------------- admin */

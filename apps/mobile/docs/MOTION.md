@@ -7,7 +7,10 @@ the student wins something.
 ## The rules
 
 1. **Animate to explain**: where something came from, that a press landed, that
-   something changed, or a real win. Never for decoration.
+   something changed, or a real win. Owner, 23 Dec 2026: the app should also
+   feel alive, so every press springs back, tiles rise in one after another,
+   counts roll up, bars fill and the tab mark glides. None of it delays a task,
+   and none of it runs while reading, in a mock test or while marking attendance.
 2. **Transform and opacity only.** No animated `width`, `height`, `top`, `margin`.
 3. **On the UI thread.** Shared values, `useAnimatedStyle`, layout animations
    (`entering`, `exiting`, `layout`). No `setInterval`, no `Animated` from
@@ -47,7 +50,8 @@ the student wins something.
    and every loop. JS only starts things. No core `Animated`, no
    `PanResponder` (`__tests__/motion-kit.test.tsx` checks; `src/admin/kit.tsx`
    is the one file allowed until its rebuild).
-17. **Do not animate** typing results, tab switches, scroll, recycled list
+17. **Do not animate** typing results, the screens behind a tab switch (only
+   the mark glides), scroll, recycled list
    cells, anything repeated many times a minute, anything under a keyboard.
 18. **Reduce Motion**: movement becomes a fade or nothing; the meaning, the
    haptic and the words stay.

@@ -19,14 +19,11 @@ import { CasesTile, OpdTile, PrefTile, ScanTile, TeamTile, UpdatesSlot } from "@
 import { useClinicTiles } from "@/screens/home/use-clinic";
 import { space } from "@/theme";
 
-/** The certificate rule (owner, 23 Dec 2026). */
-export const NEEDED = 75;
-
 /** My attendance, and what it has to be. */
 function AttendanceTile() {
   const d = useMyAttendance().data;
   if (!d) return null;
-  return <Block label="Attendance" icon={CalendarCheck} big={d.pct === null ? undefined : `${d.pct}%`} title={d.pct === null ? "Starts with your first class" : undefined} note={`${NEEDED}% for your certificate`} onPress={() => go("/clinic/attendance")} testID="clinic-attendance-tile" />;
+  return <Block label="Attendance" icon={CalendarCheck} big={d.pct === null ? undefined : `${d.pct}%`} title={d.pct === null ? "Starts with your first class" : undefined} note={`${d.needed}% for your certificate`} onPress={() => go("/clinic/attendance")} testID="clinic-attendance-tile" />;
 }
 
 /** Leave, on this tab by its number; it opens the same page as Today's "I can't come". */
