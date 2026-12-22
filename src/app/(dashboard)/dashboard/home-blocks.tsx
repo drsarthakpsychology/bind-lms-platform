@@ -52,6 +52,8 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
   const main = allDone
     ? { label: "All caught up", title: "Try a case or a weak topic", href: lecturesOnly ? "/courses" : "/practise", meta: null }
     : { label: step.eyebrow, title: step.title, href: step.href, meta: step.meta };
+  // Half-width tiles on a phone. An odd one out would leave a hole, so the last one (I can't come) takes the full row.
+  const halves = [c?.cases, tasksRow, c?.form, c?.scan && !scanNow, c?.team, updates, c].filter(Boolean).length;
   const pct = !allDone && progress && progress.pct > 0 ? progress : null;
   return (
     <PageFrame area="home" className="gap-6 md:gap-8">
@@ -107,7 +109,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
         {c?.scan && !scanNow ? <Tile href="/attendance/scan" icon={<ScanLine />} label="Scan" title={c.scan.title} meta="Opens 30 minutes before" /> : null}
         {c?.team ? <Tile href={MY_TEAM_HREF} icon={<Users />} label="My team" title={c.team.title} meta={c.team.meta} /> : null}
         {updates}
-        {c ? <Tile href={CANT_COME_HREF} icon={<CalendarX2 />} label="Something came up?" title="I can't come" meta={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : undefined} /> : null}
+        {c ? <Tile size={halves % 2 ? 2 : 1} href={CANT_COME_HREF} icon={<CalendarX2 />} label="Something came up?" title="I can't come" meta={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : undefined} /> : null}
         {clinic === "failed" ? <Tile href="/clinic" icon={<CalendarDays />} label="Clinic" title="Did not load" meta="Tap to try again" /> : null}
 
         {ended || lecturesOnly ? <Tile href="/achievements" icon={<Award />} label="Certificates" title="See what you earned" /> : null}
