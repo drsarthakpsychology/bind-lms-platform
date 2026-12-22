@@ -46,15 +46,15 @@ Master list of all findings from the two Dec 2026 audits (whole-system security/
 - [ ] **UX (repo)-02** Route inventory → task/journey inventory (student/admin/faculty jobs-to-be-done).
 - [ ] **UX (repo)-03** Long admin jobs need durable job state + safe retry (bulk email, cert issue, badge award).
 - [ ] **UX (repo)-04** Empty vs failed data need distinct UI states (shared loaders return empty on failure).
-- [ ] **UI UX-01** OPD student page repeats schedule + stacks too many jobs → Plan / Availability / Papers views.
-- [ ] **UI UX-02** Leave page combines too many tasks → Leave / Attend online / My requests views.
-- [ ] **UI UX-03** Public forms up to 60 q one page → optional sections/steps.
+- [~] **UI UX-01** OPD student page repeats schedule + stacks too many jobs → Plan / Availability / Papers views (agent).
+- [~] **UI UX-02** Leave page combines too many tasks → Leave / Attend online / My requests views (agent).
+- [ ] **UI UX-03** Public forms up to 60 q one page → optional sections/steps (deferred: form-builder in flight).
 - [~] **UI UX-04** Form builder expands every question → collapsible cards (agent).
-- [ ] **UI UX-05** Mock interview saves only at the end → save each question + resume.
-- [ ] **UI UX-06** Timed mock answers client-only until hand-in → persist attempt, restore deadline.
+- [~] **UI UX-05** Mock interview saves only at the end → save each question + resume (agent).
+- [ ] **UI UX-06** Timed mock answers client-only until hand-in → persist attempt, restore deadline (deferred: web+mobile, large).
 - [~] **UI UX-07** Bulk student paste commits without review → preview + confirm (agent).
-- [ ] **UI UX-08** Triage uses opaque session IDs, no deep link → human context + direct link.
-- [ ] **UI UX-09** Timetable stacks weekly pattern + instance generation + sessions → split views.
+- [~] **UI UX-08** Triage uses opaque session IDs, no deep link → human context + direct link (agent).
+- [~] **UI UX-09** Timetable stacks weekly pattern + instance generation + sessions → split views (agent).
 - [~] **UI UX-10** New lecture exposes full task builder → compact summary, reveal on customise (agent).
 - [~] **UI UX-11** Exam Prep 22-subject catalogue hard to scan → search + groups (agent).
 - [ ] **UI UX-12** Native Practise hub opens website without explanation → label handoffs + parity map.
