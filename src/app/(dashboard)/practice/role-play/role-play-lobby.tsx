@@ -9,7 +9,7 @@ import { formatDateIST } from "@/lib/format";
 
 interface SessionRow {
   id: string;
-  peerEmail: string;
+  peerName: string;
   role: string;
   status: string;
   createdAt: string;
@@ -24,7 +24,7 @@ export function RolePlayLobby({
   recommendedPeer,
 }: {
   sessions: SessionRow[];
-  recommendedPeer?: { email: string; reason: string } | null;
+  recommendedPeer?: { name: string; reason: string } | null;
 }) {
   const router = useRouter();
   const [peerEmail, setPeerEmail] = React.useState("");
@@ -69,14 +69,13 @@ export function RolePlayLobby({
           <button
             type="button"
             onClick={() => {
-              setPeerEmail(recommendedPeer.email);
               haptic("tap");
-              // The email is filled in below: go there, so the next step is in view.
+              // The matched partner is a classmate: ask them for their email and type it below.
               document.getElementById("peer-email")?.focus();
             }}
             className="mt-3 min-h-11 max-w-full rounded-md border-2 border-foreground bg-card px-3 py-1.5 text-left text-small font-semibold [overflow-wrap:anywhere] transition-transform active:translate-y-px"
           >
-            Use {recommendedPeer.email}
+            Practise with {recommendedPeer.name}
           </button>
         </div>
       ) : null}
@@ -136,7 +135,7 @@ export function RolePlayLobby({
                   className="flex min-h-14 items-center justify-between gap-3 rounded-lg border-2 border-border bg-card px-4 py-3 transition-transform hover:-translate-y-px active:translate-y-px"
                 >
                   <div className="min-w-0">
-                    <p className="text-small font-medium [overflow-wrap:anywhere]">{s.peerEmail}</p>
+                    <p className="text-small font-medium [overflow-wrap:anywhere]">{s.peerName}</p>
                     <p className="text-caption text-muted-foreground">
                       You play {s.role} · {formatDateIST(s.createdAt)}
                     </p>
