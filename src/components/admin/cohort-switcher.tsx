@@ -8,9 +8,8 @@ import { cn } from "@/lib/utils";
 import { controlV2 } from "./filter-bar";
 
 /**
- * Pick the cohort an admin screen works on. Live cohorts first, then a
- * "Completed cohorts" group, so the default workspace stays on the cohort
- * that runs now. The choice is remembered in a cookie (read by the page when
+ * Pick the cohort an admin screen works on. Which batches are here is
+ * one setting, "Batches I see" on the Cohorts page; running ones come first. The choice is remembered in a cookie (read by the page when
  * the address has no ?cohort=), so the next visit opens on the same cohort.
  */
 
@@ -30,11 +29,8 @@ export function CohortSwitcher({ cohorts, current, href, className }: { cohorts:
   const router = useRouter();
   const id = React.useId();
   const [pending, start] = React.useTransition();
-  const [showEnded, setShowEnded] = React.useState(false);
-  // Ended (completed) batches stay out of the list unless "Show ended batches" is ticked, or one is open now.
   const live = cohorts.filter((c) => !c.completed);
-  const done = cohorts.filter((c) => c.completed && (showEnded || c.id === current));
-  const hidden = cohorts.filter((c) => c.completed && c.id !== current).length;
+  const done = cohorts.filter((c) => c.completed);
   const me = cohorts.find((c) => c.id === current);
   if (cohorts.length < 2) return me ? <p className="type-small font-semibold">{me.name}</p> : null;
   return (
@@ -68,12 +64,6 @@ export function CohortSwitcher({ cohorts, current, href, className }: { cohorts:
           </optgroup>
         ) : null}
       </select>
-      {hidden ? (
-        <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 type-caption text-muted-foreground lg:min-h-0">
-          <input type="checkbox" checked={showEnded} onChange={(e) => setShowEnded(e.target.checked)} className="size-4 accent-[var(--link)]" />
-          Show ended batches
-        </label>
-      ) : null}
     </span>
   );
 }

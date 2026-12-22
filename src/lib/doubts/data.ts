@@ -1,4 +1,5 @@
 import "server-only";
+import { adminSight } from "@/lib/people/sight";
 import { createAdminClient } from "@/lib/supabase/server";
 import { displayName } from "@/lib/learn/leaderboard";
 import { lastReplyBy, type LastReplyBy } from "./last-reply";
@@ -74,9 +75,11 @@ export async function loadDoubts(opts: { userId: string; isAdmin: boolean; cohor
   const { data: doubts, error } = await q;
   if (error) return [];
   const visible = await authorFilter(opts.userId);
+  // The admin list follows Batches I see; one student's own page shows theirs whatever batch they are in.
+  const sight = opts.isAdmin && !opts.authorFilter ? await adminSight() : null;
   const rows = (doubts ?? []).filter((d) => {
     if (!visible(d.user_id as string)) return false;
-    if (opts.isAdmin) return true;
+    if (opts.isAdmin) return !sight || !sight.hiddenPeople.has(d.user_id as string);
     if (d.status === "hidden") return false;
     const mine = d.user_id === opts.userId;
     if (d.kind === "complaint") return mine; // complaints stay private

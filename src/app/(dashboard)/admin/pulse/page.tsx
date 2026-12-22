@@ -1,3 +1,4 @@
+import { adminSight } from "@/lib/people/sight";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -52,6 +53,7 @@ export default async function AdminPulsePage({ searchParams }: { searchParams: P
     }),
     admin.from("cohorts").select("id, name").order("created_at", { ascending: true }),
   ]);
+  const sight = await adminSight();
   // Hours and cohorts come from the board. Without it the list of who to email
   // would be wrong, so say so in place (not the full error screen).
   if (!standingRead) {
@@ -93,7 +95,7 @@ export default async function AdminPulsePage({ searchParams }: { searchParams: P
   // Quiet-student email: platform hours and cohorts come from the standing totals.
   const standingById = new Map(standing.map((s) => [s.userId, s]));
   const statusById = new Map(seen.map((r) => [r.id, r.status]));
-  const cohorts = cohortsRes.error ? [] : (cohortsRes.data ?? []).filter((c) => !isTestCohort(c)).map((c) => ({ id: c.id as string, name: String(c.name) }));
+  const cohorts = cohortsRes.error ? [] : (cohortsRes.data ?? []).filter((c) => !isTestCohort(c) && !sight.hiddenCohorts.has(c.id as string)).map((c) => ({ id: c.id as string, name: String(c.name) }));
   const quietStudents: NudgeStudent[] = rows.map((r) => ({
     id: r.user_id,
     name: r.name,

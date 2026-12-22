@@ -23,7 +23,7 @@ export async function GET(req: Request) {
   // Every run is recorded (start, end, result, error) in job_runs, once that database step is in.
   const run = async () => {
     try {
-      return await runTask(task);
+      return await runTask(task, new URL(req.url).searchParams);
     } catch (e) {
       // A crash answers 500 (the GitHub run fails and alerts) and goes to Sentry.
       return cronCrash(task, e);
@@ -33,10 +33,22 @@ export async function GET(req: Request) {
 }
 
 /** The tasks that exist. Only these are recorded. */
-const TASKS = new Set(["keepalive", "prune-logs", "infra-snapshot", "alumni-transition", "release-scheduled", "clinic-reminders", "task-reminders", "start-reminders", "push-receipts", "send-reminders", "drain-email-queues", "apk-sync", "opd-plan", "opd-emails"]);
+const TASKS = new Set(["keepalive", "prune-logs", "infra-snapshot", "alumni-transition", "release-scheduled", "clinic-reminders", "task-reminders", "start-reminders", "push-receipts", "send-reminders", "drain-email-queues", "apk-sync", "opd-plan", "opd-emails", "uptime", "job-failed"]);
 
-async function runTask(task: string): Promise<NextResponse> {
+async function runTask(task: string, q: URLSearchParams): Promise<NextResponse> {
   switch (task) {
+    case "uptime": {
+      // The hourly website check (.github/workflows/uptime.yml), once the site answers.
+      const { reportUptime } = await import("@/lib/ops/alerts");
+      const failed = Math.min(1000, Math.max(0, Math.floor(Number(q.get("failed")) || 0)));
+      return cronResponse(task, { ...(await reportUptime({ failed, email: q.get("email") !== "0" })) });
+    }
+    case "job-failed": {
+      // A GitHub job failed and its email could not be sent (_failure-alert.yml): the bell says it instead.
+      const { reportJobFailed } = await import("@/lib/ops/alerts");
+      const r = await reportJobFailed(q.get("what") ?? "");
+      return cronResponse(task, { errors: r.error ? [r.error] : [], sent: r.sent });
+    }
     case "keepalive": {
       // A real read, so the free Postgres instance counts as used (no 7-day pause).
       const { createAdminClient } = await import("@/lib/supabase/server");

@@ -1,4 +1,5 @@
 import "server-only";
+import { adminSight } from "@/lib/people/sight";
 import { createAdminClient } from "@/lib/supabase/server";
 import { addDays } from "@/lib/learn/engine";
 import { loadBoard, type BoardRow } from "@/lib/learn/leaderboard";
@@ -15,14 +16,17 @@ import { adminPage, type AdminBoardKey, type AdminInput, type AdminPage, type Ad
  */
 export async function loadAdminBoard(board: AdminBoardKey, query: AdminQuery): Promise<AdminPage> {
   const admin = createAdminClient();
-  const [students, cohorts] = await Promise.all([
+  const [everyStudent, allCohorts, sight] = await Promise.all([
     loadStudents(admin),
     admin
       .from("cohorts")
       .select("id, name")
       .order("name")
       .then((r) => (r.error ? [] : ((r.data ?? []) as { id: string; name: string }[])), () => [] as { id: string; name: string }[]),
+    adminSight(),
   ]);
+  const students = everyStudent.filter((s) => !sight.hiddenPeople.has(s.id));
+  const cohorts = allCohorts.filter((c) => !sight.hiddenCohorts.has(c.id));
 
   let items: AdminInput[];
   if (board === "league") {

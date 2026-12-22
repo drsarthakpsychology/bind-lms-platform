@@ -1,3 +1,5 @@
+import { BatchesISee } from "./batches-i-see";
+import { adminSight } from "@/lib/people/sight";
 import { redirect } from "next/navigation";
 import { isSuperAdmin, requireAdmin } from "@/lib/auth/guards";
 import Link from "next/link";
@@ -54,6 +56,7 @@ export default async function CohortsPage() {
         }))}
         // New cohort and Add people are Super Admin only.
         canAdd={isSuperAdmin(me)}
+        batches={<BatchesISee batches={(await adminSight()).batches} canWrite={isSuperAdmin(me)} />}
         newForm={isSuperAdmin(me) ? <NewCohortForm courses={(courses ?? []).map((c) => ({ id: c.id as string, title: c.title as string }))} /> : undefined}
       />
     );

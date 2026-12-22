@@ -8,7 +8,7 @@ import { useRowPatches } from "@/components/admin/optimistic";
 
 interface Entry {
   id: string;
-  studentEmail: string;
+  studentName: string;
   activity: string;
   hours: number;
   date: string;
@@ -66,7 +66,7 @@ export function SupervisionReview({ entries, v2 = false, canWrite = true }: { en
               <div className="min-w-0 flex-1 basis-60">
                 <p className="type-body font-semibold [overflow-wrap:anywhere]">{e.activity}</p>
                 <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">
-                  {e.studentEmail} · {e.date} · {e.hours}h{e.supervisorName ? ` · ${e.supervisorName}` : ""}
+                  {e.studentName} · {e.date} · {e.hours}h{e.supervisorName ? ` · ${e.supervisorName}` : ""}
                 </p>
               </div>
               {decided.patches.get(e.id) ? (
@@ -110,7 +110,7 @@ export function SupervisionReview({ entries, v2 = false, canWrite = true }: { en
             <div className="min-w-0">
               <p className="text-small font-medium">{e.activity}</p>
               <p className="text-caption text-muted-foreground">
-                {e.studentEmail} · {e.date} · {e.hours}h{e.supervisorName ? ` · ${e.supervisorName}` : ""}
+                {e.studentName} · {e.date} · {e.hours}h{e.supervisorName ? ` · ${e.supervisorName}` : ""}
               </p>
             </div>
             {decided.patches.get(e.id) ? (

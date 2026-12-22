@@ -5,13 +5,13 @@ import { Pressable, View } from "react-native";
 import { Button, Field, Row, RowList, RowsSkeleton, Sheet, T } from "@/ds";
 import { space, useTheme, fonts } from "@/theme";
 import { useAdminAction } from "../api";
-import { Block, Loaded, Quiet, ScrollTabs, SearchBox, SmallButton, Status } from "../kit";
+import { Block, Loaded, OptionRow, Quiet, ScrollTabs, SearchBox, SmallButton, Status } from "../kit";
 import { nameMatches, REMOVE_WORDS, removalCalls, ROLE_LABEL, STATE_LABEL, useRemoval, type RemovalPerson, type RemovalRequest } from "../remove";
 import { useAdminRole } from "../role";
 import { Locked, Screen } from "../ui";
 import { ago, day } from "../format";
 
-export type RemoveTarget = { id: string; name: string; confirmWord: string; state: RemovalPerson["state"]; requestId?: string | null; unfinished?: boolean };
+export type RemoveTarget = { id: string; name: string; confirmWord: string; state: RemovalPerson["state"]; requestId?: string | null; unfinished?: boolean; certificates?: number };
 type Step = "menu" | "remove" | "delete" | "restore";
 
 function Lines({ title, items, keep }: { title: string; items: readonly string[]; keep?: boolean }) {
@@ -68,6 +68,7 @@ export function RemoveSheet({ target: given, open, onClose, start }: { target: R
   const [step, setStep] = React.useState<Step>(first);
   const [note, setNote] = React.useState("");
   const [typed, setTyped] = React.useState("");
+  const [keep, setKeep] = React.useState<boolean | null>(null);
   const { run, busy } = useAdminAction();
   // Each time the sheet opens (or opens on another step), start clean.
   const openKey = open ? first : null;
@@ -78,19 +79,22 @@ export function RemoveSheet({ target: given, open, onClose, start }: { target: R
       setStep(openKey);
       setNote("");
       setTyped("");
+      setKeep(null);
     }
   }
   if (!target) return null;
   const name = target.name;
   const words = step === "menu" ? null : REMOVE_WORDS[step];
   const title = step === "menu" ? `Remove ${name} from VIBHA` : step === "remove" ? `Remove ${name}'s access?` : step === "delete" ? `Delete ${name}'s account?` : `Restore ${name}'s access?`;
-  const ok = step !== "delete" || nameMatches(typed, target.confirmWord);
+  // An issued certificate: ask, never decide for them.
+  const certs = target.certificates ?? 0;
+  const ok = step !== "delete" || (nameMatches(typed, target.confirmWord) && (!certs || keep !== null));
   const go = async () => {
     const r =
       step === "remove"
         ? await run("lock", () => removalCalls.remove(target.id, note.trim()), { tag: "remove", done: `${name} no longer has access` })
         : step === "delete"
-          ? await run("lock", () => removalCalls.delete(target.id, typed, target.requestId), { tag: "remove", done: (res) => res.warning ?? `${name}'s account is deleted` })
+          ? await run("lock", () => removalCalls.delete(target.id, typed, target.requestId, keep ?? undefined), { tag: "remove", done: (res) => res.warning ?? `${name}'s account is deleted` })
           : await run("lock", () => removalCalls.restore(target.id), { tag: "remove", done: `${name} can sign in again` });
     if (r) onClose();
   };
@@ -100,7 +104,7 @@ export function RemoveSheet({ target: given, open, onClose, start }: { target: R
         {step === "menu" ? (
           <>
             <Choice icon={<UserX size={22} color={c.ink} />} title={REMOVE_WORDS.remove.title} meta={`${REMOVE_WORDS.remove.short}. Signs them out and keeps their records.`} onPress={() => setStep("remove")} testID="remove-pick-access" />
-            <Choice icon={<Trash2 size={22} color={c.danger} />} danger title={REMOVE_WORDS.delete.title} meta={`${REMOVE_WORDS.delete.short}. Removes their sign-in and personal details.`} onPress={() => setStep("delete")} testID="remove-pick-delete" />
+            <Choice icon={<Trash2 size={22} color={c.danger} />} danger title={REMOVE_WORDS.delete.title} meta={`${REMOVE_WORDS.delete.short}. Removes them and everything of theirs.`} onPress={() => setStep("delete")} testID="remove-pick-delete" />
             <Button kind="text" full label="Cancel" onPress={onClose} />
           </>
         ) : words ? (
@@ -111,6 +115,13 @@ export function RemoveSheet({ target: given, open, onClose, start }: { target: R
               {words.after}
             </T>
             {step === "remove" ? <Field label="Why? (only admins see this)" value={note} onChangeText={setNote} maxLength={200} placeholder="For example: left the course" testID="remove-note" /> : null}
+            {step === "delete" && certs ? (
+              <View>
+                <T v="bodyStrong">{certs === 1 ? "They have a certificate" : `They have ${certs} certificates`}</T>
+                <OptionRow label="Keep certificate" meta="Its check page keeps working, with their name." on={keep === true} onPress={() => setKeep(true)} testID="keep-certificate" />
+                <OptionRow label="Remove certificate" meta="Its check page stops working." on={keep === false} onPress={() => setKeep(false)} testID="remove-certificate" />
+              </View>
+            ) : null}
             {step === "delete" ? <Field label={`Type ${target.confirmWord} to confirm`} value={typed} onChangeText={setTyped} autoCapitalize="none" autoCorrect={false} testID="remove-typed" /> : null}
             <Button kind={step === "restore" ? "primary" : "danger"} label={step === "remove" ? "Remove access" : step === "delete" ? "Delete account for good" : "Restore access"} busy={busy === "remove"} disabled={!ok} onPress={() => go()} testID="remove-confirm" />
             <Button kind="text" full label={start || target.state === "removed" ? "Cancel" : "Back"} onPress={() => (start || target.state === "removed" ? onClose() : setStep("menu"))} />
@@ -136,13 +147,13 @@ export function RemoveBlock({ id, name }: { id: string; name: string }) {
         <Locked>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
             {p.unfinished ? null : removed ? <SmallButton label="Restore access" onPress={() => setOpen("restore")} testID="remove-restore" /> : <SmallButton label="Remove from VIBHA" danger onPress={() => setOpen("menu")} testID="remove-open" />}
-            {removed ? <SmallButton label="Delete account" danger onPress={() => setOpen("delete")} testID="remove-delete" /> : null}
+            {removed ? <SmallButton label="Delete for good" danger onPress={() => setOpen("delete")} testID="remove-delete" /> : null}
           </View>
         </Locked>
       ) : q.isLoading ? null : (
         <Quiet>Could not load this right now. Pull down to try again.</Quiet>
       )}
-      <RemoveSheet target={p ? { id, name: p.name || name, confirmWord: p.confirmWord, state: p.state, unfinished: p.unfinished } : null} open={open !== null} start={open ?? undefined} onClose={() => setOpen(null)} />
+      <RemoveSheet target={p ? { id, name: p.name || name, confirmWord: p.confirmWord, state: p.state, unfinished: p.unfinished, certificates: p.certificates } : null} open={open !== null} start={open ?? undefined} onClose={() => setOpen(null)} />
     </Block>
   );
 }
@@ -229,7 +240,7 @@ export function RemovePeopleScreen() {
                   {!d.requestsReady ? (
                     <Quiet>Requests are not stored yet. Each one still reaches you as a notification.</Quiet>
                   ) : d.requests.length ? (
-                    d.requests.map((r) => <RequestLine key={r.id} r={r} canWrite={write} onDelete={(x) => setPick({ t: { id: x.userId, name: x.name, confirmWord: x.confirmWord, state: "active", requestId: x.id }, step: "delete" })} />)
+                    d.requests.map((r) => <RequestLine key={r.id} r={r} canWrite={write} onDelete={(x) => setPick({ t: { id: x.userId, name: x.name, confirmWord: x.confirmWord, state: "active", requestId: x.id, certificates: x.certificates }, step: "delete" })} />)
                   ) : (
                     <Quiet>No one has asked.</Quiet>
                   )}
@@ -240,7 +251,7 @@ export function RemovePeopleScreen() {
                   {list.length ? (
                     <RowList>
                       {list.map((p) => (
-                        <PersonLine key={p.id} p={p} canWrite={write} onPick={(x, step) => setPick({ t: { id: x.id, name: x.name, confirmWord: x.confirmWord, state: x.state, unfinished: x.unfinished }, step })} />
+                        <PersonLine key={p.id} p={p} canWrite={write} onPick={(x, step) => setPick({ t: { id: x.id, name: x.name, confirmWord: x.confirmWord, state: x.state, unfinished: x.unfinished, certificates: x.certificates }, step })} />
                       ))}
                     </RowList>
                   ) : (

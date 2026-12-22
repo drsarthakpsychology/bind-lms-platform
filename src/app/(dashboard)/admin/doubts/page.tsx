@@ -1,3 +1,4 @@
+import { adminSight } from "@/lib/people/sight";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -45,7 +46,8 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
     loadDoubts({ userId: session.profile.id, isAdmin: true, cohortIds: [], cohortFilter: sp.cohort ?? null }),
     createAdminClient().from("cohorts").select("id, name").order("created_at"),
   ]);
-  const cohortName = new Map((cohorts ?? []).map((c) => [c.id as string, c.name as string]));
+  const sight = await adminSight();
+  const cohortName = new Map((cohorts ?? []).filter((c) => !sight.hiddenCohorts.has(c.id as string)).map((c) => [c.id as string, c.name as string]));
   const { list, concerns, open, needle, status } = doubtQueue(items, { view: doubtViewOf(view), q: sp.q, status: sp.status });
   // A row opens the doubt inside the admin area, with this list's view and filters kept for Next.
   const keep = keepQuery({ view, cohort: sp.cohort, q: sp.q, status: sp.status });

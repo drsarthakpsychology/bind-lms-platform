@@ -1,7 +1,7 @@
 import "server-only";
+import { adminSight } from "@/lib/people/sight";
 import { loadRoster } from "@/lib/people/roster-data";
 import { isBehind } from "@/lib/people/attention";
-import { loadHiddenIds } from "@/lib/people/hidden-ids";
 import { loadActivity } from "@/lib/analytics/activity";
 import { latest } from "@/lib/people/presence";
 import { loadOpenFailures } from "@/lib/email/failed";
@@ -32,7 +32,7 @@ export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
   // Everything below is independent: start every read now so the page waits
   // for the slowest one, not for each in turn.
   const nowIso = new Date().toISOString();
-  const hiddenP = loadHiddenIds();
+  const hiddenP = adminSight().then((x) => x.hiddenPeople);
   const activityP = loadActivity();
   const rosterP = loadRoster();
   // Query builders only run once awaited: Promise.resolve starts this one now.

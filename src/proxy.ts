@@ -1,3 +1,4 @@
+import { loginHref } from "@/lib/auth/return-path";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { DB_TIMEOUT_MS, fetchWithTimeout } from "@/lib/supabase/timeout-fetch";
@@ -95,6 +96,7 @@ async function route(request: NextRequest): Promise<NextResponse> {
   // layout can enforce the lecture-only scope server-side without a DB read in
   // the proxy (which stays thin per its own contract).
   request.headers.set("x-pathname", pathname);
+  request.headers.set("x-search", request.nextUrl.search);
   // Content negotiation for agents — only on the public landing page.
   if (pathname === "/" && MARKDOWN_ACCEPTED.test(accept)) {
     return new NextResponse(LANDING_MARKDOWN, {
@@ -158,10 +160,14 @@ async function route(request: NextRequest): Promise<NextResponse> {
   const isProtectedPath =
     request.nextUrl.pathname.startsWith("/dashboard") ||
     request.nextUrl.pathname.startsWith("/admin") ||
-    request.nextUrl.pathname.startsWith("/courses");
+    request.nextUrl.pathname.startsWith("/courses") ||
+    // Study needs a sign-in; the open lessons are under /free.
+    pathname === "/study" ||
+    pathname.startsWith("/study/");
 
   if (!user && isProtectedPath) {
-    const loginUrl = new URL("/login", request.url);
+    // Back to this page after signing in.
+    const loginUrl = new URL(loginHref(`${pathname}${request.nextUrl.search}`), request.url);
     return NextResponse.redirect(loginUrl);
   }
 

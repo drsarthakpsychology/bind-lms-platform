@@ -1,8 +1,9 @@
 name: Failure alert (shared)
 
 # Called by every scheduled workflow when one of its jobs fails: emails the
-# owner (ALERT_EMAIL) from the same sender the website uses. Fails loudly
-# when the email cannot be sent, so a broken alert is visible too.
+# owner (ALERT_EMAIL) from the same sender the website uses. When the two email
+# secrets are not set, the website puts the same words on the admin's bell
+# instead. Fails only when neither way worked.
 on:
   workflow_call:
     inputs:
@@ -16,8 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Email the owner
+      - name: Tell the owner
         env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
           # Same sender as the website (Vercel RESEND_FROM_EMAIL); the default is the app's own default.
@@ -26,14 +29,18 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
-          missing=0
-          for n in RESEND_API_KEY ALERT_EMAIL; do
-            if [ -z "${!n:-}" ]; then
-              echo "::error::GitHub secret $n is missing or empty, so no alert email can be sent. Add it under Settings, Secrets and variables, Actions."
-              missing=1
+          if [ -z "${RESEND_API_KEY:-}" ] || [ -z "${ALERT_EMAIL:-}" ]; then
+            echo "::warning::RESEND_API_KEY or ALERT_EMAIL is not set in GitHub, so no email can be sent. Telling the admin inside the website instead."
+            if [ -n "${APP_URL:-}" ] && [ -n "${CRON_SECRET:-}" ] && curl -fsS --get --retry 3 --retry-delay 20 --max-time 60 \
+              -H "Authorization: Bearer ${CRON_SECRET}" \
+              --data-urlencode "task=job-failed" --data-urlencode "what=${WHAT}" \
+              "${APP_URL%/}/api/internal/cron" -o /dev/null; then
+              echo "The admin has a notice on the website."
+              exit 0
             fi
-          done
-          [ "$missing" = 0 ] || exit 1
+            echo "::error::$WHAT. No email could be sent and the website did not take the notice."
+            exit 1
+          fi
           body=$(jq -n --arg from "$FROM" --arg to "$ALERT_EMAIL" --arg subject "VIBHA: $WHAT" \
             --arg text "$WHAT. Open this page to see what went wrong: $RUN_URL" \
             '{from: $from, to: [$to], subject: $subject, text: $text}')

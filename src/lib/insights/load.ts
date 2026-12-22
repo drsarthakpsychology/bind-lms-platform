@@ -1,6 +1,6 @@
 import "server-only";
+import { adminSight } from "@/lib/people/sight";
 import { createAdminClient } from "@/lib/supabase/server";
-import { isHiddenAccount } from "@/lib/people/hidden";
 import { conceptById } from "@/lib/learn/concepts";
 import { istToday } from "@/lib/learn/engine";
 import { MODULES } from "@/lib/study";
@@ -31,9 +31,10 @@ export async function loadLearningInsights(): Promise<LoadResult> {
     if (profilesRes.error) return { ok: false, reason: "profiles" };
     if (learnRes.error) return { ok: false, reason: "learn_progress" };
 
+    const sight = await adminSight();
     const learn = new Map((learnRes.data ?? []).map((r) => [String(r.user_id), r]));
     const rows: InsightRow[] = (profilesRes.data ?? [])
-      .filter((p) => !isHiddenAccount(p))
+      .filter((p) => !sight.hiddenPeople.has(String(p.id)))
       .map((p) => {
         const l = learn.get(String(p.id));
         return {

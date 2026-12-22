@@ -88,7 +88,7 @@ export async function cohortDetail(admin: SupabaseClient, id: string, canWrite: 
   const [data, roster, title] = await Promise.all([loadCohort(id), loadRoster(), courseTitles(admin)]);
   if (!data) throw new ApiFail("not_found");
   const { cohort, members, lessonIds } = data;
-  const byId = new Map(roster.rows.map((r) => [r.id, r]));
+  const byId = new Map(roster.everyone.map((r) => [r.id, r]));
   const rows = members.map((m) => byId.get(m.userId));
   const people: AdminCohortMember[] = members.map((m, i) => {
     const r = rows[i];

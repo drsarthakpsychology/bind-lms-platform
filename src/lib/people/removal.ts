@@ -37,6 +37,9 @@ export type RemovalDb = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   from: (table: string) => any;
   auth: { admin: { updateUserById: (id: string, attrs: Record<string, unknown>) => Promise<{ error: Err }> } };
+  /** Database functions (the service-role client has it). */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  rpc?: (fn: string, args: Record<string, unknown>) => any;
   /** File storage (the `submissions` bucket). The service-role client has it; without it, assignment files count as not cleared. */
   storage?: {
     from: (bucket: string) => {
@@ -47,7 +50,7 @@ export type RemovalDb = {
 };
 
 /** `warning`: the change was made, but something after it did not finish (plain words for the admin). */
-export type Outcome = { error: string | null; warning?: string };
+export type Outcome = { error: string | null; warning?: string; /** Nothing was changed yet: how many certificates the admin must choose about (keep or remove). */ certificates?: number };
 
 const PROFILE_COLS = "id, email, name, role, status, block_reason, roll_number, is_test, created_at";
 const NEW_COLS = ", removed_at, deleted_at";
@@ -155,6 +158,14 @@ type PlanStep = { group: DeleteGroup; table: string; col: string; blank?: Record
  */
 export const DELETE_PLAN: readonly PlanStep[] = [
   { group: "account", table: "student_details", col: "user_id" },
+  { group: "account", table: "app_roles", col: "user_id" },
+  { group: "account", table: "staff_permissions", col: "user_id" },
+  { group: "account", table: "idempotency_keys", col: "user_id" },
+  { group: "account", table: "master_login_events", col: "user_id" },
+  { group: "account", table: "certificate_email_queue", col: "user_id" },
+  { group: "learning", table: "module_access", col: "student_id" },
+  { group: "learning", table: "journal_shares", col: "shared_to" },
+  { group: "doubts", table: "doubts_legacy", col: "student_id" },
   { group: "account", table: "credential_invites", col: "user_id" },
   { group: "account", table: "account_setup_tokens", col: "user_id" },
   // Progress, answers, test results, highlights and notes. Journal shares point at journal entries: they go first.
@@ -170,12 +181,16 @@ export const DELETE_PLAN: readonly PlanStep[] = [
     "blitz_results", "daily_case_results", "sort_results", "lab_runs", "games2_results", "games2_run_steps", "games2_votes", "match_answers",
     "clinic_online_marks", "clinic_online_requests", "clinic_attendance", "clinic_case_logs", "clinic_case_extras", "clinic_case_quotas", "clinic_day_requests", "clinic_leave_requests",
     "clinic_leave_allowances", "clinic_leave_allowance_log", "clinic_opd_assignments", "clinic_opd_prefs", "clinic_team_members",
+    // Their place in batches, courses and the OPD plan: without these a deleted person still counted and showed as a nameless row.
+    "cohort_members", "course_enrollments", "lesson_grants", "access_blocks", "clinic_opd_students", "clinic_opd_student_staff", "clinic_opd_pairs", "clinic_opd_away", "clinic_opd_away_ranges",
+    "clinic_opd_round_prefs", "clinic_opd_round_invites", "clinic_opd_extra_interests", "clinic_opd_email_sends", "clinic_opd_events", "clinic_case_papers", "clinic_case_records", "clinic_attendance_removed",
+    "cohort_goal_progress", "quest_progress", "practice_chains", "voice_metrics", "voice_sessions", "sct_panel_members",
   ].map((table) => ({ group: "learning" as const, table, col: "user_id" })),
   { group: "learning", table: "games2_team_members", col: "user_id", blank: { name: "" } },
   { group: "learning", table: "pair_messages", col: "sender_id", blank: { content: REMOVED_TEXT } },
   { group: "learning", table: "clinic_teams", col: "lead_id", blank: { lead_id: null } },
   // Class discussion: others' replies, votes and reactions hang from these rows, so the words go and the row stays.
-  { group: "doubts", table: "doubts", col: "user_id", blank: { title: REMOVED_TEXT, body: "" } },
+  { group: "doubts", table: "doubts", col: "user_id", blank: { title: REMOVED_TEXT, body: "", status: "hidden" } },
   { group: "doubts", table: "doubt_replies", col: "user_id", blank: { body: REMOVED_TEXT, hidden: true } },
   { group: "doubts", table: "doubt_votes", col: "user_id" },
   { group: "doubts", table: "doubt_followups", col: "user_id" },
@@ -190,8 +205,8 @@ export const DELETE_PLAN: readonly PlanStep[] = [
 
 /** Steps that need more than one query; listed so the page test can see every group is covered. */
 export const DELETE_SPECIAL: Record<DeleteGroup, readonly string[]> = {
-  account: ["profiles", "auth sign-in", "crm_contacts", "crm_activities", "link_form_submissions", "credential_invites by email", "email_inbound", "email_sends", "rate_limits", "app_deletion_requests"],
-  learning: ["sim_sessions", "sim_turns", "sim_branches", "credentials (badges only)"],
+  account: ["profiles", "auth sign-in", "crm_contacts", "crm_activities", "link_form_submissions", "credential_invites by email", "email_inbound", "email_sends", "enquiries", "contacts", "clinic_opd_round_invites by email", "rate_limits", "app_deletion_requests"],
+  learning: ["sim_sessions", "sim_turns", "sim_branches", "credentials (badges; certificates only when not kept)", "case paper files"],
   doubts: [],
   assignments: ["submissions bucket", "submission_files", "submissions"],
   phone: [],
@@ -304,6 +319,23 @@ async function deleteSubmissions(db: RemovalDb, userId: string, failed: string[]
   await step(db.from("submissions").delete().eq("user_id", userId), "submissions", failed);
 }
 
+/** The files behind their OPD case papers (private storage). False when any could not be removed: the rows then stay, so a second run finds them. */
+async function deleteCasePapers(db: RemovalDb, userId: string, failed: string[], remove?: (key: string) => Promise<unknown>): Promise<boolean> {
+  const papers = await readRows<{ r2_key: string | null }>(db.from("clinic_case_papers").select("r2_key").eq("user_id", userId), "clinic_case_papers", failed);
+  if (!papers) return false;
+  const keys = [...new Set(papers.map((p) => p.r2_key).filter((k): k is string => Boolean(k)))];
+  if (!keys.length) return true;
+  try {
+    const del = remove ?? await import("@/lib/clinic/papers/storage").then((m) => (k: string) => m.paperStore().remove(k));
+    for (const k of keys) await del(k);
+    return true;
+  } catch (e) {
+    console.error("account delete: case paper files not removed:", e instanceof Error ? e.message : e);
+    failed.push("case paper files");
+    return false;
+  }
+}
+
 /** Practice conversations with the simulated patient: turns and branches first, then the sessions. */
 async function deleteSimSessions(db: RemovalDb, userId: string, failed: string[]): Promise<void> {
   const sessions = await readRows<{ id: string }>(db.from("sim_sessions").select("id").eq("user_id", userId), "sim_sessions", failed);
@@ -350,17 +382,16 @@ export const CLEANUP_WARNING = "Account deleted, but some clean-up did not finis
  * blanked where other people's rows hang from it (a doubt others replied to
  * stays, with its words removed and a nameless "Deleted account" as writer).
  *
- * Kept, as the page says: payment records (a paid enquiry, without name or
- * phone), and every issued certificate, so it can still be checked (the
- * database refuses to delete a certificate: trigger block_certificate_delete).
- * Its contact details go; badges go.
+ * Kept: payment records (a paid enquiry, without name or phone), and an issued
+ * certificate only when the admin chose "Keep certificate" (asked every time:
+ * `certificates` in the answer says how many). Its contact details go; badges go.
  *
  * The old address stays on the profile until every clean-up step worked, so
  * a step that failed can be run again ("finish clean-up": the same call on an
  * account that is deleted but unfinished). Failed steps come back as
  * `warning`, never as a silent success.
  */
-export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: string | null }, targetId: string, typedName: string, opts: { requestId?: string | null; now?: Date } = {}): Promise<Outcome> {
+export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: string | null }, targetId: string, typedName: string, opts: { requestId?: string | null; now?: Date; keepCertificates?: boolean; /** Deletes one case paper file from storage (tests pass their own). */ deletePaperFile?: (key: string) => Promise<unknown> } = {}): Promise<Outcome> {
   const target = await loadTarget(db, targetId);
   // Finished earlier, but the roll number could not be cleared then: only that step runs again.
   if (rollNumberPending(target) && actor.role === "admin" && target!.id !== actor.id) {
@@ -374,6 +405,11 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
     const refused = checkRemoval("delete", actor, target, await activeSupers(db), typedName);
     if (refused) return { error: refused };
   } else if (!nameMatches(typedName, target!)) return { error: REFUSE.nameMismatch };
+  // An issued certificate: the admin chooses, before anything changes.
+  const certs: Res<{ id: string; pdf_storage_path?: string | null }[] | null> = await db.from("credentials").select("id").eq("user_id", targetId).eq("type", "certificate").eq("status", "issued");
+  if (certs.error && !tableMissing(certs.error)) return { error: "Could not check their certificates. Nothing was changed. Try again." };
+  const certCount = (certs.data ?? []).length;
+  if (certCount && opts.keepCertificates === undefined) return { error: REFUSE.certificateChoice, certificates: certCount };
   const at = (opts.now ?? new Date()).toISOString();
   const oldEmail = (target!.email ?? "").trim().toLowerCase();
   const failed: string[] = [];
@@ -407,17 +443,29 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
     failed.push("sign-in");
   }
 
-  // 3. Their rows (the plan above), assignment files, practice conversations.
+  // Batches whose OPD plan loses a person are worked out again by the planner.
+  const batches = (await readRows<{ cohort_id: string }>(db.from("cohort_members").select("cohort_id").eq("user_id", targetId), "cohort_members", failed)) ?? [];
+
+  // 3. Case paper files first (their rows hold the only address of the file), then their rows (the plan above), assignment files, practice conversations.
+  const papersGone = await deleteCasePapers(db, targetId, failed, opts.deletePaperFile);
   for (const p of DELETE_PLAN) {
+    if (p.table === "clinic_case_papers" && !papersGone) continue;
     const q = db.from(p.table);
     await step(p.blank ? q.update(p.blank).eq(p.col, targetId) : q.delete().eq(p.col, targetId), p.table, failed);
   }
   await deleteSubmissions(db, targetId, failed);
   await deleteSimSessions(db, targetId, failed);
+  for (const b of batches) {
+    // Best effort: an older database has no planner, and the plan is checked again every night anyway.
+    if (typeof db.rpc === "function") await Promise.resolve(db.rpc("clinic_opd_mark_dirty", { p_cohort: b.cohort_id, p_reason: "member" })).catch(() => undefined);
+  }
 
   // 4. Certificates stay checkable by their number (never deleted; the database refuses it),
   //    without contact details. Badges are not certificates: they go.
   await step(db.from("credentials").update({ recipient_email: null, recipient_phone: null }).eq("user_id", targetId), "credentials", failed);
+  // Not kept: the database never deletes a certificate, so it is withdrawn and its name goes. Its check page then finds nothing.
+  if (opts.keepCertificates === false)
+    await step(db.from("credentials").update({ status: "revoked", revoked_at: at, revoke_reason: DELETED_MARK, revoked_by: actor.id, student_name: DELETED_NAME, recipient_name: null, is_public: false }).eq("user_id", targetId).eq("type", "certificate"), "certificates", failed);
   await step(db.from("credentials").delete().eq("user_id", targetId).neq("type", "certificate"), "credentials (badges)", failed);
 
   // 5. Records kept by address.
@@ -432,7 +480,15 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
     await step(db.from("link_form_submissions").update({ name: null, email: null, phone: null, responses: {} }).eq("email", oldEmail), "link_form_submissions", failed);
     // Emails they sent us (full text), and the address on emails we sent them.
     await step(db.from("email_inbound").delete().eq("from_email", oldEmail), "email_inbound", failed);
-    await step(db.from("email_sends").update({ recipient: tombstoneEmail(targetId), name: null }).eq("recipient", oldEmail), "email_sends", failed);
+    // Waiting emails are never sent; sent ones keep only that an email went out (the day's count), without the address or the words.
+    await step(db.from("email_sends").delete().eq("recipient", oldEmail).eq("status", "pending"), "email_sends (waiting)", failed);
+    await step(db.from("email_sends").update({ recipient: tombstoneEmail(targetId), name: null, body_text: null }).eq("recipient", oldEmail), "email_sends", failed);
+    await step(db.from("email_sends").update({ html: null }).eq("recipient", tombstoneEmail(targetId)), "email_sends (copies)", failed);
+    await step(db.from("certificate_email_queue").delete().eq("recipient", oldEmail), "certificate_email_queue", failed);
+    await step(db.from("enquiries").delete().eq("email", oldEmail), "enquiries", failed);
+    await step(db.from("contacts").delete().eq("email", oldEmail), "contacts", failed);
+    await step(db.from("clinic_opd_round_invites").delete().eq("email", oldEmail), "clinic_opd_round_invites by email", failed);
+    await step(db.from("master_login_events").delete().eq("email", oldEmail), "master_login_events by email", failed);
     await clearRateKeys(db, oldEmail, failed);
   }
   // Their own deletion requests are answered, and the stored address and reason go with the rest.
@@ -485,6 +541,8 @@ export type RemovalPerson = {
   removedAt: string | null;
   /** The word to type to delete. */
   confirmWord: string;
+  /** Issued certificates that still check as real: deleting asks whether to keep them. */
+  certificates: number;
   isYou: boolean;
   /** Deleted, but its clean-up did not finish: only Delete (to finish) applies, never Restore. */
   unfinished?: boolean;
@@ -502,6 +560,7 @@ export type RemovalRequest = {
   /** The account is already gone (deleted another way). */
   accountGone: boolean;
   confirmWord: string;
+  certificates: number;
 };
 
 export type RemovalData = {
@@ -524,13 +583,16 @@ export async function loadRemovalData(db: RemovalDb, me: { id: string }): Promis
   const byId = new Map(rows.map((p) => [String(p.id), p]));
 
   const people: RemovalPerson[] = [];
+  const cr: Res<Row[] | null> = await allRows<Row>(() => db.from("credentials").select("id, user_id").eq("type", "certificate").eq("status", "issued").order("id"));
+  const certs = new Map<string, number>();
+  for (const c of cr.data ?? []) if (c.user_id) certs.set(String(c.user_id), (certs.get(String(c.user_id)) ?? 0) + 1);
   let supers = 0;
   for (const p of rows) {
     const state: Removal = removalOf(p as Target);
     if (state === "deleted") {
       // Listed only while its clean-up is unfinished, so Delete account can be run again to finish it.
       if (cleanupUnfinished(p as Target)) {
-        people.push({ id: String(p.id), name: `${DELETED_NAME} (clean-up not finished)`, email: null, role: "student", rollNumber: (p.roll_number as string | null) ?? null, state: "removed", note: "Run Delete account again to finish.", removedAt: (p.deleted_at as string | null) ?? null, confirmWord: DELETED_NAME, isYou: false, unfinished: true });
+        people.push({ id: String(p.id), name: `${DELETED_NAME} (clean-up not finished)`, email: null, role: "student", rollNumber: (p.roll_number as string | null) ?? null, state: "removed", note: "Run Delete account again to finish.", removedAt: (p.deleted_at as string | null) ?? null, confirmWord: DELETED_NAME, certificates: 0, isYou: false, unfinished: true });
       }
       continue;
     }
@@ -547,6 +609,7 @@ export async function loadRemovalData(db: RemovalDb, me: { id: string }): Promis
       note: state === "removed" ? removalNote(p.block_reason as string | null) : null,
       removedAt: state === "removed" ? ((p.removed_at as string | null) ?? null) : null,
       confirmWord: confirmWord(p as Target),
+      certificates: certs.get(String(p.id)) ?? 0,
       isYou: String(p.id) === me.id,
     });
   }
@@ -568,8 +631,10 @@ export async function loadRemovalData(db: RemovalDb, me: { id: string }): Promis
       handledAt: (r.handled_at as string | null) ?? null,
       accountGone: gone,
       confirmWord: gone ? "" : confirmWord(p as Target),
+      certificates: certs.get(String(r.user_id)) ?? 0,
     };
-  });
+  // A deleted person is never listed again, not even as a finished request.
+  }).filter((r) => !r.accountGone);
   return { people, requests, requestsReady, activeSupers: supers };
 }
 

@@ -1,3 +1,4 @@
+import { adminSight } from "@/lib/people/sight";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, FileUp, Keyboard, UserPlus } from "lucide-react";
@@ -31,7 +32,8 @@ export default async function AddStudentsPage({ searchParams }: { searchParams: 
   const sp = await searchParams;
   const way = sp.way === "file" ? "file" : "type";
   const { data: cohorts } = await createAdminClient().from("cohorts").select("id, name, status").order("created_at", { ascending: true });
-  const opts = (cohorts ?? []).filter((c) => !isTestCohort(c)).map((c) => ({ id: c.id as string, name: c.name as string }));
+  const sight = await adminSight();
+  const opts = (cohorts ?? []).filter((c) => !isTestCohort(c) && !sight.hiddenCohorts.has(c.id as string)).map((c) => ({ id: c.id as string, name: c.name as string }));
 
   const tab = (id: "type" | "file", label: string, Icon: typeof Keyboard) => (
     <Link

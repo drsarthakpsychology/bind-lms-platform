@@ -32,7 +32,8 @@ export function lectureOnlyAllowed(pathname: string): boolean {
   if (pathname === "/doubts" || pathname.startsWith("/doubts/")) return true;
   if (pathname === "/journey") return true;
   if (pathname === "/notifications" || pathname.startsWith("/notifications/")) return true;
-  if (pathname === "/achievements") return true;
+  // The list and one certificate (/achievements/<id>).
+  if (pathname === "/achievements" || pathname.startsWith("/achievements/")) return true;
   // The Me tab (new design): account, help, journey and certificates links.
   if (pathname === "/me") return true;
   return false;

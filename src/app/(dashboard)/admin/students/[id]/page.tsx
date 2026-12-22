@@ -97,7 +97,7 @@ export default async function StudentProfilePage({ params, searchParams }: { par
   const canWrite = isSuperAdmin(me);
   const admin = createAdminClient();
 
-  const [{ rows }, person] = await Promise.all([loadRoster(), loadPersonAccess(id)]);
+  const [{ everyone: rows }, person] = await Promise.all([loadRoster(), loadPersonAccess(id)]);
   if (!person) notFound();
   const r = rows.find((x) => x.id === id);
   const p = person.profile;

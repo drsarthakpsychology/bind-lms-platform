@@ -182,6 +182,12 @@ export function failedFrom(v: unknown): { items: FailedEmail[]; canWrite: boolea
 
 export const useFailedEmails = () => useQuery({ queryKey: k("failed-emails"), queryFn: async () => failedFrom(await get("/admin/emails/failed")) });
 
+/* ------------------------------------------------------ batches I see */
+
+export type Batch = { id: string; name: string; ended: boolean; seen: boolean };
+export const batchesFrom = (v: unknown): Batch[] => arr(obj(v).batches).map((x) => ({ id: str(obj(x).id), name: str(obj(x).name, "Batch"), ended: bool(obj(x).ended), seen: bool(obj(x).seen) })).filter((b) => b.id);
+export const useBatchesISee = () => useQuery({ queryKey: k("batches-i-see"), queryFn: async () => batchesFrom(await get("/admin/batches")) });
+
 /* ------------------------------------------------------ waiting emails */
 
 export type BouncedAddress = { userId: string; name: string; email: string; why: "bounced" | "spam" };
@@ -264,6 +270,7 @@ export const liveCalls = {
   setRole: (id: string, role: RoleTarget, confirmSelf = false) => api.post<{ id: string; role: RoleTarget }>(`/admin/admins/${enc(id)}/role`, { role, confirmSelf }),
   clearFailed: async (ids: string[] | null) => num(obj(await api.post<unknown>("/admin/emails/failed/clear", { ids })).cleared),
   retryFailed: async (ids: string[] | null) => obj(await api.post<unknown>("/admin/emails/failed/retry", { ids })),
+  setBatchSeen: (id: string, seen: boolean) => api.post<{ id: string; seen: boolean }>("/admin/batches", { id, seen }),
   sendWaiting: async () => {
     const r = obj(await api.post<unknown>("/admin/emails/waiting", {}, { timeoutMs: SLOW_JOB_TIMEOUT_MS }));
     return { sent: num(r.sent), failed: num(r.failed), left: num(r.left) };

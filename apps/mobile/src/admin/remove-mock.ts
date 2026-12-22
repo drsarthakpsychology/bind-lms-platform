@@ -9,12 +9,12 @@ import type { RemovalPerson, RemovalRequest } from "./remove";
 type State = { people: RemovalPerson[]; requests: RemovalRequest[] };
 const fresh = (): State => ({
   people: [
-    { id: "me", name: "Owner", email: "admin@example.com", role: "admin", rollNumber: null, state: "active", note: null, removedAt: null, confirmWord: "Owner", isYou: true },
-    { id: "s1", name: "Aanya Sharma", email: "aanya@example.com", role: "student", rollNumber: "VIBHA-000001", state: "active", note: null, removedAt: null, confirmWord: "Aanya Sharma", isYou: false },
-    { id: "s2", name: "Rohan Mehta", email: "rohan@example.com", role: "student", rollNumber: "VIBHA-000002", state: "removed", note: "Left the course", removedAt: "2026-11-20T06:00:00Z", confirmWord: "Rohan Mehta", isYou: false },
-    { id: "v1", name: "Kiran Rao", email: "kiran@example.com", role: "view_admin", rollNumber: null, state: "active", note: null, removedAt: null, confirmWord: "Kiran Rao", isYou: false },
+    { id: "me", name: "Owner", email: "admin@example.com", role: "admin", rollNumber: null, state: "active", note: null, removedAt: null, confirmWord: "Owner", certificates: 0, isYou: true },
+    { id: "s1", name: "Aanya Sharma", email: "aanya@example.com", role: "student", rollNumber: "VIBHA-000001", state: "active", note: null, removedAt: null, confirmWord: "Aanya Sharma", certificates: 0, isYou: false },
+    { id: "s2", name: "Rohan Mehta", email: "rohan@example.com", role: "student", rollNumber: "VIBHA-000002", state: "removed", note: "Left the course", removedAt: "2026-11-20T06:00:00Z", confirmWord: "Rohan Mehta", certificates: 1, isYou: false },
+    { id: "v1", name: "Kiran Rao", email: "kiran@example.com", role: "view_admin", rollNumber: null, state: "active", note: null, removedAt: null, confirmWord: "Kiran Rao", certificates: 0, isYou: false },
   ],
-  requests: [{ id: "r1", userId: "s1", name: "Aanya Sharma", email: "aanya@example.com", reason: "I finished and no longer need the account.", status: "open", createdAt: "2026-11-21T06:00:00Z", handledAt: null, accountGone: false, confirmWord: "Aanya Sharma" }],
+  requests: [{ id: "r1", userId: "s1", name: "Aanya Sharma", email: "aanya@example.com", reason: "I finished and no longer need the account.", status: "open", createdAt: "2026-11-21T06:00:00Z", handledAt: null, accountGone: false, confirmWord: "Aanya Sharma", certificates: 0 }],
 });
 let s = fresh();
 export const removeMock = { reset: () => void (s = fresh()), state: () => s };

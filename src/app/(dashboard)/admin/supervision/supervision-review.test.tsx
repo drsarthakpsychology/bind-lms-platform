@@ -17,7 +17,7 @@ describe("SupervisionReview", () => {
     render(
       <SupervisionReview
         v2
-        entries={[{ id: "e1", studentEmail: "a@b.c", activity: "Case review", hours: 1, date: "2026-11-20", signoffStatus: "requested" }]}
+        entries={[{ id: "e1", studentName: "Asha Rao", activity: "Case review", hours: 1, date: "2026-11-20", signoffStatus: "requested" }]}
       />,
     );
     await act(async () => {

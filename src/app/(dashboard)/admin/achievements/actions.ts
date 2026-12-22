@@ -1,7 +1,7 @@
 "use server";
 
-import { loadHiddenIds } from "@/lib/people/hidden-ids";
 
+import { adminSight } from "@/lib/people/sight";
 import { revalidatePath } from "next/cache";
 import { istToday } from "@/lib/practice/streaks";
 import { requireSuperAdmin, requireAdmin } from "@/lib/auth/guards";
@@ -165,7 +165,7 @@ export async function listCredentials(opts: { status?: string; type?: string; se
   const { data, count, error } = await q.order("created_at", { ascending: false }).range((page - 1) * size, page * size - 1);
   if (error) return { rows: [], total: 0 };
   // Test and robot accounts are never in the registry.
-  const hidden = await loadHiddenIds().catch(() => new Set<string>());
+  const hidden = (await adminSight()).hiddenPeople;
   const rows = (data ?? []).filter((c) => !hidden.has(c.user_id as string)).map((c) => {
     const a = Array.isArray(c.achievements) ? c.achievements[0] : c.achievements;
     return {

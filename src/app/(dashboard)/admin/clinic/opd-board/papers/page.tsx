@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { CohortSwitcher } from "@/components/admin/cohort-switcher";
 import { COHORT_COOKIE, pickCohort } from "@/lib/admin/cohort-cookie";
 import { isSuperAdmin, requireAdmin } from "@/lib/auth/guards";
-import { cohortList } from "@/lib/clinic/data";
+import { seenCohorts } from "@/lib/clinic/data";
 import { clinicDb } from "@/lib/clinic/db";
 import { localDate } from "@/lib/clinic/time";
 import { AdminPage, Empty, LoadError, Notice } from "../../../_v2/kit";
@@ -58,8 +58,8 @@ export default async function OpdPapersPage({ searchParams }: { searchParams: Pr
   }
   const data = res.data;
   const filters = { cohort: data.cohortId, show, from, to };
-  const all = await cohortList(clinicDb()).catch(() => []);
-  // Ended batches go to the picker's hidden group; only a completed one is view only here, as before.
+  const all = await seenCohorts(clinicDb(), data.cohortId).catch(() => []);
+  // Only a completed batch is view only here.
   const cohorts = all.map((c) => ({ id: c.id, name: c.name, completed: Boolean(c.completed) || Boolean(c.ended) }));
   const completed = Boolean(all.find((c) => c.id === data.cohortId)?.completed);
   const write = data.canReview && !completed;
