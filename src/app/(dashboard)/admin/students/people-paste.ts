@@ -61,3 +61,15 @@ export function pasteCount(text: string): number {
   const { emails, names } = splitPeople(text);
   return emails.length + names.length;
 }
+
+/** Emails pasted more than once (case-insensitive), so the review can say "duplicate". */
+export function pasteDuplicates(text: string): string[] {
+  const counts = new Map<string, number>();
+  for (const piece of text.split(/[\n\r;,]+/)) {
+    for (const e of piece.match(EMAIL) ?? []) {
+      const v = e.toLowerCase();
+      counts.set(v, (counts.get(v) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()].filter(([, n]) => n > 1).map(([e]) => e);
+}

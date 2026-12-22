@@ -6,7 +6,7 @@ import { requireSuperAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
 import { deriveName, generateCredential, sendCredentialEmails, sendResendEmail } from "@/lib/auth/roster";
 import { parseEmails } from "@/lib/cohorts/rules";
-import { matchNames, splitPeople, type NameMatch } from "../students/people-paste";
+import { matchNames, pasteDuplicates, splitPeople, type NameMatch } from "../students/people-paste";
 import { isTestCohort } from "@/lib/test-mode/rules";
 import { allRows } from "@/lib/db/all-rows";
 import { markOpdDirty } from "@/lib/clinic/engine/guard";
@@ -207,6 +207,84 @@ export async function addPeopleFromPaste(
   }
   const res = await addPeopleToCohort(cohortId, all.join("\n"), opts);
   return { ...res, unmatched };
+}
+
+/* ------------------------------------ two-stage paste: review, then confirm */
+
+export type ReviewOutcome = "new" | "existing" | "already" | "duplicate";
+
+export type ReviewRow = { email: string; outcome: ReviewOutcome };
+
+/**
+ * PREVIEW step for the paste path (reads only, writes nothing). Splits the
+ * paste, matches names to existing students, and says what Confirm will do per
+ * resolved email: make a new account, add an existing student to the cohort,
+ * skip someone already in the cohort, or collapse a repeated entry. Also says
+ * how many login links would go out, so the review can show the email count.
+ */
+export async function previewPeopleFromPaste(
+  cohortId: string,
+  text: string,
+  opts: { sendEmail: boolean },
+): Promise<{ error: string | null; rows: ReviewRow[]; unmatched: NameMatch[]; emailCount: number }> {
+  if (!(await requireSuperAdmin())) return { error: "Not authorized.", rows: [], unmatched: [], emailCount: 0 };
+
+  const admin = createAdminClient();
+  const { data: cohort } = await admin.from("cohorts").select("id").eq("id", cohortId).maybeSingle();
+  if (!cohort) return { error: "That cohort doesn't exist.", rows: [], unmatched: [], emailCount: 0 };
+
+  const { emails, names } = splitPeople(text);
+  let matched: NameMatch[] = [];
+  if (names.length) {
+    const { data } = await allRows(() => admin.from("profiles").select("name, email").eq("role", "student").order("id"));
+    matched = matchNames(names, (data ?? []).map((p) => ({ name: (p.name as string | null) ?? null, email: (p.email as string | null) ?? null })));
+  }
+  const unmatched = matched.filter((m) => !m.email);
+  const resolved = [...emails, ...matched.filter((m) => m.email).map((m) => m.email!)];
+  if (!resolved.length) {
+    return { error: unmatched.length ? "No one matched. Paste their email instead." : "Paste at least one name or email.", rows: [], unmatched, emailCount: 0 };
+  }
+  if (resolved.length > 300) return { error: "Add up to 300 at a time.", rows: [], unmatched, emailCount: 0 };
+
+  // One row per email. An email pasted more than once (or a name that lands on
+  // an email already in the paste) is shown once, marked "duplicate".
+  const dup = new Set(pasteDuplicates(text));
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const e of resolved) {
+    if (seen.has(e)) {
+      dup.add(e);
+      continue;
+    }
+    seen.add(e);
+    unique.push(e);
+  }
+
+  const { data: existing } = await admin.from("profiles").select("id, email").in("email", unique);
+  const idByEmail = new Map((existing ?? []).map((p) => [String(p.email).toLowerCase(), p.id as string]));
+  const { data: current } = await admin.from("cohort_members").select("user_id").eq("cohort_id", cohortId);
+  const inCohort = new Set((current ?? []).map((m) => m.user_id as string));
+
+  const rows: ReviewRow[] = unique.map((email) => {
+    if (dup.has(email)) return { email, outcome: "duplicate" };
+    const id = idByEmail.get(email);
+    if (!id) return { email, outcome: "new" };
+    return { email, outcome: inCohort.has(id) ? "already" : "existing" };
+  });
+
+  // How many login links would go out: every new account, plus every existing
+  // person here who hasn't finished setup. "duplicate" rows still send once.
+  let emailCount = 0;
+  if (opts.sendEmail) {
+    const { data: invites } = await admin.from("credential_invites").select("email, setup_completed_at").in("email", unique);
+    const done = new Set((invites ?? []).filter((i) => i.setup_completed_at).map((i) => String(i.email)));
+    emailCount = rows.filter((r) => {
+      const id = idByEmail.get(r.email);
+      return id ? !done.has(r.email) : true; // a new account is always emailed
+    }).length;
+  }
+
+  return { error: null, rows, unmatched, emailCount };
 }
 
 /** Email a fresh login link to one person. */

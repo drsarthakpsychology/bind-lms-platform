@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const params = { value: new URLSearchParams() };
 const add = vi.fn(async () => ({ error: null, rows: [{ email: "a@b.co", outcome: "created", mailed: true }], invalid: [], unmatched: [{ name: "Nobody Here", email: null, reason: "not-found" }] }));
+const preview = vi.fn(async () => ({ error: null, rows: [{ email: "a@b.co", outcome: "new" }], unmatched: [{ name: "Nobody Here", email: null, reason: "not-found" }], emailCount: 1 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn(), replace: vi.fn(), push: vi.fn() }),
   usePathname: () => "/admin/students",
@@ -13,6 +14,7 @@ vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock("@/app/(dashboard)/admin/cohorts/actions", () => ({
   addPeopleFromPaste: (...a: unknown[]) => add(...(a as [])),
   createCohort: vi.fn(),
+  previewPeopleFromPaste: (...a: unknown[]) => preview(...(a as [])),
   reopenDetails: vi.fn(),
   removeFromCohort: vi.fn(),
   sendLoginLink: vi.fn(),
@@ -32,7 +34,12 @@ const cohorts = [
 ];
 
 describe("AddPeoplePanel", () => {
-  it("opens from anywhere with the page's cohort preselected, and adds names or emails", async () => {
+  beforeEach(() => {
+    add.mockClear();
+    preview.mockClear();
+  });
+
+  it("opens from anywhere with the page's cohort preselected, reviews several people, then adds on confirm", async () => {
     render(<AddPeoplePanel cohorts={cohorts} canWrite />);
     expect(screen.queryByRole("dialog")).toBeNull();
     act(() => openAddPeople("c1"));
@@ -40,9 +47,24 @@ describe("AddPeoplePanel", () => {
     expect(screen.getByLabelText("Cohort")).toHaveValue("c1");
     expect(screen.getByLabelText("Send login email now")).toBeChecked();
     fireEvent.change(screen.getByLabelText("Names or emails"), { target: { value: "a@b.co\nNobody Here" } });
-    fireEvent.click(screen.getByRole("button", { name: "Add 2 people" }));
+    fireEvent.click(screen.getByRole("button", { name: "Review 2 people" }));
+    await waitFor(() => expect(preview).toHaveBeenCalledWith("c1", "a@b.co\nNobody Here", { sendEmail: true }));
+    // The review lists the resolved email before anything is written.
+    expect(await screen.findByText("New account")).toBeInTheDocument();
+    expect(add).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Add 1 person" }));
     await waitFor(() => expect(add).toHaveBeenCalledWith("c1", "a@b.co\nNobody Here", { sendEmail: true, scope: "full" }));
     expect(await screen.findByText(/no one on VIBHA has this name/)).toBeInTheDocument();
+  });
+
+  it("adds a single person straight away, no review step", async () => {
+    render(<AddPeoplePanel cohorts={cohorts} canWrite />);
+    act(() => openAddPeople("c1"));
+    await screen.findByRole("dialog", { name: /Add people/ });
+    fireEvent.change(screen.getByLabelText("Names or emails"), { target: { value: "a@b.co" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add 1 person" }));
+    await waitFor(() => expect(add).toHaveBeenCalledWith("c1", "a@b.co", { sendEmail: true, scope: "full" }));
+    expect(preview).not.toHaveBeenCalled();
   });
 
   it("opens from the palette link (?add=people)", async () => {

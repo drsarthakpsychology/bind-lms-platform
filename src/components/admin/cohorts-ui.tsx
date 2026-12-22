@@ -7,10 +7,11 @@ import { toast } from "sonner";
 import { SavedMark, SaveError, SAVE_FAILED } from "@/components/ds/save";
 import { heldLectures, type HeldLecture } from "@/lib/cohorts/held";
 import { HeldLectureList } from "./held-lectures";
-import { Check, Loader2, Mail, Minus, Plus, Settings2, UserMinus, X } from "lucide-react";
+import { AlertTriangle, Check, Loader2, Mail, Minus, Plus, Settings2, UserMinus, X } from "lucide-react";
 import {
   addPeopleFromPaste,
   createCohort,
+  previewPeopleFromPaste,
   reopenDetails,
   removeFromCohort,
   restoreToCohort,
@@ -23,6 +24,7 @@ import {
   updateCohort,
   type AddRow,
   type RemovedMembership,
+  type ReviewRow,
 } from "@/app/(dashboard)/admin/cohorts/actions";
 import { pasteCount } from "@/app/(dashboard)/admin/students/people-paste";
 import type { NameMatch } from "@/app/(dashboard)/admin/students/people-paste";
@@ -94,6 +96,14 @@ const OUTCOME: Record<AddRow["outcome"], string> = {
   failed: "Not added",
 };
 
+/** What each row means in the review step (before anything is written). */
+const REVIEW_OUTCOME: Record<ReviewRow["outcome"], string> = {
+  new: "New account",
+  existing: "Existing student",
+  already: "Already in this cohort",
+  duplicate: "Duplicate",
+};
+
 /**
  * THE add-people form (Students → Add, the cohort page, and the Add people
  * panel reachable from anywhere). Paste names or emails → pick a cohort →
@@ -123,86 +133,173 @@ export function AddPeopleForm({
   const [rows, setRows] = React.useState<AddRow[] | null>(null);
   const [invalid, setInvalid] = React.useState<string[]>([]);
   const [unmatched, setUnmatched] = React.useState<NameMatch[]>([]);
+  const [review, setReview] = React.useState<{ rows: ReviewRow[]; unmatched: NameMatch[]; emailCount: number } | null>(null);
   const count = pasteCount(text);
+  const cohortName = cohorts.find((c) => c.id === cohortId)?.name ?? "the cohort";
 
   if (!cohorts.length) return <p className="text-sm text-muted-foreground">Create a cohort first.</p>;
 
+  /** The one write path: run the add and show what happened. */
+  const finish = (r: { error: string | null; rows: AddRow[]; invalid: string[]; unmatched: NameMatch[] }) => {
+    setUnmatched(r.unmatched);
+    if (r.error) {
+      setRows(r.unmatched.length ? [] : null);
+      return void toast.error(r.error);
+    }
+    setRows(r.rows);
+    setInvalid(r.invalid);
+    setReview(null);
+    const ok = r.rows.filter((x) => x.outcome !== "failed").length;
+    toast.success(`${ok} ${ok === 1 ? "person" : "people"} in ${cohorts.find((c) => c.id === cohortId)?.name ?? "the cohort"}`);
+    setText("");
+    router.refresh();
+  };
+
+  const runAdd = async () => {
+    const r = await addPeopleFromPaste(cohortId, text, { sendEmail: mail, scope });
+    finish(r);
+  };
+
+  /** One person goes straight through. Two or more review first, then confirm. */
+  const submit = () =>
+    start(async () => {
+      if (count <= 1) {
+        await runAdd();
+        return;
+      }
+      const p = await previewPeopleFromPaste(cohortId, text, { sendEmail: mail });
+      if (p.error) return void toast.error(p.error);
+      setRows(null);
+      setInvalid([]);
+      setReview({ rows: p.rows, unmatched: p.unmatched, emailCount: p.emailCount });
+    });
+
+  const toAdd = review ? review.rows.filter((r) => r.outcome === "new" || r.outcome === "existing").length : 0;
+
+  const unmatchedBlock = (list: NameMatch[]) =>
+    list.length ? (
+      <div className="mt-2 text-caption">
+        <p className="font-semibold text-destructive">Not added. Paste their email instead:</p>
+        <ul className="mt-1 list-disc pl-5">
+          {list.map((u) => (
+            <li key={u.name}>
+              {u.name} <span className="text-muted-foreground">({u.reason === "more-than-one" ? "more than one person has this name" : "no one on VIBHA has this name"})</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) : null;
+
   return (
     <div className="space-y-4">
-      <form
-        className="space-y-3"
-        onSubmit={(e) => {
-          e.preventDefault();
-          start(async () => {
-            const r = await addPeopleFromPaste(cohortId, text, { sendEmail: mail, scope });
-            setUnmatched(r.unmatched);
-            if (r.error) {
-              setRows(r.unmatched.length ? [] : null);
-              return void toast.error(r.error);
-            }
-            setRows(r.rows);
-            setInvalid(r.invalid);
-            const ok = r.rows.filter((x) => x.outcome !== "failed").length;
-            toast.success(`${ok} ${ok === 1 ? "person" : "people"} in ${cohorts.find((c) => c.id === cohortId)?.name ?? "the cohort"}`);
-            setText("");
-            router.refresh();
-          });
-        }}
-      >
-        <div className="space-y-1.5">
-          <Label htmlFor={`${idPrefix}-emails`}>Names or emails</Label>
-          <Textarea
-            id={`${idPrefix}-emails`}
-            rows={4}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={"priya@gmail.com\nAarav Mehta\nneha@outlook.com"}
-            className="font-mono text-sm"
-          />
-          <p className="text-caption text-muted-foreground">One per line or comma-separated. New people need an email; names find people already on VIBHA.</p>
-        </div>
-        {!defaultCohortId || pickCohort ? (
-          <div className="space-y-1.5">
-            <Label htmlFor={`${idPrefix}-cohort`}>Cohort</Label>
-            <select id={`${idPrefix}-cohort`} className={field} value={cohortId} onChange={(e) => setCohortId(e.target.value)}>
-              {cohorts.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+      {review ? (
+        <div className="space-y-3">
+          <div className="rounded-2xl border-2 border-foreground bg-card p-3">
+            <p className="text-sm font-bold">Check before anything is added</p>
+            <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+              <li>
+                Cohort: <span className="font-semibold text-foreground">{cohortName}</span>
+              </li>
+              <li>
+                Access: <span className="font-semibold text-foreground">{scope === "full" ? "Full platform" : "Lectures only"}</span>
+              </li>
+              <li>
+                Login emails: <span className="font-semibold text-foreground">{mail ? `${review.emailCount} ${review.emailCount === 1 ? "link" : "links"}` : "off"}</span>
+              </li>
+            </ul>
           </div>
-        ) : null}
-        <fieldset className="space-y-1.5">
-          <legend className="text-sm font-semibold">Access for new accounts</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {(
-              [
-                ["lectures_only", "Lectures only"],
-                ["full", "Full platform"],
-              ] as const
-            ).map(([v, l]) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => setScope(v)}
-                aria-pressed={scope === v}
-                className={cn("h-10 rounded-md border-2 border-foreground text-sm font-semibold pointer-coarse:h-11", scope === v ? "bg-foreground text-background" : "bg-card")}
-              >
-                {l}
-              </button>
+
+          <ul className="max-h-72 space-y-1 overflow-y-auto text-sm">
+            {review.rows.map((r) => (
+              <li key={r.email} className="flex flex-wrap items-center gap-x-2 border-b border-foreground/10 py-1.5 last:border-0">
+                {r.outcome === "new" ? (
+                  <Plus className="size-4 text-link" aria-hidden />
+                ) : r.outcome === "duplicate" ? (
+                  <AlertTriangle className="size-4 text-muted-foreground" aria-hidden />
+                ) : (
+                  <Check className={cn("size-4", r.outcome === "already" ? "text-muted-foreground" : "text-link")} aria-hidden />
+                )}
+                <span className="min-w-0 flex-1 truncate font-medium">{r.email}</span>
+                <span className="text-caption text-muted-foreground">{REVIEW_OUTCOME[r.outcome]}</span>
+              </li>
             ))}
+          </ul>
+
+          {unmatchedBlock(review.unmatched)}
+
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" onClick={() => start(async () => runAdd())} disabled={pending || !toAdd}>
+              {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Plus aria-hidden />}
+              Add {toAdd} {toAdd === 1 ? "person" : "people"}
+            </Button>
+            <Button type="button" variant="outline" onClick={() => setReview(null)} disabled={pending}>
+              Edit list
+            </Button>
           </div>
-        </fieldset>
-        <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
-          <input type="checkbox" className="size-5 accent-[#1d44d8]" checked={mail} onChange={(e) => setMail(e.target.checked)} />
-          Send login email now
-        </label>
-        <Button type="submit" disabled={pending || !count}>
-          {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Plus aria-hidden />}
-          {pending ? "Adding…" : count ? `Add ${count} ${count === 1 ? "person" : "people"}` : "Add people"}
-        </Button>
-      </form>
+        </div>
+      ) : (
+        <form
+          className="space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit();
+          }}
+        >
+          <div className="space-y-1.5">
+            <Label htmlFor={`${idPrefix}-emails`}>Names or emails</Label>
+            <Textarea
+              id={`${idPrefix}-emails`}
+              rows={4}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={"priya@gmail.com\nAarav Mehta\nneha@outlook.com"}
+              className="font-mono text-sm"
+            />
+            <p className="text-caption text-muted-foreground">One per line or comma-separated. New people need an email; names find people already on VIBHA.</p>
+          </div>
+          {!defaultCohortId || pickCohort ? (
+            <div className="space-y-1.5">
+              <Label htmlFor={`${idPrefix}-cohort`}>Cohort</Label>
+              <select id={`${idPrefix}-cohort`} className={field} value={cohortId} onChange={(e) => setCohortId(e.target.value)}>
+                {cohorts.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
+          <fieldset className="space-y-1.5">
+            <legend className="text-sm font-semibold">Access for new accounts</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  ["lectures_only", "Lectures only"],
+                  ["full", "Full platform"],
+                ] as const
+              ).map(([v, l]) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => setScope(v)}
+                  aria-pressed={scope === v}
+                  className={cn("h-10 rounded-md border-2 border-foreground text-sm font-semibold pointer-coarse:h-11", scope === v ? "bg-foreground text-background" : "bg-card")}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+            <input type="checkbox" className="size-5 accent-[#1d44d8]" checked={mail} onChange={(e) => setMail(e.target.checked)} />
+            Send login email now
+          </label>
+          <Button type="submit" disabled={pending || !count}>
+            {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Plus aria-hidden />}
+            {pending ? "Checking…" : count === 1 ? "Add 1 person" : count ? `Review ${count} people` : "Add people"}
+          </Button>
+        </form>
+      )}
 
       {rows ? (
         <div className="rounded-2xl border-2 border-foreground bg-card p-3" role="status">
@@ -221,18 +318,7 @@ export function AddPeopleForm({
             ))}
           </ul>
           {invalid.length ? <p className="mt-2 text-caption text-destructive">Skipped (not emails): {invalid.join(", ")}</p> : null}
-          {unmatched.length ? (
-            <div className="mt-2 text-caption">
-              <p className="font-semibold text-destructive">Not added. Paste their email instead:</p>
-              <ul className="mt-1 list-disc pl-5">
-                {unmatched.map((u) => (
-                  <li key={u.name}>
-                    {u.name} <span className="text-muted-foreground">({u.reason === "more-than-one" ? "more than one person has this name" : "no one on VIBHA has this name"})</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
+          {unmatchedBlock(unmatched)}
         </div>
       ) : null}
     </div>
