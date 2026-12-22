@@ -16,6 +16,7 @@ import { router } from "expo-router";
 import { OpdScreen } from "@/clinic/screens/opd";
 import { PrefPart } from "@/clinic/screens/pref-part";
 import { SchedulePart } from "@/clinic/screens/schedule-part";
+import { LOCK_MS } from "@/ds/press-lock";
 import { render } from "./utils";
 
 const wf = (fn: () => void) => waitFor(fn, { timeout: 8000 });
@@ -568,6 +569,14 @@ describe("OPD rounds: admin", () => {
     // First who changes on the first days; nothing is given yet.
     await wf(() => expect(screen.getByTestId("pv-regive-soon")).toBeTruthy());
     expect(sent()).toEqual([{ ...body, check: true }]);
+    // A double tap must not confirm by accident (press-lock.ts): wait it out, as a person who reads the list does.
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("pv-regive-go"));
+    });
+    expect(sent()).toHaveLength(1);
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, LOCK_MS + 50));
+    });
     await act(async () => {
       fireEvent.press(screen.getByTestId("pv-regive-go"));
     });

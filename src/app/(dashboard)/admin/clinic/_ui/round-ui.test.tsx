@@ -320,7 +320,7 @@ describe("OPD schedule screens", () => {
 
   it("Give days again sends the date to keep up to (today first) and the one team rule", async () => {
     const soon = [{ date: "2026-12-24", batch: "morning" as const, people: [{ userId: "u1", name: "Asha", phone: "98250 12345", state: "new" as const }, { userId: "u2", name: "Dev", phone: null, state: "off" as const }] }];
-    const live = vi.fn(async (_id: string, b: { check?: boolean }) => ({ ok: true as const, data: { ...preview(), regive: b.check ? { changed: true, notified: 0, soon, short: [] } : { changed: true, notified: 3 } } }));
+    const live = vi.fn(async (_id: string, b: object) => ({ ok: true as const, data: { ...preview(), regive: "check" in b ? { changed: true, notified: 0, soon, short: [] } : { changed: true, notified: 3 } } }));
     const today = localDate(Date.now());
     const until = addDays(today, 5);
     const p = { ...preview(), status: "published" as const, days: [{ date: addDays(today, 30), weekday: 1, batch: "morning" as const, seats: 4, used: 3, teams: ["Team Cortex"], guests: [] }] };
