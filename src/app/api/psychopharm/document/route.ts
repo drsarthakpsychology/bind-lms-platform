@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireSession } from "@/lib/auth/guards";
+import { isSuperAdmin, requireSession } from "@/lib/auth/guards";
 import { requireStudentApi } from "@/lib/auth/api-guard";
 import { createClient } from "@/lib/supabase/server";
 import type { MedicationDocument } from "@/lib/psychopharm/document";
@@ -52,6 +52,7 @@ export async function PUT(req: Request) {
   const supabase = await createClient();
   const profile = await requireSession();
   if (!profile) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!isSuperAdmin(profile)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const user = profile;
 
   const body = (await req.json().catch(() => ({}))) as {
