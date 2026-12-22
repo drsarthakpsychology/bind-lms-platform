@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ClinicAttendanceRow, ClinicLiveAttendance } from "@/lib/clinic/types";
@@ -55,11 +55,22 @@ describe("attendance tools", () => {
     fireEvent.click(screen.getAllByRole("checkbox", { name: "Pick Asha" })[0]!);
     fireEvent.click(screen.getAllByRole("checkbox", { name: "Pick Dev" })[0]!);
     const bar = screen.getByRole("region", { name: "Mark the students picked" });
+    fireEvent.click(screen.getByRole("button", { name: "More ways to mark" }));
     fireEvent.change(bar.querySelector("input[type=time]")!, { target: { value: "08:50" } });
     fireEvent.click(screen.getByRole("checkbox", { name: "Count as on time" }));
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Check in" })));
     expect(tools.bulk).toHaveBeenCalledWith("s", { userIds: ["1", "2"], action: "in", at: clinicMoment("2026-11-16", "08:50"), onTime: true });
     expect(await screen.findByText("Done for 2.")).toBeTruthy();
+  });
+
+  it("Mark present in one press for the students picked; Undo removes only what it added", async () => {
+    const { tools } = setup();
+    fireEvent.click(screen.getAllByRole("checkbox", { name: "Pick Asha" })[0]!);
+    const bar = within(screen.getByRole("region", { name: "Mark the students picked" }));
+    // The rare ways stay behind the three dots.
+    expect(bar.queryByRole("button", { name: "Check in" })).toBeNull();
+    await act(async () => fireEvent.click(bar.getByRole("button", { name: "Mark present" })));
+    expect(tools.bulk).toHaveBeenCalledWith("s", { userIds: ["1"], action: "present" });
   });
 
   it("before the database step: no Start, no on time choices, a plain line", () => {

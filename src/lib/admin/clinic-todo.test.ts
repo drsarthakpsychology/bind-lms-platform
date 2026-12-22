@@ -17,7 +17,7 @@ describe("clinic lines on the admin Home", () => {
     const { first, rest } = clinicTodo([cohort({ pendingLeave: 3, notStarted: 1, logsDue: 7, notChosen: 12 })], 4);
     expect(first.map((a) => [a.label, a.count, a.href])).toEqual([["Start today's session", 1, `/admin/clinic?cohort=${C1}`]]);
     expect(rest.map((a) => [a.label, a.count, a.href])).toEqual([
-      ["Decide leave requests", 3, `/admin/clinic/leave?cohort=${C1}`],
+      ["Requests to answer", 3, `/admin/clinic/requests?cohort=${C1}`],
       ["Answer doubts", 4, "/admin/doubts?view=open"],
       ["Case counts due", 7, `/admin/clinic/trackers?cohort=${C1}&show=logs`],
       ["OPD days not chosen", 12, `/admin/clinic/schedule?cohort=${C1}`],
@@ -28,7 +28,7 @@ describe("clinic lines on the admin Home", () => {
     const { first, rest } = clinicTodo([cohort({ pendingLeave: 1, notStarted: 2 }), cohort({ id: C2, name: "Cohort 2", pendingLeave: 2 })], 0);
     expect(first[0]!.label).toBe("Start today's sessions, Cohort 1");
     const labels = rest.map((a) => a.label);
-    expect(labels).toEqual(["Decide leave requests, Cohort 1", "Decide leave requests, Cohort 2"]);
+    expect(labels).toEqual(["Requests to answer, Cohort 1", "Requests to answer, Cohort 2"]);
     expect(new Set(labels).size).toBe(labels.length);
   });
 
@@ -44,6 +44,6 @@ describe("clinic lines on the admin Home", () => {
       { label: "Reply to emails", count: 5, detail: "", href: "/admin/emails?folder=inbox", urgent: true, icon: "mail" },
     ] as AdminTodoItem[];
     const out = mergeTodo(base, clinicTodo([cohort({ pendingLeave: 3, notStarted: 1, logsDue: 2 })], 0));
-    expect(out.map((a) => a.label)).toEqual(["Start today's session", "Student concerns", "Fix logins", "Decide leave requests", "Case counts due", "Reply to emails"]);
+    expect(out.map((a) => a.label)).toEqual(["Start today's session", "Student concerns", "Fix logins", "Requests to answer", "Case counts due", "Reply to emails"]);
   });
 });

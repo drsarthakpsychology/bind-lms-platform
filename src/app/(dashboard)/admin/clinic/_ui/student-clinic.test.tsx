@@ -33,7 +33,7 @@ describe("StudentClinic (the Clinic tab of a student's page)", () => {
     render(<StudentClinic d={d} />);
     expect(screen.getByText("80%")).toBeTruthy();
     expect(screen.getByText("2 leaves left of 5, 1 waiting")).toBeTruthy();
-    expect(screen.getByText("4 of 22, 2 cases added")).toBeTruthy();
+    expect(screen.getByText("4 of 20 + 2 extra")).toBeTruthy();
     expect(screen.getByText("Cases not sent")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Change leaves" }).getAttribute("href")).toBe("/admin/clinic/allowances?cohort=c1&student=u1");
   });
@@ -58,6 +58,6 @@ describe("StudentClinic (the Clinic tab of a student's page)", () => {
     expect(csv).toContain(`Name,"'=Asha, Rao"`);
     expect(csv).toContain("Attendance %,80");
     expect(csv).toContain("2026-12-06,Morning,3 cases,3");
-    expect(csv).toContain("2026-12-13,Morning,Count due,");
+    expect(csv).toContain("2026-12-13,Morning,Cases not sent,");
   });
 });
