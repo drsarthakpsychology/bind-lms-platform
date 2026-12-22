@@ -142,6 +142,7 @@ export const CASES_F: CaseFile[] = [
       { id: "c5", doc: "lab", ok: true, text: "Normal hearing", why: "Rules out a hearing problem, a look-alike on the list." },
       { id: "c6", doc: "fam", ok: false, text: "Her mother was shy as a child", why: "A possible family trait; not a criterion." },
       { id: "c7", doc: "int", ok: false, text: "Draws a happy family", why: "This does not point to one diagnosis over another." },
+      { id: "c9", doc: "opd", ok: false, text: "First words at 12 months", why: "Normal development; it does not decide between the options." },
     ],
     chain: [
       { doc: "Mother and video", finding: "Fluent, playful speech at home", meaning: "Language and social skills are intact." },
@@ -303,6 +304,7 @@ export const CASES_F: CaseFile[] = [
       { id: "c5", doc: "lab", ok: true, text: "Thyroid normal", why: "Rules out an underactive thyroid, a look-alike on the list." },
       { id: "c6", doc: "fam", ok: false, text: "Her brother is quicker", why: "Not a criterion." },
       { id: "c7", doc: "int", ok: false, text: "Likes drawing and is cheerful", why: "Strengths to build on, not criteria." },
+      { id: "c9", doc: "rx", ok: false, text: "Takes a brain tonic syrup", why: "A treatment tried before; it says nothing about the diagnosis." },
     ],
     chain: [
       { doc: "Developmental history", finding: "Delayed milestones, possible birth asphyxia", meaning: "Onset in the developmental period." },
@@ -385,6 +387,7 @@ export const CASES_F: CaseFile[] = [
       { id: "c5", doc: "lab", ok: true, text: "Ultrasound normal", why: "Rules out a gut disorder, a look-alike on the list." },
       { id: "c6", doc: "rx", ok: false, text: "Antacid and probiotics", why: "This tells you nothing about which diagnosis fits." },
       { id: "c7", doc: "school", ok: false, text: "Missed 20 days", why: "Impairment, not a criterion." },
+      { id: "c9", doc: "school", ok: false, text: "Fine by lunch when he comes", why: "Seen in several kinds of school worry, so it does not decide." },
     ],
     chain: [
       { doc: "Emergency card", finding: "He saw his mother's scooter fall", meaning: "The trigger." },

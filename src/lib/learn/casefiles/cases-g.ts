@@ -138,6 +138,7 @@ export const CASES_G: CaseFile[] = [
       { id: "c5", doc: "lab", ok: false, text: "Mild atrophy on CT", why: "A common finding that does not separate the options." },
       { id: "c6", doc: "int", ok: false, text: "Not frightened by the children", why: "Common, but not diagnostic." },
       { id: "c7", doc: "lab", ok: true, text: "Urine normal", why: "Rules out delirium from a urine infection, a look-alike on the list." },
+      { id: "c9", doc: "nurse", ok: false, text: "Masked face and mild rigidity", why: "Also seen with other causes of parkinsonism, so weak on its own." },
     ],
     chain: [
       { doc: "Daughter", finding: "Fluctuation, years of dream enactment, tremor and shuffling", meaning: "Core features of Lewy body disease." },
@@ -380,6 +381,7 @@ export const CASES_G: CaseFile[] = [
       { id: "c5", doc: "lab", ok: false, text: "Mild anaemia", why: "Worth treating; not diagnostic." },
       { id: "c6", doc: "old", ok: false, text: "The most careful clerk", why: "A personality trait, not a criterion." },
       { id: "c7", doc: "cog", ok: true, text: "Normal cognitive screen", why: "Rules out dementia, a look-alike on the list." },
+      { id: "c9", doc: "society", ok: false, text: "Neighbours report cockroaches", why: "A health risk to act on, but not a sign of one diagnosis." },
     ],
     chain: [
       { doc: "Home visit", finding: "Unusable rooms, distress at discarding", meaning: "Core hoarding features." },

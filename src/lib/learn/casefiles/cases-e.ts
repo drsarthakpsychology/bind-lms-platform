@@ -223,6 +223,7 @@ export const CASES_E: CaseFile[] = [
       { id: "c5", doc: "nurse", ok: true, text: "BMI 22.4", why: "Rules out anorexia, a look-alike on the list." },
       { id: "c6", doc: "lab", ok: false, text: "Thyroid normal", why: "This does not point to one diagnosis over another." },
       { id: "c7", doc: "scale", ok: false, text: "Moderate restriction items", why: "Restriction is common between binges; it does not decide." },
+      { id: "c9", doc: "fam", ok: false, text: "Food disappears from the hostel kitchen", why: "Hearsay that could be anyone; her own account and the signs carry the case." },
     ],
     chain: [
       { doc: "Interview", finding: "Binges with loss of control, vomiting, laxatives, shape-driven worth", meaning: "Core bulimia nervosa." },
