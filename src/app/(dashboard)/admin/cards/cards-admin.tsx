@@ -40,7 +40,7 @@ const SOURCE_LABELS: Record<CardRow["source"], string> = {
 };
 
 /** Faculty review of the auto-drafted Rounds cards. */
-export function CardsAdmin({ cards, v2 = false }: { cards: CardRow[]; v2?: boolean }) {
+export function CardsAdmin({ cards, v2 = false, canWrite = true }: { cards: CardRow[]; v2?: boolean; /** False for a View Admin: the queue is read-only. */ canWrite?: boolean }) {
   const [rows, setRows] = React.useState<CardRow[]>(cards);
   const [busy, setBusy] = React.useState(false);
   const [editing, setEditing] = React.useState<string | null>(null);
@@ -170,25 +170,28 @@ export function CardsAdmin({ cards, v2 = false }: { cards: CardRow[]; v2?: boole
 
   if (v2) {
     const tone: Record<CardRow["status"], Tone> = { draft: "warn", in_review: "info", published: "ok", archived: "quiet" };
-    const addForm = addOpen ? (
-      <CardFields
-        title="New card"
-        front={newFront}
-        back={newBack}
-        onFront={setNewFront}
-        onBack={setNewBack}
-        busy={busy}
-        saveLabel={busy ? "Adding" : "Save card"}
-        onSave={() => void createCard(newFront, newBack)}
-        onCancel={() => setAddOpen(false)}
-      />
-    ) : (
-      <button type="button" onClick={() => setAddOpen(true)} className={`${btn.primary} self-start`}>
-        <Plus aria-hidden /> Add a card
-      </button>
-    );
+    const addForm = canWrite ? (
+      addOpen ? (
+        <CardFields
+          title="New card"
+          front={newFront}
+          back={newBack}
+          onFront={setNewFront}
+          onBack={setNewBack}
+          busy={busy}
+          saveLabel={busy ? "Adding" : "Save card"}
+          onSave={() => void createCard(newFront, newBack)}
+          onCancel={() => setAddOpen(false)}
+        />
+      ) : (
+        <button type="button" onClick={() => setAddOpen(true)} className={`${btn.primary} self-start`}>
+          <Plus aria-hidden /> Add a card
+        </button>
+      )
+    ) : null;
     return (
       <div className="flex min-w-0 flex-col gap-4">
+        {!canWrite ? <p className="type-small text-muted-foreground">You have view-only access. Ask a Super Admin to change cards.</p> : null}
         {addForm}
         {rows.length === 0 ? (
           <Empty>No study cards yet. Cards drafted from lesson transcripts land here for you to check.</Empty>
@@ -219,35 +222,37 @@ export function CardsAdmin({ cards, v2 = false }: { cards: CardRow[]; v2?: boole
                       <p className="type-body font-semibold [overflow-wrap:anywhere]">{row.front}</p>
                       <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{row.back}</p>
                     </div>
-                    <div className="flex min-w-0 flex-wrap items-center gap-2 pt-1">
-                      {row.status !== "published" ? (
-                        <button type="button" onClick={() => void act(row.id, { approved: true })} disabled={busy} className={btn.ink}>
-                          <Check aria-hidden /> Approve
+                    {canWrite ? (
+                      <div className="flex min-w-0 flex-wrap items-center gap-2 pt-1">
+                        {row.status !== "published" ? (
+                          <button type="button" onClick={() => void act(row.id, { approved: true })} disabled={busy} className={btn.ink}>
+                            <Check aria-hidden /> Approve
+                          </button>
+                        ) : null}
+                        {row.status !== "archived" ? (
+                          <button type="button" onClick={() => void act(row.id, { status: "archived" })} disabled={busy} className={btn.quiet}>
+                            Reject
+                          </button>
+                        ) : null}
+                        <button type="button" onClick={() => startEdit(row)} disabled={busy} className={btn.quiet}>
+                          Edit
                         </button>
-                      ) : null}
-                      {row.status !== "archived" ? (
-                        <button type="button" onClick={() => void act(row.id, { status: "archived" })} disabled={busy} className={btn.quiet}>
-                          Reject
+                        <button type="button" onClick={() => void createCard(row.front, row.back)} disabled={busy} className={btn.ghost}>
+                          Duplicate
                         </button>
-                      ) : null}
-                      <button type="button" onClick={() => startEdit(row)} disabled={busy} className={btn.quiet}>
-                        Edit
-                      </button>
-                      <button type="button" onClick={() => void createCard(row.front, row.back)} disabled={busy} className={btn.ghost}>
-                        Duplicate
-                      </button>
-                      <span className="ml-auto flex items-center gap-1">
-                        <button type="button" onClick={() => void moveCard(row.id, "up")} disabled={busy || i === 0} aria-label={`Move up: ${row.front}`} className={cn(btn.ghost, "w-11 px-0 lg:w-9")}>
-                          <ChevronUp aria-hidden />
-                        </button>
-                        <button type="button" onClick={() => void moveCard(row.id, "down")} disabled={busy || i === rows.length - 1} aria-label={`Move down: ${row.front}`} className={cn(btn.ghost, "w-11 px-0 lg:w-9")}>
-                          <ChevronDown aria-hidden />
-                        </button>
-                        <button type="button" onClick={() => void remove(row.id)} disabled={busy} className={btn.danger}>
-                          Delete
-                        </button>
-                      </span>
-                    </div>
+                        <span className="ml-auto flex items-center gap-1">
+                          <button type="button" onClick={() => void moveCard(row.id, "up")} disabled={busy || i === 0} aria-label={`Move up: ${row.front}`} className={cn(btn.ghost, "w-11 px-0 lg:w-9")}>
+                            <ChevronUp aria-hidden />
+                          </button>
+                          <button type="button" onClick={() => void moveCard(row.id, "down")} disabled={busy || i === rows.length - 1} aria-label={`Move down: ${row.front}`} className={cn(btn.ghost, "w-11 px-0 lg:w-9")}>
+                            <ChevronDown aria-hidden />
+                          </button>
+                          <button type="button" onClick={() => void remove(row.id)} disabled={busy} className={btn.danger}>
+                            Delete
+                          </button>
+                        </span>
+                      </div>
+                    ) : null}
                   </>
                 )}
               </li>
@@ -264,6 +269,27 @@ export function CardsAdmin({ cards, v2 = false }: { cards: CardRow[]; v2?: boole
         <div className="rounded-md border-2 border-dashed border-border bg-card p-6 text-center text-small text-muted-foreground">
           No study cards yet. They appear here once the programme auto-drafts them from lesson transcripts.
         </div>
+        {!canWrite ? <p className="text-caption text-muted-foreground">You have view-only access. Ask a Super Admin to change cards.</p> : null}
+        {canWrite ? (
+          <AddCardButton
+            open={addOpen}
+            onOpenChange={setAddOpen}
+            busy={busy}
+            front={newFront}
+            back={newBack}
+            onFront={setNewFront}
+            onBack={setNewBack}
+            onSave={() => void createCard(newFront, newBack)}
+          />
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {!canWrite ? <p className="text-caption text-muted-foreground">You have view-only access. Ask a Super Admin to change cards.</p> : null}
+      {canWrite ? (
         <AddCardButton
           open={addOpen}
           onOpenChange={setAddOpen}
@@ -274,22 +300,7 @@ export function CardsAdmin({ cards, v2 = false }: { cards: CardRow[]; v2?: boole
           onBack={setNewBack}
           onSave={() => void createCard(newFront, newBack)}
         />
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-3">
-      <AddCardButton
-        open={addOpen}
-        onOpenChange={setAddOpen}
-        busy={busy}
-        front={newFront}
-        back={newBack}
-        onFront={setNewFront}
-        onBack={setNewBack}
-        onSave={() => void createCard(newFront, newBack)}
-      />
+      ) : null}
       {rows.map((row) => (
         <div key={row.id} className={cn("rounded-md border-2 border-border bg-card p-4 hard-shadow-sm", row.status === "archived" && "opacity-60")}>
           {editing === row.id ? (
@@ -323,35 +334,37 @@ export function CardsAdmin({ cards, v2 = false }: { cards: CardRow[]; v2?: boole
               </div>
               <p className="mt-2 text-small font-medium">{row.front}</p>
               <p className="mt-1 text-small text-muted-foreground">{row.back}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <span className="inline-flex items-center gap-0.5 rounded-md border-2 border-border bg-background px-1" aria-label="Reorder">
-                  <button type="button" onClick={() => void moveCard(row.id, "up")} disabled={busy} aria-label="Move up" className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-40">
-                    <ChevronUp className="size-4" aria-hidden />
+              {canWrite ? (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <span className="inline-flex items-center gap-0.5 rounded-md border-2 border-border bg-background px-1" aria-label="Reorder">
+                    <button type="button" onClick={() => void moveCard(row.id, "up")} disabled={busy} aria-label="Move up" className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-40">
+                      <ChevronUp className="size-4" aria-hidden />
+                    </button>
+                    <button type="button" onClick={() => void moveCard(row.id, "down")} disabled={busy} aria-label="Move down" className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-40">
+                      <ChevronDown className="size-4" aria-hidden />
+                    </button>
+                  </span>
+                  {row.status !== "published" ? (
+                    <button type="button" onClick={() => void act(row.id, { approved: true })} disabled={busy} className="rounded-md border-2 border-status-success-fg/40 bg-status-success-bg px-3 py-1 text-caption font-semibold text-status-success-fg">
+                      Approve &amp; publish
+                    </button>
+                  ) : null}
+                  {row.status !== "archived" ? (
+                    <button type="button" onClick={() => void act(row.id, { status: "archived" })} disabled={busy} className="rounded-md border-2 border-border bg-background px-3 py-1 text-caption font-semibold text-muted-foreground">
+                      Reject
+                    </button>
+                  ) : null}
+                  <button type="button" onClick={() => void createCard(row.front, row.back)} disabled={busy} className="rounded-md border-2 border-border bg-background px-3 py-1 text-caption font-semibold pointer-coarse:min-h-11">
+                    Duplicate
                   </button>
-                  <button type="button" onClick={() => void moveCard(row.id, "down")} disabled={busy} aria-label="Move down" className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-40">
-                    <ChevronDown className="size-4" aria-hidden />
+                  <button type="button" onClick={() => startEdit(row)} disabled={busy} className="rounded-md border-2 border-border bg-background px-3 py-1 text-caption font-semibold pointer-coarse:min-h-11">
+                    Edit
                   </button>
-                </span>
-                {row.status !== "published" ? (
-                  <button type="button" onClick={() => void act(row.id, { approved: true })} disabled={busy} className="rounded-md border-2 border-status-success-fg/40 bg-status-success-bg px-3 py-1 text-caption font-semibold text-status-success-fg">
-                    Approve &amp; publish
+                  <button type="button" onClick={() => void remove(row.id)} disabled={busy} className="ml-auto rounded-md border-2 border-destructive/40 bg-status-alert-bg px-3 py-1 text-caption font-semibold text-destructive">
+                    Delete
                   </button>
-                ) : null}
-                {row.status !== "archived" ? (
-                  <button type="button" onClick={() => void act(row.id, { status: "archived" })} disabled={busy} className="rounded-md border-2 border-border bg-background px-3 py-1 text-caption font-semibold text-muted-foreground">
-                    Reject
-                  </button>
-                ) : null}
-                <button type="button" onClick={() => void createCard(row.front, row.back)} disabled={busy} className="rounded-md border-2 border-border bg-background px-3 py-1 text-caption font-semibold pointer-coarse:min-h-11">
-                  Duplicate
-                </button>
-                <button type="button" onClick={() => startEdit(row)} disabled={busy} className="rounded-md border-2 border-border bg-background px-3 py-1 text-caption font-semibold pointer-coarse:min-h-11">
-                  Edit
-                </button>
-                <button type="button" onClick={() => void remove(row.id)} disabled={busy} className="ml-auto rounded-md border-2 border-destructive/40 bg-status-alert-bg px-3 py-1 text-caption font-semibold text-destructive">
-                  Delete
-                </button>
-              </div>
+                </div>
+              ) : null}
             </>
           )}
         </div>

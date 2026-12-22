@@ -36,6 +36,7 @@ export function CourseActions({
   const [isDeleting, startDelete] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [confirmVisibility, setConfirmVisibility] = useState<boolean | null>(null);
 
   function setPublished(next: boolean, undo = true) {
     pub.commit(
@@ -48,6 +49,13 @@ export function CourseActions({
         },
       },
     );
+  }
+
+  function confirmVisibilityChange() {
+    const next = confirmVisibility;
+    if (next === null) return;
+    setConfirmVisibility(null);
+    setPublished(next);
   }
 
   function handleDelete() {
@@ -74,7 +82,7 @@ export function CourseActions({
         </Link>
       ) : null}
 
-      <button type="button" className={pub.shown ? btn.quiet : btn.primary} onClick={() => setPublished(!pub.shown)} aria-busy={pub.busy || undefined}>
+      <button type="button" className={pub.shown ? btn.quiet : btn.primary} onClick={() => setConfirmVisibility(!pub.shown)} aria-busy={pub.busy || undefined}>
         {pub.shown ? "Set to draft" : "Publish"}
       </button>
 
@@ -102,6 +110,27 @@ export function CourseActions({
           {pub.shown ? "Still published." : "Still a draft."} {pub.error}
         </p>
       ) : null}
+
+      <Dialog open={confirmVisibility !== null} onOpenChange={(o) => !o && setConfirmVisibility(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{confirmVisibility ? "Publish this course?" : "Set this course to draft?"}</DialogTitle>
+            <DialogDescription>
+              {confirmVisibility
+                ? "Students can see this course right away. You can set it to draft again later."
+                : "Students cannot see this course until you publish it again."}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <button type="button" className={btn.quiet} onClick={() => setConfirmVisibility(null)}>
+              Cancel
+            </button>
+            <button type="button" className={confirmVisibility ? btn.primary : btn.ink} onClick={confirmVisibilityChange}>
+              {confirmVisibility ? "Publish" : "Set to draft"}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={confirming} onOpenChange={(o) => !o && !isDeleting && setConfirming(false)}>
         <DialogContent className="sm:max-w-md">

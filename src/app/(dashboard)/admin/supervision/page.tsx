@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/guards";
+import { isSuperAdmin, requireAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
 import { loadSignOffRequests } from "@/lib/admin/signoffs";
 import { PageHeader } from "@/components/design-system/page-header";
@@ -38,6 +38,7 @@ export default async function AdminSupervisionPage() {
         <SupervisionReview
           v2
           entries={entries}
+          canWrite={isSuperAdmin(me)}
         />
       </AdminPage>
     );
@@ -53,6 +54,7 @@ export default async function AdminSupervisionPage() {
       <div className="mt-6">
         <SupervisionReview
           entries={entries}
+          canWrite={isSuperAdmin(me)}
         />
       </div>
     </div>

@@ -351,6 +351,59 @@ export async function loadMockHistory(userId: string, limit = 20): Promise<MockM
     .map((r) => ({ id: String(r.id), specId: String(r.spec_id), startedAt: String(r.started_at), submittedAt: str(r.submitted_at), score: r.score === null ? null : num(r.score), max: r.max_score === null ? null : num(r.max_score) }));
 }
 
+/** An in-progress mock, with its paper, original deadline and saved answers, for resuming after a refresh. */
+export type UnfinishedMock = { id: string; paper: Paper; deadline: string; answers: Record<string, number | null>; marked: string[] };
+
+/**
+ * The current in-progress mock for a pattern, if any: the latest attempt that
+ * is not submitted and still inside its time (plus the grace window). The
+ * deadline returned is the original one, so the remaining timer keeps running
+ * rather than starting again.
+ */
+export async function loadUnfinishedMock(userId: string, specId: string, now = new Date()): Promise<UnfinishedMock | null> {
+  const db = admin();
+  if (!db || !userId || !specId) return null;
+  const list = await rows(
+    db
+      .from("prep_mock_attempts")
+      .select("id, paper, deadline_at, answers, marked")
+      .eq("user_id", userId)
+      .eq("spec_id", specId)
+      .is("submitted_at", null)
+      .order("updated_at", { ascending: false })
+      .limit(1),
+  );
+  const r = list[0];
+  if (!r) return null;
+  const paper = r.paper as Paper | null;
+  if (!paper || !Array.isArray(paper.sections) || !paper.sections.some((s) => Array.isArray(s?.ids) && s.ids.length)) return null;
+  const deadline = str(r.deadline_at);
+  if (!deadline) return null;
+  // A mock whose time (plus the grace window) has run out is finished, not resumable.
+  if (Date.parse(deadline) <= now.getTime() - MOCK_GRACE_MS) return null;
+  const raw = r.answers as Record<string, unknown> | null;
+  const answers: Record<string, number | null> = {};
+  if (raw) for (const [k, v] of Object.entries(raw)) answers[k] = v === null ? null : typeof v === "number" ? v : null;
+  return {
+    id: String(r.id),
+    paper: { specId: String(r.spec_id), sections: paper.sections.map((s) => ({ title: s.title, ids: s.ids, wanted: s.wanted })) },
+    deadline,
+    answers,
+    marked: Array.isArray(r.marked) ? (r.marked as unknown[]).filter((x): x is string => typeof x === "string") : [],
+  };
+}
+
+/**
+ * Autosave an in-progress mock: replace the attempt's answers and marks. The
+ * whole map is set (never appended), so a retried save stores the same thing;
+ * the deadline is never touched, and a submitted attempt is never written again.
+ */
+export async function saveMockProgress(userId: string, attemptId: string, answers: Record<string, number | null>, marked: string[], now = new Date()): Promise<boolean> {
+  const db = admin();
+  if (!db || !userId || !attemptId) return false;
+  return safe(db.from("prep_mock_attempts").update({ answers, marked, updated_at: now.toISOString() }).eq("id", attemptId).eq("user_id", userId).is("submitted_at", null));
+}
+
 /* -------------------------------------------------------- interviews */
 
 export type InterviewItem = { id: string; answer: string; covered: string[]; flags: string[]; pct: number; feedback?: string | null };

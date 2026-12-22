@@ -38,7 +38,7 @@ const STATE_CHIP: Record<string, string> = {
  * (who has it, revoke per student or revoke the cohort), and an explicit
  * "grant every module to one student" override.
  */
-export function ModulesAdmin({ modules: fromServer, students, v2 = false }: { modules: ModuleRow[]; students: Array<{ id: string; email: string }>; v2?: boolean }) {
+export function ModulesAdmin({ modules: fromServer, students, v2 = false, canWrite = true }: { modules: ModuleRow[]; students: Array<{ id: string; email: string }>; v2?: boolean; /** False for a View Admin: publishing and access are read-only. */ canWrite?: boolean }) {
   const router = useRouter();
   // Publish, schedule, unpublish and every access change show on the row at once; a failed save puts it back and the line says why.
   const states = useRowPatches<ModulePatch>(fromServer);
@@ -160,6 +160,7 @@ export function ModulesAdmin({ modules: fromServer, students, v2 = false }: { mo
     return (
       <div className="flex min-w-0 flex-col gap-[var(--ds-6)]">
         {error ? <Notice tone="alert">{error}</Notice> : null}
+        {!canWrite ? <p className="type-small text-muted-foreground">You have view-only access. Ask a Super Admin to publish, schedule or change access.</p> : null}
 
         <div className="flex min-w-0 flex-col gap-3">
           <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
@@ -175,9 +176,11 @@ export function ModulesAdmin({ modules: fromServer, students, v2 = false }: { mo
               return (
                 <li key={m.id} className={cn("min-w-0", checked && "bg-[color-mix(in_oklab,var(--link)_6%,transparent)]")}>
                   <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 py-2">
-                    <label className="flex size-11 cursor-pointer items-center justify-center">
-                      <input type="checkbox" checked={checked} onChange={() => toggle(m.id)} className="size-4 accent-[var(--link)]" aria-label={`Select ${m.title}`} />
-                    </label>
+                    {canWrite ? (
+                      <label className="flex size-11 cursor-pointer items-center justify-center">
+                        <input type="checkbox" checked={checked} onChange={() => toggle(m.id)} className="size-4 accent-[var(--link)]" aria-label={`Select ${m.title}`} />
+                      </label>
+                    ) : null}
                     <div className="min-w-0 py-1">
                       <p className="type-body font-semibold [overflow-wrap:anywhere]">
                         <span className="mr-2 type-small font-medium text-muted-foreground type-num">{m.order}</span>
@@ -192,92 +195,100 @@ export function ModulesAdmin({ modules: fromServer, students, v2 = false }: { mo
                       </button>
                     </div>
                   </div>
-                  {isExpanded ? <AccessPanelV2 module={m} busy={busy} onRevokeStudent={revokeStudent} onRevokeCohort={() => revokeCohort(m.id)} /> : null}
+                  {isExpanded ? <AccessPanelV2 module={m} busy={busy} canWrite={canWrite} onRevokeStudent={revokeStudent} onRevokeCohort={() => revokeCohort(m.id)} /> : null}
                 </li>
               );
             })}
           </ul>
         </div>
 
-        {selected.size > 0 ? (
-          <section aria-label="Change the selected modules" className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-[3] -mx-4 flex min-w-0 flex-col gap-3 border-t border-[var(--ds-card-line)] bg-background px-4 py-3 md:bottom-0 md:mx-0 md:px-0">
-            <p className="type-small font-semibold type-num">{selected.size} selected</p>
-            <div className="flex min-w-0 flex-wrap gap-2">
-              <button type="button" onClick={() => bulk("publish")} disabled={busy} className={btn.ink}>Publish</button>
-              <button type="button" onClick={() => bulk("schedule")} disabled={busy} className={btn.quiet}>Schedule</button>
-              <button type="button" onClick={() => bulk("unpublish")} disabled={busy} className={btn.quiet}>Unpublish</button>
-              <button type="button" onClick={() => bulk("grant_cohort")} disabled={busy} className={btn.quiet}>Give the cohort access</button>
-              <button type="button" onClick={() => bulk("revoke_cohort")} disabled={busy} className={btn.danger}>Take cohort access away</button>
-            </div>
+        {canWrite ? (
+          selected.size > 0 ? (
+            <section aria-label="Change the selected modules" className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-[3] -mx-4 flex min-w-0 flex-col gap-3 border-t border-[var(--ds-card-line)] bg-background px-4 py-3 md:bottom-0 md:mx-0 md:px-0">
+              <p className="type-small font-semibold type-num">{selected.size} selected</p>
+              <div className="flex min-w-0 flex-wrap gap-2">
+                <button type="button" onClick={() => bulk("publish")} disabled={busy} className={btn.ink}>Publish</button>
+                <button type="button" onClick={() => bulk("schedule")} disabled={busy} className={btn.quiet}>Schedule</button>
+                <button type="button" onClick={() => bulk("unpublish")} disabled={busy} className={btn.quiet}>Unpublish</button>
+                <button type="button" onClick={() => bulk("grant_cohort")} disabled={busy} className={btn.quiet}>Give the cohort access</button>
+                <button type="button" onClick={() => bulk("revoke_cohort")} disabled={busy} className={btn.danger}>Take cohort access away</button>
+              </div>
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                {pick("grant-student", grantTargetId, setGrantTargetId, "Give one student the selected modules", busy)}
+                <button type="button" onClick={grantToStudent} disabled={busy || !grantTargetId} className={btn.quiet}>
+                  Give this student access
+                </button>
+              </div>
+            </section>
+          ) : (
+            <p className="type-small text-muted-foreground">Tick modules to publish, schedule or change who has them.</p>
+          )
+        ) : null}
+
+        {canWrite ? (
+          <section className="flex min-w-0 max-w-[65ch] flex-col gap-2">
+            <h2 className="type-h3">Give one student every module</h2>
+            <p className="type-small text-muted-foreground">For fee waivers or catching up. It adds the student to every module and leaves cohort access as it is.</p>
             <div className="flex min-w-0 flex-wrap items-center gap-2">
-              {pick("grant-student", grantTargetId, setGrantTargetId, "Give one student the selected modules", busy)}
-              <button type="button" onClick={grantToStudent} disabled={busy || !grantTargetId} className={btn.quiet}>
-                Give this student access
+              {pick("override-student", overrideTargetId, setOverrideTargetId, "Student to give every module")}
+              <button type="button" onClick={overrideAll} disabled={busy || !overrideTargetId} className={btn.quiet}>
+                <LockOpen aria-hidden /> Give every module
               </button>
             </div>
           </section>
-        ) : (
-          <p className="type-small text-muted-foreground">Tick modules to publish, schedule or change who has them.</p>
-        )}
-
-        <section className="flex min-w-0 max-w-[65ch] flex-col gap-2">
-          <h2 className="type-h3">Give one student every module</h2>
-          <p className="type-small text-muted-foreground">For fee waivers or catching up. It adds the student to every module and leaves cohort access as it is.</p>
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            {pick("override-student", overrideTargetId, setOverrideTargetId, "Student to give every module")}
-            <button type="button" onClick={overrideAll} disabled={busy || !overrideTargetId} className={btn.quiet}>
-              <LockOpen aria-hidden /> Give every module
-            </button>
-          </div>
-        </section>
+        ) : null}
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
+      {!canWrite ? <p className="text-caption text-muted-foreground">You have view-only access. Ask a Super Admin to publish, schedule or change access.</p> : null}
+
       {/* bulk action bar */}
-      <div className="rounded-lg border-2 border-border bg-card p-4">
-        <p className="text-caption text-muted-foreground">
-          {selected.size} selected · bulk:
-        </p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <BulkBtn onClick={() => bulk("publish")} label="Publish" busy={busy} />
-          <BulkBtn onClick={() => bulk("schedule")} label="Schedule" busy={busy} />
-          <BulkBtn onClick={() => bulk("unpublish")} label="Unpublish" busy={busy} />
-          <BulkBtn onClick={() => bulk("grant_cohort")} label="Grant to cohort" busy={busy} />
-          <BulkBtn onClick={() => bulk("revoke_cohort")} label="Revoke cohort access" busy={busy} />
-        </div>
+      {canWrite ? (
+        <div className="rounded-lg border-2 border-border bg-card p-4">
+          <p className="text-caption text-muted-foreground">
+            {selected.size} selected · bulk:
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <BulkBtn onClick={() => bulk("publish")} label="Publish" busy={busy} />
+            <BulkBtn onClick={() => bulk("schedule")} label="Schedule" busy={busy} />
+            <BulkBtn onClick={() => bulk("unpublish")} label="Unpublish" busy={busy} />
+            <BulkBtn onClick={() => bulk("grant_cohort")} label="Grant to cohort" busy={busy} />
+            <BulkBtn onClick={() => bulk("revoke_cohort")} label="Revoke cohort access" busy={busy} />
+          </div>
 
-        {/* grant to one student: select, not free-text email */}
-        <div className="mt-3 flex flex-wrap items-center gap-2 border-t-2 border-border pt-3">
-          <label className="text-caption text-muted-foreground" htmlFor="grant-student">
-            Grant one student the selected modules:
-          </label>
-          <select
-            id="grant-student"
-            value={grantTargetId}
-            onChange={(e) => setGrantTargetId(e.target.value)}
-            disabled={busy || selected.size === 0}
-            className="rounded-md border-2 border-border bg-background px-3 py-1.5 text-small focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
-          >
-            <option value="">Select a student…</option>
-            {students.map((s) => (
-              <option key={s.id} value={s.id}>{s.email}</option>
-            ))}
-          </select>
-          <button
-            type="button"
-            onClick={grantToStudent}
-            disabled={busy || selected.size === 0 || !grantTargetId}
-            className="rounded-md border-2 border-border bg-primary px-3 py-1.5 text-caption font-semibold text-primary-foreground hard-shadow-sm disabled:opacity-50"
-          >
-            Grant
-          </button>
-        </div>
+          {/* grant to one student: select, not free-text email */}
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t-2 border-border pt-3">
+            <label className="text-caption text-muted-foreground" htmlFor="grant-student">
+              Grant one student the selected modules:
+            </label>
+            <select
+              id="grant-student"
+              value={grantTargetId}
+              onChange={(e) => setGrantTargetId(e.target.value)}
+              disabled={busy || selected.size === 0}
+              className="rounded-md border-2 border-border bg-background px-3 py-1.5 text-small focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
+            >
+              <option value="">Select a student…</option>
+              {students.map((s) => (
+                <option key={s.id} value={s.id}>{s.email}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={grantToStudent}
+              disabled={busy || selected.size === 0 || !grantTargetId}
+              className="rounded-md border-2 border-border bg-primary px-3 py-1.5 text-caption font-semibold text-primary-foreground hard-shadow-sm disabled:opacity-50"
+            >
+              Grant
+            </button>
+          </div>
 
-        {error ? <p className="mt-2 text-small text-destructive" role="alert">{error}</p> : null}
-      </div>
+          {error ? <p className="mt-2 text-small text-destructive" role="alert">{error}</p> : null}
+        </div>
+      ) : null}
 
       {/* module list: selecting one expands its access list */}
       <div className="space-y-2">
@@ -287,14 +298,16 @@ export function ModulesAdmin({ modules: fromServer, students, v2 = false }: { mo
           return (
             <div key={m.id}>
               <div className={cn("flex items-center gap-3 rounded-md border-2 border-border bg-card px-4 py-3", checked && "border-primary")}>
-                <button
-                  type="button"
-                  onClick={() => toggle(m.id)}
-                  aria-pressed={checked}
-                  className={cn("flex size-5 shrink-0 items-center justify-center rounded border-2 border-border", checked && "bg-primary")}
-                >
-                  {checked ? <CheckSquare className="size-3.5 text-primary-foreground" aria-hidden /> : null}
-                </button>
+                {canWrite ? (
+                  <button
+                    type="button"
+                    onClick={() => toggle(m.id)}
+                    aria-pressed={checked}
+                    className={cn("flex size-5 shrink-0 items-center justify-center rounded border-2 border-border", checked && "bg-primary")}
+                  >
+                    {checked ? <CheckSquare className="size-3.5 text-primary-foreground" aria-hidden /> : null}
+                  </button>
+                ) : null}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-small font-medium">{m.title}</p>
                   <p className="text-caption text-muted-foreground">
@@ -319,6 +332,7 @@ export function ModulesAdmin({ modules: fromServer, students, v2 = false }: { mo
                 <AccessPanel
                   module={m}
                   busy={busy}
+                  canWrite={canWrite}
                   onRevokeStudent={revokeStudent}
                   onRevokeCohort={() => revokeCohort(m.id)}
                 />
@@ -329,34 +343,36 @@ export function ModulesAdmin({ modules: fromServer, students, v2 = false }: { mo
       </div>
 
       {/* explicit override: grant every module to one student */}
-      <div className="rounded-lg border-2 border-dashed border-border bg-card p-4">
-        <div className="flex items-center gap-2">
-          <LockOpen className="size-4 text-muted-foreground" aria-hidden />
-          <p className="text-caption font-medium">Override: grant every module to one student</p>
+      {canWrite ? (
+        <div className="rounded-lg border-2 border-dashed border-border bg-card p-4">
+          <div className="flex items-center gap-2">
+            <LockOpen className="size-4 text-muted-foreground" aria-hidden />
+            <p className="text-caption font-medium">Override: grant every module to one student</p>
+          </div>
+          <p className="mt-1 text-caption text-muted-foreground">
+            For fee waivers or catch-up only. Adds an individual grant to every module; it does not
+            touch cohort-wide access.
+          </p>
+          <select
+            value={overrideTargetId}
+            onChange={(e) => setOverrideTargetId(e.target.value)}
+            className="mt-2 w-full rounded-md border-2 border-border bg-background px-3 py-2 text-small focus:outline-none focus:ring-2 focus:ring-ring"
+          >
+            <option value="">Select a student…</option>
+            {students.map((s) => (
+              <option key={s.id} value={s.id}>{s.email}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={overrideAll}
+            disabled={busy || !overrideTargetId}
+            className="mt-2 rounded-md border-2 border-border bg-primary px-3 py-1.5 text-caption font-semibold text-primary-foreground hard-shadow-sm disabled:opacity-50"
+          >
+            Grant every module to this student
+          </button>
         </div>
-        <p className="mt-1 text-caption text-muted-foreground">
-          For fee waivers or catch-up only. Adds an individual grant to every module; it does not
-          touch cohort-wide access.
-        </p>
-        <select
-          value={overrideTargetId}
-          onChange={(e) => setOverrideTargetId(e.target.value)}
-          className="mt-2 w-full rounded-md border-2 border-border bg-background px-3 py-2 text-small focus:outline-none focus:ring-2 focus:ring-ring"
-        >
-          <option value="">Select a student…</option>
-          {students.map((s) => (
-            <option key={s.id} value={s.id}>{s.email}</option>
-          ))}
-        </select>
-        <button
-          type="button"
-          onClick={overrideAll}
-          disabled={busy || !overrideTargetId}
-          className="mt-2 rounded-md border-2 border-border bg-primary px-3 py-1.5 text-caption font-semibold text-primary-foreground hard-shadow-sm disabled:opacity-50"
-        >
-          Grant every module to this student
-        </button>
-      </div>
+      ) : null}
     </div>
   );
 }
@@ -364,11 +380,13 @@ export function ModulesAdmin({ modules: fromServer, students, v2 = false }: { mo
 function AccessPanel({
   module,
   busy,
+  canWrite,
   onRevokeStudent,
   onRevokeCohort,
 }: {
   module: ModuleRow;
   busy: boolean;
+  canWrite: boolean;
   onRevokeStudent: (studentId: string) => void;
   onRevokeCohort: () => void;
 }) {
@@ -384,7 +402,7 @@ function AccessPanel({
             {module.cohortGranted ? "Whole cohort has access" : "No cohort-wide access"}
           </span>
         </span>
-        {module.cohortGranted ? (
+        {canWrite && module.cohortGranted ? (
           <button
             type="button"
             onClick={onRevokeCohort}
@@ -407,14 +425,16 @@ function AccessPanel({
           {module.grantedStudents.map((s) => (
             <li key={s.id} className="flex items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-1.5">
               <span className="min-w-0 truncate text-small">{s.email}</span>
-              <button
-                type="button"
-                onClick={() => onRevokeStudent(s.id)}
-                disabled={busy}
-                className="flex shrink-0 items-center gap-1 rounded-md border border-border px-1.5 py-0.5 text-caption font-medium text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground disabled:opacity-50"
-              >
-                <UserX className="size-3" aria-hidden /> Revoke
-              </button>
+              {canWrite ? (
+                <button
+                  type="button"
+                  onClick={() => onRevokeStudent(s.id)}
+                  disabled={busy}
+                  className="flex shrink-0 items-center gap-1 rounded-md border border-border px-1.5 py-0.5 text-caption font-medium text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground disabled:opacity-50"
+                >
+                  <UserX className="size-3" aria-hidden /> Revoke
+                </button>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -437,7 +457,7 @@ function BulkBtn({ onClick, label, busy }: { onClick: () => void; label: string;
 }
 
 /** v2: who has one module, with a remove button per student. */
-function AccessPanelV2({ module, busy, onRevokeStudent, onRevokeCohort }: { module: ModuleRow; busy: boolean; onRevokeStudent: (studentId: string) => void; onRevokeCohort: () => void }) {
+function AccessPanelV2({ module, busy, canWrite, onRevokeStudent, onRevokeCohort }: { module: ModuleRow; busy: boolean; canWrite: boolean; onRevokeStudent: (studentId: string) => void; onRevokeCohort: () => void }) {
   return (
     <div className="ml-11 flex min-w-0 flex-col gap-2 pb-4">
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
@@ -445,7 +465,7 @@ function AccessPanelV2({ module, busy, onRevokeStudent, onRevokeCohort }: { modu
           <Users className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           {module.cohortGranted ? "The whole cohort has access" : "No cohort access"}
         </span>
-        {module.cohortGranted ? (
+        {canWrite && module.cohortGranted ? (
           <button type="button" onClick={onRevokeCohort} disabled={busy} className={btn.danger}>
             <UserX aria-hidden /> Take cohort access away
           </button>
@@ -458,9 +478,11 @@ function AccessPanelV2({ module, busy, onRevokeStudent, onRevokeCohort }: { modu
           {module.grantedStudents.map((s) => (
             <li key={s.id} className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1.5">
               <span className="min-w-0 type-small [overflow-wrap:anywhere]">{s.email}</span>
-              <button type="button" onClick={() => onRevokeStudent(s.id)} disabled={busy} className={btn.ghost} aria-label={`Remove ${s.email}`}>
-                <UserX aria-hidden /> Remove
-              </button>
+              {canWrite ? (
+                <button type="button" onClick={() => onRevokeStudent(s.id)} disabled={busy} className={btn.ghost} aria-label={`Remove ${s.email}`}>
+                  <UserX aria-hidden /> Remove
+                </button>
+              ) : null}
             </li>
           ))}
         </ul>

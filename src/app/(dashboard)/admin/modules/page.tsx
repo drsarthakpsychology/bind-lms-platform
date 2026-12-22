@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/guards";
+import { isSuperAdmin, requireAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
@@ -58,6 +58,7 @@ export default async function AdminModulesPage() {
             grantedStudents: grantedByModule.get(m.id) ?? [],
           }))}
           students={(students ?? []).map((s) => ({ id: s.id, email: s.email }))}
+          canWrite={isSuperAdmin(me)}
         />
       </AdminPage>
     );
@@ -81,6 +82,7 @@ export default async function AdminModulesPage() {
             grantedStudents: grantedByModule.get(m.id) ?? [],
           }))}
           students={(students ?? []).map((s) => ({ id: s.id, email: s.email }))}
+          canWrite={isSuperAdmin(me)}
         />
       </div>
     </div>

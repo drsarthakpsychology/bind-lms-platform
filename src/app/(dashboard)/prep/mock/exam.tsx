@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Check, Circle, Clock, Eraser, Flag, LayoutGrid, 
 import { CELL_LABEL, WARN_MS, cellState, clock, clockWords, step, type CellState } from "@/lib/prep/exam";
 import type { MockResultView } from "@/lib/prep/results";
 import { cn } from "@/lib/utils";
-import { startMock, submitMock, type MockPaperView } from "../actions";
+import { resumeMock, saveMockProgress, startMock, submitMock, type MockPaperView } from "../actions";
 import { KEYS_MOCK, KeysHint, Options, QuestionBody, useShortcuts } from "../question";
 import { btnInk, btnPlain, btnPrimary, card } from "../ui";
 import { MockResult } from "./result";
@@ -56,6 +56,7 @@ export function MockExam({ specId, title, intro, rules }: { specId: string; titl
   const [auto, setAuto] = React.useState(false);
   const [result, setResult] = React.useState<MockResultView | null>(null);
   const [paletteOpen, setPaletteOpen] = React.useState(false);
+  const [resume, setResume] = React.useState<MockPaperView | null>(null);
 
   const offset = React.useRef(0);
   const times = React.useRef<Record<string, number>>({});
@@ -112,6 +113,35 @@ export function MockExam({ specId, title, intro, rules }: { specId: string; titl
     return () => window.removeEventListener("beforeunload", warn);
   }, [phase]);
 
+  // Offer to resume an in-progress mock (the server knows the original deadline and the saved answers).
+  React.useEffect(() => {
+    let alive = true;
+    resumeMock(specId)
+      .then((r) => {
+        if (alive && r) setResume(r);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [specId]);
+
+  // Autosave answers as they are given, so a refresh keeps the work. Debounced:
+  // only the latest state is sent, a little after the student stops changing it.
+  React.useEffect(() => {
+    if (phase !== "exam" && phase !== "confirm") return;
+    if (!paper?.attemptId) return;
+    const attemptId = paper.attemptId;
+    const t = setTimeout(() => {
+      void saveMockProgress({
+        attemptId,
+        answers,
+        marked: Object.keys(marked).filter((k) => marked[k]),
+      }).catch(() => {});
+    }, 500);
+    return () => clearTimeout(t);
+  }, [answers, marked, paper, phase]);
+
   React.useEffect(() => {
     if (phase === "exam") heading.current?.focus({ preventScroll: true });
   }, [sec, pos, phase]);
@@ -145,6 +175,40 @@ export function MockExam({ specId, title, intro, rules }: { specId: string; titl
       setError("Couldn't start the mock. Check your connection and try again.");
       setPhase("intro");
     }
+  }
+
+  function resumePaper() {
+    if (!resume) return;
+    startHowTo("prep-mock");
+    setError(null);
+    offset.current = resume.serverNow - Date.now();
+    setNow(resume.serverNow);
+    setPaper(resume);
+    setAnswers(resume.answers ?? {});
+    const markedMap: Record<string, boolean> = {};
+    for (const m of resume.marked ?? []) markedMap[m] = true;
+    setMarked(markedMap);
+    // Land on the first unanswered question, or the first question when all are answered.
+    let sec = 0;
+    let pos = 0;
+    let found = false;
+    for (let s = 0; s < resume.sections.length && !found; s++) {
+      for (let p = 0; p < resume.sections[s].questions.length && !found; p++) {
+        if ((resume.answers ?? {})[resume.sections[s].questions[p].id] == null) {
+          sec = s;
+          pos = p;
+          found = true;
+        }
+      }
+    }
+    setSec(sec);
+    setPos(pos);
+    const target = resume.sections[sec]?.questions[pos];
+    if (target) {
+      setVisited({ [target.id]: true });
+      track(target.id);
+    }
+    setPhase("exam");
   }
 
   async function submit(isAuto: boolean) {
@@ -226,10 +290,24 @@ export function MockExam({ specId, title, intro, rules }: { specId: string; titl
             <TriangleAlert className="size-4 shrink-0" aria-hidden /> {error}
           </p>
         ) : null}
-        <button type="button" className={cn(btnPrimary, "w-full text-base")} disabled={phase === "starting"} onClick={() => void begin()}>
-          {phase === "starting" ? "Preparing your paper…" : "Start the mock"} <ArrowRight className="size-4" aria-hidden />
-        </button>
-        <p className="text-center text-caption text-muted-foreground">The timer starts when you press Start. It submits on its own when time is up.</p>
+        {resume && phase === "intro" ? (
+          <div className={cn(card, "space-y-3 hard-shadow-md")}>
+            <p className="text-sm text-muted-foreground">You have a mock in progress. Your answers are saved.</p>
+            <button type="button" className={cn(btnPrimary, "w-full text-base")} onClick={() => void resumePaper()}>
+              Resume <ArrowRight className="size-4" aria-hidden />
+            </button>
+            <button type="button" className={cn(btnPlain, "w-full text-base")} onClick={() => { setResume(null); void begin(); }}>
+              Start a new mock
+            </button>
+          </div>
+        ) : (
+          <>
+            <button type="button" className={cn(btnPrimary, "w-full text-base")} disabled={phase === "starting"} onClick={() => void begin()}>
+              {phase === "starting" ? "Preparing your paper…" : "Start the mock"} <ArrowRight className="size-4" aria-hidden />
+            </button>
+            <p className="text-center text-caption text-muted-foreground">The timer starts when you press Start. It submits on its own when time is up.</p>
+          </>
+        )}
       </div>
     );
   }

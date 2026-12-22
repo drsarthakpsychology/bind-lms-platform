@@ -1,4 +1,6 @@
 import "server-only";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 /**
  * "Database updates": which of the pending database steps the owner has not
@@ -8,8 +10,9 @@ import "server-only";
  * the caller). Nothing here writes.
  *
  * What a non Super Admin sees: the step's plain name, what it turns on, and
- * whether it is waiting. The file name is added for a Super Admin only. SQL
- * text, table and column names never leave this file.
+ * whether it is waiting. The file name, and the SQL to paste, are added for a
+ * Super Admin only. SQL text, table and column names never leave this file
+ * for anyone else.
  */
 
 export type StepState = "applied" | "waiting" | "unknown";
@@ -26,6 +29,10 @@ export type PendingStepView = {
   note?: string;
   /** The file in supabase/migrations_pending, for a Super Admin only. */
   file?: string;
+  /** The migration's SQL, read from the repo, for a Super Admin only. */
+  sql?: string;
+  /** Where the file is, shown to a Super Admin when the SQL could not be read here. */
+  sqlPath?: string;
 };
 
 export type PendingSteps = { checkedAt: string; steps: PendingStepView[]; waiting: number };
@@ -156,13 +163,34 @@ export function combine(states: StepState[]): StepState {
   return "applied";
 }
 
+/** The folder the owner's pending migrations live in, shown when the SQL cannot be read from the deploy. */
+const MIGRATIONS_DIR = "supabase/migrations_pending";
+
+/** The migration's SQL, read from the repo for a Super Admin only. Null when the file is not reachable (e.g. not in the deploy). */
+function readSql(file: string): string | null {
+  try {
+    return readFileSync(join(process.cwd(), MIGRATIONS_DIR, file), "utf8");
+  } catch {
+    return null;
+  }
+}
+
 export async function loadPendingSteps(db: ProbeDb, opts: { superAdmin: boolean; now?: number }): Promise<PendingSteps> {
   const steps = await Promise.all(
     STEPS.map(async (s): Promise<PendingStepView> => {
       const canCheck = s.probes.length > 0;
       const state = canCheck ? combine(await Promise.all(s.probes.map((p) => probeState(db, p)))) : "unknown";
       const note = !canCheck ? CANNOT_CHECK : state === "unknown" ? "The check did not answer just now. Try again in a minute." : undefined;
-      return { id: s.id, title: s.title, turnsOn: s.turnsOn, state, canCheck, ...(note ? { note } : {}), ...(opts.superAdmin ? { file: s.file } : {}) };
+      const sql = opts.superAdmin ? readSql(s.file) : null;
+      return {
+        id: s.id,
+        title: s.title,
+        turnsOn: s.turnsOn,
+        state,
+        canCheck,
+        ...(note ? { note } : {}),
+        ...(opts.superAdmin ? { file: s.file, ...(sql ? { sql } : { sqlPath: `${MIGRATIONS_DIR}/${s.file}` }) } : {}),
+      };
     }),
   );
   return { checkedAt: new Date(opts.now ?? Date.now()).toISOString(), steps, waiting: steps.filter((s) => s.state === "waiting").length };
