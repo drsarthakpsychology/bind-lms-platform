@@ -40,22 +40,6 @@ function answerAll(pick: (q: string) => string) {
   }
 }
 
-describe("the review of a checkpoint", () => {
-  it("names your answer and the right answer, wrong ones first, and keeps the pick's original place", () => {
-    const record = vi.fn(async (_tool: string, _answers: { item: string; correct: boolean | null; pick?: number | null }[]) => ({}));
-    setHistoryTransport({ load: async () => ({ owner: null, rows: [] }), record });
-    render(view());
-    fireEvent.click(screen.getByRole("button", { name: /Start/ }));
-    fireEvent.click(answerAll((q) => (q.startsWith("Bravo") ? "wrong" : "right")));
-    const items = screen.getAllByRole("listitem");
-    expect(items[0]).toHaveTextContent(/Bravo question\?Your answer: wrongRight answer: right/);
-    expect(items[1]).not.toHaveTextContent("Your answer");
-    const sent = Object.fromEntries(record.mock.calls.at(-1)![1].map((a) => [a.item, a.pick]));
-    expect(sent).toEqual({ [mcqKey(KEY, mcq[0])]: 0, [mcqKey(KEY, mcq[1])]: 1, [mcqKey(KEY, mcq[2])]: 0 });
-    setHistoryTransport({ load: async () => ({ owner: null, rows: [] }), record: async () => ({}) });
-  });
-});
-
 describe("checkpoint retake", () => {
   it("skips the question already right and scores the whole checkpoint", () => {
     noteAnswers("study-check", [{ item: mcqKey(KEY, mcq[0]), correct: true }], { server: false });
@@ -77,5 +61,21 @@ describe("checkpoint retake", () => {
     expect(getLearnState()?.study.tests[KEY]).toMatchObject({ best: 3, total: 3, tries: 2 });
     fireEvent.click(screen.getByRole("button", { name: /missed ones again/ }));
     expect(screen.getByText("Every question here is right now.")).toBeInTheDocument();
+  });
+});
+
+describe("the review of a checkpoint", () => {
+  it("names your answer and the right answer, wrong ones first, and keeps the pick's original place", () => {
+    const record = vi.fn(async (_tool: string, _answers: { item: string; correct: boolean | null; pick?: number | null }[]) => ({}));
+    setHistoryTransport({ load: async () => ({ owner: null, rows: [] }), record });
+    render(view());
+    fireEvent.click(screen.getByRole("button", { name: /Start/ }));
+    fireEvent.click(answerAll((q) => (q.startsWith("Bravo") ? "wrong" : "right")));
+    const items = screen.getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent(/Bravo question\?Your answer: wrongRight answer: right/);
+    expect(items[1]).not.toHaveTextContent("Your answer");
+    const sent = Object.fromEntries(record.mock.calls.at(-1)![1].map((a) => [a.item, a.pick]));
+    expect(sent).toEqual({ [mcqKey(KEY, mcq[0])]: 0, [mcqKey(KEY, mcq[1])]: 1, [mcqKey(KEY, mcq[2])]: 0 });
+    setHistoryTransport({ load: async () => ({ owner: null, rows: [] }), record: async () => ({}) });
   });
 });

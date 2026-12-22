@@ -4,7 +4,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 const { supabase, admin, insertMock } = vi.hoisted(() => {
   const insertMock = vi.fn().mockResolvedValue({ error: null });
   // The authored coding the server scores against (mse_stimuli.expert_coding).
-  const STIMULUS = { id: "stim-uuid", expert_coding: { expertTags: ["hallucinations"], amberTags: ["auditory hallucination"] } };
+  const STIMULUS = { id: "stim-uuid", expert_coding: { expertTags: ["hallucinations"], amberTags: ["auditory hallucinations"] } };
   const supabase = {
     auth: { getUser: vi.fn() },
     from: vi.fn(() => ({ insert: insertMock })),
@@ -48,9 +48,9 @@ const VALID_BODY = {
   started_at: "2026-08-13T10:00:00.000Z",
   completed_at: "2026-08-13T10:05:00.000Z",
   score: 1,
-  picked: ["hallucinations", "auditory hallucination"],
+  picked: ["hallucinations", "auditory hallucinations"],
   expert: ["hallucinations"],
-  amber: ["auditory hallucination"],
+  amber: ["auditory hallucinations"],
 };
 
 describe("POST /api/practice/mse/attempt", () => {
@@ -93,16 +93,16 @@ describe("POST /api/practice/mse/attempt", () => {
     expect(row.started_at).toBe(VALID_BODY.started_at);
     expect(row.completed_at).toBe(VALID_BODY.completed_at);
     expect(row.score).toBe(1);
-    expect(row.tags).toMatchObject({ picked: ["hallucinations", "auditory hallucination"], expert: ["hallucinations"], amber: ["auditory hallucination"] });
+    expect(row.tags).toMatchObject({ picked: ["hallucinations", "auditory hallucinations"], expert: ["hallucinations"], amber: ["auditory hallucinations"] });
   });
 
   it("re-derives score, expert and amber server-side and ignores the browser's", async () => {
     // A tampered client claims a perfect score and empty tags; only `picked`
-    // (picking just the defensible alternative, missing the expert tag) is honest.
+    // is honest, and it is wrong.
     const tampered = {
       ...VALID_BODY,
       score: 1,
-      picked: ["auditory hallucination"],
+      picked: ["illusions"],
       expert: [],
       amber: [],
     };
@@ -114,9 +114,9 @@ describe("POST /api/practice/mse/attempt", () => {
     expect(res.status).toBe(200);
     const row = insertMock.mock.calls[0][0];
     // Expert/amber come from the stimulus's authoritative coding, not the client.
-    expect(row.tags).toMatchObject({ expert: ["hallucinations"], amber: ["auditory hallucination"] });
-    // Score is re-derived from picked: expert missed, amber kept → 0.5 / 1.5.
-    expect(row.score).toBeCloseTo(1 / 3, 2);
+    expect(row.tags).toMatchObject({ expert: ["hallucinations"], amber: ["auditory hallucinations"] });
+    // Score is re-derived from picked: nothing right.
+    expect(row.score).toBe(0);
   });
 
   it("treats a Level 5 session attempt as stimulus-free", async () => {

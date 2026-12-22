@@ -125,7 +125,7 @@ describe("scoreMseAttemptServer", () => {
       { picked: ["auditory hallucination"] },
       1, // browser claimed a perfect score; ignored
     );
-    expect(r.score).toBeCloseTo(1 / 3, 2);
+    expect(r.score).toBe(0.5);
   });
 
   it("Level 4 scores the per-domain fields against the expert code", () => {

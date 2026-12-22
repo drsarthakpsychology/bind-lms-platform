@@ -42,7 +42,7 @@ describe("withTestResult / keepServerTests (certificate scores are server-owned)
   it("a best score keeps its own total when the test changes size", () => {
     const s1 = withTestResult(normalise(null), "m", 10, 10, "2026-11-14");
     expect(withTestResult(s1, "m", 8, 20, "2026-11-15").study.tests.m).toMatchObject({ best: 10, total: 10, tries: 2 });
-    expect(withTestResult(s1, "m", 20, 20, "2026-11-15").study.tests.m).toMatchObject({ best: 20, total: 20 });
+    expect(withTestResult(withTestResult(normalise(null), "m", 5, 10, "2026-11-14"), "m", 18, 20, "2026-11-15").study.tests.m).toMatchObject({ best: 18, total: 20 });
   });
   it("replaces browser-sent results for server-owned modules", () => {
     const client = { m: { best: 10, total: 10 }, "m@starting": { best: 3, total: 4 }, n: { best: 9, total: 9 } };
