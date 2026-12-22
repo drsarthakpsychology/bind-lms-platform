@@ -90,7 +90,7 @@ export const KAPLAN_1: CaseActivity[] = [
       },
       {
         "id": "k1-11-mania-or-not",
-        "vignette": "Ms. Rukmini, 29, a daily-wage worker from a rural district who speaks only Kannada, is brought by police after singing loudly at a bus stop at 2 am. She laughs and jokes with the staff, her mood is contagious, and she talks fast, jumping between topics. She says she has been chosen to lead the village temple festival. Her husband says she was 'completely herself' three weeks ago, and her mother had a similar spell years ago. The admitting note, written through a hurried interpreter, says only: 'Disorganised, delusional - ?schizophrenia'. Her thyroid tests are pending.",
+        "vignette": "Ms. Rukmini, 29, a daily-wage worker from a rural district who speaks only Kannada, is brought by police after singing loudly at a bus stop at 2 am. She laughs and jokes with the staff, her mood is contagious, and she talks fast, jumping between topics. She says she has been chosen to lead the village temple festival. Her husband says she was 'completely herself' three weeks ago, and her mother had a similar spell years ago. The admitting note, written through a hurried interpreter, says only: 'Disorganised, delusional, ?schizophrenia'. Her thyroid tests are pending.",
         "options": [
           "Manic episode (bipolar I), pending exclusion of medical causes",
           "Schizophrenia",

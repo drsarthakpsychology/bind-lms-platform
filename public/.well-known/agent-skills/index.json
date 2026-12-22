@@ -6,7 +6,7 @@
       "type": "skill-md",
       "description": "Request clean, formatting-stripped markdown representations of the public pages instead of dense HTML.",
       "url": "https://vibhapsychology.com/.well-known/agent-skills/markdown-negotiation/SKILL.md",
-      "digest": "sha256:ed7a63b878224dd8462bf00464dc23418cab00d7646812dc4633c046e644517b"
+      "digest": "sha256:42684457663c1ad3ea5610d569e286ada18f0f36b3d109cf0a9dedffd6d1fe45"
     }
   ]
 }

@@ -250,7 +250,7 @@ export const PART: PrepQuestion[] = [
     answer: 0,
     explanation:
       "ICD-11 places gender incongruence of adolescence or adulthood and of childhood in Chapter 17, 'Conditions related to sexual health', removing it from mental disorders (A true). The rationale was precisely to reduce stigma while keeping a code that enables health care (R true, and it explains A). DSM-5-TR keeps 'gender dysphoria' as a mental disorder focused on distress, and updated its language (e.g., 'experienced gender', 'gender-affirming').",
-    ref: "ICD-11 HA60–HA61; DSM-5-TR gender dysphoria",
+    ref: "ICD-11 HA60 to HA61; DSM-5-TR gender dysphoria",
   }),
   Q({
     id: "psyp-gd-0002",
@@ -309,6 +309,6 @@ export const PART: PrepQuestion[] = [
     answer: 3,
     explanation:
       "NMHS found about 7.3% prevalence among 13 to 17-year-olds, nearly double in urban metros (about 13.5%) compared with rural areas (about 6.9%), with depressive episodes, agoraphobia, intellectual disability, autism and psychotic disorder among the commoner conditions. 13.7% is adult lifetime prevalence, and 22.4% is substance use disorder including tobacco in adults.",
-    ref: "NMHS 2015–16 summary (journalsofindia.com)",
+    ref: "NMHS 2015-16 summary (journalsofindia.com)",
   }),
 ];

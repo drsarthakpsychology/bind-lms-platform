@@ -377,7 +377,7 @@ export const QUESTIONS: PrepQuestion[] = [
     answer: 2,
     explanation:
       "Fixation results from too much frustration or too much indulgence at a stage, leaving libido tied to that stage's mode of gratification, which shows in adult character traits and in regression under stress. It is the opposite of moving forward. A visual focus and memory consolidation use the everyday or cognitive sense of the word, not Freud's.",
-    ref: "Freud 1916–17, Introductory Lectures",
+    ref: "Freud 1916-17, Introductory Lectures",
   }),
   d({
     id: "dev-freud-0085",

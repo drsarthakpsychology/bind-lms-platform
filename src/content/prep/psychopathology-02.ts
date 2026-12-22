@@ -257,7 +257,7 @@ export const PART: PrepQuestion[] = [
     answer: 0,
     explanation:
       "ICD-11 keeps a mixed episode (DSM-5 uses a mixed features specifier instead) (1 true), lists 10 symptoms in three clusters including hopelessness (2 true) and keeps mixed depressive and anxiety disorder, which DSM-5 left out of the main text (3 true). Duration for a depressive episode is at least 2 weeks, as in DSM, so statement 4 is false.",
-    ref: "ICD-11 CDDR 6A70–6A73, 6A80",
+    ref: "ICD-11 CDDR 6A70 to 6A73, 6A80",
   }),
   Q({
     id: "psyp-mood-0017",

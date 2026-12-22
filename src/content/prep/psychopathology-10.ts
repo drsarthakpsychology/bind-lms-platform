@@ -38,7 +38,7 @@ export const PART: PrepQuestion[] = [
     answer: 3,
     explanation:
       "Completion illusions fill in incomplete stimuli because of inattention. Affect illusions arise from the emotional state (fear). Pareidolia produces vivid, effortless images from vague stimuli such as clouds or fire, and persists with attention. In a functional hallucination the stimulus and the hallucination are perceived simultaneously and separately, and the hallucination occurs only with the stimulus.",
-    ref: "Fish's Clinical Psychopathology (fish.txt ~975–1000, ~1457)",
+    ref: "Fish's Clinical Psychopathology (fish.txt ~975 to 1000, ~1457)",
   }),
   Q({
     id: "psyp-dp-0031",
@@ -56,7 +56,7 @@ export const PART: PrepQuestion[] = [
     answer: 3,
     explanation:
       "A reflex hallucination is a morbid form of synaesthesia: a stimulus in one sensory modality (hearing a cough) produces a hallucination in another (somatic pain). A functional hallucination occurs in the same modality as the stimulus. Somatic passivity requires the experience to be imposed by an external agency. Extracampine hallucinations lie outside the possible sensory field.",
-    ref: "Fish's Clinical Psychopathology (fish.txt ~1481–1494)",
+    ref: "Fish's Clinical Psychopathology (fish.txt ~1481 to 1494)",
   }),
   Q({
     id: "psyp-dp-0032",
@@ -75,7 +75,7 @@ export const PART: PrepQuestion[] = [
     answer: 1,
     explanation:
       "Two definitions compete: Jaspers' spatial one (inner subjective space, imagery-like) and Hare's insight-based one (1, 2). Fish, against Jaspers, argued for a continuum, supported by Leff's sensory-deprivation work (4). SCAN does not use the term; it rates insight and location (inside or outside the head) separately (3 false).",
-    ref: "Fish's Clinical Psychopathology (fish.txt ~1040–1070)",
+    ref: "Fish's Clinical Psychopathology (fish.txt ~1040 to 1070)",
   }),
   Q({
     id: "psyp-dp-0033",
@@ -135,7 +135,7 @@ export const PART: PrepQuestion[] = [
     answer: 1,
     explanation:
       "Fish notes that autoscopy can occur in schizophrenia and as a hysterical symptom, but it is more often linked to organic conditions, especially epilepsy and focal lesions of parieto-occipital and temporal regions, which suggests a disturbance of the body schema. Negative autoscopy is failing to see one's own image in a mirror. It is not characteristic of bulimia or GAD.",
-    ref: "Fish's Clinical Psychopathology (fish.txt ~1503–1530)",
+    ref: "Fish's Clinical Psychopathology (fish.txt ~1503 to 1530)",
   }),
   Q({
     id: "psyp-dp-0037",
@@ -155,7 +155,7 @@ export const PART: PrepQuestion[] = [
     answer: 1,
     explanation:
       "Jaspers' four aspects are activity (existence) of self, unity, continuity of identity, and boundaries (1 to 4). Disturbances map on to them: depersonalisation and passivity (activity), doubling of self (unity), 'I am not the person I was' (continuity), and transitivism or thought broadcasting (boundaries). Body image is a separate domain of psychopathology, so statement 5 is not one of the four.",
-    ref: "Fish's Clinical Psychopathology (fish.txt ~3883–3893)",
+    ref: "Fish's Clinical Psychopathology (fish.txt ~3883 to 3893)",
   }),
   Q({
     id: "psyp-dp-0038",

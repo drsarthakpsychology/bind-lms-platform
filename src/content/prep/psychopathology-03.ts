@@ -353,7 +353,7 @@ export const PART: PrepQuestion[] = [
     answer: 3,
     explanation:
       "NMHS (NIMHANS, 12 states, about 34,800 adults) estimated current prevalence of neurotic and stress-related disorders at about 3.5% overall, higher (around 6.9%) in urban metros. 10.6% is the current prevalence of any mental morbidity (excluding tobacco), and 13.7% the lifetime prevalence. 0.5% is closer to the figure for bipolar or psychotic disorders.",
-    ref: "NMHS 2015–16 summary (journalsofindia.com NMHS summary)",
+    ref: "NMHS 2015-16 summary (journalsofindia.com NMHS summary)",
   }),
   Q({
     id: "psyp-anx-0024",
@@ -389,7 +389,7 @@ export const PART: PrepQuestion[] = [
     answer: 3,
     explanation:
       "ICD-11 explicitly organises anxiety and fear-related disorders by the focus of apprehension (e.g., specific stimuli, social evaluation, separation from attachment figures, multiple everyday matters). Like DSM-5, it places selective mutism and separation anxiety in the anxiety grouping. Panic disorder and agoraphobia can co-occur. GAD in ICD-11 requires 'at least several months', not 2 years.",
-    ref: "ICD-11 CDDR 6B00–6B06",
+    ref: "ICD-11 CDDR 6B00 to 6B06",
   }),
   Q({
     id: "psyp-anx-0026",

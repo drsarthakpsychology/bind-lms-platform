@@ -34,7 +34,7 @@ export const PART: PrepQuestion[] = [
     answer: 1,
     explanation:
       "Delusional perception is the attribution of a new, usually self-referent meaning to a normal perception, with no understandable link from mood or prior beliefs; it has Schneider's 'two-memberedness' (perception, then delusional significance). It is a first-rank symptom. Delusional misinterpretation is when an already-deluded person interprets events in line with existing beliefs (e.g., creaking stairs mean detectives). An autochthonous idea arises fully formed without a perceptual trigger. Ideas of reference are held without delusional certainty.",
-    ref: "Fish's Clinical Psychopathology, primary delusions (fish.txt ~2120–2160)",
+    ref: "Fish's Clinical Psychopathology, primary delusions (fish.txt ~2120 to 2160)",
   }),
   Q({
     id: "psyp-dp-0003",
@@ -53,7 +53,7 @@ export const PART: PrepQuestion[] = [
     answer: 1,
     explanation:
       "Delusional mood is the uncanny, significant atmosphere that precedes the crystallised delusion (1). Schneider split delusional memories by 'two-memberedness': a remembered percept given new delusional meaning is a delusional perception (2). Primary delusions are not understandable from mood or prior attitudes (4). Fish notes that the form of a sudden idea is NOT in itself diagnostic, since brain-waves occur in health and in other disorders, although grandiose or bizarre content should prompt consideration of schizophrenia (3 false).",
-    ref: "Fish's Clinical Psychopathology (fish.txt ~2120–2165)",
+    ref: "Fish's Clinical Psychopathology (fish.txt ~2120 to 2165)",
   }),
   Q({
     id: "psyp-dp-0004",
@@ -88,7 +88,7 @@ export const PART: PrepQuestion[] = [
     answer: 1,
     explanation:
       "Cameron described asyndesis (lack of connections), metonyms (imprecise approximations) and over-inclusion. Goldstein emphasised loss of abstract attitude, leading to concrete thinking despite intact vocabulary. Carl Schneider identified derailment, substitution, omission, fusion and drivelling. Bleuler placed loosening of associations among his fundamental 'four As' (associations, affect, ambivalence, autism).",
-    ref: "Fish's Clinical Psychopathology (fish.txt ~2500–2520)",
+    ref: "Fish's Clinical Psychopathology (fish.txt ~2500 to 2520)",
   }),
   Q({
     id: "psyp-dp-0006",
@@ -135,7 +135,7 @@ export const PART: PrepQuestion[] = [
     answer: 1,
     explanation:
       "Both are true. Audible thoughts (Gedankenlautwerden) are among Schneider's first-rank symptoms. Écho de la pensée is the French term for the variant in which voices repeat the thought just after it is thought, whereas Gedankenlautwerden is usually described as simultaneous. R defines a related phenomenon but does not explain why A is a first-rank symptom (that rests on Schneider's clinical judgement of its diagnostic weight).",
-    ref: "Fish's Clinical Psychopathology (fish.txt ~1213–1235)",
+    ref: "Fish's Clinical Psychopathology (fish.txt ~1213 to 1235)",
   }),
   Q({
     id: "psyp-dp-0009",

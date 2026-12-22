@@ -40,7 +40,7 @@ export const PART: PrepQuestion[] = [
     answer: 0,
     explanation:
       "DSM-5 allowed self-report as well as observation of identity disruption, explicitly included possession-form presentations, clarified that amnesia covers everyday events, personal information and trauma, and kept the exclusion for culturally sanctioned practices (Criterion D). All four are correct. This makes the criteria more applicable in India, where pathological possession presentations are common.",
-    ref: "DSM-5-TR DID Criteria A–D",
+    ref: "DSM-5-TR DID Criteria A to D",
   }),
   Q({
     id: "psyp-diss-0003",

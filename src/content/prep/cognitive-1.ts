@@ -822,7 +822,7 @@ export const QUESTIONS_1: PrepQuestion[] = [
     explanation:
       "Partial report taps iconic (sensory) memory (A-IV); digit span taps STM (B-III); remembering a personal event is episodic (C-II); mirror-drawing learning is procedural (D-I). A-IV, B-II, C-III, D-I swaps STM and episodic. A-III, B-IV, C-II, D-I swaps sensory memory and STM. A-IV, B-III, C-I, D-II swaps episodic and procedural.",
     module: M,
-    ref: "Eysenck & Keane ch. 6–7",
+    ref: "Eysenck & Keane ch. 6 to 7",
   },
   {
     id: "cog-mem-0043",
