@@ -153,7 +153,7 @@ const noop = async () => ({ ok: true as const, data: undefined as never });
 
 describe("OPD teams", () => {
   it("finding a student shows only their team, with them marked, and names a found student who has no team", () => {
-    render(<TeamsAdmin data={teams} actions={{ make: noop, change: noop, saveTimes: noop }} canWrite />);
+    render(<TeamsAdmin data={teams} actions={{ make: noop, change: noop, saveTimes: noop, message: noop }} canWrite />);
     expect(screen.getByText("Team Vagus")).toBeTruthy();
     type("dev");
     expect(screen.getByText("Team Pons")).toBeTruthy();
@@ -168,7 +168,7 @@ describe("OPD teams", () => {
   });
 
   it("chips: time of day, not in a team, no time of day", () => {
-    render(<TeamsAdmin data={teams} actions={{ make: noop, change: noop, saveTimes: noop }} canWrite />);
+    render(<TeamsAdmin data={teams} actions={{ make: noop, change: noop, saveTimes: noop, message: noop }} canWrite />);
     expect(within(screen.getByRole("group", { name: "Show" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Everyone 6", "Morning 3", "Evening 2", "Not in a team 1", "No time of day 1"]);
     fireEvent.click(screen.getByRole("button", { name: "No time of day 1" }));
     expect(screen.getByText("Omar Bose")).toBeTruthy();

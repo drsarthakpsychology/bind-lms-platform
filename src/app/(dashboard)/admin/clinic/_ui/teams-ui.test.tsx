@@ -3,10 +3,10 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { TeamPanel } from "@/components/clinic/team-panel";
-import type { ClinicMyTeam, ClinicTeamSchedule, ClinicTeamsView } from "@/lib/app-api/contract";
+import type { ClinicMyTeam, ClinicTeam, ClinicTeamSchedule, ClinicTeamsView } from "@/lib/app-api/contract";
 import { TeamScheduleView } from "./team-schedule";
 import { TeamsAdmin } from "./teams";
-import { clock12, dayKeyLabel, scheduleSyncLine } from "./teams-logic";
+import { clock12, dayKeyLabel, messageLine, scheduleSyncLine } from "./teams-logic";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined }) }));
 
@@ -36,12 +36,19 @@ describe("teams words", () => {
     expect(scheduleSyncLine({ added: 4, removed: 2, moved: 0, notified: 3, newTeams: ["Team Pons"] })).toBe("New team: Team Pons. Schedule updated: 4 OPD days added, 2 removed. 3 students told.");
     expect(scheduleSyncLine({ added: 0, removed: 0, moved: 0, notified: 0, newTeams: [] })).toBe("Saved. The schedule did not need to change.");
   });
+
+  it("message results in words", () => {
+    expect(messageLine({ notified: 2, failed: 0 })).toBe("Message sent to 2 students.");
+    expect(messageLine({ notified: 1, failed: 0 })).toBe("Message sent to 1 student.");
+    expect(messageLine({ notified: 1, failed: 1 })).toBe("1 told, 1 not told.");
+    expect(messageLine({ notified: 0, failed: 2 })).toBe("Nobody was reached. Try again.");
+  });
 });
 
 describe("TeamsAdmin", () => {
   it("shows the times, suggests leads and makes teams of any size", async () => {
     const make = vi.fn(async () => ({ ok: false as const, error: "x" }));
-    render(<TeamsAdmin data={view()} actions={{ make, change: noop, saveTimes: noop }} canWrite />);
+    render(<TeamsAdmin data={view()} actions={{ make, change: noop, saveTimes: noop, message: noop }} canWrite />);
     expect(screen.getByText("Morning, 11 am to 2 pm")).toBeTruthy();
     expect(screen.getByText(/Tick about 2 leads \(at least 2\)/)).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Student 0"));
@@ -59,13 +66,13 @@ describe("TeamsAdmin", () => {
   });
 
   it("says not ready before the database step", () => {
-    render(<TeamsAdmin data={view({ ready: false })} actions={{ make: noop, change: noop, saveTimes: noop }} canWrite />);
+    render(<TeamsAdmin data={view({ ready: false })} actions={{ make: noop, change: noop, saveTimes: noop, message: noop }} canWrite />);
     expect(screen.getByText(/not switched on yet/)).toBeTruthy();
   });
 
   it("flags a team with no lead", () => {
     const team = { id: "t1", name: "Team Pons", batch: "morning" as const, position: 0, leadId: null, members: [{ userId: "u1", name: "Late", roll: null, lead: false, fixedWeekday: 2, batchMismatch: false }], days: 3, small: true, big: false };
-    render(<TeamsAdmin data={view({ teams: [team], waiting: [] })} actions={{ make: noop, change: noop, saveTimes: noop }} canWrite={false} />);
+    render(<TeamsAdmin data={view({ teams: [team], waiting: [] })} actions={{ make: noop, change: noop, saveTimes: noop, message: noop }} canWrite={false} />);
     expect(screen.getByText("Pick a lead")).toBeTruthy();
     expect(screen.getByText("Comes on Tue")).toBeTruthy();
   });
@@ -74,7 +81,7 @@ describe("TeamsAdmin", () => {
     const cortex = { id: "t1", name: "Team Cortex", batch: "morning" as const, position: 0, leadId: "u1", members: [{ userId: "u1", name: "Asha", roll: null, lead: true, fixedWeekday: null, batchMismatch: false }], days: 3, small: true, big: false };
     const pons = { id: "t2", name: "Team Pons", batch: "evening" as const, position: 0, leadId: null, members: [], days: 0, small: true, big: false };
     const change = vi.fn(async () => ({ ok: true as const, data: { view: view(), sync: null } }));
-    render(<TeamsAdmin data={view({ teams: [cortex, pons], waiting: [] })} actions={{ make: noop, change, saveTimes: noop }} canWrite />);
+    render(<TeamsAdmin data={view({ teams: [cortex, pons], waiting: [] })} actions={{ make: noop, change, saveTimes: noop, message: noop }} canWrite />);
     fireEvent.change(screen.getByLabelText("Move Asha to"), { target: { value: "t2" } });
     expect(change).not.toHaveBeenCalled();
     expect(screen.getByText("Move Asha to Team Pons?")).toBeTruthy();
@@ -96,6 +103,59 @@ describe("TeamsAdmin", () => {
       fireEvent.click(screen.getAllByRole("button", { name: "Delete team" }).at(-1)!);
     });
     expect(change).toHaveBeenLastCalledWith({ cohortId: "c1", action: "delete", teamId: "t2" });
+  });
+});
+
+describe("TeamsAdmin: message and add a student", () => {
+  const team = (over: Partial<ClinicTeam> = {}) => ({
+    id: "t1",
+    name: "Team Cortex",
+    batch: "morning" as const,
+    position: 0,
+    leadId: "u1",
+    members: [
+      { userId: "u1", name: "Asha", roll: null, lead: true, fixedWeekday: null, batchMismatch: false },
+      { userId: "u2", name: "Bina", roll: null, lead: false, fixedWeekday: null, batchMismatch: false },
+    ],
+    days: 3,
+    small: false,
+    big: false,
+    ...over,
+  });
+
+  it("messages every member and says how many were told", async () => {
+    const message = vi.fn(async () => ({ ok: true as const, data: { notified: 2, failed: 0, total: 2 } }));
+    render(<TeamsAdmin data={view({ teams: [team()], waiting: [] })} actions={{ make: noop, change: noop, saveTimes: noop, message }} canWrite />);
+    fireEvent.click(screen.getByRole("button", { name: "Message team" }));
+    fireEvent.change(screen.getByLabelText("Subject"), { target: { value: "Rooms" } });
+    fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Now in room 3." } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    });
+    expect(message).toHaveBeenCalledWith({ cohortId: "c1", teamId: "t1", subject: "Rooms", text: "Now in room 3." });
+    expect(screen.getByText("Message sent to 2 students.")).toBeTruthy();
+  });
+
+  it("says who was not told on a partial send", async () => {
+    const message = vi.fn(async () => ({ ok: true as const, data: { notified: 1, failed: 1, total: 2 } }));
+    render(<TeamsAdmin data={view({ teams: [team()], waiting: [] })} actions={{ make: noop, change: noop, saveTimes: noop, message }} canWrite />);
+    fireEvent.click(screen.getByRole("button", { name: "Message team" }));
+    fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Hi" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    });
+    expect(screen.getByText("1 told, 1 not told.")).toBeTruthy();
+  });
+
+  it("adds a waiting student to a team in one step", async () => {
+    const change = vi.fn(async () => ({ ok: true as const, data: { view: view(), sync: null } }));
+    render(<TeamsAdmin data={view({ teams: [team({ members: [] })], waiting: [] })} actions={{ make: noop, change, saveTimes: noop, message: noop }} canWrite />);
+    fireEvent.click(screen.getByRole("button", { name: "Add student" }));
+    fireEvent.change(screen.getByLabelText("Add a student"), { target: { value: "u0" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    });
+    expect(change).toHaveBeenCalledWith({ cohortId: "c1", action: "move", teamId: "t1", userId: "u0" });
   });
 });
 

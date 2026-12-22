@@ -9,9 +9,10 @@ import { BATCH_LABEL } from "@/components/clinic/format";
 import { byName, type FindChip } from "@/lib/admin/find";
 import type { Res } from "@/components/clinic/result";
 import type { ClinicBatch, ClinicBatchTimes, ClinicBuildTeamsBody, ClinicTeam, ClinicTeamEditBody, ClinicTeamStudent, ClinicTeamsResult, ClinicTeamsView, ClinicTimesBody } from "@/lib/app-api/contract";
+import type { TeamMessageBody, TeamMessageResult } from "@/lib/clinic/teams";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Field, More, Notice, Rows, RowItem, Tag, btn, control } from "../../_v2/kit";
-import { WEEKDAY_SHORT, clock12, scheduleSyncLine } from "./teams-logic";
+import { WEEKDAY_SHORT, clock12, messageLine, scheduleSyncLine } from "./teams-logic";
 
 /**
  * OPD teams (admin): the times of morning and evening, picking leads and
@@ -24,6 +25,7 @@ export type TeamsActions = {
   make: (body: ClinicBuildTeamsBody) => Promise<Res<ClinicTeamsResult>>;
   change: (body: ClinicTeamEditBody) => Promise<Res<ClinicTeamsResult>>;
   saveTimes: (body: ClinicTimesBody) => Promise<Res<ClinicBatchTimes>>;
+  message: (body: TeamMessageBody) => Promise<Res<TeamMessageResult>>;
 };
 
 /** One action at a time: pending at once, a second tap ignored, the answer shown. */
@@ -73,6 +75,7 @@ const NO_STUDENTS: ClinicTeamStudent[] = [];
 export function TeamsAdmin({ data, actions, canWrite, find: findFirst }: { data: ClinicTeamsView; actions: TeamsActions; canWrite: boolean; /** The search and chip the address held. */ find?: { query?: string | null; chip?: string | null } }) {
   const students = data.ready ? data.students : NO_STUDENTS;
   const sorted = React.useMemo(() => [...students].sort(byName), [students]);
+  const unplaced = React.useMemo(() => sorted.filter((s) => !s.teamId), [sorted]);
   const find = useListFind({ items: sorted, person, chips: TEAM_CHIPS, defaultChip: "all", initial: findFirst });
   if (!data.ready) return <Notice>OPD teams are not switched on yet. They start once the OPD teams database update is run.</Notice>;
   // While the finder narrows the list, only the teams of the students found are shown, with those students marked.
@@ -90,7 +93,7 @@ export function TeamsAdmin({ data, actions, canWrite, find: findFirst }: { data:
         </Empty>
       ) : null}
       {(["morning", "evening"] as const).map((b) => (
-        <BatchTeams key={b} batch={b} data={data} actions={actions} canWrite={canWrite} hit={hit} />
+        <BatchTeams key={b} batch={b} data={data} actions={actions} canWrite={canWrite} hit={hit} unplaced={unplaced} />
       ))}
       {noBatch.length ? (
         <Block title="No time of day yet" count={noBatch.length}>
@@ -106,7 +109,7 @@ export function TeamsAdmin({ data, actions, canWrite, find: findFirst }: { data:
   );
 }
 
-function BatchTeams({ batch, data, actions, canWrite, hit }: { batch: ClinicBatch; data: ClinicTeamsView; actions: TeamsActions; canWrite: boolean; /** The students the finder found (null: no filter). */ hit: Set<string> | null }) {
+function BatchTeams({ batch, data, actions, canWrite, hit, unplaced }: { batch: ClinicBatch; data: ClinicTeamsView; actions: TeamsActions; canWrite: boolean; /** The students the finder found (null: no filter). */ hit: Set<string> | null; unplaced: readonly ClinicTeamStudent[] }) {
   const every = data.teams.filter((t) => t.batch === batch);
   const teams = hit ? every.filter((t) => t.members.some((m) => hit.has(m.userId))) : every;
   const waiting = data.waiting.find((w) => w.batch === batch);
@@ -121,7 +124,7 @@ function BatchTeams({ batch, data, actions, canWrite, hit }: { batch: ClinicBatc
         {teams.length ? (
           <Rows label={`${BATCH_LABEL[batch]} teams`}>
             {teams.map((team) => (
-              <TeamRow key={team.id} team={team} teams={data.teams} times={data.times} cohortId={data.cohortId} change={actions.change} canWrite={canWrite} hit={hit} />
+              <TeamRow key={team.id} team={team} teams={data.teams} times={data.times} cohortId={data.cohortId} change={actions.change} message={actions.message} canWrite={canWrite} hit={hit} unplaced={unplaced} />
             ))}
           </Rows>
         ) : null}
@@ -135,7 +138,7 @@ function BatchTeams({ batch, data, actions, canWrite, hit }: { batch: ClinicBatc
       {teams.length ? (
         <Rows label={`${BATCH_LABEL[batch]} teams`}>
           {teams.map((team) => (
-            <TeamRow key={team.id} team={team} teams={data.teams} times={data.times} cohortId={data.cohortId} change={actions.change} canWrite={canWrite} />
+            <TeamRow key={team.id} team={team} teams={data.teams} times={data.times} cohortId={data.cohortId} change={actions.change} message={actions.message} canWrite={canWrite} unplaced={unplaced} />
           ))}
         </Rows>
       ) : waiting && waiting.count === 0 ? (
@@ -194,19 +197,25 @@ function LeadPicker({ batch, data, make }: { batch: ClinicBatch; data: ClinicTea
   );
 }
 
-/** Said before a move: a team of the other time of day changes the student's time of day too. */
-export function webMoveLine(name: string, to: Pick<ClinicTeam, "name" | "batch">, from: ClinicBatch, times: ClinicBatchTimes): string {
+/** Said before a move (or an add): a team of the other time of day changes the student's time of day too. */
+export function webMoveLine(name: string, to: Pick<ClinicTeam, "name" | "batch">, from: ClinicBatch | null, times: ClinicBatchTimes): string {
   const head = from !== to.batch ? `${name}'s time of day changes to ${to.batch} (${clock12(times[to.batch].start)} to ${clock12(times[to.batch].end)}). ` : "";
   return `${head}Their OPD days change to ${to.name}'s days. Days already fixed stay. They get a notice.`;
 }
 
 type Ask = { kind: "move"; userId: string; name: string; to: ClinicTeam } | { kind: "remove"; userId: string; name: string } | { kind: "delete" };
 
-function TeamRow({ team, teams, times, cohortId, change, canWrite, hit }: { team: ClinicTeam; teams: readonly ClinicTeam[]; times: ClinicBatchTimes; cohortId: string; change: TeamsActions["change"]; canWrite: boolean; hit?: Set<string> | null }) {
+function TeamRow({ team, teams, times, cohortId, change, message, canWrite, hit, unplaced }: { team: ClinicTeam; teams: readonly ClinicTeam[]; times: ClinicBatchTimes; cohortId: string; change: TeamsActions["change"]; message: TeamsActions["message"]; canWrite: boolean; hit?: Set<string> | null; unplaced: readonly ClinicTeamStudent[] }) {
   const [renaming, setRenaming] = React.useState(false);
   const [ask, setAsk] = React.useState<Ask | null>(null);
   const [name, setName] = React.useState(team.name);
+  const [messaging, setMessaging] = React.useState(false);
+  const [subject, setSubject] = React.useState("");
+  const [text, setText] = React.useState("");
+  const [adding, setAdding] = React.useState(false);
+  const [pick, setPick] = React.useState("");
   const { pending, msg, act } = useAct();
+  const pickedStudent = unplaced.find((x) => x.userId === pick);
   const others = teams.filter((t) => t.id !== team.id);
   return (
     <RowItem>
@@ -245,6 +254,16 @@ function TeamRow({ team, teams, times, cohortId, change, canWrite, hit }: { team
           {canWrite && !renaming ? (
             <button type="button" className={btn.ghost} onClick={() => setRenaming(true)}>
               Rename
+            </button>
+          ) : null}
+          {canWrite && !renaming && team.members.length ? (
+            <button type="button" className={btn.ghost} onClick={() => setMessaging((m) => !m)}>
+              Message team
+            </button>
+          ) : null}
+          {canWrite && !renaming && unplaced.length ? (
+            <button type="button" className={btn.ghost} onClick={() => setAdding((a) => !a)}>
+              Add student
             </button>
           ) : null}
           {canWrite && !team.members.length ? (
@@ -300,6 +319,77 @@ function TeamRow({ team, teams, times, cohortId, change, canWrite, hit }: { team
         ))}
       </ul>
       {!team.members.length ? <p className="type-small text-muted-foreground">Nobody in this team.</p> : null}
+      {messaging ? (
+        <form
+          className="flex min-w-0 flex-col gap-2 border-t border-[var(--ds-hairline)] pt-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void act(
+              "message",
+              () => message({ cohortId, teamId: team.id, subject: subject.trim() || undefined, text }),
+              (d) => {
+                setMessaging(false);
+                setSubject("");
+                setText("");
+                return messageLine(d);
+              },
+            );
+          }}
+        >
+          <Field label="Subject (optional)">
+            <input aria-label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={140} className={control} />
+          </Field>
+          <Field label={`Message to ${team.members.length} ${team.members.length === 1 ? "student" : "students"}`}>
+            <textarea aria-label="Message" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} rows={3} className={cn(control, "h-auto min-h-24 w-full py-2 leading-normal lg:h-auto")} />
+          </Field>
+          <span className="flex flex-wrap items-center gap-2">
+            <button type="submit" disabled={pending !== null || !text.trim()} className={btn.ink}>
+              {pending === "message" ? "Sending" : "Send"}
+            </button>
+            <button type="button" disabled={pending !== null} className={btn.ghost} onClick={() => setMessaging(false)}>
+              Cancel
+            </button>
+          </span>
+        </form>
+      ) : null}
+      {adding ? (
+        <div className="flex min-w-0 flex-col gap-2 border-t border-[var(--ds-hairline)] pt-3">
+          <p className="type-small font-semibold [overflow-wrap:anywhere]">Add a student to {team.name}</p>
+          <form
+            className="flex min-w-0 flex-wrap items-center gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!pickedStudent) return;
+              void act(
+                `add-${pickedStudent.userId}`,
+                () => change({ cohortId, action: "move", teamId: team.id, userId: pickedStudent.userId }),
+                (d) => {
+                  setAdding(false);
+                  setPick("");
+                  return scheduleSyncLine(d.sync);
+                },
+              );
+            }}
+          >
+            <select aria-label="Add a student" value={pick} disabled={pending !== null} onChange={(e) => setPick(e.target.value)} className={cn(control, "w-56")}>
+              <option value="">Pick a student</option>
+              {unplaced.map((s) => (
+                <option key={s.userId} value={s.userId}>
+                  {s.name ?? "Student"}
+                  {s.roll ? ` (${s.roll})` : ""}
+                </option>
+              ))}
+            </select>
+            <button type="submit" disabled={pending !== null || !pick} className={btn.ink}>
+              {pending === `add-${pick}` ? "Adding" : "Add"}
+            </button>
+            <button type="button" disabled={pending !== null} className={btn.ghost} onClick={() => setAdding(false)}>
+              Cancel
+            </button>
+          </form>
+          {pickedStudent ? <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{webMoveLine(pickedStudent.name ?? "Student", team, pickedStudent.batch, times)}</p> : null}
+        </div>
+      ) : null}
       {ask ? (
         <div role="group" aria-label="Confirm" className="flex min-w-0 flex-col gap-2 border-t border-[var(--ds-hairline)] pt-3">
           <p className="type-small font-semibold [overflow-wrap:anywhere]">

@@ -23,6 +23,13 @@ export function scheduleSyncLine(s: ClinicScheduleSync | null): string | null {
   return parts.length ? `${parts.join(". ")}.` : "Saved. The schedule did not need to change.";
 }
 
+/** What "Message team" says after a send: how many reached, and who was not. */
+export function messageLine(r: { notified: number; failed: number }): string {
+  if (r.failed && r.notified) return `${r.notified} told, ${r.failed} not told.`;
+  if (r.failed) return "Nobody was reached. Try again.";
+  return `Message sent to ${r.notified} ${r.notified === 1 ? "student" : "students"}.`;
+}
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** "2026-12-08|morning" as "Tue 8 Dec, morning". */
 export function dayKeyLabel(k: string): string {

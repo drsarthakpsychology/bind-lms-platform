@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { loadOverview } from "../../../_clinic/bridge";
-import { changeTeam, decideFixedDay, loadDayRequests, loadTeamSchedule, loadTeams, makeTeams, saveTeamTimes, updateTeamSchedule } from "../../../_clinic/team-bridge";
+import { changeTeam, decideFixedDay, loadDayRequests, loadTeamSchedule, loadTeams, makeTeams, messageTeam, saveTeamTimes, updateTeamSchedule } from "../../../_clinic/team-bridge";
 import { findFrom } from "@/lib/admin/find";
 import type { ClinicTeamsModeFields } from "@/lib/app-api/contract";
 import { AdminPage, Notice, link } from "../../_v2/kit";
@@ -59,7 +59,7 @@ export default async function OpdTeamsPage({ searchParams }: { searchParams: Pro
 }
 
 function TeamsBody({ res, canWrite, find }: { res: Awaited<ReturnType<typeof loadTeams>>; canWrite: boolean; find: { query: string | null; chip: string | null } }) {
-  return res.ok ? <TeamsAdmin data={res.data} actions={{ make: makeTeams, change: changeTeam, saveTimes: saveTeamTimes }} canWrite={canWrite} find={find} /> : <ClinicLoadError res={res} what="the teams" />;
+  return res.ok ? <TeamsAdmin data={res.data} actions={{ make: makeTeams, change: changeTeam, saveTimes: saveTeamTimes, message: messageTeam }} canWrite={canWrite} find={find} /> : <ClinicLoadError res={res} what="the teams" />;
 }
 
 async function RequestsBody({ cohortId, status, canWrite, href }: { cohortId: string; status: "pending" | "all"; canWrite: boolean; href: (v: string, extra?: string) => string }) {

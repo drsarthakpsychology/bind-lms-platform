@@ -7,6 +7,7 @@
 import type { Res } from "@/components/clinic/result";
 import type { ClinicActionResult } from "@/lib/clinic/actions";
 import * as A from "@/lib/clinic/team-actions";
+import type { TeamMessageBody } from "@/lib/clinic/teams";
 import type { ClinicBuildTeamsBody, ClinicDayDecisionBody, ClinicDayRequestBody, ClinicTeamEditBody, ClinicTimesBody } from "@/lib/app-api/contract";
 
 const NOT_ON = "Not switched on yet.";
@@ -27,6 +28,7 @@ export async function loadTeams(cohort: string) { return pass(A.clinicTeams(coho
 export async function makeTeams(body: ClinicBuildTeamsBody) { return pass(A.clinicBuildTeams(body)); }
 export async function changeTeam(body: ClinicTeamEditBody) { return pass(A.clinicEditTeam(body)); }
 export async function saveTeamTimes(body: ClinicTimesBody) { return pass(A.clinicSaveTimes(body)); }
+export async function messageTeam(body: TeamMessageBody) { return pass(A.clinicMessageTeam(body)); }
 export async function loadDayRequests(cohort: string, status: string) { return pass(A.clinicDayRequests(cohort, status)); }
 export async function decideFixedDay(id: string, body: ClinicDayDecisionBody) { return pass(A.clinicDecideDay(id, body)); }
 export async function loadTeamSchedule(cohort: string) { return pass(A.clinicTeamSchedule(cohort)); }
