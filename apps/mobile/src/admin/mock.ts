@@ -357,6 +357,23 @@ export async function adminRoute(req: RawRequest, role: "admin" | "view_admin", 
     const r = s.students.find((x) => x.id === m![0]);
     return r ? ok<A.AdminStudentProfile>({ ...r, row: r, phone: r.presence === "never" ? null : { name: "Pixel 7", platform: "android", changesUsed: s.allowed.has(r.id) ? 0 : 1, limit: 2, nextChangeAt: null }, lectures: { done: r.lecturesDone, total: r.lecturesAvailable }, detail: detailFor(r) as unknown as Record<string, unknown>, recent: [], canWrite: role === "admin", tasks: tasksMock.forStudent(r.id) }) : notFound();
   }
+  if ((m = is("GET", "/admin/students/:id/details")) || (m = is("POST", "/admin/students/:id/details"))) {
+    const r = s.students.find((x) => x.id === m![0]);
+    if (!r) return notFound();
+    const values: A.AdminDetailsValues = { full_name: r.name, phone: r.mobileNumber ?? "", city: "Ahmedabad", state: "Gujarat", country: "India", qualification: "Bachelor's degree", institution: "Gujarat University", occupation: "Student" };
+    let changed: string[] = [];
+    if (write) {
+      const next = body as unknown as A.AdminDetailsValues;
+      const names: Partial<Record<keyof A.AdminDetailsValues, string>> = { full_name: "Full name", phone: "Mobile number", city: "City" };
+      if (next.full_name.trim().length < 3) return fail(400, "bad_request", "Some details need fixing.", { fields: ["full_name"], errors: { full_name: "Write their first and last name." } });
+      changed = (Object.keys(names) as (keyof A.AdminDetailsValues)[]).filter((key) => next[key] !== values[key]).map((key) => names[key]!);
+      Object.assign(values, next);
+      r.name = next.full_name;
+      r.mobileNumber = next.phone || null;
+    }
+    const data: A.AdminStudentDetails = { v: 1, email: r.email, values, hasDetails: true, lastChange: changed.length ? { at: ago(0), by: "admin@vibha.example", fields: changed } : null, canWrite: role === "admin", choices: { states: ["Gujarat", "Maharashtra", "Outside India"], qualifications: ["Bachelor's degree", "Master's degree"], occupations: ["Student", "Working"] } };
+    return ok(write ? { ...data, changed, logged: true } : data);
+  }
   if ((m = is("GET", "/admin/students/:id/credentials"))) return ok({ items: s.certs.filter((c) => c.recipientId === m![0]) });
   if ((m = is("GET", "/admin/students/:id/messages"))) {
     const r = s.students.find((x) => x.id === m![0]);
