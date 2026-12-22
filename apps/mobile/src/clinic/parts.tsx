@@ -134,7 +134,7 @@ export function Band({ children, tone = "area", testID }: { children: React.Reac
   const a = useAccent();
   const bg = tone === "warn" ? c.warnBg : tone === "plain" ? c.tint : a.on ? a.wash : c.tint;
   return (
-    <View testID={testID} style={{ backgroundColor: bg, borderRadius: 14, paddingVertical: space[3], paddingHorizontal: space[4], gap: space[1] }}>
+    <View testID={testID} style={{ backgroundColor: bg, borderRadius: 12, paddingVertical: space[3], paddingHorizontal: space[4], gap: space[1] }}>
       {children}
     </View>
   );

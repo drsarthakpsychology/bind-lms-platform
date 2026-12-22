@@ -208,7 +208,7 @@ function Built({ items, blocked, empty }: { items: { id: string; label: string }
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
       {blocked ? (
-        <View style={{ paddingHorizontal: space[3], minHeight: 32, justifyContent: "center", borderRadius: 16, backgroundColor: c.alertBg }}>
+        <View style={{ paddingHorizontal: space[3], minHeight: 32, justifyContent: "center", borderRadius: 10, backgroundColor: c.alertBg }}>
           <T v="small" tone="alert">
             Blocked: {blocked}
           </T>
@@ -216,7 +216,7 @@ function Built({ items, blocked, empty }: { items: { id: string; label: string }
       ) : null}
       {items.length ? (
         items.map((i) => (
-          <View key={i.id} style={{ paddingHorizontal: space[3], minHeight: 32, justifyContent: "center", borderRadius: 16, backgroundColor: c.card }}>
+          <View key={i.id} style={{ paddingHorizontal: space[3], minHeight: 32, justifyContent: "center", borderRadius: 10, backgroundColor: c.card }}>
             <T v="small">{i.label}</T>
           </View>
         ))

@@ -37,7 +37,7 @@ function Lines({ title, items, keep }: { title: string; items: readonly string[]
 function Choice({ icon, title, meta, onPress, danger, testID }: { icon: React.ReactNode; title: string; meta: string; onPress: () => void; danger?: boolean; testID: string }) {
   const c = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${title}. ${meta}`} onPress={onPress} testID={testID} style={({ pressed }) => ({ flexDirection: "row", gap: space[3], alignItems: "flex-start", minHeight: 56, padding: space[3], borderRadius: 14, borderWidth: 1, borderColor: c.hairline, backgroundColor: pressed ? c.raised : c.card })}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${title}. ${meta}`} onPress={onPress} testID={testID} style={({ pressed }) => ({ flexDirection: "row", gap: space[3], alignItems: "flex-start", minHeight: 56, padding: space[3], borderRadius: 10, borderWidth: 1, borderColor: c.hairline, backgroundColor: pressed ? c.raised : c.card })}>
       {icon}
       <View style={{ flex: 1, gap: 2 }}>
         <T v="body" tone={danger ? "danger" : undefined} style={{ fontFamily: fonts.bold }}>

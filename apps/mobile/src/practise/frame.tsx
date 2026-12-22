@@ -157,7 +157,7 @@ export function GameFrame({ title, howTo, score, scoreLabel = "Score", hud, head
               {title}
             </T>
             {score !== undefined ? (
-              <View accessible accessibilityLabel={`${scoreLabel} ${score}`} style={{ minHeight: 40, paddingHorizontal: space[3], borderRadius: 20, backgroundColor: c.fieldTint, alignItems: "center", justifyContent: "center" }}>
+              <View accessible accessibilityLabel={`${scoreLabel} ${score}`} style={{ minHeight: 40, paddingHorizontal: space[3], borderRadius: 10, backgroundColor: c.fieldTint, alignItems: "center", justifyContent: "center" }}>
                 <Bump value={score}>
                   {scoreN !== null ? (
                     <RollingNumber value={scoreN} v="h3" tone="onField" testID="game-score" />
@@ -657,7 +657,7 @@ export function EndPanel({ kicker = "Round over", score, scoreOf, line, stats, r
           </T>
         ) : null}
       </View>
-      {ratio !== null && (total ?? 0) > 1 ? <ProgressRing pct={Math.round(ratio * 100)} size={64} stroke={7} color={onLayer ? (c.dark ? c.lime : c.brand) : c.lime} track={onLayer ? c.hairline : c.fieldTint} label={`${Math.round(ratio * 100)} percent right`} /> : null}
+      {ratio !== null && (total ?? 0) > 1 ? <ProgressRing pct={Math.round(ratio * 100)} size={64} stroke={7} color={onLayer ? c.accent : c.lime} track={onLayer ? c.hairline : c.fieldTint} label={`${Math.round(ratio * 100)} percent right`} /> : null}
     </Animated.View>
   );
   // The big number belongs on the field: hand it to the frame, take it back on the way out.
@@ -726,7 +726,7 @@ export function FrameLoading({ title }: { title: string }) {
         <Skeleton h={16} />
         <Skeleton w="85%" h={16} />
         {[0, 1, 2, 3].map((k) => (
-          <Skeleton key={k} h={52} r={18} />
+          <Skeleton key={k} h={52} r={12} />
         ))}
       </View>
     </GameFrame>

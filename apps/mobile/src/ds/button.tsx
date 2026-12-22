@@ -49,7 +49,7 @@ type ButtonProps = {
 };
 
 /**
- * Buttons are pills. The primary one is lime: the one live thing on a screen.
+ * Buttons are rounded rectangles, 10px, as on the website. The primary one is lime: the one live thing on a screen.
  * On press a button sinks to 0.97 over 120ms, started on the UI thread at
  * finger down. No haptic: the result of the action gives one when it
  * matters (saved, wrong, done), and a tick at the press as well would be two
@@ -153,7 +153,7 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
   return (
     <PressFeel gesture={gesture} depth={depth}>
     <Pressable {...a11y} testID={testID} onPress={press} onPressIn={pressIn} onPressOut={pressOut} disabled={stopped} hitSlop={small ? 4 : 0} style={[{ alignSelf: full === false || small ? "flex-start" : "stretch", opacity: blocked && kind !== "primary" ? 0.6 : 1 }, style]}>
-      <Animated.View style={[{ minHeight: small ? 44 : tall ? TALL : kind === "primary" || kind === "ink" ? layout.primary : layout.target, paddingHorizontal: small ? space[4] : space[5], paddingVertical: small ? space[2] : space[3], borderRadius: 999, backgroundColor: fill, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[2] }, sunk]}>
+      <Animated.View style={[{ minHeight: small ? 44 : tall ? TALL : kind === "primary" || kind === "ink" ? layout.primary : layout.target, paddingHorizontal: small ? space[4] : space[5], paddingVertical: small ? space[2] : space[3], borderRadius: layout.radius, backgroundColor: fill, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[2] }, sunk]}>
         <Animated.View style={[{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[2], flexShrink: 1 }, labelFace]}>
           <T
             v={small ? "small" : "button"}

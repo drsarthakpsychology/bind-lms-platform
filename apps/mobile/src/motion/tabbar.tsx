@@ -1,6 +1,6 @@
 import type { BottomTabBarProps, BottomTabNavigationOptions } from "expo-router/build/layouts/Tabs";
 import * as React from "react";
-import { Platform, Pressable, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent, type ViewStyle } from "react-native";
+import { Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import Animated, { interpolate, useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
@@ -8,8 +8,6 @@ import { reportTabBar } from "@/ds/bottom-chrome";
 import { T } from "@/ds/text";
 import { KeyboardState, useKeyboard } from "@/lib/keyboard";
 import { fonts, useTheme, type Area } from "@/theme";
-import { presets } from "./enter";
-import { useMotionTier } from "./tier";
 import { springs } from "./tokens";
 
 export type TabIcon = React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
@@ -20,15 +18,7 @@ export function tabSwitchCount(): number {
   return switches;
 }
 
-const PILL_H = 42;
-const BAR_H = 56;
-/** Icons of the tabs you are not on: soft white on the dark pill, both themes. */
-const BAR_FG = "rgba(255,255,255,0.72)";
-const barShadow: ViewStyle = Platform.OS === "web" ? ({ boxShadow: "0 14px 26px -12px rgba(0,0,0,0.6)" } as ViewStyle) : Platform.OS === "android" ? { elevation: 8 } : { shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 8 } };
-
-function noPlace() {
-  return undefined;
-}
+const BAR_H = 60;
 
 /**
  * The bar follows the keyboard (UI thread, frame by frame, through the app's
@@ -55,60 +45,49 @@ function useKeyboardBar(barH: number) {
   return { up, style };
 }
 
-function TabItem({ label, Icon, focused, onPress, onLongPress, a11y, onPlace, glide, narrow }: { /** A phone under 360 wide: tighter, so five tabs and the open name still fit. */ narrow?: boolean; label: string; Icon?: TabIcon; focused: boolean; onPress: () => void; onLongPress: () => void; a11y?: string; /** Reports where this tab sits in the bar, so the pill can slide to it. */ onPlace: (x: number, w: number) => void; /** Neighbours glide aside when the current tab widens (off with Reduce Motion and on low-end Android). */ glide: boolean }) {
+function TabItem({ label, Icon, focused, onPress, onLongPress, a11y }: { label: string; Icon?: TabIcon; focused: boolean; onPress: () => void; onLongPress: () => void; a11y?: string }) {
   const c = useTheme();
   const reduce = useReducedMotion();
   const press = useSharedValue(0);
-  const iconStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: 1 + press.value * 0.05 }, { scaleY: 1 - press.value * 0.1 }] }));
+  const iconStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 - press.value * 0.06 }] }));
+  const color = focused ? c.accent : c.muted;
   return (
-    <Animated.View layout={glide ? presets.layout() : undefined} onLayout={(e: LayoutChangeEvent) => onPlace(e.nativeEvent.layout.x, e.nativeEvent.layout.width)} style={{ flexGrow: focused ? 0 : 1, flexShrink: focused ? 1 : 0, minWidth: narrow ? PILL_H - 4 : PILL_H, height: PILL_H }}>
-      <Pressable
-        accessibilityRole="tab"
-        accessibilityState={{ selected: focused }}
-        accessibilityLabel={a11y ?? label}
-        onPress={onPress}
-        onLongPress={onLongPress}
-        onPressIn={() => {
-          if (!reduce) press.set(withSpring(1, springs.press));
-        }}
-        onPressOut={() => {
-          press.set(reduce ? 0 : withSpring(0, springs.bouncy));
-        }}
-        hitSlop={{ top: 10, bottom: 10 }}
-        style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
-      >
-        {/* The current tab sits on the lime pill and is the only one that shows its name; the others are icons (their names are still read aloud). */}
-        <Animated.View testID={focused ? "tab-current" : undefined} style={[{ height: PILL_H, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: narrow ? 5 : 6, paddingLeft: focused ? (narrow ? 10 : 12) : 0, paddingRight: focused ? (narrow ? 12 : 15) : 0 }, iconStyle]}>
-          {Icon ? <Icon size={20} color={focused ? c.onLime : BAR_FG} strokeWidth={focused ? 2.3 : 2} /> : null}
-          {focused ? (
-            <Animated.View entering={reduce ? undefined : presets.fadeState(60)} style={{ flexShrink: 1 }}>
-              {/* Follows the phone's text size as far as the bar has room: 1.3x, or 1.1x on a narrow phone. */}
-              <T maxFontSizeMultiplier={narrow ? 1.1 : 1.3} numberOfLines={1} style={{ fontFamily: fonts.bold, fontSize: 13, lineHeight: 17, color: c.onLime }}>
-                {label}
-              </T>
-            </Animated.View>
-          ) : null}
-        </Animated.View>
-      </Pressable>
-    </Animated.View>
+    <Pressable
+      testID={focused ? "tab-current" : undefined}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: focused }}
+      accessibilityLabel={a11y ?? label}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      onPressIn={() => {
+        if (!reduce) press.set(withSpring(1, springs.press));
+      }}
+      onPressOut={() => press.set(reduce ? 0 : withSpring(0, springs.press))}
+      style={{ flex: 1, minWidth: 0, minHeight: BAR_H, alignItems: "center", justifyContent: "center" }}
+    >
+      {/* Not colour alone: the current tab also carries a bar on the edge and a heavier icon. */}
+      {focused ? <View testID="tab-mark" style={{ position: "absolute", top: 0, width: 32, height: 3, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: c.accent }} /> : null}
+      <Animated.View style={[{ alignItems: "center", gap: 3 }, iconStyle]}>
+        {Icon ? <Icon size={23} color={color} strokeWidth={focused ? 2.4 : 1.9} /> : null}
+        {/* Every tab shows its name. Follows the phone's text size as far as a fifth of the screen allows. */}
+        <T maxFontSizeMultiplier={1.15} numberOfLines={1} style={{ fontFamily: focused ? fonts.bold : fonts.semibold, fontSize: 12, lineHeight: 15, color }}>
+          {label}
+        </T>
+      </Animated.View>
+    </Pressable>
   );
 }
 
 /**
- * The bottom tab bar: a dark pill floating over the layer (the page scrolls
- * under it; `Screen tab` pads its content so the last thing clears the bar),
- * an icon for each tab, and one lime pill under the current tab with its
- * name. The screens switch at once (they are peers, used all day), and the
- * lime pill slides to the new tab on the snappy spring while its neighbours
- * glide aside. Icons squish under the thumb. No haptic: switching tabs is
- * navigation. Reduce Motion and low-end Android: the pill jumps.
+ * The bottom tab bar: five names in a row, always written, on the page's own
+ * colour with a hairline above. The current one is blue with a bar over it.
+ * The screens switch at once and nothing slides: tabs are peers, pressed all
+ * day. The page scrolls under the bar; `Screen tab` pads its content to clear it.
  *
  * Pass as `tabBar` to Expo Router's <Tabs>; give each screen its icon via `icons`.
  */
-export function MotionTabBar({ state, descriptors, emitter, navigateToTab, insets, icons }: BottomTabBarProps & { icons: Record<string, TabIcon>; /** Kept for older callers; the bar no longer wears area colours. */ areas?: Record<string, Area | undefined> }) {
+export function MotionTabBar({ state, descriptors, emitter, navigateToTab, insets, icons }: BottomTabBarProps & { icons: Record<string, TabIcon>; /** Kept for older callers; the bar wears one colour. */ areas?: Record<string, Area | undefined> }) {
   const c = useTheme();
-  const narrow = useWindowDimensions().width < 360;
-  const side = narrow ? 12 : 20;
   const kb = useKeyboardBar(BAR_H + insets.bottom);
   // Tell the toast how tall the bar is (nothing while it is behind the keyboard).
   React.useEffect(() => {
@@ -118,35 +97,14 @@ export function MotionTabBar({ state, descriptors, emitter, navigateToTab, inset
   React.useEffect(() => {
     switches += 1;
   }, [state.index]);
-  // The one lime pill: it slides (transform) and stretches (width) to the current tab. One small view, UI thread.
-  const reduce = useReducedMotion();
-  const { low } = useMotionTier();
-  const x = useSharedValue(0);
-  const w = useSharedValue(0);
-  const placed = React.useRef(false);
-  const place = React.useCallback(
-    (px: number, pw: number) => {
-      if (!placed.current || reduce || low) {
-        placed.current = true;
-        x.set(px);
-        w.set(pw);
-      } else {
-        x.set(withSpring(px, springs.snappy));
-        w.set(withSpring(pw, springs.snappy));
-      }
-    },
-    [reduce, low, x, w],
-  );
-  const pill = useAnimatedStyle(() => ({ width: w.value, opacity: w.value > 0 ? 1 : 0, transform: [{ translateX: x.value }] }));
   if (kb.up) return null;
   return (
-    <Animated.View onLayout={(e: LayoutChangeEvent) => reportTabBar(Math.round(e.nativeEvent.layout.height))} pointerEvents="box-none" style={[{ position: "absolute", left: 0, right: 0, bottom: 0, paddingBottom: Math.max(insets.bottom, 12), paddingTop: 6, paddingLeft: Math.max(insets.left, side), paddingRight: Math.max(insets.right, side), alignItems: "center" }, kb.style]}>
-      <View accessibilityRole="tablist" testID="tab-bar" style={[{ flexDirection: "row", alignItems: "center", gap: 2, height: BAR_H, width: "100%", maxWidth: 340, paddingHorizontal: narrow ? 5 : 7, borderRadius: BAR_H / 2, backgroundColor: c.dark ? "#2a2e3b" : "#12131a" }, barShadow]}>
-        <Animated.View pointerEvents="none" testID="tab-pill" style={[{ position: "absolute", left: 0, top: (BAR_H - PILL_H) / 2, height: PILL_H, borderRadius: PILL_H / 2, backgroundColor: c.lime }, pill]} />
+    <Animated.View onLayout={(e: LayoutChangeEvent) => reportTabBar(Math.round(e.nativeEvent.layout.height))} style={[{ position: "absolute", left: 0, right: 0, bottom: 0, paddingBottom: insets.bottom, paddingLeft: Math.max(insets.left, 4), paddingRight: Math.max(insets.right, 4), backgroundColor: c.bg, borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.cardLine }, kb.style]}>
+      <View accessibilityRole="tablist" testID="tab-bar" style={{ flexDirection: "row", width: "100%", maxWidth: 560, alignSelf: "center" }}>
         {state.routes.map((route, index) => {
           const focused = index === state.index;
           const options = descriptors[route.key]?.options as BottomTabNavigationOptions | undefined;
-          // A tab this account does not have (Study without modules): not drawn.
+          // A tab this account does not have: not drawn.
           if (StyleSheet.flatten(options?.tabBarItemStyle)?.display === "none") return null;
           const label = typeof options?.title === "string" ? options.title : route.name;
           return (
@@ -155,9 +113,6 @@ export function MotionTabBar({ state, descriptors, emitter, navigateToTab, inset
               label={label}
               Icon={icons[route.name]}
               focused={focused}
-              glide={!reduce && !low}
-              narrow={narrow}
-              onPlace={focused ? place : noPlace}
               a11y={options?.tabBarAccessibilityLabel}
               onPress={() => {
                 const event = emitter.emit({

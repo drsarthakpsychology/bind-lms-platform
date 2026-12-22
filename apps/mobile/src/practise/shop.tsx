@@ -147,13 +147,13 @@ export function ShopScreen() {
       onRefresh={() => void q.refetch()}
       refreshing={q.isRefetching}
       field={
-        <View accessible accessibilityLabel={`Your XP: ${bal}. ${d.streak.count > 0 ? `${d.streak.count} day streak${d.streak.alive ? "" : ", lost"}` : "No streak yet"}`} style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: space[4], backgroundColor: c.fieldTint, borderRadius: 22, paddingVertical: space[3], paddingHorizontal: space[4] }}>
+        <View accessible accessibilityLabel={`Your XP: ${bal}. ${d.streak.count > 0 ? `${d.streak.count} day streak${d.streak.alive ? "" : ", lost"}` : "No streak yet"}`} style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: space[4], backgroundColor: c.brand, borderRadius: layout.radiusLg, paddingVertical: space[3], paddingHorizontal: space[4] }}>
           <View>
-            <T v="caption" tone="onFieldMuted">
+            <T v="caption" tone="onBrand">
               Your XP
             </T>
             <View style={{ flexDirection: "row", alignItems: "flex-end", gap: space[1] }}>
-              <RollingNumber value={bal} style={{ fontFamily: fonts.big, fontSize: 40, lineHeight: 44, color: c.onField }} format={(n) => n.toLocaleString("en-IN")} testID="shop-balance" />
+              <RollingNumber value={bal} style={{ fontFamily: fonts.big, fontSize: 40, lineHeight: 44, color: c.onBrand }} format={(n) => n.toLocaleString("en-IN")} testID="shop-balance" />
               <View>
                 <Burst fire={fire} reach={40} />
               </View>
@@ -161,12 +161,12 @@ export function ShopScreen() {
           </View>
           <View style={{ alignItems: "flex-end", gap: 2, paddingBottom: 4 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: space[1] }}>
-              <Flame size={18} color={d.streak.alive ? c.lime : c.onFieldMuted} />
-              <T v="bodyStrong" tone="onField" num>
+              <Flame size={18} color={d.streak.alive ? c.lime : c.onBrand} />
+              <T v="bodyStrong" tone="onBrand" num>
                 {d.streak.count > 0 ? `${d.streak.count} day${d.streak.count === 1 ? "" : "s"}` : "Start today"}
               </T>
             </View>
-            <T v="caption" tone="onFieldMuted">
+            <T v="caption" tone="onBrand">
               {d.streak.alive || d.streak.count <= 0 ? "Streak" : "Streak lost"}
             </T>
           </View>
@@ -286,7 +286,7 @@ export function ShopScreen() {
 function PriceButton({ cost, onPress, disabled, label, testID }: { cost: number; onPress: () => void; disabled?: boolean; label?: string; testID?: string }) {
   const c = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label ?? `Buy for ${cost} XP`} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} testID={testID} style={({ pressed }) => ({ minHeight: layout.target, minWidth: 84, paddingHorizontal: space[3], alignItems: "center", justifyContent: "center", borderRadius: 24, backgroundColor: disabled ? c.tint : c.ink, transform: [{ scale: pressed ? 0.94 : 1 }] })}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label ?? `Buy for ${cost} XP`} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} testID={testID} style={({ pressed }) => ({ minHeight: layout.target, minWidth: 84, paddingHorizontal: space[3], alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: disabled ? c.tint : c.ink, transform: [{ scale: pressed ? 0.94 : 1 }] })}>
       <T v="small" num style={{ fontFamily: fonts.bold, color: disabled ? c.muted : c.bg }}>
         {label ?? `${cost} XP`}
       </T>

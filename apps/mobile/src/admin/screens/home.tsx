@@ -29,7 +29,7 @@ function TodoRow({ count, label, detail, urgent, onPress, testID }: { count: num
       title={label}
       meta={detail}
       icon={
-        <View style={{ minWidth: 32, height: 32, borderRadius: 16, paddingHorizontal: 6, backgroundColor: urgent ? c.warnBg : c.bg, alignItems: "center", justifyContent: "center" }}>
+        <View style={{ minWidth: 32, height: 32, borderRadius: 12, paddingHorizontal: 6, backgroundColor: urgent ? c.warnBg : c.bg, alignItems: "center", justifyContent: "center" }}>
           <T v="bodyStrong" num style={urgent ? { color: c.warnFg } : undefined}>
             {count}
           </T>

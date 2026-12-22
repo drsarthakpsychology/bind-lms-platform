@@ -157,7 +157,7 @@ function Pick<T extends string | number | null>({ options, value, onChange, labe
             feel="select"
             scale={0.94}
             onPress={() => onChange(o.id)}
-            innerStyle={{ minHeight: 44, minWidth: 56, paddingHorizontal: space[3], borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine, backgroundColor: on ? c.ink : "transparent" }}
+            innerStyle={{ minHeight: 44, minWidth: 56, paddingHorizontal: space[3], borderRadius: 10, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine, backgroundColor: on ? c.ink : "transparent" }}
           >
             <T v="small" style={{ color: on ? c.bg : c.ink }}>
               {o.label}
@@ -309,7 +309,7 @@ function Steps({ a, round, team, deps, timeLabel, pin, testID, onCancel, onDone 
                       feel="select"
                       scale={0.94}
                       onPress={() => set({ weekdays: on ? s.weekdays.filter((x) => x !== d) : [...s.weekdays, d].sort((x, y) => x - y) })}
-                      innerStyle={{ minHeight: 44, minWidth: 56, paddingHorizontal: space[3], borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine, backgroundColor: on ? c.ink : "transparent" }}
+                      innerStyle={{ minHeight: 44, minWidth: 56, paddingHorizontal: space[3], borderRadius: 10, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine, backgroundColor: on ? c.ink : "transparent" }}
                     >
                       <T v="small" style={{ color: on ? c.bg : c.ink }}>
                         {WEEKDAY_SHORT[d]}

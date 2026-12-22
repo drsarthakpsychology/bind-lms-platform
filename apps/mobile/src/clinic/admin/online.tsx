@@ -223,7 +223,7 @@ function DayToggle({ day, on, onPress }: { day: Weekday; on: boolean; onPress: (
       }}
       scale={0.95}
       style={{ minHeight: layout.target, justifyContent: "center" }}
-      innerStyle={{ minHeight: 36, minWidth: 48, paddingHorizontal: space[3], alignItems: "center", justifyContent: "center", borderRadius: 18, borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine, backgroundColor: on ? c.ink : "transparent" }}
+      innerStyle={{ minHeight: 36, minWidth: 48, paddingHorizontal: space[3], alignItems: "center", justifyContent: "center", borderRadius: 10, borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine, backgroundColor: on ? c.ink : "transparent" }}
     >
       <T v="small" style={{ color: on ? c.bg : c.ink }}>
         {DAY_SHORT[day]}

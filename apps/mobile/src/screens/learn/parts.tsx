@@ -53,7 +53,7 @@ export function TilesSkeleton({ rows = 4, card }: { rows?: number; /** A taller 
       <View accessibilityRole="progressbar" accessibilityLabel="Loading" style={{ gap: space[2] }}>
         {card ? <Skeleton h={96} r={layout.radiusLg} style={{ marginBottom: space[4] }} /> : null}
         {Array.from({ length: rows }, (_, i) => (
-          <Skeleton key={i} h={68} r={22} />
+          <Skeleton key={i} h={68} r={12} />
         ))}
       </View>
     </SkeletonIn>

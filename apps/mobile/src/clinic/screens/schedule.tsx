@@ -51,7 +51,7 @@ function DayStrip({ week, day, onPick, today }: { week: ClinicWeek | undefined; 
             }}
             scale={0.94}
             style={{ flex: 1 }}
-            innerStyle={{ minHeight: 64, borderRadius: 18, alignItems: "center", justifyContent: "center", gap: 1, backgroundColor: bg }}
+            innerStyle={{ minHeight: 64, borderRadius: 10, alignItems: "center", justifyContent: "center", gap: 1, backgroundColor: bg }}
           >
             <T v="caption" style={{ color: fg, opacity: on || isToday ? 1 : 0.8 }} maxFontSizeMultiplier={1.2}>
               {dayShort(weekdayOf(d.date))}
@@ -94,7 +94,7 @@ const DayBody = React.memo(function DayBody({ week, day, today, onOpen }: { week
         </Stone>
       ) : null}
       {d?.note ? (
-        <View style={{ backgroundColor: c.card, borderRadius: 18, borderTopLeftRadius: 6, paddingVertical: space[3], paddingHorizontal: space[4] }}>
+        <View style={{ backgroundColor: c.card, borderRadius: 12, borderTopLeftRadius: 6, paddingVertical: space[3], paddingHorizontal: space[4] }}>
           <T v="caption" tone="muted">
             From the admin
           </T>
@@ -118,7 +118,7 @@ function WeekSkeleton() {
   return (
     <View style={{ gap: space[3] }}>
       <Skeleton h={18} w="40%" />
-      <Skeleton h={180} r={26} />
+      <Skeleton h={180} r={12} />
       <RowsSkeleton rows={2} />
     </View>
   );
@@ -154,7 +154,7 @@ export function ScheduleScreen() {
     <View style={{ gap: space[3] }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
         <RoundButton onField label="Last week" onPress={() => shiftWeek(-1)} testID="week-prev">
-          <ChevronLeft size={20} color={c.onField} />
+          <ChevronLeft size={20} color={c.ink} />
         </RoundButton>
         <View style={{ flex: 1, alignItems: "center" }}>
           <T v="bodyStrong" tone="onField" num testID="week-label">
@@ -173,7 +173,7 @@ export function ScheduleScreen() {
           )}
         </View>
         <RoundButton onField label="Next week" onPress={() => shiftWeek(1)} testID="week-next">
-          <ChevronRight size={20} color={c.onField} />
+          <ChevronRight size={20} color={c.ink} />
         </RoundButton>
       </View>
       <DayStrip week={week} day={day} onPick={pick} today={today} />

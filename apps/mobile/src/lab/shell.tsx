@@ -86,7 +86,7 @@ export function IconPatch({ icon: Icon, area = "practise", size = 48 }: { icon: 
   const a = c.areas[area];
   const k = size / 48;
   return (
-    <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center", backgroundColor: a.wash, borderTopLeftRadius: 22 * k, borderTopRightRadius: 26 * k, borderBottomRightRadius: 23 * k, borderBottomLeftRadius: 25 * k }}>
+    <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center", backgroundColor: a.wash, borderTopLeftRadius: 12 * k, borderTopRightRadius: 12 * k, borderBottomRightRadius: 12 * k, borderBottomLeftRadius: 12 * k }}>
       <Icon size={Math.round(22 * k)} color={a.deep} strokeWidth={1.9} />
     </View>
   );

@@ -189,7 +189,7 @@ export function FileHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submissio
         </StaggerList>
       ) : null}
       {room > 0 ? (
-        <Press testID="handin-pick" accessibilityRole="button" accessibilityLabel={files.length ? "Add another file" : "Choose a file"} disabled={progress !== null} onPress={() => void pick()} scale={0.98} innerStyle={{ borderRadius: 22, borderWidth: 1.5, borderStyle: "dashed", borderColor: c.fieldLine, paddingVertical: files.length ? space[3] : space[5], paddingHorizontal: space[4], alignItems: "center", gap: space[2] }}>
+        <Press testID="handin-pick" accessibilityRole="button" accessibilityLabel={files.length ? "Add another file" : "Choose a file"} disabled={progress !== null} onPress={() => void pick()} scale={0.98} innerStyle={{ borderRadius: 12, borderWidth: 1.5, borderStyle: "dashed", borderColor: c.fieldLine, paddingVertical: files.length ? space[3] : space[5], paddingHorizontal: space[4], alignItems: "center", gap: space[2] }}>
           <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.card, alignItems: "center", justifyContent: "center" }}>
             <Upload size={20} color={c.ink} />
           </View>

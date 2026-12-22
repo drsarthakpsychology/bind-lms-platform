@@ -142,7 +142,7 @@ export function SubmitButton({ label, busyLabel, doneLabel, state, onPress, test
   return (
     <PressFeel gesture={gesture} depth={depth}>
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={state === "idle" ? label : state === "busy" ? busyLabel : doneLabel} accessibilityState={{ busy: state === "busy", disabled: blocked }} disabled={blocked} {...handlers} onPress={onPress}>
-      <Animated.View style={[{ height: 56, borderRadius: 28, backgroundColor: c.lime, overflow: "hidden" }, pressed]}>
+      <Animated.View style={[{ height: 56, borderRadius: 12, backgroundColor: c.lime, overflow: "hidden" }, pressed]}>
         <Face n={0} face={face}>
           <T v="button" tone="onPrimary" style={{ fontSize: 17 }}>
             {label}

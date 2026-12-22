@@ -11,7 +11,7 @@ import { AndroidConfig, withAndroidManifest, type ConfigPlugin } from "expo/conf
 const APP_NAME = "Vibha Psychology";
 const PACKAGE = "com.vibhapsychology.app";
 const SITE = "vibhapsychology.com";
-const BLUE = "#1d44d8";
+const BLUE = "#2a37e8";
 /**
  * Firebase file for push on Android. The build adds it when the owner has given it
  * (GitHub secret GOOGLE_SERVICES_JSON, written to apps/mobile/google-services.json by the
@@ -195,12 +195,6 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
           "./assets/fonts/PixDigits.ttf",
           "./assets/fonts/Kalam-Regular.ttf",
           "./assets/fonts/Kalam-Bold.ttf",
-          "./assets/fonts/Bricolage-600.ttf",
-          "./assets/fonts/Bricolage-700.ttf",
-          "./assets/fonts/Figtree-400.ttf",
-          "./assets/fonts/Figtree-500.ttf",
-          "./assets/fonts/Figtree-600.ttf",
-          "./assets/fonts/Figtree-700.ttf",
         ],
       },
     ],

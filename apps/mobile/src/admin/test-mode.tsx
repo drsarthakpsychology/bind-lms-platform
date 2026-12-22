@@ -90,7 +90,7 @@ export function TestModeBar({ side, lift = 0 }: { side: TestModeSide; lift?: num
         accessibilityRole="button"
         accessibilityLabel={label}
         onPress={() => void (student ? backToAdmin() : openAsTestStudent())}
-        style={({ pressed }) => ({ minHeight: layout.target, flexDirection: "row", alignItems: "center", gap: space[2], borderRadius: 24, paddingHorizontal: space[4], backgroundColor: c.warnBg, borderWidth: 2, borderColor: c.warn, opacity: pressed ? 0.85 : 1 })}
+        style={({ pressed }) => ({ minHeight: layout.target, flexDirection: "row", alignItems: "center", gap: space[2], borderRadius: 10, paddingHorizontal: space[4], backgroundColor: c.warnBg, borderWidth: 2, borderColor: c.warn, opacity: pressed ? 0.85 : 1 })}
       >
         <FlaskConical size={18} color={c.warnFg} />
         <T v="small" style={{ color: c.warnFg, fontWeight: "700" }}>

@@ -77,7 +77,7 @@ export function PrepHome() {
                 return (
                   <Stone key={s.id} testID={`prep-${s.id}`} accessibilityLabel={`${s.title}. ${statLine(s.stats) ?? "Not started"}`} grow={() => { recentPrep.add(s.id); go(`/prep/${enc(s.id)}`); }}>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: space[4] }}>
-                      <ProgressRing pct={pct} size={44} stroke={5} color={c.dark ? c.lime : c.brand} track={c.hairline} label={`${pct} percent answered`}>
+                      <ProgressRing pct={pct} size={44} stroke={5} color={c.accent} track={c.hairline} label={`${pct} percent answered`}>
                         {done ? <Tag tag="done" /> : null}
                       </ProgressRing>
                       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>

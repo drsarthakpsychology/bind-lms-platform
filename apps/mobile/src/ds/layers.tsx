@@ -21,10 +21,11 @@ import { T, useBigText } from "./text";
  *   rising         ResultSheet (an answer's result), Flood (a mark confirmed)
  *   choosing       ChoicePebbles (two big choices), HoldButton (press and hold)
  *
- * Depth is real overlap and one soft shadow. No glass, no blur, no outlines.
+ * Blocks: flat tiles, 12px corners, no glass, no blur. The parts "on the field"
+ * read right on a blue screen and on an ordinary page (see `PageField`).
  */
 
-/** The one soft shadow a layer casts on the field. */
+/** The one soft shadow, for a sheet that rises over the page. */
 export function layerShadow(c: Palette): ViewStyle {
   if (Platform.OS === "web") return { boxShadow: c.dark ? "0 -12px 30px -12px rgba(0,0,10,0.7)" : "0 -12px 30px -12px rgba(5,10,40,0.45)" } as ViewStyle;
   if (Platform.OS === "android") return { elevation: 6, shadowColor: "#050a28" };
@@ -57,7 +58,7 @@ export function Layer({ children, style, testID = "layer" }: { children?: React.
   const reduce = useReducedMotion();
   const { low } = useMotionTier();
   return (
-    <Animated.View testID={testID} entering={reduce ? undefined : presets.layer(low)} style={[{ flex: 1, marginTop: -LAYER_OVERLAP, backgroundColor: c.bg, borderTopLeftRadius: layout.radiusLayer, borderTopRightRadius: layout.radiusLayer, paddingTop: space[5], paddingHorizontal: layout.gutter, gap: space[5], ...layerShadow(c) }, style]}>
+    <Animated.View testID={testID} entering={reduce ? undefined : presets.layer(low)} style={[{ flex: 1, marginTop: -LAYER_OVERLAP, backgroundColor: c.bg, borderTopLeftRadius: layout.radiusLayer, borderTopRightRadius: layout.radiusLayer, paddingTop: space[5], paddingHorizontal: layout.gutter, gap: space[5] }, style]}>
       {children}
     </Animated.View>
   );
@@ -74,15 +75,17 @@ export function FieldCard({ title, meta, action, live, onPress, testID }: { titl
   const c = useTheme();
   // Large text: the action drops under the words, so the title keeps the full width and never breaks inside a word.
   const stack = useBigText() && !!action;
+  // On a page it is a solid blue tile; on a screen that is blue already, a soft patch of it.
+  const face = c.field === c.bg ? c.brand : c.fieldTint;
   const body = (
     <>
       {live && !stack ? <LiveDot /> : null}
       <View style={stack ? { alignSelf: "stretch" } : { flex: 1, minWidth: 0 }}>
-        <T v="bodyStrong" tone="onField" style={{ fontFamily: fonts.bold, fontSize: 15, lineHeight: 20 }}>
+        <T v="h3" style={{ color: c.onBrand }}>
           {title}
         </T>
         {meta ? (
-          <T v="small" tone="onFieldMuted" style={{ fontSize: 13, lineHeight: 18 }}>
+          <T v="small" style={{ color: c.onBrand }}>
             {meta}
           </T>
         ) : null}
@@ -90,7 +93,7 @@ export function FieldCard({ title, meta, action, live, onPress, testID }: { titl
       {action ? <Button small label={action.label} onPress={action.onPress} testID={action.testID} /> : null}
     </>
   );
-  const box: ViewStyle = { flexDirection: stack ? "column" : "row", alignItems: stack ? "flex-start" : "center", gap: space[3], backgroundColor: c.fieldTint, borderRadius: 22, paddingVertical: space[3], paddingLeft: space[4], paddingRight: action ? space[3] : space[4], minHeight: 64 };
+  const box: ViewStyle = { flexDirection: stack ? "column" : "row", alignItems: stack ? "flex-start" : "center", gap: space[3], backgroundColor: face, borderRadius: layout.radiusLg, paddingVertical: space[4], paddingLeft: space[4], paddingRight: action ? space[3] : space[4], minHeight: 64 };
   if (!onPress)
     return (
       <View testID={testID} style={box}>
@@ -128,7 +131,7 @@ export function FieldProgress({ done, total, label }: { done: number; total: num
   return (
     <View testID="field-progress" accessible accessibilityRole="progressbar" accessibilityLabel={label ?? `${done} of ${total}`} accessibilityValue={{ min: 0, max: total, now: done }} style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
       <View style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: c.fieldTint, overflow: "hidden" }}>
-        <View style={{ width: `${pct * 100}%`, height: 8, borderRadius: 4, backgroundColor: c.lime }} />
+        <View style={{ width: `${pct * 100}%`, height: 8, borderRadius: 4, backgroundColor: c.mark }} />
       </View>
       <T v="caption" tone="onField" num style={{ fontFamily: fonts.bold }}>
         {label ?? `${done} of ${total}`}
@@ -137,11 +140,11 @@ export function FieldProgress({ done, total, label }: { done: number; total: num
   );
 }
 
-/** A 40px round button. On the field it is a soft see-through disc (close, back); on a layer it is stone. */
+/** A 40px icon button with the button corner (close, back): a soft patch on blue, grey on a page. */
 export function RoundButton({ label, onPress, children, onField, testID }: { label: string; onPress: () => void; children: React.ReactNode; onField?: boolean; testID?: string }) {
   const c = useTheme();
   return (
-    <Press testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6} scale={0.9} squish innerStyle={{ width: 40, height: 40, borderRadius: 20, backgroundColor: onField ? c.fieldTint : c.card, alignItems: "center", justifyContent: "center" }}>
+    <Press testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6} scale={0.9} squish innerStyle={{ width: 40, height: 40, borderRadius: layout.radius, backgroundColor: onField ? c.fieldTint : c.card, alignItems: "center", justifyContent: "center" }}>
       {children}
     </Press>
   );
@@ -170,18 +173,20 @@ type StoneProps = {
   /** An outline instead of a fill, for the quieter second thing. */
   quiet?: boolean;
   pad?: number;
+  /** Replaces the grey face (a coloured `Block`). */
+  face?: ViewStyle;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
 
 function stoneFace(c: Palette, quiet: boolean | undefined, pad: number): ViewStyle {
-  return { borderRadius: quiet ? 22 : layout.radiusLg, padding: pad, backgroundColor: quiet ? "transparent" : c.card, borderWidth: quiet ? 1.5 : 0, borderColor: c.card };
+  return { borderRadius: layout.radiusLg, padding: pad, backgroundColor: quiet ? "transparent" : c.card, borderWidth: quiet ? 1.5 : 0, borderColor: c.card };
 }
 
-/** A stone surface resting on the layer: 26px corners, no outline, no shadow. Pressable with `onPress`, or `grow` when it opens a screen. */
-export const Stone = React.forwardRef<React.ComponentRef<typeof View>, StoneProps>(function Stone({ children, onPress, grow, accessibilityLabel, quiet, pad = space[4], style, testID }, ref) {
+/** A tile: 12px corners, no outline, no shadow. Pressable with `onPress`, or `grow` when it opens a screen. */
+export const Stone = React.forwardRef<React.ComponentRef<typeof View>, StoneProps>(function Stone({ children, onPress, grow, accessibilityLabel, quiet, pad = space[4], face: own, style, testID }, ref) {
   const c = useTheme();
-  const face = stoneFace(c, quiet, pad);
+  const face = own ?? stoneFace(c, quiet, pad);
   if (grow)
     return (
       <GrowStone open={grow} face={face} accessibilityLabel={accessibilityLabel} style={style} testID={testID}>
@@ -215,32 +220,24 @@ function GrowStone({ children, open, face, accessibilityLabel, style, testID }: 
   );
 }
 
-/** Four hand-shaped corner sets, so no two pebbles in a row are the same. */
-const PEBBLE: ViewStyle[] = [
-  { borderTopLeftRadius: 27, borderTopRightRadius: 33, borderBottomRightRadius: 28, borderBottomLeftRadius: 31 },
-  { borderTopLeftRadius: 33, borderTopRightRadius: 27, borderBottomRightRadius: 32, borderBottomLeftRadius: 28 },
-  { borderTopLeftRadius: 29, borderTopRightRadius: 31, borderBottomRightRadius: 34, borderBottomLeftRadius: 26 },
-  { borderTopLeftRadius: 32, borderTopRightRadius: 28, borderBottomRightRadius: 27, borderBottomLeftRadius: 33 },
-];
-/** The corner set for pebble number `i`. */
-export function pebbleShape(i: number): ViewStyle {
-  return PEBBLE[((i % 4) + 4) % 4]!;
+/** The tile corner (it used to be a hand-shaped pebble, one shape per `i`). */
+export function pebbleShape(_i: number): ViewStyle {
+  return { borderRadius: layout.radiusLg };
 }
 
 export type Pebble = { label: string; icon: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>; onPress: () => void; /** Lime: the one that matters right now (at most one). */ live?: boolean; testID?: string };
 
-/** Quick actions: two to four 60px pebbles in one row, an icon in each and a short label under it. */
+/** Quick actions: two to four small tiles in one row, an icon over a short label. Large text: two a row. */
 export function Pebbles({ items }: { items: Pebble[] }) {
   const c = useTheme();
+  const big = useBigText();
   return (
-    <View style={{ flexDirection: "row" }}>
-      {items.slice(0, 4).map((it, i) => (
-        <Press key={it.label} testID={it.testID} accessibilityRole="button" accessibilityLabel={it.label} onPress={it.onPress} scale={0.9} squish style={{ flex: 1 }} innerStyle={{ alignItems: "center", gap: 6, paddingVertical: 2 }}>
-          <View style={[{ width: 60, height: 60, alignItems: "center", justifyContent: "center", backgroundColor: it.live ? c.lime : c.card }, pebbleShape(i)]}>
-            <it.icon size={22} color={it.live ? c.onLime : c.ink} strokeWidth={1.9} />
-          </View>
-          {/* Two lines at most, centred: a longer label ("Hand-ins · 3") or large text wraps instead of being cut. */}
-          <T v="caption" center numberOfLines={2} maxFontSizeMultiplier={1.4} style={{ paddingHorizontal: 2 }}>
+    <View style={{ flexDirection: "row", flexWrap: big ? "wrap" : "nowrap", gap: space[2] }}>
+      {items.slice(0, 4).map((it) => (
+        <Press key={it.label} testID={it.testID} accessibilityRole="button" accessibilityLabel={it.label} onPress={it.onPress} scale={0.97} style={big ? { flexBasis: "45%", flexGrow: 1 } : { flex: 1, minWidth: 0 }} innerStyle={{ minHeight: 84, flexGrow: 1, justifyContent: "space-between", gap: space[2], padding: space[3], borderRadius: layout.radiusLg, backgroundColor: it.live ? c.lime : c.card }}>
+          <it.icon size={22} color={it.live ? c.onLime : c.ink} strokeWidth={2} />
+          {/* Two lines at most: a longer label ("Hand-ins · 3") or large text wraps instead of being cut. */}
+          <T v="caption" numberOfLines={2} maxFontSizeMultiplier={1.4} style={{ color: it.live ? c.onLime : c.ink }}>
             {it.label}
           </T>
         </Press>
@@ -309,7 +306,7 @@ function OptionPill({ text, picked, checked, right, onPress, testID }: { text: s
 export function HintBubble({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const c = useTheme();
   return (
-    <Press testID="hint-button" accessibilityRole="button" accessibilityLabel={open ? "Hide the hint" : "Show a hint"} accessibilityState={{ expanded: open }} onPress={onToggle} hitSlop={4} scale={0.9} squish innerStyle={{ width: 44, height: 44, alignItems: "center", justifyContent: "center", backgroundColor: open ? c.lime : c.card, borderTopLeftRadius: 20, borderTopRightRadius: 23, borderBottomRightRadius: 24, borderBottomLeftRadius: 19 }}>
+    <Press testID="hint-button" accessibilityRole="button" accessibilityLabel={open ? "Hide the hint" : "Show a hint"} accessibilityState={{ expanded: open }} onPress={onToggle} hitSlop={4} scale={0.9} squish innerStyle={{ width: 44, height: 44, alignItems: "center", justifyContent: "center", backgroundColor: open ? c.lime : c.card, borderTopLeftRadius: 12, borderTopRightRadius: 12, borderBottomRightRadius: 12, borderBottomLeftRadius: 12 }}>
       <Lightbulb size={20} color={open ? c.onLime : c.ink} />
     </Press>
   );
@@ -407,7 +404,7 @@ export function ResultSheet({ open, right, win, title, why, action, testID = "re
   if (!shown) return null;
   return (
     // While it slides away it takes no taps, so the next question is usable at once.
-    <Animated.View testID={testID} pointerEvents={open ? "auto" : "none"} accessibilityLiveRegion={announce ? undefined : "polite"} accessibilityViewIsModal={open} style={[{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: c.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: space[5], paddingLeft: Math.max(layout.gutter, insets.left), paddingRight: Math.max(layout.gutter, insets.right), paddingBottom: Math.max(space[5], insets.bottom + space[3]), gap: space[2], ...layerShadow(c) }, style]}>
+    <Animated.View testID={testID} pointerEvents={open ? "auto" : "none"} accessibilityLiveRegion={announce ? undefined : "polite"} accessibilityViewIsModal={open} style={[{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: c.card, borderTopLeftRadius: 12, borderTopRightRadius: 12, paddingTop: space[5], paddingLeft: Math.max(layout.gutter, insets.left), paddingRight: Math.max(layout.gutter, insets.right), paddingBottom: Math.max(space[5], insets.bottom + space[3]), gap: space[2], ...layerShadow(c) }, style]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
         {right ? (
           <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.right, alignItems: "center", justifyContent: "center" }}>
@@ -504,7 +501,7 @@ export function ChoicePebbles<V extends string>({ options, value, onChange, labe
               scale={0.95}
               squish
               style={{ flex: 1 }}
-              innerStyle={[{ flex: 1, height, justifyContent: "flex-end", padding: space[4], overflow: "hidden", backgroundColor: o.tone === "lime" ? c.lime : c.dark ? "#2b3fae" : c.field }, i === 0 ? { borderTopLeftRadius: 44, borderTopRightRadius: 36, borderBottomRightRadius: 40, borderBottomLeftRadius: 32 } : { borderTopLeftRadius: 36, borderTopRightRadius: 44, borderBottomRightRadius: 32, borderBottomLeftRadius: 40 }]}
+              innerStyle={[{ flex: 1, height, justifyContent: "flex-end", padding: space[4], overflow: "hidden", backgroundColor: o.tone === "lime" ? c.lime : c.fieldFlood }, i === 0 ? { borderTopLeftRadius: 12, borderTopRightRadius: 12, borderBottomRightRadius: 12, borderBottomLeftRadius: 12 } : { borderTopLeftRadius: 12, borderTopRightRadius: 12, borderBottomRightRadius: 12, borderBottomLeftRadius: 12 }]}
             >
               <T maxFontSizeMultiplier={1.15} numberOfLines={1} style={{ fontFamily: fonts.big, fontSize: off ? 30 : 46, lineHeight: off ? 32 : 46, letterSpacing: -1.2, color: fg }}>
                 {o.word}
@@ -589,7 +586,7 @@ export function HoldButton({ label, tapLabel, onConfirm, disabled, testID = "hol
       onPress={tap ? fire : undefined}
       // A long hold must not turn into a system long-press action.
       delayLongPress={HOLD_MS * 4}
-      style={{ minHeight: 58, borderRadius: 29, backgroundColor: c.card, overflow: "hidden", alignItems: "center", justifyContent: "center", opacity: disabled ? 0.55 : 1 }}
+      style={{ minHeight: 58, borderRadius: 10, backgroundColor: c.card, overflow: "hidden", alignItems: "center", justifyContent: "center", opacity: disabled ? 0.55 : 1 }}
     >
       <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, backgroundColor: c.lime, transformOrigin: "left" }, fill]} />
       {/* Dark words while the lime is under them. */}

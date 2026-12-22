@@ -9,13 +9,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useOffline } from "@/api/online";
 import { FlowGap, makeRowClock, MotionActive, presets, PressFeel, RowIn, useFromRow, useGrowIn, useMotionTier, usePressScale } from "@/motion";
 
-import { AreaProvider, fonts, layout, space, useAccent, useLightStatusBar, useTheme, type Area } from "@/theme";
+import { AreaProvider, fonts, layout, space, useAccent, PageField, useTheme, type Area } from "@/theme";
 import { Button } from "./button";
 import { ProgressLine } from "./parts";
 import { bottomChrome, useBottomChrome } from "./bottom-chrome";
 import { useKeyboardPad } from "./keyboard-pad";
-import { Flame } from "./jyo";
-import { layerShadow } from "./layers";
 import { T } from "./text";
 
 /** The VIBHA wordmark, as on the website: wide black Archivo, with the school line under it in the pixel face. */
@@ -28,7 +26,7 @@ export function Wordmark({ sub = "School of Psychology", size = 22, onField }: {
         VIBHA
       </T>
       {sub ? (
-        <T tone={onField ? "onFieldMuted" : "muted"} maxFontSizeMultiplier={1.2} style={{ fontFamily: fonts.semibold, fontSize: subSize + 1, lineHeight: subSize + 5, letterSpacing: 0.2, marginTop: 1 }}>
+        <T tone="muted" maxFontSizeMultiplier={1.2} style={{ fontFamily: fonts.semibold, fontSize: subSize + 1, lineHeight: subSize + 5, letterSpacing: 0.2, marginTop: 1 }}>
           {sub}
         </T>
       ) : null}
@@ -44,9 +42,9 @@ export function IconButton({ label, onPress, children, dot, testID, onField }: {
   return (
     <PressFeel gesture={gesture} depth={depth}>
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} {...handlers} hitSlop={4} android_ripple={{ color: onField ? c.fieldTint : c.tint, borderless: true, radius: 24 }} style={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}>
-      {onField ? <View pointerEvents="none" style={{ position: "absolute", width: 38, height: 38, borderRadius: 19, backgroundColor: c.fieldTint }} /> : null}
+      {onField ? <View pointerEvents="none" style={{ position: "absolute", width: 40, height: 40, borderRadius: layout.radius, backgroundColor: c.fieldTint }} /> : null}
       <Animated.View style={style}>{children}</Animated.View>
-      {dot ? <Animated.View entering={reduce ? undefined : presets.pop(300)} style={{ position: "absolute", top: 11, right: 11, width: 9, height: 9, borderRadius: 5, backgroundColor: onField ? c.lime : c.accent, borderWidth: 1.5, borderColor: onField ? c.field : c.card }} /> : null}
+      {dot ? <Animated.View entering={reduce ? undefined : presets.pop(300)} style={{ position: "absolute", top: 11, right: 11, width: 9, height: 9, borderRadius: 5, backgroundColor: onField ? c.mark : c.accent, borderWidth: 1.5, borderColor: onField ? c.field : c.card }} /> : null}
     </Pressable>
     </PressFeel>
   );
@@ -162,29 +160,26 @@ export type ScreenProps = {
   contentStyle?: StyleProp<ViewStyle>;
   /** A tab screen's area: sets its one quiet accent family. */
   area?: Area;
-  /** Sits on the blue field, under the title and above the layer: a greeting, a FieldCard, a FieldProgress. Short. */
+  /** Under the title: a greeting, a FieldCard (a blue tile), a FieldProgress. Short. */
   field?: React.ReactNode;
-  /** The whole screen is the layer colour, with no blue field (long forms, the reader, admin lists). */
+  /** Every page is plain in Blocks; kept so older screens read the same. */
   plain?: boolean;
   /** A long list under `children`, virtualised. Needs `scroll` (the default). */
   list?: ScreenList;
 };
 
 /**
- * Every screen sits in this. The blue field is the place you are in: it holds
- * the top bar, the title and at most one short thing (`field`). The soft white
- * layer rises over it with 30px corners and holds what you do now (`children`).
+ * Every screen sits in this: the bar, a bold title, at most one short thing
+ * under it (`field`), then the page (`children`).
  * Also: a 20px side margin, 32px between sections, safe areas, pull to
  * refresh, an optional pinned footer, and a centred column on wide screens.
  * When a card grew into this screen (`growFrom`), it opens out of that card.
  */
-export function Screen({ children, title, lead, top, pinned, footer, onRefresh, refreshing = false, scroll = true, safeTop, tab, bleed, gap = layout.section, testID, contentStyle, area, field, plain, list }: ScreenProps) {
+export function Screen({ children, title, lead, top, pinned, footer, onRefresh, refreshing = false, scroll = true, safeTop, tab, bleed, gap = layout.section, testID, contentStyle, area, field, list }: ScreenProps) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
   const tier = useMotionTier();
-  // The field is dark blue in both themes: status bar icons are white while this screen is in front.
-  useLightStatusBar(!plain);
   // Pull to refresh: the spinner shows only for the person's own pull (never
   // for quiet background refreshes), for at least 500ms so it never blinks.
   const [pulled, setPulled] = React.useState(false);
@@ -236,22 +231,22 @@ export function Screen({ children, title, lead, top, pinned, footer, onRefresh, 
   const padR = Math.max(side, bleed ? 0 : insets.right);
   const column: ViewStyle = { width: "100%", maxWidth: bleed ? undefined : layout.readingWidth + side * 2, alignSelf: "center" };
   const hasHead = !!(title || lead || field);
-  const onField = !plain;
-  // On the field: the title (gliding out of the row that opened it, when one did), the lead, then one short thing.
+  // The title (gliding out of the row that opened it, when one did), the lead, then one short thing.
   const headBlock = hasHead ? (
-    <View style={[column, { paddingLeft: Math.max(layout.gutter, insets.left), paddingRight: Math.max(layout.gutter, insets.right), paddingTop: top ? space[2] : space[4], paddingBottom: onField ? space[5] : 0, gap: space[4] }]}>
+    <PageField>
+    <View style={[column, { paddingLeft: Math.max(layout.gutter, insets.left), paddingRight: Math.max(layout.gutter, insets.right), paddingTop: top ? space[2] : space[4], paddingBottom: 0, gap: space[4] }]}>
       {title || lead ? (
         <Animated.View entering={fromRow ? undefined : head} style={{ gap: space[1] }}>
           {title ? (
             <Animated.View entering={fromRow}>
-              <T v={title.length > 28 ? "h1" : "display"} tone={onField ? "onField" : "ink"}>
+              <T v={title.length > 28 ? "h1" : "display"} tone="ink">
                 {title}
               </T>
             </Animated.View>
           ) : null}
           {lead ? (
             <Animated.View entering={fromRow ? head : undefined}>
-              <T v="small" tone={onField ? "onFieldMuted" : "muted"}>
+              <T v="small" tone="muted">
                 {lead}
               </T>
             </Animated.View>
@@ -260,23 +255,19 @@ export function Screen({ children, title, lead, top, pinned, footer, onRefresh, 
       ) : null}
       {field ? <Animated.View entering={head}>{field}</Animated.View> : null}
     </View>
-  ) : onField ? (
-    <View style={{ height: top ? space[2] : space[3] }} />
+    </PageField>
   ) : null;
-  // The layer: soft white, 30px top corners, one soft shadow onto the field.
   const layer = (
-    <Animated.View testID="layer" entering={onField && !reduce ? presets.layer(tier.low) : undefined} style={[{ flexGrow: 1, backgroundColor: c.bg }, onField ? { borderTopLeftRadius: layout.radiusLayer, borderTopRightRadius: layout.radiusLayer, ...layerShadow(c) } : null]}>
-      <View style={[column, { paddingLeft: padL, paddingRight: padR, paddingTop: onField ? space[5] : space[5], paddingBottom: padBottom, gap }, contentStyle]}>
+    <Animated.View testID="layer" style={{ flexGrow: 1, backgroundColor: c.bg }}>
+      <View style={[column, { paddingLeft: padL, paddingRight: padR, paddingTop: space[5], paddingBottom: padBottom, gap }, contentStyle]}>
         <Animated.View entering={hasHead ? bodyIn : head} style={{ gap: flowGap }}>
           <FlowGap.Provider value={flowGap}>{children}</FlowGap.Provider>
         </Animated.View>
       </View>
     </Animated.View>
   );
-  const refresher = onRefresh ? <RefreshControl refreshing={spinning} onRefresh={pull} tintColor={onField ? "transparent" : c.muted} colors={[onField ? c.lime : c.brand]} progressBackgroundColor={onField ? c.field : c.raised} /> : undefined;
-  // List mode: the field and the top of the layer scroll away as the list's header, and the rows
-  // follow on the layer colour. The list's own background is the layer, so a short list never
-  // shows the field below its end.
+  const refresher = onRefresh ? <RefreshControl refreshing={spinning} onRefresh={pull} tintColor={c.muted} colors={[c.accent]} progressBackgroundColor={c.raised} /> : undefined;
+  // List mode: the head and the top of the page scroll away as the list's header.
   const listed = scroll && list ? (
     <FlashList
       ref={lister as never}
@@ -290,9 +281,9 @@ export function Screen({ children, title, lead, top, pinned, footer, onRefresh, 
         </RowIn>
       )}
       ListHeaderComponent={
-        <View style={{ backgroundColor: onField ? c.field : c.bg }}>
+        <View style={{ backgroundColor: c.bg }}>
           {headBlock}
-          <Animated.View testID="layer" entering={onField && !reduce ? presets.layer(tier.low) : undefined} style={[{ backgroundColor: c.bg }, onField ? { borderTopLeftRadius: layout.radiusLayer, borderTopRightRadius: layout.radiusLayer, ...layerShadow(c) } : null]}>
+          <Animated.View testID="layer" style={{ backgroundColor: c.bg }}>
             <View style={[column, { paddingLeft: padL, paddingRight: padR, paddingTop: space[5], paddingBottom: list.data.length ? flowGap : 0 }, contentStyle]}>
               <Animated.View entering={hasHead ? bodyIn : head} style={{ gap: flowGap }}>
                 <FlowGap.Provider value={flowGap}>{children}</FlowGap.Provider>
@@ -318,18 +309,18 @@ export function Screen({ children, title, lead, top, pinned, footer, onRefresh, 
     <AreaProvider area={area}>
       {/* Loops inside rest and fills wait while this screen is under another one or the app is in the background. */}
       <MotionActive>
-      <Animated.View ref={root} onLayout={kbLayout} testID={testID} style={[{ flex: 1, backgroundColor: onField ? c.field : c.bg, paddingTop: safeTop ? insets.top : 0, paddingBottom: kb }, grow]}>
+      <Animated.View ref={root} onLayout={kbLayout} testID={testID} style={[{ flex: 1, backgroundColor: c.bg, paddingTop: safeTop ? insets.top : 0, paddingBottom: kb }, grow]}>
         {tab && scroll ? <TabPressTop toTop={toTop} /> : null}
-        {top}
+        {top ? <PageField>{top}</PageField> : null}
         <OfflineLine />
         {pinned ? (
-          <View testID="screen-pinned" style={{ backgroundColor: onField ? c.field : c.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: onField ? "transparent" : c.hairline, paddingTop: space[2], paddingBottom: space[2], paddingLeft: Math.max(layout.gutter, insets.left), paddingRight: Math.max(layout.gutter, insets.right) }}>
-            <View style={{ width: "100%", maxWidth: layout.readingWidth, alignSelf: "center" }}>{pinned}</View>
+          <View testID="screen-pinned" style={{ backgroundColor: c.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: c.hairline, paddingTop: space[2], paddingBottom: space[2], paddingLeft: Math.max(layout.gutter, insets.left), paddingRight: Math.max(layout.gutter, insets.right) }}>
+            <View style={{ width: "100%", maxWidth: layout.readingWidth, alignSelf: "center" }}>
+              <PageField>{pinned}</PageField>
+            </View>
           </View>
         ) : null}
         <View style={{ flex: 1 }}>
-          {/* The layer colour under the lower half, so a pull at the end never shows the field below the layer. */}
-          {onField ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "45%", backgroundColor: c.bg }} /> : null}
           {listed ?? (scroll ? (
             <ScrollView
               ref={scroller}
@@ -338,7 +329,6 @@ export function Screen({ children, title, lead, top, pinned, footer, onRefresh, 
               contentInsetAdjustmentBehavior="automatic"
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{ flexGrow: 1 }}
-              // On the field the wait is shown by Jyo's flame (below); the system spinner is tinted to match.
               refreshControl={refresher}
             >
               {headBlock}
@@ -351,11 +341,6 @@ export function Screen({ children, title, lead, top, pinned, footer, onRefresh, 
             </View>
           ))}
         </View>
-        {onField && spinning ? (
-          <Animated.View pointerEvents="none" entering={reduce ? undefined : presets.pop(0)} exiting={reduce ? undefined : presets.out()} style={{ position: "absolute", left: 0, right: 0, top: (safeTop || top ? insets.top : 0) + 10, alignItems: "center" }}>
-            <Flame size={30} testID="refresh-flame" />
-          </Animated.View>
-        ) : null}
         {footer ? (
           <View onLayout={(e) => setFootH(Math.round(e.nativeEvent.layout.height))} style={{ backgroundColor: c.bg, paddingTop: space[3], paddingBottom: (kb ? 0 : tab ? bar : insets.bottom) + space[3], paddingLeft: Math.max(layout.gutter, insets.left), paddingRight: Math.max(layout.gutter, insets.right) }}>
             <View style={{ width: "100%", maxWidth: layout.readingWidth, alignSelf: "center", gap: space[2] }}>{footer}</View>

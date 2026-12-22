@@ -68,7 +68,7 @@ export function StreakPanel({ days, onClose }: { days: number; onClose: () => vo
       <Animated.View style={[{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.32)" }, scrimStyle]}>
         <Pressable accessibilityLabel="Close" onPress={leave} style={{ flex: 1 }} />
       </Animated.View>
-      <Animated.View accessibilityViewIsModal style={[{ backgroundColor: LIME, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 2, borderBottomWidth: 0, borderColor: INK, paddingHorizontal: layout.gutter, paddingTop: space[5], paddingBottom: insets.bottom + space[4], gap: space[4] }, panelStyle]}>
+      <Animated.View accessibilityViewIsModal style={[{ backgroundColor: LIME, borderTopLeftRadius: 12, borderTopRightRadius: 12, borderWidth: 2, borderBottomWidth: 0, borderColor: INK, paddingHorizontal: layout.gutter, paddingTop: space[5], paddingBottom: insets.bottom + space[4], gap: space[4] }, panelStyle]}>
         <View style={{ flexDirection: "row", alignItems: "flex-end", gap: space[4] }} accessible accessibilityLabel={`${days} day streak`}>
           <PixelFlame size={72} delay={STREAK_AT.flame} />
           <View>

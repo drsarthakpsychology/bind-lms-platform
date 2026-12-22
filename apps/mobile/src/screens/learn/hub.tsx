@@ -39,7 +39,7 @@ function Resume({ course }: { course: CourseSummary }) {
       <Label>{n.midway ? "Pick up where you stopped" : course.started ? "Next lecture" : "Start here"}</Label>
       <Stone testID="learn-resume" accessibilityLabel={`${n.midway ? "Continue" : "Open"}: ${n.title}. ${meta}`} grow={() => openTarget(n.target)}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[4] }}>
-          <ProgressRing pct={pct} size={58} stroke={5} delay={200} color={c.dark ? c.lime : c.brand} track={c.hairline} label={`${pct}% of the lectures watched`}>
+          <ProgressRing pct={pct} size={58} stroke={5} delay={200} color={c.accent} track={c.hairline} label={`${pct}% of the lectures watched`}>
             <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.lime, alignItems: "center", justifyContent: "center" }}>
               <Play size={15} color={c.onLime} fill={c.onLime} />
             </View>

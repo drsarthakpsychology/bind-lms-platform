@@ -193,7 +193,7 @@ function ResultView({ inst, result, extra, onAgain }: { inst: Instrument; result
     <Page testID="selfcheck-result" home="/selfcheck" title="Your result" lead={inst.name} area="me">
       {urgent ? (
         <Enter i={0}>
-          <View testID="selfcheck-urgent" accessibilityRole="alert" style={{ backgroundColor: c.alertBg, borderRadius: 26, padding: space[4], gap: space[2] }}>
+          <View testID="selfcheck-urgent" accessibilityRole="alert" style={{ backgroundColor: c.alertBg, borderRadius: 12, padding: space[4], gap: space[2] }}>
             <T v="h3" style={{ color: c.alertFg }}>
               About question 9
             </T>

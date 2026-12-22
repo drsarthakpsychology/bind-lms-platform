@@ -201,7 +201,7 @@ export function MeScreen() {
           <Doing p={p.data} lecturesOnly={lecturesOnly} />
         </Enter>
       ) : p.isError ? null : (
-        <Skeleton h={168} r={26} />
+        <Skeleton h={168} r={12} />
       )}
       {me && can?.achievements !== false ? <NextCertificate /> : null}
       {!lecturesOnly ? (

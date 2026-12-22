@@ -220,7 +220,7 @@ export function HomeSkeleton() {
         <View style={{ flexDirection: "row" }}>
           {[0, 1, 2, 3].map((i) => (
             <View key={i} style={{ flex: 1, alignItems: "center", gap: 6, paddingVertical: 2 }}>
-              <Skeleton w={60} h={60} r={22} />
+              <Skeleton w={60} h={60} r={12} />
               <Skeleton w={44} h={10} />
             </View>
           ))}
@@ -319,7 +319,7 @@ function KeepGoing({ data }: { data: HomeData }) {
       <Label>{allDone ? "All caught up" : "Keep going"}</Label>
       <Stone testID="home-continue" accessibilityLabel={`${allDone ? "Practise" : step?.cta || "Open"}: ${title}${meta ? `. ${meta}` : ""}`} grow={open}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[4] }}>
-          <ProgressRing pct={pct} size={58} stroke={5} delay={200} color={c.dark ? c.lime : c.brand} track={c.hairline} label={progress?.label}>
+          <ProgressRing pct={pct} size={58} stroke={5} delay={200} color={c.accent} track={c.hairline} label={progress?.label}>
             <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.lime, alignItems: "center", justifyContent: "center" }}>{allDone ? <ArrowRight size={18} color={c.onLime} strokeWidth={2.6} /> : <Play size={15} color={c.onLime} fill={c.onLime} />}</View>
           </ProgressRing>
           <View style={{ flex: 1, minWidth: 0, gap: 3 }}>

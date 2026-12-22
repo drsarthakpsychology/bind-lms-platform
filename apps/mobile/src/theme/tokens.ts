@@ -1,10 +1,11 @@
 /**
- * Design tokens for the "Layers" look (docs/DESIGN.md). A deep blue field is
- * the place you are in (`field`); a soft white layer rises over it and holds
- * what you do now (`bg`); stone surfaces rest on the layer (`card`); lime is
- * the one live thing on screen (`primary`); ink is your current choice.
- * Everything visual in the app reads from here. The older names (`bg`, `card`,
- * `primary`, `link`...) still work and now carry the new colours.
+ * Design tokens for the "Blocks" look (docs/DESIGN.md): a plain page, bold
+ * tiles read at a glance, one Blocks blue, one lime. Blue (`brand`) fills the
+ * tile that matters most and marks where you are; lime (`primary`) is the main
+ * action and nothing else; everything else is ink, white and greys.
+ * `field` is the blue of a screen that fills itself with blue (a game, a quiz,
+ * signing in). On ordinary pages `PageField` (./index.tsx) turns the same
+ * names into the page's own colours, so a part drawn on either reads right.
  */
 import { dur } from "@/motion/tokens";
 
@@ -22,12 +23,12 @@ export const layout = {
   target: 48,
   /** The primary button. */
   primary: 52,
-  /** Small things on a layer: fields, options, chips, tints. */
-  radius: 18,
-  /** Stone cards and sheets. */
-  radiusLg: 26,
-  /** The top corners of a layer where it rises over the field. */
-  radiusLayer: 30,
+  /** Buttons, fields, options, tints: the website's --radius-input. */
+  radius: 10,
+  /** Cards, tiles and sheets: the website's card corner. */
+  radiusLg: 12,
+  /** The top corners of a layer where it rises over a blue field. */
+  radiusLayer: 12,
   /** Reading text never runs wider than this. */
   readingWidth: 620,
 } as const;
@@ -51,21 +52,19 @@ export const motion = {
 } as const;
 
 /**
- * Font files bundled with the app. Figtree is for everything read and tapped.
- * Bricolage Grotesque is for greetings, titles and questions. Archivo stays
- * for the VIBHA wordmark. Both new families are OFL (assets/fonts/*-OFL.txt).
+ * Font files bundled with the app: Archivo for everything, as on the website
+ * (static cuts of the same family), the pixel faces for scores and timers.
  */
 export const fonts = {
-  body: "Figtree-400",
-  medium: "Figtree-500",
-  semibold: "Figtree-600",
-  h3: "Figtree-700",
-  bold: "Figtree-700",
-  /** Greetings, titles, questions: Bricolage Grotesque. */
-  h1: "Bricolage-600",
-  display: "Bricolage-600",
-  /** The big IN and OUT words. */
-  big: "Bricolage-700",
+  body: "Archivo-420",
+  medium: "Archivo-500",
+  semibold: "Archivo-600",
+  h3: "Archivo-700",
+  bold: "Archivo-700",
+  h1: "Archivo-750",
+  display: "Archivo-800",
+  /** Big numbers on tiles, and the IN and OUT words. */
+  big: "Archivo-800",
   wordmark: "Archivo-Wordmark",
   /** Pixel accents: letters and digits. Scores and timers only. */
   pixel: "Silkscreen",
@@ -77,8 +76,8 @@ export const fonts = {
 
 /** Type scale (phone column of the web table). size / line height, weight, tracking. */
 export const type = {
-  display: { fontFamily: fonts.display, fontSize: 32, lineHeight: 35, letterSpacing: -0.64 },
-  h1: { fontFamily: fonts.h1, fontSize: 27, lineHeight: 31, letterSpacing: -0.54 },
+  display: { fontFamily: fonts.display, fontSize: 32, lineHeight: 36, letterSpacing: -0.8 },
+  h1: { fontFamily: fonts.h1, fontSize: 26, lineHeight: 31, letterSpacing: -0.5 },
   h2: { fontFamily: fonts.h1, fontSize: 21, lineHeight: 25, letterSpacing: -0.21 },
   h3: { fontFamily: fonts.h3, fontSize: 17, lineHeight: 23 },
   body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24 },
@@ -99,7 +98,7 @@ export type TypeName = keyof typeof type;
  * everything else.
  */
 export const fixed = {
-  blue: "#1d44d8",
+  blue: "#2a37e8",
   lime: "#cdf24b",
   ink: "#111111",
   white: "#ffffff",
@@ -114,10 +113,8 @@ export const fixed = {
 } as const;
 
 /**
- * The five areas of the app. Each has one soft colour family (Gen Z minimal:
- * one accent family per screen, never loud). Home is VIBHA lime, Learn VIBHA
- * blue, Practise peach (blue's warm complement), Medicines mint (the anxiety
- * family's teal), Me lilac (the antipsychotic family's violet).
+ * The areas of the app. In Blocks they all wear the one blue: a place is told
+ * by its name and its tab, not by a colour of its own.
  */
 export type Area = "home" | "learn" | "practise" | "library" | "me";
 
@@ -130,15 +127,20 @@ export type Area = "home" | "learn" | "practise" | "library" | "me";
  */
 export type Swatch = { wash: string; deep: string; onDeep: string };
 
+/** One accent for every area. */
+const everywhere = (x: Swatch): Record<Area, Swatch> => ({ home: x, learn: x, practise: x, library: x, me: x });
+
 export type Palette = {
   dark: boolean;
-  /** The blue field behind everything: the place you are in. Never a surface for long text. */
+  /** The blue behind a screen that fills itself with it (a game, a quiz, signing in). The page colour inside `PageField`. */
   field: string;
   /** Text and icons on the field. */
   onField: string;
   onFieldMuted: string;
   /** A soft see-through patch on the field (the "now" pill, round buttons, a progress track). */
   fieldTint: string;
+  /** A mark on the field that must stand out (a progress line, a live dot): lime on blue, blue on a page. */
+  mark: string;
   /** The field at full strength, for a full-screen flood that must stand apart from the layer (the OUT flood). `onField` text on it. */
   fieldFlood: string;
   /** The soft white layer that rises over the field (same as `bg`). */
@@ -223,59 +225,53 @@ export type Palette = {
 
 export const light: Palette = {
   dark: false,
-  field: "#1d44d8",
+  field: "#2a37e8",
   onField: "#ffffff",
-  // 90% white: 6.2:1 on the field and 4.75:1 on a field patch (the "now" pill's second line). 80% was 4.1:1 there.
+  // 90% white: 6:1 on the blue, 4.6:1 on a patch of it.
   onFieldMuted: "rgba(255,255,255,0.9)",
   fieldTint: "rgba(255,255,255,0.14)",
-  fieldFlood: "#1d44d8",
-  layer: "#fbfaf6",
-  stone: "#efede6",
+  mark: "#cdf24b",
+  fieldFlood: "#2a37e8",
+  layer: "#ffffff",
+  stone: "#f0f0f0",
   lime: "#cdf24b",
-  onLime: "#12131a",
+  onLime: "#111111",
   missBg: "#ffd9c9",
   right: "#cdf24b",
-  onRight: "#12131a",
-  // Contrast, deep on wash / on bg: lime 6.1 / 6.2, blue 6.3 / 6.7, peach 5.2 / 5.5, mint 5.3 / 5.8, lilac 6.1 / 6.7.
-  areas: {
-    home: { wash: "#e9f3bd", deep: "#4a6400", onDeep: "#ffffff" },
-    learn: { wash: "#e3e8fb", deep: "#1d44d8", onDeep: "#ffffff" },
-    practise: { wash: "#fbe3d6", deep: "#a8431a", onDeep: "#ffffff" },
-    library: { wash: "#d8eeea", deep: "#0b6b70", onDeep: "#ffffff" },
-    me: { wash: "#e9e2fa", deep: "#6430d0", onDeep: "#ffffff" },
-  },
-  bg: "#fbfaf6",
-  card: "#efede6",
-  ink: "#12131a",
-  muted: "#565864",
+  onRight: "#111111",
+  areas: everywhere({ wash: "#e6e6e6", deep: "#2a37e8", onDeep: "#ffffff" }),
+  bg: "#ffffff",
+  card: "#f0f0f0",
+  ink: "#111111",
+  muted: "#4d4d4d",
   primary: "#cdf24b",
   onPrimary: "#111111",
-  brand: "#1d44d8",
+  brand: "#2a37e8",
   onBrand: "#ffffff",
-  link: "#1d44d8",
-  hairline: "rgba(18,19,26,0.11)",
-  tint: "rgba(18,19,26,0.05)",
-  cardLine: "rgba(18,19,26,0.22)",
-  line: "#12131a",
-  shadow: "#12131a",
+  link: "#2a37e8",
+  hairline: "rgba(17,17,17,0.12)",
+  tint: "rgba(17,17,17,0.05)",
+  cardLine: "rgba(17,17,17,0.22)",
+  line: "#111111",
+  shadow: "#111111",
   danger: "#c4271b",
   onDanger: "#ffffff",
   alertBg: "#fdecea",
   alertFg: "#b42318",
   successBg: "#eaf6b8",
-  successFg: "#12131a",
-  band: "#12131a",
+  successFg: "#111111",
+  band: "#111111",
   onBand: "#ffffff",
-  scrim: "rgba(8,12,40,0.5)",
-  skeleton: "rgba(18,19,26,0.08)",
+  scrim: "rgba(0,0,0,0.5)",
+  skeleton: "rgba(17,17,17,0.08)",
   raised: "#ffffff",
-  faint: "#5e606c",
-  accent: "#1d44d8",
+  faint: "#5c5c5c",
+  accent: "#2a37e8",
   onAccent: "#ffffff",
-  fieldLine: "rgba(18,19,26,0.5)",
-  selected: "rgba(29,68,216,0.07)",
-  pill: "rgba(29,68,216,0.10)",
-  switchOn: "#1d44d8",
+  fieldLine: "rgba(17,17,17,0.5)",
+  selected: "rgba(42,55,232,0.07)",
+  pill: "rgba(42,55,232,0.10)",
+  switchOn: "#2a37e8",
   switchThumb: "#ffffff",
   shimmer: "rgba(255,255,255,0.75)",
   ok: "#1f7a35",
@@ -286,65 +282,58 @@ export const light: Palette = {
   onPaper: "#111111",
   onPaperMuted: "#4d4d4d",
   paperLine: "rgba(17,17,17,0.12)",
-  sk: { ink: "#1a1a1a", soft: "#8a8a8a", paper: "#ffffff", blue: "#1d44d8", lime: "#cdf24b", red: "#c4271b", wash: "#e8edff" },
+  sk: { ink: "#1a1a1a", soft: "#737373", paper: "#ffffff", blue: "#2a37e8", lime: "#cdf24b", red: "#c4271b", wash: "#e9ebfd" },
 };
 
 export const dark: Palette = {
   dark: true,
-  field: "#17257a",
+  field: "#3541f0",
   onField: "#ffffff",
-  onFieldMuted: "rgba(255,255,255,0.78)",
-  fieldTint: "rgba(255,255,255,0.12)",
-  // Brighter than the dark field, so the flood reads as a colour on the dark layer. White on it 8.7:1.
-  fieldFlood: "#2b3fae",
-  layer: "#13151d",
-  stone: "#21242f",
+  onFieldMuted: "rgba(255,255,255,0.9)",
+  fieldTint: "rgba(255,255,255,0.14)",
+  mark: "#cdf24b",
+  fieldFlood: "#3541f0",
+  layer: "#0d0d0d",
+  stone: "#1e1e1e",
   lime: "#cdf24b",
-  onLime: "#12131a",
+  onLime: "#111111",
   missBg: "#5c2a1a",
   right: "#cdf24b",
-  onRight: "#12131a",
-  // Contrast, deep on wash / on card: lime 11.7 / 13, blue 7.5 / 8.6, peach 8.9 / 9.9, mint 9.1 / 10, lilac 8.2 / 9.
-  areas: {
-    home: { wash: "#212a0b", deep: "#cdf24b", onDeep: "#111111" },
-    learn: { wash: "#19214a", deep: "#9db1ff", onDeep: "#111111" },
-    practise: { wash: "#2f1e12", deep: "#ffaf85", onDeep: "#111111" },
-    library: { wash: "#0c2927", deep: "#6fd8cc", onDeep: "#111111" },
-    me: { wash: "#231a3e", deep: "#c4abff", onDeep: "#111111" },
-  },
-  bg: "#13151d",
-  card: "#21242f",
-  ink: "#f2f3f7",
-  muted: "#aeb2c0",
+  onRight: "#111111",
+  areas: everywhere({ wash: "#2a2a2a", deep: "#7f8cff", onDeep: "#111111" }),
+  bg: "#0d0d0d",
+  card: "#1e1e1e",
+  ink: "#ffffff",
+  muted: "#b5b5b5",
   primary: "#cdf24b",
   onPrimary: "#111111",
-  brand: "#1d44d8",
+  brand: "#3541f0",
   onBrand: "#ffffff",
-  link: "#b9c6ff",
-  hairline: "rgba(242,243,247,0.13)",
-  tint: "rgba(242,243,247,0.06)",
-  cardLine: "rgba(242,243,247,0.26)",
-  line: "#f2f3f7",
+  link: "#7f8cff",
+  hairline: "rgba(255,255,255,0.13)",
+  tint: "rgba(255,255,255,0.06)",
+  cardLine: "rgba(255,255,255,0.26)",
+  line: "#ffffff",
   shadow: "#000000",
   danger: "#ff6b5e",
   // White on the dark theme's light red is 2.8:1; ink is 6.6:1.
-  onDanger: "#12131a",
+  onDanger: "#111111",
   alertBg: "#3b1513",
   alertFg: "#ff9a90",
   successBg: "#27300d",
   successFg: "#cdf24b",
-  band: "#f2f3f7",
-  onBand: "#12131a",
-  scrim: "rgba(4,6,20,0.66)",
-  skeleton: "rgba(242,243,247,0.1)",
-  raised: "#2a2e3b",
-  faint: "#9ea2b2",
-  accent: "#b9c6ff",
-  onAccent: "#12131a",
-  fieldLine: "rgba(242,243,247,0.42)",
-  selected: "rgba(185,198,255,0.10)",
-  pill: "rgba(185,198,255,0.16)",
-  switchOn: "#cdf24b",
+  band: "#ffffff",
+  onBand: "#111111",
+  scrim: "rgba(0,0,0,0.66)",
+  skeleton: "rgba(255,255,255,0.1)",
+  raised: "#262626",
+  faint: "#a3a3a3",
+  accent: "#7f8cff",
+  onAccent: "#111111",
+  fieldLine: "rgba(255,255,255,0.45)",
+  selected: "rgba(127,140,255,0.12)",
+  pill: "rgba(127,140,255,0.18)",
+  switchOn: "#7f8cff",
   switchThumb: "#111111",
   shimmer: "rgba(255,255,255,0.07)",
   ok: "#7bd88f",
@@ -355,7 +344,7 @@ export const dark: Palette = {
   onPaper: "#111111",
   onPaperMuted: "#4d4d4d",
   paperLine: "rgba(17,17,17,0.14)",
-  sk: { ink: "#f2f2f2", soft: "#8f8f8f", paper: "#161616", blue: "#8fa6ff", lime: "#cdf24b", red: "#ff7b6e", wash: "#1d2547" },
+  sk: { ink: "#f2f2f2", soft: "#9a9a9a", paper: "#161616", blue: "#7f8cff", lime: "#cdf24b", red: "#ff7b6e", wash: "#20244f" },
 };
 
 /**

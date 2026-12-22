@@ -41,7 +41,7 @@ export function ViewAsBar({ visible }: { visible: boolean }) {
         accessibilityRole="button"
         accessibilityLabel="Viewing as a student. Back to admin"
         onPress={stopViewAs}
-        style={({ pressed }) => ({ minHeight: layout.target, flexDirection: "row", alignItems: "center", gap: space[2], borderRadius: 24, paddingHorizontal: space[4], backgroundColor: c.band, opacity: pressed ? 0.85 : 1 })}
+        style={({ pressed }) => ({ minHeight: layout.target, flexDirection: "row", alignItems: "center", gap: space[2], borderRadius: 10, paddingHorizontal: space[4], backgroundColor: c.band, opacity: pressed ? 0.85 : 1 })}
       >
         <Eye size={18} color={c.onBand} />
         <T v="small" tone="onBand">
