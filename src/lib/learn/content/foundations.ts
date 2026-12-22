@@ -71,9 +71,9 @@ export const SIGNS: Unit = {
         mcq("sg14", "Feeling that you yourself are unreal or detached, like watching yourself, is:", ["Derealisation", "Depersonalisation", "Delusion of control", "Dissociative amnesia"], 1,
           "Depersonalisation = 'I feel unreal'. Derealisation = 'the world feels unreal'.",
           "Depersonalisation: altered experience of the self as unreal/detached with intact reality testing; derealisation: the surroundings feel unreal."),
-        sort("sg15", "Which of these are Schneider's first-rank symptoms?", ["First-rank", "Not first-rank"], [
-          ["Thought insertion", 0], ["Voices commenting on your actions", 0], ["Low mood", 1], ["Thought broadcasting", 0], ["Visual hallucinations", 1], ["Passivity (made actions)", 0],
-        ], "First-rank symptoms are about thoughts or actions being controlled from outside, and certain voices.",
+        sort("sg15", "Schneider listed some symptoms he found most telling for schizophrenia (first-rank symptoms). Which of these are on his list?", ["First-rank", "Not first-rank"], [
+          ["Thought insertion", 0], ["Voices commenting on your actions", 0], ["Low mood", 1], ["Thought broadcasting", 0], ["Visual hallucinations", 1], ["Feeling someone else is moving your body (passivity)", 0],
+        ], "On his list: thoughts put in, taken out or broadcast; a voice describing what you do; voices talking about you; feeling your body, feelings or acts are controlled from outside. Seeing things can happen in psychosis, but it is not on his list and points more to a medical or drug cause. Low mood is not on it either.",
           "Schneider's FRS include audible thoughts, third-person/running-commentary voices, thought insertion/withdrawal/broadcasting, passivity experiences and delusional perception. Suggestive of, not specific to, schizophrenia."),
         tf("sg16", "An overvalued idea is held with strong emotion but is understandable and not as fixed as a delusion.", true,
           "Strongly held, makes sense in context, can shift a little.",
@@ -148,7 +148,7 @@ export const MSE: Unit = {
           "Cognitive examination: consciousness, orientation, attention/concentration (serial 7s, months backwards), memory (registration/recall), and screening tools like MMSE/MoCA."),
         match("ms6", "Match the cognitive test to what it checks", [
           ["Serial 7s", "Attention and concentration"],
-          ["Recall 3 words after 5 minutes", "Short-term memory"],
+          ["Recall 3 words after 5 minutes", "Recent memory (delayed recall)"],
           ["Clock drawing", "Visuospatial and executive function"],
           ["Similarities (apple/orange)", "Abstract thinking"],
         ], "Each bedside test targets one skill.",
@@ -166,7 +166,7 @@ export const MSE: Unit = {
         mcq("ms8", "Which is the best MSE line for appearance?", ["Looks crazy", "Unkempt, wearing stained clothes, poor eye contact", "Seems depressed", "Normal guy"], 1,
           "Describe facts anyone else would also see.",
           "Appearance and behaviour: grooming, dress, eye contact, rapport, psychomotor activity, any abnormal movements, in objective terms."),
-        mcq("ms9", "'Speech normal in rate, volume and tone; coherent and relevant.' What is missing that you would add if present?", ["Nothing, it's complete", "Latency of response or reduced output", "Mood", "Diagnosis"], 1,
+        mcq("ms9", "Which of these also belongs under Speech?", ["What mood they report", "How long the person takes to answer", "What they believe", "What diagnosis they have"], 1,
           "Also note slowness to answer or very little speech.",
           "Speech: rate, rhythm, volume, tone, quantity, latency, articulation, spontaneity. Increased latency and poverty of speech support depression or negative symptoms."),
         sort("ms10", "Subjective mood (patient's words) or objective affect (your observation)?", ["Subjective mood", "Objective affect"], [

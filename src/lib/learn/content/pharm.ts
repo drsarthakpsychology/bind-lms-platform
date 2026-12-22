@@ -62,7 +62,7 @@ export const ANTIDEPRESSANTS: Unit = {
         tf("ad10", "MAO inhibitors need diet care because aged cheese and other tyramine foods can cause a dangerous rise in blood pressure.", true,
           "The 'cheese reaction'. A hypertensive crisis.",
           "Irreversible MAOIs block intestinal MAO-A, allowing dietary tyramine to trigger noradrenaline release and hypertensive crisis; also contraindicated with serotonergic drugs."),
-        order("ad11", "A client on an antidepressant says they've had thoughts of ending their life since starting it. Your steps:", ["Stay calm and ask directly about plans and intent", "Make sure they are safe right now", "Inform the treating psychiatrist the same day", "Agree a safety plan and follow-up"],
+        order("ad11", "A client on an antidepressant says they've had thoughts of ending their life since starting it. Your steps:", ["Stay calm and ask directly about plans and intent", "Make sure they are safe right now", "Agree a safety plan and tell the psychiatrist the same day"],
           "Ask, keep them safe, tell the psychiatrist today, plan together.",
           "Treatment-emergent suicidality requires same-day risk assessment and prescriber review; never advise stopping medication yourself."),
       ],
