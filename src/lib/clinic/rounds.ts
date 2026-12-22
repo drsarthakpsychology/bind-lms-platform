@@ -1690,18 +1690,22 @@ const dayList = (dates: readonly string[]) => (dates.length < 2 ? dates.map(fmtD
 /**
  * The notice after "Give days again": the first new day comes first (it can be tomorrow), then the
  * days the student does not come any more, then all their days. `was` and `days` are dates still to come.
+ * A kept day (up to `keepUntil`, often today) is said to stay, so it is never read as the first new one.
  */
-export function regiveText(x: { was: readonly string[]; days: readonly string[]; team: string; batch: ClinicBatch; lead: string | null; isLead: boolean; times: ClinicBatchTimes }): { title: string; text: string } {
+export function regiveText(x: { was: readonly string[]; days: readonly string[]; keepUntil: string; team: string; batch: ClinicBatch; lead: string | null; isLead: boolean; times: ClinicBatchTimes }): { title: string; text: string } {
   const days = [...x.days].sort();
   const off = [...x.was].filter((d) => !days.includes(d)).sort();
   const same = !off.length && days.length === x.was.length;
   const when = `${clockWords(x.times[x.batch].start)} to ${clockWords(x.times[x.batch].end)}`;
+  const kept = same ? [] : days.filter((d) => d <= x.keepUntil);
+  const first = days[kept.length];
   const who = x.isLead ? " You lead this team." : x.lead ? ` Lead: ${x.lead}.` : "";
   return {
     title: same ? "Your OPD days" : "Your OPD days changed",
     text: [
       same ? "Your OPD days stay the same." : "",
-      days.length ? `Your first OPD day is ${fmtDay(days[0]!)}, ${when}.` : "You have no OPD days planned now.",
+      kept.length ? `${dayList(kept)} ${kept.length > 1 ? "stay" : "stays"} as before.` : "",
+      first ? `Your first ${same ? "" : "new "}OPD day is ${fmtDay(first)}, ${when}.` : kept.length ? "You have no other OPD days planned now." : "You have no OPD days planned now.",
       off.length ? `You do not come on ${dayList(off)} any more.` : "",
       days.length > 1 ? `All your OPD days: ${dayList(days)}, ${when}.` : "",
       `You are in ${x.team}, ${x.batch}.${who} Open OPD to see your team.`,
@@ -2002,7 +2006,7 @@ async function regiveLive(db: Db, r: RoundRow, edit: Extract<ClinicRoundLiveEdit
   must(await db.from("clinic_opd_settings").upsert({ cohort_id: r.cohort_id, start_date: ctx.window.start, end_date: ctx.window.end, seats: seatsFor(params, ctx.b.settings), updated_by: actor, updated_at: iso(now) }, { onConflict: "cohort_id" }), null);
   // Told right away (owner, 21 Dec 2026: no countdown here, so no wait): one notice and email each, claimed once.
   const notified = tell ? await sendPublishNotices(db, rows[0], next, ctx, actor, now, (u, t, lead) =>
-        regiveText({ was: liveDays.filter((a) => a.user_id === u).map((a) => a.date), days: aheadOf(next).filter((a) => a.user_id === u).map((a) => a.date), team: t.name, batch: t.batch, lead, isLead: t.leadId === u, times }),
+        regiveText({ was: liveDays.filter((a) => a.user_id === u).map((a) => a.date), days: aheadOf(next).filter((a) => a.user_id === u).map((a) => a.date), keepUntil, team: t.name, batch: t.batch, lead, isLead: t.leadId === u, times }),
       ) : 0;
   return { ...(await previewOf(db, r.id, now)), regive: { changed, notified } };
 }

@@ -1329,8 +1329,19 @@ describe("OPD published schedule: give days again, and the schedule repairs itse
     expect((await liveR({ action: "regive" })).status).toBe(200);
     const body = String((tables().notifications ?? []).filter((n) => n.user_id === u).at(-1)!.body);
     expect(body).toContain("You do not come on Tue, 15 Dec any more.");
-    expect(body).toMatch(/Your first OPD day is \w+, \d+ \w+, /);
+    expect(body).toMatch(/Your first new OPD day is \w+, \d+ \w+, /);
     expect(body).not.toMatch(/[\u2013\u2014]/);
+  });
+
+  it("the notice: a kept day stays, the first new day is named, the days that are off are said, same days say so", async () => {
+    const { regiveText } = await import("@/lib/clinic/rounds");
+    const x = { keepUntil: "2026-12-23", team: "Team Cortex", batch: "morning" as const, lead: "Asha", isLead: false, times: { morning: { start: "11:00", end: "14:00" }, evening: { start: "17:00", end: "20:00" } } };
+    const t = regiveText({ ...x, was: ["2026-12-23", "2026-12-24"], days: ["2026-12-30", "2026-12-23"] });
+    expect(t.title).toBe("Your OPD days changed");
+    expect(t.text).toContain("Wed, 23 Dec stays as before. Your first new OPD day is Wed, 30 Dec, ");
+    expect(t.text).toContain("You do not come on Thu, 24 Dec any more.");
+    expect(regiveText({ ...x, was: ["2026-12-30"], days: ["2026-12-30"] }).text).toMatch(/^Your OPD days stay the same\. Your first OPD day is Wed, 30 Dec, /);
+    expect(regiveText({ ...x, was: ["2026-12-24"], days: [] }).text).toMatch(/^You have no OPD days planned now\. You do not come on Thu, 24 Dec any more\./);
   });
 
   it("given again quietly, then again with Tell students: they are told once, even when no day changes", async () => {
