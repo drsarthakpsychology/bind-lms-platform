@@ -4,8 +4,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type * as W from "@/api/contract";
-import { pushOnce } from "@/api/prefetch";
-import { go } from "@/api/prefetch";
+import { go, pushOnce } from "@/api/prefetch";
 import { messageOf } from "@/api/errors";
 import { Button, Field, Label, Row, Stone, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
