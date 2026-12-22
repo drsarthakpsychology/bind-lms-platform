@@ -29,7 +29,7 @@ export function itemCount(c: Case): number {
 function whyParts(it: Extract<Case, { format: "differential" }>["items"][number]): Pick<Step, "why" | "notes"> {
   const p = it.parts;
   if (!p) return { why: it.explain };
-  return { why: p.right, notes: it.options.map((_, k) => [p.picked[k], p.right, p.rest[k], p.next ? `**Next step:** ${p.next}` : null].filter(Boolean).join("\n\n")) };
+  return { why: p.right, notes: it.options.map((_, k) => [p.picked[k], p.right, p.rest[k], p.next ? `Next step: ${p.next}` : null].filter(Boolean).join("\n\n")) };
 }
 
 /**
