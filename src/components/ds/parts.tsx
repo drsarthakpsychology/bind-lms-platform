@@ -33,7 +33,7 @@ export const textButton =
 /* ------------------------------------------------------------------ */
 
 export const fieldClass =
-  "min-h-12 w-full min-w-0 rounded-[var(--ds-radius)] border-[1.5px] border-[var(--ds-card-line)] bg-card px-3 py-2 type-body text-foreground outline-hidden transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] placeholder:text-muted-foreground hover:border-foreground focus-visible:border-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive";
+  "min-h-12 w-full min-w-0 rounded-[var(--ds-radius)] border-[1.5px] border-[var(--ds-field-line,var(--ds-card-line))] bg-card px-3 py-2 type-body text-foreground outline-hidden transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] placeholder:text-muted-foreground hover:border-foreground focus-visible:border-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive";
 
 export const labelClass = "type-small font-semibold text-foreground";
 /* ------------------------------------------------------------------ */
@@ -177,6 +177,31 @@ export function ProgressRing({ pct, label, size = 44, className }: { pct: number
 /* Tabs and text choices                                               */
 /* ------------------------------------------------------------------ */
 
+/**
+ * The one tab part: a row (`tabStrip`) of tabs (`tabClass`). TabRow draws it;
+ * the admin place tabs and ViewTabs use the same two class sets. The Blocks
+ * look recolours them once, by data-ds-tab (globals.css).
+ */
+export const tabStrip = "flex min-w-0 overflow-x-auto border-b border-[var(--ds-hairline)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+export const tabClass = (on: boolean) =>
+  cn(
+    "ds-press relative inline-flex h-12 shrink-0 cursor-pointer items-center px-1 type-small font-semibold outline-hidden transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] focus-visible:ring-2 focus-visible:ring-ring",
+    "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:transition-colors after:duration-[var(--ds-state)]",
+    on ? "text-foreground after:bg-foreground" : "text-muted-foreground hover:text-foreground",
+  );
+
+/** Left, Right, Home and End move between the tabs of a tablist and open the one they land on. */
+function moveTab(e: React.KeyboardEvent<HTMLElement>) {
+  const tabs = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  const i = tabs.indexOf(document.activeElement as HTMLButtonElement);
+  if (i < 0) return;
+  const to = e.key === "ArrowRight" ? (i + 1) % tabs.length : e.key === "ArrowLeft" ? (i - 1 + tabs.length) % tabs.length : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : -1;
+  if (to < 0) return;
+  e.preventDefault();
+  tabs[to].focus();
+  tabs[to].click();
+}
+
 /** Underlined tabs in one row. Links when `href` is given, buttons otherwise. */
 export function TabRow<T extends string>({
   label,
@@ -191,22 +216,16 @@ export function TabRow<T extends string>({
   onSelect?: (id: T) => void;
   className?: string;
 }) {
-  const cls = (on: boolean) =>
-    cn(
-      "ds-press relative inline-flex h-12 shrink-0 cursor-pointer items-center px-1 type-small font-semibold outline-hidden transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] focus-visible:ring-2 focus-visible:ring-ring",
-      "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:transition-colors after:duration-[var(--ds-state)]",
-      on ? "text-foreground after:bg-foreground" : "text-muted-foreground hover:text-foreground",
-    );
   const links = tabs.some((t) => t.href);
   return (
-    <div role={links ? "navigation" : "tablist"} aria-label={label} className={cn("flex min-w-0 gap-6 overflow-x-auto border-b border-[var(--ds-hairline)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)}>
+    <div role={links ? "navigation" : "tablist"} aria-label={label} data-ds-tabs onKeyDown={links ? undefined : moveTab} className={cn(tabStrip, "gap-6", className)}>
       {tabs.map((t) =>
         t.href ? (
-          <Link key={t.id} href={t.href} aria-current={current === t.id ? "page" : undefined} className={cls(current === t.id)}>
+          <Link key={t.id} href={t.href} data-ds-tab aria-current={current === t.id ? "page" : undefined} className={tabClass(current === t.id)}>
             {t.label}
           </Link>
         ) : (
-          <button key={t.id} type="button" role="tab" aria-selected={current === t.id} onClick={() => onSelect?.(t.id)} className={cls(current === t.id)}>
+          <button key={t.id} type="button" role="tab" data-ds-tab aria-selected={current === t.id} tabIndex={current === t.id ? 0 : -1} onClick={() => onSelect?.(t.id)} className={tabClass(current === t.id)}>
             {t.label}
           </button>
         ),

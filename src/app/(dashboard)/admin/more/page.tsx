@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/guards";
+import { blocksOn } from "@/lib/ui/v2-server";
 import { AdminMoreScreen } from "./more-screen";
 
 export const metadata: Metadata = { title: "More" };
@@ -13,5 +14,5 @@ export const metadata: Metadata = { title: "More" };
 export default async function AdminMorePage() {
   const me = await requireAdmin();
   if (!me) redirect("/dashboard");
-  return <AdminMoreScreen email={me.email ?? null} viewOnly={me.role === "view_admin"} />;
+  return <AdminMoreScreen email={me.email ?? null} viewOnly={me.role === "view_admin"} blocks={await blocksOn()} />;
 }

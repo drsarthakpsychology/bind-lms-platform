@@ -47,7 +47,7 @@ export const PRACTISE_GROUPS: HubGroup[] = [
     title: "Cases",
     rows: [
       { href: "/practice/daily", label: "Case of the day", icon: "sun", study: true, full: true },
-      { href: "/practice", label: "All practice cases", icon: "stethoscope", full: true },
+      { href: "/practice", label: "Practice cases", icon: "stethoscope", full: true },
     ],
   },
   {

@@ -400,5 +400,6 @@ export function NextStep({
 
 /* The smaller shared parts (./parts). The client switch is in ./v2. */
 export * from "./parts";
+export * from "./tiles";
 export * from "./motion";
 export * from "./save";

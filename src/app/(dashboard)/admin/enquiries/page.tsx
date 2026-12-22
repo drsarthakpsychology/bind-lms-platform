@@ -56,7 +56,7 @@ export default async function AdminEnquiriesPage({ searchParams }: { searchParam
     const today = new Date(nowMs() + 5.5 * 3600000).toISOString().slice(0, 10);
     const todayCount = enq.filter((p) => p.enquiredAt && new Date(new Date(p.enquiredAt).getTime() + 5.5 * 3600000).toISOString().slice(0, 10) === today).length;
     return (
-      <AdminPage title="Enquiries" lead={`${enq.length} from the public form · ${todayCount} today · ${enq.filter((p) => !p.isStudent).length} not yet students`}>
+      <AdminPage title="Website enquiries" lead={`${enq.length} from the public form · ${todayCount} today · ${enq.filter((p) => !p.isStudent).length} not yet students`}>
         <PipelineV2 scope="enquiries" people={pipe.people} cohorts={pipe.cohorts} initial={{ view: "not_converted", ...sp }} canWrite={isSuperAdmin(me)} paymentReady={pipe.paymentReady} allowance={allowance} waiting={waitingRes.error ? 0 : (waitingRes.count ?? 0)} />
       </AdminPage>
     );
@@ -84,7 +84,7 @@ export default async function AdminEnquiriesPage({ searchParams }: { searchParam
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Enquiry forms"
+        title="Website enquiries"
         description={`People who filled the form on the public site. ${rows.length} total · ${todayCount} today · ${fresh.length} not yet students.`}
       />
 

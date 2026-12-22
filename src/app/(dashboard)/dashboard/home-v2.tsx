@@ -56,7 +56,7 @@ function GoalRing({ pct }: { pct: number }) {
   );
 }
 
-function Today({ goal, quests }: { goal: NonNullable<HomeV2Props["goal"]>; quests: QuestCard | null }) {
+export function Today({ goal, quests }: { goal: NonNullable<HomeV2Props["goal"]>; quests: QuestCard | null }) {
   const pct = Math.min(100, Math.round((goal.points / Math.max(1, goal.goal)) * 100));
   const hit = goal.points >= goal.goal;
   const questLine = quests ? (quests.done ? "quests done" : `${quests.quests.filter((q) => q.done).length} of 3 quests`) : null;

@@ -252,7 +252,7 @@ export function SimReviewList({ rows, v2 = false, initialSessionId = null, canWr
                     </p>
                     {canWrite ? (
                       <>
-                        <textarea
+                        <textarea aria-label="Your comment"
                           value={comments[r.id] ?? ""}
                           onChange={(e) => setComments((c) => ({ ...c, [r.id]: e.target.value }))}
                           rows={2}

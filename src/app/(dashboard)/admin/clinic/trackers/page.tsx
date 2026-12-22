@@ -12,7 +12,7 @@ import { Trackers } from "../_ui/trackers";
 import { ClinicLoadError } from "../_ui/load-error";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Trackers" };
+export const metadata = { title: "Clinic progress" };
 
 /** Per student: attendance, leaves left, cases done of the total, OPD visits. */
 export default async function TrackersPage({ searchParams }: { searchParams: Promise<{ cohort?: string; q?: string; show?: string }> }) {
@@ -22,7 +22,7 @@ export default async function TrackersPage({ searchParams }: { searchParams: Pro
   const [res, ov] = await Promise.all([loadTrackers(cohort), loadOverview(cohort)]);
   const cohortId = res.ok ? res.data.cohortId : null;
   return (
-    <AdminPage title="Trackers" actions={ov.ok ? <CohortSwitch cohorts={ov.data.cohorts} current={cohortId ?? ov.data.cohortId} hrefFor={(id) => `/admin/clinic/trackers?cohort=${id}`} /> : null}>
+    <AdminPage title="Clinic progress" actions={ov.ok ? <CohortSwitch cohorts={ov.data.cohorts} current={cohortId ?? ov.data.cohortId} hrefFor={(id) => `/admin/clinic/trackers?cohort=${id}`} /> : null}>
       {res.ok ? (
         <Trackers
           data={res.data}

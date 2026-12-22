@@ -602,7 +602,7 @@ export function MaterialUploader({
               <GripVertical className="size-4 shrink-0 cursor-grab text-muted-foreground" aria-hidden />
 
               {editingTitleId === m.id ? (
-                <input
+                <input aria-label="File name"
                   autoFocus
                   value={titleDraft}
                   onChange={(e) => setTitleDraft(e.target.value)}

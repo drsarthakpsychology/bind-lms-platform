@@ -1614,10 +1614,10 @@ html[data-cvd="on"] .bg-destructive {
 @keyframes ds-fade-in { from { opacity: 0; } }
 @keyframes ds-fade-out { to { opacity: 0; } }
 @keyframes ds-rise-in { from { opacity: 0; translate: 0 6px; } }
-@keyframes ds-from-right { from { opacity: 0; translate: 16px 0; } }
-@keyframes ds-from-left { from { opacity: 0; translate: -16px 0; } }
-@keyframes ds-to-left { to { opacity: 0; translate: -16px 0; } }
-@keyframes ds-to-right { to { opacity: 0; translate: 16px 0; } }
+@keyframes ds-from-right { from { opacity: 0; translate: var(--ds-page-shift, 16px) 0; } }
+@keyframes ds-from-left { from { opacity: 0; translate: calc(var(--ds-page-shift, 16px) * -1) 0; } }
+@keyframes ds-to-left { to { opacity: 0; translate: calc(var(--ds-page-shift, 16px) * -1) 0; } }
+@keyframes ds-to-right { to { opacity: 0; translate: var(--ds-page-shift, 16px) 0; } }
 
 /* ---- Page change (View Transitions, React <ViewTransition> in PageMotion) ---- */
 /* Clicks during the 220ms change reach the live page instead of the overlay. */
@@ -1979,5 +1979,299 @@ html[data-cvd="on"] .bg-destructive {
   }
   details[open] > .ds-fold-body {
     animation: var(--ds-moment-short) var(--ds-ease-strong) both ds-m-reveal;
+  }
+}
+
+/* =============================================================================
+   BLOCKS (the look_blocks switch, src/lib/ui/look.ts; owner, 23 Dec 2026)
+   =============================================================================
+   Bold tiles read at a glance. A skin over design system v2: tokens first, then
+   the shared parts, all under :root:has([data-look="blocks"]) so sheets and
+   dialogs outside the shell follow too, and nothing here applies when the
+   switch is off. The app shell sets data-look. Unlayered on purpose.
+     blue   #2a37e8 (dark: fill #3541f0, words #7f8cff): the tile that matters,
+            links, progress, the current place, the focus ring
+     lime   #cdf24b: the one main action of a screen, nothing else
+     ink, white and greys: everything else
+   Corners: tiles and cards 12px, buttons and fields 10px (same as the app).
+   Contrast is held by src/components/ds/tokens-blocks.test.ts. */
+:root:has([data-look="blocks"]) {
+  --background: #ffffff;
+  --surface-1: #ffffff;
+  --surface-2: #f0f0f0;
+  --brand: #2a37e8;
+  --link: #2a37e8;
+  --ring: #2a37e8;
+  --input: #767676;
+  --status-info-fg: #2a37e8;
+  --status-warn: #9a5000;
+  --chart-1: #2a37e8;
+  /* One radius for cards and tiles, one for controls. No hard shadows. */
+  --radius: 0.75rem;
+  --shadow-hard-xs: 0 0 #0000;
+  --shadow-hard-sm: 0 0 #0000;
+  --shadow-hard-md: 0 0 #0000;
+  --shadow-hard-lg: 0 0 #0000;
+  --ds-field-line: #767676;
+  --ds-track: #d9dcf9;
+  /* Tiles: fill, words, quiet words. */
+  --tile-blue: #2a37e8;
+  --tile-on-blue: #ffffff;
+  --tile-wash: #e8eafd;
+  --tile-plain: #f0f0f0;
+  --look-side: #111111;
+  --look-side-ink: #d6d6d6;
+}
+:root.dark:has([data-look="blocks"]) {
+  --background: #0d0d0d;
+  --surface-1: #111111;
+  --surface-2: #1e1e1e;
+  --brand: #3541f0;
+  --link: #7f8cff;
+  --ring: #7f8cff;
+  --input: #8a8a8a;
+  --status-info-bg: #20244f;
+  --status-info-fg: #ffffff;
+  --status-warn: #f0a43a;
+  --chart-1: #7f8cff;
+  --ds-field-line: #8a8a8a;
+  --ds-track: #33365c;
+  --tile-blue: #3541f0;
+  --tile-on-blue: #ffffff;
+  --tile-wash: #20244f;
+  --tile-plain: #1e1e1e;
+  --look-side: #181818;
+  --look-side-ink: #d6d6d6;
+}
+
+/* Every place wears the one blue: a place is told by its name and its tab. */
+:root:has([data-look="blocks"]) [data-area] {
+  --area-wash: var(--tile-wash);
+  --area-deep: var(--link);
+  --area-on-deep: #ffffff;
+}
+:root.dark:has([data-look="blocks"]) [data-area] {
+  --area-on-deep: #111111;
+}
+:root:has([data-look="blocks"]) .ds-band,
+:root:has([data-look="blocks"]) [data-area] .ds-hero {
+  border-radius: var(--ds-radius);
+  background: var(--tile-plain);
+}
+/* A title is a title: no stroke under it. Numerals before headings are decoration. */
+:root:has([data-look="blocks"]) .ds-stroke::after { content: none; }
+:root:has([data-look="blocks"]) .type-h1 { font-weight: 800; letter-spacing: -0.025em; }
+:root:has([data-look="blocks"]) .type-pix.ds-accent { font-family: inherit; font-weight: 700; letter-spacing: 0; text-transform: none; }
+
+/* ---- Tiles (src/components/ds/tiles.tsx) ---- */
+.ds-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(8.25rem, auto);
+  gap: 0.625rem;
+}
+@media (min-width: 1024px) {
+  .ds-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+}
+.ds-tile-cell { min-width: 0; }
+.ds-tile-cell[data-size="2"] { grid-column: span 2; }
+.ds-tile {
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  border-radius: var(--ds-radius);
+  padding: 1rem;
+  background: var(--tile-bg);
+  color: var(--tile-ink);
+  transition: translate var(--ds-press) var(--ds-ease), scale var(--ds-press) var(--ds-ease), filter var(--ds-state) var(--ds-ease);
+}
+.ds-tile-cell { --tile-bg: var(--tile-plain, var(--ds-tint)); --tile-ink: var(--foreground); --tile-quiet: var(--muted-foreground); }
+.ds-tile-cell[data-tone="wash"] { --tile-bg: var(--tile-wash, var(--ds-tint)); }
+.ds-tile-cell[data-tone="blue"] { --tile-bg: var(--tile-blue, var(--brand)); --tile-ink: var(--tile-on-blue, var(--brand-foreground)); --tile-quiet: color-mix(in srgb, #ffffff 88%, var(--tile-bg)); }
+.ds-tile-cell[data-tone="lime"] { --tile-bg: var(--primary); --tile-ink: var(--primary-foreground); --tile-quiet: var(--primary-foreground); }
+@media (hover: hover) {
+  a.ds-tile:hover { filter: brightness(0.95); }
+  .dark a.ds-tile:hover { filter: brightness(1.12); }
+}
+a.ds-tile:active { scale: 0.985; }
+.ds-tile-top { display: flex; min-width: 0; align-items: flex-start; gap: 0.5rem; font-size: 0.875rem; line-height: 1.25rem; font-weight: 700; }
+.ds-tile-body { display: flex; min-width: 0; flex-direction: column; gap: 0.375rem; }
+.ds-tile-title { font-size: 1.125rem; line-height: 1.4rem; font-weight: 750; letter-spacing: -0.01em; overflow-wrap: anywhere; text-wrap: balance; }
+.ds-tile-meta { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: var(--tile-quiet); overflow-wrap: anywhere; }
+/* The big number: a date, a count. */
+.ds-big { font-size: clamp(2.25rem, 11vw, 2.75rem); line-height: 1; font-weight: 850; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ds-tile-cell[data-size="2"] .ds-big { font-size: clamp(2.75rem, 15vw, 4rem); }
+@media (min-width: 1024px) {
+  .ds-tile { padding: 1.125rem; }
+  .ds-tile-cell[data-size="2"] .ds-tile-title { font-size: 1.5rem; line-height: 1.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-tile { transition: none; }
+  a.ds-tile:active { scale: none; }
+}
+
+/* ---- Progress: blue on its own pale track (5.5:1 light, 3.9:1 dark), white on a blue tile ---- */
+:root:has([data-look="blocks"]) :is([data-progress-line], [role="progressbar"]:has(> .ds-fill), [data-slot="progress"]) { background: var(--ds-track); }
+:root:has([data-look="blocks"]) :is([data-progress-line] > div, [role="progressbar"] > .ds-fill, [data-slot="progress-indicator"], .bg-primary[class*="var(--ds-fill)"]) { background-color: var(--link); }
+:root:has([data-look="blocks"]) [data-slot="progress"] { border-width: 0; height: 0.5rem; }
+:root:has([data-look="blocks"]) .ds-tile-cell[data-tone="blue"] [data-progress-line] { background: color-mix(in srgb, #ffffff 28%, var(--tile-bg)); }
+:root:has([data-look="blocks"]) .ds-tile-cell[data-tone="blue"] [data-progress-line] > div { background-color: #ffffff; }
+:root:has([data-look="blocks"]) .ds-tile-cell[data-tone="lime"] [data-progress-line] { background: color-mix(in srgb, #111111 22%, var(--tile-bg)); }
+:root:has([data-look="blocks"]) .ds-tile-cell[data-tone="lime"] [data-progress-line] > div { background-color: #111111; }
+
+/* ---- Buttons: flat fills, no lift. Lime is the main action, blue confirms, the rest have a thin edge ---- */
+:root:has([data-look="blocks"]) .btn-sweep::before { content: none; }
+:root:has([data-look="blocks"]) .btn-sweep.bg-primary { --sweep-text: var(--primary-foreground); }
+:root:has([data-look="blocks"]) .btn-sweep.bg-brand { --sweep-text: var(--brand-foreground); }
+:root:has([data-look="blocks"]) .btn-sweep:is(.bg-card, .bg-secondary) { --sweep-text: var(--foreground); border-width: 1.5px; border-color: var(--ds-field-line); }
+:root:has([data-look="blocks"]) :is(a, button).bg-primary { border-color: transparent; }
+:root:has([data-look="blocks"]) .btn-sweep.bg-brand { border-color: transparent; }
+@media (hover: hover) {
+  :root:has([data-look="blocks"]) :is(a, button):is(.bg-primary, .bg-brand):hover { translate: none; filter: brightness(0.94); }
+  :root:has([data-look="blocks"]) .btn-sweep:is(.bg-card, .bg-secondary):hover { translate: none; background: var(--accent); }
+}
+
+/* ---- Boxes on screens not redrawn yet: a thin grey edge instead of 2px ink. Chosen things keep their ink edge ---- */
+:root:has([data-look="blocks"]) :is(div, section, article, li, ul, ol, details, header, aside, form, table, figure, p, span).border-2.border-foreground:not([aria-current], [aria-selected="true"], [aria-pressed="true"], [data-state="checked"]) {
+  border-width: 1.5px;
+  border-color: var(--ds-card-line);
+}
+
+/* ---- Fields: an edge you can see (4.5:1 light, 4.8:1 dark or more) ---- */
+:root:has([data-look="blocks"]) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), select, textarea):not([class*="border-0"], [class*="border-transparent"], [aria-invalid="true"], :focus-visible) {
+  border-color: var(--ds-field-line);
+}
+
+/* ---- The one tab part: a blue line under the open tab ---- */
+:root:has([data-look="blocks"]) [data-ds-tab]:is([aria-current="page"], [aria-selected="true"]) { color: var(--foreground); font-weight: 750; border-color: var(--link); }
+:root:has([data-look="blocks"]) [data-ds-tab]::after { height: 3px; }
+:root:has([data-look="blocks"]) [data-ds-tab]:is([aria-current="page"], [aria-selected="true"])::after { background: var(--link); }
+/* The second row under a tab: small blocks, so the two rows never look like the same thing. */
+:root:has([data-look="blocks"]) [data-ds-tab="sub"] { height: 2.75rem; padding-inline: 0.75rem; border-radius: var(--radius-input); }
+:root:has([data-look="blocks"]) [data-ds-tab="sub"]::after { content: none; }
+:root:has([data-look="blocks"]) [data-ds-tab="sub"][aria-current="page"] { background: var(--tile-wash); }
+:root:has([data-look="blocks"]) [data-ds-tabs]:has([data-ds-tab="sub"]) { column-gap: 0.25rem; }
+
+/* ---- Focus: one full strength ring everywhere, never a pale one ---- */
+:root:has([data-look="blocks"]) :focus-visible:not([tabindex="-1"]) {
+  --tw-ring-shadow: 0 0 #0000;
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+:root:has([data-look="blocks"]) :is(.bottom-tabs a, [data-ds-tab], input, select, textarea):focus-visible { outline-offset: -3px; }
+:root:has([data-look="blocks"]) :is(input, select, textarea):focus-visible { outline-offset: 0; }
+
+/* ---- The menus: a black sidebar with the current place in blue ---- */
+:root:has([data-look="blocks"]) .app-side {
+  --ring: #cdf24b;
+  border-right-width: 0;
+  background: var(--look-side);
+  color: var(--look-side-ink);
+}
+:root:has([data-look="blocks"]) .app-side .nav-link { min-height: 3rem; border-color: transparent; color: var(--look-side-ink); font-weight: 600; font-size: 0.9375rem; }
+:root:has([data-look="blocks"]) .app-side .nav-link .nav-icon { color: inherit; }
+:root:has([data-look="blocks"]) .app-side .nav-link:hover { background: #2e2e2e; color: #ffffff; }
+:root:has([data-look="blocks"]) .app-side .nav-link[data-lit] { background: #3541f0; color: #ffffff; font-weight: 700; }
+:root:has([data-look="blocks"]) .app-side .side-fold { color: var(--look-side-ink); }
+:root:has([data-look="blocks"]) .app-side .side-fold:hover { background: #2e2e2e; color: #ffffff; }
+:root:has([data-look="blocks"]) .app-side .side-wide { border-color: #767676; }
+@container side (max-width: 7rem) {
+  :root:has([data-look="blocks"]) .app-side .nav-link { min-height: 4rem; font-size: 0.75rem; }
+}
+:root:has([data-look="blocks"]) .bottom-tabs a[data-lit] { color: var(--link); }
+
+/* =============================================================================
+   BLOCKS MOTION (owner, 23 Dec 2026: "each element should have this fluidity")
+   =============================================================================
+   CSS only, no library. The shared parts carry it, so every screen gets it:
+     press       sinks a little at once, springs back when let go
+     arrive      tiles, then rows, rise in one after another; numbers count, bars fill
+     move        the open tab's mark glides to the new one; pages slide the way you go
+     answer      right pops, wrong shakes a little; the tick draws itself (SuccessMark)
+   Rules: transform and opacity (the gliding mark is one small bar), one-shot,
+   never between a tap and its result, off with reduced motion, and nothing
+   moves on its own inside [data-calm] (reading, mock tests, attendance). */
+:root:has([data-look="blocks"]) {
+  /* One spring: 9% past, then home. Used for releases and arrivals. */
+  --look-spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.071, 1.093 24.3%, 1.084 27.6%, 1.021 38.4%, 0.996 44.5%, 0.991 50.1%, 1.001 73.9%, 1);
+  --look-release: 340ms;
+  --ds-ease-spring: var(--look-spring);
+  --ds-page-shift: 32px;
+  --ds-stagger-list: 35ms;
+}
+@keyframes look-rise { from { opacity: 0; transform: translateY(22px) scale(0.96); } }
+@keyframes look-row { from { opacity: 0; translate: 0 14px; } }
+@keyframes look-pop { 40% { scale: 1.06; } }
+@keyframes look-shake { 20% { translate: -6px 0; } 45% { translate: 5px 0; } 70% { translate: -3px 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Pop: the right answer (MOMENT.pop, or data-answer="right" on the choice). */
+  .ds-pop { animation: look-pop 420ms ease-out both; }
+
+  /* ---- Press: down in 90ms, back on the spring ---- */
+  :root:has([data-look="blocks"]) :is(.ds-press, a.ds-tile, [data-slot="button"], .btn-sweep, .bottom-tabs a, .app-side .nav-link, :is(a, button).bg-primary):not(:active) {
+    transition-property: scale, translate, background-color, border-color, color, filter;
+    transition-duration: var(--look-release), var(--ds-state), var(--ds-state), var(--ds-state), var(--ds-state), var(--ds-state);
+    transition-timing-function: var(--look-spring), var(--ds-ease), var(--ds-ease), var(--ds-ease), var(--ds-ease), var(--ds-ease);
+  }
+  :root:has([data-look="blocks"]) :is(.ds-press, a.ds-tile, [data-slot="button"], .btn-sweep, .app-side .nav-link, :is(a, button).bg-primary):active:not(:disabled) {
+    scale: 0.95;
+    translate: none;
+    transition: scale 90ms var(--ds-ease-strong);
+  }
+  :root:has([data-look="blocks"]) .ds-press-row:active { scale: 0.98; }
+
+  /* ---- Arrive ---- */
+  :root:has([data-look="blocks"]) .ds-tiles:not(.ds-tiles-still, [data-calm] *) > .ds-tile-cell {
+    animation: look-rise 520ms var(--look-spring) backwards;
+    animation-delay: calc(var(--look-i, 0) * 50ms);
+  }
+  .ds-tiles > :nth-child(2) { --look-i: 1; }
+  .ds-tiles > :nth-child(3) { --look-i: 2; }
+  .ds-tiles > :nth-child(4) { --look-i: 3; }
+  .ds-tiles > :nth-child(5) { --look-i: 4; }
+  .ds-tiles > :nth-child(6) { --look-i: 5; }
+  .ds-tiles > :nth-child(n + 7) { --look-i: 6; }
+  /* The number and the bar follow their tile in. */
+  :root:has([data-look="blocks"]) .ds-tile .ds-count { animation-duration: 800ms; animation-delay: calc(var(--look-i, 0) * 50ms + 120ms); }
+  :root:has([data-look="blocks"]) .ds-tile .ds-fill { animation-duration: 900ms; animation-delay: calc(var(--look-i, 0) * 50ms + 200ms); }
+  :root:has([data-look="blocks"]) [data-ds-list] > li:nth-child(-n + 8) { animation-name: look-row; animation-duration: 380ms; }
+
+  /* ---- Answers ---- */
+  :root:has([data-look="blocks"]) [data-answer="right"] { animation: look-pop 420ms ease-out both; }
+  :root:has([data-look="blocks"]) :is([data-answer="wrong"], .ds-nudge) { animation: look-shake 380ms ease-in-out both; }
+
+  /* ---- Calm places: things are simply there ---- */
+  :root:has([data-look="blocks"]) [data-calm] :is(.ds-tile-cell, [data-ds-list] > li, .ds-count, .ds-fill, [data-answer]) { animation: none; }
+}
+
+/* ---- The open tab's mark glides (CSS anchors; other browsers keep the plain line) ---- */
+@supports (anchor-name: --a) and (anchor-scope: all) and (width: anchor-size(width)) {
+  :root:has([data-look="blocks"]) :is([data-ds-tabs], .app-side nav) { position: relative; anchor-scope: --look-on; }
+  :root:has([data-look="blocks"]) [data-ds-tabs] [data-ds-tab]:is([aria-current="page"], [aria-selected="true"]),
+  :root:has([data-look="blocks"]) .app-side .nav-link[data-lit] { anchor-name: --look-on; }
+  :root:has([data-look="blocks"]) :is([data-ds-tabs], .app-side nav)::before {
+    content: "";
+    position: absolute;
+    position-anchor: --look-on;
+    left: anchor(left);
+    width: anchor-size(width);
+    pointer-events: none;
+  }
+  :root:has([data-look="blocks"]) [data-ds-tabs]:not(:has([data-ds-tab="sub"]))::before { top: calc(anchor(bottom) - 2px); height: 3px; border-radius: 999px; background: var(--link); }
+  :root:has([data-look="blocks"]) [data-ds-tabs]:not(:has([data-ds-tab="sub"])) [data-ds-tab]:is([aria-current="page"], [aria-selected="true"])::after { background: transparent; }
+  :root:has([data-look="blocks"]) [data-ds-tabs]:has([data-ds-tab="sub"])::before { top: anchor(top); height: anchor-size(height); border-radius: var(--radius-input); background: var(--tile-wash); }
+  :root:has([data-look="blocks"]) [data-ds-tab="sub"][aria-current="page"] { background: transparent; }
+  :root:has([data-look="blocks"]) .app-side nav { isolation: isolate; }
+  :root:has([data-look="blocks"]) .app-side nav::before { z-index: -1; top: anchor(top); height: anchor-size(height); border-radius: var(--radius-input); background: #3541f0; }
+  :root:has([data-look="blocks"]) .app-side .nav-link[data-lit] { background: transparent; }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:has([data-look="blocks"]) :is([data-ds-tabs], .app-side nav)::before { transition: left 380ms var(--look-spring), top 380ms var(--look-spring), width 260ms var(--ds-ease-strong), height 260ms var(--ds-ease-strong); }
   }
 }

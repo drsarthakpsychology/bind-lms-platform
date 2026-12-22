@@ -22,7 +22,10 @@ export function MeView({
   whatsappHref,
   student,
   preview,
+  blocks = false,
 }: {
+  /** The Blocks look: my OPD team is in the Clinic place, not here. */
+  blocks?: boolean;
   name: string | null;
   email: string | null;
   /** "Student", "Alumni", "Admin"... */
@@ -60,7 +63,7 @@ export function MeView({
         <div data-me-columns className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[var(--ds-section)] @3xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] @3xl:items-start @3xl:gap-x-12">
           {groups.length ? (
             <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
-              {student && !preview ? <MyOpdTeamRow /> : null}
+              {student && !preview && !blocks ? <MyOpdTeamRow /> : null}
               <HubGroups groups={groups} />
             </div>
           ) : null}

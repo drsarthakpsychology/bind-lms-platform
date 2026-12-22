@@ -5,7 +5,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { loadFunnel } from "@/lib/funnel/load";
 import { AdminPage, Block, Empty, Facts, Meter, Notice } from "../_v2/kit";
 
-export const metadata: Metadata = { title: "Requests: where people stop" };
+export const metadata: Metadata = { title: "Where people stop" };
 export const dynamic = "force-dynamic";
 
 const PAGE_NAMES: Record<string, string> = {
@@ -36,7 +36,7 @@ export default async function RequestsFunnelPage() {
 
   return (
     <AdminPage
-      title="Requests: where people stop"
+      title="Where people stop"
       lead="Last 30 days on the public website, from the first page to a sent request. Private counts only: no names, no cookies."
       back={{ href: "/admin/enquiries", label: "Enquiries" }}
       width="default"

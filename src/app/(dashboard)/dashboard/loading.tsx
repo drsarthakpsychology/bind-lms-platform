@@ -1,7 +1,8 @@
 import { LoadingFrame } from "@/components/design-system/slow-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HomeLoading } from "@/components/ds/loading";
-import { V2Switch } from "@/components/ds/v2";
+import { BlocksSwitch, V2Switch } from "@/components/ds/v2";
+import { HomeBlocksSkeleton } from "./home-blocks";
 
 /**
  * Home while it loads: the same shape as Home itself, so nothing jumps when
@@ -12,7 +13,7 @@ import { V2Switch } from "@/components/ds/v2";
 export default function Loading() {
   return (
     <V2Switch
-      next={<HomeLoading />}
+      next={<BlocksSwitch next={<HomeBlocksSkeleton />} old={<HomeLoading />} />}
       old={
         <LoadingFrame>
           <div className="mx-auto w-full max-w-5xl space-y-6">

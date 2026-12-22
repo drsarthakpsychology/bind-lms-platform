@@ -27,7 +27,7 @@ export type WeakItem = { itemId: string; prompt?: string; correctPct: number; at
 /** Review, needs a look (v2). The queue first; weak quiz questions under it as a table. */
 export function TriageV2({ needs, autoReleased, weakQuizItems }: { needs: TriageNeed[]; autoReleased: number; weakQuizItems: WeakItem[] }) {
   return (
-    <AdminPage title="Needs a look" lead={`${needs.length} practice session${needs.length === 1 ? "" : "s"} to check · ${autoReleased} released without review this week`}>
+    <AdminPage title="Practice scores to check" lead={`${needs.length} practice session${needs.length === 1 ? "" : "s"} to check · ${autoReleased} released without review this week`}>
       <Block title="Practice sessions" count={needs.length || undefined}>
         {needs.length ? (
           <Rows label="Sessions to review">
@@ -133,7 +133,7 @@ export function SubmissionsV2({
   };
   return (
     <AdminPage
-      title="Submissions"
+      title="Submitted work"
       lead={pending ? `${pending} waiting for a check` : "Nothing is waiting for a check."}
       actions={
         start ? (
