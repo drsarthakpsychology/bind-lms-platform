@@ -10,7 +10,7 @@ Fast apps do not load faster; they load earlier and wait less often:
 
 1. **Show the saved copy at once, refresh quietly** (stale while
    revalidate). Every answer is kept on the phone (TanStack Query persisted
-   cache, 24 hours, wiped on sign-out) and a screen opens on it with no
+   cache, 14 days, wiped on sign-out) and a screen opens on it with no
    skeleton, then swaps in the fresh answer when it lands.
 2. **Ask before the screen asks.** All tabs load together the moment an
    account opens; a tap starts the next screen's load before the navigator
@@ -39,6 +39,16 @@ Fast apps do not load faster; they load earlier and wait less often:
 - **Never kept on the phone**: video addresses, checkpoint and test
   questions, game deals, prep sets, setup tokens (`NEVER_PERSIST` in
   `queries.ts`). Their ETag copies live only in memory for this sign-in.
+- **Two saved copies** (`queries.ts`): the everyday one (Today, clinic, lists,
+  1.5 MB) and the reading one (lesson text, notes, medicines, 6 MB, written
+  only when its content changed). On Android they are files
+  (`src/api/cache-store.ts`), because AsyncStorage cannot read back over 2 MB.
+- **An app update keeps the saved copies** unless the shape of the answers
+  changed. The build works that out from the files in `SHAPE_FILES`
+  (`app.config.ts`): a new file that defines answers is added there.
+- **Study text is not shipped inside the app.** It needs a login and the admin
+  can close it; a copy in the install file would be open to anyone. It is
+  loaded after sign-in and kept in the reading copy.
 - **Open screens with `go(href)`** (`src/api/prefetch.ts`) or `openTarget`
   (`src/nav/targets.ts`), not a bare `router.push`, when the screen loads
   data. It starts the load in the same tap. A new screen that loads data
