@@ -17,7 +17,7 @@ import { resultView, type MockResultView } from "@/lib/prep/results";
 import { sampleMock, type Paper } from "@/lib/prep/sampling";
 import { cleanChoice, scoreMock } from "@/lib/prep/scoring";
 import { selfScore } from "@/lib/prep/interview";
-import { finishAttempt, liveMockHolds, loadAttempt, loadProfile, loadSeenRows, recordPrep, saveInterview, standingFor, startAttempt, type InterviewItem } from "@/lib/prep/server";
+import { completeInterview, finishAttempt, liveMockHolds, loadAttempt, loadProfile, loadSeenRows, recordPrep, saveInterview, saveInterviewProgress, standingFor, startAttempt, type InterviewItem } from "@/lib/prep/server";
 import { loadAnswers, saveAnswer, saveAnswers, setSaved } from "@/lib/prep/answers";
 import { prepHistory } from "@/lib/prep/history";
 import { MOCK_GRACE_MS } from "@/lib/prep/grace";
@@ -283,6 +283,42 @@ export async function saveInterviewSession(input: z.input<typeof sessionSchema>)
   const saved = me.learner ? await saveInterview(me.id, goal, items, score) : false;
   revalidatePath("/prep");
   return { saved, score };
+}
+
+const questionSchema = z.object({
+  sessionId: z.string().min(8).max(80),
+  questionId: id,
+  answer: z.string().max(6000),
+  covered: z.array(z.string().max(400)).max(20),
+  flags: z.array(z.string().max(400)).max(20),
+  feedback: z.string().max(3000).nullable().optional(),
+});
+
+/** Save one question's answer into the in-progress session. Idempotent per session + question. */
+export async function saveInterviewQuestion(input: z.input<typeof questionSchema>): Promise<{ saved: boolean }> {
+  const parsed = questionSchema.safeParse(input);
+  const me = await who();
+  if (!parsed.success || !me) return { saved: false };
+  const q = INTERVIEW_KEY.get(parsed.data.questionId);
+  if (!q) return { saved: false };
+  const covered = parsed.data.covered.filter((c) => q.mustCover.includes(c));
+  const flags = parsed.data.flags.filter((f) => q.redFlags.includes(f));
+  const item: InterviewItem = { id: q.id, answer: parsed.data.answer, covered, flags, pct: selfScore(q.mustCover.length, covered.length, flags.length).pct, feedback: parsed.data.feedback ?? null };
+  const saved = me.learner ? await saveInterviewProgress(me.id, parsed.data.sessionId, item) : false;
+  return { saved };
+}
+
+const completeSchema = z.object({ sessionId: z.string().min(8).max(80) });
+
+/** Finish an in-progress session: the final score is computed once from the saved answers. */
+export async function completeInterviewSession(input: z.input<typeof completeSchema>): Promise<{ saved: boolean; score: number }> {
+  const parsed = completeSchema.safeParse(input);
+  const me = await who();
+  if (!parsed.success || !me) return { saved: false, score: 0 };
+  if (!me.learner) return { saved: false, score: 0 };
+  const res = await completeInterview(me.id, parsed.data.sessionId);
+  revalidatePath("/prep");
+  return res;
 }
 
 function hash(s: string): number {

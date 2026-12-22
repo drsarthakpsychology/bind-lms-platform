@@ -355,18 +355,74 @@ export async function loadMockHistory(userId: string, limit = 20): Promise<MockM
 
 export type InterviewItem = { id: string; answer: string; covered: string[]; flags: string[]; pct: number; feedback?: string | null };
 
+/** Parse the stored `items` jsonb into typed items, dropping anything malformed. */
+function normalizeItems(v: unknown): InterviewItem[] {
+  if (!Array.isArray(v)) return [];
+  return (v as Row[]).flatMap((it) => {
+    const id = typeof it.id === "string" ? it.id : "";
+    const answer = typeof it.answer === "string" ? it.answer : "";
+    const covered = Array.isArray(it.covered) ? (it.covered as unknown[]).filter((x): x is string => typeof x === "string") : [];
+    const flags = Array.isArray(it.flags) ? (it.flags as unknown[]).filter((x): x is string => typeof x === "string") : [];
+    const pct = num(it.pct);
+    const feedback = typeof it.feedback === "string" ? it.feedback : null;
+    return id ? [{ id, answer, covered, flags, pct, feedback }] : [];
+  });
+}
+
+/** One finished panel (the app's single write). Complete by definition. */
 export async function saveInterview(userId: string, goal: PrepExam | null, items: InterviewItem[], score: number, now = new Date()): Promise<boolean> {
   const db = admin();
   if (!db || !userId || !items.length) return false;
-  return safe(db.from("prep_interview_sessions").insert({ user_id: userId, goal, created_at: now.toISOString(), items, score }));
+  return safe(db.from("prep_interview_sessions").insert({ user_id: userId, goal, created_at: now.toISOString(), updated_at: now.toISOString(), items, score, complete: true }));
 }
 
-/** Interview ids this student has already answered, and how many sessions. */
+/** Save one question's answer into a session. Idempotent per session + question: the same question id is replaced, never duplicated. */
+export async function saveInterviewProgress(userId: string, sessionId: string, item: InterviewItem, now = new Date()): Promise<boolean> {
+  const db = admin();
+  if (!db || !userId || !sessionId) return false;
+  const list = await rows(db.from("prep_interview_sessions").select("id, items").eq("user_id", userId).eq("session_id", sessionId).limit(1));
+  const row = list[0];
+  if (!row) {
+    return safe(db.from("prep_interview_sessions").insert({ user_id: userId, session_id: sessionId, goal: null, complete: false, created_at: now.toISOString(), updated_at: now.toISOString(), items: [item], score: null }));
+  }
+  const items = normalizeItems(row.items);
+  const i = items.findIndex((x) => x.id === item.id);
+  const next = i >= 0 ? items.map((x, j) => (j === i ? item : x)) : [...items, item];
+  return safe(db.from("prep_interview_sessions").update({ items: next, updated_at: now.toISOString() }).eq("id", row.id));
+}
+
+/** Mark a session complete and compute its final score once from the saved answers. */
+export async function completeInterview(userId: string, sessionId: string, now = new Date()): Promise<{ saved: boolean; score: number }> {
+  const db = admin();
+  if (!db || !userId || !sessionId) return { saved: false, score: 0 };
+  const list = await rows(db.from("prep_interview_sessions").select("id, complete, items, score").eq("user_id", userId).eq("session_id", sessionId).limit(1));
+  const row = list[0];
+  if (!row) return { saved: false, score: 0 };
+  if (row.complete === true) return { saved: true, score: num(row.score) };
+  const items = normalizeItems(row.items);
+  const score = items.length ? Math.round(items.reduce((a, x) => a + x.pct, 0) / items.length) : 0;
+  const saved = await safe(db.from("prep_interview_sessions").update({ complete: true, score, updated_at: now.toISOString() }).eq("id", row.id));
+  return { saved, score };
+}
+
+/** The most recent panel this student started but never finished, if any. */
+export async function loadUnfinishedInterview(userId: string): Promise<{ sessionId: string; items: InterviewItem[] } | null> {
+  const db = admin();
+  if (!db || !userId) return null;
+  const list = await rows(db.from("prep_interview_sessions").select("session_id, items").eq("user_id", userId).eq("complete", false).order("updated_at", { ascending: false }).limit(1));
+  const row = list[0];
+  if (!row || typeof row.session_id !== "string" || !row.session_id) return null;
+  const items = normalizeItems(row.items);
+  if (!items.length) return null;
+  return { sessionId: row.session_id, items };
+}
+
+/** Interview ids this student has already answered (finished panels), and how many. */
 export async function loadInterviewHistory(userId: string): Promise<{ sessions: number; seen: Set<string> }> {
   const db = admin();
   if (!db || !userId) return { sessions: 0, seen: new Set() };
-  const list = await rows(db.from("prep_interview_sessions").select("items").eq("user_id", userId).order("created_at", { ascending: false }).limit(50));
+  const list = await rows(db.from("prep_interview_sessions").select("items").eq("user_id", userId).eq("complete", true).order("created_at", { ascending: false }).limit(50));
   const seen = new Set<string>();
-  for (const r of list) for (const it of Array.isArray(r.items) ? (r.items as Row[]) : []) if (typeof it.id === "string") seen.add(it.id);
+  for (const r of list) for (const it of normalizeItems(r.items)) seen.add(it.id);
   return { sessions: list.length, seen };
 }

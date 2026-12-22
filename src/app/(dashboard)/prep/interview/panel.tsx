@@ -7,13 +7,36 @@ import { ArrowLeft, ArrowRight, BadgeCheck, Mic, MicOff, RotateCcw, Sparkles, Tr
 import { selfScore, type SelfScore } from "@/lib/prep/interview";
 import { cn } from "@/lib/utils";
 import { ToolHeader } from "@/components/help/tool-header";
-import { interviewFeedback, revealInterview, saveInterviewSession, type InterviewReveal } from "../actions";
+import { completeInterviewSession, interviewFeedback, revealInterview, saveInterviewQuestion, type InterviewReveal } from "../actions";
 import { btnInk, btnPlain, btnPrimary, card } from "../ui";
 import { PendingRing } from "@/components/ds/save";
 
 export type PanelQ = { id: string; category: string; question: string; followUp: string | null };
 
+/** A question already stored in the server for this session (resume). */
+export type PanelSaved = { id: string; answer: string; covered: string[]; flags: string[]; feedback: string | null; pct: number };
+
 type Done = { id: string; answer: string; covered: string[]; flags: string[]; feedback: string | null; score: SelfScore };
+
+const FOLLOW_MARKER = "\n\nFollow-up: ";
+
+/** The stored answer is main + an optional follow-up joined together; split them back apart for editing. */
+function splitAnswer(full: string): { main: string; follow: string } {
+  const i = full.indexOf(FOLLOW_MARKER);
+  if (i < 0) return { main: full, follow: "" };
+  return { main: full.slice(0, i), follow: full.slice(i + FOLLOW_MARKER.length) };
+}
+
+/** The band for a saved percentage, matching `selfScore`'s thresholds. */
+function bandOf(pct: number): SelfScore["band"] {
+  return pct >= 75 ? "strong" : pct >= 45 ? "okay" : "weak";
+}
+
+/** A stable id for this session, generated once per panel. */
+function genId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  return `sess-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
 
 /* ------------------------------------------------ optional speech */
 
@@ -103,14 +126,19 @@ function AnswerBox({ id, label, value, onChange }: { id: string; label: string; 
 
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
+const avg = (list: Done[]) => (list.length ? Math.round(list.reduce((a, d) => a + d.score.pct, 0) / list.length) : 0);
+
 /**
  * The panel: question → answer (typed or spoken) → one follow-up → tick the
  * must-cover points and red flags against the rubric → model answer →
- * optional AI feedback → next. At the end the session is stored.
+ * optional AI feedback → next. Each answer is saved as it is given (idempotent
+ * per session + question) and the session is marked complete only after the
+ * last question, so a refresh or crash never loses earlier answers.
  */
-export function InterviewPanel({ questions: initial, saving }: { questions: PanelQ[]; saving: boolean }) {
+export function InterviewPanel({ questions: initial, saving, resume = null }: { questions: PanelQ[]; saving: boolean; resume?: { sessionId: string; items: PanelSaved[] } | null }) {
   const router = useRouter();
   const [questions] = React.useState(initial);
+  const [sessionId, setSessionId] = React.useState(() => resume?.sessionId ?? genId());
   const [idx, setIdx] = React.useState(-1);
   const [stage, setStage] = React.useState<"answer" | "follow" | "check">("answer");
   const [main, setMain] = React.useState("");
@@ -122,8 +150,11 @@ export function InterviewPanel({ questions: initial, saving }: { questions: Pane
   const [asking, setAsking] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const [done, setDone] = React.useState<Done[]>([]);
+  const [done, setDone] = React.useState<Done[]>(() => (resume ? resume.items.map(toDone) : []));
   const [saved, setSaved] = React.useState<{ saved: boolean; score: number } | null>(null);
+  const [saveBusy, setSaveBusy] = React.useState(false);
+  const [saveError, setSaveError] = React.useState<string | null>(null);
+  const [editTarget, setEditTarget] = React.useState<number | null>(null);
   const [refreshing, startRefresh] = React.useTransition();
   const heading = React.useRef<HTMLHeadingElement>(null);
 
@@ -143,6 +174,15 @@ export function InterviewPanel({ questions: initial, saving }: { questions: Pane
   const q = questions[idx];
   const answer = [main.trim(), follow.trim() ? `Follow-up: ${follow.trim()}` : ""].filter(Boolean).join("\n\n");
   const score = rubric ? selfScore(rubric.mustCover.length, covered.length, flags.length) : null;
+
+  function resetFields() {
+    setMain("");
+    setFollow("");
+    setRubric(null);
+    setCovered([]);
+    setFlags([]);
+    setFeedback(null);
+  }
 
   async function toRubric() {
     if (!q) return;
@@ -172,25 +212,96 @@ export function InterviewPanel({ questions: initial, saving }: { questions: Pane
     }
   }
 
+  async function saveProgress(entry: Done): Promise<boolean> {
+    if (!saving) return true; // Staff preview: nothing is written.
+    setSaveBusy(true);
+    setSaveError(null);
+    try {
+      const r = await saveInterviewQuestion({ sessionId, questionId: entry.id, answer: entry.answer, covered: entry.covered, flags: entry.flags, feedback: entry.feedback });
+      if (!r.saved) throw new Error("not saved");
+      return true;
+    } catch {
+      setSaveError("This answer couldn't be saved. Your words are still here. Try again.");
+      return false;
+    } finally {
+      setSaveBusy(false);
+    }
+  }
+
+  async function finishSession(list: Done[]) {
+    if (!saving) {
+      setSaved({ saved: false, score: avg(list) });
+      return;
+    }
+    try {
+      const r = await completeInterviewSession({ sessionId });
+      setSaved({ saved: r.saved, score: r.score });
+    } catch {
+      setSaved({ saved: false, score: avg(list) });
+    }
+  }
+
   async function next() {
     if (!q || !score) return;
-    const list = [...done, { id: q.id, answer, covered, flags, feedback: feedback?.text ?? null, score }];
+    const entry: Done = { id: q.id, answer, covered, flags, feedback: feedback?.text ?? null, score };
+    const existing = done.findIndex((d) => d.id === q.id);
+    const list = existing >= 0 ? done.map((d, i) => (i === existing ? entry : d)) : [...done, entry];
     setDone(list);
-    setMain("");
-    setFollow("");
-    setRubric(null);
-    setCovered([]);
-    setFlags([]);
-    setFeedback(null);
-    setStage("answer");
-    setIdx(idx + 1);
-    if (idx + 1 >= questions.length) {
-      try {
-        setSaved(await saveInterviewSession({ items: list.map((d) => ({ id: d.id, answer: d.answer, covered: d.covered, flags: d.flags, feedback: d.feedback })) }));
-      } catch {
-        setSaved({ saved: false, score: Math.round(list.reduce((a, d) => a + d.score.pct, 0) / list.length) });
-      }
+    const ok = await saveProgress(entry);
+    if (!ok) return; // Stay on this question: the text is untouched and retryable.
+    resetFields();
+    if (editTarget !== null) {
+      // Edited an earlier answer from the results: return and re-score.
+      setEditTarget(null);
+      await finishSession(list);
+      setIdx(questions.length);
+      return;
     }
+    const isLast = idx + 1 >= questions.length;
+    setStage("answer");
+    if (isLast) {
+      await finishSession(list);
+      setIdx(idx + 1);
+    } else {
+      setIdx(idx + 1);
+    }
+  }
+
+  function gotoQuestion(i: number) {
+    const prev = done.find((d) => d.id === questions[i].id);
+    const parts = prev ? splitAnswer(prev.answer) : { main: "", follow: "" };
+    setMain(parts.main);
+    setFollow(parts.follow);
+    setCovered(prev?.covered ?? []);
+    setFlags(prev?.flags ?? []);
+    setFeedback(prev?.feedback ? { text: prev.feedback } : null);
+    setRubric(null);
+    setStage("answer");
+    setError(null);
+    setSaveError(null);
+    setEditTarget(i);
+    setIdx(i);
+  }
+
+  function resumePanel() {
+    const items = resume?.items ?? [];
+    setDone(items.map(toDone));
+    setSaved(null);
+    setEditTarget(null);
+    resetFields();
+    const answeredIds = new Set(items.map((i) => i.id));
+    const first = questions.findIndex((x) => !answeredIds.has(x.id));
+    setIdx(first < 0 ? 0 : first);
+  }
+
+  function startNew() {
+    setSessionId(genId());
+    setDone([]);
+    setSaved(null);
+    setEditTarget(null);
+    setSaveError(null);
+    resetFields();
+    setIdx(0);
   }
 
   const toggle = (list: string[], set: (v: string[]) => void, x: string) => set(list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
@@ -209,31 +320,49 @@ export function InterviewPanel({ questions: initial, saving }: { questions: Pane
           <p className="flex gap-2 font-semibold">
             <Users className="mt-0.5 size-5 shrink-0" aria-hidden /> Each question has a follow-up.
           </p>
-          <button type="button" className={cn(btnPrimary, "w-full text-base")} onClick={() => setIdx(0)}>
-            Start <ArrowRight className="size-4" aria-hidden />
-          </button>
+          {resume ? (
+            <>
+              <p className="text-sm text-muted-foreground">You have a panel in progress. Pick up where you left off.</p>
+              <button type="button" className={cn(btnPrimary, "w-full text-base")} onClick={resumePanel}>
+                Resume <ArrowRight className="size-4" aria-hidden />
+              </button>
+              <button type="button" className={cn(btnPlain, "w-full text-base")} onClick={startNew}>
+                Start a new panel
+              </button>
+            </>
+          ) : (
+            <button type="button" className={cn(btnPrimary, "w-full text-base")} onClick={() => setIdx(0)}>
+              Start <ArrowRight className="size-4" aria-hidden />
+            </button>
+          )}
         </div>
       </div>
     );
   }
 
   if (idx >= questions.length) {
-    const avg = saved?.score ?? Math.round(done.reduce((a, d) => a + d.score.pct, 0) / Math.max(1, done.length));
+    const final = saved?.score ?? avg(done);
     return (
       <div className="space-y-5">
         <header className="space-y-1">
           <p className="text-eyebrow text-link">Interview done</p>
-          <h1 className="text-h1">You covered {avg}% of the key points</h1>
+          <h1 className="text-h1">You covered {final}% of the key points</h1>
           <p className="text-muted-foreground">{saved === null ? "Saving…" : saved.saved ? "Saved. Each new panel mixes in questions you haven't had." : saving ? "Couldn't save this session, but your scores are above." : "Staff preview: nothing was saved."}</p>
         </header>
         <ol className="space-y-2">
-          {done.map((d, i) => (
-            <li key={d.id} className="flex items-center gap-3 rounded-lg border-2 border-foreground bg-card p-3">
-              <span className="font-mono text-sm text-link">{i + 1}</span>
-              <span className="min-w-0 flex-1 text-sm">{questions[i].question}</span>
-              <Band score={d.score} />
-            </li>
-          ))}
+          {done.map((d) => {
+            const qi = questions.findIndex((x) => x.id === d.id);
+            return (
+              <li key={d.id} className="flex items-center gap-3 rounded-lg border-2 border-foreground bg-card p-3">
+                <span className="font-mono text-sm text-link">{qi + 1}</span>
+                <span className="min-w-0 flex-1 text-sm">{questions[qi].question}</span>
+                <Band score={d.score} />
+                <button type="button" className={cn(btnPlain, "shrink-0 px-2 text-xs")} onClick={() => gotoQuestion(qi)}>
+                  Edit
+                </button>
+              </li>
+            );
+          })}
         </ol>
         <div className="grid gap-2.5 sm:grid-cols-2">
           <Link href="/prep" className={btnPrimary}>
@@ -251,9 +380,23 @@ export function InterviewPanel({ questions: initial, saving }: { questions: Pane
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3 text-sm font-semibold">
         <span>
-          Question {idx + 1}
+          Question {idx + 1} of {questions.length}
         </span>
-        <span className="text-muted-foreground">{q.category}</span>
+        {editTarget !== null ? (
+          <button
+            type="button"
+            className={cn(btnPlain, "px-2 text-xs")}
+            onClick={() => {
+              setEditTarget(null);
+              resetFields();
+              setIdx(questions.length);
+            }}
+          >
+            <ArrowLeft className="size-4" aria-hidden /> Back to results
+          </button>
+        ) : (
+          <span className="text-muted-foreground">{q.category}</span>
+        )}
       </div>
       <div className="h-2.5 overflow-hidden rounded-full border-2 border-foreground bg-card" aria-hidden>
         <div className="h-full origin-left bg-brand transition-transform duration-300 motion-reduce:transition-none" style={{ transform: `scaleX(${idx / questions.length})` }} />
@@ -300,6 +443,15 @@ export function InterviewPanel({ questions: initial, saving }: { questions: Pane
       {error ? (
         <p role="alert" className="flex items-center gap-2 rounded-md border-2 border-foreground bg-status-alert-bg p-3 text-sm font-semibold text-status-alert-fg">
           <TriangleAlert className="size-4 shrink-0" aria-hidden /> {error}
+        </p>
+      ) : null}
+
+      {saveError ? (
+        <p role="alert" className="flex items-center gap-2 rounded-md border-2 border-foreground bg-status-alert-bg p-3 text-sm font-semibold text-status-alert-fg">
+          <TriangleAlert className="size-4 shrink-0" aria-hidden /> {saveError}
+          <button type="button" className={cn(btnPlain, "ml-auto px-2 text-xs")} disabled={saveBusy} onClick={() => void next()}>
+            Retry
+          </button>
         </p>
       ) : null}
 
@@ -357,14 +509,19 @@ export function InterviewPanel({ questions: initial, saving }: { questions: Pane
             <button type="button" className={btnPlain} onClick={() => setStage("answer")}>
               <ArrowLeft className="size-4" aria-hidden /> Change my answer
             </button>
-            <button type="button" className={btnInk} onClick={() => void next()}>
-              {idx + 1 >= questions.length ? "Finish" : "Next question"} <ArrowRight className="size-4" aria-hidden />
+            <button type="button" className={cn(btnInk, "relative")} disabled={saveBusy} onClick={() => void next()}>
+              {saveBusy ? "Saving…" : editTarget !== null ? "Save" : idx + 1 >= questions.length ? "Finish" : "Next question"} <ArrowRight className="size-4" aria-hidden />
+              {saveBusy ? <PendingRing delayMs={0} className="absolute top-1/2 right-4 -translate-y-1/2" /> : null}
             </button>
           </div>
         </div>
       ) : null}
     </div>
   );
+}
+
+function toDone(s: PanelSaved): Done {
+  return { id: s.id, answer: s.answer, covered: s.covered, flags: s.flags, feedback: s.feedback, score: { pct: s.pct, band: bandOf(s.pct) } };
 }
 
 function Tick({ label, on, onChange, warn = false }: { label: string; on: boolean; onChange: () => void; warn?: boolean }) {
