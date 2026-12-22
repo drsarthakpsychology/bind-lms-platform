@@ -36,3 +36,25 @@ scope (per the owner).
 | 8 | `study/actions.ts` | module-test double-submit can record two sittings | low |
 | 9 | `login/login-form.tsx` | email restoration relies on uncontrolled `defaultValue` | low |
 | 10 | `complete-button.tsx` | success toast has an emoji | low |
+
+### Clinical & credentials (agent 3) — psychopharm facts + permissions clean
+
+| # | Route | Defect | Priority | Status |
+|---|-------|--------|----------|--------|
+| 1 | `achievements/actions.ts` `downloadMyCertificate` | issued studio cert with no stored PDF fails with "not issued" | high | **fixed** |
+| 2 | `lib/notify/clinic.ts` | clinic decision notifications swallow write failures (honesty) | medium | deferred |
+| 3 | `lib/notify/read.ts` `openNotification` | `view_admin` can't open others' notices (over-restrictive) | low | deferred |
+| 4 | `achievements/page.tsx` | opening the list clears studio-cert bells the student never opened | low | deferred |
+| 5 | `lib/clinic/online-apply.ts` | "1 classes" singular grammar | low | deferred |
+
+### Assessment & practice (agent 2) — grading is server-derived; analytics + auth gaps
+
+| # | Route | Defect | Priority | Status |
+|---|-------|--------|----------|--------|
+| 1 | `api/practice/quiz/attempt` | stored browser's `correct` unchecked | medium | **fixed** |
+| 2 | `api/practice/mse/attempt` | trusts client `score`/`expert`/`amber` | medium | deferred |
+| 3 | `study/map/actions.ts` `answerPractice` | skipped lectures-only gate | medium | **fixed** |
+| 4 | `study/placement/actions.ts` `submitPlacement` | skipped lectures-only gate + no rate limit | medium-low | **fixed (gate)** |
+| 5 | `lib/casebook/rounds.ts` `buildRound` | shortfall fills the tier's own band, not nearest | low | deferred |
+| 6 | `lib/prep/answers.ts` | read-modify-write counters lack idempotency | low | deferred |
+| 7 | `prep/actions.ts` `startMock`/`submitMock` | not rate-limited | low | deferred |
