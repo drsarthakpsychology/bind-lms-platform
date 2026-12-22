@@ -167,16 +167,9 @@ async function runTask(task: string): Promise<NextResponse> {
       const { drainAllowed } = await import("@/lib/email/drain-gate");
       const can = drainAllowed();
       if (!can.ok) return cronResponse(task, { errors: [], skipped: can.why });
-      const [{ createAdminClient }, { drainEmailQueue }, { sendWaitingPersonal, ALL_WAITING }] = await Promise.all([
-        import("@/lib/supabase/server"),
-        import("@/lib/certificates/server"),
-        import("@/lib/email/personal"),
-      ]);
-      const admin = createAdminClient();
-      const certs = await drainEmailQueue(admin, null);
-      const people = await sendWaitingPersonal(admin, ALL_WAITING);
-      const errors = [certs.error && !/database step/i.test(certs.error) ? `certificates: ${certs.error}` : null, people.error ? `people/forms: ${people.error}` : null].filter((x): x is string => Boolean(x));
-      return cronResponse(task, { errors, certificates: { sent: certs.sent, left: certs.left, note: certs.error }, peopleAndForms: people });
+      const [{ createAdminClient }, { sendAllWaiting }] = await Promise.all([import("@/lib/supabase/server"), import("@/lib/email/waiting")]);
+      const r = await sendAllWaiting(createAdminClient(), null);
+      return cronResponse(task, { errors: r.error ? [r.error] : [], sent: r.sent, failed: r.failed, left: r.left });
     }
     case "apk-sync": {
       // The Android app download: copy the newest GitHub release (tag android-*)

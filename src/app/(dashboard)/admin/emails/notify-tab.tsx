@@ -40,7 +40,7 @@ export function NotifyTab({ batches, ready, canWrite, initialTo = [], v2 = false
     setBusy(false);
     if (r.error) setResult({ ok: false, text: r.error });
     else {
-      setResult({ ok: true, text: `Sent to ${r.created} student${r.created === 1 ? "" : "s"}.${alsoEmail ? ` Emailed ${r.emailed}${r.emailFailed ? `, ${r.emailFailed} emails failed (see Failed)` : ""}.` : ""}` });
+      setResult({ ok: true, text: `Sent to ${r.created} student${r.created === 1 ? "" : "s"}.${alsoEmail ? ` Emailed ${r.emailed}${r.emailQueued ? `, ${r.emailQueued} waiting for tomorrow` : ""}${r.emailFailed ? `, ${r.emailFailed} emails failed (see Failed)` : ""}.` : ""}` });
       setTitle("");
       setHtml("");
       setKey((k) => k + 1);

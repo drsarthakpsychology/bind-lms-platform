@@ -9,6 +9,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { keys } from "@/api/queries";
+import { SLOW_JOB_TIMEOUT_MS } from "@/api/client";
 import { api } from "@/auth";
 import type { AdminCohortLectures, AdminHeldLecture, AdminLectureItem, AdminLectureState, AdminPersonLectures } from "@/api/contract";
 import { arr, num, numOr, obj, str, strOr } from "./safe";
@@ -181,6 +182,26 @@ export function failedFrom(v: unknown): { items: FailedEmail[]; canWrite: boolea
 
 export const useFailedEmails = () => useQuery({ queryKey: k("failed-emails"), queryFn: async () => failedFrom(await get("/admin/emails/failed")) });
 
+/* ------------------------------------------------------ waiting emails */
+
+export type BouncedAddress = { userId: string; name: string; email: string; why: "bounced" | "spam" };
+export type WaitingEmails = { configured: boolean; limit: number; left: number; waiting: number; kinds: { label: string; count: number }[]; bounced: BouncedAddress[]; canWrite: boolean };
+
+export function waitingFrom(v: unknown): WaitingEmails {
+  const d = obj(v);
+  return {
+    configured: d.configured !== false,
+    limit: num(d.limit),
+    left: num(d.left),
+    waiting: num(d.waiting),
+    canWrite: bool(d.canWrite),
+    kinds: arr(d.kinds).map((x) => ({ label: str(obj(x).label), count: num(obj(x).count) })).filter((x) => x.label && x.count > 0),
+    bounced: arr(d.bounced).map((x) => ({ userId: str(obj(x).userId), name: str(obj(x).name, str(obj(x).email)), email: str(obj(x).email), why: obj(x).why === "spam" ? ("spam" as const) : ("bounced" as const) })).filter((x) => x.userId),
+  };
+}
+
+export const useWaitingEmails = () => useQuery({ queryKey: k("waiting-emails"), queryFn: async () => waitingFrom(await get("/admin/emails/waiting")) });
+
 /* ---------------------------------------------------- feature switches */
 
 export type SwitchState = "off" | "live" | "unlocked";
@@ -243,6 +264,11 @@ export const liveCalls = {
   setRole: (id: string, role: RoleTarget, confirmSelf = false) => api.post<{ id: string; role: RoleTarget }>(`/admin/admins/${enc(id)}/role`, { role, confirmSelf }),
   clearFailed: async (ids: string[] | null) => num(obj(await api.post<unknown>("/admin/emails/failed/clear", { ids })).cleared),
   retryFailed: async (ids: string[] | null) => obj(await api.post<unknown>("/admin/emails/failed/retry", { ids })),
+  sendWaiting: async () => {
+    const r = obj(await api.post<unknown>("/admin/emails/waiting", {}, { timeoutMs: SLOW_JOB_TIMEOUT_MS }));
+    return { sent: num(r.sent), failed: num(r.failed), left: num(r.left) };
+  },
+  correctAddress: (userId: string, email: string) => api.post<{ saved: true }>("/admin/emails/address", { userId, email }),
   setSwitch: (key: string, state: SwitchState) => api.post<{ key: string; state: SwitchState }>(`/admin/switches/${enc(key)}`, { state }),
   closeWallReport: (id: string) => api.post<{ closed: true }>(`/admin/wall-reports/${enc(id)}/close`, {}),
   setSection: async (id: string, section: string, open: boolean) => studentAccessFrom(await api.post<unknown>(`/admin/students/${enc(id)}/access`, { section, open })),

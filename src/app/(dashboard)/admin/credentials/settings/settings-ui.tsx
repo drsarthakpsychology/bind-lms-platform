@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import type { DefaultSignatory } from "@/lib/certificates/defaults";
 import { Block, btn, Facts, link, Notice } from "../../_v2/kit";
 import { field, label, RemoveButton } from "../_ui/parts";
-import { SendWaiting } from "../issued/issued-ui";
+import { WaitingLink } from "@/components/admin/waiting-link";
 import { saveDefaultSignatories, uploadSignatureImage } from "./actions";
 
 type Sig = { id: string; label: string; url: string | null };
@@ -115,7 +115,7 @@ export function SettingsV2({ canWrite, signatories, signatures, email }: { canWr
           ]}
         />
         <p className="max-w-[60ch] type-small text-muted-foreground">The allowance is shared by every email VIBHA sends. Emails over it wait and go out oldest first.</p>
-        {email.waiting > 0 ? <SendWaiting waiting={email.waiting} canWrite={canWrite} emailOn={email.configured} /> : null}
+        <WaitingLink waiting={email.waiting} what="certificate email" />
       </Block>
     </div>
   );

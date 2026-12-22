@@ -21,6 +21,8 @@ const MODULES = [
 type LiveState = {
   admins: { id: string; email: string; name: string | null; role: "admin" | "view_admin"; blocked: boolean }[];
   failed: { id: string; to: string; name: string | null; studentId: string | null; subject: string; kind: string; why: string; retryNow: boolean; canResend: boolean; tries: number; at: string }[];
+  waiting: number;
+  bounced: { userId: string; name: string; email: string; why: "bounced" | "spam"; at: string }[];
   flags: Record<string, "off" | "live" | "unlocked">;
   reports: { id: string; text: string; kind: "post" | "reply"; author: string | null; authorId: string | null; reason: string; at: string }[];
   blocks: Record<string, string[]>;
@@ -37,6 +39,8 @@ function fresh(): LiveState {
       { id: "11111111-1111-4111-8111-111111111111", to: "isha@example.com", name: "Isha Kapoor", studentId: "u9", subject: "Your VIBHA login", kind: "Login email", why: "The address does not exist. Check the spelling with them.", retryNow: false, canResend: true, tries: 2, at: ago(60 * 5) },
       { id: "22222222-2222-4222-8222-222222222222", to: "arjun@example.com", name: "Arjun Nair", studentId: "u6", subject: "Lecture 6 opens on Monday", kind: "Notice", why: "Their inbox is full. Try again tomorrow.", retryNow: true, canResend: true, tries: 1, at: ago(60 * 26) },
     ],
+    waiting: 4,
+    bounced: [{ userId: "u9", name: "Isha Kapoor", email: "isha@example.con", why: "bounced", at: ago(60 * 5) }],
     flags: { learn: "unlocked", lab: "unlocked", ethics: "unlocked", journal: "off", supervision: "off", osce: "off" },
     reports: [{ id: "33333333-3333-4333-8333-333333333333", text: "Does anyone have the answers for the checkpoint?", kind: "post", author: "Dev Malhotra", authorId: "u8", reason: "Asking for answers", at: ago(90) }],
     blocks: {},
@@ -128,6 +132,16 @@ export function liveRoute(is: (method: string, pattern: string) => string[] | nu
     const hit = s.failed.filter((f) => !ids || ids.includes(f.id));
     s.failed = s.failed.filter((f) => !hit.includes(f));
     return ok(is("POST", "/admin/emails/failed/clear") ? { cleared: hit.length } : { error: null, sent: hit.length, failed: 0, alreadyDelivered: 0 });
+  }
+  if (is("GET", "/admin/emails/waiting")) return ok({ configured: true, limit: 100, left: 38, waiting: empty ? 0 : s.waiting, kinds: empty || !s.waiting ? [] : [{ label: "Schedule and day changes", count: s.waiting }], bounced: empty ? [] : s.bounced, canWrite: true });
+  if (is("POST", "/admin/emails/waiting")) {
+    const sent = s.waiting;
+    s.waiting = 0;
+    return ok({ error: null, sent, failed: 0, left: 0 });
+  }
+  if (is("POST", "/admin/emails/address")) {
+    s.bounced = s.bounced.filter((b) => b.userId !== body.userId);
+    return ok({ saved: true });
   }
   if (is("GET", "/admin/switches")) {
     const item = (key: string, name: string, about: string) => ({ key, name, about, state: s.flags[key] ?? "off" });

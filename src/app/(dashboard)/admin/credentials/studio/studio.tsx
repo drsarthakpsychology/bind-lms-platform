@@ -447,7 +447,7 @@ export function Studio({ canWrite, ready, today, siteUrl, students, cohorts, cou
                 <Switch id="st-email" className="origin-right scale-150" checked={alsoEmail && email.configured} disabled={!email.configured} onCheckedChange={setAlsoEmail} />
               </li>
             </ul>
-            {emailWait > 0 ? <p className="mt-3 max-w-[60ch] type-small text-muted-foreground">Waiting emails are kept. Send them later from Issued.</p> : null}
+            {emailWait > 0 ? <p className="mt-3 max-w-[60ch] type-small text-muted-foreground">Waiting emails are kept. They go from Messages, Waiting.</p> : null}
             {count && withEmail < count ? (
               <p className="mt-3 type-small text-muted-foreground">
                 {count - withEmail} of them {count - withEmail === 1 ? "has" : "have"} no email on file.

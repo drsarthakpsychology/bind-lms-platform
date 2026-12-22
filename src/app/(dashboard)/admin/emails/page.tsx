@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { requireAdmin, isSuperAdmin } from "@/lib/auth/guards";
+import { WaitingPanel } from "./waiting-panel";
+import { waitingSummary } from "@/lib/email/waiting";
 import { FailedList, type FailedItem } from "./failed-list";
 import { NotifyTab } from "./notify-tab";
 import { loadNotifyBatches } from "@/lib/notify/send";
@@ -11,7 +13,7 @@ import { loadOpenFailures } from "@/lib/email/failed";
 import { createAdminClient } from "@/lib/supabase/server";
 import { allRowsIn } from "@/lib/db/all-rows";
 import { personKey } from "@/lib/crm/people";
-import { AlertTriangle, ArrowLeft, Bell, Inbox, PenSquare, Send } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Bell, Clock, Inbox, PenSquare, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { FilterBar, type FilterSelect } from "@/components/admin/filter-bar";
@@ -22,10 +24,14 @@ import { MailV2 } from "../_v2/mail";
 export const dynamic = "force-dynamic";
 
 
+/** Send waiting emails can take a few minutes on a full day. */
+export const maxDuration = 300;
+
 // Logins moved to Students → Logins (one home for account and login state).
 const FOLDERS = [
   { id: "inbox", label: "Inbox", icon: Inbox },
   { id: "notify", label: "Notifications", icon: Bell },
+  { id: "waiting", label: "Waiting", icon: Clock },
   { id: "sent", label: "Sent", icon: Send },
   { id: "failed", label: "Failed", icon: AlertTriangle },
 ] as const;
@@ -131,16 +137,17 @@ export default async function MailPage({
   const legacy = sp.tab === "credentials" ? "logins" : sp.tab === "compose" ? "compose" : sp.tab === "sent" ? "sent" : undefined;
   const raw = sp.folder ?? legacy ?? "inbox";
   if (raw === "logins") redirect("/admin/students/logins");
-  const folder: Folder = (["inbox", "notify", "sent", "failed", "compose"] as const).includes(raw as Folder) ? (raw as Folder) : "inbox";
+  const folder: Folder = (["inbox", "notify", "waiting", "sent", "failed", "compose"] as const).includes(raw as Folder) ? (raw as Folder) : "inbox";
   const canWrite = isSuperAdmin(adminProfile);
   // Sending is Super Admin only: a View Admin's compose form could only fail.
   if (folder === "compose" && !canWrite) redirect("/admin/emails");
   const q = (sp.q ?? "").trim().toLowerCase().slice(0, 100);
 
   const admin = createAdminClient();
-  const [{ count: unread }, failures] = await Promise.all([
+  const [{ count: unread }, failures, waiting] = await Promise.all([
     admin.from("email_inbound").select("id", { count: "exact", head: true }).is("read_at", null).is("archived_at", null),
     loadOpenFailures<SentRow>(admin),
+    waitingSummary(admin),
   ]);
   const failedCount = failures.length;
 
@@ -227,7 +234,7 @@ export default async function MailPage({
   const reading = Boolean(openSent || openIn);
   const listFolder = folder === "inbox" || folder === "sent" || (folder === "failed" && Boolean(openSent));
 
-  const counts: Record<string, number | null> = { inbox: unread ?? 0, failed: failedCount };
+  const counts: Record<string, number | null> = { inbox: unread ?? 0, waiting: waiting.waiting, failed: failedCount };
 
   if (uiV2For(await readFlags(), adminProfile.role)) {
     const tone = (r: SentRow) => (r.status === "failed" || r.bounced_at ? "alert" : r.clicked_at || r.opened_at ? "ok" : r.delivered_at ? "info" : "quiet") as "alert" | "ok" | "info" | "quiet";
@@ -241,6 +248,8 @@ export default async function MailPage({
         />
       ) : folder === "notify" ? (
         <NotifyTab v2 batches={notify?.batches ?? []} ready={notify?.ready ?? false} canWrite={canWrite} initialTo={sp.to ? sp.to.split(",").filter(Boolean) : []} />
+      ) : folder === "waiting" ? (
+        <WaitingPanel data={waiting} canWrite={canWrite} />
       ) : folder === "failed" && !openSent ? (
         <FailedList v2 items={failedItems} canWrite={canWrite} />
       ) : undefined;
@@ -357,6 +366,8 @@ export default async function MailPage({
             </div>
           ) : folder === "notify" ? (
             <NotifyTab batches={notify?.batches ?? []} ready={notify?.ready ?? false} canWrite={canWrite} initialTo={sp.to ? sp.to.split(",").filter(Boolean) : []} />
+          ) : folder === "waiting" ? (
+            <div className="p-4 sm:p-6"><WaitingPanel data={waiting} canWrite={canWrite} /></div>
           ) : folder === "failed" && !openSent ? (
             <FailedList items={failedItems} canWrite={canWrite} />
           ) : listFolder ? (
