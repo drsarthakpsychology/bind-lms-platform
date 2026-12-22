@@ -7,7 +7,7 @@ import { Button, Field, Label, Slider, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { Press, presets } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
-import { cowanK, curveRegions, digitSequence, illusionBias, mean, parseRecall, recalledPositions, seeded, serialCurve, shuffle, spanCorrect, spanFromTrials, spanShouldStop, STROOP_COLOURS, stroopEffect, stroopTrials, WORD_POOL, type ChangeTrial, type StroopResponse } from "./scoring";
+import { cowanK, overallK, curveRegions, digitSequence, illusionBias, mean, parseRecall, recalledPositions, seeded, serialCurve, shuffle, spanCorrect, spanFromTrials, spanShouldStop, STROOP_COLOURS, stroopEffect, stroopTrials, WORD_POOL, type ChangeTrial, type StroopResponse } from "./scoring";
 import { PlayShell } from "./shell";
 
 /** What a finished experiment hands back: the student's own numbers, in words. */
@@ -206,6 +206,8 @@ export function Stroop({ onDone, onClose }: RunnerProps) {
 /* ---------------------------------------------------------- spot the change */
 
 const SIZES = [2, 4, 6, 2, 4, 6, 4, 6, 2, 6, 4, 2];
+/** Two change and two same displays for each size, so guessing can be taken out. */
+const CHANGES = [true, false, true, false, true, false, false, true, true, false, true, false];
 
 export function ChangeDetection({ onDone, onClose }: RunnerProps) {
   const c = useTheme();
@@ -217,10 +219,10 @@ export function ChangeDetection({ onDone, onClose }: RunnerProps) {
     return SIZES.map((n, k) => {
       const cells = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8], rand).slice(0, n);
       const colours = cells.map(() => Math.floor(rand() * palette.length));
-      const changed = k % 2 === 0 ? rand() > 0.35 : rand() > 0.65;
+      const changed = CHANGES[k]!;
       const which = Math.floor(rand() * n);
       const after = colours.map((col, j) => (changed && j === which ? (col + 1 + Math.floor(rand() * (palette.length - 1))) % palette.length : col));
-      return { n, cells, colours, after, changed };
+      return { n, cells, colours, after, changed, which };
     });
   }, [palette.length, seed]);
   const [i, setI] = React.useState(-1);
@@ -237,8 +239,8 @@ export function ChangeDetection({ onDone, onClose }: RunnerProps) {
     out.current.push({ setSize: t.n, changed: t.changed, saidChanged });
     if (i + 1 >= plan.length) {
       const k = cowanK(out.current);
-      const best = k.reduce((a, x) => Math.max(a, x.k), 0);
-      onDone({ headline: `You held about ${best} coloured squares in mind at once.`, lines: k.map((x) => ({ label: `${x.setSize} squares`, value: `about ${x.k} held` })), bars: k.map((x) => ({ label: `${x.setSize}`, pct: (x.k / 6) * 100 })), barsLabel: "Squares held, by how many were shown" });
+      const best = overallK(out.current);
+      onDone({ headline: `You held about ${best} coloured squares in mind at once. This is very rough.`, lines: k.map((x) => ({ label: `${x.setSize} squares`, value: `about ${x.k} held` })), bars: k.map((x) => ({ label: `${x.setSize}`, pct: (x.k / 6) * 100 })), barsLabel: "Squares held, by how many were shown" });
       return;
     }
     setI(i + 1);
@@ -251,7 +253,9 @@ export function ChangeDetection({ onDone, onClose }: RunnerProps) {
         {t && show ? (
           <View style={{ width: 204, height: 204, flexDirection: "row", flexWrap: "wrap" }}>
             {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((cell) => {
-              const j = t.cells.indexOf(cell);
+              // At test only one square comes back: the K formula is right only for that.
+              const at = t.cells.indexOf(cell);
+              const j = phase === "test" && at !== t.which ? -1 : at;
               return <View key={cell} style={{ width: 68, height: 68, padding: 9 }}>{j >= 0 ? <View style={{ flex: 1, borderRadius: 10, backgroundColor: palette[show[j]!] }} /> : null}</View>;
             })}
           </View>
@@ -260,7 +264,7 @@ export function ChangeDetection({ onDone, onClose }: RunnerProps) {
         ) : null}
       </Stage>
       {i < 0 ? (
-        <T tone="muted">Some squares appear, vanish, and come back. Did one change colour?</T>
+        <T tone="muted">Some squares appear, then vanish. One comes back in its old place. Did its colour change?</T>
       ) : (
         <View style={{ flexDirection: "row", gap: space[2], opacity: phase === "test" ? 1 : 0.4 }}>
           <Button kind="quiet" full={false} label="Same" testID="lab-same" disabled={phase !== "test"} onPress={() => say(false)} style={{ flex: 1 }} />

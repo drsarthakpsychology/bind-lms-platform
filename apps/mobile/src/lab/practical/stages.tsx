@@ -299,6 +299,9 @@ export function DataStage({ exp, run, onNext, onRerun }: { exp: string; run: Run
         </T>
         <ModeNote run={run} />
         <T v="bodyStrong">{view.reading}</T>
+        <T v="small" tone="muted">
+          {ROUGH}
+        </T>
       </View>
       {view.tables.map((t) => (
         <DataTable key={t.caption} table={t} />

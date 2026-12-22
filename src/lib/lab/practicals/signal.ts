@@ -13,6 +13,8 @@ import { numStep, pct } from "./shared";
 export const RINGS = 12;
 const PRACTICE = 4;
 const PER_KIND = 20;
+/** Guessing gives a d\u2032 above zero about half the time. With 20 trials of each kind it rarely reaches this. */
+export const SIGNAL_MARGIN = 0.7;
 const CONDITIONS = [
   { id: "signal", label: "Target there" },
   { id: "noise", label: "No target" },
@@ -222,7 +224,7 @@ export const SIGNAL: Practical = {
       { label: "Criterion", value: s.measures.criterion, dp: 2 },
     ],
     statWords: ["d'", "d prime", "d-prime", "dprime", "sensitivity"],
-    supported: (s) => s.measures.dprime > 0,
-    basis: "Counted as supported when your own d\u2032 is above zero.",
+    supported: (s) => s.usable && s.measures.dprime >= SIGNAL_MARGIN,
+    basis: `Counted as supported when your own d\u2032 is ${SIGNAL_MARGIN} or more. A smaller d\u2032 can come from guessing.`,
   },
 };

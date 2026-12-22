@@ -13,8 +13,8 @@ export type Stim =
   | { t: "adjust"; standard: number; start: number; dir: "asc" | "desc" }
   /** Digit span: digits one at a time, each on for onMs then a blank for offMs. */
   | { t: "digits"; digits: number[]; backward: boolean; onMs: number; offMs: number }
-  /** Change detection: squares in a 6 by 4 grid (cells 0 to 23, row by row); on a change trial the square at changeAt shows newColour in the test display. */
-  | { t: "squares"; cells: number[]; colours: string[]; names: string[]; changed: boolean; changeAt: number; newColour: string; newName: string; studyMs: number; blankMs: number };
+  /** Change detection: squares in a 6 by 4 grid (cells 0 to 23, row by row); on a change trial the square at changeAt shows newColour in the test display. probe: only the square at changeAt comes back. */
+  | { t: "squares"; probe?: true; cells: number[]; colours: string[]; names: string[]; changed: boolean; changeAt: number; newColour: string; newName: string; studyMs: number; blankMs: number };
 export type Pad = { id: string; label: string; key: string; swatch?: string; shape?: ShapeId };
 export type Planned = { c: string; b: number; p: boolean; stim: Stim; answer: string; pads: string[]; fore: number };
 export type TrialRow = { c: string; b: number; p?: boolean; rt?: number; ok?: boolean; s?: string; r?: string; v?: number; miss?: boolean };

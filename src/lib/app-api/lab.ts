@@ -76,6 +76,9 @@ export function caseOut(c: CaseActivity): CaseOut {
   return rest as CaseOut;
 }
 
+/** The app leaves out the hidden dots and the redraw button, so it gets the wording that fits its plot. */
+const APP_SCENARIOS = CORR_SCENARIOS.map(({ behindApp, ...sc }) => ({ ...sc, behind: behindApp ?? sc.behind }));
+
 const isCaseKey = (k: string) => k.startsWith("cb-");
 
 /**
@@ -90,7 +93,7 @@ export function labHome(s: LearnState, opts: { practicals?: boolean; allKinds?: 
     v: 1,
     today: istToday(),
     experiments: [...EXPERIMENTS.map(experimentOut), ...(opts.practicals ? EXPERIMENTS_3.map((e) => ({ ...experimentOut(e), refs: [], review: [] })) : [])],
-    data: { BIASES, BIAS_CASES, CONS_TASK_TEXT, CONS_ITEMS, CONS_STAGES, CONS_REASONS, ATTRIBUTION_CASES, CORR_READINGS, CORR_SCENARIOS },
+    data: { BIASES, BIAS_CASES, CONS_TASK_TEXT, CONS_ITEMS, CONS_STAGES, CONS_REASONS, ATTRIBUTION_CASES, CORR_READINGS, CORR_SCENARIOS: APP_SCENARIOS },
     records,
   };
   if (opts.practicals) out.practicals = practicalIdsFor(opts.allKinds ? 2 : 1);

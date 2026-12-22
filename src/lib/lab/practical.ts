@@ -35,8 +35,9 @@ export type Stim =
    * Change detection: coloured squares in a 6 by 4 grid (cells 0 to 23, row by row), up for
    * studyMs, then a blank for blankMs, then the test display. On a change trial the square at
    * changeAt shows newColour in the test display. Colours come with their names (for screen readers).
+   * probe: only the square at changeAt comes back at test (on same trials too, in its old colour).
    */
-  | { t: "squares"; cells: number[]; colours: string[]; names: string[]; changed: boolean; changeAt: number; newColour: string; newName: string; studyMs: number; blankMs: number };
+  | { t: "squares"; probe?: true; cells: number[]; colours: string[]; names: string[]; changed: boolean; changeAt: number; newColour: string; newName: string; studyMs: number; blankMs: number };
 
 /** One answer button. */
 export type Pad = { id: string; label: string; key: string; swatch?: string; shape?: ShapeId };

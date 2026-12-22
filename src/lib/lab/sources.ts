@@ -44,6 +44,7 @@ export const LAB_SOURCES: Record<string, LabSources> = {
     refs: [
       "Luck, S. J., & Vogel, E. K. (1997). The capacity of visual working memory for features and conjunctions. Nature, 390, 279 to 281.",
       "Cowan, N. (2001). The magical number 4 in short-term memory. Behavioral and Brain Sciences, 24(1), 87 to 114.",
+      "Rouder, J. N., Morey, R. D., Morey, C. C., & Cowan, N. (2011). How to measure working memory capacity in the change detection paradigm. Psychonomic Bulletin & Review, 18, 324 to 330.",
     ],
     bookRefs: [],
     review: [

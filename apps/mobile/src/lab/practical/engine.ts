@@ -147,7 +147,7 @@ export const freshDigits = (n: number, rand: () => number = Math.random): number
 /** One answered change detection display. */
 export function changeRow(t: Planned, said: "same" | "changed"): TrialRow {
   const changed = t.stim.t === "squares" && t.stim.changed;
-  const row: TrialRow = { c: t.c, b: t.b, ok: said === t.answer, s: changed ? "change" : "same", r: said };
+  const row: TrialRow = { c: t.c, b: t.b, ok: said === t.answer, s: `${t.stim.t === "squares" && t.stim.probe ? "one-" : ""}${changed ? "change" : "same"}`, r: said };
   if (t.p) row.p = true;
   return row;
 }
@@ -155,7 +155,7 @@ export function changeRow(t: Planned, said: "same" | "changed"): TrialRow {
 export function changePause(plan: readonly Planned[], i: number): { title: string; body: string; go: string } | null {
   const t = plan[i];
   if (!t) return null;
-  if (i === 0) return { title: "Practice first", body: "Look at the squares. After a blank they come back: same, or did one square change colour?", go: "Start" };
+  if (i === 0) return { title: "Practice first", body: t.stim.t === "squares" && t.stim.probe ? "Look at the squares. After a blank, one comes back in its old place. Same colour, or changed?" : "Look at the squares. After a blank they come back: same, or did one square change colour?", go: "Start" };
   if (plan[i - 1]?.p && !t.p) return { title: "Practice over", body: "The next displays count. Guess when you are not sure.", go: "Go on" };
   return null;
 }

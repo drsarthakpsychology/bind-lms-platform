@@ -6,8 +6,9 @@ import { BackLink, NextStep, PageFrame, Row, RowList, Section, EmptyLine } from 
 import { emptyState, istToday, labRechecksDue, type LearnState } from "@/lib/learn/engine";
 import { initLearnStore, useLearnState } from "@/lib/learn/store";
 import type { LabExperiment } from "@/lib/lab/experiments";
-import { WEB_EXPERIMENTS } from "@/lib/lab/experiments3";
+import { WEB_EXPERIMENTS as ALL } from "@/lib/lab/experiments3";
 import { STAGES } from "@/lib/lab/practical";
+import { oldChangeRun } from "@/lib/lab/practicals/change";
 import { labKind, PRACTICALS, type LabKind } from "@/lib/lab/practicals";
 import { labEntryLight } from "@/lib/lab/entry-light";
 import type { CaseSummary } from "@/lib/casebook/types";
@@ -17,11 +18,11 @@ const EMPTY = emptyState();
 const AREA_ICON = { Memory: Brain, Attention: Eye, Perception: Eye, Learning: Sparkles, Thinking: Lightbulb, Methods: Microscope, Development: Baby, Social: Users } as const;
 
 /** The single next step: a due re-check first, then the next experiment not yet done. */
-function nextStep(st: LearnState, caseTitles: Record<string, string>): { href: string; title: string; why: string; recheck: boolean } | null {
-  const due = labRechecksDue(st, istToday());
+function nextStep(st: LearnState, caseTitles: Record<string, string>, WEB_EXPERIMENTS: LabExperiment[], hidden: readonly string[]): { href: string; title: string; why: string; recheck: boolean } | null {
+  const due = labRechecksDue(st, istToday()).filter((k) => !hidden.includes(k));
   if (due.length) {
     const e = due.map((k) => labEntryLight(k, caseTitles)).find((x) => x !== null);
-    if (e) return { href: e.recheckHref, title: `${e.kind === "case" ? "Play again" : "Re-check"}: ${e.title}`, why: `${e.kind === "case" ? "A quick round" : "Three quick questions"}. ${due.length > 1 ? `${due.length} re-checks are due.` : "Recalling it now makes it last."}`, recheck: true };
+    if (e) return { href: e.recheckHref, title: `${e.kind === "case" ? "Play again" : "Re-check"}: ${e.title}`, why: `${e.kind === "case" ? "A quick round" : "Some quick questions"}. ${due.length > 1 ? `${due.length} re-checks are due.` : "Recalling it now makes it last."}`, recheck: true };
   }
   // A practical that was started but not finished comes first, then the next practical, then the rest.
   const open = WEB_EXPERIMENTS.find((e) => labKind(e.id) === "practical" && st.lab[e.id]?.practical && (st.lab[e.id].practical?.stage ?? 0) < STAGES.length);
@@ -31,7 +32,7 @@ function nextStep(st: LearnState, caseTitles: Record<string, string>): { href: s
   return null;
 }
 
-function headline(e: LabExperiment, r: Record<string, number>): string | null {
+function headline(e: LabExperiment, r: Record<string, number>, old = false): string | null {
   switch (e.id) {
     case "digit-span":
       return r.forward !== undefined ? `Forwards ${r.forward} · backwards ${r.backward}` : null;
@@ -40,7 +41,7 @@ function headline(e: LabExperiment, r: Record<string, number>): string | null {
     case "stroop":
       return r.effect !== undefined ? `Clash cost ${r.effect} ms` : null;
     case "change-detection":
-      return r.k !== undefined ? `About ${r.k} squares held` : null;
+      return r.k !== undefined ? (old ? `About ${r.k} squares held, from an older version. Run it again for a new number` : `About ${r.k} squares held`) : null;
     case "muller-lyer":
       return r.finsOut !== undefined ? `Fooled by ${r.finsOut}%` : null;
     case "reaction-time":
@@ -83,11 +84,13 @@ function practicalProgress(st: LearnState, id: string): string | null {
   return stage >= STAGES.length ? "Report checked" : `Stage ${Math.min(stage + 1, STAGES.length)} of ${STAGES.length}`;
 }
 
-export function LabHome({ cases, serverState, save }: { cases: CaseSummary[]; serverState: LearnState | null; save: (s: LearnState) => Promise<unknown> }) {
+export function LabHome({ cases, serverState, save, hidden = [], showHidden = false }: { /** Experiments switched off for students. */ hidden?: readonly string[]; /** Admins still see them, marked. */ showHidden?: boolean; cases: CaseSummary[]; serverState: LearnState | null; save: (s: LearnState) => Promise<unknown> }) {
   initLearnStore(serverState, save);
   const st = useLearnState(serverState ?? EMPTY);
-  const next = nextStep(st, Object.fromEntries(cases.map((c) => [c.id, c.title])));
-  const doneCount = WEB_EXPERIMENTS.filter((e) => st.lab[e.id]).length;
+  const open = ALL.filter((e) => !hidden.includes(e.id));
+  const WEB_EXPERIMENTS = showHidden ? ALL : open;
+  const next = nextStep(st, Object.fromEntries(cases.map((c) => [c.id, c.title])), open, hidden);
+  const doneCount = open.filter((e) => st.lab[e.id]).length;
 
   return (
     <PageFrame area="practise">
@@ -104,9 +107,9 @@ export function LabHome({ cases, serverState, save }: { cases: CaseSummary[]; se
           label={next.recheck ? "Due now" : doneCount ? "Next" : "Start here"}
           title={next.title}
           sub={next.why}
-          pct={(doneCount / WEB_EXPERIMENTS.length) * 100}
+          pct={(doneCount / Math.max(1, open.length)) * 100}
           pctLabel="Lab activities done"
-          pctText={`${doneCount} of ${WEB_EXPERIMENTS.length} done`}
+          pctText={`${doneCount} of ${open.length} done`}
           href={next.href}
           action={next.recheck ? "Re-check" : "Open"}
         />
@@ -127,8 +130,9 @@ export function LabHome({ cases, serverState, save }: { cases: CaseSummary[]; se
                 const r = st.lab[e.id];
                 const Icon = AREA_ICON[e.area];
                 const status = g.kind === "practical" ? practicalProgress(st, e.id) : r ? "Done" : null;
-                const h = r ? headline(e, r.result) : null;
-                return <Row key={e.id} href={`/games/lab/${e.id}`} icon={<Icon />} title={e.title} meta={h ? `${e.hook} Last time: ${h}.` : e.hook} trailing={status ?? `${g.kind === "practical" ? PRACTICAL_MINUTES : e.minutes} min`} />;
+                const h = r ? headline(e, r.result, !r.practical || oldChangeRun(r.practical.measures)) : null;
+                const off = hidden.includes(e.id);
+                return <Row key={e.id} href={`/games/lab/${e.id}`} icon={<Icon />} title={e.title} meta={off ? "Hidden from students." : h ? `${e.hook} Last time: ${h}.` : e.hook} trailing={status ?? `${g.kind === "practical" ? PRACTICAL_MINUTES : e.minutes} min`} />;
               })}
             </RowList>
           </Section>

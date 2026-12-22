@@ -12,6 +12,8 @@ import { gaussian, numStep } from "./shared";
 const CHOICES = [1, 2, 4] as const;
 const BITS = [0, 1, 2];
 const PRACTICE = 3;
+/** A slope flatter than this could easily be chance in one run of 12 trials a block. */
+export const REACTION_MARGIN = 20;
 const PER_BLOCK = 12;
 const CUT = { fastMs: 100, slowMs: 1500, timeoutMs: 2500 };
 const CONDITIONS = [
@@ -195,7 +197,7 @@ export const REACTION: Practical = {
           options: ["Each time the number of choices doubles, your reaction time changes by about this much", "It is your fastest possible reaction time", "It is the number of mistakes per block", "It is the delay added by your screen"],
           answer: 0,
           hints: ["One more bit is one more doubling of the choices."],
-          working: `Going from 1 to 2 choices, or from 2 to 4, adds one bit. ${v.slope > 0 ? "A positive slope fits Hick's law: more choice, more time." : "A slope of zero or below does not fit Hick's law for this run."} This task uses a natural response, so a flatter slope than in textbook studies is expected. A line through three points from one person is a rough estimate.`,
+          working: `Going from 1 to 2 choices, or from 2 to 4, adds one bit. ${v.slope >= REACTION_MARGIN ? "A positive slope fits Hick's law: more choice, more time." : v.slope > 0 ? "The slope is above zero but small, so it could be chance." : "A slope of zero or below does not fit Hick's law for this run."} This task uses a natural response, so a flatter slope than in textbook studies is expected. A line through three points from one person is a rough estimate.`,
         },
       ],
     };
@@ -221,7 +223,7 @@ export const REACTION: Practical = {
       { label: "Slope", value: line(s).value.slope, dp: 1 },
     ],
     statWords: ["slope", "ms per bit", "per bit", "gradient"],
-    supported: (s) => s.measures.slope > 0 && s.measures.rt4 > s.measures.rt1,
-    basis: "Counted as supported when your own slope is above zero, so four choices took you longer than one.",
+    supported: (s) => s.usable && s.measures.slope >= REACTION_MARGIN,
+    basis: `Counted as supported when your own slope is ${REACTION_MARGIN} ms per bit or more. A smaller slope could easily be chance in one run.`,
   },
 };

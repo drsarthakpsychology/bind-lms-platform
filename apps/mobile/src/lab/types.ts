@@ -21,7 +21,7 @@ export type LabExperiment = {
   reflect: string;
   related: string[];
 };
-export type BiasCase = { id: string; text: string; bias: string; why: string; fixes: string[]; fix: number };
+export type BiasCase = { id: string; text: string; bias: string; /** A second right answer. */ also?: string; /** The case mentions suicide: the helpline shows beside it. */ support?: boolean; why: string; fixes: string[]; fix: number };
 export type ConsItem = { id: string; task: string; child: string; age: number; says: string; stage: string; reason: string; why: string };
 export type AttributionCase = { id: string; act: string; reveal: string };
 export type CorrScenario = { id: string; kind: "third" | "reverse" | "fluke" | "restricted" | "rct"; headline: string; x: string; y: string; n: number; answer: string; why: string; behind: string; z?: string };
