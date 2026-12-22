@@ -221,6 +221,105 @@ export function mondayOfDate(date: string): string {
   return addDays(date, wd === 0 ? -6 : 1 - wd);
 }
 
+/* ------------------------------------------------------------ free seats */
+
+/** One student who can fill a free session, best fit first. */
+export type OpdFreeEligible = {
+  userId: string;
+  name: string | null;
+  roll: string | null;
+  shift: ClinicOpdShift | null;
+  /** A short line saying why they fit: their time of day, in plain words. */
+  why: string;
+};
+
+/** One session with seats left, and the students who could fill it. */
+export type OpdFreeSlot = {
+  date: string;
+  batch: ClinicBatch;
+  seats: number;
+  used: number;
+  free: number;
+  eligible: OpdFreeEligible[];
+};
+
+/** The answer the free-seats screen shows: the slots and today's date. */
+export type OpdFreeSlotsResult = { today: string; slots: OpdFreeSlot[] };
+
+/** The one student's facts the eligibility rules read (already shaped by the server). */
+export type FreeSlotStudent = {
+  userId: string;
+  name: string | null;
+  roll: string | null;
+  status: ClinicOpdStudentStatus;
+  shift: ClinicOpdShift | null;
+  startDate: string | null;
+  endDate: string | null;
+  /** Dates the student cannot come: their own away dates and approved leave. */
+  away: readonly string[];
+  /** Dates the student already has an OPD day (any time of day). */
+  assignedDates: ReadonlySet<string>;
+};
+
+/** How well a student's time of day fits a session: 2 exact, 1 either, 0 the other time. */
+export function shiftFit(shift: ClinicOpdShift | null, batch: ClinicBatch): number {
+  return shift === batch ? 2 : shift === "both" ? 1 : 0;
+}
+
+/** "Prefers mornings", "Either time of day", or "Prefers evenings" for the other time. */
+export function shiftFitWhy(shift: ClinicOpdShift | null): string {
+  if (shift === "both") return "Either time of day";
+  if (shift) return `Prefers ${BATCH_WORD[shift]}s`;
+  return "Time of day not set";
+}
+
+/**
+ * A student can fill a free `(date, batch)` seat when they are active, inside
+ * their internship window, not away or on leave that day, and have no OPD day
+ * that date yet. Ranked by preference fit: the exact time of day first, then
+ * "either", then the other time; ties by name.
+ */
+export function eligibleStudentsFor(seat: { date: string; batch: ClinicBatch }, students: readonly FreeSlotStudent[]): OpdFreeEligible[] {
+  const eligible: OpdFreeEligible[] = [];
+  for (const s of students) {
+    if (s.status !== "active") continue;
+    if (s.startDate && seat.date < s.startDate) continue;
+    if (s.endDate && seat.date > s.endDate) continue;
+    if (s.away.includes(seat.date)) continue;
+    if (s.assignedDates.has(seat.date)) continue;
+    eligible.push({ userId: s.userId, name: s.name, roll: s.roll, shift: s.shift, why: shiftFitWhy(s.shift) });
+  }
+  return eligible.sort((a, b) => shiftFit(b.shift, seat.batch) - shiftFit(a.shift, seat.batch) || (a.name ?? "").localeCompare(b.name ?? "") || a.userId.localeCompare(b.userId));
+}
+
+/** Sessions from tomorrow on that are open and still have seats, used counted against each session's seats. */
+export function freeSlotsOf(input: {
+  today: string;
+  sessions: readonly { date: string; batch: ClinicBatch; seats: number; open: boolean }[];
+  used: ReadonlyMap<string, number>;
+}): { date: string; batch: ClinicBatch; seats: number; used: number; free: number }[] {
+  const out: { date: string; batch: ClinicBatch; seats: number; used: number; free: number }[] = [];
+  for (const s of input.sessions) {
+    if (s.date <= input.today || !s.open || weekdayOf(s.date) === 0) continue;
+    const used = input.used.get(`${s.date}|${s.batch}`) ?? 0;
+    const free = s.seats - used;
+    if (free <= 0) continue;
+    out.push({ date: s.date, batch: s.batch, seats: s.seats, used, free });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || (a.batch === b.batch ? 0 : a.batch === "morning" ? -1 : 1));
+}
+
+/** The free sessions from tomorrow on, each with its eligible students ranked best fit first. */
+export function freeSlotsWithEligible(input: {
+  today: string;
+  sessions: readonly { date: string; batch: ClinicBatch; seats: number; open: boolean }[];
+  used: ReadonlyMap<string, number>;
+  students: readonly FreeSlotStudent[];
+}): OpdFreeSlotsResult {
+  const slots = freeSlotsOf(input).map((s) => ({ ...s, eligible: eligibleStudentsFor(s, input.students) }));
+  return { today: input.today, slots };
+}
+
 /* ------------------------------------------------------- student panel */
 
 export type OpdStudentDay = {

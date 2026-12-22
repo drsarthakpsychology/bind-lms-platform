@@ -42,6 +42,7 @@ vi.mock("./actions", () => ({
   opdSaveEmails: vi.fn(),
   opdStudentDetail: vi.fn(),
   opdWeek: vi.fn(),
+  opdFreeSlots: vi.fn(),
   opdPapers: async () => h.papers,
   opdReviewPaper: vi.fn(),
   opdPaperLink: vi.fn(),
