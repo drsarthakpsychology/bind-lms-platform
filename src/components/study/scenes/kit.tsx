@@ -6,6 +6,7 @@ import { Box, Square } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Rich } from "../rich";
 import { SoundToggle } from "./sfx";
+import { useLive } from "@/components/models3d/live";
 
 /**
  * Shared pieces for the explorable scenes: the card, mode tabs, live status, motion and WebGL detection, the 3D or flat view switch, and
@@ -93,17 +94,23 @@ export function useSceneView(has3D = true) {
 /**
  * Holds a lazily loaded 3D view. Until its first frame is drawn, the flat
  * view is shown and fully usable, so a slow connection never leaves a blank
- * box; then the 3D view fades in over it.
+ * box; then the 3D view fades in over it. Only the scene nearest the middle
+ * of the screen is live; the others show their drawing.
  */
 export function Scene3DSlot({ flat, render }: { flat: React.ReactNode; render: (onReady: () => void) => React.ReactNode }) {
+  const box = React.useRef<HTMLDivElement>(null);
+  const live = useLive(box, true);
   const [ready, setReady] = React.useState(false);
   const onReady = React.useCallback(() => setReady(true), []);
+  if (!live && ready) setReady(false);
   return (
-    <div className="relative h-full w-full">
+    <div ref={box} className="relative h-full w-full">
       {!ready ? <div className="absolute inset-0">{flat}</div> : null}
-      <div className={cn("absolute inset-0 transition-opacity duration-slow", ready ? "opacity-100" : "pointer-events-none opacity-0")}>
-        <React.Suspense fallback={null}>{render(onReady)}</React.Suspense>
-      </div>
+      {live ? (
+        <div className={cn("absolute inset-0 transition-opacity duration-slow", ready ? "opacity-100" : "pointer-events-none opacity-0")}>
+          <React.Suspense fallback={null}>{render(onReady)}</React.Suspense>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -217,6 +217,7 @@ export class BrainModel implements Model<BrainLook> {
 
   constructor(private viewer: Viewer, private data: BrainData) {
     viewer.fit = 1.14;
+    const dark = new THREE.Color(viewer.colors.bg).getHSL({ h: 0, s: 0, l: 0 }).l < 0.35;
     viewer.root.add(this.group);
     const add = (id: string, side: Side, geometry: THREE.BufferGeometry, piece: Piece | null, base: string, canGhost: boolean) => {
       const mat = new THREE.MeshStandardMaterial({ color: base, vertexColors: true, roughness: 0.52, metalness: 0 });
@@ -224,7 +225,7 @@ export class BrainModel implements Model<BrainLook> {
       mesh.userData.piece = id;
       let ghost: THREE.Mesh | null = null, veil: THREE.Mesh | null = null, gmat: Glass | null = null;
       if (canGhost) {
-        gmat = glass("#8f7468");
+        gmat = glass(dark ? "#e3cfc4" : "#8f7468");
         ghost = new THREE.Mesh(geometry, gmat);
         ghost.renderOrder = 5;
         ghost.userData.ghost = true;
@@ -433,7 +434,7 @@ export class BrainModel implements Model<BrainLook> {
         const c = new THREE.Vector3(...hd.c), r = new THREE.Vector3(...hd.r);
         const shell = new THREE.SphereGeometry(1, 48, 32);
         shell.setAttribute("color", new THREE.BufferAttribute(new Float32Array(shell.attributes.position.count * 3).fill(1), 3));
-        const skin = glass("#a9795a");
+        const skin = glass(new THREE.Color(this.viewer.colors.bg).getHSL({ h: 0, s: 0, l: 0 }).l < 0.35 ? "#e6c3ab" : "#a9795a");
         skin.uniforms.o.value = 0.55;
         const m = new THREE.Mesh(shell, skin);
         m.position.copy(c);
@@ -701,7 +702,9 @@ export class BrainModel implements Model<BrainLook> {
     for (const t of tracts ?? []) if (t.name) names.push({ text: t.name, at: new THREE.Vector3(...t.pts[t.pts.length - 1]), big: t.on });
     this.viewer.setNames(names);
     if (!marks) return this.viewer.setMarks([]);
-    this.viewer.setMarks(focus.map((id, k): Mark => ({ id, text: String(k + 1), on: id === pick, ...this.spot(id) })));
+    // a number over a solid brain would say "it is here" about a part that lies deep inside
+    const sees = this.look.clear || ["inside", "middle", "paths"].includes(this.look.view);
+    this.viewer.setMarks(focus.flatMap((id, k): Mark[] => (isInside(id) && !sees ? [] : [{ id, text: String(k + 1), on: id === pick, ...this.spot(id) }])));
   }
 
   /** Middle of a piece, for drawing paths between parts. */

@@ -101,8 +101,14 @@ export class Viewer {
     this.controls.dampingFactor = 0.14;
     this.controls.rotateSpeed = 0.85;
     this.controls.enableZoom = true;
-    this.controls.addEventListener("change", this.invalidate);
-    this.controls.addEventListener("start", () => { this.flight = null; o.onTurn?.(); });
+    // a tap also starts and ends the controls: only a real turn counts as one
+    let held = false;
+    this.controls.addEventListener("change", () => {
+      if (held) { held = false; this.flight = null; o.onTurn?.(); }
+      this.invalidate();
+    });
+    this.controls.addEventListener("start", () => { held = true; });
+    this.controls.addEventListener("end", () => { held = false; });
     // the wheel scrolls the page; two fingers, or Ctrl with the wheel, zoom
     o.canvas.addEventListener("wheel", this.onWheel, { capture: true });
     o.canvas.addEventListener("pointerdown", this.onDown);

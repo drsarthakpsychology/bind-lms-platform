@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import * as THREE from "three";
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { loadBrain } from "@/components/models3d/core/brain-model";
 import { Glow, ParticleFlow } from "./fx";
 import { CameraRig, Pulse, Stage, Tube, segs, useLitPaths, useQuality } from "./three-kit";
 import type { V3 } from "./kit";
@@ -92,26 +93,39 @@ function Adrenaline({ on, color }: { on: boolean; color: string }) {
   );
 }
 
+/** The same real brain as everywhere else, small, inside the head. Facing the student: its front (-x) turns to +z. */
 function Brain({ opacity, color }: { opacity: number; color: string }) {
-  const q = useQuality();
-  const geo = React.useMemo(() => {
-    const g = new THREE.SphereGeometry(1, segs(40, q), segs(28, q));
-    const pos = g.attributes.position as THREE.BufferAttribute;
-    const v = new THREE.Vector3();
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i);
-      const bump = 1 + 0.045 * Math.sin(v.x * 17 + v.y * 9) * Math.sin(v.z * 15 - v.y * 11) - (Math.abs(v.x) < 0.07 && v.y > 0 ? 0.08 : 0);
-      v.multiplyScalar(bump);
-      pos.setXYZ(i, v.x * BODY.brain.r[0], v.y * BODY.brain.r[1], v.z * BODY.brain.r[2]);
-    }
-    g.computeVertexNormals();
-    return g;
-  }, [q]);
-  React.useEffect(() => () => geo.dispose(), [geo]);
+  const [geos, setGeos] = React.useState<THREE.BufferGeometry[]>([]);
+  const invalidate = useThree((st) => st.invalidate);
+  React.useEffect(() => {
+    let on = true;
+    let made: THREE.BufferGeometry[] = [];
+    loadBrain(true).then((d) => {
+      if (!on) return;
+      made = d.pieces.filter((p) => p.mesh === "cortex" || p.id === "cerebellum" || p.id === "pons" || p.id === "medulla").map((p) => {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.BufferAttribute(p.geo.position, 3));
+        g.setAttribute("normal", new THREE.BufferAttribute(p.geo.normal, 3));
+        g.setAttribute("color", new THREE.BufferAttribute(p.geo.color, 3));
+        g.setIndex(new THREE.BufferAttribute(p.geo.index, 1));
+        return g;
+      });
+      setGeos(made);
+      invalidate();
+    }, () => {});
+    return () => {
+      on = false;
+      made.forEach((g) => g.dispose());
+    };
+  }, [invalidate]);
   return (
-    <mesh geometry={geo} position={BODY.brain.c}>
-      <meshStandardMaterial color={color} roughness={0.55} transparent opacity={opacity} />
-    </mesh>
+    <group position={BODY.brain.c} rotation={[0, Math.PI / 2, 0]} scale={0.145}>
+      {geos.map((g, i) => (
+        <mesh key={i} geometry={g}>
+          <meshStandardMaterial color={color} vertexColors roughness={0.55} transparent={opacity < 1} opacity={opacity} />
+        </mesh>
+      ))}
+    </group>
   );
 }
 
