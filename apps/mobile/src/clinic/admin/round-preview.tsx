@@ -4,9 +4,11 @@ import { View } from "react-native";
 import type * as W from "@/api/contract";
 import { DateField } from "@/admin/date-field";
 import { useAdminAction } from "@/admin/api";
+import { callLink } from "@/admin/format";
 import { Check, FilterChips, Notice, OptionRow, Quiet, SmallButton, Tag } from "@/admin/kit";
 import { ListRow, SlotRows } from "@/admin/ui";
 import { Button, screenList, Section, Sheet, T } from "@/ds";
+import { openLink } from "@/lib/open";
 import { space, useTheme } from "@/theme";
 import { addDays, BATCH_NAME, dateLabel, todayIST } from "../logic";
 import { adminRoundCalls, dayMonth, fairnessLines, ONE_TEAM_LINE, REASON_WORD, roomLines, ruleLine, regiveLine, swapLeadLine } from "../rounds";
@@ -569,7 +571,7 @@ function SoonList({ found }: { found: NonNullable<W.ClinicRoundPreview["regive"]
                   {SOON_WORD[p.state]}
                 </T>
               </View>
-              {p.phone ? <SmallButton label="Call" onPress={() => void openLink(`tel:${p.phone!.replace(/[^+\d]/g, "")}`)} testID={`pv-soon-call-${p.userId}`} /> : null}
+              {p.phone ? <SmallButton label="Call" onPress={() => void openLink(callLink(p.phone!))} testID={`pv-soon-call-${p.userId}`} /> : null}
             </View>
           ))}
         </View>

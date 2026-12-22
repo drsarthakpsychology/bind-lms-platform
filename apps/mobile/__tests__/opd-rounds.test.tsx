@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import * as React from "react";
+import { Linking } from "react-native";
 
 import type * as W from "@/api/contract";
 import { ApiFailure } from "@/api/errors";
@@ -569,6 +570,10 @@ describe("OPD rounds: admin", () => {
     // First who changes on the first days; nothing is given yet.
     await wf(() => expect(screen.getByTestId("pv-regive-soon")).toBeTruthy());
     expect(sent()).toEqual([{ ...body, check: true }]);
+    // Each student can be called from the list.
+    const dial = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+    await fireEvent.press(screen.getAllByTestId(/^pv-soon-call-/)[0]!);
+    expect(dial).toHaveBeenCalledWith("tel:+919825012345");
     // A double tap must not confirm by accident (press-lock.ts): wait it out, as a person who reads the list does.
     await act(async () => {
       fireEvent.press(screen.getByTestId("pv-regive-go"));
