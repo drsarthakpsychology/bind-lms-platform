@@ -2094,7 +2094,7 @@ export type ClinicChangeKind = "date" | "batch" | "other";
 export type ClinicChangeRequest = ClinicDayRequest & { kind: ClinicChangeKind; fromDate: string | null; toBatch: ClinicBatch | null };
 
 /** One of my OPD days in the published schedule. `start`/`end` "HH:MM": the session's own times when one exists, else the time of day's. */
-export type ClinicRoundDay = { assignmentId: string; date: string; batch: ClinicBatch; start: string; end: string; /** A make-up day with another team: that team's name. */ withTeam: string | null };
+export type ClinicRoundDay = { assignmentId: string; date: string; batch: ClinicBatch; start: string; end: string; /** A make-up day with another team: that team's name. */ withTeam: string | null; /** The names of teammates on the same session (absent on older servers). */ teamMateNames?: string[] };
 
 /** GET /clinic/opd/round?cohort= */
 export type ClinicMyRound = {
@@ -2155,7 +2155,7 @@ export type ClinicTodayRoundFields = {
 /** GET /clinic/opd */
 export type ClinicMyOpdRoundFields = { round?: { status: ClinicRoundStatus; filled: boolean; closesAt: string } | null };
 /** Each of ClinicMyOpd.visits */
-export type ClinicVisitRoundFields = { teamName?: string | null; guest?: boolean };
+export type ClinicVisitRoundFields = { teamName?: string | null; guest?: boolean; /** The names of teammates on the same session (absent on older servers). */ teamMateNames?: string[] };
 /** GET /clinic/opd/team (`?mode=round` keeps `batch` in round mode; without it `batch` is null in round mode so older apps hide "Same day every week"). */
 export type ClinicMyTeamRoundFields = { mode?: "rotation" | "round"; chatLink?: string | null };
 /** Rows of GET /clinic/admin/opd/day-requests (`?kinds=all` adds change requests; default fixed weekday rows only). */

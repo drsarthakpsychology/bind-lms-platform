@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { BATCH_LABEL, cases, clock, dayLong, timeRange } from "./format";
 import type { Res } from "./result";
 import { NOT_IN_SCHEDULE, teamWord } from "./round-format";
+import { namesLine } from "./opd-plan-card";
 import { StatusText } from "./sessions";
 
 /**
@@ -196,6 +197,7 @@ function VisitRow({ v, log, onDone, open = false }: { v: ClinicVisit & ClinicVis
             {BATCH_LABEL[v.batch]}
             {v.start ? `, ${timeRange(v.start, v.end)}` : ""}
             {v.guest && v.teamName ? `. With ${teamWord(v.teamName)}` : ""}
+            {v.teamMateNames && v.teamMateNames.length ? `. With ${namesLine(v.teamMateNames)}` : ""}
           </span>
         </span>
         <StatusText tone={st.tone}>{v.log && !v.log.absent ? `${cases(v.log.cases)}` : st.text}</StatusText>

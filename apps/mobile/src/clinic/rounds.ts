@@ -115,7 +115,7 @@ export function readMyRound(v: unknown): W.ClinicMyRound {
               : null,
           days: arr<Raw>(s.days)
             .filter((x) => DATE.test(str(x.date)))
-            .map((x) => ({ assignmentId: str(x.assignmentId), date: str(x.date), batch: batchOr(x.batch) ?? "morning", start: str(x.start), end: str(x.end), withTeam: strOr(x.withTeam) }))
+            .map((x) => ({ assignmentId: str(x.assignmentId), date: str(x.date), batch: batchOr(x.batch) ?? "morning", start: str(x.start), end: str(x.end), withTeam: strOr(x.withTeam), teamMateNames: arr<unknown>(x.teamMateNames).map((n) => str(n)).filter(Boolean) }))
             .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)),
           gotTimePref: typeof s.gotTimePref === "boolean" ? s.gotTimePref : null,
           note: strOr(s.note),

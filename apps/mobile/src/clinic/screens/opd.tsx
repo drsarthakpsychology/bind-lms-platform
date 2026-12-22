@@ -18,7 +18,7 @@ import { Line, StoneList, VisitPill } from "../ui";
 import { useMyRound } from "../rounds";
 import type { OpdVisitRound } from "../safe";
 import { go } from "@/api/prefetch";
-import { PLAN_WORDS } from "../plan";
+import { namesLine, PLAN_WORDS } from "../plan";
 import { OpdForm, StepFooter, type StepBar } from "../opd-form";
 import { PlanPart } from "./plan-part";
 import { PrefPart, PrefSaveFooter, type PrefSaveBar } from "./pref-part";
@@ -132,6 +132,11 @@ function VisitRow({ v, onLog }: { v: OpdVisitRound; onLog: () => void }) {
         {v.guest && v.teamName ? (
           <T v="small" tone="muted" testID={`visit-${v.id}-with`}>
             With {v.teamName}
+          </T>
+        ) : null}
+        {v.teamMateNames && v.teamMateNames.length ? (
+          <T v="small" tone="muted" testID={`visit-${v.id}-mates`}>
+            With {namesLine(v.teamMateNames)}
           </T>
         ) : null}
         {v.note ? (
