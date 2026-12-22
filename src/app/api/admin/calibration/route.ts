@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireSuperAdmin } from "@/lib/auth/guards";
+import { auditQuietly } from "@/lib/auth/audit";
 import { createAdminClient } from "@/lib/supabase/server";
 import { weightedKappa } from "@/lib/practice/rubric";
 
@@ -63,6 +64,8 @@ export async function POST(req: Request) {
     .update({ agreement: kappa, n_scored: n, status })
     .eq("key", key);
   if (dimErr) return NextResponse.json({ error: "Failed to update dimension." }, { status: 500 });
+
+  await auditQuietly(adminClient, { action: "calibration.add_pair", targetType: "rubric_dimension", targetId: key, details: { ai, human, kappa, status }, actor: { id: admin.id, email: admin.email ?? null } });
 
   return NextResponse.json({ ok: true, n, kappa, status });
 }
