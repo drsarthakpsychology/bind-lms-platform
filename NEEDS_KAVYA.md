@@ -692,3 +692,14 @@ The code now reads `GITHUB_TOKEN` (or `GH_TOKEN`) server-side in
 `src/lib/app-download/android.ts` so the website can keep syncing the APK after
 the repo goes private. Action: add a Vercel env `GITHUB_TOKEN` (read:contents,
 scoped to this repo) before making the repo private (see item 1 above).
+
+### 5. Paste the three 2026-12-22 migrations to switch on the new features (2026-12-23)
+Three additive migrations are staged and waiting to be pasted (each feature stays
+"not switched on yet" until its SQL lands; safe to run any time):
+- `supabase/migrations_pending/2026_12_22_opd_extras.sql` — OPD extra/voluntary
+  days (3 tables + 2 RPCs). Until pasted, the extra-days screens answer "not
+  switched on yet".
+- `supabase/migrations_pending/2026_12_22_practice_answer_idempotency.sql` — makes
+  a practice answer save once even when a retry follows a partial success.
+- `supabase/migrations_pending/2026_12_22_interview_session_resume.sql` — mock
+  interview save-each-question + resume columns (if not already pasted).
