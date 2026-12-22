@@ -166,14 +166,12 @@ export function searchDrugs(query: string, limit = 12): DrugSummary[] {
 }
 
 function hasVerified(drug: string): boolean {
-  // Draft seed records are the verified core; generated KB rows are source-read.
-  // A drug is "verified" if it has KB rows AND (curated draft OR multiple fields).
-  // In test mode we still report curated/rich coverage for honest labeling; the
-  // published-only gate is a DB/RLS property (enforced in production).
-  const kb = kbRowsFor(drug);
-  const curated = ALL_DRAFT.some((d) => d.generic_name === drug);
-  const covered = curated || kb.length >= 3;
-  return covered;
+  // "Verified" means human-curated (the draft-seed records are the reviewed
+  // core). Source-read KB rows alone are COVERAGE, not approval: a drug that
+  // only has generated KB fields must never be labelled verified. The full
+  // published-only gate (psych_drugs.status = published) is enforced by the
+  // DB/RLS path; this static store reports curated-vs-covered honestly.
+  return ALL_DRAFT.some((d) => d.generic_name === drug);
 }
 
 export interface DrugDetail {
