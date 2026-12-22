@@ -2318,7 +2318,7 @@ export type ClinicRoundAdmin = {
   people: ClinicRoundPerson[];
   leads: { suggested: { morning: number; evening: number; total: number }; needed: number; picked: { morning: number; evening: number; either: number } };
   /** `seatChanges`: different numbers for some dates (absent from older servers). */
-  defaults: { startDate: string | null; endDate: string | null; weekdays: number[]; seatsPerSession: number; caseTarget: number; casesPerVisit: number; seatChanges?: ClinicSeatChange[] };
+  defaults: { startDate: string | null; endDate: string | null; weekdays: number[]; seatsPerSession: number; caseTarget: number; casesPerVisit: number; seatChanges?: ClinicSeatChange[]; /** One team per session is on for this round (absent from older servers). */ oneTeam?: boolean };
   liveTeams: number;
   history: { id: string; startDate: string; endDate: string; publishedAt: string | null }[];
   /**
@@ -2379,6 +2379,8 @@ export type ClinicRoundMakeBody = {
   keepHandMoves?: boolean;
   /** "Make anyway": with too few leads, teams grow past the most per team, evenly. Kept on the round once sent; false turns it off. */
   allowBigTeams?: boolean;
+  /** One team per session, 3 of its students each time, a 4th only when the dates need it. On unless sent false; kept on the round. */
+  oneTeam?: boolean;
 };
 /**
  * Students per day for some dates only: from and to inclusive (one day: the
@@ -2427,6 +2429,8 @@ export type ClinicRoundPreview = {
   noSession: string[];
   /** Lead changes made by hand in this draft. "Shuffle teams again" does not keep them: say so in its confirm when above 0. */
   handLeads?: number;
+  /** How the sessions came out: sessions by how many students come, and how many have more than one team. Absent on older servers. */
+  rule?: { oneTeam: boolean; sessions: number; mixed: number; sizes: Record<ClinicBatch, Record<number, number>> };
   /** Published only: cohort students with no team. */
   notInSchedule?: { userId: string; name: string | null }[];
 };
@@ -2449,8 +2453,12 @@ export type ClinicRoundLiveEdit =
   | { action: "visit"; userId: string; fromDate: string; toDate: string; /** The time of day the admin picked. */ toBatch?: ClinicBatch; notify?: boolean }
   | { action: "add"; userId: string; toTeamId?: string; notify?: boolean }
   | { action: "remove"; userId: string; notify?: boolean }
-  /** "Give days again, same teams" (21 Dec 2026): teams, leads and members stay; the days are worked out again with this many seats per session (default: the biggest team). Every student is told their team, time and days at once (notice and email). Older servers answer 400. */
-  | { action: "regive"; seats?: number; notify?: boolean }
+  /**
+   * "Give days again, same teams": teams, leads and members stay. Days on or before `keepUntil` (default and earliest:
+   * today) stay and count; later days are worked out again, one team per session (at most 4 students) unless `oneTeam`
+   * is false, then with `seats` per session. Every student is told their days still to come once (notice and email).
+   */
+  | { action: "regive"; seats?: number; keepUntil?: string; oneTeam?: boolean; notify?: boolean }
   /** The team's group chat link (https:// only, 300 characters), or null to clear it. Nobody is told. */
   | { action: "chatLink"; teamId: string; link: string | null };
 

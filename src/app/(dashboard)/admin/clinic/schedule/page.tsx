@@ -82,7 +82,7 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
       {view === "prefs" ? <PrefsTab data={a} actions={{ open: openRound, patch: patchRound, remind: remindRound }} canWrite={write} opdDates={opdDates} /> : null}
       {(view === "leads" || view === "make" || view === "preview") && (!r || r.status === "cancelled") ? <FromListStart data={a} open={openRound} canWrite={write} opdDates={opdDates} /> : null}
       {view === "leads" ? <RoundLeads key={(r?.leadIds ?? []).join()} data={a} patch={patchRound} canWrite={write} /> : null}
-      {view === "make" ? <RoundMake data={a} make={makeRound} canWrite={write} previewHref={href("preview")} plannerOn={plannerOn} switchOff={opdSaveRules} /> : null}
+      {view === "make" ? <RoundMake data={a} make={makeRound} canWrite={write} previewHref={href("preview")} nextHref={href("prefs")} plannerOn={plannerOn} switchOff={opdSaveRules} /> : null}
       {view === "preview" ? <PreviewBody a={a} canWrite={write} publishedHref={href("published")} /> : null}
       {view === "published" && write && sp.undo && r?.status === "published" ? <UndoPublish roundId={r.id} until={sp.undo} patch={patchRound} previewHref={href("preview")} /> : null}
       {view === "published" ? <PublishedBody a={a} canWrite={write} /> : null}

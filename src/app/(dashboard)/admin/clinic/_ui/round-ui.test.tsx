@@ -20,10 +20,12 @@ import {
   shuffleAsk,
   suggestLine,
   swapLine,
+  ruleLine,
 } from "./round-logic";
-import { RoundPreview } from "./round-preview";
+import { GiveDaysAgain, RoundPreview } from "./round-preview";
 import { PLANNER_ON_LINE, RoundMake, makeBlockedWhy } from "./round-make";
 import { DayRequestQueue, noReplacementLine } from "./team-schedule";
+import { addDays, localDate } from "@/lib/clinic/time";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => undefined, refresh: () => undefined }) }));
 
@@ -281,7 +283,7 @@ describe("OPD schedule screens", () => {
   it("making a draft again with hand changes asks first", async () => {
     const make = vi.fn(async () => ({ ok: true as const, data: preview() }));
     const a = admin({ round: { ...admin().round!, status: "draft", open: false, leadIds: ["u0", "u100"], edits: 2 } });
-    render(<RoundMake data={a} make={make} canWrite previewHref="/p" />);
+    render(<RoundMake data={a} make={make} canWrite previewHref="/p" nextHref="/n" />);
     fireEvent.click(screen.getByRole("button", { name: "Make schedule again" }));
     expect(make).not.toHaveBeenCalled();
     expect(screen.getByText("You made 2 changes by hand. Keep those moves?")).toBeTruthy();
@@ -292,10 +294,57 @@ describe("OPD schedule screens", () => {
     expect((make.mock.calls as unknown[][])[0]![1]).toMatchObject({ reroll: true, keepHandMoves: false });
   });
 
+  it("one team per session is on for a new schedule, and can be turned off", async () => {
+    const make = vi.fn(async () => ({ ok: true as const, data: preview() }));
+    const a = admin({ round: { ...admin().round!, status: "collecting", open: false, leadIds: ["u0", "u100"], edits: 0 } });
+    render(<RoundMake data={a} make={make} canWrite previewHref="/p" nextHref="/n" />);
+    const tick = screen.getByRole("checkbox", { name: /One team per session/ }) as HTMLInputElement;
+    expect(tick.checked).toBe(true);
+    expect((screen.getByLabelText("Morning") as HTMLInputElement).value).toBe("4");
+    fireEvent.click(tick);
+    expect((screen.getByLabelText("Morning") as HTMLInputElement).value).toBe("7");
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Make schedule" }));
+    });
+    expect((make.mock.calls as unknown[][])[0]![1]).toMatchObject({ oneTeam: false, seats: { morning: 7, evening: 7 } });
+  });
+
+  it("Make on a published schedule offers the next period, with one line saying what it does", () => {
+    const a = admin({ round: { ...admin().round!, status: "published", open: false } });
+    const { rerender } = render(<RoundMake data={a} make={vi.fn()} canWrite previewHref="/p" nextHref="/n" />);
+    expect(screen.getByRole("link", { name: "Start next period" }).getAttribute("href")).toBe("/n");
+    expect(screen.getByText(/This schedule stays live\./)).toBeTruthy();
+    rerender(<RoundMake data={a} make={vi.fn()} canWrite={false} previewHref="/p" nextHref="/n" />);
+    expect(screen.queryByRole("link", { name: "Start next period" })).toBeNull();
+  });
+
+  it("Give days again sends the date to keep up to (today first) and the one team rule", async () => {
+    const live = vi.fn(async () => ({ ok: true as const, data: preview() }));
+    const today = localDate(Date.now());
+    const until = addDays(today, 5);
+    const p = { ...preview(), status: "published" as const, days: [{ date: addDays(today, 30), weekday: 1, batch: "morning" as const, seats: 4, used: 3, teams: ["Team Cortex"], guests: [] }] };
+    render(<GiveDaysAgain preview={p} live={live} />);
+    fireEvent.click(screen.getByRole("button", { name: "Give days again, same teams" }));
+    const box = screen.getByLabelText("Keep days up to") as HTMLInputElement;
+    expect(box.value).toBe(today);
+    fireEvent.change(box, { target: { value: until } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Give days again" }));
+    });
+    expect((live.mock.calls as unknown[][])[0]![1]).toEqual({ action: "regive", keepUntil: until, oneTeam: true, notify: true });
+  });
+
+  it("says how the sessions came out", () => {
+    const base = { oneTeam: true, sessions: 5, mixed: 0, sizes: { morning: { 3: 3 }, evening: { 3: 1, 2: 1 } } };
+    expect(ruleLine(base)).toEqual({ key: "rule", text: "Teams: one team in every session.", sub: "3 students on 4 sessions, 2 students on 1 session." });
+    expect(ruleLine({ ...base, mixed: 1 })).toMatchObject({ text: "Teams: 1 session has more than one team, 4 have one.", alert: true });
+    expect(ruleLine(undefined)).toBeNull();
+  });
+
   it("students per day: morning and evening apart, and different numbers for some dates", async () => {
     const make = vi.fn(async () => ({ ok: true as const, data: preview() }));
     const a = admin({ round: { ...admin().round!, status: "collecting", open: false, leadIds: ["u0", "u100"], edits: 0 } });
-    render(<RoundMake data={a} make={make} canWrite previewHref="/p" />);
+    render(<RoundMake data={a} make={make} canWrite previewHref="/p" nextHref="/n" />);
     fireEvent.change(screen.getByLabelText("Evening"), { target: { value: "4" } });
     expect(screen.queryByLabelText("First day")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Change for some dates" }));
@@ -307,7 +356,7 @@ describe("OPD schedule screens", () => {
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Make schedule" }));
     });
-    expect((make.mock.calls as unknown[][])[0]![1]).toMatchObject({ seats: { morning: 7, evening: 4 }, seatChanges: [{ from: "2027-01-11", to: "2027-01-16", morning: 0, evening: null }] });
+    expect((make.mock.calls as unknown[][])[0]![1]).toMatchObject({ oneTeam: true, seats: { morning: 4, evening: 4 }, seatChanges: [{ from: "2027-01-11", to: "2027-01-16", morning: 0, evening: null }] });
   });
 
   it("planner on: one box, Switch planner off and make saves mode off, then makes", async () => {
@@ -315,7 +364,7 @@ describe("OPD schedule screens", () => {
     const make = vi.fn(async () => (order.push("make"), { ok: true as const, data: preview() }));
     const switchOff = vi.fn(async () => (order.push("off"), { ok: true as const, data: {} }));
     const a = admin({ round: { ...admin().round!, status: "closed", open: false, leadIds: ["u0", "u100"] } });
-    render(<RoundMake data={a} make={make} canWrite previewHref="/p" plannerOn switchOff={switchOff} />);
+    render(<RoundMake data={a} make={make} canWrite previewHref="/p" nextHref="/n" plannerOn switchOff={switchOff} />);
     expect(screen.getByText(PLANNER_ON_LINE)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Make schedule" })).toBeNull();
     await act(async () => {
@@ -329,7 +378,7 @@ describe("OPD schedule screens", () => {
     const make = vi.fn();
     const switchOff = vi.fn(async () => ({ ok: false as const, error: "Could not save the rules." }));
     const a = admin({ round: { ...admin().round!, status: "closed", open: false, leadIds: ["u0", "u100"] } });
-    render(<RoundMake data={a} make={make} canWrite previewHref="/p" plannerOn switchOff={switchOff} />);
+    render(<RoundMake data={a} make={make} canWrite previewHref="/p" nextHref="/n" plannerOn switchOff={switchOff} />);
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Switch planner off and make" }));
     });
@@ -340,7 +389,7 @@ describe("OPD schedule screens", () => {
   it("a Make error is shown on screen", async () => {
     const make = vi.fn(async () => ({ ok: false as const, error: "Something is wrong with the leads." }));
     const a = admin({ round: { ...admin().round!, status: "closed", open: false, leadIds: ["u0", "u100"] } });
-    render(<RoundMake data={a} make={make} canWrite previewHref="/p" />);
+    render(<RoundMake data={a} make={make} canWrite previewHref="/p" nextHref="/n" />);
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Make schedule" }));
     });
@@ -349,7 +398,7 @@ describe("OPD schedule screens", () => {
 
   it("a disabled Make says why", () => {
     const a = admin({ round: { ...admin().round!, status: "closed", open: false, leadIds: [] } });
-    render(<RoundMake data={a} make={vi.fn()} canWrite previewHref="/p" />);
+    render(<RoundMake data={a} make={vi.fn()} canWrite previewHref="/p" nextHref="/n" />);
     expect((screen.getByRole("button", { name: "Make schedule" }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByTestId("make-why").textContent).toMatch(/no leads are picked/);
     expect(makeBlockedWhy({ stillOpen: false, noLeads: false, days: 3, dates: 5, from: "2027-01-04", to: "2027-02-28" })).toBeNull();

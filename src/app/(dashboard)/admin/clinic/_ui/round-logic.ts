@@ -1,6 +1,7 @@
 import { dayMonth, teamWord } from "@/components/clinic/round-format";
 import type { ClinicBatch, ClinicPlanReason, ClinicPlanStats, ClinicRoundAdmin, ClinicRoundPreview, ClinicRoundPublishResult, ClinicTimePref } from "@/lib/app-api/contract";
 import { leadCheckLines, leadEstimate, type LeadEstimate } from "@/lib/clinic/round-plan";
+import { ONE_TEAM } from "@/lib/clinic/one-team";
 import { TEAM_RULE } from "@/lib/clinic/team-plan";
 import { addDays, weekday } from "@/lib/clinic/time";
 
@@ -155,6 +156,25 @@ export function fairnessLines(stats: ClinicPlanStats, o: { people: number; visit
   if (stats.noAnswer) out.push({ key: "none", text: `Not answered: ${plural(stats.noAnswer, "student", "students")}, placed where there was room.` });
   return out;
 }
+
+/** The one team rule in one line under its tick. */
+export const ONE_TEAM_LINE = `Each session has one team. ${ONE_TEAM.usual} of its students come, taking turns. A 4th comes only when the dates need it.`;
+
+/** How the sessions came out: "One team in every session." and the sessions by size. Null on an older server or with no days. */
+export function ruleLine(rule: ClinicRoundPreview["rule"]): { key: string; text: string; sub: string; alert?: boolean } | null {
+  if (!rule?.sessions) return null;
+  const count = new Map<number, number>();
+  for (const b of ["morning", "evening"] as const) for (const [n, k] of Object.entries(rule.sizes[b] ?? {})) count.set(Number(n), (count.get(Number(n)) ?? 0) + k);
+  const sub = `${[...count].sort((a, b) => b[1] - a[1]).map(([n, k]) => `${plural(n, "student", "students")} on ${plural(k, "session", "sessions")}`).join(", ")}.`;
+  const text = rule.mixed ? `Teams: ${plural(rule.mixed, "session has", "sessions have")} more than one team, ${rule.sessions - rule.mixed} have one.` : "Teams: one team in every session.";
+  return { key: "rule", text, sub, ...(rule.oneTeam && rule.mixed ? { alert: true } : {}) };
+}
+
+/** What "Start next period" does, on every place it is offered. */
+export const NEXT_PERIOD = {
+  label: "Start next period",
+  what: "This schedule stays live. Next, choose the new dates and whether to ask students again or use their last answers.",
+} as const;
 
 export const REASON_WORD: Record<ClinicPlanReason, string> = {
   time_full: "Time of day was full",
