@@ -440,15 +440,15 @@ export function nextOpdCard(n: { date: string; batch: W.ClinicBatch; start: stri
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** "So far 24 morning, 13 evening, 4 either is fine and 25 not answered. Pick about 11 leads: 6 morning and 5 evening. That gives teams of 5 to 7." */
-export function suggestLine(a: Pick<W.ClinicRoundAdmin, "counts" | "leads">, rule = { min: 5, max: 7 }): string {
+/** "So far 24 morning, 13 evening, 4 either is fine and 25 not answered. Pick about 11 leads: 6 morning and 5 evening. Teams are kept balanced." */
+export function suggestLine(a: Pick<W.ClinicRoundAdmin, "counts" | "leads">): string {
   const c = a.counts;
   const bits = [`${c.morning} morning`, `${c.evening} evening`];
   if (c.either) bits.push(`${c.either} either is fine`);
   if (c.none) bits.push(`${c.none} not answered`);
   const sofar = bits.length > 2 ? `${bits.slice(0, -1).join(", ")} and ${bits[bits.length - 1]}` : bits.join(" and ");
   const s = a.leads.suggested;
-  return `So far ${sofar}. Pick about ${plural(s.total, "lead", "leads")}: ${s.morning} morning and ${s.evening} evening. That gives teams of ${rule.min} to ${rule.max}.`;
+  return `So far ${sofar}. Pick about ${plural(s.total, "lead", "leads")}: ${s.morning} morning and ${s.evening} evening. Teams are kept balanced.`;
 }
 
 /* Lead check: the same steps as the server's scheduler (src/lib/clinic/round-plan.ts leadEstimate, leadCheckLines). Keep the two in step. */
@@ -523,7 +523,8 @@ export function leadEstimate(people: readonly { userId: string; timePref: "morni
   const moved = { morning: 0, evening: 0 };
   for (const b of BATCHES) {
     const o = otherSide(b);
-    while (N[b] > limit * L[b] && N[o] < limit * L[o]) {
+    // Only a side that has a lead can be "full"; a side with no lead keeps its students.
+    while (L[b] > 0 && N[b] > limit * L[b] && N[o] < limit * L[o]) {
       if (flexOn[b] > 0) flexOn[b]--;
       else if (asked[b] > 0) {
         asked[b]--;
@@ -549,7 +550,7 @@ export function leadEstimate(people: readonly { userId: string; timePref: "morni
   }
   const biggest = Math.max(...BATCHES.map((b) => (L[b] ? Math.ceil(big[b] / L[b]) : 0)));
   const over: LeadEstimate["over"] = [];
-  for (const b of BATCHES) if (N[b] > limit * L[b]) over.push({ batch: b, students: N[b], leads: L[b], more: Math.ceil(N[b] / limit) - L[b], biggest });
+  for (const b of BATCHES) if (L[b] > 0 && N[b] > limit * L[b]) over.push({ batch: b, students: N[b], leads: L[b], more: Math.ceil(N[b] / limit) - L[b], biggest });
   const unanswered = people.filter((p) => p.answered === false || (p.answered === undefined && !p.timePref)).length;
   return { sides: { morning: { students: N.morning, leads: L.morning }, evening: { students: N.evening, leads: L.evening } }, unanswered, moved, over };
 }
@@ -592,12 +593,12 @@ export function leadCheckLines(e: LeadEstimate, max: number): { text: string; al
 }
 
 /** The lines under the lead ticks, over students on the OPD list only (older servers send no `taking`: everyone counts). */
-export function leadsLiveLines(a: Pick<W.ClinicRoundAdmin, "people">, leadIds: readonly string[], max = 7): { text: string; alert: boolean }[] {
+export function leadsLiveLines(a: Pick<W.ClinicRoundAdmin, "people">, leadIds: readonly string[], max = 999): { text: string; alert: boolean }[] {
   return leadCheckLines(leadEstimate(a.people.filter((p) => p.taking !== false), leadIds, max), max);
 }
 
 /** What Make will do with these leads, over students on the OPD list only. */
-export function leadEstimateOf(a: Pick<W.ClinicRoundAdmin, "people">, leadIds: readonly string[], max = 7): LeadEstimate {
+export function leadEstimateOf(a: Pick<W.ClinicRoundAdmin, "people">, leadIds: readonly string[], max = 999): LeadEstimate {
   return leadEstimate(a.people.filter((p) => p.taking !== false), leadIds, max);
 }
 

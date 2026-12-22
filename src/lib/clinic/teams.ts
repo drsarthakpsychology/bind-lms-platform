@@ -320,8 +320,7 @@ export async function buildTeamsFor(db: Db, body: ClinicBuildTeamsBody, actor: s
   const r = buildTeams({ people: free.map((p) => ({ userId: p.userId, name: p.name })), leadIds: body.leadIds, usedNames: loaded.teams.map((t) => t.name) });
   if (!r.ok) {
     if (r.reason === "no_students") throw new ApiFail("conflict", "Every student of this time of day is already in a team.");
-    if (r.reason === "bad_lead") throw new ApiFail("bad_request", "A lead you picked is already in a team or not in this time of day.", { fields: ["leadIds"] });
-    throw new ApiFail("conflict", `${r.students} students need at least ${r.leadsNeeded} leads (at most ${TEAM_RULE.max} in a team). Pick ${r.more} more.`, { leadsNeeded: r.leadsNeeded, more: r.more });
+    throw new ApiFail("bad_request", "A lead you picked is already in a team or not in this time of day.", { fields: ["leadIds"] });
   }
   const start = loaded.teams.reduce((n, t) => Math.max(n, t.position + 1), 0);
   await insertTeams(db, cohortId, body.batch, r.teams, start, actor);

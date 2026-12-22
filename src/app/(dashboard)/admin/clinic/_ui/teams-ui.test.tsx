@@ -39,15 +39,15 @@ describe("teams words", () => {
 });
 
 describe("TeamsAdmin", () => {
-  it("shows the times, suggests leads and blocks too few", async () => {
+  it("shows the times, suggests leads and makes teams of any size", async () => {
     const make = vi.fn(async () => ({ ok: false as const, error: "x" }));
     render(<TeamsAdmin data={view()} actions={{ make, change: noop, saveTimes: noop }} canWrite />);
     expect(screen.getByText("Morning, 11 am to 2 pm")).toBeTruthy();
     expect(screen.getByText(/Tick about 2 leads \(at least 2\)/)).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Student 0"));
-    expect(screen.getByText("Too many in each team. Pick 1 more.")).toBeTruthy();
+    // One lead can carry any number of students: no "too many in each team" block.
     const button = screen.getByRole("button", { name: "Make 1 team" }) as HTMLButtonElement;
-    expect(button.disabled).toBe(true);
+    expect(button.disabled).toBe(false);
     fireEvent.click(screen.getByLabelText("Student 5"));
     expect(screen.getByText("About 6 in each team.")).toBeTruthy();
     await act(async () => {

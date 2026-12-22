@@ -30,15 +30,15 @@ function made(input: RoundInput): RoundPlan {
 
 const teamOf = (plan: RoundPlan, u: string) => plan.teams.find((t) => t.members.includes(u))!;
 
-describe("a team that does not fit a session (Cohort 2, 21 Dec 2026)", () => {
-  it("2 seats per session with teams of 5 to 6: nobody gets a day, and that is a hard problem with the numbers", () => {
+describe("partial-team attendance (a team does not have to fit a session)", () => {
+  it("2 seats per session with teams of 5 to 6: individual students still get days, never whole teams", () => {
     const input = cohort2(2);
     const plan = made(input);
-    expect(plan.visits).toHaveLength(0);
-    const p = checkPlan(plan, input).find((x) => x.code === "no_visits");
-    expect(p?.hard).toBe(true);
-    const big = Math.max(...plan.teams.map((t) => t.members.length));
-    expect(p?.text).toBe(`Seats per session (2) is less than a team (${big}). Set seats to at least ${big}.`);
+    // Teams are bigger than a session, but that is fine: students attend individually, a session holds at most 2.
+    expect(plan.teams.some((t) => t.members.length > 2)).toBe(true);
+    expect(plan.visits.length).toBeGreaterThan(0);
+    // No session goes over its 2 seats, and no hard problem remains.
+    expect(checkPlan(plan, input).filter((p) => p.hard)).toEqual([]);
   });
 
   it("Give days again with 7 seats keeps every team, lead and member and gives everyone 4 visits", () => {

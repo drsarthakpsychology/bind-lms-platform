@@ -6,6 +6,7 @@ import type {
   ClinicBatch,
   ClinicBatchTimes,
   ClinicChatLinkBody,
+  ClinicKind,
   ClinicChangeRequest,
   ClinicMakeupOption,
   ClinicMyOpdRoundFields,
@@ -37,7 +38,7 @@ import { notifyClinic } from "@/lib/notify/clinic";
 import { opdNotice } from "./round-notice";
 import { assertSandbox, chunk, cohortStudents, fetchAll, loadBundle, loadSettings, must, namesOf, opdSessionOf, requireCohort, studentCohort, todayOf, type Bundle, type Db, type Person } from "./data";
 import { opdDays, type GenDay } from "./opd";
-import { applyEdit, biggestTeam, checkPlan, makeSchedule, makeupOptions, moreLeadsText, planStats, regiveDays, repairPlan, roomCheck, suggestLeads, type PlanProblem, type RepairMove, type RepairTrim, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
+import { applyEdit, checkPlan, makeSchedule, makeupOptions, planStats, regiveDays, repairPlan, roomCheck, suggestLeads, type PlanProblem, type RepairMove, type RepairTrim, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
 import { TEAM_RULE, changedUsers, diffPlan, nextTeamNames, type LiveRow, type RotWant } from "./team-plan";
 import { clockWords, isWeekdayRow, loadTeams, nextDaysLine, roundModeOf, soft, stepMissing, timesOf, toDayRequest, type DayRequestRow, type MemberRow, type TeamRow } from "./teams";
 import { parseEmails } from "./invite-emails";
@@ -147,6 +148,8 @@ export { parseEmails };
 
 export const ROUNDS_NOT_READY = "OPD preferences are not switched on yet. They start once the OPD preferences database update is run.";
 export const CASE_TARGET = 7;
+/** Students per OPD session when the admin has not set one (a fallback only, not a team-size rule). */
+export const DEFAULT_SEATS_PER_SESSION = 7;
 const BATCHES = ["morning", "evening"] as const;
 const LIVE: ClinicRoundAdminStatus[] = ["collecting", "closed", "draft", "publishing"];
 const CLOSED_LINE = "Preferences are closed now. Your last saved answer is kept.";
@@ -309,7 +312,7 @@ export function seatsFor(params: RoundParams, settings: OpdSettingsRow): ClinicS
     const row = base[String(w)] ?? {};
     const one = (b: ClinicBatch) => {
       const own = Number(row[b] ?? 0);
-      return params.seats?.[b] ?? params.seatsPerSession ?? (own > 0 ? own : hasSeats(base, w) ? 0 : TEAM_RULE.max);
+      return params.seats?.[b] ?? params.seatsPerSession ?? (own > 0 ? own : hasSeats(base, w) ? 0 : DEFAULT_SEATS_PER_SESSION);
     };
     out[String(w)] = { morning: one("morning"), evening: one("evening") };
   }
@@ -616,8 +619,8 @@ export async function roundAdmin(db: Db, cohort: string | null | undefined, canW
     startDate: settings.start_date,
     endDate: settings.end_date,
     weekdays: settingsWeekdays(settings),
-    // One whole team per session: never fewer seats than a team (the old 2 per session left nobody a day).
-    seatsPerSession: Math.max(TEAM_RULE.max, ...Object.values(settings.seats ?? {}).flatMap((r) => [Number(r.morning ?? 0), Number(r.evening ?? 0)])),
+    // Students per session: the largest configured number, or the default when none are set.
+    seatsPerSession: Math.max(DEFAULT_SEATS_PER_SESSION, ...Object.values(settings.seats ?? {}).flatMap((r) => [Number(r.morning ?? 0), Number(r.evening ?? 0)])),
     caseTarget: CASE_TARGET,
     casesPerVisit: settings.cases_per_visit,
   };
@@ -1125,16 +1128,7 @@ function refuseMake(res: Extract<ReturnType<typeof makeSchedule>, { ok: false }>
       throw new ApiFail("conflict", "A lead you picked is not a student of this cohort any more. Pick the leads again.");
     case "no_leads":
       throw new ApiFail("conflict", "Pick at least one lead first. Each team is built around one lead.");
-    default: {
-      throw new ApiFail("conflict", moreLeadsText({ batch: res.batch ?? "morning", more: res.more ?? 1, students: res.students ?? 0, leads: res.leads ?? 0, biggest: res.biggest ?? 0 }, TEAM_RULE.max), { batch: res.batch ?? null, more: res.more ?? 1, students: res.students ?? null, leads: res.leads ?? null, biggest: res.biggest ?? null, canMakeAnyway: true });
-    }
   }
-}
-
-/** A plan where nobody gets a day, or fewer days than the case target needs because a team does not fit in a session, is refused with the numbers. */
-function refuseNoVisits(plan: RoundPlan, input: RoundInput): void {
-  const bad = checkPlan(plan, input).find((p) => p.code === "no_visits");
-  if (bad) throw new ApiFail("conflict", bad.text, { seatsAtLeast: biggestTeam(plan) });
 }
 
 /** POST /clinic/admin/opd/round/:id/make: a draft schedule on the round. Nothing live changes. */
@@ -1171,7 +1165,6 @@ export async function makeRound(db: Db, id: string, body: ClinicRoundMakeBody, a
   const ctx = await makeCtx(db, { ...r, locks }, params, seed, now);
   const res = makeSchedule(ctx.input);
   if (!res.ok) refuseMake(res);
-  refuseNoVisits(res.plan, ctx.input);
   const rows = must(
     await db
       .from("clinic_opd_rounds")
@@ -1247,19 +1240,16 @@ async function previewFrom(db: Db, ctx: MakeCtx): Promise<ClinicRoundPreview> {
     else d.teams.add(teamName.get(v.teamKey) ?? v.teamKey);
     byDay.set(k, d);
   }
-  const sizes: Record<ClinicBatch, { count: number; size: number }> = { morning: { count: 0, size: 0 }, evening: { count: 0, size: 0 } };
+  const sizes: Record<ClinicBatch, { count: number; students: number }> = { morning: { count: 0, students: 0 }, evening: { count: 0, students: 0 } };
   for (const t of plan.teams) {
     sizes[t.batch].count++;
-    sizes[t.batch].size = Math.max(sizes[t.batch].size, t.members.length);
+    sizes[t.batch].students += t.members.length;
   }
   // Hard problems block Publish; the others are warnings.
   const problems =
     r.status === "published"
-      ? // Published: what still needs the admin (nobody has a day; days that found no free later day).
-        [
-          ...checkPlan(plan, ctx.input).filter((p) => p.code === "no_visits").map((p) => ({ code: p.code, hard: false, text: p.text })),
-          ...(plan.needsDay ?? []).map((n) => ({ code: "needs_day", hard: false, userId: n.userId, date: n.date, text: needsDayText(n, names) })),
-        ]
+      ? // Published: what still needs the admin (days that found no free later day).
+        (plan.needsDay ?? []).map((n) => ({ code: "needs_day", hard: false, userId: n.userId, date: n.date, text: needsDayText(n, names) }))
       : checkPlan(plan, ctx.input).map((p) => ({ code: p.code, hard: p.hard, ...(p.userId ? { userId: p.userId } : {}), ...(p.date ? { date: p.date } : {}), text: problemText(p) }));
   const out: ClinicRoundPreview = {
     ...base,
@@ -1400,6 +1390,50 @@ async function tellChanged(db: Db, cohortId: string, users: readonly string[], t
   return n;
 }
 
+const OPD_KIND: Record<ClinicBatch, ClinicKind> = { morning: "opd_morning", evening: "opd_evening" };
+const OPD_TITLE: Record<ClinicBatch, string> = { morning: "OPD Morning", evening: "OPD Evening" };
+
+/**
+ * Ensures an OPD clinic session exists for every (date, time of day) in the
+ * published plan, so the schedule shows in the attendance and clinic
+ * interfaces. Idempotent: an existing session for that date, kind and cohort
+ * is reused (the timetable may already have made one); publishing twice or
+ * retrying never creates a duplicate. The roster stays the individual
+ * `clinic_opd_assignments`; no one is marked present or absent here.
+ */
+async function syncOpdSessions(db: Db, cohortId: string, plan: RoundPlan, times: ClinicBatchTimes, actor: string): Promise<number> {
+  const keys = [...new Set(plan.visits.map((v) => `${v.date}|${v.batch}`))].sort();
+  let created = 0;
+  for (const k of keys) {
+    const [date, batch] = k.split("|") as [string, ClinicBatch];
+    const existing = soft(await db.from("clinic_sessions").select("id").eq("date", date).eq("kind", OPD_KIND[batch]).contains("cohort_ids", [cohortId]).limit(1), [] as { id: string }[]);
+    if (existing?.length) continue;
+    const t = times[batch];
+    const ins = await db.from("clinic_sessions").insert({
+      id: crypto.randomUUID(),
+      cohort_ids: [cohortId],
+      slot_id: null,
+      date,
+      start_time: t.start,
+      end_time: t.end,
+      kind: OPD_KIND[batch],
+      title: OPD_TITLE[batch],
+      place: null,
+      online_link: null,
+      compulsory: false,
+      status: "scheduled",
+      origin: "one_off",
+      note: null,
+      moved_from: null,
+      created_by: actor,
+    });
+    if (ins.error?.code === "23505") continue; // a concurrent publish made it first
+    must(ins, null);
+    created++;
+  }
+  return created;
+}
+
 /** POST /clinic/admin/opd/round/:id/publish. Every step is an upsert or a diff: pressing again after a failure finishes the job. */
 export async function publishRound(db: Db, id: string, body: ClinicRoundPublishBody, actor: string, now: number): Promise<ClinicRoundPublishResult> {
   let r = await loadRound(db, id);
@@ -1506,6 +1540,8 @@ export async function publishRound(db: Db, id: string, body: ClinicRoundPublishB
   // 6. Days.
   const days = await writeDays(db, ctx, plan, null, rowByKey, actor, now);
   must(await db.from("clinic_opd_assignments").delete().eq("cohort_id", cohortId).eq("state", "draft"), null);
+  // 6b. Actual OPD sessions, one per scheduled (date, time of day). Idempotent: never duplicates.
+  await syncOpdSessions(db, cohortId, plan, timesOf(ctx.b.settings), actor);
   // 7. Case quota where there is none.
   const have = new Set(ctx.b.quotas.map((q) => q.user_id));
   const quotas = plan.people.filter((p) => !have.has(p.userId)).map((p) => ({ user_id: p.userId, cohort_id: cohortId, base: ctx.input.caseTarget, updated_by: actor, updated_at: iso(now) }));
@@ -1605,6 +1641,26 @@ async function sendPublishNotices(db: Db, r: RoundRow, plan: RoundPlan, ctx: Mak
     for (const u of t.members) notified += await opdNotice({ userId: u, title: "Your OPD schedule is ready", text: scheduleText(plan, t, u, lead, times, ctx.window.from), sentBy: actor, key: `opd-round:${r.id}:schedule:${r.edits ?? 0}:${stamp}` });
   }
   return notified;
+}
+
+/**
+ * Resend the published schedule notice to every assigned student, on demand,
+ * without changing the schedule or the once-only `notified_at` flag. Uses a
+ * fresh key each press, so a deliberate resend is never deduplicated away.
+ */
+export async function resendSchedule(db: Db, id: string, actor: string, now: number): Promise<{ notified: number }> {
+  const r = await loadRound(db, id);
+  await assertSandbox([r.cohort_id]);
+  if (r.status !== "published" || !r.plan) throw new ApiFail("conflict", "This schedule is not published.");
+  const ctx = await ctxFor(db, r, now);
+  const times = timesOf(ctx.b.settings);
+  const stamp = iso(now);
+  let notified = 0;
+  for (const t of r.plan.teams) {
+    const lead = t.leadId ? ctx.names.get(t.leadId) ?? null : null;
+    for (const u of t.members) notified += await opdNotice({ userId: u, title: "Your OPD schedule", text: scheduleText(r.plan, t, u, lead, times, ctx.window.from), sentBy: actor, key: `opd-round:${r.id}:resend:${stamp}:${u}` });
+  }
+  return { notified };
 }
 
 /* --------------------------------------------- after publish, by hand */
@@ -1813,11 +1869,10 @@ export async function liveEdit(db: Db, id: string, edit: ClinicRoundLiveEdit, ac
  */
 async function regiveLive(db: Db, r: RoundRow, edit: Extract<ClinicRoundLiveEdit, { action: "regive" }>, actor: string, now: number): Promise<ClinicRoundPreview> {
   const plan = r.plan!;
-  const seats = edit.seats ?? Math.max(1, biggestTeam(plan));
+  const seats = edit.seats ?? DEFAULT_SEATS_PER_SESSION;
   const params: RoundParams = { ...(r.params ?? {}), seats: { morning: seats, evening: seats }, keepTeams: true };
   const ctx = await makeCtx(db, r, params, seedOf(r) ?? 0, now);
   const next = regiveDays(plan, ctx.input);
-  refuseNoVisits(next, ctx.input);
   const hard = checkPlan(next, ctx.input).filter((p) => p.hard);
   if (hard.length) throw new ApiFail("conflict", `Fix these first: ${hard.slice(0, 3).map(problemText).join(" ")}`, { problems: hard.map(problemText) });
   // Claimed first (edits counter): two presses never both write. A held publish Undo ends here (the days changed).
