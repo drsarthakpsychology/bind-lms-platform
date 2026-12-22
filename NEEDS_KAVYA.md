@@ -699,3 +699,10 @@ columns, 2 RPCs, and `_migrations_applied` ledger entries all present):
 - `2026_12_22_opd_extras.sql` — OPD extra/voluntary days (3 tables + 2 RPCs).
 - `2026_12_22_practice_answer_idempotency.sql` — practice answers save once on retry.
 - `2026_12_22_interview_session_resume.sql` — mock interview save-each-question + resume.
+
+### 6. Paste one more migration for the timed-mock save/resume (2026-12-23)
+`supabase/migrations_pending/2026_12_23_timed_mock_resume.sql` — adds an
+`updated_at` column and a partial index to `prep_mock_attempts` so a timed mock
+autosaves each answer and can resume after a refresh. Additive and safe to run
+twice. Until pasted, the feature degrades gracefully (autosave is skipped, no
+resume is offered).
