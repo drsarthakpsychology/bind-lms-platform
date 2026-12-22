@@ -50,6 +50,8 @@ type State = {
   slots: Slot[];
   sessions: Sess[];
   scans: Record<string, Scan>;
+  /** What each OPD press replaced, for Undo. */
+  opdUndo?: Record<string, Record<string, { was: Scan | null; now: string }>>;
   logs: Record<string, Log>;
   leaves: Leave[];
   notes: Record<string, string>;
@@ -783,9 +785,30 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
     if ((m = is("POST", "/clinic/admin/sessions/:id/attendance/bulk"))) {
       const x = findS(m[0]!);
       if (!x) return fail(404, "not_found", "That session is not here.");
-      const ids = Array.isArray(body.userIds) ? (body.userIds as string[]) : [];
-      if (!ids.length || ids.some((id) => !studentOf(s, id))) return fail(400, "bad_request", "One of those students is not in this session's cohort.");
+      if (body.action === "undo") {
+        // As the server: only rows still as that press left them go back to what it replaced.
+        const u = s.opdUndo?.[String(body.undoId)] ?? {};
+        let n = 0;
+        for (const [k, v] of Object.entries(u)) {
+          if (JSON.stringify(s.scans[k] ?? null) !== v.now) continue;
+          if (v.was) s.scans[k] = v.was;
+          else delete s.scans[k];
+          n++;
+        }
+        return ok<W.ClinicBulkMarkResult>({ changed: n, skipped: Object.keys(u).length - n, live: live(x) });
+      }
+      const all = Array.isArray(body.userIds) ? (body.userIds as string[]) : [];
+      if (!all.length || all.some((id) => !studentOf(s, id))) return fail(400, "bad_request", "One of those students is not in this session's cohort.");
       const made = new Set<string>();
+      if (body.action === "present" || body.action === "absent") {
+        const onLeave = body.overrideLeave ? [] : live(x).rows.filter((r) => all.includes(r.userId) && r.status === "on_leave" && !r.missedOpd).map((r) => r.userId);
+        const before = new Map(all.map((id) => [sk(x.id, id), s.scans[sk(x.id, id)] ?? null] as const));
+        const done = bulk(x, all.filter((id) => !onLeave.includes(id)), String(body.action), null, undefined, null, made);
+        const undoId = `undo-${++s.seq}`;
+        (s.opdUndo ??= {})[undoId] = Object.fromEntries([...before].filter(([k, v]) => s.scans[k] !== (v ?? undefined)).map(([k, was]) => [k, { was, now: JSON.stringify(s.scans[k] ?? null) }]));
+        return ok<W.ClinicBulkMarkResult>({ changed: done, skipped: all.length - done, live: live(x), made: [...made], onLeave, ...(done ? { undoId } : {}) });
+      }
+      const ids = all;
       const changed = bulk(x, ids, String(body.action), typeof body.at === "string" ? body.at : null, typeof body.onTime === "boolean" ? body.onTime : undefined, typeof body.note === "string" && body.note.trim() ? body.note.trim() : null, made);
       return ok<W.ClinicBulkMarkResult>({ changed, skipped: ids.length - changed, live: live(x), made: [...made] });
     }

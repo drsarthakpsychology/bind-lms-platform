@@ -563,7 +563,15 @@ describe("OPD rounds: admin", () => {
     await act(async () => {
       fireEvent.press(screen.getByTestId("pv-regive-go"));
     });
-    await wf(() => expect(patch.mock.calls.filter((c) => String(c[0]).endsWith("/live")).map((c) => c[1])).toEqual([{ action: "regive", keepUntil: todayIST(), oneTeam: true, notify: true }]));
+    const sent = () => patch.mock.calls.filter((c) => String(c[0]).endsWith("/live")).map((c) => c[1]);
+    const body = { action: "regive", keepUntil: todayIST(), oneTeam: true, notify: true };
+    // First who changes on the first days; nothing is given yet.
+    await wf(() => expect(screen.getByTestId("pv-regive-soon")).toBeTruthy());
+    expect(sent()).toEqual([{ ...body, check: true }]);
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("pv-regive-go"));
+    });
+    await wf(() => expect(sent()).toEqual([{ ...body, check: true }, body]));
   });
 
   it("Make on a published schedule offers the next period and says what it does", async () => {

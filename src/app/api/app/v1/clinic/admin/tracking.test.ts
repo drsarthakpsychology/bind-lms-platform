@@ -746,19 +746,81 @@ describe("OPD: marked by the admin, never scanned (23 Dec 2026)", () => {
     expect((await bulk([STUDENT_ID], "present", T.view)).status).toBe(403);
   });
 
-  it("changing Present to Absent keeps the old mark in the history; Undo and Clear work", async () => {
-    await bulk([STUDENT_ID], "present");
+  const undo = (undoId: string, t = T.admin) => post(bulkRoute, `/clinic/admin/sessions/${OPD}/attendance/bulk`, t, { action: "undo", undoId }, OPD);
+  const mine = (u: string) => rows().find((a) => a.user_id === u);
+
+  it("Undo puts back the exact row an action replaced: times, how, note, who and on time", async () => {
+    // A mark with its own times and note, made late by another admin.
+    const was = { id: "aaaa0000-0000-4000-8000-000000000001", session_id: OPD, user_id: STUDENT_ID, in_at: "2026-11-16T03:07:00.000Z", out_at: "2026-11-16T04:11:00.000Z", in_method: "manual", out_method: "manual", note: "Came late, bus", marked_by: VIEW_ID, updated_at: "2026-11-16T04:12:00.000Z", on_time: false, on_time_by: null, on_time_at: null };
+    G.db.tables.clinic_attendance!.push({ ...was });
+    at(ist("09:50"));
     const a = await bulk([STUDENT_ID], "absent");
     expect(row({ data: a.data.live }, STUDENT_ID)).toMatchObject({ inAt: null, markedAbsent: true });
-    expect(G.db.tables.clinic_attendance_removed).toHaveLength(1);
-    expect(G.db.tables.clinic_attendance_removed![0]).toMatchObject({ user_id: STUDENT_ID, marked_by: ADMIN_ID, why: "OPD: changed to absent" });
-    // Undo puts Present back, without the absent note.
-    const back = await bulk([STUDENT_ID], "present");
-    expect(row({ data: back.data.live }, STUDENT_ID)).toMatchObject({ status: "present", note: null });
-    const none = await bulk([STUDENT_ID], "clear");
-    expect(row({ data: none.data.live }, STUDENT_ID)).toMatchObject({ inAt: null });
-    expect(row({ data: none.data.live }, STUDENT_ID).markedAbsent).toBeUndefined();
-    expect(G.db.tables.clinic_attendance_removed).toHaveLength(2);
+    expect(G.db.tables.clinic_attendance_removed![0]).toMatchObject({ user_id: STUDENT_ID, in_at: was.in_at, marked_by: VIEW_ID });
+    at(ist("09:51"));
+    expect((await undo(a.data.undoId)).data).toMatchObject({ changed: 1 });
+    expect(mine(STUDENT_ID)).toMatchObject(was);
+    // The same Undo again does nothing.
+    expect((await undo(a.data.undoId)).data).toMatchObject({ changed: 0 });
+    expect(mine(STUDENT_ID)).toMatchObject(was);
+  });
+
+  it("Undo of Everyone came touches only what that press changed, never a mark made or changed since", async () => {
+    G.db.tables.clinic_opd_assignments!.push({ id: "0a0a0a0a-0000-4000-8000-000000000007", cohort_id: COHORT, user_id: THIRD, date: "2026-11-16", batch: "morning", state: "published", source: "new" });
+    // Already present, by another admin, before the press (the screen is old and sends all three).
+    const other = { id: "aaaa0000-0000-4000-8000-000000000002", session_id: OPD, user_id: THIRD, in_at: "2026-11-16T02:30:00.000Z", out_at: "2026-11-16T04:30:00.000Z", in_method: "manual", out_method: "manual", note: null, marked_by: VIEW_ID, updated_at: "2026-11-16T03:00:00.000Z", on_time: true };
+    G.db.tables.clinic_attendance!.push({ ...other });
+    at(ist("09:30"));
+    const all = await bulk([STUDENT_ID, PEER, THIRD], "present");
+    expect(all.data.changed).toBe(2);
+    // Another admin corrects one of them afterwards.
+    Object.assign(mine(PEER)!, { note: "Left early", marked_by: VIEW_ID, updated_at: "2026-11-16T04:01:00.000Z" });
+    at(ist("09:32"));
+    expect((await undo(all.data.undoId)).data).toMatchObject({ changed: 1 });
+    expect(mine(STUDENT_ID)).toBeUndefined();
+    expect(mine(PEER)).toMatchObject({ note: "Left early", in_at: expect.any(String) });
+    expect(mine(THIRD)).toMatchObject(other);
+    expect((await undo(all.data.undoId, T.view)).status).toBe(403);
+  });
+
+  it("when the old mark cannot be kept, nothing is replaced and the admin is told", async () => {
+    const first = await bulk([STUDENT_ID], "present");
+    const before = { ...mine(STUDENT_ID)! };
+    const from = G.db.from.bind(G.db);
+    const spy = vi.spyOn(G.db, "from").mockImplementation(((t: string) => (t === "clinic_attendance_removed" ? { insert: async () => ({ data: null, error: { code: "XX000", message: "down" } }) } : from(t))) as never);
+    at(NOW + 60_000);
+    const r = await bulk([STUDENT_ID], "absent");
+    spy.mockRestore();
+    expect(r.status).toBe(500);
+    expect(r.error!.message).toContain("nothing was changed");
+    expect(mine(STUDENT_ID)).toEqual(before);
+    expect(first.data.undoId).toBeTruthy();
+  });
+
+  it("approved leave and days off are skipped and reported; one student can be marked anyway on purpose", async () => {
+    G.db.tables.clinic_leave_requests!.push({ id: "le", user_id: STUDENT_ID, cohort_id: COHORT, kind: "leave", session_ids: [OPD], leave_at: null, reason: null, status: "approved", over_limit: false, assignment_id: null, decided_by: ADMIN_ID, decided_at: null, decision_note: null, created_at: "2026-11-10T00:00:00Z" });
+    G.db.tables.clinic_opd_away_ranges = [{ id: "ra", cohort_id: COHORT, user_id: PEER, from_date: "2026-11-15", to_date: "2026-11-17", status: "approved" }];
+    const r = await bulk([STUDENT_ID, PEER], "present");
+    expect(r.data).toMatchObject({ changed: 0, skipped: 2 });
+    expect([...r.data.onLeave].sort()).toEqual([STUDENT_ID, PEER].sort());
+    expect(r.data.undoId).toBeUndefined();
+    expect(rows()).toHaveLength(0);
+    const over = (ids: string[]) => post(bulkRoute, `/clinic/admin/sessions/${OPD}/attendance/bulk`, T.admin, { userIds: ids, action: "present", overrideLeave: true }, OPD);
+    expect((await over([STUDENT_ID, PEER])).status).toBe(400);
+    expect((await over([STUDENT_ID])).data).toMatchObject({ changed: 1, onLeave: [] });
+    expect(rows()).toHaveLength(1);
+  });
+
+  it("Scan is offered for a class of a second cohort, and hidden on a day with OPD only", async () => {
+    G.db.tables.clinic_sessions = G.db.tables.clinic_sessions!.filter((s) => s.id === OPD);
+    expect((await get(todayRoute, "/clinic/today", T.student)).data.scan).toBe(false);
+    const second = "c0c0c0c0-0000-4000-8000-000000000002";
+    G.db.tables.cohort_members!.push({ cohort_id: second, user_id: STUDENT_ID, added_at: "2026-01-01T00:00:00Z" });
+    expect((await get(todayRoute, "/clinic/today", T.student)).data.scan).toBe(false);
+    G.db.tables.clinic_sessions!.push(session("5e5e5e5e-0000-4000-8000-00000000000a", "2026-11-16", "Seminar", { cohort_ids: [second], compulsory: false }));
+    expect((await get(todayRoute, "/clinic/today", T.student)).data.scan).toBe(true);
+    // Their own cohort's classes stay out of the other student's day.
+    expect((await get(todayRoute, "/clinic/today", T.peer)).data.scan).toBe(false);
   });
 
   it("not before its day, and Present or Absent never on a class", async () => {

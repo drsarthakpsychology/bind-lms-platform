@@ -593,6 +593,8 @@ export function roundsRoute(c: TeamsCtx): RawResponse | null {
     } else if (a === "regive") {
       // "Give days again, same teams": the teams stay; the mock keeps its days.
       if (typeof b.keepUntil === "string" && b.keepUntil >= r.endDate) return fail(409, "conflict", "There are no OPD days after that date. Pick an earlier date.");
+      const first = r.teams[0]?.members[0];
+      if (b.check) return ok({ ...preview(st, r, c), regive: { changed: true, notified: 0, short: [], soon: first ? [{ date: r.startDate, batch: "morning", people: [{ userId: first, name: c.people.find((p) => p.id === first)?.name ?? null, phone: "9825012345", state: "new" }] }] : [] } });
     } else if (a === "visit") return fail(409, "conflict", "That date has passed, so it cannot be changed.");
     else return bad("That change is not known.");
     r.edits++;

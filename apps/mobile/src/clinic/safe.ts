@@ -73,6 +73,7 @@ export function session(v: unknown): C.ClinicSession {
     kind,
     title: str(r.title),
     place: strOr(r.place),
+    ...(r.open === true ? { open: true } : {}),
     link: strOr(r.onlineLink) ?? strOr(r.link),
     compulsory: bool(r.compulsory, !isOpdKind(kind)),
     status: cancelled ? "cancelled" : strOr(r.movedFrom) ? "moved" : "scheduled",
@@ -133,6 +134,7 @@ export function today(v: unknown): C.ClinicToday & TodayRound {
     opd: o ? { batch: oneOf(o.batch, BATCHES, "morning"), start: str(o.start, opdSession?.start ?? ""), end: str(o.end, opdSession?.end ?? ""), place: opdSession?.place ?? null, sessionId: strOr(o.sessionId) } : null,
     logsDue: num(r.logsDue),
     leavesLeft: numOr(r.leavesLeft),
+    ...(typeof r.scan === "boolean" ? { scan: r.scan } : {}),
     ...todayRound(r),
     ...todayPlan(r),
   };
@@ -358,9 +360,10 @@ export function handMarkResult(v: unknown): { live: C.AdminSessionDetail; made: 
 }
 
 /** POST .../attendance/bulk and .../attendance/on-time: how many changed, and the list now. `made`: whose check-in or check-out this call created (null when the server does not say). */
-export function bulkResult(v: unknown): { changed: number; skipped: number; live: C.AdminSessionDetail; onTimeSaved: boolean; outLater: boolean; made: string[] | null } {
+export function bulkResult(v: unknown): { changed: number; skipped: number; live: C.AdminSessionDetail; onTimeSaved: boolean; outLater: boolean; made: string[] | null; undoId: string | null; onLeave: string[] } {
   const r = obj(v);
-  return { changed: num(r.changed), skipped: num(r.skipped), live: sessionDetail(r.live), onTimeSaved: r.onTimeSaved !== false, outLater: r.outLater === true, made: Array.isArray(r.made) ? r.made.filter((x): x is string => typeof x === "string") : null };
+  const strings = (x: unknown) => (Array.isArray(x) ? x.filter((y): y is string => typeof y === "string") : []);
+  return { changed: num(r.changed), skipped: num(r.skipped), live: sessionDetail(r.live), onTimeSaved: r.onTimeSaved !== false, outLater: r.outLater === true, made: Array.isArray(r.made) ? r.made.filter((x): x is string => typeof x === "string") : null, undoId: strOr(r.undoId), onLeave: strings(r.onLeave) };
 }
 
 /** GET /clinic/admin/attendance/sessions */

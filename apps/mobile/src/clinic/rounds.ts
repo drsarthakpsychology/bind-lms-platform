@@ -248,12 +248,27 @@ export function readStats(v: unknown): W.ClinicPlanStats | null {
   };
 }
 
+function readRegive(r: Raw): NonNullable<W.ClinicRoundPreview["regive"]> {
+  const state = (v: unknown) => (v === "new" || v === "off" ? v : "same");
+  return {
+    changed: bool(r.changed),
+    notified: num(r.notified),
+    ...(Array.isArray(r.soon) ? { soon: arr<Raw>(r.soon).map((d) => ({ date: str(d.date), batch: batchOr(d.batch) ?? "morning", people: arr<Raw>(d.people).map((p) => ({ userId: str(p.userId), name: strOr(p.name), phone: strOr(p.phone), state: state(p.state) })) })) } : {}),
+    ...(Array.isArray(r.short) ? { short: arr<Raw>(r.short).map((p) => ({ userId: str(p.userId), name: strOr(p.name), missing: num(p.missing) })) } : {}),
+  };
+}
 const readSizes = (v: unknown): Record<number, number> => Object.fromEntries(Object.entries(obj(v)).filter(([k]) => /^\d+$/.test(k)).map(([k, n]) => [Number(k), num(n)]));
 const readRule = (r: Raw): NonNullable<W.ClinicRoundPreview["rule"]> => ({ oneTeam: bool(r.oneTeam), sessions: num(r.sessions), mixed: num(r.mixed), sizes: { morning: readSizes(obj(r.sizes).morning), evening: readSizes(obj(r.sizes).evening) } });
 
+/** What "Give days again" did, from the server's answer (the website's words). */
+export function regiveLine(r: W.ClinicRoundPreview["regive"], tell: boolean): string {
+  if (r && !r.changed && !r.notified) return "The days came out the same, so nobody was told.";
+  return (r ? r.notified > 0 : tell) ? "Days given again. Each student is told once." : "Days given again. Nobody was told.";
+}
+
 /** Students who usually come to a session, and the most that ever may (the server's src/lib/clinic/one-team.ts). */
 export const ONE_TEAM = { usual: 3, most: 4 } as const;
-export const ONE_TEAM_LINE = `Each session has one team. ${ONE_TEAM.usual} of its students come, taking turns. A 4th comes only when the dates need it.`;
+export const ONE_TEAM_LINE = `Travel partners always come together. 2 or ${ONE_TEAM.usual} students of one team come each time, a 4th only when the dates need it.`;
 /** What "Start next period" does (the website's words). */
 export const NEXT_PERIOD = { label: "Start next period", what: "This schedule stays live. Next, choose the new dates and whether to ask students again or use their last answers." } as const;
 
@@ -303,6 +318,7 @@ export function readPreview(v: unknown): W.ClinicRoundPreview {
     stale: strs(d.stale),
     noSession: dates(d.noSession),
     handLeads: num(d.handLeads),
+    ...(d.regive && typeof d.regive === "object" ? { regive: readRegive(obj(d.regive)) } : {}),
     ...(d.rule && typeof d.rule === "object" ? { rule: readRule(obj(d.rule)) } : {}),
     notInSchedule: arr<Raw>(d.notInSchedule)
       .filter((p) => str(p.userId))

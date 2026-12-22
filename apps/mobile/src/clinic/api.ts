@@ -215,7 +215,7 @@ export const adminClinicCalls = {
   /** Start tracking (scans are taken only after it), stop check-in, or start check-in again. */
   track: async (sessionId: string, action: W.ClinicTrackingBody["action"]) => S.sessionDetail(await api.post<unknown>(`/clinic/admin/sessions/${enc(sessionId)}/tracking`, { action } satisfies W.ClinicTrackingBody)),
   /** One action for many students: in or out at a time (counted on time or not), on time, late rule, clear. */
-  bulk: async (sessionId: string, body: W.ClinicBulkMarkBody) => S.bulkResult(await api.post<unknown>(`/clinic/admin/sessions/${enc(sessionId)}/attendance/bulk`, body)),
+  bulk: async (sessionId: string, body: W.ClinicBulkMarkBody | W.ClinicBulkUndoBody) => S.bulkResult(await api.post<unknown>(`/clinic/admin/sessions/${enc(sessionId)}/attendance/bulk`, body)),
   /** Everyone who checked in, or everyone expected, present and on time. */
   onTimeAll: async (sessionId: string, scope: W.ClinicOnTimeAllBody["scope"]) => S.bulkResult(await api.post<unknown>(`/clinic/admin/sessions/${enc(sessionId)}/attendance/on-time`, { scope } satisfies W.ClinicOnTimeAllBody)),
   /** Everyone checked in with no check-out gets one (`at` default: the planned end, or now while running). */

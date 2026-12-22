@@ -45,6 +45,7 @@ import { normalizeCode, parseQr, verifyCode, verifyToken } from "./qr";
 import { addDays, dateRange, hhmm, instant, isDate, mondayOf } from "./time";
 import { opdRoundFields, prefFromOldPick, todayRoundFields } from "./rounds";
 import { myExtras } from "./extras";
+import { anyScannable } from "./scannable";
 import { toSession } from "./timetable";
 import { markOpdDirty } from "./engine/guard";
 import { paperDueOn } from "./opd-store";
@@ -76,12 +77,14 @@ const sessionMap = (b: Bundle) => new Map(b.sessions.map((s) => [s.id, toSession
 export async function getToday(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<ClinicToday & ClinicTodayRoundFields> {
   const today = todayOf(now);
   const ctx = await context(db, userId, cohort, now);
-  if (!ctx) return { v: 1, date: today, cohortId: null, note: null, sessions: [], opd: null, leavesLeft: null, logsDue: 0 };
+  if (!ctx) return { v: 1, date: today, cohortId: null, note: null, sessions: [], opd: null, leavesLeft: null, logsDue: 0, scan: false };
   const { b } = ctx;
   const sessions = mySessions(b, userId, b.sessions.filter((s) => s.date === today), now);
   const notes = await notesIn(db, ctx.cohortId, today, today);
   const visits = myVisits(b, userId, today);
   const v = visits.find((x) => x.date === today);
+  // Classes of every cohort they are in count, not only this one. Unreadable: Scan stays.
+  const scan = anyScannable(sessions) || (ctx.memberOf.length > 1 ? await otherScan(db, ctx.memberOf, today).catch(() => true) : false);
   // OPD preference rounds (round 13): the answer due, or the next OPD day. Never fails the screen.
   const round = await todayRoundFields(db, ctx.cohortId, userId, visits, now).catch(() => ({}));
   return {
@@ -94,7 +97,14 @@ export async function getToday(db: Db, userId: string, cohort: string | null | u
     opd: v ? { batch: v.batch, start: v.start, end: v.end, sessionId: v.sessionId, assignmentId: v.assignmentId } : null,
     leavesLeft: balanceOf(b, userId).left,
     logsDue: visits.filter((x) => x.state === "due").length,
+    scan,
   };
+}
+
+/** A session today that is not OPD, in any of these cohorts. */
+async function otherScan(db: Db, memberOf: readonly string[], today: string): Promise<boolean> {
+  const rows = must(await db.from("clinic_sessions").select("*").eq("date", today), [] as SessionRow[]);
+  return anyScannable(rows.filter((r) => r.cohort_ids.some((c) => memberOf.includes(c))));
 }
 
 export async function getWeek(db: Db, userId: string, cohort: string | null | undefined, start: string | null, now: number): Promise<ClinicWeek> {

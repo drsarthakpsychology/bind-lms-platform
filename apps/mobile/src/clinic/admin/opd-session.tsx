@@ -2,7 +2,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { useAdminAction } from "@/admin/api";
-import { Notice, Quiet, Status } from "@/admin/kit";
+import { Notice, Quiet, SmallButton, Status } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
 import { Button, T, toast } from "@/ds";
 import { space, useTheme } from "@/theme";
@@ -18,8 +18,12 @@ import { ShareCsv, useOnce } from "./tracking";
  */
 type Mark = "present" | "absent" | "none";
 export const markOfRow = (r: Pick<RosterRow, "inAt" | "markedAbsent">): Mark => (r.inAt ? "present" : r.markedAbsent ? "absent" : "none");
-/** Approved leave (not a missed day counted as leave): nothing to mark. */
-const away = (r: RosterRow) => r.state === "leave" && !r.missedOpd && !r.inAt;
+/** " 1 on approved leave was left as it is." */
+export const leaveLine = (n: number) => (n ? ` ${n} on approved leave ${n === 1 ? "was" : "were"} left as ${n === 1 ? "it is" : "they are"}.` : "");
+/** On approved leave or an approved day off (not a missed day counted as leave). */
+const leave = (r: RosterRow) => r.state === "leave" && !r.missedOpd;
+/** On leave and not marked: left as they are unless the admin chooses to mark that one student anyway. */
+const away = (r: RosterRow) => leave(r) && markOfRow(r) === "none";
 
 /** "3 of 4 came. 1 not marked." */
 export function cameLine(rows: readonly RosterRow[]): string {
@@ -37,22 +41,19 @@ export function OpdSessionBody({ d }: { d: AdminSessionDetail }) {
   const cancelled = s.status === "cancelled";
   const early = s.date > todayIST();
   const write = canWrite && !cancelled && !early;
-  const send = (ids: string[], m: Mark, tag: string) => run("clinic", () => adminClinicCalls.bulk(s.id, { userIds: ids, action: m === "none" ? "clear" : m }), { tag });
-  /** Puts each student back to the mark they had before. */
-  const undo = (was: Map<string, Mark>) =>
+  const [anyway, setAnyway] = React.useState<string | null>(null);
+  /** The server puts back exactly what that press replaced; a mark made or changed since stays. */
+  const undo = (undoId: string) => void once(() => run("clinic", () => adminClinicCalls.bulk(s.id, { action: "undo", undoId }), { tag: "undo", done: (r) => (r.changed ? "Undone." : "Nothing to undo. The marks have changed since.") }));
+  const mark = (rows: RosterRow[], to: "present" | "absent", tag: string, said: string, overrideLeave = false) =>
     void once(async () => {
-      for (const m of ["none", "absent", "present"] as const) {
-        const ids = [...was].filter(([, x]) => x === m).map(([u]) => u);
-        if (ids.length && (await send(ids, m, "undo")) === undefined) return;
-      }
-      toast.show("Undone.");
+      const r = await run("clinic", () => adminClinicCalls.bulk(s.id, { userIds: rows.map((x) => x.studentId), action: to, ...(overrideLeave ? { overrideLeave: true } : {}) }), { tag });
+      if (r === undefined) return;
+      setAnyway(null);
+      const id = r.undoId;
+      if (id) toast.show(`${said}${leaveLine(r.onLeave.length)}`, { action: { label: "Undo", onPress: () => undo(id) } });
+      else toast.show(`Nothing changed.${leaveLine(r.onLeave.length)}`);
     });
-  const mark = (rows: RosterRow[], to: "present" | "absent", tag: string, said: string) =>
-    void once(async () => {
-      const was = new Map(rows.map((r) => [r.studentId, markOfRow(r)] as const));
-      if ((await send([...was.keys()], to, tag)) !== undefined) toast.show(said, { action: { label: "Undo", onPress: () => undo(was) } });
-    });
-  const waiting = d.roster.filter((r) => !away(r) && markOfRow(r) !== "present");
+  const waiting = d.roster.filter((r) => !leave(r) && markOfRow(r) !== "present");
   return (
     <View style={{ gap: space[4] }} testID="opd-session">
       <T tone="muted" num>{`${dateLabel(s.date)}, ${sessionMeta(s)}`}</T>
@@ -85,8 +86,11 @@ export function OpdSessionBody({ d }: { d: AdminSessionDetail }) {
                     </T>
                   ) : null}
                 </View>
-                {away(r) ? (
-                  <Status tone="info">On leave</Status>
+                {away(r) && anyway !== r.studentId ? (
+                  <>
+                    <Status tone="info">On leave</Status>
+                    {write ? <SmallButton label="Mark anyway" onPress={() => setAnyway(r.studentId)} testID={`opd-${r.studentId}-anyway`} /> : null}
+                  </>
                 ) : write ? (
                   (["present", "absent"] as const).map((m) => (
                     <Button
@@ -98,7 +102,7 @@ export function OpdSessionBody({ d }: { d: AdminSessionDetail }) {
                       accessibilityHint={now === m ? `${r.name} is marked ${m}` : `Marks ${r.name} ${m}`}
                       busy={busy === `${r.studentId}:${m}`}
                       disabled={!!busy}
-                      onPress={() => (now === m ? undefined : mark([r], m, `${r.studentId}:${m}`, `${r.name} is marked ${m}.`))}
+                      onPress={() => (now === m ? undefined : mark([r], m, `${r.studentId}:${m}`, `${r.name} is marked ${m}.`, leave(r)))}
                       testID={`opd-${r.studentId}-${m}`}
                     />
                   ))
