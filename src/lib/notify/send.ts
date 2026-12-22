@@ -108,6 +108,12 @@ export async function sendNotifications(input: NotifyInput): Promise<NotifyRepor
 
   let emailed = 0;
   let emailFailed = 0;
+  if (input.alsoEmail && !process.env.RESEND_API_KEY) {
+    // The email copy was requested but the sender isn't configured. Count every
+    // emailable target as failed so the admin sees the email did not go out,
+    // instead of a silent 0 emailed / 0 failed.
+    emailFailed = targets.filter((p) => String(p.email ?? "") && !p.is_test).length;
+  }
   if (input.alsoEmail && process.env.RESEND_API_KEY) {
     const site = appUrl();
     let stop = false;
