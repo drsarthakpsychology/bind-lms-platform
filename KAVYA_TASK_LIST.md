@@ -18,15 +18,15 @@ Master list of all findings from the two Dec 2026 audits (whole-system security/
 
 ## Batch 1 — Authorization safety
 
-- [ ] **ACCESS-01** `src/lib/access/blocks.ts` `readBlocks()` returns `[]` on DB error = "no restrictions" (fail-open). Fail closed / typed result + tests.
-- [ ] **ACCESS-02** `src/lib/cohorts/access.ts` `NO_ACCESS_DATA` → `legacyIds` fallback can widen access on transient error. Split schema-missing / empty / error; fail closed.
-- [ ] **ACCESS-03** `src/lib/flags.ts` caches a failed flag read as feature-off for 30s. Don't cache failures; show load error.
+- [x] **ACCESS-01** `src/lib/access/blocks.ts` `readBlocks()` returns `[]` on DB error = "no restrictions" (fail-open). Fail closed / typed result + tests.
+- [x] **ACCESS-02** `src/lib/cohorts/access.ts` `NO_ACCESS_DATA` → `legacyIds` fallback can widen access on transient error. Split schema-missing / empty / error; fail closed.
+- [x] **ACCESS-03** `src/lib/flags.ts` caches a failed flag read as feature-off for 30s. Don't cache failures; show load error.
 
 ## Batch 2 — Student work persistence
 
-- [ ] **DATA-01** `src/lib/save/apply.ts` pushes `{status:"ok"}` while `answerPractice()` may not have persisted (recordAttempt/history/logEvents swallow `{error}`). Inspect every result; typed persistence; retry on failure; idempotency.
-- [ ] **DATA-02** `src/lib/save/client.ts` `flushOnExit` `sendBeacon` removes non-idempotent items immediately with no ack. Retain until confirmed; idempotency keys.
-- [ ] **DATA-03** `src/lib/learn/model/server.ts` turns read/write errors into empty progress. Distinguish optional-schema vs real failure; readiness metadata.
+- [x] **DATA-01** `src/lib/save/apply.ts` pushes `{status:"ok"}` while `answerPractice()` may not have persisted (recordAttempt/history/logEvents swallow `{error}`). Inspect every result; typed persistence; retry on failure; idempotency.
+- [x] **DATA-02** `src/lib/save/client.ts` `flushOnExit` `sendBeacon` removes non-idempotent items immediately with no ack. Retain until confirmed; idempotency keys.
+- [x] **DATA-03** `src/lib/learn/model/server.ts` turns read/write errors into empty progress. Distinguish optional-schema vs real failure; readiness metadata.
 
 ## Batch 3 — Database controls
 
@@ -46,17 +46,17 @@ Master list of all findings from the two Dec 2026 audits (whole-system security/
 - [ ] **UX (repo)-02** Route inventory → task/journey inventory (student/admin/faculty jobs-to-be-done).
 - [ ] **UX (repo)-03** Long admin jobs need durable job state + safe retry (bulk email, cert issue, badge award).
 - [ ] **UX (repo)-04** Empty vs failed data need distinct UI states (shared loaders return empty on failure).
-- [~] **UI UX-01** OPD student page repeats schedule + stacks too many jobs → Plan / Availability / Papers views (agent).
-- [~] **UI UX-02** Leave page combines too many tasks → Leave / Attend online / My requests views (agent).
+- [x] **UI UX-01** OPD student page repeats schedule + stacks too many jobs → Plan / Availability / Papers views (agent).
+- [x] **UI UX-02** Leave page combines too many tasks → Leave / Attend online / My requests views (agent).
 - [ ] **UI UX-03** Public forms up to 60 q one page → optional sections/steps (deferred: form-builder in flight).
-- [~] **UI UX-04** Form builder expands every question → collapsible cards (agent).
-- [~] **UI UX-05** Mock interview saves only at the end → save each question + resume (agent).
+- [x] **UI UX-04** Form builder expands every question → collapsible cards (agent).
+- [x] **UI UX-05** Mock interview saves only at the end → save each question + resume (agent).
 - [ ] **UI UX-06** Timed mock answers client-only until hand-in → persist attempt, restore deadline (deferred: web+mobile, large).
-- [~] **UI UX-07** Bulk student paste commits without review → preview + confirm (agent).
-- [~] **UI UX-08** Triage uses opaque session IDs, no deep link → human context + direct link (agent).
-- [~] **UI UX-09** Timetable stacks weekly pattern + instance generation + sessions → split views (agent).
-- [~] **UI UX-10** New lecture exposes full task builder → compact summary, reveal on customise (agent).
-- [~] **UI UX-11** Exam Prep 22-subject catalogue hard to scan → search + groups (agent).
+- [x] **UI UX-07** Bulk student paste commits without review → preview + confirm (agent).
+- [x] **UI UX-08** Triage uses opaque session IDs, no deep link → human context + direct link (agent).
+- [x] **UI UX-09** Timetable stacks weekly pattern + instance generation + sessions → split views (agent).
+- [x] **UI UX-10** New lecture exposes full task builder → compact summary, reveal on customise (agent).
+- [x] **UI UX-11** Exam Prep 22-subject catalogue hard to scan → search + groups (agent).
 - [ ] **UI UX-12** Native Practise hub opens website without explanation → label handoffs + parity map.
 - [ ] **UI UX-13** Legacy + V2 nav coexist (dup of repo UX-01) → one source of truth.
 
@@ -70,5 +70,5 @@ Master list of all findings from the two Dec 2026 audits (whole-system security/
 
 - [x] OPD date-selector fix (slot `date+batch` preserved).
 - [x] Free-slots allocation ("assign eligible students to free OPD slots by preference") — committed `b1c2b877`.
-- [~] **Workflow B** extra/voluntary slots (migration + admin allocate/release + student interest; per-student "cases count together/separate" toggle; admin-chosen) — agent building.
-- [~] Team messaging (in-app + email) + easy add-member — agent building.
+- [x] **Workflow B** extra/voluntary slots (migration + admin allocate/release + student interest; per-student "cases count together/separate" toggle; admin-chosen) — committed `0f84c06c`.
+- [x] Team messaging (in-app + email) + easy add-member — committed.

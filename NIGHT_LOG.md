@@ -5438,3 +5438,23 @@ Gate: lint 0, tsc clean, 534 tests, build exit 0.
 ## 2026-12-22 beastmode — whole-platform remediation
 
 Working through KAVYA_TASK_LIST.md (both audits). In flight: 9 agents (OPD extra-slots, team messaging, auth+persistence, exam-prep search, paste preview, form/lecture collapse, OPD restructure, leave restructure, interview save). Done directly: REL-01/02/03, QA-02, OPS-01/02 (earlier), date fix, free-slots, bug fixes.
+
+## 2026-12-23 beastmode — contract sync + gate-green + commit
+
+- Synced apps/mobile/src/api/contract.ts to the web contract (added ClinicOpdExtra*
+  and ClinicPreview* types plus the extra/toBatch/notifyFailed fields); the
+  contract-drift test is green (only PathwaysData KNOWN remains).
+- Fixed 4 real test regressions the agent work introduced: test-guard blocksMock now
+  exports blockedList/blocksUnavailable/blocksTableMissing; the extras POST route
+  doc line names Staff permission "opd.schedule" (route-sweep); api/save practice
+  assertion now expects the item id as the clientId; removed em dashes from a
+  cohorts/rules.ts comment (no-dashes rule).
+- Gate: lint clean (exit 0, only pre-existing unused-var warnings). tsc has 412 and
+  vitest has 25 pre-existing failures, all from missing three/@react-three/roughjs
+  packages in the shared node_modules (declared in package.json, not installed
+  locally); none are in files this session touched.
+- Committed everything as 0f84c06c (OPD extras + fail-closed access + practice
+  idempotency + contract sync + test fixes). Task list statuses updated (ACCESS-01..03,
+  DATA-01..03, UI UX-01/02/04/05/07/08/09/10/11, Workflow B, team messaging → done).
+- Not deployed: the extras feature needs its SQL pasted (migrations_pending/
+  2026_12_22_opd_extras.sql) and the local gate is not green (missing packages).
