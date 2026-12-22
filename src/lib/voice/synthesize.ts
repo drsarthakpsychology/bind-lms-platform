@@ -34,7 +34,7 @@ export interface SynthesisResult {
   /** sha256(text+voice+emotion+speed): the cache key. */
   cacheKey: string;
   /** 'mimo' | 'elevenlabs' | 'cosyvoice2' | 'kokoro' | 'fixture' */
-  provider: "mimo" | "elevenlabs" | "qwen3" | "chatterbox" | "cosyvoice2" | "kokoro" | "fixture";
+  provider: "mimo" | "elevenlabs" | "qwen3" | "chatterbox" | "cosyvoice2" | "kokoro" | "fixture" | "cached";
 }
 
 
@@ -308,10 +308,10 @@ async function synthesizeElevenLabs(req: SynthesisRequest): Promise<{ ok: true; 
 }
 
 /**
- * The single synthesis entry point. Cache-first, then the provider chain in
- * quality order: ElevenLabs (premium) → Qwen3-TTS (primary) →
- * Chatterbox-Turbo (quality) → CosyVoice2 (streaming) → Kokoro (CPU) →
- * honest fixture mode. Never throws: the client has browser TTS.
+ * The single synthesis entry point. Cache-first, then the provider chain
+ * FREE-FIRST (open/zero-cost before paid): MiMo (MIT) → Kokoro (Apache, CPU)
+ * → Qwen3 (hosted) → Chatterbox (MIT) → CosyVoice2 (NVIDIA free) →
+ * ElevenLabs (paid, last). Never throws: the client has browser TTS.
  */
 export async function synthesize(req: SynthesisRequest): Promise<SynthesisResult> {
   const key = synthesisCacheKey(req);
@@ -327,7 +327,7 @@ export async function synthesize(req: SynthesisRequest): Promise<SynthesisResult
         objectKey: `voice/${key}.mp3`,
         url: r2PublicUrl(`voice/${key}.mp3`, publicUrl, bucket),
         cacheKey: key,
-        provider: "kokoro",
+        provider: "cached",
       };
     }
     // FREE-FIRST: open/zero-cost tiers before any paid option.
