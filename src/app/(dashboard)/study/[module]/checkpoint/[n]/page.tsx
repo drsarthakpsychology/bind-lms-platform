@@ -4,7 +4,8 @@ import { requireFeature } from "@/lib/flags";
 import { moduleById } from "@/lib/study";
 import { checkpointQuestions, checkpoints } from "@/lib/study/checkpoints";
 import { CheckpointView } from "@/components/study/checkpoint";
-import { loadLearnState, saveLearnState } from "../../../actions";
+import { withoutAnswers } from "@/lib/study/test-grade";
+import { loadLearnState, saveLearnState, submitCheckpoint } from "../../../actions";
 import { uiV2 } from "@/lib/ui/v2-server";
 import { UiV2 } from "@/components/ds/v2";
 
@@ -31,7 +32,8 @@ export default async function CheckpointPage({ params, searchParams }: { params:
       n={cp.n}
       cpKey={cp.key}
       covers={covers}
-      mcq={q.mcq}
+      mcq={withoutAnswers(q.mcq)}
+      grade={submitCheckpoint}
       recall={q.recall}
       then={back}
       serverState={await loadLearnState()}

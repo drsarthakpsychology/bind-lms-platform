@@ -59,7 +59,7 @@ export default async function SectionPage({ params }: { params: Promise<{ module
       recall={parts.recall}
       viva={parts.viva}
       // The module test is graded on the server: its questions reach the browser without answers.
-      mcq={s.isTest ? withoutAnswers(parts.mcq) : parts.mcq}
+      mcq={s.isTest ? withoutAnswers(parts.mcq) : s.levelCheck ? parts.mcq : []}
       gradeTest={submitModuleTest}
       checks={checkpoints(m).map((cp) => ({ key: cp.key, href: checkpointHref(m, cp), sectionIds: cp.sectionIds, later: laterSectionIds(m, cp) }))}
     />
