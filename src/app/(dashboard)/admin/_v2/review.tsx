@@ -8,7 +8,20 @@ import { AdminPage, Block, Empty, Figures, Notice, RowLink, Rows, Status, Tag, V
 /* Needs a look (triage)                                             */
 /* ---------------------------------------------------------------- */
 
-export type TriageNeed = { id: string; sessionId: string; overall: number; priority: number; premature: number };
+export type TriageNeed = {
+  id: string;
+  sessionId: string;
+  /** Student's name, or their email's prefix when no name is set. */
+  studentName: string;
+  /** Their cohort's name, empty when they are in none. */
+  cohort: string;
+  /** "16 Dec, 6:00 pm" in India time, pre-formatted. */
+  when: string;
+  /** Plain-language reason this session needs a human, e.g. "Reassured too early". */
+  reason: string;
+  /** "warn" for something flagged (early reassurance, no AI score), "info" for a first session. */
+  tone: "info" | "warn";
+};
 export type WeakItem = { itemId: string; prompt?: string; correctPct: number; attempts: number };
 
 /** Review, needs a look (v2). The queue first; weak quiz questions under it as a table. */
@@ -17,14 +30,21 @@ export function TriageV2({ needs, autoReleased, weakQuizItems }: { needs: Triage
     <AdminPage title="Needs a look" lead={`${needs.length} practice session${needs.length === 1 ? "" : "s"} to check · ${autoReleased} released without review this week`}>
       <Block title="Practice sessions" count={needs.length || undefined}>
         {needs.length ? (
-          <Rows>
+          <Rows label="Sessions to review">
             {needs.map((n) => (
               <RowLink
                 key={n.id}
-                href="/admin/sim-review"
-                title={`Session ${n.sessionId.slice(0, 8)}`}
-                meta={`Priority ${n.priority}${n.premature > 2 ? " · reassured too early" : ""}`}
-                end={<span className="type-num text-foreground">AI score {n.overall.toFixed(1)}/5</span>}
+                href={`/admin/sim-review?session=${n.sessionId}`}
+                title={n.studentName}
+                meta={
+                  <>
+                    <span className="block">{n.cohort ? `${n.cohort} · ${n.when}` : n.when}</span>
+                    <span className="mt-1 block">
+                      <Status tone={n.tone}>{n.reason}</Status>
+                    </span>
+                  </>
+                }
+                end={<span className="type-small font-semibold text-link">Review session</span>}
               />
             ))}
           </Rows>

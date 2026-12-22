@@ -9,7 +9,8 @@ import { TriageView } from "./triage-view";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { TriageV2 } from "../_v2/review";
-import { allRows } from "@/lib/db/all-rows";
+import { allRows, allRowsIn } from "@/lib/db/all-rows";
+import { IST } from "@/lib/format";
 
 /** Resolve internal quiz-item ids to the question text the admin can act on. */
 const QUIZ_PROMPT_BY_ID = new Map(QUIZ_BANK.map((q) => [q.id, q.prompt]));
@@ -36,6 +37,27 @@ export default async function AdminTriagePage() {
     .order("created_at", { ascending: false })
     .limit(200);
   const scores = (rawScores ?? []).filter((s) => !hidden.has(s.user_id as string)).slice(0, 50);
+
+  // Display-safe context for the triage rows: the student's name and cohort.
+  // Nothing beyond these labels is read, so no transcript or risk detail leaks
+  // into the queue.
+  const studentIds = [...new Set(scores.map((s) => s.user_id as string))];
+  const [{ data: profiles }, { data: members }] = await Promise.all([
+    allRowsIn(studentIds, (c) => admin.from("profiles").select("id, name, email").in("id", c).order("id")),
+    allRowsIn(studentIds, (c) => admin.from("cohort_members").select("user_id, cohort_id").in("user_id", c).order("user_id").order("cohort_id")),
+  ]);
+  const profileBy = new Map((profiles ?? []).map((p) => [p.id as string, p]));
+  const cohortIds = [...new Set((members ?? []).map((m) => m.cohort_id as string))];
+  const { data: cohortRows } = cohortIds.length ? await admin.from("cohorts").select("id, name").in("id", cohortIds) : { data: [] };
+  const cohortNameBy = new Map((cohortRows ?? []).map((c) => [c.id as string, String(c.name ?? "")]));
+  const cohortOf = (userId: string) => {
+    const mine = (members ?? [])
+      .filter((m) => (m.user_id as string) === userId)
+      .map((m) => cohortNameBy.get(m.cohort_id as string) ?? "")
+      .filter(Boolean)
+      .sort();
+    return mine[0] ?? "";
+  };
 
   // Quiz-attempt signal: items answered correctly by < 50% of attempts.
   // Low-confidence quiz areas surface alongside sim scores for review.
@@ -79,6 +101,21 @@ export default async function AdminTriagePage() {
       repeatedFailure: false,
       aiConfidence: Number(s.overall) > 0 ? 0.6 : 0.3,
     };
+    const profile = profileBy.get(s.user_id as string);
+    const studentName = String(profile?.name ?? "").trim() || String(profile?.email ?? "").split("@")[0] || "Student";
+    const when = new Date(s.created_at as string).toLocaleString("en-IN", { timeZone: IST, day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    const reasons: string[] = [];
+    let warn = false;
+    if (isFirst) reasons.push("First session");
+    if (premature > 2) {
+      reasons.push("Reassured too early");
+      warn = true;
+    }
+    if (Number(s.overall) <= 0) {
+      reasons.push("No AI score yet");
+      warn = true;
+    }
+    const tone: "info" | "warn" = warn ? "warn" : "info";
     return {
       id: s.id,
       sessionId: s.session_id,
@@ -87,6 +124,11 @@ export default async function AdminTriagePage() {
       priority: priorityScore(input),
       review: needsReview(input),
       premature,
+      studentName,
+      cohort: cohortOf(s.user_id as string),
+      when,
+      reason: reasons.join(" · ") || "Needs a check",
+      tone,
     };
   });
 

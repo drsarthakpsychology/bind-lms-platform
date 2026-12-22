@@ -22,8 +22,13 @@ interface ReviewRow {
   correctedOverall?: number | null;
 }
 
-export function SimReviewList({ rows, v2 = false }: { rows: ReviewRow[]; v2?: boolean }) {
-  const [open, setOpen] = React.useState<string | null>(null);
+export function SimReviewList({ rows, v2 = false, initialSessionId = null }: { rows: ReviewRow[]; v2?: boolean; initialSessionId?: string | null }) {
+  // A deep link (?session=...) opens that session without a second click.
+  const [open, setOpen] = React.useState<string | null>(() => {
+    if (!initialSessionId) return null;
+    const row = rows.find((r) => r.sessionId === initialSessionId);
+    return row ? row.id : null;
+  });
   const [comments, setComments] = React.useState<Record<string, string>>(() =>
     Object.fromEntries(rows.map((r) => [r.id, r.note ?? ""])),
   );

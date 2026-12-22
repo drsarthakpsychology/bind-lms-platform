@@ -83,6 +83,25 @@ describe("admin v2, second batch", () => {
     expect(screen.getByText(/not switched on yet/)).toBeInTheDocument();
   });
 
+  it("Review: a triage row names the student and cohort, says why in plain words, and opens that exact session", () => {
+    render(
+      <TriageV2
+        needs={[
+          { id: "s1", sessionId: "ses-abc-123", studentName: "Asha", cohort: "Cohort 1", when: "16 Dec, 6:00 pm", reason: "Reassured too early", tone: "warn" },
+          { id: "s2", sessionId: "ses-def-456", studentName: "Bela", cohort: "", when: "17 Dec, 9:30 am", reason: "First session", tone: "info" },
+        ]}
+        autoReleased={3}
+        weakQuizItems={[]}
+      />,
+    );
+    expect(screen.getByRole("link", { name: /Asha/ })).toHaveAttribute("href", "/admin/sim-review?session=ses-abc-123");
+    expect(screen.getByRole("link", { name: /Bela/ })).toHaveAttribute("href", "/admin/sim-review?session=ses-def-456");
+    expect(screen.getByText(/Cohort 1 · 16 Dec/)).toBeInTheDocument();
+    expect(screen.getByText("Reassured too early")).toBeInTheDocument();
+    expect(screen.getByText("First session")).toBeInTheDocument();
+    expect(screen.getAllByText("Review session")).toHaveLength(2);
+  });
+
   it("Courses: the list links to each course; a course opens on its tabs, Lectures first", () => {
     const { unmount } = render(<CoursesListV2 courses={[{ id: "k1", title: "Foundations", published: false, lessons: 3 }]} canCreate />);
     expect(screen.getByRole("link", { name: /New course/ })).toHaveAttribute("href", "/admin/courses/new");
