@@ -16,6 +16,12 @@ export type Colors = { fg: string; bg: string; brand: string; primary: string; d
 /** A dot on the model. `front` hides the dot when its spot faces away from the student. */
 export type Mark = { id: string; at: THREE.Vector3; text: string; on?: boolean; normal?: THREE.Vector3; /** Hang the number beside the part with a line, so it does not cover a small part. */ away?: boolean };
 
+/** A name beside the model with a line to its part. `big`: the picked part. `hot`: what a medicine changes. */
+export type Name = { text: string; at: THREE.Vector3; side?: "left" | "right" | "top" | "bottom"; big?: boolean; hot?: boolean };
+
+/** What every model offers the page around it. */
+export type Model<S> = { show: (state: S) => void; /** Back to the view the page asked for. */ home: () => void };
+
 export type ViewerOptions = {
   canvas: HTMLCanvasElement;
   /** An empty box exactly over the canvas, for the dots and names. */
@@ -25,6 +31,8 @@ export type ViewerOptions = {
   still?: boolean;
   onPick?: (id: string | null) => void;
   onLost?: () => void;
+  /** The student turned the model by hand. */
+  onTurn?: () => void;
 };
 
 export function startLevel(): Level {
@@ -52,7 +60,7 @@ export class Viewer {
   /** Width over height the subject needs; a narrower box steps back to fit. */
   fit = 1.25;
   private marks: { m: Mark; el: HTMLElement }[] = [];
-  private name: { at: THREE.Vector3; el: HTMLElement } | null = null;
+  private names: { n: Name; el: HTMLElement }[] = [];
   private lines: SVGSVGElement;
   private tickers = new Set<(dt: number, now: number) => boolean>();
   private raf = 0;
@@ -94,7 +102,7 @@ export class Viewer {
     this.controls.rotateSpeed = 0.85;
     this.controls.enableZoom = true;
     this.controls.addEventListener("change", this.invalidate);
-    this.controls.addEventListener("start", () => { this.flight = null; });
+    this.controls.addEventListener("start", () => { this.flight = null; o.onTurn?.(); });
     // the wheel scrolls the page; two fingers, or Ctrl with the wheel, zoom
     o.canvas.addEventListener("wheel", this.onWheel, { capture: true });
     o.canvas.addEventListener("pointerdown", this.onDown);
@@ -251,17 +259,18 @@ export class Viewer {
     this.invalidate();
   }
 
-  /** The one name on the model, joined to its part by a line. */
-  setName(text: string | null, at?: THREE.Vector3) {
-    this.name?.el.remove();
-    this.name = null;
-    if (text && at) {
+  /** Names on the model, each joined to its part by a line. They stand in a column on the left or right, or on top. */
+  setNames(names: Name[]) {
+    for (const x of this.names) x.el.remove();
+    this.names = names.map((n) => {
       const el = document.createElement("span");
-      el.textContent = text;
-      el.setAttribute("style", `position:absolute;left:0;top:0;max-width:56%;padding:5px 10px;border-radius:8px;font-size:14px;font-weight:700;line-height:1.2;border:2px solid ${this.colors.fg};background:${this.colors.card};color:${this.colors.fg};pointer-events:none`);
+      el.textContent = n.text;
+      el.setAttribute("style", n.big
+        ? `position:absolute;left:0;top:0;max-width:62%;padding:5px 10px;border-radius:8px;font-size:14px;font-weight:700;line-height:1.2;border:2px solid ${this.colors.fg};background:${this.colors.card};color:${this.colors.fg};pointer-events:none`
+        : `position:absolute;left:0;top:0;max-width:33%;padding:2px 6px;border-radius:6px;font-size:12.5px;font-weight:600;line-height:1.15;background:${this.colors.card};color:${n.hot ? this.colors.danger : this.colors.fg};border:1.5px solid ${n.hot ? this.colors.danger : "transparent"};pointer-events:none`);
       this.opts.overlay.appendChild(el);
-      this.name = { at, el };
-    }
+      return { n, el };
+    });
     this.invalidate();
   }
 
@@ -274,17 +283,48 @@ export class Viewer {
     };
     let svg = "";
     const eye = this.camera.position;
-    // the name sits in the top corner on its own side, clear of the model
     let box: [number, number, number, number] | null = null;
-    if (this.name) {
-      const [x, y] = toScreen(this.name.at);
-      const nw = this.name.el.offsetWidth, nh = this.name.el.offsetHeight;
-      const left = x < w / 2;
-      const nx = left ? 10 : w - nw - 10, ny = 10;
-      this.name.el.style.transform = `translate(${nx}px,${ny}px)`;
-      box = [nx, ny, nx + nw, ny + nh];
-      const sx = left ? nx + Math.min(nw - 14, 40) : nx + Math.max(14, nw - 40);
-      svg += `<path d="M${sx} ${ny + nh} L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${this.colors.card}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M${sx} ${ny + nh} L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${this.colors.fg}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${this.colors.fg}" stroke="${this.colors.card}" stroke-width="1.5"/>`;
+    const line = (x1: number, y1: number, x2: number, y2: number, n: Name) => {
+      const d = `M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      const c = n.hot ? this.colors.danger : this.colors.fg;
+      svg += `<path d="${d}" stroke="${this.colors.card}" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.8"/><path d="${d}" stroke="${c}" stroke-width="${n.big ? 2 : 1.3}" fill="none" stroke-linecap="round"/><circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="${n.big ? 4 : 2.6}" fill="${c}" stroke="${this.colors.card}" stroke-width="1"/>`;
+    };
+    const cols: Record<"left" | "right" | "top" | "bottom", { n: Name; el: HTMLElement; x: number; y: number; h: number; w: number; top: number }[]> = { left: [], right: [], top: [], bottom: [] };
+    for (const { n, el } of this.names) {
+      const [x, y] = toScreen(n.at);
+      const nw = el.offsetWidth, nh = el.offsetHeight;
+      if (n.big) {
+        // the picked part's name sits in the top corner on its own side, clear of the model
+        const left = x < w / 2;
+        const nx = left ? 10 : w - nw - 10, ny = 10;
+        el.style.transform = `translate(${nx}px,${ny}px)`;
+        box = [nx, ny, nx + nw, ny + nh];
+        line(left ? nx + Math.min(nw - 14, 40) : nx + Math.max(14, nw - 40), ny + nh, x, y, n);
+      } else cols[n.side ?? (x < w / 2 ? "left" : "right")].push({ n, el, x, y, h: nh, w: nw, top: 0 });
+    }
+    for (const side of ["left", "right"] as const) {
+      const c = cols[side].sort((p, q) => p.y - q.y);
+      let from = 6;
+      for (const i of c) { i.top = Math.max(from, i.y - i.h / 2); from = i.top + i.h + 5; }
+      let to = h - 6;
+      for (const i of [...c].reverse()) { i.top = Math.min(i.top, to - i.h); to = i.top - 5; }
+      for (const i of c) {
+        const nx = side === "left" ? 6 : w - i.w - 6;
+        i.el.style.transform = `translate(${nx}px,${i.top.toFixed(1)}px)`;
+        line(side === "left" ? nx + i.w : nx, i.top + i.h / 2, i.x, i.y, i.n);
+      }
+    }
+    for (const side of ["top", "bottom"] as const) {
+      const c = cols[side].sort((p, q) => p.x - q.x);
+      let from = 6;
+      for (const i of c) { i.top = Math.max(from, i.x - i.w / 2); from = i.top + i.w + 6; }
+      let to = w - 6;
+      for (const i of [...c].reverse()) { i.top = Math.min(i.top, to - i.w); to = i.top - 6; }
+      for (const i of c) {
+        const ny = side === "top" ? 6 : h - i.h - 6;
+        i.el.style.transform = `translate(${i.top.toFixed(1)}px,${ny}px)`;
+        line(i.top + i.w / 2, side === "top" ? ny + i.h : ny, i.x, i.y, i.n);
+      }
     }
     const spots = this.marks.map(({ m, el }) => {
       const facing = !m.normal || m.normal.dot(eye.clone().sub(m.at)) > 0;

@@ -5,7 +5,7 @@
  */
 import * as THREE from "three";
 import { gunzip, readBrain, type BrainMesh } from "./brain-file";
-import { type Mark, type Vec, type View, type Viewer } from "./viewer";
+import { type Mark, type Model, type Name, type Vec, type View, type Viewer } from "./viewer";
 
 export type Side = "L" | "R" | "mid";
 /** Parts as pages name them (the ids authors use in `brainmap` data, and a few more). */
@@ -247,11 +247,21 @@ export type BrainLook = {
   /** Always see-through (pathways). */
   clear?: boolean;
   marks?: boolean;
+  /** The picked part's name, written on the model. */
+  name?: string;
+  /** Tracts drawn inside the brain, with something flowing along them. */
+  tracts?: Tract[];
+  /** A signal making its trip once, and the paths it has already lit. */
+  trip?: { key: string; pts: Vec[]; ms: number; color: string } | null;
+  trail?: { pts: Vec[]; color: string }[];
 };
+
+/** `flow`: 1 normal, less when a medicine lowers it. `bar`: the colour of a bar across the tract, where it is blocked. */
+export type Tract = { id: string; pts: Vec[]; color: string; on: boolean; flow: number; bar?: string; name?: string };
 
 type Item = { piece: Piece | null; id: string; side: Side; mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial; ghost: THREE.Mesh | null; veil: THREE.Mesh | null; gmat: Glass | null; color: THREE.Color; alpha: number; glow: number; to: { color: THREE.Color; alpha: number; ghost: number; glow: number }; ghostNow: number };
 
-export class BrainModel {
+export class BrainModel implements Model<BrainLook> {
   readonly group = new THREE.Group();
   private items: Item[] = [];
   private look: BrainLook = { focus: [], pick: null, view: "side" };
@@ -376,9 +386,121 @@ export class BrainModel {
     }
     if (fly && (this.first || prev.view !== view)) this.viewer.go(BRAIN_VIEWS[view], this.first ? 0 : 900);
     this.setMarks();
+    this.setTracts();
+    this.setTrip();
     if (this.first || this.viewer.still) this.step(10);
     this.first = false;
     this.viewer.tick((dt) => this.step(dt));
+  }
+
+  home() {
+    this.viewer.go(BRAIN_VIEWS[this.look.view]);
+  }
+
+  /* ------------------------------------------------------ tracts and trips */
+
+  private tracts: { key: string; group: THREE.Group; beads: { curve: THREE.CatmullRomCurve3; mesh: THREE.InstancedMesh; n: number; speed: number }[] } | null = null;
+  private setTracts() {
+    const list = this.look.tracts ?? [];
+    const key = JSON.stringify(list.map((t) => [t.id, t.color, t.on, t.flow, t.bar]));
+    if (this.tracts?.key === key) return;
+    if (this.tracts) drop(this.tracts.group);
+    this.tracts = null;
+    if (!list.length) return;
+    const group = new THREE.Group();
+    const beads: { curve: THREE.CatmullRomCurve3; mesh: THREE.InstancedMesh; n: number; speed: number }[] = [];
+    for (const t of list) {
+      const curve = new THREE.CatmullRomCurve3(t.pts.map((p) => new THREE.Vector3(...p)), false, "centripetal");
+      const r = t.on ? 0.034 : 0.02;
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, r, 8), new THREE.MeshStandardMaterial({ color: t.color, roughness: 0.5, transparent: !t.on, opacity: t.on ? 1 : 0.55 }));
+      tube.userData.pick = t.id;
+      group.add(tube);
+      // an arrow head where the tract ends
+      const end = curve.getPointAt(1), dir = curve.getTangentAt(1);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(r * 2.8, r * 6, 14), tube.material);
+      tip.position.copy(end);
+      tip.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+      group.add(tip);
+      if (t.bar) {
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 20), new THREE.MeshStandardMaterial({ color: t.bar, roughness: 0.5 }));
+        bar.position.copy(curve.getPointAt(0.8));
+        bar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), curve.getTangentAt(0.8));
+        group.add(bar);
+      }
+      const n = Math.max(1, Math.round(9 * t.flow * (curve.getLength() / 1.2 + 0.3)));
+      const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(r * 1.75, 10, 8), new THREE.MeshStandardMaterial({ color: this.viewer.colors.primary, emissive: this.viewer.colors.primary, emissiveIntensity: 0.35 }), n);
+      mesh.frustumCulled = false;
+      group.add(mesh);
+      beads.push({ curve, mesh, n, speed: 0.12 + 0.2 * t.flow });
+    }
+    this.group.add(group);
+    const mine = { key, group, beads };
+    this.tracts = mine;
+    const t0 = performance.now();
+    const m = new THREE.Matrix4();
+    const place = (sec: number) => {
+      for (const b of beads) {
+        for (let i = 0; i < b.n; i++) {
+          const p = b.curve.getPointAt((i / b.n + sec * b.speed) % 1);
+          b.mesh.setMatrixAt(i, m.makeTranslation(p.x, p.y, p.z));
+        }
+        b.mesh.instanceMatrix.needsUpdate = true;
+      }
+    };
+    place(0);
+    if (!this.viewer.still)
+      this.viewer.tick((_, now) => {
+        if (this.tracts !== mine) return false;
+        const sec = (now - t0) / 1000;
+        place(sec);
+        return sec < 9; // flows for a while, then rests until the student acts
+      });
+  }
+
+  private trip: { key: string; group: THREE.Group } | null = null;
+  private setTrip() {
+    const { trip, trail } = this.look;
+    const key = `${trip?.key ?? ""}|${trail?.length ?? 0}`;
+    if (this.trip?.key === key) return;
+    if (this.trip) drop(this.trip.group);
+    this.trip = null;
+    if (!trip && !trail?.length) return;
+    const group = new THREE.Group();
+    const line = (pts: Vec[], color: string, r: number) => {
+      const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), false, "centripetal");
+      const geo = new THREE.TubeGeometry(curve, 60, r, 6);
+      const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity: 0.92 }));
+      mesh.renderOrder = 10;
+      group.add(mesh);
+      return { curve, geo };
+    };
+    for (const t of trail ?? []) line(t.pts, t.color, 0.022);
+    this.group.add(group);
+    const mine = { key, group };
+    this.trip = mine;
+    if (!trip) return;
+    const { curve, geo } = line(trip.pts, trip.color, 0.026);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), new THREE.MeshBasicMaterial({ color: this.viewer.colors.primary, depthTest: false, transparent: true }));
+    const ring = new THREE.Mesh(new THREE.SphereGeometry(0.098, 16, 12), new THREE.MeshBasicMaterial({ color: trip.color, depthTest: false, transparent: true }));
+    ring.renderOrder = 11;
+    head.renderOrder = 12;
+    group.add(ring, head);
+    const all = geo.index!.count;
+    const at = (f: number) => {
+      const p = curve.getPointAt(f);
+      head.position.copy(p);
+      ring.position.copy(p);
+      geo.setDrawRange(0, Math.floor((all * f) / 36) * 36);
+    };
+    if (this.viewer.still) return at(1);
+    const t0 = performance.now();
+    at(0);
+    this.viewer.tick(() => {
+      if (this.trip !== mine) return false;
+      const f = Math.min(1, (performance.now() - t0) / (trip.ms * 0.92));
+      at(f);
+      return f < 1;
+    });
   }
 
   private step(dt: number): boolean {
@@ -455,7 +577,11 @@ export class BrainModel {
   }
 
   private setMarks() {
-    const { focus, pick, marks } = this.look;
+    const { focus, pick, marks, name, tracts } = this.look;
+    const names: Name[] = [];
+    if (pick && name) names.push({ text: name, at: this.spot(pick).at, big: true });
+    for (const t of tracts ?? []) if (t.name) names.push({ text: t.name, at: new THREE.Vector3(...t.pts[t.pts.length - 1]), big: t.on });
+    this.viewer.setNames(names);
     if (!marks) return this.viewer.setMarks([]);
     this.viewer.setMarks(focus.map((id, k): Mark => ({ id, text: String(k + 1), on: id === pick, ...this.spot(id) })));
   }
@@ -468,4 +594,19 @@ export class BrainModel {
     it.mesh.geometry.computeBoundingSphere();
     return it.mesh.geometry.boundingSphere!.center.clone();
   }
+}
+
+/** Takes a group off the model and frees it. */
+function drop(g: THREE.Object3D) {
+  g.removeFromParent();
+  g.traverse((o) => {
+    const m = o as THREE.Mesh;
+    m.geometry?.dispose();
+    for (const x of Array.isArray(m.material) ? m.material : m.material ? [m.material] : []) x.dispose();
+  });
+}
+
+export async function mountBrain(viewer: Viewer, bytes?: () => Promise<ArrayBuffer>): Promise<Model<BrainLook>> {
+  const slow = typeof navigator !== "undefined" && !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  return new BrainModel(viewer, await loadBrain(viewer.level === 0 || slow, bytes));
 }

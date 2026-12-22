@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, beforeAll } from "vitest";
-import { BrainMap, Curve, Flow, Layers, phi } from "./visuals";
+import { BrainMap } from "./brain-map";
+import { Curve, Flow, Layers, phi } from "./visuals";
 import { Compare, Conditioning, MemoryFlow, StressResponse, Timeline, shuffleOrder } from "./animations2";
 
 beforeAll(() => {

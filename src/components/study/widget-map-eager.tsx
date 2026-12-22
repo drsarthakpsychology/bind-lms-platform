@@ -7,6 +7,7 @@
 import type * as React from "react";
 import type { WidgetKind } from "@/lib/study/types";
 import * as visuals from "./visuals";
+import { BrainMap } from "./brain-map";
 import * as a1 from "./animations";
 import * as a2 from "./animations2";
 import * as a3 from "./animations3";
@@ -29,7 +30,7 @@ export function placeholderRem(): number {
 }
 
 export const HEAVY_WIDGETS: Partial<Record<WidgetKind, Loose>> = {
-  flow: L(visuals.Flow), curve: L(visuals.Curve), layers: L(visuals.Layers), brainmap: L(visuals.BrainMap),
+  flow: L(visuals.Flow), curve: L(visuals.Curve), layers: L(visuals.Layers), brainmap: L(BrainMap),
   journey: L(a1.Journey), neuron: L(a1.Neuron), pathways: L(a1.Pathways), receptor: L(a1.Receptor),
   conditioning: L(a2.Conditioning), memoryflow: L(a2.MemoryFlow), stress: L(a2.StressResponse), timeline: L(a2.Timeline), compare: L(a2.Compare),
   attention: L(a3.Attention), dissonance: L(a3.Dissonance), conservation: L(a3.Conservation), experiment: L(a3.Experiment), illusion: L(a3.Illusion),

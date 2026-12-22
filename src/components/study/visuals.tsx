@@ -524,7 +524,7 @@ const FISSURE: Pt[] = [[120, 156], [160, 146], [200, 140], [234, 136], [246, 128
 const CENTRAL: Pt[] = [[206, 39], [196, 80], [186, 112], [180, 142]];
 
 type Region = { id: string; name: string; spot: Pt; deep?: boolean; poly?: Pt[]; draw?: (k: string, o: { fill?: string; fillStyle?: "solid" | "hachure"; stroke?: string }) => React.ReactNode };
-const REGIONS: Region[] = [
+export const REGIONS: Region[] = [
   { id: "frontal", name: "Frontal lobe", spot: [146, 88], poly: [[82, 152], [76, 122], [88, 90], [112, 64], [150, 46], [206, 39], [196, 80], [186, 112], [180, 142], [160, 146], [120, 156]] },
   { id: "prefrontal", name: "Prefrontal cortex", spot: [106, 112], poly: [[82, 152], [76, 122], [88, 90], [112, 64], [140, 50], [134, 100], [128, 153], [120, 156]] },
   { id: "motor", name: "Motor cortex", spot: [183, 94], poly: [[188, 40], [206, 39], [196, 80], [186, 112], [180, 142], [166, 144], [172, 112], [180, 78]] },
@@ -547,7 +547,7 @@ const REGIONS: Region[] = [
 const BM_W = 412;
 const BM_H = 304;
 
-function BrainMapArt({ focus, pick, onPick }: { focus: string[]; pick: string | null; onPick: (id: string) => void }) {
+export function BrainMapArt({ focus, pick, onPick }: { focus: string[]; pick: string | null; onPick: (id: string) => void }) {
   const shown = REGIONS.filter((r) => !r.deep || focus.includes(r.id));
   const sel = REGIONS.find((r) => r.id === pick);
   const look = (r: Region) => (r.id === pick ? { fill: C.lime, fillStyle: "hachure" as const } : focus.includes(r.id) ? { fill: C.wash, fillStyle: "solid" as const } : {});
@@ -593,35 +593,5 @@ function BrainMapArt({ focus, pick, onPick }: { focus: string[]; pick: string | 
       <Label x={14} y={206} size={13} bold={false} color={C.soft}>front</Label>
       <Arrow k="bm-front" from={[56, 214]} to={[14, 214]} stroke={C.soft} sw={1.2} />
     </Sheet>
-  );
-}
-
-export function BrainMap({ d }: { d: BrainMapData }) {
-  const focus = d.focus?.length ? d.focus : REGIONS.map((r) => r.id).filter((id) => d.notes?.[id]);
-  const [pick, setPick] = React.useState<string | null>(focus[0] ?? null);
-  const sel = REGIONS.find((r) => r.id === pick);
-  return (
-    <figure className={card}>
-      <p className={label}>{d.title ? <Rich text={d.title} /> : "The brain"}</p>
-      <div className="mt-3">
-        <BrainMapArt focus={focus.filter((id) => REGIONS.some((r) => r.id === id))} pick={pick} onPick={(id) => focus.includes(id) && setPick(id)} />
-      </div>
-      <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Brain parts">
-        {focus.map((id, k) => {
-          const r = REGIONS.find((x) => x.id === id);
-          return r ? (
-            <button key={id} type="button" onClick={() => setPick(id)} aria-pressed={pick === id} className={cn("inline-flex min-h-10 items-center gap-1.5 rounded-md border-2 px-2.5 py-1 text-sm font-semibold", pick === id ? "border-foreground bg-primary text-primary-foreground" : "border-foreground/30 bg-card")}>
-              <span className="tabular-nums opacity-70" aria-hidden>{k + 1}</span> {r.name}
-            </button>
-          ) : null;
-        })}
-      </div>
-      <div className="mt-3 min-h-[3.5rem] rounded-xl bg-muted p-3 text-[0.95rem] leading-relaxed" role="status" aria-live="polite">
-        {sel ? (
-          <p className="vibha-pop" key={sel.id}><span className="font-semibold">{sel.name}{sel.deep ? " (deep inside)" : ""}: </span>{d.notes?.[sel.id] ? <Rich text={d.notes[sel.id]} /> : null}</p>
-        ) : null}
-      </div>
-      {d.caption ? <figcaption className="mt-2 text-sm text-muted-foreground"><Rich text={d.caption} /></figcaption> : null}
-    </figure>
   );
 }
