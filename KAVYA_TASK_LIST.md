@@ -10,8 +10,8 @@ Master list of all findings from the two Dec 2026 audits (whole-system security/
 
 ## Batch 0 — Containment + release safety
 
-- [OWNER] **SEC-01** Repo is public and exposes the `books` branch (6 copyrighted PDFs). Make repo private after REL-01; delete the `books` ref. Needs Kavya (GitHub org admin) — I cannot flip visibility myself.
-- [x] **REL-01** APK sync now sends a server-side GitHub token (`GITHUB_TOKEN`/`GH_TOKEN`) so it keeps working after the repo goes private. Needs the secret added to Vercel.
+- [x] **SEC-01** Repo made private + the `books` branch (6 copyrighted PDFs) deleted (2026-12-23). The `BOOKS` branch (uppercase) is unrelated code and was left. PDF blobs remain in git history until GC / a GitHub purge request.
+- [x] **REL-01** APK sync now sends a server-side GitHub token (`GITHUB_TOKEN`/`GH_TOKEN`) so it keeps working after the repo goes private. `GITHUB_TOKEN` added to Vercel Production (2026-12-23).
 - [x] **REL-03** Live APK publish requires the production signing key (fails if missing) — done.
 - [x] **REL-02** APK sync fails (exit 1) when `APP_URL`/`CRON_SECRET` missing — done.
 - [ ] **REL-04** Live APK publish is a manual trigger, not per-batch. Add release orchestrator / documented per-batch rule.

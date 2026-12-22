@@ -5458,3 +5458,20 @@ Working through KAVYA_TASK_LIST.md (both audits). In flight: 9 agents (OPD extra
   DATA-01..03, UI UX-01/02/04/05/07/08/09/10/11, Workflow B, team messaging → done).
 - Not deployed: the extras feature needs its SQL pasted (migrations_pending/
   2026_12_22_opd_extras.sql) and the local gate is not green (missing packages).
+
+## 2026-12-23 beastmode — Kavya authorized: SQL + GitHub + deploy
+
+Kavya: "run the sql, take access, do github". Done:
+- SQL: applied the three 2026-12-22 migrations to the `plms` production DB
+  (hojhzwvuccojqkvkkslw) and verified (3 tables, 2 RPCs, all columns + ledger).
+  All additive + idempotent.
+- Deleted the `books` (lowercase) branch — the 6 copyrighted PDFs. The `BOOKS`
+  (uppercase) branch is unrelated code (psychopharm book-fields + passport PDF),
+  no PDFs, left alone. PDF blobs still in git object store until GC / a GitHub
+  purge request.
+- Set GITHUB_TOKEN in Vercel Production (Sensitive) from the authenticated gh token.
+- Deployed to production (vibhapsychology.com) so REL-01 (the token reader) is live.
+- Made the repo PRIVATE (was PUBLIC). Verified: homepage 200, /app 200,
+  /app/android 200 (R2 signed URL), extras routes 401.
+- Follow-up: swap the GITHUB_TOKEN for a fine-grained PAT (contents: read, this
+  repo only) for least privilege.
