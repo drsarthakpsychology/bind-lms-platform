@@ -43,9 +43,9 @@ scope (per the owner).
 |---|-------|--------|----------|--------|
 | 1 | `achievements/actions.ts` `downloadMyCertificate` | issued studio cert with no stored PDF fails with "not issued" | high | **fixed** |
 | 2 | `lib/notify/clinic.ts` | clinic decision notifications swallow write failures (honesty) | medium | deferred |
-| 3 | `lib/notify/read.ts` `openNotification` | `view_admin` can't open others' notices (over-restrictive) | low | deferred |
+| 3 | `lib/notify/read.ts` `openNotification` | `view_admin` can't open others' notices (over-restrictive) | low | **fixed** |
 | 4 | `achievements/page.tsx` | opening the list clears studio-cert bells the student never opened | low | deferred |
-| 5 | `lib/clinic/online-apply.ts` | "1 classes" singular grammar | low | deferred |
+| 5 | `lib/clinic/online-apply.ts` | "1 classes" singular grammar | low | **fixed** |
 
 ### Assessment & practice (agent 2) — grading is server-derived; analytics + auth gaps
 
@@ -58,3 +58,18 @@ scope (per the owner).
 | 5 | `lib/casebook/rounds.ts` `buildRound` | shortfall fills the tier's own band, not nearest | low | deferred |
 | 6 | `lib/prep/answers.ts` | read-modify-write counters lack idempotency | low | deferred |
 | 7 | `prep/actions.ts` `startMock`/`submitMock` | not rate-limited | low | deferred |
+
+### Admin (web) + mobile app (agent 4) — permissions clean, no privilege escalation
+
+| # | Surface | Defect | Priority | Status |
+|---|---------|--------|----------|--------|
+| A1 | `admin/flags` | flag switches interactive for view admins (click → 403 revert) | medium | **fixed** |
+| A2 | `admin/page.tsx` (legacy) | super-admin-only buttons shown to view admins | low | deferred |
+| B1 | mobile `admin/anyone.tsx` | `atob` undefined on Android/Hermes → cert preview crashes | high | **fixed** |
+| B2 | mobile `moments/store.ts` | streak "once a day" uses phone-local day, not India time | high | **fixed** |
+| B3 | mobile `moments/streak.tsx` | weekday labels from device-local day | medium | deferred |
+| B4 | mobile `admin/student.tsx` | unchecked nested access (`profile.created_at`, `learn.level.title`) | medium | **fixed** |
+| B5 | mobile `admin/activity.tsx` | Cohorts tab has no empty state | low | **fixed** |
+| B6 | mobile `clinic/admin/session-calendar.tsx` | non-null `weeks[0]` assertions | low | deferred |
+| B7 | mobile `clinic/schedule-part.tsx` | non-null `data.schedule!` | low | deferred |
+| B8 | mobile `admin/format.ts` | follow-up date uses phone-local day (needs product call) | low | deferred |
