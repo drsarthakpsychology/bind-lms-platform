@@ -1681,6 +1681,8 @@ export type ClinicVisit = {
   /** done: case log sent; due: past and no log yet; upcoming; missed: no scan and no leave (counts as a leave). */
   state: "upcoming" | "today" | "due" | "done" | "absent" | "missed" | "on_leave";
   log: { cases: number; absent: boolean; note: string | null } | null;
+  /** The day's case PDF is with the admin: nothing more to send now. */
+  sent?: true;
   /** True when this is a voluntary extra day (never part of the required total unless the admin counts it). */
   extra?: boolean;
 };

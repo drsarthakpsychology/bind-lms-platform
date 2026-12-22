@@ -34,7 +34,7 @@ describe("StudentClinic (the Clinic tab of a student's page)", () => {
     expect(screen.getByText("80%")).toBeTruthy();
     expect(screen.getByText("2 leaves left of 5, 1 waiting")).toBeTruthy();
     expect(screen.getByText("4 of 22, 2 cases added")).toBeTruthy();
-    expect(screen.getByText("Count due")).toBeTruthy();
+    expect(screen.getByText("Cases not sent")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Change leaves" }).getAttribute("href")).toBe("/admin/clinic/allowances?cohort=c1&student=u1");
   });
 

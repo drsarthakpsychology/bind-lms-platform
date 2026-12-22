@@ -235,7 +235,7 @@ export function visit(v: unknown): OpdVisitRound {
   const r = obj(v);
   const log = r.log && typeof r.log === "object" ? obj(r.log) : null;
   const batch = oneOf(r.batch, BATCHES, "morning");
-  return { id: str(r.assignmentId) || str(r.id), date: str(r.date), batch, start: str(r.start), end: str(r.end), status: VISIT[str(r.state)] ?? "upcoming", cases: log && !log.absent ? num(log.cases) : null, note: log ? strOr(log.note) : null, ...(r.teamName !== undefined ? { teamName: strOr(r.teamName) } : {}), ...(r.guest !== undefined ? { guest: bool(r.guest) } : {}), ...(r.teamMateNames !== undefined ? { teamMateNames: arr<unknown>(r.teamMateNames).map((n) => str(n)).filter(Boolean) } : {}) };
+  return { id: str(r.assignmentId) || str(r.id), date: str(r.date), batch, start: str(r.start), end: str(r.end), status: r.sent === true && !log ? "sent" : (VISIT[str(r.state)] ?? "upcoming"), cases: log && !log.absent ? num(log.cases) : null, note: log ? strOr(log.note) : null, ...(r.teamName !== undefined ? { teamName: strOr(r.teamName) } : {}), ...(r.guest !== undefined ? { guest: bool(r.guest) } : {}), ...(r.teamMateNames !== undefined ? { teamMateNames: arr<unknown>(r.teamMateNames).map((n) => str(n)).filter(Boolean) } : {}) };
 }
 
 export function opdPage(v: unknown): C.OpdPage & { visits: OpdVisitRound[] } {

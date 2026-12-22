@@ -1,4 +1,5 @@
 import "server-only";
+import { owesCases } from "./cases";
 import { planHandIn, planHandOut } from "./hand-mark";
 import type {
   ClinicAdminOverview,
@@ -116,7 +117,7 @@ export async function overview(db: Db, cohort: string | null | undefined, canWri
   const sessionDays = [...new Set(b.sessions.filter((s) => s.status === "scheduled" && Math.abs(daysBetween(day, s.date)) <= 120).map((s) => s.date))].sort();
   // Every request waiting (leave, OPD leave, online): the one count of the Requests page.
   const pendingLeave = b.leaves.filter((l) => l.status === "pending").length + (await waitingElsewhere(db, cohortId));
-  const logsDue = people.reduce((n, p) => n + myVisits(b, p.userId, today).filter((v) => v.state === "due").length, 0);
+  const logsDue = people.reduce((n, p) => n + myVisits(b, p.userId, today).filter(owesCases).length, 0);
   // "Add next session" copies this one (any day, not just the day shown).
   const last = lastSessionOf(b.sessions.map(toSession));
   return { v: 1, cohorts, cohortId, today, date: day, sessionDays, sessions: bySchedule(sessions), pendingLeave, logsDue, canWrite, ...(last ? { lastSession: last } : {}) };
@@ -1343,8 +1344,8 @@ export async function remindLogs(db: Db, cohort: string, actor: string, now: num
   const today = todayOf(now);
   const b = await loadBundle(db, cohortId);
   const people = await cohortStudents(db, cohortId);
-  const due = people.filter((p) => myVisits(b, p.userId, today).some((v) => v.state === "due" || (v.state === "today" && localTime(now) >= (v.end ?? "23:59"))));
-  const notified = await notifyClinic({ userIds: due.map((p) => p.userId), title: "Send your OPD case log", text: "Add how many cases you took on your OPD day (or that you were absent).", sentBy: actor });
+  const due = people.filter((p) => myVisits(b, p.userId, today).some((v) => owesCases(v) || (v.state === "today" && !v.sent && !v.log && localTime(now) >= (v.end ?? "23:59"))));
+  const notified = await notifyClinic({ userIds: due.map((p) => p.userId), title: "Send your OPD cases", text: "Send how many cases you took on your OPD day, with one PDF.", sentBy: actor, link: "/opd?view=papers" });
   return { notified };
 }
 

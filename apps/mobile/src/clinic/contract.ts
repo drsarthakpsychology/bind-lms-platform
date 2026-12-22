@@ -138,6 +138,8 @@ export type OpdVisitStatus =
   | "today"
   /** Over, no log yet. */
   | "to_log"
+  /** The cases and PDF are with the admin. */
+  | "sent"
   | "logged"
   /** "I was absent", or missed with no leave (counts as a leave). */
   | "absent"

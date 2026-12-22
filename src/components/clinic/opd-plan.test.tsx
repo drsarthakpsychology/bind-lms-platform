@@ -37,7 +37,7 @@ describe("My OPD card", () => {
     expect(screen.getByText(TENTATIVE)).toBeTruthy();
     expect(screen.getByText("Tuesday 22 Dec, morning, 11 am to 2 pm")).toBeTruthy();
     expect(screen.getByText(/4 of 7 cases done. 3 to go. 1 done offline./)).toBeTruthy();
-    expect(screen.getByText("Case papers to upload: 2 (1 late).")).toBeTruthy();
+    expect(screen.getByText("Case PDFs to send: 2 (1 late).")).toBeTruthy();
     expect(screen.getByText("2 from your team")).toBeTruthy();
     expect(screen.getByText(/Was: Sat 26 Dec, morning/)).toBeTruthy();
     expect(container.textContent).not.toMatch(DASH);

@@ -403,7 +403,7 @@ function visits(s: State, id: string): W.ClinicVisit[] {
       const sess = s.sessions.find((x) => x.date === date && x.kind === (b === "morning" ? "opd_morning" : "opd_evening"));
       const onLeave = s.leaves.some((l) => l.userId === id && l.status === "approved" && l.kind === "leave" && l.sessions.some((x) => x.date === date));
       const state: W.ClinicVisit["state"] = log ? (log.absent ? "absent" : "done") : onLeave ? "on_leave" : date > today ? "upcoming" : date === today ? "today" : "due";
-      out.push({ assignmentId: aid(date, b, id), date, batch: b, start: sess?.start ?? TIMES[b].start, end: sess?.end ?? TIMES[b].end, sessionId: sess?.id ?? null, state, log: log ? { cases: log.cases, absent: log.absent, note: log.note } : null });
+      out.push({ assignmentId: aid(date, b, id), date, batch: b, start: sess?.start ?? TIMES[b].start, end: sess?.end ?? TIMES[b].end, sessionId: sess?.id ?? null, state, log: log ? { cases: log.cases, absent: log.absent, note: log.note } : null, ...(!log && s.sent?.[aid(date, b, id)]?.state === "waiting" ? { sent: true as const } : {}) });
     }
   }
   return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.batch === "morning" ? -1 : 1));
@@ -719,7 +719,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       });
       const sessionDays = [...new Set(cohortSessions(s, cohortId).filter((x) => !x.cancelled).map((x) => x.date))].sort();
       const last = lastSessionOf(cohortSessions(s, cohortId).map(wire));
-      return ok<W.ClinicAdminOverview>({ ...(last ? { lastSession: last } : {}), v: 1, cohorts: [C2, C1], cohortId, today, date: day, sessionDays, sessions, pendingLeave: Object.values(requestsOut().sections).reduce((n, x) => n + x.waiting.length, 0), logsDue: people.reduce((n, p) => n + visits(s, p.id).filter((v) => v.state === "due").length, 0), canWrite: who === "admin" });
+      return ok<W.ClinicAdminOverview>({ ...(last ? { lastSession: last } : {}), v: 1, cohorts: [C2, C1], cohortId, today, date: day, sessionDays, sessions, pendingLeave: Object.values(requestsOut().sections).reduce((n, x) => n + x.waiting.length, 0), logsDue: people.reduce((n, p) => n + visits(s, p.id).filter((v) => v.state === "due" && !v.sent).length, 0), canWrite: who === "admin" });
     }
     if (is("GET", "/clinic/admin/timetable")) return ok({ slots: s.slots.filter((x) => x.cohortIds.includes(cohortId)).map(slotOut) });
     const slotIn = (b: Record<string, unknown>): Slot | string => {

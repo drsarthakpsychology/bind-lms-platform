@@ -10,7 +10,7 @@ const ROWS: { key: keyof ReminderPrefs; title: string; meta: string; icon: React
   { key: "opdDay", title: "OPD day", meta: "In the morning of your OPD day", icon: <CalendarCheck /> },
   { key: "sessionSoon", title: "Before a class or OPD", meta: "30 minutes before one you must attend", icon: <Timer /> },
   { key: "scanOut", title: "Forgot to scan out", meta: "Just after a session ends", icon: <LogOut /> },
-  { key: "caseLog", title: "Log your cases", meta: "The evening after OPD, if you have not yet", icon: <ClipboardList /> },
+  { key: "caseLog", title: "Send your cases", meta: "The evening after OPD, if you have not yet", icon: <ClipboardList /> },
   { key: "leaveLow", title: "Only 1 leave left", meta: "Once, when it happens", icon: <BellRing /> },
 ];
 

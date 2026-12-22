@@ -1,4 +1,5 @@
 import "server-only";
+import { owesCases } from "./cases";
 import { createHash } from "node:crypto";
 import type {
   ClinicBatch,
@@ -93,7 +94,7 @@ export async function getToday(db: Db, userId: string, cohort: string | null | u
     sessions,
     opd: v ? { batch: v.batch, start: v.start, end: v.end, sessionId: v.sessionId, assignmentId: v.assignmentId } : null,
     leavesLeft: balanceOf(b, userId).left,
-    logsDue: visits.filter((x) => x.state === "due").length,
+    logsDue: visits.filter(owesCases).length,
   };
 }
 

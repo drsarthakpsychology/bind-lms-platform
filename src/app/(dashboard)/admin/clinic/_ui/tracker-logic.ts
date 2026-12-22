@@ -52,11 +52,12 @@ export function trackerDraft(chip: string, min: number): { who: string; title: s
 }
 
 /** One OPD day in plain words: the case count sent, or what is still open. */
-export function visitWords(v: Pick<ClinicVisit, "state" | "log">): string {
+export function visitWords(v: Pick<ClinicVisit, "state" | "log" | "sent">): string {
   if (v.log) return v.log.absent ? "Absent, counted as a leave" : cases(v.log.cases);
   if (v.state === "upcoming") return "Coming up";
   if (v.state === "missed") return "Missed, counted as a leave";
-  if (v.state === "due") return "Count due";
+  if (v.sent) return "Sent, waiting for you";
+  if (v.state === "due") return "Cases not sent";
   if (v.state === "on_leave") return "On leave";
   if (v.state === "absent") return "Absent";
   return "Today";

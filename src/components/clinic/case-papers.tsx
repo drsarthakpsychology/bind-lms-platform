@@ -75,7 +75,7 @@ export function CasePapers({ data, actions, put = xhrPutWithHeaders }: { data: C
   return (
     <section aria-labelledby="my-papers" className="flex min-w-0 flex-col gap-2">
       <h2 id="my-papers" className="type-h3">
-        Case papers
+        Cases done offline
       </h2>
       <p className="type-small text-muted-foreground">{owe ? `Upload one scanned PDF for each paper. Up to ${Math.round(data.maxBytes / (1024 * 1024))} MB.` : "All your papers are uploaded."}</p>
       <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">

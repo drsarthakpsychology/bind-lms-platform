@@ -151,7 +151,7 @@ export function onlineFormId(): string {
 
 /* ------------------------------------------------------------------- words */
 
-export const ONLINE_WORD: Record<W.ClinicOnlineStatus, string> = { pending: "Waiting", approved: "Approved", declined: "Not approved", withdrawn: "Withdrawn" };
+export const ONLINE_WORD: Record<W.ClinicOnlineStatus, string> = { pending: "Waiting", approved: "Approved", declined: "Declined", withdrawn: "Withdrawn" };
 export const ONLINE_TONE: Record<W.ClinicOnlineStatus, "info" | "ok" | "alert" | "quiet"> = { pending: "info", approved: "ok", declined: "alert", withdrawn: "quiet" };
 
 /** "Today, 10:00 am to 1:00 pm" (India time, labelled on a phone abroad). */

@@ -61,7 +61,7 @@ export function papersLine(p: { due: number; overdue: number; changes: number })
   if (p.overdue) bits.push(`${p.overdue} late`);
   if (p.changes) bits.push(`${p.changes} to upload again`);
   if (!owe && !p.changes) return null;
-  return { text: `Case papers to upload: ${owe + p.changes}${bits.length ? ` (${bits.join(", ")})` : ""}.`, late: p.overdue > 0 };
+  return { text: `Case PDFs to send: ${owe + p.changes}${bits.length ? ` (${bits.join(", ")})` : ""}.`, late: p.overdue > 0 };
 }
 
 /**

@@ -36,7 +36,7 @@ const VISIT: Record<ClinicVisit["state"], { text: string; tone: "ok" | "warn" | 
 
 /** Days to send cases for now: today's, and past ones not accepted yet. */
 export function needsLog(v: ClinicVisit): boolean {
-  return v.state === "today" || v.state === "due";
+  return (v.state === "today" || v.state === "due") && !v.sent;
 }
 
 /**
@@ -199,7 +199,7 @@ function VisitRow({ v, send = false }: { v: ClinicVisit & ClinicVisitRoundFields
             {v.teamMateNames && v.teamMateNames.length ? `. With ${namesLine(v.teamMateNames)}` : ""}
           </span>
         </span>
-        <StatusText tone={st.tone}>{v.log && !v.log.absent ? cases(v.log.cases) : st.text}</StatusText>
+        <StatusText tone={st.tone}>{v.log && !v.log.absent ? cases(v.log.cases) : v.sent ? "Sent, with the admin" : st.text}</StatusText>
       </div>
       {v.log?.note ? <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{v.log.note}</p> : null}
       {send ? (

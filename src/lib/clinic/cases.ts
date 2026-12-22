@@ -20,7 +20,7 @@ export type VisitFacts = {
   attended: boolean;
   onLeave: boolean;
   /** A case PDF for that day waits for the admin, or was sent back to fix. */
-  sent?: boolean;
+  sent?: "waiting" | "back";
   /** The admin marked the student absent that day. */
   markedAbsent?: boolean;
   /** The day's OPD session (null when none was made or it is cancelled). */
@@ -49,8 +49,14 @@ export function toVisit(f: VisitFacts): ClinicVisit {
     sessionId: f.session?.id ?? null,
     state: visitState(f),
     log: f.log ? { cases: f.log.cases, absent: f.log.absent, note: f.log.note } : null,
+    ...(f.sent === "waiting" && !f.log ? { sent: true as const } : {}),
     extra: f.assignment.kind === "extra" ? true : undefined,
   };
+}
+
+/** The student still has to send the cases of this past day (not one that is with the admin). */
+export function owesCases(v: Pick<ClinicVisit, "state" | "sent">): boolean {
+  return v.state === "due" && !v.sent;
 }
 
 /** Visits that count as a used leave (missed or logged absent, never with approved leave). */
@@ -81,7 +87,7 @@ export function quotaOf(input: {
   let expected = 0;
   for (const v of input.visits) {
     if (v.log && !v.log.absent) done += v.log.cases;
-    else if (!v.log && v.state === "due" && input.attended.has(v.assignmentId)) expected += input.casesPerVisit;
+    else if (!v.log && v.state === "due" && (v.sent || input.attended.has(v.assignmentId))) expected += input.casesPerVisit;
   }
   return { base: input.base, extras, total, done, pending: Math.max(0, total - done - expected) };
 }
@@ -92,7 +98,7 @@ export function visitTally(visits: readonly ClinicVisit[]): { planned: number; d
     if (v.state === "done") t.done++;
     else if (v.state === "absent") t.absent++;
     else if (v.state === "missed") t.missed++;
-    else if (v.state === "due") t.due++;
+    else if (owesCases(v)) t.due++;
   }
   return t;
 }

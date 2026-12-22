@@ -192,3 +192,16 @@ describe("extra cases", () => {
     await expect(removeExtra(w.db, r.quota.extras[0]!.id!, NOW)).rejects.toThrow("already removed");
   });
 });
+
+describe("what still has to be sent", () => {
+  it("a day with the admin is not asked for again; sent back, it is", async () => {
+    const w = world({ clinic_attendance: [{ id: "x", session_id: OPD, user_id: S, in_at: IN, out_at: OUT, in_method: "manual", out_method: "manual", note: null, marked_by: ADMIN.id }] });
+    const day = async () => (await getMyOpd(w.db, S, COHORT, NEXT_DAY)).visits.find((v) => v.assignmentId === DAY)!;
+    expect(await day()).toMatchObject({ state: "due" });
+    expect((await day()).sent).toBeUndefined();
+    const { up } = await w.send(2);
+    expect(await day()).toMatchObject({ state: "due", sent: true });
+    await sendVisitBack(w.db, ADMIN, up.paperId, "Page 2 is missing", NOW);
+    expect((await day()).sent).toBeUndefined();
+  });
+});

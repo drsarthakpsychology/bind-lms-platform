@@ -9,7 +9,7 @@ const none: OpdStepFacts = { onList: null, filled: null, waiting: null, round: n
 describe("OPD steps", () => {
   it("seven steps in the owner's order, every page in exactly one", () => {
     const steps = opdSteps("c1");
-    expect(steps.map((s) => s.label)).toEqual(["OPD list and dates", "Students' answers", "Arrange", "Schedule", "Requests", "Case papers", "Progress"]);
+    expect(steps.map((s) => s.label)).toEqual(["OPD list and dates", "Students' answers", "Arrange", "Schedule", "Requests", "Case PDFs", "Progress"]);
     const places = steps.flatMap((s) => s.places.map((p) => p.id));
     expect(new Set(places).size).toBe(places.length);
     expect(stepOf("leads", steps).id).toBe("arrange");
