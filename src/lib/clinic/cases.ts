@@ -13,7 +13,7 @@ import type { AssignmentRow, CaseLogRow, ExtraRow } from "./types";
  *   today / upcoming.
  */
 export type VisitFacts = {
-  assignment: Pick<AssignmentRow, "id" | "date" | "batch">;
+  assignment: Pick<AssignmentRow, "id" | "date" | "batch" | "kind">;
   today: string;
   log: Pick<CaseLogRow, "cases" | "absent" | "note"> | null;
   /** Scanned in on that day's OPD session. */
@@ -45,6 +45,7 @@ export function toVisit(f: VisitFacts): ClinicVisit {
     sessionId: f.session?.id ?? null,
     state: visitState(f),
     log: f.log ? { cases: f.log.cases, absent: f.log.absent, note: f.log.note } : null,
+    extra: f.assignment.kind === "extra" ? true : undefined,
   };
 }
 

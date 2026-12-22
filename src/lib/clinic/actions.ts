@@ -121,6 +121,9 @@ export async function clinicDeleteSlot(slotId: string) {
 export async function clinicApplyTimetable(input: unknown) {
   return run("super", (p) => admin.applyTimetable(clinicDb(), parse(s.applySchema, input), p.id), "clinic-admin");
 }
+export async function clinicPreviewTimetable(input: unknown) {
+  return run("super", () => admin.previewTimetable(clinicDb(), parse(s.applySchema, input)), "clinic-admin");
+}
 export async function clinicListSessions(cohortId?: string | null, from?: string | null, to?: string | null) {
   return run("admin", () => admin.listSessions(clinicDb(), cohort(cohortId), from ?? null, to ?? null, Date.now()));
 }

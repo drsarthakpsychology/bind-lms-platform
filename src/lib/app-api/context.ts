@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { Profile, SessionResult } from "@/lib/auth/session";
+import type { BlocksRead } from "@/lib/access/blocks";
 
 /**
  * The app's request scope.
@@ -26,7 +27,7 @@ export type AppRequestContext = {
   /** The user-bound Supabase client, made once per request. */
   client?: unknown;
   /** This student's switched-off sections, read once per request (loadMyBlocks). */
-  blocks?: Promise<string[]>;
+  blocks?: Promise<BlocksRead>;
   /** Shared reads made once per request (requestMemo). */
   memo?: Map<string, Promise<unknown>>;
 };

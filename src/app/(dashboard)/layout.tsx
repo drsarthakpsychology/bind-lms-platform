@@ -79,7 +79,7 @@ export default async function DashboardLayout({
   // feature flags and test mode.
   // Where Lectures opens (the one course, when there is exactly one) is read
   // beside them, only for the student side.
-  const [{ blocked, details, unread, flags, testScope }, [cookieStore, lecturesHref]] = await Promise.all([
+  const [{ blocked, blocksReady, details, unread, flags, testScope }, [cookieStore, lecturesHref]] = await Promise.all([
     loadShellData(session.profile),
     cookies().then(async (jar) => {
       const r = session.profile.role;
@@ -89,8 +89,13 @@ export default async function DashboardLayout({
   ]);
 
   // Sections the admin switched off for this student (People → Access):
-  // hidden from the menu, and their pages send the student home.
-  if (blocked.length) {
+  // hidden from the menu, and their pages send the student home. If the list
+  // could not be read (a timeout, not a missing table), don't guess "nothing
+  // is off": send the student home.
+  if (!blocksReady) {
+    const pathname = (await headers()).get("x-pathname") ?? "";
+    if (pathname !== "/dashboard") redirect("/dashboard");
+  } else if (blocked.length) {
     const pathname = (await headers()).get("x-pathname") ?? "";
     if (blockedBy(pathname, blocked)) redirect("/dashboard?off=1");
   }

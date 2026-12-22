@@ -25,22 +25,37 @@ export type CohortRow = {
  */
 export const loadStudentAccess = cache((userId: string): Promise<StudentAccess> => requestMemo(`cohorts:access:${userId}`, () => readStudentAccess(userId)));
 
+/** Postgres "no such table" or PostgREST "not in the schema cache" (the cohort SQL not pasted yet). */
+function missingTable(error: { code?: string; message?: string } | null | undefined): boolean {
+  if (!error) return false;
+  const msg = error.message ?? "";
+  return error.code === "42P01" || error.code === "PGRST205" || /does not exist|schema cache|could not find/i.test(msg);
+}
+
 async function readStudentAccess(userId: string): Promise<StudentAccess> {
   let admin;
   try {
     admin = createAdminClient();
   } catch {
-    return NO_ACCESS_DATA;
+    return { ...NO_ACCESS_DATA, status: "unavailable" };
   }
   const [{ data: members, error: mErr }, { data: grants, error: gErr }] = await Promise.all([
     admin.from("cohort_members").select("cohort_id").eq("user_id", userId),
     admin.from("lesson_grants").select("lesson_id").eq("user_id", userId),
   ]);
-  if (mErr || gErr) return NO_ACCESS_DATA;
+  if (mErr || gErr) {
+    // Only a positively-identified missing table keeps the old rules; a real
+    // read failure is "unavailable" (fail closed), never "no cohorts".
+    const missing = (!mErr || missingTable(mErr)) && (!gErr || missingTable(gErr));
+    return { ...NO_ACCESS_DATA, status: missing ? "missing" : "unavailable" };
+  }
   const cohortIds = (members ?? []).map((m) => m.cohort_id as string);
   const cohortsByLesson = new Map<string, string[]>();
   if (cohortIds.length) {
-    const { data: links } = await allRowsIn(cohortIds, (c) => admin.from("lesson_cohorts").select("lesson_id, cohort_id").in("cohort_id", c).order("lesson_id").order("cohort_id"));
+    const { data: links, error: linkErr } = await allRowsIn(cohortIds, (c) => admin.from("lesson_cohorts").select("lesson_id, cohort_id").in("cohort_id", c).order("lesson_id").order("cohort_id"));
+    if (linkErr) {
+      return { cohortIds, cohortLessonIds: new Set(), grantedLessonIds: new Set((grants ?? []).map((g) => g.lesson_id as string)), cohortsByLesson, status: missingTable(linkErr) ? "missing" : "unavailable" };
+    }
     for (const l of links ?? []) {
       const k = l.lesson_id as string;
       const list = cohortsByLesson.get(k);
@@ -53,6 +68,7 @@ async function readStudentAccess(userId: string): Promise<StudentAccess> {
     cohortLessonIds: new Set(cohortsByLesson.keys()),
     grantedLessonIds: new Set((grants ?? []).map((g) => g.lesson_id as string)),
     cohortsByLesson,
+    status: "ready",
   };
 }
 
@@ -81,7 +97,10 @@ async function readMyCohorts(userId: string): Promise<{ id: string; name: string
 export async function visibleCourseIds(userId: string, isAdmin: boolean, publishedIds: string[], legacyIds: string[]): Promise<string[]> {
   if (isAdmin) return publishedIds;
   const a = await loadStudentAccess(userId);
+  // A read failure (timeout, permission) must never widen access: answer nothing.
+  if (a.status === "unavailable") return [];
   const allowed = new Set([...a.cohortLessonIds, ...a.grantedLessonIds]);
+  // Only the known compatibility state (schema not installed, or truly no cohort) keeps the old rules.
   if (!a.cohortIds.length && !a.grantedLessonIds.size) return legacyIds;
   const fromLessons = new Set<string>();
   if (allowed.size) {

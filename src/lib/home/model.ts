@@ -5,7 +5,7 @@ import { pickContinue, pickTasksRow, pickUpNext, taskCounts, type ContinueInput 
 import { loadCourseOverview } from "@/components/course/course-overview";
 import { loadMyCourses } from "@/lib/course/mine";
 import { readFlags } from "@/lib/flags";
-import { loadMyBlocks } from "@/lib/access/blocks";
+import { blockedList, blocksUnavailable, loadMyBlocks, type BlocksRead } from "@/lib/access/blocks";
 import { blockedBy } from "@/lib/access/features";
 import { MODULES } from "@/lib/study";
 import { courseNext, moduleStatus } from "@/lib/study/plan";
@@ -27,13 +27,15 @@ export async function loadHomeModel(profile: Profile, opts: { preview: boolean }
   const effectiveScope = preview ? "full" : profile.scope;
   const courseScope = preview ? "lectures_only" : profile.scope;
 
-  const [myCourses, flags, blocked] = await Promise.all([
+  const [myCourses, flags, blocks] = await Promise.all([
     loadMyCourses(profile, courseScope),
     readFlags(),
-    profile.role === "student" ? loadMyBlocks(profile.id) : Promise.resolve([] as string[]),
+    profile.role === "student" ? loadMyBlocks(profile.id) : Promise.resolve<BlocksRead>({ ready: true, blocked: [] }),
   ]);
-
-  const studyOpen = flags.learn === "unlocked" && effectiveScope !== "lectures_only" && !blockedBy("/study", blocked);
+  const blocked = blockedList(blocks);
+  // Unreadable blocks: hide Study rather than show it (the shell gate already redirected here).
+  const studyBlocked = blocksUnavailable(blocks) ? true : Boolean(blockedBy("/study", blocked));
+  const studyOpen = flags.learn === "unlocked" && effectiveScope !== "lectures_only" && !studyBlocked;
 
   const questsOn = studyOpen && (profile.role === "student" || profile.role === "alumni");
   const [models, learn, strengths, quests] = await Promise.all([
@@ -62,7 +64,7 @@ export async function loadHomeModel(profile: Profile, opts: { preview: boolean }
       ? { kind: studyNext.kind, label: studyNext.label, href: studyNext.href, module: studyNext.kind === "done" ? null : studyNext.module.title, resumed: Boolean(learn?.study.last) }
       : null,
     weakest: weakest ? { title: weakest.title, href: weakest.practiceHref } : null,
-    dailyCase: flags.learn === "unlocked" && effectiveScope !== "lectures_only" && !blockedBy("/practice/daily", blocked),
+    dailyCase: flags.learn === "unlocked" && effectiveScope !== "lectures_only" && !blocksUnavailable(blocks) && !blockedBy("/practice/daily", blocked),
     tasks,
   };
   const step = pickContinue(input);

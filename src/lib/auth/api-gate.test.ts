@@ -53,6 +53,11 @@ describe("decideApiAccess", () => {
     expect(decide({ gates: [{ path: "/wall" }], blocks: ["wall"] })).toMatchObject({ reason: "access_block" });
   });
 
+  it("fails closed when the switched-off sections could not be read", () => {
+    expect(decide({ blocks: { ready: false, reason: "unavailable" } })).toMatchObject({ status: 403, reason: "access_block" });
+    expect(gateFailure(student(), MSE, { ready: false, reason: "unavailable" }, unlocked)).toBe("access_block");
+  });
+
   it("with no gates checks only sign-in and block status", () => {
     expect(decide({ gates: [], profile: student({ scope: "lectures_only" }), flags: {}, blocks: ["practice"] })).toEqual({ ok: true });
   });

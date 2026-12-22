@@ -16,7 +16,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("react", async (orig) => ({ ...(await orig<typeof import("react")>()), cache: <T,>(fn: T) => fn }));
 vi.mock("@/lib/auth/session", () => ({ getSession: async () => ({ status: "ok", profile: state.profile }) }));
 vi.mock("@/lib/flags", () => ({ readFlags: () => tick("flags", { learn: "unlocked", ui_v2: "unlocked" })() }));
-vi.mock("@/lib/access/blocks", () => ({ loadMyBlocks: () => tick("blocks", ["/games"])() }));
+vi.mock("@/lib/access/blocks", () => ({ loadMyBlocks: () => tick("blocks", ["/games"])(), blockedList: (r: unknown) => (Array.isArray(r) ? r : []) }));
 vi.mock("next/headers", () => ({ cookies: () => tick("cookies", { get: () => (state.cookie ? { value: state.cookie } : undefined) })() }));
 
 import { loadNavAccess } from "./access";

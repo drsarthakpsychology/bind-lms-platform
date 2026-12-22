@@ -1,7 +1,7 @@
 import "server-only";
 import { readFlags } from "@/lib/flags";
 import { getSession } from "@/lib/auth/session";
-import { loadMyBlocks } from "@/lib/access/blocks";
+import { loadMyBlocks, type BlocksRead } from "@/lib/access/blocks";
 import { blockedBy } from "@/lib/access/features";
 import { moduleById } from "@/lib/study";
 import { studyModuleFor } from "./study-link";
@@ -16,6 +16,7 @@ export async function medicineStudyLink(med: Parameters<typeof studyModuleFor>[0
   if (flags.learn !== "unlocked" || session.status !== "ok" || session.profile.scope === "lectures_only") return null;
   const m = moduleById(studyModuleFor(med)) ?? moduleById("medicine-profiles");
   if (!m) return null;
-  const blocked = session.profile.role === "student" ? await loadMyBlocks(session.profile.id) : [];
-  return blockedBy(`/study/${m.id}`, blocked) ? null : { href: `/study/${m.id}`, title: m.title, moduleId: m.id };
+  const blocks: BlocksRead = session.profile.role === "student" ? await loadMyBlocks(session.profile.id) : { ready: true, blocked: [] };
+  const off = blocks.ready ? blockedBy(`/study/${m.id}`, blocks.blocked) : "/study"; // unreadable blocks: no link
+  return off ? null : { href: `/study/${m.id}`, title: m.title, moduleId: m.id };
 }

@@ -18,9 +18,17 @@ export type StudentAccess = {
   grantedLessonIds: Set<string>;
   /** Lecture id -> which of this person's own cohorts it is shared with. */
   cohortsByLesson?: Map<string, string[]>;
+  /**
+   * How the read went:
+   * - "ready" the tables exist and answered (possibly with no cohorts).
+   * - "missing" the cohort tables are not installed yet: the old rules still apply.
+   * - "unavailable" a read failed for a passing reason (timeout, permission): fail closed.
+   * Absent (older callers/tests) is treated as "missing" so the old rules keep working.
+   */
+  status?: "ready" | "missing" | "unavailable";
 };
 
-export const NO_ACCESS_DATA: StudentAccess = { cohortIds: [], cohortLessonIds: new Set(), grantedLessonIds: new Set() };
+export const NO_ACCESS_DATA: StudentAccess = { cohortIds: [], cohortLessonIds: new Set(), grantedLessonIds: new Set(), status: "missing" };
 
 /** True when cohort rules decide, false when the caller's old rules apply. */
 export function usesCohorts(a: StudentAccess): boolean {

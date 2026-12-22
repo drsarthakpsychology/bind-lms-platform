@@ -40,6 +40,9 @@ export type {
   ClinicSlotBody,
   ClinicApplyBody,
   ClinicApplyResult,
+  ClinicPreviewBody,
+  ClinicPreviewConflict,
+  ClinicPreviewResult,
   ClinicSessionBody,
   ClinicSessionPatch,
   ClinicRemoveSessionResult,
@@ -112,6 +115,25 @@ export type {
   ClinicOnlineAssignOptions,
   ClinicOnlineUndoBody,
   ClinicOnlineUndoResult,
+} from "@/lib/app-api/contract";
+
+/** OPD extra / voluntary days. */
+export type {
+  ClinicOpdExtraStatus,
+  ClinicOpdInterestStatus,
+  ClinicOpdExtraSlot,
+  ClinicOpdExtraSlotView,
+  ClinicOpdExtra,
+  ClinicOpdExtraWithView,
+  ClinicOpdExtrasView,
+  ClinicOpdExtraCreateBody,
+  ClinicOpdExtraPatchBody,
+  ClinicOpdAllocateBody,
+  ClinicOpdReleaseBody,
+  ClinicOpdDecideBody,
+  ClinicMyOpdExtras,
+  ClinicMyOpdExtraInterestBody,
+  ClinicMyOpdExtraFields,
 } from "@/lib/app-api/contract";
 
 /** OPD preference rounds (round 13). */
@@ -258,6 +280,10 @@ export type AssignmentRow = {
   state: "draft" | "published";
   source: "kept" | "new" | "moved";
   published_at: string | null;
+  /** 'extra' for a voluntary extra day; absent on older rows (read as 'regular'). */
+  kind?: "regular" | "extra";
+  /** The extra opportunity this day came from (only when kind is 'extra'). */
+  extra_id?: string | null;
 };
 
 export type CaseLogRow = { id: string; assignment_id: string; user_id: string; cohort_id: string; date: string; cases: number; absent: boolean; note: string | null };

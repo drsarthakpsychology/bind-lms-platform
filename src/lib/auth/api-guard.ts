@@ -3,8 +3,8 @@ import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { getSession, type Profile } from "./session";
 import { readFlags } from "@/lib/flags";
-import { loadMyBlocks } from "@/lib/access/blocks";
-import { decideApiAccess, gatesNeedFlags, isCrossSiteRequest, type ApiDecision, type ApiGate } from "./api-gate";
+import { loadMyBlocks, type BlocksRead } from "@/lib/access/blocks";
+import { decideApiAccess, gatesNeedFlags, isCrossSiteRequest, type ApiDecision, type ApiGate, type BlocksInput } from "./api-gate";
 
 export type { ApiGate } from "./api-gate";
 
@@ -26,13 +26,13 @@ function deny(d: Exclude<ApiDecision, { ok: true }>): NextResponse {
 }
 
 /** Loads this student's switched-off sections and the flags, then decides. Shared with the mobile app's guard. */
-export async function evaluate(profile: Profile, gates: readonly ApiGate[], pre: { blocks?: () => Promise<string[]> } = {}): Promise<ApiDecision> {
+export async function evaluate(profile: Profile, gates: readonly ApiGate[], pre: { blocks?: () => Promise<BlocksInput> } = {}): Promise<ApiDecision> {
   const needsDetail = profile.role !== "admin" && gates.length > 0;
   const [blocks, flags] = await Promise.all([
     // Blocks are per-student (People → Access), loaded the same way the
     // dashboard layout loads them: students only. `pre.blocks` answers rows
     // the caller already started loading for this same profile.
-    needsDetail && profile.role === "student" ? (pre.blocks ?? loadMyBlocks)(profile.id) : Promise.resolve([] as string[]),
+    needsDetail && profile.role === "student" ? (pre.blocks ?? loadMyBlocks)(profile.id) : Promise.resolve<BlocksRead>({ ready: true, blocked: [] }),
     needsDetail && gatesNeedFlags(gates) ? readFlags() : Promise.resolve({}),
   ]);
   return decideApiAccess({ session: "ok", profile, gates, blocks, flags });

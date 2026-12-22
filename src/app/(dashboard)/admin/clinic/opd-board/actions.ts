@@ -129,6 +129,7 @@ export async function opdStudentDetail(cohortId: unknown, userId: unknown): Prom
             past: a.date < today,
             logged: l ? { cases: l.cases, absent: l.absent } : null,
             attended: b.attended.has(a.id),
+            extra: a.kind === "extra" ? true : undefined,
           };
         })
         .sort((x, y) => `${x.date}|${x.batch}`.localeCompare(`${y.date}|${y.batch}`)),

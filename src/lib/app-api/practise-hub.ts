@@ -1,7 +1,7 @@
 import "server-only";
 import type { Profile } from "@/lib/auth/session";
 import { readFlags, type FlagStatus } from "@/lib/flags";
-import { loadMyBlocks } from "@/lib/access/blocks";
+import { blockedList, loadMyBlocks, type BlocksRead } from "@/lib/access/blocks";
 import { blockedBy } from "@/lib/access/features";
 import { createClient } from "@/lib/supabase/server";
 import { MAIN_TOOLS, MORE_TOOLS, THINK_TOOLS, shownTools, type ShownTool } from "@/components/practice/practice-hub";
@@ -59,7 +59,8 @@ export async function practiseHub(profile: Profile): Promise<PractiseHubData> {
   const supabase = await createClient();
   const statesP = computePracticeStates(supabase, profile.id).catch(() => ({}) as Record<string, SurfaceState>);
   const visitsP = recentPracticeVisits(profile.id);
-  const [flags, blocked] = await Promise.all([readFlags(), profile.role === "student" ? loadMyBlocks(profile.id) : Promise.resolve([] as string[])]);
+  const [flags, blocks] = await Promise.all([readFlags(), profile.role === "student" ? loadMyBlocks(profile.id) : Promise.resolve<BlocksRead>({ ready: true, blocked: [] })]);
+  const blocked = blockedList(blocks);
   const isBlocked = (href: string) => Boolean(blockedBy(href, blocked));
   const learn: FlagStatus | undefined = flags.learn;
   const gamesOpen = (learn === "unlocked" || learn === "live") && !isBlocked("/games");

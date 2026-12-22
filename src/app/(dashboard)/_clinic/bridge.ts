@@ -65,6 +65,7 @@ export async function loadTimetable(cohort: string) { return pass(A.clinicListSl
 export async function saveSlot(id: string | null, body: ClinicSlotBody) { return pass(id ? A.clinicUpdateSlot(id, body) : A.clinicCreateSlot(body)); }
 export async function deleteSlot(id: string) { return pass(A.clinicDeleteSlot(id)); }
 export async function applyTimetable(body: ClinicApplyBody) { return pass(A.clinicApplyTimetable(body)); }
+export async function previewTimetable(body: ClinicApplyBody) { return pass(A.clinicPreviewTimetable(body)); }
 export async function loadSessions(cohort: string, from: string, to: string) { return pass(A.clinicListSessions(cohort, from, to)); }
 export async function addSession(body: ClinicSessionBody) { return pass(A.clinicCreateSession(body)); }
 export async function patchSession(id: string, patch: ClinicSessionPatch) { return pass(A.clinicPatchSession(id, patch)); }

@@ -5,6 +5,7 @@ import type {
   ClinicAllowanceBody,
   ClinicAllowances,
   ClinicApplyResult,
+  ClinicPreviewResult,
   ClinicAttendanceRow,
   ClinicBatch,
   ClinicExtraBody,
@@ -69,7 +70,7 @@ import { refuseInRoundMode, teamsActive, teamsAfterBatchChange } from "./teams";
 import { markOpdDirty, refuseInEngineMode } from "./engine/guard";
 import { rangeView, readRanges, shown as shownRange } from "./engine/away-ranges";
 import { addDays, dateRange, daysBetween, hhmm, instant, isDate, localTime, mondayOf, weekday } from "./time";
-import { batchOfKind, bySchedule, expandTimetable, toSession, toSlot } from "./timetable";
+import { batchOfKind, bySchedule, expandTimetable, timetableConflicts, toSession, toSlot } from "./timetable";
 import { lastSessionOf } from "./next-session";
 import { ENDED_CODE_MESSAGE, PRESS_START_MESSAGE, scanGate, trackingOf } from "./tracking";
 import { endCounts, onTimeOf, trackingWire } from "./tracking-view";
@@ -215,6 +216,28 @@ export async function applyTimetable(db: Db, body: { cohortId: string; from: str
     must(r, null);
   }
   return { created: sessions.length, skipped };
+}
+
+/**
+ * What applying the weekly pattern for a range would make, without saving:
+ * the same expansion applyTimetable runs (so the count matches what Apply
+ * would do), plus the sessions that would clash with a session already on the
+ * calendar. Only the Super Admin applies, so the preview is Super Admin too.
+ */
+export async function previewTimetable(db: Db, body: { cohortId: string; from: string; to: string }): Promise<ClinicPreviewResult> {
+  if (body.to < body.from) throw new ApiFail("bad_request", "The end date is before the start date.", { fields: ["to"] });
+  if (daysBetween(body.from, body.to) > 120) throw new ApiFail("bad_request", "Make at most 120 days at a time.", { fields: ["to"] });
+  const cohortId = await requireCohort(db, body.cohortId);
+  const slots = must(await db.from("clinic_timetable_slots").select("*").contains("cohort_ids", [cohortId]), [] as SlotRow[]);
+  if (!slots.length) return { created: 0, skipped: 0, conflicts: [] };
+  const existing: { slot_id: string | null; date: string }[] = [];
+  for (const ids of chunk(slots.map((s) => s.id))) {
+    existing.push(...must(await db.from("clinic_sessions").select("slot_id, date").in("slot_id", ids).gte("date", body.from).lte("date", body.to), [] as { slot_id: string | null; date: string }[]));
+  }
+  const { sessions, skipped } = expandTimetable(slots, body.from, body.to, existing);
+  // Sessions already on the calendar in the range, to name any clashes.
+  const onCalendar = must(await db.from("clinic_sessions").select("*").contains("cohort_ids", [cohortId]).gte("date", body.from).lte("date", body.to), [] as SessionRow[]);
+  return { created: sessions.length, skipped, conflicts: timetableConflicts(sessions, onCalendar) };
 }
 
 /* ---------------------------------------------------------- sessions */

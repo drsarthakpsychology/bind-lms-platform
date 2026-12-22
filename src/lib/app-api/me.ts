@@ -1,9 +1,9 @@
 import "server-only";
 import { isEndedOnly } from "@/lib/cohorts/ended";
 import type { Profile } from "@/lib/auth/session";
-import { gateFailure, type ApiGate } from "@/lib/auth/api-gate";
+import { gateFailure, type ApiGate, type BlocksInput } from "@/lib/auth/api-gate";
 import { isLecturesOnly } from "@/lib/auth/scope";
-import { loadMyBlocks } from "@/lib/access/blocks";
+import { loadMyBlocks, type BlocksRead } from "@/lib/access/blocks";
 import { loadMyCohorts } from "@/lib/cohorts/access";
 import { readFlags, type FlagStatus } from "@/lib/flags";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -22,7 +22,7 @@ export function watermarkFor(profile: Pick<Profile, "id" | "email" | "roll_numbe
  * (scope, switched-off sections, feature flags) and the same decision
  * function (gateFailure). Pure.
  */
-export function buildAccess(profile: Pick<Profile, "role" | "scope" | "status">, blocks: readonly string[], flags: Readonly<Record<string, FlagStatus | undefined>>, singleLessonId: string | null): Access {
+export function buildAccess(profile: Pick<Profile, "role" | "scope" | "status">, blocks: BlocksInput, flags: Readonly<Record<string, FlagStatus | undefined>>, singleLessonId: string | null): Access {
   const admin = profile.role === "admin";
   const open = (gate: ApiGate) => admin || gateFailure(profile, gate, blocks, flags) === null;
   const lecturesOnly = isLecturesOnly(profile);
@@ -31,7 +31,7 @@ export function buildAccess(profile: Pick<Profile, "role" | "scope" | "status">,
     tabs: staff ? ["home", "students", "activity", "messages", "more"] : lecturesOnly ? ["home", "lectures", "doubts", "me"] : ["home", "learn", "practise", "library", "me"],
     lecturesOnly,
     singleLessonId: lecturesOnly ? singleLessonId : null,
-    blocks: [...blocks],
+    blocks: Array.isArray(blocks) ? [...blocks] : blocks.ready ? blocks.blocked : [],
     flags: Object.fromEntries(Object.entries(flags).filter((e): e is [string, FlagStatus] => e[1] !== undefined)),
     can: {
       lectures: open({ path: "/courses" }),
@@ -71,7 +71,7 @@ async function singleLesson(userId: string): Promise<string | null> {
 export async function buildMe(profile: Profile, name: string | null): Promise<Me> {
   const student = profile.role === "student";
   const [blocks, flags, cohorts, unread, lessonId, test, ended] = await Promise.all([
-    student ? loadMyBlocks(profile.id) : Promise.resolve([] as string[]),
+    student ? loadMyBlocks(profile.id) : Promise.resolve<BlocksRead>({ ready: true, blocked: [] }),
     readFlags(),
     profile.role === "admin" || profile.role === "view_admin" ? Promise.resolve([]) : loadMyCohorts(profile.id),
     unreadCount(profile.id),

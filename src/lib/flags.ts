@@ -54,27 +54,48 @@ export function withDefaults(flags: Record<string, FlagStatus>): Record<string, 
 }
 
 const CACHE_TTL_MS = 30_000;
+/** A failed read may fall back to a last-known-good set only within this bound. */
+const MAX_STALE_MS = 5 * 60_000;
 let cache: { at: number; flags: Record<string, FlagStatus> } | null = null;
 // One read at a time: requests that arrive while the flags are being read share it.
-let reading: Promise<Record<string, FlagStatus>> | null = null;
+let reading: Promise<FlagsResult> | null = null;
 
-/** Read all flags (cached briefly so a page doesn't hammer the DB). */
-export async function readFlags(): Promise<Record<string, FlagStatus>> {
-  if (cache && Date.now() - cache.at < CACHE_TTL_MS) return cache.flags;
-  reading ??= (async () => {
+/**
+ * The flag set with its read status. `ready: false` means the read failed and
+ * there was no fresh (or acceptably stale) set to fall back on: a caller that
+ * shows the flags must say "couldn't load" rather than an empty list.
+ */
+export type FlagsResult = { ready: true; flags: Record<string, FlagStatus> } | { ready: false; flags: Record<string, FlagStatus> | null };
+
+/** Read all flags with their status. A failed read is never cached as a valid empty set. */
+export async function readFlagsResult(): Promise<FlagsResult> {
+  if (cache && Date.now() - cache.at < CACHE_TTL_MS) return { ready: true, flags: cache.flags };
+  reading ??= (async (): Promise<FlagsResult> => {
     try {
       const admin = createAdminClient();
-      const { data } = await admin.from("feature_flags").select("key, status");
+      const { data, error } = await admin.from("feature_flags").select("key, status");
+      if (error) throw error;
       const flags: Record<string, FlagStatus> = {};
       for (const f of data ?? []) flags[String(f.key)] = (f.status as FlagStatus) ?? "unlocked";
       withDefaults(flags);
       cache = { at: Date.now(), flags };
-      return flags;
+      return { ready: true, flags };
+    } catch {
+      // A transient failure must not blank every feature: fall back to the
+      // last-known-good set while it is still recent, and report the failure.
+      if (cache && Date.now() - cache.at < MAX_STALE_MS) return { ready: false, flags: cache.flags };
+      return { ready: false, flags: null };
     } finally {
       reading = null;
     }
   })();
   return reading;
+}
+
+/** Read all flags (cached briefly so a page doesn't hammer the DB). Empty only when truly unknown. */
+export async function readFlags(): Promise<Record<string, FlagStatus>> {
+  const r = await readFlagsResult();
+  return r.flags ?? {};
 }
 
 /** Full content access? ("unlocked" only.) */

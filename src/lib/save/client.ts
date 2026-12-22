@@ -16,8 +16,6 @@
 import { unstable_isUnrecognizedActionError } from "next/navigation";
 import { createOutbox, type Merge, type Outbox, type OutboxItem, type SaveKind } from "./outbox";
 
-/** Kinds that are safe to send twice (the second write changes nothing). */
-const IDEMPOTENT: ReadonlySet<SaveKind> = new Set(["progress", "complete", "learn"]);
 /** Browsers refuse keepalive bodies over 64 KB. */
 const KEEPALIVE_MAX = 60_000;
 
@@ -64,8 +62,10 @@ export function setSaveOwner(tag: string | null) {
   owner = tag;
   signedOut = false;
   if (tag) {
-    // Saves from a tab that was closed mid-send: resend the ones that are safe to send twice.
-    outbox.release(outbox.list(tag).filter((x) => IDEMPOTENT.has(x.kind) && x.lockedUntil).map((x) => x.id));
+    // Saves from a tab that was closed mid-send (a beacon or a keepalive fetch
+    // that never got an acknowledgement): release every one that is still
+    // locked and resend it. The server writes are idempotent by the save id.
+    outbox.release(outbox.list(tag).filter((x) => x.lockedUntil).map((x) => x.id));
     outbox.wake(tag);
     void flushSaves();
   }
@@ -198,9 +198,12 @@ export function flushSaves(opts: { keepalive?: boolean } = {}): Promise<void> {
 
 /**
  * The page is going away (tab closed, reload, hard navigation): send what is
- * queued without waiting for an answer. Saves that are safe to send twice stay
- * in the outbox until the next page load confirms them; the others are sent
- * once (best effort, as before).
+ * queued without waiting for an answer. The beacon (and the keepalive fetch
+ * fallback) carry no server acknowledgement, so nothing is removed here: every
+ * save stays in the outbox, locked, and the next page load (setSaveOwner)
+ * releases and resends it. A beacon the browser accepted but the network
+ * dropped is therefore not lost, and a duplicate delivery stores once because
+ * the server writes are idempotent by the save id.
  */
 export function flushOnExit() {
   if (!owner || typeof window === "undefined") return;
@@ -223,9 +226,8 @@ export function flushOnExit() {
   }
   if (!sent) {
     outbox.release(batch.map((x) => x.id));
-    return;
   }
-  outbox.remove(batch.filter((x) => !IDEMPOTENT.has(x.kind)).map((x) => x.id));
+  // On success: keep everything locked. The next load resends and confirms.
 }
 
 /* --------------------------------------------------------- direct saves */

@@ -7,7 +7,7 @@ import { type AppRequestContext } from "./context";
 import { checkDevice, DEVICE_ID_RE } from "./devices";
 import { ApiFail } from "./respond";
 import { createStatelessAuthClient } from "./supabase";
-import { loadMyBlocks } from "@/lib/access/blocks";
+import { loadMyBlocks, type BlocksRead } from "@/lib/access/blocks";
 import { readFlags } from "@/lib/flags";
 import { gatesNeedFlags } from "@/lib/auth/api-gate";
 import { accountProblem, authFailureCode, bearerToken, jwtExpired, jwtSubject } from "./guard-rules";
@@ -120,7 +120,7 @@ export async function requireAppUser(req: Request, gates: ApiGate | readonly Api
   const sub = jwtSubject(token);
   const userP = verifyClaims(createStatelessAuthClient().auth, token);
   const profileP = sub ? loadProfileRow(sub) : null;
-  const blocksP = sub && list.length ? loadMyBlocks(sub) : null;
+  const blocksP = sub && list.length ? loadMyBlocks(sub) : (null as Promise<BlocksRead> | null);
   if (list.length && gatesNeedFlags(list)) void readFlags().catch(() => undefined);
 
   let admitted!: (role: string) => void;

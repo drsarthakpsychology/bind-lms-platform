@@ -1,6 +1,6 @@
 import "server-only";
 import { readFlags, type FlagStatus } from "@/lib/flags";
-import { loadMyBlocks } from "@/lib/access/blocks";
+import { blockedList, loadMyBlocks, type BlocksRead } from "@/lib/access/blocks";
 import { createClient } from "@/lib/supabase/server";
 import { currentTestScope } from "@/lib/test-mode/server";
 
@@ -23,6 +23,8 @@ export type DetailsDraft = {
 
 export type ShellData = {
   blocked: string[];
+  /** False when the student's switched-off sections could not be read: the layout must not guess. */
+  blocksReady: boolean;
   /** Set when the first-login details form must show (prefilled). */
   details: DetailsDraft | null;
   unread: number;
@@ -39,8 +41,8 @@ export async function loadShellData(profile: Profile): Promise<ShellData> {
   const bell = student || profile.role === "alumni";
   const supabase = student || bell ? await createClient() : null;
 
-  const [blocked, confirm, unread, flags, testScope] = await Promise.all([
-    student ? loadMyBlocks(profile.id) : Promise.resolve<string[]>([]),
+  const [blocks, confirm, unread, flags, testScope] = await Promise.all([
+    student ? loadMyBlocks(profile.id) : Promise.resolve<BlocksRead>({ ready: true, blocked: [] }),
     // Only whether the details were confirmed; the full row is read only when the form shows.
     student && supabase ? supabase.from("student_details").select("confirmed_at").eq("user_id", profile.id).maybeSingle() : Promise.resolve(null),
     bell && supabase
@@ -71,5 +73,5 @@ export async function loadShellData(profile: Profile): Promise<ShellData> {
       };
     }
   }
-  return { blocked, details, unread, flags, testScope };
+  return { blocked: blockedList(blocks), blocksReady: Array.isArray(blocks) ? true : blocks.ready, details, unread, flags, testScope };
 }

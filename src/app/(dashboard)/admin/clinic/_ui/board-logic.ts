@@ -332,6 +332,8 @@ export type OpdStudentDay = {
   past: boolean;
   logged: { cases: number; absent: boolean } | null;
   attended: boolean;
+  /** True when this is a voluntary extra day. */
+  extra?: boolean;
 };
 export type OpdStudentDetail = {
   userId: string;

@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { requireStudentApi } from "@/lib/auth/api-guard";
 import { rateLimitFast } from "@/lib/rate-limit-fast";
 import { readFlags } from "@/lib/flags";
-import { loadMyBlocks } from "@/lib/access/blocks";
+import { blockedList, loadMyBlocks, type BlocksRead } from "@/lib/access/blocks";
 import { searchIndexEntries } from "@/lib/search/index-entries";
 import { VIEW_MODE_COOKIE } from "@/app/(dashboard)/view-mode-constants";
 
@@ -25,11 +25,12 @@ export async function GET() {
   const profile = access.profile;
   if (!rateLimitFast(`web:search-index:${profile.id}`, 30)) return NextResponse.json({ error: "slow down" }, { status: 429 });
 
-  const [flags, blocked, cookieStore] = await Promise.all([
+  const [flags, blocks, cookieStore] = await Promise.all([
     readFlags(),
-    profile.role === "student" ? loadMyBlocks(profile.id) : Promise.resolve<string[]>([]),
+    profile.role === "student" ? loadMyBlocks(profile.id) : Promise.resolve<BlocksRead>({ ready: true, blocked: [] }),
     cookies(),
   ]);
+  const blocked = blockedList(blocks);
   const viewingAsStudent = cookieStore.get(VIEW_MODE_COOKIE)?.value === "student";
   const isAdmin = (profile.role === "admin" || profile.role === "view_admin") && !viewingAsStudent;
   const scope = profile.role === "admin" && viewingAsStudent ? "full" : profile.scope;

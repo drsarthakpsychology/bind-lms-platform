@@ -12,7 +12,7 @@ import { localDate } from "@/lib/clinic/time";
 export type OpdStepId = "list" | "choices" | "arrange" | "schedule" | "requests" | "papers" | "progress";
 
 /** One page inside a step. */
-export type OpdPlace = "list" | "answers" | "emails" | "students" | "leads" | "teams" | "numbers" | "make" | "preview" | "published" | "week" | "free" | "team-days" | "changes" | "fixed" | "papers" | "trackers" | "cases" | "quota";
+export type OpdPlace = "list" | "answers" | "emails" | "students" | "leads" | "teams" | "numbers" | "make" | "preview" | "published" | "week" | "free" | "extras" | "team-days" | "changes" | "fixed" | "papers" | "trackers" | "cases" | "quota";
 
 export type OpdStep = { id: OpdStepId; n: number; label: string; places: { id: OpdPlace; label: string; href: string }[] };
 
@@ -73,6 +73,7 @@ export function opdSteps(cohortId: string): OpdStep[] {
         { id: "published", label: "Published", href: sched("published") },
         { id: "week", label: "Seats by week", href: board("week") },
         { id: "free", label: "Free seats", href: board("free") },
+        { id: "extras", label: "Extra days", href: board("extras") },
         { id: "team-days", label: "Team days", href: teams("schedule") },
       ],
     },

@@ -11,6 +11,7 @@ import type {
   ClinicMyLeave,
   ClinicMyLeaveDaysOffFields,
   ClinicMyOpd,
+  ClinicMyOpdExtraFields,
   ClinicMyOpdRoundFields,
   ClinicScanBody,
   ClinicScanResult,
@@ -43,6 +44,7 @@ import { myLeaveDaysOff } from "./engine/away-ranges";
 import { normalizeCode, parseQr, verifyCode, verifyToken } from "./qr";
 import { addDays, dateRange, hhmm, instant, isDate, mondayOf } from "./time";
 import { opdRoundFields, prefFromOldPick, todayRoundFields } from "./rounds";
+import { myExtras } from "./extras";
 import { toSession } from "./timetable";
 import { markOpdDirty } from "./engine/guard";
 import { paperDueOn } from "./opd-store";
@@ -293,7 +295,7 @@ export async function cancelLeave(db: Db, userId: string, id: string): Promise<{
 
 /* --------------------------------------------------------------- OPD */
 
-export async function getMyOpd(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<ClinicMyOpd & ClinicMyOpdRoundFields> {
+export async function getMyOpd(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<ClinicMyOpd & ClinicMyOpdRoundFields & ClinicMyOpdExtraFields> {
   const ctx = await context(db, userId, cohort, now);
   if (!ctx) return { v: 1, cohortId: null, batch: null, canChooseBatch: false, casesPerVisit: 2, quota: { base: 0, extras: [], total: 0, done: 0, pending: 0 }, visits: [] };
   const plain = myVisits(ctx.b, userId, todayOf(now));
@@ -301,7 +303,9 @@ export async function getMyOpd(db: Db, userId: string, cohort: string | null | u
   // OPD preference rounds (round 13): the round line and each day's team. Never fails the screen.
   const extra = await opdRoundFields(db, ctx.cohortId, userId, ctx.b, plain, now).catch(() => ({ round: undefined, visits: plain }));
   const visits = extra.visits;
-  return { v: 1, cohortId: ctx.cohortId, batch, canChooseBatch: batch === null, casesPerVisit: ctx.b.settings.cases_per_visit, quota: quotaFor(ctx.b, userId, plain), visits, ...(extra.round !== undefined ? { round: extra.round } : {}) };
+  // Extra / voluntary days: open opportunities and my interest. Never fails the screen.
+  const extras = await myExtras(db, userId, ctx.cohortId, now).catch(() => undefined);
+  return { v: 1, cohortId: ctx.cohortId, batch, canChooseBatch: batch === null, casesPerVisit: ctx.b.settings.cases_per_visit, quota: quotaFor(ctx.b, userId, plain), visits, ...(extra.round !== undefined ? { round: extra.round } : {}), ...(extras ? { extras } : {}) };
 }
 
 /** The student picks a batch once; after that only the admin changes it. */

@@ -119,7 +119,7 @@ describe("save client", () => {
     expect(box().list("someone-else")).toHaveLength(1);
   });
 
-  it("on leaving the page keeps saves that are safe to send twice until confirmed", () => {
+  it("on leaving the page keeps every save until a foreground request confirms it", () => {
     setSaveOwner("me");
     const beacon = vi.fn(() => true);
     Object.defineProperty(navigator, "sendBeacon", { configurable: true, value: beacon });
@@ -127,7 +127,37 @@ describe("save client", () => {
     box().add({ kind: "history", key: "t", owner: "me", payload: { tool: "t", answers: [] } });
     flushOnExit();
     expect(beacon).toHaveBeenCalledTimes(1);
-    expect(box().list("me").map((x) => x.kind)).toEqual(["progress"]);
+    // The beacon carries no acknowledgement: nothing is removed yet.
+    expect(box().list("me").map((x) => x.kind).sort()).toEqual(["history", "progress"]);
+  });
+
+  it("resends a beacon-accepted save on the next load and drops it only once confirmed", async () => {
+    setSaveOwner("me");
+    const beacon = vi.fn(() => true);
+    Object.defineProperty(navigator, "sendBeacon", { configurable: true, value: beacon });
+    box().add({ kind: "history", key: "t", owner: "me", payload: { tool: "t", answers: [] } });
+    flushOnExit();
+    expect(box().list("me")).toHaveLength(1); // retained, locked
+    // Next page load: the same outbox, a fresh session.
+    __saveForTests.reset({ outbox: box() });
+    expect(box().list("me")).toHaveLength(1);
+    setSaveOwner("me");
+    await flushSaves();
+    expect(box().list("me")).toHaveLength(0); // confirmed and removed
+  });
+
+  it("a dropped network after beacon acceptance is not lost: it resends and confirms", async () => {
+    setSaveOwner("me");
+    const beacon = vi.fn(() => true);
+    Object.defineProperty(navigator, "sendBeacon", { configurable: true, value: beacon });
+    box().add({ kind: "history", key: "t", owner: "me", payload: { tool: "t", answers: [] } });
+    flushOnExit(); // the network drops right after the browser accepted the beacon
+    // Next load, the server answers ok: the retained save is delivered exactly once more.
+    __saveForTests.reset({ outbox: box() });
+    setSaveOwner("me");
+    await flushSaves();
+    expect(sent.filter((b) => b.items.some((i) => i.kind === "history"))).toHaveLength(1);
+    expect(box().list("me")).toHaveLength(0);
   });
 
   it("shows the reload note after a new deployment", () => {

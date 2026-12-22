@@ -30,6 +30,12 @@ import type {
   ClinicOpdStartRulesBody,
   ClinicOpdStudentPatch,
   ClinicOpdWhy,
+  ClinicOpdAllocateBody,
+  ClinicOpdDecideBody,
+  ClinicOpdExtraCreateBody,
+  ClinicOpdExtraPatchBody,
+  ClinicOpdExtrasView,
+  ClinicOpdReleaseBody,
 } from "@/lib/app-api/contract";
 import type { OpdStudentDetail } from "./board-logic";
 
@@ -52,6 +58,18 @@ export type BoardActions = {
   /** Students who travel together (optional: older pages and tests leave them out). */
   linkPair?: (body: ClinicOpdPairBody) => Promise<ActionRes<ClinicOpdPairResult>>;
   unlinkPair?: (userId: string, cohortId: string) => Promise<ActionRes<ClinicOpdPairResult>>;
+  /** Extra / voluntary days (optional: older pages and tests leave them out). */
+  extras?: ExtrasActions;
+};
+
+/** Server actions for the "Extra days" tab (src/app/(dashboard)/admin/clinic/opd-board/extras-actions.ts). */
+export type ExtrasActions = {
+  list: (cohortId: string) => Promise<ActionRes<ClinicOpdExtrasView>>;
+  create: (body: ClinicOpdExtraCreateBody) => Promise<ActionRes<ClinicOpdExtrasView>>;
+  patch: (extraId: string, body: ClinicOpdExtraPatchBody) => Promise<ActionRes<ClinicOpdExtrasView>>;
+  allocate: (extraId: string, body: ClinicOpdAllocateBody) => Promise<ActionRes<ClinicOpdExtrasView>>;
+  release: (extraId: string, body: ClinicOpdReleaseBody) => Promise<ActionRes<ClinicOpdExtrasView>>;
+  decide: (extraId: string, body: ClinicOpdDecideBody) => Promise<ActionRes<ClinicOpdExtrasView>>;
 };
 
 export type SettingsActions = {

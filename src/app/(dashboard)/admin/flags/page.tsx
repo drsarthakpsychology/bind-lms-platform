@@ -69,7 +69,17 @@ export default async function AdminFlagsPage() {
   const me = await requireAdmin();
   if (!me) redirect("/dashboard");
   const admin = createAdminClient();
-  const { data: flags } = await admin.from("feature_flags").select("key, status, enabled").order("key");
+  const { data: flags, error: flagsErr } = await admin.from("feature_flags").select("key, status, enabled").order("key");
+  if (flagsErr) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title="What's live" description="Choose what students see." />
+        <p className="rounded-2xl border-2 border-foreground bg-status-info-bg p-4 text-sm font-semibold text-status-info-fg">
+          Couldn&apos;t load the feature switches. Refresh to try again.
+        </p>
+      </div>
+    );
+  }
   const rows = (flags ?? []).filter((f) => !RETIRED.has(String(f.key)));
   const statusOf = (f: { status?: string | null; enabled?: boolean | null }) => f.status ?? (f.enabled ? "unlocked" : "off");
   const counts = { unlocked: 0, live: 0, off: 0 } as Record<string, number>;

@@ -146,11 +146,11 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
 
   // Cases done: the case records; a log with no records yet (logged before records were written) counts its stated cases.
   const withRecords = new Set(records.map((r) => r.assignment_id).filter((x): x is string => !!x));
-  const allRecords: OpdCaseRecordRow[] = records.filter((r) => students.has(r.user_id)).map((r) => ({ user_id: r.user_id, source: r.source, completion: r.completion }));
+  const allRecords: OpdCaseRecordRow[] = records.filter((r) => students.has(r.user_id)).map((r) => ({ user_id: r.user_id, source: r.source, completion: r.completion, assignment_id: r.assignment_id }));
   for (const l of logs) {
     if (l.absent || withRecords.has(l.assignment_id) || !students.has(l.user_id)) continue;
     const n = Math.max(0, Math.floor(Number(l.cases) || 0));
-    for (let i = 0; i < n; i++) allRecords.push({ user_id: l.user_id, source: "opd", completion: "completed" });
+    for (let i = 0; i < n; i++) allRecords.push({ user_id: l.user_id, source: "opd", completion: "completed", assignment_id: l.assignment_id });
   }
 
   // The requirement: base plus extras. No base row: missing (the planner leaves the student alone and says so).
@@ -210,6 +210,11 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
   const strangers = assignments.filter((a) => !students.has(a.user_id) && a.date >= today);
   const taken = new Map<string, number>();
   for (const a of strangers) taken.set(`${a.date}|${a.batch}`, (taken.get(`${a.date}|${a.batch}`) ?? 0) + 1);
+  // Extra (voluntary) days are additional exposure: the planner never counts one toward a student's
+  // mandatory need or surplus. Their seats still show as taken in the session map, and they are left
+  // out of the planner's current days. loadCohort.assignments still returns every published row.
+  const extraIds = new Set(assignments.filter((a) => a.kind === "extra").map((a) => a.id));
+  for (const a of assignments) if (a.kind === "extra" && a.date >= today) taken.set(`${a.date}|${a.batch}`, (taken.get(`${a.date}|${a.batch}`) ?? 0) + 1);
   // A visit today whose session has ended with no scan and no log was missed: it no longer counts as a
   // planned visit, so the planner can replace it now instead of tomorrow. The row stays (history, seat),
   // and that student gets no other day today.
@@ -221,7 +226,7 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
   const input: EngineInput = {
     ...built,
     sessions: taken.size ? built.sessions.map((x) => (taken.has(`${x.date}|${x.batch}`) ? { ...x, seats: Math.max(0, x.seats - taken.get(`${x.date}|${x.batch}`)!) } : x)) : built.sessions,
-    current: missed.length ? built.current.filter((d) => !missedIds.has(d.id)) : built.current,
+    current: missed.length || extraIds.size ? built.current.filter((d) => !missedIds.has(d.id) && !extraIds.has(d.id)) : built.current,
     students: missed.length ? built.students.map((st) => (missedUsers.has(st.userId) && !st.away.includes(today) ? { ...st, away: [...st.away, today].sort() } : st)) : built.students,
   };
   if (strangers.length) {

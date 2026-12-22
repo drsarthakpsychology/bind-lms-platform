@@ -372,7 +372,7 @@ type AssignmentPlus = AssignmentRow & { team_id?: string | null; round_id?: stri
 function dayOf(b: Bundle, a: AssignmentPlus, times: ClinicBatchTimes, myTeamId: string | null, names: Map<string, string>, mateNames: Map<string, string[]>): ClinicRoundDay {
   const s = opdSessionOf(b, a.date, a.batch);
   const withTeam = a.team_id && a.team_id !== myTeamId ? names.get(a.team_id) ?? null : null;
-  return { assignmentId: a.id, date: a.date, batch: a.batch, start: s ? s.start_time.slice(0, 5) : times[a.batch].start, end: s ? s.end_time.slice(0, 5) : times[a.batch].end, withTeam, teamMateNames: mateNames.get(`${a.date}|${a.batch}`) ?? [] };
+  return { assignmentId: a.id, date: a.date, batch: a.batch, start: s ? s.start_time.slice(0, 5) : times[a.batch].start, end: s ? s.end_time.slice(0, 5) : times[a.batch].end, withTeam, teamMateNames: mateNames.get(`${a.date}|${a.batch}`) ?? [], extra: a.kind === "extra" ? true : undefined };
 }
 
 /** GET /clinic/opd/round: the round, my answer, and after publish my team, my days and my change request. */

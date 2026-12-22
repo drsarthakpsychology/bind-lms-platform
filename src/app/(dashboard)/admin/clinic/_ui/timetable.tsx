@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { KIND_LABEL, WEEKDAYS, addDays, dayLong, dayShort, timeRange } from "@/components/clinic/format";
 import type { Res } from "@/components/clinic/result";
-import type { ClinicApplyBody, ClinicApplyResult, ClinicDayNoteBody, ClinicKind, ClinicSession, ClinicSessionBody, ClinicSessionPatch, ClinicSlot, ClinicSlotBody } from "@/lib/clinic/types";
+import type { ClinicApplyBody, ClinicApplyResult, ClinicDayNoteBody, ClinicKind, ClinicPreviewConflict, ClinicPreviewResult, ClinicSession, ClinicSessionBody, ClinicSessionPatch, ClinicSlot, ClinicSlotBody } from "@/lib/clinic/types";
 import { CLINIC_KINDS } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Field, More, Rows, RowItem, Status, btn, control } from "../../_v2/kit";
@@ -22,6 +22,8 @@ export type TimetableActions = Partial<Pick<SessionDayActions, "removeSession" |
   saveSlot: (id: string | null, body: ClinicSlotBody) => Promise<Res<ClinicSlot>>;
   deleteSlot: (id: string) => Promise<Res<unknown>>;
   apply: (body: ClinicApplyBody) => Promise<Res<ClinicApplyResult>>;
+  /** What applying for a range would make, without saving (Super Admin only). */
+  preview?: (body: ClinicApplyBody) => Promise<Res<ClinicPreviewResult>>;
   addSession: (body: ClinicSessionBody) => Promise<Res<ClinicSession>>;
   patchSession: (id: string, patch: ClinicSessionPatch) => Promise<Res<ClinicSession>>;
   saveNote: (body: ClinicDayNoteBody) => Promise<Res<unknown>>;
@@ -37,65 +39,107 @@ export function defaultCompulsory(kind: ClinicKind): boolean {
   return kind !== "opd_morning" && kind !== "opd_evening";
 }
 
+/** The count line under Make sessions, before anything is saved. */
+export function previewText(data: ClinicPreviewResult): string {
+  const { created, skipped } = data;
+  if (!created) return "Nothing new to make: those days already have their sessions.";
+  const made = created === 1 ? "1 session" : `${created} sessions`;
+  const skip = skipped ? (skipped === 1 ? " 1 is already made and stays as it is." : ` ${skipped} are already made and stay as they are.`) : "";
+  return `Will make ${made}.${skip}`;
+}
+
+/** One clash, in words: the new session, then the one already on the calendar. */
+export function conflictLine(c: ClinicPreviewConflict): string {
+  return `${c.title}, ${timeRange(c.start, c.end)}, clashes with ${c.withTitle}, ${timeRange(c.withStart, c.withEnd)}, on ${dayShort(c.date)}.`;
+}
+
 type Draft = { weekday: number; date: string; start: string; end: string; kind: ClinicKind; title: string; place: string; onlineLink: string; compulsory: boolean; validFrom?: string | null; validTo?: string };
 
 function DraftFields({ d, set, mode }: { d: Draft; set: (d: Draft) => void; mode: "slot" | "session" }) {
   return (
-    <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      {mode === "slot" ? (
-        <Field label="Day">
-          <select value={d.weekday} onChange={(e) => set({ ...d, weekday: Number(e.target.value) })} className={control}>
-            {[1, 2, 3, 4, 5, 6, 0].map((w) => (
-              <option key={w} value={w}>
-                {WEEKDAYS[w]}
+    <div className="flex min-w-0 flex-col gap-3">
+      <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {mode === "slot" ? (
+          <Field label="Day">
+            <select value={d.weekday} onChange={(e) => set({ ...d, weekday: Number(e.target.value) })} className={control}>
+              {[1, 2, 3, 4, 5, 6, 0].map((w) => (
+                <option key={w} value={w}>
+                  {WEEKDAYS[w]}
+                </option>
+              ))}
+            </select>
+          </Field>
+        ) : (
+          <Field label="Date">
+            <input type="date" value={d.date} onChange={(e) => set({ ...d, date: e.target.value })} className={control} />
+          </Field>
+        )}
+        <Field label="Starts">
+          <input type="time" value={d.start} onChange={(e) => set({ ...d, start: e.target.value })} className={control} />
+        </Field>
+        <Field label="Ends">
+          <input type="time" value={d.end} onChange={(e) => set({ ...d, end: e.target.value })} className={control} />
+        </Field>
+        <Field label="Kind">
+          <select value={d.kind} onChange={(e) => { const kind = e.target.value as ClinicKind; set({ ...d, kind, compulsory: defaultCompulsory(kind) }); }} className={control}>
+            {CLINIC_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {KIND_LABEL[k]}
               </option>
             ))}
           </select>
         </Field>
-      ) : (
-        <Field label="Date">
-          <input type="date" value={d.date} onChange={(e) => set({ ...d, date: e.target.value })} className={control} />
-        </Field>
-      )}
-      <Field label="Starts">
-        <input type="time" value={d.start} onChange={(e) => set({ ...d, start: e.target.value })} className={control} />
-      </Field>
-      <Field label="Ends">
-        <input type="time" value={d.end} onChange={(e) => set({ ...d, end: e.target.value })} className={control} />
-      </Field>
-      <Field label="Kind">
-        <select value={d.kind} onChange={(e) => { const kind = e.target.value as ClinicKind; set({ ...d, kind, compulsory: defaultCompulsory(kind) }); }} className={control}>
-          {CLINIC_KINDS.map((k) => (
-            <option key={k} value={k}>
-              {KIND_LABEL[k]}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field label="Title" className="sm:col-span-2">
-        <input value={d.title} placeholder={KIND_LABEL[d.kind]} onChange={(e) => set({ ...d, title: e.target.value })} maxLength={80} className={control} />
-      </Field>
-      <Field label="Place" className="sm:col-span-2">
-        <input value={d.place} onChange={(e) => set({ ...d, place: e.target.value })} maxLength={120} className={control} />
-      </Field>
-      <Field label="Online link" className="sm:col-span-2">
-        <input type="url" inputMode="url" value={d.onlineLink} onChange={(e) => set({ ...d, onlineLink: e.target.value })} placeholder="https://" className={control} />
-      </Field>
-      {mode === "slot" ? (
-        <Field label={`Last ${WEEKDAYS[d.weekday]}`}>
-          <input type="date" value={d.validTo ?? ""} onChange={(e) => set({ ...d, validTo: e.target.value })} className={control} />
-        </Field>
-      ) : null}
-      <label className="flex min-h-11 cursor-pointer items-center gap-3 self-end sm:col-span-2">
-        <input type="checkbox" checked={d.compulsory} onChange={(e) => set({ ...d, compulsory: e.target.checked })} className="size-5 accent-[var(--link)]" />
-        <span className="type-small font-semibold">Everyone must attend</span>
-      </label>
+      </div>
+      <More summary="More details">
+        <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Field label="Title" className="sm:col-span-2">
+            <input value={d.title} placeholder={KIND_LABEL[d.kind]} onChange={(e) => set({ ...d, title: e.target.value })} maxLength={80} className={control} />
+          </Field>
+          <Field label="Place" className="sm:col-span-2">
+            <input value={d.place} onChange={(e) => set({ ...d, place: e.target.value })} maxLength={120} className={control} />
+          </Field>
+          <Field label="Online link" className="sm:col-span-2">
+            <input type="url" inputMode="url" value={d.onlineLink} onChange={(e) => set({ ...d, onlineLink: e.target.value })} placeholder="https://" className={control} />
+          </Field>
+          {mode === "slot" ? (
+            <Field label={`Last ${WEEKDAYS[d.weekday]}`}>
+              <input type="date" value={d.validTo ?? ""} onChange={(e) => set({ ...d, validTo: e.target.value })} className={control} />
+            </Field>
+          ) : null}
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 self-end sm:col-span-2">
+            <input type="checkbox" checked={d.compulsory} onChange={(e) => set({ ...d, compulsory: e.target.checked })} className="size-5 accent-[var(--link)]" />
+            <span className="type-small font-semibold">Everyone must attend</span>
+          </label>
+        </div>
+      </More>
     </div>
   );
 }
 
 function fail(): { ok: false; error: string } {
   return { ok: false, error: "Could not reach the server. Check your internet, then try again." };
+}
+
+function DetailLine({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+      <span className="type-caption font-semibold text-muted-foreground">{label}</span>
+      <span className="type-small [overflow-wrap:anywhere]">{children}</span>
+    </span>
+  );
+}
+
+/** The optional parts of a weekly slot, hidden until More details is opened. */
+function SlotDetails({ s, today }: { s: ClinicSlot; today: string }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      {s.title && s.title !== KIND_LABEL[s.kind] ? <DetailLine label="Name">{s.title}</DetailLine> : null}
+      {s.place ? <DetailLine label="Place">{s.place}</DetailLine> : null}
+      {s.onlineLink ? <DetailLine label="Online link">{s.onlineLink}</DetailLine> : null}
+      {!s.compulsory ? <DetailLine label="Who">Not for everyone</DetailLine> : null}
+      <DetailLine label="Repeats">{repeatLine(s, today)}</DetailLine>
+    </div>
+  );
 }
 
 export function WeeklyTimetable({ cohortId, slots, actions, canWrite, today }: { cohortId: string; slots: ClinicSlot[]; actions: TimetableActions; canWrite: boolean; today: string }) {
@@ -106,6 +150,23 @@ export function WeeklyTimetable({ cohortId, slots, actions, canWrite, today }: {
   const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
   const [from, setFrom] = React.useState(today);
   const [to, setTo] = React.useState(addDays(today, 27));
+  const [preview, setPreview] = React.useState<{ data: ClinicPreviewResult } | { error: string } | null>(null);
+  const rangeError = to < from ? "The end date is before the start date." : null;
+
+  // The preview uses the same generator as Apply, so the count it shows is the count Apply will make.
+  React.useEffect(() => {
+    if (!canWrite || !slots.length || !actions.preview || to < from) return;
+    let live = true;
+    const t = setTimeout(async () => {
+      const x = await actions.preview!({ cohortId, from, to }).catch(fail);
+      if (!live) return;
+      setPreview(x.ok ? { data: x.data } : { error: x.error });
+    }, 350);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [canWrite, slots.length, actions, cohortId, from, to]);
 
   async function saveSlot(e: React.FormEvent) {
     e.preventDefault();
@@ -146,14 +207,8 @@ export function WeeklyTimetable({ cohortId, slots, actions, canWrite, today }: {
                 {d.slots.map((s) => (
                   <RowItem key={s.id} className="py-2.5">
                     <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                      <span className="flex min-w-0 flex-col">
-                        <span className="type-body font-semibold [overflow-wrap:anywhere]">
-                          <span className="type-num">{timeRange(s.start, s.end)}</span>, {s.title}
-                        </span>
-                        <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">
-                          {[KIND_LABEL[s.kind], s.place, s.onlineLink ? "Online" : null, s.compulsory ? null : "Not for everyone"].filter(Boolean).join(", ")}
-                        </span>
-                        <span className="type-small font-semibold type-num">{repeatLine(s, today)}</span>
+                      <span className="type-body font-semibold [overflow-wrap:anywhere]">
+                        <span className="type-num">{timeRange(s.start, s.end)}</span>, {KIND_LABEL[s.kind]}
                       </span>
                       {canWrite ? (
                         <span className="flex flex-wrap gap-1">
@@ -180,6 +235,9 @@ export function WeeklyTimetable({ cohortId, slots, actions, canWrite, today }: {
                         </span>
                       ) : null}
                     </div>
+                    <More summary="More details">
+                      <SlotDetails s={s} today={today} />
+                    </More>
                   </RowItem>
                 ))}
               </Rows>
@@ -213,16 +271,40 @@ export function WeeklyTimetable({ cohortId, slots, actions, canWrite, today }: {
       ) : null}
 
       {canWrite && slots.length ? (
-        <form onSubmit={apply} className="flex min-w-0 flex-col gap-3 md:flex-row md:items-end">
-          <Field label="Make sessions from">
-            <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={control} />
-          </Field>
-          <Field label="To">
-            <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={control} />
-          </Field>
-          <button type="submit" disabled={busy} className={btn.primary}>
-            Make sessions
-          </button>
+        <form onSubmit={apply} className="flex min-w-0 flex-col gap-3">
+          <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-end">
+            <Field label="Make sessions from">
+              <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={control} />
+            </Field>
+            <Field label="To">
+              <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={control} />
+            </Field>
+            <button type="submit" disabled={busy} className={btn.primary}>
+              Make sessions
+            </button>
+          </div>
+          {rangeError ? (
+            <p role="alert" className="type-small text-status-alert-fg">
+              {rangeError}
+            </p>
+          ) : preview && "data" in preview ? (
+            <div role="status" className="flex min-w-0 flex-col gap-2">
+              <p className="type-small font-semibold">{previewText(preview.data)}</p>
+              {preview.data.conflicts.length ? (
+                <ul className="flex min-w-0 flex-col gap-1 border-l-2 border-status-warn pl-3">
+                  {preview.data.conflicts.map((c, i) => (
+                    <li key={i} className="type-small [overflow-wrap:anywhere]">
+                      {conflictLine(c)}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ) : preview && "error" in preview ? (
+            <p role="alert" className="type-small text-status-alert-fg">
+              {preview.error}
+            </p>
+          ) : null}
         </form>
       ) : null}
       {msg ? (
