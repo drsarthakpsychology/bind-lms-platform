@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Check, Circle, Clock, Eraser, Flag, LayoutGrid, 
 import { CELL_LABEL, WARN_MS, cellState, clock, clockWords, step, type CellState } from "@/lib/prep/exam";
 import type { MockResultView } from "@/lib/prep/results";
 import { cn } from "@/lib/utils";
-import { resumeMock, saveMockProgress, startMock, submitMock, type MockPaperView } from "../actions";
+import { abandonMock, resumeMock, saveMockProgress, startMock, submitMock, type MockPaperView } from "../actions";
 import { KEYS_MOCK, KeysHint, Options, QuestionBody, useShortcuts } from "../question";
 import { btnInk, btnPlain, btnPrimary, card } from "../ui";
 import { MockResult } from "./result";
@@ -311,7 +311,7 @@ export function MockExam({ specId, title, intro, rules }: { specId: string; titl
             <button type="button" className={cn(btnPrimary, "w-full text-base")} onClick={() => void resumePaper()}>
               Resume <ArrowRight className="size-4" aria-hidden />
             </button>
-            <button type="button" className={cn(btnPlain, "w-full text-base")} onClick={() => { setResume(null); void begin(); }}>
+            <button type="button" className={cn(btnPlain, "w-full text-base")} onClick={() => { if (resume.attemptId) void abandonMock(resume.attemptId); setResume(null); void begin(); }}>
               Start a new mock
             </button>
           </div>

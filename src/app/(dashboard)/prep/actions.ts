@@ -17,7 +17,7 @@ import { resultView, type MockResultView } from "@/lib/prep/results";
 import { sampleMock, type Paper } from "@/lib/prep/sampling";
 import { cleanChoice, scoreMock } from "@/lib/prep/scoring";
 import { selfScore } from "@/lib/prep/interview";
-import { completeInterview, finishAttempt, liveMockHolds, loadAttempt, loadProfile, loadSeenRows, loadUnfinishedMock, recordPrep, saveInterview, saveInterviewProgress, saveMockProgress as persistMockProgress, standingFor, startAttempt, type InterviewItem } from "@/lib/prep/server";
+import { abandonMockAttempt, completeInterview, finishAttempt, liveMockHolds, loadAttempt, loadProfile, loadSeenRows, loadUnfinishedMock, recordPrep, saveInterview, saveInterviewProgress, saveMockProgress as persistMockProgress, standingFor, startAttempt, type InterviewItem } from "@/lib/prep/server";
 import { loadAnswers, saveAnswer, saveAnswers, setSaved } from "@/lib/prep/answers";
 import { prepHistory } from "@/lib/prep/history";
 import { MOCK_GRACE_MS } from "@/lib/prep/grace";
@@ -250,6 +250,14 @@ export async function resumeMock(specId: string): Promise<MockPaperView | null> 
     answers: r.answers,
     marked: r.marked,
   };
+}
+
+/** The student starts a new mock: abandon the in-progress attempt so it stops holding its questions. */
+export async function abandonMock(attemptId: string): Promise<void> {
+  if (!attemptId) return;
+  const me = await who();
+  if (!me?.learner) return;
+  await abandonMockAttempt(me.id, attemptId);
 }
 
 /* -------------------------------------------------------- interview */

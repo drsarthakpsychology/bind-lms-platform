@@ -404,6 +404,13 @@ export async function saveMockProgress(userId: string, attemptId: string, answer
   return safe(db.from("prep_mock_attempts").update({ answers, marked, updated_at: now.toISOString() }).eq("id", attemptId).eq("user_id", userId).is("submitted_at", null));
 }
 
+/** Abandon an in-progress mock (the student starts a new one): mark it submitted with no result, so it is no longer resumable and its questions are released. */
+export async function abandonMockAttempt(userId: string, attemptId: string, now = new Date()): Promise<boolean> {
+  const db = admin();
+  if (!db || !userId || !attemptId) return false;
+  return safe(db.from("prep_mock_attempts").update({ submitted_at: now.toISOString() }).eq("id", attemptId).eq("user_id", userId).is("submitted_at", null));
+}
+
 /* -------------------------------------------------------- interviews */
 
 export type InterviewItem = { id: string; answer: string; covered: string[]; flags: string[]; pct: number; feedback?: string | null };
