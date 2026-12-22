@@ -69,7 +69,7 @@ export function StudentClinic({ d, cohorts }: { d: ClinicStudentDetail; cohorts?
               items={[
                 { label: "Batch", value: r.batch ? BATCH_LABEL[r.batch] : "None" },
                 { label: "Leaves", value: `${leaves(r.leave.left)} left of ${r.leave.allowance}${r.leave.pending ? `, ${r.leave.pending} waiting` : ""}` },
-                { label: "Cases", value: `${r.cases.done} of ${r.cases.total}${added ? `, ${cases(added)} added` : ""}` },
+                { label: "Cases", value: r.opd === false ? "Not doing OPD" : `${r.cases.done} of ${r.cases.total}${added ? `, ${cases(added)} added` : ""}` },
                 { label: "OPD visits", value: `${r.visits.done} of ${r.visits.planned}${r.visits.due ? `, ${r.visits.due} count due` : ""}${r.visits.missed ? `, ${r.visits.missed} missed (counted as leave)` : ""}` },
               ]}
             />

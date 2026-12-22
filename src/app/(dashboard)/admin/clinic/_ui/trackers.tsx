@@ -11,6 +11,7 @@ import { byName } from "@/lib/admin/find";
 import type { ClinicTrackerRow, ClinicTrackers } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { Empty, Figures, Meter, Status, btn, table } from "../../_v2/kit";
+import { NotDoingOpd, type AddToOpd } from "./not-doing-opd";
 import { LOW_ATTENDANCE, TRACKER_CHIPS, cohortTotals, trackerCsv, trackerDraft } from "./tracker-logic";
 
 /**
@@ -28,6 +29,7 @@ export function Trackers({
   find: findFirst,
   remind,
   notify,
+  addToOpd,
 }: {
   data: ClinicTrackers;
   /** The search and chip the address held (`?show=logs` opens on the students with case counts due). */
@@ -36,13 +38,18 @@ export function Trackers({
   remind?: React.ReactNode;
   /** The existing notification sender; with it, the students under a chip can be messaged. */
   notify?: RemindNotify;
+  /** Puts students on the OPD list (Super Admin only; absent: no button). */
+  addToOpd?: AddToOpd;
 }) {
   const sorted = React.useMemo(() => [...data.rows].sort(byName), [data.rows]);
   const find = useListFind({ items: sorted, person, chips: TRACKER_CHIPS, defaultChip: "all", initial: findFirst });
   const [messaging, setMessaging] = React.useState(false);
   if (!data.rows.length) return <Empty>No students in this cohort yet.</Empty>;
   const t = cohortTotals(data.rows);
-  const rows = find.rows;
+  // Everyone else keeps their place; those not doing OPD wait in one quiet group below (under a chip or a search they show in the list).
+  const plain = find.chip === "all" && !find.query.trim();
+  const rows = plain ? find.rows.filter((r) => r.opd !== false) : find.rows;
+  const notOpd = plain ? data.rows.filter((r) => r.opd === false).sort(byName) : [];
   const draft = trackerDraft(find.chip);
 
   const download = () => {
@@ -106,7 +113,7 @@ export function Trackers({
                       </StudentLink>
                       {r.roll ? <span className="ml-2 text-muted-foreground">{r.roll}</span> : null}
                       <span className="block text-muted-foreground lg:hidden type-num">
-                        {r.cases.done} of {r.cases.total} cases
+                        {r.opd === false ? "Not doing OPD" : `${r.cases.done} of ${r.cases.total} cases`}
                       </span>
                     </td>
                     <td className={cn(table.td, "hidden md:table-cell")}>{r.batch ? BATCH_LABEL[r.batch] : "None"}</td>
@@ -122,12 +129,10 @@ export function Trackers({
                       {r.leave.left} of {r.leave.allowance}
                     </td>
                     <td className={cn(table.td, "hidden lg:table-cell")}>
-                      <Meter pct={r.cases.total ? (r.cases.done / r.cases.total) * 100 : 0} label={`${r.cases.done} of ${r.cases.total}`} className="min-w-28" />
+                      {r.opd === false ? <span className="text-muted-foreground">Not doing OPD</span> : <Meter pct={r.cases.total ? (r.cases.done / r.cases.total) * 100 : 0} label={`${r.cases.done} of ${r.cases.total}`} className="min-w-28" />}
                     </td>
                     <td className={cn(table.td, "text-right")}>
-                      <span className="type-num whitespace-nowrap">
-                        {r.visits.done} of {r.visits.planned}
-                      </span>
+                      <span className="type-num whitespace-nowrap">{r.opd === false && !r.visits.planned ? "" : `${r.visits.done} of ${r.visits.planned}`}</span>
                       {flag ? <Status tone={r.visits.missed ? "alert" : "warn"} className="justify-end">{flag}</Status> : null}
                     </td>
                   </tr>
@@ -144,6 +149,7 @@ export function Trackers({
           </Empty>
         )}
       </section>
+      <NotDoingOpd cohortId={data.cohortId} people={notOpd.map((r) => ({ userId: r.userId, name: r.name, roll: r.roll, detail: r.attendance.percent === null ? null : `${r.attendance.percent}% attendance` }))} add={addToOpd} />
       {draft && notify ? <RemindSheet open={messaging} onOpenChange={setMessaging} who={draft.who} audience={rows.map((r) => ({ id: r.userId, name: r.name, detail: r.roll }))} defaultTitle={draft.title} defaultText={draft.text} notify={notify} /> : null}
     </div>
   );

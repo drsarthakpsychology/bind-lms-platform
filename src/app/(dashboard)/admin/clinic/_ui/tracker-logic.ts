@@ -11,11 +11,12 @@ import { csvCell } from "@/lib/insights/learning";
  */
 
 export function cohortTotals(rows: ClinicTrackerRow[]) {
+  // Students who do not do OPD are left out of the case numbers.
   const sum = (f: (r: ClinicTrackerRow) => number) => rows.reduce((n, r) => n + f(r), 0);
   return {
     attendance: cohortAverage(rows.map((r) => r.attendance)),
-    casesDone: sum((r) => r.cases.done),
-    casesTotal: sum((r) => r.cases.total),
+    casesDone: sum((r) => (r.opd === false ? 0 : r.cases.done)),
+    casesTotal: sum((r) => (r.opd === false ? 0 : r.cases.total)),
     logsDue: sum((r) => r.visits.due),
     noLeaves: rows.filter((r) => r.leave.left <= 0).length,
   };
@@ -37,7 +38,7 @@ export function trackerCsv(rows: readonly ClinicTrackerRow[]): string {
   const lines = [head.join(",")];
   for (const r of rows) {
     lines.push(
-      [r.name ?? "", r.roll ?? "", r.batch ? BATCH_LABEL[r.batch] : "", r.attendance.percent ?? "", r.attendance.absent, r.leave.left, r.leave.allowance, r.cases.done, r.cases.total, r.visits.done, r.visits.planned, r.visits.due, r.visits.missed]
+      [r.name ?? "", r.roll ?? "", r.batch ? BATCH_LABEL[r.batch] : "", r.attendance.percent ?? "", r.attendance.absent, r.leave.left, r.leave.allowance, r.opd === false ? "Not doing OPD" : r.cases.done, r.opd === false ? "" : r.cases.total, r.visits.done, r.visits.planned, r.visits.due, r.visits.missed]
         .map((v) => (typeof v === "number" ? String(v) : csvCell(v)))
         .join(","),
     );
@@ -77,7 +78,7 @@ export function studentClinicCsv(d: ClinicStudentDetail): string {
     line(["Came to", r.attendance.countedPresent, "of", r.attendance.counted]),
     line(["Absent", r.attendance.absent]),
     line(["Leaves left", r.leave.left, "of", r.leave.allowance]),
-    line(["Cases done", r.cases.done, "of", r.cases.total]),
+    r.opd === false ? line(["Cases done", "Not doing OPD"]) : line(["Cases done", r.cases.done, "of", r.cases.total]),
     line(["OPD visits done", r.visits.done, "of", r.visits.planned]),
     line(["Case counts due", r.visits.due]),
     "",

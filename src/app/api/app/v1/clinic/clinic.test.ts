@@ -14,7 +14,7 @@ vi.mock("@/lib/rate-limit-fast", async () => (await import("@/lib/app-api/test-g
 vi.mock("@/lib/app-api/push", () => ({ queuePush: () => undefined }));
 
 import { clearDeviceCache } from "@/lib/app-api/devices";
-import { parseQr } from "@/lib/clinic/qr";
+import { parseQr, showCode as codeNow } from "@/lib/clinic/qr";
 import { GET as today } from "./today/route";
 import { GET as week } from "./week/route";
 import { POST as scan } from "./scan/route";
@@ -155,7 +155,7 @@ describe("clinic: student schedule", () => {
     expect(r.data.cohortId).toBe(COHORT);
     expect(r.data.note).toBe("Bring your case sheets");
     expect(r.data.sessions.map((s: { id: string }) => s.id)).toEqual([OPD, CLASS]);
-    expect(r.data.sessions[0]).toMatchObject({ assigned: true, required: true, open: true, batch: "morning" });
+    expect(r.data.sessions[0]).toMatchObject({ assigned: true, required: true, open: false, batch: "morning" });
     expect(r.data.opd).toMatchObject({ batch: "morning", start: "08:00", end: "10:00", sessionId: OPD, assignmentId: ASSIGN_TODAY });
     expect(r.data.leavesLeft).toBe(0);
   });
@@ -192,12 +192,13 @@ describe("clinic: student schedule", () => {
 
 describe("clinic: QR attendance", () => {
   it("a View Admin cannot open the code first; the owner can, then both see it", async () => {
-    expect((await get(showCode, `/clinic/admin/sessions/${OPD}/code`, T.view, { id: OPD })).status).toBe(403);
-    const r = await get(showCode, `/clinic/admin/sessions/${OPD}/code`, T.admin, { id: OPD });
+    at(Date.parse("2026-11-16T05:15:00Z")); // 10:45, the class is open
+    expect((await get(showCode, `/clinic/admin/sessions/${CLASS}/code`, T.view, { id: CLASS })).status).toBe(403);
+    const r = await get(showCode, `/clinic/admin/sessions/${CLASS}/code`, T.admin, { id: CLASS });
     expect(r.status).toBe(200);
     expect(r.data.code).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
     expect(G.db.tables.clinic_session_secrets).toHaveLength(1);
-    const v = await get(showCode, `/clinic/admin/sessions/${OPD}/code`, T.view, { id: OPD });
+    const v = await get(showCode, `/clinic/admin/sessions/${CLASS}/code`, T.view, { id: CLASS });
     expect(v.data.qr).toBe(r.data.qr);
   });
 
@@ -255,8 +256,10 @@ describe("clinic: QR attendance", () => {
 
   it("OPD is never scanned: the admin marks it", async () => {
     at(Date.parse("2026-11-16T03:30:00Z")); // 09:00, the OPD morning is open
-    const code = await get(showCode, `/clinic/admin/sessions/${OPD}/code`, T.admin, { id: OPD });
-    const r = await send(scan, "/clinic/scan", T.student, { token: code.data.qr });
+    // No code is given for OPD, not even to the owner; a code from before is refused too.
+    expect((await get(showCode, `/clinic/admin/sessions/${OPD}/code`, T.admin, { id: OPD })).status).toBe(409);
+    G.db.tables.clinic_session_secrets!.push({ session_id: OPD, secret: "a".repeat(64), opened_by: ADMIN_ID });
+    const r = await send(scan, "/clinic/scan", T.student, { token: codeNow("a".repeat(64), OPD, Date.now()).qr });
     expect(r.status).toBe(403);
     expect(r.error!.details!.reason).toBe("opd_manual");
   });

@@ -58,7 +58,9 @@ import {
   reconcileMissed,
   requireCohort,
   todayOf,
+  opdTaking,
   trackerRow,
+  withoutOpd,
   type Bundle,
   type Db,
   type Person,
@@ -70,6 +72,7 @@ import { refuseInRoundMode, teamsActive, teamsAfterBatchChange } from "./teams";
 import { markOpdDirty, refuseInEngineMode } from "./engine/guard";
 import { rangeView, readRanges, shown as shownRange } from "./engine/away-ranges";
 import { addDays, dateRange, daysBetween, hhmm, instant, isDate, localTime, mondayOf, weekday } from "./time";
+import { isOpdKind } from "./scannable";
 import { batchOfKind, bySchedule, expandTimetable, timetableConflicts, toSession, toSlot } from "./timetable";
 import { lastSessionOf } from "./next-session";
 import { ENDED_CODE_MESSAGE, PRESS_START_MESSAGE, scanGate, trackingOf } from "./tracking";
@@ -603,6 +606,7 @@ export async function showSessionCode(db: Db, sessionId: string, actor: string, 
   if (!row) throw new ApiFail("not_found");
   const s = toSession(row);
   if (s.status === "cancelled") throw new ApiFail("conflict", "This session was cancelled.");
+  if (isOpdKind(row.kind)) throw new ApiFail("conflict", "OPD has no code. The admin marks who came.");
   const tracking = trackingOf(row);
   const gate = scanGate(s, tracking, now).state;
   if (tracking.ready && gate === "not_started") throw new ApiFail("conflict", PRESS_START_MESSAGE, { reason: "not_started" });
@@ -671,6 +675,7 @@ export function liveRows(b: Bundle, row: SessionRow, people: readonly Person[], 
       ...onTimeOf(att),
       ...(att?.mode === "online" && att.in_at ? { online: true } : {}),
       ...(held.has(p.userId) && !att?.in_at && st.status !== "on_leave" ? { onlineHeld: true } : {}),
+      ...(batch && att && !att.in_at ? { markedAbsent: true } : {}),
     });
   }
   const order = (r: ClinicAttendanceRow) => (r.inAt ? 1 : r.status === "on_leave" ? 2 : 0);
@@ -1289,7 +1294,8 @@ export async function trackers(db: Db, cohort: string | null | undefined, now: n
   const b = await loadBundle(db, cohortId, undefined, { now });
   const people = await cohortStudents(db, cohortId);
   await reconcileMissed(db, b, people.map((p) => p.userId), today);
-  return { v: 1, cohortId, rows: people.map((p) => trackerRow(b, p, today, now)) };
+  const taking = await opdTaking(db, cohortId);
+  return { v: 1, cohortId, rows: people.map((p) => withoutOpd(trackerRow(b, p, today, now), taking)) };
 }
 
 export async function studentDetail(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<ClinicStudentDetail> {
@@ -1306,7 +1312,7 @@ export async function studentDetail(db: Db, userId: string, cohort: string | nul
   return {
     v: 1,
     cohortId,
-    row: trackerRow(b, p, today, now),
+    row: withoutOpd(trackerRow(b, p, today, now), await opdTaking(db, cohortId)),
     sessions,
     leave: b.leaves.map((l) => toLeaveRequest(l, map)),
     visits: myVisits(b, userId, today),

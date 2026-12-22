@@ -6,6 +6,8 @@ import { loadLiveAttendance, markAttendance } from "../../../../_clinic/bridge";
 import { bulkMark, checkOutAll, giveFullAttendance, loadAttendanceCsv, markAllOnTime, setTracking } from "../../../../_clinic/tracking-bridge";
 import { AdminPage, btn } from "../../../_v2/kit";
 import { sendNotificationAction } from "../../../emails/notify-actions";
+import { isOpdKind } from "@/lib/clinic/scannable";
+import { OpdAttendance } from "../../_ui/opd-attendance";
 import { LiveAttendance } from "../../_ui/live-attendance";
 import { clinicAdmin } from "../../_ui/page-bits";
 
@@ -30,14 +32,16 @@ export default async function SessionAttendancePage({ params, searchParams }: { 
       lead={s ? `${dayLong(s.date)}, ${timeRange(s.start, s.end)}${s.place ? `, ${s.place}` : ""}` : undefined}
       actions={
         // Once tracking is ready, Show code sits with Start tracking below.
-        s && s.status !== "cancelled" && s.kind !== "opd_morning" && s.kind !== "opd_evening" && res.ok && res.data.open && !res.data.tracking?.ready ? (
+        s && s.status !== "cancelled" && !isOpdKind(s.kind) && res.ok && res.data.open && !res.data.tracking?.ready ? (
           <Link href={`/admin/clinic/session/${id}/code${q}`} className={btn.primary}>
             <QrCode aria-hidden /> Show code
           </Link>
         ) : null
       }
     >
-      {res.ok ? <LiveAttendance first={res} sessionId={id} load={loadLiveAttendance} mark={markAttendance} canWrite={canWrite} tools={{ track: setTracking, bulk: bulkMark, onTimeAll: markAllOnTime, csv: loadAttendanceCsv, checkOutAll, full: giveFullAttendance }} codeHref={`/admin/clinic/session/${id}/code${q}`} find={find} notify={canWrite ? sendNotificationAction : undefined} /> : <ClinicLoadError res={res} what="this session" href={`/admin/clinic/session/${id}${q}`} />}
+      {res.ok && isOpdKind(res.data.session.kind) ? (
+        <OpdAttendance first={res.data} sessionId={id} canWrite={canWrite} bulk={bulkMark} csv={loadAttendanceCsv} />
+      ) : res.ok ? <LiveAttendance first={res} sessionId={id} load={loadLiveAttendance} mark={markAttendance} canWrite={canWrite} tools={{ track: setTracking, bulk: bulkMark, onTimeAll: markAllOnTime, csv: loadAttendanceCsv, checkOutAll, full: giveFullAttendance }} codeHref={`/admin/clinic/session/${id}/code${q}`} find={find} notify={canWrite ? sendNotificationAction : undefined} /> : <ClinicLoadError res={res} what="this session" href={`/admin/clinic/session/${id}${q}`} />}
     </AdminPage>
   );
 }

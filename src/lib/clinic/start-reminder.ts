@@ -28,13 +28,14 @@ export const START_BANNER_LINE = "Session started. Attendance is not being track
 export const sessionPath = (id: string) => `/admin/clinic/session/${encodeURIComponent(id)}`;
 
 /** The columns this reads from a session row, or from the tracking an admin answer carries. */
-type Timed = { date: string; start: string; end: string; status: "scheduled" | "cancelled" };
+type Timed = { /** OPD is marked by the admin, so nothing is ever tracked for it. */ kind?: string; date: string; start: string; end: string; status: "scheduled" | "cancelled" };
 
 /**
  * The session has begun by the clock, has not ended, is not cancelled, and
  * nobody has pressed Start (`ready`: the database step ran; `startedAt`: the press).
  */
 export function notTrackedByClock(s: Timed, tracking: { ready: boolean; startedAt: string | null }, now: number): boolean {
+  if (s.kind === "opd_morning" || s.kind === "opd_evening") return false;
   if (s.status === "cancelled" || !tracking.ready || tracking.startedAt) return false;
   return now >= instant(s.date, s.start) && now < instant(s.date, s.end);
 }

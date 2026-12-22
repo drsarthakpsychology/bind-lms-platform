@@ -11,6 +11,8 @@ import { FieldCard, Label, pebbleShape, ProgressLine, Row, Screen, Skeleton, Sto
 import { Enter, Press, ProgressRing, RollingNumber } from "@/motion";
 import { TabTop } from "@/nav/top";
 import { space, useTheme } from "@/theme";
+import { useClinicToday } from "@/clinic/api";
+import { offerScan } from "@/clinic/logic";
 import { MyOpdTeamRow } from "@/clinic/screens/schedule-part";
 import { Avatar, Group, Tile } from "./parts";
 
@@ -123,12 +125,14 @@ const CLINIC = [
   { id: "me-attendance", label: "Attendance", say: "My attendance", icon: CalendarCheck, href: "/clinic/attendance" },
 ] as const;
 
-/** Five pebbles in one row: the clinic, one tap away. */
+/** Pebbles in one row: the clinic, one tap away. Scan only on a day with a class to scan (OPD is marked by the admin). */
 function ClinicPebbles() {
   const c = useTheme();
+  const scan = offerScan(useClinicToday().data?.sessions);
+  const items = CLINIC.filter((it) => it.id !== "me-scan" || scan);
   return (
     <View style={{ flexDirection: "row" }}>
-      {CLINIC.map((it, i) => (
+      {items.map((it, i) => (
         <Press key={it.id} testID={it.id} accessibilityRole="button" accessibilityLabel={it.say} onPress={() => go(it.href)} scale={0.9} squish style={{ flex: 1 }} innerStyle={{ alignItems: "center", gap: 6, paddingVertical: 2 }}>
           <View style={[{ width: 54, height: 54, alignItems: "center", justifyContent: "center", backgroundColor: c.card }, pebbleShape(i)]}>
             <it.icon size={21} color={c.ink} strokeWidth={1.9} />

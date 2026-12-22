@@ -525,7 +525,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
         .map((p) => {
           const my = myOf(s, x, p.id);
           const scan = s.scans[sk(x.id, p.id)];
-          return { userId: p.id, name: p.name, roll: p.roll, status: my.status, inAt: my.inAt, outAt: my.outAt, late: my.late, minutes: my.minutes, manual: !!scan?.manual, note: scan?.note ?? null, earlyLeaveAt: my.earlyLeaveAt, mark: my.mark, missedOpd: my.missedOpd, onTime: !!scan?.onTime, onTimeBy: scan?.onTime ? "Admin" : null, onTimeAt: scan?.onTime?.at ?? null, ...(my.online ? { online: true } : {}), ...(my.onlineHeld ? { onlineHeld: true } : {}) };
+          return { userId: p.id, name: p.name, roll: p.roll, status: my.status, inAt: my.inAt, outAt: my.outAt, late: my.late, minutes: my.minutes, manual: !!scan?.manual, note: scan?.note ?? null, earlyLeaveAt: my.earlyLeaveAt, mark: my.mark, missedOpd: my.missedOpd, onTime: !!scan?.onTime, onTimeBy: scan?.onTime ? "Admin" : null, onTimeAt: scan?.onTime?.at ?? null, ...(my.online ? { online: true } : {}), ...(my.onlineHeld ? { onlineHeld: true } : {}), ...(isOpd(x.kind) && scan && !scan.inAt ? { markedAbsent: true } : {}) };
         })
         .sort((a, b) => a.name.localeCompare(b.name)),
       counts: liveCounts(s, x),
@@ -537,6 +537,8 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       })(),
     });
     const trackingOf = (x: Sess): W.ClinicTracking => {
+      // OPD is marked by the admin: nothing to start.
+      if (isOpd(x.kind)) return { ready: true, state: x.cancelled ? "cancelled" : "closed", startedAt: null, stoppedAt: null, line: x.cancelled ? "Cancelled" : "Marked by the admin", onTimeUntil: null, canStart: false, endedAt: null, canEnd: false, canReopen: false };
       const t = s.tracking?.[x.id];
       const state: W.ClinicTrackingState = x.cancelled ? "cancelled" : x.date < today ? "closed" : !t ? "not_started" : t.endedAt ? "ended" : t.stoppedAt ? "stopped" : "tracking";
       const clock = (v: string) => new Date(Date.parse(v) + 5.5 * 3600_000).toISOString().slice(11, 16);
@@ -555,6 +557,11 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
             delete s.scans[key];
             changed++;
           }
+        } else if (action === "present" || action === "absent") {
+          // OPD only, as the server: present fills the planned times on time; absent keeps an empty mark.
+          if (!isOpd(x.kind) || (action === "present" ? !!cur?.inAt && !!cur.outAt : !!cur && !cur.inAt)) continue;
+          s.scans[key] = action === "present" ? { inAt: cur?.inAt ?? iso(x.date, x.start), outAt: iso(x.date, x.end), manual: true, note: null, onTime: { by: "admin", at: nowIso() } } : { inAt: null, outAt: null, manual: true, note: "Marked absent by the admin", onTime: null };
+          changed++;
         } else if (action === "in") {
           const t = at ?? (x.date === today ? nowIso() : iso(x.date, x.start));
           if (cur?.inAt && !at) {

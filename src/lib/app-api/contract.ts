@@ -1818,6 +1818,8 @@ export type ClinicAttendanceRow = {
   online?: boolean;
   /** Online present waiting for this class to end. */
   onlineHeld?: boolean;
+  /** OPD: the admin marked them absent (no mark at all is "not marked yet"). */
+  markedAbsent?: boolean;
 };
 /** GET /clinic/admin/sessions/:id/attendance */
 export type ClinicLiveAttendance = {
@@ -1915,6 +1917,8 @@ export type ClinicTrackerRow = {
   leave: ClinicLeaveBalance;
   cases: ClinicQuota;
   visits: { planned: number; done: number; absent: number; missed: number; due: number };
+  /** False: not on the OPD list, so no cases are asked of them (left out of the case totals). Absent: does OPD. */
+  opd?: boolean;
 };
 /** GET /clinic/admin/trackers?cohort= */
 export type ClinicTrackers = { v: 1; cohortId: string; rows: ClinicTrackerRow[] };
@@ -1970,7 +1974,8 @@ export type ClinicTrackingBody = { action: "start" | "stop" | "resume" | "end" |
  * on_time / late_rule: change only how IN counts. clear: remove the marks. clear_out: remove only a check-out added by hand.
  */
 /** In or out with no `at` never replaces a time already there. clear_out with `note` (even empty) also sets the note back to it. */
-export type ClinicBulkMarkBody = { userIds: string[]; action: "in" | "out" | "clear" | "clear_out" | "on_time" | "late_rule"; at?: string; note?: string; onTime?: boolean };
+/** present / absent: OPD only (marked by the admin, never scanned). Present fills the planned times, on time; absent keeps a row that says who marked it. clear takes either back. */
+export type ClinicBulkMarkBody = { userIds: string[]; action: "in" | "out" | "clear" | "clear_out" | "on_time" | "late_rule" | "present" | "absent"; at?: string; note?: string; onTime?: boolean };
 /** POST /clinic/admin/sessions/:id/attendance/on-time: everyone who checked in, or everyone expected, present and on time. */
 export type ClinicOnTimeAllBody = { scope: "checked_in" | "expected"; note?: string };
 /** `onTimeSaved` (give full attendance only): false before the database step, when the times were filled but "on time" could not be saved yet. */
@@ -2040,6 +2045,8 @@ export type ClinicTeamsView = {
   students: ClinicTeamStudent[];
   /** Per time of day: students not in a team yet, and the leads suggested for them. */
   waiting: { batch: ClinicBatch; count: number; suggestedLeads: number; leadsNeeded: number; hasTeams: boolean }[];
+  /** Students not on the OPD list: not in `students` or `waiting` (absent from older servers). */
+  notDoing?: { userId: string; name: string | null; roll: string | null }[];
 };
 /** POST /clinic/admin/opd/teams: make teams from the students of one time of day not in a team yet. */
 export type ClinicBuildTeamsBody = { cohortId: string; batch: ClinicBatch; leadIds: string[] };

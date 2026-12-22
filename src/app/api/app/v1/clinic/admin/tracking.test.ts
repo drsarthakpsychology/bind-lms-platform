@@ -32,6 +32,8 @@ import { GET as codeRoute } from "./sessions/[id]/code/route";
 import { GET as listRoute } from "./attendance/sessions/route";
 import { GET as rangeCsvRoute } from "./attendance/csv/route";
 import { GET as overviewRoute } from "./overview/route";
+import { GET as trackersRoute } from "./trackers/route";
+import { GET as teamsRoute } from "./opd/teams/route";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
 const PEER = "44444444-4444-4444-8444-444444444444";
@@ -711,5 +713,75 @@ describe("students are told when check-in stops or the session ends (round 15)",
     for (const t of [T.peer, T.student]) expect((await mine(t)).checkIn!.line).not.toMatch(/[–—]/);
     // A session before the database step never has it.
     expect(((await get(todayRoute, "/clinic/today", T.peer)).data.sessions.find((x: { id: string }) => x.id === OLD) as { checkIn?: unknown }).checkIn).toBeUndefined();
+  });
+});
+
+describe("OPD: marked by the admin, never scanned (23 Dec 2026)", () => {
+  const OPD = "5e5e5e5e-0000-4000-8000-000000000009";
+  const bulk = (userIds: string[], action: string, t = T.admin) => post(bulkRoute, `/clinic/admin/sessions/${OPD}/attendance/bulk`, t, { userIds, action }, OPD);
+  const rows = () => G.db.tables.clinic_attendance!.filter((a) => a.session_id === OPD);
+  beforeEach(() => {
+    G.db.tables.clinic_sessions!.push(session(OPD, "2026-11-16", "OPD Morning", { ...TRACK, kind: "opd_morning", compulsory: false }));
+    G.db.tables.clinic_attendance_removed = [];
+    G.db.tables.clinic_opd_assignments = [STUDENT_ID, PEER].map((u, i) => ({ id: `0a0a0a0a-0000-4000-8000-00000000000${i}`, cohort_id: COHORT, user_id: u, date: "2026-11-16", batch: "morning", state: "published", source: "new" }));
+  });
+
+  it("the list is there without Start; Start and the code are refused; the student is never told it is open", async () => {
+    const l = await live(OPD);
+    expect(l.data.rows.map((r: { userId: string }) => r.userId).sort()).toEqual([STUDENT_ID, PEER].sort());
+    expect(l.data.tracking).toMatchObject({ canStart: false, line: "Marked by the admin" });
+    expect((await track("start", T.admin, OPD)).status).toBe(409);
+    expect((await get(codeRoute, `/clinic/admin/sessions/${OPD}/code`, T.admin, OPD)).status).toBe(409);
+    const t = await get(todayRoute, "/clinic/today", T.student);
+    expect(t.data.sessions.find((s: { id: string }) => s.id === OPD).open).toBe(false);
+  });
+
+  it("Everyone came in one press: present for the planned time, on time, nobody late; only assigned students", async () => {
+    at(ist("09:30"));
+    const r = await bulk([STUDENT_ID, PEER, THIRD], "present");
+    expect(r.data).toMatchObject({ changed: 2, skipped: 1 });
+    expect(row({ data: r.data.live }, PEER)).toMatchObject({ status: "present", late: false, manual: true });
+    expect(rows()).toHaveLength(2);
+    expect(rows().every((a) => a.marked_by === ADMIN_ID)).toBe(true);
+    expect((await bulk([STUDENT_ID], "present", T.view)).status).toBe(403);
+  });
+
+  it("changing Present to Absent keeps the old mark in the history; Undo and Clear work", async () => {
+    await bulk([STUDENT_ID], "present");
+    const a = await bulk([STUDENT_ID], "absent");
+    expect(row({ data: a.data.live }, STUDENT_ID)).toMatchObject({ inAt: null, markedAbsent: true });
+    expect(G.db.tables.clinic_attendance_removed).toHaveLength(1);
+    expect(G.db.tables.clinic_attendance_removed![0]).toMatchObject({ user_id: STUDENT_ID, marked_by: ADMIN_ID, why: "OPD: changed to absent" });
+    // Undo puts Present back, without the absent note.
+    const back = await bulk([STUDENT_ID], "present");
+    expect(row({ data: back.data.live }, STUDENT_ID)).toMatchObject({ status: "present", note: null });
+    const none = await bulk([STUDENT_ID], "clear");
+    expect(row({ data: none.data.live }, STUDENT_ID)).toMatchObject({ inAt: null });
+    expect(row({ data: none.data.live }, STUDENT_ID).markedAbsent).toBeUndefined();
+    expect(G.db.tables.clinic_attendance_removed).toHaveLength(2);
+  });
+
+  it("not before its day, and Present or Absent never on a class", async () => {
+    at(NOW - 24 * 3600_000);
+    expect((await bulk([STUDENT_ID], "present")).status).toBe(409);
+    at(NOW);
+    expect((await post(bulkRoute, `/clinic/admin/sessions/${CLASS}/attendance/bulk`, T.admin, { userIds: [STUDENT_ID], action: "present" }, CLASS)).status).toBe(400);
+  });
+
+  it("students off the OPD list: no cases asked, and never waiting for a team", async () => {
+    G.db.tables.clinic_opd_students = [STUDENT_ID, PEER, THIRD].map((u) => ({ cohort_id: COHORT, user_id: u, on_list: u !== THIRD, status: "active", shift: "morning" }));
+    G.db.tables.clinic_opd_prefs = [STUDENT_ID, PEER, THIRD].map((u) => ({ user_id: u, cohort_id: COHORT, batch: "morning" }));
+    G.db.tables.clinic_case_quotas = [STUDENT_ID, PEER, THIRD].map((u) => ({ user_id: u, cohort_id: COHORT, base: 8 }));
+    G.db.tables.clinic_teams = [];
+    G.db.tables.clinic_team_members = [];
+    G.db.tables.clinic_day_requests = [];
+    const tr = (await get(trackersRoute, `/clinic/admin/trackers?cohort=${COHORT}`, T.admin)).data.rows as { userId: string; opd?: boolean; cases: { total: number } }[];
+    expect(tr.find((r) => r.userId === THIRD)).toMatchObject({ opd: false, cases: { total: 0 } });
+    expect(tr.find((r) => r.userId === PEER)!.opd).toBeUndefined();
+    expect(tr.find((r) => r.userId === PEER)!.cases.total).toBe(8);
+    const v = (await get(teamsRoute, `/clinic/admin/opd/teams?cohort=${COHORT}`, T.admin)).data as { students: { userId: string }[]; notDoing: { userId: string }[]; waiting: { batch: string; count: number }[] };
+    expect(v.students.map((s) => s.userId)).not.toContain(THIRD);
+    expect(v.notDoing.map((s) => s.userId)).toEqual([THIRD]);
+    expect(v.waiting.find((w) => w.batch === "morning")!.count).toBe(2);
   });
 });

@@ -8,7 +8,7 @@ import { Enter, Press } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { useClinicToday } from "./api";
 import type { ClinicToday } from "./contract";
-import { opdLine, todayIST } from "./logic";
+import { isOpdKind, opdLine, todayIST } from "./logic";
 import { PLAN_WORDS } from "./plan";
 import { openLink } from "./parts";
 import { SessionLine2, StoneList } from "./ui";
@@ -42,7 +42,8 @@ export function HeadLink({ label, onPress, testID }: { label: string; onPress: (
  */
 export const TodayBlockView = React.memo(function TodayBlockView({ d }: { d: ClinicToday }) {
   const c = useTheme();
-  const scannable = d.sessions.some((s) => s.mine && (s.mine.state === "open" || s.mine.state === "in"));
+  // Only a class (or another session that is not OPD): the admin marks OPD.
+  const scannable = d.sessions.some((s) => !isOpdKind(s.kind) && s.status !== "cancelled" && s.mine && (s.mine.state === "open" || s.mine.state === "in"));
   const empty = !d.sessions.length && !d.opd;
   // Adaptive OPD: the next planned day (when it is not today, which the OPD stone above already shows) and papers to upload. One stone, only when there is something.
   const p = d.opdPlan;
@@ -122,7 +123,7 @@ export const TodayBlockView = React.memo(function TodayBlockView({ d }: { d: Cli
             </View>
           </Stone>
         ) : null}
-        {scannable || d.opd ? <Button kind="quiet" label="Scan attendance" icon={<QrCode size={20} color={c.ink} />} onPress={() => go("/clinic/scan")} testID="today-scan" /> : null}
+        {scannable ? <Button kind="quiet" label="Scan attendance" icon={<QrCode size={20} color={c.ink} />} onPress={() => go("/clinic/scan")} testID="today-scan" /> : null}
       </View>
     </View>
   );

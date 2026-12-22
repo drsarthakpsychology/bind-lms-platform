@@ -41,7 +41,7 @@ export async function runStartReminders({ db, now, notify }: StartReminderDeps):
   if (!open.length || !trackingOf(open[0]).ready) return { ok: true, sessions: open.length, due: 0, sent: 0, errors: [], note: open.length ? "attendance tracking is not switched on yet" : undefined };
 
   const due = open
-    .map((r) => ({ r, n: dueReminder({ date: r.date, start: hhmm(r.start_time), end: hhmm(r.end_time), status: r.status }, trackingOf(r), now) }))
+    .map((r) => ({ r, n: dueReminder({ kind: r.kind, date: r.date, start: hhmm(r.start_time), end: hhmm(r.end_time), status: r.status }, trackingOf(r), now) }))
     .filter((x): x is { r: SessionRow; n: 1 | 2 } => x.n !== null);
   if (!due.length) return { ok: true, sessions: open.length, due: 0, sent: 0, errors: [] };
 

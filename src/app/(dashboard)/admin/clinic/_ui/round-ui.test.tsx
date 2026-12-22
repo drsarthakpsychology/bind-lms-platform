@@ -337,7 +337,7 @@ describe("OPD schedule screens", () => {
   it("says how the sessions came out", () => {
     const base = { oneTeam: true, sessions: 5, mixed: 0, sizes: { morning: { 3: 3 }, evening: { 3: 1, 2: 1 } } };
     expect(ruleLine(base)).toEqual({ key: "rule", text: "Teams: one team in every session.", sub: "3 students on 4 sessions, 2 students on 1 session." });
-    expect(ruleLine({ ...base, mixed: 1 })).toMatchObject({ text: "Teams: 1 session has more than one team, 4 have one.", alert: true });
+    expect(ruleLine({ ...base, mixed: 1 })).toMatchObject({ text: "Teams: 1 session has more than one team, 4 have one." });
     expect(ruleLine(undefined)).toBeNull();
   });
 

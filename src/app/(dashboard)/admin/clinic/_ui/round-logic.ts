@@ -161,13 +161,13 @@ export function fairnessLines(stats: ClinicPlanStats, o: { people: number; visit
 export const ONE_TEAM_LINE = `Each session has one team. ${ONE_TEAM.usual} of its students come, taking turns. A 4th comes only when the dates need it.`;
 
 /** How the sessions came out: "One team in every session." and the sessions by size. Null on an older server or with no days. */
-export function ruleLine(rule: ClinicRoundPreview["rule"]): { key: string; text: string; sub: string; alert?: boolean } | null {
+export function ruleLine(rule: ClinicRoundPreview["rule"]): { key: string; text: string; sub: string } | null {
   if (!rule?.sessions) return null;
   const count = new Map<number, number>();
   for (const b of ["morning", "evening"] as const) for (const [n, k] of Object.entries(rule.sizes[b] ?? {})) count.set(Number(n), (count.get(Number(n)) ?? 0) + k);
   const sub = `${[...count].sort((a, b) => b[1] - a[1]).map(([n, k]) => `${plural(n, "student", "students")} on ${plural(k, "session", "sessions")}`).join(", ")}.`;
   const text = rule.mixed ? `Teams: ${plural(rule.mixed, "session has", "sessions have")} more than one team, ${rule.sessions - rule.mixed} have one.` : "Teams: one team in every session.";
-  return { key: "rule", text, sub, ...(rule.oneTeam && rule.mixed ? { alert: true } : {}) };
+  return { key: "rule", text, sub };
 }
 
 /** What "Start next period" does, on every place it is offered. */

@@ -11,6 +11,7 @@ import { Row, screenList } from "@/ds";
 import { Locked, Pinned, Screen, SlotRows } from "@/admin/ui";
 import { space } from "@/theme";
 import { adminClinicCalls, useClinicStudents } from "../api";
+import { NotDoingOpd } from "./not-doing-opd";
 import { ClinicListSkeleton, ClinicLoaded } from "./kit";
 import type { ClinicStudent, ClinicStudents } from "../contract";
 import { pct } from "../logic";
@@ -61,12 +62,15 @@ function TrackersBody({ d, show, query }: { d: ClinicStudents; show: string | nu
   const [by, setBy] = React.useState<Exclude<Sort, "logs">>("name");
   // In name order unless another order is picked; under "Case logs due" the most logs due come first.
   const find = useListFind({ items: d.items, person: trackerPerson, chips: TRACKER_CHIPS, initial: { chip: show, query } });
-  const rows = React.useMemo(() => sortTrackers(find.rows, find.chip === "logs" ? "logs" : by), [find.rows, find.chip, by]);
   const typing = !!find.query.trim();
+  // Those not doing OPD wait in one quiet group at the end; under a chip or a search they show in the list.
+  const plain = !typing && find.chip === "all";
+  const rows = React.useMemo(() => sortTrackers(plain ? find.rows.filter((x) => x.opd !== false) : find.rows, find.chip === "logs" ? "logs" : by), [find.rows, find.chip, by, plain]);
+  const notOpd = plain ? d.items.filter((x) => x.opd === false).map((x) => ({ userId: x.studentId, name: x.name, detail: x.attendancePct === null ? null : `${x.attendancePct}% attendance` })) : [];
   const withPct = d.items.filter((x) => x.attendancePct !== null);
   const avg = withPct.length ? Math.round(withPct.reduce((n, x) => n + (x.attendancePct ?? 0), 0) / withPct.length) : null;
-  const done = d.items.reduce((n, x) => n + x.casesDone, 0);
-  const total = d.items.reduce((n, x) => n + x.opdTotal, 0);
+  const done = d.items.reduce((n, x) => n + (x.opd === false ? 0 : x.casesDone), 0);
+  const total = d.items.reduce((n, x) => n + (x.opd === false ? 0 : x.opdTotal), 0);
   const due = d.items.filter((x) => x.unsubmitted > 0);
   return (
     <View style={{ gap: space[5] }}>
@@ -111,9 +115,9 @@ function TrackersBody({ d, show, query }: { d: ClinicStudents; show: string | nu
                       key={s.studentId}
                       testID={`trk-${s.studentId}`}
                       title={s.name}
-                      meta={`${s.attendancePct === null ? "No sessions yet" : `${s.attendancePct}% attendance`} · ${s.casesDone} of ${s.opdTotal} cases · ${s.visits} visits${s.absences ? ` · ${s.absences} OPD missed (leave)` : ""}`}
+                      meta={`${s.attendancePct === null ? "No sessions yet" : `${s.attendancePct}% attendance`} · ${s.opd === false ? "Not doing OPD" : `${s.casesDone} of ${s.opdTotal} cases · ${s.visits} visits`}${s.absences ? ` · ${s.absences} OPD missed (leave)` : ""}`}
                       trailing={s.unsubmitted ? <Tag tone="warn">{`${s.unsubmitted} to log`}</Tag> : undefined}
-                      below={<Meter pct={cp} label={`${cp}%`} />}
+                      below={s.opd === false ? undefined : <Meter pct={cp} label={`${cp}%`} />}
                       onPress={() => openStudent(s.studentId)}
                     />
                   );
@@ -122,6 +126,7 @@ function TrackersBody({ d, show, query }: { d: ClinicStudents; show: string | nu
             : null
         }
       />
+      {d.cohortId ? <NotDoingOpd cohortId={d.cohortId} people={notOpd} /> : null}
       {rows.length ? null : <Quiet>{typing ? "No student matches. Check the spelling, or try the roll number." : find.chip === "logs" ? "Every case log is in." : find.chip === "low" ? `Nobody is under ${LOW_ATTENDANCE}%.` : find.chip === "noleave" ? "Everyone has leaves left." : "No students yet."}</Quiet>}
     </View>
   );

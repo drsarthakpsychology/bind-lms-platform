@@ -6,7 +6,8 @@ import { liveAttendance, liveRows, onlineToInPerson } from "./admin";
 import { adminCohort, assertSandbox, chunk, cohortStudents, loadBundle, must, todayOf, type Db, type Person } from "./data";
 import { newSecret } from "./qr";
 import { addDays, daysBetween, isDate, localDate } from "./time";
-import { bySchedule, toSession } from "./timetable";
+import { isOpdKind } from "./scannable";
+import { batchOfKind, bySchedule, toSession } from "./timetable";
 import { canEnd, canReopen, canStart, lateBase, sessionTimes, trackingOf } from "./tracking";
 import { attendanceCsv, checkOutTargets, csvName, fullTargets, trackingWire } from "./tracking-view";
 import type { AttendanceRow, SessionRow } from "./types";
@@ -55,6 +56,7 @@ export async function setTracking(db: Db, sessionId: string, body: ClinicTrackin
   const t = trackingOf(row);
   if (!t.ready) throw notReady();
   const s = toSession(row);
+  if (isOpdKind(row.kind)) throw new ApiFail("conflict", "OPD attendance is marked by the admin. There is nothing to start or stop.");
   const stamp = new Date(now).toISOString();
   if (body.action === "end") return endSession(db, row, actor, now);
   if (body.action === "reopen") return reopenSession(db, row, actor, now);
@@ -161,7 +163,7 @@ export async function reopenSession(db: Db, row: SessionRow, actor: string, now:
 
 /* -------------------------------------------------- marks, many at once */
 
-type Mark = AttendanceRow & { on_time?: boolean | null };
+type Mark = AttendanceRow & { on_time?: boolean | null; updated_at?: string | null };
 
 /** The time a mark by hand is saved at: the one chosen, else now kept inside the session. */
 function markTime(row: SessionRow, at: string | undefined, now: number): number {
@@ -189,6 +191,21 @@ export async function bulkMark(db: Db, sessionId: string, body: ClinicBulkMarkBo
   return { changed: changed.size, skipped: ids.length - changed.size, live: await liveAttendance(db, sessionId, now), made: [...made] };
 }
 
+/** The note on a row that says "marked absent". */
+export const ABSENT_NOTE = "Marked absent by the admin";
+
+/** A copy of an OPD mark that is about to be replaced or taken back (table clinic_attendance_removed), so a correction can always be traced. Never blocks the mark. */
+async function keepOldMark(db: Db, e: Mark, why: string, stamp: string): Promise<void> {
+  const { id, session_id, user_id, in_at, out_at, in_method, out_method, note, marked_by, updated_at } = e;
+  const row = { id, session_id, user_id, in_at, out_at, in_method, out_method, note, marked_by, updated_at, on_time: e.on_time ?? false, removed_at: stamp, why };
+  try {
+    const r = (await db.from("clinic_attendance_removed").insert(row)) as Write;
+    if (r.error) console.warn("opd mark history not saved:", r.error.code, r.error.message);
+  } catch (err) {
+    console.warn("opd mark history not saved:", err instanceof Error ? err.message : err);
+  }
+}
+
 /** The marks themselves: the ids of the students whose row changed. */
 async function markMany(db: Db, row: SessionRow, body: ClinicBulkMarkBody, actor: string, now: number, made?: Set<string>): Promise<Set<string>> {
   const sessionId = row.id;
@@ -202,6 +219,16 @@ async function markMany(db: Db, row: SessionRow, body: ClinicBulkMarkBody, actor
   const existing = new Map<string, Mark>();
   for (const part of chunk(ids)) for (const a of must(await db.from("clinic_attendance").select("*").eq("session_id", sessionId).in("user_id", part), [] as Mark[])) existing.set(a.user_id, a);
 
+  const opd = isOpdKind(row.kind);
+  const planned = sessionTimes(toSession(row));
+  let assigned: Set<string> | null = null;
+  if (body.action === "present" || body.action === "absent") {
+    if (!opd) throw new ApiFail("bad_request", "Present and Absent are for OPD. Use check in and check out here.");
+    if (row.status === "cancelled") throw new ApiFail("conflict", "This session was cancelled.");
+    if (row.date > todayOf(now)) throw new ApiFail("conflict", "You can mark this OPD on its day.");
+    const rows = must(await db.from("clinic_opd_assignments").select("user_id").in("cohort_id", row.cohort_ids).eq("date", row.date).eq("batch", batchOfKind(row.kind)!).eq("state", "published"), [] as { user_id: string }[]);
+    assigned = new Set(rows.map((r) => r.user_id));
+  }
   const at = body.action === "in" || body.action === "out" ? new Date(markTime(row, body.at, now)).toISOString() : null;
   const stamp = new Date(now).toISOString();
   const note = body.note?.trim() || null;
@@ -210,8 +237,41 @@ async function markMany(db: Db, row: SessionRow, body: ClinicBulkMarkBody, actor
   const one = async (userId: string): Promise<boolean> => {
     const e = existing.get(userId) ?? null;
     switch (body.action) {
+      case "present": {
+        // OPD: they came. The planned times, on time; a mark already there is only completed.
+        if (!assigned!.has(userId) && !e) return false;
+        if (e?.in_at && e.out_at) return false;
+        const patch = {
+          in_at: e?.in_at ?? new Date(planned.startsAt).toISOString(),
+          in_method: e?.in_at ? (e.in_method ?? "manual") : "manual",
+          out_at: new Date(Math.max(planned.endsAt, e?.in_at ? Date.parse(e.in_at) : 0)).toISOString(),
+          out_method: "manual",
+          note: note ?? (e?.note === ABSENT_NOTE ? null : (e?.note ?? null)),
+          marked_by: actor,
+          updated_at: stamp,
+          ...(ready ? onTimePatch(true) : {}),
+        };
+        const r = (e ? await db.from("clinic_attendance").update(patch).eq("id", e.id) : await db.from("clinic_attendance").insert({ session_id: sessionId, user_id: userId, ...patch })) as Write;
+        // Another admin marked them in the same moment: theirs stays.
+        if (r.error?.code === "23505") return false;
+        wrote(r, null);
+        if (!e?.in_at) made?.add(userId);
+        return true;
+      }
+      case "absent": {
+        // OPD: they did not come. A row with no times says so, by whom and when; a mark it replaces is kept in the removed list.
+        if (!assigned!.has(userId) && !e) return false;
+        if (e && !e.in_at) return false;
+        if (e) await keepOldMark(db, e, "OPD: changed to absent", stamp);
+        const patch = { in_at: null, in_method: null, out_at: null, out_method: null, note: note ?? ABSENT_NOTE, marked_by: actor, updated_at: stamp, ...(ready ? onTimePatch(false) : {}) };
+        const r = (e ? await db.from("clinic_attendance").update(patch).eq("id", e.id) : await db.from("clinic_attendance").insert({ session_id: sessionId, user_id: userId, ...patch })) as Write;
+        if (r.error?.code === "23505") return false;
+        wrote(r, null);
+        return true;
+      }
       case "clear":
         if (!e) return false;
+        if (opd) await keepOldMark(db, e, "OPD: mark taken back", stamp);
         must(await db.from("clinic_attendance").delete().eq("id", e.id), null);
         return true;
       case "in": {

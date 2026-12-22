@@ -12,6 +12,7 @@ import type { ClinicBatch, ClinicBatchTimes, ClinicBuildTeamsBody, ClinicTeam, C
 import type { TeamMessageBody, TeamMessageResult } from "@/lib/clinic/teams";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Field, More, Notice, Rows, RowItem, Tag, btn, control } from "../../_v2/kit";
+import { NotDoingOpd, type AddToOpd } from "./not-doing-opd";
 import { WEEKDAY_SHORT, clock12, messageLine, scheduleSyncLine } from "./teams-logic";
 
 /**
@@ -26,6 +27,8 @@ export type TeamsActions = {
   change: (body: ClinicTeamEditBody) => Promise<Res<ClinicTeamsResult>>;
   saveTimes: (body: ClinicTimesBody) => Promise<Res<ClinicBatchTimes>>;
   message: (body: TeamMessageBody) => Promise<Res<TeamMessageResult>>;
+  /** Puts a student on the OPD list (absent: no button). */
+  addToOpd?: AddToOpd;
 };
 
 /** One action at a time: pending at once, a second tap ignored, the answer shown. */
@@ -100,6 +103,7 @@ export function TeamsAdmin({ data, actions, canWrite, find: findFirst }: { data:
           <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{noBatch.map((s) => s.name ?? "Student").join(", ")}</p>
         </Block>
       ) : null}
+      {hit ? null : <NotDoingOpd cohortId={data.cohortId} people={[...(data.notDoing ?? [])].sort(byName)} add={actions.addToOpd} />}
       {hit ? null : (
         <More summary="Morning and evening times">
           <TimesForm cohortId={data.cohortId} times={data.times} save={actions.saveTimes} canWrite={canWrite} />

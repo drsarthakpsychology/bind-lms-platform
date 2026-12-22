@@ -16,6 +16,7 @@ import { BATCH_NAME } from "../logic";
 import { adminTeamCalls, clock12, dayKeyLabel, moveLine, removeLine, syncLine, timesLine, useDayRequests, useTeamSchedule, useTeamsAdmin, WEEKDAY_LONG, WEEKDAY_SHORT } from "../teams";
 import { changeAsk } from "../rounds";
 import { ClinicLoaded, ClinicRequestsSkeleton, ClinicSectionsSkeleton } from "./kit";
+import { NotDoingOpd } from "./not-doing-opd";
 import { checkTimes } from "./timetable";
 
 /**
@@ -388,6 +389,7 @@ function TeamsBody({ v }: { v: W.ClinicTeamsView & W.ClinicTeamsModeFields }) {
               </Section>
             );
           })}
+          <NotDoingOpd cohortId={v.cohortId} people={(v.notDoing ?? []).map((s) => ({ userId: s.userId, name: s.name ?? "Student", detail: s.roll }))} />
           <Locked>
             <Button kind="quiet" label="Change morning and evening times" onPress={() => setTimes(true)} testID="times-open" />
           </Locked>

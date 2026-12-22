@@ -47,9 +47,10 @@ async function loadClinicSetup(cohortId: string): Promise<CohortSetupInput["clin
   const rows = trackers.data.rows;
   return {
     students: rows.length,
-    withBatch: rows.filter((r) => r.batch).length,
+    // Students not doing OPD need no time of day and no cases.
+    withBatch: rows.filter((r) => r.batch || r.opd === false).length,
     withLeaves: rows.filter((r) => r.leave.allowance > 0).length,
-    withCases: rows.filter((r) => r.cases.total > 0).length,
+    withCases: rows.filter((r) => r.cases.total > 0 || r.opd === false).length,
     seatsSet: settings?.ok ? Object.values(settings.data.seats ?? {}).some((d) => (d.morning ?? 0) > 0 || (d.evening ?? 0) > 0) : null,
     teams: teams?.ok && teams.data.ready ? teams.data.teams.length : null,
     timetableSlots: timetable?.ok ? timetable.data.slots.length : null,

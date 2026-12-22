@@ -12,6 +12,7 @@ import { approvedLeaveMap, balance, daysOffCovers, earlyLeaveMap, type DaysOffRo
 import { localDate } from "./time";
 import { isEnded } from "@/lib/cohorts/ended";
 import { offlineDone, softAll } from "./papers/records";
+import { listTaking, type ListStudentRow } from "./round-list";
 import { batchOfKind, toSession } from "./timetable";
 import { marksForBundle } from "./online-apply";
 import type { OnlineMarkRow } from "./online";
@@ -286,14 +287,15 @@ export function mySessions(b: Bundle, userId: string, sessions: readonly Session
     const st = myStatus({ session: s, now, required, att, onLeave: excused, missedOpdLeave: missedOpd, lateMinutes: b.settings.late_minutes, startedAt: tracking.startedAt });
     const earlyLeaveAt = early.get(s.id) ?? null;
     // Round 15: check-in stopped or the session ended by the admin (absent otherwise, and from older servers).
-    const checkIn = studentCheckIn(tracking, scanGate(s, tracking, now), { inAt: att?.in_at ?? null, outAt: att?.out_at ?? null });
+    const checkIn = s.batch ? null : studentCheckIn(tracking, scanGate(s, tracking, now), { inAt: att?.in_at ?? null, outAt: att?.out_at ?? null });
     return {
       ...s,
       ...(checkIn ? { checkIn } : {}),
       required,
       assigned: isAssigned,
+      // OPD is marked by the admin: never open for a scan.
       // Open for THIS student: after Stop check-in, only someone already IN can still scan (OUT).
-      open: isOpen(s, now, tracking) && (scanGate(s, tracking, now).in || Boolean(att?.in_at)),
+      open: !s.batch && isOpen(s, now, tracking) && (scanGate(s, tracking, now).in || Boolean(att?.in_at)),
       my: {
         status: st.status,
         inAt: att?.in_at ?? null,
@@ -384,6 +386,21 @@ export function trackerRow(b: Bundle, p: { userId: string; name: string | null; 
     cases: quotaFor(b, p.userId, visits),
     visits: visitTally(visits),
   };
+}
+
+/** Who does OPD, from the cohort's OPD list; null when the cohort has no list (everyone does). Never fails: a missing table is no list. */
+export async function opdTaking(db: Db, cohortId: string): Promise<Set<string> | null> {
+  try {
+    return listTaking(await fetchAll<ListStudentRow>(() => db.from("clinic_opd_students").select("*").eq("cohort_id", cohortId).order("user_id")));
+  } catch {
+    return null;
+  }
+}
+
+/** A tracker row of a student who does not do OPD: no cases are asked of them. */
+export function withoutOpd(row: ClinicTrackerRow, taking: ReadonlySet<string> | null): ClinicTrackerRow {
+  if (!taking || taking.has(row.userId)) return row;
+  return { ...row, opd: false, cases: { ...row.cases, total: 0, pending: 0 } };
 }
 
 /* ------------------------------------------------------- missed days */
