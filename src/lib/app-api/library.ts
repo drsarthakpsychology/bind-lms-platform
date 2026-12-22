@@ -1,24 +1,24 @@
 import "server-only";
 import { GROUPS, MEDS, medById, medIndex, searchMeds, type Med } from "@/lib/meds";
-import { mechanismOf } from "@/lib/meds/mechanisms";
+import { mechanismOf, MECHANISMS } from "@/lib/meds/mechanisms";
+import { medForSlug } from "@/lib/meds/slug";
 import { halfLifeOf, medVisuals } from "@/lib/meds/visuals";
-import { medicineDiagrams } from "@/lib/meds/diagrams";
-import { DOSE_NOTE, PSYCHOLOGIST_PARTS, SECTION_NAMES, shownSections, splitTell, washoutLine } from "@/lib/meds/sections";
+import { classIndex, classOf, classPage } from "@/lib/meds/classes";
+import { medicineSections } from "@/lib/meds/page";
 import { medicineStudyLink } from "@/lib/meds/study-access";
-import { compareDrugs, drugDetail, drugFromSlug, drugList, mechanismIndex, searchDrugs } from "@/lib/psychopharm/store";
+import { compareDrugs, drugDetail, drugFromSlug, searchDrugs } from "@/lib/psychopharm/store";
 import { getPublishedMedicationDocument } from "@/lib/psychopharm/published-doc";
 import { STANDING_NOTICE } from "@/lib/psychopharm/forbidden-phrases";
 import { COMPARE_FIELDS, COMPARE_MAX } from "@/lib/psychopharm/compare-fields";
 import { referenceBySlug, referenceIndex } from "@/lib/reference/data";
 import { LIBRARY_FILTERS, filterLibrary, filterLibraryByTag, getLibraryDocs } from "@/lib/corpus/library";
 import { toAppTarget } from "./target";
-import type { MedicineList, MedicinePage, MedicineRow, MedSection, ReferenceCompare, ReferenceDrug, ReferenceHome, ReferenceSearch } from "./contract-practise-admin";
+import type { MedicineClassPage, MedicineList, MedicinePage, MedicineRow, MedSection, ReferenceCompare, ReferenceDrug, ReferenceHome, ReferenceSearch } from "./contract-practise-admin";
 
 /**
  * Library for the app: the website's medicine reference (src/lib/meds) and
  * the full psychopharmacology reference (src/lib/psychopharm), as data. The
- * medicine page keeps the website's order and words: practical facts first,
- * How it works last, with the same pictures (src/lib/meds/diagrams.ts).
+ * medicine page is the website's own section plan (src/lib/meds/page.ts).
  */
 
 const usualDose = (m: Med | undefined) => m?.doses[m.defaultDose]?.amount ?? "";
@@ -34,62 +34,18 @@ export function medicineList(q?: string | null, group?: string | null): Medicine
   const query = (q ?? "").trim().slice(0, 80);
   const hits = query ? searchMeds(all, query) : all;
   const rows = (group ? hits.filter((r) => r.group === group) : hits).map(row);
-  return { v: 1, groups: [...GROUPS], classes: [...GROUPS], rows };
+  return { v: 1, groups: [...GROUPS], classes: [...GROUPS], rows, families: classIndex() };
 }
 
 /** One medicine page as data, or null for an unknown id. */
 export async function medicinePage(id: string): Promise<MedicinePage | null> {
-  const med = medById(id);
+  const med = medForSlug(id);
   if (!med) return null;
   const mech = mechanismOf(med.id) ?? null;
   const visuals = medVisuals(med.id);
   const half = halfLifeOf(med.id);
-  const tell = splitTell(med);
-  const order = shownSections(med, { hasMechanism: Boolean(mech), visuals: visuals.length, halfLife: Boolean(half) });
-  const t = SECTION_NAMES;
-  const sections: MedSection[] = order.map((sid): MedSection => {
-    switch (sid) {
-      case "uses":
-        return { id: sid, title: t[sid], points: [...med.uses, ...med.standout], uses: med.uses, standout: med.standout };
-      case "doses":
-        return {
-          id: sid,
-          title: t[sid],
-          points: med.doses.map((d) => `${d.amount} (${d.label}): ${d.use}`),
-          doses: med.doses.map((d) => ({ amount: d.amount, label: d.label, use: d.use, student: d.student, clinician: d.clinician, ...(d.watch?.length ? { watch: d.watch } : {}) })),
-          defaultDose: med.defaultDose,
-          take: tell.take,
-          forms: med.forms,
-          brands: med.brands,
-          note: DOSE_NOTE,
-        };
-      case "side-effects":
-        return { id: sid, title: t[sid], points: med.common };
-      case "monitoring":
-        return { id: sid, title: t[sid], points: med.checks };
-      case "interactions":
-        return { id: sid, title: t[sid], points: med.interactions };
-      case "warnings":
-        return { id: sid, title: t[sid], points: [...med.serious, ...tell.warn], tone: "alert" };
-      case "groups":
-        return { id: sid, title: t[sid], points: med.groups.map((g) => `${g.label}: ${g.text}`), facts: med.groups };
-      case "stopping":
-        return { id: sid, title: t[sid], points: [...tell.stopping, ...(half ? [washoutLine(half.hl)] : [])] };
-      case "psychologist": {
-        const parts = PSYCHOLOGIST_PARTS.map((p) => ({ title: p.title, points: med.psychologist?.[p.key] ?? [] }));
-        return { id: sid, title: t[sid], points: parts.flatMap((p) => p.points.map((x) => `${p.title}: ${x}`)), parts };
-      }
-      case "how-it-works":
-        return {
-          id: sid,
-          title: t[sid],
-          points: mech ? [mech.plain] : [],
-          plain: mech?.plain ?? null,
-          targets: mech?.targets ?? [],
-          diagrams: medicineDiagrams(med, mech, visuals),
-        };
-    }
-  });
+  const cls = classOf(med.id);
+  const sections: MedSection[] = medicineSections(med, mech, visuals, half);
   const related = med.related.map(medById).filter((m): m is Med => Boolean(m)).map((m) => ({ id: m.id, name: m.name, cls: m.cls }));
   const study = await medicineStudyLink(med);
   const base = medIndex().find((r) => r.id === med.id);
@@ -98,13 +54,21 @@ export async function medicinePage(id: string): Promise<MedicinePage | null> {
     v: 1,
     summary: { student: med.student, clinician: med.clinician },
     sections,
+    family: cls ? { id: cls.id, name: cls.name } : null,
     related,
     study: study ? { moduleId: study.moduleId, title: study.title, target: toAppTarget(study.href) } : null,
     med: med as unknown as MedicinePage["med"],
     mechanism: (mech as unknown as Record<string, unknown>) ?? null,
     visuals: visuals as unknown as Record<string, unknown>[],
-    halfLife: half,
+    // Empty when a number would mislead (disulfiram): then only the words on the page are sent.
+    halfLife: half?.hl ? half : null,
   };
+}
+
+/** One family page (SSRIs and SNRIs, antipsychotics...), or null for an unknown id. */
+export function medicineClass(id: string): MedicineClassPage | null {
+  const page = classPage(id);
+  return page ? { v: 1, ...page } : null;
 }
 
 // ------------------------------------------------------------- reference
@@ -112,11 +76,14 @@ export async function medicinePage(id: string): Promise<MedicinePage | null> {
 /** The reference's address name for a medicine (the reverse of drugFromSlug). */
 export const slugOf = (name: string) => name.trim().toLowerCase().replace(/\s+/g, "-");
 
+/** The medicines grouped by what they act on ("By how they work" in the app), from the medicine pages. */
 export function referenceHome(): ReferenceHome {
+  const groups = new Map<string, ReferenceHome["byMechanism"][number]["drugs"]>();
+  for (const m of MEDS) for (const t of MECHANISMS[m.id]?.targets ?? []) groups.set(t.target, [...(groups.get(t.target) ?? []), { slug: m.id, name: m.name, qualifier: t.action }]);
   return {
     v: 1,
-    drugs: drugList().map((d) => ({ slug: slugOf(d), name: d })),
-    byMechanism: mechanismIndex().map((g) => ({ tag: g.tag, drugs: g.drugs.map((d) => ({ slug: slugOf(d.name), name: d.name, qualifier: d.qualifier ?? null })) })),
+    drugs: MEDS.map((m) => ({ slug: m.id, name: m.name })),
+    byMechanism: [...groups].map(([tag, drugs]) => ({ tag, drugs })).sort((a, b) => a.tag.localeCompare(b.tag)),
     notice: STANDING_NOTICE,
   };
 }

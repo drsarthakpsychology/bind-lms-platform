@@ -29,5 +29,7 @@ export const SECTION_NAMES: Record<SectionId, string> = {
   doses: "Doses",
 };
 
+export const DANGER_NAME = SECTION_NAMES.warnings;
+
 /** The note under the dose table. */
 export const DOSE_NOTE = "Typical adult doses, for learning. The prescriber chooses the dose for each patient; always check the current label and local guidance.";

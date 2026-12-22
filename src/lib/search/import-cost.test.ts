@@ -23,7 +23,7 @@ describe("search list import cost (measurement)", () => {
     const entries = [
       ...palette.modulePaletteEntries(study.MODULES),
       ...palette.medicinePaletteEntries(meds.MEDS),
-      ...palette.referencePaletteEntries(ref.referenceIndex({ full: false })),
+      ...palette.referencePaletteEntries(ref.referenceIndex()),
     ];
     const t4 = performance.now();
     const bytes = new TextEncoder().encode(JSON.stringify(entries)).length;

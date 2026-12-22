@@ -6,6 +6,7 @@
  */
 import { AKATHISIA, BENZO_FITS, BENZO_MORE, DEPENDENCE, LIVER, LOW_SODIUM, MANIA, METABOLIC, NMS, OVERDOSE, PROLACTIN, RASH_NOW, SEROTONIN, SLEEPY_BREATH, SPASM, SPASM_BREATH, SUICIDE, TARDIVE, TCA_OVERDOSE, type TimeStep } from "./care";
 import type { MedDiagram } from "./diagrams";
+export { classHref } from "./class-href";
 import { dangerParts, type DangerPart } from "./page";
 import { FACTS } from "./facts";
 import type { MedGroup } from "./types";
@@ -276,7 +277,6 @@ export function classById(id: string): MedClass | undefined {
 export function classOf(medId: string): MedClass | undefined {
   return CLASSES.find((c) => c.rows.some((r) => r.id === medId));
 }
-export const classHref = (id: string) => `/practice/medicines/class/${id}`;
 
 /** A class page as data: the website and the app draw exactly this. */
 export type ClassPage = {

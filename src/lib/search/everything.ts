@@ -135,7 +135,7 @@ function buildContent(): Doc[] {
   }
   const medNames = new Set(MEDS.map((m) => m.name.toLowerCase()));
   try {
-    for (const r of referenceIndex({ full: false })) {
+    for (const r of referenceIndex()) {
       // A medicine already has its own page under Medicines.
       if (r.kind === "medicine" && medNames.has(r.label.toLowerCase())) continue;
       // A card that became a typed Quick Note is found as that note.
