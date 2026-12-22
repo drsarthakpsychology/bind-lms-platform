@@ -73,7 +73,7 @@ export function AdminTodayBlocks({
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] xl:items-start xl:gap-12">
         <Section id="sessions" title="Sessions today" action={<Link href="/admin/clinic" className="inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 hover:underline">All sessions</Link>}>
           {today.sessions.length ? (
-            <TileGrid label="Sessions today">
+            <TileGrid label="Sessions today" className="xl:grid-cols-2!">
               {today.sessions.map((s, i) => (
                 <SessionTile key={s.id} s={s} first={i === 0} />
               ))}

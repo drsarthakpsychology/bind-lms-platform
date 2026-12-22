@@ -185,7 +185,7 @@ export function ProgressRing({ pct, label, size = 44, className }: { pct: number
 export const tabStrip = "flex min-w-0 overflow-x-auto border-b border-[var(--ds-hairline)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 export const tabClass = (on: boolean) =>
   cn(
-    "ds-press relative inline-flex h-12 shrink-0 cursor-pointer items-center px-1 type-small font-semibold outline-hidden transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] focus-visible:ring-2 focus-visible:ring-ring",
+    "ds-press relative inline-flex h-12 min-w-11 shrink-0 cursor-pointer items-center justify-center px-1 type-small font-semibold outline-hidden transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] focus-visible:ring-2 focus-visible:ring-ring",
     "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:transition-colors after:duration-[var(--ds-state)]",
     on ? "text-foreground after:bg-foreground" : "text-muted-foreground hover:text-foreground",
   );

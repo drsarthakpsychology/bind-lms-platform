@@ -8,7 +8,10 @@ export function At({ path, dark, children }: { path: string; dark: boolean; chil
   const at = usePathname();
   React.useEffect(() => setTheme(dark ? "dark" : "light"), [dark, setTheme]);
   React.useEffect(() => {
-    if (at !== path) window.history.replaceState(null, "", path);
+    if (at === path) return;
+    // After the router's own first effect: only then does it follow replaceState.
+    const t = setTimeout(() => window.history.replaceState(null, "", path), 0);
+    return () => clearTimeout(t);
   }, [at, path]);
   return children;
 }
