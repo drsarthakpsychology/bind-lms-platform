@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { WEEKDAYS_SHORT, dayShort } from "@/components/clinic/format";
@@ -9,11 +10,12 @@ import type { ClinicOpdRulesBody, ClinicRoundAdmin, ClinicRoundMakeBody, ClinicR
 import { seatChangeDates } from "@/lib/clinic/seat-changes";
 import { localDate } from "@/lib/clinic/time";
 import { cn } from "@/lib/utils";
-import { Block, Empty, Field, More, Notice, btn, control } from "../../_v2/kit";
+import { Block, Field, More, Notice, btn, control } from "../../_v2/kit";
 import { Msg, useAct } from "./round";
 import { moreLeadsText } from "@/lib/clinic/round-plan";
 import { TEAM_RULE } from "@/lib/clinic/team-plan";
-import { datesOn, leadEstimateOf, periodWords, remakeAsk, roomEstimate, roomLines, visitsFor } from "./round-logic";
+import { ONE_TEAM } from "@/lib/clinic/one-team";
+import { NEXT_PERIOD, ONE_TEAM_LINE, datesOn, leadEstimateOf, periodWords, remakeAsk, roomEstimate, roomLines, visitsFor } from "./round-logic";
 
 /**
  * OPD schedule (admin): the dates, the OPD days of the week and the students
@@ -33,7 +35,7 @@ export function makeBlockedWhy(x: { stillOpen: boolean; noLeads: boolean; days: 
   return null;
 }
 
-export function RoundMake({ data, make, canWrite, previewHref, plannerOn = false, switchOff }: { data: ClinicRoundAdmin; make: (id: string, body: ClinicRoundMakeBody) => Promise<Res<ClinicRoundPreview>>; canWrite: boolean; previewHref: string; plannerOn?: boolean; switchOff?: (body: ClinicOpdRulesBody) => Promise<Res<unknown>> }) {
+export function RoundMake({ data, make, canWrite, previewHref, nextHref, plannerOn = false, switchOff }: { data: ClinicRoundAdmin; make: (id: string, body: ClinicRoundMakeBody) => Promise<Res<ClinicRoundPreview>>; canWrite: boolean; previewHref: string; nextHref: string; plannerOn?: boolean; switchOff?: (body: ClinicOpdRulesBody) => Promise<Res<unknown>> }) {
   const router = useRouter();
   const r = data.round;
   const d = data.defaults;
@@ -43,6 +45,9 @@ export function RoundMake({ data, make, canWrite, previewHref, plannerOn = false
   // Students per day, morning and evening apart (owner, 20 Dec 2026), plus different numbers for some dates.
   const [seatsM, setSeatsM] = React.useState(d.seatsPerSession);
   const [seatsE, setSeatsE] = React.useState(d.seatsPerSession);
+  // One team per session (owner, 23 Dec 2026): on unless turned off. It never puts more than 4 students in a session.
+  const [oneTeam, setOneTeam] = React.useState(d.oneTeam !== false);
+  const capped = (n: number) => (oneTeam ? Math.min(n, ONE_TEAM.most) : n);
   const [caseTarget, setCaseTarget] = React.useState(d.caseTarget);
   const [perVisit, setPerVisit] = React.useState(d.casesPerVisit);
   const [holidays, setHolidays] = React.useState<string[]>([]);
@@ -56,7 +61,17 @@ export function RoundMake({ data, make, canWrite, previewHref, plannerOn = false
   const { pending, msg, act } = useAct();
 
   if (!r || r.status === "cancelled") return null;
-  if (r.status === "published" || r.status === "publishing") return <Empty>This schedule is published. Start the next period to make a new one.</Empty>;
+  if (r.status === "published" || r.status === "publishing") 
+    return (
+      <Block title="This schedule is published">
+        <p className="type-small text-muted-foreground">{NEXT_PERIOD.what}</p>
+        {canWrite && r.status === "published" ? (
+          <Link href={nextHref} className={cn(btn.primary, "self-start")}>
+            {NEXT_PERIOD.label}
+          </Link>
+        ) : null}
+      </Block>
+    );
 
   const stillOpen = r.status === "collecting" && r.open;
   const noLeads = !r.leadIds.length;
@@ -69,7 +84,7 @@ export function RoundMake({ data, make, canWrite, previewHref, plannerOn = false
     dates,
     leads: { morning: est.sides.morning.leads, evening: est.sides.evening.leads },
     students: { morning: est.sides.morning.students, evening: est.sides.evening.students },
-    seats: { morning: seatsM, evening: seatsE },
+    seats: { morning: capped(seatsM), evening: capped(seatsE) },
     visits,
   });
   const lines = roomLines(room, visits);
@@ -84,7 +99,8 @@ export function RoundMake({ data, make, canWrite, previewHref, plannerOn = false
       weekdays: [...weekdays].sort((a, b) => a - b),
       caseTarget,
       casesPerVisit: perVisit,
-      seats: { morning: seatsM, evening: seatsE },
+      seats: { morning: capped(seatsM), evening: capped(seatsE) },
+      oneTeam,
       // Sent only once there is (or was) a change, so an older server never sees an unknown field for nothing.
       ...(changes.length || d.seatChanges?.length ? { seatChanges: changes } : {}),
       ...(holidays.length ? { holidays } : {}),
@@ -147,13 +163,20 @@ export function RoundMake({ data, make, canWrite, previewHref, plannerOn = false
         </Field>
       </div>
       <fieldset className="flex min-w-0 flex-col gap-2">
-        <legend className="type-small font-semibold">Students per day</legend>
+        <legend className="type-small font-semibold">{oneTeam ? "Most students in a session" : "Students per day"}</legend>
+        <label className="flex min-h-11 items-start gap-3 py-2">
+          <input type="checkbox" disabled={!canWrite} checked={oneTeam} onChange={(e) => setOneTeam(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--link)]" />
+          <span className="flex min-w-0 flex-col">
+            <span className="type-small font-semibold">One team per session</span>
+            <span className="type-small text-muted-foreground">{ONE_TEAM_LINE}</span>
+          </span>
+        </label>
         <div className="flex min-w-0 flex-wrap gap-3">
           <Field label="Morning">
-            <input type="number" min={0} max={200} required disabled={!canWrite} value={seatsM} onChange={(e) => setSeatsM(Math.max(0, Number(e.target.value) || 0))} className={cn(control, "w-28")} />
+            <input type="number" min={0} max={oneTeam ? ONE_TEAM.most : 200} required disabled={!canWrite} value={capped(seatsM)} onChange={(e) => setSeatsM(Math.max(0, Number(e.target.value) || 0))} className={cn(control, "w-28")} />
           </Field>
           <Field label="Evening">
-            <input type="number" min={0} max={200} required disabled={!canWrite} value={seatsE} onChange={(e) => setSeatsE(Math.max(0, Number(e.target.value) || 0))} className={cn(control, "w-28")} />
+            <input type="number" min={0} max={oneTeam ? ONE_TEAM.most : 200} required disabled={!canWrite} value={capped(seatsE)} onChange={(e) => setSeatsE(Math.max(0, Number(e.target.value) || 0))} className={cn(control, "w-28")} />
           </Field>
         </div>
         <SeatChanges value={changes} onChange={setChanges} canWrite={canWrite} min={from} max={to} />

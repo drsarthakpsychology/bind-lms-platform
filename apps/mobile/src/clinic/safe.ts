@@ -8,7 +8,7 @@
 import { byName } from "@/admin/find";
 import { arr, bool, num, numOr, obj, str, strOr } from "@/admin/safe";
 import * as C from "./contract";
-import { addDays, minutesOf, todayIST } from "./logic";
+import { addDays, isOpdKind, minutesOf, todayIST } from "./logic";
 import { readMyPlan, readRange, readRanges, readTodayPlan } from "./plan";
 
 type Raw = Record<string, unknown>;
@@ -18,7 +18,6 @@ const oneOrNull = <T extends string>(v: unknown, list: readonly T[]): T | null =
 const KINDS = ["opd_morning", "opd_evening", "class", "online_class", "early_class", "other"] as const;
 const BATCHES = ["morning", "evening"] as const;
 const LEAVE = ["pending", "approved", "rejected", "cancelled"] as const;
-const isOpdKind = (k: string) => k === "opd_morning" || k === "opd_evening";
 
 export const ref = (v: unknown): C.Ref => ({ id: str(obj(v).id), name: str(obj(v).name, "Cohort") });
 
@@ -340,7 +339,7 @@ export function sessionDetail(v: unknown): C.AdminSessionDetail {
     .map((o) => {
       const inAt = strOr(o.inAt);
       const outAt = strOr(o.outAt);
-      return { studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), roll: strOr(o.roll), state: rosterState(o.status, outAt, inAt, o.mark), inAt, outAt, late: bool(o.late) || o.status === "late", manual: bool(o.manual), note: strOr(o.note), leaveAt: strOr(o.earlyLeaveAt), onTime: bool(o.onTime), onTimeBy: strOr(o.onTimeBy), onTimeAt: strOr(o.onTimeAt), ...(o.online === true ? { online: true } : {}), ...(o.onlineHeld === true ? { onlineHeld: true } : {}) };
+      return { studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), roll: strOr(o.roll), state: rosterState(o.status, outAt, inAt, o.mark), inAt, outAt, late: bool(o.late) || o.status === "late", manual: bool(o.manual), note: strOr(o.note), leaveAt: strOr(o.earlyLeaveAt), onTime: bool(o.onTime), onTimeBy: strOr(o.onTimeBy), onTimeAt: strOr(o.onTimeAt), ...(o.online === true ? { online: true } : {}), ...(o.onlineHeld === true ? { onlineHeld: true } : {}), ...(o.markedAbsent === true ? { markedAbsent: true } : {}), ...(o.missedOpd === true ? { missedOpd: true } : {}) };
     })
     .sort(byName);
   const t = tracking(r.tracking);
@@ -436,6 +435,7 @@ export function trackers(v: unknown): C.ClinicStudents {
           absences: num(vs.absent) + num(vs.missed),
           attendancePct: numOr(a.percent),
           unsubmitted: num(vs.due),
+          ...(o.opd === false ? { opd: false as const } : {}),
         };
       })
       .sort((a, b) => a.name.localeCompare(b.name)),

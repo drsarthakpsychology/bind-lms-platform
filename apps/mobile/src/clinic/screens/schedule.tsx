@@ -6,10 +6,10 @@ import { go } from "@/api/prefetch";
 import { BackBar, OwnHeader, IconDot, Label, Pebbles, QuietEmpty, RoundButton, Row, RowList, RowsSkeleton, Screen, Skeleton, Stone, T } from "@/ds";
 import { Press, Swap } from "@/motion";
 import { AreaProvider, fonts, space, useTheme } from "@/theme";
-import { useClinicWeek } from "../api";
+import { useClinicToday, useClinicWeek } from "../api";
 import { ClinicLoaded } from "../loaded";
 import type { ClinicSession, ClinicWeek } from "../contract";
-import { addDays, BATCH_NAME, dateLabel, dayShort, inIndia, mondayOf, rangeLabel, relDay, todayIST, weekdayOf } from "../logic";
+import { addDays, BATCH_NAME, dateLabel, dayShort, inIndia, mondayOf, offerScan, rangeLabel, relDay, todayIST, weekdayOf } from "../logic";
 import { SessionSheet } from "../session-sheet";
 import { SessionLine2, StoneList } from "../ui";
 
@@ -137,6 +137,7 @@ export function ScheduleScreen() {
   const [open, setOpen] = React.useState<ClinicSession | null>(null);
   const q = useClinicWeek(from);
   const c = useTheme();
+  const scan = offerScan(useClinicToday().data?.sessions);
   const thisWeek = from === mondayOf(today);
   const shiftWeek = (weeks: number) => {
     const next = addDays(from, weeks * 7);
@@ -182,10 +183,10 @@ export function ScheduleScreen() {
     <AreaProvider area="home">
       <OwnHeader />
       <Screen area="home" safeTop top={<BackBar home="/home" />} title="Schedule" field={field} testID="clinic-schedule" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
-        {/* The things students do most, one tap each (owner, 20 Dec 2026): scan, case paper, OPD days, leave. */}
+        {/* The things students do most, one tap each (owner, 20 Dec 2026): scan (only with a class to scan today), case paper, OPD days, leave. */}
         <Pebbles
           items={[
-            { label: "Scan", icon: QrCode, onPress: () => go("/clinic/scan"), testID: "clinic-quick-scan" },
+            ...(scan ? [{ label: "Scan", icon: QrCode, onPress: () => go("/clinic/scan"), testID: "clinic-quick-scan" }] : []),
             { label: "Case paper", icon: FileUp, onPress: () => go("/clinic/papers"), testID: "clinic-quick-papers" },
             { label: "My OPD", icon: Hospital, onPress: () => go("/clinic/opd"), testID: "clinic-quick-opd" },
             { label: "Leave", icon: CalendarOff, onPress: () => go("/clinic/leave"), testID: "clinic-quick-leave" },

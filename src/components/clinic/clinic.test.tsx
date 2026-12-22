@@ -122,8 +122,10 @@ describe("sessions", () => {
     expect(myLine({ ...base, status: "cancelled" }).text).toBe("Cancelled");
   });
 
-  it("Home's Today block shows the OPD day, the note and a scan link while open", () => {
-    render(<TodayBlock today={{ v: 1, date: "2026-11-18", cohortId: "c1", note: "Bring your case sheets", sessions: [base], opd: { batch: "morning", start: "08:00", end: "10:00", sessionId: "s1", assignmentId: "a1" }, leavesLeft: 3, logsDue: 1 }} />);
+  it("Home's Today block shows the OPD day, the note and a scan link for the open class only", () => {
+    render(<TodayBlock today={{ v: 1, date: "2026-11-18", cohortId: "c1", note: "Bring your case sheets", sessions: [base, { ...base, id: "class", kind: "class", batch: null, title: "Class" }], opd: { batch: "morning", start: "08:00", end: "10:00", sessionId: "s1", assignmentId: "a1" }, leavesLeft: 3, logsDue: 1 }} />);
+    // One Scan, for the class: OPD is marked by the admin.
+    expect(screen.getAllByRole("link", { name: /Scan in/ })).toHaveLength(1);
     expect(screen.getByText("Today is your OPD day, morning 8 to 10 am.")).toBeInTheDocument();
     expect(screen.getByText("Bring your case sheets")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Scan in/ })).toHaveAttribute("href", "/attendance/scan");

@@ -1,13 +1,18 @@
 import type { ClinicAttendanceRow, ClinicLiveAttendance, ClinicTracking } from "@/lib/app-api/contract";
 import { MARK_LABEL } from "./attendance";
 import { canEnd, canReopen, canStart, onTimeUntil, scanGate, trackingLine, trackingOf, type OnTimeColumns } from "./tracking";
+import { isOpdKind } from "./scannable";
 import { hhmm, localDate, localTime } from "./time";
 import type { SessionRow } from "./types";
+
+export const OPD_BY_ADMIN = "Marked by the admin";
 
 /** The tracking a session answers with (admin screens). Pure: no database. */
 export function trackingWire(row: SessionRow, now: number, lateMinutes?: number): ClinicTracking {
   const t = trackingOf(row);
   const s = { date: row.date, start: hhmm(row.start_time), end: hhmm(row.end_time), status: row.status };
+  // OPD attendance is marked by the admin: nothing to start, no scans, no code (owner, 23 Dec 2026).
+  if (isOpdKind(row.kind)) return { ready: t.ready, state: row.status === "cancelled" ? "cancelled" : "closed", startedAt: null, stoppedAt: null, line: row.status === "cancelled" ? "Cancelled" : OPD_BY_ADMIN, onTimeUntil: null, canStart: false, endedAt: null, canEnd: false, canReopen: false };
   const g = scanGate(s, t, now);
   const until = lateMinutes === undefined ? null : new Date(onTimeUntil(s, lateMinutes, t.startedAt)).toISOString();
   return {

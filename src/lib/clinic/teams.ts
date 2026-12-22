@@ -23,7 +23,7 @@ import { notifyClinic, notifyClinicResult } from "@/lib/notify/clinic";
 import { sendNotifications } from "@/lib/notify/send";
 import { textToHtml } from "@/lib/email/rich-html";
 import { appUrl } from "@/lib/app-url";
-import { assertSandbox, chunk, cohortStudents, loadBundle, loadSettings, must, namesOf, requireCohort, studentCohort, todayOf, type Bundle, type Db, type Person } from "./data";
+import { assertSandbox, chunk, cohortStudents, loadBundle, loadSettings, must, namesOf, opdTaking, requireCohort, studentCohort, todayOf, type Bundle, type Db, type Person } from "./data";
 import { opdDays, seatsOn } from "./opd";
 import { TEAM_RULE, buildTeams, changedUsers, diffPlan, leadsNeeded, nextTeamNames, planTeams, suggestedLeads, type PlanDiff, type RotResult, type RotTeam } from "./team-plan";
 import { addDays, weekday } from "./time";
@@ -284,12 +284,16 @@ export async function teamsView(db: Db, cohort: string | null | undefined, now: 
       .sort((a, b) => Number(b.lead) - Number(a.lead) || (a.name ?? "").localeCompare(b.name ?? ""));
     return { id: t.id, name: t.name, batch: t.batch, position: t.position, leadId: t.lead_id, members, days: turns.get(t.id) ?? 0, small: members.length < TEAM_RULE.min, big: members.length > TEAM_RULE.max };
   });
-  const students = people.map((p) => ({ userId: p.userId, name: p.name, roll: p.roll, batch: batchOf.get(p.userId) ?? null, teamId: teamOf.get(p.userId) ?? null }));
+  // Not on the OPD list and in no team: they do not do OPD, so they are never "new students" to place (owner, 23 Dec 2026).
+  const taking = await opdTaking(db, cohortId);
+  const out = (u: string) => Boolean(taking) && !taking!.has(u) && !teamOf.get(u);
+  const students = people.filter((p) => !out(p.userId)).map((p) => ({ userId: p.userId, name: p.name, roll: p.roll, batch: batchOf.get(p.userId) ?? null, teamId: teamOf.get(p.userId) ?? null }));
+  const notDoing = people.filter((p) => out(p.userId)).map((p) => ({ userId: p.userId, name: p.name, roll: p.roll }));
   const waiting = (["morning", "evening"] as const).map((batch) => {
     const count = students.filter((s) => s.batch === batch && !s.teamId).length;
     return { batch, count, suggestedLeads: suggestedLeads(count), leadsNeeded: leadsNeeded(count), hasTeams: teams.some((t) => t.batch === batch) };
   });
-  return { v: 1, ready: true, cohortId, times, rule, teams, students, waiting, mode };
+  return { v: 1, ready: true, cohortId, times, rule, teams, students, waiting, notDoing, mode };
 }
 
 async function insertTeams(db: Db, cohortId: string, batch: ClinicBatch, made: { name: string; leadId: string | null; members: string[] }[], startPosition: number, actor: string | null): Promise<void> {
@@ -319,7 +323,8 @@ export async function buildTeamsFor(db: Db, body: ClinicBuildTeamsBody, actor: s
   const prefs = must(await db.from("clinic_opd_prefs").select("user_id, batch").eq("cohort_id", cohortId).eq("batch", body.batch), [] as { user_id: string }[]);
   const inBatch = new Set(prefs.map((p) => p.user_id));
   const placed = new Set(loaded.members.map((m) => m.user_id));
-  const free = people.filter((p) => inBatch.has(p.userId) && !placed.has(p.userId));
+  const taking = await opdTaking(db, cohortId);
+  const free = people.filter((p) => inBatch.has(p.userId) && !placed.has(p.userId) && (!taking || taking.has(p.userId)));
   const r = buildTeams({ people: free.map((p) => ({ userId: p.userId, name: p.name })), leadIds: body.leadIds, usedNames: loaded.teams.map((t) => t.name) });
   if (!r.ok) {
     if (r.reason === "no_students") throw new ApiFail("conflict", "Every student of this time of day is already in a team.");

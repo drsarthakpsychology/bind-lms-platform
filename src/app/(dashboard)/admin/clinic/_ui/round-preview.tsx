@@ -20,7 +20,8 @@ import type {
 import { cn } from "@/lib/utils";
 import { Block, Empty, Notice, Rows, RowItem, Tag, btn, control, table } from "../../_v2/kit";
 import { Confirm, Msg, useAct } from "./round";
-import { REASON_WORD, fairnessLines, publishAsk, publishedLine, shuffleAsk, swapLine } from "./round-logic";
+import { addDays, localDate } from "@/lib/clinic/time";
+import { ONE_TEAM_LINE, REASON_WORD, fairnessLines, publishAsk, publishedLine, ruleLine, shuffleAsk, swapLine } from "./round-logic";
 
 /**
  * OPD schedule, steps 4 and 5 (admin): the preview with its fairness numbers,
@@ -68,6 +69,8 @@ export function RoundPreview({
   const people = preview.teams.reduce((n, t) => n + t.members.length, 0);
   const nameOf = new Map(preview.teams.flatMap((t) => t.members.map((m) => [m.userId, m.name ?? "Student"] as const)));
   const lines = preview.stats ? fairnessLines(preview.stats, { people, visitsEach: preview.visitsEach, casesPerVisit: admin.defaults.casesPerVisit, names: (u) => nameOf.get(u) ?? "Student" }) : [];
+  const rule = ruleLine(preview.rule);
+  if (rule) lines.push(rule);
   const hard = preview.problems.filter((p) => p.hard);
   const warn = preview.problems.filter((p) => !p.hard);
   const shuffle = shuffleAsk(preview);
@@ -97,7 +100,7 @@ export function RoundPreview({
       {preview.noSession.length ? (
         <Notice>
           <span>
-            {preview.noSession.length} OPD {preview.noSession.length === 1 ? "date has" : "dates have"} no session in the timetable yet. Students cannot scan there until you make sessions.
+            {preview.noSession.length} OPD {preview.noSession.length === 1 ? "date has" : "dates have"} no session in the timetable yet. You can mark who came once there is one.
           </span>
         </Notice>
       ) : null}
@@ -229,17 +232,21 @@ export function RoundPreview({
 }
 
 /**
- * Published: "Give days again, same teams" (owner, 21 Dec 2026). Teams, leads and members stay;
- * the OPD days are worked out again with this many seats per session (default: the biggest team,
- * so a whole team fits one session). Students are told at once.
+ * Published: "Give days again, same teams" (owner, 21 and 23 Dec 2026). Teams, leads and members
+ * stay. Days up to the "Keep days up to" date stay and count; later days are worked out again, one
+ * team per session unless that is turned off. Students are told once.
  */
 export function GiveDaysAgain({ preview, live }: { preview: ClinicRoundPreview; live: PreviewActions["live"] }) {
-  const biggest = Math.max(1, ...preview.teams.map((t) => t.members.length));
+  const [today] = React.useState(() => localDate(Date.now()));
   const noDays = preview.made && preview.days.length === 0;
+  const last = preview.days.at(-1)?.date;
   const [open, setOpen] = React.useState(false);
-  const [seats, setSeats] = React.useState(biggest);
+  const [keep, setKeep] = React.useState(today);
+  const [oneTeam, setOneTeam] = React.useState(true);
+  const [seats, setSeats] = React.useState(() => Math.max(1, ...preview.days.map((d) => d.seats)));
   const [tell, setTell] = React.useState(true);
   const { pending, msg, act } = useAct();
+  const until = keep && keep > today ? keep : today;
   return (
     <div className="flex min-w-0 flex-col gap-2" data-testid="give-days">
       {!open ? (
@@ -251,20 +258,32 @@ export function GiveDaysAgain({ preview, live }: { preview: ClinicRoundPreview; 
       ) : (
         <Confirm
           title="Give the OPD days again?"
-          body="Teams, leads and members stay as they are. The OPD days from tomorrow are worked out again. Days already done or with cases logged stay."
+          body={`Teams, leads and members stay as they are. Days up to ${dayShort(until)} stay and count. Days from ${dayShort(addDays(until, 1))} are worked out again.`}
           yes="Give days again"
           pending={pending !== null}
           onBack={() => setOpen(false)}
-          onYes={() => void act("regive", () => live(preview.roundId, { action: "regive", seats, notify: tell }), () => (tell ? "Days given again. Students are told now." : "Days given again.")).then((ok) => ok && setOpen(false))}
+          onYes={() => void act("regive", () => live(preview.roundId, { action: "regive", keepUntil: until, oneTeam, ...(oneTeam ? {} : { seats }), notify: tell }), () => (tell ? "Days given again. Each student is told once." : "Days given again. Nobody was told.")).then((ok) => ok && setOpen(false))}
         >
-          <label className="flex min-h-11 items-center gap-3 lg:min-h-9">
-            <span className="type-small">Seats per session</span>
-            <input type="number" min={1} max={200} value={seats} onChange={(e) => setSeats(Math.max(1, Number(e.target.value) || 1))} className={cn(control, "w-24")} aria-label="Seats per session" />
+          <label className="flex min-h-11 flex-wrap items-center gap-3 lg:min-h-9">
+            <span className="type-small">Keep days up to</span>
+            <input type="date" value={keep} min={today} max={last && last > today ? last : undefined} onChange={(e) => setKeep(e.target.value)} className={cn(control, "w-44")} />
           </label>
-          {seats < biggest ? <p className="type-small text-status-alert-fg">A team has {biggest} students. With fewer seats a team does not fit one session.</p> : null}
+          <label className="flex min-h-11 items-start gap-3 py-1">
+            <input type="checkbox" checked={oneTeam} onChange={(e) => setOneTeam(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--link)]" />
+            <span className="flex min-w-0 flex-col">
+              <span className="type-small">One team per session</span>
+              <span className="type-small text-muted-foreground">{ONE_TEAM_LINE}</span>
+            </span>
+          </label>
+          {!oneTeam ? (
+            <label className="flex min-h-11 items-center gap-3 lg:min-h-9">
+              <span className="type-small">Seats per session</span>
+              <input type="number" min={1} max={200} value={seats} onChange={(e) => setSeats(Math.max(1, Number(e.target.value) || 1))} className={cn(control, "w-24")} aria-label="Seats per session" />
+            </label>
+          ) : null}
           <label className="flex min-h-11 items-center gap-3 lg:min-h-9">
             <input type="checkbox" checked={tell} onChange={(e) => setTell(e.target.checked)} className="size-5 accent-[var(--link)]" />
-            <span className="type-small">Tell students</span>
+            <span className="type-small">Tell students (one notice and one email each)</span>
           </label>
         </Confirm>
       )}

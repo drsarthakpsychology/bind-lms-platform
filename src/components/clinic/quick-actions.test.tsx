@@ -6,7 +6,7 @@ import { OpdQuickActions, QUICK } from "./quick-actions";
 
 describe("OPD quick actions (student website)", () => {
   it("scan, case paper, leave and days away are one tap each", () => {
-    render(<OpdQuickActions papers away />);
+    render(<OpdQuickActions papers away scan />);
     const nav = screen.getByRole("navigation", { name: "Quick actions" });
     expect(nav.querySelectorAll("a")).toHaveLength(4);
     expect(screen.getByRole("link", { name: "Scan attendance" }).getAttribute("href")).toBe("/attendance/scan");
@@ -17,6 +17,11 @@ describe("OPD quick actions (student website)", () => {
     render(<OpdQuickActions papers={false} away={false} />);
     expect(screen.queryByRole("link", { name: "Upload case paper" })).toBeNull();
     expect(screen.getByRole("link", { name: "Ask for leave" })).toBeTruthy();
+  });
+  it("no Scan unless there is a class to scan: OPD is marked by the admin", () => {
+    render(<OpdQuickActions papers away />);
+    expect(screen.queryByRole("link", { name: "Scan attendance" })).toBeNull();
+    expect(screen.getAllByRole("link")).toHaveLength(3);
   });
   it("plain words with no dashes", () => {
     for (const q of QUICK) expect(q.label).not.toMatch(/[\u2013\u2014]/);

@@ -289,7 +289,7 @@ export function BulkBar({ d, sessionId, picked, api, onDone }: { d: ClinicLiveAt
 }
 
 /** Download this session's list as a spreadsheet file. */
-export function CsvButton({ sessionId, api }: { sessionId: string; api: ToolsApi }) {
+export function CsvButton({ sessionId, api }: { sessionId: string; api: Pick<ToolsApi, "csv"> }) {
   const { busy, press } = usePress();
   const [err, setErr] = React.useState<string | null>(null);
   const go = () =>

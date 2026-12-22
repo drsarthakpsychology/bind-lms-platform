@@ -1,6 +1,7 @@
 import type { ClinicBatch } from "@/lib/app-api/contract";
 import type { GenDay } from "./opd";
 import { nextTeamNames } from "./team-plan";
+import { planOneTeam } from "./one-team";
 import { daysBetween, mondayOf, weekday } from "./time";
 
 /**
@@ -72,6 +73,8 @@ export type RoundInput = {
   together?: string[][];
   /** "Make anyway": too few leads for teams of `rule.max` is no stop; teams grow past it, evenly. */
   allowBig?: boolean;
+  /** One team per session, 3 of its students each time (./one-team.ts). Off or absent: students mix across teams. */
+  oneTeam?: boolean;
 };
 
 export type PlanTeam = { key: string; teamId: string | null; name: string; batch: ClinicBatch; leadId: string | null; members: string[]; days: string[] };
@@ -316,6 +319,25 @@ function assignIndividual(ctx: Ctx, book: Book, teams: readonly WTeam[], batch: 
   }
 }
 
+/** The visits of one time of day, by the rule the admin picked: one team per session, or students mixed. */
+function assignSide(ctx: Ctx, book: Book, teams: readonly WTeam[], batch: ClinicBatch, room: number): void {
+  if (!ctx.input.oneTeam) return assignIndividual(ctx, book, teams, batch, room);
+  const students = teams.flatMap((t) =>
+    t.members.map((u) => ({
+      userId: u,
+      teamKey: t.key,
+      need: Math.max(0, room - (book.count.get(u) ?? 0)),
+      has: [...(book.dates.get(u) ?? [])],
+      canCome: (d: string) => canCome(ctx, u, d),
+      ticked: ctx.ticked.get(u) ?? new Set<number>(),
+    })),
+  );
+  const own = new Map(students.map((s) => [s.userId, s.teamKey]));
+  const fixed = book.visits.filter((v) => v.batch === batch).map((v) => ({ userId: v.userId, teamKey: own.get(v.userId) ?? v.teamKey, date: v.date }));
+  const rng = mulberry32(hash32(ctx.input.seed, batch));
+  for (const v of planOneTeam({ sessions: ctx.sessions[batch], students, together: ctx.input.together ?? [], fixed, rng })) addVisit(book, { ...v, batch, guest: false });
+}
+
 /**
  * Make-up visits for one student, until they have `each` visits: a session of
  * their time of day with a free seat, on a date they can come and do not have
@@ -335,6 +357,8 @@ function makeUps(ctx: Ctx, book: Book, u: string, batch: ClinicBatch, ownKey: st
       const there = onDay.get(sk(s.date, batch)) ?? [];
       let cost = 0;
       if (!there.length) cost += WEIGHTS.away;
+      // One team per session: a session of another team is the last choice.
+      else if (ctx.input.oneTeam && !there.includes(ownKey)) cost += 3 * WEIGHTS.away;
       if (t && t.size && !t.has(weekday(s.date))) cost += WEIGHTS.day;
       if (target) cost += (WEIGHTS.spread * Math.abs(daysBetween(target, s.date))) / 7;
       if (weeks.has(mondayOf(s.date))) cost += WEIGHTS.sameWeek;
@@ -366,58 +390,6 @@ function giveVisits(ctx: Ctx, book: Book, u: string, team: { key: string; batch:
 /* --------------------------------------------------------- team days */
 
 type WTeam = { key: string; teamId: string | null; name: string; batch: ClinicBatch; leadId: string | null; members: string[] };
-
-/**
- * Picks `room` days for each team of one side. Teams take turns (fewest days
- * first, the starting team rotates each round); each takes the cheapest
- * session that has seats for its present members and is not already its date.
- */
-function assignDays(ctx: Ctx, teams: readonly WTeam[], batch: ClinicBatch, room: number, base: Book): Map<string, string[]> {
-  const slots = ctx.sessions[batch];
-  const out = new Map<string, string[]>(teams.map((t) => [t.key, []]));
-  if (!slots.length || !teams.length || room <= 0) return out;
-  const left = new Map(slots.map((s) => [s.date, s.seats - (base.used.get(sk(s.date, batch)) ?? 0)]));
-  const misses = new Map<string, number>();
-  const L = teams.length;
-  const per = slots.length / room;
-  for (let r = 0; r < room; r++) {
-    const order = teams.map((t, pos) => ({ t, pos })).sort((a, b) => out.get(a.t.key)!.length - out.get(b.t.key)!.length || ((a.pos + r) % L) - ((b.pos + r) % L));
-    for (const { t, pos } of order) {
-      const mine = out.get(t.key)!;
-      const dates = new Set(mine);
-      const weeks = new Set(mine.map((d) => mondayOf(d)));
-      const ideal = Math.floor(((r + (pos + 0.5) / L) * slots.length) / room);
-      let best: { i: number; cost: number; present: number } | null = null;
-      for (let i = 0; i < slots.length; i++) {
-        const s = slots[i]!;
-        if (dates.has(s.date)) continue;
-        let present = 0;
-        let cost = 0;
-        for (const m of t.members) {
-          const come = canCome(ctx, m, s.date);
-          if (!come) cost += WEIGHTS.away;
-          else if (!base.dates.get(m)?.has(s.date)) present++;
-          const tk = ctx.ticked.get(m);
-          if (tk && tk.size && !tk.has(weekday(s.date))) cost += WEIGHTS.day * (1 + (misses.get(m) ?? 0));
-        }
-        if (present > left.get(s.date)!) continue;
-        cost += (WEIGHTS.spread * Math.abs(i - ideal)) / per;
-        if (weeks.has(mondayOf(s.date))) cost += WEIGHTS.sameWeek;
-        if (!best || cost < best.cost) best = { i, cost, present };
-      }
-      if (!best) continue; // the team is short one day; members get make-ups or are reported short
-      const s = slots[best.i]!;
-      mine.push(s.date);
-      left.set(s.date, left.get(s.date)! - best.present);
-      for (const m of t.members) {
-        const tk = ctx.ticked.get(m);
-        if (tk && tk.size && !tk.has(weekday(s.date))) misses.set(m, (misses.get(m) ?? 0) + 1);
-      }
-    }
-  }
-  for (const d of out.values()) d.sort(cmp);
-  return out;
-}
 
 /* ------------------------------------------------------------ people */
 
@@ -723,7 +695,7 @@ export function makeScheduleWith(input: RoundInput): MakeResult {
     const own = keyOf.get(f.userId);
     addVisit(book, { userId: f.userId, date: f.date, batch: f.batch, teamKey: own?.key ?? "", guest: false });
   }
-  for (const b of SIDES) assignIndividual(ctx, book, teamsBy[b], b, room);
+  for (const b of SIDES) assignSide(ctx, book, teamsBy[b], b, room);
   const visits = sortVisits(book.visits);
   // A team's "days" are the dates its members actually attend, not a whole-team calendar.
   for (const t of teams) t.days = [...new Set(visits.filter((v) => v.teamKey === t.key).map((v) => v.date))].sort(cmp);
@@ -1292,6 +1264,8 @@ export function repairPlan(plan: RoundPlan, input: RoundInput, from: string, kep
       // Last choice: a session no team has that day (as the scheduler's own make-ups do).
       if (!alone && !there.length) alone = { date: s.date, teamKey: own.key, guest: false };
     }
+    // One team per session: another team's day is the last choice.
+    if (input.oneTeam) return mine ?? alone ?? guest;
     if (mine && (!guest || daysBetween(guest.date, mine.date) <= 7)) return mine;
     return guest ?? mine ?? alone;
   };
@@ -1335,70 +1309,42 @@ export function repairPlan(plan: RoundPlan, input: RoundInput, from: string, kep
 }
 
 /**
- * "Give days again, same teams" (owner, 21 Dec 2026): the teams, leads and members of a plan
- * stay exactly as they are; only the team days and the visits are worked out again on the
- * current facts (new seats per session, new dates away). The same day steps as `makeSchedule`
- * (3 and 6): how many days each side can give, the days per team, own team days in date order,
- * then make-ups. Students no longer in the input leave their team; nobody is added.
+ * "Give days again, same teams" (owner, 21 and 23 Dec 2026): the teams, leads and members of a
+ * plan stay exactly as they are. With `keepUntil`, every visit on or before that date stays and
+ * counts towards the visits each student needs; only later days are worked out again, on the
+ * current facts (seats, dates away), by the same rule as `makeSchedule`. Students no longer in
+ * the input leave their team and keep only their kept days; nobody is added.
  */
-export function regiveDays(plan: RoundPlan, input: RoundInput): RoundPlan {
-  const ctx = ctxOf(input);
+export function regiveDays(plan: RoundPlan, input: RoundInput, keepUntil?: string): RoundPlan {
+  const kept = keepUntil ? plan.visits.filter((v) => v.date <= keepUntil) : [];
+  const ctx = ctxOf({
+    ...input,
+    days: keepUntil ? input.days.filter((d) => d.date > keepUntil) : input.days,
+    fixedVisits: [...kept.map((v) => ({ userId: v.userId, date: v.date, batch: v.batch })), ...(input.fixedVisits ?? []).filter((f) => !keepUntil || f.date > keepUntil)],
+  });
   const teams: PlanTeam[] = plan.teams.map((t) => {
     const members = t.members.filter((m) => ctx.byId.has(m));
     return { ...t, members, leadId: t.leadId && members.includes(t.leadId) ? t.leadId : null, days: [] };
   });
   const keyOf = new Map<string, PlanTeam>();
   for (const t of teams) for (const m of t.members) keyOf.set(m, t);
-  const base = newBook();
-  for (const f of ctx.fixed) addVisit(base, { userId: f.userId, date: f.date, batch: f.batch, teamKey: "", guest: keyOf.get(f.userId)?.batch !== f.batch });
-  let room = ctx.V;
-  for (const b of SIDES) {
-    const ts = teams.filter((t) => t.batch === b);
-    if (!ts.length) continue;
-    const biggest = Math.max(...ts.map((t) => t.members.length));
-    const slots = ctx.sessions[b].reduce((n, s) => n + Math.floor(Math.max(0, s.seats - (base.used.get(sk(s.date, b)) ?? 0)) / Math.max(1, biggest)), 0);
-    room = Math.min(room, Math.floor(slots / ts.length));
-  }
-  room = Math.max(0, room);
-  for (const b of SIDES) {
-    const ts = teams.filter((t) => t.batch === b);
-    if (!ts.length) continue;
-    const days = assignDays(ctx, ts, b, room, base);
-    for (const t of ts) t.days = [...(days.get(t.key) ?? [])].sort(cmp);
-  }
-  const onDay = teamsOnDay(teams);
+  const was = new Map(plan.visits.map((v) => [`${v.userId}|${v.date}`, v]));
   const book = newBook();
   for (const f of ctx.fixed) {
-    const own = keyOf.get(f.userId);
-    const there = onDay.get(sk(f.date, f.batch)) ?? [];
-    const teamKey = own && there.includes(own.key) ? own.key : (there[0] ?? own?.key ?? "");
-    addVisit(book, { userId: f.userId, date: f.date, batch: f.batch, teamKey, guest: teamKey !== own?.key });
+    const old = was.get(`${f.userId}|${f.date}`);
+    addVisit(book, { userId: f.userId, date: f.date, batch: f.batch, teamKey: old?.teamKey ?? keyOf.get(f.userId)?.key ?? "", guest: old?.guest ?? false });
   }
-  const missed = new Map<string, string[]>();
-  const calendar = teams.flatMap((t) => t.days.map((d) => ({ d, t }))).sort((a, b) => cmp(a.d, b.d) || cmp(a.t.batch, b.t.batch));
-  for (const { d, t } of calendar) {
-    for (const m of t.members) {
-      if ((book.count.get(m) ?? 0) >= room || book.dates.get(m)?.has(d)) continue;
-      if (!canCome(ctx, m, d) || seatsFree(ctx, book, d, t.batch) <= 0) {
-        missed.set(m, [...(missed.get(m) ?? []), d]);
-        continue;
-      }
-      addVisit(book, { userId: m, date: d, batch: t.batch, teamKey: t.key, guest: false });
-    }
-  }
-  const needy = [...keyOf.keys()].sort((a, b) => (book.count.get(a) ?? 0) - (book.count.get(b) ?? 0) || cmp(ctx.byId.get(a)!.submittedAt ?? "\uffff", ctx.byId.get(b)!.submittedAt ?? "\uffff") || byTie(ctx)(a, b));
-  for (const u of needy) {
-    const t = keyOf.get(u)!;
-    makeUps(ctx, book, u, t.batch, t.key, room, missed.get(u) ?? [], onDay);
-  }
+  const room = ctx.V;
+  for (const b of SIDES) assignSide(ctx, book, teams.filter((t) => t.batch === b), b, room);
   const visits = sortVisits(book.visits);
-  const was = new Map(plan.people.map((p) => [p.userId, p]));
+  for (const t of teams) t.days = [...new Set(visits.filter((v) => v.teamKey === t.key).map((v) => v.date))].sort(cmp);
+  const person = new Map(plan.people.map((p) => [p.userId, p]));
   const people = [...keyOf.keys()].sort(cmp).map((u) => {
     const t = keyOf.get(u)!;
-    const p = was.get(u);
+    const p = person.get(u);
     return personOf(ctx, u, t.batch, t.key, visits.filter((v) => v.userId === u), room, { timeFull: Boolean(p?.reasons.includes("time_full")), hand: Boolean(p?.reasons.includes("moved_by_hand")) });
   });
   const next: RoundPlan = { v: 1, seed: plan.seed, visitsEach: room, teams, visits, people, short: shortOf(people, room), stats: null as unknown as PlanStats };
-  next.stats = planStats(next, input);
+  next.stats = planStats(next, ctx.input);
   return next;
 }

@@ -7,7 +7,7 @@ import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
 import { AdminRoundScreen, publishedRound, tabFor } from "@/clinic/admin/round";
 import { monthWeeks } from "@/clinic/date-grid";
-import { setPhoneOffsetForTest } from "@/clinic/logic";
+import { setPhoneOffsetForTest, todayIST } from "@/clinic/logic";
 import { setRoundsMock } from "@/clinic/mock-rounds";
 import { PrefPopup, resetPrefPopupForTest } from "@/clinic/pref-popup";
 import { seatChangesOf, closeLine, fairnessLines, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadsLiveLines, nextOpdCard, POPUP_WORDS, popupDue, PREF_WORDS, prefCard, prefSummary, readMyRound, readPreview, readRoundAdmin, roomLines, suggestLine } from "@/clinic/rounds";
@@ -549,7 +549,7 @@ describe("OPD rounds: admin", () => {
     await wf(() => expect(patch.mock.calls.some((c) => String(c[0]).endsWith("/live") && (c[1] as { action?: string }).action === "swapLead" && typeof (c[1] as { a?: string }).a === "string")).toBe(true));
   });
 
-  it("published: Give days again, same teams asks first, starts at the biggest team, then sends the seats", async () => {
+  it("published: Give days again, same teams asks first, keeps days up to today, then sends the rule", async () => {
     setRoundsMock("published");
     await signIn("admin@example.com");
     const patch = jest.spyOn(api, "patch");
@@ -558,11 +558,24 @@ describe("OPD rounds: admin", () => {
     await fireEvent.press(screen.getByTestId("pv-regive"));
     await wf(() => expect(screen.getByTestId("pv-regive-sheet")).toBeTruthy());
     expect(patch).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByTestId("pv-regive-more"));
+    expect(String(screen.getByTestId("pv-regive-line").props.children)).toMatch(/stay and count\. Days from .* are worked out again\./);
+    expect(screen.queryByTestId("pv-regive-more")).toBeNull(); // the rule sets the number
     await act(async () => {
       fireEvent.press(screen.getByTestId("pv-regive-go"));
     });
-    await wf(() => expect(patch.mock.calls.some((c) => String(c[0]).endsWith("/live") && (c[1] as { action?: string }).action === "regive" && typeof (c[1] as { seats?: number }).seats === "number" && (c[1] as { notify?: boolean }).notify === true)).toBe(true));
+    await wf(() => expect(patch.mock.calls.filter((c) => String(c[0]).endsWith("/live")).map((c) => c[1])).toEqual([{ action: "regive", keepUntil: todayIST(), oneTeam: true, notify: true }]));
+  });
+
+  it("Make on a published schedule offers the next period and says what it does", async () => {
+    setRoundsMock("published");
+    await signIn("admin@example.com");
+    await render(<AdminRoundScreen />);
+    await wf(() => expect(screen.getByTestId("published-view")).toBeTruthy());
+    await fireEvent.press(screen.getByText("Make"));
+    await wf(() => expect(screen.getByTestId("make-published")).toBeTruthy());
+    expect(screen.getByText(/^This schedule stays live\./)).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("make-next"));
+    await wf(() => expect(screen.queryByTestId("make-published")).toBeNull());
   });
 
   it("a view-only admin gets no Change button on decided requests", async () => {

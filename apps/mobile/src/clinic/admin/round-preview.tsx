@@ -2,13 +2,14 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type * as W from "@/api/contract";
+import { DateField } from "@/admin/date-field";
 import { useAdminAction } from "@/admin/api";
 import { Check, FilterChips, Notice, OptionRow, Quiet, SmallButton, Tag } from "@/admin/kit";
 import { ListRow, SlotRows } from "@/admin/ui";
 import { Button, screenList, Section, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
-import { BATCH_NAME, dateLabel, todayIST } from "../logic";
-import { adminRoundCalls, dayMonth, fairnessLines, REASON_WORD, roomLines, swapLeadLine } from "../rounds";
+import { addDays, BATCH_NAME, dateLabel, todayIST } from "../logic";
+import { adminRoundCalls, dayMonth, fairnessLines, ONE_TEAM_LINE, REASON_WORD, roomLines, ruleLine, swapLeadLine } from "../rounds";
 
 /**
  * The made schedule, before and after Publish: the fairness strip, the
@@ -44,7 +45,8 @@ const nameOf = (m: { name: string | null }) => m.name ?? "Student";
 export function Fairness({ p, casesPerVisit }: { p: W.ClinicRoundPreview; casesPerVisit: number }) {
   const c = useTheme();
   const [open, setOpen] = React.useState<string | null>(null);
-  const lines = fairnessLines(p, casesPerVisit);
+  const rule = ruleLine(p.rule);
+  const lines = [...fairnessLines(p, casesPerVisit), ...(rule ? [{ id: "rule", alert: false, ...rule }] : [])];
   const timeMissed = p.teams.flatMap((t) => t.members.filter((m) => m.gotTime === false).map((m) => ({ m, t })));
   const room = roomLines(p.room, p.stats, p.visitsEach);
   return (
@@ -411,7 +413,7 @@ export function PreviewBody({ p, round, canWrite, casesPerVisit, live, onPublish
       ) : null}
       {p.noSession.length ? (
         <T v="small" tone="muted" testID="pv-no-session">
-          {`${p.noSession.length} OPD ${p.noSession.length === 1 ? "date has" : "dates have"} no session in the timetable yet. Students cannot scan there until you make sessions.`}
+          {`${p.noSession.length} OPD ${p.noSession.length === 1 ? "date has" : "dates have"} no session in the timetable yet. You can mark who came once there is one.`}
         </T>
       ) : null}
       <Section title={live ? "The published schedule" : "How fair it is"}>
@@ -487,30 +489,44 @@ export function PreviewBody({ p, round, canWrite, casesPerVisit, live, onPublish
 }
 
 /**
- * "Give days again, same teams" on the published schedule (owner, 21 Dec 2026): teams, leads and
- * members stay; the OPD days from tomorrow are worked out again with this many seats per session
- * (default: the biggest team). Students are told at once.
+ * "Give days again, same teams" on the published schedule (owner, 21 and 23 Dec 2026): teams, leads
+ * and members stay. Days up to the "Keep days up to" date stay and count; later days are worked out
+ * again, one team per session unless that is turned off. Students are told once.
  */
 function RegiveSheet({ open, p, roundId, onClose }: { open: boolean; p: W.ClinicRoundPreview; roundId: string; onClose: () => void }) {
   const { once, busy } = useOneAction();
-  const biggest = Math.max(1, ...p.teams.map((t) => t.members.length));
-  const [seats, setSeats] = React.useState(biggest);
+  const today = todayIST();
+  const [keep, setKeep] = React.useState(today);
+  const [oneTeam, setOneTeam] = React.useState(true);
+  const [seats, setSeats] = React.useState(() => Math.max(1, ...p.days.map((d) => d.seats)));
   const [tell, setTell] = React.useState(true);
   if (!open) return null;
-  const go = () => once(() => adminRoundCalls.live(roundId, { action: "regive", seats, notify: tell }), tell ? "Days given again. Students are told now." : "Days given again.").then((r) => r && onClose());
+  const until = keep > today ? keep : today;
+  const go = () => once(() => adminRoundCalls.live(roundId, { action: "regive", keepUntil: until, oneTeam, ...(oneTeam ? {} : { seats }), notify: tell }), tell ? "Days given again. Each student is told once." : "Days given again. Nobody was told.").then((r) => r && onClose());
   return (
     <Sheet open onClose={onClose} title="Give the OPD days again?" testID="pv-regive-sheet">
       <View style={{ gap: space[4] }}>
-        <T tone="muted">Teams, leads and members stay as they are. The OPD days from tomorrow are worked out again. Days already done or with cases logged stay.</T>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
-          <T v="body" style={{ flex: 1 }} num>{`Seats per session: ${seats}`}</T>
-          <SmallButton label="Fewer" onPress={() => setSeats((n) => Math.max(1, n - 1))} testID="pv-regive-less" />
-          <SmallButton label="More" onPress={() => setSeats((n) => Math.min(200, n + 1))} testID="pv-regive-more" />
+        <T tone="muted" testID="pv-regive-line">{`Teams, leads and members stay as they are. Days up to ${dateLabel(until)} stay and count. Days from ${dateLabel(addDays(until, 1))} are worked out again.`}</T>
+        <DateField label="Keep days up to" value={keep} onChange={setKeep} min={today} testID="pv-regive-keep" />
+        <View style={{ gap: space[1] }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space[1] }}>
+            <Check on={oneTeam} onPress={() => setOneTeam((x) => !x)} label="One team per session" testID="pv-regive-oneteam" />
+            <T v="body">One team per session</T>
+          </View>
+          <T v="small" tone="muted">
+            {ONE_TEAM_LINE}
+          </T>
         </View>
-        {seats < biggest ? <T v="small" tone="muted">{`A team has ${biggest} students. With fewer seats a team does not fit one session.`}</T> : null}
+        {oneTeam ? null : (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
+            <T v="body" style={{ flex: 1 }} num>{`Seats per session: ${seats}`}</T>
+            <SmallButton label="Fewer" onPress={() => setSeats((n) => Math.max(1, n - 1))} testID="pv-regive-less" />
+            <SmallButton label="More" onPress={() => setSeats((n) => Math.min(200, n + 1))} testID="pv-regive-more" />
+          </View>
+        )}
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[1] }}>
           <Check on={tell} onPress={() => setTell((x) => !x)} label="Tell students" testID="pv-regive-tell" />
-          <T v="body">Tell students</T>
+          <T v="body">Tell students (one notice and one email each)</T>
         </View>
         <Button label="Give days again" busy={busy} needsServer onPress={() => void go()} testID="pv-regive-go" />
       </View>

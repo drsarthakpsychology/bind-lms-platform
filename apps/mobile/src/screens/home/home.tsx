@@ -11,7 +11,7 @@ import { useHome, useMe, type HomeData } from "@/api/queries";
 import { useClinicToday } from "@/clinic/api";
 import { PrefPopup } from "@/clinic/pref-popup";
 import { NumberAsk } from "@/screens/me/number-ask";
-import { opdLine, sessionMeta, sessionTitle } from "@/clinic/logic";
+import { isOpdKind, offerScan, opdLine, sessionMeta, sessionTitle } from "@/clinic/logic";
 import { nextOpdCard, prefCard } from "@/clinic/rounds";
 import type { QuestCard } from "@/api/contract";
 import { FieldCard, IconDot, Jyo, Label, LoadError, Pebbles, QuietEmpty, Row, RowList, Screen, Sheet, Skeleton, SkeletonCard, SkeletonGroup, StillTrying, Stone, T } from "@/ds";
@@ -27,7 +27,7 @@ import { layout, space, useAccent, useTheme } from "@/theme";
  * On the field: the greeting, the date, and the one "now" pill.
  * On the layer, top to bottom:
  *   1. Keep going: the one thing to pick up (it grows into the screen it opens)
- *   2. Quick: four pebbles (Scan, Medicines, Notes, Leave)
+ *   2. Quick: pebbles (Scan on a day with a class, Medicines, Notes, Leave)
  *   3. After that: what comes next
  *   4. Your day: the clinic's sessions for today (src/clinic/today.tsx, not restyled yet)
  *   5. Today: the goal ring and streak; the quests open in a sheet
@@ -286,7 +286,7 @@ function NowCard() {
   // Every batch of theirs has ended: one calm line, nothing more is asked.
   if (ended) return <FieldCard testID="home-batch-ended" title="Your batch has ended" meta="Lectures, resources and certificates stay open for you." />;
   if (!d) return null;
-  const live = d.sessions.find((s) => s.status !== "cancelled" && s.mine && (s.mine.state === "open" || s.mine.state === "in"));
+  const live = d.sessions.find((s) => s.status !== "cancelled" && !isOpdKind(s.kind) && s.mine && (s.mine.state === "open" || s.mine.state === "in"));
   if (live) {
     const out = live.mine?.state === "in";
     return <FieldCard testID="home-now" live title={out ? `You are in: ${sessionTitle(live)}` : `${sessionTitle(live)} is open`} meta={sessionMeta(live)} action={{ label: out ? "Scan out" : "Scan in", onPress: () => go("/clinic/scan"), testID: "home-scan" }} />;
@@ -346,7 +346,9 @@ export const HomeView = React.memo(function HomeView({ data }: { data: HomeData 
   const study = hasStudy(useMe().data);
   // One lime thing at a time: when the now pill on the field already offers the scan, the Scan pebble steps back.
   const clinic = useClinicToday().data;
-  const scanOnField = !!clinic?.sessions.some((s) => s.status !== "cancelled" && s.mine && (s.mine.state === "open" || s.mine.state === "in"));
+  const scanOnField = !!clinic?.sessions.some((s) => s.status !== "cancelled" && !isOpdKind(s.kind) && s.mine && (s.mine.state === "open" || s.mine.state === "in"));
+  // Scan only on a day with a class to scan: OPD is marked by the admin.
+  const scan = offerScan(clinic?.sessions);
   return (
     <>
       <Enter i={0}>
@@ -357,7 +359,7 @@ export const HomeView = React.memo(function HomeView({ data }: { data: HomeData 
           <Label>Quick</Label>
           <Pebbles
             items={[
-              { label: "Scan", icon: QrCode, live: !scanOnField, onPress: () => go("/clinic/scan"), testID: "quick-scan" },
+              ...(scan ? [{ label: "Scan", icon: QrCode, live: !scanOnField, onPress: () => go("/clinic/scan"), testID: "quick-scan" }] : []),
               { label: "Medicines", icon: Pill, onPress: () => go("/medicines"), testID: "quick-medicines" },
               ...(study ? [{ label: "Notes", icon: NotebookText, onPress: () => pushOnce(STUDY_NOTES), testID: "quick-notes" }] : []),
               { label: "Leave", icon: CalendarOff, onPress: () => go("/clinic/leave"), testID: "quick-leave" },

@@ -187,7 +187,7 @@ export function readRoundAdmin(v: unknown): W.ClinicRoundAdmin {
         ...("email" in p ? { email: strOr(p.email) } : {}),
       })),
     leads: { suggested: { morning: num(sug.morning), evening: num(sug.evening), total: num(sug.total) }, needed: num(l.needed), picked: { morning: num(picked.morning), evening: num(picked.evening), either: num(picked.either) } },
-    defaults: { startDate: strOr(def.startDate), endDate: strOr(def.endDate), weekdays: weekdays(def.weekdays), seatsPerSession: num(def.seatsPerSession, 7), caseTarget: num(def.caseTarget, 7), casesPerVisit: num(def.casesPerVisit, 2), ...(Array.isArray(def.seatChanges) ? { seatChanges: seatChangesOf(def.seatChanges) } : {}) },
+    defaults: { startDate: strOr(def.startDate), endDate: strOr(def.endDate), weekdays: weekdays(def.weekdays), seatsPerSession: num(def.seatsPerSession, 7), caseTarget: num(def.caseTarget, 7), casesPerVisit: num(def.casesPerVisit, 2), ...(Array.isArray(def.seatChanges) ? { seatChanges: seatChangesOf(def.seatChanges) } : {}), ...(typeof def.oneTeam === "boolean" ? { oneTeam: def.oneTeam } : {}) },
     liveTeams: num(d.liveTeams),
     history: arr<Raw>(d.history)
       .filter((h) => str(h.id))
@@ -248,6 +248,24 @@ export function readStats(v: unknown): W.ClinicPlanStats | null {
   };
 }
 
+const readSizes = (v: unknown): Record<number, number> => Object.fromEntries(Object.entries(obj(v)).filter(([k]) => /^\d+$/.test(k)).map(([k, n]) => [Number(k), num(n)]));
+const readRule = (r: Raw): NonNullable<W.ClinicRoundPreview["rule"]> => ({ oneTeam: bool(r.oneTeam), sessions: num(r.sessions), mixed: num(r.mixed), sizes: { morning: readSizes(obj(r.sizes).morning), evening: readSizes(obj(r.sizes).evening) } });
+
+/** Students who usually come to a session, and the most that ever may (the server's src/lib/clinic/one-team.ts). */
+export const ONE_TEAM = { usual: 3, most: 4 } as const;
+export const ONE_TEAM_LINE = `Each session has one team. ${ONE_TEAM.usual} of its students come, taking turns. A 4th comes only when the dates need it.`;
+/** What "Start next period" does (the website's words). */
+export const NEXT_PERIOD = { label: "Start next period", what: "This schedule stays live. Next, choose the new dates and whether to ask students again or use their last answers." } as const;
+
+/** How the sessions came out: one team in each, and the sessions by size. Null on an older server or with no days. */
+export function ruleLine(rule: W.ClinicRoundPreview["rule"]): { text: string; sub: string } | null {
+  if (!rule?.sessions) return null;
+  const count = new Map<number, number>();
+  for (const b of ["morning", "evening"] as const) for (const [n, k] of Object.entries(rule.sizes[b])) count.set(Number(n), (count.get(Number(n)) ?? 0) + k);
+  const sub = `${[...count].sort((a, b) => b[1] - a[1]).map(([n, k]) => `${plural(n, "student", "students")} on ${plural(k, "session", "sessions")}`).join(", ")}.`;
+  return { text: rule.mixed ? `Teams: ${plural(rule.mixed, "session has", "sessions have")} more than one team, ${rule.sessions - rule.mixed} have one.` : "Teams: one team in every session.", sub };
+}
+
 export function readPreview(v: unknown): W.ClinicRoundPreview {
   const d = obj(v);
   const room = d.room && typeof d.room === "object" ? obj(d.room) : null;
@@ -285,6 +303,7 @@ export function readPreview(v: unknown): W.ClinicRoundPreview {
     stale: strs(d.stale),
     noSession: dates(d.noSession),
     handLeads: num(d.handLeads),
+    ...(d.rule && typeof d.rule === "object" ? { rule: readRule(obj(d.rule)) } : {}),
     notInSchedule: arr<Raw>(d.notInSchedule)
       .filter((p) => str(p.userId))
       .map((p) => ({ userId: str(p.userId), name: strOr(p.name) })),

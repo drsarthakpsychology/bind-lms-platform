@@ -371,7 +371,7 @@ describe("OPD rounds: make, preview, publish", () => {
     const mine = tables().clinic_opd_assignments!.filter((a) => a.user_id === STUDENT_ID);
     expect(mine.length).toBeGreaterThan(0);
     expect(mine.every((a) => a.round_id === roundId() && typeof a.team_id === "string")).toBe(true);
-    expect(tables().clinic_case_quotas!.find((q) => q.user_id === STUDENT_ID)!.base).toBe(7);
+    expect(tables().clinic_case_quotas!.find((q) => q.user_id === STUDENT_ID)!.base).toBe(8);
     // OPD sessions are made, one per scheduled (date, time of day), for this cohort only.
     const opdSessions = () => (tables().clinic_sessions ?? []).filter((s) => s.kind === "opd_morning" || s.kind === "opd_evening");
     expect(opdSessions().length).toBeGreaterThan(0);
@@ -1232,12 +1232,48 @@ describe("OPD published schedule: give days again, and the schedule repairs itse
     const live = new Set(tables().clinic_opd_assignments!.filter((a) => a.state === "published").map((a) => `${a.user_id}|${a.date}`));
     expect(round().plan.visits.every((v) => v.date <= "2026-12-14" || live.has(`${v.userId}|${v.date}`))).toBe(true);
     expect(notices()).toBe(before + ALL.length);
-    const mine = (tables().notifications ?? []).filter((n) => n.user_id === STUDENT_ID && n.title === "Your OPD schedule is ready");
+    const mine = (tables().notifications ?? []).filter((n) => n.user_id === STUDENT_ID && n.title === "Your OPD days changed");
     expect(String(mine.at(-1)!.body)).toContain("You lead this team.");
     // Nothing is held for the cron; quiet tells nobody.
     expect(await sendHeldNotices(G.db as never, Date.now() + UNDO_MS + 1000)).toBe(0);
     expect((await liveR({ action: "regive", seats: 8, notify: false })).status).toBe(200);
     expect(notices()).toBe(before + ALL.length);
+  });
+
+  it("Give days again with a date to keep up to: earlier days and extra days stay, later days follow one team per session, one notice each", async () => {
+    await published();
+    const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
+    const all = () => tables().clinic_opd_assignments!.filter((a) => a.state === "published" && ALL.includes(String(a.user_id)));
+    const dates = [...new Set(all().map((a) => String(a.date)).filter((d) => d > today))].sort();
+    const keepUntil = dates[Math.floor(dates.length / 3)]!;
+    // A day an admin gave as an extra, after the kept part, on a date with no visit of theirs.
+    const free = dates.filter((d) => d > keepUntil).find((d) => !days(sid(5)).includes(d))!;
+    tables().clinic_opd_assignments!.push({ id: "e0e0e0e0-0000-4000-8000-000000000001", cohort_id: COHORT, user_id: sid(5), date: free, batch: "morning", state: "published", source: "new", kind: "extra" });
+    const kept = () => all().filter((a) => String(a.date) <= keepUntil).map((a) => `${a.id}|${a.user_id}|${a.date}|${a.batch}`).sort();
+    const was = kept();
+    expect(was.length).toBeGreaterThan(0);
+    const before = notices();
+    const out = await liveR({ action: "regive", keepUntil });
+    expect(out.status).toBe(200);
+    expect(kept()).toEqual(was);
+    expect(all().some((a) => a.kind === "extra" && a.date === free)).toBe(true);
+    // Later sessions: one team each, at most 4 students.
+    const teamOf = new Map(round().plan.teams.flatMap((t) => t.members.map((m) => [m, t.key] as const)));
+    const later = new Map<string, string[]>();
+    for (const v of round().plan.visits as { userId: string; date: string; batch?: string }[]) if (v.date > keepUntil) later.set(`${v.date}|${v.batch}`, [...(later.get(`${v.date}|${v.batch}`) ?? []), v.userId]);
+    expect(later.size).toBeGreaterThan(0);
+    for (const who of later.values()) {
+      expect(who.length).toBeLessThanOrEqual(4);
+      expect(new Set(who.map((u) => teamOf.get(u))).size).toBe(1);
+    }
+    expect((out.data.rule as { oneTeam: boolean }).oneTeam).toBe(true);
+    // One notice for each student, no more.
+    expect(notices()).toBe(before + ALL.length);
+    // A day session exists for every later planned day.
+    const sessions = new Set(tables().clinic_sessions!.map((s) => `${s.date}|${s.kind === "opd_evening" ? "evening" : "morning"}`));
+    for (const k of later.keys()) expect(sessions.has(k)).toBe(true);
+    // Nothing left to give after the last day: refused in plain words, nothing changes.
+    expect((await liveR({ action: "regive", keepUntil: "2027-12-31" })).status).toBe(409);
   });
 
   it("a schedule where nobody has a day is never announced", async () => {

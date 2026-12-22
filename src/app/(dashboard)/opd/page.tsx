@@ -13,7 +13,8 @@ import { MyPreference } from "@/components/clinic/pref-form";
 import { OpdExtras } from "@/components/clinic/opd-extras";
 import { notInSchedule, prefState } from "@/components/clinic/round-format";
 import { TeamPanel } from "@/components/clinic/team-panel";
-import { chooseBatch, loadMyOpd, sendCaseLog } from "../_clinic/bridge";
+import { anyScannable } from "@/lib/clinic/scannable";
+import { chooseBatch, loadMyOpd, loadToday, sendCaseLog } from "../_clinic/bridge";
 import { askRoundChange, loadMyRound, saveChatLink, saveRoundPref, withdrawRoundChange } from "../_clinic/round-bridge";
 import { askFixedDay, loadMyTeam, withdrawFixedDay } from "../_clinic/team-bridge";
 import { ClinicNotReady } from "../_clinic/not-ready";
@@ -22,6 +23,11 @@ import { saveInterest } from "./extras-actions";
 
 export const metadata: Metadata = { title: "OPD cases" };
 export const dynamic = "force-dynamic";
+
+/** Read on the server at request time. */
+async function canScanNow(sessions: Parameters<typeof anyScannable>[0]): Promise<boolean> {
+  return anyScannable(sessions, Date.now());
+}
 
 type OpdView = "plan" | "availability" | "papers";
 
@@ -48,14 +54,17 @@ function viewParam(v: string | string[] | undefined): OpdView {
 export default async function OpdPage({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
   const sp = await searchParams;
   const view = viewParam(sp.view);
-  const [res, team, mine, planRes, casesRes] = await Promise.all([
+  const [res, team, mine, planRes, casesRes, todayRes] = await Promise.all([
     loadMyOpd(),
     loadMyTeam(),
     loadMyRound().catch(() => null),
     // The planned days and case papers (after the OPD planning update; before it, or on any error, left out).
     myOpdPlan().catch(() => null),
     myOpdCases().catch(() => null),
+    // Only to know whether there is a class to scan today (OPD itself is never scanned).
+    loadToday().catch(() => null),
   ]);
+  const scan = await canScanNow(todayRes?.ok ? todayRes.data.sessions : []);
   const plan = planRes?.ok ? planRes.data : null;
   const cases = casesRes?.ok ? casesRes.data : null;
   // The team and round parts never block the page: before they are switched on (or on any error) they are left out.
@@ -75,7 +84,7 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
 
   return (
     <PageFrame title="OPD cases">
-      <OpdQuickActions papers={Boolean(cases)} away={Boolean(plan && (plan.availability.canEdit || plan.availability.canEditDetails))} />
+      <OpdQuickActions papers={Boolean(cases)} away={Boolean(plan && (plan.availability.canEdit || plan.availability.canEditDetails))} scan={scan} />
       {plan ? <OpdPlanCard plan={plan} onFillIn="/opd?view=availability" cases upcoming={!res.ok} action={primaryAction} /> : null}
       <TabRow label="OPD" tabs={VIEWS} current={view} />
 

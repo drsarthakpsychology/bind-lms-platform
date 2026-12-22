@@ -11,7 +11,7 @@ import { space, useTheme } from "@/theme";
 import { adminClinicCalls } from "../api";
 import { shareCsvFile } from "./csv-share";
 import type { AdminSessionDetail, BulkAction, Tracking } from "../contract";
-import { clockOf, parseClock } from "../logic";
+import { clockOf, isOpdKind, parseClock } from "../logic";
 
 /**
  * The admin's attendance controls on one session (the server's Start
@@ -60,7 +60,8 @@ export function TrackingPanel({ d, onCode }: { d: AdminSessionDetail; onCode: ()
   const [askEnd, setAskEnd] = React.useState(false);
   const t = d.tracking;
   const s = d.session;
-  if (s.status === "cancelled") return null;
+  // OPD is marked by the admin: nothing to start, no code.
+  if (s.status === "cancelled" || isOpdKind(s.kind)) return null;
   if (!t?.ready) {
     return (
       <View style={{ gap: space[3] }}>
@@ -69,7 +70,7 @@ export function TrackingPanel({ d, onCode }: { d: AdminSessionDetail; onCode: ()
             Scanning is open from 30 minutes before the start to an hour after the end.
           </T>
         ) : null}
-        {s.kind !== "opd_morning" && s.kind !== "opd_evening" ? <Button label="Show code" icon={<QrCode size={20} color={c.onPrimary} />} onPress={onCode} testID="session-code" /> : null}
+        <Button label="Show code" icon={<QrCode size={20} color={c.onPrimary} />} onPress={onCode} testID="session-code" />
       </View>
     );
   }
@@ -96,7 +97,7 @@ export function TrackingPanel({ d, onCode }: { d: AdminSessionDetail; onCode: ()
         </T>
       ) : null}
       {canWrite && t.canStart ? <Button label="Start tracking" icon={<Play size={20} color={c.onPrimary} />} busy={busy === "start"} disabled={!!busy} onPress={() => go("start", "Tracking started")} testID="tracking-start" /> : null}
-      {d.open && t.state !== "ended" && s.kind !== "opd_morning" && s.kind !== "opd_evening" ? <Button kind={t.canStart ? "quiet" : "primary"} label="Show code" icon={<QrCode size={20} color={t.canStart ? c.ink : c.onPrimary} />} onPress={onCode} testID="session-code" /> : null}
+      {d.open && t.state !== "ended" ? <Button kind={t.canStart ? "quiet" : "primary"} label="Show code" icon={<QrCode size={20} color={t.canStart ? c.ink : c.onPrimary} />} onPress={onCode} testID="session-code" /> : null}
       {canWrite && t.state === "tracking" ? <SmallButton label="Stop check-in" icon={<Square size={16} color={c.ink} />} busy={busy === "stop"} onPress={() => go("stop", "Check-in stopped")} testID="tracking-stop" /> : null}
       {canWrite && t.state === "stopped" ? <SmallButton label="Start check-in again" icon={<Play size={16} color={c.ink} />} busy={busy === "resume"} onPress={() => go("resume", "Check-in open again")} testID="tracking-resume" /> : null}
       {t.state === "ended" ? (

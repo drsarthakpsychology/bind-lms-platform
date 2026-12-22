@@ -1818,6 +1818,8 @@ export type ClinicAttendanceRow = {
   online?: boolean;
   /** Online present waiting for this class to end. */
   onlineHeld?: boolean;
+  /** OPD: the admin marked them absent (no mark at all is "not marked yet"). */
+  markedAbsent?: boolean;
 };
 /** GET /clinic/admin/sessions/:id/attendance */
 export type ClinicLiveAttendance = {
@@ -1915,6 +1917,8 @@ export type ClinicTrackerRow = {
   leave: ClinicLeaveBalance;
   cases: ClinicQuota;
   visits: { planned: number; done: number; absent: number; missed: number; due: number };
+  /** False: not on the OPD list, so no cases are asked of them (left out of the case totals). Absent: does OPD. */
+  opd?: boolean;
 };
 /** GET /clinic/admin/trackers?cohort= */
 export type ClinicTrackers = { v: 1; cohortId: string; rows: ClinicTrackerRow[] };
@@ -1970,7 +1974,8 @@ export type ClinicTrackingBody = { action: "start" | "stop" | "resume" | "end" |
  * on_time / late_rule: change only how IN counts. clear: remove the marks. clear_out: remove only a check-out added by hand.
  */
 /** In or out with no `at` never replaces a time already there. clear_out with `note` (even empty) also sets the note back to it. */
-export type ClinicBulkMarkBody = { userIds: string[]; action: "in" | "out" | "clear" | "clear_out" | "on_time" | "late_rule"; at?: string; note?: string; onTime?: boolean };
+/** present / absent: OPD only (marked by the admin, never scanned). Present fills the planned times, on time; absent keeps a row that says who marked it. clear takes either back. */
+export type ClinicBulkMarkBody = { userIds: string[]; action: "in" | "out" | "clear" | "clear_out" | "on_time" | "late_rule" | "present" | "absent"; at?: string; note?: string; onTime?: boolean };
 /** POST /clinic/admin/sessions/:id/attendance/on-time: everyone who checked in, or everyone expected, present and on time. */
 export type ClinicOnTimeAllBody = { scope: "checked_in" | "expected"; note?: string };
 /** `onTimeSaved` (give full attendance only): false before the database step, when the times were filled but "on time" could not be saved yet. */
@@ -2040,6 +2045,8 @@ export type ClinicTeamsView = {
   students: ClinicTeamStudent[];
   /** Per time of day: students not in a team yet, and the leads suggested for them. */
   waiting: { batch: ClinicBatch; count: number; suggestedLeads: number; leadsNeeded: number; hasTeams: boolean }[];
+  /** Students not on the OPD list: not in `students` or `waiting` (absent from older servers). */
+  notDoing?: { userId: string; name: string | null; roll: string | null }[];
 };
 /** POST /clinic/admin/opd/teams: make teams from the students of one time of day not in a team yet. */
 export type ClinicBuildTeamsBody = { cohortId: string; batch: ClinicBatch; leadIds: string[] };
@@ -2318,7 +2325,7 @@ export type ClinicRoundAdmin = {
   people: ClinicRoundPerson[];
   leads: { suggested: { morning: number; evening: number; total: number }; needed: number; picked: { morning: number; evening: number; either: number } };
   /** `seatChanges`: different numbers for some dates (absent from older servers). */
-  defaults: { startDate: string | null; endDate: string | null; weekdays: number[]; seatsPerSession: number; caseTarget: number; casesPerVisit: number; seatChanges?: ClinicSeatChange[] };
+  defaults: { startDate: string | null; endDate: string | null; weekdays: number[]; seatsPerSession: number; caseTarget: number; casesPerVisit: number; seatChanges?: ClinicSeatChange[]; /** One team per session is on for this round (absent from older servers). */ oneTeam?: boolean };
   liveTeams: number;
   history: { id: string; startDate: string; endDate: string; publishedAt: string | null }[];
   /**
@@ -2379,6 +2386,8 @@ export type ClinicRoundMakeBody = {
   keepHandMoves?: boolean;
   /** "Make anyway": with too few leads, teams grow past the most per team, evenly. Kept on the round once sent; false turns it off. */
   allowBigTeams?: boolean;
+  /** One team per session, 3 of its students each time, a 4th only when the dates need it. On unless sent false; kept on the round. */
+  oneTeam?: boolean;
 };
 /**
  * Students per day for some dates only: from and to inclusive (one day: the
@@ -2427,6 +2436,8 @@ export type ClinicRoundPreview = {
   noSession: string[];
   /** Lead changes made by hand in this draft. "Shuffle teams again" does not keep them: say so in its confirm when above 0. */
   handLeads?: number;
+  /** How the sessions came out: sessions by how many students come, and how many have more than one team. Absent on older servers. */
+  rule?: { oneTeam: boolean; sessions: number; mixed: number; sizes: Record<ClinicBatch, Record<number, number>> };
   /** Published only: cohort students with no team. */
   notInSchedule?: { userId: string; name: string | null }[];
 };
@@ -2449,8 +2460,12 @@ export type ClinicRoundLiveEdit =
   | { action: "visit"; userId: string; fromDate: string; toDate: string; /** The time of day the admin picked. */ toBatch?: ClinicBatch; notify?: boolean }
   | { action: "add"; userId: string; toTeamId?: string; notify?: boolean }
   | { action: "remove"; userId: string; notify?: boolean }
-  /** "Give days again, same teams" (21 Dec 2026): teams, leads and members stay; the days are worked out again with this many seats per session (default: the biggest team). Every student is told their team, time and days at once (notice and email). Older servers answer 400. */
-  | { action: "regive"; seats?: number; notify?: boolean }
+  /**
+   * "Give days again, same teams": teams, leads and members stay. Days on or before `keepUntil` (default and earliest:
+   * today) stay and count; later days are worked out again, one team per session (at most 4 students) unless `oneTeam`
+   * is false, then with `seats` per session. Every student is told their days still to come once (notice and email).
+   */
+  | { action: "regive"; seats?: number; keepUntil?: string; oneTeam?: boolean; notify?: boolean }
   /** The team's group chat link (https:// only, 300 characters), or null to clear it. Nobody is told. */
   | { action: "chatLink"; teamId: string; link: string | null };
 

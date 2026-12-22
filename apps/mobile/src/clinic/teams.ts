@@ -106,6 +106,7 @@ export function readTeams(v: unknown): W.ClinicTeamsView & W.ClinicTeamsModeFiel
       const batch = batchOr(w.batch);
       return batch ? [{ batch, count: num(w.count), suggestedLeads: num(w.suggestedLeads), leadsNeeded: num(w.leadsNeeded), hasTeams: bool(w.hasTeams) }] : [];
     }),
+    ...(Array.isArray(d.notDoing) ? { notDoing: arr<Raw>(d.notDoing).filter((s) => str(s.userId)).map((s) => ({ userId: str(s.userId), name: strOr(s.name), roll: strOr(s.roll) })) } : {}),
     ...(d.mode === "round" || d.mode === "rotation" ? { mode: d.mode } : {}),
   };
 }

@@ -38,6 +38,7 @@ import { notifyClinic } from "@/lib/notify/clinic";
 import { opdNotice } from "./round-notice";
 import { assertSandbox, chunk, cohortStudents, fetchAll, loadBundle, loadSettings, must, namesOf, opdSessionOf, requireCohort, studentCohort, todayOf, type Bundle, type Db, type Person } from "./data";
 import { opdDays, type GenDay } from "./opd";
+import { ONE_TEAM, sessionStats } from "./one-team";
 import { applyEdit, checkPlan, makeSchedule, makeupOptions, planStats, regiveDays, repairPlan, roomCheck, suggestLeads, type PlanProblem, type RepairMove, type RepairTrim, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
 import { TEAM_RULE, changedUsers, diffPlan, nextTeamNames, type LiveRow, type RotWant } from "./team-plan";
 import { clockWords, isWeekdayRow, loadTeams, nextDaysLine, roundModeOf, soft, stepMissing, timesOf, toDayRequest, type DayRequestRow, type MemberRow, type TeamRow } from "./teams";
@@ -121,6 +122,8 @@ export type RoundParams = {
   keepTeams?: boolean;
   /** "Make anyway": teams may grow past the most per team when there are too few leads. */
   allowBigTeams?: boolean;
+  /** One team per session, 3 of its students each time (./one-team.ts). On for every schedule made from 23 Dec 2026 unless turned off. */
+  oneTeam?: boolean;
   /** Lead changes by hand in the draft (not scheduler input). */
   handLeads?: number;
 };
@@ -147,7 +150,7 @@ export const UNDO_MS = 5 * 60_000;
 export { parseEmails };
 
 export const ROUNDS_NOT_READY = "OPD preferences are not switched on yet. They start once the OPD preferences database update is run.";
-export const CASE_TARGET = 7;
+export const CASE_TARGET = 8;
 /** Students per OPD session when the admin has not set one (a fallback only, not a team-size rule). */
 export const DEFAULT_SEATS_PER_SESSION = 7;
 const BATCHES = ["morning", "evening"] as const;
@@ -723,7 +726,7 @@ export async function roundAdmin(db: Db, cohort: string | null | undefined, canW
     counts,
     people,
     leads: { suggested: { morning: s.morning, evening: s.evening, total: s.total }, needed: s.needed, picked },
-    defaults: cur ? { ...defaults, startDate: cur.params?.startDate ?? cur.start_date, endDate: cur.params?.endDate ?? cur.end_date, weekdays: cur.params?.weekdays ?? defaults.weekdays, caseTarget: cur.params?.caseTarget ?? CASE_TARGET, casesPerVisit: cur.params?.casesPerVisit ?? defaults.casesPerVisit, seatChanges: cur.params?.seatChanges ?? [] } : defaults,
+    defaults: cur ? { ...defaults, startDate: cur.params?.startDate ?? cur.start_date, endDate: cur.params?.endDate ?? cur.end_date, weekdays: cur.params?.weekdays ?? defaults.weekdays, caseTarget: cur.params?.caseTarget ?? CASE_TARGET, casesPerVisit: cur.params?.casesPerVisit ?? defaults.casesPerVisit, seatChanges: cur.params?.seatChanges ?? [], oneTeam: cur.params?.oneTeam ?? true } : { ...defaults, oneTeam: true },
     liveTeams: ctx.live.teams.length,
     history: ctx.rounds.filter((r) => r.status === "published").map((r) => ({ id: r.id, startDate: r.start_date, endDate: r.end_date, publishedAt: r.published_at })),
     ...(inviteRows ? { invite: await inviteSummary(db, ctx, cur, inviteList) } : {}),
@@ -1087,6 +1090,9 @@ async function makeCtx(db: Db, round: RoundRow, params: RoundParams, seed: numbe
       if (s) leaveDates.set(l.user_id, [...(leaveDates.get(l.user_id) ?? []), s.date]);
     }
   }
+  // Extra days the admin gave (kind "extra") are not part of the schedule: never counted, never moved, and no second visit that date.
+  const extraDates = new Map<string, string[]>();
+  for (const a of b.assignments) if (a.kind === "extra") extraDates.set(a.user_id, [...(extraDates.get(a.user_id) ?? []), a.date]);
   const rounds = (await loadRounds(db, cohortId)) ?? [];
   const lost = new Map<string, number>();
   for (const r of rounds) {
@@ -1100,7 +1106,7 @@ async function makeCtx(db: Db, round: RoundRow, params: RoundParams, seed: numbe
   const days: GenDay[] = applySeatChanges(opdDays({ seats: seatsFor(params, b.settings), startDate: start, endDate: end, holidays: params.holidays ?? b.settings.holidays, cancelled: cancelledKeys(b.sessions), from }), params.seatChanges);
   const students: RoundStudent[] = people.map((p) => {
     const pr = prefOf.get(p.userId);
-    const away = [...new Set([...(pr?.unavailable ?? []), ...(leaveDates.get(p.userId) ?? [])])].sort();
+    const away = [...new Set([...(pr?.unavailable ?? []), ...(leaveDates.get(p.userId) ?? []), ...(extraDates.get(p.userId) ?? [])])].sort();
     const fixed = fixedDay.get(p.userId);
     return {
       userId: p.userId,
@@ -1117,7 +1123,7 @@ async function makeCtx(db: Db, round: RoundRow, params: RoundParams, seed: numbe
   const allTeams = soft(await db.from("clinic_teams").select("*").eq("cohort_id", cohortId), [] as TeamRow[]) ?? [];
   const logged = new Set(b.logs.map((l) => l.assignment_id));
   const known = new Set(people.map((p) => p.userId));
-  const fixedVisits = b.assignments.filter((a) => logged.has(a.id) && known.has(a.user_id) && a.date >= from && a.date <= end).map((a) => ({ userId: a.user_id, date: a.date, batch: a.batch }));
+  const fixedVisits = b.assignments.filter((a) => a.kind !== "extra" && logged.has(a.id) && known.has(a.user_id) && a.date >= from && a.date <= end).map((a) => ({ userId: a.user_id, date: a.date, batch: a.batch }));
   // Students who travel together (admin links): one team each group. None before the pairs update.
   const pairIds = await readPairs(db, cohortId).catch(() => new Map<string, string>());
   const byPair = new Map<string, string[]>();
@@ -1141,9 +1147,10 @@ async function makeCtx(db: Db, round: RoundRow, params: RoundParams, seed: numbe
     fixedVisits,
     together,
     ...(params.allowBigTeams ? { allowBig: true } : {}),
+    ...(params.oneTeam ? { oneTeam: true } : {}),
   };
   const hash = createHash("sha256")
-    .update(JSON.stringify({ students: input.students.map((s) => ({ ...s, name: null })), leadIds: [...input.leadIds].sort(), days: input.days, caseTarget: input.caseTarget, casesPerVisit: input.casesPerVisit, keep: Boolean(keepTeams), ...(together.length ? { together } : {}) }))
+    .update(JSON.stringify({ students: input.students.map((s) => ({ ...s, name: null })), leadIds: [...input.leadIds].sort(), days: input.days, caseTarget: input.caseTarget, casesPerVisit: input.casesPerVisit, keep: Boolean(keepTeams), ...(together.length ? { together } : {}), ...(params.oneTeam ? { oneTeam: true } : {}) }))
     .digest("hex")
     .slice(0, 32);
   return { round, b, people, params, input, hash, live: loaded, allTeams, window: { start, end, from }, logged, names: new Map(people.map((p) => [p.userId, p.name])) };
@@ -1178,10 +1185,12 @@ export async function makeRound(db: Db, id: string, body: ClinicRoundMakeBody, a
   const prev = r.params ?? {};
   const params: RoundParams = {
     ...prev,
-    ...Object.fromEntries(Object.entries({ startDate: body.startDate, endDate: body.endDate, weekdays: body.weekdays, seatsPerSession: body.seatsPerSession, seats: body.seats, caseTarget: body.caseTarget, casesPerVisit: body.casesPerVisit, holidays: body.holidays, seatChanges: body.seatChanges, keepTeams: body.keepTeams, allowBigTeams: body.allowBigTeams }).filter(([, v]) => v !== undefined)),
+    ...Object.fromEntries(Object.entries({ startDate: body.startDate, endDate: body.endDate, weekdays: body.weekdays, seatsPerSession: body.seatsPerSession, seats: body.seats, caseTarget: body.caseTarget, casesPerVisit: body.casesPerVisit, holidays: body.holidays, seatChanges: body.seatChanges, keepTeams: body.keepTeams, allowBigTeams: body.allowBigTeams, oneTeam: body.oneTeam }).filter(([, v]) => v !== undefined)),
   };
   // First schedule for a cohort: new random teams; from the second period on: keep the same teams.
   if (params.keepTeams === undefined) params.keepTeams = hadPublished;
+  // Owner, 23 Dec 2026: one team per session is the rule unless the admin turns it off.
+  if (params.oneTeam === undefined) params.oneTeam = true;
   // A new shuffle loses lead changes made by hand (the confirm said so).
   if (body.reroll || seedOf(r) === null) delete params.handLeads;
   if (params.startDate && params.endDate && params.endDate < params.startDate) throw new ApiFail("bad_request", "The end date must be on or after the start date.", { fields: ["endDate"] });
@@ -1253,6 +1262,13 @@ async function noSessionDates(ctx: MakeCtx, plan: RoundPlan): Promise<string[]> 
   return [...out].sort();
 }
 
+/** How the sessions came out against the one team rule. */
+function ruleOf(plan: RoundPlan, oneTeam: boolean): NonNullable<ClinicRoundPreview["rule"]> {
+  const own = new Map(plan.teams.flatMap((t) => t.members.map((m) => [m, t.key] as const)));
+  const s = sessionStats(plan.visits, (u) => own.get(u) ?? null);
+  return { oneTeam, sessions: s.sessions, mixed: s.mixed.length, sizes: s.sizes };
+}
+
 async function previewFrom(db: Db, ctx: MakeCtx): Promise<ClinicRoundPreview> {
   const r = ctx.round;
   const plan = r.plan;
@@ -1313,6 +1329,7 @@ async function previewFrom(db: Db, ctx: MakeCtx): Promise<ClinicRoundPreview> {
     stale: r.status === "published" ? [] : staleOf(ctx, plan),
     noSession: await noSessionDates(ctx, plan),
     handLeads: r.params?.handLeads ?? 0,
+    rule: ruleOf(plan, Boolean(r.params?.oneTeam)),
   };
   if (r.status === "published") {
     const placed = new Set(ctx.live.members.map((m) => m.user_id));
@@ -1376,7 +1393,7 @@ async function writeDays(db: Db, ctx: MakeCtx, plan: RoundPlan, users: ReadonlyS
   const scope = users ?? new Set(ctx.input.students.map((x) => x.userId));
   const inScope = (u: string) => scope.has(u);
   const want: RotWant[] = plan.visits.filter((v) => inScope(v.userId) && v.date >= from && v.date <= end).map((v) => ({ userId: v.userId, date: v.date, batch: v.batch, teamId: v.teamKey, extra: v.guest }));
-  const rows = (ctx.b.assignments as AssignmentPlus[]).filter((a) => inScope(a.user_id) && a.date >= from && a.date <= end);
+  const rows = (ctx.b.assignments as AssignmentPlus[]).filter((a) => a.kind !== "extra" && inScope(a.user_id) && a.date >= from && a.date <= end);
   const live: LiveRow[] = rows.map((a) => ({ id: a.id, userId: a.user_id, date: a.date, batch: a.batch, logged: ctx.logged.has(a.id) }));
   const planned = [...new Set([...ctx.input.days.map((d) => `${d.date}|${d.batch}`), ...rows.map((a) => `${a.date}|${a.batch}`), ...want.map((w) => `${w.date}|${w.batch}`)])];
   const teamUsers = new Set([...plan.people.map((p) => p.userId), ...rows.map((a) => a.user_id)].filter(inScope));
@@ -1664,7 +1681,7 @@ export function scheduleText(plan: Pick<RoundPlan, "visits">, t: Pick<RoundPlan[
 }
 
 /** The one publish notice per student. Claimed first (notified_at from empty to now): only one press ever sends. */
-async function sendPublishNotices(db: Db, r: RoundRow, plan: RoundPlan, ctx: MakeCtx, actor: string | null, now: number): Promise<number> {
+async function sendPublishNotices(db: Db, r: RoundRow, plan: RoundPlan, ctx: MakeCtx, actor: string | null, now: number, title = "Your OPD schedule is ready"): Promise<number> {
   const won = must(await db.from("clinic_opd_rounds").update({ notified_at: iso(now) }).eq("id", r.id).is("notified_at", null).select("id"), [] as { id: string }[]);
   if (!won.length) return 0;
   const times = timesOf(ctx.b.settings);
@@ -1672,7 +1689,7 @@ async function sendPublishNotices(db: Db, r: RoundRow, plan: RoundPlan, ctx: Mak
   let notified = 0;
   for (const t of plan.teams) {
     const lead = t.leadId ? ctx.names.get(t.leadId) ?? null : null;
-    for (const u of t.members) notified += await opdNotice({ userId: u, title: "Your OPD schedule is ready", text: scheduleText(plan, t, u, lead, times, ctx.window.from), sentBy: actor, key: `opd-round:${r.id}:schedule:${r.edits ?? 0}:${stamp}` });
+    for (const u of t.members) notified += await opdNotice({ userId: u, title, text: scheduleText(plan, t, u, lead, times, ctx.window.from), sentBy: actor, key: `opd-round:${r.id}:schedule:${r.edits ?? 0}:${stamp}` });
   }
   return notified;
 }
@@ -1894,20 +1911,36 @@ export async function liveEdit(db: Db, id: string, edit: ClinicRoundLiveEdit, ac
 }
 
 /**
- * "Give days again, same teams" on the published schedule (owner, 21 Dec 2026). Teams, leads and
- * members stay exactly as they are; the team days and visits are worked out again with `seats`
- * per session (default: the biggest team, so one whole team fits a session) on today's facts.
- * Then the same writes as Publish step 6 and the OPD settings (no team, member or time of day
- * writes: those do not change). Days before tomorrow and logged days never change. Every student
- * is told their team, time and days at once (notice and email); with notify false nobody is told.
+ * "Give days again, same teams" on the published schedule (owner, 21 and 23 Dec 2026). Teams,
+ * leads and members stay exactly as they are. Days on or before `keepUntil` (default and earliest:
+ * today) stay as they are live and count towards each student's visits; only later days are worked
+ * out again on today's facts, one team per session (3 students, 4 at most) unless `oneTeam` is
+ * false. Then the same writes as Publish step 6 and the OPD settings (no team, member or time of
+ * day writes: those do not change). Logged days and extra days never change. Every student is told
+ * once, their days still to come (notice and email); with notify false nobody is told.
  */
 async function regiveLive(db: Db, r: RoundRow, edit: Extract<ClinicRoundLiveEdit, { action: "regive" }>, actor: string, now: number): Promise<ClinicRoundPreview> {
   const plan = r.plan!;
-  const seats = edit.seats ?? DEFAULT_SEATS_PER_SESSION;
-  const params: RoundParams = { ...(r.params ?? {}), seats: { morning: seats, evening: seats }, keepTeams: true };
+  const oneTeam = edit.oneTeam !== false;
+  const seats = oneTeam ? Math.min(edit.seats ?? ONE_TEAM.most, ONE_TEAM.most) : edit.seats ?? DEFAULT_SEATS_PER_SESSION;
+  const params: RoundParams = { ...(r.params ?? {}), seats: { morning: seats, evening: seats }, keepTeams: true, oneTeam };
   const ctx = await makeCtx(db, r, params, seedOf(r) ?? 0, now);
-  const next = regiveDays(plan, ctx.input);
-  const hard = checkPlan(next, ctx.input).filter((p) => p.hard);
+  const today = todayOf(now);
+  const keepUntil = edit.keepUntil && edit.keepUntil > today ? edit.keepUntil : today;
+  if (!ctx.input.days.some((d) => d.date > keepUntil)) throw new ApiFail("conflict", `There are no OPD days after ${fmtDay(keepUntil)}. Pick an earlier date.`);
+  // The kept days are the live ones, so a day changed by hand stays exactly as the student sees it.
+  const keyOfTeam = new Map(plan.teams.map((t) => [t.teamId ?? t.key, t.key]));
+  const own = new Map(plan.teams.flatMap((t) => t.members.map((m) => [m, t.key] as const)));
+  const known = new Set(ctx.input.students.map((s) => s.userId));
+  const kept = (ctx.b.assignments as AssignmentPlus[])
+    .filter((a) => a.kind !== "extra" && known.has(a.user_id) && a.date >= ctx.window.start && a.date <= keepUntil)
+    .map((a) => {
+      const teamKey = keyOfTeam.get(a.team_id ?? "") ?? own.get(a.user_id) ?? "";
+      return { userId: a.user_id, date: a.date, batch: a.batch, teamKey, guest: teamKey !== own.get(a.user_id) };
+    });
+  const next = regiveDays({ ...plan, visits: [...kept, ...plan.visits.filter((v) => v.date > keepUntil)] }, ctx.input, keepUntil);
+  const fixedVisits = [...kept, ...(ctx.input.fixedVisits ?? []).filter((f) => f.date > keepUntil)];
+  const hard = checkPlan(next, { ...ctx.input, fixedVisits }).filter((p) => p.hard);
   if (hard.length) throw new ApiFail("conflict", `Fix these first: ${hard.slice(0, 3).map(problemText).join(" ")}`, { problems: hard.map(problemText) });
   // Claimed first (edits counter): two presses never both write. A held publish Undo ends here (the days changed).
   const quiet = edit.notify === false;
@@ -1923,9 +1956,11 @@ async function regiveLive(db: Db, r: RoundRow, edit: Extract<ClinicRoundLiveEdit
   if (!rows[0]) throw new ApiFail("conflict", "The schedule just changed. Reload and try again.");
   const rowByKey = new Map(next.teams.filter((t) => t.teamId).map((t) => [t.key, t.teamId!]));
   await writeDays(db, ctx, next, null, rowByKey, actor, now);
+  // A session for each new day, so the admin can mark who came.
+  await syncOpdSessions(db, r.cohort_id, { ...next, visits: next.visits.filter((v) => v.date > keepUntil) }, timesOf(ctx.b.settings), actor);
   must(await db.from("clinic_opd_settings").upsert({ cohort_id: r.cohort_id, start_date: ctx.window.start, end_date: ctx.window.end, seats: seatsFor(params, ctx.b.settings), updated_by: actor, updated_at: iso(now) }, { onConflict: "cohort_id" }), null);
   // Told right away (owner, 21 Dec 2026: no countdown here, so no wait): one notice and email each, claimed once.
-  if (!quiet) await sendPublishNotices(db, rows[0], next, ctx, actor, now);
+  if (!quiet) await sendPublishNotices(db, rows[0], next, ctx, actor, now, "Your OPD days changed");
   return previewOf(db, r.id, now);
 }
 

@@ -13,7 +13,7 @@ import { adminClinicCalls, cohortStore, useAdminClinicToday, useSessionMonth } f
 import { useOnlineQueue } from "../online";
 import { ClinicDaySkeleton, ClinicLoaded, Pills } from "./kit";
 import { SearchBox, SmallButton } from "@/admin/kit";
-import { addDays, dateLabel, minutesOf, rangeLabel, relDay, sessionTitle, timeLabel } from "../logic";
+import { addDays, dateLabel, isOpdKind, minutesOf, rangeLabel, relDay, sessionTitle, timeLabel } from "../logic";
 import type { AdminSession, Ref } from "../contract";
 import { KIND_ICON } from "../parts";
 import { NewSessionSheet, nextDraft, repeatTag, SessionManage } from "./session-day";
@@ -56,10 +56,12 @@ export function SessionCard({ s, current, prefix, today, manage, cohorts }: { s:
   const { canWrite } = useAdminRole();
   const { run, busy } = useAdminAction();
   const lock = React.useRef(false);
-  const notStarted = !!s.tracking?.ready && s.tracking.state === "not_started";
+  const notStarted = !isOpdKind(s.kind) && !!s.tracking?.ready && s.tracking.state === "not_started";
   // Ended (End session): no code to show, only the list.
   const onItsDay = (!today || s.date === today) && s.tracking?.state !== "ended";
-  const listLabel = !today || s.date === today ? "Who is in" : s.date < today ? "Who was in" : "Students";
+  // OPD is marked by the admin: no Start, no code, only the list to mark.
+  const opd = isOpdKind(s.kind);
+  const listLabel = opd ? "Mark who came" : !today || s.date === today ? "Who is in" : s.date < today ? "Who was in" : "Students";
   const start = async () => {
     if (lock.current) return;
     lock.current = true;
@@ -121,14 +123,14 @@ export function SessionCard({ s, current, prefix, today, manage, cohorts }: { s:
         </View>
       ) : !cancelled ? (
         <View style={{ flexDirection: "row", gap: space[2], alignItems: "center" }}>
-          {s.kind !== "opd_morning" && s.kind !== "opd_evening" ? (current ? (
+          {!opd ? (current ? (
             <View style={{ flex: 1 }}>
               <Button small label="Show code" icon={<QrCode size={18} color={c.onPrimary} />} onPress={() => openCode(s.id)} testID={`${prefix}-${s.id}-code`} />
             </View>
           ) : (
             <SmallButton label="Show code" icon={<QrCode size={18} color={c.ink} />} onPress={() => openCode(s.id)} testID={`${prefix}-${s.id}-code`} />
           )) : null}
-          <SmallButton label="Who is in" onPress={() => openSession(s.id)} testID={`${prefix}-${s.id}-list`} />
+          <SmallButton label={opd ? "Mark who came" : "Who is in"} onPress={() => openSession(s.id)} testID={`${prefix}-${s.id}-list`} />
         </View>
       ) : null}
       {manage && cohorts ? <SessionQuick s={s} cohorts={cohorts} prefix={prefix} /> : null}
@@ -164,7 +166,7 @@ function NoteSheet({ open, onClose, date, note, cohortId }: { open: boolean; onC
  */
 export function untrackedNow(s: AdminSession, today: string, now: number = nowIst()): boolean {
   const t = s.tracking;
-  if (s.status === "cancelled" || s.date !== today || !t?.ready || t.state !== "not_started" || t.startedAt) return false;
+  if (isOpdKind(s.kind) || s.status === "cancelled" || s.date !== today || !t?.ready || t.state !== "not_started" || t.startedAt) return false;
   return minutesOf(s.start) <= now && now < minutesOf(s.end);
 }
 
@@ -279,7 +281,7 @@ export function AdminClinicScreen() {
                   label={curS ? "Today's session" : "No session today"}
                   icon={<QrCode size={20} color={c.onPrimary} />}
                   disabled={!curS}
-                  onPress={() => curS && (curS.tracking?.ready && curS.tracking.state === "not_started" ? openSession(curS.id) : openCode(curS.id))}
+                  onPress={() => curS && (isOpdKind(curS.kind) || (curS.tracking?.ready && curS.tracking.state === "not_started") ? openSession(curS.id) : openCode(curS.id))}
                   testID="clinic-today-session"
                 />
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
@@ -420,7 +422,7 @@ export function AdminTodayBlock() {
           </T>
         </Panel>
       )}
-      {next ? (
+      {next && !isOpdKind(next.kind) ? (
         <T v="caption" tone="muted" style={{ paddingHorizontal: space[1] }}>
           The code changes every few seconds. Show it on this phone at {timeLabel(next.start)}.
         </T>

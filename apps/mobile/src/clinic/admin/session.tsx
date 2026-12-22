@@ -15,8 +15,9 @@ import { BulkTimeSheet, clinicMoment, endCounts, EndSheet, OnTimeSheet, PickedBa
 import { adminClinicCalls, useSessionDetail } from "../api";
 import { ClinicLoaded, ClinicSessionSkeleton } from "./kit";
 import type { AdminSessionDetail, MarkState, RosterRow } from "../contract";
-import { clockOf, dateLabel, KIND_NAME, sessionMeta, rangeLabel, sessionTitle, timeLabel } from "../logic";
+import { clockOf, dateLabel, isOpdKind, KIND_NAME, sessionMeta, rangeLabel, sessionTitle, timeLabel } from "../logic";
 import { RosterWord } from "../parts";
+import { OpdSessionBody } from "./opd-session";
 import { openCode } from "./today";
 
 type Filter = "all" | "in" | "out" | "missing" | "late" | "leave";
@@ -371,7 +372,7 @@ export function AdminSessionScreen() {
   return (
     <Screen listSlot title={q.data ? sessionTitle(q.data.session) : "Session"} lead={q.data ? rangeLabel(q.data.session.start, q.data.session.end) : undefined} testID="admin-session" onRefresh={refresh} refreshing={refreshing}>
       <ClinicLoaded admin q={q} what="this session" skeleton={<ClinicSessionSkeleton />}>
-        {(d) => <SessionBody d={d} />}
+        {(d) => (isOpdKind(d.session.kind) ? <OpdSessionBody d={d} /> : <SessionBody d={d} />)}
       </ClinicLoaded>
     </Screen>
   );

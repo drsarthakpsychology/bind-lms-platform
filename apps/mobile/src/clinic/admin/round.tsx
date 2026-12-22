@@ -11,7 +11,7 @@ import { ListRow, Screen, SlotRows } from "@/admin/ui";
 import { Button, Field, RowsSkeleton, screenList, Section, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { addDays, BATCH_NAME, dateLabel, parseClock, todayIST } from "../logic";
-import { adminRoundCalls, ADMIN_STATUS_WORD, changeAsk, changeDecisionLine, closeLine, dayMonth, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadEstimateOf, leadsLiveLines, moreLeadsText, roomLines, suggestLine, timePrefLabel, useChangeQueue, useRoundAdmin, useRoundPreview, type ChangeRow } from "../rounds";
+import { adminRoundCalls, ADMIN_STATUS_WORD, changeAsk, changeDecisionLine, closeLine, dayMonth, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadEstimateOf, leadsLiveLines, moreLeadsText, NEXT_PERIOD, ONE_TEAM, ONE_TEAM_LINE, roomLines, suggestLine, timePrefLabel, useChangeQueue, useRoundAdmin, useRoundPreview, type ChangeRow } from "../rounds";
 import { WEEKDAY_SHORT } from "../teams";
 import { go } from "@/api/prefetch";
 import { boardCalls, useBoard } from "../plan-api";
@@ -555,7 +555,7 @@ function LeadsTab({ v, canWrite }: { v: W.ClinicRoundAdmin; canWrite: boolean })
 
 /* ---------------------------------------------------- 3 Make schedule */
 
-function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canWrite: boolean; preview: W.ClinicRoundPreview | undefined; onMade: () => void }) {
+function MakeTab({ v, canWrite, preview, onMade, onNext }: { v: W.ClinicRoundAdmin; canWrite: boolean; preview: W.ClinicRoundPreview | undefined; onMade: () => void; onNext: () => void }) {
   const r = v.round;
   const d = v.defaults;
   const [start, setStart] = React.useState(r?.startDate ?? d.startDate ?? todayIST());
@@ -564,6 +564,9 @@ function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canW
   // Students per day, morning and evening apart, and different numbers for some dates (owner, 20 Dec 2026).
   const [seatsM, setSeatsM] = React.useState(d.seatsPerSession);
   const [seatsE, setSeatsE] = React.useState(d.seatsPerSession);
+  // One team per session (owner, 23 Dec 2026): on unless turned off. It never puts more than 4 students in a session.
+  const [oneTeam, setOneTeam] = React.useState("oneTeam" in d && d.oneTeam !== false);
+  const capped = (n: number) => (oneTeam ? Math.min(n, ONE_TEAM.most) : n);
   const [changes, setChanges] = React.useState<W.ClinicSeatChange[]>(d.seatChanges ?? []);
   const [more, setMore] = React.useState(false);
   const [cases, setCases] = React.useState(d.caseTarget);
@@ -573,6 +576,14 @@ function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canW
   const board = useBoard();
   const plannerOn = !!(board.data && board.data.ready && board.data.rules.mode !== "off");
   const { once, busy } = useOneAction();
+  if (r?.status === "published")
+    return (
+      <View style={{ gap: space[3] }} testID="make-published">
+        <T v="bodyStrong">This schedule is published</T>
+        <T tone="muted">{NEXT_PERIOD.what}</T>
+        {canWrite ? <Button label={NEXT_PERIOD.label} onPress={onNext} testID="make-next" /> : null}
+      </View>
+    );
   if (!live(r)) return canWrite ? <FromListStart v={v} /> : <Quiet>Nothing to make yet.</Quiet>;
   const round = r!;
   const moved = start !== round.startDate || end !== round.endDate;
@@ -590,7 +601,7 @@ function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canW
       throw e;
     }
   }, "Schedule made. Nothing is published yet.").then((x) => x && onMade());
-  const makeCall = (big: boolean) => adminRoundCalls.make(round.id, { startDate: start, endDate: end, weekdays: days.map(Number).sort((a, b) => a - b), seats: { morning: seatsM, evening: seatsE }, ...(changes.length || d.seatChanges?.length ? { seatChanges: changes } : {}), caseTarget: cases, casesPerVisit: perVisit, ...(v.liveTeams ? { keepTeams: keep } : {}), ...(big ? { allowBigTeams: true } : {}) });
+  const makeCall = (big: boolean) => adminRoundCalls.make(round.id, { startDate: start, endDate: end, weekdays: days.map(Number).sort((a, b) => a - b), seats: { morning: capped(seatsM), evening: capped(seatsE) }, ...("oneTeam" in d ? { oneTeam } : {}), ...(changes.length || d.seatChanges?.length ? { seatChanges: changes } : {}), caseTarget: cases, casesPerVisit: perVisit, ...(v.liveTeams ? { keepTeams: keep } : {}), ...(big ? { allowBigTeams: true } : {}) });
   return (
     <View style={{ gap: space[4] }}>
       {round.open ? (
@@ -606,18 +617,29 @@ function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canW
         </T>
       ) : null}
       <MultiPills label="OPD days of the week" value={days} onChange={setDays} options={[1, 2, 3, 4, 5, 6, 0].map((x) => ({ id: String(x), name: WEEKDAY_SHORT[x]! }))} testID="make-day" />
-      <T v="bodyStrong">Students per day</T>
+      {"oneTeam" in d ? (
+        <View style={{ gap: space[1] }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space[1] }}>
+            <Check on={oneTeam} onPress={() => setOneTeam((x) => !x)} label="One team per session" testID="make-oneteam" />
+            <T v="body">One team per session</T>
+          </View>
+          <T v="small" tone="muted">
+            {ONE_TEAM_LINE}
+          </T>
+        </View>
+      ) : null}
+      <T v="bodyStrong">{oneTeam ? "Most students in a session" : "Students per day"}</T>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
         <T v="body" style={{ flex: 1 }}>
           Morning
         </T>
-        <Stepper value={seatsM} onChange={setSeatsM} min={0} max={60} label="Morning students per day" small testID="make-seats-morning" />
+        <Stepper value={capped(seatsM)} onChange={setSeatsM} min={0} max={oneTeam ? ONE_TEAM.most : 60} label="Morning students per day" small testID="make-seats-morning" />
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
         <T v="body" style={{ flex: 1 }}>
           Evening
         </T>
-        <Stepper value={seatsE} onChange={setSeatsE} min={0} max={60} label="Evening students per day" small testID="make-seats-evening" />
+        <Stepper value={capped(seatsE)} onChange={setSeatsE} min={0} max={oneTeam ? ONE_TEAM.most : 60} label="Evening students per day" small testID="make-seats-evening" />
       </View>
       <SeatChanges value={changes} onChange={setChanges} canWrite={canWrite} min={start} />
       <Button kind="text" full={false} label={more ? "Less" : "More"} onPress={() => setMore((x) => !x)} testID="make-more" />
@@ -888,7 +910,7 @@ function Body({ v, last, setLast, start }: { v: W.ClinicRoundAdmin; last: LastIn
         ) : tab === "leads" ? (
           <LeadsTab key={r?.id ?? "none"} v={v} canWrite={canWrite} />
         ) : tab === "make" ? (
-          <MakeTab key={r?.id ?? "none"} v={v} canWrite={canWrite} preview={p} onMade={() => setTab("preview")} />
+          <MakeTab key={r?.id ?? "none"} v={v} canWrite={canWrite} preview={p} onMade={() => setTab("preview")} onNext={() => setTab("prefs")} />
         ) : tab === "preview" ? (
           r && (r.status === "draft" || r.status === "closed" || r.status === "publishing") ? (
             <ClinicLoaded admin q={pq} what="the preview" skeleton={<RowsSkeleton rows={6} />}>
@@ -912,7 +934,7 @@ function Body({ v, last, setLast, start }: { v: W.ClinicRoundAdmin; last: LastIn
           <RequestsTab canWrite={canWrite} preview={pub ? ppq.data : undefined} />
         )}
       </TabSwap>
-      {r?.status === "published" && tab === "published" && canWrite ? <Button kind="quiet" label="Start the next period" onPress={() => setTab("prefs")} testID="round-next" /> : null}
+      {r?.status === "published" && tab === "published" && canWrite ? <Button kind="quiet" label={NEXT_PERIOD.label} onPress={() => setTab("prefs")} testID="round-next" /> : null}
     </View>
   );
 }

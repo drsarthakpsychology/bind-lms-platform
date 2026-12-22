@@ -5,20 +5,21 @@ import { cn } from "@/lib/utils";
 
 /**
  * The things a student does most on OPD, one tap each at the top of the page
- * (owner, 20 Dec 2026): scan for attendance, upload a case paper, ask for
- * leave, and the dates they cannot come. Large targets, plain words.
+ * (owner, 20 Dec 2026): upload a case paper, ask for leave, and the dates they
+ * cannot come. Scan shows only on a day with a class to scan (owner, 23 Dec
+ * 2026: OPD attendance is marked by the admin). Large targets, plain words.
  */
 export const QUICK = [
-  { href: "/attendance/scan", label: "Scan attendance", icon: QrCode },
+  { href: "/attendance/scan", label: "Scan attendance", icon: QrCode, needs: "scan" as const },
   { href: "/opd?view=papers", label: "Upload case paper", icon: FileUp, needs: "papers" as const },
   { href: "/leave", label: "Ask for leave", icon: CalendarOff },
   { href: "/opd?view=availability", label: "Days I cannot come", icon: CalendarX, needs: "away" as const },
 ];
 
-export function OpdQuickActions({ papers, away }: { papers: boolean; away: boolean }) {
-  const items = QUICK.filter((q) => (q.needs === "papers" ? papers : q.needs === "away" ? away : true));
+export function OpdQuickActions({ papers, away, scan = false }: { papers: boolean; away: boolean; /** They have a session today that is not OPD and can be scanned. */ scan?: boolean }) {
+  const items = QUICK.filter((q) => (q.needs === "papers" ? papers : q.needs === "away" ? away : q.needs === "scan" ? scan : true));
   return (
-    <nav aria-label="Quick actions" className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-4">
+    <nav aria-label="Quick actions" className="grid min-w-0 grid-cols-2 gap-2 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
       {items.map((q, i) => (
         <Link
           key={q.href}

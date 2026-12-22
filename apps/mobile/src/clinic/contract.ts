@@ -222,6 +222,10 @@ export type RosterRow = {
   online?: boolean;
   /** Online present given, counted once the class is over. */
   onlineHeld?: boolean;
+  /** OPD: the admin marked them absent. */
+  markedAbsent?: boolean;
+  /** On leave only because the OPD day was missed. */
+  missedOpd?: boolean;
 };
 export type AdminSessionDetail = {
   session: AdminSession;
@@ -268,6 +272,8 @@ export type ClinicStudent = {
   attendancePct: number | null;
   /** OPD visits over with no case log. */
   unsubmitted: number;
+  /** False: not on the OPD list, so no cases are asked of them. */
+  opd?: false;
 };
 export type ClinicStudents = { cohortId: string | null; items: ClinicStudent[] };
 

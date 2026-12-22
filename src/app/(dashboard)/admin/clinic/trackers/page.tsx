@@ -5,6 +5,7 @@ import { clinicAdmin } from "../_ui/page-bits";
 import { RemindButton } from "../_ui/remind";
 import { findFrom } from "@/lib/admin/find";
 import { sendNotificationAction } from "../../emails/notify-actions";
+import { opdSetList } from "@/lib/clinic/engine/actions";
 import { cohortTotals } from "../_ui/tracker-logic";
 import { Trackers } from "../_ui/trackers";
 
@@ -28,6 +29,7 @@ export default async function TrackersPage({ searchParams }: { searchParams: Pro
           find={find}
           remind={canWrite ? <RemindButton cohortId={res.data.cohortId} remind={remindLogs} due={cohortTotals(res.data.rows).logsDue} /> : null}
           notify={canWrite ? sendNotificationAction : undefined}
+          addToOpd={canWrite ? opdSetList : undefined}
         />
       ) : (
         <ClinicLoadError res={res} what="the trackers" href={`/admin/clinic/trackers${q}`} />

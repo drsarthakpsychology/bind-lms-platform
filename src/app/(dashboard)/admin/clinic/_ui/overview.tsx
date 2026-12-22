@@ -3,6 +3,7 @@ import { QrCode } from "lucide-react";
 
 import { KIND_LABEL, dayLong, timeRange } from "@/components/clinic/format";
 import type { ClinicAdminOverview, ClinicCohortRef, ClinicSession } from "@/lib/clinic/types";
+import { isOpdKind } from "@/lib/clinic/scannable";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Rows, RowItem, Status, btn, nameLink } from "../../_v2/kit";
 import { StartButton, type ToolsApi } from "./attendance-tools";
@@ -69,7 +70,8 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
   const qs = q ? `${q}&` : "?";
   const cur = isToday ? currentSession(data.sessions, data.today, now ?? 0) : null;
   // Today's session opens with the code right there once tracking runs; before that its page (Start tracking).
-  const curHref = cur ? (cur.tracking?.ready && cur.tracking.state === "not_started" ? `/admin/clinic/session/${cur.id}${q}` : `/admin/clinic/session/${cur.id}/code${q}`) : null;
+  // OPD has no code: its page is the list to mark.
+  const curHref = cur ? (isOpdKind(cur.kind) || (cur.tracking?.ready && cur.tracking.state === "not_started") ? `/admin/clinic/session/${cur.id}${q}` : `/admin/clinic/session/${cur.id}/code${q}`) : null;
   const next = calendar?.sessions ? comingUp(calendar.sessions, day) : [];
   return (
     <UndoProvider>
@@ -152,9 +154,9 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
                         <Status tone="quiet">Cancelled</Status>
                       ) : (
                         <span className="type-small type-num">
-                          {c.in} of {c.expected} in
+                          {c.in} of {c.expected} {isOpdKind(s.kind) ? "came" : "in"}
                           {c.late ? `, ${c.late} late` : ""}
-                          {c.out ? `, ${c.out} left` : ""}
+                          {c.out && !isOpdKind(s.kind) ? `, ${c.out} left` : ""}
                           {c.onLeave ? `, ${c.onLeave} on leave` : ""}
                         </span>
                       )}
@@ -164,13 +166,13 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
                       <span className="flex shrink-0 flex-wrap gap-2">
                         {!onItsDay || s.tracking?.state === "ended" ? null : s.tracking?.ready && s.tracking.state === "not_started" ? (
                           data.canWrite && track && s.tracking.canStart ? <StartButton sessionId={s.id} track={track} /> : null
-                        ) : s.kind !== "opd_morning" && s.kind !== "opd_evening" ? (
+                        ) : !isOpdKind(s.kind) ? (
                           <Link href={`/admin/clinic/session/${s.id}/code${q}`} className={btn.ink}>
                             <QrCode aria-hidden /> Show code
                           </Link>
                         ) : null}
                         <Link href={`/admin/clinic/session/${s.id}${q}`} className={btn.quiet}>
-                          {s.date < data.today ? "Who was in" : "Attendance"}
+                          {isOpdKind(s.kind) ? "Mark who came" : s.date < data.today ? "Who was in" : "Attendance"}
                         </Link>
                       </span>
                     ) : null}
