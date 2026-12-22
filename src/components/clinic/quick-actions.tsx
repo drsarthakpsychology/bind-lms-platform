@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils";
  */
 export const QUICK = [
   { href: "/attendance/scan", label: "Scan attendance", icon: QrCode },
-  { href: "#case-papers", label: "Upload case paper", icon: FileUp, needs: "papers" as const },
+  { href: "/opd?view=papers", label: "Upload case paper", icon: FileUp, needs: "papers" as const },
   { href: "/leave", label: "Ask for leave", icon: CalendarOff },
-  { href: "#opd-availability", label: "Days I cannot come", icon: CalendarX, needs: "away" as const },
+  { href: "/opd?view=availability", label: "Days I cannot come", icon: CalendarX, needs: "away" as const },
 ];
 
 export function OpdQuickActions({ papers, away }: { papers: boolean; away: boolean }) {

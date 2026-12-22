@@ -74,8 +74,8 @@ describe("My OPD card", () => {
     expect(statusLine("scheduled", { startDate: null, required: 7 })).toBeNull();
     expect(casesText({ done: 7, required: 7, remaining: 0 })).toBe("All 7 cases done.");
     expect(papersLine({ due: 0, overdue: 0, changes: 0 })).toBeNull();
-    render(<OpdPlanCard plan={plan({ status: "needs_details", upcoming: [] })} onFillIn="#opd-availability" />);
-    expect(screen.getByRole("link", { name: "Fill in" }).getAttribute("href")).toBe("#opd-availability");
+    render(<OpdPlanCard plan={plan({ status: "needs_details", upcoming: [] })} onFillIn="/opd?view=availability" />);
+    expect(screen.getByRole("link", { name: "Fill in" }).getAttribute("href")).toBe("/opd?view=availability");
   });
 
   it("the Home card: next day, cases and papers, one link to OPD", () => {

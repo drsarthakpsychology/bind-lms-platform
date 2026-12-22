@@ -184,7 +184,7 @@ export function MyOpdTeamRow() {
   if (!meta) return null;
   return (
     <RowList>
-      <Row href="/opd" icon={<UsersRound />} title="My OPD team" meta={meta} />
+      <Row href="/opd?view=availability" icon={<UsersRound />} title="My OPD team" meta={meta} />
     </RowList>
   );
 }

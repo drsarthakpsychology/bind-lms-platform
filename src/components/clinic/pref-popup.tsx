@@ -59,7 +59,7 @@ export function PrefPopup({ data }: { data: ClinicMyRound | null }) {
           <button type="button" className={quietButton} onClick={close}>
             {PREF_POPUP.later}
           </button>
-          <Link href="/opd" className={cn(primaryButton, "justify-center")} onClick={close}>
+          <Link href="/opd?view=availability" className={cn(primaryButton, "justify-center")} onClick={close}>
             {PREF_POPUP.fill}
           </Link>
         </DialogFooter>

@@ -358,7 +358,7 @@ describe("Home and Clinic lines", () => {
     render(<TodayBlock today={{ ...base, prefDue: { closesAt: CLOSES, filled: false } }} />);
     expect(screen.getByText("Fill your OPD preference")).toBeTruthy();
     expect(screen.queryByText(/Open until/)).toBeNull();
-    expect(screen.getByRole("link", { name: /Fill your OPD preference/ }).getAttribute("href")).toBe("/opd");
+    expect(screen.getByRole("link", { name: /Fill your OPD preference/ }).getAttribute("href")).toBe("/opd?view=availability");
   });
   it("the next OPD day after publish", () => {
     deviceOffset(-330);
@@ -445,7 +445,7 @@ describe("save once, invite list and the Home popup", () => {
     expect(screen.getByRole("dialog")).toBeTruthy();
     expect(screen.getByText(PREF_POPUP.title)).toBeTruthy();
     expect(screen.getByText(PREF_POPUP.line)).toBeTruthy();
-    expect(screen.getByRole("link", { name: PREF_POPUP.fill }).getAttribute("href")).toBe("/opd");
+    expect(screen.getByRole("link", { name: PREF_POPUP.fill }).getAttribute("href")).toBe("/opd?view=availability");
     fireEvent.click(screen.getByRole("button", { name: PREF_POPUP.later }));
     expect(screen.queryByRole("dialog")).toBeNull();
     first.unmount();

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ProgressLine } from "@/components/ds/parts";
+import { primaryButton, ProgressLine } from "@/components/ds/parts";
 import type { ClinicMyOpdPlan, ClinicOpdPlanStatus, ClinicTodayOpdPlanFields } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
 import { dayLong, dayShort, timeRange } from "./format";
@@ -64,8 +64,12 @@ export function papersLine(p: { due: number; overdue: number; changes: number })
   return { text: `Case papers to upload: ${owe + p.changes}${bits.length ? ` (${bits.join(", ")})` : ""}.`, late: p.overdue > 0 };
 }
 
-/** `cases`: show the cases line (left out where the page already shows the count). */
-export function OpdPlanCard({ plan, onFillIn, cases = true }: { plan: ClinicMyOpdPlan; onFillIn?: string; cases?: boolean }) {
+/**
+ * `cases`: show the cases line (left out where the page already shows the count).
+ * `upcoming`: list every planned day (left out where the page's own visit list shows them).
+ * `action`: the one primary action under the summary (papers owed, fill in, and so on).
+ */
+export function OpdPlanCard({ plan, onFillIn, cases = true, upcoming = true, action }: { plan: ClinicMyOpdPlan; onFillIn?: string; cases?: boolean; upcoming?: boolean; action?: { href: string; label: string } }) {
   const next = plan.upcoming[0] ?? null;
   const status = statusLine(plan.status, { startDate: plan.startDate, required: plan.cases.required });
   const papers = papersLine(plan.papers);
@@ -117,7 +121,7 @@ export function OpdPlanCard({ plan, onFillIn, cases = true }: { plan: ClinicMyOp
         {papers ? <p className={cn("type-small font-semibold", papers.late && "text-status-alert-fg")}>{papers.text}</p> : null}
       </div>
 
-      {plan.upcoming.length > 1 ? (
+      {upcoming && plan.upcoming.length > 1 ? (
         <div className="flex min-w-0 flex-col gap-1">
           <h3 className="type-small font-semibold">Upcoming days</h3>
           <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
@@ -142,6 +146,12 @@ export function OpdPlanCard({ plan, onFillIn, cases = true }: { plan: ClinicMyOp
             ))}
           </ul>
         </div>
+      ) : null}
+
+      {action ? (
+        <Link href={action.href} className={cn(primaryButton, "sm:self-start")}>
+          {action.label}
+        </Link>
       ) : null}
     </section>
   );

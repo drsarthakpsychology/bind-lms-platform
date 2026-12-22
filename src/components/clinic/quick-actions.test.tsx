@@ -10,7 +10,8 @@ describe("OPD quick actions (student website)", () => {
     const nav = screen.getByRole("navigation", { name: "Quick actions" });
     expect(nav.querySelectorAll("a")).toHaveLength(4);
     expect(screen.getByRole("link", { name: "Scan attendance" }).getAttribute("href")).toBe("/attendance/scan");
-    expect(screen.getByRole("link", { name: "Upload case paper" }).getAttribute("href")).toBe("#case-papers");
+    expect(screen.getByRole("link", { name: "Upload case paper" }).getAttribute("href")).toBe("/opd?view=papers");
+    expect(screen.getByRole("link", { name: "Days I cannot come" }).getAttribute("href")).toBe("/opd?view=availability");
   });
   it("hides what the page cannot show", () => {
     render(<OpdQuickActions papers={false} away={false} />);
