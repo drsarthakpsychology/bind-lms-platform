@@ -229,10 +229,25 @@ describe("OPD email words", () => {
   });
 });
 
+/** The papers of cases done offline: an OPD day has its one PDF on the first list (requests-cases.test.tsx). */
+async function offlinePapers() {
+  (useLocalSearchParams as jest.Mock).mockReturnValue({ show: "waiting" });
+  const real = api.get.bind(api);
+  jest.spyOn(api, "get").mockImplementation((async (path: string, o?: unknown) => {
+    const r = await real(path, o as never);
+    return path === "/clinic/admin/opd/papers" ? { ...(r as object), papers: (r as { papers: object[] }).papers.map((p) => ({ ...p, caseSource: "offline" })) } : r;
+  }) as never);
+}
+
 describe("a paper on the wrong case", () => {
   beforeEach(async () => {
     mock.reset();
     await signInAs("admin@example.com");
+    await offlinePapers();
+  });
+  afterEach(() => {
+    (useLocalSearchParams as jest.Mock).mockReturnValue({});
+    jest.restoreAllMocks();
   });
 
   it("moves it to another case of the student, and Undo moves it back", async () => {

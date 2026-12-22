@@ -83,7 +83,7 @@ describe("reading the plan", () => {
     expect(PLAN_WORDS.next(PLAN.upcoming[0]!, "2026-12-20")).toBe("Next OPD: Tue 22 Dec, morning, 11 am to 2 pm");
     expect(PLAN_WORDS.cases(4, 7)).toBe("Cases: 4 of 7 done. 3 to go.");
     expect(PLAN_WORDS.internship(PLAN)).toBe("Internship: 1 month. OPD from Mon 7 Dec.");
-    expect(PLAN_WORDS.papers(PLAN.papers)).toBe("Case papers to upload: 2 (1 late)");
+    expect(PLAN_WORDS.papers(PLAN.papers)).toBe("Case PDFs to send: 2 (1 late)");
     setPhoneOffsetForTest(-300);
     expect(PLAN_WORDS.next(PLAN.upcoming[0]!, "2026-12-21")).toBe("Next OPD: Tomorrow, morning, 11 am to 2 pm India time");
     for (const status of ["needs_details", "not_started", "waiting", "finished", "on_hold"] as const) {
@@ -107,7 +107,7 @@ describe("the plan card", () => {
     expect(screen.getByText("Also in this session: 2 from your team")).toBeTruthy();
     expect(screen.getByText(PLAN.updates[0]!.text)).toBeTruthy();
     expect(screen.getByTestId("opd-plan-papers-link")).toBeTruthy();
-    expect(screen.getByLabelText("Case papers, 2 to upload")).toBeTruthy();
+    expect(screen.getByLabelText("My cases, 2 to upload")).toBeTruthy();
   });
   it("shows teammate names when the server sends them", async () => {
     await render(<PlanPart plan={{ ...PLAN, upcoming: [{ ...PLAN.upcoming[0]!, teamMates: 2, teamMateNames: ["Riya", "Aman"] }] }} />);
@@ -137,15 +137,6 @@ describe("the OPD screen with a plan", () => {
     await render(<OpdScreen />);
     await wf(() => expect(screen.getByTestId("opd-cases-line")).toBeTruthy());
     expect(screen.queryByTestId("opd-plan")).toBeNull();
-  });
-  it("a case log tells how many papers the cases need, with a way to upload", async () => {
-    jest.spyOn(api, "post").mockResolvedValueOnce({ assignmentId: "x", date: "2026-12-19", batch: "morning", state: "done", log: { cases: 2, absent: false, note: null }, caseIds: ["c1", "c2"], papersDue: 2 });
-    const r = await clinicCalls.logCases({ assignmentId: "x", cases: 2 });
-    expect(r.papersDue).toBe(2);
-    expect(papersWord(2)).toBe("Upload 2 case papers.");
-    expect(papersWord(1)).toBe("Upload 1 case paper.");
-    jest.spyOn(api, "post").mockResolvedValueOnce({ assignmentId: "x", date: "2026-12-19", batch: "morning", state: "done", log: null });
-    expect((await clinicCalls.logCases({ assignmentId: "x", cases: 2 })).papersDue).toBe(0);
   });
 });
 
@@ -288,7 +279,7 @@ describe("the case papers screen", () => {
     );
     await wf(() => expect(screen.getByTestId("papers-todo")).toBeTruthy());
     expect(screen.getByText(/^Done offline at the district hospital, /)).toBeTruthy();
-    expect(screen.getByTestId("case-case-4")).toBeTruthy();
+    expect(screen.queryByTestId("case-case-1")).toBeNull();
     expect(screen.getByTestId("paper-case-2-case-line").props.children).toBe("Late. Upload it as soon as you can.");
     await fireEvent.press(screen.getByTestId("paper-case-1-case-upload"));
     await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Uploaded. Waiting for review."));

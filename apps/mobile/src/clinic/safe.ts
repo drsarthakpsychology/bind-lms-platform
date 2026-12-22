@@ -388,25 +388,6 @@ export function adminLeaves(v: unknown): C.AdminLeave[] {
   });
 }
 
-/** GET /clinic/admin/leave with the days off OPD (newer servers): one queue for the admin. */
-export function adminLeaveQueue(v: unknown): C.AdminLeaveQueue {
-  const r = obj(v);
-  const leaves = adminLeaves(v);
-  if (!Array.isArray(r.daysOff)) return { leaves };
-  const daysOff = r.daysOff.flatMap((x) => {
-    const o = obj(x);
-    const g = readRange(o);
-    return g && str(o.userId) && str(o.cohortId) ? [{ ...g, userId: str(o.userId), cohortId: str(o.cohortId), name: strOr(o.name), roll: strOr(o.roll) }] : [];
-  });
-  return { leaves, daysOff };
-}
-
-/** POST /clinic/admin/leave/bulk: the ones done (as leave rows) and the ones not, with the reason. */
-export function leaveBulkResult(v: unknown): { done: C.LeaveRequest[]; failed: { id: string; message: string }[] } {
-  const r = obj(v);
-  return { done: arr(r.done).map(leave), failed: arr(r.failed).map((x) => ({ id: str(obj(x).id), message: str(obj(x).message, "Not changed.") })) };
-}
-
 /** GET /clinic/admin/trackers: everyone's leaves, cases, visits and attendance. */
 export function trackers(v: unknown): C.ClinicStudents {
   const r = obj(v);

@@ -1,24 +1,21 @@
 /**
- * Online attendance, the admin side (docs/app/ONLINE_ATTENDANCE.md): the
- * requests queue (finder, chips Waiting / Approved / Not approved, approve
- * or not approve one or many, Undo in the notice), Mark online (pick
+ * Online attendance, the admin side (docs/app/ONLINE_ATTENDANCE.md): Mark online (pick
  * students, then classes or every chosen weekday; the server's count first,
  * only Confirm saves; Undo), read only for a View Admin, and a calm line on
  * a server without it.
  */
-import { fireEvent, screen, waitFor, within } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import * as React from "react";
 
 import type * as W from "@/api/contract";
 import { ApiFailure } from "@/api/errors";
 import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
-import { AdminOnlineScreen, assignBody, assignMissing, queueOrder } from "@/clinic/admin/online";
-import { AdminClinicScreen } from "@/clinic/admin/today";
+import { AdminOnlineScreen, assignBody, assignMissing } from "@/clinic/admin/online";
 import { cohortStore } from "@/clinic/api";
 import { setOnlineMock } from "@/clinic/mock-online";
 import { todayIST } from "@/clinic/logic";
-import { assignLine, decideLine, onlineOff, previewLine, readQueue } from "@/clinic/online";
+import { assignLine, onlineOff, previewLine } from "@/clinic/online";
 import { ToastHost } from "@/ds/toast";
 import { render } from "./utils";
 
@@ -44,27 +41,7 @@ describe("words and rules", () => {
     expect(previewLine(res({ sessions: [] }))).toBe("No in-person classes in those dates.");
     expect(assignLine(res({}))).toBe("Marked online present: 3 now, 5 after their class. 2 skipped.");
     expect(assignLine(res({ marked: 0, held: 0 }))).toBe("Nothing new was marked.");
-    expect(decideLine("approve", { changed: 3, skipped: 1 })).toBe("Approved: 3 requests. 1 skipped (already approved or on leave).");
-    expect(decideLine("decline", { changed: 1, skipped: 0 })).toBe("Not approved: 1 request.");
-    for (const line of [previewLine(res({})), assignLine(res({})), decideLine("approve", { changed: 1, skipped: 0 })]) expect(line).not.toMatch(DASH);
-  });
-  it("waiting oldest first, then decided newest first; withdrawn left out", () => {
-    const q = readQueue({ ready: true, requests: [
-      { id: "a", status: "pending", createdAt: "2026-12-19T10:00:00Z", session: { id: "s" } },
-      { id: "b", status: "pending", createdAt: "2026-12-18T10:00:00Z", session: { id: "s" } },
-      { id: "c", status: "approved", createdAt: "2026-12-10T10:00:00Z", decidedAt: "2026-12-11T10:00:00Z", session: { id: "s" } },
-      { id: "d", status: "declined", createdAt: "2026-12-10T10:00:00Z", decidedAt: "2026-12-15T10:00:00Z", session: { id: "s" } },
-      { id: "e", status: "withdrawn", createdAt: "2026-12-10T10:00:00Z", session: { id: "s" } },
-    ] });
-    expect(queueOrder(q.requests).map((r) => r.id)).toEqual(["b", "a", "d", "c"]);
-  });
-  it("the class is over: from the server, or worked out from its end when an older answer has no such field", () => {
-    const q = readQueue({ ready: true, requests: [
-      { id: "a", status: "pending", over: false, session: { id: "s", date: "2020-01-01", end: "13:00" } },
-      { id: "b", status: "pending", session: { id: "s", date: "2020-01-01", end: "13:00" } },
-      { id: "c", status: "pending", session: { id: "s", date: "2099-01-01", end: "13:00" } },
-    ] });
-    expect(q.requests.map((r) => r.over)).toEqual([false, true, false]);
+    for (const line of [previewLine(res({})), assignLine(res({}))]) expect(line).not.toMatch(DASH);
   });
   it("what Confirm sends, and what is missing first", () => {
     const base = { cohortId: "c2", userIds: ["u5", "u3"], sessionIds: [], days: ["tue" as const, "mon" as const], from: "2026-12-01", to: "2026-12-31", reason: " college " };
@@ -78,7 +55,7 @@ describe("words and rules", () => {
   });
 });
 
-describe("the requests queue", () => {
+describe("the screen", () => {
   beforeAll(async () => {
     await session.boot();
   });
@@ -89,49 +66,9 @@ describe("the requests queue", () => {
   });
   afterEach(() => jest.restoreAllMocks());
 
-  it("approves a picked request with Undo that puts it back waiting", async () => {
-    const post = jest.spyOn(api, "post");
-    await render(withToast(<AdminOnlineScreen />));
-    const row = await screen.findByTestId("oq-or1", {}, { timeout: 8000 });
-    expect(within(row).getByText("Waiting")).toBeTruthy();
-    expect(within(row).getByText("Meera Pillai")).toBeTruthy();
-    // The finder narrows by name.
-    await fireEvent.changeText(screen.getByTestId("online-find-search"), "zzz");
-    await wf(() => expect(screen.queryByTestId("oq-or1")).toBeNull());
-    await fireEvent.press(screen.getByTestId("online-find-clear"));
-    await fireEvent.press(await screen.findByTestId("oq-or1-check"));
-    await fireEvent.press(await screen.findByTestId("online-approve"));
-    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Approved: 1 request."));
-    expect(post).toHaveBeenCalledWith("/clinic/admin/online/decide", { ids: ["or1"], decision: "approve" });
-    await fireEvent.press(screen.getByTestId("online-find-chips-approved"));
-    await wf(() => expect(within(screen.getByTestId("oq-or1")).getByText("Approved")).toBeTruthy());
-    await fireEvent.press(screen.getByTestId("toast-action"));
-    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Undone."));
-    expect(post).toHaveBeenCalledWith("/clinic/admin/online/undo", { batchId: expect.any(String) });
-    await fireEvent.press(screen.getByTestId("online-find-chips-pending"));
-    await wf(() => expect(within(screen.getByTestId("oq-or1")).getByText("Waiting")).toBeTruthy());
-  });
-
-  it("not approve with a note the student sees", async () => {
-    const post = jest.spyOn(api, "post");
-    await render(withToast(<AdminOnlineScreen />));
-    await fireEvent.press(await screen.findByTestId("online-pick-all", {}, { timeout: 8000 }));
-    await fireEvent.press(await screen.findByTestId("online-decline"));
-    await fireEvent.changeText(await screen.findByTestId("online-decline-note"), "Please come in person");
-    await fireEvent.press(screen.getByTestId("online-decline-go"));
-    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Not approved: 1 request."));
-    expect(post).toHaveBeenCalledWith("/clinic/admin/online/decide", { ids: ["or1"], decision: "decline", note: "Please come in person" });
-    await fireEvent.press(screen.getByTestId("online-find-chips-declined"));
-    await wf(() => expect(screen.getByText("Your note: Please come in person")).toBeTruthy());
-  });
-
-  it("a View Admin reads the queue but cannot pick or act", async () => {
+  it("a View Admin cannot pick or act", async () => {
     await signInAs("viewadmin@example.com");
     await render(<AdminOnlineScreen />);
-    await screen.findByTestId("oq-or1", {}, { timeout: 8000 });
-    expect(screen.queryByTestId("oq-or1-check")).toBeNull();
-    expect(screen.queryByTestId("online-pick-all")).toBeNull();
-    await fireEvent.press(screen.getByText("Mark online"));
     await wf(() => expect(screen.getByTestId("online-mark-locked")).toBeTruthy());
     expect(screen.queryByTestId("online-students-find-search")).toBeNull();
   });
@@ -147,11 +84,6 @@ describe("the requests queue", () => {
     await wf(() => expect(screen.getByText("Online attendance is not set up yet")).toBeTruthy());
   });
 
-  it("one entry in the clinic tools, with how many are waiting", async () => {
-    await render(<AdminClinicScreen />);
-    await wf(() => expect(within(screen.getByTestId("clinic-online")).getByText("1 waiting")).toBeTruthy());
-  });
-
   it("a server that is down (503 without its own code) is an error to pull again, not 'not set up'", async () => {
     const real = api.get.bind(api);
     jest.spyOn(api, "get").mockImplementation(((path: string, opts?: unknown) => (path.startsWith("/clinic/admin/online") ? Promise.reject(new ApiFailure("server_error", "Something went wrong on our side. Try again in a minute.", 503)) : real(path, opts as never))) as typeof api.get);
@@ -160,28 +92,6 @@ describe("the requests queue", () => {
     expect(screen.queryByText("Online attendance is not set up yet")).toBeNull();
     expect(onlineOff(new ApiFailure("server_error", "x", 503))).toBe(false);
     expect(onlineOff(new ApiFailure("unavailable", "x", 503))).toBe(true);
-  });
-
-  it("a failed Undo says why and offers Try again", async () => {
-    const real = api.post.bind(api);
-    let fail = true;
-    const post = jest.spyOn(api, "post").mockImplementation(((path: string, body?: unknown) => {
-      if (path === "/clinic/admin/online/undo" && fail) {
-        fail = false;
-        return Promise.reject(new ApiFailure("network", "Check your internet and try again."));
-      }
-      return real(path, body);
-    }) as typeof api.post);
-    await render(withToast(<AdminOnlineScreen />));
-    await fireEvent.press(await screen.findByTestId("oq-or1-check", {}, { timeout: 8000 }));
-    await fireEvent.press(await screen.findByTestId("online-approve"));
-    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Approved: 1 request."));
-    await fireEvent.press(screen.getByTestId("toast-action"));
-    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Check your internet and try again."));
-    expect(within(screen.getByTestId("toast-action")).getByText("Try again")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("toast-action"));
-    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Undone."));
-    expect(post.mock.calls.filter((x) => x[0] === "/clinic/admin/online/undo")).toHaveLength(2);
   });
 });
 
@@ -199,8 +109,6 @@ describe("Mark online", () => {
   it("every chosen weekday: the count first, only Confirm saves, then Undo", async () => {
     const post = jest.spyOn(api, "post");
     await render(withToast(<AdminOnlineScreen />));
-    await screen.findByTestId("oq-or1", {}, { timeout: 8000 });
-    await fireEvent.press(screen.getByText("Mark online"));
     await fireEvent.changeText(await screen.findByTestId("online-students-find-search", {}, { timeout: 8000 }), "sana");
     await fireEvent.press(await screen.findByTestId("os-u5-check"));
     await fireEvent.press(screen.getByTestId("online-students-find-clear"));
@@ -234,8 +142,6 @@ describe("Mark online", () => {
 
   it("picked classes: one student, one class, then back to the students with nothing picked", async () => {
     await render(withToast(<AdminOnlineScreen />));
-    await screen.findByTestId("oq-or1", {}, { timeout: 8000 });
-    await fireEvent.press(screen.getByText("Mark online"));
     await fireEvent.press(await screen.findByTestId("os-u12-check", {}, { timeout: 8000 }));
     await fireEvent.press(screen.getByTestId("online-next"));
     const first = (await screen.findAllByTestId(/^oc-.+-check$/, {}, { timeout: 8000 }))[0]!;
@@ -253,8 +159,6 @@ describe("Mark online", () => {
     const post = jest.spyOn(api, "post");
     const today = todayIST();
     await render(withToast(<AdminOnlineScreen />));
-    await screen.findByTestId("oq-or1", {}, { timeout: 8000 });
-    await fireEvent.press(screen.getByText("Mark online"));
     await fireEvent.press(await screen.findByTestId("os-u12-check", {}, { timeout: 8000 }));
     await fireEvent.press(screen.getByTestId("online-next"));
     await fireEvent.press(await screen.findByTestId("online-classes-all", {}, { timeout: 8000 }));

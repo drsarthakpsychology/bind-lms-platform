@@ -26,7 +26,7 @@ describe("Today: adaptive OPD", () => {
     setPhoneOffsetForTest(330);
     await render(<TodayBlockView d={{ ...DAY, opdPlan: { status: "scheduled", next: { date: "2026-12-22", batch: "morning", start: "11:00", end: "14:00" }, casesDone: 3, casesRequired: 7, papersDue: 2 } }} />);
     expect(screen.getByText("Next OPD: Tue 22 Dec, morning, 11 am to 2 pm")).toBeTruthy();
-    expect(screen.getByText("Case papers to upload: 2")).toBeTruthy();
+    expect(screen.getByText("Case PDFs to send: 2")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("today-opd-plan"));
     expect(go).toHaveBeenCalledWith("/clinic/opd");
   });

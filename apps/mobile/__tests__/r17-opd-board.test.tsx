@@ -225,11 +225,23 @@ describe("one student's OPD: read only and the staff note", () => {
   });
 });
 
+/** The papers of cases done offline: an OPD day has its one PDF on the first list (requests-cases.test.tsx). */
+async function offlinePapers() {
+  (useLocalSearchParams as jest.Mock).mockReturnValue({ show: "waiting" });
+  const real = api.get.bind(api);
+  jest.spyOn(api, "get").mockImplementation((async (path: string, o?: unknown) => {
+    const r = await real(path, o as never);
+    return path === "/clinic/admin/opd/papers" ? { ...(r as object), papers: (r as { papers: object[] }).papers.map((p) => ({ ...p, caseSource: "offline" })) } : r;
+  }) as never);
+}
+
 describe("case papers review", () => {
   beforeEach(async () => {
     mock.reset();
     await signInAs("admin@example.com");
+    await offlinePapers();
   });
+  afterEach(() => (useLocalSearchParams as jest.Mock).mockReturnValue({}));
 
   it("one by one: a note is needed to ask for changes; after a decision the next paper opens", async () => {
     await render(withToast(<AdminOpdPapersScreen />));
@@ -267,6 +279,6 @@ describe("case papers review", () => {
   it("staff without the review permission get a plain line", async () => {
     jest.spyOn(api, "get").mockRejectedValue(new ApiFailure("forbidden", "No", 403));
     await render(<AdminOpdPapersScreen />);
-    await wf(() => expect(screen.getByText("No access to case papers")).toBeTruthy());
+    await wf(() => expect(screen.getByText("No access to case PDFs")).toBeTruthy());
   });
 });

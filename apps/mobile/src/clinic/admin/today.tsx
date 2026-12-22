@@ -1,4 +1,4 @@
-import { CalendarClock, CalendarDays, CalendarOff, ChartColumn, ClipboardList, Hospital, MonitorPlay, Play, Plus, QrCode, SlidersHorizontal, StickyNote } from "lucide-react-native";
+import { CalendarClock, CalendarDays, CalendarOff, ChartColumn, ClipboardList, Hospital, Play, Plus, QrCode, SlidersHorizontal, StickyNote } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -10,7 +10,6 @@ import { Button, Field, IconDot, Row, Sheet, T } from "@/ds";
 import { Enter } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { adminClinicCalls, cohortStore, useAdminClinicToday, useSessionMonth } from "../api";
-import { useOnlineQueue } from "../online";
 import { ClinicDaySkeleton, ClinicLoaded, Pills } from "./kit";
 import { SearchBox, SmallButton } from "@/admin/kit";
 import { addDays, dateLabel, isOpdKind, minutesOf, rangeLabel, relDay, sessionTitle, timeLabel } from "../logic";
@@ -239,9 +238,6 @@ export function AdminClinicScreen() {
   const q = useAdminClinicToday(day);
   // Opens on today; the next sessions are under Coming up, and Calendar picks another day.
   const first = q.data;
-  // Online attendance requests waiting (0 while it is not set up, or on an older server).
-  const oq = useOnlineQueue();
-  const onlineWaiting = oq.data?.ready ? oq.data.counts.pending : 0;
   const { refresh, refreshing } = useRefreshAdmin();
   const [note, setNote] = React.useState(false);
   const [adding, setAdding] = React.useState<"new" | "next" | null>(null);

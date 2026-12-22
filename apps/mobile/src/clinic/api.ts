@@ -89,12 +89,6 @@ export const clinicCalls = {
   askEarly: async (body: W.ClinicEarlyLeaveBody) => S.leave(await api.post<unknown>("/clinic/leave/early", body)),
   cancelLeave: (id: string) => api.del<{ cancelled: true }>(`/clinic/leave/${enc(id)}`),
   setBatch: async (batch: C.Batch) => S.opdPage(await api.put<unknown>("/clinic/opd/batch", { batch } satisfies W.ClinicBatchBody)),
-  /** `papersDue`: the case papers this log still needs (adaptive OPD; 0 on older servers). */
-  logCases: async (body: W.ClinicCaseLogBody) => {
-    const r = await api.post<unknown>("/clinic/opd/logs", body);
-    const due = (r as { papersDue?: unknown } | null)?.papersDue;
-    return Object.assign(S.visit(r), { papersDue: typeof due === "number" && due > 0 ? Math.round(due) : 0 });
-  },
 };
 
 /* -------------------------------------------------------------- admin */
