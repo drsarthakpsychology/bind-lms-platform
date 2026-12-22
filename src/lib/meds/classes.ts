@@ -4,7 +4,7 @@
  * is special to each (and the family's danger signs, which stay on every page).
  * The one picture here explains how the whole family works.
  */
-import { AKATHISIA, BENZO_FITS, BENZO_MORE, DEPENDENCE, LIVER, LOW_SODIUM, MANIA, METABOLIC, NMS, OVERDOSE, PROLACTIN, RASH_NOW, SEROTONIN, SLEEPY_BREATH, SPASM, SPASM_BREATH, SUICIDE, TARDIVE, TCA_OVERDOSE, type TimeStep } from "./care";
+import { AKATHISIA, BENZO_FITS, BENZO_MORE, DEPENDENCE, FALL, LIVER, LOW_SODIUM, MANIA, METABOLIC, NMS, OVERDOSE, PROLACTIN, RASH_NOW, SEROTONIN, SLEEPY_BREATH, SPASM, SPASM_BREATH, SUICIDE, TARDIVE, TCA_OVERDOSE, type TimeStep } from "./care";
 import type { MedDiagram } from "./diagrams";
 export { classHref } from "./class-href";
 import { dangerParts, type DangerPart } from "./page";
@@ -191,7 +191,7 @@ export const CLASSES: MedClass[] = [
     line: "For short-term severe anxiety, poor sleep, alcohol withdrawal and catatonia.",
     group: "Anxiety and sleep",
     now: [SLEEPY_BREATH, BENZO_FITS, "Driving or leaving home while asleep", OVERDOSE],
-    sameDay: [BENZO_MORE, "A fall, or new confusion, in an older person", "Doing things at night that the person does not remember", "Wheezing on propranolol: hospital now if breathing is hard"],
+    sameDay: [BENZO_MORE, FALL, "Doing things at night that the person does not remember", "Wheezing on propranolol: hospital now if breathing is hard"],
     slow: [DEPENDENCE, "Poor memory with long use"],
     notice: ["Calm within the hour, then sleepiness and slow thinking", "Anxiety that returns between doses: often the medicine wearing off", "Gaps in memory, so therapy may not stick", "Asking for the next supply early"],
     rows: [
