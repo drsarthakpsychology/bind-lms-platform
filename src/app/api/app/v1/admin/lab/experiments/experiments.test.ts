@@ -14,6 +14,11 @@ vi.mock("@/lib/access/blocks", async () => (await import("@/lib/app-api/test-gua
 vi.mock("@/lib/rate-limit", async () => (await import("@/lib/app-api/test-guard")).rateMock());
 vi.mock("@/lib/rate-limit-fast", async () => (await import("@/lib/app-api/test-guard")).fastRateMock());
 
+vi.mock("@/app/(dashboard)/study/actions", async () => {
+  const { normalise } = await import("@/lib/learn/engine");
+  return { loadLearnState: async () => ({ ...normalise(null), owner: "x" }), saveLearnState: async () => ({ ok: true, clamped: false }) };
+});
+
 import { clearDeviceCache } from "@/lib/app-api/devices";
 import { clearLabMarksCache } from "@/lib/lab/marks-server";
 import { GET as labHome } from "../../../lab/route";
@@ -26,6 +31,7 @@ const set = (body: unknown, token = ADMIN_TOKEN) => POST(appReq("/admin/lab/expe
 beforeEach(() => {
   resetGuard();
   clearLabMarksCache();
+  G.flags = { learn: "unlocked", lab: "unlocked" };
   G.db.tables.admin_settings = [];
   G.db.tables.profiles.push(profileRow({ id: VIEW_ID, email: "view@x.org", role: "view_admin" }));
   G.db.tables.app_devices.push({ id: "d9", user_id: VIEW_ID, device_id: "phone-aaaaaaaaaaaaaaaa", name: "x", platform: "android", push_token: null, active: true, activated_at: null, last_seen_at: null });

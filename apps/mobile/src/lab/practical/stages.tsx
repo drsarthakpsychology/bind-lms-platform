@@ -396,6 +396,9 @@ export function ClassStage({ exp, spec, run, onNext }: { exp: string; spec: Prac
         </View>
         <T v="small" tone="muted" num>{`Middle half of the class: ${f(t.p25)} to ${f(t.p75)}. Median ${f(t.median)}.`}</T>
         {place ? <T v="bodyStrong">{`${place.text}${place.counted ? "" : " Your run is not counted in the class totals."}`}</T> : null}
+        <T v="small" tone="muted">
+          {ROUGH}
+        </T>
       </View>
       <View style={{ gap: space[2] }}>
         <Label>Why only this score is compared</Label>
