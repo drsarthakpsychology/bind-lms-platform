@@ -237,6 +237,8 @@ export function pathFromLink(input: string): string {
   if ((m = /^\/notifications\/([^/]+)$/.exec(p))) return `/notification/${m[1]}`;
   if ((m = /^\/verify\/([^/]+)$/.exec(p))) return `/verify/${m[1]}`;
   if (p === "/achievements") return "/certificates";
+  if (p === "/me/record") return "/record";
+  if (p === "/me/requests") return "/requests";
   // The certificate email's "View" link and a certificate notice open the certificate itself.
   if ((m = /^\/achievements\/([^/]+)$/.exec(p))) return `/certificate/${m[1]}`;
   if (p === "/practise" || p === "/practice") return "/practise";

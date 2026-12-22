@@ -1,3 +1,4 @@
+import { courseEndCalls, openCourseFile } from "@/course-end/api";
 import { useLocalSearchParams } from "expo-router";
 import { pushOnce } from "@/api/prefetch";
 import { config } from "@/lib/config";
@@ -233,6 +234,7 @@ function Credentials({ r }: { r: AdminStudentRow }) {
           )
         }
       </Loaded>
+      <SmallButton label="Course record (PDF)" onPress={() => openCourseFile(() => courseEndCalls.studentRecordFile(r.id))} testID="student-course-record" />
     </Block>
   );
 }
