@@ -412,6 +412,7 @@ export function trackers(v: unknown): C.ClinicStudents {
   const r = obj(v);
   return {
     cohortId: strOr(r.cohortId),
+    attendanceMin: Math.max(0, Math.min(100, Math.round(num(r.attendanceMin, 75)))),
     items: arr(r.rows)
       .map((x) => {
         const o = obj(x);
@@ -430,6 +431,7 @@ export function trackers(v: unknown): C.ClinicStudents {
           leavesLeft: l.left,
           opdTotal: num(q.total),
           extras,
+          ...(extras ? { extraList: arr(q.extras).map((e) => ({ id: strOr(obj(e).id), count: num(obj(e).count), note: strOr(obj(e).note) })) } : {}),
           casesDone: num(q.done),
           visits: num(vs.done),
           absences: num(vs.absent) + num(vs.missed),

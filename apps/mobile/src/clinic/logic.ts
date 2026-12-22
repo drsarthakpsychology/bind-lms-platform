@@ -393,8 +393,13 @@ export function leavesLine(left: number): string {
 }
 
 /** "5 of 8 cases done". */
-export function casesLine(done: number, total: number): string {
-  return `${done} of ${total} case${total === 1 ? "" : "s"} done`;
+export function casesLine(done: number, total: number, extra = 0): string {
+  return `${done} of ${caseTarget(total, extra)} case${total === 1 ? "" : "s"} done`;
+}
+
+/** Cases to do with the extra ones the admin gave: "8 + 2 extra" (the 8 never changes). `total` holds the extras. */
+export function caseTarget(total: number, extra: number): string {
+  return extra > 0 ? `${total - extra} + ${extra} extra` : String(total);
 }
 
 /** Visits still needed for the cases left. */

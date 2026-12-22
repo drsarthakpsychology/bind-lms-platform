@@ -9,11 +9,13 @@ import { Notice } from "@/admin/kit";
 import { dateLabel } from "../logic";
 import { DATES_WORDS } from "../opd-list";
 import { useBoard } from "../plan-api";
-import { useChangeQueue, useRoundAdmin } from "../rounds";
+import { useAdminRequests } from "../api";
+import { REQUEST_SECTIONS } from "../requests";
+import { useRoundAdmin } from "../rounds";
 
 /**
  * OPD in the app, one place in the owner's order (21 Dec 2026): 1 OPD list and
- * dates, 2 Students' answers, 3 Arrange, 4 Schedule, 5 Requests, 6 Case papers, 7 Progress.
+ * dates, 2 Students' answers, 3 Arrange, 4 Schedule, 5 Requests, 6 Case PDFs, 7 Progress.
  * Each step says where it stands in one line and opens the screens it holds
  * (the OPD board, OPD schedule, OPD teams and OPD timetable, moved under one
  * roof). Older servers: the lines fall back to what each step is for.
@@ -81,8 +83,8 @@ export function hubGroups(): HubGroup[] {
         { id: "hub-published", title: "Published", to: sched("published"), icon: CalendarCheck },
       ],
     },
-    { key: "requests", n: 5, label: "Requests", rows: [{ id: "hub-changes", title: "Change requests", to: sched("requests"), icon: Inbox }] },
-    { key: "papers", n: 6, label: "Case papers", rows: [{ id: "hub-papers", title: "Case papers", meta: "Check uploaded papers", to: "/admin/clinic/papers", icon: FileText }] },
+    { key: "requests", n: 5, label: "Requests", rows: [{ id: "hub-changes", title: "Requests", meta: "Leave, OPD leave, online", to: "/admin/clinic/requests", icon: Inbox }] },
+    { key: "papers", n: 6, label: "Case PDFs", rows: [{ id: "hub-papers", title: "Case PDFs", meta: "Accept what students sent", to: "/admin/clinic/papers", icon: FileText }] },
     {
       key: "progress",
       n: 7,
@@ -105,7 +107,7 @@ export function hubDuplicates(groups: readonly HubGroup[]): string[] {
 export function AdminOpdHubScreen() {
   const board = useBoard();
   const round = useRoundAdmin();
-  const changes = useChangeQueue("pending");
+  const asked = useAdminRequests();
   const { refresh, refreshing } = useRefreshAdmin();
   const b = board.data && board.data.ready ? board.data : null;
   const rv = round.data && round.data.ready ? round.data.round : null;
@@ -116,7 +118,7 @@ export function AdminOpdHubScreen() {
     filled: b?.prefsCount ? b.prefsCount.filled : null,
     waiting: b?.prefsCount ? b.prefsCount.waiting : null,
     round: rv ? { status: rv.status, open: rv.open, closesAt: rv.closesAt, endDate: rv.endDate, leads: rv.leadIds.length } : null,
-    requests: changes.data && changes.data.ready ? changes.data.requests.length : null,
+    requests: asked.data ? REQUEST_SECTIONS.reduce((n, s) => n + asked.data.sections[s.id].waiting.length, 0) : null,
     datesMissing: noDates,
   });
   const lineOf = (k: HubGroup["key"]): string | null => (k in lines ? lines[k as keyof typeof lines] : null);

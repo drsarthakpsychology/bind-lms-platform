@@ -297,7 +297,7 @@ export function AdminClinicScreen() {
                     <Button small kind="quiet" style={STRETCH} label="OPD" icon={<Hospital size={18} color={c.ink} />} onPress={() => go("/admin/clinic/opd-hub")} testID="clinic-opd-hub" />
                   </View>
                   <View style={QUICK_CELL}>
-                    <Button small kind="quiet" style={STRETCH} label={d.pendingLeaves ? `Leave · ${d.pendingLeaves}` : "Leave"} icon={<CalendarOff size={18} color={c.ink} />} onPress={() => go("/admin/clinic/leaves")} testID="clinic-leaves" />
+                    <Button small kind="quiet" style={STRETCH} label={d.pendingLeaves ? `Requests (${d.pendingLeaves})` : "Requests"} icon={<CalendarOff size={18} color={c.ink} />} onPress={() => go("/admin/clinic/requests")} testID="clinic-requests" />
                   </View>
                   <View style={{ ...QUICK_CELL, flexBasis: "100%" }}>
                     <Button small kind="quiet" style={STRETCH} label="Attendance" icon={<ClipboardList size={18} color={c.ink} />} onPress={() => go("/admin/clinic/sessions")} testID="clinic-sessions" />
@@ -326,7 +326,7 @@ export function AdminClinicScreen() {
                 items={[
                   { value: sum("in") + sum("out"), label: `of ${sum("expected")} came${isToday ? " today" : ""}` },
                   { value: sum("late"), label: "late", tone: "warn" },
-                  { value: d.pendingLeaves, label: "leave waiting", tone: "warn", onPress: () => go("/admin/clinic/leaves"), testID: "clinic-tile-leaves" },
+                  { value: d.pendingLeaves, label: "requests waiting", tone: "warn", onPress: () => go("/admin/clinic/requests"), testID: "clinic-tile-requests" },
                 ]}
               />
               <Group title={isToday ? "Today" : `Sessions on ${dateLabel(d.date)}`} count={d.sessions.length || undefined}>
@@ -364,7 +364,6 @@ export function AdminClinicScreen() {
               </Group> : null}
               <Group title="More">
                 <Panel rows>
-                  <Row title="Online attendance" meta="Requests to attend online" icon={<IconDot icon={MonitorPlay} />} trailing={onlineWaiting ? `${onlineWaiting} waiting` : undefined} onPress={() => go("/admin/clinic/online")} testID="clinic-online" />
                   <Row title="Sessions" meta="Weekly repeating sessions and the next two weeks" icon={<IconDot icon={CalendarClock} />} onPress={() => go("/admin/clinic/timetable")} testID="clinic-timetable" />
                   <Row title="Leaves allowed" meta="Leaves and OPD cases for each student" icon={<IconDot icon={SlidersHorizontal} />} onPress={() => go("/admin/clinic/allowances")} testID="clinic-allowances" />
                   <Row title="Progress" meta="Attendance and cases for everyone" icon={<IconDot icon={ChartColumn} />} trailing={d.logsDue ? `${d.logsDue} logs due` : undefined} onPress={() => go("/admin/clinic/trackers")} testID="clinic-trackers" />
