@@ -79,7 +79,7 @@ function Pairs({ pairs }: { pairs: NonNullable<QuickSection["pairs"]> }) {
   return (
     <RowList>
       {pairs.map((p, i) => (
-        <Row key={i} href={p.noteId ? `/study/notes/${p.noteId}` : undefined} title={p.label} meta={p.value || undefined} />
+        <Row key={i} href={p.noteId ? `/study/notes/${p.noteId}` : p.href} title={p.label} meta={p.value || undefined} />
       ))}
     </RowList>
   );

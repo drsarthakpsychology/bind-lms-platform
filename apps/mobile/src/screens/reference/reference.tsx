@@ -235,8 +235,13 @@ export function EntryBody({ e, labelOf, onOpen, extra }: { e: RefEntry; labelOf:
               extra?.impairment ? { label: "Impairment", value: extra.impairment } : null,
             ] satisfies (Fact | null)[]}
           />
+          {e.deep?.case ? (
+            <Block title="A case" testID="ref-case">
+              <T v="reading">{e.deep.case}</T>
+            </Block>
+          ) : null}
           {e.features.length ? (
-            <Block title="Core features">
+            <Block title="What you see">
               <Bullets items={e.features} render={rich} />
             </Block>
           ) : null}
@@ -246,7 +251,7 @@ export function EntryBody({ e, labelOf, onOpen, extra }: { e: RefEntry; labelOf:
             </Block>
           ) : null}
           {e.criteria.length ? (
-            <Block title="Key criteria">
+            <Block title="Needed for the diagnosis">
               <Bullets items={e.criteria} render={rich} />
             </Block>
           ) : null}
@@ -255,37 +260,31 @@ export function EntryBody({ e, labelOf, onOpen, extra }: { e: RefEntry; labelOf:
               <PairTable testID="ref-lookalikes" rows={e.lookAlikes.map((l) => ({ label: l.name, value: l.tell, testID: l.slug ? `ref-like-${l.slug}` : undefined, onPress: l.slug ? () => onOpen(`/reference/${encodeURIComponent(l.slug!)}`) : undefined }))} />
             </Block>
           ) : null}
+          {e.deep?.assessment.length ? (
+            <Block title="Assessing it" testID="ref-assessing">
+              <Bullets items={e.deep.assessment} render={rich} />
+            </Block>
+          ) : null}
           {e.firstLine.length ? (
             <Block title="First-line treatment" note={TREATMENT_NOTE}>
               <Bullets items={e.firstLine} render={rich} />
             </Block>
           ) : null}
+          {e.deep?.psychologist.length ? (
+            <Block title="The psychologist's part" testID="ref-psychologist">
+              <Bullets items={e.deep.psychologist} render={rich} />
+            </Block>
+          ) : null}
           {e.deep ? (
-            <>
-              <Block title="Course and outlook" testID="ref-course">
-                <Bullets items={[e.deep.course, e.deep.prognosis].filter(Boolean)} render={rich} />
-              </Block>
-              {e.deep.epidemiology ? (
-                <Block title="How common">
-                  <T v="reading">{e.deep.epidemiology}</T>
-                </Block>
-              ) : null}
-              {e.deep.assessment.length ? (
-                <Block title="Assessing it" testID="ref-assessing">
-                  <Bullets items={e.deep.assessment} render={rich} />
-                </Block>
-              ) : null}
-              {e.deep.psychologist.length ? (
-                <Block title="The psychologist's part" testID="ref-psychologist">
-                  <Bullets items={e.deep.psychologist} render={rich} />
-                </Block>
-              ) : null}
-              {e.deep.case ? (
-                <Block title="A case" testID="ref-case">
-                  <T v="reading">{e.deep.case}</T>
-                </Block>
-              ) : null}
-            </>
+            <Block title="More" testID="ref-course">
+              <PairTable
+                rows={[
+                  { label: "How common", value: e.deep.epidemiology },
+                  { label: "Course", value: e.deep.course },
+                  { label: "Outlook", value: e.deep.prognosis },
+                ].filter((r) => r.value)}
+              />
+            </Block>
           ) : null}
           <View style={{ gap: space[2] }}>
             <Label>Go deeper</Label>
@@ -338,14 +337,9 @@ export function EntryBody({ e, labelOf, onOpen, extra }: { e: RefEntry; labelOf:
         </>
       ) : (
         <>
-          {e.clinical ? (
-            <Block title="Clinically">
-              <Rich text={e.clinical} v="reading" />
-            </Block>
-          ) : null}
-          {e.why ? (
-            <Block title="Why clinicians use this word">
-              <Rich text={e.why} v="reading" />
+          {e.sayings.length ? (
+            <Block title="Patients may say">
+              <Sayings items={e.sayings} />
             </Block>
           ) : null}
           {e.mixup ? (
@@ -358,9 +352,14 @@ export function EntryBody({ e, labelOf, onOpen, extra }: { e: RefEntry; labelOf:
               <Rich text={e.hook} v="reading" />
             </Block>
           ) : null}
-          {e.sayings.length ? (
-            <Block title="Patients may say">
-              <Sayings items={e.sayings} />
+          {e.clinical ? (
+            <Block title="Clinically">
+              <Rich text={e.clinical} v="reading" />
+            </Block>
+          ) : null}
+          {e.why ? (
+            <Block title="Why clinicians use this word">
+              <Rich text={e.why} v="reading" />
             </Block>
           ) : null}
           {e.related.length ? (

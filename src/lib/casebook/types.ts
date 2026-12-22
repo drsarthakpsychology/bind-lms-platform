@@ -37,7 +37,7 @@ export type SpotterItem = { id: string; quote: string; answer: string; distracto
 export type Spotter = Base & { format: "spotter"; categories: { id: string; label: string }[]; items: SpotterItem[] };
 
 /** Vignette + single best answer. */
-export type McqItem = { id: string; vignette: string; question?: string; options: string[]; answer: number; explain: string; ref?: string; difficulty?: Difficulty };
+export type McqItem = { id: string; vignette: string; question?: string; options: string[]; answer: number; explain: string; ref?: string; difficulty?: Difficulty; /** Sent to the app only: the explanation in pieces (lib/prep/why.ts). `picked` and `rest` have one entry per option. */ parts?: { right: string; picked: (string | null)[]; rest: (string | null)[]; next?: string } };
 export type Differential = Base & { format: "differential"; items: McqItem[] };
 
 /** How urgent? */

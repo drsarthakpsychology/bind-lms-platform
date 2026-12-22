@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Clock, Lightbulb, MessageCircle } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Lightbulb, MessageCircle } from "lucide-react";
 import { requireFeature } from "@/lib/flags";
 import { referenceLabel, resolveReference, type MedicineRef, type TermRef } from "@/lib/reference/data";
 import { REFERENCE_BASE } from "@/lib/reference/href";
 import { REPLACED_SLUGS } from "@/lib/quick-notes";
-import type { DisorderRef } from "@/lib/reference/disorders";
-import type { DisorderDepth } from "@/lib/reference/disorder-depth";
+import { disorderView } from "@/lib/quick-notes/disorder-view";
+import { QuickNotePage } from "@/components/quick-notes/note";
+import { UiV2 } from "@/components/ds/v2";
+import { getSession } from "@/lib/auth/session";
 import { KindTag } from "@/components/reference/reference-library";
 import { backLinkClass } from "@/components/design-system/back-link";
 
@@ -53,73 +55,6 @@ function List({ items }: { items: string[] }) {
   );
 }
 
-function Disorder({ d }: { d: DisorderRef }) {
-  return (
-    <>
-      <div className="flex flex-wrap items-center gap-2 rounded-md border-2 border-foreground bg-accent px-4 py-3 text-sm">
-        <Clock className="size-4 shrink-0" aria-hidden />
-        <span className="font-bold">How long:</span>
-        <span>{d.duration}</span>
-      </div>
-      <Block title="Core features">
-        <List items={d.features} />
-      </Block>
-      <Block title="Key criteria">
-        <List items={d.criteria} />
-      </Block>
-      <Block title="Look-alikes" icon={<AlertTriangle className="size-5 text-link" aria-hidden />}>
-        <ul className="divide-y-2 divide-foreground/10 text-sm">
-          {d.lookAlikes.map((l) => (
-            <li key={l.name} className="py-2 first:pt-0 last:pb-0">
-              {l.slug ? (
-                <Link href={`${REFERENCE_BASE}/${l.slug}`} className="inline-flex min-h-11 items-center gap-1 font-bold text-link underline underline-offset-2">
-                  {l.name}
-                  <ArrowRight className="size-4" aria-hidden />
-                </Link>
-              ) : (
-                <span className="font-bold">{l.name}</span>
-              )}
-              <p className="text-muted-foreground">
-                <span className="font-semibold text-foreground">How to tell: </span>
-                {l.tell}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </Block>
-      <Block title="First-line treatment">
-        <List items={d.firstLine} />
-        <p className="mt-3 text-caption text-muted-foreground">For learning. Real treatment is decided by the treating clinician.</p>
-      </Block>
-      {d.deep ? <DisorderDeep deep={d.deep} /> : null}
-      {d.noteId ? <MoreLink href={`/study/notes/${d.noteId}`} label="Read the full summary in Notes" /> : null}
-    </>
-  );
-}
-
-/** The deeper half of a disorder card: course, how common, assessment, the psychologist's part, outlook, a case. */
-function DisorderDeep({ deep }: { deep: DisorderDepth }) {
-  return (
-    <>
-      <Block title="Course and outlook">
-        <List items={[deep.course, deep.prognosis]} />
-      </Block>
-      <Block title="How common">
-        <p className="text-sm leading-relaxed">{deep.epidemiology}</p>
-      </Block>
-      <Block title="Assessing it">
-        <List items={deep.assessment} />
-      </Block>
-      <Block title="The psychologist's part">
-        <List items={deep.psychologist} />
-      </Block>
-      <Block title="A case" icon={<MessageCircle className="size-5 text-link" aria-hidden />}>
-        <p className="text-sm leading-relaxed">{deep.case}</p>
-      </Block>
-    </>
-  );
-}
-
 function Medicine({ m }: { m: MedicineRef }) {
   return (
     <>
@@ -152,16 +87,13 @@ function Medicine({ m }: { m: MedicineRef }) {
 function Term({ t }: { t: TermRef }) {
   return (
     <>
-      {t.clinical ? (
-        <Block title="Clinically">
-          <p className="text-sm leading-relaxed">{t.clinical}</p>
-        </Block>
-      ) : null}
-      {t.why ? (
-        <Block title="Why clinicians use this word">
-          <p className="text-sm leading-relaxed">
-            <Rich text={t.why} />
-          </p>
+      {t.sayings.length ? (
+        <Block title="Patients may say" icon={<MessageCircle className="size-5 text-link" aria-hidden />}>
+          <ul className="flex flex-wrap gap-2">
+            {t.sayings.map((s) => (
+              <li key={s} className="rounded-md border-2 border-foreground/20 bg-muted px-3 py-1.5 text-sm">“{s}”</li>
+            ))}
+          </ul>
         </Block>
       ) : null}
       {t.mixup ? (
@@ -176,13 +108,16 @@ function Term({ t }: { t: TermRef }) {
           <p className="text-sm leading-relaxed">{t.hook}</p>
         </Block>
       ) : null}
-      {t.sayings.length ? (
-        <Block title="Patients may say" icon={<MessageCircle className="size-5 text-link" aria-hidden />}>
-          <ul className="flex flex-wrap gap-2">
-            {t.sayings.map((s) => (
-              <li key={s} className="rounded-md border-2 border-foreground/20 bg-muted px-3 py-1.5 text-sm">“{s}”</li>
-            ))}
-          </ul>
+      {t.clinical ? (
+        <Block title="Clinically">
+          <p className="text-sm leading-relaxed">{t.clinical}</p>
+        </Block>
+      ) : null}
+      {t.why ? (
+        <Block title="Why clinicians use this word">
+          <p className="text-sm leading-relaxed">
+            <Rich text={t.why} />
+          </p>
         </Block>
       ) : null}
       {t.related.length ? (
@@ -226,9 +161,18 @@ export default async function ReferenceEntryPage({ params }: Params) {
   if (replaced) redirect(`/study/notes/${replaced}`);
   if (e.slug !== slug) redirect(`${REFERENCE_BASE}/${e.slug}`);
 
-  const sub =
-    e.kind === "disorder" ? [e.data.chapter, ...(e.data.aka ?? [])].join(" · ") : e.kind === "medicine" ? e.data.cls : (e.data.area ?? "");
-  const lead = e.kind === "disorder" ? e.data.core : e.kind === "medicine" ? (e.data.plain ?? e.data.cls) : e.data.means;
+  // A disorder reads like every other Quick Note.
+  if (e.kind === "disorder") {
+    const session = await getSession();
+    return (
+      <UiV2 on>
+        <QuickNotePage v={disorderView(e.data)} owner={session.status === "ok" ? session.profile.id : null} />
+      </UiV2>
+    );
+  }
+
+  const sub = e.kind === "medicine" ? e.data.cls : (e.data.area ?? "");
+  const lead = e.kind === "medicine" ? (e.data.plain ?? e.data.cls) : e.data.means;
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -243,7 +187,7 @@ export default async function ReferenceEntryPage({ params }: Params) {
       <section aria-label="In one line" className="rounded-lg border-2 border-foreground bg-card p-4 text-base leading-relaxed hard-shadow-sm sm:p-5">
         <Rich text={lead} />
       </section>
-      {e.kind === "disorder" ? <Disorder d={e.data} /> : e.kind === "medicine" ? <Medicine m={e.data} /> : <Term t={e.data} />}
+      {e.kind === "medicine" ? <Medicine m={e.data} /> : <Term t={e.data} />}
     </div>
   );
 }

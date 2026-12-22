@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/flags", () => ({ requireFeature: async () => true }));
+vi.mock("@/lib/auth/session", () => ({ getSession: async () => ({ status: "signed-out" }) }));
 vi.mock("@/lib/ui/v2-server", () => ({ uiV2: async () => false }));
 const redirect = vi.fn((to: string) => {
   throw new Error(`REDIRECT ${to}`);
@@ -15,9 +16,16 @@ const render = async (slug: string) => {
 };
 
 describe("Quick Reference pages", () => {
-  it("renders a disorder card that has no typed note yet with all five quick-read parts", async () => {
+  it("a disorder with no typed note yet reads in the Quick Note layout, in learning order", async () => {
     const html = await render("cyclothymic-disorder");
-    for (const t of ["How long:", "Core features", "Key criteria", "Look-alikes", "First-line treatment"]) expect(html).toContain(t);
+    const at = ["qn-facts", 'id="a-case"', 'id="what-you-see"', 'id="needed"', 'id="look-alikes"', 'id="treatment"', 'id="your-part"', 'id="more"'].map((t) => html.indexOf(t));
+    expect(at.every((x) => x > 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+  });
+  it("a word gives how patients say it and what it is mistaken for before the theory", async () => {
+    const html = await render("anhedonia");
+    expect(html.indexOf("Often mixed up with")).toBeGreaterThan(0);
+    expect(html.indexOf("Often mixed up with")).toBeLessThan(html.indexOf("Why clinicians use this word"));
   });
   it("renders a medicine and a word", async () => {
     expect(await render("sertraline")).toContain("Key side effects");
