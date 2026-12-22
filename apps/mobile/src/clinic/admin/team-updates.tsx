@@ -1,3 +1,4 @@
+import { MoreHorizontal } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -5,8 +6,8 @@ import type * as W from "@/api/contract";
 import { FilterChips, Quiet, SearchBox, SmallButton, Tag } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
 import { Screen } from "@/admin/ui";
-import { Button, Field, Sheet, Stone, T } from "@/ds";
-import { space } from "@/theme";
+import { Button, Field, IconButton, Sheet, Stone, T } from "@/ds";
+import { space, useTheme } from "@/theme";
 import { adminUpdateCalls, useAdminTeamUpdates, useTeamAction, whenLine } from "../team-page";
 import { ClinicLoaded } from "./kit";
 
@@ -53,6 +54,12 @@ function One({ u, canWrite }: { u: W.ClinicTeamUpdate; canWrite: boolean }) {
   const [to, setTo] = React.useState<To | null>(null);
   const [gone, setGone] = React.useState<{ kind: "update" | "reply"; id: string } | null>(null);
   const [text, setText] = React.useState("");
+  const c = useTheme();
+  const more = (kind: "update" | "reply", id: string) => (
+    <IconButton label={kind === "update" ? "More for this update" : "More for this reply"} onPress={() => setGone({ kind, id })} testID={`remove-${id}`}>
+      <MoreHorizontal size={20} color={c.muted} />
+    </IconButton>
+  );
   const people = [...new Map(u.replies.filter((r) => r.memberId).map((r) => [r.memberId!, r.memberName ?? "Student"]))];
   const send = async () => {
     if (!to || !text.trim()) return;
@@ -73,7 +80,7 @@ function One({ u, canWrite }: { u: W.ClinicTeamUpdate; canWrite: boolean }) {
             {r.authorName ?? "Student"}, {whenLine(r.at)}
           </T>
           <T v="small">{r.text}</T>
-          {r.removed ? <Tag>Removed</Tag> : canWrite ? <SmallButton label="Remove" onPress={() => setGone({ kind: "reply", id: r.id })} testID={`remove-${r.id}`} /> : null}
+          {r.removed ? <Tag>Removed</Tag> : canWrite ? more("reply", r.id) : null}
         </View>
       ));
   return (
@@ -97,7 +104,7 @@ function One({ u, canWrite }: { u: W.ClinicTeamUpdate; canWrite: boolean }) {
         {canWrite && !u.removed ? (
           <View style={{ flexDirection: "row", gap: space[2], flexWrap: "wrap" }}>
             <SmallButton label="Reply to team" onPress={() => setTo({ name: "the whole team" })} testID={`reply-team-${u.id}`} />
-            <SmallButton label="Remove" onPress={() => setGone({ kind: "update", id: u.id })} testID={`remove-${u.id}`} />
+            {more("update", u.id)}
           </View>
         ) : null}
       </View>

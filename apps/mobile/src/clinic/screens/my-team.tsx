@@ -1,10 +1,10 @@
-import { MessageCircle, Phone } from "lucide-react-native";
+import { MessageCircle, MoreHorizontal, Phone } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
 import type * as W from "@/api/contract";
 import { callLink, waNumber, whatsapp } from "@/admin/format";
-import { BackBar, Button, Field, IconButton, Label, OwnHeader, QuietEmpty, Screen, Stone, T } from "@/ds";
+import { BackBar, Button, Field, IconButton, Label, OwnHeader, QuietEmpty, Screen, Sheet, Stone, T } from "@/ds";
 import { openLink } from "@/lib/open";
 import { AreaProvider, space, useTheme } from "@/theme";
 import { ClinicLoaded } from "../loaded";
@@ -124,14 +124,29 @@ function Update({ u, canPost }: { u: W.ClinicTeamUpdate; canPost: boolean }) {
   const { busy, run } = useTeamAction();
   const [open, setOpen] = React.useState<"edit" | "delete" | "reply" | null>(null);
   const [to, setTo] = React.useState<string | null>(null);
+  const [more, setMore] = React.useState(false);
+  const c = useTheme();
+  const pick = (next: "edit" | "delete") => {
+    setMore(false);
+    setOpen(next);
+  };
   const people = canPost ? [...new Map(u.replies.filter((r) => r.memberId).map((r) => [r.memberId!, r.memberName ?? "Student"]))] : [];
   return (
     <Stone testID={`update-${u.id}`}>
       <View style={{ gap: space[3] }}>
-        <T v="small" tone="muted">
-          {u.authorName ?? "Your lead"}, {whenLine(u.at)}
-          {u.edited ? ", changed" : ""}
-        </T>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <T v="small" tone="muted">
+              {u.authorName ?? "Your lead"}, {whenLine(u.at)}
+              {u.edited ? ", changed" : ""}
+            </T>
+          </View>
+          {u.canDelete ? (
+            <IconButton label="More for this update" onPress={() => setMore(true)} testID={`more-${u.id}`}>
+              <MoreHorizontal size={20} color={c.muted} />
+            </IconButton>
+          ) : null}
+        </View>
         {open === "edit" ? (
           <Write label="Change your update" button="Save" max={1000} start={u.text} busy={busy} send={(t) => run(() => teamPageCalls.edit(u.id, t), "Saved")} onDone={() => setOpen(null)} testID="team-edit" />
         ) : (
@@ -144,9 +159,9 @@ function Update({ u, canPost }: { u: W.ClinicTeamUpdate; canPost: boolean }) {
               <View key={id} style={{ gap: space[2] }}>
                 {u.replies.filter((r) => r.memberId === id).map((r) => <Message key={r.id} r={r} />)}
                 {to === id ? (
-                  <Write label={`Answer ${name}`} button="Send" max={500} busy={busy} send={(t) => run(() => teamPageCalls.reply(u.id, { text: t, memberId: id }), "Sent")} onDone={() => setTo(null)} testID="team-answer" />
+                  <Write label={`Reply to ${name}`} button="Send" max={500} busy={busy} send={(t) => run(() => teamPageCalls.reply(u.id, { text: t, memberId: id }), "Sent")} onDone={() => setTo(null)} testID="team-answer" />
                 ) : (
-                  <Button kind="quiet" full={false} label={`Answer ${name}`} onPress={() => setTo(id)} testID={`answer-${id}`} />
+                  <Button kind="quiet" full={false} label={`Reply to ${name}`} onPress={() => setTo(id)} testID={`answer-${id}`} />
                 )}
               </View>
             ))}
@@ -156,12 +171,7 @@ function Update({ u, canPost }: { u: W.ClinicTeamUpdate; canPost: boolean }) {
                 <Button kind="quiet" label="Yes, delete" busy={busy} needsServer onPress={() => run(() => teamPageCalls.remove(u.id), "Deleted")} testID="team-delete-yes" />
                 <Button kind="text" label="Keep" onPress={() => setOpen(null)} />
               </View>
-            ) : (
-              <View style={{ flexDirection: "row", gap: space[4] }}>
-                {u.canEdit && open !== "edit" ? <Button kind="text" full={false} label="Edit" onPress={() => setOpen("edit")} testID={`edit-${u.id}`} /> : null}
-                {u.canDelete ? <Button kind="text" full={false} label="Delete" onPress={() => setOpen("delete")} testID={`delete-${u.id}`} /> : null}
-              </View>
-            )}
+            ) : null}
           </>
         ) : (
           <>
@@ -174,6 +184,12 @@ function Update({ u, canPost }: { u: W.ClinicTeamUpdate; canPost: boolean }) {
           </>
         )}
       </View>
+      <Sheet open={more} onClose={() => setMore(false)} title="Your update" testID="team-more-sheet">
+        <View style={{ gap: space[3] }}>
+          {u.canEdit ? <Button kind="quiet" label="Edit" onPress={() => pick("edit")} testID={`edit-${u.id}`} /> : null}
+          <Button kind="quiet" label="Delete" onPress={() => pick("delete")} testID={`delete-${u.id}`} />
+        </View>
+      </Sheet>
     </Stone>
   );
 }

@@ -2,10 +2,12 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { MoreHorizontal } from "lucide-react";
 
 import { fieldClass } from "@/components/ds/parts";
 import type { Res } from "@/components/clinic/result";
 import { useOnce, whenLine } from "@/components/clinic/team/use-team";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { ClinicTeamReplyBody, ClinicTeamUpdate } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
 import { Empty, Tag, btn } from "../../_v2/kit";
@@ -54,9 +56,14 @@ function One({ u, canWrite, actions }: { u: ClinicTeamUpdate; canWrite: boolean;
         </button>
       </span>
     ) : (
-      <button type="button" className={cn(btn.ghost, "text-muted-foreground")} onClick={() => setAsk(id)}>
-        Remove
-      </button>
+      <DropdownMenu>
+        <DropdownMenuTrigger className={btn.ghost} aria-label={kind === "update" ? "More for this update" : "More for this reply"}>
+          <MoreHorizontal aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={() => setAsk(id)}>Remove</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     );
   const replies = (memberId: string | null) =>
     u.replies

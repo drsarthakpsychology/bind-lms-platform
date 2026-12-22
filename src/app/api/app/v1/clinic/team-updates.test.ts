@@ -23,6 +23,11 @@ import { GET as adminList } from "./admin/team-updates/route";
 import { DELETE as adminRemoveUpdate } from "./admin/team-updates/[id]/route";
 import { POST as adminReply } from "./admin/team-updates/[id]/replies/route";
 import { DELETE as adminRemoveReply } from "./admin/team-updates/replies/[id]/route";
+import { POST as markOne } from "./admin/sessions/[id]/attendance/route";
+import { POST as markBulk } from "./admin/sessions/[id]/attendance/bulk/route";
+import { POST as markFull } from "./admin/sessions/[id]/attendance/full/route";
+import { POST as markOnTime } from "./admin/sessions/[id]/attendance/on-time/route";
+import { POST as checkOutAll } from "./admin/sessions/[id]/attendance/check-out-all/route";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
 const TEAM_A = "aaaaaaaa-0000-4000-8000-000000000001";
@@ -213,6 +218,13 @@ describe("lead updates: who can write and see", () => {
     expect((await write("lead", "   ")).status).toBe(400);
     for (let i = 0; i < 10; i++) expect((await write("lead", `n${i}`)).status).toBe(200);
     expect((await write("lead", "one more")).status).toBe(429);
+  });
+});
+
+describe("a team lead is still a student", () => {
+  it("cannot mark anyone's attendance by any admin route", async () => {
+    const id = "99999999-0000-4000-8000-000000000001";
+    for (const fn of [markOne, markBulk, markFull, markOnTime, checkOutAll]) expect((await send(fn, "lead", { userId: MATE, userIds: [MATE], action: "in" }, "POST", { id })).status).toBe(403);
   });
 });
 

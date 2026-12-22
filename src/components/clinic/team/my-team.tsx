@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { MessageCircle, Phone } from "lucide-react";
+import { MessageCircle, MoreHorizontal, Phone } from "lucide-react";
 
 import { fieldClass, primaryButton, quietButton, textButton } from "@/components/ds/parts";
 import type { Res } from "@/components/clinic/result";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { ClinicTeamMate, ClinicTeamPage, ClinicTeamReply, ClinicTeamReplyBody, ClinicTeamUpdate } from "@/lib/app-api/contract";
 import { waDigits } from "@/lib/phone";
 import { cn } from "@/lib/utils";
@@ -145,10 +146,23 @@ function Update({ u, canPost, actions, onData }: { u: ClinicTeamUpdate; canPost:
   const people = canPost ? [...new Map(u.replies.filter((r) => r.memberId).map((r) => [r.memberId!, r.memberName ?? "Student"]))] : [];
   return (
     <li className="flex min-w-0 flex-col gap-2 py-3">
-      <p className="type-small text-muted-foreground">
-        {u.authorName ?? "Your lead"}. {whenLine(u.at)}
-        {u.edited ? ". Changed" : ""}
-      </p>
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <p className="type-small text-muted-foreground">
+          {u.authorName ?? "Your lead"}. {whenLine(u.at)}
+          {u.edited ? ". Changed" : ""}
+        </p>
+        {u.canDelete ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger className={quietButton} aria-label="More for this update">
+              <MoreHorizontal aria-hidden />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {u.canEdit ? <DropdownMenuItem onSelect={() => setOpen("edit")}>Edit</DropdownMenuItem> : null}
+              <DropdownMenuItem onSelect={() => setOpen("delete")}>Delete</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
+      </div>
       {open === "edit" ? (
         <Write label="Change your update" button="Save" max={1000} start={u.text} busy={busy} send={(text) => run(() => actions.edit(u.id, text), onData)} onDone={() => setOpen(null)} />
       ) : (
@@ -161,37 +175,25 @@ function Update({ u, canPost, actions, onData }: { u: ClinicTeamUpdate; canPost:
             <div key={id} className="flex min-w-0 flex-col gap-2 rounded-[var(--ds-radius)] bg-[var(--ds-tint)] p-3">
               {u.replies.filter((r) => r.memberId === id).map((r) => <Message key={r.id} r={r} />)}
               {to === id ? (
-                <Write label={`Answer ${name}`} button="Send" max={500} busy={busy} send={(text) => run(() => actions.reply(u.id, { text, memberId: id }), onData)} onDone={() => setTo(null)} />
+                <Write label={`Reply to ${name}`} button="Send" max={500} busy={busy} send={(text) => run(() => actions.reply(u.id, { text, memberId: id }), onData)} onDone={() => setTo(null)} />
               ) : (
                 <button type="button" className={cn(textButton, "self-start")} onClick={() => setTo(id)}>
-                  Answer {name}
+                  Reply to {name}
                 </button>
               )}
             </div>
           ))}
-          <div className="flex flex-wrap gap-4">
-            {u.canEdit && open !== "edit" ? (
-              <button type="button" className={textButton} onClick={() => setOpen("edit")}>
-                Edit
+          {open === "delete" ? (
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="type-small">Delete this update?</span>
+              <button type="button" disabled={busy} className={textButton} onClick={() => void run(() => actions.remove(u.id), onData)}>
+                Yes, delete
               </button>
-            ) : null}
-            {u.canDelete && open !== "delete" ? (
-              <button type="button" className={textButton} onClick={() => setOpen("delete")}>
-                Delete
+              <button type="button" className={textButton} onClick={() => setOpen(null)}>
+                Keep
               </button>
-            ) : null}
-            {open === "delete" ? (
-              <>
-                <span className="self-center type-small">Delete this update?</span>
-                <button type="button" disabled={busy} className={textButton} onClick={() => void run(() => actions.remove(u.id), onData)}>
-                  Yes, delete
-                </button>
-                <button type="button" className={textButton} onClick={() => setOpen(null)}>
-                  Keep
-                </button>
-              </>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </>
       ) : (
         <>

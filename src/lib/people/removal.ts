@@ -174,8 +174,10 @@ export const DELETE_PLAN: readonly PlanStep[] = [
   { group: "learning", table: "games2_team_members", col: "user_id", blank: { name: "" } },
   { group: "learning", table: "pair_messages", col: "sender_id", blank: { content: REMOVED_TEXT } },
   { group: "learning", table: "clinic_teams", col: "lead_id", blank: { lead_id: null } },
-  { group: "doubts", table: "clinic_team_updates", col: "author_id", blank: { body: REMOVED_TEXT } },
-  { group: "doubts", table: "clinic_team_replies", col: "author_id", blank: { body: REMOVED_TEXT } },
+  // Team updates and private replies go altogether: what they wrote, and what was written to them.
+  { group: "doubts", table: "clinic_team_replies", col: "author_id" },
+  { group: "doubts", table: "clinic_team_replies", col: "member_id" },
+  { group: "doubts", table: "clinic_team_updates", col: "author_id" },
   // Class discussion: others' replies, votes and reactions hang from these rows, so the words go and the row stays.
   { group: "doubts", table: "doubts", col: "user_id", blank: { title: REMOVED_TEXT, body: "" } },
   { group: "doubts", table: "doubt_replies", col: "user_id", blank: { body: REMOVED_TEXT, hidden: true } },
