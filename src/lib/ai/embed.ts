@@ -45,14 +45,16 @@ export async function embed(text: string): Promise<number[]> {
   if (text.trim().length === 0) throw new Error("cannot embed empty text");
 
   if (canServe("embed", false)) {
-    // TODO(provider): call the provider's embedding endpoint, parse the vector,
-    // then truncate+renormalise. We keep the fixture path first so the app
-    // works without keys and tests are network-free.
+    // A semantic embedding provider is not wired here yet. Never fall through
+    // to the hash fixture when a provider IS configured: that would silently
+    // present a non-semantic vector as semantic retrieval. Fail loud instead.
+    throw new Error("embedding provider not implemented: semantic embeddings are unavailable");
   }
 
-  // Deterministic fixture embedding: hash each token into a unit-norm vector.
-  // This is NOT semantically meaningful. It only guarantees the shape and
-  // norm contract that the whole pipeline depends on.
+  // Deterministic fixture embedding, ONLY for AI-disabled / offline / test
+  // mode: hash each token into a unit-norm vector. This is NOT semantically
+  // meaningful. It only guarantees the shape and norm contract that the whole
+  // pipeline depends on.
   const v: number[] = new Array(EMBED_DIM).fill(0);
   const tokens = text.toLowerCase().split(/\s+/);
   for (const t of tokens) {
