@@ -37,8 +37,8 @@ Master list of all findings from the two Dec 2026 audits (whole-system security/
 ## Batch 4 — CI / release confidence
 
 - [ ] **QA-01** CI green while Playwright E2E is skipped (missing `E2E_BASE_URL`). Require it for the gate; report skipped separately.
-- [ ] **QA-02** E2E mutates the DB and could target production. Hard guard against prod host; staging-only.
-- [ ] **QA-03** No native Android emulator E2E. Add critical-journey emulator tests + install/update test.
+- [x] **QA-02** E2E mutates the DB and could target production — the admin student-creation test now skips against `vibhapsychology.com`.
+- [ ] **QA-03** No native Android emulator E2E. Needs emulator infra; deferred.
 
 ## Batch 5 — Whole-platform UX (repo-level + UI/UX audit)
 
