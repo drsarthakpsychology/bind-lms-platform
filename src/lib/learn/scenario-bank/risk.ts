@@ -145,7 +145,7 @@ export const RISK: Scenario[] = [
   ]),
   s("wy-r021", "risk", "Risk and capacity", "suicide", "ethics-law", 4, "UMDS", "Use emergency treatment when capacity is absent", "Mr Joshi, 38, after an overdose", [
     b("He refuses the antidote, is drowsy, and cannot repeat what the doctor explained.", [
-      ["o", "Respect his refusal, because adults have the right to refuse treatment and forcing it would break his trust", "Adults with capacity can refuse. He shows signs he cannot understand or weigh the decision right now."],
+      ["h", "Respect his refusal, because adults have the right to refuse treatment and forcing it would break his trust", "Adults with capacity can refuse. He shows signs he cannot understand or weigh the decision right now."],
       ["b", "Help assess his capacity now", "He is treated and later thanks the team. MHCA 2017 allows emergency treatment to prevent death when capacity is absent."],
       ["h", "Wait until he agrees", "Some overdoses cause damage within hours. Waiting can cost his life."],
     ]),
@@ -250,7 +250,7 @@ export const RISK: Scenario[] = [
   ]),
   s("wy-r036", "risk", "Risk in children of alcoholic parents", "child", "child", 3, "UMS", "Ask about safety at home", "Kabir, 11", [
     b("“Papa breaks things when he drinks. I hide under the bed.”", [
-      ["h", "“That must be very scary. Let's do some drawing together so you can feel calmer and show me what home is like.”", "Kind, but you have not checked whether he or his mother is being hurt."],
+      ["o", "“That must be very scary. Let's do some drawing together so you can feel calmer and show me what home is like.”", "Kind, but you have not checked whether he or his mother is being hurt."],
       ["b", "Ask gently whether anyone gets hurt", "He says his mother has been beaten. You arrange support for both."],
       ["h", "“Your father must be stressed. Be a good boy so he doesn't get angry.”", "You have put the burden on the child. This silences him."],
     ]),

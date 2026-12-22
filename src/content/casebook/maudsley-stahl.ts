@@ -111,9 +111,9 @@ export const MAUDSLEY_STAHL: CaseActivity[] = [
       },
       {
         "id": "t15",
-        "vignette": "Meera, 35, has been stable on lamotrigine for a year. She ran out of tablets and missed about ten days. She has a new strip and tells you she will 'just restart tonight where I left off'.",
+        "vignette": "Meera, 35, has been stable on lamotrigine for a year. She ran out of tablets and missed about ten days. She has a new strip and tells you she plans to restart next week where she left off.",
         "answer": "soon",
-        "explain": "Rash risk with lamotrigine is linked to how fast the dose rises. After a long gap, restarting at the old full amount can act like a fast increase. Only the prescriber can advise how to restart. This needs contact before tonight's dose, so 'soon' here means today. Your move: Ask her to contact the prescriber before taking it tonight. Do not advise on the dose yourself. Use the moment to explore what led to running out."
+        "explain": "Rash risk with lamotrigine is linked to how fast the dose rises. After a long gap, restarting at the old full amount can act like a fast increase. Only the prescriber can advise how to restart. Your move: Ask her to contact the prescriber this week, before she takes any tablet. Do not advise on the dose yourself. Use the moment to explore what led to running out."
       },
       {
         "id": "t16",
@@ -590,7 +590,7 @@ export const MAUDSLEY_STAHL: CaseActivity[] = [
             "text": "Suggest more vegetables and leave it",
             "next": "b3",
             "feedback": "Diet helps prevention, but the team needs to know now.",
-            "good": true
+            "good": false
           },
           {
             "text": "Assume it's from inactivity",
@@ -941,7 +941,7 @@ export const MAUDSLEY_STAHL: CaseActivity[] = [
             "text": "Focus only on mood",
             "next": "b4",
             "feedback": "Misses modifiable factors.",
-            "good": true
+            "good": false
           }
         ]
       },

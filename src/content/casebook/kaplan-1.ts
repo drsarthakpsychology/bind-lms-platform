@@ -842,7 +842,7 @@ export const KAPLAN_1: CaseActivity[] = [
       },
       {
         "id": "n4",
-        "text": "End of case. You established ideation, a specific method and access to it. Next steps: assess intent and protective factors, involve family with his consent, make the pesticide inaccessible, agree a safety plan, and consult your supervisor today about the level of care.",
+        "text": "End of case. You established ideation, a specific method and access to it. Next steps: assess intent and protective factors, involve family with his consent, make the pesticide inaccessible, agree a safety plan, and consult your supervisor today about the level of care. If the danger is high, tell family and get help even without his consent, sharing only what is needed.",
         "choices": [
           {
             "text": "Finish",

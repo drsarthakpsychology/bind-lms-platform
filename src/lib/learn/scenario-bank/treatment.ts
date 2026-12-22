@@ -28,7 +28,7 @@ export const TREATMENT: Scenario[] = [
     b("He says the tablets make him slow and fat.", [
       ["b", "Take his concerns seriously, note the side effects and ask his psychiatrist to review options", "A switch helps and he restarts. Side effects are the commonest reason for stopping."],
       ["h", "Tell him he must take them or he will relapse", "He feels lectured and hides non-adherence."],
-      ["o", "Tell him to take half the dose so the side effects are less, until he sees his doctor", "Medicine changes are the prescriber's decision."],
+      ["h", "Tell him to take half the dose so the side effects are less, until he sees his doctor", "Medicine changes are the prescriber's decision."],
     ]),
   ]),
   s("wy-t005", "treatment", "Bipolar maintenance", "bipolar", "bipolar", 3, "UMS", "Use relapse signature planning", "Neha, 32, bipolar, stable", [
@@ -77,7 +77,7 @@ export const TREATMENT: Scenario[] = [
     b("She asks what will help.", [
       ["b", "Offer CBT that targets binge-purge cycles and regular eating", "Binges reduce. CBT is first-line."],
       ["h", "Tell her to just stop vomiting", "She tries and fails within days, then feels worse about herself. Without treatment she cannot simply stop."],
-      ["o", "Tell her to diet strictly so she does not binge, and to weigh herself every morning", "She restricts all day and binges at night. Strict dieting drives the binge-purge cycle."],
+      ["h", "Tell her to diet strictly so she does not binge, and to weigh herself every morning", "She restricts all day and binges at night. Strict dieting drives the binge-purge cycle."],
     ]),
   ]),
   s("wy-t012", "treatment", "ADHD", "child", "child", 2, "UMS", "Combine treatments for ADHD", "Aryan, 8, ADHD", [
@@ -124,7 +124,7 @@ export const TREATMENT: Scenario[] = [
   ]),
   s("wy-t018", "treatment", "Clozapine start", "antipsychotics", "antipsychotics", 3, "MDS", "Prepare for clozapine", "Imran, 30, treatment-resistant schizophrenia", [
     b("He agrees to start clozapine.", [
-      ["o", "Start it with no special monitoring, since he has tolerated antipsychotics well before", "Clozapine needs blood monitoring."],
+      ["h", "Start it with no special monitoring, since he has tolerated antipsychotics well before", "Clozapine needs blood monitoring."],
       ["h", "Tell him it is too dangerous", "It is the most effective option for resistant schizophrenia."],
       ["b", "Explain blood tests, side effects to report, and the benefits", "He knows to report fever. Treatment is safe and effective."],
     ]),
