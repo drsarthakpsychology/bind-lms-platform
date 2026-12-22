@@ -1,5 +1,6 @@
 import { act } from "@/lib/study/activities";
 import type { ModuleMeta } from "@/lib/study/types";
+import { doseTable, notesTable } from "@/lib/meds/study-table";
 import { qaBank } from "./antidepressants-qa";
 
 export const meta: ModuleMeta = {
@@ -588,26 +589,12 @@ SSRIs are first-line for depression and most anxiety disorders: effective, reaso
 ### Typical adult daily doses (for learning; check current guidelines)
 These ranges are for understanding prescriptions. They are not advice for anyone to take or change a medicine.
 
-| Medicine | Typical adult daily range |
-|---|---|
-| Sertraline | 50 to 200 mg |
-| Escitalopram | 10 to 20 mg |
-| Fluoxetine | 20 to 60 mg |
-| Paroxetine | 20 to 50 mg |
-| Fluvoxamine | 100 to 300 mg |
-| Citalopram | 20 to 40 mg |
+${doseTable(["sertraline", "escitalopram", "fluoxetine", "paroxetine", "fluvoxamine"], ["| Citalopram | 20 mg: start; 20 to 40 mg: usual dose; 40 mg: maximum (20 mg over 65, or with CYP2C19 inhibitors) |"])}
 :::
 
 :::clinician
-### SSRI dosing (for learning; check current guidelines)
-| Medicine | Start | Usual | Maximum | Indian brands | Titration and notes |
-|---|---|---|---|---|---|
-| Sertraline | 50 mg (25 mg in panic, frail or elderly) | 50 to 150 mg | 200 mg | Serta, Daxid, Zosert | Raise by 25 to 50 mg steps once tolerated and if response partial; take with food |
-| Escitalopram | 10 mg (5 mg if anxious or over 65) | 10 to 20 mg | 20 mg (10 mg over 65 in UK labels) | Nexito, Stalopam, Rexipra | Single step to 20 mg if needed; ECG if cardiac risk or other QT drugs |
-| Citalopram | 20 mg | 20 to 40 mg | 40 mg (20 mg over 65, or with CYP2C19 inhibitors) | | Avoid with other QT-prolonging drugs |
-| Fluoxetine | 20 mg (10 mg in young people or panic) | 20 to 40 mg | 60 mg (higher in bulimia) | Fludac, Flunil, Prodep | Morning; slow to reach steady state, so dose increases are judged later; strong CYP2D6 inhibitor |
-| Paroxetine | 20 mg (10 mg in panic) | 20 to 40 mg | 50 mg (CR formulations differ) | Pexep, Xet, Paxidep | Morning; taper very slowly on stopping |
-| Fluvoxamine | 50 mg at night | 100 to 200 mg | 300 mg (divide doses above 150 mg) | Fluvoxin, Uvox | Raise by 50 mg steps; check clozapine, olanzapine and theophylline levels |
+### SSRIs: brands and practice notes
+${notesTable({ sertraline: "Raise by 25 to 50 mg steps once tolerated and if response partial; take with food", escitalopram: "Single step to 20 mg if needed; ECG if cardiac risk or other QT drugs", fluoxetine: "Morning; slow to reach steady state, so dose increases are judged later; strong CYP2D6 inhibitor", paroxetine: "Morning; taper very slowly on stopping", fluvoxamine: "Raise by 50 mg steps; check clozapine, olanzapine and theophylline levels" }, ["| Citalopram | | Avoid with other QT-prolonging drugs |"])}
 
 **Before starting:** ask about past mania or hypomania; current medicines (NSAIDs, anticoagulants, tramadol, triptans, other serotonergic drugs); sodium in older adults or those on diuretics; ECG if cardiac disease or before higher-dose citalopram or escitalopram.
 :::
@@ -696,24 +683,12 @@ An SNRI blocks two recycling pumps instead of one. In the picture the round pump
 
 :::student
 ### Typical adult daily doses (for learning; check current guidelines)
-| Medicine | Typical adult daily range |
-|---|---|
-| Venlafaxine (slow release) | 75 to 225 mg |
-| Desvenlafaxine | 50 to 100 mg |
-| Duloxetine | 60 mg (up to 120 mg) |
-| Bupropion (slow release) | 150 to 300 mg |
-| Mirtazapine | 15 to 45 mg at night |
+${doseTable(["venlafaxine", "desvenlafaxine", "duloxetine", "bupropion", "mirtazapine"])}
 :::
 
 :::clinician
-### Dosing (for learning; check current guidelines)
-| Medicine | Start | Usual | Maximum | Indian brands | Titration and notes |
-|---|---|---|---|---|---|
-| Venlafaxine XR | 37.5 to 75 mg once daily | 75 to 225 mg | 375 mg (specialist; immediate-release divided) | Venlor, Veniz XR, Ventab XL | Raise by 75 mg steps; check blood pressure at baseline and with each increase; taper very slowly |
-| Desvenlafaxine | 50 mg | 50 mg | 100 mg (higher doses add side effects, little benefit) | Desvenlor, D-Venz, Pristiq | Reduce in renal impairment |
-| Duloxetine | 30 mg for a few days, then 60 mg | 60 mg | 120 mg | Duvanta, Dulane, Duzela | Starting at 30 mg reduces nausea; avoid if liver disease or heavy drinking; avoid with strong CYP1A2 inhibitors (fluvoxamine, ciprofloxacin) |
-| Bupropion SR | 150 mg in the morning | 150 mg twice daily (doses at least 8 hours apart) | 450 mg (XL) | Bupron SR, Smoquit | Second dose not late in the day (insomnia); single doses not above 150 mg SR to limit seizure risk |
-| Mirtazapine | 15 mg at night (7.5 mg in frail elderly) | 15 to 45 mg | 45 mg | Mirtaz, Mirnite, Mirt | Raise in 15 mg steps; often combined with an SNRI in resistant depression |
+### Brands and practice notes
+${notesTable({ venlafaxine: "Raise by 75 mg steps; check blood pressure at baseline and with each increase; taper very slowly", desvenlafaxine: "Reduce in renal impairment", duloxetine: "Starting at 30 mg reduces nausea; avoid if liver disease or heavy drinking; avoid with strong CYP1A2 inhibitors (fluvoxamine, ciprofloxacin)", bupropion: "Second dose not late in the day (insomnia); doses at least 8 hours apart, to limit seizure risk", mirtazapine: "Raise in 15 mg steps; often combined with an SNRI in resistant depression" })}
 :::
 
 :::widget decide
@@ -770,22 +745,12 @@ A small number of days' supply can kill. Features: anticholinergic signs (dry fl
 
 :::student
 ### Typical adult daily doses (for learning; check current guidelines)
-| Medicine | Typical daily range |
-|---|---|
-| Amitriptyline for depression | 75 to 150 mg at night |
-| Amitriptyline for pain | 10 to 50 mg at night |
-| Imipramine | 75 to 200 mg |
-| Clomipramine | 75 to 250 mg |
+${doseTable(["amitriptyline", "imipramine", "clomipramine"], ["| Nortriptyline | 25 mg: start; 75 to 100 mg: usual dose; 150 mg: maximum |"])}
 :::
 
 :::clinician
-### Tricyclic dosing (for learning; check current guidelines)
-| Medicine | Start | Usual | Maximum | Indian brands | Titration and notes |
-|---|---|---|---|---|---|
-| Amitriptyline | 25 to 50 mg at night | 75 to 150 mg | 200 mg outpatient (higher only as inpatient) | Tryptomer, Amitone, Sarotena | Raise by 25 mg steps every few days as tolerated; ECG if over 50 or cardiac risk |
-| Imipramine | 25 to 75 mg | 100 to 200 mg | 300 mg (inpatient) | Depsonil, Antidep | As above |
-| Clomipramine | 25 mg | 100 to 150 mg | 250 mg | Clofranil, Anafranil | Seizure risk rises with dose; strongly serotonergic |
-| Nortriptyline | 25 mg | 75 to 100 mg | 150 mg | | Therapeutic window: levels useful |
+### Tricyclics: brands and practice notes
+${notesTable({ amitriptyline: "Raise by 25 mg steps every few days as tolerated; ECG if over 50 or cardiac risk", imipramine: "As above", clomipramine: "Seizure risk rises with dose; strongly serotonergic" }, ["| Nortriptyline | | Therapeutic window: levels useful |"])}
 
 Combination tablets with a tricyclic and a benzodiazepine or antipsychotic are widely sold in India (for example amitriptyline with chlordiazepoxide). Prefer single agents so each dose can be adjusted and stopped separately.
 :::
@@ -872,21 +837,12 @@ Q: A patient on phenelzine eats aged cheese and develops a sudden severe headach
 
 :::student
 ### Typical adult daily doses (for learning; check current guidelines)
-| Medicine | Typical daily range |
-|---|---|
-| Trazodone for depression | 150 to 300 mg |
-| Trazodone for sleep | 25 to 100 mg at night |
-| Vortioxetine | 5 to 20 mg |
-| Agomelatine | 25 to 50 mg at bedtime |
+${doseTable(["trazodone", "vortioxetine", "agomelatine"])}
 :::
 
 :::clinician
-### Dosing (for learning; check current guidelines)
-| Medicine | Start | Usual | Maximum | Indian brands | Titration and notes |
-|---|---|---|---|---|---|
-| Trazodone | 50 to 100 mg at night | 150 to 300 mg | 400 mg outpatient (600 mg inpatient) | Trazonil, Trazalon | Raise by 50 mg steps; warn about priapism and dizziness |
-| Vortioxetine | 10 mg (5 mg over 65 or if nauseated) | 10 to 20 mg | 20 mg | Brintellix, Vortidep, Vorrexa | Halve the dose with strong CYP2D6 inhibitors (bupropion, fluoxetine, paroxetine) |
-| Agomelatine | 25 mg at bedtime | 25 to 50 mg | 50 mg | Agoprex, Agomelin, Valdoxan | Liver tests at baseline and repeatedly early on, and at each dose increase; stop if transaminases rise threefold; avoid in liver disease and over 75 |
+### Brands and practice notes
+${notesTable({ trazodone: "Raise by 50 mg steps; warn about priapism and dizziness", vortioxetine: "Halve the dose with strong CYP2D6 inhibitors (bupropion, fluoxetine, paroxetine)", agomelatine: "Liver tests at baseline and repeatedly early on, and at each dose increase; stop if transaminases rise threefold; avoid in liver disease and over 75" })}
 :::
 
 :::widget guess

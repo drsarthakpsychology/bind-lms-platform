@@ -188,7 +188,7 @@ A supported, slow taper (often after switching to a longer-acting benzodiazepine
 | Before starting | Kidney function (creatinine, eGFR), thyroid (TSH), calcium, weight or BMI, ECG if cardiac risk, pregnancy test, full medicine list |
 | After starting and each dose change | 12-hour level at 5 to 7 days, repeated until stable |
 | First year | Levels every 3 months |
-| Long term | Levels every 6 months (3 months if older, on interacting drugs, or kidney concerns); kidney and thyroid every 6 months; calcium and weight yearly |
+| Long term | Levels every 6 months (3 months if older, on interacting drugs, or kidney concerns); kidney, thyroid, calcium and weight every 6 months |
 ### Practical points
 Use the same brand; give written sick-day rules; record the target range for this person.
 :::

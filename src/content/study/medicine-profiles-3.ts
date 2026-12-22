@@ -304,7 +304,7 @@ Different responses: more activation on SSRIs, much greater weight gain on antip
 - **Antipsychotics**: large cohort data show no large increase in malformations for most (a small signal for risperidone); gestational diabetes risk with olanzapine and quetiapine; neonatal EPS or withdrawal after late exposure.
 - **Breastfeeding**: relative infant dose below 10% is generally considered acceptable; sertraline, paroxetine and olanzapine have low relative infant doses; lithium relative infant dose can be 10% to 50% (monitor infant levels if used).
 - **Older adults**: STOPP/START and Beers criteria; check sodium after starting SSRIs; avoid tricyclics, long-acting benzodiazepines and strongly anticholinergic drugs; prefer sertraline, escitalopram (10 mg maximum), mirtazapine; dementia antipsychotic use only for severe risk, briefly.
-- **Renal dosing** (eGFR under 30): lithium usually avoided; amisulpride reduced or avoided; pregabalin and gabapentin reduced; memantine 10 mg; paliperidone avoided below 10.
+- **Renal dosing** (eGFR under 30): lithium usually avoided; amisulpride reduced or avoided; pregabalin and gabapentin reduced; memantine 10 mg; paliperidone tablets reduced (avoided below 10), and the monthly injection not recommended below 50.
 - **Epilepsy**: clozapine (dose-related seizures), bupropion (contraindicated in epilepsy), clomipramine and maprotiline highest risk; ECT is not contraindicated.
 :::
 

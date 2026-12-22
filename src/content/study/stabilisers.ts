@@ -1,5 +1,6 @@
 import { act } from "@/lib/study/activities";
 import type { ModuleMeta } from "@/lib/study/types";
+import { doseTable, medChecks, medDoses, medHalfLife } from "@/lib/meds/study-table";
 import { advanced } from "./stabilisers-2";
 import { examZone } from "./stabilisers-3";
 
@@ -276,7 +277,7 @@ Take blood **12 hours after the last dose**, about **5 to 7 days** after startin
 |---|---|
 | Baseline | Kidney function (creatinine, eGFR), thyroid (TSH), calcium, weight, ECG if heart disease or risk factors, pregnancy test |
 | Early | Level after 5 to 7 days and after every dose change, until stable |
-| Ongoing | Level every 3 months for the first year, then every 6 months if stable (every 3 months in older adults, those on interacting drugs or with kidney concerns); kidney and thyroid every 6 months; calcium and weight yearly |
+| Ongoing | ${medChecks("lithium").slice(1).join(". ")} |
 
 :::widget guess
 {"prompt": "After starting lithium or changing the dose, about how many days should pass before a level is checked?", "min": 0, "max": 21, "unit": "days", "answer": [5, 7], "reveal": "About 5 to 7 days. Lithium's half-life is about a day, so it takes about five days to settle at a new steady level. A level checked sooner underestimates where it will end up. The sample is taken about 12 hours after the last dose.", "clinician": "Half-life about 18 to 36 hours (longer in older adults and with kidney impairment); steady state at about 5 days. Draw a 12-hour trough; once-daily night dosing gives levels about 10 to 25% higher at 12 hours than divided dosing."}
@@ -330,7 +331,7 @@ Each band means something different for the person in front of you. Use the band
 ### Typical adult doses (for learning; check current guidelines)
 | Medicine | Typical adult daily range |
 |---|---|
-| Lithium carbonate | 400 to 1200 mg, adjusted to the blood level |
+| Lithium | ${medDoses("lithium")} |
 :::
 
 :::clinician
@@ -417,7 +418,7 @@ Valproate is highly teratogenic: **neural tube defects** (spina bifida) and othe
 ### Typical adult doses (for learning; check current guidelines)
 | Medicine | Typical adult daily range |
 |---|---|
-| Sodium valproate or divalproex | 750 to 2000 mg |
+| Sodium valproate or divalproex | ${medDoses("valproate")} |
 :::
 
 :::clinician
@@ -457,7 +458,7 @@ Q: A 22-year-old woman with bipolar disorder who may want children asks for valp
 - Used for mania (second-line), epilepsy and trigeminal neuralgia. Level about 4 to 12 mg/L.
 - **Enzyme inducer** (CYP3A4 and others): lowers levels of many drugs, including the contraceptive pill, antipsychotics, antidepressants and itself (**auto-induction** over the first weeks).
 - Side effects: dizziness, double vision, unsteadiness, rash, **hyponatraemia**.
-- Serious: **Stevens-Johnson syndrome and toxic epidermal necrolysis**, especially with the **HLA-B*1502** gene variant, common in South and East Asian populations (test before starting where available); **aplastic anaemia and agranulocytosis** (rare); liver toxicity; teratogenic.
+- Serious: **Stevens-Johnson syndrome and toxic epidermal necrolysis**, especially with the **HLA-B*1502** gene variant, less common in India than in South East Asia but serious (test before starting where available); **aplastic anaemia and agranulocytosis** (rare); liver toxicity; teratogenic.
 - Oxcarbazepine: similar, fewer interactions, more hyponatraemia.
 
 :::widget sort
@@ -496,10 +497,10 @@ Q: A 22-year-old woman with bipolar disorder who may want children asks for valp
 
 :::clinician
 ### Carbamazepine and oxcarbazepine (for learning; check current guidelines)
-| Medicine | Indian brands | Start | Usual | Notes |
-|---|---|---|---|---|
-| Carbamazepine | Tegretol, Mazetol, Zen Retard | 200 mg twice daily | 400 to 1200 mg (up to 1600 mg) | Levels 4 to 12 mg/L; HLA-B*1502 before starting in people of South or East Asian ancestry; blood count, sodium, liver tests; auto-induction over 2 to 4 weeks |
-| Oxcarbazepine | Oxetol, Trileptal | 300 mg twice daily | 600 to 1800 mg | Weaker inducer; more hyponatraemia; HLA-B*1502 also relevant |
+${doseTable(["carbamazepine", "oxcarbazepine"])}
+
+- **Carbamazepine**: levels 4 to 12 mg/L; HLA-B*1502 before starting in people of South or East Asian ancestry; blood count, sodium, liver tests; auto-induction over 2 to 4 weeks.
+- **Oxcarbazepine**: weaker inducer; more hyponatraemia; HLA-B*1502 also relevant.
 
 Receptor and target profile: block of voltage-gated sodium channels in their inactivated state, reducing repetitive firing.
 :::
@@ -737,13 +738,13 @@ Benzodiazepines alone are rarely fatal, but with alcohol or opioids they can sto
 
 :::clinician
 ### Benzodiazepine dosing (for learning; check current guidelines)
-| Medicine | Indian brands | Typical adult dose | Half-life (approximate) | Notes |
-|---|---|---|---|---|
-| Lorazepam | Ativan, Larpose, Trapex | 0.5 to 2 mg up to three times daily; catatonia 1 to 2 mg, repeated | 10 to 20 hours | Glucuronidated; IM and IV forms |
-| Clonazepam | Rivotril, Lonazep, Petril | 0.25 to 2 mg a day | 20 to 50 hours | Panic; akathisia; often continued too long |
-| Diazepam | Valium, Calmpose | 2 to 10 mg up to three times daily | 20 to 100 hours (metabolite longer) | Taper vehicle; alcohol withdrawal |
-| Alprazolam | Alprax, Restyl, Trika | 0.25 to 0.5 mg up to three times daily | 6 to 12 hours | Avoid starting where possible; strong rebound |
-| Chlordiazepoxide | Librium | Alcohol withdrawal: 10 to 30 mg four times daily, reducing over 5 to 7 days (higher in severe withdrawal) | 5 to 30 hours (metabolites longer) | Libotryp is a combination with amitriptyline: avoid |
+| Medicine | Doses | Half-life | Notes |
+|---|---|---|---|
+| Lorazepam | ${medDoses("lorazepam")} | ${medHalfLife("lorazepam")} | Glucuronidated; IM and IV forms |
+| Clonazepam | ${medDoses("clonazepam")} | ${medHalfLife("clonazepam")} | Panic; akathisia; often continued too long |
+| Diazepam | ${medDoses("diazepam")} | ${medHalfLife("diazepam")} | Taper vehicle; alcohol withdrawal |
+| Alprazolam | ${medDoses("alprazolam")} | ${medHalfLife("alprazolam")} | Avoid starting where possible; strong rebound |
+| Chlordiazepoxide | ${medDoses("chlordiazepoxide")} | ${medHalfLife("chlordiazepoxide")} | Libotryp is a combination with amitriptyline: avoid |
 
 Receptor profile: positive allosteric modulators at alpha1, 2, 3 and 5 containing GABA-A receptors (alpha1: sedation and amnesia; alpha2 and 3: anxiolysis and muscle relaxation; alpha5: memory).
 :::
