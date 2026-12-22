@@ -7,25 +7,26 @@ import { isSuperAdmin, requireAdmin } from "@/lib/auth/guards";
 import { cohortList } from "@/lib/clinic/data";
 import { clinicDb } from "@/lib/clinic/db";
 import { localDate } from "@/lib/clinic/time";
-import { AdminPage, Empty, LoadError, Notice } from "../../../_v2/kit";
+import { AdminPage, Empty, LoadError, More, Notice } from "../../../_v2/kit";
 import { NOT_SET_UP } from "../../_ui/board-logic";
 import { OpdSteps } from "../../_ui/opd-steps";
 import { filterFrom } from "../../_ui/papers-logic";
 import { PaperReview, PapersList, RemoveOldPapers } from "../../_ui/papers-review";
-import { opdAddOfflineCases, opdCasesOf, opdOldPapers, opdPaperLink, opdPapers, opdRelinkPaper, opdRemoveOldPapers, opdReviewPaper } from "../actions";
+import { VisitCases } from "../../_ui/visit-cases";
+import { opdAddOfflineCases, opdCasesOf, opdDecideVisit, opdOldPapers, opdPaperLink, opdPapers, opdRelinkPaper, opdRemoveOldPapers, opdReviewPaper, opdVisitCases } from "../actions";
 
 export const dynamic = "force-dynamic";
 
 const todayInIndia = () => localDate(Date.now());
-export const metadata = { title: "OPD case papers" };
+export const metadata = { title: "Case PDFs" };
 
 const isDay = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
 
 /**
- * OPD case papers of one cohort: quick filters (to review, missing, late, sent
- * back, accepted), search by name, visit dates; a paper opens one at a time
- * with the PDF, Accept / Ask for changes / Not accepted, and Previous / Next.
- * Only the Super Admin, or staff given the review permission.
+ * Case PDFs of one cohort: one per student per OPD day. Accept counts the
+ * cases and marks the student present; Send back says what to fix. Papers of
+ * cases done offline (one per case) are listed below them only when there are
+ * any. Only the Super Admin, or staff given the review permission.
  */
 export default async function OpdPapersPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const me = await requireAdmin();
@@ -36,27 +37,29 @@ export default async function OpdPapersPage({ searchParams }: { searchParams: Pr
   const show = filterFrom(one("show"));
   const from = isDay(one("from"));
   const to = isDay(one("to"));
-  const res = await opdPapers({ cohort: cohort ?? null, state: show === "all" ? null : show, from, to });
+  const [res, visits] = await Promise.all([opdPapers({ cohort: cohort ?? null, state: show === "all" ? null : show, from, to }), opdVisitCases(cohort ?? null)]);
 
-  if (!res.ok) {
+  if (!res.ok || !visits.ok) {
+    const bad = !res.ok ? res : (visits as Extract<typeof visits, { ok: false }>);
     return (
       <AdminPage title="OPD" back={{ href: "/admin/clinic/opd-board", label: "OPD" }}>
-        {res.code === "unavailable" ? (
+        {bad.code === "unavailable" ? (
           <div className="flex min-w-0 flex-col gap-1 border-y border-[var(--ds-hairline)] py-6">
             <p className="type-body font-semibold">{NOT_SET_UP}.</p>
-            <p className="max-w-[60ch] type-small text-muted-foreground">{res.error}</p>
+            <p className="max-w-[60ch] type-small text-muted-foreground">{bad.error}</p>
           </div>
-        ) : res.code === "forbidden" ? (
-          <Notice>Only the Super Admin, or staff given the permission to review papers, can open case papers.</Notice>
-        ) : res.code === "not_found" ? (
+        ) : bad.code === "forbidden" ? (
+          <Notice>Only the Super Admin, or staff given the permission to review papers, can open case PDFs.</Notice>
+        ) : bad.code === "not_found" ? (
           <Empty>Make a cohort first.</Empty>
         ) : (
-          <LoadError what="the case papers" href="/admin/clinic/opd-board/papers" />
+          <LoadError what="the case PDFs" href="/admin/clinic/opd-board/papers" />
         )}
       </AdminPage>
     );
   }
-  const data = res.data;
+  // The papers of cases done offline only: an OPD day's PDF is in the list above.
+  const data = { ...res.data, papers: res.data.papers.filter((p) => p.caseSource !== "opd"), missing: res.data.missing?.filter((m) => m.caseSource !== "opd") };
   const filters = { cohort: data.cohortId, show, from, to };
   const all = await cohortList(clinicDb()).catch(() => []);
   // Ended batches go to the picker's hidden group; only a completed one is view only here, as before.
@@ -67,20 +70,21 @@ export default async function OpdPapersPage({ searchParams }: { searchParams: Pr
   const paperId = one("paper");
   const paper = paperId ? data.papers.find((p) => p.id === paperId) : null;
   const actions = { list: opdPapers, review: opdReviewPaper, link: opdPaperLink, relink: opdRelinkPaper, casesOf: opdCasesOf, addOffline: opdAddOfflineCases, oldPapers: opdOldPapers, removeOld: opdRemoveOldPapers };
+  const offline = data.papers.length + (data.missing?.length ?? 0) > 0 || one("show") !== null;
 
   return (
-    <AdminPage
-      title="OPD"
-      lead={completed ? "Batch ended. View only." : undefined}
-      actions={<CohortSwitcher cohorts={cohorts} current={data.cohortId} href={`/admin/clinic/opd-board/papers?cohort={cohort}${show === "waiting" ? "" : `&show=${show}`}`} />}
-    >
+    <AdminPage title="OPD" lead={completed ? "Batch ended. View only." : undefined} actions={<CohortSwitcher cohorts={cohorts} current={data.cohortId} href="/admin/clinic/opd-board/papers?cohort={cohort}" />}>
       {paper ? null : <OpdSteps cohortId={data.cohortId} here="papers" />}
       {paper ? (
         <PaperReview key={paper.id} paper={paper} list={data.papers} filters={filters} query={one("q")} write={write} actions={actions} today={today} />
       ) : (
         <>
-          {paperId ? <Notice>That paper is not in this list any more. It may have been reviewed or moved.</Notice> : null}
-          <PapersList data={data} filters={filters} initialQuery={one("q")} today={today} />
+          <VisitCases data={visits.data} write={write} actions={{ decide: opdDecideVisit, link: opdPaperLink }} />
+          {offline ? (
+            <More summary="Papers for cases done offline">
+              <PapersList data={data} filters={filters} initialQuery={one("q")} today={today} />
+            </More>
+          ) : null}
           {isSuperAdmin(me) ? <RemoveOldPapers cohortId={data.cohortId} actions={actions} /> : null}
         </>
       )}

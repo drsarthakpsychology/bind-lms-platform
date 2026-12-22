@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import type { ClinicRoundAdmin } from "@/lib/app-api/contract";
 import type { Res } from "@/components/clinic/result";
@@ -56,6 +57,8 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
     return <AdminPage title="OPD">{ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="the OPD schedule" />}</AdminPage>;
   }
   const cohortId = ov.data.cohortId;
+  // Change requests are answered on the one Requests page.
+  if (sp.view === "requests") redirect(`/admin/clinic/requests?cohort=${cohortId}#opd`);
   const [res, waiting, rules] = await Promise.all([loadRoundAdmin(cohortId), loadChangeRequests(cohortId, "pending"), opdRules(cohortId).catch(() => null)]);
   // The OPD dates live in step 1 only; opening a round uses them (an older server without them keeps the round's own pickers).
   const opdDates = opdDatesOf(rules, res.ok ? res.data.round : null, cohortId);

@@ -9,6 +9,7 @@
  */
 
 import type { Res } from "@/components/clinic/result";
+import type { ClinicRequestDecideBody } from "@/lib/app-api/contract";
 import * as A from "@/lib/clinic/actions";
 import type {
   ClinicAdminBatchBody,
@@ -85,6 +86,14 @@ export async function saveOpdSettings(body: ClinicOpdSettings) { return pass(A.c
 export async function loadQuotas(cohort: string) { return pass(A.clinicListQuotas(cohort)); }
 export async function setQuota(body: ClinicQuotaBody) { return pass(A.clinicSetQuotas(body)); }
 export async function addExtra(body: ClinicExtraBody) { return pass(A.clinicAddExtra(body)); }
+export async function removeExtra(id: string) { return pass(A.clinicRemoveExtra(id)); }
+export async function saveAttendanceMin(body: { cohortId: string; min: number }): Promise<Res<{ min: number }>> {
+  // Its own words when the database update is not run yet (not the general "Not switched on yet.").
+  const r = await A.clinicSetAttendanceMin(body);
+  return r.ok ? { ok: true, data: r.data } : { ok: false, code: r.code, error: r.error };
+}
+export async function loadRequests(cohort?: string) { return pass(A.clinicRequests(cohort ?? null)); }
+export async function decideRequest(body: ClinicRequestDecideBody) { return pass(A.clinicDecideRequest(body)); }
 export async function setStudentBatch(body: ClinicAdminBatchBody) { return pass(A.clinicSetBatch(body)); }
 export async function generatePlan(cohortId: string) { return pass(A.clinicGenerate({ cohortId })); }
 export async function loadPlan(cohort: string) { return pass(A.clinicGetPlan(cohort)); }

@@ -25,7 +25,7 @@ async function run<T>(role: Role, fn: (userId: string) => Promise<T>, write = fa
     if (write && !(await rateLimitWrite(`web:${role === "self" ? "clinic" : "clinic-admin"}:${p.id}`, 60))) throw new ApiFail("rate_limited");
     const data = await fn(p.id);
     // Kept pages are out of date after a save (instant Back must not show the old list).
-    if (write) revalidatePath(role === "self" ? "/leave" : "/admin/clinic/online");
+    if (write) revalidatePath(role === "self" ? "/leave" : "/admin/clinic/requests");
     return { ok: true, data };
   } catch (e) {
     if (e instanceof ApiFail) return { ok: false, code: e.code, error: e.message, ...(Array.isArray(e.details?.fields) ? { fields: e.details.fields as string[] } : {}) };

@@ -12,8 +12,8 @@ import { CHANGE_SENT, CHANGE_STATUS, changeAsk, dayLine } from "./round-format";
 import { StatusText } from "./sessions";
 
 /**
- * Ask for a change after the schedule is published: a date I cannot come,
- * the other time of day, or something else. Nothing changes until the admin
+ * Ask for a change after the schedule is published: the other time of day, or
+ * something else (a day I cannot come is an OPD leave, asked in Leave). Nothing changes until the admin
  * decides. One waiting request at a time; it can be withdrawn while waiting.
  */
 
@@ -56,7 +56,6 @@ export function AskChange({ data, actions }: { data: ClinicMyRound; actions: Cha
 
   const ready = kind !== null && reason.trim().length >= 2 && (kind !== "date" || Boolean(fromDate)) && (kind !== "batch" || Boolean(other));
   const options: { id: ClinicChangeKind; label: string }[] = [
-    ...(days.length ? [{ id: "date" as const, label: "I cannot come on one of my dates" }] : []),
     ...(other ? [{ id: "batch" as const, label: `Move me to the ${other}` }] : []),
     { id: "other", label: "Something else" },
   ];

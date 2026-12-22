@@ -10,7 +10,7 @@ import type { AdminTodoItem } from "./overview";
 export type ClinicTodoCohort = {
   id: string;
   name: string;
-  /** Leave requests waiting for a decision. */
+  /** Requests waiting for a decision (leave, OPD leave, online). */
   pendingLeave: number;
   /** Today's sessions that have started by the clock with nobody having pressed Start. */
   notStarted: number;
@@ -34,7 +34,7 @@ export function clinicTodo(cohorts: readonly ClinicTodoCohort[], unansweredDoubt
   for (const c of cohorts) {
     const q = `?cohort=${c.id}`;
     if (c.notStarted > 0) first.push({ label: `Start ${many(c.notStarted, "today's session", "today's sessions")}${of(c)}`, count: c.notStarted, detail: "It has started and nobody pressed Start. Students cannot scan in until you do.", href: `/admin/clinic${q}`, urgent: true, icon: "play" });
-    if (c.pendingLeave > 0) rest.push({ label: `Decide leave requests${of(c)}`, count: c.pendingLeave, detail: "Students waiting to know if their leave is approved.", href: `/admin/clinic/leave${q}`, urgent: true, icon: "calendarCheck" });
+    if (c.pendingLeave > 0) rest.push({ label: `Requests to answer${of(c)}`, count: c.pendingLeave, detail: "Leave, OPD leave and online attendance students asked for.", href: `/admin/clinic/requests${q}`, urgent: true, icon: "calendarCheck" });
     if (c.logsDue > 0) logs.push({ label: `Case counts due${of(c)}`, count: c.logsDue, detail: "OPD visits with no case count yet. Opens the students who owe them.", href: `/admin/clinic/trackers${q}&show=logs`, urgent: true, icon: "clipboardList" });
     if (c.notChosen > 0) opd.push({ label: `OPD days not chosen${of(c)}`, count: c.notChosen, detail: "Students who have not answered the OPD form. Remind them from there.", href: `/admin/clinic/schedule${q}`, urgent: true, icon: "calendarDays" });
   }

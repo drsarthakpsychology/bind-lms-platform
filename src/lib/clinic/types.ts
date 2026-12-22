@@ -265,6 +265,8 @@ export type OpdSettingsRow = {
   late_minutes: number;
   holidays: string[];
   freeze_days: number;
+  /** Attendance a certificate needs, percent (./attendance-min.ts; absent before 2026_12_23_attendance_min.sql). */
+  attendance_min?: number;
 };
 
 export type OpdPrefRow = { user_id: string; cohort_id: string; batch: ClinicBatch; set_by: string | null };

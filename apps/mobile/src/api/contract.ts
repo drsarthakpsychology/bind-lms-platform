@@ -1670,7 +1670,7 @@ export type ClinicEarlyLeaveBody = {
   clientId?: string;
 };
 
-export type ClinicQuota = { base: number; extras: { count: number; note: string | null; at: string }[]; total: number; done: number; pending: number };
+export type ClinicQuota = { base: number; extras: { /** Sent since 23 Dec 2026: lets the admin take it away again. */ id?: string; count: number; note: string | null; at: string }[]; total: number; done: number; pending: number };
 export type ClinicVisit = {
   assignmentId: string;
   date: string;
@@ -1718,6 +1718,7 @@ export type ClinicAdminOverview = {
   sessionDays?: string[];
   /** `removable`: nobody has an attendance mark or a leave request on it, so "Remove this session" works (absent in older answers). */
   sessions: (ClinicSession & { counts: { expected: number; in: number; out: number; late: number; onLeave: number }; removable?: boolean; /** Remove keeps it as Cancelled ("open": students can scan for it right now; "repeats": before the database step). */ removeKeeps?: "open" | "repeats" })[];
+  /** Every request waiting (leave, OPD leave, online): the Requests page's one count. */
   pendingLeave: number;
   logsDue: number;
   canWrite: boolean;
@@ -1921,7 +1922,7 @@ export type ClinicTrackerRow = {
   opd?: boolean;
 };
 /** GET /clinic/admin/trackers?cohort= */
-export type ClinicTrackers = { v: 1; cohortId: string; rows: ClinicTrackerRow[] };
+export type ClinicTrackers = { v: 1; cohortId: string; rows: ClinicTrackerRow[]; /** Attendance a certificate needs in this batch, in percent (75 when absent: older servers). Set with PUT /clinic/admin/attendance-min. */ attendanceMin?: number };
 /** GET /clinic/admin/students/:id?cohort= */
 export type ClinicStudentDetail = {
   v: 1;
@@ -1974,8 +1975,8 @@ export type ClinicTrackingBody = { action: "start" | "stop" | "resume" | "end" |
  * on_time / late_rule: change only how IN counts. clear: remove the marks. clear_out: remove only a check-out added by hand.
  */
 /** In or out with no `at` never replaces a time already there. clear_out with `note` (even empty) also sets the note back to it. */
-/** present / absent: OPD only (marked by the admin, never scanned). Present fills the planned times, on time; absent keeps a row that says who marked it. clear takes either back. */
-export type ClinicBulkMarkBody = { userIds: string[]; action: "in" | "out" | "clear" | "clear_out" | "on_time" | "late_rule" | "present" | "absent"; at?: string; note?: string; onTime?: boolean };
+/** present: fills the planned check-in and check-out where they are missing (a scanned time stays). absent: OPD only (marked by the admin, never scanned). For OPD, present counts on time; absent keeps a row that says who marked it. clear takes either back. */
+export type ClinicBulkMarkBody = { userIds: string[]; action: "in" | "out" | "clear" | "clear_out" | "on_time" | "late_rule" | "present" | "absent"; at?: string; /** present on a class: the check-out time (default the planned end). `at` is then the check-in. */ outAt?: string; note?: string; onTime?: boolean };
 /** POST /clinic/admin/sessions/:id/attendance/on-time: everyone who checked in, or everyone expected, present and on time. */
 export type ClinicOnTimeAllBody = { scope: "checked_in" | "expected"; note?: string };
 /** `onTimeSaved` (give full attendance only): false before the database step, when the times were filled but "on time" could not be saved yet. */
@@ -2734,7 +2735,8 @@ export type ClinicMyOpdPlan = {
   shift: ClinicOpdShift | null;
   upcoming: ClinicOpdPlanDay[];
   /** done counts OPD and offline cases; remaining is required minus done, never below 0. */
-  cases: { done: number; offline: number; required: number; remaining: number };
+  /** `extra`: extra cases the admin gave, inside `required` (shown "8 + 2 extra"). Absent on older servers. */
+  cases: { done: number; offline: number; required: number; remaining: number; extra?: number };
   papers: { due: number; overdue: number; changes: number };
   updates: ClinicOpdUpdate[];
   availability: ClinicOpdAvailability;
@@ -2780,7 +2782,7 @@ export type ClinicOpdPrefsUndoResult = { restored: number; summary: ClinicOpdPre
 export type ClinicMyOpdPlanFields = { plan?: ClinicMyOpdPlan | null };
 /** GET /clinic/today */
 export type ClinicTodayOpdPlanFields = {
-  opdPlan?: { status: ClinicOpdPlanStatus; next: (ClinicOpdSeat & { start: string; end: string }) | null; casesDone: number; casesRequired: number; papersDue: number } | null;
+  opdPlan?: { status: ClinicOpdPlanStatus; next: (ClinicOpdSeat & { start: string; end: string }) | null; casesDone: number; casesRequired: number; /** Extra cases inside casesRequired. */ casesExtra?: number; papersDue: number } | null;
 };
 /** POST /clinic/opd/away-ranges: a stretch of days I cannot come. Up to maxRangeDays is used at once; longer waits for the admin. */
 export type ClinicOpdAwayRangeBody = {
@@ -2918,7 +2920,8 @@ export type ClinicOpdBoardRow = {
   shift: ClinicOpdShift | null;
   startDate: string | null;
   endDate: string | null;
-  cases: { done: number; offline: number; required: number; remaining: number };
+  /** `extra`: extra cases the admin gave, inside `required` (shown "8 + 2 extra"). Absent on older servers. */
+  cases: { done: number; offline: number; required: number; remaining: number; extra?: number };
   next: ClinicOpdSeat | null;
   papers: { due: number; overdue: number; toReview: number };
   lists: ClinicOpdBoardList[];
@@ -3400,3 +3403,85 @@ export type CourseMaterialBody =
 /** The answer to `prepare` and `replace`: PUT the file's bytes to `url` with exactly these `headers`. */
 export type CourseMaterialUpload = { materialId: string; url: string; headers: Record<string, string>; previous?: string | null };
 export type CourseMaterialResult = { done: true; id?: string };
+
+/* ------------------------------------------------ requests, one page (23 Dec 2026) */
+
+/** The three parts of the admin's Requests page. */
+export type ClinicRequestSection = "leave" | "opd" | "online";
+/** Where a request is kept: a leave, days off OPD, an older OPD change request, or online attendance. */
+export type ClinicRequestSource = "leave" | "range" | "change" | "online";
+export type ClinicRequestItem = {
+  id: string;
+  section: ClinicRequestSection;
+  source: ClinicRequestSource;
+  userId: string;
+  name: string | null;
+  roll: string | null;
+  /** What is asked, in plain words: "Case discussion, Sat 26 Dec, 10:00". */
+  what: string;
+  reason: string | null;
+  status: "waiting" | "approved" | "declined";
+  note: string | null;
+  createdAt: string;
+  decidedAt: string | null;
+  /** Leaves it uses and how many the student has left (null: it uses none). */
+  leaves: { uses: number; left: number; over: boolean } | null;
+};
+export type ClinicRequests = {
+  v: 1;
+  cohorts: ClinicCohortRef[];
+  cohortId: string | null;
+  canWrite: boolean;
+  sections: Record<ClinicRequestSection, { waiting: ClinicRequestItem[]; decided: ClinicRequestItem[] }>;
+};
+export type ClinicRequestDecideBody = { source: ClinicRequestSource; id: string; decision: "approve" | "decline" | "take_back"; note?: string };
+export type ClinicRequestDecideResult = { ok: true; status: ClinicRequestItem["status"]; message: string };
+
+/* ------------------------------------- one case PDF for one OPD day (23 Dec 2026) */
+
+/** to_send: nothing sent; waiting: with the admin; sent_back: to fix and send again; accepted: counted. */
+export type ClinicVisitCaseState = "to_send" | "waiting" | "sent_back" | "accepted";
+export type ClinicVisitCase = {
+  assignmentId: string;
+  date: string;
+  batch: ClinicBatch;
+  start: string | null;
+  end: string | null;
+  state: ClinicVisitCaseState;
+  /** Cases written by the student (or counted). */
+  cases: number | null;
+  paperId: string | null;
+  fileName: string | null;
+  sentAt: string | null;
+  /** Why it was sent back. */
+  note: string | null;
+  canSend: boolean;
+};
+/** GET /clinic/opd/visits */
+export type ClinicMyVisitCases = { v: 1; ready: boolean; cohortId: string | null; maxBytes: number; visits: ClinicVisitCase[] };
+/** POST /clinic/opd/visits/:assignmentId/upload: a place for the PDF (then PUT the file, then send). */
+export type ClinicVisitUploadBody = { clientId: string; bytes: number; name?: string };
+/** POST /clinic/opd/visits/:assignmentId/send: the count and the PDF together. */
+export type ClinicVisitSendBody = { paperId: string; cases: number };
+export type ClinicAdminVisitCase = ClinicVisitCase & {
+  userId: string;
+  name: string | null;
+  roll: string | null;
+  /** The attendance on that day now. */
+  attendance: "none" | "present" | "absent";
+};
+/** GET /clinic/admin/opd/visits */
+export type ClinicAdminVisitCases = {
+  v: 1;
+  ready: boolean;
+  cohorts: ClinicCohortRef[];
+  cohortId: string | null;
+  waiting: ClinicAdminVisitCase[];
+  sentBack: ClinicAdminVisitCase[];
+  accepted: ClinicAdminVisitCase[];
+  /** Came to OPD, nothing sent yet. */
+  notSent: ClinicAdminVisitCase[];
+};
+/** POST /clinic/admin/opd/visits/:paperId */
+export type ClinicVisitDecideBody = { decision: "accept" | "send_back" | "take_back"; note?: string };
+export type ClinicVisitDecideResult = { state: ClinicVisitCaseState; message: string };

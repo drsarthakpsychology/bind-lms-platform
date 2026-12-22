@@ -9,7 +9,7 @@
  */
 import { revalidatePath } from "next/cache";
 
-import type { ApiErrorCode, ClinicMyOpdCases, ClinicOpdCase, ClinicOpdFileLink, ClinicOpdPaperDone, ClinicOpdPaperUpload } from "@/lib/app-api/contract";
+import type { ApiErrorCode, ClinicMyOpdCases, ClinicMyVisitCases, ClinicOpdCase, ClinicOpdFileLink, ClinicOpdPaperDone, ClinicOpdPaperUpload, ClinicVisitCase } from "@/lib/app-api/contract";
 import { ApiFail, MESSAGE } from "@/lib/app-api/respond";
 import { requireSession } from "@/lib/auth/guards";
 import type { Profile } from "@/lib/auth/session";
@@ -18,6 +18,7 @@ import { myOpdPlanCard, removeMyOpdAwayRange, saveMyOpdAvailability, saveMyOpdAw
 import { finishUpload, listMyCases, myPaperFile, removeMyPaper, startUpload, uploadSchema } from "@/lib/clinic/papers/docs";
 import { paperStore } from "@/lib/clinic/papers/storage";
 import { idOrNull, isUuid } from "@/lib/clinic/schemas";
+import { myVisitCases, sendVisit, startVisitUpload, visitSendSchema, visitUploadSchema } from "@/lib/clinic/visit-cases";
 import { rateLimitWrite } from "@/lib/rate-limit";
 import { askDoubt } from "../doubts/actions";
 
@@ -78,6 +79,31 @@ export async function myPaperLink(paperId: unknown): Promise<MyPapersResult<Clin
 
 export async function takeBackMyPaper(paperId: unknown): Promise<MyPapersResult<ClinicOpdCase>> {
   const r = await run((p) => removeMyPaper(clinicDb(), paperStore(), p.id, id(paperId, "That paper was not found."), Date.now()), true);
+  if (r.ok) fresh();
+  return r;
+}
+
+/** My OPD days up to today and the cases and PDF I sent for each. */
+export async function myVisits(cohortId?: string | null): Promise<MyPapersResult<ClinicMyVisitCases>> {
+  return run((p) => myVisitCases(clinicDb(), p.id, typeof cohortId === "string" ? idOrNull(cohortId) : null, Date.now()));
+}
+
+/** A private place for the one PDF of an OPD day. */
+export async function startMyVisit(assignmentId: unknown, body: unknown): Promise<MyPapersResult<ClinicOpdPaperUpload>> {
+  return run((p) => {
+    const b = visitUploadSchema.safeParse(body);
+    if (!b.success) throw new ApiFail("bad_request");
+    return startVisitUpload(clinicDb(), paperStore(), p.id, id(assignmentId, "That OPD day was not found. Reload the page."), b.data, Date.now());
+  }, true);
+}
+
+/** The number of cases and the uploaded PDF of an OPD day, together. */
+export async function sendMyVisit(assignmentId: unknown, body: unknown): Promise<MyPapersResult<ClinicVisitCase>> {
+  const r = await run((p) => {
+    const b = visitSendSchema.safeParse(body);
+    if (!b.success) throw new ApiFail("bad_request", "Write how many cases you took, from 1 to 20.");
+    return sendVisit(clinicDb(), paperStore(), p.id, id(assignmentId, "That OPD day was not found. Reload the page."), b.data, Date.now());
+  }, true);
   if (r.ok) fresh();
   return r;
 }

@@ -1,4 +1,4 @@
-import { BATCH_LABEL, LEAVE_STATUS_LABEL, askLine, cases } from "@/components/clinic/format";
+import { BATCH_LABEL, LEAVE_STATUS_LABEL, askLine, cases, caseTarget, extraCases } from "@/components/clinic/format";
 import type { FindChip } from "@/lib/admin/find";
 import { cohortAverage } from "@/lib/clinic/attendance";
 import type { ClinicStudentDetail, ClinicTrackerRow, ClinicVisit } from "@/lib/clinic/types";
@@ -22,12 +22,10 @@ export function cohortTotals(rows: ClinicTrackerRow[]) {
   };
 }
 
-export const LOW_ATTENDANCE = 75;
-
-/** `?show=` values: low, logs, noleave. */
-export const TRACKER_CHIPS: FindChip<ClinicTrackerRow>[] = [
+/** `?show=` values: low, logs, noleave. `min`: the attendance this batch needs (the admin sets it). */
+export const trackerChips = (min: number): FindChip<ClinicTrackerRow>[] => [
   { id: "all", label: "Everyone" },
-  { id: "low", label: `Under ${LOW_ATTENDANCE}%`, test: (r) => r.attendance.percent !== null && r.attendance.percent < LOW_ATTENDANCE },
+  { id: "low", label: `Under ${min}%`, test: (r) => r.attendance.percent !== null && r.attendance.percent < min },
   { id: "logs", label: "Case counts due", test: (r) => r.visits.due > 0 },
   { id: "noleave", label: "No leaves left", test: (r) => r.leave.left <= 0 },
 ];
@@ -47,8 +45,8 @@ export function trackerCsv(rows: readonly ClinicTrackerRow[]): string {
 }
 
 /** The first draft of a message to the students under a chip. The admin reads and edits it before it goes. */
-export function trackerDraft(chip: string): { who: string; title: string; text: string } | null {
-  if (chip === "low") return { who: `have attendance under ${LOW_ATTENDANCE}%`, title: "Your clinic attendance", text: `Your clinic attendance is under ${LOW_ATTENDANCE} percent.\n\nPlease come to the coming sessions. If something is stopping you, tell the staff.` };
+export function trackerDraft(chip: string, min: number): { who: string; title: string; text: string } | null {
+  if (chip === "low") return { who: `have attendance under ${min}%`, title: "Your clinic attendance", text: `Your clinic attendance is under ${min} percent.\n\nPlease come to the coming sessions. If something is stopping you, tell the staff.` };
   if (chip === "noleave") return { who: "have no leaves left", title: "Your leaves", text: "You have no leaves left for the clinic.\n\nPlease plan to come to every session. Tell the staff if you need help." };
   return null;
 }
@@ -78,7 +76,7 @@ export function studentClinicCsv(d: ClinicStudentDetail): string {
     line(["Came to", r.attendance.countedPresent, "of", r.attendance.counted]),
     line(["Absent", r.attendance.absent]),
     line(["Leaves left", r.leave.left, "of", r.leave.allowance]),
-    r.opd === false ? line(["Cases done", "Not doing OPD"]) : line(["Cases done", r.cases.done, "of", r.cases.total]),
+    r.opd === false ? line(["Cases done", "Not doing OPD"]) : line(["Cases done", r.cases.done, "of", caseTarget(r.cases.total, extraCases(r.cases))]),
     line(["OPD visits done", r.visits.done, "of", r.visits.planned]),
     line(["Case counts due", r.visits.due]),
     "",

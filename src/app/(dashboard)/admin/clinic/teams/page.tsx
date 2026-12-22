@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { loadOverview } from "../../../_clinic/bridge";
 import { changeTeam, decideFixedDay, loadDayRequests, loadTeamSchedule, loadTeams, makeTeams, messageTeam, saveTeamTimes, updateTeamSchedule } from "../../../_clinic/team-bridge";
@@ -34,6 +35,8 @@ export default async function OpdTeamsPage({ searchParams }: { searchParams: Pro
     return <AdminPage title="OPD">{ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="OPD teams" />}</AdminPage>;
   }
   const cohortId = ov.data.cohortId;
+  // Same day every week requests are answered on the one Requests page.
+  if (view === "requests") redirect(`/admin/clinic/requests?cohort=${cohortId}#opd`);
   const href = (v: string, extra = "") => `/admin/clinic/teams?view=${v}&cohort=${cohortId}${extra}`;
   const status = sp.status === "all" ? "all" : "pending";
   const teams = await loadTeams(cohortId);

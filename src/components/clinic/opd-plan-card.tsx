@@ -3,7 +3,7 @@ import Link from "next/link";
 import { primaryButton, ProgressLine } from "@/components/ds/parts";
 import type { ClinicMyOpdPlan, ClinicOpdPlanStatus, ClinicTodayOpdPlanFields } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
-import { dayLong, dayShort, timeRange } from "./format";
+import { dayLong, dayShort, timeRange, caseTarget } from "./format";
 
 /**
  * My OPD: where I stand, in plain words. Status first, then the next day with
@@ -49,9 +49,9 @@ export function statusLine(status: ClinicOpdPlanStatus, p: { startDate: string |
 }
 
 /** "4 of 7 cases done. 3 to go." */
-export function casesText(c: { done: number; required: number; remaining: number }): string {
+export function casesText(c: { done: number; required: number; remaining: number; extra?: number }): string {
   if (!c.required) return c.done ? `${c.done} ${c.done === 1 ? "case" : "cases"} done.` : "No cases yet.";
-  return c.remaining ? `${c.done} of ${c.required} cases done. ${c.remaining} to go.` : `All ${c.required} cases done.`;
+  return c.remaining ? `${c.done} of ${caseTarget(c.required, c.extra ?? 0)} cases done. ${c.remaining} to go.` : `All ${caseTarget(c.required, c.extra ?? 0)} cases done.`;
 }
 
 /** Papers I still owe, in one line (null when none). */
@@ -158,7 +158,7 @@ export function OpdPlanCard({ plan, onFillIn, cases = true, upcoming = true, act
 }
 
 /** The small OPD card on Home: status or next day, cases, papers, one link. */
-export function OpdHomeCard({ plan }: { plan: NonNullable<ClinicTodayOpdPlanFields["opdPlan"]> | (Pick<ClinicMyOpdPlan, "status"> & { next: ClinicMyOpdPlan["upcoming"][number] | null; casesDone: number; casesRequired: number; papersDue: number }) }) {
+export function OpdHomeCard({ plan }: { plan: NonNullable<ClinicTodayOpdPlanFields["opdPlan"]> | (Pick<ClinicMyOpdPlan, "status"> & { next: ClinicMyOpdPlan["upcoming"][number] | null; casesDone: number; casesRequired: number; casesExtra?: number; papersDue: number }) }) {
   const status = plan.status === "scheduled" ? null : statusLine(plan.status, { startDate: null, required: plan.casesRequired });
   return (
     <Link href="/opd" className="group/opd flex min-w-0 flex-col gap-1 rounded-[var(--ds-radius)] border-[1.5px] border-[var(--ds-card-line)] px-4 py-3 outline-none transition-colors duration-[var(--ds-state)] hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring">
@@ -168,7 +168,7 @@ export function OpdHomeCard({ plan }: { plan: NonNullable<ClinicTodayOpdPlanFiel
       </span>
       {plan.next ? <span className="type-small">Next: {dayLine(plan.next)}</span> : status ? <span className="type-small">{status}</span> : null}
       <span className="type-caption text-muted-foreground type-num">
-        {casesText({ done: plan.casesDone, required: plan.casesRequired, remaining: Math.max(0, plan.casesRequired - plan.casesDone) })}
+        {casesText({ done: plan.casesDone, required: plan.casesRequired, remaining: Math.max(0, plan.casesRequired - plan.casesDone), extra: plan.casesExtra })}
         {plan.papersDue ? ` Papers to upload: ${plan.papersDue}.` : ""}
       </span>
       {plan.next ? <span className="type-caption text-muted-foreground">Planned ahead, can change.</span> : null}
@@ -178,5 +178,5 @@ export function OpdHomeCard({ plan }: { plan: NonNullable<ClinicTodayOpdPlanFiel
 
 /** Home card numbers from the full plan (the page already has it). */
 export function homeCardOf(plan: ClinicMyOpdPlan) {
-  return { status: plan.status, next: plan.upcoming[0] ?? null, casesDone: plan.cases.done, casesRequired: plan.cases.required, papersDue: plan.papers.due + plan.papers.overdue + plan.papers.changes };
+  return { status: plan.status, next: plan.upcoming[0] ?? null, casesDone: plan.cases.done, casesRequired: plan.cases.required, ...(plan.cases.extra ? { casesExtra: plan.cases.extra } : {}), papersDue: plan.papers.due + plan.papers.overdue + plan.papers.changes };
 }

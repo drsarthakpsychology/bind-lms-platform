@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { DownloadText } from "@/components/admin/download-text";
 import { AttendanceFigures, AttendanceList } from "@/components/clinic/attendance-view";
-import { BATCH_LABEL, LEAVE_STATUS_LABEL, askLine, cases, dayShort, leaves } from "@/components/clinic/format";
+import { BATCH_LABEL, LEAVE_STATUS_LABEL, askLine, caseTarget, dayShort, extraCases, leaves } from "@/components/clinic/format";
 import type { ClinicStudentDetail, ClinicVisit } from "@/lib/clinic/types";
 import { Block, Empty, Facts, Rows, RowItem, Status, link, type Tone } from "../../_v2/kit";
 import { studentClinicCsv, visitWords } from "./tracker-logic";
@@ -19,7 +19,7 @@ const VISIT_TONE: Record<ClinicVisit["state"], Tone> = { upcoming: "quiet", toda
 export function StudentClinic({ d, cohorts }: { d: ClinicStudentDetail; cohorts?: { id: string; name: string; href: string }[] }) {
   const r = d.row;
   const q = `?cohort=${d.cohortId}`;
-  const added = r.cases.extras.reduce((n, e) => n + e.count, 0);
+  const added = extraCases(r.cases);
   const sessions = [...d.sessions].sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start));
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-6)]">
@@ -69,7 +69,7 @@ export function StudentClinic({ d, cohorts }: { d: ClinicStudentDetail; cohorts?
               items={[
                 { label: "Batch", value: r.batch ? BATCH_LABEL[r.batch] : "None" },
                 { label: "Leaves", value: `${leaves(r.leave.left)} left of ${r.leave.allowance}${r.leave.pending ? `, ${r.leave.pending} waiting` : ""}` },
-                { label: "Cases", value: r.opd === false ? "Not doing OPD" : `${r.cases.done} of ${r.cases.total}${added ? `, ${cases(added)} added` : ""}` },
+                { label: "Cases", value: r.opd === false ? "Not doing OPD" : `${r.cases.done} of ${caseTarget(r.cases.total, added)}` },
                 { label: "OPD visits", value: `${r.visits.done} of ${r.visits.planned}${r.visits.due ? `, ${r.visits.due} count due` : ""}${r.visits.missed ? `, ${r.visits.missed} missed (counted as leave)` : ""}` },
               ]}
             />
@@ -77,8 +77,8 @@ export function StudentClinic({ d, cohorts }: { d: ClinicStudentDetail; cohorts?
               <Link href={`/admin/clinic/allowances${q}&student=${r.userId}`} className={`${link} inline-flex min-h-11 items-center lg:min-h-0`}>
                 Change leaves
               </Link>
-              <Link href={`/admin/clinic/leave${q}`} className={`${link} inline-flex min-h-11 items-center lg:min-h-0`}>
-                Leave requests
+              <Link href={`/admin/clinic/requests${q}`} className={`${link} inline-flex min-h-11 items-center lg:min-h-0`}>
+                Requests
               </Link>
               <DownloadText text={studentClinicCsv(d)} filename={`clinic-${(r.roll ?? r.name ?? "student").replace(/[^\w-]+/g, "-").toLowerCase()}.csv`}>
                 Download summary

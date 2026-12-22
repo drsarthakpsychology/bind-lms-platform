@@ -49,7 +49,7 @@ export default async function AdminOverviewPage() {
   ]);
   // The small counts on the Home buttons: what waits behind each one.
   const sum = (prefix: string) => todo.filter((a) => a.href.startsWith(prefix)).reduce((n, a) => n + a.count, 0);
-  const counts: QuickCounts = { leave: sum("/admin/clinic/leave"), papers, submissions: pendingSubmissions, doubts: sum("/admin/doubts"), replies: sum("/admin/emails?folder=inbox") };
+  const counts: QuickCounts = { leave: sum("/admin/clinic/requests"), papers, submissions: pendingSubmissions, doubts: sum("/admin/doubts"), replies: sum("/admin/emails?folder=inbox") };
   const totalToDo = todo.reduce((n, a) => n + a.count, 0);
   const shortcuts = [
     { label: "Students", href: "/admin/students", icon: <Users className="size-4" /> },

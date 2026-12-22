@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
 
 import { ListFinder, useListFind } from "@/components/admin/list-finder";
@@ -124,6 +125,7 @@ export function LiveAttendance({
   const d = res.data;
   const rows = find.rows;
   const missing = filterRows(d.rows, "missing");
+  const phase = sessionPhase(d, nowMs);
 
   const allPicked = rows.length > 0 && rows.every((r) => picked.has(r.userId));
   const togglePick = (id: string) => setPicked((p) => {
@@ -193,6 +195,28 @@ export function LiveAttendance({
     }
     return x;
   };
+  /**
+   * "Mark present", one tap: check-in and check-out get the session's times
+   * where they are missing (a scanned time stays). Undo puts back exactly what
+   * was missing: the whole mark, or only the check-out it added.
+   */
+  const [presenting, setPresenting] = React.useState<string | null>(null);
+  const present = async (r: ClinicAttendanceRow) => {
+    if (!tools || presenting) return;
+    setPresenting(r.userId);
+    const x = await tools.bulk(sessionId, { userIds: [r.userId], action: "present" }).catch(() => ({ ok: false as const, error: "Could not reach the server." }));
+    setPresenting(null);
+    if (!x.ok) return void toast.error(x.error);
+    setLive(x.data.live);
+    toast.success(`${r.name?.trim() || "Student"} is present.`, x.data.changed ? { action: { label: "Undo", onClick: () => void undo(r.userId, x.data.made?.includes(r.userId) ? "in" : "out") }, duration: 8000 } : undefined);
+  };
+  const canPresent = (r: ClinicAttendanceRow) => Boolean(tools) && (!r.inAt || !r.outAt) && r.status !== "cancelled" && r.status !== "on_leave" && phase !== "before";
+  const presentButton = (r: ClinicAttendanceRow) =>
+    canPresent(r) ? (
+      <button type="button" disabled={presenting !== null} onClick={() => void present(r)} className={btn.ink} aria-label={`Mark ${r.name ?? "student"} present`}>
+        {presenting === r.userId ? "Saving" : "Mark present"}
+      </button>
+    ) : null;
   /** Enter in the finder: one student left means "mark this one". */
   const onEnter = () => {
     if (!canWrite) return;
@@ -206,7 +230,6 @@ export function LiveAttendance({
   const form = (r: ClinicAttendanceRow) => (
     <MarkForm r={r} date={d.session.date} withOnTime={Boolean(tools && d.tracking?.ready)} withTime={Boolean(tools)} focusFirst={Boolean(marking?.byKey)} onSave={saveOne} onClose={closeMark} />
   );
-  const phase = sessionPhase(d, nowMs);
   const draft = missingDraft(d.session, phase === "over");
   const inNow = filterRows(d.rows, "in").length;
 
@@ -282,9 +305,10 @@ export function LiveAttendance({
                       {canWrite ? (
                         <td className={cn(table.td, "text-right")}>
                           <span className="inline-flex flex-wrap justify-end gap-1">
+                            {presentButton(r)}
                             {tools && d.tracking?.ready ? <OnTimeQuick r={r} sessionId={sessionId} api={tools} onLive={setLive} /> : null}
-                            <button type="button" className={btn.ghost} aria-expanded={markingId === r.userId} onClick={() => setMarking(markingId === r.userId ? null : { id: r.userId, byKey: false })}>
-                              Mark
+                            <button type="button" className={btn.ghost} aria-label={`More for ${r.name ?? "student"}`} aria-expanded={markingId === r.userId} onClick={() => setMarking(markingId === r.userId ? null : { id: r.userId, byKey: false })}>
+                              <MoreHorizontal aria-hidden />
                             </button>
                           </span>
                         </td>
@@ -320,9 +344,10 @@ export function LiveAttendance({
                       form(r)
                     ) : (
                       <span className="flex flex-wrap gap-2">
+                        {presentButton(r)}
                         {tools && d.tracking?.ready ? <OnTimeQuick r={r} sessionId={sessionId} api={tools} onLive={setLive} /> : null}
-                        <button type="button" className={btn.quiet} onClick={() => setMarking({ id: r.userId, byKey: false })}>
-                          Mark by hand
+                        <button type="button" className={btn.ghost} aria-label={`More for ${r.name ?? "student"}`} onClick={() => setMarking({ id: r.userId, byKey: false })}>
+                          <MoreHorizontal aria-hidden />
                         </button>
                       </span>
                     )

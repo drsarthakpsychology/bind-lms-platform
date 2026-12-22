@@ -16,9 +16,11 @@ import type { ApiErrorCode } from "@/lib/app-api/contract";
 import { ApiFail, MESSAGE } from "@/lib/app-api/respond";
 import { rateLimitWrite } from "@/lib/rate-limit";
 import * as admin from "./admin";
+import { attendanceMinSchema, setAttendanceMin } from "./attendance-min";
 import { clinicDb } from "./db";
 import * as scanFlow from "./scan-flow";
 import * as s from "./schemas";
+import * as requests from "./requests";
 import * as student from "./student";
 
 export type ClinicActionResult<T> = { ok: true; data: T } | { ok: false; code: ApiErrorCode; error: string; fields?: string[]; /** Why a scan step was refused (ClinicScanReason). */ reason?: string };
@@ -177,6 +179,18 @@ export async function clinicListQuotas(cohortId?: string | null) {
 }
 export async function clinicSetQuotas(input: unknown) {
   return run("super", (p) => admin.setQuotas(clinicDb(), parse(s.quotaSchema, input), p.id, Date.now()), "clinic-admin");
+}
+export async function clinicSetAttendanceMin(input: unknown) {
+  return run("super", (p) => setAttendanceMin(clinicDb(), parse(attendanceMinSchema, input), p.id, Date.now()), "clinic-admin");
+}
+export async function clinicRequests(cohortId?: string | null) {
+  return run("admin", (p) => requests.adminRequests(clinicDb(), cohort(cohortId), isSuperAdmin(p), Date.now()));
+}
+export async function clinicDecideRequest(input: unknown) {
+  return run("super", (p) => requests.decideRequest(clinicDb(), parse(requests.requestDecideSchema, input), p.id, Date.now()), "clinic-admin");
+}
+export async function clinicRemoveExtra(extraId: string) {
+  return run("super", () => admin.removeExtra(clinicDb(), id(extraId), Date.now()), "clinic-admin");
 }
 export async function clinicAddExtra(input: unknown) {
   return run("super", (p) => admin.addExtra(clinicDb(), parse(s.extraSchema, input), p.id, Date.now()), "clinic-admin");

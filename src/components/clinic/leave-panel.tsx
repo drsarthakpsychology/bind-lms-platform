@@ -103,12 +103,10 @@ export function LeaveBalance({ balance, waiting }: { balance: ClinicLeaveBalance
   );
 }
 
-/** The Leave view: session leave + OPD days off (the Leave vs Days-off selector) + leave a session early. */
+/** I can't come: one calendar for every day (a class is a leave, an OPD day an OPD leave, one leave each), then leaving a session early. */
 export function LeaveAsk({ data, upcoming, actions, send, asked, ended }: { data: ClinicMyLeave & ClinicMyLeaveDaysOffFields; upcoming: ClinicMySession[]; actions: LeaveActions; send: LeaveSend; asked: Set<string>; /** The batch has ended: no new asks, this line instead. */ ended?: string }) {
   const b = data.balance;
-  const daysOff = actions.daysOff && data.daysOff ? { info: data.daysOff, act: actions.daysOff } : null;
   const [today] = React.useState(() => data.daysOff?.today ?? localDate(Date.now()));
-  const [what, setWhat] = React.useState<"sessions" | "days">("sessions");
 
   if (ended) {
     return (
@@ -122,32 +120,15 @@ export function LeaveAsk({ data, upcoming, actions, send, asked, ended }: { data
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
       <section aria-labelledby="ask-leave" className="flex min-w-0 flex-col gap-3">
         <h2 id="ask-leave" className="type-h3">
-          Ask for leave
+          Which day can&apos;t you come?
         </h2>
-        {daysOff ? (
-          <div role="radiogroup" aria-label="What you need" className="flex min-w-0 flex-wrap gap-2">
-            {(
-              [
-                ["sessions", "Leave"],
-                ["days", "Days off OPD"],
-              ] as const
-            ).map(([id, label]) => (
-              <button key={id} type="button" role="radio" aria-checked={what === id} onClick={() => setWhat(id)} className={chipClass(what === id)}>
-                {label}
-              </button>
-            ))}
-          </div>
-        ) : null}
-        {daysOff && what === "days" ? (
-          <DaysOffForm info={daysOff.info} add={daysOff.act.add} />
-        ) : (
-          <RequestForm
-            sessions={leaveable(upcoming).filter((s) => !asked.has(s.id))}
-            left={b.left}
-            today={today}
-            send={(body, picked) => send({ type: "add", request: draftRequest("leave", picked, body.reason) }, () => actions.request(body), (d) => ({ type: "add", request: d as ClinicLeaveRequest }))}
-          />
-        )}
+        <p className="type-small text-muted-foreground">A class uses leave. An OPD day uses OPD leave. The admin decides each one.</p>
+        <RequestForm
+          sessions={leaveable(upcoming).filter((s) => !asked.has(s.id))}
+          left={b.left}
+          today={today}
+          send={(body, picked) => send({ type: "add", request: draftRequest("leave", picked, body.reason) }, () => actions.request(body), (d) => ({ type: "add", request: d as ClinicLeaveRequest }))}
+        />
       </section>
       <EarlyForm
         sessions={upcoming.filter((s) => s.status !== "cancelled" && s.required && s.my.status !== "on_leave")}

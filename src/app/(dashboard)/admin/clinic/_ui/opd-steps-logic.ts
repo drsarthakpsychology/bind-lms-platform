@@ -82,11 +82,11 @@ export function opdSteps(cohortId: string): OpdStep[] {
       n: 5,
       label: "Requests",
       places: [
-        { id: "changes", label: "Change requests", href: sched("requests") },
-        { id: "fixed", label: "Same day every week", href: teams("requests") },
+        // Leave, OPD leave, online and OPD changes: the one Requests page.
+        { id: "changes", label: "Requests", href: `/admin/clinic/requests?${c}` },
       ],
     },
-    { id: "papers", n: 6, label: "Case papers", places: [{ id: "papers", label: "Case papers", href: `/admin/clinic/opd-board/papers?${c}` }] },
+    { id: "papers", n: 6, label: "Case PDFs", places: [{ id: "papers", label: "Case PDFs", href: `/admin/clinic/opd-board/papers?${c}` }] },
     {
       id: "progress",
       n: 7,
@@ -136,7 +136,7 @@ export function stepStatus(id: OpdStepId, f: OpdStepFacts): string {
     case "requests":
       return f.requests === null ? "Changes and leave" : f.requests ? `${f.requests} waiting` : "None waiting";
     case "papers":
-      return "Check uploaded papers";
+      return "Accept what students sent";
     case "progress":
       return "Cases and attendance";
   }

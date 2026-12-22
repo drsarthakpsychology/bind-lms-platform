@@ -15,6 +15,7 @@ import type { CertificateDoc } from "@/lib/certificates/layout";
 import { btn, link, Notice } from "../../_v2/kit";
 import { area, field, label, RemoveButton, ResultList, Step, StudentFinder, type PickCohort, type PickStudent } from "../_ui/parts";
 import { issueStudioCertificates } from "./actions";
+import { AttendanceLine, useAttendance } from "./attendance-check";
 
 const StudioPreview = dynamic(() => import("./studio-preview"), {
   ssr: false,
@@ -101,6 +102,8 @@ export function Studio({ canWrite, ready, today, siteUrl, students, cohorts, cou
 
   const def = KIND_DEFAULTS[kind];
   const byId = React.useMemo(() => new Map(students.map((s) => [s.id, s])), [students]);
+  const attendance = useAttendance(picked);
+  const low = picked.filter((p) => attendance.under(p.userId)).length;
   const pickedIds = React.useMemo(() => new Set(picked.map((p) => p.userId)), [picked]);
   const locked = Boolean(seed?.replaces);
 
@@ -311,6 +314,7 @@ export function Studio({ canWrite, ready, today, siteUrl, students, cohorts, cou
                             onChange={(e) => setPicked((list) => list.map((x) => (x.userId === p.userId ? { ...x, name: e.target.value } : x)))}
                           />
                           <p className="mt-1 type-caption text-muted-foreground [overflow-wrap:anywhere]">{s?.roll ?? "No roll number"} · {s?.email || "no email on file"}</p>
+                          <AttendanceLine pct={attendance.of(p.userId)} min={attendance.min(p.userId)} />
                         </div>
                         {locked ? null : <RemoveButton name={p.name} onClick={() => setPicked((list) => list.filter((x) => x.userId !== p.userId))} />}
                       </li>
@@ -575,6 +579,11 @@ export function Studio({ canWrite, ready, today, siteUrl, students, cohorts, cou
               </li>
             ) : null}
           </ul>
+          {low ? (
+            <p role="status" className="type-small font-semibold text-status-pending-fg">
+              {low === 1 ? "1 student has" : `${low} students have`} less attendance than their batch needs. You can still give the {low === 1 && count === 1 ? "certificate" : "certificates"}.
+            </p>
+          ) : null}
           {seed?.replaces ? <p className="type-small text-muted-foreground">The old certificate will show as revoked and point to the new one.</p> : null}
           <DialogFooter>
             <button type="button" className={btn.quiet} disabled={busy} onClick={() => setConfirm(false)}>
