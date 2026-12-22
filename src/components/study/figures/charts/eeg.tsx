@@ -231,7 +231,7 @@ const twoProcess: FigureDef = {
       <P d={plot(SS, 7, 31, (h) => 40 + (h - 7) * 10, (v) => VY(v), 200)} tone="acc" w={2.5} />
       <P d={plot(CC, 7, 31, (h) => 40 + (h - 7) * 10, (v) => VY(v), 200)} tone="red" w={2.5} dash />
       <Axes x={40} y={190} w={250} h={160} />
-      {[7, 11, 15, 19, 23, 3, 7].map((h, i) => <T key={i} x={40 + i * 40} y={206} size={8} muted>{`${String(h).padStart(2, "0")}:00`}</T>)}
+      {[7, 11, 15, 19, 23, 3].map((h, i) => <T key={i} x={40 + i * 40} y={206} size={8} muted>{`${String(h).padStart(2, "0")}:00`}</T>)}
       {[7.2, 14, 21.5, 22.4, 23.2].map((h) => <path key={h} d={`M${TT(h)},190 l-4,-8 l8,0 Z`} className="fill-foreground" />)}
     </g>
   ),

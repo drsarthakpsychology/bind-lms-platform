@@ -254,6 +254,7 @@ export function levelWords(h: number, every: number, plan: DosePlan): string {
   const low = (x: number) => (x < 0.01 ? "almost nothing" : pctOf(x));
   switch (plan) {
     case "steady":
+      if (usual < 0.05) return `With this short half-life each dose is almost gone before the next one, so nothing builds up. The effect comes and goes with every dose, which is why slow-release forms exist.`;
       return `Each dose adds to what is left of the last. The level settles (steady state) after about 5 half-lives: here about **${settle}**. Between doses it falls to ${low(usual)} of its peak.`;
     case "miss":
       return `By the time the next dose is due, the level has fallen to **${low(usual * usual)}** of its peak instead of the usual ${low(usual)}. ${usual > 0.8 ? "A long half-life forgives a missed dose." : usual < 0.4 ? "A short half-life does not forgive a missed dose." : "The dip shows, and then the level climbs back."}`;

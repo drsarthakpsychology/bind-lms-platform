@@ -13,7 +13,7 @@ const LEADERS: Record<string, Record<string, Nudge>> = {
   "brain-medial": { cingulate: { side: "right" } },
   "neuron-types": { central: { x: 466, y: 249, side: "left" } },
   myelin: { spiral: { x: 204, y: 267 } },
-  "two-process-sleep": { temp: { y: 170 }, mel: { y: 172, side: "left" }, h2: { y: 184 }, h3: { y: 184 }, h4: { y: 184 }, h5: { side: "right", y: 182 } },
+  "two-process-sleep": { s: { side: "left" }, temp: { y: 170 }, mel: { y: 172, side: "left" }, h2: { y: 184 }, h3: { y: 184 }, h4: { y: 184 }, h5: { side: "right", y: 182 } },
   "spinal-cord": { acst: { x: 272, y: 316 } },
   "reflex-arc": { inhibit: { side: "left" }, hammer: { x: 410, y: 212 } },
   "visual-pathway": { radiation: { x: 408, y: 386 } },

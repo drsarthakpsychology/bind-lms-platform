@@ -6,7 +6,8 @@ import type { JourneyData, NeuronData, PathwaysData, ReceptorData } from "@/lib/
 import { cn } from "@/lib/utils";
 import { Rich } from "./rich";
 import { trackLearn } from "@/lib/learn/track";
-import { StepPicker } from "./pacing";
+import { StepPicker, StickyPicture } from "./pacing";
+import { ROUTE_NAME, journeyRoutes, journeyStops, reachOf, reachWords, type JourneyRoute } from "@/lib/study/visual-data";
 import { C, Callout, E, L, Label, P, R, Sheet } from "@/components/sketch/ink";
 import { JourneyArt } from "@/components/sketch/journey-art";
 import { PathwaysArt, type PathId } from "@/components/sketch/pathways-art";
@@ -25,63 +26,59 @@ const label = "text-xs font-semibold tracking-wide uppercase text-link";
 const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-2 border-foreground px-4 font-semibold";
 
 /* ------------------------------------------------------------- journey */
-type Stage = { id: string; name: string; x: number; y: number; text: string };
-
-export const ROUTE_STAGES: Record<NonNullable<JourneyData["route"]>, Stage[]> = {
-  oral: [
-    { id: "mouth", name: "Swallowed", x: 160, y: 62, text: "The tablet is swallowed. Nothing works yet: the medicine first has to reach the blood." },
-    { id: "gut", name: "Gut", x: 160, y: 170, text: "The tablet dissolves and the medicine is absorbed through the wall of the small intestine. Food, gut speed and the tablet's coating change how fast this happens." },
-    { id: "liver", name: "Liver (first pass)", x: 122, y: 146, text: "Blood from the gut goes to the liver first. Liver enzymes (the CYP family) break some of the medicine down before it ever reaches the body. This 'first-pass' loss is why oral doses are often higher than injected ones." },
-    { id: "blood", name: "Bloodstream", x: 196, y: 126, text: "What survives travels in the blood. Much of it sticks to blood proteins; only the free part can leave the blood and act." },
-    { id: "bbb", name: "Blood-brain barrier", x: 160, y: 44, text: "Brain blood vessels are tightly sealed. Only small, fat-soluble molecules (or ones carried by special transporters) get through. Medicines for the mind are designed to cross this barrier." },
-    { id: "target", name: "Brain target", x: 172, y: 26, text: "" },
-    { id: "out", name: "Leaves the body", x: 205, y: 165, text: "The liver changes the medicine into forms the kidneys can remove in urine. How fast this happens sets the half-life, and so how often a dose is needed." },
-  ],
-  iv: [
-    { id: "vein", name: "Into a vein", x: 238, y: 120, text: "Given straight into a vein: no absorption step and no first-pass loss, so 100% reaches the blood at once." },
-    { id: "blood", name: "Bloodstream", x: 196, y: 126, text: "It spreads round the body within a minute or two. Free (unbound) medicine can leave the blood and act." },
-    { id: "bbb", name: "Blood-brain barrier", x: 160, y: 44, text: "Fat-soluble molecules cross quickly, which is why some IV medicines act within minutes." },
-    { id: "target", name: "Brain target", x: 172, y: 26, text: "" },
-    { id: "out", name: "Leaves the body", x: 205, y: 165, text: "Liver and kidneys clear it. The effect can be fast to start and fast to fade." },
-  ],
-  nasal: [
-    { id: "nose", name: "Nasal spray", x: 168, y: 46, text: "Sprayed into the nose, the medicine is absorbed through the thin, blood-rich lining, skipping the gut and much of the liver's first pass." },
-    { id: "blood", name: "Bloodstream", x: 196, y: 126, text: "It reaches the blood within minutes, so effects start quickly. This is why patients are observed for a while after a dose of nasal esketamine." },
-    { id: "bbb", name: "Blood-brain barrier", x: 160, y: 44, text: "Small fat-soluble molecules cross into the brain quickly." },
-    { id: "target", name: "Brain target", x: 172, y: 26, text: "" },
-    { id: "out", name: "Leaves the body", x: 205, y: 165, text: "Cleared by the liver and kidneys." },
-  ],
-  depot: [
-    { id: "muscle", name: "Muscle injection", x: 236, y: 160, text: "A long-acting ('depot') injection sits in the muscle as a reservoir." },
-    { id: "slow", name: "Slow release", x: 214, y: 140, text: "The medicine seeps out of the muscle slowly, keeping levels steady for weeks without daily tablets. Useful when remembering tablets is hard." },
-    { id: "blood", name: "Bloodstream", x: 196, y: 126, text: "Steady, low-variation levels in the blood." },
-    { id: "bbb", name: "Blood-brain barrier", x: 160, y: 44, text: "It crosses into the brain like the tablet form does." },
-    { id: "target", name: "Brain target", x: 172, y: 26, text: "" },
-    { id: "out", name: "Leaves the body", x: 205, y: 165, text: "Because release is slow, the effect also fades slowly after the last injection." },
-  ],
-};
+/** Guess first: how much of the dose reaches the blood by this route. */
+function Reach({ drug, route, pct }: { drug: string; route: JourneyRoute; pct: number }) {
+  const [guess, setGuess] = React.useState(50);
+  const [shown, setShown] = React.useState(false);
+  const id = React.useId();
+  const off = Math.abs(guess - pct);
+  return (
+    <div className="mt-3 rounded-xl border-2 border-foreground/25 p-3">
+      <label htmlFor={id} className="flex items-baseline justify-between gap-3 text-[0.95rem] font-semibold">
+        <span>100 mg given. How much reaches the blood?</span>
+        <span className="shrink-0 tabular-nums">{shown ? `${pct} mg` : `${guess} mg`}</span>
+      </label>
+      {shown ? (
+        <div className="relative mt-3 h-5 overflow-hidden rounded-md border-2 border-foreground bg-card" aria-hidden>
+          <div className="vibha-grow absolute inset-y-0 left-0 bg-brand" style={{ width: `${pct}%` }} />
+          <div className="absolute inset-y-0 w-0 border-l-[3px] border-dashed border-foreground" style={{ left: `${Math.min(98, guess)}%` }} />
+        </div>
+      ) : (
+        <div className="mt-1 flex items-center gap-3">
+          <input id={id} type="range" min={0} max={100} step={5} value={guess} onChange={(e) => setGuess(Number(e.target.value))} className="h-11 min-w-0 flex-1 accent-[var(--brand)]" aria-valuetext={`${guess} mg`} />
+          <button type="button" className={cn(btn, "shrink-0 bg-primary text-primary-foreground")} onClick={() => { setShown(true); trackLearn({ type: "widget", kind: "journey", item: "reach", ok: off <= 15 }); }}>Check</button>
+        </div>
+      )}
+      <p className="mt-2 text-[0.92rem] leading-relaxed empty:mt-0" role="status">
+        {shown ? <><span className="font-semibold">{off <= 10 ? "Very close. " : off <= 25 ? "Not far. " : "A surprise for most people. "}</span>{reachWords(drug, route, pct)}</> : null}
+      </p>
+    </div>
+  );
+}
 
 export function Journey({ d }: { d: JourneyData }) {
-  const [route, setRoute] = React.useState<NonNullable<JourneyData["route"]>>(d.route ?? "oral");
-  const stages = ROUTE_STAGES[route].map((s) => ({ ...s, text: d.notes?.[s.id] ?? (s.id === "target" ? `At last it reaches its target: ${d.target}. There it acts on receptors, and this is where the effect (and many side effects) begins.` : s.text) }));
+  const { routes, start } = journeyRoutes(d);
+  const [route, setRoute] = React.useState<JourneyRoute>(start);
   const [i, setI] = React.useState(0);
+  const stages = journeyStops(d, route);
   const cur = stages[Math.min(i, stages.length - 1)];
-  const routes = (d.routes ?? [route]) as NonNullable<JourneyData["route"]>[];
+  const reach = reachOf(d.drug, route);
   return (
     <figure className={card}>
       <p className={label}>{d.title ? <Rich text={d.title} /> : `${d.drug} through the body`}</p>
       {routes.length > 1 ? (
         <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Route">
           {routes.map((r) => (
-            <button key={r} type="button" aria-pressed={route === r} onClick={() => { setRoute(r); setI(0); }} className={cn("min-h-10 rounded-md border-2 px-3 text-sm font-semibold", route === r ? "border-foreground bg-primary text-primary-foreground" : "border-foreground/30 bg-card")}>
-              {{ oral: "Tablet", iv: "Into a vein", nasal: "Nasal spray", depot: "Depot injection" }[r]}
+            <button key={r} type="button" aria-pressed={route === r} onClick={() => { setRoute(r); setI(0); }} className={cn("min-h-11 rounded-md border-2 px-3 text-sm font-semibold", route === r ? "border-foreground bg-primary text-primary-foreground" : "border-foreground/30 bg-card")}>
+              {ROUTE_NAME[r]}
             </button>
           ))}
         </div>
       ) : null}
-      <div className="mt-3">
+      {reach !== null ? <Reach key={route} drug={d.drug} route={route} pct={reach} /> : null}
+      <StickyPicture>
         <JourneyArt stops={stages.map((s) => s.id)} i={i} route={route} label={`${d.drug}: ${cur.name}`} className="mx-auto max-w-[28rem]" />
-      </div>
+      </StickyPicture>
       <StepPicker steps={stages.map((s) => ({ id: s.id, name: s.name, text: <Rich text={s.text} /> }))} i={i} onPick={setI} kind="journey" label="Stages" />
       {d.caption ? <figcaption className="mt-2 text-sm text-muted-foreground"><Rich text={d.caption} /></figcaption> : null}
     </figure>
