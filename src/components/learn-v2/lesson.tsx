@@ -1,6 +1,7 @@
 import * as React from "react";
+import { AskHere } from "@/components/doubts/ask-here";
 import Link from "next/link";
-import { Check, MessageCircleQuestion, Play } from "lucide-react";
+import { Check, Play } from "lucide-react";
 
 import { MobileStickyAction } from "@/components/mobile/mobile-sticky-action";
 import { cn } from "@/lib/utils";
@@ -124,17 +125,7 @@ export function LessonScreenV2({
             )}
             {!watched ? <div>{complete}</div> : null}
             {task ? <div className={s.task}>{task}</div> : null}
-            {showDoubts ? (
-              <div className="flex min-w-0 flex-col border-y border-[var(--ds-hairline)]">
-                <Link
-                  href="/doubts"
-                  className="group/row -mx-2 flex min-h-14 min-w-0 items-center gap-4 rounded-lg px-2 outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span className="min-w-0 flex-1 type-body font-semibold">Ask a doubt</span>
-                  <MessageCircleQuestion className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-                </Link>
-              </div>
-            ) : null}
+            {showDoubts ? <AskHere place={{ at: "lecture", page: title, part: courseTitle }} /> : null}
           </div>
         ) : null}
 

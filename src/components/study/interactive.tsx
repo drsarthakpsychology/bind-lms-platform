@@ -1,5 +1,6 @@
 "use client";
 
+import { AskHere } from "@/components/doubts/ask-here";
 import * as React from "react";
 import { HowToButton } from "@/components/help/how-to";
 import { ArrowLeft, ArrowRight, Check, Eye, Layers, RotateCcw, X } from "lucide-react";
@@ -415,6 +416,7 @@ export function TestRunner({
                         <Rich text={m.why} />
                       </p>
                     ) : null}
+                    <AskHere place={{ at: "quiz", page: label, part: moduleId.split("@")[0], q: { key: mcqKey(moduleId, m), text: m.q, right: m.options[m.answer], pick: picks[k] === undefined ? undefined : m.options[picks[k]] } }} />
                   </div>
                 </li>
               );
@@ -568,6 +570,7 @@ export function TestRunner({
                       <Rich text={m.why} />
                     </p>
                   ) : null}
+                  <AskHere place={{ at: "quiz", page: label, part: moduleId.split("@")[0], q: { key: mcqKey(moduleId, m), text: m.q, right: m.options[m.answer], pick: picks[k] === undefined ? undefined : m.options[picks[k]] } }} />
                 </li>
               );
             })}

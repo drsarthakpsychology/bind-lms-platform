@@ -36,6 +36,7 @@ import { leaveWithoutSession } from "@/lib/auth/session-redirect";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { UiV2 } from "@/components/ds/v2";
+import { AskHere } from "@/components/doubts/ask-here";
 import { LessonScreenV2 } from "@/components/learn-v2/lesson";
 
 export default async function LessonPage({
@@ -401,6 +402,8 @@ export default async function LessonPage({
           hasAssignment={hasAssignment}
         />
       </Suspense>
+
+      {tab === "watch" && (profile.role !== "admin" || viewingAsStudent) ? <AskHere place={{ at: "lecture", page: lesson?.title ?? "Lecture", part: course?.title ?? undefined }} /> : null}
 
       {/* About this lecture: the description box under the video. */}
       {tab === "watch" && hasVideo && lesson?.description ? (

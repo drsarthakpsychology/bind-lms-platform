@@ -1,5 +1,6 @@
 "use client";
 
+import { AskHere } from "@/components/doubts/ask-here";
 import * as React from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowDown, ArrowLeft, ArrowRight, BookOpen, Check, CircleStop, ClipboardCheck, Eye, Microscope, Pill, Shuffle, Syringe, Users } from "lucide-react";
@@ -254,6 +255,8 @@ export function MedicineView({ med, related, mech, visuals = [], half = null, st
           </Box>
         ) : null}
       </div>
+
+      <AskHere place={{ at: "medicine", page: med.name }} />
 
       {related.length || study ? (
         <nav aria-label="Related" className="space-y-2">
