@@ -111,7 +111,7 @@ In 1987 Daniel Weinberger in the United States and Robin Murray and Shôn Lewis 
  "choices": [
   { "label": "Genes decide everything; nothing can change the outcome", "verdict": "harm", "outcome": "The family loses hope and does not seek help; his cannabis use increases.", "why": "Genetic risk is not destiny. Adolescent factors such as cannabis and early help change outcomes." },
   { "label": "Refer to an early intervention service for assessment of a possible at-risk mental state, help him stop cannabis, support sleep, school and family, and monitor closely", "verdict": "best", "outcome": "He is assessed as at clinical high risk. He cuts down cannabis with support, and his symptoms ease over a year; he stays in school.", "why": "Adolescence is a second-hit window. Removing modifiable risks and offering early psychological support can reduce transition to psychosis." },
-  { "label": "Start an antipsychotic immediately to protect his brain", "verdict": "ok", "outcome": "He feels sluggish, gains weight and stops the tablets.", "why": "Antipsychotics are not first-line for an at-risk state without psychosis; psychological and social support come first, with careful monitoring." }
+  { "label": "Start an antipsychotic immediately to protect his brain", "verdict": "harm", "outcome": "He feels sluggish, gains weight and stops the tablets.", "why": "Antipsychotics are not first-line for an at-risk state without psychosis; psychological and social support come first, with careful monitoring." }
  ]
 }
 :::

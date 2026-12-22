@@ -790,12 +790,12 @@ Q: Rubbing a bumped elbow reduces the pain. Gate control theory explains this th
 - Higher cortisol levels
 > Non-pain touch input inhibits pain transmission at the dorsal horn.
 
-Q: A patient stops his blood pressure tablets because he "only has BP when tense". This reflects a mistaken belief about the illness's:
-- *Timeline (and identity: he links it to feeling tense)
-- Identity only
-- Cause only
-- Consequences only
-> He sees hypertension as episodic and symptom-linked rather than chronic.
+Q: A patient stops his blood pressure tablets, saying "it has gone now, so I do not need tablets any more". This reflects a mistaken belief about the illness's:
+- *Timeline
+- Identity
+- Cause
+- Consequences
+> He thinks high blood pressure is over, when it usually lasts for life.
 :::
 
 ## 2.2 Resilience, growth and the critique of positive psychology [core][beginner]

@@ -97,7 +97,7 @@ Serotonin neurons carry **5-HT1A autoreceptors** on their cell bodies. When an S
   "choices": [
     { "label": "Add diazepam; benzodiazepines are safe", "verdict": "harm", "outcome": "The patient is found unrousable with slow breathing after a heavy night.", "why": "Alcohol, barbiturates and benzodiazepines all enhance GABA-A at different sites. Together, the effects multiply and can stop breathing. Barbiturates can open the channel directly." },
     { "label": "Avoid adding a sedative, stop the barbiturate safely, assess alcohol use and treat withdrawal or dependence properly", "verdict": "best", "outcome": "A planned, supervised alcohol detoxification is arranged; insomnia is then treated with CBT-I.", "why": "The safest route avoids stacking GABA-A enhancers and treats the real driver of his insomnia." },
-    { "label": "Switch the barbiturate to a higher dose of diazepam only", "verdict": "ok", "outcome": "Safer than a barbiturate, but nightly drinking on top remains dangerous.", "why": "Substituting reduces some risk, but without addressing alcohol the combined sedation persists." }
+    { "label": "Switch the barbiturate to a higher dose of diazepam only", "verdict": "harm", "outcome": "He keeps drinking on top of high dose diazepam, and together they can stop his breathing.", "why": "Swapping one sedative for another does not help while he drinks: the combined sedation persists until the alcohol use is treated." }
   ]
 }
 :::
@@ -661,7 +661,7 @@ Some gene variants change how a person handles a medicine:
   "scene": "Dr Sen in Guwahati wants to start carbamazepine for a young woman with bipolar disorder who has not tolerated lithium or valproate. HLA testing is available in a lab two days away.",
   "ask": "What is the best approach?",
   "choices": [
-    { "label": "Start carbamazepine today; skin reactions are rare", "verdict": "ok", "outcome": "She is fine, but the risk was avoidable. In a carrier, the outcome could have been severe.", "why": "Reactions are rare overall, but carrier risk is high, and the population in North-East India includes groups with higher HLA-B*15:02 frequency." },
+    { "label": "Start carbamazepine today; skin reactions are rare", "verdict": "harm", "outcome": "She is exposed to a risk that could have been checked. In a carrier, the outcome could be severe.", "why": "Reactions are rare overall, but carrier risk is high, and the population in North-East India includes groups with higher HLA-B*15:02 frequency." },
     { "label": "Send HLA-B*15:02 testing and use a safe bridging option until the result; if positive, avoid carbamazepine and related drugs", "verdict": "best", "outcome": "The test is positive. A different mood stabiliser is chosen, and the result is recorded prominently in her notes.", "why": "Testing in at-risk populations prevents a potentially fatal reaction, and the result guides lifelong prescribing." },
     { "label": "Order a full commercial pharmacogenomic panel to choose every future medicine", "verdict": "ok", "outcome": "The panel arrives with colour-coded advice that partly conflicts with her clinical history.", "why": "Broad panels for antidepressant choice have limited evidence of benefit; the targeted HLA test is the high-value step here." }
   ]
@@ -801,7 +801,7 @@ Name a CYP1A2 inducer relevant to psychiatry. :: Tobacco smoke.
 Which drug raises lamotrigine levels? :: Valproate.
 What is a partial agonist? :: A drug that partly activates a receptor, acting as a brake or a booster depending on transmitter levels.
 What test should precede carbamazepine in at-risk Asian patients? :: HLA-B*15:02.
-What is the first antipsychotic approved without direct D2 blockade? :: Xanomeline-trospium, a muscarinic agonist, US approval 2024.
+What is the first schizophrenia medicine approved without direct D2 blockade? :: Xanomeline-trospium, a muscarinic agonist, US approval 2024.
 What EEG finding suggests delirium? :: Diffuse slowing.
 What is a DAT scan used for? :: Showing loss of dopamine transporters in Parkinson's disease and Lewy body dementia.
 What does the sodium-potassium pump move per ATP? :: Three sodium out and two potassium in.
@@ -1081,7 +1081,7 @@ Q: The resting potential is closest to the equilibrium potential of:
 - Sodium
 - *Potassium
 - Calcium
-- Chloride
+- Magnesium
 > Potassium leak channels dominate at rest.
 
 Q: Tetrodotoxin abolishes action potentials but barely changes the resting potential because it:
