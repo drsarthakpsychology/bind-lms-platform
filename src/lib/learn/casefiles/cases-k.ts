@@ -93,6 +93,7 @@ export const CASES_K: CaseFile[] = [
   {
     id: "cf-62",
     title: "The claim after the crash",
+    retired: true,
     patient: "Mr Vikram Chauhan, 41, insurance agent",
     setting: "Medico-legal clinic, civil hospital, Ahmedabad",
     topic: "forensic",

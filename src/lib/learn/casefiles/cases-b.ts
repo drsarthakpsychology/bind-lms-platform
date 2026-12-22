@@ -399,7 +399,7 @@ export const CASES_B: CaseFile[] = [
       ] },
       { id: "nurse", kind: "nurse", title: "Hostel warden's note", from: "Nursing college hostel", lines: [
         "'Attacks usually in the evening in the common room, never when she is alone. No tongue bite. Once she fell gently on the bed.'",
-        "'Attacks increased after she was moved to night duty with a senior who shouts at her.'",
+        "'Attacks come after rows with a senior who shouts at her.'",
       ] },
       { id: "fam", kind: "family", title: "Call with her elder brother", from: "Psychology intern", key: true, lines: [
         "'Her marriage was fixed last year with a man from our village. She cried but agreed. The date is in March.'",
@@ -438,7 +438,7 @@ export const CASES_B: CaseFile[] = [
       { id: "c1", doc: "eeg", ok: true, text: "Typical attacks recorded with a normal EEG before, during and after", why: "The gold standard test, capturing her usual attacks." },
       { id: "c2", doc: "eeg", ok: true, text: "Eyes tightly closed, resists opening, side-to-side head movements", why: "Positive signs of dissociative seizures." },
       { id: "c3", doc: "fam", ok: true, text: "An unwanted marriage fixed for March", why: "A major stressor she cannot voice, which often sits behind dissociative symptoms." },
-      { id: "c4", doc: "nurse", ok: true, text: "Attacks increased after night duty with a harsh senior", why: "Attacks rising with stress fits the pattern." },
+      { id: "c4", doc: "nurse", ok: true, text: "Attacks come after rows with a harsh senior", why: "Attacks that follow a row fit the pattern." },
       { id: "c5", doc: "lab", ok: false, text: "Normal prolactin after an attack", why: "A weak test that is often normal after real seizures too; it should not decide the diagnosis." },
       { id: "c6", doc: "work", ok: false, text: "Classmates think she is faking", why: "A stigma to address, not evidence." },
       { id: "c7", doc: "old", ok: false, text: "Fainting in assembly at 14 with low haemoglobin", why: "An old faint from anaemia, a different event." },

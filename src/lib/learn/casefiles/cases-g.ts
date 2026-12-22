@@ -137,7 +137,7 @@ export const CASES_G: CaseFile[] = [
       { id: "c4", doc: "cog", ok: true, text: "Poor visuospatial skills with relatively better memory", why: "A typical cognitive profile." },
       { id: "c5", doc: "lab", ok: false, text: "Mild atrophy on CT", why: "A common finding that does not separate the options." },
       { id: "c6", doc: "int", ok: false, text: "Not frightened by the children", why: "Common, but not diagnostic." },
-      { id: "c7", doc: "lab", ok: false, text: "Urine normal", why: "Rules out one cause of delirium; not diagnostic." },
+      { id: "c7", doc: "lab", ok: true, text: "Urine normal", why: "Rules out delirium from a urine infection, a look-alike on the list." },
     ],
     chain: [
       { doc: "Daughter", finding: "Fluctuation, years of dream enactment, tremor and shuffling", meaning: "Core features of Lewy body disease." },
@@ -379,7 +379,7 @@ export const CASES_G: CaseFile[] = [
       { id: "c4", doc: "int", ok: true, text: "No intrusive thoughts or rituals; collecting feels right", why: "Separates hoarding from OCD." },
       { id: "c5", doc: "lab", ok: false, text: "Mild anaemia", why: "Worth treating; not diagnostic." },
       { id: "c6", doc: "old", ok: false, text: "The most careful clerk", why: "A personality trait, not a criterion." },
-      { id: "c7", doc: "cog", ok: false, text: "Normal cognitive screen", why: "Rules out dementia; not evidence for hoarding by itself." },
+      { id: "c7", doc: "cog", ok: true, text: "Normal cognitive screen", why: "Rules out dementia, a look-alike on the list." },
     ],
     chain: [
       { doc: "Home visit", finding: "Unusable rooms, distress at discarding", meaning: "Core hoarding features." },

@@ -24,6 +24,8 @@ export type CaseOption = { id: string; label: string; why: string };
 export type CaseFile = {
   /** Stable id: answer history and progress are keyed on it. */
   id: string;
+  /** Too close to another case: no longer dealt, but an open or past attempt still works. */
+  retired?: boolean;
   title: string;
   patient: string;
   setting: string;
