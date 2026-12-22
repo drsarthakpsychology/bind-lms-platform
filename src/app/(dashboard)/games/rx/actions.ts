@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { attemptsFor, rxItem, rxXp, type Answer } from "@/lib/games-sims/rx/game";
 import { dealRx, pickRx, runTotals, type RxToken } from "@/lib/games-sims/rx/deal";
-import { RX_MODES, type Answered, type Mode, type PublicCase } from "@/lib/games-sims/rx/rules";
+import { isRight, RX_MODES, type Answered, type Mode, type PublicCase } from "@/lib/games-sims/rx/rules";
 import { rxCurrent, rxMask as mask } from "@/lib/games-sims/rx/server";
 import { MYSTERIES } from "@/lib/games-sims/rx/content";
 import { loadHistory, record, requestRng } from "@/lib/history/server";
@@ -69,7 +69,7 @@ async function gradeCase(user: { id: string; role: string }, run: string, a: Ans
   let attempts = attemptsFor(a).map((x) => ({ ...x, options }));
   const hinted = await hintedItems(user.id, itemKey("rx", run, "")).catch(() => new Map<string, number>());
   if (hintedIn(hinted, run, a.id)) attempts = attempts.map((x) => ({ ...x, outcome: cappedOutcome(x.outcome, 1) }));
-  await Promise.all([gradeAnswers(user, attempts), record(user.id, "rx", rxItem(a.kind, a.id), score >= 1)]);
+  await Promise.all([gradeAnswers(user, attempts), record(user.id, "rx", rxItem(a.kind, a.id), isRight(score))]);
 }
 
 /**

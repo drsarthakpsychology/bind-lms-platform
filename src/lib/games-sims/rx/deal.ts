@@ -101,7 +101,7 @@ export function learnFor(c: CaseRef): LearnItem[] {
 export function revealOf(c: CaseRef): { answer: string; reveal: Reveal } | null {
   if (c.kind === "chain") {
     const d = drugById(c.id);
-    return d ? { answer: "", reveal: { kind: "chain", name: d.name, values: STEPS.map((s) => d[s.key]), dose: d.dose, receptor: d.target.receptor, line: d.target.line } } : null;
+    return d ? { answer: "", reveal: { kind: "chain", name: d.name, values: STEPS.map((s) => d[s.key]), dose: d.dose, level: d.level, receptor: d.target.receptor, line: d.target.line } } : null;
   }
   if (c.kind === "mystery") {
     const mys = MYSTERIES.find((x) => x.id === c.id);

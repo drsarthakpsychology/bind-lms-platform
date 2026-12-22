@@ -10,6 +10,7 @@ import type { Attempt } from "@/lib/learn/model/student";
 import { shuffle, type Rng } from "../common";
 import { orderByHistory, type History } from "@/lib/history/order";
 import { DRUGS, EFFECTS, FAMILY, MYSTERIES, OUTCOMES, OVERLAP, PUZZLES, REVIEWS, drugById, effectById, outcomeById, reviewById, type Drug } from "./content";
+import { ARGUABLE, chainWrong } from "./chain-wrong";
 import { PROFILE, conceptsOf } from "./drugs";
 import { costsLife, LIVES, nextStreak, pointsFor, RUN_SIZE, rxItem, STEPS, type Graded, type Kind, type Mode, type StepKey } from "./rules";
 
@@ -19,20 +20,20 @@ export type Question = { kind: "chain"; id: string; steps: string[][] } | { kind
 export type Answer = { kind: Kind; id: string; picks: string[] };
 
 /**
- * Can `x` supply a wrong option for drug `d` at this step? Never from the same
- * family; for the later steps never from the same topic or a hand-checked
- * overlap group; and never when the option shares an idea (weight, QT, D2,
- * the serotonin pump, ...) with anything the reference says about `d`, so a
- * "wrong" option is never also true. An option with no recognisable idea is
- * not offered, because it cannot be checked.
+ * Can `x` supply a wrong class or mechanism for drug `d`? Never from the same
+ * family, never when the pair is listed as arguable (chain-wrong.ts), and
+ * never when the option shares an idea (D2, the serotonin pump, ...) with
+ * anything the reference says about how `d` works, so a "wrong" option is
+ * never also true. An option with no recognisable idea is not offered,
+ * because it cannot be checked. The side effect and check steps do not use
+ * this: their wrong options are written by hand for each medicine.
  */
-export function canDistract(d: Drug, x: Drug, key: StepKey): boolean {
-  if (x.id === d.id || FAMILY[x.id] === FAMILY[d.id]) return false;
-  if (key !== "cls" && (x.topic === d.topic || OVERLAP.some((g) => g.includes(d.id) && g.includes(x.id)))) return false;
+export function canDistract(d: Drug, x: Drug, key: "cls" | "mech"): boolean {
+  if (x.id === d.id || FAMILY[x.id] === FAMILY[d.id] || ARGUABLE[x.id]?.includes(d.id)) return false;
+  if (key === "mech" && (x.topic === d.topic || OVERLAP.some((g) => g.includes(d.id) && g.includes(x.id)))) return false;
   const idea = conceptsOf(x[key]);
-  if (!idea.size) return false;
-  const own = key === "cls" || key === "mech" ? PROFILE[d.id]?.pharm : PROFILE[d.id]?.clinical;
-  if (!own) return false;
+  const own = PROFILE[d.id];
+  if (!idea.size || !own) return false;
   for (const c of idea) if (own.has(c)) return false;
   return true;
 }
@@ -42,6 +43,7 @@ export function canDistract(d: Drug, x: Drug, key: StepKey): boolean {
  * other in idea, so two options never read as the same thing twice.
  */
 export function chainOptions(d: Drug, key: StepKey, rng: Rng): string[] {
+  if (key === "ae" || key === "mon") return shuffle([d[key], ...chainWrong(d.id, key)], rng);
   const pool = shuffle([...new Set(DRUGS.filter((x) => canDistract(d, x, key)).map((x) => x[key]))].filter((v) => v !== d[key]), rng);
   const picked: string[] = [];
   const seen = new Set<string>();
