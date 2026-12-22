@@ -53,7 +53,7 @@ const PICTURE: Record<string, MedDiagram["kind"]> = {
   lithium: "figure", valproate: "neuron", carbamazepine: "neuron", oxcarbazepine: "neuron", lamotrigine: "neuron",
   lorazepam: "synapse", clonazepam: "synapse", alprazolam: "synapse", diazepam: "synapse", chlordiazepoxide: "synapse", zolpidem: "hypnogram", melatonin: "brainmap", propranolol: "nervous", buspirone: "receptor", pregabalin: "synapse",
   methylphenidate: "synapse", atomoxetine: "synapse", donepezil: "synapse", memantine: "synapse", naltrexone: "receptor", acamprosate: "synapse", buprenorphine: "dose",
-  citalopram: "synapse", nortriptyline: "synapse", dosulepin: "receptor", zuclopenthixol: "halfLife", fluphenazine: "halfLife", levosulpiride: "receptor", zopiclone: "hypnogram", etizolam: "synapse", clobazam: "synapse",
+  citalopram: "synapse", nortriptyline: "synapse", dosulepin: "receptor", zuclopenthixol: "halfLife", fluphenazine: "halfLife", levosulpiride: "receptor", zopiclone: "synapse", etizolam: "synapse", clobazam: "synapse",
   hydroxyzine: "receptor", promethazine: "receptor", gabapentin: "synapse", clonidine: "receptor", rivastigmine: "synapse", methadone: "receptor",
   trihexyphenidyl: "pathways",
 };

@@ -60,7 +60,8 @@ export function medicineSections(med: Med, mech: Mechanism | null | undefined, v
   const pic = medicinePicture(med, mech, visuals);
   const danger = dangerParts(c);
   const facts = groupFacts(med);
-  const stopping = [...c.stopping, ...(half ? [half.hl ? `Half-life (the time for half to leave the body): ${half.hl}. ${half.meaning}` : half.meaning] : [])];
+  // The half-life is said once: under its picture when the page has that one, else here.
+  const stopping = [...c.stopping, ...(half && pic?.diagram.kind !== "halfLife" ? [half.hl ? `Half-life (the time for half to leave the body): ${half.hl}. ${half.meaning}` : half.meaning] : [])];
   const open = { open: true, brief: "" };
   return [
     { id: "uses", title: t.uses, points: med.uses, open: true, brief: usesLine(med.uses), uses: med.uses, standout: [] },

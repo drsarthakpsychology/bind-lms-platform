@@ -92,7 +92,7 @@ export const MED_VISUALS: Record<string, MedVisual[]> = {
   zuclopenthixol: [half("zuclopenthixol", "about 3 weeks for the depot", "The level rises over the first week, then falls slowly.")],
   fluphenazine: [half("fluphenazine", "about 1 to 2 weeks for the depot, longer after many injections", "It takes weeks to months to leave the body.")],
   levosulpiride: [half("levosulpiride", "about 6 to 10 hours, longer in kidney disease", "It leaves unchanged through the kidneys.")],
-  zopiclone: [{ kind: "hypnogram", data: { title: "A night of sleep and zopiclone", caption: "Zopiclone lasts about half the night and a little into the morning, longer in older people." } }, half("zopiclone", "about 5 hours, about 7 in older people", "Some of it is still there in the morning, so driving early can be unsafe.")],
+  zopiclone: [syn("GABA", "Zopiclone at a GABA synapse", "GABA opens chloride channels. Zopiclone strengthens each GABA signal."), half("zopiclone", "about 5 hours, about 7 in older people", "Some of it is still there in the morning, so driving early can be unsafe.")],
   etizolam: [syn("GABA", "Etizolam at a GABA synapse", "GABA opens chloride channels. Etizolam strengthens each GABA signal at the benzodiazepine site."), half("etizolam", "about 5 to 7 hours", "It wears off fast, so anxiety can return between doses.")],
   clobazam: [syn("GABA", "Clobazam at a GABA synapse", "GABA opens chloride channels. Clobazam strengthens each GABA signal at the benzodiazepine site."), half("clobazam", "about 36 hours, and its active product about 79 hours", "It builds up over 2 to 3 weeks and leaves slowly.")],
   hydroxyzine: [half("hydroxyzine", "about 14 to 20 hours, about 29 in older people", "Sleepiness can last into the next day.")],
