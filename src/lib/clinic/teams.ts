@@ -19,7 +19,7 @@ import type {
 } from "@/lib/app-api/contract";
 import { tableMissing } from "@/lib/app-api/devices";
 import { ApiFail } from "@/lib/app-api/respond";
-import { notifyClinic, notifyClinicResult } from "@/lib/notify/clinic";
+import { notifyClinic } from "@/lib/notify/clinic";
 import { sendNotifications } from "@/lib/notify/send";
 import { textToHtml } from "@/lib/email/rich-html";
 import { appUrl } from "@/lib/app-url";

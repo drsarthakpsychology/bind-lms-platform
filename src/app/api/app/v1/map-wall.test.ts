@@ -91,7 +91,7 @@ describe("map practice", () => {
     h.answer.mockResolvedValue({ ok: true, saved: true });
     const r = await read(await answer(appReq("/study/map/practice/answers", { method: "POST", body: { item, choice: 1, ms: 900 } }), noParams));
     expect(r.data).toEqual({ ok: true, saved: true });
-    expect(h.answer).toHaveBeenCalledWith({ item, choice: 1, ms: 900 });
+    expect(h.answer).toHaveBeenCalledWith({ item, choice: 1, ms: 900 }, null);
     expect(G.limits).toContain(`app:mapanswer:${STUDENT_ID}`);
     const bad = await read(await answer(appReq("/study/map/practice/answers", { method: "POST", body: { item: "zzz", choice: 1 } }), noParams));
     expect(bad.error?.code).toBe("not_found");

@@ -28,7 +28,7 @@ import { ENROL_OPTIONS, isEnrolFilter, isEnrolled, keepEnrol, type EnrolFilter }
 import { cn } from "@/lib/utils";
 import { SaveError } from "@/components/ds/save";
 import { useRowPatches } from "@/components/admin/optimistic";
-import { Empty, Notice, RowItem, Rows, Status, btn, control, nameLink, table, type Tone } from "../_v2/kit";
+import { Empty, RowItem, Rows, Status, btn, control, nameLink, table, type Tone } from "../_v2/kit";
 import { EmailCompose, type Allowance } from "../forms/email-compose";
 import { WaitingLink } from "@/components/admin/waiting-link";
 import { emailPeople, logActivity, logWhatsApp, markPaid, sendInvite, setStage } from "./actions";

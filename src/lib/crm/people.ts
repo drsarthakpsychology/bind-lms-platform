@@ -3,7 +3,7 @@ import { adminSight } from "@/lib/people/sight";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { latest } from "@/lib/people/presence";
 import { emailTotals, pageAll, progressTotals, visitTotals } from "@/lib/db/counts";
-import { isHiddenAccount, isRobotEmail } from "@/lib/people/hidden";
+import { isRobotEmail } from "@/lib/people/hidden";
 
 /** Pipeline stages, in order. Students are "joined" and beyond. */
 export const STAGES = [

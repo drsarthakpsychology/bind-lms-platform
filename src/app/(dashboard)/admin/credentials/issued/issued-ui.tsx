@@ -24,7 +24,7 @@ import {
   type IssuedRow,
   type IssuedStatus,
 } from "@/lib/certificates/issued";
-import { btn, control, Empty, nameLink, Notice, RowItem, Rows, Status, table, type Tone } from "../../_v2/kit";
+import { btn, control, Empty, nameLink, RowItem, Rows, Status, table, type Tone } from "../../_v2/kit";
 import { issueCertificate } from "../../achievements/actions";
 import { WaitingLink } from "@/components/admin/waiting-link";
 import { resendStudioCertificate, revokeStudioCertificate } from "../studio/actions";
@@ -65,7 +65,6 @@ export function IssuedList({
   cohorts,
   canWrite,
   waiting,
-  emailOn,
   initial,
   person,
 }: {
@@ -73,7 +72,6 @@ export function IssuedList({
   cohorts: { id: string; name: string }[];
   canWrite: boolean;
   waiting: number;
-  emailOn: boolean;
   initial: Initial;
   person: { id: string; name: string } | null;
 }) {

@@ -1,7 +1,7 @@
 import "server-only";
 import { adminSight } from "@/lib/people/sight";
 import { createAdminClient } from "@/lib/supabase/server";
-import { isHiddenAccount, isRobotEmail } from "@/lib/people/hidden";
+import { isRobotEmail } from "@/lib/people/hidden";
 import { allRows } from "@/lib/db/all-rows";
 
 export type InviteRow = {

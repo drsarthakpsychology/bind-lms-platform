@@ -138,7 +138,7 @@ describe("tombstone and words", () => {
   it("the sheet says what is kept, plainly, with no dashes", () => {
     const all = JSON.stringify(REMOVE_WORDS);
     expect(all).not.toMatch(/[–—]/);
-    expect(REMOVE_WORDS.delete.keeps.join(" ")).toMatch(/Certificates/);
+    expect(REMOVE_WORDS.delete.keeps.join(" ")).toMatch(/Payment records/); // certificates are asked about each time
     expect(REMOVE_WORDS.remove.keeps.join(" ")).toMatch(/certificates/);
   });
 });

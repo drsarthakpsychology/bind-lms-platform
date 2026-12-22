@@ -36,6 +36,7 @@ function wrap(db: TestDb) {
 
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => wrap(h.db), createClient: async () => wrap(h.db) }));
 vi.mock("@/lib/admin/task-roster", () => ({ loadTaskRosterAll: h.roster }));
+vi.mock("@/lib/people/sight", () => ({ adminSight: async () => ({ batches: [], hiddenCohorts: new Set(), hiddenPeople: h.hidden, hiddenEmails: new Set() }) }));
 vi.mock("@/lib/people/hidden-ids", () => ({ loadHiddenIds: async () => h.hidden, loadRemovedIds: async () => h.removed }));
 vi.mock("@/lib/cohorts/access", () => ({ loadStudentAccess: async (id: string) => ({ cohortIds: id === "asha" ? ["c1"] : [], cohortLessonIds: new Set(id === "asha" ? ["L1"] : []), grantedLessonIds: new Set<string>() }) }));
 

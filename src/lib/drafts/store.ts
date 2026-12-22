@@ -45,13 +45,9 @@ const never = () => () => undefined;
 
 /** The draft as it was when the page opened (null on the server and on the first paint, so the page never mismatches). */
 export function useFirstDraft<T>(key: string | null): T | null {
-  const [box] = React.useState<{ value?: T | null }>(() => ({}));
-  return React.useSyncExternalStore(
-    never,
-    () => {
-      if (box.value === undefined) box.value = key ? readDraft<T>(key) : null;
-      return box.value;
-    },
-    () => null,
-  );
+  const [first] = React.useState(() => {
+    let value: T | null | undefined;
+    return () => (value === undefined ? (value = key ? readDraft<T>(key) : null) : value);
+  });
+  return React.useSyncExternalStore(never, first, () => null);
 }

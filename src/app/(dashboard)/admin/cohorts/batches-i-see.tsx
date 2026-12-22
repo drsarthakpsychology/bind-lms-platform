@@ -18,7 +18,7 @@ export function BatchesISee({ batches, canWrite }: { batches: BatchLine[]; canWr
     const r = await setBatchSeenAction(id, seen).catch(() => ({ error: "Could not reach the server. Check your internet, then try again." }));
     if (r.error) setError(r.error);
     else router.refresh();
-    setPending(({ [id]: _done, ...rest }) => (r.error ? rest : { ...rest, [id]: seen }));
+    setPending((p) => ({ ...p, [id]: r.error ? !seen : seen }));
   };
   return (
     <Block title="Batches I see">

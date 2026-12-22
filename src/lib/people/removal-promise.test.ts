@@ -41,6 +41,9 @@ function withLike(t: string) {
   return q;
 }
 
+/** One id per planned step: a table can be cleared by two columns (journal shares: given and received). */
+const rowId = (p: (typeof DELETE_PLAN)[number], who: string) => (DELETE_PLAN.find((x) => x.table === p.table) === p ? `${p.table}-${who}` : `${p.table}.${p.col}-${who}`);
+
 beforeEach(() => {
   const tables: Record<string, Record<string, unknown>[]> = {
     profiles: [profile({ id: "me", email: "owner@x.org", name: "Owner", role: "admin" }), profile({ id: "s1", email: "asha@x.org", name: "Asha Rao", roll_number: "VIBHA-000001" }), profile({ id: "s2", email: "ravi@x.org", name: "Ravi" })],
@@ -49,8 +52,8 @@ beforeEach(() => {
   // One row of theirs and one of another student's in every planned table.
   for (const p of DELETE_PLAN) {
     tables[p.table] ??= [];
-    tables[p.table].push({ id: `${p.table}-s1`, [p.col]: "s1", title: "my words", body: "my words", content: "my words", narrative: "my words", name: "Asha" });
-    tables[p.table].push({ id: `${p.table}-s2`, [p.col]: "s2", title: "their words", body: "their words", content: "their words", narrative: "their words", name: "Ravi" });
+    tables[p.table].push({ id: rowId(p, "s1"), [p.col]: "s1", title: "my words", body: "my words", content: "my words", narrative: "my words", name: "Asha" });
+    tables[p.table].push({ id: rowId(p, "s2"), [p.col]: "s2", title: "their words", body: "their words", content: "their words", narrative: "their words", name: "Ravi" });
   }
   tables.submissions = [
     { id: "sub1", user_id: "s1", assignment_id: A, audio_storage_path: `${A}/s1/1-voice.m4a`, text_content: "my answer" },
@@ -128,12 +131,12 @@ describe("deleteAccount does every step", () => {
   it("deletes or blanks their row in every planned table and leaves other students' rows alone", async () => {
     expect(await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW, keepCertificates: true })).toEqual({ error: null });
     for (const p of DELETE_PLAN) {
-      const mine = of(p.table, `${p.table}-s1`);
+      const mine = of(p.table, rowId(p, "s1"));
       if (p.blank) {
         // The row stays (others' rows hang from it), with its words or link to them replaced.
         expect(mine, p.table).toMatchObject(p.blank);
       } else expect(mine, p.table).toBeUndefined();
-      expect(of(p.table, `${p.table}-s2`), `${p.table} (another student)`).toMatchObject({ [p.col]: "s2", title: "their words", name: "Ravi" });
+      expect(of(p.table, rowId(p, "s2")), `${p.table} (another student)`).toMatchObject({ [p.col]: "s2", title: "their words", name: "Ravi" });
     }
   });
 

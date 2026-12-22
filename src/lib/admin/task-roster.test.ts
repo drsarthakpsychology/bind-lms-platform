@@ -5,6 +5,7 @@ import { fakeDb, type FakeDb } from "@/lib/certificates/fake-db";
 let db: FakeDb;
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => db }));
 const ids = vi.hoisted(() => ({ hidden: new Set<string>(), removed: new Set<string>() }));
+vi.mock("@/lib/people/sight", () => ({ adminSight: async () => ({ batches: [], hiddenCohorts: new Set(), hiddenPeople: ids.hidden, hiddenEmails: new Set() }) }));
 vi.mock("@/lib/people/hidden-ids", () => ({ loadHiddenIds: async () => ids.hidden, loadRemovedIds: async () => ids.removed }));
 
 import { loadTaskRoster, loadTaskRosterAll } from "./task-roster";
