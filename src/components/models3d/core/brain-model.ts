@@ -7,10 +7,11 @@ import * as THREE from "three";
 import { gunzip, readBrain, type BrainMesh } from "./brain-file";
 import { BRAIN_VIEWS, REGION_COLOR, isInside, type BrainViewId, type RegionId } from "./brain-info";
 import { scan, type ScanPlane } from "./scan";
-import { type Mark, type Model, type Name, type Vec, type Viewer } from "./viewer";
+import type { BrainLook, Tract, Vec } from "./states";
+import { type Mark, type Model, type Name, type Viewer } from "./viewer";
 
 export type Side = "L" | "R" | "mid";
-export type { BrainViewId, RegionId };
+export type { BrainLook, BrainViewId, RegionId, Tract };
 
 /* ---------------------------------------------------------------- loading */
 
@@ -203,36 +204,7 @@ function glass(color: string): Glass {
 
 /* ------------------------------------------------------------------ model */
 
-export type BrainLook = {
-  /** Parts in play: tinted, numbered and tappable. */
-  focus: RegionId[];
-  pick: RegionId | null;
-  view: BrainViewId;
-  /** The picked part keeps its own colour and glows a little, instead of turning blue. */
-  ownColor?: boolean;
-  hurt?: boolean;
-  /** Any part may be tapped, not only those in play. */
-  tapAll?: boolean;
-  /** Always see-through (pathways). */
-  clear?: boolean;
-  marks?: boolean;
-  /** The picked part's name, written on the model. */
-  name?: string;
-  /** Tracts drawn inside the brain, with something flowing along them. */
-  tracts?: Tract[];
-  /** A signal making its trip once, and the paths it has already lit. */
-  trip?: { key: string; pts: Vec[]; ms: number; color: string } | null;
-  trail?: { pts: Vec[]; color: string }[];
-  /** Cuts the solid brain: keeps what lies below, behind or to the right of `at`. */
-  cut?: { plane: "axial" | "coronal" | "sagittal"; at: number };
-  /** Shows the eyes and the nerves behind them. */
-  eyes?: boolean;
-  /** A clear head round the brain, with things resting on it. */
-  head?: { c: Vec; r: Vec; coil?: Vec; pads?: Vec[]; pulse?: number };
-};
 
-/** `flow`: 1 normal, less when a medicine lowers it. `bar`: the colour of a bar across the tract, where it is blocked. */
-export type Tract = { id: string; pts: Vec[]; color: string; on: boolean; flow: number; bar?: string; name?: string };
 
 type Item = { piece: Piece | null; id: string; side: Side; mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial; ghost: THREE.Mesh | null; veil: THREE.Mesh | null; gmat: Glass | null; color: THREE.Color; alpha: number; glow: number; to: { color: THREE.Color; alpha: number; ghost: number; glow: number }; ghostNow: number };
 

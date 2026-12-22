@@ -7,9 +7,8 @@
  */
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import type { Vec } from "./states";
 
-export type Vec = [number, number, number];
-export type View = { id: string; name: string; pos: Vec; target?: Vec };
 /** 2 full, 1 medium, 0 low. */
 export type Level = 0 | 1 | 2;
 export type Colors = { fg: string; bg: string; brand: string; primary: string; danger: string; card: string };
@@ -110,7 +109,7 @@ export class Viewer {
     o.canvas.addEventListener("pointerup", this.onUp);
     o.canvas.addEventListener("webglcontextlost", this.onLost);
     this.lines = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    this.lines.setAttribute("style", "position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none");
+    this.lines.setAttribute("style", "position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none");
     o.overlay.appendChild(this.lines);
   }
 

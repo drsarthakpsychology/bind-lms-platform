@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { DA_PATHS, PathwaysPicture } from "@/components/study/pathways-widget";
-import type { PathId } from "@/lib/models/dopamine";
+import { PathwaysPicture } from "@/components/study/pathways-widget";
+import { DA_PATHS, type PathId } from "@/lib/models/dopamine";
 import { Choice, Fact, Figure, Say } from "@/components/sketch/ink";
 
 type Block = "none" | "d2" | "d2-2a" | "partial";

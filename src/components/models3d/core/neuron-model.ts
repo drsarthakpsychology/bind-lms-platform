@@ -6,25 +6,11 @@
  */
 import * as THREE from "three";
 import { Many, curve, mat, rnd, smooth, taper, v3 } from "./shapes";
-import type { Model, Name, Vec, View, Viewer } from "./viewer";
+import type { NeuronPart, NeuronState, Vec, View } from "./states";
+import type { Model, Name, Viewer } from "./viewer";
 
-export type NeuronPart = "dendrites" | "soma" | "hillock" | "axon" | "myelin" | "node" | "endings";
-export type NeuronState = {
-  myelin: boolean;
-  /** Goes up by one each time the student fires it. */
-  shot: number;
-  /** How many signals one push gives, and the pause between them in ms. Each one is the same size. */
-  count?: number;
-  gap?: number;
-  /** The push was too small: a blip that dies out near the cell body. */
-  weak?: boolean;
-  pick?: NeuronPart | null;
-  names?: boolean;
-  view?: "whole" | "body" | "endings";
-  /** A page with its own running neuron hands over where the signal is, frame by frame. */
-  drive?: () => { fs: number[]; push: number; release: number };
-  active?: boolean;
-};
+export type { NeuronState };
+
 export const NEURON_VIEWS: Record<"whole" | "body" | "endings", View> = {
   whole: { id: "whole", name: "Whole cell", pos: [-0.25, 1.3, 7.6], target: [-0.25, 0.02, 0] },
   body: { id: "body", name: "Cell body", pos: [-3.4, 0.9, 3.9], target: [-2.35, 0, 0] },

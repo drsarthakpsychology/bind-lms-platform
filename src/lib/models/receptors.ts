@@ -4,7 +4,7 @@
  * drawn as an ordinary receptor and a benzodiazepine is never called a full
  * agonist.
  */
-import type { ReceptorBuild, ReceptorState } from "@/components/models3d/core/receptor-model";
+import type { ReceptorBuild, ReceptorState } from "@/components/models3d/core/states";
 
 export type ReceptorType = "coupled" | "gaba" | "nmda" | "nicotinic" | "5ht3";
 

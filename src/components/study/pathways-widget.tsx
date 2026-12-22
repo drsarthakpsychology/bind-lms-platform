@@ -4,41 +4,16 @@ import * as React from "react";
 import type { PathwaysData } from "@/lib/study/types";
 import { trackLearn } from "@/lib/learn/track";
 import { cn } from "@/lib/utils";
-import { DOPAMINE_DRUGS, DOPAMINE_SAY, PATH_END, dopamineFlow, type DopamineDrug, type PathId } from "@/lib/models/dopamine";
+import { DA_PATHS, DOPAMINE_DRUGS, PATH_END, dopamineFlow, pathsLook, pathwaySay, type DopamineDrug, type PathId } from "@/lib/models/dopamine";
 import { ModelView } from "@/components/models3d/model-view";
 import type { BrainLook } from "@/components/models3d/core/brain-model";
 import { PathwaysArt } from "@/components/sketch/pathways-art";
 import { DOPAMINE_3D } from "./scenes/brain-paths";
 import { Rich } from "./rich";
 
-export const DA_PATHS = [
-  { id: "mesolimbic", name: "Mesolimbic", role: "reward and motivation; too active in psychosis", blocked: "Hallucinations and delusions ease. This is the effect you want.", rescued: "Still blocked enough: hallucinations and delusions stay controlled.", partial: "Where dopamine is too high, the partial agonist takes its place and gives a smaller signal: hallucinations and delusions ease." },
-  { id: "mesocortical", name: "Mesocortical", role: "thinking, planning and drive; thought to be too quiet when drive and thinking are poor", blocked: "Can worsen low drive, flat mood and slowed thinking.", rescued: "One explanation: blocking serotonin 2A lets a little more dopamine through here, so drive and mood suffer less.", partial: "Where dopamine is low, the partial agonist keeps some signal going, so drive is less likely to worsen." },
-  { id: "nigrostriatal", name: "Nigrostriatal", role: "smooth movement", blocked: "Movement side effects: stiffness, tremor, restlessness (akathisia), and later tardive dyskinesia.", rescued: "Less blocked in practice: fewer movement side effects.", partial: "Partly switched on, not blocked: stiffness is uncommon, but restlessness (akathisia) is common." },
-  { id: "tuberoinfundibular", name: "Tuberoinfundibular", role: "dopamine here keeps prolactin low", blocked: "Prolactin rises: breast changes, missed periods, sexual problems.", rescued: "Prolactin usually rises less, but risperidone is an exception and raises it a lot.", partial: "Enough signal stays to keep prolactin low; prolactin often falls." },
-] as const;
-
-export function pathwaySay(path: PathId, drug: DopamineDrug): string {
-  const p = DA_PATHS.find((x) => x.id === path)!;
-  if (drug === "none") return "Dopamine flows as usual.";
-  if (drug === "d2") return p.blocked;
-  if (drug === "d2-2a") return p.rescued;
-  if (drug === "partial") return p.partial;
-  return DOPAMINE_SAY[path][drug];
-}
-
 /** The four paths inside the clear 3D brain, with the flow along each and a bar where a medicine lowers it. */
 export function PathwaysPicture({ pick, drug, onPick, className }: { pick: PathId; drug: DopamineDrug; onPick?: (id: PathId) => void; className?: string }) {
-  const look = React.useMemo<BrainLook>(() => ({
-    focus: ["accumbens", "basal-ganglia", "vta", "nigra", "hypothalamus", "pituitary"],
-    pick: null,
-    view: "paths",
-    clear: true,
-    tracts: DA_PATHS.map((p) => {
-      const flow = dopamineFlow(p.id, drug);
-      return { id: p.id, pts: DOPAMINE_3D[p.id], on: p.id === pick, color: p.id === pick ? "#1d44d8" : "#55618f", flow, bar: flow < 0.3 ? "#c4271b" : flow < 0.9 ? "#e39a2f" : undefined, name: p.id === pick ? PATH_END[p.id] : undefined };
-    }),
-  }), [pick, drug]);
+  const look = React.useMemo<BrainLook>(() => pathsLook(pick, drug, DOPAMINE_3D), [pick, drug]);
   const name = DA_PATHS.find((p) => p.id === pick)!.name;
   return (
     <ModelView kind="brain" state={look} onPick={(id) => { if (id && DA_PATHS.some((p) => p.id === id)) onPick?.(id as PathId); }} className={className} label={`A see-through brain, front to the left, with the four dopamine paths. ${name} is picked and ends in the ${PATH_END[pick]}.`}

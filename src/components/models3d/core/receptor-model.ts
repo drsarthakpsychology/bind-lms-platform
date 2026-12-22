@@ -10,29 +10,11 @@
  */
 import * as THREE from "three";
 import { Many, curve, mat, rnd, smooth, taper } from "./shapes";
-import type { Model, Name, Vec, View, Viewer } from "./viewer";
+import type { Ligand, ReceptorBuild, ReceptorState, SecondLook, Vec, View } from "./states";
+import type { Model, Name, Viewer } from "./viewer";
 
-export type Ligand = "none" | "full" | "partial" | "antagonist" | "inverse";
-export type ReceptorBuild = "coupled" | "pentamer" | "tetramer";
-export type SecondLook = "booster" | "blocker" | "inverse" | "barbiturate";
-export type ReceptorState = {
-  build: ReceptorBuild;
-  /** What sits in the main site, and its name on the picture. */
-  ligand: Ligand;
-  ligandName?: string;
-  /** 0 to 1, how strongly it is switched on (a channel: how much it is open). */
-  signal: number;
-  /** What sits in a site of its own beside the main one. */
-  second?: { look: SecondLook; name: string } | null;
-  /** What stops up the pore. */
-  plug?: { look: "magnesium" | "drug"; name: string } | null;
-  /** How much of the body's own messenger is around, 0 to 1. */
-  crowd?: number;
-  /** What flows through a channel. */
-  ion?: string;
-  names?: boolean;
-  view?: "side" | "top";
-};
+export type { ReceptorBuild, ReceptorState };
+
 export const RECEPTOR_VIEWS: Record<"side" | "top", View> = {
   side: { id: "side", name: "Side", pos: [0.6, 1.0, 7.2], target: [0, -0.12, 0] },
   top: { id: "top", name: "From outside", pos: [0.3, 5.6, 3.6], target: [0, 0.2, 0] },

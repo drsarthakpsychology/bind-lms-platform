@@ -3,12 +3,12 @@
 import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReleaseData, SynapseData } from "@/lib/study/types";
-import { hasMao, synapseDrugs } from "@/lib/models/synapse-drugs";
+import { SYNAPSE_STEPS, WEEKS, WEEKS_DRUG, hasMao, messageOf, synapseDrugs, weeksGap, weeksText } from "@/lib/models/synapse-drugs";
 import { trackLearn } from "@/lib/learn/track";
 import { cn } from "@/lib/utils";
 import { Arrow, C, E, Label, P, R, Sheet } from "@/components/sketch/ink";
 import { ModelView } from "@/components/models3d/model-view";
-import type { SynapseDrug, SynapseState, SynapseStep } from "@/components/models3d/core/synapse-model";
+import type { SynapseDrug, SynapseState } from "@/components/models3d/core/synapse-model";
 import { Rich } from "./rich";
 
 /**
@@ -19,15 +19,6 @@ import { Rich } from "./rich";
 const card = "rounded-2xl border-2 border-foreground bg-card p-4 sm:p-5 shadow-[var(--shadow-hard-sm)]";
 const label = "text-xs font-semibold tracking-wide uppercase text-link";
 const pill = (on: boolean) => cn("min-h-11 rounded-md border-2 px-3 text-left text-sm font-semibold", on ? "border-foreground bg-primary text-primary-foreground" : "border-foreground/30 bg-card");
-
-const STEPS: { id: SynapseStep; name: string; text: (tx: string) => string }[] = [
-  { id: "signal", name: "Signal arrives", text: (tx) => `An electrical signal runs down to the nerve ending. The ${tx} waits there, packed in tiny bubbles called vesicles.` },
-  { id: "calcium", name: "Calcium enters", text: () => "The signal opens calcium channels. Calcium flows in. This is the trigger for release." },
-  { id: "release", name: "Release", text: (tx) => `Calcium makes the vesicles open into the gap (the synapse) and spill their ${tx}.` },
-  { id: "bind", name: "Binding", text: (tx) => `The ${tx} drifts across and fits into receptors on the next cell, like a key in a lock. The next cell gets the message.` },
-  { id: "reuptake", name: "Clearing up", text: (tx) => (/acetylcholine/i.test(tx) ? "An enzyme in the gap (acetylcholinesterase) splits the acetylcholine, and the ending takes the pieces back. The message ends." : `The ${tx} lets go. Pumps pull most of it back into the ending, and the message ends.`) },
-  { id: "breakdown", name: "Reuse", text: (tx) => (hasMao(tx) ? `Inside, the MAO enzyme breaks some ${tx} down. The rest is packed into vesicles again.` : `The ${tx} is packed into vesicles again, ready for the next signal.`) },
-];
 
 /* ------------------------------------------------------- the flat drawing */
 type Drug = SynapseDrug;
@@ -60,7 +51,7 @@ function molPos(m: number, step: number, drug: Drug): { x: number; y: number; o:
 
 
 export function SynapseDrawing({ step, drug, label }: { step: number; drug: Drug; label: string }) {
-  const signal = messageOf(STEPS[step].id, drug);
+  const signal = messageOf(SYNAPSE_STEPS[step].id, drug);
   const fused = drug !== "botox" && drug !== "amph" && step >= 2 && step <= 4;
   return (
     <Sheet name="release" w={320} h={200} label={label} className="mx-auto w-full max-w-[32rem]">
@@ -119,15 +110,6 @@ export function SynapseDrawing({ step, drug, label }: { step: number; drug: Drug
   );
 }
 
-/** How much of the message the next cell is getting. */
-function messageOf(step: SynapseStep, drug: Drug): number {
-  const k = STEPS.findIndex((s) => s.id === step);
-  if (drug === "botox" || drug === "antag") return 0;
-  if (drug === "amph") return k >= 3 ? 1 : k >= 1 ? 0.6 : 0;
-  if (k === 3) return 1;
-  return drug === "ssri" && k > 3 ? 0.9 : 0;
-}
-
 function Message({ value }: { value: number }) {
   return (
     <div className="mt-3 flex items-center gap-2 text-sm font-semibold">
@@ -147,7 +129,7 @@ export function Release({ d }: { d: ReleaseData }) {
   const [step, setStep] = React.useState(0);
   const [drug, setDrug] = React.useState<Drug>("none");
   const [guess, setGuess] = React.useState<"up" | "down" | null>(null);
-  const cur = STEPS[step];
+  const cur = SYNAPSE_STEPS[step];
   const dr = drugs.find((x) => x.id === drug);
   const waiting = !!dr && guess === null;
   const state = React.useMemo<SynapseState>(() => ({ step: waiting ? "rest" : cur.id, drug: waiting ? "none" : drug, tx, mao: hasMao(tx) }), [cur.id, drug, tx, waiting]);
@@ -181,12 +163,12 @@ export function Release({ d }: { d: ReleaseData }) {
           <Message value={messageOf(cur.id, drug)} />
           {dr ? <p className="mt-3 text-[0.95rem] leading-relaxed" role="status"><span className="font-semibold">{guess === dr.answer ? "Yes. " : "Not quite. "}</span>{dr.text}</p> : null}
           <div className="mt-3 rounded-xl bg-muted p-3" role="status" aria-live="polite">
-            <p className="font-semibold">{step + 1} of {STEPS.length}: {cur.name}</p>
+            <p className="font-semibold">{step + 1} of {SYNAPSE_STEPS.length}: {cur.name}</p>
             <p className="mt-1 min-h-[4.5rem] text-[0.95rem] leading-relaxed">{cur.text(tx)}</p>
           </div>
           <div className="mt-2 flex gap-2">
             <button type="button" disabled={step === 0} onClick={() => setStep(step - 1)} className="inline-flex min-h-11 items-center gap-1 rounded-md border-2 border-foreground bg-card px-3 font-semibold disabled:opacity-40"><ChevronLeft className="size-4" aria-hidden /> Back</button>
-            <button type="button" onClick={() => { setStep((step + 1) % STEPS.length); trackLearn({ type: "widget", kind: "release" }); }} className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-md border-2 border-foreground bg-primary px-3 font-semibold text-primary-foreground">{step === STEPS.length - 1 ? "Next signal" : "Next"} <ChevronRight className="size-4" aria-hidden /></button>
+            <button type="button" onClick={() => { setStep((step + 1) % SYNAPSE_STEPS.length); trackLearn({ type: "widget", kind: "release" }); }} className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-md border-2 border-foreground bg-primary px-3 font-semibold text-primary-foreground">{step === SYNAPSE_STEPS.length - 1 ? "Next signal" : "Next"} <ChevronRight className="size-4" aria-hidden /></button>
           </div>
         </>
       )}
@@ -202,16 +184,9 @@ export function Release({ d }: { d: ReleaseData }) {
 
 /* ------------------------------------------- an antidepressant over weeks */
 
-const DRUG: Record<Exclude<SynapseData["drug"], "none">, { name: string; drug: SynapseDrug; does: string; more: string; tx2?: string }> = {
-  ssri: { name: "an SSRI", drug: "ssri", does: "It blocks the serotonin pump.", more: "serotonin" },
-  snri: { name: "an SNRI", drug: "ssri", does: "It blocks two pumps, the serotonin one and the noradrenaline one.", more: "serotonin and noradrenaline", tx2: "noradrenaline" },
-  maoi: { name: "an MAOI", drug: "maoi", does: "It blocks the MAO enzyme inside the ending, so less is broken down and more is released each time.", more: "serotonin, noradrenaline and dopamine" },
-};
-const TIMES = ["First hours", "First weeks", "Weeks later"];
-
 /** Why an antidepressant takes weeks: the same synapse in the first hours, the first weeks and later. */
 export function Synapse({ d }: { d: SynapseData }) {
-  const m = d.drug === "none" ? null : DRUG[d.drug];
+  const m = d.drug === "none" ? null : WEEKS_DRUG[d.drug];
   const [on, setOn] = React.useState(false);
   const [time, setTime] = React.useState(0);
   const state = React.useMemo<SynapseState>(() => ({
@@ -220,15 +195,9 @@ export function Synapse({ d }: { d: SynapseData }) {
     tx: "serotonin",
     tx2: m?.tx2,
     mao: true,
-    steady: { gap: on ? [0.36, 0.66, 0.66][time] : 0.2, receptors: on && time === 2 ? 5 : 7 },
+    steady: weeksGap(on, time),
   }), [on, m, time]);
-  const text = !on || !m
-    ? "Serotonin is released into the gap. Some reaches the receptors, and the pump takes the rest back."
-    : [
-        `${m.does} Within hours a little more ${m.more} sits in the gap. But sensors on the sending cell (autoreceptors) notice it and make the cell fire less, so the gain is small. Side effects such as nausea can appear already. Mood has not changed yet.`,
-        `The sensors slowly become less sensitive. The sending cell fires normally again, and now ${m.more} really rises. Side effects often ease.`,
-        "The next cell adapts and connections between cells grow stronger. Mood usually lifts over these weeks, so the medicine needs time before anyone judges it.",
-      ][time];
+  const text = weeksText(m, on, time);
   return (
     <figure className={card}>
       <p className={label}>{m ? `What ${m.name} changes at the synapse` : "Inside the synapse"}</p>
@@ -242,7 +211,7 @@ export function Synapse({ d }: { d: SynapseData }) {
       ) : null}
       {on ? (
         <div className="mt-2 grid grid-cols-3 gap-1.5" role="group" aria-label="Time on the medicine">
-          {TIMES.map((t, k) => <button key={t} type="button" aria-pressed={time === k} onClick={() => setTime(k)} className={cn(pill(time === k), "px-1.5 text-center")}>{t}</button>)}
+          {WEEKS.map((t, k) => <button key={t} type="button" aria-pressed={time === k} onClick={() => setTime(k)} className={cn(pill(time === k), "px-1.5 text-center")}>{t}</button>)}
         </div>
       ) : null}
       <p className="mt-3 rounded-xl bg-muted p-3 text-[0.95rem] leading-relaxed" role="status">{text}</p>

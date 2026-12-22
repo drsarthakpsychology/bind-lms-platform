@@ -1,5 +1,5 @@
 /** Names, colours and views of the 3D brain. No three.js here: page shells import it freely. */
-import type { View } from "./viewer";
+import type { View } from "./states";
 
 /** Parts as pages name them (the ids authors use in `brainmap` data, and a few more). */
 export type RegionId =

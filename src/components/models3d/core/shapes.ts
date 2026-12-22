@@ -1,6 +1,6 @@
 /** Small building blocks shared by the neuron, synapse and receptor models. */
 import * as THREE from "three";
-import type { Vec } from "./viewer";
+import type { Vec } from "./states";
 
 /** A repeatable "random" number from 0 to 1. */
 export const rnd = (i: number, k = 0) => {

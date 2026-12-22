@@ -1,4 +1,4 @@
-import type { RegionId } from "@/components/models3d/core/brain-model";
+import type { RegionId } from "@/components/models3d/core/brain-info";
 
 /**
  * Names, and what goes wrong when a part is hurt, for every part of the 3D

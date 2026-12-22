@@ -6,25 +6,11 @@
  */
 import * as THREE from "three";
 import { Many, mat, rnd, smooth } from "./shapes";
-import type { Model, Name, View, Viewer } from "./viewer";
+import type { SynapseState, View } from "./states";
+import type { Model, Name, Viewer } from "./viewer";
 
-export type SynapseStep = "rest" | "signal" | "calcium" | "release" | "bind" | "reuptake" | "breakdown";
-export type SynapseDrug = "none" | "ssri" | "maoi" | "amph" | "botox" | "antag";
-export type SynapseState = {
-  step: SynapseStep;
-  drug: SynapseDrug;
-  /** Goes up when the same step should play again. */
-  run?: number;
-  /** A steady picture instead of a step: how full the gap is (0 to 1) and how many receptors are on the next cell. */
-  steady?: { gap: number; receptors: number };
-  tx?: string;
-  /** This messenger is broken down by MAO inside the ending. */
-  mao?: boolean;
-  /** A second messenger with its own pump (an SNRI blocks both). */
-  tx2?: string;
-  names?: boolean;
-  view?: "whole" | "gap";
-};
+export type { SynapseDrug, SynapseState, SynapseStep } from "./states";
+
 export const SYNAPSE_VIEWS: Record<"whole" | "gap", View> = {
   whole: { id: "whole", name: "Whole synapse", pos: [1.1, 1.9, 7.6], target: [0, 0.34, 0] },
   gap: { id: "gap", name: "Close to the gap", pos: [0.7, 1.0, 5.2], target: [0.05, 0.1, 0.1] },
