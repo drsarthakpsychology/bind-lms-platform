@@ -14,7 +14,7 @@ import { Burst, Enter, Press, StaggerList, Swap } from "@/motion";
 import { Pill, StateMark, Tile } from "@/screens/learn/parts";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
-import { Blocks, type BlockContext } from "@/study/blocks";
+import { Blocks, splitTag, type BlockContext } from "@/study/blocks";
 import { plainText, Rich, TermPress } from "@/study/rich";
 import { useOnce } from "@/lib/once";
 import { ReadingSize, TextSizeSheet } from "@/lib/reading";
@@ -86,6 +86,21 @@ function Practice({ items }: { items: Mcq[] }) {
   );
 }
 
+/**
+ * The one heading of a part, and the blocks under it. A section saved on the
+ * phone before the parts changed still carries the heading inside its blocks:
+ * it is taken out here, so it is never printed twice.
+ */
+export function partHeading(s: Pick<SectionContent, "section" | "chunks">, part: number): { heading: string | null; blocks: SectionContent["chunks"][number]["blocks"] } {
+  const chunk = s.chunks[part];
+  const first = chunk.blocks[0];
+  const same = (a: string, b: string) => plainText(splitTag(a).text).trim().toLowerCase() === plainText(b).trim().toLowerCase();
+  const blocks = first?.t === "h3" && same(first.text, chunk.title) ? chunk.blocks.slice(1) : chunk.blocks;
+  // The section title is already on the page above part one.
+  const heading = chunk.quiet || same(chunk.title, s.section.title) ? null : plainText(chunk.title);
+  return { heading, blocks };
+}
+
 export function ReaderBody({ s, view, part, finished }: { s: SectionContent; view: "student" | "clinician"; part: number; finished: boolean }) {
   const c = useTheme();
   const ctx: BlockContext = { moduleId: s.moduleId, sectionId: s.section.id, view };
@@ -105,27 +120,23 @@ export function ReaderBody({ s, view, part, finished }: { s: SectionContent; vie
             <T v="h1">{s.section.title}</T>
           </View>
         </View>
-        {s.recall.length ? (
-          <View style={{ gap: space[3] }}>
-            <T v="h3">Say it out loud</T>
-            <RecallCards cards={s.recall} />
-          </View>
-        ) : null}
         {s.viva.length ? (
           <View style={{ gap: space[3] }}>
             <T v="h3">Viva questions</T>
             <RecallCards cards={s.viva} />
           </View>
         ) : null}
-        {s.mcq.length ? (
+        {/* Recall and case questions wait for the checkpoint, as on the website: never the same question twice in a row. */}
+        {s.section.levelCheck && s.mcq.length ? (
           <View style={{ gap: space[3] }}>
-            <T v="h3">{s.section.levelCheck ? s.section.title : "Check yourself"}</T>
+            <T v="h3">{s.section.title}</T>
             <Practice items={s.mcq} />
           </View>
         ) : null}
       </View>
     );
   }
+  const { heading, blocks } = partHeading(s, part);
   return (
     <View style={{ gap: space[5] }} testID={`reader-part-${part}`}>
       {part === 0 ? (
@@ -136,8 +147,22 @@ export function ReaderBody({ s, view, part, finished }: { s: SectionContent; vie
           <T v="h1">{s.section.title}</T>
         </View>
       ) : null}
-      {s.chunks.length > 1 ? <T v="h2">{chunk.title}</T> : null}
-      <Blocks blocks={chunk.blocks} ctx={ctx} />
+      {chunk.under || heading ? (
+        <View style={{ gap: space[1] }}>
+          {chunk.under ? (
+            <T v="small" tone="muted">
+              {heading ? chunk.under : `${chunk.under}, continued`}
+            </T>
+          ) : null}
+          {heading ? <T v="h2">{heading}</T> : null}
+          {heading && chunk.tag === "extra" ? (
+            <T v="caption" tone="muted">
+              Extra
+            </T>
+          ) : null}
+        </View>
+      ) : null}
+      <Blocks blocks={blocks} ctx={ctx} />
     </View>
   );
 }
@@ -371,7 +396,7 @@ export function ReaderScreen() {
       </Sheet>
       <TextSizeSheet open={sizeOpen} onClose={closeSize} />
       <NoteSheet open={noteOpen} onClose={closeNote} markKey={markKey} label={s ? `${s.section.num} ${s.section.title}` : ""} />
-      <TermSheet word={word} onClose={closeWord} />
+      <TermSheet word={word} means={word ? s?.words?.find((w) => w.word.toLowerCase() === word.toLowerCase())?.means : undefined} onClose={closeWord} />
     </View>
     </TermPress.Provider>
   );

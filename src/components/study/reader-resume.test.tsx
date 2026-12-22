@@ -30,7 +30,7 @@ const toc: TocItem[] = [
 ];
 const chunks = ["Alpha", "Beta", "Gamma"].map((t) => ({ title: t, node: <p>{t} text</p> }));
 
-function reader(owner: string, state = emptyState()) {
+function reader(owner: string, state = emptyState(), oldParts?: number[]) {
   return (
     <SectionReader
       moduleId="m"
@@ -43,6 +43,7 @@ function reader(owner: string, state = emptyState()) {
       save={async () => ({ ok: true })}
       owner={owner}
       chunks={chunks}
+      oldParts={oldParts}
       recall={[]}
       viva={[]}
       mcq={[]}
@@ -67,7 +68,7 @@ describe("the reader resumes on the saved part", () => {
   it("saves the place as the student moves on", () => {
     render(reader("u3"));
     fireEvent.click(screen.getByRole("button", { name: /Next/ }));
-    expect(window.localStorage.getItem("vibha-study-part:m/1-1")).toBe("1");
+    expect(JSON.parse(window.localStorage.getItem("vibha-study-place:m/1-1")!)).toEqual({ n: 1, name: "Beta" });
     expect(screen.getByText("Beta text")).toBeInTheDocument();
   });
 
@@ -76,5 +77,18 @@ describe("the reader resumes on the saved part", () => {
     render(reader("u4", finishSection(emptyState(), "m", "1-1", "2026-11-01")));
     expect(screen.queryByText("Beta text")).toBeNull();
     expect(screen.getByText("1.2 Two")).toBeInTheDocument();
+  });
+
+  it("a place saved under the old part numbers opens on the part that holds that text now", () => {
+    window.localStorage.setItem("vibha-study-part:m/1-1", "4");
+    // Six old parts became three: old part 5 (number 4) now sits in the second.
+    render(reader("u5", emptyState(), [0, 0, 0, 1, 1, 2]));
+    expect(screen.getByText("Beta text")).toBeInTheDocument();
+  });
+
+  it("a place follows its part's name when the section is rewritten around it", () => {
+    window.localStorage.setItem("vibha-study-place:m/1-1", JSON.stringify({ n: 1, name: "Gamma" }));
+    render(reader("u6"));
+    expect(screen.getByText("Gamma text")).toBeInTheDocument();
   });
 });

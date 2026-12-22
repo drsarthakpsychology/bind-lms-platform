@@ -524,9 +524,17 @@ export function Widget({ kind, data }: { kind: WidgetKind; data: WidgetData }) {
 }
 
 /** Content that shows only in one reading view. */
-export function ViewOnly({ view, children }: { view: "student" | "clinician"; children: React.ReactNode }) {
+export function ViewOnly({ view, v2 = false, children }: { view: "student" | "clinician"; /** New design: a quiet rule down the left, never the loudest box on the page. */ v2?: boolean; children: React.ReactNode }) {
   const v = useExplainView();
   if (v !== view) return null;
+  if (v2) {
+    return (
+      <div className="border-l-2 border-[var(--ds-card-line)] pl-4">
+        <p className="mb-2 type-caption text-muted-foreground">{view === "clinician" ? "Clinician view" : "In plain words"}</p>
+        {children}
+      </div>
+    );
+  }
   return (
     <div className={cn("rounded-2xl border-2 p-4", view === "clinician" ? "border-foreground bg-foreground text-background [&_a]:text-primary" : "border-foreground/30 bg-card")}>
       <p className={cn("mb-2 text-xs font-semibold tracking-wide uppercase", view === "clinician" ? "text-primary" : "text-link")}>{view === "clinician" ? "Clinician view" : "In plain words"}</p>

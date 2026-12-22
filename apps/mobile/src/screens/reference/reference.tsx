@@ -416,7 +416,7 @@ export function ReferenceEntryScreen() {
  * A glossary word tapped while reading: the short meaning in a sheet, so the
  * place in the text is kept. "Open in the Quick reference" for the rest.
  */
-export function TermSheet({ word, onClose }: { word: string | null; onClose: () => void }) {
+export function TermSheet({ word, means, onClose }: { word: string | null; /** The short meaning written in the notes: shown at once, also with no internet. */ means?: string; onClose: () => void }) {
   const index = useTerms(word !== null);
   const hit = word && index.data ? findRef(index.data.items, word) : null;
   const entry = useTerm(hit?.slug ?? "");
@@ -425,8 +425,13 @@ export function TermSheet({ word, onClose }: { word: string | null; onClose: () 
     pushOnce(path);
   };
   return (
-    <Sheet open={word !== null} onClose={onClose} title={hit?.label ?? word ?? ""} testID="term-sheet">
-      {(index.isError && index.data === undefined) || (entry.isError && entry.data === undefined) ? (
+    <Sheet open={word !== null} onClose={onClose} title={(means ? word : hit?.label) ?? word ?? ""} testID="term-sheet">
+      {means ? (
+        <View style={{ gap: space[4] }}>
+          <Rich text={means} v="reading" />
+          {hit ? <Button kind="quiet" label="Open in the Quick reference" onPress={() => open(`/reference/${encodeURIComponent(hit.slug)}`)} testID="term-open" /> : null}
+        </View>
+      ) : (index.isError && index.data === undefined) || (entry.isError && entry.data === undefined) ? (
         <QuietError what="this word" error={index.isError ? index.error : entry.error} onRetry={() => void (index.isError ? index.refetch() : entry.refetch())} />
       ) : !index.data || (hit && !entry.data) ? (
         <View style={{ gap: space[3] }}>

@@ -55,7 +55,8 @@ export default async function SectionPage({ params }: { params: Promise<{ module
       serverState={serverState}
       save={saveLearnState}
       owner={owner}
-      chunks={parts.chunks.map((c) => ({ title: c.title, node: <Blocks blocks={c.blocks} v2={v2} /> }))}
+      oldParts={parts.oldParts}
+      chunks={parts.chunks.map((c) => ({ title: c.title, tag: c.tag, under: c.under, quiet: c.quiet, node: <Blocks blocks={c.blocks} v2={v2} /> }))}
       recall={parts.recall}
       viva={parts.viva}
       // The module test is graded on the server: its questions reach the browser without answers.

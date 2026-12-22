@@ -5,6 +5,7 @@
  * the self-mark count. Pure: the live lists are built in long-server.ts.
  */
 import type { Block, Level, ListItem, StudyModule } from "@/lib/study/types";
+import { plainBlocks } from "@/lib/study/keywords";
 import { SUBJECT_MODULE } from "./catalog";
 import type { LongQA } from "./long-types";
 import { MORE, TOPIC_GROUPS, groupOf, groupTitle } from "./topics";
@@ -226,7 +227,7 @@ export function collectStudyQAs(modules: readonly StudyModule[]): StudyQA[] {
   const out: StudyQA[] = [];
   const walk = (m: StudyModule, sec: string, bs: readonly Block[]) => {
     for (const b of bs) {
-      if (b.t === "qa") out.push({ module: m.id, moduleTitle: m.title, section: sec, q: b.q, level: b.level, blocks: b.blocks });
+      if (b.t === "qa") out.push({ module: m.id, moduleTitle: m.title, section: sec, q: b.q, level: b.level, blocks: plainBlocks(b.blocks) });
       else if (b.t === "view" || b.t === "box") walk(m, sec, b.blocks);
     }
   };

@@ -3,7 +3,7 @@
  * a small Markdown dialect (see parse.ts) and read one section at a time.
  */
 
-export type Inline = string; // **bold**, *italic* and `term` are handled by the renderer
+export type Inline = string; // **bold**, *italic* and [[key word = meaning]] are handled by the renderer
 
 export type ListItem = { text: Inline; children?: ListItem[] };
 
@@ -18,6 +18,8 @@ export type BoxKind =
   | "note" // side note
   | "safety"; // red-flag / safety
 
+export type TableLook = "compare" | "lists" | "rows";
+
 export type Mcq = { q: Inline; options: Inline[]; answer: number; why?: Inline };
 export type Card = { q: Inline; a: Inline };
 
@@ -26,7 +28,7 @@ export type Block =
   | { t: "p"; text: Inline }
   | { t: "ul"; items: ListItem[] }
   | { t: "ol"; items: ListItem[] }
-  | { t: "table"; head: Inline[]; rows: Inline[][] }
+  | { t: "table"; head: Inline[]; rows: Inline[][]; /** How a phone draws it (table-look.ts). */ look?: TableLook }
   | { t: "box"; kind: BoxKind; title?: Inline; blocks: Block[] }
   | { t: "recall"; items: Card[] }
   | { t: "mcq"; items: Mcq[] }

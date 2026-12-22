@@ -3,6 +3,7 @@ import { MODULES, moduleById, sectionById, COURSE_MINUTES } from "@/lib/study";
 import type { Block as WebBlock, Mcq as WebMcq, Section, StudyModule } from "@/lib/study/types";
 import { courseNext, moduleNext, moduleStatus, readingSections, retestDue, sectionTitle, testSection, type Next } from "@/lib/study/plan";
 import { splitSection } from "@/lib/study/chunk";
+import { keywordsForApp } from "@/lib/study/keywords";
 import { checkpointKnown, checkpointQuestions, checkpointRound, checkpointStatus, checkpoints, laterSectionIds, type Checkpoint } from "@/lib/study/checkpoints";
 import { mcqKey } from "@/lib/study/test-grade";
 import { istToday, liveStreak, recordTest, studyKey, type LearnState as WebLearnState } from "@/lib/learn/engine";
@@ -124,6 +125,12 @@ export const testQuestion = (keyBase: string, q: WebMcq): TestQuestion => ({ key
 
 export function sectionContent(m: StudyModule, x: Section, s: WebLearnState): SectionContent {
   const parts = splitSection(x);
+  const words = new Map<string, { word: string; means: string }>();
+  const chunks = parts.chunks.map((c) => {
+    const k = keywordsForApp(c.blocks);
+    for (const w of k.words) if (!words.has(w.word.toLowerCase())) words.set(w.word.toLowerCase(), w);
+    return { title: c.title, words: c.words, blocks: toAppBlocks(k.blocks), ...(c.tag ? { tag: c.tag } : {}), ...(c.under ? { under: c.under } : {}), ...(c.quiet ? { quiet: true } : {}) };
+  });
   const reading = readingSections(m);
   const i = m.sections.indexOf(x);
   const prev = m.sections[i - 1];
@@ -134,7 +141,8 @@ export function sectionContent(m: StudyModule, x: Section, s: WebLearnState): Se
     moduleNum: m.num,
     moduleTitle: m.title,
     section: sectionToc(m, x, s),
-    chunks: parts.chunks.map((c) => ({ title: c.title, words: c.words, blocks: toAppBlocks(c.blocks) })),
+    chunks,
+    ...(words.size ? { words: [...words.values()] } : {}),
     recall: parts.recall,
     viva: parts.viva,
     // The module test is graded on the server: its questions go out without answers.

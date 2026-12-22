@@ -2,6 +2,7 @@ import * as React from "react";
 import type { Block, BoxKind, ListItem } from "@/lib/study/types";
 import { cn } from "@/lib/utils";
 import { Rich, splitTag } from "./rich";
+import { StudyTable } from "./table";
 import { ViewOnly, Widget } from "./widgets";
 
 /** How each box looks and what its label says. Palette: blue, lime, ink, white; red only for traps and safety. */
@@ -89,129 +90,6 @@ function List({ items, ordered }: { items: ListItem[]; ordered?: boolean }) {
   );
 }
 
-function Table({ head, rows, v2 = false }: { head: string[]; rows: string[][]; v2?: boolean }) {
-  // New design: phones get rows with hairlines (no cards); wide screens a plain ruled table.
-  if (v2) {
-    const numbered = head[0]?.trim() === "#";
-    const from = numbered ? 2 : 1;
-    return (
-      <>
-        <div className="divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)] sm:hidden">
-          {rows.map((r, i) => (
-            <div key={i} className="py-3 text-base leading-snug">
-              <p className="font-semibold">
-                {numbered ? <span className="mr-1.5 text-muted-foreground tabular-nums">{r[0]}.</span> : null}
-                <Rich text={(numbered ? r[1] : r[0]) ?? ""} />
-              </p>
-              <dl className="mt-1.5 space-y-1.5">
-                {r.slice(from).map((c, j) => (
-                  <div key={j}>
-                    <dt className="type-caption text-muted-foreground">
-                      <Rich text={head[j + from] ?? ""} />
-                    </dt>
-                    <dd>
-                      <Rich text={c} />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          ))}
-        </div>
-        <div className="hidden overflow-x-auto sm:block">
-          <table className="w-full min-w-[34rem] border-collapse text-left text-[0.9375rem] leading-snug">
-            <thead>
-              <tr className="border-b-[1.5px] border-foreground">
-                {head.map((h, i) => (
-                  <th key={i} scope="col" className="py-2.5 pr-4 align-bottom type-small font-semibold text-muted-foreground">
-                    <Rich text={h} />
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r, i) => (
-                <tr key={i} className="border-b border-[var(--ds-hairline)] align-top">
-                  {r.map((c, j) => (
-                    <td key={j} className={cn("py-2.5 pr-4", j === 0 && "font-semibold")}>
-                      <Rich text={c} />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </>
-    );
-  }
-  return (
-    <>
-      {/* Phones: one card per row, so nothing scrolls sideways. */}
-      <div className="space-y-2 sm:hidden">
-        {rows.map((r, i) => {
-          // A leading "#" column becomes a number in front of the title.
-          const numbered = head[0]?.trim() === "#";
-          const from = numbered ? 2 : 1;
-          return (
-            <div
-              key={i}
-              className="rounded-2xl border-2 border-foreground bg-card p-3 text-[0.95rem] leading-snug"
-            >
-              <p className="font-semibold">
-                {numbered ? <span className="mr-1.5 text-link tabular-nums">{r[0]}.</span> : null}
-                <Rich text={(numbered ? r[1] : r[0]) ?? ""} />
-              </p>
-              <dl className="mt-1.5 space-y-1.5">
-                {r.slice(from).map((c, j) => (
-                  <div key={j}>
-                    <dt className="text-xs font-semibold text-link">
-                      <Rich text={head[j + from] ?? ""} />
-                    </dt>
-                    <dd>
-                      <Rich text={c} />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          );
-        })}
-      </div>
-      <WideTable head={head} rows={rows} />
-    </>
-  );
-}
-
-function WideTable({ head, rows }: { head: string[]; rows: string[][] }) {
-  return (
-    <div className="-mx-1 hidden overflow-x-auto rounded-2xl border-2 border-foreground bg-card sm:block">
-      <table className="w-full min-w-[34rem] border-collapse text-left text-[0.92rem] leading-snug">
-        <thead>
-          <tr className="bg-foreground text-background">
-            {head.map((h, i) => (
-              <th key={i} scope="col" className="px-3 py-2.5 align-bottom font-semibold">
-                <Rich text={h} />
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={i} className="border-t-2 border-foreground/15 align-top odd:bg-background/60">
-              {r.map((c, j) => (
-                <td key={j} className={cn("px-3 py-2.5", j === 0 && "font-semibold")}>
-                  <Rich text={c} />
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 /** Renders a section's blocks. `test` carries what the MCQ set needs to save a score. */
 export function Blocks({ blocks, v2 = false, nested = false }: { blocks: Block[]; /** New design (ui_v2): reading type, call-outs without boxes. */ v2?: boolean; nested?: boolean }) {
   return (
@@ -245,7 +123,7 @@ export function Blocks({ blocks, v2 = false, nested = false }: { blocks: Block[]
           case "ol":
             return <List key={i} items={b.items} ordered />;
           case "table":
-            return <Table key={i} head={b.head} rows={b.rows} v2={v2} />;
+            return <StudyTable key={i} head={b.head} rows={b.rows} look={b.look} v2={v2} />;
           case "box": {
             const s = BOX[b.kind];
             if (v2) {
@@ -278,7 +156,7 @@ export function Blocks({ blocks, v2 = false, nested = false }: { blocks: Block[]
           }
           case "view":
             return (
-              <ViewOnly key={i} view={b.view}>
+              <ViewOnly key={i} view={b.view} v2={v2}>
                 <Blocks blocks={b.blocks} v2={v2} nested={nested} />
               </ViewOnly>
             );

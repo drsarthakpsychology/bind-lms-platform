@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyState, finishSection, markActivity, markWritten, recordTest, normalise, visitSection } from "@/lib/learn/engine";
-import { MODULES } from "./index";
+import { MODULES, UNEXPLAINED } from "./index";
 import { parseBlocks, parseModule } from "./parse";
 import { splitSection } from "./chunk";
 import { courseNext, moduleNext, moduleStatus, readingSections, retestDue, testSection } from "./plan";
@@ -29,6 +29,12 @@ describe("course content", () => {
       expect(m.outcomes.length).toBeGreaterThan(2);
       expect(m.activities.length).toBeGreaterThan(1);
     }
+  });
+});
+
+describe("key words", () => {
+  it("every word marked in the notes has a meaning", () => {
+    expect(UNEXPLAINED).toEqual([]);
   });
 });
 
@@ -109,6 +115,8 @@ describe("chunking", () => {
     expect(out.recall.length).toBe(1);
     expect(out.chunks.length).toBe(1);
     expect(out.chunks[0].blocks.some((b) => b.t === "h3")).toBe(true);
+    expect(out.chunks[0].title).toBe("One");
+    expect(out.chunks[0].quiet).toBe(true);
     for (const m of MODULES) for (const s of m.sections) for (const c of splitSection(s).chunks) expect(c.blocks.some((b) => b.t === "recall" || b.t === "mcq" || b.t === "viva")).toBe(false);
   });
 });

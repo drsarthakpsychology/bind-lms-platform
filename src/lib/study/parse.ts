@@ -1,4 +1,5 @@
-import type { Block, BoxKind, Card, Level, ListItem, Mcq, Section, WidgetData, WidgetKind } from "./types";
+import { tableLook } from "./table-look";
+import type { Block, BoxKind, Card, Level, ListItem, Mcq, Section, TableLook, WidgetData, WidgetKind } from "./types";
 
 /**
  * A small Markdown dialect for course chapters, so content stays easy to write
@@ -11,6 +12,9 @@ import type { Block, BoxKind, Card, Level, ListItem, Mcq, Section, WidgetData, W
  *   - bullet            (indent two spaces to nest)
  *   1. numbered
  *   | table | header |  then |---|---| and rows
+ *   {lists}            alone on the line above a table: draw it as two lists
+ *                      (also {compare} and {rows}; see table-look.ts)
+ *   [[word]] or [[word = short meaning]]   a key word (see keywords.ts)
  *   :::define Optional title   … :::   (define, word, trap, mnemonic, example,
  *                                       sounds, analogy, note, safety)
  *   :::recall   1. Question || optional answer   :::
@@ -126,6 +130,7 @@ export function parseBlocks(lines: string[]): Block[] {
   const blocks: Block[] = [];
   let i = 0;
   let para: string[] = [];
+  let look: TableLook | undefined;
   const flush = () => {
     if (para.length) blocks.push({ t: "p", text: para.join(" ") });
     para = [];
@@ -185,6 +190,13 @@ export function parseBlocks(lines: string[]): Block[] {
       i++;
       continue;
     }
+    const chosen = /^\{(compare|lists|rows)\}$/.exec(trimmed);
+    if (chosen && lines[i + 1]?.trim().startsWith("|")) {
+      flush();
+      look = chosen[1] as TableLook;
+      i++;
+      continue;
+    }
     if (trimmed.startsWith("|")) {
       flush();
       const rows: string[][] = [];
@@ -193,7 +205,8 @@ export function parseBlocks(lines: string[]): Block[] {
         rows.push(cells(lines[i]));
       }
       const [head, ...rest] = rows;
-      blocks.push({ t: "table", head, rows: rest });
+      blocks.push({ t: "table", head, rows: rest, look: look ?? tableLook(head, rest) });
+      look = undefined;
       continue;
     }
     if (/^\s*[-*]\s+/.test(line) && !/^\*\*/.test(trimmed)) {

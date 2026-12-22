@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react-native";
 import * as React from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import type { Block, BoxKind, ListItem } from "@/api/contract";
@@ -52,31 +52,78 @@ function Items({ items, ordered, depth = 0 }: { items: ListItem[]; ordered: bool
   );
 }
 
-function Table({ head, rows }: { head: string[]; rows: string[][] }) {
-  const c = useTheme();
-  const col = 168;
+/** Two separate lists that share a table: list one, then list two. */
+function ListsTable({ head, rows }: { head: string[]; rows: string[][] }) {
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Table, scroll sideways for more" contentContainerStyle={{ paddingRight: space[4] }}>
-      <View accessibilityRole="list">
-        <View style={{ flexDirection: "row", borderBottomWidth: 1.5, borderColor: c.ink }}>
-          {head.map((h, i) => (
-            <View key={i} style={{ width: col, paddingVertical: space[2], paddingRight: space[3] }}>
-              <Rich text={h} v="small" style={{ fontFamily: fonts.bold }} />
-            </View>
-          ))}
+    <View testID="table-lists" style={{ gap: space[4] }}>
+      {head.map((h, j) => (
+        <View key={j} style={{ gap: space[2] }}>
+          <Rich text={h} v="bodyStrong" />
+          <Items ordered={false} items={rows.flatMap((r) => (r[j]?.trim() ? [{ text: r[j] }] : []))} />
         </View>
-        {rows.map((r, i) => (
-          <View key={i} style={{ flexDirection: "row", borderBottomWidth: 1, borderColor: c.hairline }}>
-            {r.map((cell, j) => (
-              <View key={j} style={{ width: col, paddingVertical: space[3], paddingRight: space[3] }}>
-                <Rich text={cell} v="small" tone={j === 0 ? "ink" : "muted"} />
-              </View>
-            ))}
+      ))}
+    </View>
+  );
+}
+
+/** Short cells side by side, fitting the width, so the columns can be compared. */
+function CompareTable({ head, rows }: { head: string[]; rows: string[][] }) {
+  const c = useTheme();
+  const cell = (last: boolean) => ({ flex: 1, minWidth: 0, paddingVertical: space[3], paddingRight: last ? 0 : space[3] }) as const;
+  return (
+    <View testID="table-compare" accessibilityRole="list">
+      <View style={{ flexDirection: "row", alignItems: "flex-end", borderBottomWidth: 1.5, borderColor: c.ink }}>
+        {head.map((h, i) => (
+          <View key={i} style={cell(i === head.length - 1)}>
+            <Rich text={h} v="small" style={{ fontFamily: fonts.bold }} />
           </View>
         ))}
       </View>
-    </ScrollView>
+      {rows.map((r, i) => (
+        <View key={i} style={{ flexDirection: "row", borderBottomWidth: i === rows.length - 1 ? 0 : 1, borderColor: c.hairline }}>
+          {r.map((x, j) => (
+            <View key={j} style={cell(j === r.length - 1)}>
+              <Rich text={x} v="small" style={j === 0 ? { fontFamily: fonts.bold } : undefined} />
+            </View>
+          ))}
+        </View>
+      ))}
+    </View>
   );
+}
+
+/** One block a row: the first cell is its heading, the rest sit under their column names. */
+function RowsTable({ head, rows }: { head: string[]; rows: string[][] }) {
+  const c = useTheme();
+  const numbered = head[0]?.trim() === "#";
+  const from = numbered ? 2 : 1;
+  // With one column left, its name is said once above, not again on every row.
+  const single = head.length - from === 1;
+  return (
+    <View testID="table-rows" accessibilityRole="list">
+      {single ? <Rich text={`${head[from - 1]} · ${head[from]}`} v="small" tone="muted" style={{ paddingBottom: space[2] }} /> : null}
+      {rows.map((r, i) => (
+        <View key={i} style={{ gap: space[1], paddingVertical: space[3], borderTopWidth: 1, borderBottomWidth: i === rows.length - 1 ? 1 : 0, borderColor: c.hairline }}>
+          <Rich text={`${numbered ? `${r[0]}. ` : ""}${(numbered ? r[1] : r[0]) ?? ""}`} v="bodyStrong" />
+          {r.slice(from).map((x, j) =>
+            !x.trim() ? null : (
+              <View key={j}>
+                {single ? null : <Rich text={head[j + from] ?? ""} v="small" tone="muted" />}
+                <Rich text={x} v="body" />
+              </View>
+            ),
+          )}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Nothing scrolls sideways: the shape follows what the table says (the server sends `look`; an older answer has none). */
+export function Table({ head, rows, look }: { head: string[]; rows: string[][]; look?: string }) {
+  if (look === "lists") return <ListsTable head={head} rows={rows} />;
+  if (look === "compare") return <CompareTable head={head} rows={rows} />;
+  return <RowsTable head={head} rows={rows} />;
 }
 
 function Box({ kind, title, blocks, ctx }: { kind: BoxKind; title?: string; blocks: Block[]; ctx: BlockContext }) {
@@ -96,6 +143,19 @@ function Box({ kind, title, blocks, ctx }: { kind: BoxKind; title?: string; bloc
         {title ? <Rich text={title} v="caption" style={{ color: b.look === "alert" ? c.alertFg : b.look === "brand" ? c.link : c.muted }} /> : null}
       </T>
       <Blocks blocks={blocks} ctx={ctx} tone={b.look === "alert" ? "alert" : undefined} />
+    </View>
+  );
+}
+
+/** Text written for one reading view: a quiet rule and its name, as on the website. */
+function OneView({ view, blocks, ctx }: { view: "student" | "clinician"; blocks: Block[]; ctx: BlockContext }) {
+  const c = useTheme();
+  return (
+    <View style={{ borderLeftWidth: 2, borderColor: c.cardLine, paddingLeft: space[4], gap: space[2] }}>
+      <T v="caption" tone="muted">
+        {view === "clinician" ? "Clinician view" : "In plain words"}
+      </T>
+      <Blocks blocks={blocks} ctx={ctx} />
     </View>
   );
 }
@@ -160,11 +220,11 @@ function BlockView({ b, ctx, tone, index }: { b: Block; ctx: BlockContext; tone?
     case "ol":
       return <Items items={b.items} ordered={b.t === "ol"} />;
     case "table":
-      return <Table head={b.head} rows={b.rows} />;
+      return <Table head={b.head} rows={b.rows} look={b.look} />;
     case "box":
       return <Box kind={b.kind} title={b.title} blocks={b.blocks} ctx={ctx} />;
     case "view":
-      return b.view === ctx.view ? <Blocks blocks={b.blocks} ctx={ctx} /> : null;
+      return b.view === ctx.view ? <OneView view={b.view} blocks={b.blocks} ctx={ctx} /> : null;
     case "qa":
       return <Qa q={b.q} blocks={b.blocks} ctx={ctx} />;
     case "widget":

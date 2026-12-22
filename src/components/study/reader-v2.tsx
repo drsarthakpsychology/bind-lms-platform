@@ -2,14 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, ListOrdered } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Ellipsis, ListOrdered } from "lucide-react";
 import { ViewToggle } from "@/components/learn/view-toggle";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 import { BackLink, HAS_VIEW_TRANSITION, PageMotion } from "@/components/ds";
 import { cn } from "@/lib/utils";
 import { CardDeck, TestRunner } from "./interactive";
 import { SectionMarks } from "./marks";
-import { Toc, useReading, type SectionReaderProps } from "./reader";
+import { PartHeading, Toc, useReading, type SectionReaderProps } from "./reader";
 import s from "./study.module.css";
 
 const quietButton =
@@ -27,6 +27,31 @@ export function SectionReaderV2(props: SectionReaderProps) {
   const { moduleId, moduleNum, moduleTitle, section, toc, prevHref, next, chunks, viva, mcq, owner = "", gradeTest } = props;
   const { st, wide, tocOpen, setTocOpen, done, step, partRefs, topRef, index, readCount, readTotal, atEnd, hasCheck, go, finish, shownParts } = useReading(props);
   const reading = !section.isTest && !section.levelCheck;
+  // Phones: the full header is for the first part (and the end). In between,
+  // one thin row says where you are, and the switch, bookmark and note wait
+  // under the three dots.
+  const thin = !wide && reading && step > 0 && !atEnd;
+  const [more, setMore] = React.useState(false);
+
+  const progress =
+    reading && chunks.length > 1 ? (
+      <div className="flex items-center gap-3">
+        <div className="flex flex-1 gap-1" aria-hidden>
+          {chunks.map((_, k) => (
+            <span key={k} className={cn("h-1 flex-1 rounded-full transition-colors duration-[var(--ds-state)]", k <= step ? "bg-foreground" : "bg-[var(--ds-hairline)]")} />
+          ))}
+        </div>
+        <span className="shrink-0 type-caption text-muted-foreground type-num">{atEnd ? "All parts read" : `Part ${step + 1} of ${chunks.length}`}</span>
+      </div>
+    ) : null;
+  /* One toolbar row: explanation style, bookmark, my note. */
+  const toolbar = !section.isTest ? (
+    <SectionMarks key={section.id} owner={owner} moduleId={moduleId} sectionId={section.id} sectionLabel={`${section.num} ${section.title}`} lead={section.views ? <ViewToggle className="flex w-full border-[1.5px] border-[var(--ds-card-line)] bg-transparent sm:inline-flex sm:w-auto" /> : undefined} />
+  ) : section.views ? (
+    <div>
+      <ViewToggle className="border-[1.5px] border-[var(--ds-card-line)] bg-transparent" />
+    </div>
+  ) : null;
 
   const finishButton = (
     <button type="button" onClick={finish} className={cn(limeButton, "w-full justify-between text-left")}>
@@ -56,19 +81,30 @@ export function SectionReaderV2(props: SectionReaderProps) {
       <article className="min-w-0 pb-28 md:pb-0">
         <div ref={topRef} className="scroll-mt-shell" />
         {/* Phones: the way back and the section list, one quiet row. */}
-        <div className="mb-2 flex min-w-0 items-center justify-between gap-3 md:hidden">
+        <div className="mb-2 flex min-w-0 items-center gap-2 md:hidden">
           <BackLink href={`/study/${moduleId}`}>Module {moduleNum}</BackLink>
           <button
             type="button"
             onClick={() => setTocOpen(true)}
             aria-haspopup="dialog"
-            className="-mr-2 inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 type-small font-semibold outline-none transition-colors hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring"
+            className={cn("ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 type-small font-semibold outline-none transition-colors hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring", !thin && "-mr-2")}
           >
             <ListOrdered className="size-4 shrink-0" aria-hidden />
             <span className="type-num">
               Section {index + 1} of {toc.length}
             </span>
           </button>
+          {thin ? (
+            <button
+              type="button"
+              onClick={() => setMore(!more)}
+              aria-expanded={more}
+              aria-label="Bookmark, note and reading style"
+              className="-mr-2 grid size-11 shrink-0 place-items-center rounded-lg outline-none transition-colors hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Ellipsis className="size-5" aria-hidden />
+            </button>
+          ) : null}
         </div>
         {!wide ? (
           <MobileBottomSheet open={tocOpen} onOpenChange={setTocOpen} title={`Module ${moduleNum}: ${readCount} of ${readTotal} read`}>
@@ -76,6 +112,15 @@ export function SectionReaderV2(props: SectionReaderProps) {
           </MobileBottomSheet>
         ) : null}
 
+        {thin ? (
+          <header className="mb-6 flex max-w-[68ch] min-w-0 flex-col gap-3">
+            <h1 className="sr-only">
+              {section.num} {section.title}
+            </h1>
+            {progress}
+            {more ? toolbar : null}
+          </header>
+        ) : (
         <header className="mb-8 flex max-w-[68ch] min-w-0 flex-col gap-3">
           <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">
             {moduleTitle}
@@ -99,30 +144,18 @@ export function SectionReaderV2(props: SectionReaderProps) {
               ) : null}
             </p>
           ) : null}
-          {reading && chunks.length > 1 ? (
-            <div className="flex items-center gap-3">
-              <div className="flex flex-1 gap-1" aria-hidden>
-                {chunks.map((_, k) => (
-                  <span key={k} className={cn("h-1 flex-1 rounded-full transition-colors duration-[var(--ds-state)]", k <= step ? "bg-foreground" : "bg-[var(--ds-hairline)]")} />
-                ))}
-              </div>
-              <span className="shrink-0 type-caption text-muted-foreground type-num">{atEnd ? "All parts read" : `Part ${step + 1} of ${chunks.length}`}</span>
-            </div>
-          ) : null}
-          {/* One toolbar row: explanation style, bookmark, my note. */}
-          {!section.isTest ? (
-            <SectionMarks key={section.id} owner={owner} moduleId={moduleId} sectionId={section.id} sectionLabel={`${section.num} ${section.title}`} lead={section.views ? <ViewToggle className="flex w-full border-[1.5px] border-[var(--ds-card-line)] bg-transparent sm:inline-flex sm:w-auto" /> : undefined} />
-          ) : section.views ? (
-            <div>
-              <ViewToggle className="border-[1.5px] border-[var(--ds-card-line)] bg-transparent" />
-            </div>
-          ) : null}
+          {progress}
+          {toolbar}
         </header>
+        )}
 
         {section.levelCheck ? (
           <div className="flex max-w-[68ch] flex-col gap-8">
             {chunks.map((c, k) => (
-              <div key={k}>{c.node}</div>
+              <div key={k}>
+                <PartHeading part={c} />
+                {c.node}
+              </div>
             ))}
             <TestRunner items={mcq} moduleId={`${moduleId}@${section.levelCheck}`} historyTool="study-check" label="Check yourself" intro={[]} />
             {finishButton}
@@ -137,6 +170,7 @@ export function SectionReaderV2(props: SectionReaderProps) {
                 }}
                 className={cn("scroll-mt-shell", k > 0 && wide && !section.isTest && "border-t border-[var(--ds-hairline)] pt-10", s.reveal)}
               >
+                <PartHeading part={chunks[k]} />
                 {chunks[k].node}
               </div>
             ))}

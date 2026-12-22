@@ -279,7 +279,18 @@ export function sectionContentView(raw: unknown): C.SectionContent {
     section: tocView(s.section),
     chunks: arr(s.chunks)
       .map(obj)
-      .map((c) => ({ title: str(c.title), words: num(c.words), blocks: arr(c.blocks).filter((b) => b && typeof b === "object") as C.Block[] })),
+      .map((c) => ({
+        title: str(c.title),
+        words: num(c.words),
+        blocks: arr(c.blocks).filter((b) => b && typeof b === "object") as C.Block[],
+        ...(c.tag === "core" || c.tag === "extra" ? { tag: c.tag } : {}),
+        ...(typeof c.under === "string" && c.under ? { under: c.under } : {}),
+        ...(c.quiet === true ? { quiet: true } : {}),
+      })),
+    words: arr(s.words)
+      .map(obj)
+      .filter((w) => w.word && w.means)
+      .map((w) => ({ word: str(w.word), means: str(w.means) })),
     recall: cards(s.recall),
     viva: cards(s.viva),
     mcq: arr(s.mcq)

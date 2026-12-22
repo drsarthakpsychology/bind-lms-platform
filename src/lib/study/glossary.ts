@@ -1,6 +1,7 @@
 /**
- * Word meanings for the Quick Reference page only. Owner decision
- * 2026-11-06: never shown inside lessons (no tappable or listed terms there).
+ * Word meanings for the Quick Reference page, and for the key words writers
+ * mark in study notes (keywords.ts). Owner decision 2026-12-23: key words in
+ * lessons show their short meaning.
  *
  * Every entry answers three things, in plain words:
  *  - means: what it is
