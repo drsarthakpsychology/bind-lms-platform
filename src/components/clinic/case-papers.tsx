@@ -8,7 +8,6 @@ import type { ClinicMyOpdCases, ClinicOpdCase, ClinicOpdFileLink, ClinicOpdPaper
 import { cn } from "@/lib/utils";
 import { dayShort } from "./format";
 import { uploadPaper, xhrPutWithHeaders, type PutFn } from "./paper-upload";
-import { imagesToPdf, isImageFile } from "./images-to-pdf";
 
 /**
  * My case papers: one row per case (from a visit, or done offline), and for
@@ -69,20 +68,6 @@ export function newId(): string {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
-export const WRONG_TYPE = "Upload a photo (JPG or PNG) or a PDF.";
-
-/** Picked files into one PDF: a single PDF passes through, photos become a PDF. */
-export async function toPaperPdf(files: File[]): Promise<File> {
-  if (files.length === 1) {
-    const f = files[0]!;
-    if (f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf")) return f;
-  }
-  const images = files.filter(isImageFile);
-  if (!images.length) throw new Error(WRONG_TYPE);
-  const blob = await imagesToPdf(images);
-  return new File([blob], "case-paper.pdf", { type: "application/pdf" });
-}
-
 export function CasePapers({ data, actions, put = xhrPutWithHeaders }: { data: ClinicMyOpdCases; actions: PaperActions; put?: PutFn }) {
   const cases = data.cases.filter((c) => c.completion !== "void");
   if (!cases.length) return null;
@@ -92,7 +77,7 @@ export function CasePapers({ data, actions, put = xhrPutWithHeaders }: { data: C
       <h2 id="my-papers" className="type-h3">
         Case papers
       </h2>
-      <p className="type-small text-muted-foreground">{owe ? `Photograph your pages or upload a PDF for each paper. Up to ${Math.round(data.maxBytes / (1024 * 1024))} MB.` : "All your papers are uploaded."}</p>
+      <p className="type-small text-muted-foreground">{owe ? `Upload one scanned PDF for each paper. Up to ${Math.round(data.maxBytes / (1024 * 1024))} MB.` : "All your papers are uploaded."}</p>
       <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
         {[...cases].reverse().map((c) => (
           <li key={c.id} className="flex min-w-0 flex-col gap-1 py-3">
@@ -136,17 +121,12 @@ function PaperSlot({ c, p, many, maxBytes, actions, put }: { c: ClinicOpdCase; p
     setPhase(r.cancelled ? { at: "idle" } : { at: "failed", error: r.error, retry });
   }
 
-  async function picked(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files ?? []);
+  function picked(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
     e.target.value = "";
-    if (!files.length) return;
-    try {
-      const file = await toPaperPdf(files);
-      job.current = { file, clientId: newId() };
-      void send();
-    } catch (err) {
-      setPhase({ at: "failed", error: err instanceof Error ? err.message : WRONG_TYPE, retry: false });
-    }
+    if (!file) return;
+    job.current = { file, clientId: newId() };
+    void send();
   }
 
   async function view() {
@@ -186,7 +166,7 @@ function PaperSlot({ c, p, many, maxBytes, actions, put }: { c: ClinicOpdCase; p
             </button>
           ) : canUpload(p) && phase.at !== "done" ? (
             <button type="button" className={quietButton} onClick={() => input.current?.click()}>
-              {p.state === "changes_requested" || p.state === "rejected" ? "Upload again" : "Upload case paper"}
+              {p.state === "changes_requested" || p.state === "rejected" ? "Upload again" : "Upload case paper (PDF)"}
             </button>
           ) : null}
           {p.current && (p.state === "submitted" || p.state === "under_review" || p.state === "approved") && phase.at !== "sending" ? (
@@ -211,7 +191,7 @@ function PaperSlot({ c, p, many, maxBytes, actions, put }: { c: ClinicOpdCase; p
           {phase.error}
         </p>
       ) : null}
-      <input ref={input} type="file" accept="image/jpeg,image/png,application/pdf,.pdf" multiple className="sr-only" tabIndex={-1} aria-label={`${KIND[p.kind]} for ${caseTitle(c)}`} onChange={picked} />
+      <input ref={input} type="file" accept="application/pdf,.pdf" className="sr-only" tabIndex={-1} aria-label={`${KIND[p.kind]} for ${caseTitle(c)}`} onChange={picked} />
     </div>
   );
 }

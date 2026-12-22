@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ClinicMyOpdCases, ClinicMyOpdPlan, ClinicOpdCase } from "@/lib/app-api/contract";
 import { AvailabilityForm, monthsOf, stretchText } from "./availability-form";
-import { CasePapers, WRONG_TYPE, canUpload, newId, stateText } from "./case-papers";
+import { CasePapers, canUpload, newId, stateText } from "./case-papers";
 import { OpdHomeCard, OpdPlanCard, TENTATIVE, casesText, homeCardOf, namesLine, papersLine, statusLine } from "./opd-plan-card";
 import { NOT_PDF, checkPdf, startsLikePdf, uploadPaper } from "./paper-upload";
 
@@ -209,35 +209,14 @@ describe("case paper upload", () => {
     expect(container.textContent).not.toMatch(DASH);
   });
 
-  it("not a photo or PDF: says so and sends nothing", async () => {
+  it("not a PDF: says so and sends nothing", async () => {
     const actions = { start: vi.fn(), finish: vi.fn(), link: vi.fn(), takeBack: vi.fn() };
     const { container } = render(<CasePapers data={{ v: 1, cohortId: "c", maxBytes: 1e7, kinds: ["case"], cases: [kase()] }} actions={actions} put={vi.fn()} />);
     await act(async () => {
-      fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [new File([new TextEncoder().encode("hi")], "notes.txt", { type: "text/plain" })] } });
+      fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [new File([new Uint8Array(5)], "photo.jpg", { type: "image/jpeg" })] } });
     });
-    expect(await screen.findByText(WRONG_TYPE)).toBeTruthy();
+    expect(await screen.findByText(NOT_PDF)).toBeTruthy();
     expect(actions.start).not.toHaveBeenCalled();
-  });
-
-  it("a photo becomes a PDF and uploads", async () => {
-    // A 1x1 transparent PNG. embedPng accepts it; the upload then receives a real PDF.
-    const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
-    const bytes = Uint8Array.from(atob(PNG), (c) => c.charCodeAt(0));
-    const actions = {
-      start: vi.fn(async () => ({ ok: true as const, data: { paperId: "p1", uploadUrl: "https://r2/x", method: "PUT" as const, headers: { "Content-Type": "application/pdf" }, expiresAt: "", maxBytes: 1e7 } })),
-      finish: vi.fn(async () => ({ ok: true as const, data: { paper: {} as never, case: {} as never } })),
-      link: vi.fn(),
-      takeBack: vi.fn(),
-    };
-    const put = vi.fn(async (_url: string, _file: Blob, _headers: Record<string, string>) => 200);
-    const { container } = render(<CasePapers data={{ v: 1, cohortId: "c", maxBytes: 1e7, kinds: ["case"], cases: [kase()] }} actions={actions} put={put} />);
-    await act(async () => {
-      fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [new File([bytes], "page.png", { type: "image/png" })] } });
-    });
-    await waitFor(() => expect(put).toHaveBeenCalled());
-    expect(actions.start).toHaveBeenCalledWith("k1", expect.objectContaining({ name: "case-paper.pdf" }));
-    const sent = put.mock.calls[0][1];
-    expect(sent.type).toBe("application/pdf");
   });
 });
 
