@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { haptic } from "@/lib/haptics";
-import { panelDistribution, scoreSctResponse, simulatedPanel, type SctItem, type SctResponse } from "@/lib/practice/sct";
+import { SCT_MOVE_LABEL, scoreSctResponse, type SctItem, type SctKey, type SctResponse } from "@/lib/practice/sct";
 import { buildSctAttemptPayload } from "@/lib/practice/sct-attempt";
 import { JUDGMENT_COMPETENCY_KEYS, recordCompetencyEvent } from "@/lib/practice/competency-client";
 import { MobileCompletionState } from "@/components/mobile/mobile-completion-state";
@@ -33,14 +33,14 @@ const RESPONSE_ICONS: Record<SctResponse, LucideIcon> = {
 };
 const RESPONSES: SctResponse[] = [-2, -1, 0, 1, 2];
 
-export function JudgmentArena({ items }: { items: SctItem[] }) {
+export function JudgmentArena({ items }: { items: (SctItem & { key: SctKey })[] }) {
   const [idx, setIdx] = React.useState(0);
   const [answered, setAnswered] = React.useState<Array<{ response: SctResponse; score: number }>>([]);
   const [showPanel, setShowPanel] = React.useState(false);
   const [seconds, setSeconds] = React.useState(0);
   const creditedRef = React.useRef(false);
   const reaction = useReaction();
-  // The five answers switch off once one is picked: focus goes to the panel, then to the next case after Next.
+  // The five answers switch off once one is picked: focus goes to the answer, then to the next case after Next.
   const panelRef = useFocusWhen(showPanel);
   const caseRef = useFocusOnStep<HTMLParagraphElement>(idx);
   // Keys 1 to 5, in the order shown (desktop).
@@ -65,11 +65,10 @@ export function JudgmentArena({ items }: { items: SctItem[] }) {
   function answer(r: SctResponse) {
     if (showPanel) return;
     haptic("tap");
-    const score = scoreSctResponse(r, panel);
+    const score = scoreSctResponse(r, item.key);
     setAnswered((a) => [...a, { response: r, score }]);
     setShowPanel(true);
-    // Half or more of the panel's credit counts as a good call; anything in between is partly right.
-    reaction.onAnswer(score >= 0.5, { partial: score > 0 && score < 1 });
+    reaction.onAnswer(score === 1);
     // Persist this judgment call (a check, not a test, silent on failure).
     const payload = buildSctAttemptPayload(item.id, r, score, seconds);
     void fetch("/api/practice/sct/attempt", {
@@ -96,16 +95,15 @@ export function JudgmentArena({ items }: { items: SctItem[] }) {
 
   if (idx >= items.length) {
     const total = answered.reduce((a, b) => a + b.score, 0);
-    const avg = answered.length ? total / answered.length : 0;
     return (
       <>
-      <EndReaction right={answered.filter((a) => a.score >= 0.5).length} total={answered.length} />
+      <EndReaction right={answered.filter((a) => a.score === 1).length} total={answered.length} />
       <MobileCompletionState
         title="Done for today"
         description={
           <>
-            Done in {mm}:{ss}. You matched the panel{" "}
-            <span className="font-semibold text-numeric">{(avg * 100).toFixed(0)}%</span>.
+            Done in {mm}:{ss}. You got{" "}
+            <span className="font-semibold text-numeric">{total} of {answered.length}</span> right.
           </>
         }
         action={
@@ -122,8 +120,7 @@ export function JudgmentArena({ items }: { items: SctItem[] }) {
   }
 
   const item = items[idx];
-  const panel = simulatedPanel(item.id);
-  const dist = panelDistribution(panel);
+  const last = answered[answered.length - 1];
 
   return (
     <div className="space-y-4">
@@ -177,33 +174,23 @@ export function JudgmentArena({ items }: { items: SctItem[] }) {
         </fieldset>
       </div>
 
-      {/* panel reveal */}
+      {/* the answer and why */}
       {showPanel ? (
         <div ref={panelRef} tabIndex={-1} className={cn("rounded-[10px] border-2 border-foreground bg-card p-4 hard-shadow-sm sm:p-5", FOCUS_BLOCK, mo.settle)}>
-          <h3 className="text-body-strong">What the expert panel said</h3>
-          <div className="mt-3 flex h-28 items-end gap-2">
-            {dist.map((d, di) => {
-              const Icon = RESPONSE_ICONS[d.response as SctResponse];
-              const mine = answered[answered.length - 1]?.response === d.response;
-              return (
-                <div key={d.response} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                  <span className="text-caption text-numeric">{d.count}</span>
-                  <div
-                    className={cn("w-full rounded-t-md border-2 border-b-0 border-foreground", mine ? "bg-brand" : "bg-primary", mo.bar)}
-                    style={{ ["--i" as string]: di, height: `${Math.max(8, (d.count / Math.max(1, ...dist.map((x) => x.count))) * 100)}%` }}
-                  />
-                  <span className="flex items-center text-caption text-muted-foreground" title={RESPONSE_LABELS[d.response as SctResponse]}>
-                    <Icon className="size-4" aria-hidden />
-                    <span className="sr-only">{RESPONSE_LABELS[d.response as SctResponse]}</span>
-                    {mine ? <span className="ml-0.5 font-bold text-foreground">You</span> : null}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-          <p role="status" className="mt-3 text-body">
-            Your call matched the panel <span className="font-semibold text-numeric">{(answered[answered.length - 1]?.score * 100).toFixed(0)}%</span>.
-          </p>
+          <h3 className="text-body-strong">{last?.score === 1 ? "Right" : "Not right"}</h3>
+          <dl role="status" className="mt-2 space-y-1 text-body">
+            {last && last.score !== 1 ? (
+              <div className="flex flex-wrap gap-x-2">
+                <dt className="font-semibold">Your answer:</dt>
+                <dd>{RESPONSE_LABELS[last.response]}</dd>
+              </div>
+            ) : null}
+            <div className="flex flex-wrap gap-x-2">
+              <dt className="font-semibold">Right answer:</dt>
+              <dd>{SCT_MOVE_LABEL[item.key.move]}</dd>
+            </div>
+          </dl>
+          <p className="mt-2 text-body">{item.key.why}</p>
           {/* Phones: Next sits low, in thumb reach. */}
           <ThumbBar label="Next step" className="md:mt-3">
             <button

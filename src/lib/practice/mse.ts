@@ -7,6 +7,7 @@
 
 import { orderByHistory, type History } from "@/lib/history/order";
 import type { PrepExam } from "@/lib/prep/types";
+import { sameWordAs } from "./mse-attempt";
 import { MSE_STIMULUS_BANK, stimulusExams } from "./mse-stimuli-bank";
 
 export const MSE_DOMAINS = [
@@ -115,18 +116,18 @@ export function domainRound(stimuli: MseStimulus[], domain: MseDomain, n: number
 }
 
 const BASE_MSE_STIMULI: MseStimulus[] = [
-  { id: "mse-1", content: "\"I hear a voice telling me I'm worthless. It's not mine.\"", domain: "perception", expertTags: ["hallucinations"], amberTags: ["auditory hallucination"] },
-  { id: "mse-2", content: "Client speaks quickly, jumps between topics, never finishes a sentence.", domain: "speech", expertTags: ["pressured"], amberTags: ["flight of ideas"] },
+  { id: "mse-1", content: "\"I hear a voice telling me I'm worthless. It's not mine.\"", domain: "perception", expertTags: ["hallucinations"], amberTags: ["auditory hallucinations"] },
+  { id: "mse-2", content: "Client speaks quickly, jumps between topics, never finishes a sentence.", domain: "speech", expertTags: ["pressured"] },
   { id: "mse-3", content: "\"I haven't showered in a week. What's the point?\"", domain: "appearance", expertTags: ["unkempt"], amberTags: ["dishevelled"] },
   { id: "mse-4", content: "Client describes feeling 'empty' but smiles and laughs throughout.", domain: "affect", expertTags: ["incongruent"], amberTags: ["blunted"] },
   { id: "mse-5", content: "\"I'm the reincarnation of the king. I must be.\"", domain: "thought_content", expertTags: ["delusions"], amberTags: ["grandiose delusion"] },
   { id: "mse-6", content: "Client answers every question with a long tangent before returning to the point.", domain: "thought_process", expertTags: ["circumstantial"], amberTags: ["tangential"] },
-  { id: "mse-7", content: "\"I know there's a plan to poison me. The neighbours are in on it.\"", domain: "thought_content", expertTags: ["delusions"], amberTags: ["paranoid delusion"] },
-  { id: "mse-8", content: "Client reports sleeping 3 hours, racing thoughts, and plans to start three businesses.", domain: "mood", expertTags: ["euphoric"], amberTags: ["manic"] },
+  { id: "mse-7", content: "\"I know there's a plan to poison me. The neighbours are in on it.\"", domain: "thought_content", expertTags: ["delusions"], amberTags: ["persecutory delusion"] },
+  { id: "mse-8", content: "Client reports sleeping 3 hours, racing thoughts, and plans to start three businesses.", domain: "mood", expertTags: ["euphoric"] },
   { id: "mse-9", content: "Client is oriented to person but not date or place.", domain: "cognition", expertTags: ["disoriented"], amberTags: ["impaired memory"] },
   { id: "mse-10", content: "\"I know I'm ill, but I don't think I need medicine.\"", domain: "insight", expertTags: ["partial"], amberTags: ["poor"] },
   { id: "mse-11", content: "Client paces the room, can't sit still, voice is loud and rapid.", domain: "behavior", expertTags: ["agitated"], amberTags: ["restless"] },
-  { id: "mse-12", content: "Client starts a sentence, stops mid-way, and says 'never mind' twice in a row.", domain: "thought_process", expertTags: ["thought blocking"], amberTags: ["poverty of speech"] },
+  { id: "mse-12", content: "Client starts a sentence, stops mid-way, and says 'never mind' twice in a row.", domain: "thought_process", expertTags: ["thought blocking"] },
 ];
 
 /** Topic and rung for the first 12 stimuli (ids and text unchanged). */
@@ -142,4 +143,15 @@ export const SEED_MSE_STIMULI: MseStimulus[] = [
     return { ...s, topic, difficulty: d, objective: `Tag ${s.domain.replace("_", " ")} with the controlled words`, exams: stimulusExams(d), module: MSE_DOMAIN_MODULE[s.domain] };
   }),
   ...MSE_STIMULUS_BANK,
-];
+].map((s) => {
+  // The other name for an expert word (restricted and constricted) is accepted too.
+  const also = s.expertTags.map(sameWordAs).filter((t): t is string => !!t && MSE_VOCAB[s.domain].includes(t) && !s.expertTags.includes(t) && !(s.amberTags ?? []).includes(t));
+  return also.length ? { ...s, amberTags: [...(s.amberTags ?? []), ...also] } : s;
+});
+
+const BY_ID = new Map(SEED_MSE_STIMULI.map((s) => [s.id, s]));
+/** The written key of a Level 2 case. It wins over the copy in the database, which can be older. */
+export function authoredCoding(slug: string | null | undefined): { expertTags: string[]; amberTags: string[]; why?: string } | null {
+  const s = slug ? BY_ID.get(slug) : undefined;
+  return s ? { expertTags: s.expertTags, amberTags: s.amberTags ?? [], why: s.why } : null;
+}

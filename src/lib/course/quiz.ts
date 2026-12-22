@@ -101,6 +101,21 @@ export function markQuiz(questions: QuizQuestion[], picks: (number | null)[], ma
   return { right, total: questions.length, marks: scaleMarks(right, questions.length, maxMarks) };
 }
 
+/**
+ * Did an edit move, add or remove questions or options? Sent answers are kept
+ * by position, so after such an edit they would point at something else.
+ * Changing the right option, the wording or the explanation is fine.
+ */
+export function quizLayoutChanged(before: QuizQuestion[], after: QuizQuestion[]): boolean {
+  if (before.length !== after.length) return true;
+  return before.some((b, i) => {
+    const a = after[i];
+    if (a.options.length !== b.options.length) return true;
+    if (a.q !== b.q && before.some((x, k) => k !== i && x.q === a.q)) return true;
+    return a.options.some((o, k) => o !== b.options[k] && b.options.includes(o));
+  });
+}
+
 /** The right answers and explanations, for after the last attempt only. */
 export function quizReview(questions: QuizQuestion[], picks: (number | null)[]): QuizReviewItem[] {
   return questions.map((q, i) => {

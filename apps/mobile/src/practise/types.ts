@@ -345,6 +345,8 @@ export type ToolReveal = {
   notes: (string | null)[] | null;
   /** For read steps and law notes: an extra paragraph after the answer. */
   more: string | null;
+  /** Set when the tool has its own rule for right or wrong (MSE Level 2). */
+  counts?: boolean;
   /** Free text: not marked, the student compares with the model answer. */
   selfCheck?: boolean;
   /** Formulation: the model's words you used and missed. */

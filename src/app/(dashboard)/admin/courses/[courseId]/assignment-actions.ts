@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { requireSuperAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
 import { guardedDelete } from "@/lib/admin/delete-guard";
-import { isMissingColumn, isMissingTable, readQuizKey, taskDb, taskSettingsFrom, TASK_SETTING_COLUMNS } from "@/lib/course/assignment";
+import { markQuiz, quizLayoutChanged, readStoredAnswers, scaleMarks, type QuizQuestion } from "@/lib/course/quiz";
+import { isMissingColumn, isMissingTable, readQuizKey, readTaskSettings, taskDb, taskSettingsFrom, TASK_SETTING_COLUMNS } from "@/lib/course/assignment";
 import { kindOf, submissionTypeFor } from "@/lib/course/task";
 import {
   cleanTaskSetup,
@@ -68,6 +69,32 @@ async function handInCount(db: Awaited<ReturnType<typeof taskDb>>, assignmentId:
   return count ?? 0;
 }
 
+const QUIZ_LAYOUT_LOCKED = "Students have sent answers, so questions and options can't be added, removed or moved. You can still change the right option, the wording and the explanation.";
+
+/**
+ * Mark the sent answers again with the key just saved, so the marks and the
+ * review agree. Marks a person changed by hand are left as they are.
+ */
+async function remarkQuiz(db: Awaited<ReturnType<typeof taskDb>>, assignmentId: string, quiz: QuizQuestion[], maxBefore: number | null, maxMarks: number | null): Promise<boolean> {
+  const { data, error } = await db.from("submissions").select("id, quiz_answers, score").eq("assignment_id", assignmentId);
+  if (error) return isMissingColumn(error);
+  let ok = true;
+  for (const row of (data ?? []) as unknown as { id: string; quiz_answers: unknown; score: number | string | null }[]) {
+    const had = readStoredAnswers(row.quiz_answers);
+    if (!had || had.picks.length !== quiz.length) continue;
+    const mark = markQuiz(quiz, had.picks, maxMarks);
+    const score = row.score === null || row.score === undefined ? null : Number(row.score);
+    const auto = score === scaleMarks(had.right, had.total, maxBefore);
+    if (mark.right === had.right && mark.total === had.total && (!auto || mark.marks === score)) continue;
+    const { error: e } = await db
+      .from("submissions")
+      .update({ quiz_answers: { picks: had.picks, right: mark.right, total: mark.total }, ...(auto ? { score: mark.marks } : {}) } as never)
+      .eq("id", row.id);
+    if (e) ok = false;
+  }
+  return ok;
+}
+
 /**
  * Save the "Task for students" block for one lecture. Used by the upload
  * form (after the lesson row exists) and the edit form. Super Admin only.
@@ -110,6 +137,15 @@ export async function saveLessonTask(courseId: string, lessonId: string, title: 
 
     if (existing && kindOf(existing.submission_type).kind !== t.kind && (await handInCount(db, existing.id)) > 0) {
       return { error: KIND_LOCKED };
+    }
+
+    // Sent quiz answers are kept by position: a moved question or option would
+    // change what each one means, so that edit is refused once work is in.
+    let remark: { maxBefore: number | null } | null = null;
+    if (existing && t.kind === "quiz" && t.quiz && (await handInCount(db, existing.id)) > 0) {
+      const before = await readQuizKey(db, existing.id);
+      if (before && quizLayoutChanged(before, t.quiz)) return { error: QUIZ_LAYOUT_LOCKED };
+      if (before) remark = { maxBefore: (await readTaskSettings(db, [existing.id])).get(existing.id)?.maxMarks ?? null };
     }
 
     const goingLive = !existing || !existing.is_published;
@@ -196,7 +232,10 @@ export async function saveLessonTask(courseId: string, lessonId: string, title: 
         // No questions to show: it stays hidden until the SQL step is pasted.
         needsDbStep = true;
         notice = QUIZ_DB_STEP;
-      } else if (!live) {
+      } else if (remark && !(await remarkQuiz(db, id, t.quiz, remark.maxBefore, t.maxMarks))) {
+        return { error: "The questions were saved, but some sent answers were not marked again. Save once more." };
+      }
+      if (!quizError && !live) {
         const { error: showError } = await db.from("assignments").update({ is_published: true }).eq("id", id);
         if (showError) return { error: "The quiz and its questions were saved, but it is still hidden from students. Try again." };
         live = true;

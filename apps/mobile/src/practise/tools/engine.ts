@@ -13,7 +13,7 @@ import { diagnosisName } from "../data";
 import type { CaseLibrary, CaseMark, PractiseRecordKind, PractiseTool, PractiseToolId } from "../contract";
 import type { ProgressTool, ToolId, ToolReveal, ToolStep } from "../types";
 import type { ContextBlock, Grade } from "../player/types";
-import { diffNarratives, formatDomainKey, MSE_DOMAIN_ORDER, OSCE_COMPETENCY_KEYS, osceScores, scoreMseCode, scoreMseLevel1Attempt, scoreMseLevel2Attempt, scoreObserve, scoreSort, splitTerms, summarizeMseScore } from "./mse";
+import { diffNarratives, formatDomainKey, MSE_DOMAIN_ORDER, OSCE_COMPETENCY_KEYS, osceScores, scoreMseCode, missedExpert, mseLevel2Right, scoreMseLevel1Attempt, scoreMseLevel2Attempt, scoreObserve, scoreSort, splitTerms, summarizeMseScore } from "./mse";
 
 /** App tool id to the server's tool id (GET /practise/tools/:tool). */
 export const API_TOOL: Record<ToolId, PractiseToolId> = {
@@ -116,28 +116,6 @@ const arr = <T>(x: unknown): T[] => (Array.isArray(x) ? (x as T[]) : []);
 const chunks = <T>(xs: T[], n: number): T[][] => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n));
 const SCALE: [string, string, string, string, string] = ["Much less likely", "Less likely", "No change", "More likely", "Much more likely"];
 
-/* -------------------------------------------- Judgment calls: the panel */
-
-/** The website's simulated expert panel for the seed items (src/lib/practice/sct.ts simulatedPanel). */
-export function simulatedPanel(id: string): number[] {
-  const h = id.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
-  const base = (h % 5) - 2;
-  const cl = (x: number) => Math.max(-2, Math.min(2, x));
-  return [base, base, cl(base + 1), cl(base - 1), cl(base + (h % 2 === 0 ? 1 : -1))];
-}
-/** count(option) / count(modal), as the website scores it. */
-export function scoreSct(response: number, panel: number[]): number {
-  const counts = new Map<number, number>();
-  for (const r of panel) counts.set(r, (counts.get(r) ?? 0) + 1);
-  const modal = Math.max(...counts.values());
-  return (counts.get(response) ?? 0) / modal;
-}
-function modalOf(panel: number[]): number {
-  const counts = new Map<number, number>();
-  for (const r of panel) counts.set(r, (counts.get(r) ?? 0) + 1);
-  return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]![0];
-}
-
 /* ----------------------------------------------------------- per tool */
 
 type Scenario = {
@@ -164,8 +142,9 @@ export function factBlocks(facts: unknown): ContextBlock[] {
   });
 }
 type SayIt = { id: string; phrase: string; language: string; meaning: string; term: string; note?: string; wrong: string[]; why: string; topic: string; difficulty: number };
-type NoteTerm = { noteId: string; term: string; lay: string; topic: string };
-type Sct = { id: string; vignette: string; hypothesis: string; new_information: string; topic?: string };
+type NoteTerm = { noteId: string; term: string; lay: string; topic: string; /** Written wrong options (newer servers). */ wrong?: string[] };
+type Sct = { id: string; vignette: string; hypothesis: string; new_information: string; topic?: string; /** The written key from the server. An item without one is not asked. */ key?: { move: "more" | "less" | "same"; why: string } };
+const SCT_RIGHT = { more: [3, 4], less: [0, 1], same: [2] };
 type Dilemma = { id: string; tag: string; setting: string; vignette: string; options: { label: string; consequence: string; correct: boolean }[]; law: string };
 type QuizItem = { id: string; prompt: string; options: string[]; correct: number; rationale: string };
 type Ood = { id: string; vignette: string; options: { option: string; label: string }[]; correct: string; reasoning: string };
@@ -223,7 +202,7 @@ function wwyd(d: Record<string, unknown>): Def[] {
 /** Say it clinically: phrase cards, lowest level first, eight to a round (the website's TermsGame). */
 function sayIt(d: Record<string, unknown>, seed: string): Def[] {
   const say = arr<SayIt>(d.sayIt).map((x) => ({ id: x.id, phrase: x.phrase, language: x.language as string | undefined, term: x.term, wrong: x.wrong, why: x.why, note: x.note, level: x.difficulty, topic: x.topic, meaning: x.meaning as string | undefined }));
-  const notes = arr<NoteTerm>(d.terms).map((t) => ({ id: `note-${t.noteId}-${t.term}`, phrase: t.lay, language: undefined, term: t.term, wrong: [] as string[], why: `${t.topic}: “${t.lay}” is written as ${t.term}.`, note: undefined, level: 2, topic: t.topic, meaning: undefined }));
+  const notes = arr<NoteTerm>(d.terms).map((t) => ({ id: `note-${t.noteId}-${t.term}`, phrase: t.lay, language: undefined, term: t.term, wrong: t.wrong ?? [], why: `${t.topic}: “${t.lay}” is written as ${t.term}.`, note: undefined, level: 2, topic: t.topic, meaning: undefined }));
   const cards = [...say, ...notes];
   const names = [...new Set(cards.map((c) => c.term))];
   const card = (c: (typeof cards)[number], n: number): Key => {
@@ -244,7 +223,7 @@ function sayIt(d: Record<string, unknown>, seed: string): Def[] {
 }
 
 function judgment(d: Record<string, unknown>): Def[] {
-  const items = arr<Sct>(d.items);
+  const items = arr<Sct>(d.items).filter((it): it is Sct & { key: NonNullable<Sct["key"]> } => !!it.key && it.key.move in SCT_RIGHT);
   if (!items.length) return [];
   return [
     {
@@ -254,13 +233,13 @@ function judgment(d: Record<string, unknown>): Def[] {
       setting: null,
       intro: "You have a working diagnosis. Then a new fact arrives. Say how it changes the odds.",
       steps: items.map((it, n) => {
-        const panel = simulatedPanel(it.id);
-        const modal = modalOf(panel);
+        // Only the direction is marked: both strengths of the right direction are right.
+        const right = SCT_RIGHT[it.key.move];
         return {
           pub: { n, kind: "scale" as const, ask: it.vignette, hypothesis: it.hypothesis, fact: it.new_information, labels: SCALE },
-          right: [modal + 2],
-          credit: [-2, -1, 0, 1, 2].map((r) => scoreSct(r, panel)),
-          why: `Most of the panel chose “${SCALE[modal + 2]}”. Answers near it get part marks.`,
+          right,
+          credit: SCALE.map((_, i) => (right.includes(i) ? 1 : 0)),
+          why: it.key.why,
           item: it.id,
           raw: { item_id: it.id, vignette: it.vignette, hypothesis: it.hypothesis, new_information: it.new_information },
         };
@@ -597,6 +576,16 @@ export function grade(k: Key, answer: unknown): ToolReveal {
   if (s.kind === "multi") {
     const credit = k.credit ?? s.options.map((_, i) => (k.right.includes(i) ? 1 : 0));
     const want = credit.filter((c) => c >= 1).length || 1;
+    // The MSE words score as on the website: either name for the same finding, or a more exact word, is right.
+    if (k.raw?.level === "2") {
+      const expert = (k.raw.expert ?? []) as string[];
+      const amber = (k.raw.amber ?? []) as string[];
+      const picked = ticked.map((i) => s.options[i] ?? "");
+      const missed = new Set(missedExpert(picked, expert, amber));
+      // An expert word already covered by another right word is not shown as missed.
+      const right = k.right.filter((i) => ticked.includes(i) || missed.has(s.options[i] ?? ""));
+      return { ...base, right, score: scoreMseLevel2Attempt(picked, expert, amber), verdict: null, counts: mseLevel2Right(picked, expert, amber) };
+    }
     const got = ticked.reduce((a, i) => a + ((credit[i] ?? 0) > 0 ? credit[i]! : -0.5), 0);
     return { ...base, score: Math.max(0, Math.min(1, got / want)), verdict: null };
   }
@@ -609,6 +598,7 @@ export function grade(k: Key, answer: unknown): ToolReveal {
 export function countsRight(r: ToolReveal): boolean | null {
   if (r.observe) return r.observe.labels.length === 0 && r.observe.words >= 80;
   if (r.domains) return r.score >= 0.6;
+  if (r.counts !== undefined) return r.counts;
   return r.selfCheck ? null : r.score >= 0.75;
 }
 
@@ -669,7 +659,7 @@ export function recordsFor(tool: ToolId, def: Def, answers: { step: number; answ
       if (level === "1") {
         const text = Array.isArray(a.answer) ? (a.answer as string[]).join("\n") : String(a.answer ?? "");
         const o = scoreObserve(text);
-        out.push({ kind: "mse", body: { stimulus_id: k.item, level: "1", ...window, score: scoreMseLevel1Attempt(o.observations, o.labels, o.words), labels: o.labels, observations: o.observations } });
+        out.push({ kind: "mse", body: { stimulus_id: k.item, level: "1", ...window, score: scoreMseLevel1Attempt(o.observations, o.labels, o.words), labels: o.labels, observations: o.observations, word_count: o.words } });
       } else if (level === "2" && k.pub.kind === "multi") {
         const opts = k.pub.options;
         const picked = ((a.answer as number[]) ?? []).map((i) => opts[i]).filter((x): x is string => !!x);

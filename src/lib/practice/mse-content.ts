@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { MseLadderContent } from "@/app/(dashboard)/practice/mse/mse-ladder";
-import type { MseStimulus } from "@/lib/practice/mse";
+import { authoredCoding, type MseStimulus } from "@/lib/practice/mse";
 import { FULL_MSE_STIMULI, type FullMseStimulus } from "@/lib/mse/mse4-stimuli";
 import { OBSERVE_STIMULI } from "@/lib/practice/mse-observe-stimuli";
 import { caseContext } from "@/lib/cases/server";
@@ -38,12 +38,13 @@ function shapeContent(rows: MseStimuliRow[]): MseLadderContent {
     if (row.slug.startsWith("obs-")) {
       observe.push({ id: row.slug, content: row.content, why: coding.why });
     } else if (row.slug.startsWith("mse-")) {
+      const key = authoredCoding(row.slug);
       domain.push({
         id: row.slug,
         content: row.content,
         domain: row.domain as MseStimulus["domain"],
-        expertTags: coding.expertTags ?? [],
-        amberTags: coding.amberTags ?? [],
+        expertTags: key?.expertTags ?? coding.expertTags ?? [],
+        amberTags: key?.amberTags ?? coding.amberTags ?? [],
         why: coding.why,
       });
     } else if (row.slug.startsWith("mse4-")) {
