@@ -396,6 +396,12 @@ export type TaskSummary = {
   score: number | null;
   isLate: boolean;
   submittedAt: string | null;
+  /** The reviewer's words, once there are any. */
+  feedback: string | null;
+  /** When it was marked (the send time before that is recorded). */
+  checkedAt: string | null;
+  /** Due time passed and late work is not taken. */
+  closed: boolean;
 };
 
 /**
@@ -406,16 +412,21 @@ export async function taskSummariesAfterGate(userId: string, lessonIds: string[]
   const out = new Map<string, TaskSummary>();
   if (!lessonIds.length) return out;
   const db = await taskDb();
-  const { data: rows, error } = await db.from("assignments").select("id, lesson_id, title, submission_type, due_at, is_published").in("lesson_id", lessonIds);
+  const { data: rows, error } = await db.from("assignments").select("id, lesson_id, title, submission_type, due_at, allow_late, is_published").in("lesson_id", lessonIds);
   if (error) console.error("taskSummariesAfterGate:", error.code, error.message);
   const published = ((rows ?? []) as unknown as AssignmentRowIn[]).filter((r) => r.is_published);
   if (!published.length) return out;
   const ids = published.map((r) => r.id);
-  const [settings, { data: subs }] = await Promise.all([
-    readTaskSettings(db, ids),
-    db.from("submissions").select("assignment_id, status, score, is_late, submitted_at").eq("user_id", userId).in("assignment_id", ids),
-  ]);
-  const subBy = new Map(((subs ?? []) as { assignment_id: string; status: string | null; score: unknown; is_late: boolean | null; submitted_at: string | null }[]).map((s) => [s.assignment_id, s]));
+  const readSubs = async () => {
+    const columns = "assignment_id, status, score, feedback, is_late, submitted_at";
+    const full = await db.from("submissions").select(`${columns}, reviewed_at`).eq("user_id", userId).in("assignment_id", ids);
+    // Before the lecture tasks database step there is no reviewed_at.
+    if (!full.error || !isMissingColumn(full.error)) return full;
+    return db.from("submissions").select(columns).eq("user_id", userId).in("assignment_id", ids);
+  };
+  const [settings, { data: subs }] = await Promise.all([readTaskSettings(db, ids), readSubs()]);
+  type Sub = { assignment_id: string; status: string | null; score: unknown; feedback?: string | null; is_late: boolean | null; submitted_at: string | null; reviewed_at?: string | null };
+  const subBy = new Map(((subs ?? []) as unknown as Sub[]).map((s) => [s.assignment_id, s]));
   for (const r of published) {
     const s = subBy.get(r.id);
     const st = settings.get(r.id) ?? DEFAULT_TASK_SETTINGS;
@@ -432,6 +443,9 @@ export async function taskSummariesAfterGate(userId: string, lessonIds: string[]
       score: Number.isFinite(score) ? score : null,
       isLate: Boolean(s?.is_late),
       submittedAt: s?.submitted_at ?? null,
+      feedback: s?.feedback?.trim() || null,
+      checkedAt: s?.reviewed_at ?? s?.submitted_at ?? null,
+      closed: isClosed({ dueAt: r.due_at ?? null, allowLate: r.allow_late !== false }) && stateOf(s ? s.status : null) !== "redo",
     });
   }
   return out;

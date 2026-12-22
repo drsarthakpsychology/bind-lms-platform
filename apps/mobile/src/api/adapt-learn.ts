@@ -176,6 +176,9 @@ export function taskRowFields(a: Obj): Partial<C.AssignmentRow> {
     required: typeof a.required === "boolean" ? a.required : undefined,
     maxMarks: has(a, "maxMarks") ? wholeOrNull(a.maxMarks) || null : undefined,
     isLate: typeof a.isLate === "boolean" ? a.isLate : undefined,
+    feedback: has(a, "feedback") ? strOrNull(a.feedback) : undefined,
+    checkedAt: has(a, "checkedAt") ? strOrNull(a.checkedAt) : undefined,
+    closed: typeof a.closed === "boolean" ? a.closed : undefined,
   });
 }
 

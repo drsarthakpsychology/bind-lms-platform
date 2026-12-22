@@ -734,6 +734,10 @@ export type AssignmentRow = {
   required?: boolean;
   maxMarks?: number | null;
   isLate?: boolean;
+  /** The reviewer's words and when it was checked; closed: nothing can be sent any more. */
+  feedback?: string | null;
+  checkedAt?: string | null;
+  closed?: boolean;
 };
 
 /** POST /assignments/:id/text (for a link task the text is the link: older builds) */
