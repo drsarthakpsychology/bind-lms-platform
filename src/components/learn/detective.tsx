@@ -283,7 +283,8 @@ export function Detective({ serverState, save, progress: serverProgress }: { ser
     clearCaseProgress("detective", RUN);
   }
 
-  const lastWrong = wrong.length ? conceptById(wrong[wrong.length - 1])?.term : null;
+  const nameOf = (id: string) => round.names?.[round.options.indexOf(id)] ?? conceptById(id)?.term ?? id;
+  const lastWrong = wrong.length ? nameOf(wrong[wrong.length - 1]) : null;
   return (
     <div className={cn("mx-auto max-w-2xl space-y-5")}>
       <GuessKeys options={round.options} onGuess={(id) => void guess(id)} enabled={!solved && !busy} />
@@ -353,7 +354,6 @@ export function Detective({ serverState, save, progress: serverProgress }: { ser
           ) : null}
           <div className="grid grid-cols-2 gap-2.5">
             {round.options.map((id) => {
-              const o = conceptById(id)!;
               const isWrong = wrong.includes(id);
               return (
                 <button
@@ -366,7 +366,7 @@ export function Detective({ serverState, save, progress: serverProgress }: { ser
                     isWrong ? cn("bg-foreground text-background line-through opacity-60", s.shake) : "bg-card",
                   )}
                 >
-                  {o.term}
+                  {nameOf(id)}
                   {isWrong ? <span className="sr-only"> (not this one)</span> : null}
                   {!isWrong ? (
                     <span aria-hidden>

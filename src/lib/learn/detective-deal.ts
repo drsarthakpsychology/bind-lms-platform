@@ -9,7 +9,7 @@
  * shifted by a secret mask. The token is readable (base64 JSON), so it never
  * holds a case id, an answer or a plain case number.
  */
-import { CASES, type Case } from "./detective";
+import { CASES, OPTION_NAMES, type Case } from "./detective";
 import { CLUES, HINTS, ROUNDS, type DealtRound, type Family } from "./detective-rules";
 import { DETECTIVE_GUIDE } from "./detective-guide";
 import { conceptById } from "./concepts";
@@ -26,6 +26,8 @@ const mod = (a: number, n: number) => ((a % n) + n) % n;
 export function poolFor(family: Family): Case[] {
   return CASES.filter((c) => family === "mixed" || c.family === family);
 }
+
+export const optionName = (id: string) => conceptById(id)?.term ?? OPTION_NAMES[id] ?? id;
 
 function shuffle<T>(a: readonly T[], rng: () => number): T[] {
   const out = [...a];
@@ -47,15 +49,9 @@ export function deal(userId: string, run: string, ordered: readonly string[], ma
     .slice(0, ROUNDS);
   const rounds = picked.map((i) => {
     const c = CASES[i];
-    const others = shuffle(
-      CASES.filter((x) => x.family === c.family && x.answer !== c.answer),
-      rng,
-    )
-      .slice(0, 3)
-      .map((x) => x.answer);
     const picture = DETECTIVE_GUIDE[c.answer]?.picture;
-    const options = shuffle([c.answer, ...others], rng);
-    return { options, clue: c.clues[0], ...(picture ? { picture } : {}), names: options.map((o) => conceptById(o)?.term ?? o) };
+    const options = shuffle([c.answer, ...c.wrong], rng);
+    return { options, clue: c.clues[0], ...(picture ? { picture } : {}), names: options.map(optionName) };
   });
   return { payload: { u: userId, run, k: picked.map((i, r) => mod(i + mask(run, r), N)) }, rounds };
 }

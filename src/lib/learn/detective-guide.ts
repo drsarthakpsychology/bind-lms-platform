@@ -61,7 +61,7 @@ export const DETECTIVE_GUIDE: Record<string, Guide> = {
     hints: ["Think of antidepressants that work differently from SSRIs.", "It acts on dopamine and noradrenaline, helps quitting smoking, rarely affects sex, and is avoided in people with seizures or eating disorders.", "Choose between bupropion, mirtazapine and paroxetine."],
   },
   methylphenidate: {
-    picture: "Dev, 9, has been diagnosed with ADHD. His mother says that on his new tablet he hardly eats lunch, and the doctor checks his pulse and blood pressure.",
+    picture: "Nikhil, 9, has been diagnosed with ADHD. His mother says that on his new tablet he hardly eats lunch, and the doctor checks his pulse and blood pressure.",
     hints: ["Think of medicines for attention problems.", "It is a stimulant: appetite falls, and heart rate and blood pressure need checking.", "Choose between methylphenidate, bupropion and atomoxetine."],
   },
   donepezil: {
@@ -89,43 +89,43 @@ export const DETECTIVE_GUIDE: Record<string, Guide> = {
     hints: ["Think of vitamins.", "Heavy drinkers are often short of it, and giving glucose alone can trigger a brain emergency.", "Choose between thiamine, folic acid and vitamin B12."],
   },
   delirium: {
-    picture: "Kamla, 78, was chatting normally yesterday. Today on the ward she drifts off mid-answer, pulls at her drip and sees children in the corner.",
+    picture: "Mr Bose, 82, has a urine infection. Since last night he does not know where he is, cannot follow a question and is calmer at noon than at dusk.",
     hints: ["Think of the brain disorders that come on fast.", "Sudden onset, poor attention and a picture that changes through the day usually mean a medical cause.", "Choose between delirium, Alzheimer's disease and Lewy body disease."],
   },
   schizophrenia: {
-    picture: "Ravi, 22, left college last year. His parents say he talks to the wall, rarely bathes and shows little emotion.",
+    picture: "Sameer, 24, has stopped going to his job at a mobile shop. He keeps his curtains shut, says neighbours are listening through the walls and answers in one or two words.",
     hints: ["Think of the psychotic disorders.", "Total length matters: signs lasting six months or more, often with negative symptoms that affect daily life.", "Choose between schizophrenia, schizophreniform disorder and delusional disorder."],
   },
   bipolar1: {
-    picture: "Arjun, 23, had a long low spell two years ago. Now, for ten days, he has slept two hours a night and spent ₹2 lakh on a business idea.",
+    picture: "Farhan, 29, a tabla teacher, has hired a hall for 500 people with borrowed money. He talks without a pause and says he has not felt tired for a week.",
     hints: ["Think of the mood disorders with high spells.", "One full high (a week or more, or serious trouble) is enough for this diagnosis, even if lows came first.", "Choose between bipolar I, bipolar II and cyclothymia."],
   },
   ocd: {
-    picture: "Nidhi, 24, has cracked hands from washing 50 times a day. She hides it from friends and knows it is 'too much'.",
+    picture: "Shalini, 33, is late for work every day because she checks the door lock again and again. She says she knows it is locked but cannot walk away.",
     hints: ["Think of repeated acts done to calm a fear.", "She sees the thoughts as her own and unwanted, and the rituals take more than an hour a day.", "Choose between OCD, obsessive-compulsive personality disorder and generalised anxiety disorder."],
   },
   ptsd: {
-    picture: "Sunil, 36, a bus conductor, was in a fatal crash four months ago. He will not board a bus and wakes shouting most nights.",
+    picture: "Meena, 41, was trapped when floodwater filled her house last year. Heavy rain now makes her heart race, and she keeps a bag packed by the door.",
     hints: ["Think of disorders that follow a frightening event.", "Reliving, avoiding and being on edge for more than a month after the event is the key.", "Choose between PTSD, acute stress disorder and adjustment disorder."],
   },
   anorexia: {
-    picture: "Tanya, 16, has lost 9 kg in six months, runs every evening and says her thighs are 'still fat'. Her pulse is 46.",
+    picture: "Ishita, 19, a hostel student, skips the mess, wears three layers in summer and weighs herself several times a day. She says she is not thin enough.",
     hints: ["Think of the eating disorders.", "A significantly low weight with an intense fear of gaining weight is the core.", "Choose between anorexia nervosa, bulimia nervosa and ARFID."],
   },
   panic: {
-    picture: "Imran, 31, has been to casualty three times in two months, sure he was dying. Every heart test was normal.",
+    picture: "Deepa, 27, got off a metro train because her chest went tight and her hands shook. Now she keeps asking herself when it will happen again.",
     hints: ["Think of the anxiety disorders.", "Attacks that come out of the blue, peak in minutes, and leave him worrying about the next one.", "Choose between panic disorder, generalised anxiety disorder and agoraphobia."],
   },
   bpd: {
-    picture: "Riya, 21, cut her arm after her boyfriend did not reply for an hour. Her friends say one week she adores you, the next she blocks you.",
+    picture: "Kunal, 26, quit two jobs after sudden fights. He says people always leave him, feels hollow inside and has hurt himself after arguments.",
     hints: ["Think of the personality disorders.", "Fear of being left, unstable relationships, emptiness and self-harm, going back years.", "Choose between borderline personality disorder, bipolar II and histrionic personality disorder."],
   },
   adhd: {
-    picture: "Dev, 8, leaves his seat, blurts out answers and loses his pencil box most weeks. His grandparents and his tuition teacher see the same.",
+    picture: "Anaya, 10, starts her homework and drifts off within minutes, talks over classmates and has lost four water bottles this term. Home and school agree.",
     hints: ["Think of the disorders of development.", "Several symptoms in more than one setting, starting before age 12.", "Choose between ADHD, oppositional defiant disorder and a specific learning disorder."],
   },
   lewy: {
-    picture: "Patrick, 71, is sharp some days and blank on others. He sees small people on the sofa, and a small antipsychotic dose made him very stiff.",
+    picture: "Mr Fernandes, 76, has good days and muddled days. He describes a cat on his bed that nobody else sees, and he has begun to shuffle and fall.",
     hints: ["Think of the different dementias.", "Fluctuating thinking, vivid visual hallucinations and severe sensitivity to antipsychotics go together.", "Choose between Lewy body dementia, Alzheimer's disease and delirium."],
   },
   wernicke: {
