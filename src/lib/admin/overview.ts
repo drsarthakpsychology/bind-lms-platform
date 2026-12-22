@@ -48,7 +48,7 @@ export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
 
   const [
     { data: students },
-    { data: pendingSubmissions },
+    { data: allPending },
     { data: simScores },
     { data: activity },
     { data: allSessionUsers },
@@ -56,7 +56,7 @@ export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
     supabase.from("profiles").select("id, email").eq("role", "student"),
     supabase
       .from("submissions")
-      .select("id")
+      .select("id, user_id")
       .eq("status", "pending_review"),
     adminClient
       .from("sim_scores")
@@ -76,6 +76,7 @@ export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
 
   // Real students only: test and robot accounts (AI calibration) never count.
   const hidden = await hiddenP;
+  const pendingSubmissions = (allPending ?? []).filter((s) => !hidden.has(s.user_id as string));
   const realStudents = (students ?? []).filter((s) => !hidden.has(s.id as string));
   const studentIds = new Set(realStudents.map((s) => s.id));
   // Last moment on VIBHA: page time and lectures (Activity) plus the view.
@@ -163,11 +164,11 @@ export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
     },
     {
       label: "Grade submissions",
-      count: (pendingSubmissions ?? []).length,
+      count: pendingSubmissions.length,
       detail: "Coursework waiting for a grade.",
       href: "/admin/submissions",
       icon: "inbox" as AdminTodoIcon,
-      urgent: (pendingSubmissions ?? []).length > 0,
+      urgent: pendingSubmissions.length > 0,
     },
     {
       label: "Review practice sessions",
@@ -239,7 +240,7 @@ export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
     onNow,
     dbPct,
     complaints,
-    pendingSubmissions: (pendingSubmissions ?? []).length,
+    pendingSubmissions: pendingSubmissions.length,
     actions: actions as AdminTodoItem[],
     todo: todo as AdminTodoItem[],
     /** `todo` plus the clinic and doubt lines (only with `clinic: true`; otherwise the same as `todo`). */

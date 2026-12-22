@@ -39,7 +39,7 @@ export default async function SimReviewPage({ searchParams }: { searchParams: Pr
   const studentIds = [...new Set((scores ?? []).map((s) => s.user_id))];
   const { data: profiles } = await admin
     .from("profiles")
-    .select("id, email")
+    .select("id, name, email")
     .in("id", studentIds);
 
   const nameBy = new Map((profiles ?? []).map((p) => [p.id, String(p.name ?? "").trim() || String(p.email ?? "").split("@")[0] || "Student"]));

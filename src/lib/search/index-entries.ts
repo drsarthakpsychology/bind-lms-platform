@@ -58,7 +58,8 @@ async function studentPaletteEntries(): Promise<PaletteEntry[]> {
   try {
     const admin = createAdminClient();
     const { data } = await allRows(() => admin.from("profiles").select("id, email, name, roll_number, mobile_number").eq("role", "student").order("id"));
-    return (data ?? []).map((p) => {
+    const sight = await adminSight();
+    return (data ?? []).filter((p) => !sight.hiddenPeople.has(String(p.id))).map((p) => {
       const email = String(p.email ?? "");
       const roll = (p.roll_number as string | null) ?? null;
       const mobile = (p.mobile_number as string | null) ?? null;
