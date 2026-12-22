@@ -78,8 +78,8 @@ describe("scoreMseLevel2Attempt", () => {
   it("missing the expert tag drops the score", () => {
     const perfect = scoreMseLevel2Attempt(["hallucinations", "auditory hallucination"], ["hallucinations"], ["auditory hallucination"]);
     const missed = scoreMseLevel2Attempt(["auditory hallucination"], ["hallucinations"], ["auditory hallucination"]);
-    // expert = 1pt, amber = 0.5pt → max 1.5; missing expert keeps only amber
-    expect(missed).toBeCloseTo(1 / 3, 2);
+    // A fair word alone earns half of the one expert word.
+    expect(missed).toBe(0.5);
     expect(missed).toBeLessThan(perfect);
   });
 
@@ -100,10 +100,11 @@ describe("scoreMseAttemptServer", () => {
     expect(r.score).toBe(1);
   });
 
-  it("Level 1 drops the word-count coverage when the client does not send it", () => {
-    // 10 observation words, no word count: coverage = 10/20 = 0.5.
-    const r = scoreMseAttemptServer("1", null, { observations: 10, labels: [] });
-    expect(r.score).toBe(0.5);
+  it("Level 1 from an app build that sends no word count keeps the score it worked out", () => {
+    expect(scoreMseAttemptServer("1", null, { observations: 5, labels: [] }, 1).score).toBe(1);
+    expect(scoreMseAttemptServer("1", null, { observations: 10, labels: [] }).score).toBe(0.5);
+    // With a word count the server works it out itself, whatever was sent.
+    expect(scoreMseAttemptServer("1", null, { observations: 0, labels: [], wordCount: 20 }, 1).score).toBe(0.2);
   });
 
   it("Level 2 returns the stimulus's authoritative expert/amber, not the browser's", () => {

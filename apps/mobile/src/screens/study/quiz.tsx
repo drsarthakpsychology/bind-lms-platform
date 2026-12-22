@@ -16,6 +16,7 @@ import { streakMoment } from "@/moments/host";
 import { beats, ClosingRule, Confetti, Enter, Press, ProgressRing, RollingNumber, StaggerList, StampMark, Swap } from "@/motion";
 import { useHardwareBack } from "@/nav/back";
 import { Pill } from "@/screens/learn/parts";
+import { optionOrder } from "@/study/option-order";
 import { plainText, Rich } from "@/study/rich";
 import { fonts, layout, space, useLightStatusBar, useTheme } from "@/theme";
 
@@ -31,9 +32,9 @@ import { fonts, layout, space, useLightStatusBar, useTheme } from "@/theme";
 type Result = { right: number; total: number; review: QuestionReview[]; best?: number };
 
 /** One reviewed question: a tick or a cross with the word, the question, and on tap every answer and why. */
-function ReviewItem({ n, q, r }: { n: number; q: TestQuestion; r: QuestionReview | undefined }) {
+function ReviewItem({ n, q, r, order, start }: { n: number; q: TestQuestion; r: QuestionReview | undefined; /** The options as they were shown. */ order: number[]; /** Open from the first look (the first wrong one). */ start: boolean }) {
   const c = useTheme();
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = React.useState(start);
   const ok = !!r?.correct;
   return (
     <Press testID={`review-${n}`} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`Question ${n + 1}, ${ok ? "right" : "not right"}. ${plainText(q.q)}`} onPress={() => setOpen((x) => !x)} scale={0.99} innerStyle={{ backgroundColor: c.card, borderRadius: 22, padding: space[3] + 2, gap: space[3] }}>
@@ -50,7 +51,7 @@ function ReviewItem({ n, q, r }: { n: number; q: TestQuestion; r: QuestionReview
       {open && r ? (
         <Enter>
           <View style={{ gap: space[2] }} pointerEvents="none">
-            <OptionList testID={`review-${n}-options`} options={q.options.map(plainText)} picked={r.picked} checked answer={r.answer} onPick={() => undefined} />
+            <OptionList testID={`review-${n}-options`} options={order.map((o) => plainText(q.options[o] ?? ""))} picked={r.picked === null ? null : order.indexOf(r.picked)} checked answer={order.indexOf(r.answer)} onPick={() => undefined} />
             {r.why ? <HintText testID={`review-${n}-why`}>{plainText(r.why)}</HintText> : null}
           </View>
         </Enter>
@@ -72,6 +73,10 @@ export function QuizRunner({ title, questions, submit, onDone, doneLabel }: { ti
   const [leave, setLeave] = React.useState(false);
   const scroll = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const q = questions[i];
+  // Options are shown in a new order each sitting; the pick kept and sent is always the original place.
+  const [sitting] = React.useState(() => String(Math.random()));
+  const orderOf = (x: TestQuestion) => optionOrder(x.options, sitting, x.key);
+  const shownOrder = q ? orderOf(q) : [];
   const picked = q ? picks[q.key] : undefined;
   const dirty = Object.keys(picks).length > 0 && !result;
 
@@ -114,6 +119,8 @@ export function QuizRunner({ title, questions, submit, onDone, doneLabel }: { ti
   const good = pct >= 70;
   const perfect = !!result && result.total > 0 && result.right === result.total;
   const answered = Object.keys(picks).length;
+  // The review opens on the ones to learn from: wrong answers first.
+  const reviewed = result ? questions.map((qq, n) => ({ qq, n, r: result.review.find((x) => x.key === qq.key) })).sort((x, y) => Number(!!x.r?.correct) - Number(!!y.r?.correct) || x.n - y.n) : [];
 
   return (
     <View testID="quiz" style={{ flex: 1, backgroundColor: c.field }}>
@@ -172,15 +179,15 @@ export function QuizRunner({ title, questions, submit, onDone, doneLabel }: { ti
               ) : null}
               <Label>{perfect ? "Your answers" : "Tap a question to see the right answer and why"}</Label>
               <StaggerList style={{ gap: space[2] }}>
-                {questions.map((qq, n) => (
-                  <ReviewItem key={qq.key} n={n} q={qq} r={result.review.find((x) => x.key === qq.key)} />
+                {reviewed.map(({ qq, n, r }, at) => (
+                  <ReviewItem key={qq.key} n={n} q={qq} r={r} order={orderOf(qq)} start={at === 0 && !!r && !r.correct} />
                 ))}
               </StaggerList>
             </>
           ) : q ? (
             <Swap k={q.key} dir={dir} style={{ gap: space[4] }} testID={`question-${i}`}>
               <Rich text={q.q} v="h2" accessibilityRole="header" />
-              <OptionList testID="option" options={q.options.map(plainText)} picked={picked ?? null} onPick={(j) => setPicks((p) => ({ ...p, [q.key]: j }))} />
+              <OptionList testID="option" options={shownOrder.map((o) => plainText(q.options[o] ?? ""))} picked={picked === undefined ? null : shownOrder.indexOf(picked)} onPick={(j) => setPicks((p) => ({ ...p, [q.key]: shownOrder[j] ?? j }))} />
             </Swap>
           ) : (
             <QuietEmpty sketch="tick" title="No questions right now" body="Every question here is already right." />

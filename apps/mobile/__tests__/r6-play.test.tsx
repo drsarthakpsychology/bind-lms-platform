@@ -295,7 +295,7 @@ describe("the last skimmed screens", () => {
     await press("start-play");
     await press("duel-dx-0");
     await press("duel-feature-0");
-    await waitFor(() => expect(String(screen.getByTestId("duel-feature-0").props.accessibilityLabel)).toMatch(/Your answer|Correct answer/), { timeout: 9000 });
+    await waitFor(() => expect(String(screen.getByTestId("duel-feature-0").props.accessibilityLabel)).toMatch(/Your answer|Right answer/), { timeout: 9000 });
     expect(screen.getByTestId("duel-dx-line").props.children).toBeTruthy();
     expect(screen.getByText(/Your diagnosis: .*(Right\.|It is )/)).toBeTruthy();
   }, 15000);

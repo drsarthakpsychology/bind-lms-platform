@@ -24,7 +24,7 @@ const payloads = {
   progress: z.object({ lessonId: uuid, watched: seconds, duration: seconds }),
   complete: z.object({ lessonId: uuid }),
   learn: z.object({ state: z.record(z.string(), z.unknown()) }),
-  history: z.object({ tool: z.string().min(1).max(40), answers: z.array(z.object({ item: z.string().min(1).max(200), correct: z.boolean().nullable() })).max(100) }),
+  history: z.object({ tool: z.string().min(1).max(40), answers: z.array(z.object({ item: z.string().min(1).max(200), correct: z.boolean().nullable(), pick: z.number().int().min(0).max(19).nullable().optional() })).max(100) }),
   events: learnEventsSchema,
   // One answer from a study map practice round (the website's answerPractice).
   practice: z.object({ item: z.string().min(1).max(20), choice: z.union([z.number().int().min(0).max(10), z.boolean(), z.literal("skip")]), ms: z.number().int().min(0).max(3_600_000).optional() }),

@@ -216,7 +216,7 @@ export function createOutbox(opts: { storage?: () => StorageLike | null; now?: (
 
 /* ----------------------------------------------------- merges per kind */
 
-type HistoryPayload = { tool: string; answers: { item: string; correct: boolean | null }[] };
+type HistoryPayload = { tool: string; answers: { item: string; correct: boolean | null; pick?: number | null }[] };
 type EventsPayload = { path: string; events: unknown[] };
 
 /** Answers for one tool pile up in one save, up to the 100 the server takes at a time; then a new save starts. */

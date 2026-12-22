@@ -4,7 +4,7 @@
  * is how many of ALL the checkpoint's questions are right now.
  */
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { emptyState } from "@/lib/learn/engine";
 import { getLearnState } from "@/lib/learn/store";
 import { noteAnswers, resetHistoryCache, setHistoryTransport } from "@/lib/history/client";
@@ -39,6 +39,22 @@ function answerAll(pick: (q: string) => string) {
     fireEvent.click(screen.getByRole("button", { name: /Next/ }));
   }
 }
+
+describe("the review of a checkpoint", () => {
+  it("names your answer and the right answer, wrong ones first, and keeps the pick's original place", () => {
+    const record = vi.fn(async (_tool: string, _answers: { item: string; correct: boolean | null; pick?: number | null }[]) => ({}));
+    setHistoryTransport({ load: async () => ({ owner: null, rows: [] }), record });
+    render(view());
+    fireEvent.click(screen.getByRole("button", { name: /Start/ }));
+    fireEvent.click(answerAll((q) => (q.startsWith("Bravo") ? "wrong" : "right")));
+    const items = screen.getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent(/Bravo question\?Your answer: wrongRight answer: right/);
+    expect(items[1]).not.toHaveTextContent("Your answer");
+    const sent = Object.fromEntries(record.mock.calls.at(-1)![1].map((a) => [a.item, a.pick]));
+    expect(sent).toEqual({ [mcqKey(KEY, mcq[0])]: 0, [mcqKey(KEY, mcq[1])]: 1, [mcqKey(KEY, mcq[2])]: 0 });
+    setHistoryTransport({ load: async () => ({ owner: null, rows: [] }), record: async () => ({}) });
+  });
+});
 
 describe("checkpoint retake", () => {
   it("skips the question already right and scores the whole checkpoint", () => {

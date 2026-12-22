@@ -8,7 +8,7 @@ import { api, session } from "@/auth";
 import { dropPrepSet, play, prefetchPrepSet, prepSetPath, prepSetPathOf, prepSetQuery } from "@/practise/api";
 import { queryClient } from "@/api/queries";
 import type * as C from "@/practise/contract";
-import { buildDefs, grade, scoreSct, simulatedPanel } from "@/practise/tools/engine";
+import { buildDefs, countsRight, grade } from "@/practise/tools/engine";
 import { CaseLibrary } from "@/practise/cases/library";
 import { DailyCase } from "@/practise/cases/daily";
 import { DetectiveCase } from "@/practise/cases/detective";
@@ -109,11 +109,23 @@ describe("Practise hub", () => {
 });
 
 describe("tool engine: the website's checks, on the phone", () => {
-  it("Judgment calls score against the panel, with part marks next to it", () => {
-    const panel = simulatedPanel("sct-1");
-    const best = Math.max(...[-2, -1, 0, 1, 2].map((r) => scoreSct(r, panel)));
-    expect(best).toBe(1);
-    expect([-2, -1, 0, 1, 2].some((r) => scoreSct(r, panel) > 0 && scoreSct(r, panel) < 1)).toBe(true);
+  it("Judgment calls: both strengths of the right direction are right, and an item without a key is not asked", () => {
+    const item = { id: "x", vignette: "v", hypothesis: "h", new_information: "n" };
+    const defs = buildDefs("judgment", { items: [item, { ...item, id: "y", key: { move: "more", why: "Because." } }] });
+    expect(defs[0]!.steps).toHaveLength(1);
+    const k = defs[0]!.steps[0]!;
+    expect([0, 1, 2, 3, 4].map((a) => grade(k, a).score)).toEqual([0, 0, 0, 1, 1]);
+    expect(buildDefs("judgment", { items: [item] })).toEqual([]);
+  });
+  it("MSE words: a more exact word is fully right, a fair word is not a miss", () => {
+    const content = { domain: [{ id: "m", content: "c", domain: "perception", expertTags: ["hallucinations"], amberTags: ["auditory hallucinations"] }] };
+    const k = buildDefs("mse-trainer", { content })[0]!.steps[0]!;
+    if (k.pub.kind !== "multi") throw new Error("not multi");
+    const at = k.pub.options.indexOf("auditory hallucinations");
+    const r = grade(k, [at]);
+    expect(r.score).toBe(1);
+    expect(countsRight(r)).toBe(true);
+    expect(r.right).toEqual([]);
   });
   it("every tool builds cases from its server data, and no step's public part carries the answer", async () => {
     const tools: [import("@/practise/types").ToolId, string][] = [["wwyd", "wwyd"], ["say-it", "terms"], ["judgment", "judgment"], ["ethics", "ethics"], ["out-of-depth", "out-of-depth"], ["landmark", "landmark"], ["osce", "osce"], ["two-minute", "two-minute"], ["formulation", "formulation"], ["weak-spots", "weak-spots"], ["mse-trainer", "mse"]];
@@ -323,7 +335,7 @@ describe("Case tools", () => {
   it("Judgment calls: one tap on the scale", async () => {
     await render(<ToolCaseScreen tool="judgment" />);
     await press("tool-scale-2");
-    await waitFor(() => expect(screen.getAllByText(/panel/).length).toBeGreaterThan(0));
+    await waitFor(() => expect(screen.getAllByText(/Right|Not/).length).toBeGreaterThan(0));
   });
 
   it("the case library lists every tool's cases with one tag each", async () => {

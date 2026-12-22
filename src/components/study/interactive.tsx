@@ -9,6 +9,7 @@ import type { Card, Mcq } from "@/lib/study/types";
 import { noteAnswers, orderFor, useHistoryPrefetch } from "@/lib/history/client";
 import type { HistoryTool } from "@/lib/history/order";
 import { cn } from "@/lib/utils";
+import { optionOrder } from "@/lib/study/option-order";
 import { mcqKey, type ModuleTestGrade } from "@/lib/study/test-grade";
 import { ThumbBar } from "@/components/mobile/thumb-bar";
 import { Rich } from "./rich";
@@ -227,6 +228,29 @@ export function CardDeck({
   );
 }
 
+/** What you chose and what was right, named the same way everywhere. A right answer needs only its own line. */
+function YourAnswer({ m, pick, className }: { m: Mcq; pick: number | undefined; className?: string }) {
+  const ok = pick === m.answer;
+  return (
+    <dl className={cn("flex flex-col gap-1", className)}>
+      {!ok ? (
+        <div>
+          <dt className="inline font-semibold text-status-alert-fg">Your answer: </dt>
+          <dd className="inline">{pick === undefined ? "Not answered" : <Rich text={m.options[pick] ?? ""} />}</dd>
+        </div>
+      ) : null}
+      {m.options[m.answer] !== undefined ? (
+        <div>
+          <dt className="inline font-semibold text-status-success-fg">Right answer: </dt>
+          <dd className="inline">
+            <Rich text={m.options[m.answer]} />
+          </dd>
+        </div>
+      ) : null}
+    </dl>
+  );
+}
+
 /** The module test: a start screen, one question at a time, then the score and a review. */
 /** A stable id for a study question in the answer history (its text, hashed). */
 export { mcqKey };
@@ -270,7 +294,11 @@ export function TestRunner({
   // Set when "Try again" has nothing left to ask (every question already right).
   const [allRight, setAllRight] = React.useState(false);
   const sent = React.useRef(false);
+  // Options are shown in a new order each sitting; picks stay the original places.
+  const [sitting, setSitting] = React.useState(() => String(Math.random()));
+  const orderOf = (m: Mcq) => optionOrder(m.options, sitting, mcqKey(moduleId, m));
   const reorder = () => {
+    setSitting(String(Math.random()));
     const next = retry ? retry() : orderFor(historyTool, given, (m) => mcqKey(moduleId, m));
     if (!next.length) return false;
     setItems(next);
@@ -293,6 +321,8 @@ export function TestRunner({
     });
   }, [grade, graded, items, moduleId]);
   const right = shown.filter((m, k) => picks[k] === m.answer).length;
+  // The review opens on the ones to learn from: wrong answers first.
+  const reviewed = shown.map((m, k) => ({ m, k, ok: picks[k] === m.answer })).sort((a, b) => Number(a.ok) - Number(b.ok) || a.k - b.k);
   const top = React.useRef<HTMLDivElement>(null);
   const v2 = useUiV2();
   const toTop = () => requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -313,7 +343,7 @@ export function TestRunner({
       return;
     }
     const ok = new Map((r.review ?? []).map((q) => [q.key, q.correct]));
-    noteAnswers(historyTool, items.map((m) => ({ item: mcqKey(moduleId, m), correct: ok.get(mcqKey(moduleId, m)) ?? false })));
+    noteAnswers(historyTool, items.map((m, k) => ({ item: mcqKey(moduleId, m), correct: ok.get(mcqKey(moduleId, m)) ?? false, pick: picks[k] ?? null })));
     const s = getLearnState();
     if (s) setLearnState(recordTest(s, moduleId, r.right, r.total, istToday()));
     setGraded(r);
@@ -328,7 +358,7 @@ export function TestRunner({
     sent.current = true;
     if (grade) return void submitGraded(grade);
     setDone(true);
-    noteAnswers(historyTool, items.map((m, k) => ({ item: mcqKey(moduleId, m), correct: picks[k] === m.answer })));
+    noteAnswers(historyTool, items.map((m, k) => ({ item: mcqKey(moduleId, m), correct: picks[k] === m.answer, pick: picks[k] ?? null })));
     const score = scoreOf ? scoreOf({ right, total: items.length }) : { right, total: items.length };
     const s = getLearnState();
     if (s) setLearnState(recordTest(s, moduleId, score.right, score.total, istToday()));
@@ -392,8 +422,7 @@ export function TestRunner({
         <details className="group border-y border-[var(--ds-hairline)]" open={right < items.length}>
           <summary className="flex min-h-14 cursor-pointer list-none items-center type-body font-semibold [&::-webkit-details-marker]:hidden">Review your answers</summary>
           <ol className="flex flex-col divide-y divide-[var(--ds-hairline)] border-t border-[var(--ds-hairline)]">
-            {shown.map((m, k) => {
-              const ok = picks[k] === m.answer;
+            {reviewed.map(({ m, k, ok }) => {
               return (
                 <li key={k} className="flex gap-3 py-4">
                   <span className={cn("mt-1 grid size-5 shrink-0 place-items-center rounded-full", ok ? "bg-primary text-primary-foreground" : "bg-status-alert-bg text-status-alert-fg")}>
@@ -404,12 +433,7 @@ export function TestRunner({
                     <p className="type-body font-semibold [overflow-wrap:anywhere]">
                       <Rich text={m.q} />
                     </p>
-                    <p className="type-small [overflow-wrap:anywhere]">
-                      <span className="font-semibold">Answer:</span> <Rich text={m.options[m.answer]} />
-                      {!ok && picks[k] !== undefined ? (
-                        <span className="text-muted-foreground"> · you chose <Rich text={m.options[picks[k]]} /></span>
-                      ) : null}
-                    </p>
+                    <YourAnswer m={m} pick={picks[k]} className="type-small [overflow-wrap:anywhere]" />
                     {m.why ? (
                       <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">
                         <Rich text={m.why} />
@@ -447,7 +471,7 @@ export function TestRunner({
         </p>
         {/* Options as large rows: the whole row is the target. */}
         <div className="grid gap-3" role="radiogroup" aria-label={`Question ${i + 1}`}>
-          {m.options.map((o, j) => (
+          {orderOf(m).map((j, at) => (
             <button
               key={j}
               type="button"
@@ -460,10 +484,10 @@ export function TestRunner({
               )}
             >
               <span aria-hidden className={cn("grid size-6 shrink-0 place-items-center rounded-full type-caption", pick === j ? "bg-foreground text-background" : "border-[1.5px] border-[var(--ds-card-line)] text-muted-foreground")}>
-                {String.fromCharCode(65 + j)}
+                {String.fromCharCode(65 + at)}
               </span>
               <span className="min-w-0 [overflow-wrap:anywhere]">
-                <Rich text={o} />
+                <Rich text={m.options[j]} />
               </span>
             </button>
           ))}
@@ -547,8 +571,7 @@ export function TestRunner({
         <details className="rounded-2xl border-2 border-foreground bg-card p-4" open={right < items.length}>
           <summary className="cursor-pointer font-semibold">Review your answers</summary>
           <ol className="mt-3 space-y-3">
-            {shown.map((m, k) => {
-              const ok = picks[k] === m.answer;
+            {reviewed.map(({ m, k, ok }) => {
               return (
                 <li key={k} className="rounded-xl border-2 border-foreground/15 p-3">
                   <p className="font-semibold leading-snug">
@@ -557,12 +580,7 @@ export function TestRunner({
                     </span>
                     <Rich text={m.q} />
                   </p>
-                  <p className="mt-1.5 text-sm">
-                    <span className="font-semibold">Answer:</span> <Rich text={m.options[m.answer]} />
-                    {!ok && picks[k] !== undefined ? (
-                      <span className="text-muted-foreground"> · you chose <Rich text={m.options[picks[k]]} /></span>
-                    ) : null}
-                  </p>
+                  <YourAnswer m={m} pick={picks[k]} className="mt-1.5 text-sm" />
                   {m.why ? (
                     <p className="mt-1 text-sm text-muted-foreground">
                       <Rich text={m.why} />
@@ -600,7 +618,7 @@ export function TestRunner({
         <Rich text={m.q} />
       </p>
       <div className="mt-4 grid gap-2" role="radiogroup" aria-label={`Question ${i + 1}`}>
-        {m.options.map((o, j) => (
+        {orderOf(m).map((j, at) => (
           <button
             key={j}
             type="button"
@@ -609,8 +627,8 @@ export function TestRunner({
             onClick={() => setPicks({ ...picks, [i]: j })}
             className={cn("flex items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-left transition-colors", pick === j ? "border-foreground bg-brand text-brand-foreground" : "border-foreground/30 hover:border-foreground")}
           >
-            <span className="grid size-6 shrink-0 place-items-center rounded-full border-2 border-current text-xs font-semibold">{String.fromCharCode(97 + j)}</span>
-            <Rich text={o} />
+            <span className="grid size-6 shrink-0 place-items-center rounded-full border-2 border-current text-xs font-semibold">{String.fromCharCode(97 + at)}</span>
+            <Rich text={m.options[j]} />
           </button>
         ))}
       </div>

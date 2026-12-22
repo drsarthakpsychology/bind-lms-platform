@@ -203,7 +203,7 @@ export async function gradeCheckpoint(
   const idOf = (x: WebMcq) => mcqKey(cp.key, x);
   const asked = new Set(Object.keys(picks).filter((k) => q.mcq.some((x) => idOf(x) === k)));
   const rev = review(cp.key, q.mcq, picks, asked);
-  const answers = rev.map((r) => ({ item: r.key, correct: r.correct }));
+  const answers = rev.map((r) => ({ item: r.key, correct: r.correct, pick: r.picked }));
   const now = opts.now ?? new Date();
   const out = (known: CheckpointResult["known"], saved: boolean, stored?: WebLearnState) => ({ right: rev.filter((r) => r.correct).length, asked: rev.length, known, review: rev, saved, ...(stored ? { state: stored } : {}) });
 

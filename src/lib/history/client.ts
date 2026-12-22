@@ -24,7 +24,7 @@ type Stored = { o: string | null; r: Record<string, [number, 0 | 1 | null, numbe
 /** How the browser reaches the server (the server actions in ./actions; tests swap it). */
 type Transport = {
   load: (tool: HistoryTool) => Promise<{ owner: string | null; rows: HistoryRow[] }>;
-  record: (tool: HistoryTool, answers: { item: string; correct: boolean | null }[]) => Promise<unknown>;
+  record: (tool: HistoryTool, answers: { item: string; correct: boolean | null; pick?: number | null }[]) => Promise<unknown>;
 };
 const viaActions: Transport = {
   load: async (tool) => (await import("./actions")).loadMyHistory(tool),
@@ -137,7 +137,7 @@ export function historyFor(tool: HistoryTool): History {
  * Remember answers in this browser and on the server. Pass `server: false`
  * when the tool's own server action already records them.
  */
-export function noteAnswers(tool: HistoryTool, answers: readonly { item: string; correct: boolean | null }[], opts: { server?: boolean; now?: number } = {}) {
+export function noteAnswers(tool: HistoryTool, answers: readonly { item: string; correct: boolean | null; pick?: number | null }[], opts: { server?: boolean; now?: number } = {}) {
   const now = opts.now ?? Date.now();
   const list = answers.filter((a) => cleanItem(a.item));
   if (!list.length) return;
@@ -151,7 +151,7 @@ export function noteAnswers(tool: HistoryTool, answers: readonly { item: string;
   }
   writeLocal(tool, local.owner, local.map);
   if (opts.server === false) return;
-  const payload = list.map((a) => ({ item: a.item, correct: a.correct }));
+  const payload = list.map((a) => ({ item: a.item, correct: a.correct, ...(typeof a.pick === "number" ? { pick: a.pick } : {}) }));
   // Through the save outbox when it runs (kept until stored, retried); else direct.
   if (transport === viaActions && queueSave("history", tool, { tool, answers: payload }, mergeQueued)) return;
   void transport.record(tool, payload).then(
