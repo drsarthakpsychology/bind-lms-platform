@@ -114,7 +114,7 @@ function Overview({ r, d, tasks }: { r: AdminStudentRow; d: StudentDetail | null
             { label: "Access ends", value: r.expiresAt ? accessEndDay(r.expiresAt) : "No end date" },
             { label: "Mobile", value: r.mobileNumber ? (mobileDisplay(r.mobileNumber) ?? r.mobileNumber) : "Not given", onPress: r.mobileNumber ? () => void openLink(whatsapp(r.mobileNumber!)) : undefined },
             { label: "Email", value: r.email, onPress: () => void openLink(`mailto:${r.email}`) },
-            ...(d?.profile.created_at ? [{ label: "Joined", value: day(d.profile.created_at) }] : []),
+            ...(d?.profile?.created_at ? [{ label: "Joined", value: day(d.profile.created_at) }] : []),
           ]}
         />
       </Block>
@@ -202,7 +202,7 @@ function ActivityTab({ r, d }: { r: AdminStudentRow; d: StudentDetail | null }) 
       {d.learn ? (
         <Block title="Notes and Games">
           <T v="small">
-            Level {d.learn.level.title} · {d.learn.xp.toLocaleString("en-IN")} XP{d.learn.accuracy !== null ? ` · ${d.learn.accuracy}% right` : ""} · {d.learn.badges} badges
+            Level {d.learn.level?.title ?? "Starter"} · {d.learn.xp.toLocaleString("en-IN")} XP{d.learn.accuracy !== null ? ` · ${d.learn.accuracy}% right` : ""} · {d.learn.badges} badges
           </T>
           {d.learn.confusions.length ? (
             <T v="small" tone="muted">
