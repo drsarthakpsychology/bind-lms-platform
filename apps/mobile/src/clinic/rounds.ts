@@ -104,6 +104,13 @@ export function readMyRound(v: unknown): W.ClinicMyRound {
                   members: arr<Raw>(t.members).map(readPerson).filter((m) => m.userId),
                   chatLink: strOr(t.chatLink)?.startsWith("https://") ? str(t.chatLink) : null,
                   iAmLead: bool(t.iAmLead),
+                  ...(bool(t.iAmLead)
+                    ? {
+                        memberDays: arr<Raw>(t.memberDays)
+                          .map((m) => ({ userId: str(m.userId), name: strOr(m.name), days: arr<Raw>(m.days).filter((x) => DATE.test(str(x.date))).map((x) => ({ date: str(x.date), batch: batchOr(x.batch) ?? "morning" })).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)) }))
+                          .filter((m) => m.userId),
+                      }
+                    : {}),
                 }
               : null,
           days: arr<Raw>(s.days)

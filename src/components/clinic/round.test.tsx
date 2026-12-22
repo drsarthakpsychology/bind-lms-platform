@@ -297,6 +297,27 @@ describe("after publish", () => {
     expect(screen.queryByRole("link", { name: /Open team chat/ })).toBeNull();
   });
 
+  it("the lead sees each member's upcoming days; a member never sees the section", () => {
+    const lead = {
+      ...SCHEDULE,
+      team: {
+        ...SCHEDULE.team!,
+        iAmLead: true,
+        memberDays: [
+          { userId: "u2", name: "Asha Rao", days: [{ date: "2027-01-05", batch: "morning" as const }] },
+          { userId: "u1", name: "Me", days: [] },
+        ],
+      },
+    };
+    const { unmount } = render(<MySchedule data={published({ schedule: lead })} actions={{ setChatLink: vi.fn() }} />);
+    expect(screen.getByText("Your team's days")).toBeTruthy();
+    expect(screen.getByText(/5 Jan.*Morning/)).toBeTruthy();
+    expect(screen.getByText("No days yet")).toBeTruthy();
+    unmount();
+    render(<MySchedule data={published()} actions={{ setChatLink: vi.fn() }} />);
+    expect(screen.queryByText("Your team's days")).toBeNull();
+  });
+
   it("asks for a change and withdraws it", async () => {
     const ask = vi.fn(async () => ({ ok: true as const, data: published() }));
     const { unmount } = render(<AskChange data={published()} actions={{ ask, withdraw: vi.fn() }} />);

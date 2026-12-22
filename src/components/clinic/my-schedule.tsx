@@ -11,7 +11,7 @@ import type { ClinicChatLinkBody, ClinicMyRound } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
 import { useOffIndia } from "./pref-form";
 import type { Res } from "./result";
-import { dayShort } from "./format";
+import { BATCH_LABEL, dayShort } from "./format";
 import { NOT_IN_SCHEDULE, myOpdLine, teamWord } from "./round-format";
 
 /**
@@ -54,6 +54,24 @@ export function MySchedule({ data, actions }: { data: ClinicMyRound; actions: Sc
               <li key={m.userId} className="flex min-h-11 min-w-0 items-center justify-between gap-4 py-2">
                 <span className="min-w-0 type-body [overflow-wrap:anywhere]">{m.name ?? "Student"}</span>
                 {m.lead ? <span className="type-small text-muted-foreground">Lead</span> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {t && t.iAmLead && t.memberDays ? (
+        <section aria-labelledby="opd-team-days" className="flex min-w-0 flex-col gap-2">
+          <h2 id="opd-team-days" className="type-h3">
+            Your team&apos;s days
+          </h2>
+          <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
+            {t.memberDays.map((m) => (
+              <li key={m.userId} className="flex min-w-0 flex-col gap-1 py-2">
+                <span className="min-w-0 type-body font-semibold [overflow-wrap:anywhere]">{m.name ?? "Student"}</span>
+                <span className="min-w-0 type-small text-muted-foreground [overflow-wrap:anywhere]">
+                  {m.days.length ? m.days.map((d) => `${dayShort(d.date)} (${BATCH_LABEL[d.batch]})`).join(", ") : "No days yet"}
+                </span>
               </li>
             ))}
           </ul>

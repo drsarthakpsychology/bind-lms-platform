@@ -409,6 +409,13 @@ export async function myRound(db: Db, userId: string, cohort: string | null | un
     const b = await loadBundle(db, c.cohortId, userId);
     const today = todayOf(now);
     const names = await teamNames(db, c.cohortId);
+    // The lead sees each member's upcoming days (server-gated to iAmLead): the members' own published assignments.
+    if (teamOut?.iAmLead) {
+      const theirs = must(await db.from("clinic_opd_assignments").select("user_id, date, batch").eq("cohort_id", c.cohortId).eq("state", "published").gte("date", today).in("user_id", teamOut.members.map((m) => m.userId)), [] as { user_id: string; date: string; batch: ClinicBatch }[]);
+      const byUser = new Map<string, { date: string; batch: ClinicBatch }[]>();
+      for (const a of theirs) byUser.set(a.user_id, [...(byUser.get(a.user_id) ?? []), { date: a.date, batch: a.batch }]);
+      teamOut.memberDays = teamOut.members.map((m) => ({ userId: m.userId, name: m.name, days: (byUser.get(m.userId) ?? []).sort((x, y) => x.date.localeCompare(y.date)) }));
+    }
     const days = (b.assignments as AssignmentPlus[]).filter((a) => a.user_id === userId && a.date >= today).sort((x, y) => x.date.localeCompare(y.date)).map((a) => dayOf(b, a, times, team?.row.id ?? null, names));
     const person = pub.plan?.people.find((p) => p.userId === userId) ?? null;
     const pubPref = pub.id === cur.id ? pref : must(await db.from("clinic_opd_round_prefs").select("*").eq("round_id", pub.id).eq("user_id", userId).maybeSingle(), null as RoundPrefRow | null);

@@ -386,6 +386,10 @@ describe("OPD rounds: make, preview, publish", () => {
     const view = await get(myRound, "/clinic/opd/round", T.student);
     expect(view.data.round.status).toBe("published");
     expect(view.data.schedule.team).toMatchObject({ iAmLead: true, chatLink: null });
+    // The lead alone gets each member's upcoming days, server-gated.
+    expect(Array.isArray(view.data.schedule.team!.memberDays)).toBe(true);
+    expect(view.data.schedule.team!.memberDays!.length).toBeGreaterThan(0);
+    expect(view.data.schedule.team!.memberDays![0]!.days).toBeInstanceOf(Array);
     expect(view.data.schedule.days.length).toBeGreaterThan(0);
     expect(view.data.canAskChange).toBe(true);
   });

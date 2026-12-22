@@ -2126,7 +2126,7 @@ export type ClinicMyRound = {
   locked?: boolean;
   /** After publish only. */
   schedule: {
-    team: { id: string; name: string; batch: ClinicBatch; lead: { userId: string; name: string | null } | null; members: ClinicTeamPerson[]; chatLink: string | null; iAmLead: boolean } | null;
+    team: { id: string; name: string; batch: ClinicBatch; lead: { userId: string; name: string | null } | null; members: ClinicTeamPerson[]; chatLink: string | null; iAmLead: boolean; /** Lead only: each member's upcoming OPD days (absent for members and older servers). */ memberDays?: { userId: string; name: string | null; days: { date: string; batch: ClinicBatch }[] }[] } | null;
     days: ClinicRoundDay[];
     /** False: did not get the time of day asked for. Null: asked for either, or did not answer. */
     gotTimePref: boolean | null;

@@ -12,7 +12,7 @@ import { openLink } from "@/lib/open";
 import { Enter } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { clinicKeys } from "../api";
-import { dateLabel, todayIST } from "../logic";
+import { BATCH_NAME, dateLabel, todayIST } from "../logic";
 import { myOpdLine, roundCalls, roundKeys, useMyRound } from "../rounds";
 import { Line, Pill, StoneList } from "../ui";
 import { ChangeSheet } from "./change-sheet";
@@ -190,6 +190,21 @@ export function SchedulePart({ data }: { data: W.ClinicMyRound | undefined }) {
                   <T v={m.lead ? "bodyStrong" : "body"}>{m.name ?? "Student"}</T>
                 </View>
                 {m.lead ? <Pill tone="info">Lead</Pill> : null}
+              </Line>
+            ))}
+          </StoneList>
+        </Enter>
+      ) : null}
+      {t?.iAmLead && t.memberDays ? (
+        <Enter i={i++} style={{ gap: space[2] }}>
+          <Label>{"Your team's days"}</Label>
+          <StoneList testID="team-days">
+            {t.memberDays.map((m) => (
+              <Line key={m.userId} testID={`team-days-${m.userId}`}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <T v="bodyStrong">{m.name ?? "Student"}</T>
+                  <T v="small" tone="muted">{m.days.length ? m.days.map((d) => `${dateLabel(d.date)} (${BATCH_NAME[d.batch]})`).join(", ") : "No days yet"}</T>
+                </View>
               </Line>
             ))}
           </StoneList>
