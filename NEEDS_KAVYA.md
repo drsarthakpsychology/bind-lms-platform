@@ -643,3 +643,42 @@ acceptance checkbox (persisting timestamp + version), sitemap, JSON-LD, print
 styles, and responsive tables are all verified live.
 
 - 2026-11-03 Cohorts: waiting on owner decisions (programmes, certificates, cohort-scoped roles, in-browser content editor, which reports/attendance) — see docs/transformation/COHORT_PROPOSAL.md §8-9. QUEUE.md T208+ paused at owner request during the transformation brief.
+
+## 🔒 SECURITY INVESTIGATIONS — 2026-12-22 (platform audit)
+
+These three need owner action. None were executed — they are documented with
+evidence and a remediation path.
+
+### 1. Copyrighted textbooks in git history (`books` branch)
+- **Evidence:** branch `books` (local + `origin/books`) holds 6 full copyrighted
+  psychiatry texts under `BOOKS/`: Kaplan & Sadock (split `0001-1600.pdf` /
+  `1601-3768.pdf`), Stahl's Essential Psychopharmacology 5th ed, Niraj Ahuja's
+  Short Textbook of Psychiatry, Prescribing Guidelines in Psychiatry (Taylor),
+  Fish's Clinical Psychopathology 3rd ed. Verified via `git ls-tree -r books`.
+- **Risk:** copyright/IP exposure, plus distribution exposure if any remote is
+  public.
+- **Remediation (owner approval required — do NOT rewrite history unprompted):**
+  (a) confirm every remote is private; (b) purge the PDFs from all history
+  (`git filter-repo`) + force-push, or delete + recreate the remote; (c) if any
+  text is legitimately licensed, move it to private storage (R2) behind signed
+  access.
+
+### 2. `admin_settings` RLS and credential exposure
+- **Evidence:** `src/lib/auth/master.ts:6,19` + `src/lib/auth/admin-browsers.ts:7-9`
+  store the master-password scrypt hash (`master_password`) and support-key
+  hashes (`support_keys`) in `admin_settings`, relying on "RLS with no policies"
+  (default-deny). Not verifiable from code alone.
+- **Risk:** if RLS is NOT enabled on `admin_settings`, an anon client could read
+  the hashes (offline-crackable with the per-key salt).
+- **Remediation (owner-action):** in Supabase confirm `admin_settings` has RLS
+  enabled with NO SELECT/INSERT/UPDATE/DELETE policies (service-role only). If
+  it is exposed, rotate the master password and all support keys immediately.
+
+### 3. Public accessibility of TTS cached files
+- **Evidence:** `src/lib/voice/synthesize.ts:52-64` serves the TTS voice cache
+  via a public R2 URL (`https://<bucket>.r2.dev` or `R2_PUBLIC_URL`).
+- **Risk:** course audio (paid content) is fetchable without auth if the voice
+  bucket has a public `.r2.dev` domain.
+- **Remediation (owner-action to confirm, then code fix):** confirm the voice R2
+  bucket has no public domain; if it does, disable it and switch the cache-hit
+  path to a signed URL (the media layer already mints signed stream tokens).
