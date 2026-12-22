@@ -64,7 +64,7 @@ interface PassageRow {
 async function main() {
   const client = new Client({
     host: `db.${REF}.supabase.co`, port: 5432, user: "postgres", password: DB_PASS,
-    database: "postgres", ssl: { rejectUnauthorized: false, servername: `db.${REF}.supabase.co` },
+    database: "postgres", ssl: { rejectUnauthorized: true, servername: `db.${REF}.supabase.co` },
     connectionTimeoutMillis: 15000,
   });
   await client.connect();

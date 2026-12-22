@@ -31,12 +31,13 @@ jobs:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
           set -euo pipefail
-          # Until the owner adds the two secrets, skip quietly (a notice, not a
-          # failed run every 10 minutes). docs/OWNER_SCHEDULED_JOBS.md has the steps.
+          # Missing credentials must fail, not look green: a silent no-op every
+          # 10 minutes would keep /app serving a stale APK without any signal.
+          # docs/OWNER_SCHEDULED_JOBS.md has the steps to set them.
           for n in APP_URL CRON_SECRET; do
             if [ -z "${!n:-}" ]; then
-              echo "::notice::GitHub secret $n is not set yet, so the app download is not synced. See docs/OWNER_SCHEDULED_JOBS.md."
-              exit 0
+              echo "::error::GitHub secret $n is not set, so the app download is not synced. See docs/OWNER_SCHEDULED_JOBS.md."
+              exit 1
             fi
           done
           # -f: an error answer (401, 500 …) fails this run instead of being hidden.

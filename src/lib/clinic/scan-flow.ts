@@ -84,6 +84,8 @@ export function choicesFor(att: Marks): { state: ClinicScanIdentify["state"]; in
 
 /** Is this session one the student may mark at all? Throws the reason when not. */
 function checkSession(s: ClinicSession, memberOf: readonly string[], testCohortId: string | null | undefined, now: number, open: boolean, tracking: SessionTracking): void {
+  // OPD attendance is marked by the admin, never scanned.
+  if (s.kind === "opd_morning" || s.kind === "opd_evening") throw refuse("forbidden", "opd_manual", "Your OPD attendance is marked by your administrator. You do not scan for OPD.");
   // The test student only ever marks in its own test cohort; a real student is never a member of one.
   const mine = s.cohortIds.some((c) => memberOf.includes(c)) && (testCohortId === undefined || (testCohortId !== null && s.cohortIds.includes(testCohortId)));
   if (!mine) throw refuse("forbidden", "wrong_cohort", "This code is for another group's session. Check you are in the right room, then scan the code there.");

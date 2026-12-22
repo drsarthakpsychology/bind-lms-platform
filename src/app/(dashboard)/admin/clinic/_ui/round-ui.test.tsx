@@ -411,8 +411,48 @@ describe("OPD schedule screens", () => {
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Approve" }));
     });
-    expect(decide).toHaveBeenCalledWith("r1", { decision: "approve", apply: { toDate: "2027-01-07" } });
+    expect(decide).toHaveBeenCalledWith("r1", { decision: "approve", apply: { toDate: "2027-01-07", toBatch: "morning" } });
     expect(screen.getByRole("button", { name: "Not approve" })).toBeTruthy();
+  });
+
+  it("change requests: two free slots on one date keep the picked time of day", async () => {
+    const decide = vi.fn(async () => ({ ok: true as const, data: {} }));
+    const data = {
+      v: 1,
+      ready: true,
+      requests: [
+        {
+          id: "r5",
+          weekday: 0,
+          reason: "Exam",
+          status: "pending",
+          decisionNote: null,
+          createdAt: "2026-12-20T00:00:00Z",
+          decidedAt: null,
+          userId: "u1",
+          name: "Asha",
+          roll: null,
+          batch: "morning",
+          teamName: "Cortex",
+          warning: null,
+          kind: "date",
+          fromDate: "2027-01-05",
+          toBatch: null,
+          replacements: [
+            { date: "2027-01-07", batch: "morning", teamKey: "k1", teamName: "Cortex", freeSeats: 1, ticked: true },
+            { date: "2027-01-07", batch: "evening", teamKey: "k2", teamName: "Pons", freeSeats: 1, ticked: false },
+          ],
+        },
+      ],
+    } as unknown as ClinicDayRequestQueue;
+    render(<DayRequestQueue data={data} decide={decide} canWrite label="Change requests" />);
+    // The evening slot is the second radio; the first (morning) is preselected.
+    const radios = screen.getAllByRole("radio");
+    fireEvent.click(radios[1]!);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    });
+    expect(decide).toHaveBeenCalledWith("r5", { decision: "approve", apply: { toDate: "2027-01-07", toBatch: "evening" } });
   });
 
   const decidedRow = (o: Record<string, unknown>) =>
@@ -450,7 +490,7 @@ describe("OPD schedule screens", () => {
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Change it" }));
     });
-    expect(decide).toHaveBeenCalledWith("r3", { decision: "approve", note: "OK after all", change: true, apply: { toDate: "2027-01-07" } });
+    expect(decide).toHaveBeenCalledWith("r3", { decision: "approve", note: "OK after all", change: true, apply: { toDate: "2027-01-07", toBatch: "morning" } });
   });
 
   it("weekday requests: a decided one can be changed too", async () => {

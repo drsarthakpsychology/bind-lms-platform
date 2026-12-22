@@ -117,7 +117,7 @@ export function OpdRoundLines({ today }: { today: ClinicToday & ClinicTodayRound
   return (
     <>
       {card ? (
-        <Link href="/opd" className="ds-press flex min-h-14 min-w-0 flex-col justify-center gap-0.5 rounded-[var(--ds-radius)] border-[1.5px] border-[var(--ds-card-line)] px-4 py-3 outline-hidden hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring">
+        <Link href="/opd?view=availability" className="ds-press flex min-h-14 min-w-0 flex-col justify-center gap-0.5 rounded-[var(--ds-radius)] border-[1.5px] border-[var(--ds-card-line)] px-4 py-3 outline-hidden hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring">
           <span className="type-body font-semibold [overflow-wrap:anywhere]">{card.title}</span>
           <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">
             {card.meta}

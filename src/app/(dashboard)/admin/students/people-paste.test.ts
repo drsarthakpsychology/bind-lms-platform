@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchNames, pasteCount, splitPeople } from "./people-paste";
+import { matchNames, pasteCount, pasteDuplicates, splitPeople } from "./people-paste";
 
 describe("splitPeople", () => {
   it("takes emails and names in any paste shape", () => {
@@ -13,6 +13,10 @@ describe("splitPeople", () => {
   it("counts what will be tried", () => {
     expect(pasteCount("a@b.co, Ravi Kumar")).toBe(2);
     expect(pasteCount("")).toBe(0);
+  });
+  it("finds emails pasted more than once", () => {
+    expect(pasteDuplicates("a@b.co\nA@B.co, c@d.co\nc@d.co")).toEqual(["a@b.co", "c@d.co"]);
+    expect(pasteDuplicates("a@b.co\nb@c.co")).toEqual([]);
   });
 });
 

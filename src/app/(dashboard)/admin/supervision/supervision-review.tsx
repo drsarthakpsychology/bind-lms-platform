@@ -19,7 +19,7 @@ interface Entry {
 /**
  * Admin review list: sign or reject a requested supervision entry.
  */
-export function SupervisionReview({ entries, v2 = false }: { entries: Entry[]; v2?: boolean }) {
+export function SupervisionReview({ entries, v2 = false, canWrite = true }: { entries: Entry[]; v2?: boolean; /** False for a View Admin: sign and reject are hidden. */ canWrite?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -71,7 +71,7 @@ export function SupervisionReview({ entries, v2 = false }: { entries: Entry[]; v
               </div>
               {decided.patches.get(e.id) ? (
                 <p role="status" className="shrink-0 type-small font-semibold">{decided.patches.get(e.id) === "signed" ? "Signed" : "Rejected"}</p>
-              ) : (
+              ) : canWrite ? (
               <div className="flex shrink-0 gap-2">
                 <button type="button" disabled={busy !== null} onClick={() => void decide(e.id, "signed")} className={`${b} border-foreground bg-foreground text-background hover:opacity-90`}>
                   <Check className="size-4" aria-hidden /> Sign
@@ -80,6 +80,8 @@ export function SupervisionReview({ entries, v2 = false }: { entries: Entry[]; v
                   <X className="size-4" aria-hidden /> Reject
                 </button>
               </div>
+              ) : (
+                <p className="shrink-0 type-small text-muted-foreground">Awaiting sign-off</p>
               )}
             </li>
           ))}
@@ -113,7 +115,7 @@ export function SupervisionReview({ entries, v2 = false }: { entries: Entry[]; v
             </div>
             {decided.patches.get(e.id) ? (
               <p role="status" className="shrink-0 text-caption font-semibold">{decided.patches.get(e.id) === "signed" ? "Signed" : "Rejected"}</p>
-            ) : (
+            ) : canWrite ? (
             <div className="flex shrink-0 gap-2">
               <button
                 type="button"
@@ -134,6 +136,8 @@ export function SupervisionReview({ entries, v2 = false }: { entries: Entry[]; v
                 Reject
               </button>
             </div>
+            ) : (
+              <p className="shrink-0 text-caption text-muted-foreground">Awaiting sign-off</p>
             )}
           </div>
         </div>

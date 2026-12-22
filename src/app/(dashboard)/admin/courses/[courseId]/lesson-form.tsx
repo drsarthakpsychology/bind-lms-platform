@@ -8,12 +8,20 @@ import { useVideoUploader } from "./upload-client";
 import { UploadProgress, lectureUploadDeps } from "./video-upload";
 import { BUILT_IN_TASK_DEFAULT, DB_STEP_LINE, setupFromDefault, type TaskDefault, type TaskSetup } from "@/lib/course/task-default";
 import { TaskBlock } from "./task-block";
+import { defaultSummary } from "./task-default-summary";
 import { ALL_COHORTS } from "@/lib/cohorts/rules";
 import { cn } from "@/lib/utils";
 
 import { Field, btn, control } from "../../_v2/kit";
 
 const initialState: CreateLessonState = { error: null, notice: null };
+
+/** The compact summary choices for the task block, before the admin customises. */
+const TASK_MODES = [
+  { value: "default", label: "Use course default task" },
+  { value: "none", label: "No task" },
+  { value: "custom", label: "Customise task" },
+] as const;
 
 export function LessonForm({
   courseId,
@@ -47,17 +55,28 @@ export function LessonForm({
   const videoPath = upload.phase === "done" ? upload.key : null;
   const fileName = upload.phase === "idle" ? null : upload.fileName;
   const [task, setTask] = useState<TaskSetup>(() => setupFromDefault(taskDefault));
+  const [taskMode, setTaskMode] = useState<"default" | "none" | "custom">("default");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [week, setWeek] = useState<number>(defaultWeek);
   const [shareWith, setShareWith] = useState<string>(initialCohort ?? "");
   const needsCohort = cohorts.length > 0;
 
+  // The task keeps its shape whichever summary option is picked, so the JSON
+  // sent to the server never changes: "default" resets to the course default,
+  // "none" just turns it off, and "custom" keeps whatever the builder holds.
+  function chooseTaskMode(m: "default" | "none" | "custom") {
+    setTaskMode(m);
+    if (m === "default") setTask(setupFromDefault(taskDefault));
+    else if (m === "none") setTask((t) => ({ ...t, on: false }));
+  }
+
   useEffect(() => {
     if (wasPending.current && !pending && !state.error) {
       formRef.current?.reset();
       resetUpload();
       setTask(setupFromDefault(taskDefault));
+      setTaskMode("default");
       setTitle("");
       setDescription("");
       setWeek(defaultWeek);
@@ -135,7 +154,32 @@ export function LessonForm({
       {/* The whole block travels as one JSON field; the server checks it
           before anything is saved. */}
       <input type="hidden" name="task" value={JSON.stringify(task)} />
-      <TaskBlock idBase="new-task" value={task} onChange={setTask} />
+
+      <fieldset className="flex min-w-0 flex-col gap-1.5">
+        <legend className="type-small font-semibold">Task for students</legend>
+        <div className="mt-1.5 flex min-w-0 flex-wrap gap-2">
+          {TASK_MODES.map((o) => (
+            <label
+              key={o.value}
+              className={cn(
+                "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-3.5 type-small font-semibold transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring lg:min-h-9",
+                taskMode === o.value ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] bg-background hover:border-foreground/60",
+              )}
+            >
+              <input type="radio" name="taskMode" value={o.value} checked={taskMode === o.value} onChange={() => chooseTaskMode(o.value)} className="sr-only" />
+              {o.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      {taskMode === "custom" ? (
+        <TaskBlock idBase="new-task" value={task} onChange={setTask} />
+      ) : (
+        <p className="type-caption text-muted-foreground">
+          {taskMode === "none" ? "Students only watch." : defaultSummary(taskDefault)}
+        </p>
+      )}
 
       {state.notice && !pending && (
         <AddedLessonNotice key={state.lessonId ?? state.notice} courseId={courseId} state={state} />

@@ -9,8 +9,8 @@ import { monthsOf } from "./date-grid";
 
 /**
  * My whole OPD schedule once it is published (owner, 20 Dec 2026): every OPD
- * day in a small month calendar, then the same days as a list. Days already
- * done are marked. Read only.
+ * day in a small month calendar. Days already done are marked. Read only. The
+ * same days also show as the page's own visit list, so there is no list here.
  */
 
 export type ScheduleDay = { date: string; batch: "morning" | "evening"; done: boolean };
@@ -74,17 +74,6 @@ export function OpdScheduleCalendar({ days, today: given }: { days: readonly Sch
           </div>
         ))}
       </div>
-      <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
-        {sorted.map((d) => (
-          <li key={`${d.date}-${d.batch}`} className="flex min-h-11 min-w-0 items-center justify-between gap-3 py-2 type-small">
-            <span className="font-semibold">{dayShort(d.date)}</span>
-            <span className="text-muted-foreground">
-              {BATCH[d.batch]}
-              {d.done ? ", done" : d.date < today ? ", over" : ""}
-            </span>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }

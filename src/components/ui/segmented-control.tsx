@@ -22,12 +22,14 @@ export function SegmentedControl<T extends string>({
   options,
   label,
   className,
+  disabled = false,
 }: {
   value: T;
   onValueChange: (value: T) => void;
   options: readonly { value: T; label: React.ReactNode }[];
   label: string;
   className?: string;
+  disabled?: boolean;
 }) {
   const reduce = useReducedMotion();
 
@@ -35,7 +37,7 @@ export function SegmentedControl<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className={cn(segmentGroup, className)}
+      className={cn(segmentGroup, className, disabled && "pointer-events-none opacity-60")}
     >
       {options.map((option) => {
         const isActive = option.value === value;
@@ -43,6 +45,7 @@ export function SegmentedControl<T extends string>({
           <button
             key={option.value}
             type="button"
+            disabled={disabled}
             onClick={() => onValueChange(option.value)}
             aria-pressed={isActive}
             className={segmentItem(false, isActive ? "text-background hover:bg-transparent" : undefined)}

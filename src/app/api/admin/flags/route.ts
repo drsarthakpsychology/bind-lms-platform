@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireSuperAdmin } from "@/lib/auth/guards";
+import { auditQuietly } from "@/lib/auth/audit";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -16,7 +17,8 @@ const schema = z.object({
  * anything still reading the boolean keeps working. Admin-only.
  */
 export async function POST(req: Request) {
-  if (!(await requireSuperAdmin())) {
+  const actor = await requireSuperAdmin();
+  if (!actor) {
     return NextResponse.json({ error: "Not authorized." }, { status: 401 });
   }
   const body = await req.json().catch(() => null);
@@ -33,5 +35,6 @@ export async function POST(req: Request) {
     })
     .eq("key", parsed.data.key);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  await auditQuietly(admin, { action: "feature_flag.set", targetType: "feature_flag", targetId: parsed.data.key, details: { status: parsed.data.status }, actor: { id: actor.id, email: actor.email ?? null } });
   return NextResponse.json({ ok: true });
 }

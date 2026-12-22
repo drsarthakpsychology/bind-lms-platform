@@ -19,7 +19,10 @@ import type {
 } from "@/lib/app-api/contract";
 import { tableMissing } from "@/lib/app-api/devices";
 import { ApiFail } from "@/lib/app-api/respond";
-import { notifyClinic } from "@/lib/notify/clinic";
+import { notifyClinic, notifyClinicResult } from "@/lib/notify/clinic";
+import { sendNotifications } from "@/lib/notify/send";
+import { textToHtml } from "@/lib/email/rich-html";
+import { appUrl } from "@/lib/app-url";
 import { assertSandbox, chunk, cohortStudents, loadBundle, loadSettings, must, namesOf, requireCohort, studentCohort, todayOf, type Bundle, type Db, type Person } from "./data";
 import { opdDays, seatsOn } from "./opd";
 import { TEAM_RULE, buildTeams, changedUsers, diffPlan, leadsNeeded, nextTeamNames, planTeams, suggestedLeads, type PlanDiff, type RotResult, type RotTeam } from "./team-plan";
@@ -409,6 +412,47 @@ export async function editTeam(db: Db, body: ClinicTeamEditBody, actor: string, 
     sync = await syncSchedule(db, cohortId, actor, now, { onlyUsers: [body.userId], placeNew: false });
   }
   return { view: await teamsView(db, cohortId, now), sync };
+}
+
+/* ------------------------------------------------------------ message */
+
+/** The most the admin may write in one team message. */
+export const MAX_TEAM_MESSAGE = 1000;
+export const MAX_TEAM_SUBJECT = 140;
+
+/** Web-only: the admin writes one message to every member of a team. */
+export type TeamMessageBody = { cohortId: string; teamId: string; subject?: string; text: string };
+/** How the send went: `notified` bells written, `failed` lost to a write error, `total` the team's size. */
+export type TeamMessageResult = { notified: number; failed: number; total: number };
+
+/**
+ * One message to every student of one team, through the same clinic notice
+ * path as the automatic OPD notices (bell + push; see notifyClinicResult).
+ * A message never changes the schedule, so it also works in round mode.
+ * Answers how many members were reached so the admin can be told when some
+ * were not.
+ */
+export async function messageTeam(db: Db, body: TeamMessageBody, actor: string): Promise<TeamMessageResult> {
+  const cohortId = await requireCohort(db, body.cohortId);
+  await assertSandbox([cohortId]);
+  const text = (body.text ?? "").trim().replace(/\s+/g, " ");
+  if (!text) throw new ApiFail("bad_request", "Write the message first.", { fields: ["text"] });
+  if (text.length > MAX_TEAM_MESSAGE) throw new ApiFail("bad_request", `Keep the message to ${MAX_TEAM_MESSAGE} characters.`, { fields: ["text"] });
+  const subject = (body.subject ?? "").trim().replace(/\s+/g, " ");
+  if (subject.length > MAX_TEAM_SUBJECT) throw new ApiFail("bad_request", `Keep the subject to ${MAX_TEAM_SUBJECT} characters.`, { fields: ["subject"] });
+  const loaded = ready(await loadTeams(db, cohortId));
+  const team = loaded.teams.find((t) => t.id === body.teamId);
+  if (!team) throw new ApiFail("not_found", "That team was not found.");
+  const members = must(await db.from("clinic_team_members").select("user_id").eq("cohort_id", cohortId).eq("team_id", team.id), [] as { user_id: string }[]);
+  if (!members.length) throw new ApiFail("conflict", "This team has no students to message.");
+  const title = subject || `Your OPD team: ${team.name}`;
+  // In-app bell + phone push + email in one send, so a team message reaches
+  // every member in the app and in their inbox (notifyClinicResult alone would
+  // skip the email).
+  const html = `${textToHtml(text)}<p><a href="${appUrl()}/opd">Open your schedule</a></p>`;
+  const result = await sendNotifications({ userIds: members.map((m) => m.user_id), title, html, type: "message", sentBy: actor, alsoEmail: true });
+  const failed = Math.max(0, members.length - result.created) + result.emailFailed;
+  return { notified: result.created, failed, total: members.length };
 }
 
 /**

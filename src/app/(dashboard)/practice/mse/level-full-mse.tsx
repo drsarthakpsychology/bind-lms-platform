@@ -95,6 +95,7 @@ export function FullMseLevel({
   async function persist() {
     const completedAt = new Date();
     noteAnswer("mse-trainer", stimulus.id, !!summary && summary.max > 0 && summary.score / summary.max >= 0.6);
+    const fieldEntries: Array<[string, string[]]> = MSE_DOMAIN_ORDER.map((d) => [d, fields[d] ?? []]);
     const payload = buildMseAttemptPayload(
       stimulus,
       "4",
@@ -103,6 +104,8 @@ export function FullMseLevel({
         score: summary && summary.max > 0 ? Math.round((summary.score / summary.max) * 100) / 100 : 0,
         // The domains the student actually addressed on this case.
         labels: [...MSE_DOMAIN_ORDER].filter((d) => (fields[d] ?? []).length > 0) as string[],
+        // The per-domain terms, so the server re-scores them (never trusts the browser score).
+        fields: Object.fromEntries(fieldEntries),
       },
       startedAt,
       completedAt,

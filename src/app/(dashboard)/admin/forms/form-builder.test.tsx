@@ -24,11 +24,12 @@ describe("FormBuilder", () => {
         responses={259}
       />,
     );
-    fireEvent.change(screen.getAllByLabelText("Question")[0], { target: { value: "Your name" } });
+    fireEvent.click(screen.getByRole("button", { name: /Full Name/ }));
+    fireEvent.change(screen.getByLabelText("Question"), { target: { value: "Your name" } });
     fireEvent.click(screen.getByRole("button", { name: "Move question 2 up" }));
     fireEvent.click(screen.getByRole("button", { name: /Add question/ }));
-    fireEvent.change(screen.getAllByLabelText("Question")[2], { target: { value: "Course Department" } });
-    fireEvent.change(screen.getAllByLabelText("Answer type")[2], { target: { value: "dropdown" } });
+    fireEvent.change(screen.getByLabelText("Question"), { target: { value: "Course Department" } });
+    fireEvent.change(screen.getByLabelText("Answer type"), { target: { value: "dropdown" } });
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await waitFor(() => expect(updateForm).toHaveBeenCalled());
     const fields = updateForm.mock.calls[0][1].fields;
@@ -42,5 +43,26 @@ describe("FormBuilder", () => {
     fireEvent.click(screen.getByRole("tab", { name: /Preview/ }));
     expect(screen.getByRole("heading", { name: "Hello" })).toBeInTheDocument();
     expect(screen.getByLabelText(/Email/)).toHaveAttribute("type", "email");
+  });
+
+  it("starts collapsed with a summary, and expands one question to edit", () => {
+    render(<FormBuilder initial={{ title: "T", description: "", isActive: true, fields: [{ key: "a", type: "email", label: "Email", required: false }] }} reservedKeys={[]} responses={0} />);
+    const toggle = () => screen.getByRole("button", { name: /Email/ });
+    expect(toggle()).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByLabelText("Question")).toBeNull();
+    expect(screen.getByText("Optional")).toBeInTheDocument();
+    fireEvent.click(toggle());
+    expect(toggle()).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByLabelText("Question")).toHaveValue("Email");
+    fireEvent.click(toggle());
+    expect(toggle()).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByLabelText("Question")).toBeNull();
+  });
+
+  it("adding a question opens it for editing", () => {
+    render(<FormBuilder initial={{ title: "T", description: "", isActive: true, fields: [{ key: "a", type: "text", label: "Name", required: true }] }} reservedKeys={[]} responses={0} />);
+    fireEvent.click(screen.getByRole("button", { name: /Add question/ }));
+    expect(screen.getByLabelText("Question")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Untitled question/ })).toHaveAttribute("aria-expanded", "true");
   });
 });

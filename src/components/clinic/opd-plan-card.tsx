@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ProgressLine } from "@/components/ds/parts";
+import { primaryButton, ProgressLine } from "@/components/ds/parts";
 import type { ClinicMyOpdPlan, ClinicOpdPlanStatus, ClinicTodayOpdPlanFields } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
 import { dayLong, dayShort, timeRange } from "./format";
@@ -21,6 +21,13 @@ const BATCH: Record<"morning" | "evening", string> = { morning: "morning", eveni
 export function dayLine(d: { date: string; batch: "morning" | "evening"; start?: string; end?: string }, long = false): string {
   const t = d.start ? timeRange(d.start, d.end) : "";
   return `${long ? dayLong(d.date) : dayShort(d.date)}, ${BATCH[d.batch]}${t ? `, ${t}` : ""}`;
+}
+
+/** "Riya", "Riya and Aman", "Riya, Aman and Priya", "Riya, Aman, Priya and 2 more". */
+export function namesLine(names: readonly string[], max = 3): string {
+  const shown = names.slice(0, max);
+  if (names.length > max) return `${shown.join(", ")} and ${names.length - max} more`;
+  return shown.length <= 2 ? shown.join(" and ") : `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}`;
 }
 
 /** The one line for a status with nothing planned yet (null when days are planned). */
@@ -57,8 +64,12 @@ export function papersLine(p: { due: number; overdue: number; changes: number })
   return { text: `Case papers to upload: ${owe + p.changes}${bits.length ? ` (${bits.join(", ")})` : ""}.`, late: p.overdue > 0 };
 }
 
-/** `cases`: show the cases line (left out where the page already shows the count). */
-export function OpdPlanCard({ plan, onFillIn, cases = true }: { plan: ClinicMyOpdPlan; onFillIn?: string; cases?: boolean }) {
+/**
+ * `cases`: show the cases line (left out where the page already shows the count).
+ * `upcoming`: list every planned day (left out where the page's own visit list shows them).
+ * `action`: the one primary action under the summary (papers owed, fill in, and so on).
+ */
+export function OpdPlanCard({ plan, onFillIn, cases = true, upcoming = true, action }: { plan: ClinicMyOpdPlan; onFillIn?: string; cases?: boolean; upcoming?: boolean; action?: { href: string; label: string } }) {
   const next = plan.upcoming[0] ?? null;
   const status = statusLine(plan.status, { startDate: plan.startDate, required: plan.cases.required });
   const papers = papersLine(plan.papers);
@@ -110,14 +121,14 @@ export function OpdPlanCard({ plan, onFillIn, cases = true }: { plan: ClinicMyOp
         {papers ? <p className={cn("type-small font-semibold", papers.late && "text-status-alert-fg")}>{papers.text}</p> : null}
       </div>
 
-      {plan.upcoming.length > 1 ? (
+      {upcoming && plan.upcoming.length > 1 ? (
         <div className="flex min-w-0 flex-col gap-1">
           <h3 className="type-small font-semibold">Upcoming days</h3>
           <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
             {plan.upcoming.map((d) => (
               <li key={d.assignmentId} className="flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-x-3 py-2 type-small">
                 <span>{dayLine(d)}</span>
-                {d.teamMates ? <span className="text-muted-foreground">{d.teamMates === 1 ? "1 from your team" : `${d.teamMates} from your team`}</span> : null}
+                {d.teamMateNames && d.teamMateNames.length ? <span className="text-muted-foreground">With {namesLine(d.teamMateNames)}</span> : d.teamMates ? <span className="text-muted-foreground">{d.teamMates === 1 ? "1 from your team" : `${d.teamMates} from your team`}</span> : null}
               </li>
             ))}
           </ul>
@@ -135,6 +146,12 @@ export function OpdPlanCard({ plan, onFillIn, cases = true }: { plan: ClinicMyOp
             ))}
           </ul>
         </div>
+      ) : null}
+
+      {action ? (
+        <Link href={action.href} className={cn(primaryButton, "sm:self-start")}>
+          {action.label}
+        </Link>
       ) : null}
     </section>
   );

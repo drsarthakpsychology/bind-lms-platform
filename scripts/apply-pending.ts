@@ -48,7 +48,7 @@ async function main() {
     user: "postgres",
     password: DB_PASS,
     database: "postgres",
-    ssl: { rejectUnauthorized: false, servername: `db.${REF}.supabase.co` },
+    ssl: { rejectUnauthorized: true, servername: `db.${REF}.supabase.co` },
     connectionTimeoutMillis: 15000,
   });
 
@@ -65,9 +65,13 @@ async function main() {
   for (const file of names) {
     if (!existsSync(join(DIR, file))) {
       console.error(`  ✗ ${file} — not found in ${DIR}`);
+      process.exitCode = 1;
       continue;
     }
-    const { rows } = await client.query("select 1 from _migrations_applied where name = $1", [file]);
+    // Ledger key is namespaced by directory so a file here never collides with
+    // a same-named file in supabase/migrations_pending.
+    const key = `src/${file}`;
+    const { rows } = await client.query("select 1 from _migrations_applied where name = $1", [key]);
     if (rows.length) {
       console.log(`  ⏭  ${file} — already applied`);
       continue;
@@ -76,11 +80,12 @@ async function main() {
     console.log(`  ▶  ${file} …`);
     try {
       await client.query(sql);
-      await client.query("insert into _migrations_applied (name) values ($1)", [file]);
+      await client.query("insert into _migrations_applied (name) values ($1)", [key]);
       console.log(`     ✅ applied`);
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       console.error(`     ❌ ${msg.slice(0, 300)}`);
+      process.exitCode = 1;
     }
   }
 

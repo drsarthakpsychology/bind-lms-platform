@@ -10,7 +10,7 @@ import type { FindChip } from "@/lib/admin/find";
 import { StudentLink } from "@/components/admin/student-link";
 import type { Res } from "@/components/clinic/result";
 import type { ClinicOpdAdminAwayRangePatch, ClinicOpdAdminAwayRangeResult } from "@/lib/app-api/contract";
-import type { ClinicLeaveBulkBody, ClinicLeaveBulkResult, ClinicLeaveDecisionBody, ClinicLeaveQueue, ClinicLeaveQueueDaysOff, ClinicLeaveQueueDaysOffFields } from "@/lib/clinic/types";
+import type { ClinicLeaveBulkBody, ClinicLeaveBulkResult, ClinicLeaveDecisionBody, ClinicLeaveQueue, ClinicLeaveQueueDaysOff, ClinicLeaveQueueDaysOffFields, ClinicLeaveRequest } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { SaveError, SavedMark, useSaveState } from "@/components/ds/save";
 import { Empty, Rows, RowItem, Status, Tag, btn, control, link } from "../../_v2/kit";
@@ -261,13 +261,18 @@ function RequestItem({
     if (change && next === was) return;
     startTransition(async () => {
       show(next);
-      const ok = await save.run(() => decide(r.id, { decision, note: note.trim() || undefined, ...(change ? { change: true } : {}) }));
+      let notTold = false;
+      const ok = await save.run(async () => {
+        const res = (await decide(r.id, { decision, note: note.trim() || undefined, ...(change ? { change: true } : {}) })) as Res<ClinicLeaveRequest>;
+        notTold = res.ok && res.data != null && res.data.notifyFailed === true;
+        return res;
+      });
       if (ok) {
         startTransition(() => setSaved(next));
         setChanging(false);
         setNote("");
         // A first decision can be taken back for a while (the student was told; Undo tells them it waits again).
-        if (!change && onUndo) toast.success(`${next === "approved" ? "Approved" : "Not approved"}: ${r.name ?? "the student"}.`, { duration: 10_000, action: { label: "Undo", onClick: () => void onUndo() } });
+        if (!change && onUndo) toast.success(`${next === "approved" ? "Approved" : "Not approved"}: ${r.name ?? "the student"}.${notTold ? " Saved, but the student was not told." : ""}`, { duration: 10_000, action: { label: "Undo", onClick: () => void onUndo() } });
         router.refresh();
       }
     });

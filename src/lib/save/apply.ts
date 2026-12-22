@@ -84,13 +84,15 @@ export async function applySaves(profile: { id: string; role: string }, items: r
         }
         case "practice": {
           // Graded and stored on the server; staff previews are graded, not stored.
+          // The save's id is the idempotency key, so a retry after a partial
+          // success stores once instead of double-counting.
           const p = parsed.data as z.infer<typeof payloads.practice>;
           if (!bankItem(p.item)) {
             results.push({ id: item.id, status: "drop" });
             break;
           }
-          await answerPractice(p);
-          results.push({ id: item.id, status: "ok" });
+          const r = await answerPractice(p, item.id);
+          results.push({ id: item.id, status: r.saved ? "ok" : r.retry ? "retry" : "drop" });
           break;
         }
         case "events": {

@@ -17,7 +17,7 @@ import { resultView, type MockResultView } from "@/lib/prep/results";
 import { sampleMock, type Paper } from "@/lib/prep/sampling";
 import { cleanChoice, scoreMock } from "@/lib/prep/scoring";
 import { selfScore } from "@/lib/prep/interview";
-import { finishAttempt, liveMockHolds, loadAttempt, loadProfile, loadSeenRows, recordPrep, saveInterview, standingFor, startAttempt, type InterviewItem } from "@/lib/prep/server";
+import { completeInterview, finishAttempt, liveMockHolds, loadAttempt, loadProfile, loadSeenRows, loadUnfinishedMock, recordPrep, saveInterview, saveInterviewProgress, saveMockProgress as persistMockProgress, standingFor, startAttempt, type InterviewItem } from "@/lib/prep/server";
 import { loadAnswers, saveAnswer, saveAnswers, setSaved } from "@/lib/prep/answers";
 import { prepHistory } from "@/lib/prep/history";
 import { MOCK_GRACE_MS } from "@/lib/prep/grace";
@@ -122,7 +122,7 @@ export async function toggleSaved(input: { id: string; saved: boolean }): Promis
 
 /* ------------------------------------------------------------ mocks */
 
-export type MockPaperView = { attemptId: string | null; specId: string; deadline: number; serverNow: number; sections: { title: string; wanted: number; questions: PrepQView[] }[] };
+export type MockPaperView = { attemptId: string | null; specId: string; deadline: number; serverNow: number; sections: { title: string; wanted: number; questions: PrepQView[] }[]; answers?: Record<string, number | null>; marked?: string[] };
 
 /** Start a timed mock: sample a fresh paper on the server and start the clock. */
 export async function startMock(specId: string): Promise<MockPaperView | { error: string }> {
@@ -211,6 +211,47 @@ export async function submitMock(input: z.input<typeof submitSchema>): Promise<M
   return resultView(spec, score, standing, { saved, late, marked });
 }
 
+const mockProgressSchema = z.object({
+  attemptId: z.string().min(1).max(40).nullable(),
+  answers: z.record(z.string(), choice),
+  marked: z.array(id).max(400),
+});
+
+/** Autosave an in-progress mock's answers and marks. Idempotent per attempt: retries store the same thing. */
+export async function saveMockProgress(input: z.input<typeof mockProgressSchema>): Promise<{ saved: boolean }> {
+  const parsed = mockProgressSchema.safeParse(input);
+  const me = await who();
+  if (!parsed.success || !me?.learner || !parsed.data.attemptId) return { saved: false };
+  return { saved: await persistMockProgress(me.id, parsed.data.attemptId, parsed.data.answers, parsed.data.marked) };
+}
+
+/** The in-progress mock for a pattern, if any, to resume after a refresh (same paper and deadline). */
+export async function resumeMock(specId: string): Promise<MockPaperView | null> {
+  const spec = specById(specId);
+  if (!spec || !specVisible(spec)) return null;
+  const me = await who();
+  if (!me?.learner) return null;
+  const r = await loadUnfinishedMock(me.id, spec.id);
+  if (!r) return null;
+  const sections = r.paper.sections.flatMap((s) => {
+    const questions = s.ids.flatMap((x) => {
+      const q = KEY.get(x);
+      return q ? [toView(q)] : [];
+    });
+    return questions.length ? [{ title: s.title, wanted: s.wanted, questions }] : [];
+  });
+  if (!sections.length) return null;
+  return {
+    attemptId: r.id,
+    specId: spec.id,
+    deadline: Date.parse(r.deadline),
+    serverNow: Date.now(),
+    sections,
+    answers: r.answers,
+    marked: r.marked,
+  };
+}
+
 /* -------------------------------------------------------- interview */
 
 export type InterviewReveal = { modelAnswer: string; mustCover: string[]; redFlags: string[] };
@@ -283,6 +324,42 @@ export async function saveInterviewSession(input: z.input<typeof sessionSchema>)
   const saved = me.learner ? await saveInterview(me.id, goal, items, score) : false;
   revalidatePath("/prep");
   return { saved, score };
+}
+
+const questionSchema = z.object({
+  sessionId: z.string().min(8).max(80),
+  questionId: id,
+  answer: z.string().max(6000),
+  covered: z.array(z.string().max(400)).max(20),
+  flags: z.array(z.string().max(400)).max(20),
+  feedback: z.string().max(3000).nullable().optional(),
+});
+
+/** Save one question's answer into the in-progress session. Idempotent per session + question. */
+export async function saveInterviewQuestion(input: z.input<typeof questionSchema>): Promise<{ saved: boolean }> {
+  const parsed = questionSchema.safeParse(input);
+  const me = await who();
+  if (!parsed.success || !me) return { saved: false };
+  const q = INTERVIEW_KEY.get(parsed.data.questionId);
+  if (!q) return { saved: false };
+  const covered = parsed.data.covered.filter((c) => q.mustCover.includes(c));
+  const flags = parsed.data.flags.filter((f) => q.redFlags.includes(f));
+  const item: InterviewItem = { id: q.id, answer: parsed.data.answer, covered, flags, pct: selfScore(q.mustCover.length, covered.length, flags.length).pct, feedback: parsed.data.feedback ?? null };
+  const saved = me.learner ? await saveInterviewProgress(me.id, parsed.data.sessionId, item) : false;
+  return { saved };
+}
+
+const completeSchema = z.object({ sessionId: z.string().min(8).max(80) });
+
+/** Finish an in-progress session: the final score is computed once from the saved answers. */
+export async function completeInterviewSession(input: z.input<typeof completeSchema>): Promise<{ saved: boolean; score: number }> {
+  const parsed = completeSchema.safeParse(input);
+  const me = await who();
+  if (!parsed.success || !me) return { saved: false, score: 0 };
+  if (!me.learner) return { saved: false, score: 0 };
+  const res = await completeInterview(me.id, parsed.data.sessionId);
+  revalidatePath("/prep");
+  return res;
 }
 
 function hash(s: string): number {

@@ -369,10 +369,10 @@ async function teamNames(db: Db, cohortId: string): Promise<Map<string, string>>
 
 type AssignmentPlus = AssignmentRow & { team_id?: string | null; round_id?: string | null };
 
-function dayOf(b: Bundle, a: AssignmentPlus, times: ClinicBatchTimes, myTeamId: string | null, names: Map<string, string>): ClinicRoundDay {
+function dayOf(b: Bundle, a: AssignmentPlus, times: ClinicBatchTimes, myTeamId: string | null, names: Map<string, string>, mateNames: Map<string, string[]>): ClinicRoundDay {
   const s = opdSessionOf(b, a.date, a.batch);
   const withTeam = a.team_id && a.team_id !== myTeamId ? names.get(a.team_id) ?? null : null;
-  return { assignmentId: a.id, date: a.date, batch: a.batch, start: s ? s.start_time.slice(0, 5) : times[a.batch].start, end: s ? s.end_time.slice(0, 5) : times[a.batch].end, withTeam };
+  return { assignmentId: a.id, date: a.date, batch: a.batch, start: s ? s.start_time.slice(0, 5) : times[a.batch].start, end: s ? s.end_time.slice(0, 5) : times[a.batch].end, withTeam, teamMateNames: mateNames.get(`${a.date}|${a.batch}`) ?? [], extra: a.kind === "extra" ? true : undefined };
 }
 
 /** GET /clinic/opd/round: the round, my answer, and after publish my team, my days and my change request. */
@@ -409,7 +409,25 @@ export async function myRound(db: Db, userId: string, cohort: string | null | un
     const b = await loadBundle(db, c.cohortId, userId);
     const today = todayOf(now);
     const names = await teamNames(db, c.cohortId);
-    const days = (b.assignments as AssignmentPlus[]).filter((a) => a.user_id === userId && a.date >= today).sort((x, y) => x.date.localeCompare(y.date)).map((a) => dayOf(b, a, times, team?.row.id ?? null, names));
+    // Teammates' published assignments: every member sees who is with them each day; the lead also sees the full roster.
+    const mateNames = new Map<string, string[]>();
+    if (teamOut) {
+      const theirs = must(await db.from("clinic_opd_assignments").select("user_id, date, batch").eq("cohort_id", c.cohortId).eq("state", "published").gte("date", today).in("user_id", teamOut.members.map((m) => m.userId)), [] as { user_id: string; date: string; batch: ClinicBatch }[]);
+      const nameOf = new Map(teamOut.members.map((m) => [m.userId, m.name]));
+      const byUser = new Map<string, { date: string; batch: ClinicBatch }[]>();
+      for (const a of theirs) {
+        byUser.set(a.user_id, [...(byUser.get(a.user_id) ?? []), { date: a.date, batch: a.batch }]);
+        if (a.user_id !== userId) {
+          const nm = nameOf.get(a.user_id);
+          if (nm) {
+            const key = `${a.date}|${a.batch}`;
+            mateNames.set(key, [...(mateNames.get(key) ?? []), nm]);
+          }
+        }
+      }
+      if (teamOut.iAmLead) teamOut.memberDays = teamOut.members.map((m) => ({ userId: m.userId, name: m.name, days: (byUser.get(m.userId) ?? []).sort((x, y) => x.date.localeCompare(y.date)) }));
+    }
+    const days = (b.assignments as AssignmentPlus[]).filter((a) => a.user_id === userId && a.date >= today).sort((x, y) => x.date.localeCompare(y.date)).map((a) => dayOf(b, a, times, team?.row.id ?? null, names, mateNames));
     const person = pub.plan?.people.find((p) => p.userId === userId) ?? null;
     const pubPref = pub.id === cur.id ? pref : must(await db.from("clinic_opd_round_prefs").select("*").eq("round_id", pub.id).eq("user_id", userId).maybeSingle(), null as RoundPrefRow | null);
     const gotTimePref = pubPref && pubPref.time_pref !== "either" && person ? person.gotTime : null;
@@ -536,11 +554,27 @@ export async function opdRoundFields(db: Db, cohortId: string, userId: string, b
   const team = await liveTeamOf(db, cohortId, userId);
   const names = await teamNames(db, cohortId);
   const byId = new Map((b.assignments as AssignmentPlus[]).map((a) => [a.id, a]));
+  // Who else from my team is on each of my days.
+  const mateNames = new Map<string, string[]>();
+  if (team) {
+    const others = team.members.map((m) => m.user_id).filter((u) => u !== userId);
+    if (others.length) {
+      const nm = await namesOf(db, others);
+      const theirs = must(await db.from("clinic_opd_assignments").select("user_id, date, batch").eq("cohort_id", cohortId).eq("state", "published").gte("date", todayOf(now)).in("user_id", others), [] as { user_id: string; date: string; batch: ClinicBatch }[]);
+      for (const a of theirs) {
+        const name = nm.get(a.user_id)?.name;
+        if (name) {
+          const key = `${a.date}|${a.batch}`;
+          mateNames.set(key, [...(mateNames.get(key) ?? []), name]);
+        }
+      }
+    }
+  }
   return {
     round,
     visits: visits.map((v) => {
       const tid = byId.get(v.assignmentId)?.team_id ?? null;
-      return { ...v, teamName: tid ? names.get(tid) ?? null : null, guest: Boolean(tid && team && tid !== team.row.id) };
+      return { ...v, teamName: tid ? names.get(tid) ?? null : null, guest: Boolean(tid && team && tid !== team.row.id), teamMateNames: mateNames.get(`${v.date}|${v.batch}`) ?? [] };
     }),
   };
 }
@@ -1845,7 +1879,7 @@ export async function liveEdit(db: Db, id: string, edit: ClinicRoundLiveEdit, ac
     const logged = (ctx.b.assignments as AssignmentPlus[]).some((a) => a.user_id === edit.userId && a.date === edit.fromDate && ctx.logged.has(a.id));
     if (logged) throw new ApiFail("conflict", "Cases are already logged for that day, so it stays.");
     if (!makeupOptions(plan, ctx.input, edit.userId, edit.fromDate).some((o) => o.date === edit.toDate)) throw new ApiFail("bad_request", "That date has no free seat. Pick another.", { fields: ["toDate"] });
-    next = applyEdit(plan, ctx.input, { action: "visit", userId: edit.userId, fromDate: edit.fromDate, toDate: edit.toDate });
+    next = applyEdit(plan, ctx.input, { action: "visit", userId: edit.userId, fromDate: edit.fromDate, toDate: edit.toDate, ...(edit.toBatch ? { toBatch: edit.toBatch } : {}) });
     if (next === plan) throw new ApiFail("conflict", NOT_POSSIBLE.visit!);
   }
   const users = new Set(touched);

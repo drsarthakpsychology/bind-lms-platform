@@ -10,6 +10,8 @@ import { ownsCredential, selectOwnedCredentials } from "@/lib/achievements/owned
 
 export type MyCredential = {
   credential_id: string;
+  /** The achievement id the credential was issued for (badges); null for custom certificates. */
+  achievement_id?: string | null;
   type: "badge" | "certificate";
   status: "draft" | "approved" | "issued" | "revoked";
   title: string;
@@ -46,7 +48,7 @@ export async function loadMyAchievements(): Promise<{ earned: MyCredential[]; pr
   if (!me) return { earned: [], progress: [] };
   const admin = createAdminClient();
 
-  const COLS = "credential_id, type, status, issued_at, revoked_at, revoke_reason, reason, achievements(title, description, icon, tone, requirements)";
+  const COLS = "credential_id, type, status, issued_at, revoked_at, revoke_reason, reason, achievements(id, title, description, icon, tone, requirements)";
   // Their own, plus custom certificates sent to their email address. The studio
   // columns (title, kind, expiry) are read when the database has them.
   const ownCreds = async () => {
@@ -63,6 +65,7 @@ export async function loadMyAchievements(): Promise<{ earned: MyCredential[]; pr
     const a = (Array.isArray(c.achievements) ? c.achievements[0] : c.achievements) as Record<string, unknown> | null;
     return {
       credential_id: c.credential_id as string,
+      achievement_id: (a?.id as string) ?? null,
       type: c.type as MyCredential["type"],
       status: c.status as MyCredential["status"],
       title: (c.title as string | null) || ((a?.title as string) ?? ""),
@@ -77,7 +80,7 @@ export async function loadMyAchievements(): Promise<{ earned: MyCredential[]; pr
     };
   });
 
-  const earnedTitles = new Set(earned.filter((e) => e.type === "badge").map((e) => e.title));
+  const earnedIds = new Set(earned.filter((e) => e.type === "badge" && e.achievement_id).map((e) => e.achievement_id as string));
   const progress: MyProgress[] = (achievements ?? [])
     .filter((a) => a.type === "badge")
     .map((a) => {
@@ -89,8 +92,8 @@ export async function loadMyAchievements(): Promise<{ earned: MyCredential[]; pr
         description: (a.description as string) ?? null,
         icon: (a.icon as string) ?? null,
         tone: (a.tone as string) ?? "lime",
-        earned: earnedTitles.has(a.title as string),
-        status: earnedTitles.has(a.title as string) ? "earned" : "locked",
+        earned: earnedIds.has(a.id as string),
+        status: earnedIds.has(a.id as string) ? "earned" : "locked",
         progress: r.reason,
       };
     });
@@ -111,7 +114,11 @@ export async function downloadMyCertificate(credentialId: string): Promise<{ url
     .maybeSingle();
   if (error) ({ data, error } = await admin.from("credentials").select("pdf_storage_path, status, user_id").eq("credential_id", credentialId).maybeSingle());
   if (!data || !ownsCredential(data as { user_id?: unknown; recipient_email?: unknown }, me.id, me.email)) return { url: null, error: "Not found." };
-  if (data.status !== "issued" || !data.pdf_storage_path) return { url: null, error: "Certificate not yet issued." };
+  if (data.status !== "issued") return { url: null, error: "Certificate not yet issued." };
+  // Studio certificates may have been issued without a stored PDF (the PDF is
+  // redrawn from the record on demand). Point at the redraw route instead of
+  // failing with a misleading "not issued" error.
+  if (!data.pdf_storage_path) return { url: `/api/certificates/${credentialId}/pdf`, error: null };
   const url = await credentialDownloadUrl(data.pdf_storage_path as string, 60 * 15);
   return { url, error: null };
 }

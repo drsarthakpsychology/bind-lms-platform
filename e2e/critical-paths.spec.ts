@@ -12,6 +12,10 @@ const STUDENT_PASSWORD = process.env.E2E_STUDENT_PASSWORD ?? "";
 const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? "";
 const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? "";
 
+// State-changing tests must never target production. The read-only smoke tests
+// (login, lesson) may, but the admin test that creates a student may not.
+const isProd = /vibhapsychology\.com/.test(process.env.E2E_BASE_URL ?? "");
+
 test("student can log in", async ({ page }) => {
   test.skip(!STUDENT_EMAIL, "E2E_STUDENT_EMAIL not set");
   await page.goto("/login");
@@ -55,6 +59,7 @@ test("student can submit an assignment", async ({ page }) => {
 });
 
 test("admin can create a student", async ({ page }) => {
+  test.skip(isProd, "state-changing test must not run against production");
   test.skip(!ADMIN_EMAIL, "E2E_ADMIN_EMAIL not set");
   await page.goto("/login");
   await page.getByLabel("Email").fill(ADMIN_EMAIL);

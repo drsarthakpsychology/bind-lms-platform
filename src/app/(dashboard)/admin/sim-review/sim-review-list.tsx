@@ -22,8 +22,13 @@ interface ReviewRow {
   correctedOverall?: number | null;
 }
 
-export function SimReviewList({ rows, v2 = false }: { rows: ReviewRow[]; v2?: boolean }) {
-  const [open, setOpen] = React.useState<string | null>(null);
+export function SimReviewList({ rows, v2 = false, initialSessionId = null, canWrite = true }: { rows: ReviewRow[]; v2?: boolean; initialSessionId?: string | null; /** False for a View Admin: comments and corrections are read-only. */ canWrite?: boolean }) {
+  // A deep link (?session=...) opens that session without a second click.
+  const [open, setOpen] = React.useState<string | null>(() => {
+    if (!initialSessionId) return null;
+    const row = rows.find((r) => r.sessionId === initialSessionId);
+    return row ? row.id : null;
+  });
   const [comments, setComments] = React.useState<Record<string, string>>(() =>
     Object.fromEntries(rows.map((r) => [r.id, r.note ?? ""])),
   );
@@ -136,38 +141,46 @@ export function SimReviewList({ rows, v2 = false }: { rows: ReviewRow[]; v2?: bo
                       ))}
                     </dl>
 
-                    <div className="flex min-w-0 max-w-[65ch] flex-col gap-2">
-                      <label className="flex min-w-0 flex-col gap-1">
-                        <span className="type-small font-semibold">Your comment</span>
-                        <textarea
-                          value={comments[r.id] ?? ""}
-                          onChange={(e) => setComments((c) => ({ ...c, [r.id]: e.target.value }))}
-                          rows={3}
-                          placeholder="Add context, correct a score, praise a specific moment"
-                          className={cn(control, "h-auto py-2 lg:h-auto")}
-                        />
-                      </label>
-                      <div className="flex min-w-0 flex-wrap items-end gap-3">
-                        <label className="flex flex-col gap-1">
-                          <span className="type-small font-semibold">Corrected score</span>
-                          <input
-                            type="number"
-                            min={0}
-                            max={5}
-                            step={0.5}
-                            inputMode="decimal"
-                            value={corrected[r.id] ?? ""}
-                            onChange={(e) => setCorrected((c) => ({ ...c, [r.id]: e.target.value }))}
-                            placeholder="-"
-                            className={cn(control, "w-24 text-center type-num")}
+                    {canWrite ? (
+                      <div className="flex min-w-0 max-w-[65ch] flex-col gap-2">
+                        <label className="flex min-w-0 flex-col gap-1">
+                          <span className="type-small font-semibold">Your comment</span>
+                          <textarea
+                            value={comments[r.id] ?? ""}
+                            onChange={(e) => setComments((c) => ({ ...c, [r.id]: e.target.value }))}
+                            rows={3}
+                            placeholder="Add context, correct a score, praise a specific moment"
+                            className={cn(control, "h-auto py-2 lg:h-auto")}
                           />
                         </label>
-                        <button type="button" disabled={saving[r.id]} onClick={() => void saveComment(r.id, r.sessionId, r.overall)} className={btn.primary}>
-                          {saving[r.id] ? "Saving" : saved[r.id] ? "Saved" : "Save comment"}
-                        </button>
+                        <div className="flex min-w-0 flex-wrap items-end gap-3">
+                          <label className="flex flex-col gap-1">
+                            <span className="type-small font-semibold">Corrected score</span>
+                            <input
+                              type="number"
+                              min={0}
+                              max={5}
+                              step={0.5}
+                              inputMode="decimal"
+                              value={corrected[r.id] ?? ""}
+                              onChange={(e) => setCorrected((c) => ({ ...c, [r.id]: e.target.value }))}
+                              placeholder="-"
+                              className={cn(control, "w-24 text-center type-num")}
+                            />
+                          </label>
+                          <button type="button" disabled={saving[r.id]} onClick={() => void saveComment(r.id, r.sessionId, r.overall)} className={btn.primary}>
+                            {saving[r.id] ? "Saving" : saved[r.id] ? "Saved" : "Save comment"}
+                          </button>
+                        </div>
+                        <p className="type-caption text-muted-foreground">A correction also guides future scoring.</p>
                       </div>
-                      <p className="type-caption text-muted-foreground">A correction also guides future scoring.</p>
-                    </div>
+                    ) : (
+                      <div className="flex min-w-0 max-w-[65ch] flex-col gap-1">
+                        <span className="type-small font-semibold">Faculty comment</span>
+                        <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{r.note?.trim() || "No comment yet."}</p>
+                        {r.correctedOverall != null ? <p className="type-small text-muted-foreground">Corrected score: {r.correctedOverall}</p> : null}
+                      </div>
+                    )}
                   </div>
                 ) : null}
               </li>
@@ -237,40 +250,49 @@ export function SimReviewList({ rows, v2 = false }: { rows: ReviewRow[]; v2?: bo
                     <p className="text-caption font-medium text-muted-foreground">
                       Faculty comment (sits on top of the AI score)
                     </p>
-                    <textarea
-                      value={comments[r.id] ?? ""}
-                      onChange={(e) => setComments((c) => ({ ...c, [r.id]: e.target.value }))}
-                      rows={2}
-                      placeholder="Add context, correct a score, praise a specific moment…"
-                      className="mt-1 w-full resize-none rounded-md border-2 border-border bg-background px-3 py-2 text-small focus:outline-none focus:ring-2 focus:ring-ring"
-                    />
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <label className="flex items-center gap-2 text-caption text-muted-foreground">
-                        Correct overall score to:
-                        <input
-                          type="number"
-                          min={0}
-                          max={5}
-                          step={0.5}
-                          value={corrected[r.id] ?? ""}
-                          onChange={(e) => setCorrected((c) => ({ ...c, [r.id]: e.target.value }))}
-                          placeholder="-"
-                          className="w-16 rounded-md border-2 border-border bg-background px-2 py-1 text-center text-numeric text-small focus:outline-none focus:ring-2 focus:ring-ring"
+                    {canWrite ? (
+                      <>
+                        <textarea
+                          value={comments[r.id] ?? ""}
+                          onChange={(e) => setComments((c) => ({ ...c, [r.id]: e.target.value }))}
+                          rows={2}
+                          placeholder="Add context, correct a score, praise a specific moment…"
+                          className="mt-1 w-full resize-none rounded-md border-2 border-border bg-background px-3 py-2 text-small focus:outline-none focus:ring-2 focus:ring-ring"
                         />
-                      </label>
-                      <span className="text-caption text-muted-foreground">
-                        Your correction also guides future scoring.
-                      </span>
-                    </div>
-                    {error ? <p className="mt-2 text-caption font-medium text-destructive">{error}</p> : null}
-                    <button
-                      type="button"
-                      disabled={saving[r.id]}
-                      onClick={() => void saveComment(r.id, r.sessionId, r.overall)}
-                      className="mt-2 rounded-md border-2 border-border bg-primary px-3 py-1.5 text-caption font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none disabled:opacity-50"
-                    >
-                      {saving[r.id] ? "Saving…" : saved[r.id] ? "Saved" : "Save comment"}
-                    </button>
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          <label className="flex items-center gap-2 text-caption text-muted-foreground">
+                            Correct overall score to:
+                            <input
+                              type="number"
+                              min={0}
+                              max={5}
+                              step={0.5}
+                              value={corrected[r.id] ?? ""}
+                              onChange={(e) => setCorrected((c) => ({ ...c, [r.id]: e.target.value }))}
+                              placeholder="-"
+                              className="w-16 rounded-md border-2 border-border bg-background px-2 py-1 text-center text-numeric text-small focus:outline-none focus:ring-2 focus:ring-ring"
+                            />
+                          </label>
+                          <span className="text-caption text-muted-foreground">
+                            Your correction also guides future scoring.
+                          </span>
+                        </div>
+                        {error ? <p className="mt-2 text-caption font-medium text-destructive">{error}</p> : null}
+                        <button
+                          type="button"
+                          disabled={saving[r.id]}
+                          onClick={() => void saveComment(r.id, r.sessionId, r.overall)}
+                          className="mt-2 rounded-md border-2 border-border bg-primary px-3 py-1.5 text-caption font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none disabled:opacity-50"
+                        >
+                          {saving[r.id] ? "Saving…" : saved[r.id] ? "Saved" : "Save comment"}
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <p className="mt-1 text-small text-muted-foreground">{r.note?.trim() || "No comment yet."}</p>
+                        {r.correctedOverall != null ? <p className="mt-1 text-caption text-muted-foreground">Corrected score: {r.correctedOverall}</p> : null}
+                      </>
+                    )}
                   </div>
                 </div>
               </div>

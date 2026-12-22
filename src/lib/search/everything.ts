@@ -1,8 +1,8 @@
 import "server-only";
 import type { Profile } from "@/lib/auth/session";
-import { decideApiAccess, gatesNeedFlags, type ApiGate } from "@/lib/auth/api-gate";
+import { decideApiAccess, gatesNeedFlags, type ApiGate, type BlocksInput } from "@/lib/auth/api-gate";
 import { isAdminLike } from "@/lib/auth/guards";
-import { loadMyBlocks } from "@/lib/access/blocks";
+import { loadMyBlocks, type BlocksRead } from "@/lib/access/blocks";
 import { readFlags, type FlagStatus } from "@/lib/flags";
 import { MODULES } from "@/lib/study";
 import { NOTES } from "@/lib/learn/notes";
@@ -247,14 +247,14 @@ async function studentDocs(now: number): Promise<Doc[]> {
 export async function openGates(profile: Profile): Promise<Set<GateKey>> {
   const gates = Object.entries(GATE) as [keyof typeof GATE, ApiGate][];
   const [blocks, flags] = await Promise.all([
-    profile.role === "student" ? loadMyBlocks(profile.id).catch(() => [] as string[]) : Promise.resolve([] as string[]),
+    profile.role === "student" ? loadMyBlocks(profile.id).catch((): BlocksRead => ({ ready: false, reason: "unavailable" })) : Promise.resolve<BlocksRead>({ ready: true, blocked: [] }),
     gatesNeedFlags(gates.map(([, g]) => g)) ? readFlags().catch(() => ({}) as Record<string, FlagStatus>) : Promise.resolve({} as Record<string, FlagStatus>),
   ]);
   return gatesFor(profile, blocks, flags);
 }
 
 /** Pure: the open groups for a profile, its switched-off sections and the flags. */
-export function gatesFor(profile: Pick<Profile, "role" | "scope" | "status">, blocks: readonly string[], flags: Readonly<Record<string, FlagStatus | undefined>>): Set<GateKey> {
+export function gatesFor(profile: Pick<Profile, "role" | "scope" | "status">, blocks: BlocksInput, flags: Readonly<Record<string, FlagStatus | undefined>>): Set<GateKey> {
   const open = new Set<GateKey>();
   for (const [key, gate] of Object.entries(GATE) as [keyof typeof GATE, ApiGate][]) {
     if (decideApiAccess({ session: "ok", profile, gates: [gate], blocks, flags }).ok) open.add(key);

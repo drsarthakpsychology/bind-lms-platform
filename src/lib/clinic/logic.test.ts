@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { addDays, dateRange, hhmm, instant, isDate, localDate, localTime, mondayOf, weekday } from "./time";
-import { batchOfKind, expandTimetable, toSession } from "./timetable";
+import { batchOfKind, expandTimetable, timetableConflicts, toSession } from "./timetable";
 import { CODE_RE, codeFor, newSecret, parseQr, showCode, tokenFor, verifyCode, verifyToken, WINDOW_MS, windowOf } from "./qr";
 import { decideScan, isLate, isOpen, minutesPresent, myStatus, sessionTimes, summarize } from "./attendance";
 import { approvedLeaveMap, balance, checkLeaveSessions, earlyLeaveMap, leaveCost, overLimit, overLimitOnApprove, sessionsTaken, toLeaveRequest } from "./leave";
 import { quotaOf, toVisit, visitState, visitTally } from "./cases";
-import type { LeaveRow, SlotRow } from "./types";
+import type { LeaveRow, SessionRow, SlotRow } from "./types";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
 const SID = "5e5e5e5e-0000-4000-8000-000000000001";
@@ -53,6 +53,13 @@ describe("timetable expansion", () => {
     expect(batchOfKind("class")).toBeNull();
     const s = toSession({ id: SID, cohort_ids: [COHORT], slot_id: null, date: "2026-11-16", start_time: "08:00:00", end_time: "10:00:00", kind: "opd_morning", title: "OPD", place: null, online_link: null, compulsory: false, status: "scheduled", origin: "one_off", note: null, moved_from: null });
     expect(s).toMatchObject({ start: "08:00", end: "10:00", batch: "morning" });
+  });
+  it("names the sessions to be made that clash with what is already on the calendar", () => {
+    const row = (o: Partial<SessionRow> = {}): SessionRow => ({ id: "s1", cohort_ids: [COHORT], slot_id: null, date: "2026-11-16", start_time: "09:30:00", end_time: "11:00:00", kind: "class", title: "Ward round", place: null, online_link: null, compulsory: true, status: "scheduled", origin: "one_off", note: null, moved_from: null, ...o });
+    const generated = expandTimetable([slot()], "2026-11-16", "2026-11-23", []).sessions; // Mondays 16 and 23, 8 to 10 am
+    expect(timetableConflicts(generated, [row()])).toEqual([{ date: "2026-11-16", start: "08:00", end: "10:00", title: "OPD morning", withTitle: "Ward round", withStart: "09:30", withEnd: "11:00" }]);
+    // No overlap, a cancelled session, or the slot's own made session never clashes.
+    expect(timetableConflicts(generated, [row({ start_time: "13:00:00", end_time: "14:00:00" }), row({ status: "cancelled" }), row({ slot_id: "slot-1", start_time: "08:00:00", end_time: "10:00:00" })])).toEqual([]);
   });
 });
 

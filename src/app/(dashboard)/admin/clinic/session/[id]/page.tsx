@@ -30,7 +30,7 @@ export default async function SessionAttendancePage({ params, searchParams }: { 
       lead={s ? `${dayLong(s.date)}, ${timeRange(s.start, s.end)}${s.place ? `, ${s.place}` : ""}` : undefined}
       actions={
         // Once tracking is ready, Show code sits with Start tracking below.
-        s && s.status !== "cancelled" && res.ok && res.data.open && !res.data.tracking?.ready ? (
+        s && s.status !== "cancelled" && s.kind !== "opd_morning" && s.kind !== "opd_evening" && res.ok && res.data.open && !res.data.tracking?.ready ? (
           <Link href={`/admin/clinic/session/${id}/code${q}`} className={btn.primary}>
             <QrCode aria-hidden /> Show code
           </Link>

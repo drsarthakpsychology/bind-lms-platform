@@ -3,7 +3,7 @@ import { requireSession } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 import { computePracticeStates, type SurfaceState } from "@/lib/practice/practice-state";
 import { lastPracticePlace } from "@/lib/practice/resume";
-import { loadMyBlocks } from "@/lib/access/blocks";
+import { blockedList, loadMyBlocks, type BlocksRead } from "@/lib/access/blocks";
 import { blockedBy } from "@/lib/access/features";
 import { PracticeKeyboardNav } from "@/components/practice/keyboard-nav";
 import { MAIN_TOOLS, MORE_TOOLS, PracticeHubView, THINK_TOOLS, shownTools } from "@/components/practice/practice-hub";
@@ -23,9 +23,10 @@ export default async function PracticeHubPage() {
   // The signed-in profile getSession already read for this request (no extra sign-in check).
   const [flags, user] = await Promise.all([readFlags(), requireSession()]);
 
-  const [states, blocked] = user
+  const [states, blocks] = user
     ? await Promise.all([computePracticeStates(supabase, user.id), loadMyBlocks(user.id)])
-    : [{} as Record<string, SurfaceState>, [] as string[]];
+    : [{} as Record<string, SurfaceState>, { ready: true, blocked: [] } as BlocksRead];
+  const blocked = blockedList(blocks);
   const isBlocked = (href: string) => Boolean(blockedBy(href, blocked));
 
   const main = shownTools(MAIN_TOOLS, flags, states, isBlocked);

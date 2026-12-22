@@ -92,6 +92,8 @@ describe("reading the plan", () => {
       expect(line).not.toMatch(DASH);
     }
     expect(PLAN_WORDS.tentative).not.toMatch(DASH);
+    expect(PLAN_WORDS.teamMates(2)).toBe("Also in this session: 2 from your team");
+    expect(PLAN_WORDS.teamMates(2, ["Riya", "Aman"])).toBe("With Riya and Aman");
     expect(noDash("a \u2013 b")).toBe("a, b");
   });
 });
@@ -106,6 +108,10 @@ describe("the plan card", () => {
     expect(screen.getByText(PLAN.updates[0]!.text)).toBeTruthy();
     expect(screen.getByTestId("opd-plan-papers-link")).toBeTruthy();
     expect(screen.getByLabelText("Case papers, 2 to upload")).toBeTruthy();
+  });
+  it("shows teammate names when the server sends them", async () => {
+    await render(<PlanPart plan={{ ...PLAN, upcoming: [{ ...PLAN.upcoming[0]!, teamMates: 2, teamMateNames: ["Riya", "Aman"] }] }} />);
+    expect(screen.getByText("With Riya and Aman")).toBeTruthy();
   });
   it("asks for the internship details when they are missing", async () => {
     await render(<PlanPart plan={{ ...PLAN, status: "needs_details", upcoming: [] }} />);

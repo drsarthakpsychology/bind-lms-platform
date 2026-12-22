@@ -99,3 +99,33 @@ export function expandTimetable(slots: readonly SlotRow[], from: string, to: str
 export function bySchedule<T extends { date: string; start: string }>(list: T[]): T[] {
   return [...list].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
 }
+
+export type TimetableConflict = { date: string; start: string; end: string; title: string; withTitle: string; withStart: string; withEnd: string };
+
+/**
+ * The sessions about to be made that clash with a session already on the
+ * calendar (a one-off, or one made from another weekly slot) on the same day
+ * at an overlapping time. Cancelled sessions never clash, and a slot's own
+ * already-made session was left out of `generated` by expandTimetable.
+ */
+export function timetableConflicts(generated: readonly NewSession[], existing: readonly SessionRow[]): TimetableConflict[] {
+  const byDate = new Map<string, SessionRow[]>();
+  for (const e of existing) {
+    if (e.status !== "scheduled") continue;
+    const day = byDate.get(e.date);
+    if (day) day.push(e);
+    else byDate.set(e.date, [e]);
+  }
+  const out: TimetableConflict[] = [];
+  for (const g of generated) {
+    const onDay = byDate.get(g.date);
+    if (!onDay) continue;
+    for (const e of onDay) {
+      if (e.slot_id === g.slot_id) continue;
+      if (hhmm(e.start_time) < hhmm(g.end_time) && hhmm(g.start_time) < hhmm(e.end_time)) {
+        out.push({ date: g.date, start: hhmm(g.start_time), end: hhmm(g.end_time), title: g.title, withTitle: e.title, withStart: hhmm(e.start_time), withEnd: hhmm(e.end_time) });
+      }
+    }
+  }
+  return out;
+}

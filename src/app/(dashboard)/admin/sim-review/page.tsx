@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/guards";
+import { isSuperAdmin, requireAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
 import { loadHiddenIds } from "@/lib/people/hidden-ids";
 import { readFlags } from "@/lib/flags";
@@ -16,11 +16,14 @@ export const dynamic = "force-dynamic";
  * faculty" / "pending faculty review". Faculty comment sits on top of the AI
  * score (never replaces it silently).
  */
-export default async function SimReviewPage() {
+export default async function SimReviewPage({ searchParams }: { searchParams: Promise<{ session?: string }> }) {
   // Defence in depth: layouts don't re-render on every navigation, so the page
   // re-checks admin itself before reading data.
   const me = await requireAdmin();
   if (!me) redirect("/dashboard");
+  const sp = await searchParams;
+  // A deep link from the triage queue opens that exact session.
+  const initialSessionId = typeof sp.session === "string" && sp.session.trim() ? sp.session.slice(0, 200) : null;
   const admin = createAdminClient();
 
   // Sessions by test and robot accounts (AI calibration runs) never show.
@@ -92,7 +95,7 @@ export default async function SimReviewPage() {
   if (uiV2For(await readFlags(), me.role)) {
     return (
       <AdminPage title="Practice sessions" lead="Scores made by AI, always labelled. Your comment sits on top." back={{ href: "/admin/triage", label: "Needs a look" }}>
-        <SimReviewList v2 rows={rows} />
+        <SimReviewList v2 rows={rows} initialSessionId={initialSessionId} canWrite={isSuperAdmin(me)} />
       </AdminPage>
     );
   }
@@ -104,7 +107,7 @@ export default async function SimReviewPage() {
         description="AI-generated scores, always labelled. Faculty comment sits on top."
       />
       <div className="mt-6">
-        <SimReviewList rows={rows} />
+        <SimReviewList rows={rows} initialSessionId={initialSessionId} canWrite={isSuperAdmin(me)} />
       </div>
     </div>
   );

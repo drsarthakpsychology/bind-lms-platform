@@ -643,3 +643,59 @@ acceptance checkbox (persisting timestamp + version), sitemap, JSON-LD, print
 styles, and responsive tables are all verified live.
 
 - 2026-11-03 Cohorts: waiting on owner decisions (programmes, certificates, cohort-scoped roles, in-browser content editor, which reports/attendance) — see docs/transformation/COHORT_PROPOSAL.md §8-9. QUEUE.md T208+ paused at owner request during the transformation brief.
+
+## 🔒 SECURITY INVESTIGATIONS — 2026-12-22 (platform audit)
+
+These three need owner action. None were executed — they are documented with
+evidence and a remediation path.
+
+### 1. Copyrighted textbooks in git history (`books` branch)
+- **Evidence:** branches `books` AND `BOOKS` (both on `origin`) hold 6 full
+  copyrighted psychiatry texts under `BOOKS/`: Kaplan & Sadock (split
+  `0001-1600.pdf` / `1601-3768.pdf`), Stahl's Essential Psychopharmacology 5th
+  ed, Niraj Ahuja's Short Textbook of Psychiatry, Prescribing Guidelines in
+  Psychiatry (Taylor), Fish's Clinical Psychopathology 3rd ed. Verified via
+  `git ls-tree -r books`.
+- **Risk — CONFIRMED, not hypothetical:** the GitHub repo is **PUBLIC**
+  (`gh repo view --json visibility` → `"PUBLIC"`), so these files are publicly
+  downloadable at `github.com/drsarthakpsychology/bind-lms-platform/tree/books/BOOKS`.
+  Active copyright/distribution exposure.
+- **Remediation (owner approval required — do NOT rewrite history unprompted):**
+  (a) purge the PDFs from ALL history (`git filter-repo`) and force-push, or
+  delete + recreate the remote; (b) make the repo private until the purge is
+  done; (c) if any text is legitimately licensed, move it to private storage
+  (R2) behind signed access. Note: history rewrite is destructive to every
+  collaborator's clone — announce before doing it.
+
+### 2. `admin_settings` RLS and credential exposure
+- **Evidence:** `src/lib/auth/master.ts:6,19` + `src/lib/auth/admin-browsers.ts:7-9`
+  store the master-password scrypt hash (`master_password`) and support-key
+  hashes (`support_keys`) in `admin_settings`, relying on "RLS with no policies"
+  (default-deny). Not verifiable from code alone.
+- **Risk:** if RLS is NOT enabled on `admin_settings`, an anon client could read
+  the hashes (offline-crackable with the per-key salt).
+- **Remediation (owner-action):** in Supabase confirm `admin_settings` has RLS
+  enabled with NO SELECT/INSERT/UPDATE/DELETE policies (service-role only). If
+  it is exposed, rotate the master password and all support keys immediately.
+
+### 3. Public accessibility of TTS cached files
+- **Evidence:** `src/lib/voice/synthesize.ts:52-64` serves the TTS voice cache
+  via a public R2 URL (`https://<bucket>.r2.dev` or `R2_PUBLIC_URL`).
+- **Risk:** course audio (paid content) is fetchable without auth if the voice
+  bucket has a public `.r2.dev` domain.
+- **Remediation (owner-action to confirm, then code fix):** confirm the voice R2
+  bucket has no public domain; if it does, disable it and switch the cache-hit
+  path to a signed URL (the media layer already mints signed stream tokens).
+
+### 4. REL-01 — add a GitHub token so the APK sync survives a private repo (2026-12-22)
+The code now reads `GITHUB_TOKEN` (or `GH_TOKEN`) server-side in
+`src/lib/app-download/android.ts` so the website can keep syncing the APK after
+the repo goes private. Action: add a Vercel env `GITHUB_TOKEN` (read:contents,
+scoped to this repo) before making the repo private (see item 1 above).
+
+### 5. DONE — the three 2026-12-22 migrations are applied (2026-12-23)
+Applied directly against the `plms` production database and verified (tables,
+columns, 2 RPCs, and `_migrations_applied` ledger entries all present):
+- `2026_12_22_opd_extras.sql` — OPD extra/voluntary days (3 tables + 2 RPCs).
+- `2026_12_22_practice_answer_idempotency.sql` — practice answers save once on retry.
+- `2026_12_22_interview_session_resume.sql` — mock interview save-each-question + resume.

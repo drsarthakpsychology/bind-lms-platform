@@ -13,6 +13,20 @@ import { blockedBy } from "@/lib/access/features";
 import { isBlocked, isLecturesOnly, lectureOnlyAllowed } from "./scope";
 
 /**
+ * The switched-off sections as the gate sees them. A plain list means "ready,
+ * these are blocked" (tests and non-students). The typed read's `ready: false`
+ * means the read failed for a reason other than a missing table, and the gate
+ * must deny (fail closed) rather than assume nothing is switched off.
+ */
+export type BlocksInput = string[] | { ready: true; blocked: string[] } | { ready: false; reason: string };
+
+/** The block list, or null when the read failed (nothing decided). */
+function blockListOf(blocks: BlocksInput): string[] | null {
+  if (Array.isArray(blocks)) return blocks;
+  return blocks.ready ? blocks.blocked : null;
+}
+
+/**
  * One way a route may be used: the student page that serves it (`path`, used
  * for the lectures-only allow-list and the per-student access blocks) and,
  * optionally, the feature flag that must be "unlocked".
@@ -35,11 +49,13 @@ export type ApiDecision = { ok: true } | { ok: false; status: 401 | 403; reason:
 export function gateFailure(
   profile: GateProfile,
   gate: ApiGate,
-  blocks: readonly string[],
+  blocks: BlocksInput,
   flags: Readonly<Record<string, FlagStatus | undefined>>,
 ): Exclude<DenyReason, "unauthenticated" | "account_blocked"> | null {
   if (isLecturesOnly(profile) && !lectureOnlyAllowed(gate.path)) return "scope";
-  if (blockedBy(gate.path, blocks)) return "access_block";
+  const list = blockListOf(blocks);
+  if (list === null) return "access_block"; // unreadable switched-off sections: deny, don't guess
+  if (blockedBy(gate.path, list)) return "access_block";
   if (gate.flag) {
     const s = flags[gate.flag];
     if (s === "live") return "feature_locked";
@@ -60,7 +76,7 @@ export function decideApiAccess(input: {
   session: SessionStatus;
   profile: GateProfile | null;
   gates: readonly ApiGate[];
-  blocks: readonly string[];
+  blocks: BlocksInput;
   flags: Readonly<Record<string, FlagStatus | undefined>>;
 }): ApiDecision {
   const { session, profile, gates, blocks, flags } = input;

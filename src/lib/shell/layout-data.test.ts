@@ -21,6 +21,7 @@ vi.mock("@/lib/access/blocks", () => ({
     await gate;
     return ["wall"];
   },
+  blockedList: (r: unknown) => (Array.isArray(r) ? r : []),
 }));
 vi.mock("@/lib/test-mode/server", () => ({
   currentTestScope: async () => {

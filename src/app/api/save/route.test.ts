@@ -158,6 +158,6 @@ describe("POST /api/save", () => {
     ).json();
     expect(j.results.map((r: { status: string }) => r.status)).toEqual(["ok", "drop", "drop"]);
     expect(h.practice).toHaveBeenCalledTimes(1);
-    expect(h.practice).toHaveBeenCalledWith({ item: "m1", choice: 2, ms: 900 });
+    expect(h.practice).toHaveBeenCalledWith({ item: "m1", choice: 2, ms: 900 }, "a");
   });
 });

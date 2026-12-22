@@ -198,7 +198,7 @@ export async function tellDue(db: Db, marks: OnlineMarkRow[], sessionById: Reado
   let sent = 0;
   for (const list of groups.values()) {
     const first = sessionById.get(list[0]!.session_id);
-    const what = list.length === 1 && first ? `${first.title} on ${fmtDay(first.date)}` : `${list.length} classes`;
+    const what = list.length === 1 && first ? `${first.title} on ${fmtDay(first.date)}` : `${list.length} ${list.length === 1 ? "class" : "classes"}`;
     const reason = list[0]!.reason && list.every((m) => m.reason === list[0]!.reason) ? ` ${list[0]!.reason}` : "";
     try {
       sent += await notifyClinic({ userIds: [list[0]!.user_id], title: "Online attendance added", text: `${what}: you are marked present online.${reason}`, sentBy: list[0]!.granted_by });

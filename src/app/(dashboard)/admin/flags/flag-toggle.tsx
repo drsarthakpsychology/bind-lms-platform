@@ -58,6 +58,7 @@ export function FlagToggle({
   liveForCohortOne,
   description,
   v2 = false,
+  disabled = false,
 }: {
   flagKey: string;
   label: string;
@@ -68,6 +69,8 @@ export function FlagToggle({
   liveForCohortOne?: boolean;
   /** Admin v2: a plain row (text left, switch right) instead of a card. */
   v2?: boolean;
+  /** View admins see the switches but cannot change them. */
+  disabled?: boolean;
 }) {
   const [value, setValue] = React.useState<Status>(() =>
     normalizeStatus(status, enabled, liveForCohortOne),
@@ -113,6 +116,7 @@ export function FlagToggle({
   }
 
   function pick(next: Status) {
+    if (disabled) return;
     void handleChange(next);
   }
 
@@ -129,7 +133,7 @@ export function FlagToggle({
           ) : null}
         </div>
         <div className="flex w-full min-w-0 shrink-0 flex-col md:w-72">
-          <SegmentedControl<Status> value={value} onValueChange={pick} options={OPTIONS} label={`${label} status`} className="w-full [&>button]:flex-1" />
+          <SegmentedControl<Status> value={value} onValueChange={pick} options={OPTIONS} label={`${label} status`} disabled={disabled} className="w-full [&>button]:flex-1" />
         </div>
       </li>
     );
@@ -157,6 +161,7 @@ export function FlagToggle({
         onValueChange={pick}
         options={OPTIONS}
         label={`${label} status`}
+        disabled={disabled}
         className="mt-auto w-full pt-3 [&>button]:flex-1"
       />
 

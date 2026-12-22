@@ -16,7 +16,7 @@ vi.mock("@/lib/auth/api-guard", () => ({
 vi.mock("@/lib/rate-limit-fast", () => ({ rateLimitFast: () => true }));
 vi.mock("@/lib/flags", () => ({ readFlags: async () => flags }));
 const loadMyBlocks = vi.fn(async (id: string) => (void id, blocks));
-vi.mock("@/lib/access/blocks", () => ({ loadMyBlocks: (id: string) => loadMyBlocks(id) }));
+vi.mock("@/lib/access/blocks", () => ({ loadMyBlocks: (id: string) => loadMyBlocks(id), blockedList: (r: unknown) => (Array.isArray(r) ? r : []) }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: (n: string) => (n === "plms_view_mode" && viewCookie ? { value: viewCookie } : undefined) }) }));
 
 vi.mock("@/lib/study", () => ({ MODULES: [{ id: "m1", num: 1, title: "Mood disorders", sections: [{ title: "Depression basics" }] }] }));

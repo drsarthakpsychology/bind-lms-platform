@@ -36,13 +36,13 @@ export default async function RolePlayPage(props: {
     .order("created_at", { ascending: false })
     .limit(20);
 
-  // Map participant ids → emails for display.
+  // Map participant ids → names for display (never their email: peers do not see each other's email).
   const ids = [...new Set((sessions ?? []).flatMap((s) => [s.student_a, s.student_b]))];
   const { data: profiles } = await supabase
     .from("profiles")
-    .select("id, email")
+    .select("id, name")
     .in("id", ids);
-  const emailBy = new Map((profiles ?? []).map((p) => [p.id, p.email]));
+  const nameBy = new Map((profiles ?? []).map((p) => [p.id, p.name]));
 
   const openSessionId = sp.session ?? null;
 
@@ -60,7 +60,7 @@ export default async function RolePlayPage(props: {
   const mySpots = analyzeWeakSpots((myScores ?? []).map((s) => (s.rubric ?? {}) as Record<string, unknown>));
   const myTopGap = mySpots[0]?.key ?? null;
 
-  let recommendedPeer: { email: string; reason: string } | null = null;
+  let recommendedPeer: { name: string; reason: string } | null = null;
   if (myTopGap) {
     // Every OTHER student's weak spots (their top gap is my complement target).
     const { data: allScores } = await admin
@@ -88,12 +88,12 @@ export default async function RolePlayPage(props: {
     if (best) {
       const { data: peerProfile } = await admin
         .from("profiles")
-        .select("email")
+        .select("name")
         .eq("id", best.userId)
         .maybeSingle();
       if (peerProfile) {
         recommendedPeer = {
-          email: String(peerProfile.email),
+          name: String(peerProfile.name),
           reason: `Their sessions show strength where you miss most (${mySpots[0].label.toLowerCase()}): a practice pair that teaches both of you.`,
         };
       }
@@ -113,7 +113,7 @@ export default async function RolePlayPage(props: {
           <RolePlayLobby
             sessions={(sessions ?? []).map((s) => ({
               id: s.id,
-              peerEmail: emailBy.get(s.student_a === user.id ? s.student_b : s.student_a) ?? "peer",
+              peerName: nameBy.get(s.student_a === user.id ? s.student_b : s.student_a) ?? "A classmate",
               role: myRole(s as { student_a: string; role_a: string }),
               status: s.status as string,
               createdAt: s.created_at,
@@ -141,7 +141,7 @@ export default async function RolePlayPage(props: {
           <RolePlayLobby
             sessions={(sessions ?? []).map((s) => ({
               id: s.id,
-              peerEmail: emailBy.get(s.student_a === user.id ? s.student_b : s.student_a) ?? "peer",
+              peerName: nameBy.get(s.student_a === user.id ? s.student_b : s.student_a) ?? "A classmate",
               role: myRole(s as { student_a: string; role_a: string }),
               status: s.status as string,
               createdAt: s.created_at,

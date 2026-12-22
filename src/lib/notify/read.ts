@@ -20,7 +20,7 @@ export type OpenedNotification = {
 export async function openNotification(profile: Pick<Profile, "id" | "role">, id: string): Promise<OpenedNotification | null> {
   const admin = createAdminClient();
   const { data: n } = await admin.from("notifications").select("*").eq("id", id).maybeSingle();
-  if (!n || (n.user_id !== profile.id && profile.role !== "admin")) return null;
+  if (!n || (n.user_id !== profile.id && profile.role !== "admin" && profile.role !== "view_admin")) return null;
 
   const justRead = n.user_id === profile.id && !n.read_at;
   if (justRead) {

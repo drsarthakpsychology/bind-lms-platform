@@ -65,6 +65,7 @@ export function AccessManager({
 
   const cohortName = React.useMemo(() => new Map(cohorts.map((c) => [c.id, c.name])), [cohorts]);
   const featureName = React.useMemo(() => new Map(features.map((f) => [f.key, f.label])), [features]);
+  const resetName = React.useMemo(() => new Map(resets.map((r) => [r.key, r.label])), [resets]);
   const needle = q.trim().toLowerCase();
   const shown = view.filter(
     (r) =>
@@ -233,7 +234,11 @@ export function AccessManager({
             <RotateCcw className="size-4" aria-hidden /> {sure ? `Yes, reset ${picked.size}` : "Start again"}
           </button>
         </div>
-        {sure ? <p className="text-xs font-semibold">Starting again deletes their saved progress in that area. It can&apos;t be undone.</p> : null}
+        {sure ? (
+          <p className="text-xs font-semibold">
+            Starting again deletes {resetName.get(reset) ?? "their saved progress"} for {picked.size} {picked.size === 1 ? "student" : "students"}. It can&apos;t be undone.
+          </p>
+        ) : null}
       </div>
 
       {msg ? (

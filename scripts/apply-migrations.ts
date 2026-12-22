@@ -57,7 +57,10 @@ async function main() {
     password: DB_PASS,
     database: "postgres",
     ssl: {
-      rejectUnauthorized: false,
+      // Verify the server certificate (fail closed). The pooler presents a
+      // cert for the tenant hostname (servername below) signed by a public CA,
+      // so the default trust store is correct.
+      rejectUnauthorized: true,
       // Send the direct host as SNI so the pooler routes to the tenant.
       servername: host,
     },
@@ -102,7 +105,7 @@ async function main() {
     // migration name. Guard every step and name the file on any failure.
     let rows: Array<unknown>;
     try {
-      const res = await client.query("select 1 from _migrations_applied where name = $1", [file]);
+      const res = await client.query("select 1 from _migrations_applied where name = $1", [`supabase/${file}`]);
       rows = res.rows ?? [];
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
@@ -120,7 +123,7 @@ async function main() {
     console.log(`  ▶  ${file} …`);
     try {
       await client.query(sql);
-      await client.query("insert into _migrations_applied (name) values ($1)", [file]);
+      await client.query("insert into _migrations_applied (name) values ($1)", [`supabase/${file}`]);
       console.log(`     ✅ applied`);
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);

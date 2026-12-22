@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth/guards";
+import { isSuperAdmin, requireAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
@@ -46,7 +46,7 @@ export default async function AdminCardsPage() {
   if (uiV2For(await readFlags(), me.role)) {
     return (
       <AdminPage width="default" title="Study cards" lead={`The Rounds queue. ${drafts} draft${drafts === 1 ? "" : "s"} waiting for review · ${published} published. Approve and students see it.`}>
-        <CardsAdmin v2 cards={rows} />
+        <CardsAdmin v2 cards={rows} canWrite={isSuperAdmin(me)} />
       </AdminPage>
     );
   }
@@ -58,7 +58,7 @@ export default async function AdminCardsPage() {
         description={`The Rounds queue. ${drafts} draft${drafts === 1 ? "" : "s"} awaiting review · ${published} published. Approve → students see it and Rounds schedules it.`}
       />
       <div className="mt-6">
-        <CardsAdmin cards={rows} />
+        <CardsAdmin cards={rows} canWrite={isSuperAdmin(me)} />
       </div>
     </div>
   );

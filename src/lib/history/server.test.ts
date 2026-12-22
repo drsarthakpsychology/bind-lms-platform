@@ -28,7 +28,7 @@ vi.mock("@/lib/supabase/server", () => ({
   },
 }));
 
-import { isWholeBook, loadHistory, order, plannedRows, record, recordFirst, recordHistory } from "./server";
+import { isWholeBook, loadHistory, order, plannedRows, record, recordFirst, recordHistory, recordStatus } from "./server";
 import { seededRng } from "./order";
 
 beforeEach(() => {
@@ -104,5 +104,23 @@ describe("answer history server", () => {
 
   it("ignores unknown tools", async () => {
     expect(await record("u1", "nope" as never, "a", true)).toBe(false);
+  });
+
+  it("reports unavailable (not a plain failure) when the table is missing", async () => {
+    state.fail = true;
+    expect(await recordStatus("u1", "learn", "a", true)).toBe("unavailable");
+    expect(await recordStatus("u1", "learn", "a", true, new Date(), "s1")).toBe("unavailable");
+  });
+
+  it("a retried save with the same client id is stored once, not counted twice", async () => {
+    state.rows = [{ item: "a", seen_count: 3, last_correct: false, last_seen_at: "2026-11-07T10:00:00Z", next_due: null, client_id: "s1" }];
+    expect(await recordStatus("u1", "learn", "a", true, new Date("2026-11-08T10:00:00Z"), "s1")).toBe("saved");
+    expect(state.upserts).toHaveLength(0); // already stored: no re-write
+  });
+
+  it("a new save id for an item already answered still writes", async () => {
+    state.rows = [{ item: "a", seen_count: 3, last_correct: false, last_seen_at: "2026-11-07T10:00:00Z", next_due: null, client_id: "s1" }];
+    expect(await recordStatus("u1", "learn", "a", true, new Date("2026-11-08T10:00:00Z"), "s2")).toBe("saved");
+    expect(state.upserts).toHaveLength(1);
   });
 });

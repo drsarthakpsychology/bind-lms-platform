@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { getSession } from "@/lib/auth/session";
+import { isLecturesOnly } from "@/lib/auth/scope";
 import { logEvents, savePlacement } from "@/lib/learn/model/server";
 import { scorePlacement, type PlacementResult } from "@/lib/learn/model/placement";
 import { bankItem, gradeChoice } from "@/lib/learn/model/topics";
@@ -18,7 +19,7 @@ export async function submitPlacement(answers: { item: string; choice: number | 
   const parsed = schema.safeParse(answers);
   const list = parsed.success ? parsed.data : [];
   const s = await getSession();
-  const userId = s.status === "ok" && (s.profile.role === "student" || s.profile.role === "alumni") ? s.profile.id : null;
+  const userId = s.status === "ok" && (s.profile.role === "student" || s.profile.role === "alumni") && !isLecturesOnly(s.profile) ? s.profile.id : null;
   if (!userId) return { result: scorePlacement(list), saved: false };
   const result = await savePlacement(userId, list);
   await logEvents(

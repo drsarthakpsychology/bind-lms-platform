@@ -6,12 +6,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Bookmark, Clock, MessagesSquare, Sparkles, type LucideIcon } from "lucide-react";
 import { requireFeature } from "@/lib/flags";
-import { PREP_ONBOARDING_ENABLED, PREP_TITLE } from "@/lib/prep/catalog";
+import { PREP_ONBOARDING_ENABLED, PREP_TITLE, SUBJECT_GROUPS } from "@/lib/prep/catalog";
 import { loadHome } from "@/lib/prep/path";
 import { longCount } from "@/lib/prep/long-server";
 import { ListRow, PrepFrame, PrepHero, bigCount, pctText } from "./ui";
 import { prepViewer } from "./viewer";
 import { EmptyState } from "@/components/design-system/empty-state";
+import { SubjectList, type SubjectRow } from "./subject-list";
 
 export const metadata: Metadata = { title: PREP_TITLE, description: "A question bank with answers and explanations for psychology entrance and competitive exams." };
 
@@ -30,6 +31,15 @@ export default async function PrepPage() {
 
   if (await uiV2()) {
     const savedLine = home.saved || home.wrong ? (home.canSave ? `${home.saved} saved · ${home.wrong} wrong` : `${home.wrong} to look at again`) : "Questions to look at again";
+    const bySubject = new Map(core.map((s) => [s.subject, s]));
+    const groups = SUBJECT_GROUPS.map((g) => ({
+      title: g.title,
+      rows: g.subjects.flatMap((id) => {
+        const s = bySubject.get(id);
+        return s ? [{ subject: s.subject, title: s.title, meta: bigCount(s.stats.total, "questions"), side: pctText(s.stats) } as SubjectRow] : [];
+      }),
+    })).filter((g) => g.rows.length > 0);
+    const optionalRows: SubjectRow[] = optional.map((s) => ({ subject: s.subject, title: "General paper", meta: "Optional · Teaching, research and reasoning", side: pctText(s.stats) }));
     return (
       <PageFrame title={PREP_SHORT} lead={!me.learner ? "Staff preview: answers are not saved." : undefined}>
         {home.resume ? (
@@ -45,14 +55,7 @@ export default async function PrepPage() {
 
         <Section id="subjects" title="Subjects">
           {core.length || optional.length ? (
-            <RowList>
-              {core.map((s) => (
-                <Row key={s.subject} href={`/prep/${s.subject}`} title={s.title} meta={bigCount(s.stats.total, "questions")} trailing={pctText(s.stats)} />
-              ))}
-              {optional.map((s) => (
-                <Row key={s.subject} href={`/prep/${s.subject}`} title="General paper" meta="Optional · Teaching, research and reasoning" trailing={pctText(s.stats)} />
-              ))}
-            </RowList>
+            <SubjectList groups={groups} optional={optionalRows} />
           ) : (
             <p className="type-body text-muted-foreground">Questions are being added.</p>
           )}

@@ -75,6 +75,12 @@ export type OpdStudentRow = {
    * asked), null or absent not decided (as before the list).
    */
   on_list?: boolean | null;
+  /**
+   * Whether this student's extra-day cases count toward the required total
+   * (true, default: count together) or stay separate (false). Absent on older
+   * rows and before the extras step: read as true.
+   */
+  extra_cases_count?: boolean | null;
 };
 
 /** clinic_opd_student_staff: staff-only details (priority, note, cases per visit set by an admin). */
@@ -103,13 +109,16 @@ export type OpdAssignmentRow = {
   state?: "draft" | "published";
   origin: "legacy" | "round" | "engine" | "admin" | null;
   pinned: boolean | null;
+  /** 'extra' for a voluntary extra day; absent on older rows (read as 'regular'). */
+  kind?: "regular" | "extra";
+  extra_id?: string | null;
 };
 
 /** clinic_case_logs (only the fields the planner needs). */
 export type OpdCaseLogRow = { assignment_id: string; user_id: string; cases: number; absent: boolean };
 
-/** clinic_case_records (only the fields the planner needs). */
-export type OpdCaseRecordRow = { user_id: string; source: "opd" | "offline" | "admin"; completion: "completed" | "verified" | "void" };
+/** clinic_case_records (only the fields the planner needs). `assignment_id` is present for opd cases (absent for offline/admin). */
+export type OpdCaseRecordRow = { user_id: string; source: "opd" | "offline" | "admin"; completion: "completed" | "verified" | "void"; assignment_id?: string | null };
 
 /** clinic_opd_events of assignment changes (the last 7 days is enough). */
 export type OpdEventRow = {
@@ -314,12 +323,19 @@ export function buildEngineInput(b: OpdBundle, now: number): EngineInput {
   const awayBy = new Map<string, Set<string>>();
   for (const a of b.away) (awayBy.get(a.user_id) ?? awayBy.set(a.user_id, new Set()).get(a.user_id)!).add(a.date);
 
+  // Extra (voluntary) days: by default their cases count toward the required total, but a
+  // student switched to "stay separate" (extra_cases_count false) keeps them out of `done` and
+  // `visitsLogged`, so the planner builds their required total from the regular days alone.
+  const extraIds = new Set(b.assignments.filter((a) => a.kind === "extra").map((a) => a.id));
+  const separateUsers = new Set(b.profiles.filter((p) => p.extra_cases_count === false).map((p) => p.user_id));
+  const separatedCase = (r: { user_id: string; assignment_id?: string | null }) => Boolean(r.assignment_id && extraIds.has(r.assignment_id) && separateUsers.has(r.user_id));
+
   const done = new Map<string, number>();
-  for (const r of b.records) if (r.completion !== "void") done.set(r.user_id, (done.get(r.user_id) ?? 0) + 1);
+  for (const r of b.records) if (r.completion !== "void" && !separatedCase(r)) done.set(r.user_id, (done.get(r.user_id) ?? 0) + 1);
 
   const logged = new Map(b.logs.map((l) => [l.assignment_id, l]));
   const visitsLogged = new Map<string, number>();
-  for (const l of b.logs) if (!l.absent) visitsLogged.set(l.user_id, (visitsLogged.get(l.user_id) ?? 0) + 1);
+  for (const l of b.logs) if (!l.absent && !separatedCase(l)) visitsLogged.set(l.user_id, (visitsLogged.get(l.user_id) ?? 0) + 1);
 
   const weekStart = addDays(today, -((weekday(today) + 6) % 7));
   const seenDay = new Set<string>();

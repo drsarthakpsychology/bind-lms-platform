@@ -4,6 +4,7 @@ import { requireStudentApi } from "@/lib/auth/api-guard";
 import { createAdminClient } from "@/lib/supabase/server";
 import { rateLimitWrite } from "@/lib/rate-limit";
 import { clientKey, insertOnce } from "@/lib/save/once";
+import { scoreMseAttemptServer, type MseAttemptCoding } from "@/lib/practice/mse-attempt";
 
 export const runtime = "nodejs";
 
@@ -15,13 +16,18 @@ const payloadSchema = z.object({
   domain: z.string().optional(),
   started_at: z.string().datetime({ offset: true }),
   completed_at: z.string().datetime({ offset: true }),
+  // Ignored for scoring: the server re-derives score, expert and amber from
+  // the raw answers (picked / labels / observations / fields) against the
+  // stimulus's authoritative coding (kept so old clients still validate).
   score: z.number().min(0).max(1).optional(),
   tags: z.array(z.string()).optional(),
   labels: z.array(z.string()).optional(),
   observations: z.number().int().min(0).optional(),
+  word_count: z.number().int().min(0).optional(),
   picked: z.array(z.string()).optional(),
   expert: z.array(z.string()).optional(),
   amber: z.array(z.string()).optional(),
+  fields: z.record(z.string(), z.array(z.string())).optional(),
   source_session_id: z.string().uuid().optional(),
 });
 
@@ -53,21 +59,36 @@ export async function POST(req: Request) {
   // Level 5 attempts are session-based: no mse_stimulus row exists for them.
   const isSessionLevel = parsed.data.level === "5";
 
-  // Resolve a seed slug (mse-1, obs-1, mse4-*), or an already-uuid id, to
-  // the actual mse_stimuli row id.
+  // Resolve a seed slug (mse-1, obs-1, mse4-*), or an already-uuid id, to the
+  // actual mse_stimuli row. The row also carries the authored expert_coding
+  // the server scores against, so a client can never publish its own score
+  // or its own expert/amber tags.
   let stimulusId: string | null = null;
+  let coding: MseAttemptCoding | null = null;
   if (!isSessionLevel && parsed.data.stimulus_id) {
-    if (UUID_RE.test(parsed.data.stimulus_id)) {
-      stimulusId = parsed.data.stimulus_id;
-    } else {
-      const { data: stimulus } = await admin
-        .from("mse_stimuli")
-        .select("id")
-        .eq("slug", parsed.data.stimulus_id)
-        .maybeSingle();
-      stimulusId = stimulus?.id ?? parsed.data.stimulus_id; // fall back; FK will catch if invalid
-    }
+    const isUuid = UUID_RE.test(parsed.data.stimulus_id);
+    const query = admin.from("mse_stimuli").select("id, expert_coding");
+    const { data: stimulus } = isUuid
+      ? await query.eq("id", parsed.data.stimulus_id).maybeSingle()
+      : await query.eq("slug", parsed.data.stimulus_id).maybeSingle();
+    stimulusId = stimulus?.id ?? parsed.data.stimulus_id; // fall back; FK will catch if invalid
+    coding = (stimulus?.expert_coding ?? null) as MseAttemptCoding | null;
   }
+
+  // Score on the server only: the browser supplies the raw answers (picked,
+  // labels, observations, fields), never the score or the expert/amber tags.
+  const scored = scoreMseAttemptServer(
+    parsed.data.level,
+    coding,
+    {
+      observations: parsed.data.observations,
+      labels: parsed.data.labels,
+      picked: parsed.data.picked,
+      wordCount: parsed.data.word_count,
+      fields: parsed.data.fields,
+    },
+    parsed.data.score ?? null,
+  );
 
   // The per-level detail (labels, observations, picked/expert/amber) rides in
   // the tags jsonb column; level/domain/window live in their own columns.
@@ -85,10 +106,10 @@ export async function POST(req: Request) {
       labels: parsed.data.labels ?? [],
       observations: parsed.data.observations ?? null,
       picked: parsed.data.picked ?? [],
-      expert: parsed.data.expert ?? [],
-      amber: parsed.data.amber ?? [],
+      expert: scored.expert,
+      amber: scored.amber,
     },
-    score: parsed.data.score ?? null,
+    score: scored.score,
   }, clientKey(req, body));
 
   if (error) {

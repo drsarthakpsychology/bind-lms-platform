@@ -11,6 +11,7 @@ import "server-only";
  */
 import { createAdminClient } from "@/lib/supabase/server";
 import { withRetry } from "@/lib/save/retry";
+import { clientIdMissing } from "@/lib/save/once";
 import { cleanItem, isHistoryTool, nextRow, orderByHistory, seededRng, type History, type HistoryRow, type HistoryTool } from "./order";
 
 const TABLE = "answer_history";
@@ -25,6 +26,13 @@ function admin(): Admin | null {
   } catch {
     return null;
   }
+}
+
+/** Postgres "no such table" or PostgREST "not in the schema cache" (the SQL not pasted yet). */
+function tableMissing(error: { code?: string; message?: string } | null | undefined): boolean {
+  if (!error) return false;
+  const msg = error.message ?? "";
+  return error.code === "42P01" || error.code === "PGRST205" || /does not exist|schema cache|could not find/i.test(msg);
 }
 
 const ms = (v: unknown): number | null => {
@@ -91,36 +99,52 @@ export function plannedRows(had: ReadonlyMap<string, HistoryRow>, answers: reado
 }
 
 /**
- * Record answers (one row per student, tool and item; a repeat updates the
- * row). The same item twice in one call counts once, with its last answer.
- * Returns false when nothing could be stored.
+ * What an answer-history write means. "unavailable" = the table is not
+ * installed yet (drop, don't retry); "retry" = a passing failure (a timeout).
  */
-export async function recordHistory(userId: string, tool: HistoryTool, answers: readonly Answered[], now = new Date(), opts: { had?: HistoryBook } = {}): Promise<boolean> {
-  if (!userId || !isHistoryTool(tool)) return false;
-  const last = lastAnswers(answers);
-  const list = [...last.keys()];
-  if (!list.length) return false;
+export type HistoryWriteStatus = "saved" | "retry" | "unavailable";
+
+/** The read-modify-write behind `recordHistory`. Inspects the read and the upsert. */
+async function writeHistory(userId: string, tool: HistoryTool, answers: readonly Answered[], now: Date, opts: { had?: HistoryBook; clientId?: string | null } = {}): Promise<HistoryWriteStatus> {
   const db = admin();
-  if (!db) return false;
+  if (!db) return "unavailable";
+  const clientId = opts.clientId ?? null;
   try {
     // A caller that already holds this student's whole history in this tool
-    // (a complete read) passes it, which saves the read here.
+    // (a complete read) passes it, which saves the read here. Idempotency by
+    // `clientId` needs the stored save id, so it only applies on a fresh read.
     let had: ReadonlyMap<string, HistoryRow>;
-    if (opts.had && isWholeBook(opts.had)) had = opts.had.map;
-    else {
-      const { data, error } = await withRetry(() => db.from(TABLE).select("item, seen_count, last_correct, last_seen_at, next_due").eq("user_id", userId).eq("tool", tool).in("item", list));
-      if (error) {
-        console.error("recordHistory: answer_history read failed:", error.code, error.message);
-        return false;
+    const storedClientId = new Map<string, string | null>();
+    let hasClientCol = false;
+    if (opts.had && isWholeBook(opts.had)) {
+      had = opts.had.map;
+    } else {
+      const list = [...lastAnswers(answers).keys()];
+      type RowRead = { data: Record<string, unknown>[] | null; error: { code?: string; message?: string } | null };
+      const select = (cols: string) => db.from(TABLE).select(cols).eq("user_id", userId).eq("tool", tool).in("item", list);
+      const baseCols = "item, seen_count, last_correct, last_seen_at, next_due";
+      let got = (await withRetry(() => select(clientId ? `${baseCols}, client_id` : baseCols))) as unknown as RowRead;
+      if (got.error && clientId && clientIdMissing(got.error)) {
+        // The client_id column is not pasted yet: read and store as before.
+        got = (await withRetry(() => select(baseCols))) as unknown as RowRead;
+      } else if (!got.error) {
+        hasClientCol = clientId !== null;
+      }
+      if (got.error) {
+        if (tableMissing(got.error)) return "unavailable";
+        console.error("recordHistory: answer_history read failed:", got.error.code, got.error.message);
+        return "retry";
       }
       const read = new Map<string, HistoryRow>();
-      for (const r of (data ?? []) as Record<string, unknown>[]) {
+      for (const r of got.data ?? []) {
         const row = toHistoryRow(r);
-        if (row) read.set(row.item, row);
+        if (!row) continue;
+        read.set(row.item, row);
+        if (hasClientCol) storedClientId.set(row.item, (r.client_id ?? null) as string | null);
       }
       had = read;
     }
-    const rows = plannedRows(had, answers, now).map((n) => ({
+    const planned = plannedRows(had, answers, now).map((n) => ({
       user_id: userId,
       tool,
       item: n.item,
@@ -129,13 +153,37 @@ export async function recordHistory(userId: string, tool: HistoryTool, answers: 
       last_seen_at: new Date(n.at).toISOString(),
       next_due: n.due === null ? null : new Date(n.due).toISOString(),
     }));
+    // A retried save whose last applied id matches this save id is already stored.
+    const rows = hasClientCol ? planned.filter((p) => !(clientId && storedClientId.get(p.item) === clientId)).map((p) => ({ ...p, client_id: clientId })) : planned;
+    if (!rows.length) return "saved";
     const { error: upErr } = await withRetry(() => db.from(TABLE).upsert(rows, { onConflict: "user_id,tool,item" }));
-    if (upErr) console.error("recordHistory: answer_history write failed:", upErr.code, upErr.message);
-    return !upErr;
+    if (upErr) {
+      if (tableMissing(upErr)) return "unavailable";
+      console.error("recordHistory: answer_history write failed:", upErr.code, upErr.message);
+      return "retry";
+    }
+    return "saved";
   } catch (e) {
     console.error("recordHistory failed:", e instanceof Error ? e.message : e);
-    return false;
+    return "retry";
   }
+}
+
+/**
+ * Record answers (one row per student, tool and item; a repeat updates the
+ * row). The same item twice in one call counts once, with its last answer.
+ * Returns false when nothing could be stored.
+ */
+export async function recordHistory(userId: string, tool: HistoryTool, answers: readonly Answered[], now = new Date(), opts: { had?: HistoryBook } = {}): Promise<boolean> {
+  if (!userId || !isHistoryTool(tool)) return false;
+  if (![...lastAnswers(answers).keys()].length) return false;
+  return (await writeHistory(userId, tool, answers, now, opts)) === "saved";
+}
+
+/** One answer (see recordHistory), with its outcome for callers that must retry. */
+export async function recordStatus(userId: string, tool: HistoryTool, itemId: string, correct: boolean | null, now = new Date(), clientId?: string | null): Promise<HistoryWriteStatus> {
+  if (!userId || !isHistoryTool(tool) || !cleanItem(itemId)) return "unavailable";
+  return writeHistory(userId, tool, [{ item: itemId, correct }], now, { clientId });
 }
 
 /**

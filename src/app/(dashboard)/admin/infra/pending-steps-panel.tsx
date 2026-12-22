@@ -1,6 +1,7 @@
 import { Section, StatusWord } from "@/components/ds";
 import type { PendingSteps, StepState } from "@/lib/ops/pending-steps";
 import { stepsSummary } from "@/lib/ops/pending-steps-words";
+import { CopySqlButton } from "./copy-sql-button";
 
 const WORD: Record<StepState, { label: string; tone: "good" | "alert" | "quiet" }> = {
   applied: { label: "Done", tone: "good" },
@@ -11,7 +12,7 @@ const WORD: Record<StepState, { label: string; tone: "good" | "alert" | "quiet" 
 /**
  * /admin/infra, "Database updates": which pending database steps are not
  * pasted yet, read only. The check runs on the server (src/lib/ops/pending-steps.ts);
- * file names come for a Super Admin only, never SQL.
+ * the file name and the SQL to paste are shown for a Super Admin only.
  */
 export function PendingStepsPanel({ data }: { data: PendingSteps | null }) {
   return (
@@ -27,8 +28,16 @@ export function PendingStepsPanel({ data }: { data: PendingSteps | null }) {
                   <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{s.turnsOn}</span>
                   {s.note ? <span className="type-caption text-muted-foreground [overflow-wrap:anywhere]">{s.note}</span> : null}
                   {s.file ? <span className="type-caption text-muted-foreground [overflow-wrap:anywhere]">File: {s.file}</span> : null}
+                  {s.sqlPath && s.state !== "applied" ? (
+                    <span className="type-caption text-muted-foreground [overflow-wrap:anywhere]">
+                      SQL not readable here. Open {s.sqlPath} and paste its contents in the Supabase SQL editor.
+                    </span>
+                  ) : null}
                 </span>
-                <StatusWord tone={WORD[s.state].tone}>{WORD[s.state].label}</StatusWord>
+                <span className="flex shrink-0 items-center gap-3">
+                  {s.state !== "applied" && s.sql ? <CopySqlButton sql={s.sql} /> : null}
+                  <StatusWord tone={WORD[s.state].tone}>{WORD[s.state].label}</StatusWord>
+                </span>
               </li>
             ))}
           </ul>

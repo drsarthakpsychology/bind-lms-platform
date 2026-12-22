@@ -76,7 +76,9 @@ function RequestRow({ r, decide, canWrite, teams }: { r: Req; decide: Decide; ca
   const toTeams = r.kind === "batch" ? [...teams].filter((t) => t.batch === r.toBatch).sort((a, b) => a.size - b.size) : [];
   const [pending, setPending] = React.useState<"approve" | "reject" | null>(null);
   const [note, setNote] = React.useState("");
-  const [toDate, setToDate] = React.useState<string>(options[0]?.date ?? "");
+  // The full slot (date|batch): a date has a morning and an evening session, so
+  // the picker must remember which one the admin chose, not just the date.
+  const [toKey, setToKey] = React.useState<string>(options[0] ? `${options[0].date}|${options[0].batch}` : "");
   const [toTeam, setToTeam] = React.useState<string>(toTeams[0]?.id ?? "");
   const [err, setErr] = React.useState<string | null>(null);
   const [asking, setAsking] = React.useState(false);
@@ -92,7 +94,8 @@ function RequestRow({ r, decide, canWrite, teams }: { r: Req; decide: Decide; ca
     busy.current = true;
     setPending(decision);
     setErr(null);
-    const apply = decision === "approve" && r.kind === "date" ? { toDate: toDate || null } : decision === "approve" && r.kind === "batch" && toTeam ? { toTeamId: toTeam } : undefined;
+    const [toDate, toBatch] = toKey ? (toKey.split("|") as [string, string]) : ["", ""];
+    const apply = decision === "approve" && r.kind === "date" ? { toDate: toDate || null, ...(toBatch ? { toBatch: toBatch as ClinicBatch } : {}) } : decision === "approve" && r.kind === "batch" && toTeam ? { toTeamId: toTeam } : undefined;
     const x = await decide(r.id, { decision, note: note.trim() || undefined, ...(asChange ? { change: true } : {}), ...(apply ? { apply } : {}) }).catch(() => ({ ok: false as const, error: "Could not reach the server. Check your internet, then try again." }));
     busy.current = false;
     setPending(null);
@@ -127,21 +130,24 @@ function RequestRow({ r, decide, canWrite, teams }: { r: Req; decide: Decide; ca
       {picking && r.kind === "date" ? (
         <fieldset className="flex min-w-0 flex-col gap-1">
           <legend className="type-small font-semibold">Give them instead</legend>
-          {options.map((o) => (
-            <label key={`${o.date}|${o.batch}`} className="flex min-h-11 min-w-0 items-center gap-3 lg:min-h-9">
-              <input type="radio" name={`to-${r.id}`} checked={toDate === o.date} onChange={() => setToDate(o.date)} className="size-5 shrink-0 accent-[var(--link)]" />
-              <span className="type-small [overflow-wrap:anywhere]">
-                {dayShort(o.date)}, {o.batch}
-                {o.teamName ? `, ${teamWord(o.teamName)}` : ""}
-                <span className="text-muted-foreground">
-                  , {o.freeSeats} free {o.freeSeats === 1 ? "seat" : "seats"}
-                  {o.ticked ? ", a day they ticked" : ""}
+          {options.map((o) => {
+            const key = `${o.date}|${o.batch}`;
+            return (
+              <label key={key} className="flex min-h-11 min-w-0 items-center gap-3 lg:min-h-9">
+                <input type="radio" name={`to-${r.id}`} checked={toKey === key} onChange={() => setToKey(key)} className="size-5 shrink-0 accent-[var(--link)]" />
+                <span className="type-small [overflow-wrap:anywhere]">
+                  {dayShort(o.date)}, {o.batch}
+                  {o.teamName ? `, ${teamWord(o.teamName)}` : ""}
+                  <span className="text-muted-foreground">
+                    , {o.freeSeats} free {o.freeSeats === 1 ? "seat" : "seats"}
+                    {o.ticked ? ", a day they ticked" : ""}
+                  </span>
                 </span>
-              </span>
-            </label>
-          ))}
+              </label>
+            );
+          })}
           <label className="flex min-h-11 items-center gap-3 lg:min-h-9">
-            <input type="radio" name={`to-${r.id}`} checked={toDate === ""} onChange={() => setToDate("")} className="size-5 shrink-0 accent-[var(--link)]" />
+            <input type="radio" name={`to-${r.id}`} checked={toKey === ""} onChange={() => setToKey("")} className="size-5 shrink-0 accent-[var(--link)]" />
             <span className="type-small">No replacement</span>
           </label>
         </fieldset>
@@ -166,7 +172,7 @@ function RequestRow({ r, decide, canWrite, teams }: { r: Req; decide: Decide; ca
         <div className="flex min-w-0 flex-col gap-2 md:flex-row md:items-center">
           <input aria-label={`Note for ${r.name ?? "this student"}`} placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} className={cn(control, "md:w-72")} />
           <div className="flex gap-2">
-            <button type="button" disabled={pending !== null || asking} onClick={() => (r.kind === "date" && !toDate ? setAsking(true) : void go("approve"))} className={btn.ink}>
+            <button type="button" disabled={pending !== null || asking} onClick={() => (r.kind === "date" && !toKey ? setAsking(true) : void go("approve"))} className={btn.ink}>
               {pending === "approve" ? "Approving" : "Approve"}
             </button>
             <button type="button" disabled={pending !== null} onClick={() => go("reject")} className={btn.danger}>

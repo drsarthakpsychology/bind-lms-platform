@@ -101,8 +101,9 @@ async function applyChange(db: Db, row: DayRequestRow, body: ClinicDayDecisionBo
     // Today or earlier cannot change, with or without a replacement.
     if (from <= todayOf(now)) throw new ApiFail("conflict", "That date has passed, so it cannot be changed.");
     const to = body.apply?.toDate ?? null;
+    const toBatch = body.apply?.toBatch ?? null;
     if (to) {
-      await internals.liveEdit(db, cur.id, { action: "visit", userId: row.user_id, fromDate: from, toDate: to, notify: false }, actor, now);
+      await internals.liveEdit(db, cur.id, { action: "visit", userId: row.user_id, fromDate: from, toDate: to, ...(toBatch ? { toBatch } : {}), notify: false }, actor, now);
     } else {
       const ctx = await internals.ctxFor(db, cur, now);
       const a = must(await db.from("clinic_opd_assignments").select("id").eq("cohort_id", row.cohort_id).eq("user_id", row.user_id).eq("state", "published").eq("date", from), [] as { id: string }[]);
@@ -115,7 +116,7 @@ async function applyChange(db: Db, row: DayRequestRow, body: ClinicDayDecisionBo
       for (const x of a) must(await db.from("clinic_opd_assignments").delete().eq("id", x.id).eq("state", "published"), null);
       await internals.savePlan(db, cur, next, now);
     }
-    return { fromDate: from, toDate: to };
+    return { fromDate: from, toDate: to, ...(toBatch ? { toBatch } : {}) };
   }
   const want = row.to_batch!;
   const loaded = (await loadTeams(db, row.cohort_id)) ?? { teams: [], members: [] };

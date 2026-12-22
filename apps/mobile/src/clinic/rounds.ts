@@ -104,11 +104,18 @@ export function readMyRound(v: unknown): W.ClinicMyRound {
                   members: arr<Raw>(t.members).map(readPerson).filter((m) => m.userId),
                   chatLink: strOr(t.chatLink)?.startsWith("https://") ? str(t.chatLink) : null,
                   iAmLead: bool(t.iAmLead),
+                  ...(bool(t.iAmLead)
+                    ? {
+                        memberDays: arr<Raw>(t.memberDays)
+                          .map((m) => ({ userId: str(m.userId), name: strOr(m.name), days: arr<Raw>(m.days).filter((x) => DATE.test(str(x.date))).map((x) => ({ date: str(x.date), batch: batchOr(x.batch) ?? "morning" })).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)) }))
+                          .filter((m) => m.userId),
+                      }
+                    : {}),
                 }
               : null,
           days: arr<Raw>(s.days)
             .filter((x) => DATE.test(str(x.date)))
-            .map((x) => ({ assignmentId: str(x.assignmentId), date: str(x.date), batch: batchOr(x.batch) ?? "morning", start: str(x.start), end: str(x.end), withTeam: strOr(x.withTeam) }))
+            .map((x) => ({ assignmentId: str(x.assignmentId), date: str(x.date), batch: batchOr(x.batch) ?? "morning", start: str(x.start), end: str(x.end), withTeam: strOr(x.withTeam), teamMateNames: arr<unknown>(x.teamMateNames).map((n) => str(n)).filter(Boolean) }))
             .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)),
           gotTimePref: typeof s.gotTimePref === "boolean" ? s.gotTimePref : null,
           note: strOr(s.note),

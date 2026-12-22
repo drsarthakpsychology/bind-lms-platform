@@ -5,6 +5,7 @@ import type {
   ClinicAllowanceBody,
   ClinicAllowances,
   ClinicApplyResult,
+  ClinicPreviewResult,
   ClinicAttendanceRow,
   ClinicBatch,
   ClinicExtraBody,
@@ -35,7 +36,7 @@ import type {
   ClinicTrackers,
 } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
-import { notifyClinic } from "@/lib/notify/clinic";
+import { notifyClinic, notifyClinicResult } from "@/lib/notify/clinic";
 import { isOpen, markOf, myStatus, sessionTimes } from "./attendance";
 import {
   adminCohort,
@@ -69,7 +70,7 @@ import { refuseInRoundMode, teamsActive, teamsAfterBatchChange } from "./teams";
 import { markOpdDirty, refuseInEngineMode } from "./engine/guard";
 import { rangeView, readRanges, shown as shownRange } from "./engine/away-ranges";
 import { addDays, dateRange, daysBetween, hhmm, instant, isDate, localTime, mondayOf, weekday } from "./time";
-import { batchOfKind, bySchedule, expandTimetable, toSession, toSlot } from "./timetable";
+import { batchOfKind, bySchedule, expandTimetable, timetableConflicts, toSession, toSlot } from "./timetable";
 import { lastSessionOf } from "./next-session";
 import { ENDED_CODE_MESSAGE, PRESS_START_MESSAGE, scanGate, trackingOf } from "./tracking";
 import { endCounts, onTimeOf, trackingWire } from "./tracking-view";
@@ -215,6 +216,28 @@ export async function applyTimetable(db: Db, body: { cohortId: string; from: str
     must(r, null);
   }
   return { created: sessions.length, skipped };
+}
+
+/**
+ * What applying the weekly pattern for a range would make, without saving:
+ * the same expansion applyTimetable runs (so the count matches what Apply
+ * would do), plus the sessions that would clash with a session already on the
+ * calendar. Only the Super Admin applies, so the preview is Super Admin too.
+ */
+export async function previewTimetable(db: Db, body: { cohortId: string; from: string; to: string }): Promise<ClinicPreviewResult> {
+  if (body.to < body.from) throw new ApiFail("bad_request", "The end date is before the start date.", { fields: ["to"] });
+  if (daysBetween(body.from, body.to) > 120) throw new ApiFail("bad_request", "Make at most 120 days at a time.", { fields: ["to"] });
+  const cohortId = await requireCohort(db, body.cohortId);
+  const slots = must(await db.from("clinic_timetable_slots").select("*").contains("cohort_ids", [cohortId]), [] as SlotRow[]);
+  if (!slots.length) return { created: 0, skipped: 0, conflicts: [] };
+  const existing: { slot_id: string | null; date: string }[] = [];
+  for (const ids of chunk(slots.map((s) => s.id))) {
+    existing.push(...must(await db.from("clinic_sessions").select("slot_id, date").in("slot_id", ids).gte("date", body.from).lte("date", body.to), [] as { slot_id: string | null; date: string }[]));
+  }
+  const { sessions, skipped } = expandTimetable(slots, body.from, body.to, existing);
+  // Sessions already on the calendar in the range, to name any clashes.
+  const onCalendar = must(await db.from("clinic_sessions").select("*").contains("cohort_ids", [cohortId]).gte("date", body.from).lte("date", body.to), [] as SessionRow[]);
+  return { created: sessions.length, skipped, conflicts: timetableConflicts(sessions, onCalendar) };
 }
 
 /* ---------------------------------------------------------- sessions */
@@ -700,6 +723,12 @@ export async function manualMark(db: Db, sessionId: string, body: ClinicManualMa
     if (existing) must(await db.from("clinic_attendance").delete().eq("id", existing.id), null);
     return liveAttendance(db, sessionId, now);
   }
+  // OPD attendance is only for students assigned to that day and time of day (cohort membership is not enough).
+  if (row.kind === "opd_morning" || row.kind === "opd_evening") {
+    const batch = batchOfKind(row.kind);
+    const assigned = batch ? must(await db.from("clinic_opd_assignments").select("id").in("cohort_id", row.cohort_ids).eq("user_id", body.userId).eq("date", row.date).eq("batch", batch).eq("state", "published").maybeSingle(), null as { id: string } | null) : null;
+    if (!assigned) throw new ApiFail("bad_request", "That student is not assigned to this OPD session. Marking is only for assigned students.", { fields: ["userId"] });
+  }
   let at = body.at ? Date.parse(body.at) : body.direction === "in" ? Math.min(Math.max(now, t.startsAt), t.endsAt) : Math.min(Math.max(now, t.startsAt), t.endsAt);
   if (Number.isNaN(at)) throw new ApiFail("bad_request", "That time is not right.", { fields: ["at"] });
   at = Math.round(at / 1000) * 1000;
@@ -798,8 +827,8 @@ export async function decideLeave(db: Db, id: string, body: { decision: "approve
   const word = `${changing ? "changed to " : ""}${approve ? "approved" : "not approved"}`;
   // Approved leave (or taken back) changes the dates the OPD planner may use.
   if (approve || changing) await markOpdDirty(db, row.cohort_id, "leave", now);
-  await notifyClinic({ userIds: [row.user_id], title: changing ? "Leave decision changed" : approve ? "Leave approved" : "Leave not approved", text: `${what}: ${word}.${patch.decision_note ? ` ${patch.decision_note}` : ""}`, sentBy: actor });
-  return view;
+  const { failed } = await notifyClinicResult({ userIds: [row.user_id], title: changing ? "Leave decision changed" : approve ? "Leave approved" : "Leave not approved", text: `${what}: ${word}.${patch.decision_note ? ` ${patch.decision_note}` : ""}`, sentBy: actor });
+  return failed > 0 ? { ...view, notifyFailed: true } : view;
 }
 
 /** How long an admin can take a leave decision back with Undo (after that: "Change to", with a note). */
@@ -1223,14 +1252,17 @@ export async function publishPlan(db: Db, body: { cohortId: string; notify?: boo
     if (x.size !== y.size || [...x].some((k) => !y.has(k))) changed.push(u);
   }
   let notified = 0;
+  let notifyFailed = 0;
   if (body.notify !== false) {
     for (const u of changed) {
       const list = (after.get(u) ?? []).sort().map((k) => `${fmtDay(k.slice(0, 10))} ${k.slice(11)}`);
-      notified += await notifyClinic({ userIds: [u], title: "Your OPD days", text: list.length ? `Your OPD days: ${list.join(", ")}.` : "You have no OPD days planned now.", sentBy: actor });
+      const r = await notifyClinicResult({ userIds: [u], title: "Your OPD days", text: list.length ? `Your OPD days: ${list.join(", ")}.` : "You have no OPD days planned now.", sentBy: actor });
+      notified += r.notified;
+      notifyFailed += r.failed;
     }
   }
   const removed = [...before].reduce((n, [u, set]) => n + [...set].filter((k) => !(after.get(u) ?? []).includes(k)).length, 0);
-  return { published: published.length, removed, notified };
+  return { published: published.length, removed, notified, notifyFailed };
 }
 
 export async function discardDraft(db: Db, cohort: string | null | undefined): Promise<{ deleted: number }> {

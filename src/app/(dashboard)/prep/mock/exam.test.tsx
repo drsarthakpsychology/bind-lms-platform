@@ -11,6 +11,8 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: 
 vi.mock("../actions", () => ({
   startMock: (...a: unknown[]) => start(...a),
   submitMock: (...a: unknown[]) => submit(...a),
+  resumeMock: () => Promise.resolve(null),
+  saveMockProgress: () => Promise.resolve({ saved: true }),
 }));
 
 import { MockExam } from "./exam";

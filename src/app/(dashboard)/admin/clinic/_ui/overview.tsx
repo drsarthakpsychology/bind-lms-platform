@@ -164,11 +164,11 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
                       <span className="flex shrink-0 flex-wrap gap-2">
                         {!onItsDay || s.tracking?.state === "ended" ? null : s.tracking?.ready && s.tracking.state === "not_started" ? (
                           data.canWrite && track && s.tracking.canStart ? <StartButton sessionId={s.id} track={track} /> : null
-                        ) : (
+                        ) : s.kind !== "opd_morning" && s.kind !== "opd_evening" ? (
                           <Link href={`/admin/clinic/session/${s.id}/code${q}`} className={btn.ink}>
                             <QrCode aria-hidden /> Show code
                           </Link>
-                        )}
+                        ) : null}
                         <Link href={`/admin/clinic/session/${s.id}${q}`} className={btn.quiet}>
                           {s.date < data.today ? "Who was in" : "Attendance"}
                         </Link>

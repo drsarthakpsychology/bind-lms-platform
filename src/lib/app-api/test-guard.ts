@@ -70,7 +70,12 @@ export function statelessMock() {
 }
 
 export const flagsMock = () => ({ readFlags: async () => G.flags });
-export const blocksMock = () => ({ loadMyBlocks: async () => G.blocks });
+export const blocksMock = () => ({
+  loadMyBlocks: async () => G.blocks,
+  blockedList: (r: unknown) => (Array.isArray(r) ? [...r] : (r as { ready?: boolean; blocked?: string[] })?.ready ? ((r as { blocked: string[] }).blocked) : []),
+  blocksUnavailable: (r: unknown) => !Array.isArray(r) && !(r as { ready?: boolean })?.ready,
+  blocksTableMissing: () => false,
+});
 export const rateMock = () => ({
   rateLimitResult: async (key: string) => (G.limits.push(key), G.limited.has(key) ? "limited" : "allowed"),
   rateLimitWrite: async (key: string) => (G.limits.push(key), !G.limited.has(key)),

@@ -7,7 +7,7 @@ import { DoubtsBoard } from "./doubts-ui";
 import Link from "next/link";
 import { ArrowRight, MessagesSquare } from "lucide-react";
 import { ToolHeader } from "@/components/help/tool-header";
-import { loadMyBlocks } from "@/lib/access/blocks";
+import { loadMyBlocks, type BlocksRead } from "@/lib/access/blocks";
 import { blockedBy } from "@/lib/access/features";
 import { leaveWithoutSession } from "@/lib/auth/session-redirect";
 import { uiV2Role } from "@/lib/ui/v2-server";
@@ -47,7 +47,9 @@ export default async function DoubtsPage({ searchParams }: { searchParams: Promi
   const [cohorts, conduct] = await Promise.all([loadMyCohorts(session.profile.id), loadConduct(session.profile)]);
   const items = await loadDoubts({ userId: session.profile.id, isAdmin, cohortIds: cohorts.map((c) => c.id), cohortFilter: isAdmin ? sp.cohort ?? null : null });
   // The Wall link shows only where the Wall opens: full accounts, not switched off for this student.
-  const showWall = !isAdmin && session.profile.scope !== "lectures_only" && !blockedBy("/wall", session.profile.role === "student" ? await loadMyBlocks(session.profile.id) : []);
+  const myBlocks: BlocksRead = session.profile.role === "student" ? await loadMyBlocks(session.profile.id) : { ready: true, blocked: [] };
+  const wallBlocked = myBlocks.ready ? blockedBy("/wall", myBlocks.blocked) : "/wall"; // unreadable blocks: hide the Wall
+  const showWall = !isAdmin && session.profile.scope !== "lectures_only" && !wallBlocked;
   const group = cohorts.length ? cohorts.map((c) => c.name).join(" & ") : "your batch";
 
   if (v2) {

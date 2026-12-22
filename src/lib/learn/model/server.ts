@@ -1,9 +1,11 @@
 import "server-only";
 /**
  * The student model's database side. Every write uses the service role
- * (students can only read their own rows). Every call is wrapped: if the
- * tables don't exist yet (migration 2026_11_learning_engine.sql pending) or a
- * query fails, reads come back empty and writes are dropped quietly.
+ * (students can only read their own rows). Every call distinguishes "the
+ * tables are not installed yet" (migration 2026_11_learning_engine.sql
+ * pending, so reads are empty and writes are dropped quietly) from "a read or
+ * write failed for a passing reason" (a timeout, a dropped connection), which
+ * must not be mistaken for an empty model.
  *
  * Writes are read-modify-write in the app. Two answers from the same student
  * landing at the same millisecond could lose one update; that is acceptable
@@ -46,6 +48,13 @@ function admin(): Admin | null {
   }
 }
 
+/** Postgres "no such table" or PostgREST "not in the schema cache" (the model SQL not pasted yet). */
+function tableMissing(error: { code?: string; message?: string } | null | undefined): boolean {
+  if (!error) return false;
+  const msg = error.message ?? "";
+  return error.code === "42P01" || error.code === "PGRST205" || /does not exist|schema cache|could not find/i.test(msg);
+}
+
 const num = (v: unknown, d = 0) => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : d);
 const str = (v: unknown) => (typeof v === "string" ? v : null);
 const mastery = (v: unknown): Mastery => ((MASTERY_STATES as readonly string[]).includes(v as string) ? (v as Mastery) : "new");
@@ -73,18 +82,35 @@ function toConfusion(r: Json): ConfusionRow {
 /** One student's skill rows, every one. */
 const allSkills = (db: Admin, userId: string) => allRows(() => db.from("skill_state").select("skill, theta, n, last_at, mastery, correct_days").eq("user_id", userId).order("skill"));
 
-async function rowsOf<T>(q: PromiseLike<{ data: unknown; error: unknown }>, map: (r: Json) => T): Promise<T[]> {
+/** The outcome of one table read: `error.missing` is true only for a positively-identified missing table. */
+type ReadOutcome<T> = { rows: T[]; error: { missing: boolean } | null };
+
+async function rowsOf<T>(q: PromiseLike<{ data: unknown; error: unknown }>, map: (r: Json) => T): Promise<ReadOutcome<T>> {
   try {
     const { data, error } = await q;
-    if (error || !Array.isArray(data)) return [];
-    return (data as Json[]).map(map);
+    if (error) return { rows: [], error: { missing: tableMissing(error as { code?: string; message?: string } | null) } };
+    if (!Array.isArray(data)) return { rows: [], error: { missing: false } };
+    return { rows: (data as Json[]).map(map), error: null };
   } catch {
-    return [];
+    return { rows: [], error: { missing: false } };
   }
 }
 
+/** The read status of a set of table reads. */
+function readStatus(results: ReadOutcome<unknown>[]): "ready" | "missing" | "error" {
+  let any = false;
+  let transient = false;
+  for (const r of results) {
+    if (!r.error) continue;
+    any = true;
+    if (!r.error.missing) transient = true;
+  }
+  if (!any) return "ready";
+  return transient ? "error" : "missing";
+}
+
 /** All of one student's model rows. `items` limits item_stats/review_cards to those ids. */
-async function loadRows(db: Admin, userId: string, items?: string[]): Promise<ModelRows> {
+async function loadRows(db: Admin, userId: string, items?: string[]): Promise<{ rows: ModelRows; status: "ready" | "missing" | "error" }> {
   const itemIds = items ? [...new Set(items.filter(Boolean))] : undefined;
   // Every row (one read stops at 1000), and many item ids go in batches.
   const CARD_COLS = "item, stability, difficulty, due_at, last_at, reps, lapses";
@@ -100,42 +126,62 @@ async function loadRows(db: Admin, userId: string, items?: string[]): Promise<Mo
     : allRows(() => db.from("review_cards").select(CARD_COLS).eq("user_id", userId).order("item"));
   const [skills, stats, cards, confusions] = await Promise.all([
     rowsOf(allSkills(db, userId), toSkill),
-    statsQ ? rowsOf(statsQ, toItem) : Promise.resolve([]),
-    cardsQ ? rowsOf(cardsQ, toCard) : Promise.resolve([]),
+    statsQ ? rowsOf(statsQ, toItem) : Promise.resolve<ReadOutcome<ItemRow>>({ rows: [], error: null }),
+    cardsQ ? rowsOf(cardsQ, toCard) : Promise.resolve<ReadOutcome<CardRow>>({ rows: [], error: null }),
     rowsOf(db.from("confusions").select("chosen, correct, n, last_at, skill").eq("user_id", userId).order("last_at", { ascending: false }).limit(500), toConfusion),
   ]);
   return {
-    skills: new Map(skills.map((r) => [r.skill, r])),
-    items: new Map(stats.map((r) => [r.item, r])),
-    cards: new Map(cards.map((r) => [r.item, r])),
-    confusions: new Map(confusions.map((r) => [confusionKey(r.chosen, r.correct), r])),
+    rows: {
+      skills: new Map(skills.rows.map((r) => [r.skill, r])),
+      items: new Map(stats.rows.map((r) => [r.item, r])),
+      cards: new Map(cards.rows.map((r) => [r.item, r])),
+      confusions: new Map(confusions.rows.map((r) => [confusionKey(r.chosen, r.correct), r])),
+    },
+    status: readStatus([skills, stats, cards, confusions]),
   };
 }
 
 const skillDb = (userId: string, r: SkillRow) => ({ user_id: userId, skill: r.skill, theta: r.theta, n: r.n, last_at: r.lastAt, mastery: r.mastery, correct_days: r.correctDays });
 
-async function safe(p: PromiseLike<unknown>) {
+/** Run one write and answer whether it landed (a resolved `{error}` counts as a failure). */
+async function safe(p: PromiseLike<{ error?: unknown }>): Promise<boolean> {
   try {
-    await p;
+    const r = await p;
+    return !r.error;
   } catch {
-    /* table missing or write failed: drop */
+    return false;
   }
 }
+
+/** What a model write means. "unavailable" = the model is not installed (drop, don't retry). */
+export type ModelWriteStatus = "saved" | "retry" | "unavailable";
 
 /**
  * Record graded answers: updates skill_state (ability + mastery), item_stats
  * (question difficulty), review_cards (spaced review) and confusions (mix-ups).
+ * Inspects every write and the read that feeds it: a transient failure is
+ * "retry", a missing model is "unavailable", and only a fully-stored write is
+ * "saved".
  */
-export async function recordAttempts(userId: string, attempts: Attempt[], now = new Date()): Promise<boolean> {
+export async function recordAttempts(userId: string, attempts: Attempt[], now = new Date(), clientId?: string | null): Promise<ModelWriteStatus> {
   const list = attempts.filter((a) => a.skill && Number.isFinite(a.outcome)).slice(0, 100);
-  if (!userId || !list.length) return false;
+  if (!userId || !list.length) return "saved";
   const db = admin();
-  if (!db) return false;
+  if (!db) return "unavailable";
   try {
+    // Idempotency: a retried save that already landed (skill_state stamped with
+    // this save id) is not applied again. A missing client_id column just skips
+    // the check and stores as before.
+    if (clientId) {
+      const { data: prior } = await db.from("skill_state").select("skill").eq("user_id", userId).eq("client_id", clientId).limit(1);
+      if (Array.isArray(prior) && prior.length > 0) return "saved";
+    }
     // Also the difficulty of each skill's own questions, so mastery is judged on them.
-    const rows = await loadRows(db, userId, [...list.map((a) => a.item ?? "").filter(Boolean), ...itemsOfSkills(new Set(list.map((a) => a.skill)))].slice(0, 300));
+    const { rows, status } = await loadRows(db, userId, [...list.map((a) => a.item ?? "").filter(Boolean), ...itemsOfSkills(new Set(list.map((a) => a.skill)))].slice(0, 300));
+    if (status === "error") return "retry";
+    if (status === "missing") return "unavailable";
     const next = applyAttempts(rows, list, now);
-    const skillRows = [...next.changed.skills].map((k) => skillDb(userId, next.skills.get(k)!));
+    const skillRows = [...next.changed.skills].map((k) => ({ ...skillDb(userId, next.skills.get(k)!), client_id: clientId ?? null }));
     const itemRows = [...next.changed.items].map((k) => {
       const r = next.items.get(k)!;
       return { item: r.item, b: r.b, n: r.n, updated_at: now.toISOString() };
@@ -148,15 +194,15 @@ export async function recordAttempts(userId: string, attempts: Attempt[], now = 
       const c = next.confusions.get(k)!;
       return { user_id: userId, chosen: c.chosen, correct: c.correct, n: c.n, last_at: c.lastAt, skill: c.skill ?? null };
     });
-    await Promise.all([
-      skillRows.length ? safe(db.from("skill_state").upsert(skillRows, { onConflict: "user_id,skill" })) : null,
-      itemRows.length ? safe(db.from("item_stats").upsert(itemRows, { onConflict: "item" })) : null,
-      cardRows.length ? safe(db.from("review_cards").upsert(cardRows, { onConflict: "user_id,item" })) : null,
-      confRows.length ? safe(db.from("confusions").upsert(confRows, { onConflict: "user_id,chosen,correct" })) : null,
+    const [sSkill, sItem, sCard, sConf] = await Promise.all([
+      skillRows.length ? safe(db.from("skill_state").upsert(skillRows, { onConflict: "user_id,skill" })) : Promise.resolve(true),
+      itemRows.length ? safe(db.from("item_stats").upsert(itemRows, { onConflict: "item" })) : Promise.resolve(true),
+      cardRows.length ? safe(db.from("review_cards").upsert(cardRows, { onConflict: "user_id,item" })) : Promise.resolve(true),
+      confRows.length ? safe(db.from("confusions").upsert(confRows, { onConflict: "user_id,chosen,correct" })) : Promise.resolve(true),
     ]);
-    return true;
+    return [sSkill, sItem, sCard, sConf].every(Boolean) ? "saved" : "retry";
   } catch {
-    return false;
+    return "retry";
   }
 }
 
@@ -164,11 +210,13 @@ export async function recordAttempts(userId: string, attempts: Attempt[], now = 
 export async function recordAttempt(
   userId: string,
   a: { skill: string; item?: string | null; outcome: number; chosen?: string | null; correct?: string | null; first?: boolean },
-): Promise<boolean> {
-  return recordAttempts(userId, [a]);
+  now = new Date(),
+  clientId?: string | null,
+): Promise<ModelWriteStatus> {
+  return recordAttempts(userId, [a], now, clientId);
 }
 
-/** Keep a history row in learn_events (same columns as the events API). */
+/** Keep a history row in learn_events (same columns as the events API). Best-effort: a failed log never loses the answer. */
 export async function logEvents(
   userId: string,
   events: { type: string; kind: string; ok: boolean | null; score: number | null; skill: string | null; item: string | null; prompt: string | null; path: string; ms?: number | null }[],
@@ -186,6 +234,8 @@ export type StudentMap = StudentMapData & {
   weak: WeakSpot[];
   due: number;
   placement: PlacementResult | null;
+  /** False when the model could not be read (a timeout, not a missing table): the map must say so. */
+  ready: boolean;
 };
 
 const EMPTY_PLACEMENT = null;
@@ -207,10 +257,11 @@ export async function loadPlacement(userId: string): Promise<{ doneAt: string; r
 /** Everything the strengths & weaknesses map needs. */
 export async function loadStudentMap(userId: string, titles: Record<string, string> = {}, now = new Date()): Promise<StudentMap> {
   const db = admin();
-  const empty: StudentMap = { ...buildMap([], now, titles), confusions: [], weak: [], due: 0, placement: EMPTY_PLACEMENT };
+  const empty: StudentMap = { ...buildMap([], now, titles), confusions: [], weak: [], due: 0, placement: EMPTY_PLACEMENT, ready: true };
   if (!db || !userId) return empty;
   try {
-    const [rows, placed] = await Promise.all([loadRows(db, userId), loadPlacement(userId)]);
+    const [{ rows, status }, placed] = await Promise.all([loadRows(db, userId), loadPlacement(userId)]);
+    if (status === "error") return { ...empty, ready: false };
     const skills = [...rows.skills.values()];
     return {
       ...buildMap(skills, now, titles, rows.items),
@@ -218,13 +269,14 @@ export async function loadStudentMap(userId: string, titles: Record<string, stri
       weak: weakSpots(skills, now, 3, rows.items),
       due: dueCount(rows.cards.values(), now),
       placement: placed?.result ?? null,
+      ready: true,
     };
   } catch {
-    return empty;
+    return { ...empty, ready: false };
   }
 }
 
-export type WeakSpotReport = { weak: WeakSpot[]; confusions: ConfusionPair[]; graded: number; calibrated: boolean; placement: PlacementResult | null };
+export type WeakSpotReport = { weak: WeakSpot[]; confusions: ConfusionPair[]; graded: number; calibrated: boolean; placement: PlacementResult | null; ready: boolean };
 
 /**
  * A student's weakest skills and top mix-ups, for the admin student profile.
@@ -232,15 +284,16 @@ export type WeakSpotReport = { weak: WeakSpot[]; confusions: ConfusionPair[]; gr
  */
 export async function loadWeakSpots(userId: string, k = 5, now = new Date()): Promise<WeakSpotReport> {
   const db = admin();
-  const empty: WeakSpotReport = { weak: [], confusions: [], graded: 0, calibrated: false, placement: null };
+  const empty: WeakSpotReport = { weak: [], confusions: [], graded: 0, calibrated: false, placement: null, ready: true };
   if (!db || !userId) return empty;
   try {
-    const [rows, placed] = await Promise.all([loadRows(db, userId), loadPlacement(userId)]);
+    const [{ rows, status }, placed] = await Promise.all([loadRows(db, userId), loadPlacement(userId)]);
+    if (status === "error") return { ...empty, ready: false };
     const skills = [...rows.skills.values()];
     const graded = skills.reduce((a, r) => a + r.n, 0);
-    return { weak: weakSpots(skills, now, k, rows.items), confusions: topConfusions([...rows.confusions.values()], now, 3), graded, calibrated: isCalibrated(graded), placement: placed?.result ?? null };
+    return { weak: weakSpots(skills, now, k, rows.items), confusions: topConfusions([...rows.confusions.values()], now, 3), graded, calibrated: isCalibrated(graded), placement: placed?.result ?? null, ready: true };
   } catch {
-    return empty;
+    return { ...empty, ready: false };
   }
 }
 
@@ -257,8 +310,9 @@ export async function loadPracticeSession(userId: string, topic?: string | null,
   const empty: ModelRows = { skills: new Map(), items: new Map(), cards: new Map(), confusions: new Map() };
   if (!db || !userId) return { picked: buildPractice(empty, now, rng, size, topic), round };
   try {
-    const [rows, history] = await Promise.all([loadRows(db, userId), loadHistory(userId, "learn")]);
-    return { picked: buildPractice(rows, now, rng, size, topic, history.ready ? history.map : undefined), round };
+    const [{ rows, status }, history] = await Promise.all([loadRows(db, userId), loadHistory(userId, "learn")]);
+    const ready = status !== "error";
+    return { picked: buildPractice(rows, now, rng, size, topic, history.ready && ready ? history.map : undefined), round };
   } catch {
     return { picked: buildPractice(empty, now, rng, size, topic), round };
   }
@@ -279,13 +333,13 @@ export async function savePlacement(userId: string, answers: PlacementAnswer[], 
   if (!db || !userId) return scorePlacement(answers);
   try {
     const stats = await rowsOf(db.from("item_stats").select("item, b, n").in("item", answers.map((a) => a.item).slice(0, 40)), toItem);
-    const b = new Map(stats.map((s) => [s.item, s.b]));
+    const b = new Map(stats.rows.map((s) => [s.item, s.b]));
     const result = scorePlacement(answers, (id) => b.get(id) ?? 0);
     const skills = await rowsOf(allSkills(db, userId), toSkill);
-    const seeds = seedRows(result, new Map(skills.map((r) => [r.skill, r])));
+    const seeds = seedRows(result, new Map(skills.rows.map((r) => [r.skill, r])));
     await Promise.all([
       safe(db.from("placement").upsert({ user_id: userId, done_at: now.toISOString(), result }, { onConflict: "user_id" })),
-      seeds.length ? safe(db.from("skill_state").upsert(seeds.map((r) => skillDb(userId, r)), { onConflict: "user_id,skill" })) : null,
+      seeds.length ? safe(db.from("skill_state").upsert(seeds.map((r) => skillDb(userId, r)), { onConflict: "user_id,skill" })) : Promise.resolve(true),
     ]);
     return result;
   } catch {
@@ -294,17 +348,18 @@ export async function savePlacement(userId: string, answers: PlacementAnswer[], 
 }
 
 /** Short summary for the optional "today" suggestion. */
-export async function loadTodaySuggestion(userId: string, now = new Date()): Promise<{ due: number; weak: WeakSpot | null; placed: boolean }> {
+export async function loadTodaySuggestion(userId: string, now = new Date()): Promise<{ due: number; weak: WeakSpot | null; placed: boolean; ready: boolean }> {
   const db = admin();
-  if (!db || !userId) return { due: 0, weak: null, placed: false };
+  if (!db || !userId) return { due: 0, weak: null, placed: false, ready: true };
   try {
     const [skills, cards, placed] = await Promise.all([
       rowsOf(allSkills(db, userId), toSkill),
       rowsOf(db.from("review_cards").select("item, stability, difficulty, due_at, last_at, reps, lapses").eq("user_id", userId).lte("due_at", now.toISOString()).limit(500), toCard),
       loadPlacement(userId),
     ]);
-    return { due: dueCount(cards, now), weak: weakSpots(skills, now, 1)[0] ?? null, placed: !!placed };
+    if (readStatus([skills, cards]) === "error") return { due: 0, weak: null, placed: false, ready: false };
+    return { due: dueCount(cards.rows, now), weak: weakSpots(skills.rows, now, 1)[0] ?? null, placed: !!placed, ready: true };
   } catch {
-    return { due: 0, weak: null, placed: false };
+    return { due: 0, weak: null, placed: false, ready: false };
   }
 }

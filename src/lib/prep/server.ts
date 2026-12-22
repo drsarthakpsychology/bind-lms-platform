@@ -2,8 +2,9 @@ import "server-only";
 /**
  * Prep's database side. Writes use the service role; students only read their
  * own rows. Every call is wrapped: if the prep tables (2026_11_prep.sql) or the
- * learning-engine tables don't exist yet, reads come back empty and writes are
- * dropped quietly, so /prep still works (nothing is remembered).
+ * learning-engine tables don't exist yet, reads come back empty and a failed
+ * write is logged (never silently dropped), so /prep still works while the
+ * operator can see that progress is not being persisted.
  */
 import { createAdminClient } from "@/lib/supabase/server";
 import { recordAttempts } from "@/lib/learn/model/server";
@@ -47,8 +48,13 @@ async function one(q: PromiseLike<{ data: unknown; error: unknown }>): Promise<R
 async function safe(p: PromiseLike<{ error: unknown }>): Promise<boolean> {
   try {
     const { error } = await p;
+    if (error) {
+      const msg = typeof error === "object" && error && "message" in error ? String((error as { message: unknown }).message) : String(error);
+      console.warn("[prep] write failed, progress may not be saved:", msg);
+    }
     return !error;
-  } catch {
+  } catch (e) {
+    console.warn("[prep] write failed, progress may not be saved:", e instanceof Error ? e.message : String(e));
     return false;
   }
 }
@@ -345,22 +351,131 @@ export async function loadMockHistory(userId: string, limit = 20): Promise<MockM
     .map((r) => ({ id: String(r.id), specId: String(r.spec_id), startedAt: String(r.started_at), submittedAt: str(r.submitted_at), score: r.score === null ? null : num(r.score), max: r.max_score === null ? null : num(r.max_score) }));
 }
 
+/** An in-progress mock, with its paper, original deadline and saved answers, for resuming after a refresh. */
+export type UnfinishedMock = { id: string; paper: Paper; deadline: string; answers: Record<string, number | null>; marked: string[] };
+
+/**
+ * The current in-progress mock for a pattern, if any: the latest attempt that
+ * is not submitted and still inside its time (plus the grace window). The
+ * deadline returned is the original one, so the remaining timer keeps running
+ * rather than starting again.
+ */
+export async function loadUnfinishedMock(userId: string, specId: string, now = new Date()): Promise<UnfinishedMock | null> {
+  const db = admin();
+  if (!db || !userId || !specId) return null;
+  const list = await rows(
+    db
+      .from("prep_mock_attempts")
+      .select("id, paper, deadline_at, answers, marked")
+      .eq("user_id", userId)
+      .eq("spec_id", specId)
+      .is("submitted_at", null)
+      .order("updated_at", { ascending: false })
+      .limit(1),
+  );
+  const r = list[0];
+  if (!r) return null;
+  const paper = r.paper as Paper | null;
+  if (!paper || !Array.isArray(paper.sections) || !paper.sections.some((s) => Array.isArray(s?.ids) && s.ids.length)) return null;
+  const deadline = str(r.deadline_at);
+  if (!deadline) return null;
+  // A mock whose time (plus the grace window) has run out is finished, not resumable.
+  if (Date.parse(deadline) <= now.getTime() - MOCK_GRACE_MS) return null;
+  const raw = r.answers as Record<string, unknown> | null;
+  const answers: Record<string, number | null> = {};
+  if (raw) for (const [k, v] of Object.entries(raw)) answers[k] = v === null ? null : typeof v === "number" ? v : null;
+  return {
+    id: String(r.id),
+    paper: { specId: String(r.spec_id), sections: paper.sections.map((s) => ({ title: s.title, ids: s.ids, wanted: s.wanted })) },
+    deadline,
+    answers,
+    marked: Array.isArray(r.marked) ? (r.marked as unknown[]).filter((x): x is string => typeof x === "string") : [],
+  };
+}
+
+/**
+ * Autosave an in-progress mock: replace the attempt's answers and marks. The
+ * whole map is set (never appended), so a retried save stores the same thing;
+ * the deadline is never touched, and a submitted attempt is never written again.
+ */
+export async function saveMockProgress(userId: string, attemptId: string, answers: Record<string, number | null>, marked: string[], now = new Date()): Promise<boolean> {
+  const db = admin();
+  if (!db || !userId || !attemptId) return false;
+  return safe(db.from("prep_mock_attempts").update({ answers, marked, updated_at: now.toISOString() }).eq("id", attemptId).eq("user_id", userId).is("submitted_at", null));
+}
+
 /* -------------------------------------------------------- interviews */
 
 export type InterviewItem = { id: string; answer: string; covered: string[]; flags: string[]; pct: number; feedback?: string | null };
 
+/** Parse the stored `items` jsonb into typed items, dropping anything malformed. */
+function normalizeItems(v: unknown): InterviewItem[] {
+  if (!Array.isArray(v)) return [];
+  return (v as Row[]).flatMap((it) => {
+    const id = typeof it.id === "string" ? it.id : "";
+    const answer = typeof it.answer === "string" ? it.answer : "";
+    const covered = Array.isArray(it.covered) ? (it.covered as unknown[]).filter((x): x is string => typeof x === "string") : [];
+    const flags = Array.isArray(it.flags) ? (it.flags as unknown[]).filter((x): x is string => typeof x === "string") : [];
+    const pct = num(it.pct);
+    const feedback = typeof it.feedback === "string" ? it.feedback : null;
+    return id ? [{ id, answer, covered, flags, pct, feedback }] : [];
+  });
+}
+
+/** One finished panel (the app's single write). Complete by definition. */
 export async function saveInterview(userId: string, goal: PrepExam | null, items: InterviewItem[], score: number, now = new Date()): Promise<boolean> {
   const db = admin();
   if (!db || !userId || !items.length) return false;
-  return safe(db.from("prep_interview_sessions").insert({ user_id: userId, goal, created_at: now.toISOString(), items, score }));
+  return safe(db.from("prep_interview_sessions").insert({ user_id: userId, goal, created_at: now.toISOString(), updated_at: now.toISOString(), items, score, complete: true }));
 }
 
-/** Interview ids this student has already answered, and how many sessions. */
+/** Save one question's answer into a session. Idempotent per session + question: the same question id is replaced, never duplicated. */
+export async function saveInterviewProgress(userId: string, sessionId: string, item: InterviewItem, now = new Date()): Promise<boolean> {
+  const db = admin();
+  if (!db || !userId || !sessionId) return false;
+  const list = await rows(db.from("prep_interview_sessions").select("id, items").eq("user_id", userId).eq("session_id", sessionId).limit(1));
+  const row = list[0];
+  if (!row) {
+    return safe(db.from("prep_interview_sessions").insert({ user_id: userId, session_id: sessionId, goal: null, complete: false, created_at: now.toISOString(), updated_at: now.toISOString(), items: [item], score: null }));
+  }
+  const items = normalizeItems(row.items);
+  const i = items.findIndex((x) => x.id === item.id);
+  const next = i >= 0 ? items.map((x, j) => (j === i ? item : x)) : [...items, item];
+  return safe(db.from("prep_interview_sessions").update({ items: next, updated_at: now.toISOString() }).eq("id", row.id));
+}
+
+/** Mark a session complete and compute its final score once from the saved answers. */
+export async function completeInterview(userId: string, sessionId: string, now = new Date()): Promise<{ saved: boolean; score: number }> {
+  const db = admin();
+  if (!db || !userId || !sessionId) return { saved: false, score: 0 };
+  const list = await rows(db.from("prep_interview_sessions").select("id, complete, items, score").eq("user_id", userId).eq("session_id", sessionId).limit(1));
+  const row = list[0];
+  if (!row) return { saved: false, score: 0 };
+  if (row.complete === true) return { saved: true, score: num(row.score) };
+  const items = normalizeItems(row.items);
+  const score = items.length ? Math.round(items.reduce((a, x) => a + x.pct, 0) / items.length) : 0;
+  const saved = await safe(db.from("prep_interview_sessions").update({ complete: true, score, updated_at: now.toISOString() }).eq("id", row.id));
+  return { saved, score };
+}
+
+/** The most recent panel this student started but never finished, if any. */
+export async function loadUnfinishedInterview(userId: string): Promise<{ sessionId: string; items: InterviewItem[] } | null> {
+  const db = admin();
+  if (!db || !userId) return null;
+  const list = await rows(db.from("prep_interview_sessions").select("session_id, items").eq("user_id", userId).eq("complete", false).order("updated_at", { ascending: false }).limit(1));
+  const row = list[0];
+  if (!row || typeof row.session_id !== "string" || !row.session_id) return null;
+  const items = normalizeItems(row.items);
+  if (!items.length) return null;
+  return { sessionId: row.session_id, items };
+}
+
+/** Interview ids this student has already answered (finished panels), and how many. */
 export async function loadInterviewHistory(userId: string): Promise<{ sessions: number; seen: Set<string> }> {
   const db = admin();
   if (!db || !userId) return { sessions: 0, seen: new Set() };
-  const list = await rows(db.from("prep_interview_sessions").select("items").eq("user_id", userId).order("created_at", { ascending: false }).limit(50));
+  const list = await rows(db.from("prep_interview_sessions").select("items").eq("user_id", userId).eq("complete", true).order("created_at", { ascending: false }).limit(50));
   const seen = new Set<string>();
-  for (const r of list) for (const it of Array.isArray(r.items) ? (r.items as Row[]) : []) if (typeof it.id === "string") seen.add(it.id);
+  for (const r of list) for (const it of normalizeItems(r.items)) seen.add(it.id);
   return { sessions: list.length, seen };
 }

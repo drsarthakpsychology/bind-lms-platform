@@ -32,6 +32,7 @@ const TOMORROW = "5e5e5e5e-0000-4000-8000-000000000003"; // tomorrow 10:00 to 13
 const GONE = "5e5e5e5e-0000-4000-8000-000000000005"; // today 09:00 to 10:00, cancelled
 const SANDBOX = "5e5e5e5e-0000-4000-8000-000000000006"; // today 08:00 to 10:00, the test cohort
 const SECRET = "a".repeat(64);
+const OPD_SCAN = "5e5e5e5e-0000-4000-8000-000000000007"; // today afternoon, an OPD morning session
 
 /** Monday 16 Nov 2026, 08:05 in India. */
 const NOW = Date.parse("2026-11-16T02:35:00Z");
@@ -75,8 +76,9 @@ function seed() {
       session(TOMORROW, "2026-11-17", "10:00:00", "13:00:00"),
       session(GONE, "2026-11-16", "09:00:00", "10:00:00", { status: "cancelled", title: "Ward round" }),
       session(SANDBOX, "2026-11-16", "08:00:00", "10:00:00", { cohort_ids: [TEST_COHORT], title: "Practice session" }),
+      session(OPD_SCAN, "2026-11-16", "14:00:00", "17:00:00", { kind: "opd_morning", title: "OPD Morning" }),
     ],
-    clinic_session_secrets: [OPD, TOMORROW, GONE, SANDBOX].map((id) => ({ session_id: id, secret: SECRET, opened_by: ADMIN_ID, opened_at: "2026-11-16T02:00:00Z" })),
+    clinic_session_secrets: [OPD, TOMORROW, GONE, SANDBOX, OPD_SCAN].map((id) => ({ session_id: id, secret: SECRET, opened_by: ADMIN_ID, opened_at: "2026-11-16T02:00:00Z" })),
     clinic_attendance: [],
     clinic_opd_settings: [{ cohort_id: COHORT, seats: {}, cases_per_visit: 2, start_date: "2026-11-09", end_date: "2026-12-11", late_minutes: 10, holidays: [], freeze_days: 7 }],
   });
@@ -152,6 +154,13 @@ describe("identify: which session, and where I stand", () => {
     expect(c.error!.details!.reason).toBe("code_expired");
     expect((await send(identifyRoute, "/clinic/scan/identify", T.student, { token: "https://example.com/abc" })).error!.details!.reason).toBe("not_a_code");
     expect((await send(identifyRoute, "/clinic/scan/identify", T.student, {})).status).toBe(400);
+  });
+
+  it("OPD sessions are never scanned: the admin marks them", async () => {
+    const r = await ident(T.student, OPD_SCAN);
+    expect(r.status).toBe(403);
+    expect(r.error!.details!.reason).toBe("opd_manual");
+    expect(r.error!.message).toBe("Your OPD attendance is marked by your administrator. You do not scan for OPD.");
   });
 
   it("wrong cohort, not open yet, closed and cancelled each say so", async () => {

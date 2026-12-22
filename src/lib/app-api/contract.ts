@@ -1563,7 +1563,8 @@ export type ClinicScanReason =
   | "closed" // more than 60 minutes after the end
   | "cancelled"
   | "ticket_expired" // too long between scan and Confirm: scan again
-  | "out_before_in";
+  | "out_before_in"
+  | "opd_manual"; // OPD attendance is marked by the admin, never scanned
 export type ClinicScanIdentifyBody = { token?: string; code?: string };
 /** One of the two buttons: `reason` says in one line why it is off. */
 export type ClinicScanChoice = { allowed: boolean; reason: string | null };
@@ -1639,6 +1640,8 @@ export type ClinicLeaveRequest = {
   decidedAt: string | null;
   decisionNote: string | null;
   createdAt: string;
+  /** Admin decision only: the student's bell/push notice could not be written. */
+  notifyFailed?: boolean;
 };
 export type ClinicLeaveBalance = { allowance: number; used: number; pending: number; left: number };
 
@@ -1678,6 +1681,8 @@ export type ClinicVisit = {
   /** done: case log sent; due: past and no log yet; upcoming; missed: no scan and no leave (counts as a leave). */
   state: "upcoming" | "today" | "due" | "done" | "absent" | "missed" | "on_leave";
   log: { cases: number; absent: boolean; note: string | null } | null;
+  /** True when this is a voluntary extra day (never part of the required total unless the admin counts it). */
+  extra?: boolean;
 };
 
 /** GET /clinic/opd */
@@ -1748,6 +1753,12 @@ export type ClinicSlotBody = Omit<ClinicSlot, "id" | "active" | "place" | "onlin
 /** POST /clinic/admin/timetable/apply: make sessions from the timetable for a date range (adds only what is missing). */
 export type ClinicApplyBody = { cohortId: string; from: string; to: string };
 export type ClinicApplyResult = { created: number; skipped: number };
+
+/** One session the weekly pattern would make that clashes with a session already on the calendar. */
+export type ClinicPreviewConflict = { date: string; start: string; end: string; title: string; withTitle: string; withStart: string; withEnd: string };
+/** POST /clinic/admin/timetable/preview: what applying the weekly pattern for a range would make (nothing is saved). */
+export type ClinicPreviewBody = { cohortId: string; from: string; to: string };
+export type ClinicPreviewResult = { created: number; skipped: number; conflicts: ClinicPreviewConflict[] };
 
 /** POST /clinic/admin/sessions: a one-off session. */
 export type ClinicSessionBody = {
@@ -1893,7 +1904,7 @@ export type ClinicGenerateBody = { cohortId: string };
 export type ClinicMoveBody = { assignmentId: string; date: string; batch: ClinicBatch; force?: boolean };
 /** POST /clinic/admin/opd/publish */
 export type ClinicPublishBody = { cohortId: string; notify?: boolean };
-export type ClinicPublishResult = { published: number; removed: number; notified: number };
+export type ClinicPublishResult = { published: number; removed: number; notified: number; notifyFailed: number };
 
 export type ClinicTrackerRow = {
   userId: string;
@@ -2101,7 +2112,7 @@ export type ClinicChangeKind = "date" | "batch" | "other";
 export type ClinicChangeRequest = ClinicDayRequest & { kind: ClinicChangeKind; fromDate: string | null; toBatch: ClinicBatch | null };
 
 /** One of my OPD days in the published schedule. `start`/`end` "HH:MM": the session's own times when one exists, else the time of day's. */
-export type ClinicRoundDay = { assignmentId: string; date: string; batch: ClinicBatch; start: string; end: string; /** A make-up day with another team: that team's name. */ withTeam: string | null };
+export type ClinicRoundDay = { assignmentId: string; date: string; batch: ClinicBatch; start: string; end: string; /** A make-up day with another team: that team's name. */ withTeam: string | null; /** The names of teammates on the same session (absent on older servers). */ teamMateNames?: string[]; /** True when this is a voluntary extra day. */ extra?: boolean };
 
 /** GET /clinic/opd/round?cohort= */
 export type ClinicMyRound = {
@@ -2134,7 +2145,7 @@ export type ClinicMyRound = {
   locked?: boolean;
   /** After publish only. */
   schedule: {
-    team: { id: string; name: string; batch: ClinicBatch; lead: { userId: string; name: string | null } | null; members: ClinicTeamPerson[]; chatLink: string | null; iAmLead: boolean } | null;
+    team: { id: string; name: string; batch: ClinicBatch; lead: { userId: string; name: string | null } | null; members: ClinicTeamPerson[]; chatLink: string | null; iAmLead: boolean; /** Lead only: each member's upcoming OPD days (absent for members and older servers). */ memberDays?: { userId: string; name: string | null; days: { date: string; batch: ClinicBatch }[] }[] } | null;
     days: ClinicRoundDay[];
     /** False: did not get the time of day asked for. Null: asked for either, or did not answer. */
     gotTimePref: boolean | null;
@@ -2162,15 +2173,92 @@ export type ClinicTodayRoundFields = {
 /** GET /clinic/opd */
 export type ClinicMyOpdRoundFields = { round?: { status: ClinicRoundStatus; filled: boolean; closesAt: string } | null };
 /** Each of ClinicMyOpd.visits */
-export type ClinicVisitRoundFields = { teamName?: string | null; guest?: boolean };
+export type ClinicVisitRoundFields = { teamName?: string | null; guest?: boolean; /** The names of teammates on the same session (absent on older servers). */ teamMateNames?: string[] };
 /** GET /clinic/opd/team (`?mode=round` keeps `batch` in round mode; without it `batch` is null in round mode so older apps hide "Same day every week"). */
 export type ClinicMyTeamRoundFields = { mode?: "rotation" | "round"; chatLink?: string | null };
 /** Rows of GET /clinic/admin/opd/day-requests (`?kinds=all` adds change requests; default fixed weekday rows only). */
 export type ClinicDayRequestRoundFields = { kind?: "weekday" | ClinicChangeKind; fromDate?: string | null; toBatch?: ClinicBatch | null; replacements?: ClinicMakeupOption[] };
 /** POST /clinic/admin/opd/day-requests/:id: for change requests, what to apply on approve. `toDate: null` = no replacement. */
-export type ClinicDayDecisionRoundFields = { apply?: { toDate?: string | null; toTeamId?: string } };
+export type ClinicDayDecisionRoundFields = { apply?: { toDate?: string | null; /** The time of day the admin picked for the replacement date. */ toBatch?: ClinicBatch; toTeamId?: string } };
 /** GET /clinic/admin/opd/teams and /schedule */
 export type ClinicTeamsModeFields = { mode?: "rotation" | "round" };
+
+/* ---------------------------------------------------------------------------
+ * OPD extra / voluntary days. Extra days are additional exposure, written by
+ * the admin only. Students say they are interested; the admin alone writes the
+ * actual day. `ready: false` means the database step is not run yet.
+ * ------------------------------------------------------------------------- */
+
+export type ClinicOpdExtraStatus = "draft" | "open" | "closed";
+export type ClinicOpdInterestStatus = "interested" | "accepted" | "declined" | "withdrawn";
+
+export type ClinicOpdExtraSlot = { date: string; batch: ClinicBatch; capacity: number };
+export type ClinicOpdExtraSlotView = ClinicOpdExtraSlot & { used: number };
+
+export type ClinicOpdExtra = {
+  id: string;
+  cohortId: string;
+  title: string;
+  note: string | null;
+  status: ClinicOpdExtraStatus;
+  createdAt: string;
+  publishedAt: string | null;
+  closedAt: string | null;
+  createdBy: string | null;
+};
+
+/** One extra with its slots (used + capacity), interest counts and the days written. */
+export type ClinicOpdExtraWithView = ClinicOpdExtra & {
+  slots: ClinicOpdExtraSlotView[];
+  interests: { interested: number; accepted: number; declined: number; withdrawn: number };
+  allocations: { extraId: string; userId: string; assignmentId: string; date: string; batch: ClinicBatch }[];
+};
+
+/** GET /clinic/admin/opd/extras?cohort= */
+export type ClinicOpdExtrasView = {
+  v: 1;
+  ready: boolean;
+  cohortId: string | null;
+  canWrite: boolean;
+  extras: ClinicOpdExtraWithView[];
+  /** The cohort's students, for the Allocate picker. */
+  students: { userId: string; name: string | null; roll: string | null }[];
+};
+
+/** POST /clinic/admin/opd/extras (the body has `slots`, unlike the older paid-cases body). */
+export type ClinicOpdExtraCreateBody = { cohortId: string; title: string; note?: string; slots: ClinicOpdExtraSlot[] };
+/** PATCH /clinic/admin/opd/extras/:id */
+export type ClinicOpdExtraPatchBody =
+  | { action: "open" }
+  | { action: "close" }
+  | { action: "edit"; title?: string; note?: string; slots?: ClinicOpdExtraSlot[] };
+/** POST /clinic/admin/opd/extras/:id/allocate */
+export type ClinicOpdAllocateBody = { userId: string; date: string; batch: ClinicBatch };
+/** POST /clinic/admin/opd/extras/:id/release */
+export type ClinicOpdReleaseBody = { assignmentId: string };
+/** POST /clinic/admin/opd/extras/:id/decide */
+export type ClinicOpdDecideBody = { userId: string; decision: "accept" | "decline" };
+
+/** GET /clinic/opd/extras */
+export type ClinicMyOpdExtras = {
+  v: 1;
+  ready: boolean;
+  cohortId: string | null;
+  opportunities: {
+    id: string;
+    title: string;
+    note: string | null;
+    status: ClinicOpdExtraStatus;
+    myInterest: ClinicOpdInterestStatus | null;
+    slots: ClinicOpdExtraSlotView[];
+    /** The extra days already written for me. */
+    myDays: { assignmentId: string; date: string; batch: ClinicBatch }[];
+  }[];
+};
+/** PUT /clinic/opd/extras/:id/interest */
+export type ClinicMyOpdExtraInterestBody = { interested: boolean };
+/** Optional field on GET /clinic/opd (absent on older servers). */
+export type ClinicMyOpdExtraFields = { extras?: ClinicMyOpdExtras };
 
 /* --------------------------------- admin --------------------------------- */
 
@@ -2347,7 +2435,7 @@ export type ClinicRoundPreviewEdit =
   | { action: "move"; userId: string; toTeamKey: string }
   | { action: "lead"; teamKey: string; userId: string }
   | { action: "swapLead"; a: string; b: string }
-  | { action: "visit"; userId: string; fromDate: string; toDate: string }
+  | { action: "visit"; userId: string; fromDate: string; toDate: string; /** The time of day the admin picked. */ toBatch?: ClinicBatch }
   | { action: "discard" };
 /** POST /clinic/admin/opd/round/:id/publish */
 export type ClinicRoundPublishBody = { notify?: boolean; /** Hold the notices a few minutes so Undo can take the publish back (newer servers; older ones send at once). */ holdNotices?: boolean };
@@ -2358,7 +2446,7 @@ export type ClinicRoundLiveEdit =
   | { action: "lead"; teamId: string; userId: string; notify?: boolean }
   /** Round 15: two teams' leads trade teams (team ids). Older servers answer 400. */
   | { action: "swapLead"; a: string; b: string; notify?: boolean }
-  | { action: "visit"; userId: string; fromDate: string; toDate: string; notify?: boolean }
+  | { action: "visit"; userId: string; fromDate: string; toDate: string; /** The time of day the admin picked. */ toBatch?: ClinicBatch; notify?: boolean }
   | { action: "add"; userId: string; toTeamId?: string; notify?: boolean }
   | { action: "remove"; userId: string; notify?: boolean }
   /** "Give days again, same teams" (21 Dec 2026): teams, leads and members stay; the days are worked out again with this many seats per session (default: the biggest team). Every student is told their team, time and days at once (notice and email). Older servers answer 400. */
@@ -2572,6 +2660,8 @@ export type ClinicOpdPlanDay = {
   pinned: boolean;
   /** How many from my discussion team are on the same session. */
   teamMates: number;
+  /** The names of the teammates on the same session (absent on older servers). */
+  teamMateNames?: string[];
 };
 
 /** A change to my days, newest first. `text` is ready to show (no dashes). */
