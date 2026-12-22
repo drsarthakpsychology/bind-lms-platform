@@ -91,7 +91,7 @@ export default async function AdminFlagsPage() {
             .filter((f): f is NonNullable<typeof f> => Boolean(f))
             .map((f) => {
               const key = String(f.key);
-              return <FlagToggle v2 key={key} flagKey={key} label={LABELS[key] ?? key} description={EXTRA[key] ?? desc.get(key)} status={statusOf(f)} enabled={f.enabled as boolean} />;
+              return <FlagToggle v2 key={key} flagKey={key} label={LABELS[key] ?? key} description={EXTRA[key] ?? desc.get(key)} status={statusOf(f)} enabled={f.enabled as boolean} disabled={!canWrite} />;
             }),
         }))}
       />
@@ -123,7 +123,7 @@ export default async function AdminFlagsPage() {
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {items.map((f) => {
                 const key = String(f.key);
-                return <FlagToggle key={key} flagKey={key} label={LABELS[key] ?? key} description={EXTRA[key] ?? desc.get(key)} status={statusOf(f)} enabled={f.enabled as boolean} />;
+                return <FlagToggle key={key} flagKey={key} label={LABELS[key] ?? key} description={EXTRA[key] ?? desc.get(key)} status={statusOf(f)} enabled={f.enabled as boolean} disabled={!canWrite} />;
               })}
             </div>
           </section>

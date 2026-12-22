@@ -35,13 +35,6 @@ export function anyoneProblem(f: AnyoneInput): string | null {
   return null;
 }
 
-function bytesOf(b64: string): Uint8Array {
-  const bin = globalThis.atob(b64);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
-
 /** The PDF the server made, drawn as a picture by the phone's own PDF renderer (nothing is kept after). */
 function usePdfPicture() {
   const { width } = useWindowDimensions();
@@ -66,7 +59,7 @@ function usePdfPicture() {
       const f = new File(Paths.cache, `certificate-preview-${made.current.length}.pdf`);
       if (f.exists) f.delete();
       f.create();
-      f.write(bytesOf(b64));
+      f.write(b64, { encoding: "base64" });
       made.current.push(f.uri);
       setFile(f.uri);
       if (!pdfPages.available()) return setPic(null);

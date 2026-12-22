@@ -1,6 +1,7 @@
 import { Platform } from "react-native";
 
 import type { Credential } from "@/api/contract";
+import { todayIST } from "@/clinic/logic";
 import { config } from "@/lib/config";
 import { onRealSignOut } from "@/lib/real-sign-out";
 import { prefs } from "@/lib/storage";
@@ -28,9 +29,9 @@ export function closeMoment(): void {
   moments.set({ now: next ?? null, queue: rest });
 }
 
-/** Local day, "2026-11-16". */
+/** Today in India time, "2026-11-16" (the app's one date rule; the phone's own zone must not shift a streak day). */
 export function today(d = new Date()): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return todayIST(d.getTime());
 }
 
 /**
