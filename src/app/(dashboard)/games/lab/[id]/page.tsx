@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ExperimentView } from "@/components/lab/experiment-view";
 import { webExperimentById } from "@/lib/lab/experiments3";
+import { NO_MARK } from "@/lib/lab/marks";
+import { labMarks } from "@/lib/lab/marks-server";
 import { sourcesFor } from "@/lib/lab/sources";
 import { moduleById } from "@/lib/study";
 import { loadLearnState, saveLearnState } from "../../../study/actions";
@@ -21,8 +23,10 @@ export default async function ExperimentPage({ params, searchParams }: Params) {
   const { recheck } = await searchParams;
   const exp = webExperimentById(id);
   if (!exp) notFound();
+  const mark = (await labMarks())[exp.id] ?? NO_MARK;
+  if (mark.hidden && !isAdmin) redirect("/games/lab");
   const moduleTitles = Object.fromEntries(exp.related.map((m) => [m, moduleById(m)?.title ?? m]));
   const serverState = await loadLearnState();
   // Sources and review notes are joined in on the server and go to the browser for admins only.
-  return <ExperimentView exp={exp} sources={isAdmin ? sourcesFor(exp.id) : undefined} moduleTitles={moduleTitles} serverState={serverState} save={saveLearnState} recheck={recheck === "1"} isAdmin={isAdmin} />;
+  return <ExperimentView exp={exp} sources={isAdmin ? sourcesFor(exp.id) : undefined} moduleTitles={moduleTitles} serverState={serverState} save={saveLearnState} recheck={recheck === "1"} isAdmin={isAdmin} mark={isAdmin ? mark : undefined} />;
 }
