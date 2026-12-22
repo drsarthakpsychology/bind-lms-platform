@@ -227,11 +227,13 @@ export class ReceptorModel implements Model<ReceptorState> {
     const was = this.s;
     this.s = s;
     this.make(s.build);
-    if (!was || (was.view ?? "side") !== (s.view ?? "side")) this.v.go(RECEPTOR_VIEWS[s.view ?? "side"], was ? 900 : 0);
+    if (!was || was.build !== s.build || (was.view ?? "side") !== (s.view ?? "side")) this.home(was ? 900 : 0);
     const channel = s.build !== "coupled";
-    const seat = channel ? V(0.36, 1.08, 0.56) : V(0, 0.62, 0);
+    const five = s.build === "pentamer";
+    // in a five-part channel the messenger sits in the cleft between two parts
+    const seat = five ? V(0.66, 1.05, 0.3) : channel ? V(0.36, 1.08, 0.56) : V(0, 0.62, 0);
     // benzodiazepines sit high, between two other parts; barbiturates sit deep, inside the membrane
-    const seat2 = s.second?.look === "barbiturate" ? V(-0.52, 0.12, 0.44) : V(-0.52, 1.12, 0.5);
+    const seat2 = s.second?.look === "barbiturate" ? V(-0.52, 0.12, 0.44) : V(-0.66, 1.05, 0.3);
     const hole = V(0, s.plug?.look === "magnesium" ? 0.34 : 0.5, 0.05);
     const key = JSON.stringify([s.build, s.ligand, s.second, s.plug, s.crowd, s.signal]);
     if (key !== this.key) {
@@ -242,7 +244,7 @@ export class ReceptorModel implements Model<ReceptorState> {
       }
       if (s.ligand !== "none") {
         this.lig.add(this.molecule(s.ligand));
-        if (channel) { const two = this.molecule(s.ligand); two.position.set(-0.1, 0, -1.1); this.lig.add(two); }
+        if (channel) { const two = this.molecule(s.ligand); two.position.set(five ? -1.02 : -0.1, 0, five ? -0.86 : -1.1); this.lig.add(two); }
       }
       const ex: { o: THREE.Object3D; to: THREE.Vector3; from: THREE.Vector3 }[] = [];
       if (s.second) ex.push({ o: this.second(s.second.look), to: seat2, from: seat2.clone().add(V(-0.7, 0.9, 0.6)) });
@@ -327,5 +329,10 @@ export class ReceptorModel implements Model<ReceptorState> {
     this.v.setNames(names);
   }
 
-  home() { this.v.go(RECEPTOR_VIEWS[this.s?.view ?? "side"]); }
+  home(ms = 900) {
+    const v = RECEPTOR_VIEWS[this.s?.view ?? "side"];
+    // channels stand taller outside the cell
+    const up = this.s?.build === "coupled" ? 0 : 0.38;
+    this.v.go({ pos: [v.pos[0], v.pos[1] + up, v.pos[2]], target: [v.target![0], v.target![1] + up, v.target![2]] }, ms);
+  }
 }

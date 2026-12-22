@@ -11,7 +11,7 @@ export type RegionId =
 const INSIDE = new Set<RegionId>(["thalamus", "hypothalamus", "amygdala", "hippocampus", "basal-ganglia", "accumbens", "vta", "nigra", "corpus-callosum", "pituitary", "pineal", "ventricles", "insula"]);
 export const isInside = (id: RegionId) => INSIDE.has(id);
 
-export type BrainViewId = "side" | "middle" | "inside" | "top" | "below" | "front" | "back" | "cut" | "corner" | "head";
+export type BrainViewId = "side" | "middle" | "inside" | "top" | "below" | "front" | "back" | "cut" | "corner" | "head" | "paths";
 export const BRAIN_VIEWS: Record<BrainViewId, View & { say: string }> = {
   side: { id: "side", name: "Side", pos: [-0.9, 0.55, 6.1], target: [0, -0.06, 0], say: "The left side. The front of the brain points left." },
   middle: { id: "middle", name: "Cut in half", pos: [-0.25, 0.3, 6.2], target: [0, -0.06, 0], say: "The left half is taken away, so you see the inner face of the right half. The front points left." },
@@ -19,9 +19,10 @@ export const BRAIN_VIEWS: Record<BrainViewId, View & { say: string }> = {
   top: { id: "top", name: "Top", pos: [0, 6.3, 0.35], target: [0, 0, 0], say: "From above. The front points left." },
   below: { id: "below", name: "Below", pos: [0, -6.2, 0.9], target: [0, 0, 0], say: "From below. The front points left." },
   front: { id: "front", name: "Front", pos: [-6.3, 0.35, 0.5], target: [0, 0, 0], say: "From the front, as if you faced the person." },
-  cut: { id: "cut", name: "Front cut", pos: [-5.9, 0.9, 1.9], target: [0, -0.12, 0], say: "The front half is cut away from ear to ear, so you look at the slice from the front." },
+  cut: { id: "cut", name: "Front cut", pos: [-5.0, 0.8, 1.6], target: [0, -0.12, 0], say: "The front half is cut away from ear to ear, so you look at the slice from the front." },
   corner: { id: "corner", name: "Corner", pos: [-3.5, 2.7, 5.0], target: [0, -0.1, 0], say: "Seen from the front left, a little above." },
   head: { id: "head", name: "Head", pos: [-4.4, 2.7, 4.6], target: [0, 0.02, 0], say: "The head seen from the front left, a little above." },
+  paths: { id: "paths", name: "Paths", pos: [-2.3, 0.75, 3.7], target: [-0.52, -0.1, 0.1], say: "Close to the middle of the brain. The front points left." },
   back: { id: "back", name: "Back", pos: [6.3, 0.35, 0.5], target: [0, 0, 0], say: "From the back." },
 };
 

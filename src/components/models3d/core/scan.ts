@@ -33,8 +33,8 @@ const toneOf = (id: string): [number, number] => {
 };
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
-/** `ext`: the picture's edges [left, right] and [bottom, top]; `head`: middle and half sizes of the skull, front = +a. */
-export function scan(data: BrainData, plane: ScanPlane, u: number, w: number, tint: boolean, ext: { s: [number, number]; t: [number, number] }, head: { c: [number, number, number]; r: [number, number, number] }): Scan {
+/** `ext`: the picture's edges [left, right] and [bottom, top]; `head`: middle and half sizes of the skull, front = +a; without it only the brain is drawn, on clear ground. */
+export function scan(data: BrainData, plane: ScanPlane, u: number, w: number, tint: boolean, ext: { s: [number, number]; t: [number, number] }, head: { c: [number, number, number]; r: [number, number, number] } | null, colors: Record<string, string> = REGION_COLOR): Scan {
   const h = Math.round((w * (ext.t[1] - ext.t[0])) / (ext.s[1] - ext.s[0]));
   const px = new Uint8ClampedArray(w * h * 4);
   const counts = new Map<string, number>();
@@ -45,6 +45,7 @@ export function scan(data: BrainData, plane: ScanPlane, u: number, w: number, ti
   const at = plane === "coronal" ? -u : u;
   /* head: scalp, skull, then the fluid round the brain */
   const grain = (i: number, j: number) => ((Math.sin(i * 12.9 + j * 78.2) * 43758.5) % 1) * 5;
+  if (head) {
   const [ha, hy, hz] = head.r;
   const off = plane === "axial" ? (u - head.c[1]) / hy : plane === "coronal" ? (u - head.c[0]) / ha : (u - head.c[2]) / hz;
   const [rs, rt] = plane === "axial" ? [hz, ha] : plane === "coronal" ? [hz, hy] : [ha, hy];
@@ -62,6 +63,7 @@ export function scan(data: BrainData, plane: ScanPlane, u: number, w: number, ti
       px[k] = px[k + 1] = px[k + 2] = g + grain(i, j);
       px[k + 3] = 255;
     }
+  }
   }
   const pieces = data.pieces.filter((p) => p.id !== "eye" && p.id !== "optic").map((p) => ({ p, tone: toneOf(p.id) })).sort((a, b) => a.tone[1] - b.tone[1]);
   for (const { p, tone } of pieces) {
@@ -89,7 +91,7 @@ export function scan(data: BrainData, plane: ScanPlane, u: number, w: number, ti
     let part = PART[p.id];
     if (p.side === "L" && p.id === "ifg") part = "broca";
     if (p.side === "L" && p.id === "stg-back") part = "wernicke";
-    const c = tint && part && part !== "ventricle" ? rgb(REGION_COLOR[part]) : null;
+    const c = tint && part && part !== "ventricle" ? rgb(colors[part] ?? REGION_COLOR[part]) : null;
     let n = 0;
     rows.forEach((r, y) => {
       r.sort((a, b) => a - b);
@@ -99,6 +101,7 @@ export function scan(data: BrainData, plane: ScanPlane, u: number, w: number, ti
           // the cerebellum's pale core and dark leaf-like folds
           const g = tone[0] + grain(x, y);
           for (let z = 0; z < 3; z++) px[q + z] = c ? g * 0.4 + c[z] * 0.6 : g;
+          px[q + 3] = 255;
           n++;
         }
     });

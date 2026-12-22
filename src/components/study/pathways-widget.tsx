@@ -32,7 +32,7 @@ export function PathwaysPicture({ pick, drug, onPick, className }: { pick: PathI
   const look = React.useMemo<BrainLook>(() => ({
     focus: ["accumbens", "basal-ganglia", "vta", "nigra", "hypothalamus", "pituitary"],
     pick: null,
-    view: "inside",
+    view: "paths",
     clear: true,
     tracts: DA_PATHS.map((p) => {
       const flow = dopamineFlow(p.id, drug);

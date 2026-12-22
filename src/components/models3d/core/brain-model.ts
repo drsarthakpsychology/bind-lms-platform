@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import { gunzip, readBrain, type BrainMesh } from "./brain-file";
 import { BRAIN_VIEWS, REGION_COLOR, isInside, type BrainViewId, type RegionId } from "./brain-info";
+import { scan, type ScanPlane } from "./scan";
 import { type Mark, type Model, type Name, type Vec, type Viewer } from "./viewer";
 
 export type Side = "L" | "R" | "mid";
@@ -242,8 +243,8 @@ export class BrainModel implements Model<BrainLook> {
   private first = true;
   private veilMat = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true });
 
-  constructor(private viewer: Viewer, data: BrainData) {
-    viewer.fit = 1.32;
+  constructor(private viewer: Viewer, private data: BrainData) {
+    viewer.fit = 1.14;
     viewer.root.add(this.group);
     const add = (id: string, side: Side, geometry: THREE.BufferGeometry, piece: Piece | null, base: string, canGhost: boolean) => {
       const mat = new THREE.MeshStandardMaterial({ color: base, vertexColors: true, roughness: 0.52, metalness: 0 });
@@ -322,7 +323,7 @@ export class BrainModel implements Model<BrainLook> {
     this.look = look;
     const { focus, pick, view } = look;
     const half = view === "middle";
-    const clear = look.clear || view === "inside";
+    const clear = look.clear || view === "inside" || view === "paths";
     const list = pick && !focus.includes(pick) ? [...focus, pick] : focus;
     const cutting = !!look.cut || view === "cut";
     this.setCut(look.cut ?? (view === "cut" ? { plane: "coronal", at: 0.05 } : null));
@@ -361,7 +362,7 @@ export class BrainModel implements Model<BrainLook> {
       }
       if (cutting) { solid = it.id !== "eye" && it.id !== "optic"; ghost = false; }
       // a picked deep part shows through the deep parts lying over it
-      const dim = solid && inner && clear && !picked && !!pick && isInside(pick);
+      const dim = solid && inner && clear && !picked && ((!!pick && isInside(pick)) || !!look.tracts);
       it.to.alpha = solid ? (dim ? 0.26 : 1) : 0;
       it.to.ghost = ghost ? 1 : 0;
       it.mesh.userData.pick = solid && (own ?? (look.tapAll ? this.owner(it, Object.keys(REGION_PIECES) as RegionId[]) : null));
@@ -402,9 +403,47 @@ export class BrainModel implements Model<BrainLook> {
         this.frame = f;
       }
     }
+    this.setFace(cut);
     // coronal positions count towards the front, which is -x
     if (cut) this.planes[0].constant = cut.at;
     if (cut && this.frame) this.frame.position.set(axis === "coronal" ? -cut.at : 0, axis === "axial" ? cut.at : 0, axis === "sagittal" ? cut.at : 0);
+  }
+
+  private face: { mesh: THREE.Mesh; plane: ScanPlane; at: number } | null = null;
+  private faceWait = 0;
+  /** The exact slice, laid on the cut like a photograph. Worked out at most once a frame while a slider moves. */
+  private setFace(cut: { plane: ScanPlane; at: number } | null) {
+    cancelAnimationFrame(this.faceWait);
+    if (!cut) {
+      if (this.face) drop(this.face.mesh);
+      this.face = null;
+      return;
+    }
+    if (this.face && this.face.plane === cut.plane && this.face.at === cut.at) return;
+    const E = { axial: { s: [-1.4, 1.4], t: [-1.75, 1.75] }, coronal: { s: [-1.4, 1.4], t: [-1.85, 1.35] }, sagittal: { s: [-1.75, 1.75], t: [-1.85, 1.35] } } as const;
+    const ext = E[cut.plane];
+    const paint = () => {
+      const pic = scan(this.data, cut.plane, cut.at, this.data.light ? 180 : 256, true, ext as unknown as { s: [number, number]; t: [number, number] }, null);
+      const map = new THREE.DataTexture(new Uint8Array(pic.px.buffer), pic.w, pic.h, THREE.RGBAFormat);
+      map.flipY = false;
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.minFilter = map.magFilter = THREE.LinearFilter;
+      map.needsUpdate = true;
+      const at = (s: number, t: number): Vec => (cut.plane === "axial" ? [-t, cut.at, s] : cut.plane === "coronal" ? [-cut.at, t, s] : [s, t, cut.at]);
+      const g = new THREE.BufferGeometry();
+      const c = [at(ext.s[0], ext.t[1]), at(ext.s[1], ext.t[1]), at(ext.s[1], ext.t[0]), at(ext.s[0], ext.t[0])];
+      g.setAttribute("position", new THREE.Float32BufferAttribute(c.flat(), 3));
+      g.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
+      g.setIndex([0, 2, 1, 0, 3, 2]);
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      m.userData.ghost = true;
+      if (this.face) drop(this.face.mesh);
+      this.group.add(m);
+      this.face = { mesh: m, plane: cut.plane, at: cut.at };
+      this.viewer.invalidate();
+    };
+    if (this.face) this.faceWait = requestAnimationFrame(paint);
+    else paint();
   }
 
   private headKey = "";
@@ -558,7 +597,7 @@ export class BrainModel implements Model<BrainLook> {
     if (!this.viewer.still)
       this.viewer.tick((_, now) => {
         if (this.tracts !== mine) return false;
-        const sec = (now - t0) / 1000;
+        const sec = Math.max(0, now - t0) / 1000;
         place(sec);
         return sec < 9; // flows for a while, then rests until the student acts
       });
@@ -709,7 +748,10 @@ function drop(g: THREE.Object3D) {
   g.traverse((o) => {
     const m = o as THREE.Mesh;
     m.geometry?.dispose();
-    for (const x of Array.isArray(m.material) ? m.material : m.material ? [m.material] : []) x.dispose();
+    for (const x of Array.isArray(m.material) ? m.material : m.material ? [m.material] : []) {
+      (x as THREE.MeshBasicMaterial).map?.dispose();
+      x.dispose();
+    }
   });
 }
 
