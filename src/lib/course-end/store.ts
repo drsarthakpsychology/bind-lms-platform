@@ -11,6 +11,7 @@ import { todayOf } from "@/lib/clinic/data";
 import { isDate } from "@/lib/clinic/time";
 import { batchIdFor, sendNotifications } from "@/lib/notify/send";
 import { isHiddenAccount } from "@/lib/people/hidden";
+import { removalOf } from "@/lib/people/removal-rules";
 import { buildDataCopy } from "./data-copy";
 import { draftLetter } from "./letter";
 import { fileName, letterPdf, recordPdf, unprintable } from "./pdf";
@@ -192,7 +193,7 @@ export async function adminRequests(db: Db, opts: { canWrite: boolean }, now: nu
   check(r);
   const rows = r.data ?? [];
   if (!rows.length) return empty;
-  const people = await allRowsIn<{ id: string; name: string | null; email: string | null; roll_number: string | null; is_test: boolean | null; deleted_at?: string | null }>(rows.map((x) => x.user_id), (c) => db.from("profiles").select("*").in("id", c).order("id"));
+  const people = await allRowsIn<{ id: string; name: string | null; email: string | null; roll_number: string | null; is_test: boolean | null }>(rows.map((x) => x.user_id), (c) => db.from("profiles").select("*").in("id", c).order("id"));
   check(people);
   const by = new Map((people.data ?? []).map((p) => [p.id, p]));
   const ids = rows.map((x) => x.id);
@@ -208,7 +209,7 @@ export async function adminRequests(db: Db, opts: { canWrite: boolean }, now: nu
   for (const x of rows) {
     const p = by.get(x.user_id);
     // Deleted people and test accounts are in no admin list.
-    if (!p || p.deleted_at || isHiddenAccount(p)) continue;
+    if (!p || removalOf(p) === "deleted" || isHiddenAccount(p)) continue;
     list.push({
       item: { ...toRequest(x, now), userId: x.user_id, name: p.name ?? null, roll: p.roll_number ?? null, address: addressOf.get(x.id) ?? null, credentialId: x.credential_id ?? null, letterSaved: saved.has(x.id) },
       done: isDone(x),

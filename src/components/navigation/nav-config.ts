@@ -224,6 +224,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     tabs: [
       { href: "/admin/credentials/studio", label: "Issue" },
       { href: "/admin/credentials/issued", label: "Issued" },
+      { href: "/admin/credentials/requests", label: "Asked for" },
       { href: "/admin/credentials/types", label: "Types" },
       { href: "/admin/credentials/settings", label: "Settings" },
       // Old addresses: they redirect into the tabs above.

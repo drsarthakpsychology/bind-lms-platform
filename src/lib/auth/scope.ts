@@ -35,6 +35,8 @@ export function lectureOnlyAllowed(pathname: string): boolean {
   if (pathname === "/achievements") return true;
   // The Me tab (new design): account, help, journey and certificates links.
   if (pathname === "/me") return true;
+  // Their own record and their own requests (letter, printed certificate, data).
+  if (pathname === "/me/record" || pathname === "/me/requests") return true;
   return false;
 }
 

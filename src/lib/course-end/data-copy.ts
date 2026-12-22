@@ -31,7 +31,7 @@ const NAMES: Record<string, { table: string; cols: string; label: string; say: (
 };
 
 /** The whole file must fit in one answer of the server (about 4 MB once packed). */
-export const MAX_CHARS = 2_800_000;
+export const MAX_BYTES = 2_800_000;
 const LOG_ROWS = 500;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -150,7 +150,7 @@ export async function buildDataCopy(db: Db, who: { id: string; email: string | n
       return inner ? `<h2>${esc(g.title)}</h2>${inner}` : "";
     }).join("");
   let body = draw();
-  if (body.length > MAX_CHARS) {
+  if (Buffer.byteLength(body) > MAX_BYTES) {
     for (const p of parts.values()) {
       const by = p.spec.log;
       if (by && p.rows.length > LOG_ROWS) p.rows = [...p.rows].sort((a, b) => String(b[by] ?? "").localeCompare(String(a[by] ?? ""))).slice(0, LOG_ROWS);
