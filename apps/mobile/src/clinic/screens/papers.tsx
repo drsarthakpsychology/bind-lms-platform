@@ -1,6 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { File } from "expo-file-system";
-import * as ImagePicker from "expo-image-picker";
 import { FileText } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -14,8 +13,7 @@ import type { Picked } from "@/lecture/handin";
 import { AreaProvider, space, useTheme } from "@/theme";
 import { clinicKeys } from "../api";
 import { ClinicLoaded } from "../loaded";
-import { photosToPdf } from "../images-to-pdf";
-import { caseTitle, checkPdf, sizeOf, type PickedPdf, KIND_NAME, needsUpload, newPaperJob, paperLine, uploadPaper, type MyCases, type PaperJob } from "../papers";
+import { caseTitle, checkPdf, sizeOf, type PickedPdf, KIND_NAME, needsUpload, newPaperJob, paperLine, uploadButton, uploadPaper, type MyCases, type PaperJob } from "../papers";
 import { planCalls, planKeys, useMyCases } from "../plan-api";
 import { Pill, StoneList } from "../ui";
 import { NOT_SET_UP } from "./plan-part";
@@ -79,23 +77,6 @@ function PaperLine({ c, slot, maxBytes, jobs, onDone }: { c: W.ClinicOpdCase; sl
       setError("The file picker did not open. Try again.");
     }
   };
-  const takePhoto = async () => {
-    setError(null);
-    try {
-      const perm = await ImagePicker.requestCameraPermissionsAsync();
-      if (!perm.granted) {
-        haptic.warn();
-        return setError("Camera is off. Allow camera access in your phone settings.");
-      }
-      const r = await ImagePicker.launchCameraAsync({ quality: 0.85 });
-      if (r.canceled || !r.assets.length) return;
-      const pdf = await photosToPdf(r.assets.map((a) => ({ uri: a.uri, mimeType: a.mimeType ?? null })));
-      await send(pdf);
-    } catch (e) {
-      haptic.warn();
-      setError(e instanceof Error ? e.message : "The photo did not work. Try again.");
-    }
-  };
   const open = async () => {
     if (!slot.current) return;
     try {
@@ -136,10 +117,7 @@ function PaperLine({ c, slot, maxBytes, jobs, onDone }: { c: W.ClinicOpdCase; sl
       {share !== null ? null : error && file ? (
         <Button small kind="quiet" full={false} label="Try again" onPress={() => void send(file)} testID={`paper-${c.id}-${slot.kind}-retry`} />
       ) : needsUpload(slot.state) ? (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
-          <Button small kind={slot.state === "overdue" || again ? "primary" : "quiet"} full={false} label={again ? "Photograph again" : "Take photo"} needsServer onPress={() => void takePhoto()} testID={`paper-${c.id}-${slot.kind}-photo`} />
-          <Button small kind="quiet" full={false} label={again ? "Upload PDF again" : "Upload PDF"} needsServer onPress={() => void pick()} testID={`paper-${c.id}-${slot.kind}-upload`} />
-        </View>
+        <Button small kind={slot.state === "overdue" || again ? "primary" : "quiet"} full={false} label={uploadButton(slot.kind, again)} needsServer onPress={() => void pick()} testID={`paper-${c.id}-${slot.kind}-upload`} />
       ) : slot.current ? (
         <Button small kind="text" full={false} label="Open" onPress={() => void open()} testID={`paper-${c.id}-${slot.kind}-open`} />
       ) : null}
