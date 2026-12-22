@@ -169,6 +169,8 @@ export type ClassSpec = {
   meaning: string;
   /** A made-up class, used until at least 10 real students have run it. */
   sample: number[];
+  /** A measure that must be 1 for a run to count in the class totals (runs of an older version of the task do not count). The database function has the same rule. */
+  onlyIf?: string;
 };
 
 /** Class totals only: never a single student's row. */

@@ -299,6 +299,7 @@ export const CHANGE: Practical = {
     unit: " points",
     dp: 0,
     meaning: "Above zero means more mistakes with 8 squares than with 2.",
+    onlyIf: "probe",
     sample: [20, 30, 20, 0, 30, 50, 20, 40, 10, 0, 30, 20, 50, 20, 30, -10, 20, 40, 10, 30, 20, 50, 30, 10],
   },
   stats: (s) => {

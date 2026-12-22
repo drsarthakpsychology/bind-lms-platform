@@ -410,7 +410,8 @@ export function experimentById(id: string): LabExperiment | undefined {
 /* Bias spotter vignettes                                              */
 /* ------------------------------------------------------------------ */
 
-export const BIASES = ["Anchoring", "Availability", "Confirmation bias", "Premature closure", "Diagnostic overshadowing", "Representativeness"] as const;
+/** The order matters: app builds up to 304 pick wrong options from it with a fixed shuffle, and in this order they never offer a case's second right answer as a wrong one. */
+export const BIASES = ["Anchoring", "Premature closure", "Availability", "Diagnostic overshadowing", "Confirmation bias", "Representativeness"] as const;
 export type Bias = (typeof BIASES)[number];
 
 export type BiasCase = {

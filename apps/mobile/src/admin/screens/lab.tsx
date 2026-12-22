@@ -1,19 +1,22 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { ScrollView, View } from "react-native";
 
-import type { AdminLabChart, AdminLabList, AdminLabRecord, AdminLabRow, AdminLabTable } from "@/api/contract";
+import type { AdminLabChart, AdminLabList, AdminLabMarks, AdminLabRecord, AdminLabRow, AdminLabTable } from "@/api/contract";
 import { pushOnce } from "@/api/prefetch";
+import { showNow } from "@/api/optimistic";
 import { keys } from "@/api/queries";
 import { api } from "@/auth";
 import { messageOf } from "@/api/errors";
-import { Button, Row, RowsSkeleton, screenList, T } from "@/ds";
+import { Button, Row, RowsSkeleton, screenList, Sheet, T } from "@/ds";
 import { toast } from "@/ds/toast";
+import { haptic } from "@/lib/haptics";
 import { space, useTheme } from "@/theme";
 import { day } from "../format";
 import { Block, Facts, Figures, FilterChips, Loaded, Meter, Notice, Quiet, SearchBox, Status } from "../kit";
-import { EmptyState, ListRow, Panel, Screen } from "../ui";
+import { guarded, useAdminRole } from "../role";
+import { ControlSwitch, EmptyState, ListRow, Panel, Screen } from "../ui";
 
 /**
  * Lab work (read only): who has done each Psychology Lab practical, their key
@@ -161,6 +164,9 @@ export function AdminLabScreen() {
       : undefined;
   return (
     <Screen title="Lab work" lead="Who has done each practical, their numbers and their reports." testID="admin-lab" onRefresh={() => void q.refetch()} refreshing={q.isRefetching} list={list}>
+      <Panel rows>
+        <Row title="Show or hide experiments" meta="Hide one without closing the Lab" onPress={() => pushOnce("/admin/lab/experiments")} testID="lab-open-marks" />
+      </Panel>
       <Loaded q={q} soon what="Lab work" skeleton={<RowsSkeleton rows={6} />}>
         {(data) =>
           data.status === "not_ready" ? (
@@ -178,6 +184,63 @@ export function AdminLabScreen() {
           )
         }
       </Loaded>
+    </Screen>
+  );
+}
+
+type LabMarkItem = AdminLabMarks["items"][number];
+const marksKey = keys.admin("lab-marks");
+
+/** One experiment's line in the list: what students see, and whether a teacher has checked it. Pure, so it is tested. */
+export const labMarkLine = (m: Pick<LabMarkItem, "hidden" | "checked">) => `${m.hidden ? "Hidden from students" : "Shown to students"} · ${m.checked ? "Checked by a teacher" : "Not checked yet"}`;
+
+/** Every Lab experiment: tap one to hide it from students, or to say a teacher has checked it. Each switch saves at once. */
+export function AdminLabMarksScreen() {
+  const qc = useQueryClient();
+  const { role } = useAdminRole();
+  const q = useQuery({ queryKey: marksKey, queryFn: () => api.get<AdminLabMarks>("/admin/lab/experiments") });
+  const [openId, setOpenId] = React.useState<string | null>(null);
+  const [saving, setSaving] = React.useState(false);
+  const open = q.data?.items.find((m) => m.id === openId) ?? null;
+  const patch = (id: string, change: Partial<LabMarkItem>) => (old: AdminLabMarks): AdminLabMarks => ({ ...old, items: old.items.map((m) => (m.id === id ? { ...m, ...change } : m)) });
+  const set = async (id: string, change: { hidden: boolean } | { checked: boolean }) => {
+    if (saving) return;
+    await guarded(role, "switch", async () => {
+      setSaving(true);
+      const undo = showNow<AdminLabMarks>(qc, marksKey, patch(id, change));
+      try {
+        const saved = await api.post<LabMarkItem>("/admin/lab/experiments", { id, ...change });
+        showNow<AdminLabMarks>(qc, marksKey, patch(id, saved));
+        haptic.success();
+      } catch (e) {
+        undo();
+        haptic.warn();
+        toast.show(messageOf(e));
+      } finally {
+        setSaving(false);
+      }
+    });
+  };
+  return (
+    <Screen title="Lab experiments" lead="Hide one experiment without closing the Lab" testID="admin-lab-marks" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+      <Loaded q={q} soon what="Lab experiments" skeleton={<RowsSkeleton rows={6} />}>
+        {(d) => (
+          <Panel rows>
+            {d.items.map((m) => (
+              <Row key={m.id} title={m.title} meta={labMarkLine(m)} onPress={() => setOpenId(m.id)} testID={`lab-mark-${m.id}`} />
+            ))}
+          </Panel>
+        )}
+      </Loaded>
+      <Sheet open={!!open} onClose={() => setOpenId(null)} title={open?.title} testID="lab-mark-sheet">
+        {open ? (
+          <View style={{ gap: space[3] }}>
+            <ControlSwitch title="Show to students" meta="Hiding it keeps the work students have done." value={!open.hidden} onChange={(v) => void set(open.id, { hidden: !v })} testID="lab-mark-show" />
+            <ControlSwitch title="Checked by a teacher" meta="Only admins see this." value={open.checked} onChange={(v) => void set(open.id, { checked: v })} testID="lab-mark-checked" />
+            <Button kind="text" full label="Close" onPress={() => setOpenId(null)} />
+          </View>
+        ) : null}
+      </Sheet>
     </Screen>
   );
 }

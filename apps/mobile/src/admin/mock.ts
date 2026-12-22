@@ -15,7 +15,7 @@ import type * as X from "./extra";
 import { PEOPLE_VIEWS, STAGES } from "./extra";
 import { inPeopleView } from "./format";
 import { liveMock, liveRoute } from "./mock-live";
-import { labList, labRecord } from "./mock-lab";
+import { labList, labMarks, labRecord, resetLabMarks, setLabMark } from "./mock-lab";
 import { opsMock, opsRoute } from "./mock-ops";
 import { tasksMock, tasksRoute } from "./mock-tasks";
 import { lectureShareRoute, lectureShareState } from "./mock-lecture-share";
@@ -210,6 +210,7 @@ export const adminMock = {
     opsMock.reset();
     tasksMock.reset();
     lectureShareState.reset();
+    resetLabMarks();
   },
   state: () => s,
 };
@@ -788,6 +789,11 @@ export async function adminRoute(req: RawRequest, role: "admin" | "view_admin", 
   if (r12) return is("PATCH", "/admin/lessons/:id") ? tasksMock.withNotice(r12, body) : r12;
   /* ---------------------------------------------------------- lab work (read only) */
   if (is("GET", "/admin/lab")) return ok(labList(query, empty));
+  if (is("GET", "/admin/lab/experiments")) return ok(labMarks(role === "admin"));
+  if (is("POST", "/admin/lab/experiments")) {
+    const r = setLabMark(body);
+    return r ? ok(r) : fail(404, "not_found", "That could not be found.");
+  }
   if ((m = is("GET", "/admin/lab/:user/:exp"))) {
     const r = labRecord(m[0]!, m[1]!, query.run);
     return r ? ok(r) : notFound();
