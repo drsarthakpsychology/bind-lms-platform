@@ -9,6 +9,11 @@ import { G } from "react-native-svg";
 
 import type { BrainMapData } from "@/api/contract";
 import { Chips } from "@/ds/parts";
+import { Button } from "@/ds/button";
+import { Model3D } from "@/models3d/model";
+import type { BrainViewId, RegionId } from "@/models3d/shared/brain-info";
+import { BRAIN_PART } from "@/models3d/shared/brain-parts";
+import type { BrainLook } from "@/models3d/shared/states";
 import { T } from "@/ds/text";
 import { C, Callout, Cv, E, Label, P, Pg, SketchSheet, labelWidth } from "@/sketch/ink";
 import { WidgetFrame } from "./frame";
@@ -114,18 +119,35 @@ export function brainFocus(d: Pick<BrainMapData, "focus" | "notes">): string[] {
   return f.filter((id) => REGIONS.some((r) => r.id === id));
 }
 
+const DEEP = new Set(["thalamus", "hypothalamus", "amygdala", "hippocampus", "basal-ganglia"]);
+const bestView = (id: string | null): BrainViewId => (id === "corpus-callosum" ? "middle" : id && DEEP.has(id) ? "inside" : "side");
+export const BRAIN_TABS: { id: BrainViewId; name: string }[] = [
+  { id: "side", name: "Side" },
+  { id: "inside", name: "Inside" },
+  { id: "middle", name: "Cut in half" },
+  { id: "below", name: "Below" },
+];
+
 export function BrainMapWidget({ d }: { d: BrainMapData }) {
   const focus = brainFocus(d);
   const [pick, setPick] = React.useState<string | null>(focus[0] ?? null);
+  const [view, setView] = React.useState<BrainViewId>(bestView(focus[0] ?? null));
+  const [hurt, setHurt] = React.useState(false);
   const sel = REGIONS.find((r) => r.id === pick);
   const choose = (id: string) => {
+    if (!focus.includes(id)) return;
     setPick(id);
+    setView((v) => (DEEP.has(id) ? (v === "inside" || v === "middle" ? v : "inside") : v === "inside" ? bestView(id) : v));
   };
+  const look: BrainLook = { focus: focus as RegionId[], pick: pick as RegionId | null, view, marks: focus.length > 1, name: sel?.name };
+  const wrong = pick ? BRAIN_PART[pick as RegionId]?.hurt : undefined;
   return (
     <WidgetFrame label="The brain" title={d.title} caption={d.caption} testID="w-brainmap">
-      <BrainMapArt focus={focus} pick={pick} onPick={choose} />
+      <Model3D kind="brain" state={look} onPick={choose} label={`The brain in 3D${sel ? `, ${sel.name} picked` : ""}`} flat={<BrainMapArt focus={focus} pick={pick} onPick={choose} />} />
+      <Chips scroll label="Look from" options={BRAIN_TABS} value={view} onChange={setView} />
       {focus.length ? <Chips label="Brain parts" options={focus.map((id, k) => ({ id, name: `${k + 1} ${REGIONS.find((r) => r.id === id)!.name}` }))} value={pick ?? ""} onChange={choose} /> : null}
-      {sel ? <StepText text={`**${sel.name}${sel.deep ? " (deep inside)" : ""}:** ${d.notes?.[sel.id] ?? ""}`} k={sel.id} /> : <T tone="muted">Tap a numbered part.</T>}
+      {sel ? <StepText text={`**${sel.name}${sel.deep ? " (deep inside)" : ""}:** ${d.notes?.[sel.id] ?? ""}${wrong && hurt ? `\n\n**If it is hurt:** ${wrong}` : ""}`} k={`${sel.id}-${hurt}`} /> : <T tone="muted">Tap a numbered part.</T>}
+      {wrong ? <Button kind="text" label={hurt ? "Hide what goes wrong" : "What if it is hurt?"} onPress={() => setHurt((h) => !h)} testID="brain-hurt" /> : null}
     </WidgetFrame>
   );
 }

@@ -63,7 +63,22 @@ describe("the website's scene widgets, native", () => {
   it("a neuron below threshold does not fire", async () => {
     await render(<WidgetView block={{ t: "widget", kind: "neuron", v: 1, data: {} } as WidgetBlock} ctx={ctx} />);
     await fireEvent.press(screen.getByTestId("neuron-fire"));
-    expect(screen.getByText(/Threshold reached/)).toBeTruthy();
+    expect(screen.getByText(/No spike/)).toBeTruthy();
+  });
+
+  it("GABA-A is drawn as a channel with a booster site, never as a full agonist picture", async () => {
+    await render(<WidgetView block={{ t: "widget", kind: "receptor", v: 1, data: { receptor: "GABA-A" } } as WidgetBlock} ctx={ctx} />);
+    expect(screen.queryByText(/Full agonist/)).toBeNull();
+    await fireEvent.press(screen.getByText("Benzodiazepine"));
+    expect(screen.getByText(/not a full agonist/)).toBeTruthy();
+  });
+
+  it("a medicine at the synapse asks for a guess before it shows the answer", async () => {
+    await render(<WidgetView block={{ t: "widget", kind: "release", v: 1, data: { transmitter: "serotonin" } } as WidgetBlock} ctx={ctx} />);
+    await fireEvent.press(screen.getByText("SSRI, such as sertraline"));
+    expect(screen.queryByText(/blocks the serotonin pump/)).toBeNull();
+    await fireEvent.press(screen.getByTestId("release-up"));
+    expect(screen.getByText(/blocks the serotonin pump/)).toBeTruthy();
   });
 
   it("arrows start and end on the edges of the boxes", () => {

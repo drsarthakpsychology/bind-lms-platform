@@ -78,7 +78,7 @@ describe("explorable scenes", () => {
     expect(status()).toHaveTextContent(/Broca's aphasia/);
     expect(status()).toHaveTextContent(/nicknamed Tan/);
     click(/^Hippocampus/);
-    expect(screen.getByRole("button", { name: "Peel the left side" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "See inside" })).toHaveAttribute("aria-pressed", "true");
     expect(status()).toHaveTextContent(/H\.M\. \(Henry Molaison\)/);
     click("Where is the damage?");
     expect(screen.getByText(/Case 1 · score 0/)).toBeInTheDocument();
@@ -188,12 +188,12 @@ describe("explorable scenes", () => {
     vi.useFakeTimers();
     render(<BrainExplorer d={{}} />);
     expect(screen.queryByRole("button", { name: /tour/i })).toBeNull();
-    click(/^Middle view/);
+    click("Cut in half");
     expect(status()).toHaveTextContent(/Middle view \(medial\)|medial/i);
-    expect(screen.getByRole("button", { name: "Peel the left side" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Cut in half" })).toHaveAttribute("aria-pressed", "true");
     click(/^Front cut/);
     expect(status()).toHaveTextContent(/basal ganglia/);
-    click("Side view");
+    click("Side");
     expect(status()).toHaveTextContent(/central sulcus separates frontal from parietal/);
   });
 

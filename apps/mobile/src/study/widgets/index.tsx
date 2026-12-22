@@ -8,8 +8,12 @@ import { config } from "@/lib/config";
 import { useTheme } from "@/theme";
 import { BrainExplorerWidget } from "./brain-explorer";
 import { BrainMapWidget } from "./brainmap";
-import { CurveWidget, FigureWidget, FlowWidget, LayersWidget, SynapseWidget } from "./diagrams";
-import { ActionPotentialWidget, AmesRoomWidget, AttentionWidget, BrainSlicerWidget, ConditioningWidget, ConservationWidget, DissonanceWidget, GenogramWidget, HpaLoopWidget, HypnogramWidget, IllusionWidget, JourneyWidget, MemoryFlowWidget, NervousSystemWidget, NeuronWidget, PathwaysWidget, ReceptorWidget, ReleaseWidget, StrangeWidget, StressWidget, Synapse3dWidget } from "./scenes";
+import { CurveWidget, FigureWidget, FlowWidget, LayersWidget } from "./diagrams";
+import { ActionPotentialWidget, AmesRoomWidget, AttentionWidget, ConditioningWidget, ConservationWidget, DissonanceWidget, GenogramWidget, HpaLoopWidget, HypnogramWidget, IllusionWidget, JourneyWidget, MemoryFlowWidget, NervousSystemWidget, StrangeWidget, StressWidget } from "./scenes";
+import { BrainSlicerWidget, PathwaysWidget } from "./brain-models";
+import { NeuronWidget } from "./neuron";
+import { ReceptorWidget } from "./receptor";
+import { ReleaseWidget, Synapse3dWidget, SynapseWidget } from "./synapse";
 import { BuildWidget, CompareWidget, DecideWidget, ExperimentWidget, GuessWidget, MoodlineWidget, RevealWidget, SortWidget, ThoughtRecordWidget, TimelineWidget, WorkedWidget } from "./interactive";
 
 /**

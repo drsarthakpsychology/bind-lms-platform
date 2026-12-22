@@ -45,6 +45,7 @@ import { JourneyArt } from "@/sketch/journey-art";
 import { ReceptorArt, SIGNAL, type LigandId } from "@/sketch/receptor-art";
 import { ChoiceScene, StepPicker, StepScene, StepText, type SceneDef, type Variant } from "./engine";
 import { WidgetFrame } from "./frame";
+import { FiringNeuron } from "./neuron";
 
 const n = (id: string, label: string, x: number, y: number, extra: { w?: number; h?: number; round?: boolean } = {}) => ({ id, label, x, y, ...extra });
 
@@ -154,86 +155,22 @@ export function JourneyWidget({ d }: { d: JourneyData }) {
 
 /* ----------------------------------------------------------------- neuron */
 
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-
-function Spark({ t: tv, from, to, color, line }: { t: { value: number }; from: number; to: number; color: string; line: string }) {
-  const props = useAnimatedProps(() => ({ cx: from + (to - from) * tv.value, opacity: tv.value > 0 && tv.value < 1 ? 1 : 0.0001 }));
-  return <AnimatedCircle cy={88} r={7} fill={color} stroke={line} strokeWidth={1.6} animatedProps={props} />;
-}
-
-export function NeuronWidget({ d }: { d: NeuronData }) {
-  const c = useTheme();
-  const reduce = useReducedMotion();
-  const [myelin, setMyelin] = React.useState(d.myelinated ?? true);
-  const [strength, setStrength] = React.useState(70);
-  const [shot, setShot] = React.useState(0);
-  const tv = useSharedValue(0);
-  const fires = strength >= 50;
-  const fire = () => {
-    haptic.select();
-    setShot((s) => s + 1);
-    if (!fires) return;
-    tv.set(0);
-    tv.set(withTiming(1, { duration: reduce ? 0 : myelin ? 700 : 2200, easing: Easing.linear }));
-  };
-  const text =
-    shot === 0
-      ? "Set the strength, then fire."
-      : fires
-        ? `Threshold reached, so it is all or none: sodium rushes in (the spike up), then potassium flows out (the fall and a brief dip below resting). ${myelin ? "With myelin the signal leaps from gap to gap, many times faster." : "Without myelin it travels slowly; this is part of what goes wrong in multiple sclerosis."} At the end, the terminal releases its messengers.`
-        : "Below threshold: a small blip that fades. No action potential, and nothing is released. A neuron never fires 'a little'; it fires fully or not at all.";
-  return (
-    <WidgetFrame label="How a neuron fires" title={d.title} caption={d.caption} testID="w-neuron">
-      <SketchSheet name={`neuron-${myelin}`} w={380} h={150} label={fires ? "The signal travels down the axon" : "Too weak: no signal"}>
-        <P k="n-dend" d="M60 74 L30 48 M30 48 L14 52 M30 48 L26 30 M56 104 L24 118 M24 118 L12 112 M24 118 L22 134 M52 66 L48 38" sw={1.8} single />
-        <E k="n-soma" cx={70} cy={88} w={52} h={46} sw={2.2} fill={C.wash} fillStyle="solid" />
-        <E k="n-nuc" cx={68} cy={88} w={16} h={14} sw={1.4} fill={C.blue} gap={3} />
-        <L k="n-axon" x1={94} y1={88} x2={318} y2={88} sw={2.4} />
-        {myelin ? [116, 160, 204, 248, 292].map((x) => <R key={x} k={`n-my${x}`} x={x} y={79} w={30} h={18} sw={1.6} fill={C.paper} fillStyle="solid" />) : null}
-        <P k="n-term" d="M318 88 L344 68 M318 88 L350 88 M318 88 L344 110" sw={1.8} single />
-        {[66, 88, 112].map((y) => <E key={y} k={`n-bout${y}`} cx={y === 88 ? 354 : 348} cy={y} w={11} h={11} sw={1.4} fill={C.lime} fillStyle="solid" />)}
-        <Spark t={tv} from={100} to={340} color={c.sk.lime} line={c.sk.ink} />
-        <Label x={10} y={20} size={14} bold={false}>
-          {myelin ? "myelin: the signal jumps from gap to gap" : "no myelin: the signal creeps along"}
-        </Label>
-      </SketchSheet>
-      <View style={{ gap: space[1] }}>
-        <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-          <T v="small">Stimulus strength</T>
-          <T v="small" tone="muted">
-            {fires ? "above threshold" : "below threshold"}
-          </T>
-        </View>
-        <Slider value={strength} min={0} max={100} onChange={setStrength} label="Stimulus strength" format={(v) => (v >= 50 ? "above threshold" : "below threshold")} />
-      </View>
-      <View style={{ flexDirection: "row", gap: space[3] }}>
-        <Button kind="quiet" full={false} label="Fire" onPress={fire} testID="neuron-fire" style={{ flex: 1 }} />
-        <Button kind="quiet" full={false} label={myelin ? "Myelin on" : "Myelin off"} onPress={() => setMyelin((m) => !m)} style={{ flex: 1 }} />
-      </View>
-      <StepText text={text} k={`${shot}-${fires}-${myelin}`} />
-    </WidgetFrame>
-  );
-}
 
 /* --------------------------------------------------------------- pathways */
 
-const DA_PATHS = [
-  { id: "mesolimbic", name: "Mesolimbic", from: [196, 132], to: [150, 104], role: "reward and motivation; overactive in psychosis (hallucinations, delusions)", blocked: "Positive symptoms ease. This is the effect you want.", rescued: "Still blocked enough: positive symptoms stay controlled.", partial: "Where dopamine is too high, the partial agonist takes its place and gives a smaller signal: positive symptoms ease." },
-  { id: "mesocortical", name: "Mesocortical", from: [196, 132], to: [76, 62], role: "thinking, planning and drive; underactive in negative and cognitive symptoms", blocked: "Can worsen apathy, flat mood and slowed thinking.", rescued: "One explanation: serotonin 2A block lets a little more dopamine through here, so negative symptoms worsen less.", partial: "Where dopamine is low, the partial agonist keeps some signal going, so negative symptoms are less likely to worsen." },
-  { id: "nigrostriatal", name: "Nigrostriatal", from: [206, 128], to: [160, 78], role: "movement control", blocked: "Movement side effects: stiffness, tremor, restlessness (akathisia), and later tardive dyskinesia.", rescued: "Less blocked in practice: fewer movement side effects.", partial: "Partly switched on rather than blocked: stiffness is uncommon, but restlessness (akathisia) is common." },
-  { id: "tuberoinfundibular", name: "Tuberoinfundibular", from: [168, 124], to: [166, 152], role: "dopamine here keeps prolactin low", blocked: "Prolactin rises: breast changes, missed periods, sexual problems.", rescued: "Prolactin rise is usually smaller (with exceptions such as risperidone).", partial: "Enough signal stays to keep prolactin low; prolactin often falls." },
+const DA_LINES = [
+  { id: "mesolimbic", from: [196, 132], to: [150, 104] },
+  { id: "mesocortical", from: [196, 132], to: [76, 62] },
+  { id: "nigrostriatal", from: [206, 128], to: [160, 78] },
+  { id: "tuberoinfundibular", from: [168, 124], to: [166, 152] },
 ] as const;
 
-export function PathwaysWidget({ d }: { d: PathwaysData }) {
-  const [pick, setPick] = React.useState<string>(DA_PATHS[0].id);
-  const [block, setBlock] = React.useState<"none" | "d2" | "d2-2a" | "partial">(d.start ?? "none");
-  const sel = DA_PATHS.find((p) => p.id === pick)!;
-  const text = `**${sel.name}:** ${sel.role}. ${block === "none" ? "Dopamine flows normally." : block === "d2" ? sel.blocked : block === "partial" ? sel.partial : sel.rescued}`;
+/** The flat paths, shown where 3D cannot run. */
+export function PathwaysArt({ pick, block, name }: { pick: string; block: string; name: string }) {
   return (
-    <WidgetFrame label="Dopamine pathways" title={d.title ?? "The four dopamine pathways"} caption={d.caption} testID="w-pathways">
-      <SketchSheet name="pathways" w={320} h={200} label={`Brain cut down the middle, front to the left, with the four dopamine pathways; ${sel.name} picked`}>
+      <SketchSheet name="pathways" w={320} h={200} label={`Brain cut down the middle, front to the left, with the four dopamine pathways; ${name} picked`}>
         <P k="pw-brain" d="M40 110 C30 50 110 14 190 22 C262 28 300 74 290 118 C282 150 250 160 220 150 C206 172 200 186 196 196 M220 150 C150 166 70 160 40 110 Z" fill={C.wash} fillStyle="solid" sw={2} />
-        {DA_PATHS.map((p) => {
+        {DA_LINES.map((p) => {
           const on = p.id === pick;
           const weak = block !== "none" && block !== "partial" && !(block === "d2-2a" && p.id !== "mesolimbic");
           return <Arrow key={p.id} k={`pw-${p.id}-${block === "partial" ? "p" : "n"}`} from={p.from as unknown as [number, number]} to={p.to as unknown as [number, number]} bend={0.15} stroke={on ? C.blue : C.soft} sw={on ? 3 : 1.8} dash={weak ? "5 5" : block === "partial" ? "9 4" : undefined} />;
@@ -246,46 +183,12 @@ export function PathwaysWidget({ d }: { d: PathwaysData }) {
           front
         </Label>
       </SketchSheet>
-      <Chips label="Pathway" options={DA_PATHS.map((p) => ({ id: p.id, name: p.name }))} value={pick} onChange={setPick} />
-      <Chips
-        label="Medicine"
-        options={[
-          { id: "none", name: "No medicine" },
-          { id: "d2", name: "D2 blocker" },
-          { id: "d2-2a", name: "D2 + serotonin 2A block" },
-          ...(d.start === "partial" ? [{ id: "partial", name: "D2 partly switched on" }] : []),
-        ]}
-        value={block}
-        onChange={(v) => setBlock(v as typeof block)}
-      />
-      <StepText text={text} k={`${pick}-${block}`} />
-    </WidgetFrame>
   );
 }
 
 /* --------------------------------------------------------------- receptor */
 
-const LIGANDS = [
-  { id: "none", name: "Nothing bound", signal: 0.15, text: "Many receptors give a small background signal on their own (constitutive activity)." },
-  { id: "full", name: "Full agonist", signal: 1, text: "Fits and switches the receptor fully on: maximum signal. The body's own neurotransmitter usually acts like this." },
-  { id: "partial", name: "Partial agonist", signal: 0.5, text: "Fits but only half-switches the receptor on. When the natural messenger is low it raises the signal; when it is high it competes and lowers it. Aripiprazole works this way at dopamine D2 receptors." },
-  { id: "antagonist", name: "Antagonist", signal: 0.15, text: "Sits in the slot without switching anything on, and blocks the natural messenger from getting in. The signal stays at background." },
-  { id: "inverse", name: "Inverse agonist", signal: 0, text: "Binds and pushes the receptor below its background level: the signal falls under baseline. Some antihistamines and pimavanserin act like this." },
-];
 
-export function ReceptorWidget({ d }: { d: ReceptorData }) {
-  const receptor = d.receptor ?? "receptor";
-  return (
-    <ChoiceScene
-      name="receptor"
-      label="At the receptor"
-      title={d.title ?? `What binds to the ${receptor}?`}
-      caption={d.caption}
-      options={LIGANDS}
-      art={(id) => <ReceptorArt id={id as LigandId} receptor={receptor} label={`${LIGANDS.find((x) => x.id === id)!.name} at the ${receptor}: signal ${Math.round(SIGNAL[id as LigandId] * 100)}%`} />}
-    />
-  );
-}
 
 /* ----------------------------------------------------------- conditioning */
 
@@ -538,15 +441,9 @@ const RELEASE_STEPS = (tx: string) =>
     { id: "bind", name: "Binding", on: ["cleft", "receptor"], flow: [["cleft", "receptor"]], text: `${tx} drifts across the gap in under a millisecond and binds to receptors on the next cell, opening channels or starting signals inside it.` },
     { id: "clear", name: "Clearing up", on: ["cleft", "pump"], flow: [["cleft", "pump"]], text: "The messenger is pumped back into the first cell (reuptake) or broken down by enzymes, so the signal is short and crisp. Most psychiatric medicines act on one of these steps." },
   ]);
-const RELEASE_DRUGS = [
-  { id: "ssri", name: "SSRI (blocks reuptake)", text: "Blocks the serotonin pump. Serotonin stays in the gap longer and keeps binding." },
-  { id: "maoi", name: "MAOI (blocks breakdown)", text: "Blocks monoamine oxidase, the enzyme that breaks the messenger down inside the terminal, so more is stored and released." },
-  { id: "amph", name: "Amphetamine (pushes it out)", text: "Enters the terminal and pushes dopamine and noradrenaline out through the pumps, running them backwards." },
-  { id: "botox", name: "Botulinum toxin (blocks release)", text: "Stops the vesicles fusing, so no acetylcholine is released at all: the muscle stays relaxed." },
-  { id: "antag", name: "Receptor blocker (antagonist)", text: "Sits on the receptor without switching it on, so the messenger cannot bind. Antipsychotics block dopamine D2 receptors this way." },
-];
 
-function releaseDef(tx: string): SceneDef {
+/** The flat synapse, shown where 3D cannot run. */
+export function releaseDef(tx: string): SceneDef {
   return {
     w: 320,
     h: 230,
@@ -556,19 +453,7 @@ function releaseDef(tx: string): SceneDef {
   };
 }
 
-export function ReleaseWidget({ d }: { d: ReleaseData }) {
-  const tx = d.transmitter ?? "the neurotransmitter";
-  return (
-    <View style={{ gap: space[3] }}>
-      <StepScene name="release" label="At the synapse" title={d.title ?? "How a messenger is released"} caption={d.caption} variants={[{ id: "r", name: "Release", def: releaseDef(tx) }]} />
-      <ChoiceScene name="release-drugs" label="What medicines and toxins change" options={RELEASE_DRUGS} art={() => null} />
-    </View>
-  );
-}
 
-export function Synapse3dWidget({ d }: { d: Synapse3dData }) {
-  return <StepScene name="synapse3d" label="Inside a synapse" title={d.title ?? "A synapse, step by step"} caption={d.caption} variants={[{ id: "s", name: "Synapse", def: releaseDef(d.transmitter ?? "the neurotransmitter") }]} />;
-}
 
 /* -------------------------------------------------------------- hypnogram */
 
@@ -759,7 +644,7 @@ export function NervousSystemWidget({ d }: { d: NervousSystemData }) {
 
 /* ------------------------------------------------------- actionpotential */
 
-const AP_PHASES = [
+export const AP_PHASES = [
   { id: "rest", name: "Resting", t: [0, 8], text: "At rest the inside of the neuron is about −70 mV compared with the outside, held there by the sodium-potassium pump." },
   { id: "rise", name: "Reaching threshold", t: [8, 10], text: "Incoming signals nudge the voltage up. At about −55 mV (threshold) voltage-gated sodium channels open." },
   { id: "depol", name: "Depolarisation", t: [10, 13], text: "Sodium rushes in and the inside swings positive, up to about +30 mV, in under a millisecond. All or none: a stronger push does not make a bigger spike, only more spikes." },
@@ -778,6 +663,7 @@ export function ActionPotentialWidget({ d }: { d: ActionPotentialData }) {
   const trace = React.useMemo(() => ({ t: "path" as const, d: traceD }), [traceD]);
   return (
     <WidgetFrame label="The action potential" title={d.title} caption={d.caption} testID="w-actionpotential">
+      <FiringNeuron myelin={d.myelinated ?? true} />
       <Seen>
       <SketchSheet name="ap" w={320} h={180} label={`Voltage over time. ${ph.name}`}>
         <L k="ap-thr" x1={36} y1={Y(-55)} x2={314} y2={Y(-55)} stroke={C.red} sw={1.2} dash="5 4" single />
@@ -854,40 +740,20 @@ export function GenogramWidget({ d }: { d: GenogramData }) {
 
 /* ------------------------------------------------------------ brainslicer */
 
-const PLANES = [
+export const PLANES = [
   { id: "sagittal", name: "Sagittal", text: "Cut from front to back down the middle: you see the corpus callosum, the brainstem and the cerebellum side by side. This is the view of most textbook brain drawings." },
   { id: "coronal", name: "Coronal", text: "Cut from ear to ear, like slicing bread: both halves side by side, the ventricles in the middle and the hippocampus low on each side. Used to look for hippocampal shrinking." },
   { id: "axial", name: "Axial", text: "Cut flat, as if looking down from above: the usual CT and MRI view. Left on the scan is often the patient's right." },
 ];
-const TREAT = [
+export const TREAT = [
   { id: "tms", name: "TMS", text: "Transcranial magnetic stimulation: a coil on the scalp makes brief magnetic pulses that make the neurons just under it fire. For depression it is aimed at the left dorsolateral prefrontal cortex, daily for several weeks. Awake, no anaesthetic; a headache is the common side effect." },
   { id: "ect", name: "ECT", text: "Electroconvulsive therapy: under anaesthesia and a muscle relaxant, a brief current causes a controlled seizure, usually 6 to 12 sessions. The most effective treatment for severe or psychotic depression and catatonia. Short-term memory problems are the main side effect." },
 ];
 
-export function BrainSlicerWidget({ d }: { d: BrainSlicerData }) {
-  const [mode, setMode] = React.useState<"slice" | "treat">(d.start === "tms" || d.start === "ect" ? "treat" : "slice");
-  const opts = mode === "slice" ? PLANES : TREAT;
+/** The flat brain with a slice, a coil or electrodes, shown where 3D cannot run. */
+export function SlicerArt({ id, name }: { id: string; name: string }) {
   return (
-    <View style={{ gap: space[3] }}>
-      <Chips
-        label="Show"
-        options={[
-          { id: "slice", name: "Slices" },
-          { id: "treat", name: "Brain stimulation" },
-        ]}
-        value={mode}
-        onChange={(v) => setMode(v as "slice" | "treat")}
-      />
-      <ChoiceScene
-        key={mode}
-        name="brainslicer"
-        label={mode === "slice" ? "Ways to slice the brain" : "Treating through the skull"}
-        title={d.title}
-        caption={d.caption}
-        options={opts}
-        start={d.start === "ect" ? "ect" : undefined}
-        art={(id) => (
-          <SketchSheet name={`slicer-${id}`} w={320} h={180} label={opts.find((o) => o.id === id)?.name ?? id}>
+          <SketchSheet name={`slicer-${id}`} w={320} h={180} label={name}>
             {id === "sagittal" || id === "tms" || id === "ect" ? (
               <P k="sl-side" d="M40 100 C30 46 110 14 180 18 C250 22 290 66 284 108 C280 140 252 156 220 152 C170 150 80 150 40 100 Z" fill={C.wash} fillStyle="solid" sw={2} />
             ) : (
@@ -919,9 +785,6 @@ export function BrainSlicerWidget({ d }: { d: BrainSlicerData }) {
               </>
             ) : null}
           </SketchSheet>
-        )}
-      />
-    </View>
   );
 }
 
