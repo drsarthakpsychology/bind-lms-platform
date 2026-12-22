@@ -2510,6 +2510,8 @@ export type AdminLabList = {
   /** Pass as ?cursor= for the next page; null on the last page. */
   next: string | null;
 };
+/** GET /admin/lab/experiments (any admin); POST { id, hidden?, checked? } answers the one item (Super Admin). hidden: students do not see it. checked: a teacher has checked it (admins only). */
+export type AdminLabMarks = { v: 1; canWrite: boolean; items: { id: string; title: string; hidden: boolean; checked: boolean }[] };
 export type AdminLabTable = { caption: string; head: string[]; rows: (string | number)[][]; note?: string };
 export type AdminLabChart =
   | { kind: "bars"; label: string; unit: string; items: { label: string; value: number; highlight?: boolean }[] }

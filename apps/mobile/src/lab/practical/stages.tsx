@@ -9,6 +9,7 @@ import { safePath } from "@/lib/svg-safe";
 import { Enter, Press, ProgressFill } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { loadDraft, saveDraft, saveFailed, sendDesign, sendReport, sendStage, sendStep, useClassData, EMPTY_REPORT, type DesignAnswer } from "./api";
+import { ROUGH } from "../rough";
 import type { Chart, DesignPart, DesignReveal, PracticalSpec, ReportGrade, ReportSection, ReportText, RunOut, StepCheck, StepOut, Table } from "./types";
 
 /**
