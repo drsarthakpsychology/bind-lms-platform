@@ -9,6 +9,7 @@ import { MEDS } from "@/lib/meds";
 import { MECHANISMS, mechanismOf } from "@/lib/meds/mechanisms";
 import { medVisuals } from "@/lib/meds/visuals";
 import { medicineDiagrams, type MedDiagram } from "@/lib/meds/diagrams";
+import { lostNotes } from "@/lib/study/visual-data";
 import { DRUGS } from "@/lib/games-sims/rx/drugs";
 
 const plan = (id: string): MedDiagram[] => {
@@ -18,6 +19,10 @@ const plan = (id: string): MedDiagram[] => {
 
 /** Medicines whose main action is on a pump, an enzyme, a channel or a second site: they must never get a lock picture with their own name. */
 const INDIRECT = ["sertraline", "escitalopram", "fluoxetine", "paroxetine", "fluvoxamine", "clomipramine", "venlafaxine", "desvenlafaxine", "duloxetine", "bupropion", "methylphenidate", "atomoxetine", "donepezil", "valproate", "lamotrigine", "lorazepam", "clonazepam", "alprazolam", "diazepam", "chlordiazepoxide", "zolpidem"];
+/** Pump blockers: one picture of the synapse, with and without the medicine, instead of a receptor drawing. */
+const PUMP = ["sertraline", "escitalopram", "fluoxetine", "paroxetine", "fluvoxamine", "clomipramine", "venlafaxine", "desvenlafaxine", "duloxetine", "bupropion", "methylphenidate", "atomoxetine", "amitriptyline", "imipramine"];
+/** Medicines at a receptor that is itself a channel: its own figure, never the lock-and-signal drawing. */
+const CHANNEL = ["lorazepam", "clonazepam", "alprazolam", "diazepam", "chlordiazepoxide", "zolpidem", "valproate", "lamotrigine", "memantine"];
 /** No receptor picture at all (the medicine works inside the cell, on a channel or an enzyme). */
 const NONE = ["lithium", "carbamazepine", "oxcarbazepine", "pregabalin", "disulfiram", "acamprosate"];
 
@@ -41,7 +46,8 @@ describe("medicine receptor explainer", () => {
       const p = plan(id);
       expect(p.some((d) => d.kind === "receptor"), id).toBe(false);
       const m = p.find((d) => d.kind === "messenger");
-      expect(m, id).toBeTruthy();
+      if (PUMP.includes(id) || CHANNEL.includes(id)) expect(m, id).toBeUndefined();
+      else expect(m, id).toBeTruthy();
       if (m?.kind === "messenger") {
         const name = MEDS.find((x) => x.id === id)!.name;
         expect(m.messenger.toLowerCase()).not.toContain(name.toLowerCase());
@@ -55,6 +61,49 @@ describe("medicine receptor explainer", () => {
       const p = plan(id);
       expect(p.some((d) => d.kind === "receptor" || d.kind === "messenger"), id).toBe(false);
       expect(p.some((d) => d.kind === "note"), id).toBe(true);
+    }
+  });
+
+  it("draws each fact once: a pump blocker gets the synapse, with both pumps when it blocks two", () => {
+    for (const id of PUMP) {
+      const p = plan(id);
+      expect(p.filter((d) => d.kind === "synapse").length, id).toBe(1);
+      expect(p.some((d) => d.kind === "receptor" || d.kind === "messenger" || d.kind === "figure"), id).toBe(false);
+    }
+    const also = (id: string) => {
+      const d = plan(id).find((x) => x.kind === "synapse");
+      return d?.kind === "synapse" ? d.also : undefined;
+    };
+    expect(also("venlafaxine")).toBe("serotonin");
+    expect(also("methylphenidate")).toBe("noradrenaline");
+    expect(also("sertraline")).toBeUndefined();
+    expect(also("atomoxetine")).toBeUndefined();
+  });
+
+  it("never draws a channel (GABA-A, NMDA) as a receptor cup", () => {
+    for (const med of MEDS) for (const d of plan(med.id)) if (d.kind === "receptor" || d.kind === "messenger") expect(d.receptor, med.id).not.toMatch(/^(GABA-A|NMDA)$/);
+  });
+
+  it("draws blood levels in real days with the medicine's own half-life and doses", () => {
+    const half = (id: string) => plan(id).find((d) => d.kind === "halfLife");
+    expect(half("lithium")).toMatchObject({ h: 24, every: 24 });
+    expect(half("fluoxetine")).toMatchObject({ h: 216, every: 24 });
+    expect(half("disulfiram")).toBeUndefined();
+    for (const med of MEDS) {
+      const d = half(med.id);
+      if (d?.kind === "halfLife") expect(d.h && d.every, med.id).toBeTruthy();
+    }
+  });
+
+  it("keeps the body drawing for special routes, and one line for ordinary tablets", () => {
+    const j = (id: string) => plan(id).find((d) => d.kind === "journey");
+    expect(j("sertraline")).toHaveProperty("line");
+    expect(j("buprenorphine")).not.toHaveProperty("line");
+    expect(j("buprenorphine")).toMatchObject({ routes: ["sublingual", "depot"] });
+    for (const med of MEDS) {
+      const d = j(med.id);
+      if (d?.kind === "journey" && d.routes.some((r) => r !== "oral" && r !== "iv")) expect(d.line, med.id).toBeUndefined();
+      if (d?.kind === "journey") expect(lostNotes({ routes: d.routes, notes: d.notes ?? {} }), med.id).toEqual([]);
     }
   });
 

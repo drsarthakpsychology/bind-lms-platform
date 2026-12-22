@@ -515,23 +515,25 @@ function Reveal({ d }: { d: RevealData }) {
  * opens the same picture here, so nobody loses their place. Nothing of it is
  * drawn until it is opened. Also used in Exam Prep for a picture already shown.
  */
-export function SamePicture({ d }: { d: LinkData }) {
+export function SamePicture({ d, children }: { d: LinkData; children?: React.ReactNode }) {
   const [open, setOpen] = React.useState(false);
   if (!d.pic) return null;
   const own = (d.pic.data as { title?: unknown }).title;
   const name = d.title ?? (typeof own === "string" ? own : null);
   return (
-    <details className="group rounded-xl border-2 border-foreground/25 bg-card" onToggle={(e) => { if (e.currentTarget.open) setOpen(true); }}>
-      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-3 py-2 [&::-webkit-details-marker]:hidden">
-        <ImageIcon className="size-5 shrink-0 text-link" aria-hidden />
-        <span className="min-w-0 flex-1 text-[0.95rem] leading-snug">
-          <span className="font-semibold">Same picture{name ? ": " : ""}</span>{name ? <Rich text={name} /> : null}
-        </span>
-        <ChevronRight className="size-5 shrink-0 transition-transform duration-fast group-open:rotate-90" aria-hidden />
-      </summary>
-      {open ? <div className="px-2 pb-2"><Widget kind={d.pic.kind} data={d.pic.data as WidgetData} /></div> : null}
-      {d.note ? <p className="px-3 pb-3 text-[0.95rem]"><Rich text={d.note} /></p> : null}
-    </details>
+    <div className="space-y-2">
+      {d.note ? <p><Rich text={d.note} /></p> : null}
+      <details className="group rounded-xl border-2 border-foreground/25 bg-card" onToggle={(e) => { if (e.currentTarget.open) setOpen(true); }}>
+        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-3 py-2 [&::-webkit-details-marker]:hidden">
+          <ImageIcon className="size-5 shrink-0 text-link" aria-hidden />
+          <span className="min-w-0 flex-1 text-[0.95rem] leading-snug">
+            <span className="font-semibold">Same picture{name ? ": " : ""}</span>{name ? <Rich text={name} /> : null}
+          </span>
+          <ChevronRight className="size-5 shrink-0 transition-transform duration-fast group-open:rotate-90" aria-hidden />
+        </summary>
+        {open ? <div className="px-2 pb-2"><Widget kind={d.pic.kind} data={d.pic.data as WidgetData} />{children}</div> : null}
+      </details>
+    </div>
   );
 }
 

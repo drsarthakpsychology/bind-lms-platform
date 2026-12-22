@@ -57,7 +57,7 @@ export default async function LongAnswerPage({ params }: Params) {
         plan={item.plan}
         keyPoints={item.keyPoints}
         pitfalls={item.pitfalls}
-        answer={<LongAnswerBody blocks={item.blocks} visuals={item.visuals} />}
+        answer={<LongAnswerBody blocks={item.blocks} visuals={item.visuals} owner={item.id} />}
         study={study}
         prev={prev ? longHref(prev) : null}
         next={next ? longHref(next) : null}

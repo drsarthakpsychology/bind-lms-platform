@@ -41,7 +41,7 @@ export function SubjectTabs({ subject, active, counts }: { subject: string; acti
  * A model answer: its blocks (headings, bullets, tables) with each diagram
  * after the heading it names, or at the end. A diagram that fails is skipped.
  */
-export function LongAnswerBody({ blocks, visuals = [] }: { blocks: Block[]; visuals?: PrepVisual[] }) {
+export function LongAnswerBody({ blocks, visuals = [], owner = "" }: { blocks: Block[]; visuals?: PrepVisual[]; /** The question these pictures belong to. */ owner?: string }) {
   const at = placeVisuals(headingsOf(blocks), visuals);
   const after = new Map<number, PrepVisual[]>();
   const end: PrepVisual[] = [];
@@ -69,7 +69,7 @@ export function LongAnswerBody({ blocks, visuals = [] }: { blocks: Block[]; visu
         <div key={i} className="min-w-0 space-y-5">
           {p.blocks.length ? <Blocks blocks={p.blocks} /> : null}
           {p.visuals.map((v, j) => (
-            <PrepVisualView key={j} visual={v} />
+            <PrepVisualView key={j} owner={owner} visual={v} />
           ))}
         </div>
       ))}

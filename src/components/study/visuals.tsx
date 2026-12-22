@@ -494,7 +494,8 @@ function HalfLife({ d }: { d: CurveData }) {
           <Label x={GX1} y={GY0 + 40} size={14} anchor="end" bold={false}>{`${unit}, one dose ${every === 24 ? "a day" : `every ${timeWords(every)}`}`}</Label>
         </Chart>
       </div>
-      <Pick label="Doses" options={DOSE_PLANS} value={plan} onChange={setPlan} />
+      {/* A loading dose is offered for one named medicine only where the text is about it. */}
+      <Pick label="Doses" options={own && d.plan !== "load" ? DOSE_PLANS.filter((x) => x.id !== "load") : DOSE_PLANS} value={plan} onChange={setPlan} />
       <div className="mt-3"><Slider label="Half-life" value={h} min={Math.max(1, Math.round(start / 4))} max={Math.round(start * 2)} step={step} onChange={setH} fmt={timeWords} /></div>
       <SaidText text={levelWords(h, every, plan)} />
     </>

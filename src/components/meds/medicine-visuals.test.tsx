@@ -8,7 +8,8 @@
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { MEDS } from "@/lib/meds";
-import { mechanismFigure, mechanismOf } from "@/lib/meds/mechanisms";
+import { medicineDiagrams } from "@/lib/meds/diagrams";
+import { mechanismOf } from "@/lib/meds/mechanisms";
 import { medVisuals } from "@/lib/meds/visuals";
 import { MedicineSketches } from "./medicine-visuals";
 import { labelProblems } from "@/components/sketch/check";
@@ -16,20 +17,28 @@ import { labelProblems } from "@/components/sketch/check";
 vi.mock("@/lib/tips/store", () => ({ useTip: () => ({ seen: true, dismiss: () => {} }), dismissTip: () => {} }));
 
 describe("medicine pictures", () => {
-  it("every medicine shows its receptor (when it has one), its journey and each of its own pictures, all hand-drawn", () => {
+  it("draws every picture in the plan: study figures, hand-drawn sketches, and the journey closed when it is ordinary", () => {
     for (const med of MEDS) {
-      const mech = mechanismOf(med.id);
-      const visuals = medVisuals(med.id);
-      const { container, unmount } = render(<MedicineSketches med={med} mech={mech} visuals={visuals} />);
-      // The labelled study figure (svg[data-fig]) is counted apart from the hand-drawn sketches.
+      const plan = medicineDiagrams(med, mechanismOf(med.id), medVisuals(med.id));
+      const { container, unmount } = render(<MedicineSketches med={med} mech={mechanismOf(med.id)} visuals={medVisuals(med.id)} />);
       const all = [...container.querySelectorAll("figure")];
-      const figures = all.filter((f) => !f.querySelector("svg[data-fig]"));
-      expect(all.length - figures.length, `${med.id} study figure`).toBe(mech && mechanismFigure(med.id) ? 1 : 0);
-      const receptor = mech && mech.receptor.name !== "a receptor" ? 1 : 0;
-      expect(figures.length, med.id).toBe(receptor + (mech ? 1 : 0) + visuals.length);
-      for (const f of figures) expect(f.querySelector("svg[data-sketch]"), `${med.id}: ${f.querySelector("figcaption")?.textContent}`).toBeTruthy();
+      const figures = all.filter((f) => f.querySelector("svg[data-fig]"));
+      expect(figures.length, `${med.id} study figure`).toBe(plan.filter((d) => d.kind === "figure").length);
+      const sketches = plan.filter((d) => !["note", "target", "figure"].includes(d.kind) && !(d.kind === "journey" && d.line));
+      expect(all.length - figures.length, med.id).toBe(sketches.length);
+      for (const f of all) if (!figures.includes(f)) expect(f.querySelector("svg[data-sketch], .sketch"), `${med.id}: ${f.textContent?.slice(0, 40)}`).toBeTruthy();
       unmount();
     }
+  });
+
+  it("opens the ordinary journey on demand", () => {
+    const med = MEDS.find((m) => m.id === "sertraline")!;
+    const { container } = render(<MedicineSketches med={med} mech={mechanismOf(med.id)} visuals={medVisuals(med.id)} />);
+    expect(container.querySelector("svg[data-sketch=journey]")).toBeNull();
+    const box = container.querySelector("details")!;
+    box.open = true;
+    fireEvent(box, new Event("toggle"));
+    expect(container.querySelector("svg[data-sketch=journey]")).not.toBeNull();
   });
 
   it("no label overlaps another or runs off the drawing, in any state", () => {

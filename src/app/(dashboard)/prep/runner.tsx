@@ -329,7 +329,7 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
             Correct answer: {result.answer + 1}. {q.options[result.answer]}
           </p>
           <p className="whitespace-pre-line text-foreground">{result.explanation}</p>
-          {result.visual ? <PrepVisualView visual={result.visual} /> : null}
+          {result.visual ? <PrepVisualView key={q.id} owner={q.id} visual={result.visual} /> : null}
         </div>
       )}
       {result ? (
