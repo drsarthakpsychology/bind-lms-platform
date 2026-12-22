@@ -116,7 +116,7 @@ export function SmartPlayScreen() {
   return <PlayRun key={`${id}:${run}`} id={id} run={run} again={() => setRun((n) => n + 1)} />;
 }
 
-type Verdict = { correct: boolean; answer: string; why: string; clinician: string };
+type Verdict = { correct: boolean; answer: string; why: string; clinician: string; groups?: Record<string, 0 | 1> };
 
 function PlayRun({ id, run, again }: { id: string; run: number; again: () => void }) {
   const q = useSmartPlay(id, run);
@@ -180,7 +180,7 @@ function PlayRun({ id, run, again }: { id: string; run: number; again: () => voi
       setQueue(nx.queue);
       setRetried(nx.retried);
     }
-    setVerdict({ correct: r.correct, answer: r.answer, why: r.student, clinician: r.clinician });
+    setVerdict({ correct: r.correct, answer: r.answer, why: r.student, clinician: r.clinician, groups: r.groups });
     setOpen(true);
   };
   const next = async () => {
@@ -230,7 +230,7 @@ function PlayRun({ id, run, again }: { id: string; run: number; again: () => voi
       }
     >
       <Swap k={`${item.id}-${i}`} style={{ gap: space[4] }}>
-        <SmartItemView item={item} draft={draft} onDraft={setDraft} locked={!!verdict || mv.pending} verdict={verdict ? { correct: verdict.correct, answer: verdict.answer } : null} />
+        <SmartItemView item={item} draft={draft} onDraft={setDraft} locked={!!verdict || mv.pending} verdict={verdict ? { correct: verdict.correct, answer: verdict.answer, groups: verdict.groups } : null} />
         {verdict ? (
           <Stone style={{ gap: space[2] }} testID="smart-feedback">
             {!verdict.correct ? <Rich text={`**Answer:** ${verdict.answer}`} v="small" /> : null}

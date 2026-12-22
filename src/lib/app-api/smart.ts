@@ -91,7 +91,7 @@ export function itemView(it: Item): SmartItem {
 }
 
 /** Right or wrong, and the answer in words (the website's own wording). Null when the answer is not for this kind of item. */
-export function gradeItem(it: Item, a: SmartAnswer): { correct: boolean; answer: string } | null {
+export function gradeItem(it: Item, a: SmartAnswer): { correct: boolean; answer: string; groups?: Record<string, 0 | 1> } | null {
   if (it.kind !== a.kind) return null;
   if (it.kind === "mcq" && a.kind === "mcq") {
     const p = secretOrder(it.id, "o", it.options.length);
@@ -111,7 +111,8 @@ export function gradeItem(it: Item, a: SmartAnswer): { correct: boolean; answer:
   if (it.kind === "sort" && a.kind === "sort") {
     const p = secretOrder(it.id, "i", it.items.length);
     const correct = p.every((orig, k) => a.placed[String(k)] === it.items[orig]![1]);
-    return { correct, answer: it.buckets.map((name, k) => `${name}: ${it.items.filter((x) => x[1] === k).map((x) => x[0]).join(", ")}`).join(" · ") };
+    const groups = Object.fromEntries(p.map((orig, k) => [String(k), it.items[orig]![1]]));
+    return { correct, groups, answer: it.buckets.map((name, k) => `${name}: ${it.items.filter((x) => x[1] === k).map((x) => x[0]).join(", ")}`).join(" · ") };
   }
   return null;
 }
@@ -271,7 +272,7 @@ export async function smartCheck(p: Profile, lessonId: string, runToken: string,
   if (full) throw new ApiFail("rate_limited", FULL);
   if (first) await recordHistory(p.id, "learn", [{ item: it.id, correct: g.correct }]).catch(() => false);
   const receipt: Receipt = { k: "lesson", u: p.id, l: lessonId, n: run.n, i: it.id, ok: g.correct, f: first, t: Date.now() };
-  return { correct: g.correct, answer: g.answer, student: it.student, clinician: it.clinician, receipt: sign(receipt) };
+  return { correct: g.correct, answer: g.answer, ...(g.groups ? { groups: g.groups } : {}), student: it.student, clinician: it.clinician, receipt: sign(receipt) };
 }
 
 /** Receipts of this student and this run, oldest first, unchanged. */

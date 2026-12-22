@@ -5,7 +5,7 @@
  */
 import type { SmartAnswer, SmartCoach, SmartCoachCheck, SmartCoachStep, SmartItem, SmartMore, SmartPayout, SmartPlay, SmartQuizzes, SmartRevise } from "@/api/contract";
 
-type Key = { item: SmartItem; right: (a: SmartAnswer) => boolean; answer: string; student: string; clinician: string };
+type Key = { item: SmartItem; groups?: Record<string, 0 | 1>; right: (a: SmartAnswer) => boolean; answer: string; student: string; clinician: string };
 
 const ITEMS: Key[] = [
   {
@@ -39,6 +39,7 @@ const ITEMS: Key[] = [
   {
     item: { id: "s1", kind: "sort", prompt: "Positive or negative symptom?", buckets: ["Positive", "Negative"], items: [{ id: 0, text: "Hallucinations" }, { id: 1, text: "Flat affect" }] },
     right: (a) => a.kind === "sort" && a.placed["0"] === 0 && a.placed["1"] === 1,
+    groups: { "0": 0, "1": 1 },
     answer: "Positive: Hallucinations · Negative: Flat affect",
     student: "Positive means something added; negative means something missing.",
     clinician: "Negative symptoms often change daily life the most.",
@@ -90,7 +91,7 @@ export function smartCheck(item: string, answer: SmartAnswer) {
   const k = ITEMS.find((x) => x.item.id === item);
   if (!k) return null;
   const correct = k.right(answer);
-  return { correct, answer: k.answer, student: k.student, clinician: k.clinician, receipt: `r${++n}:${item}:${correct ? 1 : 0}` };
+  return { correct, answer: k.answer, ...(k.groups ? { groups: k.groups } : {}), student: k.student, clinician: k.clinician, receipt: `r${++n}:${item}:${correct ? 1 : 0}` };
 }
 export function smartFinish(id: string, receipts: unknown) {
   const list = Array.isArray(receipts) ? (receipts as string[]) : [];

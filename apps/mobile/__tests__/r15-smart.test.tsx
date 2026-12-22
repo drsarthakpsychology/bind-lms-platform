@@ -16,7 +16,7 @@ import { api, session } from "@/auth";
 import { PrepHome } from "@/practise/prep";
 import { SmartCoachScreen, SmartPlayScreen, SmartQuizzesScreen, SmartReviseScreen } from "@/practise/prep/smart";
 import { coachHref, goalName, playHref, reviseHref, withAgain, withRetry } from "@/practise/prep/smart-api";
-import { answerOf } from "@/practise/prep/smart-items";
+import { answerOf, sortState } from "@/practise/prep/smart-items";
 import { render } from "./utils";
 
 const params = useLocalSearchParams as jest.Mock;
@@ -54,6 +54,11 @@ describe("smart practice rules", () => {
     expect(withRetry(once.queue, a, once.retried).queue).toHaveLength(3);
     const s = (r: string): SmartCoachStep => ({ kind: "teach", reason: r, domain: "", term: r, meaning: "", clinician: "", hook: null, mixed: false, near: [] });
     expect(withAgain([s("1"), s("2"), s("3"), s("4"), s("5")], 0, [s("x"), s("y")]).map((x) => (x.kind === "teach" ? x.term : ""))).toEqual(["1", "2", "3", "x", "y", "4", "5"]);
+  });
+  it("after the check a sorting line shows the right group and the wrong pick", () => {
+    expect([0, 1].map((k) => sortState(1, undefined, k))).toEqual(["idle", "on"]);
+    expect([0, 1].map((k) => sortState(1, 0, k))).toEqual(["right", "wrong"]);
+    expect([0, 1].map((k) => sortState(1, 1, k))).toEqual(["dim", "right"]);
   });
   it("links and words", () => {
     expect(playHref("review")).toBe("/prep/smart/play?mode=review");
