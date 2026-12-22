@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { Award, BookOpen, CalendarDays, CalendarX2, ClipboardCheck, Dumbbell, Megaphone, MessageCircleQuestion, Play, ScanLine, Sparkles, Stethoscope, Users } from "lucide-react";
+import { Award, BookOpen, CalendarDays, CalendarX2, ClipboardCheck, Dumbbell, Megaphone, Play, ScanLine, Sparkles, Stethoscope, Users } from "lucide-react";
 
 import { CANT_COME_HREF, MY_TEAM_HREF } from "@/components/navigation/blocks-config";
 import { PageFrame, Row, RowList, Section, Tile, TileGrid, TileProgress } from "@/components/ds";
@@ -17,7 +17,7 @@ import type { DateTile, OpdTile } from "./today-tiles";
  *
  * Who sees what: a student with no clinic (lectures only, or not in a clinic
  * batch) sees no clinic tiles at all, not empty ones. An ended batch sees one
- * calm line and its certificates.
+ * calm line and its certificates (Doubts is in its menu).
  */
 export type HomeBlocksProps = Pick<HomeV2Props, "adminPreview" | "welcomeBack" | "dateLine" | "step" | "progress" | "allDone" | "goal" | "quests" | "upNext" | "tasksRow" | "sectionOff"> & {
   /** null: no clinic for this person. "failed": it exists but did not load. */
@@ -52,8 +52,9 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
   const main = allDone
     ? { label: "All caught up", title: "Try a case or a weak topic", href: lecturesOnly ? "/courses" : "/practise", meta: null }
     : { label: step.eyebrow, title: step.title, href: step.href, meta: step.meta };
-  // Half-width tiles on a phone. An odd one out would leave a hole, so the last one (I can't come) takes the full row.
-  const halves = [c?.cases, tasksRow, c?.form, c?.scan && !scanNow, c?.team, updates, c].filter(Boolean).length;
+  // Half-width tiles on a phone. An odd one out would leave a hole, so the last one takes the full row.
+  const halves = [c?.cases, tasksRow, c?.form, c?.scan && !scanNow, c?.team, updates, c, clinic === "failed", ended || lecturesOnly].filter(Boolean).length;
+  const last = halves % 2 ? 2 : 1;
   const pct = !allDone && progress && progress.pct > 0 ? progress : null;
   return (
     <PageFrame area="home" className="gap-6 md:gap-8">
@@ -109,11 +110,10 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
         {c?.scan && !scanNow ? <Tile href="/attendance/scan" icon={<ScanLine />} label="Scan" title={c.scan.title} meta="Opens 30 minutes before" /> : null}
         {c?.team ? <Tile href={MY_TEAM_HREF} icon={<Users />} label="My team" title={c.team.title} meta={c.team.meta} /> : null}
         {updates}
-        {c ? <Tile size={halves % 2 ? 2 : 1} href={CANT_COME_HREF} icon={<CalendarX2 />} label="Something came up?" title="I can't come" meta={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : undefined} /> : null}
-        {clinic === "failed" ? <Tile href="/clinic" icon={<CalendarDays />} label="Clinic" title="Did not load" meta="Tap to try again" /> : null}
+        {c ? <Tile size={last} href={CANT_COME_HREF} icon={<CalendarX2 />} label="Something came up?" title="I can't come" meta={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : undefined} /> : null}
+        {clinic === "failed" ? <Tile size={ended || lecturesOnly ? 1 : last} href="/clinic" icon={<CalendarDays />} label="Clinic" title="Did not load" meta="Tap to try again" /> : null}
 
-        {ended || lecturesOnly ? <Tile href="/achievements" icon={<Award />} label="Certificates" title="See what you earned" /> : null}
-        {ended || lecturesOnly ? <Tile href="/doubts" icon={<MessageCircleQuestion />} label="Doubts" title="Ask your faculty" /> : null}
+        {ended || lecturesOnly ? <Tile size={last} href="/achievements" icon={<Award />} label="Certificates" title="See what you earned" /> : null}
       </TileGrid>
 
       <HomeSaveLine />

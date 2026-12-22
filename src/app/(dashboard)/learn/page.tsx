@@ -22,7 +22,7 @@ export default async function LearnPage() {
       <PageFrame title="Learn" area="learn">
         {medicinesOpen(nav.access) ? (
           <TileGrid>
-            <Tile tone="blue" size={2} href="/practice/medicines" icon={<Pill />} label="Medicines" title="Look up any medicine" meta="Uses, dose, side effects and warnings" className="lg:min-h-36" />
+            <Tile tone="blue" size={2} href="/practice/medicines" icon={<Pill />} label="Look up" title="Medicines" meta="Uses, dose, side effects and warnings" className="lg:min-h-36" />
           </TileGrid>
         ) : null}
         <HubGroups groups={groups} />

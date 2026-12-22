@@ -42,7 +42,7 @@ export default async function Fixture({ searchParams }: { searchParams: Promise<
   if (s === "lectures") body = <HomeBlocks {...base} clinic={null} lecturesOnly goal={null} upNext={[]} />;
   if (s === "failed") body = <HomeBlocks {...base} clinic="failed" />;
   if (s === "loading") body = <HomeBlocksSkeleton />;
-  if (s === "learn") { path = "/learn"; body = <PageFrame title="Learn" area="learn">{medicinesOpen(access) ? <TileGrid><Tile tone="blue" size={2} href="/practice/medicines" icon={<Pill />} label="Medicines" title="Look up any medicine" meta="Uses, dose, side effects and warnings" className="lg:min-h-36" /></TileGrid> : null}<HubGroups groups={visibleGroups(LEARN_GROUPS, access)} /></PageFrame>; }
+  if (s === "learn") { path = "/learn"; body = <PageFrame title="Learn" area="learn">{medicinesOpen(access) ? <TileGrid><Tile tone="blue" size={2} href="/practice/medicines" icon={<Pill />} label="Look up" title="Medicines" meta="Uses, dose, side effects and warnings" className="lg:min-h-36" /></TileGrid> : null}<HubGroups groups={visibleGroups(LEARN_GROUPS, access)} /></PageFrame>; }
   if (s === "practise") { path = "/practise"; body = <PageFrame title="Practise" area="practise"><HubGroups groups={visibleGroups(PRACTISE_GROUPS, access)} /></PageFrame>; }
   if (s === "clinic") { path = "/clinic"; body = <PageFrame title="Clinic"><RowList>{CLINIC_ROWS.map((r) => { const I = HUB_ICONS[r.icon]; return <Row key={r.key} href={r.href} icon={<I />} title={r.label} />; })}</RowList></PageFrame>; }
   if (s === "me") { path = "/me"; body = <MeView name="Anika Verma" email="anika@example.com" roleWord="Student" rollNumber="VSP-042" groups={blocksMeGroups(access)} whatsappHref="#" student preview={false} blocks />; }

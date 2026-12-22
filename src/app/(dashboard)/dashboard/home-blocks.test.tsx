@@ -1,0 +1,63 @@
+// @vitest-environment jsdom
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { HomeBlocks, UpdateTile, type HomeBlocksProps } from "./home-blocks";
+
+const clinic = {
+  opd: { kind: "day", big: "5 Jan", day: "Tuesday", time: "11 am to 2 pm", line: "Team Cortex", now: false },
+  nextClass: { big: "27 Dec", day: "Sunday", time: "10 am to 1 pm", title: "Class 9", line: "College", now: false },
+  scan: null,
+  cases: { big: "2/8", meta: "6 to go", pct: 25, papers: 0 },
+  team: { title: "Team Cortex", meta: "Meera leads, 4 people" },
+  leavesLeft: 2,
+  note: null,
+  form: null,
+  logsDue: 0,
+} as Exclude<HomeBlocksProps["clinic"], null | "failed">;
+const base: HomeBlocksProps = {
+  adminPreview: false,
+  welcomeBack: true,
+  dateLine: "Wed, 23 Dec",
+  step: { kind: "lecture", eyebrow: "Continue watching", title: "Mood and affect", meta: null, href: "/courses/c/lessons/l", cta: "Resume" },
+  progress: { pct: 40, label: "Lectures watched" },
+  allDone: false,
+  goal: null,
+  quests: null,
+  upNext: [],
+  tasksRow: null,
+  sectionOff: false,
+  clinic,
+};
+const cells = (tone: string) => [...document.querySelectorAll(`[data-tone="${tone}"]`)];
+const hrefs = () => screen.getAllByRole("link").map((a) => a.getAttribute("href"));
+/** Half-width tiles come in pairs, so a phone shows no hole. */
+const halves = () => document.querySelectorAll('[data-size="1"]').length;
+
+describe("Today, Blocks", () => {
+  it("OPD and class are separate tiles; Continue is the one lime tile", () => {
+    render(<HomeBlocks {...base} updates={<UpdateTile href="/opd" text="Your day moved." />} />);
+    expect(screen.getByRole("link", { name: /Next OPD/ })).toHaveAttribute("href", "/opd");
+    expect(screen.getByRole("link", { name: /Next class/ })).toHaveAttribute("href", "/schedule");
+    expect(screen.getByRole("link", { name: /I can't come/ })).toHaveAttribute("href", "/leave");
+    expect(cells("lime").map((c) => c.textContent)).toEqual([expect.stringContaining("Mood and affect")]);
+    expect(halves() % 2).toBe(0);
+  });
+  it("while a class is open for scanning, Scan is the one lime tile", () => {
+    render(<HomeBlocks {...base} clinic={{ ...clinic, scan: { title: "Class 9", open: true, out: false } }} />);
+    expect(cells("lime").map((c) => c.querySelector("a")?.getAttribute("href"))).toEqual(["/attendance/scan"]);
+  });
+  it.each([
+    ["no clinic", { clinic: null }],
+    ["lectures only", { clinic: null, lecturesOnly: true }],
+    ["ended batch", { clinic: null, ended: true, tasksRow: { kind: "tasks", title: "Tasks", meta: "Next due 27 Dec", href: "/assignments" } }],
+  ] as [string, Partial<HomeBlocksProps>][])("%s: no clinic tiles, no hole", (_n, p) => {
+    render(<HomeBlocks {...base} {...p} />);
+    for (const h of ["/opd", "/schedule", "/leave", "/clinic", "/attendance/scan"]) expect(hrefs()).not.toContain(h);
+    expect(halves() % 2).toBe(0);
+    expect(hrefs().includes("/achievements")).toBe(Boolean(p.ended || p.lecturesOnly));
+  });
+  it("a clinic that did not load says so", () => {
+    render(<HomeBlocks {...base} clinic="failed" />);
+    expect(screen.getByRole("link", { name: /Did not load/ })).toBeInTheDocument();
+  });
+});

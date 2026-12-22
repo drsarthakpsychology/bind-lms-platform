@@ -2061,6 +2061,7 @@ html[data-cvd="on"] .bg-destructive {
 /* A title is a title: no stroke under it. Numerals before headings are decoration. */
 :root:has([data-look="blocks"]) .ds-stroke::after { content: none; }
 :root:has([data-look="blocks"]) .type-h1 { font-weight: 800; letter-spacing: -0.025em; }
+:root:has([data-look="blocks"]) span[aria-hidden].type-pix.ds-accent { display: none; }
 :root:has([data-look="blocks"]) .type-pix.ds-accent { font-family: inherit; font-weight: 700; letter-spacing: 0; text-transform: none; }
 
 /* ---- Tiles (src/components/ds/tiles.tsx) ---- */
