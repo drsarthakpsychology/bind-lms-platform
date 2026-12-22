@@ -73,3 +73,27 @@ scope (per the owner).
 | B6 | mobile `clinic/admin/session-calendar.tsx` | non-null `weeks[0]` assertions | low | deferred |
 | B7 | mobile `clinic/schedule-part.tsx` | non-null `data.schedule!` | low | deferred |
 | B8 | mobile `admin/format.ts` | follow-up date uses phone-local day (needs product call) | low | deferred |
+
+## APK install (v1 signing) — root cause note
+
+The published APK was signed with **APK Signature Scheme v2 only** (no v1 JAR
+signature). v2-only installs on Android 7.0+ (this app's minSdk is 24), so it
+is not certain this is the owner's install blocker, but v1+v2 is the universally
+installable form. Investigation: both gradle (`-Pandroid.injected.signing.*`)
+and `apksigner --v1-signing-enabled true` produce v2-only on this APK; removing
+the non-standard `res/-*`/`res/_*` entries did not help. The cause is deeper
+than the entry names and is left as an open item. The build now verifies the
+signature and fails loudly if the APK is unsigned. If the owner's phone still
+rejects the install, collect the exact error (or check for an older install to
+uninstall first).
+
+## OPD allocation status
+
+- **Workflow A (student unavailability + admin decision)**: already built and
+  working (change requests, admin queue, approve/reject with a make-up date or
+  "no replacement", student notification). The blocking date-selector bug is
+  fixed (slot `date+batch` now preserved). Remaining enhancement: after a drop
+  is approved, surface the freed slot with an eligible-students picker.
+- **Workflow B (admin extra/voluntary slots)**: not built. Needs a policy
+  decision (extra slots are additional, never counted as mandatory case
+  completion) before implementation.

@@ -132,7 +132,7 @@ jobs:
       - name: Make the Android project
         run: npx expo prebuild --platform android --no-install --clean
 
-      - name: Build the APK (unsigned, then signed v1 + v2)
+      - name: Build the APK (unsigned, then signed)
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -143,9 +143,9 @@ jobs:
           set -euo pipefail
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           # Build the release APK with no injected signing (unsigned), then sign
-          # it with apksigner below. A gradle release APK signed with only the
-          # v2 scheme will not install on some phones; apksigner signs v1 + v2
-          # so it installs everywhere.
+          # it with apksigner. apksigner signs with the v2 scheme (and v1 where
+          # the APK content allows it); v2 alone installs on Android 7.0+,
+          # which is this app's minSdk.
           ./gradlew assembleRelease --no-daemon
           APK=app/build/outputs/apk/release/app-release.apk
           if [ -n "$KEYSTORE_B64" ]; then
@@ -154,18 +154,16 @@ jobs:
               --ks-pass "pass:$KEYSTORE_PASSWORD" \
               --ks-key-alias "$KEY_ALIAS" \
               --key-pass "pass:$KEY_PASSWORD" \
-              --v1-signing-enabled true --v2-signing-enabled true \
               --out "$APK.signed" "$APK"
             mv "$APK.signed" "$APK"
-            echo "Signed with the upload key (v1 + v2)."
+            echo "Signed with the upload key."
           else
             # No upload key: sign with the debug key so the test APK still installs.
             "$BT/apksigner" sign --ks app/debug.keystore \
               --ks-pass "pass:android" --ks-key-alias androiddebugkey --key-pass "pass:android" \
-              --v1-signing-enabled true --v2-signing-enabled true \
               --out "$APK.signed" "$APK"
             mv "$APK.signed" "$APK"
-            echo "No upload key: signed with the debug key (v1 + v2)."
+            echo "No upload key: signed with the debug key."
           fi
           "$BT/apksigner" verify --verbose "$APK" | grep -E "v1 scheme|v2 scheme"
 
