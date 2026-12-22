@@ -206,7 +206,7 @@ const nagpur: Campaign = {
           skill: "stabilisers:pharm",
           prompt: "What monitoring do you make sure is in her plan?",
           options: [
-            o("a", "best", "Lithium levels about 12 hours after the last dose, checked often after restarting and then every few months, with kidney and thyroid tests, and a sick-day rule: stop and call if vomiting or diarrhoea.", "Correctly timed levels and a sick-day plan prevent another toxic episode; lithium can affect kidneys and thyroid over years.", { risk: -15, adherence: 15 }),
+            o("a", "best", "Lithium levels about 12 hours after the last dose, checked often after restarting and then every few months, with kidney and thyroid tests, and a sick-day rule: with vomiting or diarrhoea, call the same day and ask before the next dose.", "Correctly timed levels and a sick-day plan prevent another toxic episode; lithium can affect kidneys and thyroid over years.", { risk: -15, adherence: 15 }),
             o("b", "poor", "A level only if she feels unwell.", "Toxicity can build quietly; regular checks are needed.", { risk: 10 }),
           ],
         },
@@ -216,7 +216,7 @@ const nagpur: Campaign = {
           skill: "stabilisers:apply",
           prompt: "Her husband asks what he should watch for.",
           options: [
-            o("a", "best", "Teach him the early signs: a worse tremor, vomiting, diarrhoea, unsteadiness or muddled speech mean stop lithium and get a level today.", "Families often notice toxicity first.", { family: 20, risk: -10 }),
+            o("a", "best", "Teach him the early signs: a worse tremor, vomiting, diarrhoea, unsteadiness or muddled speech mean call the doctor and get a level today, before the next dose.", "Families often notice toxicity first.", { family: 20, risk: -10 }),
             o("b", "poor", "Tell him to give her extra salt every day.", "Unplanned salt changes swing levels; steady habits matter.", { risk: 5 }),
           ],
         },

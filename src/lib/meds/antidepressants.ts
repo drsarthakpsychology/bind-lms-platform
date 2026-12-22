@@ -1,6 +1,6 @@
-import type { Med } from "./types";
+import type { MedFacts } from "./types";
 
-export const ANTIDEPRESSANTS: Med[] = [
+export const ANTIDEPRESSANTS: MedFacts[] = [
   {
     id: "sertraline",
     name: "Sertraline",

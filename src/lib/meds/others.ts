@@ -1,6 +1,6 @@
-import type { Med } from "./types";
+import type { MedFacts } from "./types";
 
-export const STABILISERS: Med[] = [
+export const STABILISERS: MedFacts[] = [
   {
     id: "lithium",
     name: "Lithium",
@@ -14,7 +14,7 @@ export const STABILISERS: Med[] = [
     uses: ["Bipolar maintenance", "Acute mania", "Bipolar depression (modest)", "Augmenting antidepressants in resistant depression", "Suicide prevention in mood disorders"],
     doses: [
       { amount: "300 to 400 mg", label: "Start", use: "Starting, older adults", student: "A low first dose at night; a blood level after about 5 days.", clinician: "Start 300 to 400 mg at night (lower in elderly or renal impairment). Level 12 hours after dose at day 5 to 7.", watch: ["Thirst, passing urine often", "Fine tremor", "Nausea"] },
-      { amount: "0.4 to 0.6 mmol/L", label: "Low level", use: "Older adults; augmenting antidepressants", student: "A lower target in older people or when lithium is added to an antidepressant.", clinician: "Augmentation and elderly targets often 0.4 to 0.8 mmol/L.", watch: ["Tremor", "Kidney function"] },
+      { amount: "0.4 to 0.6 mmol/L", label: "Low level", use: "Older adults; augmenting antidepressants", student: "A lower target in older people or when lithium is added to an antidepressant.", clinician: "Augmentation and elderly targets 0.4 to 0.6 mmol/L; up to 0.8 only if needed and well tolerated.", watch: ["Tremor", "Kidney function"] },
       { amount: "0.6 to 0.8 mmol/L", label: "Usual maintenance level", use: "Bipolar maintenance", student: "The usual target level to prevent relapses.", clinician: "Usual maintenance range; many guidelines prefer 0.6 to 0.8, up to 1.0 if relapses at lower levels.", watch: ["Hypothyroidism", "Weight", "Polyuria"] },
       { amount: "0.8 to 1.0 mmol/L", label: "Higher level", use: "Acute mania; relapse at lower levels", student: "A higher target for active mania, with closer checks.", clinician: "Acute mania may need 0.8 to 1.0 (some up to 1.2) with close monitoring. Toxicity often above 1.5 mmol/L, but can occur within range in the elderly.", watch: ["Coarse tremor, vomiting, diarrhoea, unsteadiness (toxicity)"] },
     ],
@@ -28,7 +28,7 @@ export const STABILISERS: Med[] = [
       { label: "Older adults", text: "Lower targets; toxicity at lower levels." },
       { label: "Kidney disease", text: "Avoid or use with great care." },
     ],
-    tell: ["Drink enough water, more in summer and with fever, vomiting or loose motions", "Don't take painkillers like ibuprofen without asking", "Take it at the same time daily; the blood test is 12 hours after the dose", "Never stop suddenly"],
+    tell: ["Drink enough water, more in summer and during illness. Vomiting, loose motions, fever, or shaking that gets worse: contact the doctor the same day and ask before taking the next dose", "Don't take painkillers like ibuprofen without asking", "Take it at the same time daily; the blood test is 12 hours after the dose", "Never stop suddenly"],
     related: ["valproate", "lamotrigine", "quetiapine"],
   },
   {
@@ -68,8 +68,8 @@ export const STABILISERS: Med[] = [
     cls: "Mood stabiliser and anticonvulsant",
     forms: "Tablets 100, 200, 400 mg (CR)",
     student: "A second-line medicine for mania and an epilepsy medicine. It speeds up the liver, so it lowers the levels of many other medicines, including the contraceptive pill. A serious rash is more likely in people of Asian origin with a certain gene.",
-    clinician: "Sodium channel blocker. Potent CYP3A4 inducer including autoinduction (levels fall after 2 to 4 weeks). HLA-B*1502 screening before starting in South and East Asian patients (SJS/TEN). Hyponatraemia, leucopenia, aplastic anaemia (rare).",
-    standout: ["Lowers levels of many medicines, including the pill", "Test HLA-B*1502 first in Indian patients", "Low sodium is common"],
+    clinician: "Sodium channel blocker. Potent CYP3A4 inducer including autoinduction (levels fall after 2 to 4 weeks). HLA-B*15:02 test before starting in people of Asian ancestry where available (SJS/TEN); less frequent in India than in South East Asia. Hyponatraemia, leucopenia, aplastic anaemia (rare).",
+    standout: ["Lowers levels of many medicines, including the pill", "A gene test (HLA-B*15:02) is advised before starting, where it is available", "Low sodium is common"],
     uses: ["Mania (second line)", "Epilepsy", "Trigeminal neuralgia", "Alcohol withdrawal (some settings)"],
     doses: [
       { amount: "200 mg", label: "Start", use: "Mania, epilepsy", student: "Started low, twice a day, to reduce dizziness.", clinician: "Start 200 mg twice daily; increase by 200 mg every few days.", watch: ["Dizziness", "Double vision", "Rash"] },
@@ -78,7 +78,7 @@ export const STABILISERS: Med[] = [
     defaultDose: 1,
     common: ["Dizziness", "Double vision", "Unsteadiness", "Nausea"],
     serious: ["Stevens-Johnson syndrome", "Low sodium", "Low white cells, aplastic anaemia (rare)", "Liver injury"],
-    checks: ["HLA-B*1502 before starting", "Blood count, sodium, liver tests"],
+    checks: ["HLA-B*15:02 gene test before starting, where available: the risk gene is less common in India than in South East Asia, but the rash is serious", "Blood count, sodium and liver tests"],
     interactions: ["Lowers the pill, antipsychotics, antidepressants, warfarin", "Avoid with clozapine"],
     groups: [{ label: "Pregnancy", text: "Neural tube defect risk; folic acid 5 mg if planning." }],
     tell: ["Use non-hormonal contraception", "Stop and get help if a rash or mouth ulcers appear"],
@@ -117,7 +117,7 @@ export const STABILISERS: Med[] = [
     forms: "Tablets 25, 50, 100, 200 mg",
     student: "The mood stabiliser that best prevents bipolar depression. It doesn't cause weight gain and is safer in pregnancy than valproate. The dose must go up very slowly because of the risk of a serious rash.",
     clinician: "Sodium channel blocker reducing glutamate release. Slow titration over 6 weeks reduces SJS risk. Valproate roughly doubles levels (halve doses); carbamazepine and the oestrogen pill lower levels. Little anti-manic effect.",
-    standout: ["Prevents depression more than mania", "Very slow dose increase because of rash", "Restart titration if 5 days are missed"],
+    standout: ["Prevents depression more than mania", "Very slow dose increase because of rash", "If about 5 days are missed, it is started again from the beginning"],
     uses: ["Preventing bipolar depression", "Epilepsy"],
     doses: [
       { amount: "25 mg", label: "Weeks 1 to 2", use: "Starting", student: "A tiny first dose for two weeks. Going slowly is the main way to prevent the serious rash.", clinician: "25 mg/day weeks 1 to 2 (12.5 mg or 25 mg alternate days with valproate).", watch: ["Any rash"] },
@@ -127,7 +127,7 @@ export const STABILISERS: Med[] = [
     defaultDose: 2,
     common: ["Headache", "Dizziness", "Nausea", "Mild rash"],
     serious: ["Stevens-Johnson syndrome or toxic epidermal necrolysis", "Aseptic meningitis (rare)"],
-    checks: ["Skin at every visit in the first 8 weeks", "Restart titration after a 5-day gap"],
+    checks: ["Skin at every visit in the first 8 weeks", "Missed for about 5 days: not restarted at the old dose. The doctor starts again from the lowest dose"],
     interactions: ["Valproate doubles levels", "Carbamazepine and the oestrogen pill lower levels"],
     groups: [{ label: "Pregnancy", text: "Relatively safer; levels fall in pregnancy." }],
     tell: ["Stop and see a doctor the same day for any rash, mouth ulcers or fever", "Don't restart at your old dose after missing several days"],
@@ -135,7 +135,7 @@ export const STABILISERS: Med[] = [
   },
 ];
 
-export const SLEEP_ANXIETY: Med[] = [
+export const SLEEP_ANXIETY: MedFacts[] = [
   {
     id: "lorazepam",
     name: "Lorazepam",
@@ -315,7 +315,7 @@ export const SLEEP_ANXIETY: Med[] = [
     forms: "Tablets 10, 20, 40, 80 mg; slow-release 40, 80 mg",
     student: "A heart medicine that blocks the body's adrenaline response: pounding heart and shaking. Used for stage fright, antipsychotic restlessness and lithium tremor. It doesn't treat worry itself.",
     clinician: "Non-selective lipophilic beta blocker. Avoid in asthma, heart block, uncontrolled heart failure; masks hypoglycaemia. Dangerous in overdose.",
-    standout: ["Best medicine for akathisia", "Stops shaking and racing heart, not worry", "Avoid in asthma"],
+    standout: ["Often used for restlessness from antipsychotics (akathisia), after the doctor has looked at the dose", "Stops shaking and racing heart, not worry", "Avoid in asthma"],
     uses: ["Akathisia", "Performance anxiety", "Lithium tremor", "Migraine prevention"],
     doses: [
       { amount: "10 to 20 mg", label: "When needed", use: "Performance anxiety", student: "Taken about an hour before a speech or exam.", clinician: "10 to 40 mg 60 minutes before the event.", watch: ["Dizziness", "Cold hands"] },
@@ -380,7 +380,7 @@ export const SLEEP_ANXIETY: Med[] = [
   },
 ];
 
-export const OTHERS: Med[] = [
+export const OTHERS: MedFacts[] = [
   {
     id: "methylphenidate",
     name: "Methylphenidate",

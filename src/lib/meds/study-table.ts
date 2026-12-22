@@ -7,12 +7,12 @@
 import { ANTIDEPRESSANTS } from "./antidepressants";
 import { ANTIPSYCHOTICS } from "./antipsychotics";
 import { OTHERS, SLEEP_ANXIETY, STABILISERS } from "./others";
-import type { Med } from "./types";
+import type { MedFacts } from "./types";
 import { halfLifeOf } from "./visuals";
 
-const ALL: Med[] = [...ANTIDEPRESSANTS, ...ANTIPSYCHOTICS, ...STABILISERS, ...SLEEP_ANXIETY, ...OTHERS];
+const ALL: MedFacts[] = [...ANTIDEPRESSANTS, ...ANTIPSYCHOTICS, ...STABILISERS, ...SLEEP_ANXIETY, ...OTHERS];
 
-function med(id: string): Med {
+function med(id: string): MedFacts {
   const m = ALL.find((x) => x.id === id);
   if (!m) throw new Error(`No medicine page for "${id}"`);
   return m;

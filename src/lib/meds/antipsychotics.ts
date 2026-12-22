@@ -1,6 +1,6 @@
-import type { Med } from "./types";
+import type { MedFacts } from "./types";
 
-export const ANTIPSYCHOTICS: Med[] = [
+export const ANTIPSYCHOTICS: MedFacts[] = [
   {
     id: "haloperidol",
     name: "Haloperidol",
@@ -69,7 +69,7 @@ export const ANTIPSYCHOTICS: Med[] = [
     uses: ["Schizophrenia", "Severe anxiety (short term, older practice)"],
     doses: [
       { amount: "2 to 5 mg", label: "Start", use: "Schizophrenia", student: "The usual first dose, taken twice a day. Stiffness and tremor can appear within days.", clinician: "Start 2 to 5 mg twice daily; prescribe an anticholinergic separately and only if EPS appear.", watch: ["EPS"] },
-      { amount: "15 to 20 mg", label: "Usual range", use: "Schizophrenia", student: "A common working range in Indian clinics. Movement side effects are the main thing to watch.", clinician: "Usual 15 to 20 mg/day; up to 40 mg in hospital.", watch: ["Parkinsonism", "Akathisia"] },
+      { amount: "10 to 20 mg", label: "Usual range", use: "Schizophrenia", student: "A common working range in Indian clinics. Movement side effects are the main thing to watch.", clinician: "Usual 10 to 20 mg/day; higher doses only in hospital.", watch: ["Parkinsonism", "Akathisia"] },
     ],
     defaultDose: 1,
     common: ["Stiffness, tremor", "Restlessness", "Sleepiness"],
@@ -142,7 +142,7 @@ export const ANTIPSYCHOTICS: Med[] = [
     cls: "Second-generation (atypical)",
     forms: "Tablets and melt tablets 2.5, 5, 7.5, 10, 15, 20 mg; injection",
     student: "A strong, sleepy antipsychotic that works quickly for psychosis and mania. Its big problem is weight gain and diabetes, so diet and check-ups matter from day one.",
-    clinician: "Multi-receptor antagonist (D2, 5-HT2A, 5-HT2C, H1, M1-3, alpha-1). Highest metabolic risk with clozapine. Smoking induces CYP1A2 and lowers levels. Do not give IM olanzapine within an hour of IM benzodiazepine.",
+    clinician: "Multi-receptor antagonist (D2, 5-HT2A, 5-HT2C, H1, M1-3, alpha-1). Highest metabolic risk with clozapine. Smoking induces CYP1A2 and lowers levels. Do not give olanzapine and a benzodiazepine by injection together; if a benzodiazepine injection is needed, wait at least 1 hour after the olanzapine.",
     standout: ["Very effective, fast-acting, sedating", "Highest weight and diabetes risk after clozapine", "Smoking lowers levels"],
     uses: ["Schizophrenia", "Acute mania and bipolar maintenance", "Bipolar depression (with fluoxetine)", "Acute agitation (IM)", "Chemotherapy nausea (low dose)"],
     doses: [
@@ -154,7 +154,7 @@ export const ANTIPSYCHOTICS: Med[] = [
     defaultDose: 1,
     common: ["Weight gain (often large)", "Sleepiness", "Increased appetite", "Dry mouth, constipation", "Dizziness"],
     serious: ["Diabetes and raised lipids", "NMS", "Stroke risk in dementia", "Post-injection delirium with the long-acting injection (rare)"],
-    checks: ["Weight and waist at baseline, monthly for 3 months, then regularly", "Fasting glucose or HbA1c and lipids at baseline, 3 months, then yearly", "BP"],
+    checks: ["Weight and waist at the start, every week for 6 weeks, at 12 weeks, then at least yearly", "Fasting glucose or HbA1c and lipids at baseline, 3 months, then yearly", "BP"],
     interactions: ["Smoking and carbamazepine lower levels", "Fluvoxamine and ciprofloxacin raise levels", "IM benzodiazepines (breathing)"],
     groups: [
       { label: "Diabetes or obesity", text: "Usually avoid; choose aripiprazole or lurasidone." },

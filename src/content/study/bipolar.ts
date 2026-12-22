@@ -944,7 +944,7 @@ Toxic effects reliably appear above about **1.5 mmol/L**, but can occur at lower
 - Stop gradually, over at least a month and preferably about three. Abrupt stopping can cause **rebound mania**.
 
 ### Sick-day rules to teach
-Drink extra fluids in heat; if vomiting, diarrhoea or fever lasts more than a day, stop lithium and get a level checked; avoid over-the-counter painkillers like ibuprofen; tell every doctor you take lithium.
+Drink extra fluids in heat; with vomiting, loose motions or fever, contact the doctor the same day and ask before taking the next dose; if confused or very unsteady, go to hospital now; avoid over-the-counter painkillers like ibuprofen; tell every doctor you take lithium.
 :::
 
 :::recall

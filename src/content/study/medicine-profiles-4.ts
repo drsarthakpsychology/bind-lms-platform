@@ -160,7 +160,7 @@ The kidney handles lithium like sodium. Anything that makes the body hold on to 
 - **Drink normally**, more in hot weather; avoid sudden low-salt or crash diets.
 - **Avoid over-the-counter painkillers** such as ibuprofen and diclofenac; paracetamol is safer.
 - **Tell every doctor** you take lithium, especially if starting blood pressure tablets.
-- **Warning signs**: coarse shaking, vomiting, diarrhoea, unsteadiness, slurred speech, confusion. Stop lithium and seek urgent help.
+- **Warning signs**: vomiting, loose motions, fever, or shaking that gets worse: contact the doctor the same day and ask before taking the next dose. Very unsteady, confused, very drowsy or having a fit: go to hospital now.
 - **Pregnancy**: plan ahead with your psychiatrist.
 :::
 
@@ -298,7 +298,7 @@ Chronic positive allosteric modulation of GABA-A receptors causes adaptive chang
 | Step | Action |
 |---|---|
 | 1 | Shared decision: explain falls, memory and fracture risk, and that sleep and anxiety usually return to baseline |
-| 2 | Convert to diazepam (alprazolam 1.5 mg is roughly diazepam 15 to 30 mg; use a cautious lower equivalent in older adults, often about 10 to 15 mg) in steps |
+| 2 | Convert to diazepam (alprazolam 1.5 mg is roughly diazepam 30 mg by the usual table; use a cautious lower equivalent in older adults, often about 10 to 15 mg) in steps |
 | 3 | Reduce by about 5% to 10% of the current dose every one to two weeks; slower below 10 mg |
 | 4 | Pause, do not reverse, if symptoms are troublesome |
 | 5 | Add CBT for insomnia or anxiety; treat depression if present |

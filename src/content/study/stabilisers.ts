@@ -265,7 +265,7 @@ Q: Which route of midazolam can stop a seizure at home?
 The oldest and best-proven mood stabiliser. It prevents mania and depression, treats mania, augments antidepressants, and **reduces suicide**.
 
 :::define Levels
-Take blood **12 hours after the last dose**, about **5 to 7 days** after starting or changing the dose. Usual maintenance is about **0.6 to 0.8 mmol/L**, rising to 0.8 to 1.0 if relapses continue; acute mania often needs about 0.8 to 1.0 with close monitoring; older adults usually lower (about 0.4 to 0.7). Lithium has a **narrow therapeutic range**: the toxic level is close to the useful one.
+Take blood **12 hours after the last dose**, about **5 to 7 days** after starting or changing the dose. Usual maintenance is about **0.6 to 0.8 mmol/L**, rising to 0.8 to 1.0 if relapses continue; acute mania often needs about 0.8 to 1.0 with close monitoring; older adults usually lower (about 0.4 to 0.6). Lithium has a **narrow therapeutic range**: the toxic level is close to the useful one.
 :::
 
 :::widget figure
@@ -317,7 +317,7 @@ Often above 1.5 mmol/L, but it can occur within range in older adults.
 :::
 
 :::word Patient advice line
-"Take it at the same time daily. Drink enough water, more in summer or if you have fever, vomiting or loose motions. Don't take painkillers like ibuprofen or diclofenac without asking. If shaky hands become coarse or worse, or come with vomiting, diarrhoea, unsteadiness or confusion, see a doctor the same day and ask before taking the next dose. Never stop it suddenly on your own: that can bring back mania."
+"Take it at the same time daily. Drink enough water, more in summer or if you have fever, vomiting or loose motions. Don't take painkillers like ibuprofen or diclofenac without asking. Vomiting, loose motions, fever, or shaking that gets worse: contact the doctor the same day and ask before taking the next dose. Very unsteady, confused, very drowsy or having a fit: go to hospital now. Never stop it suddenly on your own: that can bring back mania."
 :::
 
 Each band means something different for the person in front of you. Use the bands to understand a report, never to change a dose.
@@ -342,7 +342,7 @@ Each band means something different for the person in front of you. Use the band
 | Start | 300 to 400 mg at night (200 mg or less in older adults or reduced kidney function) |
 | Titrate | Adjust by 200 to 300 mg steps to the target level, checking a 12-hour trough 5 to 7 days after each change |
 | Usual | 600 to 1200 mg a day; doses vary widely between people |
-| Targets | 0.6 to 0.8 mmol/L maintenance (0.8 to 1.0 if relapses continue); 0.8 to 1.0 in acute mania; 0.4 to 0.8 in older adults and for antidepressant augmentation |
+| Targets | 0.6 to 0.8 mmol/L maintenance (0.8 to 1.0 if relapses continue); 0.8 to 1.0 in acute mania; 0.4 to 0.6 in older adults and for antidepressant augmentation (up to 0.8 only if needed and well tolerated) |
 | Brands | Not interchangeable without rechecking levels: release patterns differ |
 | Receptor and target profile | No receptor binding: inhibits inositol monophosphatase and GSK-3 beta, modulates second messengers and circadian genes |
 | Stopping | Taper over at least 4 weeks, ideally longer, to reduce rebound mania |
@@ -596,7 +596,7 @@ Q: A patient on valproate is started on lamotrigine. The correct approach is:
 - **Hypothyroidism**: add thyroxine, continue lithium.
 
 :::widget flow
-{"title": "How the kidney handles lithium, and why sick days matter", "layout": "chain", "nodes": [{"id": "k1", "label": "Filtered", "detail": "Lithium in the blood is freely filtered into the kidney tubules, like sodium."}, {"id": "k2", "label": "Taken back with sodium", "detail": "About three quarters is reabsorbed in the first part of the tubule, through the same routes as sodium and water."}, {"id": "k3", "label": "Short of salt or water", "detail": "Heat, sweating, vomiting, diarrhoea, fasting, a low-salt diet or a thiazide make the kidney grab more sodium, and lithium comes back with it."}, {"id": "k4", "label": "Less blood flow to the kidney", "detail": "NSAIDs and ACE inhibitors reduce filtering pressure, so less lithium is cleared."}, {"id": "k5", "label": "Level rises", "detail": "A stable level can climb into the toxic range within days, without any change in dose."}], "caption": "Every step is a chance for a sick-day rule: pause lithium during vomiting or diarrhoea, drink enough, and avoid NSAIDs."}
+{"title": "How the kidney handles lithium, and why sick days matter", "layout": "chain", "nodes": [{"id": "k1", "label": "Filtered", "detail": "Lithium in the blood is freely filtered into the kidney tubules, like sodium."}, {"id": "k2", "label": "Taken back with sodium", "detail": "About three quarters is reabsorbed in the first part of the tubule, through the same routes as sodium and water."}, {"id": "k3", "label": "Short of salt or water", "detail": "Heat, sweating, vomiting, diarrhoea, fasting, a low-salt diet or a thiazide make the kidney grab more sodium, and lithium comes back with it."}, {"id": "k4", "label": "Less blood flow to the kidney", "detail": "NSAIDs and ACE inhibitors reduce filtering pressure, so less lithium is cleared."}, {"id": "k5", "label": "Level rises", "detail": "A stable level can climb into the toxic range within days, without any change in dose."}], "caption": "Every step is a chance for a sick-day rule: with vomiting, loose motions or fever, contact the doctor the same day and ask before the next dose; drink enough, and avoid NSAIDs."}
 :::
 
 :::analogy A narrow mountain path

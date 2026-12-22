@@ -38,6 +38,34 @@ export type MedDiagram =
   /** A labelled study figure (src/components/study/figures) by id. Older app builds skip kinds they do not know. */
   | { kind: "figure"; id: string; title: string | null };
 
+/**
+ * The one picture on each medicine's page: the one that shows what is special
+ * about this medicine. The picture that explains the whole family (the serotonin
+ * pump, the four dopamine pathways, the calming GABA channel) is on the class
+ * page (./classes.ts), once. No entry: the sentence is enough.
+ */
+const PICTURE: Record<string, MedDiagram["kind"]> = {
+  sertraline: "synapse", escitalopram: "synapse", fluoxetine: "halfLife", paroxetine: "synapse", fluvoxamine: "synapse",
+  venlafaxine: "synapse", desvenlafaxine: "synapse", duloxetine: "synapse", mirtazapine: "receptor", bupropion: "synapse", trazodone: "dose",
+  amitriptyline: "receptor", imipramine: "synapse", clomipramine: "synapse", agomelatine: "brainmap", vortioxetine: "receptor",
+  haloperidol: "receptor", chlorpromazine: "receptor", trifluoperazine: "receptor", risperidone: "receptor", paliperidone: "halfLife", olanzapine: "receptor", quetiapine: "receptor",
+  aripiprazole: "receptor", amisulpride: "receptor", lurasidone: "receptor", clozapine: "figure", flupentixol: "halfLife",
+  lithium: "figure", valproate: "neuron", carbamazepine: "neuron", oxcarbazepine: "neuron", lamotrigine: "neuron",
+  lorazepam: "synapse", clonazepam: "synapse", alprazolam: "synapse", diazepam: "synapse", chlordiazepoxide: "synapse", zolpidem: "hypnogram", melatonin: "brainmap", propranolol: "nervous", buspirone: "receptor", pregabalin: "synapse",
+  methylphenidate: "synapse", atomoxetine: "synapse", donepezil: "synapse", memantine: "synapse", naltrexone: "receptor", acamprosate: "synapse", buprenorphine: "dose",
+  trihexyphenidyl: "pathways",
+};
+/** Pictures about blood tests sit with the tests, not under "How it works". */
+const TEST_PICTURES = new Set(["lithium-levels", "clozapine-monitoring"]);
+
+/** The one picture for a medicine's page and the section it belongs in, or null. */
+export function medicinePicture(med: Pick<Med, "id" | "name">, mech: Mechanism | null | undefined, visuals: readonly MedVisual[]): { place: "how-it-works" | "monitoring"; diagram: MedDiagram } | null {
+  const kind = PICTURE[med.id];
+  const diagram = kind && medicineDiagrams(med, mech, visuals).find((d) => d.kind === kind);
+  if (!diagram) return null;
+  return { place: diagram.kind === "figure" && TEST_PICTURES.has(diagram.id) ? "monitoring" : "how-it-works", diagram };
+}
+
 /** Which synapse picture fits each medicine that is not a reuptake blocker or a GABA medicine. */
 const SYNAPSE: Record<string, SynapseAction> = { pregabalin: "calcium", donepezil: "enzyme", memantine: "nmda", acamprosate: "glutamate" };
 /** Which dose-response shape each medicine's curve shows. */
@@ -89,7 +117,7 @@ export function visualDiagram(v: MedVisual, med: Pick<Med, "id" | "name">, atypi
   }
 }
 
-/** Every "how it works" picture for one medicine, in page order: its main target, the receptor (or the body's own messenger when the medicine binds no receptor there), the journey through the body, then its own pictures. */
+/** Every picture that exists for one medicine (its page shows one of them, medicinePicture above): its main target, the receptor (or the body's own messenger when the medicine binds no receptor there), the journey through the body, then its own pictures. */
 export function medicineDiagrams(med: Pick<Med, "id" | "name">, mech: Mechanism | null | undefined, visuals: readonly MedVisual[]): MedDiagram[] {
   const atypical = blocks2A(mech);
   const partial = d2Partial(mech);
