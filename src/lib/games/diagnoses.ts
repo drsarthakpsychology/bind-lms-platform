@@ -210,9 +210,9 @@ export const DIAGNOSES: Diagnosis[] = [
   d("erectile", "Erectile disorder", "sexual", "trouble getting or keeping an erection, or reduced rigidity, on almost all occasions (75 to 100%) for about 6 months.", ["erectile dysfunction", "impotence", "ED"]),
   d("early-ejaculation", "Premature (early) ejaculation", "sexual", "ejaculation within about 1 minute of penetration and before wished, on almost all occasions for about 6 months.", ["premature ejaculation", "PE"]),
   d("delayed-ejaculation", "Delayed ejaculation", "sexual", "marked delay in, or absence of, ejaculation on almost all occasions of partnered sex for about 6 months, without wanting the delay.", ["retarded ejaculation", "anejaculation"]),
-  d("fsiad", "Female sexual interest/arousal disorder", "sexual", "absent or reduced sexual interest or arousal, 3+ of 6 signs, for about 6 months, causing distress.", ["low libido in women", "FSIAD", "frigidity"]),
+  d("fsiad", "Female sexual interest/arousal disorder", "sexual", "in a woman, absent or reduced sexual interest or arousal, 3+ of 6 signs, for about 6 months, causing distress.", ["low libido in women", "FSIAD", "frigidity"]),
   d("gppd", "Genito-pelvic pain/penetration disorder", "sexual", "lasting difficulty with vaginal penetration, pain during it, fear of that pain, or pelvic floor tightening, for about 6 months.", ["vaginismus", "dyspareunia", "GPPPD"]),
-  d("male-hsdd", "Male hypoactive sexual desire disorder", "sexual", "lasting lack of sexual thoughts, fantasies and desire for about 6 months, causing distress.", ["low libido in men"]),
+  d("male-hsdd", "Male hypoactive sexual desire disorder", "sexual", "in a man, lasting lack of sexual thoughts, fantasies and desire for about 6 months, causing distress.", ["low libido in men"]),
   d("substance-sexual", "Substance/medication-induced sexual dysfunction", "sexual", "a sexual problem that starts with, or soon after a dose increase of, a substance or medicine able to cause it, such as an SSRI.", ["SSRI sexual dysfunction", "drug-induced sexual dysfunction"]),
   // Gender
   d("gender-dysphoria", "Gender dysphoria", "gender", "a marked mismatch between experienced and assigned gender for at least 6 months, with distress or impairment.", ["gender identity disorder", "gender incongruence"]),
