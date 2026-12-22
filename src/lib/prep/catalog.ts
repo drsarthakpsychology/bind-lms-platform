@@ -108,6 +108,27 @@ export const BANK_SUBJECTS: readonly Subject[] = [
 /** The general paper: optional, listed last and kept out of Smart practice unless the student practises it. */
 export const OPTIONAL_SUBJECTS: ReadonlySet<Subject> = new Set<Subject>(["ugc-paper1"]);
 
+/**
+ * The /prep home groups its subjects under a few logical headers so the long
+ * list is easier to scan. Presentational only: a subject's id, its questions,
+ * its URL and its progress are untouched. The optional general paper is not in
+ * a group; it stays its own row at the end.
+ */
+export const SUBJECT_GROUPS: readonly { title: string; subjects: readonly Subject[] }[] = [
+  { title: "Clinical", subjects: ["psychopathology", "clinical-psychiatry", "clinical-therapies", "psychopharmacology", "counselling"] },
+  {
+    title: "Foundations",
+    subjects: ["biological", "cognitive", "perception-attention", "learning-motivation-emotion", "developmental", "social", "personality-theories", "history-systems", "indian-psychology"],
+  },
+  { title: "Methods and assessment", subjects: ["psychometrics-assessment", "research-methods", "statistics"] },
+  { title: "Applied psychology", subjects: ["health", "positive", "organisational", "ethics-law"] },
+];
+
+/** The group header a core subject sits under on the /prep home (undefined for the optional general paper). */
+export function subjectGroupTitle(subject: Subject): string | undefined {
+  return SUBJECT_GROUPS.find((g) => (g.subjects as readonly string[]).includes(subject))?.title;
+}
+
 export const isSubject = (v: unknown): v is Subject => (SUBJECTS as readonly string[]).includes(v as string);
 
 /**
