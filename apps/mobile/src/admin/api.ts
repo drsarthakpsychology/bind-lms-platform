@@ -11,7 +11,7 @@ import { haptic } from "@/lib/haptics";
 import type * as A from "./contract";
 import type * as X from "./extra";
 import { guarded, useAdminRole, type AdminAction } from "./role";
-import { anyoneResultFrom, arr, badgesFrom, behindFrom, certListFrom, certTypesFrom, cohortFrom, cohortsFrom, drawingFrom, emailReportFrom, enquiriesFrom, formFrom, formsFrom, inboxFrom, issueResultFrom, newKeyFrom, num, obj, peopleFrom, personPageFrom, previewFrom, pushPrefsFrom, safeActivity, safeDoubt, safeDoubts, safeHome, safeMessages, safeStudent, safeStudentList, courseTasksFrom, lectureReviewFrom, signOffsFrom, studentMessagesFrom, studioFrom, studioSettingsFrom, submissionsFrom, systemFrom } from "./safe";
+import { anyoneResultFrom, arr, badgesFrom, certListFrom, certTypesFrom, cohortFrom, cohortsFrom, drawingFrom, emailReportFrom, enquiriesFrom, formFrom, formsFrom, inboxFrom, issueResultFrom, needHelpFrom, newKeyFrom, num, obj, peopleFrom, personPageFrom, previewFrom, pushPrefsFrom, safeActivity, safeDoubt, safeDoubts, safeHome, safeMessages, safeStudent, safeStudentList, courseTasksFrom, lectureReviewFrom, signOffsFrom, studentMessagesFrom, studioFrom, studioSettingsFrom, submissionsFrom, systemFrom } from "./safe";
 
 /** Admin server data. Every key starts with "admin" so one call refreshes it all after an action. */
 const k = keys.admin;
@@ -57,7 +57,7 @@ export const useStudentMessages = (id: string) => useQuery({ queryKey: k("studen
 export const useStudentDoubts = (id: string) => useQuery({ queryKey: k("student-doubts", id), queryFn: async () => safeDoubts(await getAll("/admin/doubts", { student: id, limit: 100 })), enabled: id.length > 0 });
 
 export const useActivity = () => useQuery(adminQo.activity());
-export const useBehind = (cohort: string) => useQuery({ queryKey: k("behind3", cohort), queryFn: async () => behindFrom(safeActivity(await get("/admin/activity", { view: "behind" })), cohort), placeholderData: (prev) => prev });
+export const useNeedHelp = () => useQuery({ queryKey: k("need-help"), queryFn: async () => needHelpFrom(await get("/admin/need-help")) });
 
 export const useBatches = () => useQuery({ queryKey: k("batches3"), queryFn: async () => safeMessages(await get("/admin/messages")) });
 export const useInbox = () => useQuery(adminQo.inbox());

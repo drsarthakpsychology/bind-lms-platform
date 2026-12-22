@@ -399,6 +399,18 @@ export async function adminRoute(req: RawRequest, role: "admin" | "view_admin", 
     return ok<A.AdminActivity>({ v: 1, kind: "admin.activity", data, view, live: empty ? [] : live(), behind, cohorts: empty ? [] : cohorts().filter((c) => c.status !== "upcoming").map((c) => ({ id: c.id, name: c.name, members: c.members, week: c.activeWeek, behind: c.behind, pct: c.pct })), rows: [], items: [] });
   }
 
+  if (is("GET", "/admin/need-help")) {
+    const students = (empty ? [] : s.students)
+      .map((r) => {
+        const reasons: A.AdminNeedHelpStudent["reasons"] = [];
+        if (r.flags.includes("quiet")) reasons.push({ key: "quiet", label: "Not opened for 12 days" });
+        if (r.flags.includes("behind")) reasons.push({ key: "assignments", label: "2 assignments not sent" });
+        return { id: r.id, name: r.name, email: r.email, rollNumber: r.rollNumber, cohorts: r.cohorts.map((c) => c.name), reasons };
+      })
+      .filter((r) => r.reasons.length);
+    return ok<A.AdminNeedHelp>({ students, unchecked: [] });
+  }
+
   /* ------------------------------------------------------ messages */
   if (is("GET", "/admin/messages")) return ok<A.MessageBatches>({ v: 1, batches: empty ? [] : s.batches, ready: true, items: [], cohorts: empty ? [] : cohorts().filter((c) => c.members > 0).map((c) => ({ id: c.id, name: c.name, status: c.status, members: c.members })), courses: [{ id: "k1", title: "Clinical Psychology in Practice", members: s.students.length }], students: s.students.length });
   if (is("POST", "/admin/messages")) {

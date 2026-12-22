@@ -959,3 +959,27 @@ export function courseMaterialsFrom(v: unknown): A.CourseMaterialsData {
       .filter((m) => m.id),
   };
 }
+
+/** Students who need help: rows without an id or a reason are left out. */
+export function needHelpFrom(v: unknown): A.AdminNeedHelp {
+  const d = obj(v);
+  return {
+    students: arr(d.students)
+      .map((x) => {
+        const s = obj(x);
+        return {
+          id: str(s.id),
+          name: str(s.name, "Student"),
+          email: str(s.email),
+          rollNumber: strOr(s.rollNumber),
+          cohorts: arr(s.cohorts).map((c) => str(c)).filter(Boolean),
+          reasons: arr(s.reasons)
+            .map(obj)
+            .map((r) => ({ key: str(r.key) as A.NeedHelpReason, label: str(r.label) }))
+            .filter((r) => r.key && r.label),
+        };
+      })
+      .filter((s) => s.id && s.reasons.length),
+    unchecked: arr(d.unchecked).map((x) => str(x) as A.NeedHelpReason),
+  };
+}

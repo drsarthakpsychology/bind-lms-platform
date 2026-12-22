@@ -1073,3 +1073,20 @@ export type AdminPushPrefs = { newDoubt: boolean; newEnquiry: boolean; fallingBe
 /** GET /admin/people/:key : one person's record with the whole history, newest first. */
 export type AdminPersonEvent = { at: string; kind: string; title: string; body: string | null; tone: "ok" | "info" | "warn" | "quiet" };
 export type AdminPersonDetail = AdminPerson & { v: 1; facts: { label: string; value: string }[]; timeline: AdminPersonEvent[]; paymentReady: boolean; canWrite: boolean };
+
+/** GET /admin/need-help: students of running batches who need help, and why. Admins only. */
+export type NeedHelpReason = "attendance" | "quiet" | "cases" | "assignments";
+export type AdminNeedHelpStudent = {
+  id: string;
+  name: string;
+  email: string;
+  rollNumber: string | null;
+  /** Running batches only. */
+  cohorts: string[];
+  reasons: { key: NeedHelpReason; label: string }[];
+};
+export type AdminNeedHelp = {
+  students: AdminNeedHelpStudent[];
+  /** Reasons that could not be checked just now. */
+  unchecked: NeedHelpReason[];
+};

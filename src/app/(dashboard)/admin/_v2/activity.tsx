@@ -112,7 +112,6 @@ export type CohortLine = { id: string; name: string; n: number; pct: number; wee
 
 export function CohortsV2({ groups }: { groups: CohortLine[] }) {
   if (!groups.length) return <Empty>No students yet.</Empty>;
-  const behindHref = (g: CohortLine) => `/admin/activity?view=behind${g.id !== "none" ? `&cohort=${g.id}` : ""}`;
   return (
     <>
       <table className={cn(table.root, "hidden md:table")}>
@@ -158,92 +157,11 @@ export function CohortsV2({ groups }: { groups: CohortLine[] }) {
             </span>
             <span className="flex flex-wrap gap-2 pt-1">
               {g.id !== "none" ? <Link href={`/admin/cohorts/${g.id}`} className={btn.quiet}>Open cohort</Link> : null}
-              <Link href={behindHref(g)} className={btn.quiet}>Who&apos;s behind</Link>
             </span>
           </li>
         ))}
       </ul>
     </>
-  );
-}
-
-/* ---------------------------------------------------------------- */
-/* Falling behind                                                    */
-/* ---------------------------------------------------------------- */
-
-export type BehindLine = { id: string; name: string; sub: string; state: string; done: number; available: number; pct: number; nudgeHref: string };
-
-export function BehindV2({ list, cohorts, cohort, nudgeAllHref }: { list: BehindLine[]; cohorts: { id: string; name: string }[]; cohort: string; nudgeAllHref: string | null }) {
-  const chip = (on: boolean) =>
-    cn(
-      "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 type-small font-semibold outline-none transition-colors duration-[var(--ds-state)] focus-visible:ring-2 focus-visible:ring-ring lg:min-h-8",
-      on ? "bg-foreground text-background" : "text-muted-foreground hover:bg-[var(--ds-tint)] hover:text-foreground",
-    );
-  return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <nav aria-label="Cohort" className="flex min-w-0 flex-1 basis-full flex-wrap gap-1 sm:basis-0">
-          <Link href="/admin/activity?view=behind" aria-current={!cohort ? "true" : undefined} className={chip(!cohort)}>All</Link>
-          {cohorts.map((c) => (
-            <Link key={c.id} href={`/admin/activity?view=behind&cohort=${c.id}`} aria-current={cohort === c.id ? "true" : undefined} className={chip(cohort === c.id)}>
-              {c.name}
-            </Link>
-          ))}
-        </nav>
-        {nudgeAllHref ? (
-          <Link href={nudgeAllHref} className={btn.primary}>
-            <Bell aria-hidden /> Nudge all {list.length}
-          </Link>
-        ) : null}
-      </div>
-      <p className="type-small text-muted-foreground">Behind = finished under half of the lectures they can watch, or quiet for 7+ days.</p>
-      {list.length ? (
-        <>
-          <table className={cn(table.root, "hidden md:table")}>
-            <thead>
-              <tr>
-                <th scope="col" className={table.th}>Student</th>
-                <th scope="col" className={table.th}>This week</th>
-                <th scope="col" className={cn(table.th, "w-[28%]")}>Lectures</th>
-                <th scope="col" className={cn(table.th, "w-24")}><span className="sr-only">Nudge</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((r) => (
-                <tr key={r.id} className={table.tr}>
-                  <td className={cn(table.td, "w-[36%]")}>
-                    <Link href={`/admin/students/${r.id}?tab=activity`} className={nameLink}>{r.name}</Link>
-                    <span className="block type-caption font-medium text-muted-foreground [overflow-wrap:anywhere]">{r.sub}</span>
-                  </td>
-                  <td className={cn(table.td, "type-num")}>{r.state}</td>
-                  <td className={table.td}><Meter tone="warn" pct={r.pct} label={`${r.done}/${r.available}`} /></td>
-                  <td className={cn(table.td, "text-right")}>
-                    <Link href={r.nudgeHref} className={btn.quiet} aria-label={`Nudge ${r.name}`}>Nudge</Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <ul className={cn(rows, "md:hidden")}>
-            {list.map((r) => (
-              <li key={r.id} className="flex min-w-0 items-center gap-2">
-                <Link href={`/admin/students/${r.id}?tab=activity`} className={cn(rowLink, "flex-1")}>
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="type-body font-semibold [overflow-wrap:anywhere]">{r.name}</span>
-                    <span className="type-small text-muted-foreground type-num">
-                      {r.state} · {r.done}/{r.available} lectures
-                    </span>
-                  </span>
-                </Link>
-                <Link href={r.nudgeHref} className={btn.quiet} aria-label={`Nudge ${r.name}`}>Nudge</Link>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : (
-        <Empty>Nobody is behind.</Empty>
-      )}
-    </div>
   );
 }
 
