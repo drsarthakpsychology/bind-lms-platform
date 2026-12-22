@@ -46,7 +46,7 @@ function seed(ids: string[] = MEMBERS) {
   resetGuard({ clinic_teams: [teamRow], clinic_team_members: memberRows(ids) });
 }
 
-const OK = (created: number, emailFailed = 0) => ({ error: null, created, emailed: created, emailFailed, batchId: null });
+const OK = (created: number, emailFailed = 0) => ({ error: null as string | null, created, emailed: created, emailFailed, batchId: null });
 
 beforeEach(() => {
   h.notifyClinicResult.mockReset();

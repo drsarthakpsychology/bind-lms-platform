@@ -105,15 +105,6 @@ export async function login(
   redirect("/dashboard");
 }
 
-/** The server-only (service role) client, or null where it is not set up. */
-function serverWriter(): ReturnType<typeof createAdminClient> | null {
-  try {
-    return process.env.SUPABASE_SERVICE_ROLE_KEY ? createAdminClient() : null;
-  } catch {
-    return null;
-  }
-}
-
 export async function logout(): Promise<void> {
   const supabase = await createClient();
   const cookieStore = await cookies();

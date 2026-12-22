@@ -326,7 +326,8 @@ async function deleteCasePapers(db: RemovalDb, userId: string, failed: string[],
   const keys = [...new Set(papers.map((p) => p.r2_key).filter((k): k is string => Boolean(k)))];
   if (!keys.length) return true;
   try {
-    const del = remove ?? await import("@/lib/clinic/papers/storage").then((m) => (k: string) => m.paperStore().remove(k));
+    const store = remove ? null : (await import("@/lib/clinic/papers/storage")).paperStore();
+    const del = (k: string): Promise<unknown> => (remove ? remove(k) : store!.remove(k));
     for (const k of keys) await del(k);
     return true;
   } catch (e) {

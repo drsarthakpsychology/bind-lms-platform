@@ -60,7 +60,7 @@ export function attention(rows: RosterRow[], max = 20): AdminAttention[] {
     .map((r) => ({ id: r.id, studentId: r.id, name: r.name, reason: r.flags.map((f) => FLAG_LABEL[f]).join(" · "), since: r.lastSeen, flags: r.flags as AttentionFlag[] }));
 }
 
-function liveRows(overviewLive: { id: string; name: string; meta: string }[], live: LiveRow[], hidden: Set<string>): AdminHomeData["live"] {
+function liveRows(overviewLive: { id: string; name: string; meta: string }[], live: LiveRow[], hidden: ReadonlySet<string>): AdminHomeData["live"] {
   // The website's Home list (on now, from the roster), with where they are from loadLive.
   const where = new Map(live.map((l) => [l.userId, l]));
   return overviewLive
