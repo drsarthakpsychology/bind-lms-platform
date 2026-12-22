@@ -650,18 +650,22 @@ These three need owner action. None were executed — they are documented with
 evidence and a remediation path.
 
 ### 1. Copyrighted textbooks in git history (`books` branch)
-- **Evidence:** branch `books` (local + `origin/books`) holds 6 full copyrighted
-  psychiatry texts under `BOOKS/`: Kaplan & Sadock (split `0001-1600.pdf` /
-  `1601-3768.pdf`), Stahl's Essential Psychopharmacology 5th ed, Niraj Ahuja's
-  Short Textbook of Psychiatry, Prescribing Guidelines in Psychiatry (Taylor),
-  Fish's Clinical Psychopathology 3rd ed. Verified via `git ls-tree -r books`.
-- **Risk:** copyright/IP exposure, plus distribution exposure if any remote is
-  public.
+- **Evidence:** branches `books` AND `BOOKS` (both on `origin`) hold 6 full
+  copyrighted psychiatry texts under `BOOKS/`: Kaplan & Sadock (split
+  `0001-1600.pdf` / `1601-3768.pdf`), Stahl's Essential Psychopharmacology 5th
+  ed, Niraj Ahuja's Short Textbook of Psychiatry, Prescribing Guidelines in
+  Psychiatry (Taylor), Fish's Clinical Psychopathology 3rd ed. Verified via
+  `git ls-tree -r books`.
+- **Risk — CONFIRMED, not hypothetical:** the GitHub repo is **PUBLIC**
+  (`gh repo view --json visibility` → `"PUBLIC"`), so these files are publicly
+  downloadable at `github.com/drsarthakpsychology/bind-lms-platform/tree/books/BOOKS`.
+  Active copyright/distribution exposure.
 - **Remediation (owner approval required — do NOT rewrite history unprompted):**
-  (a) confirm every remote is private; (b) purge the PDFs from all history
-  (`git filter-repo`) + force-push, or delete + recreate the remote; (c) if any
-  text is legitimately licensed, move it to private storage (R2) behind signed
-  access.
+  (a) purge the PDFs from ALL history (`git filter-repo`) and force-push, or
+  delete + recreate the remote; (b) make the repo private until the purge is
+  done; (c) if any text is legitimately licensed, move it to private storage
+  (R2) behind signed access. Note: history rewrite is destructive to every
+  collaborator's clone — announce before doing it.
 
 ### 2. `admin_settings` RLS and credential exposure
 - **Evidence:** `src/lib/auth/master.ts:6,19` + `src/lib/auth/admin-browsers.ts:7-9`
