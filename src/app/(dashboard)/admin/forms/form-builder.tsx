@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Eye, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, Eye, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { CHOICE_TYPES, FIELD_TYPES, LIMITS, blankField, makeKey, type FieldType, type FormField } from "@/lib/forms/fields";
+import { CHOICE_TYPES, FIELD_TYPE_LABEL, FIELD_TYPES, LIMITS, blankField, makeKey, type FieldType, type FormField } from "@/lib/forms/fields";
 import { FormFields } from "@/components/forms/form-fields";
 import { cn } from "@/lib/utils";
 import { createForm, updateForm } from "./actions";
@@ -35,6 +35,7 @@ export function FormBuilder({ formId, initial, reservedKeys, responses }: Builde
   const [description, setDescription] = React.useState(initial.description);
   const [isActive, setIsActive] = React.useState(initial.isActive);
   const [rows, setRows] = React.useState<Row[]>(() => initial.fields.map((f) => ({ uid: f.key, isNew: false, field: f })));
+  const [expandedUid, setExpandedUid] = React.useState<string | null>(null);
   const [mode, setMode] = React.useState<"edit" | "preview">("edit");
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -56,8 +57,14 @@ export function FormBuilder({ formId, initial, reservedKeys, responses }: Builde
     );
   }
 
+  function toggle(uid: string) {
+    setExpandedUid((cur) => (cur === uid ? null : uid));
+  }
+
   function add() {
-    setRows((list) => [...list, { uid: crypto.randomUUID(), isNew: true, field: blankField("text", takenExcept(null, list)) }]);
+    const uid = crypto.randomUUID();
+    setRows((list) => [...list, { uid, isNew: true, field: blankField("text", takenExcept(null, list)) }]);
+    setExpandedUid(uid);
   }
 
   function move(i: number, by: -1 | 1) {
@@ -72,6 +79,7 @@ export function FormBuilder({ formId, initial, reservedKeys, responses }: Builde
 
   function remove(uid: string) {
     setRows((list) => list.filter((r) => r.uid !== uid));
+    setExpandedUid((cur) => (cur === uid ? null : cur));
   }
 
   async function save() {
@@ -156,11 +164,28 @@ export function FormBuilder({ formId, initial, reservedKeys, responses }: Builde
               {rows.map((r, i) => {
                 const f = r.field;
                 const isChoice = CHOICE_TYPES.includes(f.type);
+                const expanded = expandedUid === r.uid;
                 return (
-                  <li key={r.uid} className="rounded-[10px] border-2 border-foreground bg-card p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-bold text-link">Q{i + 1}</span>
-                      <div className="flex gap-1.5">
+                  <li key={r.uid} className="rounded-[10px] border-2 border-foreground bg-card">
+                    <div className="flex items-center gap-2 p-4">
+                      <button
+                        type="button"
+                        onClick={() => toggle(r.uid)}
+                        aria-expanded={expanded}
+                        aria-controls={`panel-${r.uid}`}
+                        className="flex min-w-0 flex-1 items-center gap-3 rounded-md text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
+                      >
+                        <span className="shrink-0 font-mono text-xs font-bold text-link">Q{i + 1}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-bold">{f.label.trim() || "Untitled question"}</span>
+                          <span className="mt-0.5 flex items-center gap-1.5 text-caption text-muted-foreground">
+                            <span>{FIELD_TYPE_LABEL[f.type]}</span>
+                            <span className={f.required ? "font-semibold text-link" : ""}>{f.required ? "Required" : "Optional"}</span>
+                          </span>
+                        </span>
+                        <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", expanded && "rotate-180")} aria-hidden />
+                      </button>
+                      <div className="flex shrink-0 gap-1.5">
                         <button type="button" className={iconBtn} disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Move question ${i + 1} up`}>
                           <ArrowUp className="size-4" aria-hidden />
                         </button>
@@ -172,37 +197,41 @@ export function FormBuilder({ formId, initial, reservedKeys, responses }: Builde
                         </button>
                       </div>
                     </div>
-                    <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
-                      <div className="space-y-1.5">
-                        <label htmlFor={`label-${r.uid}`} className="block text-sm font-bold">Question</label>
-                        <input id={`label-${r.uid}`} className={input} value={f.label} maxLength={LIMITS.label} onChange={(e) => patch(r.uid, { label: e.target.value })} placeholder="What do you want to ask?" />
-                      </div>
-                      <div className="space-y-1.5">
-                        <label htmlFor={`type-${r.uid}`} className="block text-sm font-bold">Answer type</label>
-                        <select id={`type-${r.uid}`} className={input} value={f.type} onChange={(e) => patch(r.uid, { type: e.target.value as FieldType })}>
-                          {FIELD_TYPES.map((t) => (
-                            <option key={t.type} value={t.type}>{t.label}</option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                    {isChoice ? (
-                      <div className="mt-3 space-y-1.5">
-                        <label htmlFor={`opts-${r.uid}`} className="block text-sm font-bold">
-                          Choices <span className="font-normal text-muted-foreground">(one per line)</span>
+                    {expanded ? (
+                      <div id={`panel-${r.uid}`} className="space-y-3 border-t-2 border-foreground p-4">
+                        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
+                          <div className="space-y-1.5">
+                            <label htmlFor={`label-${r.uid}`} className="block text-sm font-bold">Question</label>
+                            <input id={`label-${r.uid}`} className={input} value={f.label} maxLength={LIMITS.label} onChange={(e) => patch(r.uid, { label: e.target.value })} placeholder="What do you want to ask?" />
+                          </div>
+                          <div className="space-y-1.5">
+                            <label htmlFor={`type-${r.uid}`} className="block text-sm font-bold">Answer type</label>
+                            <select id={`type-${r.uid}`} className={input} value={f.type} onChange={(e) => patch(r.uid, { type: e.target.value as FieldType })}>
+                              {FIELD_TYPES.map((t) => (
+                                <option key={t.type} value={t.type}>{t.label}</option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+                        {isChoice ? (
+                          <div className="space-y-1.5">
+                            <label htmlFor={`opts-${r.uid}`} className="block text-sm font-bold">
+                              Choices <span className="font-normal text-muted-foreground">(one per line)</span>
+                            </label>
+                            <textarea
+                              id={`opts-${r.uid}`}
+                              className={cn(input, "h-auto min-h-28 py-2")}
+                              value={(f.options ?? []).join("\n")}
+                              onChange={(e) => patch(r.uid, { options: e.target.value.split("\n").slice(0, LIMITS.options) })}
+                            />
+                          </div>
+                        ) : null}
+                        <label className="flex min-h-11 cursor-pointer items-center gap-3">
+                          <input type="checkbox" checked={f.required} onChange={(e) => patch(r.uid, { required: e.target.checked })} className="size-5 accent-primary" />
+                          <span className="text-sm font-semibold">Must answer</span>
                         </label>
-                        <textarea
-                          id={`opts-${r.uid}`}
-                          className={cn(input, "h-auto min-h-28 py-2")}
-                          value={(f.options ?? []).join("\n")}
-                          onChange={(e) => patch(r.uid, { options: e.target.value.split("\n").slice(0, LIMITS.options) })}
-                        />
                       </div>
                     ) : null}
-                    <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3">
-                      <input type="checkbox" checked={f.required} onChange={(e) => patch(r.uid, { required: e.target.checked })} className="size-5 accent-primary" />
-                      <span className="text-sm font-semibold">Must answer</span>
-                    </label>
                   </li>
                 );
               })}
