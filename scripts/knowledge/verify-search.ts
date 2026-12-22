@@ -49,7 +49,7 @@ async function main() {
     user: "postgres",
     password: DB_PASS,
     database: "postgres",
-    ssl: { rejectUnauthorized: false, servername: `db.${REF}.supabase.co` },
+    ssl: { rejectUnauthorized: true, servername: `db.${REF}.supabase.co` },
     connectionTimeoutMillis: 15000,
   });
   await client.connect();
