@@ -5,6 +5,7 @@
  * (./contract.ts) into the shapes the screens were built on (./extra.ts),
  * so a screen never reads raw server JSON.
  */
+import { placeView } from "@/api/adapt-learn";
 import { queryOf } from "@/lib/query";
 import { datesIn, todayLine } from "./format";
 import type { DoubtList, DoubtRow, DoubtThread } from "@/api/contract";
@@ -282,7 +283,7 @@ export function inboxFrom(v: unknown): X.InboxList & { emails: X.InboxThread[]; 
 
 export function safeDoubtRow(v: unknown): DoubtRow {
   const d = obj(v);
-  return { id: str(d.id), title: str(d.title, "Doubt"), topic: strOr(d.topic), kind: d.kind === "complaint" ? "complaint" : "doubt", status: oneOf(d.status, ["open", "solved", "hidden"] as const, "open"), cohortId: strOr(d.cohortId), author: str(d.author, "A student"), mine: bool(d.mine), replies: num(d.replies), lastReplyBy: d.lastReplyBy === "faculty" || d.lastReplyBy === "student" ? d.lastReplyBy : d.lastReplyBy === null ? null : undefined, createdAt: str(d.createdAt) };
+  return { id: str(d.id), title: str(d.title, "Doubt"), topic: strOr(d.topic), kind: d.kind === "complaint" ? "complaint" : "doubt", status: oneOf(d.status, ["open", "solved", "hidden"] as const, "open"), cohortId: strOr(d.cohortId), author: str(d.author, "A student"), mine: bool(d.mine), replies: num(d.replies), lastReplyBy: d.lastReplyBy === "faculty" || d.lastReplyBy === "student" ? d.lastReplyBy : d.lastReplyBy === null ? null : undefined, createdAt: str(d.createdAt), ...placeView(d.place) };
 }
 export function safeDoubts(v: unknown): DoubtList {
   const r = obj(v);

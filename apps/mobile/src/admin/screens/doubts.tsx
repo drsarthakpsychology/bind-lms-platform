@@ -4,14 +4,16 @@ import { ShieldAlert, Sparkles } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import type { DoubtRow } from "@/api/contract";
+import type { DoubtPlace, DoubtRow } from "@/api/contract";
+import { pathFromLink } from "@/nav/targets";
+import { placeLine } from "@/screens/doubts/place";
 import { messageOf } from "@/api/errors";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { Button, Field, Row, RowList, RowsSkeleton, T } from "@/ds";
 import { EmptyState, Locked, Pinned, Screen } from "../ui";
 import { ListFinder, useListFind } from "../finder";
-import { space, useTheme } from "@/theme";
+import { layout, space, useTheme } from "@/theme";
 import { adminCalls, useAdminAction, useAdminDoubt, useAdminDoubts, useRefreshAdmin } from "../api";
 import { ago, type Tone } from "../format";
 import { ConfirmSheet, Loaded, Notice, Quiet, ScrollTabs, SmallButton, Status, Tag } from "../kit";
@@ -35,6 +37,7 @@ const VIEWS = [
   { id: "waiting" as const, name: "Waiting" },
   { id: "all" as const, name: "All" },
   { id: "complaint" as const, name: "Concerns" },
+  { id: "wrong" as const, name: "Answer looks wrong" },
 ];
 type V = (typeof VIEWS)[number]["id"];
 
@@ -48,7 +51,7 @@ export function AdminDoubtsScreen() {
     <Screen title="Doubts and concerns" lead="Private concerns are seen only by the student and the VIBHA team." testID="admin-doubts" gap={space[5]} onRefresh={refresh} refreshing={refreshing}>
       <ScrollTabs tabs={VIEWS} value={view} onChange={setView} />
       <Loaded q={q} soon what="doubts" skeleton={<RowsSkeleton rows={5} />}>
-        {(d) => <DoubtList items={view === "waiting" ? d.items.filter(isWaiting) : d.items} view={view} />}
+        {(d) => <DoubtList items={view === "waiting" ? d.items.filter(isWaiting) : view === "wrong" ? d.items.filter((x) => x.place?.wrong && x.status === "open") : d.items} view={view} />}
       </Loaded>
     </Screen>
   );
@@ -71,7 +74,7 @@ function DoubtList({ items, view }: { items: DoubtRow[]; view: V }) {
         <RowList still>
           {find.rows.map((x) => {
             const st = doubtState(x);
-            return <Row key={x.id} testID={`doubt-${x.id}`} icon={x.kind === "complaint" ? <ShieldAlert size={18} color={c.alertFg} accessibilityLabel="Private concern" /> : undefined} title={x.title} meta={`${x.author} · ${ago(x.createdAt)}${x.replies ? ` · ${x.replies} ${x.replies === 1 ? "reply" : "replies"}` : ""}`} trailing={<Status tone={st.tone}>{st.label}</Status>} onPress={() => pushOnce(`/admin/doubt/${x.id}`)} />;
+            return <Row key={x.id} testID={`doubt-${x.id}`} icon={x.kind === "complaint" ? <ShieldAlert size={18} color={c.alertFg} accessibilityLabel="Private concern" /> : undefined} title={x.title} meta={`${x.place ? `${placeLine(x.place)} · ` : ""}${x.author} · ${ago(x.createdAt)}${x.replies ? ` · ${x.replies} ${x.replies === 1 ? "reply" : "replies"}` : ""}`} trailing={<Status tone={st.tone}>{st.label}</Status>} onPress={() => pushOnce(`/admin/doubt/${x.id}`)} />;
           })}
         </RowList>
       ) : (
@@ -131,6 +134,7 @@ export function AdminDoubtScreen() {
                 </View>
               </View>
               {d.body ? <T style={{ maxWidth: 620 }}>{d.body}</T> : null}
+              {d.place ? <AskedAt place={d.place} /> : null}
               <View style={{ gap: space[4] }}>
                 <T v="h3">{d.replies.length ? `Answers ${d.replies.length}` : "No answers yet"}</T>
                 {d.replies.map((r) => (
@@ -163,5 +167,26 @@ export function AdminDoubtScreen() {
         }}
       </Loaded>
     </Screen>
+  );
+}
+
+/** Where the student was: the page to open, and the question with its right answer and their pick. */
+function AskedAt({ place }: { place: DoubtPlace }) {
+  const c = useTheme();
+  return (
+    <View style={{ gap: space[2], backgroundColor: c.card, borderRadius: layout.radius, padding: space[4] }} testID="doubt-place">
+      {place.wrong ? <Tag tone="alert">Answer looks wrong</Tag> : null}
+      <T v="small" tone="muted">
+        {[place.page, place.part].filter(Boolean).join(" · ")}
+      </T>
+      {place.q ? (
+        <>
+          <T v="bodyStrong">{place.q.text}</T>
+          {place.q.right ? <T v="small">{`Right answer: ${place.q.right}`}</T> : null}
+          <T v="small">{`Student picked: ${place.q.pick ?? "Nothing"}`}</T>
+        </>
+      ) : null}
+      <SmallButton label="Open the page" onPress={() => pushOnce(pathFromLink(place.path))} testID="doubt-place-open" />
+    </View>
   );
 }

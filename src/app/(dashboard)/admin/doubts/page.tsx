@@ -13,6 +13,7 @@ import { FilterBar } from "@/components/admin/filter-bar";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { DoubtsV2 } from "../_v2/review";
+import { placeLine } from "@/lib/doubts/place";
 import { doubtQueue, doubtViewOf, keepQuery } from "@/lib/admin/queue";
 
 export const metadata: Metadata = { title: "Doubts & concerns" };
@@ -22,6 +23,7 @@ const VIEWS = [
   { id: "concerns", label: "Private concerns" },
   { id: "open", label: "Unanswered doubts" },
   { id: "all", label: "All doubts" },
+  { id: "wrong", label: "Answer looks wrong" },
 ] as const;
 
 /**
@@ -46,7 +48,7 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
     createAdminClient().from("cohorts").select("id, name").order("created_at"),
   ]);
   const cohortName = new Map((cohorts ?? []).map((c) => [c.id as string, c.name as string]));
-  const { list, concerns, open, needle, status } = doubtQueue(items, { view: doubtViewOf(view), q: sp.q, status: sp.status });
+  const { list, concerns, open, wrong, needle, status } = doubtQueue(items, { view: doubtViewOf(view), q: sp.q, status: sp.status });
   // A row opens the doubt inside the admin area, with this list's view and filters kept for Next.
   const keep = keepQuery({ view, cohort: sp.cohort, q: sp.q, status: sp.status });
   const q = (v: string, c?: string) => `/admin/doubts?view=${v}${c ? `&cohort=${c}` : ""}`;
@@ -56,7 +58,7 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
       <DoubtsV2
         ready
         view={view}
-        views={VIEWS.map((v) => ({ id: v.id, label: v.label, href: q(v.id, sp.cohort), count: v.id === "concerns" ? concerns : v.id === "open" ? open : null }))}
+        views={VIEWS.map((v) => ({ id: v.id, label: v.label, href: q(v.id, sp.cohort), count: v.id === "concerns" ? concerns : v.id === "open" ? open : v.id === "wrong" ? wrong : null }))}
         filter={
           <FilterBar
             v2
@@ -68,7 +70,7 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
           />
         }
         hrefFor={(doubtId) => `/admin/doubts/${doubtId}${keep}`}
-        list={list.map((d) => ({ id: d.id, title: d.title, concern: d.kind === "complaint", author: d.author, cohort: d.cohortId ? cohortName.get(d.cohortId) ?? "Cohort" : "No cohort", when: agoLabel(d.createdAt), replies: d.replies, solved: d.status === "solved" }))}
+        list={list.map((d) => ({ id: d.id, title: d.title, concern: d.kind === "complaint", author: d.author, cohort: d.cohortId ? cohortName.get(d.cohortId) ?? "Cohort" : "No cohort", when: agoLabel(d.createdAt), replies: d.replies, solved: d.status === "solved", place: d.place ? placeLine(d.place) : undefined }))}
         emptyText={needle || status ? "Nothing matches these filters." : view === "concerns" ? "No private concerns." : "Nothing here."}
       />
     );
@@ -79,7 +81,7 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
       <PageHeader title="Doubts & concerns" description="Reply to students. Private concerns are seen only by the student and the VIBHA team." />
       <nav aria-label="Views" className="flex flex-wrap gap-1 rounded-2xl border-2 border-foreground bg-card p-1">
         {VIEWS.map((v) => {
-          const n = v.id === "concerns" ? concerns : v.id === "open" ? open : null;
+          const n = v.id === "concerns" ? concerns : v.id === "open" ? open : v.id === "wrong" ? wrong : null;
           return (
             <Link key={v.id} href={q(v.id, sp.cohort)} aria-current={view === v.id ? "page" : undefined} className={cn("flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-bold", view === v.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent")}>
               {v.label}
@@ -106,6 +108,7 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
                   <span className="block text-caption text-muted-foreground">
                     {d.author} · {d.cohortId ? cohortName.get(d.cohortId) ?? "Cohort" : "No cohort"} · {agoLabel(d.createdAt)} · {d.replies} repl{d.replies === 1 ? "y" : "ies"}
                   </span>
+                  {d.place ? <span className="block text-caption text-muted-foreground break-words">{placeLine(d.place)}</span> : null}
                 </span>
                 <span className={cn("shrink-0 rounded-full border-2 px-2 py-0.5 text-[0.7rem] font-bold", d.status === "solved" ? "border-foreground bg-status-success-bg" : "border-foreground/30")}>{d.status === "solved" ? "Solved" : "Open"}</span>
               </Link>

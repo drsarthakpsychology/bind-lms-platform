@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { AskHere } from "@/screens/doubts/ask-here";
 import { router, useLocalSearchParams } from "expo-router";
 import { BookOpenCheck, GraduationCap, ListChecks, Route } from "lucide-react-native";
 import * as React from "react";
@@ -241,6 +242,7 @@ function PlayRun({ id, run, again }: { id: string; run: number; again: () => voi
             <Rich text={verdict.clinician} v="small" tone="muted" />
           </Stone>
         ) : null}
+        {verdict ? <AskHere key={item.id} place={{ at: "quiz", page: title, path: "/prep", q: { key: item.id, text: item.kind === "tf" ? item.statement : item.prompt, right: verdict.answer } }} /> : null}
         <MoveError text={mv.error} />
       </Swap>
     </GameFrame>

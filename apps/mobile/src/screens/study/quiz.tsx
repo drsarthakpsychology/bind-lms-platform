@@ -1,4 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { AskHere } from "@/screens/doubts/ask-here";
+import { usePathname } from "expo-router";
 import { router, useLocalSearchParams } from "expo-router";
 import { ArrowLeft, Check, ChevronDown, X } from "lucide-react-native";
 import * as React from "react";
@@ -35,7 +37,9 @@ function ReviewItem({ n, q, r }: { n: number; q: TestQuestion; r: QuestionReview
   const c = useTheme();
   const [open, setOpen] = React.useState(false);
   const ok = !!r?.correct;
+  const path = usePathname();
   return (
+    <View style={{ gap: space[1] }}>
     <Press testID={`review-${n}`} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`Question ${n + 1}, ${ok ? "right" : "not right"}. ${plainText(q.q)}`} onPress={() => setOpen((x) => !x)} scale={0.99} innerStyle={{ backgroundColor: c.card, borderRadius: 22, padding: space[3] + 2, gap: space[3] }}>
       <View style={{ flexDirection: "row", alignItems: "flex-start", gap: space[3] }}>
         <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: ok ? c.ink : c.missBg, alignItems: "center", justifyContent: "center" }}>{ok ? <Check size={15} color={c.bg} strokeWidth={3} /> : <X size={15} color={c.ink} strokeWidth={3} />}</View>
@@ -56,6 +60,8 @@ function ReviewItem({ n, q, r }: { n: number; q: TestQuestion; r: QuestionReview
         </Enter>
       ) : null}
     </Press>
+      {open && r ? <AskHere testID={`review-${n}-ask`} place={{ at: "quiz", page: "Study test", q: { key: `${path}:${q.key}`, text: plainText(q.q), right: q.options[r.answer] === undefined ? undefined : plainText(q.options[r.answer]!), pick: r.picked === null || r.picked === undefined ? undefined : plainText(q.options[r.picked] ?? "") } }} /> : null}
+    </View>
   );
 }
 

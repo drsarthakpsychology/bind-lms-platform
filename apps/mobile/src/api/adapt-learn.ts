@@ -525,7 +525,20 @@ export function notificationListView(raw: unknown): C.NotificationList {
 
 function doubtRow(raw: unknown): C.DoubtRow {
   const r = obj(raw);
-  return { id: str(r.id), title: str(r.title) || "Doubt", topic: strOrNull(r.topic), kind: r.kind === "complaint" ? "complaint" : "doubt", status: oneOf(r.status, ["open", "solved", "hidden"] as const, "open"), cohortId: strOrNull(r.cohortId), author: str(r.author) || "A batchmate", mine: bool(r.mine), replies: num(r.replies), lastReplyBy: r.lastReplyBy === "faculty" || r.lastReplyBy === "student" ? r.lastReplyBy : null, createdAt: str(r.createdAt) };
+  return { id: str(r.id), title: str(r.title) || "Doubt", topic: strOrNull(r.topic), kind: r.kind === "complaint" ? "complaint" : "doubt", status: oneOf(r.status, ["open", "solved", "hidden"] as const, "open"), cohortId: strOrNull(r.cohortId), author: str(r.author) || "A batchmate", mine: bool(r.mine), replies: num(r.replies), lastReplyBy: r.lastReplyBy === "faculty" || r.lastReplyBy === "student" ? r.lastReplyBy : null, createdAt: str(r.createdAt), ...placeView(r.place), ...answerView(r.answer) };
+}
+
+const PLACES = ["notes", "quiz", "lecture", "case", "medicine"] as const;
+export function placeView(raw: unknown): { place?: C.DoubtPlace } {
+  const p = obj(raw);
+  const at = PLACES.find((k) => k === p.at);
+  if (!at) return {};
+  const q = obj(p.q);
+  return { place: { at, page: str(p.page), path: str(p.path), ...(p.part ? { part: str(p.part) } : {}), ...(p.q ? { q: { key: str(q.key), text: str(q.text), ...(q.right ? { right: str(q.right) } : {}), ...(q.pick ? { pick: str(q.pick) } : {}) } } : {}), ...(p.wrong === true ? { wrong: true } : {}) } };
+}
+function answerView(raw: unknown): { answer?: C.DoubtRow["answer"] } {
+  const a = obj(raw);
+  return a.body ? { answer: { body: str(a.body), by: a.by === "faculty" || a.by === "student" ? a.by : null } } : {};
 }
 
 export function doubtListView(raw: unknown): C.DoubtList {

@@ -14,7 +14,7 @@ import { DoubtAnswer } from "../doubt-answer";
 export const metadata: Metadata = { title: "Doubt" };
 export const dynamic = "force-dynamic";
 
-const VIEW_LABEL = { concerns: "Private concerns", open: "Unanswered doubts", all: "All doubts" } as const;
+const VIEW_LABEL = { concerns: "Private concerns", open: "Unanswered doubts", all: "All doubts", wrong: "Answer looks wrong" } as const;
 
 /**
  * One doubt or concern, answered inside the admin area. It opens from the
@@ -73,6 +73,7 @@ export default async function AdminDoubtPage({ params, searchParams }: { params:
         id={id}
         body={thread.body}
         topic={thread.topic}
+        place={thread.place}
         concern={concern}
         replies={thread.replies.map((r) => ({ id: r.id, author: r.author, body: r.body, when: agoLabel(r.createdAt), solution: r.isSolution }))}
         canWrite={isSuperAdmin(me)}

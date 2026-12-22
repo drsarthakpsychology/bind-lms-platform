@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { AskHere } from "@/screens/doubts/ask-here";
 import { pushOnce } from "@/api/prefetch";
 import { ArrowLeft, ArrowRight, Check, Clock, Flag, Grid3x3, History, Send, TriangleAlert, X as XMark } from "lucide-react-native";
 import * as React from "react";
@@ -711,6 +712,7 @@ function ReviewQuestion({ row }: { row: MockReviewRow }) {
         </T>
         <Rich text={row.explanation} v="reading" />
       </View>
+      <AskHere place={{ at: "quiz", page: "Mock test", path: "/prep", q: { key: row.q.id, text: row.q.stem, right: row.q.options[row.answer], pick: row.chosen === null ? undefined : row.q.options[row.chosen] } }} />
       {row.learnHref ? <Button kind="text" label="Learn this" onPress={() => pushOnce(pathFromLink(row.learnHref) as never)} /> : null}
     </View>
   );

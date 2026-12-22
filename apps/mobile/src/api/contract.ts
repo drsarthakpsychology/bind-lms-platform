@@ -1189,6 +1189,10 @@ export type DoubtRow = {
   /** Who answered last: the VIBHA team ("faculty") or a student; null with no answers. Missing on older servers. */
   lastReplyBy?: "student" | "faculty" | null;
   createdAt: string;
+  /** Asked from a page or a question with the Ask button. Missing on older servers. */
+  place?: DoubtPlace;
+  /** With ?spots=1: the answer, to show at the place it was asked. */
+  answer?: { body: string; by: "student" | "faculty" | null };
 };
 
 /**
@@ -1207,8 +1211,20 @@ export type DoubtReply = { id: string; author: string; mine: boolean; body: stri
 /** GET /doubts/:id */
 export type DoubtThread = Omit<DoubtRow, "replies"> & { body: string; replies: DoubtReply[] };
 
+/** Where a doubt was asked from (src/lib/doubts/place.ts). */
+export type DoubtPlace = {
+  at: "notes" | "quiz" | "lecture" | "case" | "medicine";
+  page: string;
+  part?: string;
+  path: string;
+  q?: { key: string; text: string; right?: string; pick?: string };
+  wrong?: boolean;
+};
+
 /** POST /doubts */
 export type AskDoubtBody = {
+  /** Asked from a page or a question. Older servers ignore it. */
+  place?: DoubtPlace;
   title: string;
   body: string;
   topic?: string;
