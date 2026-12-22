@@ -18,7 +18,8 @@ export const SOCH_COLORS: Record<SochInk, string> = { blue: "#2a37e8", lime: "#c
 export type SochShape = { d: string; f?: SochInk; s?: SochInk; w?: number };
 /** One place a part can be: moved by x and y, turned by r (degrees), scaled by s, faded by o. */
 export type SochPose = { x?: number; y?: number; r?: number; s?: number; o?: number };
-export type SochLoop = "blink" | "bob" | "nod" | "float" | "pulse" | "tap" | "wave" | "flicker";
+/** A step of a loop: a pose on top of the state's pose, plus a stretch. */
+export type SochStep = SochPose & { sx?: number; sy?: number };
 export type SochPart = {
   id: string;
   /** The point it turns and scales around. */
@@ -36,6 +37,23 @@ export type SochPart = {
   lag?: number;
 };
 
+/** The small movements. `at` is 0 to 1 through the loop; the last step equals the first. */
+export const SOCH_LOOPS = {
+  /** Breathing. */
+  breathe: { ms: 3400, steps: [[0, {}], [0.5, { sx: 0.988, sy: 1.022 }], [1, {}]] },
+  blink: { ms: 4600, steps: [[0, {}], [0.93, {}], [0.96, { sy: 0.08 }], [1, {}]] },
+  /** Nodding to the music. */
+  nod: { ms: 1100, steps: [[0, {}], [0.5, { y: 3, r: 2.5 }], [1, {}]] },
+  /** Tapping a foot in the same beat. */
+  tap: { ms: 1100, steps: [[0, {}], [0.25, { r: -9 }], [0.5, {}], [1, {}]] },
+  /** Notes and Zs drifting up. */
+  float: { ms: 2600, steps: [[0, { y: 8, o: 0 }], [0.25, { y: 3, o: 1 }], [0.75, { y: -4, o: 1 }], [1, { y: -9, o: 0 }]] },
+  pulse: { ms: 1700, steps: [[0, {}], [0.5, { s: 0.76 }], [1, {}]] },
+  wave: { ms: 1000, steps: [[0, { r: -7 }], [0.5, { r: 9 }], [1, { r: -7 }]] },
+  flicker: { ms: 760, steps: [[0, {}], [0.33, { sx: 0.93, sy: 1.07, r: 2 }], [0.66, { sx: 1.04, sy: 0.95, r: -2 }], [1, {}]] },
+} as const satisfies Record<string, { ms: number; steps: readonly (readonly [number, SochStep])[] }>;
+export type SochLoop = keyof typeof SOCH_LOOPS;
+
 const LINE = 7;
 const EDGE = 9;
 
@@ -50,7 +68,7 @@ const BODY =
   "M120 61A28 29 0 0 1 171 54A30 30 0 0 1 199 99A27 27 0 0 1 192 143A44 40 0 0 1 150 171Q120 177 90 171A44 40 0 0 1 48 143A27 27 0 0 1 41 99A30 30 0 0 1 69 54A28 29 0 0 1 120 61Z";
 const BAND = "M37 112C30 2 210 2 203 112";
 const FOLDS =
-  "M120 61C112 72 128 82 121 96M171 54C152 55 138 64 141 78C144 91 160 90 162 78M69 54C84 53 98 61 98 73C98 83 88 88 80 83M186 82C177 84 173 91 175 100M54 82C63 84 67 91 65 100";
+  "M120 71C111 80 129 88 120 100M166 59C146 57 134 68 139 82C143 94 161 92 162 79M73 58C92 57 104 67 100 80C97 90 84 92 78 84M187 82C177 83 171 92 175 102M53 82C63 83 69 92 65 102";
 const CUP_R = "M202 90h4a14 14 0 0 1 14 14v18a14 14 0 0 1 -14 14h-4a9 9 0 0 1 -9 -9v-28a9 9 0 0 1 9 -9Z";
 const CUP_L = "M38 90h-4a14 14 0 0 0 -14 14v18a14 14 0 0 0 14 14h4a9 9 0 0 0 9 -9v-28a9 9 0 0 0 -9 -9Z";
 
@@ -59,7 +77,7 @@ function leg(id: string, m: 1 | -1): SochPart {
   const x = 120 + 20 * m;
   const d = `M${x} 168V203`;
   const shoe = `M${x - 12 * m} 217V206q0 -9 10 -9q8 0 14 4q16 1 18 11q0 5 -5 5Z`.replace(/q([^Z]*)/, (t) => (m === 1 ? t : flip(t)));
-  return { id, p: [x, 170], edge: [edgeLine(d, 10), edgeOf(shoe, LINE)], shapes: [line(d, "ink", 10), solid(shoe, "lime"), line(`M${x - 11 * m} 212H${x + 28 * m}`, "white", 4)] };
+  return { id, p: [x, 170], edge: [edgeLine(d, 10), edgeLine(`M${x - 8 * m} 172V205`, 10), edgeOf(shoe, LINE)], shapes: [line(d, "ink", 10), solid(shoe, "lime"), line(`M${x - 11 * m} 212H${x + 28 * m}`, "white", 4)] };
 }
 /** Mirrors the x of a run of relative path numbers. */
 function flip(t: string): string {
@@ -70,7 +88,7 @@ function flip(t: string): string {
 // ---- arms -----------------------------------------------------------------
 const UPPER = 25;
 const FORE = 23;
-export const SOCH_SHOULDER = { l: [55, 149], r: [185, 149] } as const;
+export const SOCH_SHOULDER = { l: [50, 146], r: [190, 146] } as const;
 type HandKind = "mitt" | "thumb" | "peace" | "open";
 
 /** A hand, fingers pointing up from the wrist; `m` mirrors it. */
@@ -79,7 +97,7 @@ function hand(side: "l" | "r", kind: HandKind, wx: number, wy: number, m: 1 | -1
   const palm = `M${wx - 3} ${cy}h6`;
   const f = (dx: number, dy: number) => `M${wx} ${cy}l${dx * m} ${dy}`;
   const fingers = {
-    mitt: f(-12, -5),
+    mitt: `M${wx} ${cy}l${11 * m} -6`,
     thumb: `M${wx - 4 * m} ${cy}v-17`,
     peace: `M${wx - 3} ${cy}l-5 -21M${wx + 3} ${cy}l6 -20`,
     open: f(-15, -5) + `M${wx - 3} ${cy}l-4 -17M${wx} ${cy}l4 -19M${wx + 3} ${cy}l12 -13`,
@@ -94,8 +112,8 @@ function hand(side: "l" | "r", kind: HandKind, wx: number, wy: number, m: 1 | -1
 function arm(side: "l" | "r", m: 1 | -1): SochPart {
   const [x, y] = SOCH_SHOULDER[side];
   const S = side.toUpperCase();
-  const a = `M${x} ${y}v${UPPER}`;
-  const b = `M${x} ${y + UPPER}v${FORE}`;
+  const a = `M${x} ${y}q${4 * m} ${UPPER / 2} 0 ${UPPER}`;
+  const b = `M${x} ${y + UPPER}q${4 * m} ${FORE / 2} 0 ${FORE}`;
   const wy = y + UPPER + FORE;
   return {
     id: `arm${S}`, p: [x, y], edge: [edgeLine(a, 10)], shapes: [line(a, "ink", 10)],
@@ -117,7 +135,7 @@ const cool = (id: string, x: number): SochPart => ({
     { id: `${id}Lid`, p: [x, EY], shapes: [solid(`M${x - 19} ${EY - 1}a19 18 0 0 1 38 0Z`, "blue", 6)] },
   ],
 });
-const joy = (id: string, x: number): SochPart => ({ id, p: [x, EY], off: true, shapes: [line(`M${x - 14} ${EY + 5}q14 -19 28 0`, "ink", LINE + 7), line(`M${x - 14} ${EY + 5}q14 -19 28 0`, "white", LINE)] });
+const joy = (id: string, x: number): SochPart => ({ id, p: [x, EY], off: true, shapes: [line(`M${x - 14} ${EY + 5}q14 -19 28 0`, "white", LINE)] });
 const FACE: SochPart = {
   id: "face", p: [120, 125],
   kids: [
@@ -147,21 +165,16 @@ const FACE: SochPart = {
 
 // ---- things he holds ------------------------------------------------------
 const BOOK = "M120 160C106 150 88 150 74 154V194C88 190 106 190 120 200C134 190 152 190 166 194V154C152 150 134 150 120 160Z";
-const BOX = "M80 172H160L155 209H85Z";
-const FLAPS = "M80 172L62 184L70 195L83 186ZM160 172L178 184L170 195L157 186Z";
-const FLAME = "M232 134C214 132 208 118 215 105C219 98 225 94 224 82C236 87 241 95 240 103C244 101 245 97 245 93C257 107 254 133 232 134Z";
-const CORD_A = "M34 136C30 168 48 200 84 189";
-const CORD_B = "M156 189C186 194 188 214 214 218Q228 219 238 214";
-const PLUG = "M84 181h14v16h-14Z";
-const SOCKET = "M142 180h14v18h-14Z";
+const BOX = "M44 168H196L189 224H51Z";
+const FLAP = "M44 168L18 180L25 195L47 188ZM196 168L222 180L215 195L193 188Z";
+const FLAME = "M234 138C216 136 210 122 217 109C221 102 227 98 226 86C238 91 243 99 242 107C246 105 247 101 247 97C257 111 254 137 234 138Z";
+const CORD = "M206 134C196 176 206 214 224 206Q236 200 235 160";
+const PLUG = "M222 158V142Q222 133 231 133H241Q250 133 250 142V158Z";
 const HELD: SochPart[] = [
   { id: "book", p: [120, 176], off: true, edge: [edgeOf(BOOK, LINE)], shapes: [solid(BOOK, "white"), line("M120 162V198", "ink", 5), line("M96 166Q103 166 109 169M94 178Q102 177 109 181", "blue", 5), line("M131 169Q138 166 146 166", "blue", 5), line("M131 181Q138 178 146 178", "lime", 7)] },
-  { id: "box", p: [120, 188], off: true, edge: [edgeOf(BOX, LINE), edgeOf(FLAPS, LINE), edgeOf("M80 172L92 161H148L160 172Z", LINE)], shapes: [solid("M80 172L92 161H148L160 172Z", "ink"), solid(BOX, "white"), solid(FLAPS, "grey"), line("M108 190H132", "lime", 7)] },
-  { id: "flame", p: [232, 134], off: true, loop: "flicker", edge: [edgeOf(FLAME, LINE)], shapes: [solid(FLAME, "lime"), { d: "M232 126C224 125 223 117 227 112L232 105C238 111 241 125 232 126Z", f: "white" }] },
-  {
-    id: "cord", p: [120, 190], off: true, edge: [edgeLine(CORD_A, 7), edgeLine(CORD_B, 7), edgeOf(PLUG, 6), edgeOf(SOCKET, 6)],
-    shapes: [line(CORD_A, "ink", 7), line(CORD_B, "ink", 7), line("M98 185h8M98 193h8", "ink", 4), solid(PLUG, "white", 6), solid(SOCKET, "lime", 6)],
-  },
+  { id: "box", p: [120, 224], off: true, edge: [edgeOf(BOX, LINE), edgeOf(FLAP, LINE)], shapes: [solid(FLAP, "grey"), solid(BOX, "white"), { d: "M111 171.500H129V190H111Z", f: "lime" }, line("M66 210H84", "ink", 5)] },
+  { id: "flame", p: [232, 134], off: true, loop: "flicker", edge: [edgeOf(FLAME, LINE)], shapes: [solid(FLAME, "lime"), { d: "M233 130C225 129 224 121 228 116L233 109C239 115 242 129 233 130Z", f: "white" }] },
+  { id: "cord", p: [235, 160], off: true, edge: [edgeLine(CORD, 7), edgeLine("M230 131V119M242 131V119", 5), edgeOf(PLUG, 6)], shapes: [line(CORD, "ink", 7), line("M230 131V119M242 131V119", "ink", 5), solid(PLUG, "lime", 6)] },
 ];
 
 // ---- things around him ----------------------------------------------------
@@ -177,14 +190,14 @@ const AROUND: SochPart[] = [
   bit("dot1", oval(203, 42, 5), "white", [203, 42], "pulse", 0),
   bit("dot2", oval(218, 26, 7), "white", [218, 26], "pulse", 0.15),
   bit("dot3", oval(237, 4, 10), "lime", [237, 4], "pulse", 0.3),
-  bit("star1", spark(26, 58, 15), "lime", [26, 58], "pulse", 0),
+  bit("star1", spark(12, 48, 14), "lime", [12, 48], "pulse", 0),
   bit("star2", spark(216, 40, 13), "white", [216, 40], "pulse", 0.4),
-  bit("star3", spark(48, 24, 9), "white", [48, 24], "pulse", 0.6),
-  note("note1", 4, 34, "lime", 0),
-  note("note2", 222, 16, "white", 0.5),
-  { id: "z1", p: [214, 40], off: true, loop: "float", edge: [edgeLine("M206 34h13l-13 15h13", 7)], shapes: [line("M206 34h13l-13 15h13", "ink", 7)] },
-  { id: "z2", p: [236, 14], off: true, loop: "float", lag: 0.5, edge: [edgeLine("M226 2h19l-19 22h19", 8)], shapes: [line("M226 2h19l-19 22h19", "ink", 8)] },
-  { id: "zap", p: [124, 178], off: true, loop: "pulse", shapes: [line("M116 172l-3 -8M124 170v-9M132 172l3 -8", "lime", 5)] },
+  bit("star3", spark(36, 16, 9), "white", [36, 16], "pulse", 0.6),
+  note("note1", 0, 34, "lime", 0),
+  note("note2", 212, 8, "white", 0.5),
+  { id: "z1", p: [208, 46], off: true, loop: "float", edge: [edgeLine("M202 38h13l-13 15h13", 7)], shapes: [line("M202 38h13l-13 15h13", "ink", 7)] },
+  { id: "z2", p: [229, 14], off: true, loop: "float", lag: 0.5, edge: [edgeLine("M220 4h18l-18 21h18", 8)], shapes: [line("M220 4h18l-18 21h18", "ink", 8)] },
+  { id: "zap", p: [240, 122], off: true, loop: "flicker", edge: [edgeLine("M236 106v-10M252 110l6 -9M259 124l9 -4", 5)], shapes: [line("M236 106v-10M252 110l6 -9M259 124l9 -4", "ink", 5)] },
 ];
 
 // ---- his OPD team ---------------------------------------------------------
@@ -192,19 +205,19 @@ const AROUND: SochPart[] = [
 function mate(id: string, body: SochInk, folds: SochInk, x: number, lag: number): SochPart {
   const legs = "M100 168V200h-10M140 168V200h10";
   return {
-    id, p: [120, 200], off: true, base: { x: x - 120, y: 18, s: 0.4 }, loop: "bob", lag,
+    id, p: [120, 200], off: true, base: { x: x - 120, y: 18, s: 0.4 }, loop: "breathe", lag,
     edge: [edgeLine(legs, 20), { ...edgeOf(BODY, 0), w: 56 }],
     shapes: [line(legs, "ink", 20), solid(BODY, body, 15), line("M120 61C112 72 128 82 121 96M171 54C152 55 138 64 141 78M69 54C88 55 102 64 99 78", folds, 13), line("M80 118q12 -16 24 0M136 118q12 -16 24 0M104 140Q120 156 136 140", folds, 12)],
   };
 }
 
 export const SOCH_PARTS: SochPart[] = [
-  mate("mateL", "lime", "ink", 16, 0.3),
-  mate("mateR", "white", "ink", 224, 0.6),
+  mate("mateL", "lime", "ink", 24, 0.3),
+  mate("mateR", "white", "ink", 216, 0.6),
   leg("legL", -1),
   leg("legR", 1),
   {
-    id: "torso", p: [120, 170], loop: "bob",
+    id: "torso", p: [120, 170], loop: "breathe",
     edge: [edgeLine(BAND, 18), edgeOf(BODY, LINE), edgeOf(CUP_L, LINE), edgeOf(CUP_R, LINE)],
     shapes: [line(BAND, "ink", 19), line(BAND, "lime", 7), solid(BODY, "blue"), line(FOLDS, "white", 7), solid(CUP_L, "lime"), solid(CUP_R, "lime")],
     kids: [FACE, ...HELD, arm("l", -1), arm("r", 1)],
@@ -236,9 +249,9 @@ const NO_COOL = hide("coolL", "coolR");
 export const SOCH_STATES = ["idle", "thinking", "right", "wrong", "win", "streak", "resting", "reading", "waiting", "empty", "offline", "team"] as const;
 export type SochState = (typeof SOCH_STATES)[number];
 
-const DOWN_L: Arm = { to: [38, 190], bend: 1, hand: "mitt", turn: 195 };
-const DOWN_R: Arm = { to: [202, 190], bend: -1, hand: "mitt", turn: 165 };
-const HIP_L: Arm = { to: [66, 176], bend: 1, hand: "mitt", turn: 80 };
+const DOWN_L: Arm = { to: [38, 188], bend: 1, hand: "mitt", turn: 155 };
+const DOWN_R: Arm = { to: [202, 188], bend: -1, hand: "mitt", turn: 205 };
+const HIP_L: Arm = { to: [64, 172], bend: 1, hand: "mitt", turn: 95 };
 
 export const SOCH_POSES: Record<SochState, Record<string, SochPose>> = {
   idle: { torso: { r: -3 }, ...reach("l", HIP_L), ...reach("r", DOWN_R) },
@@ -246,19 +259,80 @@ export const SOCH_POSES: Record<SochState, Record<string, SochPose>> = {
   right: { torso: { r: -5, x: -8, y: -2 }, ...hide("coolR", "smirk"), ...show("joyR", "grin", "star1", "star2"), ...reach("l", HIP_L), ...reach("r", { to: [232, 156], bend: -1, hand: "thumb", turn: 12 }) },
   wrong: { torso: { r: 5 }, ...NO_COOL, ...hide("smirk"), ...show("open", "soft"), ...reach("l", { to: [16, 172], bend: 1, hand: "open", turn: -50 }), ...reach("r", { to: [224, 172], bend: -1, hand: "open", turn: 50 }) },
   win: { torso: { r: -6, x: -8, y: -6 }, ...NO_COOL, ...hide("smirk"), ...show("shades", "grin", "star1", "star2", "star3"), ...reach("l", HIP_L), ...reach("r", { to: [230, 154], bend: -1, hand: "peace", turn: 14 }) },
-  streak: { torso: { r: -4, x: -10 }, ...show("flame"), ...reach("l", HIP_L), ...reach("r", { to: [230, 164], bend: -1, hand: "open", turn: 4 }) },
-  resting: { torso: { r: 6, y: 28 }, legL: { r: 62, y: 28 }, legR: { r: -62, y: 28 }, ...NO_COOL, ...hide("smirk"), ...show("sleep", "oh", "z1", "z2"), ...reach("l", { to: [84, 182], bend: 1, hand: "mitt", turn: 80 }), ...reach("r", { to: [156, 182], bend: -1, hand: "mitt", turn: -80 }) },
-  reading: { ...hide("smirk"), ...show("book"), coolLEye: { y: 3 }, coolREye: { y: 3 }, ...reach("l", { to: [66, 180], bend: 1, hand: "mitt", turn: 60 }), ...reach("r", { to: [174, 180], bend: -1, hand: "mitt", turn: -60 }) },
-  waiting: { torso: { r: 3 }, ...NO_COOL, ...show("sleep", "note1", "note2"), ...reach("l", { to: [18, 134], bend: 1, hand: "mitt", turn: 25 }), ...reach("r", DOWN_R) },
-  empty: { ...NO_COOL, ...hide("smirk"), ...show("open", "hmm", "box"), openEye: { y: 7 }, ...reach("l", { to: [74, 200], bend: 1, hand: "mitt", turn: 70 }), ...reach("r", { to: [166, 200], bend: -1, hand: "mitt", turn: -70 }) },
-  offline: { torso: { r: 0 }, coolLEye: { y: 3 }, coolREye: { y: 3 }, ...hide("smirk"), ...show("hmm", "cord", "zap"), ...reach("l", { to: [78, 194], bend: 1, hand: "mitt", turn: 70 }), ...reach("r", { to: [162, 194], bend: -1, hand: "mitt", turn: -70 }) },
-  team: { torso: { y: -4 }, ...hide("coolL", "coolR", "smirk"), ...show("joyL", "joyR", "grin", "mateL", "mateR", "star2", "star1"), ...reach("l", { to: [12, 146], bend: 1, hand: "open", turn: -14 }), ...reach("r", { to: [228, 146], bend: -1, hand: "open", turn: 14 }) },
+  streak: { torso: { r: -4, x: -10 }, ...show("flame"), ...reach("l", HIP_L), ...reach("r", { to: [234, 168], bend: -1, hand: "open", turn: 4 }) },
+  resting: { torso: { r: 6, y: 28 }, legL: { r: 62, y: 28 }, legR: { r: -62, y: 28 }, ...NO_COOL, ...hide("smirk"), ...show("sleep", "oh", "z1", "z2"), ...reach("l", { to: [90, 172], bend: 1, hand: "mitt", turn: 80 }), ...reach("r", { to: [150, 172], bend: -1, hand: "mitt", turn: -80 }) },
+  reading: { ...hide("smirk"), ...show("book", "soft"), soft: { y: -4, o: 1 }, coolLEye: { y: 3 }, coolREye: { y: 3 }, ...reach("l", { to: [66, 180], bend: 1, hand: "mitt", turn: 60 }), ...reach("r", { to: [174, 180], bend: -1, hand: "mitt", turn: -60 }) },
+  waiting: { torso: { r: 3 }, ...NO_COOL, ...show("sleep", "note1", "note2"), ...reach("l", { to: [22, 134], bend: -1, hand: "mitt", turn: 25 }), ...reach("r", DOWN_R) },
+  empty: { torso: { y: 2 }, ...NO_COOL, ...hide("smirk", "legL", "legR"), ...show("open", "soft", "box"), openEye: { x: 5, y: -2 }, ...reach("l", { to: [76, 172], bend: 1, hand: "mitt", turn: 0 }), ...reach("r", { to: [164, 172], bend: -1, hand: "mitt", turn: 0 }) },
+  offline: { torso: { r: -4, x: -14 }, zap: { x: -11, y: 2, o: 1 }, coolLEye: { x: 6 }, coolREye: { x: 6 }, ...hide("smirk"), ...show("hmm", "cord"), ...reach("l", HIP_L), ...reach("r", { to: [235, 168], bend: -1, hand: "mitt", turn: 0 }) },
+  team: { torso: { y: -4 }, ...hide("coolL", "coolR", "smirk"), ...show("joyL", "joyR", "grin", "mateL", "mateR", "star2", "star1"), ...reach("l", { to: [14, 142], bend: 1, hand: "open", turn: -14 }), ...reach("r", { to: [226, 142], bend: -1, hand: "open", turn: 14 }) },
 };
 
-/** The whole board, and the closer crop used for very small sizes. */
+/** Loops that only some states have. "none" stops a part's usual loop. */
+export const SOCH_STATE_LOOPS: Partial<Record<SochState, Record<string, SochLoop | "none">>> = {
+  waiting: { torso: "nod", legR: "tap" },
+  team: { handL: "wave", handR: "wave" },
+};
+/** States that arrive with one small hop. */
+export const SOCH_HOPS: readonly SochState[] = ["right", "win", "streak", "team"];
+/** How long a change from one state to the next takes, in ms. */
+export const SOCH_BLEND = 420;
+
+/** The whole board (x, y, width, height), and the closer crop for very small sizes. */
 export const SOCH_BOARD = [-12, -20, 264, 264] as const;
 export const SOCH_HEAD = [6, -14, 228, 228] as const;
-/** Parts left out at very small sizes, where they would only be specks. */
-export const SOCH_SMALL_HIDES = ["legL", "legR", "armL", "armR", "book", "box", "cord", "flame", "mateL", "mateR"];
-/** At or under this size (in px) he is drawn as a head only. */
+/** At or under this size (in px) only the head is drawn. */
 export const SOCH_SMALL = 44;
+const HEAD_ONLY = new Set(["torso", ...(FACE.kids ?? []).map((k) => k.id), "face"]);
+
+/** Where a part is in a state. */
+export function sochPose(part: SochPart, state: SochState, small = false): Required<SochPose> {
+  const q = { ...part.base, ...SOCH_POSES[state][part.id] };
+  const still = small && part.id === "torso";
+  return { x: still ? 0 : (q.x ?? 0), y: still ? 0 : (q.y ?? 0), r: q.r ?? 0, s: q.s ?? 1, o: q.o ?? (part.off ? 0 : 1) };
+}
+/** The loop a part runs in a state. */
+export function sochLoop(part: SochPart, state: SochState): SochLoop | undefined {
+  const l = SOCH_STATE_LOOPS[state]?.[part.id] ?? part.loop;
+  return l === "none" ? undefined : l;
+}
+/** The tree to draw: everything, or just the head when he is very small. */
+export function sochParts(small: boolean): SochPart[] {
+  if (!small) return SOCH_PARTS;
+  const cut = (list: SochPart[]): SochPart[] => list.flatMap((p) => (p.id === "torso" ? [{ ...p, kids: cut(p.kids ?? []) }] : HEAD_ONLY.has(p.id) ? [p] : []));
+  return cut(SOCH_PARTS);
+}
+
+/** A box that surely holds these shapes (x, y, width, height), line width included. */
+export function sochBox(shapes: readonly SochShape[]): [number, number, number, number] {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const { d, w = 0 } of shapes) {
+    let x = 0, y = 0, sx = 0, sy = 0;
+    const see = (a: number, b: number, pad = 0) => {
+      const g = pad + w / 2 + 1;
+      x0 = Math.min(x0, a - g); x1 = Math.max(x1, a + g); y0 = Math.min(y0, b - g); y1 = Math.max(y1, b + g);
+    };
+    for (const [, c, rest] of d.matchAll(/([a-zA-Z])([^a-zA-Z]*)/g)) {
+      const n = (rest.match(/-?(\d+\.?\d*|\.\d+)/g) ?? []).map(Number);
+      const up = c.toUpperCase();
+      const rel = c !== up;
+      if (up === "Z") { x = sx; y = sy; continue; }
+      const size = ({ M: 2, L: 2, H: 1, V: 1, Q: 4, C: 6, A: 7 } as Record<string, number>)[up] ?? 2;
+      for (let i = 0; i + size <= n.length; i += size) {
+        const v = n.slice(i, i + size);
+        const [ox, oy] = [rel ? x : 0, rel ? y : 0];
+        if (up === "H") x = ox + v[0];
+        else if (up === "V") y = oy + v[0];
+        else {
+          if (up === "A") see(x, y, Math.max(v[0], v[1]));
+          else for (let k = 0; k < size - 2; k += 2) see(ox + v[k], oy + v[k + 1]);
+          x = ox + v[size - 2]; y = oy + v[size - 1];
+          if (up === "A") see(x, y, Math.max(v[0], v[1]));
+        }
+        see(x, y);
+        if (up === "M" && i === 0) { sx = x; sy = y; }
+      }
+    }
+  }
+  return [x0, y0, x1 - x0, y1 - y0];
+}
