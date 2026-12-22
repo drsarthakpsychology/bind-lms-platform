@@ -1,5 +1,6 @@
 import "server-only";
 import { GROUPS, MEDS, medById, medIndex, searchMeds, type Med } from "@/lib/meds";
+import { FACTS } from "@/lib/meds/facts";
 import { mechanismOf, MECHANISMS } from "@/lib/meds/mechanisms";
 import { medForSlug } from "@/lib/meds/slug";
 import { halfLifeOf, medVisuals } from "@/lib/meds/visuals";
@@ -57,7 +58,8 @@ export async function medicinePage(id: string): Promise<MedicinePage | null> {
     family: cls ? { id: cls.id, name: cls.name } : null,
     related,
     study: study ? { moduleId: study.moduleId, title: study.title, target: toAppTarget(study.href) } : null,
-    med: med as unknown as MedicinePage["med"],
+    // The facts alone (the app's Compare reads them); danger signs and session notes are in `sections`.
+    med: (FACTS.find((f) => f.id === med.id) ?? med) as unknown as MedicinePage["med"],
     mechanism: (mech as unknown as Record<string, unknown>) ?? null,
     visuals: visuals as unknown as Record<string, unknown>[],
     // Empty when a number would mislead (disulfiram): then only the words on the page are sent.

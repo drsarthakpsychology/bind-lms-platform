@@ -8,10 +8,12 @@ import { session } from "@/auth";
 import { CompareScreen } from "@/library/compare";
 import { FactStrip, PairTable } from "@/library/kit";
 import { LibraryScreen } from "@/library/list";
-import { MedicineScreen, splitLine } from "@/library/medicine";
+import { MedicinePageView, MedicineScreen, splitLine } from "@/library/medicine";
+import { MedicineFamilyScreen } from "@/library/medicine-family";
+import type { MedicinePage } from "@/practise/contract";
 import { pinnedMeds } from "@/library/pins";
 import { mechanismGroups } from "@/library/list";
-import { medicineList, referenceHome } from "@/practise/mock";
+import { medicineList, medicinePage, referenceHome } from "@/practise/mock";
 import { NotesScreen, searchNotes } from "@/screens/notes/notes";
 import { EntryBody } from "@/screens/reference/reference";
 import { render } from "./utils";
@@ -114,11 +116,16 @@ describe("medicines", () => {
   it("browses by class and by how they work, and searches", async () => {
     await render(<LibraryScreen />);
     await waitFor(() => expect(screen.getByTestId("class-Antidepressants")).toBeTruthy(), { timeout: 4000 });
+    // Each group opens with its family page, and a row says what the medicine is for, never a dose.
+    await fireEvent.press(screen.getByTestId("family-ssri-snri"));
+    expect(router.push).toHaveBeenLastCalledWith("/medicine/class/ssri-snri");
+    expect(screen.queryByText(/usual \d/)).toBeNull();
     await fireEvent.press(screen.getByText("By how they work"));
     expect(await screen.findByTestId("how-note")).toBeTruthy();
     expect(screen.getByText(referenceHome().byMechanism[0]!.tag)).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("how-0-donepezil"));
-    expect(router.push).toHaveBeenLastCalledWith("/medicine/donepezil");
+    const first = referenceHome().byMechanism[0]!.drugs[0]!.slug;
+    await fireEvent.press(screen.getByTestId(`how-0-${first}`));
+    expect(router.push).toHaveBeenLastCalledWith(`/medicine/${first}`);
     await fireEvent.changeText(screen.getByTestId("library-search"), "zolp");
     expect(await screen.findByTestId("med-zolpidem")).toBeTruthy();
     expect(screen.getByTestId("library-count")).toBeTruthy();
@@ -144,22 +151,48 @@ describe("medicines", () => {
     expect(splitLine("Omeprazole raises levels slightly")).toEqual({ label: "Omeprazole raises levels slightly", value: "" });
   });
 
-  it("the medicine page lays interactions and special groups out as tables, and pins", async () => {
+  it("the medicine page opens on danger signs, and tests, mixes and doses unfold on a tap", async () => {
     params.mockReturnValue({ id: "escitalopram" });
     await render(<MedicineScreen />);
-    await waitFor(() => expect(screen.getByTestId("med-section-interactions")).toBeTruthy(), { timeout: 4000 });
+    await waitFor(() => expect(screen.getByTestId("danger-now")).toBeTruthy(), { timeout: 4000 });
+    expect(screen.getByTestId("danger-sameDay")).toBeTruthy();
+    expect(screen.queryByTestId("med-interactions")).toBeNull();
+    await fireEvent.press(screen.getByTestId("med-section-interactions-toggle"));
     expect(screen.getByTestId("med-interactions")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("med-section-groups-toggle"));
     expect(screen.getByTestId("med-groups")).toBeTruthy();
-    expect(screen.getByTestId("facts")).toBeTruthy();
-    // The dose text changes at once: there is one copy, never an old one fading out.
-    await fireEvent.press(screen.getByTestId("med-dose-0"));
-    expect(screen.getAllByTestId("med-dose-text")).toHaveLength(1);
+    await fireEvent.press(screen.getByTestId("med-section-doses-toggle"));
+    expect(screen.getByTestId("med-doses")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("med-related-sertraline"));
     expect(router.push).toHaveBeenLastCalledWith("/medicine/sertraline");
     // Pins are hidden while the website keeps none.
     expect(screen.queryByTestId("pin")).toBeNull();
     pinnedMeds.add("escitalopram");
     expect(pinnedMeds.use).toBeDefined();
+  });
+
+  it("a page saved by an older version still draws, from its plain lines", async () => {
+    const old = {
+      ...medicinePage("sertraline")!,
+      family: undefined,
+      sections: [
+        { id: "uses", title: "Used for", points: ["Depression"], uses: ["Depression"], standout: [] },
+        { id: "warnings", title: "Serious", points: ["Fits"], tone: "alert" },
+        { id: "psychologist", title: "For the psychologist", points: ["Nausea at first"], parts: [] },
+      ],
+    } as unknown as MedicinePage;
+    await render(<MedicinePageView page={old} />);
+    for (const t of ["For: Depression", "Fits", "Nausea at first"]) expect(screen.getByText(t)).toBeTruthy();
+  });
+
+  it("a family page shows danger signs, the comparison and folds", async () => {
+    params.mockReturnValue({ id: "antipsychotics" });
+    await render(<MedicineFamilyScreen />);
+    await waitFor(() => expect(screen.getByTestId("danger-now")).toBeTruthy(), { timeout: 4000 });
+    await fireEvent.press(screen.getByTestId("family-med-olanzapine"));
+    expect(router.push).toHaveBeenLastCalledWith("/medicine/olanzapine");
+    await fireEvent.press(screen.getByTestId("family-myths-toggle"));
+    expect(screen.getByText(/Injections are a punishment/)).toBeTruthy();
   });
 
   it("compare opens empty, lets you choose, and then shows both side by side", async () => {
@@ -173,7 +206,7 @@ describe("medicines", () => {
   it("compare with both chosen lists interactions too", async () => {
     params.mockReturnValue({ a: "escitalopram", b: "sertraline" });
     await render(<CompareScreen />);
-    expect(await screen.findByText("Interactions", {}, { timeout: 4000 })).toBeTruthy();
+    expect(await screen.findByText("Do not mix with", {}, { timeout: 4000 })).toBeTruthy();
     expect(screen.getByText("Usual dose")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("compare-open-sertraline"));
     expect(router.push).toHaveBeenLastCalledWith("/medicine/sertraline");

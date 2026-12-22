@@ -51,7 +51,7 @@ export const EMPHASIS: Record<string, { ae?: string; mon?: string }> = {
   sertraline: { ae: "loose stools", mon: "suicidal" },
   escitalopram: { ae: "QT", mon: "ECG" },
   fluoxetine: { ae: "insomnia", mon: "under 25" },
-  paroxetine: { ae: "discontinuation", mon: "taper" },
+  paroxetine: { ae: "stopping symptoms", mon: "taper" },
   venlafaxine: { ae: "high blood pressure", mon: "blood pressure" },
   mirtazapine: { ae: "appetite", mon: "weight" },
   amitriptyline: { ae: "overdose", mon: "suicide risk" },

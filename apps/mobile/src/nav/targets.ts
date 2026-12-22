@@ -79,7 +79,7 @@ export function nativeFor(web: string | undefined): string | null {
     return "/medicines";
   }
   if (a === "practice") {
-    if (b === "medicines") return c ? `/medicine/${enc(c)}` : "/medicines";
+    if (b === "medicines") return c === "class" && d ? `/medicine/class/${enc(d)}` : c ? `/medicine/${enc(c)}` : "/medicines";
     if (b === "library") return "/case/library";
     if (b === "ethics") return "/ethics";
     if (b === "leaderboard") return "/game/leaderboard";
