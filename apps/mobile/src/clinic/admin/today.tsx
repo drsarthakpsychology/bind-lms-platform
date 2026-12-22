@@ -121,13 +121,13 @@ export function SessionCard({ s, current, prefix, today, manage, cohorts }: { s:
         </View>
       ) : !cancelled ? (
         <View style={{ flexDirection: "row", gap: space[2], alignItems: "center" }}>
-          {current ? (
+          {s.kind !== "opd_morning" && s.kind !== "opd_evening" ? (current ? (
             <View style={{ flex: 1 }}>
               <Button small label="Show code" icon={<QrCode size={18} color={c.onPrimary} />} onPress={() => openCode(s.id)} testID={`${prefix}-${s.id}-code`} />
             </View>
           ) : (
             <SmallButton label="Show code" icon={<QrCode size={18} color={c.ink} />} onPress={() => openCode(s.id)} testID={`${prefix}-${s.id}-code`} />
-          )}
+          )) : null}
           <SmallButton label="Who is in" onPress={() => openSession(s.id)} testID={`${prefix}-${s.id}-list`} />
         </View>
       ) : null}

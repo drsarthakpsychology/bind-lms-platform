@@ -69,7 +69,7 @@ export function TrackingPanel({ d, onCode }: { d: AdminSessionDetail; onCode: ()
             Scanning is open from 30 minutes before the start to an hour after the end.
           </T>
         ) : null}
-        <Button label="Show code" icon={<QrCode size={20} color={c.onPrimary} />} onPress={onCode} testID="session-code" />
+        {s.kind !== "opd_morning" && s.kind !== "opd_evening" ? <Button label="Show code" icon={<QrCode size={20} color={c.onPrimary} />} onPress={onCode} testID="session-code" /> : null}
       </View>
     );
   }
@@ -96,7 +96,7 @@ export function TrackingPanel({ d, onCode }: { d: AdminSessionDetail; onCode: ()
         </T>
       ) : null}
       {canWrite && t.canStart ? <Button label="Start tracking" icon={<Play size={20} color={c.onPrimary} />} busy={busy === "start"} disabled={!!busy} onPress={() => go("start", "Tracking started")} testID="tracking-start" /> : null}
-      {d.open && t.state !== "ended" ? <Button kind={t.canStart ? "quiet" : "primary"} label="Show code" icon={<QrCode size={20} color={t.canStart ? c.ink : c.onPrimary} />} onPress={onCode} testID="session-code" /> : null}
+      {d.open && t.state !== "ended" && s.kind !== "opd_morning" && s.kind !== "opd_evening" ? <Button kind={t.canStart ? "quiet" : "primary"} label="Show code" icon={<QrCode size={20} color={t.canStart ? c.ink : c.onPrimary} />} onPress={onCode} testID="session-code" /> : null}
       {canWrite && t.state === "tracking" ? <SmallButton label="Stop check-in" icon={<Square size={16} color={c.ink} />} busy={busy === "stop"} onPress={() => go("stop", "Check-in stopped")} testID="tracking-stop" /> : null}
       {canWrite && t.state === "stopped" ? <SmallButton label="Start check-in again" icon={<Play size={16} color={c.ink} />} busy={busy === "resume"} onPress={() => go("resume", "Check-in open again")} testID="tracking-resume" /> : null}
       {t.state === "ended" ? (
