@@ -1,0 +1,127 @@
+import type * as W from "@/api/contract";
+import { arr, bool, num, obj, str, strOr } from "@/admin/safe";
+import { dateLabel, rangeLabel, relDay } from "./logic";
+import { DEFAULT_MAX_BYTES } from "./papers";
+
+/**
+ * Readers and words for the admin's one Requests page (leave, OPD leave,
+ * online) and for the cases of an OPD day (one count, one PDF). Pure: the
+ * calls live in ./api.ts and ./visit-upload.ts.
+ */
+const oneOf = <T extends string>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d);
+
+/* --------------------------------------------------------------- requests */
+
+export const REQUEST_SECTIONS: { id: W.ClinicRequestSection; title: string; none: string }[] = [
+  { id: "leave", title: "Leave", none: "No leave requests waiting." },
+  { id: "opd", title: "OPD leave", none: "No OPD leave waiting." },
+  { id: "online", title: "Online", none: "No online requests waiting." },
+];
+
+function readItem(v: unknown, section: W.ClinicRequestSection): W.ClinicRequestItem | null {
+  const r = obj(v);
+  if (!str(r.id)) return null;
+  const l = r.leaves && typeof r.leaves === "object" ? obj(r.leaves) : null;
+  return {
+    id: str(r.id),
+    section,
+    source: oneOf(r.source, ["leave", "range", "change", "online"] as const, "leave"),
+    userId: str(r.userId),
+    name: strOr(r.name),
+    roll: strOr(r.roll),
+    what: str(r.what),
+    reason: strOr(r.reason),
+    status: oneOf(r.status, ["waiting", "approved", "declined"] as const, "waiting"),
+    note: strOr(r.note),
+    createdAt: str(r.createdAt),
+    decidedAt: strOr(r.decidedAt),
+    leaves: l ? { uses: num(l.uses), left: num(l.left), over: bool(l.over) } : null,
+  };
+}
+
+export function readRequests(v: unknown): W.ClinicRequests {
+  const r = obj(v);
+  const s = obj(r.sections);
+  const part = (id: W.ClinicRequestSection) => {
+    const p = obj(s[id]);
+    const list = (x: unknown) => arr(x).map((i) => readItem(i, id)).filter((i): i is W.ClinicRequestItem => !!i);
+    return { waiting: list(p.waiting), decided: list(p.decided) };
+  };
+  return {
+    v: 1,
+    cohorts: arr(r.cohorts).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id),
+    cohortId: strOr(r.cohortId),
+    canWrite: bool(r.canWrite),
+    sections: { leave: part("leave"), opd: part("opd"), online: part("online") },
+  };
+}
+
+export const readDecided = (v: unknown): W.ClinicRequestDecideResult => ({ ok: true, status: oneOf(obj(v).status, ["waiting", "approved", "declined"] as const, "waiting"), message: str(obj(v).message, "Saved.") });
+
+/** "Uses 1 leave, 2 left" or "Uses 1 leave, none left"; null when it uses none. */
+export function requestCost(l: W.ClinicRequestItem["leaves"]): string | null {
+  return l ? `Uses ${l.uses} ${l.uses === 1 ? "leave" : "leaves"}, ${l.left > 0 ? `${l.left} left` : "none left"}` : null;
+}
+
+/* ----------------------------------------------------- one OPD day's cases */
+
+export function readVisitCase(v: unknown): W.ClinicVisitCase | null {
+  const r = obj(v);
+  if (!str(r.assignmentId) || !/^\d{4}-\d{2}-\d{2}$/.test(str(r.date))) return null;
+  return {
+    assignmentId: str(r.assignmentId),
+    date: str(r.date),
+    batch: oneOf(r.batch, ["morning", "evening"] as const, "morning"),
+    start: strOr(r.start),
+    end: strOr(r.end),
+    state: oneOf(r.state, ["to_send", "waiting", "sent_back", "accepted"] as const, "to_send"),
+    cases: typeof r.cases === "number" ? r.cases : null,
+    paperId: strOr(r.paperId),
+    fileName: strOr(r.fileName),
+    sentAt: strOr(r.sentAt),
+    note: strOr(r.note),
+    canSend: bool(r.canSend),
+  };
+}
+
+export function readMyVisits(v: unknown): W.ClinicMyVisitCases {
+  const r = obj(v);
+  return {
+    v: 1,
+    ready: bool(r.ready),
+    cohortId: strOr(r.cohortId),
+    maxBytes: num(r.maxBytes) > 0 ? num(r.maxBytes) : DEFAULT_MAX_BYTES,
+    visits: arr(r.visits).map(readVisitCase).filter((x): x is W.ClinicVisitCase => !!x),
+  };
+}
+export const NO_VISITS: W.ClinicMyVisitCases = { v: 1, ready: false, cohortId: null, maxBytes: DEFAULT_MAX_BYTES, visits: [] };
+
+export function readAdminVisits(v: unknown): W.ClinicAdminVisitCases {
+  const r = obj(v);
+  const list = (x: unknown) =>
+    arr(x)
+      .map((i): W.ClinicAdminVisitCase | null => {
+        const c = readVisitCase(i);
+        const o = obj(i);
+        return c && str(o.userId) ? { ...c, userId: str(o.userId), name: strOr(o.name), roll: strOr(o.roll), attendance: oneOf(o.attendance, ["none", "present", "absent"] as const, "none") } : null;
+      })
+      .filter((i): i is W.ClinicAdminVisitCase => !!i);
+  return { v: 1, ready: bool(r.ready), cohorts: arr(r.cohorts).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id), cohortId: strOr(r.cohortId), waiting: list(r.waiting), sentBack: list(r.sentBack), accepted: list(r.accepted), notSent: list(r.notSent) };
+}
+
+export const readVisitDecided = (v: unknown): W.ClinicVisitDecideResult => ({ state: oneOf(obj(v).state, ["to_send", "waiting", "sent_back", "accepted"] as const, "waiting"), message: str(obj(v).message, "Saved.") });
+
+/** "2 cases", "1 case". */
+export const caseCount = (n: number): string => `${n} ${n === 1 ? "case" : "cases"}`;
+
+/** "Today, morning, 11 am to 2 pm" (the times only when the day has them). */
+export function visitLine(v: Pick<W.ClinicVisitCase, "date" | "batch" | "start" | "end">, today: string): string {
+  const day = relDay(v.date, today) === dateLabel(v.date) ? dateLabel(v.date) : relDay(v.date, today);
+  return [day, v.batch, v.start && v.end ? rangeLabel(v.start, v.end) : ""].filter(Boolean).join(", ");
+}
+
+/** The student's days: to send (or fix) first, then what was sent. */
+export function splitVisits(visits: readonly W.ClinicVisitCase[]): { todo: W.ClinicVisitCase[]; sent: W.ClinicVisitCase[] } {
+  const todo = visits.filter((v) => v.state === "sent_back" || (v.state === "to_send" && v.canSend));
+  return { todo, sent: visits.filter((v) => !todo.includes(v) && v.state !== "to_send") };
+}
