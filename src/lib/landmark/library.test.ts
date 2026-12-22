@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LANDMARK_CASES } from "./cases";
+import { LANDMARK_LIBRARY } from "./library";
 import { EXAMS, MODULE_IDS, lengthBias, textProblems } from "@/lib/library/checks";
 
 /**
@@ -49,7 +50,7 @@ describe("Landmark cases library", () => {
   });
 
   it("does not give answers away by position or length in the library cases", () => {
-    const lib = LANDMARK_CASES.slice(25).flatMap((c) => c.quiz);
+    const lib = LANDMARK_LIBRARY.flatMap((c) => c.quiz);
     const counts = [0, 0, 0, 0];
     for (const q of lib) counts[q.correct]++;
     for (const n of counts) expect(n / lib.length).toBeLessThan(0.35);
@@ -59,6 +60,6 @@ describe("Landmark cases library", () => {
   });
 
   it("has no dashes or citations in student text", () => {
-    expect(LANDMARK_CASES.slice(25).flatMap((c) => textProblems(c.id, { ...c, tags: undefined }))).toEqual([]);
+    expect(LANDMARK_LIBRARY.flatMap((c) => textProblems(c.id, { ...c, tags: undefined }))).toEqual([]);
   });
 });
