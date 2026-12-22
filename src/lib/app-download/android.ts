@@ -93,6 +93,17 @@ export function releasesRepo(env: string | undefined = process.env.APP_RELEASES_
   return REPO_RE.test(r) ? r : DEFAULT_REPO;
 }
 
+/**
+ * The GitHub token for reading releases from a PRIVATE repository. Read from
+ * the server env (never the browser). Without it the sync works only while the
+ * repo is public; set GITHUB_TOKEN (or GH_TOKEN) with read:contents before the
+ * repo goes private.
+ */
+export function githubAuthHeaders(env: NodeJS.ProcessEnv = process.env): Record<string, string> {
+  const token = (env.GITHUB_TOKEN ?? env.GH_TOKEN ?? "").trim();
+  return token ? { authorization: `Bearer ${token}` } : {};
+}
+
 function isSafeInt(n: unknown, max = 999_999_999): n is number {
   return typeof n === "number" && Number.isInteger(n) && n > 0 && n <= max;
 }
@@ -230,7 +241,7 @@ async function syncOnce(deps: { fetch: FetchLike; store: ApkStore; repo?: string
   const { latest: current, etag } = await deps.store.readLatest();
 
   const api = `https://api.github.com/repos/${repo}/releases?per_page=100`;
-  const res = await fetchAllowed(deps.fetch, api, { headers: { accept: "application/vnd.github+json", "user-agent": UA }, signal: AbortSignal.timeout(20_000) });
+  const res = await fetchAllowed(deps.fetch, api, { headers: { accept: "application/vnd.github+json", "user-agent": UA, ...githubAuthHeaders() }, signal: AbortSignal.timeout(20_000) });
   if (res.status === 403 || res.status === 429) {
     // GitHub's limit for calls without a key. Not a failure: the next run tries again.
     return { action: "skipped", note: `GitHub said ${res.status} (busy); next run tries again`, errors: [] };
@@ -251,7 +262,7 @@ async function syncOnce(deps: { fetch: FetchLike; store: ApkStore; repo?: string
   }
 
   // The manifest of the release.
-  const mRes = await fetchAllowed(deps.fetch, target.manifestUrl, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(20_000) });
+  const mRes = await fetchAllowed(deps.fetch, target.manifestUrl, { headers: { "user-agent": UA, ...githubAuthHeaders() }, signal: AbortSignal.timeout(20_000) });
   if (!mRes.ok) return { action: "skipped", tag: target.tag, errors: [`${MANIFEST_ASSET} answered ${mRes.status}`] };
   let manifest: ApkManifest | null = null;
   try {
@@ -268,7 +279,7 @@ async function syncOnce(deps: { fetch: FetchLike; store: ApkStore; repo?: string
   const stored = await deps.store.headApk(key);
   let uploaded = false;
   if (!(stored && stored.size === manifest.size && stored.sha256 === manifest.sha256)) {
-    const aRes = await fetchAllowed(deps.fetch, target.apk.url, { headers: { "user-agent": UA, accept: "application/octet-stream" }, signal: AbortSignal.timeout(180_000) });
+    const aRes = await fetchAllowed(deps.fetch, target.apk.url, { headers: { "user-agent": UA, accept: "application/octet-stream", ...githubAuthHeaders() }, signal: AbortSignal.timeout(180_000) });
     if (!aRes.ok) return { action: "skipped", tag: target.tag, errors: [`${target.tag}: APK download answered ${aRes.status}`] };
     const bytes = await readCapped(aRes, Math.min(MAX_APK_BYTES, manifest.size));
     if (bytes.byteLength !== manifest.size) return { action: "skipped", tag: target.tag, errors: [`${target.tag}: APK is ${bytes.byteLength} bytes, expected ${manifest.size}`] };
