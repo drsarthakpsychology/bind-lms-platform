@@ -115,7 +115,7 @@ export type PlanEdit =
   | { action: "move"; userId: string; toTeamKey: string }
   | { action: "lead"; teamKey: string; userId: string }
   | { action: "swapLead"; a: string; b: string }
-  | { action: "visit"; userId: string; fromDate: string; toDate: string };
+  | { action: "visit"; userId: string; fromDate: string; toDate: string; /** The time of day the admin picked (morning/evening). Absent: the student's own. */ toBatch?: ClinicBatch };
 
 export type PlanProblemCode =
   | "away"
@@ -870,7 +870,11 @@ export function applyEdit(plan: RoundPlan, input: RoundInput, edit: PlanEdit): R
   const rest = plan.visits.filter((x) => x !== v);
   const book = bookOf(rest);
   if (book.dates.get(edit.userId)?.has(edit.toDate)) return plan;
-  const batch = [own.batch, other(own.batch)].find((b) => ctx.seats.has(sk(edit.toDate, b)) && seatsFree(ctx, book, edit.toDate, b) > 0);
+  // Honour the batch the admin picked (the picker sends the full slot). Falls
+  // back to the other batch when the picked one is full, then to the student's
+  // own time of day when no batch was sent.
+  const prefer = edit.toBatch ? [edit.toBatch, other(edit.toBatch)] : [own.batch, other(own.batch)];
+  const batch = prefer.find((b) => ctx.seats.has(sk(edit.toDate, b)) && seatsFree(ctx, book, edit.toDate, b) > 0);
   if (!batch) return plan;
   const there = teamsOnDay(teams).get(sk(edit.toDate, batch)) ?? [];
   const teamKey = there.includes(own.key) ? own.key : (there[0] ?? own.key);

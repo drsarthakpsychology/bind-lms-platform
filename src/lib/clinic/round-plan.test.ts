@@ -465,6 +465,16 @@ describe("applyEdit", () => {
     expect(applyEdit(plan, awayInput, { action: "visit", userId: v.userId, fromDate: v.date, toDate: opts[0]!.date })).toBe(plan);
   });
 
+  it("visit honours the time of day the admin picked", () => {
+    const { input, plan } = made();
+    const v = plan.visits[0]!;
+    const opts = makeupOptions(plan, input, v.userId, v.date);
+    const other = opts.find((o) => o.batch !== v.batch);
+    expect(other, "the fixture should offer a free seat in the other time of day").toBeTruthy();
+    const next = applyEdit(plan, input, { action: "visit", userId: v.userId, fromDate: v.date, toDate: other!.date, toBatch: other!.batch });
+    expect(next.visits.some((x) => x.userId === v.userId && x.date === other!.date && x.batch === other!.batch)).toBe(true);
+  });
+
   it("returns the same plan for an edit that cannot be done", () => {
     const { input, plan } = made();
     expect(applyEdit(plan, input, { action: "move", userId: "nobody", toTeamKey: plan.teams[0]!.key })).toBe(plan);

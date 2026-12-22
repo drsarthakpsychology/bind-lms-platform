@@ -1879,7 +1879,7 @@ export async function liveEdit(db: Db, id: string, edit: ClinicRoundLiveEdit, ac
     const logged = (ctx.b.assignments as AssignmentPlus[]).some((a) => a.user_id === edit.userId && a.date === edit.fromDate && ctx.logged.has(a.id));
     if (logged) throw new ApiFail("conflict", "Cases are already logged for that day, so it stays.");
     if (!makeupOptions(plan, ctx.input, edit.userId, edit.fromDate).some((o) => o.date === edit.toDate)) throw new ApiFail("bad_request", "That date has no free seat. Pick another.", { fields: ["toDate"] });
-    next = applyEdit(plan, ctx.input, { action: "visit", userId: edit.userId, fromDate: edit.fromDate, toDate: edit.toDate });
+    next = applyEdit(plan, ctx.input, { action: "visit", userId: edit.userId, fromDate: edit.fromDate, toDate: edit.toDate, ...(edit.toBatch ? { toBatch: edit.toBatch } : {}) });
     if (next === plan) throw new ApiFail("conflict", NOT_POSSIBLE.visit!);
   }
   const users = new Set(touched);

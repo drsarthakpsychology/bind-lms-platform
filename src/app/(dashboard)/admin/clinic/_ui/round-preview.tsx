@@ -7,6 +7,7 @@ import { BATCH_LABEL, dayShort } from "@/components/clinic/format";
 import type { Res } from "@/components/clinic/result";
 import { dayMonth, teamWord } from "@/components/clinic/round-format";
 import type {
+  ClinicBatch,
   ClinicMakeupOption,
   ClinicRoundAdmin,
   ClinicRoundLiveEdit,
@@ -469,6 +470,9 @@ function VisitMover({ m, preview, actions, live, onDone }: { m: Member; preview:
     };
   }, [actions, preview.roundId, m.userId]);
   const options = choices?.dates.find((d) => d.date === from)?.options ?? [];
+  // The full slot (date|batch): a date has a morning and an evening session, so
+  // the dropdown must remember which one the admin chose, not just the date.
+  const [toDate, toBatch] = to ? (to.split("|") as [string, string]) : ["", ""];
   return (
     <div role="group" aria-label={`Move a visit of ${name}`} className="flex min-w-0 flex-col gap-2 border-y border-[var(--ds-hairline)] py-3">
       <p className="type-small font-semibold">Move one of {name}&apos;s visits</p>
@@ -494,7 +498,7 @@ function VisitMover({ m, preview, actions, live, onDone }: { m: Member; preview:
             <select aria-label="Move it to" value={to} onChange={(e) => setTo(e.target.value)} className={cn(control, "w-72")}>
               <option value="">{options.length ? "Move it to" : "No date has a free seat"}</option>
               {options.map((o) => (
-                <option key={`${o.date}|${o.batch}`} value={o.date}>
+                <option key={`${o.date}|${o.batch}`} value={`${o.date}|${o.batch}`}>
                   {dayShort(o.date)}, {o.batch}, {o.teamName ? teamWord(o.teamName) : "another team"}, {o.freeSeats} free{o.ticked ? ", a ticked day" : ""}
                 </option>
               ))}
@@ -508,7 +512,7 @@ function VisitMover({ m, preview, actions, live, onDone }: { m: Member; preview:
           type="button"
           disabled={pending !== null || !from || !to}
           className={btn.ink}
-          onClick={() => void act("visit", () => (live ? actions.live(preview.roundId, { action: "visit", userId: m.userId, fromDate: from, toDate: to }) : actions.edit(preview.roundId, { action: "visit", userId: m.userId, fromDate: from, toDate: to }))).then((ok) => ok && onDone())}
+          onClick={() => void act("visit", () => (live ? actions.live(preview.roundId, { action: "visit", userId: m.userId, fromDate: from, toDate: toDate, ...(toBatch ? { toBatch: toBatch as ClinicBatch } : {}) }) : actions.edit(preview.roundId, { action: "visit", userId: m.userId, fromDate: from, toDate: toDate, ...(toBatch ? { toBatch: toBatch as ClinicBatch } : {}) }))).then((ok) => ok && onDone())}
         >
           {pending ? "Moving" : "Move this visit"}
         </button>

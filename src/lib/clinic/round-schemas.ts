@@ -71,7 +71,7 @@ export const previewEditSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("move"), userId: uuid, toTeamKey: z.string().min(1).max(80) }),
   z.object({ action: z.literal("lead"), teamKey: z.string().min(1).max(80), userId: uuid }),
   z.object({ action: z.literal("swapLead"), a: z.string().min(1).max(80), b: z.string().min(1).max(80) }),
-  z.object({ action: z.literal("visit"), userId: uuid, fromDate: date, toDate: date }),
+  z.object({ action: z.literal("visit"), userId: uuid, fromDate: date, toDate: date, toBatch: batch.optional() }),
   z.object({ action: z.literal("discard") }),
 ]);
 export const publishSchema = z.object({ notify: z.boolean().optional(), holdNotices: z.boolean().optional() });
@@ -80,7 +80,7 @@ export const liveEditSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("move"), userId: uuid, toTeamId: uuid, ...notify }),
   z.object({ action: z.literal("lead"), teamId: uuid, userId: uuid, ...notify }),
   z.object({ action: z.literal("swapLead"), a: uuid, b: uuid, ...notify }),
-  z.object({ action: z.literal("visit"), userId: uuid, fromDate: date, toDate: date, ...notify }),
+  z.object({ action: z.literal("visit"), userId: uuid, fromDate: date, toDate: date, toBatch: batch.optional(), ...notify }),
   z.object({ action: z.literal("add"), userId: uuid, toTeamId: uuid.optional(), ...notify }),
   z.object({ action: z.literal("remove"), userId: uuid, ...notify }),
   z.object({ action: z.literal("regive"), seats: z.number().int().min(1).max(200).optional(), ...notify }),
@@ -91,5 +91,5 @@ export const changeDecisionSchema = z.object({
   decision: z.enum(["approve", "reject"]),
   note: z.string().trim().max(200).optional(),
   change: z.boolean().optional(),
-  apply: z.object({ toDate: date.nullable().optional(), toTeamId: uuid.optional() }).optional(),
+  apply: z.object({ toDate: date.nullable().optional(), toBatch: batch.optional(), toTeamId: uuid.optional() }).optional(),
 });

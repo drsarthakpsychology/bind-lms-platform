@@ -2169,7 +2169,7 @@ export type ClinicMyTeamRoundFields = { mode?: "rotation" | "round"; chatLink?: 
 /** Rows of GET /clinic/admin/opd/day-requests (`?kinds=all` adds change requests; default fixed weekday rows only). */
 export type ClinicDayRequestRoundFields = { kind?: "weekday" | ClinicChangeKind; fromDate?: string | null; toBatch?: ClinicBatch | null; replacements?: ClinicMakeupOption[] };
 /** POST /clinic/admin/opd/day-requests/:id: for change requests, what to apply on approve. `toDate: null` = no replacement. */
-export type ClinicDayDecisionRoundFields = { apply?: { toDate?: string | null; toTeamId?: string } };
+export type ClinicDayDecisionRoundFields = { apply?: { toDate?: string | null; /** The time of day the admin picked for the replacement date. */ toBatch?: ClinicBatch; toTeamId?: string } };
 /** GET /clinic/admin/opd/teams and /schedule */
 export type ClinicTeamsModeFields = { mode?: "rotation" | "round" };
 
@@ -2348,7 +2348,7 @@ export type ClinicRoundPreviewEdit =
   | { action: "move"; userId: string; toTeamKey: string }
   | { action: "lead"; teamKey: string; userId: string }
   | { action: "swapLead"; a: string; b: string }
-  | { action: "visit"; userId: string; fromDate: string; toDate: string }
+  | { action: "visit"; userId: string; fromDate: string; toDate: string; /** The time of day the admin picked. */ toBatch?: ClinicBatch }
   | { action: "discard" };
 /** POST /clinic/admin/opd/round/:id/publish */
 export type ClinicRoundPublishBody = { notify?: boolean; /** Hold the notices a few minutes so Undo can take the publish back (newer servers; older ones send at once). */ holdNotices?: boolean };
@@ -2359,7 +2359,7 @@ export type ClinicRoundLiveEdit =
   | { action: "lead"; teamId: string; userId: string; notify?: boolean }
   /** Round 15: two teams' leads trade teams (team ids). Older servers answer 400. */
   | { action: "swapLead"; a: string; b: string; notify?: boolean }
-  | { action: "visit"; userId: string; fromDate: string; toDate: string; notify?: boolean }
+  | { action: "visit"; userId: string; fromDate: string; toDate: string; /** The time of day the admin picked. */ toBatch?: ClinicBatch; notify?: boolean }
   | { action: "add"; userId: string; toTeamId?: string; notify?: boolean }
   | { action: "remove"; userId: string; notify?: boolean }
   /** "Give days again, same teams" (21 Dec 2026): teams, leads and members stay; the days are worked out again with this many seats per session (default: the biggest team). Every student is told their team, time and days at once (notice and email). Older servers answer 400. */
