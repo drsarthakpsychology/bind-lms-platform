@@ -5494,3 +5494,18 @@ Kavya invoked /beastmode with the whole-platform brief + these calls:
 Discovery in flight: 4 read-only agents (student journeys, admin journeys, mobile
 parity, UX-01..13 re-verification). Will synthesise the Product/Implementation
 matrix and roadmap, then implement (no stop-and-approve per beastmode).
+
+## 2026-12-23 owner correction — keep it simple on OPD
+
+Kavya corrected the OPD call:
+- "dont drop case count" — keep the case-count tracking (students log how many
+  cases they took). My "drop tracking" plan is CANCELLED.
+- "they get to put pdf directly and uploads and submit. no photo and bullshit" —
+  the photo->PDF feature I added is unwanted. REVERTED on web (d238fd5a) and
+  Android (4fddf628); the upload is back to a plain PDF pick. Students produce
+  their own PDF (their own scanner app) and upload it directly.
+- "dont delete the current built features, ask me" — programme constraint: only
+  ADDITIVE improvements and bug/security fixes; never remove/regress an existing
+  feature without asking first.
+- "do everything and get app and website ready" — finish the programme, then ship
+  (deploy web + build APK).

@@ -4,6 +4,11 @@ Discovery snapshot 2026-12-23. Sources: four read-only audits (student journeys,
 admin journeys, Android parity, UX-01..13 re-verification) run against the
 current worktree. File:line evidence below is from `worktree-opd-min-seats-fix`.
 
+**Owner corrections (2026-12-23):** keep the OPD case-count tracking (do not drop
+it); the case-paper upload is a plain PDF upload (no photo capture — that addition
+was reverted). Programme constraint: only additive improvements and bug/security
+fixes — never remove or regress an existing feature without asking first.
+
 ## Repository / branch / worktree state
 
 - Repo: `drsarthakpsychology/bind-lms-platform` (now **PUBLIC** again, per Kavya's
@@ -32,7 +37,7 @@ current worktree. File:line evidence below is from `worktree-opd-min-seats-fix`.
 | REL-02/03 APK sync/publish gates | **DONE** | workflows |
 | QA-02 e2e prod-guard | **DONE** | `e2e/critical-paths.spec.ts` |
 | OPD extra/voluntary days (Workflow B) | **DONE + SQL applied** | `src/lib/clinic/extras.ts`; migration applied to `plms` |
-| OPD photo→PDF case papers | **DONE (web + Android)** | `src/components/clinic/images-to-pdf.ts`, `apps/mobile/src/clinic/images-to-pdf.ts` |
+| OPD photo→PDF case papers | **REVERTED** (owner: keep plain PDF upload, no photo) | `d238fd5a`, `4fddf628` |
 
 **UX-01..13 (re-verified in source):**
 
@@ -111,10 +116,10 @@ current worktree. File:line evidence below is from `worktree-opd-min-seats-fix`.
 
 ## D. Proposed future flows (highest priority)
 
-**D1 — OPD case-paper submission (DONE this session).**
-`Attendance (admin) → student photographs pages (camera) → one PDF → upload → admin review`.
-Replaces "scan to PDF". Web + Android. Remaining: drop the student "log case count"
-tracking step and tie papers to the attendance visit (see F1).
+**D1 — OPD case-paper submission (unchanged).**
+`Attendance (admin) → student logs case count → upload a PDF → admin review`.
+Students produce their own PDF (their own scanner app) and upload it directly.
+Case count stays. (Owner: no photo capture, no tracking drop.)
 
 **D2 — OPD publish lifecycle (single source of truth).**
 `Plan → Preview (hard problems) → Review summary (what changes, who is told) →
@@ -139,9 +144,9 @@ nudge, submission accept.
 - **Batch 0 (done):** discovery + plan; OPD photo→PDF (web+Android).
 - **Batch 1 — P0 defects:** role-play email leak; wall gate; view-admin gating
   holes; OPD must-fill gate satisfiability. (Correctness, low risk, no migration.)
-- **Batch 2 — OPD publish + tracking drop:** unify the schedule/publish story;
-  drop the student "log case count" step (tie papers to attendance). Migration
-  design + backfill + rollback required before applying.
+- **Batch 2 — OPD publish clarity (additive only):** add a review/confirm summary
+  and a visible Undo to the schedule/publish flow. Do NOT remove any scheduling
+  engine or the case-count step without the owner's say-so.
 - **Batch 3 — Learning continuity:** timed-mock autosave/resume; checkpoint
   server-grading parity; study auth gate.
 - **Batch 4 — Forms + confirm pattern:** public-form sections; reusable go-live
@@ -154,9 +159,8 @@ nudge, submission accept.
 
 ## F. Decisions needed (product semantics only)
 
-1. **OPD tracking drop** — confirm we remove the student "log case count" step and
-   tie case papers to the attendance visit (Kavya already said "attendance I will
-   give; no tracking"). I'll proceed on that basis; flag if wrong.
+1. **OPD tracking stays** — owner confirmed: keep the case-count step, do not drop
+   it. Resolved.
 2. **Which OPD scheduling engine is canonical** — round (`/admin/clinic/schedule`),
    auto-planner (`/admin/clinic/opd-board`), or legacy (`/admin/clinic/opd`). I'll
    treat the round flow as canonical and de-emphasise the legacy planner unless
