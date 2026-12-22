@@ -13,6 +13,8 @@
  *   5 Live MSE    : stimulus_id null; source_session_id = the sim session
  */
 
+import { scoreMseCode, summarizeMseScore } from "@/lib/mse/ladder";
+
 /** A persistence target with a stable string id: a seed stimulus, a DB row,
  *  or (Level 5) a Consulting Room session id. */
 export type MseAttemptTarget = { id: string };
@@ -29,9 +31,13 @@ export interface MseAttemptPayload {
   tags?: string[];
   labels?: string[];
   observations?: number;
+  /** Level 1: the description's word count (the coverage fallback). */
+  word_count?: number;
   picked?: string[];
   expert?: string[];
   amber?: string[];
+  /** Level 4: the per-domain terms the student wrote (server scores them). */
+  fields?: Record<string, string[]>;
   /** Level 5 only: the Consulting Room sim session the MSE was derived from. */
   source_session_id?: string;
 }
@@ -49,9 +55,11 @@ export function buildMseAttemptPayload(
     tags?: string[];
     labels?: string[];
     observations?: number;
+    word_count?: number;
     picked?: string[];
     expert?: string[];
     amber?: string[];
+    fields?: Record<string, string[]>;
     source_session_id?: string;
   },
   startedAt: Date,
@@ -67,9 +75,11 @@ export function buildMseAttemptPayload(
     tags: details.tags,
     labels: details.labels,
     observations: details.observations,
+    word_count: details.word_count,
     picked: details.picked,
     expert: details.expert,
     amber: details.amber,
+    fields: details.fields,
     source_session_id: details.source_session_id,
   };
 }
@@ -118,4 +128,76 @@ export function scoreMseLevel2Attempt(
   }
 
   return maxPossible > 0 ? Math.round((score / maxPossible) * 100) / 100 : 0;
+}
+
+/**
+ * The authored coding carried by an mse_stimuli row (expert_coding jsonb,
+ * seeded by scripts/upsert-mse-stimuli.ts):
+ *   Level 2 { expertTags, amberTags, why }
+ *   Level 4 { expert: MseCode, amber: Record<domain, string[]> }
+ *   Level 1 {} (observe vignettes score against behavioural vocabulary, not a code)
+ */
+export interface MseAttemptCoding {
+  expertTags?: string[];
+  amberTags?: string[];
+  why?: string;
+  expert?: Record<string, string[]>;
+  amber?: Record<string, string[]>;
+}
+
+/** The raw student answers an attempt carries. Only these are trusted from the
+ *  browser; the derived score, expert and amber are always re-derived. */
+export interface MseAttemptAnswers {
+  observations?: number;
+  labels?: string[];
+  picked?: string[];
+  /** Level 1: the description's total word count (coverage fallback). */
+  wordCount?: number;
+  /** Level 4: the per-domain terms the student wrote. */
+  fields?: Record<string, string[]>;
+}
+
+/**
+ * Re-derive the persisted score, expert and amber server-side. A tampered or
+ * buggy client must never publish its own score or its own expert/amber tags
+ * (it can send score:1, expert:[], amber:[] and corrupt the weak-spots and
+ * competency analytics): those come from the stimulus's authoritative coding
+ * and the student's raw picks. The sibling sct/osce routes score the same way.
+ *
+ * Level 1: score from the observation count minus the diagnostic-label
+ *   penalty; the word count only nudges coverage, and is dropped (0) when the
+ *   client does not send it. expert/amber are empty (no code).
+ * Level 2: score from `picked` against the stimulus's expert/amber tags;
+ *   expert/amber are the stimulus's authoritative tags.
+ * Level 4: score from the per-domain `fields` against the stimulus's expert
+ *   code (green = 1, amber = 0.5, red = 0 over all 11 domains). Without
+ *   fields (a client that predates them) the score falls back to the caller's
+ *   `fallbackScore`. expert/amber stay empty: the full code lives on the
+ *   stimulus row, not the attempt.
+ * Level 5: session-based, no stimulus → the caller's `fallbackScore` as-is.
+ */
+export function scoreMseAttemptServer(
+  level: "1" | "2" | "4" | "5",
+  coding: MseAttemptCoding | null | undefined,
+  answers: MseAttemptAnswers,
+  fallbackScore: number | null = null,
+): { score: number | null; expert: string[]; amber: string[] } {
+  if (level === "1") {
+    const score = scoreMseLevel1Attempt(answers.observations ?? 0, answers.labels ?? [], answers.wordCount ?? 0);
+    return { score, expert: [], amber: [] };
+  }
+  if (level === "2") {
+    const expert = coding?.expertTags ?? [];
+    const amber = coding?.amberTags ?? [];
+    return { score: scoreMseLevel2Attempt(answers.picked ?? [], expert, amber), expert, amber };
+  }
+  if (level === "4") {
+    const fields = answers.fields;
+    if (!fields) return { score: fallbackScore, expert: [], amber: [] };
+    const summary = summarizeMseScore(scoreMseCode(coding?.expert ?? {}, fields, coding?.amber ?? {}));
+    const score = summary.max > 0 ? Math.round((summary.score / summary.max) * 100) / 100 : 0;
+    return { score, expert: [], amber: [] };
+  }
+  // Level 5 (and any future session-based level): no stimulus to score against.
+  return { score: fallbackScore, expert: [], amber: [] };
 }

@@ -1640,6 +1640,8 @@ export type ClinicLeaveRequest = {
   decidedAt: string | null;
   decisionNote: string | null;
   createdAt: string;
+  /** Admin decision only: the student's bell/push notice could not be written. */
+  notifyFailed?: boolean;
 };
 export type ClinicLeaveBalance = { allowance: number; used: number; pending: number; left: number };
 
@@ -1894,7 +1896,7 @@ export type ClinicGenerateBody = { cohortId: string };
 export type ClinicMoveBody = { assignmentId: string; date: string; batch: ClinicBatch; force?: boolean };
 /** POST /clinic/admin/opd/publish */
 export type ClinicPublishBody = { cohortId: string; notify?: boolean };
-export type ClinicPublishResult = { published: number; removed: number; notified: number };
+export type ClinicPublishResult = { published: number; removed: number; notified: number; notifyFailed: number };
 
 export type ClinicTrackerRow = {
   userId: string;

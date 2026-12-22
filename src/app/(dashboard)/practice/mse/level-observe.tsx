@@ -71,6 +71,7 @@ export function ObserveLevel({
         score: scoreMseLevel1Attempt(result.observations, result.labels, wordCount),
         labels: result.labels,
         observations: result.observations,
+        word_count: wordCount,
       },
       startedAt,
       completedAt,

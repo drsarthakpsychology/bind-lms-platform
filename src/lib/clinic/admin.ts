@@ -35,7 +35,7 @@ import type {
   ClinicTrackers,
 } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
-import { notifyClinic } from "@/lib/notify/clinic";
+import { notifyClinic, notifyClinicResult } from "@/lib/notify/clinic";
 import { isOpen, markOf, myStatus, sessionTimes } from "./attendance";
 import {
   adminCohort,
@@ -804,8 +804,8 @@ export async function decideLeave(db: Db, id: string, body: { decision: "approve
   const word = `${changing ? "changed to " : ""}${approve ? "approved" : "not approved"}`;
   // Approved leave (or taken back) changes the dates the OPD planner may use.
   if (approve || changing) await markOpdDirty(db, row.cohort_id, "leave", now);
-  await notifyClinic({ userIds: [row.user_id], title: changing ? "Leave decision changed" : approve ? "Leave approved" : "Leave not approved", text: `${what}: ${word}.${patch.decision_note ? ` ${patch.decision_note}` : ""}`, sentBy: actor });
-  return view;
+  const { failed } = await notifyClinicResult({ userIds: [row.user_id], title: changing ? "Leave decision changed" : approve ? "Leave approved" : "Leave not approved", text: `${what}: ${word}.${patch.decision_note ? ` ${patch.decision_note}` : ""}`, sentBy: actor });
+  return failed > 0 ? { ...view, notifyFailed: true } : view;
 }
 
 /** How long an admin can take a leave decision back with Undo (after that: "Change to", with a note). */
@@ -1229,14 +1229,17 @@ export async function publishPlan(db: Db, body: { cohortId: string; notify?: boo
     if (x.size !== y.size || [...x].some((k) => !y.has(k))) changed.push(u);
   }
   let notified = 0;
+  let notifyFailed = 0;
   if (body.notify !== false) {
     for (const u of changed) {
       const list = (after.get(u) ?? []).sort().map((k) => `${fmtDay(k.slice(0, 10))} ${k.slice(11)}`);
-      notified += await notifyClinic({ userIds: [u], title: "Your OPD days", text: list.length ? `Your OPD days: ${list.join(", ")}.` : "You have no OPD days planned now.", sentBy: actor });
+      const r = await notifyClinicResult({ userIds: [u], title: "Your OPD days", text: list.length ? `Your OPD days: ${list.join(", ")}.` : "You have no OPD days planned now.", sentBy: actor });
+      notified += r.notified;
+      notifyFailed += r.failed;
     }
   }
   const removed = [...before].reduce((n, [u, set]) => n + [...set].filter((k) => !(after.get(u) ?? []).includes(k)).length, 0);
-  return { published: published.length, removed, notified };
+  return { published: published.length, removed, notified, notifyFailed };
 }
 
 export async function discardDraft(db: Db, cohort: string | null | undefined): Promise<{ deleted: number }> {

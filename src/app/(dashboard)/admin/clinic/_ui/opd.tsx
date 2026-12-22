@@ -388,7 +388,7 @@ function OpdPlanBody({ plan, actions, canWrite }: { plan: ClinicPlan; actions: P
     const x = await actions.publish({ cohortId: p.cohortId, notify }).catch(fail);
     setBusy(false);
     if (!x.ok) return setMsg({ ok: false, text: x.error });
-    setMsg({ ok: true, text: `Published ${x.data.published} OPD days${x.data.notified ? `, told ${x.data.notified} students` : ""}.` });
+    setMsg({ ok: true, text: `Published ${x.data.published} OPD days${x.data.notified ? `, told ${x.data.notified} students` : ""}${x.data.notifyFailed ? `, ${x.data.notifyFailed} not told` : ""}.` });
     router.refresh();
   }
 

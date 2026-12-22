@@ -4,6 +4,7 @@ import {
   buildMseAttemptPayload,
   scoreMseLevel1Attempt,
   scoreMseLevel2Attempt,
+  scoreMseAttemptServer,
 } from "./mse-attempt";
 
 describe("buildMseAttemptPayload", () => {
@@ -88,5 +89,71 @@ describe("scoreMseLevel2Attempt", () => {
 
   it("no expert tags (uncoded stimulus) returns 0 rather than dividing by zero", () => {
     expect(scoreMseLevel2Attempt(["whatever"], [], [])).toBe(0);
+  });
+});
+
+describe("scoreMseAttemptServer", () => {
+  it("Level 1 scores from observations and labels, with empty expert/amber", () => {
+    const r = scoreMseAttemptServer("1", null, { observations: 20, labels: [], wordCount: 100 });
+    expect(r.expert).toEqual([]);
+    expect(r.amber).toEqual([]);
+    expect(r.score).toBe(1);
+  });
+
+  it("Level 1 drops the word-count coverage when the client does not send it", () => {
+    // 10 observation words, no word count: coverage = 10/20 = 0.5.
+    const r = scoreMseAttemptServer("1", null, { observations: 10, labels: [] });
+    expect(r.score).toBe(0.5);
+  });
+
+  it("Level 2 returns the stimulus's authoritative expert/amber, not the browser's", () => {
+    const r = scoreMseAttemptServer(
+      "2",
+      { expertTags: ["hallucinations"], amberTags: ["auditory hallucination"] },
+      { picked: ["hallucinations", "auditory hallucination"] },
+    );
+    expect(r.expert).toEqual(["hallucinations"]);
+    expect(r.amber).toEqual(["auditory hallucination"]);
+    expect(r.score).toBe(1);
+  });
+
+  it("Level 2 re-scores from picked, ignoring the browser score", () => {
+    const r = scoreMseAttemptServer(
+      "2",
+      { expertTags: ["hallucinations"], amberTags: ["auditory hallucination"] },
+      { picked: ["auditory hallucination"] },
+      1, // browser claimed a perfect score; ignored
+    );
+    expect(r.score).toBeCloseTo(1 / 3, 2);
+  });
+
+  it("Level 4 scores the per-domain fields against the expert code", () => {
+    const expert: Record<string, string[]> = {
+      appearance: ["unkempt"], behavior: [], speech: [], mood: ["euthymic"],
+      affect: [], thought_process: [], thought_content: [], perception: [],
+      cognition: [], insight: [], judgment: [],
+    };
+    // appearance green (1), mood red (0), the 9 empty-expert domains amber (0.5 each).
+    const r = scoreMseAttemptServer(
+      "4",
+      { expert, amber: {} },
+      { fields: { appearance: ["unkempt"], mood: [] } },
+      1, // browser score ignored when fields are present
+    );
+    expect(r.score).toBeCloseTo((1 + 9 * 0.5) / 11, 2);
+    expect(r.expert).toEqual([]);
+    expect(r.amber).toEqual([]);
+  });
+
+  it("Level 4 without fields falls back to the caller's score (older clients)", () => {
+    const r = scoreMseAttemptServer("4", { expert: {}, amber: {} }, { labels: ["appearance"] }, 0.6);
+    expect(r.score).toBe(0.6);
+  });
+
+  it("Level 5 keeps the caller's score unchanged (no stimulus to score against)", () => {
+    const r = scoreMseAttemptServer("5", null, {}, 0.4);
+    expect(r.score).toBe(0.4);
+    expect(r.expert).toEqual([]);
+    expect(r.amber).toEqual([]);
   });
 });

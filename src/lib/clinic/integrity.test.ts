@@ -4,7 +4,10 @@ import { makeTestDb, type TestDb } from "@/lib/app-api/test-db";
 vi.mock("server-only", () => ({}));
 const h = vi.hoisted(() => ({ notices: [] as { userIds: readonly string[]; title: string }[] }));
 vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => null }));
-vi.mock("@/lib/notify/clinic", () => ({ notifyClinic: async (n: { userIds: readonly string[]; title: string }) => (h.notices.push(n), n.userIds.length) }));
+vi.mock("@/lib/notify/clinic", () => ({
+  notifyClinic: async (n: { userIds: readonly string[]; title: string }) => (h.notices.push(n), n.userIds.length),
+  notifyClinicResult: async (n: { userIds: readonly string[]; title: string }) => (h.notices.push(n), { notified: n.userIds.length, failed: 0 }),
+}));
 
 import { ApiFail } from "@/lib/app-api/respond";
 import { decideLeave, publishPlan, setAllowances } from "./admin";
