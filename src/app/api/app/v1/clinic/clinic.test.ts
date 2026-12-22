@@ -207,17 +207,17 @@ describe("clinic: QR attendance", () => {
   });
 
   it("scan in, scan out, once each; late flag; minutes", async () => {
-    at(NOW + 10 * 60_000); // 08:15, late
-    const code = await get(showCode, `/clinic/admin/sessions/${OPD}/code`, T.admin, { id: OPD });
+    at(Date.parse("2026-11-16T05:15:00Z")); // 10:45, late for the 10:30 class
+    const code = await get(showCode, `/clinic/admin/sessions/${CLASS}/code`, T.admin, { id: CLASS });
     const first = await send(scan, "/clinic/scan", T.student, { token: code.data.qr });
     expect(first.status).toBe(200);
-    expect(first.data).toMatchObject({ sessionId: OPD, direction: "in", late: true });
+    expect(first.data).toMatchObject({ sessionId: CLASS, direction: "in", late: true });
     const again = await send(scan, "/clinic/scan", T.student, { token: code.data.qr, direction: "in" });
     expect(again.status).toBe(400);
     expect(again.error!.message).toBe("You already scanned in.");
 
-    at(NOW + 100 * 60_000); // 09:45
-    const later = await get(showCode, `/clinic/admin/sessions/${OPD}/code`, T.admin, { id: OPD });
+    at(Date.parse("2026-11-16T06:45:00Z")); // 12:15
+    const later = await get(showCode, `/clinic/admin/sessions/${CLASS}/code`, T.admin, { id: CLASS });
     const out = await send(scan, "/clinic/scan", T.student, { token: later.data.qr });
     expect(out.data).toMatchObject({ direction: "out", minutes: 90 });
     expect((await send(scan, "/clinic/scan", T.student, { token: later.data.qr })).status).toBe(400);
@@ -225,29 +225,40 @@ describe("clinic: QR attendance", () => {
   });
 
   it("a photo of the QR stops working after the next window", async () => {
-    const code = await get(showCode, `/clinic/admin/sessions/${OPD}/code`, T.admin, { id: OPD });
-    at(NOW + 61_000);
+    at(Date.parse("2026-11-16T05:15:00Z")); // 10:45, open
+    const code = await get(showCode, `/clinic/admin/sessions/${CLASS}/code`, T.admin, { id: CLASS });
+    at(Date.parse("2026-11-16T05:16:01Z")); // 61 seconds later
     const r = await send(scan, "/clinic/scan", T.student, { token: code.data.qr });
     expect(r.status).toBe(400);
   });
 
   it("typing the 6-character code works for an open session of my cohort", async () => {
-    const code = await get(showCode, `/clinic/admin/sessions/${OPD}/code`, T.admin, { id: OPD });
+    at(Date.parse("2026-11-16T05:15:00Z")); // 10:45, open
+    const code = await get(showCode, `/clinic/admin/sessions/${CLASS}/code`, T.admin, { id: CLASS });
     const r = await send(scan, "/clinic/scan", T.peer, { code: code.data.code.toLowerCase() });
     expect(r.status).toBe(200);
-    expect(r.data.sessionId).toBe(OPD);
+    expect(r.data.sessionId).toBe(CLASS);
     expect(G.db.tables.clinic_attendance![0]).toMatchObject({ user_id: PEER, in_method: "code" });
     expect((await send(scan, "/clinic/scan", T.peer, { code: "ZZZZZZ" })).status).toBe(400);
   });
 
   it("refuses a student of another cohort, and a forged token", async () => {
-    const code = await get(showCode, `/clinic/admin/sessions/${OPD}/code`, T.admin, { id: OPD });
+    at(Date.parse("2026-11-16T05:15:00Z")); // 10:45, open
+    const code = await get(showCode, `/clinic/admin/sessions/${CLASS}/code`, T.admin, { id: CLASS });
     expect((await send(scan, "/clinic/scan", T.outsider, { token: code.data.qr })).status).toBe(403);
     const p = parseQr(code.data.qr)!;
     const forged = `vibha-att:1:${p.sessionId}:${p.window}:${"A".repeat(22)}`;
     expect((await send(scan, "/clinic/scan", T.student, { token: forged })).status).toBe(400);
     expect((await send(scan, "/clinic/scan", T.student, {})).status).toBe(400);
     expect((await send(scan, "/clinic/scan", T.student, { token: code.data.qr, code: "ABCDEF" })).status).toBe(400);
+  });
+
+  it("OPD is never scanned: the admin marks it", async () => {
+    at(Date.parse("2026-11-16T03:30:00Z")); // 09:00, the OPD morning is open
+    const code = await get(showCode, `/clinic/admin/sessions/${OPD}/code`, T.admin, { id: OPD });
+    const r = await send(scan, "/clinic/scan", T.student, { token: code.data.qr });
+    expect(r.status).toBe(403);
+    expect(r.error!.details!.reason).toBe("opd_manual");
   });
 
   it("live attendance and a manual mark with a note (owner only)", async () => {
@@ -264,6 +275,20 @@ describe("clinic: QR attendance", () => {
     const out = await send(mark, `/clinic/admin/sessions/${CLASS}/attendance`, T.admin, { userId: PEER, direction: "out" }, "POST", { id: CLASS });
     expect(out.status).toBe(400);
     const outsider = await send(mark, `/clinic/admin/sessions/${CLASS}/attendance`, T.admin, { userId: OUTSIDER, direction: "in" }, "POST", { id: CLASS });
+    expect(outsider.status).toBe(400);
+  });
+
+  it("OPD attendance is manual only for the assigned student, never a cohort member who is not assigned", async () => {
+    at(Date.parse("2026-11-16T03:30:00Z")); // 09:00, inside the OPD morning
+    // The assigned student is marked.
+    const ok = await send(mark, `/clinic/admin/sessions/${OPD}/attendance`, T.admin, { userId: STUDENT_ID, direction: "in" }, "POST", { id: OPD });
+    expect(ok.status).toBe(200);
+    // A cohort member who is not assigned that day is refused.
+    const peer = await send(mark, `/clinic/admin/sessions/${OPD}/attendance`, T.admin, { userId: PEER, direction: "in" }, "POST", { id: OPD });
+    expect(peer.status).toBe(400);
+    expect(peer.error!.message).toMatch(/not assigned/);
+    // Someone outside the cohort is refused by the cohort check.
+    const outsider = await send(mark, `/clinic/admin/sessions/${OPD}/attendance`, T.admin, { userId: OUTSIDER, direction: "in" }, "POST", { id: OPD });
     expect(outsider.status).toBe(400);
   });
 

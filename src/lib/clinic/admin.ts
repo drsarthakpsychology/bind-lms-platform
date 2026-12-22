@@ -700,6 +700,12 @@ export async function manualMark(db: Db, sessionId: string, body: ClinicManualMa
     if (existing) must(await db.from("clinic_attendance").delete().eq("id", existing.id), null);
     return liveAttendance(db, sessionId, now);
   }
+  // OPD attendance is only for students assigned to that day and time of day (cohort membership is not enough).
+  if (row.kind === "opd_morning" || row.kind === "opd_evening") {
+    const batch = batchOfKind(row.kind);
+    const assigned = batch ? must(await db.from("clinic_opd_assignments").select("id").in("cohort_id", row.cohort_ids).eq("user_id", body.userId).eq("date", row.date).eq("batch", batch).eq("state", "published").maybeSingle(), null as { id: string } | null) : null;
+    if (!assigned) throw new ApiFail("bad_request", "That student is not assigned to this OPD session. Marking is only for assigned students.", { fields: ["userId"] });
+  }
   let at = body.at ? Date.parse(body.at) : body.direction === "in" ? Math.min(Math.max(now, t.startsAt), t.endsAt) : Math.min(Math.max(now, t.startsAt), t.endsAt);
   if (Number.isNaN(at)) throw new ApiFail("bad_request", "That time is not right.", { fields: ["at"] });
   at = Math.round(at / 1000) * 1000;

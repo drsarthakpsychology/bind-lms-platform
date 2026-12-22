@@ -1555,7 +1555,8 @@ export type ClinicScanReason =
   | "closed" // more than 60 minutes after the end
   | "cancelled"
   | "ticket_expired" // too long between scan and Confirm: scan again
-  | "out_before_in";
+  | "out_before_in"
+  | "opd_manual"; // OPD attendance is marked by the admin, never scanned
 export type ClinicScanIdentifyBody = { token?: string; code?: string };
 /** One of the two buttons: `reason` says in one line why it is off. */
 export type ClinicScanChoice = { allowed: boolean; reason: string | null };

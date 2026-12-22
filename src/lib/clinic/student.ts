@@ -166,6 +166,7 @@ export async function scan(db: Db, userId: string, body: ClinicScanBody, now: nu
   }
 
   const s = toSession(session);
+  if (s.kind === "opd_morning" || s.kind === "opd_evening") throw new ApiFail("forbidden", "Your OPD attendance is marked by your administrator. You do not scan for OPD.", { reason: "opd_manual" });
   const existing = must(await db.from("clinic_attendance").select("*").eq("session_id", s.id).eq("user_id", userId).maybeSingle(), null as AttendanceRow | null);
   const tracking = trackingOf(session);
   const d = decideScan({ session: s, now, memberOf, existing, direction: body.direction, tracking });

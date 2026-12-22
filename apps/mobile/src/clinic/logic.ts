@@ -305,6 +305,7 @@ const SCAN_TITLE: Record<string, string> = {
   cancelled: "Session cancelled",
   ticket_expired: "That took too long",
   out_before_in: "Mark IN first",
+  opd_manual: "Marked by your admin",
 };
 
 /** The phone could not reach the server (no internet, or too slow): nothing was saved. */
