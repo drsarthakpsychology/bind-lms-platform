@@ -1,6 +1,6 @@
 import * as React from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { cancelAnimation, Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 
 import { useMotionActive } from "@/motion/active";
@@ -21,6 +21,15 @@ const TRACKS = Object.fromEntries(
     return [name, { ms, at: list.map(([a]) => a), x: col((s) => s.x ?? 0), y: col((s) => s.y ?? 0), r: col((s) => s.r ?? 0), o: col((s) => s.o ?? 1), sx: col((s) => (s.s ?? 1) * (s.sx ?? 1)), sy: col((s) => (s.s ?? 1) * (s.sy ?? 1)) }];
   }),
 ) as Record<SochLoop, { ms: number; at: number[]; x: number[]; y: number[]; r: number[]; o: number[]; sx: number[]; sy: number[] }>;
+
+/** The value of a loop column at `t`, easing in and out of each step like the website's loops. */
+function between(t: number, at: number[], list: number[]): number {
+  "worklet";
+  let i = 1;
+  while (i < at.length - 1 && t > at[i]!) i++;
+  const u = Math.min(1, Math.max(0, (t - at[i - 1]!) / (at[i]! - at[i - 1]!)));
+  return list[i - 1]! + (list[i]! - list[i - 1]!) * u * u * (3 - 2 * u);
+}
 
 type Scene = { state: SochState; before: SochState; small: boolean; k: number; ox: number; oy: number; still: boolean; run: boolean };
 
@@ -80,7 +89,7 @@ function Moving({ part, to, from, loop, endless, edge, scene, k, ox, oy, still }
   const px = (part.p[0] - ox - side / 2) * k;
   const py = (part.p[1] - oy - side / 2) * k;
   const style = useAnimatedStyle(() => {
-    const at = (list?: number[], rest = 0) => (track && list ? interpolate(t.value, track.at, list) : rest);
+    const at = (list?: number[], rest = 0) => (track && list ? between(t.value, track.at, list) : rest);
     return {
       opacity: o.value * at(track?.o, 1),
       transform: [

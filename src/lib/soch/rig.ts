@@ -41,7 +41,7 @@ export type SochPart = {
 export const SOCH_LOOPS = {
   /** Breathing. */
   breathe: { ms: 3400, steps: [[0, {}], [0.5, { sx: 0.988, sy: 1.022 }], [1, {}]] },
-  blink: { ms: 4600, steps: [[0, {}], [0.93, {}], [0.96, { sy: 0.08 }], [1, {}]] },
+  blink: { ms: 4600, steps: [[0, {}], [0.93, {}], [0.96, { sy: 0.14 }], [1, {}]] },
   /** Nodding to the music. */
   nod: { ms: 1100, steps: [[0, {}], [0.5, { y: 3, r: 2.5 }], [1, {}]] },
   /** Tapping a foot in the same beat. */
@@ -77,7 +77,7 @@ function leg(id: string, m: 1 | -1): SochPart {
   const x = 120 + 20 * m;
   const d = `M${x} 168V203`;
   const shoe = `M${x - 12 * m} 217V206q0 -9 10 -9q8 0 14 4q16 1 18 11q0 5 -5 5Z`.replace(/q([^Z]*)/, (t) => (m === 1 ? t : flip(t)));
-  return { id, p: [x, 170], edge: [edgeLine(d, 10), edgeLine(`M${x - 8 * m} 172V205`, 10), edgeOf(shoe, LINE)], shapes: [line(d, "ink", 10), solid(shoe, "lime"), line(`M${x - 11 * m} 212H${x + 28 * m}`, "white", 4)] };
+  return { id, p: [x, 170], edge: [edgeLine(d, 10), edgeLine(`M${x} 176V205`, 26), edgeOf(shoe, LINE)], shapes: [line(d, "ink", 10), solid(shoe, "lime"), line(`M${x - 11 * m} 212H${x + 28 * m}`, "white", 4)] };
 }
 /** Mirrors the x of a run of relative path numbers. */
 function flip(t: string): string {
