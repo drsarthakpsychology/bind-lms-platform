@@ -7,7 +7,9 @@ import { cn } from "@/lib/utils";
 import { trackLearn } from "@/lib/learn/track";
 import { sfx } from "./sfx";
 import { C, L, Label, P, R, Sheet } from "@/components/sketch/ink";
-import { Scene3DSlot, SceneCard, ViewSwitch, btn, chip, statusCls, useInView, useSceneView, useThemeColors } from "./kit";
+import { ModelView } from "@/components/models3d/model-view";
+import type { NeuronState } from "@/components/models3d/core/neuron-model";
+import { SceneCard, ViewSwitch, btn, chip, statusCls, useInView, useSceneView } from "./kit";
 
 /**
  * A playable neuron. Each tap of Stimulate nudges the membrane voltage up;
@@ -108,15 +110,6 @@ export function stimulate(s: Sim, mv: number, myelin: boolean): Sim {
   return { ...s, v, samples, taps: [...s.taps, s.t], event: { kind: ph === "under" ? "relative" : "sub", at: s.t, v } };
 }
 
-/** Loaded only when the device can draw 3D: three.js lives in this lazy chunk. */
-const View3D = React.lazy(() => import("./action-potential-3d"));
-/**
- * The 3D view reads the simulation from a ref inside its frame loop, so the
- * 3D tree does not re-render on every simulation step; it re-renders only
- * when myelin or "active" changes.
- */
-export type ApViewProps = { simRef: React.RefObject<Sim>; myelin: boolean; active: boolean; inView: boolean; colors: ReturnType<typeof useThemeColors>; onStim: () => void; onReady?: () => void };
-
 /** Nothing is happening: no spike, voltage at rest, no impulse travelling, no challenge. */
 export function isIdle(s: Sim) {
   const last = s.fired[s.fired.length - 1];
@@ -127,7 +120,6 @@ export function ActionPotential({ d }: { d: ActionPotentialData }) {
   const v = useSceneView();
   const box = React.useRef<HTMLDivElement>(null);
   const inView = useInView(box);
-  const colors = useThemeColors(box);
   const [sim, setSim] = React.useState<Sim>(initial);
   const [myelin, setMyelin] = React.useState(d.myelinated ?? true);
   const [mv, setMv] = React.useState(12);
@@ -161,6 +153,13 @@ export function ActionPotential({ d }: { d: ActionPotentialData }) {
     sfx(kind === "fire" || kind === "sum" ? "zap" : kind === "blocked" ? "bad" : "tap");
     trackLearn({ type: "widget", kind: "actionpotential", item: "stimulate" });
   }, [mv, myelin]);
+  const drive = React.useCallback(() => {
+    const now = simRef.current;
+    const at = now.fired.map((f) => (now.t - f.at) / travelMs(f.myelin));
+    const last = at[at.length - 1] ?? 9;
+    return { fs: at.filter((k) => k < 1).slice(-4), push: Math.max(0, Math.min(1, (now.v - REST) / 15)), release: last >= 1 && last < 1.6 ? (last - 1) / 0.6 : 0 };
+  }, []);
+  const state3D = React.useMemo<NeuronState>(() => ({ myelin, shot: 0, drive, active: !idle }), [myelin, drive, idle]);
   const stepBy = (ms: number) => setSim((s) => {
     let x = s;
     for (let k = 0; k < ms; k += 25) x = step(x, 25);
@@ -211,9 +210,7 @@ export function ActionPotential({ d }: { d: ActionPotentialData }) {
   return (
     <SceneCard title={d.title ?? "Make a neuron fire"} caption={d.caption} tools={<ViewSwitch v={v} />} sound>
       <div ref={box} className="relative mt-3 h-[13rem] overflow-hidden rounded-xl border-2 border-foreground bg-background sm:h-[16rem]">
-        {v.use3D ? (
-          <Scene3DSlot flat={<NeuronFlat sim={sim} myelin={myelin} />} render={(onReady) => <View3D simRef={simRef} myelin={myelin} active={!idle} inView={inView} colors={colors} onStim={stim} onReady={onReady} />} />
-        ) : <NeuronFlat sim={sim} myelin={myelin} />}
+        <ModelView kind="neuron" fill state={state3D} off={v.flat} flat={<NeuronFlat sim={sim} myelin={myelin} />} onPick={(id) => { if (id === "soma") stim(); }} label={`A neuron ${myelin ? "with" : "without"} myelin. ${idle ? "At rest." : "Active."}`} />
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Trace sim={sim} th={th} />

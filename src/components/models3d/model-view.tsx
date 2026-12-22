@@ -16,7 +16,7 @@ const ModelCanvas = React.lazy(() => import("./model-canvas")) as unknown as <K 
  * student asked for less motion. Only the model nearest the middle of the
  * screen is live; the others keep their last picture.
  */
-export function ModelView<K extends ModelKind>({ kind, state, flat, label, onPick, className, children, off = false }: {
+export function ModelView<K extends ModelKind>({ kind, state, flat, label, onPick, className, children, off = false, fill = false }: {
   kind: K;
   state: ModelStates[K];
   flat: React.ReactNode;
@@ -27,6 +27,8 @@ export function ModelView<K extends ModelKind>({ kind, state, flat, label, onPic
   className?: string;
   /** Controls that only make sense in 3D (named views). */
   children?: React.ReactNode;
+  /** Fill the box it stands in, without a frame of its own. */
+  fill?: boolean;
   /** The student switched to the drawing. */
   off?: boolean;
 }) {
@@ -42,10 +44,10 @@ export function ModelView<K extends ModelKind>({ kind, state, flat, label, onPic
   const [turned, setTurned] = React.useState(false);
   const home = React.useRef<(() => void) | null>(null);
   if (!live && ready) setReady(false);
-  if (!can) return <div ref={box} data-model={kind} data-model-state="flat">{flat}</div>;
+  if (!can) return <div ref={box} data-model={kind} data-model-state="flat" className={fill ? "h-full w-full" : undefined}>{flat}</div>;
   return (
-    <div data-model={kind} data-model-state={ready ? "live" : picture ? "picture" : "loading"}>
-      <div ref={box} className={cn("relative isolate overflow-hidden rounded-xl border border-foreground/15 bg-card", className ?? "h-[19rem] sm:h-[25rem]")}>
+    <div data-model={kind} data-model-state={ready ? "live" : picture ? "picture" : "loading"} className={fill ? "h-full w-full" : undefined}>
+      <div ref={box} className={cn("relative isolate overflow-hidden bg-card", fill ? "h-full w-full" : "rounded-xl border border-foreground/15", !fill && (className ?? "h-[19rem] sm:h-[25rem]"))}>
         {live ? (
           <div className={cn("absolute inset-0 transition-opacity duration-slow", ready ? "opacity-100" : "opacity-0")}>
             <React.Suspense fallback={null}>

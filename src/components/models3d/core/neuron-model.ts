@@ -13,13 +13,16 @@ export type NeuronState = {
   myelin: boolean;
   /** Goes up by one each time the student fires it. */
   shot: number;
+  /** How many signals one push gives, and the pause between them in ms. Each one is the same size. */
+  count?: number;
+  gap?: number;
   /** The push was too small: a blip that dies out near the cell body. */
   weak?: boolean;
   pick?: NeuronPart | null;
   names?: boolean;
   view?: "whole" | "body" | "endings";
   /** A page with its own running neuron hands over where the signal is, frame by frame. */
-  drive?: () => { f: number | null; push: number; release: number };
+  drive?: () => { fs: number[]; push: number; release: number };
   active?: boolean;
 };
 export const NEURON_VIEWS: Record<"whole" | "body" | "endings", View> = {
@@ -29,6 +32,8 @@ export const NEURON_VIEWS: Record<"whole" | "body" | "endings", View> = {
 };
 
 const CELL = "#9db2ee", CORE = "#5a6fc0", MYELIN = "#f7e8c6";
+/** Most signals on the axon at once. */
+const MOST = 6;
 const X0 = -1.62, X1 = 2.35, SEGS = 6;
 /** The axon bends a little, as real ones do. */
 const AXON = curve([[X0 - 0.3, 0, 0], [-0.6, 0.06, 0.05], [0.6, -0.05, -0.04], [1.6, 0.05, 0.03], [X1, 0, 0]]);
@@ -39,8 +44,7 @@ export class NeuronModel implements Model<NeuronState> {
   private sheath = new THREE.Group();
   private cell = mat(CELL, { roughness: 0.42 });
   private parts = new Map<NeuronPart, THREE.MeshStandardMaterial>();
-  private spark: THREE.Mesh;
-  private band: THREE.Mesh;
+  private sparks: { spark: THREE.Mesh; band: THREE.Mesh }[] = [];
   private ions: Many;
   private drops: Many;
   private bulbs: THREE.Vector3[] = [];
@@ -162,40 +166,50 @@ export class NeuronModel implements Model<NeuronState> {
     });
     /* the signal */
     const lime = v.colors.primary, blue = v.colors.brand;
-    this.spark = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: blue, transparent: true, opacity: 0.4, depthWrite: false }));
-    this.band = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.055, 12, 30), new THREE.MeshStandardMaterial({ color: lime, emissive: lime, emissiveIntensity: 0.5 }));
-    this.ions = new Many(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshStandardMaterial({ color: "#f08a24", emissive: "#f08a24", emissiveIntensity: 0.3 }), 14);
+    for (let i = 0; i < MOST; i++) {
+      const spark = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: blue, transparent: true, opacity: 0.4, depthWrite: false }));
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.055, 12, 30), new THREE.MeshStandardMaterial({ color: lime, emissive: lime, emissiveIntensity: 0.5 }));
+      spark.visible = band.visible = false;
+      this.g.add(spark, band);
+      this.sparks.push({ spark, band });
+    }
+    this.ions = new Many(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshStandardMaterial({ color: "#f08a24", emissive: "#f08a24", emissiveIntensity: 0.3 }), 14 * MOST);
     this.drops = new Many(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshStandardMaterial({ color: "#f2a93b", emissive: "#f2a93b", emissiveIntensity: 0.25 }), 30);
-    for (const o of [this.spark, this.band, this.ions.mesh, this.drops.mesh]) { o.visible = false; this.g.add(o); }
+    for (const o of [this.ions.mesh, this.drops.mesh]) { o.visible = false; this.g.add(o); }
     v.pickables = [this.g];
   }
 
   private gap(i: number) { return 0.1 + (0.9 * i) / SEGS; }
 
-  private frame(f: number | null, push: number, release: number, sec: number, myelin: boolean) {
-    const live = f !== null;
+  private frame(fs: number[], push: number, release: number, sec: number, myelin: boolean) {
     this.somaMat.emissive.set(this.v.colors.brand);
     this.somaMat.emissiveIntensity = push * 0.75;
-    this.spark.visible = this.band.visible = this.ions.mesh.visible = live;
-    this.nodeMat.emissiveIntensity = 0;
-    if (f !== null) {
+    this.ions.mesh.visible = fs.length > 0;
+    const each = this.ions.n / MOST, hide = new THREE.Vector3();
+    this.sparks.forEach(({ spark, band }, n) => {
+      const f = fs[n];
+      spark.visible = band.visible = f !== undefined;
+      if (f === undefined) {
+        for (let i = 0; i < each; i++) this.ions.set(n * each + i, hide, 0);
+        return;
+      }
       // with myelin the signal shows only at the gaps
       const t = myelin ? this.gap(Math.min(SEGS, Math.floor(f * (SEGS + 0.999)))) : f;
       const k = Math.min(0.999, Math.max(0.001, t));
       const at = AXON.getPointAt(k), dir = AXON.getTangentAt(k);
-      this.band.position.copy(at);
-      this.band.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
-      this.spark.position.copy(at);
+      band.position.copy(at);
+      band.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+      spark.position.copy(at);
       const beat = myelin ? 0.75 + 0.4 * Math.sin(Math.PI * ((f * (SEGS + 0.999)) % 1)) : 1;
-      this.spark.scale.setScalar(0.3 * beat);
-      this.band.scale.setScalar(myelin ? 0.85 + 0.25 * beat : 0.85);
-      for (let i = 0; i < this.ions.n; i++) {
-        const a = (i / this.ions.n) * Math.PI * 2, ph = (sec * 2.4 + rnd(i, 3)) % 1;
+      spark.scale.setScalar(0.3 * beat);
+      band.scale.setScalar(myelin ? 0.85 + 0.25 * beat : 0.85);
+      for (let i = 0; i < each; i++) {
+        const a = (i / each) * Math.PI * 2, ph = (sec * 2.4 + rnd(i, 3)) % 1;
         const rad = 0.52 - 0.4 * ph;
-        this.ions.set(i, at.clone().add(new THREE.Vector3((rnd(i, 4) - 0.5) * 0.16, Math.cos(a) * rad, Math.sin(a) * rad)), ph > 0.9 ? 0.3 : 1);
+        this.ions.set(n * each + i, at.clone().add(new THREE.Vector3((rnd(i, 4) - 0.5) * 0.16, Math.cos(a) * rad, Math.sin(a) * rad)), ph > 0.9 ? 0.3 : 1);
       }
-      this.ions.done();
-    }
+    });
+    if (fs.length) this.ions.done();
     this.endMat.emissive.set(this.v.colors.brand);
     this.endMat.emissiveIntensity = release > 0 && release < 1 ? 0.5 * Math.sin(Math.PI * release) : 0;
     this.drops.mesh.visible = release > 0 && release < 1;
@@ -229,35 +243,44 @@ export class NeuronModel implements Model<NeuronState> {
     this.v.setNames(names);
     const view = s.view ?? "whole";
     if (this.first || (was.view ?? "whole") !== view) this.v.go(NEURON_VIEWS[view], this.first ? 0 : 900);
-    if (this.first) this.frame(null, 0, 0, 0, s.myelin);
+    if (this.first) this.frame([], 0, 0, 0, s.myelin);
     this.first = false;
     if (s.drive) {
       const id = ++this.run;
       this.v.tick((_, now) => {
         if (id !== this.run) return false;
         const d = s.drive!();
-        this.frame(d.f, d.push, d.release, now / 1000, s.myelin);
+        this.frame(d.fs, d.push, d.release, now / 1000, s.myelin);
         return !!s.active;
       });
       return;
     }
     if (s.shot && s.shot !== was.shot) this.fire(s);
-    else if (s.myelin !== was.myelin) { this.run++; this.frame(null, 0, 0, 0, s.myelin); this.v.invalidate(); }
+    else if (s.myelin !== was.myelin) { this.run++; this.frame([], 0, 0, 0, s.myelin); this.v.invalidate(); }
   }
 
   /** Plays one shot, then rests. */
   private fire(s: NeuronState) {
     const id = ++this.run;
     const push = 420, go = s.weak ? 700 : s.myelin ? 1500 : 4600, out = s.weak ? 0 : 900;
-    if (this.v.still) return this.frame(s.weak ? null : 0.6, 0, 0, 0, s.myelin);
+    const n = s.weak ? 1 : (s.count ?? 1), gap = s.gap ?? 600, last = (n - 1) * gap;
+    if (this.v.still) return this.frame(s.weak ? [] : [0.6], 0, 0, 0, s.myelin);
     const t0 = performance.now();
     this.v.tick((_, now) => {
       if (id !== this.run) return false;
       const t = performance.now() - t0;
-      const a = Math.min(1, t / push), b = (t - push) / go, c = (t - push - go) / (out || 1);
-      const glow = b < 0 ? a : Math.max(0, 1 - b * (s.weak ? 1.4 : 3));
-      this.frame(!s.weak && b >= 0 && b < 1 ? b : null, s.weak ? glow * 0.4 : glow, out && c >= 0 ? Math.min(1, c) : 0, now / 1000, s.myelin);
-      return t < push + go + out + 60;
+      const fs: number[] = [];
+      let glow = 0, release = 0;
+      for (let i = 0; i < n; i++) {
+        const mine = t - i * gap;
+        if (mine < 0) break;
+        const b = (mine - push) / go, c = (mine - push - go) / (out || 1);
+        glow = Math.max(glow, b < 0 ? mine / push : 1 - b * (s.weak ? 1.4 : 3));
+        if (!s.weak && b >= 0 && b < 1 && fs.length < MOST) fs.push(b);
+        if (out && c > 0 && c < 1) release = c;
+      }
+      this.frame(fs, Math.max(0, s.weak ? glow * 0.4 : glow), release, now / 1000, s.myelin);
+      return t < push + go + out + last + 60;
     });
   }
 

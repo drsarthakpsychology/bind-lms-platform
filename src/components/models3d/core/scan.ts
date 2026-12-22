@@ -3,7 +3,8 @@
  * so a slice is worked out exactly, line by line, and shaded like a T1 MRI.
  * Plain numbers in, plain pixels out: works on devices without 3D too.
  */
-import { REGION_COLOR, type BrainData, type RegionId } from "./brain-model";
+import { REGION_COLOR, type RegionId } from "./brain-info";
+import type { BrainData } from "./brain-model";
 
 export type ScanPlane = "axial" | "coronal" | "sagittal";
 export type Scan = { w: number; h: number; px: Uint8ClampedArray<ArrayBuffer>; counts: Map<string, number> };

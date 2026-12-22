@@ -1,19 +1,38 @@
 /**
  * The one receptor, sitting in the cell membrane (a double layer of fat
- * molecules, cut away at the front). Two real builds:
- *   coupled  seven rods through the membrane; when switched on, one rod swings
- *            out inside the cell and a messenger protein is set off
- *            (dopamine, most serotonin, opioid, histamine and similar)
- *   channel  five parts round a pore that opens and lets charged atoms
- *            through (GABA-A, NMDA, nicotinic, 5-HT3)
+ * molecules, cut away at the front). Three real builds:
+ *   coupled   seven rods through the membrane; when switched on, one rod
+ *             swings out inside the cell and a messenger protein is set off
+ *             (dopamine, most serotonin, opioid, histamine and similar)
+ *   pentamer  five parts round a pore (GABA-A, nicotinic, 5-HT3). GABA-A has
+ *             a second site, where benzodiazepines sit
+ *   tetramer  four parts round a pore (NMDA), which magnesium can plug
  */
 import * as THREE from "three";
 import { Many, curve, mat, rnd, smooth, taper } from "./shapes";
 import type { Model, Name, Vec, View, Viewer } from "./viewer";
 
 export type Ligand = "none" | "full" | "partial" | "antagonist" | "inverse";
-export type ReceptorBuild = "coupled" | "channel";
-export type ReceptorState = { ligand: Ligand; build: ReceptorBuild; /** 0 to 1, how strongly it is switched on. */ signal: number; /** What flows through a channel. */ ion?: string; ionIn?: boolean; ligandName?: string; names?: boolean; view?: "side" | "top" };
+export type ReceptorBuild = "coupled" | "pentamer" | "tetramer";
+export type SecondLook = "booster" | "blocker" | "inverse" | "barbiturate";
+export type ReceptorState = {
+  build: ReceptorBuild;
+  /** What sits in the main site, and its name on the picture. */
+  ligand: Ligand;
+  ligandName?: string;
+  /** 0 to 1, how strongly it is switched on (a channel: how much it is open). */
+  signal: number;
+  /** What sits in a site of its own beside the main one. */
+  second?: { look: SecondLook; name: string } | null;
+  /** What stops up the pore. */
+  plug?: { look: "magnesium" | "drug"; name: string } | null;
+  /** How much of the body's own messenger is around, 0 to 1. */
+  crowd?: number;
+  /** What flows through a channel. */
+  ion?: string;
+  names?: boolean;
+  view?: "side" | "top";
+};
 export const RECEPTOR_VIEWS: Record<"side" | "top", View> = {
   side: { id: "side", name: "Side", pos: [0.6, 1.0, 7.2], target: [0, -0.12, 0] },
   top: { id: "top", name: "From outside", pos: [0.3, 5.6, 3.6], target: [0, 0.2, 0] },
@@ -41,7 +60,8 @@ export class ReceptorModel implements Model<ReceptorState> {
   private swing: THREE.Group | null = null;
   private subs: THREE.Group[] = [];
   private lig = new THREE.Group();
-  private visitor: THREE.Mesh;
+  private extra = new THREE.Group();
+  private crowd: Many;
   private helper = new THREE.Group();
   private alpha: THREE.Mesh | null = null;
   private flow: Many;
@@ -80,10 +100,9 @@ export class ReceptorModel implements Model<ReceptorState> {
     heads.done();
     tails.done();
     heads.mesh.userData.pick = tails.mesh.userData.pick = "membrane";
-    this.g.add(heads.mesh, tails.mesh, this.body, this.lig, this.helper);
-    this.visitor = this.molecule("full");
-    this.visitor.visible = false;
-    this.g.add(this.visitor);
+    this.g.add(heads.mesh, tails.mesh, this.body, this.lig, this.extra, this.helper);
+    this.crowd = new Many(new THREE.SphereGeometry(0.1, 14, 10), mat(TX, { roughness: 0.3 }), 9);
+    this.g.add(this.crowd.mesh);
     this.flow = new Many(new THREE.SphereGeometry(0.055, 12, 9), mat(v.colors.brand, { emissive: v.colors.brand, emissiveIntensity: 0.3 }), 16);
     this.g.add(this.flow.mesh);
     v.pickables = [this.g];
@@ -101,6 +120,19 @@ export class ReceptorModel implements Model<ReceptorState> {
       root.add(b);
     });
     root.userData.pick = "ligand";
+    return root;
+  }
+
+  /** What sits in the second site, each with its own colour and shape. */
+  private second(look: SecondLook) {
+    const color = { booster: "#2f8f5b", blocker: "#3a3a3a", inverse: this.v.colors.danger, barbiturate: "#7a4fc0" }[look];
+    const m = mat(color, { roughness: 0.3 });
+    const root = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.17, 6, 14), m);
+    root.rotation.z = Math.PI / 2;
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10), m);
+    b.position.set(0.1, 0.06, 0.03);
+    root.add(b);
+    root.userData.pick = "second";
     return root;
   }
 
@@ -154,7 +186,8 @@ export class ReceptorModel implements Model<ReceptorState> {
       blob(0.28, -0.42, -1.32, 0, "#8ccfa6");
       blob(0.13, -0.66, -1.1, 0.12, "#bfe3cc");
     } else {
-      for (let k = 0; k < 5; k++) {
+      const count = build === "tetramer" ? 4 : 5;
+      for (let k = 0; k < count; k++) {
         const grp = new THREE.Group();
         const top = new THREE.Mesh(taper(curve([[0, 1.35, 0.36], [0, 1.0, 0.44], [0, 0.55, 0.36], [0, 0.45, 0.3]]), (t) => 0.2 + 0.05 * Math.sin(t * Math.PI), 24, low ? 10 : 18, 0.05, k), k % 2 ? this.rods : this.rodMoves);
         grp.add(top);
@@ -168,7 +201,8 @@ export class ReceptorModel implements Model<ReceptorState> {
         cap.scale.y = 0.7;
         grp.add(cap);
         grp.traverse((o) => { o.userData.pick = "receptor"; });
-        grp.rotation.y = (k / 5) * Math.PI * 2 + Math.PI;
+        // a gap between two parts faces the front, so the pore can be seen
+        grp.rotation.y = ((k + 0.5) / count) * Math.PI * 2;
         const spin = new THREE.Group();
         spin.add(grp);
         this.body.add(spin);
@@ -194,44 +228,70 @@ export class ReceptorModel implements Model<ReceptorState> {
     this.s = s;
     this.make(s.build);
     if (!was || (was.view ?? "side") !== (s.view ?? "side")) this.v.go(RECEPTOR_VIEWS[s.view ?? "side"], was ? 900 : 0);
-    const channel = s.build === "channel";
-    const seat = channel ? V(0.34, 1.06, 0.62) : V(0, 0.62, 0);
-    if (!was || was.ligand !== s.ligand || was.build !== s.build) {
-      this.lig.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose(); });
-      this.lig.clear();
-      if (s.ligand !== "none") {
-        const first = this.molecule(s.ligand);
-        this.lig.add(first);
-        if (channel) { const two = this.molecule(s.ligand); two.position.set(-0.68, 0, 0); this.lig.add(two); }
+    const channel = s.build !== "coupled";
+    const seat = channel ? V(0.36, 1.08, 0.56) : V(0, 0.62, 0);
+    // benzodiazepines sit high, between two other parts; barbiturates sit deep, inside the membrane
+    const seat2 = s.second?.look === "barbiturate" ? V(-0.52, 0.12, 0.44) : V(-0.52, 1.12, 0.5);
+    const hole = V(0, s.plug?.look === "magnesium" ? 0.34 : 0.5, 0.05);
+    const key = JSON.stringify([s.build, s.ligand, s.second, s.plug, s.crowd, s.signal]);
+    if (key !== this.key) {
+      this.key = key;
+      for (const g of [this.lig, this.extra]) {
+        g.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose(); });
+        g.clear();
       }
+      if (s.ligand !== "none") {
+        this.lig.add(this.molecule(s.ligand));
+        if (channel) { const two = this.molecule(s.ligand); two.position.set(-0.1, 0, -1.1); this.lig.add(two); }
+      }
+      const ex: { o: THREE.Object3D; to: THREE.Vector3; from: THREE.Vector3 }[] = [];
+      if (s.second) ex.push({ o: this.second(s.second.look), to: seat2, from: seat2.clone().add(V(-0.7, 0.9, 0.6)) });
+      if (s.plug) {
+        const mg = s.plug.look === "magnesium";
+        const o = new THREE.Mesh(new THREE.SphereGeometry(mg ? 0.13 : 0.15, 20, 14), mat(mg ? "#8d96a3" : "#2b2b2b", { roughness: 0.25, metalness: mg ? 0.4 : 0 }));
+        o.userData.pick = "plug";
+        ex.push({ o, to: hole, from: V(0.1, 2.1, 0.3) });
+      }
+      for (const e of ex) this.extra.add(e.o);
+      const changed = !was || was.ligand !== s.ligand || was.build !== s.build;
       const id = ++this.run;
       const from = this.on, to = s.signal, t0 = performance.now();
       const start = seat.clone().add(V(0.5, 1.25, 0.5));
-      const turnAway = s.ligand === "antagonist" || s.ligand === "inverse";
-      const near = seat.clone().add(V(0.32, 0.42, 0.1)), far = seat.clone().add(V(1.35, 0.85, 0.35));
+      const taken = s.ligand === "antagonist" || s.ligand === "inverse" || s.ligand === "partial";
+      const n = Math.round((s.crowd ?? 0) * this.crowd.n);
+      const at = V(0, 0, 0), near = seat.clone().add(V(0.3, 0.42, 0.12));
       const draw = (t: number) => {
         const f = smooth(Math.min(1, t / 900));
-        this.lig.position.lerpVectors(start, seat, f);
+        this.lig.position.lerpVectors(start, seat, changed ? f : 1);
+        for (const e of ex) e.o.position.lerpVectors(e.from, e.to, f);
         this.on = from + (to - from) * smooth(Math.min(1, Math.max(0, (t - 750) / 900)));
-        this.pose(Math.max(0, (this.on - 0.05) / 0.95));
-        // the body's own messenger finds the place taken and turns away
-        this.visitor.visible = turnAway;
-        const c = Math.min(2, Math.max(0, (t - 1400) / 2600));
-        const k = c >= 2 ? 0 : 1 - Math.abs((c % 1) * 2 - 1);
-        this.visitor.position.lerpVectors(far, near, smooth(k));
+        this.pose(s.plug ? Math.max(0.55, this.on) : Math.max(0, (this.on - 0.05) / 0.95));
+        // the body's own messenger waits outside; one at a time finds the place taken and turns away
+        for (let i = 0; i < this.crowd.n; i++) {
+          at.set(-1.5 + i * 0.38 + (rnd(i, 41) - 0.5) * 0.2, 1.35 + rnd(i, 42) * 0.5, 0.1 + rnd(i, 43) * 0.5);
+          at.x += Math.sin(t / 700 + i * 2) * 0.05;
+          at.y += Math.cos(t / 620 + i) * 0.05;
+          if (taken && i === 6 && t < 8800) {
+            const k = 1 - Math.abs(((Math.max(0, t - 1200) / 2600) % 1) * 2 - 1);
+            at.lerp(near, smooth(k));
+          }
+          this.crowd.set(i, at, i < n ? 1 : 0);
+        }
+        this.crowd.done();
         this.stream(t, s);
       };
-      this.pose(from);
-      if (this.v.still || !was) { draw(99999); this.v.invalidate(); if (this.v.still) { this.labels(s, seat); return; } }
-      this.v.tick(() => {
-        if (id !== this.run) return false;
-        const t = performance.now() - t0;
-        draw(was ? t : 99999 + t);
-        return t < 9000;
-      });
+      if (this.v.still || !was) { draw(99999); this.v.invalidate(); }
+      if (!this.v.still)
+        this.v.tick(() => {
+          if (id !== this.run) return false;
+          const t = performance.now() - t0;
+          draw(was ? t : 99999 + t);
+          return t < 9000;
+        });
     }
-    this.labels(s, seat);
+    this.labels(s, seat, seat2, hole);
   }
+  private key = "";
 
   /** The message inside the cell: more of it, and faster, the more the receptor is on. */
   private stream(t: number, s: ReceptorState) {
@@ -239,8 +299,8 @@ export class ReceptorModel implements Model<ReceptorState> {
     const p = V(0, 0, 0);
     for (let i = 0; i < this.flow.n; i++) {
       const f = (t / (2600 - 900 * this.on) + rnd(i, 31)) % 1;
-      if (s.build === "channel") {
-        const y = s.ionIn === false ? -1.6 + 3.3 * f : 1.75 - 3.4 * f;
+      if (s.build !== "coupled") {
+        const y = 1.75 - 3.4 * f;
         const spread = Math.min(1, Math.max(0, (Math.abs(y - 0.1) - 0.7) / 0.9));
         p.set((rnd(i, 32) - 0.5) * (0.1 + 1.1 * spread), y, (rnd(i, 33) - 0.5) * (0.1 + 0.9 * spread));
       } else {
@@ -252,15 +312,17 @@ export class ReceptorModel implements Model<ReceptorState> {
     this.flow.done();
   }
 
-  private labels(s: ReceptorState, seat: THREE.Vector3) {
+  private labels(s: ReceptorState, seat: THREE.Vector3, seat2: THREE.Vector3, hole: THREE.Vector3) {
     if (s.names === false) return this.v.setNames([]);
     const names: Name[] = [
       { text: "outside the cell", at: V(-1.75, 0.66, 0.1), side: "left" },
       { text: "cell membrane", at: V(-1.5, 0.05, 0.36), side: "left" },
-      { text: "receptor", at: s.build === "channel" ? V(-0.55, 1.25, 0.2) : V(-0.5, 0.3, 0.2), side: "left" },
+      { text: "receptor", at: s.build !== "coupled" ? V(-0.6, 0.9, 0.1) : V(-0.5, 0.3, 0.2), side: "left" },
     ];
     if (s.ligand !== "none") names.push({ text: s.ligandName ?? s.ligand, at: seat.clone(), side: "right", hot: s.ligand === "antagonist" || s.ligand === "inverse" });
-    if (s.build === "channel") names.push({ text: `${s.ion ?? "ions"} through the pore`, at: V(0.05, -0.85, 0.1), side: "right" });
+    if (s.second) names.push({ text: s.second.name, at: seat2.clone(), side: "left", hot: s.second.look === "inverse" });
+    if (s.plug) names.push({ text: s.plug.name, at: hole.clone(), side: "right", hot: s.plug.look === "drug" });
+    if (s.build !== "coupled") names.push({ text: s.signal > 0.05 ? `${s.ion ?? "ions"} flowing in` : "pore shut", at: V(0.05, -0.95, 0.1), side: "right" });
     else names.push({ text: "helper (G protein)", at: V(-0.42, -1.32, 0.2), side: "left" }, { text: "signal", at: V(0.95, -1.62, 0.3), side: "right" });
     this.v.setNames(names);
   }

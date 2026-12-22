@@ -1,3 +1,4 @@
+import { REGION_COLOR as COLORS } from "@/components/models3d/core/brain-info";
 import { sampleCurve, type Leg, type V3 } from "./kit";
 
 /**
@@ -39,10 +40,9 @@ export function regionAt(a: number, y: number, w: number, left: boolean): Region
   return "parietal";
 }
 
-export const REGION_COLOR: Record<RegionId, string> = {
-  frontal: "#f4b6a6", motor: "#f2d27a", parietal: "#a9d3a0", occipital: "#a7c4ec", temporal: "#cdb4e8", broca: "#ee8f7c", wernicke: "#9a85d6",
-  cerebellum: "#e8c39a", brainstem: "#c9b8a6", thalamus: "#7fc7c0", hypothalamus: "#f0a35e", amygdala: "#e2687a", hippocampus: "#6fa3d9", "basal-ganglia": "#9cc46b", "corpus-callosum": "#efe6d2",
-};
+
+/** The same colour key as the 3D brain. */
+export const REGION_COLOR: Record<RegionId, string> = COLORS;
 
 /* ---------------------------------------------------------- the deep parts */
 
@@ -251,18 +251,12 @@ export const REGIONS: RegionInfo[] = [
 ];
 export const REGION = Object.fromEntries(REGIONS.map((r) => [r.id, r])) as Record<RegionId, RegionInfo>;
 
-/** Peel layers: 0 the whole brain, 1 the left hemisphere lifted away, 2 both hemispheres see-through. */
-export const LAYERS = [
-  { name: "Outer brain", say: "The outer layer, the cerebral cortex, folded into ridges and grooves so a large sheet fits in the skull. You are looking at the left side: the front of the brain points left." },
-  { name: "Peel the left side", say: "The left hemisphere is lifted away. Now you can see the deep parts in the middle: thalamus, hypothalamus, basal ganglia, the hippocampus and amygdala, and the corpus callosum bridging the two halves." },
-  { name: "See-through", say: "Both hemispheres are see-through. The deep structures, brainstem and cerebellum are all visible at once. Turn the brain to see how they sit inside." },
-];
-
-/** Fixed camera stops, so a student who has spun the brain can always find a textbook view again. */
-export type GuideView = "free" | "lateral" | "medial" | "inferior" | "coronal";
-export const GUIDE: { id: Exclude<GuideView, "free">; name: string; layer: number; say: string }[] = [
-  { id: "lateral", name: "Side view", layer: 0, say: "Side view (lateral): the outside of the left hemisphere. The front (anterior) is to the left, the back (posterior) to the right. The lateral sulcus separates the temporal lobe below from the frontal and parietal lobes above; the central sulcus separates frontal from parietal." },
-  { id: "medial", name: "Middle view", layer: 1, say: "Middle view (medial): the left hemisphere is lifted away, so you look at the inner face of the right hemisphere, as if the brain had been cut down the middle. You see the corpus callosum arching over the thalamus, with the hippocampus curling below and the brainstem running down." },
-  { id: "inferior", name: "From below", layer: 0, say: "From below (inferior): the underside of the brain. The temporal lobes hang down on each side, the frontal lobes lie over the eyes at the front, and the brainstem and cerebellum sit at the back. This is the view a surgeon sees when lifting the brain." },
+/** The views, in the order a student takes the brain apart. `layer`: 0 whole, 1 left half away, 2 see-through. */
+export type GuideView = "lateral" | "medial" | "inside" | "coronal" | "inferior";
+export const GUIDE: { id: GuideView; name: string; layer: number; say: string }[] = [
+  { id: "lateral", name: "Side", layer: 0, say: "The outer layer, the cerebral cortex, is folded so that a large sheet fits in the skull. Side view (lateral): the outside of the left hemisphere. The front (anterior) is to the left, the back (posterior) to the right. The lateral sulcus separates the temporal lobe below from the frontal and parietal lobes above; the central sulcus separates frontal from parietal." },
+  { id: "medial", name: "Cut in half", layer: 1, say: "Middle view (medial): the left half is taken away, so you look at the inner face of the right hemisphere, as if the brain had been cut down the middle. You see the corpus callosum arching over the thalamus, with the hippocampus curling below and the brainstem running down." },
+  { id: "inside", name: "See inside", layer: 2, say: "The outside is clear, so the deep parts, brainstem and cerebellum show at once. Turn the brain to see how they sit." },
   { id: "coronal", name: "Front cut", layer: 0, say: "Front cut (coronal): the front of the brain is cut away from ear to ear, as on a coronal scan. Inside the cut you see the deep parts at this level: the basal ganglia beside the fluid-filled ventricles, the thalamus in the middle, and the temporal lobes with the hippocampus below." },
+  { id: "inferior", name: "Below", layer: 0, say: "From below (inferior): the underside of the brain. The temporal lobes hang down on each side, the frontal lobes lie over the eyes at the front, and the brainstem and cerebellum sit at the back. This is the view a surgeon sees when lifting the brain." },
 ];

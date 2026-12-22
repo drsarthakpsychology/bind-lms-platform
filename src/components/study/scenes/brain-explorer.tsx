@@ -7,9 +7,12 @@ import { cn } from "@/lib/utils";
 import { trackLearn } from "@/lib/learn/track";
 import { sfx } from "./sfx";
 import { SliceCanvas } from "./slice-canvas";
+import { ModelView, ViewRow } from "@/components/models3d/model-view";
+import type { BrainLook, BrainViewId } from "@/components/models3d/core/brain-model";
+import { PATHS_3D } from "./brain-paths";
 import { C, E, L, Label, P, Pg, Sheet } from "@/components/sketch/ink";
-import { JourneySteps, ModeTabs, Scene3DSlot, SceneCard, ViewSwitch, along, btn, chip, flatD, statusCls, useInView, useJourney, useLegProgress, useSceneView, useThemeColors, type Journey, type V3 } from "./kit";
-import { ALWAYS, BLOBS, BPATHS_FLAT, CEREBELLUM, CORTEX, DEEP, EAR, EYES, GUIDE, HEMI, LAYERS, NIGRA, PITUITARY, PONS, REGION, REGIONS, REGION_COLOR, TUBES, type GuideView, type RegionId } from "./brain-explorer-data";
+import { JourneySteps, ModeTabs, SceneCard, ViewSwitch, along, btn, chip, flatD, statusCls, useJourney, useLegProgress, useSceneView, type Journey, type V3 } from "./kit";
+import { ALWAYS, BLOBS, BPATHS_FLAT, CEREBELLUM, CORTEX, DEEP, EAR, EYES, GUIDE, HEMI, NIGRA, PITUITARY, PONS, REGION, REGIONS, REGION_COLOR, TUBES, type GuideView, type RegionId } from "./brain-explorer-data";
 
 /**
  * A brain to take apart: spin it, peel the left hemisphere away to reach the
@@ -18,10 +21,7 @@ import { ALWAYS, BLOBS, BPATHS_FLAT, CEREBELLUM, CORTEX, DEEP, EAR, EYES, GUIDE,
  * A challenge round asks the student to find the damage from a symptom.
  */
 
-export type BrainViewProps = { view: GuideView; layer: number; sel: RegionId | null; damage: boolean; journey: Journey; onPick: (r: RegionId) => void; inView: boolean; colors: ReturnType<typeof useThemeColors>; onReady?: () => void };
-
-/** Loaded only when the device can draw 3D: three.js lives in this lazy chunk. */
-const View3D = React.lazy(() => import("./brain-explorer-3d"));
+const VIEW_3D: Record<GuideView, BrainViewId> = { lateral: "side", medial: "middle", inside: "inside", coronal: "cut", inferior: "below" };
 
 /** "the frontal lobe", but "Broca's area". */
 const called = (r: RegionId) => (REGION[r].name.includes("'s") ? REGION[r].name : `the ${REGION[r].name.charAt(0).toLowerCase()}${REGION[r].name.slice(1)}`);
@@ -30,12 +30,9 @@ const CHALLENGE: RegionId[] = ["broca", "hippocampus", "amygdala", "occipital", 
 
 export function BrainExplorer({ d }: { d: BrainExplorerData }) {
   const v = useSceneView();
-  const box = React.useRef<HTMLDivElement>(null);
-  const inView = useInView(box);
-  const colors = useThemeColors(box);
   const [mode, setMode] = React.useState<"explore" | "challenge">("explore");
-  const [layer, setLayer] = React.useState(0);
-  const [view, setView] = React.useState<GuideView>("free");
+  const [view, setView] = React.useState<GuideView>("lateral");
+  const layer = GUIDE.find((g) => g.id === view)!.layer;
   const [sel, setSel] = React.useState<RegionId | null>(null);
   const [damage, setDamage] = React.useState(false);
   const [seen, setSeen] = React.useState<RegionId[]>([]);
@@ -44,19 +41,17 @@ export function BrainExplorer({ d }: { d: BrainExplorerData }) {
   const [score, setScore] = React.useState(0);
   const [feedback, setFeedback] = React.useState<{ ok: boolean; text: string } | null>(null);
   const journey = useJourney();
-  const focus = d.focus?.length && mode === "explore" ? REGIONS.filter((r) => (d.focus as string[]).includes(r.id)) : REGIONS;
+  const focus = React.useMemo(() => (d.focus?.length && mode === "explore" ? REGIONS.filter((r) => (d.focus as string[]).includes(r.id)) : REGIONS), [d.focus, mode]);
 
   const play = (r: RegionId, hurt: boolean) => journey.start(`${r}-${hurt ? "hurt" : "ok"}`, hurt ? REGION[r].hurtAct : REGION[r].act);
+  /** Turns to a view in which the part can be seen. */
+  const reveal = (r: RegionId) => {
+    if (CORTEX.includes(r) && layer !== 0) setView("lateral");
+    if (DEEP.includes(r) && layer === 0 && view !== "coronal") setView(r === "corpus-callosum" ? "medial" : "inside");
+  };
   const show = (r: RegionId, hurt = damage) => {
     setSel(r);
-    if (CORTEX.includes(r) && layer !== 0) {
-      setLayer(0);
-      setView("free");
-    }
-    if (DEEP.includes(r) && layer === 0 && view !== "coronal") {
-      setView("free");
-      setLayer(1);
-    }
+    reveal(r);
     play(r, hurt);
     const nextSeen = seen.includes(r) ? seen : [...seen, r];
     setSeen(nextSeen);
@@ -78,8 +73,7 @@ export function BrainExplorer({ d }: { d: BrainExplorerData }) {
       sfx("good");
       setSel(r);
       setDamage(true);
-      if (CORTEX.includes(r)) setLayer(0);
-      else if (DEEP.includes(r)) setLayer(Math.max(1, layer));
+      reveal(r);
       play(r, true);
       setRound(round + 1);
       setTries(0);
@@ -90,18 +84,13 @@ export function BrainExplorer({ d }: { d: BrainExplorerData }) {
       setFeedback({ ok: false, text: `Not quite. You picked ${called(r)}: ${REGION[r].does} Read the clue again.` });
     }
   };
-  const goView = (g: Exclude<GuideView, "free">) => {
+  const goView = (g: GuideView) => {
     setView(g);
-    setLayer(GUIDE.find((x) => x.id === g)!.layer);
-    trackLearn({ type: "widget", kind: "brainexplorer", item: `view-${g}` });
-  };
-  const peel = (k: number) => {
-    setLayer(k);
-    setView("free");
-    if (sel && CORTEX.includes(sel) && k > 0) {
+    if (sel && CORTEX.includes(sel) && GUIDE.find((x) => x.id === g)!.layer > 0) {
       setSel(null);
       journey.clear();
     }
+    trackLearn({ type: "widget", kind: "brainexplorer", item: `view-${g}` });
   };
   const toggleDamage = () => {
     const nd = !damage;
@@ -122,16 +111,30 @@ export function BrainExplorer({ d }: { d: BrainExplorerData }) {
   const r = sel ? REGION[sel] : null;
   const bubble = r?.bubble && (journey.done || journey.cur?.path === "bro-mouth") ? (damage ? r.bubble.hurt : r.bubble.ok) : null;
 
+  const { legs, leg, run, cur, done } = journey;
+  const look = React.useMemo<BrainLook>(() => {
+    const tone = (t: string) => (t === "motor" ? "#c4271b" : "#1d44d8");
+    const path = (k: string) => PATHS_3D[k] ?? [];
+    return {
+      focus: focus.map((x) => x.id),
+      pick: sel,
+      view: VIEW_3D[view],
+      ownColor: true,
+      hurt: damage,
+      // in the challenge the name would give the answer away
+      name: sel && mode === "explore" ? REGION[sel].short : undefined,
+      eyes: legs.some((l) => l.path.startsWith("eye")),
+      trip: cur ? { key: `${run}-${leg}`, pts: path(cur.path), ms: cur.ms, color: tone(cur.tone) } : null,
+      trail: legs.slice(0, done ? legs.length : Math.max(0, leg)).map((l) => ({ pts: path(l.path), color: tone(l.tone) })),
+    };
+  }, [focus, sel, view, damage, mode, legs, leg, run, cur, done]);
+  const flat = <GuidedFlat view={view} layer={layer} sel={sel} damage={damage} journey={journey} onPick={pick} reduce={v.reduce} />;
+
   return (
     <SceneCard title={d.title ?? "Inside the brain"} caption={d.caption} tools={<ViewSwitch v={v} />} sound>
       <ModeTabs name="Mode" value={mode} onChange={(m) => { setMode(m); setFeedback(null); journey.clear(); if (m === "challenge") { setDamage(true); setSel(null); } }} modes={[{ id: "explore", label: "Explore" }, { id: "challenge", label: "Where is the damage?" }]} />
-      <div ref={box} className="relative mt-3 h-[20rem] overflow-hidden rounded-xl border-2 border-foreground bg-background sm:h-[26rem]">
-        {v.use3D ? (
-          <Scene3DSlot
-            flat={<GuidedFlat view={view} layer={layer} sel={sel} damage={damage} journey={journey} onPick={pick} reduce={v.reduce} />}
-            render={(onReady) => <View3D view={view} layer={layer} sel={sel} damage={damage} journey={journey} onPick={pick} inView={inView} colors={colors} onReady={onReady} />}
-          />
-        ) : <GuidedFlat view={view} layer={layer} sel={sel} damage={damage} journey={journey} onPick={pick} reduce={v.reduce} />}
+      <div className="relative mt-3 h-[20rem] overflow-hidden rounded-xl border-2 border-foreground bg-card sm:h-[26rem]">
+        <ModelView kind="brain" fill state={look} off={v.flat} flat={flat} onPick={(id) => { if (id && id in REGION) pick(id as RegionId); }} label={`The brain in 3D. ${sel ? `${REGION[sel].name} picked.` : ""}`} />
         {bubble ? (
           <p className="vibha-pop absolute right-2 top-2 max-w-[70%] rounded-xl border-2 border-foreground bg-card px-3 py-2 text-sm font-semibold shadow-[var(--shadow-hard-sm)]" aria-hidden>
             “{bubble}”
@@ -139,16 +142,7 @@ export function BrainExplorer({ d }: { d: BrainExplorerData }) {
         ) : null}
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4" role="group" aria-label="Views">
-        {GUIDE.map((g) => (
-          <button key={g.id} type="button" aria-pressed={view === g.id} className={chip(view === g.id, "px-2 text-center text-xs sm:text-sm")} onClick={() => goView(g.id)}>{g.name}</button>
-        ))}
-      </div>
-      <div className="mt-1.5 grid grid-cols-3 gap-1.5" role="group" aria-label="Peel the layers">
-        {LAYERS.map((l, k) => (
-          <button key={l.name} type="button" aria-pressed={layer === k} className={chip(layer === k, "px-2 text-center text-xs sm:text-sm")} onClick={() => peel(k)}>{l.name}</button>
-        ))}
-      </div>
+      <ViewRow views={GUIDE} value={view} onChange={goView} />
 
       {mode === "challenge" ? (
         <div className="mt-3 rounded-xl border-2 border-foreground bg-[var(--status-pending-bg)] p-3">
@@ -188,7 +182,6 @@ export function BrainExplorer({ d }: { d: BrainExplorerData }) {
       </div>
 
       <div className={statusCls} role="status" aria-live="polite">
-        {view !== "free" ? <p className="mb-2">{GUIDE.find((g) => g.id === view)!.say}</p> : null}
         {feedback ? <p className={cn("mb-2 font-semibold", feedback.ok ? "" : "text-[var(--status-alert-fg)]")}>{feedback.ok ? "Right. " : ""}{feedback.text}</p> : null}
         {r ? (
           <>
@@ -203,7 +196,7 @@ export function BrainExplorer({ d }: { d: BrainExplorerData }) {
             ) : null}
           </>
         ) : (
-          view === "free" ? <>{LAYERS[layer].say}</> : null
+          GUIDE.find((g) => g.id === view)!.say
         )}
       </div>
     </SceneCard>

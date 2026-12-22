@@ -15,9 +15,11 @@ const SLICER_CHALLENGE: ChallengeQ[] = [
   { q: "Which ECT placement causes the fewest memory side effects?", options: ["Bitemporal", "Right unilateral", "All three are the same"], answer: 1, why: "Right unilateral ECT spares the language-dominant left side and causes fewer memory problems, but it needs a dose about six times the seizure threshold to work as well." },
   { q: "Does rTMS need an anaesthetic?", options: ["Yes, the same as ECT", "No: the patient stays awake, and memory is not affected", "Only for the first session"], answer: 1, why: "rTMS uses a magnetic field and does not aim for a seizure, so there is no anaesthetic. Scalp discomfort and headache are common; seizures are rare." },
 ];
-import { ModeTabs, Scene3DSlot, SceneCard, ViewSwitch, btn, chip, statusCls, useInView, useSceneView, useThemeColors, type V3 } from "./kit";
+import { ModeTabs, SceneCard, ViewSwitch, btn, chip, statusCls, useSceneView, type V3 } from "./kit";
 import { PLANE_NAME, RANGE, partsSeen, type Plane } from "./brain-slice";
-import { SliceCanvas, getSlice } from "./slice-canvas";
+import { SliceCanvas, getSlice, useScanner } from "./slice-canvas";
+import { ModelView } from "@/components/models3d/model-view";
+import type { BrainLook, RegionId } from "@/components/models3d/core/brain-model";
 
 /**
  * A brain-scan slicer. Scroll axial, coronal and sagittal slices through the
@@ -84,16 +86,35 @@ export const TMS_TEXT = {
 
 const RANGE_PCT = (plane: Plane, u: number) => Math.round(((u - RANGE[plane].min) / (RANGE[plane].max - RANGE[plane].min)) * 100);
 
-const View3D = React.lazy(() => import("./brain-slicer-3d"));
-export type SlicerViewProps = { mode: SlicerMode; plane: Plane; u: number; placement: Placement; firing: number; inView: boolean; colors: ReturnType<typeof useThemeColors>; onReady?: () => void };
+/* ---- positions on the real 3D brain (front = -x, up = +y, left = +z) */
+const HEAD_3D = { c: [0, -0.02, 0] as V3, r: [1.92, 1.5, 1.52] as V3 };
+const PADS_3D: Record<Placement, V3[]> = {
+  // the temple spot: just above the middle of the line from the ear to the corner of the eye
+  bt: [[-0.62, -0.2, 1.4], [-0.62, -0.2, -1.4]],
+  bf: [[-1.45, 0.42, 0.72], [-1.45, 0.42, -0.72]],
+  rul: [[-0.62, -0.2, -1.4], [0.05, 1.4, -0.32]],
+};
+const CURRENT_3D: Record<Placement, V3[]> = {
+  bt: [[-0.62, -0.2, 1.42], [-0.5, -0.12, 0.7], [-0.45, -0.1, 0], [-0.5, -0.12, -0.7], [-0.62, -0.2, -1.42]],
+  bf: [[-1.42, 0.42, 0.72], [-1.12, 0.36, 0.36], [-1.05, 0.34, 0], [-1.12, 0.36, -0.36], [-1.42, 0.42, -0.72]],
+  rul: [[-0.62, -0.2, -1.42], [-0.42, 0.12, -0.92], [-0.2, 0.62, -0.62], [0.05, 1.42, -0.32]],
+};
+
+/** Where the student may rest the coil, and what a pulse there does. */
+type Spot = "prefrontal" | "motor" | "broca" | "parietal" | "occipital";
+const SPOTS: Record<Spot, { name: string; at: V3; text: string }> = {
+  prefrontal: { name: "Left front (DLPFC)", at: [-0.92, 0.68, 0.78], text: "This is the usual target for depression. The person feels tapping on the scalp; the effect builds over weeks." },
+  motor: { name: "Motor strip", at: [0.12, 0.88, 0.74], text: "One pulse here makes the opposite thumb twitch. That twitch is used to set the right strength for each person (the motor threshold)." },
+  broca: { name: "Speech (Broca)", at: [-0.62, 0.22, 1.02], text: "Fast pulses here can stop speech for a moment. This is used to map language before brain surgery." },
+  parietal: { name: "Parietal", at: [0.82, 0.72, 0.66], text: "Used in research on attention and touch. It is not a standard treatment." },
+  occipital: { name: "Back (vision)", at: [1.55, 0.02, 0.42], text: "A pulse here can make the person see a brief flash of light (a phosphene)." },
+};
+const SPOT_IDS = Object.keys(SPOTS) as Spot[];
 
 const START: Record<Plane, number> = { axial: 0.15, coronal: 0.9, sagittal: 0.35 };
 
 export function BrainSlicer({ d }: { d: BrainSlicerData }) {
   const v = useSceneView();
-  const box = React.useRef<HTMLDivElement>(null);
-  const inView = useInView(box);
-  const colors = useThemeColors(box);
   const [mode, setMode] = React.useState<SlicerMode>(d.start ?? "slice");
   const [plane, setPlane] = React.useState<Plane>("coronal");
   const [pos, setPos] = React.useState<Record<Plane, number>>(START);
@@ -101,9 +122,11 @@ export function BrainSlicer({ d }: { d: BrainSlicerData }) {
   const [placement, setPlacement] = React.useState<Placement>("bt");
   const [seenPl, setSeenPl] = React.useState<Placement[]>(["bt"]);
   const [firing, setFiring] = React.useState(0);
+  const [spot, setSpot] = React.useState<Spot>("prefrontal");
+  const cut = useScanner();
   const [planesSeen, setPlanesSeen] = React.useState<Plane[]>(["coronal"]);
   const u = pos[plane];
-  const sl = getSlice(plane, u, tint);
+  const sl = React.useMemo(() => (cut && cut !== "none" ? cut(plane, u, tint) : getSlice(plane, u, tint)), [cut, plane, u, tint]);
   const parts = partsSeen(sl);
   const moveTo = (x: number) => {
     setPos({ ...pos, [plane]: x });
@@ -129,17 +152,21 @@ export function BrainSlicer({ d }: { d: BrainSlicerData }) {
   const pl = PLACEMENTS.find((x) => x.id === placement)!;
   const flat = <SlicerFlat mode={mode} plane={plane} u={u} placement={placement} firing={firing} />;
 
+  const look = React.useMemo<BrainLook>(() => {
+    if (mode === "slice") return { focus: tint ? ["frontal", "motor", "parietal", "occipital", "temporal", "broca", "wernicke", "cerebellum", "brainstem", "thalamus", "hypothalamus", "amygdala", "hippocampus", "basal-ganglia", "corpus-callosum"] : [], pick: null, view: "corner", cut: { plane, at: u } };
+    if (mode === "tms") return { focus: SPOT_IDS as RegionId[], pick: spot, view: "head", ownColor: true, name: SPOTS[spot].name, head: { ...HEAD_3D, coil: SPOTS[spot].at, pulse: firing } };
+    return { focus: ["hippocampus"], pick: null, view: "head", clear: true, head: { ...HEAD_3D, pads: PADS_3D[placement] }, tracts: [{ id: "current", pts: CURRENT_3D[placement], color: "#c4271b", on: true, flow: 1, name: "main current path" }] };
+  }, [mode, plane, u, tint, spot, firing, placement]);
+
   return (
     <SceneCard title={d.title ?? "Slice the brain, then stimulate it"} caption={d.caption} tools={<ViewSwitch v={v} />} sound>
       <ModeTabs<SlicerMode> name="Mode" value={mode} onChange={setMode} modes={[{ id: "slice", label: "Scan slices" }, { id: "tms", label: "rTMS coil" }, { id: "ect", label: "ECT electrodes" }]} />
       <div className={cn("mt-3 grid gap-3", mode === "slice" && "sm:grid-cols-2")}>
-        <div ref={box} className="relative h-[15rem] overflow-hidden rounded-xl border-2 border-foreground bg-background sm:h-[19rem]">
-          {v.use3D ? (
-            <Scene3DSlot flat={flat} render={(onReady) => <View3D mode={mode} plane={plane} u={u} placement={placement} firing={firing} inView={inView} colors={colors} onReady={onReady} />} />
-          ) : flat}
+        <div className="relative h-[17rem] overflow-hidden rounded-xl border-2 border-foreground bg-card sm:h-[21rem]">
+          <ModelView kind="brain" fill state={look} off={v.flat} flat={flat} onPick={(id) => { if (mode === "tms" && id && id in SPOTS) setSpot(id as Spot); }} label={mode === "slice" ? `The brain cut open at a ${PLANE_NAME[plane]} slice.` : mode === "tms" ? `A clear head with the coil over: ${SPOTS[spot].name}.` : `A clear head with ${PLACEMENTS.find((x) => x.id === placement)!.name.toLowerCase()} electrodes.`} />
         </div>
         {mode === "slice" ? (
-          <div className="flex h-[15rem] items-center justify-center rounded-xl border-2 border-foreground bg-black p-1.5 sm:h-[19rem]">
+          <div className="flex h-[17rem] items-center justify-center rounded-xl border-2 border-foreground bg-black p-1.5 sm:h-[21rem]">
             <SliceCanvas plane={plane} u={u} tint={tint} />
           </div>
         ) : null}
@@ -161,7 +188,12 @@ export function BrainSlicer({ d }: { d: BrainSlicerData }) {
       ) : null}
       {mode === "tms" ? (
         <div className="mt-3">
-          <button type="button" className={cn(btn, "min-h-12 bg-primary px-5 text-primary-foreground hover:-translate-y-0.5")} onClick={fire}><Zap className="size-4" aria-hidden /> Fire a train of pulses</button>
+          <p className="text-sm font-semibold">Where do you rest the coil?</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Place of the coil">
+            {SPOT_IDS.map((k) => <button key={k} type="button" aria-pressed={spot === k} className={chip(spot === k)} onClick={() => setSpot(k)}>{SPOTS[k].name}</button>)}
+          </div>
+          <button type="button" className={cn(btn, "mt-2 min-h-12 w-full bg-primary px-5 text-primary-foreground sm:w-auto")} onClick={fire}><Zap className="size-4" aria-hidden /> Fire a train of pulses</button>
+          <p className="mt-2 text-[0.95rem] leading-relaxed" role="note"><span className="font-semibold">{SPOTS[spot].name}: </span>{SPOTS[spot].text}</p>
         </div>
       ) : null}
       {mode === "ect" ? (

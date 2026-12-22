@@ -18,6 +18,10 @@ export type SynapseState = {
   /** A steady picture instead of a step: how full the gap is (0 to 1) and how many receptors are on the next cell. */
   steady?: { gap: number; receptors: number };
   tx?: string;
+  /** This messenger is broken down by MAO inside the ending. */
+  mao?: boolean;
+  /** A second messenger with its own pump (an SNRI blocks both). */
+  tx2?: string;
   names?: boolean;
   view?: "whole" | "gap";
 };
@@ -26,13 +30,13 @@ export const SYNAPSE_VIEWS: Record<"whole" | "gap", View> = {
   gap: { id: "gap", name: "Close to the gap", pos: [0.7, 1.0, 5.2], target: [0.05, 0.1, 0.1] },
 };
 
-const TX = "#f39a2b", PRE = "#a9bbf0", POST = "#f3c9ad", CUT = 2.5;
+const TX = "#f39a2b", TX2 = "#1f9e94", PRE = "#a9bbf0", POST = "#f3c9ad", CUT = 2.5;
 const FLOOR = 0.3, TOP = -0.24, NV = 9, PER = 4, NM = NV * PER, NR = 7;
 const DOCKED = 4;
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const HOME = Array.from({ length: NV }, (_, k) => (k < DOCKED ? V(-0.72 + k * 0.48, 0.66 + 0.05 * (k % 2), 0.05 + 0.22 * (k % 2)) : V([-0.62, -0.12, 0.42, -0.36, 0.2][k - DOCKED], [1.08, 1.14, 1.1, 1.52, 1.56][k - DOCKED], [0, 0.2, 0.02, 0.1, -0.05][k - DOCKED])));
 const RECEPT = Array.from({ length: NR }, (_, k) => V(-0.93 + k * 0.31, TOP + 0.09, k % 2 ? -0.02 : 0.34));
-const PUMP = V(1.16, 0.62, 0.5), CHANNEL = [V(-1.12, 0.5, 0.36), V(0.96, 0.36, 0.05)];
+const PUMP = V(1.16, 0.62, 0.5), PUMP2 = V(-1.16, 0.74, 0.5), CHANNEL = [V(-1.12, 0.5, 0.36), V(0.96, 0.36, 0.05)];
 const MITO = V(0.78, 1.5, -0.1);
 
 /** A membrane bag seen cut open at the front, with a visible cut edge. */
@@ -64,6 +68,8 @@ export class SynapseModel implements Model<SynapseState> {
   private chan: THREE.MeshStandardMaterial;
   private pump: THREE.Mesh;
   private pumpStop: THREE.Mesh;
+  private pump2: THREE.Mesh;
+  private pumpStop2: THREE.Mesh;
   private maoStop: THREE.Mesh;
   private snips: THREE.Mesh;
   private amph: Many;
@@ -136,6 +142,11 @@ export class SynapseModel implements Model<SynapseState> {
     this.pump.rotation.z = 0.9;
     this.pumpStop = add(new THREE.BoxGeometry(0.17, 0.17, 0.17), mat(v.colors.danger), "pump");
     this.pumpStop.position.copy(PUMP).add(V(0.16, -0.13, 0.04));
+    this.pump2 = add(new THREE.CapsuleGeometry(0.1, 0.16, 6, 16), mat(TX2, { roughness: 0.35 }), "pump");
+    this.pump2.position.copy(PUMP2);
+    this.pump2.rotation.z = -0.9;
+    this.pumpStop2 = add(new THREE.BoxGeometry(0.17, 0.17, 0.17), mat(v.colors.danger), "pump");
+    this.pumpStop2.position.copy(PUMP2).add(V(-0.16, -0.13, 0.04));
     const mito = add(new THREE.CapsuleGeometry(0.17, 0.36, 8, 20), mat("#e58d78", { roughness: 0.45 }), "mao");
     mito.position.copy(MITO);
     mito.rotation.z = 1.15;
@@ -160,7 +171,8 @@ export class SynapseModel implements Model<SynapseState> {
       m.position.copy(p);
       this.ves.push(m);
     }
-    this.mol = new Many(new THREE.IcosahedronGeometry(0.052, low ? 1 : 2), mat(TX, { roughness: 0.3, emissive: TX, emissiveIntensity: 0.18 }), NM);
+    this.mol = new Many(new THREE.IcosahedronGeometry(0.052, low ? 1 : 2), mat("#ffffff", { roughness: 0.3 }), NM);
+    for (let i = 0; i < NM; i++) this.mol.color(i, new THREE.Color(TX));
     this.mol.mesh.userData.pick = "messenger";
     this.g.add(this.mol.mesh);
     this.mols = Array.from({ length: NM }, (_, i) => {
@@ -276,6 +288,9 @@ export class SynapseModel implements Model<SynapseState> {
     const got = s.steady ? Math.min(1, s.steady.gap * 1.6) : s.drug === "antag" || s.drug === "botox" ? 0 : s.drug === "amph" ? (order >= 4 ? 1 : 0) : s.step === "bind" ? 1 : s.drug === "ssri" && order >= 4 ? 1 : 0;
     const blocked = s.drug === "ssri";
     this.pumpStop.visible = blocked;
+    this.pump2.visible = !!s.tx2;
+    this.pumpStop2.visible = !!s.tx2 && blocked;
+    if (!was || was.tx2 !== s.tx2) for (let i = 0; i < NM; i++) this.mol.color(i, new THREE.Color(s.tx2 && Math.floor(i / 2) % 2 ? TX2 : TX));
     this.maoStop.visible = s.drug === "maoi";
     this.snips.visible = s.drug === "botox" && (order >= 2 || !!s.steady);
     this.amph.mesh.visible = s.drug === "amph";
@@ -351,19 +366,21 @@ export class SynapseModel implements Model<SynapseState> {
   private labels(s: SynapseState) {
     if (s.names === false) return this.v.setNames([]);
     const tx = s.tx ?? "messenger";
+    const blocked = s.drug === "ssri";
     const free = !!s.steady || (["release", "bind"].includes(s.step) && s.drug !== "botox");
     const names: Name[] = [
       { text: "nerve ending", at: V(-0.95, 1.86, -0.3), side: "left" },
       { text: "vesicle", at: HOME[DOCKED].clone(), side: "left" },
-      { text: "calcium channel", at: CHANNEL[0].clone(), side: "left" },
-      { text: free ? `${tx} in the gap` : "gap", at: V(-0.98, 0.04, 0.3), side: "left" },
+      ...(s.tx2 ? [{ text: `${s.tx2} pump${blocked ? " blocked" : ""}`, at: PUMP2.clone(), side: "left" as const, hot: blocked }] : [{ text: "calcium channel", at: CHANNEL[0].clone(), side: "left" as const }]),
+      { text: free ? (s.tx2 ? "both in the gap" : `${tx} in the gap`) : "gap", at: V(-0.98, 0.04, 0.3), side: "left" },
       { text: "next cell", at: V(-1.2, TOP - 0.42, 0.2), side: "left" },
       { text: s.drug === "maoi" ? "MAO blocked" : "MAO enzyme", at: MITO.clone(), side: "right", hot: s.drug === "maoi" },
-      { text: s.drug === "ssri" ? "pump blocked" : s.drug === "amph" ? "pump runs backwards" : "pump", at: PUMP.clone(), side: "right", hot: s.drug === "ssri" || s.drug === "amph" },
+      { text: s.tx2 ? `${tx} pump${blocked ? " blocked" : ""}` : blocked ? "pump blocked" : s.drug === "amph" ? "pump runs backwards" : "pump", at: PUMP.clone(), side: "right", hot: s.drug === "ssri" || s.drug === "amph" },
       { text: s.drug === "antag" ? "receptors blocked" : "receptors", at: RECEPT[6].clone(), side: "right", hot: s.drug === "antag" },
     ];
+    const noMao = s.mao === false;
     const close = s.view === "gap";
-    this.v.setNames(names.filter((n) => !(s.steady && /calcium|MAO/.test(n.text)) && !(close && /ending|vesicle|calcium|MAO/.test(n.text))));
+    this.v.setNames(names.filter((n) => !(noMao && /MAO/.test(n.text)) && !(s.steady && (/calcium/.test(n.text) || (s.drug !== "maoi" && /MAO/.test(n.text)))) && !(close && /ending|vesicle|calcium|MAO/.test(n.text))));
   }
 
   home() { this.v.go(SYNAPSE_VIEWS[this.s?.view ?? "whole"]); }

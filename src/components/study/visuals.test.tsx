@@ -46,7 +46,10 @@ describe("visual widgets", () => {
   });
 });
 
-import { Journey, Neuron, Pathways, Receptor } from "./animations";
+import { Journey } from "./animations";
+import { Neuron } from "./neuron-widget";
+import { Pathways } from "./pathways-widget";
+import { Receptor } from "./receptor-widget";
 describe("animated explainers", () => {
   it("journey lists every stage with its words, tapping one moves the picture, and it switches route", () => {
     render(<Journey d={{ drug: "sertraline", target: "serotonin transporters", routes: ["oral", "iv"] }} />);
