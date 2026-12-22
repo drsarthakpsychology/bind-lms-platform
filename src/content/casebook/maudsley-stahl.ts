@@ -7,7 +7,7 @@ export const MAUDSLEY_STAHL: CaseActivity[] = [
   {
     "id": "ms-act-01",
     "title": "Red-flag triage: how fast does this need a doctor?",
-    "hook": "Given a short account from a client or family member who is taking psychiatric medicine, decide how quickly…",
+    "hook": "Decide how fast a person on medicine needs a doctor.",
     "module": "medicine-profiles",
     "level": "Intermediate",
     "objective": "Given a short account from a client or family member who is taking psychiatric medicine, decide how quickly a medical professional must see them (routine, discuss with the prescriber soon, or urgent same-day medical review), name the cues that drove the decision, and state the psychologist's next action without giving medical advice.",
@@ -193,7 +193,7 @@ export const MAUDSLEY_STAHL: CaseActivity[] = [
   {
     "id": "ms-act-05",
     "title": "Four look-alike emergencies",
-    "hook": "Distinguish neuroleptic malignant syndrome, serotonin syndrome, lithium toxicity and anticholinergic…",
+    "hook": "Tell four dangerous medicine reactions apart.",
     "module": "medicine-profiles",
     "level": "Advanced",
     "objective": "Distinguish neuroleptic malignant syndrome, serotonin syndrome, lithium toxicity and anticholinergic toxicity by medicine history, speed of onset and key signs, while recognising that all four need same-day medical care.",
@@ -211,7 +211,7 @@ export const MAUDSLEY_STAHL: CaseActivity[] = [
     "items": [
       {
         "id": "d1",
-        "vignette": "Day 3 after a second serotonergic medicine was added: anxious, sweating, jerking legs, diarrhoea.",
+        "vignette": "The evening after a second serotonin medicine was added: anxious, sweating, jerking legs, diarrhoea.",
         "options": [
           "Neuroleptic malignant syndrome",
           "Serotonin syndrome",
@@ -263,7 +263,7 @@ export const MAUDSLEY_STAHL: CaseActivity[] = [
   {
     "id": "ms-act-06",
     "title": "Akathisia or anxiety?",
-    "hook": "Tell drug-induced akathisia apart from anxiety, psychotic agitation and restless legs by timing, the inner…",
+    "hook": "Is it restlessness from a medicine, or anxiety?",
     "module": "antipsychotics",
     "level": "Intermediate",
     "objective": "Tell drug-induced akathisia apart from anxiety, psychotic agitation and restless legs by timing, the inner urge to move, the movement pattern and context, and explain why the distinction matters for risk and for the therapeutic relationship.",
@@ -344,7 +344,7 @@ export const MAUDSLEY_STAHL: CaseActivity[] = [
   {
     "id": "ms-act-07",
     "title": "Stopping or slipping? Discontinuation versus relapse",
-    "hook": "Use timing, symptom type and response to restarting to judge whether symptoms after stopping an…",
+    "hook": "Stopping effects, or is the depression coming back?",
     "module": "antidepressants",
     "level": "Intermediate",
     "objective": "Use timing, symptom type and response to restarting to judge whether symptoms after stopping an antidepressant are more likely discontinuation (withdrawal) symptoms or a return of depression, and explain both possibilities to a client without alarm.",
@@ -409,7 +409,7 @@ export const MAUDSLEY_STAHL: CaseActivity[] = [
   {
     "id": "ms-act-08",
     "title": "\"I've stopped my lithium\": an adherence conversation",
-    "hook": "Respond to a client who has stopped a mood stabiliser by exploring their reasons, beliefs and values before…",
+    "hook": "Talk with a client who has stopped a mood medicine.",
     "module": "stabilisers",
     "level": "Intermediate",
     "objective": "Respond to a client who has stopped a mood stabiliser by exploring their reasons, beliefs and values before giving information. Respect their autonomy, check safety, and agree a next step that keeps the prescriber involved.",
@@ -535,7 +535,7 @@ export const MAUDSLEY_STAHL: CaseActivity[] = [
   {
     "id": "ms-act-09",
     "title": "Clozapine year one: what the psychologist watches",
-    "hook": "Across one year of a client's clozapine treatment, recognise the side effects and life changes that need…",
+    "hook": "Watch for danger signs in a year of clozapine.",
     "module": "antipsychotics",
     "level": "Advanced",
     "objective": "Across one year of a client's clozapine treatment, recognise the side effects and life changes that need action (infection signs, chest symptoms, constipation, hypersalivation, smoking change, metabolic change) and choose the right speed of escalation, while supporting the client's recovery goals.",
@@ -695,7 +695,7 @@ export const MAUDSLEY_STAHL: CaseActivity[] = [
   {
     "id": "ms-act-10",
     "title": "Interaction families",
-    "hook": "Match common real-life situations to the interaction family they belong to, and to the psychologist's…",
+    "hook": "Match everyday situations to the kind of medicine clash.",
     "module": "medicine-profiles",
     "level": "Intermediate",
     "objective": "Match common real-life situations to the interaction family they belong to, and to the psychologist's response, without learning drug-by-drug tables.",
@@ -713,7 +713,7 @@ export const MAUDSLEY_STAHL: CaseActivity[] = [
     "categories": [
       {
         "id": "f1",
-        "label": "Enzyme speed changes (induction or inhibition)"
+        "label": "Another medicine changes enzyme speed"
       },
       {
         "id": "f2",
@@ -781,7 +781,7 @@ export const MAUDSLEY_STAHL: CaseActivity[] = [
   {
     "id": "ms-act-11",
     "title": "Special groups sorter",
-    "hook": "Match medicine-related concerns to pregnancy and the postpartum period, older adults, or children and young…",
+    "hook": "Medicine concerns in pregnancy, old age and childhood.",
     "module": "medicine-profiles",
     "level": "Intermediate",
     "objective": "Match medicine-related concerns to pregnancy and the postpartum period, older adults, or children and young people, and state the monitoring or conversation point the psychologist should hold for each.",
@@ -818,7 +818,7 @@ export const MAUDSLEY_STAHL: CaseActivity[] = [
       },
       {
         "id": "s2",
-        "text": "Risks should be explained as natural frequencies ('1 in 100') rather than percentages.",
+        "text": "Risks to the baby are best explained as 1 in 100, not as percentages.",
         "category": "pregnancy-and-postpartum",
         "explain": "A communication skill psychologists can model."
       },
@@ -869,7 +869,7 @@ export const MAUDSLEY_STAHL: CaseActivity[] = [
   {
     "id": "ms-act-12",
     "title": "\"Nothing works\": checking before calling it resistant",
-    "hook": "Before accepting that a client's illness is 'treatment-resistant', identify the factors a psychologist can…",
+    "hook": "Check the basics before saying nothing works.",
     "module": "antidepressants",
     "level": "Advanced",
     "objective": "Before accepting that a client's illness is 'treatment-resistant', identify the factors a psychologist can check and contribute (diagnosis, adherence, substances, psychological treatment dose, physical illness, ongoing stressors), and describe treatment resistance as a concept without recommending medicines.",
