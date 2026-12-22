@@ -56,12 +56,6 @@ export function readRequest(v: unknown): W.ClinicOnlineRequest {
   };
 }
 
-/** `over` from the server; an answer without it works it out from the class's planned end (India time). */
-const readRow = (v: unknown): W.ClinicOnlineQueueRow => {
-  const r = readRequest(v);
-  const o = obj(v).over;
-  return { ...r, name: strOr(obj(v).name), roll: strOr(obj(v).roll), over: typeof o === "boolean" ? o : Date.now() > Date.parse(`${r.session.date}T${r.session.end}:00+05:30`) };
-};
 const cohorts = (v: unknown): W.ClinicCohortRef[] => arr(v).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id);
 
 export type MyOnline = W.ClinicMyOnline & { /** Not on this server yet. */ off?: boolean };

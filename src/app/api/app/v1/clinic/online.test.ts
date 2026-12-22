@@ -28,7 +28,7 @@ import { GET as trackers } from "./admin/trackers/route";
 
 /**
  * Online attendance for in-person classes, end to end through the app routes:
- * the 2 day limit, one request per class, approve gives full present marked
+ * asked before the class starts, one request per class, approve gives full present marked
  * online, a scan in person wins over a held mark, assign by weekdays, exact
  * Undo, who may do what, and everything quiet before the database step.
  */
@@ -39,8 +39,8 @@ const VIEW_ID = "99999999-9999-4999-8999-999999999999";
 const OPD = "5e5e5e5e-0000-4000-8000-000000000001"; // today 08:00 to 10:00 (OPD: never online)
 const CLASS = "5e5e5e5e-0000-4000-8000-000000000002"; // today (Mon 16 Nov) 10:30 to 13:00
 const TUE1 = "5e5e5e5e-0000-4000-8000-000000000003"; // Tue 17 Nov 10:00 to 13:00
-const OLD = "5e5e5e5e-0000-4000-8000-000000000004"; // Fri 13 Nov, ended more than 2 days ago
-const SAT = "5e5e5e5e-0000-4000-8000-000000000005"; // Sat 14 Nov 10:00 to 12:00, ask until Mon 16 Nov 12:00
+const OLD = "5e5e5e5e-0000-4000-8000-000000000004"; // Fri 13 Nov, over
+const SAT = "5e5e5e5e-0000-4000-8000-000000000005"; // Sat 14 Nov 10:00 to 12:00
 const TUE2 = "5e5e5e5e-0000-4000-8000-000000000006"; // Tue 24 Nov
 const TUE3 = "5e5e5e5e-0000-4000-8000-000000000007"; // Tue 1 Dec
 const WED = "5e5e5e5e-0000-4000-8000-000000000008"; // Wed 18 Nov
@@ -115,6 +115,13 @@ const get = (fn: (r: Request, c: never) => Promise<Response>, path: string, tok:
 const send = (fn: (r: Request, c: never) => Promise<Response>, path: string, tok: string, body: unknown, method = "POST", p?: Record<string, string>) =>
   fn(appReq(path, { token: tok, body, method }), (p ? params(p) : noParams) as never).then(read);
 const rows = (t: string) => G.db.tables[t] ?? [];
+/** Asks on Friday evening, before Saturday's class (online is asked for beforehand), then the clock goes back to Monday. */
+async function askEarlier(body: unknown) {
+  at(Date.parse("2026-11-13T12:00:00Z"));
+  const r = await send(askOnline, "/clinic/online", T.student, body);
+  at(NOW);
+  return r;
+}
 type Row = Record<string, unknown>;
 
 beforeEach(() => {
@@ -126,34 +133,31 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("online attendance: the student asks", () => {
-  it("lists in-person classes up to 2 days after they end, never OPD, online classes or older ones", async () => {
+  it("lists in-person classes that have not started, never OPD, online classes or ones already on", async () => {
     const r = await get(myOnline, "/clinic/online", T.student);
     expect(r.status).toBe(200);
     expect(r.data.ready).toBe(true);
     const ids = r.data.choices.map((c: { id: string }) => c.id);
-    expect(ids).toEqual(expect.arrayContaining([SAT, CLASS, TUE1, WED]));
-    expect(ids).not.toContain(OLD);
-    expect(ids).not.toContain(OPD);
-    expect(ids).not.toContain(ONLINE_CLASS);
-    expect(r.data.choices.find((c: { id: string }) => c.id === SAT)).toMatchObject({ past: true, askUntil: "2026-11-16T06:30:00.000Z" });
+    expect(ids).toEqual(expect.arrayContaining([CLASS, TUE1, WED]));
+    for (const no of [SAT, OLD, OPD, ONLINE_CLASS]) expect(ids).not.toContain(no);
+    expect(r.data.choices.find((c: { id: string }) => c.id === CLASS)).toMatchObject({ past: false, askUntil: "2026-11-16T05:00:00.000Z" });
   });
 
-  it("the 2 day limit: Saturday's class can be asked until Monday noon, not after", async () => {
-    const tooOld = await send(askOnline, "/clinic/online", T.student, { sessionIds: [OLD] });
-    expect(tooOld.status).toBe(400);
-    expect(tooOld.error?.message).toMatch(/more than 2 days/);
-    at(Date.parse("2026-11-16T06:31:00Z")); // 12:01 pm
-    const late = await send(askOnline, "/clinic/online", T.student, { sessionIds: [SAT] });
-    expect(late.status).toBe(400);
-    at(Date.parse("2026-11-16T06:29:00Z")); // 11:59 am
-    expect((await send(askOnline, "/clinic/online", T.student, { sessionIds: [SAT] })).status).toBe(200);
+  it("asked beforehand: today's class can be asked until it starts, not after", async () => {
+    const over = await send(askOnline, "/clinic/online", T.student, { sessionIds: [SAT] });
+    expect(over.status).toBe(400);
+    expect(over.error?.message).toMatch(/Ask for online attendance before the class starts/);
+    at(Date.parse("2026-11-16T05:01:00Z")); // 10:31 am
+    expect((await send(askOnline, "/clinic/online", T.student, { sessionIds: [CLASS] })).status).toBe(400);
+    at(Date.parse("2026-11-16T04:59:00Z")); // 10:29 am
+    expect((await send(askOnline, "/clinic/online", T.student, { sessionIds: [CLASS] })).status).toBe(200);
   });
 
   it("one request per class: the same send again answers the stored ones; a new send overlapping is refused", async () => {
-    const a = await send(askOnline, "/clinic/online", T.student, { sessionIds: [SAT, TUE1], reason: "College exam" });
+    const a = await askEarlier({ sessionIds: [SAT, TUE1], reason: "College exam" });
     expect(a.status).toBe(200);
     expect(a.data.requests.map((x: { status: string }) => x.status)).toEqual(["pending", "pending"]);
-    const again = await send(askOnline, "/clinic/online", T.student, { sessionIds: [SAT, TUE1], reason: "College exam" });
+    const again = await askEarlier({ sessionIds: [SAT, TUE1], reason: "College exam" });
     expect(again.status).toBe(200);
     expect(again.data.requests.map((x: { id: string }) => x.id).sort()).toEqual(a.data.requests.map((x: { id: string }) => x.id).sort());
     expect(rows("clinic_online_requests")).toHaveLength(2);
@@ -183,7 +187,7 @@ describe("online attendance: the student asks", () => {
 
 describe("online attendance: the admin decides", () => {
   it("approving marks present online (full present in the percentage); a future class waits; the student is told", async () => {
-    const a = await send(askOnline, "/clinic/online", T.student, { sessionIds: [SAT, TUE1] });
+    const a = await askEarlier({ sessionIds: [SAT, TUE1] });
     const ids = a.data.requests.map((x: { id: string }) => x.id);
     const d = await send(decide, "/clinic/admin/online/decide", T.admin, { ids, decision: "approve" });
     expect(d.status).toBe(200);
@@ -248,7 +252,7 @@ describe("online attendance: the admin decides", () => {
   });
 
   it("decline, change to approve, and Undo puts each back exactly", async () => {
-    const a = await send(askOnline, "/clinic/online", T.student, { sessionIds: [SAT] });
+    const a = await askEarlier({ sessionIds: [SAT] });
     const id = a.data.requests[0].id;
     const approved = await send(decide, "/clinic/admin/online/decide", T.admin, { ids: [id], decision: "approve" });
     expect(rows("clinic_attendance")).toHaveLength(1);
@@ -309,7 +313,7 @@ describe("online attendance: the admin decides", () => {
     expect(rows("clinic_attendance")).toHaveLength(0);
     expect(rows("clinic_online_marks")).toHaveLength(0);
     // Approve: the request goes back to waiting, then removing its mark fails; the second press removes it.
-    const a = await send(askOnline, "/clinic/online", T.student, { sessionIds: [SAT] });
+    const a = await askEarlier({ sessionIds: [SAT] });
     const d = await send(decide, "/clinic/admin/online/decide", T.admin, { ids: [a.data.requests[0].id], decision: "approve" });
     expect(rows("clinic_attendance")).toHaveLength(1);
     G.db.missing.add("clinic_attendance");

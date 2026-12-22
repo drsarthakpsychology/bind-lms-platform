@@ -9,7 +9,7 @@
  * Dates are "YYYY-MM-DD" in India time, clock times "HH:MM" (24 hour),
  * moments ISO 8601.
  */
-import type { ClinicKind, ClinicLeaveQueueDaysOff, ClinicMyLeaveDaysOff, ClinicMyOpdPlan, ClinicTodayOpdPlanFields } from "@/api/contract";
+import type { ClinicKind, ClinicMyLeaveDaysOff, ClinicMyOpdPlan, ClinicTodayOpdPlanFields } from "@/api/contract";
 
 export type SessionKind = ClinicKind;
 export type Batch = "morning" | "evening";
@@ -249,8 +249,6 @@ export type MarkState = "in" | "out" | "missing";
 export type ShowCode = { qr: string; code: string; validUntil: string; /** When to ask again, by the server's clock. */ refreshInMs: number };
 
 export type AdminLeave = LeaveRequest & { studentId: string; name: string; left: number; allowance: number; /** For the finder (absent from older servers). */ roll?: string | null };
-/** The leave queue: leave requests, and the days off OPD students asked for (absent from older servers). */
-export type AdminLeaveQueue = { leaves: AdminLeave[]; daysOff?: ClinicLeaveQueueDaysOff[] };
 
 /** One student's clinic numbers: allowances, OPD quota and the trackers. */
 export type ClinicStudent = {
