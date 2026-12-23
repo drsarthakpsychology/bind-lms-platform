@@ -38,9 +38,10 @@ describe.each(["light", "dark"] as const)("Blocks colours, %s", (t) => {
     }
     expect(contrast(tok(t, "tile-on-blue"), tok(t, "tile-blue"))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(mix("#ffffff", tok(t, "tile-blue"), 0.88), tok(t, "tile-blue"))).toBeGreaterThanOrEqual(4.5);
-    // Words may run over the corner picture (TileArt): white at 15% on blue, blue at 11% on the pale tile.
-    expect(contrast(mix("#ffffff", tok(t, "tile-blue"), 0.88), mix("#ffffff", tok(t, "tile-blue"), 0.15))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(tok(t, "muted-foreground"), mix(tok(t, "link"), tok(t, "tile-wash"), 0.11))).toBeGreaterThanOrEqual(4.5);
+    // The picture (TileArt) has its own place: words on the tile keep clear of it, so they are measured on the plain tile only.
+    expect(css).toMatch(/\[data-size="2"\]\[data-art\] \.ds-tile-body \{ padding-right/);
+    // A class day in the two weeks (--ds-class).
+    expect(contrast(tok(t, "foreground"), t === "light" ? "#c3c8fb" : "#3b4288")).toBeGreaterThanOrEqual(4.5);
     expect(contrast(tok(t, "brand-foreground"), tok(t, "brand"))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(tok(t, "primary-foreground"), tok(t, "primary"))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(tok(t, "look-side-ink"), tok(t, "look-side"))).toBeGreaterThanOrEqual(4.5);
