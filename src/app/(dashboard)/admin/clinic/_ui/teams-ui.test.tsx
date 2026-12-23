@@ -96,8 +96,9 @@ describe("TeamsAdmin", () => {
       fireEvent.click(screen.getAllByRole("button", { name: "Take out" }).at(-1)!);
     });
     expect(change).toHaveBeenLastCalledWith({ cohortId: "c1", action: "remove", teamId: "t1", userId: "u1" });
-    expect(screen.getAllByRole("button", { name: "Delete team" })).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: "Delete team" }));
+    // Only an empty team has Delete, under its three dots.
+    fireEvent.pointerDown(screen.getByRole("button", { name: "More for Team Pons" }), { button: 0, ctrlKey: false, pointerType: "mouse" });
+    fireEvent.click(screen.getByRole("menuitem", { name: /Delete team/ }));
     expect(screen.getByText("Delete Team Pons?")).toBeTruthy();
     await act(async () => {
       fireEvent.click(screen.getAllByRole("button", { name: "Delete team" }).at(-1)!);

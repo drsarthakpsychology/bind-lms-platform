@@ -136,7 +136,7 @@ describe("admin v2, second batch", () => {
 
   it("What's live and Medicines: numbers in words, the view-only notice, an empty filter result", () => {
     const { unmount } = render(<FlagsV2 counts={{ unlocked: 2, live: 1, off: 0 }} canWrite={false} groups={[{ title: "Learning", items: [<li key="a">Notes</li>] }, { title: "Other", items: [] }]} />);
-    expect(screen.getByText("open to students")).toBeInTheDocument();
+    expect(screen.getByText("on")).toBeInTheDocument();
     expect(screen.getByText(/View Admins can see these switches/)).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Other" })).toBeNull();
     unmount();

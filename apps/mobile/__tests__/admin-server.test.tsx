@@ -59,7 +59,7 @@ describe("never crash on what the server sends", () => {
 
   it("a row with only an id still draws", () => {
     const r = safeRow({ id: "u1", email: "riya@example.com", flags: ["login", "made-up"], cohorts: [{ id: "c2" }, null] });
-    expect(r).toMatchObject({ name: "riya", flags: ["login"], cohorts: [{ id: "c2", name: "Cohort" }], presence: "never" });
+    expect(r).toMatchObject({ name: "riya", flags: ["login"], cohorts: [{ id: "c2", name: "Batch" }], presence: "never" });
   });
 
   it("Home draws from an almost empty answer", async () => {

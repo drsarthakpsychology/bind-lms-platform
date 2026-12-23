@@ -257,7 +257,7 @@ describe("case papers review", () => {
     await fireEvent.press(screen.getByTestId("paper-changes"));
     await wf(() => expect(screen.getByText("Write what needs to change, so the student knows what to fix.")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("paper-approve"));
-    await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Approved\. .* is told\.$/));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Accepted\. .* is told\.$/));
     await wf(() => expect(screen.getByTestId("paper-review")).toBeTruthy());
     await wf(() => expect(screen.getByTestId("paper-note").props.value ?? "").toBe(""));
   });
@@ -270,7 +270,7 @@ describe("case papers review", () => {
     await fireEvent.press((await screen.findAllByTestId(/^papers-row-/, {}, { timeout: 8000 }))[0]!);
     await fireEvent.press(screen.getByTestId("paper-approve"));
     await wf(() => expect(post).toHaveBeenCalledWith(expect.stringMatching(/^\/clinic\/admin\/opd\/papers\/.+\/review$/), { decision: "approve" }));
-    await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Approved\./));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Accepted\./));
   });
   it("when the server says the viewer cannot review, the buttons are hidden", async () => {
     await signInAs("viewadmin@example.com");

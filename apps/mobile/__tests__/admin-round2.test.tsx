@@ -34,7 +34,7 @@ beforeEach(() => {
 
 describe("round two answers read safely", () => {
   it("fills what is missing and drops what it cannot draw", () => {
-    expect(cohortFrom({ people: [{ id: "u1", email: "a@x.org" }] }, "c9")).toMatchObject({ id: "c9", name: "Cohort", status: "active", people: [{ id: "u1", name: "a", presence: "never", account: "active" }], messages: [], sessions: [] });
+    expect(cohortFrom({ people: [{ id: "u1", email: "a@x.org" }] }, "c9")).toMatchObject({ id: "c9", name: "Batch", status: "active", people: [{ id: "u1", name: "a", presence: "never", account: "active" }], messages: [], sessions: [] });
     expect(studentMessagesFrom({ items: [{ id: "a", from: "odd", opened: true }] }).items[0]).toMatchObject({ from: "bell", state: "Opened", failed: false });
     expect(signOffsFrom({ items: [{ id: "s", studentEmail: "neha@x.org" }] }).items[0]).toMatchObject({ studentName: "neha", supervisor: null, status: "requested" });
     expect(studioSettingsFrom({ signatories: [{ name: "A" }, { name: "" }, { name: "B" }, { name: "C" }, { name: "D" }] }).signatories.map((s) => s.name)).toEqual(["A", "B", "C"]);
