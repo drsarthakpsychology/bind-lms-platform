@@ -11,7 +11,7 @@ export const PHOTO_MAX_BYTES = 3 * 1024 * 1024;
 
 export type Picked = { uri: string; base64: string } | { error: string } | null;
 
-const OPTIONS = { mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], shape: "oval", quality: 0.5, base64: true, exif: false } as const satisfies { [k: string]: unknown };
+const OPTIONS: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], shape: "oval", quality: 0.5, base64: true, exif: false };
 
 export function toPicked(asset: { uri: string; base64?: string | null; width?: number; height?: number } | undefined): Picked {
   if (!asset?.base64) return { error: "That photo could not be opened. Try another one." };
@@ -23,8 +23,7 @@ export function toPicked(asset: { uri: string; base64?: string | null; width?: n
 /** Null when the person backs out. */
 export async function pickPhoto(from: "camera" | "library"): Promise<Picked> {
   try {
-    const options = { ...OPTIONS, mediaTypes: ["images"], aspect: [1, 1] } as ImagePicker.ImagePickerOptions;
-    const r = from === "camera" ? await ImagePicker.launchCameraAsync({ ...options, cameraType: ImagePicker.CameraType.front }) : await ImagePicker.launchImageLibraryAsync(options);
+    const r = from === "camera" ? await ImagePicker.launchCameraAsync({ ...OPTIONS, cameraType: ImagePicker.CameraType.front }) : await ImagePicker.launchImageLibraryAsync(OPTIONS);
     return r.canceled ? null : toPicked(r.assets?.[0]);
   } catch {
     return { error: from === "camera" ? "The camera did not open. Choose a photo instead." : "Your photos did not open. Try again." };

@@ -1,4 +1,5 @@
 import "server-only";
+import type Sharp from "sharp";
 import { PHOTO_MAX_BYTES } from "./rules";
 
 export type CleanPhoto = { ok: true; full: Buffer; small: Buffer } | { ok: false; error: string; /** Our fault, not the picture's. */ ours?: boolean };
@@ -25,7 +26,7 @@ export function photoKind(b: Uint8Array): "jpeg" | "png" | "webp" | null {
 export async function cleanPhoto(input: Buffer): Promise<CleanPhoto> {
   if (input.length > PHOTO_MAX_BYTES) return { ok: false, error: "That photo is too large. Try another one." };
   if (!photoKind(input)) return { ok: false, error: BAD };
-  let sharp: typeof import("sharp").default;
+  let sharp: typeof Sharp;
   try {
     sharp = (await import("sharp")).default;
   } catch (e) {
