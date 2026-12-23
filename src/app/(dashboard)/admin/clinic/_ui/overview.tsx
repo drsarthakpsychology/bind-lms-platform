@@ -1,3 +1,4 @@
+import type * as React from "react";
 import Link from "next/link";
 import { QrCode } from "lucide-react";
 
@@ -5,13 +6,15 @@ import { KIND_LABEL, dayLong, timeRange } from "@/components/clinic/format";
 import type { ClinicAdminOverview, ClinicCohortRef, ClinicSession } from "@/lib/clinic/types";
 import { isOpdKind } from "@/lib/clinic/scannable";
 import { cn } from "@/lib/utils";
-import { Block, Empty, Rows, RowItem, Status, btn, nameLink } from "../../_v2/kit";
+import { Block, Empty, Rows, RowItem, Status, btn, nameLink, More } from "../../_v2/kit";
 import { StartButton, type ToolsApi } from "./attendance-tools";
 import { StartBanner } from "./start-banner";
 import { DayControl, SessionActions, type SessionDayActions } from "./session-day";
 import { SessionQuickEdit, UndoProvider } from "./session-calendar";
 import { AddSessionButton, CalendarButton } from "./home-dialogs";
 import { comingUp, currentSession } from "./home-logic";
+import { NowTile } from "./now-tile";
+import { BlocksSwitch } from "@/components/ds/v2";
 import { cohortWords } from "@/lib/clinic/calendar";
 import { repeatTag } from "./session-words";
 
@@ -61,8 +64,9 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
     <UndoProvider>
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
       {isToday ? <StartBanner sessions={data.sessions} today={data.today} canWrite={data.canWrite} track={track} q={q} /> : null}
+      {isToday ? <BlocksSwitch next={<NowTile s={cur} href={curHref} now={now ?? 0} />} old={null} /> : null}
       <nav aria-label="Clinic" className="flex min-w-0 flex-wrap gap-2" data-testid="clinic-quick">
-        {curHref ? (
+        <BlocksSwitch next={null} old={curHref ? (
           <Link href={curHref} className={btn.ink}>
             <QrCode aria-hidden /> Today&apos;s session
           </Link>
@@ -70,17 +74,18 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
           <span className={cn(btn.quiet, "pointer-events-none text-muted-foreground")} aria-disabled="true">
             No session today
           </span>
-        )}
+        )} />
         {calendar ? <CalendarButton month={calendar.month} date={day} today={data.today} sessions={calendar.sessions} days={data.sessionDays ?? []} base={`/admin/clinic?${cohortPart}`} view={calendar.view} cohorts={data.cohorts} open={calendar.open} /> : null}
         {data.canWrite && actions && data.cohortId ? <AddSessionButton cohortId={data.cohortId} date={day >= data.today ? day : data.today} today={data.today} last={data.lastSession ?? null} add={actions.addSession} /> : null}
-        <Link href={`/admin/clinic/opd-board${q}`} className={btn.quiet}>
+        {/* Blocks: OPD, requests and attendance are the tabs right above. */}
+        <Link href={`/admin/clinic/opd-board${q}`} data-in-tabs className={btn.quiet}>
           OPD
         </Link>
-        <Link href={`/admin/clinic/requests${q}`} className={btn.quiet}>
+        <Link href={`/admin/clinic/requests${q}`} data-in-tabs className={btn.quiet}>
           Requests
           {data.pendingLeave ? <span className="type-num text-muted-foreground">{data.pendingLeave}</span> : null}
         </Link>
-        <Link href={`/admin/clinic/attendance${q}`} className={btn.quiet}>
+        <Link href={`/admin/clinic/attendance${q}`} data-in-tabs className={btn.quiet}>
           Attendance
         </Link>
       </nav>
@@ -106,7 +111,7 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
       ) : null}
       <Block title={isToday ? "Today" : dayLong(day)}>
         {data.pendingLeave || data.logsDue || late(data.sessions) ? (
-          <p className="mb-3 flex min-w-0 flex-wrap gap-x-4 gap-y-1 type-small type-num">
+          <p className="mb-3 flex min-w-0 flex-wrap gap-x-4 gap-y-1 type-small type-num [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center lg:[&>a]:min-h-0">
             {late(data.sessions) ? <span>{late(data.sessions)} late</span> : null}
             {data.pendingLeave ? (
               <Link href={`/admin/clinic/requests${q}`} className={nameLink}>
@@ -162,10 +167,10 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
                     ) : null}
                   </div>
                   {write ? (
-                    <div className="mt-3 flex min-w-0 flex-col gap-2">
+                    <ChangeSession>
                       {calendar ? <SessionQuickEdit s={s} cohorts={data.cohorts} patch={write.patchSession} dayBase={base} /> : null}
                       <SessionActions s={s} removable={s.removable} removeKeeps={s.removeKeeps ?? null} api={write} hideCancel={Boolean(calendar)} />
-                    </div>
+                    </ChangeSession>
                   ) : null}
                 </RowItem>
               );
@@ -191,6 +196,12 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
     </div>
     </UndoProvider>
   );
+}
+
+/** Edit, cancel and remove. Blocks: behind one line, so today's list shows who came and nothing is removed by a slip. */
+function ChangeSession({ children }: { children: React.ReactNode }) {
+  const body = <div className="flex min-w-0 flex-col gap-2">{children}</div>;
+  return <BlocksSwitch next={<More summary="Change this session" className="border-t-0 pt-0">{body}</More>} old={<div className="mt-3">{body}</div>} />;
 }
 
 /** How many came late across the day's sessions that are on. */

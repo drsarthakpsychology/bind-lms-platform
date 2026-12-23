@@ -42,6 +42,14 @@ describe("Today, Blocks", () => {
     expect(cells("lime").map((c) => c.textContent)).toEqual([expect.stringContaining("Mood and affect")]);
     expect(halves() % 2).toBe(0);
   });
+  it("my cases are read before a message: updates come under the first row", () => {
+    render(<HomeBlocks {...base} updates={<UpdateTile href="/opd?from=update" text="Your day moved." />} />);
+    const h = hrefs();
+    expect(h.indexOf("/opd?from=update")).toBeGreaterThan(h.findIndex((x, i) => i > 0 && x?.startsWith("/opd") && x !== "/opd?from=update"));
+    const more = [...screen.getByRole("list", { name: "More for today" }).children].map((c) => c.textContent ?? "");
+    expect(more.findIndex((t) => t.includes("Your day moved"))).toBe(2);
+    expect(more.slice(0, 2).join()).toContain("My cases");
+  });
   it("while a class is open for scanning, Scan is the one lime tile", () => {
     render(<HomeBlocks {...base} clinic={{ ...clinic, scan: { title: "Class 9", open: true, out: false } }} />);
     expect(cells("lime").map((c) => c.querySelector("a")?.getAttribute("href"))).toEqual(["/attendance/scan"]);
@@ -69,5 +77,21 @@ describe("Today, Blocks", () => {
   it("a clinic that did not load says so", () => {
     render(<HomeBlocks {...base} clinic="failed" />);
     expect(screen.getByRole("link", { name: /Did not load/ })).toBeInTheDocument();
+  });
+  it("a day that is today is the one big tile; otherwise the two dates stand side by side", () => {
+    const size = (name: RegExp) => screen.getByRole("link", { name }).closest("li")!.getAttribute("data-size");
+    const { unmount } = render(<HomeBlocks {...base} />);
+    expect([size(/Next OPD/), size(/Next class/)]).toEqual(["1", "1"]);
+    unmount();
+    const opd = { ...(clinic.opd as object), big: "Today", now: true } as typeof clinic.opd;
+    render(<HomeBlocks {...base} clinic={{ ...clinic, opd }} />);
+    expect([size(/Next OPD/), size(/Next class/)]).toEqual(["2", "1"]);
+    expect(halves() % 2).toBe(0);
+  });
+  it("the class being scanned is not named a second time", () => {
+    const nextClass = { ...clinic.nextClass!, big: "Today", now: true };
+    render(<HomeBlocks {...base} clinic={{ ...clinic, nextClass, scan: { title: "Class 9", open: true, out: false } }} />);
+    expect(screen.queryByRole("link", { name: /Next class/ })).toBeNull();
+    expect(halves() % 2).toBe(0);
   });
 });

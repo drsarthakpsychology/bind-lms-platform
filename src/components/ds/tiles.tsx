@@ -134,6 +134,18 @@ export function BlockMeter({ done, total, label }: { done: number; total: number
   );
 }
 
+/** One tile of a grid that is still coming; its neighbours are already there. */
+export function TileWait({ size = 2 }: { size?: 1 | 2 }) {
+  return (
+    <li aria-hidden data-size={size} className="ds-tile-cell">
+      <div className="ds-tile">
+        <span className="ds-tile-bone w-24" />
+        <span className="ds-tile-bone h-8! w-3/4" />
+      </div>
+    </li>
+  );
+}
+
 /** Tiles while they load: the same grid and sizes, so nothing jumps when the real ones land. */
 export function TileBones({ sizes, className }: { sizes: (1 | 2)[]; className?: string }) {
   return (

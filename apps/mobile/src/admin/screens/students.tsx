@@ -113,7 +113,7 @@ function FiltersSheet({ open, onClose, value, onChange, cohorts, shown }: { open
             ]}
           />
         </View>
-        <SwitchRow title="Needs attention" meta="Only students with something to fix" value={value.attention} onChange={(v) => set({ attention: v })} testID="filter-attention" />
+        <SwitchRow title="Students who need help" meta="Only students with something to fix" value={value.attention} onChange={(v) => set({ attention: v })} testID="filter-attention" />
         <Button label={`Show ${shown} student${shown === 1 ? "" : "s"}`} onPress={onClose} testID="filters-done" />
         {filterCount(value) ? <Button kind="text" full label="Clear filters" onPress={() => onChange({ ...NO_FILTERS, search: value.search })} /> : null}
       </View>

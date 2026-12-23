@@ -207,7 +207,7 @@ export function StudentTable({ rows, cohorts, canWrite, initialCohort = "", init
             onClick={() => setAttention((v) => !v)}
             className={cn(select, attention ? "bg-primary text-primary-foreground" : "")}
           >
-            Needs attention
+            Students who need help
           </button>
           <select aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={cn(select, "ml-auto")}>
             <option value="name">Sort: name</option>

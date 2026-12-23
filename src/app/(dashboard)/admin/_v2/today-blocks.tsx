@@ -50,19 +50,16 @@ function SessionTile({ s, first, size }: { s: TodaySession; first: boolean; size
 export function AdminTodayBlocks({
   today,
   also,
-  students,
-  activeThisWeek,
-  onNow,
   dbPct,
+  needHelp,
   actions,
 }: {
   today: AdminToday;
   /** Slower jobs (logins to fix, quiet students, case counts owed). */
   also: HomeTodo[];
-  students: number;
-  activeThisWeek: number;
-  onNow: number;
   dbPct: number;
+  /** How many are on the Students who need help page, left out when it could not be read. Never another number: this tile is read as that count. */
+  needHelp?: number;
   /** Super Admin: message, add people. */
   actions?: React.ReactNode;
 }) {
@@ -84,7 +81,7 @@ export function AdminTodayBlocks({
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] xl:items-start xl:gap-12">
         <Section id="sessions" title="Sessions today" action={<Link href="/admin/clinic" className="-my-2 inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 hover:underline">All sessions</Link>}>
           {today.sessions.length ? (
-            <TileGrid label="Sessions today" className="lg:grid-cols-2!">
+            <TileGrid label="Sessions today" className="ds-tiles-line lg:grid-cols-2!">
               {sessions.map((s, i) => (
                 <SessionTile key={s.id} s={s} first={i === 0} size={i === 0 || (sessions.length % 2 === 0 && i === sessions.length - 1) ? 2 : 1} />
               ))}
@@ -100,9 +97,13 @@ export function AdminTodayBlocks({
         </Section>
 
         <Section id="waiting" title={<>Waiting for you {total ? <WaitingCount n={total} /> : null}</>}>
-          {today.waiting.length ? <WaitingTiles rows={today.waiting} /> : <TileGrid className="lg:grid-cols-2!"><Tile tone="wash" size={2} art="done" title="All done" meta="Nothing is waiting for you" className="ds-tile-hub" /></TileGrid>}
+          {today.waiting.length ? <WaitingTiles rows={today.waiting} lead={!sessions.length} /> : <TileGrid className="lg:grid-cols-2!"><Tile tone="wash" size={2} art="done" title="All done" meta="Nothing is waiting for you" className="ds-tile-hub" /></TileGrid>}
         </Section>
       </div>
+
+      <TileGrid label="Your students" className="lg:grid-cols-2!">
+        <Tile tone="wash" size={2} art="help" href="/admin/pulse" title="Students who need help" big={needHelp ?? undefined} meta="Quiet, behind, or missing work" />
+      </TileGrid>
 
       {also.length ? (
         <Fold title="When you have time">
@@ -114,17 +115,13 @@ export function AdminTodayBlocks({
         </Fold>
       ) : null}
 
-      <p className="type-small text-muted-foreground type-num">
-        {students} students. {activeThisWeek} active this week. {onNow} on VIBHA now.
-        {dbPct >= 80 ? (
-          <>
-            {" "}
-            <Link href="/admin/infra" className="font-semibold text-status-alert-fg underline">
-              Storage is {dbPct}% full
-            </Link>
-          </>
-        ) : null}
-      </p>
+      {dbPct >= 80 ? (
+        <p className="type-small">
+          <Link href="/admin/infra" className="inline-flex min-h-11 items-center font-semibold text-status-alert-fg underline">
+            Storage is {dbPct}% full
+          </Link>
+        </p>
+      ) : null}
     </PageFrame>
   );
 }
@@ -139,12 +136,12 @@ function WaitingCount({ n }: { n: number }) {
 }
 
 /** One number for each job. A tile opens the page that holds exactly this many. */
-function WaitingTiles({ rows }: { rows: TodayWaiting[] }) {
+function WaitingTiles({ rows, lead }: { rows: TodayWaiting[]; /** No session today: the first job is the blue one. */ lead: boolean }) {
   return (
     <TileGrid label="Waiting for you" className="ds-tiles-low lg:grid-cols-2!">
       {rows.map((r, i) => {
         const Icon = ICON[r.icon] ?? ClipboardCheck;
-        return <Tile key={r.key} size={i === 0 && rows.length % 2 ? 2 : 1} href={r.href} icon={<Icon />} label={r.label} big={r.count === null ? undefined : r.count} meta={r.count === null ? "Could not count. Tap to open" : undefined} />;
+        return <Tile key={r.key} tone={lead && i === 0 ? "blue" : "plain"} size={i === 0 && rows.length % 2 ? 2 : 1} href={r.href} icon={<Icon />} label={r.label} big={r.count === null ? undefined : r.count} meta={r.count === null ? "Could not count. Tap to open" : undefined} />;
       })}
     </TileGrid>
   );

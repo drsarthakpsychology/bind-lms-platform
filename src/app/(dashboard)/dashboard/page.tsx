@@ -11,6 +11,8 @@ import { loadHomeModel } from "@/lib/home/model";
 import { LEGAL } from "@/lib/legal-constants";
 import { HomeV2, HomeV2Skeleton } from "./home-v2";
 import { HomeBlocks, HomeBlocksSkeleton, UpdateTile } from "./home-blocks";
+import { AssignmentsBlock } from "@/components/assignments/assignments-block";
+import { teamPageAction } from "@/lib/clinic/team-update-actions";
 import { loadClinicTiles } from "../_clinic/tiles-data";
 import { blocksFor } from "@/lib/ui/look";
 import { uiV2For } from "@/lib/ui/v2";
@@ -150,12 +152,15 @@ async function TodayData({ sectionOff }: { sectionOff: boolean }) {
   const preview = profile.role === "admin" && viewingAsStudent;
   const lecturesOnly = !preview && profile.scope === "lectures_only";
   const endedP = myBatchEnded();
-  const [home, ended, { clinic, changed, round }] = await Promise.all([
+  const [home, ended, { clinic, changed, round }, team] = await Promise.all([
     loadHomeModel(profile, { preview }),
     endedP,
     // Lectures only and ended batches have no clinic to come to: nothing is read for them.
     endedP.then((over) => (lecturesOnly || over ? { clinic: null, changed: null, round: null } : loadClinicTiles(Date.now()))),
+    // My lead's newest message (My team). Nothing shows when there is none, or it did not load.
+    endedP.then((over) => (lecturesOnly || over ? null : teamPageAction().catch(() => null))),
   ]);
+  const message = team?.ok ? team.data.updates[0] : undefined;
   return (
     <>
       <RefreshOnSave kinds={["learn", "complete", "progress"]} />
@@ -174,6 +179,12 @@ async function TodayData({ sectionOff }: { sectionOff: boolean }) {
         sectionOff={sectionOff}
         clinic={clinic}
         updates={changed ? <UpdateTile href="/opd" label="Your OPD changed" text={changed} /> : null}
+        teamUpdate={message ? <UpdateTile href="/team" label={`From ${message.authorName ?? "your lead"}`} text={message.text} /> : null}
+        assignments={
+          <React.Suspense fallback={null}>
+            <AssignmentsBlock profile={profile} />
+          </React.Suspense>
+        }
         ended={ended}
         lecturesOnly={lecturesOnly}
       />

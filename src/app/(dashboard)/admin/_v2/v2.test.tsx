@@ -56,7 +56,7 @@ describe("StudentsTableV2", () => {
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "meera" } });
     expect(within(table).getAllByRole("row")).toHaveLength(2);
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
-    fireEvent.click(screen.getByRole("button", { name: "Needs attention" }));
+    fireEvent.click(screen.getByRole("button", { name: "Students who need help" }));
     expect(within(table).getAllByRole("row")).toHaveLength(2);
     expect(within(table).getByRole("link", { name: "Meera Iyer" })).toHaveAttribute("href", "/admin/students/id-2");
   });

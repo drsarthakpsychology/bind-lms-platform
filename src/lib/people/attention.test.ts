@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attentionFlags, isBehind, type AttentionInput } from "./attention";
+import { attentionFlags, isBehind, type AttentionInput, hasDetailsToFix } from "./attention";
 
 const base: AttentionInput = {
   account: "active", needsAction: false, mobile: "9876543210", presence: "today",
@@ -22,4 +22,9 @@ describe("attention flags", () => {
   it("locked accounts aren't nagged about learning", () => {
     expect(attentionFlags({ ...base, account: "locked", presence: "quiet", lecturesDone: 0 })).toEqual([]);
   });
+});
+
+it("details to fix: logins, emails, mobiles and forms only; quiet and behind belong to Students who need help", () => {
+  expect(hasDetailsToFix(["quiet", "behind", "never-seen"])).toBe(false);
+  for (const f of ["login", "no-mobile", "email-failing", "no-details"] as const) expect(hasDetailsToFix(["quiet", f])).toBe(true);
 });

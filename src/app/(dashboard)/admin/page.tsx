@@ -52,11 +52,7 @@ export default async function AdminOverviewPage() {
   const [{ students, activeThisWeek, neverIn, onNow, dbPct, todoWeb, cohortCards, live, pendingSubmissions }, papers, needHelp] = await Promise.all([
     loadAdminOverview({ clinic: true }),
     papersToReview(),
-    // The same count as the Students who need help page. Null when it could not be read: then nothing is said.
-    loadNeedHelp().then((d) => d.students.length, (e: unknown) => {
-      console.error("admin today: need help", e instanceof Error ? e.message : e);
-      return null;
-    }),
+    needHelpCount(),
   ]);
   const todo = needHelp ? [...todoWeb, { label: "Students who need help", count: needHelp, detail: "Low attendance, away for 7 days, OPD cases behind or assignments not sent.", href: "/admin/pulse", urgent: false, icon: "users" as const }] : todoWeb;
   // The small counts on the Home buttons: what waits behind each one.
@@ -244,6 +240,13 @@ export default async function AdminOverviewPage() {
   );
 }
 
+/** The same count as the Students who need help page. Null when it could not be read: then nothing is said. */
+const needHelpCount = (): Promise<number | null> =>
+  loadNeedHelp().then((d) => d.students.length, (e: unknown) => {
+    console.error("admin today: need help", e instanceof Error ? e.message : e);
+    return null;
+  });
+
 /** OPD case papers waiting for a review (the cohort the admin last picked). Never fails the Home. */
 async function papersToReview(): Promise<number | undefined> {
   try {
@@ -259,16 +262,14 @@ async function papersToReview(): Promise<number | undefined> {
 const SHOWN = ["/admin/inbox", "/admin/emails", "/admin/people", "/admin/submissions", "/admin/doubts", "/admin/clinic/leave", "/admin/clinic/requests"];
 
 async function TodayPage({ me }: { me: NonNullable<Awaited<ReturnType<typeof requireAdmin>>> }) {
-  const [today, o] = await Promise.all([loadAdminToday(me, new Date().getTime()), loadAdminOverview({ clinic: true })]);
+  const [today, o, needHelp] = await Promise.all([loadAdminToday(me, new Date().getTime()), loadAdminOverview({ clinic: true }), needHelpCount()]);
   const also = o.todoWeb.filter((a) => !SHOWN.some((h) => a.href === h || a.href.startsWith(`${h}?`)));
   return (
     <AdminTodayBlocks
       today={today}
       also={also.map((a) => ({ label: a.label, count: a.count, detail: a.detail, href: a.href }))}
-      students={o.students}
-      activeThisWeek={o.activeThisWeek}
-      onNow={o.onNow}
       dbPct={o.dbPct}
+      needHelp={needHelp ?? undefined}
       actions={
         // Messaging and adding people are Super Admin only.
         isSuperAdmin(me) ? (

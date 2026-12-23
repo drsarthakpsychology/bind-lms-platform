@@ -2,6 +2,8 @@ import * as React from "react";
 import { ChevronLeft } from "lucide-react";
 import { SlowState } from "@/components/design-system/slow-state";
 import { cn } from "@/lib/utils";
+import { TileBones } from "./tiles";
+import { BlocksSwitch } from "./v2";
 import s from "./loading.module.css";
 
 /**
@@ -567,7 +569,7 @@ export function ArticleLoading({ title, back, still = false }: { title?: string;
 export function ProfileLoading({ still = false }: { still?: boolean }) {
   return (
     <Frame still={still}>
-      <div aria-hidden className="flex min-w-0 items-center gap-4">
+      <div aria-hidden className="ds-band flex min-w-0 items-center gap-4">
         <Bone round className="size-14 shrink-0" />
         <span className="flex min-w-0 flex-1 flex-col gap-2">
           <Bone className="h-7 w-[min(14rem,70%)]" />
@@ -578,6 +580,7 @@ export function ProfileLoading({ still = false }: { still?: boolean }) {
       <div className="@container min-w-0">
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[var(--ds-section)] @3xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] @3xl:gap-x-12">
           <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
+            <BlocksSwitch next={<TileBones sizes={[1, 1]} />} old={null} />
             {[4, 3].map((n, k) => (
               <div key={k} className="flex min-w-0 flex-col gap-3">
                 <Heading w={k ? "6rem" : "8rem"} />

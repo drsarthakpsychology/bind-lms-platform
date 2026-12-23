@@ -10,6 +10,8 @@ import { StudentTable } from "./student-table";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { StudentsTableV2 } from "../_v2/students-table";
+import { hasDetailsToFix } from "@/lib/people/attention";
+import { StudentNumbers } from "../_v2/student-numbers";
 import { AdminPage, btn } from "../_v2/kit";
 
 export const dynamic = "force-dynamic";
@@ -35,11 +37,11 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
     return (
       <AdminPage
         title="Students"
-        lead={`${active} have signed in · ${onNow} on VIBHA now · ${attention} need attention`}
+        lead={`${active} have signed in, ${onNow} on VIBHA now`}
         actions={
           canWrite ? (
             <>
-              <Link href="/admin/students/logins" className={btn.quiet}>
+              <Link href="/admin/students/logins" data-in-tabs className={btn.quiet}>
                 <KeyRound aria-hidden /> Login links
               </Link>
               <AddPeopleButton cohortId={sp.cohort} label="Add students" />
@@ -47,7 +49,9 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
           ) : undefined
         }
       >
+        <StudentNumbers details={rows.filter((r) => hasDetailsToFix(r.flags)).length} neverIn={rows.filter((r) => r.account !== "active" && r.account !== "locked").length} filtered={sp.filter === "details"} />
         <StudentsTableV2
+          key={sp.filter ?? "all"}
           rows={rows.map((r) => ({
             id: r.id,
             name: r.name,

@@ -1,7 +1,8 @@
 import { MessageCircle } from "lucide-react";
 import type { HubGroup } from "@/components/navigation/v2-config";
+import { MessageCircleQuestion, Settings } from "lucide-react";
 import { PageFrame, Row, RowList, Section } from "@/components/ds";
-import { HubGroups } from "@/components/ds/hub";
+import { HubGroups, HubTileGrid } from "@/components/ds/hub";
 import { MyOpdTeamRow } from "@/components/clinic/my-schedule";
 import { MeAccountRows, MeDisplayRows } from "./me-controls";
 
@@ -38,6 +39,13 @@ export function MeView({
   /** An admin looking at the student side. */
   preview: boolean;
 }) {
+  // Blocks: the two things people come for are tiles, help is one list, settings sit with the account.
+  const pick = (href: string) => (blocks ? groups.flatMap((g) => g.rows).find((r) => r.href === href) : undefined);
+  const tiles = ["/progress", "/achievements"].map(pick).filter((r) => r !== undefined);
+  const doubts = pick("/doubts");
+  const settings = pick("/settings");
+  const moved = new Set([...tiles, doubts, settings].map((r) => r?.href));
+  const places = blocks ? groups.map((g) => ({ ...g, rows: g.rows.filter((r) => !moved.has(r.href)) })).filter((g) => g.rows.length) : groups;
   return (
     <PageFrame area="me">
       <header className="ds-band flex min-w-0 items-center gap-4">
@@ -61,28 +69,31 @@ export function MeView({
 
       <div className="@container min-w-0">
         <div data-me-columns className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[var(--ds-section)] @3xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] @3xl:items-start @3xl:gap-x-12">
-          {groups.length ? (
+          {places.length || tiles.length ? (
             <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
               {student && !preview && !blocks ? <MyOpdTeamRow /> : null}
-              <HubGroups groups={groups} />
+              {tiles.length ? <HubTileGrid label="Your record" rows={tiles} /> : null}
+              <HubGroups groups={places} />
             </div>
           ) : null}
 
           <div className="flex min-w-0 flex-col gap-[var(--ds-section)] @3xl:sticky @3xl:top-[calc(var(--top-h)+var(--ds-5))]">
-            <Section id="contact" title="Need a hand?">
+            <Section id="contact" title={blocks ? "Help" : "Need a hand?"}>
               <RowList>
+                {doubts ? <Row href={doubts.href} icon={<MessageCircleQuestion />} title={doubts.label} /> : null}
                 <Row href={whatsappHref} external icon={<MessageCircle />} title="Message us on WhatsApp" meta="Login, video or payment trouble" />
               </RowList>
             </Section>
 
             {/* Blocks: these switches live in Settings, one row above; only someone without Settings gets them here. */}
-            {blocks && groups.some((g) => g.rows.some((r) => r.href === "/settings")) ? null : (
+            {blocks && settings ? null : (
               <Section id="display" title="Display">
                 <MeDisplayRows student={student} />
               </Section>
             )}
 
             <Section id="account" title="Account">
+              {settings ? <RowList><Row href={settings.href} icon={<Settings />} title={settings.label} meta="Dark mode, sound, password" /></RowList> : null}
               <MeAccountRows preview={preview} />
             </Section>
           </div>

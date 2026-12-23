@@ -4,9 +4,23 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Plus } from "lucide-react";
 
+import { Tile, TileGrid } from "@/components/ds";
+import { BlocksSwitch } from "@/components/ds/v2";
 import { AdminPage, Empty, Rows, Status, ViewTabs, btn, nameLink, table } from "./kit";
 
 export type CourseRowV2 = { id: string; title: string; published: boolean; lessons: number; actions?: React.ReactNode };
+
+/** Blocks: a course is a tile that opens it, live ones first. Publish and delete are inside the course, so a slip of the thumb here changes nothing. */
+function CourseTiles({ courses }: { courses: CourseRowV2[] }) {
+  const list = [...courses].sort((a, b) => Number(b.published) - Number(a.published));
+  return (
+    <TileGrid label="Courses" className="ds-tiles-odd lg:grid-cols-3!">
+      {list.map((c) => (
+        <Tile key={c.id} tone={c.published ? "wash" : "plain"} size={1} href={`/admin/courses/${c.id}`} art="lectures" title={c.title} meta={`${c.lessons} ${c.lessons === 1 ? "lecture" : "lectures"}${c.published ? "" : ", draft"}`} className="ds-tile-hub" />
+      ))}
+    </TileGrid>
+  );
+}
 
 /** Courses (v2). One purpose: open a course. A table on desktop, rows on phones; one "New course" button at the top. */
 export function CoursesListV2({ courses, canCreate }: { courses: CourseRowV2[]; /** False for a View Admin. */ canCreate?: boolean }) {
@@ -25,6 +39,7 @@ export function CoursesListV2({ courses, canCreate }: { courses: CourseRowV2[]; 
       }
     >
       {courses.length ? (
+        <BlocksSwitch next={<CourseTiles courses={courses} />} old={
         <>
           <table className={cn(table.root, "hidden md:table")}>
             <thead>
@@ -60,6 +75,7 @@ export function CoursesListV2({ courses, canCreate }: { courses: CourseRowV2[]; 
             ))}
           </Rows>
         </>
+        } />
       ) : (
         <Empty>{canCreate ? "No courses yet. Press New course to make the first one." : "No courses yet."}</Empty>
       )}
