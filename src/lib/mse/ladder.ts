@@ -169,5 +169,3 @@ export function summarizeMseScore(scores: Record<string, "green" | "amber" | "re
   // Green = 1, amber = 0.5, red = 0.
   return { green, amber, red, total: vals.length, score: green + amber * 0.5, max: vals.length };
 }
-
-export { MSE_VOCAB as MSE_DOMAIN_VOCAB } from "@/lib/practice/mse";

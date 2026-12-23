@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import { Check, ChevronDown, Lock } from "lucide-react";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
@@ -8,15 +9,18 @@ import { MSE_LEVEL_META, MSE_LEVELS, type MseLevel } from "@/lib/mse/ladder";
 import type { MseStimulus } from "@/lib/practice/mse";
 import type { FullMseStimulus } from "@/lib/mse/mse4-stimuli";
 import { MSE_COMPETENCY_KEYS, recordCompetencyEvent } from "@/lib/practice/competency-client";
-import { ConfusableDrill } from "./confusable-drill";
+import { Bone } from "@/components/ds/loading";
 import { ObserveLevel } from "./level-observe";
-import { DomainLevel } from "./level-domain";
-import { FullMseLevel } from "./level-full-mse";
-import { LiveMseLevel } from "./level-live-mse";
-import { SmallThingsDrill } from "./small-things-drill";
-import { QuizCheck } from "@/components/practice/quiz-check";
-import { QUIZ_BANK } from "@/lib/quiz/quiz-bank";
 import { moments as mo, SrStatus } from "@/components/play/feedback";
+
+// Level 1 opens at once. Each later level, with its cases and word lists, loads when it is opened.
+const loading = () => <Bone className="h-64 rounded-2xl" />;
+const DomainLevel = dynamic(() => import("./level-domain").then((m) => m.DomainLevel), { loading });
+const ConfusableDrill = dynamic(() => import("./confusable-drill").then((m) => m.ConfusableDrill), { loading });
+const FullMseLevel = dynamic(() => import("./level-full-mse").then((m) => m.FullMseLevel), { loading });
+const LiveMseLevel = dynamic(() => import("./level-live-mse").then((m) => m.LiveMseLevel), { loading });
+const SmallThingsDrill = dynamic(() => import("./small-things-drill").then((m) => m.SmallThingsDrill), { loading });
+const QuickCheck = dynamic(() => import("./quick-check").then((m) => m.QuickCheck), { loading });
 
 /** Which completion state each level needs before the next unlocks. Levels
  *  1-4 complete locally when the student finishes a round; Level 5 depends on
@@ -163,7 +167,7 @@ export function MseLadder({ content }: { content?: MseLadderContent }) {
             />
           </summary>
           <div className="px-4 pb-4">
-            <QuizCheck items={QUIZ_BANK.slice(0, 6)} />
+            <QuickCheck />
           </div>
         </details>
       ) : null}
