@@ -30,14 +30,18 @@ export async function loadOpenFailures<T extends FailRow = FailRow & Record<stri
   return openFailures(rows, (ok ?? []) as { recipient: string; created_at: string }[]).slice(0, limit);
 }
 
-/** Hide every open failure. Returns how many, or an error if the DB step hasn't run. */
+/** Hide every open failure the admin can see (never one left out by Batches I see). Returns how many, or an error if the DB step hasn't run. */
 export async function dismissFailures(admin: SupabaseClient): Promise<{ cleared: number; error: string | null }> {
   if (!(await hasDismissed(admin))) return { cleared: 0, error: "Run the new database step (2026_11_mail_clear.sql) first, then try again." };
-  const { data, error } = await admin
-    .from("email_sends")
-    .update({ dismissed_at: new Date().toISOString() })
-    .eq("status", "failed")
-    .is("dismissed_at", null)
-    .select("id");
-  return { cleared: data?.length ?? 0, error: error ? error.message : null };
+  const { hiddenEmails } = await adminSight();
+  const read = await admin.from("email_sends").select("id, recipient").eq("status", "failed").is("dismissed_at", null).limit(5000);
+  if (read.error) return { cleared: 0, error: read.error.message };
+  const ids = (read.data ?? []).filter((r) => !hiddenEmails.has(String(r.recipient).toLowerCase())).map((r) => r.id as string);
+  let cleared = 0;
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data, error } = await admin.from("email_sends").update({ dismissed_at: new Date().toISOString() }).in("id", ids.slice(i, i + 200)).select("id");
+    if (error) return { cleared, error: error.message };
+    cleared += data?.length ?? 0;
+  }
+  return { cleared, error: null };
 }

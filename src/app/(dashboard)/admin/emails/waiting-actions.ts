@@ -18,7 +18,7 @@ export async function sendWaitingEmailsAction(): Promise<WaitingRun> {
 export async function correctAddressAction(userId: string, email: string): Promise<{ error: string | null }> {
   const me = await requireSuperAdmin();
   if (!me) return { error: "Only the Super Admin can change an address." };
-  const r = await correctAddress(createAdminClient(), userId, email);
+  const r = await correctAddress(createAdminClient(), userId, email, me.id);
   revalidatePath("/admin/emails");
   return r;
 }

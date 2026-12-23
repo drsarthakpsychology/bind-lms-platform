@@ -10,7 +10,7 @@ import { explainFailure } from "@/lib/email/pace";
 import { FEATURES } from "@/lib/access/features";
 import { readFlags } from "@/lib/flags";
 import { PRACTICE_TOOLS } from "@/lib/practice/tools";
-import { realRoster } from "./admin";
+import { realRoster, rosterStudent } from "./admin";
 import { learnerRow, learnerStudy, type AdminRole, type LearnerModule, type LearnerRow, type LearnerWeak } from "./admin-r2b-rules";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
 
@@ -82,8 +82,7 @@ export type AdminLearner = {
 /** One student's full learning record, or null when they are not a student on the roster. */
 export async function adminLearner(id: string): Promise<AdminLearner | null> {
   const admin = createAdminClient();
-  const [roster, learn] = await Promise.all([realRoster(), learnRows(admin, [id])]);
-  const r = roster.find((x) => x.id === id);
+  const [r, learn] = await Promise.all([rosterStudent(id), learnRows(admin, [id])]);
   if (!r) return null;
   const study = learnerStudy(learn.get(id)?.state ?? null, LEARNING_CATALOG);
   return { v: 1, row: learnerRow({ id: r.id, name: r.name, email: r.email, cohorts: r.cohorts, lecturesDone: r.lecturesDone, lecturesAvailable: r.lecturesAvailable, lastSeen: r.lastSeen, min7: r.min7, account: r.account }, study), modules: study.modules, weak: study.weak, xp: study.xp };

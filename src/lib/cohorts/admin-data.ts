@@ -206,7 +206,9 @@ export const loadCourseCohorts = cache(async (courseId: string): Promise<CourseC
   const { data: shared } = await allRowsIn(lessonIds, (c) => admin.from("lesson_cohorts").select("lesson_id, cohort_id").in("lesson_id", c).order("lesson_id").order("cohort_id"));
   const sharing = new Set((shared ?? []).map((s) => s.cohort_id as string));
   const sight = await adminSight();
-  const rows = (cohortsRes.data ?? []).filter((c) => !isTestCohort(c) && !sight.hiddenCohorts.has(c.id as string) && (c.course_id === courseId || sharing.has(c.id as string)));
+  // Lectures reach every running batch, so one that is only unticked in "Batches I see" still counts here ("all cohorts" must mean all). Only ended ones stay out.
+  const leftOut = new Set(sight.batches.filter((b) => b.ended && !b.seen).map((b) => b.id));
+  const rows = (cohortsRes.data ?? []).filter((c) => !isTestCohort(c) && !leftOut.has(c.id as string) && (c.course_id === courseId || sharing.has(c.id as string)));
   const ids = new Set(rows.map((c) => c.id as string));
   const links = new Map<string, string[]>();
   for (const l of shared ?? []) {
