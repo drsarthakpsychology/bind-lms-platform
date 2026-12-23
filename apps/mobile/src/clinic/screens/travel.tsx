@@ -3,7 +3,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { BackBar, Button, Card, EmptyState, OwnHeader, RowsSkeleton, Screen, T } from "@/ds";
-import { HELD_FIELDS, heldBody, TRAVEL_FIELDS, travelAnswers, travelBody, travelErrors, type MyTravel, type TravelItem } from "@/forms/travel";
+import { HELD_FIELDS, heldBody, linkedLine, namesTogether, travelAnswers, travelBody, travelErrors, travelFields, type MyTravel, type TravelItem } from "@/forms/travel";
 import { KitForm, sayAnswer, type SendResult } from "@/forms/kit-form";
 import { space } from "@/theme";
 import { ClinicLoaded } from "../loaded";
@@ -11,9 +11,9 @@ import { longDate } from "../logic";
 import { travelCalls, travelKey, useMyTravel } from "../travel";
 
 /** "With Asha K. 2 guests. Back 5 January 2027, 6:30 pm." */
-export function travelLine(i: Pick<TravelItem, "partner" | "guests" | "returnOn" | "returnTime">): string {
+export function travelLine(i: Pick<TravelItem, "partner" | "guests" | "returnOn" | "returnTime">, linked?: readonly string[]): string {
   const back = [i.returnOn ? sayAnswer({ type: "date" }, i.returnOn) : "", i.returnTime ? sayAnswer({ type: "time" }, i.returnTime) : ""].filter(Boolean).join(", ");
-  return `${[i.partner ? `With ${i.partner}` : "Coming alone", i.guests ? `${i.guests} ${i.guests === 1 ? "guest" : "guests"}` : "", back ? `Back ${back}` : ""].filter(Boolean).join(". ")}.`;
+  return `${[linked?.length ? `With ${namesTogether(linked)}` : i.partner ? `With ${i.partner}` : "Coming alone", i.guests ? `${i.guests} ${i.guests === 1 ? "guest" : "guests"}` : "", back ? `Back ${back}` : ""].filter(Boolean).join(". ")}.`;
 }
 
 /** Travel for each of my days to come, and "I am held up" on the day itself. */
@@ -49,14 +49,15 @@ export function TravelScreen() {
                   <T v="small" tone="link">
                     {[longDate(open.date), d.days.find((x) => x.date === open.date)?.title].filter(Boolean).join(", ")}
                   </T>
+                  {open.kind === "travel" && d.linked?.length ? <T testID="travel-linked">{linkedLine(d.linked)}</T> : null}
                   {open.kind === "travel" ? (
                     <KitForm
-                      fields={TRAVEL_FIELDS}
+                      fields={travelFields(d.linked)}
                       initial={travelAnswers(item(open.date))}
                       draftKey={`travel:${open.date}`}
                       onSend={async (a) => {
                         const errors = travelErrors(open.date, a);
-                        return Object.keys(errors).length ? { ok: false, error: "Please check the answers marked below.", errors } : send(travelCalls.save(travelBody(open.date, a)));
+                        return Object.keys(errors).length ? { ok: false, error: "Please check the answers marked below.", errors } : send(travelCalls.save(travelBody(open.date, a, d.linked?.length ? { partner: item(open.date)?.partner ?? null } : undefined)));
                       }}
                       testID="travel-form"
                     />
@@ -82,7 +83,7 @@ export function TravelScreen() {
                           </T>
                         </View>
                         {i?.held ? <T v="bodyStrong">{`Held up: ${i.held.reason}. Reaching at ${sayAnswer({ type: "time" }, i.held.newTime)}.`}</T> : null}
-                        {i?.filled ? <T>{travelLine(i)}</T> : null}
+                        {i?.filled ? <T>{travelLine(i, d.linked)}</T> : null}
                         {today ? <Button label={i?.held ? "Change my new time" : "I am held up"} onPress={() => setOpen({ date: x.date, kind: "held" })} testID="travel-held" /> : null}
                         <Button kind="quiet" label={i?.filled ? "Change travel details" : "Add travel details"} onPress={() => setOpen({ date: x.date, kind: "travel" })} testID={`travel-add-${x.date}`} />
                       </View>

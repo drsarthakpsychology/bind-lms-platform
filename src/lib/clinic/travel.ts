@@ -4,7 +4,7 @@ import { tableMissing } from "@/lib/app-api/devices";
 import { ApiFail } from "@/lib/app-api/respond";
 import { stripMarkup } from "@/lib/sanitize";
 import { HELD_REASONS, matchPartners, MAX_GUESTS, TRAVEL_NOTE, type AdminTravel, type HeldUpBody, type MyTravel, type TravelBody, type TravelDay, type TravelItem } from "@/lib/forms/travel";
-import { adminCohort, cohortStudents, must, studentCohort, type Db } from "./data";
+import { adminCohort, cohortStudents, must, namesOf, studentCohort, type Db } from "./data";
 import { readPairs, travelsWith } from "./engine/pairs";
 import { addDays, DATE_RE, hhmm, isDate, localDate } from "./time";
 import { batchOfKind } from "./timetable";
@@ -58,13 +58,24 @@ async function myDays(db: Db, userId: string, cohortId: string, today: string): 
   return [...days].sort(([a], [b]) => a.localeCompare(b)).map(([date, titles]) => ({ date, title: titles.join(", ") }));
 }
 
+/** Who the admin linked this student with, by name. Quiet: none when the links cannot be read. */
+async function linkedNames(db: Db, userId: string, cohortId: string): Promise<string[]> {
+  const pairs = await readPairs(db, cohortId).catch(() => new Map<string, string>());
+  const group = pairs.get(userId);
+  if (!group) return [];
+  const others = [...pairs].filter(([u, g]) => g === group && u !== userId).map(([u]) => u);
+  const names = await namesOf(db, others).catch(() => new Map<string, { name: string | null }>());
+  return others.map((u) => names.get(u)?.name ?? "").filter(Boolean).sort();
+}
+
 export async function getMyTravel(db: Db, userId: string, cohort: string | null, now: number): Promise<MyTravel> {
   const today = localDate(now);
   const c = await studentCohort(db, userId, cohort);
   if (!c) return { ready: true, today, days: [], items: [] };
   const rows = soft(await db.from("clinic_travel").select("*").eq("cohort_id", c.cohortId).eq("user_id", userId).gte("day", today).order("day"));
   if (!rows) return { ready: false, today, days: [], items: [] };
-  return { ready: true, today, days: await myDays(db, userId, c.cohortId, today), items: rows.map(toItem) };
+  const [days, linked] = await Promise.all([myDays(db, userId, c.cohortId, today), linkedNames(db, userId, c.cohortId)]);
+  return { ready: true, today, days, items: rows.map(toItem), ...(linked.length ? { linked } : {}) };
 }
 
 async function save(db: Db, userId: string, date: string, now: number, part: Partial<Row>): Promise<MyTravel> {
