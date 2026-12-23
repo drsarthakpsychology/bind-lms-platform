@@ -245,7 +245,7 @@ export const PART: PrepQuestion[] = [
     exams: MD,
     difficulty: 3,
     type: "mcq",
-    stem: "Flupentixol with melitracen is a combination widely sold in India and some other Asian countries. Which statement about melitracen is correct?",
+    stem: "Flupentixol with melitracen is a fixed combination used in some Asian countries and not approved in many others. Which statement about melitracen is correct?",
     options: [
       "It is a selective serotonin reuptake inhibitor",
       "It is a long-acting benzodiazepine",

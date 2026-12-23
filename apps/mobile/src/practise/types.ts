@@ -55,7 +55,7 @@ export type RxCase = { title: string } & (
   | { kind: "review"; who: string; story: string; rx: string[]; options: RxOpt[] }
 );
 export type RxReveal =
-  | { kind: "chain"; name: string; values: string[]; dose: string; receptor: string; line: string }
+  | { kind: "chain"; name: string; values: string[]; dose: string; level?: string | null; receptor: string; line: string }
   | { kind: "mystery"; label: string; why: string; not: string | null; receptor: string; drug: string }
   | { kind: "review"; answer: string; why: string; not: string }
   | { kind: "puzzle"; label: string; why: string; not: string | null; journey: unknown; receptor: { receptor: string; caption: string } | null; qt: boolean };
@@ -66,8 +66,8 @@ export type RxPick = { ok: true; token: string; step?: { right: boolean; correct
 export const RX_STEPS = [
   { key: "cls", label: "Class", ask: "What kind of medicine is it?" },
   { key: "mech", label: "How it works", ask: "How does it work?" },
-  { key: "ae", label: "Watch for", ask: "Which side effect is the one to remember?" },
-  { key: "mon", label: "Check", ask: "What do you monitor?" },
+  { key: "ae", label: "Watch for", ask: "Which of these is a known side effect?" },
+  { key: "mon", label: "Check", ask: "Which check or step fits this medicine?" },
 ] as const;
 export const RX_LIVES = 3;
 export const rxPoints = (score: number, streak: number) => Math.round(score * 100 * (1 + Math.min(5, streak) * 0.1));
