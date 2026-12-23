@@ -178,7 +178,6 @@ export function v2SidebarItems(access: Access): NavItem[] {
 /** Paths that belong to the admin More tab (everything not on the four tabs). */
 export const ADMIN_MORE_MATCH = [
   "/admin/more",
-  "/admin/inbox",
   "/admin/cohorts",
   "/admin/clinic",
   "/admin/people",
@@ -189,7 +188,6 @@ export const ADMIN_MORE_MATCH = [
   "/admin/doubts",
   "/admin/supervision",
   "/admin/sim-review",
-  "/admin/wall-reports",
   "/admin/calibration",
   "/admin/courses",
   "/admin/flags",

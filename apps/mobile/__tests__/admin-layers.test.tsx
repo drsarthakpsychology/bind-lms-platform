@@ -11,7 +11,7 @@ import { AddStudentScreen, BulkAccessScreen } from "@/admin/screens/access";
 import { AdminHomeScreen } from "@/admin/screens/home";
 import { AdminLeaderboardScreen } from "@/admin/screens/leaderboard";
 import { AdminMoreScreen } from "@/admin/screens/more";
-import { FailedEmailsScreen, WallReportsScreen } from "@/admin/screens/queues";
+import { FailedEmailsScreen, WallReports } from "@/admin/screens/queues";
 import { SwitchesScreen, TestModeScreen } from "@/admin/screens/switches";
 import { LearningScreen } from "@/admin/screens/learning";
 import { currentSession } from "@/clinic/admin/today";
@@ -56,7 +56,7 @@ describe("as the Super Admin", () => {
 
   it("More groups every admin place in plain words and opens them", async () => {
     await render(<AdminMoreScreen />);
-    for (const id of ["more-messages", "more-people", "more-forms", "more-switches", "more-test-mode", "more-wall", "more-failed", "more-admins"]) expect(screen.getByTestId(id)).toBeTruthy();
+    for (const id of ["more-messages", "more-people", "more-forms", "more-switches", "more-test-mode", "more-failed", "more-admins"]) expect(screen.getByTestId(id)).toBeTruthy();
     // What a tab already holds is not repeated here.
     for (const id of ["more-access", "more-leaderboards", "more-lab", "more-lessons", "more-review", "more-add-students"]) expect(screen.queryByTestId(id)).toBeNull();
     expect(screen.getByText("What students can open")).toBeTruthy();
@@ -125,7 +125,7 @@ describe("as the Super Admin", () => {
   });
 
   it("wall reports and failed emails read real answers and act on them", async () => {
-    await render(<WallReportsScreen />);
+    await render(<WallReports />);
     expect(await screen.findByTestId("wall-33333333-3333-4333-8333-333333333333")).toBeTruthy();
     await render(<FailedEmailsScreen />);
     expect(await screen.findByTestId("failed-11111111-1111-4111-8111-111111111111")).toBeTruthy();

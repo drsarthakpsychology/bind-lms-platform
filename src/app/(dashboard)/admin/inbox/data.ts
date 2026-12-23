@@ -26,23 +26,6 @@ export type InboxThread = {
 
 export type InboxEmail = { id: string; fromEmail: string; fromName: string | null; subject: string; body: string; receivedAt: string };
 
-/** A student the admin can send login details to, from the Inbox. */
-export type LoginPerson = { name: string; email: string; roll: string | null };
-
-/** Every real student (no test or robot accounts), for the Inbox login finder. Never throws. */
-export async function loadLoginPeople(): Promise<LoginPerson[]> {
-  try {
-    const admin = createAdminClient();
-    const sight = await adminSight();
-    const { data } = await allRows(() => admin.from("profiles").select("id, name, email, roll_number, is_test").eq("role", "student").order("name", { ascending: true }).order("id"));
-    return (data ?? [])
-      .filter((p) => p.email && !sight.hiddenPeople.has(p.id as string))
-      .map((p) => ({ name: displayName((p.name as string | null) ?? null, String(p.email)), email: String(p.email), roll: (p.roll_number as string | null) ?? null }));
-  } catch {
-    return [];
-  }
-}
-
 const LIMIT = 400;
 
 /** Admin ids (Super Admin + View Admin): their replies count as "answered". */
@@ -73,24 +56,7 @@ async function waitingThreads(opts: { userId?: string } = {}) {
   return { ready: true as const, waiting };
 }
 
-/**
- * The top-bar count: threads waiting on an admin + unread email replies.
- * Cheap (four small reads) and cached per request; never throws.
- */
-export const loadInboxCounts = cache(async (): Promise<{ doubts: number; emails: number; total: number }> => {
-  try {
-    const [{ waiting }, { count }] = await Promise.all([
-      waitingThreads(),
-      createAdminClient().from("email_inbound").select("id", { count: "exact", head: true }).is("read_at", null).is("archived_at", null),
-    ]);
-    const emails = count ?? 0;
-    return { doubts: waiting.length, emails, total: waiting.length + emails };
-  } catch {
-    return { doubts: 0, emails: 0, total: 0 };
-  }
-});
-
-/** Everything for /admin/inbox (and a student's profile, with `userId`). */
+/** What waits for a reply, for installed apps' inbox (and a student's profile, with `userId`). */
 export async function loadInbox(opts: { userId?: string; withEmails?: boolean } = {}): Promise<{ ready: boolean; threads: InboxThread[]; emails: InboxEmail[] }> {
   const admin = createAdminClient();
   const { ready, waiting } = await waitingThreads({ userId: opts.userId });

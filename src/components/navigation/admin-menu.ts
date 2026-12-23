@@ -35,9 +35,8 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
     title: "Today",
     rows: [
       { href: "/admin", label: "Today", hint: "What needs you today", icon: "home", keywords: ["home", "overview", "today", "dashboard", "to do"], start: true },
-      { href: "/admin/inbox", label: "Inbox", hint: "Doubts and replies waiting on you", icon: "inbox", keywords: ["reply", "unanswered", "concerns"], start: true },
       { href: "/admin/emails", label: "Messages", hint: "Emails, notices and replies", icon: "mail", keywords: ["email", "mail", "notify", "announce", "send", "compose", "whatsapp"], start: true },
-      { href: "/admin/doubts", label: "Doubts and concerns", hint: "Questions and private worries students sent", icon: "doubt", keywords: ["questions", "complaints", "answer"] },
+      { href: "/admin/doubts", label: "Doubts and concerns", hint: "Questions and private worries students sent", icon: "doubt", keywords: ["questions", "complaints", "answer", "inbox", "reply", "unanswered", "concerns", "report", "reported"], start: true },
       { href: "/admin/triage", label: "Practice scores to check", hint: "AI practice sessions that need your eyes", icon: "fileCheck", keywords: ["needs a look", "review", "triage", "queue"] },
     ],
   },
@@ -112,7 +111,6 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
       { href: "/admin/psychopharm-review", label: "Medicines", hint: "Check the medicine pages", icon: "pill", keywords: ["psychopharm", "drug", "medicine editor"] },
       { href: "/admin/ai-cases", label: "AI practice cases", hint: "Cases made with AI", icon: "sparkles", keywords: ["ai cases", "ai", "generated"] },
       { href: "/admin/sim-review", label: "Practice sessions", hint: "AI patient sessions to review", icon: "mic", keywords: ["sim", "simulated", "consulting room"] },
-      { href: "/admin/wall-reports", label: "Reported doubts", hint: "Doubts and answers students reported", icon: "flag", keywords: ["wall reports", "report", "doubt", "answer", "post"] },
     ],
   },
 ];

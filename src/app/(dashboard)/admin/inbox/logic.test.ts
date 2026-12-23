@@ -20,8 +20,8 @@ describe("threadNeedsReply", () => {
     const res = threadNeedsReply(t(), [r("admin-1", "2026-11-01T11:00:00Z"), r("stu", "2026-11-01T12:00:00Z")], admins);
     expect(res).toEqual({ reason: "student-replied", lastAt: "2026-11-01T12:00:00Z" });
   });
-  it("does not count a doubt other students answered", () => {
-    expect(threadNeedsReply(t(), [r("peer", "2026-11-01T11:00:00Z")], admins)).toBeNull();
+  it("a doubt only a classmate answered still waits for the team", () => {
+    expect(threadNeedsReply(t(), [r("peer", "2026-11-01T11:00:00Z")], admins)?.reason).toBe("unanswered");
   });
   it("keeps a private concern until an admin answers", () => {
     expect(threadNeedsReply(t({ kind: "complaint" }), [r("peer", "2026-11-01T11:00:00Z")], admins)?.reason).toBe("concern");

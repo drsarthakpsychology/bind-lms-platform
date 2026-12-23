@@ -108,6 +108,7 @@ export function safeDetail(v: unknown): A.StudentDetail & Raw {
     }),
     recent: arr(d.recent).map((x) => ({ at: str(obj(x).at), what: str(obj(x).what), min: num(obj(x).min) })),
     learn: learn ? { xp: num(learn.xp), level: { title: str(obj(learn.level).title, "Starter") }, streak: num(learn.streak), best: num(learn.best), accuracy: numOr(learn.accuracy), answered: num(learn.answered), badges: num(learn.badges), mastery: num(learn.mastery), confusions: arr(learn.confusions).map((c) => str(c)).filter(Boolean), lessons: num(learn.lessons) } : null,
+    ...(d.points ? { points: { week: num(obj(d.points).week), all: num(obj(d.points).all), streak: num(obj(d.points).streak) } } : {}),
     sims: arr(d.sims).map((x) => ({ id: str(obj(x).id), status: str(obj(x).status), started_at: str(obj(x).started_at), ended_at: strOr(obj(x).ended_at) })),
     totals: { min30: num(totals.min30), activeDays: num(totals.activeDays) },
   };
@@ -171,11 +172,11 @@ export function todoHref(web: string): { app: string } | { web: string } {
   const [path = "", qs = ""] = web.split("?");
   const params = queryOf(qs);
   const q = { get: (k: string) => (params[k] ? encodeURIComponent(params[k]!) : null) };
-  if (path === "/admin/inbox") return { app: "/admin/messages" };
+  if (path === "/admin/inbox") return { app: "/admin/doubts" };
   if (path === "/admin/emails" && q.get("folder") === "inbox") return { app: "/admin/messages" };
   if (path === "/admin/emails" && q.get("folder") === "waiting") return { app: "/admin/messages?tab=waiting" };
   if (path === "/admin/emails" && q.get("folder") === "failed") return { app: "/admin/failed-emails" };
-  if (path === "/admin/wall-reports") return { app: "/admin/wall-reports" };
+  if (path === "/admin/wall-reports") return { app: "/admin/doubts?view=reported" };
   if (path === "/admin/flags") return { app: "/admin/switches" };
   if (path === "/admin/learning") return { app: "/admin/teaching" };
   if (path === "/admin/people") return { app: `/admin/people${q.get("view") ? `?view=${q.get("view")}` : ""}` };
@@ -183,7 +184,7 @@ export function todoHref(web: string): { app: string } | { web: string } {
   if (path === "/admin/activity") return { app: `/admin/activity${q.get("view") ? `?view=${q.get("view")}` : ""}` };
   if (path === "/admin/students/logins") return { app: "/admin/students?flag=login" };
   if (path === "/admin/students") return { app: "/admin/students" };
-  if (path === "/admin/doubts") return { app: "/admin/doubts" };
+  if (path === "/admin/doubts") return { app: `/admin/doubts${q.get("view") === "concerns" ? "?view=complaint" : q.get("view") === "reported" ? "?view=reported" : ""}` };
   if (path.startsWith("/admin/credentials")) return { app: "/admin/certificates" };
   if (path === "/admin/forms") return { app: "/admin/forms" };
   if (path === "/admin/lab") return { app: "/admin/lab" };

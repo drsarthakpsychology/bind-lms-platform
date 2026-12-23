@@ -1,5 +1,4 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { pushOnce } from "@/api/prefetch";
 
 import * as React from "react";
 import { View } from "react-native";
@@ -63,7 +62,8 @@ export function reportLine(r: WallReport): string {
   return r.about === "person" ? `The person who wrote this ${thing}: ${by}` : `A ${thing} by ${by}`;
 }
 
-export function WallReportsScreen() {
+/** Reported doubts and answers: a view of Doubts and concerns. */
+export function WallReports() {
   const c = useTheme();
   const q = useWallReports();
   const { run, busy, qc } = useWrite();
@@ -75,9 +75,8 @@ export function WallReportsScreen() {
       () => "Report closed. The writing stays where it is.",
       () => showNow<WallReport[]>(qc, keys.admin("wall-reports"), (rows) => rows.filter((r) => r.id !== id)),
     );
-  const n = q.data?.length ?? 0;
   return (
-    <Screen title="Reported doubts" lead={q.data ? (n ? `${plural(n, "report")} waiting` : "Nothing waiting") : undefined} testID="admin-wall-reports" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+    <View testID="admin-wall-reports">
       <Loaded q={q} what="reports" skeleton={<RowsSkeleton rows={4} />}>
         {(rows) =>
           rows.length ? (
@@ -110,11 +109,11 @@ export function WallReportsScreen() {
               ))}
             </View>
           ) : (
-            <EmptyState title="No reports waiting" body="When a student reports a doubt or an answer, it shows here." action={{ label: "Open Doubts", onPress: () => pushOnce("/admin/doubts") }} />
+            <EmptyState title="No reports waiting" body="When a student reports a doubt or an answer, it shows here." />
           )
         }
       </Loaded>
-    </Screen>
+    </View>
   );
 }
 

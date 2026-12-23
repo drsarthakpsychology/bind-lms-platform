@@ -135,8 +135,8 @@ export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
     {
       label: "Student concerns",
       count: complaints,
-      detail: "Private concerns students raised. Reply in the Inbox.",
-      href: "/admin/inbox",
+      detail: "Private concerns students raised. Reply in Doubts.",
+      href: "/admin/doubts?view=concerns",
       icon: "shieldAlert" as AdminTodoIcon,
       urgent: complaints > 0,
     },

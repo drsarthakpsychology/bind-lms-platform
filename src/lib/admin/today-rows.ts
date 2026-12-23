@@ -19,7 +19,7 @@ export function waitingRows(cohorts: readonly CohortWaiting[], g: GlobalWaiting,
   rows.push(
     { key: "submissions", label: "Submitted work", detail: "Lecture tasks to check", icon: "clipboardCheck", count: g.submissions, href: "/admin/submissions?status=pending" },
     { key: "doubts", label: "Doubts", detail: "No answer yet", icon: "doubt", count: g.doubts, href: "/admin/doubts?view=open" },
-    { key: "concerns", label: "Private concerns", detail: "Only you and the student see these", icon: "shieldCheck", count: g.concerns, href: "/admin/inbox" },
+    { key: "concerns", label: "Private concerns", detail: "Only you and the student see these", icon: "shieldCheck", count: g.concerns, href: "/admin/doubts?view=concerns" },
     { key: "enquiries", label: "Enquiries", detail: "Follow up by tomorrow", icon: "radar", count: g.enquiries, href: "/admin/people?view=follow-up" },
     { key: "replies", label: "Email replies", detail: canReply ? "Not read yet" : "Not read yet. Only the Super Admin can reply", icon: "mail", count: g.replies, href: "/admin/emails?folder=inbox" },
     { key: "failedEmails", label: "Failed emails", detail: "Did not go out", icon: "mail", count: g.failedEmails, href: "/admin/emails?folder=failed" },
