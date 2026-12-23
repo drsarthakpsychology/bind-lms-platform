@@ -24,7 +24,8 @@ import { sign, verify } from "@/lib/games/token";
 import { istToday } from "@/lib/learn/engine";
 import { MERGED_INTO } from "@/lib/learn/scenario-rich";
 import { choiceOrder } from "@/lib/learn/scenario-play";
-import { scenarioById, scenarioId } from "@/lib/learn/scenarios";
+import { decisionById } from "@/lib/learn/decisions";
+import { scenarioId } from "@/lib/learn/scenarios";
 import { answerScenarioBeat, dealScenarioRound, resumeScenarioRound } from "./actions";
 
 type Round = { u: string; r: string; ids: string[]; s: number; t: number; a: string[] };
@@ -40,8 +41,8 @@ beforeEach(() => {
 /** The place shown of the choice with this outcome. */
 function shownPick(token: string, si: number, bi: number, outcome: "best" | "ok" | "harm"): number {
   const t = verify<Round>(token)!;
-  const sc = scenarioById(t.ids[si]!)!;
-  const order = choiceOrder(t.s, sc.id, bi, sc.beats[bi]!.choices.length);
+  const sc = decisionById(t.ids[si]!)!;
+  const order = choiceOrder(t.s, sc, bi);
   const k = order.findIndex((i) => sc.beats[bi]!.choices[i]!.outcome === outcome);
   return k >= 0 ? k : order.findIndex((i) => sc.beats[bi]!.choices[i]!.outcome !== "best");
 }
@@ -124,7 +125,7 @@ describe("What would you do on the server", () => {
 
   it("deals never-played cases first, counting a merged-away id as its kept case", async () => {
     const [gone, kept] = [...MERGED_INTO.entries()][0]!;
-    const sc = scenarioById(kept)!;
+    const sc = decisionById(kept)!;
     h.history.set(gone, { item: gone, seen: 1, ok: true, at: Date.now() - 1000, due: null });
     const d = await dealScenarioRound({ noteId: sc.noteId });
     if (!d.ok) throw new Error(d.error);

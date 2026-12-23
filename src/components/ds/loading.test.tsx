@@ -11,7 +11,6 @@ import { join } from "node:path";
 import { ArticleLoading, BoardLoading, FormLoading, GameLoading, HomeLoading, HubLoading, ListLoading, PanelBones, ProfileLoading, StatsLoading, TableLoading } from "./loading";
 import { LoadingV2 } from "@/components/v2me/states";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PlayLoading } from "@/components/play/play-loading";
 import HomeRouteLoading from "@/app/(dashboard)/dashboard/loading";
 import GamesRouteLoading from "@/app/(dashboard)/games/loading";
 import { HomeV2Skeleton } from "@/app/(dashboard)/dashboard/home-v2";
@@ -61,14 +60,9 @@ describe("loading shapes (new design)", () => {
     expect(container.querySelectorAll("ul")).toHaveLength(1);
   });
 
-  it("/games shows the hub shape on the hub and the game frame under it", () => {
-    path = "/games";
-    const hub = render(<PlayLoading hub="/games" title="Games" cards={2} />);
-    expect(hub.getByText("Games")).toBeInTheDocument();
-    hub.unmount();
+  it("a game under /games shows the game frame", () => {
     path = "/games/blitz";
     const game = render(<UiV2 on><GamesRouteLoading /></UiV2>);
-    expect(game.queryByText("Games")).toBeNull();
     expect(game.container.querySelector(".max-w-4xl")).not.toBeNull();
   });
 });

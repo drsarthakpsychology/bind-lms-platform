@@ -41,6 +41,8 @@ export const HISTORY_TOOLS = [
   "weak-spots",
   "long",
   "testing",
+  // Questions that had no history before Quick quiz (src/lib/quick).
+  "quick",
 ] as const;
 export type HistoryTool = (typeof HISTORY_TOOLS)[number];
 

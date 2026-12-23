@@ -40,18 +40,12 @@ vi.mock("./osce/actions", async () => {
     loadOsceDebrief: osceDebrief,
   };
 });
-// The Two-minute clinic asks the server for the expert side at compare: this fake answers from the same bank.
-const clinicExpert = vi.hoisted(() => vi.fn());
-vi.mock("./two-minute-clinic/actions", () => ({ loadClinicExpert: clinicExpert }));
 vi.mock("@/lib/practice/competency-client", async (orig) => ({ ...(await orig<object>()), recordCompetencyEvent: vi.fn(async () => {}) }));
 
-import { TwoMinuteClinic } from "./two-minute-clinic/clinic";
 import { OsceStationView } from "./osce/osce-station";
 import { FormulationForge, type ForgeSeed } from "./formulation/forge";
 import { WeakSpotsDrill } from "./weak-spots/weak-spots-drill";
 import { QuizCheck } from "@/components/practice/quiz-check";
-import { CLINICS } from "@/lib/practice/clinic";
-import { clinicExpertOf, clinicLineOf } from "@/lib/practice/clinic-split";
 import type { DrillItem } from "@/lib/practice/weak-spots";
 import { resetHowTo } from "@/components/help/how-to";
 import { JudgmentArena } from "./judgment/judgment-arena";
@@ -72,49 +66,7 @@ afterEach(() => {
 });
 
 describe("finish sticker in the Practice tools", () => {
-  it("Two-minute clinic: naming the expert's first diagnosis is happy, a blank one is sad", async () => {
-    clinicExpert.mockReset().mockImplementation(async (id: string) => clinicExpertOf(CLINICS.find((c) => c.id === id)!));
-    const item = CLINICS[0];
-    render(<TwoMinuteClinic deck={CLINICS.map(clinicLineOf)} order={[item.id]} />);
-    fireEvent.click(screen.getByRole("button", { name: "Start the clock" }));
-    fireEvent.change(screen.getByLabelText(/Your differential/), { target: { value: item.expertDifferential[0] } });
-    expect(clinicExpert).not.toHaveBeenCalled();
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Compare with the expert" }));
-    });
-    expect(clinicExpert).toHaveBeenCalledWith(item.id);
-    expect(screen.getByText("Expert comparison")).toBeTruthy();
-    expect(screen.getByText(item.lesson)).toBeTruthy();
-    expect(showEndReaction).toHaveBeenCalledWith("streak");
 
-    showEndReaction.mockClear();
-    fireEvent.click(screen.getByRole("button", { name: "Next one-liner" }));
-    fireEvent.click(screen.getByRole("button", { name: "Start the clock" }));
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Compare with the expert" }));
-    });
-    expect(showEndReaction).toHaveBeenCalledWith("wrong");
-  });
-
-  it("Two-minute clinic: the page holds only the one-liners, and a failed load can be tried again", async () => {
-    const deck = CLINICS.map(clinicLineOf);
-    expect(Object.keys(deck[0]!).sort()).toEqual(["id", "line"]);
-    const item = CLINICS[1];
-    clinicExpert.mockReset().mockResolvedValueOnce(null).mockImplementation(async (id: string) => clinicExpertOf(CLINICS.find((c) => c.id === id)!));
-    render(<TwoMinuteClinic deck={deck} order={[item.id]} />);
-    expect(screen.queryByText(item.expertNext)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Start the clock" }));
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Compare with the expert" }));
-    });
-    expect(screen.getByText("The expert answer did not load.")).toBeTruthy();
-    expect(showEndReaction).not.toHaveBeenCalled();
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-    });
-    expect(screen.getByText(item.expertNext)).toBeTruthy();
-    expect(showEndReaction).toHaveBeenCalledTimes(1);
-  });
 
   it("OSCE: the role player's side and the walk-through load only at self-assessment", async () => {
     const { osceDebriefOf } = await import("@/lib/practice/osce-split");
@@ -204,7 +156,7 @@ describe("finish sticker in the Practice tools", () => {
     expect(showEndReaction).toHaveBeenCalledWith("wrong");
   });
 
-  it("Quiz checks (Landmark cases, Ethics, Decode): the score picks the sticker", () => {
+  it("Quiz checks (Decode): the score picks the sticker", () => {
     const items = [0, 1].map((n) => ({ id: `q${n}`, type: "best_response" as const, prompt: `Question ${n}?`, options: ["Right answer", "Wrong answer"], correct: 0, rationale: "Why.", source: "" }));
     const play = (name: string) => {
       render(<QuizCheck items={items} />);

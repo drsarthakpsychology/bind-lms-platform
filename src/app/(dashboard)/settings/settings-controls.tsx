@@ -3,9 +3,11 @@
 import * as React from "react";
 import { useTheme } from "next-themes";
 import { useFormStatus } from "react-dom";
-import { Eye, LogOut, Moon, Smile } from "lucide-react";
+import { Eye, LogOut, Moon, Smartphone, Smile, Volume2 } from "lucide-react";
 import { readCvd, writeCvd } from "@/lib/a11y/colour-blind";
 import { useReactionsOn } from "@/components/reactions/use-reaction";
+import { readFeel, subscribeFeel, writeFeel } from "@/lib/feel/prefs";
+import { haptic } from "@/lib/haptics";
 import { SwitchRow } from "@/components/v2me/switch-row";
 
 const CVD_EVENT = "vibha:cvd-change";
@@ -51,6 +53,23 @@ export function LearningSwitches() {
   return (
     <ul className={list}>
       <SwitchRow icon={<Smile />} title="Funny reactions" meta="A meme and a cheeky line after some answers" checked={funny} onChange={setFunny} />
+    </ul>
+  );
+}
+
+/** Vibration (phones that have it) and sounds. Each switch answers with what it turns on. */
+export function FeelSwitches() {
+  const sound = React.useSyncExternalStore(subscribeFeel, () => readFeel("sound"), () => false);
+  const vibration = React.useSyncExternalStore(subscribeFeel, () => readFeel("vibration"), () => true);
+  const canVibrate = React.useSyncExternalStore(noop, () => "vibrate" in navigator && window.matchMedia("(pointer: coarse)").matches, () => false);
+  const set = (p: "sound" | "vibration") => (on: boolean) => {
+    writeFeel(p, on);
+    if (on) haptic("success");
+  };
+  return (
+    <ul className={list}>
+      {canVibrate ? <SwitchRow icon={<Smartphone />} title="Vibration" meta="A small buzz when you tap and answer" checked={vibration} onChange={set("vibration")} /> : null}
+      <SwitchRow icon={<Volume2 />} title="Sounds" meta="Small sounds when you tap and answer. Never in a test, while reading or in attendance" checked={sound} onChange={set("sound")} />
     </ul>
   );
 }

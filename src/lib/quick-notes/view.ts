@@ -6,6 +6,7 @@ import { noteById } from "@/lib/learn/notes";
 import { SCENARIOS } from "@/lib/learn/scenarios";
 import { MEDS } from "@/lib/meds";
 import { MODULES } from "@/lib/study";
+import { topicOfDomain } from "@/lib/quick/types";
 import { quickNoteById } from "./index";
 import { CRITERIA_SOURCE_LINE, FOR_LEARNING_LINE, TOPIC_LABEL, TYPE_LABEL, type QuickNote, type Table } from "./types";
 import type { QuickLink, QuickNoteView, QuickSection } from "./view-types";
@@ -142,7 +143,7 @@ export function linksOf(n: QuickNote): { deeper: QuickLink[]; practise: QuickLin
     if (r) deeper.push({ label: r.title, meta: TYPE_LABEL[r.type], href: `/study/notes/${e(r.id)}`, target: { screen: "studyNote", noteId: r.id, web: `/study/notes/${e(r.id)}` } });
   }
   if (summary) {
-    const web = summary.quiz.lessonId ? `/prep/smart/play?lesson=${e(summary.quiz.lessonId)}&${from}` : `/prep/smart/coach?domain=${e(summary.quiz.domain ?? "")}&${from}`;
+    const web = summary.quiz.lessonId ? `/prep/smart/play?lesson=${e(summary.quiz.lessonId)}&${from}` : `/games/quiz?topic=${topicOfDomain(summary.quiz.domain)}&${from}`;
     practise.push({ label: "Quick quiz on this topic", meta: "Questions that check you know it", href: web, target: { screen: "practice", tool: "prep", web } });
     if (SCENARIOS.some((s) => s.noteId === summary.id)) {
       const w = `/practice/scenarios?note=${e(summary.id)}&${from}`;
@@ -150,9 +151,9 @@ export function linksOf(n: QuickNote): { deeper: QuickLink[]; practise: QuickLin
     }
   }
   for (const p of n.links.practice ?? []) {
-    if (p === "detective") practise.push({ label: "Diagnosis detective", meta: "Find the diagnosis from the clues", href: "/practice/detective", target: { screen: "practice", tool: "detective", web: "/practice/detective" } });
-    if (p === "mse") practise.push({ label: "MSE trainer", meta: "Describe a patient in the right words", href: "/practice/mse", target: { screen: "practice", tool: "mse", web: "/practice/mse" } });
-    if (p === "terms") practise.push({ label: "Say it clinically", meta: "Everyday words to clinical terms", href: "/practice/terms", target: { screen: "practice", tool: "terms", web: "/practice/terms" } });
+    if (p === "detective") practise.push({ label: "Guess from clues", meta: "Recognise it", href: "/practice/detective", target: { screen: "practice", tool: "detective", web: "/practice/detective" } });
+    if (p === "mse") practise.push({ label: "Mental state exam", meta: "Name what you see", href: "/games/mse", target: { screen: "game", game: "mse", web: "/games/mse" } });
+    if (p === "terms") practise.push({ label: "Clinical words", meta: "From what people say to what you write", href: "/games/quiz?topic=words", target: { screen: "practice", tool: "terms", web: "/games/quiz?topic=words" } });
   }
   for (const id of n.links.medicines ?? []) {
     const m = MEDS.find((x) => x.id === id);

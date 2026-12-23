@@ -60,7 +60,7 @@ export function SessionCalendar({ date, today, days, onPick }: { date: string; t
     onPick(d);
   };
   const week = own.weeks.find((w) => w.includes(date)) ?? own.weeks[0]!;
-  const nav = { width: layout.target, height: layout.target, alignItems: "center" as const, justifyContent: "center" as const, borderRadius: 24 };
+  const nav = { width: layout.target, height: layout.target, alignItems: "center" as const, justifyContent: "center" as const, borderRadius: 10 };
   const step = (n: number) => {
     haptic.select();
     if (view === "week") onPick(plusDays(date, n * 7));
@@ -124,7 +124,7 @@ export function SessionCalendar({ date, today, days, onPick }: { date: string; t
                     onPress={() => pick(d)}
                     scale={0.94}
                     style={{ flex: 1 }}
-                    innerStyle={{ minHeight: layout.target + 4, alignItems: "center", justifyContent: "center", gap: 3, borderRadius: 14, backgroundColor: open ? c.ink : "transparent" }}
+                    innerStyle={{ minHeight: layout.target + 4, alignItems: "center", justifyContent: "center", gap: 3, borderRadius: 10, backgroundColor: open ? c.ink : "transparent" }}
                   >
                     <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", borderWidth: isToday && !open ? 1.5 : 0, borderColor: c.link }}>
                       <T num style={{ color: open ? c.bg : outside ? c.muted : c.ink, fontFamily: open || isToday ? scale.bodyStrong.fontFamily : scale.body.fontFamily }}>
@@ -152,7 +152,7 @@ export function SessionCalendar({ date, today, days, onPick }: { date: string; t
                 accessibilityState={{ selected: open }}
                 onPress={() => pick(d)}
                 scale={0.98}
-                innerStyle={{ minHeight: layout.target, paddingHorizontal: space[3], paddingVertical: space[2], borderRadius: 14, borderWidth: 1.5, borderColor: open ? c.link : c.cardLine, backgroundColor: open ? c.pill : c.card, gap: 2 }}
+                innerStyle={{ minHeight: layout.target, paddingHorizontal: space[3], paddingVertical: space[2], borderRadius: 10, borderWidth: 1.5, borderColor: open ? c.link : c.cardLine, backgroundColor: open ? c.pill : c.card, gap: 2 }}
               >
                 <T v="bodyStrong" num style={d === today ? { color: c.link } : undefined}>
                   {d === today ? `Today, ${dayLabel(d)}` : dayLabel(d)}

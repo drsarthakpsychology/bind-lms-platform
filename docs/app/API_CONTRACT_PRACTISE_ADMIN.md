@@ -62,7 +62,7 @@ Every Practise route checks the gate of the website page it stands for before an
 
 | Status | Method and path | Request | Response | Calls |
 |---|---|---|---|---|
-| built | `GET /practise` | none | `PractiseHubData` | `practiseHub` (`src/lib/app-api/practise.ts`): `MAIN_TOOLS`, `THINK_TOOLS`, `MORE_TOOLS`, `shownTools`, `SOLO`, `WITH_OTHERS`, `computePracticeStates`, `lastPracticePlace`, `hubNewCases`, `BOARDS` |
+| built | `GET /practise` | none | `PractiseHubData` | `practiseHub` (`src/lib/app-api/practise-hub.ts`). `places` (five games, Revise today, Exam practice, with topics and other ways to play) and `practical` are what newer apps draw, from `src/lib/practise/places.ts`; `cases`, `games` and `prep` are the older rows, kept for older apps (`src/lib/practise/tools.ts`) |
 | built | `GET /practise/tools/:tool` | none (120 a minute) | `PractiseTool` | the tool's loader in `TOOLS` (`src/lib/app-api/practise.ts`), below |
 | built | `POST /play/:game/:action` | `PlayBody` | `PlayResult` | part one, section 2.11 (the website's server actions). Added here: ward and escape team modes, comorbid, league (below) |
 | built | `POST /practise/records/:kind` | the website route's JSON (128 KB) | that route's JSON | `forwardJson` (`src/lib/app-api/forward.ts`) into the website's own route (120 a minute, then the route's own limit) |

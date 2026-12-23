@@ -21,7 +21,7 @@ Website pages are under `src/app/(dashboard)`. Server routes are under
 | `/courses` | `/lectures` | `GET /courses` | done |
 | `/courses/[courseId]` | `/course/[courseId]` | `GET /courses/:courseId` | done |
 | `/courses/[c]/lessons/[l]` lecture page | `/lecture/[lessonId]` | `GET /lectures/:lessonId` | done |
-| Protected player (HLS AES-128, per-viewer key, watermark name + roll number, capture block, pause on capture) | `src/lecture/player.tsx`, `watermark.tsx`, `modules/capture-guard` | `POST /lectures/:id/stream`, then the website's `/api/media/stream` | done (FLAG_SECURE for the whole app in `app/_layout.tsx`; picture hidden and paused while captured or mirrored; refused on rooted phones) |
+| Protected player (HLS AES-128, per-viewer key, watermark name + roll number, capture block, pause on capture) | `src/lecture/player.tsx`, `watermark.tsx`, `modules/capture-guard` | `POST /lectures/:id/stream`, then the website's `/api/media/stream` | done (FLAG_SECURE always on while a video is on screen, and on the whole app for everyone but a full admin, `src/lib/screenshots.ts`; picture hidden and paused while captured or mirrored; refused on rooted phones) |
 | Resume where you left off | player starts at `StreamAccess.resumeSeconds` | `POST /lectures/:id/progress` (and the `/save` outbox when offline) | done |
 | Mark as watched / Complete and continue | lecture screen button | `POST /lectures/:id/complete` | done (409 `needs_submission` says to hand the assignment in first) |
 | Lecture materials (PDF, audio, image, links) | `/material/[id]` | `GET /materials/:id`, `GET /materials/:id/file` | done |

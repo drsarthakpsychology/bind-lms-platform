@@ -5,5 +5,5 @@ import { redirect } from "next/navigation";
  * (plan section 8). Old bookmarks and links land there instead of a 404.
  */
 export default function TodayRedirectPage() {
-  redirect("/prep/smart");
+  redirect("/dashboard");
 }

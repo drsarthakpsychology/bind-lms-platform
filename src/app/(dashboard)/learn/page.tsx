@@ -4,8 +4,9 @@ import { LEARN_GROUPS, visibleGroups } from "@/components/navigation/v2-config";
 import { withLecturesHref } from "@/components/navigation/nav-config";
 import { myLecturesHref } from "@/lib/courses/my-courses";
 import { BookOpen } from "lucide-react";
+import { medicinesOpen } from "@/components/navigation/blocks-config";
 import { IconTile, PageFrame } from "@/components/ds";
-import { HubGroups } from "@/components/ds/hub";
+import { HubGroups, HubTileGrid, MedicinesTile } from "@/components/ds/hub";
 
 export const metadata: Metadata = { title: "Learn" };
 
@@ -16,6 +17,16 @@ export default async function LearnPage() {
   // Lectures goes straight to the one course when there is exactly one (no redirect hop through /courses).
   const lectures = await myLecturesHref(nav.profile.id, nav.profile.role, nav.profile.scope);
   const groups = visibleGroups(LEARN_GROUPS, nav.access).map((g) => ({ ...g, rows: withLecturesHref(g.rows, lectures) }));
+  if (nav.blocks) {
+    return (
+      <PageFrame title="Learn" area="learn" className="gap-6 md:gap-8">
+        {medicinesOpen(nav.access) ? (
+          <MedicinesTile />
+        ) : null}
+        <HubTileGrid label="Learn" rows={groups.flatMap((g) => g.rows)} />
+      </PageFrame>
+    );
+  }
   return (
     <PageFrame title="Learn" area="learn" band art={<IconTile><BookOpen /></IconTile>}>
       <HubGroups groups={groups} />

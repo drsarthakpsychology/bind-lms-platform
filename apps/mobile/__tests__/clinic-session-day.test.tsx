@@ -188,6 +188,8 @@ describe("Mistaken sessions", () => {
     const c = { ...classToday(), id: "fresh-one", title: "DAY 1", slotId: null, oneOff: true, start: "06:00", end: "07:00" };
     clinicMock.state().sessions.push(c);
     await render(<AdminClinicScreen />);
+    await wf(() => expect(screen.getByTestId(`a-s-${c.id}-change`)).toBeTruthy());
+    await fireEvent.press(screen.getByTestId(`a-s-${c.id}-change`));
     await wf(() => expect(screen.getByTestId(`a-s-${c.id}-remove`)).toBeTruthy());
     await fireEvent.press(screen.getByTestId(`a-s-${c.id}-remove`));
     await wf(() => expect(screen.getByTestId("remove-confirm")).toBeTruthy());
@@ -208,6 +210,8 @@ describe("Mistaken sessions", () => {
     const c = classToday();
     clinicMock.state().scans[`${c.id}|u-student`] = { inAt: new Date().toISOString(), outAt: null, manual: true, note: "test", onTime: null };
     await render(<AdminClinicScreen />);
+    await wf(() => expect(screen.getByTestId(`a-s-${c.id}-change`)).toBeTruthy());
+    await fireEvent.press(screen.getByTestId(`a-s-${c.id}-change`));
     await wf(() => expect(screen.getByTestId(`a-s-${c.id}-cancel-now`)).toBeTruthy());
     expect(screen.queryByTestId(`a-s-${c.id}-remove`)).toBeNull();
   });

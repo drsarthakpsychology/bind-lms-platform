@@ -168,6 +168,8 @@ export type OpdPage = {
 export type MyAttendance = {
   /** came / counted (sessions on leave are in neither); null before the first. */
   pct: number | null;
+  /** The percent a certificate needs in this batch (the admin sets it; 75 by default). */
+  needed: number;
   /** Came on time. */
   present: number;
   /** Came and left early with approved leave. */

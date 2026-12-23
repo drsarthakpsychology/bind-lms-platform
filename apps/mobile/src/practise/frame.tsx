@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { Check, CircleHelp, FileText, X } from "lucide-react-native";
 import * as React from "react";
 import { type ScrollView, View } from "react-native";
@@ -21,7 +20,7 @@ import { SoonState } from "./soon";
 import { beats, ClosingRule, Confetti, curves, dur, PixelBurst, presets, Press, shift, ProgressRing, RollingNumber, scaled, springs, staggerDelay, useCelebrate, useMotionTier } from "@/motion";
 import { MaskUp, PixelLoader, useSlow } from "@/moments/parts";
 import { emblemOn, useGameAccent } from "./accents";
-import { ALL_ENTRIES, type Icon } from "./catalog";
+import { iconOf, type Icon } from "./catalog";
 import { EntryIcon } from "./icons";
 import { Bump } from "./fx";
 import { moodForScore, reactions, StickerLayer } from "./reactions";
@@ -157,7 +156,7 @@ export function GameFrame({ title, howTo, score, scoreLabel = "Score", hud, head
               {title}
             </T>
             {score !== undefined ? (
-              <View accessible accessibilityLabel={`${scoreLabel} ${score}`} style={{ minHeight: 40, paddingHorizontal: space[3], borderRadius: 20, backgroundColor: c.fieldTint, alignItems: "center", justifyContent: "center" }}>
+              <View accessible accessibilityLabel={`${scoreLabel} ${score}`} style={{ minHeight: 40, paddingHorizontal: space[3], borderRadius: 10, backgroundColor: c.fieldTint, alignItems: "center", justifyContent: "center" }}>
                 <Bump value={score}>
                   {scoreN !== null ? (
                     <RollingNumber value={scoreN} v="h3" tone="onField" testID="game-score" />
@@ -375,7 +374,7 @@ export function StartScreen<V extends string>({
   const c = useTheme();
   const reduce = useReducedMotion();
   const [help, setHelp] = React.useState(false);
-  const mark = icon ?? ALL_ENTRIES.find((e) => e.title === title)?.icon;
+  const mark = icon ?? iconOf(title);
   // The rules show in the empty middle until the first Play on this phone; after that, one link.
   const rules = useSeen(`howto.${testID ?? title}`);
   const play = () => {
@@ -479,13 +478,16 @@ export function Lives({ left, total }: { left: number; total: number }) {
   );
 }
 
+/** More bars than this are too thin to see, and a wrong number from a server must not freeze the phone. */
+const MAX_BARS = 60;
+
 /** Steps as a strip of short bars: done, current, still to come. */
 export function StepStrip({ at, total, marks }: { at: number; total: number; marks?: ("ok" | "miss" | null)[] }) {
   const c = useTheme();
   const on = useOnField();
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={`Step ${Math.min(at + 1, total)} of ${total}`} style={{ flexDirection: "row", gap: 4 }}>
-      {Array.from({ length: total }, (_, i) => {
+      {Array.from({ length: Math.min(total, MAX_BARS) }, (_, i) => {
         const m = marks?.[i];
         const bg = on ? (m === "ok" ? c.lime : m === "miss" ? c.missBg : i === at ? c.onField : c.fieldTint) : m === "ok" ? (c.dark ? c.primary : c.ink) : m === "miss" ? c.danger : i === at ? c.accent : c.fieldLine;
         return <View key={i} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: bg }} />;
@@ -548,7 +550,7 @@ export function Verdict({ right, title, why, seed = 0, learn, partial }: { right
   const head = title ?? (partial ? "Partly right." : funny ? pool[seed % pool.length]! : right ? "Right." : "Not this one.");
   React.useEffect(() => {
     if (right) haptic.success();
-    else haptic.warn();
+    else haptic.wrong();
     // TalkBack reads the live region below; VoiceOver needs it said.
     sayOnIos(why ? `${head} ${why}` : head);
     // Once per verdict: the words belong to this seed.
@@ -657,7 +659,7 @@ export function EndPanel({ kicker = "Round over", score, scoreOf, line, stats, r
           </T>
         ) : null}
       </View>
-      {ratio !== null && (total ?? 0) > 1 ? <ProgressRing pct={Math.round(ratio * 100)} size={64} stroke={7} color={onLayer ? (c.dark ? c.lime : c.brand) : c.lime} track={onLayer ? c.hairline : c.fieldTint} label={`${Math.round(ratio * 100)} percent right`} /> : null}
+      {ratio !== null && (total ?? 0) > 1 ? <ProgressRing pct={Math.round(ratio * 100)} size={64} stroke={7} color={onLayer ? c.accent : c.lime} track={onLayer ? c.hairline : c.fieldTint} label={`${Math.round(ratio * 100)} percent right`} /> : null}
     </Animated.View>
   );
   // The big number belongs on the field: hand it to the frame, take it back on the way out.
@@ -726,7 +728,7 @@ export function FrameLoading({ title }: { title: string }) {
         <Skeleton h={16} />
         <Skeleton w="85%" h={16} />
         {[0, 1, 2, 3].map((k) => (
-          <Skeleton key={k} h={52} r={18} />
+          <Skeleton key={k} h={52} r={12} />
         ))}
       </View>
     </GameFrame>

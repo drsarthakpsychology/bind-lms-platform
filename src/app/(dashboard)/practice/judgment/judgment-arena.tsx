@@ -108,7 +108,7 @@ export function JudgmentArena({ items }: { items: (SctItem & { key: SctKey })[] 
         }
         action={
           <Link
-            href="/practice"
+            href="/practise"
             className="inline-flex min-h-11 items-center gap-2 rounded-md border-2 border-foreground bg-primary px-5 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform hover:-translate-y-0.5 active:translate-y-px"
           >
             Back to practice

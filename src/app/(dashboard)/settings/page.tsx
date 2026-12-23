@@ -17,6 +17,9 @@ import { uiV2Role } from "@/lib/ui/v2-server";
 import { LEGAL } from "@/lib/legal-constants";
 import { PermissionList } from "@/components/permissions/permission-list";
 import { MyPhoto } from "@/components/profile-photo/my-photo";
+import { isFeatureEnabled } from "@/lib/flags";
+import { DailyGoal } from "@/components/settings/daily-goal";
+import { loadLearnState, saveLearnState } from "../study/actions";
 import { SettingsV2 } from "./settings-v2";
 import { ReminderSwitches } from "@/components/settings/reminder-switches";
 import { activePushTargets } from "@/lib/app-api/devices";
@@ -58,6 +61,7 @@ export default async function SettingsPage() {
   const devices = myDevices ? <DevicesSection lines={myDevices.lines} browsersReady={myDevices.browsersReady} /> : null;
 
   if (await uiV2Role(role)) {
+    const learning = role === "student" && session.profile.scope !== "lectures_only" && (await isFeatureEnabled("learn"));
     return (
       <SettingsV2
         userId={session.profile.id}
@@ -69,6 +73,7 @@ export default async function SettingsPage() {
         whatsappHref={`https://wa.me/${LEGAL.phone.replace(/[^\d]/g, "")}`}
         reminders={reminders}
         study={study}
+        goal={learning ? <DailyGoal serverState={await loadLearnState()} save={saveLearnState} /> : null}
         devices={devices}
         teamNumber={role === "student" ? <TeamNumberSetting /> : null}
       />

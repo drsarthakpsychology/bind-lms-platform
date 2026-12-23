@@ -150,7 +150,7 @@ function TopBar({ y, ch, vh, topInset, onJump }: { y: SharedValue<number>; ch: S
     <View style={{ position: "absolute", top: 0, left: 0, right: 0, paddingTop: topInset, backgroundColor: c.field }}>
       <View style={{ height: BAR_H, paddingLeft: G, paddingRight: space[3], flexDirection: "row", alignItems: "center", justifyContent: "space-between", width: "100%", maxWidth: 640, alignSelf: "center" }}>
         <Name />
-        <Press onPress={onJump} testID="welcome-jump" accessibilityRole="button" accessibilityLabel="Jump to a part of this page" innerStyle={{ minHeight: 44, paddingLeft: space[4], paddingRight: space[3], borderRadius: 22, backgroundColor: c.fieldTint, flexDirection: "row", alignItems: "center", gap: space[1] }}>
+        <Press onPress={onJump} testID="welcome-jump" accessibilityRole="button" accessibilityLabel="Jump to a part of this page" innerStyle={{ minHeight: 44, paddingLeft: space[4], paddingRight: space[3], borderRadius: 10, backgroundColor: c.fieldTint, flexDirection: "row", alignItems: "center", gap: space[1] }}>
           <T v="small" tone="onField" style={{ fontFamily: fonts.bold }}>
             Jump to
           </T>
@@ -229,7 +229,7 @@ function Opening({ minHeight }: { minHeight: number }) {
       <FadeUp delay={1000}>
         <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: G, gap: space[2] }} accessibilityLabel={`In the programme: ${STICKERS.join(", ")}`}>
           {STICKERS.map((s) => (
-            <View key={s} style={{ minHeight: 36, paddingHorizontal: space[4], borderRadius: 18, backgroundColor: c.fieldTint, justifyContent: "center" }}>
+            <View key={s} style={{ minHeight: 36, paddingHorizontal: space[4], borderRadius: 10, backgroundColor: c.fieldTint, justifyContent: "center" }}>
               <T v="small" tone="onField">
                 {s}
               </T>
@@ -401,7 +401,7 @@ function useCardWidth(): number {
 function Chip({ children }: { children: string }) {
   const c = useTheme();
   return (
-    <View style={{ minHeight: 36, paddingHorizontal: space[4], borderRadius: 18, backgroundColor: c.card, justifyContent: "center" }}>
+    <View style={{ minHeight: 36, paddingHorizontal: space[4], borderRadius: 10, backgroundColor: c.card, justifyContent: "center" }}>
       <T v="small">{children}</T>
     </View>
   );
@@ -610,7 +610,7 @@ function YourWeek({ onTop }: { onTop: (y: number) => void }) {
         {WEEK.days.map((d) => {
           const on = d.live === weekend;
           return (
-            <View key={d.d} style={{ flex: 1, height: 44, borderRadius: 22, backgroundColor: on ? c.ink : c.card, alignItems: "center", justifyContent: "center" }}>
+            <View key={d.d} style={{ flex: 1, height: 44, borderRadius: 12, backgroundColor: on ? c.ink : c.card, alignItems: "center", justifyContent: "center" }}>
               <T v="caption" tone={on ? "onInk" : "muted"} maxFontSizeMultiplier={1.1}>
                 {d.d}
               </T>
@@ -618,8 +618,8 @@ function YourWeek({ onTop }: { onTop: (y: number) => void }) {
           );
         })}
       </View>
-      <View accessibilityRole="tablist" onLayout={(e) => setW(e.nativeEvent.layout.width - 8)} style={{ flexDirection: "row", backgroundColor: c.card, borderRadius: 26, padding: 4 }}>
-        {w > 0 ? <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 4, top: 4, bottom: 4, width: w / 2, borderRadius: 22, backgroundColor: c.raised }, pill]} /> : null}
+      <View accessibilityRole="tablist" onLayout={(e) => setW(e.nativeEvent.layout.width - 8)} style={{ flexDirection: "row", backgroundColor: c.card, borderRadius: 12, padding: 4 }}>
+        {w > 0 ? <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 4, top: 4, bottom: 4, width: w / 2, borderRadius: 12, backgroundColor: c.raised }, pill]} /> : null}
         {[false, true].map((v) => (
           <Press key={String(v)} accessibilityRole="tab" accessibilityState={{ selected: weekend === v }} onPress={() => pick(v)} feel="none" style={{ flex: 1 }} innerStyle={{ minHeight: 44, alignItems: "center", justifyContent: "center" }} testID={v ? "week-weekend" : "week-weekday"}>
             <T v="small" tone={weekend === v ? "ink" : "muted"} style={{ fontFamily: fonts.bold }}>

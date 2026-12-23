@@ -49,7 +49,7 @@ async function request(kind: PermKind): Promise<PermState> {
     // Android 13+ shows the notification question only once a channel exists.
     if (Platform.OS === "android") {
       // eslint-disable-next-line import/namespace -- re-exported with export *
-      await Notifications.setNotificationChannelAsync("default", { name: "Messages and reminders", importance: Notifications.AndroidImportance.DEFAULT, lightColor: "#1d44d8" }).catch(() => undefined);
+      await Notifications.setNotificationChannelAsync("default", { name: "Messages and reminders", importance: Notifications.AndroidImportance.DEFAULT, lightColor: "#2a37e8" }).catch(() => undefined);
     }
     return stateOf(await Notifications.requestPermissionsAsync());
   } catch {

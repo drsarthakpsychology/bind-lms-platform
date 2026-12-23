@@ -13,13 +13,12 @@ export const STUDENT_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Home", icon: "home", exact: true },
   { href: "/study", label: "Study", icon: "bookOpen" },
   { href: "/courses", label: "Lectures", icon: "play" },
-  { href: "/assignments", label: "My tasks", short: "Tasks", icon: "clipboardCheck" },
+  { href: "/assignments", label: "Assignments", icon: "clipboardCheck" },
   // Medicines sits next to Exam Prep (both are "look it up and revise").
   { href: "/practice/medicines", label: "Medicines", icon: "pill" },
   // Psychology Entrance & Competitive Exam Preparation: short label here; the page title carries the full name.
-  { href: "/prep", label: "Exam Prep", icon: "target" },
-  { href: "/practice", label: "Practice", icon: "stethoscope" },
-  { href: "/games", label: "Games", icon: "gamepad" },
+  { href: "/practise", label: "Practise", icon: "stethoscope" },
+  { href: "/prep", label: "Exam practice", icon: "target" },
   { href: "/progress", label: "Progress", icon: "chart", section: "More" },
   { href: "/doubts", label: "Doubts", icon: "doubt", section: "More" },
   { href: "/achievements", label: "Achievements", short: "Badges", icon: "award", section: "More" },
@@ -36,7 +35,7 @@ export const STUDENT_ITEMS: NavItem[] = [
 export const LECTURE_ONLY_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Home", icon: "home", exact: true },
   { href: "/courses", label: "Lectures", icon: "play" },
-  { href: "/assignments", label: "My tasks", short: "Tasks", icon: "clipboardCheck" },
+  { href: "/assignments", label: "Assignments", icon: "clipboardCheck" },
   { href: "/doubts", label: "Doubts", icon: "doubt" },
   { href: "/journey", label: "My journey", icon: "route" },
 ];
@@ -270,7 +269,7 @@ export function adminSectionFor(pathname: string): AdminSection | null {
 export const ADMIN_SIDEBAR: NavItem[] = ADMIN_ITEMS;
 
 /** Study-side places that only appear once Study is unlocked (no links to locked screens). */
-const STUDY_ONLY = ["/study", "/games", "/prep", "/progress"];
+const STUDY_ONLY = ["/study", "/practise", "/prep", "/progress"];
 
 export function withStudy(items: NavItem[], showStudy: boolean): NavItem[] {
   return showStudy ? items : items.filter((i) => !STUDY_ONLY.includes(i.href));

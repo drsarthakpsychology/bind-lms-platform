@@ -88,6 +88,12 @@ export function questionOf(q: { id: string; options: string[] }): TermsQuestion 
   return f ? { id: f.id, prompt: f.prompt, ...(f.language ? { language: f.language } : {}), options: q.options, kind: f.kind } : null;
 }
 
+/** Every question of the game by id, for the Quick quiz (src/lib/quick): how hard it is, and the clinical word it asks for. */
+export const TERM_CARDS: { id: string; level: number; term?: string }[] = [...CARDS.map((c) => ({ id: c.id, level: c.level, term: c.term })), ...WORDS.map((w) => ({ id: `words-${w.better}`, level: 1 }))];
+/** What the patient or family said, for a phrase card. */
+const PHRASES = new Map(CARDS.map((c) => [c.id, c.phrase]));
+export const termPhrase = (id: string): string | null => PHRASES.get(id) ?? null;
+
 /** Check a pick (it must be one of the options shown). */
 export function checkPick(q: { id: string; options: string[] }, pick: string): TermsReveal | null {
   const f = fullFor(q.id);

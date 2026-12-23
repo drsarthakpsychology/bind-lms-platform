@@ -81,7 +81,7 @@ export function ManagementClient({ admins, me }: { admins: AdminRow[]; me: { id:
               </div>
               {a.id !== me.id && (
                 <>
-                  <select
+                  <select aria-label={`What ${a.email} can do`}
                     value={a.role}
                     onChange={async (e) => {
                       const r = e.target.value as Role;

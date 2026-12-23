@@ -4,8 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * The finish sticker in the Learn games (What would you do, Say it
- * clinically, Clinic detective): a good round pops a happy one, a poor round
+ * The finish sticker in Patient decisions and Guess from clues: a good round pops a happy one, a poor round
  * a sad one. The store is mocked so the test reads the mood asked for.
  */
 
@@ -28,8 +27,8 @@ vi.mock("@/app/(dashboard)/practice/detective/actions", async () => {
   let tok: import("@/lib/learn/detective-deal").DealToken | null = null;
   const at = (r: number) => m.caseAt(tok, "u", r, mask)!;
   return {
-    dealDetective: async (f: "mixed" | "drug" | "disorder") => {
-      const d = m.deal("u", "run1", m.poolFor(f).map((c) => c.answer), mask, () => 0.5);
+    dealDetective: async () => {
+      const d = m.deal("u", "run1", m.poolFor("mixed").map((c) => c.answer), mask, () => 0.5);
       tok = d.payload;
       return { ok: true, token: "t", run: "run1", rounds: d.rounds };
     },
@@ -72,38 +71,38 @@ afterEach(() => {
 const tap = (name: string | RegExp) => act(async () => void fireEvent.click(screen.getByRole("button", { name })));
 async function playScenarios(outcome: "best" | "harm") {
   render(<ScenarioGame serverState={null} save={save} {...fakeScenarioActions(() => SCENARIOS.slice(0, 5))} />);
-  await tap("Start");
+  await act(async () => {});
   for (const sc of SCENARIOS.slice(0, 5)) {
     for (const beat of sc.beats) {
       const c = beat.choices.find((x) => x.outcome === outcome) ?? beat.choices.find((x) => x.outcome !== "best")!;
       await tap(c.text);
-      await tap(/What happens next|Next patient|Finish/);
+      await tap(/What happens next|Next patient|See how you did/);
     }
   }
 }
 
 describe("finish sticker in the Learn games", () => {
-  it("What would you do: every best response pops a happy sticker", async () => {
+  it("Patient decisions: every best response pops a happy sticker", async () => {
     await playScenarios("best");
-    expect(screen.getByText(/What would you do\? complete/)).toBeTruthy();
+    expect(screen.getByText("Every one.", { exact: false })).toBeTruthy();
     expect(showEndReaction).toHaveBeenCalledTimes(1);
     expect(showEndReaction).toHaveBeenCalledWith("streak");
   });
 
-  it("What would you do: risky choices pop a sad sticker", async () => {
+  it("Patient decisions: risky choices pop a sad sticker", async () => {
     await playScenarios("harm");
     expect(showEndReaction).toHaveBeenCalledWith("wrong");
   });
 
-  it("Clinic detective: solving every case on the first clue pops a happy sticker", async () => {
+  it("Guess from clues: solving every case on the first clue pops a happy sticker", async () => {
     render(<Detective serverState={null} save={save} />);
-    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Mixed" })));
+    await act(async () => {});
     for (const c of CASES.slice(0, 8)) {
       await act(async () => void fireEvent.click(await screen.findByRole("button", { name: conceptById(c.answer)!.term })));
-      await act(async () => void fireEvent.click(await screen.findByRole("button", { name: /Next case|See results/ })));
+      await act(async () => void fireEvent.click(await screen.findByRole("button", { name: /Next case|See how you did/ })));
     }
     await act(async () => {});
-    expect(screen.getByText(/Detective · 320 points complete/)).toBeTruthy();
+    expect(screen.getByText("Every one.", { exact: false })).toBeTruthy();
     expect(showEndReaction).toHaveBeenCalledWith("streak");
   });
 });

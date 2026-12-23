@@ -7,9 +7,19 @@ export const WRONG_PENALTY = 5;
 export const ROUNDS = 8;
 export const CLUES = 4;
 
-export type Family = "drug" | "disorder" | "mixed";
+/** "mixed" is the disorder and medicine cases (all an older app knows); "patient" the clinic patients; "all" everything. */
+export type Family = "drug" | "disorder" | "mixed" | "patient" | "all";
+/** What a student can ask for, in the Change topic sheet. */
+export const FAMILIES: { id: Family; label: string; line: string }[] = [
+  { id: "all", label: "Everything", line: "Patients, disorders and medicines." },
+  { id: "patient", label: "Patients", line: "What would you put first?" },
+  { id: "disorder", label: "Disorders", line: "Name the disorder from its clues." },
+  { id: "drug", label: "Medicines", line: "Name the medicine from its clues." },
+];
+/** After a clinic patient: the expert's list in order, the next question to ask, and the lesson. */
+export type ClinicReveal = { list: string[]; next: string; lesson: string };
 /** What the browser holds for one round. */
-export type DealtRound = { options: string[]; clue: string; /** Free starting picture, shown before clue 1. */ picture?: string; /** The options as names (the app shows these; `options` are ids). */ names?: string[] };
+export type DealtRound = { options: string[]; clue: string; /** Free starting picture, shown before clue 1. */ picture?: string; /** The options as names (the app shows these; `options` are ids). */ names?: string[]; /** This case has no guided hints. */ noHints?: true };
 /** Up to three guided hints a case: the first is free, the next two cost HINT_COST points each. */
 export const HINTS = 3;
 export const HINT_COST = [0, 5, 5] as const;

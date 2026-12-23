@@ -100,13 +100,13 @@ describe("links", () => {
 });
 
 describe("Learn screens", () => {
-  it("the Learn hub keeps lectures, hand-ins and doubts, and points modules to Study", async () => {
+  it("the Learn hub holds lectures, tasks, doubts, medicines, modules and notes", async () => {
     await render(<LearnHub />);
     // To do plus Do it again in the mock list (a case summary, a LinkedIn post, a quiz, a reflection to redo).
-    expect(await screen.findByText("Hand-ins · 4")).toBeTruthy();
+    expect(await screen.findByText("Assignments, 4")).toBeTruthy();
     expect(screen.getByTestId("learn-doubts")).toBeTruthy();
-    for (const gone of ["learn-modules", "learn-module", "learn-notes", "learn-reference", "learn-map"]) expect(screen.queryByTestId(gone)).toBeNull();
-    fireEvent.press(await screen.findByTestId("learn-to-study"));
+    for (const id of ["learn-medicines", "learn-notes", "learn-lectures"]) expect(await screen.findByTestId(id)).toBeTruthy();
+    fireEvent.press(await screen.findByTestId("learn-modules"));
     expect(router.push).toHaveBeenLastCalledWith("/library?side=modules");
   });
 

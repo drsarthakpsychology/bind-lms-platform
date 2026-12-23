@@ -15,7 +15,7 @@ import MyTasksPage from "./page";
 
 const row = (id: string, state: string, over: Record<string, unknown> = {}) => ({ id, lessonId: `L${id}`, courseId: "c1", title: "Your task", lessonTitle: `Lecture ${id}`, week: 1, dueAt: null, status: "not_started", score: null, state, isLate: false, ...over });
 
-describe("My tasks page", () => {
+describe("Assignments page", () => {
   it("groups Do it again first, then To do soonest due first, Sent, Accepted; each row opens the lecture's task", async () => {
     h.rows = [row("1", "accepted"), row("2", "not_done", { dueAt: "2026-12-20T00:00:00Z" }), row("3", "sent", { isLate: true }), row("4", "redo"), row("5", "not_done", { dueAt: "2026-12-16T12:30:00Z" })];
     const html = renderToStaticMarkup(await MyTasksPage());
@@ -30,7 +30,7 @@ describe("My tasks page", () => {
   });
   it("says so plainly when there is nothing", async () => {
     h.rows = [];
-    expect(renderToStaticMarkup(await MyTasksPage())).toContain("No tasks yet");
+    expect(renderToStaticMarkup(await MyTasksPage())).toContain("No assignments yet");
   });
   it("sends an admin (not previewing as a student) to the review screen", async () => {
     h.role = "admin";

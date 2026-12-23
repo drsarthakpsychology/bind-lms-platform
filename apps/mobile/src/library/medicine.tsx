@@ -215,7 +215,7 @@ export function MedicinePageView({ page, jump }: { page: MedicinePage; jump?: st
               page.family ? { testID: "med-family", title: `Compare the whole family: ${page.family.name}`, icon: <Layers size={20} color={c.ink} />, onPress: () => pushOnce(`/medicine/class/${encodeURIComponent(page.family!.id)}`) } : null,
               { testID: "med-compare", title: "Compare with one other medicine", icon: <ArrowLeftRight size={20} color={c.ink} />, onPress: () => setComparing(true) },
               page.study ? { testID: "med-study", title: `Learn it in Study: ${page.study.title}`, icon: <BookOpen size={20} color={c.ink} />, onPress: () => openTarget(page.study!.target) } : null,
-              { testID: "med-practise", title: "Rx Detective", meta: "Practise medicines, receptors and risky mixes", icon: <Dumbbell size={20} color={c.ink} />, onPress: () => pushOnce("/game/rx") },
+              { testID: "med-practise", title: "Quiz me on medicines", meta: "How they work, side effects, risky mixes", icon: <Dumbbell size={20} color={c.ink} />, onPress: () => pushOnce("/game/quiz?topic=medicines") },
             ]}
           />
         </View>

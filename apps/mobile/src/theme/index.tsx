@@ -91,6 +91,22 @@ export function useTheme(): Palette {
   return React.useContext(ThemeContext);
 }
 
+/**
+ * Ordinary pages: the parts made for the blue field (a back button, the title,
+ * the "now" card) drawn on the page instead. `Screen` puts its top bar and head
+ * in this, so one part works on a page and on a blue screen.
+ */
+export function PageField({ children }: { children: React.ReactNode }) {
+  const c = useTheme();
+  const page = React.useMemo(() => onPage(c), [c]);
+  return <ThemeContext.Provider value={page}>{children}</ThemeContext.Provider>;
+}
+
+/** A palette whose field is the page. */
+export function onPage(c: Palette): Palette {
+  return { ...c, field: c.bg, onField: c.ink, onFieldMuted: c.muted, fieldTint: c.card, mark: c.accent };
+}
+
 /** The accent family of the area this part sits in (neutral greys outside one), and whether there is one. */
 export function useAccent(): Swatch & { on: boolean } {
   const c = useTheme();

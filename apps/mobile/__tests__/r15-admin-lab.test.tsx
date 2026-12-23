@@ -9,7 +9,7 @@ import * as React from "react";
 
 import { mock } from "@/api/mock/server";
 import { AdminLabMarksScreen, AdminLabRecordScreen, AdminLabScreen, labListItems, labMarkLine, labReportLine } from "@/admin/screens/lab";
-import { AdminMoreScreen } from "@/admin/screens/more";
+import { LearningScreen } from "@/admin/screens/learning";
 import { todoHref } from "@/admin/safe";
 import { session } from "@/auth";
 import { render } from "./utils";
@@ -51,9 +51,9 @@ describe("as an admin", () => {
     params.mockReturnValue({});
   });
 
-  it("More opens Lab work", async () => {
-    await render(<AdminMoreScreen />);
-    await waitFor(() => expect(screen.getByTestId("more-lab")).toBeTruthy());
+  it("Teaching opens Lab work", async () => {
+    await render(<LearningScreen />);
+    await waitFor(() => expect(screen.getByTestId("learn-lab")).toBeTruthy());
   });
 
   it("lists who did each practical and filters by cohort", async () => {

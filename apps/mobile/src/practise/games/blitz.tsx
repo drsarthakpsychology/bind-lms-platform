@@ -193,13 +193,13 @@ export function BlitzGame() {
     );
   };
 
-  if (phase.t === "start") return <StartScreen testID="blitz-start" title="Blitz" line="Fast facts against the clock. Sixty seconds, as many as you can." howTo={HOW} onPlay={() => void start()} busy={mv.pending} error={mv.error} />;
+  if (phase.t === "start") return <StartScreen testID="blitz-start" title="Against the clock" line="Fast facts against the clock. Sixty seconds, as many as you can." howTo={HOW} onPlay={() => void start()} busy={mv.pending} error={mv.error} />;
 
   if (phase.t === "end") {
     const d = phase.done;
     const s = d?.state ?? run;
     return (
-      <GameFrame testID="game-blitz" title="Blitz" thumb={<EndThumb again={() => void start()} extra={{ label: "This week's board", onPress: () => pushOnce("/game/leaderboard?game=blitz") }} />}>
+      <GameFrame testID="game-blitz" title="Against the clock" thumb={<EndThumb again={() => void start()} extra={{ label: "This week's board", onPress: () => pushOnce("/game/leaderboard?game=blitz") }} />}>
         <EndPanel score={String(s.score)} best={!!d?.newBest} line={d?.newBest ? "A new best." : d ? `Your best before today: ${d.bests.mine}` : "Not saved yet."} right={s.correct} total={Math.max(1, s.answered)} stats={[{ label: "Right", value: `${s.correct}/${s.answered}` }, { label: "Best streak", value: String(s.best) }, ...(d ? [{ label: "XP", value: `+${d.xp}` }] : [])]}>
           {!d ? (
             <View style={{ gap: space[2] }}>
@@ -239,7 +239,7 @@ export function BlitzGame() {
   const mult = multiplier(run.combo);
   const hud = <BlitzHud left={left} correct={run.correct} right={mult > 1 ? <Stamp fire={mult} rotate={-4}><View accessible accessibilityLabel={`Points times ${mult}`} style={{ backgroundColor: c.onField, borderRadius: 999, paddingHorizontal: space[3], paddingVertical: 2 }}><T v="small" num testID="blitz-mult" style={{ color: c.field, fontFamily: fonts.bold }}>{`x${mult}`}</T></View></Stamp> : undefined} />;
   return (
-    <GameFrame testID="game-blitz" title="Blitz" score={String(run.score)} hud={hud} hideHowTo confirmLeave>
+    <GameFrame testID="game-blitz" title="Against the clock" score={String(run.score)} hud={hud} hideHowTo confirmLeave>
       {phase.t === "count" ? (
         <Swap k={phase.n} style={{ alignItems: "center", paddingVertical: space[8] }}>
           <T maxFontSizeMultiplier={1.15} style={{ fontFamily: fonts.big, fontSize: 96, lineHeight: 104, letterSpacing: -3, color: c.ink }} accessibilityLiveRegion="polite">

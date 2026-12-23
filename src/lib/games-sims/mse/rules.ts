@@ -61,3 +61,10 @@ export type PublicExcerpt = { level: Level; again: boolean; who: string; place: 
 
 /** What a finding shows once it is tagged. */
 export type FindingReveal = TagResult & { answer: string; answerDomain: Domain; why: string; whyNot: string | null };
+
+/** The levels a student can ask for. The app picks one from their last rounds until they do. */
+export const LEVELS: { id: Level; label: string; line: string }[] = [
+  { id: 1, label: "Clear findings", line: "One for each part of the exam." },
+  { id: 2, label: "Look-alikes", line: "Tangential or circumstantial?" },
+  { id: 3, label: "Hard pairs", line: "Pseudo or true, overvalued idea or delusion." },
+];

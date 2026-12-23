@@ -11,9 +11,7 @@ import { QUICK_NOTES, REPLACED_SLUGS } from "@/lib/quick-notes";
 import { quickNoteView } from "@/lib/quick-notes/view";
 import { MEDS } from "@/lib/meds";
 import { referenceIndex } from "@/lib/reference/data";
-import { LANDMARK_CASES } from "@/lib/landmark/cases";
 import { SCENARIOS } from "@/lib/learn/scenarios";
-import { CLINICS } from "@/lib/practice/clinic";
 import { SEED_OSCE_STATIONS } from "@/lib/practice/osce";
 import { FORMULATION_CASES } from "@/lib/practice/formulation-cases";
 import { filterLibrary, getLibraryDocs } from "@/lib/corpus/library";
@@ -91,8 +89,6 @@ const GATE = {
   reference: { path: "/study/reference", flag: "learn" },
   medicines: { path: "/practice/medicines" },
   wwyd: { path: "/practice/scenarios", flag: "learn" },
-  clinic: { path: "/practice/detective", flag: "two_minute_clinic" },
-  landmark: { path: "/practice/landmark", flag: "landmark" },
   osce: { path: "/practice/osce", flag: "osce" },
   formulation: { path: "/practice/formulation", flag: "formulation" },
   library: { path: "/practice/library", flag: "case_library" },
@@ -107,7 +103,7 @@ const TYPE_GATES: Record<SearchType, GateKey[]> = {
   note: ["notes"],
   medicine: ["medicines"],
   glossary: ["reference"],
-  case: ["wwyd", "clinic", "landmark", "osce", "formulation", "library"],
+  case: ["wwyd", "osce", "formulation", "library"],
   student: ["admin"],
 };
 
@@ -150,10 +146,8 @@ function buildContent(): Doc[] {
   // Cases: the title and topic only, never the answer.
   const kase = (tool: string, gate: GateKey, web: string, id: string, title: string, meta: string, keywords: string[] = []) =>
     out.push(doc({ id: `case:${tool}:${id}`, type: "case", gate, title, meta, keywords, href: `${web}${web.includes("?") ? "&" : "?"}item=${e(id)}`, app: `/case/${tool}?item=${e(id)}` }));
-  for (const c of LANDMARK_CASES) kase("landmark", "landmark", "/practice/landmark", c.id, c.title, "Landmark case", [c.domain]);
-  for (const s of SCENARIOS) kase("wwyd", "wwyd", "/practice/scenarios", s.id, s.who, `What would you do · ${s.topic}`, [s.topic]);
-  for (const c of CLINICS) kase("two-minute", "clinic", "/practice/detective?mode=clinic", c.id, c.topic, "Two-minute clinic", [c.topic]);
-  for (const s of SEED_OSCE_STATIONS) kase("osce", "osce", "/practice/osce", s.id, s.title, "OSCE station");
+  for (const s of SCENARIOS) kase("wwyd", "wwyd", "/practice/scenarios", s.id, s.who, `Patient decisions · ${s.topic}`, [s.topic]);
+  for (const s of SEED_OSCE_STATIONS) kase("osce", "osce", "/practice/osce", s.id, s.title, "Practical exam");
   for (const f of FORMULATION_CASES) kase("formulation", "formulation", "/practice/formulation", f.id, f.title, `Formulation · ${f.hint}`);
   return out;
 }

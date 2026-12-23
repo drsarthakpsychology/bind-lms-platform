@@ -1,24 +1,31 @@
 import type { Metadata } from "next";
-import { PlayFrame } from "@/components/play/play-frame";
-import { uiV2 } from "@/lib/ui/v2-server";
+import { GameFrame } from "@/components/play/game-frame";
 import { requireFeature } from "@/lib/flags";
 import { ScenarioGame } from "@/components/learn/clinic-games";
+import { currentUser } from "@/lib/games-sims/server/results";
 import { loadLearnState, saveLearnState } from "../../study/actions";
-import { foldMergedHistory, SCENARIO_HISTORY_IDS } from "@/lib/learn/scenarios";
+import { foldMergedHistory } from "@/lib/learn/scenarios";
+import { DECISION_HISTORY_IDS } from "@/lib/learn/decisions";
+import { isDecisionTopic } from "@/lib/learn/decision-topics";
+import { MORE } from "@/lib/practise/places";
 import { caseContext } from "@/lib/cases/server";
 import { answerScenarioBeat, dealScenarioRound, resumeScenarioRound } from "./actions";
 
-export const metadata: Metadata = { title: "What would you do?" };
+export const metadata: Metadata = { title: "Patient decisions" };
+export const dynamic = "force-dynamic";
 
-export default async function ScenariosPage({ searchParams }: { searchParams: Promise<{ note?: string }> }) {
+/** /practice/scenarios: choose what to do. Opens on a patient; `?topic=` starts with one topic, `?note=` with one note's patients. */
+export default async function ScenariosPage({ searchParams }: { searchParams: Promise<{ note?: string; topic?: string; item?: string }> }) {
   await requireFeature("learn");
-  const { note } = await searchParams;
-  const [serverState, raw] = await Promise.all([loadLearnState(), caseContext("wwyd", SCENARIO_HISTORY_IDS, "wwyd")]);
+  const { note, topic: asked, item } = await searchParams;
+  const topic = isDecisionTopic(asked) ? asked : "all";
+  const [serverState, raw, first, law, games] = await Promise.all([loadLearnState(), caseContext("wwyd", DECISION_HISTORY_IDS, "wwyd"), dealScenarioRound({ noteId: note, topic, item }), currentUser({ path: "/practice/ethics", flag: "ethics" }), currentUser({ path: "/games/ward", flag: "learn" })]);
   // Answers on merged-away cases count for the case that kept the lesson.
   const ctx = { ...raw, history: foldMergedHistory(raw.history) };
+  const others = games ? [{ ...MORE.decisions!, choices: [...MORE.decisions!.choices] }] : [];
   return (
-    <PlayFrame v2={await uiV2()} fallback="/practice" title="What would you do?" titleAs="p" tip={{ id: "what-would-you-do", label: "How it works", steps: ["Read what the patient says, then pick your response."] }}>
-      <ScenarioGame key={note ?? "all"} serverState={serverState} save={saveLearnState} noteId={note} ctx={ctx} deal={dealScenarioRound} resume={resumeScenarioRound} answer={answerScenarioBeat} />
-    </PlayFrame>
+    <GameFrame title="Patient decisions" width="reading" fallback="/practise">
+      <ScenarioGame key={note ?? item ?? topic} fresh={!!item} serverState={serverState} save={saveLearnState} noteId={note} topic={topic} law={!!law} first={first} ctx={ctx} others={others} deal={dealScenarioRound} resume={resumeScenarioRound} answer={answerScenarioBeat} />
+    </GameFrame>
   );
 }

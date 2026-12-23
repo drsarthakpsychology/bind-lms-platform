@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { accuracyBoard, MIN_TAGS } from "./boards";
 import { clock, majority, makeRng, shuffle } from "./common";
-import { GAMES2_TILES } from "./tiles";
 
 describe("common helpers", () => {
   it("shuffle keeps every item", () => {
@@ -20,9 +19,6 @@ describe("common helpers", () => {
     expect(majority([{ choice: "a", at: "1" }, { choice: "b", at: "2" }], 3)).toBeNull();
     expect(majority([{ choice: "b", at: "3" }, { choice: "a", at: "1" }, { choice: "c", at: "2" }], 3)).toBe("a");
     expect(majority([{ choice: "b", at: "1" }], 1)).toBe("b");
-  });
-  it("tiles", () => {
-    expect(GAMES2_TILES.map((t) => t.href)).toEqual(["/games/mse", "/games/ward", "/games/rx", "/games/escape", "/games/comorbid"]);
   });
 });
 

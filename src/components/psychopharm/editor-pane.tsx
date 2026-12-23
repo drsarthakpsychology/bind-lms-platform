@@ -229,7 +229,7 @@ export function EditorPane(props: {
         <div className="mt-3 rounded-md border-2 border-border p-3">
           {canWrite ? (
             <>
-              <input
+              <input aria-label="Change note"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Change note (optional)…"

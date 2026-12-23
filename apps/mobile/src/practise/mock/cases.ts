@@ -117,7 +117,7 @@ type DetRun = { cases: DetCase[]; options: string[][] };
 const detective = {
   deal(family: unknown): P.DetDeal {
     const r = rng(nextSeed());
-    const pool = DET.filter((c) => family === "mixed" || !family || c.family === family);
+    const pool = DET.filter((c) => family === "mixed" || family === "all" || family === "patient" || !family || c.family === family);
     const cases = shuffled(pool, r).slice(0, 8);
     const options = cases.map((c) => shuffled([c, ...shuffled(pool.filter((x) => x.family === c.family && x.answer !== c.answer), r).slice(0, 3)].map(detName), r));
     const marks: P.CaseMark[] = cases.map((_, i) => (i === 0 ? "new" : i === 1 ? "week" : "new"));
@@ -141,12 +141,12 @@ const detective = {
     if (!c) throw FAIL();
     return { ok: true, clues: c.clues };
   },
-  guess(token: unknown, round: unknown, guess: unknown, final: unknown): { ok: true; right: boolean; answer: string | null } {
+  guess(token: unknown, round: unknown, guess: unknown, final: unknown): P.DetGuess {
     const c = held<DetRun>(token).cases[Number(round)];
     if (!c) throw FAIL();
     const right = guess === detName(c);
     if (right || final) doneItems.add(`detective:${c.answer}`);
-    return { ok: true, right, answer: right || final === true ? detName(c) : null };
+    return { ok: true, right, answer: right || final === true ? detName(c) : null, ...(right ? {} : { whyNot: `${String(guess)} would show other signs.` }), ...(right || final === true ? { why: `${detName(c)} fits every clue.` } : {}) };
   },
 };
 
@@ -186,14 +186,14 @@ const cases = {
   progress(t: unknown): P.ProgressSnapshot {
     if (t === "ward") return { owner: "mock", rows: wardSaved().map(([item]) => ({ item, state: { step: "saved" }, at: Date.now() })) };
     if (t === "escape") return { owner: "mock", rows: escapeSaved().map(([item, token]) => ({ item, state: { token }, at: Date.now() })) };
-    const rows = [...started.entries()].filter(([k]) => k.startsWith(`${t}:`)).map(([k, v]) => ({ item: k.split(":")[1]!, state: { step: v.step }, at: Date.now() }));
+    const rows = [...started.entries()].filter(([k]) => k.startsWith(`${t}:`)).map(([k, v]) => ({ item: k.split(":")[1]!, state: JSON.parse(v.token) as unknown, at: Date.now() }));
     return { owner: "mock", rows };
   },
   mark(tool: unknown, item: unknown, state: unknown): { ok: true } {
     const key = `${String(tool)}:${String(item)}`;
     if (state == null) {
       started.delete(key);
-      doneItems.add(key);
+      if (item !== "run" && item !== "round") doneItems.add(key);
     } else started.set(key, { title: String(item), step: "saved", token: JSON.stringify(state) });
     return { ok: true };
   },

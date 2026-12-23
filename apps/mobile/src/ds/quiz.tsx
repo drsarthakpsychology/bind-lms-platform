@@ -100,7 +100,7 @@ export function VerdictBand({ right, title, why, seed = 0, testID = "verdict" }:
   const reactions = settingsStore.use((s) => s.reactions);
   React.useEffect(() => {
     if (right) haptic.success();
-    else haptic.warn();
+    else haptic.wrong();
   }, [right, seed]);
   const pool = right ? REACT_RIGHT : REACT_WRONG;
   const head = title ?? (reactions ? pool[seed % pool.length]! : right ? "Right." : "Not this one.");

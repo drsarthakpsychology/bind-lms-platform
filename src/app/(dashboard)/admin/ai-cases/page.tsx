@@ -10,7 +10,7 @@ import { listForReview } from "@/lib/ai-cases";
 import { AI_CASE_NOTE } from "@/lib/ai-cases/types";
 import { AiCasesList } from "./ai-cases-list";
 
-export const metadata: Metadata = { title: "AI cases" };
+export const metadata: Metadata = { title: "AI practice cases" };
 export const dynamic = "force-dynamic";
 
 /**
@@ -27,7 +27,7 @@ export default async function AiCasesPage() {
   const body = <AiCasesList rows={rows} missing={missing} canEdit={canEdit} />;
   if (uiV2For(await readFlags(), me.role)) {
     return (
-      <AdminPage width="default" title="AI cases" lead={`Practice cases made by AI. Students see: "${AI_CASE_NOTE}". Reported cases leave practice until you check them.${reported > 0 ? ` ${reported} reported.` : ""}`}>
+      <AdminPage width="default" title="AI practice cases" lead={`Practice cases made by AI. Students see: "${AI_CASE_NOTE}". Reported cases leave practice until you check them.${reported > 0 ? ` ${reported} reported.` : ""}`}>
         <AiCasesList v2 rows={rows} missing={missing} canEdit={canEdit} />
       </AdminPage>
     );
@@ -37,7 +37,7 @@ export default async function AiCasesPage() {
     <div className="mx-auto w-full max-w-4xl space-y-6">
       <PageHeader
         eyebrow="Content"
-        title="AI cases"
+        title="AI practice cases"
         description={`Practice cases made by AI. Students see: "${AI_CASE_NOTE}". Reported cases leave practice until you check them.`}
         badge={reported > 0 ? <StatusPill tone="warning" label={`${reported} reported`} /> : undefined}
       />

@@ -10,6 +10,9 @@ import { readFlags } from "@/lib/flags";
 import { loadHomeModel } from "@/lib/home/model";
 import { LEGAL } from "@/lib/legal-constants";
 import { HomeV2, HomeV2Skeleton } from "./home-v2";
+import { HomeBlocks, HomeBlocksSkeleton, UpdateTile } from "./home-blocks";
+import { loadClinicTiles } from "../_clinic/tiles-data";
+import { blocksFor } from "@/lib/ui/look";
 import { uiV2For } from "@/lib/ui/v2";
 import { HomeBody } from "./home-view";
 import { RefreshOnSave } from "@/components/save/refresh-on-save";
@@ -36,7 +39,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const sectionOff = (await searchParams).off === "1";
   if (session.status !== "ok") return leaveWithoutSession(session);
   // New design (ui_v2): its own loading shape (hero and three rows) while the data comes.
-  if (uiV2For(await readFlags(), session.profile.role)) {
+  const flags = await readFlags();
+  if (blocksFor(flags, session.profile.role)) {
+    return (
+      <React.Suspense fallback={<HomeBlocksSkeleton />}>
+        <TodayData sectionOff={sectionOff} />
+      </React.Suspense>
+    );
+  }
+  if (uiV2For(flags, session.profile.role)) {
     return (
       <React.Suspense fallback={<HomeV2Skeleton />}>
         <HomeData v2 sectionOff={sectionOff} />
@@ -125,6 +136,47 @@ async function HomeData({ v2, sectionOff = false }: { v2: boolean; sectionOff?: 
       strengths={studyOpen ? strengths : null}
       whatsappHref={`https://wa.me/${LEGAL.phone.replace(/[^\d]/g, "")}`}
     />
+    </>
+  );
+}
+
+/** Today, Blocks: the same loaders as Home, plus my team and this week's classes, as tiles. */
+async function TodayData({ sectionOff }: { sectionOff: boolean }) {
+  const session = await getSession();
+  if (session.status !== "ok") return leaveWithoutSession(session);
+  const { profile } = session;
+  const viewingAsStudent = (await cookies()).get(VIEW_MODE_COOKIE)?.value === "student";
+  if (isAdminLike(profile) && !viewingAsStudent) redirect("/admin");
+  const preview = profile.role === "admin" && viewingAsStudent;
+  const lecturesOnly = !preview && profile.scope === "lectures_only";
+  const endedP = myBatchEnded();
+  const [home, ended, { clinic, changed, round }] = await Promise.all([
+    loadHomeModel(profile, { preview }),
+    endedP,
+    // Lectures only and ended batches have no clinic to come to: nothing is read for them.
+    endedP.then((over) => (lecturesOnly || over ? { clinic: null, changed: null, round: null } : loadClinicTiles(Date.now()))),
+  ]);
+  return (
+    <>
+      <RefreshOnSave kinds={["learn", "complete", "progress"]} />
+      <PrefPopup data={round} />
+      <HomeBlocks
+        adminPreview={preview}
+        welcomeBack={home.welcomeBack}
+        dateLine={home.dateLine}
+        step={home.step}
+        progress={home.progress}
+        allDone={home.allDone}
+        goal={home.goal}
+        quests={home.quests}
+        upNext={home.upNext}
+        tasksRow={home.tasksRow}
+        sectionOff={sectionOff}
+        clinic={clinic}
+        updates={changed ? <UpdateTile href="/opd" label="Your OPD changed" text={changed} /> : null}
+        ended={ended}
+        lecturesOnly={lecturesOnly}
+      />
     </>
   );
 }

@@ -6,12 +6,12 @@ import { PlayLoading } from "@/components/play/play-loading";
 /**
  * /practice loading state: card-shaped skeletons, never a spinner (B5).
  * Matches the browse grid: a wide recommended card + a 3-column card grid.
- * New design: the hub's cards on the hub, the game frame under it (PlayLoading).
+ * New design: the shape follows the address (PlayLoading).
  */
 export default function PracticeLoading() {
   return (
     <V2Switch
-      next={<PlayLoading hub="/practice" title="Practice" cards={1} />}
+      next={<PlayLoading />}
       old={
         <LoadingFrame>
     <div className="mx-auto max-w-5xl">

@@ -18,7 +18,7 @@ import { prepViewer } from "../viewer";
 
 export async function generateMetadata({ params }: { params: Promise<{ subject: string }> }): Promise<Metadata> {
   const { subject } = await params;
-  return { title: isSubject(subject) ? SUBJECT_TITLE[subject] : "Exam Prep" };
+  return { title: isSubject(subject) ? SUBJECT_TITLE[subject] : "Exam practice" };
 }
 
 /**

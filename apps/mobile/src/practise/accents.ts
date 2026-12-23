@@ -13,34 +13,26 @@ import { useTheme, type Area, type Swatch } from "@/theme";
 export type AccentName = Area;
 
 const BY_ID: Record<string, AccentName> = {
-  // games
-  blitz: "home",
-  quickfire: "home",
-  sort: "learn",
-  mse: "library",
-  "mse-lab": "library",
-  ward: "practise",
-  rx: "me",
-  duel: "practise",
-  escape: "learn",
-  comorbid: "library",
-  // cases
+  // the five games, and Revise today
   daily: "practise",
   detective: "me",
   wwyd: "practise",
-  "two-minute": "home",
-  "say-it": "library",
-  terms: "library",
+  quiz: "home",
+  mse: "library",
+  revise: "home",
+  // other ways to play
+  blitz: "home",
+  ward: "practise",
+  duel: "practise",
+  escape: "learn",
+  // behind their own switch
   judgment: "me",
-  ethics: "learn",
-  landmark: "me",
   osce: "home",
   "mse-trainer": "library",
   formulation: "learn",
-  "out-of-depth": "practise",
   "weak-spots": "home",
   rich: "practise",
-  // exam prep
+  // exam practice
   prep: "learn",
   long: "learn",
   mock: "learn",

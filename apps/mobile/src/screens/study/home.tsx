@@ -27,7 +27,7 @@ function ModuleCard({ m }: { m: ModuleSummary }) {
         {m.status.complete ? (
           <StateMark state="done" size={44} />
         ) : (
-          <ProgressRing pct={m.status.pct} size={44} stroke={4} delay={200} color={c.dark ? c.lime : c.brand} track={c.hairline} label={`${m.status.pct}% done`}>
+          <ProgressRing pct={m.status.pct} size={44} stroke={4} delay={200} color={c.accent} track={c.hairline} label={`${m.status.pct}% done`}>
             <T v="caption" num maxFontSizeMultiplier={1.2}>
               {m.num}
             </T>

@@ -11,7 +11,7 @@ import { clinicAdmin } from "../_ui/page-bits";
 import { ClinicLoadError } from "../_ui/load-error";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "OPD" };
+export const metadata = { title: "OPD days" };
 
 /** OPD step 7: the OPD days by seats (generate, move, publish) and their seats and settings. Cases per student: step 3 (part=cases). */
 export default async function OpdAdminPage({ searchParams }: { searchParams: Promise<{ cohort?: string; part?: string }> }) {
@@ -19,7 +19,7 @@ export default async function OpdAdminPage({ searchParams }: { searchParams: Pro
   const { canWrite, cohort, q } = await clinicAdmin(Promise.resolve(sp));
   const ov = await loadOverview(cohort);
   if (!ov.ok || !ov.data.cohortId) {
-    return <AdminPage title="OPD">{ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="OPD" href={`/admin/clinic/opd${q}`} />}</AdminPage>;
+    return <AdminPage title="OPD days">{ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="OPD" href={`/admin/clinic/opd${q}`} />}</AdminPage>;
   }
   const cohortId = ov.data.cohortId;
   const [settings, quotas, plan] = await Promise.all([loadOpdSettings(cohortId), loadQuotas(cohortId), loadPlan(cohortId)]);
@@ -28,15 +28,15 @@ export default async function OpdAdminPage({ searchParams }: { searchParams: Pro
   // Step 3, Arrange: cases per student, its one place (the table was left on step 7 by mistake; owner 21 Dec 2026).
   if (sp.part === "cases") {
     return (
-      <AdminPage title="OPD" actions={<CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(id) => `/admin/clinic/opd?part=cases&cohort=${id}`} />}>
+      <AdminPage title="Cases per student" actions={<CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(id) => `/admin/clinic/opd?part=cases&cohort=${id}`} />}>
         <OpdSteps cohortId={cohortId} here="quota" />
         {unset ? <Notice>{unset}</Notice> : null}
-        <Block title="Cases per student">{quotas.ok ? <QuotaTable data={quotas.data} actions={{ setQuota, addExtra, removeExtra, setBatch: setStudentBatch }} canWrite={canWrite} /> : <ClinicLoadError res={quotas} what="the cases" />}</Block>
+        <Block title="Students">{quotas.ok ? <QuotaTable data={quotas.data} actions={{ setQuota, addExtra, removeExtra, setBatch: setStudentBatch }} canWrite={canWrite} /> : <ClinicLoadError res={quotas} what="the cases" />}</Block>
       </AdminPage>
     );
   }
   return (
-    <AdminPage title="OPD" lead={plan.ok ? planSummary(plan.data) || undefined : undefined} actions={<CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(id) => `/admin/clinic/opd?cohort=${id}`} />}>
+    <AdminPage title="OPD days" lead={plan.ok ? planSummary(plan.data) || undefined : undefined} actions={<CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(id) => `/admin/clinic/opd?cohort=${id}`} />}>
       <OpdSteps cohortId={cohortId} here="cases" />
       <p className="type-small">
         Cases per student is in step 3, Arrange.{" "}
@@ -44,7 +44,7 @@ export default async function OpdAdminPage({ searchParams }: { searchParams: Pro
           Open cases per student
         </Link>
       </p>
-      <Block title="OPD days">{plan.ok ? <OpdPlan key={`${plan.data.state}-${plan.data.days.length}`} plan={plan.data} actions={{ generate: generatePlan, move: movePlan, publish: publishPlan, discard: discardPlan }} canWrite={canWrite} /> : <ClinicLoadError res={plan} what="the OPD days" />}</Block>
+      <Block title="Days">{plan.ok ? <OpdPlan key={`${plan.data.state}-${plan.data.days.length}`} plan={plan.data} actions={{ generate: generatePlan, move: movePlan, publish: publishPlan, discard: discardPlan }} canWrite={canWrite} /> : <ClinicLoadError res={plan} what="the OPD days" />}</Block>
       {settings.ok ? (
         <More summary="Seats and settings">
           <OpdSettingsForm s={settings.data} save={saveOpdSettings} canWrite={canWrite} datesHref={`/admin/clinic/opd-board?cohort=${cohortId}&view=list`} />

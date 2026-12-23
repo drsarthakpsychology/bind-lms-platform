@@ -28,7 +28,7 @@ export default async function TestingLabPage() {
   };
 
   return (
-    <GameFrame title="Testing Lab" width="reading" fallback="/practice" tip={{ id: "testing-lab", label: "How it works", steps: ["Give the test: the rules that matter.", "Score a client's filled form, line by line.", "Convert the score with the table.", "Pick the reading you can defend, then write the report."] }}>
+    <GameFrame title="Testing Lab" width="reading" fallback="/practise" tip={{ id: "testing-lab", label: "How it works", steps: ["Give the test: the rules that matter.", "Score a client's filled form, line by line.", "Convert the score with the table.", "Pick the reading you can defend, then write the report."] }}>
       <RowList label="Tools">
         {cards.map((t) => (
           <Row key={t.id} href={`/practice/testing/${t.id}`} icon={<ClipboardCheck />} title={t.name} meta={t.short} trailing={status(t.protocols)} />

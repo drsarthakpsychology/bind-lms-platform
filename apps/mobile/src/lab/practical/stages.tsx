@@ -435,7 +435,7 @@ function CurrentStep({ exp, step }: { exp: string; step: StepOut }) {
       sending.current = false;
       if (r === "right") haptic.success();
       else if (r) {
-        haptic.warn();
+        haptic.wrong();
         setSaid(SAID[r](step.kind === "choice"));
       }
     });

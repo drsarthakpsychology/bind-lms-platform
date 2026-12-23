@@ -87,7 +87,7 @@ export const TodayBlockView = React.memo(function TodayBlockView({ d }: { d: Cli
           </Stone>
         ) : null}
         {d.note ? (
-          <View testID="today-note" style={{ flexDirection: "row", gap: space[3], alignItems: "flex-start", backgroundColor: c.card, borderRadius: 18, borderTopLeftRadius: 6, paddingVertical: space[3], paddingHorizontal: space[4] }}>
+          <View testID="today-note" style={{ flexDirection: "row", gap: space[3], alignItems: "flex-start", backgroundColor: c.card, borderRadius: 12, borderTopLeftRadius: 6, paddingVertical: space[3], paddingHorizontal: space[4] }}>
             <Megaphone size={18} color={c.muted} style={{ marginTop: 3 }} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <T v="caption" tone="muted">
@@ -111,7 +111,7 @@ export const TodayBlockView = React.memo(function TodayBlockView({ d }: { d: Cli
           </Stone>
         ) : null}
         {d.logsDue ? (
-          <Stone testID="today-to-log" onPress={() => go("/clinic/papers")} style={{ borderRadius: 26 }} accessibilityLabel={d.logsDue === 1 ? "Send your cases for your last OPD day" : `Send your cases for ${d.logsDue} OPD days`}>
+          <Stone testID="today-to-log" onPress={() => go("/clinic/papers")} style={{ borderRadius: 12 }} accessibilityLabel={d.logsDue === 1 ? "Send your cases for your last OPD day" : `Send your cases for ${d.logsDue} OPD days`}>
             <View style={{ flexDirection: "row", gap: space[3], alignItems: "center" }}>
               <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.warnBg, alignItems: "center", justifyContent: "center" }}>
                 <ClipboardPen size={18} color={c.warnFg} />

@@ -1,11 +1,10 @@
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { useFonts } from "expo-font";
 import { Stack, router, useGlobalSearchParams, usePathname, useSegments, type ErrorBoundaryProps } from "expo-router";
-import * as ScreenCapture from "expo-screen-capture";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as React from "react";
-import { AppState, Platform, View } from "react-native";
+import { AppState, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -23,9 +22,11 @@ import { CrashBoundary, CrashScreen, describe, installCrashHandlers } from "@/li
 import { applyDevSession, applyMockFromUrl } from "@/lib/dev";
 import { holdPortrait } from "@/lib/orientation";
 import "@/lib/sign-out-clean";
+import { setCaptureBlock, useScreenshotRule } from "@/lib/screenshots";
 import { loadSettings, settingsStore } from "@/lib/settings";
 import { useReducedMotion } from "react-native-reanimated";
 
+import { soundPlace } from "@/lib/sound";
 import { growOr, PressRoot, useStackMotion } from "@/motion";
 import { forgetLink, guardTarget, linkOf, rememberLink, takeLink } from "@/nav/guard";
 import { usePushRouting } from "@/push";
@@ -37,6 +38,8 @@ import { PhotoStep, usePhotoStep } from "@/screens/photo/step";
 import { ThemeProvider, fixed, fonts, useTheme } from "@/theme";
 
 installCrashHandlers();
+// Blocked before anything is drawn; a full admin is let through once the account is known (src/lib/screenshots.ts).
+setCaptureBlock("app", true);
 // Read last run's breadcrumb before this run writes its own.
 const lastRun = crumb.load();
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -57,12 +60,6 @@ function useBoot(): boolean {
     PixDigits: require("../assets/fonts/PixDigits.ttf"),
     "Kalam-Regular": require("../assets/fonts/Kalam-Regular.ttf"),
     "Kalam-Bold": require("../assets/fonts/Kalam-Bold.ttf"),
-    "Bricolage-600": require("../assets/fonts/Bricolage-600.ttf"),
-    "Bricolage-700": require("../assets/fonts/Bricolage-700.ttf"),
-    "Figtree-400": require("../assets/fonts/Figtree-400.ttf"),
-    "Figtree-500": require("../assets/fonts/Figtree-500.ttf"),
-    "Figtree-600": require("../assets/fonts/Figtree-600.ttf"),
-    "Figtree-700": require("../assets/fonts/Figtree-700.ttf"),
   });
   const phase = useSession((s) => s.phase);
   const settingsReady = settingsStore.use((s) => s.loaded);
@@ -76,15 +73,6 @@ function useBoot(): boolean {
       .then(() => applyDevSession(session))
       .catch(() => undefined);
     void holdPortrait();
-    // Android: FLAG_SECURE on the whole app (no screenshots, no screen recording,
-    // blank in the recent-apps list). iOS: recordings come out blank.
-    if (Platform.OS !== "web") {
-      try {
-        void ScreenCapture.preventScreenCaptureAsync("app").catch(() => undefined);
-      } catch {
-        /* Screen-capture blocking is optional: a failure only turns it off. */
-      }
-    }
   }, []);
 
   // Lock after five minutes in the background.
@@ -199,6 +187,7 @@ function Crumb(): null {
   const pathname = usePathname();
   React.useEffect(() => {
     crumb.screen(pathname || `/${segments.join("/")}`);
+    soundPlace(pathname);
     // The screen in front changed: a repeat tap on the row that opened it is a double tap (pushOnce).
     noteRouteChange();
   }, [pathname, segments]);
@@ -222,10 +211,10 @@ const Navigator = React.memo(function Navigator() {
   const m = useStackMotion();
   const reduce = !!useReducedMotion();
   const header = {
-    // The header is part of the blue field; the layer rises under it.
-    headerStyle: { backgroundColor: c.field },
-    headerTintColor: c.onField,
-    headerTitleStyle: { fontFamily: fonts.h3, fontSize: 18, color: c.onField },
+    // The header is part of the page.
+    headerStyle: { backgroundColor: c.bg },
+    headerTintColor: c.ink,
+    headerTitleStyle: { fontFamily: fonts.h3, fontSize: 18, color: c.ink },
     headerShadowVisible: false,
     headerBackButtonDisplayMode: "minimal" as const,
     headerTitleAlign: "left" as const,
@@ -251,10 +240,11 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="notification/[id]" options={{ title: "" }} />
       <Stack.Screen name="settings" options={{ title: "Settings" }} />
       <Stack.Screen name="help" options={{ title: "Help" }} />
-      <Stack.Screen name="doubts/index" options={{ title: "Doubts" }} />
+      <Stack.Screen name="doubts/index" options={({ route }) => ({ title: "Doubts", ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="doubts/ask" options={{ title: "Ask a doubt", ...m.sheet }} />
       <Stack.Screen name="doubt/[id]" options={{ title: "" }} />
-      <Stack.Screen name="study/index" options={{ title: "Study" }} />
+      <Stack.Screen name="library" options={{ headerShown: false }} />
+      <Stack.Screen name="study/index" options={{ title: "Modules" }} />
       <Stack.Screen name="study/[moduleId]/index" options={{ title: "" }} />
       <Stack.Screen name="study/[moduleId]/[sectionId]" options={{ headerShown: false }} />
       <Stack.Screen name="study/[moduleId]/checkpoint/[n]" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
@@ -263,7 +253,7 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="map/index" options={{ title: "Your map" }} />
       <Stack.Screen name="map/practice" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
       <Stack.Screen name="wall" options={{ title: "Class wall" }} />
-      <Stack.Screen name="certificates" options={{ title: "Certificates" }} />
+      <Stack.Screen name="certificates" options={({ route }) => ({ title: "Certificates", ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="record" options={{ title: "My record" }} />
       <Stack.Screen name="requests" options={{ title: "My requests" }} />
       <Stack.Screen name="certificate/[id]" options={{ title: "" }} />
@@ -273,8 +263,6 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="game/leaderboard" options={{ title: "" }} />
       <Stack.Screen name="shop" options={{ title: "" }} />
       <Stack.Screen name="case/[id]" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
-      <Stack.Screen name="case/library" options={{ title: "" }} />
-      <Stack.Screen name="practise/[group]" options={{ title: "" }} />
       <Stack.Screen name="prep/index" options={{ title: "" }} />
       <Stack.Screen name="prep/[subject]" options={{ title: "" }} />
       <Stack.Screen name="prep/set" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
@@ -282,10 +270,7 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="prep/mock/index" options={{ title: "" }} />
       <Stack.Screen name="prep/mock/[spec]" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
       <Stack.Screen name="prep/mock/result/[id]" options={{ title: "" }} />
-      <Stack.Screen name="prep/smart/quizzes" options={{ title: "" }} />
-      <Stack.Screen name="prep/smart/revise" options={{ title: "" }} />
       <Stack.Screen name="prep/smart/play" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
-      <Stack.Screen name="prep/smart/coach" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
       {/* Opened from the Notes hub's shelves: the shelf grows into the screen. */}
       <Stack.Screen name="medicines" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="notes/index" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />
@@ -296,13 +281,13 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="medicine/compare" options={{ title: "Compare" }} />
       <Stack.Screen name="student/[id]" options={{ title: "" }} />
       {/* The clinic screens draw their own back bar on the field (no empty header band above the title). */}
-      <Stack.Screen name="clinic/schedule" options={{ headerShown: false }} />
+      <Stack.Screen name="clinic/schedule" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="clinic/scan" options={{ headerShown: false }} />
-      <Stack.Screen name="clinic/leave" options={{ headerShown: false }} />
-      <Stack.Screen name="clinic/opd" options={{ headerShown: false }} />
+      <Stack.Screen name="clinic/leave" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="clinic/opd" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="clinic/availability" options={{ headerShown: false }} />
-      <Stack.Screen name="clinic/papers" options={{ headerShown: false }} />
-      <Stack.Screen name="clinic/attendance" options={{ headerShown: false }} />
+      <Stack.Screen name="clinic/papers" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="clinic/attendance" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="notification-settings" options={{ title: "" }} />
       <Stack.Screen name="assignments" options={{ title: "" }} />
       <Stack.Screen name="assignment/[lessonId]" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />
@@ -316,8 +301,6 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="casebook/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="casebook/saved" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="casebook/[id]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
-      <Stack.Screen name="ethics/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
-      <Stack.Screen name="ethics/[id]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.play, reduce), gestureEnabled: false })} />
       <Stack.Screen name="interview/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="selfcheck/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="selfcheck/[id]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
@@ -352,11 +335,13 @@ function Shell() {
   const cfg = useConfig();
   // The top route group, kept here only when it changes: a push inside a group does not re-render the shell.
   const [top, setTop] = React.useState<string | undefined>(undefined);
-  const viewing = useViewingAsStudent() && top === "(student)";
+  const viewAs = useViewingAsStudent();
+  const viewing = viewAs && top === "(student)";
   const testSide = useTestMode();
   const opening = useOpening(phase, top);
   const holdPin = handoff.use((s) => s.holdPin);
   const me = useSession((s) => s.me);
+  useScreenshotRule({ phase, me, viewingAsStudent: viewAs, testStudent: testSide === "student" });
 
   // Last run closed itself (a native crash the error page could not catch): say where, once.
   const [closedOn, setClosedOn] = React.useState("");

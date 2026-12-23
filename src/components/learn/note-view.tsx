@@ -1,5 +1,6 @@
 "use client";
 
+import { topicOfDomain } from "@/lib/quick/types";
 import * as React from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -77,7 +78,7 @@ export function NoteView({
   const [flipped, setFlipped] = React.useState<number[]>([]);
   // Opened from a note, so Back returns to this note (not to Games or Exam Prep).
   const from = `from=${encodeURIComponent(`/study/notes/${note.id}`)}`;
-  const quizHref = note.quiz.lessonId ? `/prep/smart/play?lesson=${note.quiz.lessonId}&${from}` : `/prep/smart/coach?domain=${note.quiz.domain}&${from}`;
+  const quizHref = note.quiz.lessonId ? `/prep/smart/play?lesson=${note.quiz.lessonId}&${from}` : `/games/quiz?topic=${topicOfDomain(note.quiz.domain)}&${from}`;
 
   // New design: an editorial page. Headings and lists on the page, no boxes around the text.
   if (v2) {
@@ -147,7 +148,7 @@ export function NoteView({
 
         {note.terms?.length ? (
           <section className={cn("flex flex-col gap-3", n.reveal)}>
-            <h2 className="type-h2">Say it clinically</h2>
+            <h2 className="type-h2">What people say, and what you write</h2>
             <OnceHint id="notes-flip" className="type-small text-muted-foreground">Tap a card to flip from everyday words to the clinical term.</OnceHint>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {note.terms.map(([lay, term], k) => {
@@ -194,7 +195,7 @@ export function NoteView({
             Quiz me on this
           </HeroButton>
           <RowList>
-            <Row href={scenarioCount ? `/practice/scenarios?note=${note.id}&${from}` : `/practice/terms?${from}`} title={scenarioCount ? "Practise with a patient" : "Practise clinical words"} />
+            <Row href={scenarioCount ? `/practice/scenarios?note=${note.id}&${from}` : `/games/quiz?topic=words&${from}`} title={scenarioCount ? "Practise with a patient" : "Practise clinical words"} />
           </RowList>
         </section>
 
@@ -296,7 +297,7 @@ export function NoteView({
 
       {note.terms?.length ? (
         <section className={n.reveal}>
-          <h2 className="text-h2">Say it clinically</h2>
+          <h2 className="text-h2">What people say, and what you write</h2>
           <OnceHint id="notes-flip" className="text-caption text-muted-foreground">Tap a card to flip from everyday words to the clinical term.</OnceHint>
           <ul className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             {note.terms.map(([lay, term], k) => {
@@ -341,7 +342,7 @@ export function NoteView({
           </li>
           <li>
             <Link
-              href={scenarioCount ? `/practice/scenarios?note=${note.id}&${from}` : `/practice/terms?${from}`}
+              href={scenarioCount ? `/practice/scenarios?note=${note.id}&${from}` : `/games/quiz?topic=words&${from}`}
               className="flex items-center gap-3 rounded-2xl border-2 border-foreground bg-brand p-3 text-brand-foreground hard-shadow-sm"
             >
               <span className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-current font-bold">3</span>

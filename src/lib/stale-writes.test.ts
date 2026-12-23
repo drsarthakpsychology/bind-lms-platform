@@ -90,6 +90,10 @@ const KNOWN: string[] = [
   "action app/(dashboard)/games/comorbid/actions.ts",
   "action app/(dashboard)/games/escape/actions.ts",
   "action app/(dashboard)/games/lab/actions.ts",
+  // The screen that plays it (components/play/quick-round.tsx) refreshes at the end of a round; it is handed the action by the page.
+  "action app/(dashboard)/games/quiz/actions.ts",
+  // Played only by older app builds now (the website asks these in Quick quiz).
+  "action app/(dashboard)/games/rx/actions.ts",
   "action app/(dashboard)/games/sort/actions.ts",
   "action app/(dashboard)/games/ward/actions.ts",
   "action app/(dashboard)/practice/daily/actions.ts",
@@ -97,7 +101,6 @@ const KNOWN: string[] = [
   "action app/(dashboard)/practice/detective/casefile-actions.ts",
   "action app/(dashboard)/practice/osce/actions.ts",
   "action app/(dashboard)/practice/scenarios/actions.ts",
-  "action app/(dashboard)/practice/terms/actions.ts",
   "action app/(dashboard)/practice/testing/actions.ts",
   "action app/(dashboard)/practice/two-minute-clinic/actions.ts",
   "action app/(dashboard)/prep/long/actions.ts",
@@ -134,7 +137,6 @@ const KNOWN: string[] = [
   "fetch app/(dashboard)/practice/osce/osce-station.tsx",
   "fetch app/(dashboard)/practice/role-play/role-play-lobby.tsx",
   "fetch app/(dashboard)/practice/role-play/role-play-room.tsx",
-  "fetch app/(dashboard)/practice/two-minute-clinic/clinic.tsx",
   "fetch app/(dashboard)/reflect/journal-view.tsx",
   "fetch app/(dashboard)/wall/wall-view.tsx",
   "fetch components/analytics/visit-tracker.tsx",

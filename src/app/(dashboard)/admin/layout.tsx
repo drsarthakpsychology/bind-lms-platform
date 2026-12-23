@@ -4,6 +4,7 @@ import { opportunisticDoubtFollowups } from "@/app/api/cron/doubt-followup/follo
 import { getSession } from "@/lib/auth/session";
 import { AdminSectionTabs } from "@/components/navigation/admin-section-tabs";
 import { readFlags } from "@/lib/flags";
+import { blocksFor } from "@/lib/ui/look";
 import { uiV2For } from "@/lib/ui/v2";
 import { AdminV2Provider } from "./_v2/v2-context";
 import { AdminSearchBar } from "./_v2/admin-search-bar";
@@ -34,12 +35,13 @@ export default async function AdminLayout({
   // Navigation lives in the app sidebar (admin nav items); this layout only
   // owns the server-side role guard and a consistent content container.
   // The loading and error screens below read the ui_v2 switch from here.
-  const v2 = uiV2For(await readFlags().catch(() => null), session.profile.role);
+  const flags = await readFlags().catch(() => null);
+  const v2 = uiV2For(flags, session.profile.role);
   return (
     <div className="w-full">
       {/* Phones: the search box sits at the top of every admin page (wider screens have it in the top bar). */}
       <AdminSearchBar className="mb-[var(--ds-4)] md:hidden" />
-      <AdminSectionTabs v2={v2} viewOnly={session.profile.role === "view_admin"} />
+      <AdminSectionTabs v2={v2} viewOnly={session.profile.role === "view_admin"} blocks={blocksFor(flags, session.profile.role)} />
       <AdminV2Provider value={v2}>{children}</AdminV2Provider>
     </div>
   );

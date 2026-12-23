@@ -285,7 +285,7 @@ export const PART_5: ClinicPrompt[] = [
     "Migrant workers face loneliness and debt. Alcohol often becomes the coping tool."),
   k("cd-281", "depression", "Minority stress", 4, "US", "Recognise minority stress in an LGBTQ person",
     "A 23-year-old gay man is being pushed into an arranged marriage. Low mood, poor sleep, says he would rather die than live a lie.",
-    ["Being pushed into a marriage", "Gay", "Low mood and poor sleep", "Would rather die than live a lie"],
+    ["Being pushed into a marriage", "He is gay and cannot say so at home", "Low mood and poor sleep", "Would rather die than live a lie"],
     "Depression with suicidal thoughts and minority stress",
     ["Depression with risk", "Adjustment disorder", "Identity conflict"],
     "Ask directly about suicide and who in his life is safe to talk to.",

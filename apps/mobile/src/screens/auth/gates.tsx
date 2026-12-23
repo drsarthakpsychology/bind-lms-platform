@@ -124,7 +124,7 @@ export function SetPinScreen() {
   const [busy, setBusy] = React.useState(false);
 
   const reject = (msg: string) => {
-    haptic.warn();
+    haptic.wrong();
     setError(msg);
     setShake((s) => s + 1);
     setTone("error");
@@ -238,7 +238,7 @@ export function LockScreen() {
       return;
     }
     setBusy(false);
-    haptic.warn();
+    haptic.wrong();
     setWrong(true);
     setShake((s) => s + 1);
     setTone("error");

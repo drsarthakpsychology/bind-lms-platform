@@ -13,7 +13,7 @@ export const QUESTS = {
   section: { label: "Finish a Study section", href: "/study" },
   note: { label: "Read a note", href: "/study" },
   case: { label: "Play today's Daily case", href: "/practice/daily" },
-  game: { label: "Finish a practice game", href: "/practice" },
+  game: { label: "Finish a practice game", href: "/practise" },
   points: { label: `Earn ${POINTS_QUEST} points`, href: "/study" },
 } as const;
 export type QuestId = keyof typeof QUESTS;

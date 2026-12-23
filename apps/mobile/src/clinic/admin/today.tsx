@@ -12,7 +12,7 @@ import { space, useTheme } from "@/theme";
 import { adminClinicCalls, cohortStore, useAdminClinicToday, useSessionMonth } from "../api";
 import { ClinicDaySkeleton, ClinicLoaded, Pills } from "./kit";
 import { SearchBox, SmallButton } from "@/admin/kit";
-import { addDays, dateLabel, isOpdKind, minutesOf, rangeLabel, relDay, sessionTitle, timeLabel } from "../logic";
+import { addDays, dateLabel, isOpdKind, minutesOf, rangeLabel, relDay, sessionTitle } from "../logic";
 import type { AdminSession, Ref } from "../contract";
 import { KIND_ICON } from "../parts";
 import { NewSessionSheet, nextDraft, repeatTag, SessionManage } from "./session-day";
@@ -55,6 +55,9 @@ export function SessionCard({ s, current, prefix, today, manage, cohorts }: { s:
   const { canWrite } = useAdminRole();
   const { run, busy } = useAdminAction();
   const lock = React.useRef(false);
+  // Edit, Cancel, Remove and Stop repeating wait behind one Change button: the card is for taking attendance.
+  const [changing, setChange] = React.useState(false);
+  const change = changing || cancelled;
   const notStarted = !isOpdKind(s.kind) && !!s.tracking?.ready && s.tracking.state === "not_started";
   // Ended (End session): no code to show, only the list.
   const onItsDay = (!today || s.date === today) && s.tracking?.state !== "ended";
@@ -99,14 +102,16 @@ export function SessionCard({ s, current, prefix, today, manage, cohorts }: { s:
           </View>
         ) : null}
       </View>
-      <T v="small" tone={cancelled ? "muted" : "ink"} num>
-        {countsLine(s)}
-      </T>
-      {!cancelled && s.tracking?.ready ? (
-        <T v="small" tone="muted" num testID={`${prefix}-${s.id}-tracking`}>
-          {s.tracking.line}
+      <View>
+        <T v="small" tone={cancelled ? "muted" : "ink"} num>
+          {countsLine(s)}
         </T>
-      ) : null}
+        {!cancelled && s.tracking?.ready ? (
+          <T v="small" tone="muted" num testID={`${prefix}-${s.id}-tracking`}>
+            {s.tracking.line}
+          </T>
+        ) : null}
+      </View>
       {!cancelled && !onItsDay ? (
         <View style={{ flexDirection: "row", gap: space[2], alignItems: "center" }}>
           <SmallButton label={listLabel} onPress={() => openSession(s.id)} testID={`${prefix}-${s.id}-list`} />
@@ -132,8 +137,15 @@ export function SessionCard({ s, current, prefix, today, manage, cohorts }: { s:
           <SmallButton label={opd ? "Mark who came" : "Who is in"} onPress={() => openSession(s.id)} testID={`${prefix}-${s.id}-list`} />
         </View>
       ) : null}
-      {manage && cohorts ? <SessionQuick s={s} cohorts={cohorts} prefix={prefix} /> : null}
-      {manage ? <SessionManage s={s} prefix={prefix} hideCancel={!!cohorts} /> : null}
+      {manage && !change ? (
+        <Locked>
+          <View style={{ flexDirection: "row" }}>
+            <SmallButton label="Change" onPress={() => setChange(true)} testID={`${prefix}-${s.id}-change`} />
+          </View>
+        </Locked>
+      ) : null}
+      {manage && change && cohorts ? <SessionQuick s={s} cohorts={cohorts} prefix={prefix} /> : null}
+      {manage && change ? <SessionManage s={s} prefix={prefix} hideCancel={!!cohorts} /> : null}
     </Panel>
   );
 }
@@ -219,7 +231,7 @@ export function StartBanner({ sessions, today }: { sessions: AdminSession[]; tod
   return (
     <View accessibilityLiveRegion="polite" testID="clinic-start-banner" style={{ gap: space[3] }}>
       {list.map((s) => (
-        <View key={s.id} style={{ borderRadius: 18, backgroundColor: c.warnBg, borderWidth: 2, borderColor: c.warn, padding: space[4] }}>
+        <View key={s.id} style={{ borderRadius: 12, backgroundColor: c.warnBg, borderWidth: 2, borderColor: c.warn, padding: space[4] }}>
           <StartBannerRow s={s} />
         </View>
       ))}
@@ -393,32 +405,5 @@ export function AdminClinicScreen() {
         }}
       </ClinicLoaded>
     </Screen>
-  );
-}
-
-/** Admin Home's block: today's sessions with Show code. Quiet when the server has no schedule yet. */
-export function AdminTodayBlock() {
-  const q = useAdminClinicToday();
-  const d = q.data;
-  if (!d) return null;
-  const cur = currentSession(d.sessions);
-  const next = d.sessions.find((s) => s.id === cur);
-  return (
-    <Group title="Sessions today" count={d.sessions.length || undefined} action={{ label: "Clinic", onPress: () => go("/admin/clinic"), testID: "home-clinic" }}>
-      {d.sessions.length ? (
-        d.sessions.map((s) => <SessionCard key={s.id} s={s} current={s.id === cur} prefix="home-s" />)
-      ) : (
-        <Panel>
-          <T v="small" tone="muted">
-            No sessions today.
-          </T>
-        </Panel>
-      )}
-      {next && !isOpdKind(next.kind) ? (
-        <T v="caption" tone="muted" style={{ paddingHorizontal: space[1] }}>
-          The code changes every few seconds. Show it on this phone at {timeLabel(next.start)}.
-        </T>
-      ) : null}
-    </Group>
   );
 }

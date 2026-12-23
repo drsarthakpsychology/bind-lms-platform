@@ -12,6 +12,7 @@ import { openNavDrawer } from "./sidebar-state";
 import { activeNavHref, isRunPath } from "./sections";
 import { NAV_ICONS } from "./nav-items";
 import { ADMIN_V2_TABS, v2Tabs } from "./v2-config";
+import { BLOCKS_ADMIN_TABS, blocksStudentItems } from "./blocks-config";
 import { withLecturesHref } from "./nav-config";
 import { shownPlace, usePendingNav } from "./nav-progress";
 
@@ -33,7 +34,7 @@ export const STUDENT_TABS: Tab[] = [
   { href: "/dashboard", label: "Home", icon: Home, exact: true },
   { href: "/study", label: "Study", icon: BookOpen },
   { href: "/courses", label: "Lectures", icon: Play },
-  { href: "/prep", label: "Exam Prep", icon: Target },
+  { href: "/practise", label: "Practise", icon: Target, match: ["/practice", "/games", "/prep", "/revise"] },
 ];
 
 /** Students before Study opens: no links to locked screens. */
@@ -41,7 +42,7 @@ export const STUDENT_TABS_NO_STUDY: Tab[] = [
   { href: "/dashboard", label: "Home", icon: Home, exact: true },
   { href: "/courses", label: "Lectures", icon: Play },
   { href: "/practice/medicines", label: "Medicines", icon: Pill },
-  { href: "/practice", label: "Practice", icon: Stethoscope },
+  { href: "/practise", label: "Practise", icon: Stethoscope, match: ["/practice", "/games", "/prep", "/revise"] },
 ];
 
 /** Admin: the 4 highest-frequency destinations; everything else is in More. */
@@ -137,8 +138,14 @@ export function BottomTabBar({
   showStudy = false,
   blocked = [],
   v2 = false,
+  blocks = false,
+  clinic = true,
   lecturesHref,
 }: {
+  /** The Blocks look: Today, Learn, Practise, Clinic, Me (admin: Today, Students, Clinic, Teaching, More). */
+  blocks?: boolean;
+  /** Blocks: false when the student's every batch has ended. */
+  clinic?: boolean;
   /** Where Lectures opens (the one course a student has), from the shell. */
   lecturesHref?: string;
   /** New design (ui_v2): five tabs (Home, Learn, Practise, Library, Me), no More drawer. */
@@ -159,9 +166,9 @@ export function BottomTabBar({
   const v2Admin = v2 && mode === "admin";
   const v2Bar = v2Student || v2Admin;
   const tabs: Tab[] = withLecturesHref(v2Student
-    ? v2Tabs({ scope, showStudy, blocked }).map((t) => ({ href: t.href, label: t.label, icon: NAV_ICONS[t.icon] ?? Home, exact: t.exact, match: t.match }))
+    ? (blocks ? blocksStudentItems({ scope, showStudy, blocked, clinic }) : v2Tabs({ scope, showStudy, blocked })).map((t) => ({ href: t.href, label: t.label, icon: NAV_ICONS[t.icon] ?? Home, exact: t.exact, match: t.match }))
     : v2Admin
-      ? ADMIN_V2_TABS.map((t) => ({ href: t.href, label: t.label, icon: NAV_ICONS[t.icon] ?? Home, exact: t.exact, match: t.match }))
+      ? (blocks ? BLOCKS_ADMIN_TABS : ADMIN_V2_TABS).map((t) => ({ href: t.href, label: t.label, icon: NAV_ICONS[t.icon] ?? Home, exact: t.exact, match: t.match }))
       : mode === "admin"
       ? base
       : base.filter((t) => !blockedBy(t.href, blocked)), mode === "admin" ? undefined : lecturesHref);
@@ -199,6 +206,7 @@ export function BottomTabBar({
               href={t.href}
               prefetch={tabPrefetch(t.href)}
               aria-current={current ? "page" : undefined}
+              data-lit={active ? "" : undefined}
               className={cn(cell, active ? "text-foreground" : "text-muted-foreground")}
             >
               <span className={cn(pill, active && !v2Bar ? "border-foreground" : "border-transparent")}>

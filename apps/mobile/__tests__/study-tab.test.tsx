@@ -73,8 +73,8 @@ describe("the Study tab", () => {
     expect(hasStudy({ ...student, access: { ...student.access, can: { ...student.access.can, study: false } } })).toBe(false);
   });
 
-  it("the tour names it between Learn and Practise", () => {
-    expect(TOUR_TABS.map((t) => t.name)).toEqual(["Today", "Learn", "Study", "Practise", "Me"]);
+  it("the tour names the five tabs, the same as the website", () => {
+    expect(TOUR_TABS.map((t) => t.name)).toEqual(["Today", "Learn", "Practise", "Clinic", "Me"]);
   });
 });
 

@@ -1,3 +1,4 @@
+import { useQuietFeel } from "@/lib/quiet";
 import { router, useLocalSearchParams } from "expo-router";
 import { AskHere } from "@/screens/doubts/ask-here";
 import { pushOnce } from "@/api/prefetch";
@@ -195,7 +196,7 @@ function MockClock({ ticker, deadline, skew }: ClockProps) {
   const left = secs * 1000;
   const warn = left <= WARN_MS;
   return (
-    <View accessible accessibilityRole="timer" accessibilityLabel={`Time left ${clock(left)}`} style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 40, paddingHorizontal: space[3], borderRadius: 20, backgroundColor: warn ? c.missBg : c.fieldTint }} testID="mock-clock">
+    <View accessible accessibilityRole="timer" accessibilityLabel={`Time left ${clock(left)}`} style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 40, paddingHorizontal: space[3], borderRadius: 10, backgroundColor: warn ? c.missBg : c.fieldTint }} testID="mock-clock">
       {warn ? <TriangleAlert size={16} color={c.ink} /> : <Clock size={16} color={c.onField} />}
       <T style={{ fontFamily: fonts.bold, fontSize: 18, lineHeight: 22, color: warn ? c.ink : c.onField }} num>
         {clock(left)}
@@ -229,6 +230,8 @@ export function MockExamScreen() {
   const spec = asSpecs(list.data).find((s) => s.id === specId) ?? null;
 
   const [paper, setPaper] = React.useState<MockPaper | null>(null);
+  // The clock is running: no vibration or sound.
+  useQuietFeel(!!paper);
   const [starting, setStarting] = React.useState(false);
   const [startError, setStartError] = React.useState<string | null>(null);
   const [answers, setAnswers] = React.useState<Record<string, number | null>>({});
@@ -430,7 +433,7 @@ export function MockExamScreen() {
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
         <MockClock ticker={ticker} deadline={paper.deadline} skew={skew} />
         <View style={{ flex: 1 }} />
-        <Pressable accessibilityRole="button" accessibilityLabel="All questions" onPress={() => setPalette(true)} hitSlop={4} testID="mock-palette" style={({ pressed }) => ({ minHeight: 40, flexDirection: "row", alignItems: "center", gap: space[1], paddingHorizontal: space[3], borderRadius: 20, backgroundColor: c.fieldTint, opacity: pressed ? 0.8 : 1 })}>
+        <Pressable accessibilityRole="button" accessibilityLabel="All questions" onPress={() => setPalette(true)} hitSlop={4} testID="mock-palette" style={({ pressed }) => ({ minHeight: 40, flexDirection: "row", alignItems: "center", gap: space[1], paddingHorizontal: space[3], borderRadius: 10, backgroundColor: c.fieldTint, opacity: pressed ? 0.8 : 1 })}>
           <Grid3x3 size={16} color={c.onField} />
           <T v="small" num tone="onField" style={{ fontFamily: fonts.semibold }}>{`${counts.answered}/${flat.length}`}</T>
         </Pressable>

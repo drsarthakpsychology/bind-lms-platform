@@ -14,7 +14,7 @@ export function CoursesListV2({ courses, canCreate }: { courses: CourseRowV2[]; 
   const st = (c: CourseRowV2) => <Status tone={c.published ? "ok" : "quiet"}>{c.published ? "Published" : "Draft"}</Status>;
   return (
     <AdminPage
-      title="Courses"
+      title="Courses and lectures"
       lead={`${published} published of ${courses.length}. Drafts are hidden from students.`}
       actions={
         canCreate ? (

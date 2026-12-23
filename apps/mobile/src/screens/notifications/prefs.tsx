@@ -131,7 +131,7 @@ export function NotificationPrefsSkeleton() {
               <Skeleton w={i % 2 ? "56%" : "70%"} h={16} />
               <Skeleton w="44%" h={12} />
             </View>
-            <Skeleton w={50} h={30} r={15} />
+            <Skeleton w={50} h={30} r={12} />
           </View>
         ))}
       </View>

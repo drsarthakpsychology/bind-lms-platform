@@ -66,7 +66,7 @@ export function PersonActions({ email, name, stage, followUp, isStudent, v2 = fa
             </button>
           ))}
         </div>
-        <Textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder={kind === "note" ? "Write a note…" : "What was said? Next step?"} rows={3} />
+        <Textarea aria-label={kind === "note" ? "Note" : "What was said"} value={body} onChange={(e) => setBody(e.target.value)} placeholder={kind === "note" ? "Write a note…" : "What was said? Next step?"} rows={3} />
         <Button
           type="button"
           className="w-full"

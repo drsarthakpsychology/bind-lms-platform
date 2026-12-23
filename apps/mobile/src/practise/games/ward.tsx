@@ -119,9 +119,9 @@ export function WardGame() {
   }
 
   if (!solo) {
-    if (list.isLoading) return <FrameLoading title="Ward Week" />;
+    if (list.isLoading) return <FrameLoading title="One patient, a whole week" />;
     // Offline or a failed answer: say so with a way on (it used to show a start screen with no patients and a Start that did nothing).
-    if (list.isError && !list.data) return <FrameError title="Ward Week" error={list.error} onRetry={() => void list.refetch()} />;
+    if (list.isError && !list.data) return <FrameError title="One patient, a whole week" error={list.error} onRetry={() => void list.refetch()} />;
     const teamsOn = !!list.data?.data.teamsOn;
     const teams = (list.data?.data.teams as TeamListItem[] | undefined) ?? [];
     const createTeam = async () => {
@@ -146,7 +146,7 @@ export function WardGame() {
     return (
       <StartScreen
         testID="ward-start"
-        title="Ward Week"
+        title="One patient, a whole week"
         line="One patient. Your choices change the ending."
         howTo={HOW}
         choiceLabel="Patient"
@@ -310,8 +310,8 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
 
   if (missing && !view) {
     return (
-      <GameFrame title="Ward Week" testID="ward-team-missing">
-        <QuietEmpty title="Team not found" body="You may not be in this team, or team play is not open yet." action={{ label: "Back to Ward Week", onPress: onExit }} />
+      <GameFrame title="One patient, a whole week" testID="ward-team-missing">
+        <QuietEmpty title="Team not found" body="You may not be in this team, or team play is not open yet." action={{ label: "Back", onPress: onExit }} />
       </GameFrame>
     );
   }
@@ -319,11 +319,11 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
     // The team never arrived and the line is down: a way back, not a skeleton for ever.
     if (poll.down)
       return (
-        <GameFrame title="Ward Week" testID="ward-team-offline">
-          <QuietEmpty title="The team didn't load" body="Check your internet. It keeps trying while this is open." action={{ label: "Back to Ward Week", onPress: onExit }} />
+        <GameFrame title="One patient, a whole week" testID="ward-team-offline">
+          <QuietEmpty title="The team didn't load" body="Check your internet. It keeps trying while this is open." action={{ label: "Back", onPress: onExit }} />
         </GameFrame>
       );
-    return <FrameLoading title="Ward Week" />;
+    return <FrameLoading title="One patient, a whole week" />;
   }
   const scene = view.scene;
   const pending = seen < view.reveals.length ? view.reveals[seen]! : null;
@@ -333,7 +333,7 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
     SEEN.set(teamId, n);
   };
   const teamLine = `${view.name}: ${view.members.map((x) => x.name).join(", ")}`;
-  if (scene.done && !pending && view.end) return <WardEnding title={scene.title} end={view.end} xp={view.xp} teamLine={teamLine} again={onExit} againLabel="Back to Ward Week" />;
+  if (scene.done && !pending && view.end) return <WardEnding title={scene.title} end={view.end} xp={view.xp} teamLine={teamLine} again={onExit} againLabel="Back to the patients" />;
 
   const need = Math.floor(Math.max(TEAM_LIMITS.ward.min, view.members.length) / 2) + 1;
   const nextLabel = seen + 1 < view.reveals.length ? "Next result" : scene.done ? "See the ending" : pending && scene.chapter !== pending.chapter ? "Next session" : "Next call";
@@ -353,7 +353,7 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
   };
   const header = (
     <View style={{ gap: space[3] }}>
-      <TeamCode code={view.code} name={view.name} message={`Join my Ward Week team on VIBHA (${scene.title}).`} />
+      <TeamCode code={view.code} name={view.name} message={`Join my team on VIBHA (${scene.title}).`} />
       {/* While the last call's result is on screen, the votes for the next call would read as "nobody voted" next to "the team chose B". */}
       <Members members={view.members.map((x) => ({ name: x.name, me: x.me, done: pending ? undefined : x.voted, doneWord: "Voted", waitWord: "Not yet" }))} max={TEAM_LIMITS.ward.max} />
     </View>

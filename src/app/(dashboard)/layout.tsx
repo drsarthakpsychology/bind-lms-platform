@@ -11,14 +11,16 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 import { AppShell } from "@/components/app-shell";
+import { blocksFor } from "@/lib/ui/look";
 import { uiV2For } from "@/lib/ui/v2";
 import { ViewModeToggle } from "./view-mode-toggle";
 import { DetailsGate } from "@/components/profile/details-gate";
-import { UiV2Provider } from "@/components/ds/v2";
+import { BlocksProvider, UiV2Provider } from "@/components/ds/v2";
 import { VisitTracker } from "@/components/analytics/visit-tracker";
 import { SaveStatus } from "@/components/save/save-status";
 import { ownerTag } from "@/lib/save/owner";
 import { blockedBy } from "@/lib/access/features";
+import { myBatchEnded } from "@/lib/cohorts/ended-server";
 import { VIEW_MODE_COOKIE } from "./view-mode-constants";
 import { myLecturesHref } from "@/lib/courses/my-courses";
 import { loadShellData } from "@/lib/shell/layout-data";
@@ -123,6 +125,10 @@ export default async function DashboardLayout({
   const effectiveScope =
     role === "admin" && viewingAsStudent ? "full" : session.profile.scope;
 
+  // Blocks: a student whose every batch has ended has no Clinic place (Doubts takes it).
+  const blocks = blocksFor(flags, role);
+  const clinic = blocks && role !== "admin" && role !== "view_admin" ? !(await myBatchEnded()) : true;
+
   // First-login details: a student who hasn't filled, checked and submitted
   // their details sees the form over every page until they do (once only).
   // If the table isn't there yet (database file not run), nobody is asked.
@@ -136,6 +142,8 @@ export default async function DashboardLayout({
       unread={unread}
       flags={flags}
       v2={uiV2For(flags, role)}
+      blocks={blocks}
+      clinic={clinic}
       role={shellRole}
       mode={mode}
       scope={effectiveScope}
@@ -152,6 +160,7 @@ export default async function DashboardLayout({
       }
     >
       {/* Tells the shared loading, error and not-found states and the first-login form which design is on. */}
+      <BlocksProvider value={blocks}>
       <UiV2Provider value={mode === "student" && uiV2For(flags, role)}>
         {testScope ? <TestModeBar as={testScope.as} /> : null}
         {gate}
@@ -167,6 +176,7 @@ export default async function DashboardLayout({
         {photo?.wait ? <PhotoAfterThis /> : null}
         {photo && !photo.wait ? <PhotoGate userId={session.profile.id} why={photo.ask.why} whatsappHref={`https://wa.me/${LEGAL.phone.replace(/[^\d]/g, "")}`} /> : children}
       </UiV2Provider>
+      </BlocksProvider>
     </AppShell>
   );
 }

@@ -1,10 +1,9 @@
-import { act, fireEvent, renderHook, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
 import { mock } from "@/api/mock/server";
 import { session } from "@/auth";
-import { useZones } from "@/practise/drag";
 import { ToolCaseScreen } from "@/practise/cases/tool";
 import { BlitzGame } from "@/practise/games/blitz";
 import { DuelGame } from "@/practise/games/duel";
@@ -194,32 +193,6 @@ describe("MSE Level 4 clock", () => {
       await tick(2 * 60 * 60_000);
       expect(screen.getByRole("timer").props.accessibilityLabel).toBe("0 minutes 0 seconds left");
       expect(screen.getByText("Time's up: submit")).toBeTruthy();
-    } finally {
-      jest.useRealTimers();
-    }
-  });
-});
-
-describe("drop zones", () => {
-  it("measure on mount and on refresh, with no timer running", async () => {
-    jest.useFakeTimers();
-    try {
-      const { result } = await renderHook(() => useZones());
-      const box = { x: 10, y: 20, width: 100, height: 50 };
-      const node = { measureInWindow: jest.fn((cb: (x: number, y: number, w: number, h: number) => void) => cb(box.x, box.y, box.width, box.height)) };
-      // The same ref callback every render, so React does not detach and measure again each time.
-      expect(result.current.measure("g0")).toBe(result.current.measure("g0"));
-      result.current.measure("g0")(node);
-      await act(async () => {
-        jest.runOnlyPendingTimers();
-      });
-      expect(result.current.hit(50, 40)).toBe("g0");
-      box.y = 500;
-      result.current.refresh();
-      expect(result.current.hit(50, 40)).toBeNull();
-      expect(result.current.hit(50, 520)).toBe("g0");
-      jest.advanceTimersByTime(5_000);
-      expect(node.measureInWindow).toHaveBeenCalledTimes(2);
     } finally {
       jest.useRealTimers();
     }

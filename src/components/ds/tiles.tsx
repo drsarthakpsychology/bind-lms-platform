@@ -25,7 +25,7 @@ export type TileTone = "blue" | "lime" | "wash" | "plain";
  * How many columns a grid of `n` half-width tiles takes on a wide screen, so
  * the last row has no hole. The odd one out is `size={2}` (see HubTileGrid).
  */
-export const tileCols = (n: number): string | undefined => (n < 3 ? "lg:grid-cols-2!" : n === 5 || n === 6 ? "lg:grid-cols-3!" : undefined);
+export const tileCols = (n: number): string | undefined => (n < 3 ? "lg:grid-cols-2!" : n === 5 || n === 6 ? "lg:grid-cols-3!" : n > 8 ? "lg:grid-cols-5!" : undefined);
 
 /** Two columns on a phone, four from 1024px. Tiles keep one row height, so the grid stays even. */
 export function TileGrid({ label, className, children }: { label?: string; className?: string; children: React.ReactNode }) {
@@ -58,7 +58,7 @@ export function Tile({
   /** The small line at the top: what this tile is. Left out on a hub tile, where the title says it. */
   label?: React.ReactNode;
   icon?: React.ReactNode;
-  /** One large quiet shape in the corner (TileArt), so the tile is known by its picture. Decoration only. */
+  /** The tile's picture (TileArt), at the right of a wide tile and in place of the icon on a hub tile. Decoration only. */
   art?: ArtKind;
   /** A big number or date ("5 Jan", "2/8"). */
   big?: React.ReactNode;
@@ -84,7 +84,7 @@ export function Tile({
         {aside ? <span className="shrink-0 text-right font-medium">{aside}</span> : null}
       </span>
       <span className="ds-tile-body">
-        {big ? <span className="ds-big"><CountUp value={big} lead /></span> : null}
+        {big ? <span className="ds-big" data-long={typeof big === "string" && big.length > 6 ? "" : undefined}><CountUp value={big} lead /></span> : null}
         {title ? <span className="ds-tile-title">{title}</span> : null}
         {meta ? <span className="ds-tile-meta">{meta}</span> : null}
         {children}
@@ -93,7 +93,7 @@ export function Tile({
   );
   const cls = cn("ds-tile", className);
   return (
-    <li data-tone={tone} data-size={size} className="ds-tile-cell">
+    <li data-tone={tone} data-size={size} data-art={art ? "" : undefined} className="ds-tile-cell">
       {!href ? (
         <div className={cls}>{body}</div>
       ) : external ? (
@@ -131,5 +131,21 @@ export function BlockMeter({ done, total, label }: { done: number; total: number
         <span key={i} data-on={i < n ? "" : undefined} style={{ ["--b" as string]: i }} />
       ))}
     </span>
+  );
+}
+
+/** Tiles while they load: the same grid and sizes, so nothing jumps when the real ones land. */
+export function TileBones({ sizes, className }: { sizes: (1 | 2)[]; className?: string }) {
+  return (
+    <div aria-hidden className={cn("ds-tiles ds-tiles-still", className ?? tileCols(sizes.reduce<number>((n, s) => n + s, 0)))}>
+      {sizes.map((n, i) => (
+        <div key={i} data-size={n} className="ds-tile-cell">
+          <div className="ds-tile">
+            <span className="ds-tile-bone w-20" />
+            <span className="ds-tile-bone h-8! w-3/4" />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }

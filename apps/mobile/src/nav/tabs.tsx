@@ -6,7 +6,7 @@ import { useReducedMotion } from "react-native-reanimated";
 import { MotionTabBar, tabSceneOptions, useMotionTier, type TabIcon } from "@/motion";
 import { useTheme, type Area } from "@/theme";
 
-export type TabDef = { name: string; title: string; icon: TabIcon; /** The area the tab's screen wears: the bar's pill washes into its colour. */ area?: Area; /** Not shown in the bar (an account without this part); its address still opens it. */ hidden?: boolean };
+export type TabDef = { name: string; title: string; icon: TabIcon; /** The area the tab's screen belongs to. */ area?: Area; /** Not shown in the bar (an account without this part); its address still opens it. */ hidden?: boolean };
 
 /** Wait after the first tab appears before warming the others (Home's entry has played out by then). */
 export const WARM_START_MS = 900;
@@ -89,9 +89,8 @@ export function createTabWarmer(o: { names: readonly string[]; warm: (name: stri
 }
 
 /**
- * The bottom tab bar, the same for every kind of account: a dark pill
- * floating over the layer, an icon per tab, the current tab a lime pill with
- * its name. Tabs switch at once. Each tab keeps its own place when you switch
+ * The bottom tab bar, the same for every kind of account: an icon and a name
+ * per tab, the current one blue. Tabs switch at once. Each tab keeps its own place when you switch
  * away and back. See src/motion/tabbar.tsx and docs/DESIGN.md.
  *
  * The other tabs are drawn ahead, one at a time in quiet moments (never during a touch), so a

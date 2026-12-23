@@ -107,9 +107,9 @@ function RoundSkeleton() {
 function OpdSkeleton() {
   return (
     <View style={{ gap: space[4] }}>
-      <Skeleton h={136} r={26} />
+      <Skeleton h={136} r={12} />
       <Skeleton h={18} w="40%" />
-      <Skeleton h={170} r={26} />
+      <Skeleton h={170} r={12} />
     </View>
   );
 }
@@ -192,7 +192,7 @@ export function OpdScreen() {
                 <Stone pad={space[5]} testID="opd-cases" onPress={() => go("/clinic/papers")} accessibilityLabel={`${casesLine(p.done, p.total, p.extras)}. Opens My cases`}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: space[5] }}>
                     <View style={{ alignItems: "center", justifyContent: "center" }}>
-                      <ProgressRing pct={pct(p.done, p.total) ?? 0} size={104} stroke={9} color={c.dark ? c.lime : c.brand} track={c.dark ? c.fieldTint : c.hairline} label={casesLine(p.done, p.total, p.extras)}>
+                      <ProgressRing pct={pct(p.done, p.total) ?? 0} size={104} stroke={9} color={c.accent} track={c.dark ? c.fieldTint : c.hairline} label={casesLine(p.done, p.total, p.extras)}>
                         <RollingNumber v="h1" value={p.done} />
                       </ProgressRing>
                     </View>

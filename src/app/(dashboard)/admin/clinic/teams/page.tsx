@@ -16,7 +16,7 @@ import { TeamScheduleView } from "../_ui/team-schedule";
 import { TeamsAdmin } from "../_ui/teams";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "OPD" };
+export const metadata = { title: "OPD teams" };
 
 const VIEWS = [
   { id: "teams", place: "teams" },
@@ -31,7 +31,7 @@ export default async function OpdTeamsPage({ searchParams }: { searchParams: Pro
   const view: View = VIEWS.some((v) => v.id === sp.view) ? (sp.view as View) : "teams";
   const ov = await loadOverview(cohort);
   if (!ov.ok || !ov.data.cohortId) {
-    return <AdminPage title="OPD">{ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="OPD teams" />}</AdminPage>;
+    return <AdminPage title="OPD teams">{ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="OPD teams" />}</AdminPage>;
   }
   const cohortId = ov.data.cohortId;
   // Same day every week requests are answered on the one Requests page.
@@ -39,7 +39,7 @@ export default async function OpdTeamsPage({ searchParams }: { searchParams: Pro
   const teams = await loadTeams(cohortId);
   const roundMode = teams.ok && (teams.data as typeof teams.data & ClinicTeamsModeFields).mode === "round";
   return (
-    <AdminPage title="OPD" actions={
+    <AdminPage title="OPD teams" actions={
         <>
           <Link className={btn.quiet} href={`/admin/clinic/team-updates?cohort=${cohortId}`}>
             Team updates

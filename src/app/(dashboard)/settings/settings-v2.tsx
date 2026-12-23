@@ -8,7 +8,7 @@ import { MyPhoto } from "@/components/profile-photo/my-photo";
 import { ReminderSwitches } from "@/components/settings/reminder-switches";
 import { StudyReminder } from "@/components/settings/study-reminder";
 import type { ReminderPrefs } from "@/lib/app-api/contract";
-import { DisplaySwitches, LearningSwitches, LogOutRow } from "./settings-controls";
+import { DisplaySwitches, FeelSwitches, LearningSwitches, LogOutRow } from "./settings-controls";
 
 /**
  * Settings (new design): grouped rows, like a phone's settings app. Who is
@@ -25,6 +25,7 @@ export function SettingsV2({
   whatsappHref,
   reminders,
   study = null,
+  goal = null,
   devices = null,
   teamNumber = null,
 }: {
@@ -38,6 +39,8 @@ export function SettingsV2({
   reminders: ReminderPrefs | null;
   /** The daily study reminder. Null: the server cannot send it yet (the phone makes its own). */
   study?: { on: boolean; time: string; phone: boolean } | null;
+  /** Students with Study: the daily goal. */
+  goal?: React.ReactNode;
   /** Admins: the "Devices signed in" section. */
   devices?: React.ReactNode;
   /** Students: "Show my number to my team?" (draws nothing when it does not apply). */
@@ -81,8 +84,13 @@ export function SettingsV2({
         <p className="type-caption text-muted-foreground">Kept on this device.</p>
       </Section>
 
+      <Section id="feel" title="Sound and touch">
+        <FeelSwitches />
+      </Section>
+
       {student ? (
         <Section id="learning" title="Learning">
+          {goal}
           <LearningSwitches />
         </Section>
       ) : null}

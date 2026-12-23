@@ -125,7 +125,7 @@ export function AdminComposeScreen() {
           {ids.length ? (
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
               {ids.map((id) => (
-                <Press scale={0.97} key={id} accessibilityRole="button" accessibilityLabel={`Remove ${names.get(id) ?? "student"}`} onPress={() => setIds(ids.filter((x) => x !== id))} innerStyle={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: space[1], borderRadius: 22, paddingLeft: space[3], paddingRight: space[2], backgroundColor: c.tint }}>
+                <Press scale={0.97} key={id} accessibilityRole="button" accessibilityLabel={`Remove ${names.get(id) ?? "student"}`} onPress={() => setIds(ids.filter((x) => x !== id))} innerStyle={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: space[1], borderRadius: 10, paddingLeft: space[3], paddingRight: space[2], backgroundColor: c.tint }}>
                   <T v="small">{names.get(id) ?? "Student"}</T>
                   <X size={16} color={c.muted} />
                 </Press>

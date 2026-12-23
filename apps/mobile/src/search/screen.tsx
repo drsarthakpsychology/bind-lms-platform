@@ -10,7 +10,7 @@ import { useNotes, useTerms } from "@/api/learn";
 import { useOffline } from "@/api/online";
 import { pushOnce } from "@/api/prefetch";
 import { courseQuery, useCourses, useLibraryMedicines, useMe, useStudyHome } from "@/api/queries";
-import { Chips, Label, OfflineLine, QuietEmpty, RoundButton, Row, RowList, Skeleton, T, layerShadow } from "@/ds";
+import { Chips, Label, OfflineLine, QuietEmpty, RoundButton, Row, RowList, Skeleton, T } from "@/ds";
 import { CALM_TOOLS } from "@/calm/data";
 import { FORMAT_LABEL } from "@/casebook/types";
 import { useCasebook, useLabHome, type Case } from "@/lab/data";
@@ -18,9 +18,9 @@ import type { LabExperiment } from "@/lab/types";
 import { leave, OwnHeader, type IconType } from "@/lab/shell";
 import { recentSearches } from "@/lib/recent";
 import { Press, presets, useMotionTier } from "@/motion";
-import { CASE_TOOLS, GAMES_RIVAL, GAMES_SOLO, PREP } from "@/practise/catalog";
+import { MORE_GAMES, PLACES } from "@/practise/catalog";
 import { INSTRUMENTS } from "@/selfcheck/tests";
-import { layout, space, type as scale, useLightStatusBar, useTheme } from "@/theme";
+import { layout, space, type as scale, PageField, useTheme } from "@/theme";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import type { SearchAnswer, SearchType } from "./contract";
 import { createIndex, type SearchDoc } from "./engine";
@@ -56,19 +56,34 @@ const SERVER_GROUP: Partial<Record<SearchType, Group>> = { lecture: "lessons", f
 
 const doc = (type: Group, key: string, title: string, href: string, meta?: string, keywords?: string[], boost?: number): Doc => ({ id: key, key, type, title, href, meta, keywords, boost });
 
+/** The names a game had before, and what it holds, so a student who types the old one still finds it. */
+const WAS: Record<string, string[]> = {
+  clues: ["clinic detective", "two-minute clinic", "case files"],
+  decisions: ["what would you do", "ethics", "law", "out of depth", "when to refer"],
+  quiz: ["rx detective", "medicines", "criteria sort", "say it clinically", "comorbid", "landmark cases", "words you mix up"],
+  mse: ["mse lab"],
+  revise: ["smart practice", "wrong answers", "review", "weak topics"],
+  exam: ["exam prep", "question bank"],
+  blitz: ["blitz"],
+  duel: ["differential duel"],
+  ward: ["ward week"],
+  escape: ["escape room"],
+};
+
 /** Things that are always on the phone: the practise tools, the Lab, the Casebook, calm, self-checks and the app's own screens. */
 export function fixedDocs(open: { practise: boolean; games: boolean; study: boolean; lecturesOnly: boolean }, CASEBOOK: readonly Case[] = [], EXPERIMENTS: readonly LabExperiment[] = []): Doc[] {
   const out: Doc[] = [];
   if (open.practise) {
-    for (const t of CASE_TOOLS) out.push(doc("cases", `c-${t.id}`, t.title, t.id === "ethics" ? "/ethics" : t.href, t.line));
+    for (const t of PLACES) if (open.games || (t.id !== "quiz" && t.id !== "mse")) out.push(doc("practise", `g-${t.id}`, t.title, t.href, t.line, WAS[t.id], 2));
     for (const x of CASEBOOK) out.push(doc("cases", `cb-${x.id}`, x.title, `/casebook/${x.id}`, `Casebook · ${FORMAT_LABEL[x.format]}`, [x.hook, x.module]));
     out.push(doc("cases", "s-casebook", "Casebook", "/casebook", "Short clinical cases to read and reason through", ["cases", "saved cases"], 2));
-    for (const p of PREP) out.push(doc("practise", `p-${p.id}`, p.title, p.href, "Exam Prep", [p.line, "exam prep"]));
+    out.push(doc("practise", "p-long", "Long answers", "/prep/long", "Exam questions with a model answer", ["exam"]));
+    out.push(doc("practise", "p-mock", "Mock tests", "/prep/mock", "A timed paper", ["exam", "test"]));
     out.push(doc("practise", "p-interview", "Mock interview", "/interview", "Five questions, the way a panel asks them", ["interview", "panel", "viva"]));
     out.push(doc("practise", "s-lab", "Psychology Lab", "/lab", "Run classic experiments on yourself", ["experiments", "lab"], 2));
     for (const e of EXPERIMENTS) out.push(doc("practise", `x-${e.id}`, e.title, `/lab/${e.id}`, `Lab · ${e.area}`, [e.hook, e.area]));
   }
-  if (open.games) for (const g of [...GAMES_SOLO, ...GAMES_RIVAL]) out.push(doc("practise", `g-${g.id}`, g.title, g.href, g.line));
+  if (open.games) for (const g of MORE_GAMES) out.push(doc("practise", `g-${g.id}`, g.title, g.href, g.line, WAS[g.id]));
   out.push(doc("calm", "s-calm", "Calm", "/calm", "Breathing, grounding and more", ["relax", "anxiety", "panic", "stress"], 2));
   for (const t of CALM_TOOLS) out.push(doc("calm", `k-${t.id}`, t.title, `/calm/${t.id}`, t.minutes, [t.text]));
   out.push(doc("calm", "s-selfcheck", "Self-checks", "/selfcheck", "Short questionnaires, scored on your phone", ["test", "questionnaire", "screening"]));
@@ -120,11 +135,18 @@ function useSettled<T>(value: T, ms: number): T {
 type Filter = "all" | Group;
 
 export function SearchScreen() {
+  return (
+    <PageField>
+      <SearchPage />
+    </PageField>
+  );
+}
+
+function SearchPage() {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
   const { low } = useMotionTier();
-  useLightStatusBar(true);
   // A link can bring the words with it (vibha://search?q=depression).
   const params = useLocalSearchParams<{ q?: string | string[] }>();
   const [q, setQ] = React.useState(() => (Array.isArray(params.q) ? (params.q[0] ?? "") : (params.q ?? "")).slice(0, 80));
@@ -215,7 +237,7 @@ export function SearchScreen() {
         <RoundButton onField label="Back" testID="back" onPress={() => leave("/home")}>
           <ArrowLeft size={20} color={c.onField} />
         </RoundButton>
-        <Pressable accessible={false} onPress={() => input.current?.focus()} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 52, borderRadius: 26, backgroundColor: c.fieldTint, paddingLeft: space[4], paddingRight: space[1] }}>
+        <Pressable accessible={false} onPress={() => input.current?.focus()} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 52, borderRadius: 10, backgroundColor: c.fieldTint, paddingLeft: space[4], paddingRight: space[1] }}>
           <SearchIcon size={18} color={c.onField} />
           <TextInput
             ref={input}
@@ -225,7 +247,7 @@ export function SearchScreen() {
             onChangeText={setQ}
             placeholder="Lessons, notes, medicines, cases, words"
             placeholderTextColor={c.onFieldMuted}
-            selectionColor={c.lime}
+            selectionColor={c.accent}
             accessibilityLabel="Search"
             returnKeyType="search"
             onSubmitEditing={() => q.trim().length >= 2 && recentSearches.add(q.trim())}
@@ -243,7 +265,7 @@ export function SearchScreen() {
         </Pressable>
       </View>
       <OfflineLine />
-      <Animated.View testID="layer" entering={reduce ? undefined : presets.layer(low)} style={{ flex: 1, backgroundColor: c.bg, borderTopLeftRadius: layout.radiusLayer, borderTopRightRadius: layout.radiusLayer, overflow: "hidden", ...layerShadow(c) }}>
+      <Animated.View testID="layer" style={{ flex: 1, backgroundColor: c.bg }}>
         <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: layout.gutter, paddingTop: space[5], gap: space[5], paddingBottom: insets.bottom + space[6], width: "100%", maxWidth: layout.readingWidth + layout.gutter * 2, alignSelf: "center" }}>
           {!typing ? (
             <>
@@ -251,7 +273,7 @@ export function SearchScreen() {
                 <Label>Go to</Label>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
                   {shortcuts.map((x) => (
-                    <Press key={x.id} testID={`shortcut-${x.id}`} accessibilityRole="button" accessibilityLabel={x.name} onPress={() => pushOnce(x.href)} scale={0.94} style={{ minHeight: layout.target, justifyContent: "center" }} innerStyle={{ minHeight: 40, paddingHorizontal: space[4], justifyContent: "center", borderRadius: 20, backgroundColor: c.card }}>
+                    <Press key={x.id} testID={`shortcut-${x.id}`} accessibilityRole="button" accessibilityLabel={x.name} onPress={() => pushOnce(x.href)} scale={0.94} style={{ minHeight: layout.target, justifyContent: "center" }} innerStyle={{ minHeight: 40, paddingHorizontal: space[4], justifyContent: "center", borderRadius: 10, backgroundColor: c.card }}>
                       <T v="small">{x.name}</T>
                     </Press>
                   ))}
@@ -300,7 +322,7 @@ export function SearchScreen() {
             <View testID="search-waiting" style={{ gap: space[4] }}>
               {[0, 1, 2, 3].map((i) => (
                 <View key={i} style={{ flexDirection: "row", gap: space[3], alignItems: "center" }}>
-                  <Skeleton w={36} h={36} r={18} />
+                  <Skeleton w={36} h={36} r={12} />
                   <View style={{ flex: 1, gap: space[2] }}>
                     <Skeleton w={i % 2 ? "55%" : "70%"} h={14} />
                     <Skeleton w="40%" h={10} />

@@ -1,20 +1,16 @@
 import { createStore } from "./store";
 import { prefs } from "./storage";
 
-/** How strong haptics are. Light by default: soft ticks and gentle bumps only. */
-export type HapticStrength = "off" | "light" | "medium" | "strong";
-const STRENGTHS: readonly HapticStrength[] = ["off", "light", "medium", "strong"];
-
-/** Reads a saved value; the old on/off switch maps to Light or Off. */
-export function toStrength(v: unknown): HapticStrength {
-  if (v === false) return "off";
-  return STRENGTHS.includes(v as HapticStrength) ? (v as HapticStrength) : "light";
-}
+/** Reads a saved Vibration choice. Older builds kept a strength ("off", "light", "medium", "strong"): anything but off is on. */
+export const vibrationOn = (v: unknown): boolean => v !== false && v !== "off";
 
 /** Choices kept on this phone (the server keeps notification choices). */
 export type LocalSettings = {
   theme: "system" | "light" | "dark";
-  haptics: HapticStrength;
+  /** Vibration. On unless switched off. */
+  haptics: boolean;
+  /** Small sounds, with the same moments as vibration. Off unless switched on. */
+  sounds: boolean;
   /** Reaction pictures after answers (the web's reactions switch). Off unless the student turns it on. */
   reactions: boolean;
   /** Colour-blind friendly colours (the website's switch): right shows blue, wrong shows orange. Kept on this phone. */
@@ -28,14 +24,14 @@ export type LocalSettings = {
 
 const KEY = "vibha.settings.v1";
 
-export const settingsStore = createStore<LocalSettings>({ theme: "system", haptics: "light", reactions: false, colourBlind: false, textSize: "normal", lineSpacing: "normal", loaded: false });
+export const settingsStore = createStore<LocalSettings>({ theme: "system", haptics: true, sounds: false, reactions: false, colourBlind: false, textSize: "normal", lineSpacing: "normal", loaded: false });
 
 export async function loadSettings(): Promise<void> {
   try {
     const raw = await prefs.get(KEY);
     if (raw) {
       const saved = JSON.parse(raw) as Partial<LocalSettings>;
-      settingsStore.set({ ...saved, haptics: toStrength(saved.haptics), loaded: true });
+      settingsStore.set({ ...saved, haptics: vibrationOn(saved.haptics), sounds: saved.sounds === true, loaded: true });
     }
     else settingsStore.set({ loaded: true });
   } catch {

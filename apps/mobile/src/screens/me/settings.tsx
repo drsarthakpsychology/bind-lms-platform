@@ -2,11 +2,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { TeamNumberSetting } from "@/clinic/team-share";
 import { pushOnce } from "@/api/prefetch";
 import { Stack } from "expo-router";
-import { Bell, CircleHelp, FileText, LogOut, Moon, ShieldCheck, Smartphone, Trash2, Type, Vibrate } from "lucide-react-native";
+import { Bell, CircleHelp, FileText, LogOut, Moon, ShieldCheck, Smartphone, Target, Trash2, Type } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import type { DeletionRequestResult, Me, Settings } from "@/api/contract";
+import type { DeletionRequestResult, Me, Settings, SmartQuizzes } from "@/api/contract";
 import { messageOf } from "@/api/errors";
 import { keys, useConfig, useMe, useSettings } from "@/api/queries";
 import { api, session } from "@/auth";
@@ -15,8 +15,10 @@ import { toast } from "@/ds/toast";
 import { config } from "@/lib/config";
 import { haptic } from "@/lib/haptics";
 import { openLink } from "@/lib/open";
+import { sound } from "@/lib/sound";
 import { TextSizeRow } from "@/lib/reading";
 import { settingsStore, updateSettings } from "@/lib/settings";
+import { goalName, smartCalls, smartKeys, useSmartQuizzes } from "@/practise/prep/smart-api";
 import { PermissionsSection } from "@/screens/me/permissions";
 import { PhoneSecurity } from "@/screens/me/security";
 import { space, useTheme } from "@/theme";
@@ -26,7 +28,8 @@ import { Group, IconPatch, Load } from "./parts";
  * Settings, in the Layers look. On the field: who is signed in, with Edit.
  * On the layer, groups on stones:
  *   Look            light or dark, text size, colour-blind colours
- *   Feel            vibration strength, funny stickers
+ *   Feel            vibration, sounds, funny stickers
+ *   Daily goal      how many points a day (students with Study)
  *   This phone      the phone, PIN, fingerprint or face
  *   Notifications   opens "What you get"; the phone's permissions
  *   Your account    what the school holds (from the server)
@@ -37,17 +40,38 @@ import { Group, IconPatch, Load } from "./parts";
  * the server, and a failed load never hides Sign out.
  */
 
-const STRENGTHS = [
-  { id: "off" as const, name: "Off" },
-  { id: "light" as const, name: "Light" },
-  { id: "medium" as const, name: "Medium" },
-  { id: "strong" as const, name: "Strong" },
-];
 const THEMES = [
   { id: "system" as const, name: "Match phone" },
   { id: "light" as const, name: "Light" },
   { id: "dark" as const, name: "Dark" },
 ];
+
+/** How many points a day the student aims for. Kept by the server; left out when it does not answer (no Study, an older server). */
+function DailyGoal() {
+  const q = useSmartQuizzes();
+  const qc = useQueryClient();
+  const [busy, setBusy] = React.useState(false);
+  const d = q.data;
+  if (!d) return null;
+  const pick = async (goal: number) => {
+    if (d.dailyGoal === goal || busy) return;
+    qc.setQueryData<SmartQuizzes>(smartKeys.quizzes, { ...d, dailyGoal: goal });
+    setBusy(true);
+    try {
+      qc.setQueryData(smartKeys.quizzes, await smartCalls.setGoal(goal));
+    } catch (e) {
+      qc.setQueryData(smartKeys.quizzes, d);
+      toast.show(messageOf(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <ChoiceStone title="Daily goal" icon={Target} testID="pref-goal">
+      <Chips label="Daily goal" value={String(d.dailyGoal)} onChange={(v) => void pick(Number(v))} options={d.goals.map((g) => ({ id: String(g), name: goalName(g) }))} />
+    </ChoiceStone>
+  );
+}
 
 /** A label with an icon, over chips on a stone. */
 function ChoiceStone({ title, icon, children, testID }: { title: string; icon: React.ComponentProps<typeof IconPatch>["icon"]; children: React.ReactNode; testID?: string }) {
@@ -196,6 +220,7 @@ export function SettingsScreen() {
   const cfg = useConfig().data;
   const theme = settingsStore.use((s) => s.theme);
   const haptics = settingsStore.use((s) => s.haptics);
+  const sounds = settingsStore.use((s) => s.sounds);
   const reactions = settingsStore.use((s) => s.reactions);
   const colourBlind = settingsStore.use((s) => s.colourBlind ?? false);
   const [editing, setEditing] = React.useState(false);
@@ -224,27 +249,39 @@ export function SettingsScreen() {
         </ChoiceStone>
         <Group>
           <TextSizeRow icon={<IconPatch icon={Type} area="me" size={36} />} />
-          <SwitchRow testID="pref-colour-blind" title="Colour-blind friendly colours" meta="Right shows blue, wrong shows orange. Saved on this phone." value={colourBlind} onChange={(v) => updateSettings({ colourBlind: v })} />
+          <SwitchRow testID="pref-colour-blind" title="Colour-blind friendly colours" meta="Right shows blue, wrong shows orange." value={colourBlind} onChange={(v) => updateSettings({ colourBlind: v })} />
         </Group>
       </View>
 
       <View style={{ gap: space[3] }}>
         <Label>Feel</Label>
-        <ChoiceStone title="Vibration" icon={Vibrate} testID="pref-haptics">
-          <Chips
-            label="Vibration"
-            options={STRENGTHS}
+        <Group>
+          <SwitchRow
+            testID="pref-haptics"
+            title="Vibration"
+            meta="A small tap when you press, answer or save. Never in a timed test, while you read, or at attendance."
             value={haptics}
             onChange={(v) => {
               updateSettings({ haptics: v });
               haptic.tap();
             }}
           />
-        </ChoiceStone>
-        <Group>
-          <SwitchRow testID="pref-reactions" title="Funny stickers" meta="A meme picture and a cheeky line after some answers and on some empty screens. Off unless you turn it on. This phone only." value={reactions} onChange={(v) => updateSettings({ reactions: v })} />
+          <SwitchRow
+            testID="pref-sounds"
+            title="Sounds"
+            meta="Small, soft sounds. Silent when your phone is on silent, in lectures and at the clinic."
+            value={sounds}
+            onChange={(v) => {
+              updateSettings({ sounds: v });
+              // Switching it on lets you hear it.
+              if (v) sound.success();
+            }}
+          />
+          <SwitchRow testID="pref-reactions" title="Funny stickers" meta="A meme and a cheeky line after some answers." value={reactions} onChange={(v) => updateSettings({ reactions: v })} />
         </Group>
       </View>
+
+      <DailyGoal />
 
       <Group title="This phone">
         <Row title={s?.device.current?.name ?? "This phone"} icon={<IconPatch icon={Smartphone} area="me" size={36} />} meta={[s?.device.enforced ? "VIBHA works on one phone at a time. Signing in on another phone signs this one out." : null, s && s.device.limit !== null ? `Phone changes this month: ${s.device.changesUsed} of ${s.device.limit}.` : null].filter(Boolean).join(" ") || undefined} />

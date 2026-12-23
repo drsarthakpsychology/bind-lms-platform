@@ -158,8 +158,8 @@ function OfferForm({ busy, onCreate }: { busy: boolean; onCreate: (title: string
           <span className="type-small font-semibold">Dates</span>
           {slots.map((s, i) => (
             <div key={i} className="flex min-w-0 flex-wrap items-center gap-2">
-              <input type="date" className={control} value={s.date} onChange={(e) => setSlots(slots.map((x, j) => (j === i ? { ...x, date: e.target.value } : x)))} />
-              <select className={control} value={s.batch} onChange={(e) => setSlots(slots.map((x, j) => (j === i ? { ...x, batch: e.target.value as ClinicBatch } : x)))}>
+              <input aria-label={`Date ${i + 1}`} type="date" className={control} value={s.date} onChange={(e) => setSlots(slots.map((x, j) => (j === i ? { ...x, date: e.target.value } : x)))} />
+              <select aria-label={`Time of day ${i + 1}`} className={control} value={s.batch} onChange={(e) => setSlots(slots.map((x, j) => (j === i ? { ...x, batch: e.target.value as ClinicBatch } : x)))}>
                 {BATCHES.map((b) => (
                   <option key={b} value={b}>
                     {cap(b)}
@@ -244,7 +244,7 @@ function ExtraRow({ extra, students, write, busy, onOpen, onClose, onAllocate, o
           )}
           {extra.status === "open" ? (
             <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <select className={control} value={userId} onChange={(e) => setUserId(e.target.value)}>
+              <select aria-label="Student" className={control} value={userId} onChange={(e) => setUserId(e.target.value)}>
                 <option value="">Student</option>
                 {students.map((st) => (
                   <option key={st.userId} value={st.userId}>
@@ -252,7 +252,7 @@ function ExtraRow({ extra, students, write, busy, onOpen, onClose, onAllocate, o
                   </option>
                 ))}
               </select>
-              <select className={control} value={slotKey} onChange={(e) => setSlotKey(e.target.value)}>
+              <select aria-label="Date" className={control} value={slotKey} onChange={(e) => setSlotKey(e.target.value)}>
                 <option value="">Date</option>
                 {extra.slots.map((s) => (
                   <option key={`${s.date}|${s.batch}`} value={`${s.date}|${s.batch}`}>
@@ -289,7 +289,7 @@ function ExtraRow({ extra, students, write, busy, onOpen, onClose, onAllocate, o
           ) : null}
           {extra.status === "open" && extra.interests.interested ? (
             <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <select className={control} value={userId} onChange={(e) => setUserId(e.target.value)}>
+              <select aria-label="Interested student" className={control} value={userId} onChange={(e) => setUserId(e.target.value)}>
                 <option value="">Interested student</option>
                 {students.map((st) => (
                   <option key={st.userId} value={st.userId}>

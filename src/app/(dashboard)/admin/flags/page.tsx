@@ -39,6 +39,7 @@ const LABELS: Record<string, string> = {
   two_minute_clinic: "Two-Minute Clinic",
   weak_spots: "Weak Spots",
   ui_v2: "New design",
+  look_blocks: "Blocks look",
 };
 
 const EXTRA: Record<string, string> = {
@@ -51,18 +52,19 @@ const EXTRA: Record<string, string> = {
   skills_passport: "Competencies with evidence, as a PDF.",
   weak_spots: "Where each student keeps slipping, from their answers.",
   testing_lab: "Give, score, convert and report on tests. Follows OSCE until you set it.",
+  look_blocks: "Big tiles, blue, and the new places in the menu. Hidden = nobody. Live = admins only (to check it first). Unlock = everyone.",
   ui_v2: "The new look. Hidden = nobody. Live = admins only (to check it first). Unlock = everyone.",
 };
 
 const GROUPS: { title: string; keys: string[] }[] = [
-  { title: "Design", keys: ["ui_v2"] },
+  { title: "Design", keys: ["look_blocks", "ui_v2"] },
   { title: "Learning", keys: ["learn", "lab"] },
   { title: "Practice tools", keys: [...PRACTICE_TOOLS.map((t) => t.flag as string), "testing_lab"] },
   { title: "Reflection & records", keys: ["journal", "checkin", "supervision", "skills_passport", "weak_spots"] },
 ];
 
 /**
- * What's live (2026-11 redesign): the same three-way switch per tool,
+ * What students can open (2026-11 redesign): the same three-way switch per tool,
  * Hidden / Live (shown, locked) / Unlock: grouped by kind, each with a line
  * saying what it is, and a count at the top of what students can open now.
  */
@@ -75,7 +77,7 @@ export default async function AdminFlagsPage() {
   if (flagsErr) {
     return (
       <div className="space-y-6">
-        <PageHeader title="What's live" description="Choose what students see." />
+        <PageHeader title="What students can open" description="Choose what students see." />
         <p className="rounded-2xl border-2 border-foreground bg-status-info-bg p-4 text-sm font-semibold text-status-info-fg">
           Couldn&apos;t load the feature switches. Refresh to try again.
         </p>
@@ -112,7 +114,7 @@ export default async function AdminFlagsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="What's live" description="Choose what students see. Hidden = not shown. Live = shown but locked (“coming soon”). Unlock = open." />
+      <PageHeader title="What students can open" description="Choose what students see. Hidden = not shown. Live = shown but locked (“coming soon”). Unlock = open." />
       <div className="grid grid-cols-3 gap-3">
         {[
           ["unlocked", "open to students", "bg-status-success-bg text-status-success-fg"],

@@ -59,7 +59,7 @@ export function ErrorV2({ onRetry, digest, homeHref }: { onRetry: () => void; di
           </button>
           {homeHref ? (
             <Link href={homeHref} className={cn(quietButton, "min-h-[3.25rem] w-full sm:w-fit")}>
-              Back to Home
+              Back to Today
             </Link>
           ) : null}
         </>
@@ -78,7 +78,7 @@ export function NotFoundV2() {
       actions={
         <>
           <Link href="/go/home" className={cn(primaryButton, "w-full sm:w-fit sm:min-w-48")}>
-            Back to Home
+            Back to Today
           </Link>
           <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("plms:open-search"))} className={cn(quietButton, "min-h-[3.25rem] w-full sm:w-fit")}>
             <Search aria-hidden /> Search

@@ -20,13 +20,11 @@ beforeAll(async () => {
 });
 
 describe("Home", () => {
-  it("has one Continue hero, the Today line and at most three rows", async () => {
+  it("has one lesson to carry on with and the Today line", async () => {
     await render(<HomeView data={{ ...fx.home("default"), quests: fx.quests }} />);
     expect(screen.getByText("Depression: how it presents in the clinic")).toBeTruthy();
     expect(screen.getByTestId("home-continue")).toBeTruthy();
     expect(screen.getByText("18 of 30 points today")).toBeTruthy();
-    expect(screen.queryByTestId("up-next-3")).toBeNull();
-    expect(screen.getByTestId("up-next-2")).toBeTruthy();
   });
 
   it("opens today's quests in a sheet", async () => {
@@ -58,7 +56,7 @@ describe("Home", () => {
   it("says when everything is done", async () => {
     await render(<HomeView data={{ ...fx.home("done"), quests: null }} />);
     expect(screen.getByText("Nothing left to do today")).toBeTruthy();
-    expect(screen.getByLabelText(/^Practise: /)).toBeTruthy();
+    expect(screen.getByTestId("home-continue")).toBeTruthy();
   });
 });
 

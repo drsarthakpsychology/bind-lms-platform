@@ -1,5 +1,5 @@
 /**
- * What would you do, dealt and graded on the server (newer servers: the tool
+ * Patient decisions, dealt and graded on the server (newer servers: the tool
  * load says `dealt: true`). The phone holds the round's cases without grades
  * (src/lib/learn/scenario-view.ts on the website) and learns a step's grades
  * only after the answer: play wwyd.deal, wwyd.resume and wwyd.answer. A
@@ -53,9 +53,11 @@ const okDeal = (d: unknown): WwydDeal => {
   return d as unknown as WwydDeal;
 };
 
+/** What a round was asked for: a topic, one note's patients, or one patient first. */
+export type WwydAsk = { topic?: string; noteId?: string; item?: string };
 /** A new round (never-played cases first, picked on the server from its own answer history). */
-export async function dealRound(): Promise<WwydDeal> {
-  return okDeal(await play<unknown>("wwyd", "deal", {}));
+export async function dealRound(asked: WwydAsk = {}): Promise<WwydDeal> {
+  return okDeal(await play<unknown>("wwyd", "deal", asked));
 }
 
 /** Carry on a saved round. Throws when the server will not (a case gone, the round too old). */

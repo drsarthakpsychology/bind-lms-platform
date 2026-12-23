@@ -4,9 +4,11 @@ import { PREP_SHORT } from "@/lib/prep/catalog";
 import { PenLine } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Bookmark, Clock, MessagesSquare, Sparkles, type LucideIcon } from "lucide-react";
+import { ArrowRight, Bookmark, ClipboardCheck, Clock, MessagesSquare, Sparkles, type LucideIcon } from "lucide-react";
 import { requireFeature } from "@/lib/flags";
 import { PREP_ONBOARDING_ENABLED, PREP_TITLE, SUBJECT_GROUPS } from "@/lib/prep/catalog";
+import { openPractical } from "@/lib/practise/places";
+import { loadNavAccess } from "@/lib/ui/access";
 import { loadHome } from "@/lib/prep/path";
 import { longCount } from "@/lib/prep/long-server";
 import { ListRow, PrepFrame, PrepHero, bigCount, pctText } from "./ui";
@@ -17,8 +19,8 @@ import { SubjectList, type SubjectRow } from "./subject-list";
 export const metadata: Metadata = { title: PREP_TITLE, description: "A question bank with answers and explanations for psychology entrance and competitive exams." };
 
 /**
- * /prep: the question bank. One next step (pick up where you left off, or
- * Smart practice), four tools, then every subject. Nothing is locked: any
+ * /prep: Exam practice. One next step (pick up where you left off), every
+ * subject, then the other ways to practise for an exam. Nothing is locked: any
  * subject, topic or set, any time. NET Paper 1 (the general paper) is last
  * and optional.
  */
@@ -30,7 +32,8 @@ export default async function PrepPage() {
   const optional = home.subjects.filter((s) => s.optional);
 
   if (await uiV2()) {
-    const savedLine = home.saved || home.wrong ? (home.canSave ? `${home.saved} saved · ${home.wrong} wrong` : `${home.wrong} to look at again`) : "Questions to look at again";
+    const savedLine = home.saved ? `${home.saved} saved` : "Questions you keep";
+    const practical = openPractical((await loadNavAccess())?.access ?? {});
     const bySubject = new Map(core.map((s) => [s.subject, s]));
     const groups = SUBJECT_GROUPS.map((g) => ({
       title: g.title,
@@ -50,7 +53,7 @@ export default async function PrepPage() {
             action={{ href: home.resume.href, label: "Pick up where you left off", icon: <ArrowRight /> }}
           />
         ) : PREP_ONBOARDING_ENABLED ? (
-          <Hero title="A quick first round" meta="Or pick any subject below." action={{ href: "/prep/smart", label: "Start", icon: <ArrowRight /> }} />
+          <Hero title="A quick first round" meta="Or pick any subject below." action={{ href: "/revise", label: "Start", icon: <ArrowRight /> }} />
         ) : null}
 
         <Section id="subjects" title="Subjects">
@@ -63,11 +66,13 @@ export default async function PrepPage() {
 
         <Section id="more-practice" title="More ways to practise">
           <RowList>
-            <Row href="/prep/smart" icon={<Sparkles />} title="Smart practice" meta="From your weak topics and missed questions" />
             <Row href="/prep/mock" icon={<Clock />} title="Mock tests" meta="Timed papers with marking" />
-            <Row href="/prep/interview" icon={<MessagesSquare />} title="Mock interview" meta="Practise for the panel" />
-            <Row href={home.saved || !home.wrong ? "/prep/saved" : "/prep/wrong"} icon={<Bookmark />} title="Saved and wrong" meta={savedLine} />
+            <Row href="/prep/interview" icon={<MessagesSquare />} title="Interview practice" meta="Practise for the panel" />
             <Row href="/prep/long" icon={<PenLine />} title="Long answers" meta={bigCount(longCount(), "written answers") ?? "Written answers"} />
+            {practical.map((t) => (
+              <Row key={t.id} href={t.href} icon={<ClipboardCheck />} title={t.title} meta={t.line} />
+            ))}
+            <Row href="/prep/saved" icon={<Bookmark />} title="Saved questions" meta={savedLine} />
           </RowList>
         </Section>
       </PageFrame>
@@ -92,7 +97,7 @@ export default async function PrepPage() {
           </span>
         </Link>
       ) : PREP_ONBOARDING_ENABLED ? (
-        <Link href="/prep/smart" className="group block rounded-lg border-2 border-foreground bg-primary p-4 text-primary-foreground hard-shadow-md transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 sm:p-5">
+        <Link href="/revise" className="group block rounded-lg border-2 border-foreground bg-primary p-4 text-primary-foreground hard-shadow-md transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 sm:p-5">
           <span className="text-eyebrow">Start here</span>
           <span className="mt-1 block text-xl font-bold leading-tight sm:text-2xl">A quick first round</span>
           <span className="mt-1 block text-sm opacity-85">Or pick any subject below.</span>
@@ -103,10 +108,10 @@ export default async function PrepPage() {
       ) : null}
 
       <nav aria-label="Practice tools" className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 xl:grid-cols-4">
-        <Tool href="/prep/smart" icon={Sparkles} title="Smart practice" text="From your weak topics and missed questions" />
+        <Tool href="/revise" icon={Sparkles} title="Revise today" text="Everything due again" />
         <Tool href="/prep/mock" icon={Clock} title="Mock tests" text="Timed papers with marking" />
         <Tool href="/prep/interview" icon={MessagesSquare} title="Mock interview" text="Practise for the panel" />
-        <Tool href={home.saved || !home.wrong ? "/prep/saved" : "/prep/wrong"} icon={Bookmark} title="Saved and wrong" text={home.saved || home.wrong ? (home.canSave ? `${home.saved} saved · ${home.wrong} wrong` : `${home.wrong} to look at again`) : "Questions to look at again"} />
+        <Tool href="/prep/saved" icon={Bookmark} title="Saved questions" text={home.saved ? `${home.saved} saved` : "Questions you keep"} />
       </nav>
 
       <ListRow href="/prep/long" title="Long answers" sub={bigCount(longCount(), "written answers") ?? "Written answers"} />

@@ -105,14 +105,14 @@ const STEP_HREF: Record<string, string> = {
   consulting_room: "/practice/consulting-room",
   formulation: "/practice/formulation",
   mse: "/practice/mse",
-  rounds: "/prep/smart",
+  rounds: "/revise",
   follow_up: "/practice/consulting-room",
 };
 const STEP_LABEL: Record<string, string> = {
   consulting_room: "Consulting Room",
   formulation: "Formulation Forge",
   mse: "MSE Trainer",
-  rounds: "Smart practice",
+  rounds: "Revise today",
   follow_up: "Follow-up visit",
 };
 

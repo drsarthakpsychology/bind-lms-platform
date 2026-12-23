@@ -34,7 +34,7 @@ export default async function AdminWallReportsPage() {
 
   if (uiV2For(await readFlags(), me.role)) {
     return (
-      <AdminPage width="default" title="Reported content" lead="Students flagged these on the class wall and in Doubts. Resolving closes the report; the writing stays where it is.">
+      <AdminPage width="default" title="Reported posts" lead="Students flagged these on the class wall and in Doubts. Resolving closes the report; the writing stays where it is.">
         <WallReportsList
           v2
           reports={rows}
@@ -46,7 +46,7 @@ export default async function AdminWallReportsPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader
-        title="Reported content"
+        title="Reported posts"
         description="Students flagged these on the class wall and in Doubts. Resolve each, or dismiss the report if the content stands."
       />
       <div className="mt-6">

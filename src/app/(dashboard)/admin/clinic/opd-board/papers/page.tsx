@@ -42,7 +42,7 @@ export default async function OpdPapersPage({ searchParams }: { searchParams: Pr
   if (!res.ok || !visits.ok) {
     const bad = !res.ok ? res : (visits as Extract<typeof visits, { ok: false }>);
     return (
-      <AdminPage title="OPD" back={{ href: "/admin/clinic/opd-board", label: "OPD" }}>
+      <AdminPage title="Case PDFs" back={{ href: "/admin/clinic/opd-board", label: "OPD" }}>
         {bad.code === "unavailable" ? (
           <div className="flex min-w-0 flex-col gap-1 border-y border-[var(--ds-hairline)] py-6">
             <p className="type-body font-semibold">{NOT_SET_UP}.</p>
@@ -73,7 +73,11 @@ export default async function OpdPapersPage({ searchParams }: { searchParams: Pr
   const offline = data.papers.length + (data.missing?.length ?? 0) > 0 || one("show") !== null;
 
   return (
-    <AdminPage title="OPD" lead={completed ? "Batch ended. View only." : undefined} actions={<CohortSwitcher cohorts={cohorts} current={data.cohortId} href="/admin/clinic/opd-board/papers?cohort={cohort}" />}>
+    <AdminPage
+      title="Case PDFs"
+      lead={completed ? "Batch ended. View only." : undefined}
+      actions={<CohortSwitcher cohorts={cohorts} current={data.cohortId} href={`/admin/clinic/opd-board/papers?cohort={cohort}${show === "waiting" ? "" : `&show=${show}`}`} />}
+    >
       {paper ? null : <OpdSteps cohortId={data.cohortId} here="papers" />}
       {paper ? (
         <PaperReview key={paper.id} paper={paper} list={data.papers} filters={filters} query={one("q")} write={write} actions={actions} today={today} />

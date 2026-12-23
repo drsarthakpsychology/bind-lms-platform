@@ -1,3 +1,4 @@
+import { useQuietFeel } from "@/lib/quiet";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
@@ -118,7 +119,7 @@ function MarkSheet({ row, d, onClose, onSaved }: { row: RosterRow | null; d: Adm
 function QuickNote({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   const c = useTheme();
   return (
-    <Press testID={`mark-note-${label.toLowerCase().replace(/ /g, "-")}`} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`Note: ${label}`} onPress={onPress} scale={0.95} style={{ minHeight: layout.target, justifyContent: "center" }} innerStyle={{ minHeight: 36, paddingHorizontal: space[3], justifyContent: "center", borderRadius: 18, borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine, backgroundColor: on ? c.ink : "transparent" }}>
+    <Press testID={`mark-note-${label.toLowerCase().replace(/ /g, "-")}`} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`Note: ${label}`} onPress={onPress} scale={0.95} style={{ minHeight: layout.target, justifyContent: "center" }} innerStyle={{ minHeight: 36, paddingHorizontal: space[3], justifyContent: "center", borderRadius: 10, borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine, backgroundColor: on ? c.ink : "transparent" }}>
       <T v="small" style={{ color: on ? c.bg : c.ink }}>
         {label}
       </T>
@@ -389,6 +390,7 @@ export function SessionBody({ d }: { d: AdminSessionDetail }) {
 
 /** One session: Show code, the live list (in, left, not here, late), and marking by hand. */
 export function AdminSessionScreen() {
+  useQuietFeel();
   const { id = "" } = useLocalSearchParams<{ id: string }>();
   const q = useSessionDetail(String(id));
   const { refresh, refreshing } = useRefreshAdmin();

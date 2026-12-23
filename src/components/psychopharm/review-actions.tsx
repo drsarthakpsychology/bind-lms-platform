@@ -86,7 +86,7 @@ export function ReviewActions({
         </button>
       </div>
       <div className="flex gap-2">
-        <input
+        <input aria-label={isDose ? "Dose note" : "Reason"}
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder={isDose ? "Dose note (required before publish)…" : "Optional rationale…"}
@@ -95,7 +95,7 @@ export function ReviewActions({
       </div>
       {editing ? (
         <div className="flex gap-2">
-          <input
+          <input aria-label="New value"
             value={editValue}
             onChange={(e) => setEditValue(e.target.value)}
             placeholder="New value (dose range / band label / mechanism)…"

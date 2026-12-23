@@ -29,7 +29,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
     ]);
     const due = pipe.people.filter((p) => p.followUpAt && new Date(p.followUpAt).getTime() <= nowMs() + 86400000).length;
     return (
-      <AdminPage title="Pipeline" lead={`${pipe.people.length} people · ${due} follow-up${due === 1 ? "" : "s"} due`}>
+      <AdminPage title="Enquiries" lead={`${pipe.people.length} people · ${due} follow-up${due === 1 ? "" : "s"} due`}>
         <PipelineV2 people={pipe.people} cohorts={pipe.cohorts} initial={sp} canWrite={isSuperAdmin(me)} paymentReady={pipe.paymentReady} allowance={allowance} waiting={waitingRes.error ? 0 : (waitingRes.count ?? 0)} />
       </AdminPage>
     );
@@ -40,7 +40,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
     <div className="space-y-6">
       <PageHeader
         eyebrow="People"
-        title="Pipeline"
+        title="Enquiries"
         description={`${people.length} people · ${people.filter((p) => !p.contacted && !p.isStudent).length} not contacted yet · ${due} follow-up${due === 1 ? "" : "s"} due`}
       />
       <PeopleView people={people} initialView={view} />

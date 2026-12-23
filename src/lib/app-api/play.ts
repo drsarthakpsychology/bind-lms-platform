@@ -2,6 +2,7 @@ import "server-only";
 import type { ApiGate } from "@/lib/auth/api-guard";
 import * as blitz from "@/app/(dashboard)/games/blitz/actions";
 import * as sort from "@/app/(dashboard)/games/sort/actions";
+import * as quiz from "@/app/(dashboard)/games/quiz/actions";
 import * as rx from "@/app/(dashboard)/games/rx/actions";
 import * as mse from "@/app/(dashboard)/games/mse/actions";
 import * as ward from "@/app/(dashboard)/games/ward/actions";
@@ -41,6 +42,9 @@ export type PlayGame = { gate: ApiGate; actions: Record<string, { run: Action; a
 const a = (run: Action, args: number, write = true) => ({ run, args, write });
 
 export const PLAY: Record<string, PlayGame> = {
+  // Quick quiz and Revise today: one round of ten in a signed token, one question at a time.
+  quiz: { gate: { path: "/games/quiz", flag: "learn" }, actions: { deal: a(quiz.dealQuizRound, 1), answer: a(quiz.answerQuizRound, 1) } },
+  revise: { gate: { path: "/revise", flag: "learn" }, actions: { deal: a(quiz.dealQuizRound, 1), answer: a(quiz.answerQuizRound, 1), also: a(quiz.alsoDueRows, 0, false) } },
   blitz: { gate: { path: "/games/blitz", flag: "learn" }, actions: { start: a(blitz.startBlitz, 1), answer: a(blitz.answerBlitz, 3), finish: a(blitz.finishBlitz, 1) } },
   sort: { gate: { path: "/games/sort", flag: "learn" }, actions: { load: a(sort.loadSort, 1, false), check: a(sort.checkSort, 1) } },
   rx: { gate: { path: "/games/rx", flag: "learn" }, actions: { deal: a(rx.dealRxRun, 1), pick: a(rx.pickRxAnswer, 1), finish: a(rx.finishRxRun, 1) } },

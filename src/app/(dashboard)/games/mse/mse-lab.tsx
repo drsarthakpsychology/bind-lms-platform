@@ -2,30 +2,27 @@
 import { RecycleNote } from "@/components/cases/case-mark";
 
 import * as React from "react";
-import { startHowTo } from "@/components/help/how-to";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, Flame, ScanEye, Undo2 } from "lucide-react";
 import type { LearnState } from "@/lib/learn/engine";
 import { cn } from "@/lib/utils";
 import { LearnLink } from "@/lib/games/ui/learn-link";
 import { pct } from "@/lib/games-sims/common";
-import { nextStreak, pointsFor, segments, type FindingReveal, type Level, type PublicExcerpt, type Tag } from "@/lib/games-sims/mse/rules";
+import { LEVELS, nextStreak, pointsFor, segments, type FindingReveal, type Level, type PublicExcerpt, type Tag } from "@/lib/games-sims/mse/rules";
 import { DOMAINS, TERMS, domainLabel, type Domain } from "@/lib/games-sims/mse/terms";
 import { AccuracyBoard, type AccuracyBoardData } from "@/lib/games-sims/ui/board";
-import { Btn, buzz, ChoiceCard, Kbd, PickHeading, motionCss as m, Panel, Pill, readLocal, Stat, toneFor, useGameXp, useHotkeys, Verdict, verdictWord, writeLocal } from "@/lib/games-sims/ui/kit";
+import { Btn, buzz, Kbd, motionCss as m, Panel, Pill, readLocal, Stat, toneFor, useGameXp, useHotkeys, Verdict, verdictWord, writeLocal } from "@/lib/games-sims/ui/kit";
 import { ThumbBar } from "@/components/mobile/thumb-bar";
+import { primaryButton } from "@/components/ds/parts";
+import { ChangeTopic, type TopicGroup } from "@/components/play/change-topic";
+import { RoundEnd } from "@/components/play/round-end";
 import { FOCUS_BLOCK, useFocusOnStep } from "@/components/play/feedback";
 import { HintBar, useHintStatus } from "@/components/hints/hint-chip";
 import { askHint } from "@/lib/hints/actions";
 import { hintedPoints, POINTS_KEPT } from "@/lib/hints/rules";
 import { useReaction } from "@/components/reactions/use-reaction";
-import { EndReaction } from "@/components/reactions/graphics";
 
-const LEVELS: { id: Level; label: string; line: string }[] = [
-  { id: 1, label: "Starting", line: "Clear findings, one per part." },
-  { id: 2, label: "Beginner", line: "Look-alikes: tangential or circumstantial?" },
-  { id: 3, label: "Advanced", line: "Pseudo vs true, overvalued vs delusion." },
-];
+const PLAY = (d: Extract<MseDeal, { ok: true }>): Play => ({ token: d.token, seed: d.run, level: d.excerpt.level, seen: [], excerpt: d.excerpt, next: undefined, idx: 0, tags: [], results: [], pick: null, revealed: false, streak: 0, best: 0, points: 0, scores: [], tagsDone: 0, tagsScore: 0, gained: 0, ruled: {} });
 const LETTERS = ["a", "b", "c", "d", "e"];
 const BEST_KEY = "vibha-mse-best-streak";
 const FAIL = "This did not load. Check your internet and try again.";
@@ -59,79 +56,74 @@ type Play = {
 import type { MseDeal, MseTag } from "./actions";
 
 type Actions = {
-  deal: (level: Level) => Promise<MseDeal>;
+  deal: (level?: Level | null) => Promise<MseDeal>;
   tag: (x: { token: string; domain: string; term: string }) => Promise<MseTag>;
 };
 
-export function MseLab({ serverState, save, board, actions }: { serverState: LearnState | null; save: (s: LearnState) => Promise<unknown>; board: AccuracyBoardData; actions: Actions }) {
+/** Mental state exam. Opens on an interview at the student's own level; the levels are in the Change topic sheet. */
+export function MseLab({ serverState, save, board, actions, first, others = [] }: { serverState: LearnState | null; save: (s: LearnState) => Promise<unknown>; board: AccuracyBoardData; actions: Actions; /** The round dealt with the page. */ first?: MseDeal; others?: TopicGroup[] }) {
   const { award } = useGameXp(serverState, save);
   const router = useRouter();
-  const [play, setPlay] = React.useState<Play | null>(null);
+  const [play, setPlay] = React.useState<Play | null>(() => (first?.ok ? PLAY(first) : null));
   const [done, setDone] = React.useState<Play | null>(null);
-  const [bestEver, setBestEver] = React.useState<number | null>(null);
+  /** The level the student asked for; null while the app picks it. */
+  const [asked, setAsked] = React.useState<Level | null>(null);
   const [busy, setBusy] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
+  const [error, setError] = React.useState<string | null>(first && !first.ok ? first.error : null);
 
-  async function start(level: Level) {
+  async function start(level: Level | null) {
     if (busy) return;
-    startHowTo("mse-lab");
+    setAsked(level);
     setBusy(true);
     setError(null);
     // The server deals the round in answer history order (an excerpt not seen yet first, then a missed one).
     const d = await actions.deal(level).catch(() => null);
     setBusy(false);
-    if (!d || !d.ok) {
-      setDone(null);
-      setError(d && !d.ok ? d.error : FAIL);
-      return;
-    }
-    setBestEver(readLocal(BEST_KEY, 0));
+    if (!d || !d.ok) return setError(d && !d.ok ? d.error : FAIL);
     setDone(null);
-    setPlay({ token: d.token, seed: d.run, level: d.excerpt.level, seen: [], excerpt: d.excerpt, next: undefined, idx: 0, tags: [], results: [], pick: null, revealed: false, streak: 0, best: 0, points: 0, scores: [], tagsDone: 0, tagsScore: 0, gained: 0, ruled: {} });
+    setPlay(PLAY(d));
   }
 
-  if (done) return <Summary p={done} bestEver={bestEver ?? 0} board={board} onAgain={() => void start(done.level)} />;
-  if (!play) return <Intro board={board} busy={busy} error={error} onStart={(l) => void start(l)} />;
-  return (
-    <Round
-      play={play}
-      setPlay={setPlay}
-      tagOnServer={actions.tag}
-      onFinish={(p) => {
-        const xp = Math.round(p.tagsScore * 5) + 10;
-        award(xp);
-        const prev = readLocal(BEST_KEY, 0);
-        if (p.best > prev) writeLocal(BEST_KEY, p.best);
-        setBestEver(Math.max(prev, p.best));
-        setDone(p);
-        setPlay(null);
-        router.refresh();
-      }}
-    />
-  );
-}
+  const groups: TopicGroup[] = [{ choices: [{ id: "auto", label: "My level", line: "Gets harder after three good rounds.", on: asked === null }, ...LEVELS.map((l) => ({ id: String(l.id), label: l.label, line: l.line, on: asked === l.id }))] }, ...others];
+  const change = <ChangeTopic now={LEVELS.find((l) => l.id === (play ?? done)?.level)?.label} groups={groups} onPick={(id) => void start(id === "auto" ? null : (Number(id) as Level))} />;
+  const errorLine = error ? (
+    <p className="rounded-[var(--ds-radius)] bg-status-alert-bg px-4 py-3 type-small font-semibold text-status-alert-fg" role="alert">
+      {error}
+    </p>
+  ) : null;
 
-function Intro({ board, busy, error, onStart }: { board: AccuracyBoardData; busy: boolean; error: string | null; onStart: (l: Level) => void }) {
-  useHotkeys({ "1": () => onStart(1), "2": () => onStart(2), "3": () => onStart(3) });
-  return (
-    <div className={cn("mx-auto max-w-2xl space-y-6", m.rise)}>
-      <PickHeading>Pick a level</PickHeading>
-      <div className="grid gap-3">
-        {LEVELS.map((l) => (
-          <ChoiceCard key={l.id} title={l.label} line={l.line} hotkey={String(l.id)} suggested={l.id === 1} disabled={busy} onClick={() => onStart(l.id)} />
-        ))}
+  if (done) return <Summary p={done} board={board} busy={busy} error={errorLine} change={change} onAgain={() => void start(asked)} />;
+  if (!play) {
+    return (
+      <div className="flex flex-col gap-5">
+        {errorLine}
+        <button type="button" disabled={busy} aria-busy={busy} onClick={() => void start(asked)} className={cn(primaryButton, "w-full sm:w-fit")}>
+          New interview
+        </button>
       </div>
-      {error ? (
-        <p className="text-small font-semibold" role="status">
-          {error}
-        </p>
-      ) : null}
-      <AccuracyBoard data={board} />
-    </div>
+    );
+  }
+  return (
+    <>
+      {errorLine}
+      <Round
+        play={play}
+        change={change}
+        setPlay={setPlay}
+        tagOnServer={actions.tag}
+        onFinish={(p) => {
+          award(Math.round(p.tagsScore * 5) + 10);
+          writeLocal(BEST_KEY, Math.max(readLocal(BEST_KEY, 0), p.best));
+          setDone(p);
+          setPlay(null);
+          router.refresh();
+        }}
+      />
+    </>
   );
 }
 
-function Round({ play, setPlay, tagOnServer, onFinish }: { play: Play; setPlay: React.Dispatch<React.SetStateAction<Play | null>>; tagOnServer: Actions["tag"]; onFinish: (p: Play) => void }) {
+function Round({ play, change, setPlay, tagOnServer, onFinish }: { play: Play; change: React.ReactNode; setPlay: React.Dispatch<React.SetStateAction<Play | null>>; tagOnServer: Actions["tag"]; onFinish: (p: Play) => void }) {
   const e = play.excerpt;
   const quote = e.quotes[play.idx];
   const allOptions = e.options[play.idx] ?? [];
@@ -214,17 +206,18 @@ function Round({ play, setPlay, tagOnServer, onFinish }: { play: Play; setPlay: 
     <div className="mx-auto max-w-2xl space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <span className="flex items-center gap-1.5 font-semibold">
-          <ScanEye className="size-5" aria-hidden /> Excerpt {play.seen.length + 1}
+          <ScanEye className="size-5" aria-hidden /> Interview {play.seen.length + 1}
         </span>
         <Pill tone="info">{levelLabel}</Pill>
-        <span className="ml-auto flex gap-2">
+        <span className="ml-auto">{change}</span>
+        <span className="flex w-full gap-2">
           <Stat label="Streak" value={<span className={cn("inline-flex items-center gap-1", play.streak > 0 && result?.score === 1 && m.bump)} key={play.streak}><Flame className="size-4" aria-hidden />{play.streak}</span>} />
           <Stat label="Points" value={play.points} />
         </span>
       </div>
 
       {e.again && play.idx === 0 && !play.revealed ? <RecycleNote /> : null}
-      <div ref={excerptRef} tabIndex={-1} aria-label={`Excerpt ${play.seen.length + 1}`} className={FOCUS_BLOCK} key={play.seen.length}>
+      <div ref={excerptRef} tabIndex={-1} aria-label={`Interview ${play.seen.length + 1}`} className={FOCUS_BLOCK} key={play.seen.length}>
       <Panel className={cn("space-y-3", m.rise)}>
         <div>
           <p className="text-body-strong">{e.who}</p>
@@ -335,7 +328,7 @@ function Round({ play, setPlay, tagOnServer, onFinish }: { play: Play; setPlay: 
             {/* Phones: Next sits low, in thumb reach. */}
             <ThumbBar label="Next step">
               <Btn variant="primary" size="lg" className="w-full" onClick={next} autoFocus>
-                {!lastFinding ? "Next finding" : lastExcerpt ? "See results" : "Next excerpt"} <ArrowRight aria-hidden />
+                {!lastFinding ? "Next finding" : lastExcerpt ? "See how you did" : "Next interview"} <ArrowRight aria-hidden />
                 <Kbd>Enter</Kbd>
               </Btn>
             </ThumbBar>
@@ -374,36 +367,18 @@ function Marked({ text, quotes, play }: { text: string; quotes: string[]; play: 
   );
 }
 
-function Summary({ p, bestEver, board, onAgain }: { p: Play; bestEver: number; board: AccuracyBoardData; onAgain: () => void }) {
-  useHotkeys({ Enter: onAgain });
-  const acc = p.tagsDone ? p.tagsScore / p.tagsDone : 0;
-  const xp = Math.round(p.tagsScore * 5) + 10;
+function Summary({ p, board, busy, error, change, onAgain }: { p: Play; board: AccuracyBoardData; busy: boolean; error: React.ReactNode; change: React.ReactNode; onAgain: () => void }) {
   return (
-    <div className={cn("mx-auto max-w-2xl space-y-5", m.rise)}>
-      <h1 className="text-h1">{acc >= 0.85 ? "Sharp eye." : acc >= 0.6 ? "Good tagging." : "Keep practising the look-alikes."}</h1>
-      <EndReaction right={Math.round(acc * 100)} total={100} seed={p.seed} />
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Stat label="Accuracy" value={`${pct(acc)}%`} />
-        <Stat label="Points" value={p.points} />
-        <Stat label="Best streak" value={p.best} />
-        <Stat label="XP earned" value={`+${xp}`} />
-      </div>
-      {p.best >= bestEver && p.best > 0 ? <p className={cn("inline-block rounded-md border-2 border-foreground bg-primary px-3 py-1 font-semibold text-primary-foreground", m.stamp)}>New best streak: {p.best}</p> : <p className="text-small">Your best streak: {bestEver}</p>}
-      <ol className="space-y-1">
-        {p.seen.map((x, i) => {
-          const s = x.score;
-          return (
-            <li key={i} className="flex items-center justify-between gap-2 rounded-md border-2 border-foreground/20 px-3 py-2">
-              <span className="min-w-0 truncate">{x.who}</span>
-              <Pill tone={toneFor(s)}>{pct(s)}%</Pill>
-            </li>
-          );
-        })}
+    <RoundEnd right={Math.round(p.tagsScore)} total={p.tagsDone} points={Math.round(p.tagsScore * 5) + 10} againLabel="New interview" onAgain={onAgain} busy={busy} error={error} change={change}>
+      <ol className="divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]" aria-label="The people you met">
+        {p.seen.map((x, i) => (
+          <li key={i} className="flex min-h-12 items-center justify-between gap-2 py-2">
+            <span className="min-w-0 truncate type-body">{x.who}</span>
+            <Pill tone={toneFor(x.score)}>{pct(x.score)}%</Pill>
+          </li>
+        ))}
       </ol>
-      <Btn variant="primary" size="lg" className="w-full" onClick={onAgain}>
-        Play again <Kbd>Enter</Kbd>
-      </Btn>
       <AccuracyBoard data={board} />
-    </div>
+    </RoundEnd>
   );
 }

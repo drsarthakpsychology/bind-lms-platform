@@ -31,17 +31,17 @@ export interface PaletteEntry {
 
 /**
  * Student places, in the order of the approved menu (plan section 8), then the
- * tools inside Practice, Games and Exam Prep. Labels match the menu exactly.
+ * games and tools inside Practise. Labels match the menu exactly.
  */
 const TOOLS: PaletteEntry[] = [
   { id: "home", label: "Home", hint: "Your next step and today's goal", href: "/dashboard", group: "Nav", keywords: ["dashboard", "start", "continue"] },
   { id: "study", label: "Study", hint: "Every module, topic by topic", href: "/study", group: "Nav", keywords: ["course", "chapter", "module", "read", "learn", "notes"], flag: "learn" },
   { id: "lectures", label: "Lectures", hint: "Your recorded classes", href: "/courses", group: "Nav", keywords: ["video", "class", "watch", "recording", "course"] },
   { id: "medicines", label: "Medicines", hint: "Look up any medicine", href: "/practice/medicines", group: "Nav", keywords: ["drug", "dose", "psychopharmacology", "side effects", "pharmacology"] },
-  { id: "prep", label: "Exam Prep", hint: "Question bank, mock tests and interviews", href: "/prep", group: "Nav", keywords: ["exam", "cuet", "net", "ugc", "entrance", "mcq", "question bank", "mock"], flag: "learn" },
-  { id: "smart", label: "Smart practice", hint: "Questions picked for you", href: "/prep/smart", group: "Tools", keywords: ["coach", "quiz", "quiz path", "today", "review", "revise", "due"], flag: "learn" },
-  { id: "practice", label: "Practice", hint: "Clinical skills on real cases", href: "/practice", group: "Nav", keywords: ["clinical", "skills", "cases"] },
-  { id: "games", label: "Games", hint: "Duel, Blitz, Ward Week and more", href: "/games", group: "Nav", keywords: ["game", "play", "duel", "blitz", "streak", "xp"], flag: "learn" },
+  { id: "prep", label: "Exam practice", hint: "Question bank, mock tests and interviews", href: "/prep", group: "Nav", keywords: ["exam", "cuet", "net", "ugc", "entrance", "mcq", "question bank", "mock", "exam prep"], flag: "learn" },
+  { id: "revise", label: "Revise today", hint: "Everything due again", href: "/revise", group: "Nav", keywords: ["coach", "smart practice", "today", "review", "revise", "due", "wrong answers", "weak"], flag: "learn" },
+  { id: "practise", label: "Practise", hint: "Five games and exam practice", href: "/practise", group: "Nav", keywords: ["practice", "games", "game", "play", "clinical", "skills", "cases"], flag: "learn" },
+  { id: "quiz", label: "Quick quiz", hint: "Test your facts", href: "/games/quiz", group: "Tools", keywords: ["quiz", "facts", "mcq", "medicine puzzles", "rx", "terms", "words", "criteria", "sort", "quiz path"], flag: "learn" },
   { id: "progress", label: "Progress", hint: "Strong topics, weak spots, certificate", href: "/progress", group: "Nav", keywords: ["strengths", "weak", "certificate", "mastery", "report"], flag: "learn" },
   { id: "doubts", label: "Doubts", hint: "Ask your faculty", href: "/doubts", group: "Nav", keywords: ["question", "ask", "help"] },
   { id: "achievements", label: "Achievements", hint: "Badges and certificates", href: "/achievements", group: "Nav", keywords: ["badge", "certificate"] },
@@ -52,22 +52,25 @@ const TOOLS: PaletteEntry[] = [
 
   // Where saved things are found again.
   { id: "marks", label: "Bookmarks and notes", hint: "Sections you saved in Study", href: "/study#marks", group: "Nav", keywords: ["bookmark", "my notes", "saved", "highlight"], flag: "learn" },
-  { id: "saved-q", label: "Saved questions", hint: "Exam Prep questions you saved", href: "/prep/saved", group: "Nav", keywords: ["saved", "bookmark", "starred", "wrong answers"], flag: "learn" },
+  { id: "saved-q", label: "Saved questions", hint: "Exam questions you saved", href: "/prep/saved", group: "Nav", keywords: ["saved", "bookmark", "starred"], flag: "learn" },
   { id: "mocks", label: "Mock tests", hint: "Timed papers with marking", href: "/prep/mock", group: "Tools", keywords: ["mock", "paper", "timed", "test"], flag: "learn" },
   { id: "long", label: "Long answers", hint: "Written answers", href: "/prep/long", group: "Tools", keywords: ["essay", "written", "long answer", "short notes"], flag: "learn" },
 
   { id: "daily", label: "Daily case", hint: "One new patient a day", href: "/practice/daily", group: "Tools", keywords: ["case", "diagnose", "daily"], flag: "learn" },
   { id: "cr", label: "AI patient interview", hint: "Talk to an AI patient", href: "/practice/consulting-room", group: "Tools", keywords: ["sim", "patient", "voice", "interview", "ai patient", "consulting room"], flag: "consulting_room" },
-  { id: "mse", label: "Mental state exam", hint: "Describe what you see before you label it", href: "/practice/mse", group: "Tools", keywords: ["mse", "mental status"], flag: "mse" },
+  { id: "mse", label: "Mental state exam", hint: "Name what you see", href: "/games/mse", group: "Tools", keywords: ["mse", "mental status", "mse lab"], flag: "learn" },
   { id: "formulation", label: "Formulation", hint: "5P formulation", href: "/practice/formulation", group: "Tools", keywords: ["5p", "narrative"], flag: "formulation" },
-  { id: "detective", label: "Clinic detective", hint: "Name it from the clues", href: "/practice/detective", group: "Tools", keywords: ["clues", "detective"], flag: "learn" },
-  { id: "scenarios", label: "What would you do", hint: "Tricky moments with a patient", href: "/practice/scenarios", group: "Tools", keywords: ["scenario", "dilemma", "choice"], flag: "learn" },
-  { id: "terms", label: "Say it clinically", hint: "Everyday words into case-sheet words", href: "/practice/terms", group: "Tools", keywords: ["terms", "words", "vocabulary", "language"], flag: "learn" },
+  { id: "detective", label: "Guess from clues", hint: "Recognise it", href: "/practice/detective", group: "Tools", keywords: ["clues", "detective", "case file", "two minute clinic"], flag: "learn" },
+  { id: "scenarios", label: "Patient decisions", hint: "Choose what to do", href: "/practice/scenarios", group: "Tools", keywords: ["scenario", "dilemma", "choice", "what would you do", "risk", "refer"], flag: "learn" },
+  { id: "terms", label: "Clinical words", hint: "From what people say to what you write", href: "/games/quiz?topic=words", group: "Tools", keywords: ["terms", "words", "vocabulary", "language", "say it clinically"], flag: "learn" },
+  { id: "clock", label: "Against the clock", hint: "One minute of facts", href: "/games/blitz", group: "Tools", keywords: ["blitz", "timed", "fast"], flag: "learn" },
+  { id: "duel", label: "Duel", hint: "Look-alike patients, you against another player", href: "/games/duel", group: "Tools", keywords: ["duel", "1v1", "match"], flag: "learn" },
+  { id: "ward", label: "One patient, a whole week", hint: "Your choices change the ending", href: "/games/ward", group: "Tools", keywords: ["ward week", "story"], flag: "learn" },
+  { id: "escape", label: "Solve a case together", hint: "With your team, or alone", href: "/games/escape", group: "Tools", keywords: ["escape room", "team"], flag: "learn" },
   { id: "judgment", label: "Judgment calls", hint: "New facts change the odds", href: "/practice/judgment", group: "Tools", keywords: ["sct", "script concordance"], flag: "judgment" },
-  { id: "clinic", label: "Two-minute clinic", hint: "One-liner, differential, next question", href: "/practice/detective?mode=clinic", group: "Tools", keywords: ["drill", "micro", "clinic"], flag: "two_minute_clinic" },
-  { id: "osce", label: "OSCE stations", hint: "One task, out loud", href: "/practice/osce", group: "Tools", keywords: ["exam", "station"], flag: "osce" },
-  { id: "landmark", label: "Landmark cases", hint: "Famous cases: what was believed, and what held up", href: "/practice/landmark", group: "Tools", keywords: ["cases", "history", "gage", "rosenhan", "milgram"], flag: "landmark" },
-  { id: "ethics", label: "Ethics, law & referral", hint: "What to do, then the law behind it", href: "/practice/ethics", group: "Tools", keywords: ["law", "dilemma", "consent", "mha", "pocso", "rci", "referral"], flag: "ethics" },
+  { id: "osce", label: "Practical exam", hint: "One task, out loud", href: "/practice/osce", group: "Tools", keywords: ["exam", "station", "osce"], flag: "osce" },
+  { id: "landmark", label: "Famous cases", hint: "The story, and what it taught", href: "/games/quiz?topic=famous", group: "Tools", keywords: ["cases", "history", "gage", "rosenhan", "milgram", "landmark"], flag: "learn" },
+  { id: "ethics", label: "Law and ethics", hint: "What to do, then the law behind it", href: "/practice/scenarios?topic=law", group: "Tools", keywords: ["law", "dilemma", "consent", "mha", "pocso", "rci", "referral"], flag: "ethics" },
   { id: "notes", label: "Quick Notes", hint: "Criteria, comparisons, medicines, therapies and words", href: "/study/notes", group: "Tools", keywords: ["notes", "quick reference", "summary", "revision", "glossary", "dictionary", "a-z", "lookup", "criteria", "drug", "medicine", "meaning"], flag: "learn" },
   { id: "record", label: "Your record", hint: "Supervision hours + weekly check-in", href: "/record", group: "Tools", keywords: ["hours", "signoff", "workload", "energy"], flag: ["supervision", "checkin"] },
   { id: "passport", label: "Skills Passport", hint: "Competencies, evidenced", href: "/passport", group: "Tools", keywords: ["competency", "evidence"], flag: "skills_passport" },
@@ -182,7 +185,13 @@ export function scoreEntry(entry: PaletteEntry, query: string): number {
   const hint = (entry.hint ?? "").toLowerCase();
   const kws = (entry.keywords ?? []).map((k) => k.toLowerCase());
   if (label === q) return 100;
+  // A page used every day, by one of its other names ("leave" opens Requests).
+  if (entry.start && kws.includes(q)) return 85;
   if (label.startsWith(q)) return 80;
+  // A whole word of its name ("ethics" in "Law and ethics").
+  if (q.length > 3 && hasWord(label, q)) return 75;
+  // One of its other names, whole ("mse lab"), before a page that only has the word somewhere.
+  if (q.length > 3 && kws.includes(q)) return 70;
   if (label.includes(q)) return 60;
   // A keyword that starts with what was typed, or a whole keyword inside a longer query.
   if (kws.some((k) => k.includes(q) || (k.length > 1 && hasWord(q, k)))) return 40;

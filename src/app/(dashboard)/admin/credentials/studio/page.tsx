@@ -16,13 +16,13 @@ import { BadgeIssue, type BadgeOption } from "./badge-issue";
 import { AnyoneIssue } from "./anyone-issue";
 import { allRows } from "@/lib/db/all-rows";
 
-export const metadata: Metadata = { title: "Issue" };
+export const metadata: Metadata = { title: "Give a certificate" };
 export const dynamic = "force-dynamic";
 // A whole cohort is one request: PDFs, notices and paced emails.
 export const maxDuration = 300;
 
 type What = "certificate" | "badge" | "anyone";
-const TITLES: Record<What, string> = { certificate: "Issue a certificate", badge: "Give a badge", anyone: "Certificate without an account" };
+const TITLES: Record<What, string> = { certificate: "Give a certificate", badge: "Give a badge", anyone: "Certificate without an account" };
 
 /**
  * Certificates, Issue. One place to issue anything: a certificate in the

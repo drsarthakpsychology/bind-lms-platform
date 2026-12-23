@@ -26,7 +26,7 @@ export function NotFoundState({ extra, className }: { extra?: React.ReactNode; c
           <Button asChild variant="default">
             <Link href="/go/home">
               <ArrowLeft className="size-4" aria-hidden />
-              Back to Home
+              Back to Today
             </Link>
           </Button>
           {extra}

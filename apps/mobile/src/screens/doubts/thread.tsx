@@ -117,7 +117,7 @@ function Compose({ value, onChange, busy, onSend }: { value: string; onChange: (
   return (
     <View style={{ gap: space[1] }}>
       <View style={{ flexDirection: "row", alignItems: "flex-end", gap: space[2] }}>
-        <View style={{ flex: 1, minHeight: 48, maxHeight: 132, borderRadius: 24, backgroundColor: c.card, paddingHorizontal: space[4], justifyContent: "center" }}>
+        <View style={{ flex: 1, minHeight: 48, maxHeight: 132, borderRadius: 10, backgroundColor: c.card, paddingHorizontal: space[4], justifyContent: "center" }}>
           <TextInput testID="reply-text" accessibilityLabel="Your answer" value={value} onChangeText={onChange} multiline maxLength={10000} placeholder="Write an answer" placeholderTextColor={c.faint} selectionColor={c.accent} cursorColor={c.link} keyboardAppearance={c.dark ? "dark" : "light"} maxFontSizeMultiplier={1.4} style={[type.body, { color: c.ink, paddingVertical: space[3] }, { outlineStyle: "none" } as object]} />
         </View>
         <Press testID="reply-send" accessibilityRole="button" accessibilityLabel={offline ? "Post answer. Waiting for the internet" : "Post answer"} accessibilityState={{ disabled: !can, busy }} disabled={!can} onPress={onSend} squish scale={0.9} innerStyle={{ width: 48, height: 48, borderRadius: 24, backgroundColor: c.lime, alignItems: "center", justifyContent: "center", opacity: lit || busy ? 1 : 0.45 }}>

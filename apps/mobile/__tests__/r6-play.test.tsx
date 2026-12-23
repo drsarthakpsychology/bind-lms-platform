@@ -2,7 +2,6 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react-nativ
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { AccessibilityInfo, StyleSheet, View } from "react-native";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 import * as Reanimated from "react-native-reanimated";
 
 import { ApiFailure } from "@/api/errors";
@@ -17,7 +16,6 @@ import { EndPanel, GameFrame, MoveError, resetMoveWarn, Verdict } from "@/practi
 import { DuelGame } from "@/practise/games/duel";
 import { WardGame, WardTeam } from "@/practise/games/ward";
 import { MockResultScreen } from "@/practise/prep/mock";
-import { SortGame } from "@/practise/games/sort";
 import { AnswerRow, AskFirst, Tile, TileTick } from "@/practise/parts";
 import { RichCaseScreen } from "@/practise/player/rich";
 import { say } from "@/practise/say";
@@ -148,26 +146,10 @@ describe("answers and tiles", () => {
 });
 
 describe("games", () => {
-  it("Criteria sort: a picked-up card keeps its words (ink card, page-coloured text) and placing it is said", async () => {
-    await render(
-      <GestureHandlerRootView>
-        <SortGame />
-      </GestureHandlerRootView>,
-    );
-    await press("start-play");
-    await waitFor(() => expect(screen.getAllByTestId(/^sort-tile-/).length).toBe(1));
-    const card = screen.getAllByTestId(/^sort-tile-/)[0]!;
-    await fireEvent.press(card);
-    await waitFor(() => expect(screen.getAllByTestId(/^sort-tile-/)[0]!.props.accessibilityState).toMatchObject({ selected: true }));
-    const words = within(screen.getAllByTestId(/^sort-tile-/)[0]!).getByRole("header");
-    expect(colourOf(words)).toBe(light.bg);
-    await fireEvent.press(screen.getByTestId("sort-bin-0"));
-    await waitFor(() => expect(said.mock.calls.some((c) => String(c[0]).startsWith("Placed in "))).toBe(true));
-  });
   it("Case files: a document opens under its own row", async () => {
     await render(<DetectiveCase />);
-    await press("choice-files");
-    await press("start-play");
+    await press("change-topic");
+    await press("more-file");
     await press("casefile-doc-eeg");
     await waitFor(() => expect(screen.getByTestId("casefile-open-doc")).toBeTruthy());
     expect(within(screen.getByTestId("casefile-open-doc")).getByText(/EEG normal throughout/)).toBeTruthy();
@@ -204,21 +186,20 @@ describe("failed moves", () => {
 describe("with the network off", () => {
   const offline = () => jest.spyOn(api, "post").mockRejectedValue(new ApiFailure("network", "No internet. Check your connection and try again."));
 
-  it("Clinic detective: a guess that cannot be sent says so, keeps the round, and works when the line is back", async () => {
+  it("Guess from clues: a guess that cannot be sent says so, keeps the round, and works when the line is back", async () => {
     await render(<DetectiveCase />);
-    await press("start-play");
     await waitFor(() => expect(screen.getByTestId("detective-option-0")).toBeTruthy());
     const down = offline();
     await fireEvent.press(screen.getByTestId("detective-option-0"));
     await waitFor(() => expect(screen.getByTestId("move-error")).toBeTruthy());
     expect(screen.getByText(/Your answer was not sent/)).toBeTruthy();
     // Nothing was counted and the answers can be tapped again.
-    expect(screen.getByText(/clue 1 of 4/)).toBeTruthy();
+    expect(screen.getByText(/Clue 1 of 4/)).toBeTruthy();
     expect(screen.getByTestId("detective-option-0").props.accessibilityState).toMatchObject({ disabled: false });
     down.mockRestore();
     await fireEvent.press(screen.getByTestId("detective-option-0"));
     await waitFor(() => expect(screen.queryByTestId("move-error")).toBeNull());
-    await waitFor(() => expect(screen.getByText(/clue 2 of 4|on clue 1/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/Clue 2 of 4|Right,/)).toBeTruthy());
   });
 
   it("Daily case: a move that cannot be sent keeps the case open", async () => {
@@ -232,25 +213,6 @@ describe("with the network off", () => {
     down.mockRestore();
   });
 
-  it("Criteria sort: a check that cannot be sent keeps all sixteen cards where they were put", async () => {
-    await render(
-      <GestureHandlerRootView>
-        <SortGame />
-      </GestureHandlerRootView>,
-    );
-    await press("start-play");
-    for (let i = 0; i < 16; i++) {
-      await waitFor(() => expect(screen.getAllByTestId(/^sort-tile-/).length).toBe(1));
-      await fireEvent.press(screen.getAllByTestId(/^sort-tile-/)[0]!);
-      await fireEvent.press(screen.getByTestId(`sort-bin-${Math.floor(i / 4)}`));
-    }
-    const down = offline();
-    await press("sort-check");
-    await waitFor(() => expect(screen.getByTestId("move-error")).toBeTruthy());
-    expect(screen.getByText("16 of 16 placed")).toBeTruthy();
-    expect(screen.getByTestId("sort-check").props.accessibilityState).toMatchObject({ disabled: false });
-    down.mockRestore();
-  });
 
   it("Ward Week: patients that do not load give a way on, not a Start that does nothing", async () => {
     mock.setScenario("error");
@@ -268,7 +230,7 @@ describe("with the network off", () => {
     await render(<WardTeam teamId="t-none" onExit={back} />);
     expect(screen.getByTestId("frame-loading")).toBeTruthy();
     await waitFor(() => expect(screen.getByTestId("ward-team-offline")).toBeTruthy(), { timeout: 9000 });
-    await fireEvent.press(screen.getByText("Back to Ward Week"));
+    await fireEvent.press(screen.getByText("Back"));
     expect(back).toHaveBeenCalled();
     down.mockRestore();
   }, 15000);

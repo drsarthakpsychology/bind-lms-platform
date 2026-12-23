@@ -7,17 +7,14 @@ import { Swap } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { play, useMove } from "../api";
 import { MSE_DOMAINS, termLabel } from "../data";
-import { EndPanel, EndThumb, GameFrame, HudLine, MoveError, StartScreen, StepStrip, Verdict } from "../frame";
+import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudLine, MoveError, StepStrip, Verdict } from "../frame";
 import { AnswerRow } from "../parts";
 import { useReactions } from "../reactions";
-import type { MseDeal, MseExcerpt, MseLevel, MseReveal, MseTag } from "../types";
+import { ChangeTopic, usePlace } from "../topics";
+import type { MseDeal, MseExcerpt, MseReveal, MseTag } from "../types";
 
-const HOW = ["Read the interview. One finding at a time is **marked in blue**.", "First pick the part of the mental state it belongs to, then the word for it.", "Right part and right word is a full point; the right word alone or a close word gets part of one.", "Five excerpts a round; it gets harder when you do well."];
-const LEVELS: { id: string; name: string; line: string }[] = [
-  { id: "1", name: "Starting", line: "One clear finding at a time" },
-  { id: "2", name: "Building", line: "Findings that look alike" },
-  { id: "3", name: "Hard", line: "A full interview, subtle signs" },
-];
+const HOW = ["Read the interview. One finding at a time is **marked in blue**.", "First pick the part of the mental state it belongs to, then the word for it.", "Right part and right word is a full point; the right word alone or a close word gets part of one.", "It gets harder when you do well."];
+const TITLE = "Mental state exam";
 const WHO: Record<string, string> = { D: "Doctor", P: "Patient", R: "Relative" };
 
 /** Split text into plain runs and the marked quote (the website's segments rule). */
@@ -32,12 +29,14 @@ export function segments(text: string, quote: string | undefined): { text: strin
   ].filter((s) => s.text);
 }
 
-/** MSE Lab: tag every finding in an interview. Each tag is checked on the server. */
+/** Mental state exam: name every finding in an interview. Opens on an interview at the student's own level (the server picks it from their last rounds). Each tag is checked there. */
 export function MseGame() {
   const c = useTheme();
   const mv = useMove();
   const react = useReactions();
-  const [level, setLevel] = React.useState("1");
+  const place = usePlace("mse");
+  const [failed, setFailed] = React.useState<unknown>(null);
+  const [tries, setTries] = React.useState(0);
   const [run, setRun] = React.useState<{ token: string; ex: MseExcerpt } | null>(null);
   const [f, setF] = React.useState(0);
   const [domain, setDomain] = React.useState<string | null>(null);
@@ -49,11 +48,7 @@ export function MseGame() {
   const [results, setResults] = React.useState<number[]>([]);
   const [over, setOver] = React.useState(false);
 
-  const start = async () => {
-    mv.reset();
-    react.reset();
-    const r = await mv.run(() => play<MseDeal>("mse", "deal", Number(level) as MseLevel));
-    if (!r) return;
+  const show = React.useCallback((r: MseDeal) => {
     setRun({ token: r.token, ex: r.excerpt });
     setF(0);
     setDomain(null);
@@ -63,14 +58,34 @@ export function MseGame() {
     setMarks([]);
     setResults([]);
     setOver(false);
+  }, []);
+  /** The level the student asked for; "all" while the server picks it. */
+  const [asked, setAsked] = React.useState("all");
+  const start = async (level = asked) => {
+    react.reset();
+    const r = await mv.run(() => play<MseDeal>("mse", "deal", Number(level) || null));
+    if (!r) return;
+    setAsked(level);
+    show(r);
   };
+  // The first interview, as soon as the screen opens.
+  React.useEffect(() => {
+    let live = true;
+    play<MseDeal>("mse", "deal", null).then(
+      (r) => live && show(r),
+      (e: unknown) => live && setFailed(e),
+    );
+    return () => {
+      live = false;
+    };
+  }, [show, tries]);
 
-  if (!run) return <StartScreen testID="mse-start" title="MSE Lab" line="Tag every finding in an interview: the part of the mental state, then the word." howTo={HOW} choiceLabel="Level" choices={LEVELS} choice={level} onChoice={setLevel} onPlay={() => void start()} busy={mv.pending} error={mv.error} />;
+  if (!run) return failed ? <FrameError title={TITLE} web="/games/mse" error={failed} onRetry={() => (setFailed(null), setTries((n) => n + 1))} /> : <FrameLoading title={TITLE} />;
 
   if (over) {
     const right = results.filter((x) => x >= 1).length;
     return (
-      <GameFrame testID="game-mse" title="MSE Lab" thumb={<EndThumb again={() => void start()} />}>
+      <GameFrame testID="game-mse" title={TITLE} thumb={<EndThumb again={() => void start()} againLabel="New interview" />}>
         <EndPanel score={String(score)} line={`${exN} interview${exN === 1 ? "" : "s"} read`} right={right} total={Math.max(1, results.length)} stats={[{ label: "Findings right", value: `${right}/${results.length}` }, { label: "Part marks", value: String(results.filter((x) => x > 0 && x < 1).length) }]} />
       </GameFrame>
     );
@@ -121,11 +136,11 @@ export function MseGame() {
   const hud = (
     <View style={{ gap: space[2] }}>
       <StepStrip at={f} total={ex.quotes.length} marks={marks} />
-      <HudLine left={`Finding ${f + 1} of ${ex.quotes.length} · Interview ${exN + 1}`} />
+      <HudLine left={`Finding ${f + 1} of ${ex.quotes.length} · Interview ${exN + 1}`} right={<ChangeTopic place={place} at={asked} onPick={(l) => void start(l)} />} />
     </View>
   );
   return (
-    <GameFrame testID="game-mse" title="MSE Lab" howTo={HOW} score={String(score)} hud={hud} confirmLeave thumb={reveal ? <Button label={f + 1 < ex.quotes.length ? "Next finding" : pending?.next ? "Next interview" : "See my score"} onPress={next} testID="mse-next" /> : undefined}>
+    <GameFrame testID="game-mse" title={TITLE} howTo={HOW} score={String(score)} hud={hud} confirmLeave={marks.length > 0 || exN > 0} thumb={reveal ? <Button label={f + 1 < ex.quotes.length ? "Next finding" : pending?.next ? "Next interview" : "See my score"} onPress={next} testID="mse-next" /> : undefined}>
       <Swap k={`${exN}`} style={{ gap: space[4] }}>
         <View style={{ gap: 2 }}>
           <T v="bodyStrong">{ex.who}</T>

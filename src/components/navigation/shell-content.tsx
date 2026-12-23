@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { isImmersiveSessionPath } from "./sidebar-gate";
-import { isFocusPath } from "./sections";
+import { isCalmPath, isFocusPath } from "./sections";
 import { cn } from "@/lib/utils";
 
 /**
@@ -25,6 +25,8 @@ export function ShellContent({ children }: { children: React.ReactNode }) {
   const focus = isFocusPath(pathname ?? "");
   return (
     <div
+      // Reading, a mock test, marking attendance: nothing moves on its own there (globals.css, BLOCKS MOTION).
+      data-calm={isCalmPath(pathname ?? "") ? "" : undefined}
       className={cn(
         "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10",
         // Top only: a `py-*` here would wipe out the bottom padding below

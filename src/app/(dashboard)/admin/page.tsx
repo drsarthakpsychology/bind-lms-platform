@@ -12,7 +12,10 @@ import { StatCard } from "@/components/design-system/stat-card";
 import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { readFlags } from "@/lib/flags";
+import { blocksFor } from "@/lib/ui/look";
 import { uiV2For } from "@/lib/ui/v2";
+import { loadAdminToday } from "@/lib/admin/today";
+import { AdminTodayBlocks } from "./_v2/today-blocks";
 import { cookies } from "next/headers";
 import { COHORT_COOKIE, pickCohort } from "@/lib/admin/cohort-cookie";
 import { AdminHomeV2 } from "./_v2/home";
@@ -42,7 +45,9 @@ export default async function AdminOverviewPage() {
   // re-checks admin itself before reading data.
   const me = await requireAdmin();
   if (!me) redirect("/dashboard");
-  const v2 = uiV2For(await readFlags(), me.role);
+  const flags = await readFlags();
+  if (blocksFor(flags, me.role)) return <TodayPage me={me} />;
+  const v2 = uiV2For(flags, me.role);
   // The web Home also lists the clinic and doubt lines (todoWeb); the phone app keeps its own list.
   const [{ students, activeThisWeek, neverIn, onNow, dbPct, todoWeb, cohortCards, live, pendingSubmissions }, papers, needHelp] = await Promise.all([
     loadAdminOverview({ clinic: true }),
@@ -248,4 +253,33 @@ async function papersToReview(): Promise<number | undefined> {
   } catch {
     return undefined;
   }
+}
+
+/** Rows of the older list that Blocks shows in "Waiting for you" already (by page), so nothing is counted twice. */
+const SHOWN = ["/admin/inbox", "/admin/emails", "/admin/people", "/admin/submissions", "/admin/doubts", "/admin/clinic/leave", "/admin/clinic/requests"];
+
+async function TodayPage({ me }: { me: NonNullable<Awaited<ReturnType<typeof requireAdmin>>> }) {
+  const [today, o] = await Promise.all([loadAdminToday(me, new Date().getTime()), loadAdminOverview({ clinic: true })]);
+  const also = o.todoWeb.filter((a) => !SHOWN.some((h) => a.href === h || a.href.startsWith(`${h}?`)));
+  return (
+    <AdminTodayBlocks
+      today={today}
+      also={also.map((a) => ({ label: a.label, count: a.count, detail: a.detail, href: a.href }))}
+      students={o.students}
+      activeThisWeek={o.activeThisWeek}
+      onNow={o.onNow}
+      dbPct={o.dbPct}
+      actions={
+        // Messaging and adding people are Super Admin only.
+        isSuperAdmin(me) ? (
+          <>
+            <Link href="/admin/emails?folder=notify" className={btn.quiet}>
+              <Bell aria-hidden /> Message
+            </Link>
+            <AddPeopleButton variant="outline" label="Add people" />
+          </>
+        ) : null
+      }
+    />
+  );
 }

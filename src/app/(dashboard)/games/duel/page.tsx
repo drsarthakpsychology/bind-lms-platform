@@ -8,7 +8,7 @@ import { offlineRounds, profile } from "@/lib/games/duel/server";
 import { loadLearnState, saveLearnState } from "../../study/actions";
 import { DuelGame } from "./duel-game";
 
-export const metadata: Metadata = { title: "Differential duel" };
+export const metadata: Metadata = { title: "Duel" };
 export const dynamic = "force-dynamic";
 
 /** /games/duel: ranked live 1v1 on look-alike diagnoses. */
@@ -20,7 +20,7 @@ export default async function DuelPage() {
   // Only when the duel tables are missing: five rounds for a practice match run in the browser.
   const offline = prof.available ? null : offlineRounds();
   return (
-    <PlayFrame v2={await uiV2()} title="Differential duel" fallback="/games" tip={{ id: "differential-duel", intro: "Beat the bot or a classmate on look-alike patients.", steps: ["Pick the diagnosis: +100.", "Then pick what tells it apart from its look-alike: +50.", "Same points? The faster player wins.", "The bot is practice. Matches with classmates move your rating."] }}>
+    <PlayFrame v2={await uiV2()} title="Duel" fallback="/games/quiz" tip={{ id: "differential-duel", intro: "Beat the bot or a classmate on look-alike patients.", steps: ["Pick the diagnosis: +100.", "Then pick what tells it apart from its look-alike: +50.", "Same points? The faster player wins.", "The bot is practice. Matches with classmates move your rating."] }}>
       <DuelGame serverState={serverState} save={saveLearnState} profile={prof} offlineItems={offline} />
     </PlayFrame>
   );

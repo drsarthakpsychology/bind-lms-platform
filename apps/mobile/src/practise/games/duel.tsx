@@ -54,8 +54,8 @@ const HOW_FALLBACK = ["Pick the diagnosis: +100.", "Then pick what tells it apar
 /** Differential duel against the bot. */
 export function DuelGame() {
   const tool = useTool("duel");
-  if (tool.isError && tool.data === undefined) return <FrameError title="Differential duel" error={tool.error} onRetry={() => void tool.refetch()} />;
-  if (!tool.data) return <FrameLoading title="Differential duel" />;
+  if (tool.isError && tool.data === undefined) return <FrameError title="Duel" error={tool.error} onRetry={() => void tool.refetch()} />;
+  if (!tool.data) return <FrameLoading title="Duel" />;
   const d = tool.data.data as { profile: Profile; offlineItems: Item[] | null };
   const how = tool.data.howTo.length ? tool.data.howTo : HOW_FALLBACK;
   return d.profile.available || !d.offlineItems ? <LiveDuel how={how} profile={d.profile} /> : <LocalDuel how={how} items={d.offlineItems} />;
@@ -91,7 +91,7 @@ function Board({ how, round, total, marks, score, opp, left, reveal, waiting, bu
   );
   const thumb = reveal ? (onNext ? <Button label={nextLabel ?? "Next round"} onPress={onNext} testID="duel-next" /> : <T v="small" tone="muted" center>The next round starts in a moment.</T>) : waiting ? <T v="small" tone="muted" center>Answer in. Waiting for {opp}.</T> : undefined;
   return (
-    <GameFrame testID="game-duel" title="Differential duel" howTo={how} hud={hud} confirmLeave thumb={thumb} scrollKey={round.n}>
+    <GameFrame testID="game-duel" title="Duel" howTo={how} hud={hud} confirmLeave thumb={thumb} scrollKey={round.n}>
       <Swap k={round.n} style={{ gap: space[4] }}>
         <Story kicker="The patient">
           <T v="reading">{round.vignette}</T>
@@ -134,7 +134,7 @@ function Board({ how, round, total, marks, score, opp, left, reveal, waiting, bu
 
 function End({ won, draw, you, opp, oppName, right, total, extra, again }: { won: boolean; draw: boolean; you: number; opp: number; oppName: string; right: number; total: number; extra?: { label: string; value: string }[]; again: () => void }) {
   return (
-    <GameFrame testID="game-duel" title="Differential duel" thumb={<EndThumb again={again} againLabel="Duel again" />}>
+    <GameFrame testID="game-duel" title="Duel" thumb={<EndThumb again={again} againLabel="Duel again" />}>
       <EndPanel kicker={draw ? "A draw" : won ? "You won" : `${oppName} won`} score={String(you)} scoreOf={`vs ${opp}`} outcome={draw ? "mixed" : won ? "won" : "lost"} stats={[{ label: "Diagnoses right", value: `${right}/${total}` }, ...(extra ?? [])]} />
     </GameFrame>
   );
@@ -214,14 +214,14 @@ function LiveDuel({ how, profile }: { how: string[]; profile: Profile }) {
 
   if (!view) {
     const note = profile.games ? `Rating ${profile.rating} · ${profile.tier}` : null;
-    return <StartScreen testID="duel-start" title="Differential duel" line="Look-alike diagnoses against Dr Bot." note={note} howTo={how} onPlay={() => void start()} playLabel="Start the duel" busy={busy} error={error} />;
+    return <StartScreen testID="duel-start" title="Duel" line="Look-alike diagnoses against Dr Bot." note={note} howTo={how} onPlay={() => void start()} playLabel="Start the duel" busy={busy} error={error} />;
   }
   const marks: ("ok" | "miss")[] = view.closed.map((r) => (r.you.dxOk ? "ok" : "miss"));
   if (view.phase === "over") {
     const res = view.result;
     return <End won={res?.outcome === "win"} draw={res?.outcome === "draw"} you={view.score.you} opp={view.score.opp} oppName={view.opp.name} right={marks.filter((m) => m === "ok").length} total={view.totalRounds} extra={res?.delta != null ? [{ label: "Rating", value: `${res.delta >= 0 ? "+" : ""}${res.delta}` }] : undefined} again={() => setView(null)} />;
   }
-  if (!view.question) return <FrameLoading title="Differential duel" />;
+  if (!view.question) return <FrameLoading title="Duel" />;
   const shownClosed = view.phase === "reveal" ? view.closed.find((r) => r.round === view.round) : undefined;
   const q = view.question;
   const reveal: Reveal | null = shownClosed ? { dxOk: shownClosed.you.dxOk, featureOk: shownClosed.you.featureOk, points: shownClosed.you.points, dx: Math.max(0, q.options.indexOf(shownClosed.correctDx)), feature: Math.max(0, q.features.indexOf(shownClosed.correctFeature)), why: shownClosed.why, opp: shownClosed.opp.points } : null;
@@ -307,7 +307,7 @@ function LocalDuel({ how, items }: { how: string[]; items: Item[] }) {
     return () => clearInterval(id);
   }, [round, reveal, answer, left]);
 
-  if (!game) return <StartScreen testID="duel-start" title="Differential duel" line="Look-alike diagnoses, five rounds, against Dr Bot." howTo={how} onPlay={start} playLabel="Start the duel" />;
+  if (!game) return <StartScreen testID="duel-start" title="Duel" line="Look-alike diagnoses, five rounds, against Dr Bot." howTo={how} onPlay={start} playLabel="Start the duel" />;
   if (done || !round) return <End won={score.you > score.opp} draw={score.you === score.opp} you={score.you} opp={score.opp} oppName="Dr Bot" right={marks.filter((m) => m === "ok").length} total={game.rounds.length} again={start} />;
   const last = at + 1 >= game.rounds.length;
   return (

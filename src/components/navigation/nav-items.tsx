@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Home, Play, LayoutDashboard, Users, BookOpen, Inbox, Mail, Wrench, Pill, Stethoscope, Mic, NotebookPen, MessageSquare, Gauge, HeartPulse, ClipboardCheck, ClipboardList, Radar, IdCard, Languages, ToggleLeft, Target, Layers, Flag, ShieldCheck, FileCheck, ListFilter, Activity, Copyright, Sparkles, Sun, Gamepad2, Trophy, Route, MessageCircleQuestion, KeyRound, Award, Medal, BarChart3, Bell, Settings, UserRound, Menu, CalendarDays, CalendarX2, ScanLine, type LucideIcon } from "lucide-react";
+import { Home, Play, LayoutDashboard, Users, BookOpen, Inbox, Mail, Wrench, Pill, Stethoscope, Mic, NotebookPen, MessageSquare, Gauge, HeartPulse, ClipboardCheck, ClipboardList, Radar, IdCard, Languages, ToggleLeft, Target, Layers, Flag, ShieldCheck, FileCheck, ListFilter, Activity, Copyright, Sparkles, Sun, Gamepad2, Trophy, Route, MessageCircleQuestion, KeyRound, Award, Medal, BarChart3, Bell, Settings, UserRound, Menu, CalendarDays, CalendarX2, ScanLine, FileUp, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { activeNavHref } from "./sections";
 import { shownPlace, usePendingNav } from "./nav-progress";
@@ -61,6 +61,7 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   calendar: CalendarDays,
   calendarOff: CalendarX2,
   scan: ScanLine,
+  fileUp: FileUp,
 };
 
 export type NavItem = {
@@ -130,6 +131,7 @@ export function NavItems({
               href={item.href}
               onClick={onNavigate}
               aria-current={current ? "page" : undefined}
+              data-lit={active ? "" : undefined}
               // The name stays readable to screen readers in every sidebar size.
               aria-label={item.label}
               title={item.label}

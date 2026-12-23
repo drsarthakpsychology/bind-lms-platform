@@ -14,9 +14,8 @@ import type { Case } from "@/lab/data";
 import type { LabExperiment } from "@/lab/types";
 import { CasebookScreen, CaseScreen } from "@/casebook/screens";
 import { caseSteps, orderRight } from "@/casebook/steps";
-import { dilemmaSteps, EthicsHomeScreen } from "@/ethics/screens";
 import { InterviewScreen, selfScore } from "@/interview/screen";
-import { PractiseExtras, WellbeingExtras } from "@/lab/entries";
+import { LabShelf, WellbeingExtras } from "@/lab/entries";
 import { QuestionRun } from "@/lab/run";
 import { RUNNERS } from "@/lab/runners-b";
 import { ExperimentScreen, LabHomeScreen } from "@/lab/screens";
@@ -82,7 +81,9 @@ describe("Search", () => {
     expect(top("breathing")).toBe("/calm/breathing");
     expect(top("phq")).toBe("/selfcheck/phq-9");
     expect(top("casebook")).toBe("/casebook");
-    expect(top("ethics")).toBe("/ethics");
+    expect(top("ethics")).toBe("/case/wwyd");
+    // An old name still finds the game that holds it now.
+    expect(top("rx detective")).toBe("/game/quiz");
     expect(fixedDocs({ practise: false, games: false, study: false, lecturesOnly: true }).some((d) => d.href.startsWith("/lab"))).toBe(false);
     const local = docs.filter((d) => d.key === "s-calm");
     const merged = mergeServer(local, { v: 1, q: "x", types: [], results: [{ id: "a", type: "note", title: "Depression", meta: "Note", href: "/study/notes/depression", app: "/notes/depression" }, { id: "b", type: "note", title: "Calm again", meta: "", href: "/free", app: "/calm" }] });
@@ -161,23 +162,6 @@ describe("Self-checks", () => {
     expect(screen.getByTestId("selfcheck-urgent")).toBeTruthy();
     expect(screen.getByText("Mild")).toBeTruthy();
     jest.useRealTimers();
-  });
-});
-
-describe("Ethics", () => {
-  it("shows today's dilemmas from the server and opens one", async () => {
-    await render(<EthicsHomeScreen />);
-    const cards = await screen.findAllByTestId(/^dilemma-/);
-    expect(cards.length).toBeGreaterThan(0);
-    await fireEvent.press(cards[0]!);
-    // A card that grows first measures where it is, then opens.
-    await waitFor(() => expect((router.push as jest.Mock).mock.calls[0]?.[0]).toMatch(/^\/ethics\//));
-    expect(screen.getByTestId("ethics-depth")).toBeTruthy();
-  });
-
-  it("turns a dilemma into one question with the law to read after", () => {
-    const s = dilemmaSteps({ id: "d", tag: "Consent", setting: "OPD", vignette: "V", options: [{ label: "A", consequence: "ca", correct: false }, { label: "B", consequence: "cb", correct: true }], law: "The law" });
-    expect(s[0]).toMatchObject({ answer: 1, notes: ["ca", "cb"], more: { label: "What the law says", text: "The law" } });
   });
 });
 
@@ -315,12 +299,12 @@ describe("Entry cards", () => {
   it("each opens its screen", async () => {
     await render(
       <Catch>
-        <PractiseExtras />
+        <LabShelf />
         <WellbeingExtras />
       </Catch>,
     );
     expect(errorText()).toBe("");
-    const want: Record<string, string> = { "entry-casebook": "/casebook", "entry-lab": "/lab", "entry-ethics": "/ethics", "entry-interview": "/interview", "entry-calm": "/calm", "entry-selfcheck": "/selfcheck" };
+    const want: Record<string, string> = { "entry-casebook": "/casebook", "entry-lab": "/lab", "entry-calm": "/calm", "entry-selfcheck": "/selfcheck" };
     for (const [id, href] of Object.entries(want)) {
       await fireEvent.press(screen.getByTestId(id));
       await waitFor(() => expect(router.push).toHaveBeenLastCalledWith(href));

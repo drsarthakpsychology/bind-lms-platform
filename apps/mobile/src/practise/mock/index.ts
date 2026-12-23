@@ -10,6 +10,7 @@ import type { MedicineClassPage, MedicineList, MedicinePage, ReferenceHome } fro
 import { CASES, resetCases } from "./cases";
 import * as R from "./routes";
 import { GAMES, resetGames } from "./games";
+import { QUIZ, resetQuiz } from "./quiz";
 import { resetWwyd, WWYD } from "./wwyd";
 import { CONTENT, PlayError, resetSeeds } from "./kit";
 import * as S from "./smart";
@@ -21,8 +22,9 @@ const HANDLERS: Record<string, Record<string, (...args: never[]) => unknown>> = 
   ...GAMES,
   ...CASES,
   osce: { debrief: (id: unknown) => R.osceDebrief(id) },
-  clinic: { expert: (id: unknown) => R.clinicExpert(id) },
   wwyd: WWYD,
+  quiz: QUIZ,
+  revise: QUIZ,
   league: R.league as unknown as Record<string, (...args: never[]) => unknown>,
   prep: { ...CASES.prep, save: (i: { id?: string; saved?: boolean }) => (i?.id ? (R.toggleSaved(i.id, !!i.saved), { ok: true }) : { ok: false }) },
 };
@@ -71,16 +73,11 @@ export function practiseRoute(method: string, path: string, body: unknown, kind:
       if (method === "GET" && seg[0] === "practise" && seg[1] === "tools" && seg.length === 3) return ok(R.practiseTool(d(2), q));
       if (method === "POST" && seg[0] === "practise" && seg[1] === "records") return ok({ ok: true });
       if (method === "POST" && seg[0] === "practise" && seg[1] === "duel") return fail(503, "unavailable", "Duels are not set up yet.");
-      // Smart practice parts (./smart.ts): the coach, the quiz path, a lesson, revise.
+      // Smart practice parts (./smart.ts): a lesson's quiz and the daily goal.
       if (seg[0] === "prep" && seg[1] === "smart" && seg.length > 2) {
         const b = (body ?? {}) as Record<string, unknown>;
-        if (method === "GET" && seg[2] === "more") return ok(S.smartMore());
         if (method === "GET" && seg[2] === "quizzes") return ok(S.smartQuizzes());
         if (method === "PUT" && seg[2] === "quizzes") return ok(S.setGoal(b.dailyGoal));
-        if (method === "GET" && seg[2] === "revise") return ok(S.smartRevise());
-        if (method === "GET" && seg[2] === "coach" && seg.length === 3) return ok(S.smartCoach(q.get("domain")));
-        if (method === "POST" && seg[2] === "coach" && seg[3] === "check") return ok(S.smartCoachCheck(String(b.ticket ?? ""), (b.pick as string | null) ?? null));
-        if (method === "POST" && seg[2] === "coach" && seg[3] === "finish") return ok(S.smartCoachFinish(b.receipts));
         if (seg[2] === "play" && seg[3]) {
           if (method === "GET" && seg.length === 4) {
             const p = S.smartPlay(d(3));
@@ -90,7 +87,7 @@ export function practiseRoute(method: string, path: string, body: unknown, kind:
             const r = S.smartCheck(String(b.item ?? ""), b.answer as never);
             return r ? ok(r) : fail(404, "not_found", "That could not be found.");
           }
-          if (method === "POST" && seg[4] === "finish") return ok(S.smartFinish(d(3), b.receipts));
+          if (method === "POST" && seg[4] === "finish") return ok(S.smartFinish(b.receipts));
         }
         return fail(404, "not_found", "That could not be found.");
       }
@@ -98,7 +95,6 @@ export function practiseRoute(method: string, path: string, body: unknown, kind:
         if (seg.length === 1) return ok(R.prepHome());
         if (seg[1] === "subjects" && seg.length === 3) return ok(R.prepSubject(d(2)));
         if (seg[1] === "subjects" && seg[3] === "topics" && seg.length === 5) return ok(R.prepTopic(d(2), d(4), Number(q.get("set")) || 0));
-        if (seg[1] === "smart") return ok(R.prepSmart());
         if (seg[1] === "lists" && seg.length === 3) return ok(R.prepList(d(2)));
         if (seg[1] === "long") return ok(R.prepLong(seg[2] && d(2), seg[3] && d(3), seg[4] && d(4)));
         if (seg[1] === "mock" && seg.length === 2) return ok(R.prepMocks());
@@ -136,4 +132,5 @@ export function resetPractiseMock() {
   resetCases();
   resetGames();
   resetWwyd();
+  resetQuiz();
 }

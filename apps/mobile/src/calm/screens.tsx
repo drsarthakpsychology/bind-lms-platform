@@ -38,7 +38,7 @@ export function CalmHomeScreen() {
       <Enter i={0}>
         <Stone testID="calm-breathing-card" accessibilityLabel={`${first.title}. ${first.minutes}`} grow={() => pushOnce("/calm/breathing")} pad={space[5]}>
           <View style={{ flexDirection: big ? "column" : "row", alignItems: big ? "flex-start" : "center", gap: space[4] }}>
-            <View style={[{ width: 76, height: 76, backgroundColor: c.lime, alignItems: "center", justifyContent: "center" }, pebbleShape(2), { borderTopLeftRadius: 36, borderTopRightRadius: 41, borderBottomRightRadius: 35, borderBottomLeftRadius: 40 }]}>
+            <View style={[{ width: 76, height: 76, backgroundColor: c.lime, alignItems: "center", justifyContent: "center" }, pebbleShape(2), { borderTopLeftRadius: 12, borderTopRightRadius: 12, borderBottomRightRadius: 12, borderBottomLeftRadius: 12 }]}>
               <Wind size={28} color={c.onLime} strokeWidth={1.9} />
             </View>
             <View style={big ? { alignSelf: "stretch", gap: space[1] } : { flex: 1, minWidth: 0, gap: space[1] }}>

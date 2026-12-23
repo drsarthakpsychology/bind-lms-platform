@@ -43,7 +43,7 @@ function Question({ q, a, id }: { q: string; a: string; id: string }) {
   };
   return (
     <View style={{ gap: space[2] }}>
-      <Press testID={`help-q-${id}`} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={q} onPress={toggle} scale={0.98} innerStyle={{ minHeight: 56, borderRadius: 22, backgroundColor: c.card, paddingVertical: space[3], paddingHorizontal: space[4], flexDirection: "row", alignItems: "center", gap: space[3] }}>
+      <Press testID={`help-q-${id}`} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={q} onPress={toggle} scale={0.98} innerStyle={{ minHeight: 56, borderRadius: 10, backgroundColor: c.card, paddingVertical: space[3], paddingHorizontal: space[4], flexDirection: "row", alignItems: "center", gap: space[3] }}>
         <T v="bodyStrong" style={{ flex: 1 }}>
           {q}
         </T>

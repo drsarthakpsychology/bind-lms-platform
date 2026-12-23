@@ -1,0 +1,25 @@
+import type { Metadata } from "next";
+import { GameFrame } from "@/components/play/game-frame";
+import { QuickRound } from "@/components/play/quick-round";
+import { LearnStoreInit } from "@/components/learn/learn-store-init";
+import { requireFeature } from "@/lib/flags";
+import { MORE } from "@/lib/practise/places";
+import { topicParam } from "@/lib/quick/server";
+import { loadLearnState, saveLearnState } from "../../study/actions";
+import { answerQuizRound, dealQuizRound } from "./actions";
+
+export const metadata: Metadata = { title: "Quick quiz" };
+export const dynamic = "force-dynamic";
+
+/** /games/quiz: test your facts. Opens on a question; `?topic=` starts with one topic. */
+export default async function QuickQuizPage({ searchParams }: { searchParams: Promise<{ topic?: string }> }) {
+  await requireFeature("learn");
+  const topic = topicParam((await searchParams).topic);
+  const [state, first] = await Promise.all([loadLearnState(), dealQuizRound({ topic })]);
+  return (
+    <GameFrame title="Quick quiz" width="reading" fallback="/practise">
+      <LearnStoreInit serverState={state} save={saveLearnState} />
+      <QuickRound key={topic} mode="quiz" first={first} deal={dealQuizRound} answer={answerQuizRound} others={[{ ...MORE.quiz!, choices: [...MORE.quiz!.choices] }]} />
+    </GameFrame>
+  );
+}

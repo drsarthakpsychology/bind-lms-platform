@@ -68,7 +68,7 @@ export function Badge({ b, i, onPress }: { b: Credential | BadgeProgress; i: num
           style={{
             width: 56,
             height: 56,
-            borderRadius: 28,
+            borderRadius: 12,
             alignItems: "center",
             justifyContent: "center",
             backgroundColor: fill,

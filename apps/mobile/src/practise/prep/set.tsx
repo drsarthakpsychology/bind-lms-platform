@@ -109,8 +109,8 @@ function PrepSetRun({ p, path }: { p: PrepSetParams; path: string }) {
   React.useEffect(() => {
     if (nearEnd && nextPath) prefetchPrepSet(nextPath);
   }, [nearEnd, nextPath]);
-  if (q0.error && !set) return <FrameError title="Exam Prep" web="/prep" error={q0.error} onRetry={() => void q0.refetch()} />;
-  if (!set) return <FrameLoading title="Exam Prep" />;
+  if (q0.error && !set) return <FrameError title="Exam practice" web="/prep" error={q0.error} onRetry={() => void q0.refetch()} />;
+  if (!set) return <FrameLoading title="Exam practice" />;
 
   const q = set.questions[i] as PrepQView | undefined;
   const again = () => {

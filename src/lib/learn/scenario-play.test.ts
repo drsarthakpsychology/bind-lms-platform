@@ -17,15 +17,14 @@ describe("What would you do: the server's rules", () => {
 
   it("the choice order is fixed per round and differs between rounds", () => {
     const sc = SCENARIOS[0]!;
-    const n = sc.beats[0]!.choices.length;
-    expect(choiceOrder(3, sc.id, 0, n)).toEqual(choiceOrder(3, sc.id, 0, n));
-    const orders = new Set(Array.from({ length: 20 }, (_, s) => choiceOrder(s, sc.id, 0, n).join()));
+    expect(choiceOrder(3, sc, 0)).toEqual(choiceOrder(3, sc, 0));
+    const orders = new Set(Array.from({ length: 20 }, (_, s) => choiceOrder(s, sc, 0).join()));
     expect(orders.size).toBeGreaterThan(1);
   });
 
   it("reveals the picked choice by its place shown, with the take-away on the last step", () => {
     const sc = SCENARIOS.find((x) => x.learn && x.beats.length > 1)!;
-    const order = choiceOrder(5, sc.id, 0, sc.beats[0]!.choices.length);
+    const order = choiceOrder(5, sc, 0);
     const r = revealBeat(sc, 0, 5, 0, 0)!;
     expect(r.choices[0]!.text).toBe(sc.beats[0]!.choices[order[0]!]!.text);
     expect(r.learn).toBeUndefined();

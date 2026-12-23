@@ -68,7 +68,7 @@ export const LINES: Record<Mood, readonly string[]> = {
     "Combo unlocked, yaar.",
     "Is this a streak or a speedrun?",
     "The questions are scared now.",
-    "Keep going, the streak is watching.",
+    "Keep going, you are doing well.",
     "Hat trick and counting.",
     "Who gave you the answer key?",
     "Absolute cinema.",

@@ -21,7 +21,7 @@ describe("a screen problem stays on that screen (app-6)", () => {
     const path = require("path") as typeof import("path");
     const root = path.join(__dirname, "..", "app");
     const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
-    const areas = ["(admin)", "lecture", "study", "practise", "game", "prep", "clinic"].map((a) => path.join(root, a));
+    const areas = ["(admin)", "lecture", "study", "case", "game", "prep", "clinic"].map((a) => path.join(root, a));
     const files = areas.flatMap(walk).filter((f) => f.endsWith(".tsx") && !f.endsWith("_layout.tsx"));
     expect(files.length).toBeGreaterThan(40);
     const missing = files.filter((f) => !/export \{ AreaErrorBoundary as ErrorBoundary \}/.test(fs.readFileSync(f, "utf8")));

@@ -227,19 +227,19 @@ export function SourcePanel({
       )}
 
       {/* Manual fields */}
-      <input
+      <input aria-label="Book or guideline title"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Book / guideline title"
         className="mt-2 w-full rounded-md border-2 border-border px-2 py-1 text-sm"
       />
-      <input
+      <input aria-label="Page"
         value={page}
         onChange={(e) => setPage(e.target.value)}
         placeholder="Page"
         className="mb-1 mt-1 w-full rounded-md border-2 border-border px-2 py-1 text-sm"
       />
-      <textarea
+      <textarea aria-label="Exact quote"
         value={quote}
         onChange={(e) => setQuote(e.target.value)}
         placeholder="Verbatim quote"

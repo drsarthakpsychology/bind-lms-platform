@@ -90,7 +90,7 @@ export function SetupScreen({ token }: { token: string }) {
       <Screen safeTop testID="setup-loading" title="Choose your password" lead="Checking your link" gap={space[5]}>
         <Skeleton h={56} r={layout.radius} />
         <Skeleton h={56} r={layout.radius} />
-        <Skeleton h={56} r={28} />
+        <Skeleton h={56} r={12} />
       </Screen>
     );
   }

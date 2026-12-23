@@ -113,7 +113,7 @@ function RequestLine({ r, onWithdraw, busy }: { r: W.ClinicOnlineRequest; onWith
       </View>
       {r.reason ? <T v="small">{r.reason}</T> : null}
       {r.decisionNote ? (
-        <View style={{ marginTop: space[1], backgroundColor: c.bg, borderRadius: 14, borderTopLeftRadius: 4, paddingVertical: space[2], paddingHorizontal: space[3] }}>
+        <View style={{ marginTop: space[1], backgroundColor: c.bg, borderRadius: 12, borderTopLeftRadius: 4, paddingVertical: space[2], paddingHorizontal: space[3] }}>
           <T v="caption" tone="muted">
             From the admin
           </T>

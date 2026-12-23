@@ -353,7 +353,7 @@ export function ModulesAdmin({ modules: fromServer, students, v2 = false, canWri
             For fee waivers or catch-up only. Adds an individual grant to every module; it does not
             touch cohort-wide access.
           </p>
-          <select
+          <select aria-label="Student to give every module"
             value={overrideTargetId}
             onChange={(e) => setOverrideTargetId(e.target.value)}
             className="mt-2 w-full rounded-md border-2 border-border bg-background px-3 py-2 text-small focus:outline-none focus:ring-2 focus:ring-ring"

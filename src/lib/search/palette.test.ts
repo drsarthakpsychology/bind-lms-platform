@@ -28,12 +28,14 @@ describe("command palette search", () => {
     expect(searchPalette(STATIC_ENTRIES, "add people")[0].href).toBe("?add=people");
   });
 
-  it("Practice tools open in Practice, games open in Games", () => {
-    const href = (id: string) => STATIC_ENTRIES.find((e) => e.id === id)?.href;
-    for (const id of ["daily", "cr", "mse", "formulation", "detective", "scenarios", "terms", "judgment", "clinic", "osce", "ethics", "landmark"]) {
-      expect(href(id), id).toMatch(/^\/practice\//);
-    }
-    expect(STATIC_ENTRIES.filter((e) => e.group === "Tools" && e.href.startsWith("/games/")).map((e) => e.id)).toEqual([]);
+  it("the name a game had before still finds it, and its topic", () => {
+    const top = (q: string) => searchPalette(STATIC_ENTRIES, q)[0]?.href;
+    expect(top("what would you do")).toBe("/practice/scenarios");
+    expect(top("say it clinically")).toBe("/games/quiz?topic=words");
+    expect(top("mse lab")).toBe("/games/mse");
+    expect(top("ward week")).toBe("/games/ward");
+    expect(top("landmark")).toBe("/games/quiz?topic=famous");
+    expect(top("two minute clinic")).toBe("/practice/detective");
   });
 
   it("hides tools whose switch is off, admin screens from students, and blocked sections", () => {
@@ -70,9 +72,8 @@ describe("command palette search", () => {
     expect(scoreEntry(ethics, "ethics")).toBeGreaterThan(scoreEntry(ethics, "pocso"));
   });
 
-  it("has no Case library entry (it stays off; Landmark cases is the cases library)", () => {
+  it("has no Case library entry (it stays off)", () => {
     expect(STATIC_ENTRIES.some((e) => e.href.startsWith("/practice/library"))).toBe(false);
-    expect(STATIC_ENTRIES.find((e) => e.id === "clinic")?.href).toBe("/practice/detective?mode=clinic");
   });
 });
 
@@ -104,14 +105,14 @@ describe("search keeps the top bar's promise: lectures, topics, medicines", () =
 
   it("before typing, it offers the menu's places in menu order", () => {
     const first = startEntries(open).map((e) => e.label);
-    expect(first.slice(0, 7)).toEqual(["Home", "Study", "Lectures", "Medicines", "Exam Prep", "Practice", "Games"]);
+    expect(first.slice(0, 7)).toEqual(["Home", "Study", "Lectures", "Medicines", "Exam practice", "Revise today", "Practise"]);
   });
 
-  it("labels match the Practice hub, with no small counts", () => {
+  it("labels match Practise, with no small counts", () => {
     const label = (id: string) => STATIC_ENTRIES.find((e) => e.id === id)?.label;
     expect(label("cr")).toBe("AI patient interview");
-    expect(label("ethics")).toBe("Ethics, law & referral");
-    expect(label("osce")).toBe("OSCE stations");
+    expect(label("ethics")).toBe("Law and ethics");
+    expect(label("osce")).toBe("Practical exam");
     for (const e of STATIC_ENTRIES) expect(`${e.label} ${e.hint ?? ""}`, e.id).not.toMatch(/\b\d{1,2} (questions|seconds|minutes|cards)\b/);
   });
 
@@ -120,16 +121,14 @@ describe("search keeps the top bar's promise: lectures, topics, medicines", () =
   });
 
   it("a keyword inside a longer word is not a match", () => {
-    // "xp" (Games) is not in "experience", "net" (Exam Prep) is not in "internet".
-    expect(searchPalette(STATIC_ENTRIES, "experience").map((h) => h.id)).not.toContain("games");
+    // "net" (Exam practice) is not in "internet".
     expect(searchPalette(STATIC_ENTRIES, "internet").map((h) => h.id)).not.toContain("prep");
-    expect(searchPalette(STATIC_ENTRIES, "earn xp fast").map((h) => h.id)).toContain("games");
   });
 
   it("a lecture-only account is offered only what it can open", () => {
     const ids = visibleEntries(STATIC_ENTRIES, { flags: { learn: "unlocked" }, allowed: lectureOnlyAllowed }).map((e) => e.id);
     expect(ids).toEqual(expect.arrayContaining(["home", "lectures", "doubts"]));
-    for (const id of ["practice", "medicines", "study", "wall", "daily", "leaderboard"]) expect(ids, id).not.toContain(id);
+    for (const id of ["practise", "medicines", "study", "wall", "daily", "leaderboard"]) expect(ids, id).not.toContain(id);
   });
 });
 
@@ -174,7 +173,7 @@ describe("admin search", () => {
   });
 
   it("plain words find the right admin page", () => {
-    expect(searchPalette(adminOpen, "leave").map((e) => e.href)).toContain("/admin/clinic/requests");
+    expect(searchPalette(adminOpen, "leave")[0]?.href).toBe("/admin/clinic/requests");
     expect(searchPalette(adminOpen, "opd").map((e) => e.href)).toContain("/admin/clinic/opd-board");
     expect(searchPalette(adminOpen, "certificate").map((e) => e.href)).toContain("/admin/credentials/studio");
   });

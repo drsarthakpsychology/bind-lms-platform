@@ -32,6 +32,8 @@ export interface QuizItem {
   source: string;
   /** For standard_vs_common: which option is which. */
   isStandardCare?: boolean;
+  /** Why each wrong option is not the one, in the order of `options` (empty for the right one). */
+  whyNot?: string[];
 }
 
 /** Score a set of answers. No negative marking: checks, not tests. */

@@ -6,7 +6,7 @@
  */
 
 const INK = "#111111";
-const BLUE = "#1d44d8";
+const BLUE = "#2a37e8";
 const LIME = "#cdf24b";
 const WHITE = "#ffffff";
 const SK = { a: "#f6d3b6", b: "#e8b48c", c: "#c98b62", d: "#9a6243" } as const;

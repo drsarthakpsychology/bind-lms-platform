@@ -112,7 +112,7 @@ export function Members({ members, max }: { members: MemberLine[]; max: number }
       <T v="caption" tone="muted" num>{`Team, ${members.length} of ${max}`}</T>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
         {members.map((m, i) => (
-          <Animated.View key={`${m.name}-${i}`} entering={reduce ? undefined : presets.pop(i * 40)} layout={reduce ? undefined : presets.layout()} accessible accessibilityLabel={`${m.name}${m.me ? ", you" : ""}${m.done === undefined ? "" : m.done ? `, ${m.doneWord ?? "done"}` : `, ${m.waitWord ?? "waiting"}`}`} style={{ flexDirection: "row", alignItems: "center", gap: space[1], minHeight: 32, paddingHorizontal: space[3], borderRadius: 16, borderWidth: 1.5, borderColor: m.me ? c.ink : c.cardLine, backgroundColor: m.done ? c.successBg : c.card }}>
+          <Animated.View key={`${m.name}-${i}`} entering={reduce ? undefined : presets.pop(i * 40)} layout={reduce ? undefined : presets.layout()} accessible accessibilityLabel={`${m.name}${m.me ? ", you" : ""}${m.done === undefined ? "" : m.done ? `, ${m.doneWord ?? "done"}` : `, ${m.waitWord ?? "waiting"}`}`} style={{ flexDirection: "row", alignItems: "center", gap: space[1], minHeight: 32, paddingHorizontal: space[3], borderRadius: 10, borderWidth: 1.5, borderColor: m.me ? c.ink : c.cardLine, backgroundColor: m.done ? c.successBg : c.card }}>
             <T v="small" style={{ fontFamily: fonts.semibold }}>
               {m.me ? `${m.name} (you)` : m.name}
             </T>

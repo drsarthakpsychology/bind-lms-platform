@@ -122,7 +122,7 @@ export function AwayCalendar({ open, value, onChange, today, limit, onLimit, dis
 
   return (
     <View style={{ gap: space[3] }} testID={testID}>
-      <View accessibilityRole="radiogroup" style={{ flexDirection: "row", borderRadius: 14, borderWidth: 1.5, borderColor: c.cardLine, padding: 3, gap: 3 }} testID={`${testID}-mode`}>
+      <View accessibilityRole="radiogroup" style={{ flexDirection: "row", borderRadius: 12, borderWidth: 1.5, borderColor: c.cardLine, padding: 3, gap: 3 }} testID={`${testID}-mode`}>
         {(["day", "span"] as const).map((m) => {
           const on = mode === m;
           return (

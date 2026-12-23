@@ -12,7 +12,7 @@ import { answerEscape, answerEscapePractice, createEscapeTeam, escapeView, joinE
 import { caseContext } from "@/lib/cases/server";
 import { EscapeRoom } from "./escape-room";
 
-export const metadata: Metadata = { title: "Team Escape Room" };
+export const metadata: Metadata = { title: "Solve a case together" };
 
 export default async function EscapePage({ searchParams }: { searchParams: Promise<{ team?: string }> }) {
   await requireFeature("learn");
@@ -20,7 +20,7 @@ export default async function EscapePage({ searchParams }: { searchParams: Promi
   const [{ team }, user] = await Promise.all([searchParams, currentUser()]);
   const [ready, teams, cases] = await Promise.all([teamsReady(), user ? myTeams("escape", user.id) : Promise.resolve([]), caseContext("escape", ROOMS.map((r) => r.id), "escape", user?.id ?? "")]);
   return (
-    <PlayFrame v2={await uiV2()} title="Team Escape Room" titleAs="p" tip={{ id: "team-escape-room", intro: "One patient, locked doors.", steps: ["Start a team and share the code, or practise alone.", "Anyone can answer any door. Wrong answers add 20 seconds.", "Two misses on a door open its hint.", "The fastest team this week tops the race."] }}>
+    <PlayFrame v2={await uiV2()} title="Solve a case together" titleAs="p" tip={{ id: "team-escape-room", intro: "One patient, locked doors.", steps: ["Start a team and share the code, or practise alone.", "Anyone can answer any door. Wrong answers add 20 seconds.", "Two misses on a door open its hint.", "The fastest team this week tops the race."] }}>
       <LearnStoreInit serverState={learnState} save={saveLearnState} />
       <EscapeRoom
         rooms={roomCards()}

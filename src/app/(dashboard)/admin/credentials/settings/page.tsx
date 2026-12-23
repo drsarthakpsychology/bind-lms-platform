@@ -15,7 +15,7 @@ export default async function CertificateSettingsPage() {
   if (!me) redirect("/dashboard");
   const s = await loadCertificateSettings(createAdminClient());
   return (
-    <AdminPage title="Settings" width="default">
+    <AdminPage title="Certificate settings" width="default">
       <SettingsV2 canWrite={isSuperAdmin(me)} signatories={s.signatories} signatures={s.signatures} email={s.email} />
     </AdminPage>
   );

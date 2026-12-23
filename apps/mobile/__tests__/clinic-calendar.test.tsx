@@ -111,6 +111,8 @@ describe("admin Clinic calendar", () => {
     const show = jest.spyOn(toast, "show");
     await render(<AdminClinicScreen />);
     const c = classToday();
+    await wf(() => expect(screen.getByTestId(`a-s-${c.id}-change`)).toBeTruthy());
+    await fireEvent.press(screen.getByTestId(`a-s-${c.id}-change`));
     await wf(() => expect(screen.getByTestId(`a-s-${c.id}-cancel-now`)).toBeTruthy());
     await fireEvent.press(screen.getByTestId(`a-s-${c.id}-cancel-now`));
     await wf(() => expect(clinicMock.state().sessions.find((x) => x.id === c.id)!.cancelled).toBe(true));

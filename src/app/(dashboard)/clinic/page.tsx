@@ -2,19 +2,24 @@ import type { Metadata } from "next";
 import { CalendarDays, CalendarX2, ClipboardCheck, FileUp, ScanLine, Stethoscope } from "lucide-react";
 
 import { PageFrame, Row, RowList } from "@/components/ds";
+import { blocksOn } from "@/lib/ui/v2-server";
 import { TodayBlock } from "@/components/clinic/sessions";
 import { dayShort, leaves } from "@/components/clinic/format";
 import type { ClinicTodayRoundFields } from "@/lib/app-api/contract";
 import type { ClinicToday } from "@/lib/clinic/types";
 import { offerScan } from "@/lib/clinic/scannable";
+import { PrefPopup } from "@/components/clinic/pref-popup";
 import { loadToday } from "../_clinic/bridge";
 import { ClinicNotReady } from "../_clinic/not-ready";
+import { loadClinicTiles } from "../_clinic/tiles-data";
+import { ClinicView } from "./clinic-view";
 
 export const metadata: Metadata = { title: "Clinic" };
 export const dynamic = "force-dynamic";
 
 /** The student's clinic: today (sessions, OPD day, the admin's note), then the clinic screens. Notices link here. */
 export default async function ClinicPage() {
+  if (await blocksOn()) return <ClinicBlocks />;
   const res = await loadToday();
   const t: (ClinicToday & ClinicTodayRoundFields) | null = res.ok ? res.data : null;
   // Hidden only when today is known to be OPD only.
@@ -33,5 +38,16 @@ export default async function ClinicPage() {
         <Row href="/attendance" icon={<ClipboardCheck />} title="My attendance" />
       </RowList>
     </PageFrame>
+  );
+}
+
+/** Clinic, Blocks: my next two dates, two weeks as blocks, then one tile for each thing to do. */
+async function ClinicBlocks() {
+  const { clinic: c, today, days, round, error } = await loadClinicTiles(new Date().getTime(), { twoWeeks: true });
+  return (
+    <>
+      <PrefPopup data={round} />
+      <ClinicView clinic={c} today={today} days={days} error={error} />
+    </>
   );
 }

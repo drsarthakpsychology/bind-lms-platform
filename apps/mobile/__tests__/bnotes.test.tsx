@@ -94,7 +94,7 @@ describe("quick reference card", () => {
     await fireEvent.press(screen.getByTestId("ref-like-gad"));
     expect(onOpen).toHaveBeenLastCalledWith("/reference/gad");
     await fireEvent.press(screen.getByTestId("ref-practise-detective"));
-    expect(onOpen).toHaveBeenLastCalledWith("/case/detective");
+    expect(onOpen).toHaveBeenLastCalledWith("/case/detective?topic=disorder");
   });
 
   it("the facts strip leaves out empty cells and the table opens a row", async () => {
