@@ -1,4 +1,4 @@
-import { Stack } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { Award, FileText, FolderDown } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -98,7 +98,7 @@ function Standing({ standing }: { standing?: W.CertStanding | null }) {
   );
 }
 
-function AskForm({ kind, standing, onClose, onSent }: { kind: W.CourseRequestKind; standing?: W.CertStanding | null; onClose: () => void; onSent: () => void }) {
+function AskForm({ kind, standing, phone, onClose, onSent }: { kind: W.CourseRequestKind; standing?: W.CertStanding | null; phone?: string | null; onClose: () => void; onSent: () => void }) {
   const qc = useQueryClient();
   // The same id on a second try, so a form that did arrive is not stored twice.
   const [clientId] = React.useState(requestFormId);
@@ -108,6 +108,7 @@ function AskForm({ kind, standing, onClose, onSent }: { kind: W.CourseRequestKin
       {kind === "certificate" ? <Standing standing={standing} /> : null}
       <KitForm
         fields={REQUEST_FIELDS[kind]}
+        initial={kind === "certificate" && phone ? { phone } : undefined}
         how={{ ...base, address: { ...base.address, input: { autoComplete: "street-address" } } }}
         draftKey={kind === "data" ? null : `request-${kind}`}
         sendLabel="Send request"
@@ -132,11 +133,15 @@ function AskForm({ kind, standing, onClose, onSent }: { kind: W.CourseRequestKin
 export function RequestsScreen() {
   const c = useTheme();
   const q = useMyRequests();
-  const [asking, setAsking] = React.useState<W.CourseRequestKind | null>(null);
+  // Opened from Certificates with the form already picked. The form closes to the list.
+  const { ask } = useLocalSearchParams<{ ask?: string }>();
+  const [picked, setAsking] = React.useState<W.CourseRequestKind | null | undefined>(undefined);
+  const waits = q.data?.items.some((r) => r.kind === "certificate" && isOpen(r)) ?? false;
+  const asking = picked === undefined ? (ask === "certificate" && !waits ? "certificate" : null) : picked;
   const [sent, setSent] = React.useState(false);
   const icon = { size: 20, color: c.ink };
   return (
-    <Screen testID="my-requests" title={asking ? KIND_TITLE[asking] : "My requests"} gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+    <Screen testID="my-requests" title={asking ? KIND_TITLE[asking] : "Letters and certificates"} gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       <Stack.Screen options={{ title: "" }} />
       <Load q={q} what="your requests">
         {(d) => {
@@ -148,6 +153,7 @@ export function RequestsScreen() {
                 key={asking}
                 kind={asking}
                 standing={d.standing}
+                phone={d.phone}
                 onClose={() => setAsking(null)}
                 onSent={() => {
                   setAsking(null);

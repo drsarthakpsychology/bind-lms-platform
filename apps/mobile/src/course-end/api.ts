@@ -68,7 +68,7 @@ function readStanding(v: unknown): W.CertStanding | null {
 }
 export function readMine(v: unknown): W.MyCourseRequests {
   const r = obj(v);
-  return { v: 1, ready: bool(r.ready), certificate: bool(r.certificate), given: bool(r.given), standing: readStanding(r.standing), items: arr(r.items).map(readRequest).filter((x) => x.id) };
+  return { v: 1, ready: bool(r.ready), certificate: bool(r.certificate), given: bool(r.given), standing: readStanding(r.standing), ...(str(r.phone) ? { phone: str(r.phone) } : {}), items: arr(r.items).map(readRequest).filter((x) => x.id) };
 }
 export function readAdmin(v: unknown): W.AdminCourseRequests {
   const r = obj(v);

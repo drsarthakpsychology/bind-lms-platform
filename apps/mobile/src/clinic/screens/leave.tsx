@@ -249,7 +249,7 @@ export function LeaveScreen() {
                 </View>
               )}
               <View style={{ gap: space[2] }} testID="leave-mine">
-                <Label>My requests</Label>
+                <Label>What I asked for</Label>
                 <T v="small" tone={p.left <= 0 ? "alert" : "muted"} num testID="leave-left-line">
                   {p.left <= 0 ? "No leaves left. You can still ask. If the admin approves, your attendance is not cut." : `${p.left} of ${p.allowance} leaves left`}
                   {p.pending ? `, ${p.pending} waiting` : ""}

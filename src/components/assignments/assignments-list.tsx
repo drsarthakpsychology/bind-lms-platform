@@ -2,13 +2,10 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 
 import { TaskBlock } from "@/app/(dashboard)/courses/[courseId]/lessons/[lessonId]/task-block";
-import type { DueItem } from "@/lib/course/due";
+import { todayItems, type DueItem } from "@/lib/course/due";
 import type { StudentTask } from "@/lib/course/student-task";
 import { dueLine, marksLine } from "@/lib/course/task-words";
 import { cn } from "@/lib/utils";
-
-/** Open tasks shown on Today; the rest are on the Assignments page. */
-export const MAX_SHOWN = 5;
 
 const tag = "shrink-0 rounded-full px-2.5 py-0.5 type-caption font-semibold";
 
@@ -28,16 +25,16 @@ function stateTag(item: DueItem): { text: string; warm?: boolean } | null {
  * that can still be sent shows the same hand-in form as the lecture page.
  */
 export function AssignmentsList({ items, tasks, viewerId }: { items: DueItem[]; tasks: Record<string, StudentTask>; viewerId: string }) {
-  if (!items.length) return null;
-  const shown = items.slice(0, MAX_SHOWN);
+  const { shown, more } = todayItems(items);
+  if (!shown.length) return null;
   return (
     <section aria-labelledby="assignments-block-title" className="flex min-w-0 flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="assignments-block-title" className="type-h3">
           Assignments
         </h2>
-        <Link href="/assignments" className="inline-flex min-h-11 items-center type-small font-semibold text-link underline-offset-4 hover:underline">
-          All assignments
+        <Link href="/assignments" aria-label={more ? `${more} more assignments` : undefined} className="inline-flex min-h-11 items-center type-small font-semibold text-link underline-offset-4 hover:underline">
+          {more ? `${more} more` : "All assignments"}
         </Link>
       </div>
       <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">

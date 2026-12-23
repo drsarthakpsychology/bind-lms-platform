@@ -26,7 +26,7 @@ export type TravelItem = {
   held: { reason: string; newTime: string; note: string | null; at: string } | null;
 };
 
-export type MyTravel = { ready: boolean; today: string; days: TravelDay[]; items: TravelItem[] };
+export type MyTravel = { ready: boolean; today: string; days: TravelDay[]; items: TravelItem[]; /** The newest travel I filled in, for "Same as last time". */ last?: TravelItem | null; /** Who I travel with on each day (the admin links them), by date. */ partners?: Record<string, string[]> };
 
 export type TravelBody = { date: string; partner: string | null; returnOn: string | null; returnTime: string | null; guests: number; note: string | null };
 export type HeldUpBody = { date: string; reason: string; newTime: string; note: string | null };
@@ -85,9 +85,22 @@ export const travelBody = (date: string, a: Answers): TravelBody => ({
 
 export const heldBody = (date: string, a: Answers): HeldUpBody => ({ date, reason: text(a.reason) ?? "", newTime: text(a.new_time) ?? "", note: text(a.note) });
 
-/** Saved details back into the form. */
-export function travelAnswers(i: TravelItem | undefined): Record<string, AnswerValue> {
-  if (!i?.filled) return { guests: "0" };
+/** Last time's answers for another day, sent in one tap: the way back keeps its distance from the day, a note is about its own day and stays behind. */
+export function sameAsLast(last: TravelItem, date: string, partners: readonly string[] = []): TravelBody {
+  const away = last.returnOn ? Math.round((Date.parse(last.returnOn) - Date.parse(last.date)) / 86_400_000) : null;
+  return {
+    date,
+    partner: partners.length ? partners.join(", ") : last.partner,
+    returnOn: away === null ? null : new Date(Date.parse(date) + Math.max(0, away) * 86_400_000).toISOString().slice(0, 10),
+    returnTime: last.returnTime,
+    guests: last.guests,
+    note: null,
+  };
+}
+
+/** Saved details back into the form; nothing saved yet: the partner the admin linked is filled in already. */
+export function travelAnswers(i: TravelItem | undefined, partners: readonly string[] = []): Record<string, AnswerValue> {
+  if (!i?.filled) return partners.length ? { with: "Yes", partner: partners.join(", "), guests: "0" } : { guests: "0" };
   const out: Record<string, AnswerValue> = { with: i.partner ? "Yes" : "No", guests: String(i.guests) };
   if (i.partner) out.partner = i.partner;
   if (i.returnOn) out.return_on = i.returnOn;

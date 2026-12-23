@@ -3723,7 +3723,7 @@ export type CourseRequest = {
 /** What is done towards the certificate: cases of any category, and attendance against what the batch needs. It decides nothing: a student may ask at any time, only the admin gives it. */
 export type CertStanding = { cases: { done: number; needed: number } | null; attendance: { percent: number; needed: number } | null; ready: boolean };
 /** `certificate`: the student may ask (always true now; older servers: only once it was given). `given`: it has been given already. */
-export type MyCourseRequests = { v: 1; ready: boolean; certificate: boolean; given?: boolean; standing?: CertStanding | null; items: CourseRequest[] };
+export type MyCourseRequests = { v: 1; ready: boolean; certificate: boolean; given?: boolean; standing?: CertStanding | null; /** My own number from my details, so it is not typed again. */ phone?: string | null; items: CourseRequest[] };
 /** POST /me/requests. `clientId`: the same one on a second try, so a form is never stored twice. */
 export type CourseRequestBody =
   | { kind: "letter"; purpose: string; addressedTo: string; neededBy?: string | null; about: string; clientId: string }

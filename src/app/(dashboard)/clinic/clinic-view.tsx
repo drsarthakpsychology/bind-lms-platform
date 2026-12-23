@@ -34,7 +34,7 @@ export function ClinicView({ clinic, today, days, error }: { clinic: HomeBlocksP
           {day || c.opd || c.nextClass || scanNow || c.form ? (
             <TileGrid label="Next" className="lg:grid-cols-2!">
               {c.scan && scanNow ? <Tile tone="lime" size={2} art="scan" href="/attendance/scan" icon={<ScanLine />} label={c.scan.out ? "Scan out" : "Scan in"} title={c.scan.title} meta="Scan the code at the class" /> : null}
-              {c.form ? <Tile tone={scanNow || day?.moment === "send" || day?.moment === "back" ? "wash" : "lime"} size={2} art="work" href="/opd?view=availability" icon={<ClipboardCheck />} label="OPD form" title={c.form.title} meta={c.form.meta} /> : null}
+              {c.form ? <Tile tone={scanNow || day?.moment === "send" || day?.moment === "back" ? "wash" : "lime"} size={2} art="work" href="/opd?view=availability" icon={<ClipboardCheck />} label="My OPD answers" title={c.form.title} meta={c.form.meta} /> : null}
               {day ? <OpdDayCard d={day} href="/opd" /> : c.opd ? <DateTileBlock tone="blue" art="opd" href="/opd" icon={<Stethoscope />} label="Next OPD" size={size} t={c.opd} /> : null}
               {c.nextClass ? <DateTileBlock tone="wash" art="class" href="/schedule" icon={<CalendarDays />} label="Next class" size={size} t={{ kind: "day", ...c.nextClass, line: c.nextClass.title }} /> : null}
             </TileGrid>

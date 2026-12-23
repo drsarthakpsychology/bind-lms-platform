@@ -3,8 +3,11 @@ import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
-import { BackBar, Button, Card, EmptyState, OwnHeader, RowsSkeleton, Screen, T } from "@/ds";
-import { HELD_FIELDS, heldBody, TRAVEL_FIELDS, travelAnswers, travelBody, travelErrors, type MyTravel, type TravelItem } from "@/forms/travel";
+import { BackBar, Button, Card, EmptyState, OwnHeader, RowsSkeleton, Screen, T, toast } from "@/ds";
+import { messageOf } from "@/api/errors";
+import { haptic } from "@/lib/haptics";
+import { travelWords } from "../opd-day";
+import { HELD_FIELDS, heldBody, sameAsLast, TRAVEL_FIELDS, travelAnswers, travelBody, travelErrors, type MyTravel, type TravelItem } from "@/forms/travel";
 import { KitForm, sayAnswer, type SendResult } from "@/forms/kit-form";
 import { space } from "@/theme";
 import { ClinicLoaded } from "../loaded";
@@ -64,7 +67,7 @@ export function TravelScreen() {
                   {open.kind === "travel" ? (
                     <KitForm
                       fields={TRAVEL_FIELDS}
-                      initial={travelAnswers(item(open.date))}
+                      initial={travelAnswers(item(open.date), d.partners?.[open.date])}
                       draftKey={`travel:${open.date}`}
                       onSend={async (a) => {
                         const errors = travelErrors(open.date, a);
@@ -93,9 +96,30 @@ export function TravelScreen() {
                             {x.title}
                           </T>
                         </View>
+                        {travelWords(d.partners?.[x.date] ?? []) ? <T v="bodyStrong">{travelWords(d.partners?.[x.date] ?? [])}</T> : null}
                         {i?.held ? <T v="bodyStrong">{`Held up: ${i.held.reason}. Reaching at ${sayAnswer({ type: "time" }, i.held.newTime)}.`}</T> : null}
                         {i?.filled ? <T>{travelLine(i)}</T> : null}
                         {today ? <Button label={i?.held ? "Change my new time" : "Running late"} onPress={() => setOpen({ date: x.date, kind: "held" })} testID="travel-held" /> : null}
+                        {!i?.filled && d.last ? (
+                          <>
+                            <T v="small" tone="muted">{`Last time: ${travelLine(d.last)}`}</T>
+                            <Button
+                              kind="quiet"
+                              label="Same as last time"
+                              needsServer
+                              onPress={async () => {
+                                try {
+                                  qc.setQueryData(travelKey, await travelCalls.save(sameAsLast(d.last!, x.date, d.partners?.[x.date])));
+                                  haptic.success();
+                                  toast.show("Travel saved.");
+                                } catch (e) {
+                                  toast.show(messageOf(e));
+                                }
+                              }}
+                              testID={`travel-same-${x.date}`}
+                            />
+                          </>
+                        ) : null}
                         <Button kind="quiet" label={i?.filled ? "Change travel details" : "Add travel details"} onPress={() => setOpen({ date: x.date, kind: "travel" })} testID={`travel-add-${x.date}`} />
                       </View>
                     </Card>

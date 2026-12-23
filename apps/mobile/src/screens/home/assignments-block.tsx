@@ -17,7 +17,6 @@ import { Group, Pill } from "@/screens/learn/parts";
  * (src/lib/course/due.ts).
  */
 
-export const MAX_SHOWN = 5;
 const KEEP_MS = 14 * 86_400_000;
 export type DueItem = AssignmentRow & { group: "todo" | "sent" | "checked"; late: boolean };
 const ORDER = { todo: 0, sent: 1, checked: 2 } as const;
@@ -37,6 +36,14 @@ export function dueItems(rows: readonly AssignmentRow[], now: number): DueItem[]
   return out.sort((a, b) => ORDER[a.group] - ORDER[b.group] || (a.group === "checked" ? (b.checkedAt ?? "").localeCompare(a.checkedAt ?? "") : soon(a).localeCompare(soon(b))));
 }
 
+/** At most two still to do and the newest mark; the rest is a number that opens the Assignments page. */
+export function todayItems(items: readonly DueItem[]): { shown: DueItem[]; more: number } {
+  const todo = items.filter((i) => i.group === "todo");
+  // One that can still be sent comes before one that is closed.
+  const shown = [...[...todo.filter((i) => !i.closed), ...todo.filter((i) => i.closed)].slice(0, 2), ...items.filter((i) => i.group === "checked").slice(0, 1)];
+  return { shown, more: items.length - shown.length };
+}
+
 function tagOf(a: DueItem): { text: string; warm?: boolean } | null {
   const state = rowState(a);
   if (a.group === "todo") {
@@ -50,13 +57,13 @@ function tagOf(a: DueItem): { text: string; warm?: boolean } | null {
 }
 
 export function AssignmentsBlockBody({ rows, now }: { rows: readonly AssignmentRow[]; now: number }) {
-  const items = dueItems(rows, now);
-  if (!items.length) return null;
+  const { shown, more } = todayItems(dueItems(rows, now));
+  if (!shown.length) return null;
   return (
     <View testID="today-assignments">
       <Group>
         <Label>Assignments</Label>
-        {items.slice(0, MAX_SHOWN).map((a) => {
+        {shown.map((a) => {
           const tag = tagOf(a);
           const title = a.title === "Your task" ? a.lessonTitle : a.title;
           const when = a.group === "todo" ? (dueText(a.dueAt, now) ?? "No due date") : a.lessonTitle;
@@ -88,7 +95,7 @@ export function AssignmentsBlockBody({ rows, now }: { rows: readonly AssignmentR
             </Stone>
           );
         })}
-        <Button kind="quiet" full={false} label="All assignments" onPress={() => pushOnce("/assignments")} testID="today-assignments-all" />
+        <Button kind="quiet" full={false} label={more ? `${more} more` : "All assignments"} onPress={() => pushOnce("/assignments")} testID="today-assignments-all" />
       </Group>
     </View>
   );

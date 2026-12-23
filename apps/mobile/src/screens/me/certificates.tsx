@@ -13,6 +13,8 @@ import { api } from "@/auth";
 import { Button, Jyo, Label, ProgressLine, QuietEmpty, Row, Screen, Sheet, Stone, T } from "@/ds";
 import { toast } from "@/ds/toast";
 import { Confetti, Enter, presets, Press, staggerDelay, useNewWins } from "@/motion";
+import { useMyRequests } from "@/course-end/api";
+import { standingLines } from "@/course-end/words";
 import { STUDY_MODULES } from "@/nav/study";
 import { layout, space, useTheme } from "@/theme";
 import { badgeGlyph, canShare, isIconName, issued, shareText, verifyUrlOf } from "@/share/card-model";
@@ -21,6 +23,25 @@ import { Group, HubSkeleton, IconPatch, Load } from "./parts";
 
 // India's date; a date the phone cannot read shows nothing (never "Invalid Date").
 export { issued };
+
+/** Ask for my certificate, with what is done so far beside it. Never held back: the admin decides. */
+function AskForCertificate() {
+  const d = useMyRequests().data;
+  if (!d?.ready || !d.certificate) return null;
+  const open = d.items.some((r) => r.kind === "certificate" && (r.status === "waiting" || r.status === "preparing"));
+  return (
+    <Stone testID="cert-ask">
+      <View style={{ gap: space[3] }}>
+        {standingLines(d.standing).map((l) => (
+          <T key={l.label} v="small" num>
+            {`${l.label}: ${l.value}`}
+          </T>
+        ))}
+        <Button kind={open ? "quiet" : "primary"} label={open ? "You have asked. See where it stands" : "Ask for my certificate"} onPress={() => pushOnce(open ? "/requests" : "/requests?ask=certificate")} testID="cert-ask-go" />
+      </View>
+    </Stone>
+  );
+}
 
 export async function downloadCertificate(id: string): Promise<void> {
   try {
@@ -159,6 +180,7 @@ export function CertificatesScreen() {
             const badgesToEarn = stillToEarn(a, "badge");
             return (
               <View style={{ gap: space[5] }}>
+                {badgesOnly ? null : <AskForCertificate />}
                 {badgesOnly ? null : certs.length ? (
                   <View style={{ gap: space[3] }}>
                     <Label>Earned</Label>

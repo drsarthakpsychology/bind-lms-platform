@@ -185,7 +185,7 @@ export function MeScreen() {
       <Enter i={3}>
         <Group title="My course">
           <Row testID="me-record" title="My record" meta="OPD cases, attendance, tests and skills on one page" icon={<FileCheck size={20} color={c.ink} />} onPress={() => pushOnce("/record")} />
-          <Row testID="me-requests" title="My requests" meta="A letter, a printed certificate, or your data" icon={<FileText size={20} color={c.ink} />} onPress={() => pushOnce("/requests")} />
+          <Row testID="me-requests" title="Letters and certificates" meta="Ask for a letter, your certificate or your data" icon={<FileText size={20} color={c.ink} />} onPress={() => pushOnce("/requests")} />
         </Group>
       </Enter>
       <Enter i={4}>

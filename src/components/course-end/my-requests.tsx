@@ -28,9 +28,9 @@ const TONE = { waiting: "ink", preparing: "ink", ready: "good", declined: "alert
 const formId = () => `cr-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 const isOpen = (r: CourseRequest) => r.status === "waiting" || r.status === "preparing";
 
-export function MyRequests({ data, send, cancel, draftFor = null }: { data: MyCourseRequests; send: Send; cancel: Cancel; /** Whose unsent answers wait in this browser. */ draftFor?: string | null }) {
+export function MyRequests({ data, send, cancel, draftFor = null, ask = null }: { /** Open straight on this form (from the Certificates page). */ ask?: CourseRequestKind | null;  data: MyCourseRequests; send: Send; cancel: Cancel; /** Whose unsent answers wait in this browser. */ draftFor?: string | null }) {
   const router = useRouter();
-  const [asking, setAsking] = React.useState<CourseRequestKind | null>(null);
+  const [asking, setAsking] = React.useState<CourseRequestKind | null>(() => (ask && !data.items.some((r) => r.kind === ask && isOpen(r)) ? ask : null));
   const [sent, setSent] = React.useState(false);
   const has = (k: CourseRequestKind) => data.items.some((r) => r.kind === k && isOpen(r));
 
@@ -68,6 +68,7 @@ export function MyRequests({ data, send, cancel, draftFor = null }: { data: MyCo
             key={asking}
             kind={asking}
             standing={data.standing}
+            phone={data.phone ?? null}
             send={send}
             draftKey={draftFor ? `request:${draftFor}:${asking}` : null}
             onClose={() => setAsking(null)}
@@ -155,7 +156,7 @@ function Mine({ r, cancel, onChange }: { r: CourseRequest; cancel: Cancel; onCha
   );
 }
 
-function AskForm({ kind, standing, send, draftKey, onClose, onSent }: { kind: CourseRequestKind; standing?: MyCourseRequests["standing"]; send: Send; draftKey: string | null; onClose: () => void; onSent: () => void }) {
+function AskForm({ kind, standing, phone, send, draftKey, onClose, onSent }: { kind: CourseRequestKind; standing?: MyCourseRequests["standing"]; phone: string | null; send: Send; draftKey: string | null; onClose: () => void; onSent: () => void }) {
   // The same id on a second try, so a form that did arrive is not stored twice.
   const [clientId] = React.useState(formId);
   const [today] = React.useState(() => istDay(new Date()));
@@ -164,6 +165,7 @@ function AskForm({ kind, standing, send, draftKey, onClose, onSent }: { kind: Co
       {kind === "certificate" ? <Standing standing={standing} /> : null}
       <KitForm
         fields={REQUEST_FIELDS[kind]}
+        initial={kind === "certificate" && phone ? { phone } : undefined}
         how={{ ...requestHow(today), address: { ...requestHow(today).address, area: { autoComplete: "street-address" } } }}
         draftKey={kind === "data" ? null : draftKey}
         sendLabel="Send request"

@@ -34,7 +34,7 @@ export function startDraft(a: W.ClinicOpdAvailability): AwayDraft {
 }
 
 export const OPD_FORM = {
-  title: "Your OPD form",
+  title: "My OPD answers",
   timeQ: "Morning, evening or either?",
   datesQ: "Dates you cannot come",
   datesHelp: "Tap a day, or pick Several days in a row for a week or more. Use the arrows for the next month.",

@@ -114,9 +114,10 @@ export async function myRequests(db: Db, me: { id: string; email: string | null 
   const r = await db.from("course_requests").select("*").eq("user_id", me.id).order("created_at", { ascending: false }).limit(100);
   if (tableMissing(r.error)) return { v: 1, ready: false, certificate: false, items: [] };
   check(r);
-  const [given, standing] = await Promise.all([printable(db, me), standingOf(db, me.id, now)]);
+  const [given, standing, own] = await Promise.all([printable(db, me), standingOf(db, me.id, now), db.from("profiles").select("phone").eq("id", me.id).maybeSingle()]);
+  const phone = (own.data as { phone?: string | null } | null)?.phone ?? null;
   // A certificate can be asked for at any time; the admin decides.
-  return { v: 1, ready: true, certificate: true, given: Boolean(given), standing, items: (r.data as Row[]).filter((x) => x.status !== "withdrawn").map((x) => toRequest(x, now)) };
+  return { v: 1, ready: true, certificate: true, given: Boolean(given), standing, ...(phone ? { phone } : {}), items: (r.data as Row[]).filter((x) => x.status !== "withdrawn").map((x) => toRequest(x, now)) };
 }
 
 const MAX_OPEN_LETTERS = 5;
@@ -279,7 +280,7 @@ export function noticeFor(r: Pick<Row, "kind" | "delivery">, to: { status: Row["
   if (to.step === "posted") return { title: `${what}: posted`, text: "It is on its way to the address you gave.", email: false };
   if (to.step === "collected") return { title: `${what}: collected`, text: "Thank you for coming to collect it.", email: false };
   if (r.kind === "letter") return { title: `${what}: ready`, text: "Your signed letter is ready. Collect it from us.", email: true };
-  if (r.kind === "data") return { title: `${what}: ready`, text: `Download it from My requests in the next ${DATA_OPEN_DAYS} days.`, email: true };
+  if (r.kind === "data") return { title: `${what}: ready`, text: `Download it from Letters and certificates in the next ${DATA_OPEN_DAYS} days.`, email: true };
   return { title: `${what}: ready`, text: r.delivery === "post" ? "It is printed. We will post it next." : "It is printed. Come and collect it.", email: true };
 }
 
@@ -329,7 +330,7 @@ export async function decideRequest(db: Db, body: CourseRequestDecideBody, admin
       const sent = await sendNotifications({
         userIds: [row.user_id],
         title: tell.title,
-        html: `<p>${escHtml(tell.text)}</p><p><a href="${appUrl()}/me/requests">My requests</a></p>`,
+        html: `<p>${escHtml(tell.text)}</p><p><a href="${appUrl()}/me/requests">Letters and certificates</a></p>`,
         sentBy: admin.id,
         alsoEmail: tell.email,
         batchId: batchIdFor(`course-request:${row.id}:${to.status}:${to.step ?? ""}:${at}`),

@@ -32,3 +32,11 @@ export function dueItems(rows: readonly AssignmentRow[], now: number): DueItem[]
   const soon = (r: DueItem) => r.dueAt ?? "9999";
   return out.sort((a, b) => ORDER[a.group] - ORDER[b.group] || (a.group === "checked" ? (b.checkedAt ?? "").localeCompare(a.checkedAt ?? "") : soon(a).localeCompare(soon(b))));
 }
+
+/** What Today shows of them: at most two still to do and the newest mark. The rest, and what is only waiting to be checked, is a number that opens the Assignments page. */
+export function todayItems<T extends Pick<DueItem, "group" | "closed">>(items: readonly T[]): { shown: T[]; more: number } {
+  const todo = items.filter((i) => i.group === "todo");
+  // One that can still be sent comes before one that is closed.
+  const shown = [...[...todo.filter((i) => !i.closed), ...todo.filter((i) => i.closed)].slice(0, 2), ...items.filter((i) => i.group === "checked").slice(0, 1)];
+  return { shown, more: items.length - shown.length };
+}

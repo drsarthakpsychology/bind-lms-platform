@@ -6,6 +6,7 @@ import { stripMarkup } from "@/lib/sanitize";
 import { HELD_REASONS, matchPartners, MAX_GUESTS, TRAVEL_NOTE, type AdminTravel, type HeldUpBody, type MyTravel, type TravelBody, type TravelDay, type TravelItem } from "@/lib/forms/travel";
 import { adminCohort, cohortStudents, must, studentCohort, type Db } from "./data";
 import { readPairs, travelsWith } from "./engine/pairs";
+import { partnersByDay } from "./travel-partners";
 import { addDays, DATE_RE, hhmm, isDate, localDate } from "./time";
 import { batchOfKind } from "./timetable";
 import type { SessionRow } from "./types";
@@ -64,7 +65,16 @@ export async function getMyTravel(db: Db, userId: string, cohort: string | null,
   if (!c) return { ready: true, today, days: [], items: [] };
   const rows = soft(await db.from("clinic_travel").select("*").eq("cohort_id", c.cohortId).eq("user_id", userId).gte("day", today).order("day"));
   if (!rows) return { ready: false, today, days: [], items: [] };
-  return { ready: true, today, days: await myDays(db, userId, c.cohortId, today), items: rows.map(toItem) };
+  // Neither of these two ever fails the page: they only save typing.
+  const [days, last, together] = await Promise.all([
+    myDays(db, userId, c.cohortId, today),
+    db.from("clinic_travel").select("*").eq("cohort_id", c.cohortId).eq("user_id", userId).eq("filled", true).order("updated_at", { ascending: false }).limit(1).then((r: Res<Row[]>) => r.data?.[0] ?? null, () => null),
+    partnersByDay(db, c.cohortId, userId, today).catch(() => new Map<string, string[]>()),
+  ]);
+  const own = new Set(days.filter((d) => d.title.split(", ").includes("OPD")).map((d) => d.date));
+  const partners: Record<string, string[]> = {};
+  for (const [key, names] of together) if (own.has(key.slice(0, 10))) partners[key.slice(0, 10)] = names;
+  return { ready: true, today, days, items: rows.map(toItem), last: last ? toItem(last) : null, partners };
 }
 
 async function save(db: Db, userId: string, date: string, now: number, part: Partial<Row>): Promise<MyTravel> {

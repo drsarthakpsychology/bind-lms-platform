@@ -22,7 +22,7 @@ export type LeaveView = "leave" | "online" | "requests";
 
 const VIEWS: { id: "leave" | "requests"; label: string }[] = [
   { id: "leave", label: "Ask" },
-  { id: "requests", label: "My requests" },
+  { id: "requests", label: "What I asked for" },
 ];
 
 const UNREACHABLE = "Could not reach the server.";
