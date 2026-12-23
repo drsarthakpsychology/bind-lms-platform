@@ -111,7 +111,7 @@ Lamotrigine is cleared mainly by glucuronidation (UGT1A4). Valproate inhibits th
  "route": "oral",
  "notes": {
   "liver": "Cleared by glucuronidation. Valproate blocks this step, so lamotrigine levels double; carbamazepine, phenytoin and oestrogen speed it up, so levels halve.",
-  "blood": "Levels climb through pregnancy as clearance rises, then jump back within days of delivery if the dose is not cut.",
+  "blood": "Levels fall through pregnancy as clearance rises, then climb back within days of delivery if a raised dose is not cut.",
   "target": "Blocks sodium channels in their active state and dampens glutamate release. Better at preventing bipolar depression than mania."
  },
  "caption": "Stop at the liver. Almost every lamotrigine dosing rule, including the slow start to avoid rash and the halved dose with valproate, comes from this one step."
