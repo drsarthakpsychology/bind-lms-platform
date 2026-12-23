@@ -5,6 +5,7 @@
  * drawing. Label boxes are measured with the Kalam font's own widths
  * (src/components/sketch/check.ts); the screenshot check measures the same in a browser.
  */
+import { isReceptor } from "@/lib/models/receptors";
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { MEDS } from "@/lib/meds";
@@ -16,7 +17,7 @@ import { labelProblems } from "@/components/sketch/check";
 vi.mock("@/lib/tips/store", () => ({ useTip: () => ({ seen: true, dismiss: () => {} }), dismissTip: () => {} }));
 
 describe("medicine pictures", () => {
-  it("every medicine shows its receptor (when it has one), its journey and each of its own pictures, all hand-drawn", () => {
+  it("every medicine shows its receptor (when it has one), its journey and each of its own pictures, drawn by hand or in 3D", () => {
     for (const med of MEDS) {
       const mech = mechanismOf(med.id);
       const visuals = medVisuals(med.id);
@@ -27,7 +28,11 @@ describe("medicine pictures", () => {
       expect(all.length - figures.length, `${med.id} study figure`).toBe(mech && mechanismFigure(med.id) ? 1 : 0);
       const receptor = mech && mech.receptor.name !== "a receptor" ? 1 : 0;
       expect(figures.length, med.id).toBe(receptor + (mech ? 1 : 0) + visuals.length);
-      for (const f of figures) expect(f.querySelector("svg[data-sketch]"), `${med.id}: ${f.querySelector("figcaption")?.textContent}`).toBeTruthy();
+      for (const f of figures) {
+        // a pump, enzyme or gland is not a receptor: its note stands alone, with no wrong picture
+        const words = !!mech && !isReceptor(mech.receptor.name) && f.textContent!.includes(mech.receptor.name);
+        expect(words || !!f.querySelector("svg[data-sketch], [data-model]"), `${med.id}: ${f.querySelector("figcaption")?.textContent}`).toBe(true);
+      }
       unmount();
     }
   });

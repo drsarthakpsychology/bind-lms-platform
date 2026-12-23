@@ -4,7 +4,7 @@ import { Fact, Figure } from "@/components/sketch/ink";
 import { ReceptorExplorer } from "@/components/study/receptor-widget";
 
 export type { LigandId } from "@/lib/models/receptors";
-import type { LigandId } from "@/lib/models/receptors";
+import { isReceptor, type LigandId } from "@/lib/models/receptors";
 
 const PICK: Record<string, LigandId> = { "Full agonist": "full", "Partial agonist": "partial", Antagonist: "antagonist", "Inverse agonist": "inverse" };
 
@@ -19,7 +19,8 @@ export function ReceptorSketch({ medName, messenger, receptor, pick, note }: { m
   const id = PICK[pick] ?? "antagonist";
   return (
     <Figure title={title}>
-      <ReceptorExplorer receptor={receptor} own={messenger || !medName ? undefined : { id, name: medName.toLowerCase() }} />
+      {/* pumps, enzymes and glands are not receptors: words only, no wrong picture */}
+      {isReceptor(receptor) ? <ReceptorExplorer receptor={receptor} own={messenger || !medName ? undefined : { id, name: medName.toLowerCase() }} /> : null}
       {note ? <Fact>{note}</Fact> : null}
     </Figure>
   );

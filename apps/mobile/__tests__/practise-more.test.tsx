@@ -266,7 +266,7 @@ describe("Medicine page", () => {
     params.mockReturnValue({ id: "aripiprazole" });
     await render(<MedicineScreen />);
     await waitFor(() => expect(screen.getByTestId("w-pathways")).toBeTruthy(), { timeout: 4000 });
-    expect(screen.getByText("D2 partly switched on")).toBeTruthy();
+    expect(screen.getByText("Partial agonist (aripiprazole)")).toBeTruthy();
     expect(screen.getByText(/the partial agonist takes its place/)).toBeTruthy();
     expect(screen.getByText("Aripiprazole at D2: partial agonist")).toBeTruthy();
   });

@@ -4,6 +4,7 @@ import { Platform, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 
 import { Button } from "@/ds/button";
+import { haptic } from "@/lib/haptics";
 import { useMotionActive, useMotionTier } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { useLive } from "./live";
@@ -14,7 +15,8 @@ import { webView, type WebViewHandle } from "./webview";
  * A 3D model in the app: the website's own models, drawn by a small page that
  * ships inside the app and never touches the network. The drawing (`flat`)
  * shows until the model is ready, and stays when the phone cannot draw 3D,
- * when the student asked for less motion, or while another model is live.
+ * or while another model is live. With less motion asked for, the model never
+ * moves by itself: only the student's own finger turns it.
  */
 type States = { brain: BrainLook; neuron: NeuronState; synapse: SynapseState; receptor: ReceptorState };
 
@@ -29,8 +31,8 @@ export function Model3D<K extends keyof States>({ kind, state, flat, label, heig
   const Web = React.useMemo(() => (Platform.OS === "web" || broken ? null : webView()), []);
   const [failed, setFailed] = React.useState(false);
   const [asked, setAsked] = React.useState(false);
-  const can = !!Web && !reduce && !failed;
-  const box = React.useRef<View>(null);
+  const can = !!Web && !failed;
+  const box = React.useRef<React.ComponentRef<typeof View>>(null);
   // a phone with little memory shows the drawing first and opens 3D only when asked
   const live = useLive(box, can && !low, can && asked);
   const [ready, setReady] = React.useState(false);
@@ -59,7 +61,7 @@ export function Model3D<K extends keyof States>({ kind, state, flat, label, heig
   const run = (js: string) => web.current?.injectJavaScript(`${js};true;`);
   const begin = () => {
     const colors = { fg: c.ink, bg: c.card, card: c.card, brand: "#1d44d8", primary: c.sk.lime, danger: "#c4271b" };
-    run(`window.__vibha&&window.__vibha.start(${JSON.stringify(kind)},${json},${JSON.stringify(colors)},${low},${page?.brain ? JSON.stringify(page.brain) : "undefined"})`);
+    run(`window.__vibha&&window.__vibha.start(${JSON.stringify(kind)},${json},${JSON.stringify(colors)},${low},${!!reduce},${page?.brain ? JSON.stringify(page.brain) : "undefined"})`);
   };
   React.useEffect(() => {
     if (ready) web.current?.injectJavaScript(`window.__vibha.show(${json});true;`);
@@ -88,7 +90,10 @@ export function Model3D<K extends keyof States>({ kind, state, flat, label, heig
     if (m.t === "ready") setReady(true);
     else if (m.t === "fail") setFailed(true);
     else if (m.t === "turn") setTurned(true);
-    else if (m.t === "pick" && m.id) onPick?.(m.id);
+    else if (m.t === "pick" && m.id && onPick) {
+      haptic.select();
+      onPick(m.id);
+    }
   };
 
   if (!can) return <>{flat}</>;

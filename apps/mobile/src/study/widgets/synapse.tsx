@@ -6,20 +6,14 @@ import { Button } from "@/ds/button";
 import { Chips } from "@/ds/parts";
 import { T } from "@/ds/text";
 import { Model3D } from "@/models3d/model";
+import { Still } from "@/models3d/still";
 import type { SynapseDrug, SynapseState } from "@/models3d/shared/states";
 import { SYNAPSE_STEPS, WEEKS, WEEKS_DRUG, hasMao, messageOf, synapseDrugs, weeksGap, weeksText } from "@/models3d/shared/synapse-drugs";
 import { space } from "@/theme";
-import { SceneArt, StepPicker, StepText } from "./engine";
+import { StepPicker, StepText } from "./engine";
 import { WidgetFrame } from "./frame";
-import { releaseDef } from "./scenes";
 
 /** The synapse, the same steps, medicines and words as the website (src/components/study/synapse-widget.tsx). */
-
-function Flat({ tx, step }: { tx: string; step: number }) {
-  const def = releaseDef(tx);
-  const s = def.steps[Math.min(step, def.steps.length - 1)] ?? null;
-  return <SceneArt name="release" def={def} step={s} label="A synapse: nerve ending, gap and next cell" />;
-}
 
 function Release({ tx, title, caption, testID }: { tx: string; title?: string; caption?: string; testID: string }) {
   const drugs = synapseDrugs(tx);
@@ -37,7 +31,7 @@ function Release({ tx, title, caption, testID }: { tx: string; title?: string; c
   const m = messageOf(cur.id, drug);
   return (
     <WidgetFrame label="At the synapse" title={title ?? `How ${tx} crosses a synapse`} caption={caption} testID={testID}>
-      <Model3D kind="synapse" state={state} label={`A synapse cut open. ${cur.name}. ${cur.text(tx)}`} flat={<Flat tx={tx} step={step} />} />
+      <Model3D kind="synapse" state={state} label={`A synapse cut open. ${cur.name}. ${cur.text(tx)}`} flat={<Still name={cur.id === "rest" ? "synapse-signal" : `synapse-${cur.id}`} label={cur.name} />} />
       {waiting ? (
         <View style={{ gap: space[2] }}>
           <T v="bodyStrong">{`With ${dr.name.replace(/, such as.*| \(.*\)/, "")}, what happens to the message?`}</T>
@@ -74,7 +68,7 @@ export function SynapseWidget({ d }: { d: SynapseData }) {
   const text = weeksText(m, on, time);
   return (
     <WidgetFrame label="Synapse" title={m ? `What ${m.name} changes at the synapse` : "Inside the synapse"} caption={d.caption} testID="w-synapse">
-      <Model3D kind="synapse" state={state} label={`A synapse cut open. ${text}`} flat={<Flat tx="serotonin" step={on ? 3 : 2} />} />
+      <Model3D kind="synapse" state={state} label={`A synapse cut open. ${text}`} flat={<Still name={on ? "synapse-release" : "synapse-bind"} label={text} />} />
       {m ? <Button kind={on ? "quiet" : "primary"} label={on ? "Take it away" : `Add ${m.name}`} onPress={() => (setOn((x) => !x), setTime(0))} testID="synapse-fire" /> : null}
       {on ? <Chips label="Time on the medicine" options={WEEKS.map((name, k) => ({ id: String(k), name }))} value={String(time)} onChange={(v) => setTime(Number(v))} /> : null}
       <StepText text={text} k={`${on}-${time}`} />

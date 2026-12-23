@@ -7,31 +7,14 @@ import { Slider } from "@/ds/slider";
 import { T } from "@/ds/text";
 import { haptic } from "@/lib/haptics";
 import { Model3D } from "@/models3d/model";
-import { C, E, L, Label, P, R, SketchSheet } from "@/sketch/ink";
+import { Still } from "@/models3d/still";
+import { C, L, Label, P, SketchSheet } from "@/sketch/ink";
 import { space } from "@/theme";
 import { StepText } from "./engine";
 import { WidgetFrame } from "./frame";
 
 /** Spikes during one held push, for a push from 0 to 100. Nothing below 50. Same rule as the website. */
 const spikesFor = (push: number) => (push < 50 ? 0 : Math.round(1 + ((push - 50) / 50) * 7));
-
-/** The flat neuron, shown where 3D cannot run. */
-export function NeuronArt({ myelin }: { myelin: boolean }) {
-  return (
-      <SketchSheet name={`neuron-${myelin}`} w={380} h={150} label="A neuron: dendrites, cell body, axon and endings">
-        <P k="n-dend" d="M60 74 L30 48 M30 48 L14 52 M30 48 L26 30 M56 104 L24 118 M24 118 L12 112 M24 118 L22 134 M52 66 L48 38" sw={1.8} single />
-        <E k="n-soma" cx={70} cy={88} w={52} h={46} sw={2.2} fill={C.wash} fillStyle="solid" />
-        <E k="n-nuc" cx={68} cy={88} w={16} h={14} sw={1.4} fill={C.blue} gap={3} />
-        <L k="n-axon" x1={94} y1={88} x2={318} y2={88} sw={2.4} />
-        {myelin ? [116, 160, 204, 248, 292].map((x) => <R key={x} k={`n-my${x}`} x={x} y={79} w={30} h={18} sw={1.6} fill={C.paper} fillStyle="solid" />) : null}
-        <P k="n-term" d="M318 88 L344 68 M318 88 L350 88 M318 88 L344 110" sw={1.8} single />
-        {[66, 88, 112].map((y) => <E key={y} k={`n-bout${y}`} cx={y === 88 ? 354 : 348} cy={y} w={11} h={11} sw={1.4} fill={C.lime} fillStyle="solid" />)}
-        <Label x={10} y={20} size={14} bold={false}>
-          {myelin ? "myelin: the signal jumps from gap to gap" : "no myelin: the signal creeps along"}
-        </Label>
-      </SketchSheet>
-  );
-}
 
 /** The voltage during the push: the same spike each time, closer together when the push is stronger. */
 function Trace({ push, spikes }: { push: number; spikes: number }) {
@@ -65,7 +48,7 @@ export function FiringNeuron({ myelin }: { myelin: boolean }) {
   const [shot, setShot] = React.useState(0);
   return (
     <View style={{ gap: space[3] }}>
-      <Model3D kind="neuron" height={220} state={{ myelin, shot }} label="A neuron: dendrites, cell body, axon and endings" flat={<NeuronArt myelin={myelin} />} />
+      <Model3D kind="neuron" height={220} state={{ myelin, shot }} label="A neuron: dendrites, cell body, axon and endings" flat={<Still name={myelin ? "neuron-myelin" : "neuron-bare"} label="A neuron" />} />
       <Button kind="quiet" label={shot ? "Fire again" : "Fire the neuron"} onPress={() => (haptic.select(), setShot((s) => s + 1))} testID="ap-fire" />
     </View>
   );
@@ -88,7 +71,7 @@ export function NeuronWidget({ d }: { d: NeuronData }) {
       : "**No spike.** The push stayed under the firing line, so nothing travels and nothing is released.";
   return (
     <WidgetFrame label="How a neuron fires" title={d.title} caption={d.caption} testID="w-neuron">
-      <Model3D kind="neuron" height={220} state={{ myelin, shot: held?.shot ?? 0, weak: !n, count: Math.max(1, n), gap: 3200 / Math.max(1, n) }} label={`A neuron ${myelin ? "with" : "without"} myelin`} flat={<NeuronArt myelin={myelin} />} />
+      <Model3D kind="neuron" height={220} state={{ myelin, shot: held?.shot ?? 0, weak: !n, count: Math.max(1, n), gap: 3200 / Math.max(1, n) }} label={`A neuron ${myelin ? "with" : "without"} myelin`} flat={<Still name={myelin ? "neuron-myelin" : "neuron-bare"} label="A neuron" />} />
       <View style={{ gap: space[1] }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
           <T v="small">How strong is the push?</T>

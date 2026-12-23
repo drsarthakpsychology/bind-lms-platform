@@ -8,6 +8,7 @@ import { Slider } from "@/ds/slider";
 import { T } from "@/ds/text";
 import { haptic } from "@/lib/haptics";
 import { Model3D } from "@/models3d/model";
+import { Still } from "@/models3d/still";
 import type { RegionId } from "@/models3d/shared/brain-info";
 import { DOPAMINE_3D } from "@/models3d/shared/brain-paths";
 import { DA_PATHS, DOPAMINE_DRUGS, pathsLook, pathwaySay, type DopamineDrug, type PathId } from "@/models3d/shared/dopamine";
@@ -16,7 +17,7 @@ import { CURRENT_3D, HEAD_3D, PADS_3D, SPOTS, SPOT_IDS, type Placement, type Spo
 import { space } from "@/theme";
 import { StepText } from "./engine";
 import { WidgetFrame } from "./frame";
-import { PLANES, PathwaysArt, SlicerArt, TREAT } from "./scenes";
+import { PLANES, SlicerArt, TREAT } from "./scenes";
 
 /** The dopamine paths and the slicer on the shared 3D brain, with the website's words. */
 
@@ -30,7 +31,7 @@ export function PathwaysWidget({ d }: { d: PathwaysData }) {
   const names = DA_PATHS.map((p) => ({ id: p.id as PathId, name: p.name }));
   return (
     <WidgetFrame label="Dopamine pathways" title={d.title ?? "The four dopamine pathways"} caption={d.caption} testID="w-pathways">
-      <Model3D kind="brain" state={pathsLook(pick, drug, DOPAMINE_3D)} onPick={(id) => DA_PATHS.some((p) => p.id === id) && setPick(id as PathId)} label={`A see-through brain, front to the left, with the four dopamine paths; ${sel.name} picked`} flat={<PathwaysArt pick={pick} block={drug === "stimulant" || drug === "muscarinic" ? "none" : drug} name={sel.name} />} />
+      <Model3D kind="brain" state={pathsLook(pick, drug, DOPAMINE_3D)} onPick={(id) => DA_PATHS.some((p) => p.id === id) && setPick(id as PathId)} label={`A see-through brain, front to the left, with the four dopamine paths; ${sel.name} picked`} flat={<Still name={`path-${pick}`} label={`${sel.name} path`} />} />
       <Chips label="Pathway" options={names} value={pick} onChange={setPick} />
       <StepText text={`**${sel.name}:** ${sel.role}.${drug === "none" ? "" : ` ${pathwaySay(pick, drug)}`}`} k={`${pick}-${drug}`} />
       {ask ? (

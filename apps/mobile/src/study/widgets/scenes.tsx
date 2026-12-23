@@ -42,7 +42,6 @@ import { Arrow, C, Cv, E, L, Label, P, R, SketchSheet, plain } from "@/sketch/in
 import { Seen, TraceInk } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { JourneyArt } from "@/sketch/journey-art";
-import { ReceptorArt, SIGNAL, type LigandId } from "@/sketch/receptor-art";
 import { ChoiceScene, StepPicker, StepScene, StepText, type SceneDef, type Variant } from "./engine";
 import { WidgetFrame } from "./frame";
 import { FiringNeuron } from "./neuron";
@@ -158,33 +157,7 @@ export function JourneyWidget({ d }: { d: JourneyData }) {
 
 /* --------------------------------------------------------------- pathways */
 
-const DA_LINES = [
-  { id: "mesolimbic", from: [196, 132], to: [150, 104] },
-  { id: "mesocortical", from: [196, 132], to: [76, 62] },
-  { id: "nigrostriatal", from: [206, 128], to: [160, 78] },
-  { id: "tuberoinfundibular", from: [168, 124], to: [166, 152] },
-] as const;
 
-/** The flat paths, shown where 3D cannot run. */
-export function PathwaysArt({ pick, block, name }: { pick: string; block: string; name: string }) {
-  return (
-      <SketchSheet name="pathways" w={320} h={200} label={`Brain cut down the middle, front to the left, with the four dopamine pathways; ${name} picked`}>
-        <P k="pw-brain" d="M40 110 C30 50 110 14 190 22 C262 28 300 74 290 118 C282 150 250 160 220 150 C206 172 200 186 196 196 M220 150 C150 166 70 160 40 110 Z" fill={C.wash} fillStyle="solid" sw={2} />
-        {DA_LINES.map((p) => {
-          const on = p.id === pick;
-          const weak = block !== "none" && block !== "partial" && !(block === "d2-2a" && p.id !== "mesolimbic");
-          return <Arrow key={p.id} k={`pw-${p.id}-${block === "partial" ? "p" : "n"}`} from={p.from as unknown as [number, number]} to={p.to as unknown as [number, number]} bend={0.15} stroke={on ? C.blue : C.soft} sw={on ? 3 : 1.8} dash={weak ? "5 5" : block === "partial" ? "9 4" : undefined} />;
-        })}
-        <E k="pw-vta" cx={198} cy={134} w={14} h={12} fill={C.lime} fillStyle="solid" sw={1.4} />
-        <Label x={210} y={170} size={12} bold={false} color={C.soft}>
-          midbrain
-        </Label>
-        <Label x={40} y={40} size={12} bold={false} color={C.soft}>
-          front
-        </Label>
-      </SketchSheet>
-  );
-}
 
 /* --------------------------------------------------------------- receptor */
 
@@ -433,25 +406,6 @@ export function ConservationWidget({ d }: { d: ConservationData }) {
 
 /* ---------------------------------------------------------------- release */
 
-const RELEASE_STEPS = (tx: string) =>
-  steps([
-    { id: "signal", name: "Signal arrives", on: ["terminal"], flow: [], text: "An action potential reaches the end of the axon (the terminal)." },
-    { id: "calcium", name: "Calcium enters", on: ["terminal", "vesicle"], flow: [], text: "The voltage change opens calcium channels. Calcium rushes in and tells the vesicles, little bags of messenger, to move to the membrane." },
-    { id: "release", name: "Release", on: ["vesicle", "cleft"], flow: [["vesicle", "cleft"]], text: `The vesicles fuse with the membrane and empty ${tx} into the gap (the synaptic cleft).` },
-    { id: "bind", name: "Binding", on: ["cleft", "receptor"], flow: [["cleft", "receptor"]], text: `${tx} drifts across the gap in under a millisecond and binds to receptors on the next cell, opening channels or starting signals inside it.` },
-    { id: "clear", name: "Clearing up", on: ["cleft", "pump"], flow: [["cleft", "pump"]], text: "The messenger is pumped back into the first cell (reuptake) or broken down by enzymes, so the signal is short and crisp. Most psychiatric medicines act on one of these steps." },
-  ]);
-
-/** The flat synapse, shown where 3D cannot run. */
-export function releaseDef(tx: string): SceneDef {
-  return {
-    w: 320,
-    h: 230,
-    nodes: [n("terminal", "Axon terminal", 160, 30, { w: 140 }), n("vesicle", "Vesicles", 90, 92), n("pump", "Reuptake pump", 240, 92), n("cleft", "Synaptic cleft", 160, 150, { round: true, w: 130 }), n("receptor", "Receptors", 160, 210, { w: 140 })],
-    links: [["terminal", "vesicle"], ["vesicle", "cleft"], ["cleft", "receptor"], ["cleft", "pump"]],
-    steps: RELEASE_STEPS(tx),
-  };
-}
 
 
 

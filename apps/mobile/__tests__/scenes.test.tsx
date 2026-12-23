@@ -4,7 +4,7 @@ import * as React from "react";
 import type { WidgetBlock } from "@/api/contract";
 import { NATIVE_KINDS, WidgetView } from "@/study/widgets";
 import { EXPLORER } from "@/study/widgets/brain-explorer";
-import { brainFocus, REGIONS } from "@/study/widgets/brainmap";
+import { LESSON_PARTS, partsInPlay } from "@/models3d/shared/brain-parts";
 import { edgePoints } from "@/study/widgets/engine";
 import { render } from "./utils";
 
@@ -90,9 +90,8 @@ describe("the website's scene widgets, native", () => {
 
 describe("brain map, as on the website", () => {
   it("uses the website's region ids and its focus rule", () => {
-    expect(REGIONS).toHaveLength(17);
-    expect(brainFocus({ notes: { amygdala: "fear", hippocampus: "memory", nowhere: "x" } })).toEqual(["hippocampus", "amygdala"].sort((a, b) => REGIONS.findIndex((r) => r.id === a) - REGIONS.findIndex((r) => r.id === b)));
-    expect(brainFocus({ focus: ["prefrontal", "made-up"], notes: {} })).toEqual(["prefrontal"]);
+    expect(partsInPlay({ notes: { amygdala: "fear", hippocampus: "memory", nowhere: "x" } })).toEqual(["amygdala", "hippocampus"]);
+    expect(partsInPlay({ focus: ["prefrontal", "made-up"], notes: {} })).toEqual(["prefrontal"]);
   });
 });
 
@@ -100,7 +99,7 @@ describe("brain explorer, with the website's words", () => {
   it("has the website's 15 parts, each with its path, damage, case and clue", async () => {
     expect(EXPLORER).toHaveLength(15);
     for (const r of EXPLORER) {
-      expect(REGIONS.some((x) => x.id === r.id)).toBe(true);
+      expect((LESSON_PARTS as string[]).includes(r.id)).toBe(true);
       expect(r.act.length).toBeGreaterThan(0);
       expect(r.clue.length).toBeGreaterThan(20);
     }

@@ -5,9 +5,9 @@ import type { ReceptorData } from "@/lib/study/types";
 import { trackLearn } from "@/lib/learn/track";
 import { cn } from "@/lib/utils";
 import { GABA_SITE, gabaState, known, ligandText, nmdaState, receptorType, signalOf, type GabaSite, type LigandId, type NmdaDrug } from "@/lib/models/receptors";
+import { Still } from "@/components/models3d/still";
 import { ModelView } from "@/components/models3d/model-view";
 import type { ReceptorState } from "@/components/models3d/core/receptor-model";
-import { ReceptorArt } from "@/components/sketch/receptor-art";
 import { Rich } from "./rich";
 
 /**
@@ -43,13 +43,6 @@ function Meter({ value, name, background }: { value: number; name: string; backg
   );
 }
 
-const CHANNEL_STILL: Record<string, string> = { "gaba-open": "/models/still-gaba-open.webp", "gaba-shut": "/models/still-gaba-shut.webp", "nmda-open": "/models/still-nmda-open.webp", "nmda-shut": "/models/still-nmda-shut.webp" };
-/** The still picture of a channel, for devices without 3D. */
-function ChannelStill({ kind, open, label }: { kind: "gaba" | "nmda"; open: boolean; label: string }) {
-  // eslint-disable-next-line @next/next/no-img-element -- a small fixed picture from our own site
-  return <img src={CHANNEL_STILL[`${kind}-${open ? "open" : "shut"}`]} alt={label} loading="lazy" width={640} height={480} className="mx-auto h-auto max-h-full w-full max-w-[30rem] object-contain" />;
-}
-
 const Say = ({ children }: { children: React.ReactNode }) => <p className="mt-3 rounded-xl bg-muted p-3 text-[0.95rem] leading-relaxed" role="status" aria-live="polite">{children}</p>;
 
 /** `own`: what the medicine on this page does here, and its name, so the picture starts on it. */
@@ -77,7 +70,7 @@ function Coupled({ receptor, own, channel }: { receptor: string; own?: Own; chan
   return (
     <>
       <div className="mt-3">
-        <ModelView kind="receptor" state={state} label={`${kind[id]} at the ${receptor} receptor.`} flat={<ReceptorArt id={id === "none" && level === "high" ? "full" : id} receptor={receptor} label={`${kind[id]} at the ${receptor} receptor`} className="mx-auto max-w-[28rem]" />} />
+        <ModelView kind="receptor" state={state} label={`${kind[id]} at the ${receptor} receptor.`} flat={<Still name={channel ? (signal > 0.2 ? "gaba-open" : "gaba-shut") : id === "antagonist" || id === "inverse" ? "receptor-blocked" : id === "none" && level === "low" ? "receptor-off" : "receptor-on"} label={`${kind[id]} at the ${receptor} receptor`} />} />
       </div>
       <Meter value={signal} name={channel ? "Channel open" : "Signal"} background={0.15} />
       <Say><span className="font-semibold">{kind[id]}: </span>{text}</Say>
@@ -94,7 +87,7 @@ function Gaba() {
   return (
     <>
       <div className="mt-3">
-        <ModelView kind="receptor" state={state} label={`The GABA-A receptor, a chloride channel made of five parts. ${text}`} flat={<ChannelStill kind="gaba" open={state.signal > 0.1} label={text} />} />
+        <ModelView kind="receptor" state={state} label={`The GABA-A receptor, a chloride channel made of five parts. ${text}`} flat={<Still name={state.signal > 0.1 ? "gaba-open" : "gaba-shut"} label={text} />} />
       </div>
       <Meter value={state.signal} name="Chloride in" />
       <Say>{text}</Say>
@@ -112,7 +105,7 @@ function Nmda({ start }: { start: NmdaDrug }) {
   return (
     <>
       <div className="mt-3">
-        <ModelView kind="receptor" state={state} label={`The NMDA receptor, a calcium channel made of four parts. ${text}`} flat={<ChannelStill kind="nmda" open={state.signal > 0.1} label={text} />} />
+        <ModelView kind="receptor" state={state} label={`The NMDA receptor, a calcium channel made of four parts. ${text}`} flat={<Still name={state.signal > 0.1 ? "nmda-open" : "nmda-shut"} label={text} />} />
       </div>
       <Meter value={state.signal} name="Calcium in" />
       <Say>{text}</Say>

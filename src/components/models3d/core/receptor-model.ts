@@ -25,14 +25,15 @@ const ROD = "#a99be6", MOVES = "#7d66d9", TX = "#f39a2b";
 /** The seven rods seen from outside, in their order round the pocket. The sixth is the one that swings. */
 const RODS: Vec[] = [[-0.5, 0, 0.12], [-0.38, 0, -0.28], [-0.05, 0, -0.42], [0.3, 0, -0.4], [0.5, 0, -0.04], [0.34, 0, 0.3], [-0.12, 0, 0.36]];
 
+class Coil extends THREE.Curve<THREE.Vector3> {
+  constructor(private h: number, private r: number, private turns: number) { super(); }
+  getPoint(t: number, out = new THREE.Vector3()) {
+    const a = t * this.turns * Math.PI * 2;
+    return out.set(Math.cos(a) * this.r, this.h / 2 - t * this.h, Math.sin(a) * this.r);
+  }
+}
 function coil(h: number, r: number, turns: number) {
-  const c = new (class extends THREE.Curve<THREE.Vector3> {
-    getPoint(t: number, out = new THREE.Vector3()) {
-      const a = t * turns * Math.PI * 2;
-      return out.set(Math.cos(a) * r, h / 2 - t * h, Math.sin(a) * r);
-    }
-  })();
-  return c;
+  return new Coil(h, r, turns);
 }
 
 export class ReceptorModel implements Model<ReceptorState> {

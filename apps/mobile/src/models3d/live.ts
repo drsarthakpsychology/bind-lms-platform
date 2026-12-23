@@ -1,5 +1,5 @@
 import * as React from "react";
-import { type View, useWindowDimensions } from "react-native";
+import { View, useWindowDimensions } from "react-native";
 
 import { useMotionActive } from "@/motion";
 
@@ -17,7 +17,7 @@ const set = (id: string | null) => {
 const CHECK_MS = 600;
 
 /** `want`: may be live by itself. `force`: the student asked for this one. */
-export function useLive(ref: React.RefObject<View | null>, want: boolean, force: boolean): boolean {
+export function useLive(ref: React.RefObject<React.ComponentRef<typeof View> | null>, want: boolean, force: boolean): boolean {
   const id = React.useId();
   const active = useMotionActive();
   const { height } = useWindowDimensions();
@@ -28,7 +28,7 @@ export function useLive(ref: React.RefObject<View | null>, want: boolean, force:
     const look = () => {
       const node = ref.current;
       if (!node || typeof node.measureInWindow !== "function") return;
-      node.measureInWindow((_x, y, _w, h) => {
+      node.measureInWindow((_x: number, y: number, _w: number, h: number) => {
         if (!on || !Number.isFinite(y) || !h) return;
         const seen = Math.min(height, y + h) - Math.max(0, y);
         if (live === id && seen < h * 0.15) set(null);

@@ -21,11 +21,11 @@ function bytesOf(base64: string): ArrayBuffer {
 }
 
 const api = {
-  async start(kind: ModelKind, state: unknown, colors: Colors, low: boolean, brain?: string) {
+  async start(kind: ModelKind, state: unknown, colors: Colors, low: boolean, still: boolean, brain?: string) {
     try {
       const canvas = document.getElementById("c") as HTMLCanvasElement;
       const overlay = document.getElementById("o") as HTMLElement;
-      viewer = new Viewer({ canvas, overlay, colors, level: low ? 0 : undefined, onPick: (id) => say({ t: "pick", id }), onLost: () => say({ t: "fail" }), onTurn: () => say({ t: "turn" }) });
+      viewer = new Viewer({ canvas, overlay, colors, level: low ? 0 : undefined, still, onPick: (id) => say({ t: "pick", id }), onLost: () => say({ t: "fail" }), onTurn: () => say({ t: "turn" }) });
       const fit = () => viewer?.size(window.innerWidth, window.innerHeight);
       fit();
       window.addEventListener("resize", fit);

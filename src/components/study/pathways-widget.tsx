@@ -4,10 +4,10 @@ import * as React from "react";
 import type { PathwaysData } from "@/lib/study/types";
 import { trackLearn } from "@/lib/learn/track";
 import { cn } from "@/lib/utils";
-import { DA_PATHS, DOPAMINE_DRUGS, PATH_END, dopamineFlow, pathsLook, pathwaySay, type DopamineDrug, type PathId } from "@/lib/models/dopamine";
+import { DA_PATHS, DOPAMINE_DRUGS, PATH_END, pathsLook, pathwaySay, type DopamineDrug, type PathId } from "@/lib/models/dopamine";
 import { ModelView } from "@/components/models3d/model-view";
 import type { BrainLook } from "@/components/models3d/core/brain-model";
-import { PathwaysArt } from "@/components/sketch/pathways-art";
+import { Still } from "@/components/models3d/still";
 import { DOPAMINE_3D } from "./scenes/brain-paths";
 import { Rich } from "./rich";
 
@@ -17,7 +17,7 @@ export function PathwaysPicture({ pick, drug, onPick, className }: { pick: PathI
   const name = DA_PATHS.find((p) => p.id === pick)!.name;
   return (
     <ModelView kind="brain" state={look} onPick={(id) => { if (id && DA_PATHS.some((p) => p.id === id)) onPick?.(id as PathId); }} className={className} label={`A see-through brain, front to the left, with the four dopamine paths. ${name} is picked and ends in the ${PATH_END[pick]}.`}
-      flat={<PathwaysArt pick={pick} flow={(id) => Math.min(1, dopamineFlow(id, drug))} block={drug === "partial" ? "partial" : drug === "none" || drug === "stimulant" || drug === "muscarinic" ? "none" : drug} label={`Brain cut down the middle, front to the left, with the four dopamine pathways; ${name} picked`} className="mx-auto max-w-[30rem]" />} />
+      flat={<Still name={`path-${pick}`} label={`${name} path, ending in the ${PATH_END[pick]}`} />} />
   );
 }
 

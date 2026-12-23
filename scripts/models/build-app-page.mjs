@@ -19,6 +19,7 @@ export const COPIES = {
   "brain-info.ts": "src/components/models3d/core/brain-info.ts",
   "brain-paths.ts": "src/components/study/scenes/brain-paths.ts",
   "brain-parts.ts": "src/lib/models/brain-parts.ts",
+  "brain-spots.ts": "src/lib/models/brain-spots.ts",
   "receptors.ts": "src/lib/models/receptors.ts",
   "dopamine.ts": "src/lib/models/dopamine.ts",
   "stimulation.ts": "src/lib/models/stimulation.ts",
@@ -31,7 +32,7 @@ export const copyOf = (file) =>
 async function main() {
   const out = await build({ absWorkingDir: root, entryPoints: ["src/components/models3d/app-page.ts"], bundle: true, minify: true, write: false, format: "iife", target: "es2020", legalComments: "none", tsconfig: "tsconfig.json", alias: { "@": "./src" } });
   const js = out.outputFiles[0].text.replaceAll("</script", "<\\/script");
-  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:"><style>html,body{margin:0;height:100%;overflow:hidden;background:transparent;font-family:system-ui,sans-serif;-webkit-user-select:none;user-select:none}#c{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}#o{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none}</style></head><body><canvas id="c"></canvas><div id="o"></div><script>${js}</script></body></html>`;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:"><style>html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(circle at 50% 42%,rgba(29,68,216,.10),rgba(29,68,216,0) 68%);font-family:system-ui,sans-serif;-webkit-user-select:none;user-select:none}#c{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}#o{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none}</style></head><body><canvas id="c"></canvas><div id="o"></div><script>${js}</script></body></html>`;
   fs.mkdirSync(path.join(app, "generated"), { recursive: true });
   fs.mkdirSync(path.join(app, "shared"), { recursive: true });
   const head = "/* Made by scripts/models/build-app-page.mjs. Do not edit. */\n/* eslint-disable */\n";

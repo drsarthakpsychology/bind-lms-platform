@@ -5,7 +5,8 @@ import { Zap } from "lucide-react";
 import type { NeuronData } from "@/lib/study/types";
 import { trackLearn } from "@/lib/learn/track";
 import { cn } from "@/lib/utils";
-import { C, Callout, E, L, Label, P, R, Sheet } from "@/components/sketch/ink";
+import { C, L, Label, P, Sheet } from "@/components/sketch/ink";
+import { Still } from "@/components/models3d/still";
 import { ModelView } from "@/components/models3d/model-view";
 import type { NeuronState } from "@/components/models3d/core/neuron-model";
 import { Rich } from "./rich";
@@ -18,25 +19,6 @@ import { Rich } from "./rich";
 
 /** Spikes during one held push, for a push from 0 to 100. Nothing below 50. */
 export const spikesFor = (push: number) => (push < 50 ? 0 : Math.round(1 + ((push - 50) / 50) * 7));
-
-/** The neuron: dendrites, cell body, an axon (with or without myelin) and its endings. A fired signal runs along the axon. */
-function NeuronArt({ myelin, shot, label: aria }: { myelin: boolean; shot: number; label: string }) {
-  return (
-    <Sheet name="neuron" w={380} h={168} label={aria} className="mx-auto max-w-[32rem]">
-      <P k="n-dend" d="M60 74 L30 48 M30 48 L14 52 M30 48 L26 30 M56 104 L24 118 M24 118 L12 112 M24 118 L22 134 M52 66 L48 38" sw={1.8} single />
-      <E k="n-soma" cx={70} cy={88} w={52} h={46} sw={2.2} fill={C.wash} fillStyle="solid" />
-      <E k="n-nuc" cx={68} cy={88} w={16} h={14} sw={1.4} fill={C.blue} gap={3} />
-      <L k="n-axon" x1={94} y1={88} x2={318} y2={88} sw={2.4} />
-      {myelin ? [116, 160, 204, 248, 292].map((x) => <R key={x} k={`n-my${x}`} x={x} y={79} w={30} h={18} sw={1.6} fill={C.paper} fillStyle="solid" />) : null}
-      <P k="n-term" d="M318 88 L344 68 M318 88 L350 88 M318 88 L344 110" sw={1.8} single />
-      {[[348, 66], [354, 88], [348, 112]].map(([x, y]) => <E key={y} k={`n-bout${y}`} cx={x} cy={y} w={11} h={11} sw={1.4} fill={C.lime} fillStyle="solid" />)}
-      {shot > 0 ? <circle key={`${shot}-${myelin}`} cx={100} cy={88} r={7} fill={C.lime} stroke={C.ink} strokeWidth={1.6} className={myelin ? "vibha-ap-jump" : "vibha-ap-slide"} /> : null}
-      <Callout k="n-l-soma" x={96} y={30} lines={["cell body"]} to={[84, 68]} size={14} />
-      <Callout k="n-l-axon" x={200} y={30} lines={[myelin ? "myelin" : "axon"]} to={myelin ? [212, 78] : [206, 87]} size={14} />
-      <Label x={10} y={158} size={14} bold={false}>{myelin ? "myelin: the signal jumps from gap to gap" : "no myelin: the signal creeps along"}</Label>
-    </Sheet>
-  );
-}
 
 const TW = 320, TH = 118;
 /** The voltage during the push: identical spikes, closer together when the push is stronger. */
@@ -85,7 +67,7 @@ export function Neuron({ d }: { d: NeuronData }) {
     <figure className="rounded-2xl border-2 border-foreground bg-card p-4 sm:p-5 shadow-[var(--shadow-hard-sm)]">
       <p className="text-xs font-semibold tracking-wide uppercase text-link">{d.title ? <Rich text={d.title} /> : "How a neuron fires"}</p>
       <div className="mt-3">
-        <ModelView kind="neuron" state={state} className="h-[14rem] sm:h-[20rem]" label={`A neuron: dendrites, cell body, axon ${myelin ? "with" : "without"} myelin, and endings.`} flat={<NeuronArt myelin={myelin} shot={held?.spikes ? shot : 0} label="A neuron" />} />
+        <ModelView kind="neuron" state={state} className="h-[14rem] sm:h-[20rem]" label={`A neuron: dendrites, cell body, axon ${myelin ? "with" : "without"} myelin, and endings.`} flat={<Still name={myelin ? "neuron-myelin" : "neuron-bare"} label="A neuron" />} />
       </div>
       <label className="mt-3 flex flex-col gap-1 text-sm font-semibold">
         <span className="flex justify-between"><span>How strong is the push?</span><span>{push < 34 ? "weak" : push < 67 ? "medium" : "strong"}</span></span>

@@ -220,7 +220,7 @@ export class BrainModel implements Model<BrainLook> {
     const dark = new THREE.Color(viewer.colors.bg).getHSL({ h: 0, s: 0, l: 0 }).l < 0.35;
     viewer.root.add(this.group);
     const add = (id: string, side: Side, geometry: THREE.BufferGeometry, piece: Piece | null, base: string, canGhost: boolean) => {
-      const mat = new THREE.MeshStandardMaterial({ color: base, vertexColors: true, roughness: 0.52, metalness: 0 });
+      const mat = new THREE.MeshStandardMaterial({ color: base, vertexColors: true, roughness: canGhost ? 0.4 : 0.46, metalness: 0 });
       const mesh = new THREE.Mesh(geometry, mat);
       mesh.userData.piece = id;
       let ghost: THREE.Mesh | null = null, veil: THREE.Mesh | null = null, gmat: Glass | null = null;
@@ -313,6 +313,8 @@ export class BrainModel implements Model<BrainLook> {
       }
       it.to.color.set(color);
       it.to.glow = picked && look.ownColor ? (look.hurt ? 0.3 : 0.16) : 0;
+      // a newly picked part lights up for a moment, so the tap is answered at once
+      if (picked && prev.pick !== pick && !this.first && !this.viewer.still) it.glow = 0.75;
       let solid = true, ghost = false;
       const inner = !cortex && !hind;
       if (cortex) {
@@ -530,8 +532,8 @@ export class BrainModel implements Model<BrainLook> {
     const beads: { curve: THREE.CatmullRomCurve3; mesh: THREE.InstancedMesh; n: number; speed: number }[] = [];
     for (const t of list) {
       const curve = new THREE.CatmullRomCurve3(t.pts.map((p) => new THREE.Vector3(...p)), false, "centripetal");
-      const r = t.on ? 0.034 : 0.02;
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, r, 8), new THREE.MeshStandardMaterial({ color: t.color, roughness: 0.5, transparent: !t.on, opacity: t.on ? 1 : 0.55 }));
+      const r = t.on ? 0.036 : 0.018;
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, r, 8), new THREE.MeshStandardMaterial({ color: t.color, roughness: 0.5, transparent: !t.on, opacity: t.on ? 1 : 0.4 }));
       tube.userData.pick = t.id;
       group.add(tube);
       // an arrow head where the tract ends
@@ -546,8 +548,10 @@ export class BrainModel implements Model<BrainLook> {
         bar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), curve.getTangentAt(0.8));
         group.add(bar);
       }
-      const n = Math.max(1, Math.round(9 * t.flow * (curve.getLength() / 1.2 + 0.3)));
-      const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(r * 1.75, 10, 8), new THREE.MeshStandardMaterial({ color: this.viewer.colors.primary, emissive: this.viewer.colors.primary, emissiveIntensity: 0.35 }), n);
+      // only the picked tract flows, so the eye knows where to look
+      if (!t.on) continue;
+      const n = Math.max(1, Math.round(6.5 * t.flow * (curve.getLength() / 1.2 + 0.3)));
+      const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(r * 1.5, 14, 10), new THREE.MeshStandardMaterial({ color: this.viewer.colors.primary, emissive: this.viewer.colors.primary, emissiveIntensity: 0.35 }), n);
       mesh.frustumCulled = false;
       group.add(mesh);
       beads.push({ curve, mesh, n, speed: 0.12 + 0.2 * t.flow });
@@ -629,7 +633,8 @@ export class BrainModel implements Model<BrainLook> {
       it.color.lerp(it.to.color, k);
       it.alpha += (it.to.alpha - it.alpha) * k;
       it.ghostNow += (it.to.ghost - it.ghostNow) * k;
-      it.glow += (it.to.glow - it.glow) * k;
+      it.glow += (it.to.glow - it.glow) * k * 0.45;
+      if (Math.abs(it.glow - it.to.glow) > 0.01) busy = true;
       if (Math.abs(it.alpha - it.to.alpha) < 0.015) it.alpha = it.to.alpha;
       else busy = true;
       if (Math.abs(it.ghostNow - it.to.ghost) < 0.015) it.ghostNow = it.to.ghost;

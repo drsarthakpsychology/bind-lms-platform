@@ -7,6 +7,7 @@
  */
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { Vec } from "./states";
 
 /** 2 full, 1 medium, 0 low. */
@@ -60,6 +61,8 @@ export class Viewer {
   fit = 1.25;
   private marks: { m: Mark; el: HTMLElement }[] = [];
   private names: { n: Name; el: HTMLElement }[] = [];
+  private env: THREE.Texture | null = null;
+  private entered = false;
   private lines: SVGSVGElement;
   private tickers = new Set<(dt: number, now: number) => boolean>();
   private raf = 0;
@@ -82,7 +85,17 @@ export class Viewer {
     this.gl.toneMapping = THREE.NoToneMapping;
     this.gl.localClippingEnabled = true;
     this.scene.add(this.root);
-    this.scene.add(new THREE.HemisphereLight("#ffffff", "#9aa0b4", 1.5));
+    // soft reflections of a bright room give the wet, living look; small phones do without
+    if (this.level >= 1) {
+      const maker = new THREE.PMREMGenerator(this.gl);
+      const room = new RoomEnvironment();
+      this.env = maker.fromScene(room, 0.05).texture;
+      room.dispose();
+      maker.dispose();
+      this.scene.environment = this.env;
+      this.scene.environmentIntensity = 0.42;
+    }
+    this.scene.add(new THREE.HemisphereLight("#ffffff", "#8f97b4", this.level >= 1 ? 1.05 : 1.5));
     const key = new THREE.DirectionalLight("#fff6ec", 2.1);
     const rim = new THREE.DirectionalLight("#cfe0ff", 1.1);
     const fill = new THREE.DirectionalLight("#ffffff", 0.45);
@@ -97,7 +110,7 @@ export class Viewer {
     this.scene.add(this.camera);
     this.controls = new OrbitControls(this.camera, o.canvas);
     this.controls.enablePan = false;
-    this.controls.enableDamping = true;
+    this.controls.enableDamping = !this.still;
     this.controls.dampingFactor = 0.14;
     this.controls.rotateSpeed = 0.85;
     this.controls.enableZoom = true;
@@ -161,6 +174,14 @@ export class Viewer {
     const k = Math.max(1, this.fit / this.camera.aspect);
     const toT = new THREE.Vector3(...(v.target ?? [0, 0, 0]));
     const to = new THREE.Vector3(...v.pos).sub(toT).multiplyScalar(k).add(toT);
+    if (!this.still && !this.entered && this.scene.children.length) {
+      // the first look: the model glides in from a little to the side
+      this.entered = true;
+      const a = to.clone().sub(toT).applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.55).multiplyScalar(1.22).add(toT);
+      this.camera.position.copy(a);
+      this.controls.target.copy(toT);
+      ms = 1150;
+    }
     if (this.still || ms <= 0) {
       this.flight = null;
       this.camera.position.copy(to);
@@ -413,6 +434,7 @@ export class Viewer {
       for (const x of Array.isArray(m.material) ? m.material : m.material ? [m.material] : []) x.dispose();
     });
     this.opts.overlay.replaceChildren();
+    this.env?.dispose();
     this.gl.dispose();
     this.gl.forceContextLoss();
     c.removeEventListener("webglcontextlost", this.onLost);

@@ -1,13 +1,13 @@
 import * as React from "react";
-import { Image, View } from "react-native";
+import { View } from "react-native";
 
 import type { ReceptorData } from "@/api/contract";
 import { Chips } from "@/ds/parts";
 import { T } from "@/ds/text";
 import { Model3D } from "@/models3d/model";
+import { Still } from "@/models3d/still";
 import { GABA_SITE, gabaState, known, ligandText, nmdaState, receptorType, signalOf, type GabaSite, type LigandId, type NmdaDrug } from "@/models3d/shared/receptors";
 import type { ReceptorState } from "@/models3d/shared/states";
-import { ReceptorArt } from "@/sketch/receptor-art";
 import { space, useTheme } from "@/theme";
 import { StepText } from "./engine";
 import { WidgetFrame } from "./frame";
@@ -17,17 +17,6 @@ import { WidgetFrame } from "./frame";
  * (src/components/study/receptor-widget.tsx). GABA-A and NMDA are channels,
  * so each has its own picture and its own choices.
  */
-
-const STILL = {
-  "gaba-open": require("../../../assets/models/still-gaba-open.webp") as number,
-  "gaba-shut": require("../../../assets/models/still-gaba-shut.webp") as number,
-  "nmda-open": require("../../../assets/models/still-nmda-open.webp") as number,
-  "nmda-shut": require("../../../assets/models/still-nmda-shut.webp") as number,
-};
-
-function Still({ kind, open, label }: { kind: "gaba" | "nmda"; open: boolean; label: string }) {
-  return <Image source={STILL[`${kind}-${open ? "open" : "shut"}`]} accessibilityLabel={label} style={{ width: "100%", aspectRatio: 4 / 3, borderRadius: 8, backgroundColor: "#ffffff" }} resizeMode="contain" />;
-}
 
 function Meter({ name, value }: { name: string; value: number }) {
   const c = useTheme();
@@ -64,7 +53,7 @@ function Coupled({ receptor, channel }: { receptor: string; channel: boolean }) 
   const state: ReceptorState = { build: channel ? "pentamer" : "coupled", ligand: id === "none" ? (level === "high" ? "full" : "none") : id, ligandName: id === "none" ? names.messenger : (drug ?? kind[id].toLowerCase()), signal, crowd: level === "high" ? 1 : 0.25, ion: "sodium" };
   return (
     <>
-      <Model3D kind="receptor" state={state} label={`${kind[id]} at the ${receptor} receptor`} flat={<ReceptorArt id={id === "none" && level === "high" ? "full" : id} receptor={receptor} label={`${kind[id]} at the ${receptor}`} />} />
+      <Model3D kind="receptor" state={state} label={`${kind[id]} at the ${receptor} receptor`} flat={<Still name={channel ? (signal > 0.2 ? "gaba-open" : "gaba-shut") : id === "antagonist" || id === "inverse" ? "receptor-blocked" : id === "none" && level === "low" ? "receptor-off" : "receptor-on"} label={`${kind[id]} at the ${receptor} receptor`} />} />
       <Meter name={channel ? "Channel open" : "Signal"} value={signal} />
       <StepText text={`**${kind[id]}:** ${ligandText(id, level, names.messenger, drug)}`} k={`${id}-${level}`} />
       <Ask label="What sits in the receptor?">
@@ -83,7 +72,7 @@ function Gaba() {
   const { state, text } = gabaState(gaba === "on", site);
   return (
     <>
-      <Model3D kind="receptor" state={state} label={`The GABA-A receptor, a chloride channel made of five parts. ${text}`} flat={<Still kind="gaba" open={state.signal > 0.1} label={text} />} />
+      <Model3D kind="receptor" state={state} label={`The GABA-A receptor, a chloride channel made of five parts. ${text}`} flat={<Still name={state.signal > 0.1 ? "gaba-open" : "gaba-shut"} label={text} />} />
       <Meter name="Chloride in" value={state.signal} />
       <StepText text={text} k={`${gaba}-${site}`} />
       <Ask label="Is GABA there?">
@@ -103,7 +92,7 @@ function Nmda() {
   const { state, text } = nmdaState(glu === "on", cell === "excited", drug);
   return (
     <>
-      <Model3D kind="receptor" state={state} label={`The NMDA receptor, a calcium channel made of four parts. ${text}`} flat={<Still kind="nmda" open={state.signal > 0.1} label={text} />} />
+      <Model3D kind="receptor" state={state} label={`The NMDA receptor, a calcium channel made of four parts. ${text}`} flat={<Still name={state.signal > 0.1 ? "nmda-open" : "nmda-shut"} label={text} />} />
       <Meter name="Calcium in" value={state.signal} />
       <StepText text={text} k={`${glu}-${cell}-${drug}`} />
       <Ask label="Is glutamate there?">

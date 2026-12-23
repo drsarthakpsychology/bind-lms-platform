@@ -12,8 +12,9 @@ const ModelCanvas = React.lazy(() => import("./model-canvas")) as unknown as <K 
 
 /**
  * A 3D model in its frame. The flat drawing (`flat`) shows until the model has
- * drawn its first picture, and for good when the device cannot draw 3D or the
- * student asked for less motion. Only the model nearest the middle of the
+ * drawn its first picture, and for good when the device cannot draw 3D. With
+ * less motion asked for, the model never moves by itself: only the student's
+ * own finger turns it. Only the model nearest the middle of the
  * screen is live; the others keep their last picture.
  */
 export function ModelView<K extends ModelKind>({ kind, state, flat, label, onPick, className, children, off = false, fill = false }: {
@@ -36,7 +37,7 @@ export function ModelView<K extends ModelKind>({ kind, state, flat, label, onPic
   const reduce = useReducedMotion();
   const gl = useWebGL();
   const [failed, setFailed] = React.useState(false);
-  const can = gl && !reduce && !failed && !off;
+  const can = gl && !failed && !off;
   const live = useLive(box, can);
   const colors = useThemeColors(box);
   const [ready, setReady] = React.useState(false);
@@ -47,11 +48,11 @@ export function ModelView<K extends ModelKind>({ kind, state, flat, label, onPic
   if (!can) return <div ref={box} data-model={kind} data-model-state="flat" className={fill ? "h-full w-full" : undefined}>{flat}</div>;
   return (
     <div data-model={kind} data-model-state={ready ? "live" : picture ? "picture" : "loading"} className={fill ? "h-full w-full" : undefined}>
-      <div ref={box} className={cn("relative isolate overflow-hidden bg-card", fill ? "h-full w-full" : "rounded-xl border border-foreground/15", !fill && (className ?? "h-[19rem] sm:h-[25rem]"))}>
+      <div ref={box} className={cn("relative isolate overflow-hidden bg-card bg-[radial-gradient(circle_at_50%_42%,color-mix(in_srgb,var(--brand)_9%,transparent),transparent_68%)]", fill ? "h-full w-full" : "rounded-xl border border-foreground/15", !fill && (className ?? "h-[19rem] sm:h-[25rem]"))}>
         {live ? (
           <div className={cn("absolute inset-0 transition-opacity duration-slow", ready ? "opacity-100" : "opacity-0")}>
             <React.Suspense fallback={null}>
-              <ModelCanvas kind={kind} state={state} colors={colors} label={label} onPick={onPick} onReady={() => { setReady(true); setTurned(false); }} onFail={() => setFailed(true)} onTurn={() => setTurned(true)} onLeave={setPicture} homeRef={home} />
+              <ModelCanvas kind={kind} state={state} colors={colors} still={reduce} label={label} onPick={onPick} onReady={() => { setReady(true); setTurned(false); }} onFail={() => setFailed(true)} onTurn={() => setTurned(true)} onLeave={setPicture} homeRef={home} />
             </React.Suspense>
           </div>
         ) : null}

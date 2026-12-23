@@ -9,7 +9,7 @@ export const BRAIN_PART: Partial<Record<RegionId, { name: string; hurt: string }
   frontal: { name: "Frontal lobe", hurt: "Personality and judgement change more than intelligence: impulsive, poor at planning, or flat and without drive." },
   prefrontal: { name: "Prefrontal cortex", hurt: "Planning, self-control and holding a goal in mind get worse. The person may act on impulse or lose drive." },
   motor: { name: "Motor cortex", hurt: "Weakness or paralysis on the opposite side of the body." },
-  sensory: { name: "Touch strip (somatosensory cortex)", hurt: "The opposite side of the body feels numb, or the person cannot tell what an object is by touch." },
+  sensory: { name: "Somatosensory cortex", hurt: "The opposite side of the body feels numb, or the person cannot tell what an object is by touch." },
   parietal: { name: "Parietal lobe", hurt: "Damage on the right often makes a person ignore the left side of space. Damage on the left can upset reading, writing, maths and telling left from right." },
   occipital: { name: "Occipital lobe", hurt: "Part of the view goes missing in both eyes, on the side opposite the damage. Damage on both sides can cause blindness with healthy eyes." },
   temporal: { name: "Temporal lobe", hurt: "Trouble understanding sounds and words, recognising faces or things, or storing new memories." },
@@ -30,3 +30,13 @@ export const BRAIN_PART: Partial<Record<RegionId, { name: string; hurt: string }
   pineal: { name: "Pineal gland", hurt: "Less melatonin at night, which can upset sleep timing." },
   ventricles: { name: "Ventricles", hurt: "If the fluid cannot drain, they swell and press on the brain (hydrocephalus)." },
 };
+
+/** The parts a lesson's brain map can name, in the order they are numbered when the lesson does not say. */
+export const LESSON_PARTS: RegionId[] = ["frontal", "prefrontal", "motor", "sensory", "parietal", "occipital", "temporal", "broca", "wernicke", "cerebellum", "brainstem", "corpus-callosum", "thalamus", "hypothalamus", "basal-ganglia", "amygdala", "hippocampus", "cingulate", "insula", "accumbens", "pituitary", "pineal", "ventricles"];
+/** Parts hidden under the surface: the outside turns to glass for them. */
+const DEEP = new Set<string>(["thalamus", "hypothalamus", "amygdala", "hippocampus", "basal-ganglia", "accumbens", "insula", "pituitary", "pineal", "ventricles", "corpus-callosum"]);
+export const isDeep = (id: string) => DEEP.has(id);
+/** The view that shows a part best. */
+export const bestView = (id: string | null): "side" | "inside" | "middle" => (id === "corpus-callosum" || id === "cingulate" ? "middle" : id && isDeep(id) ? "inside" : "side");
+export const partsInPlay = (d: { focus?: string[]; notes?: Record<string, string> }): RegionId[] => (d.focus?.length ? d.focus : LESSON_PARTS.filter((id) => d.notes?.[id])).filter((id): id is RegionId => (LESSON_PARTS as string[]).includes(id));
+export const partName = (id: string) => BRAIN_PART[id as RegionId]?.name ?? id;
