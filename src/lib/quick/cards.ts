@@ -32,7 +32,9 @@ import { GLOSSARY } from "@/lib/study/glossary";
 import { referenceHref } from "@/lib/reference/href";
 import type { HistoryTool } from "@/lib/history/order";
 import type { PrepQView } from "@/lib/prep/view";
+import { wrongWordLine } from "@/lib/decode/say-it-wrong";
 import { topicOfDomain, type CardTopic } from "./types";
+import { wrongPickLine } from "./wrong-picks";
 
 export type Card = {
   tool: HistoryTool;
@@ -150,7 +152,7 @@ function wordCards(): Card[] {
         why: [r.why, r.meaning, r.note].filter(Boolean).map((x) => stop(x!)).join(" "),
         whyNot: (picked: string) => {
           const phrase = PHRASE_OF_TERM.get(picked.toLowerCase());
-          return phrase && q.kind === "term" ? `${cap(picked)} is what you write for: “${phrase}”` : null;
+          return phrase && q.kind === "term" ? `${cap(picked)} is what you write for: “${phrase}”` : (wrongWordLine(picked) ?? null);
         },
       },
     ];
@@ -351,7 +353,7 @@ function meaningOf(picked: string): string | undefined {
 }
 /** Why the option they picked is not the one, when there is something true to say. */
 export function whyNotOf(c: Card, picked: string): string | null {
-  return c.whyNot?.(picked) ?? (c.tf === undefined ? meaningOf(picked) : null) ?? null;
+  return wrongPickLine(cardKey(c), picked) ?? c.whyNot?.(picked) ?? (c.tf === undefined ? meaningOf(picked) : null) ?? null;
 }
 
 let all: Card[] | null = null;

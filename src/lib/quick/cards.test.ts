@@ -74,7 +74,7 @@ describe("quick quiz cards", () => {
       }
       return said / n;
     };
-    for (const tool of ["rx", "sort", "duel", "coach", "mse-trainer", "quick"]) expect(share(tool), tool).toBeGreaterThan(0.9);
+    for (const tool of ["rx", "sort", "duel", "coach", "mse-trainer", "quick", "say-it", "learn"]) expect(share(tool), tool).toBeGreaterThan(0.9);
   });
 
   it("asks what tells a patient apart only after the diagnosis", () => {
