@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MessageCircleQuestion } from "lucide-react";
 
-import { askDoubt, myDoubtSpots } from "@/app/(dashboard)/doubts/actions";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 import { flush, keep, keepFor, type KeptDoubt } from "@/lib/doubts/outbox";
 import { askWords, placeLine, samePlace, WRONG_TEXT, type DoubtPlace } from "@/lib/doubts/place";
@@ -18,14 +17,17 @@ import { cn } from "@/lib/utils";
  * Never place it inside a running timed test.
  */
 
-type Spots = Awaited<ReturnType<typeof myDoubtSpots>>;
+// Loaded when first needed, so a page that carries the button does not carry the server code with it.
+const actions = () => import("@/app/(dashboard)/doubts/actions");
+
+type Spots = Awaited<ReturnType<Awaited<ReturnType<typeof actions>>["myDoubtSpots"]>>;
 let cache: { at: number; value: Promise<Spots | undefined> } | null = null;
 
 /** One read a minute, shared by every button on the page. undefined: could not ask (offline). */
 function spots(fresh = false): Promise<Spots | undefined> {
   if (fresh || !cache || Date.now() - cache.at > 60_000) {
-    const value = Promise.resolve()
-      .then(() => myDoubtSpots())
+    const value = actions()
+      .then((a) => a.myDoubtSpots())
       .catch(() => {
         cache = null;
         return undefined;
@@ -38,7 +40,7 @@ function spots(fresh = false): Promise<Spots | undefined> {
 /** For tests. */
 export const forgetSpots = () => (cache = null);
 
-const send = (d: KeptDoubt) => askDoubt({ title: d.title, body: d.body, place: d.place, clientId: d.clientId, expectUser: d.owner, acceptConduct: d.acceptConduct });
+const send = async (d: KeptDoubt) => (await actions()).askDoubt({ title: d.title, body: d.body, place: d.place, clientId: d.clientId, expectUser: d.owner, acceptConduct: d.acceptConduct });
 const newId = () => `w${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
 const small = "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-link outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
 

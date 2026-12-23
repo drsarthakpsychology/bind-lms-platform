@@ -8,6 +8,8 @@ const h = vi.hoisted(() => ({
   scope: null as null | { as: string; testUserId: string },
   doubt: { user_id: "asker", kind: "doubt", status: "open", cohort_id: null } as Record<string, unknown>,
   writes: [] as string[],
+  inserted: [] as Record<string, unknown>[],
+  duplicate: false,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -37,8 +39,8 @@ vi.mock("@/lib/supabase/server", () => {
       order: self,
       limit: self,
       maybeSingle: async () => ({ data: table === "doubts" ? h.doubt : { doubt_id: "11111111-1111-4111-8111-111111111111", hidden: false }, error: null }),
-      single: async () => ({ data: { id: "new" }, error: null }),
-      insert: (..._a: unknown[]) => (h.writes.push(`insert:${table}`), chain),
+      single: async () => (h.duplicate ? { data: null, error: { code: "23505" } } : { data: { id: "new" }, error: null }),
+      insert: (row: Record<string, unknown>) => (h.writes.push(`insert:${table}`), h.inserted.push(row), chain),
       update: (..._a: unknown[]) => (h.writes.push(`update:${table}`), chain),
       upsert: async () => (h.writes.push(`upsert:${table}`), { error: null }),
       delete: () => (h.writes.push(`delete:${table}`), chain),
@@ -61,6 +63,8 @@ beforeEach(() => {
   h.scope = null;
   h.doubt = { user_id: "asker", kind: "doubt", status: "open", cohort_id: null };
   h.writes = [];
+  h.inserted = [];
+  h.duplicate = false;
 });
 
 describe("Doubts switched off for a student", () => {
@@ -122,5 +126,24 @@ describe("a doubt sent again after a lost answer, and I agree on the posting rul
     const r = await askDoubt({ title: "A real doubt", body: "Why?", acceptConduct: true });
     expect(r.error).toBeNull();
     expect(h.writes).toEqual(expect.arrayContaining(["update:profiles", "insert:doubts"]));
+  });
+});
+
+describe("asked from a page or a question", () => {
+  const place = { at: "quiz" as const, page: "Module 1", path: "/study/m01/s1", q: { key: "k1", text: "Which one?", right: "B", pick: "C" }, wrong: true };
+  const send = () => askDoubt({ title: "I think this answer is wrong", body: "", place, clientId: "client-0001" });
+
+  it("keeps the place, and a resend gets the same id instead of a second post", async () => {
+    await send();
+    const first = h.inserted[0]!;
+    expect(String(first.topic)).toContain('"key":"k1"');
+    expect(first.kind).toBe("doubt");
+    h.duplicate = true;
+    expect(await send()).toEqual({ error: null, id: first.id });
+    expect(h.inserted[1]!.id).toBe(first.id);
+  });
+  it("refuses words kept by another account", async () => {
+    expect((await askDoubt({ title: "Why?", body: "", place, expectUser: "someone" })).error).toBeTruthy();
+    expect(h.writes).toEqual([]);
   });
 });
