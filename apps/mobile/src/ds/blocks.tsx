@@ -73,7 +73,7 @@ export function countOf(big: string): { value: number; rest: string } | null {
 
 /** The size of a big number: "5 Jan" on a half tile must not run out of room. */
 function bigSize(text: string, wide: boolean): number {
-  if (wide) return text.length > 9 ? 36 : 52;
+  if (wide) return text.length > 9 ? 36 : text.length > 6 ? 46 : 52;
   // "24 Dec" stays on one line on a half tile of a 320dp phone.
   return text.length > 6 ? 26 : text.length > 5 ? 30 : text.length > 4 ? 34 : 42;
 }
@@ -109,7 +109,7 @@ export function Block({ label, side, big, title, note, icon: Icon, tone = "soft"
         {count ? (
           <RollingNumber value={count.value} suffix={count.rest} cap={1.2} style={numeral} />
         ) : big ? (
-          <T num maxFontSizeMultiplier={1.2} style={numeral}>
+          <T num numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2} style={numeral}>
             {big}
           </T>
         ) : null}
