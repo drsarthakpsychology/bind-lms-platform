@@ -81,7 +81,8 @@ function Bar({ title, lead, tab, back, right }: { title?: string; lead?: string;
                 {title}
               </T>
             ) : null}
-            {tab ? <RolePill /> : null}
+            {/* Where the bar carries buttons of its own there is no room for the pill on a small phone. */}
+            {tab && !right ? <RolePill /> : null}
           </View>
           {lead ? (
             <T v="small" tone="muted" num>

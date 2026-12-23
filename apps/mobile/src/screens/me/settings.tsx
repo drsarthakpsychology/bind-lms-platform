@@ -14,6 +14,7 @@ import { toast } from "@/ds/toast";
 import { config } from "@/lib/config";
 import { haptic } from "@/lib/haptics";
 import { openLink } from "@/lib/open";
+import { sound } from "@/lib/sound";
 import { TextSizeRow } from "@/lib/reading";
 import { settingsStore, updateSettings } from "@/lib/settings";
 import { goalName, smartCalls, smartKeys, useSmartQuizzes } from "@/practise/prep/smart-api";
@@ -26,7 +27,7 @@ import { Group, IconPatch, Load } from "./parts";
  * Settings, in the Layers look. On the field: who is signed in, with Edit.
  * On the layer, groups on stones:
  *   Look            light or dark, text size, colour-blind colours
- *   Feel            vibration, funny stickers
+ *   Feel            vibration, sounds, funny stickers
  *   Daily goal      how many points a day (students with Study)
  *   This phone      the phone, PIN, fingerprint or face
  *   Notifications   opens "What you get"; the phone's permissions
@@ -218,6 +219,7 @@ export function SettingsScreen() {
   const cfg = useConfig().data;
   const theme = settingsStore.use((s) => s.theme);
   const haptics = settingsStore.use((s) => s.haptics);
+  const sounds = settingsStore.use((s) => s.sounds);
   const reactions = settingsStore.use((s) => s.reactions);
   const colourBlind = settingsStore.use((s) => s.colourBlind ?? false);
   const [editing, setEditing] = React.useState(false);
@@ -246,7 +248,7 @@ export function SettingsScreen() {
         </ChoiceStone>
         <Group>
           <TextSizeRow icon={<IconPatch icon={Type} area="me" size={36} />} />
-          <SwitchRow testID="pref-colour-blind" title="Colour-blind friendly colours" meta="Right shows blue, wrong shows orange. Saved on this phone." value={colourBlind} onChange={(v) => updateSettings({ colourBlind: v })} />
+          <SwitchRow testID="pref-colour-blind" title="Colour-blind friendly colours" meta="Right shows blue, wrong shows orange." value={colourBlind} onChange={(v) => updateSettings({ colourBlind: v })} />
         </Group>
       </View>
 
@@ -263,7 +265,18 @@ export function SettingsScreen() {
               haptic.tap();
             }}
           />
-          <SwitchRow testID="pref-reactions" title="Funny stickers" meta="A meme picture and a cheeky line after some answers and on some empty screens. Off unless you turn it on. This phone only." value={reactions} onChange={(v) => updateSettings({ reactions: v })} />
+          <SwitchRow
+            testID="pref-sounds"
+            title="Sounds"
+            meta="Small, soft sounds. Silent when your phone is on silent, in lectures and at the clinic."
+            value={sounds}
+            onChange={(v) => {
+              updateSettings({ sounds: v });
+              // Switching it on lets you hear it.
+              if (v) sound.success();
+            }}
+          />
+          <SwitchRow testID="pref-reactions" title="Funny stickers" meta="A meme and a cheeky line after some answers." value={reactions} onChange={(v) => updateSettings({ reactions: v })} />
         </Group>
       </View>
 

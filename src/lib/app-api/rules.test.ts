@@ -124,6 +124,12 @@ describe("website paths become app screens", () => {
     expect(toAppTarget("/practice/daily?from=/dashboard")).toMatchObject({ screen: "practice", tool: "daily" });
     expect(toAppTarget("/games/blitz")).toMatchObject({ screen: "game", game: "blitz" });
   });
+  it("sends an app from before the five games to the screen it has, and keeps the new address for newer ones", () => {
+    expect(toAppTarget("/revise")).toEqual({ screen: "practice", tool: "prep", web: "/revise" });
+    expect(toAppTarget("/games/quiz")).toEqual({ screen: "practice", tool: null, web: "/games/quiz" });
+    expect(toAppTarget("/games/quiz?topic=medicines")).toEqual({ screen: "game", game: "rx", web: "/games/quiz?topic=medicines" });
+    expect(toAppTarget("/games/quiz?topic=words")).toEqual({ screen: "practice", tool: "terms", web: "/games/quiz?topic=words" });
+  });
   it("keeps the path for anything else", () => {
     expect(toAppTarget("/wall")).toEqual({ screen: "unknown", web: "/wall" });
     expect(toAppTarget(null)).toMatchObject({ screen: "home" });

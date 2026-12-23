@@ -26,13 +26,14 @@ export function dayName(date: string): string {
 
 export type NextOpd = { date: string; start: string; end: string; batch: "morning" | "evening" };
 
-/** My next OPD day: today's visit until it is over, else the first coming one. */
-export function nextOpd(today: string, opd: OpdPage | undefined, day: ClinicToday | undefined): NextOpd | null {
-  if (day?.opd && day.date === today) return { date: today, start: day.opd.start, end: day.opd.end, batch: day.opd.batch };
-  const v = [...(opd?.visits ?? [])].filter((x) => (x.status === "upcoming" || x.status === "today") && x.date >= today).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))[0];
+/** My next OPD day: today's visit until it is over, else the first coming one. `minute`: minutes since midnight in India. */
+export function nextOpd(today: string, minute: number, opd: OpdPage | undefined, day: ClinicToday | undefined): NextOpd | null {
+  const toCome = (date: string, end: string) => date > today || (date === today && minutesOf(end) > minute);
+  if (day?.opd && day.date === today && toCome(today, day.opd.end)) return { date: today, start: day.opd.start, end: day.opd.end, batch: day.opd.batch };
+  const v = [...(opd?.visits ?? [])].filter((x) => (x.status === "upcoming" || x.status === "today") && toCome(x.date, x.end)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))[0];
   if (v) return { date: v.date, start: v.start, end: v.end, batch: v.batch };
   const p = day?.opdPlan?.next;
-  return p && p.date >= today ? { date: p.date, start: p.start, end: p.end, batch: p.batch } : null;
+  return p && toCome(p.date, p.end) ? { date: p.date, start: p.start, end: p.end, batch: p.batch } : null;
 }
 
 /** My next class (never OPD): one that is not over, not cancelled, and not on leave. `minute`: minutes since midnight in India. */

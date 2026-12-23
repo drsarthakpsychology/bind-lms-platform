@@ -213,7 +213,7 @@ function GrowStone({ children, open, face, accessibilityLabel, style, testID }: 
   const { style: settle, press } = useGrowCard(ref, open);
   return (
     <Animated.View ref={ref} collapsable={false} style={[style, settle]}>
-      <Press testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={press} scale={0.98} innerStyle={face}>
+      <Press testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={press} scale={0.98} style={{ flexGrow: 1 }} innerStyle={face}>
         {children}
       </Press>
     </Animated.View>

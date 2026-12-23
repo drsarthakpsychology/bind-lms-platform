@@ -182,21 +182,27 @@ function SaveLine() {
   );
 }
 
+/** Two grey tiles side by side. */
+export function TwoUp({ h }: { h: number }) {
+  return (
+    <View style={{ flexDirection: "row", gap: space[2] + 2 }}>
+      {[0, 1].map((i) => (
+        <View key={i} style={{ flex: 1 }}>
+          <Skeleton h={h} r={layout.radiusLg} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
 /** The skeleton in the shape of the tiles, so the content lands where the blocks were. */
 export function HomeSkeleton() {
   return (
     <SkeletonGroup gap={space[2] + 2} testID="home-skeleton">
-      <Skeleton h={116} r={layout.radiusLg} />
-      {[0, 1].map((i) => (
-        <View key={i} style={{ flexDirection: "row", gap: space[2] + 2 }}>
-          <View style={{ flex: 1 }}>
-            <Skeleton h={124} r={layout.radiusLg} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Skeleton h={124} r={layout.radiusLg} />
-          </View>
-        </View>
-      ))}
+      <Skeleton h={124} r={layout.radiusLg} />
+      <Skeleton h={156} r={layout.radiusLg} />
+      <TwoUp h={124} />
+      <Skeleton h={68} r={layout.radiusLg} />
     </SkeletonGroup>
   );
 }
@@ -247,12 +253,13 @@ export function AssignmentsSlot({ children }: { children?: React.ReactNode }) {
 export function ClinicHome({ data }: { data: HomeData }) {
   const k = useClinicTiles();
   const showOpd = k.doesOpd || !!k.nextOpd;
+  if (k.loading) return <HomeSkeleton />;
   return (
     <>
       <BlockGrid testID="home-tiles">
         <PrefTile due={k.day?.prefDue} />
         {k.scan ? <ScanTile s={k.scan} /> : null}
-        {showOpd ? <OpdTile next={k.nextOpd} team={k.team?.name ?? k.day?.nextOpd?.teamName ?? null} today={k.today} /> : null}
+        {showOpd ? <OpdTile next={k.nextOpd} team={k.team?.name ?? k.day?.nextOpd?.teamName ?? null} today={k.today} minute={k.minute} /> : null}
         {k.nextClass && k.nextClass.id !== k.scan?.id ? <ClassTile s={k.nextClass} today={k.today} wide={!showOpd} lead={!showOpd} /> : null}
         <LessonTile data={data} quiet={!!k.scan} />
       </BlockGrid>

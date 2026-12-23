@@ -3,6 +3,7 @@ import { neededPct } from "@/clinic/safe";
 import { updatedLine } from "@/clinic/updated";
 import { countOf } from "@/ds/blocks";
 import { bigDay, casesTile, dayName, doesOpd, nextClass, nextOpd, openToScan } from "@/screens/home/today-data";
+import { opdNote } from "@/screens/home/tiles";
 import { mondaysOf, monthMarks, monthPlus } from "@/screens/clinic/month";
 
 const TODAY = "2026-12-23";
@@ -19,8 +20,17 @@ describe("Today's tiles", () => {
   });
 
   it("the next OPD day is the first one still to come, never a past one", () => {
-    expect(nextOpd(TODAY, opd({ visits: [visit("2027-01-05"), visit("2026-12-20", "to_log"), visit("2026-12-28")] }), undefined)?.date).toBe("2026-12-28");
-    expect(nextOpd(TODAY, opd({ visits: [visit("2026-12-20", "to_log")] }), undefined)).toBeNull();
+    expect(nextOpd(TODAY, 600, opd({ visits: [visit("2027-01-05"), visit("2026-12-20", "to_log"), visit("2026-12-28")] }), undefined)?.date).toBe("2026-12-28");
+    expect(nextOpd(TODAY, 600, opd({ visits: [visit("2026-12-20", "to_log")] }), undefined)).toBeNull();
+    // Over at 2 pm: at 3 pm today's visit is no longer next.
+    const both = opd({ visits: [visit(TODAY, "today"), visit("2026-12-28")] });
+    expect([nextOpd(TODAY, 13 * 60, both, undefined)?.date, nextOpd(TODAY, 15 * 60, both, undefined)?.date]).toEqual([TODAY, "2026-12-28"]);
+  });
+
+  it("today's OPD says how long is left", () => {
+    const at = { date: TODAY, start: "11:00", end: "14:00", batch: "morning" as const };
+    expect([5 * 60, 9.5 * 60, 10.5 * 60, 12 * 60, 15 * 60].map((m) => opdNote(at, TODAY, m))).toEqual(["Starts in 6 hours", "Starts in 2 hours", "Starts in 30 min", "On now", ""]);
+    expect(opdNote({ ...at, date: "2027-01-05" }, TODAY, 600)).toBe("Tuesday");
   });
 
   it("the next class is never OPD, cancelled, over, or on leave", () => {

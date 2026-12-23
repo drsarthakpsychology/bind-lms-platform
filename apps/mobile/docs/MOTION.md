@@ -526,4 +526,6 @@ another haptic is dropped. Nothing plays in a timed test, while reading or while
 marking attendance: such a screen calls `useQuietFeel()` (`@/lib/quiet`).
 
 Sound (`src/lib/sound.ts`) has the same shape and is fed by `haptic`, so no
-screen calls it. It plays nothing until the sound files are made.
+screen calls it. Off until switched on in Settings (Sounds); follows the phone's
+silent mode; quiet at the clinic, in lectures, in calm and self check pages.
+The files come from `scripts/make-sounds.py`.

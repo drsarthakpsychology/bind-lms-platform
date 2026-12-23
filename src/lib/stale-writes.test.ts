@@ -90,6 +90,10 @@ const KNOWN: string[] = [
   "action app/(dashboard)/games/comorbid/actions.ts",
   "action app/(dashboard)/games/escape/actions.ts",
   "action app/(dashboard)/games/lab/actions.ts",
+  // The screen that plays it (components/play/quick-round.tsx) refreshes at the end of a round; it is handed the action by the page.
+  "action app/(dashboard)/games/quiz/actions.ts",
+  // Played only by older app builds now (the website asks these in Quick quiz).
+  "action app/(dashboard)/games/rx/actions.ts",
   "action app/(dashboard)/games/sort/actions.ts",
   "action app/(dashboard)/games/ward/actions.ts",
   "action app/(dashboard)/practice/daily/actions.ts",

@@ -9,6 +9,8 @@ export type LocalSettings = {
   theme: "system" | "light" | "dark";
   /** Vibration. On unless switched off. */
   haptics: boolean;
+  /** Small sounds, with the same moments as vibration. Off unless switched on. */
+  sounds: boolean;
   /** Reaction pictures after answers (the web's reactions switch). Off unless the student turns it on. */
   reactions: boolean;
   /** Colour-blind friendly colours (the website's switch): right shows blue, wrong shows orange. Kept on this phone. */
@@ -24,14 +26,14 @@ export type LocalSettings = {
 
 const KEY = "vibha.settings.v1";
 
-export const settingsStore = createStore<LocalSettings>({ theme: "system", haptics: true, reactions: false, colourBlind: false, readAs: "student", textSize: "normal", lineSpacing: "normal", loaded: false });
+export const settingsStore = createStore<LocalSettings>({ theme: "system", haptics: true, sounds: false, reactions: false, colourBlind: false, readAs: "student", textSize: "normal", lineSpacing: "normal", loaded: false });
 
 export async function loadSettings(): Promise<void> {
   try {
     const raw = await prefs.get(KEY);
     if (raw) {
       const saved = JSON.parse(raw) as Partial<LocalSettings>;
-      settingsStore.set({ ...saved, haptics: vibrationOn(saved.haptics), loaded: true });
+      settingsStore.set({ ...saved, haptics: vibrationOn(saved.haptics), sounds: saved.sounds === true, loaded: true });
     }
     else settingsStore.set({ loaded: true });
   } catch {

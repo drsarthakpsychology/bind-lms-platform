@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Check, X } from "lucide-react";
 import { QuestionBody } from "@/app/(dashboard)/prep/question";
 import { ProgressLine, primaryButton, textButton } from "@/components/ds";
@@ -44,6 +45,7 @@ export function QuickRound({ mode, first, deal, answer, others = [], after }: { 
   /** The next round, asked for as soon as this one ends, so "Next round" opens at once. */
   const waiting = React.useRef<Promise<QuizDeal> | null>(null);
   const reaction = useReaction();
+  const router = useRouter();
 
   const ask = (topic: QuizTopic, more?: boolean): Promise<QuizDeal> => deal({ mode, topic, ...(more ? { more } : {}) }).catch(() => ({ ok: false as const, error: NO_DEAL }));
 
@@ -73,7 +75,7 @@ export function QuickRound({ mode, first, deal, answer, others = [], after }: { 
     setPicked(k);
     setError(null);
     haptic("tap");
-    const r = await answer({ token: play.token, n: play.q.n, pick: k }).catch(() => null);
+    const r = await answer({ token: play.token, n: play.q.n, pick: k, mode }).catch(() => null);
     inflight.current = false;
     if (!r || !r.ok) {
       setPicked(null);
@@ -89,6 +91,8 @@ export function QuickRound({ mode, first, deal, answer, others = [], after }: { 
     if (r.end) {
       if (r.end.xp > 0) creditServerPlay(r.end.xp);
       waiting.current = ask(play.topic);
+      // What is due and what is done changed: the pages kept in the browser are out of date.
+      router.refresh();
     }
   }
 

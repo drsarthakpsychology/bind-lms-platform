@@ -5,13 +5,14 @@ import { Lock, PenLine } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { AdminTodayBlock } from "@/clinic/admin/today";
+import { AdminTodayBlock } from "@/clinic/admin/today-block";
 import { useAdminClinicToday } from "@/clinic/api";
 import type { AdminPapers } from "@/clinic/papers";
 import { useAdminPapers } from "@/clinic/plan-api";
 import { Block, BlockGrid, Row, Skeleton, SkeletonGroup, SkeletonRow, SkeletonTitle, T } from "@/ds";
 import { config } from "@/lib/config";
-import { useTheme } from "@/theme";
+import { TwoUp } from "@/screens/home/home";
+import { layout, space, useTheme } from "@/theme";
 import { useAdminHome, useEnquiries } from "../api";
 import { useFailedEmails, useWallReports } from "../live";
 import type { AdminHome } from "../contract";
@@ -59,10 +60,15 @@ type Todo = { key: string; count: number; label: string; detail: string; urgent:
  * OPD leave and online are one page) and new enquiries. A queue the server
  * does not have (or this admin may not open) counts as nothing.
  */
-export function useWaiting(): Todo[] {
-  const requests = useAdminClinicToday().data?.pendingLeaves ?? 0;
-  const papers = useAdminPapers({ state: "waiting" }).data;
-  const enquiries = useEnquiries().data?.items;
+export function useWaiting(): { list: Todo[]; loading: boolean } {
+  const clinic = useAdminClinicToday();
+  const papersQ = useAdminPapers({ state: "waiting" });
+  const enquiriesQ = useEnquiries();
+  // The tiles come together: one arriving late would push the page down under a thumb.
+  const loading = [clinic, papersQ, enquiriesQ].some((q) => q.isPending && q.fetchStatus === "fetching");
+  const requests = clinic.data?.pendingLeaves ?? 0;
+  const papers = papersQ.data;
+  const enquiries = enquiriesQ.data?.items;
   const nPapers = papers?.ready ? ((papers as AdminPapers).counts?.waiting ?? 0) : 0;
   const nNew = enquiries?.filter((e) => !e.answered).length ?? 0;
   const list: Todo[] = [
@@ -70,12 +76,28 @@ export function useWaiting(): Todo[] {
     { key: "requests", count: requests, label: "Requests", detail: "to answer", urgent: false, go: () => pushOnce("/admin/clinic/requests") },
     { key: "enquiries", count: nNew, label: "New enquiries", detail: "to answer", urgent: false, go: () => pushOnce("/admin/people?tab=enquiries") },
   ];
-  return list.filter((t) => t.count > 0);
+  return { list: list.filter((t) => t.count > 0), loading };
+}
+
+/**
+ * Where "Students who need help" goes on admin Today (low attendance, not
+ * opened for 7 days, OPD cases behind, work not sent). The place for a block
+ * that loads and hides itself, made from `admin/screens/need-help.tsx`.
+ */
+export function NeedHelpSlot({ children }: { children?: React.ReactNode }) {
+  return children ?? null;
 }
 
 /** The tiles at the top of admin Today. Nothing waiting: no tiles. */
 export function WaitingTiles() {
-  const waiting = useWaiting();
+  const { list: waiting, loading } = useWaiting();
+  if (loading)
+    return (
+      <SkeletonGroup gap={space[2]} testID="waiting-skeleton">
+        <Skeleton h={124} r={layout.radiusLg} />
+        <TwoUp h={124} />
+      </SkeletonGroup>
+    );
   if (!waiting.length) return null;
   return (
     <BlockGrid testID="waiting-tiles">
@@ -95,7 +117,7 @@ export function AdminHomeView({ data }: { data: AdminHome }) {
   const clinic = useAdminClinicToday().data;
   const failed = useFailedEmails().data?.items.length ?? 0;
   const reports = useWallReports().data?.length ?? 0;
-  const waiting = useWaiting();
+  const waiting = useWaiting().list;
   const groups = attentionGroups(data.needsLook);
   const names = (rows: { name: string }[]) => (rows.length <= 2 ? rows.map((r) => r.name).join(" and ") : `${rows[0]!.name}, ${rows[1]!.name} and ${rows.length - 2} more`);
   const toGrade = data.today.submissionsToGrade;
@@ -163,7 +185,7 @@ export function AdminHomeScreen() {
     <Screen
       tab
       title="Today"
-      lead={q.data?.dateLine || undefined}
+      lead={q.data ? q.data.dateLine || undefined : " "}
       testID="admin-home"
       onRefresh={() => void q.refetch()}
       refreshing={q.isRefetching}
@@ -171,6 +193,7 @@ export function AdminHomeScreen() {
     >
       <WaitingTiles />
       <AdminTodayBlock />
+      <NeedHelpSlot />
       <Loaded q={q} soon what="today" skeleton={<AdminHomeSkeleton />}>
         {(d) => <AdminHomeView data={d} />}
       </Loaded>

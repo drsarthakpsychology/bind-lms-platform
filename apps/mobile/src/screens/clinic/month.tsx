@@ -13,7 +13,7 @@ import { monthWeeks } from "@/clinic/date-grid";
 import { addDays, dateLabel, inIndia, isOpdKind, mondayOf, rangeLabel, relDay } from "@/clinic/logic";
 import { SessionSheet } from "@/clinic/session-sheet";
 import { Line, SessionLine2, StoneList } from "@/clinic/ui";
-import { IconButton, Label, T } from "@/ds";
+import { IconButton, T } from "@/ds";
 import { Press, springs, Swap } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
 
@@ -110,7 +110,7 @@ export function MonthCard({ today, opd }: { today: string; opd: OpdPage | undefi
   const follow = useAnimatedStyle(() => ({ transform: [{ translateX: reduce ? 0 : x.value }] }));
 
   const cell = (d: string | null, i: number) => {
-    if (!d) return <View key={i} style={{ flex: 1 }} />;
+    if (!d) return <View key={i} style={{ flex: 1, flexBasis: 0, padding: 2 }} />;
     const m = marks.get(d);
     const on = d === day;
     const opdDay = !!m?.opd;
@@ -130,7 +130,7 @@ export function MonthCard({ today, opd }: { today: string; opd: OpdPage | undefi
         }}
         feel="select"
         scale={0.9}
-        style={{ flex: 1, padding: 2 }}
+        style={{ flex: 1, flexBasis: 0, padding: 2 }}
         innerStyle={{ minHeight: 46, borderRadius: layout.radius, alignItems: "center", justifyContent: "center", gap: 2, borderWidth: 2, borderColor: on ? c.ink : "transparent", backgroundColor: opdDay && !past ? c.brand : opdDay ? c.hairline : "transparent" }}
       >
         <T num maxFontSizeMultiplier={1.2} style={{ fontFamily: d === today ? fonts.display : opdDay ? fonts.bold : fonts.medium, fontSize: 16, lineHeight: 20, color: fg, textDecorationLine: d === today ? "underline" : "none" }}>
@@ -186,7 +186,9 @@ export function MonthCard({ today, opd }: { today: string; opd: OpdPage | undefi
         </View>
       </View>
       <View style={{ gap: space[2] }} testID="month-day">
-        <Label>{rel === dateLabel(day) ? dateLabel(day, true) : `${rel}, ${dateLabel(day)}`}</Label>
+        <T v="h3" accessibilityRole="header" accessibilityLiveRegion="polite">
+          {rel === dateLabel(day) ? dateLabel(day, true) : `${rel}, ${dateLabel(day)}`}
+        </T>
         {now?.note ? <T v="small">{now.note}</T> : null}
         {now?.opd || now?.classes.length ? (
           <StoneList>

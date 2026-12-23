@@ -72,7 +72,7 @@ export type QuizAnswer =
   | { ok: false; error: string; ended?: true };
 
 export type DealQuiz = (input: { mode?: QuizMode; topic?: string; more?: boolean }) => Promise<QuizDeal>;
-export type AnswerQuiz = (input: { token: string; n: number; pick: number }) => Promise<QuizAnswer>;
+export type AnswerQuiz = (input: { token: string; n: number; pick: number; /** Revise today has its own access switch, so the server must be told. */ mode?: QuizMode }) => Promise<QuizAnswer>;
 
 /** The coach's areas (src/lib/learn/concepts), by the topic that asks them now. For links from notes and progress. */
 const TOPIC_OF_DOMAIN: Record<string, CardTopic> = { psychopathology: "words", disorders: "disorders", neuroscience: "mind", pharmacology: "medicines", therapy: "therapy", counselling: "therapy", assessment: "clinic", ethics: "law", law: "law" };

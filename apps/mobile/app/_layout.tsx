@@ -25,6 +25,7 @@ import { setCaptureBlock, useScreenshotRule } from "@/lib/screenshots";
 import { loadSettings, settingsStore } from "@/lib/settings";
 import { useReducedMotion } from "react-native-reanimated";
 
+import { soundPlace } from "@/lib/sound";
 import { growOr, PressRoot, useStackMotion } from "@/motion";
 import { forgetLink, guardTarget, linkOf, rememberLink, takeLink } from "@/nav/guard";
 import { usePushRouting } from "@/push";
@@ -183,6 +184,7 @@ function Crumb(): null {
   const pathname = usePathname();
   React.useEffect(() => {
     crumb.screen(pathname || `/${segments.join("/")}`);
+    soundPlace(pathname);
     // The screen in front changed: a repeat tap on the row that opened it is a double tap (pushOnce).
     noteRouteChange();
   }, [pathname, segments]);
@@ -235,7 +237,7 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="notification/[id]" options={{ title: "" }} />
       <Stack.Screen name="settings" options={{ title: "Settings" }} />
       <Stack.Screen name="help" options={{ title: "Help" }} />
-      <Stack.Screen name="doubts/index" options={{ title: "Doubts" }} />
+      <Stack.Screen name="doubts/index" options={({ route }) => ({ title: "Doubts", ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="doubts/ask" options={{ title: "Ask a doubt", ...m.sheet }} />
       <Stack.Screen name="doubt/[id]" options={{ title: "" }} />
       <Stack.Screen name="library" options={{ headerShown: false }} />
@@ -248,7 +250,7 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="map/index" options={{ title: "Your map" }} />
       <Stack.Screen name="map/practice" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
       <Stack.Screen name="wall" options={{ title: "Class wall" }} />
-      <Stack.Screen name="certificates" options={{ title: "Certificates" }} />
+      <Stack.Screen name="certificates" options={({ route }) => ({ title: "Certificates", ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="certificate/[id]" options={{ title: "" }} />
       <Stack.Screen name="verify/[certificateId]" options={{ title: "Verify a certificate" }} />
       <Stack.Screen name="search" options={{ headerShown: false, ...m.overlay }} />
@@ -273,13 +275,13 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="medicine/compare" options={{ title: "Compare" }} />
       <Stack.Screen name="student/[id]" options={{ title: "" }} />
       {/* The clinic screens draw their own back bar on the field (no empty header band above the title). */}
-      <Stack.Screen name="clinic/schedule" options={{ headerShown: false }} />
+      <Stack.Screen name="clinic/schedule" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="clinic/scan" options={{ headerShown: false }} />
-      <Stack.Screen name="clinic/leave" options={{ headerShown: false }} />
-      <Stack.Screen name="clinic/opd" options={{ headerShown: false }} />
+      <Stack.Screen name="clinic/leave" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="clinic/opd" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="clinic/availability" options={{ headerShown: false }} />
-      <Stack.Screen name="clinic/papers" options={{ headerShown: false }} />
-      <Stack.Screen name="clinic/attendance" options={{ headerShown: false }} />
+      <Stack.Screen name="clinic/papers" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="clinic/attendance" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="notification-settings" options={{ title: "" }} />
       <Stack.Screen name="assignments" options={{ title: "" }} />
       <Stack.Screen name="assignment/[lessonId]" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />

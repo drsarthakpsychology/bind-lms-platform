@@ -44,9 +44,8 @@ const click = async (el: HTMLElement) => act(async () => void fireEvent.click(el
 describe("Mental state exam, dealt on the server", () => {
   it("shows a finding's explanation only after the tag comes back, then deals the next interview", async () => {
     const s = server();
-    render(<MseLab serverState={null} save={async () => true} board={board} actions={s} />);
-    // It opens on an interview: no level to choose first.
-    await act(async () => {});
+    // The page deals the round, so it opens on an interview: no level to choose first.
+    render(<MseLab serverState={null} save={async () => true} board={board} actions={s} first={await s.deal()} />);
     const e = s.current();
     for (const f of e.findings) expect(document.body.textContent).not.toContain(f.why);
     for (const [i, f] of e.findings.entries()) {
@@ -67,9 +66,8 @@ describe("Mental state exam, dealt on the server", () => {
     s.tag = async () => {
       throw new Error("offline");
     };
-    render(<MseLab serverState={null} save={async () => true} board={board} actions={s} />);
-    // It opens on an interview: no level to choose first.
-    await act(async () => {});
+    // The page deals the round, so it opens on an interview: no level to choose first.
+    render(<MseLab serverState={null} save={async () => true} board={board} actions={s} first={await s.deal()} />);
     const f = s.current().findings[0];
     await click(screen.getByRole("button", { name: new RegExp(DOMAINS.find((x) => x.id === TERMS[f.a].domain)!.label.replace(/[()&]/g, ".")) }));
     await click(screen.getByRole("button", { name: new RegExp(TERMS[f.a].label.replace(/[()]/g, ".")) }));

@@ -115,7 +115,7 @@ export function nextActions(st: PathState, max = 3): NextAction[] {
   });
 
   if (topics[0]) out.push(topicAction(topics[0]));
-  if (st.due >= REVIEW_AFTER) out.push({ kind: "review", title: `Review ${st.due} missed ${st.due === 1 ? "question" : "questions"}`, why: "Spaced review makes them stick", href: "/prep/review", count: st.due });
+  if (st.due >= REVIEW_AFTER) out.push({ kind: "review", title: `Review ${st.due} missed ${st.due === 1 ? "question" : "questions"}`, why: "Spaced review makes them stick", href: "/revise", count: st.due });
 
   const mockStale = !st.lastMockAt || st.now.getTime() - Date.parse(st.lastMockAt) > WEEK;
   if (st.answered >= MOCK_AFTER && mockStale) out.push({ kind: "mock", title: st.mocks ? "Take another timed mock" : "Take your first timed mock", why: goal ? "Real exam pattern, timer and marking" : "Every subject, a timer and marking", href: "/prep/mock" });

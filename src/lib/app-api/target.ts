@@ -1,5 +1,8 @@
 import type { AppTarget } from "./contract";
 
+/** Quick quiz topics, as the game an app from before it still has. */
+const OLD_SCREEN_OF_TOPIC: Record<string, { game?: string; tool?: string }> = { medicines: { game: "rx" }, apart: { game: "sort" }, disorders: { game: "blitz" }, words: { tool: "terms" } };
+
 /**
  * Turns a website path into an app screen, so the app never parses web
  * addresses. Pure. Anything without an app screen yet answers "unknown" with
@@ -49,6 +52,13 @@ export function toAppTarget(href: string | null | undefined): AppTarget {
   if (a === "progress" || a === "journey") return { screen: "progress", web };
   if (a === "settings" || a === "me") return { screen: "settings", web };
   if (a === "practice" || a === "practise" || a === "prep" || a === "tools") return { screen: "practice", tool: b ?? null, web };
+  // Two pages the first app builds have no screen for. The newer app reads `web`; an older one
+  // goes by `screen`, so it gets the game it still has on that topic, or its own nearest tab.
+  if (a === "revise") return { screen: "practice", tool: "prep", web };
+  if (a === "games" && b === "quiz") {
+    const old = OLD_SCREEN_OF_TOPIC[query.get("topic") ?? ""];
+    return old?.game ? { screen: "game", game: old.game, web } : { screen: "practice", tool: old?.tool ?? null, web };
+  }
   if (a === "games") return { screen: "game", game: b ?? null, web };
   return { screen: "unknown", web };
 }
