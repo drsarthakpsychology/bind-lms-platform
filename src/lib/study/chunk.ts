@@ -179,7 +179,8 @@ function name(run: Item[], sectionTitle: string, first: boolean, heading: string
   return { title: own ? plain(own) : `${heading}, continued`, ...under, quiet: true, blocks, words };
 }
 
-const CRITERION = /(?:^|\s)([A-H])\.\s+(?=\S)/g;
+// A letter counts only at the start or after a sentence has ended, so "vitamin D. deficiency" is left alone.
+const CRITERION = /(?:^|(?<=[.;:!?)*])\s)([A-H])\.\s+(?=\S)/g;
 /** "A. ... B. ... C. ..." run into one paragraph becomes one paragraph for each letter. */
 export function splitCriteria(text: string): string[] | null {
   if (!/^A\.\s+\S/.test(text)) return null;

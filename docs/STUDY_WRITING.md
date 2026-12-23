@@ -58,12 +58,46 @@ how to write it in a case sheet, `sounds` is how a patient says it.
 Criteria: start each on its own line as `A. ...`, `B. ...`, `C. ...`. They are
 laid out one below the other, with the letter in bold.
 
-## Student and clinician text
+## One text for everyone, and "Go deeper"
 
-`:::student` and `:::clinician` show in one reading view only. A clinician
-block joins the part before it, so nobody meets an empty page. First line the
-point, then three to five bullets, one fact each. Do not write a part that
-only has clinician text.
+There is one text. No Student view, no Clinician view, no "Read as". It starts
+plain and grows to specialist depth, so everyone can read all of it in order.
+
+A closed line can hold a side road, under the idea it belongs to:
+
+```
+:::deeper How sure are we about serotonin?
+Trials, debate, receptor detail.
+:::
+```
+
+The student sees **Go deeper: How sure are we about serotonin?** and one tap
+opens it in place. The title is required and says what is inside, in 8 words
+or fewer. One fold a part at most. A part always has its own main text: a fold
+is never a part by itself.
+
+Sort every old `:::clinician` and `:::student` block by this table, top row first:
+
+| The block says | It goes to |
+|---|---|
+| Danger, risk, warning signs, when to refer, law, consent, keeping records, what to ask or do in clinic, screening scores | The main text, in plain words, early in the section |
+| Criteria, names, and anything a question in the topic asks | The main text |
+| Doses, blood checks, brands | The medicine page. Leave one line naming the medicine, and keep only what is different for this illness |
+| Trial numbers, meta-analyses, the history of an argument, receptor detail, rare types | `:::deeper`, or open main text when the section is `[advanced]` |
+| The same thing the main text already says | Delete it |
+
+- Not sure between the main text and a fold: main text.
+- Nothing dangerous, legal or needed in OPD may sit in a fold.
+- No question may ask something that is only in a fold.
+- In an `[advanced]` section the deep text is the main text, not a fold.
+- A dangerous fact that you change, not only move, goes on the doctor's list.
+- A plain word and its case-sheet word belong together in one sentence: "She
+  says food has no taste. In a case sheet: anhedonia."
+
+A rebuilt topic holds no `:::clinician` and no `:::student`. Until a topic is
+rebuilt, its old clinician blocks show as Go deeper lines and its old student
+blocks as ordinary text. The checks in `chunk.test.ts` hold a topic to these
+rules from its first `:::deeper`.
 
 ## Tables
 
