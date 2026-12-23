@@ -4,7 +4,7 @@
  * the row stays and says so. Zero rows are left out.
  */
 
-export type CohortWaiting = { id: string; name: string; /** Everything on the Requests page: leave, OPD leave, online. */ requests: number | null; /** Papers of cases done offline: an OPD day's cases are approved on its session. */ papers: number | null; /** Students whose OPD day was taken off and who have no other yet. */ needsDay?: readonly { userId: string; name: string | null }[] };
+export type CohortWaiting = { id: string; name: string; /** Everything on the Requests page: leave, OPD leave, online. */ requests: number | null; /** Papers of cases done offline: an OPD day's cases are approved on its session. */ papers: number | null; /** Students who said they are held up today. */ heldUp: number | null; /** Students whose OPD day was taken off and who have no other yet. */ needsDay?: readonly { userId: string; name: string | null }[] };
 export type GlobalWaiting = { submissions: number | null; doubts: number | null; concerns: number | null; replies: number | null; enquiries: number | null; failedEmails: number | null };
 export type TodayWaiting = { key: string; label: string; detail: string; href: string; icon: string; count: number | null };
 
@@ -14,9 +14,11 @@ export const giveDayHref = (cohortId: string | null, userId: string): string => 
 export function waitingRows(cohorts: readonly CohortWaiting[], g: GlobalWaiting, canReply: boolean): TodayWaiting[] {
   const rows: TodayWaiting[] = [];
   const many = cohorts.length > 1;
-  const per = (key: "requests" | "papers", label: string, detail: string, icon: string, href: (id: string) => string) => {
+  const per = (key: "heldUp" | "requests" | "papers", label: string, detail: string, icon: string, href: (id: string) => string) => {
     for (const c of cohorts) rows.push({ key: `${key}-${c.id}`, label: many ? `${label}, ${c.name}` : label, detail, icon, count: c[key], href: href(c.id) });
   };
+  // First: it is about the next hour.
+  per("heldUp", "Held up today", "See who is late and when they reach", "clock", (id) => `/admin/clinic/travel?cohort=${id}`);
   per("requests", "Requests", "Leave, OPD leave and online", "calendarOff", (id) => `/admin/clinic/requests?cohort=${id}`);
   for (const c of cohorts) {
     const n = c.needsDay?.length ?? 0;

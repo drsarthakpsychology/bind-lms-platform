@@ -1,5 +1,7 @@
 "use client";
 
+import { AskHere } from "@/components/doubts/ask-here";
+import { questionKey } from "@/lib/doubts/place";
 import * as React from "react";
 import { startHowTo } from "@/components/help/how-to";
 import { AlertTriangle, ArrowDown, ArrowRight, ArrowUp, BookOpen, Hospital, MapPin, Minus, Play, RotateCcw, Users, Vote } from "lucide-react";
@@ -343,7 +345,6 @@ function SoloPlay({ start, campaign, pick: pickOnServer, onExit, onAgain, onNext
   const [scene, setScene] = React.useState<Scene>(start.scene);
   const [reveal, setReveal] = React.useState<WardReveal | null>(null);
   const [end, setEnd] = React.useState<WardEnd | null>(null);
-  const [result, setResult] = React.useState<{ xp: number; saved: boolean } | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [lost, setLost] = React.useState<string | null>(null);
   const [hints, setHints] = useHintStatus();
@@ -377,14 +378,13 @@ function SoloPlay({ start, campaign, pick: pickOnServer, onExit, onAgain, onNext
       // Done on this device straight away; the server records it too.
       noteAnswer("ward", campaign, (r.end?.score ?? 0) >= 50, { server: false });
       setEnd(r.end ?? null);
-      setResult({ xp: r.saved ? (r.xp ?? 0) : 0, saved: !!r.saved });
       if (r.saved && r.xp) creditServerPlay(r.xp);
     }
     // Saved progress (src/lib/cases): the signed game, this browser at once, the server shortly after.
     else saveCaseProgress("ward", campaign, { token: r.token } satisfies Saved);
   }
 
-  if (scene.done && !reveal && end) return <EndScreen title={scene.title} end={end} xp={result ? result.xp : null} onAgain={onAgain} onNext={onNext} onExit={onExit} />;
+  if (scene.done && !reveal && end) return <EndScreen title={scene.title} end={end} onAgain={onAgain} onNext={onNext} onExit={onExit} />;
 
   return (
     <Stage
@@ -526,7 +526,7 @@ function Stage({
             </Panel>
           ) : null}
 
-          {reveal ? <RevealCard r={reveal} onNext={onNext} nextLabel={nextLabel} /> : null}
+          {reveal ? <RevealCard r={reveal} title={scene.title} onNext={onNext} nextLabel={nextLabel} /> : null}
         </div>
         <Dials vars={dials} before={reveal?.before ?? null} />
       </div>
@@ -593,7 +593,7 @@ function Dials({ vars, before }: { vars: Vars; before: Vars | null }) {
   );
 }
 
-function RevealCard({ r, onNext, nextLabel }: { r: WardReveal & { teamLine?: string }; onNext: () => void; nextLabel: string }) {
+function RevealCard({ r, title, onNext, nextLabel }: { r: WardReveal & { teamLine?: string }; title: string; onNext: () => void; nextLabel: string }) {
   const good = r.q === "best";
   return (
     <Panel className={cn("space-y-3", good ? m.pop : m.shake)} aria-live="polite">
@@ -612,6 +612,7 @@ function RevealCard({ r, onNext, nextLabel }: { r: WardReveal & { teamLine?: str
           <p className="mt-1 text-small">{r.best.why}</p>
         </div>
       ) : null}
+      <AskHere key={r.text} place={{ at: "case", page: title, part: r.chapterTitle, q: { key: questionKey("ward", `${title} ${r.best?.text ?? r.text}`), text: r.beats[r.beats.length - 1] ?? r.text, right: r.best?.text ?? r.text, pick: r.text } }} />
       {/* Phones: Next sits low, in thumb reach. */}
       <ThumbBar label="Next step">
         <Btn variant="primary" size="lg" className="w-full" onClick={onNext} autoFocus>
@@ -623,7 +624,7 @@ function RevealCard({ r, onNext, nextLabel }: { r: WardReveal & { teamLine?: str
 }
 
 /* ------------------------------------------------------------------- end */
-function EndScreen({ title, end, xp, onAgain, onNext, onExit, teamLine }: { title: string; end: WardEnd; xp: number | null; onAgain?: () => void; onNext?: () => void; onExit: () => void; teamLine?: string }) {
+function EndScreen({ title, end, onAgain, onNext, onExit, teamLine }: { title: string; end: WardEnd; onAgain?: () => void; onNext?: () => void; onExit: () => void; teamLine?: string }) {
   const score = end.score;
   const tone: Tone = score >= 72 ? "good" : score >= 50 ? "part" : "bad";
   const strong = end.log.filter((l) => l.q === "best").length;
@@ -659,7 +660,6 @@ function EndScreen({ title, end, xp, onAgain, onNext, onExit, teamLine }: { titl
         <Stat label="Strong calls" value={`${strong}/${end.log.length}`} />
         <Stat label="Risk at the end" value={end.vars.risk} />
         <Stat label="Trust at the end" value={end.vars.trust} />
-        <Stat label="XP earned" value={xp === null ? "…" : `+${xp}`} />
       </div>
 
       {end.review?.length ? (
@@ -755,7 +755,7 @@ function TeamPlay({ teamId, actions, onExit }: { teamId: string; actions: Action
   };
 
   const teamLine = `${view.name}: ${view.members.map((x) => x.name).join(", ")}`;
-  if (scene.done && !pending && view.end) return <EndScreen title={scene.title} end={view.end} xp={view.xp} onExit={onExit} teamLine={teamLine} />;
+  if (scene.done && !pending && view.end) return <EndScreen title={scene.title} end={view.end} onExit={onExit} teamLine={teamLine} />;
 
   const reveal: (WardReveal & { teamLine?: string }) | null = pending ? { ...pending, teamLine: `The team chose ${pending.letter}${pending.voters ? ` (${pending.voters} vote${pending.voters === 1 ? "" : "s"} in)` : ""}.` } : null;
   const nextAfter = seen + 1 < view.reveals.length ? "Next result" : scene.done ? "See the ending" : reveal && scene.chapter !== reveal.chapter ? "Next session" : "Next call";

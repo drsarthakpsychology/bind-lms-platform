@@ -10,6 +10,7 @@ import { Group, Panel } from "@/admin/ui";
 import { Button, Field, Sheet, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { openLink } from "@/lib/open";
+import { pdfCheckLines } from "@/lib/patient-details";
 import { Press } from "@/motion";
 import { layout, space } from "@/theme";
 import { adminClinicCalls } from "../api";
@@ -157,6 +158,11 @@ export function VisitCases({ d, write }: { d: W.ClinicAdminVisitCases; write: bo
               row(
                 v,
                 <>
+                  {pdfCheckLines(v.check).map((l) => (
+                    <Status key={l} tone="warn">
+                      {l}
+                    </Status>
+                  ))}
                   {write ? <Button label={`Accept ${v.cases === null ? "" : caseCount(v.cases)}`.trim()} busy={busy === `${v.paperId}:accept`} disabled={!!busy} needsServer onPress={() => void decide(v, { decision: "accept", ...(v.cases === null ? {} : { cases: v.cases }) })} testID={`visit-${v.assignmentId}-accept`} /> : null}
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
                     {openPdf(v)}

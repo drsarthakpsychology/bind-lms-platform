@@ -5,7 +5,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type { SmartPayout, SmartPlay } from "@/api/contract";
-import { Button, Label, QuietEmpty, Row, RowList, Stone, T } from "@/ds";
+import { Button, Label, QuietEmpty, Row, Stone, T } from "@/ds";
 import { Swap } from "@/motion";
 import { Rich } from "@/study/rich";
 import { space } from "@/theme";
@@ -35,28 +35,13 @@ function PayoutPanel({ p, title, right, total, children }: { p: SmartPayout; tit
       total={total}
       line={p.goalHit ? "Daily goal done. Well done." : undefined}
       stats={[
-        { label: "XP", value: `+${p.xp}` },
-        { label: "Streak", value: `${p.streak.count} ${p.streak.count === 1 ? "day" : "days"}` },
-        { label: "Level", value: String(p.level.level) },
+        { label: "Days in a row", value: String(p.streak.count) },
       ]}
     >
       <View style={{ gap: space[3] }} testID="smart-payout">
         <T v="h2" accessibilityLabel={`${p.stars} of 3 stars`}>
           {stars(p.stars)}
         </T>
-        <RowList>
-          {p.lines.map((l) => (
-            <Row key={l.label} title={l.label} trailing={`+${l.xp}`} chevron={false} />
-          ))}
-        </RowList>
-        {p.levelUp ? (
-          <Stone>
-            <T v="label" tone="muted">
-              Level up
-            </T>
-            <T v="h3">{`Level ${p.levelUp.to}: ${p.levelUp.title}`}</T>
-          </Stone>
-        ) : null}
         {p.newBadges.length ? (
           <View style={{ gap: space[2] }}>
             <Label>{p.newBadges.length > 1 ? "New badges" : "New badge"}</Label>
@@ -65,9 +50,6 @@ function PayoutPanel({ p, title, right, total, children }: { p: SmartPayout; tit
             ))}
           </View>
         ) : null}
-        <T v="small" tone="muted">
-          {`Level ${p.level.level}, ${p.level.title}${p.level.nextTitle && p.level.toNext ? `. ${p.level.toNext} XP to ${p.level.nextTitle}` : ""}${p.streak.usedFreeze ? ". A streak freeze was used." : ""}`}
-        </T>
         {children}
       </View>
     </EndPanel>

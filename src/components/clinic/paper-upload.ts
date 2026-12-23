@@ -6,12 +6,13 @@
  * never makes a second one. No React here, so it is tested on its own.
  */
 import type { ClinicOpdPaperDone, ClinicOpdPaperKind, ClinicOpdPaperUpload } from "@/lib/app-api/contract";
+import type { PatientDetail } from "@/lib/privacy/patient-details";
 
 export const NOT_PDF = "This is not a PDF. Scan it to PDF and try again.";
 export const tooBig = (maxBytes: number) => `This file is too big. The most is ${Math.round(maxBytes / (1024 * 1024))} MB.`;
 export const LOST = "The upload stopped. Check your connection and press Try again.";
 
-type R<T> = { ok: true; data: T } | { ok: false; error: string; code?: string };
+type R<T> = { ok: true; data: T } | { ok: false; error: string; code?: string; patient?: PatientDetail[] };
 
 /** Sends the bytes; resolves with the HTTP status. */
 export type PutFn = (url: string, file: Blob, headers: Record<string, string>, onProgress: (loaded: number) => void, signal: AbortSignal) => Promise<number>;
@@ -48,7 +49,7 @@ export async function uploadPaper(input: {
   put: PutFn;
   onProgress: (pct: number) => void;
   signal: AbortSignal;
-}): Promise<{ ok: true; done: ClinicOpdPaperDone } | { ok: false; error: string; cancelled?: boolean }> {
+}): Promise<{ ok: true; done: ClinicOpdPaperDone } | { ok: false; error: string; cancelled?: boolean; /** What in the PDF seems to name a patient. */ patient?: PatientDetail[] }> {
   const bad = await checkPdf(input.file, input.maxBytes);
   if (bad) return { ok: false, error: bad };
   const name = input.file.name && /\.pdf$/i.test(input.file.name) ? input.file.name.slice(-200) : "case-paper.pdf";
@@ -62,7 +63,7 @@ export async function uploadPaper(input: {
     return { ok: false, error: LOST };
   }
   const done = await input.finish(place.data.paperId);
-  if (!done.ok) return { ok: false, error: done.error };
+  if (!done.ok) return { ok: false, error: done.error, ...(done.patient ? { patient: done.patient } : {}) };
   input.onProgress(100);
   return { ok: true, done: done.data };
 }

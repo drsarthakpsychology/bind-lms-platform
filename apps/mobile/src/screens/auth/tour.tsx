@@ -14,7 +14,7 @@ type IconType = React.ComponentType<{ size?: number; color?: string; strokeWidth
 
 /** The five tabs, in the order of the tab bar (app/(student)/_layout.tsx). */
 export const TOUR_TABS: { id: string; area: Area; name: string; icon: IconType; line: string; points: [string, string, string] }[] = [
-  { id: "today", area: "home", name: "Today", icon: House, line: "What matters right now.", points: ["Your next OPD day and your next class", "The lesson you stopped, ready to pick up", "Your cases, and a way to say you can't come"] },
+  { id: "today", area: "home", name: "Today", icon: House, line: "What matters right now.", points: ["Your next OPD day and your next class", "The lesson you stopped, ready to pick up", "Your cases, and Leave when you need a day off"] },
   { id: "learn", area: "learn", name: "Learn", icon: BookOpen, line: "Lectures, study topics, medicines.", points: ["Watch lectures and keep your place", "Look up any medicine or note", "Send assignments and ask doubts"] },
   { id: "practise", area: "practise", name: "Practise", icon: Target, line: "Cases and games for your clinical eye.", points: ["A case of the day in about five minutes", "Games that train what you notice", "Practice sets and full mocks"] },
   { id: "clinic", area: "home", name: "Clinic", icon: CalendarDays, line: "OPD, classes, leave, attendance.", points: ["Your OPD days, your team and your cases", "Scan in for a class", "Leave, and how your attendance stands"] },

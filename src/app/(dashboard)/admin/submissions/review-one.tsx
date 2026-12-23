@@ -34,6 +34,7 @@ export function ReviewOne({
   id,
   status,
   text,
+  details = null,
   linkUrl,
   note,
   audioPath,
@@ -52,6 +53,8 @@ export function ReviewOne({
   id: string;
   status: St;
   text: string | null;
+  /** The mark when the text may name a patient. */
+  details?: string | null;
   linkUrl: string | null;
   note: string | null;
   audioPath: string | null;
@@ -146,6 +149,7 @@ export function ReviewOne({
             {linkUrl}
           </a>
         ) : null}
+        {details ? <p className="type-small font-semibold text-status-alert-fg">{details}</p> : null}
         {text ? <p className="type-reading whitespace-pre-wrap [overflow-wrap:anywhere]">{text}</p> : null}
         {note ? (
           <p className="border-l-2 border-[var(--ds-card-line)] pl-3 type-small [overflow-wrap:anywhere]">

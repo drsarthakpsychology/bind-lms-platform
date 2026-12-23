@@ -4,6 +4,8 @@ import * as React from "react";
 import { Loader2 } from "lucide-react";
 
 import { countWords, wordProblem } from "@/lib/course/words";
+import { DetailsFound } from "@/components/forms/details-found";
+import type { PatientDetail } from "@/lib/privacy/patient-details";
 import { fieldClass, labelClass, primaryButton, textButton } from "@/components/ds/parts";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
@@ -73,6 +75,7 @@ export function TaskTextForm({
   const [editing, setEditing] = React.useState(!sentText || Boolean(startOpen));
   const [sending, setSending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [patient, setPatient] = React.useState<PatientDetail[] | null>(null);
   const [nudge, setNudge] = React.useState(0);
   // Sent back to do again, with unsent changes from an earlier visit: the sent answer shows first and the changes are offered, as everywhere else.
   const [resumed, setResumed] = React.useState(false);
@@ -89,7 +92,7 @@ export function TaskTextForm({
   const overMax = maxWords ? words > maxWords : false;
   const limits = limitLine(minWords, maxWords);
 
-  async function send(e?: React.FormEvent) {
+  async function send(e?: React.FormEvent, falseAlarm = false) {
     e?.preventDefault();
     if (sending) return;
     const text = value.trim();
@@ -103,6 +106,7 @@ export function TaskTextForm({
     }
     haptic("tap");
     setError(null);
+    setPatient(null);
     setSending(true);
     setEditing(false);
     hooks.begin({ state: "sent", isLate: wouldBeLate(dueAt, Date.now()), text });
@@ -110,8 +114,10 @@ export function TaskTextForm({
     try {
       const fd = new FormData();
       fd.set("textContent", text);
+      if (falseAlarm) fd.set("falseAlarm", "1");
       const r = await submitTextAssignment(assignmentId, { error: null }, fd);
       failure = r.error;
+      if (r.patient) setPatient(r.patient);
     } catch {
       failure = OFFLINE;
     }
@@ -176,7 +182,7 @@ export function TaskTextForm({
 
   const message = error ?? null;
   return (
-    <form onSubmit={send} noValidate className="flex min-w-0 flex-col gap-2">
+    <form onSubmit={(e) => void send(e)} noValidate className="flex min-w-0 flex-col gap-2">
       <label htmlFor={`${id}-text`} className={labelClass}>
         {label}
       </label>
@@ -190,6 +196,7 @@ export function TaskTextForm({
           setTouched(true);
           draft.setValue(e.target.value);
           setError(null);
+          setPatient(null);
         }}
         aria-invalid={message || overMax ? true : undefined}
         aria-describedby={`${id}-count`}
@@ -202,7 +209,9 @@ export function TaskTextForm({
         </p>
         {unsent ? <p className="type-small text-muted-foreground">Kept on this device until you send.</p> : null}
       </div>
-      {message ? (
+      {patient ? (
+        <DetailsFound found={patient} busy={sending} onFalseAlarm={() => void send(undefined, true)} />
+      ) : message ? (
         <p key={nudge} role="alert" className="ds-nudge type-small text-status-alert-fg [overflow-wrap:anywhere]">
           {message}
         </p>

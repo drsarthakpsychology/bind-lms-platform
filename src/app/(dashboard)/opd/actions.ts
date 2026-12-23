@@ -19,10 +19,11 @@ import { finishUpload, listMyCases, myPaperFile, removeMyPaper, startUpload, upl
 import { paperStore } from "@/lib/clinic/papers/storage";
 import { idOrNull, isUuid } from "@/lib/clinic/schemas";
 import { myVisitCases, sendVisit, startVisitUpload, visitSendSchema, visitUploadSchema } from "@/lib/clinic/visit-cases";
+import { patientIn, type PatientDetail } from "@/lib/privacy/patient-details";
 import { rateLimitWrite } from "@/lib/rate-limit";
 import { askDoubt } from "../doubts/actions";
 
-export type MyPapersResult<T> = { ok: true; data: T } | { ok: false; code: ApiErrorCode; error: string };
+export type MyPapersResult<T> = { ok: true; data: T } | { ok: false; code: ApiErrorCode; error: string; /** What in the file seems to name a patient: the student may say it is a false alarm. */ patient?: PatientDetail[] };
 
 const PLAIN: Partial<Record<ApiErrorCode, string>> = {
   unauthenticated: "Please sign in again, then upload.",
@@ -38,7 +39,7 @@ async function run<T>(fn: (p: Profile) => Promise<T>, limit = false): Promise<My
     if (limit && !(await rateLimitWrite(`web:clinic-papers:${p.id}`, 30))) throw new ApiFail("rate_limited");
     return { ok: true, data: await fn(p) };
   } catch (e) {
-    if (e instanceof ApiFail) return { ok: false, code: e.code, error: e.message && e.message !== MESSAGE[e.code] ? e.message : (PLAIN[e.code] ?? e.message) };
+    if (e instanceof ApiFail) return { ok: false, code: e.code, error: e.message && e.message !== MESSAGE[e.code] ? e.message : (PLAIN[e.code] ?? e.message), ...patientIn(e.details) };
     console.error("my opd papers failed:", e instanceof Error ? (e.stack ?? e.message) : e);
     return { ok: false, code: "server_error", error: PLAIN.server_error! };
   }
@@ -68,10 +69,10 @@ export async function startMyPaper(caseId: unknown, body: unknown): Promise<MyPa
 }
 
 /** `detailsRemoved`: the tick that the patient's details are not in the PDF. Nothing is handed in without it. */
-export async function finishMyPaper(paperId: unknown, detailsRemoved: unknown): Promise<MyPapersResult<ClinicOpdPaperDone>> {
+export async function finishMyPaper(paperId: unknown, detailsRemoved: unknown, falseAlarm?: unknown): Promise<MyPapersResult<ClinicOpdPaperDone>> {
   const r = await run((p) => {
     if (detailsRemoved !== true) throw new ApiFail("bad_request", "Remove the patient's details from the PDF, then tick the box.");
-    return finishUpload(clinicDb(), paperStore(), p.id, id(paperId, "That upload was not found. Upload the paper again."), Date.now());
+    return finishUpload(clinicDb(), paperStore(), p.id, id(paperId, "That upload was not found. Upload the paper again."), Date.now(), falseAlarm === true);
   }, true);
   if (r.ok) fresh();
   return r;

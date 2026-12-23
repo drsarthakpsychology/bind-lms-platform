@@ -79,11 +79,11 @@ function renderPage(over: Partial<Parameters<typeof LeavePage>[0]> = {}) {
 }
 
 describe("the Leave page views", () => {
-  it("shows the balance line and three tabs, opening on I can't come", () => {
+  it("shows the balance line and three tabs, opening on Leave", () => {
     renderPage();
     expect(screen.getByText("leaves left")).toBeInTheDocument();
     expect(screen.getByText(/Allowed 4 · Used 1/)).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "I can't come" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("tab", { name: "Leave" }).getAttribute("aria-selected")).toBe("true");
     expect(screen.getByRole("heading", { name: "Which day can't you come?" })).toBeInTheDocument();
   });
 
@@ -102,21 +102,21 @@ describe("the Leave page views", () => {
 
   it("opens the online view from a deep link when online is switched on", () => {
     renderPage({ online: onlineData(), initialView: "online" });
-    expect(screen.getByRole("tab", { name: "Attend online" }).getAttribute("aria-selected")).toBe("true");
-    expect(screen.getByRole("heading", { name: "Attend online" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Online" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("heading", { name: "Online" })).toBeInTheDocument();
   });
 
   it("keeps a draft when switching away and back", () => {
     renderPage();
     fireEvent.change(screen.getAllByRole("textbox", { name: "Reason" })[0], { target: { value: "Family wedding" } });
     fireEvent.click(screen.getByRole("tab", { name: "My requests" }));
-    fireEvent.click(screen.getByRole("tab", { name: "I can't come" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Leave" }));
     expect((screen.getAllByRole("textbox", { name: "Reason" })[0] as HTMLTextAreaElement).value).toBe("Family wedding");
   });
 
   it("says online is not switched on when the server sends none", () => {
     renderPage();
-    fireEvent.click(screen.getByRole("tab", { name: "Attend online" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Online" }));
     expect(screen.getByText("Online attendance is not switched on yet.")).toBeInTheDocument();
   });
 });
@@ -183,7 +183,7 @@ describe("withdraw from My requests", () => {
     const a = leaveActions();
     a.daysOff = { add: vi.fn(), remove };
     renderPage({ data: { ...data(), daysOff }, actions: a, initialView: "requests" });
-    expect(screen.getByText("Days off OPD", { selector: "span" })).toBeInTheDocument();
+    expect(screen.getByText("OPD leave", { selector: "span" })).toBeInTheDocument();
     expect(screen.getByText("Exams at college")).toBeInTheDocument();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Take back" })));
     expect(remove).toHaveBeenCalledWith("g1");

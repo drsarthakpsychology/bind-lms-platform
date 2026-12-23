@@ -5,14 +5,14 @@ import { cn } from "@/lib/utils";
 
 /**
  * The things a student does most on OPD, one tap each at the top of the page
- * (owner, 20 and 23 Dec 2026): send the day's cases, and "I can't come" (one
+ * (owner, 20 and 23 Dec 2026): send the day's cases, and Leave (one
  * place for every day: leave for a class, OPD leave for an OPD day). Scan shows only on a day with a class to scan (owner, 23 Dec
  * 2026: OPD attendance is marked by the admin). Large targets, plain words.
  */
 export const QUICK = [
   { href: "/attendance/scan", label: "Scan attendance", icon: QrCode, needs: "scan" as const },
   { href: "/opd?view=papers", label: "Send my cases", icon: FileUp, needs: "papers" as const },
-  { href: "/leave", label: "I can't come", icon: CalendarOff },
+  { href: "/leave", label: "Leave", icon: CalendarOff },
   { href: "/clinic/travel", label: "Travel, or held up", icon: Bus },
 ];
 

@@ -124,12 +124,18 @@ export function readLink(v: unknown): W.ClinicOpdFileLink {
   return { url, expiresAt: str(r.expiresAt) };
 }
 
+/** What the server saw inside the PDF (nothing from an older server). */
+export function readCheck(v: unknown): { check?: W.ClinicPaperCheck } {
+  if (!v || typeof v !== "object") return {};
+  const r = obj(v);
+  return { check: { scan: bool(r.scan), found: arr<unknown>(r.found).filter((k): k is W.PatientDetailKind => k === "phone" || k === "email" || k === "id" || k === "name") } };
+}
 export function readAdminPaper(v: unknown): W.ClinicOpdAdminPaper | null {
   const p = readPaper(v);
   const r = obj(v);
   const caseDate = day(r.caseDate);
   if (!p || !str(r.caseId) || !str(r.userId) || !caseDate) return null;
-  return { ...p, caseId: str(r.caseId), userId: str(r.userId), name: strOr(r.name), roll: strOr(r.roll), caseDate, caseSource: oneOf(r.caseSource, SOURCES, "opd"), dueOn: day(r.dueOn), reviewer: strOr(r.reviewer) };
+  return { ...p, caseId: str(r.caseId), userId: str(r.userId), name: strOr(r.name), roll: strOr(r.roll), caseDate, caseSource: oneOf(r.caseSource, SOURCES, "opd"), dueOn: day(r.dueOn), reviewer: strOr(r.reviewer), ...readCheck(r.check) };
 }
 
 export type AdminPapers = W.ClinicOpdAdminPapers & { ready: true };
@@ -242,7 +248,7 @@ const fileKey = (caseId: string, kind: string, f: Picked) => `${caseId}|${kind}|
  * (0 to 1, never backwards). Throws the server's own words on a refusal
  * (not a PDF, too big, closed), and a plain line when the connection fails.
  */
-export async function uploadPaper(caseId: string, kind: W.ClinicOpdPaperKind, f: Picked, onShare: (share: number) => void, job: PaperJob): Promise<W.ClinicOpdPaperDone> {
+export async function uploadPaper(caseId: string, kind: W.ClinicOpdPaperKind, f: Picked, onShare: (share: number) => void, job: PaperJob, falseAlarm = false): Promise<W.ClinicOpdPaperDone> {
   const bytes = f.size;
   if (bytes === null) throw new ApiFailure("bad_request", UNREADABLE, 0);
   const key = fileKey(caseId, kind, f);
@@ -263,7 +269,7 @@ export async function uploadPaper(caseId: string, kind: W.ClinicOpdPaperKind, f:
   }
   tell(0.95);
   const paperId = job.paperId!;
-  const done = readDone(await withTries(() => api.post<unknown>(`/clinic/opd/papers/${encodeURIComponent(paperId)}/done`, { detailsRemoved: true })));
+  const done = readDone(await withTries(() => api.post<unknown>(`/clinic/opd/papers/${encodeURIComponent(paperId)}/done`, { detailsRemoved: true, ...(falseAlarm ? { falseAlarm: true } : {}) })));
   tell(1);
   return done;
 }

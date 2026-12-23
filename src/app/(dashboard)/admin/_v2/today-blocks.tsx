@@ -1,6 +1,6 @@
 import * as React from "react";
 import Link from "next/link";
-import { CalendarDays, CalendarX2, ClipboardCheck, FileCheck, Mail, MessageCircleQuestion, Play, Radar, ShieldCheck, Stethoscope, type LucideIcon } from "lucide-react";
+import { CalendarDays, Clock, CalendarX2, ClipboardCheck, FileCheck, Mail, MessageCircleQuestion, Play, Radar, ShieldCheck, Stethoscope, type LucideIcon } from "lucide-react";
 
 import { BATCH_LABEL, KIND_LABEL, dayLong, timeRange } from "@/components/clinic/format";
 import { BlockMeter, EmptyLine, Fold, PageFrame, Row, RowList, Section, Tile, TileGrid } from "@/components/ds";
@@ -15,7 +15,7 @@ import type { HomeTodo } from "./home";
  * number its page shows. Slower things sit in a fold at the end.
  */
 
-const ICON: Record<string, LucideIcon> = { calendarOff: CalendarX2, calendar: CalendarDays, play: Play, fileCheck: FileCheck, clipboardCheck: ClipboardCheck, doubt: MessageCircleQuestion, shieldCheck: ShieldCheck, radar: Radar, mail: Mail };
+const ICON: Record<string, LucideIcon> = { calendarOff: CalendarX2, clock: Clock, calendar: CalendarDays, play: Play, fileCheck: FileCheck, clipboardCheck: ClipboardCheck, doubt: MessageCircleQuestion, shieldCheck: ShieldCheck, radar: Radar, mail: Mail };
 
 function SessionTile({ s, first, size }: { s: TodaySession; first: boolean; size: 1 | 2 }) {
   const opd = isOpdKind(s.kind);

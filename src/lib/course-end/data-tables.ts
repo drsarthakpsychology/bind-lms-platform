@@ -52,7 +52,7 @@ export const DATA_GROUPS: readonly DataGroup[] = [
     tables: [
       t("clinic_attendance", "Attendance"),
       t("clinic_attendance_removed", "Attendance that was taken away"),
-      t("clinic_online_marks", "Online attendance"),
+      t("clinic_online_marks", "Online"),
       t("clinic_online_requests", "Requests to attend online"),
       t("clinic_leave_requests", "Leave"),
       t("clinic_leave_allowances", "Leaves allowed", { order: "cohort_id" }),
@@ -61,7 +61,7 @@ export const DATA_GROUPS: readonly DataGroup[] = [
       t("clinic_opd_prefs", "Morning or evening", { order: "cohort_id" }),
       t("clinic_opd_round_prefs", "Your answers for each OPD plan", { order: "round_id" }),
       t("clinic_opd_away", "Days you cannot come", { order: "date" }),
-      t("clinic_opd_away_ranges", "Days off OPD"),
+      t("clinic_opd_away_ranges", "OPD leave"),
       t("clinic_day_requests", "Requests to change a day"),
       t("clinic_travel", "Travel for your OPD days", { order: "day" }),
       t("clinic_opd_assignments", "OPD days"),

@@ -4,6 +4,17 @@ import type { DoubtPlace } from "@/api/contract";
 export const WRONG_TEXT = "I think this answer is wrong";
 const LABEL: Record<DoubtPlace["at"], string> = { notes: "Study notes", quiz: "Question", lecture: "Lecture", case: "Case", medicine: "Medicine" };
 
+/**
+ * A steady key for a question that has no id of its own on this screen (a dealt
+ * round): the game and a short hash of its words. The website and the app make
+ * the same one, so an answered doubt shows on both.
+ */
+export function questionKey(game: string, text: string): string {
+  let h = 5381;
+  for (const ch of text.replace(/\s+/g, " ").trim()) h = (Math.imul(h, 33) ^ ch.codePointAt(0)!) >>> 0;
+  return `${game}:${h.toString(36)}`;
+}
+
 export function placeLine(p: DoubtPlace): string {
   return [LABEL[p.at], p.page, p.part, p.q?.pick ? `you picked "${p.q.pick.length > 40 ? `${p.q.pick.slice(0, 37)}...` : p.q.pick}"` : null].filter(Boolean).join(" · ");
 }

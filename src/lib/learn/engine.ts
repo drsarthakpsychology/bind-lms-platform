@@ -614,7 +614,7 @@ export const BADGES: Record<string, { title: string; text: string; icon: string 
   goal_5: { title: "Goal getter", text: "Hit your daily goal 5 times", icon: "◎" },
   review_25: { title: "Memory builder", text: "25 review answers right", icon: "↻" },
   blitz_15: { title: "Quick thinker", text: "15 right in one Blitz round", icon: "⏱" },
-  xp_1000: { title: "Four figures", text: "1,000 XP earned", icon: "Ⅿ" },
+  xp_1000: { title: "Four figures", text: "Your first big stretch of study", icon: "Ⅿ" },
   unit_master: { title: "Unit master", text: "3 stars on every lesson in a unit", icon: "♛" },
 };
 

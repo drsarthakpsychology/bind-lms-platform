@@ -9,6 +9,7 @@ import { loadSubmissionReview } from "@/lib/admin/submissions-review";
 import { AdminPage, link } from "../../../_v2/kit";
 import { ReviewOne } from "../../review-one";
 import { inStatus } from "../../review-words";
+import { adminDetailsLine, findPatientDetailsBy } from "@/lib/privacy/patient-details";
 
 export const metadata: Metadata = { title: "Check work" };
 export const dynamic = "force-dynamic";
@@ -69,6 +70,7 @@ export default async function ReviewOnePage({ params, searchParams }: { params: 
         key={id}
         id={id}
         status={s.status}
+        details={adminDetailsLine(findPatientDetailsBy(s.studentName, s.linkUrl ? null : s.text_content), s.submitted_at)}
         text={s.linkUrl && (s.kind === "linkedin" || s.kind === "link") ? null : s.text_content}
         linkUrl={s.linkUrl}
         note={s.note}

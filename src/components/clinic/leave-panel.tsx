@@ -103,7 +103,7 @@ export function LeaveBalance({ balance, waiting }: { balance: ClinicLeaveBalance
   );
 }
 
-/** I can't come: one calendar for every day (a class is a leave, an OPD day an OPD leave, one leave each), then leaving a session early. */
+/** Leave: one calendar for every day (a class is a leave, an OPD day an OPD leave, one leave each), then leaving a session early. */
 export function LeaveAsk({ data, upcoming, actions, send, asked, ended }: { data: ClinicMyLeave & ClinicMyLeaveDaysOffFields; upcoming: ClinicMySession[]; actions: LeaveActions; send: LeaveSend; asked: Set<string>; /** The batch has ended: no new asks, this line instead. */ ended?: string }) {
   const b = data.balance;
   const [today] = React.useState(() => data.daysOff?.today ?? localDate(Date.now()));
@@ -159,7 +159,7 @@ function sessionLabel(s: { date: string; start: string; title: string }) {
 export function RequestRow({ r, withdraw }: { r: ClinicLeaveRequest; withdraw: () => Promise<string | null> }) {
   const [err, setErr] = React.useState<string | null>(null);
   const draft = r.id.startsWith("draft-");
-  const what = r.kind === "early" ? `Leave early${r.leaveAt ? ` at ${r.leaveAt.includes("T") ? r.leaveAt : clock(r.leaveAt)}` : ""}` : r.kind === "missed" ? "Missed OPD day" : r.cost === 1 ? "1 leave" : `${r.cost} leaves`;
+  const what = r.kind === "early" ? `Leave early${r.leaveAt ? ` at ${r.leaveAt.includes("T") ? r.leaveAt : clock(r.leaveAt)}` : ""}` : r.kind === "missed" ? "Missed OPD day" : r.sessions.length && r.sessions.every((s) => /^OPD\b/i.test(s.title)) ? "OPD leave" : r.cost === 1 ? "1 leave" : `${r.cost} leaves`;
   return (
     <li className="flex min-w-0 flex-col gap-1 py-3">
       <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -424,7 +424,7 @@ export function DaysOffRow({
   return (
     <li className="flex min-w-0 flex-col gap-1 py-3" data-days-off-row={r.id}>
       <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <span className="type-body font-semibold">Days off OPD</span>
+        <span className="type-body font-semibold">OPD leave</span>
         <StatusText tone={RANGE_TONE[r.status]}>{RANGE_WORD[r.status]}</StatusText>
       </div>
       <p className="type-small [overflow-wrap:anywhere] text-muted-foreground type-num">

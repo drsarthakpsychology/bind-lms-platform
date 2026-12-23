@@ -19,7 +19,7 @@ import type { DateTile, OpdTile } from "./today-tiles";
  * batch) sees no clinic tiles at all, not empty ones. An ended batch sees one
  * calm line and its certificates (Doubts is in its menu).
  */
-export type HomeBlocksProps = Pick<HomeV2Props, "adminPreview" | "welcomeBack" | "dateLine" | "step" | "progress" | "allDone" | "goal" | "quests" | "upNext" | "tasksRow" | "sectionOff"> & {
+export type HomeBlocksProps = Pick<HomeV2Props, "adminPreview" | "welcomeBack" | "dateLine" | "step" | "progress" | "allDone" | "goal" | "upNext" | "tasksRow" | "sectionOff"> & {
   /** null: no clinic for this person. "failed": it exists but did not load. */
   clinic:
     | null
@@ -53,7 +53,7 @@ export type HomeBlocksProps = Pick<HomeV2Props, "adminPreview" | "welcomeBack" |
 const UP_ICON = { lecture: Play, study: BookOpen, weak: Dumbbell, daily: Stethoscope } as const;
 const line = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(". ") || undefined;
 
-export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress, allDone, goal, quests, upNext, tasksRow, sectionOff, clinic, assignments, updates, teamUpdate, ended = false, lecturesOnly = false }: HomeBlocksProps) {
+export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress, allDone, goal, upNext, tasksRow, sectionOff, clinic, assignments, updates, teamUpdate, ended = false, lecturesOnly = false }: HomeBlocksProps) {
   const c = clinic && clinic !== "failed" ? clinic : null;
   const scanNow = Boolean(c?.scan?.open);
   const main = allDone
@@ -100,7 +100,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
     c?.form ? <Tile key="form" tone="wash" href="/opd?view=availability" icon={<ClipboardCheck />} label="OPD form" title={c.form.title} meta={c.form.meta} /> : null,
     c?.scan && !scanNow ? <Tile key="scan" href="/attendance/scan" icon={<ScanLine />} label="Scan" title={c.scan.title} meta="Opens 30 minutes before" /> : null,
     c?.team ? <Tile key="team" href={MY_TEAM_HREF} icon={<Users />} label="My team" title={c.team.title} meta={c.team.meta} /> : null,
-    c ? <Tile key="cant" size={last} art={last === 2 ? "away" : undefined} href={CANT_COME_HREF} icon={<CalendarX2 />} title="I can't come" meta={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : undefined} /> : null,
+    c ? <Tile key="cant" size={last} art={last === 2 ? "away" : undefined} href={CANT_COME_HREF} icon={<CalendarX2 />} title="Leave" meta={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : undefined} /> : null,
     clinic === "failed" ? <Tile key="failed" size={ended || lecturesOnly ? 1 : last} href="/clinic" icon={<CalendarDays />} label="Clinic" title="Did not load" meta="Tap to try again" /> : null,
     ended || lecturesOnly ? <Tile key="certs" size={last} href="/achievements" icon={<Award />} label="Certificates" title="See what you earned" /> : null,
   ]);
@@ -152,7 +152,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
           {goal ? (
             <Section id="today" title="Daily goal">
               <div className="border-y border-[var(--ds-hairline)]">
-                <Today goal={goal} quests={quests} />
+                <Today goal={goal} />
               </div>
             </Section>
           ) : null}

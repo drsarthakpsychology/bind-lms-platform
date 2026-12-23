@@ -1,3 +1,4 @@
+import { AskHere } from "@/screens/doubts/ask-here";
 import * as React from "react";
 import { View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
@@ -155,7 +156,8 @@ export function CaseFileCase({ onExit }: { onExit: () => void }) {
   if (result) {
     return (
       <GameFrame testID="case-files" title={f.title} score={String(result.score)} scrollKey="result" thumb={<View style={{ gap: space[2] }}><Button label="Next case file" onPress={() => void start()} testID="casefile-next" /><Button kind="text" label="Back to case types" onPress={onExit} /></View>}>
-        <EndPanel kicker={result.right ? "Case solved" : "Not this time"} quiet score={String(result.score)} scoreOf={String(MAX_SCORE)} line={label(result.answer)} stats={[{ label: "Diagnosis", value: String(result.parts?.diagnosis ?? 0) }, { label: "Evidence", value: String(result.parts?.evidence ?? 0) }, { label: "Key files", value: String(result.parts?.files ?? 0) }, ...(result.xp ? [{ label: "XP", value: `+${result.xp}` }] : [])]} />
+        <EndPanel kicker={result.right ? "Case solved" : "Not this time"} quiet score={String(result.score)} scoreOf={String(MAX_SCORE)} line={label(result.answer)} stats={[{ label: "Diagnosis", value: String(result.parts?.diagnosis ?? 0) }, { label: "Evidence", value: String(result.parts?.evidence ?? 0) }, { label: "Key files", value: String(result.parts?.files ?? 0) }]} />
+        <AskHere place={{ at: "case", page: "Case files", part: f.title, path: "/practice/detective", q: { key: `casefile:${f.id}`, text: f.title, right: label(result.answer) } }} />
         {result.chain?.length ? (
           <Story kicker="The evidence chain">
             {result.chain.map((c, i) => (

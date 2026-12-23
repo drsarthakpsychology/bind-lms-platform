@@ -36,6 +36,7 @@ export function SubmissionReviewRow({
   isLate,
   status,
   textContent,
+  details = null,
   linkUrl = null,
   audioStoragePath,
   note,
@@ -58,6 +59,8 @@ export function SubmissionReviewRow({
   isLate: boolean;
   status: "pending_review" | "approved" | "returned" | "redo" | "rejected";
   textContent: string | null;
+  /** The mark when the text may name a patient. */
+  details?: string | null;
   /** The checked post link of a link task (opens in a new tab). */
   linkUrl?: string | null;
   audioStoragePath: string | null;
@@ -189,6 +192,7 @@ export function SubmissionReviewRow({
             </a>
           ) : null}
           {/* Student's submission */}
+          {details ? <p className="text-small font-semibold text-status-alert-fg">{details}</p> : null}
           {textContent && (
             <div className="whitespace-pre-wrap rounded-md border-2 border-border bg-secondary/60 p-3 text-small text-foreground">
               {textContent}

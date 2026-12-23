@@ -11,6 +11,7 @@ import { giveDayHref } from "@/clinic/requests";
 import { openSession } from "@/clinic/admin/today";
 import type { AdminPapers } from "@/clinic/papers";
 import { useAdminPapers } from "@/clinic/plan-api";
+import { useAdminTravel } from "@/clinic/travel";
 import { Block, BlockGrid, Row, Skeleton, SkeletonGroup, SkeletonRow, SkeletonTitle, T } from "@/ds";
 import { config } from "@/lib/config";
 import { TwoUp } from "@/screens/home/home";
@@ -59,7 +60,7 @@ const TILED = /\b(leave|request|enquir|case pdf|case paper)/i;
 type Todo = { key: string; count: number; label: string; detail: string; urgent: boolean; go: () => void };
 
 /**
- * What waits for a yes, each once, with its count: case PDFs, requests (leave,
+ * What waits for a yes, each once, with its count: who is held up today, case PDFs, requests (leave,
  * OPD leave and online are one page) and new enquiries. A queue the server
  * does not have (or this admin may not open) counts as nothing.
  */
@@ -67,14 +68,18 @@ export function useWaiting(): { list: Todo[]; loading: boolean } {
   const clinic = useBatchesToday();
   const papersQ = useAdminPapers({ state: "waiting" });
   const enquiriesQ = useEnquiries();
+  const travelQ = useAdminTravel();
   // The tiles come together: one arriving late would push the page down under a thumb.
-  const loading = clinic.loading || [papersQ, enquiriesQ].some((q) => q.isPending && q.fetchStatus === "fetching");
+  const loading = clinic.loading || [papersQ, enquiriesQ, travelQ].some((q) => q.isPending && q.fetchStatus === "fetching");
   const papers = papersQ.data;
   const enquiries = enquiriesQ.data?.items;
   // An OPD day's cases are approved on its session (the tile above). Only papers of offline cases stay here.
   const nPapers = papers?.ready ? (papers as AdminPapers).papers.filter((p) => p.caseSource !== "opd").length : 0;
   const nNew = enquiries?.filter((e) => !e.answered).length ?? 0;
+  const nHeld = travelQ.data?.items.filter((i) => i.held && i.date === travelQ.data.today).length ?? 0;
   const list: Todo[] = [
+    // First: it is about the next hour.
+    { key: "held-up", count: nHeld, label: "Held up today", detail: "See when they reach", urgent: true, go: () => pushOnce("/admin/clinic/travel") },
     ...clinic.list.flatMap(({ id, name, d, papers: theirs }, i): Todo[] => {
       // Opening a row shows that batch in Clinic, so the page holds exactly this many.
       const at = (href: string) => () => (cohortStore.set({ id }), pushOnce(href));

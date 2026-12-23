@@ -11,13 +11,12 @@ import { useFocusOnMount } from "./feedback";
 
 /**
  * How a round ends, the same in every game: how many were right, one kind
- * line, the points, what to read again, and one main button for the next
+ * line, what to read again, and one main button for the next
  * round. The picture above the number is the slot for a character.
  */
 export function RoundEnd({
   right,
   total,
-  points,
   missed = [],
   againLabel,
   onAgain,
@@ -28,7 +27,6 @@ export function RoundEnd({
 }: {
   right: number;
   total: number;
-  points: number;
   missed?: { prompt: string; answer: string }[];
   againLabel: string;
   onAgain: () => void;
@@ -50,7 +48,6 @@ export function RoundEnd({
         </h2>
         <p className="type-body text-muted-foreground">
           {line}
-          {points > 0 ? ` +${points} points.` : ""}
         </p>
       </div>
       {missed.length ? (

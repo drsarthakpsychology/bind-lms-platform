@@ -8,7 +8,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { istToday, liveStreak, normalise, type LearnState } from "@/lib/learn/engine";
 import { sign, verify } from "@/lib/games/token";
 import { isMissing } from "@/lib/games/server";
-import { awardXp, xpBalance } from "@/lib/leagues/xp";
+import { awardXp } from "@/lib/leagues/xp";
 import { istMidnightUtc } from "@/lib/leagues/week";
 import * as core from "./engine";
 import type { HintDb, HintStatus } from "./engine";
@@ -96,14 +96,6 @@ const supabaseDb: HintDb = {
       return false;
     }
   },
-  async xp(userId) {
-    try {
-      const b = await xpBalance(userId);
-      return b.ready ? b.balance : null;
-    } catch {
-      return null;
-    }
-  },
   async readSession(userId, day) {
     try {
       const raw = (await cookies()).get(COOKIE)?.value;
@@ -131,10 +123,6 @@ export function hintStatus(userId: string, now = new Date()): Promise<HintStatus
 
 export function spendHint(userId: string, req: { game: string; item: string; step?: number }, now = new Date()) {
   return core.spend(supabaseDb, userId, istToday(now), req);
-}
-
-export function buyHints(userId: string, now = new Date()) {
-  return core.buy(supabaseDb, userId, istToday(now));
 }
 
 /** Hints granted per item key, for keys starting with `prefix` (e.g. "rx:<run>:"). */

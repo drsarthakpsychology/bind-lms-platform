@@ -1,3 +1,5 @@
+import { AskHere } from "@/screens/doubts/ask-here";
+import { questionKey } from "@/screens/doubts/place";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
@@ -141,7 +143,7 @@ function QuickRound({ mode, from }: { mode: Mode; from: string }) {
   if (end)
     return (
       <GameFrame testID={testID} title={title} thumb={<EndThumb again={() => void start(topic, { ready: true })} againLabel={mode === "revise" ? "Next ones" : "Next round"} />}>
-        <EndPanel score={String(end.right)} scoreOf={`of ${end.total}`} line={end.right === end.total ? "Every one right" : "right"} right={end.right} total={Math.max(1, end.total)} stats={end.xp > 0 ? [{ label: "XP", value: `+${end.xp}` }] : undefined}>
+        <EndPanel score={String(end.right)} scoreOf={`of ${end.total}`} line={end.right === end.total ? "Every one right" : "right"} right={end.right} total={Math.max(1, end.total)}>
           {end.missed.length ? (
             <View style={{ gap: space[2] }} testID="quiz-missed">
               <Label>Look at these again</Label>
@@ -220,6 +222,7 @@ function QuickRound({ mode, from }: { mode: Mode; from: string }) {
             />
           ))}
         </View>
+        {reveal ? <AskHere key={q.n} place={{ at: "quiz", page: "Quick quiz", part: q.topic, path: mode === "quiz" ? "/games/quiz" : "/practise", q: { key: questionKey("quiz", `${q.case ?? ""} ${q.prompt}`), text: [q.case, q.prompt].filter(Boolean).join(" "), right: q.options[reveal.answer], pick: q.options[reveal.picked] } }} /> : null}
         {reveal?.learn ? <Button kind="text" label={reveal.learn.label} onPress={() => openTarget({ screen: "unknown", web: reveal.learn!.href })} testID="quiz-learn" /> : null}
         <MoveError text={mv.error} />
       </Swap>

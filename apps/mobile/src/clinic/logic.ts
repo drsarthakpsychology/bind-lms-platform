@@ -459,6 +459,7 @@ export function hoursLine(minutes: number): string {
 export function requestTitle(r: { kind: "leave" | "early" | "missed"; sessions: unknown[]; leaveAt: string | null }): string {
   if (r.kind === "early") return r.leaveAt ? `Leave early at ${timeLabel(r.leaveAt)}` : "Leave early";
   if (r.kind === "missed") return "Missed OPD day";
+  if (r.sessions.length && r.sessions.every((s) => /^OPD\b/i.test((s as { title?: string })?.title ?? ""))) return "OPD leave";
   return r.sessions.length > 1 ? `Leave for ${r.sessions.length} sessions` : "Leave";
 }
 

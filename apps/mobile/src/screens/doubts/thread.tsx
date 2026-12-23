@@ -12,6 +12,8 @@ import { api } from "@/auth";
 import { Button, Flame, Jyo, Label, QuietEmpty, Screen, Skeleton, T } from "@/ds";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
+import { DetailsFound, patientOf } from "@/forms/details-found";
+import type { PatientDetail } from "@/lib/patient-details";
 import { Enter, FromRow, Press, RollingNumber, Stamp } from "@/motion";
 import { Fetched, Pill } from "@/screens/learn/parts";
 import { ReportSheet, type ReportTarget } from "./report";
@@ -140,28 +142,39 @@ export function DoubtScreen() {
   const q = useDoubt(String(id));
   const [text, setText] = React.useState("");
   const [busy, setBusy] = React.useState(false);
+  const [patient, setPatient] = React.useState<PatientDetail[] | null>(null);
   const [reporting, setReporting] = React.useState<ReportTarget | null>(null);
   const setThread = (t: DoubtThread) => {
     qc.setQueryData(keys.doubt(t.id), t);
     void qc.invalidateQueries({ queryKey: ["doubts"] });
   };
-  const send = async () => {
+  const send = async (falseAlarm = false) => {
     if (!text.trim()) return;
+    setPatient(null);
     setBusy(true);
     try {
-      const res = await api.post<DoubtActionResult>(`/doubts/${encodeURIComponent(String(id))}/replies`, { body: text.trim() });
+      const res = await api.post<DoubtActionResult>(`/doubts/${encodeURIComponent(String(id))}/replies`, { body: text.trim(), ...(falseAlarm ? { falseAlarm: true } : {}) });
       haptic.success();
       setText("");
       setThread(res.thread);
     } catch (e) {
       haptic.warn();
-      toast.show(messageOf(e));
+      const found = patientOf(e);
+      if (found) setPatient(found);
+      else toast.show(messageOf(e));
     } finally {
       setBusy(false);
     }
   };
   return (
-    <Screen plain testID="doubt" gap={space[5]} footer={q.data ? <Compose value={text} onChange={setText} busy={busy} onSend={() => void send()} /> : undefined}>
+    <Screen plain testID="doubt" gap={space[5]} footer={
+        q.data ? (
+          <View style={{ gap: space[2] }}>
+            {patient ? <DetailsFound found={patient} busy={busy} onFalseAlarm={() => void send(true)} testID="reply-patient" /> : null}
+            <Compose value={text} onChange={(v) => { setPatient(null); setText(v); }} busy={busy} onSend={() => void send()} />
+          </View>
+        ) : undefined
+      }>
       <Stack.Screen options={{ title: "Doubt" }} />
       <Fetched
         q={q}

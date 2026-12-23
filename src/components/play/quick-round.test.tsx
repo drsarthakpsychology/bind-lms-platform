@@ -33,6 +33,7 @@ describe("a round on the screen", () => {
     expect(deal).not.toHaveBeenCalled();
     await tap(/Wrong 0/);
     expect(screen.getByText("Not quite")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ask a doubt" })).toBeTruthy();
     expect(screen.getByText("That one is for sleep.")).toBeTruthy();
     expect(screen.getByText("Because 0.")).toBeTruthy();
     await tap(/^Next/);

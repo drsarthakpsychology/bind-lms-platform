@@ -13,7 +13,7 @@ import { localDate } from "@/lib/clinic/time";
 export type OpdStepId = "list" | "choices" | "arrange" | "schedule" | "requests" | "papers" | "progress";
 
 /** One page inside a step. */
-export type OpdPlace = "list" | "answers" | "emails" | "students" | "leads" | "teams" | "numbers" | "make" | "preview" | "published" | "week" | "days" | "extras" | "team-days" | "changes" | "papers" | "trackers" | "cases" | "quota";
+export type OpdPlace = "list" | "answers" | "emails" | "students" | "travel" | "leads" | "teams" | "numbers" | "make" | "preview" | "published" | "week" | "days" | "extras" | "team-days" | "changes" | "papers" | "trackers" | "cases" | "quota";
 
 export type OpdStep = { id: OpdStepId; n: number; label: string; places: { id: OpdPlace; label: string; href: string }[] };
 
@@ -59,6 +59,7 @@ export function opdSteps(cohortId: string): OpdStep[] {
       label: "Arrange",
       places: [
         { id: "students", label: "Students and travel partners", href: board("students") },
+        { id: "travel", label: "Travel and held up", href: `/admin/clinic/travel?${c}` },
         { id: "leads", label: "Team leads", href: sched("leads") },
         { id: "teams", label: "Teams", href: teams("teams") },
         { id: "quota", label: "Cases per student", href: `/admin/clinic/opd?part=cases&${c}` },

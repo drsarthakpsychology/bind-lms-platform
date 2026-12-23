@@ -446,7 +446,7 @@ export function ModuleView({
               }}
               className="mt-4 min-h-12 rounded-md border-2 border-foreground bg-card px-5 font-bold hard-shadow-sm"
             >
-              I&apos;ve done this on paper (+20 XP)
+              I&apos;ve done this on paper
             </button>
           )}
         </div>

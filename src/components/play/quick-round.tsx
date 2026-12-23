@@ -1,5 +1,7 @@
 "use client";
 
+import { AskHere } from "@/components/doubts/ask-here";
+import { questionKey } from "@/lib/doubts/place";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -116,7 +118,7 @@ export function QuickRound({ mode, first, deal, answer, others = [], after }: { 
 
   if (end)
     return (
-      <RoundEnd right={end.right} total={end.total} points={end.xp} missed={end.missed} againLabel={mode === "revise" ? "Next ones" : "Next round"} onAgain={() => void start(topic, { ready: true })} busy={busy} error={wrongLine} change={change}>
+      <RoundEnd right={end.right} total={end.total} missed={end.missed} againLabel={mode === "revise" ? "Next ones" : "Next round"} onAgain={() => void start(topic, { ready: true })} busy={busy} error={wrongLine} change={change}>
         {after}
       </RoundEnd>
     );
@@ -237,6 +239,7 @@ function Feedback({ q, reveal, last, onNext }: { q: QuizView; reveal: QuizReveal
           {reveal.learn.label}
         </Link>
       ) : null}
+      <AskHere place={{ at: "quiz", page: "Quick quiz", part: q.topic, q: { key: questionKey("quiz", `${q.case ?? ""} ${q.prompt}`), text: [q.case, q.prompt].filter(Boolean).join(" "), right: q.options[reveal.answer], pick: q.options[reveal.picked] } }} />
       <ThumbBar label="Next step">
         <button type="button" autoFocus onClick={onNext} className={cn(primaryButton, "w-full")}>
           {last ? "See how you did" : "Next"} <ArrowRight className="size-5" aria-hidden />

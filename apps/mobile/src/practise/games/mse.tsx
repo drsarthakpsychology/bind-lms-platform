@@ -1,3 +1,4 @@
+import { questionKey } from "@/screens/doubts/place";
 import * as React from "react";
 import { Pressable, View } from "react-native";
 
@@ -202,7 +203,7 @@ export function MseGame() {
           </View>
         ) : null}
         <MoveError text={mv.error} />
-        {reveal ? <Verdict right={reveal.score >= 1} partial={reveal.score > 0 && reveal.score < 1} title={reveal.score >= 1 ? undefined : `It is ${reveal.answer}`} why={`${reveal.why}${reveal.whyNot ? `\n\nYou picked ${reveal.whyNot}` : ""}`} seed={f} /> : null}
+        {reveal ? <Verdict right={reveal.score >= 1} partial={reveal.score > 0 && reveal.score < 1} title={reveal.score >= 1 ? undefined : `It is ${reveal.answer}`} why={`${reveal.why}${reveal.whyNot ? `\n\nYou picked ${reveal.whyNot}` : ""}`} seed={f} ask={{ at: "case", page: "Mental state exam", part: ex.who, path: "/games/mse", q: { key: questionKey("mse", quote), text: quote, right: reveal.answer } }} /> : null}
       </View>
     </GameFrame>
   );

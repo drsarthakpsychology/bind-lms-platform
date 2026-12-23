@@ -24,7 +24,7 @@ export const PLACE_LABEL: Record<PlaceKind, string> = { notes: "Study notes", qu
 export const WRONG_TEXT = "I think this answer is wrong";
 
 const PREFIX = "at:";
-const PATH = /^\/(study|courses|prep|practice|games|tools)(\/[A-Za-z0-9_~%.@-]+)*(\?[A-Za-z0-9=&_~%.-]*)?$/;
+const PATH = /^\/(study|courses|prep|practice|practise|revise|games|tools)(\/[A-Za-z0-9_~%.@-]+)*(\?[A-Za-z0-9=&_~%.-]*)?$/;
 
 const line = (v: unknown, max: number): string | undefined => {
   if (typeof v !== "string") return undefined;
@@ -73,6 +73,17 @@ export function readTopic(topic: string | null | undefined): { topic: string | n
     /* a broken copy shows as no topic */
   }
   return { topic: null, place: null };
+}
+
+/**
+ * A steady key for a question that has no id of its own on this screen (a dealt
+ * round): the game and a short hash of its words. The website and the app make
+ * the same one, so an answered doubt shows on both.
+ */
+export function questionKey(game: string, text: string): string {
+  let h = 5381;
+  for (const ch of text.replace(/\s+/g, " ").trim()) h = (Math.imul(h, 33) ^ ch.codePointAt(0)!) >>> 0;
+  return `${game}:${h.toString(36)}`;
 }
 
 /** A topic typed by a student can never pose as a place. */

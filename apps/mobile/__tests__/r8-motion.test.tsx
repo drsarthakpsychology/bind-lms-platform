@@ -336,7 +336,7 @@ describe("results", () => {
   it("a finished round is closed by the rule after its numbers", async () => {
     await render(
       <GameFrame title="Blitz">
-        <EndPanel score="240" right={8} total={10} stats={[{ label: "Right", value: "8" }, { label: "XP", value: "+20" }]} />
+        <EndPanel score="240" right={8} total={10} stats={[{ label: "Right", value: "8" }, { label: "Wrong", value: "2" }]} />
       </GameFrame>,
     );
     expect(screen.getByTestId("end-rule", { includeHiddenElements: true }).props.pointerEvents).toBe("none");

@@ -1,17 +1,15 @@
-import { Check, ChevronRight, Circle, Flame } from "lucide-react-native";
+import { Check, Flame } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 
-import type { QuestCard } from "@/api/contract";
 import { outbox } from "@/api/outbox";
 import { useHome, useMe, type HomeData } from "@/api/queries";
 import { PrefPopup } from "@/clinic/pref-popup";
 import { longDate } from "@/course-end/words";
-import { BlockGrid, FieldCard, Jyo, LoadError, QuietEmpty, Row, RowList, Screen, Sheet, Skeleton, SkeletonGroup, StillTrying, Stone, T } from "@/ds";
+import { BlockGrid, FieldCard, Jyo, LoadError, QuietEmpty, Screen, Skeleton, SkeletonGroup, StillTrying, Stone, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { Enter, PixelBurst, Press, ProgressRing, RollingNumber, Stamp } from "@/motion";
-import { openTarget } from "@/nav/targets";
+import { Enter, PixelBurst, ProgressRing, RollingNumber, Stamp } from "@/motion";
 import { TabTop } from "@/nav/top";
 import { NumberAsk } from "@/screens/me/number-ask";
 import { UpdateLine } from "@/screens/update-line";
@@ -27,11 +25,11 @@ import { useClinicTiles } from "./use-clinic";
  * class, the lesson to carry on with, cases, tasks, my team, updates, and
  * "I can't come". Scan shows only while a class is open. A student with no
  * clinic, a batch that has ended, and a lectures-only account each see only
- * what is theirs. Today's points and quests close the page.
+ * what is theirs. Today's goal closes the page.
  */
 
 /**
- * A 28px ring: today's points against the goal. Fills from empty on arrival.
+ * A 28px ring: how much of today's goal is done. Fills from empty on arrival.
  * Once the goal is met the ring also carries a tick, so it reads as done even
  * before (or without) the fill animation.
  */
@@ -53,15 +51,12 @@ export function GoalRing({ pct, size = 28 }: { pct: number; size?: number }) {
 /** The goal-met burst plays once per day per app session, not on every visit to Home. */
 const celebrated = new Set<string>();
 
-function Today({ goal, quests, fresh }: { goal: NonNullable<HomeData["goal"]>; quests: QuestCard | null | undefined; /** A new student with no points yet. */ fresh: boolean }) {
+function Today({ goal, fresh }: { goal: NonNullable<HomeData["goal"]>; /** A new student with no points yet. */ fresh: boolean }) {
   const c = useTheme();
   const reduce = useReducedMotion();
-  const [open, setOpen] = React.useState(false);
   const pct = Math.min(100, Math.round((goal.points / Math.max(1, goal.goal)) * 100));
   const hit = goal.points >= goal.goal;
-  const doneCount = quests?.quests.filter((q) => q.done).length ?? 0;
-  const questLine = quests ? (quests.done ? " · quests done" : ` · ${doneCount} of ${quests.quests.length} quests`) : "";
-  const title = hit ? "Today's goal met" : `${Math.min(goal.points, goal.goal)} of ${goal.goal} points today`;
+  const title = hit ? "Today's goal met" : pct > 0 ? `${pct}% of today's goal` : "Answer a few questions today";
   const streak = streakLine(goal.streak, fresh);
   // A win (storyboard 4, goal met): once the ring has filled, a pixel burst pops from it with a success haptic and the title stamps.
   const [fire, setFire] = React.useState(0);
@@ -86,92 +81,34 @@ function Today({ goal, quests, fresh }: { goal: NonNullable<HomeData["goal"]>; q
           <T v="bodyStrong" num>
             {title}
           </T>
-        ) : hit ? (
+        ) : hit || !pct ? (
           <Stamp fire={fire}>
             <T v="bodyStrong">{title}</T>
           </Stamp>
         ) : (
           <View accessible accessibilityLabel={title} style={{ flexDirection: "row", alignItems: "flex-end", flexWrap: "wrap" }}>
-            <RollingNumber v="bodyStrong" value={Math.min(goal.points, goal.goal)} />
+            <RollingNumber v="bodyStrong" value={pct} />
             <T v="bodyStrong" num>
-              {` of ${goal.goal} points today`}
+              {"% of today's goal"}
             </T>
           </View>
         )}
-        {streak || questLine ? (
+        {streak ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: space[1], flexWrap: "wrap" }}>
             {goal.streak > 0 ? <Flame size={16} color={c.warn} fill={c.warnBg} /> : null}
             <T v="small" tone="muted" num style={{ flexShrink: 1 }} testID="home-streak">
               {streak}
-              {streak ? questLine : questLine.replace(/^ · /, "")}
             </T>
           </View>
         ) : null}
       </View>
     </>
   );
-  const close = React.useCallback(() => setOpen(false), []);
   return (
     <View style={{ backgroundColor: c.card, borderRadius: layout.radiusLg, paddingHorizontal: space[4], overflow: "hidden" }}>
-      {quests ? (
-        <Press
-          testID="home-today"
-          accessibilityRole="button"
-          accessibilityLabel={`Today: ${title}${streak ? `, ${streak}` : ""}. Open today's quests`}
-          onPress={() => {
-            setOpen(true);
-          }}
-          scale={0.98}
-          innerStyle={{
-            minHeight: 64,
-            paddingVertical: space[3],
-            flexDirection: "row",
-            alignItems: "center",
-            gap: space[3],
-          }}
-        >
-          {line}
-          <ChevronRight size={20} color={c.muted} />
-        </Press>
-      ) : (
-        <View
-          testID="home-today"
-          style={{
-            minHeight: 64,
-            paddingVertical: space[3],
-            flexDirection: "row",
-            alignItems: "center",
-            gap: space[3],
-          }}
-        >
-          {line}
-        </View>
-      )}
-      {quests ? (
-        <Sheet open={open} onClose={close} title="Today's quests" testID="quests-sheet">
-          <RowList bare>
-            {quests.quests.map((q) => (
-              <Row
-                key={q.id}
-                title={q.label}
-                icon={q.done ? <Check size={20} color={c.ink} /> : <Circle size={20} color={c.muted} />}
-                trailing={q.progress ?? (q.done ? "Done" : undefined)}
-                onPress={
-                  q.done
-                    ? undefined
-                    : () => {
-                        setOpen(false);
-                        openTarget(q.target);
-                      }
-                }
-              />
-            ))}
-          </RowList>
-          <T v="small" tone="muted" style={{ paddingTop: space[4] }}>
-            {quests.xpEach} XP each. All three: {quests.xpBonus} XP more and {quests.spareBonus} spare hints.
-          </T>
-        </Sheet>
-      ) : null}
+      <View testID="home-today" style={{ minHeight: 64, paddingVertical: space[3], flexDirection: "row", alignItems: "center", gap: space[3] }}>
+        {line}
+      </View>
     </View>
   );
 }
@@ -218,7 +155,7 @@ export function HomeSkeleton() {
  */
 export function streakLine(days: number, fresh = false): string {
   if (days > 0) return `${days} day${days === 1 ? "" : "s"} in a row`;
-  return fresh ? "Your first points come from the first lecture" : "";
+  return fresh ? "Your first lecture starts today's goal" : "";
 }
 
 /** "Morning", "Afternoon" or "Evening", by the phone's clock. */
@@ -335,7 +272,7 @@ export const HomeView = React.memo(function HomeView({ data }: { data: HomeData 
       <SaveLine />
       {goal ? (
         <Enter i={6}>
-          <Today goal={goal} quests={data.quests} fresh={!welcomeBack && goal.points <= 0} />
+          <Today goal={goal} fresh={!welcomeBack && goal.points <= 0} />
         </Enter>
       ) : null}
     </>

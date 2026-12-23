@@ -189,7 +189,7 @@ export function ScheduleScreen() {
             ...(scan ? [{ label: "Scan", icon: QrCode, onPress: () => go("/clinic/scan"), testID: "clinic-quick-scan" }] : []),
             { label: "My cases", icon: FileUp, onPress: () => go("/clinic/papers"), testID: "clinic-quick-papers" },
             { label: "My OPD", icon: Hospital, onPress: () => go("/clinic/opd"), testID: "clinic-quick-opd" },
-            { label: "I can't come", icon: CalendarOff, onPress: () => go("/clinic/leave"), testID: "clinic-quick-leave" },
+            { label: "Leave", icon: CalendarOff, onPress: () => go("/clinic/leave"), testID: "clinic-quick-leave" },
             { label: "Travel", icon: Bus, onPress: () => go("/clinic/travel"), testID: "clinic-quick-travel" },
           ]}
         />
