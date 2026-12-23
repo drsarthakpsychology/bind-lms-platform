@@ -1,5 +1,4 @@
 import { onlineManager, useQuery, useQueryClient } from "@tanstack/react-query";
-import { usePathname } from "expo-router";
 import { MessageCircleQuestion } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -14,7 +13,7 @@ import { Button, Chips, Field, Sheet, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { pushOnce } from "@/api/prefetch";
 import { layout, space, useTheme } from "@/theme";
-import { askWords, placeLine, samePlace, webPath, WRONG_TEXT } from "./place";
+import { askWords, placeLine, samePlace, WRONG_TEXT } from "./place";
 
 /**
  * The one Ask button for every learning page and question (the website's
@@ -30,11 +29,9 @@ const WAIT_MS = 8000;
 const useSpots = (enabled: boolean) =>
   useQuery({ queryKey: SPOTS, enabled, staleTime: 60_000, queryFn: async () => doubtListView(await api.get<unknown>("/doubts", { query: { spots: 1 } })) });
 
-export function AskHere({ place: at, testID = "ask-here" }: { place: Omit<DoubtPlace, "path"> & { path?: string }; testID?: string }) {
+export function AskHere({ place, testID = "ask-here" }: { place: DoubtPlace; testID?: string }) {
   const c = useTheme();
   const qc = useQueryClient();
-  const pathname = usePathname();
-  const place: DoubtPlace = { ...at, path: at.path ?? webPath(pathname ?? "/study") };
   const role = useMe().data?.role;
   const staff = role === "admin" || role === "view_admin";
   const q = useSpots(!staff);

@@ -1,6 +1,6 @@
 import * as web from "../../../src/lib/doubts/place";
 import { mcqKey } from "../../../src/lib/study/test-grade";
-import { askWords, placeLine, samePlace, studyKey, webPath, WRONG_TEXT } from "@/screens/doubts/place";
+import { askWords, placeLine, samePlace, studyKey, WRONG_TEXT } from "@/screens/doubts/place";
 import { safeDoubt } from "@/admin/safe";
 import { doubtListView } from "@/api/adapt-learn";
 
@@ -15,14 +15,7 @@ it("says and matches a place exactly as the website does", () => {
 });
 
 it("sends website addresses the website accepts", () => {
-  for (const [app, path] of [
-    ["/study/m01/s1", "/study/m01/s1"],
-    ["/medicine/lithium", "/practice/medicines/lithium"],
-    ["/casebook/a1", "/games/lab/cases/a1"],
-  ] as const) {
-    expect(webPath(app)).toBe(path);
-    expect(web.safePath(path)).toBe(path);
-  }
+  for (const path of ["/study/m01/s1", "/courses/c1/lessons/l1", "/practice/medicines/lithium", "/games/lab/cases/a1", "/practice/daily", "/prep", "/study/map/practice"]) expect(web.safePath(path)).toBe(path);
 });
 
 it("keeps the place and the answer the server sends, for the student and the admin", () => {

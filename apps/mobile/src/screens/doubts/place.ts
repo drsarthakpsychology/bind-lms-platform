@@ -19,15 +19,6 @@ export function askWords(text: string, wrong: boolean): { title: string; body: s
   return t.length > 200 ? { title: `${t.slice(0, 197)}...`, body: text.trim() } : { title: t, body: "" };
 }
 
-/** The website's address for the app screen, so a doubt's link opens on both. */
-export function webPath(app: string): string {
-  return app
-    .replace(/^\/medicine\//, "/practice/medicines/")
-    .replace(/^\/casebook\//, "/games/lab/cases/")
-    .replace(/^\/case\//, "/practice/")
-    .replace(/^\/game\//, "/games/");
-}
-
 /** The website's key for a study self-check question (mcqKey in src/lib/study/test-grade.ts). */
 export function studyKey(moduleId: string, q: string): string {
   let h = 2166136261;
