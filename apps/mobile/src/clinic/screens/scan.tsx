@@ -1,3 +1,4 @@
+import { useQuietFeel } from "@/lib/quiet";
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { CircleAlert, Clock, WifiOff } from "lucide-react-native";
@@ -116,6 +117,7 @@ function Mark({ offline }: { offline?: boolean }) {
  * offers Try again. The phone buzzes only for the result. No companion here.
  */
 export function ScanScreen() {
+  useQuietFeel();
   const qc = useQueryClient();
   const c = useTheme();
   const insets = useSafeAreaInsets();

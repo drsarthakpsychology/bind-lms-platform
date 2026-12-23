@@ -1,3 +1,4 @@
+import { useQuietFeel } from "@/lib/quiet";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { pushOnce } from "@/api/prefetch";
 import { BookOpen, Dumbbell } from "lucide-react-native";
@@ -100,6 +101,7 @@ export function QuickNoteBody({ v, jump }: { v: QuickNoteView; jump: ReturnType<
 
 /** One Quick Note, any type: what it is and its name on the field, the facts and sections on the layer, then where to go next. */
 export function QuickNoteScreen({ id: given }: { id?: string } = {}) {
+  useQuietFeel();
   const { id: param = "" } = useLocalSearchParams<{ id: string }>();
   const id = String(given ?? param);
   const q = useQuickNote(id);

@@ -1,3 +1,4 @@
+import { useQuietFeel } from "@/lib/quiet";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
@@ -366,6 +367,7 @@ export function SessionBody({ d }: { d: AdminSessionDetail }) {
 
 /** One session: Show code, the live list (in, left, not here, late), and marking by hand. */
 export function AdminSessionScreen() {
+  useQuietFeel();
   const { id = "" } = useLocalSearchParams<{ id: string }>();
   const q = useSessionDetail(String(id));
   const { refresh, refreshing } = useRefreshAdmin();

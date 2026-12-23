@@ -1,8 +1,10 @@
+import type { AssignmentRow } from "@/api/contract";
 import type { ClinicSession, ClinicToday, OpdPage } from "@/clinic/contract";
 import { neededPct } from "@/clinic/safe";
 import { updatedLine } from "@/clinic/updated";
 import { countOf } from "@/ds/blocks";
 import { bigDay, casesTile, dayName, doesOpd, nextClass, nextOpd, openToScan } from "@/screens/home/today-data";
+import { taskRows } from "@/screens/home/tasks";
 
 const TODAY = "2026-12-23";
 const cls = (o: Partial<ClinicSession>): ClinicSession => ({ id: "s1", kind: "class", title: "Class", date: TODAY, start: "10:00", end: "12:00", status: "scheduled", mine: { state: "upcoming" }, ...o }) as unknown as ClinicSession;
@@ -13,6 +15,7 @@ const visit = (date: string, status = "upcoming") => ({ id: date, date, start: "
 describe("Today's tiles", () => {
   it("says a day the way it is read", () => {
     expect([bigDay(TODAY, TODAY), bigDay("2026-12-24", TODAY), bigDay("2027-01-05", TODAY)]).toEqual(["Today", "Tomorrow", "5 Jan"]);
+    expect(bigDay("2026-12-22", TODAY)).toBe("22 Dec");
     expect(dayName("2027-01-05")).toBe("Tuesday");
   });
 
@@ -22,13 +25,13 @@ describe("Today's tiles", () => {
   });
 
   it("the next class is never OPD, cancelled, over, or on leave", () => {
-    const list = [cls({ id: "over", start: "08:00", end: "09:00" }), cls({ id: "opd", kind: "opd" as never, end: "20:00" }), cls({ id: "off", status: "cancelled" as never, end: "20:00" }), cls({ id: "leave", end: "20:00", mine: { state: "leave" } as never }), cls({ id: "yes", start: "17:00", end: "19:00" })];
+    const list = [cls({ id: "over", start: "08:00", end: "09:00" }), cls({ id: "opd", kind: "opd_evening" as never, end: "20:00" }), cls({ id: "off", status: "cancelled" as never, end: "20:00" }), cls({ id: "leave", end: "20:00", mine: { state: "leave" } as never }), cls({ id: "yes", start: "17:00", end: "19:00" })];
     expect(nextClass(TODAY, 10 * 60, day({ sessions: list }), [undefined])?.id).toBe("yes");
   });
 
   it("offers Scan only while a class is open, never for OPD", () => {
     expect(openToScan(day({ sessions: [cls({})] }))).toBeNull();
-    expect(openToScan(day({ sessions: [cls({ kind: "opd" as never, mine: { state: "open" } as never })] }))).toBeNull();
+    expect(openToScan(day({ sessions: [cls({ kind: "opd_evening" as never, mine: { state: "open" } as never })] }))).toBeNull();
     expect(openToScan(day({ sessions: [cls({ mine: { state: "open" } as never })] }))?.id).toBe("s1");
   });
 
@@ -50,5 +53,28 @@ describe("Today's tiles", () => {
     const now = Date.parse("2026-12-23T10:00:00+05:30");
     expect(updatedLine(Date.parse("2026-12-23T09:40:00+05:30"), now)).toMatch(/^Updated 9:40 ?am$/i);
     expect(updatedLine(Date.parse("2026-12-22T09:40:00+05:30"), now)).toMatch(/22 Dec, 9:40 ?am$/i);
+  });
+});
+
+describe("tasks on Today", () => {
+  const now = Date.parse("2026-12-23T10:00:00+05:30");
+  const task = (id: string, o: Partial<AssignmentRow>): AssignmentRow => ({ id, lessonId: `l-${id}`, courseId: "c", title: id, lessonTitle: "L", week: 1, dueAt: null, status: "not_started", score: null, kind: "work" as never, ...o });
+
+  it("shows what to do again, then the soonest due, each with Submit", () => {
+    const rows = taskRows([task("later", { dueAt: "2027-01-05T18:00:00Z" }), task("soon", { dueAt: "2026-12-24T10:00:00+05:30" }), task("again", { state: "redo" as never }), task("none", {})], [], now);
+    expect(rows.map((r) => [r.a.id, r.action])).toEqual([["again", "Submit"], ["soon", "Submit"], ["later", "Submit"]]);
+    expect(rows[1]!.line).toBe("Due tomorrow");
+  });
+
+  it("shows new marks until they have been opened", () => {
+    const marked = task("m", { status: "graded", state: "accepted" as never, score: 8, maxMarks: 10 });
+    const [row] = taskRows([marked], [], now);
+    expect(row).toMatchObject({ kind: "ready", action: "See" });
+    expect(row!.line).toMatch(/8/);
+    expect(taskRows([marked], ["m:accepted:8"], now)).toEqual([]);
+  });
+
+  it("nothing to do and nothing new: no rows", () => {
+    expect(taskRows([], [], now)).toEqual([]);
   });
 });

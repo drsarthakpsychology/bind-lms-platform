@@ -113,7 +113,7 @@ describe("as the Super Admin", () => {
 
   it("Review is one plain list with no sign-offs tab, and nothing says sample data", async () => {
     await render(<AdminReviewScreen />);
-    expect(screen.getByText("Assignments to mark")).toBeTruthy();
+    expect(screen.getByText("Tasks to check")).toBeTruthy();
     expect(screen.queryByText(/Sign-offs/)).toBeNull();
     await render(<AdminMoreScreen />);
     expect(screen.queryByText(/sample data/i)).toBeNull();

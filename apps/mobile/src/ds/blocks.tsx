@@ -56,7 +56,7 @@ export type BlockProps = {
 const Place = React.createContext(0);
 
 /** Rises in when it first appears (never again on a refresh), 40ms after the tile before it. */
-function Rise({ style, children }: { style: ViewStyle; children: React.ReactNode }) {
+export function Rise({ style, children }: { style: ViewStyle; children: React.ReactNode }) {
   const entering = useEnter(React.useContext(Place));
   return (
     <Animated.View entering={entering} style={style}>

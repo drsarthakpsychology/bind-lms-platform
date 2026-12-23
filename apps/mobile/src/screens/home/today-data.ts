@@ -11,7 +11,8 @@ const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 
 /** "Today", "Tomorrow", else "5 Jan": the words read across the room. */
 export function bigDay(date: string, today: string): string {
-  const n = daysBetween(date, today);
+  // daysBetween counts back: a day still to come is negative.
+  const n = -daysBetween(date, today);
   if (n === 0) return "Today";
   if (n === 1) return "Tomorrow";
   const [, m = 1, d = 1] = date.split("-").map(Number);

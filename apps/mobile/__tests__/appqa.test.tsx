@@ -139,13 +139,12 @@ describe("a tapped notification", () => {
 });
 
 describe("the copy of server answers kept on the phone", () => {
-  it("belongs to one build: an older build's copy is not shown to this one", () => {
+  it("belongs to one shape of answers: a build that changed them does not show the old copy", () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { persistOptions } = require("@/api/queries");
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { config } = require("@/lib/config");
-    expect(persistOptions.buster).toContain(config.appVersion);
-    expect(persistOptions.buster).toContain(config.appBuild);
+    expect(persistOptions.buster).toContain(config.cacheShape);
   });
 });
 

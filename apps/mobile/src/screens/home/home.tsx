@@ -15,7 +15,8 @@ import { openTarget } from "@/nav/targets";
 import { TabTop } from "@/nav/top";
 import { NumberAsk } from "@/screens/me/number-ask";
 import { layout, space, useAccent, useTheme } from "@/theme";
-import { CantCome, CasesTile, CertificatesTile, ClassTile, DoubtsTile, LessonTile, OpdTile, PrefTile, ScanTile, TasksTile, TeamTile, UpdatesSlot } from "./tiles";
+import { CantCome, CasesTile, CertificatesTile, ClassTile, DoubtsTile, LessonTile, OpdTile, PrefTile, ScanTile, TeamTile, UpdatesSlot } from "./tiles";
+import { TasksCard } from "./tasks";
 import { useClinicTiles } from "./use-clinic";
 
 /**
@@ -248,7 +249,7 @@ export function ClinicHome({ data, now }: { data: HomeData; now: number }) {
       {k.nextClass && k.nextClass.id !== k.scan?.id ? <ClassTile s={k.nextClass} today={k.today} wide={!showOpd} lead={!showOpd} /> : null}
       <LessonTile data={data} quiet={!!k.scan} />
       {showOpd && k.opd ? <CasesTile opd={k.opd} waiting={waiting} /> : null}
-      <TasksTile now={now} />
+      <TasksCard now={now} />
       {k.team ? <TeamTile team={k.team} /> : null}
       {k.none ? null : <CantCome left={k.day?.leavesLeft} />}
       <UpdatesSlot note={k.day?.note} />
@@ -283,7 +284,7 @@ export const HomeView = React.memo(function HomeView({ data }: { data: HomeData 
       ) : lecturesOnly ? (
         <BlockGrid testID="home-tiles">
           <LessonTile data={data} wide />
-          <TasksTile now={now} />
+          <TasksCard now={now} />
           <CertificatesTile />
         </BlockGrid>
       ) : (

@@ -1,8 +1,7 @@
-import { Award, CalendarOff, ClipboardList, FileUp, Megaphone, MessageCircleQuestionMark, QrCode, Users } from "lucide-react-native";
+import { Award, CalendarOff, FileUp, Megaphone, MessageCircleQuestionMark, QrCode, Users } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { useAssignments } from "@/api/learn";
 import { go, pushOnce } from "@/api/prefetch";
 import type { HomeData } from "@/api/queries";
 import type { OpdPage } from "@/clinic/contract";
@@ -11,7 +10,6 @@ import { prefCard } from "@/clinic/rounds";
 import { Block, BlockLink, Stone, T } from "@/ds";
 import { ProgressFill } from "@/motion";
 import { openTarget } from "@/nav/targets";
-import { dueWord, groupRows, openCount } from "@/screens/learn/assignments";
 import { space, useTheme } from "@/theme";
 import { bigDay, casesTile, dayName, type NextOpd } from "./today-data";
 import type { ClinicTiles } from "./use-clinic";
@@ -98,16 +96,6 @@ export function LessonTile({ data, quiet, wide }: { data: HomeData; quiet?: bool
       {progress ? <ProgressFill pct={progress.pct} height={6} delay={300} color={quiet ? undefined : "#111111"} track="rgba(17,17,17,0.18)" /> : null}
     </Block>
   );
-}
-
-/** Tasks still to hand in: how many, and the soonest one. Nothing when there is none. */
-export function TasksTile({ now }: { now: number }) {
-  const items = useAssignments().data?.items ?? [];
-  const n = openCount(items);
-  if (!n) return null;
-  const { redo, todo } = groupRows(items);
-  const first = redo[0] ?? todo[0];
-  return <Block label={n === 1 ? "Task due" : "Tasks due"} icon={ClipboardList} big={String(n)} note={first ? [first.title, redo[0] ? "Do it again" : dueWord(first.dueAt, now)].filter(Boolean).join("\n") : undefined} onPress={() => go("/assignments")} testID="tile-tasks" />;
 }
 
 /** The OPD form is waiting to be filled: before anything else on the page. */

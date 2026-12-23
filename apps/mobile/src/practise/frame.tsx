@@ -548,7 +548,7 @@ export function Verdict({ right, title, why, seed = 0, learn, partial }: { right
   const head = title ?? (partial ? "Partly right." : funny ? pool[seed % pool.length]! : right ? "Right." : "Not this one.");
   React.useEffect(() => {
     if (right) haptic.success();
-    else haptic.warn();
+    else haptic.wrong();
     // TalkBack reads the live region below; VoiceOver needs it said.
     sayOnIos(why ? `${head} ${why}` : head);
     // Once per verdict: the words belong to this seed.

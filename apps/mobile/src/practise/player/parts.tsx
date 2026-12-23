@@ -291,7 +291,7 @@ export function VerdictSheet({ open, tone, title, why, action, secondary, win, t
   React.useEffect(() => {
     if (open) {
       if (tone === "right") haptic.success();
-      else haptic.warn();
+      else haptic.wrong();
       // TalkBack reads the live region; VoiceOver needs the verdict said.
       sayOnIos(why ? `${title}. ${why}` : title);
       v.set(reduce ? 1 : withSpring(1, springs.sheet));

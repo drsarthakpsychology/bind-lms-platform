@@ -517,18 +517,13 @@ kit's helpers (path lengths, tier scaling, celebration order, toast
 placement) and renders each part. Layout animation builders chain freely in the
 mock (`jest.setup.ts`).
 
-## Haptics
+## Vibration and sound
 
-`haptic.select | tap | success | warn` from `@/lib/haptics`, nothing else. Every
-call goes through the Vibration choice in Me > Settings (Off, Light, Medium,
-Strong; Light by default). Light is soft ticks and gentle bumps; on Android,
-Light and Medium use the phone's haptic engine and only Strong uses the motor.
-A pick right after another haptic (under 80ms) is dropped.
+`haptic.select | tap | success | wrong | warn` from `@/lib/haptics`, nothing
+else. What each is for is written in that file. One switch in Settings. The main
+`Button` gives the light `tap` by itself; a pick or a press within 80ms of
+another haptic is dropped. Nothing plays in a timed test, while reading or while
+marking attendance: such a screen calls `useQuietFeel()` (`@/lib/quiet`).
 
-Use them for meaningful moments only: an answer right or wrong, saved, scan
-done, long-press, start recording, a vote, a failed or destructive action, and
-picking a choice (answer option, switch, stepper). Never for opening a screen,
-switching tabs, filter chips, opening or closing a sheet, expanding a row,
-paging, or scrolling. `Press` has no haptic unless you pass `feel`. `Button` has none: the result
-of a send gives its own success or warn, and a tick at the press as well
-would be two close together.
+Sound (`src/lib/sound.ts`) has the same shape and is fed by `haptic`, so no
+screen calls it. It plays nothing until the sound files are made.

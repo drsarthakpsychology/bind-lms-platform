@@ -5,6 +5,7 @@ import Svg from "react-native-svg";
 
 import { recheckNow, useOffline } from "@/api/online";
 import { crumb } from "@/lib/breadcrumb";
+import { haptic } from "@/lib/haptics";
 import { curves, DrawInk, dur, PressFeel, springs, usePressFeel } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { T } from "./text";
@@ -51,9 +52,8 @@ type ButtonProps = {
 /**
  * Buttons are rounded rectangles, 10px, as on the website. The primary one is lime: the one live thing on a screen.
  * On press a button sinks to 0.97 over 120ms, started on the UI thread at
- * finger down. No haptic: the result of the action gives one when it
- * matters (saved, wrong, done), and a tick at the press as well would be two
- * close together.
+ * finger down. The main button also gives a light tap, unless what it does
+ * already gave a haptic in the same moment (saved, wrong).
  */
 export function Button({ label, onPress, kind = "primary", small, icon, disabled, busy, done, doneLabel = "Done", needsServer, tall, full, testID, accessibilityHint, style }: ButtonProps) {
   const c = useTheme();
@@ -92,7 +92,12 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
   }, [release]);
   const run = () => {
     crumb.action(label);
-    return onPress?.();
+    try {
+      return onPress?.();
+    } finally {
+      // After the action: a result it gave at once is felt instead (haptics.ts drops a tap that close).
+      if (kind === "primary") haptic.tap();
+    }
   };
   // With a `busy` state the press holds the next one off; without one, only for as long as a returned promise takes.
   const fire = () => guard(run, busy !== undefined);

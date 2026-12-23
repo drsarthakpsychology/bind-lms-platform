@@ -1,3 +1,4 @@
+import { useQuietFeel } from "@/lib/quiet";
 import { router, useLocalSearchParams } from "expo-router";
 import { pushOnce } from "@/api/prefetch";
 import { ArrowLeft, ArrowRight, Check, Clock, Flag, Grid3x3, History, Send, TriangleAlert, X as XMark } from "lucide-react-native";
@@ -227,6 +228,8 @@ export function MockExamScreen() {
   const spec = asSpecs(list.data).find((s) => s.id === specId) ?? null;
 
   const [paper, setPaper] = React.useState<MockPaper | null>(null);
+  // The clock is running: no vibration or sound.
+  useQuietFeel(!!paper);
   const [starting, setStarting] = React.useState(false);
   const [startError, setStartError] = React.useState<string | null>(null);
   const [answers, setAnswers] = React.useState<Record<string, number | null>>({});

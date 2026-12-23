@@ -1,3 +1,4 @@
+import { useQuietFeel } from "@/lib/quiet";
 import { useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { ALargeSmall, ArrowRight, Bookmark, Check, ChevronLeft, ListOrdered, NotebookPen } from "lucide-react-native";
@@ -166,6 +167,7 @@ export function readerPlace(num: string, sections: { isTest?: boolean }[] | unde
 }
 
 export function ReaderScreen() {
+  useQuietFeel();
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();

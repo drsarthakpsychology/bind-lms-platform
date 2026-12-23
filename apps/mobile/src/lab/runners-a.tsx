@@ -63,7 +63,7 @@ export function DigitSpan({ onDone, onClose }: RunnerProps) {
   const submit = () => {
     const correct = spanCorrect(seq, typed, backward);
     if (correct) haptic.success();
-    else haptic.warn();
+    else haptic.wrong();
     const all = [...trials, { length, correct }];
     setLast(correct);
     setTyped("");

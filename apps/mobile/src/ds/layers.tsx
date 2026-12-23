@@ -374,7 +374,7 @@ export function ResultSheet({ open, right, win, title, why, action, testID = "re
   React.useEffect(() => {
     if (open) {
       if (right) haptic.success();
-      else haptic.warn();
+      else haptic.wrong();
       // Rises and settles on the sheet spring.
       v.set(reduce ? 1 : withSpring(1, springs.sheet));
     } else {

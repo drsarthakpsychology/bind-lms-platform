@@ -289,7 +289,7 @@ export const dark: Palette = {
   dark: true,
   field: "#3541f0",
   onField: "#ffffff",
-  onFieldMuted: "rgba(255,255,255,0.9)",
+  onFieldMuted: "rgba(255,255,255,0.92)",
   fieldTint: "rgba(255,255,255,0.14)",
   mark: "#cdf24b",
   fieldFlood: "#3541f0",
