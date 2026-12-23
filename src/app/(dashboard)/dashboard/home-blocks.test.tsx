@@ -42,6 +42,14 @@ describe("Today, Blocks", () => {
     expect(cells("lime").map((c) => c.textContent)).toEqual([expect.stringContaining("Mood and affect")]);
     expect(halves() % 2).toBe(0);
   });
+  it("my cases are read before a message: updates come under the first row", () => {
+    render(<HomeBlocks {...base} updates={<UpdateTile href="/opd?from=update" text="Your day moved." />} />);
+    const h = hrefs();
+    expect(h.indexOf("/opd?from=update")).toBeGreaterThan(h.findIndex((x, i) => i > 0 && x?.startsWith("/opd") && x !== "/opd?from=update"));
+    const more = [...screen.getByRole("list", { name: "More for today" }).children].map((c) => c.textContent ?? "");
+    expect(more.findIndex((t) => t.includes("Your day moved"))).toBe(2);
+    expect(more.slice(0, 2).join()).toContain("My cases");
+  });
   it("while a class is open for scanning, Scan is the one lime tile", () => {
     render(<HomeBlocks {...base} clinic={{ ...clinic, scan: { title: "Class 9", open: true, out: false } }} />);
     expect(cells("lime").map((c) => c.querySelector("a")?.getAttribute("href"))).toEqual(["/attendance/scan"]);
