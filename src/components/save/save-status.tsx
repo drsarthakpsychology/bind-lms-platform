@@ -23,7 +23,7 @@ type Note = keyof typeof SAVE_NOTE_TEXT;
 
 /** Offline, Soch holds the loose plug where the dot is. Otherwise the dot. */
 function SochDot({ show, children }: { show: boolean; children: React.ReactNode }) {
-  return show ? <SochSpot place="offline" size={52} fallback={children} className="-my-1" /> : children;
+  return show ? <SochSpot place="offline" alt="" size={52} fallback={children} className="-my-1" /> : children;
 }
 
 /**

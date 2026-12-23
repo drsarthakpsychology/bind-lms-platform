@@ -7,7 +7,6 @@ import { Soch } from "@/components/soch";
 import { writeReactionsOn } from "@/lib/reactions/prefs";
 import { GOOD_MOODS, stickerSrc } from "@/lib/reactions/stickers";
 import { sochMood } from "@/lib/soch/places";
-import { writeSochOn } from "@/lib/soch/prefs";
 import { cn } from "@/lib/utils";
 import { dismissReaction, getShown, getShownServer, stayMs, subscribeShown, type Shown } from "./store";
 
@@ -181,12 +180,12 @@ function Popup({ r }: { r: Shown }) {
         <button
           type="button"
           onClick={() => {
-            if (soch) writeSochOn(false);
-            else writeReactionsOn(false);
+            // Soch: X only closes him. The switch in Settings hides him.
+            if (!soch) writeReactionsOn(false);
             leave();
           }}
-          aria-label={soch ? "Hide Soch" : "Turn off funny reactions"}
-          title={soch ? "Hide Soch" : "Turn off funny reactions"}
+          aria-label={soch ? "Close" : "Turn off funny reactions"}
+          title={soch ? "Close" : "Turn off funny reactions"}
           className="absolute -top-3.5 -left-3.5 grid size-7 place-items-center rounded-full border-2 border-foreground bg-card text-foreground hard-shadow-xs before:absolute before:-inset-2 before:content-[''] transition-transform duration-fast hover:-translate-y-0.5 active:translate-y-px focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 pointer-coarse:size-8"
         >
           {soch ? <X className="size-3.5" aria-hidden /> : <MessageCircleOff className="size-3.5" aria-hidden />}

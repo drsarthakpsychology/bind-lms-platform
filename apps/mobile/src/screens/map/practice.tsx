@@ -18,6 +18,7 @@ import { useHardwareBack } from "@/nav/back";
 import { bothLines } from "@/api/adapt-learn";
 import { Confetti, Enter, ProgressRing, RollingNumber, Swap } from "@/motion";
 import { fonts, layout, space, useLightStatusBar, useTheme } from "@/theme";
+import { SochSpot } from "@/soch";
 import { aboutOf } from "@/soch/places";
 
 /**
@@ -226,7 +227,7 @@ export function MapPracticeScreen() {
       {q.isError ? (
         <QuietEmpty testID="load-error" title="Could not load this round" body={reasonOf(q.error)} action={{ label: "Try again", onPress: () => void q.refetch() }} />
       ) : q.data ? (
-        <QuietEmpty testID="map-round-empty" title="No questions for this yet" body="New questions for this topic are on their way. Try mixed practice." action={{ label: "Back to your map", onPress: done }} />
+        <QuietEmpty testID="map-round-empty" art={<SochSpot place="empty" size={88} />} title="No questions for this yet" body="New questions for this topic are on their way. Try mixed practice." action={{ label: "Back to your map", onPress: done }} />
       ) : (
         <View style={{ gap: space[3] }} testID="map-round-skeleton">
           <Skeleton w="90%" h={26} />

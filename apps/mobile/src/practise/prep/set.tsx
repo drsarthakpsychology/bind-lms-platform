@@ -136,7 +136,7 @@ function PrepSetRun({ p, path }: { p: PrepSetParams; path: string }) {
     const right = marks.filter((m) => m === "ok").length;
     return (
       <GameFrame testID="prep-set" title={set.title} thumb={<EndThumb again={again} againLabel={p.list ? "Another set" : nextSet ? "Next set" : "Back to the topics"} extra={p.list || !nextSet ? undefined : { label: "Topics", onPress: () => router.back() }} />}>
-        <EndPanel soch={{ round: "prep", about: aboutOf(set.title, set.questions) }} kicker="Set done" score={`${right}`} scoreOf={`of ${set.questions.length}`} right={right} total={set.questions.length} line={right === set.questions.length ? "Every one right." : "The ones you missed come back first next time."}>
+        <EndPanel soch={{ round: "prep", about: aboutOf(set.title, set.questions), beside: aboutOf(missed.map((m) => m.q)) }} kicker="Set done" score={`${right}`} scoreOf={`of ${set.questions.length}`} right={right} total={set.questions.length} line={right === set.questions.length ? "Every one right." : "The ones you missed come back first next time."}>
           {missed.length ? (
             <View style={{ gap: space[2] }}>
               <Label>Look again</Label>

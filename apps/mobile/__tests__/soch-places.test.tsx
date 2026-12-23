@@ -32,6 +32,7 @@ describe("Soch in his places (app)", () => {
   it("shows in a place, and the old picture comes back when he is hidden", async () => {
     await render(<SochSpot place="empty" fallback={<Text>old</Text>} />);
     expect(screen.getByTestId("soch-empty", hid)).toBeTruthy();
+    expect(screen.getByLabelText("Soch looking out of an empty box")).toBeTruthy();
     await act(async () => updateSettings({ soch: false }));
     expect(screen.getByText("old")).toBeTruthy();
   });
@@ -41,12 +42,13 @@ describe("Soch in his places (app)", () => {
     expect(screen.queryByTestId("soch-offline", hid)).toBeNull();
     expect(screen.queryByTestId("soch-hello")).toBeNull();
   });
-  it("comes after an answer, and his own button hides him for good", async () => {
+  it("comes after an answer, and his own button only closes him", async () => {
     await render(<><Quiz about="Which test compares three means?" /><ReactionLayer /></>);
     fireEvent.press(screen.getByText("answer"));
     await waitFor(() => expect(screen.getByTestId("reaction-soch", hid)).toBeTruthy());
-    fireEvent.press(screen.getByLabelText("Hide Soch"));
-    expect(settingsStore.get().soch).toBe(false);
+    fireEvent.press(screen.getByLabelText("Close"));
+    await waitFor(() => expect(screen.queryByTestId("reaction-soch", hid)).toBeNull());
+    expect(settingsStore.get().soch).toBe(true);
     expect(settingsStore.get().reactions).toBe(false);
   });
   it("says nothing after a heavy question", async () => {

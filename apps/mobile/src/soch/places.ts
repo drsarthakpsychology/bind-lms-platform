@@ -16,34 +16,37 @@ import type { SochState } from "./rig";
 
 type Place = {
   mood: SochState;
+  /** The picture in plain words, for screen readers. */
+  alt: string;
   /** What he says in the pop-up, or the words that go beside him. */
   lines?: readonly string[];
 };
 
 export const SOCH_PLACES = {
   // While answering
-  right: { mood: "right", lines: ["Yes. That is the one.", "Clear thinking.", "You knew that.", "Right. On to the next."] },
-  run: { mood: "streak", lines: ["Right again. You are in rhythm.", "That is a good run.", "Steady. Keep going."] },
-  comeback: { mood: "right", lines: ["There it is.", "You stayed with it. That worked.", "Back on track."] },
-  near: { mood: "thinking", lines: ["Close. One small thing to fix.", "Most of it is right.", "Nearly. Read the why once."] },
-  wrong: { mood: "wrong", lines: ["That is okay. Read the why, then go on.", "No rush. Take the next one slowly.", "A miss now helps it stick later.", "Tricky one. The reason is right there."] },
+  right: { mood: "right", alt: "Soch with a thumbs up", lines: ["Yes. That is the one.", "Clear thinking.", "You knew that.", "Right. On to the next."] },
+  run: { mood: "streak", alt: "Soch holding a small flame", lines: ["Right again. You are in rhythm.", "That is a good run.", "Steady. Keep going."] },
+  comeback: { mood: "right", alt: "Soch with a thumbs up", lines: ["There it is.", "You stayed with it. That worked.", "Back on track."] },
+  near: { mood: "thinking", alt: "Soch thinking", lines: ["Close. One small thing to fix.", "Most of it is right.", "Nearly. Read the why once."] },
+  wrong: { mood: "wrong", alt: "Soch with open hands and a kind smile", lines: ["That is okay. Read the why, then go on.", "No rush. Take the next one slowly.", "A miss now helps it stick later.", "Tricky one. The reason is right there."] },
   // A finished lesson, quiz or game
-  "finish-win": { mood: "win", lines: ["Great round. Enjoy this one.", "Shades on. You earned it.", "That was strong work."] },
-  "finish-good": { mood: "right", lines: ["Good round. It is adding up.", "Done, and done well.", "Nice work. Take a breath."] },
-  "finish-low": { mood: "reading", lines: ["Round done. Read the missed ones once more.", "Hard round, and you finished it.", "One more look and these will settle."] },
+  "finish-win": { mood: "win", alt: "Soch in sunglasses, smiling", lines: ["Great round. Enjoy this one.", "Shades on. You earned it.", "That was strong work."] },
+  "finish-good": { mood: "right", alt: "Soch with a thumbs up", lines: ["Good round. It is adding up.", "Done, and done well.", "Nice work. Take a breath."] },
+  "finish-low": { mood: "reading", alt: "Soch reading a book", lines: ["Round done. Read the missed ones once more.", "Hard round, and you finished it.", "One more look and these will settle."] },
   // Days in a row
-  streak: { mood: "streak" },
-  rest: { mood: "resting", lines: ["Yesterday was your rest day. Your count is safe."] },
+  streak: { mood: "streak", alt: "Soch holding a small flame" },
+  rest: { mood: "resting", alt: "Soch asleep", lines: ["Yesterday was your rest day. Your count is safe."] },
   // Pages
-  welcome: { mood: "team", lines: ["Hi, I am Soch. Start with the first lecture. The rest can wait."] },
-  empty: { mood: "empty" },
-  clear: { mood: "resting" },
-  slow: { mood: "waiting" },
-  offline: { mood: "offline" },
+  welcome: { mood: "team", alt: "Soch waving with two friends", lines: ["Hi, I am Soch. Start with the first lecture. The rest can wait."] },
+  empty: { mood: "empty", alt: "Soch looking out of an empty box" },
+  clear: { mood: "resting", alt: "Soch asleep" },
+  slow: { mood: "waiting", alt: "Soch nodding to music while he waits" },
+  offline: { mood: "offline", alt: "Soch holding a loose plug" },
 } as const satisfies Record<string, Place>;
 export type SochPlace = keyof typeof SOCH_PLACES;
 
 export const sochMood = (place: SochPlace): SochState => SOCH_PLACES[place].mood;
+export const sochAlt = (place: SochPlace): string => SOCH_PLACES[place].alt;
 export function sochLines(place: SochPlace): readonly string[] {
   const p: Place = SOCH_PLACES[place];
   return p.lines ?? [];
@@ -56,7 +59,7 @@ export function sochLines(place: SochPlace): readonly string[] {
 export const SOCH_ROUNDS = ["quiz", "lesson", "recall", "prep", "map"] as const;
 export type SochRound = (typeof SOCH_ROUNDS)[number];
 
-/** Whole areas he never enters, whatever a component asks for (website and app addresses). */
+/** Whole areas he never enters, whatever a component asks for (website and app addresses). A heavy topic in the address counts too. */
 const QUIET = new Set([
   "admin", "attendance", "scan", "clinic", "opd", "admin-preview",
   "mock", "blitz", "duel", "selfcheck", "placement", "osce",
@@ -65,10 +68,11 @@ const QUIET = new Set([
   "certificate", "certificates", "verify",
 ]);
 export function sochQuiet(path: string | null | undefined): boolean {
-  return (path ?? "").toLowerCase().split(/[?#]/)[0]!.split("/").some((s) => QUIET.has(s));
+  const at = (path ?? "").toLowerCase().split(/[?#]/)[0]!;
+  return isHeavy(at) || at.split("/").some((s) => QUIET.has(s));
 }
 
-const HEAVY = /suicid|self[- ]?harm|self[- ]?injur|nssi|overdos|lethal|trauma|ptsd|abus|rape|sexual assault|assault|violen|molest|incest|homicid|murder|death|dying|\bdie[ds]?\b|\bdead\b|\bkill|grief|griev|bereave|stillb|miscarr|disaster|crisis|emergenc|postvention/i;
+const HEAVY = /suicid|self[- ]?harm|self[- ]?injur|nssi|overdos|lethal|trauma|ptsd|abus|rape|sexual assault|assault|violen|molest|incest|homicid|murder|death|dying|\bdie[ds]?\b|\bdead\b|\bkill|grief|griev|bereave|stillb|miscarr|disaster|crisis|emergenc|postvention|neglect|tortur|bully|bullie|refugee|terminal(ly)? ill|palliative|hopeless|end(ing|ed)? (his|her|their|my|your|one's) (own )?life|(hurt|cut|harm|hang|burn|poison)(s|ed|ing|ting)? (him|her|them|my|your)sel/i;
 /** Suicide, self-harm, trauma, death and the like. */
 export const isHeavy = (text: string): boolean => HEAVY.test(text);
 
@@ -92,6 +96,8 @@ export type SochAsk = {
   round?: SochRound;
   /** The question's words, or the round's topics. Without it he stays away. */
   about?: string;
+  /** A finished round: the words shown on that same screen (the missed questions). A patient among them, and he stays away. */
+  beside?: string;
   sochOn: boolean;
   funnyOn: boolean;
   /** When he last showed (0 if never). */
@@ -100,10 +106,13 @@ export type SochAsk = {
   rand: () => number;
 };
 
+/** May a finished round's screen hold him: nothing heavy in it, and no patient's story on it. */
+export const sochMayClose = (about: string, beside = ""): boolean => !isHeavy(`${about} ${beside}`) && !isPatientStory(beside);
+
 /** Who shows up: Soch, a cat or dog sticker, or nobody. */
-export function whoShows({ why, round, about, sochOn, funnyOn, lastSochAt, now, rand }: SochAsk): "soch" | "sticker" | null {
-  if (about && isHeavy(about)) return null;
-  const may = sochOn && round !== undefined && !!about && (why === "end" || !isPatientStory(about));
+export function whoShows({ why, round, about, beside = "", sochOn, funnyOn, lastSochAt, now, rand }: SochAsk): "soch" | "sticker" | null {
+  if (isHeavy(`${about ?? ""} ${beside}`)) return null;
+  const may = sochOn && round !== undefined && !!about && !isPatientStory(why === "end" ? beside : about);
   if (!may) return funnyOn ? "sticker" : null;
   // An ordinary answer passes without a word; a pet turns up only rarely.
   if (why === "random") return funnyOn && rand() < PET_RATE ? "sticker" : null;

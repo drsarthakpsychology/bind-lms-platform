@@ -35,7 +35,7 @@ export { moodForScore };
 /** A cat or dog sticker with its line, or Soch (`soch` is his place) with his. */
 type Shown = (Reaction | { mood: Mood; line: string; soch: SochPlace }) & { key: number };
 /** The kind of round, and what the question (or finished round) is about. Soch only joins when both are given. */
-export type SochCtx = { round?: SochRound; about?: string };
+export type SochCtx = { round?: SochRound; about?: string; /** The questions shown on the finished round's own screen. */ beside?: string };
 let lastSoch = 0;
 const store = createStore<{ shown: Shown | null }>({ shown: null });
 let lastAt = 0;
@@ -146,15 +146,15 @@ export function useReactions(round?: SochRound) {
  * The end of a round outside the games (study checks, map practice): shows
  * the end sticker once per `seed`. Renders nothing itself.
  */
-export function EndReaction({ right, total, mood, seed = "", round, about }: SochCtx & { right?: number; total?: number; mood?: Mood; seed?: string | number }) {
+export function EndReaction({ right, total, mood, seed = "", round, about, beside }: SochCtx & { right?: number; total?: number; mood?: Mood; seed?: string | number }) {
   const m = mood ?? moodForScore(right ?? 0, total ?? 0);
   const key = `${m}|${seed}`;
   const done = React.useRef<string | null>(null);
   React.useEffect(() => {
     if (done.current === key) return;
     done.current = key;
-    reactions.show(m, { round, about });
-  }, [key, m, round, about]);
+    reactions.show(m, { round, about, beside });
+  }, [key, m, round, about, beside]);
   return null;
 }
 
@@ -255,10 +255,11 @@ function Popup({ r, bottom }: { r: Shown; bottom: number }) {
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={soch ? "Hide Soch" : "Turn off funny reactions"}
+          accessibilityLabel={soch ? "Close" : "Turn off funny reactions"}
           hitSlop={8}
           onPress={() => {
-            updateSettings(soch ? { soch: false } : { reactions: false });
+            // Soch: X only closes him. The switch in Settings hides him.
+            if (!soch) updateSettings({ reactions: false });
             leave();
           }}
           testID="reaction-off"

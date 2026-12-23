@@ -1,6 +1,5 @@
 /**
- * "Show Soch": one switch, kept on this device (Settings, or the small button
- * on his pop-up). On unless the student turns it off. Every read and write is
+ * "Show Soch": one switch, kept on this device (Settings). On unless the student turns it off. Every read and write is
  * wrapped, like lib/reactions/prefs.
  */
 export const SOCH_KEY = "vibha:soch";

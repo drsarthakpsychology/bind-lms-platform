@@ -47,7 +47,7 @@ export function SlowState({
         <>
           {soch ? (
             <>
-              <SochSpot place="slow" size={64} />
+              <SochSpot place="slow" alt="" size={64} />
               <p className="min-w-0 flex-1 type-small text-muted-foreground [overflow-wrap:anywhere]">{message}</p>
             </>
           ) : (

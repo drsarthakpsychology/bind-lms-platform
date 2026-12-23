@@ -1,7 +1,7 @@
 import { pickReaction, type Reaction } from "@/lib/reactions/pick";
 import { readReactionsOn } from "@/lib/reactions/prefs";
 import { stickerSrc, type Mood } from "@/lib/reactions/stickers";
-import { SOCH_SHOW_MS, sochLine, sochPlaceFor, whoShows, type SochPlace, type SochRound } from "@/lib/soch/places";
+import { SOCH_SHOW_MS, sochLine, sochPlaceFor, sochQuiet, whoShows, type SochPlace, type SochRound } from "@/lib/soch/places";
 import { readSochOn } from "@/lib/soch/prefs";
 
 /**
@@ -14,7 +14,7 @@ import { readSochOn } from "@/lib/soch/prefs";
 export type Shown = (Reaction | { mood: Mood; line: string; soch: SochPlace }) & { key: number };
 
 /** The kind of round, and what the question (or the finished round) is about. Soch only joins when both are given. */
-export type SochCtx = { round?: SochRound; about?: string };
+export type SochCtx = { round?: SochRound; about?: string; /** The questions shown on the finished round's own screen. */ beside?: string };
 let lastSoch = 0;
 
 let current: Shown | null = null;
@@ -86,7 +86,7 @@ export function resetReactionStore(): void {
 export function showFor(mood: Mood, why: Parameters<typeof whoShows>[0]["why"], ctx: SochCtx = {}): void {
   if (typeof window === "undefined") return;
   const now = Date.now();
-  const who = whoShows({ why, ...ctx, sochOn: readSochOn(), funnyOn: readReactionsOn(), lastSochAt: lastSoch, now, rand: Math.random });
+  const who = whoShows({ why, ...ctx, sochOn: readSochOn() && !sochQuiet(window.location.pathname), funnyOn: readReactionsOn(), lastSochAt: lastSoch, now, rand: Math.random });
   if (who === "sticker") return showReaction(mood);
   if (who !== "soch") return;
   lastAt = lastSoch = now;

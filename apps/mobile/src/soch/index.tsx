@@ -9,7 +9,7 @@ import { T } from "@/ds/text";
 import { layout, space, useTheme } from "@/theme";
 import { useMotionActive } from "@/motion/active";
 import { useMotionTier } from "@/motion/tier";
-import { sochLines, sochMood, sochQuiet, type SochPlace } from "./places";
+import { sochAlt, sochLines, sochMood, sochQuiet, type SochPlace } from "./places";
 import { SOCH_BLEND, SOCH_BOARD, SOCH_COLORS, SOCH_HEAD, SOCH_HOPS, SOCH_LOOPS, SOCH_SMALL, sochBox, sochLoop, sochParts, sochPose, type SochLoop, type SochPart, type SochShape, type SochState, type SochStep } from "./rig";
 
 export { SOCH_STATES, type SochState } from "./rig";
@@ -184,11 +184,15 @@ export function useSochHere(): boolean {
  * picture on a slow phone or with Reduce Motion. Hidden in Settings, or in an
  * area he never enters, the `fallback` shows instead.
  */
-export function SochSpot({ place, size = 88, fallback = null, testID = `soch-${place}` }: { place: SochPlace; size?: number; fallback?: React.ReactNode; testID?: string }) {
+export function SochSpot({ place, size = 88, fallback = null, alt = sochAlt(place), testID = `soch-${place}` }: { place: SochPlace; size?: number; fallback?: React.ReactNode; /** The picture in plain words, for screen readers. */ alt?: string; testID?: string }) {
   const here = useSochHere();
   const { low } = useMotionTier();
   if (!here) return <>{fallback}</>;
-  return <Soch state={sochMood(place)} size={size} still={low} testID={testID} />;
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel={alt} testID={testID}>
+      <Soch state={sochMood(place)} size={size} still={low} />
+    </View>
+  );
 }
 
 /** The first visit: Soch waves and names the one thing to do. Nothing at all when he is hidden. */

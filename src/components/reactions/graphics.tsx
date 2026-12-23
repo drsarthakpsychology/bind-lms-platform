@@ -42,6 +42,7 @@ export function EndReaction({
   seed = "",
   round,
   about,
+  beside,
 }: {
   mood?: Mood;
   right?: number;
@@ -50,6 +51,8 @@ export function EndReaction({
   /** Both given: Soch may close the round (lib/soch/places). `about` is its topic, or its questions. */
   round?: SochRound;
   about?: string;
+  /** The questions this same screen shows (the missed ones). */
+  beside?: string;
   /** Kept for callers; the pop-up has its own look. */
   tone?: "light" | "dark";
   className?: string;
@@ -60,8 +63,8 @@ export function EndReaction({
   React.useEffect(() => {
     if (shown.current === key) return;
     shown.current = key;
-    showEndReaction(mood, { round, about });
-  }, [key, mood, round, about]);
+    showEndReaction(mood, { round, about, beside });
+  }, [key, mood, round, about, beside]);
   return null;
 }
 

@@ -89,7 +89,7 @@ export function StudyHomeBody({ d, after }: { d: StudyHome; /** Shown under the 
           </Group>
         </Enter>
       ) : (
-        <QuietEmpty testID="study-all-done" art={<Jyo pose="wellDone" size={64} />} title="Every module done" body="Re-tests appear here when they are due." />
+        <QuietEmpty testID="study-all-done" art={<SochSpot place="clear" size={88} fallback={<Jyo pose="wellDone" size={64} />} />} title="Every module done" body="Re-tests appear here when they are due." />
       )}
       {streak ? (
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[2], paddingHorizontal: space[1] }}>

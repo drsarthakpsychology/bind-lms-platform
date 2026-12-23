@@ -216,7 +216,7 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
         <p className={v2 ? "type-h2" : "text-eyebrow text-link"}>Set done</p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
           <ScoreDial right={right} total={questions.length} />
-          <EndReaction right={right} total={questions.length} seed={round} round="prep" about={aboutOf(label, questions)} className="min-w-0 flex-1 basis-56" />
+          <EndReaction right={right} total={questions.length} seed={round} round="prep" about={aboutOf(label, questions)} beside={aboutOf(questions.filter((x) => results[x.id]?.correct === false))} className="min-w-0 flex-1 basis-56" />
         </div>
         <p className="sr-only">
           {right} of {questions.length} right

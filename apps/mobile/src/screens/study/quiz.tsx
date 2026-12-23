@@ -17,6 +17,9 @@ import { streakMoment } from "@/moments/host";
 import { beats, ClosingRule, Confetti, Enter, Press, ProgressRing, RollingNumber, StaggerList, StampMark, Swap } from "@/motion";
 import { useHardwareBack } from "@/nav/back";
 import { Pill } from "@/screens/learn/parts";
+import { moodForScore } from "@/lib/reactions/stickers";
+import { SochSpot, useSochHere } from "@/soch";
+import { aboutOf, sochLines, sochMayClose, sochPlaceFor } from "@/soch/places";
 import { optionOrder, testSitting } from "@/study/option-order";
 import { plainText, Rich } from "@/study/rich";
 import { fonts, layout, space, useLightStatusBar, useTheme } from "@/theme";
@@ -122,6 +125,9 @@ export function QuizRunner({ sitting: given, title, questions, submit, onDone, d
   const closeLeave = React.useCallback(() => setLeave(false), []);
   const pct = result ? Math.round((result.right / Math.max(1, result.total)) * 100) : 0;
   const good = pct >= 70;
+  // Soch closes the test, but never over a heavy topic or beside a patient's story (soch/places).
+  const here = useSochHere();
+  const soch = here && result && sochMayClose(aboutOf(title, questions), aboutOf(questions)) ? sochPlaceFor(moodForScore(result.right, result.total), true) : null;
   const perfect = !!result && result.total > 0 && result.right === result.total;
   const answered = Object.keys(picks).length;
   // The review opens on the ones to learn from: wrong answers first.
@@ -176,10 +182,10 @@ export function QuizRunner({ sitting: given, title, questions, submit, onDone, d
         <ScrollView keyboardShouldPersistTaps="handled" ref={scroll} showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: layout.gutter, paddingTop: space[5], gap: space[4], width: "100%", maxWidth: layout.readingWidth + layout.gutter * 2, alignSelf: "center" }}>
           {result ? (
             <>
-              {perfect ? (
+              {perfect || soch ? (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
-                  <Jyo pose="wellDone" size={56} />
-                  <T style={{ flex: 1 }}>Nothing to fix here. Come back for the re-test when it is due.</T>
+                  {soch ? <SochSpot place={soch} size={88} /> : <Jyo pose="wellDone" size={56} />}
+                  <T style={{ flex: 1 }}>{perfect ? "Nothing to fix here. Come back for the re-test when it is due." : soch ? sochLines(soch)[0] : null}</T>
                 </View>
               ) : null}
               <Label>{perfect ? "Your answers" : "Tap a question to see the right answer and why"}</Label>

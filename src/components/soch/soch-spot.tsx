@@ -3,7 +3,7 @@
 import * as React from "react";
 import { usePathname } from "next/navigation";
 
-import { sochLines, sochMood, sochQuiet, type SochPlace } from "@/lib/soch/places";
+import { sochAlt, sochLines, sochMood, sochQuiet, type SochPlace } from "@/lib/soch/places";
 import { readSochOn, subscribeSoch, writeSochOn } from "@/lib/soch/prefs";
 import { Soch } from "./soch";
 
@@ -30,16 +30,24 @@ export function useSochHere(): boolean {
  * Soch in one of his places (lib/soch/places): the mood comes from the list,
  * he moves for a few seconds and then rests, and he is a still picture on a
  * slow device or with reduced motion. With the switch off, or in an area he
- * never enters, the `fallback` shows instead. Decoration: the words beside him
- * say everything.
+ * never enters, the `fallback` shows instead. Screen readers hear one plain
+ * line about the picture; pass `alt=""` where that would only be in the way
+ * (a live message).
  *
  *   <EmptyLine art={<SochSpot place="empty" />} title="Nothing saved yet" />
  */
-export function SochSpot({ place, size = 88, fallback = null, className }: { place: SochPlace; size?: number; fallback?: React.ReactNode; className?: string }) {
+export function SochSpot({ place, size = 88, fallback = null, alt = sochAlt(place), className }: { alt?: string;  place: SochPlace; size?: number; fallback?: React.ReactNode; className?: string }) {
   const here = useSochHere();
   const slow = React.useSyncExternalStore(never, slowDevice, () => false);
   if (!here) return fallback;
-  return <Soch state={sochMood(place)} size={size} still={slow} brief={place !== "slow"} className={className} />;
+  const him = <Soch state={sochMood(place)} size={size} still={slow} brief={place !== "slow"} className={className} />;
+  return alt ? (
+    <span role="img" aria-label={alt} className="contents">
+      {him}
+    </span>
+  ) : (
+    him
+  );
 }
 
 /** The first visit: Soch waves and names the one thing to do. Nothing at all when he is hidden. */

@@ -47,7 +47,7 @@ export function RoundEnd({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <EndReaction right={right} total={total} round={about ? "quiz" : undefined} about={about} />
+        <EndReaction right={right} total={total} round={about ? "quiz" : undefined} about={about} beside={JSON.stringify(missed)} />
         <h2 ref={head} tabIndex={-1} className="type-h1 outline-none">
           <CountUp value={right} /> of {total} right
         </h2>

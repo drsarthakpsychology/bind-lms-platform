@@ -396,7 +396,7 @@ export function TestRunner({
             <div className="text-foreground">
               <ScoreDial right={right} total={items.length} />
             </div>
-            <EndReaction round="recall" about={aboutOf(label, items)} right={right} total={items.length} seed={attempt} tone="dark" className="min-w-0 flex-1 basis-56" />
+            <EndReaction round="recall" about={aboutOf(label, items)} beside={aboutOf(items)} right={right} total={items.length} seed={attempt} tone="dark" className="min-w-0 flex-1 basis-56" />
           </div>
           <p className="sr-only">
             {right} / {items.length}
@@ -546,7 +546,7 @@ export function TestRunner({
             <div className="text-foreground">
               <ScoreDial right={right} total={items.length} />
             </div>
-            <EndReaction round="recall" about={aboutOf(label, items)} right={right} total={items.length} seed={attempt} tone="dark" className="min-w-0 flex-1 basis-56" />
+            <EndReaction round="recall" about={aboutOf(label, items)} beside={aboutOf(items)} right={right} total={items.length} seed={attempt} tone="dark" className="min-w-0 flex-1 basis-56" />
           </div>
           <p className="sr-only">
             {right} / {items.length}

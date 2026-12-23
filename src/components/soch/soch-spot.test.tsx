@@ -40,6 +40,7 @@ describe("Soch in his places", () => {
   it("shows the place's mood; the switch puts the old picture back at once", () => {
     render(<SochSpot place="empty" fallback={<i data-testid="old" />} />);
     expect(soch()?.getAttribute("data-soch")).toBe("empty");
+    expect(screen.getByRole("img", { name: "Soch looking out of an empty box" })).toBeTruthy();
     act(() => writeSochOn(false));
     expect(soch()).toBeNull();
     expect(screen.getByTestId("old")).toBeTruthy();
@@ -49,7 +50,7 @@ describe("Soch in his places", () => {
     render(<><SochSpot place="slow" /><SochHello /></>);
     expect(soch()).toBeNull();
   });
-  it("comes after an answer with plain words, hides from his own button, and leaves by himself", async () => {
+  it("comes after an answer with plain words, closes from his own button, and leaves by himself", async () => {
     vi.useFakeTimers();
     render(<><Quiz /><ReactionLayer /></>);
     fireEvent.click(screen.getByText("Answer"));
@@ -63,8 +64,10 @@ describe("Soch in his places", () => {
     render(<><Quiz /><ReactionLayer /></>);
     fireEvent.click(screen.getByText("Answer"));
     await act(() => vi.advanceTimersByTimeAsync(500));
-    fireEvent.click(screen.getByRole("button", { name: "Hide Soch" }));
-    expect(localStorage.getItem(SOCH_KEY)).toBe("off");
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    await act(() => vi.advanceTimersByTimeAsync(600));
+    expect(soch()).toBeNull();
+    expect(localStorage.getItem(SOCH_KEY)).toBeNull();
     expect(localStorage.getItem(REACTIONS_KEY)).toBe("off");
   });
   it("says nothing after a question on a heavy topic", async () => {
