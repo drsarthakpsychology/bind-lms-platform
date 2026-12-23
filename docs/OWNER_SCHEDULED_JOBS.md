@@ -3,7 +3,7 @@
 Today none of the scheduled jobs run, because three settings were never added:
 
 - reminders, phone notification retries, email sending, clinic reminders, clean-ups and the app download sync (they need `APP_URL` and `CRON_SECRET` on GitHub, and `CRON_SECRET` on Vercel);
-- the weekly league, monthly awards and doubt follow-up (they need `CRON_SECRET` on Vercel);
+- the Monday points note, monthly awards and doubt follow-up (they need `CRON_SECRET` on Vercel);
 - the nightly database backup (it needs the database address and a Cloudflare key on GitHub).
 
 Takes about 15 minutes. You will make one password yourself and paste it in two places. Nobody else needs to see it.

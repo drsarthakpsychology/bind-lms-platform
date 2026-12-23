@@ -31,6 +31,25 @@ The goal is to make students want to come back every day, and to make sure the k
 
 Evidence summary: a meta-analysis of gamified learning found positive effects on learning (g ≈ 0.49), motivation (g ≈ 0.36) and behaviour (g ≈ 0.25), with the strongest effects when game elements support the learning task itself rather than sitting on top of it (Sailer & Homner, 2020).
 
+## Points, leaderboard, streak (23 Dec 2026, replaces leagues, tiers and the quiz and overall boards)
+
+Two numbers: points this week (0 to 100, new every Monday, India time) and all time (every week added up). Rules: `src/lib/points/rules.ts`. Reading the records: `src/lib/points/data.ts`. What a student sees: `src/lib/points/view.ts` (website page and `GET /api/app/v1/leaderboards/points`).
+
+| Earned by | Points | At most a week |
+| --- | --- | --- |
+| Right the first time | hard 4, medium 2, easy 1; the daily case solved 4 | 35 (easy ones 10) |
+| Coming regularly | 5 for each day | 25 (5 days) |
+| OPD cases accepted by the admin | 10 for each case | 20 (2 cases) |
+| Attendance | 10 for each class or OPD day | 20 (2 days) |
+
+- A question counts once in a student's life, only if the first answer was right.
+- Most improved: how much of the way from the student's own usual week (average of the last four weeks with points, two needed) to 100 they covered.
+- OPD teams: average a member, three members or more.
+- Kind by design: the first three, me and my neighbours; no place shown in the lower half; no number of students; names can be hidden; batches under five and ended batches have no board.
+- Days in a row: study, class and OPD days count, one missed day a week (Monday to Sunday) is a rest day (`src/lib/points/streak.ts`).
+- Closed weeks are kept in `weekly_points`, refreshed every ten minutes with the clinic reminders.
+- XP is only what the shop spends. It is not a score.
+
 ## Guardrails
 
 - **No punishment that stops learning.** There are no "lives" or "hearts" that lock a student out.

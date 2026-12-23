@@ -6,6 +6,7 @@ import { AdminBoard } from "@/components/standing/admin-board";
 import { isAdminLike } from "@/lib/auth/guards";
 import { getSession } from "@/lib/auth/session";
 import { leaveWithoutSession } from "@/lib/auth/session-redirect";
+import type { PointsBoard } from "@/lib/app-api/contract-practise-admin";
 import { loadMyPoints } from "@/lib/points/view";
 import { parseAdminQuery } from "@/lib/standing/admin-board";
 import { loadAdminBoard } from "@/lib/standing/admin-board-data";
@@ -45,7 +46,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
   );
 }
 
-type Mine = ReturnType<typeof loadMyPoints> | Promise<null>;
+type Mine = Promise<PointsBoard | null>;
 
 async function Lead({ mine }: { mine: Mine }) {
   const d = await mine;

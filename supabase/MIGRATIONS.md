@@ -163,6 +163,7 @@ order; ignore those numbers for these three.)
 | 115 | `2026_12_15_keep_student_work.sql` | Keep student work: a task that has hand-ins can no longer be deleted by accident. | New. Paste only after the round 15 website update is live. 15 Dec check: the link still says "delete with it"; 0 hand-ins live. | |
 | 116 | `2026_12_15_repo_backfill.sql` | Writes down rules that are already live (one hand-in per student per task, row security on two tables). Changes nothing live. | New. Any time. 15 Dec check: the one hand-in rule and both row security switches are already live, so this changes nothing. | |
 | 117 | `2026_12_19_idempotency_and_job_runs.sql` | A write sent twice happens once; failed phone notifications are sent again; every scheduled job records its runs; a file is attached to a hand-in only once. | New. Paste any time. The site works without it. 19 Dec check: none of its tables exist live; 0 hand-in files live. | |
+| 118 | `2026_12_23_points.sql` | Kept weekly points, hidden names on the leaderboard, the first answer to each question, the study reminder sent by the server; the seven league badges are switched off. | Tables `weekly_points` and `leaderboard_prefs`. | |
 
 ## Files in `src/migrations_pending/` (older practice features)
 

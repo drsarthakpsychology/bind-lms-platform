@@ -3,7 +3,7 @@ import { BUY_COST } from "@/lib/hints/rules";
 
 /**
  * The XP shop (owner decision 32). XP you earn can be spent; spending writes
- * a negative row to xp_ledger and never lowers your league points or level.
+ * a negative row to xp_ledger and never lowers your points.
  * Pure parts only (prices, rules, looks), so they are unit-tested.
  */
 

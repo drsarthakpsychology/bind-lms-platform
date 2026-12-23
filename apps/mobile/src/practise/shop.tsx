@@ -115,7 +115,7 @@ export function ShopScreen() {
       setLast(pending.kind === "item" ? pending.item.id : pending.look.id);
       setFire((n) => n + 1);
       setPending(null);
-      void qc.invalidateQueries({ queryKey: ["practise", "read", "/leaderboards/league"] });
+      void qc.invalidateQueries({ queryKey: ["practise", "read", "/leaderboards/points"] });
     } catch (e) {
       setError(moveError(e));
     } finally {
