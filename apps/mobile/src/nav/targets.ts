@@ -262,6 +262,7 @@ export function pathFromLink(input: string): string {
   if ((m = /^\/verify\/([^/]+)$/.exec(p))) return `/verify/${m[1]}`;
   if (p === "/achievements") return "/certificates";
   if (p === "/me/record") return "/record";
+  if (p === "/reflect") return "/journal";
   if (p === "/me/requests") return "/requests";
   if (p === "/admin/credentials/requests") return "/admin/course-requests";
   // The certificate email's "View" link and a certificate notice open the certificate itself.

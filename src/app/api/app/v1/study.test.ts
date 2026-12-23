@@ -163,6 +163,18 @@ describe("checkpoints (graded on the server)", () => {
     expect(a.data.state.study.tests[cp.key]).toMatchObject({ best: 1, total: qs.length });
   });
 
+  it("a sitting left halfway, here or on the website, is sent again as the same questions in the same order", async () => {
+    const keys = checkpointQuestions(m, cp).mcq.map((q) => mcqKey(cp.key, q)).slice(0, 3).reverse();
+    const open = { n: 0, r: 0, at: 5, q: keys, p: [0, -1, -1], i: 1 };
+    const was = h.state as { study: object };
+    h.state = { ...was, study: { ...was.study, open: { [cp.key]: open } } };
+    const ask = async () => (await read(await checkpoint(appReq(`/study/modules/${m.id}/checkpoints/${cp.n}`), params({ moduleId: m.id, n: String(cp.n) })))).data.questions.map((q: { key: string }) => q.key);
+    expect(await ask()).toEqual(keys);
+    // Finished since then: a round of its own again.
+    h.state = { ...was, study: { ...was.study, open: { [cp.key]: open }, tests: { [cp.key]: { best: 1, total: 3, day: "2026-12-23", tries: 1 } } } };
+    expect((await ask()).length).toBe(checkpointQuestions(m, cp).mcq.length);
+  });
+
   it("saves the answers and the score together and answers the saved state without reading it again", async () => {
     const qs = checkpointQuestions(m, cp).mcq;
     h.save.mockImplementation(async (s: unknown) => ((h.state = s), { ok: true, clamped: false, state: s }));
