@@ -4,4 +4,4 @@ export const TOP_BAR_ICON_BTN =
 
 /** The small count bubble on the bell and the inbox. */
 export const TOP_BAR_COUNT =
-  "absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-background bg-destructive px-1 text-[0.65rem] font-bold leading-none tabular-nums text-white";
+  "absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-background bg-destructive px-1 text-[0.65rem] font-bold leading-none tabular-nums text-destructive-foreground";
