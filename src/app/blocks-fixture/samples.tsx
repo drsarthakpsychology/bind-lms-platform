@@ -1,6 +1,7 @@
 import { MailV2 } from "@/app/(dashboard)/admin/_v2/mail";
 import { CoursesListV2 } from "@/app/(dashboard)/admin/_v2/courses";
 import { StudentsTableV2 } from "@/app/(dashboard)/admin/_v2/students-table";
+import { StudentNumbers } from "@/app/(dashboard)/admin/_v2/student-numbers";
 import { AdminPage, btn } from "@/app/(dashboard)/admin/_v2/kit";
 import { ClinicToday } from "@/app/(dashboard)/admin/clinic/_ui/overview";
 import { SectionReaderV2 } from "@/components/study/reader-v2";
@@ -17,7 +18,8 @@ const NAMES = ["Aarav Shah", "Anika Verma", "Dev Patel", "Diya Mehta", "Isha Rao
 export function StudentsSample() {
   const rows = NAMES.map((name, i) => ({ id: `s${i}`, name, email: `${name.split(" ")[0].toLowerCase()}@example.com`, roll: `VSP-0${40 + i}`, mobile: null, account: i === 4 ? "invited" : "active", presence: (["now", "today", "week", "quiet", "never"] as const)[i % 5], lastSeen: i % 5 === 4 ? null : "2026-12-20T08:00:00Z", cohorts: [{ id: "c", name: "Cohort 2" }], min7: 40 * i, lecturesDone: i * 2, lecturesAvailable: 24, scope: "full", expiresAt: null, flags: i % 5 === 3 ? ["quiet"] : [] }));
   return (
-    <AdminPage title="Students" lead="9 have signed in, 2 on VIBHA now" actions={<><button type="button" className={btn.quiet}>Login links</button><button type="button" className={btn.primary}>Add students</button></>}>
+    <AdminPage title="Students" lead="9 have signed in, 2 on VIBHA now" actions={<button type="button" className={btn.primary}>Add students</button>}>
+      <StudentNumbers attention={2} neverIn={1} filtered={false} />
       <StudentsTableV2 rows={rows as never} cohorts={[{ id: "c", name: "Cohort 2" }]} canWrite />
     </AdminPage>
   );

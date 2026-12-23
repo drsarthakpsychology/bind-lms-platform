@@ -11,6 +11,7 @@ import { BulkLockControls } from "./bulk-lock";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { StudentsTableV2 } from "../_v2/students-table";
+import { StudentNumbers } from "../_v2/student-numbers";
 import { AdminPage, btn } from "../_v2/kit";
 
 export const dynamic = "force-dynamic";
@@ -40,7 +41,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
         actions={
           canWrite ? (
             <>
-              <Link href="/admin/students/logins" className={btn.quiet}>
+              <Link href="/admin/students/logins" data-in-tabs className={btn.quiet}>
                 <KeyRound aria-hidden /> Login links
               </Link>
               <AddPeopleButton cohortId={sp.cohort} label="Add students" />
@@ -48,7 +49,9 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
           ) : undefined
         }
       >
+        <StudentNumbers attention={attention} neverIn={rows.filter((r) => r.account !== "active" && r.account !== "locked").length} filtered={sp.filter === "attention"} />
         <StudentsTableV2
+          key={sp.filter ?? "all"}
           rows={rows.map((r) => ({
             id: r.id,
             name: r.name,

@@ -2161,7 +2161,9 @@ a.ds-tile:active { scale: 0.985; }
 }
 
 /* ---- Admin pages (admin/_v2/kit.tsx): the same title, one row of tabs that looks like a place, a second that looks like a choice. ---- */
-:root:has([data-look="blocks"]) [data-admin-v2] > header h1 { font-size: var(--look-h1, 1.75rem); line-height: 1.15; font-weight: 800; letter-spacing: -0.025em; }
+@media (max-width: 767px) {
+  :root:has([data-look="blocks"]) [data-admin-v2] > header h1 { font-size: 1.75rem; line-height: 2.125rem; font-weight: 800; letter-spacing: -0.025em; }
+}
 :root:has([data-look="blocks"]) [data-in-tabs] { display: none; }
 :root:has([data-look="blocks"]) [data-view-tabs] { border-bottom: 0; }
 :root:has([data-look="blocks"]) [data-view-tabs] ul { margin-bottom: 0; gap: 0.375rem; }
