@@ -23,7 +23,6 @@ import { SortGame } from "@/practise/games/sort";
 import { WardGame } from "@/practise/games/ward";
 import { levelOf, PractiseGroup, PractiseHub } from "@/practise/hub";
 import { PrepHome } from "@/practise/prep";
-import { LongScreen } from "@/practise/prep/long";
 import { PrepSetScreen } from "@/practise/prep/set";
 import type * as P from "@/practise/types";
 import { render } from "./utils";
@@ -404,18 +403,5 @@ describe("Exam Prep", () => {
     expect(prepSetQuery(path).queryKey[0]).toBe("prepSet");
     dropPrepSet(path);
     expect(queryClient.getQueryData(prepSetQuery(path).queryKey)).toBeUndefined();
-  });
-  it("long answers: the model answer only on Show answer", async () => {
-    const home = await api.get<C.PrepLong>("/prep/long");
-    const subject = (home.data.subjects as { subject: string }[])[0]!.subject;
-    const sub = await api.get<C.PrepLong>(`/prep/long/${subject}`);
-    const topic = (sub.data.topics as { id: string }[])[0]!.id;
-    const top = await api.get<C.PrepLong>(`/prep/long/${subject}/${topic}`);
-    params.mockReturnValue({ subject, topic, id: (top.data.items as { id: string }[])[0]!.id });
-    await render(<LongScreen />);
-    await waitFor(() => expect(screen.getByTestId("long-show")).toBeTruthy());
-    expect(screen.queryByTestId("long-answer")).toBeNull();
-    await press("long-show");
-    await waitFor(() => expect(screen.getByTestId("long-answer")).toBeTruthy());
   });
 });

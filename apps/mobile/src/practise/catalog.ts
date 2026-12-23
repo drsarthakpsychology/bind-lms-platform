@@ -44,7 +44,8 @@ export const CASE_TOOLS: (Entry & { kind: "daily" | "detective" | "tool"; toolId
 
 export const PREP: Entry[] = [
   { id: "prep", title: "Question bank", line: "Questions by subject and topic, one at a time.", href: "/prep", icon: "list" },
-  { id: "long", title: "Long answers", line: "Exam questions with a model answer.", href: "/prep/long", icon: "book" },
+  { id: "long", title: "Long answers", line: "Plan, write, check, improve.", href: "/prep/long", icon: "book" },
+  { id: "short", title: "Short answers", line: "About three minutes each.", href: "/prep/short", icon: "book" },
 ];
 
 export const ALL_ENTRIES: Entry[] = [...GAMES_SOLO, ...GAMES_RIVAL, ...CASE_TOOLS, ...PREP];

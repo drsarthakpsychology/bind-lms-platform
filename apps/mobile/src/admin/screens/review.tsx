@@ -7,6 +7,7 @@ import { View } from "react-native";
 import { Button, Chips, Field, Row, RowList, RowsSkeleton, Sheet, T } from "@/ds";
 import { EmptyState, Screen, Locked } from "../ui";
 import { messageOf } from "@/api/errors";
+import { pushOnce } from "@/api/prefetch";
 import { toast } from "@/ds/toast";
 import { space, useTheme } from "@/theme";
 import { adminCalls, useAdminAction, useRefreshAdmin, useSignOffs, useSubmissions } from "../api";
@@ -228,6 +229,9 @@ function HandInsScreen() {
       <T v="small" tone="muted">
         Give a mark and feedback, or approve it as it is. The student gets a notice.
       </T>
+      <RowList>
+        <Row testID="review-written" title="Written answers" meta="Long and short answers students sent for marking" onPress={() => pushOnce("/admin/written")} />
+      </RowList>
       <TaskLectureRows title="By lecture" testID="review-lectures" />
       <Submissions />
     </Screen>

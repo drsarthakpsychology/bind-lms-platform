@@ -204,6 +204,8 @@ const STUDENT: Shot[] = [
   { file: "case/[id]", params: { id: "nope" } },
   { file: "prep/index" },
   { file: "prep/[subject]", params: { subject: "statistics" } },
+  { file: "prep/short" },
+  { file: "prep/written", params: { kind: "long", id: "none" } },
   { file: "prep/long" },
   { file: "prep/long", params: { subject: "statistics" } },
   { file: "prep/set", params: { subject: "statistics", topic: "descriptives" } },

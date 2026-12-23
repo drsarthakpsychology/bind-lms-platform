@@ -13,6 +13,7 @@ import { GAMES, resetGames } from "./games";
 import { resetWwyd, WWYD } from "./wwyd";
 import { CONTENT, PlayError, resetSeeds } from "./kit";
 import * as S from "./smart";
+import * as W from "./written";
 
 const ok = <T,>(data: T): RawResponse => ({ status: 200, json: { ok: true, data } });
 const fail = (status: number, code: string, message: string, details?: Record<string, unknown>): RawResponse => ({ status, json: { ok: false, error: { code, message, ...(details ? { details } : {}) } } });
@@ -94,12 +95,16 @@ export function practiseRoute(method: string, path: string, body: unknown, kind:
         }
         return fail(404, "not_found", "That could not be found.");
       }
+      if (method === "POST" && seg[0] === "prep" && seg[1] === "written") return ok(seg[2] === "photo" ? { path: "me/page.jpg" } : { sent: true });
       if (method === "GET" && seg[0] === "prep") {
         if (seg.length === 1) return ok(R.prepHome());
         if (seg[1] === "subjects" && seg.length === 3) return ok(R.prepSubject(d(2)));
         if (seg[1] === "subjects" && seg[3] === "topics" && seg.length === 5) return ok(R.prepTopic(d(2), d(4), Number(q.get("set")) || 0));
         if (seg[1] === "smart") return ok(R.prepSmart());
         if (seg[1] === "lists" && seg.length === 3) return ok(R.prepList(d(2)));
+        if (seg[1] === "written" && seg.length === 2) return ok(W.writtenHome(q.get("kind") === "short" ? "short" : "long"));
+        if (seg[1] === "written" && seg[2] === "open") return ok(W.writtenOpen(q));
+        if (seg[1] === "written" && seg[2] === "question") return ok(W.writtenQuestion(d(3), d(4)));
         if (seg[1] === "long") return ok(R.prepLong(seg[2] && d(2), seg[3] && d(3), seg[4] && d(4)));
         if (seg[1] === "mock" && seg.length === 2) return ok(R.prepMocks());
         if (seg[1] === "mock" && seg[2] === "result" && seg.length === 4) return ok(R.prepMockResult(d(3)));

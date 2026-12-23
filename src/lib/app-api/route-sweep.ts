@@ -42,11 +42,14 @@ export const DYNAMIC: AppCall[] = [
   dyn("GET", "/prep/lists/saved", "src/practise/prep/set.tsx:79"),
   dyn("GET", "/prep/lists/wrong", "src/practise/prep/set.tsx:79"),
   { ...dyn("GET", "/prep/subjects/:p/topics/:p", "src/practise/prep/set.tsx:79"), query: ["set"] },
-  // src/practise/prep/long.tsx: /prep/long[/subject[/topic[/id]]]
+  // The app before Plan, write, check, improve (build 304 and older): /prep/long[/subject[/topic[/id]]]
   dyn("GET", "/prep/long", "src/practise/prep/long.tsx:29"),
   dyn("GET", "/prep/long/:p", "src/practise/prep/long.tsx:29"),
   dyn("GET", "/prep/long/:p/:p", "src/practise/prep/long.tsx:29"),
   dyn("GET", "/prep/long/:p/:p/:p", "src/practise/prep/long.tsx:29"),
+  // src/practise/prep/answers.tsx: the start page and one question
+  { ...dyn("GET", "/prep/written", "src/practise/prep/answers.tsx:55"), query: ["kind"] },
+  dyn("GET", "/prep/written/question/:p/:p", "src/practise/prep/answers.tsx:155"),
   // src/practise/api.ts sendRecord(kind): POST /practise/records/:kind
   dyn("POST", "/practise/records/:p", "src/practise/api.ts:120"),
   // src/lab/data.ts send(): Lab runs, checks, reflections and Casebook scores

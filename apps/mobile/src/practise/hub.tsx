@@ -348,6 +348,7 @@ function PrepBlock({ home, row }: { home: PrepHome | undefined; row: PractiseRow
           { label: "Subjects", icon: BookOpenCheck, onPress: () => go("/prep"), testID: "hub-prep-subjects" },
           { label: "Mock tests", icon: Timer, onPress: () => go("/prep/mock"), testID: "hub-prep-mock" },
           { label: "Long answers", icon: FileText, onPress: () => go("/prep/long"), testID: "hub-prep-long" },
+          { label: "Short answers", icon: FileText, onPress: () => go("/prep/short"), testID: "hub-prep-short" },
         ]}
       />
     </View>

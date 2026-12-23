@@ -64,7 +64,8 @@ export function nativeFor(web: string | undefined): string | null {
       if (c === "result" && d) return `/prep/mock/result/${enc(d)}`;
       return c ? `/prep/mock/${enc(c)}` : "/prep/mock";
     }
-    if (b === "long") return "/prep/long";
+    if (b === "long" || b === "short") return `/prep/${b}${q.get("subject") ? `?subject=${enc(q.get("subject")!)}` : ""}`;
+    if (b === "written") return (c === "long" || c === "short") && d ? `/prep/written?kind=${c}&id=${enc(d)}` : c === "open" && q.get("kind") === "short" ? "/prep/short" : "/prep/long";
     // Off on the website too (it sends these back to /prep).
     if (b === "diagnostic" || b === "goal") return "/prep";
     if (b === "interview") return "/interview";
