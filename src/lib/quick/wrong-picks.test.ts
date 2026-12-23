@@ -11,8 +11,8 @@ const wrongOf = (c: Card, seed: number) => {
   const { options, answer } = shownOptions(c, seed);
   return options.filter((_, i) => i !== answer);
 };
-/** Fast facts on these topics have a line for every wrong option; the rest are still to be written. */
-const FACTS_DONE = new Set(["medicines", "disorders", "clinic", "law"]);
+/** Fast facts on these topics have a line for every wrong option. */
+const FACTS_DONE = new Set(["medicines", "disorders", "clinic", "law", "mind", "applied", "research", "therapy"]);
 const done = (c: Card) => ["say-it", "rx", "learn", "mse-trainer"].includes(c.tool) || (c.tool === "blitz" && FACTS_DONE.has(c.topic));
 
 describe("wrong picks", () => {
