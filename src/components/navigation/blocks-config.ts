@@ -133,7 +133,7 @@ export const ADMIN_PLACES: AdminPlace[] = [
     ],
   },
   { key: "messages", label: "Messages", icon: "mail", tabs: [{ href: "/admin/emails" }, { href: "/admin/doubts" }] },
-  { key: "admissions", label: "Admissions", icon: "radar", tabs: [{ href: "/admin/people" }, { href: "/admin/enquiries" }, { href: "/admin/forms" }, { href: "/admin/requests" }] },
+  { key: "admissions", label: "Admissions", icon: "radar", tabs: [{ href: "/admin/people" }, { href: "/admin/forms" }, { href: "/admin/requests" }] },
   {
     key: "settings",
     label: "Settings",

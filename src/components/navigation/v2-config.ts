@@ -181,7 +181,6 @@ export const ADMIN_MORE_MATCH = [
   "/admin/cohorts",
   "/admin/clinic",
   "/admin/people",
-  "/admin/enquiries",
   "/admin/requests",
   "/admin/triage",
   "/admin/submissions",

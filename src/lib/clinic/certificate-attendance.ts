@@ -3,7 +3,7 @@ import type { CertStanding } from "@/lib/app-api/contract";
 import type { CertAttendance } from "@/lib/app-api/contract-practise-admin";
 import { currentFirst } from "@/lib/cohorts/joining";
 import { DEFAULT_ATTENDANCE_MIN, minOf } from "./attendance-min";
-import { chunk, loadBundle, must, mySessions, myVisits, quotaFor, summaryOf, todayOf, type Bundle, type Db } from "./data";
+import { chunk, loadBundle, must, mySessions, myVisits, quotaFor, summaryOf, todayOf, type Db } from "./data";
 
 /**
  * Attendance next to a certificate. How much is needed is set for each batch

@@ -61,7 +61,6 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
       { href: "/admin/activity", label: "Activity", hint: "Who is on, hours and progress", icon: "activity", keywords: ["live", "hours", "engagement", "tracker"] },
       { href: "/admin/pulse", label: "Students who need help", hint: "Attendance, cases, assignments and who has gone quiet", icon: "heartPulse", keywords: ["who needs a nudge", "quiet", "behind", "nudge", "pulse"] },
       { href: "/admin/people", label: "Enquiries", hint: "People who asked about joining", icon: "radar", keywords: ["people", "pipeline", "leads", "follow up", "crm", "enquiry"] },
-      { href: "/admin/enquiries", label: "Website enquiries", hint: "Only the ones from the website form", icon: "clipboardList", keywords: ["enquiry forms", "enquire", "applications"] },
     ],
   },
   {

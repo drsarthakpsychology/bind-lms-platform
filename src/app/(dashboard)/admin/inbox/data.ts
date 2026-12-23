@@ -1,10 +1,9 @@
 import "server-only";
 import { adminSight } from "@/lib/people/sight";
-import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/server";
 import { displayName } from "@/lib/learn/leaderboard";
 import { groupReplies, threadNeedsReply, type NeedsReply, type ReplyRow, type ThreadRow } from "./logic";
-import { allRows, allRowsIn } from "@/lib/db/all-rows";
+import { allRowsIn } from "@/lib/db/all-rows";
 
 export type InboxThread = {
   id: string;

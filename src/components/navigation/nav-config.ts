@@ -132,7 +132,6 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     group: "Students",
     tabs: [
       { href: "/admin/people", label: "Pipeline" },
-      { href: "/admin/enquiries", label: "Enquiry forms" },
       { href: "/admin/requests", label: "Where people stop" },
     ],
   },
@@ -209,7 +208,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     tabs: [
       { href: "/admin/credentials/studio", label: "Issue" },
       { href: "/admin/credentials/issued", label: "Issued" },
-      { href: "/admin/credentials/requests", label: "Requests" },
+      { href: "/admin/credentials/requests", label: "Letters, certificates, data" },
       { href: "/admin/credentials/types", label: "Types" },
       { href: "/admin/credentials/settings", label: "Settings" },
       // Old addresses: they redirect into the tabs above.
