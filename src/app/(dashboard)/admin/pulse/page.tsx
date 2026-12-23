@@ -80,7 +80,8 @@ export default async function AdminPulsePage({ searchParams }: { searchParams: P
   // (from Activity) and check-ins / journal (from the view). Test and robot
   // accounts are already left out of Activity, so only real students count.
   const viewLast = new Map((activity ?? []).map((a) => [a.user_id as string, (a.last_active_at as string | null) ?? null]));
-  const rows = seen.map((r) => {
+  // Someone added ahead has not started, so they are not quiet.
+  const rows = seen.filter((r) => !sight.startsOn.has(r.id)).map((r) => {
     const last = latest(r.lastSeen, viewLast.get(r.id));
     const ts = last ? new Date(last).getTime() : null;
     return {

@@ -24,6 +24,7 @@ import { localDate } from "@/lib/clinic/time";
 function accountView(r: StudentRowLite, patch: "locked" | "unlocked" | undefined): { label: string; tone: Tone } {
   if (patch === "locked") return { label: ACCOUNT_LABEL.locked, tone: toneOf(ACCOUNT_TONE.locked) };
   if (patch === "unlocked") return { label: "Unlocked", tone: "ok" };
+  if (r.joinsOn) return { label: `Joins on ${formatDateIST(r.joinsOn)}`, tone: "info" };
   return { label: ACCOUNT_LABEL[r.account], tone: toneOf(ACCOUNT_TONE[r.account]) };
 }
 
@@ -54,7 +55,7 @@ function ago(iso: string | null): string {
 /** The download. Cells go through the shared safe cell (a name starting with = runs as no formula; +91 numbers stay as they are). */
 export function csv(rows: StudentRowLite[]): string {
   const head = ["Name", "Roll number", "Email", "Mobile", "Cohorts", "Account", "Last active", "Minutes (7 days)", "Lectures finished", "Lectures available", "Access", "Needs attention"];
-  return [head, ...rows.map((r) => [r.name, r.roll ?? "", r.email, r.mobile ?? "", r.cohorts.map((c) => c.name).join("; "), ACCOUNT_LABEL[r.account], r.lastSeen ?? "", r.min7, r.lecturesDone, r.lecturesAvailable, r.scope === "full" ? "Full" : "Lectures only", r.flags.map((f) => FLAG_LABEL[f]).join("; ")])]
+  return [head, ...rows.map((r) => [r.name, r.roll ?? "", r.email, r.mobile ?? "", r.cohorts.map((c) => c.name).join("; "), r.joinsOn ? `Joins on ${r.joinsOn}` : ACCOUNT_LABEL[r.account], r.lastSeen ?? "", r.min7, r.lecturesDone, r.lecturesAvailable, r.scope === "full" ? "Full" : "Lectures only", r.flags.map((f) => FLAG_LABEL[f]).join("; ")])]
     .map((line) => line.map(csvCell).join(","))
     .join("\n");
 }

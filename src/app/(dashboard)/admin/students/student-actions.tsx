@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { KeyRound, Loader2, Lock, MoreHorizontal, Trash2, Unlock, UserX } from "lucide-react";
 import { deleteStudent, resetStudentPassword, setAccountStatus } from "./actions";
-import { RemovePersonSheet } from "@/components/admin/remove-person";
+import { EndSheet } from "@/components/admin/end-sheet";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -203,7 +203,7 @@ export function StudentActions({
               className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-small font-medium text-status-alert-fg transition-colors hover:bg-accent"
             >
               <UserX className="size-4" aria-hidden />
-              {removed ? "Restore or delete" : "Remove from VIBHA"}
+              {removed ? "Reopen or delete" : "End student"}
             </button>
             {isTest ? (
               <button
@@ -221,7 +221,7 @@ export function StudentActions({
           </div>
         ) : null}
       </MobileBottomSheet>
-      <RemovePersonSheet target={{ id: userId, name, confirmWord, state: removed ? "removed" : lock.shown === "blocked" ? "locked" : "active" }} open={removeOpen} onOpenChange={setRemoveOpen} />
+      <EndSheet target={{ kind: "student", id: userId, name, confirmWord, ended: Boolean(removed) }} open={removeOpen} onOpenChange={setRemoveOpen} />
     </>
   );
 }

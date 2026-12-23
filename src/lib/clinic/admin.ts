@@ -79,6 +79,7 @@ import { waitingElsewhere } from "./requests-count";
 import { isOpdKind } from "./scannable";
 import { batchOfKind, bySchedule, expandTimetable, timetableConflicts, toSession, toSlot } from "./timetable";
 import { lastSessionOf } from "./next-session";
+import { countsFrom } from "@/lib/cohorts/joining";
 import { ENDED_CODE_MESSAGE, PRESS_START_MESSAGE, scanGate, trackingOf } from "./tracking";
 import { endCounts, onTimeOf, trackingWire } from "./tracking-view";
 import type { AllowanceLogRow, AssignmentRow, AttendanceRow, LeaveRow, SecretRow, SessionRow, SlotRow } from "./types";
@@ -651,8 +652,10 @@ export function liveRows(b: Bundle, row: SessionRow, people: readonly Person[], 
   const counts = { expected: 0, in: 0, out: 0, late: 0, onLeave: 0, missing: 0 };
   const today = todayOf(now);
   for (const p of people) {
-    const required = batch ? assigned.has(p.userId) : s.compulsory;
     const att = attBy.get(p.userId) ?? null;
+    // Someone who joins later is not expected yet and not on this list.
+    if (!att && !countsFrom(p.joinedOn, s.date)) continue;
+    const required = batch ? assigned.has(p.userId) : s.compulsory;
     if (!required && !att && !onLeave.has(p.userId) && batch) continue; // OPD: only the assigned and anyone who came
     // A past assigned OPD day missed with no approved leave counts as a leave (the same rule as the student's own page).
     const missedOpd = Boolean(batch && required && !att?.in_at && !onLeave.has(p.userId) && s.date < today && missedOpdSessions(b, p.userId, today).has(s.id));

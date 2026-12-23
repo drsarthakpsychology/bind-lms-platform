@@ -47,6 +47,8 @@ export type RosterRow = {
   watchMin: number;
   xp: number;
   detailsDone: boolean;
+  /** Added ahead: the day they start, while that is still to come. */
+  joinsOn: string | null;
   flags: AttentionFlag[];
 };
 
@@ -197,6 +199,7 @@ async function readRoster(): Promise<Roster> {
         watchMin: a?.watchMin ?? 0,
         xp: a?.xp ?? 0,
         detailsDone: detailsDone.has(id),
+        joinsOn: sight.startsOn.get(id) ?? null,
         flags: [],
       };
       row.flags = attentionFlags({
@@ -208,6 +211,7 @@ async function readRoster(): Promise<Roster> {
         lecturesAvailable: row.lecturesAvailable,
         emailFailing: failedTo.has(email.toLowerCase()),
         detailsDone: row.detailsDone,
+        joinsOn: row.joinsOn,
       });
       return row;
     })

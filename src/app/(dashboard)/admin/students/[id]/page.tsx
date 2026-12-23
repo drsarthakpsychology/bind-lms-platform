@@ -12,6 +12,7 @@ import { loadCohortSummaries, loadPersonAccess, loadPersonLectures } from "@/lib
 import { HeldLectureList } from "@/components/admin/held-lectures";
 import { normalise } from "@/lib/learn/engine";
 import { selectOwnedCredentials } from "@/lib/achievements/owned";
+import { formatDateIST } from "@/lib/format";
 import { ACCOUNT_LABEL, ACCOUNT_NEXT, ACCOUNT_TONE } from "@/lib/people/account-status";
 import { FLAG_LABEL } from "@/lib/people/attention";
 import { personKey } from "@/lib/crm/people";
@@ -154,7 +155,7 @@ export default async function StudentProfilePage({ params, searchParams }: { par
           roll,
           email,
           mobile: p.mobile_number ? String(p.mobile_number) : null,
-          status: r ? { label: ACCOUNT_LABEL[r.account], tone: toneOf(ACCOUNT_TONE[r.account]) } : null,
+          status: r ? (r.joinsOn ? { label: `Joins on ${formatDateIST(r.joinsOn)}`, tone: "info" as const } : { label: ACCOUNT_LABEL[r.account], tone: toneOf(ACCOUNT_TONE[r.account]) }) : null,
           scopeLabel: p.scope === "lectures_only" ? "Lectures only" : "Full platform",
           cohorts: r?.cohorts ?? [],
           lastSeen: r?.lastSeen ? agoLabel(r.lastSeen) : "Never",
@@ -392,7 +393,7 @@ async function AccessTab({ id, email, canWrite, person, r, isTest, v2 }: { id: s
             </div>
           )
         }
-        status={r ? { label: ACCOUNT_LABEL[r.account], tone: toneOf(ACCOUNT_TONE[r.account]) } : null}
+        status={r ? (r.joinsOn ? { label: `Joins on ${formatDateIST(r.joinsOn)}`, tone: "info" as const } : { label: ACCOUNT_LABEL[r.account], tone: toneOf(ACCOUNT_TONE[r.account]) }) : null}
         statusNext={r ? ACCOUNT_NEXT[r.account] : null}
         loginControls={
           canWrite ? (

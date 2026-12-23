@@ -94,7 +94,7 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
       { href: "/admin/infra", label: "Usage and AI", hint: "How full storage is, and AI providers", icon: "gauge", keywords: ["infra", "system", "storage", "database", "usage", "limits"] },
       { href: "/admin/management", label: "Admins", hint: "Who can use the admin side", icon: "shieldCheck", keywords: ["staff", "permissions", "view admin"], superOnly: true },
       { href: "/admin/tools", label: "Support key", hint: "A key for support", icon: "wrench", keywords: ["tools", "support"] },
-      { href: "/admin/remove", label: "Remove people", hint: "Take someone off VIBHA, or bring them back", icon: "user", keywords: ["delete", "remove", "restore"] },
+      { href: "/admin/remove", label: "End a student or batch", hint: "Keep the records or delete everything, and reopen", icon: "user", keywords: ["delete", "remove", "restore", "end", "reopen", "batch"] },
       { href: "/settings", label: "My settings", hint: "Your own account and display", icon: "settings", keywords: ["account", "password", "dark mode"] },
     ],
   },

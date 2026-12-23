@@ -5,6 +5,7 @@ import { balanceOf, chunk, cohortStudents, fetchAll, loadBundle, mySessions, myV
 import { localDate } from "@/lib/clinic/time";
 import { isTestCohort } from "@/lib/test-mode/rules";
 import { isEnded } from "@/lib/cohorts/ended";
+import { countsFrom } from "@/lib/cohorts/joining";
 import { allowed, dueFor, KIND_DB, keyOf, type Reminder } from "./rules";
 
 /**
@@ -88,7 +89,8 @@ export async function collectDue(db: Db, now: number): Promise<{ cohorts: number
     const b = await loadBundle(db, cohortId);
     const todayRows = b.sessions.filter((s) => s.date === today);
     for (const p of people) {
-      if (blocked.has(p.userId)) continue;
+      // Nothing before their first day (added ahead, joining later).
+      if (blocked.has(p.userId) || !countsFrom(p.joinedOn, today)) continue;
       const list = dueFor(
         {
           userId: p.userId,

@@ -5,6 +5,7 @@ import { allRows } from "@/lib/db/all-rows";
 import { isHiddenAccount } from "./hidden";
 import { isRemovedAccount } from "./removal-rules";
 import { requestMemo } from "@/lib/app-api/context";
+import { quietUserIds } from "@/lib/cohorts/joining";
 
 /** Ids of every hidden (test or robot) account, once per request. */
 export const loadHiddenIds = cache(
@@ -36,3 +37,23 @@ export async function loadStudentHiddenIds(): Promise<Set<string>> {
   const [hidden, removed] = await Promise.all([loadHiddenIds().catch(() => new Set<string>()), loadRemovedIds().catch(() => new Set<string>())]);
   return new Set([...hidden, ...removed]);
 }
+
+/**
+ * Who no student board ranks: everyone above, people whose every batch has
+ * ended (gone until it is reopened) and people who have not started yet.
+ * A failed read leaves only those out that it could name.
+ */
+export const loadBoardHiddenIds = cache(
+  (): Promise<Set<string>> =>
+    requestMemo("people:board-hidden", async () => {
+      const hidden = await loadStudentHiddenIds();
+      try {
+        const admin = createAdminClient();
+        const { data } = await allRows(() => admin.from("cohort_members").select("user_id").order("cohort_id").order("user_id"));
+        for (const u of await quietUserIds(admin, (data ?? []).map((m) => m.user_id as string))) hidden.add(u);
+      } catch {
+        // Leave the ones already known.
+      }
+      return hidden;
+    }),
+);

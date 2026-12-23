@@ -227,7 +227,7 @@ export const DELETE_PLAN: readonly PlanStep[] = [
 /** Steps that need more than one query; listed so the page test can see every group is covered. */
 export const DELETE_SPECIAL: Record<DeleteGroup, readonly string[]> = {
   account: ["profiles", "auth sign-in", "crm_contacts", "crm_activities", "link_form_submissions", "credential_invites by email", "email_inbound", "email_sends", "enquiries", "contacts", "clinic_opd_round_invites by email", "rate_limits", "app_deletion_requests"],
-  learning: ["sim_sessions", "sim_turns", "sim_branches", "credentials (badges; certificates only when not kept)", "case paper files"],
+  learning: ["sim_sessions", "sim_turns", "sim_branches", "credentials (badges; certificates only when not kept)", "certificate files", "case paper files"],
   doubts: [],
   assignments: ["submissions bucket", "submission_files", "submissions"],
   phone: [],
@@ -358,6 +358,33 @@ async function deleteCasePapers(db: RemovalDb, userId: string, failed: string[],
   }
 }
 
+/** Certificate and badge PDFs. Badge files always go; certificate files (and the oldest kind of certificate, table `certificates`) only when nothing is kept. */
+async function deleteCertificateFiles(db: RemovalDb, userId: string, all: boolean, failed: string[], remove?: (key: string) => Promise<unknown>): Promise<void> {
+  const rows = await readRows<{ id: string; type: string | null; pdf_storage_path: string | null }>(db.from("credentials").select("id, type, pdf_storage_path").eq("user_id", userId), "certificate files", failed);
+  for (const r of rows ?? []) {
+    if (!r.pdf_storage_path || (r.type === "certificate" && !all)) continue;
+    try {
+      await (remove ?? (await import("@/lib/achievements/storage")).deleteCredentialAsset)(r.pdf_storage_path);
+      await step(db.from("credentials").update({ pdf_storage_path: null }).eq("id", r.id), "certificate files", failed);
+    } catch (e) {
+      console.error("account delete: certificate file not removed:", e instanceof Error ? e.message : e);
+      failed.push("certificate files");
+    }
+  }
+  if (!all) return;
+  const old = await readRows<{ id: string; pdf_storage_path: string | null }>(db.from("certificates").select("id, pdf_storage_path").eq("user_id", userId), "certificates (old)", failed);
+  const paths = (old ?? []).map((r) => r.pdf_storage_path).filter((x): x is string => Boolean(x));
+  if (paths.length) {
+    const r = db.storage ? await db.storage.from("videos").remove(paths) : { error: { message: "no storage" } };
+    if (r.error) {
+      console.error("account delete: old certificate files not removed:", r.error.message);
+      failed.push("certificate files");
+      return;
+    }
+  }
+  if (old?.length) await step(db.from("certificates").delete().eq("user_id", userId), "certificates (old)", failed);
+}
+
 /** Practice conversations with the simulated patient: turns and branches first, then the sessions. */
 async function deleteSimSessions(db: RemovalDb, userId: string, failed: string[]): Promise<void> {
   const sessions = await readRows<{ id: string }>(db.from("sim_sessions").select("id").eq("user_id", userId), "sim_sessions", failed);
@@ -413,7 +440,7 @@ export const CLEANUP_WARNING = "Account deleted, but some clean-up did not finis
  * account that is deleted but unfinished). Failed steps come back as
  * `warning`, never as a silent success.
  */
-export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: string | null }, targetId: string, typedName: string, opts: { requestId?: string | null; now?: Date; keepCertificates?: boolean; /** Deletes one case paper file from storage (tests pass their own). */ deletePaperFile?: (key: string) => Promise<unknown> } = {}): Promise<Outcome> {
+export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: string | null }, targetId: string, typedName: string, opts: { requestId?: string | null; now?: Date; keepCertificates?: boolean; /** Deletes one case paper file from storage (tests pass their own). */ deletePaperFile?: (key: string) => Promise<unknown>; /** The same for a certificate or badge file. */ deleteCertificateFile?: (key: string) => Promise<unknown>; /** Deleting a whole batch: their place in it goes only when all else is gone, so a stopped run finds them again. */ placeLast?: boolean } = {}): Promise<Outcome> {
   const target = await loadTarget(db, targetId);
   // Finished earlier, but the roll number could not be cleared then: only that step runs again.
   const papersLeft = removalOf(target) === "deleted" && !cleanupUnfinished(target) && (await hasCasePapers(db, targetId));
@@ -479,6 +506,7 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
   const papersGone = await deleteCasePapers(db, targetId, failed, opts.deletePaperFile);
   for (const p of DELETE_PLAN) {
     if (p.table === "clinic_case_papers" && !papersGone) continue;
+    if (p.table === "cohort_members" && opts.placeLast) continue;
     const q = db.from(p.table);
     await step(p.blank ? q.update(p.blank).eq(p.col, targetId) : q.delete().eq(p.col, targetId), p.table, failed);
   }
@@ -491,10 +519,12 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
 
   // 4. Certificates stay checkable by their number (never deleted; the database refuses it),
   //    without contact details. Badges are not certificates: they go.
+  // The PDFs first (a kept certificate keeps its file): a file that could not go is found again by the next run.
+  await deleteCertificateFiles(db, targetId, opts.keepCertificates === false, failed, opts.deleteCertificateFile);
   await step(db.from("credentials").update({ recipient_email: null, recipient_phone: null }).eq("user_id", targetId), "credentials", failed);
   // Not kept: the database never deletes a certificate, so it is withdrawn and its name goes. Its check page then finds nothing.
   if (opts.keepCertificates === false)
-    await step(db.from("credentials").update({ status: "revoked", revoked_at: at, revoke_reason: DELETED_MARK, revoked_by: actor.id, student_name: DELETED_NAME, recipient_name: null, is_public: false }).eq("user_id", targetId).eq("type", "certificate"), "certificates", failed);
+    await step(db.from("credentials").update({ status: "revoked", revoked_at: at, revoke_reason: DELETED_MARK, revoked_by: actor.id, student_name: DELETED_NAME, recipient_name: null, is_public: false, cohort_id: null }).eq("user_id", targetId).eq("type", "certificate"), "certificates", failed);
   await step(db.from("credentials").delete().eq("user_id", targetId).neq("type", "certificate"), "credentials (badges)", failed);
 
   // Emails tied to this account, whatever address they went to.
@@ -526,6 +556,8 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
   }
   // Their own deletion requests are answered, and the stored address and reason go with the rest.
   await step(db.from("app_deletion_requests").update({ status: "done", handled_at: at, handled_by: actor.id, email: null, reason: null }).eq("user_id", targetId), "app_deletion_requests", failed);
+
+  if (opts.placeLast && !failed.length) await step(db.from("cohort_members").delete().eq("user_id", targetId), "cohort_members", failed);
 
   // 6. Last: the address itself, only once everything else is clean.
   if (!failed.length) {

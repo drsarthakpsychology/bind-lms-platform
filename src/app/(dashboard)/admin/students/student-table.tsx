@@ -27,6 +27,8 @@ export type StudentRowLite = {
   roll: string | null;
   mobile: string | null;
   account: AccountStatus;
+  /** Added ahead: the day they start, while it is still to come. */
+  joinsOn?: string | null;
   presence: Presence;
   lastSeen: string | null;
   cohorts: { id: string; name: string }[];

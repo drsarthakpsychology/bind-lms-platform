@@ -138,7 +138,7 @@ const must = <T,>(r: { data: T; error: unknown }): T => {
 function supabaseStore(db: Admin): RunStore {
   const cohortOf = async (userId: string) => {
     // No cohort table, or no cohort: the run is saved without one.
-    const { data, error } = await db.from("cohort_members").select("cohort_id, added_at").eq("user_id", userId).order("added_at", { ascending: false }).limit(1);
+    const { data, error } = await db.from("cohort_members").select("cohort_id, added_at").eq("user_id", userId).lte("added_at", new Date().toISOString()).order("added_at", { ascending: false }).limit(1);
     const id = !error && Array.isArray(data) && data.length ? (data[0] as { cohort_id?: unknown }).cohort_id : null;
     return typeof id === "string" ? id : null;
   };

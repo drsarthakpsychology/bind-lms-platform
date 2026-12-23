@@ -34,6 +34,7 @@ export function studentRow(r: RosterRow): AdminStudentRow {
     lecturesAvailable: r.lecturesAvailable,
     xp: r.xp,
     flags: r.flags as AttentionFlag[],
+    joinsOn: r.joinsOn,
     status: r.blocked || r.account === "locked" ? "paused" : r.account === "expired" ? "ended" : "active",
     progressPct: r.lecturesAvailable ? Math.round((r.lecturesDone / r.lecturesAvailable) * 100) : 0,
     lecturesOnly: r.scope === "lectures_only",

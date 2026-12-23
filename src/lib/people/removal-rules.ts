@@ -67,8 +67,8 @@ export const REFUSE = {
   superAdmin: "A Super Admin cannot be removed. Change them to a View Admin first, in Admins.",
   alreadyRemoved: "This person is already removed.",
   alreadyDeleted: "This account is already deleted.",
-  notRemoved: "This person still has access. There is nothing to restore.",
-  deletedForGood: "This account was deleted. It cannot be restored. Add them again as a new person.",
+  notRemoved: "This person still has access. There is nothing to reopen.",
+  deletedForGood: "This account was deleted. It cannot be reopened. Add them again as a new person.",
   certificateChoice: "They have a certificate. Choose Keep certificate or Remove certificate first.",
   nameMismatch: "The name you typed does not match. Type it exactly as shown.",
 } as const;
@@ -122,23 +122,24 @@ export const BAN_FOREVER = "876000h";
 /** What each choice does, in the owner's words. Shown on the confirm sheet on the website and in the app. */
 export const REMOVE_WORDS = {
   remove: {
-    title: "Remove access",
-    short: "Can be undone",
+    title: "End, keep certificates and records",
+    short: "Can be undone with Reopen",
     does: [
       "Signs them out on every phone and browser.",
       "Stops them signing in.",
-      "Hides them from other students' lists, the wall and leaderboards.",
+      "Takes them out of every list, count, search, notice and leaderboard, for you and for students.",
     ],
     keeps: ["Their records, marks and attendance.", "Their certificates, which still check as real."],
-    after: "You can restore them later from the same place.",
+    after: "Reopen brings them back exactly as they were. Find it in Remove people.",
   },
   delete: {
-    title: "Delete for good",
-    short: "Permanent",
+    title: "End and delete everything for good",
+    short: "Cannot be undone",
     does: [
       "Removes their sign-in, name, email, phone and personal details.",
       "Removes their attendance, OPD days, case papers, leave, team place and team lead role.",
-      "Removes their marks, answers, files, recordings, notes, doubts and wall posts.",
+      "Removes their marks, answers, files, recordings, notes and doubts.",
+      "Removes their certificates. The check page then finds nothing.",
       "Removes notices and emails kept for them, waiting emails, and their phones.",
       "They stop showing everywhere, for you and for students.",
     ],
@@ -146,8 +147,8 @@ export const REMOVE_WORDS = {
     after: "This cannot be undone.",
   },
   restore: {
-    title: "Restore access",
-    short: "Undo a removal",
+    title: "Reopen",
+    short: "Undo an end",
     does: ["Lets them sign in again with their old email and password.", "Shows them in students' lists again."],
     keeps: [],
     after: "They will need to sign in again.",
@@ -156,3 +157,21 @@ export const REMOVE_WORDS = {
 
 /** One row of a deletion request from the app, as an admin sees it. */
 export type DeletionRequestState = "open" | "done" | "declined";
+
+/** The same two choices for a whole batch. */
+export const BATCH_WORDS = {
+  end: {
+    title: REMOVE_WORDS.remove.title,
+    short: REMOVE_WORDS.remove.short,
+    does: ["Takes the batch and its students out of every list, count, search, notice and leaderboard.", "Stops every automatic reminder, email and notice."],
+    keeps: ["Every record, mark and case.", "Certificates, which still check as real.", "The students' own sign in, lectures and resources."],
+    after: "Reopen brings the batch back exactly as it was. Find it under Ended batches.",
+  },
+  delete: {
+    title: REMOVE_WORDS.delete.title,
+    short: REMOVE_WORDS.delete.short,
+    does: ["Deletes every student who is only in this batch: their account, records, files and certificates.", "Deletes the batch itself: sessions, OPD plan, teams and settings."],
+    keeps: ["Students who are also in another batch, and staff. They are only taken out of this one.", "Payment records, without names. The law asks for these."],
+    after: "This cannot be undone.",
+  },
+} as const;

@@ -14,6 +14,7 @@ import { markOpdDirty } from "@/lib/clinic/engine/guard";
 import { completeCohort as completeOpdCohort } from "@/lib/clinic/engine/ops";
 import { ApiFail } from "@/lib/app-api/respond";
 import type { Db } from "@/lib/clinic/data";
+import { addedAtFor } from "@/lib/cohorts/joining";
 
 type Result = { error: string | null };
 
@@ -69,6 +70,8 @@ export async function updateCohort(id: string, patch: { name?: string; status?: 
     if (!["upcoming", "active", "ended"].includes(patch.status)) return { error: "Unknown status." };
     row.status = patch.status;
   }
+  // Ended is more than a status: the ended day is kept with it, so every list agrees (src/lib/cohorts/ended.ts).
+  if (row.status === "ended") return { error: "Use End batch to end it: you choose what happens to the records." };
   if (patch.startsOn !== undefined) row.starts_on = patch.startsOn || null;
   if (patch.endsOn !== undefined) row.ends_on = patch.endsOn || null;
   const { error } = await createAdminClient().from("cohorts").update(row).eq("id", id);
@@ -90,13 +93,16 @@ export type AddRow = { email: string; outcome: "created" | "added" | "already" |
 export async function addPeopleToCohort(
   cohortId: string,
   emailsText: string,
-  opts: { sendEmail: boolean; scope: "full" | "lectures_only" },
+  opts: { sendEmail: boolean; scope: "full" | "lectures_only"; /** Their first day (YYYY-MM-DD), when it is not today: nothing counts before it. */ joinsOn?: string | null },
 ): Promise<{ error: string | null; rows: AddRow[]; invalid: string[] }> {
   const me = await requireSuperAdmin();
   if (!me) return { error: "Not authorized.", rows: [], invalid: [] };
   const { valid, invalid } = parseEmails(emailsText);
   if (!valid.length) return { error: invalid.length ? "None of those look like email addresses." : "Paste at least one email.", rows: [], invalid };
   if (valid.length > 300) return { error: "Add up to 300 at a time.", rows: [], invalid };
+
+  const addedAt = addedAtFor(opts.joinsOn, Date.now());
+  if (!addedAt) return { error: "Pick a real first day.", rows: [], invalid };
 
   const admin = createAdminClient();
   const { data: cohort } = await admin.from("cohorts").select("id, course_id").eq("id", cohortId).maybeSingle();
@@ -138,7 +144,7 @@ export async function addPeopleToCohort(
   if (ids.length) {
     const { error } = await admin
       .from("cohort_members")
-      .upsert(ids.map((user_id) => ({ cohort_id: cohortId, user_id, added_by: me.id })), { onConflict: "cohort_id,user_id", ignoreDuplicates: true });
+      .upsert(ids.map((user_id) => ({ cohort_id: cohortId, user_id, added_by: me.id, added_at: addedAt })), { onConflict: "cohort_id,user_id", ignoreDuplicates: true });
     if (error) return { error: error.message, rows: [], invalid };
     if (cohort.course_id) {
       const enrolled = await admin
@@ -191,7 +197,7 @@ export async function addPeopleToCohort(
 export async function addPeopleFromPaste(
   cohortId: string,
   text: string,
-  opts: { sendEmail: boolean; scope: "full" | "lectures_only" },
+  opts: { sendEmail: boolean; scope: "full" | "lectures_only"; joinsOn?: string | null },
 ): Promise<{ error: string | null; rows: AddRow[]; invalid: string[]; unmatched: NameMatch[] }> {
   if (!(await requireSuperAdmin())) return { error: "Not authorized.", rows: [], invalid: [], unmatched: [] };
   const { emails, names } = splitPeople(text);
@@ -315,13 +321,27 @@ export async function removeFromCohort(cohortId: string, userId: string): Promis
   return { error: null, was: row?.added_at ? { addedAt: row.added_at, addedBy: row.added_by ?? null } : undefined };
 }
 
+/** Change someone's first day in a batch. Everything counted by day follows it: attendance, leaves used, OPD days, reminders. */
+export async function setJoinDay(cohortId: string, userId: string, day: string): Promise<Result> {
+  if (!(await requireSuperAdmin())) return { error: "Not authorized." };
+  const at = addedAtFor(day, Date.now());
+  if (!day || !at) return { error: "Pick a real day." };
+  const { data, error } = await createAdminClient().from("cohort_members").update({ added_at: at }).eq("cohort_id", cohortId).eq("user_id", userId).select("user_id");
+  if (error) return { error: "Not saved. Try again." };
+  if (!(data ?? []).length) return { error: "They are not in this batch any more." };
+  await markOpdDirty(createAdminClient() as unknown as Db, cohortId, "member", Date.now());
+  refresh(cohortId);
+  revalidatePath(`/admin/students/${userId}`);
+  return { error: null };
+}
+
 /** Undo for removeFromCohort: the same membership row, with its first join date. Nothing else was deleted, so this is the whole reversal. */
 export async function restoreToCohort(cohortId: string, userId: string, was: RemovedMembership): Promise<Result> {
   const me = await requireSuperAdmin();
   if (!me) return { error: "Not authorized." };
-  // The join date comes back from the browser: only a real date in the past is kept, anything else becomes now.
+  // The join date comes back from the browser: a real date is kept (it may be a later first day), anything else becomes now.
   const at = Date.parse(String(was?.addedAt ?? ""));
-  const addedAt = Number.isFinite(at) && at <= Date.now() ? new Date(at).toISOString() : new Date().toISOString();
+  const addedAt = Number.isFinite(at) ? new Date(at).toISOString() : new Date().toISOString();
   const addedBy = was?.addedBy === null ? null : typeof was?.addedBy === "string" && /^[0-9a-f-]{36}$/i.test(was.addedBy) ? was.addedBy : me.id;
   const { error } = await createAdminClient()
     .from("cohort_members")

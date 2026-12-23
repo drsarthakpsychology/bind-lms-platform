@@ -3,6 +3,7 @@ import { batchIdFor, sendNotifications, type NotifyInput, type NotifyReport } fr
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { isTestCohort } from "@/lib/test-mode/rules";
 import { isEnded } from "@/lib/cohorts/ended";
+import { startsLater } from "@/lib/cohorts/joining";
 import { chunk, fetchAll, must, type Db } from "./data";
 import { closeWords, invitedSet, repairPublished, sendHeldNotices, type RoundPrefRow, type RoundRow } from "./rounds";
 import { stepMissing } from "./teams";
@@ -51,7 +52,8 @@ export async function runRoundReminders({ db, now, notify }: RoundReminderDeps):
       const cohort = must(await db.from("cohorts").select("*").eq("id", r.cohort_id).maybeSingle(), null as { id: string; name?: string | null; is_test?: boolean | null; status?: string | null; completed_at?: string | null } | null);
       // An ended batch is never reminded.
       if (!cohort || isTestCohort(cohort) || isEnded(cohort)) continue;
-      const members = await fetchAll<{ user_id: string }>(() => db.from("cohort_members").select("user_id").eq("cohort_id", r.cohort_id).order("user_id"));
+      // Someone who joins later is not asked before their first day.
+      const members = (await fetchAll<{ user_id: string; added_at?: string | null }>(() => db.from("cohort_members").select("user_id, added_at").eq("cohort_id", r.cohort_id).order("user_id"))).filter((m) => !startsLater(m.added_at, now));
       const students: string[] = [];
       for (const ids of chunk(members.map((m) => m.user_id))) {
         const people = must(await db.from("profiles").select("id, role, email, is_test, status").in("id", ids), [] as { id: string; role: string; email?: string | null; is_test?: boolean | null; status?: string | null }[]);

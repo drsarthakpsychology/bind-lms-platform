@@ -169,7 +169,7 @@ export async function setAccountStatus(
   const { data: cur } = await admin.from("profiles").select("status, block_reason").eq("id", userId).maybeSingle();
   const gone = removalOf(cur);
   if (gone === "deleted") return { error: "This account was deleted. It cannot be locked or unlocked." };
-  if (gone === "removed") return { error: "This person was removed from VIBHA. Use Restore access in Remove people." };
+  if (gone === "removed") return { error: "This person was ended. Use Reopen in End a student or batch." };
   const { error } = await admin
     .from("profiles")
     .update({

@@ -1,5 +1,6 @@
 import "server-only";
 import type { CertAttendance } from "@/lib/app-api/contract-practise-admin";
+import { currentFirst } from "@/lib/cohorts/joining";
 import { DEFAULT_ATTENDANCE_MIN, minOf } from "./attendance-min";
 import { chunk, loadBundle, must, mySessions, summaryOf, todayOf, type Db } from "./data";
 
@@ -21,7 +22,7 @@ export async function certAttendance(db: Db, userIds: readonly string[], now: nu
   // The same cohort as the student's own pages: the newest one with a clinic, else their newest.
   const byCohort = new Map<string, string[]>();
   for (const id of ids) {
-    const mine = members.filter((m) => m.user_id === id).sort((a, b) => String(b.added_at ?? "").localeCompare(String(a.added_at ?? "")));
+    const mine = currentFirst(members.filter((m) => m.user_id === id), now);
     const pick = mine.find((m) => set.has(m.cohort_id)) ?? mine[0];
     if (pick) byCohort.set(pick.cohort_id, [...(byCohort.get(pick.cohort_id) ?? []), id]);
   }

@@ -392,6 +392,8 @@ export type Me = {
    * attendance) are closed. Older servers leave it out (read as false).
    */
   batchEnded?: boolean;
+  /** Added ahead: the student's first day, while it is still to come. Nothing counts before it. Null or missing: they have started. */
+  startsOn?: string | null;
 };
 
 // ---------------------------------------------------------------------------
@@ -1411,6 +1413,8 @@ export type AdminStudentRow = {
   lecturesAvailable: number;
   xp: number;
   flags: AttentionFlag[];
+  /** Added ahead: the day they start, while it is still to come. */
+  joinsOn?: string | null;
 };
 
 /** GET /admin/home */

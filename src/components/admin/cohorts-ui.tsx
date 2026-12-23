@@ -16,7 +16,7 @@ import {
   removeFromCohort,
   restoreToCohort,
   sendLoginLink,
-  setCohortCompleted,
+  setJoinDay,
   setCohortLessons,
   setPersonCohorts,
   setPersonLessons,
@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { formatDateIST } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type CohortOpt = { id: string; name: string; status?: string };
@@ -130,6 +131,8 @@ export function AddPeopleForm({
   const [cohortId, setCohortId] = React.useState(defaultCohortId ?? cohorts[cohorts.length - 1]?.id ?? "");
   const [scope, setScope] = React.useState<"full" | "lectures_only">("full");
   const [mail, setMail] = React.useState(true);
+  // Empty: they start today. A later day adds them ahead.
+  const [joins, setJoins] = React.useState("");
   const [rows, setRows] = React.useState<AddRow[] | null>(null);
   const [invalid, setInvalid] = React.useState<string[]>([]);
   const [unmatched, setUnmatched] = React.useState<NameMatch[]>([]);
@@ -156,7 +159,7 @@ export function AddPeopleForm({
   };
 
   const runAdd = async () => {
-    const r = await addPeopleFromPaste(cohortId, text, { sendEmail: mail, scope });
+    const r = await addPeopleFromPaste(cohortId, text, { sendEmail: mail, scope, joinsOn: joins || null });
     finish(r);
   };
 
@@ -202,6 +205,9 @@ export function AddPeopleForm({
               </li>
               <li>
                 Access: <span className="font-semibold text-foreground">{scope === "full" ? "Full platform" : "Lectures only"}</span>
+              </li>
+              <li>
+                First day: <span className="font-semibold text-foreground">{joins ? formatDateIST(joins) : "Today"}</span>
               </li>
               <li>
                 Login emails: <span className="font-semibold text-foreground">{mail ? `${review.emailCount} ${review.emailCount === 1 ? "link" : "links"}` : "off"}</span>
@@ -269,6 +275,11 @@ export function AddPeopleForm({
               </select>
             </div>
           ) : null}
+          <div className="space-y-1.5">
+            <Label htmlFor={`${idPrefix}-joins`}>First day</Label>
+            <Input id={`${idPrefix}-joins`} type="date" value={joins} onChange={(e) => setJoins(e.target.value)} />
+            <p className="text-caption text-muted-foreground">Leave it empty for today. Nothing counts before their first day: no attendance, leave, OPD or reminders.</p>
+          </div>
           <fieldset className="space-y-1.5">
             <legend className="text-sm font-semibold">Access for new accounts</legend>
             <div className="grid grid-cols-2 gap-2">
@@ -339,7 +350,7 @@ export function CohortSettings({ cohort }: { cohort: { id: string; name: string;
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
-          const r = await updateCohort(cohort.id, { name, status, startsOn, endsOn });
+          const r = await updateCohort(cohort.id, { name, ...(cohort.status === "ended" ? {} : { status }), startsOn, endsOn });
           if (r.error) return void toast.error(r.error);
           toast.success("Saved");
           router.refresh();
@@ -352,10 +363,11 @@ export function CohortSettings({ cohort }: { cohort: { id: string; name: string;
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="c-status">Status</Label>
-        <select id="c-status" className={field} value={status} onChange={(e) => setStatus(e.target.value)}>
+        <select id="c-status" className={field} value={status} disabled={cohort.status === "ended"} onChange={(e) => setStatus(e.target.value)}>
           <option value="upcoming">Upcoming</option>
           <option value="active">Running</option>
-          <option value="ended">Ended</option>
+          {/* Ending is its own button (two choices), so this only shows it. */}
+          {cohort.status === "ended" ? <option value="ended">Ended</option> : null}
         </select>
       </div>
       <div className="space-y-1.5">
@@ -370,33 +382,6 @@ export function CohortSettings({ cohort }: { cohort: { id: string; name: string;
         {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Check aria-hidden />} Save
       </Button>
     </form>
-  );
-}
-
-/* ------------------------------------------------ mark batch ended / reopen */
-/**
- * "Mark batch ended" / "Reopen batch". No question first: it happens on the
- * click and the toast offers Undo. Students keep lectures, resources and
- * certificates; automatic reminders, emails and notices stop.
- */
-export function BatchEndedButton({ cohortId, name, ended }: { cohortId: string; name: string; ended: boolean }) {
-  const router = useRouter();
-  const [pending, start] = React.useTransition();
-  const go = (end: boolean, isUndo = false) =>
-    start(async () => {
-      const r = await setCohortCompleted(cohortId, end);
-      if (r.error) return void toast.error(r.error);
-      router.refresh();
-      if (isUndo) return void toast.success("Undone.");
-      toast.success(end ? `${name} has ended. Students keep their lectures and resources. Automatic reminders and emails stop.` : `${name} is running again.`, {
-        duration: 8000,
-        action: { label: "Undo", onClick: () => go(!end, true) },
-      });
-    });
-  return (
-    <Button type="button" variant="outline" disabled={pending} onClick={() => go(!ended)} data-testid={ended ? "batch-reopen" : "batch-end"}>
-      {pending ? <Loader2 className="animate-spin" aria-hidden /> : null} {ended ? "Reopen batch" : "Mark batch ended"}
-    </Button>
   );
 }
 
@@ -519,12 +504,27 @@ export function LessonSharing({ cohortId, cohortName, lessons, sharedIds }: { co
 }
 
 /* ------------------------------------------------------------ member row */
-export function MemberActions({ cohortId, userId, email, setUp }: { cohortId: string; userId: string; email: string; setUp: boolean }) {
+export function MemberActions({ cohortId, userId, email, setUp, joinedOn }: { cohortId: string; userId: string; email: string; setUp: boolean; /** Their first day in this batch. */ joinedOn?: string | null }) {
   const router = useRouter();
   const [pending, start] = React.useTransition();
   // Remove answers on the tap; if it fails the buttons come back with a line saying why.
   const [removed, setRemoved] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
+  const [day, setDay] = React.useState(joinedOn ?? "");
+  const saveDay = (next: string) => {
+    if (!next || next === joinedOn) return;
+    setDay(next);
+    setErr(null);
+    start(async () => {
+      const r = await setJoinDay(cohortId, userId, next).catch(() => ({ error: SAVE_FAILED }));
+      if (r.error) {
+        setDay(joinedOn ?? "");
+        return setErr(`First day not changed. ${r.error}`);
+      }
+      toast.success(`${email} starts on ${formatDateIST(next)}.`);
+      router.refresh();
+    });
+  };
   if (removed) {
     return (
       <span role="status" className="text-xs font-semibold text-muted-foreground">
@@ -537,6 +537,12 @@ export function MemberActions({ cohortId, userId, email, setUp }: { cohortId: st
       <Link href={`/admin/students/${userId}?tab=access`} className="inline-flex h-8 items-center gap-1 rounded-md border-2 border-foreground px-2.5 text-xs font-semibold" aria-label={`Access for ${email}`}>
         <Settings2 className="size-3.5" aria-hidden /> Access
       </Link>
+      {joinedOn !== undefined ? (
+        <label className="inline-flex h-8 items-center gap-1.5 rounded-md border-2 border-foreground px-2 text-xs font-semibold">
+          First day
+          <input type="date" value={day} disabled={pending} onChange={(e) => setDay(e.target.value)} onBlur={(e) => saveDay(e.target.value)} className="bg-transparent text-xs" />
+        </label>
+      ) : null}
       {!setUp ? (
         <button
           type="button"

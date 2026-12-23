@@ -7,6 +7,7 @@ import { normalise } from "@/lib/learn/engine";
 import { loadBundle, mySessions, myVisits, quotaFor, studentCohort, summaryOf, todayOf, type Bundle, type Db } from "@/lib/clinic/data";
 import { offlineDone } from "@/lib/clinic/papers/records";
 import { localDate } from "@/lib/clinic/time";
+import { currentFirst } from "@/lib/cohorts/joining";
 
 /**
  * The one page record: what one student did on the course, from saved rows
@@ -66,7 +67,7 @@ export async function loadCourseRecord(db: Db, userId: string, now: number): Pro
   let joined = clinic?.joinedOn ?? null;
   if (!cohortId) {
     const mine = read(await (db.from("cohort_members").select("cohort_id, added_at").eq("user_id", userId) as PromiseLike<Rows<{ cohort_id: string; added_at: string | null }[]>>), []);
-    const newest = [...mine].sort((a, b) => String(b.added_at ?? "").localeCompare(String(a.added_at ?? "")))[0];
+    const newest = currentFirst(mine, now)[0];
     cohortId = newest?.cohort_id ?? null;
     joined = newest?.added_at ? localDate(Date.parse(newest.added_at)) : null;
   }
@@ -100,7 +101,8 @@ export async function loadCourseRecord(db: Db, userId: string, now: number): Pro
     name: profile.name?.trim() || full || "Student",
     roll: profile.roll_number?.trim() || null,
     batch: cohort?.name?.trim() || null,
-    from: cohort?.starts_on ?? joined,
+    // Their own first day when they joined after the batch began.
+    from: [cohort?.starts_on, joined].filter((d): d is string => Boolean(d)).sort().at(-1) ?? null,
     to: cohort?.ends_on ?? (cohort?.completed_at ? localDate(Date.parse(cohort.completed_at)) : null),
     cases,
     attendance,

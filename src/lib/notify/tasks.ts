@@ -4,7 +4,7 @@ import { allRowsIn } from "@/lib/db/all-rows";
 import { loadTaskRosterAll } from "@/lib/admin/task-roster";
 import { batchIdFor, sendNotifications } from "@/lib/notify/send";
 import { isMissingColumn } from "@/lib/course/assignment";
-import { endedOnlyUserIds } from "@/lib/cohorts/ended";
+import { quietUserIds } from "@/lib/cohorts/joining";
 
 /**
  * Notices about lecture tasks. Each goes through sendNotifications (bell and
@@ -103,11 +103,11 @@ async function sentIds(assignmentId: string): Promise<Set<string>> {
 const taskLink = (l: Lecture) => `/courses/${l.courseId}/lessons/${l.id}?tab=assignment`;
 const body = (text: string, l: Lecture, label = "Open your task") => `<p>${esc(text)}</p><p><a href="${taskLink(l)}">${label}</a></p>`;
 
-/** Drops students whose every batch has ended (automatic notices only). */
+/** Drops students whose every batch has ended or has not started for them (automatic notices only). */
 async function stillRunning(userIds: string[]): Promise<string[]> {
   if (!userIds.length) return userIds;
-  const ended = await endedOnlyUserIds(createAdminClient(), userIds);
-  return ended.size ? userIds.filter((u) => !ended.has(u)) : userIds;
+  const quiet = await quietUserIds(createAdminClient(), userIds);
+  return quiet.size ? userIds.filter((u) => !quiet.has(u)) : userIds;
 }
 
 async function send(key: string, userIds: string[], title: string, html: string, sentBy: string | null = null): Promise<TaskNoticeResult> {

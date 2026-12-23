@@ -27,6 +27,8 @@ export type AttentionInput = {
   lecturesAvailable: number;
   emailFailing: boolean;
   detailsDone: boolean;
+  /** Added ahead: their first day is still to come, so nothing they have not done yet is a worry. */
+  joinsOn?: string | null;
 };
 
 /** Behind = has lectures to watch and has finished less than half of them. */
@@ -39,12 +41,12 @@ export function attentionFlags(i: AttentionInput): AttentionFlag[] {
   const locked = i.account === "locked" || i.account === "expired";
   if (i.needsAction) out.push("login");
   if (i.emailFailing) out.push("email-failing");
-  if (!locked && i.account === "active") {
+  if (!locked && !i.joinsOn && i.account === "active") {
     if (i.presence === "quiet") out.push("quiet");
     if (isBehind(i.lecturesDone, i.lecturesAvailable)) out.push("behind");
     if (!i.detailsDone) out.push("no-details");
   }
-  if (!locked && i.account !== "active" && i.presence === "never" && !i.needsAction) out.push("never-seen");
+  if (!locked && !i.joinsOn && i.account !== "active" && i.presence === "never" && !i.needsAction) out.push("never-seen");
   if (!i.mobile) out.push("no-mobile");
   return out;
 }

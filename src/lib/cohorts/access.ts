@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { requestMemo } from "@/lib/app-api/context";
 import { NO_ACCESS_DATA, type StudentAccess } from "./rules";
 import { allRowsIn } from "@/lib/db/all-rows";
+import { startsLater } from "./joining";
 
 export type CohortRow = {
   id: string;
@@ -40,7 +41,7 @@ async function readStudentAccess(userId: string): Promise<StudentAccess> {
     return { ...NO_ACCESS_DATA, status: "unavailable" };
   }
   const [{ data: members, error: mErr }, { data: grants, error: gErr }] = await Promise.all([
-    admin.from("cohort_members").select("cohort_id").eq("user_id", userId),
+    admin.from("cohort_members").select("cohort_id, added_at").eq("user_id", userId),
     admin.from("lesson_grants").select("lesson_id").eq("user_id", userId),
   ]);
   if (mErr || gErr) {
@@ -51,8 +52,10 @@ async function readStudentAccess(userId: string): Promise<StudentAccess> {
   }
   const cohortIds = (members ?? []).map((m) => m.cohort_id as string);
   const cohortsByLesson = new Map<string, string[]>();
-  if (cohortIds.length) {
-    const { data: links, error: linkErr } = await allRowsIn(cohortIds, (c) => admin.from("lesson_cohorts").select("lesson_id, cohort_id").in("cohort_id", c).order("lesson_id").order("cohort_id"));
+  // A batch they join later opens its lectures on their first day (it still counts as "has a batch").
+  const open = (members ?? []).filter((m) => !startsLater(m.added_at as string | null, Date.now())).map((m) => m.cohort_id as string);
+  if (open.length) {
+    const { data: links, error: linkErr } = await allRowsIn(open, (c) => admin.from("lesson_cohorts").select("lesson_id, cohort_id").in("cohort_id", c).order("lesson_id").order("cohort_id"));
     if (linkErr) {
       return { cohortIds, cohortLessonIds: new Set(), grantedLessonIds: new Set((grants ?? []).map((g) => g.lesson_id as string)), cohortsByLesson, status: missingTable(linkErr) ? "missing" : "unavailable" };
     }
