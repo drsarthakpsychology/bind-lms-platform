@@ -383,7 +383,7 @@ export const QUESTIONS_X02: PrepQuestion[] = [
       "It proves that people with large hippocampi choose to become taxi drivers",
       "It shows that the anterior hippocampus stores maps",
       "It shows that driving harms the brain",
-      "It suggests that the difference grew with navigation experience, not only that it existed before",
+      "It suggests that the difference grew with navigation experience",
     ], 3,
     "If the difference reflected only pre-existing brain structure, it should not grow with years of driving. The dose-response pattern supports experience-dependent plasticity, later confirmed by a longitudinal study of trainees who qualified. It does not prove self-selection; it argues against self-selection being the whole story. The posterior, not anterior, hippocampus was larger and linked to spatial knowledge. A volume trade-off is not evidence that driving harms the brain.",
     { exams: CNS, ref: "Maguire et al. 2000; Woollett & Maguire 2011" }),

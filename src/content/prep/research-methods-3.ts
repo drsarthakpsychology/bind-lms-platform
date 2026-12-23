@@ -283,8 +283,8 @@ const D: Draft[] = [
     stem: "What is the main lesson of this episode?",
     options: [
       "Mail surveys are always less accurate than face-to-face interviews",
-      "Quota sampling is superior to probability sampling",
-      "A very large sample cannot correct bias from an unrepresentative sampling frame and self-selected non-response",
+      "Quota sampling gives better results than probability sampling in any survey",
+      "A very large sample cannot correct for a biased frame and self-selected replies",
       "Telephone surveys over-represent poorer voters",
     ],
     answer: 2,
@@ -394,10 +394,10 @@ const D: Draft[] = [
     difficulty: 3,
     type: "numerical",
     stem: "A sample of 100 is drawn without replacement from a population of 500 with σ = 10. Using the finite population correction, the standard error of the mean is approximately:",
-    options: ["0.45", "0.80", "0.89", "1.00"],
+    options: ["0.45", "0.80", "0.90", "1.00"],
     answer: 2,
     explanation:
-      "SE = (σ/√n) × √[(N − n)/(N − 1)] = (10/10) × √(400/499) = 1 × √0.8016 ≈ 0.895, or about 0.89. 1.00 ignores the correction, which matters when n/N is above about 5% (here 20%). 0.80 uses (N − n)/N without the square root. 0.45 is a miscalculation.",
+      "SE = (σ/√n) × √[(N − n)/(N − 1)] = (10/10) × √(400/499) = 1 × √0.8016 ≈ 0.895, or about 0.90. 1.00 ignores the correction, which matters when n/N is above about 5% (here 20%). 0.80 uses (N − n)/N without the square root. 0.45 is √(100/500), the square root of the sampling fraction, not a standard error.",
     module: "exam-prep",
     ref: "Cochran, Sampling Techniques",
   },
@@ -494,8 +494,8 @@ const D: Draft[] = [
     options: [
       "Doubling the number of questionnaires mailed next time",
       "Replacing non-respondents with volunteers from another college",
-      "Reporting the results without comment, because 38% is typical",
-      "Comparing respondents with the full staff list on known characteristics, and comparing early with late respondents on burnout",
+      "Reporting the results without comment, because a 38% response is typical",
+      "Comparing respondents with the staff list, and early with late replies",
     ],
     answer: 3,
     explanation:

@@ -375,7 +375,7 @@ export const QUESTIONS_X01: PrepQuestion[] = [
     "Laboratory-reared rhesus monkeys, which had never seen snakes, watched videos of wild-reared monkeys reacting fearfully. In some videos, the model appeared to fear a toy snake; in spliced videos, the same fear appeared to be directed at artificial flowers or a toy rabbit. Observers later showed strong fear of toy snakes after watching snake videos, but little fear of flowers or rabbits after watching the spliced videos.",
     "Which conclusion is best supported?",
     [
-      "Monkeys can learn fear by observation, and they learn it more readily for some stimuli than others",
+      "Monkeys learn some fears by observation more readily",
       "Monkeys are born afraid of snakes and need no learning",
       "Observational learning does not occur in monkeys",
       "Videos cannot produce any learning",
@@ -389,7 +389,7 @@ export const QUESTIONS_X01: PrepQuestion[] = [
     [
       "Propranolol erased all memory of the CS-US relationship",
       "Propranolol alone, without reactivation, weakens fear memories",
-      "Blocking reconsolidation weakened the emotional expression of fear while leaving declarative knowledge intact",
+      "Blocking reconsolidation weakened fear but left knowledge intact",
       "Startle and expectancy measure exactly the same process",
     ], 2,
     "Only the group that had propranolol around reactivation lost fear-potentiated startle, so the effect needed reactivation, consistent with blocking reconsolidation. Expectancy ratings were unchanged, so participants still knew the contingency; the emotional component, not the declarative memory, was weakened. All memory was not erased. The no-reactivation group still showed fear, so propranolol alone was not enough. The dissociation between startle and expectancy shows they measure different aspects of fear memory.",

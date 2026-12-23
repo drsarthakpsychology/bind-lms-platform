@@ -206,8 +206,8 @@ const D: Draft[] = [
     stem: "What does R Square = .30 mean?",
     options: [
       "30% of participants are satisfied with life",
-      "The correlation between each predictor and the DV is .30",
-      "The predictors together account for 30% of the variance in life satisfaction",
+      "Each predictor has a correlation of .30 with the dependent variable",
+      "The predictors explain 30% of the variance in satisfaction",
       "The model is 30% likely to be correct",
     ],
     answer: 2,
@@ -227,8 +227,8 @@ const D: Draft[] = [
     options: [
       "The association is significant only at the .001 level",
       "There is no association, because rho is negative",
-      "Screen time explains 41% of sleep quality",
-      "There is a significant moderate negative association: more screen time goes with poorer sleep quality",
+      "Screen time explains 41% of the variance in sleep quality",
+      "More screen time goes with poorer sleep quality",
     ],
     answer: 3,
     explanation:
@@ -267,9 +267,9 @@ const D: Draft[] = [
     stem: "Why is the 'Valid Percent' for 'Yes' (33.3) higher than its 'Percent' (30.0)?",
     options: [
       "Percent is calculated only for men",
-      "Valid Percent is rounded up",
-      "Valid Percent counts each 'Yes' twice",
-      "Valid Percent leaves out the 15 missing answers, so it is 45/135, while Percent uses all 150 cases",
+      "Valid Percent is rounded up to the nearest third",
+      "Valid Percent counts each 'Yes' answer twice",
+      "Valid Percent leaves out the 15 missing answers",
     ],
     answer: 3,
     explanation:
@@ -289,7 +289,7 @@ const D: Draft[] = [
     options: [
       "It is negatively skewed, because the median is below the mean",
       "It is approximately normal, because skewness is below 2",
-      "It is strongly positively skewed and heavy-tailed: the mean is well above the median, and skewness is about 7.7 times its standard error",
+      "It has a strong positive skew and a heavy right tail",
       "It is symmetrical, because the SD is close to the mean",
     ],
     answer: 2,
@@ -331,8 +331,8 @@ const D: Draft[] = [
     options: [
       "The overall ANOVA is not significant",
       "All three methods differ from one another",
-      "Rhyme is significantly better than control",
-      "Only imagery differs significantly from control; rhyme does not differ significantly from control or from imagery",
+      "Rhyme is significantly better than the control method",
+      "Only imagery differs significantly from control",
     ],
     answer: 3,
     explanation:
@@ -352,7 +352,7 @@ const D: Draft[] = [
     options: [
       "The result is not significant, because the CI does not include zero",
       "Wellbeing fell, because the SD is larger than the mean",
-      "Wellbeing rose significantly, by about 2.4 points, and the true mean increase is plausibly between about 0.9 and 4.0 points",
+      "Wellbeing rose significantly, by about 2.4 points on average",
       "Each participant improved by exactly 2.4 points",
     ],
     answer: 2,
@@ -374,7 +374,7 @@ const D: Draft[] = [
       "Conclude that religion causes help-seeking",
       "Report the result as clearly significant; the note can be ignored",
       "Switch to an independent-samples t-test",
-      "Treat the result with caution, because more than 20% of cells have small expected counts; consider combining categories meaningfully or using an exact test",
+      "Be cautious; merge categories sensibly or use an exact test",
     ],
     answer: 3,
     explanation:
@@ -394,7 +394,7 @@ const D: Draft[] = [
     options: [
       "Mauchly's chi-square as the main effect of time",
       "The sphericity-assumed result, because its p value is smaller",
-      "The Greenhouse-Geisser corrected result, F(2.13, 61.8) = 4.12, p = .019, because sphericity is violated",
+      "The Greenhouse-Geisser result, because sphericity is violated",
       "Neither, because F is the same in both rows",
     ],
     answer: 2,
@@ -432,7 +432,7 @@ const D: Draft[] = [
       "Item 1 should be removed because its loading is the highest",
       "All seven items measure a single factor",
       "Item 6 is the best indicator of both factors",
-      "Items 1 to 3 define Factor 1 and items 4, 5 and 7 define Factor 2; item 6 cross-loads and should be reviewed",
+      "There are two factors, and item 6 cross-loads",
     ],
     answer: 3,
     explanation:
@@ -451,7 +451,7 @@ const D: Draft[] = [
     stem: "What is the most sensible conclusion before comparing the two groups?",
     options: [
       "Both groups are normal, so an independent t-test is required",
-      "Group A's scores depart significantly from normality; with small groups, a Mann-Whitney U test (or a robust test) is a reasonable choice alongside checking the plots",
+      "Group A departs from normality, so consider a Mann-Whitney U test",
       "Group B is non-normal",
       "Shapiro-Wilk results can be ignored with any sample size",
     ],
@@ -473,8 +473,8 @@ const D: Draft[] = [
     options: [
       "The model is not significant",
       "Neither pay nor benefits is related to satisfaction",
-      "Pay and benefits are highly correlated (multicollinearity), which inflates their standard errors, so neither is individually significant even though together they predict satisfaction strongly",
-      "Tolerance values above .10 show there is no collinearity at all",
+      "Pay and benefits overlap so much that their standard errors inflate",
+      "Tolerance values above .10 show that there is no collinearity at all here",
     ],
     answer: 2,
     explanation:
@@ -494,7 +494,7 @@ const D: Draft[] = [
     options: [
       "Age significantly reduces dropout, because its B is negative",
       "Avoidant clients are 2.45 times more likely to drop out in probability terms, whatever the baseline",
-      "Each one-unit increase in avoidant attachment multiplies the odds of dropping out by about 2.45, and the CI excludes 1; age is not a significant predictor",
+      "Each one-unit rise in avoidance multiplies the odds of dropout by about 2.45",
       "Avoidant attachment explains 90% of dropout",
     ],
     answer: 2,
@@ -515,8 +515,8 @@ const D: Draft[] = [
     options: [
       "All three areas differ significantly from each other",
       "There is no difference, because H is less than 10",
-      "Rural participants' mean stigma score is 46.3",
-      "Stigma differs significantly across the three areas, with the highest ranks in rural areas; pairwise follow-up tests are needed to locate the differences",
+      "Rural participants have a mean stigma score of 46.3 on this scale",
+      "Stigma differs by area, but follow-up tests must show where",
     ],
     answer: 3,
     explanation:
@@ -534,7 +534,7 @@ const D: Draft[] = [
       "Hierarchical regression (DV: burnout, N = 150)\nModel 1 (age, years of experience): R² = .06\nModel 2 (adds workload and role conflict): R² = .14, R² Change = .08, F Change(2, 145) = 6.75, Sig. F Change = .002",
     stem: "Which interpretation is correct?",
     options: [
-      "Workload and role conflict together explain an extra 8% of the variance in burnout beyond age and experience, a significant increase",
+      "Workload and role conflict add a significant 8% to variance explained",
       "Workload and role conflict explain 14% of the variance on their own",
       "Adding the two predictors did not improve the model",
       "Age and experience explain 8% of burnout",
@@ -557,8 +557,8 @@ const D: Draft[] = [
     options: [
       "The subscale has 62% error variance",
       "The items are unrelated to each other",
-      "Alpha of .62 proves the subscale is invalid",
-      "Reliability is modest, but with only 4 items an average inter-item correlation of .29 is reasonable; adding comparable items would raise alpha",
+      "Alpha of .62 proves that the subscale is not valid",
+      "Reliability is modest, and more items would raise it",
     ],
     answer: 3,
     explanation:
@@ -599,7 +599,7 @@ const D: Draft[] = [
     options: [
       "Mediation is shown only if the indirect effect's p value is below .001",
       "There is no mediation, because the direct effect is not significant",
-      "The indirect effect through rumination is significant (its bootstrap CI excludes zero), and the remaining direct effect is not significant; the data fit a model in which rumination carries much of the stress-depression link",
+      "The indirect effect through rumination is significant, but the direct one is not",
       "The study proves that stress causes rumination, which causes depression",
     ],
     answer: 2,
@@ -620,8 +620,8 @@ const D: Draft[] = [
     options: [
       "High support increases the effect of stress on anxiety",
       "Support mediates the effect of stress on anxiety",
-      "Stress has no effect on anxiety, because the interaction is negative",
-      "Support moderates the stress-anxiety link: stress predicts anxiety strongly when support is low, less at average support, and not significantly when support is high",
+      "Stress has no effect on anxiety, because the interaction term is negative",
+      "Support buffers the effect: the stress slope shrinks as support rises",
     ],
     answer: 3,
     explanation:
@@ -639,7 +639,7 @@ const D: Draft[] = [
       "CFA of a three-factor wellbeing scale (N = 520): χ²(48) = 112.4, p < .001; CFI = .962; TLI = .948; RMSEA = .051 (90% CI .039 to .063); SRMR = .041",
     stem: "What is the best overall judgement of model fit?",
     options: [
-      "Fit is acceptable to good: CFI, RMSEA and SRMR meet common guidelines and TLI is close; the significant chi-square is expected with N = 520",
+      "Fit is acceptable to good, and a large N explains the chi-square",
       "The model must be rejected, because the chi-square is significant",
       "Fit is poor, because the RMSEA confidence interval does not include zero",
       "Fit cannot be judged without the factor means",
@@ -683,7 +683,7 @@ const D: Draft[] = [
     options: [
       "The non-significant group × pre-test term shows that CBT did not work",
       "The group effect cannot be interpreted, because the covariate is significant",
-      "After adjusting for pre-test anxiety, the CBT group had significantly lower post-test anxiety (adjusted means 18.2 vs 23.9); the slopes appear homogeneous, so the ANCOVA assumption is reasonable",
+      "Adjusted for the pre-test, the CBT group had significantly lower anxiety",
       "The adjusted means are the raw post-test means",
     ],
     answer: 2,
@@ -702,7 +702,7 @@ const D: Draft[] = [
       "Correlations: hours of sleep and exam marks, Pearson r = .12, Sig. (2-tailed) = .040, N = 290",
     stem: "Which statement is most accurate?",
     options: [
-      "The correlation is statistically significant but weak: sleep shares only about 1.4% of the variance with marks",
+      "The correlation is significant but weak",
       "The correlation is strong, because it is significant",
       "Sleep causes higher marks",
       "The correlation is not significant, because r is below .30",

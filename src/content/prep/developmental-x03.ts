@@ -370,7 +370,7 @@ export const QUESTIONS_X03: PrepQuestion[] = [
     [
       "Parental rule-setting is the main reason monitored teenagers behave better",
       "Parents should stop asking their teenagers any questions",
-      "What looks like effective 'monitoring' largely reflects teenagers' willingness to tell parents, which depends on the relationship",
+      "'Monitoring' largely reflects teenagers' willingness to tell parents",
       "Delinquency causes parents to know more",
     ], 2,
     "Kerr and Stattin argued that 'monitoring' measures mostly capture child disclosure, which grows out of a trusting relationship, so the link between knowledge and good behaviour reflects that relationship more than parental surveillance. Rule-setting was only weakly related. The data do not show that asking is harmful. Delinquency was linked to less, not more, parental knowledge.",
@@ -382,7 +382,7 @@ export const QUESTIONS_X03: PrepQuestion[] = [
     [
       "All prevention programmes for adolescents are harmful",
       "Parent-only programmes are always ineffective",
-      "Peers in the group reinforced deviant talk, so aggregating high-risk youth can backfire",
+      "Grouping high-risk peers can reinforce deviance",
       "Random assignment created the differences by chance",
     ], 2,
     "The worse outcomes in the peer-group condition, together with the observation of peers rewarding deviant talk, point to deviancy training as a mechanism by which grouping high-risk youth can cause harm. The parent-only programme helped, so not all programmes are harmful. Parent-only programmes showed benefits here. Random assignment makes chance an unlikely explanation for a consistent pattern over three years.",

@@ -528,7 +528,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "A researcher measures the Big Five in 2,000 identical and fraternal twins. Correlations for identical twins are about 0.45 for each trait, and for fraternal twins about 0.20. Twins reared apart are almost as similar as twins reared together. Adoptive siblings raised in the same home correlate close to zero.",
     options: [
       "Shared family environment is the main cause of personality differences",
-      "Each trait shows substantial genetic influence (roughly 40 to 50%), shared family environment has little effect, and much of the remaining variance is due to non-shared environment and measurement error",
+      "Genes matter substantially, while shared home has little effect",
       "Personality is entirely genetic",
       "Twin data cannot tell us anything about personality",
     ],
@@ -689,7 +689,7 @@ export const QUESTIONS: PrepQuestion[] = [
     options: [
       "Behaviour is entirely determined by situations",
       "Traits do not exist because behaviour varies",
-      "Traits as density distributions of states: people vary a lot moment to moment, but their typical level and range are stable",
+      "Traits as distributions of momentary states",
       "Extraversion is a fixed amount that never changes",
     ],
     answer: 2,

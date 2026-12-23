@@ -87,8 +87,8 @@ export const QUESTIONS_3: PrepQuestion[] = [
     passage:
       "In the split-span task, three digit pairs are presented at once to the two ears: 7 (left) and 9 (right), then 3 and 2, then 4 and 5. Asked to recall all six, most people report 7-3-4 then 9-2-5, ear by ear, and do worse if asked to report the pairs in the order they arrived (7-9, 3-2, 4-5).",
     options: [
-      "People process both ears' meanings in parallel",
-      "Each ear acts as a channel; the filter takes one channel at a time, while the other is held briefly in a sensory buffer",
+      "People process the meanings from both ears fully in parallel",
+      "Each ear is a channel, and the filter takes one at a time",
       "People cannot hear the right ear",
       "Memory for digits is unlimited",
     ],
@@ -490,7 +490,7 @@ export const QUESTIONS_3: PrepQuestion[] = [
       "Attention moves only to locations, regardless of objects",
       "Cues never work",
       "The two invalid targets were at different distances",
-      "Attention spreads within an attended object, so selection is partly object-based",
+      "Attention spreads within a cued object",
     ],
     answer: 3,
     explanation:
@@ -759,10 +759,10 @@ export const QUESTIONS_3: PrepQuestion[] = [
     passage:
       "In a PRP experiment, reaction time to the second stimulus (RT2) at different stimulus onset asynchronies (SOAs) was: SOA 50 ms, RT2 750 ms; SOA 150 ms, RT2 650 ms; SOA 250 ms, RT2 550 ms; SOA 600 ms, RT2 400 ms; SOA 900 ms, RT2 400 ms.",
     options: [
-      "At short SOAs, every extra millisecond of SOA reduces RT2 by a millisecond (slope about −1), as expected if task 2 is waiting at a central bottleneck; at long SOAs RT2 is at its baseline",
+      "At short SOAs task 2 waits at a central bottleneck",
       "There is no interference between the tasks",
       "RT2 increases with SOA",
-      "The two tasks are processed fully in parallel at all SOAs",
+      "The two tasks are processed fully in parallel at every SOA",
     ],
     answer: 0,
     explanation:
@@ -992,8 +992,8 @@ export const QUESTIONS_3: PrepQuestion[] = [
     options: [
       "Colour perception was destroyed",
       "His language areas were damaged",
-      "Binding features into objects depends on spatial attention mechanisms in the parietal lobes, whose damage causes Balint's syndrome",
-      "He had damage to primary visual cortex only",
+      "Parietal attention is needed to bind features",
+      "He had damage limited to the primary visual cortex",
     ],
     answer: 2,
     explanation:

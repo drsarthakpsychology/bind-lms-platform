@@ -358,7 +358,7 @@ export const QUESTIONS_X04: PrepQuestion[] = [
       "Hippocampal shrinkage in later life cannot be changed",
       "Stretching is more effective than walking",
       "The groups differed before the study began",
-      "Aerobic exercise can reverse typical age-related hippocampal loss over a year",
+      "Aerobic exercise can reverse some hippocampal loss",
     ], 3,
     "Random assignment and opposite changes in the two groups indicate that aerobic exercise caused hippocampal growth, roughly offsetting one to two years of typical age-related loss, with links to memory and growth factors. 'Cannot be changed' is contradicted. The stretching group lost volume. Random assignment makes large pre-existing differences unlikely.",
     { exams: NM, ref: "Erickson et al. 2011" }),
@@ -368,7 +368,7 @@ export const QUESTIONS_X04: PrepQuestion[] = [
     "Which statement is correct under the Act?",
     [
       "The directive becomes void as soon as she lacks capacity",
-      "The treating team should generally follow the directive, and the nominated representative supports her in decisions",
+      "The team generally follows the directive, with the niece's support",
       "Her son automatically overrides both the directive and the niece",
       "Advance directives are not recognised in Indian mental health law",
     ], 1,

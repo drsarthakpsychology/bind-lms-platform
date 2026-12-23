@@ -368,9 +368,9 @@ export const QUESTIONS_X02: PrepQuestion[] = [
     "Students heard a message recommending a new comprehensive exam for graduation. The exam was said to start either next year at their own university (high involvement) or in ten years (low involvement). The arguments were strong or weak, and the source was either a Princeton professor or a high-school class. Under high involvement, argument quality strongly affected attitudes and the source had little effect. Under low involvement, source expertise strongly affected attitudes and argument quality had little effect.",
     "Which interpretation fits the elaboration likelihood model?",
     [
-      "Source expertise always matters more than arguments",
+      "Source expertise always matters more than the arguments",
       "Arguments always matter more than the source",
-      "Personal relevance determined whether people used the central or the peripheral route",
+      "Relevance decided whether people used the central route",
       "Involvement had no effect on persuasion",
     ], 2,
     "When the exam was personally relevant, students scrutinised the arguments (central route); when it was not, they relied on the simple cue of source expertise (peripheral route). Neither source nor arguments always dominated; it depended on involvement. Involvement clearly changed which factor mattered.",
@@ -381,7 +381,7 @@ export const QUESTIONS_X02: PrepQuestion[] = [
     "What is the main lesson for designing such messages?",
     [
       "Any sign mentioning theft reduces theft equally",
-      "Stressing how common a bad behaviour is can normalise it; stressing disapproval works better",
+      "Saying a bad act is common can normalise it",
       "Signs have no effect on visitors' behaviour",
       "Polite requests always increase theft",
     ], 1,
@@ -392,7 +392,7 @@ export const QUESTIONS_X02: PrepQuestion[] = [
     "Participants wrote essays arguing against their own views, either freely (high choice) or as required (low choice). Beforehand, all took a pill described as having no effect, as making them tense, or as relaxing them. Attitude change towards the essay position:\nHigh choice, 'no effect' pill: substantial.\nHigh choice, 'tense' pill: almost none.\nHigh choice, 'relaxing' pill: largest of all.\nLow choice: little change with any pill.",
     "What do these data most strongly suggest?",
     [
-      "Dissonance involves arousal that people interpret, and attitude change reduces it only when it is blamed on the behaviour",
+      "Dissonance is arousal, and its label matters",
       "The pills had real pharmacological effects",
       "Choice does not matter for dissonance",
       "Attitudes change only when people are relaxed",

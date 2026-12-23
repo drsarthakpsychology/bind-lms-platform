@@ -39,7 +39,7 @@ export const QUESTIONS: PrepQuestion[] = [
   num("stq2-306", "chi-square", 3,
     "A 3 × 4 table with N = 150 gives χ² = 18. What is Cramér's V? Use V = √[χ²/(N × (m − 1))], where m is the smaller of rows and columns.",
     [".35", ".24", ".12", ".17"], 1,
-    "m − 1 = 3 − 1 = 2. V = √[18/(150 × 2)] = √.06 = .24. .35 is √(18/150), the phi formula, which is not bounded by 1 for tables larger than 2 × 2. .12 forgets the square root (.06 × 2). .17 uses m − 1 = 3 × 2, a slip.",
+    "m − 1 = 3 − 1 = 2. V = √[18/(150 × 2)] = √.06 = .24. .35 is √(18/150), the phi formula, which is not bounded by 1 for tables larger than 2 × 2. .12 forgets the square root (.06 × 2). .17 divides by N × 4 instead of N × 2.",
     { ref: R }),
   num("stq2-307", "chi-square", 4,
     "A 2 × 2 table has a = 15, b = 5, c = 5, d = 15 (N = 40). What are the uncorrected and Yates-corrected chi-square values? Use χ² = N(|ad − bc| − N/2)²/[(a+b)(c+d)(a+c)(b+d)] for Yates.",

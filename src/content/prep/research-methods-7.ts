@@ -339,7 +339,7 @@ const D: Draft[] = [
       "A meta-analysis of 14 RCTs of a mindfulness programme for depressive symptoms reports a pooled standardised mean difference of −0.45 (95% CI −0.62 to −0.28; negative values favour mindfulness), with I² = 12%. The funnel plot looks symmetrical.",
     stem: "Which interpretation is most accurate?",
     options: [
-      "A small-to-moderate effect favouring mindfulness, significant, with low heterogeneity and no clear sign of publication bias",
+      "A small to moderate effect favouring mindfulness, with low heterogeneity",
       "A large effect favouring the control groups",
       "The effect is non-significant, because the interval includes negative values",
       "The heterogeneity is too high to pool the studies",

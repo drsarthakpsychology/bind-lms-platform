@@ -495,7 +495,7 @@ export const QUESTIONS_1: PrepQuestion[] = [
     passage:
       "A new memory test was studied in one sample. Results: test-retest after 3 weeks, r = .82; split-half corrected by Spearman-Brown, r = .88; alternate forms given 3 weeks apart, r = .70; inter-scorer agreement on the recall protocols, r = .95.",
     options: [
-      "The alternate-form delayed coefficient is lowest because it includes error from both time sampling and content sampling",
+      "Delayed alternate forms is lowest because it carries two sources of error",
       "The test is invalid, because its coefficients disagree",
       "Inter-scorer agreement is highest, so scorer error is the main source of unreliability",
       "Split-half is highest because it includes time-sampling error",
@@ -724,7 +724,7 @@ export const QUESTIONS_1: PrepQuestion[] = [
       "A verbal-learning test was given to 60 healthy older adults twice. With a 2-day interval the retest correlation was .92 and mean recall rose by 4 words. With a 6-month interval (different sample of 60) the retest correlation was .71 and mean recall rose by 1 word. The manual uses the 2-day coefficient as evidence of reliability.",
     options: [
       "The 2-day coefficient is the better estimate, because a shorter interval removes all error",
-      "The 2-day coefficient is probably inflated by memory and practice carry-over, while the 6-month coefficient also contains real change; the manual should report both and use alternate forms for repeated testing",
+      "Practice inflates the 2-day figure, so the manual should report both intervals",
       "The test is unreliable because the coefficients differ",
       "The rise in mean recall shows that the test has low internal consistency",
     ],

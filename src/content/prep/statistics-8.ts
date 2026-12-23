@@ -619,7 +619,7 @@ const D: Draft[] = [
       "Reliability Statistics: Cronbach's Alpha = .78, N of Items = 6\nItem-Total Statistics (Corrected Item-Total Correlation; Cronbach's Alpha if Item Deleted)\nItem 1: .58; .73\nItem 2: .61; .72\nItem 3: .07; .85\nItem 4: .55; .74\nItem 5: .49; .75\nItem 6: .52; .75",
     stem: "What is the most appropriate interpretation?",
     options: [
-      "Item 3 correlates poorly with the rest of the scale and removing it would raise alpha to .85; it should be checked for wording, reverse keying or a different construct",
+      "Item 3 fits the scale poorly and should be checked or removed",
       "Item 2 should be removed, because it has the highest item-total correlation",
       "The scale is unreliable, because alpha is below .90",
       "All items should be kept, because alpha is above .70",

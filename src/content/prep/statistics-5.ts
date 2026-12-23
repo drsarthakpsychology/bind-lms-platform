@@ -219,8 +219,8 @@ const D: Draft[] = [
       "Twenty-five clients complete an anxiety scale before and after therapy. Pre-test: mean 30, SD 10. Post-test: mean 27, SD 10. The mean change is 3 points, and the SD of the 25 change scores is 6.",
     stem: "Two effect sizes can be reported: d_z = M_D/s_D, and d_av = M_D divided by the average of the pre and post SDs. What are they, and why do they differ?",
     options: [
-      "d_z = 0.50 and d_av = 0.30; d_z is larger because the pre and post scores are correlated, which makes change scores less variable than raw scores",
-      "d_z = 0.30 and d_av = 0.50; d_av is always larger",
+      "d_z = 0.50 and d_av = 0.30; correlated scores raise d_z",
+      "d_z = 0.30 and d_av = 0.50; d_av is always the larger of the two",
       "Both are 0.30, because they use the same mean difference",
       "d_z = 3.00 and d_av = 0.30; d_z uses the standard error",
     ],
@@ -331,7 +331,7 @@ const D: Draft[] = [
       "Independent Samples Test (DV: exam anxiety; 20 students per group)\nLevene's Test: F = 6.20, Sig. = .016\nEqual variances assumed: t = 2.10, df = 38, Sig. (2-tailed) = .042, Mean Difference = 4.20\nEqual variances not assumed: t = 2.10, df = 29.40, Sig. (2-tailed) = .044, Mean Difference = 4.20",
     stem: "What is the correct way to report this result?",
     options: [
-      "Variances differed (Levene's p = .016), so report the Welch result: t(29.40) = 2.10, p = .044; the groups differ significantly by 4.20 points",
+      "Report t(29.40) = 2.10, p = .044, because variances differed",
       "Report t(38) = 2.10, p = .042, because the first row is always used",
       "The groups do not differ, because Levene's test is significant",
       "Report F(1, 38) = 6.20 as the main result",
@@ -539,7 +539,7 @@ const D: Draft[] = [
     stem: "Which is the most appropriate concern and response?",
     options: [
       "There is no concern, because the t-test is always robust",
-      "With small samples, strong skew and outliers, the t-test's normality assumption is doubtful; she should check the data and also run a Mann-Whitney U test or a robust test",
+      "The normality assumption is doubtful; check data and try Mann-Whitney U",
       "She should use a paired t-test because the groups are matched in size",
       "She should use chi-square because self-esteem is continuous",
     ],

@@ -164,9 +164,9 @@ const D: Draft[] = [
     stem: "What do these results show?",
     options: [
       "There are 190 factors in the data",
-      "The data are unsuitable, because Bartlett's test is significant",
+      "The data are unsuitable for factoring, because Bartlett's test is significant",
       "Exactly 82% of the variance will be explained by the factors",
-      "The data are suitable for factor analysis: sampling adequacy is good ('meritorious' on Kaiser's labels), and the correlation matrix is not an identity matrix",
+      "The items share enough correlation to be suitable for factor analysis",
     ],
     answer: 3,
     explanation:

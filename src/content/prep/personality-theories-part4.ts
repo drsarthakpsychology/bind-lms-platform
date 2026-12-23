@@ -162,7 +162,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "A 20-year-old student says: 'My parents keep saying I should become a doctor like my uncle. I've tried, but I feel numb in biology class. I love music, but when I mention it they look disappointed. Sometimes I don't even know what I want any more.'",
     options: [
       "'You should tell your parents firmly that you want to do music.'",
-      "'It sounds like you're caught between wanting to please your parents and a pull towards music, and that the pressure has left you unsure of what you yourself want.'",
+      "'You seem caught between pleasing your parents and your pull towards music.'",
       "'Many students feel this way; it will pass once you start your course.'",
       "'Your numbness in biology may reflect an unresolved Oedipal rivalry with your uncle.'",
     ],
@@ -328,7 +328,7 @@ export const QUESTIONS: PrepQuestion[] = [
     passage:
       "Case 1: A labourer in a flood-hit village has lost his home. He spends his days searching for food and safe shelter for his family and shows little interest in a free painting workshop offered by volunteers. Case 2: A successful software engineer with a secure job, a loving family and recognition at work says he feels restless and empty, and wonders whether he is 'doing anything that truly matters'.",
     options: [
-      "Case 1 is dominated by physiological and safety needs; Case 2 has met deficiency needs and is now motivated by growth (being) needs towards self-actualisation",
+      "Case 1 has unmet basic needs; Case 2 seeks growth",
       "Both are dominated by esteem needs",
       "Case 1 is self-actualising; Case 2 is dominated by safety needs",
       "Neither case can be understood using Maslow's theory",
@@ -665,7 +665,7 @@ export const QUESTIONS: PrepQuestion[] = [
     options: [
       "Skinner: her crying is reinforced by her parents",
       "Eysenck: high extraversion and low neuroticism",
-      "Rogers: conditional positive regard produced conditions of worth, and experiences that do not fit her self-concept are distorted, creating incongruence",
+      "Rogers: conditions of worth creating incongruence",
       "Freud: fixation at the anal stage",
     ],
     answer: 2,

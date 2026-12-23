@@ -235,8 +235,8 @@ const D: Draft[] = [
     stem: "What is the main flaw in this conclusion?",
     options: [
       "The correlation is negative",
-      "Restriction of range: selecting only high scorers reduces variance in test scores, which lowers r below its value in the full applicant pool",
-      "First-year marks are a nominal variable",
+      "Restriction of range lowers r among admitted students",
+      "First-year marks are a nominal variable, so r cannot be used",
       "The sample is too large",
     ],
     answer: 1,
@@ -275,7 +275,7 @@ const D: Draft[] = [
     stem: "What is the best conclusion?",
     options: [
       "The true correlation is .62, because all data must be kept",
-      "A single influential outlier is creating most of the correlation, so the relationship should be reported cautiously, with and without the case, after checking whether it is an error",
+      "One outlier creates most of the correlation, so check and report both",
       "The outlier proves that screen time causes loneliness",
       "Spearman's rho would necessarily also be .62",
     ],
@@ -626,9 +626,9 @@ const D: Draft[] = [
       "Correlations (N = 120), with two-tailed significance in brackets:\nAnxiety-Rumination: r = .48 (p < .001)\nAnxiety-Sleep quality: r = −.21 (p = .021)\nRumination-Sleep quality: r = −.15 (p = .102)\nAnxiety-Age: r = .04 (p = .664)",
     stem: "Which interpretation is correct at α = .05?",
     options: [
-      "Anxiety correlates significantly with rumination (positively) and with sleep quality (negatively); the rumination-sleep and anxiety-age correlations are not significant",
+      "Only the two correlations of anxiety with rumination and sleep are significant",
       "All four correlations are significant, because N is large",
-      "Rumination-sleep is significant because r is negative",
+      "The correlation of rumination with sleep is significant because r is negative",
       "Anxiety explains 48% of the variance in rumination",
     ],
     answer: 0,

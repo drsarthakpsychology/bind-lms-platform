@@ -863,7 +863,7 @@ export const QUESTIONS_5: PrepQuestion[] = [
       "A 25-year-old man gives one response to each of the first eight cards and two responses to Card X, then says he cannot see anything else. R = 11 and Lambda = 1.75. The examiner has just finished the inquiry.",
     options: [
       "Interpret the protocol as showing an avoidant style, since Lambda is high",
-      "Re-administer the cards immediately, explaining that more responses are needed, because a record of fewer than 14 responses is not interpretable",
+      "Re-administer the cards now, explaining that more responses are needed",
       "Score only the Card X responses",
       "Abandon the Rorschach and diagnose malingering",
     ],
@@ -886,7 +886,7 @@ export const QUESTIONS_5: PrepQuestion[] = [
     options: [
       "A defensive but well-organised record",
       "Mild, everyday cognitive slips with good reality testing",
-      "Marked disturbance of perception and thinking (high X-%, high WSum6 with Level 2 scores and M-), consistent with psychotic-level impairment",
+      "Marked disturbance of perception and thinking",
       "An invalid record because R is too high",
     ],
     answer: 2,

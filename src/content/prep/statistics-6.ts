@@ -200,7 +200,7 @@ const D: Draft[] = [
       "The interaction shows that severity causes improvement",
       "CBT is better than supportive therapy by the same amount at both levels of severity",
       "Severity has no effect at all, so it can be ignored in the interpretation",
-      "The advantage of CBT depends on severity: CBT and supportive therapy are similar for mild cases (12 vs 11), but CBT is much better for severe cases (20 vs 9), so the main effect of therapy should be interpreted through the interaction",
+      "The advantage of CBT depends on severity, being much larger in severe cases",
     ],
     answer: 3,
     explanation:
@@ -616,7 +616,7 @@ const D: Draft[] = [
       "Tests of Between-Subjects Effects (DV: recall score)\nGender: F(1, 56) = 0.84, p = .363, partial η² = .015\nCondition (three mnemonic strategies): F(2, 56) = 11.30, p < .001, partial η² = .288\nGender × Condition: F(2, 56) = 1.12, p = .334, partial η² = .038\nR Squared = .315",
     stem: "Which interpretation is correct?",
     options: [
-      "Recall differs across mnemonic strategies, a large effect, and this effect is similar for men and women; gender has no significant effect",
+      "Recall differs across the strategies, and similarly for men and women",
       "Men and women differ significantly in recall",
       "The interaction is significant, so the condition effect cannot be interpreted",
       "The model explains 28.8% of the variance, so condition explains all of it",
@@ -729,7 +729,7 @@ const D: Draft[] = [
     options: [
       "A significant F always guarantees at least one significant pairwise difference",
       "The ANOVA must have been calculated wrongly",
-      "This can happen: the omnibus F can detect a pattern spread across the groups, such as one group differing from the average of the other two, that no single pairwise comparison captures once it is corrected for multiple testing",
+      "The F can reflect a pattern that no single corrected pair captures",
       "Bonferroni tests are invalid after ANOVA",
     ],
     answer: 2,

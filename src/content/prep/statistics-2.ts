@@ -802,7 +802,7 @@ const D: Draft[] = [
     stem: "Which conclusion is most defensible?",
     options: [
       "The true effect is probably about 0.70, so the past research underestimated it",
-      "Because power was low, a significant result is likely to have a greatly exaggerated effect size, and its sign may even be wrong; replication with a larger sample is needed",
+      "The observed effect is probably exaggerated, and a larger replication is needed",
       "Low power only affects Type II errors, so the significant result is fully trustworthy",
       "The p-value proves the null hypothesis is false with 97% probability",
     ],

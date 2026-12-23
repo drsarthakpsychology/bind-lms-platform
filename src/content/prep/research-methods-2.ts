@@ -216,8 +216,8 @@ const D: Draft[] = [
       "In a 10-year panel study, preference for violent television at age 8 correlated r = .31 with peer-rated aggression at age 18. Aggression at age 8 correlated r = .01 with preference for violent television at age 18. The two variables also correlated with each other at each age.",
     stem: "The logic used to suggest that early television violence leads to later aggression, rather than the reverse, is that of:",
     options: [
-      "A cross-lagged panel correlation, comparing the two lagged correlations",
-      "A partial correlation controlling for intelligence",
+      "A cross-lagged panel correlation",
+      "A partial correlation controlling for a third variable",
       "A regression-discontinuity analysis",
       "A Solomon four-group comparison",
     ],
@@ -416,7 +416,7 @@ const D: Draft[] = [
     options: [
       "History; adding a wait-list control",
       "Regression to the mean; selecting less extreme patients",
-      "Differential attrition; an intention-to-treat analysis with appropriate handling of missing data",
+      "Differential attrition; an intention-to-treat analysis",
       "Diffusion of treatment; separating the groups physically",
     ],
     answer: 2,
@@ -830,8 +830,8 @@ const D: Draft[] = [
     options: [
       "Restriction of range and low power",
       "History and maturation",
-      "Mono-operation bias, and hypothesis guessing (expectancy) affecting performance",
-      "Regression to the mean and attrition",
+      "Mono-operation bias and hypothesis guessing",
+      "Regression to the mean and selective attrition",
     ],
     answer: 2,
     explanation:

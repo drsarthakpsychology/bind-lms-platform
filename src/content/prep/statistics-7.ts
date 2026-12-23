@@ -226,10 +226,10 @@ const D: Draft[] = [
       "Crosstab: preferred coping style (problem-focused, emotion-focused, avoidant) by year of study (1st, 3rd), N = 180.\nPearson Chi-Square: value = 9.21, df = 2, Asymp. Sig. (2-sided) = .010\n0 cells (0.0%) have expected count less than 5. The minimum expected count is 18.4.\nCramér's V = .23",
     stem: "Which interpretation is correct?",
     options: [
-      "Coping style differs significantly by year of study; the expected-count requirement is met, and the association is small to moderate",
+      "Coping style differs by year, a small to moderate association",
       "Coping style is unrelated to year of study",
       "The test is invalid because expected counts are too small",
-      "Year of study causes students to change coping style",
+      "Year of study causes students to change their coping style",
     ],
     answer: 0,
     explanation:
@@ -672,7 +672,7 @@ const D: Draft[] = [
       "Three chi-square tests",
       "A Kruskal-Wallis test, followed by Mann-Whitney tests",
       "A one-way between-subjects ANOVA",
-      "A Friedman test, followed if significant by Wilcoxon signed-rank tests between pairs of time points with a Bonferroni correction",
+      "A Friedman test, followed by corrected Wilcoxon tests",
     ],
     answer: 3,
     explanation:

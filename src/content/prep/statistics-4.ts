@@ -263,16 +263,16 @@ const D: Draft[] = [
     lists: {
       left: ["A. Cook's distance", "B. Leverage (hat values)", "C. Mahalanobis distance", "D. Standardised residual beyond ±3"],
       right: [
-        "I. A case with an unusual combination of predictor values, far from their centroid",
+        "I. How far a case's whole set of predictor values is from the centre, allowing for their correlations",
         "II. A case whose Y is poorly predicted, an outlier on the criterion",
         "III. The overall influence of a case on the fitted model, combining leverage and residual size",
-        "IV. How far a case's predictor values are from the predictor means, measured by its potential to pull the line",
+        "IV. How strongly a case's own Y value can pull its own predicted value",
       ],
     },
     options: ["A-III, B-IV, C-I, D-II", "A-IV, B-III, C-I, D-II", "A-III, B-I, C-IV, D-II", "A-III, B-IV, C-II, D-I"],
     answer: 0,
     explanation:
-      "Cook's distance measures how much all fitted values change when a case is deleted (III); values above 1 are worrying. Leverage measures a case's potential to pull the line, given how far out its predictor values are (IV). Mahalanobis distance flags multivariate outliers in predictor space (I), and it is closely related to leverage. Large standardised residuals flag poorly predicted Y values (II).",
+      "Cook's distance measures how much all fitted values change when a case is deleted (III); values above 1 are worrying. A hat value is the weight of a case's own Y in its own predicted value, so it shows how strongly that case can pull the line towards itself (IV). Mahalanobis distance measures how far a set of predictor values is from the centre, taking account of the correlations among predictors (I). The two are closely related, but only leverage is defined by the pull on the predicted value. Large standardised residuals flag poorly predicted Y values (II).",
     module: "exam-prep",
     ref: "Field 2018 ch.9; Cook 1977",
   },
@@ -437,7 +437,7 @@ const D: Draft[] = [
       "The constant shows that rumination explains 8.2% of the variance",
       "Social support is the strongest predictor, because its B is the most negative",
       "Age is significant, because its t is positive",
-      "Rumination has the strongest unique association with depression; higher support predicts lower depression; age is not a significant predictor",
+      "Rumination has the strongest unique association with depression",
     ],
     answer: 3,
     explanation:
@@ -642,9 +642,9 @@ const D: Draft[] = [
       "Hierarchical regression predicting job performance (N = 250).\nStep 1: cognitive ability. R² = .16, F change(1, 248) = 47.2, p < .001.\nStep 2: adds conscientiousness. R² = .21, ΔR² = .05, F change(1, 247) = 15.6, p < .001.\nStep 3: adds emotional intelligence (EI). R² = .215, ΔR² = .005, F change(1, 246) = 1.57, p = .21.",
     stem: "Which conclusion is best supported?",
     options: [
-      "Conscientiousness has incremental validity over cognitive ability, but EI adds no significant prediction beyond the first two",
+      "Conscientiousness adds prediction beyond ability, but EI does not",
       "EI is the best predictor, because it was entered last",
-      "Cognitive ability is not significant once the other predictors are entered",
+      "Cognitive ability is no longer significant once the others are entered",
       "The total model explains 50% of the variance",
     ],
     answer: 0,

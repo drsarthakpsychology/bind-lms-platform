@@ -372,8 +372,8 @@ const D: Draft[] = [
       "Monthly salaries (in thousands of rupees) of nine staff at a small NGO: 18, 20, 21, 22, 22, 24, 25, 26, 250. The last figure is the founder's salary.",
     stem: "Which statement best describes the effect of the founder's salary?",
     options: [
-      "It raises the median far more than the mean",
-      "It raises the mean to about 47.6 thousand, far above most salaries, while the median stays at 22 thousand; the median better represents a typical salary",
+      "It raises the median of the salaries far more than the mean",
+      "It pulls the mean far above the median of 22 thousand",
       "It has no effect on the mean, because outliers are ignored",
       "It makes the mode the best measure of variability",
     ],
