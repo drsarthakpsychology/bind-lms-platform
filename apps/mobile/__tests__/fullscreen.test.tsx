@@ -39,6 +39,13 @@ describe("full screen state", () => {
     expect(run(tilt(false), btn, win(false), win(true))).toMatchObject({ full: true, lock: "landscape", wide: true });
   });
 
+  it("a tablet or an open foldable is wider than tall anyway: no full screen until the button is pressed", () => {
+    const wide: FullEvent = { type: "window", landscape: true, big: true };
+    expect(run(wide).full).toBe(false);
+    expect(run(wide, btn).full).toBe(true);
+    expect(run(wide, btn, btn).full).toBe(false);
+  });
+
   it("button in, then the button out with the phone still on its side: stays upright, no bounce back in", () => {
     let s = run(tilt(false), btn, win(true), tilt(true), btn);
     expect(s).toMatchObject({ full: false, lock: "portrait" });
