@@ -67,6 +67,9 @@ describe("study Q&As as long answers", () => {
 });
 
 describe("key points and marks", () => {
+  it("an answer in plain paragraphs gives one point from each", () => {
+    expect(studyKeyPoints([{ t: "p", text: "Go to the person first. Then call for help." }, { t: "p", text: "Keep calm. Speak slowly." }])).toEqual(["Go to the person first.", "Keep calm."]);
+  });
   it("takes the short answer, each list point and what a table compares", () => {
     const pts = studyKeyPoints([
       { t: "h3", text: "Short answer" },
