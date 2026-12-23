@@ -61,7 +61,7 @@ export function BackOrHome({ className }: { className?: string }) {
   if (!canBack) {
     return (
       <Link href="/dashboard" className={className}>
-        Back to Home
+        Back to Today
       </Link>
     );
   }

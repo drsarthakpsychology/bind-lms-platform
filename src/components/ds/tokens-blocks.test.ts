@@ -58,8 +58,8 @@ describe.each(["light", "dark"] as const)("Blocks colours, %s", (t) => {
 
 it("nothing of the look applies without the switch", () => {
   const i = css.indexOf("BLOCKS (the look_blocks switch");
-  // Rules after the header start from the switch, or style parts only Blocks draws (.ds-tile, .ds-big, .ds-blocks, .ds-pop).
+  // Rules after the header start from the switch, or style parts only Blocks draws (.ds-tile, .ds-big, .ds-blocks, .ds-day, .ds-pop).
   const rules = css.slice(i).replace(/\/\*[\s\S]*?\*\//g, "").match(/^\s*[^{}@\s][^{}]*(?=\{)/gm) ?? [];
-  const stray = rules.map((r) => r.trim()).filter((r) => !/data-look="blocks"/.test(r) && !/ds-tile|ds-big|ds-pop|ds-blocks/.test(r) && !/^(from|to|\d+%)/.test(r));
+  const stray = rules.map((r) => r.trim()).filter((r) => !/data-look="blocks"/.test(r) && !/ds-tile|ds-big|ds-pop|ds-blocks|ds-day/.test(r) && !/^(from|to|\d+%)/.test(r));
   expect(stray).toEqual([]);
 });

@@ -27,6 +27,7 @@ export function ClinicView({ clinic, today, days, error }: { clinic: HomeBlocksP
       {c ? (
         <>
           {c.note ? <p className="rounded-[var(--ds-radius)] bg-[var(--tile-wash)] px-4 py-3 type-small [overflow-wrap:anywhere]">{c.note}</p> : null}
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:gap-10">
           {c.opd || c.nextClass || scanNow || c.form ? (
             <TileGrid label="Next" className="lg:grid-cols-2!">
               {c.scan && scanNow ? <Tile tone="lime" size={2} art="scan" href="/attendance/scan" icon={<ScanLine />} label={c.scan.out ? "Scan out" : "Scan in"} title={c.scan.title} meta="Scan the code at the class" /> : null}
@@ -35,8 +36,9 @@ export function ClinicView({ clinic, today, days, error }: { clinic: HomeBlocksP
               {c.nextClass ? <DateTileBlock tone="wash" art="class" href="/schedule" icon={<CalendarDays />} label="Next class" size={size} t={{ kind: "day", ...c.nextClass, line: c.nextClass.title }} /> : null}
             </TileGrid>
           ) : null}
-          {today && live ? <TodayBlock today={{ ...today, note: null, opd: null, nextOpd: null, prefDue: null, logsDue: 0 }} /> : null}
           {today ? <TwoWeeks days={days} today={today.date} /> : null}
+          </div>
+          {today && live ? <TodayBlock today={{ ...today, note: null, opd: null, nextOpd: null, prefDue: null, logsDue: 0 }} /> : null}
         </>
       ) : clinic === "failed" ? (
         <ClinicNotReady error={error ?? ""} />

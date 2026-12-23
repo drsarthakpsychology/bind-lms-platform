@@ -73,7 +73,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
   const classOnTop = Boolean(nextClass) && (!down || hero === "class");
   const dateSize = !down && both ? 1 : 2;
   const opdTileNode = c?.opd ? <DateTileBlock key="opd" tone="blue" art="opd" href="/opd" icon={<Stethoscope />} label="Next OPD" size={opdOnTop ? dateSize : 1} t={c.opd} /> : null;
-  const classTileNode = nextClass ? <DateTileBlock key="class" tone={hero === "class" ? "blue" : "wash"} art="class" href="/schedule" icon={<CalendarDays />} label="Next class" size={classOnTop ? dateSize : 1} t={{ kind: "day", ...nextClass, line: line(nextClass.title, nextClass.line) ?? null }} /> : null;
+  const classTileNode = nextClass ? <DateTileBlock key="class" tone={hero === "class" ? "blue" : "wash"} art="class" href="/schedule" icon={<CalendarDays />} label="Next class" size={classOnTop ? dateSize : 1} t={{ kind: "day", ...nextClass, line: nextClass.title }} /> : null;
   const topCells = (opdOnTop ? dateSize : 0) + (classOnTop ? dateSize : 0) + (scanNow ? 2 : 0) + 2;
 
   // Half-width tiles on a phone. An odd one out would leave a hole, so the last one takes the full row.
@@ -133,7 +133,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
         {c?.form ? <Tile tone="wash" href="/opd?view=availability" icon={<ClipboardCheck />} label="OPD form" title={c.form.title} meta={c.form.meta} /> : null}
         {c?.scan && !scanNow ? <Tile href="/attendance/scan" icon={<ScanLine />} label="Scan" title={c.scan.title} meta="Opens 30 minutes before" /> : null}
         {c?.team ? <Tile href={MY_TEAM_HREF} icon={<Users />} label="My team" title={c.team.title} meta={c.team.meta} /> : null}
-        {c ? <Tile size={last} href={CANT_COME_HREF} icon={<CalendarX2 />} title="I can't come" meta={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : undefined} /> : null}
+        {c ? <Tile size={last} art={last === 2 ? "away" : undefined} href={CANT_COME_HREF} icon={<CalendarX2 />} title="I can't come" meta={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : undefined} /> : null}
         {clinic === "failed" ? <Tile size={ended || lecturesOnly ? 1 : last} href="/clinic" icon={<CalendarDays />} label="Clinic" title="Did not load" meta="Tap to try again" /> : null}
 
         {ended || lecturesOnly ? <Tile size={last} href="/achievements" icon={<Award />} label="Certificates" title="See what you earned" /> : null}
@@ -170,7 +170,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
 export function DateTileBlock({ t, size, label, ...tile }: { t: Exclude<OpdTile, null>; size: 1 | 2; label: string; tone: "blue" | "wash"; art: "opd" | "class"; href: string; icon: React.ReactNode }) {
   // Half a phone has room for the words only: no picture there.
   const { art, ...rest } = tile;
-  const base = { ...rest, size, art: size === 2 ? art : undefined };
+  const base = { ...rest, size, art: size === 2 ? art : undefined, className: "ds-tile-start" };
   if (t.kind === "words") return <Tile {...base} label="OPD" title={t.title} meta={t.meta} />;
   return (
     <Tile
@@ -190,7 +190,7 @@ export function DateTileBlock({ t, size, label, ...tile }: { t: Exclude<OpdTile,
 
 /** One update, in at most three lines: the team lead's newest, or the newest change to my OPD days. */
 export function UpdateTile({ href, text, label = "Updates" }: { href: string; text: string; label?: string }) {
-  return <Tile tone="wash" size={2} href={href} icon={<Megaphone />} label={label} title={<span className="line-clamp-3 text-base leading-snug">{text}</span>} />;
+  return <Tile tone="wash" size={2} href={href} icon={<Megaphone />} className="ds-tile-start" label={label} title={<span className="line-clamp-3 text-base leading-snug">{text}</span>} />;
 }
 
 /** Today while its data comes: the title is known, and the tiles keep their places, so nothing jumps. */

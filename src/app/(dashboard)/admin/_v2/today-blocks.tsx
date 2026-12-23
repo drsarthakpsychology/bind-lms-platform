@@ -82,7 +82,7 @@ export function AdminTodayBlocks({
       </header>
 
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] xl:items-start xl:gap-12">
-        <Section id="sessions" title="Sessions today" action={<Link href="/admin/clinic" className="inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 hover:underline">All sessions</Link>}>
+        <Section id="sessions" title="Sessions today" action={<Link href="/admin/clinic" className="-my-2 inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 hover:underline">All sessions</Link>}>
           {today.sessions.length ? (
             <TileGrid label="Sessions today" className="lg:grid-cols-2!">
               {sessions.map((s, i) => (
@@ -141,10 +141,10 @@ function WaitingCount({ n }: { n: number }) {
 /** One number for each job. A tile opens the page that holds exactly this many. */
 function WaitingTiles({ rows }: { rows: TodayWaiting[] }) {
   return (
-    <TileGrid label="Waiting for you" className="ds-tiles-low lg:grid-cols-3! xl:grid-cols-2!">
-      {rows.map((r) => {
+    <TileGrid label="Waiting for you" className="ds-tiles-low lg:grid-cols-2!">
+      {rows.map((r, i) => {
         const Icon = ICON[r.icon] ?? ClipboardCheck;
-        return <Tile key={r.key} href={r.href} icon={<Icon />} label={r.label} big={r.count === null ? undefined : r.count} meta={r.count === null ? "Could not count. Tap to open" : undefined} />;
+        return <Tile key={r.key} size={i === 0 && rows.length % 2 ? 2 : 1} href={r.href} icon={<Icon />} label={r.label} big={r.count === null ? undefined : r.count} meta={r.count === null ? "Could not count. Tap to open" : undefined} />;
       })}
     </TileGrid>
   );

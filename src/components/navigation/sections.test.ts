@@ -85,7 +85,7 @@ describe("where Back goes", () => {
   it("from wins: module, note, Home, quiz path, another tool", () => {
     expect(backTarget("/prep/smart/play", "/study/mood")).toEqual({ href: "/study/mood", label: "Back to the module" });
     expect(backTarget("/practice/scenarios", "/study/notes/dsm-psychosis")).toEqual({ href: "/study/notes/dsm-psychosis", label: "Back to the note" });
-    expect(backTarget("/practice/daily", "/dashboard")).toEqual({ href: "/dashboard", label: "Back to Home" });
+    expect(backTarget("/practice/daily", "/dashboard")).toEqual({ href: "/dashboard", label: "Back to Today" });
     expect(backTarget("/prep/smart/play", "/prep/smart/quizzes")).toEqual({ href: "/prep/smart/quizzes", label: "Back to the quiz path" });
     expect(backTarget("/prep/smart/play", "/practice/weak-spots")).toEqual({ href: "/practice/weak-spots", label: "Back to the practice tool" });
   });

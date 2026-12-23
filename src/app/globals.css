@@ -2080,6 +2080,9 @@ html[data-cvd="on"] .bg-destructive {
 /* Tiles that hold one number: lower. */
 .ds-tiles-low { grid-auto-rows: minmax(6.25rem, auto); }
 .ds-tiles-low .ds-tile { gap: 0.5rem; }
+.ds-tiles-low .ds-tile-cell[data-size] .ds-big { font-size: 2.25rem; }
+/* Tiles read side by side: their words start on the same line. */
+.ds-tile.ds-tile-start { justify-content: flex-start; }
 .ds-tiles-low .ds-tile-top { font-weight: 650; }
 .ds-tile-cell { min-width: 0; }
 .ds-tile-cell[data-size="2"] { grid-column: span 2; }
@@ -2137,7 +2140,7 @@ a.ds-tile:active { scale: 0.985; }
 .ds-tile-cell[data-tone="blue"] .ds-blocks > span { background: color-mix(in srgb, #ffffff 28%, var(--tile-bg)); }
 .ds-tile-cell[data-tone="blue"] .ds-blocks > [data-on] { background: #ffffff; }
 /* The big number: a date, a count. */
-.ds-big { font-size: clamp(2.25rem, 11vw, 2.75rem); line-height: 1; font-weight: 850; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ds-big { font-size: clamp(2rem, 10vw, 2.75rem); line-height: 1; font-weight: 850; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ds-tile-cell[data-size="2"] .ds-big { font-size: clamp(2.75rem, 15vw, 4rem); }
 /* "Tomorrow" is a word, not a number: it fits half a phone. */
 .ds-tile-cell[data-size="1"] .ds-big[data-long] { font-size: clamp(1.5rem, 7vw, 1.875rem); line-height: 1.15; }
@@ -2156,7 +2159,7 @@ a.ds-tile:active { scale: 0.985; }
 .ds-day { position: relative; display: grid; min-height: 3rem; place-items: center; border-radius: 10px; background: var(--tile-plain, var(--ds-tint)); font-weight: 650; font-variant-numeric: tabular-nums; color: var(--muted-foreground); transition: scale 90ms var(--ds-ease), filter var(--ds-state) var(--ds-ease); }
 .ds-day[data-kind="opd"] { background: var(--tile-blue, var(--brand)); color: #ffffff; font-weight: 800; }
 .ds-day[data-kind="class"] { background: var(--ds-class, var(--ds-tint)); color: var(--foreground); font-weight: 750; }
-.ds-day.is-past { opacity: 0.55; }
+.ds-day.is-past { opacity: 0.6; }
 .ds-day[data-today] { box-shadow: inset 0 0 0 2px var(--foreground); color: var(--foreground); }
 .ds-day[data-today][data-kind="opd"] { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--foreground); color: #ffffff; }
 .ds-day-dot { position: absolute; bottom: 0.375rem; width: 0.375rem; height: 0.375rem; border-radius: 999px; background: #ffffff; }

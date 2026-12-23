@@ -15,7 +15,7 @@ export function AdminTodayBlocksSkeleton() {
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <p className="type-h3">Waiting for you</p>
-          <TileBones sizes={[1, 1, 1, 1, 1, 1]} className="ds-tiles-low lg:grid-cols-3! xl:grid-cols-2!" />
+          <TileBones sizes={[1, 1, 1, 1, 1, 1]} className="ds-tiles-low lg:grid-cols-2!" />
         </div>
       </div>
     </div>

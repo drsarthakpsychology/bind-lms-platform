@@ -88,7 +88,7 @@ export function activeNavHref(items: NavMatchItem[], pathname: string, from?: st
 
 /** Plain names for Back, by destination. */
 function backLabel(href: string): string {
-  if (href === "/dashboard") return "Back to Home";
+  if (href === "/dashboard") return "Back to Today";
   if (href === "/learn") return "Back to Learn";
   if (href === "/practise") return "Back to Practise";
   if (href === "/me") return "Back to Me";

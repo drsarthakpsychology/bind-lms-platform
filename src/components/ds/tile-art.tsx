@@ -124,10 +124,9 @@ const ART: Record<ArtKind, React.ReactNode> = {
   // One new patient, with the day behind.
   daily: (
     <>
-      <circle cx="78" cy="42" r="34" fill={A2} />
+      <circle cx="80" cy="40" r="34" fill={A2} />
       <circle cx="50" cy="52" r="22" fill={A1} />
       <path d="M10 112a40 34 0 0 1 80 0z" fill={A1} />
-      <path d="M41 52h.1M59 52h.1" {...line(A3, 7)} />
     </>
   ),
   cases: (
@@ -157,7 +156,7 @@ const ART: Record<ArtKind, React.ReactNode> = {
     <>
       <path d="M48 14c5 30 14 39 44 46-30 7-39 16-44 46-5-30-14-39-44-46 30-7 39-16 44-46z" fill={A1} />
       <path d="M94 8c2 13 6 17 19 20-13 3-17 7-19 20-2-13-6-17-19-20 13-3 17-7 19-20z" fill={A2} />
-      <circle cx="96" cy="94" r="12" fill={A4} />
+      <path d="M98 74c1.500 9 5 12 14 14-9 2-12.500 5-14 14-1.500-9-5-12-14-14 9-2 12.500-5 14-14z" fill={A4} />
     </>
   ),
   mock: (
