@@ -35,13 +35,13 @@ const box =
   "block min-h-44 max-h-[70vh] w-full min-w-0 resize-none rounded-md border-2 border-foreground bg-card px-3 py-2.5 text-base leading-relaxed text-foreground outline-none [field-sizing:content] placeholder:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/60";
 
 /**
- * One long answer, in the order it is learnt: write your own, then see the
- * plan, tick the key points your answer had, read the full answer, and see
- * where marks are lost. The plan never shows before you try. Writing is never required: Show answer always works. What is typed
+ * One long answer: the question, a box to write your own answer in, then the
+ * model answer beside what you wrote, where marks are lost and the key points
+ * to tick. Writing is never required: Show answer always works. What is typed
  * stays on this device (long-store) and is there on the next visit. No timer,
  * no lock.
  */
-export function LongPractice({ id, viewerId, plan, keyPoints, pitfalls, answer, study, prev, next, done }: LongPracticeProps) {
+export function LongPractice({ id, viewerId, keyPoints, pitfalls, answer, study, prev, next, done }: LongPracticeProps) {
   const [shown, setShown] = React.useState(false);
   const onward = next ? { href: next, label: "Next" } : (done ?? null);
   const ticksRaw = useStored(ticksKey(viewerId, id));
@@ -132,20 +132,23 @@ export function LongPractice({ id, viewerId, plan, keyPoints, pitfalls, answer, 
         </button>
       ) : (
         <div className="min-w-0 space-y-5">
-          {/* Focus lands here, on the first thing the student compares with. */}
-          <h2 ref={answerRef} tabIndex={-1} className="sr-only">
-            Compare your answer
-          </h2>
-          {plan.length ? (
-            <section aria-labelledby="the-plan" className="min-w-0 space-y-2">
-              <h2 id="the-plan" className="text-h3">
-                The plan
+          <section aria-labelledby="model-answer" className={cn(card, "min-w-0 space-y-3 p-4 sm:p-5")}>
+            <h2 id="model-answer" ref={answerRef} tabIndex={-1} className="text-h3 outline-none">
+              Answer
+            </h2>
+            {answer}
+          </section>
+
+          {pitfalls?.length ? (
+            <section aria-labelledby="pitfalls" className="space-y-2 rounded-md border-2 border-status-alert-fg bg-status-alert-bg p-4 text-status-alert-fg">
+              <h2 id="pitfalls" className="font-bold">
+                Common mistakes
               </h2>
-              <ol className="list-decimal space-y-1 pl-6 [overflow-wrap:anywhere]">
-                {plan.map((p, i) => (
+              <ul className="list-disc space-y-1 pl-5 [overflow-wrap:anywhere]">
+                {pitfalls.map((p, i) => (
                   <li key={i}>{p}</li>
                 ))}
-              </ol>
+              </ul>
             </section>
           ) : null}
 
@@ -169,26 +172,6 @@ export function LongPractice({ id, viewerId, plan, keyPoints, pitfalls, answer, 
                 <Check className="size-4 shrink-0" aria-hidden /> {mark.text}
               </p>
             </fieldset>
-          ) : null}
-
-          <section aria-labelledby="model-answer" className={cn(card, "min-w-0 space-y-3 p-4 sm:p-5")}>
-            <h2 id="model-answer" className="text-h3">
-              The full answer
-            </h2>
-            {answer}
-          </section>
-
-          {pitfalls?.length ? (
-            <section aria-labelledby="pitfalls" className="space-y-2 rounded-md border-2 border-status-alert-fg bg-status-alert-bg p-4 text-status-alert-fg">
-              <h2 id="pitfalls" className="font-bold">
-                Common mistakes
-              </h2>
-              <ul className="list-disc space-y-1 pl-5 [overflow-wrap:anywhere]">
-                {pitfalls.map((p, i) => (
-                  <li key={i}>{p}</li>
-                ))}
-              </ul>
-            </section>
           ) : null}
         </div>
       )}

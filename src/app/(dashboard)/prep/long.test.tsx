@@ -20,8 +20,6 @@ describe("model answer format", () => {
   it("renders headings, bullets and table rows, with a diagram after its heading", async () => {
     const { container } = render(<LongAnswerBody blocks={parseLongAnswer(ANSWER)} visuals={[{ kind: "flow", data: {}, caption: "The HPA axis" }, { kind: "flow", data: { boom: true }, caption: "Broken one" }]} />);
     expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Introduction", "The HPA axis", "Conclusion"]);
-    // The first heading is open; the rest open on a tap.
-    expect(Array.from(container.querySelectorAll("details")).map((d) => d.open)).toEqual([true, false, false]);
     expect(screen.getByText("common").tagName).toBe("STRONG");
     expect(screen.getByText("Cortisol rises").closest("ul")).not.toBeNull();
     expect(screen.getAllByText("2 weeks").length).toBeGreaterThan(0);
@@ -49,15 +47,13 @@ describe("LongPractice", () => {
     next: "/prep/psychopathology/long/m-depression/next",
   };
 
-  it("hides the plan and the answer until asked, then shows them in learning order", () => {
+  it("hides the answer until asked, then shows the answer, pitfalls and the self-mark, with no plan box", () => {
     render(<LongPractice {...props} />);
     expect(screen.queryByText("The full model answer.")).toBeNull();
-    expect(screen.queryByText("Give features")).toBeNull();
+    expect(screen.queryByLabelText(/Plan your answer/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Show answer/ }));
     expect(screen.getByText("The full model answer.")).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "The plan" })).toHaveTextContent("Give features");
-    const order = ["The plan", "Did you cover these?", "The full answer", "Common mistakes"].map((t) => screen.getByText(t));
-    order.slice(1).forEach((n, i) => expect(order[i].compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy());
+    expect(screen.queryByRole("region", { name: "The plan" })).toBeNull();
     expect(screen.getByText("Writing a list with no explanation")).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("You covered 0 of 3");
     fireEvent.click(screen.getByRole("checkbox", { name: "Defines depression" }));

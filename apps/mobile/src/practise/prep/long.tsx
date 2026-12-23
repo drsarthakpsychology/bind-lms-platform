@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { pushOnce } from "@/api/prefetch";
-import { Check, ChevronDown } from "lucide-react-native";
+import { Check } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
@@ -41,7 +41,7 @@ export function LongScreen() {
   const go = (qs: string) => pushOnce(`/prep/long?${qs}`);
   const title = d?.level === "subject" ? longTitle((d.data as unknown as LongSubject).title) : d?.level === "topic" ? (d.data as unknown as LongTopic).title : "Long answers";
   return (
-    <Screen testID="prep-long" title={title} lead={d?.level === "home" || !d ? "Write your answer first, on paper or in your head. Then compare." : undefined}>
+    <Screen testID="prep-long" title={title} lead={d?.level === "home" || !d ? "Write your answer first, on paper or in your head. Then see the model answer." : undefined}>
       {(q.isError && q.data === undefined) ? (
         <QuietEmpty testID="load-error" title="That didn't load" body={loadLine(q.error)} action={{ label: "Try again", onPress: () => void q.refetch() }} />
       ) : !d ? (
@@ -90,47 +90,6 @@ export function LongText({ text }: { text: string }) {
   );
 }
 
-/** The full answer by heading: the first is open, the rest open on a tap, so its shape is seen before its detail. */
-export function AnswerParts({ blocks, id }: { blocks: Block[]; id: string }) {
-  const c = useTheme();
-  const [open, setOpen] = React.useState<ReadonlySet<number>>(new Set([1]));
-  const ctx = { moduleId: "prep", sectionId: id };
-  // Part 0 holds the lines before any heading.
-  const parts: { heading: string; blocks: Block[] }[] = [{ heading: "", blocks: [] }];
-  for (const b of blocks) {
-    if (b.t === "h3") parts.push({ heading: b.text, blocks: [] });
-    else parts[parts.length - 1]!.blocks.push(b);
-  }
-  const flip = (k: number) => {
-    haptic.select();
-    setOpen((s) => {
-      const n = new Set(s);
-      if (!n.delete(k)) n.add(k);
-      return n;
-    });
-  };
-  return (
-    <View>
-      {parts[0]!.blocks.length ? <Blocks blocks={parts[0]!.blocks} ctx={ctx} /> : null}
-      {parts.map((p, k) =>
-        k === 0 ? null : (
-          <View key={k} style={{ borderTopWidth: 1, borderColor: c.hairline }}>
-            <Pressable testID={`long-part-${k}`} accessibilityRole="button" accessibilityState={{ expanded: open.has(k) }} onPress={() => flip(k)} style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: space[3], minHeight: layout.row, paddingVertical: space[2], opacity: pressed ? 0.7 : 1 })}>
-              <Rich text={p.heading} v="h3" style={{ flex: 1 }} />
-              <ChevronDown size={20} color={c.muted} style={{ transform: [{ rotate: open.has(k) ? "180deg" : "0deg" }] }} />
-            </Pressable>
-            {open.has(k) ? (
-              <View style={{ paddingBottom: space[4] }}>
-                <Blocks blocks={p.blocks} ctx={ctx} />
-              </View>
-            ) : null}
-          </View>
-        ),
-      )}
-    </View>
-  );
-}
-
 function LongQuestion({ q, subject, topic }: { q: LongQ; subject: string; topic: string }) {
   const c = useTheme();
   const reduce = useReducedMotion();
@@ -146,20 +105,23 @@ function LongQuestion({ q, subject, topic }: { q: LongQ; subject: string; topic:
   return (
     <GameFrame testID="long-question" title={`${item.marks} marks`} thumb={thumb} peek={open ? { label: "The question", content: <T v="h3">{item.question}</T> } : null}>
       <T v="h2">{item.question}</T>
+      {item.plan.length ? (
+        <Section title="How to plan it" quiet>
+          {item.plan.map((s, k) => (
+            <View key={k} style={{ flexDirection: "row", gap: space[3] }}>
+              <T v="score" style={{ width: 20 }} num>
+                {k + 1}
+              </T>
+              <T style={{ flex: 1 }}>{s}</T>
+            </View>
+          ))}
+        </Section>
+      ) : null}
       {open ? (
         <Animated.View entering={reduce ? undefined : presets.rise()} style={{ gap: space[6] }} testID="long-answer">
-          {item.plan.length ? (
-            <Section title="The plan" quiet>
-              {item.plan.map((s, k) => (
-                <View key={k} style={{ flexDirection: "row", gap: space[3] }}>
-                  <T v="score" style={{ width: 20 }} num>
-                    {k + 1}
-                  </T>
-                  <T style={{ flex: 1 }}>{s}</T>
-                </View>
-              ))}
-            </Section>
-          ) : null}
+          <Section title="Model answer">
+            <Blocks blocks={item.blocks} ctx={{ moduleId: "prep", sectionId: item.id, view: "student" }} />
+          </Section>
           <Section title="What the examiner looks for">
             <T v="small" tone="muted">
               Tick what your answer had.
@@ -178,9 +140,6 @@ function LongQuestion({ q, subject, topic }: { q: LongQ; subject: string; topic:
                 {`${ticked.length} of ${item.keyPoints.length} covered`}
               </T>
             </Bump>
-          </Section>
-          <Section title="The full answer">
-            <AnswerParts blocks={item.blocks} id={item.id} />
           </Section>
           {item.pitfalls?.length ? (
             <Section title="Where marks are lost">
