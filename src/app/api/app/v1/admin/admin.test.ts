@@ -48,6 +48,7 @@ vi.mock("@/lib/rate-limit", async () => (await import("@/lib/app-api/test-guard"
 vi.mock("@/lib/rate-limit-fast", async () => (await import("@/lib/app-api/test-guard")).fastRateMock());
 vi.mock("@/lib/people/roster-data", () => ({ loadRoster: h.roster }));
 vi.mock("@/lib/people/hidden-ids", () => ({ loadHiddenIds: h.hidden }));
+vi.mock("@/lib/people/sight", () => ({ adminSight: async () => ({ batches: [], hiddenCohorts: new Set(), hiddenPeople: await h.hidden(), noSendPeople: await h.hidden(), hiddenEmails: new Set() }) }));
 vi.mock("@/lib/analytics/live", () => ({ loadLive: h.live }));
 vi.mock("@/lib/analytics/activity", () => ({ loadStudentDetail: h.detail, loadActivity: h.activity }));
 vi.mock("@/lib/admin/overview", () => ({ loadAdminOverview: h.overview }));
