@@ -17,6 +17,7 @@ import { adminTeamCalls, clock12, dayKeyLabel, moveLine, removeLine, syncLine, t
 import { ClinicLoaded, ClinicSectionsSkeleton } from "./kit";
 import { NotDoingOpd } from "./not-doing-opd";
 import { checkTimes } from "./timetable";
+import { PersonPhoto } from "@/person/photos";
 
 /**
  * OPD teams for the admin: pick leads and make teams per time of day, move a
@@ -233,6 +234,7 @@ function TeamCard({ t, onMember, onRename, onDelete, canWrite }: { t: W.ClinicTe
       </T>
       {t.members.map((m) => (
         <View key={m.userId} style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 44 }}>
+          <PersonPhoto id={m.userId} name={m.name ?? "Student"} size={32} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <T v={m.lead ? "bodyStrong" : "body"}>
               {m.name ?? "Student"}

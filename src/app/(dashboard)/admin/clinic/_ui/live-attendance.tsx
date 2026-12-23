@@ -13,6 +13,7 @@ import type { ClinicAttendanceRow, ClinicLiveAttendance, ClinicManualMarkBody } 
 import { cn } from "@/lib/utils";
 import { Empty, Notice, Status, btn, control, table } from "../../_v2/kit";
 import { BulkBar, SessionTools, TrackingBar, clinicMoment, sessionPhase, useNowMinute, usePress, type ToolsApi } from "./attendance-tools";
+import { PersonPhoto } from "@/components/person/person-photo";
 
 /**
  * One session's attendance as it happens. The tracking bar, then one pinned
@@ -293,7 +294,7 @@ export function LiveAttendance({
                         </td>
                       ) : null}
                       <td className={table.td}>
-                        <span className="font-semibold [overflow-wrap:anywhere]">{r.name ?? "Student"}</span>
+                        <span className="font-semibold [overflow-wrap:anywhere]"><PersonPhoto id={r.userId} name={r.name} onlyPhoto className="mr-2 size-8 align-middle" />{r.name ?? "Student"}</span>
                         {r.roll ? <span className="ml-2 text-muted-foreground">{r.roll}</span> : null}
                         {r.note ? <span className="block text-muted-foreground [overflow-wrap:anywhere]">{r.note}</span> : null}
                       </td>
@@ -332,7 +333,7 @@ export function LiveAttendance({
                   <div className="flex min-w-0 items-start justify-between gap-3">
                     {pickable ? <Pick big label={`Pick ${r.name ?? "student"}`} checked={picked.has(r.userId)} onChange={() => togglePick(r.userId)} /> : null}
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="type-body font-semibold [overflow-wrap:anywhere]">{r.name ?? "Student"}</span>
+                      <span className="type-body font-semibold [overflow-wrap:anywhere]"><PersonPhoto id={r.userId} name={r.name} onlyPhoto className="mr-2 size-8 align-middle" />{r.name ?? "Student"}</span>
                       <span className="type-small text-muted-foreground type-num">
                         {[r.roll, r.inAt ? `in ${instantClock(r.inAt)}` : null, r.outAt ? `out ${instantClock(r.outAt)}` : null].filter(Boolean).join(", ")}
                       </span>
