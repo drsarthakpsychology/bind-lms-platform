@@ -53,7 +53,7 @@ describe("AddPeoplePanel", () => {
     expect(await screen.findByText("New account")).toBeInTheDocument();
     expect(add).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Add 1 person" }));
-    await waitFor(() => expect(add).toHaveBeenCalledWith("c1", "a@b.co\nNobody Here", { sendEmail: true, scope: "full" }));
+    await waitFor(() => expect(add).toHaveBeenCalledWith("c1", "a@b.co\nNobody Here", { sendEmail: true, scope: "full", joinsOn: null }));
     expect(await screen.findByText(/no one on VIBHA has this name/)).toBeInTheDocument();
   });
 
@@ -63,7 +63,7 @@ describe("AddPeoplePanel", () => {
     await screen.findByRole("dialog", { name: /Add people/ });
     fireEvent.change(screen.getByLabelText("Names or emails"), { target: { value: "a@b.co" } });
     fireEvent.click(screen.getByRole("button", { name: "Add 1 person" }));
-    await waitFor(() => expect(add).toHaveBeenCalledWith("c1", "a@b.co", { sendEmail: true, scope: "full" }));
+    await waitFor(() => expect(add).toHaveBeenCalledWith("c1", "a@b.co", { sendEmail: true, scope: "full", joinsOn: null }));
     expect(preview).not.toHaveBeenCalled();
   });
 

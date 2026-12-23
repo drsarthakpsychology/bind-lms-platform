@@ -524,7 +524,7 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
   await step(db.from("credentials").update({ recipient_email: null, recipient_phone: null }).eq("user_id", targetId), "credentials", failed);
   // Not kept: the database never deletes a certificate, so it is withdrawn and its name goes. Its check page then finds nothing.
   if (opts.keepCertificates === false)
-    await step(db.from("credentials").update({ status: "revoked", revoked_at: at, revoke_reason: DELETED_MARK, revoked_by: actor.id, student_name: DELETED_NAME, recipient_name: null, is_public: false, cohort_id: null }).eq("user_id", targetId).eq("type", "certificate"), "certificates", failed);
+    await step(db.from("credentials").update({ status: "revoked", revoked_at: at, revoke_reason: DELETED_MARK, revoked_by: actor.id, student_name: DELETED_NAME, recipient_name: null, is_public: false, cohort_id: null, reason: null }).eq("user_id", targetId).eq("type", "certificate"), "certificates", failed);
   await step(db.from("credentials").delete().eq("user_id", targetId).neq("type", "certificate"), "credentials (badges)", failed);
 
   // Emails tied to this account, whatever address they went to.

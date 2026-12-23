@@ -11,15 +11,13 @@ import { istToday } from "@/lib/practice/streaks";
 import { requireSuperAdmin, requireAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
 import { audit } from "@/lib/auth/audit";
-import { awardEligibleBadges, loadEvalCtx } from "@/lib/achievements/server";
-import { evaluate } from "@/lib/achievements/engine";
+import { awardEligibleBadges } from "@/lib/achievements/server";
 import { generateCredentialPdf } from "@/lib/achievements/pdf";
 import { putCredentialAsset, credentialDownloadUrl, newCredentialId } from "@/lib/achievements/storage";
 import { notifyCredential } from "@/lib/achievements/notify";
 import { getObjectBufferR2 } from "@/lib/media/r2";
 import { displayName } from "@/lib/learn/leaderboard";
 import { REQUIREMENT_KINDS, type AchievementRequirement } from "@/lib/achievements/rules";
-import { certificateStatus } from "@/lib/achievements/certificate-server";
 import { allRows } from "@/lib/db/all-rows";
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);

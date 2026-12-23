@@ -8,7 +8,6 @@ import { session } from "@/auth";
 import { pathFromLink } from "@/nav/targets";
 import { MapScreen } from "@/screens/map/map";
 import { MapPracticeScreen, seededOrder } from "@/screens/map/practice";
-import { DoubtsScreen } from "@/screens/doubts/list";
 import { render } from "./utils";
 
 /** Press a button once it is enabled (state updates land a tick later in this test setup). */

@@ -14,7 +14,6 @@ import { ToolCaseScreen } from "@/practise/cases/tool";
 import { GameFrame } from "@/practise/frame";
 import { EscapeGame, mmss } from "@/practise/games/escape";
 import { JoinBox } from "@/practise/games/team";
-import * as R from "@/practise/mock/routes";
 import { MocksScreen } from "@/practise/prep/mock";
 import { SearchScreen } from "@/search/screen";
 import { AskScreen } from "@/screens/doubts/ask";

@@ -7,7 +7,6 @@ import { relativeView, zoneNote } from "./relative";
 import { buildStandingUpdate, passedLine, pointsToPlace } from "./standing-update";
 import { batchWar } from "./batch-war";
 import { balanceOf, parseLook } from "./shop";
-import { emptyState } from "@/lib/learn/engine";
 
 const ids = (n: number, p = "u") => Array.from({ length: n }, (_, i) => `${p}${String(i).padStart(3, "0")}`);
 

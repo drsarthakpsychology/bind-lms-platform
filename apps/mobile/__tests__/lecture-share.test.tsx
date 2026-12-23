@@ -4,7 +4,7 @@
  * all saved at once with "Saved", the real count and Undo. Plus Complete /
  * Reopen a cohort, and counts that never show more finished than held.
  */
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen } from "@testing-library/react-native";
 import * as React from "react";
 
 import { adminMock } from "@/admin/mock";

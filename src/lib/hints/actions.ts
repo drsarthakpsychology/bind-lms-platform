@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/games-sims/server/results";
 import { buyHints, hintStatus, spendHint, type HintStatus } from "./server";
 import { resolveHint, type HintAsk, type HintGive } from "./resolve";

@@ -5,7 +5,6 @@ import { loadConduct } from "@/lib/wall/conduct";
 import { doubtsReady, loadDoubts } from "@/lib/doubts/data";
 import { DoubtsBoard } from "./doubts-ui";
 import Link from "next/link";
-import { ArrowRight, MessagesSquare } from "lucide-react";
 import { ToolHeader } from "@/components/help/tool-header";
 import { leaveWithoutSession } from "@/lib/auth/session-redirect";
 import { uiV2Role } from "@/lib/ui/v2-server";

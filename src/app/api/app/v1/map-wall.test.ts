@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { G, resetGuard } from "@/lib/app-api/test-guard";
-import { STUDENT_ID, appReq, noParams, params, profileRow, read } from "@/lib/app-api/test-kit";
+import { STUDENT_ID, appReq, noParams, profileRow, read } from "@/lib/app-api/test-kit";
 
 const h = vi.hoisted(() => ({ map: vi.fn(), session: vi.fn(), answer: vi.fn() }));
 
