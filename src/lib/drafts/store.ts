@@ -5,29 +5,36 @@ import * as React from "react";
 /**
  * Half-finished forms kept in this browser only, so closing the page by
  * mistake loses nothing. Never sent anywhere. Cleared when the form is sent,
- * and forgotten after a week. Every call is safe when storage is blocked.
+ * and forgotten after a week, or sooner when the form asks (each draft says how
+ * long it may stay, and every read clears all that are past it). Every call is
+ * safe when storage is blocked.
  */
 const PREFIX = "vibha-draft:";
 const KEEP_MS = 7 * 24 * 60 * 60 * 1000;
 
-export function readDraft<T>(key: string, now = Date.now()): T | null {
+/** The stored draft while it may still stay, else null. */
+function alive(raw: string | null, now: number): { value: object } | null {
   try {
-    const raw = window.localStorage.getItem(PREFIX + key);
-    if (!raw) return null;
-    const d = JSON.parse(raw) as { at?: unknown; value?: unknown } | null;
-    if (!d || typeof d.at !== "number" || now - d.at > KEEP_MS || !d.value || typeof d.value !== "object") {
-      window.localStorage.removeItem(PREFIX + key);
-      return null;
-    }
-    return d.value as T;
+    const d = JSON.parse(raw ?? "null") as { until?: unknown; value?: unknown } | null;
+    return d && typeof d.until === "number" && now < d.until && d.value && typeof d.value === "object" ? { value: d.value } : null;
   } catch {
     return null;
   }
 }
 
-export function writeDraft(key: string, value: object, now = Date.now()): void {
+export function readDraft<T>(key: string, now = Date.now()): T | null {
   try {
-    window.localStorage.setItem(PREFIX + key, JSON.stringify({ at: now, value }));
+    const store = window.localStorage;
+    for (const k of Array.from({ length: store.length }, (_, i) => store.key(i))) if (k?.startsWith(PREFIX) && !alive(store.getItem(k), now)) store.removeItem(k);
+    return (alive(store.getItem(PREFIX + key), now)?.value as T | undefined) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeDraft(key: string, value: object, keepMs = KEEP_MS, now = Date.now()): void {
+  try {
+    window.localStorage.setItem(PREFIX + key, JSON.stringify({ until: now + keepMs, value }));
   } catch {
     /* private window or full storage: the form still works */
   }

@@ -8,6 +8,8 @@ import { isRemovedAccount } from "@/lib/people/removal-rules";
 import { ALL_WAITING, sendWaitingPersonal } from "./personal";
 import { RANK, emailRank } from "./rank";
 import { SUPPRESS_DAYS } from "./suppress";
+import { sendCredentialEmails, sendResendEmail } from "@/lib/auth/roster";
+import { appUrl } from "@/lib/app-url";
 
 /**
  * Everything behind the one "Send waiting emails" button in admin Messages:
@@ -99,9 +101,10 @@ export const ADDRESS_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /**
  * Correct a student's email address: it is also their login, so the account,
  * the profile and their login invite change together. Emails already waiting
- * for the old address go to the new one.
+ * for the old address go to the new one. A login link still open was sent to
+ * the wrong inbox: it stops working, and a new one goes to the new address.
  */
-export async function correctAddress(admin: SupabaseClient, userId: string, next: string): Promise<{ error: string | null }> {
+export async function correctAddress(admin: SupabaseClient, userId: string, next: string, sentBy: string | null = null): Promise<{ error: string | null }> {
   const email = next.trim().toLowerCase();
   if (!ADDRESS_RE.test(email)) return { error: "Type a full email address." };
   const { data: me, error } = await admin.from("profiles").select("id, email, role").eq("id", userId).maybeSingle();
@@ -121,7 +124,18 @@ export async function correctAddress(admin: SupabaseClient, userId: string, next
     return { error: "Could not save the new address, so nothing changed. Try again." };
   }
   await admin.from("credential_invites").update({ email }).eq("email", old);
+  const closed = await admin.from("account_setup_tokens").update({ revoked_at: new Date().toISOString() }).eq("user_id", userId).is("used_at", null).is("revoked_at", null).select("id");
+  if (closed.error) console.error("address change: old login link not cancelled:", closed.error.message);
+  const { data: invite } = await admin.from("credential_invites").select("setup_completed_at").eq("email", email).maybeSingle();
+  const needsLink = Boolean(closed.error || closed.data?.length || (invite && !invite.setup_completed_at));
+  // A login email already waiting is replaced by the new link below, never sent as well.
+  if (needsLink) await admin.from("email_sends").delete().eq("recipient", old).eq("status", "pending").eq("template_id", "credential");
   await admin.from("email_sends").update({ recipient: email }).eq("recipient", old).eq("status", "pending");
   await admin.from("certificate_email_queue").update({ recipient: email }).eq("recipient", old).eq("status", "queued");
+  if (needsLink) {
+    // Making the new link also cancels any link still open.
+    const sent = await sendCredentialEmails([email], { admin, appUrl: appUrl(), sendEmail: sendResendEmail, sentBy });
+    if (!sent.sent && !sent.queued) return { error: "The address is changed, but the new login link did not go out. Send it from their page." };
+  }
   return { error: null };
 }

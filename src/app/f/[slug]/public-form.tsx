@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import { formSections, type FormField } from "@/lib/forms/fields";
-import { fillForm, formAnswers } from "@/lib/forms/form-draft";
-import { clearDraft, readDraft, writeDraft } from "@/lib/drafts/store";
+import { fillForm, FORM_DRAFT_MS, formAnswers, keepable } from "@/lib/forms/form-draft";
+import { clearDraft, useFirstDraft, writeDraft } from "@/lib/drafts/store";
 import { FormFields } from "@/components/forms/form-fields";
 import { Rule } from "@/components/landing/landing-primitives";
 import { submitLinkForm } from "./actions";
@@ -11,7 +11,8 @@ import { submitLinkForm } from "./actions";
 /**
  * The public form: native validation first, then the server checks again.
  * With sections, one section shows at a time (the others stay in the page, so
- * nothing typed is lost). Answers are kept in this browser until they are sent.
+ * nothing typed is lost). Answers are kept in this browser for a day, or
+ * until they are sent; phone and ID numbers never are.
  */
 export function PublicForm({ slug, fields }: { slug: string; fields: FormField[] }) {
   const [state, setState] = React.useState<"idle" | "sending" | "done" | "closed">("idle");
@@ -24,11 +25,22 @@ export function PublicForm({ slug, fields }: { slug: string; fields: FormField[]
   const last = page >= pages.length - 1;
   const draftKey = `form:${slug}`;
 
-  // Answers from a page that was closed before sending.
+  // Answers from a page that was closed before sending. They may be someone else's, so the page says so.
+  const kept = useFirstDraft<Record<string, unknown>>(draftKey);
+  const [cleared, setCleared] = React.useState(false);
+  const back = Boolean(kept && !cleared && fields.some((f) => keepable(f) && kept[f.key] !== undefined));
   React.useEffect(() => {
-    const kept = readDraft<Record<string, unknown>>(draftKey);
-    if (kept && formRef.current) fillForm(formRef.current, kept);
-  }, [draftKey]);
+    if (kept && formRef.current) fillForm(formRef.current, fields, kept);
+  }, [kept, fields]);
+
+  function clearKept() {
+    clearDraft(draftKey);
+    formRef.current?.reset();
+    setCleared(true);
+    setErrors({});
+    setError(null);
+    setPage(0);
+  }
 
   function go(to: number) {
     setPage(to);
@@ -93,7 +105,15 @@ export function PublicForm({ slug, fields }: { slug: string; fields: FormField[]
   }
 
   return (
-    <form ref={formRef} noValidate onSubmit={onSubmit} onChange={(e) => writeDraft(draftKey, formAnswers(e.currentTarget, fields))} className="space-y-6">
+    <form ref={formRef} noValidate onSubmit={onSubmit} onChange={(e) => writeDraft(draftKey, formAnswers(e.currentTarget, fields), FORM_DRAFT_MS)} className="space-y-6">
+      {back ? (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-md border-2 border-foreground bg-accent p-3 text-sm">
+          <p className="font-semibold">Your answers from before are back.</p>
+          <button type="button" onClick={clearKept} className="inline-flex min-h-11 items-center rounded-md border-2 border-foreground bg-card px-4 font-bold hover:bg-accent">
+            Clear
+          </button>
+        </div>
+      ) : null}
       {pages.length > 1 ? (
         <div ref={topRef} tabIndex={-1} className="scroll-mt-6 outline-none">
           <p className="text-small font-semibold text-muted-foreground">
