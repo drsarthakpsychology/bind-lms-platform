@@ -290,7 +290,7 @@ export function CommandPalette({
               <p className="px-3 py-1.5 text-caption font-semibold uppercase tracking-wide text-muted-foreground">Recent searches</p>
               {recent.map((r) => (
                 <div key={r} className="flex items-center">
-                  <button type="button" onClick={() => pickRecent(r)} className="flex min-h-11 flex-1 items-center gap-3 rounded-md px-3 py-2 text-left hover:bg-secondary">
+                  <button type="button" onClick={() => pickRecent(r)} className="flex min-h-11 flex-1 items-center gap-3 rounded-md px-3 py-2 text-left hover:bg-accent">
                     <Clock className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                     <span className="truncate text-small">{r}</span>
                   </button>
@@ -334,7 +334,7 @@ export function CommandPalette({
                       onPointerEnter={(e) => e.pointerType === "mouse" && setIdx(row)}
                       className={cn(
                         "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-left",
-                        active && "bg-secondary",
+                        active && "bg-[color-mix(in_oklab,var(--brand)_12%,var(--card))] shadow-[inset_3px_0_0_var(--link)] dark:bg-accent",
                       )}
                     >
                       <span className="min-w-0 flex-1">
