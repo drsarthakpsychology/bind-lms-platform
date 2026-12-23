@@ -1,16 +1,16 @@
 /**
  * Refreshes the mock server's sample medicines from the website's library, so
  * mock builds and tests draw the same pages the server sends. Run from the repo root:
- *   npx tsx --tsconfig tsconfig.json apps/mobile/scripts/mock-medicines.ts
+ *   npx tsx --tsconfig tsconfig.json scripts/mock-medicines.ts
  * Kept in step with medicinePage() and medicineList() in src/lib/app-api/library.ts.
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { MEDS, medIndex } from "../../../src/lib/meds";
-import { CLASSES, classIndex, classOf, classPage } from "../../../src/lib/meds/classes";
-import { FACTS } from "../../../src/lib/meds/facts";
-import { MECHANISMS } from "../../../src/lib/meds/mechanisms";
-import { medicineSections } from "../../../src/lib/meds/page";
-import { halfLifeOf, medVisuals } from "../../../src/lib/meds/visuals";
+import { MEDS, medIndex } from "../src/lib/meds";
+import { CLASSES, classIndex, classOf, classPage } from "../src/lib/meds/classes";
+import { FACTS } from "../src/lib/meds/facts";
+import { MECHANISMS } from "../src/lib/meds/mechanisms";
+import { medicineSections } from "../src/lib/meds/page";
+import { halfLifeOf, medVisuals } from "../src/lib/meds/visuals";
 
 const SAMPLE = ["escitalopram", "sertraline", "fluoxetine", "venlafaxine", "mirtazapine", "lithium", "valproate", "lamotrigine", "olanzapine", "risperidone", "aripiprazole", "clozapine", "clonazepam", "zolpidem", "methylphenidate", "donepezil", "trihexyphenidyl", "propranolol"];
 const FILE = "apps/mobile/src/practise/mock/content.json";

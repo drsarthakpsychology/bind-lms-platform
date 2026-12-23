@@ -27,7 +27,7 @@ const HANDLERS: Record<string, Record<string, (...args: never[]) => unknown>> = 
   prep: { ...CASES.prep, save: (i: { id?: string; saved?: boolean }) => (i?.id ? (R.toggleSaved(i.id, !!i.saved), { ok: true }) : { ok: false }) },
 };
 
-/** The website's own medicine pages, for the sample medicines (refreshed by scripts/mock-medicines.ts). */
+/** The website's own medicine pages, for the sample medicines (refreshed by the repo's scripts/mock-medicines.ts). */
 const MEDICINES = CONTENT.MEDICINES as { rows: MedicineList["rows"]; pages: MedicinePage[]; families: NonNullable<MedicineList["families"]>; familyPages: MedicineClassPage[]; byMechanism: ReferenceHome["byMechanism"] };
 const GROUPS = ["Antidepressants", "Antipsychotics", "Mood stabilisers", "Anxiety and sleep", "ADHD, dementia and addiction", "Side-effect medicines"];
 

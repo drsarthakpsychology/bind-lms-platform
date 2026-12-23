@@ -7,6 +7,7 @@ import { mechanismOf } from "@/lib/meds/mechanisms";
 import { CLASSES, classIndex, classPage } from "@/lib/meds/classes";
 import { medicineSections } from "@/lib/meds/page";
 import { SECTION_ORDER } from "@/lib/meds/sections";
+import { usesLine } from "@/lib/meds/uses";
 import { halfLifeOf, medVisuals } from "@/lib/meds/visuals";
 import { MedicinePage } from "./medicine-page";
 import { MedicineClassView } from "./medicine-class";
@@ -54,7 +55,7 @@ describe("medicine page", () => {
       expect([...container.querySelectorAll('nav[aria-label="On this page"] a')].map((a) => a.getAttribute("href"))).toEqual(ids.map((x) => `#${x}`));
       expect(container.querySelector('[data-danger="now"]'), id).toBeTruthy();
       const text = container.textContent ?? "";
-      for (const line of [...med.uses, ...med.standout, ...med.checks, ...med.interactions, ...med.care.now, ...med.care.sameDay, ...med.care.slow, ...med.care.notice, ...med.care.tell, ...med.care.stopping, ...med.groups.map((g) => g.text), ...med.doses.flatMap((d) => [d.amount, d.student, d.clinician]), med.forms]) expect(text, `${id}: ${line}`).toContain(line);
+      for (const line of [usesLine(med.uses), ...med.standout, ...med.checks, ...med.interactions, ...med.care.now, ...med.care.sameDay, ...med.care.slow, ...med.care.notice, ...med.care.tell, ...med.care.stopping, ...med.groups.map((g) => g.text), ...med.doses.flatMap((d) => [d.amount, d.student, d.clinician]), med.forms]) expect(text, `${id}: ${line}`).toContain(line);
       // The folded sections start closed.
       expect(container.querySelectorAll("details").length, id).toBe(sections.filter((s) => !s.open).length);
       expect(container.querySelectorAll("details[open]").length, id).toBe(0);

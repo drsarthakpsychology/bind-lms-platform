@@ -199,6 +199,7 @@ describe("medicines", () => {
     await render(<CompareScreen />);
     expect(await screen.findByTestId("compare-empty")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("compare-slot-a"));
+    await fireEvent.changeText(await screen.findByTestId("compare-search"), "lith");
     await fireEvent.press(await screen.findByTestId("pick-lithium"));
     expect(setParams).toHaveBeenLastCalledWith({ a: "lithium", b: "" });
   });
