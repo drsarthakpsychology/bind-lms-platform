@@ -78,7 +78,12 @@ describe("private to the student", () => {
 
   it("only the student's own journal code, their data copy and the delete list name the table", () => {
     const named = files.filter((f) => readFileSync(f, "utf8").includes('"journal_entries"')).sort();
-    expect(named).toEqual(["src/app/api/practice/journal/help/route.ts", "src/lib/course-end/data-tables.ts", "src/lib/journal/server.ts", "src/lib/people/removal.ts"]);
+    expect(named).toEqual(["src/app/api/practice/journal/help/route.ts", "src/lib/course-end/data-tables.ts", "src/lib/journal/server.ts", "src/lib/people/end.ts", "src/lib/people/removal.ts"]);
+    // Ending a student only counts rows (before a delete): it names the table once, in the counted list, and that count asks for no content.
+    const end = readFileSync("src/lib/people/end.ts", "utf8");
+    expect(end.split("journal_entries")).toHaveLength(2);
+    expect(end).toContain('tables: ["library_notes", "study_marks", "journal_entries"]');
+    expect(end).toContain('db.from(table).select("*", { count: "exact", head: true })');
   });
 
   it("the journal code has no service key, no notices and no logging", () => {
