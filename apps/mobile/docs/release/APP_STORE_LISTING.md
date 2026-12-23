@@ -11,7 +11,7 @@ The privacy answers are the same as Google Play's (`docs/play/DATA_SAFETY_ANSWER
 | Subtitle (max 30) | `Learn and practise psychology` |
 | Primary category | Education |
 | Secondary category | leave empty |
-| Support URL | `https://vibhapsychology.com` |
+| Support URL | `https://vibhapsychology.com/policies/grievance` (it shows the email and phone Apple looks for) |
 | Marketing URL | `https://vibhapsychology.com` |
 | Privacy Policy URL | `https://vibhapsychology.com/policies/privacy` |
 | Copyright | `2026 VIBHA School of Psychology` |
@@ -171,7 +171,7 @@ Screenshots and screen recording are blocked on purpose to protect the lectures.
 
 The camera scans the attendance code shown at a real session, so that scan cannot be tried in review. The camera also takes the profile photo and photos of handwritten answers.
 
-Doubts are questions students ask teachers and classmates. Every doubt and answer has a Report button for the post or the person. Staff can remove a post and close an account. Contact: admin@vibhapsychology.com.
+Doubts are questions students ask teachers and classmates. Every doubt and answer has a Report button for the post or the person. Staff can hide a post and close an account. Contact: admin@vibhapsychology.com.
 
 The self-check questionnaires and the medicine library are for learning only. The app does not diagnose or treat anyone.
 
