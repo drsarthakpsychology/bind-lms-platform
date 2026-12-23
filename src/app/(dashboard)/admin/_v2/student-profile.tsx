@@ -127,6 +127,7 @@ export function OverviewV2({
   month,
   xp,
   details,
+  editDetails,
 }: {
   doubts: DoubtRow[];
   progress: { done: number; available: number; pct: number };
@@ -134,6 +135,7 @@ export function OverviewV2({
   month: string;
   xp: number;
   details: { label: string; value: string }[] | null;
+  editDetails?: React.ReactNode;
 }) {
   return (
     <Split
@@ -182,6 +184,7 @@ export function OverviewV2({
           </Block>
           <Block title="Their details">
             {details ? <Facts items={details} /> : <Empty>Not filled yet. They&apos;ll be asked the next time they open VIBHA.</Empty>}
+            {editDetails}
           </Block>
         </>
       }

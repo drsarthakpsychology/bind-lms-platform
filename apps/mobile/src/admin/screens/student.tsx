@@ -21,6 +21,7 @@ import { FromRow } from "@/motion";
 import { StudentSections } from "./access";
 import { StudentLectures } from "./lecture-share";
 import { StudentLearning } from "./learning";
+import { StudentDetailsBlock } from "./student-details";
 import { RemoveBlock } from "./remove";
 import { openLectureReview } from "./review-lecture";
 import { STATE_WORD } from "./review-tasks";
@@ -117,6 +118,7 @@ function Overview({ r, d, tasks }: { r: AdminStudentRow; d: StudentDetail | null
             ...(d?.profile?.created_at ? [{ label: "Joined", value: day(d.profile.created_at) }] : []),
           ]}
         />
+        <StudentDetailsBlock id={r.id} />
       </Block>
     </>
   );

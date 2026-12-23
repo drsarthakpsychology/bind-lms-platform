@@ -19,6 +19,8 @@ import { PersonAccess } from "@/components/admin/cohorts-ui";
 import { LockToggle } from "@/components/admin/lock-toggle";
 import { Badge } from "@/components/ui/badge";
 import { StudentActions } from "../student-actions";
+import { EditDetails } from "../edit-details";
+import { loadEditableDetails } from "@/lib/profile-details/admin-edit";
 import { LoginQuick } from "../login-quick";
 import { PersonHeader, NextStepLink } from "@/components/admin/person-header";
 import { NextStepAction, StudentActionRail } from "@/components/admin/student-action-rail";
@@ -140,6 +142,9 @@ export default async function StudentProfilePage({ params, searchParams }: { par
       <NextStepAction action={next.action} email={email} />
     ) : undefined;
 
+  const editable = tab === "overview" ? await loadEditableDetails(admin, id) : null;
+  const editDetails = editable ? <EditDetails userId={id} canWrite={canWrite} {...editable} /> : null;
+
   const v2 = uiV2For(await readFlags(), me.role);
   const isTest = Boolean(extra?.is_test);
   const roll = (extra?.roll_number as string | null) ?? null;
@@ -174,7 +179,7 @@ export default async function StudentProfilePage({ params, searchParams }: { par
           ),
         }}
       >
-        {tab === "overview" ? <Overview v2 r={r} details={person.details} doubts={doubts} canWrite={canWrite} /> : null}
+        {tab === "overview" ? <Overview v2 r={r} details={person.details} doubts={doubts} canWrite={canWrite} editDetails={editDetails} /> : null}
         {tab === "clinic" ? <ClinicTab id={id} cohorts={r?.cohorts ?? []} cohort={sp.cohort} /> : null}
         {tab === "access" ? <AccessTab v2 id={id} email={email} canWrite={canWrite} person={person} r={r} isTest={isTest} /> : null}
         {tab === "activity" ? (
@@ -239,7 +244,7 @@ export default async function StudentProfilePage({ params, searchParams }: { par
         </ul>
       </nav>
 
-      {tab === "overview" ? <Overview r={r} details={person.details} doubts={doubts} canWrite={canWrite} /> : null}
+      {tab === "overview" ? <Overview r={r} details={person.details} doubts={doubts} canWrite={canWrite} editDetails={editDetails} /> : null}
       {tab === "clinic" ? <ClinicTab id={id} cohorts={r?.cohorts ?? []} cohort={sp.cohort} /> : null}
       {tab === "access" ? <AccessTab id={id} email={email} canWrite={canWrite} person={person} r={r} isTest={Boolean(extra?.is_test)} /> : null}
       {tab === "activity" ? (
@@ -267,7 +272,7 @@ function Stat({ value, label }: { value: React.ReactNode; label: string }) {
 
 type DoubtLine = { id: string; title: string; kind: "doubt" | "complaint"; status: string; createdAt: string; waiting: InboxThread | null };
 
-function Overview({ r, details, doubts, canWrite, v2 }: { r: Row; details: Record<string, string | null> | null; doubts: DoubtLine[]; canWrite: boolean; v2?: boolean }) {
+function Overview({ r, details, doubts, canWrite, v2, editDetails }: { r: Row; details: Record<string, string | null> | null; doubts: DoubtLine[]; canWrite: boolean; v2?: boolean; editDetails: React.ReactNode }) {
   if (v2) {
     return (
       <OverviewV2
@@ -287,6 +292,7 @@ function Overview({ r, details, doubts, canWrite, v2 }: { r: Row; details: Recor
         month={hm(r?.min30 ?? 0)}
         xp={r?.xp ?? 0}
         details={details ? DETAIL_LABELS.map(([k, l]) => ({ label: l, value: details[k] || "Not set" })) : null}
+        editDetails={editDetails}
       />
     );
   }
@@ -337,6 +343,7 @@ function Overview({ r, details, doubts, canWrite, v2 }: { r: Row; details: Recor
         ) : (
           <p className="mt-2 text-sm text-muted-foreground">Not filled yet. They&apos;ll be asked the next time they open VIBHA.</p>
         )}
+        {editDetails}
       </section>
     </div>
   );

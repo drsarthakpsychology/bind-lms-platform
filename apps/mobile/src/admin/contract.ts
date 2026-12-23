@@ -128,6 +128,21 @@ export type AdminStudent = AdminStudentRow & {
   };
 };
 
+/** GET /admin/students/:id/details : the personal details an admin can change for a student. */
+export type AdminDetailsValues = { full_name: string; phone: string; city: string; state: string; country: string; qualification: string; institution: string; occupation: string };
+export type AdminStudentDetails = {
+  v: 1;
+  /** The sign-in email: shown, never changed here. */
+  email: string;
+  values: AdminDetailsValues;
+  hasDetails: boolean;
+  lastChange: { at: string; by: string; fields: string[] } | null;
+  canWrite: boolean;
+  choices: { states: string[]; qualifications: string[]; occupations: string[] };
+};
+/** POST /admin/students/:id/details (body: AdminDetailsValues). */
+export type AdminStudentDetailsSaved = AdminStudentDetails & { changed: string[]; logged: boolean };
+
 /** POST /admin/students/:id/lock, /unlock */
 export type LockBody = { reason?: string };
 export type LockResult = { blocked: boolean };
