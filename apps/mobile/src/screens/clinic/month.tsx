@@ -43,7 +43,8 @@ export function monthMarks(weeks: readonly (ClinicWeek | undefined)[], opd: OpdP
     }
     for (const o of w.opdDays) at(o.date).opd = { start: o.start, end: o.end };
   }
-  for (const v of opd?.visits ?? []) if (v.status !== "cancelled") at(v.date).opd ??= { start: v.start, end: v.end };
+  // A day on approved leave is not a day to come.
+  for (const v of opd?.visits ?? []) if (v.status !== "leave") at(v.date).opd ??= { start: v.start, end: v.end };
   return out;
 }
 
