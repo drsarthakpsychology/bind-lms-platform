@@ -21,19 +21,19 @@ const LOOK = {
 export function PermissionAsk({ kind, open, onClose, onAllowed, why, ifNo, other, ask }: { kind: PermKind; open: boolean; onClose: () => void; onAllowed: () => void; /** One line: what it is for. */ why: string; /** One line: what happens after a no. */ ifNo: string; /** The other way to do the same thing. */ other?: { label: string; onPress: () => void }; /** Instead of the plain question (notifications also give the phone's address to the server). Answers whether it is on. */ ask?: () => Promise<boolean> }) {
   const p = usePermission(kind);
   const [busy, setBusy] = React.useState(false);
-  const [sent, setSent] = React.useState(false);
+  const sent = React.useRef(false);
   const look = LOOK[kind];
   const blocked = p.state === "blocked";
   // Back from the phone's settings with it on: carry straight on.
   React.useEffect(() => {
-    if (open && sent && p.state === "granted") {
-      setSent(false);
+    if (open && sent.current && p.state === "granted") {
+      sent.current = false;
       onAllowed();
     }
-  }, [open, sent, p.state, onAllowed]);
+  }, [open, p.state, onAllowed]);
   const go = async () => {
     if (blocked) {
-      setSent(true);
+      sent.current = true;
       return openPhoneSettings();
     }
     setBusy(true);

@@ -20,6 +20,9 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn, revalidatePath: () => undefined, revalidateTag: () => undefined, updateTag: () => undefined }));
 
+// The points count is shared by everyone, refreshed behind the scenes and never waited for beyond 600 ms: not a round trip of these screens.
+vi.mock("@/lib/points/data", async (real) => ({ ...(await real<object>()), loadPoints: async () => ({ weeks: new Map() }), myStreak: async () => ({ days: 0 }) }));
+
 import { installFakeSupabase, type Harness } from "@/lib/app-api/perf-harness";
 import { ADMIN_ID, DEVICE, STUDENT_ID, profileRow } from "@/lib/app-api/test-kit";
 
@@ -68,6 +71,8 @@ beforeAll(async () => {
     rows: {
       profiles: [profileRow(), profileRow({ id: ADMIN_ID, email: "owner@example.com", name: "Owner", role: "admin", roll_number: null })],
       app_devices: [device(STUDENT_ID, "d1"), device(ADMIN_ID, "d2")],
+      // The usual student has a photo already.
+      profile_photos: [{ user_id: STUDENT_ID, path: "x/1", version: "1", updated_at: null, updated_by: null, ask_again_at: null, later_on: null, later_count: 0 }],
       feature_flags: [{ key: "learn", status: "unlocked" }],
       courses: [COURSE],
       course_enrollments: [{ user_id: STUDENT_ID, course_id: COURSE.id }],

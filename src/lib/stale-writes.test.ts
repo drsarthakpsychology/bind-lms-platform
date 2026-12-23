@@ -109,7 +109,10 @@ const KNOWN: string[] = [
   "action lib/clinic/actions.ts",
   "action lib/clinic/round-actions.ts",
   "action lib/clinic/team-actions.ts",
+  // The answer of every save is the whole new page (team updates) or the new row (requests), and the screen shows it at once.
+  "action lib/clinic/team-update-actions.ts",
   "action lib/clinic/tracking-actions.ts",
+  "action lib/course-end/actions.ts",
   "action lib/history/actions.ts",
   "action lib/study/marks-actions.ts",
   "action lib/tips/actions.ts",
@@ -136,6 +139,8 @@ const KNOWN: string[] = [
   "fetch app/(dashboard)/wall/wall-view.tsx",
   "fetch components/analytics/visit-tracker.tsx",
   "fetch components/practice/quiz-check.tsx",
+  // Loads the page again, or swaps the picture everywhere (photo-index).
+  "fetch components/profile-photo/save.ts",
   "fetch components/psychopharm/editor-pane.tsx",
   "fetch lib/ai/client.ts",
   "fetch lib/ai/diagnostics.ts",

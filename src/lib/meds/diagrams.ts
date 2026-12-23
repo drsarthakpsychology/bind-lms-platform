@@ -68,7 +68,10 @@ const TEST_PICTURES = new Set(["lithium-levels", "clozapine-monitoring"]);
 /** The one picture for a medicine's page and the section it belongs in, or null. */
 export function medicinePicture(med: Pick<Med, "id" | "name">, mech: Mechanism | null | undefined, visuals: readonly MedVisual[]): { place: "how-it-works" | "monitoring"; diagram: MedDiagram } | null {
   const kind = PICTURE[med.id];
-  const diagram = kind && medicineDiagrams(med, mech, visuals).find((d) => d.kind === kind);
+  const found = kind && medicineDiagrams(med, mech, visuals).find((d) => d.kind === kind);
+  // A pump blocker whose special point is a receptor (amitriptyline: sleepy, dry mouth): the pump is on the family page, this page shows the receptor.
+  const r = mech?.receptor;
+  const diagram: MedDiagram | undefined = found || (kind === "receptor" && r && r.name !== "a receptor" && !CHANNEL.test(r.name) ? { kind: "receptor", medName: med.name, receptor: r.name, pick: r.pick, note: r.note } : undefined);
   if (!diagram) return null;
   // The sentence above the picture already says what the medicine does at the pump or the GABA channel: not again under it.
   if (diagram.kind === "synapse" && (diagram.action === "reuptake" || diagram.action === "gaba")) return { place: "how-it-works", diagram: { ...diagram, caption: null } };

@@ -66,6 +66,10 @@ export const DATA_GROUPS: readonly DataGroup[] = [
       t("clinic_opd_assignments", "OPD days"),
       t("clinic_opd_extra_interests", "Extra OPD days you asked for", { order: "extra_id" }),
       t("clinic_team_members", "Your OPD team", { order: "cohort_id" }),
+      t("clinic_phone_sharing", "Showing your number to your team", { order: "user_id" }),
+      t("clinic_team_updates", "Team updates you wrote", { col: "author_id", only: ["team_name", "body", "created_at", "edited_at", "removed_at"] }),
+      t("clinic_team_replies", "Your replies to team updates", { col: "author_id", only: ["body", "created_at", "removed_at"] }),
+      t("clinic_opd_round_invites", "OPD plans you were invited to", { order: "round_id", only: ["email", "added_at"] }),
       t("clinic_case_quotas", "OPD cases asked", { order: "cohort_id" }),
       t("clinic_case_extras", "Extra OPD cases"),
       // Counts and dates only. What was written about a patient stays out.
@@ -123,6 +127,8 @@ export const DATA_GROUPS: readonly DataGroup[] = [
       t("xp_ledger", "Points"),
       t("hint_ledger", "Hints"),
       t("league_weeks", "Weekly league", { order: "week" }),
+      t("weekly_points", "Points each week", { order: "week" }),
+      t("leaderboard_prefs", "Your name on the leaderboard", { order: "user_id" }),
       t("standing_snapshots", "Weekly standing"),
       t("streaks", "Streak"),
       t("streak_repairs", "Streak repairs", { order: "week" }),
@@ -175,5 +181,7 @@ export const LEFT_OUT: readonly string[] = [
 export const LEFT_OUT_TABLES: readonly string[] = [
   "credential_invites", "account_setup_tokens", "course_request_letters", // sign-in keys, letter drafts
   "app_push_tickets", "app_reminder_log", "doubt_followups", "ai_case_flags", // technical logs
-  "journal_shares", "clinic_teams", // other people
+  "journal_shares", "clinic_teams", "clinic_opd_pairs", // other people
+  "clinic_opd_student_staff", "app_roles", "staff_permissions", "sct_panel_members", "master_login_events", // staff notes and staff rights
+  "idempotency_keys", "learn_saves", "certificate_email_queue", "clinic_opd_email_sends", "clinic_opd_events", "module_access", // technical logs and switches
 ];

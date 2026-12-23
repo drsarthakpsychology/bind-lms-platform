@@ -101,7 +101,7 @@ describe("Ward Week team: the team's call", () => {
 
 describe("Me: the Progress row", () => {
   it("names only what this account has", () => {
-    expect(progressMeta(false, true, true)).toBe("Topics, map, your level and badges");
+    expect(progressMeta(false, true, true)).toBe("Topics, map, your points and badges");
     expect(progressMeta(true, false, false)).toBe("Lectures watched");
   });
 });

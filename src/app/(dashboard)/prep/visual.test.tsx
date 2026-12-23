@@ -1,12 +1,16 @@
 // @vitest-environment jsdom
 /** A picture is shown in full once; under another question it is one closed line that opens it. */
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/study/widget-map", () => import("@/components/study/widget-map-eager"));
 import { PrepVisualView, forgetShownPictures } from "./visual";
 
 const pic = { kind: "layers", data: { title: "The stress ladder", shape: "stack", layers: [{ label: "Top", detail: "First" }] }, caption: "What it means." };
+// The widgets load when first shown; on a busy machine that takes longer than one second.
+beforeAll(async () => {
+  await import("@/components/study/widgets");
+}, 60_000);
 beforeEach(forgetShownPictures);
 afterEach(cleanup);
 

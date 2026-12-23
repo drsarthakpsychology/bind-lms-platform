@@ -171,10 +171,11 @@ describe("Learn screens", () => {
     expect(router.push).toHaveBeenLastCalledWith("/assignment/l5");
   });
 
-  it("My journey shows the level and the six numbers", async () => {
+  it("My journey shows this week, all time and the six numbers", async () => {
     await render(<JourneyScreen />);
-    expect(await screen.findByText("Keen Observer")).toBeTruthy();
-    expect(screen.getByText("1,240 points · number 3 in your batch")).toBeTruthy();
+    expect(await screen.findByTestId("journey-week")).toBeTruthy();
+    expect(screen.getByLabelText("Points this week. 34")).toBeTruthy();
+    expect(screen.getByLabelText("All time. 1240. points")).toBeTruthy();
     expect(screen.getByTestId("journey-practice")).toBeTruthy();
     expect(screen.getByLabelText("Day streak: 6")).toBeTruthy();
   });

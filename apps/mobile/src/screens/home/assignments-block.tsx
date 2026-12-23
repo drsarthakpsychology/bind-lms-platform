@@ -97,8 +97,6 @@ export function AssignmentsBlockBody({ rows, now }: { rows: readonly AssignmentR
 /** Place <AssignmentsBlock /> once on the Today screen. */
 export function AssignmentsBlock() {
   const q = useAssignments();
-  const [now, setNow] = React.useState(() => Date.now());
   // Fresh answers are judged against the time they arrived.
-  React.useEffect(() => setNow(Date.now()), [q.dataUpdatedAt]);
-  return q.data ? <AssignmentsBlockBody rows={q.data.items} now={now} /> : null;
+  return q.data ? <AssignmentsBlockBody rows={q.data.items} now={q.dataUpdatedAt} /> : null;
 }

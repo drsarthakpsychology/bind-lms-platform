@@ -49,7 +49,7 @@ export function examPage(pathname: string): boolean {
 /** Set by the photo step while it is on screen: a refresh behind it is not a page in use. */
 export const STEP_COOKIE = "photo_step";
 /** Pages where work is written, recorded or uploaded. */
-const WORK_PAGES = ["/courses", "/assignments", "/clinic", "/opd", "/attendance", "/leave", "/prep", "/practice", "/practise", "/study", "/tools"];
+const WORK_PAGES = ["/courses", "/assignments", "/clinic", "/opd", "/attendance", "/leave", "/prep", "/practice", "/practise", "/study", "/tools/psychopharm"];
 
 /**
  * A page with work on it is already open and only refreshes itself (after a

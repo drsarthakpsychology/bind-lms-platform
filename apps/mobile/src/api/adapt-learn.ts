@@ -524,6 +524,8 @@ export function journeyView(raw: unknown): C.Journey {
     title: str(d.title),
     levelPct: Math.max(0, Math.min(1, num(d.levelPct))),
     points: numOrNull(d.points),
+    // Missing on an older server: then the tile says Open the leaderboard.
+    ...(d.week !== undefined ? { week: numOrNull(d.week) } : {}),
     rank: numOrNull(d.rank),
     streak: num(d.streak),
     stats: arr(d.stats)

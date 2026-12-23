@@ -98,6 +98,7 @@ const JOURNEY: C.Journey = {
   title: "Keen Observer",
   levelPct: 0.62,
   points: 1240,
+  week: 34,
   rank: 3,
   streak: 6,
   stats: [

@@ -1,9 +1,10 @@
-import { router, usePathname } from "expo-router";
+import { usePathname } from "expo-router";
 import { MessageCircle, QrCode } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
 import type { Me } from "@/api/contract";
+import { pushOnce } from "@/api/prefetch";
 import { queryClient } from "@/api/queries";
 import { api, session } from "@/auth";
 import { Button, T } from "@/ds";
@@ -73,7 +74,7 @@ export function PhotoStep({ me, onLater }: { me: Me; onLater: () => Promise<void
         <>
           {failed ? <Button kind="quiet" label="Carry on for today" onPress={() => onLater()} testID="photo-later" /> : null}
           <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", columnGap: space[3] }}>
-            <Button kind="text" label="Mark attendance" icon={<QrCode size={18} color={c.link} />} onPress={() => router.push("/clinic/scan")} testID="photo-scan" />
+            <Button kind="text" label="Mark attendance" icon={<QrCode size={18} color={c.link} />} onPress={() => pushOnce("/clinic/scan")} testID="photo-scan" />
             <Button kind="text" label="Get help" icon={<MessageCircle size={18} color={c.link} />} onPress={() => void openLink(BRAND.whatsapp)} testID="photo-help" />
             <Button kind="text" label="Sign out" onPress={() => void session.signOut()} testID="photo-sign-out" />
           </View>

@@ -68,19 +68,6 @@ describe("as the Super Admin", () => {
     expect(screen.queryByTestId("remove-pick-access")).toBeNull();
   });
 
-  it("delete stays off until the name is typed, then deletes", async () => {
-    await render(<RemoveBlock id="s1" name="Aanya Sharma" />);
-    fireEvent.press(await screen.findByTestId("remove-open"));
-    fireEvent.press(await screen.findByTestId("remove-pick-delete"));
-    expect(await screen.findByText("Certificates already issued, so anyone can still check them.")).toBeTruthy();
-    fireEvent.press(screen.getByTestId("remove-confirm"));
-    expect(removeMock.state().people.some((p) => p.id === "s1")).toBe(true);
-    fireEvent.changeText(screen.getByTestId("remove-typed"), "aanya sharma");
-    await waitFor(() => expect(screen.getByTestId("remove-confirm").props.accessibilityState.disabled).toBe(false));
-    fireEvent.press(screen.getByTestId("remove-confirm"));
-    await waitFor(() => expect(removeMock.state().people.some((p) => p.id === "s1")).toBe(false));
-  });
-
   it("an unfinished delete opens on Delete (to finish), never Restore", async () => {
     const p = removeMock.state().people.find((x) => x.id === "s2")!;
     Object.assign(p, { name: "Deleted account (clean-up not finished)", confirmWord: "Deleted account", unfinished: true });

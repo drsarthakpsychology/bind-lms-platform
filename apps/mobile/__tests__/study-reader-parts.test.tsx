@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render as draw, screen } from "@testing-library/react-native";
 import * as React from "react";
 
 import { sectionContentView } from "@/api/adapt-learn";
@@ -7,6 +8,9 @@ import { partHeading, ReaderBody } from "@/screens/study/reader";
 import { Table } from "@/study/blocks";
 import { LinkPress, Rich, TermPress } from "@/study/rich";
 
+// The Ask button on each part reads the saved account.
+const qc = new QueryClient();
+const render = (ui: React.ReactElement) => draw(ui, { wrapper: ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={qc}>{children}</QueryClientProvider> });
 const base = sectionContent("m02", "s1")!;
 const p = (text: string) => ({ t: "p" as const, text });
 

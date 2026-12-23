@@ -54,7 +54,7 @@ export function PhotoEditor({ userId, own = true, onSaved, onFailed }: { userId:
   // Free the last picture's memory when it changes or the editor closes.
   React.useEffect(() => (shot ? () => URL.revokeObjectURL(shot.url) : undefined), [shot]);
 
-  const use = async (file: Blob | null | undefined) => {
+  const open = async (file: Blob | null | undefined) => {
     if (!file) return;
     setError(null);
     try {
@@ -66,7 +66,7 @@ export function PhotoEditor({ userId, own = true, onSaved, onFailed }: { userId:
     }
   };
   const picked = (e: React.ChangeEvent<HTMLInputElement>) => {
-    void use(e.target.files?.[0]);
+    void open(e.target.files?.[0]);
     // The same file can be picked again after "Choose another".
     e.target.value = "";
   };
@@ -110,7 +110,7 @@ export function PhotoEditor({ userId, own = true, onSaved, onFailed }: { userId:
           </button>
         </>
       ) : webcam ? (
-        <Webcam onShot={(b) => void use(b)} onBack={() => setWebcam(false)} />
+        <Webcam onShot={(b) => void open(b)} onBack={() => setWebcam(false)} />
       ) : (
         <>
           <Tips own={own} />

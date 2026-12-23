@@ -36,8 +36,8 @@ const DATA: Record<string, unknown> = {
 };
 
 describe("the website's scene widgets, native", () => {
-  it("every one of the 39 widget kinds has a native screen", () => {
-    expect(NATIVE_KINDS).toHaveLength(39);
+  it("every one of the 40 widget kinds has a native screen", () => {
+    expect(NATIVE_KINDS).toHaveLength(40);
   });
 
   it.each(Object.keys(DATA))("%s draws without falling back to the website row", async (kind) => {
@@ -50,7 +50,7 @@ describe("the website's scene widgets, native", () => {
     await render(<WidgetView block={{ t: "widget", kind: "stress", v: 1, data: {} } as WidgetBlock} ctx={ctx} />);
     expect(screen.getByText(/amygdala tags it as a threat/)).toBeTruthy();
     await fireEvent.press(screen.getByTestId("step-next"));
-    expect(screen.getByText(/fires the sympathetic nervous system/)).toBeTruthy();
+    expect(screen.getByText(/fires the sympathetic nerves/)).toBeTruthy();
     await fireEvent.press(screen.getByTestId("step-prev"));
     expect(screen.getByText(/amygdala tags it as a threat/)).toBeTruthy();
   });

@@ -21,6 +21,8 @@ const SUMS =
 
 /** Text that is matched against, never shown, and a book's file name. */
 const ALLOWED: Record<string, RegExp> = {
+  // Built code of the 3D page in one string: its minus signs are sums. Its words are checked where they are written (src).
+  "apps/mobile/src/models3d/generated/page.ts": /^<!doctype html>/,
   "src/components/psychopharm/onset-timeline.tsx": /^\d\u2013\d weeks$/,
   "src/lib/knowledge/manifest.ts": /Stephen M Stahl\.pdf$/,
 };

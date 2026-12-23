@@ -170,6 +170,8 @@ type StoneProps = {
   /** An outline instead of a fill, for the quieter second thing. */
   quiet?: boolean;
   pad?: number;
+  /** Replaces the grey face (a coloured `Block`). */
+  face?: ViewStyle;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
@@ -179,9 +181,9 @@ function stoneFace(c: Palette, quiet: boolean | undefined, pad: number): ViewSty
 }
 
 /** A stone surface resting on the layer: 26px corners, no outline, no shadow. Pressable with `onPress`, or `grow` when it opens a screen. */
-export const Stone = React.forwardRef<React.ComponentRef<typeof View>, StoneProps>(function Stone({ children, onPress, grow, accessibilityLabel, quiet, pad = space[4], style, testID }, ref) {
+export const Stone = React.forwardRef<React.ComponentRef<typeof View>, StoneProps>(function Stone({ children, onPress, grow, accessibilityLabel, quiet, pad = space[4], face: own, style, testID }, ref) {
   const c = useTheme();
-  const face = stoneFace(c, quiet, pad);
+  const face = own ?? stoneFace(c, quiet, pad);
   if (grow)
     return (
       <GrowStone open={grow} face={face} accessibilityLabel={accessibilityLabel} style={style} testID={testID}>

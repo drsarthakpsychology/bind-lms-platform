@@ -76,7 +76,7 @@ describe("Practise hub", () => {
     await waitFor(() => expect(screen.getByText("Today's patient")).toBeTruthy());
     expect(screen.getByTestId("hub-daily")).toBeTruthy();
     expect(screen.getByTestId("hub-pick-wwyd")).toBeTruthy();
-    for (const t of ["Basics", "Apply", "Cases", "Decisions", "Advanced", "Exam prep", "Boards", "League"]) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
+    for (const t of ["Basics", "Apply", "Cases", "Decisions", "Advanced", "Exam prep", "Boards", "Leaderboard"]) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
     // Every live case and game is on the path, once, on its level.
     for (const id of ["blitz", "sort", "terms", "mse-lab", "duel", "rx", "detective", "two-minute", "formulation", "escape", "ward", "osce", "judgment"]) expect(screen.getAllByTestId(`practise-${id}`).length).toBe(1);
     // Ethics moves to "Read and reason" with the Casebook, the Lab and the interview; Calm and the self-checks close the tab.

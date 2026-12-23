@@ -43,9 +43,9 @@ describe("Me", () => {
 });
 
 describe("Progress", () => {
-  it("is one screen: level, numbers, courses, two weeks, topics, the map and badges", async () => {
+  it("is one screen: points, numbers, courses, two weeks, topics, the map and badges", async () => {
     await render(<ProgressScreen />);
-    expect(await screen.findByText("Keen Observer")).toBeTruthy();
+    expect(await screen.findByLabelText("Points this week. 34")).toBeTruthy();
     for (const t of ["Your courses", "Last two weeks", "Needs work", "Strongest", "Badges"]) expect(screen.getByText(t)).toBeTruthy();
     expect(screen.getByTestId("progress-map")).toBeTruthy();
     expect(screen.getByTestId("progress-streak")).toBeTruthy();

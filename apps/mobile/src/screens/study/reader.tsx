@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { Card as RecallCard, Mcq, SectionContent } from "@/api/contract";
 import { useMarks } from "@/api/learn";
+import { pushOnce } from "@/api/prefetch";
 import { keys, useModule, useSection } from "@/api/queries";
 import { Button, HintText, OfflineLine, OptionList, ProgressLine, QuietEmpty, RoundButton, Sheet, Skeleton, StillTrying, T } from "@/ds";
 import { reasonOf } from "@/api/errors";
@@ -229,7 +230,7 @@ export function ReaderScreen() {
   const s = q.data;
   // A tapped link opens on top, so Back returns to this same part.
   const links = React.useMemo(
-    () => new Map((s?.links ?? []).map((l) => [l.word, () => router.push(`/study/${encodeURIComponent(l.moduleId)}/${encodeURIComponent(l.sectionId)}`)] as const)),
+    () => new Map((s?.links ?? []).map((l) => [l.word, () => void pushOnce(`/study/${encodeURIComponent(l.moduleId)}/${encodeURIComponent(l.sectionId)}`)] as const)),
     [s?.links],
   );
 
