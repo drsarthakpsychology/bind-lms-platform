@@ -41,9 +41,6 @@ function withLike(t: string) {
   return q;
 }
 
-/** One id per planned step: a table can be cleared by two columns (journal shares: given and received). */
-const rowId = (p: (typeof DELETE_PLAN)[number], who: string) => (DELETE_PLAN.find((x) => x.table === p.table) === p ? `${p.table}-${who}` : `${p.table}.${p.col}-${who}`);
-
 beforeEach(() => {
   const tables: Record<string, Record<string, unknown>[]> = {
     profiles: [profile({ id: "me", email: "owner@x.org", name: "Owner", role: "admin" }), profile({ id: "s1", email: "asha@x.org", name: "Asha Rao", roll_number: "VIBHA-000001" }), profile({ id: "s2", email: "ravi@x.org", name: "Ravi" })],
