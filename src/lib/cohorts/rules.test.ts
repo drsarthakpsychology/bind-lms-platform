@@ -117,7 +117,7 @@ describe("upload form: which cohort is this recording for?", () => {
     expect(resolveRecordingShare("c2", course)).toEqual({ ok: true, cohortIds: ["c2"], notice: "Uploaded for Psychology Cohort 2 only." });
   });
   it("'all cohorts' shares with every running cohort, never an ended one", () => {
-    expect(resolveRecordingShare(ALL_COHORTS, course)).toEqual({ ok: true, cohortIds: ["c1", "c2"], notice: "Uploaded for all cohorts." });
+    expect(resolveRecordingShare(ALL_COHORTS, course)).toEqual({ ok: true, cohortIds: ["c1", "c2"], notice: "Uploaded for all batches." });
   });
   it("a choice is required when the course has running cohorts", () => {
     expect(resolveRecordingShare("", course)).toMatchObject({ ok: false });
@@ -173,6 +173,6 @@ describe("course page: one cohort at a time", () => {
     expect(checkMembershipChange("remove", "c2", ["c1"], course)).toMatchObject({ ok: false });
   });
   it("refuses a cohort that isn't in this course", () => {
-    expect(checkMembershipChange("add", "zz", [], course)).toEqual({ ok: false, error: "That cohort isn't in this course." });
+    expect(checkMembershipChange("add", "zz", [], course)).toEqual({ ok: false, error: "That batch isn't in this course." });
   });
 });

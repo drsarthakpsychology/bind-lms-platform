@@ -170,13 +170,13 @@ export function AdminLabScreen() {
       <Loaded q={q} soon what="Lab work" skeleton={<RowsSkeleton rows={6} />}>
         {(data) =>
           data.status === "not_ready" ? (
-            <Notice testID="lab-not-ready">Not ready yet. The Lab runs table is not in the database. Once it is added, student practicals show up here.</Notice>
+            <Notice testID="lab-not-ready">Not ready yet. It needs a database update first: see the System page. After that, student practicals show up here.</Notice>
           ) : (
             <View style={{ gap: space[4] }}>
               <View style={{ flexDirection: "row" }}>
                 <SearchBox value={search} onChange={setSearch} placeholder="Search by student name" label="Search by student name" testID="lab-search" />
               </View>
-              <FilterChips label="Cohort" value={cohort} onChange={setCohort} options={[{ id: "", name: "All cohorts" }, ...data.cohorts.map((c) => ({ id: c.id, name: c.name })), { id: "none", name: "No cohort" }]} testID="lab-cohort" />
+              <FilterChips label="Batch" value={cohort} onChange={setCohort} options={[{ id: "", name: "All batches" }, ...data.cohorts.map((c) => ({ id: c.id, name: c.name })), { id: "none", name: "No batch" }]} testID="lab-cohort" />
               <FilterChips label="Practical" value={exp} onChange={setExp} options={[{ id: "", name: "All practicals" }, ...data.practicals.map((p) => ({ id: p.id, name: p.title }))]} testID="lab-exp" />
               <Figures items={data.practicals.filter((p) => !exp || p.id === exp).map((p) => ({ value: `${data.counts[p.id] ?? 0} of ${data.inScope}`, label: `${p.title} done` }))} />
               {!data.total && !needle && !cohort && !exp ? <EmptyState title="No Lab work yet" body="Student practicals show here once they are done." testID="lab-empty" /> : null}

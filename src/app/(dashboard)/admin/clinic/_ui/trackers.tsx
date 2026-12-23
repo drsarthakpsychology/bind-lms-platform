@@ -50,7 +50,7 @@ export function Trackers({
   const sorted = React.useMemo(() => [...data.rows].sort(byName), [data.rows]);
   const find = useListFind({ items: sorted, person, chips, defaultChip: "all", initial: findFirst });
   const [messaging, setMessaging] = React.useState(false);
-  if (!data.rows.length) return <Empty>No students in this cohort yet.</Empty>;
+  if (!data.rows.length) return <Empty>No students in this batch yet.</Empty>;
   const t = cohortTotals(data.rows);
   // Everyone else keeps their place; those not doing OPD wait in one quiet group below (under a chip or a search they show in the list).
   const plain = find.chip === "all" && !find.query.trim();

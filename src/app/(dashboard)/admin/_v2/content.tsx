@@ -11,16 +11,15 @@ import { AdminPage, Block, Empty, Figures, Notice, RowItem, RowLink, Rows, Statu
 /**
  * What's live (v2). One purpose: choose what students see. Three numbers in a
  * line, then each group as plain rows: name and one line on the left, the
- * three-way switch on the right (under the text on phones).
+ * On or Off switch on the right (under the text on phones).
  */
 export function FlagsV2({ counts, canWrite, groups }: { counts: Record<string, number>; canWrite: boolean; groups: { title: string; items: React.ReactNode[] }[] }) {
   return (
-    <AdminPage title="What students can open" lead="Hidden is not shown. Live is shown but locked. Unlock is open to students.">
+    <AdminPage title="What students can open" lead="On: students can use it. Off: students do not see it at all.">
       <Figures
         items={[
-          { value: counts.unlocked ?? 0, label: "open to students" },
-          { value: counts.live ?? 0, label: "shown as coming soon" },
-          { value: counts.off ?? 0, label: "hidden" },
+          { value: counts.unlocked ?? 0, label: "on" },
+          { value: (counts.off ?? 0) + (counts.live ?? 0), label: "off" },
         ]}
       />
       {!canWrite ? <Notice>View Admins can see these switches but not change them.</Notice> : null}

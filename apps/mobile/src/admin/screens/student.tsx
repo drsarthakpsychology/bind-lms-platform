@@ -14,16 +14,15 @@ import { adminCalls, useAdminAction, useStudentCredentials, useStudentDoubts, us
 import type { AdminStudent, AdminStudentRow, StudentDetail } from "../contract";
 import type { LoginLinkResult } from "../extra";
 import { accessEndDay, ACCOUNT_NEXT, accountLabel, accountTone, ago, day, FLAG_LABEL, minutes, mobileDisplay, nextStep, pct, whatsapp } from "../format";
-import { Block, ConfirmSheet, DayBars, Facts, Figures, Loaded, Meter, Notice, Quiet, ScrollTabs, SmallButton, Status, TabSwap, Tag, Tags } from "../kit";
+import { Block, ConfirmSheet, DayBars, Facts, Figures, Loaded, Meter, MoreMenu, Notice, Quiet, ScrollTabs, SmallButton, Status, TabSwap, Tag, Tags } from "../kit";
 import { openCompose } from "../nav";
 import { useAdminRole } from "../role";
 import { CertLine } from "./certificates";
-import { FromRow } from "@/motion";
 import { StudentSections } from "./access";
 import { StudentLectures } from "./lecture-share";
 import { StudentLearning } from "./learning";
 import { StudentDetailsBlock } from "./student-details";
-import { RemoveBlock } from "./remove";
+import { EndStudentSheet, RemoveBlock } from "./remove";
 import { openLectureReview } from "./review-lecture";
 import { STATE_WORD } from "./review-tasks";
 import { StudentPhoto } from "./student-photo";
@@ -32,11 +31,11 @@ const TABS = [
   { id: "overview" as const, name: "Overview" },
   { id: "record" as const, name: "Learning" },
   { id: "access" as const, name: "Access" },
-  { id: "activity" as const, name: "Activity" },
-  { id: "credentials" as const, name: "Credentials" },
-  { id: "messages" as const, name: "Messages" },
+  { id: "more" as const, name: "Other" },
 ];
 type Tab = (typeof TABS)[number]["id"];
+/** Older links and notices still name the tabs that are now sections under Other. */
+export const studentTab = (t: unknown): Tab => (t === "activity" || t === "credentials" || t === "messages" ? "more" : (TABS.find((x) => x.id === t)?.id ?? "overview"));
 
 /** The login link sheet: the link was emailed; it can also go by WhatsApp. */
 export function LinkSheet({ link, name, mobile, onClose, title = "Login link sent" }: { link: LoginLinkResult | null; name: string; mobile: string | null; onClose: () => void; title?: string }) {
@@ -131,9 +130,6 @@ type Phone = AdminStudent["phone"];
 function Access({ r, phone }: { r: AdminStudentRow; phone?: Phone }) {
   const { canWrite } = useAdminRole();
   const { run, busy } = useAdminAction();
-  const [lockOpen, setLockOpen] = React.useState(false);
-  const [link, setLink] = React.useState<LoginLinkResult | null>(null);
-  const locked = r.blocked || r.account === "locked";
   return (
     <>
       <Block title="Login">
@@ -145,13 +141,6 @@ function Access({ r, phone }: { r: AdminStudentRow; phone?: Phone }) {
             {ACCOUNT_NEXT[r.account]}
           </T>
         ) : null}
-        <Locked><View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
-            <SmallButton label="Send login link" testID="access-link" busy={busy === "login-link"} onPress={() => run("login-link", () => adminCalls.loginLink(r.id)).then((x) => x && setLink(x))} />
-            {locked ? <SmallButton label="Unlock" testID="access-unlock" busy={busy === "unlock"} onPress={() => run("unlock", () => adminCalls.unlock(r.id), { done: `${r.name} can sign in again` })} /> : <SmallButton label="Lock" danger testID="access-lock" onPress={() => setLockOpen(true)} />}
-          </View></Locked>
-        <T v="small" tone="muted">
-          Lock means they cannot sign in until unlocked. A new login link replaces older ones.
-        </T>
       </Block>
       <Block title="Phone">
         <T v="small" tone="muted">
@@ -162,9 +151,6 @@ function Access({ r, phone }: { r: AdminStudentRow; phone?: Phone }) {
       </Block>
       <StudentLectures id={r.id} name={r.name} />
       <StudentSections id={r.id} name={r.name} />
-      <RemoveBlock id={r.id} name={r.name} />
-      <ConfirmSheet open={lockOpen} onClose={() => setLockOpen(false)} title={`Lock ${r.name}?`} body="They are signed out and cannot sign in until you unlock them." confirm="Lock account" danger busy={busy === "lock"} reason={{ label: "Reason (only admins see it)" }} onConfirm={(reason) => void run("lock", () => adminCalls.lock(r.id, reason || undefined), { done: `${r.name} is locked` }).then(() => setLockOpen(false))} testID="confirm-lock" />
-      <LinkSheet link={link} name={r.name} mobile={r.mobileNumber} onClose={() => setLink(null)} />
     </>
   );
 }
@@ -223,8 +209,8 @@ function Credentials({ r }: { r: AdminStudentRow }) {
   const q = useStudentCredentials(r.id);
   const { canWrite } = useAdminRole();
   return (
-    <Block title="Credentials" count={q.data?.items.length || undefined} action={canWrite ? { label: "Issue one", onPress: () => pushOnce(`/admin/certificates/new?to=${r.id}`), testID: "issue-for-student" } : undefined}>
-      <Loaded q={q} soon what="credentials">
+    <Block title="Certificates" count={q.data?.items.length || undefined} action={canWrite ? { label: "Give one", onPress: () => pushOnce(`/admin/certificates/new?to=${r.id}`), testID: "issue-for-student" } : undefined}>
+      <Loaded q={q} soon what="certificates">
         {(d) =>
           d.items.length ? (
             <RowList>
@@ -272,6 +258,7 @@ export function AdminStudentView({ r, d, tab, onTab, phone, tasks }: { r: AdminS
   const { run, busy } = useAdminAction();
   const [link, setLink] = React.useState<LoginLinkResult | null>(null);
   const next = nextStep(r);
+  const ended = r.account === "removed";
   const doNext = () => {
     if (next.action === "unlock") void run("unlock", () => adminCalls.unlock(r.id), { done: `${r.name} can sign in again` });
     else if (next.action === "login-link") void run("login-link", () => adminCalls.loginLink(r.id)).then((x) => x && setLink(x));
@@ -289,7 +276,7 @@ export function AdminStudentView({ r, d, tab, onTab, phone, tasks }: { r: AdminS
           </T>
         </View>
         <Tags>
-          {r.cohorts.length ? r.cohorts.map((c) => <Tag key={c.id}>{c.name}</Tag>) : <Tag>No cohort</Tag>}
+          {r.cohorts.length ? r.cohorts.map((c) => <Tag key={c.id}>{c.name}</Tag>) : <Tag>No batch</Tag>}
           {r.flags.map((f) => (
             <Tag key={f} tone="warn">
               {FLAG_LABEL[f]}
@@ -297,7 +284,7 @@ export function AdminStudentView({ r, d, tab, onTab, phone, tasks }: { r: AdminS
           ))}
         </Tags>
       </View>
-      <Notice testID="next-step" action={next.action ? <Locked><SmallButton label={next.label} busy={!!busy} onPress={doNext} testID="next-step-do" /></Locked> : undefined}>
+      {ended ? <RemoveBlock id={r.id} name={r.name} /> : <Notice testID="next-step" action={next.action ? <Locked><SmallButton label={next.label} busy={!!busy} onPress={doNext} testID="next-step-do" /></Locked> : undefined}>
         <T v="small">
           <T v="small" style={{ fontFamily: fonts.bold }}>
             Next: {next.label}.
@@ -306,11 +293,51 @@ export function AdminStudentView({ r, d, tab, onTab, phone, tasks }: { r: AdminS
             {next.why}
           </T>
         </T>
-      </Notice>
+      </Notice>}
       <ScrollTabs tabs={TABS} value={tab} onChange={onTab} />
       <TabSwap tabs={TABS} value={tab} gap={space[5]}>
-        {tab === "overview" ? <Overview r={r} d={d} tasks={tasks} /> : tab === "record" ? <StudentLearning id={r.id} /> : tab === "access" ? <Access r={r} phone={phone} /> : tab === "activity" ? <ActivityTab r={r} d={d} /> : tab === "credentials" ? <Credentials r={r} /> : <Messages r={r} />}
+        {tab === "overview" ? <Overview r={r} d={d} tasks={tasks} /> : tab === "record" ? <StudentLearning id={r.id} /> : tab === "access" ? <Access r={r} phone={phone} /> : (
+          <>
+            <Credentials r={r} />
+            <Messages r={r} />
+            <ActivityTab r={r} d={d} />
+          </>
+        )}
       </TabSwap>
+      <LinkSheet link={link} name={r.name} mobile={r.mobileNumber} onClose={() => setLink(null)} />
+    </>
+  );
+}
+
+/**
+ * The three dots on a student's page: the rarer things you do to an account,
+ * once each. What the "Next" line already offers is still here, because a link
+ * can be asked for at any time.
+ */
+function StudentMenu({ r }: { r: AdminStudentRow }) {
+  const { run, busy } = useAdminAction();
+  const [link, setLink] = React.useState<LoginLinkResult | null>(null);
+  const [pause, setPause] = React.useState(false);
+  const [end, setEnd] = React.useState(false);
+  const paused = r.blocked || r.account === "locked";
+  if (r.account === "removed") return null;
+  return (
+    <>
+      <MoreMenu
+        title={r.name}
+        label={`More for ${r.name}`}
+        testID="student-more"
+        items={[
+          { label: "Send login link", meta: "A new link replaces older ones", onPress: () => run("login-link", () => adminCalls.loginLink(r.id)).then((x) => x && setLink(x)), testID: "access-link" },
+          { label: "Give a certificate", onPress: () => pushOnce(`/admin/certificates/new?to=${r.id}`), testID: "student-give" },
+          paused
+            ? { label: "Resume sign in", meta: "They can come back in", onPress: () => run("unlock", () => adminCalls.unlock(r.id), { done: `${r.name} can sign in again` }), testID: "access-unlock" }
+            : { label: "Pause sign in", meta: "They cannot come in until you press Resume", danger: true, onPress: () => setPause(true), testID: "access-lock" },
+          { label: "End student", meta: "Keep the records, or delete everything", danger: true, onPress: () => setEnd(true), testID: "student-end" },
+        ]}
+      />
+      <ConfirmSheet open={pause} onClose={() => setPause(false)} title={`Pause ${r.name}?`} body="They are signed out and cannot sign in until you press Resume." confirm="Pause sign in" danger busy={busy === "lock"} reason={{ label: "Reason (only admins see it)" }} onConfirm={(reason) => void run("lock", () => adminCalls.lock(r.id, reason || undefined), { done: `${r.name} is paused` }).then((x) => x !== undefined && setPause(false))} testID="confirm-lock" />
+      <EndStudentSheet id={r.id} name={r.name} open={end} onClose={() => setEnd(false)} />
       <LinkSheet link={link} name={r.name} mobile={r.mobileNumber} onClose={() => setLink(null)} />
     </>
   );
@@ -336,10 +363,10 @@ export function AdminStudentScreen() {
   const params = useLocalSearchParams<{ id: string; tab?: string }>();
   const id = String(params.id ?? "");
   const q = useStudentProfile(id);
-  const [tab, setTab] = React.useState<Tab>(TABS.some((t) => t.id === params.tab) ? (params.tab as Tab) : "overview");
+  const [tab, setTab] = React.useState<Tab>(studentTab(params.tab));
   const { canWrite } = useAdminRole();
   return (
-    <Screen title={q.data?.row?.name ?? "Student"} lead={q.data?.row ? `${q.data.row.rollNumber ?? "No roll number"} · ${q.data.row.email}` : undefined} testID="admin-student" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={canWrite && q.data?.row ? <Button label="Message" icon={<MessageSquare size={20} color={c.onPrimary} />} onPress={() => openCompose({ to: [id] })} testID="student-message" /> : undefined}>
+    <Screen title={q.data?.row?.name ?? "Student"} lead={q.data?.row ? `${q.data.row.rollNumber ?? "No roll number"} · ${q.data.row.email}` : undefined} testID="admin-student" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} right={canWrite && q.data?.row ? <StudentMenu r={q.data.row} /> : undefined} footer={canWrite && q.data?.row ? <Button label="Message" icon={<MessageSquare size={20} color={c.onPrimary} />} onPress={() => openCompose({ to: [id] })} testID="student-message" /> : undefined}>
       <Loaded q={q} soon what="this student" skeleton={<AdminStudentSkeleton />}>
         {(p) => (p.row ? <AdminStudentView r={p.row} d={(p.detail as unknown as StudentDetail) ?? null} tab={tab} onTab={setTab} phone={p.phone} tasks={p.tasks} /> : <Quiet>This student could not be found.</Quiet>)}
       </Loaded>

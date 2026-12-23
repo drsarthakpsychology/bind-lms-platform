@@ -5,7 +5,7 @@ import * as React from "react";
 import { session } from "@/auth";
 import { AdminSessionScreen } from "@/clinic/admin/session";
 import { NotDoingOpd } from "@/clinic/admin/not-doing-opd";
-import { cameLine } from "@/clinic/admin/opd-session";
+import { beforeStart, everyoneLabel, cameLine } from "@/clinic/admin/opd-session";
 import { untrackedNow } from "@/clinic/admin/today";
 import { cohortStore } from "@/clinic/api";
 import type { AdminSession, ClinicToday, RosterRow } from "@/clinic/contract";
@@ -95,18 +95,28 @@ describe("the admin marks OPD", () => {
     await act(async () => {
       fireEvent.press(screen.getByTestId("opd-everyone"));
     });
+    // Before its start time (the clock decides which) it asks once.
+    if (screen.queryByTestId("confirm-go")) await act(async () => void fireEvent.press(screen.getByTestId("confirm-go")));
     await wf(() => expect(String(screen.getByTestId("opd-came").props.children)).not.toMatch(/not marked/));
     const all = String(screen.getByTestId("opd-came").props.children);
     const absent = screen.getAllByTestId(/^opd-.+-absent$/)[0]!;
     await act(async () => {
       fireEvent.press(absent);
     });
+    if (screen.queryByTestId("confirm-go")) await act(async () => void fireEvent.press(screen.getByTestId("confirm-go")));
     await wf(() => expect(String(screen.getByTestId("opd-came").props.children)).not.toBe(all));
     await wf(() => expect(screen.getByTestId("toast-action")).toBeTruthy());
     await act(async () => {
       fireEvent.press(screen.getByTestId("toast-action"));
     });
     await wf(() => expect(String(screen.getByTestId("opd-came").props.children)).toBe(all));
+  });
+
+  it("names the session on the button, and knows when it has not started", () => {
+    expect(everyoneLabel("opd_evening")).toBe("Everyone came, evening");
+    const s = { date: "2026-12-14", start: "17:00" };
+    expect(beforeStart(s, Date.parse("2026-12-14T16:59:00+05:30"))).toBe(true);
+    expect(beforeStart(s, Date.parse("2026-12-14T17:00:00+05:30"))).toBe(false);
   });
 
   it("counts who came, who is not marked, and leaves approved leave out", () => {

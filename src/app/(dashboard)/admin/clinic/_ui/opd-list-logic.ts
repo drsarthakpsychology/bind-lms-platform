@@ -14,11 +14,11 @@ export function parseEmails(text: string): { emails: string[]; bad: string[] } {
   return { emails: parts.filter(ok), bad: parts.filter((e) => !ok(e)) };
 }
 
-/** "Added 23. Not found: a@b.com (no account). Not in this cohort: c@d.com." */
+/** "Added 23. Not found: a@b.com (no account). Not in this batch: c@d.com." */
 export function listResultLine(r: Pick<ClinicOpdListResult, "changed" | "notFound" | "notInCohort">, onList: boolean, bad: readonly string[] = []): string {
   const parts = [`${onList ? "Added" : "Taken off"} ${r.changed}.`];
   if (r.notFound.length) parts.push(`Not found: ${r.notFound.map((e) => `${e} (no account)`).join(", ")}.`);
-  if (r.notInCohort?.length) parts.push(`Not in this cohort: ${r.notInCohort.join(", ")}.`);
+  if (r.notInCohort?.length) parts.push(`Not in this batch: ${r.notInCohort.join(", ")}.`);
   if (bad.length) parts.push(`Not an email: ${bad.join(", ")}.`);
   return parts.join(" ");
 }

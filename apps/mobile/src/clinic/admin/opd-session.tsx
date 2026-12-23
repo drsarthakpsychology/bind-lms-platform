@@ -2,13 +2,14 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { useAdminAction } from "@/admin/api";
-import { Notice, Quiet, SmallButton, Status } from "@/admin/kit";
+import { ConfirmSheet, Notice, Quiet, SmallButton, Status } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
+import { api } from "@/api/client";
 import { Button, T, toast } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { adminClinicCalls } from "../api";
 import type { AdminSessionDetail, RosterRow } from "../contract";
-import { dateLabel, sessionMeta, todayIST } from "../logic";
+import { dateLabel, sessionMeta, timeLabel, todayIST } from "../logic";
 import { ShareCsv, useOnce } from "./tracking";
 
 /**
@@ -32,6 +33,11 @@ export function cameLine(rows: readonly RosterRow[]): string {
   return `${due.filter((r) => markOfRow(r) === "present").length} of ${due.length} came.${left ? ` ${left} not marked.` : ""}`;
 }
 
+/** "Everyone came, evening": the button names its session, because both pages look alike. */
+export const everyoneLabel = (kind: string) => (kind === "opd_morning" ? "Everyone came, morning" : kind === "opd_evening" ? "Everyone came, evening" : "Everyone came");
+/** The session has not started yet (India time). */
+export const beforeStart = (s: { date: string; start: string }, now: number) => Date.parse(`${s.date}T${s.start.slice(0, 5)}:00+05:30`) > now;
+
 export function OpdSessionBody({ d }: { d: AdminSessionDetail }) {
   const c = useTheme();
   const { canWrite } = useAdminRole();
@@ -53,6 +59,15 @@ export function OpdSessionBody({ d }: { d: AdminSessionDetail }) {
       if (id) toast.show(`${said}${leaveLine(r.onLeave.length)}`, { action: { label: "Undo", onPress: () => undo(id) } });
       else toast.show(`Nothing changed.${leaveLine(r.onLeave.length)}`);
     });
+  /** Tapping the chosen answer again takes it away: not marked. */
+  const clear = (r: RosterRow) =>
+    void once(async () => {
+      const x = await run("clinic", () => adminClinicCalls.bulk(s.id, { userIds: [r.studentId], action: "clear" }), { tag: `${r.studentId}:clear` });
+      if (x !== undefined) toast.show(x.changed ? `${r.name} is not marked now.` : "Nothing changed. The mark was already different.");
+    });
+  // Before the start time every mark asks once. At normal times nothing asks.
+  const [ask, setAsk] = React.useState<(() => void) | null>(null);
+  const mayAsk = (go: () => void) => (beforeStart(s, api.serverNow()) ? setAsk(() => go) : go());
   const waiting = d.roster.filter((r) => !leave(r) && markOfRow(r) !== "present");
   return (
     <View style={{ gap: space[4] }} testID="opd-session">
@@ -70,7 +85,7 @@ export function OpdSessionBody({ d }: { d: AdminSessionDetail }) {
       <T v="h3" num accessibilityLiveRegion="polite" testID="opd-came">
         {cameLine(d.roster)}
       </T>
-      {write && d.roster.length ? <Button label="Everyone came" busy={busy === "all"} disabled={!waiting.length || !!busy} onPress={() => mark(waiting, "present", "all", "Everyone is marked present.")} testID="opd-everyone" /> : null}
+      {write && d.roster.length ? <Button label={everyoneLabel(s.kind)} busy={busy === "all"} disabled={!waiting.length || !!busy} onPress={() => mayAsk(() => mark(waiting, "present", "all", "Everyone is marked present."))} testID="opd-everyone" /> : null}
       {d.roster.length ? (
         <View>
           {d.roster.map((r) => {
@@ -99,10 +114,10 @@ export function OpdSessionBody({ d }: { d: AdminSessionDetail }) {
                       full={false}
                       kind={now === m ? "ink" : "quiet"}
                       label={m === "present" ? "Present" : "Absent"}
-                      accessibilityHint={now === m ? `${r.name} is marked ${m}` : `Marks ${r.name} ${m}`}
+                      accessibilityHint={now === m ? `${r.name} is marked ${m}. Tap again to take it away` : `Marks ${r.name} ${m}`}
                       busy={busy === `${r.studentId}:${m}`}
                       disabled={!!busy}
-                      onPress={() => (now === m ? undefined : mark([r], m, `${r.studentId}:${m}`, `${r.name} is marked ${m}.`, leave(r)))}
+                      onPress={() => (now === m ? clear(r) : mayAsk(() => mark([r], m, `${r.studentId}:${m}`, `${r.name} is marked ${m}.`, leave(r))))}
                       testID={`opd-${r.studentId}-${m}`}
                     />
                   ))
@@ -119,6 +134,19 @@ export function OpdSessionBody({ d }: { d: AdminSessionDetail }) {
       <View style={{ alignItems: "flex-start" }}>
         <ShareCsv sessionId={s.id} />
       </View>
+      <ConfirmSheet
+        open={!!ask}
+        onClose={() => setAsk(null)}
+        title={`It starts at ${timeLabel(s.start)}. Mark now?`}
+        body="This OPD has not started yet. You can also mark it later."
+        confirm="Mark now"
+        onConfirm={() => {
+          const go = ask;
+          setAsk(null);
+          go?.();
+        }}
+        testID="opd-early-confirm"
+      />
     </View>
   );
 }

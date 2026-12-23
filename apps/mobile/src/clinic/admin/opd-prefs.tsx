@@ -59,7 +59,7 @@ export function OpdListGroup({ b }: { b: Board }) {
   const [text, setText] = React.useState("");
   const [line, setLine] = React.useState<{ ok: boolean; text: string } | null>(null);
   const summary = useQuery({ queryKey: ["admin", "clinic", "opd-prefs-summary", b.cohortId], queryFn: () => boardCalls.prefsSummary(b.cohortId) });
-  const cohortName = summary.data?.cohortName ?? b.cohorts.find((c) => c.id === b.cohortId)?.name ?? "this cohort";
+  const cohortName = summary.data?.cohortName ?? b.cohorts.find((c) => c.id === b.cohortId)?.name ?? "this batch";
   const send = async (onList: boolean) => {
     const { emails, bad } = parseEmails(text);
     if (!emails.length) return setLine({ ok: false, text: bad.length ? `Not an email: ${bad.join(", ")}.` : "Paste at least one email." });

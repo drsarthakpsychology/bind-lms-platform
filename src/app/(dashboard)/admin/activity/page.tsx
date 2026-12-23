@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
 
 const VIEWS = [
   { id: "live", label: "Live now" },
-  { id: "cohorts", label: "Cohorts" },
+  { id: "cohorts", label: "Batches" },
   { id: "everyone", label: "Everyone (30 days)" },
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
@@ -174,7 +174,7 @@ async function LiveView({ rows, byId, v2 }: { rows: RosterRow[]; byId: Map<strin
 }
 
 function CohortsView({ rows, cohorts, v2 }: { rows: RosterRow[]; cohorts: { id: string; name: string; status: string | null }[]; v2?: boolean }) {
-  const groups = [...cohorts.map((c) => ({ id: c.id, name: c.name, status: c.status, members: rows.filter((r) => r.cohorts.some((x) => x.id === c.id)) })), { id: "none", name: "Not in a cohort", status: null, members: rows.filter((r) => !r.cohorts.length) }].filter((g) => g.members.length);
+  const groups = [...cohorts.map((c) => ({ id: c.id, name: c.name, status: c.status, members: rows.filter((r) => r.cohorts.some((x) => x.id === c.id)) })), { id: "none", name: "Not in a batch", status: null, members: rows.filter((r) => !r.cohorts.length) }].filter((g) => g.members.length);
   if (v2) {
     return (
       <CohortsV2
@@ -223,7 +223,7 @@ function CohortsView({ rows, cohorts, v2 }: { rows: RosterRow[]; cohorts: { id: 
               <div className="rounded-xl bg-background p-2"><dt className="text-caption text-muted-foreground">Never came in</dt><dd className="text-lg font-black">{never}</dd></div>
             </dl>
             <div className="flex flex-wrap gap-2">
-              {g.id !== "none" ? <Link href={`/admin/cohorts/${g.id}`} className="inline-flex h-9 items-center rounded-md border-2 border-foreground px-3 text-sm font-bold">Open cohort</Link> : null}
+              {g.id !== "none" ? <Link href={`/admin/cohorts/${g.id}`} className="inline-flex h-9 items-center rounded-md border-2 border-foreground px-3 text-sm font-bold">Open batch</Link> : null}
             </div>
           </section>
         );

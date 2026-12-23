@@ -237,7 +237,7 @@ export function AdminOpdScreen() {
         <ClinicSectionsSkeleton sections={2} rows={3} />
       ) : byTeams ? (
         <View style={{ gap: space[4] }} testID="opd-by-teams">
-          <T tone="muted">This cohort plans OPD by teams. OPD days follow each team, under OPD teams.</T>
+          <T tone="muted">This batch plans OPD by teams. OPD days follow each team, under OPD teams.</T>
           <Button label="Open OPD teams" onPress={() => go("/admin/clinic/teams")} testID="opd-open-teams" />
         </View>
       ) : (

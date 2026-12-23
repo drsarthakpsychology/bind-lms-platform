@@ -695,13 +695,13 @@ export const INVITE_WORDS = {
   openHint: "Only these students will see the form. Leave it empty to use the last round's list.",
   add: "Add these students",
   count: (n: number) => `Invited ${n}`,
-  everyone: "Everyone in the cohort can see this form.",
+  everyone: "Everyone in the batch can see this form.",
   noListTitle: "Open for everyone?",
-  noList: "No invite list. Every student in this cohort, including online-only students, will see the form. Open anyway?",
+  noList: "No invite list. Every student in this batch, including online-only students, will see the form. Open anyway?",
   noListYes: "Open anyway",
   noListNo: "Add emails first",
   filterInvited: "Invited",
-  filterAll: "Everyone in cohort",
+  filterAll: "Everyone in batch",
   notInvited: "Not invited",
   remove: "Remove from list",
   removeTitle: (name: string) => `Remove ${name} from the list?`,
@@ -711,12 +711,12 @@ export const INVITE_WORDS = {
   unlockLine: "They can save their preference once more. Then it locks again.",
   clear: "Clear the list",
   clearTitle: "Clear the list?",
-  clearLine: "Everyone in the cohort will see the form again.",
+  clearLine: "Everyone in the batch will see the form again.",
   /** List mode: an empty list means nobody sees the form. */
   nobodyLine: "Nobody will see the form until you invite students.",
-  all: "Let every student in the cohort answer",
+  all: "Let every student in the batch answer",
   allTitle: "Let every student answer?",
-  allLine: "Every student in this cohort, including online-only students, will see the form.",
+  allLine: "Every student in this batch, including online-only students, will see the form.",
   backToList: "Adding students switches this round back to invite only.",
   copied: (n: number) => `Invite list copied from the last round: ${plural(n, "student", "students")}.`,
 } as const;
@@ -726,7 +726,7 @@ export function inviteResultLines(r: NonNullable<W.ClinicRoundAdmin["inviteResul
   const out: { id: string; text: string; emails?: string[] }[] = [{ id: "added", text: `Added ${plural(r.added, "student", "students")}.` }];
   if (r.already) out.push({ id: "already", text: `Already on the list: ${r.already}.` });
   if (r.notFound.length) out.push({ id: "notFound", text: `Not found: ${r.notFound.length}. No account has these emails.`, emails: r.notFound });
-  if (r.notInCohort.length) out.push({ id: "notInCohort", text: `Not in this cohort: ${r.notInCohort.length}.`, emails: r.notInCohort });
+  if (r.notInCohort.length) out.push({ id: "notInCohort", text: `Not in this batch: ${r.notInCohort.length}.`, emails: r.notInCohort });
   return out;
 }
 

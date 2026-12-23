@@ -99,7 +99,8 @@ describe("admin actions that are hard to take back", () => {
     params.mockReturnValue({ id: "ad1" });
     await render(<AdminDoubtScreen />);
     await screen.findByText("Is flat affect the same as blunted affect?");
-    await fireEvent.press(screen.getByTestId("doubt-hide"));
+    await fireEvent.press(screen.getByTestId("doubt-more"));
+    await fireEvent.press(await screen.findByTestId("doubt-hide"));
     expect(adminMock.state().doubts.find((d) => d.id === "ad1")?.status).not.toBe("hidden");
     await fireEvent.press(await screen.findByTestId("confirm-go"));
     await waitFor(() => expect(adminMock.state().doubts.find((d) => d.id === "ad1")?.status).toBe("hidden"));

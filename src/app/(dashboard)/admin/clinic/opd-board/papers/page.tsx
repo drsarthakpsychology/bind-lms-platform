@@ -51,7 +51,7 @@ export default async function OpdPapersPage({ searchParams }: { searchParams: Pr
         ) : bad.code === "forbidden" ? (
           <Notice>Only the Super Admin, or staff given the permission to review papers, can open case PDFs.</Notice>
         ) : bad.code === "not_found" ? (
-          <Empty>Make a cohort first.</Empty>
+          <Empty>Make a batch first.</Empty>
         ) : (
           <LoadError what="the case PDFs" href="/admin/clinic/opd-board/papers" />
         )}

@@ -136,7 +136,7 @@ export function checkDraft(d: Draft): string | null {
   if (!d.title.trim()) return "Name this session.";
   if (!d.date) return "Pick the date.";
   if (minutesOf(d.end) <= minutesOf(d.start)) return "The end must be after the start.";
-  if (!d.cohortIds.length) return "Pick at least one cohort.";
+  if (!d.cohortIds.length) return "Pick at least one batch.";
   if (d.repeat && !d.until) return "Pick the last day it repeats.";
   if (d.repeat && d.until < d.date) return "The last day must be on or after the date.";
   return null;
@@ -186,12 +186,22 @@ function DateChips({ today, lastDate, value, onPick }: { today: string; lastDate
  * "Repeat every week" is a separate switch that names the weekday and needs a
  * last day. Before saving, a session at the same time that day asks "Add anyway?".
  */
-export function NewSessionSheet({ open, onClose, cohorts, cohortId, date, prefill, lastDate }: { open: boolean; onClose: () => void; cohorts: Ref[]; cohortId: string; date?: string; /** "Add next session": the form starts filled (see nextDraft). */ prefill?: Partial<Draft>; /** The last session's date, for the "Next Sunday" chip. */ lastDate?: string | null }) {
+export function NewSessionSheet({ open, onClose, cohorts, cohortId, date, prefill, lastDate, likeLast }: { open: boolean; /** "Same as DAY 2, a week later": fills the form from the last session. */ likeLast?: { title: string; onPress: () => void }; onClose: () => void; cohorts: Ref[]; cohortId: string; date?: string; /** "Add next session": the form starts filled (see nextDraft). */ prefill?: Partial<Draft>; /** The last session's date, for the "Next Sunday" chip. */ lastDate?: string | null }) {
   const [d, setD] = React.useState<Draft>(() => {
     const base: Draft = { title: "", date: date ?? todayIST(), start: "09:00", end: "11:00", kind: "class", place: "", link: "", cohortIds: [cohortId], compulsory: true, repeat: false, until: "" };
     const p = Object.fromEntries(Object.entries(prefill ?? {}).filter(([, v]) => v !== undefined)) as Partial<Draft>;
     return { ...base, ...p };
   });
+  // Two short steps: what and when, then where and who. A form filled from the last session can be saved from the first.
+  const [step, setStep] = React.useState<1 | 2>(1);
+  const quick = !!prefill;
+  const next = () => {
+    const bad = checkDraft({ ...d, cohortIds: ["later"], repeat: false });
+    if (bad) return setError(bad);
+    setError(null);
+    setTimeOpen(null);
+    setStep(2);
+  };
   const [error, setError] = React.useState<string | null>(null);
   const [overlap, setOverlap] = React.useState<string | null>(null);
   const [timeOpen, setTimeOpen] = React.useState<"start" | "end" | null>(null);
@@ -229,17 +239,28 @@ export function NewSessionSheet({ open, onClose, cohorts, cohortId, date, prefil
   return (
     <Sheet open={open} onClose={onClose} title="New session" testID="new-session-sheet">
       <View style={{ gap: space[4] }}>
+        <T v="small" tone="muted" testID="new-step">
+          {step === 1 ? "Step 1 of 2: what and when" : `Step 2 of 2: where and who. ${d.title.trim()}, ${dateLabel(d.date)}, ${rangeLabel(d.start, d.end)}.`}
+        </T>
+        {step === 1 ? (
+          <>
+        {likeLast ? <SmallButton label={`Same as ${likeLast.title}, a week later`} onPress={likeLast.onPress} testID="clinic-next-session" /> : null}
         <Field label="Title" value={d.title} onChangeText={(v) => set({ title: v })} maxLength={80} placeholder="For example: DAY 3" testID="new-title" />
         <DateField label="Date" value={d.date} onChange={(v) => set({ date: v, until: d.until && d.until < v ? "" : d.until })} testID="new-date" />
         <DateChips today={todayIST()} lastDate={lastDate} value={d.date} onPick={(v) => set({ date: v, until: d.until && d.until < v ? "" : d.until })} />
         <TimeField label="Start" value={d.start} onChange={(v) => set({ start: v })} open={timeOpen === "start"} onOpen={(o) => setTimeOpen(o ? "start" : null)} testID="new-start" />
         <TimeField label="End" value={d.end} onChange={(v) => set({ end: v })} open={timeOpen === "end"} onOpen={(o) => setTimeOpen(o ? "end" : null)} testID="new-end" />
+          </>
+        ) : (
+          <>
         <Pills label="Kind" value={d.kind} onChange={(v) => set({ kind: v, compulsory: !isOpd(v) })} options={KINDS.map((k) => ({ id: k, name: KIND_NAME[k] }))} testID="new-kind" />
         {d.kind === "online_class" ? <Field label="Link" value={d.link} onChangeText={(v) => set({ link: v })} autoCapitalize="none" keyboardType="url" testID="new-link" /> : <Field label="Place (optional)" value={d.place} onChangeText={(v) => set({ place: v })} maxLength={80} testID="new-place" />}
-        {cohorts.filter((x) => !x.ended || d.cohortIds.includes(x.id)).length > 1 ? <MultiPills label="Cohorts" options={cohorts.filter((x) => !x.ended || d.cohortIds.includes(x.id))} value={d.cohortIds} onChange={(v) => set({ cohortIds: v })} testID="new-cohorts" /> : null}
+        {cohorts.filter((x) => !x.ended || d.cohortIds.includes(x.id)).length > 1 ? <MultiPills label="Batches" options={cohorts.filter((x) => !x.ended || d.cohortIds.includes(x.id))} value={d.cohortIds} onChange={(v) => set({ cohortIds: v })} testID="new-cohorts" /> : null}
         <SwitchRow title="Compulsory" meta={isOpd(d.kind) ? "OPD is only for the students assigned that day" : "Counts for attendance"} value={d.compulsory} onChange={(v) => set({ compulsory: v })} testID="new-compulsory" />
         <SwitchRow title="Repeat every week" meta={d.repeat ? `Every ${weekday} until the last day` : `Off: only on ${dateLabel(d.date || todayIST())}`} value={d.repeat} onChange={(v) => set({ repeat: v })} testID="new-repeat" />
         {d.repeat ? <DateField label={`Last ${weekday}`} value={d.until} onChange={(v) => set({ until: v })} min={d.date} testID="new-until" /> : null}
+          </>
+        )}
         {error ? (
           <T v="small" tone="alert" accessibilityRole="alert" testID="new-error">
             {error}
@@ -257,8 +278,13 @@ export function NewSessionSheet({ open, onClose, cohorts, cohortId, date, prefil
               <SmallButton label="Change it" onPress={() => setOverlap(null)} testID="overlap-back" />
             </View>
           </View>
+        ) : step === 1 && !quick ? (
+          <Button label="Next" onPress={next} testID="new-next" />
         ) : (
-          <Button label={d.repeat ? `Save, every ${weekday}` : "Save for this day"} busy={!!busy} onPress={() => save(true)} testID="new-save" />
+          <View style={{ gap: space[2] }}>
+            <Button label={d.repeat ? `Save, every ${weekday}` : "Save for this day"} busy={!!busy} onPress={() => save(true)} testID="new-save" />
+            {step === 1 ? <Button kind="text" full label="Change where and who" onPress={next} testID="new-next" /> : <Button kind="text" full label="Back" onPress={() => setStep(1)} testID="new-back" />}
+          </View>
         )}
       </View>
     </Sheet>

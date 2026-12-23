@@ -29,7 +29,7 @@ describe("queue", () => {
     expect(doubtQueue(items, { view: "all", q: "fee" }).list.map((x) => x.id)).toEqual(["4"]);
     expect(doubtQueue(items, { view: "all", status: "solved" }).list.map((x) => x.id)).toEqual(["4"]);
     expect(doubtQueue(items, { view: "all" })).toMatchObject({ concerns: 1, open: 1 });
-    expect(doubtViewOf("nonsense")).toBe("concerns");
+    expect(doubtViewOf("nonsense")).toBe("open");
   });
 });
 

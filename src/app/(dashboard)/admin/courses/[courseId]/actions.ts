@@ -485,7 +485,7 @@ export async function createLessonWithVideo(
       .upsert(share.cohortIds.map((cohort_id) => ({ lesson_id: lesson.id, cohort_id })), { onConflict: "lesson_id,cohort_id", ignoreDuplicates: true });
     if (shareError) {
       revalidatePath(`/admin/courses/${courseId}`);
-      return { error: "The lesson was saved, but it isn't shared with the cohort yet. Use Change on the lesson to share it." };
+      return { error: "The lesson was saved, but it isn't shared with the batch yet. Use Change on the lesson to share it." };
     }
   }
 

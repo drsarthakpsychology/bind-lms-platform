@@ -37,7 +37,7 @@ export function BoardView({ board, today, canWrite, actions, initial }: { board:
 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
-      {board.readOnly ? <Notice>This batch has ended. It is view only. Reopen the batch from Cohorts to change anything.</Notice> : null}
+      {board.readOnly ? <Notice>This batch has ended. It is view only. Reopen the batch from Batches to change anything.</Notice> : null}
       <PlannerStrip board={board} today={today} write={write} version={version} actions={actions} />
       {board.proposal ? <Proposal proposal={board.proposal} write={write} actions={actions} /> : null}
       <Refused board={board} onOpen={setOpen} />
@@ -73,7 +73,7 @@ export function BoardView({ board, today, canWrite, actions, initial }: { board:
             ))}
           </ul>
         ) : (
-          <Empty>{board.rows.length ? "No student matches. Clear the search or pick another filter." : "No students in this cohort yet. Add them from Cohorts."}</Empty>
+          <Empty>{board.rows.length ? "No student matches. Clear the search or pick another filter." : "No students in this batch yet. Add them from Batches."}</Empty>
         )}
       </Block>
 

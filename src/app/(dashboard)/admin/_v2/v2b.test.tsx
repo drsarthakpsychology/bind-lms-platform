@@ -41,9 +41,9 @@ describe("admin v2, second batch", () => {
     const table = screen.getByRole("table");
     expect(within(table).getByRole("link", { name: "Cohort 2" })).toHaveAttribute("href", "/admin/cohorts/c1");
     expect(within(table).getByText("Running")).toBeInTheDocument();
-    expect(screen.getByText(/2 students are not in any cohort yet/)).toBeInTheDocument();
+    expect(screen.getByText(/2 students are not in any batch yet/)).toBeInTheDocument();
     rerender(<CohortsListV2 unassigned={0} cohorts={[]} tablesMissing />);
-    expect(screen.getByText(/cohort tables are not in the database yet/)).toBeInTheDocument();
+    expect(screen.getByText(/batch tables are not in the database yet/)).toBeInTheDocument();
     expect(screen.queryByRole("table")).toBeNull();
   });
 

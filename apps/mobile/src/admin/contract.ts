@@ -134,8 +134,10 @@ export type AdminStudent = AdminStudentRow & {
 export type AdminDetailsValues = { full_name: string; phone: string; city: string; state: string; country: string; qualification: string; institution: string; occupation: string };
 export type AdminStudentDetails = {
   v: 1;
-  /** The sign-in email: shown, never changed here. */
+  /** The sign-in email. It changes through /sign-in, not here. */
   email: string;
+  /** Missing on an older server: then neither can be changed from the app. */
+  rollNumber?: string | null;
   values: AdminDetailsValues;
   hasDetails: boolean;
   lastChange: { at: string; by: string; fields: string[] } | null;
@@ -144,6 +146,10 @@ export type AdminStudentDetails = {
 };
 /** POST /admin/students/:id/details (body: AdminDetailsValues). */
 export type AdminStudentDetailsSaved = AdminStudentDetails & { changed: string[]; logged: boolean };
+
+/** POST /admin/students/:id/sign-in : one change at a time. `note`: changed, but something needs doing (a login link did not go out). */
+export type AdminSignInBody = { email: string } | { rollNumber: string };
+export type AdminSignInSaved = { changed: boolean; logged: boolean; note: string | null };
 
 /** POST /admin/students/:id/lock, /unlock */
 export type LockBody = { reason?: string };
@@ -463,6 +469,15 @@ export type AwardAllResult = { awarded: number; skipped: number };
 /** GET /admin/forms */
 export type AdminFormRow = { id: string; title: string; open: boolean; answers: number; lastAnswerAt: string | null; url: string };
 export type AdminForms = { v: 1; forms: AdminFormRow[]; total: number; open: number; canWrite: boolean };
+/** One question of a form, as it is built. `showIf`: ask it only after one of these answers to an earlier question. */
+export type AdminFormField = { key: string; type: string; label: string; required: boolean; options?: string[]; section?: string; help?: string; showIf?: { key: string; is: string[] } };
+/** POST /admin/forms (make one) and PUT /admin/forms/:id/edit. */
+export type AdminFormDraft = { title: string; description: string; isActive: boolean; fields: AdminFormField[] };
+export type AdminFormSaved = { id: string };
+/** GET /admin/forms/:id/edit. `usedKeys`: keys already used by answers; a new question must not take one. */
+export type AdminFormEdit = AdminFormDraft & { v: 1; id: string; usedKeys: string[]; answers: number; url: string };
+/** POST /admin/forms/:id/change { action: open | close | copy | remove }. A form with answers is closed, never deleted. */
+export type AdminFormChanged = { id: string; outcome: "opened" | "closed" | "copied" | "deleted" };
 /** What every email screen needs: today's allowance and the merge fields. */
 export type EmailAllowance = { configured: boolean; limit: number; left: number };
 export type MergeField = { key: string; label: string };

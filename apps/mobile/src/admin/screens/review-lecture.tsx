@@ -63,7 +63,7 @@ export function TaskLectureRows({ title = "Lecture tasks", testID = "task-lectur
 /* ------------------------------------------------------- one lecture */
 
 function rowMeta(r: TaskRow): string {
-  const who = r.cohorts.join(", ") || "No cohort";
+  const who = r.cohorts.join(", ") || "No batch";
   const sent = r.sentAt ? `Sent ${ago(r.sentAt).toLowerCase()}` : "Not sent";
   const what = r.link ? (r.link.handle ? `LinkedIn: ${r.link.handle}` : "Link, name not in it") : r.quiz ? `Quiz ${r.quiz.right} of ${r.quiz.total}` : r.files.length ? plural(r.files.length, "file") : r.text ? "Typed answer" : null;
   return [`${who} · ${sent}`, what].filter(Boolean).join("\n");
@@ -229,7 +229,7 @@ export function LectureReviewScreen({ lessonId }: { lessonId: string }) {
                   { label: "Marks", value: t.maxMarks !== null ? `Out of ${t.maxMarks}` : "No marks" },
                 ]}
               />
-              {!data.ready ? <Notice tone="warn" testID="task-not-ready">Accept works now. Do it again, Not accepted and Reopen need a database step first.</Notice> : null}
+              {!data.ready ? <Notice tone="warn" testID="task-not-ready">Accept works now. Do it again, Not accepted and Reopen need a database update first.</Notice> : null}
               <View style={{ gap: space[2] }} testID="task-stats">
                 <Tiles
                   items={[

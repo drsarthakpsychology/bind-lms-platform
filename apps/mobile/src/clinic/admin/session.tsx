@@ -6,13 +6,13 @@ import { View } from "react-native";
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
 import type { FindChip } from "@/admin/find";
 import { FinderLink, ListFinder, useListFind } from "@/admin/finder";
-import { OptionRow, Quiet, SelectRow, SmallButton, Status } from "@/admin/kit";
+import { MoreMenu, OptionRow, Quiet, SelectRow, SmallButton, Status } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
 import { Button, Field, screenList, Sheet, T, toast } from "@/ds";
 import { Footer, Pinned, Screen, SlotRows } from "@/admin/ui";
 import { Press } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
-import { BulkTimeSheet, clinicMoment, endCounts, EndSheet, OnTimeSheet, PickedBar, sessionPhase, ShareCsv, TrackingPanel, useOnce } from "./tracking";
+import { BulkTimeSheet, clinicMoment, endCounts, EndSheet, OnTimeSheet, PickedBar, sessionPhase, ShareCsv, TrackingPanel, useCsv, useOnce } from "./tracking";
 import { adminClinicCalls, useSessionDetail } from "../api";
 import { ClinicLoaded, ClinicSessionSkeleton } from "./kit";
 import type { AdminSessionDetail, MarkState, RosterRow } from "../contract";
@@ -263,9 +263,9 @@ export function SessionBody({ d }: { d: AdminSessionDetail }) {
   const [timeFor, setTimeFor] = React.useState<"in" | "out" | null>(null);
   const [onTimeAll, setOnTimeAll] = React.useState(false);
   const [end, setEnd] = React.useState<"out" | "full" | null>(null);
-  const [more, setMore] = React.useState(false);
   const s = d.session;
   const ready = !!d.tracking?.ready;
+  const csv = useCsv(s.id);
   // The list is in name order (a row never jumps while it is read); who is in, late or missing is a chip.
   const chips = d.roster.some((r) => r.online || r.onlineHeld) ? ROSTER_CHIPS_ONLINE : ROSTER_CHIPS;
   const find = useListFind({ items: d.roster, person: rosterPerson, chips });
@@ -300,12 +300,17 @@ export function SessionBody({ d }: { d: AdminSessionDetail }) {
   const phase = sessionPhase(d);
   // The whole-session presses are used once a day: folded behind More, so the list starts sooner.
   const extras = canWrite && live ? (
-    <>
-      {ready ? <SmallButton label="Mark everyone on time" onPress={() => setOnTimeAll(true)} testID="session-ontime-all" /> : null}
-      <SmallButton label={ec ? `Check everyone out (${ec.out})` : "Check everyone out"} onPress={() => setEnd("out")} testID="session-checkout-all" />
-      {phase !== "before" ? <SmallButton label="Give full attendance" onPress={() => setEnd("full")} testID="session-full" /> : null}
-    </>
+    <MoreMenu
+      title="More for this session"
+      testID="session-more"
+      items={[
+        ready && { label: "Count everyone as on time", meta: "Their real check-in times are kept", onPress: () => setOnTimeAll(true), testID: "session-ontime-all" },
+        { label: ec ? `Check everyone out (${ec.out})` : "Check everyone out", meta: "For those who came and forgot to scan out", onPress: () => setEnd("out"), testID: "session-checkout-all" },
+        { label: "Share the list", meta: "A file you can open in Excel", onPress: csv.go, testID: "session-csv" },
+      ]}
+    />
   ) : null;
+  const canFill = canWrite && live && phase !== "before";
   return (
     <View style={{ gap: space[5] }}>
       <Pinned>
@@ -348,18 +353,11 @@ export function SessionBody({ d }: { d: AdminSessionDetail }) {
             {s.status === "cancelled" ? <T tone="alert">Cancelled{s.note ? `: ${s.note}` : ""}</T> : null}
           </View>
           <TrackingPanel d={d} onCode={() => openCode(s.id)} />
-          <View style={{ gap: space[2] }}>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space[2] }}>
+              {canFill ? <SmallButton label="Mark everyone present" onPress={() => setEnd("full")} testID="session-full" /> : null}
               {canWrite ? <SmallButton label={picking ? "Done picking" : "Pick students"} onPress={() => (picking ? stopPicking() : setPicking(true))} testID="session-pick" /> : null}
-              {extras ? <SmallButton label={more ? "Less" : "More"} onPress={() => setMore(!more)} testID="session-more" /> : <ShareCsv sessionId={s.id} />}
+              {extras ?? <ShareCsv sessionId={s.id} />}
             </View>
-            {extras && more ? (
-              <View testID="session-more-list" style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
-                {extras}
-                <ShareCsv sessionId={s.id} />
-              </View>
-            ) : null}
-          </View>
         </>
       )}
       {/* The roster (a whole cohort, often 60 to 150) is drawn by the screen's virtual list, a window at a time, on the same card as before. */}

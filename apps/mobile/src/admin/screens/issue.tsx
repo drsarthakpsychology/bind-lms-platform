@@ -75,7 +75,7 @@ function PickPeople({ d, set }: { d: Draft; set: (p: Partial<Draft>) => void }) 
         }}
         options={[
           { id: "students" as const, name: "Pick students" },
-          { id: "cohort" as const, name: "A whole cohort" },
+          { id: "cohort" as const, name: "A whole batch" },
         ]}
       />
       {mode === "cohort" ? (
@@ -170,18 +170,24 @@ function Preview({ d }: { d: Draft }) {
   );
 }
 
+const PICTURE = STEPS.indexOf("Preview");
+
 /** Issue certificates as five short steps: type, people, wording, preview, send. */
 export function AdminIssueScreen() {
-  const params = useLocalSearchParams<{ kind?: string; to?: string; replaces?: string; title?: string; name?: string }>();
+  const params = useLocalSearchParams<{ kind?: string; to?: string; replaces?: string; title?: string; name?: string; quick?: string }>();
+  /** From a request he already approved: open on the finished picture, with one button to give it. */
+  const quick = params.quick === "1" && !!params.to;
+  const cohorts = useCohorts();
   const replaces = params.replaces ? String(params.replaces) : null;
   const today = todayIst();
   const options = useStudioOptions();
   const students = useStudents();
   const { canWrite } = useAdminRole();
   const { run, busy } = useAdminAction();
-  const [step, setStep] = React.useState(0);
+  const [step, setStep] = React.useState(quick ? PICTURE : 0);
   const [d, setD] = React.useState<Draft>(() => {
     const base = { ...emptyDraft(today), title: params.title ? String(params.title) : "" };
+    if (quick && !params.kind) return withKind(base, "completion");
     return params.kind && (CERT_KINDS as readonly string[]).includes(params.kind) ? withKind(base, params.kind as CertKind) : base;
   });
   const [error, setError] = React.useState<string | null>(null);
@@ -199,6 +205,19 @@ export function AdminIssueScreen() {
     const r = students.data.items.find((x) => x.id === params.to);
     // A student of an ended batch is not in the list: their name comes with the request.
     if (r || params.name) set({ recipients: [{ userId: String(params.to), name: r?.name ?? String(params.name) }] });
+  }
+
+  // The title is the course of their batch, or the batch itself. Typed words are never replaced.
+  const [titled, setTitled] = React.useState(false);
+  if (quick && !titled && students.data && cohorts.data) {
+    setTitled(true);
+    const mine = students.data.items.find((x) => x.id === params.to)?.cohorts.map((x) => x.id) ?? [];
+    const batch = cohorts.data.items.find((x) => mine.includes(x.id));
+    if (!d.title.trim() && batch) set({ title: batch.course || batch.name });
+    else if (!d.title.trim()) {
+      setStep(2);
+      setError("Write the title. This student is in no running batch, so it could not be filled in.");
+    }
   }
 
   if (!canWrite) {
@@ -222,6 +241,7 @@ export function AdminIssueScreen() {
     );
   }
 
+  const onPicture = quick && step === PICTURE;
   const next = async () => {
     const e = stepError(step, d, today);
     if (e) {
@@ -229,7 +249,7 @@ export function AdminIssueScreen() {
       return setError(e);
     }
     setError(null);
-    if (step < STEPS.length - 1) {
+    if (step < STEPS.length - 1 && !onPicture) {
       return setStep(step + 1);
     }
     const bad = draftError(d, today);
@@ -242,7 +262,7 @@ export function AdminIssueScreen() {
   };
   const back = () => {
     setError(null);
-    if (step === 0) router.back();
+    if (step === 0 || onPicture) router.back();
     else setStep(step - 1);
   };
   const last = step === STEPS.length - 1;
@@ -254,22 +274,22 @@ export function AdminIssueScreen() {
       gap={space[5]}
       footer={
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
-          <Button kind="text" label={step === 0 ? "Cancel" : "Back"} onPress={back} testID="issue-back" />
+          <Button kind="text" label={step === 0 || onPicture ? "Cancel" : "Back"} onPress={back} testID="issue-back" />
           <View style={{ flex: 1 }}>
-            <Button label={last ? `Issue ${plural(d.recipients.length, "certificate")}` : "Next"} busy={busy === "issue-certificate"} onPress={() => next()} testID="issue-next" />
+            <Button label={onPicture ? "Give the certificate" : last ? `Give ${plural(d.recipients.length, "certificate")}` : "Next"} busy={busy === "issue-certificate"} onPress={() => next()} testID="issue-next" />
           </View>
         </View>
       }
     >
       <View style={{ gap: space[3] }}>
-        <T v="small" tone="muted" num testID="issue-step">
+        {onPicture ? null : <T v="small" tone="muted" num testID="issue-step">
           Step {step + 1} of {STEPS.length} · {STEPS[step]}
-        </T>
+        </T>}
         {replaces ? (
-          <Notice testID="issue-replaces">{`This corrects ${replaces}. The old one is revoked and points to the new one.`}</Notice>
+          <Notice testID="issue-replaces">{`This corrects ${replaces}. The old one is cancelled and points to the new one.`}</Notice>
         ) : null}
-        <ProgressLine value={((step + 1) / STEPS.length) * 100} label={`Step ${step + 1} of ${STEPS.length}`} height={4} />
-        <T v="h1">{["What kind of certificate?", "Who gets it?", "What it says", "Check it", "Send"][step]}</T>
+        {onPicture ? null : <ProgressLine value={((step + 1) / STEPS.length) * 100} label={`Step ${step + 1} of ${STEPS.length}`} height={4} />}
+        <T v="h1">{onPicture ? `Certificate for ${d.recipients[0]?.name ?? "the student"}` : ["What kind of certificate?", "Who gets it?", "What it says", "Check it", "Send"][step]}</T>
       </View>
       {step === 0 ? (
         <View accessibilityRole="radiogroup">
@@ -282,7 +302,16 @@ export function AdminIssueScreen() {
       ) : step === 2 ? (
         <Wording d={d} set={set} />
       ) : step === 3 ? (
-        <Preview d={d} />
+        <View style={{ gap: space[4] }}>
+          <Preview d={d} />
+          {onPicture ? (
+            <>
+              <LowAttendance d={d} />
+              <T v="small" tone="muted">{`They get it in the app${d.email ? " and by email" : ""}. You can cancel or correct it later.`}</T>
+              <Button kind="quiet" label="Change the words" onPress={() => { setError(null); setStep(2); }} testID="issue-change" />
+            </>
+          ) : null}
+        </View>
       ) : (
         <View style={{ gap: space[4] }}>
           <LowAttendance d={d} />
@@ -291,14 +320,14 @@ export function AdminIssueScreen() {
               { label: "Type", value: def?.label ?? "" },
               { label: "Students", value: String(d.recipients.length) },
               { label: "Title", value: d.title },
-              { label: "Issued on", value: day(d.issuedOn) },
+              { label: "Date", value: day(d.issuedOn) },
               { label: "Runs out", value: d.expiresOn ? day(d.expiresOn) : "Never" },
               { label: "Signed by", value: d.signatories.filter((s) => s.name.trim()).map((s) => s.name).join(", ") },
             ]}
           />
           <SwitchRow title="Email each student a copy" meta="They always see it in the app" value={d.email} onChange={(email) => set({ email })} testID="issue-email" />
           <T v="small" tone="muted">
-            Each one gets its own number and a check page. You can revoke or issue a corrected one later.
+            Each one gets its own number and a public page to check it. You can cancel or correct one later.
           </T>
         </View>
       )}

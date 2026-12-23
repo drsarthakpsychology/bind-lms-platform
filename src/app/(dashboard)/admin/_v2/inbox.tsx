@@ -48,7 +48,7 @@ export function InboxV2({
         </Link>
       }
     >
-      {!ready ? <Notice>The doubts board is not switched on yet (database step 2026_11_access_doubts.sql). Email replies still show below.</Notice> : null}
+      {!ready ? <Notice>The doubts board is not switched on yet (database update 2026_11_access_doubts.sql). Email replies still show below.</Notice> : null}
 
       <Block title="Doubts and concerns" count={threads.length || undefined}>
         {threads.length ? (

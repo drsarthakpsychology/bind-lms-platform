@@ -7,7 +7,7 @@ import type * as W from "@/api/contract";
 import { ApiFailure, messageOf } from "@/api/errors";
 import { useRefreshAdmin } from "@/admin/api";
 import { findIn } from "@/admin/find";
-import { FilterChips, Quiet, SearchBox, Tag } from "@/admin/kit";
+import { FilterChips, MoreRows, Quiet, SearchBox, Tag } from "@/admin/kit";
 import { EmptyState, Pinned, Screen, SlotRows } from "@/admin/ui";
 import { Button, Field, Row, Sheet, T, screenList, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
@@ -30,7 +30,7 @@ const ORDER: W.ClinicOpdPaperFilter[] = ["waiting", "missing", "late", "redo", "
 export const NO_ACCESS = "Only the Super Admin and staff who accept case PDFs can open this. Ask a Super Admin for access.";
 
 export const paperMeta = (p: Paper): string => [`Case on ${dateLabel(p.caseDate)}`, p.caseSource === "opd" ? "" : "done offline", p.version > 1 ? `version ${p.version}` : "", p.late ? "late" : "", p.reviewer && p.reviewedAt ? `reviewed by ${p.reviewer}` : ""].filter(Boolean).join(" · ");
-const STATUS_WORD: Partial<Record<Paper["status"], string>> = { submitted: "To review", under_review: "Opened", approved: "Approved", changes_requested: "Changes asked", rejected: "Not accepted" };
+const STATUS_WORD: Partial<Record<Paper["status"], string>> = { submitted: "To check", under_review: "Opened", approved: "Accepted", changes_requested: "Sent back", rejected: "Not accepted" };
 
 /** The papers to go through one by one: those waiting for review, oldest first. */
 export const reviewQueue = (papers: Paper[]): Paper[] => papers.filter((p) => p.status === "submitted" || p.status === "under_review").sort((a, b) => ((a.uploadedAt ?? "") < (b.uploadedAt ?? "") ? -1 : 1));
@@ -65,7 +65,7 @@ function ReviewSheet({ p, canReview, onClose, onDecided }: { p: Paper | null; ca
       try {
         await boardCalls.review(p.id, { decision, ...(note.trim() ? { note: note.trim() } : {}) });
         haptic.success();
-        toast.show(decision === "approve" ? `Approved. ${p.name ?? "The student"} is told.` : decision === "changes" ? `Changes asked. ${p.name ?? "The student"} is told.` : `Not accepted. ${p.name ?? "The student"} is told.`);
+        toast.show(decision === "approve" ? `Accepted. ${p.name ?? "The student"} is told.` : decision === "changes" ? `Sent back. ${p.name ?? "The student"} is told.` : `Not accepted. ${p.name ?? "The student"} is told.`);
         setNote("");
         onDecided(p.id);
       } catch (e) {
@@ -86,20 +86,19 @@ function ReviewSheet({ p, canReview, onClose, onDecided }: { p: Paper | null; ca
           <Button kind="quiet" label={opening ? "Opening" : "Open the PDF"} busy={opening} onPress={() => void open()} testID="paper-open" />
           {canReview ? (
             <>
-              <Field label="Note to the student (needed to ask for changes or not accept)" value={note} onChangeText={setNote} maxLength={1000} error={error} testID="paper-note" />
-              <Button label="Approve" busy={busy === "approve"} disabled={!!busy && busy !== "approve"} onPress={() => void decide("approve")} testID="paper-approve" />
-              <View style={{ flexDirection: "row", gap: space[2] }}>
-                <View style={{ flex: 1 }}>
-                  <Button kind="quiet" label="Ask for changes" busy={busy === "changes"} disabled={!!busy && busy !== "changes"} onPress={() => void decide("changes")} testID="paper-changes" />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Button kind="quiet" label="Not accepted" busy={busy === "reject"} disabled={!!busy && busy !== "reject"} onPress={() => void decide("reject")} testID="paper-reject" />
-                </View>
-              </View>
+              <Field label="Note to the student (needed to send it back)" value={note} onChangeText={setNote} maxLength={1000} error={error} testID="paper-note" />
+              <Button label="Accept" busy={busy === "approve"} disabled={!!busy && busy !== "approve"} onPress={() => void decide("approve")} testID="paper-approve" />
+              <Button kind="quiet" label="Send back" busy={busy === "changes"} disabled={!!busy && busy !== "changes"} onPress={() => void decide("changes")} testID="paper-changes" />
             </>
           ) : null}
           {canReview ? <RelinkPaper p={p} /> : null}
-          <Button kind="text" full label="Student's OPD" onPress={() => openOpdStudent(p.userId)} testID="paper-student" />
+          <MoreRows
+            testID="paper-more"
+            items={[
+              { label: "Open the student's OPD page", onPress: () => openOpdStudent(p.userId), testID: "paper-student" },
+              canReview && { label: "Refuse it", meta: "It does not count. Write the reason above first", danger: true, onPress: () => decide("reject"), testID: "paper-reject" },
+            ]}
+          />
         </View>
       ) : null}
     </Sheet>
@@ -145,7 +144,7 @@ function PapersBody({ d, filter, setFilter }: { d: AdminPapers; filter: W.Clinic
             : null
         }
       />
-      {items.length ? null : <Quiet>{query.trim() ? "No student matches. Check the spelling, or try the roll number." : filter === "waiting" ? "Nothing to review. Every paper is checked." : filter === "missing" ? "No papers are missing." : `No papers in ${FILTER_NAME[filter].toLowerCase()}.`}</Quiet>}
+      {items.length ? null : <Quiet>{query.trim() ? "No student matches. Check the spelling, or try the roll number." : filter === "waiting" ? "Nothing to check. Every paper is done." : filter === "missing" ? "No papers are missing." : `No papers in ${FILTER_NAME[filter].toLowerCase()}.`}</Quiet>}
       <ReviewSheet
         key={openId ?? "none"}
         p={open}

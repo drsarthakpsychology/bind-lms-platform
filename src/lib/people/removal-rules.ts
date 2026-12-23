@@ -62,7 +62,7 @@ export function lockBefore(reason: string | null | undefined): { reason: string 
 }
 
 /** Said after reopening someone who was locked before. */
-export const STILL_LOCKED = "They were locked before they ended, so they are locked again. Unlock them on their page to let them in.";
+export const STILL_LOCKED = "They were paused before they ended, so they are paused again. Press Resume on their page to let them in.";
 
 /** The admin's note without the mark, for showing back to admins. */
 export function removalNote(reason: string | null | undefined): string | null {

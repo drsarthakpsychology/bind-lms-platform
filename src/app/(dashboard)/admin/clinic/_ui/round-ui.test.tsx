@@ -427,7 +427,7 @@ describe("OPD schedule: invite list", () => {
     render(<PrefsTab data={withList()} actions={{ open: vi.fn(), patch, remind: vi.fn() }} canWrite />);
     expect(screen.getByText("Invited 2")).toBeTruthy();
     expect(screen.queryByText("s3@example.com")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Everyone in cohort" }));
+    fireEvent.click(screen.getByRole("button", { name: "Everyone in batch" }));
     expect(screen.getByText("s3@example.com")).toBeTruthy();
     expect(screen.getByText("Not invited")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Invited" }));
@@ -466,13 +466,13 @@ describe("OPD schedule: invite list", () => {
     const patch = ok(withList());
     render(<PrefsTab data={withList({ invite: { on: true, count: 0, mode: "list" }, people: [listed(3, false)] })} actions={{ open: vi.fn(), patch, remind: vi.fn() }} canWrite />);
     expect(screen.getByText("Nobody can see this form until you invite students.")).toBeTruthy();
-    expect(screen.queryByText("Everyone in the cohort can see this form.")).toBeNull();
+    expect(screen.queryByText("Everyone in the batch can see this form.")).toBeNull();
     expect(screen.queryByRole("button", { name: "Clear the list" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Let every student in the cohort answer" }));
-    expect(screen.getByText("Every student in this cohort, including online-only students, will see the form.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Let every student in the batch answer" }));
+    expect(screen.getByText("Every student in this batch, including online-only students, will see the form.")).toBeTruthy();
     expect(patch).not.toHaveBeenCalled();
     await act(async () => {
-      fireEvent.click(within(screen.getByRole("group", { name: "Confirm" })).getByRole("button", { name: "Let every student in the cohort answer" }));
+      fireEvent.click(within(screen.getByRole("group", { name: "Confirm" })).getByRole("button", { name: "Let every student in the batch answer" }));
     });
     expect(patch).toHaveBeenCalledWith(RID, { action: "inviteAll" });
   });
@@ -502,13 +502,13 @@ describe("OPD schedule: invite list", () => {
     expect(screen.getByText("1 student was already on the list.")).toBeTruthy();
     expect(screen.getByText("nobody@example.com")).toBeTruthy();
     expect(screen.getByText("far@example.com")).toBeTruthy();
-    expect(screen.getByText("Not in this cohort")).toBeTruthy();
+    expect(screen.getByText("Not in this batch")).toBeTruthy();
   });
 
   it("no list while open: the warning line; view-only sees no list buttons; older server shows nothing new", () => {
     const off = admin({ invite: { on: false, count: 0 }, people: [listed(1, true)] });
     const a = render(<PrefsTab data={off} actions={{ open: vi.fn(), patch: vi.fn(), remind: vi.fn() }} canWrite />);
-    expect(screen.getByText("Everyone in the cohort can see this form.")).toBeTruthy();
+    expect(screen.getByText("Everyone in the batch can see this form.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Clear the list" })).toBeNull();
     a.unmount();
     const v = render(<PrefsTab data={withList({ canWrite: false })} actions={{ open: vi.fn(), patch: vi.fn(), remind: vi.fn() }} canWrite={false} />);
@@ -518,7 +518,7 @@ describe("OPD schedule: invite list", () => {
     v.unmount();
     render(<PrefsTab data={admin()} actions={{ open: vi.fn(), patch: vi.fn(), remind: vi.fn() }} canWrite />);
     expect(screen.queryByLabelText("Invite students by email")).toBeNull();
-    expect(screen.queryByText("Everyone in the cohort can see this form.")).toBeNull();
+    expect(screen.queryByText("Everyone in the batch can see this form.")).toBeNull();
     expect(screen.queryByText(/^Invited/)).toBeNull();
   });
 
@@ -526,7 +526,7 @@ describe("OPD schedule: invite list", () => {
     const open = vi.fn(async () => ({ ok: true as const, data: withList({ inviteResult: { added: 2, already: 0, notFound: [], notInCohort: [] } }) }));
     render(<PrefsTab data={admin({ round: null, invite: { on: false, count: 0 } })} actions={{ open, patch: vi.fn(), remind: vi.fn() }} canWrite />);
     fireEvent.click(screen.getByRole("button", { name: "Open preferences" }));
-    expect(screen.getByText("No invite list. Every student in this cohort, including online-only students, will see the form. Open anyway?")).toBeTruthy();
+    expect(screen.getByText("No invite list. Every student in this batch, including online-only students, will see the form. Open anyway?")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Add emails first" }));
     expect(document.activeElement).toBe(screen.getByLabelText("Invite students by email (optional)"));
     fireEvent.change(screen.getByLabelText("Invite students by email (optional)"), { target: { value: "s1@example.com s2@example.com" } });

@@ -88,6 +88,7 @@ export function AdminAnyoneScreen() {
   const [confirm, setConfirm] = React.useState(false);
   const [done, setDone] = React.useState<AnyoneResult | null>(null);
   const [previewing, setPreviewing] = React.useState(false);
+  const [step, setStep] = React.useState(0);
   const pdf = usePdfPicture();
 
   if (!canWrite) {
@@ -111,15 +112,15 @@ export function AdminAnyoneScreen() {
             <Burst fire={1} reach={44} />
           </View>
           <T v="h1" center>
-            Issued to {f.name.trim()}
+            Given to {f.name.trim()}
           </T>
           <T v="body" tone="muted" center>
             {[done.linkedStudent ? `Also on ${done.linkedStudent}'s Achievements.` : null, done.emailNote ? `Email not sent: ${done.emailNote}` : f.emailIt ? "Emailed with the PDF." : null].filter(Boolean).join(" ")}
           </T>
         </View>
         <Facts items={[{ label: "Number", value: done.credentialId }]} />
-        <Button kind="quiet" label="Open the check page" onPress={() => void openLink(done.verifyUrl)} testID="anyone-verify" />
-        <Button kind="text" full label="Share the check page" onPress={() => void Share.share({ message: done.verifyUrl })} />
+        <Button kind="quiet" label="Open its public page" onPress={() => void openLink(done.verifyUrl)} testID="anyone-verify" />
+        <Button kind="text" full label="Share its public page" onPress={() => void Share.share({ message: done.verifyUrl })} />
       </Screen>
     );
   }
@@ -141,6 +142,13 @@ export function AdminAnyoneScreen() {
       setPreviewing(false);
     }
   };
+  // Each step checks only its own boxes, so an error is always on the screen that has the box.
+  const next = () => {
+    const p = step === 0 ? (!f.name.trim() ? "Write their name." : anyoneProblem({ ...f, title: f.title.trim() || "x", paragraph: f.paragraph.trim() || "x" })) : anyoneProblem(f);
+    setError(p);
+    if (p) return haptic.warn();
+    setStep(step + 1);
+  };
   const issue = async () => {
     const r = await run("issue-certificate", () => adminCalls.anyoneIssue(f));
     setConfirm(false);
@@ -150,37 +158,57 @@ export function AdminAnyoneScreen() {
 
   return (
     <Screen
-      title="No account"
+      title="Someone without an account"
       testID="anyone"
       gap={space[4]}
       footer={
         <View style={{ flexDirection: "row", gap: space[3], alignItems: "center" }}>
-          <Button kind="text" label="Preview" busy={previewing} onPress={() => preview()} testID="anyone-preview" />
-          <View style={{ flex: 1 }}>
-            <Button label="Issue" onPress={() => check() && setConfirm(true)} testID="anyone-issue" />
-          </View>
+          {step > 0 ? (
+            <Button
+              kind="text"
+              label="Back"
+              onPress={() => {
+                setError(null);
+                setStep(step - 1);
+              }}
+              testID="anyone-back"
+            />
+          ) : null}
+          <View style={{ flex: 1 }}>{step < 2 ? <Button label="Next" onPress={next} testID="anyone-next" /> : <Button label="Give it" onPress={() => check() && setConfirm(true)} testID="anyone-issue" />}</View>
         </View>
       }
     >
-      <T v="small" tone="muted">
-        For a guest speaker or a volunteer. They get the PDF by email and a check page, no login.
+      <T v="small" tone="muted" testID="anyone-step">
+        {["Step 1 of 3: who gets it", "Step 2 of 3: what it says", "Step 3 of 3: check and send"][step]}
       </T>
+      {step === 0 ? (
+        <>
       <Field label="Their name" value={f.name} onChangeText={(name) => set({ name })} maxLength={80} testID="anyone-name" />
       <Field label="Email" value={f.email} onChangeText={(email) => set({ email })} keyboardType="email-address" autoCapitalize="none" maxLength={200} testID="anyone-email" />
       <Field label="Phone (optional)" value={f.phone ?? ""} onChangeText={(phone) => set({ phone })} keyboardType="phone-pad" maxLength={20} />
+        </>
+      ) : step === 1 ? (
+        <>
       <Field label="Title" value={f.title} onChangeText={(title) => set({ title })} maxLength={120} placeholder="Guest lecture on child assessment" testID="anyone-title" />
       <Field label="What they did" value={f.paragraph} onChangeText={(paragraph) => set({ paragraph })} maxLength={600} multiline testID="anyone-paragraph" />
       <Field label="Line at the top" value={f.heading ?? ""} onChangeText={(heading) => set({ heading })} maxLength={80} />
       <Field label="Line under the name" value={f.lead ?? ""} onChangeText={(lead) => set({ lead })} maxLength={80} />
+        </>
+      ) : (
+        <>
+          <Facts items={[{ label: "For", value: f.name.trim() }, { label: "Title", value: f.title.trim() }]} />
       <DateField label="Date" value={f.issuedOn ?? ""} onChange={(issuedOn) => set({ issuedOn })} testID="anyone-date" />
       {sigs.length ? <Chips label="Signature" value={f.signatureFrom ?? ""} onChange={(v) => set({ signatureFrom: v || null })} options={[{ id: "", name: "None" }, ...sigs.map((g) => ({ id: g.id, name: g.label }))]} /> : null}
       <SwitchRow title="Email it with the PDF" value={f.emailIt !== false} onChange={(emailIt) => set({ emailIt })} testID="anyone-emailit" />
+          <Button kind="quiet" label="See how it looks" busy={previewing} onPress={() => preview()} testID="anyone-preview" />
+        </>
+      )}
       {error ? (
         <T v="small" tone="danger" accessibilityLiveRegion="polite" testID="anyone-error">
           {error}
         </T>
       ) : null}
-      {pdf.pic ? (
+      {step < 2 ? null : pdf.pic ? (
         <Reveal key={pdf.pic.uri} style={{ gap: space[2] }}>
           <Image source={{ uri: pdf.pic.uri }} style={{ width: "100%", aspectRatio: pdf.pic.ratio, borderRadius: layout.radius, borderWidth: 1, borderColor: c.hairline }} accessibilityLabel={`Preview of ${f.title} for ${f.name}`} testID="anyone-picture" />
         </Reveal>
@@ -190,9 +218,9 @@ export function AdminAnyoneScreen() {
       <ConfirmSheet
         open={confirm}
         onClose={() => setConfirm(false)}
-        title={`Issue to ${f.name.trim() || "them"}?`}
-        body={`${f.title.trim()}, dated ${day(f.issuedOn)}. ${f.emailIt !== false ? `It is emailed to ${f.email.trim()}.` : "It is not emailed."} You can revoke it later from Issued.`}
-        confirm="Issue"
+        title={`Give it to ${f.name.trim() || "them"}?`}
+        body={`${f.title.trim()}, dated ${day(f.issuedOn)}. ${f.emailIt !== false ? `It is emailed to ${f.email.trim()}.` : "It is not emailed."} You can cancel it later from Certificates.`}
+        confirm="Give it"
         busy={busy === "issue-certificate"}
         onConfirm={() => void issue()}
         testID="confirm-anyone"

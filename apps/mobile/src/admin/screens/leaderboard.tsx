@@ -57,9 +57,9 @@ export function AdminLeaderboardScreen() {
   return (
     <Screen title="Leaderboard" lead={admin ? `${admin.total.toLocaleString("en-IN")} students` : undefined} testID="admin-leaderboard">
       <FilterChips label="Board" value={board} onChange={setBoard} testID="board-kind" options={ADMIN_BOARDS.map((b) => ({ id: b.id, name: b.name }))} />
-      {admin && admin.cohorts.length > 1 ? <FilterChips label="Cohort" value={f.cohort} onChange={(v) => patch({ cohort: v })} testID="board-cohort" options={[{ id: "", name: "All cohorts" }, ...admin.cohorts.map((x) => ({ id: x.id, name: x.name }))]} /> : null}
+      {admin && admin.cohorts.length > 1 ? <FilterChips label="Batch" value={f.cohort} onChange={(v) => patch({ cohort: v })} testID="board-cohort" options={[{ id: "", name: "All batches" }, ...admin.cohorts.map((x) => ({ id: x.id, name: x.name }))]} /> : null}
       <Field label="Find a student" value={draft} onChangeText={setDraft} onSubmitEditing={() => patch({ q: draft })} returnKeyType="search" placeholder="Name" testID="board-search" />
-      <FilterChips label="Sort" value={f.sort} onChange={(v) => patch({ sort: v })} testID="board-sort" options={[{ id: "rank", name: "By rank" }, { id: "name", name: "By name" }, { id: "cohort", name: "By cohort" }]} />
+      <FilterChips label="Sort" value={f.sort} onChange={(v) => patch({ sort: v })} testID="board-sort" options={[{ id: "rank", name: "By rank" }, { id: "name", name: "By name" }, { id: "cohort", name: "By batch" }]} />
       <PlainLoaded q={q} what="the leaderboard" skeleton={<RowsSkeleton rows={8} />}>
         {(b) =>
           b.rows.length ? (
@@ -79,7 +79,7 @@ export function AdminLeaderboardScreen() {
                       </View>
                     }
                     trailing={r.points.toLocaleString("en-IN")}
-                    accessibilityLabel={`Rank ${r.rank}. ${r.name}. ${r.points} points. ${r.title ?? "No cohort"}`}
+                    accessibilityLabel={`Rank ${r.rank}. ${r.name}. ${r.points} points. ${r.title ?? "No batch"}`}
                   />
                 ))}
               </Panel>

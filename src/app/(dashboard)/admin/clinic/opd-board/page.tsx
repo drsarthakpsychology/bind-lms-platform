@@ -89,7 +89,7 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
             {first?.ok && first.data.cohortId ? <FirstList cohorts={first.data.cohorts} cohortId={first.data.cohortId} /> : null}
           </>
         ) : board.code === "not_found" ? (
-          <Empty>Make a cohort first. Then its students show here.</Empty>
+          <Empty>Make a batch first. Then its students show here.</Empty>
         ) : (
           <LoadError what="the OPD planner" href="/admin/clinic/opd-board" />
         )}
@@ -116,7 +116,7 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
         </p>
       ) : null}
       {view === "list" && write ? <FilledNotListed cohortId={b.cohortId} rows={b.rows} setList={opdSetList} /> : null}
-      {view === "list" && superAdmin && !b.readOnly ? <ListPart cohortId={b.cohortId} cohortName={b.cohorts.find((c) => c.id === b.cohortId)?.name ?? "this cohort"} /> : null}
+      {view === "list" && superAdmin && !b.readOnly ? <ListPart cohortId={b.cohortId} cohortName={b.cohorts.find((c) => c.id === b.cohortId)?.name ?? "this batch"} /> : null}
       {view === "list" && (!superAdmin || b.readOnly) ? <Empty>Only the Super Admin changes the OPD list.</Empty> : null}
       {/* The last day students can change their answers: here with the OPD dates (step 1), its one place. */}
       {view === "list" && "choicesLockOn" in b.rules ? <ChoicesLock cohortId={b.cohortId} value={b.rules.choicesLockOn ?? null} at={"choicesLockAt" in b.rules ? b.rules.choicesLockAt ?? null : null} save={opdSaveRules} canWrite={write} /> : null}
@@ -189,7 +189,7 @@ async function ListPart({ cohortId, cohortName }: { cohortId: string; cohortName
 
 /** Before a cohort has OPD planning: the Super Admin can still paste the OPD list (that sets the cohort up with the planner off). */
 function FirstList({ cohorts, cohortId }: { cohorts: { id: string; name: string }[]; cohortId: string }) {
-  const name = cohorts.find((x) => x.id === cohortId)?.name ?? "this cohort";
+  const name = cohorts.find((x) => x.id === cohortId)?.name ?? "this batch";
   return (
     <div className="flex min-w-0 flex-col gap-4 pt-4">
       <CohortSwitcher cohorts={cohorts} current={cohortId} href="/admin/clinic/opd-board?cohort={cohort}" />

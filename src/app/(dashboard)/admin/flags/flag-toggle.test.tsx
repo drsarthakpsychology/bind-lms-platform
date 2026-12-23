@@ -14,20 +14,20 @@ afterEach(() => {
 const toastMock = vi.hoisted(() => ({ success: vi.fn() }));
 vi.mock("sonner", () => ({ toast: toastMock }));
 
-describe("Hiding a feature saves at once, with Undo (website)", () => {
-  it("Hidden saves on the tap; Undo on the toast puts back what it was", async () => {
+describe("Switching a feature off saves at once, with Undo (website)", () => {
+  it("Off saves on the tap; Undo on the toast puts back what it was", async () => {
     const fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
     toastMock.success.mockClear();
     render(<FlagToggle flagKey="osce" label="OSCE" status="unlocked" v2 />);
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Hidden" }));
+      fireEvent.click(screen.getByRole("button", { name: "Off" }));
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)).toEqual({ key: "osce", status: "off" });
     expect(screen.queryByText(/Hide OSCE\?/)).toBeNull();
     const [line, opts] = toastMock.success.mock.calls[0] as [string, { action: { label: string; onClick: () => void } }];
-    expect(line).toBe("OSCE is hidden from students.");
+    expect(line).toBe("OSCE is off. Students no longer see it, and their progress is kept.");
     expect(opts.action.label).toBe("Undo");
     await act(async () => {
       opts.action.onClick();
@@ -43,25 +43,25 @@ describe("Hiding a feature saves at once, with Undo (website)", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 500 })));
     const { unmount } = render(<FlagToggle flagKey="osce" label="OSCE" status="off" v2 />);
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Live" }));
+      fireEvent.click(screen.getByRole("button", { name: "On" }));
     });
     expect(screen.getByRole("alert").textContent).toBe("Not saved, the switch went back. Try again in a minute.");
     unmount();
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))));
     render(<FlagToggle flagKey="osce" label="OSCE" status="off" v2 />);
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Live" }));
+      fireEvent.click(screen.getByRole("button", { name: "On" }));
     });
     expect(screen.getByRole("alert").textContent).toMatch(/Could not reach the server: check your internet/);
     vi.unstubAllGlobals();
   });
 
-  it("Live and Unlock save at once", async () => {
+  it("On saves at once", async () => {
     const fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
     render(<FlagToggle flagKey="osce" label="OSCE" status="off" />);
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Live" }));
+      fireEvent.click(screen.getByRole("button", { name: "On" }));
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     vi.unstubAllGlobals();

@@ -104,11 +104,11 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   },
   {
     key: "cohorts",
-    label: "Cohorts",
+    label: "Batches",
     icon: "users",
     href: "/admin/cohorts",
     group: "Students",
-    tabs: [{ href: "/admin/cohorts", label: "Cohorts", hidden: true }],
+    tabs: [{ href: "/admin/cohorts", label: "Batches", hidden: true }],
   },
   {
     key: "activity",

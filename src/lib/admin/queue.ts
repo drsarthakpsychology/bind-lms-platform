@@ -27,12 +27,14 @@ export function keepQuery(params: Record<string, string | null | undefined>): st
 export type DoubtQueueItem = { id: string; kind: "doubt" | "complaint"; status: "open" | "solved" | "hidden"; replies: number; title: string; author: string; topic?: string | null; place?: { wrong?: boolean } };
 export const DOUBT_VIEWS = ["concerns", "open", "all", "wrong"] as const;
 export type DoubtView = (typeof DOUBT_VIEWS)[number];
-export const doubtViewOf = (v: string | null | undefined): DoubtView => ((DOUBT_VIEWS as readonly string[]).includes(v ?? "") ? (v as DoubtView) : "concerns");
+export const doubtViewOf = (v: string | null | undefined): DoubtView => ((DOUBT_VIEWS as readonly string[]).includes(v ?? "") ? (v as DoubtView) : "open");
 
 /** The views of Doubts and concerns, and the rows a search and a status leave in the chosen one. */
 export function doubtQueue<T extends DoubtQueueItem>(items: readonly T[], opts: { view: DoubtView; q?: string | null; status?: string | null }) {
   const concerns = items.filter((d) => d.kind === "complaint" && d.status !== "hidden");
-  const open = items.filter((d) => d.kind === "doubt" && d.status === "open" && d.replies === 0);
+  // Waiting: nobody has answered yet, private concerns at the top.
+  const waiting = items.filter((d) => d.status === "open" && d.replies === 0);
+  const open = [...waiting.filter((d) => d.kind === "complaint"), ...waiting.filter((d) => d.kind !== "complaint")];
   // "Answer looks wrong", until it is solved.
   const wrong = items.filter((d) => d.place?.wrong && d.status === "open");
   const inView = opts.view === "concerns" ? concerns : opts.view === "open" ? open : opts.view === "wrong" ? wrong : items.filter((d) => d.kind === "doubt");

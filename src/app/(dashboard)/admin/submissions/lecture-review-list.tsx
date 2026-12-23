@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { FileText, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Status, Tag, btn, control, nameLink, rowList, type Tone } from "../_v2/kit";
+import { MoreMenu } from "../_v2/more-menu";
 import { acceptMany, acceptSubmission, askRedo, getSubmissionAudioUrl, getSubmissionFileUrl, rejectSubmission, reopenSubmission } from "./actions";
 import { REDO_NOTES, REVIEW_STATE_LABELS } from "./review-words";
 
@@ -284,12 +285,10 @@ function ReviewRowItem({ row, accepting = false, canWrite, maxMarks, notReady, t
                   <button type="button" className={panel === "accept" ? btn.ink : btn.quiet} aria-expanded={panel === "accept"} onClick={() => open("accept")} disabled={pending}>
                     Accept
                   </button>
-                  <button type="button" className={panel === "redo" ? btn.ink : btn.quiet} aria-expanded={panel === "redo"} onClick={() => open("redo")} disabled={pending || notReady} title={notReady ? "Needs the database step first" : undefined}>
+                  <button type="button" className={panel === "redo" ? btn.ink : btn.quiet} aria-expanded={panel === "redo"} onClick={() => open("redo")} disabled={pending || notReady} title={notReady ? "Needs a database update first" : undefined}>
                     Ask to redo
                   </button>
-                  <button type="button" className={panel === "reject" ? btn.ink : btn.danger} aria-expanded={panel === "reject"} onClick={() => open("reject")} disabled={pending || notReady} title={notReady ? "Needs the database step first" : undefined}>
-                    Not accepted
-                  </button>
+                  <MoreMenu label="More answers" disabled={pending || notReady} items={[{ label: "Not accepted", meta: "You write why next.", danger: true, onSelect: () => open("reject") }]} />
                 </>
               ) : (
                 <button type="button" className={panel === "reopen" ? btn.ink : btn.quiet} aria-expanded={panel === "reopen"} onClick={() => open("reopen")} disabled={pending || notReady}>

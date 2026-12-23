@@ -128,8 +128,7 @@ describe("as a Super Admin", () => {
     await fireEvent.press(screen.getByTestId("grade-approve"));
     await waitFor(() => expect(adminMock.state().submissions.find((x) => x.id === "s1")?.reviewed).toBe("approved"));
     await fireEvent.press(await screen.findByTestId("sub-s2"));
-    await fireEvent.press(screen.getByTestId("grade-save"));
-    expect(screen.getByText("Write feedback, or approve it as it is.")).toBeTruthy();
+    expect(screen.queryByTestId("grade-save")).toBeNull();
     await fireEvent.changeText(screen.getByTestId("grade-feedback"), "Good notes. Add the mood rating.");
     await fireEvent.press(screen.getByTestId("grade-save"));
     await waitFor(() => expect(adminMock.state().submissions.find((x) => x.id === "s2")).toMatchObject({ reviewed: "returned", grade: null }));
@@ -171,8 +170,9 @@ describe("as a Super Admin", () => {
     await fireEvent.press(screen.getByTestId("key-create"));
     expect((await screen.findByTestId("key-plain")).props.children).toMatch(/^vibha_sk_/);
     await fireEvent.press(screen.getByTestId("key-done"));
-    await fireEvent.press(screen.getByTestId("key-revoke-k1"));
-    await fireEvent.press(screen.getByTestId("confirm-go"));
+    await fireEvent.press(screen.getByTestId("key-more-k1"));
+    await fireEvent.press(await screen.findByTestId("key-revoke-k1"));
+    await fireEvent.press(await screen.findByTestId("confirm-go"));
     await waitFor(() => expect(adminMock.state().keys.find((k) => k.id === "k1")?.revokedAt).toBeTruthy());
   });
 
@@ -191,7 +191,7 @@ describe("as a view-only admin", () => {
     await render(<AdminSystemScreen />);
     await screen.findByTestId("key-k1");
     expect(screen.queryByTestId("key-make")).toBeNull();
-    expect(screen.queryByTestId("key-revoke-k1")).toBeNull();
+    expect(screen.queryByTestId("key-more-k1")).toBeNull();
   });
 
   it("the server refuses a view admin's key", async () => {

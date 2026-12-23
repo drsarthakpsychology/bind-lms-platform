@@ -22,7 +22,7 @@ beforeEach(() => {
 
 const today = localDate(Date.now());
 const r = (userId: string, name: string, over: Partial<ClinicAttendanceRow> = {}) => ({ userId, name, roll: null, status: "upcoming", inAt: null, outAt: null, late: false, minutes: null, manual: false, note: null, earlyLeaveAt: null, ...over }) as ClinicAttendanceRow;
-const live = (rows: ClinicAttendanceRow[], date = today) => ({ v: 1, session: { id: "s", date, start: "11:00", end: "14:00", kind: "opd_morning", title: "OPD Morning", status: "scheduled" }, open: false, lateMinutes: 10, rows, counts: {}, tracking: { ready: true, state: "closed", canStart: false } }) as unknown as ClinicLiveAttendance;
+const live = (rows: ClinicAttendanceRow[], date = today, start = "00:00") => ({ v: 1, session: { id: "s", date, start, end: "23:59", kind: "opd_morning", title: "OPD Morning", status: "scheduled" }, open: false, lateMinutes: 10, rows, counts: {}, tracking: { ready: true, state: "closed", canStart: false } }) as unknown as ClinicLiveAttendance;
 
 /** A small server: keeps the marks, skips approved leave, and undoes its last press. */
 function server(first: ClinicAttendanceRow[]) {
@@ -57,11 +57,26 @@ describe("OPD attendance (admin)", () => {
     expect(screen.getByRole("status").textContent).toBe("0 of 2 came. 1 not marked.");
   });
 
+  it("asks before the start time, and pressing the chosen answer again takes it away", async () => {
+    const bulk = server([r("1", "Asha", { markedAbsent: true })]);
+    // It starts at the last minute of the day, so it has not started yet.
+    const { unmount } = render(<OpdAttendance first={live([r("1", "Asha")], today, "23:59")} sessionId="s" canWrite bulk={bulk} csv={csv} />);
+    await press(screen.getByRole("button", { name: "Everyone came, morning" }));
+    expect(bulk).not.toHaveBeenCalled();
+    expect(screen.getByText("It starts at 11:59 pm. Mark now?")).toBeTruthy();
+    await press(screen.getByRole("button", { name: "Mark now" }));
+    expect(bulk).toHaveBeenLastCalledWith("s", { userIds: ["1"], action: "present" });
+    unmount();
+    render(<OpdAttendance first={live([r("1", "Asha", { markedAbsent: true })])} sessionId="s" canWrite bulk={bulk} csv={csv} />);
+    await press(group("Asha").getByRole("button", { name: "Absent" }));
+    expect(bulk).toHaveBeenLastCalledWith("s", { userIds: ["1"], action: "clear" });
+  });
+
   it("Everyone came marks the rest, and Undo puts each one back as they were", async () => {
     const first = [r("1", "Asha", { markedAbsent: true }), r("2", "Dev"), r("3", "Zoya", { inAt: "x", outAt: "y", status: "present" }), r("4", "Mira", { status: "on_leave" })];
     const bulk = server(first);
     render(<OpdAttendance first={live(first)} sessionId="s" canWrite bulk={bulk} csv={csv} />);
-    await press(screen.getByRole("button", { name: "Everyone came" }));
+    await press(screen.getByRole("button", { name: "Everyone came, morning" }));
     expect(bulk).toHaveBeenLastCalledWith("s", { userIds: ["1", "2"], action: "present" });
     expect(screen.getByRole("status").textContent).toBe("3 of 3 came.");
     expect(screen.getByText("On leave")).toBeTruthy();
@@ -76,7 +91,7 @@ describe("OPD attendance (admin)", () => {
     const bulk = server(first);
     render(<OpdAttendance first={live(first)} sessionId="s" canWrite bulk={bulk} csv={csv} />);
     expect(screen.queryByRole("button", { name: "Present" })).toBeNull();
-    expect((screen.getByRole("button", { name: "Everyone came" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Everyone came, morning" }) as HTMLButtonElement).disabled).toBe(true);
     await press(screen.getByRole("button", { name: "Mark Mira anyway" }));
     await press(group("Mira").getByRole("button", { name: "Present" }));
     expect(bulk).toHaveBeenLastCalledWith("s", { userIds: ["4"], action: "present", overrideLeave: true });
@@ -86,7 +101,7 @@ describe("OPD attendance (admin)", () => {
     const rows = [r("1", "Asha")];
     const { unmount } = render(<OpdAttendance first={live(rows, addDays(today, 3))} sessionId="s" canWrite bulk={server(rows)} csv={csv} />);
     expect(screen.getByText(/You can mark this OPD on/)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Everyone came" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Everyone came, morning" })).toBeNull();
     unmount();
     render(<OpdAttendance first={live(rows)} sessionId="s" canWrite={false} bulk={server(rows)} csv={csv} />);
     expect(screen.queryByRole("button", { name: "Present" })).toBeNull();

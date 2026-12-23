@@ -161,8 +161,9 @@ describe("course builder screen (Super Admin)", () => {
 
   it("makes a course, then adds its first lecture with a video", async () => {
     await render(<AdminLessonsScreen />);
+    await fireEvent.press(await screen.findByTestId("lessons-more"));
     await fireEvent.press(await screen.findByTestId("course-new"));
-    await fireEvent.changeText(screen.getByTestId("course-new-title"), "Child psychology");
+    await fireEvent.changeText(await screen.findByTestId("course-new-title"), "Child psychology");
     await fireEvent.press(screen.getByTestId("course-new-save"));
     await waitFor(() => expect(opsMock.state().lessons.some((c) => c.title === "Child psychology" && !c.published)).toBe(true));
     // Next it opens the Add a lecture page for the new course (after the sheet has slid away).
@@ -183,7 +184,7 @@ describe("course builder screen (Super Admin)", () => {
   it("a course with running cohorts asks who the recording is for (the video can be picked straight away), and keeps the typed title", async () => {
     await openAddLecture();
     expect(await screen.findByTestId("lecture-add-cohort")).toBeTruthy();
-    expect(screen.getByText("All cohorts")).toBeTruthy();
+    expect(screen.getByText("All batches")).toBeTruthy();
     // The video can be picked straight away: the first step never waits on the cohort list.
     expect(screen.getByTestId("lecture-upload-pick")).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId("lecture-add-title"), "Lecture 5: Psychosis");
@@ -233,6 +234,7 @@ describe("course builder screen (Super Admin)", () => {
   it("moves a lecture up into the week before", async () => {
     await render(<AdminLessonsScreen />);
     await fireEvent.press(await screen.findByTestId("course-manage-course1"));
+    await fireEvent.press(screen.getByTestId("course-order"));
     await fireEvent.press(screen.getByTestId("order-up-l3"));
     await waitFor(() => expect(opsMock.state().lessons[0]!.lessons.find((l) => l.id === "l3")!.week).toBe(1));
   });

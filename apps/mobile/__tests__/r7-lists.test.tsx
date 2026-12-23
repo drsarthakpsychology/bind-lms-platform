@@ -68,7 +68,7 @@ describe("500 rows, a window drawn", () => {
     await waitFor(() => expect(screen.getByTestId("student-s0-check")).toBeTruthy());
     fireEvent.press(screen.getByTestId("student-s0-check"));
     await waitFor(() => expect(screen.getByText("1 selected")).toBeTruthy());
-    expect(screen.getByTestId("bulk-lock")).toBeTruthy();
+    expect(screen.getByTestId("action-more")).toBeTruthy();
     // The ticked row itself shows the tick (a drawn row follows the screen's state).
     expect(screen.getByTestId("student-s0-check").props.accessibilityState.checked).toBe(true);
     expect(screen.getByTestId("student-s1-check").props.accessibilityState.checked).toBe(false);

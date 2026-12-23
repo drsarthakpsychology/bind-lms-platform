@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { pushOnce } from "@/api/prefetch";
 import { Mail } from "lucide-react-native";
 import * as React from "react";
@@ -6,15 +6,17 @@ import { View } from "react-native";
 
 import { Button, Row, RowList, RowsSkeleton, Sheet, T } from "@/ds";
 import { EmptyState, Screen, Locked } from "../ui";
+import { toast } from "@/ds/toast";
 import { space, useTheme } from "@/theme";
 import { adminCalls, useAdminAction, useForm, useForms, useRefreshAdmin } from "../api";
 import { emailReportLine } from "../safe";
 import type { FormResponse } from "../extra";
 import { ago, plural } from "../format";
-import { ActionBar, Check, FilterChips, Loaded, Notice, Quiet, SelectRow, SmallButton, Status, SwipeRow } from "../kit";
+import { ActionBar, Check, FilterChips, ConfirmSheet, Loaded, MoreMenu, Notice, Quiet, SelectRow, SmallButton, Status } from "../kit";
 import { openStudent } from "../nav";
 import { useAdminRole } from "../role";
 import { ContactSheet } from "./people";
+import { openForm, shareForm } from "./form-edit";
 
 /** Forms: each form with how many answered. */
 export function AdminFormsScreen() {
@@ -22,19 +24,17 @@ export function AdminFormsScreen() {
   const { canWrite } = useAdminRole();
   const { refresh, refreshing } = useRefreshAdmin();
   return (
-    <Screen title="Forms" testID="admin-forms" onRefresh={refresh} refreshing={refreshing}>
+    <Screen title="Forms" testID="admin-forms" onRefresh={refresh} refreshing={refreshing} footer={canWrite ? <Button label="New form" onPress={() => pushOnce("/admin/form-edit" as never)} testID="forms-new" /> : undefined}>
       <Loaded q={q} soon what="forms" skeleton={<RowsSkeleton rows={3} />}>
         {(d) =>
           d.items.length ? (
             <RowList>
               {d.items.map((f) => (
-                <SwipeRow key={f.id} enabled={canWrite && f.responses > 0} action={{ label: "Email all", onPress: () => pushOnce(`/admin/form/${f.id}?email=all` as never) }} testID={`swipe-form-${f.id}`}>
-                  <Row testID={`form-${f.id}`} title={f.title} meta={[plural(f.responses, "answer"), f.updatedAt ? `last ${ago(f.updatedAt).toLowerCase()}` : ""].filter(Boolean).join(" · ")} trailing={<Status tone={f.open ? "ok" : "quiet"}>{f.open ? "Open" : "Closed"}</Status>} onPress={() => pushOnce(`/admin/form/${f.id}`)} />
-                </SwipeRow>
+                  <Row key={f.id} testID={`form-${f.id}`} title={f.title} meta={[plural(f.responses, "answer"), f.updatedAt ? `last ${ago(f.updatedAt).toLowerCase()}` : ""].filter(Boolean).join(" · ")} trailing={<Status tone={f.open ? "ok" : "quiet"}>{f.open ? "Open" : "Closed"}</Status>} onPress={() => pushOnce(`/admin/form/${f.id}`)} />
               ))}
             </RowList>
           ) : (
-            <EmptyState mood="empty" title="No forms yet" body="Make one on the website." />
+            <EmptyState mood="empty" title="No forms yet" body={canWrite ? "Press New form to make the first one." : "A Super Admin makes the first one."} />
           )
         }
       </Loaded>
@@ -51,10 +51,26 @@ export function AdminFormScreen() {
   const { canWrite } = useAdminRole();
   const { run, busy } = useAdminAction();
   const [picked, setPicked] = React.useState<Set<string>>(new Set());
+  const [deleting, setDeleting] = React.useState(false);
   const [reading, setReading] = React.useState<FormResponse | null>(null);
   const [emailTo, setEmailTo] = React.useState<string[] | "all" | null>(email === "all" ? "all" : null);
   const total = q.data?.responses ?? q.data?.respondents.length ?? 0;
   const shownCount = q.data?.respondents.length ?? 0;
+  const change = async (action: "open" | "close" | "copy" | "remove") => {
+    const f = q.data;
+    if (!f) return;
+    const r = await run("form-edit", () => adminCalls.changeForm(f.id, action), { tag: action });
+    if (!r) return;
+    if (r.outcome === "deleted") {
+      toast.show("Form deleted.");
+      return router.canGoBack() ? router.back() : router.replace("/admin/forms");
+    }
+    if (r.outcome === "copied") {
+      toast.show("Copy made. It takes no answers until you open it.");
+      return pushOnce(`/admin/form-edit?id=${r.id}` as never);
+    }
+    toast.show(r.outcome === "opened" ? "Open. It takes answers now." : action === "remove" ? "It has answers, so it was closed, not deleted. Every answer is kept." : "Closed. No new answers.");
+  };
   const footer = !canWrite || !total ? undefined : picked.size ? (
     <ActionBar count={picked.size} onClear={() => setPicked(new Set())} testID="form-bar" noun="answers">
       <SmallButton label={`Email ${picked.size}`} icon={<Mail size={18} color={c.ink} />} onPress={() => setEmailTo([...picked])} testID="form-email-some" />
@@ -63,7 +79,13 @@ export function AdminFormScreen() {
     <Button label={emailed ? `Email these ${shownCount}` : `Email all ${total}`} onPress={() => setEmailTo(emailed ? (q.data?.respondents.map((r) => r.id) ?? []) : "all")} testID="form-email-all" />
   );
   return (
-    <Screen title={q.data?.title ?? "Form"} testID="admin-form" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={footer}>
+    <Screen title={q.data?.title ?? "Form"} right={q.data && canWrite ? <MoreMenu title={q.data.title} label="More for this form" testID="form-more" items={[
+        { label: "Change the questions", onPress: () => pushOnce(`/admin/form-edit?id=${q.data!.id}` as never), testID: "form-edit" },
+        q.data.open ? { label: "Stop taking answers", meta: "The link stays, and so do the answers", onPress: () => change("close"), testID: "form-close" } : { label: "Take answers again", onPress: () => change("open"), testID: "form-reopen" },
+        !!q.data.url && { label: "Open the form", meta: "See it the way people do", onPress: () => openForm(q.data!.url!), testID: "form-view" },
+        { label: "Make a copy", meta: "The questions, without the answers", onPress: () => change("copy"), testID: "form-copy" },
+        { label: "Delete", danger: true, meta: "A form with answers is closed instead", onPress: () => setDeleting(true), testID: "form-delete" },
+      ]} /> : undefined} testID="admin-form" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={footer}>
       <Loaded q={q} soon what="this form" skeleton={<RowsSkeleton rows={5} />}>
         {(f) => {
           const all = f.respondents.length > 0 && f.respondents.every((r) => picked.has(r.id));
@@ -75,6 +97,8 @@ export function AdminFormScreen() {
                   <T v="small" tone="muted">
                     {plural(f.responses, "answer")}
                   </T>
+                  <View style={{ flex: 1 }} />
+                  {f.url ? <SmallButton label="Share the link" onPress={() => shareForm(f.title, f.url!)} testID="form-share" /> : null}
                 </View>
               </View>
               <FilterChips
@@ -133,6 +157,7 @@ export function AdminFormScreen() {
               ) : (
                 <Quiet>Nobody has answered yet.</Quiet>
               )}
+              <ConfirmSheet open={deleting} onClose={() => setDeleting(false)} title={`Delete ${f.title}?`} body={f.responses ? "It has answers, so it is closed and kept, with every answer. Nobody can fill it any more." : "Nobody has answered it. It goes for good, and its link stops working."} confirm={f.responses ? "Close it" : "Delete"} danger busy={busy === "remove"} onConfirm={() => void change("remove").then(() => setDeleting(false))} testID="form-delete-sheet" />
               <Sheet open={!!reading} onClose={() => setReading(null)} title={reading?.name} testID="response-sheet">
                 {reading ? (
                   <View style={{ gap: space[4] }}>
