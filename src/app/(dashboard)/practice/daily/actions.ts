@@ -8,7 +8,6 @@ import {
   apply,
   cleanLog,
   dailyPick,
-  dailyStreak,
   hintUsesAllowance,
   MAX_HINTS,
   pickPractice,
@@ -30,6 +29,7 @@ import { refusalW } from "@/lib/games/daily/workup/refusal";
 import { admin, cohortPeers, currentPlayer, isMissing } from "@/lib/games/server";
 import { hintedItems, hintStatus, spendHint, type HintStatus } from "@/lib/hints/server";
 import { itemKey } from "@/lib/hints/rules";
+import { myStreak } from "@/lib/points/data";
 import { awardXp, XP_SOURCES } from "@/lib/leagues/xp";
 import type { DailyCase } from "@/lib/games/daily/types";
 import { flagAiCase, getAiPracticeCase, loadAiCase } from "@/lib/ai-cases";
@@ -46,7 +46,8 @@ export type DailyMeta = {
   playedDays: string[];
   /** Hints left today (free, bought and spare), counted on the server. */
   hints: HintStatus | null;
-  cohort: (CohortStats & { scope: "batch" | "everyone" }) | null;
+  /** The batch today (`mine`: which share this student is in). Shown as shares only (batch-result.tsx). */
+  cohort: (CohortStats & { scope: "batch" | "everyone"; mine?: "quick" | "solved" | "missed" | null }) | null;
   /** False when results can't be saved yet (table missing): the browser keeps them. */
   stored: boolean;
 };
@@ -116,15 +117,17 @@ async function meta(userId: string, day: string, stored: boolean, withCohort: bo
     const out: DailyMeta = {
       ...base,
       playedDays,
-      streak: dailyStreak(playedDays, day),
+      // The one streak of the whole platform, rest day included; a case finished a moment ago counts at once.
+      streak: (await myStreak(userId, { history: Object.fromEntries(playedDays.map((d) => [d, 1])), streak: { count: 0, best: 0, lastDay: null, freezes: 0 } })).days,
       hints,
     };
     if (withCohort) {
       const peers = await cohortPeers(userId);
-      const q = () => db.from(TABLE).select("status, clues, score").eq("mode", "daily").eq("day", day).neq("status", "playing");
+      const q = () => db.from(TABLE).select("user_id, status, clues, score").eq("mode", "daily").eq("day", day).neq("status", "playing");
       const { data: rows } = peers ? await allRowsIn(peers, (c) => q().in("user_id", c).order("id")) : await allRows(() => q().order("id"));
       const stats = summariseCohort((rows ?? []).map((r) => ({ status: String(r.status), clues: Number(r.clues), score: Number(r.score) })));
-      out.cohort = { ...stats, scope: peers ? "batch" : "everyone" };
+      const own = (rows ?? []).find((r) => r.user_id === userId);
+      out.cohort = { ...stats, scope: peers ? "batch" : "everyone", mine: !own ? null : own.status !== "solved" ? "missed" : Number(own.clues) <= 3 ? "quick" : "solved" };
     }
     return out;
   } catch {

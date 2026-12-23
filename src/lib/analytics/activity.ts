@@ -131,7 +131,7 @@ async function readActivity() {
       watchMin: Math.round((pr?.watchedSeconds ?? 0) / 60),
       xp: st?.xp ?? 0,
       level: st ? levelFor(st.xp).title : "None",
-      streak: st ? liveStreak(st.streak, today) : 0,
+      streak: st ? liveStreak(st.streak, today, st.history) : 0,
       accuracy: st && st.answered ? Math.round((st.correct / st.answered) * 100) : null,
       mastery: st ? domainMastery(st.coach, "all").pct : 0,
       practice,
@@ -193,7 +193,7 @@ export async function loadStudentDetail(userId: string) {
       ? {
           xp: st.xp,
           level: levelFor(st.xp),
-          streak: liveStreak(st.streak, today),
+          streak: liveStreak(st.streak, today, st.history),
           best: st.streak.best,
           accuracy: st.answered ? Math.round((st.correct / st.answered) * 100) : null,
           answered: st.answered,

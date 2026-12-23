@@ -223,7 +223,7 @@ export async function loadQuests(userId: string, now = new Date()): Promise<Ques
   if (s) {
     await core.settleEarnings(supabaseDb, userId, {
       today: day,
-      streak: liveStreak(s.streak, day),
+      streak: liveStreak(s.streak, day, s.history),
       streakKeptToday: s.streak.lastDay === day,
       goalHit: s.daily.day === day && s.daily.goalHit,
       questsDone: done,

@@ -268,7 +268,7 @@ export function computeLearningInsights(rows: InsightRow[], catalog: InsightCata
       lastActive: started ? last : null,
       daysInactive: started && last ? Math.max(0, daysBetween(last, today)) : null,
       xp: Math.max(0, Math.round(num(s.xp))),
-      streak: safe(() => liveStreak(s.streak, today), 0),
+      streak: safe(() => liveStreak(s.streak, today, s.history), 0),
       sectionsDone: [...doneBy.values()].reduce((a, b) => a + b, 0),
       modulesCompleted,
       testsTaken: myPcts.length,

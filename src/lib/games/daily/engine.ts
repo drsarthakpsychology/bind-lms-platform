@@ -180,18 +180,8 @@ export function shareText(opts: { grid: string; solved: boolean; clue: number; s
   return lines.join("\n");
 }
 
-/** Consecutive IST days played, ending today or yesterday. `days` is any order, may repeat. */
-export function dailyStreak(days: string[], today: string): number {
-  const set = new Set(days);
-  const back = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) - n * 86400000).toISOString().slice(0, 10);
-  let cur = set.has(today) ? today : set.has(back(today, 1)) ? back(today, 1) : null;
-  let n = 0;
-  while (cur && set.has(cur)) {
-    n++;
-    cur = back(cur, 1);
-  }
-  return n;
-}
+/** Days in a row from the days played on this device (before anything is stored). Same rule as everywhere: one rest day a week. */
+export const dailyStreak = (days: string[], today: string): number => daysInARow(new Set(days), today);
 
 export type CohortRow = { status: string; clues: number; score: number };
 export type CohortStats = { played: number; solved: number; within3: number; pctWithin3: number; avgScore: number };
@@ -208,6 +198,17 @@ export function summariseCohort(rows: CohortRow[]): CohortStats {
     pctWithin3: played ? Math.round((within3 / played) * 100) : 0,
     avgScore: played ? Math.round(done.reduce((a, r) => a + r.score, 0) / played) : 0,
   };
+}
+
+/** Fewer finished than this and the batch's result is not shown: a share of three people points at them. */
+export const MIN_FOR_SHARES = 5;
+
+/** How the batch did, as shares that add to 100. Never a number of students. Null while too few have finished. */
+export function batchShares(s: Pick<CohortStats, "played" | "solved" | "within3">): { quick: number; solved: number; missed: number } | null {
+  if (s.played < MIN_FOR_SHARES) return null;
+  const quick = Math.round((s.within3 / s.played) * 100);
+  const missed = Math.round(((s.played - s.solved) / s.played) * 100);
+  return { quick, missed, solved: Math.max(0, 100 - quick - missed) };
 }
 
 /** Same case for everyone on an IST day: a fixed shuffle, stepped one per day. */

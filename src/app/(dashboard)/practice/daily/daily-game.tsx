@@ -34,6 +34,7 @@ import { trackLearn } from "@/lib/learn/track";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { searchDiagnoses, type Diagnosis } from "@/lib/games/diagnoses";
+import { BatchResult } from "./batch-result";
 import { dailyStreak, hintPoints, MAX_CLUES, shareText, type Action, type PracticeRecord } from "@/lib/games/daily/engine";
 import type { CaseRest, CaseView } from "@/lib/games/daily/view";
 import type { InvestigationKind } from "@/lib/games/daily/types";
@@ -799,12 +800,7 @@ function Result({ game, gain, streak, onNextPractice, pending }: { game: Game; g
             </span>
           )}
         </div>
-        {v.mode === "daily" && meta.cohort && meta.cohort.played > 0 && (
-          <p className="mt-3 text-sm font-semibold">
-            <Users className="mr-1 inline size-4" aria-hidden />
-            {meta.cohort.pctWithin3}% of {meta.cohort.scope === "batch" ? "your batch" : "players today"} solved in 3 clues or fewer ({meta.cohort.played} played, average {meta.cohort.avgScore} points).
-          </p>
-        )}
+        {v.mode === "daily" && meta.cohort ? <BatchResult stats={meta.cohort} className="mx-auto mt-5 w-full max-w-md" /> : null}
       </div>
 
       {v.mode === "daily" && (
@@ -1148,12 +1144,7 @@ function WorkupEnd({ game, gain, onNextPractice, pending }: { game: Game; gain: 
           +{gain.xp} XP
         </p>
       ) : null}
-      {v.mode === "daily" && cohort && cohort.played > 1 ? (
-        <p className="text-sm text-muted-foreground">
-          <Users className="mr-1 inline size-4" aria-hidden />
-          {cohort.scope === "batch" ? "Your batch" : "Everyone"} today: average score {cohort.avgScore}.
-        </p>
-      ) : null}
+      {v.mode === "daily" && cohort ? <BatchResult stats={cohort} className="max-w-md py-2" /> : null}
       <div className="flex flex-wrap gap-2">
         <button type="button" className={btnPrimary} disabled={pending} onClick={onNextPractice}>
           <Shuffle className="size-4" aria-hidden /> Work up another case

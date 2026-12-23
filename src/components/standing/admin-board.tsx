@@ -2,21 +2,20 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { BoardSwitch } from "@/components/standing/board-switch";
+import { chipClass, chipRow } from "@/components/ds";
 import { BOARDS } from "@/lib/standing/boards";
 import { adminQueryString, type AdminBoardKey, type AdminPage, type AdminSort } from "@/lib/standing/admin-board";
 import { cn } from "@/lib/utils";
 
 const control = "h-11 rounded-md border-2 border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/60 md:text-sm";
 
-/** The board's own small line under each name. */
-function detail(board: AdminBoardKey, extra: AdminPage["rows"][number]["extra"]): string {
-  if (board === "league") return `${extra.tier ?? "Neuron"} league`;
-  if (board === "quiz") return `${extra.xp ?? 0} XP all time · ${extra.streak ?? 0} day streak`;
-  return `Level ${extra.level ?? 1} · ${extra.hours ?? 0} h on VIBHA`;
-}
+/** All time is ?board=all; this week needs nothing. */
+const withBoard = (board: AdminBoardKey, qs: string) => (board === "overall" ? `${qs ? `${qs}&` : "?"}board=all` : qs);
 
-const UNIT: Record<AdminBoardKey, string> = { league: "pts", quiz: "XP", overall: "pts" };
+/** The other numbers, under each name. */
+function detail(board: AdminBoardKey, extra: AdminPage["rows"][number]["extra"]): string {
+  return board === "league" ? `Last week ${extra.last ?? 0} · all time ${extra.all ?? 0}` : `This week ${extra.now ?? 0} · last week ${extra.last ?? 0}`;
+}
 
 /**
  * What an admin sees on a student leaderboard: every student in the chosen
@@ -26,7 +25,7 @@ const UNIT: Record<AdminBoardKey, string> = { league: "pts", quiz: "XP", overall
 export function AdminBoard({ board, data }: { board: AdminBoardKey; data: AdminPage }) {
   const b = BOARDS[board];
   const q = data.query;
-  const href = (patch: Parameters<typeof adminQueryString>[1]) => `${b.href}${adminQueryString(q, patch)}`;
+  const href = (patch: Parameters<typeof adminQueryString>[1]) => `${b.href}${withBoard(board, adminQueryString(q, patch))}`;
   const sortLink = (sort: AdminSort) => href({ sort, dir: q.sort === sort && q.dir === "asc" ? "desc" : "asc", page: 1 });
   const arrow = (sort: AdminSort) => (q.sort === sort ? (q.dir === "asc" ? " ↑" : " ↓") : "");
   const cohortName = q.cohort ? data.cohorts.find((c) => c.id === q.cohort)?.name : null;
@@ -35,17 +34,23 @@ export function AdminBoard({ board, data }: { board: AdminBoardKey; data: AdminP
 
   return (
     <div className="mx-auto w-full max-w-5xl min-w-0 space-y-6 px-1 sm:px-0">
-      <BoardSwitch active={board} />
       <header className="min-w-0">
-        <p className="text-eyebrow text-link">{b.period}</p>
-        <h1 className="text-h1 [overflow-wrap:anywhere]">{b.label}</h1>
-        <p className="mt-1 text-sm">{b.explainer}</p>
+        <h1 className="text-h1 [overflow-wrap:anywhere]">Leaderboard</h1>
+        <nav aria-label="Points" className={cn(chipRow, "my-3")}>
+          {(["league", "overall"] as const).map((k) => (
+            <Link key={k} href={`${b.href}${withBoard(k, adminQueryString(q, { page: 1 }))}`} aria-current={k === board ? "page" : undefined} className={chipClass(k === board)}>
+              {BOARDS[k].label}
+            </Link>
+          ))}
+        </nav>
+        <p className="text-sm">{b.explainer}</p>
         <p className="text-caption text-muted-foreground">
           {cohortName ?? "All cohorts"}. Every student, full names. {data.total} {data.total === 1 ? "student" : "students"}.
         </p>
       </header>
 
       <form method="get" action={b.href} role="search" className="flex flex-wrap items-end gap-3">
+        {board === "overall" ? <input type="hidden" name="board" value="all" /> : null}
         <label className="flex min-w-0 flex-1 basis-56 flex-col gap-1 text-sm font-semibold">
           Name
           <Input type="search" name="q" defaultValue={q.q} placeholder="Search a name" autoComplete="off" />
@@ -90,7 +95,7 @@ export function AdminBoard({ board, data }: { board: AdminBoardKey; data: AdminP
                 <th scope="col" className="hidden w-40 px-3 py-2 sm:table-cell" aria-sort={q.sort === "cohort" ? (q.dir === "asc" ? "ascending" : "descending") : undefined}>
                   <Link href={sortLink("cohort")} className="underline-offset-4 hover:underline">Cohort{arrow("cohort")}</Link>
                 </th>
-                <th scope="col" className="w-24 px-3 py-2 text-right">{UNIT[board] === "XP" ? "XP" : "Points"}</th>
+                <th scope="col" className="w-24 px-3 py-2 text-right">Points</th>
               </tr>
             </thead>
             <tbody className="divide-y-2 divide-foreground/10">

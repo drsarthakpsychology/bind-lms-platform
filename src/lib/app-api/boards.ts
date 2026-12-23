@@ -1,7 +1,6 @@
 import "server-only";
-import { loadMyLeague } from "@/lib/leagues/board";
 import { loadQuizBoard } from "@/lib/learn/leaderboard";
-import { loadMyBoard } from "@/lib/standing/board";
+import { loadPlainBoard } from "@/lib/points/view";
 import { loadMyCohorts } from "@/lib/cohorts/access";
 import { BOARDS, scopeLine } from "@/lib/standing/boards";
 import { loadAccuracyBoard } from "@/lib/games-sims/server/results";
@@ -11,11 +10,11 @@ import type { AdminQuery } from "@/lib/standing/admin-board";
 import type { Leaderboard } from "./contract-practise-admin";
 
 /**
- * Leaderboards for the app, from the website's own board loaders: the weekly
- * league (loadMyLeague), the quiz board (loadQuizBoard), the overall board
- * (loadMyBoard) and each game's accuracy board (loadAccuracyBoard). Every
- * board shows the student's own cohort only, as on the website. Other
- * students' account ids are never sent.
+ * Leaderboards for the app. The app of today reads GET /leaderboards/points
+ * (src/lib/points/view.ts). The three boards here answer older installed apps,
+ * with the same points behind them, and the admin's list. The quiz board and
+ * each game's accuracy board are as before. Every board shows the student's
+ * own cohort only; other students' account ids are never sent.
  */
 export const BOARD_GATES: Record<"league" | "quiz" | "overall", ApiGate> = {
   league: { path: "/leaderboard" },
@@ -57,23 +56,13 @@ export async function adminLeaderboard(board: "league" | "quiz" | "overall", que
 export async function leaderboard(board: "league" | "quiz" | "overall", userId: string): Promise<Leaderboard> {
   const b = BOARDS[board];
   const head = { v: 1 as const, board, label: b.label, period: b.period, explainer: b.explainer };
-  if (board === "league") {
-    const data = await loadMyLeague(userId);
-    const rows = data.league.view.flatMap((x) => (x.entry ? [{ rank: x.entry.rank, name: x.entry.name, points: x.entry.points, me: x.entry.me, title: x.entry.title, extra: { look: x.entry.look } }] : []));
-    return { ...head, scope: null, rows, me: { rank: data.league.myRank, total: data.groupSize }, raw: data as unknown as Record<string, unknown> };
-  }
   if (board === "quiz") {
     const [{ rows, myRank, total }, line] = await Promise.all([loadQuizBoard(userId, { strict: true }), scope(userId)]);
     return { ...head, scope: line, rows: rows.map((r) => ({ rank: r.rank, name: r.name, points: r.weekXp, me: r.me, title: null, extra: { xp: r.xp, streak: r.streak } })), me: { rank: myRank, total }, raw: {} };
   }
-  const [{ rows, me }, line] = await Promise.all([loadMyBoard(userId), scope(userId)]);
-  return {
-    ...head,
-    scope: line,
-    rows: rows.map((r) => ({ rank: r.rank, name: r.name, points: r.points, me: r.userId === userId, title: r.title, extra: { level: r.level, hours: r.hours, lessonsDone: r.lessonsDone } })),
-    me: { rank: me?.rank ?? null, total: rows.length },
-    raw: me ? { me: { ...me, userId: undefined } } : {},
-  };
+  const [rows, line] = await Promise.all([loadPlainBoard(userId, board === "league" ? "week" : "all"), scope(userId)]);
+  // No "number 60 of 69": older apps only write that line when they get a place.
+  return { ...head, scope: line, rows: rows.map((r) => ({ ...r, title: null, extra: null })), me: { rank: null, total: rows.length }, raw: {} };
 }
 
 export async function gameBoard(game: GameBoard, userId: string): Promise<Leaderboard> {

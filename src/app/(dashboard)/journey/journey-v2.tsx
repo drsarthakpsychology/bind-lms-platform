@@ -1,44 +1,20 @@
-import { Trophy } from "lucide-react";
-import { PageFrame, Row, RowList, Section, ProgressLine } from "@/components/ds";
+import { PageFrame, Section, Tile, TileGrid } from "@/components/ds";
+import { LEADERBOARD } from "@/lib/standing/boards";
 
 export type JourneyStat = { label: string; value: string; sub?: string };
 
 /**
- * My journey (new design). One purpose: your own numbers. The level leads
- * (the one thing that moves), the six numbers sit in a plain grid with no
- * boxes, and the leaderboard is one row at the end.
+ * My journey (new design). One purpose: your own numbers. The two numbers of
+ * the leaderboard lead and open it, the others sit in a plain grid.
  */
-export function JourneyV2({
-  level,
-  title,
-  levelPct,
-  points,
-  rank,
-  stats,
-  board,
-}: {
-  level: number;
-  title: string;
-  /** 0 to 1: how far through this level. */
-  levelPct: number;
-  points: number | null;
-  rank: number | null;
-  stats: JourneyStat[];
-  board: { href: string; label: string };
-}) {
-  const pct = Math.round(levelPct * 100);
+export function JourneyV2({ week, points, streak, stats }: { week: number | null; points: number | null; streak: number; stats: JourneyStat[] }) {
   return (
     <PageFrame title="My journey" area="me" lead="Private to you and your faculty.">
-      <section aria-label="Your level" className="flex min-w-0 max-w-xl flex-col gap-3">
-        <p className="type-small text-muted-foreground">{title}</p>
-        <p className="type-display type-num">Level {level}</p>
-        <ProgressLine pct={pct} label={`Level ${level} progress`} />
-        <p className="type-small text-muted-foreground type-num">
-          {pct}% to level {level + 1}
-          {points != null ? ` · ${points} points` : ""}
-          {rank ? ` · place ${rank} overall` : ""}
-        </p>
-      </section>
+      <TileGrid label="My points" className="lg:grid-cols-4!">
+        <Tile tone="blue" href={LEADERBOARD.href} label="Points this week" big={week === null ? undefined : String(week)} title={week === null ? "Not loaded" : undefined} meta="Leaderboard" />
+        <Tile href={LEADERBOARD.href} label="All time" big={points === null ? undefined : String(points)} title={points === null ? "Not loaded" : undefined} meta="points" />
+        <Tile tone="wash" size={2} href={LEADERBOARD.href} label="Days in a row" big={String(streak)} />
+      </TileGrid>
 
       <Section id="numbers" title="Your numbers">
         <dl className="grid min-w-0 grid-cols-2 gap-x-6 gap-y-6 border-y border-[var(--ds-hairline)] py-6 md:grid-cols-3">
@@ -52,12 +28,6 @@ export function JourneyV2({
             </div>
           ))}
         </dl>
-      </Section>
-
-      <Section id="standing" title="Standing">
-        <RowList>
-          <Row href={board.href} icon={<Trophy />} title={board.label} trailing={rank ? `Place ${rank}` : undefined} />
-        </RowList>
       </Section>
     </PageFrame>
   );

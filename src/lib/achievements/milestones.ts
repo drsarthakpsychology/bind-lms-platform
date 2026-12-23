@@ -5,7 +5,7 @@ import type { BadgeTone, MilestoneRequirement } from "./rules";
  * VIBHA milestones (owner decision 39: about 30 to 40, each hard-earned,
  * "challenging but earnable, never thousands"). Four groups:
  *   - mastery     : modules finished with a strong test score
- *   - skill       : the daily case, ranked duels and league climbing
+ *   - skill       : the daily case and ranked duels
  *   - consistency : streaks, total XP, repeated promotions
  *   - rare        : secret; the progress line stays hidden until earned
  *
@@ -54,10 +54,6 @@ export const MILESTONES: Milestone[] = [
   { slug: "ms-duel-5", group: "skill", title: "First blood", description: "Won 5 ranked duels.", icon: "⚔", tone: "lime", requirements: { kind: "duels_won", min: 5 } },
   { slug: "ms-duel-25", group: "skill", title: "Duellist", description: "Won 25 ranked duels.", icon: "⚔", tone: "blue", requirements: { kind: "duels_won", min: 25 } },
   { slug: "ms-duel-100", group: "skill", title: "Hundred wins", description: "Won 100 ranked duels.", icon: "⚔", tone: "ink", requirements: { kind: "duels_won", min: 100 } },
-  { slug: "ms-league-up", group: "skill", title: "Moving up", description: "Promoted out of a weekly league.", icon: "▲", tone: "lime", requirements: { kind: "league_promoted", count: 1 } },
-  { slug: "ms-league-circuit", group: "skill", title: "Circuit", description: "Reached the Circuit league.", icon: "▲", tone: "blue", requirements: { kind: "league_promoted", tier: 3 } },
-  { slug: "ms-league-cortex", group: "skill", title: "Cortex", description: "Reached the Cortex league.", icon: "▲", tone: "ink", requirements: { kind: "league_promoted", tier: 4 } },
-  { slug: "ms-league-mind", group: "skill", title: "Mind", description: "Reached Mind, the top league.", icon: "✦", tone: "gold", requirements: { kind: "league_promoted", tier: 5 } },
 
   // Consistency -----------------------------------------------------------
   { slug: "ms-streak-7", group: "consistency", title: "A full week", description: "Studied 7 days in a row.", icon: "⑦", tone: "lime", requirements: { kind: "streak_days", min: 7 } },
@@ -67,8 +63,6 @@ export const MILESTONES: Milestone[] = [
   { slug: "ms-xp-2500", group: "consistency", title: "Steady hands", description: "Earned 2,500 XP.", icon: "✚", tone: "lime", requirements: { kind: "xp_total", min: 2500 } },
   { slug: "ms-xp-10000", group: "consistency", title: "Ten thousand", description: "Earned 10,000 XP.", icon: "✚", tone: "blue", requirements: { kind: "xp_total", min: 10000 } },
   { slug: "ms-xp-25000", group: "consistency", title: "Deep reserves", description: "Earned 25,000 XP.", icon: "✚", tone: "ink", requirements: { kind: "xp_total", min: 25000 } },
-  { slug: "ms-climb-5", group: "consistency", title: "Climber", description: "Promoted 5 times.", icon: "⇡", tone: "blue", requirements: { kind: "league_promoted", count: 5 } },
-  { slug: "ms-climb-15", group: "consistency", title: "Relentless", description: "Promoted 15 times.", icon: "⇡", tone: "ink", requirements: { kind: "league_promoted", count: 15 } },
 
   // Rare (secret) ----------------------------------------------------------
   { slug: "ms-rare-streak-200", group: "rare", title: "Unbroken", description: "Studied 200 days in a row.", icon: "∞", tone: "rose", requirements: { kind: "streak_days", min: 200, secret: true } },
@@ -76,7 +70,6 @@ export const MILESTONES: Milestone[] = [
   { slug: "ms-rare-duel-300", group: "rare", title: "Duel legend", description: "Won 300 ranked duels.", icon: "⚔", tone: "rose", requirements: { kind: "duels_won", min: 300, secret: true } },
   { slug: "ms-rare-case-300", group: "rare", title: "Case hunter", description: "Solved 300 daily cases.", icon: "⌕", tone: "rose", requirements: { kind: "daily_cases_solved", min: 300, secret: true } },
   { slug: "ms-rare-xp-75000", group: "rare", title: "Living library", description: "Earned 75,000 XP.", icon: "❖", tone: "rose", requirements: { kind: "xp_total", min: 75000, secret: true } },
-  { slug: "ms-rare-mind-20", group: "rare", title: "Mind, again and again", description: "Reached Mind and earned 20 promotions.", icon: "✦", tone: "gold", requirements: { kind: "league_promoted", count: 20, tier: 5, secret: true } },
 ];
 
 /** What a locked secret milestone shows instead of its real description. */

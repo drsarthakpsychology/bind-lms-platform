@@ -17,10 +17,9 @@ describe("command palette search", () => {
 
   it("finds both leaderboards, each by its own name", () => {
     const hits = searchPalette(STATIC_ENTRIES, "leaderboard").map((h) => h.id);
-    expect(hits).toEqual(expect.arrayContaining(["board-quiz", "board-overall"]));
-    expect(searchPalette(STATIC_ENTRIES, "quiz leaderboard")[0].id).toBe("board-quiz");
-    expect(searchPalette(STATIC_ENTRIES, "overall leaderboard")[0].id).toBe("board-overall");
-    expect(searchPalette(STATIC_ENTRIES, "rankings")[0].id).toBe("board-overall");
+    expect(hits).toEqual(expect.arrayContaining(["leaderboard"]));
+    expect(searchPalette(STATIC_ENTRIES, "leaderboard")[0].id).toBe("leaderboard");
+    expect(searchPalette(STATIC_ENTRIES, "rankings")[0].id).toBe("leaderboard");
   });
 
   it("admin jobs: reply to doubts, message, add people", () => {

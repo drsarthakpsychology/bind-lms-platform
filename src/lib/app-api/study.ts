@@ -74,11 +74,11 @@ export function moduleSummary(m: StudyModule, s: WebLearnState): ModuleSummary {
   return { id: m.id, num: m.num, title: m.title, emoji: m.emoji, tagline: m.tagline, when: m.when, minutes: m.minutes, status: moduleStatus(m, s.study) };
 }
 
-export function studyHome(s: WebLearnState, today = istToday()): StudyHome {
+export function studyHome(s: WebLearnState, today = istToday(), streak = liveStreak(s.streak, today, s.history)): StudyHome {
   return {
     modules: MODULES.map((m) => moduleSummary(m, s)),
     next: nextOut(courseNext(MODULES, s.study, today)),
-    goal: { points: s.daily.day === today ? s.daily.xp : 0, goal: s.dailyGoal, streak: liveStreak(s.streak, today) },
+    goal: { points: s.daily.day === today ? s.daily.xp : 0, goal: s.dailyGoal, streak },
     courseMinutes: COURSE_MINUTES,
   };
 }

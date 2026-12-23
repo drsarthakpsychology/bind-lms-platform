@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FlaskConical, Trophy } from "lucide-react";
 import { PageFrame, Row, RowList, Section } from "@/components/ds";
 import { SOLO, WITH_OTHERS, type Game } from "@/components/learn/games-list";
-import { BOARDS } from "@/lib/standing/boards";
+import { LEADERBOARD } from "@/lib/standing/boards";
 import { HubNote } from "./hub-parts";
 
 /**
@@ -49,7 +49,7 @@ export function GamesHub({ showLab = false, newCases = null }: { showLab?: boole
       <Group id="with-others" title="With others" games={WITH_OTHERS} />
       <Section id="more-games" title="More">
         <RowList>
-          <Row href={BOARDS.quiz.href} icon={<Trophy />} title={BOARDS.quiz.label} />
+          <Row href={LEADERBOARD.href} icon={<Trophy />} title={LEADERBOARD.label} />
           {showLab ? <Row href="/games/lab" icon={<FlaskConical />} title="Psychology Lab" /> : null}
         </RowList>
       </Section>

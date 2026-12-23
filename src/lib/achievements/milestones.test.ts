@@ -21,8 +21,8 @@ const complete = (best: number): StudyProgress => ({
 });
 
 describe("milestone catalogue", () => {
-  it("has 30–40 milestones in four groups, unique slugs, known kinds", () => {
-    expect(MILESTONES.length).toBeGreaterThanOrEqual(30);
+  it("has 25 to 40 milestones in four groups, unique slugs, known kinds", () => {
+    expect(MILESTONES.length).toBeGreaterThanOrEqual(25);
     expect(MILESTONES.length).toBeLessThanOrEqual(40);
     expect(new Set(MILESTONES.map((m) => m.slug)).size).toBe(MILESTONES.length);
     expect(new Set(MILESTONES.map((m) => m.group))).toEqual(new Set(Object.keys(GROUP_LABEL)));

@@ -269,6 +269,39 @@ export type Leaderboard = {
   admin?: LeaderboardAdmin;
 };
 
+/** One line of the leaderboard. `rank` is null in the lower half: no place is shown there. */
+export type PointsRow = { rank: number | null; name: string; points: number; me: boolean; note?: string; gap?: boolean; look?: string };
+
+/**
+ * GET /leaderboards/points : the one leaderboard (this week, most improved,
+ * OPD teams), my two numbers and my days in a row, for the student's own
+ * current batch. PUT /leaderboards/points { hideName } answers the same.
+ * Never a count of students, never a last place.
+ */
+export type PointsBoard = {
+  v: 1;
+  /** "New week in 3 days". */
+  weekLine: string;
+  /** "Cohort 2". Null: no running batch, so only my own numbers show. */
+  batch: string | null;
+  me: {
+    week: number;
+    weekMax: number;
+    allTime: number;
+    /** The points table with my numbers this week, for the "How points work" sheet. */
+    parts: { key: string; title: string; line: string; points: number; max: number }[];
+    /** How others see me, and whether I can change it yet. */
+    hidden: boolean;
+    canHide: boolean;
+  };
+  notes: string[];
+  streak: { days: number; todayDone: boolean; restLeft: boolean; week: { day: string; state: "done" | "rest" | "missed" | "today" | "later" }[] };
+  /** `line`: one sentence for me under the list. `empty`: what to say when there are no rows. */
+  boards: { id: "week" | "improved" | "teams"; name: string; about: string; rows: PointsRow[]; line: string | null; empty: string }[];
+  /** Last week's winners, by board. */
+  winners: { id: "week" | "improved" | "teams"; label: string; names: string[] }[];
+};
+
 /** The admin board's page and its query (send back as ?q=&cohort=&sort=&dir=&page=). */
 export type LeaderboardAdmin = {
   page: number;

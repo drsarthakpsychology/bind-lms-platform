@@ -1,30 +1,27 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
-import { allRows } from "@/lib/db/all-rows";
-import { addDays } from "@/lib/learn/engine";
 import { istToday } from "@/lib/practice/streaks";
-import { loadStandingFresh } from "@/lib/standing/board";
 import { batchIdFor, sendNotifications } from "@/lib/notify/send";
 import { endedCohortIds } from "@/lib/cohorts/ended";
+import { isTestCohort } from "@/lib/test-mode/rules";
 import { awardEligibleBadges, ensureBadgeCatalog } from "@/lib/achievements/server";
 import { issueMeritCertificate, meritAchievement } from "@/lib/achievements/merit";
-import { closeRows, leagueGroups, loadStudents, loadWeekRows, pointsBetween, type Student } from "./data";
-import { percentileLine, percentileOf } from "./percentile";
-import { zoneNote } from "./relative";
-import { buildStandingUpdate, type Snapshot } from "./standing-update";
-import { clampTier, groupTier, rankGroup } from "./tiers";
-import { championTitle, champions, meritWinners } from "./monthly";
-import { leagueWeek, monthLabel, monthOf, nextMonth, previousMonth, previousWeek, weekdayIndex } from "./week";
+import { readPoints } from "@/lib/points/data";
+import { keepWeeklyPoints } from "@/lib/points/keep";
+import type { Weeks } from "@/lib/points/rules";
+import { loadStudents, type Student } from "./data";
+import { meritWinners, monthTitle } from "./monthly";
+import { monthLabel, monthOf, nextMonth, previousMonth, previousWeek, weekOf, weekdayIndex } from "./week";
 
 /**
- * The scheduled jobs behind leagues:
- * - runStandingJob (Mon + Thu 19:00 IST): on Mondays it first closes last
- *   week and opens this week's groups; then it saves points, sends each
- *   student one short standing update, takes a snapshot for next time and
- *   awards any milestones now earned.
- * - runMonthlyJob (1st of the month): merit certificates and champion titles
- *   for the month that just ended.
- * Every step is idempotent, so a re-run never doubles anything.
+ * The scheduled jobs behind points:
+ * - runStandingJob (Mon + Thu 19:00 IST): keeps the weekly totals, on Mondays
+ *   sends each student who had points last week one short note, and awards any
+ *   milestones now earned.
+ * - runMonthlyJob (1st of the month): merit certificates and the "First in Dec
+ *   2026" title for the month that just ended, running batches only. A week
+ *   belongs to the month its Monday is in.
+ * Every step is safe to run again: nothing is ever sent or given twice.
  */
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -51,199 +48,69 @@ export async function inChunks<T>(items: readonly T[], size: number, fn: (x: T) 
   return errors;
 }
 
-/** Close `week` (points, final place, result). Returns false if it was already closed or has no rows. */
-export async function closeWeek(admin: Admin, week: string): Promise<{ closed: number; error: string | null }> {
-  let read: Awaited<ReturnType<typeof loadWeekRows>>;
-  try {
-    // Strict: an outage is not "the table is missing".
-    read = await loadWeekRows(admin, week, STRICT);
-  } catch (e) {
-    return { closed: 0, error: `close week: ${e instanceof Error ? e.message : String(e)}` };
-  }
-  const { rows, ready } = read;
-  if (!ready) return { closed: 0, error: "league_weeks is missing (run 2026_11_leagues.sql)." };
-  if (!rows.length || rows.every((r) => r.result)) return { closed: 0, error: null };
-  // Strict: a week is never closed on points from a read that did not finish.
-  let pts: Awaited<ReturnType<typeof pointsBetween>>;
-  try {
-    pts = await pointsBetween(admin, week, addDays(week, 7), undefined, STRICT);
-  } catch (e) {
-    return { closed: 0, error: `close week: ${e instanceof Error ? e.message : String(e)}` };
-  }
-  const done = closeRows(rows, new Map([...pts].map(([k, v]) => [k, v.total])));
-  const groupOf = new Map(rows.map((r) => [r.user_id, r.group_no]));
-  const now = new Date().toISOString();
-  const upd = done.map((c) => ({ week, user_id: c.userId, tier: c.tier, group_no: groupOf.get(c.userId) ?? 1, points: c.points, final_rank: c.rank, result: c.result, updated_at: now }));
-  for (let i = 0; i < upd.length; i += 500) {
-    const { error } = await admin.from("league_weeks").upsert(upd.slice(i, i + 500), { onConflict: "week,user_id" });
-    if (error) return { closed: i, error: error.message };
-  }
-  return { closed: upd.length, error: null };
-}
-
-/** Write this week's groups (once) and the latest points. */
-async function saveWeek(admin: Admin, week: string, students: readonly Student[], points: ReadonlyMap<string, number>) {
-  // Strict: throws on an outage (the caller stops the job) instead of building groups from nothing.
-  const g = await leagueGroups(admin, week, students, STRICT);
-  const now = new Date().toISOString();
-  const rows = g.groups.map((x) => ({ week, user_id: x.userId, tier: x.tier, group_no: x.groupNo, points: points.get(x.userId) ?? 0, updated_at: now }));
-  for (let i = 0; i < rows.length; i += 500) {
-    const { error } = await admin.from("league_weeks").upsert(rows.slice(i, i + 500), { onConflict: "week,user_id" });
-    if (error) return { groups: g, error: error.message };
-  }
-  return { groups: g, error: null as string | null };
-}
-
-type SnapRow = { user_id: string; taken_on: string; week: string; league_rank: number | null; points: number; percentile: number | null; ahead: string[] | null };
-
-/** The job's reads: an outage throws, it never reads as empty, zero or "not there yet". */
+/** The job's reads: an outage throws, it never reads as empty. */
 const STRICT = { strict: true } as const;
 
 /** Added to the errors when the job stops before saving anything further. */
 const STOPPED = "stopped early: nothing more was saved, run the job again";
 
-export type StandingReport = { week: string; monday: boolean; closed: number; students: number; notified: number; snapshots: number; badges: number; catalog: number; errors: string[] };
+export type StandingReport = { week: string; monday: boolean; students: number; notified: number; kept: number; badges: number; catalog: number; errors: string[] };
 
-/** Students whose every batch is marked ended: league points still count, but no automatic notice goes to them. */
+/** Students whose every batch is marked ended: no automatic notice goes to them. */
 async function endedOnly(admin: Admin, students: readonly Student[]): Promise<Set<string>> {
   const ended = await endedCohortIds(admin, [...new Set(students.flatMap((s) => s.cohortIds ?? []))]);
   return new Set(students.filter((s) => s.cohortIds?.length && s.cohortIds.every((c) => ended.has(c))).map((s) => s.id));
 }
 
+/** Monday's note: last week in one line. No place, no comparison with anyone. */
+export function mondayNote(last: number, before: number): { title: string; body: string } {
+  const up = before > 0 && last > before ? ` That is ${last - before} more than the week before.` : "";
+  return { title: `Last week: ${last} ${last === 1 ? "point" : "points"}`, body: `Well done.${up} A new week has started, and everyone is at zero.` };
+}
+
 export async function runStandingJob(now: Date = new Date(), opts: { notify?: boolean } = {}): Promise<StandingReport> {
   const admin = createAdminClient();
   const today = istToday(now);
-  const week = leagueWeek(now);
+  const week = weekOf(today);
   const monday = weekdayIndex(today) === 0;
   const errors: string[] = [];
-  const report: StandingReport = { week, monday, closed: 0, students: 0, notified: 0, snapshots: 0, badges: 0, catalog: 0, errors };
+  const report: StandingReport = { week, monday, students: 0, notified: 0, kept: 0, badges: 0, catalog: 0, errors };
 
   const cat = await ensureBadgeCatalog(admin).catch((e) => ({ added: 0, error: String(e) }));
   report.catalog = cat.added;
   if (cat.error) errors.push(`badges: ${cat.error}`);
 
-  // 1. Monday: close last week before anything reads this week's tiers.
-  if (monday) {
-    const c = await closeWeek(admin, previousWeek(week));
-    report.closed = c.closed;
-    if (c.error) {
-      // This week's groups are built from last week's results: stop here, a re-run finishes the job.
-      errors.push(c.error, STOPPED);
-      return report;
-    }
-  }
-
-  // 2. Points now, and this week's groups.
+  // 1. Students and points. Either read failing stops the job: nobody is told a number worked out from half the records.
   let students: Student[];
+  let weeks: Weeks;
   try {
     students = await loadStudents(admin, STRICT);
+    weeks = (await readPoints(admin, now)).weeks;
   } catch (e) {
-    errors.push(`students: ${e instanceof Error ? e.message : String(e)}`, STOPPED);
+    errors.push(e instanceof Error ? e.message : String(e), STOPPED);
     return report;
   }
   report.students = students.length;
   if (!students.length) {
-    // No students at all means the read failed, not that the school is empty.
     errors.push("students: none could be read", STOPPED);
     return report;
   }
-  let pts: Awaited<ReturnType<typeof pointsBetween>>;
-  try {
-    // Strict: points from a read that did not finish are never saved.
-    pts = await pointsBetween(admin, week, addDays(week, 7), undefined, STRICT);
-  } catch (e) {
-    errors.push(`points: ${e instanceof Error ? e.message : String(e)}`, STOPPED);
-    return report;
-  }
-  const wp = new Map([...pts].map(([k, v]) => [k, v.total]));
-  let savedWeek: Awaited<ReturnType<typeof saveWeek>>;
-  try {
-    savedWeek = await saveWeek(admin, week, students, wp);
-  } catch (e) {
-    errors.push(`league groups: ${e instanceof Error ? e.message : String(e)}`, STOPPED);
-    return report;
-  }
-  const { groups, error } = savedWeek;
-  if (error) errors.push(`league_weeks: ${error}`);
 
-  // 3. Percentiles (private) on all-time overall points.
-  const by = new Map(students.map((s) => [s.id, s]));
-  // loadStandingFresh throws when any part of its read fails. Then no
-  // percentile is worked out at all: none is saved and none is sent.
-  let standingOk = true;
-  const standing = await loadStandingFresh().catch((e: unknown) => {
-    standingOk = false;
-    errors.push(`standing: ${e instanceof Error ? e.message : String(e)} (percentiles left as they were)`);
-    return { rows: [] as { userId: string; points: number }[] };
-  });
-  const overall = new Map(standing.rows.filter((r) => by.has(r.userId)).map((r) => [r.userId, r.points]));
-  const allOverall = [...overall.values()];
+  // 2. The kept weekly totals (also every ten minutes with the reminders).
+  const kept = await keepWeeklyPoints(admin, now).catch((e: unknown) => ({ ok: false, rows: 0, note: e instanceof Error ? e.message : String(e) }));
+  report.kept = kept.rows;
+  if (!kept.ok && kept.note) errors.push(`weekly points: ${kept.note}`);
 
-  // 4. Earlier snapshots (for "passed you" and the month's percentile change).
-  const month = monthOf(today);
-  // Every row, a page at a time (one read stops at 1000 rows). Ordered by day,
-  // then person, so pages never repeat or skip a row.
-  const snaps = await allRows<SnapRow>(() =>
-    admin
-      .from("standing_snapshots")
-      .select("user_id, taken_on, week, league_rank, points, percentile, ahead")
-      .gte("taken_on", addDays(month, -45))
-      .lt("taken_on", today)
-      .order("taken_on", { ascending: true })
-      .order("user_id", { ascending: true }),
-  );
-  const snapReady = !snaps.error;
-  if (snaps.error) errors.push(`standing_snapshots: ${snaps.error.message ?? "read failed"}`);
-  const past = new Map<string, SnapRow[]>();
-  for (const s of (snaps.data ?? []) as SnapRow[]) past.set(s.user_id, [...(past.get(s.user_id) ?? []), s]);
+  const last = previousWeek(week);
+  const points = (w: string, id: string) => weeks.get(w)?.get(id)?.total ?? 0;
 
-  const names = new Map(students.map((s) => [s.id, s.publicName]));
-  const byGroup = new Map<number, string[]>();
-  for (const g of groups.groups) byGroup.set(g.groupNo, [...(byGroup.get(g.groupNo) ?? []), g.userId]);
-  const tierOf = new Map(groups.groups.map((g) => [g.userId, g.tier]));
-
-  const snapshots: (Omit<SnapRow, "percentile"> & { percentile?: number | null })[] = [];
-  const messages: { userId: string; title: string; body: string }[] = [];
-  for (const [, ids] of byGroup) {
-    const ranked = rankGroup(ids.map((id) => ({ userId: id, tier: clampTier(tierOf.get(id)), points: wp.get(id) ?? 0 })));
-    const tier = groupTier(ranked);
-    const pointsList = ranked.map((r) => r.points);
-    ranked.forEach((r, i) => {
-      const ahead = ranked.filter((o) => o.points > r.points).map((o) => o.userId);
-      const pct = standingOk ? percentileOf(overall.get(r.userId) ?? 0, allOverall.length ? allOverall : [0]) : null;
-      const mine = past.get(r.userId) ?? [];
-      const baseline = [...mine].reverse().find((s) => s.taken_on < month) ?? mine.find((s) => s.taken_on >= month);
-      const delta = !pct || baseline?.percentile == null ? null : pct.percentile - baseline.percentile;
-      // Without a percentile the column is left out of the row, so a re-run of
-      // the job on the same day never wipes one that was saved earlier.
-      snapshots.push({ user_id: r.userId, taken_on: today, week, league_rank: r.rank, points: r.points, ...(pct ? { percentile: pct.percentile } : {}), ahead });
-      const last = [...mine].reverse().find((s) => s.week === week);
-      const closed = monday ? groups.closed.get(r.userId) ?? null : null;
-      const active = r.points > 0 || (closed && closed.points > 0) || (last && last.points > 0);
-      if (!active) return;
-      const before: Snapshot | null = !monday && last && last.league_rank ? { rank: last.league_rank, points: last.points, ahead: last.ahead ?? [] } : null;
-      const zone = zoneNote(pointsList, i, clampTier(tierOf.get(r.userId) ?? tier));
-      const u = buildStandingUpdate({
-        before,
-        now: { rank: r.rank, points: r.points, ahead },
-        groupPoints: pointsList,
-        names,
-        closed: closed ? { rank: closed.rank, tier: closed.tier, result: closed.result, nextTier: closed.nextTier } : null,
-        zone: zone.kind === "none" ? null : zone.text,
-        percentile: pct ? percentileLine(pct, delta) : null,
-      });
-      messages.push({ userId: r.userId, ...u });
-    });
-  }
-
-  // 5. One short in-app note each (no email).
-  // Once per student per IST day: a re-run of the job (Vercel retries, a
-  // manual run) finds today's batch and skips whoever already has it.
-  if (opts.notify !== false) {
+  // 3. Mondays: one short note under the bell, once per student per day however often the job runs.
+  if (monday && opts.notify !== false) {
     const batchId = batchIdFor(`standing:${today}`);
     const quiet = await endedOnly(admin, students);
-    const failed = await inChunks(messages.filter((m) => !quiet.has(m.userId)), 8, async (m) => {
-      const res = await sendNotifications({ userIds: [m.userId], title: m.title, html: `<p>${esc(m.body)}</p><p><a href="/leaderboard">See your league</a></p>`, type: "message", sentBy: null, alsoEmail: false, batchId });
+    const failed = await inChunks(students.filter((s) => points(last, s.id) > 0 && !quiet.has(s.id)), 8, async (s) => {
+      const note = mondayNote(points(last, s.id), points(previousWeek(last), s.id));
+      const res = await sendNotifications({ userIds: [s.id], title: note.title, html: `<p>${esc(note.body)}</p><p><a href="/leaderboard">See the leaderboard</a></p>`, type: "message", sentBy: null, alsoEmail: false, batchId });
       if (!res.error) {
         if (res.created) report.notified++;
       } else if (!errors.includes(res.error)) errors.push(res.error);
@@ -251,18 +118,9 @@ export async function runStandingJob(now: Date = new Date(), opts: { notify?: bo
     for (const e of failed) errors.push(`notify: ${e}`);
   }
 
-  // 6. Snapshots for next time.
-  if (snapReady) {
-    for (let i = 0; i < snapshots.length; i += 500) {
-      const { error: e } = await admin.from("standing_snapshots").upsert(snapshots.slice(i, i + 500), { onConflict: "user_id,taken_on" });
-      if (e) errors.push(`snapshots: ${e.message}`);
-      else report.snapshots += Math.min(500, snapshots.length - i);
-    }
-  }
-
-  // 7. Milestones now earned (streaks, XP, leagues, duels, cases).
-  const activeIds = [...new Set(messages.map((m) => m.userId))];
-  const badgeErrors = await inChunks(activeIds, 5, async (id) => {
+  // 4. Milestones now earned (days in a row, duels, cases), for whoever did something lately.
+  const active = students.filter((s) => points(week, s.id) > 0 || points(last, s.id) > 0).map((s) => s.id);
+  const badgeErrors = await inChunks(active, 5, async (id) => {
     const r = await awardEligibleBadges(admin, id, null);
     report.badges += r.awarded;
   });
@@ -271,9 +129,16 @@ export async function runStandingJob(now: Date = new Date(), opts: { notify?: bo
   return report;
 }
 
+/** Points of the weeks whose Monday falls in the month. */
+export function monthPoints(weeks: Weeks, month: string): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const [week, people] of weeks) if (week >= month && week < nextMonth(month)) for (const [id, p] of people) out.set(id, (out.get(id) ?? 0) + p.total);
+  return out;
+}
+
 export type MonthlyReport = { month: string; certificates: number; titles: number; errors: string[] };
 
-/** Merit certificates and champion titles for the month before `now`. */
+/** Merit certificates and the title for the month before `now`. */
 export async function runMonthlyJob(now: Date = new Date()): Promise<MonthlyReport> {
   const admin = createAdminClient();
   const month = previousMonth(monthOf(istToday(now)));
@@ -281,26 +146,28 @@ export async function runMonthlyJob(now: Date = new Date()): Promise<MonthlyRepo
   const errors: string[] = [];
   const report: MonthlyReport = { month, certificates: 0, titles: 0, errors };
 
-  // Strict reads: certificates and titles are issued for good, so nothing is
-  // decided from a read that did not finish (the job is safe to run again).
-  const lastWeek = leagueWeek(new Date(`${addDays(nextMonth(month), -1)}T12:00:00+05:30`));
+  // Certificates and titles are given for good, so nothing is decided from a
+  // read that did not finish (the job is safe to run again).
   let students: Student[];
-  let pts: Awaited<ReturnType<typeof pointsBetween>>;
-  let rows: Awaited<ReturnType<typeof loadWeekRows>>["rows"];
+  let mp: Map<string, number>;
+  let running: Set<string>;
   try {
     students = await loadStudents(admin, STRICT);
-    pts = await pointsBetween(admin, month, nextMonth(month), undefined, STRICT);
-    rows = (await loadWeekRows(admin, lastWeek, STRICT)).rows;
+    mp = monthPoints((await readPoints(admin, now)).weeks, month);
+    const all = await admin.from("cohorts").select("*");
+    if (all.error) throw new Error(`cohorts: ${all.error.message}`);
+    const rows = (all.data ?? []) as { id: string; is_test?: boolean | null }[];
+    const ended = await endedCohortIds(admin, rows.map((c) => c.id));
+    running = new Set(rows.filter((c) => !ended.has(c.id) && !isTestCohort(c)).map((c) => c.id));
   } catch (e) {
     errors.push(`monthly: ${e instanceof Error ? e.message : String(e)}`, STOPPED);
     return report;
   }
   const by = new Map(students.map((s) => [s.id, s]));
-  const mp = new Map([...pts].filter(([id]) => by.has(id)).map(([k, v]) => [k, v.total]));
 
   // Merit: top 3 of each cohort.
   const memberIds = new Map<string, string[]>();
-  for (const s of students) for (const c of s.cohortIds) memberIds.set(c, [...(memberIds.get(c) ?? []), s.id]);
+  for (const s of students) for (const c of s.cohortIds) if (running.has(c)) memberIds.set(c, [...(memberIds.get(c) ?? []), s.id]);
   const winners = meritWinners(memberIds, mp);
   if (winners.size) {
     const ach = await meritAchievement(admin, month, label);
@@ -318,7 +185,7 @@ export async function runMonthlyJob(now: Date = new Date()): Promise<MonthlyRepo
           rollNumber: (p.roll_number as string | null) ?? null,
           month,
           monthLabel: label,
-          detail: `Place ${w.place} in ${cohortName.get(w.cohortId) ?? "their cohort"} for ${label}, with ${w.points} league points.`,
+          detail: `Place ${w.place} in ${cohortName.get(w.cohortId) ?? "their cohort"} for ${label}, with ${w.points} points.`,
         });
         if (r.issued) report.certificates++;
         if (r.error) errors.push(`merit ${p.id}: ${r.error}`);
@@ -326,22 +193,18 @@ export async function runMonthlyJob(now: Date = new Date()): Promise<MonthlyRepo
     }
   }
 
-  // Champion titles: the tier each student held in the month's last league week.
-  const tiers = new Map<string, number>(students.map((s) => [s.id, 1]));
-  for (const r of rows) if (tiers.has(r.user_id)) tiers.set(r.user_id, clampTier(r.tier));
-  const quiet = await endedOnly(admin, students);
-  for (const [id, tier] of champions(tiers, mp)) {
-    const title = championTitle(tier, label);
-    if (by.get(id)?.title === title) continue;
+  // The title beside the name: first in their batch.
+  const title = monthTitle(label);
+  for (const [id, w] of winners) {
+    if (w.place !== 1 || by.get(id)?.title === title) continue;
     const { error } = await admin.from("profiles").update({ title }).eq("id", id);
     if (error) {
       errors.push(`title: ${error.message}`);
       continue;
     }
     report.titles++;
-    if (quiet.has(id)) continue;
-    const n = await sendNotifications({ userIds: [id], title: `You're the ${title}`, html: `<p>Most league points in ${esc(title.split(" Champion")[0])} for ${esc(label)}. The title now shows next to your name.</p><p><a href="/leaderboard">See the leaderboard</a></p>`, type: "message", sentBy: null, batchId: batchIdFor(`champion:${month}`) }).catch((e: unknown) => ({ error: e instanceof Error ? e.message : String(e) }));
-    if (n.error) errors.push(`champion notice: ${n.error}`);
+    const n = await sendNotifications({ userIds: [id], title: `You came first in ${label}`, html: `<p>Most points in your batch for ${esc(label)}. It now shows next to your name.</p><p><a href="/leaderboard">See the leaderboard</a></p>`, type: "message", sentBy: null, batchId: batchIdFor(`champion:${month}`) }).catch((e: unknown) => ({ error: e instanceof Error ? e.message : String(e) }));
+    if (n.error) errors.push(`title notice: ${n.error}`);
   }
   return report;
 }

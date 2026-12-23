@@ -18,6 +18,7 @@
  */
 
 import { istToday } from "@/lib/practice/streaks";
+import { daysInARow } from "@/lib/points/streak";
 import type { CoachData } from "./adaptive";
 
 export type LessonStats = { stars: 0 | 1 | 2 | 3; best: number; plays: number };
@@ -399,7 +400,7 @@ export function gainXp(s: LearnState, amount: number, today: string): LearnState
     ...s,
     xp: s.xp + total,
     daily,
-    streak: touchStreak(s.streak, today).streak,
+    streak: touchStreak(s.streak, today, s.history).streak,
     history: trimHistory({ ...s.history, [today]: (s.history[today] ?? 0) + total }, today),
   };
 }
@@ -522,14 +523,26 @@ export function levelFor(xp: number) {
 }
 
 /* ----------------------------------------------------------------- streak */
-/** Today's streak after showing up. Freezes cover missed days (earned every 7). */
-export function touchStreak(s: LearnState["streak"], today: string) {
+/** The days in a row from the learn history alone: one missed day a week is forgiven by itself (src/lib/points/streak.ts). */
+const historyRun = (history: Record<string, number> | undefined, today: string, alsoToday: boolean): number => {
+  const done = new Set(Object.keys(history ?? {}).filter((d) => history![d] > 0 && d <= today));
+  if (alsoToday) done.add(today);
+  return daysInARow(done, today);
+};
+
+/**
+ * Today's streak after showing up. One missed day a week is forgiven by itself
+ * when `history` is given; past that, freezes cover missed days (earned every 7).
+ */
+export function touchStreak(s: LearnState["streak"], today: string, history?: Record<string, number>) {
   const out = { ...s };
   let extended = false;
   let usedFreeze = 0;
   if (s.lastDay === today) return { streak: out, extended, usedFreeze };
   const gap = s.lastDay ? daysBetween(s.lastDay, today) : Infinity;
-  if (gap === 1) out.count = s.count + 1;
+  // 2 or more: the run reaches back past today, so a rest day covered the gap.
+  const run = history ? historyRun(history, today, true) : 0;
+  if (gap === 1 || (gap > 1 && run > 1)) out.count = Math.max(s.count + 1, run);
   else if (gap > 1 && gap - 1 <= s.freezes) {
     usedFreeze = gap - 1;
     out.freezes = s.freezes - usedFreeze;
@@ -542,11 +555,11 @@ export function touchStreak(s: LearnState["streak"], today: string) {
   return { streak: out, extended, usedFreeze };
 }
 
-/** Streak as the user sees it today (0 if it has already lapsed). */
-export function liveStreak(s: LearnState["streak"], today: string): number {
+/** Streak as the user sees it today (0 if it has already lapsed). Class and OPD days are added on the server (src/lib/points/data.ts myStreak). */
+export function liveStreak(s: LearnState["streak"], today: string, history?: Record<string, number>): number {
   if (!s.lastDay) return 0;
   const gap = daysBetween(s.lastDay, today);
-  return gap <= 1 + s.freezes ? s.count : 0;
+  return gap <= 1 + s.freezes || historyRun(history, today, false) > 0 ? s.count : 0;
 }
 
 /* -------------------------------------------------------------------- srs */
@@ -679,7 +692,7 @@ export function finishLesson(prev: LearnState, r: LessonResult, today: string, r
   const xp = s.xp + gained;
   const after = levelFor(xp);
 
-  const st = total > 0 ? touchStreak(s.streak, today) : { streak: s.streak, extended: false, usedFreeze: 0 };
+  const st = total > 0 ? touchStreak(s.streak, today, s.history) : { streak: s.streak, extended: false, usedFreeze: 0 };
 
   // Spaced review.
   const srs = { ...s.srs };
@@ -780,7 +793,7 @@ export function creditPlay(s: LearnState, serverXp: number, today: string): Lear
     ...s,
     xp: s.xp + bonus,
     daily,
-    streak: touchStreak(s.streak, today).streak,
+    streak: touchStreak(s.streak, today, s.history).streak,
     history: bonus ? trimHistory({ ...s.history, [today]: (s.history[today] ?? 0) + bonus }, today) : s.history,
   };
 }

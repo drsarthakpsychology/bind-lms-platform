@@ -6,7 +6,7 @@ import { blockedBy } from "@/lib/access/features";
 import { createClient } from "@/lib/supabase/server";
 import { MAIN_TOOLS, MORE_TOOLS, THINK_TOOLS, shownTools, type ShownTool } from "@/components/practice/practice-hub";
 import { SOLO, WITH_OTHERS } from "@/components/learn/games-list";
-import { BOARDS } from "@/lib/standing/boards";
+import { LEADERBOARD } from "@/lib/standing/boards";
 import { computePracticeStates, type SurfaceState } from "@/lib/practice/practice-state";
 import { recentPracticeVisits } from "@/lib/practice/resume";
 import { pickResume } from "@/lib/practice/resume-pick";
@@ -70,13 +70,13 @@ export async function practiseHub(profile: Profile): Promise<PractiseHubData> {
   const game = (g: (typeof SOLO)[number]): PractiseRow => ({ id: TOOL_OF_HREF[g.href] ?? g.href, title: g.title, meta: g.text, kind: "game", target: toAppTarget(g.href), trailing: null, locked: learn !== "unlocked", play: "native" });
   const prepOpen = (learn === "unlocked" || learn === "live") && !isBlocked("/prep");
   const resume = open.length ? pickResume(visits, open.map((t) => ({ href: t.href, title: t.title }))) : null;
-  const board = (key: keyof typeof BOARDS, open: boolean): PractiseRow[] => (open ? [{ id: key, title: BOARDS[key].label, meta: BOARDS[key].explainer, kind: "board", target: toAppTarget(BOARDS[key].href), trailing: BOARDS[key].period, locked: false, play: "native" }] : []);
   return {
     v: 1,
     cases: tools.map(toolRow),
     games: gamesOpen ? [...SOLO, ...WITH_OTHERS].map(game) : [],
     prep: prepOpen ? [{ id: "prep", title: "Exam Prep", meta: "Questions with answers and explanations", kind: "prep", target: toAppTarget("/prep"), trailing: null, locked: learn !== "unlocked", play: "native" }] : [],
-    boards: [...board("league", !isBlocked("/leaderboard")), ...board("quiz", gamesOpen), ...board("overall", !isBlocked("/leaderboard"))],
+    // One leaderboard. The id is the one older apps know.
+    boards: isBlocked("/leaderboard") ? [] : [{ id: "league", title: LEADERBOARD.label, meta: LEADERBOARD.explainer, kind: "board", target: toAppTarget(LEADERBOARD.href), trailing: null, locked: false, play: "native" }],
     newCases: { practice: newCases.practice, games: gamesOpen ? newCases.games : null },
     resume: resume ? { title: resume.title, target: toAppTarget(resume.href) } : null,
   };

@@ -1,9 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
-import { addDays, normalise } from "@/lib/learn/engine";
+import { normalise } from "@/lib/learn/engine";
 import { balanceOf } from "./shop";
-import { pointsBetween } from "./data";
-import { leagueWeek } from "./week";
 import { allRows } from "@/lib/db/all-rows";
 
 /**
@@ -66,11 +64,4 @@ export async function xpBalance(userId: string): Promise<{ balance: number; lear
   const [{ data: learn }, led] = await Promise.all([admin.from("learn_progress").select("state").eq("user_id", userId).maybeSingle(), loadLedger(userId)]);
   const learnXp = normalise(learn?.state ?? null).xp;
   return { balance: balanceOf(learnXp, led.rows), learnXp, ledger: led.rows, ready: led.ready };
-}
-
-/** This week's league points for one student (live). */
-export async function leaguePointsThisWeek(userId: string, now: Date = new Date()): Promise<number> {
-  const week = leagueWeek(now);
-  const map = await pointsBetween(createAdminClient(), week, addDays(week, 7), [userId]);
-  return map.get(userId)?.total ?? 0;
 }

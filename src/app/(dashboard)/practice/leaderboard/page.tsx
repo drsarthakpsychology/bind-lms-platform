@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { BOARDS } from "@/lib/standing/boards";
+import { LEADERBOARD } from "@/lib/standing/boards";
 
-/** Old address of the overall leaderboard; it now lives at /leaderboard. */
-export default function OldRankingsPage() {
-  redirect(BOARDS.overall.href);
+/** An older board's address. There is one leaderboard now. */
+export default function OldBoardPage() {
+  redirect(LEADERBOARD.href);
 }

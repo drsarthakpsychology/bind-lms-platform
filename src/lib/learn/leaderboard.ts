@@ -93,7 +93,7 @@ async function readBoard(): Promise<BoardRow[]> {
         weekXp,
         level: lvl.level,
         levelTitle: lvl.title,
-        streak: liveStreak(st.streak, today),
+        streak: liveStreak(st.streak, today, st.history),
         accuracy: st.answered ? Math.round((st.correct / st.answered) * 100) : null,
         answered: st.answered,
         mastery: domainMastery(st.coach, "all").pct,

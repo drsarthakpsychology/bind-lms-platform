@@ -21,7 +21,6 @@ import Doubts from "./doubts/loading";
 import Doubt from "./doubts/[id]/loading";
 import Journey from "./journey/loading";
 import League from "./leaderboard/loading";
-import Overall from "./leaderboard/overall/loading";
 import Shop from "./leaderboard/shop/loading";
 import Leave from "./leave/loading";
 import Me from "./me/loading";
@@ -70,7 +69,6 @@ const ROUTES: [string, () => ReactNode, string?][] = [
   ["doubts/[id]", Doubt, "Doubts"],
   ["journey", Journey, "My journey"],
   ["leaderboard", League],
-  ["leaderboard/overall", Overall, "Leaderboard"],
   ["leaderboard/shop", Shop, "XP shop"],
   ["leave", Leave, "Leave"],
   ["me", Me],

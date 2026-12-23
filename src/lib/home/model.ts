@@ -9,7 +9,8 @@ import { blockedList, blocksUnavailable, loadMyBlocks, type BlocksRead } from "@
 import { blockedBy } from "@/lib/access/features";
 import { MODULES } from "@/lib/study";
 import { courseNext, moduleStatus } from "@/lib/study/plan";
-import { istToday, liveStreak } from "@/lib/learn/engine";
+import { istToday } from "@/lib/learn/engine";
+import { loadPoints, myStreak } from "@/lib/points/data";
 import { EMPTY_STRENGTHS, getStrengthsWeaknesses } from "@/lib/progress/strengths";
 import { loadQuests } from "@/lib/hints/server";
 
@@ -37,6 +38,8 @@ export async function loadHomeModel(profile: Profile, opts: { preview: boolean }
   const studyBlocked = blocksUnavailable(blocks) ? true : Boolean(blockedBy("/study", blocked));
   const studyOpen = flags.learn === "unlocked" && effectiveScope !== "lectures_only" && !studyBlocked;
 
+  // Class and OPD days for the streak: started now, read when the rest is in (never waited for long).
+  if (studyOpen) void loadPoints().catch(() => undefined);
   const questsOn = studyOpen && (profile.role === "student" || profile.role === "alumni");
   const [models, learn, strengths, quests] = await Promise.all([
     Promise.all(myCourses.map((c) => loadCourseOverview(c.id, profile))).then((list) => list.filter((m): m is NonNullable<typeof m> => m !== null)),
@@ -68,7 +71,7 @@ export async function loadHomeModel(profile: Profile, opts: { preview: boolean }
     tasks,
   };
   const step = pickContinue(input);
-  const goal = learn ? { points: learn.daily.day === today ? learn.daily.xp : 0, goal: learn.dailyGoal, streak: liveStreak(learn.streak, today) } : null;
+  const goal = learn ? { points: learn.daily.day === today ? learn.daily.xp : 0, goal: learn.dailyGoal, streak: (await myStreak(profile.id, learn)).days } : null;
 
   // The hero's thin line: lectures watched in the course, or how far the module is.
   const progress =

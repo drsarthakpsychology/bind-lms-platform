@@ -1,8 +1,9 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
 import { loadMyBoard } from "@/lib/standing/board";
-import { normalise, levelFor, liveStreak } from "@/lib/learn/engine";
-import { istToday } from "@/lib/practice/streaks";
+import { normalise, levelFor } from "@/lib/learn/engine";
+import { loadPoints, myStreak } from "@/lib/points/data";
+import { allTime } from "@/lib/points/rules";
 import { hoursOf } from "@/lib/standing/score";
 import { allRows } from "@/lib/db/all-rows";
 
@@ -20,8 +21,10 @@ export type JourneyModel = {
   title: string;
   /** 0 to 1 of the way to the next level. */
   levelPct: number;
-  /** Leaderboard points, null when the student is not on the board. */
+  /** The two numbers of the leaderboard: all time, and this week. Null while they cannot be read. */
   points: number | null;
+  week: number | null;
+  /** No place is shown here any more; kept (always null) for older apps. */
   rank: number | null;
   /** Days in a row, 0 when none. */
   streak: number;
@@ -30,8 +33,9 @@ export type JourneyModel = {
 
 export async function loadJourney(userId: string): Promise<JourneyModel> {
   const admin = createAdminClient();
-  const [board, { data: learnRow }, { data: lessons }, practice] = await Promise.all([
+  const [board, pts, { data: learnRow }, { data: lessons }, practice] = await Promise.all([
     loadMyBoard(userId).catch(() => ({ rows: [], me: null })),
+    loadPoints().catch(() => null),
     admin.from("learn_progress").select("state").eq("user_id", userId).maybeSingle(),
     allRows(() => admin.from("progress").select("watched_seconds, is_completed").eq("user_id", userId).order("lesson_id")),
     Promise.all([
@@ -49,7 +53,7 @@ export async function loadJourney(userId: string): Promise<JourneyModel> {
   const level = me?.level ?? lv?.level ?? 1;
   const title = me?.title ?? lv?.title ?? "Curious Mind";
   const levelPct = me?.pct ?? lv?.pct ?? 0;
-  const streak = st ? liveStreak(st.streak, istToday()) : 0;
+  const streak = (await myStreak(userId, st)).days;
   const accuracy = st && st.answered ? Math.round((st.correct / st.answered) * 100) : null;
 
   const rows = (lessons ?? []) as { watched_seconds: number | null; is_completed: boolean | null }[];
@@ -65,15 +69,16 @@ export async function loadJourney(userId: string): Promise<JourneyModel> {
     level,
     title,
     levelPct,
-    points: me ? me.points : null,
-    rank: me?.rank ?? null,
+    points: pts ? allTime(pts.weeks, userId) : null,
+    week: pts ? (pts.weeks.get(pts.week)?.get(userId)?.total ?? 0) : null,
+    rank: null,
     streak,
     stats: [
       { key: "online", label: "Time on VIBHA", value: `${hoursOnline} h`, sub: "all your time here" },
       { key: "lectures", label: "In lectures", value: `${lectureHours} h`, sub: `${lecturesStarted} started` },
       { key: "finished", label: "Lectures finished", value: String(lecturesDone) },
       { key: "streak", label: "Day streak", value: streak ? `${streak} 🔥` : "None yet", sub: "days in a row" },
-      { key: "points", label: "Quiz points", value: st ? String(st.xp) : "0", ...(accuracy !== null ? { sub: `${accuracy}% right` } : {}) },
+      { key: "points", label: "Right answers", value: accuracy === null ? "None yet" : `${accuracy}%` },
       { key: "practice", label: "Practice done", value: String(practiceCount), sub: "sessions and drills" },
     ],
   };

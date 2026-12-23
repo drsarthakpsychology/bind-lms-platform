@@ -5,7 +5,7 @@
  * covers, and it works offline. Labels match the menu and the hub cards.
  */
 
-import { BOARDS } from "@/lib/standing/boards";
+import { LEADERBOARD } from "@/lib/standing/boards";
 import { ADMIN_MENU } from "@/components/navigation/admin-menu";
 import { createIndex, type SearchDoc } from "./engine";
 
@@ -45,7 +45,7 @@ const TOOLS: PaletteEntry[] = [
   { id: "progress", label: "Progress", hint: "Strong topics, weak spots, certificate", href: "/progress", group: "Nav", keywords: ["strengths", "weak", "certificate", "mastery", "report"], flag: "learn" },
   { id: "doubts", label: "Doubts", hint: "Ask your faculty", href: "/doubts", group: "Nav", keywords: ["question", "ask", "help"] },
   { id: "achievements", label: "Achievements", hint: "Badges and certificates", href: "/achievements", group: "Nav", keywords: ["badge", "certificate"] },
-  { id: "leaderboard", label: "Leaderboard", hint: "This week's league", href: "/leaderboard", group: "Nav", keywords: ["league", "weekly"] },
+  { id: "leaderboard", label: "Leaderboard", hint: LEADERBOARD.explainer, href: LEADERBOARD.href, group: "Nav", keywords: ["league", "weekly", "ranking", "rankings", "rank", "points", "xp", "level", "teams", "streak"] },
   { id: "reflect", label: "Journal", href: "/reflect", group: "Nav", keywords: ["reflection", "diary"], flag: "journal" },
   { id: "wall", label: "Wall", hint: "Posts from your batch", href: "/wall", group: "Nav", keywords: ["discussion", "posts", "cohort wall"] },
   { id: "journey", label: "My journey", hint: "Hours, lectures and level", href: "/journey", group: "Nav", keywords: ["timeline", "history"] },
@@ -71,8 +71,6 @@ const TOOLS: PaletteEntry[] = [
   { id: "notes", label: "Quick Notes", hint: "Criteria, comparisons, medicines, therapies and words", href: "/study/notes", group: "Tools", keywords: ["notes", "quick reference", "summary", "revision", "glossary", "dictionary", "a-z", "lookup", "criteria", "drug", "medicine", "meaning"], flag: "learn" },
   { id: "record", label: "Your record", hint: "Supervision hours + weekly check-in", href: "/record", group: "Tools", keywords: ["hours", "signoff", "workload", "energy"], flag: ["supervision", "checkin"] },
   { id: "passport", label: "Skills Passport", hint: "Competencies, evidenced", href: "/passport", group: "Tools", keywords: ["competency", "evidence"], flag: "skills_passport" },
-  { id: "board-quiz", label: BOARDS.quiz.label, hint: `${BOARDS.quiz.explainer} This week.`, href: BOARDS.quiz.href, group: "Nav", keywords: ["leaderboard", "ranking", "rank", "quiz", "games", "xp", "weekly"], flag: "learn" },
-  { id: "board-overall", label: BOARDS.overall.label, hint: `${BOARDS.overall.explainer} All time.`, href: BOARDS.overall.href, group: "Nav", keywords: ["leaderboard", "rankings", "rank", "level", "points", "overall"] },
 ];
 
 const ADMIN: PaletteEntry[] = [

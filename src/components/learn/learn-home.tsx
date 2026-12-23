@@ -8,7 +8,7 @@ import { BADGES, DAILY_GOALS, emptyState, type LearnState } from "@/lib/learn/en
 import { initLearnStore, setLearnState, useLearnState } from "@/lib/learn/store";
 import type { Unit } from "@/lib/learn/types";
 import { cn } from "@/lib/utils";
-import { BOARDS } from "@/lib/standing/boards";
+import { LEADERBOARD } from "@/lib/standing/boards";
 import s from "./learn.module.css";
 import { SOLO, WITH_OTHERS, type Game, type Tone } from "./games-list";
 import { PageHeader } from "@/components/design-system/page-header";
@@ -87,8 +87,8 @@ export function LearnHome({ showLab = false, newCases = null }: { showLab?: bool
       <GameGroup id="with-others" title="With others" games={WITH_OTHERS} />
 
       <nav aria-label="More from Games" className="flex flex-wrap gap-x-5 gap-y-1 border-t-2 border-foreground/15 pt-4 text-sm">
-        <Link href={BOARDS.quiz.href} className="inline-flex min-h-11 items-center gap-1.5 font-bold text-link underline-offset-4 hover:underline">
-          <Trophy className="size-4" aria-hidden /> {BOARDS.quiz.label}
+        <Link href={LEADERBOARD.href} className="inline-flex min-h-11 items-center gap-1.5 font-bold text-link underline-offset-4 hover:underline">
+          <Trophy className="size-4" aria-hidden /> {LEADERBOARD.label}
         </Link>
         {showLab ? (
           <Link href="/games/lab" className="inline-flex min-h-11 items-center gap-1.5 font-bold text-link underline-offset-4 hover:underline">

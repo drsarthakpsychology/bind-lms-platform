@@ -1,48 +1,17 @@
 /**
- * The student leaderboards, named once so every screen (nav, search,
- * cards, the boards themselves, docs) uses the same words.
- *
- * - Quiz leaderboard: Learn XP from quizzes, games and notes checks, this week.
- *   Lives with Games. Ranking: lib/learn/leaderboard.ts.
- * - Overall leaderboard: level points (lectures + quizzes + time on VIBHA),
- *   all time. Ranking: lib/standing/score.ts.
- *
- * - Weekly league: tiers Neuron → Mind, promotion and relegation, this week.
- *   Home of /leaderboard. Ranking: lib/leagues/*.
- *
- * Pure, so it is testable.
+ * There is one leaderboard (/leaderboard, src/lib/points). These three names
+ * stay for two reasons: phones with an older app still ask for them, and the
+ * admin list has two of them as tabs (this week, all time). Pure.
  */
 export const BOARDS = {
-  league: {
-    key: "league",
-    label: "Weekly league",
-    short: "League",
-    href: "/leaderboard",
-    explainer: "Points from everything you do this week. Top 5 move up, bottom 5 move down.",
-    period: "This week",
-  },
-  quiz: {
-    key: "quiz",
-    label: "Quiz leaderboard",
-    short: "Quiz",
-    href: "/games/leaderboard",
-    explainer: "Points from quizzes and games.",
-    period: "This week",
-  },
-  overall: {
-    key: "overall",
-    label: "Overall leaderboard",
-    short: "Overall",
-    href: "/leaderboard/overall",
-    explainer: "Points from lectures, quizzes and time on VIBHA.",
-    period: "All time",
-  },
+  league: { key: "league", label: "This week", short: "This week", href: "/leaderboard", explainer: "Points since Monday, out of 100.", period: "This week" },
+  quiz: { key: "quiz", label: "Games", short: "Games", href: "/leaderboard", explainer: "Points from quizzes and games.", period: "This week" },
+  overall: { key: "overall", label: "All time", short: "All time", href: "/leaderboard", explainer: "Every week's points added up.", period: "All time" },
 } as const;
 
 export type BoardKey = keyof typeof BOARDS;
 
-/** The old home of the overall board; it redirects to BOARDS.overall.href. */
-export const OLD_OVERALL_HREF = "/practice/leaderboard";
+export const LEADERBOARD = { href: "/leaderboard", label: "Leaderboard", explainer: "This week, most improved and OPD teams" } as const;
 
 /**
  * Who belongs on my board. A student in a cohort sees people who share at

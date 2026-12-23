@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { getSession } from "@/lib/auth/session";
 import { updateLearnStateChecked } from "@/lib/learn/save-state";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -8,6 +8,7 @@ import { normalise } from "@/lib/learn/engine";
 import { istToday } from "@/lib/practice/streaks";
 import { leagueWeek } from "@/lib/leagues/week";
 import { xpBalance } from "@/lib/leagues/xp";
+import { setHideName } from "@/lib/points/view";
 import { buyHints } from "@/lib/hints/server";
 import { canRepair, isLookId, lookString, LOOKS, parseLook, repairStreak, SHOP, SHOP_READY, type LookId } from "@/lib/leagues/shop";
 
@@ -33,6 +34,15 @@ export async function saveAlias(raw: string): Promise<{ error: string | null; al
   }
   revalidatePath("/leaderboard");
   return { error: null, alias: alias || null };
+}
+
+/** Show my name to my batch, or "A classmate". False: not saved. */
+export async function showMyName(show: boolean): Promise<boolean> {
+  const p = await me();
+  if (!p) return false;
+  const ok = await setHideName(p.id, !show);
+  if (ok) updateTag("points-people");
+  return ok;
 }
 
 export type BuyResult = { error: string | null; balance?: number; lastDay?: string; look?: string | null };

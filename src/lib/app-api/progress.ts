@@ -7,8 +7,9 @@ import { loadMyBlocks, type BlocksRead } from "@/lib/access/blocks";
 import { gateFailure } from "@/lib/auth/api-gate";
 import { MODULES } from "@/lib/study";
 import { moduleStatus, readingSections } from "@/lib/study/plan";
-import { addDays, istToday, liveStreak, studyKey } from "@/lib/learn/engine";
+import { addDays, istToday, studyKey } from "@/lib/learn/engine";
 import { EMPTY_STRENGTHS, getStrengthsWeaknesses } from "@/lib/progress/strengths";
+import { myStreak } from "@/lib/points/data";
 import type { Progress } from "./contract";
 import { myLearnState } from "./learn-state";
 import { strengthsOut } from "./views/courses";
@@ -34,7 +35,7 @@ export async function loadProgress(profile: Profile): Promise<Progress> {
           sectionsTotal: MODULES.reduce((a, m) => a + readingSections(m).length, 0),
           seconds: Object.values(state.study.secs).reduce((a, v) => a + (Number(v) || 0), 0),
           xp: state.xp,
-          streak: liveStreak(state.streak, today),
+          streak: (await myStreak(profile.id, state)).days,
           bestStreak: state.streak.best,
         }
       : null,
