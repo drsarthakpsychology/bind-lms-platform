@@ -51,19 +51,19 @@ export async function loadRecipientData(): Promise<RecipientData> {
   const sight = await adminSight();
   const enrolledByCourse: Record<string, string[]> = {};
   for (const e of enrollments ?? []) {
-    if (sight.hiddenPeople.has(e.user_id as string)) continue;
+    if (sight.noSendPeople.has(e.user_id as string)) continue;
     (enrolledByCourse[e.course_id] ??= []).push(e.user_id);
   }
   const membersByCohort: Record<string, string[]> = {};
   for (const m of cohortsRes.error ? [] : (membersRes.data ?? [])) {
-    if (sight.hiddenPeople.has(m.user_id as string)) continue;
+    if (sight.noSendPeople.has(m.user_id as string)) continue;
     (membersByCohort[m.cohort_id as string] ??= []).push(m.user_id as string);
   }
 
   return {
     courses: (courses ?? []).map((c) => ({ id: c.id, title: c.title })),
     cohorts: cohortsRes.error ? [] : (cohortsRes.data ?? []).filter((c) => !isTestCohort(c) && !sight.hiddenCohorts.has(c.id as string)).map((c) => ({ id: c.id as string, name: c.name as string, status: String(c.status ?? "active") })),
-    students: (students ?? []).filter((s) => !sight.hiddenPeople.has(s.id as string)).map((s) => ({ id: s.id, email: s.email })),
+    students: (students ?? []).filter((s) => !sight.noSendPeople.has(s.id as string)).map((s) => ({ id: s.id, email: s.email })),
     enrolledByCourse,
     membersByCohort,
   };

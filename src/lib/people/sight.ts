@@ -18,7 +18,7 @@ import { batchKey, choicesFrom, sightOf, type PersonState, type Sight, type Sigh
  */
 export const adminSight = cache((): Promise<Sight> => requestMemo("people:sight", readSight));
 
-const EMPTY: Sight = { batches: [], hiddenCohorts: new Set(), hiddenPeople: new Set(), hiddenEmails: new Set() };
+const EMPTY: Sight = { batches: [], hiddenCohorts: new Set(), hiddenPeople: new Set(), noSendPeople: new Set(), hiddenEmails: new Set() };
 
 async function readSight(): Promise<Sight> {
   try {
