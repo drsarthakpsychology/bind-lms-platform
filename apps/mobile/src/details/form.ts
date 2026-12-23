@@ -18,7 +18,7 @@ export const DETAILS_WORDS = {
 const OUTSIDE = "Outside India";
 
 export const DETAIL_FIELDS: FormField[] = [
-  { key: "full_name", type: "text", label: LABELS.full_name, required: true },
+  { key: "full_name", type: "text", label: LABELS.full_name, required: true, help: "This name goes on your certificate." },
   { key: "state", type: "dropdown", label: LABELS.state, required: true, options: [...STATES] },
   { key: "country", type: "text", label: LABELS.country, required: true, showIf: { key: "state", is: [OUTSIDE] } },
   { key: "city", type: "text", label: LABELS.city, required: true },

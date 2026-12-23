@@ -12,7 +12,6 @@ import { CodeScanner, scannerCopy } from "@/clinic/scanner";
 import { stateLabel, stateOf } from "@/lib/permissions";
 import { FirstRun } from "@/screens/auth/first-run";
 import { askForNotices, mayAskAgain, NoticeAsk } from "@/screens/notice-ask";
-import { markTourSeen, resetTourForTests, TOUR_TABS } from "@/screens/auth/tour";
 import { outsideLectures } from "@/screens/auth/scope";
 import { PermissionsSection, rowAction } from "@/screens/me/permissions";
 import { render } from "./utils";
@@ -42,9 +41,6 @@ beforeEach(async () => {
   notif.getPermissionsAsync.mockResolvedValue(NEVER);
   notif.requestPermissionsAsync.mockResolvedValue(YES);
   await AsyncStorage.clear();
-  // The tab tour comes before the permission steps; most tests here start after it.
-  resetTourForTests();
-  markTourSeen();
 });
 afterEach(() => {
   openSettings.mockRestore();
@@ -125,56 +121,13 @@ describe("the scanner", () => {
   });
 });
 
-describe("the first-run tab tour", () => {
-  const fresh = async () => {
-    await AsyncStorage.clear();
-    resetTourForTests();
-  };
-
-  it("students see it once, and no permission is asked for at the door: hello, five tabs, Start", async () => {
-    await fresh();
-    const view = await render(<FirstRun active me={{ ...student, name: "Ananya Mehta" } as Me} />);
-    expect(await screen.findByTestId("tab-tour")).toBeTruthy();
-    expect(screen.getByText("Hello, Ananya")).toBeTruthy();
-    expect(screen.getByTestId("jyo")).toBeTruthy();
-    for (const t of TOUR_TABS) {
-      await fireEvent.press(screen.getByTestId("tour-next"));
-      expect(screen.getByTestId(`tour-page-${t.id}`)).toBeTruthy();
-      expect(screen.getByText(t.name)).toBeTruthy();
-    }
-    // The last page has no Skip, and Start closes the tour.
-    expect(screen.queryByTestId("tour-skip")).toBeNull();
-    await fireEvent.press(screen.getByTestId("tour-next"));
-    await waitFor(() => expect(screen.queryByTestId("tab-tour")).toBeNull());
+describe("after the first sign-in", () => {
+  it("nothing stands between the student and Today: no tour, no permission asked", async () => {
+    await render(<FirstRun active me={{ ...student, name: "Ananya Mehta" } as Me} />);
+    await act(async () => undefined);
+    expect(screen.toJSON()).toBeNull();
     expect(notif.requestPermissionsAsync).not.toHaveBeenCalled();
     expect(cam.requestCameraPermissionsAsync).not.toHaveBeenCalled();
-    await view.unmount();
-
-    // Next time (even after a restart): never again.
-    resetTourForTests();
-      await render(<FirstRun active me={student} />);
-    await act(async () => undefined);
-    expect(screen.queryByTestId("tab-tour")).toBeNull();
-  });
-
-  it("can be skipped from the first page, and a tab in the small bar jumps to its page", async () => {
-    await fresh();
-    await render(<FirstRun active me={student} />);
-    await fireEvent.press(await screen.findByTestId("tour-tab-clinic"));
-    expect(screen.getByTestId("tour-page-clinic")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("tour-skip"));
-    await waitFor(() => expect(screen.queryByTestId("tab-tour")).toBeNull());
-  });
-
-  it("is not shown to admins or before the app is open", async () => {
-    await fresh();
-    const v = await render(<FirstRun active={false} me={student} />);
-    await act(async () => undefined);
-    expect(screen.queryByTestId("tab-tour")).toBeNull();
-    await v.unmount();
-    await render(<FirstRun active me={admin} />);
-    await act(async () => undefined);
-    expect(screen.queryByTestId("tab-tour")).toBeNull();
   });
 });
 

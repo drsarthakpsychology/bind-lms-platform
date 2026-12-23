@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Loader2 } from "lucide-react";
+import { Check, Eye, EyeOff, Loader2 } from "lucide-react";
 import { LinkProblem } from "@/components/auth/link-problem";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,7 @@ export function SetPasswordForm() {
   const [state, setState] = useState<State>("loading");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
+  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,10 +67,6 @@ export function SetPasswordForm() {
     const weak = checkNewPassword(password);
     if (weak) {
       setError(weak);
-      return;
-    }
-    if (password !== confirm) {
-      setError("Passwords don't match.");
       return;
     }
     setBusy(true);
@@ -118,9 +114,11 @@ export function SetPasswordForm() {
       </p>
       <div className="space-y-1.5">
         <Label htmlFor="password">New password</Label>
+        <div className="relative">
         <Input
           id="password"
-          type="password"
+          className="pr-12"
+          type={show ? "text" : "password"}
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -129,21 +127,11 @@ export function SetPasswordForm() {
           autoFocus
           placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
         />
+          <button type="button" onClick={() => setShow((x) => !x)} aria-label={show ? "Hide password" : "Show password"} className="absolute top-1/2 right-0.5 flex size-11 -translate-y-1/2 items-center justify-center rounded-full hover:bg-accent">
+            {show ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+          </button>
+        </div>
       </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="confirm">Type it again</Label>
-        <Input
-          id="confirm"
-          type="password"
-          autoComplete="new-password"
-          value={confirm}
-          onChange={(e) => setConfirm(e.target.value)}
-          required
-          minLength={MIN_PASSWORD_LENGTH}
-          placeholder="Same password again"
-        />
-      </div>
-
       {error && (
         <Alert variant="destructive" role="alert">
           <AlertDescription>{error}</AlertDescription>

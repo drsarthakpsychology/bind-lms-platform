@@ -21,6 +21,8 @@ export type ClinicTiles = {
   today: (ClinicToday & ClinicTodayRoundFields) | null;
   /** This week, and with `twoWeeks` the next one too. */
   days: ClinicDay[];
+  /** My OPD days, as far as they are planned (the Clinic calendar). */
+  opdDays: { date: string; start: string | null; end: string | null }[];
   error: string | null;
 };
 
@@ -45,7 +47,8 @@ export async function loadClinicTiles(now: number, { twoWeeks = false }: { twoWe
   const plan = planRes?.ok ? planRes.data : null;
   const team = teamTile(teamRes?.ok ? teamRes.data : null);
   const days = [...(weekRes?.ok ? weekRes.data.days : []), ...(nextRes?.ok ? nextRes.data.days : [])];
-  const none = { changed: null, round, today, days, error: todayRes && !todayRes.ok ? todayRes.error : null };
+  const opdDays = opdRes?.ok ? opdRes.data.visits.filter((v) => v.state !== "on_leave").map((v) => ({ date: v.date, start: v.start, end: v.end })) : [];
+  const none = { changed: null, round, today, days, opdDays, error: todayRes && !todayRes.ok ? todayRes.error : null };
   // "unavailable" is a clinic that is not set up; any other failure is said, not hidden.
   if (!today) return { ...none, clinic: todayRes && !todayRes.ok && todayRes.code === "unavailable" ? null : "failed" };
   let coming = nextClass(weekRes?.ok ? days.flatMap((d) => d.sessions) : today.sessions, now);

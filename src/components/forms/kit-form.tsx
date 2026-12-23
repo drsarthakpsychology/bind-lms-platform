@@ -54,6 +54,7 @@ export function KitForm({
   how = {},
   startAt = 0,
   beforeSend,
+  review = true,
   confirm,
   onClose,
   children,
@@ -68,6 +69,8 @@ export function KitForm({
   how?: Hows;
   /** Open on this screen: an earlier answer is already given (a link that says what is needed). */
   startAt?: number;
+  /** False: no check screen. The lines and the promise stand under the last questions and it is sent from there. */
+  review?: boolean;
   /** More lines on the check screen. */
   beforeSend?: (values: Readonly<Values>) => React.ReactNode;
   /** A promise to tick on the check screen before it can be sent. */
@@ -105,7 +108,7 @@ export function KitForm({
     // One short page is sent straight away: a check screen would only add a tap.
     // Until the first answer says what else is asked, the number of steps is not known.
     const open = stillOpen(fields, vals);
-    return { pages, open, steps: pages.length > 1 || open ? pages.length + 1 : 1 };
+    return { pages, open, steps: !review ? Math.max(1, pages.length + (open ? 1 : 0)) : pages.length > 1 || open ? pages.length + 1 : 1 };
   };
   const { pages, open, steps } = lay(values);
   const step = Math.min(at, steps - 1);
@@ -211,6 +214,27 @@ export function KitForm({
   }
 
   const word = step === steps - 1 ? sendLabel : toCheck || step === pages.length - 1 ? "Check answers" : "Next";
+  /** The last lines and the promise to tick, right above Send. */
+  const promise = (
+    <>
+      {beforeSend ? <div className="mt-4">{beforeSend(values)}</div> : null}
+      {confirm ? (
+        <div className="mt-5">
+          <TickField
+            id={`${uid}-confirm`}
+            label={confirm}
+            required
+            value={agreed}
+            onChange={(on) => {
+              setAgreed(on);
+              setProblem(null);
+            }}
+          />
+        </div>
+      ) : null}
+    </>
+  );
+
   return (
     <form
       ref={formRef}
@@ -245,6 +269,7 @@ export function KitForm({
           <>
             {page.title ? <h2 className="mb-3 type-small font-bold text-link [overflow-wrap:anywhere]">{page.title}</h2> : null}
             <FormFields fields={page.fields} values={values} onChange={change} onBlur={blur} errors={errors} idPrefix={uid} how={how} />
+            {!review && step === steps - 1 ? promise : null}
           </>
         ) : (
           <>
@@ -264,21 +289,7 @@ export function KitForm({
                 )),
               )}
             </dl>
-            {beforeSend ? <div className="mt-4">{beforeSend(values)}</div> : null}
-            {confirm ? (
-              <div className="mt-5">
-                <TickField
-                  id={`${uid}-confirm`}
-                  label={confirm}
-                  required
-                  value={agreed}
-                  onChange={(on) => {
-                    setAgreed(on);
-                    setProblem(null);
-                  }}
-                />
-              </div>
-            ) : null}
+            {promise}
           </>
         )}
       </div>

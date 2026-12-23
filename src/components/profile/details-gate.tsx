@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { submitMyDetails } from "@/app/(dashboard)/details-actions";
+import { FirstSteps } from "@/components/first-steps/first-steps";
 import { SentScreen } from "@/components/forms/kit";
 import { KitForm, type Hows } from "@/components/forms/kit-form";
 import { useBodyScrollLock, useKeyboardViewport } from "@/lib/hooks/use-visual-viewport";
@@ -23,7 +24,7 @@ const STOPS = "input, select, textarea, button, a[href]";
  * checked and sent once. It cannot be closed. A few questions at a time, then
  * "Check your answers" with the tick that they are correct.
  */
-export function DetailsGate({ initial, draftKey = null }: { initial: Partial<Details>; draftKey?: string | null }) {
+export function DetailsGate({ initial, draftKey = null, opd = true }: { /** False: this student has no OPD, so only two steps. */ opd?: boolean;  initial: Partial<Details>; draftKey?: string | null }) {
   const router = useRouter();
   const [done, setDone] = React.useState(false);
   const [start] = React.useState(() => detailsStart(initial));
@@ -60,6 +61,9 @@ export function DetailsGate({ initial, draftKey = null }: { initial: Partial<Det
           </>
         ) : (
           <>
+            <div className="pb-6">
+              <FirstSteps now={1} opd={opd} />
+            </div>
             <header className="flex min-w-0 flex-col gap-1 pb-6">
               <h2 id="details-title" className="type-h1">
                 {DETAILS_WORDS.title}
@@ -72,6 +76,7 @@ export function DetailsGate({ initial, draftKey = null }: { initial: Partial<Det
               initial={start}
               draftKey={draftKey}
               sendLabel="Submit"
+              review={false}
               confirm={DETAILS_WORDS.confirm}
               beforeSend={() => (
                 <p className="flex items-center gap-1.5 type-small text-muted-foreground">

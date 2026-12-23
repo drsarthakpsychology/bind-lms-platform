@@ -3,6 +3,7 @@
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Loader2, LogOut, MessageCircle, QrCode, ShieldCheck } from "lucide-react";
+import { FirstSteps } from "@/components/first-steps/first-steps";
 import { quietButton, textButton } from "@/components/ds/parts";
 import { logout } from "@/lib/auth/actions";
 import { useBodyScrollLock } from "@/lib/hooks/use-visual-viewport";
@@ -12,7 +13,7 @@ import { PhotoEditor } from "./photo-editor";
 import { photoAct } from "./save";
 
 /** The photo step: shown in place of the page until the student's photo is in. Sign out, help and marking attendance always work. */
-export function PhotoGate({ userId, why, whatsappHref }: { userId: string; why: "first" | "clearer"; whatsappHref: string }) {
+export function PhotoGate({ userId, why, whatsappHref, opd = true }: { /** False: this student has no OPD, so only two steps. */ opd?: boolean;  userId: string; why: "first" | "clearer"; whatsappHref: string }) {
   const router = useRouter();
   useBodyScrollLock(true);
   const [failed, setFailed] = React.useState(false);
@@ -46,6 +47,7 @@ export function PhotoGate({ userId, why, whatsappHref }: { userId: string; why: 
   return (
     <div className="fixed inset-0 z-[100] flex items-stretch justify-center bg-background md:items-center md:bg-foreground/50 md:p-6" role="dialog" aria-modal="true" aria-labelledby="photo-title" data-testid="photo-gate" onKeyDown={keepTabInside}>
       <div ref={box} tabIndex={-1} className="flex max-h-[100dvh] w-full min-w-0 flex-col gap-6 overflow-y-auto bg-background px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] outline-hidden md:max-h-[92vh] md:max-w-md md:rounded-[var(--ds-radius)] md:border-[1.5px] md:border-[var(--ds-card-line)] md:px-8 md:pt-8">
+        {why === "first" ? <FirstSteps now={2} opd={opd} /> : null}
         <header className="flex min-w-0 flex-col gap-2">
           <h1 id="photo-title" className="type-h1">
             {done ? "Looking good" : why === "clearer" ? "We need a clearer photo" : "Add your photo"}

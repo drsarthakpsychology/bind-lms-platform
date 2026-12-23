@@ -13,6 +13,7 @@ import { Button, Skeleton, T } from "@/ds";
 import { KitForm } from "@/forms/kit-form";
 import { BRAND } from "@/lib/brand";
 import { openLink } from "@/lib/open";
+import { FirstSteps } from "@/screens/auth/first-steps";
 import { Gate } from "@/screens/auth/gates";
 import { photoWaits } from "@/screens/photo/step";
 import { space, useTheme } from "@/theme";
@@ -48,6 +49,9 @@ export function DetailsStep({ me }: { me: Me }) {
         </View>
       }
     >
+      <View style={{ marginBottom: space[5] }}>
+        <FirstSteps now={1} opd={me.scope !== "lectures_only"} />
+      </View>
       {q.data ? (
         <KitForm
           fields={DETAIL_FIELDS}
@@ -55,6 +59,7 @@ export function DetailsStep({ me }: { me: Me }) {
           initial={detailsStart(q.data.values ?? {})}
           draftKey="details"
           sendLabel="Submit"
+          review={false}
           confirm={DETAILS_WORDS.confirm}
           beforeSend={() => (
             <T v="small" tone="muted">

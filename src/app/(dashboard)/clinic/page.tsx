@@ -18,8 +18,11 @@ export const metadata: Metadata = { title: "Clinic" };
 export const dynamic = "force-dynamic";
 
 /** The student's clinic: today (sessions, OPD day, the admin's note), then the clinic screens. Notices link here. */
-export default async function ClinicPage() {
-  if (await blocksOn()) return <ClinicBlocks />;
+export default async function ClinicPage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
+  if (await blocksOn()) {
+    const { day } = await searchParams;
+    return <ClinicBlocks day={day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : undefined} />;
+  }
   const res = await loadToday();
   const t: (ClinicToday & ClinicTodayRoundFields) | null = res.ok ? res.data : null;
   // Hidden only when today is known to be OPD only.
@@ -41,13 +44,13 @@ export default async function ClinicPage() {
   );
 }
 
-/** Clinic, Blocks: my next two dates, two weeks as blocks, then one tile for each thing to do. */
-async function ClinicBlocks() {
-  const { clinic: c, today, days, round, error } = await loadClinicTiles(new Date().getTime(), { twoWeeks: true });
+/** Clinic, Blocks: my next two dates, my month, then one tile for each thing to do. */
+async function ClinicBlocks({ day }: { day?: string }) {
+  const { clinic: c, today, days, opdDays, round, error } = await loadClinicTiles(new Date().getTime(), { twoWeeks: true });
   return (
     <>
       <PrefPopup data={round} />
-      <ClinicView clinic={c} today={today} days={days} error={error} />
+      <ClinicView clinic={c} today={today} days={days} opdDays={opdDays} day={day} error={error} />
     </>
   );
 }

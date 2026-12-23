@@ -82,7 +82,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
   const classOnTop = Boolean(nextClass) && (!down || hero === "class");
   const dateSize = !down && both ? 1 : 2;
   const opdTileNode = opdTile ? <DateTileBlock key="opd" tone="blue" art="opd" href="/opd" icon={<Stethoscope />} label="Next OPD" size={opdOnTop ? dateSize : 1} t={opdTile} /> : null;
-  const classTileNode = nextClass ? <DateTileBlock key="class" tone={hero === "class" && !day ? "blue" : "wash"} art="class" href="/schedule" icon={<CalendarDays />} label="Next class" size={classOnTop ? dateSize : 1} t={{ kind: "day", ...nextClass, line: nextClass.title }} /> : null;
+  const classTileNode = nextClass ? <DateTileBlock key="class" tone={hero === "class" && !day ? "blue" : "wash"} art="class" href="/clinic" icon={<CalendarDays />} label="Next class" size={classOnTop ? dateSize : 1} t={{ kind: "day", ...nextClass, line: nextClass.title }} /> : null;
   const topCells = (day ? 2 : 0) + (opdOnTop ? dateSize : 0) + (classOnTop ? dateSize : 0) + (scanNow ? 2 : 0) + 2;
 
   // Half-width tiles on a phone. An odd one out would leave a hole, so the last one takes the full row.

@@ -26,7 +26,6 @@ const REASON: Record<string, string> = {
 export function SetupScreen({ token }: { token: string }) {
   const check = useQuery({ queryKey: ["setup", token], queryFn: () => api.post<SetupCheckResult>("/auth/setup/check", { token }, { auth: false }), enabled: token.length > 0, gcTime: 0, staleTime: 0 });
   const [password, setPassword] = React.useState("");
-  const [again, setAgain] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [done, setDone] = React.useState(false);
@@ -34,7 +33,6 @@ export function SetupScreen({ token }: { token: string }) {
 
   const submit = async () => {
     if (password.length < 12) return setError("Use at least 12 characters.");
-    if (password !== again) return setError("The two passwords do not match.");
     setError(null);
     setBusy(true);
     try {
@@ -89,16 +87,14 @@ export function SetupScreen({ token }: { token: string }) {
     return (
       <Screen safeTop testID="setup-loading" title="Choose your password" lead="Checking your link" gap={space[5]}>
         <Skeleton h={56} r={layout.radius} />
-        <Skeleton h={56} r={layout.radius} />
         <Skeleton h={56} r={12} />
       </Screen>
     );
   }
   return (
     <Screen safeTop testID="setup" title="Choose your password" lead={check.data.email ? `For ${check.data.email}` : "One step, then you are in."} gap={space[5]}>
-      <AuthField label="New password" icon={Lock} value={password} onChangeText={setPassword} secret autoComplete="new-password" textContentType="newPassword" autoCapitalize="none" testID="setup-password" />
+      <AuthField label="New password" icon={Lock} value={password} onChangeText={setPassword} secret autoComplete="new-password" textContentType="newPassword" autoCapitalize="none" returnKeyType="go" onSubmitEditing={() => void submit()} testID="setup-password" />
       <Strength length={password.length} />
-      <AuthField label="Type it again" icon={Lock} value={again} onChangeText={setAgain} secret autoComplete="new-password" textContentType="newPassword" autoCapitalize="none" returnKeyType="go" onSubmitEditing={() => void submit()} error={again.length >= password.length && again.length > 0 && again !== password ? "The two passwords do not match." : null} testID="setup-again" />
       {error ? (
         <View style={{ backgroundColor: c.alertBg, borderRadius: layout.radius, padding: space[4] }}>
           <T v="small" tone="alert" accessibilityLiveRegion="polite" testID="setup-error">

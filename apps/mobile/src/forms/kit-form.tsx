@@ -71,7 +71,7 @@ const NEXT_MS = 240;
  * answer goes on by itself, everything can be checked, and it is sent once.
  * Put it inside a Screen. The caller shows its own "sent" when `onSend` says ok.
  */
-export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = "Send", sendingLabel, how = {}, startAt = 0, beforeSend, confirm, onClose, pin, testID = "form" }: { fields: readonly FormField[]; onSend: (a: Answers) => Promise<SendResult>; initial?: Readonly<Values>; draftKey?: string | null; sendLabel?: string; /** Shown while it is sent ("Sending 40%"). */ sendingLabel?: string; how?: Hows; /** Open on this screen: an earlier answer is already given. */ startAt?: number; /** More lines on the check screen. */ beforeSend?: (values: Readonly<Values>) => React.ReactNode; /** A promise to tick on the check screen. */ confirm?: string; /** Back on the first question. */ onClose?: () => void; /** The screen pins Back and Next itself: always in reach, never below a calendar. */ pin?: (bar: StepBar | null) => void; testID?: string }) {
+export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = "Send", sendingLabel, how = {}, startAt = 0, review = true, beforeSend, confirm, onClose, pin, testID = "form" }: { fields: readonly FormField[]; onSend: (a: Answers) => Promise<SendResult>; initial?: Readonly<Values>; draftKey?: string | null; sendLabel?: string; /** Shown while it is sent ("Sending 40%"). */ sendingLabel?: string; how?: Hows; /** Open on this screen: an earlier answer is already given. */ startAt?: number; /** False: no check screen. The lines and the promise stand under the last questions and it is sent from there. */ review?: boolean; /** More lines on the check screen. */ beforeSend?: (values: Readonly<Values>) => React.ReactNode; /** A promise to tick on the check screen. */ confirm?: string; /** Back on the first question. */ onClose?: () => void; /** The screen pins Back and Next itself: always in reach, never below a calendar. */ pin?: (bar: StepBar | null) => void; testID?: string }) {
   const c = useTheme();
   const [typed, setTyped] = React.useState<Values>({});
   const [old, setOld] = React.useState<Values>({});
@@ -114,7 +114,7 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
     const pages = every.map((p) => ({ ...p, fields: p.fields.filter((f) => asked.has(f.key)) })).filter((p) => p.fields.length);
     // Until the first answer says what else is asked, the number of steps is not known.
     const open = stillOpen(fields, vals);
-    return { pages, open, steps: pages.length > 1 || open ? pages.length + 1 : 1 };
+    return { pages, open, steps: !review ? Math.max(1, pages.length + (open ? 1 : 0)) : pages.length > 1 || open ? pages.length + 1 : 1 };
   };
   const { pages, open, steps } = lay(values);
   const step = Math.min(at, steps - 1);
@@ -245,6 +245,28 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
   }, [pin, line, hasBack, step, sending, sendingLabel, word, last, testID]);
   React.useEffect(() => (pin ? () => pin(null) : undefined), [pin]);
 
+  /** The last lines and the promise to tick, right above Send. */
+  const promise = (
+    <>
+      {beforeSend ? beforeSend(values) : null}
+      {confirm ? (
+        <ChoiceQ
+          label=""
+          required
+          many
+          help=""
+          value={agreed ? [confirm] : []}
+          options={[confirm]}
+          onPick={() => {
+            setAgreed(!agreed);
+            setProblem(null);
+          }}
+          testID={`${testID}-confirm`}
+        />
+      ) : null}
+    </>
+  );
+
   return (
     <View style={{ gap: space[6] }} testID={testID}>
       {steps > 1 ? (
@@ -268,6 +290,7 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
           {page.fields.map((f) => (
             <Question key={f.key} f={f} how={how[f.key]} values={values} big={page.fields.length === 1} value={values[f.key]} error={pin ? undefined : errors[f.key]} onChange={(v) => change(f.key, v)} onBlur={() => blur(f.key)} testID={`${testID}-${f.key}`} />
           ))}
+          {!review && step === steps - 1 ? promise : null}
         </View>
       ) : (
         <View style={{ gap: space[2] }} testID={`${testID}-step-review`}>
@@ -294,22 +317,7 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
               </View>
             )),
           )}
-          {beforeSend ? beforeSend(values) : null}
-          {confirm ? (
-            <ChoiceQ
-              label=""
-              required
-              many
-              help=""
-              value={agreed ? [confirm] : []}
-              options={[confirm]}
-              onPick={() => {
-                setAgreed(!agreed);
-                setProblem(null);
-              }}
-              testID={`${testID}-confirm`}
-            />
-          ) : null}
+          {promise}
         </View>
       )}
 

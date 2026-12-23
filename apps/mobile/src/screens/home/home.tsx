@@ -11,6 +11,7 @@ import { PrefPopup } from "@/clinic/pref-popup";
 import { longDate } from "@/course-end/words";
 import { BlockGrid, FieldCard, Jyo, LoadError, QuietEmpty, Row, RowList, Screen, Sheet, Skeleton, SkeletonGroup, StillTrying, Stone, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
+import { OnceHint } from "@/lib/once";
 import { Enter, PixelBurst, Press, ProgressRing, RollingNumber, Stamp } from "@/motion";
 import { openTarget } from "@/nav/targets";
 import { TabTop } from "@/nav/top";
@@ -331,6 +332,11 @@ export const HomeView = React.memo(function HomeView({ data }: { data: HomeData 
         </>
       ) : (
         <ClinicHome data={data} />
+      )}
+      {ended || lecturesOnly ? null : (
+        <OnceHint id="home-first" testID="home-first">
+          Your day is here. OPD and leave are in Clinic.
+        </OnceHint>
       )}
       <SaveLine />
       {goal ? (
