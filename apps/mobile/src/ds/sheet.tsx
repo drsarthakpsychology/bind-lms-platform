@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Modal, Pressable, ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { FlatList, Modal, Pressable, ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,7 +8,10 @@ import { scheduleOnRN } from "react-native-worklets";
 import { curves, dur, springs } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { useKeyboardPad } from "./keyboard-pad";
+import type { ScreenList } from "./screen";
 import { T } from "./text";
+import { WindowToast } from "./toast";
+import { useWindow } from "./windows";
 
 /** Close when pulled past this share of the sheet's height... */
 const CLOSE_AT = 0.25;
@@ -24,15 +27,18 @@ const FLICK = 400;
  * thread (rubber band upward), closes past 25% of its height or on a quick
  * flick, else springs back. Tapping outside or the back gesture closes it too.
  * Sized to its content, up to 85% of the screen, then it scrolls. With the
- * keyboard up, the sheet sits on top of it (useKeyboardPad).
+ * keyboard up, the sheet sits on top of it (useKeyboardPad). It is a window over
+ * the app: the PIN screen goes above it (./windows.tsx) and it draws the toast.
  */
-export function Sheet({ open, onClose, title, children, testID }: { open: boolean; onClose: () => void; title?: string; children?: React.ReactNode; testID?: string }) {
+export function Sheet({ open, onClose, title, children, list, footer, testID }: { open: boolean; onClose: () => void; title?: string; children?: React.ReactNode; /** A long list under `children`, drawn a screen at a time. Build it with `screenList`. */ list?: ScreenList; /** Stays at the bottom while the rest scrolls: the Done of a long list. */ footer?: React.ReactNode; testID?: string }) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
-  const [shown, setShown] = React.useState(open);
+  const [shown, setShown] = React.useState(false);
   // Mount as soon as it opens (state adjusted while rendering, not in an effect).
-  if (open && !shown) setShown(true);
+  // Not while the PIN screen is up: it waits, and opens after the PIN.
+  const win = useWindow(open && shown);
+  if (open && !shown && !win.hold) setShown(true);
   /** 0 = closed, 1 = open; the sheet's place and the scrim both come from it. */
   const p = useSharedValue(reduce && open ? 1 : 0);
   /** The sheet's measured height (0 until it has laid out). */
@@ -113,6 +119,14 @@ export function Sheet({ open, onClose, title, children, testID }: { open: boolea
   };
 
   if (!shown) return null;
+  const scrolling = { bounces: false, keyboardShouldPersistTaps: "handled", onScroll, scrollEventThrottle: 32 } as const;
+  const foot = footer ? space[4] : insets.bottom + space[5];
+  const head = (
+    <>
+      {title ? <T v="h2">{title}</T> : null}
+      <View>{children}</View>
+    </>
+  );
   return (
     <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <GestureHandlerRootView style={{ flex: 1 }}>
@@ -128,13 +142,28 @@ export function Sheet({ open, onClose, title, children, testID }: { open: boolea
                 <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: c.fieldLine }} />
               </View>
             </GestureDetector>
-            <ScrollView bounces={false} keyboardShouldPersistTaps="handled" onScroll={onScroll} scrollEventThrottle={32} contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + space[5], gap: space[3] }}>
-              {title ? <T v="h2">{title}</T> : null}
-              <View>{children}</View>
-            </ScrollView>
+            {list ? (
+              <FlatList
+                data={list.data as unknown[]}
+                keyExtractor={list.keyOf}
+                renderItem={({ item, index }) => list.render(item, index)}
+                ListHeaderComponent={<View style={{ gap: space[3], paddingBottom: space[3] }}>{head}</View>}
+                ListFooterComponent={list.after ? <>{list.after}</> : null}
+                initialNumToRender={12}
+                windowSize={7}
+                {...scrolling}
+                contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingBottom: foot }}
+              />
+            ) : (
+              <ScrollView {...scrolling} contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingBottom: foot, gap: space[3] }}>
+                {head}
+              </ScrollView>
+            )}
+            {footer ? <View style={{ borderTopWidth: 1, borderColor: c.hairline, paddingHorizontal: layout.gutter, paddingTop: space[3], paddingBottom: insets.bottom + space[3] }}>{footer}</View> : null}
           </Animated.View>
         </GestureDetector>
         </View>
+        <WindowToast id={win.id} />
       </GestureHandlerRootView>
     </Modal>
   );

@@ -1,4 +1,5 @@
 import "server-only";
+import { tellAdminsWaiting } from "@/lib/notify/admin-waiting";
 import { owesCases } from "./cases";
 import { createHash } from "node:crypto";
 import type {
@@ -255,10 +256,14 @@ export function leaveRequestId(userId: string, kind: "leave" | "early", sessionI
  */
 async function insertLeaveOnce(db: Db, userId: string, row: Record<string, unknown> & { id: string }): Promise<LeaveRow> {
   const r = await db.from("clinic_leave_requests").insert(row).select("*").single();
-  if (r.error?.code !== "23505") return must(r, null as LeaveRow | null)!;
+  const told = (saved: LeaveRow) => {
+    tellAdminsWaiting(db, { kind: "requests_waiting", cohortId: saved.cohort_id, userId, what: saved.kind === "early" ? "leave early" : "leave" });
+    return saved;
+  };
+  if (r.error?.code !== "23505") return told(must(r, null as LeaveRow | null)!);
   const have = must(await db.from("clinic_leave_requests").select("*").eq("id", row.id).maybeSingle(), null as LeaveRow | null);
   if (have && have.user_id === userId && (have.status === "pending" || have.status === "approved")) return have;
-  return must(await db.from("clinic_leave_requests").insert({ ...row, id: crypto.randomUUID() }).select("*").single(), null as LeaveRow | null)!;
+  return told(must(await db.from("clinic_leave_requests").insert({ ...row, id: crypto.randomUUID() }).select("*").single(), null as LeaveRow | null)!);
 }
 
 export async function requestLeave(db: Db, userId: string, body: ClinicLeaveBody & { cohortId?: string }, now: number): Promise<ClinicLeaveRequest> {

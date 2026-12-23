@@ -1,4 +1,5 @@
 import "server-only";
+import { tellAdminsWaiting } from "@/lib/notify/admin-waiting";
 import { allRows } from "@/lib/db/all-rows";
 import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
@@ -273,6 +274,7 @@ export async function addMyRange(db: Db, userId: string, body: { cohortId?: stri
   } else range = res.data?.[0] && shown(res.data[0]) ? rangeView(res.data[0]) : null;
   await recordEvent(db, { cohort_id: m.cohortId, user_id: userId, entity: "student", action: "availability", actor: userId, after: { awayFrom: from, awayTo: to, status }, reason });
   if (blocks(status)) await markOpdDirty(db, m.cohortId, "availability", now);
+  if (range && status === "pending") tellAdminsWaiting(db, { kind: "requests_waiting", cohortId: m.cohortId, userId, what: "OPD leave" });
   const plan = await myOpdPlan(db, userId, m.cohortId, now);
   if (!plan) throw new ApiFail("unavailable", OPD_NOT_READY);
   return { range, plan };

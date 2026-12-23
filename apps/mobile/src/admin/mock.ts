@@ -175,7 +175,7 @@ function fresh(): AdminState {
       { batchId: "b2", title: "Checking in", sentAt: ago(60 * 26), total: 1, opened: 1, type: "nudge" },
       { batchId: "b3", title: "Welcome to Cohort Two", sentAt: ago(60 * 24 * 13), total: 24, opened: 23, type: "announcement" },
     ],
-    prefs: { newDoubt: true, newEnquiry: true, fallingBehind: false },
+    prefs: { newDoubt: true, newEnquiry: true, fallingBehind: false, requests: true, casePdfs: true },
     allowed: new Set(),
     formDrafts: new Map(),
     forms: [

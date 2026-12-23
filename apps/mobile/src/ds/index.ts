@@ -23,6 +23,7 @@ export * from "./parts";
 export * from "./screen";
 export * from "./sheet";
 export * from "./toast";
+export * from "./windows";
 export * from "./field";
 export * from "./query";
 export * from "./slider";

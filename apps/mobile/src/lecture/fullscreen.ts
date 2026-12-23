@@ -31,9 +31,12 @@ export type FullEvent =
   /** The phone's Back button or gesture. */
   | { type: "back" }
   /** The screen's shape changed (the app's window turned). */
-  | { type: "window"; landscape: boolean }
+  | { type: "window"; landscape: boolean; /** A tablet or an open foldable: wider than tall is how it is normally held, so it never opens full screen by itself. */ big?: boolean }
   /** The phone was physically turned (reported even while the screen is locked). */
   | { type: "tilt"; landscape: boolean };
+
+/** The short side of a tablet or an open foldable (Android's own line for a large screen). */
+const BIG = 600;
 
 export const FULL_START: FullState = { full: false, lock: "free", wide: false, sideways: false, held: null };
 
@@ -49,7 +52,7 @@ export function fullReducer(s: FullState, e: FullEvent): FullState {
     case "window":
       if (e.landscape) {
         if (s.full) return s.wide ? s : { ...s, wide: true };
-        return s.lock === "free" ? { ...s, full: true, lock: "free", wide: true, sideways: s.held === true } : s;
+        return s.lock === "free" && !e.big ? { ...s, full: true, lock: "free", wide: true, sideways: s.held === true } : s;
       }
       // Turned upright after turning into full screen.
       if (s.full && s.lock === "free" && s.wide) return { ...s, full: false, wide: false, sideways: false };
@@ -78,22 +81,23 @@ export function useFullScreen(enabled: boolean): { full: boolean; toggle: () => 
   const [s, send] = React.useReducer(fullReducer, FULL_START);
   const { width, height } = useWindowDimensions();
   const landscape = width > height;
+  const big = Math.min(width, height) >= BIG;
   const full = enabled && s.full;
 
   React.useEffect(() => {
-    if (enabled) send({ type: "window", landscape });
-  }, [landscape, enabled]);
+    if (enabled) send({ type: "window", landscape, big });
+  }, [landscape, big, enabled]);
 
-  // The phone's physical tilt (Android build with the system-bars module; nothing elsewhere).
+  // The phone's physical tilt (modules/system-bars, Android and iPhone; nothing elsewhere).
   React.useEffect(() => watchTilt((l) => send({ type: "tilt", landscape: l })), []);
 
   React.useEffect(() => {
     // A lecture without a video (or still loading) stays upright like every other screen.
     if (!enabled) void holdPortrait();
     else if (s.lock === "landscape") void goLandscape();
-    else if (s.lock === "portrait") void holdPortrait();
+    else if (s.lock === "portrait" && !big) void holdPortrait();
     else void allowRotation();
-  }, [s.lock, enabled]);
+  }, [s.lock, enabled, big]);
 
   React.useEffect(() => {
     setImmersive(full);

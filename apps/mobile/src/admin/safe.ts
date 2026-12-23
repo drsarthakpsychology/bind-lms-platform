@@ -848,7 +848,7 @@ export function certTypesFrom(v: unknown): X.CertTypeList {
 
 export function pushPrefsFrom(v: unknown): X.AdminPushPrefs {
   const p = obj(v);
-  return { newDoubt: p.newDoubt !== false, newEnquiry: p.newEnquiry !== false, fallingBehind: p.fallingBehind === true };
+  return { newDoubt: p.newDoubt !== false, newEnquiry: p.newEnquiry !== false, fallingBehind: p.fallingBehind === true, requests: p.requests !== false, casePdfs: p.casePdfs !== false };
 }
 
 /** A person's own record (GET /admin/people/:key), the row plus facts and the whole history. */

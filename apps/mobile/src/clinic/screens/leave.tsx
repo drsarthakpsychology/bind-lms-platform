@@ -455,7 +455,7 @@ export function LeaveScreen() {
   const field = p0 ? <FieldCard title={p0.pending ? `${p0.pending} ${p0.pending === 1 ? "request is" : "requests are"} waiting` : "Nothing waiting"} meta={p0.pending ? "You get a notification when the admin decides." : "Ask below when you need a day off."} live={p0.pending > 0} /> : null;
   return (
     <AreaProvider area="home">
-      <OwnHeader />
+      <OwnHeader drags />
       <Screen area="home" safeTop top={<BackBar home="/home" />} title="Leave" field={field} testID="clinic-leave" onRefresh={() => {
           void q.refetch();
           void qc.invalidateQueries({ queryKey: onlineKeys.mine });

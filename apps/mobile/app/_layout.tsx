@@ -16,7 +16,7 @@ import { installPrefetch, noteRouteChange } from "@/api/prefetch";
 import { dropCachedAnswers, persistOptions, queryClient, useConfig } from "@/api/queries";
 import { session, useSession } from "@/auth";
 import { handoff } from "@/auth/handoff";
-import { ToastHost, toast } from "@/ds";
+import { LOCK_WINDOW, LockLayer, ToastHost, toast, WindowToast } from "@/ds";
 import { crumb, describeCrumb } from "@/lib/breadcrumb";
 import { CrashBoundary, CrashScreen, describe, installCrashHandlers } from "@/lib/crash";
 import { applyDevSession, applyMockFromUrl } from "@/lib/dev";
@@ -27,7 +27,7 @@ import { loadSettings, settingsStore } from "@/lib/settings";
 import { useReducedMotion } from "react-native-reanimated";
 
 import { soundPlace } from "@/lib/sound";
-import { growOr, PressRoot, useStackMotion } from "@/motion";
+import { edgeSwipe, growOr, PressRoot, useStackMotion } from "@/motion";
 import { forgetLink, guardTarget, linkOf, rememberLink, takeLink } from "@/nav/guard";
 import { usePushRouting } from "@/push";
 import { LockScreen, OtherDeviceScreen, PausedScreen, SetPinScreen, UpdateScreen } from "@/screens/auth/gates";
@@ -234,7 +234,7 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="forgot-password" options={{ title: "" }} />
       <Stack.Screen name="lectures" options={{ title: "Lectures" }} />
       <Stack.Screen name="course/[courseId]" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />
-      <Stack.Screen name="lecture/[lessonId]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="lecture/[lessonId]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce), ...edgeSwipe })} />
       <Stack.Screen name="material/[id]" options={{ title: "" }} />
       <Stack.Screen name="notifications" options={{ title: "Notifications" }} />
       <Stack.Screen name="notification/[id]" options={{ title: "" }} />
@@ -246,7 +246,7 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="library" options={{ headerShown: false }} />
       <Stack.Screen name="study/index" options={{ title: "Modules" }} />
       <Stack.Screen name="study/[moduleId]/index" options={{ title: "" }} />
-      <Stack.Screen name="study/[moduleId]/[sectionId]" options={{ headerShown: false }} />
+      <Stack.Screen name="study/[moduleId]/[sectionId]" options={{ headerShown: false, ...edgeSwipe }} />
       <Stack.Screen name="study/[moduleId]/checkpoint/[n]" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
       <Stack.Screen name="study/[moduleId]/test" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
       <Stack.Screen name="progress" options={{ title: "Progress" }} />
@@ -281,11 +281,12 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="medicine/compare" options={{ title: "Compare" }} />
       <Stack.Screen name="student/[id]" options={{ title: "" }} />
       {/* The clinic screens draw their own back bar on the field (no empty header band above the title). */}
-      <Stack.Screen name="clinic/schedule" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="clinic/schedule" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce), ...edgeSwipe })} />
       <Stack.Screen name="clinic/scan" options={{ headerShown: false }} />
-      <Stack.Screen name="clinic/leave" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
-      <Stack.Screen name="clinic/opd" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
-      <Stack.Screen name="clinic/availability" options={{ headerShown: false }} />
+      <Stack.Screen name="clinic/leave" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce), ...edgeSwipe })} />
+      <Stack.Screen name="clinic/opd" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce), ...edgeSwipe })} />
+      <Stack.Screen name="clinic/availability" options={{ headerShown: false, ...edgeSwipe }} />
+      <Stack.Screen name="clinic/travel" options={edgeSwipe} />
       <Stack.Screen name="clinic/papers" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="clinic/attendance" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="notification-settings" options={{ title: "" }} />
@@ -297,7 +298,7 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="reference/[slug]" options={{ title: "" }} />
       {/* Read and reason, and wellbeing: each screen draws its own bar on the field. */}
       <Stack.Screen name="lab/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
-      <Stack.Screen name="lab/[id]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="lab/[id]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce), ...edgeSwipe })} />
       <Stack.Screen name="casebook/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="casebook/saved" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="casebook/[id]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
@@ -393,7 +394,8 @@ function Shell() {
       <TopGroup onTop={setTop} />
       <ViewAsBar visible={viewing && !overlay} />
       {overlay || phase !== "ready" ? null : <TestModeBar side={testSide} lift={viewing ? 56 : 0} />}
-      {overlay}
+      {/* Above every open sheet too: what was typed in one is still there after the PIN. */}
+      <LockLayer toast={<WindowToast id={LOCK_WINDOW} place="bottom" />}>{overlay}</LockLayer>
       <AfterSignIn active={phase === "ready" && !overlay && !!me} me={me} />
       {boot.veil ? <BootVeil /> : null}
       <ToastHost />
