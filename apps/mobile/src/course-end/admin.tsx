@@ -63,7 +63,7 @@ function DeclineSheet({ item, busy, onClose, onDecline }: { item: Item | null; b
   );
 }
 
-function Body({ d }: { d: W.AdminCourseRequests }) {
+function Body({ d, title }: { d: W.AdminCourseRequests; title: string }) {
   const role = useAdminRole();
   const canWrite = d.canWrite && role.canWrite;
   const { run, busy } = useAdminAction();
@@ -112,7 +112,7 @@ function Body({ d }: { d: W.AdminCourseRequests }) {
   );
   return (
     <View style={{ gap: space[5] }}>
-      <Group title="Letters, certificates, data" count={d.waiting.length || undefined} testID="cr-waiting">
+      <Group title={title} count={d.waiting.length || undefined} testID="cr-waiting">
         {d.waiting.length ? <Panel rows>{d.waiting.map(row)}</Panel> : <Quiet>No letter, certificate or data requests waiting.</Quiet>}
       </Group>
       {d.working.length ? (
@@ -128,15 +128,15 @@ function Body({ d }: { d: W.AdminCourseRequests }) {
 }
 
 /** The whole part with its own data: put it on any admin screen. */
-export function CourseRequestsPart() {
+export function CourseRequestsPart({ title = "Letters, certificates, data" }: { title?: string }) {
   const q = useCourseRequests();
   return (
     <Loaded q={q} what="letter, certificate and data requests" skeleton={<RowsSkeleton />}>
       {(d) =>
         d.ready ? (
-          <Body d={d} />
+          <Body d={d} title={title} />
         ) : (
-          <Group title="Letters, certificates, data">
+          <Group title={title}>
             <Quiet>Starts after the database update 2026_12_23_course_requests.sql is run.</Quiet>
           </Group>
         )
@@ -149,8 +149,8 @@ export function AdminCourseRequestsScreen() {
   const { refresh, refreshing } = useRefreshAdmin();
   const { canWrite } = useAdminRole();
   return (
-    <Screen testID="admin-course-requests" title="Asked for" onRefresh={refresh} refreshing={refreshing}>
-      <CourseRequestsPart />
+    <Screen testID="admin-course-requests" title="Letters, certificates, data" onRefresh={refresh} refreshing={refreshing}>
+      <CourseRequestsPart title="Waiting" />
       {canWrite ? null : <LockLine />}
     </Screen>
   );

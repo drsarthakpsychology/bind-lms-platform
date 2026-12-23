@@ -239,8 +239,10 @@ describe("notices and safety", () => {
     await act(id, "printed");
     await act(id, "collected");
     await act(id, "take_back");
-    expect(mail.sent.map((m) => [m.title.split(": ")[1], Boolean(m.alsoEmail)])).toEqual([["being prepared", false], ["ready", true], ["collected", false]]);
-    expect(mail.sent.every((m) => m.userIds.length === 1 && m.userIds[0] === STUDENT_ID)).toBe(true);
+    const mine = mail.sent.filter((m) => m.userIds.includes(STUDENT_ID));
+    expect(mail.sent.filter((m) => !mine.includes(m)).map((m) => [m.userIds, m.title, Boolean(m.alsoEmail)])).toEqual([[[ADMIN_ID], "Asha Rao asked: Printed certificate", false]]);
+    expect(mine.map((m) => [m.title.split(": ")[1], Boolean(m.alsoEmail)])).toEqual([["being prepared", false], ["ready", true], ["collected", false]]);
+    expect(mine.every((m) => m.userIds.length === 1)).toBe(true);
   });
   it("declining needs a reason, and the student sees it", async () => {
     const id = (await askFor(LETTER)).data.id as string;

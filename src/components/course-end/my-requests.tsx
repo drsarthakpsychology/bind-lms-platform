@@ -21,7 +21,7 @@ type Send = (body: CourseRequestBody) => Promise<Res<CourseRequest>>;
 type Cancel = (id: string) => Promise<Res<unknown>>;
 
 const UNREACHABLE = "Could not reach the server. Check your connection and send again.";
-const TONE = { waiting: "warn", preparing: "warn", ready: "ok", declined: "alert", withdrawn: "quiet" } as const;
+const TONE = { waiting: "ink", preparing: "ink", ready: "good", declined: "alert", withdrawn: "quiet" } as const;
 const formId = () => `cr-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 const isOpen = (r: CourseRequest) => r.status === "waiting" || r.status === "preparing";
 

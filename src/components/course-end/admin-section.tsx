@@ -7,15 +7,15 @@ import { CourseRequestList } from "./admin-requests";
  * Leave, OPD leave and Online on the Requests page (or on any admin page).
  * It checks the role itself.
  */
-export async function CourseRequestsSection() {
+export async function CourseRequestsSection({ title }: { /** Another heading, where the page already has the section's name. */ title?: string }) {
   const res = await loadCourseRequests();
   if (!res.ok) return <LoadError what="letter, certificate and data requests" />;
   if (!res.data.ready) {
     return (
-      <Block id="letters" title="Letters, certificates, data">
+      <Block id="letters" title={title ?? "Letters, certificates, data"}>
         <Empty>Starts after the database update 2026_12_23_course_requests.sql is run.</Empty>
       </Block>
     );
   }
-  return <CourseRequestList data={res.data} actions={{ decide: decideCourseRequest, letter: loadLetter, keep: keepLetter }} />;
+  return <CourseRequestList title={title} data={res.data} actions={{ decide: decideCourseRequest, letter: loadLetter, keep: keepLetter }} />;
 }

@@ -149,7 +149,21 @@ export async function askRequest(db: Db, me: { id: string; email: string | null 
       check(addr);
     }
   }
+  await tellAdmins(db, me.id, body.kind, String(row.id));
   return toRequest(row as unknown as Row, now);
+}
+
+/** A notice in the app for the Super Admins, so a request is not left unseen. No email. Never fails the request. */
+async function tellAdmins(db: Db, userId: string, kind: CourseRequest["kind"], id: string): Promise<void> {
+  try {
+    const [who, admins] = await Promise.all([db.from("profiles").select("name, is_test").eq("id", userId).maybeSingle(), db.from("profiles").select("id").eq("role", "admin").neq("status", "blocked")]);
+    const to = ((admins.data ?? []) as { id: string }[]).map((a) => a.id);
+    if (who.data?.is_test || !to.length) return;
+    const name = String(who.data?.name ?? "").trim() || "A student";
+    await sendNotifications({ userIds: to, title: `${name} asked: ${KIND_TITLE[kind].replace("my", "their")}`, html: `<p>Open Letters, certificates, data to answer.</p><p><a href="${appUrl()}/admin/credentials/requests">Open it</a></p>`, sentBy: null, batchId: batchIdFor(`course-request:${id}:new`) });
+  } catch (e) {
+    console.error("course request admin notice failed:", e instanceof Error ? e.message : e);
+  }
 }
 
 /** The student takes back a request that nobody has started on. */
@@ -193,7 +207,7 @@ export async function adminRequests(db: Db, opts: { canWrite: boolean }, now: nu
   check(r);
   const rows = r.data ?? [];
   if (!rows.length) return empty;
-  const people = await allRowsIn<{ id: string; name: string | null; email: string | null; roll_number: string | null; is_test: boolean | null }>(rows.map((x) => x.user_id), (c) => db.from("profiles").select("*").in("id", c).order("id"));
+  const people = await allRowsIn<{ id: string; name: string | null; email: string | null; roll_number: string | null; is_test: boolean | null; status?: string | null; block_reason?: string | null; deleted_at?: string | null }>(rows.map((x) => x.user_id), (c) => db.from("profiles").select("*").in("id", c).order("id"));
   check(people);
   const by = new Map((people.data ?? []).map((p) => [p.id, p]));
   const ids = rows.map((x) => x.id);

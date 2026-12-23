@@ -5,15 +5,15 @@ import { CourseRequestsSection } from "@/components/course-end/admin-section";
 import { requireAdmin } from "@/lib/auth/guards";
 import { AdminPage } from "../../_v2/kit";
 
-export const metadata: Metadata = { title: "Asked for" };
+export const metadata: Metadata = { title: "Letters, certificates, data" };
 export const dynamic = "force-dynamic";
 
-/** Certificates, Asked for: letters, printed certificates and data copies students asked for. */
+/** Letters, printed certificates and data copies students asked for. */
 export default async function AskedForPage() {
   if (!(await requireAdmin())) redirect("/dashboard");
   return (
-    <AdminPage title="Asked for">
-      <CourseRequestsSection />
+    <AdminPage title="Letters, certificates, data">
+      <CourseRequestsSection title="Waiting" />
     </AdminPage>
   );
 }

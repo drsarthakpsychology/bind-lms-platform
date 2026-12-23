@@ -25,10 +25,12 @@ export type CourseRequestActions = {
 };
 type Run = (x: AdminCourseRequest, d: CourseRequestDecision, note?: string) => Promise<boolean>;
 
+/** The section's name where it sits under other requests. */
+export const SECTION_TITLE = "Letters, certificates, data";
 const UNREACHABLE = "Could not reach the server.";
 const TONE = { waiting: "warn", preparing: "info", ready: "ok", declined: "alert", withdrawn: "quiet" } as const;
 
-export function CourseRequestList({ data, actions, id = "letters" }: { data: AdminCourseRequests; actions: CourseRequestActions; id?: string }) {
+export function CourseRequestList({ data, actions, title = SECTION_TITLE }: { data: AdminCourseRequests; actions: CourseRequestActions; title?: string }) {
   const router = useRouter();
   const [busy, setBusy] = React.useState<string | null>(null);
 
@@ -51,7 +53,7 @@ export function CourseRequestList({ data, actions, id = "letters" }: { data: Adm
   const row = (x: AdminCourseRequest) => <Item key={x.id} x={x} canWrite={data.canWrite} busy={busy === x.id} locked={busy !== null} run={run} actions={actions} />;
 
   return (
-    <Block id={id} title="Letters, certificates, data" count={data.waiting.length || undefined}>
+    <Block id="letters" title={title} count={data.waiting.length || undefined}>
       {data.waiting.length ? <Rows label="Waiting">{data.waiting.map(row)}</Rows> : <Empty>No letter, certificate or data requests waiting.</Empty>}
       {data.working.length ? (
         <>
