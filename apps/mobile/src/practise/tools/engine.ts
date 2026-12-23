@@ -223,7 +223,7 @@ function sayIt(d: Record<string, unknown>, seed: string): Def[] {
 }
 
 function judgment(d: Record<string, unknown>): Def[] {
-  const items = arr<Sct>(d.items).filter((it): it is Sct & { key: NonNullable<Sct["key"]> } => !!it.key && it.key.move in SCT_RIGHT);
+  const items = arr<Sct>(d.calls).filter((it): it is Sct & { key: NonNullable<Sct["key"]> } => !!it.key && it.key.move in SCT_RIGHT);
   if (!items.length) return [];
   return [
     {

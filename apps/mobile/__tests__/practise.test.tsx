@@ -111,11 +111,11 @@ describe("Practise hub", () => {
 describe("tool engine: the website's checks, on the phone", () => {
   it("Judgment calls: both strengths of the right direction are right, and an item without a key is not asked", () => {
     const item = { id: "x", vignette: "v", hypothesis: "h", new_information: "n" };
-    const defs = buildDefs("judgment", { items: [item, { ...item, id: "y", key: { move: "more", why: "Because." } }] });
+    const defs = buildDefs("judgment", { calls: [item, { ...item, id: "y", key: { move: "more", why: "Because." } }] });
     expect(defs[0]!.steps).toHaveLength(1);
     const k = defs[0]!.steps[0]!;
     expect([0, 1, 2, 3, 4].map((a) => grade(k, a).score)).toEqual([0, 0, 0, 1, 1]);
-    expect(buildDefs("judgment", { items: [item] })).toEqual([]);
+    expect(buildDefs("judgment", { calls: [item] })).toEqual([]);
   });
   it("MSE words: a more exact word is fully right, a fair word is not a miss", () => {
     const content = { domain: [{ id: "m", content: "c", domain: "perception", expertTags: ["hallucinations"], amberTags: ["auditory hallucinations"] }] };

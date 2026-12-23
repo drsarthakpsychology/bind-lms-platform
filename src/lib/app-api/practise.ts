@@ -210,7 +210,8 @@ export const TOOLS: Record<PractiseToolId, ToolDef> = {
     howTo: ["Say whether each new fact makes the diagnosis more or less likely."],
     moves: [],
     records: ["judgment", "competency"],
-    load: async () => ({ data: { items: KEYED_SCT_ITEMS } }),
+    // Under a new name on purpose: older app builds read `items` and mark them against a panel they make up, so they get none.
+    load: async () => ({ data: { calls: KEYED_SCT_ITEMS } }),
   },
   ethics: {
     gate: flagGate("/practice/ethics", "ethics"),
