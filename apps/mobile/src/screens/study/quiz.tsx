@@ -277,7 +277,7 @@ export function CheckpointScreen() {
   const done = () => router.replace(`/study/${encodeURIComponent(moduleId)}`);
   const close = () => (router.canGoBack() ? router.back() : done());
   // The attempt number comes with the learn state: wait for it, unless it cannot be had.
-  if (!q.data || learn.isPending || me.isPending) return <QuizWait what="this checkpoint" failed={q.failureCount > 0} error={q.isError ? q.error : null} onRetry={() => void q.refetch()} onClose={close} />;
+  if (!q.data || learn.isLoading || me.isLoading) return <QuizWait what="this checkpoint" failed={q.failureCount > 0} error={q.isError ? q.error : null} onRetry={() => void q.refetch()} onClose={close} />;
   return (
     <QuizRunner
       sitting={testSitting(me.data?.id, learn.data?.state.study.tests[q.data.key]?.tries)}
@@ -314,7 +314,7 @@ export function ModuleTestScreen() {
     const error = q.isError ? q.error : mod.isError && !mod.data ? mod.error : noTest ? new Error("not found") : null;
     return <QuizWait what="the module test" failed={q.failureCount > 0 || mod.failureCount > 0} error={error} onRetry={() => void (testId ? q.refetch() : mod.refetch())} onClose={close} />;
   }
-  if (learn.isPending || me.isPending) return <QuizWait what="the module test" failed={false} error={null} onRetry={() => void learn.refetch()} onClose={close} />;
+  if (learn.isLoading || me.isLoading) return <QuizWait what="the module test" failed={false} error={null} onRetry={() => void learn.refetch()} onClose={close} />;
   return (
     <QuizRunner
       sitting={testSitting(me.data?.id, learn.data?.state.study.tests[moduleId]?.tries)}
