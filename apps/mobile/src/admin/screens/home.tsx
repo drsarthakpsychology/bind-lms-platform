@@ -12,6 +12,7 @@ import { useAdminPapers } from "@/clinic/plan-api";
 import { Block, BlockGrid, Row, Skeleton, SkeletonGroup, SkeletonRow, SkeletonTitle, T } from "@/ds";
 import { config } from "@/lib/config";
 import { TwoUp } from "@/screens/home/home";
+import { UpdateLine } from "@/screens/update-line";
 import { layout, space, useTheme } from "@/theme";
 import { useAdminHome, useEnquiries, useNeedHelp } from "../api";
 import { useFailedEmails, useWallReports } from "../live";
@@ -202,6 +203,7 @@ export function AdminHomeScreen() {
       refreshing={q.isRefetching}
       right={canWrite ? <BarAction label="Send a message" icon={PenLine} onPress={() => openCompose()} testID="admin-compose" /> : <BarAction label={`Send a message. ${VIEW_ONLY_LINE}`} icon={Lock} onPress={() => pushOnce("/admin/messages")} testID="admin-compose-locked" />}
     >
+      <UpdateLine />
       <WaitingTiles />
       <AdminTodayBlock />
       <NeedHelpSlot>

@@ -42,6 +42,27 @@ describe("session", () => {
     expect(s2.store.get().phase).toBe("ready");
   });
 
+  it("iPhone: after the app was deleted and installed again, the old sign-in and PIN are gone, the phone's id stays", async () => {
+    const { s, secure, prefs } = make();
+    await s.boot();
+    await s.signIn("ananya@example.com", "pw");
+    await s.choosePin("2580");
+    const again = (p: typeof prefs, outlives = true) => createSession({ secure, prefs: p, transport: mockTransport, hash: async (t) => `h(${t})`, randomId: () => "x".repeat(16), pinMaxTries: 5, lockAfterMs: 300_000, secureOutlivesApp: outlives });
+    // The same install (an update from before the mark existed): still signed in, behind the PIN.
+    const same = again(prefs);
+    await same.boot();
+    expect(same.store.get().phase).toBe("locked");
+    // Android's keystore goes with the app: nothing changes there.
+    const android = again(memoryStore(), false);
+    await android.boot();
+    expect(android.store.get().phase).toBe("locked");
+    const anew = again(memoryStore());
+    await anew.boot();
+    expect(anew.store.get().phase).toBe("visitor");
+    expect(anew.deviceId()).toBe(s.deviceId());
+    expect(await secure.get("vibha.tokens.v1")).toBeNull();
+  });
+
   it("shows the server's message for a wrong password", async () => {
     const { s } = make();
     await s.boot();

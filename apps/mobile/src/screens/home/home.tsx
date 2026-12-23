@@ -14,6 +14,7 @@ import { Enter, PixelBurst, Press, ProgressRing, RollingNumber, Stamp } from "@/
 import { openTarget } from "@/nav/targets";
 import { TabTop } from "@/nav/top";
 import { NumberAsk } from "@/screens/me/number-ask";
+import { UpdateLine } from "@/screens/update-line";
 import { layout, space, useAccent, useTheme } from "@/theme";
 import { CantCome, CasesTile, CertificatesTile, ClassTile, DoubtsTile, LessonTile, OpdTile, PrefTile, ScanTile, TeamTile, UpdatesSlot } from "./tiles";
 import { AssignmentsBlock } from "./assignments-block";
@@ -365,6 +366,7 @@ function HomeNow() {
   const empty = !!q.data && !q.data.step && !q.data.upNext.length && !q.data.allDone;
   return (
     <Screen tab area="home" top={<TabTop />} testID="home" field={<TodayHead data={q.data} part={dayPart()} />} gap={space[4]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+      <UpdateLine />
       {q.data ? <HomeView data={q.data} /> : q.isError ? <LoadError what="your home screen" error={q.error} onRetry={() => void q.refetch()} /> : (
         <>
           <HomeSkeleton />

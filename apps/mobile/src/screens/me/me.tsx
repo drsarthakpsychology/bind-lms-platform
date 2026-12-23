@@ -14,6 +14,7 @@ import { TabTop } from "@/nav/top";
 import { space, useTheme } from "@/theme";
 import { Group, Tile } from "./parts";
 import { MyPhoto } from "@/screens/photo/mine";
+import { UpdateLine } from "@/screens/update-line";
 
 /**
  * Me.
@@ -165,6 +166,7 @@ export function MeScreen() {
         </View>
       }
     >
+      <UpdateLine />
       {p.data ? (
         <Enter i={0}>
           <Doing p={p.data} lecturesOnly={lecturesOnly} />
