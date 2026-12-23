@@ -40,6 +40,9 @@ const practiseMock: typeof import("@/practise/mock") | null = process.env.EXPO_P
 // The Lab, the Casebook and the mock interview on samples (./lab), mock builds only.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const labMock: typeof import("./lab") | null = process.env.EXPO_PUBLIC_API_MODE === "mock" ? require("./lab") : null;
+// The one page record and the requests on samples (src/course-end/mock.ts), mock builds only.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const courseEndMock: typeof import("@/course-end/mock") | null = process.env.EXPO_PUBLIC_API_MODE === "mock" ? require("@/course-end/mock") : null;
 // The Testing Lab on a sample (./testing), mock builds only.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const testingMock: typeof import("./testing") | null = process.env.EXPO_PUBLIC_API_MODE === "mock" ? require("./testing") : null;
@@ -94,6 +97,7 @@ export const mock = {
     adminMock.reset();
     removeMock.reset();
     clinicMock.reset();
+    courseEndMock?.resetCourseEndMock();
     resetLearnMock();
     resetMapWallMock();
     labMock?.resetLabMock();
@@ -272,6 +276,10 @@ async function route(req: RawRequest): Promise<RawResponse> {
   // Schedule, attendance, leave and OPD (src/clinic/mock.ts).
   const clinic = clinicRoute(req.method, req.path, req.body, kind);
   if (clinic) return clinic;
+
+  // The one page record, and letter, certificate and data requests (src/course-end/mock.ts).
+  const courseEnd = courseEndMock?.courseEndRoute(req, kind);
+  if (courseEnd) return courseEnd;
 
   const isNew = state.scenario === "new";
   // Admin routes (src/admin/mock.ts): a view admin reads, only the admin writes.

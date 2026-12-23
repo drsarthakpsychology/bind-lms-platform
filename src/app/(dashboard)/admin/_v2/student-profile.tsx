@@ -331,7 +331,7 @@ export function ActivityV2({
 
 export type CredentialRow = { id: string; title: string; kind: string; code: string; issued: string; revoked: boolean; statusLabel: string };
 
-export function CredentialsV2({ rows, manageHref, notReady }: { rows: CredentialRow[]; manageHref: string; notReady: boolean }) {
+export function CredentialsV2({ rows, manageHref, notReady, recordHref }: { rows: CredentialRow[]; manageHref: string; notReady: boolean; /** Their one page course record as a PDF. */ recordHref?: string }) {
   return (
     <Block
       title="Credentials"
@@ -389,6 +389,11 @@ export function CredentialsV2({ rows, manageHref, notReady }: { rows: Credential
       ) : (
         <Empty>No credentials yet.</Empty>
       )}
+      {recordHref ? (
+        <a href={recordHref} download className={cn(btn.quiet, "self-start")}>
+          Course record (PDF)
+        </a>
+      ) : null}
     </Block>
   );
 }

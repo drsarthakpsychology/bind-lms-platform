@@ -1,5 +1,5 @@
 
-import { ArrowRight, Award, Bell, CalendarCheck, CalendarDays, CalendarOff, CircleHelp, ClipboardList, MessageCircleQuestionMark, MessagesSquare, QrCode, Settings, ShoppingBag, Trophy } from "lucide-react-native";
+import { ArrowRight, Award, Bell, CalendarCheck, CalendarDays, CalendarOff, CircleHelp, ClipboardList, FileCheck, FileText, MessageCircleQuestionMark, MessagesSquare, QrCode, Settings, ShoppingBag, Trophy } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -223,6 +223,12 @@ export function MeScreen() {
         </View>
       </Enter>
       <Enter i={3}>
+        <Group title="My course">
+          <Row testID="me-record" title="My record" meta="OPD cases, attendance, tests and skills on one page" icon={<FileCheck size={20} color={c.ink} />} onPress={() => pushOnce("/record")} />
+          <Row testID="me-requests" title="My requests" meta="A letter, a printed certificate, or your data" icon={<FileText size={20} color={c.ink} />} onPress={() => pushOnce("/requests")} />
+        </Group>
+      </Enter>
+      <Enter i={4}>
         <Group title="Account">
           <Row testID="me-settings" title="Settings" meta="Look, text size, PIN, notifications" icon={<Settings size={20} color={c.ink} />} onPress={() => go("/settings")} />
           <Row testID="me-help" title="Help and about" meta="Message us on WhatsApp" icon={<CircleHelp size={20} color={c.ink} />} onPress={() => pushOnce("/help")} />

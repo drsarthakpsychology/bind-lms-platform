@@ -71,6 +71,7 @@ export function AdminMoreScreen() {
           <Row title="Enquiries" meta="People who asked about joining, and who to contact next" icon={<IconDot icon={Radar} />} onPress={() => pushOnce("/admin/people")} testID="more-people" />
           <Row title="Forms" meta="Answers, and email who answered" icon={<IconDot icon={ClipboardList} />} onPress={() => pushOnce("/admin/forms")} testID="more-forms" />
           <Row title="Certificates" meta="Give certificates and badges, and see the ones given" icon={<IconDot icon={Award} />} onPress={() => pushOnce("/admin/certificates")} testID="more-certificates" />
+          <Row title="Letters, certificates, data" meta="What students asked for" icon={<IconDot icon={FileCheck} />} onPress={() => pushOnce("/admin/course-requests")} testID="more-course-requests" />
           <Row title="Leaderboard" meta="Student points, by cohort" icon={<IconDot icon={Trophy} />} onPress={() => pushOnce("/admin/leaderboard")} testID="more-leaderboards" />
           <Row title="Lab work" meta="Who did each practical, their numbers and reports" icon={<IconDot icon={Microscope} />} onPress={() => pushOnce("/admin/lab")} testID="more-lab" />
         </Panel>
