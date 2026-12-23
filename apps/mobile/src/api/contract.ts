@@ -1533,6 +1533,8 @@ export type ClinicToday = {
   leavesLeft: number | null;
   /** Past OPD days with no case log yet. */
   logsDue: number;
+  /** Offer Scan today: false only when every session of all their cohorts today is OPD (or there is none). Absent from older servers. */
+  scan?: boolean;
 };
 
 /** GET /clinic/week?start=YYYY-MM-DD (start defaults to this Monday; 7 days). */
@@ -1975,13 +1977,15 @@ export type ClinicTrackingBody = { action: "start" | "stop" | "resume" | "end" |
  */
 /** In or out with no `at` never replaces a time already there. clear_out with `note` (even empty) also sets the note back to it. */
 /** present / absent: OPD only (marked by the admin, never scanned). Present fills the planned times, on time; absent keeps a row that says who marked it. clear takes either back. */
-export type ClinicBulkMarkBody = { userIds: string[]; action: "in" | "out" | "clear" | "clear_out" | "on_time" | "late_rule" | "present" | "absent"; at?: string; note?: string; onTime?: boolean };
+export type ClinicBulkMarkBody = { userIds: string[]; action: "in" | "out" | "clear" | "clear_out" | "on_time" | "late_rule" | "present" | "absent"; at?: string; note?: string; onTime?: boolean; /** present / absent for ONE student on approved leave, chosen on purpose. Without it students on approved leave or days off are skipped (`onLeave`). */ overrideLeave?: boolean };
+/** Takes one OPD Present, Absent or Everyone came back, from the server's own record (`undoId` from its answer). Marks made or changed since stay. */
+export type ClinicBulkUndoBody = { action: "undo"; undoId: string };
 /** POST /clinic/admin/sessions/:id/attendance/on-time: everyone who checked in, or everyone expected, present and on time. */
 export type ClinicOnTimeAllBody = { scope: "checked_in" | "expected"; note?: string };
 /** `onTimeSaved` (give full attendance only): false before the database step, when the times were filled but "on time" could not be saved yet. */
 /** `outLater` (give full attendance only): the session is still running, so no check-outs were written. */
 /** `made` (marks for the students picked): the students whose check-in or check-out this call CREATED (so Undo may remove it). */
-export type ClinicBulkMarkResult = { changed: number; skipped: number; live: ClinicLiveAttendance; onTimeSaved?: boolean; outLater?: boolean; made?: string[] };
+export type ClinicBulkMarkResult = { changed: number; skipped: number; live: ClinicLiveAttendance; onTimeSaved?: boolean; outLater?: boolean; made?: string[]; /** present / absent: skipped, on approved leave or days off. */ onLeave?: string[]; /** present / absent: what Undo sends back; absent when nothing changed. */ undoId?: string };
 /** POST /clinic/admin/sessions/:id/attendance/check-out-all: everyone checked in with no check-out, out at `at` (default the planned end, or now while running). */
 export type ClinicCheckOutAllBody = { at?: string; note?: string };
 /** POST /clinic/admin/sessions/:id/attendance/full: in at the planned start and out at the planned end where missing, counted on time. Body: ClinicOnTimeAllBody. */
@@ -2436,6 +2440,15 @@ export type ClinicRoundPreview = {
   noSession: string[];
   /** Lead changes made by hand in this draft. "Shuffle teams again" does not keep them: say so in its confirm when above 0. */
   handLeads?: number;
+  /** Answer to "Give days again": whether any day changed, and how many students were told. */
+  regive?: {
+    changed: boolean;
+    notified: number;
+    /** With `check`: the first OPD days after the kept ones, with everyone who comes or no longer comes, to call them. */
+    soon?: { date: string; batch: ClinicBatch; people: { userId: string; name: string | null; phone: string | null; state: "new" | "same" | "off" }[] }[];
+    /** With `check`: students who would get fewer visits than they need. */
+    short?: { userId: string; name: string | null; missing: number }[];
+  };
   /** How the sessions came out: sessions by how many students come, and how many have more than one team. Absent on older servers. */
   rule?: { oneTeam: boolean; sessions: number; mixed: number; sizes: Record<ClinicBatch, Record<number, number>> };
   /** Published only: cohort students with no team. */
@@ -2465,7 +2478,7 @@ export type ClinicRoundLiveEdit =
    * today) stay and count; later days are worked out again, one team per session (at most 4 students) unless `oneTeam`
    * is false, then with `seats` per session. Every student is told their days still to come once (notice and email).
    */
-  | { action: "regive"; seats?: number; keepUntil?: string; oneTeam?: boolean; notify?: boolean }
+  | { action: "regive"; seats?: number; keepUntil?: string; oneTeam?: boolean; notify?: boolean; /** Only work it out and answer `regive` (who changes on the first days): nothing is saved, nobody is told. */ check?: boolean }
   /** The team's group chat link (https:// only, 300 characters), or null to clear it. Nobody is told. */
   | { action: "chatLink"; teamId: string; link: string | null };
 

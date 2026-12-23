@@ -137,7 +137,7 @@ export function ScheduleScreen() {
   const [open, setOpen] = React.useState<ClinicSession | null>(null);
   const q = useClinicWeek(from);
   const c = useTheme();
-  const scan = offerScan(useClinicToday().data?.sessions);
+  const scan = offerScan(useClinicToday().data);
   const thisWeek = from === mondayOf(today);
   const shiftWeek = (weeks: number) => {
     const next = addDays(from, weeks * 7);

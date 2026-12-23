@@ -319,7 +319,8 @@ describe("OPD schedule screens", () => {
   });
 
   it("Give days again sends the date to keep up to (today first) and the one team rule", async () => {
-    const live = vi.fn(async () => ({ ok: true as const, data: preview() }));
+    const soon = [{ date: "2026-12-24", batch: "morning" as const, people: [{ userId: "u1", name: "Asha", phone: "98250 12345", state: "new" as const }, { userId: "u2", name: "Dev", phone: null, state: "off" as const }] }];
+    const live = vi.fn(async (_id: string, b: object) => ({ ok: true as const, data: { ...preview(), regive: "check" in b ? { changed: true, notified: 0, soon, short: [] } : { changed: true, notified: 3 } } }));
     const today = localDate(Date.now());
     const until = addDays(today, 5);
     const p = { ...preview(), status: "published" as const, days: [{ date: addDays(today, 30), weekday: 1, batch: "morning" as const, seats: 4, used: 3, teams: ["Team Cortex"], guests: [] }] };
@@ -328,10 +329,19 @@ describe("OPD schedule screens", () => {
     const box = screen.getByLabelText("Keep days up to") as HTMLInputElement;
     expect(box.value).toBe(today);
     fireEvent.change(box, { target: { value: until } });
+    // First who changes on the first days, with a call link; nothing is given yet.
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Give days again" }));
+      fireEvent.click(screen.getByRole("button", { name: "See who changes first" }));
     });
-    expect((live.mock.calls as unknown[][])[0]![1]).toEqual({ action: "regive", keepUntil: until, oneTeam: true, notify: true });
+    expect((live.mock.calls as unknown[][])[0]![1]).toEqual({ action: "regive", keepUntil: until, oneTeam: true, notify: true, check: true });
+    expect(screen.getByText("Comes, new")).toBeTruthy();
+    expect(screen.getByText("Does not come any more")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Call Asha" }).getAttribute("href")).toBe("tel:9825012345");
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Give these days and tell students" }));
+    });
+    expect((live.mock.calls as unknown[][])[1]![1]).toEqual({ action: "regive", keepUntil: until, oneTeam: true, notify: true });
+    expect(screen.getByText("Days given again. Each student is told once.")).toBeTruthy();
   });
 
   it("says how the sessions came out", () => {

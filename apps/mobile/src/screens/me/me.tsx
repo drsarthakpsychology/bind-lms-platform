@@ -128,7 +128,7 @@ const CLINIC = [
 /** Pebbles in one row: the clinic, one tap away. Scan only on a day with a class to scan (OPD is marked by the admin). */
 function ClinicPebbles() {
   const c = useTheme();
-  const scan = offerScan(useClinicToday().data?.sessions);
+  const scan = offerScan(useClinicToday().data);
   const items = CLINIC.filter((it) => it.id !== "me-scan" || scan);
   return (
     <View style={{ flexDirection: "row" }}>

@@ -5,7 +5,7 @@ import { go } from "@/api/prefetch";
 import { Button, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import type { ClinicSession } from "./contract";
-import { clockOf, dateLabel, inIndia, isOpdKind, KIND_NAME, localRange, rangeLabel, relDay, sessionTitle, timeLabel } from "./logic";
+import { clockOf, dateLabel, inIndia, KIND_NAME, localRange, rangeLabel, relDay, scanOpen, sessionTitle, timeLabel } from "./logic";
 import { openLink } from "./parts";
 import { StatePill } from "./ui";
 
@@ -37,7 +37,7 @@ export function SessionSheet({ s, onClose, today }: { s: ClinicSession | null; o
     go(path);
   };
   const cancelled = x?.status === "cancelled";
-  const canScan = !!x?.mine && !cancelled && !isOpdKind(x.kind) && (x.mine.state === "open" || x.mine.state === "in");
+  const canScan = !!x && scanOpen(x);
   const canAsk = !!x?.mine && !cancelled && x.date >= today && x.mine.state === "upcoming";
   // On a phone abroad: the hours in India time, and again in the student's own time.
   const yours = x ? localRange(x.date, x.start, x.end) : null;

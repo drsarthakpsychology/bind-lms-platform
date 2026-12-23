@@ -8,7 +8,7 @@ import { Enter, Press } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { useClinicToday } from "./api";
 import type { ClinicToday } from "./contract";
-import { isOpdKind, opdLine, todayIST } from "./logic";
+import { offerScan, opdLine, todayIST } from "./logic";
 import { PLAN_WORDS } from "./plan";
 import { openLink } from "./parts";
 import { SessionLine2, StoneList } from "./ui";
@@ -42,8 +42,8 @@ export function HeadLink({ label, onPress, testID }: { label: string; onPress: (
  */
 export const TodayBlockView = React.memo(function TodayBlockView({ d }: { d: ClinicToday }) {
   const c = useTheme();
-  // Only a class (or another session that is not OPD): the admin marks OPD.
-  const scannable = d.sessions.some((s) => !isOpdKind(s.kind) && s.status !== "cancelled" && s.mine && (s.mine.state === "open" || s.mine.state === "in"));
+  // Hidden only when today is known to be OPD only: the admin marks OPD.
+  const scannable = offerScan(d);
   const empty = !d.sessions.length && !d.opd;
   // Adaptive OPD: the next planned day (when it is not today, which the OPD stone above already shows) and papers to upload. One stone, only when there is something.
   const p = d.opdPlan;

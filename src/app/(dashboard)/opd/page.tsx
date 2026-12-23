@@ -13,7 +13,7 @@ import { MyPreference } from "@/components/clinic/pref-form";
 import { OpdExtras } from "@/components/clinic/opd-extras";
 import { notInSchedule, prefState } from "@/components/clinic/round-format";
 import { TeamPanel } from "@/components/clinic/team-panel";
-import { anyScannable } from "@/lib/clinic/scannable";
+import { offerScan } from "@/lib/clinic/scannable";
 import { chooseBatch, loadMyOpd, loadToday, sendCaseLog } from "../_clinic/bridge";
 import { askRoundChange, loadMyRound, saveChatLink, saveRoundPref, withdrawRoundChange } from "../_clinic/round-bridge";
 import { askFixedDay, loadMyTeam, withdrawFixedDay } from "../_clinic/team-bridge";
@@ -23,11 +23,6 @@ import { saveInterest } from "./extras-actions";
 
 export const metadata: Metadata = { title: "OPD cases" };
 export const dynamic = "force-dynamic";
-
-/** Read on the server at request time. */
-async function canScanNow(sessions: Parameters<typeof anyScannable>[0]): Promise<boolean> {
-  return anyScannable(sessions, Date.now());
-}
 
 type OpdView = "plan" | "availability" | "papers";
 
@@ -64,7 +59,8 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
     // Only to know whether there is a class to scan today (OPD itself is never scanned).
     loadToday().catch(() => null),
   ]);
-  const scan = await canScanNow(todayRes?.ok ? todayRes.data.sessions : []);
+  // Hidden only when today is known to be OPD only; a failed read keeps it, as on the other pages.
+  const scan = offerScan(todayRes?.ok ? todayRes.data : null);
   const plan = planRes?.ok ? planRes.data : null;
   const cases = casesRes?.ok ? casesRes.data : null;
   // The team and round parts never block the page: before they are switched on (or on any error) they are left out.

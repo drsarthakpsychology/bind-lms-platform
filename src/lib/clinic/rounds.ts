@@ -124,6 +124,8 @@ export type RoundParams = {
   allowBigTeams?: boolean;
   /** One team per session, 3 of its students each time (./one-team.ts). On for every schedule made from 23 Dec 2026 unless turned off. */
   oneTeam?: boolean;
+  /** Days were given again with "Tell students" off: the next press that tells must tell, also when no day changes. */
+  untold?: boolean;
   /** Lead changes by hand in the draft (not scheduler input). */
   handLeads?: number;
 };
@@ -1407,6 +1409,8 @@ async function writeDays(db: Db, ctx: MakeCtx, plan: RoundPlan, users: ReadonlyS
     if (ins.error?.code === "23505") throw new ApiFail("conflict", "The schedule just changed. Reload and try again.");
     must(ins, null);
   }
+  // A session for each date someone newly comes on, so the admin can mark who came.
+  await syncOpdSessions(db, cohortId, [...diff.insert, ...diff.rebatch.map((x) => ({ date: x.date, batch: x.to }))], timesOf(ctx.b.settings), actor);
   for (const batch of BATCHES) {
     const ids = diff.rebatch.filter((x) => x.to === batch).map((x) => x.id);
     for (const part of chunk(ids)) must(await db.from("clinic_opd_assignments").update({ batch, source: "moved", published_at: stamp }).in("id", part).eq("state", "published"), null);
@@ -1452,8 +1456,8 @@ const OPD_TITLE: Record<ClinicBatch, string> = { morning: "OPD Morning", evening
  * retrying never creates a duplicate. The roster stays the individual
  * `clinic_opd_assignments`; no one is marked present or absent here.
  */
-async function syncOpdSessions(db: Db, cohortId: string, plan: RoundPlan, times: ClinicBatchTimes, actor: string): Promise<number> {
-  const keys = [...new Set(plan.visits.map((v) => `${v.date}|${v.batch}`))].sort();
+async function syncOpdSessions(db: Db, cohortId: string, visits: readonly { date: string; batch: ClinicBatch }[], times: ClinicBatchTimes, actor: string | null): Promise<number> {
+  const keys = [...new Set(visits.map((v) => `${v.date}|${v.batch}`))].sort();
   let created = 0;
   for (const k of keys) {
     const [date, batch] = k.split("|") as [string, ClinicBatch];
@@ -1592,7 +1596,7 @@ export async function publishRound(db: Db, id: string, body: ClinicRoundPublishB
   const days = await writeDays(db, ctx, plan, null, rowByKey, actor, now);
   must(await db.from("clinic_opd_assignments").delete().eq("cohort_id", cohortId).eq("state", "draft"), null);
   // 6b. Actual OPD sessions, one per scheduled (date, time of day). Idempotent: never duplicates.
-  await syncOpdSessions(db, cohortId, plan, timesOf(ctx.b.settings), actor);
+  await syncOpdSessions(db, cohortId, plan.visits, timesOf(ctx.b.settings), actor);
   // 7. Case quota where there is none.
   const have = new Set(ctx.b.quotas.map((q) => q.user_id));
   const quotas = plan.people.filter((p) => !have.has(p.userId)).map((p) => ({ user_id: p.userId, cohort_id: cohortId, base: ctx.input.caseTarget, updated_by: actor, updated_at: iso(now) }));
@@ -1680,8 +1684,37 @@ export function scheduleText(plan: Pick<RoundPlan, "visits">, t: Pick<RoundPlan[
   return `You are in ${t.name}, ${t.batch}, ${when}.${who} ${keys.length ? nextDaysLine(keys, times) : "No OPD days yet."} Open OPD to see your team.`;
 }
 
+/** "Wed 30 Dec", "Wed 30 Dec and Mon 4 Jan", "Wed 30 Dec, Mon 4 Jan and Tue 5 Jan". */
+const dayList = (dates: readonly string[]) => (dates.length < 2 ? dates.map(fmtDay).join() : `${dates.slice(0, -1).map(fmtDay).join(", ")} and ${fmtDay(dates.at(-1)!)}`);
+
+/**
+ * The notice after "Give days again": the first new day comes first (it can be tomorrow), then the
+ * days the student does not come any more, then all their days. `was` and `days` are dates still to come.
+ * A kept day (up to `keepUntil`, often today) is said to stay, so it is never read as the first new one.
+ */
+export function regiveText(x: { was: readonly string[]; days: readonly string[]; keepUntil: string; team: string; batch: ClinicBatch; lead: string | null; isLead: boolean; times: ClinicBatchTimes }): { title: string; text: string } {
+  const days = [...x.days].sort();
+  const off = [...x.was].filter((d) => !days.includes(d)).sort();
+  const same = !off.length && days.length === x.was.length;
+  const when = `${clockWords(x.times[x.batch].start)} to ${clockWords(x.times[x.batch].end)}`;
+  const kept = same ? [] : days.filter((d) => d <= x.keepUntil);
+  const first = days[kept.length];
+  const who = x.isLead ? " You lead this team." : x.lead ? ` Lead: ${x.lead}.` : "";
+  return {
+    title: same ? "Your OPD days" : "Your OPD days changed",
+    text: [
+      same ? "Your OPD days stay the same." : "",
+      kept.length ? `${dayList(kept)} ${kept.length > 1 ? "stay" : "stays"} as before.` : "",
+      first ? `Your first ${same ? "" : "new "}OPD day is ${fmtDay(first)}, ${when}.` : kept.length ? "You have no other OPD days planned now." : "You have no OPD days planned now.",
+      off.length ? `You do not come on ${dayList(off)} any more.` : "",
+      days.length > 1 ? `All your OPD days: ${dayList(days)}, ${when}.` : "",
+      `You are in ${x.team}, ${x.batch}.${who} Open OPD to see your team.`,
+    ].filter(Boolean).join(" "),
+  };
+}
+
 /** The one publish notice per student. Claimed first (notified_at from empty to now): only one press ever sends. */
-async function sendPublishNotices(db: Db, r: RoundRow, plan: RoundPlan, ctx: MakeCtx, actor: string | null, now: number, title = "Your OPD schedule is ready"): Promise<number> {
+async function sendPublishNotices(db: Db, r: RoundRow, plan: RoundPlan, ctx: MakeCtx, actor: string | null, now: number, own?: (u: string, t: RoundPlan["teams"][number], lead: string | null) => { title: string; text: string }): Promise<number> {
   const won = must(await db.from("clinic_opd_rounds").update({ notified_at: iso(now) }).eq("id", r.id).is("notified_at", null).select("id"), [] as { id: string }[]);
   if (!won.length) return 0;
   const times = timesOf(ctx.b.settings);
@@ -1689,7 +1722,7 @@ async function sendPublishNotices(db: Db, r: RoundRow, plan: RoundPlan, ctx: Mak
   let notified = 0;
   for (const t of plan.teams) {
     const lead = t.leadId ? ctx.names.get(t.leadId) ?? null : null;
-    for (const u of t.members) notified += await opdNotice({ userId: u, title, text: scheduleText(plan, t, u, lead, times, ctx.window.from), sentBy: actor, key: `opd-round:${r.id}:schedule:${r.edits ?? 0}:${stamp}` });
+    for (const u of t.members) notified += await opdNotice({ userId: u, ...(own?.(u, t, lead) ?? { title: "Your OPD schedule is ready", text: scheduleText(plan, t, u, lead, times, ctx.window.from) }), sentBy: actor, key: `opd-round:${r.id}:schedule:${r.edits ?? 0}:${stamp}` });
   }
   return notified;
 }
@@ -1938,16 +1971,28 @@ async function regiveLive(db: Db, r: RoundRow, edit: Extract<ClinicRoundLiveEdit
       const teamKey = keyOfTeam.get(a.team_id ?? "") ?? own.get(a.user_id) ?? "";
       return { userId: a.user_id, date: a.date, batch: a.batch, teamKey, guest: teamKey !== own.get(a.user_id) };
     });
-  const next = regiveDays({ ...plan, visits: [...kept, ...plan.visits.filter((v) => v.date > keepUntil)] }, ctx.input, keepUntil);
+  const logged = new Set((ctx.b.assignments as AssignmentPlus[]).filter((a) => ctx.logged.has(a.id)).map((a) => `${a.user_id}|${a.date}`));
+  const next = regiveDays({ ...plan, visits: [...kept, ...plan.visits.filter((v) => v.date > keepUntil)] }, ctx.input, keepUntil, { done: casesDone(ctx), logged, from: ctx.window.from });
+  const aheadOf = (p: RoundPlan) => p.visits.filter((v) => known.has(v.userId) && v.date >= ctx.window.from && v.date <= ctx.window.end).map((v) => ({ user_id: v.userId, date: v.date, batch: v.batch }));
+  const keysOf = (list: readonly { user_id: string; date: string; batch: ClinicBatch }[]) => list.map((a) => `${a.user_id}|${a.date}|${a.batch}`).sort().join();
   const fixedVisits = [...kept, ...(ctx.input.fixedVisits ?? []).filter((f) => f.date > keepUntil)];
   const hard = checkPlan(next, { ...ctx.input, fixedVisits }).filter((p) => p.hard);
   if (hard.length) throw new ApiFail("conflict", `Fix these first: ${hard.slice(0, 3).map(problemText).join(" ")}`, { problems: hard.map(problemText) });
+  const times = timesOf(ctx.b.settings);
+  const liveDays = (ctx.b.assignments as AssignmentPlus[]).filter((a) => a.kind !== "extra" && known.has(a.user_id) && a.date >= ctx.window.from && a.date <= ctx.window.end);
+  if (edit.check) return { ...(await previewOf(db, r.id, now)), regive: { changed: keysOf(liveDays) !== keysOf(aheadOf(next)), notified: 0, soon: await soonOf(db, ctx, liveDays, next, keepUntil), short: next.short.map((s) => ({ userId: s.userId, name: ctx.names.get(s.userId) ?? null, missing: s.missing })) } };
   // Claimed first (edits counter): two presses never both write. A held publish Undo ends here (the days changed).
   const quiet = edit.notify === false;
+  // Pressed again with the same result: nobody is told twice (unless they were never told at all).
+  const changed = keysOf(liveDays) !== keysOf(aheadOf(next));
+  const untold = Boolean(r.params?.untold) || !r.notified_at;
+  const tell = !quiet && (changed || untold);
+  if (quiet && (changed || untold)) params.untold = true;
+  else delete params.untold;
   const rows = must(
     await db
       .from("clinic_opd_rounds")
-      .update({ plan: next, params, edits: (r.edits ?? 0) + 1, updated_at: iso(now), notified_at: quiet ? iso(now) : null, undo: null })
+      .update({ plan: next, params, edits: (r.edits ?? 0) + 1, updated_at: iso(now), notified_at: tell ? null : (r.notified_at ?? iso(now)), undo: null })
       .eq("id", r.id)
       .eq("edits", r.edits ?? 0)
       .select("*"),
@@ -1957,11 +2002,48 @@ async function regiveLive(db: Db, r: RoundRow, edit: Extract<ClinicRoundLiveEdit
   const rowByKey = new Map(next.teams.filter((t) => t.teamId).map((t) => [t.key, t.teamId!]));
   await writeDays(db, ctx, next, null, rowByKey, actor, now);
   // A session for each new day, so the admin can mark who came.
-  await syncOpdSessions(db, r.cohort_id, { ...next, visits: next.visits.filter((v) => v.date > keepUntil) }, timesOf(ctx.b.settings), actor);
+  await syncOpdSessions(db, r.cohort_id, next.visits.filter((v) => v.date > keepUntil), timesOf(ctx.b.settings), actor);
   must(await db.from("clinic_opd_settings").upsert({ cohort_id: r.cohort_id, start_date: ctx.window.start, end_date: ctx.window.end, seats: seatsFor(params, ctx.b.settings), updated_by: actor, updated_at: iso(now) }, { onConflict: "cohort_id" }), null);
   // Told right away (owner, 21 Dec 2026: no countdown here, so no wait): one notice and email each, claimed once.
-  if (!quiet) await sendPublishNotices(db, rows[0], next, ctx, actor, now, "Your OPD days changed");
-  return previewOf(db, r.id, now);
+  const notified = tell ? await sendPublishNotices(db, rows[0], next, ctx, actor, now, (u, t, lead) =>
+        regiveText({ was: liveDays.filter((a) => a.user_id === u).map((a) => a.date), days: aheadOf(next).filter((a) => a.user_id === u).map((a) => a.date), keepUntil, team: t.name, batch: t.batch, lead, isLead: t.leadId === u, times }),
+      ) : 0;
+  return { ...(await previewOf(db, r.id, now)), regive: { changed, notified } };
+}
+
+/** How many of the first OPD days the admin sees before he confirms (24, 25 and 26 Dec when 23 Dec is kept). */
+const SOON_DAYS = 3;
+
+/** The first days after the kept ones: who comes (new or as before) and who does not come any more, with phones so they can be called. */
+async function soonOf(db: Db, ctx: MakeCtx, was: readonly { user_id: string; date: string; batch: ClinicBatch }[], next: RoundPlan, keepUntil: string): Promise<NonNullable<NonNullable<ClinicRoundPreview["regive"]>["soon"]>> {
+  const dates = [...new Set(ctx.input.days.map((d) => d.date).filter((d) => d > keepUntil))].sort().slice(0, SOON_DAYS);
+  const key = (u: string, d: string, b: string) => `${d}|${b}|${u}`;
+  const before = new Set(was.filter((a) => dates.includes(a.date)).map((a) => key(a.user_id, a.date, a.batch)));
+  const after = new Set(next.visits.filter((v) => dates.includes(v.date)).map((v) => key(v.userId, v.date, v.batch)));
+  const all = [...new Set([...before, ...after])].map((k) => k.split("|") as [string, ClinicBatch, string]);
+  // Phones help the call; without them the names still show.
+  const phones = new Map<string, string>();
+  for (const part of chunk([...new Set(all.map(([, , u]) => u))])) {
+    const r = await db.from("profiles").select("id, mobile_number").in("id", part);
+    for (const p of (r.error ? [] : (r.data ?? [])) as { id: string; mobile_number?: string | number | null }[]) if (p.mobile_number) phones.set(p.id, String(p.mobile_number));
+  }
+  const order = { new: 0, same: 1, off: 2 } as const;
+  return dates.flatMap((date) =>
+    BATCHES.flatMap((batch) => {
+      const people = all
+        .filter(([d, b]) => d === date && b === batch)
+        .map(([d, b, u]) => ({ userId: u, name: ctx.names.get(u) ?? null, phone: phones.get(u) ?? null, state: !after.has(key(u, d, b)) ? ("off" as const) : before.has(key(u, d, b)) ? ("same" as const) : ("new" as const) }))
+        .sort((x, y) => order[x.state] - order[y.state] || (x.name ?? "").localeCompare(y.name ?? ""));
+      return people.length ? [{ date, batch, people }] : [];
+    }),
+  );
+}
+
+/** Cases each student logged so far (days marked absent count none). */
+function casesDone(ctx: MakeCtx): Map<string, number> {
+  const done = new Map<string, number>();
+  for (const l of ctx.b.logs) if (!l.absent) done.set(l.user_id, (done.get(l.user_id) ?? 0) + (Number(l.cases) || 0));
+  return done;
 }
 
 /** One line for the admin board per day that found no free later day. */
@@ -1987,9 +2069,7 @@ export async function repairPublished(db: Db, cohortId: string, actor: string | 
     if (await engineOn(db, cohortId)) return none;
     const ctx = await ctxFor(db, r, now);
     const kept = new Set((ctx.b.assignments as AssignmentPlus[]).filter((a) => ctx.logged.has(a.id)).map((a) => `${a.user_id}|${a.date}`));
-    const done = new Map<string, number>();
-    for (const l of ctx.b.logs) if (!l.absent) done.set(l.user_id, (done.get(l.user_id) ?? 0) + (Number(l.cases) || 0));
-    const res = repairPlan(r.plan, ctx.input, ctx.window.from, kept, done);
+    const res = repairPlan(r.plan, ctx.input, ctx.window.from, kept, casesDone(ctx));
     if (!res.changed) return { ...none, needsDay: r.plan.needsDay?.length ?? 0 };
     // The plan first (claimed by the edits counter: two repairs at once never both write), then the live days.
     await savePlan(db, r, res.plan, now);

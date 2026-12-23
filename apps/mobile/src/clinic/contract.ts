@@ -60,6 +60,8 @@ export type ClinicSession = {
   slotId?: string | null;
   /** Round 15: the admin stopped check-in or ended the session; the plain line to show. Absent from older servers. */
   checkIn?: string | null;
+  /** Scanning is accepted now, for any student of the cohort (also an optional class, or one they are on leave for). */
+  open?: boolean;
   /** For a student, when it is theirs (a compulsory class or an OPD day they are assigned to): their state. */
   mine: { state: AttendState; inAt: string | null; outAt: string | null; late: boolean; leaveAt: string | null; /** On leave because an assigned OPD day was missed. */ missedOpd?: boolean; /** Present online (watched the recording): full present. */ online?: boolean; /** Online present given, added once the class is over (an in person scan wins). */ onlineHeld?: boolean } | null;
 };
@@ -75,6 +77,8 @@ export type ClinicToday = {
   /** Past OPD days still waiting for a case log. */
   logsDue: number;
   leavesLeft: number | null;
+  /** Offer Scan today, over all their cohorts (absent from older servers: worked out from `sessions`). */
+  scan?: boolean;
   /** Adaptive OPD: my next planned day, cases and papers to upload (absent on older servers and before the database update). */
   opdPlan?: ClinicTodayOpdPlanFields["opdPlan"];
 };

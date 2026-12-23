@@ -158,7 +158,7 @@ export function fairnessLines(stats: ClinicPlanStats, o: { people: number; visit
 }
 
 /** The one team rule in one line under its tick. */
-export const ONE_TEAM_LINE = `Each session has one team. ${ONE_TEAM.usual} of its students come, taking turns. A 4th comes only when the dates need it.`;
+export const ONE_TEAM_LINE = `Travel partners always come together. 2 or ${ONE_TEAM.usual} students of one team come each time, a 4th only when the dates need it.`;
 
 /** How the sessions came out: "One team in every session." and the sessions by size. Null on an older server or with no days. */
 export function ruleLine(rule: ClinicRoundPreview["rule"]): { key: string; text: string; sub: string } | null {

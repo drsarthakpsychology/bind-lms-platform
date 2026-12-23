@@ -2,7 +2,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { ClinicAttendanceRow, ClinicBulkMarkBody, ClinicLiveAttendance, ClinicTeamsView, ClinicTrackerRow } from "@/lib/app-api/contract";
+import type { ClinicAttendanceRow, ClinicBulkMarkBody, ClinicBulkUndoBody, ClinicLiveAttendance, ClinicTeamsView, ClinicTrackerRow } from "@/lib/app-api/contract";
 import { addDays, localDate } from "@/lib/clinic/time";
 import { NotDoingOpd } from "./not-doing-opd";
 import { OpdAttendance, cameLine } from "./opd-attendance";
@@ -24,12 +24,20 @@ const today = localDate(Date.now());
 const r = (userId: string, name: string, over: Partial<ClinicAttendanceRow> = {}) => ({ userId, name, roll: null, status: "upcoming", inAt: null, outAt: null, late: false, minutes: null, manual: false, note: null, earlyLeaveAt: null, ...over }) as ClinicAttendanceRow;
 const live = (rows: ClinicAttendanceRow[], date = today) => ({ v: 1, session: { id: "s", date, start: "11:00", end: "14:00", kind: "opd_morning", title: "OPD Morning", status: "scheduled" }, open: false, lateMinutes: 10, rows, counts: {}, tracking: { ready: true, state: "closed", canStart: false } }) as unknown as ClinicLiveAttendance;
 
-/** A small server: keeps the marks and answers with the list. */
+/** A small server: keeps the marks, skips approved leave, and undoes its last press. */
 function server(first: ClinicAttendanceRow[]) {
   let rows = first;
-  const bulk = vi.fn(async (_id: string, b: ClinicBulkMarkBody) => {
-    rows = rows.map((x) => (!b.userIds.includes(x.userId) ? x : b.action === "present" ? { ...x, status: "present" as const, inAt: "a", outAt: "b", markedAbsent: undefined } : b.action === "absent" ? { ...x, inAt: null, outAt: null, markedAbsent: true } : { ...x, inAt: null, outAt: null, markedAbsent: undefined }));
-    return { ok: true as const, data: { changed: b.userIds.length, skipped: 0, live: live(rows) } };
+  let was = first;
+  const bulk = vi.fn(async (_id: string, b: ClinicBulkMarkBody | ClinicBulkUndoBody) => {
+    if (b.action === "undo") {
+      rows = was;
+      return { ok: true as const, data: { changed: 1, skipped: 0, live: live(rows) } };
+    }
+    was = rows;
+    const onLeave = b.overrideLeave ? [] : rows.filter((x) => b.userIds.includes(x.userId) && x.status === "on_leave").map((x) => x.userId);
+    rows = rows.map((x) => (!b.userIds.includes(x.userId) || onLeave.includes(x.userId) ? x : b.action === "present" ? { ...x, status: "present" as const, inAt: "a", outAt: "b", markedAbsent: undefined } : { ...x, inAt: null, outAt: null, markedAbsent: true }));
+    const changed = b.userIds.length - onLeave.length;
+    return { ok: true as const, data: { changed, skipped: onLeave.length, live: live(rows), onLeave, ...(changed ? { undoId: "2026-12-28T06:00:00.000Z" } : {}) } };
   });
   return bulk;
 }
@@ -58,8 +66,20 @@ describe("OPD attendance (admin)", () => {
     expect(screen.getByRole("status").textContent).toBe("3 of 3 came.");
     expect(screen.getByText("On leave")).toBeTruthy();
     await act(async () => T.calls.at(-1)!.undo!());
-    expect(bulk.mock.calls.slice(1).map((c) => c[1])).toEqual([{ userIds: ["2"], action: "clear" }, { userIds: ["1"], action: "absent" }]);
+    // The server is asked to undo that press; the screen never guesses what was there.
+    expect(bulk.mock.calls.slice(1).map((c) => c[1])).toEqual([{ action: "undo", undoId: "2026-12-28T06:00:00.000Z" }]);
     expect(screen.getByRole("status").textContent).toBe("1 of 3 came. 1 not marked.");
+  });
+
+  it("a student on approved leave is marked only after Mark anyway", async () => {
+    const first = [r("4", "Mira", { status: "on_leave" })];
+    const bulk = server(first);
+    render(<OpdAttendance first={live(first)} sessionId="s" canWrite bulk={bulk} csv={csv} />);
+    expect(screen.queryByRole("button", { name: "Present" })).toBeNull();
+    expect((screen.getByRole("button", { name: "Everyone came" }) as HTMLButtonElement).disabled).toBe(true);
+    await press(screen.getByRole("button", { name: "Mark Mira anyway" }));
+    await press(group("Mira").getByRole("button", { name: "Present" }));
+    expect(bulk).toHaveBeenLastCalledWith("s", { userIds: ["4"], action: "present", overrideLeave: true });
   });
 
   it("no buttons before the day, or for a view-only admin", () => {

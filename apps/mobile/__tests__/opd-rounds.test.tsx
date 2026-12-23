@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import * as React from "react";
+import { Linking } from "react-native";
 
 import type * as W from "@/api/contract";
 import { ApiFailure } from "@/api/errors";
@@ -16,6 +17,7 @@ import { router } from "expo-router";
 import { OpdScreen } from "@/clinic/screens/opd";
 import { PrefPart } from "@/clinic/screens/pref-part";
 import { SchedulePart } from "@/clinic/screens/schedule-part";
+import { LOCK_MS } from "@/ds/press-lock";
 import { render } from "./utils";
 
 const wf = (fn: () => void) => waitFor(fn, { timeout: 8000 });
@@ -563,7 +565,27 @@ describe("OPD rounds: admin", () => {
     await act(async () => {
       fireEvent.press(screen.getByTestId("pv-regive-go"));
     });
-    await wf(() => expect(patch.mock.calls.filter((c) => String(c[0]).endsWith("/live")).map((c) => c[1])).toEqual([{ action: "regive", keepUntil: todayIST(), oneTeam: true, notify: true }]));
+    const sent = () => patch.mock.calls.filter((c) => String(c[0]).endsWith("/live")).map((c) => c[1]);
+    const body = { action: "regive", keepUntil: todayIST(), oneTeam: true, notify: true };
+    // First who changes on the first days; nothing is given yet.
+    await wf(() => expect(screen.getByTestId("pv-regive-soon")).toBeTruthy());
+    expect(sent()).toEqual([{ ...body, check: true }]);
+    // Each student can be called from the list.
+    const dial = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+    await fireEvent.press(screen.getAllByTestId(/^pv-soon-call-/)[0]!);
+    expect(dial).toHaveBeenCalledWith("tel:+919825012345");
+    // A double tap must not confirm by accident (press-lock.ts): wait it out, as a person who reads the list does.
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("pv-regive-go"));
+    });
+    expect(sent()).toHaveLength(1);
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, LOCK_MS + 50));
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("pv-regive-go"));
+    });
+    await wf(() => expect(sent()).toEqual([{ ...body, check: true }, body]));
   });
 
   it("Make on a published schedule offers the next period and says what it does", async () => {

@@ -1204,6 +1204,11 @@ describe("OPD published schedule: give days again, and the schedule repairs itse
   const liveR = (body: Row, t = T.admin) => send(live, `/clinic/admin/opd/round/${roundId()}/live`, t, body, "PATCH", { id: roundId() });
   const round = () => tables().clinic_opd_rounds![0]! as Row & { plan: { teams: { key: string; leadId: string | null; members: string[] }[]; visits: { userId: string; date: string }[] }; undo: Row | null; notified_at: string | null };
   const titles = (u: string) => (tables().notifications ?? []).filter((n) => n.user_id === u).map((n) => String(n.title));
+  /** One later day is gone from the live schedule, so giving the days again changes something. */
+  const loseADay = () => {
+    const last = round().plan.visits.at(-1)! as { userId: string; date: string };
+    tables().clinic_opd_assignments = tables().clinic_opd_assignments!.filter((a) => !(a.user_id === last.userId && a.date === last.date));
+  };
 
   it("Make with fewer seats than a team works: students attend individually", async () => {
     await openR();
@@ -1222,6 +1227,7 @@ describe("OPD published schedule: give days again, and the schedule repairs itse
     const memberRows = JSON.stringify(tables().clinic_team_members);
     expect((await liveR({ action: "regive", seats: 8 }, T.view)).status).toBe(403);
     const before = notices();
+    loseADay();
     const out = await liveR({ action: "regive", seats: 8 });
     expect(out.status).toBe(200);
     expect(round().plan.teams.map((t) => [t.key, t.leadId, [...t.members].sort()])).toEqual(teams);
@@ -1232,7 +1238,7 @@ describe("OPD published schedule: give days again, and the schedule repairs itse
     const live = new Set(tables().clinic_opd_assignments!.filter((a) => a.state === "published").map((a) => `${a.user_id}|${a.date}`));
     expect(round().plan.visits.every((v) => v.date <= "2026-12-14" || live.has(`${v.userId}|${v.date}`))).toBe(true);
     expect(notices()).toBe(before + ALL.length);
-    const mine = (tables().notifications ?? []).filter((n) => n.user_id === STUDENT_ID && n.title === "Your OPD days changed");
+    const mine = (tables().notifications ?? []).filter((n) => n.user_id === STUDENT_ID && /^Your OPD days( changed)?$/.test(String(n.title)));
     expect(String(mine.at(-1)!.body)).toContain("You lead this team.");
     // Nothing is held for the cron; quiet tells nobody.
     expect(await sendHeldNotices(G.db as never, Date.now() + UNDO_MS + 1000)).toBe(0);
@@ -1274,6 +1280,91 @@ describe("OPD published schedule: give days again, and the schedule repairs itse
     for (const k of later.keys()) expect(sessions.has(k)).toBe(true);
     // Nothing left to give after the last day: refused in plain words, nothing changes.
     expect((await liveR({ action: "regive", keepUntil: "2027-12-31" })).status).toBe(409);
+  });
+
+  it("Give days again: a kept session with 5 students is fine, and the same press again tells nobody twice", async () => {
+    await published();
+    const day = "2026-12-16";
+    const five = ALL.slice(0, 5);
+    for (const u of five) {
+      tables().clinic_opd_assignments = tables().clinic_opd_assignments!.filter((a) => !(a.user_id === u && a.date === day));
+      tables().clinic_opd_assignments!.push({ id: crypto.randomUUID(), cohort_id: COHORT, user_id: u, date: day, batch: "morning", state: "published", source: "moved" });
+    }
+    loseADay();
+    const before = notices();
+    const first = await liveR({ action: "regive", keepUntil: day });
+    expect(first.status).toBe(200);
+    expect(first.data.regive).toEqual({ changed: true, notified: ALL.length });
+    expect(tables().clinic_opd_assignments!.filter((a) => a.date === day && five.includes(String(a.user_id)))).toHaveLength(5);
+    expect(notices()).toBe(before + ALL.length);
+    const again = await liveR({ action: "regive", keepUntil: day });
+    expect(again.data.regive).toEqual({ changed: false, notified: 0 });
+    expect(notices()).toBe(before + ALL.length);
+    // The clinic cron right after it changes nothing and tells nobody.
+    const { repairPublished } = await import("@/lib/clinic/rounds");
+    expect(await repairPublished(G.db as never, COHORT, null, Date.now())).toMatchObject({ moved: 0, trimmed: 0 });
+    expect(notices()).toBe(before + ALL.length);
+  });
+
+  it("check first: lists who comes and who does not on the first days, saves nothing, tells nobody; the notice then names the first day and the days that are off", async () => {
+    await published();
+    tables().profiles!.find((x) => x.id === STUDENT_ID)!.mobile_number = "9825012345";
+    // The next OPD day gets a student the plan does not have there.
+    const plan = round().plan.visits as { userId: string; date: string; batch?: string }[];
+    const tomorrow = plan.map((v) => v.date).sort()[0]!; // the first OPD day of the period
+    const u = ALL.find((x) => !plan.some((v) => v.userId === x && v.date === tomorrow))!;
+    tables().clinic_opd_assignments!.push({ id: crypto.randomUUID(), cohort_id: COHORT, user_id: u, date: tomorrow, batch: "morning", state: "published", source: "moved" });
+    const before = notices();
+    const rows = JSON.stringify(tables().clinic_opd_assignments);
+    const edits = (round() as Row).edits;
+    const c = await liveR({ action: "regive", check: true });
+    const soon = c.data.regive.soon as { date: string; people: { userId: string; state: string; phone: string | null }[] }[];
+    expect(soon[0]!.date).toBe(tomorrow);
+    expect(soon.flatMap((d) => (d.date === tomorrow ? d.people : [])).find((x) => x.userId === u)!.state).toBe("off");
+    expect(new Set(soon.map((d) => d.date)).size).toBeLessThanOrEqual(3);
+    for (const x of soon.flatMap((d) => d.people)) if (x.userId === STUDENT_ID) expect(x.phone).toBe("9825012345");
+    expect(JSON.stringify(tables().clinic_opd_assignments)).toBe(rows);
+    expect((round() as Row).edits).toBe(edits);
+    expect(notices()).toBe(before);
+    expect((await liveR({ action: "regive" })).status).toBe(200);
+    const body = String((tables().notifications ?? []).filter((n) => n.user_id === u).at(-1)!.body);
+    expect(body).toMatch(/You do not come on \w+, 21 Dec any more\./);
+    expect(body).toMatch(/Your first new OPD day is \w+, \d+ \w+, /);
+    expect(body).not.toMatch(/[\u2013\u2014]/);
+  });
+
+  it("the notice: a kept day stays, the first new day is named, the days that are off are said, same days say so", async () => {
+    const { regiveText } = await import("@/lib/clinic/rounds");
+    const x = { keepUntil: "2026-12-23", team: "Team Cortex", batch: "morning" as const, lead: "Asha", isLead: false, times: { morning: { start: "11:00", end: "14:00" }, evening: { start: "17:00", end: "20:00" } } };
+    const t = regiveText({ ...x, was: ["2026-12-23", "2026-12-24"], days: ["2026-12-30", "2026-12-23"] });
+    expect(t.title).toBe("Your OPD days changed");
+    expect(t.text).toContain("Wed, 23 Dec stays as before. Your first new OPD day is Wed, 30 Dec, ");
+    expect(t.text).toContain("You do not come on Thu, 24 Dec any more.");
+    expect(regiveText({ ...x, was: ["2026-12-30"], days: ["2026-12-30"] }).text).toMatch(/^Your OPD days stay the same\. Your first OPD day is Wed, 30 Dec, /);
+    expect(regiveText({ ...x, was: ["2026-12-24"], days: [] }).text).toMatch(/^You have no OPD days planned now\. You do not come on Thu, 24 Dec any more\./);
+  });
+
+  it("given again quietly, then again with Tell students: they are told once, even when no day changes", async () => {
+    await published();
+    const before = notices();
+    loseADay();
+    expect((await liveR({ action: "regive", notify: false })).data.regive).toMatchObject({ notified: 0 });
+    expect(notices()).toBe(before);
+    expect((await liveR({ action: "regive" })).data.regive).toEqual({ changed: false, notified: ALL.length });
+    expect((await liveR({ action: "regive" })).data.regive).toEqual({ changed: false, notified: 0 });
+  });
+
+  it("a day moved by the repair has a session, so the admin can mark it", async () => {
+    await published();
+    const { repairPublished } = await import("@/lib/clinic/rounds");
+    const day = round().plan.visits.find((v) => v.userId === sid(3) && v.date > "2026-12-15")!;
+    tables().clinic_opd_round_prefs!.push({ round_id: roundId(), user_id: sid(3), time_pref: "morning", weekdays: [], unavailable: [day.date], submitted_at: "2026-12-14T00:00:00Z", locked: true });
+    // No later session exists yet.
+    tables().clinic_sessions = tables().clinic_sessions!.filter((x) => String(x.date) <= day.date);
+    const had = new Set(days(sid(3)));
+    expect((await repairPublished(G.db as never, COHORT, null, Date.now())).moved).toBe(1);
+    const to = days(sid(3)).find((d) => !had.has(d))!;
+    expect(tables().clinic_sessions!.filter((x) => x.date === to && String(x.kind).startsWith("opd"))).toHaveLength(1);
   });
 
   it("a schedule where nobody has a day is never announced", async () => {
