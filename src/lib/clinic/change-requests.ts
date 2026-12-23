@@ -6,7 +6,7 @@ import { notifyClinic } from "@/lib/notify/clinic";
 import { loadSettings, must, studentCohort, todayOf, type Db } from "./data";
 import { giveBackAll, rememberAll, teamsBack, type TeamBefore, type UserDays } from "./opd-day-memory";
 import { matesOf, moveStudents } from "./move-together";
-import { applyEdit, makeupOptions, restoreVisit, type RoundPlan } from "./round-plan";
+import { applyEdit, makeupOptions, restoreVisit, type RoundInput, type RoundPlan } from "./round-plan";
 import { internals, loadRounds, makeupFor, myRound, publishedRound, ROUNDS_NOT_READY } from "./rounds";
 import { withDaysLock } from "./schedule-lock";
 import { namesOfAll, partedFrom, partnersStop } from "./travel-partners";
