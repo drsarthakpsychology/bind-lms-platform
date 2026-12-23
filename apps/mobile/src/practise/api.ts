@@ -8,7 +8,7 @@ import { outbox } from "@/api/outbox";
 import { queueWrite } from "@/api/queued";
 import type { PractiseRecordKind, PractiseTool, PractiseToolId, PrepSet } from "./contract";
 import { queryClient } from "@/api/queries";
-import type { ClinicPart, OscePart } from "./tools/engine";
+import type { OscePart } from "./tools/engine";
 
 /**
  * Every Practise move goes through one route: POST /play/:game/:action with
@@ -104,8 +104,8 @@ export function useLoad<T>(fn: () => Promise<T>, key: string): { data: T | null;
 /* ------------------------------------------------ first screens and saves */
 
 /** GET /practise/tools/:tool: a game's or tool's first screen (data, case library, how-to). */
-// split=1: OSCE stations come without the after-part, fetched at self-assessment (osceDebriefPart); What would you do comes without its cases, dealt and graded through play wwyd.*; Two-minute clinic cases come as one-liners, the expert side fetched after the answer (clinicExpertPart). Servers before it ignore the flag.
-const SPLIT: readonly PractiseToolId[] = ["osce", "wwyd", "two-minute"];
+// split=1: OSCE stations come without the after-part, fetched at self-assessment (osceDebriefPart); What would you do comes without its cases, dealt and graded through play wwyd.*. Servers before it ignore the flag.
+const SPLIT: readonly PractiseToolId[] = ["osce", "wwyd"];
 export const toolQuery = (tool: PractiseToolId) => queryOptions({ queryKey: ["practise", "tool", tool], queryFn: () => api.get<PractiseTool>(`/practise/tools/${encodeURIComponent(tool)}`, { query: { split: SPLIT.includes(tool) ? 1 : undefined } }), staleTime: 30_000 });
 export function useTool(tool: PractiseToolId) {
   return useQuery(toolQuery(tool));
@@ -115,12 +115,6 @@ export function useTool(tool: PractiseToolId) {
 export async function osceDebriefPart(id: string): Promise<OscePart | null> {
   const d = await play<OscePart | null>("osce", "debrief", id);
   return d && typeof d === "object" && typeof d.id === "string" ? d : null;
-}
-
-/** One Two-minute clinic case's expert side (the list, the next question, the lesson), or null when the server has none for it. */
-export async function clinicExpertPart(id: string): Promise<ClinicPart | null> {
-  const d = await play<ClinicPart | null>("clinic", "expert", id);
-  return d && typeof d === "object" && d.id === id && Array.isArray(d.expertDifferential) ? d : null;
 }
 
 /** A plain read of the Practise routes (hub, Exam Prep, boards), as a ready-made query (the prefetcher uses it too). */
@@ -161,7 +155,7 @@ export function prepSetPathOf(href: string): string | null {
   if (path !== "/prep/set") return null;
   const q = new URLSearchParams(query.split("#")[0]);
   const p: PrepSetParams = { subject: q.get("subject") ?? undefined, topic: q.get("topic") ?? undefined, set: q.get("set") ?? undefined, list: q.get("list") ?? undefined };
-  if (!p.list && !(p.subject && p.topic)) return null;
+  if (p.list !== "saved" && !(p.subject && p.topic)) return null;
   return prepSetPath(p);
 }
 

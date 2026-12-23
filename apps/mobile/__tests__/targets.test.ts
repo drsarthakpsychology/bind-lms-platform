@@ -1,5 +1,8 @@
 import { groupFor, homeHref, hrefFor, nativeFor, pathFromLink } from "@/nav/targets";
 import { admin, lectureOnly, student } from "@/api/mock/fixtures";
+import { MOVED_CASES } from "@/practise/cases";
+import { caseTool } from "@/practise/catalog";
+import { GAMES, MOVED_GAMES } from "@/practise/games";
 
 describe("links into the app", () => {
   it("opens the setup link from the welcome email", () => {
@@ -38,11 +41,12 @@ describe("server targets for Prep, medicines and the clinic open the exact scree
     expect(practice("/prep")).toBe("/prep");
     expect(practice("/prep/psychopathology/anxiety?set=2")).toBe("/prep/set?subject=psychopathology&topic=anxiety&set=2");
     expect(practice("/prep/psychopathology")).toBe("/prep/psychopathology");
-    expect(practice("/prep/smart")).toBe("/prep/set?list=smart");
-    expect(practice("/prep/smart/coach?domain=x")).toBe("/prep/smart/coach?domain=x");
-    expect(practice("/prep/smart/play?mode=review")).toBe("/prep/smart/play?mode=review");
-    expect(practice("/prep/smart/quizzes")).toBe("/prep/smart/quizzes");
-    expect(practice("/prep/wrong")).toBe("/prep/set?list=wrong");
+    expect(practice("/prep/smart")).toBe("/game/revise");
+    expect(practice("/prep/smart/coach?domain=x")).toBe("/game/quiz");
+    expect(practice("/prep/smart/play?mode=review")).toBe("/game/revise");
+    expect(practice("/prep/smart/play?lesson=signs-1")).toBe("/prep/smart/play?lesson=signs-1");
+    expect(practice("/prep/smart/quizzes")).toBe("/game/quiz");
+    expect(practice("/prep/wrong")).toBe("/game/revise");
     expect(practice("/prep/saved")).toBe("/prep/set?list=saved");
     expect(practice("/prep/mock")).toBe("/prep/mock");
     expect(practice("/prep/mock/paper-1")).toBe("/prep/mock/paper-1");
@@ -50,13 +54,39 @@ describe("server targets for Prep, medicines and the clinic open the exact scree
     expect(practice("/prep/long")).toBe("/prep/long");
     expect(practice("/prep/statistics/long/anova/q3")).toBe("/prep/long?subject=statistics&topic=anova&id=q3");
   });
-  it("medicines and the case library", () => {
+  it("medicines", () => {
     expect(practice("/tools/psychopharm/compare")).toBe("/medicine/compare");
     expect(practice("/tools/psychopharm/lithium")).toBe("/medicine/lithium");
     expect(practice("/tools/psychopharm/learn")).toBe("/medicines");
     expect(practice("/practice/medicines/m1")).toBe("/medicine/m1");
-    expect(practice("/practice/library")).toBe("/case/library");
-    expect(practice("/practice/terms")).toBe("/case/say-it");
+  });
+  it("every page that became part of a game opens that game, on its topic", () => {
+    const at = (web: string) => [practice(web), pathFromLink(`https://vibhapsychology.com${web}`)];
+    const want: Record<string, string> = {
+      "/practice/terms": "/game/quiz?topic=words",
+      "/practice/landmark": "/game/quiz?topic=famous",
+      "/practice/ethics": "/case/wwyd?topic=law",
+      "/practice/out-of-depth": "/case/wwyd?topic=refer",
+      "/practice/two-minute-clinic": "/case/detective?topic=patient",
+      "/practice/library": "/practise",
+      "/practice/scenarios?topic=law": "/case/wwyd?topic=law",
+      "/practice/scenarios?note=anxiety": "/case/wwyd?note=anxiety",
+      "/practice/detective": "/case/detective",
+      "/practice/daily?investigate=1": "/case/investigate",
+      "/games/rx": "/game/quiz?topic=medicines",
+      "/games/sort": "/game/quiz?topic=apart",
+      "/games/comorbid": "/game/quiz?topic=apart",
+      "/games/quiz?topic=medicines": "/game/quiz?topic=medicines",
+      "/revise": "/game/revise",
+    };
+    for (const [web, app] of Object.entries(want)) expect([web, ...at(web)]).toEqual([web, app, app]);
+  });
+  it("the old app addresses move too, and every address they move to is a real screen", () => {
+    for (const href of [...Object.values(MOVED_GAMES), ...Object.values(MOVED_CASES)]) {
+      const [, kind, id] = /^\/(game|case)\/([^?]+)/.exec(href) ?? [];
+      if (!kind) expect(href).toBe("/practise");
+      else expect([href, kind === "game" ? !!GAMES[id!] : !!caseTool(id!)]).toEqual([href, true]);
+    }
   });
   it("journey, boards and the website's clinic pages", () => {
     expect(hrefFor({ screen: "progress", web: "/journey" })).toBe("/journey");
@@ -71,7 +101,7 @@ describe("server targets for Prep, medicines and the clinic open the exact scree
     expect(hrefFor({ screen: "game", game: "blitz", web: "/games/blitz" })).toBe("/game/blitz");
   });
   it("links from outside reach the same screens", () => {
-    expect(pathFromLink("https://vibhapsychology.com/prep/smart")).toBe("/prep/set?list=smart");
+    expect(pathFromLink("https://vibhapsychology.com/prep/smart")).toBe("/game/revise");
     expect(pathFromLink("https://vibhapsychology.com/leave")).toBe("/clinic/leave");
     expect(nativeFor("/odd")).toBeNull();
   });

@@ -23,7 +23,6 @@ const HANDLERS: Record<string, Record<string, (...args: never[]) => unknown>> = 
   ...GAMES,
   ...CASES,
   osce: { debrief: (id: unknown) => R.osceDebrief(id) },
-  clinic: { expert: (id: unknown) => R.clinicExpert(id) },
   wwyd: WWYD,
   quiz: QUIZ,
   revise: QUIZ,

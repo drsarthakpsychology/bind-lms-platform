@@ -248,7 +248,7 @@ export type MockMeta = { id: string; specId: string; startedAt: string; submitte
 
 /* ---------------------------------------------------------- case progress */
 /** src/lib/cases/progress.ts */
-export type ProgressTool = "ward" | "escape" | "osce" | "formulation" | "detective" | "wwyd" | "two-minute" | "landmark" | "mse-small";
+export type ProgressTool = "ward" | "escape" | "osce" | "formulation" | "detective" | "wwyd" | "mse-small";
 export type ProgressSnapshot = { owner: string | null; rows: { item: string; state: unknown; at: number }[] };
 
 /* ================================================= drawn on the phone */
@@ -265,7 +265,7 @@ export type ProgressSnapshot = { owner: string | null; rows: { item: string; sta
  * trainer). src/practise/tools/engine.ts turns each tool's server data
  * (GET /practise/tools/:tool) into a case in steps of these kinds.
  */
-export type ToolId = "wwyd" | "say-it" | "judgment" | "ethics" | "landmark" | "osce" | "two-minute" | "formulation" | "out-of-depth" | "weak-spots" | "mse-trainer";
+export type ToolId = "wwyd" | "judgment" | "osce" | "formulation" | "weak-spots" | "mse-trainer";
 export type ToolStep =
   | { n: number; kind: "pick"; ask: string; options: string[] }
   | { n: number; kind: "multi"; ask: string; options: string[] }

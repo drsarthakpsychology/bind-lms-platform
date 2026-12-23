@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
 import { ApiFailure } from "@/api/errors";
@@ -7,7 +7,6 @@ import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
 import * as PA from "@/practise/api";
 import type * as C from "@/practise/contract";
-import { CaseLibrary } from "@/practise/cases/library";
 import { ToolCaseScreen } from "@/practise/cases/tool";
 import { endWwydRound, WWYD } from "@/practise/mock/wwyd";
 import { keyFromServer, savedRound, type WwydReveal } from "@/practise/tools/wwyd-round";
@@ -41,10 +40,9 @@ async function answerAndGoOn() {
   await press("wwyd-next");
 }
 
-describe("What would you do, graded on the server", () => {
+describe("Patient decisions, graded on the server", () => {
   it("the tool load asks with the flag and gets no grades; the round is dealt, answered and finished on the server", async () => {
     await render(<ToolCaseScreen tool="wwyd" />);
-    await press("start-play");
     await waitFor(() => expect(screen.getByTestId("wwyd-play")).toBeTruthy());
     const load = mock.log().find((l) => l.method === "GET" && l.path.startsWith("/practise/tools/wwyd"));
     expect(load?.path).toContain("split=1");
@@ -69,7 +67,7 @@ describe("What would you do, graded on the server", () => {
       await answerAndGoOn();
     }
     await waitFor(() => expect(screen.getByTestId("wwyd-end")).toBeTruthy());
-    expect(screen.getByText("Round done")).toBeTruthy();
+    expect(screen.getByText("Round over")).toBeTruthy();
     // The saved round is cleared at the end.
     const marks = posted("/play/cases/mark").map((l) => (l.body as { args: unknown[] }).args);
     expect(marks[marks.length - 1]).toEqual(["wwyd", "round", null]);
@@ -84,14 +82,13 @@ describe("What would you do, graded on the server", () => {
       return (action === "answer" && out.reveal ? { ...out, reveal: { ...out.reveal, done: { correct: true, xp: 30 } } } : out) as never;
     });
     await render(<ToolCaseScreen tool="wwyd" />);
-    await press("start-play");
     await press("wwyd-option-0");
     // A real thumb: a send button takes no second press within half a second of the first (src/ds/press-lock.ts).
     await new Promise((r) => setTimeout(r, 550));
     await press("player-check");
     await waitFor(() => expect(screen.getByTestId("verdict")).toBeTruthy());
     // The HUD sits behind the open verdict sheet.
-    expect(screen.getByText("+30 XP", { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText("+30", { includeHiddenElements: true })).toBeTruthy();
   });
 
   it("an earlier first answer kept on the server is marked as the pick, not the one tapped now", async () => {
@@ -105,7 +102,6 @@ describe("What would you do, graded on the server", () => {
       return { ...out, reveal: { ...out.reveal, pick: kept } } as never;
     });
     await render(<ToolCaseScreen tool="wwyd" />);
-    await press("start-play");
     await press("wwyd-option-0");
     // A real thumb: a send button takes no second press within half a second of the first (src/ds/press-lock.ts).
     await new Promise((r) => setTimeout(r, 550));
@@ -118,23 +114,10 @@ describe("What would you do, graded on the server", () => {
     expect(screen.getByTestId("wwyd-kept", { includeHiddenElements: true })).toBeTruthy();
   });
 
-  it("All cases shows one What would you do entry that opens the round", async () => {
-    await render(<CaseLibrary />);
-    await press("library-wwyd-round");
-    expect(screen.getByText("New patients")).toBeTruthy();
-    expect(router.push).toHaveBeenCalledWith("/case/wwyd?item=round");
-  });
 
-  it("All cases shows a saved round as half way", async () => {
-    const d = WWYD.deal();
-    await api.post("/play/cases/mark", { args: ["wwyd", "round", { deck: d.deck.map((x) => x.id), si: 0, bi: 1, answers: [], token: d.token }] });
-    await render(<CaseLibrary />);
-    await waitFor(() => expect(screen.getAllByText("Your round of patients").length).toBeGreaterThan(0));
-  });
 
   it("a round that has ended says so and offers new patients", async () => {
     await render(<ToolCaseScreen tool="wwyd" />);
-    await press("start-play");
     await waitFor(() => expect(screen.getByTestId("wwyd-option-0")).toBeTruthy());
     endWwydRound();
     await press("wwyd-option-0");
@@ -153,7 +136,6 @@ describe("What would you do, graded on the server", () => {
 
   it("offline: the answer is not sent, nothing is counted, and Check works again after", async () => {
     await render(<ToolCaseScreen tool="wwyd" />);
-    await press("start-play");
     await waitFor(() => expect(screen.getByTestId("wwyd-option-0")).toBeTruthy());
     const real = PA.play;
     const spy = jest.spyOn(PA, "play").mockImplementationOnce(async () => {
@@ -170,41 +152,48 @@ describe("What would you do, graded on the server", () => {
     await waitFor(() => expect(screen.getByTestId("verdict")).toBeTruthy());
   });
 
-  it("a failed deal shows its line on the start screen", async () => {
-    jest.spyOn(PA, "play").mockImplementationOnce(async () => {
-      throw new ApiFailure("network", "offline");
+  it("a first patient that does not load says so and gives a way on", async () => {
+    const real = PA.play;
+    const spy = jest.spyOn(PA, "play").mockImplementation(async (game: string, action: string, ...args: unknown[]) => {
+      if (action === "deal") throw new ApiFailure("network", "offline");
+      return (await real(game, action, ...args)) as never;
     });
     await render(<ToolCaseScreen tool="wwyd" />);
-    await press("start-play");
     await waitFor(() => expect(screen.getByText("Check your internet and try again.")).toBeTruthy());
-    expect(screen.getByTestId("wwyd-start")).toBeTruthy();
+    spy.mockImplementation(real);
+    await fireEvent.press(screen.getByText("Try again"));
+    await waitFor(() => expect(screen.getByTestId("wwyd-option-0")).toBeTruthy());
   });
 
-  it("carries on a saved round from the case progress; a refused one goes away", async () => {
+  it("opens where a saved round was left, by itself", async () => {
     const d = WWYD.deal();
     await api.post("/play/cases/mark", { args: ["wwyd", "round", { deck: d.deck.map((x) => x.id), si: 1, bi: 0, answers: [{ id: `${d.deck[0]!.id}-0`, correct: true }], token: d.token, xp: 20 }] });
     await render(<ToolCaseScreen tool="wwyd" />);
-    await waitFor(() => expect(screen.getByText("Carry on")).toBeTruthy());
-    expect(screen.getByTestId("wwyd-new")).toBeTruthy();
-    await press("start-play");
     await waitFor(() => expect(screen.getByTestId("wwyd-play")).toBeTruthy());
     expect((posted("/play/wwyd/resume")[0]!.body as { args: [{ at: number; token: string }] }).args[0]).toMatchObject({ at: 1, token: d.token });
     expect(screen.getByText(/patient 2 of/)).toBeTruthy();
-    expect(screen.getByText("+20 XP")).toBeTruthy();
+    expect(screen.getByText("+20")).toBeTruthy();
   });
 
-  it("a saved round the server refuses is forgotten", async () => {
+  it("a saved round the server refuses is forgotten, and new patients come instead", async () => {
     await api.post("/play/cases/mark", { args: ["wwyd", "round", { deck: ["gone-case"], si: 0, bi: 0, answers: [] }] });
     await render(<ToolCaseScreen tool="wwyd" />);
-    await waitFor(() => expect(screen.getByText("Carry on")).toBeTruthy());
-    await press("start-play");
-    await waitFor(() => expect(screen.getByText("That round can't be carried on. Start new patients.")).toBeTruthy());
-    expect(screen.queryByTestId("wwyd-new")).toBeNull();
-    expect(screen.getByText("Start")).toBeTruthy();
+    await waitFor(() => expect(screen.getByTestId("wwyd-option-0")).toBeTruthy());
+    expect(posted("/play/wwyd/deal")).toHaveLength(1);
+  });
+
+  it("a link to one topic opens that topic, even with a round left half way", async () => {
+    const d = WWYD.deal();
+    await api.post("/play/cases/mark", { args: ["wwyd", "round", { deck: d.deck.map((x) => x.id), si: 1, bi: 0, answers: [], token: d.token }] });
+    params.mockReturnValue({ topic: "law" });
+    await render(<ToolCaseScreen tool="wwyd" />);
+    await waitFor(() => expect(screen.getByTestId("wwyd-play")).toBeTruthy());
+    expect(posted("/play/wwyd/resume")).toHaveLength(0);
+    expect((posted("/play/wwyd/deal")[0]!.body as { args: [object] }).args[0]).toEqual({ topic: "law" });
   });
 });
 
-describe("What would you do: the mock server and the shapes", () => {
+describe("Patient decisions: the mock server and the shapes", () => {
   it("a dealt round carries no grades; an older load (no flag) still has them", async () => {
     const d = WWYD.deal();
     expect(JSON.stringify(d)).not.toMatch(GRADED);

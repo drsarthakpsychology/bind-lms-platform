@@ -1,7 +1,6 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
@@ -9,19 +8,15 @@ import { dropPrepSet, play, prefetchPrepSet, prepSetPath, prepSetPathOf, prepSet
 import { queryClient } from "@/api/queries";
 import type * as C from "@/practise/contract";
 import { buildDefs, grade, scoreSct, simulatedPanel } from "@/practise/tools/engine";
-import { CaseLibrary } from "@/practise/cases/library";
 import { DailyCase } from "@/practise/cases/daily";
 import { DetectiveCase } from "@/practise/cases/detective";
 import { ToolCaseScreen } from "@/practise/cases/tool";
 import { BlitzGame } from "@/practise/games/blitz";
-import { ComorbidGame } from "@/practise/games/comorbid";
 import { DuelGame } from "@/practise/games/duel";
 import { EscapeGame } from "@/practise/games/escape";
 import { MseGame, segments } from "@/practise/games/mse";
-import { RxGame } from "@/practise/games/rx";
-import { SortGame } from "@/practise/games/sort";
 import { WardGame } from "@/practise/games/ward";
-import { levelOf, PractiseGroup, PractiseHub } from "@/practise/hub";
+import { PractiseHub } from "@/practise/hub";
 import { PrepHome } from "@/practise/prep";
 import { LongScreen } from "@/practise/prep/long";
 import { PrepSetScreen } from "@/practise/prep/set";
@@ -52,12 +47,11 @@ describe("answers never reach the phone before the student answers", () => {
   it("deals carry options, never the answer", async () => {
     const deals = [
       await play("blitz", "start"),
-      await play("rx", "deal", "mixed"),
+      await play("quiz", "deal", { mode: "quiz" }),
+      await play("revise", "deal", { mode: "revise" }),
       await play("mse", "deal", 1),
       await play("detective", "deal", "mixed", []),
       (await api.get<C.PrepSet>("/prep/subjects/statistics/topics/descriptives?set=1")).questions,
-      (await api.get<C.PrepSet>("/prep/smart")).questions,
-      await play<P.SortLoad>("sort", "load", { mode: "daily", tier: "basic" }),
       await play("escape", "start", "kolkata"),
     ];
     for (const d of deals) expect(JSON.stringify(d)).not.toMatch(LEAKS);
@@ -71,40 +65,29 @@ describe("answers never reach the phone before the student answers", () => {
 });
 
 describe("Practise hub", () => {
-  it("one hub: today's patient on the field, what is half way, then five levels with every live tool", async () => {
+  it("five games, then Revise today and Exam practice, each with what it trains and its state", async () => {
     await render(<PractiseHub />);
-    await waitFor(() => expect(screen.getByText("Today's patient")).toBeTruthy());
-    expect(screen.getByTestId("hub-daily")).toBeTruthy();
-    expect(screen.getByTestId("hub-pick-wwyd")).toBeTruthy();
-    for (const t of ["Basics", "Apply", "Cases", "Decisions", "Advanced", "Exam prep", "Boards", "League"]) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
-    // Every live case and game is on the path, once, on its level.
-    for (const id of ["blitz", "sort", "terms", "mse-lab", "duel", "rx", "detective", "two-minute", "formulation", "escape", "ward", "osce", "judgment"]) expect(screen.getAllByTestId(`practise-${id}`).length).toBe(1);
-    // Ethics moves to "Read and reason" with the Casebook, the Lab and the interview; Calm and the self-checks close the tab.
-    expect(screen.queryByTestId("practise-ethics")).toBeNull();
-    for (const id of ["practise-extras", "entry-casebook", "entry-lab", "entry-ethics", "entry-interview", "wellbeing-extras", "entry-calm", "entry-selfcheck"]) expect(screen.getByTestId(id)).toBeTruthy();
-    expect(screen.queryByTestId("practise-daily")).toBeNull();
-    expect(screen.queryByText("120+ new cases")).toBeNull();
-    expect(screen.getByTestId("hub-all-prep")).toBeTruthy();
-    expect(screen.getByTestId("hub-prep-mock")).toBeTruthy();
+    await waitFor(() => expect(screen.getByTestId("practise-daily")).toBeTruthy());
+    const want: Record<string, string> = { daily: "Work out the diagnosis", clues: "Recognise it", decisions: "Choose what to do", quiz: "Test your facts", mse: "Name what you see", revise: "Everything due again", exam: "Questions, mock tests, interview" };
+    expect(screen.getAllByTestId(/^practise-(daily|clues|decisions|quiz|mse|revise|exam)$/).map((x) => String(x.props.testID).slice(9))).toEqual(Object.keys(want));
+    for (const line of Object.values(want)) expect(screen.getByText(line)).toBeTruthy();
+    expect(screen.getByText("Half way")).toBeTruthy();
+    expect(screen.getByText("3 due")).toBeTruthy();
+    expect(screen.getByTestId("practise-board")).toBeTruthy();
   });
-  it("puts each tool on its level", () => {
-    expect(levelOf("terms")).toBe("basics");
-    expect(levelOf("duel")).toBe("apply");
-    expect(levelOf("daily")).toBe("cases");
-    expect(levelOf("ward")).toBe("decisions");
-    expect(levelOf("osce")).toBe("advanced");
-    expect(levelOf("something-new")).toBe("advanced");
-  });
-  it("See all lists the whole group", async () => {
-    await render(<PractiseGroup group="games" />);
-    await waitFor(() => expect(screen.getByText("Comorbid")).toBeTruthy());
-    for (const t of ["Blitz", "Criteria sort", "MSE Lab", "Ward Week", "Rx Detective", "Differential duel", "Team Escape Room"]) expect(screen.getByText(t)).toBeTruthy();
-  });
-  it("a level has its own page", async () => {
-    await render(<PractiseGroup group="decisions" />);
-    await waitFor(() => expect(screen.getByText("Ward Week")).toBeTruthy());
-    expect(screen.getByText("What would you do?")).toBeTruthy();
-    expect(screen.queryByText("Blitz")).toBeNull();
+  it("an older server without the places still shows the games it has open", async () => {
+    const get = api.get.bind(api);
+    const spy = jest.spyOn(api, "get").mockImplementation((async (p: string, o?: never) => {
+      const d = (await get(p, o)) as Record<string, unknown>;
+      return p === "/practise" ? { ...d, places: undefined } : d;
+    }) as never);
+    queryClient.clear();
+    await render(<PractiseHub />);
+    await waitFor(() => expect(screen.getByTestId("practise-clues")).toBeTruthy());
+    expect(screen.getByTestId("practise-exam")).toBeTruthy();
+    expect(screen.queryByTestId("practise-quiz")).toBeNull();
+    spy.mockRestore();
+    queryClient.clear();
   });
 });
 
@@ -116,7 +99,7 @@ describe("tool engine: the website's checks, on the phone", () => {
     expect([-2, -1, 0, 1, 2].some((r) => scoreSct(r, panel) > 0 && scoreSct(r, panel) < 1)).toBe(true);
   });
   it("every tool builds cases from its server data, and no step's public part carries the answer", async () => {
-    const tools: [import("@/practise/types").ToolId, string][] = [["wwyd", "wwyd"], ["say-it", "terms"], ["judgment", "judgment"], ["ethics", "ethics"], ["out-of-depth", "out-of-depth"], ["landmark", "landmark"], ["osce", "osce"], ["two-minute", "two-minute"], ["formulation", "formulation"], ["weak-spots", "weak-spots"], ["mse-trainer", "mse"]];
+    const tools: [import("@/practise/types").ToolId, string][] = [["wwyd", "wwyd"], ["judgment", "judgment"], ["osce", "osce"], ["formulation", "formulation"], ["weak-spots", "weak-spots"], ["mse-trainer", "mse"]];
     for (const [id, api_] of tools) {
       const t = await api.get<C.PractiseTool>(`/practise/tools/${api_}`);
       const defs = buildDefs(id, t.data, "t");
@@ -156,73 +139,15 @@ describe("Blitz", () => {
   });
 });
 
-describe("Criteria sort", () => {
-  it("places sixteen cards by tapping, checks and loses a try", async () => {
-    await render(
-      <GestureHandlerRootView>
-        <SortGame />
-      </GestureHandlerRootView>,
-    );
-    await playFrom();
-    for (let i = 0; i < 16; i++) {
-      await waitFor(() => expect(screen.getAllByTestId(/^sort-tile-/).length).toBe(1));
-      await fireEvent.press(screen.getAllByTestId(/^sort-tile-/)[0]!);
-      await fireEvent.press(screen.getByTestId(`sort-bin-${Math.floor(i / 4)}`));
-    }
-    await press("sort-check");
-    await waitFor(() => expect(screen.getByText(/of 4 right|Board solved|Out of checks/)).toBeTruthy());
-  });
-});
-
-describe("Rx Detective", () => {
-  it("deals, picks every step and links a miss to How it works", async () => {
-    await render(<RxGame />);
-    await playFrom();
-    for (let k = 0; k < 4; k++) {
-      await press("rx-option-0");
-      if (screen.queryByTestId("rx-next")) break;
-    }
-    await waitFor(() => expect(screen.getByTestId("rx-next")).toBeTruthy());
-    expect(screen.getByTestId("verdict")).toBeTruthy();
-    expect(screen.getByTestId("verdict-learn")).toBeTruthy();
-  });
-
-  it("shows a right pick as right and a wrong pick as wrong, whatever the option ids are", async () => {
-    await render(<RxGame />);
-    await playFrom();
-    const RIGHT = ["D2 action in the movement pathway", "Serotonin syndrome", "Amitriptyline: falls, confusion and urine retention at his age"];
-    let checked = 0;
-    for (let n = 0; n < 4; n++) {
-      await waitFor(() => expect(screen.getByTestId("rx-option-0")).toBeTruthy());
-      const rows = [0, 1, 2, 3].map((k) => String(screen.getByTestId(`rx-option-${k}`).props.accessibilityLabel));
-      const right = rows.findIndex((l) => RIGHT.some((r) => l.endsWith(r)));
-      if (right < 0) {
-        for (let k = 0; k < 4; k++) await press("rx-option-0");
-      } else {
-        // One case answered wrong, the others right.
-        const tap = checked === 0 ? (right + 1) % 4 : right;
-        await press(`rx-option-${tap}`);
-        await waitFor(() => expect(screen.getByTestId("rx-next")).toBeTruthy());
-        expect(screen.getByTestId(`rx-option-${right}`).props.accessibilityLabel).toContain("Correct answer");
-        if (tap !== right) expect(screen.getByTestId(`rx-option-${tap}`).props.accessibilityLabel).toContain("Your answer");
-        else expect(screen.queryAllByLabelText(/Your answer/)).toHaveLength(0);
-        checked++;
-      }
-      await press("rx-next");
-    }
-    expect(checked).toBe(3);
-  });
-});
-
-describe("MSE Lab", () => {
+describe("Mental state exam", () => {
   it("marks the quote, tags a part and a word, and reveals", async () => {
     expect(segments("He sits slumped, hardly moving.", "sits slumped")).toEqual([
       { text: "He ", on: false },
       { text: "sits slumped", on: true },
       { text: ", hardly moving.", on: false },
     ]);
+    // Opens on an interview: no level to choose first.
     await render(<MseGame />);
-    await playFrom();
     await press("mse-domain-appearance");
     await press("mse-term-0");
     await waitFor(() => expect(screen.getByTestId("verdict")).toBeTruthy());
@@ -263,18 +188,6 @@ describe("Differential duel", () => {
   });
 });
 
-describe("Comorbid", () => {
-  it("deals a hand and plays a move", async () => {
-    await render(<ComorbidGame />);
-    await playFrom();
-    await waitFor(() => expect(screen.getByText("Your hand")).toBeTruthy());
-    const first = screen.getAllByTestId(/^co-card-/)[0]!;
-    await fireEvent.press(first);
-    await press("co-swap");
-    await waitFor(() => expect(screen.getByText("Last moves")).toBeTruthy());
-  });
-});
-
 describe("Case tools", () => {
   it("Daily case: a guess, then the answer on giving up", async () => {
     await render(<DailyCase />);
@@ -291,17 +204,16 @@ describe("Case tools", () => {
     expect(screen.getByText("Why not the look-alikes")).toBeTruthy();
   });
 
-  it("Clinic detective: a wrong guess opens the next clue", async () => {
+  it("Guess from clues: a wrong guess opens the next clue", async () => {
     await render(<DetectiveCase />);
-    await playFrom();
     await press("detective-option-0");
-    await waitFor(() => expect(screen.getByText(/clue 2 of 4|on clue 1/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/Clue 2 of 4|Right,/)).toBeTruthy());
   });
 
-  it("Clinic detective case files: open documents within the moves, name it with evidence, see the chain", async () => {
+  it("Guess from clues, a full case file: open documents within the moves, name it with evidence, see the chain", async () => {
     await render(<DetectiveCase />);
-    await press("choice-files");
-    await playFrom();
+    await press("change-topic");
+    await press("more-file");
     await press("casefile-doc-eeg");
     await waitFor(() => expect(screen.getByText(/EEG normal throughout/)).toBeTruthy());
     await press("casefile-doc-fam");
@@ -352,26 +264,8 @@ describe("Case tools", () => {
     await waitFor(() => expect(screen.getAllByText(/panel/).length).toBeGreaterThan(0));
   });
 
-  it("the case library lists every tool's cases with one tag each", async () => {
-    await render(<CaseLibrary />);
-    await waitFor(() => expect(screen.getByText("Landmark cases")).toBeTruthy());
-    expect(screen.getAllByLabelText("New").length).toBeGreaterThan(0);
-  });
 
-  it("Two-minute clinic: write, then compare with the expert", async () => {
-    await render(<ToolCaseScreen tool="two-minute" />);
-    await waitFor(() => expect(screen.getByTestId("tool-write-0")).toBeTruthy());
-    await fireEvent.changeText(screen.getByTestId("tool-write-0"), "Depression, adjustment disorder");
-    await press("tool-submit");
-    await waitFor(() => expect(screen.getByTestId("tool-compare")).toBeTruthy());
-  });
 
-  it("Say it clinically: a round of phrases", async () => {
-    await render(<ToolCaseScreen tool="say-it" />);
-    await press("tool-option-0");
-    await press("player-check");
-    await waitFor(() => expect(screen.getByTestId("verdict")).toBeTruthy());
-  });
 });
 
 describe("Exam Prep", () => {
@@ -380,6 +274,9 @@ describe("Exam Prep", () => {
     await waitFor(() => expect(screen.getByTestId("prep-statistics")).toBeTruthy());
     expect(screen.getByTestId("prep-long")).toBeTruthy();
     expect(screen.getByTestId("prep-more-mock")).toBeTruthy();
+    expect(screen.getByTestId("prep-interview")).toBeTruthy();
+    // Practical tools only when their switch is on (the server sends only those).
+    await waitFor(() => expect(screen.getByTestId("prep-practical-osce")).toBeTruthy());
   });
   it("one question per screen, checked on the server, to the end", async () => {
     params.mockReturnValue({ subject: "statistics", topic: "descriptives", set: "1" });
@@ -396,7 +293,7 @@ describe("Exam Prep", () => {
     const path = prepSetPath({ subject: "statistics", topic: "descriptives", set: "1" });
     expect(path).toBe("/prep/subjects/statistics/topics/descriptives?set=1");
     expect(prepSetPathOf("/prep/set?subject=statistics&topic=descriptives&set=1")).toBe(path);
-    expect(prepSetPathOf("/prep/set?list=smart")).toBe("/prep/smart");
+    expect(prepSetPathOf("/prep/set?list=saved")).toBe("/prep/lists/saved");
     expect(prepSetPathOf("/prep/statistics")).toBeNull();
     prefetchPrepSet(path);
     await waitFor(() => expect(queryClient.getQueryData<C.PrepSet>(prepSetQuery(path).queryKey)?.questions.length).toBeGreaterThan(0));

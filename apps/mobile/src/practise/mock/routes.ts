@@ -28,7 +28,7 @@ export function hub(): C.PractiseHubData {
       { id: "daily", title: "Daily case", line: "Work out the diagnosis", state: doneItems.has("daily:today") ? "Done today" : null, target: practice("daily", "/practice/daily") },
       { id: "clues", title: "Guess from clues", line: "Recognise it", state: half("detective"), target: practice("detective", "/practice/detective"), topics: [topic("all", "Everything", "Patients, disorders and medicines."), topic("disorder", "Disorders", "Name the disorder from its clues."), topic("drug", "Medicines", "Name the medicine from its clues.")] },
       { id: "decisions", title: "Patient decisions", line: "Choose what to do", state: half("wwyd"), target: practice("scenarios", "/practice/scenarios"), topics: [topic("all", "Everything", "A mix, with the ones you got wrong."), topic("law", "Law and ethics", "What to do, and the law behind it.")], more: { title: "Longer cases", choices: [{ ...topic("week", "One patient, a whole week", "Your choices change the ending."), target: game("ward", "/games/ward") }, { ...topic("together", "Solve a case together", "With your team, or alone."), target: game("escape", "/games/escape") }] } },
-      { id: "quiz", title: "Quick quiz", line: "Test your facts", state: null, target: game("quiz", "/games/quiz"), topics: [topic("all", "Everything", "A mix that leans on what you got wrong."), topic("medicines", "Medicines", "How they work, side effects, risky mixes, prescriptions.")], more: { title: "Other ways to play", choices: [{ ...topic("clock", "Against the clock", "One minute. Beat your best."), target: game("blitz", "/games/blitz") }, { ...topic("classmate", "Play a classmate", "The same patients, at the same time."), target: game("duel", "/games/duel") }] } },
+      { id: "quiz", title: "Quick quiz", line: "Test your facts", state: null, target: game("quiz", "/games/quiz"), topics: [topic("all", "Everything", "A mix that leans on what you got wrong."), topic("medicines", "Medicines", "How they work, side effects, risky mixes, prescriptions.")], more: { title: "Other ways to play", choices: [{ ...topic("clock", "Against the clock", "One minute. Beat your best."), target: game("blitz", "/games/blitz") }, { ...topic("duel", "Duel", "Look-alike patients, you against another player."), target: game("duel", "/games/duel") }] } },
       { id: "mse", title: "Mental state exam", line: "Name what you see", state: null, target: game("mse", "/games/mse") },
       { id: "revise", title: "Revise today", line: "Everything due again", state: "3 due", target: { screen: "unknown", web: "/revise" } },
       { id: "exam", title: "Exam practice", line: "Questions, mock tests, interview", state: null, target: practice(null, "/prep") },
@@ -66,35 +66,17 @@ export function osceDebrief(id: unknown): Record<string, unknown> | null {
 }
 const osceSplit = () => ({ ...M.osce, debriefLater: true, stations: (M.osce.stations as Record<string, unknown>[]).map((s) => Object.fromEntries(Object.entries(s).filter(([k]) => !(OSCE_LATER as readonly string[]).includes(k)))) });
 
-/** The server's split Two-minute clinic payload (?split=1): one-liners only; play clinic.expert sends the topic and the expert side. */
-const CLINIC_START = ["id", "line"] as const;
-export function clinicExpert(id: unknown): Record<string, unknown> | null {
-  const c = (M.twoMinute.clinics as Record<string, unknown>[]).find((x) => x.id === id);
-  return c ? { id: c.id, topic: c.topic, objective: c.objective, expertDifferential: c.expertDifferential, expertNext: c.expertNext, lesson: c.lesson } : null;
-}
-const clinicSplit = () => ({ start: 0, expertLater: true, clinics: (M.twoMinute.clinics as Record<string, unknown>[]).map((c) => Object.fromEntries(CLINIC_START.map((k) => [k, c[k]]))) });
-
 export function practiseTool(id: string, q: URLSearchParams = new URLSearchParams()): C.PractiseTool {
   const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
   switch (id) {
     case "wwyd":
       // ?split=1 (newer app builds): no cases and no grades; the round is dealt and graded through play wwyd.* (./wwyd.ts).
-      if (q.get("split") === "1") return tool("wwyd", "What would you do?", ["Read what the patient says, then pick your response."], { dealt: true }, library("wwyd", ids([...T.wwyd, ...M.wwyd.scenarios])));
-      return tool("wwyd", "What would you do?", ["Read what the patient says, then pick your response."], { scenarios: [...T.wwyd, ...M.wwyd.scenarios.filter((s: { id: string }) => !T.wwyd.some((t: { id: string }) => t.id === s.id))], words: M.wwyd.words }, library("wwyd", ids([...T.wwyd, ...M.wwyd.scenarios])));
-    case "terms":
-      return tool("terms", "Say it clinically", ["Pick the clinical term for the everyday phrase."], M.terms);
+      if (q.get("split") === "1") return tool("wwyd", "Patient decisions", ["Read what the patient says, then pick your response."], { dealt: true }, library("wwyd", ids([...T.wwyd, ...M.wwyd.scenarios])));
+      return tool("wwyd", "Patient decisions", ["Read what the patient says, then pick your response."], { scenarios: [...T.wwyd, ...M.wwyd.scenarios.filter((s: { id: string }) => !T.wwyd.some((t: { id: string }) => t.id === s.id))], words: M.wwyd.words }, library("wwyd", ids([...T.wwyd, ...M.wwyd.scenarios])));
     case "judgment":
       return tool("judgment", "Judgment calls", ["Say whether each new fact makes the diagnosis more or less likely."], M.judgment, null, ["judgment", "competency"]);
-    case "ethics":
-      return tool("ethics", "Ethics, law & referral", ["Read the dilemma and decide.", "Then see what happens and what the law says."], M.ethics, null, ["quiz"]);
-    case "out-of-depth":
-      return tool("out-of-depth", "Know when to refer", [], M.outOfDepth);
-    case "landmark":
-      return tool("landmark", "Landmark cases", ["Read what was believed, then what held up."], M.landmark, library("landmark", ids(M.landmark.cases)));
     case "osce":
-      return tool("osce", "OSCE stations", ["One task against the clock, like the real exam.", "Voice works best."], q.get("split") === "1" ? osceSplit() : M.osce, library("osce", ids(M.osce.stations)), ["osce", "competency", "quiz"]);
-    case "two-minute":
-      return tool("two-minute", "Two-minute clinic", ["Read the line, then start the clock.", "Type your top diagnoses and the one question you would ask next."], q.get("split") === "1" ? clinicSplit() : { start: 0, clinics: M.twoMinute.clinics }, library("two-minute", ids(M.twoMinute.clinics)), ["clinic"]);
+      return tool("osce", "Practical exam", ["One task against the clock, like the real exam.", "Voice works best."], q.get("split") === "1" ? osceSplit() : M.osce, library("osce", ids(M.osce.stations)), ["osce", "competency", "quiz"]);
     case "formulation":
       return tool("formulation", "Build the formulation", ["Sort the factors into the 5 Ps.", "Write the story in your own words.", "Compare with the answer."], { cases: T.formulation }, library("formulation", ids(T.formulation)), ["formulation"]);
     case "weak-spots":
@@ -102,13 +84,11 @@ export function practiseTool(id: string, q: URLSearchParams = new URLSearchParam
     case "mse":
       return tool("mse", "Mental state exam", ["Write what you can see and hear, not what you conclude."], M.mse, null, ["mse"]);
     case "ward":
-      return tool("ward", "Ward Week", ["Read each session, then make the call.", "See why it was strong or weak."], { campaigns: wardCampaigns(), teamsOn: true, teams: teamsOf("ward") }, library("ward", wardCampaigns().map((c) => c.id)));
+      return tool("ward", "One patient, a whole week", ["Read each session, then make the call.", "See why it was strong or weak."], { campaigns: wardCampaigns(), teamsOn: true, teams: teamsOf("ward") }, library("ward", wardCampaigns().map((c) => c.id)));
     case "escape":
-      return tool("escape", "Team Escape Room", ["Anyone can answer any door. Wrong answers add 20 seconds.", "Two misses on a door open its hint."], { rooms: escapeRooms(), teamsOn: true, teams: teamsOf("escape").filter((t) => t.status !== "done") }, library("escape", escapeRooms().map((r) => r.id)));
+      return tool("escape", "Solve a case together", ["Anyone can answer any door. Wrong answers add 20 seconds.", "Two misses on a door open its hint."], { rooms: escapeRooms(), teamsOn: true, teams: teamsOf("escape").filter((t) => t.status !== "done") }, library("escape", escapeRooms().map((r) => r.id)));
     case "duel":
-      return tool("duel", "Differential duel", ["Pick the diagnosis: +100.", "Then pick what tells it apart from its look-alike: +50.", "Same points? The faster player wins."], { profile: { available: false, rating: 1200, rd: 350, tier: "Unranked", games: 0, wins: 0, losses: 0, draws: 0, forfeits: 0, peak: 1200 }, offlineItems: M.duel });
-    case "comorbid":
-      return tool("comorbid", "Comorbid", ["Build your diagnosis: play symptom cards that belong to it, with at least one core card.", "Block your rival: play a rule-out that could explain their picture. A normal test clears it.", "A card that doesn't fit bounces and you lose the turn. First complete, unblocked diagnosis wins."], { rules: [], board: null });
+      return tool("duel", "Duel", ["Pick the diagnosis: +100.", "Then pick what tells it apart from its look-alike: +50.", "Same points? The faster player wins."], { profile: { available: false, rating: 1200, rd: 350, tier: "Unranked", games: 0, wins: 0, losses: 0, draws: 0, forfeits: 0, peak: 1200 }, offlineItems: M.duel });
     default:
       throw new PlayError(404, "not_found", "That could not be found.");
   }

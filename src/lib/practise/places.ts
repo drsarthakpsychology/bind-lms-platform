@@ -26,7 +26,7 @@ export const MORE: Partial<Record<PlaceId, { title: string; choices: readonly Mo
     title: "Other ways to play",
     choices: [
       { id: "clock", label: "Against the clock", line: "One minute. Beat your best.", href: "/games/blitz" },
-      { id: "classmate", label: "Play a classmate", line: "The same patients, at the same time.", href: "/games/duel" },
+      { id: "duel", label: "Duel", line: "Look-alike patients, you against another player.", href: "/games/duel" },
     ],
   },
   decisions: {

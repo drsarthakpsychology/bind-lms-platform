@@ -64,7 +64,7 @@ const TOOLS: PaletteEntry[] = [
   { id: "scenarios", label: "Patient decisions", hint: "Choose what to do", href: "/practice/scenarios", group: "Tools", keywords: ["scenario", "dilemma", "choice", "what would you do", "risk", "refer"], flag: "learn" },
   { id: "terms", label: "Clinical words", hint: "From what people say to what you write", href: "/games/quiz?topic=words", group: "Tools", keywords: ["terms", "words", "vocabulary", "language", "say it clinically"], flag: "learn" },
   { id: "clock", label: "Against the clock", hint: "One minute of facts", href: "/games/blitz", group: "Tools", keywords: ["blitz", "timed", "fast"], flag: "learn" },
-  { id: "duel", label: "Play a classmate", hint: "The same patients, at the same time", href: "/games/duel", group: "Tools", keywords: ["duel", "1v1", "match"], flag: "learn" },
+  { id: "duel", label: "Duel", hint: "Look-alike patients, you against another player", href: "/games/duel", group: "Tools", keywords: ["duel", "1v1", "match"], flag: "learn" },
   { id: "ward", label: "One patient, a whole week", hint: "Your choices change the ending", href: "/games/ward", group: "Tools", keywords: ["ward week", "story"], flag: "learn" },
   { id: "escape", label: "Solve a case together", hint: "With your team, or alone", href: "/games/escape", group: "Tools", keywords: ["escape room", "team"], flag: "learn" },
   { id: "judgment", label: "Judgment calls", hint: "New facts change the odds", href: "/practice/judgment", group: "Tools", keywords: ["sct", "script concordance"], flag: "judgment" },

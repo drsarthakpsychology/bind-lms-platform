@@ -24,7 +24,7 @@ export const PLACES: Entry[] = [
 /** Other ways to play, from a game's "Change topic" sheet. */
 export const MORE_GAMES: Entry[] = [
   { id: "blitz", title: "Against the clock", line: "One minute. Beat your best.", href: "/game/blitz", icon: "timer" },
-  { id: "duel", title: "Play a classmate", line: "Patients that look alike, at the same time.", href: "/game/duel", icon: "swords" },
+  { id: "duel", title: "Duel", line: "Look-alike patients, you against another player.", href: "/game/duel", icon: "swords" },
   { id: "ward", title: "One patient, a whole week", line: "Your choices change the ending.", href: "/game/ward", icon: "hospital", tool: "ward" },
   { id: "escape", title: "Solve a case together", line: "With your team, or alone.", href: "/game/escape", icon: "door", tool: "escape" },
 ];

@@ -9,13 +9,13 @@ import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
-import type { SmartCoachStep, SmartItem } from "@/api/contract";
+import type { SmartItem } from "@/api/contract";
 import { mock } from "@/api/mock/server";
 import { ApiFailure } from "@/api/errors";
 import { api, session } from "@/auth";
-import { PrepHome } from "@/practise/prep";
-import { SmartCoachScreen, SmartPlayScreen, SmartQuizzesScreen, SmartReviseScreen } from "@/practise/prep/smart";
-import { coachHref, goalName, playHref, reviseHref, withAgain, withRetry } from "@/practise/prep/smart-api";
+import { SmartPlayScreen } from "@/practise/prep/smart";
+import { goalName, withRetry } from "@/practise/prep/smart-api";
+import { SettingsScreen } from "@/screens/me/settings";
 import { answerOf } from "@/practise/prep/smart-items";
 import { render } from "./utils";
 
@@ -46,52 +46,16 @@ describe("smart practice rules", () => {
     expect(answerOf(order, { order: [1] })).toBeNull();
     expect(answerOf({ id: "t", kind: "tf", statement: "" }, { value: false })).toEqual({ kind: "tf", value: false });
   });
-  it("a missed question comes back once; the coach puts a second chance a little later", () => {
+  it("a missed question comes back once", () => {
     const a = { id: "a" };
     const b = { id: "b" };
     const once = withRetry([a, b], a, []);
     expect(once.queue.map((x) => x.id)).toEqual(["a", "b", "a"]);
     expect(withRetry(once.queue, a, once.retried).queue).toHaveLength(3);
-    const s = (r: string): SmartCoachStep => ({ kind: "teach", reason: r, domain: "", term: r, meaning: "", clinician: "", hook: null, mixed: false, near: [] });
-    expect(withAgain([s("1"), s("2"), s("3"), s("4"), s("5")], 0, [s("x"), s("y")]).map((x) => (x.kind === "teach" ? x.term : ""))).toEqual(["1", "2", "3", "x", "y", "4", "5"]);
-  });
-  it("links and words", () => {
-    expect(playHref("review")).toBe("/prep/smart/play?mode=review");
-    expect(coachHref("all")).toBe("/prep/smart/coach");
-    expect(reviseHref({ open: { screen: "coach", domain: "law" } })).toBe("/prep/smart/coach?domain=law");
-    expect(goalName(40)).toBe("Regular, 40 XP");
-    expect(goalName(40)).not.toMatch(/[–—]/);
   });
 });
 
-describe("Exam prep rows", () => {
-  it("shows the Smart practice rows when the server has them", async () => {
-    await render(<PrepHome />);
-    await waitFor(() => expect(screen.getByTestId("smart-rows")).toBeTruthy(), { timeout: 4000 });
-    expect(screen.getByText("Words you mix up")).toBeTruthy();
-    expect(screen.getByText("Next: Words for what you see")).toBeTruthy();
-  });
-  it("an older server (404) hides them", async () => {
-    const real = api.get.bind(api);
-    const spy = jest.spyOn(api, "get").mockImplementation(((path: string, opts?: never) => (path === "/prep/smart/more" ? Promise.reject(new ApiFailure("not_found", "Not found.", 404)) : real(path, opts))) as typeof api.get);
-    try {
-      await render(<PrepHome />);
-      await waitFor(() => expect(screen.getByText("Subjects")).toBeTruthy(), { timeout: 4000 });
-      await waitFor(() => expect(spy).toHaveBeenCalledWith("/prep/smart/more"));
-      expect(screen.queryByTestId("smart-rows")).toBeNull();
-    } finally {
-      spy.mockRestore();
-    }
-  });
-});
-
-describe("quiz path and a lesson", () => {
-  it("lists lessons and changes the daily goal", async () => {
-    await render(<SmartQuizzesScreen />);
-    await waitFor(() => expect(screen.getByTestId("smart-lesson-signs-1")).toBeTruthy(), { timeout: 4000 });
-    fireEvent.press(screen.getByText("Serious, 60 XP"));
-    await waitFor(() => expect(sent("/prep/smart/quizzes").some((l) => l.method === "PUT")).toBe(true));
-  });
+describe("a lesson's quiz", () => {
 
   it("plays every kind of question, brings a miss back, and pays at the end", async () => {
     params.mockReturnValue({ lesson: "signs-1" });
@@ -168,33 +132,12 @@ describe("a round the server will not count", () => {
   });
 });
 
-describe("coach", () => {
-  it("teaches, asks, gives a second chance after a miss, and shows what changed", async () => {
-    await render(<SmartCoachScreen />);
-    await press("coach-start");
-    await press("coach-got-it");
-    await press("coach-option-1"); // wrong: the answer is option 0
-    await press("coach-check");
-    await waitFor(() => expect(screen.getByText("Not quite. Here it is")).toBeTruthy(), { timeout: 4000 });
-    await press("coach-next");
-    await press("coach-option-1");
-    await press("coach-check");
-    await press("coach-next");
-    // Teach again, then the second chance.
-    await press("coach-got-it");
-    await press("coach-option-0");
-    await press("coach-check");
-    await press("coach-next");
-    await waitFor(() => expect(screen.getByTestId("smart-payout")).toBeTruthy(), { timeout: 4000 });
-    expect(screen.getByText("What changed")).toBeTruthy();
-    expect(sent("/prep/smart/coach/check")).toHaveLength(3);
-  });
-});
-
-describe("revise", () => {
-  it("lists today's things and opens the review in the app", async () => {
-    await render(<SmartReviseScreen />);
-    await waitFor(() => expect(screen.getByTestId("revise-review")).toBeTruthy(), { timeout: 4000 });
-    expect(screen.getByText("Later this week")).toBeTruthy();
+describe("the daily goal", () => {
+  it("lives in Settings and is saved on the server", async () => {
+    expect(goalName(40)).toBe("Regular, 40 points");
+    await render(<SettingsScreen />);
+    await waitFor(() => expect(screen.getByTestId("pref-goal")).toBeTruthy(), { timeout: 4000 });
+    fireEvent.press(screen.getByText("Serious, 60 points"));
+    await waitFor(() => expect(sent("/prep/smart/quizzes").some((l) => l.method === "PUT")).toBe(true));
   });
 });

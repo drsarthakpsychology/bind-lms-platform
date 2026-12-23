@@ -8,10 +8,10 @@ import { haptic } from "@/lib/haptics";
 import { Press, Swap } from "@/motion";
 import { Rich } from "@/study/rich";
 import { fonts, layout, space, useTheme } from "@/theme";
-import { clinicExpertPart, noteAnswers, saveCase, sendRecord, useTool } from "../api";
+import { noteAnswers, saveCase, sendRecord, useTool } from "../api";
 import type { CaseMark, PractiseRecordKind } from "../contract";
 import { formatDomainKey } from "../tools/mse";
-import { API_TOOL, arrange, buildDefs, clinicKey, countsRight, grade, HISTORY_TOOL, PROGRESS_TOOL, recordsFor, type Def } from "../tools/engine";
+import { API_TOOL, arrange, buildDefs, countsRight, grade, HISTORY_TOOL, PROGRESS_TOOL, recordsFor, type Def } from "../tools/engine";
 import { useOsceLater } from "../tools/osce-later";
 import { isDealt, ROUND_SLOT, savedRound } from "../tools/wwyd-round";
 import { WwydRound } from "./wwyd";
@@ -29,14 +29,9 @@ import type { ToolId, ToolReveal, ToolStep } from "../types";
 
 const HOW: Record<ToolId, string[]> = {
   wwyd: ["A patient says something hard. Choose what you would say or do.", "Each choice has a consequence. There is a best one, an acceptable one and one that harms."],
-  "say-it": ["Read what the family or patient says in everyday words.", "Pick the word you would write in the case sheet."],
   judgment: ["You have a working diagnosis. A new fact arrives.", "Say how it changes the odds, from much less likely to much more likely. You are scored against a panel of clinicians."],
-  ethics: ["A situation with a legal or ethical catch.", "Choose what to do, then read the law behind it."],
-  landmark: ["Read a famous case: what was believed then, and what holds up now.", "Then answer a few questions about it."],
   osce: ["One task, out loud, against the clock. Start the clock and say it as if the patient is there.", "When the time is up, tick what you covered. The items worth two count most.", "Then give your overall call. It is saved for your own history."],
-  "two-minute": ["A patient, a few lines, two minutes.", "Pick the most likely diagnosis before the clock runs out."],
   formulation: ["Sort each factor into the 5Ps: presenting, predisposing, precipitating, perpetuating, protective.", "Some factors belong nowhere: leave them out.", "Then write the story in your own words and compare it with the model."],
-  "out-of-depth": ["A case that may be beyond your scope.", "Decide what to do first, and who else needs to know."],
   "weak-spots": ["Questions picked from what you miss most.", "One at a time; the why comes after each."],
   "mse-trainer": ["Level 1: describe what you see and hear, with no labels.", "Level 2: pick the words for each domain.", "Level 4: the full MSE of one case in ten minutes, scored per domain.", "The small things: moments novices miss. Say what it means, then reveal the read."],
 };
@@ -116,12 +111,6 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
   const [scores, setScores] = React.useState<number[]>([]);
   const [picked, setPicked] = React.useState<unknown>(null);
   const [done, setDone] = React.useState(false);
-  // A split Two-minute clinic case: the expert side is asked for after the answer, and its lesson is the take-away.
-  const [asking, setAsking] = React.useState(false);
-  const [takeaway, setTakeaway] = React.useState<string | null>(null);
-  // Its topic often names the diagnosis: the case shows as "Case 12" until the answer, then by its topic.
-  const [named, setNamed] = React.useState<string | null>(null);
-  const caseTitle = named ?? def.title;
   const answers = React.useRef<{ step: number; answer: unknown; ms: number }[]>([]);
   const shownAt = React.useRef(0);
   React.useEffect(() => {
@@ -157,26 +146,10 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
     noteAnswers(HISTORY_TOOL[tool], [{ item: key?.item ?? def.id, correct: right }]);
   };
   const answer = (a: unknown) => {
-    if (reveal || !key || asking) return;
+    if (reveal || !key) return;
     if (step.kind === "read") {
       answers.current.push({ step: at, answer: a, ms: since(shownAt.current) });
       next();
-      return;
-    }
-    if (key.later === "clinic") {
-      setAsking(true);
-      void clinicExpertPart(def.id)
-        .catch(() => null)
-        .then((part) => {
-          const filled = clinicKey(key, part);
-          setTakeaway(filled.takeaway);
-          setNamed(filled.title);
-          const r = grade(filled.key, a);
-          setAsking(false);
-          setPicked(a);
-          setReveal(r);
-          count(a, r);
-        });
       return;
     }
     const r = grade(key, a);
@@ -226,7 +199,7 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
         first.current = j;
         count(j, r);
       }
-      const k = keyFromReveal(isPick ? step.options : [], r, j, tool === "ethics" ? "The law" : "More");
+      const k = keyFromReveal(isPick ? step.options : [], r, j, "More");
       // Every choice's own result shows after the answer, and the case's take-away on its last step.
       if (key.notes) for (const [i, note] of key.notes.entries()) if (note && k.options[String(i)] && !k.options[String(i)]!.feedback) k.options[String(i)]!.feedback = note;
       // A deep case names four grades: a weak pick reads as weak, not as harmful (the score is unchanged).
@@ -237,10 +210,10 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
   });
   if (done || !key) {
     return (
-      <GameFrame testID="tool-end" title={caseTitle} thumb={browse ? <EndThumb again={browse} againLabel="Choose another case" extra={{ label: "Do this one again", onPress: again }} /> : <EndThumb again={again} againLabel="Do it again" />}>
+      <GameFrame testID="tool-end" title={def.title} thumb={browse ? <EndThumb again={browse} againLabel="Choose another case" extra={{ label: "Do this one again", onPress: again }} /> : <EndThumb again={again} againLabel="Do it again" />}>
         <EndPanel quiet kicker="Case done" score={graded ? `${pct}%` : "Done"} right={graded ? pct : 1} total={graded ? 100 : 1}>
           <Story kicker="Take away">
-            <Rich text={takeaway ?? def.takeaway} v="reading" />
+            <Rich text={def.takeaway} v="reading" />
           </Story>
         </EndPanel>
       </GameFrame>
@@ -271,7 +244,7 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
   return (
     <GameFrame
       testID={`tool-run-${tool}`}
-      title={caseTitle}
+      title={def.title}
       howTo={howTo}
       hud={hud}
       confirmLeave={at > 0 || marks.length > 0}
@@ -286,7 +259,7 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
           player.body
         ) : (
           <>
-            <StepView step={step} reveal={reveal} picked={picked} disabled={asking} onAnswer={answer} />
+            <StepView step={step} reveal={reveal} picked={picked} onAnswer={answer} />
             {reveal ? <RevealBand step={step} reveal={reveal} seed={at} /> : null}
           </>
         )}

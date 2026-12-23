@@ -119,8 +119,8 @@ describe("waits and intros", () => {
 
   it("a game intro shows its title and Play works at once", async () => {
     const onPlay = jest.fn();
-    await render(<StartScreen title="Rx Detective" line="Find the drug." howTo={["Read the case."]} onPlay={onPlay} />);
-    expect(screen.getByText("Rx Detective")).toBeTruthy();
+    await render(<StartScreen title="Against the clock" line="Fast facts." howTo={["Read the case."]} onPlay={onPlay} />);
+    expect(screen.getByText("Against the clock")).toBeTruthy();
     fireEvent.press(screen.getByTestId("start-play"));
     expect(onPlay).toHaveBeenCalled();
   });

@@ -1,8 +1,7 @@
 /**
  * The practice tools whose whole case comes to the browser on the website
- * (What would you do, Say it clinically, Judgment calls, Ethics, Landmark,
- * OSCE, Two-minute clinic, Formulation, Out of depth, Weak spots, the MSE
- * trainer). GET /practise/tools/:tool sends the same data the website page
+ * (Judgment calls, OSCE, Formulation, Weak spots, the MSE trainer, and
+ * Patient decisions from an older server). GET /practise/tools/:tool sends the same data the website page
  * gives its game; this file turns that data into a case in steps and checks
  * each answer on the phone, exactly as the website checks it in the browser.
  * Points never come from here: answers go to the answer history, and the
@@ -18,14 +17,9 @@ import { diffNarratives, formatDomainKey, MSE_DOMAIN_ORDER, OSCE_COMPETENCY_KEYS
 /** App tool id to the server's tool id (GET /practise/tools/:tool). */
 export const API_TOOL: Record<ToolId, PractiseToolId> = {
   wwyd: "wwyd",
-  "say-it": "terms",
   judgment: "judgment",
-  ethics: "ethics",
-  landmark: "landmark",
   osce: "osce",
-  "two-minute": "two-minute",
   formulation: "formulation",
-  "out-of-depth": "out-of-depth",
   "weak-spots": "weak-spots",
   "mse-trainer": "mse",
 };
@@ -33,20 +27,15 @@ export const API_TOOL: Record<ToolId, PractiseToolId> = {
 /** The answer-history tool name the website uses for each (src/lib/history). */
 export const HISTORY_TOOL: Record<ToolId, string> = {
   wwyd: "wwyd",
-  "say-it": "say-it",
   judgment: "judgment",
-  ethics: "ethics",
-  landmark: "landmark",
   osce: "osce",
-  "two-minute": "two-minute",
   formulation: "formulation",
-  "out-of-depth": "out-of-depth",
   "weak-spots": "weak-spots",
   "mse-trainer": "mse",
 };
 
 /** Tools that keep a half-finished case on the website (src/lib/cases/progress.ts). */
-export const PROGRESS_TOOL: Partial<Record<ToolId, ProgressTool>> = { wwyd: "wwyd", "two-minute": "two-minute", landmark: "landmark", osce: "osce", formulation: "formulation" };
+export const PROGRESS_TOOL: Partial<Record<ToolId, ProgressTool>> = { wwyd: "wwyd", osce: "osce", formulation: "formulation" };
 
 export type Key = {
   pub: ToolStep;
@@ -72,8 +61,6 @@ export type Key = {
   grades?: (Grade | null)[];
   /** What to take away, shown with the last step's answer. */
   learn?: { concept: string; point: string; errors: string[]; debrief?: string };
-  /** Two-minute clinic with a split payload: the expert side comes from the server after the answer (clinicKey). */
-  later?: "clinic";
 };
 export type Def = {
   id: string;
@@ -163,13 +150,7 @@ export function factBlocks(facts: unknown): ContextBlock[] {
     return [{ kind, text: f.text } as ContextBlock];
   });
 }
-type SayIt = { id: string; phrase: string; language: string; meaning: string; term: string; note?: string; wrong: string[]; why: string; topic: string; difficulty: number };
-type NoteTerm = { noteId: string; term: string; lay: string; topic: string };
 type Sct = { id: string; vignette: string; hypothesis: string; new_information: string; topic?: string };
-type Dilemma = { id: string; tag: string; setting: string; vignette: string; options: { label: string; consequence: string; correct: boolean }[]; law: string };
-type QuizItem = { id: string; prompt: string; options: string[]; correct: number; rationale: string };
-type Ood = { id: string; vignette: string; options: { option: string; label: string }[]; correct: string; reasoning: string };
-type Landmark = { id: string; title: string; domain: string; story: string; believedThen: string; understandNow: string; quiz: { question: string; options: string[]; correct: number; rationale: string }[] };
 export type OsceStation = Osce;
 /** The after-station part the server sends on play osce.debrief (src/lib/practice/osce-split.ts). */
 export type OscePart = { id: string; role_brief?: string; cues?: { ask: string; says: string }[]; walk?: { step: string; say: string }[] };
@@ -184,7 +165,6 @@ export function osceDebrief(s: Osce): { title: string; body: string }[] {
   if (strong.length) out.push({ title: "A strong station, step by step", body: strong.join("\n\n") });
   return out;
 }
-type Clinic = { id: string; topic: string; line: string; diagnosis: string; expertDifferential: string[]; expertNext: string; lesson: string; objective: string };
 type Form = { id: string; title: string; prompt: string; hint?: string; modelNarrative: string; factors: { id: string; text: string; bucket: string }[] };
 type Drill = { id: string; skill: string; scenario: string; weakLine: string; strongLine: string; why: string };
 type Spot = { key: string; label: string };
@@ -220,29 +200,6 @@ function wwyd(d: Record<string, unknown>): Def[] {
   }));
 }
 
-/** Say it clinically: phrase cards, lowest level first, eight to a round (the website's TermsGame). */
-function sayIt(d: Record<string, unknown>, seed: string): Def[] {
-  const say = arr<SayIt>(d.sayIt).map((x) => ({ id: x.id, phrase: x.phrase, language: x.language as string | undefined, term: x.term, wrong: x.wrong, why: x.why, note: x.note, level: x.difficulty, topic: x.topic, meaning: x.meaning as string | undefined }));
-  const notes = arr<NoteTerm>(d.terms).map((t) => ({ id: `note-${t.noteId}-${t.term}`, phrase: t.lay, language: undefined, term: t.term, wrong: [] as string[], why: `${t.topic}: “${t.lay}” is written as ${t.term}.`, note: undefined, level: 2, topic: t.topic, meaning: undefined }));
-  const cards = [...say, ...notes];
-  const names = [...new Set(cards.map((c) => c.term))];
-  const card = (c: (typeof cards)[number], n: number): Key => {
-    const wrong = c.wrong.length >= 3 ? c.wrong.slice(0, 3) : shuffled(names.filter((x) => x !== c.term), `${seed}:${c.id}`).slice(0, 3);
-    const options = shuffled([c.term, ...wrong], `${seed}:o:${c.id}`);
-    const why = [c.meaning, c.why, c.note].filter(Boolean).join("\n\n");
-    return pick(n, `They say: “${c.phrase}”. You write:`, options, options.indexOf(c.term), why, { item: c.id, more: null });
-  };
-  const topics = [...new Set(say.map((c) => c.topic))];
-  const mixed = shuffled(cards, `${seed}:mixed`).slice(0, 8).sort((a, b) => a.level - b.level);
-  const out: Def[] = [{ id: "mixed", title: "A mixed round", line: "Phrases from every topic", setting: null, intro: "Turn what the patient or family says into the words a case sheet uses.", steps: mixed.map(card), takeaway: "Write what you observe in the shared words, so the next clinician reads the same picture." }];
-  for (const t of topics) {
-    const mine = shuffled(cards.filter((c) => c.topic === t), `${seed}:${t}`).slice(0, 8).sort((a, b) => a.level - b.level);
-    if (mine.length < 2) continue;
-    out.push({ id: `topic-${t}`, title: t, line: null, setting: null, intro: "Turn what the patient or family says into the words a case sheet uses.", steps: mine.map(card), takeaway: "Write what you observe in the shared words, so the next clinician reads the same picture." });
-  }
-  return out;
-}
-
 function judgment(d: Record<string, unknown>): Def[] {
   const items = arr<Sct>(d.items);
   if (!items.length) return [];
@@ -268,54 +225,6 @@ function judgment(d: Record<string, unknown>): Def[] {
       takeaway: "A new fact moves a diagnosis up or down; it rarely settles it alone.",
     },
   ];
-}
-
-function ethics(d: Record<string, unknown>): Def[] {
-  const out: Def[] = arr<Dilemma>(d.dilemmas).map((x) => ({
-    id: x.id,
-    title: x.tag,
-    line: x.setting,
-    setting: x.setting,
-    intro: x.vignette,
-    steps: [
-      pick(
-        0,
-        "What do you do?",
-        x.options.map((o) => o.label),
-        x.options.findIndex((o) => o.correct),
-        x.options.find((o) => o.correct)?.consequence ?? "",
-        { notes: x.options.map((o) => o.consequence), more: x.law, item: x.id },
-      ),
-    ],
-    takeaway: x.law,
-  }));
-  const quiz = arr<QuizItem>(d.quiz);
-  if (quiz.length) out.push({ id: "ethics-quiz", title: "Quick check", line: "Law and referral", setting: null, intro: "A few quick questions on what the law asks of you.", steps: quiz.map((q, n) => pick(n, q.prompt, q.options, q.correct, q.rationale, { item: q.id })), takeaway: "When the law sets a duty, it comes before what anyone in the room wants." });
-  return out;
-}
-
-function outOfDepth(d: Record<string, unknown>): Def[] {
-  return arr<Ood>(d.scenarios).map((s, i) => ({
-    id: s.id,
-    title: `Case ${i + 1}`,
-    line: s.vignette.length > 70 ? `${s.vignette.slice(0, 68).trimEnd()}...` : s.vignette,
-    setting: null,
-    intro: s.vignette,
-    steps: [pick(0, "What is the right call?", s.options.map((o) => o.label), s.options.findIndex((o) => o.option === s.correct), s.reasoning, { item: s.id })],
-    takeaway: "Know the signs that need someone else today, and the ones you can safely keep.",
-  }));
-}
-
-function landmark(d: Record<string, unknown>): Def[] {
-  return arr<Landmark>(d.cases).map((c) => ({
-    id: c.id,
-    title: c.title,
-    line: c.domain,
-    setting: c.domain,
-    intro: c.story,
-    steps: [{ pub: { n: 0, kind: "read" as const, title: "What was believed, and what held up", body: `Then: ${c.believedThen}\n\nNow: ${c.understandNow}` }, right: [], why: "" }, ...c.quiz.map((q, i) => pick(i + 1, q.question, q.options, q.correct, q.rationale, { item: c.id }))],
-    takeaway: c.understandNow,
-  }));
 }
 
 /** The read steps after an OSCE station, numbered from `from`. */
@@ -353,52 +262,6 @@ function osce(d: Record<string, unknown>): Def[] {
     takeaway: "Ask the hard questions plainly, then make a plan you can act on today.",
     ...(later ? { debriefLater: s } : {}),
   }));
-}
-
-/** One Two-minute clinic case's expert side, sent by play clinic.expert after the answer (src/lib/practice/clinic-split.ts). */
-export type ClinicPart = { id: string; topic?: string; objective?: string; expertDifferential: string[]; expertNext: string; lesson: string };
-
-function clinicExpertFields(c: Pick<Clinic, "expertDifferential" | "expertNext" | "lesson">): Pick<Key, "why" | "more"> {
-  return { why: `The expert's list: ${c.expertDifferential.join("; ")}.`, more: `Ask next: ${c.expertNext}\n\n${c.lesson}` };
-}
-
-/**
- * Newer servers (?split=1) send each case as its one-liner only (the topic
- * and objective often name the diagnosis): the case is "Case 12" until the
- * answer, the step is marked `later` and clinicKey fills it, with the topic,
- * once the expert side comes. Older servers send whole cases, used as they are.
- */
-function twoMinute(d: Record<string, unknown>): Def[] {
-  return arr<Clinic>(d.clinics).map((c, i) => {
-    const whole = Array.isArray(c.expertDifferential);
-    return {
-      id: c.id,
-      title: whole ? c.topic : `Case ${i + 1}`,
-      line: whole ? c.objective : null,
-      setting: "Two minutes",
-      intro: c.line,
-      steps: [
-        {
-          pub: { n: 0, kind: "write" as const, ask: "Your top diagnoses, and the one question you would ask next.", fields: ["Your top diagnoses", "The question you would ask next"], seconds: 120 },
-          right: [],
-          ...(whole ? clinicExpertFields(c) : { why: "", later: "clinic" as const }),
-          selfCheck: true,
-          item: c.id,
-          raw: whole ? { diagnosis: c.diagnosis, expert: c.expertDifferential } : {},
-        },
-      ],
-      takeaway: whole ? c.lesson : "",
-    };
-  });
-}
-
-/** A split Two-minute clinic step filled with the expert side (or, when it did not load, a plain line so the case can still finish). Pure. */
-export function clinicKey(k: Key, part: ClinicPart | null): { key: Key; takeaway: string | null; title: string | null } {
-  if (k.later !== "clinic") return { key: k, takeaway: null, title: null };
-  const rest: Key = { ...k };
-  delete rest.later;
-  if (!part) return { key: { ...rest, why: "The expert answer did not load. Open this case again to see it.", more: null }, takeaway: null, title: null };
-  return { key: { ...rest, ...clinicExpertFields(part), raw: { expert: part.expertDifferential } }, takeaway: part.lesson, title: typeof part.topic === "string" && part.topic ? part.topic : null };
 }
 
 function formulation(d: Record<string, unknown>): Def[] {
@@ -510,20 +373,10 @@ export function buildDefs(tool: ToolId, data: Record<string, unknown>, seed = "s
   switch (tool) {
     case "wwyd":
       return wwyd(data);
-    case "say-it":
-      return sayIt(data, seed);
     case "judgment":
       return judgment(data);
-    case "ethics":
-      return ethics(data);
-    case "out-of-depth":
-      return outOfDepth(data);
-    case "landmark":
-      return landmark(data);
     case "osce":
       return osce(data);
-    case "two-minute":
-      return twoMinute(data);
     case "formulation":
       return formulation(data);
     case "weak-spots":
@@ -614,8 +467,8 @@ export function countsRight(r: ToolReveal): boolean | null {
 
 /**
  * The records a finished case sends (POST /practise/records/:kind), in the
- * website routes' own JSON: Judgment calls (scored again on the server), the
- * Two-minute clinic streak, and the self-checks the website stores for the
+ * website routes' own JSON: Judgment calls (scored again on the server) and
+ * the self-checks the website stores for the
  * student's history (OSCE, MSE, formulation; they never pay XP). `now` is
  * when the case finished; each answer's `ms` dates its start.
  */
@@ -630,7 +483,6 @@ export function recordsFor(tool: ToolId, def: Def, answers: { step: number; answ
       out.push({ kind: "judgment", body: { ...k.raw, response: Number(a.answer) - 2, seconds_spent: Math.max(0, Math.round(a.ms / 1000)) } });
     }
   }
-  if (tool === "two-minute" && served.includes("clinic")) out.push({ kind: "clinic", body: {} });
   if (tool === "osce") {
     const ticks = answers.find((a) => def.steps[a.step]?.pub.kind === "checklist");
     const rate = answers.find((a) => def.steps[a.step]?.pub.kind === "rate");

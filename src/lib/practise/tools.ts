@@ -30,7 +30,7 @@ export const OLD_GAMES: { href: string; title: string; text: string }[] = [
   { href: "/games/mse", title: "Mental state exam", text: "Name what you see in an interview." },
   { href: "/games/ward", title: "One patient, a whole week", text: "Your choices change the ending." },
   { href: "/games/rx", title: "Medicine puzzles", text: "How they work, side effects, risky mixes." },
-  { href: "/games/duel", title: "Play a classmate", text: "The same patients, at the same time." },
+  { href: "/games/duel", title: "Duel", text: "Look-alike patients, you against another player." },
   { href: "/games/escape", title: "Solve a case together", text: "With your team, or alone." },
 ];
 
