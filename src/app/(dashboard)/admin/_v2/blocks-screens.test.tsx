@@ -47,10 +47,10 @@ describe("Blocks screens", () => {
     const tile = screen.getByRole("link");
     expect(tile).toHaveTextContent("Now: Class 9");
     expect(tile).toHaveTextContent("15 not in yet");
-    expect(tile).toHaveTextContent("Tap to show the code");
+    expect(tile).toHaveTextContent("Show the code");
     rerender(<NowTile s={session({ kind: "opd_morning", title: "OPD" })} href="/admin/clinic/session/s1" now={540} />);
     expect(screen.getByRole("link")).toHaveTextContent("Next: OPD");
-    expect(screen.getByRole("link")).toHaveTextContent("Tap to mark who came");
+    expect(screen.getByRole("link")).toHaveTextContent("Mark who came");
     rerender(<NowTile s={null} href={null} now={540} />);
     expect(screen.queryByRole("link")).toBeNull();
     expect(screen.getByText("No session today")).toBeInTheDocument();

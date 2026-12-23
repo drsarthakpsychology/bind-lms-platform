@@ -151,7 +151,7 @@ function WaitingTiles({ rows, lead }: { rows: TodayWaiting[]; /** No session tod
     <TileGrid label="Waiting for you" className="ds-tiles-low lg:grid-cols-2!">
       {rows.map((r, i) => {
         const Icon = ICON[r.icon] ?? ClipboardCheck;
-        return <Tile key={r.key} tone={lead && i === 0 ? "blue" : "plain"} size={i === 0 && rows.length % 2 ? 2 : 1} href={r.href} icon={<Icon />} label={r.label} big={r.count === null ? undefined : r.count} meta={r.count === null ? "Could not count. Tap to open" : undefined} />;
+        return <Tile key={r.key} tone={lead && i === 0 ? "blue" : "plain"} size={i === 0 && rows.length % 2 ? 2 : 1} href={r.href} icon={<Icon />} label={r.label} big={r.count === null ? undefined : r.count} meta={r.count === null ? "Could not count. Open to see" : undefined} />;
       })}
     </TileGrid>
   );

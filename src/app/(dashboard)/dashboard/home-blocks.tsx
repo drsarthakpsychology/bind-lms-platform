@@ -101,7 +101,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
     c?.scan && !scanNow ? <Tile key="scan" href="/attendance/scan" icon={<ScanLine />} label="Scan" title={c.scan.title} meta="Opens 30 minutes before" /> : null,
     c?.team ? <Tile key="team" href={MY_TEAM_HREF} icon={<Users />} label="My team" title={c.team.title} meta={c.team.meta} /> : null,
     c ? <Tile key="cant" size={last} art={last === 2 ? "away" : undefined} href={CANT_COME_HREF} icon={<CalendarX2 />} title="I can't come" meta={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : undefined} /> : null,
-    clinic === "failed" ? <Tile key="failed" size={ended || lecturesOnly ? 1 : last} href="/clinic" icon={<CalendarDays />} label="Clinic" title="Did not load" meta="Tap to try again" /> : null,
+    clinic === "failed" ? <Tile key="failed" size={ended || lecturesOnly ? 1 : last} href="/clinic" icon={<CalendarDays />} label="Clinic" title="Did not load" meta="Try again" /> : null,
     ended || lecturesOnly ? <Tile key="certs" size={last} href="/achievements" icon={<Award />} label="Certificates" title="See what you earned" /> : null,
   ]);
   return (

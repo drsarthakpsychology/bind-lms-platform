@@ -14,7 +14,7 @@ export function StudentNumbers({ details, neverIn, filtered }: { details: number
   if (!details && !neverIn && !filtered) return null;
   const tiles = (
     <TileGrid label="To look at" className="ds-tiles-low ds-tiles-fill lg:grid-cols-2!">
-      {details || filtered ? <Tile tone={filtered ? "blue" : "wash"} href={filtered ? "/admin/students" : "/admin/students?filter=details"} icon={<Users />} label="Details to fix" big={details} meta={filtered ? "Tap to show everyone" : undefined} /> : null}
+      {details || filtered ? <Tile tone={filtered ? "blue" : "wash"} href={filtered ? "/admin/students" : "/admin/students?filter=details"} icon={<Users />} label="Details to fix" big={details} meta={filtered ? "Show everyone" : undefined} /> : null}
       {neverIn ? <Tile href="/admin/students/logins" icon={<KeyRound />} label="Never signed in" big={neverIn} /> : null}
     </TileGrid>
   );
