@@ -397,8 +397,8 @@ export const QUESTIONS: PrepQuestion[] = [
     options: [
       "Secondary revision",
       "Sublimation",
-      "The depressive position",
-      "Splitting within borderline personality organisation, as described by Kernberg",
+      "Reaching the depressive position",
+      "Splitting, a primitive defence",
     ],
     answer: 3,
     explanation:
@@ -601,9 +601,9 @@ export const QUESTIONS: PrepQuestion[] = [
       "Kiran grew up with a cold, critical father and an unpredictable mother. As an adult he feels anxious in groups and believes people may turn against him at any time. To cope, he works hard to please everyone, rarely says no, and feels he must always be liked. When he fails to win someone's approval, he blames himself harshly for not living up to the person he 'should' be: endlessly generous and never irritated.",
     options: [
       "Henry Murray: alpha press",
-      "Carl Jung: the collective unconscious and the shadow",
+      "Carl Jung: the collective unconscious and its shadow archetype",
       "Alfred Adler: birth order",
-      "Karen Horney: basic anxiety, a compliant 'moving toward' trend, and the tyranny of the shoulds",
+      "Karen Horney: basic anxiety and the tyranny of the shoulds",
     ],
     answer: 3,
     explanation:
@@ -852,7 +852,7 @@ export const QUESTIONS: PrepQuestion[] = [
     options: [
       "Jung's analytical psychology: integration of the anima",
       "Freud's drive theory: fixation in the anal stage",
-      "Kohut's self psychology: unmet mirroring and idealising needs, worked through in selfobject transferences",
+      "Kohut's self psychology: unmet mirroring and idealising needs",
       "Bandura's social learning theory: modelling of aggression",
     ],
     answer: 2,

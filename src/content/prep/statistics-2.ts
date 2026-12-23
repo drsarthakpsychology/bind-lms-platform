@@ -40,7 +40,7 @@ const D: Draft[] = [
     options: [".40", ".50", ".60", ".06"],
     answer: 0,
     explanation:
-      "By the addition rule, P(A or B) = P(A) + P(B) − P(A and B) = .30 + .20 − .10 = .40. Subtracting the overlap avoids counting comorbid patients twice. .50 forgets to subtract it. .06 is P(A) × P(B), which would be the joint probability only if the disorders were independent. .60 doubles the overlap.",
+      "By the addition rule, P(A or B) = P(A) + P(B) − P(A and B) = .30 + .20 − .10 = .40. Subtracting the overlap avoids counting comorbid patients twice. .50 forgets to subtract it. .06 is P(A) × P(B), which would be the joint probability only if the disorders were independent. .60 adds the overlap instead of subtracting it.",
     module: "exam-prep",
     ref: "standard probability",
   },
@@ -126,7 +126,7 @@ const D: Draft[] = [
     options: [".250", ".375", ".500", ".625"],
     answer: 1,
     explanation:
-      "Binomial: P(X = 2) = C(4, 2)(.5)²(.5)² = 6 × 1/16 = 6/16 = .375. .500 assumes 'half heads' is guaranteed half the time. .250 is (.5)², which ignores the 6 possible arrangements. .625 has no binomial basis here; P(X ≥ 2), for example, is 11/16 = .6875.",
+      "Binomial: P(X = 2) = C(4, 2)(.5)²(.5)² = 6 × 1/16 = 6/16 = .375. .500 assumes 'half heads' is guaranteed half the time. .250 is (.5)², which ignores the 6 possible arrangements. .625 is 1 − .375, the probability of any result other than exactly 2 heads.",
     module: "exam-prep",
     ref: "standard probability",
   },
@@ -256,7 +256,7 @@ const D: Draft[] = [
     options: [".30", ".36", ".40", ".60"],
     answer: 0,
     explanation:
-      "Step 1: P(first card red) = 3/5. Step 2: one red card is now gone, so 2 red cards remain out of 4: P(second red | first red) = 2/4. Step 3: multiply: (3/5) × (2/4) = 6/20 = .30. .36 = (3/5)², which would be right only with replacement. .60 is just the probability for the first card. .40 does not come from a correct calculation.",
+      "Step 1: P(first card red) = 3/5. Step 2: one red card is now gone, so 2 red cards remain out of 4: P(second red | first red) = 2/4. Step 3: multiply: (3/5) × (2/4) = 6/20 = .30. .36 = (3/5)², which would be right only with replacement. .60 is just the probability for the first card. .40 is 2/5, the probability that the first card is blue.",
     module: "exam-prep",
     ref: "standard probability",
   },
@@ -802,7 +802,7 @@ const D: Draft[] = [
     stem: "Which conclusion is most defensible?",
     options: [
       "The true effect is probably about 0.70, so the past research underestimated it",
-      "Because power was low, a significant result is likely to have a greatly exaggerated effect size, and its sign may even be wrong; replication with a larger sample is needed",
+      "The observed effect is probably exaggerated, and a larger replication is needed",
       "Low power only affects Type II errors, so the significant result is fully trustworthy",
       "The p-value proves the null hypothesis is false with 97% probability",
     ],

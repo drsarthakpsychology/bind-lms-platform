@@ -274,7 +274,7 @@ export const QUESTIONS_4: PrepQuestion[] = [
       "A 30-year-old man undergoing a compensation evaluation completes the MMPI-2. Validity T-scores: L 45, F 110, K 38, VRIN 52, TRIN 55 (T direction), F(p) 100. Nearly all clinical scales exceed T = 80.",
     options: [
       "A valid profile showing severe psychotic illness",
-      "Probable over-reporting: F and F(p) are extremely high while VRIN and TRIN are normal, so the responses are consistent but symptoms are exaggerated; the clinical scales should not be interpreted",
+      "Probable over-reporting, so the clinical scales should not be read",
       "Random responding, so the man probably could not read the items",
       "Defensive under-reporting",
     ],

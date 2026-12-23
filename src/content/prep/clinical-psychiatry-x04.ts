@@ -632,13 +632,13 @@ export const PART: PrepQuestion[] = [
     4,
     "Which statement about esketamine nasal spray for depression is correct?",
     [
-      "It is given as monotherapy, without any oral antidepressant alongside",
+      "It lowers blood pressure, so no blood pressure checks are needed after a dose",
       "It has no abuse potential and can be taken at home unsupervised",
       "Its main mechanism of action is inhibition of serotonin reuptake",
-      "It is given with an oral antidepressant, with 2 hours of monitoring after each dose",
+      "It is given in a supervised clinic, with at least 2 hours of monitoring after each dose",
     ],
     3,
-    "Esketamine is approved for treatment-resistant depression in combination with an oral antidepressant, given in a clinic with monitoring for dissociation, sedation and rises in blood pressure for at least 2 hours after each dose. It is not licensed as monotherapy. It is an NMDA receptor antagonist, not a reuptake inhibitor. It has abuse potential, which is one reason for supervised use.",
+    "Esketamine is given in a clinic, with monitoring for dissociation, sedation and rises in blood pressure for at least 2 hours after each dose. It can raise blood pressure for a short time, so checks are needed before and after a dose. In treatment-resistant depression it was first approved alongside an oral antidepressant; since January 2025 the US label also allows it on its own, while other countries may still require the combination. It is an NMDA receptor antagonist, not a reuptake inhibitor. It has abuse potential, which is one reason for supervised use.",
     { exams: MD, module: "antidepressants", ref: "Esketamine prescribing information" },
   ),
   mcq(

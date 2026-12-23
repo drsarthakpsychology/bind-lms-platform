@@ -305,7 +305,7 @@ const D: Draft[] = [
     options: [
       "The trial is acceptable, because placebo controls always give the most valid evidence",
       "The trial is acceptable as long as participants are paid",
-      "Placebo use needs strong justification when a proven intervention exists: it is acceptable only for compelling, sound methodological reasons and if placebo patients face no additional risk of serious or irreversible harm. The lack of safeguards makes this protocol hard to justify",
+      "Placebo needs compelling reasons and strong safeguards here, and this plan lacks both",
       "Placebos are banned in all psychiatric research",
     ],
     answer: 2,
@@ -561,7 +561,7 @@ const D: Draft[] = [
     stem: "Which set of concerns is most important here?",
     options: [
       "Only the lack of a control group",
-      "Dual-relationship pressure on consent, together with data security and confidentiality of identifiable clinical material",
+      "Pressure on clients to consent, plus weak data security",
       "Only the sample size",
       "Nothing; voluntary participation removes all ethical concerns",
     ],

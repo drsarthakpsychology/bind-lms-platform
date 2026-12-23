@@ -207,8 +207,8 @@ export const QUESTIONS_1: PrepQuestion[] = [
     passage:
       "Group 1 rats first receive a noise followed by shock until the noise produces strong fear. Then a compound of noise plus light is followed by shock. Group 2 receives only the compound noise-plus-light trials. When the light alone is tested, Group 2 shows strong fear, but Group 1 shows very little.",
     options: [
-      "Learning about a cue depends on whether it provides new information about the US; a cue that adds nothing is 'blocked'",
-      "The light is too dim to be noticed",
+      "A cue that adds no new information is 'blocked'",
+      "The light is too dim for the Group 1 rats to notice",
       "Group 1 forgot how to fear",
       "Light and noise cannot be combined",
     ],
@@ -720,7 +720,7 @@ export const QUESTIONS_1: PrepQuestion[] = [
       "Contiguity of tone and shock is sufficient for conditioning",
       "Group 2 could not hear the tone",
       "Shock was too weak in Group 2",
-      "Conditioning depends on CS-US contingency: the tone must change the probability of shock",
+      "The tone must change the probability of shock",
     ],
     answer: 3,
     explanation:
@@ -841,9 +841,9 @@ export const QUESTIONS_1: PrepQuestion[] = [
       "A woman's fear of dogs was successfully reduced through exposure sessions with calm dogs in a therapist's office. Three weeks later she panicked when a dog approached her in a park, and she said, 'It felt as if therapy had never happened.'",
     options: [
       "Spontaneous recovery; stop therapy",
-      "The original fear memory was erased and a new phobia formed",
+      "Erasure of the original fear memory; treat this as a new phobia",
       "Blocking; add a second feared stimulus",
-      "Renewal of fear in a new context, because extinction learning is context-bound; exposure should be carried out in several varied settings",
+      "Renewal in a new context; practise exposure in varied settings",
     ],
     answer: 3,
     explanation:

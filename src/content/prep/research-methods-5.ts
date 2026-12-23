@@ -439,7 +439,7 @@ const D: Draft[] = [
     stem: "From Braun and Clarke's perspective, what is the most accurate critique?",
     options: [
       "Nothing is wrong; a high kappa shows the analysis is rigorous reflexive TA",
-      "The procedures reflect a coding-reliability or codebook approach, not reflexive TA; the themes look like topic summaries; and 'emerged' hides the researcher's active role",
+      "The procedures fit a codebook approach, and 'emerged' hides the researcher's active role",
       "The only problem is that kappa should be at least .90",
       "She should have used grounded theory, because thematic analysis cannot use interviews",
     ],

@@ -277,7 +277,7 @@ export const QUESTIONS: PrepQuestion[] = [
   num("rmq2-045", "sampling", 3,
     "A survey invites 1,200 households; 900 respond, but 60 of the responses are unusable. What is the usable response rate?",
     ["75%", "93%", "80%", "70%"], 3,
-    "Usable responses = 900 − 60 = 840, and 840/1,200 = 70%. 75% counts all 900 responses. 80% has no basis here. 93% is 840/900, the proportion of returns that were usable, not the response rate.",
+    "Usable responses = 900 − 60 = 840, and 840/1,200 = 70%. 75% counts all 900 responses. 80% adds the 60 unusable replies to the 900 (960/1,200) instead of taking them away. 93% is 840/900, the proportion of returns that were usable, not the response rate.",
     { ...ALL, ref: R }),
   num("rmq2-046", "single-case", 3,
     "A single-case study aims to increase a child's hand-raising in class. The highest baseline data point is 5 per day. Intervention data points are 3, 6, 7, 4 and 8. What is the percentage of non-overlapping data (PND)?",

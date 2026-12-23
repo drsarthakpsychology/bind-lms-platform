@@ -320,7 +320,7 @@ export const QUESTIONS_X04: PrepQuestion[] = [
     "Which conclusion fits these data best?",
     [
       "Speaking is always faster than pointing",
-      "Visuospatial and verbal information are held in separate systems that each suffer from similar-type interference",
+      "Visual and verbal codes are held in separate systems",
       "The spatial task was simply harder than the verbal task",
       "Pointing interferes with all forms of memory equally",
     ], 1,
@@ -331,7 +331,7 @@ export const QUESTIONS_X04: PrepQuestion[] = [
     "Students took a test of logical reasoning and then estimated their percentile rank compared with classmates. Students in the bottom quarter scored, on average, at the 12th percentile but estimated themselves at about the 62nd. Students in the top quarter scored at about the 86th percentile and estimated themselves at about the 70th.",
     "Which interpretation is most consistent with these data?",
     [
-      "The lowest scorers overestimated greatly, and the highest scorers slightly underestimated",
+      "The lowest scorers overestimated themselves greatly",
       "Everyone overestimated their standing by the same amount",
       "Self-estimates were perfectly accurate for all students",
       "Top scorers overestimated more than bottom scorers",

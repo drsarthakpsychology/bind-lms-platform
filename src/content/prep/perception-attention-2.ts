@@ -265,7 +265,7 @@ export const QUESTIONS_2: PrepQuestion[] = [
       "Recognition depends only on the total amount of contour",
       "Colour is necessary for object recognition",
       "Corners do not matter for recognition",
-      "Junctions carry viewpoint-stable ('non-accidental') information needed to recover geons, so removing them prevents recognition",
+      "Junctions carry the information needed to recover geons",
     ],
     answer: 3,
     explanation:

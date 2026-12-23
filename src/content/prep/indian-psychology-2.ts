@@ -506,8 +506,8 @@ export const QUESTIONS_2: PrepQuestion[] = [
     [
       "Yoga can replace antipsychotic medication",
       "Exercise is harmful in schizophrenia",
-      "As an add-on to medication, yoga may improve negative symptoms and functioning more than exercise, with an active control and blinded ratings strengthening the inference",
-      "The results prove yoga cures schizophrenia",
+      "Added to medication, yoga may help more than exercise",
+      "The results prove that yoga cures schizophrenia on its own",
     ], 2,
     "The design tested yoga as an add-on, with both groups on medication, so it says nothing about replacing drugs. An active control (exercise) separates yoga-specific effects from general activity effects, and blind ratings reduce bias. 'Cure' and 'exercise is harmful' go far beyond the data. NIMHANS trials of this design in the 2000s underpin NIMHANS's integration of yoga.",
     { ...NET, module: "therapies", ref: "Duraiswamy et al., Acta Psychiatr Scand 2007 (design adapted)" }),
@@ -527,10 +527,10 @@ export const QUESTIONS_2: PrepQuestion[] = [
     "A researcher wants to study 'self-construal' in rural Bihar. She translates a Western self-construal scale into Hindi, back-translates it, pilots it with 30 villagers, removes two items that participants find meaningless, and collects local norms. She then compares mean scores with an American sample.",
     "Which statement is MOST accurate?",
     [
-      "This is indigenisation from without (cultural adaptation); before comparing means across cultures she should also test measurement invariance",
+      "This is indigenisation from without, by adaptation",
       "This is indigenisation from within",
       "No adaptation was needed",
-      "Back-translation alone guarantees equivalence",
+      "Back-translation alone guarantees that scores are equivalent",
     ], 0,
     "Translating and adapting an imported tool is indigenisation from without. Comparing means across groups needs evidence that the scale measures the same construct in the same way in both (configural, metric and scalar invariance). Back-translation ensures linguistic equivalence only. Indigenisation from within would start from local concepts.",
     { ...NET, ref: "Berry; Enriquez; van de Vijver" }),
@@ -539,7 +539,7 @@ export const QUESTIONS_2: PrepQuestion[] = [
     "Which interpretation is MOST appropriate?",
     [
       "Sattva causes life satisfaction",
-      "Sattva is moderately and positively associated with life satisfaction and tamas moderately and negatively; rajas shows no meaningful linear relation; the cross-sectional design cannot establish causation",
+      "Sattva is moderately linked with life satisfaction",
       "Rajas strongly predicts life satisfaction",
       "Tamas has no relation to life satisfaction",
     ], 1,

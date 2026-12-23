@@ -215,7 +215,7 @@ export const QUESTIONS: PrepQuestion[] = [
     options: [
       "The memory task improved accuracy",
       "Cognitive load makes people more situational in their attributions",
-      "Correcting a dispositional inference for situational information requires cognitive effort, so cognitive load increases the correspondence bias",
+      "Cognitive load strengthens the correspondence bias",
       "People never use situational information",
     ],
     answer: 2,
@@ -761,7 +761,7 @@ export const QUESTIONS: PrepQuestion[] = [
     passage:
       "After failing a mid-term, Aarav tells his counsellor, 'I'm just not a maths person; I never will be.' The counsellor helps him see that he spent little time practising problems and that the class average was also low because the paper was unusually hard. Aarav begins studying regularly and says, 'If I practise more, I can do better next time.'",
     options: [
-      "Shifting from a stable, uncontrollable cause (fixed ability) to an unstable, controllable cause (effort), which raises expectancy of future success",
+      "Shifting from fixed ability to effort, a cause he can control",
       "Shifting from an external to an internal locus only",
       "Shifting from a controllable to an uncontrollable cause",
       "Shifting from situational to dispositional attribution for others' behaviour",

@@ -512,7 +512,7 @@ export const QUESTIONS_1: PrepQuestion[] = [
       "Dr A is more sensitive because she has more hits",
       "Dr B is more sensitive because she has fewer false alarms",
       "Neither can be assessed without the miss rate",
-      "They have equal sensitivity (d' ≈ 1.8 for both), but Dr A uses a more liberal criterion and Dr B a more conservative one",
+      "Sensitivity is equal, but Dr A uses a more liberal criterion",
     ],
     answer: 3,
     explanation:
@@ -902,7 +902,7 @@ export const QUESTIONS_1: PrepQuestion[] = [
       "For lifted weights, a laboratory found these just noticeable differences: 10 g standard, JND 0.6 g; 50 g, JND 1.0 g; 100 g, JND 2.0 g; 200 g, JND 4.0 g.",
     options: [
       "Weber's law fails at every weight",
-      "Weber's law holds in the middle range (fraction 0.02 at 50, 100 and 200 g) but breaks down at the low end, where the fraction rises to 0.06",
+      "The law holds from 50 to 200 g but fails at 10 g",
       "The JND is constant across weights",
       "The data support Stevens's law rather than Weber's",
     ],

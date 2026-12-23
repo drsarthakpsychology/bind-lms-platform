@@ -157,9 +157,9 @@ const D: Draft[] = [
       "A student's questionnaire on attitudes to therapy includes the following item: 'Most educated people now accept that therapy is helpful. Do you agree that therapy is helpful?' (Yes / No).",
     stem: "What is the main problem with this item?",
     options: [
-      "It uses an open-ended format",
-      "It is double-barrelled",
-      "It is a leading question that signals the socially approved answer",
+      "It uses an open-ended question format",
+      "It is double-barrelled, asking two things",
+      "It leads people to the approved answer",
       "It contains a double negative",
     ],
     answer: 2,
@@ -674,8 +674,8 @@ const D: Draft[] = [
     options: [
       "Online questionnaires can never be used in research",
       "The PHQ-9 has no validated cut-off",
-      "900 is too small a sample for any prevalence estimate",
-      "Self-selected, symptom-targeted recruitment makes the sample unrepresentative, so the prevalence estimate is biased upwards, and a screening cut-off is not a diagnosis",
+      "900 people is far too small a sample for any estimate of prevalence",
+      "Self-selected, symptom-targeted recruitment biases the estimate upwards",
     ],
     answer: 3,
     explanation:

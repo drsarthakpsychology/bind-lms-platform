@@ -100,7 +100,7 @@ const D: Draft[] = [
     options: ["1.44", "2.50", "2.89", "3.33"],
     answer: 2,
     explanation:
-      "t = .50 × √25/√(1 − .25) = (.50 × 5)/.866 = 2.50/.866 = 2.89, which exceeds the critical t(25) of 2.06 at α = .05 two-tailed. 2.50 forgets to divide by √(1 − r²). 1.44 divides by √(n − 2) instead of multiplying. 3.33 divides by .75 instead of √.75.",
+      "t = .50 × √25/√(1 − .25) = (.50 × 5)/.866 = 2.50/.866 = 2.89, which exceeds the critical t(25) of 2.06 at α = .05 two-tailed. 2.50 forgets to divide by √(1 − r²). 1.44 uses r² (.25) in place of r on the top line. 3.33 divides by .75 instead of √.75.",
     module: "exam-prep",
     ref: "standard stats",
   },
@@ -235,8 +235,8 @@ const D: Draft[] = [
     stem: "What is the main flaw in this conclusion?",
     options: [
       "The correlation is negative",
-      "Restriction of range: selecting only high scorers reduces variance in test scores, which lowers r below its value in the full applicant pool",
-      "First-year marks are a nominal variable",
+      "Restriction of range lowers r among admitted students",
+      "First-year marks are a nominal variable, so r cannot be used",
       "The sample is too large",
     ],
     answer: 1,
@@ -275,7 +275,7 @@ const D: Draft[] = [
     stem: "What is the best conclusion?",
     options: [
       "The true correlation is .62, because all data must be kept",
-      "A single influential outlier is creating most of the correlation, so the relationship should be reported cautiously, with and without the case, after checking whether it is an error",
+      "One outlier creates most of the correlation, so check and report both",
       "The outlier proves that screen time causes loneliness",
       "Spearman's rho would necessarily also be .62",
     ],
@@ -341,7 +341,7 @@ const D: Draft[] = [
     options: ["1.2", "2.0", "12.0", "24.0"],
     answer: 2,
     explanation:
-      "Step 1: Pearson's r is the covariance divided by the product of the SDs, so the covariance is r × sx × sy. Step 2: sx × sy = 4 × 6 = 24. Step 3: cov = .50 × 24 = 12.0. 24.0 leaves out r. 2.0 is r × sx only. 1.2 divides instead of multiplying. Because covariance depends on the units of measurement, r, a standardised covariance, is reported for strength.",
+      "Step 1: Pearson's r is the covariance divided by the product of the SDs, so the covariance is r × sx × sy. Step 2: sx × sy = 4 × 6 = 24. Step 3: cov = .50 × 24 = 12.0. 24.0 leaves out r. 2.0 is r × sx only. 1.2 has the decimal point in the wrong place. Because covariance depends on the units of measurement, r, a standardised covariance, is reported for strength.",
     module: "exam-prep",
     ref: "standard stats",
   },
@@ -626,9 +626,9 @@ const D: Draft[] = [
       "Correlations (N = 120), with two-tailed significance in brackets:\nAnxiety-Rumination: r = .48 (p < .001)\nAnxiety-Sleep quality: r = −.21 (p = .021)\nRumination-Sleep quality: r = −.15 (p = .102)\nAnxiety-Age: r = .04 (p = .664)",
     stem: "Which interpretation is correct at α = .05?",
     options: [
-      "Anxiety correlates significantly with rumination (positively) and with sleep quality (negatively); the rumination-sleep and anxiety-age correlations are not significant",
+      "Only the two correlations of anxiety with rumination and sleep are significant",
       "All four correlations are significant, because N is large",
-      "Rumination-sleep is significant because r is negative",
+      "The correlation of rumination with sleep is significant because r is negative",
       "Anxiety explains 48% of the variance in rumination",
     ],
     answer: 0,
