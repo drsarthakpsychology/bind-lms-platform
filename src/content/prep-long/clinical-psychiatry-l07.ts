@@ -117,13 +117,14 @@ Children may insist they are another gender, prefer clothes and play of that gen
 ## Indian law and ethics
 - In NALSA v Union of India in 2014, the Supreme Court recognised transgender persons' right to self identify their gender, including as a third gender, and directed welfare measures.
 - The Transgender Persons (Protection of Rights) Act 2019 prohibits discrimination in education, employment, health care and housing, provides for certificates of identity through the district magistrate, and requires the government to provide health care including gender affirming treatment.
+- A 2026 amendment, in force from 25 May 2026, removed the right to a self-perceived identity, narrowed who the Act covers and added a medical board's recommendation before the District Magistrate gives a certificate. It is being challenged in the Supreme Court.
 - In Navtej Singh Johar v Union of India in 2018, consensual same sex relations were decriminalised; the Indian Psychiatric Society stated that homosexuality is not a mental illness.
 - The National Medical Commission has declared conversion therapy professional misconduct.
 - Hijra and kinnar communities are part of India's long history of gender diversity, but face stigma, poverty and violence.
 
 ## Conclusion
 Gender incongruence is now understood as a health condition rather than a mental disorder. The psychiatrist's role is to provide affirming assessment, treat co-occurring problems, support informed decisions and families, and respect rights under Indian law.`,
-    keyPoints: ["Clear terms separating identity and orientation", "DSM-5-TR six months and two of six", "ICD-11 move to sexual health chapter", "Presentation across ages", "Affirming assessment and treating comorbidity", "Conversion therapy harmful", "Puberty suppression debate", "NALSA 2014, Transgender Persons Act 2019, NMC on conversion therapy"],
+    keyPoints: ["Clear terms separating identity and orientation", "DSM-5-TR six months and two of six", "ICD-11 move to sexual health chapter", "Presentation across ages", "Affirming assessment and treating comorbidity", "Conversion therapy harmful", "Puberty suppression debate", "NALSA 2014, Transgender Persons Act 2019 and its 2026 amendment, NMC on conversion therapy"],
     visuals: [compare("Gender dysphoria in the two systems", ["DSM-5-TR", ["Called gender dysphoria", "In the mental disorders manual", "Requires distress or impairment", "Six months, two of six features"], "Focus on distress"], ["ICD-11", ["Called gender incongruence", "In the sexual health chapter", "Not a mental disorder", "Keeps access to care"], "Focus on health care need"])],
     module: "more-disorders",
     ref: "DSM-5-TR gender dysphoria; ICD-11 HA60; NALSA 2014; Transgender Persons Act 2019; Navtej Johar 2018; Cass Review 2024; NMC 2022 advisory on conversion therapy; WPATH SOC-8",
