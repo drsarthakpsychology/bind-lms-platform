@@ -401,6 +401,8 @@ export type AdminStudentRow = {
   account: string;
   presence: "now" | "today" | "week" | "quiet" | "never";
   lastSeen: string | null;
+  /** The first day, when it is still ahead (YYYY-MM-DD). */
+  joinsOn?: string | null;
   cohorts: { id: string; name: string }[];
   minutes7: number;
   activeDays30: number;

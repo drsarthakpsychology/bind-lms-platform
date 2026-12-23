@@ -115,7 +115,7 @@ export default async function NotificationsPage() {
         }
       />
       <div className="flex flex-col gap-6 pt-4">
-        {!hasNotes && !hasStudent && !hasAdmin ? (
+        {!hasNotes && !hasAdmin ? (
           <EmptyState
             icon={<Bell className="size-5" aria-hidden />}
             title="Nothing needs your attention"

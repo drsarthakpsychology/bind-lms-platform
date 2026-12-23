@@ -276,7 +276,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
                     <Link href={`/admin/students/${m.userId}`} className="block truncate text-sm font-bold hover:underline">{r?.name || m.name || m.email}</Link>
                     <span className="block truncate text-caption text-muted-foreground">{r?.roll ? <span className="font-mono font-semibold text-foreground">{r.roll} · </span> : null}{m.email}</span>
                     <span className="mt-1 flex flex-wrap gap-1">
-                      {joinsLine(m.addedAt) ? <Badge variant="info">{joinsLine(m.addedAt)}</Badge> : null}
+                      {joinsLine(m.addedAt) ? <Badge variant="pending">{joinsLine(m.addedAt)}</Badge> : null}
                       {r ? <Badge variant={ACCOUNT_TONE[r.account]}>{ACCOUNT_LABEL[r.account]}</Badge> : null}
                       <span className="rounded-full border-2 border-foreground/20 px-2 text-[0.7rem] font-semibold">{m.scope === "full" ? "Full platform" : "Lectures only"}</span>
                       {!m.detailsDone ? <span className="rounded-full border-2 border-foreground/20 px-2 text-[0.7rem] font-semibold text-muted-foreground">Details pending</span> : null}
