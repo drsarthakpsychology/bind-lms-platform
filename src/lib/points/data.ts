@@ -9,7 +9,7 @@ import { liveStreak, type LearnState } from "@/lib/learn/engine";
 import { istToday } from "@/lib/practice/streaks";
 import { difficultyOf } from "@/lib/leagues/points";
 import { istMidnightUtc, previousWeek, weekOf } from "@/lib/leagues/week";
-import { tally, daysOf, type Fact, type WeekPoints, type Weeks } from "./rules";
+import { allTime, tally, daysOf, type Fact, type WeekPoints, type Weeks } from "./rules";
 import { streakOf, type Streak } from "./streak";
 
 /**
@@ -212,22 +212,40 @@ export const loadPoints = cache(async (): Promise<PointsNow> => {
   }
 });
 
+/**
+ * Days in a row, from the shared count and the learn state (so today counts at once). Every screen,
+ * the student's and the admin's, asks here. A streak repaired in the old shop is kept. Pure.
+ */
+export function streakFrom(weeks: Weeks | null, user: string, state: Pick<LearnState, "history" | "streak"> | null | undefined, today: string): Streak {
+  const history = state?.history ?? {};
+  const done = new Set(Object.keys(history).filter((d) => history[d] > 0 && d <= today));
+  if (weeks) for (const d of daysOf(weeks, user)) if (d <= today) done.add(d);
+  const s = streakOf(done, today);
+  return state ? { ...s, days: Math.max(s.days, liveStreak(state.streak, today, history)) } : s;
+}
+
+export type StudentPoints = { week: number; all: number; streak: number };
+
+/** Points this week, all points and days in a row, for the admin's pages: the numbers the student sees. Never throws. */
+export async function pointsOfStudents(): Promise<(user: string, state?: Pick<LearnState, "history" | "streak"> | null) => StudentPoints> {
+  const p = await loadPoints().catch(() => null);
+  const today = p?.today ?? istToday();
+  return (user, state) => ({
+    week: p?.weeks.get(p.week)?.get(user)?.total ?? 0,
+    all: p ? allTime(p.weeks, user) : 0,
+    streak: streakFrom(p?.weeks ?? null, user, state, today).days,
+  });
+}
+
 /** The longest a page waits for class and OPD days before it shows the streak from the study days it already has. */
 const STREAK_WAIT_MS = 600;
 
 /**
- * A student's days in a row. `state` is the learn state the page already has
- * (so today counts at once); class, OPD and practice days come from the shared
- * count. A streak repaired in the shop is kept. Never throws and never holds a
- * page up.
+ * A student's days in a row, for their own pages. Class, OPD and practice days
+ * come from the shared count. Never throws and never holds a page up.
  */
 export async function myStreak(user: string, state?: Pick<LearnState, "history" | "streak"> | null): Promise<Streak> {
-  const today = istToday();
-  const history = state?.history ?? {};
-  const done = new Set(Object.keys(history).filter((d) => history[d] > 0 && d <= today));
   const wait = new Promise<null>((r) => setTimeout(() => r(null), STREAK_WAIT_MS));
   const all = await Promise.race([loadPoints().catch(() => null), wait]);
-  if (all) for (const d of daysOf(all.weeks, user)) if (d <= today) done.add(d);
-  const s = streakOf(done, today);
-  return state ? { ...s, days: Math.max(s.days, liveStreak(state.streak, today, history)) } : s;
+  return streakFrom(all?.weeks ?? null, user, state, istToday());
 }

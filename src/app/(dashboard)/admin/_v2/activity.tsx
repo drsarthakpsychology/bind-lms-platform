@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowDown, Bell, ChevronRight, PlayCircle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { AdminPage, Block, Empty, Figures, Meter, Notice, Status, ViewTabs, btn, link, table } from "./kit";
+import { AdminPage, Block, Empty, Figures, Meter, Status, ViewTabs, btn, link, table } from "./kit";
 
 /**
  * Activity (v2): what students are doing. Four views with their own address
@@ -191,7 +191,6 @@ const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export function EveryoneV2({
   figures,
-  quiet,
   heat,
   pages,
   sorts,
@@ -199,7 +198,6 @@ export function EveryoneV2({
   people,
 }: {
   figures: { value: React.ReactNode; label: string }[];
-  quiet: { count: number; names: string };
   heat: number[][];
   pages: { label: string; time: string; pct: number }[];
   sorts: { id: string; label: string }[];
@@ -210,15 +208,6 @@ export function EveryoneV2({
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-6)]">
       <Figures items={figures} />
-      {quiet.count ? (
-        <Notice>
-          <span>
-            <b>{quiet.count} quiet for a week or more:</b> {quiet.names}.{" "}
-            <Link href="/admin/pulse" className="font-bold underline underline-offset-4">Message them</Link>
-          </span>
-        </Notice>
-      ) : null}
-
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[var(--ds-6)] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-[var(--ds-7)]">
         <Block title="When students study" action={<span className="text-muted-foreground">Darker = more minutes. India time.</span>}>
           <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Study time by day and hour">
@@ -338,7 +327,7 @@ export function EveryoneV2({
           <Empty>No students yet.</Empty>
         )}
         <p className="max-w-[75ch] type-small text-muted-foreground">
-          Rank is by overall engagement: study time, plus 20 per finished lecture, Learn XP ÷ 10, 10 per practice session and 5 per active day. Top 3 in lime, bottom 3 in red. Visits over 30 minutes count as 30.
+          Rank is by overall engagement: study time, plus 20 per finished lecture, points ÷ 10, 10 per practice session and 5 per active day. Top 3 in lime, bottom 3 in red. Visits over 30 minutes count as 30.
         </p>
       </Block>
     </div>

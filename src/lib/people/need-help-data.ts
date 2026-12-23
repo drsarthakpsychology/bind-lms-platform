@@ -1,14 +1,12 @@
 import "server-only";
 import { waitingOf } from "@/lib/cohorts/joining";
-import { loadActivity } from "@/lib/analytics/activity";
 import type { AdminNeedHelp, AdminNeedHelpStudent, NeedHelpReason } from "@/lib/app-api/contract-practise-admin";
 import { loadBundle, mySessions, myVisits, opdTaking, summaryOf, todayOf, type Db } from "@/lib/clinic/data";
-import { offlineDone, softAll } from "@/lib/clinic/papers/records";
+import { softAll } from "@/lib/clinic/papers/records";
 import { endedCohortIds } from "@/lib/cohorts/ended";
 import { taskDb, readTaskSettings } from "@/lib/course/assignment";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
 import { loadHiddenIds } from "@/lib/people/hidden-ids";
-import { latest } from "@/lib/people/presence";
 import { loadRoster, type RosterRow } from "@/lib/people/roster-data";
 import { createAdminClient } from "@/lib/supabase/server";
 import { assignmentsTag, attendanceNeeded, attendanceTag, casesBehind, casesTag, quietTag, sortNeedHelp } from "./need-help";
@@ -21,13 +19,11 @@ import { assignmentsTag, attendanceNeeded, attendanceTag, casesBehind, casesTag,
  */
 export async function loadNeedHelp(now: number = Date.now()): Promise<AdminNeedHelp> {
   const admin = createAdminClient();
-  const [roster, hidden, activity, ended, membersRes, viewRes] = await Promise.all([
+  const [roster, hidden, ended, membersRes] = await Promise.all([
     loadRoster(),
     loadHiddenIds(),
-    loadActivity(),
     endedCohortIds(admin),
     allRows<Member>(() => admin.from("cohort_members").select("cohort_id, user_id, added_at").order("cohort_id").order("user_id")),
-    allRows<{ user_id: string; last_active_at: string | null }>(() => admin.from("student_last_activity").select("user_id, last_active_at").order("user_id")),
   ]);
   const running = new Map(roster.cohorts.filter((c) => !ended.has(c.id)).map((c) => [c.id, c.name]));
   // Someone added ahead has not started, so nothing is asked of them yet.
@@ -52,13 +48,11 @@ export async function loadNeedHelp(now: number = Date.now()): Promise<AdminNeedH
     }),
   ]);
 
-  const seen = new Map(activity.rows.map((r) => [r.id, r.lastSeen]));
-  const viewSeen = new Map((viewRes.data ?? []).map((r) => [r.user_id, r.last_active_at]));
   const out: AdminNeedHelpStudent[] = [];
   for (const s of students) {
     const tags: [NeedHelpReason, string | null][] = [
       ["attendance", clinic.get(s.id)?.attendance ?? null],
-      ["quiet", quietTag(latest(s.lastSeen, seen.get(s.id), viewSeen.get(s.id)), s.createdAt, now)],
+      ["quiet", quietTag(s.lastSeen, s.createdAt, now)],
       ["cases", clinic.get(s.id)?.cases ?? null],
       ["assignments", assignmentsTag(unsent.get(s.id) ?? 0)],
     ];
@@ -99,10 +93,9 @@ async function clinicReasons(students: readonly RosterRow[], members: readonly M
         const percent = summaryOf(mySessions(b, id, past, now)).percent;
         let cases: string | null = null;
         if (!taking || taking.has(id)) {
-          const quota = b.quotas.find((q) => q.user_id === id);
-          const extra = b.extras.filter((e) => e.user_id === id).reduce((n, e) => n + e.count, 0);
-          const done = b.logs.filter((l) => l.user_id === id && !l.absent).reduce((n, l) => n + l.cases, 0) + offlineDone(b.offline ?? [], id);
-          cases = casesTag(casesBehind({ visits: myVisits(b, id, today), today, perVisit: b.settings.cases_per_visit, total: quota ? Math.max(0, (quota.base ?? 0) + extra) : null, done, waiting }));
+          const visits = myVisits(b, id, today);
+          const { total, done } = quotaFor(b, id, visits);
+          cases = casesTag(casesBehind({ visits, today, perVisit: b.settings.cases_per_visit, total: total || (b.quotas.some((q) => q.user_id === id) ? 0 : null), done, waiting }));
         }
         out.set(id, { attendance: attendanceTag(percent, needed), cases });
       }

@@ -95,7 +95,7 @@ function Overview({ r, d, tasks }: { r: AdminStudentRow; d: StudentDetail | null
             { value: minutes(r.minutes7), label: "this week" },
             { value: minutes(d?.totals.min30 ?? 0), label: "in 30 days" },
             { value: String(r.activeDays30), label: "days active in 30" },
-            { value: r.xp.toLocaleString("en-IN"), label: "XP in Notes and Games" },
+            { value: r.xp.toLocaleString("en-IN"), label: "points in all" },
           ]}
         />
       </Block>
@@ -179,7 +179,7 @@ function ActivityTab({ r, d }: { r: AdminStudentRow; d: StudentDetail | null }) 
           { value: minutes(d.totals.min30), label: "in 30 days" },
           { value: String(d.totals.activeDays), label: "days active" },
           { value: `${r.lecturesDone}/${r.lecturesAvailable}`, label: "lectures finished" },
-          { value: d.learn ? `${d.learn.streak}` : "0", label: "day streak" },
+          { value: String(d.points?.streak ?? d.learn?.streak ?? 0), label: "days in a row" },
         ]}
       />
       <Block title="Minutes per day">
@@ -206,7 +206,7 @@ function ActivityTab({ r, d }: { r: AdminStudentRow; d: StudentDetail | null }) 
       {d.learn ? (
         <Block title="Notes and Games">
           <T v="small">
-            Level {d.learn.level?.title ?? "Starter"} · {d.learn.xp.toLocaleString("en-IN")} XP{d.learn.accuracy !== null ? ` · ${d.learn.accuracy}% right` : ""} · {d.learn.badges} badges
+            {d.points ? `${d.points.week} points this week, ${d.points.all.toLocaleString("en-IN")} in all` : `${d.learn.xp.toLocaleString("en-IN")} points`}{d.learn.accuracy !== null ? ` · ${d.learn.accuracy}% right` : ""} · {d.learn.badges} badges
           </T>
           {d.learn.confusions.length ? (
             <T v="small" tone="muted">

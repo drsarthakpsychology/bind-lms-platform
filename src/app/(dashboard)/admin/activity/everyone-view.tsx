@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { presenceOf } from "@/lib/people/presence";
 import Link from "next/link";
-import { ArrowDown, Crown, TriangleAlert } from "lucide-react";
+import { ArrowDown, Crown } from "lucide-react";
 import { loadActivity, type StudentActivity } from "@/lib/analytics/activity";
 import { cn } from "@/lib/utils";
 import { nowMs } from "@/lib/crm/people";
@@ -13,7 +13,7 @@ const SORTS: { id: keyof StudentActivity; label: string }[] = [
   { id: "min7", label: "Time (7 days)" },
   { id: "min30", label: "Time (30 days)" },
   { id: "lecturesDone", label: "Lectures done" },
-  { id: "xp", label: "Learn XP" },
+  { id: "xp", label: "Points" },
   { id: "lastSeen", label: "Last seen" },
 ];
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -42,7 +42,6 @@ export async function EveryoneView({ sort, v2 }: { sort?: string; v2?: boolean }
   const top = new Set(ranked.slice(0, 3).map((r) => r.id));
   const bottom = new Set(ranked.filter((r) => r.score > 0 || r.lastSeen).slice(-3).map((r) => r.id));
   const now = nowMs();
-  const quiet = rows.filter((r) => !r.lastSeen || now - new Date(r.lastSeen).getTime() > 7 * 86400000);
   const maxPage = Math.max(1, ...pages.map((p) => p.min));
 
   if (v2) {
@@ -54,7 +53,6 @@ export async function EveryoneView({ sort, v2 }: { sort?: string; v2?: boolean }
           { value: `${totals.hours30}h`, label: "total study time (30 days)" },
           { value: totals.lecturesDone, label: "lectures completed" },
         ]}
-        quiet={{ count: quiet.length, names: `${quiet.slice(0, 8).map((q) => q.name).join(", ")}${quiet.length > 8 ? ` and ${quiet.length - 8} more` : ""}` }}
         heat={heat}
         pages={pages.map((p) => ({ label: p.label, time: hm(p.min), pct: (p.min / maxPage) * 100 }))}
         sorts={SORTS.map((s) => ({ id: String(s.id), label: s.label }))}
@@ -71,7 +69,7 @@ export async function EveryoneView({ sort, v2 }: { sort?: string; v2?: boolean }
           days: r.activeDays30,
           lectures: `${r.lecturesDone} done · ${r.lecturesStarted} started`,
           watched: hm(r.watchMin),
-          learn: `${r.xp} XP · streak ${r.streak}`,
+          learn: `${r.week} points this week, ${r.xp} in all · ${r.streak} ${r.streak === 1 ? "day" : "days"} in a row`,
           accuracy: r.accuracy === null ? "-" : `${r.accuracy}%`,
           practice: r.practice,
           band: top.has(r.id) ? "top" : bottom.has(r.id) ? "bottom" : null,
@@ -96,19 +94,6 @@ export async function EveryoneView({ sort, v2 }: { sort?: string; v2?: boolean }
           </div>
         ))}
       </div>
-
-      {quiet.length ? (
-        <div className="flex items-start gap-3 rounded-2xl border-2 border-foreground bg-foreground p-4 text-background">
-          <TriangleAlert className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-          <p className="text-sm">
-            <b className="text-primary">{quiet.length} quiet for a week or more:</b> {quiet.slice(0, 8).map((q) => q.name).join(", ")}
-            {quiet.length > 8 ? ` and ${quiet.length - 8} more` : ""}.{" "}
-            <Link href="/admin/pulse" className="font-bold underline underline-offset-4">
-              Message them
-            </Link>
-          </p>
-        </div>
-      ) : null}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <section className="rounded-2xl border-2 border-foreground bg-card p-4">
@@ -219,7 +204,7 @@ export async function EveryoneView({ sort, v2 }: { sort?: string; v2?: boolean }
                     </td>
                     <td className="px-3 py-2">{hm(r.watchMin)}</td>
                     <td className="px-3 py-2">
-                      {r.xp} XP · {r.streak}🔥
+                      {r.week} points this week, {r.xp} in all · {r.streak} {r.streak === 1 ? "day" : "days"} in a row
                     </td>
                     <td className="px-3 py-2">{r.accuracy === null ? "-" : `${r.accuracy}%`}</td>
                     <td className="px-3 py-2">{r.practice}</td>
@@ -230,7 +215,7 @@ export async function EveryoneView({ sort, v2 }: { sort?: string; v2?: boolean }
           </table>
         </div>
         <p className="mt-2 text-caption text-muted-foreground">
-          Highlighted: top 3 (lime) and bottom 3 (red) by overall engagement = study time + 20 per finished lecture + Learn XP ÷ 10 + 10 per practice session + 5 per active day. Visits over 30 minutes are counted as 30 (tabs left open).
+          Highlighted: top 3 (lime) and bottom 3 (red) by overall engagement = study time + 20 per finished lecture + points ÷ 10 + 10 per practice session + 5 per active day. Visits over 30 minutes are counted as 30 (tabs left open).
         </p>
       </section>
     </div>

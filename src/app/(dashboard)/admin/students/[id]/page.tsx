@@ -330,7 +330,7 @@ function Overview({ r, details, doubts, canWrite, v2, editDetails }: { r: Row; d
       </section>
       <div className="grid grid-cols-2 gap-3 sm:max-w-lg">
         <Stat value={hm(r?.min7 ?? 0)} label={`this week · ${hm(r?.min30 ?? 0)} in 30 days`} />
-        <Stat value={`${r?.xp ?? 0} XP`} label="Notes & Games" />
+        <Stat value={r?.xp ?? 0} label="points in all" />
       </div>
       <section className="rounded-xl border-2 border-foreground bg-card p-4">
         <h2 className="text-base font-semibold">Their details</h2>
@@ -517,7 +517,7 @@ async function ActivityTab({ id, v2 }: { id: string; v2?: boolean }) {
         learn={
           d.learn
             ? {
-                line: `Level ${d.learn.level.level} · ${d.learn.level.title} · ${d.learn.xp} XP · streak ${d.learn.streak} (best ${d.learn.best}) · accuracy ${d.learn.accuracy === null ? "not yet measured" : `${d.learn.accuracy}%`} over ${d.learn.answered} answers · mastery ${d.learn.mastery}%`,
+                line: `${d.points.week} points this week, ${d.points.all} in all · ${d.points.streak} ${d.points.streak === 1 ? "day" : "days"} in a row · accuracy ${d.learn.accuracy === null ? "not yet measured" : `${d.learn.accuracy}%`} over ${d.learn.answered} answers · mastery ${d.learn.mastery}%`,
                 confusions: d.learn.confusions.length ? d.learn.confusions.join(", ") : null,
               }
             : null
@@ -587,7 +587,7 @@ async function ActivityTab({ id, v2 }: { id: string; v2?: boolean }) {
       {d.learn ? (
         <section className="rounded-2xl border-2 border-foreground bg-card p-4 text-sm">
           <h2 className="font-bold">Notes & Games</h2>
-          <p className="mt-1">Level {d.learn.level.level} · {d.learn.level.title} · {d.learn.xp} XP · streak {d.learn.streak} (best {d.learn.best}) · accuracy {d.learn.accuracy === null ? "not yet measured" : `${d.learn.accuracy}%`} over {d.learn.answered} answers · mastery {d.learn.mastery}%</p>
+          <p className="mt-1">{d.points.week} points this week, {d.points.all} in all · {d.points.streak} {d.points.streak === 1 ? "day" : "days"} in a row · accuracy {d.learn.accuracy === null ? "not yet measured" : `${d.learn.accuracy}%`} over {d.learn.answered} answers · mastery {d.learn.mastery}%</p>
           {d.learn.confusions.length ? <p className="mt-1 text-muted-foreground">Mixes up: {d.learn.confusions.join(", ")}</p> : null}
         </section>
       ) : null}

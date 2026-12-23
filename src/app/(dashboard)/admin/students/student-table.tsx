@@ -40,7 +40,7 @@ export type StudentRowLite = {
   flags: AttentionFlag[];
 };
 
-const PRESENCE_LABEL: Record<Presence, string> = { now: "On now", today: "Today", week: "This week", quiet: "Quiet 7+ days", never: "Never" };
+const PRESENCE_LABEL: Record<Presence, string> = { now: "On now", today: "Today", week: "This week", quiet: "Not opened for 7 days", never: "Never" };
 const PRESENCE_DOT: Record<Presence, string> = { now: "bg-status-success-fg", today: "bg-link", week: "bg-foreground/50", quiet: "bg-status-pending-fg", never: "bg-foreground/20" };
 
 /**

@@ -15,7 +15,6 @@ const h = vi.hoisted(() => ({
   osce: vi.fn(async () => new Response(JSON.stringify({ error: "This isn't live yet.", reason: "feature_locked" }), { status: 403 })),
   duelLive: vi.fn(async () => new Response(JSON.stringify({ kind: "match", view: { round: 0 } }), { status: 200 })),
   league: vi.fn(),
-  quiz: vi.fn(async () => ({ rows: [{ rank: 1, name: "Asha R.", weekXp: 40, xp: 400, streak: 2, me: true }], myRank: 1, total: 6 })),
   overall: vi.fn(),
   cohorts: vi.fn(async () => [{ id: "c1", name: "Cohort Two" }]),
   saveAlias: vi.fn(async () => ({ error: null, alias: "Ash" })),
@@ -54,7 +53,6 @@ vi.mock("@/app/api/practice/quiz/attempt/route", () => ({ POST: vi.fn() }));
 vi.mock("@/app/api/practice/competency/route", () => ({ POST: vi.fn() }));
 vi.mock("@/app/(dashboard)/games/duel/live/route", () => ({ POST: h.duelLive }));
 vi.mock("@/lib/points/view", () => ({ loadPlainBoard: h.league }));
-vi.mock("@/lib/learn/leaderboard", () => ({ loadQuizBoard: h.quiz }));
 vi.mock("@/lib/cohorts/access", () => ({ loadMyCohorts: h.cohorts }));
 vi.mock("@/app/(dashboard)/leaderboard/actions", () => ({ saveAlias: h.saveAlias, buyItem: vi.fn(), wearLook: vi.fn() }));
 vi.mock("@/app/(dashboard)/games/comorbid/actions", () => ({ finishComorbid: vi.fn() }));
@@ -302,10 +300,10 @@ describe("records, duel, moves", () => {
 });
 
 describe("leaderboards and Exam Prep", () => {
-  it("quiz board with the cohort line", async () => {
-    const r = await read(await board(appReq("/leaderboards/quiz"), params({ board: "quiz" })));
-    expect(r.data).toMatchObject({ board: "quiz", scope: expect.stringContaining("Cohort Two"), me: { rank: 1, total: 6 } });
-    expect(r.data.rows[0]).toMatchObject({ name: "Asha R.", points: 40, me: true });
+  it("the old quiz board answers with this week's points, the one points system", async () => {
+    const [quiz, week] = await Promise.all(["quiz", "league"].map(async (b) => read(await board(appReq(`/leaderboards/${b}`), params({ board: b })))));
+    expect(quiz.data).toMatchObject({ board: "quiz", scope: expect.stringContaining("Cohort Two") });
+    expect(quiz.data.rows).toEqual(week.data.rows);
     expect((await read(await board(appReq("/leaderboards/nope"), params({ board: "nope" })))).status).toBe(404);
   });
 

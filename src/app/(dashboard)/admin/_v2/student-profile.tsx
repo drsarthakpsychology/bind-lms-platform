@@ -177,7 +177,7 @@ export function OverviewV2({
                 items={[
                   { value: week, label: "this week" },
                   { value: month, label: "in 30 days" },
-                  { value: xp, label: "XP in Notes & Games" },
+                  { value: xp, label: "points in all" },
                 ]}
               />
             </div>

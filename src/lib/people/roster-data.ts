@@ -10,6 +10,7 @@ import { presenceOf, type Presence } from "@/lib/people/presence";
 import { removalOf } from "./removal-rules";
 import { accountStatus, NEEDS_ACTION, type AccountStatus } from "./account-status";
 import { attentionFlags, type AttentionFlag } from "./attention";
+import { quietTag } from "./need-help";
 import { isTestCohort } from "@/lib/test-mode/rules";
 import { heldCounts, heldLectures, isOpenLesson, type HeldLesson } from "@/lib/cohorts/held";
 
@@ -207,6 +208,7 @@ async function readRoster(): Promise<Roster> {
         needsAction: NEEDS_ACTION.includes(account),
         mobile: row.mobile,
         presence: row.presence,
+        notOpened: quietTag(row.lastSeen, row.createdAt, now) !== null,
         lecturesDone: row.lecturesDone,
         lecturesAvailable: row.lecturesAvailable,
         emailFailing: failedTo.has(email.toLowerCase()),
