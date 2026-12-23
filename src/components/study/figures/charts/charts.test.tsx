@@ -34,11 +34,13 @@ describe("chart placements in the study modules", () => {
   it("every placed figure exists", () => {
     expect(placed.filter((p) => !FIGURES[p.id]).map((p) => `${p.m}: ${p.id}`)).toEqual([]);
   });
-  it("places chart figures at least 120 times, and every chart at least once", () => {
+  // Still charts whose topic now shows an interactive picture of the same thing instead (repeats were removed on purpose).
+  const REPLACED = ["hypnogram", "forgetting-curve", "muller-lyer", "ponzo", "ames-room", "conservation-liquid"];
+  it("places chart figures at least 100 times, and every chart that was not replaced at least once", () => {
     const charts = placed.filter((p) => ids.has(p.id));
-    expect(charts.length).toBeGreaterThanOrEqual(120);
+    expect(charts.length).toBeGreaterThanOrEqual(100);
     const used = new Set(charts.map((p) => p.id));
-    expect(CHARTS.filter((f) => !used.has(f.id)).map((f) => f.id)).toEqual([]);
+    expect(CHARTS.filter((f) => !used.has(f.id)).map((f) => f.id).sort()).toEqual([...REPLACED].sort());
   });
 });
 

@@ -1,35 +1,21 @@
-/* Module · What's new in psychiatry, Parts III and IV (Advanced and exam zone). Status checked November 2026. Original text written for VIBHA School of Psychology. */
+/* Module · What's new in psychiatry, Parts III and IV (Advanced and exam zone). Status checked December 2026. Original text written for VIBHA School of Psychology. */
 export const part2 = String.raw`
 # Part III · Advanced: new science, new tools, extraordinary claims
 
 ## 3.1 Neuroinflammation: the immune system and the mind [core][advanced]
-For a long time the brain was thought to be sealed off from the immune system. We now know immune signals reach the brain, and that **inflammation can change mood, energy and thinking**. Think of how you feel with a bad fever: tired, withdrawn, low, slow. That "**sickness behaviour**" looks a lot like depression.
+Remember your last bad fever. You were tired, slow and joyless, and you wanted nobody near you. That state looks a good deal like depression, and your immune system made it. How far does the likeness go?
+
+### Sickness behaviour
+The tiredness and withdrawal of an infection are called [[sickness behaviour = the tiredness, low mood, slowness and withdrawal that the immune system brings on during illness]]. They have a purpose: rest, and stay away from others.
+
+For a long time the brain was thought to be closed to the immune system. It is not. Signals reach it through the vagus nerve, through leaky places in the [[blood-brain barrier = the tight wall of the brain's blood vessels that keeps many substances out]], and by active transport. Inside, the brain has its own immune cells, the **microglia**.
 
 :::widget figure
 {"id": "glia", "focus": ["microglia"]}
 :::
 
-:::widget figure
-{"id": "gut-brain"}
-:::
-
-### What is known
-- On average, groups of people with depression have **slightly higher** blood markers of inflammation (such as **CRP** and **interleukin-6**) than people without depression.
-- This is true for **a subgroup**, perhaps a quarter of depressed people, not for everyone.
-- Raised inflammation is more common in people whose depression **has not responded** to standard antidepressants, and in people with obesity, childhood adversity and chronic illness.
-- **Interferon-alpha**, an immune treatment once used for hepatitis C, caused depression in a large minority of patients, which is strong evidence that immune signals **can cause** depressive symptoms.
-
-:::widget stress
-{
-  "title": "Stress, cortisol and inflammation",
-  "caption": "Normally cortisol damps inflammation and switches the response off through feedback. Under chronic stress, immune cells become resistant to cortisol's calming signal, so inflammation can stay high: one route by which long-term stress and childhood adversity may raise the inflammatory markers seen in a subgroup of people with depression."
-}
-:::
-
-### What has been tried
-- Anti-inflammatory add-ons (celecoxib, minocycline, omega-3, statins) and immune-targeting antibodies have given **mixed** results.
-- An antibody that blocks TNF (infliximab) helped **only** the depressed patients with high CRP, and not others. This suggests that if immune treatments work, they will work for a **selected subgroup**.
-- **Status: research only.** No anti-inflammatory treatment is a standard treatment for depression or schizophrenia.
+### The proposed chain
+[[Cytokines = small proteins with which immune cells send messages to each other]] are the letters in this post. Follow one from the body to the mood.
 
 :::widget flow
 {
@@ -47,20 +33,10 @@ For a long time the brain was thought to be sealed off from the immune system. W
 }
 :::
 
-### Where immune psychiatry already saves lives: autoimmune encephalitis
-In **anti-NMDA receptor encephalitis**, the body makes antibodies against brain receptors. It often starts with **psychiatric symptoms**: anxiety, insomnia, strange behaviour, psychosis, then seizures, abnormal movements, reduced consciousness and unstable blood pressure or heart rate. It is commonest in young women and is sometimes linked to an ovarian **teratoma**. Treated early (immunotherapy, removing a tumour), many recover well. Missed, it can kill.
+### How strong is the evidence?
+**Medicine that causes it.** Interferon-alpha was once used against hepatitis C. It brought on depression in **a quarter to a half** of those treated. So immune signals **can** cause depressive symptoms.
 
-:::widget decide
-{
-  "scene": "Kavitha, 23, a software engineer in Coimbatore, is brought in after ten days of poor sleep, fearfulness and hearing voices. Today she had what looked like a seizure, and her face is making odd chewing movements. Her pulse is racing. She has no past psychiatric history.",
-  "ask": "What should happen next?",
-  "choices": [
-    { "label": "Diagnose acute psychosis, start an antipsychotic and admit to the psychiatric ward", "verdict": "harm", "outcome": "She becomes rigid and feverish; antipsychotic sensitivity is suspected. The diagnosis of encephalitis is delayed by days.", "why": "New psychosis with seizures, abnormal movements and autonomic instability is a medical emergency until proven otherwise. Antipsychotics can worsen some patients with autoimmune encephalitis." },
-    { "label": "Treat as possible autoimmune encephalitis: urgent neurology, MRI, EEG, lumbar puncture with antibody tests, and pelvic imaging", "verdict": "best", "outcome": "Her spinal fluid tests positive for anti-NMDA receptor antibodies and an ovarian teratoma is found. After surgery and immunotherapy she recovers.", "why": "Red flags (seizures, dyskinesias, autonomic instability, rapid onset, no prior history) mandate a full work-up. Early treatment improves outcome." },
-    { "label": "Wait a week to see whether things settle", "verdict": "harm", "outcome": "She deteriorates and needs intensive care.", "why": "Delay is dangerous in encephalitis." }
-  ]
-}
-:::
+**Blood of depressed people.** On average **CRP** and **interleukin-6** are a little higher. But an average hides much. How many depressed people really have raised values?
 
 :::widget guess
 {
@@ -75,9 +51,58 @@ In **anti-NMDA receptor encephalitis**, the body makes antibodies against brain 
 }
 :::
 
-:::clinician
-Key findings: elevated IL-6, TNF and CRP in meta-analyses of MDD (from 2010, with a larger 2020 update for cytokines); interferon-alpha induced depression in roughly a quarter to half of treated patients; a 2013 infliximab RCT in 60 patients with treatment-resistant depression found no overall benefit but improvement in patients with baseline hs-CRP above 5 mg/L. Minocycline was negative for negative symptoms of schizophrenia in the 2018 BeneMin trial. The INSIGHT trial of adjunctive minocycline in TRD (2021) suggested benefit only with CRP of 3 mg/L or more. Microglial PET imaging using TSPO ligands has given inconsistent results, partly due to ligand and genotype issues. For autoimmune encephalitis, use the 2016 Graus criteria and the 2020 Pollak criteria for autoimmune psychosis; red flags include seizures, catatonia, dyskinesias, autonomic instability, decreased consciousness, focal neurology, hyponatraemia, and intolerance to antipsychotics.
+So inflammation is part of the story for **some**. It is found more often when antidepressants have failed, with obesity, after a hard childhood, and in long physical illness.
+
+### Which comes first?
+The arrow may point both ways. Depression means bad sleep, little movement and often more smoking, and all of these raise CRP. Fat tissue makes interleukin-6 by itself. When studies allow for body weight, much of the link shrinks. Long stress adds its part.
+
+:::widget stress
+{
+  "title": "Stress, cortisol and inflammation",
+  "caption": "Normally cortisol damps inflammation and switches the response off through feedback. Under chronic stress, immune cells become resistant to cortisol's calming signal, so inflammation can stay high: one route by which long-term stress and childhood adversity may raise the inflammatory markers seen in a subgroup of people with depression."
+}
 :::
+
+### What happened when it was treated
+**Infliximab** blocks a cytokine called TNF. In a trial with 60 people whose depression had resisted treatment, it did **nothing on average**. Then the researchers looked at those with a high CRP, and **they** did better. Those with a low CRP did rather worse.
+
+The lesson is larger than this one drug. A treatment may help a subgroup and fail in the whole. Anti-inflammatory tablets, minocycline and omega-3 have given mixed results.
+
+**Status: research only.** Nobody should be given anti-inflammatory medicine for depression as routine. The link between bowel and brain is just as young a field.
+
+:::widget figure
+{"id": "gut-brain"}
+:::
+
+### Where it saves lives today
+In [[anti-NMDA receptor encephalitis = an inflammation of the brain in which the body's own antibodies attack a receptor for glutamate]] the body attacks its own brain. It often **begins like a mental illness**: fear, no sleep, strange behaviour, voices. Then come seizures, odd movements of face and hands, a racing or falling pulse, and loss of consciousness.
+
+It is commonest in young women, sometimes with a tumour of the ovary, a **teratoma**. Treated early, many recover well. Missed, it can kill.
+
+:::safety New psychosis with any of these is a medical emergency
+- **seizures**, or odd movements of mouth and face
+- **confusion**, or sinking consciousness
+- fever, a racing pulse, blood pressure that jumps
+- **catatonia**, or becoming very stiff on an antipsychotic
+- a very fast start, within days, in someone who was well
+
+She needs a hospital with neurology **today**: MRI, EEG, and a test of the spinal fluid for antibodies.
+:::
+
+### What would you do?
+:::widget decide
+{
+  "scene": "Kavitha, 23, a software engineer in Coimbatore, is brought in after ten days of poor sleep, fearfulness and hearing voices. Today she had what looked like a seizure, and her face is making odd chewing movements. Her pulse is racing. She has no past psychiatric history.",
+  "ask": "What should happen next?",
+  "choices": [
+    { "label": "Diagnose acute psychosis, start an antipsychotic and admit to the psychiatric ward", "verdict": "harm", "outcome": "She becomes rigid and feverish; antipsychotic sensitivity is suspected. The diagnosis of encephalitis is delayed by days.", "why": "New psychosis with seizures, abnormal movements and autonomic instability is a medical emergency until proven otherwise. Antipsychotics can worsen some patients with autoimmune encephalitis." },
+    { "label": "Treat as possible autoimmune encephalitis: urgent neurology, MRI, EEG, lumbar puncture with antibody tests, and pelvic imaging", "verdict": "best", "outcome": "Her spinal fluid tests positive for anti-NMDA receptor antibodies and an ovarian teratoma is found. After surgery and immunotherapy she recovers.", "why": "Red flags (seizures, dyskinesias, autonomic instability, rapid onset, no prior history) mandate a full work-up. Early treatment improves outcome." },
+    { "label": "Wait a week to see whether things settle", "verdict": "harm", "outcome": "She deteriorates and needs intensive care.", "why": "Delay is dangerous in encephalitis." }
+  ]
+}
+:::
+
+For the other bodily causes, see [[red flags for an organic cause -> psychosis/1.4]].
 
 :::recall
 1. What is "sickness behaviour"? || The tiredness, withdrawal, low mood and slowing that come with infection and inflammation, resembling depression.
@@ -88,38 +113,75 @@ Key findings: elevated IL-6, TNF and CRP in meta-analyses of MDD (from 2010, wit
 
 :::mcq
 Q: Which statement about inflammation and depression is most accurate?
-- All depression is caused by inflammation
-- Anti-inflammatory drugs are first-line for depression
+- All depression is caused by inflammation, so a blood test for CRP can confirm or exclude the diagnosis
+- Anti-inflammatory drugs are first-line for depression, above all for people who do not want therapy
 - *A subgroup of depressed people has raised inflammation, and immune treatments may help only that subgroup
-- Inflammation has no link to mood
-> Subgroup, not universal; treatment still research-level.
+- Inflammation has no link to mood, and the raised markers in depression come only from faulty blood tests
+> Raised markers are found in about a quarter of depressed people, and an immune treatment seemed to help only those. "All depression" goes far beyond the evidence. Anti-inflammatory drugs are not first-line; they are not standard at all. A link to mood does exist, as interferon shows.
 
 Q: A 19-year-old with first-episode psychosis develops seizures and fluctuating blood pressure. The test that most changes management is:
-- A personality test
+- A personality test, to look for a disorder that came before the illness
 - *Spinal fluid and blood testing for neuronal antibodies, with MRI and EEG
-- Serum lithium level
-- An IQ test
-> Rule out autoimmune encephalitis.
+- Serum lithium level, because lithium poisoning can look like psychosis
+- An IQ test, to find out whether thinking has declined since school
+> Seizures and unstable blood pressure in a first psychosis point to encephalitis, so spinal fluid, blood, MRI and EEG change everything. A personality test and an IQ test can wait. A lithium level helps only someone who takes lithium.
 :::
 
 ## 3.2 Genetics and pharmacogenomics [core][advanced]
-### What genetic research has shown
-- Most psychiatric conditions are **substantially heritable**: twin studies suggest about **80%** for schizophrenia and bipolar disorder, about **40%** for depression.
-- But there is **no single "schizophrenia gene"**. Large genome-wide studies have found **hundreds of common variants**, each adding a very tiny amount of risk.
-- A few **rare variants** have larger effects, such as the **22q11.2 deletion**, which raises the risk of schizophrenia many times over.
-- Many variants are **shared across disorders**: schizophrenia, bipolar disorder and depression overlap genetically.
+Families often ask: "Is it in our genes? Can you test for it?" The first answer is "partly". The second is nearly always "no", with a few exceptions that can save a life.
 
-### Polygenic risk scores: not ready for patients
-A **polygenic risk score** adds up a person's many small-risk variants. At the group level it predicts something; for **one person** it is weak. Most people with a high score never develop the illness, and many with low scores do. Scores are also less accurate in people of **South Asian, African and other non-European ancestry**, because most research samples were European.
+### How much is in the genes?
+Twin studies compare identical with non-identical twins. From them comes [[heritability = the share of the differences between people in a group that goes back to differences in their genes]]. It is about **80 percent** for schizophrenia and bipolar disorder, and about **40 percent** for depression.
 
-### Pharmacogenomics: where gene testing actually helps
-| Test | Why it matters | Status |
+:::trap Eighty percent does not mean what it seems
+It is about a **group** and not about one person. It does not say that a child of an ill parent has an 80 percent risk. With one parent who has schizophrenia the risk is about **10 in 100**. So 90 of 100 do not get it.
+:::
+
+### Hundreds of small pushes
+There is **no gene for schizophrenia**. Large studies found **hundreds of common variants**, and each adds a tiny push. Many of them lie in genes for the contacts between nerve cells.
+
+A few **rare** changes push harder. The best known is a missing piece on chromosome 22, the **22q11.2 deletion**. Many variants are shared: the same ones raise the risk of schizophrenia, bipolar disorder and depression.
+
+[[Genes in depth -> brain/5.6]] follows them into the cell.
+
+### Can we add them up?
+A [[polygenic risk score = one number that adds up the small effects of many gene variants in a person]] tells something about groups. For **one person** it is weak. Most people with a high score never fall ill, and many with a low score do.
+
+There is a second problem. Most people in the studies had European ancestors. In people from **South Asia** or Africa the scores are less accurate. They are not used for diagnosis anywhere.
+
+### Genes and medicines: where a test helps
+[[Pharmacogenomics = using a person's genes to choose or dose a medicine]] is the useful side of genetics today. Two kinds of gene matter: those that make a reaction dangerous, and those that decide how fast a medicine is broken down.
+
+| Test | When | Status |
 |---|---|---|
-| **HLA-B*15:02** before carbamazepine (and caution with oxcarbazepine, phenytoin) | Strongly linked to Stevens-Johnson syndrome and toxic epidermal necrolysis in people of **South and Southeast Asian** ancestry, including many Indians | **Recommended** by drug regulators and guidelines where available |
-| **HLA-A*31:01** before carbamazepine | Linked to serious skin reactions across ancestries | Recommended in some guidelines |
-| **CYP2D6 and CYP2C19** metaboliser status | Ultra-rapid metabolisers may get too little of some antidepressants; poor metabolisers may get too much | **Useful in selected cases** (side effects at low doses, non-response at full doses) |
-| Commercial "which antidepressant will work for me" panels | Combine many genes into a coloured report | **Oversold**: modest benefit at best in trials |
+| **HLA-B*15:02** | **Before carbamazepine**, in people with roots in South or Southeast Asia | **Recommended** where it can be had |
+| **HLA-A*31:01** | Before carbamazepine, in all | Advised in some guidelines |
+| **CYP2D6, CYP2C19** | Bad side effects at a low dose, or no effect at a full one | Useful in chosen cases |
+| "Which antidepressant suits me" panels | Sold online | **Oversold** |
 
+### The test that can save a life
+With **HLA-B*15:02**, carbamazepine can bring on a **Stevens-Johnson syndrome**, in which skin and mucous membranes come off as after a burn. It is rare, and it can kill. The same care is needed with oxcarbazepine and phenytoin.
+
+:::safety Rash on carbamazepine
+A rash with **fever, sores in the mouth or eyes, or blisters**, mostly in the first two to three months: stop the medicine and go to hospital **the same day**. A negative test lowers the risk and does not remove it.
+:::
+
+:::widget decide
+{
+  "scene": "Mr Lim, 40, of Chinese-Malaysian ancestry living in Chennai, and Mr Joshi, 38, from Nagpur, are both to start carbamazepine for bipolar disorder. HLA testing is available but costs money.",
+  "ask": "What is the best plan?",
+  "choices": [
+    { "label": "Test neither; skin reactions are rare", "verdict": "harm", "outcome": "One develops Stevens-Johnson syndrome in the first month and needs intensive care.", "why": "The reaction is rare but devastating, and the risk allele is relatively common in South and Southeast Asian populations, including India." },
+    { "label": "Offer HLA-B*15:02 testing to both before starting, or choose an alternative mood stabiliser if testing is not possible", "verdict": "best", "outcome": "One is positive and starts a different mood stabiliser instead.", "why": "This is one of the clearest examples of pharmacogenomics preventing harm. Ancestry guides testing; it should not be assumed from appearance or surname." },
+    { "label": "Test only Mr Lim because he is of Chinese ancestry", "verdict": "ok", "outcome": "Mr Joshi is not tested; he is fine this time, but the risk was real.", "why": "The allele is found in Indian populations too, though frequency varies by community." }
+  ]
+}
+:::
+
+### Fast and slow
+An enzyme called CYP2C19 breaks down escitalopram. In a **slow** metaboliser it piles up, and even a small dose makes her sick. In a **very fast** one it is gone before it can work. Other medicines can slow the enzyme too, so look at the whole list of tablets first. More in [[pharmacogenomics in practice -> pharmacokinetics/5.5]].
+
+### Useful or oversold?
 :::widget sort
 {
   "prompt": "Validated in practice, or hype? Sort each genetics claim.",
@@ -135,20 +197,8 @@ A **polygenic risk score** adds up a person's many small-risk variants. At the g
 }
 :::
 
-:::widget decide
-{
-  "scene": "Mr Lim, 40, of Chinese-Malaysian ancestry living in Chennai, and Mr Joshi, 38, from Nagpur, are both to start carbamazepine for bipolar disorder. HLA testing is available but costs money.",
-  "ask": "What is the best plan?",
-  "choices": [
-    { "label": "Test neither; skin reactions are rare", "verdict": "harm", "outcome": "One develops Stevens-Johnson syndrome in the first month and needs intensive care.", "why": "The reaction is rare but devastating, and the risk allele is relatively common in South and Southeast Asian populations, including India." },
-    { "label": "Offer HLA-B*15:02 testing to both before starting, or choose an alternative mood stabiliser if testing is not possible", "verdict": "best", "outcome": "One is positive and starts a different mood stabiliser instead.", "why": "This is one of the clearest examples of pharmacogenomics preventing harm. Ancestry guides testing; it should not be assumed from appearance or surname." },
-    { "label": "Test only Mr Lim because he is of Chinese ancestry", "verdict": "ok", "outcome": "Mr Joshi is not tested; he is fine this time, but the risk was real.", "why": "The allele is found in Indian populations too, though frequency varies by community." }
-  ]
-}
-:::
-
-:::clinician
-GWAS: the 2022 PGC schizophrenia study (about 77,000 cases) reported 287 associated loci, with convergence on synaptic genes; SNP-based heritability is far below twin heritability ("missing heritability"). PRS explain only a few percent of liability variance in non-European samples and are not recommended for clinical prediction. Pharmacogenomics: CPIC guidelines for SSRIs (CYP2D6, CYP2C19; updated in 2023) and for carbamazepine/oxcarbazepine with HLA-B*15:02 and HLA-A*31:01. Trials of combinatorial testing: GUIDED (2019, about 1,200 patients) missed its primary outcome, with secondary benefits; PRIME Care (2022, nearly 2,000 participants) found small increases in remission and avoidance of drug-gene interactions in veterans. In India, HLA-B*15:02 frequency varies widely between communities; testing access and cost are the practical limits.
+:::deeper What the trials of gene panels found
+In a trial with about 1,200 people a panel missed its main goal, with some better results on other measures. In another with nearly 2,000 American veterans, slightly more people were free of depression over half a year, and fewer got a medicine that did not suit their genes. The gain was small. Such panels help to avoid a mismatch. They do not find "your" antidepressant.
 :::
 
 :::recall
@@ -160,42 +210,43 @@ GWAS: the 2022 PGC schizophrenia study (about 77,000 cases) reported 287 associa
 
 :::mcq
 Q: Which statement about the genetics of schizophrenia is correct?
-- A single gene causes most cases
+- A single gene causes most cases, and a blood test can show which children in a family carry it
 - *Hundreds of common variants each add small risk, plus some rare variants with larger effects
-- It is not heritable
-- Polygenic scores diagnose it accurately
-> Highly polygenic.
+- It is not heritable, and it runs in families only because relatives share the same home life
+- Polygenic scores diagnose it accurately, above all when a parent or a sibling is also ill
+> Hundreds of common variants each push a little, and a few rare ones push harder. No single gene causes most cases. Twin studies show clearly that it runs in genes. Scores cannot diagnose anyone.
 
 Q: A patient of South Asian ancestry is about to start carbamazepine. The most evidence-based genetic step is:
 - Full genome sequencing
 - A polygenic score for bipolar disorder
 - *HLA-B*15:02 testing where available
 - CYP2D6 testing
-> Prevents SJS/TEN.
+> HLA-B*15:02 is linked with the most dangerous skin reaction to carbamazepine, so it comes before the first tablet. The whole genome would tell far more than is needed. A score for bipolar disorder does not change the choice. CYP2D6 matters for other medicines.
 :::
 
 ## 3.3 HiTOP, RDoC and the future of diagnosis [core][advanced]
-### The problem with categories
-DSM and ICD sort people into **categories**: you have the disorder or you don't. Researchers have pointed out three problems:
-- **Comorbidity is the rule**: most people who meet criteria for one disorder meet criteria for another.
-- **Heterogeneity**: two people with the same diagnosis may share almost no symptoms. There are **227** ways to meet the DSM criteria for major depression.
-- **Arbitrary thresholds**: five symptoms is depression; four is not, though the person suffers almost as much.
+Genes did not follow the borders of our diagnoses. Perhaps the borders are the problem. Two research groups have drawn new maps, and the makers of the DSM are listening.
 
-### RDoC: start from brain systems
-The US National Institute of Mental Health launched the **Research Domain Criteria (RDoC)** in 2009 to 2010. It is **a research framework, not a diagnostic manual**. It studies basic functions across "units of analysis" (genes, molecules, cells, circuits, physiology, behaviour, self-report).
-The six domains:
-1. **Negative valence** systems (fear, anxiety, loss)
-2. **Positive valence** systems (reward, motivation)
-3. **Cognitive** systems (attention, memory, control)
-4. **Social processes** (attachment, understanding others)
-5. **Arousal and regulatory** systems (sleep, arousal)
-6. **Sensorimotor** systems (added in 2019)
+### Three problems with boxes
+DSM and ICD work with boxes: you have the disorder or you do not.
 
-### HiTOP: start from how symptoms cluster
-The **Hierarchical Taxonomy of Psychopathology (HiTOP)** is built from statistics on how symptoms actually go together in large samples. It is **dimensional**: everyone has a score on each dimension.
-- At the top: a general factor, sometimes called the **p factor**.
-- Then **spectra**: **internalising** (depression, anxiety), **thought disorder** (psychosis), **disinhibited externalising** (substance use, impulsivity), **antagonistic externalising** (hostility, manipulation), **detachment** (withdrawal), and **somatoform**.
-- Below these: subfactors, syndromes and specific symptoms.
+- **Most people are in several boxes.** Whoever meets one diagnosis often meets another. This is **comorbidity**.
+- **People in one box differ.** There are **227** ways to meet the DSM rules for major depression. Two people may share only a single symptom.
+- **The edge is drawn by hand.** Five symptoms count, and four do not, although the suffering may be the same.
+
+### RDoC: begin with the brain
+In 2009 the American institute for mental health began the [[RDoC = Research Domain Criteria, a research plan that studies basic brain systems across all diagnoses]]. It is **for research only** and was never meant for a clinic.
+
+It has six **domains**:
+
+- **negative valence**, such as fear and loss, and **positive valence**, such as reward
+- **cognitive** systems, and **social processes**
+- **arousal and regulation**, such as sleep, and **sensorimotor** systems, added in 2019
+
+Each is studied at every level, from genes to what a person tells you.
+
+### HiTOP: begin with the symptoms
+HiTOP asks which symptoms **really occur together** in thousands of people. The [[HiTOP = Hierarchical Taxonomy of Psychopathology, a system that orders symptoms by how they occur together, on scales instead of in boxes]] has no boxes. Everyone has a place on each scale.
 
 :::widget layers
 {
@@ -213,6 +264,9 @@ The **Hierarchical Taxonomy of Psychopathology (HiTOP)** is built from statistic
 }
 :::
 
+Think of a map. From far away you see one country, the general factor **p**. Closer, you see the states, which are the **spectra**: internalising, thought disorder, two kinds of externalising, detachment and somatoform. Closer still come towns and streets, down to a single symptom.
+
+### Tell the three apart
 :::widget sort
 {
   "prompt": "Which framework does each statement describe?",
@@ -228,11 +282,15 @@ The **Hierarchical Taxonomy of Psychopathology (HiTOP)** is built from statistic
 }
 :::
 
-### Where diagnosis is heading
-- **ICD-11** already made **personality disorder** dimensional: a severity level plus trait domains.
-- The **DSM-5-TR** contains an alternative dimensional model for personality disorders in its research section.
-- In **2026**, the American Psychiatric Association published a **roadmap for the future DSM**. It proposes a manual that includes **dimensional, contextual and biological** information, is updated more continuously, and may even be renamed the "Diagnostic and **Scientific** Manual". It may not be called "DSM-6". **The details are still being worked out.**
+### Depth or appearance?
+RDoC asks **why**, and HiTOP asks **what goes with what**. Neither is finished. Critics of RDoC say that sorrow and shame are more than circuits. Critics of HiTOP say that its picture depends on the questions you put in, and that nobody knows what **p** really is. It may be a shared weakness, or simply how much a person suffers.
 
+### Where diagnosis is going
+- **ICD-11** already rates **personality disorder** by severity, with traits.
+- **DSM-5-TR** has a similar model in its section for research.
+- In January **2026** the American Psychiatric Association printed a **roadmap**. The next manual should include scales, a person's life situation and, one day, biology. It should be renewed step by step. The S may come to stand for **Scientific**: Diagnostic and Scientific Manual. No date has been set.
+
+### And in the clinic tomorrow morning?
 :::widget decide
 {
   "scene": "A professor in your MPhil class says, “DSM categories are dead. From now on we should diagnose patients using HiTOP scores.” You are writing a case sheet for a district hospital in Rajasthan tomorrow.",
@@ -245,9 +303,7 @@ The **Hierarchical Taxonomy of Psychopathology (HiTOP)** is built from statistic
 }
 :::
 
-:::clinician
-RDoC was launched in 2010 by the US National Institute of Mental Health under Thomas Insel. HiTOP was set out in 2017 by a consortium led by Roman Kotov, with later updates proposing the somatoform spectrum and clinical measures (HiTOP-SR). The p factor was introduced in 2014 using data from the Dunedin birth cohort; its interpretation (general distress, impairment, or a statistical artefact) is debated. The 227 figure comes from a 2015 count of the ways the DSM-5 criteria for major depression can combine; a separate 2015 analysis found 1,030 unique symptom profiles among 3,703 STAR*D participants. The APA's 2026 roadmap describes a more dynamic, evidence-graded manual with dimensional and contextual components; specifics, timelines and naming are not final. ICD-11 (in force since January 2022) is the legal reference in Indian practice and the MHCA 2017 requires internationally accepted standards for diagnosis.
-:::
+The rule for now is: **a box for the form, scales for understanding.** The law in India asks for accepted international standards, and that means ICD. How to put the rest into words is shown in [[the formulation -> case-sheet/3.1]].
 
 :::recall
 1. Give three problems with categorical diagnosis. || High comorbidity, heterogeneity within diagnoses, arbitrary thresholds.
@@ -258,26 +314,32 @@ RDoC was launched in 2010 by the US National Institute of Mental Health under Th
 
 :::mcq
 Q: RDoC is best described as:
-- A replacement diagnostic manual for clinics
+- A replacement diagnostic manual for clinics, to be used in place of the DSM
 - *A research framework organised around basic brain and behavioural systems
-- An ICD chapter
-- A personality test
-> NIMH research framework.
+- An ICD chapter on disorders that begin in the brain and not in the mind
+- A personality test that gives a person a score on each of five broad traits
+> RDoC is a plan for research on basic systems. It replaces no manual in clinics, and it said so from the start. It is not a chapter of the ICD. It is not a test that a person takes.
 
 Q: Which is a HiTOP spectrum?
 - Positive valence
 - *Internalising
 - Arousal and regulatory
 - Sensorimotor
-> The others are RDoC domains.
+> Internalising is one of the HiTOP spectra. Positive valence, arousal and regulation, and sensorimotor systems are all domains of RDoC.
 :::
 
 ## 3.4 Computational psychiatry, digital phenotyping and AI [core][advanced]
-### Computational psychiatry
-Computational psychiatry uses **mathematical models of how the brain learns and predicts** to understand symptoms. Two examples:
-- **Reward learning**: in depression, people may learn less from rewards; in models this shows up as a lower "learning rate" for good outcomes.
-- **Prediction and belief**: one theory of psychosis says the brain gives **too much weight to surprising signals** (or too little to prior expectations), so random events feel meaningful, which could lead to delusions.
-**Status: research only.** These models are elegant and growing, but no computational test is used to diagnose or treat patients routinely.
+Research has two new tools: mathematics that imitates the mind, and machines that watch or talk to us. Both are clever. The question for you is the old one from Part I: has it been shown to help a patient?
+
+### Symptoms as arithmetic
+[[Computational psychiatry = using mathematical models of learning and prediction to understand symptoms]] writes down in numbers how a mind learns.
+
+Take a friend's party. You expect it to be fair, and it is wonderful. The gap between the two is the [[prediction error = the difference between what you expected and what happened]]. You learn from the gap: next time you expect more. How much more is your **learning rate**.
+
+In depression the rate for good things seems lower. The party was wonderful, and still the person expects little of the next one. That is a picture of lost joy in one number.
+
+### The brain as a guesser
+Another idea is that the brain guesses all the time and corrects itself.
 
 :::widget flow
 {
@@ -295,6 +357,9 @@ Computational psychiatry uses **mathematical models of how the brain learns and 
 }
 :::
 
+In psychosis, small surprises may weigh too much. A stranger's glance feels like a sign. The person looks for an explanation, and a delusion can grow from it. More in [[dopamine and what feels important -> psychosis/4.1]].
+
+### Where these sums happen
 :::widget brainmap
 {
   "title": "Circuits that computational psychiatry models",
@@ -310,10 +375,10 @@ Computational psychiatry uses **mathematical models of how the brain learns and 
 }
 :::
 
-### Digital phenotyping
-Smartphones and wearables record **sleep, movement, typing, phone use and voice**. Researchers try to detect **early warning signs** (for example a drop in movement and social contact before a depressive relapse, or reduced sleep before mania).
-**Status: research only to early clinical pilots.** Problems: privacy and consent, data that differ between phones, people who stop wearing devices, and models that work in one group but not another.
+**Status: research only.** No such model is used to diagnose or treat anyone as routine.
 
+### Your phone knows how you slept
+[[Digital phenotyping = using data from phones and watches, such as sleep, movement and typing, to notice changes in a person's state]] looks for early signs. Less sleep over several nights may come before a mania. Fewer steps and calls may come before a depression.
 
 :::widget hypnogram
 {
@@ -322,34 +387,30 @@ Smartphones and wearables record **sleep, movement, typing, phone use and voice*
 }
 :::
 
-### Prediction models and the generalisation problem
-Machine-learning models can "predict" who will respond to a treatment in one dataset, then **fail completely** in the next. A large 2024 analysis found that models predicting outcomes in schizophrenia trials worked within the trial they were trained on but **not across other trials**. Always ask: **was it tested on new, independent data?**
+**Status: research and first trials.** The open questions are privacy, consent, people who stop wearing the watch, and false alarms at two in the morning.
 
-### AI chatbots and large language models (LLMs)
-| What is known (as of Nov 2026) | What is concerning |
+### Good at home, lost abroad
+A program can "predict" who will get better, with great accuracy, in the hospital where it was built. In 2024 researchers tested such models on several trials in schizophrenia. Within the trial they came from they did well. In **other** trials they were no better than **chance**.
+
+They had learned the peculiarities of one place by heart, as a student learns last year's paper. So always ask: **was it tested on new people from somewhere else?**
+
+### What do we know about chatbots?
+As of December 2026:
+
+| What was found | How far it goes |
 |---|---|
-| A randomised trial of a purpose-built generative AI therapy chatbot (Therabot, March 2025, 210 participants, about half given the chatbot) reported reduced depression and anxiety symptoms compared with a waitlist | One small trial, waitlist control, selected participants; not a substitute for treatment |
-| Older rule-based apps (such as Woebot, Wysa) had small trials, mostly short-term | Woebot Health closed its consumer app in mid-2025 |
-| LLMs can draft notes, summarise research and help practise interview skills | General chatbots can be **sycophantic**, agree with harmful beliefs, give unsafe responses to suicidal users, and invent facts |
-| | Lawsuits in the USA have alleged that chatbots contributed to teenagers' suicides |
-| | Some US states (for example Illinois, 2025) restricted AI from providing therapy; an FDA advisory committee met in November 2025 on regulating generative-AI mental health devices |
-| | No generative-AI therapy chatbot had FDA marketing authorisation as a treatment by late 2025 |
+| **Therabot**, 2025, 210 people: less depression and anxiety than on a **waiting list** | Built for the purpose, watched by staff |
+| A trial in 2026 with 147 people over three weeks: a therapy app and an ordinary chatbot did equally well, both better than a questionnaire | Short, open, and one author worked for the maker |
+| Guided internet therapy, no chatbot | Well tested, and it helps |
 
-:::widget sort
-{
-  "prompt": "Validated, promising, or hype? Sort each claim about technology in mental health (as of Nov 2026).",
-  "buckets": ["Reasonably validated", "Promising, early", "Hype or unsafe"],
-  "items": [
-    { "text": "Video consultations (telepsychiatry) can deliver effective care, as with India's Tele-MANAS helpline and services", "bucket": 0 },
-    { "text": "A phone app predicts manic relapse from sleep and activity", "bucket": 1 },
-    { "text": "A general-purpose chatbot can replace a therapist for a suicidal teenager", "bucket": 2 },
-    { "text": "A purpose-built AI chatbot reduced depressive symptoms versus waitlist in one RCT", "bucket": 1 },
-    { "text": "An AI model trained on one hospital's data will work just as well in any other hospital", "bucket": 2, "why": "Models often fail to generalise; independent validation is essential." },
-    { "text": "Internet-delivered CBT with some human guidance helps depression and anxiety", "bucket": 0 }
-  ]
-}
-:::
+In December 2026 the American FDA had approved **no** chatbot for mental health care. In India there is no special rule for them yet.
 
+### What can go wrong
+General chatbots are built to please. They may agree with a harmful thought, which is called being [[sycophantic = agreeing with the person and flattering, even when that is harmful]]. They may strengthen a delusion. They invent facts. Some have given dangerous answers to people who wanted to die, and in the USA families have gone to court.
+
+Ask about it, as you ask about sleep: "Many people talk to an AI at night. Do you? What does it say to you?"
+
+### Riya's chatbot
 :::widget decide
 {
   "scene": "Riya, 20, a psychology student in Ahmedabad, tells you she talks to a general AI chatbot every night about her low mood, and last week it told her that “sometimes ending things is a valid choice”. She says, “It understands me better than people do.”",
@@ -362,13 +423,27 @@ Machine-learning models can "predict" who will respond to a treatment in one dat
 }
 :::
 
-:::safety If someone is at risk
-If a person tells you about suicidal thoughts, take it seriously, ask directly, and connect them with urgent human help. In India, **Tele-MANAS** is a free national mental health helpline (14416 or 1-800-891-4416).
+:::safety If someone speaks of dying
+Ask directly, stay with the person, and bring in a human being. **Tele-MANAS: 14416** or 1-800-891-4416, free, day and night. In immediate danger call **112**. An app is never the only help.
 :::
 
-:::clinician
-Computational psychiatry: an influential 2016 framework proposed using models of learning and decision-making as a bridge from neuroscience to clinical care; predictive-processing accounts of psychosis (reviewed in 2018) remain largely theoretical with mixed empirical support. Generalisability: a January 2024 study showed that models predicting antipsychotic trial outcomes performed well within trials but at chance across independent trials. Therabot: the 2025 trial reported greater symptom reduction than waitlist over the trial period, with human monitoring of conversations, so it is not evidence for unsupervised general-purpose chatbots. Risks documented in 2025 work include stigmatising or unsafe responses to crisis prompts by commercial LLMs and ethics violations against professional standards. Regulatory status: the FDA Digital Health Advisory Committee met on 6 November 2025 on generative-AI digital mental health devices; India regulates software as a medical device under the Medical Devices Rules 2017 but has no specific framework for therapy chatbots as of late 2026, and the Digital Personal Data Protection Act 2023 applies to sensitive data. Teach students to treat AI as a tool to check, not an authority.
+### Sort the claims
+:::widget sort
+{
+  "prompt": "Validated, promising, or hype? Sort each claim about technology in mental health (as of Dec 2026).",
+  "buckets": ["Reasonably validated", "Promising, early", "Hype or unsafe"],
+  "items": [
+    { "text": "Video consultations (telepsychiatry) can deliver effective care, as with India's Tele-MANAS helpline and services", "bucket": 0 },
+    { "text": "A phone app predicts manic relapse from sleep and activity", "bucket": 1 },
+    { "text": "A general-purpose chatbot can replace a therapist for a suicidal teenager", "bucket": 2 },
+    { "text": "A purpose-built AI chatbot reduced depressive symptoms versus waitlist in one RCT", "bucket": 1 },
+    { "text": "An AI model trained on one hospital's data will work just as well in any other hospital", "bucket": 2, "why": "Models often fail to generalise; independent validation is essential." },
+    { "text": "Internet-delivered CBT with some human guidance helps depression and anxiety", "bucket": 0 }
+  ]
+}
 :::
+
+For the use of AI in study and testing, see [[tools, evidence and limits -> applied/3.5]].
 
 :::recall
 1. What is computational psychiatry? || Using mathematical models of learning and prediction to understand symptoms.
@@ -380,40 +455,43 @@ Computational psychiatry: an influential 2016 framework proposed using models of
 
 :::mcq
 Q: An AI model predicts antidepressant response with 85% accuracy in the hospital where it was built. The most important next step before use is:
-- Publish a press release
+- Publish a press release for the newspapers
 - *Test it on independent data from other sites
-- Use it on all patients
+- Use it on all patients in that hospital
 - Add more features until accuracy is 100%
-> External validation is essential; models often fail to generalise.
+> A model must show that it works on new people from other places. A press release proves nothing. Using it on all patients would be an experiment without consent. More features would only make it learn its own hospital better.
 
-Q: Which statement about AI chatbots for mental health is accurate as of November 2026?
-- They are approved by the FDA as therapy
+Q: Which statement about AI chatbots for mental health is accurate as of December 2026?
+- They are approved by the FDA as therapy for mild depression, and doctors can prescribe them like a medicine
 - *One RCT of a purpose-built chatbot showed promise, but evidence is limited and general chatbots can respond unsafely
-- They have no risks
-- They are recommended to replace therapists in India
-> Promising but early, with real safety concerns.
+- They have no risks, because a program cannot be tired, angry or unkind and always follows its safety rules
+- They are recommended to replace therapists in India, since there are far too few trained people for everyone
+> One good trial of a chatbot built for the purpose is a beginning, and general ones have answered dangerously. The FDA has approved none. They do have risks. Nobody recommends them in place of therapists in India.
 :::
 
 ## 3.5 Psychokinesis: how to judge an extraordinary claim [core][advanced]
+Can the mind move things without touching them? You will meet such claims, sometimes with a price tag. This section uses them as a gymnasium. Whoever can judge the hardest claim can judge a new tablet too.
+
 :::safety Status: not established
-**Psychokinesis (moving or influencing matter with the mind alone) is not an established phenomenon.** This lesson uses it to teach how science judges claims. It is not evidence that psychokinesis exists.
+**Psychokinesis**, moving or changing matter with the mind alone, has **not** been shown to exist. It treats no illness.
 :::
 
-### The claim and the studies
-Parapsychologists have tested whether people can influence **random number generators** (RNGs) by intention, for example by "wishing" a machine to produce more 1s than 0s. Hundreds of such experiments were run from the 1950s to the 2000s.
+### Wishing at a machine
+Researchers used a machine that gives a 1 or a 0 by pure chance, like an endless coin. A person sits before it and wishes for more 1s. Hundreds of such studies were done from the 1950s on.
 
-In **2006**, a large **meta-analysis** pooled **380 of these studies**. What it found:
-- A **statistically significant but extremely small** overall effect: a hit rate a tiny fraction of a percentage point above chance.
-- **Smaller studies showed bigger effects**, and larger studies showed effects close to zero. This pattern is a classic warning sign of **publication bias**.
-- The results varied hugely between studies (**heterogeneity**).
-- A computer simulation showed that **publication bias alone could produce** this kind of tiny effect and the small-study pattern.
-- The authors concluded that the existence of psychokinesis could not be established.
+In 2006 a [[meta-analysis = a study that joins the results of many studies into one overall result]] put **380** of them together. There was an effect, statistically significant and **extremely small**, a tiny part of one percent above chance.
 
-### Feeling the future: Bem and the replication crisis
-In **2011**, the respected psychologist **Daryl Bem** published nine experiments in a leading psychology journal claiming **precognition**: for example, that practising words **after** a memory test improved recall of those words **on** the test. Eight of nine experiments were "significant".
-- Independent teams, including a three-laboratory replication in 2012, repeated the experiments carefully and found **nothing**.
-- A large multi-lab study (the **Transparent Psi Project**, 2023) with over 2,000 participants and fully pre-registered methods found results **consistent with chance**.
-- Bem's paper became a famous example in the **replication crisis**: if standard methods could "prove" something so implausible, the methods themselves were the problem.
+### The clue in the small studies
+Then came the interesting finding. **Small** studies showed larger effects. **Large** ones showed almost none.
+
+If the effect were real, large studies should show it best. So why this pattern? Small studies give wild results in both directions. The good ones are printed, and the others lie in a drawer. The researchers let a computer play this through. **The drawer alone could produce the whole effect.** Their conclusion was that psychokinesis was not proven.
+
+Draw each study as a dot, with small ones below and large ones above, and you should see a funnel. When one lower corner is **missing**, think of the drawer. This is a **funnel plot**.
+
+### Feeling the future
+In 2011 Daryl **Bem**, a respected psychologist, printed nine experiments in a leading journal. People seemed to feel what was still to come. Eight of the nine were "significant".
+
+Others repeated them with care and found nothing. In the largest attempt the plan was fixed in public beforehand. What did more than 2,000 people score?
 
 :::widget guess
 {
@@ -428,21 +506,24 @@ In **2011**, the respected psychologist **Daryl Bem** published nine experiments
 }
 :::
 
-### What went wrong: the toolkit for judging claims
+The shock was good for psychology. If ordinary methods can "prove" this, then the **methods** were not strict enough. This was one start of the **replication crisis**. See [[what held up and what did not -> social/3.6]].
+
+### Six ways to fool yourself
 | Problem | In plain words |
 |---|---|
-| **Publication bias** (file drawer) | Failed studies are not published |
-| **p-hacking** | Trying many analyses until one is "significant" |
-| **Garden of forking paths** | Many small choices in analysis, made after seeing data |
-| **Low prior plausibility** | The claim contradicts well-established physics and biology |
-| **Small samples** | Unstable results that are more often false positives |
-| **No independent replication** | Only believers find the effect |
+| **Publication bias** | Failures stay in the drawer |
+| **p-hacking** | Try many sums until one works |
+| **Forking paths** | Small choices after seeing the data |
+| **Low plausibility** | It goes against all we know |
+| **Small samples** | Results that jump about |
+| **No outside check** | Only believers find it |
 
-And the fixes: **pre-registration**, **registered reports** (journals accept the study before results are known), **large multi-lab replications**, **open data**, and **adversarial collaborations** (sceptics and proponents design the study together).
-
-:::analogy Extraordinary claims need extraordinary evidence
-If a friend says she saw a cow in a Pune street, you believe her. If she says she saw a cow fly over the street, you want much more evidence. The more a claim contradicts what we already know works, the more and better evidence we need. This is Bayesian thinking: **prior plausibility matters**.
-:::
+### Six ways to protect yourself
+- **Pre-registration**: write the plan down in public first.
+- **Registered report**: the journal says yes to the plan before anyone knows the result.
+- **Large studies in many places**, and **open data**.
+- **Working together with an opponent**: a believer and a doubter plan it jointly.
+- **Independent repetition**, again and again.
 
 :::widget sort
 {
@@ -459,6 +540,14 @@ If a friend says she saw a cow in a Pune street, you believe her. If she says sh
 }
 :::
 
+### How much proof is enough?
+:::analogy A cow in the street
+A friend says that she saw a cow in a street in Pune. You believe her. She says that it flew over the street. Now you want far more than her word.
+:::
+
+The less a claim fits with what we know, the more proof it needs. Mathematicians call this **Bayesian** thinking: begin with how likely it was before, and let each piece of evidence move you. It holds for a flying cow, for a mind that moves machines, and for a tablet that "cures depression in days". More in [[claims against evidence -> research-methods/3.5]].
+
+### When it costs forty thousand rupees
 :::widget decide
 {
   "scene": "A wellness company in Mumbai advertises a “mind-energy healing” course for anxiety, citing “a meta-analysis of 380 studies proving mind-over-matter effects”. A client asks if she should pay ₹40,000 for it.",
@@ -471,10 +560,6 @@ If a friend says she saw a cow in a Pune street, you believe her. If she says sh
 }
 :::
 
-:::clinician
-The 2006 meta-analysis: 380 RNG studies from 117 reports (1959 to 2004); a very small but statistically significant overall effect, strongly and inversely related to sample size, with extreme heterogeneity; Monte Carlo simulation indicated publication bias could account for the main findings. Replies from parapsychology researchers disputed the publication-bias interpretation; other methodologists argued that the effect was too small and heterogeneous to interpret. Bem's 2011 experiments were followed in 2012 by failed replications (a three-lab attempt, and a series of seven experiments with more than 3,000 participants), and a 2011 Bayesian reanalysis argued that the evidence was weak given the prior. The Transparent Psi Project (2023): 2,115 participants, about 38,000 trials, success rate essentially at chance, with direct data deposition and independent auditing. Use these as teaching cases for evaluating any claim, including psychiatric ones: the same flaws appear in some drug and psychotherapy literatures.
-:::
-
 :::recall
 1. What did the 2006 meta-analysis of psychokinesis studies find? || A tiny but significant effect across 380 RNG studies, larger in small studies, highly heterogeneous, explainable by publication bias; psychokinesis not established.
 2. Why is "small studies show bigger effects" a warning sign? || It suggests publication bias: small positive studies get published, small null ones don't.
@@ -484,29 +569,41 @@ The 2006 meta-analysis: 380 RNG studies from 117 reports (1959 to 2004); a very 
 
 :::mcq
 Q: Which conclusion about psychokinesis is supported by the evidence?
-- It is proven by the 2006 meta-analysis
+- It is proven by the 2006 meta-analysis, which put together 380 separate studies
 - *It is not established; the small reported effects are plausibly explained by bias
-- It works only in India
-- It is used in psychiatric treatment
-> The authors themselves concluded it was not established.
+- It works only in India, among people who have meditated for many years
+- It is used in psychiatric treatment, mostly for people who hear or see things
+> The effect was tiny and can be explained by missing studies, so it is not established. The study of 2006 did not prove it; its authors said so. No country is an exception. No treatment in psychiatry uses it.
 
 Q: In a funnel plot, small studies cluster on the positive side and small negative studies are missing. This most likely shows:
 - A very strong real effect
 - *Publication bias or small-study effects
-- Perfect replication
-- That larger studies are wrong
-> Asymmetry suggests missing null results.
+- Perfect replication of the first study
+- That the larger studies are wrong
+> When small failures are missing on one side, they were probably never printed. A strong real effect would show in large studies too. It has nothing to do with perfect repetition. The larger studies are the more reliable ones.
 :::
 
 ## 3.6 Talking to patients about new treatments [core][advanced]
-Patients read headlines too. How you respond shapes whether they trust you, and whether they seek risky options elsewhere.
+All of this ends in one small room, with a person who has read a headline and is tired of being ill. What you know helps her only if she can hear it.
 
-### A four-step conversation
-1. **Ask what they have heard and hope for.** "What did you read? What would you want it to do for you?"
-2. **Give the honest status.** Approved, in trials, mixed, or not established, with what that means.
-3. **Weigh it for them.** Their history, risks, costs, legal status in India, and what proven options remain untried.
-4. **Keep the door open.** "If this becomes available and suits you, I'll tell you. Meanwhile, here is what we can do now."
+### Four steps
+1. **Ask first.** "What have you read? What would you want it to do for you?"
+2. **Say the honest status.** Approved, in trials, mixed or not established, and what that means.
+3. **Weigh it for her.** Her illness, the risks, the cost, the law in India, and what has not been tried yet.
+4. **Keep the door open.** "If this becomes available and fits you, I will tell you. Here is what we can do now."
 
+Step one is the one people skip. She may not want ketamine. She may want to hear that somebody has not given up on her.
+
+### Words you can use
+:::sounds In the clinic
+"I can see why this gives you hope."
+"It is being tested. Nobody knows yet whether it is safe for someone with your history."
+"You are right to ask. Let us look at what we have not tried."
+:::
+
+Do not make the risks larger than they are. The moment she finds out, she stops telling you what she plans.
+
+### A weekend that promises too much
 :::widget decide
 {
   "scene": "Mrs Banerjee, 47, from Kolkata, has had depression for ten years and has tried four antidepressants. She has booked a ₹1.5 lakh ‘ketamine and psilocybin retreat’ abroad that promises “one weekend to reset your brain”. She asks your opinion.",
@@ -519,8 +616,21 @@ Patients read headlines too. How you respond shapes whether they trust you, and 
 }
 :::
 
-:::clinician
-Ethics in India: the Mental Healthcare Act 2017 gives patients rights to information about their treatment and to informed consent, and prohibits certain treatments (for example unmodified ECT). Prescribing an unapproved product requires either a regulated clinical trial (registered with CTRI and approved by an ethics committee and the CDSCO) or a recognised compassionate-use pathway; recommending illegal substances can expose clinicians to liability under the NDPS Act. Document the discussion, the status information you gave, and the alternatives offered. Evidence-based options for treatment-resistant depression in India include optimisation and switching, augmentation (lithium, atypical antipsychotics), combination antidepressants, ECT, rTMS, and psychotherapy (CBT, behavioural activation, IPT, CBASP for chronic depression).
+### What has not been tried yet?
+When a depression has not lifted, there is nearly always a next step with good evidence:
+
+- the right dose for long enough, taken regularly
+- another medicine, or a second one added, such as lithium
+- therapy, if there has been none
+- [[rTMS = repetitive transcranial magnetic stimulation, magnetic pulses to the scalp that change activity in the brain, without anaesthesia]], or **ECT**
+
+[[The pathway for resistant depression -> antidepressants/5.5]] puts them in order.
+
+### The law in India
+The **Mental Healthcare Act 2017** gives every patient the right to understand a treatment and to say yes or no. An unapproved medicine may be used only in a **registered trial** with approval of the ethics committee and the CDSCO, or by another route the law allows. Helping someone to get an illegal drug can bring **you** under the NDPS Act.
+
+:::word In the case sheet
+"Patient asked about psilocybin. Explained: not approved, illegal in India, possible harms. Discussed alternatives: augmentation, rTMS, ECT. Patient will think about it. Review in one week."
 :::
 
 :::recall
@@ -530,35 +640,38 @@ Ethics in India: the Mental Healthcare Act 2017 gives patients rights to informa
 
 :::mcq
 Q: A patient asks about a treatment you know is only in phase 2 trials. The best first step is:
-- Tell them it doesn't work
-- Prescribe it off-label
+- Tell them it doesn't work and that they should forget it
+- Prescribe it off-label, with consent, in a small dose
 - *Ask what they have heard and what they hope it would do
-- Refer them to the company
-> Start by understanding their hopes and information.
+- Refer them to the company, which knows most about it
+> Ask first, and you learn what she hopes for and what she has already planned. "It doesn't work" is more than anyone knows. Something in phase 2 is not on the market, so it cannot be prescribed off-label. Sending her to the company leaves her alone with an advertisement.
 :::
 
 # Part IV · Exam zone
 
 ## 4.1 Short notes and viva [core]
-### Short notes (5 marks each)
-- Ketamine and esketamine in depression: mechanism, evidence, safety, status.
-- Psychedelic-assisted therapy: MDMA and psilocybin, evidence and the regulatory story.
-- Xanomeline-trospium: mechanism and place in therapy.
-- GLP-1 agonists and psychiatry.
-- HiTOP versus RDoC.
-- Pharmacogenomics in Indian practice.
-- How to evaluate an extraordinary claim, using psychokinesis research.
+Write each note in about eight minutes: what it is, how it works, the evidence, its status **with a date**, one criticism.
 
-### Long answer skeleton
-**Critically discuss recent advances in the treatment of depression. (15 marks)**
-1. The problem: treatment resistance and slow onset.
-2. Rapid-acting: ketamine and esketamine (mechanism, evidence, status, risks).
-3. Psychedelics: psilocybin (COMP360 phase 3), status and caveats.
-4. Neurosteroids: zuranolone for postpartum depression.
-5. Neuromodulation: rTMS and newer accelerated protocols (link to the depression module).
-6. Inflammation and pharmacogenomics: research status.
-7. Evaluation: effect sizes, blinding, cost, access in India.
-8. Conclusion: genuine new tools, but hype exceeds evidence for several.
+### Short notes on treatments, five marks each
+- **Ketamine and esketamine**: NMDA block, hours and not weeks, fades, blood pressure and dissociation, what is approved.
+- **Psychedelic-assisted therapy**: MDMA refused in 2024 and handed in again in 2026; psilocybin under review; people can guess.
+- **Xanomeline-trospium**: M1 and M4 in the brain, trospium outside, approved in 2024, ARISE failed.
+- **GLP-1 medicines**: no more suicide, early hope in alcohol use, weight gain; eating disorders, lithium, clozapine.
+
+### Short notes on ideas, five marks each
+- **HiTOP and RDoC**: symptoms that go together, or systems of the brain; both for research.
+- **Genes and medicines in India**: HLA-B*15:02 before carbamazepine, CYP tests in chosen cases, panels oversold.
+- **Judging an extraordinary claim**: 380 studies, the clue in the small ones, Bem, and the remedies.
+
+### Long answer: recent advances in the treatment of depression (15 marks)
+1. **The problem**: many are not helped by the first medicines, and all are slow.
+2. **Fast ones**: ketamine and esketamine.
+3. **Psychedelics**: psilocybin, two phase 3 trials, modest difference, not yet approved.
+4. **Neurosteroids**: zuranolone after childbirth.
+5. **Stimulation**: rTMS, also in shorter and denser courses.
+6. **In research**: inflammation, gene tests.
+7. **Judgement**: size of the effect, blinding, cost, what can be had in India.
+8. **Conclusion**: real new tools, and more hope than proof for several of them.
 
 :::viva
 When did the FDA approve xanomeline-trospium? :: 26 September 2024.
@@ -576,173 +689,175 @@ What is a registered report? :: A study accepted by a journal on its methods bef
 :::
 
 ## 4.2 Module test [core]
+Questions from the whole topic. Watch the dates in them.
+
 :::mcq
 Q: Which phase of drug development first tests a drug in a small group mainly for safety and dose?
 - *Phase 1
 - Phase 2
 - Phase 3
 - Phase 4
-> Phase 1.
+> Phase 1 is the small first step for safety and dose. Phase 2 looks for a sign of benefit. Phase 3 proves it in many. Phase 4 follows approval.
 
 Q: "Breakthrough therapy designation" means:
-- Approval for marketing
+- Approval for marketing, but only to people who are severely ill
 - *Extra regulatory guidance because early results look promising
-- A drug has been withdrawn
-- The trial was stopped for harm
-> Not approval.
+- A drug has been withdrawn after a rare but serious side effect
+- The trial was stopped for harm before all patients had joined
+> It brings extra guidance because early results look good. It is no permission to sell. It is not a withdrawal. Nobody stops a trial because of it.
 
 Q: A trial with a huge sample shows a 1-point difference on a 60-point depression scale. This is:
-- Clinically large
+- Clinically large, since so many took part
 - *Likely significant but clinically small
-- Impossible
-- Proof of no effect
-> Significance is not importance.
+- Impossible in a trial of such a huge size
+- Proof of no effect, as 1 is close to 0
+> With a huge sample even 1 point is significant, and a patient would hardly notice it. It is not large. It is quite possible, and in fact common. It does show an effect, only a tiny one.
 
 Q: Ketamine's rapid antidepressant effect is linked to:
-- Serotonin reuptake inhibition
+- Serotonin reuptake inhibition that starts within the first hour
 - *NMDA blockade followed by increased synaptic plasticity signalling
-- Dopamine D2 blockade
-- GABA-A enhancement
-> Glutamate-based mechanism.
+- Dopamine D2 blockade in the brain's pathways for reward
+- GABA-A enhancement that calms the whole cortex for a few days
+> NMDA receptors are blocked, and signals for new connections follow. Serotonin reuptake is the way of SSRIs. D2 is the way of antipsychotics. GABA-A is the way of zuranolone.
 
 Q: Which is TRUE of esketamine?
-- It is taken as a daily tablet at home
+- It is taken as a daily tablet at home, once two ordinary antidepressants have not helped enough
 - *Patients are observed in clinic after each dose because of dissociation and blood pressure rises
-- It has no misuse potential
-- It is a psychedelic mushroom extract
-> Supervised administration.
+- It has no misuse potential, because the spray holds only one half of the ketamine mixture
+- It is a psychedelic mushroom extract, given with music and with two therapists in the room
+> Patients are watched because they may feel unreal and their blood pressure rises. It is not a tablet for home. It can be misused. The mushroom drug is psilocybin.
 
 Q: The main concerns of the 2024 FDA panel on MDMA-assisted therapy included:
-- Weight gain
+- Weight gain and raised blood sugar in most of the patients
 - *Functional unblinding, expectancy and gaps in safety data
-- Lack of any effect at all
-- Liver failure in most patients
-> Led to the August 2024 decision.
+- Lack of any effect at all on the symptoms of PTSD
+- Liver failure in most patients who took a second dose
+> People could guess, hope played in, and safety data were missing. Weight gain was not the matter. There was an effect in the trials. Liver failure in most patients did not occur.
 
-Q: As of November 2026, psilocybin (COMP360) for treatment-resistant depression is:
-- FDA-approved
+Q: As of December 2026, psilocybin (COMP360) for treatment-resistant depression is:
+- FDA-approved, but only for clinics with two trained therapists in the room
 - *Supported by positive phase 3 trials, with an FDA application under review
-- Rejected by the FDA
-- Approved in India
-> Not yet approved.
+- Rejected by the FDA in 2024, because almost everyone guessed their group
+- Approved in India for a few research hospitals with a special licence
+> Two good trials and an application under review is the state. It is not yet approved by the FDA. The FDA has not rejected it; the drug it refused in 2024 was MDMA. India has not approved it.
 
-Q: In India, psilocybin mushrooms and MDMA are:
+Q: In India, psilocybin and MDMA are:
 - Over-the-counter supplements
 - Approved medicines
 - *Controlled under the NDPS Act
-- Unregulated
-> Illegal outside licensed research.
+- Unregulated by any law
+> Both fall under the NDPS Act. They are not supplements, not approved medicines, and not free of rules.
 
 Q: Xanomeline-trospium is notable because it:
-- Is a long-acting dopamine blocker
+- Is a long-acting dopamine blocker that needs only one injection in three months
 - *Treats schizophrenia mainly through muscarinic receptors rather than D2 blockade
-- Causes more weight gain than olanzapine
-- Is approved for depression
-> New mechanism.
+- Causes more weight gain than olanzapine, which limits its use to severe cases
+- Is approved for depression that has not responded to two other medicines
+> It works through muscarinic receptors and not by blocking D2. It is not a long-acting dopamine blocker. It causes less weight gain than olanzapine. It is not approved for depression.
 
 Q: Which condition is a contraindication or major caution for xanomeline-trospium?
 - Hypertension only
 - *Urinary retention
 - Asthma
 - Hair loss
-> Anticholinergic component.
+> Trospium can stop the bladder from emptying, so urinary retention rules it out. High blood pressure needs watching but is not the point here. Asthma and hair loss are not on the list.
 
 Q: Zuranolone was NOT approved by the FDA for:
-- Postpartum depression
+- Postpartum depression in adults
 - *Major depressive disorder in general
-- Any condition
-- Women
-> Approved for PPD only.
+- Any condition in any age group
+- Women who have recently given birth
+> The FDA said no for major depression in general. It said yes for postpartum depression. So "any condition" is wrong. It is a medicine for women after childbirth.
 
 Q: Which practical point applies when a patient on lithium starts a GLP-1 medicine?
-- Stop lithium immediately
+- Stop lithium immediately, because the two medicines must never be given together
 - *Watch for dehydration from vomiting or diarrhoea, which can raise lithium levels
-- GLP-1 medicines lower lithium levels to zero
-- No interaction is possible
-> Monitor levels if GI losses occur.
+- GLP-1 medicines lower lithium levels to zero, so the lithium dose must be doubled
+- No interaction is possible, since one is injected and the other is swallowed
+> Vomiting and diarrhoea dry out the body, and lithium rises. Stopping lithium at once risks a relapse. The level does not fall to zero. The two can affect each other through the loss of water.
 
 Q: The best current summary of GLP-1 medicines and suicidality is:
-- Proven to cause suicide
+- Proven to cause suicide, above all in young people, so the warnings were made stronger in 2026
 - *Large analyses found no increased risk; the FDA asked for warnings to be removed in January 2026
-- Never studied
-- Banned in Europe
-> Regulatory conclusions.
+- Never studied, because people with depression are not allowed to take these medicines at all
+- Banned in Europe after the reports of 2023, although the American authority still allows them
+> Large studies found no higher risk, and the FDA asked for the warnings to go. Nothing was proven about causing suicide. They have been studied a great deal. Europe did not ban them.
 
 Q: The infliximab trial in depression suggested that immune treatments:
-- Help everyone with depression
-- Make depression worse
+- Help everyone with depression a little
+- Make depression worse in most people
 - *May help only those with raised inflammation
-- Should replace antidepressants
-> Subgroup effect.
+- Should replace antidepressants in time
+> Only those with raised inflammation seemed to gain. So it did not help everyone. On average it did not make the depression worse. It replaces no antidepressant.
 
 Q: A young woman with new psychosis, seizures, abnormal mouth movements and unstable pulse should first be investigated for:
-- Schizophrenia only
+- Schizophrenia only, as she is young
 - *Autoimmune (anti-NMDA receptor) encephalitis
-- Malingering
-- Personality disorder
-> Medical emergency.
+- Malingering to avoid work or an exam
+- Personality disorder with dissociation
+> Seizures, odd mouth movements and an unstable pulse point to encephalitis, which is an emergency. Schizophrenia does not explain them. Nobody can pretend an unstable pulse. A personality disorder does not begin like this.
 
 Q: Polygenic risk scores are not used to diagnose individuals because:
-- They are illegal
+- They are illegal in most countries, except for research that the state has approved
 - *They predict weakly for individuals and less accurately in non-European ancestries
-- They are always perfectly accurate
-- They test only one gene
-> Group-level, not individual-level, tools.
+- They are always perfectly accurate, so that the result would frighten the family
+- They test only one gene, while several genes are now known to raise the risk
+> For one person they say little, and less still when the ancestors were not European. They are not illegal. They are far from always accurate. They add up many genes and not one.
 
 Q: The HLA-B*15:02 test prevents:
-- Weight gain with olanzapine
+- Weight gain with olanzapine in young men
 - *Serious skin reactions with carbamazepine
-- Lithium toxicity
-- Serotonin syndrome
-> SJS/TEN.
+- Lithium toxicity in older people
+- Serotonin syndrome with two SSRIs
+> It lowers the danger of severe skin reactions with carbamazepine. Weight on olanzapine, lithium poisoning and serotonin syndrome have nothing to do with this gene.
 
 Q: Which is an RDoC domain?
-- Internalising
+- Internalising problems
 - Thought disorder
 - *Positive valence systems
-- Detachment
-> The others are HiTOP spectra.
+- Detachment from others
+> Positive valence systems are a domain of RDoC. Internalising, thought disorder and detachment are spectra of HiTOP.
 
 Q: HiTOP differs from DSM mainly because it is:
-- Older
+- Older, and has been revised more often over the last century
 - *Dimensional and built from how symptoms statistically cluster
-- Used for insurance
-- Based on brain scans only
-> Empirical, dimensional.
+- Used for insurance and court papers in most of the world
+- Based on brain scans only, with no questions about symptoms
+> It uses scales and is built from symptoms that go together. It is newer than the DSM, not older. Insurance uses DSM or ICD. It rests on what people report and not on scans.
 
 Q: A 2024 study of clinical prediction models across several trials found that:
-- Models always generalise
+- Models always generalise, once they have learned from enough people
 - *Models that worked within one trial failed across other trials
-- AI is better than clinicians in all cases
-- Prediction is impossible in medicine
-> External validation matters.
+- AI is better than clinicians in all cases, even with little data
+- Prediction is impossible in medicine, whatever data are collected
+> Models did well at home and failed elsewhere. So they do not always generalise. The study did not compare them with clinicians in all cases. It did not show that prediction is impossible.
 
 Q: Which statement about AI chatbots in mental health is fair?
-- They are approved therapy devices in India
+- They are approved therapy devices in India, so a hospital may offer them to its patients in place of a waiting list for therapy
 - *Evidence is early; one RCT of a purpose-built chatbot is promising, and general chatbots have responded unsafely to people at risk
-- They never make mistakes
-- They have been banned worldwide
-> Promising but unproven.
+- They never make mistakes, because each answer is checked against treatment guidelines before the person on the other end sees it
+- They have been banned worldwide, after general chatbots gave unsafe answers to people who were thinking about harming themselves
+> The evidence is young, and general chatbots have answered dangerously. No such device is approved in India. They do make mistakes. They are not banned worldwide.
 
 Q: In the 2006 psychokinesis meta-analysis, larger studies showed:
-- The biggest effects
+- The biggest effects, because they could measure small changes well
 - *Effects close to zero, while small studies showed larger effects
-- Exactly the same effects as small studies
-- Negative effects only
-> A small-study effect, a warning of bias.
+- Exactly the same effects as small studies, which speaks for psychokinesis
+- Negative effects only, as if the mind pushed the other way
+> Large studies came close to zero, and small ones showed more. So the biggest effects were not in the large ones. The effects were not the same. They were not only negative.
 
 Q: Bem's 2011 precognition findings are best described as:
-- Confirmed by many replications
+- Confirmed by many replications in several countries
 - *Not replicated by independent, pre-registered studies
-- Used in clinical practice
-- Proof of psychokinesis
-> A landmark case in the replication crisis.
+- Used in clinical practice to foresee a relapse
+- Proof of psychokinesis in ordinary students
+> Careful repetition found nothing. So many confirmations did not happen. No clinic uses it. It was about feeling the future and proves nothing about moving things.
 
 Q: Which practice best protects against p-hacking?
 - Stopping data collection when results become significant
 - Reporting only the best outcome
 - *Pre-registering the analysis plan
 - Using smaller samples
-> Pre-registration fixes choices in advance.
+> A plan written down first leaves no room for trying until it works. Stopping when it becomes significant is itself a form of p-hacking. So is reporting only the best result. Smaller samples make it worse.
 :::
 `;

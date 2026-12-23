@@ -10,7 +10,7 @@ export const meta: ModuleMeta = {
   num: 32,
   title: "What's new in psychiatry",
   emoji: "🔭",
-  tagline: "Psychedelics, new medicines, GLP-1, inflammation, genes, new diagnostic maps and AI, each with its honest status (as of November 2026)",
+  tagline: "Psychedelics, new medicines, GLP-1, inflammation, genes, new diagnostic maps and AI, each with its honest status (as of December 2026)",
   when: "Open to all levels",
   outcomes: [
     "Explain how a new treatment moves from trial to approval, and read effect sizes, placebo response and blinding critically",
@@ -20,7 +20,7 @@ export const meta: ModuleMeta = {
     "Separate validated digital and AI tools from hype, and use psychokinesis research to judge extraordinary claims",
   ],
   writeTask:
-    "On paper, from memory: the five status labels with one example each; the mechanism, status and two side effects of esketamine, xanomeline-trospium and zuranolone; the MDMA regulatory story in four dates; the six RDoC domains and five HiTOP spectra; and the six problems in the claims-vs-evidence toolkit with their fixes. Then check and correct in red.",
+    "On paper, from memory: the five status labels with one example each; the mechanism, status and two side effects of esketamine, xanomeline-trospium and zuranolone; the MDMA regulatory story in five dates; the six RDoC domains and five HiTOP spectra; and the six problems in the claims-vs-evidence toolkit with their fixes. Then check and correct in red.",
   activities: [
     act.lesson("ad-1", "Quiz: antidepressant classes and timing", "Old medicines, so you can see what is new."),
     act.lesson("ap-1", "Quiz: typical vs atypical", "Where a muscarinic antipsychotic fits."),
