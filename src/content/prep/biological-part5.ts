@@ -233,7 +233,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "Environmental differences in diet explain the different syndromes",
       "The two deletions must be in completely different chromosomes",
       "Child Y has fragile X syndrome",
-      "Genomic imprinting: genes in this region are expressed only from one parent's copy, so losing the paternal copy gives Prader-Willi syndrome and losing the maternal copy gives Angelman syndrome",
+      "Imprinting: genes here are expressed from only one parent's copy",
     ],
     answer: 3,
     explanation:
@@ -543,7 +543,7 @@ export const QUESTIONS: PrepQuestion[] = [
     passage:
       "Twin study results for a personality trait (sample of 2,000 pairs): MZ reared together r = 0.48; DZ reared together r = 0.20; MZ reared apart r = 0.45. Adoptive siblings reared together (no genetic relationship) r = 0.03.",
     options: [
-      "Genetic influence is substantial, shared environment is negligible, and the DZ correlation less than half the MZ correlation suggests non-additive genetic effects",
+      "Genes matter, shared environment hardly does, and non-additive effects are likely",
       "The trait is entirely environmental",
       "Shared family environment contributes substantially to this trait",
       "Heritability is 100%",

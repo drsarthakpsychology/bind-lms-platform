@@ -113,7 +113,7 @@ export const PART: PrepQuestion[] = [
     "A 27-year-old man was given haloperidol 10 mg intramuscularly three times over 24 hours for agitation on an acute ward. Two days later he is mute and rigid, with temperature 39.6 °C, pulse 132, fluctuating blood pressure and profuse sweating. CK is 18,000 IU/L and creatinine is rising.",
     "What is the most appropriate management?",
     [
-      "Stop the antipsychotic, transfer to medical care for cooling and intravenous fluids, and consider lorazepam, bromocriptine or dantrolene",
+      "Stop haloperidol; urgent medical care with cooling and fluids",
       "Switch haloperidol to olanzapine and give paracetamol",
       "Give cyproheptadine for serotonin toxicity",
       "Start ECT immediately as the only treatment",
@@ -286,7 +286,7 @@ export const PART: PrepQuestion[] = [
     [
       "Reassure the family that this is baby blues and review in a week",
       "Start an SSRI and refer for outpatient CBT",
-      "Treat as a psychiatric emergency: admit, ideally to a mother and baby unit, assess risk to mother and infant, and start antipsychotic or mood-stabilising treatment",
+      "Admit urgently, assess risk to both, and start medicine",
       "Separate mother and baby permanently and inform child protection",
     ],
     2,
@@ -529,7 +529,7 @@ export const PART: PrepQuestion[] = [
     "thiamine",
     3,
     "For a patient with suspected Wernicke's encephalopathy, commonly used UK guidance recommends parenteral thiamine at what dose initially?",
-    ["100 mg once daily orally", "500 mg intravenously three times daily for about 3 days", "100 mg intravenously once", "50 mg intramuscularly weekly"],
+    ["100 mg orally once daily for about 3 days", "500 mg intravenously three times daily for about 3 days", "100 mg intravenously as a single dose", "50 mg intramuscularly once a week"],
     1,
     "Royal College of Physicians guidance recommends about 500 mg intravenous thiamine three times a day for 2 to 3 days, then 250 mg daily for a further period if there is a response; lower doses are used for prophylaxis. Oral or single small doses do not reach adequate brain levels. Weekly dosing is far too infrequent.",
     { module: "substance", ref: "RCP Wernicke guidance; Thomson" },
@@ -551,7 +551,7 @@ export const PART: PrepQuestion[] = [
     "A 48-year-old man admitted for pancreatitis 60 hours ago becomes agitated, tremulous, sweaty and disoriented, and is picking at invisible threads. Pulse 124, temperature 38.1 °C, BP 168/100. He drinks about 20 units a day. He has been given intravenous dextrose without thiamine.",
     "Which set of actions is most appropriate?",
     [
-      "High-dose parenteral thiamine, benzodiazepine titrated to symptoms, fluids and electrolyte correction, and search for infection",
+      "Benzodiazepine, high-dose parenteral thiamine, fluids and infection search",
       "Haloperidol 10 mg intravenously as monotherapy and physical restraint",
       "Oral thiamine 100 mg and observation",
       "Start disulfiram to prevent further drinking",

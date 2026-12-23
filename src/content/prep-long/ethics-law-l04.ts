@@ -496,7 +496,7 @@ Conversion therapy refers to any attempt to change a person's sexual orientation
 - The Mental Healthcare Act 2017 forbids discrimination on the basis of sexual orientation and requires that diagnosis not be based on non conformity with social or moral values.
 - In 2021, in S Sushma v Commissioner of Police, the Madras High Court directed action against professionals involved in conversion therapy.
 - In 2022 the National Medical Commission declared conversion therapy professional misconduct for doctors.
-- The Transgender Persons (Protection of Rights) Act 2019 protects gender identity.
+- The Transgender Persons (Protection of Rights) Act 2019 bans discrimination against transgender people. A 2026 amendment removed its right to a self-perceived identity and added a medical board step before an identity certificate; it is being challenged in the Supreme Court.
 
 ## Professional response
 - Never offer or refer for conversion therapy, even under family pressure.

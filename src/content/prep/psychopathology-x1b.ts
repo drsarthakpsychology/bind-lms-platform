@@ -367,13 +367,13 @@ export const PART: PrepQuestion[] = [
     "NMD",
     "According to the National Crime Records Bureau's suicide data for India in recent years, which statement is correct?",
     [
-      "Poisoning is the most common method recorded, ahead of hanging",
+      "Failure in examinations is the largest recorded cause",
       "Most recorded suicides occur in people aged over 60 years",
-      "Hanging leads; family problems and illness are the top causes",
+      "Family problems and illness are the leading recorded causes",
       "Women account for about two-thirds of all recorded suicides",
     ],
     2,
-    "In recent NCRB reports hanging accounts for more than half of recorded suicides, with poisoning second; 'family problems' and 'illness' are the largest recorded cause categories, and most deaths are in people aged 18 to 45. Men account for about 73% of recorded suicides (73.5% in the 2024 report, with hanging at 62% and family problems and illness at about 34% and 18%), so the claim that women make up two-thirds reverses the sex ratio, although young Indian women have high rates compared with women worldwide. The data are known to under-count and to misclassify causes, which is why independent studies such as the Million Death Study are also cited.",
+    "In recent NCRB reports 'family problems' and 'illness' are the largest recorded cause categories, about 34% and 18% in the 2024 report, and most deaths are in people aged 18 to 45. Failure in examinations is recorded in only a small share, though student deaths are a serious concern. People over 60 make up a minority. Men account for about 73% of recorded suicides, so the claim that women make up two-thirds reverses the sex ratio, although young Indian women have high rates compared with women worldwide. The data are known to under-count and to misclassify causes, which is why independent studies such as the Million Death Study are also cited.",
     { module: "suicide", ref: "NCRB Accidental Deaths and Suicides in India, recent reports" },
   ),
   q.mcq(
@@ -459,7 +459,7 @@ export const PART: PrepQuestion[] = [
       "Risk cannot be judged until a standard risk scale is scored",
     ],
     0,
-    "Several strong warning signs cluster: the first weeks after discharge carry the highest suicide risk of any period; sudden calm after severe depression can follow a decision to die; giving away possessions and making a will are final acts; and he is male, separated, living alone, drinking heavily and has access to a lethal method (pesticides, a leading method in rural India). Denial of intent does not outweigh this evidence, so a low-risk judgement is unsafe. Routine 3-month review ignores the acute danger. Risk scales have poor predictive value for individuals and must not delay clinical judgement, means restriction and urgent safety planning.",
+    "Several strong warning signs cluster: the first weeks after discharge carry the highest suicide risk of any period; sudden calm after severe depression can follow a decision to die; giving away possessions and making a will are final acts; and he is male, separated, living alone, drinking heavily and has pesticide at hand. Denial of intent does not outweigh this evidence, so a low-risk judgement is unsafe. Routine 3-month review ignores the acute danger. Risk scales have poor predictive value for individuals and must not delay clinical judgement, means restriction and urgent safety planning.",
     { module: "suicide", ref: "Kaplan, suicide risk assessment; NICE self-harm guidance" },
   ),
   q.ps(
