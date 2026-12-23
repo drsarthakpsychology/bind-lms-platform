@@ -4,9 +4,11 @@ import * as React from "react";
 import Link from "next/link";
 import { MessageCircleQuestion } from "lucide-react";
 
+import { DetailsFound } from "@/components/forms/details-found";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 import { flush, keep, keepFor, type KeptDoubt } from "@/lib/doubts/outbox";
 import { askWords, placeLine, samePlace, WRONG_TEXT, type DoubtPlace } from "@/lib/doubts/place";
+import { findPatientDetails, type PatientDetail } from "@/lib/privacy/patient-details";
 import { cn } from "@/lib/utils";
 
 /**
@@ -39,7 +41,7 @@ function spots(fresh = false): Promise<Spots | undefined> {
 /** For tests. */
 export const forgetSpots = () => (cache = null);
 
-const send = async (d: KeptDoubt) => (await actions()).askDoubt({ title: d.title, body: d.body, place: d.place, clientId: d.clientId, expectUser: d.owner, acceptConduct: d.acceptConduct });
+const send = async (d: KeptDoubt) => (await actions()).askDoubt({ title: d.title, body: d.body, place: d.place, clientId: d.clientId, expectUser: d.owner, acceptConduct: d.acceptConduct, falseAlarm: d.falseAlarm });
 const newId = () => `w${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
 const small = "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-link outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -52,6 +54,7 @@ export function AskHere({ place: at, className }: { place: Omit<DoubtPlace, "pat
   const [wrong, setWrong] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [note, setNote] = React.useState<string | null>(null);
+  const [patient, setPatient] = React.useState<PatientDetail[] | null>(null);
   const clientId = React.useRef("");
 
   React.useEffect(() => {
@@ -79,13 +82,17 @@ export function AskHere({ place: at, className }: { place: Omit<DoubtPlace, "pat
   const sending: DoubtPlace = { ...place, ...(wrong && place.q ? { wrong: true } : {}) };
   const needsRules = data?.conduct && !data.conduct.accepted ? data.conduct : null;
 
-  async function submit() {
+  async function submit(falseAlarm = false) {
     const words = askWords(text, wrong);
     if (!words) return setNote("Write your question first.");
-    setBusy(true);
     setNote(null);
+    // Checked here first: words kept for later must not be refused when nobody is looking.
+    const found = falseAlarm ? [] : findPatientDetails(words.title, words.body);
+    setPatient(found.length ? found : null);
+    if (found.length) return;
+    setBusy(true);
     clientId.current ||= newId();
-    const d: KeptDoubt = { clientId: clientId.current, owner: data?.owner ?? "", ...words, place: sending, acceptConduct: needsRules ? true : undefined };
+    const d: KeptDoubt = { clientId: clientId.current, owner: data?.owner ?? "", ...words, place: sending, acceptConduct: needsRules ? true : undefined, ...(falseAlarm ? { falseAlarm: true } : {}) };
     let error: string | null;
     try {
       error = (await send({ ...d, owner: d.owner })).error;
@@ -147,7 +154,7 @@ export function AskHere({ place: at, className }: { place: Omit<DoubtPlace, "pat
             rows={4}
             maxLength={4000}
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => { setPatient(null); setText(e.target.value); }}
             placeholder={wrong ? "Why? (optional)" : "What is not clear?"}
             className="w-full rounded-md border-2 border-foreground bg-card px-3 py-2 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
           />
@@ -158,6 +165,7 @@ export function AskHere({ place: at, className }: { place: Omit<DoubtPlace, "pat
               ))}
             </ul>
           ) : null}
+          {patient ? <DetailsFound found={patient} busy={busy} onFalseAlarm={() => void submit(true)} /> : null}
           {note ? (
             <p role="status" className="text-sm font-semibold">
               {note}

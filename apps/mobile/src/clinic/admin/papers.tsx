@@ -29,7 +29,7 @@ const ORDER: W.ClinicOpdPaperFilter[] = ["waiting", "missing", "late", "redo", "
 /** Who may open this list: the server says no (403) to anyone else. */
 export const NO_ACCESS = "Only the Super Admin and staff who accept case PDFs can open this. Ask a Super Admin for access.";
 
-export const paperMeta = (p: Paper): string => [`Case on ${dateLabel(p.caseDate)}`, p.caseSource === "opd" ? "" : "done offline", p.version > 1 ? `version ${p.version}` : "", p.late ? "late" : "", p.reviewer && p.reviewedAt ? `reviewed by ${p.reviewer}` : ""].filter(Boolean).join(" · ");
+export const paperMeta = (p: Paper): string => [`Case on ${dateLabel(p.caseDate)}`, p.caseSource === "opd" ? "" : "done offline", p.version > 1 ? `version ${p.version}` : "", p.late ? "late" : "", p.check?.found.length ? "please look" : p.check?.scan ? "scan, please look" : "", p.reviewer && p.reviewedAt ? `reviewed by ${p.reviewer}` : ""].filter(Boolean).join(" · ");
 const STATUS_WORD: Partial<Record<Paper["status"], string>> = { submitted: "To review", under_review: "Opened", approved: "Approved", changes_requested: "Changes asked", rejected: "Not accepted" };
 
 /** The papers to go through one by one: those waiting for review, oldest first. */

@@ -8,6 +8,8 @@ export type InboxThreadV2 = {
   title: string;
   body: string;
   concern: boolean;
+  /** The mark when it may name a patient. */
+  details?: string | null;
   reason: string;
   author: string;
   authorHref: string;
@@ -70,6 +72,7 @@ export function InboxV2({
                   {" · "}
                   {t.when}
                 </p>
+                {t.details ? <p className="type-small font-semibold text-status-alert-fg">{t.details}</p> : null}
                 {t.body ? <p className="max-w-[70ch] type-small whitespace-pre-line [overflow-wrap:anywhere]">{t.body}</p> : null}
                 {t.followUp ? (
                   <blockquote className="max-w-[70ch] border-l-2 border-link pl-3 type-small [overflow-wrap:anywhere]">

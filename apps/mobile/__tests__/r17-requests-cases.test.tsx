@@ -187,6 +187,14 @@ describe("one PDF for an OPD day", () => {
     await wf(() => expect(post).toHaveBeenLastCalledWith("/clinic/admin/opd/visits/p1", { decision: "take_back" }));
   });
 
+  it("admin: a scan and a false alarm carry a mark", async () => {
+    await signInAs("admin@example.com");
+    serve(visits({ waiting: [{ ...V, check: { scan: true, found: ["phone"] } }] }));
+    await render(withToast(<AdminOpdPapersScreen />));
+    expect(await screen.findByText("Scan, please look", {}, { timeout: 8000 })).toBeTruthy();
+    expect(screen.getByText("Please look: this may hold a phone number. The student chose false alarm.")).toBeTruthy();
+  });
+
   it("admin: Send back needs what to fix; an accepted one can be taken back", async () => {
     await signInAs("admin@example.com");
     serve(visits({ waiting: [V], accepted: [{ ...V, assignmentId: "a2", paperId: "p2", state: "accepted", attendance: "present" }] }));

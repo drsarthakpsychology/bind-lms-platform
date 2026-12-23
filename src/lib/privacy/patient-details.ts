@@ -1,6 +1,7 @@
 /**
- * Stops patient details leaving in OPD work. A patient is never named in what
- * a student sends: no name, phone number, email or ID number.
+ * Stops patient details leaving in OPD work, typed assignments and doubts. A
+ * patient is never named in what a student sends: no name, phone number, email
+ * or ID number. A student can say "false alarm"; the admin then sees a mark.
  *
  * Pure and quiet on purpose: it answers WHAT KIND of thing was found, never the
  * text itself, so nothing here can end up in a log, an error report or a
@@ -14,8 +15,8 @@ export type PatientDetail = "phone" | "email" | "id" | "name";
 export const PATIENT_DETAIL_WORDS: Record<PatientDetail, string> = {
   phone: "a phone number",
   email: "an email address",
-  id: "an ID number, like Aadhaar",
-  name: "a name, on a line that starts with Name:",
+  id: "an ID number like Aadhaar",
+  name: `the name after "Name:"`,
 };
 
 const EMAIL = /[^\s@]+@[^\s@]+\.[a-z]{2,}/i;
@@ -32,11 +33,21 @@ const NAME = /^[\s*\-•\d.)]*(?:(?:the\s+)?(?:patient|pt|client|full|first|last
 /** Saying the name is kept out is fine. */
 const NO_NAME = /^(?:n\/?a|nil|none|not\b.*|no name.*|withheld.*|removed.*|hidden.*|confidential.*|anonymous.*|x+|[-–._*]+)\s*$/i;
 
+/** On one line of a printed form, the next labels are not part of the name: "Name: ____ Age: 24". */
+const NEXT_LABEL = /\s*\b(?:age|sex|gender|date|dob|address|occupation|education|marital|religion|language|informant|contact|phone|mobile|opd|ipd|uhid|reg|roll|batch)\b.*$/i;
+const words = (s: string) => s.toLowerCase().split(/[^\p{L}\p{M}]+/u).filter(Boolean);
+
 /** Digits people type in Hindi and Gujarati, read as 0 to 9. */
 const plainDigits = (s: string) => s.replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x966)).replace(/[૦-૯]/g, (d) => String(d.charCodeAt(0) - 0xae6));
 
 /** The kinds of patient detail in this text, each once, in a fixed order. Empty means it may be sent. */
 export function findPatientDetails(...texts: (string | null | undefined)[]): PatientDetail[] {
+  return findPatientDetailsBy(null, ...texts);
+}
+
+/** The same, for work by `own`: students put their own name on top of their work, and that is fine. */
+export function findPatientDetailsBy(own: string | null | undefined, ...texts: (string | null | undefined)[]): PatientDetail[] {
+  const mine = new Set(words(own ?? ""));
   const found = new Set<PatientDetail>();
   for (const raw of texts) {
     if (!raw) continue;
@@ -49,7 +60,10 @@ export function findPatientDetails(...texts: (string | null | undefined)[]): Pat
     if (MOBILE.test(rest) || ABROAD.test(rest)) found.add("phone");
     for (const line of t.split(/\r?\n/)) {
       const m = NAME.exec(line);
-      if (m && !NO_NAME.test(m[1]!)) found.add("name");
+      const name = m?.[1]!.replace(NEXT_LABEL, "").trim();
+      if (!name || NO_NAME.test(name)) continue;
+      const w = words(name);
+      if (!w.length || !w.every((x) => mine.has(x))) found.add("name");
     }
   }
   return (["name", "phone", "email", "id"] as const).filter((k) => found.has(k));
@@ -61,4 +75,31 @@ export function patientDetailsMessage(kinds: readonly PatientDetail[]): string |
   const w = kinds.map((k) => PATIENT_DETAIL_WORDS[k]);
   const list = w.length === 1 ? w[0] : `${w.slice(0, -1).join(", ")} and ${w[w.length - 1]}`;
   return `Take out ${list}. Patients must not be named in your work.`;
+}
+
+/** What the "false alarm" button says, and what stands under it. */
+export const FALSE_ALARM = { button: "False alarm, send it", note: "The admin will see that you chose this." } as const;
+
+/** Work sent from this moment on was refused while it held a detail, unless the student chose "false alarm". */
+const CHECKED_FROM = Date.parse("2026-12-27T00:00:00Z");
+
+const plainList = (kinds: readonly PatientDetail[]) => kinds.map((k) => (k === "name" ? "a patient's name" : PATIENT_DETAIL_WORDS[k])).join(", ").replace(/, ([^,]*)$/, " and $1");
+
+/** The admin's marks on a case PDF: what the student called a false alarm, and pages that are pictures. */
+export function pdfCheckLines(check: { scan: boolean; found: readonly PatientDetail[] } | null | undefined): string[] {
+  if (!check) return [];
+  return [...(check.found.length ? [`Please look: this may hold ${plainList(check.found)}. The student chose false alarm.`] : []), ...(check.scan ? ["Scan, please look"] : [])];
+}
+
+/** The admin's mark on work that still holds something that looks like a patient's detail. Null when there is nothing to look at. */
+export function adminDetailsLine(kinds: readonly PatientDetail[], sentAt?: string | null): string | null {
+  if (!kinds.length) return null;
+  return `Please look: this may hold ${plainList(kinds)}.${sentAt && Date.parse(sentAt) >= CHECKED_FROM ? " The student chose false alarm." : ""}`;
+}
+
+/** The kinds in a refusal's `details` (or none), so a screen can offer "false alarm". */
+export function patientIn(details: Record<string, unknown> | null | undefined): { patient?: PatientDetail[] } {
+  const list = details?.patientDetails;
+  const patient = Array.isArray(list) ? (["name", "phone", "email", "id"] as const).filter((k) => list.includes(k)) : [];
+  return patient.length ? { patient } : {};
 }

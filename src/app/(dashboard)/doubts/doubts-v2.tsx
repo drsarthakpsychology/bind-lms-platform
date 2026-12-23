@@ -10,6 +10,8 @@ import { askDoubt, markSolved, reclassifyMine, replyToDoubt, voteReply } from ".
 import { ReportControl } from "./report-control";
 import { COMPLAINT_NOTICE, looksLikeComplaint } from "@/lib/doubts/classify";
 import type { DoubtListItem, DoubtThread } from "@/lib/doubts/data";
+import { DetailsFound } from "@/components/forms/details-found";
+import type { PatientDetail } from "@/lib/privacy/patient-details";
 import { cn } from "@/lib/utils";
 import { MemeArt } from "@/components/reactions/graphics";
 import { PageFrame, Section, Tint, BackLink, chipClass, chipRow, EmptyLine, fieldClass, labelClass, primaryButton, quietButton, StatusWord, textButton } from "@/components/ds";
@@ -67,6 +69,8 @@ export function DoubtsV2({
   const setBody = bodyDraft.setValue;
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
+  // What seems to name a patient, and how it was being posted.
+  const [patient, setPatient] = React.useState<{ found: PatientDetail[]; markAs?: "doubt" | "complaint" } | null>(null);
   const [filter, setFilter] = React.useState<Filter>("all");
   const titleRef = React.useRef<HTMLInputElement>(null);
 
@@ -79,17 +83,19 @@ export function DoubtsV2({
     return d.kind === "doubt" || d.mine;
   });
 
-  const post = async (markAs?: "doubt" | "complaint") => {
+  const post = async (markAs?: "doubt" | "complaint", falseAlarm?: boolean) => {
     setBusy(true);
     setErr(null);
+    setPatient(null);
     let res: Awaited<ReturnType<typeof askDoubt>>;
     try {
-      res = await askDoubt({ title: heading, body, cohortId: canAskCohort, markAs });
+      res = await askDoubt({ title: heading, body, cohortId: canAskCohort, markAs, falseAlarm });
     } catch {
       res = { error: "Your doubt was not sent. Check your connection and try again." };
     }
     setBusy(false);
-    if (res.error) setErr(res.error);
+    if (res.patient) setPatient({ found: res.patient, markAs });
+    else if (res.error) setErr(res.error);
     else {
       headingDraft.clear();
       bodyDraft.clear();
@@ -144,13 +150,13 @@ export function DoubtsV2({
               <label htmlFor="doubt-title" className={labelClass}>
                 Your doubt
               </label>
-              <input ref={titleRef} id="doubt-title" value={heading} onChange={(e) => setHeading(e.target.value)} placeholder="In one line: mood and affect, what is the difference?" className={fieldClass} />
+              <input ref={titleRef} id="doubt-title" value={heading} onChange={(e) => { setPatient(null); setHeading(e.target.value); }} placeholder="In one line: mood and affect, what is the difference?" className={fieldClass} />
             </div>
             <div className="flex min-w-0 flex-col gap-1.5">
               <label htmlFor="doubt-body" className={labelClass}>
                 More detail <span className="font-medium text-muted-foreground">(optional)</span>
               </label>
-              <textarea ref={bodyBox} id="doubt-body" value={body} onChange={(e) => setBody(e.target.value)} rows={3} placeholder="What have you tried, or where did you get stuck?" className={cn(fieldClass, "max-h-[60vh] min-h-24 resize-none leading-relaxed [field-sizing:content]")} />
+              <textarea ref={bodyBox} id="doubt-body" value={body} onChange={(e) => { setPatient(null); setBody(e.target.value); }} rows={3} placeholder="What have you tried, or where did you get stuck?" className={cn(fieldClass, "max-h-[60vh] min-h-24 resize-none leading-relaxed [field-sizing:content]")} />
             </div>
             {complaintish && heading ? (
               <Tint className="flex flex-col gap-3">
@@ -166,6 +172,7 @@ export function DoubtsV2({
                 </div>
               </Tint>
             ) : null}
+            {patient ? <DetailsFound found={patient.found} busy={busy} onFalseAlarm={() => void post(patient.markAs, true)} /> : null}
             {err ? (
               <p role="alert" className="type-small font-semibold text-status-alert-fg">
                 {err}
@@ -249,7 +256,7 @@ function rowState(d: { status: string; replies: number }) {
 }
 
 /** One thread (new design): the question as the page title, answers as plain text with hairlines, the answer box last. */
-export function DoubtThreadV2({ thread, cohortId, viewerId }: { thread: DoubtThread; cohortId: string | null; viewerId: string }) {
+export function DoubtThreadV2({ thread, cohortId, viewerId, look }: { thread: DoubtThread; cohortId: string | null; viewerId: string; /** For the admin: posts that may name a patient, by id. */ look?: Record<string, string> }) {
   const router = useRouter();
   // An answer being written is kept on this device until it is sent.
   const bodyDraft = useDraft(`doubt-reply:${viewerId}:${thread.id}`);
@@ -258,16 +265,19 @@ export function DoubtThreadV2({ thread, cohortId, viewerId }: { thread: DoubtThr
   const setBody = bodyDraft.setValue;
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
+  const [patient, setPatient] = React.useState<PatientDetail[] | null>(null);
   const [acting, startAct] = React.useTransition();
   // The writer of a private concern can answer the VIBHA team back in the same thread.
   const canReply = thread.kind === "doubt" || thread.mine;
 
-  const send = async () => {
+  const send = async (falseAlarm?: boolean) => {
     setBusy(true);
     setErr(null);
+    setPatient(null);
     try {
-      const res = await replyToDoubt(thread.id, body);
-      if (res.error) setErr(res.error);
+      const res = await replyToDoubt(thread.id, body, falseAlarm);
+      if (res.patient) setPatient(res.patient);
+      else if (res.error) setErr(res.error);
       else {
         bodyDraft.clear();
         router.refresh();
@@ -309,6 +319,7 @@ export function DoubtThreadV2({ thread, cohortId, viewerId }: { thread: DoubtThr
         ) : null}
         <h1 className="type-h2 [overflow-wrap:anywhere]">{thread.title}</h1>
         {thread.body ? <p className="type-reading whitespace-pre-line [overflow-wrap:anywhere]">{thread.body}</p> : null}
+        {look?.[thread.id] ? <StatusWord tone="alert">{look[thread.id]}</StatusWord> : null}
         <p className="type-small text-muted-foreground">
           Asked by {thread.author} · {ago(thread.createdAt)}
         </p>
@@ -331,6 +342,7 @@ export function DoubtThreadV2({ thread, cohortId, viewerId }: { thread: DoubtThr
                   </StatusWord>
                 ) : null}
                 <p className="type-reading whitespace-pre-line [overflow-wrap:anywhere]">{r.body}</p>
+                {look?.[r.id] ? <StatusWord tone="alert">{look[r.id]}</StatusWord> : null}
                 <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
                   <span className="w-full min-w-0 type-small text-muted-foreground [overflow-wrap:anywhere] sm:w-auto sm:flex-1">
                     {r.author} · {ago(r.createdAt)}
@@ -370,12 +382,13 @@ export function DoubtThreadV2({ thread, cohortId, viewerId }: { thread: DoubtThr
             ref={bodyBox}
             aria-labelledby="doubt-answer"
             value={body}
-            onChange={(e) => setBody(e.target.value)}
+            onChange={(e) => { setPatient(null); setBody(e.target.value); }}
             rows={3}
             placeholder={thread.kind === "doubt" ? "Explain it in your own words, or share how you remember it." : "Anything more for the VIBHA team."}
             className={cn(fieldClass, "max-h-[60vh] min-h-24 resize-none leading-relaxed [field-sizing:content]")}
           />
-          <button type="button" onClick={send} disabled={busy || body.trim().length < 1} className={cn(primaryButton, "w-full md:w-fit md:min-w-48")}>
+          {patient ? <DetailsFound found={patient} busy={busy} onFalseAlarm={() => void send(true)} /> : null}
+          <button type="button" onClick={() => void send()} disabled={busy || body.trim().length < 1} className={cn(primaryButton, "w-full md:w-fit md:min-w-48")}>
             {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />} {thread.kind === "doubt" ? "Post answer" : "Send"}
           </button>
         </section>

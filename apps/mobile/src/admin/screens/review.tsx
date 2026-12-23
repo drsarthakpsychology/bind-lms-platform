@@ -1,4 +1,5 @@
 import * as React from "react";
+import { adminDetailsLine, findPatientDetailsBy } from "@/lib/patient-details";
 import { useLocalSearchParams } from "expo-router";
 import { openLink } from "@/lib/open";
 import { FileText, Mic } from "lucide-react-native";
@@ -62,6 +63,7 @@ function GradeSheet({ s, onClose }: { s: Submission | null; onClose: () => void 
     const r = await run("grade", () => adminCalls.approve(s.id), { done: `Approved. ${s.studentName} gets a notice.` });
     if (r) onClose();
   };
+  const details = s.link ? null : adminDetailsLine(findPatientDetailsBy(s.studentName, s.answer), s.submittedAt);
   return (
     <Sheet open onClose={onClose} title={s.assignment} testID="grade-sheet">
       <View style={{ gap: space[4] }}>
@@ -88,6 +90,7 @@ function GradeSheet({ s, onClose }: { s: Submission | null; onClose: () => void 
         ) : null}
         {s.hasAudio ? <Row icon={<Mic size={20} color={c.muted} />} title="Voice answer" meta="Opens in your player" onPress={() => void openFile(() => adminCalls.submissionAudio(s.id))} /> : null}
         {s.late ? <Status tone="warn">Sent late</Status> : null}
+        {details ? <Status tone="alert">{details}</Status> : null}
         {s.answer ? <T>{s.answer}</T> : null}
         {canWrite ? (
           <>

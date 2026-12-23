@@ -14,6 +14,7 @@ import { LoginQuick } from "../students/login-quick";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { InboxV2 } from "../_v2/inbox";
+import { adminDetailsLine, findPatientDetailsBy } from "@/lib/privacy/patient-details";
 
 export const metadata: Metadata = { title: "Inbox" };
 export const dynamic = "force-dynamic";
@@ -49,6 +50,7 @@ export default async function AdminInboxPage() {
           title: t.title,
           body: t.body,
           concern: t.kind === "complaint",
+          details: t.kind === "complaint" ? null : adminDetailsLine(findPatientDetailsBy(t.author, t.title, t.body), t.createdAt),
           reason: REASON[t.need.reason].label,
           author: t.author,
           authorHref: `/admin/students/${t.authorId}`,

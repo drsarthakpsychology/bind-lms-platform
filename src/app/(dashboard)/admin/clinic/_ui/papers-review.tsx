@@ -11,6 +11,7 @@ import { QueueNav } from "@/components/admin/queue-nav";
 import { Fold, chipClass, chipRow } from "@/components/ds/parts";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { dayShort } from "@/components/clinic/format";
+import { pdfCheckLines } from "@/lib/privacy/patient-details";
 import type { ClinicMyOpdCases, ClinicOpdAdminPaper, ClinicOpdAdminPapers, ClinicOpdMissingPaper, ClinicOpdOldPapers } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Facts, Field, Notice, Status, btn, control } from "../../_v2/kit";
@@ -125,6 +126,7 @@ function PaperRow({ p, href, today }: { p: ClinicOpdAdminPaper; href: string; to
           <span className="flex min-w-0 flex-wrap items-center gap-x-3">
             <Status tone={st.tone}>{st.text}</Status>
             {p.late ? <Status tone="warn">Late</Status> : null}
+            {p.check?.found.length || p.check?.scan ? <Status tone="warn">{p.check.found.length ? "Please look" : "Scan, please look"}</Status> : null}
             {p.uploadedAt ? <span className="type-caption text-muted-foreground">{whenText(p.uploadedAt, today)}</span> : null}
           </span>
         </span>
@@ -231,6 +233,9 @@ export function PaperReview({ paper, list, filters, query, write, actions, today
           ) : null}
         </div>
         <div className="flex min-w-0 flex-col gap-4">
+          {pdfCheckLines(paper.check).map((l) => (
+            <Status key={l} tone="warn">{l}</Status>
+          ))}
           <Facts
             items={[
               { label: "State", value: <Status tone={st.tone}>{st.text}</Status> },

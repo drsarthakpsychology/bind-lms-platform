@@ -9,6 +9,8 @@ import { messageOf } from "@/api/errors";
 import { qo, useDoubts, useMe, useStudyHome } from "@/api/queries";
 import { api } from "@/auth";
 import { Button, Chips, Field, Label, Screen, Stone, T } from "@/ds";
+import { DetailsFound, patientOf } from "@/forms/details-found";
+import type { PatientDetail } from "@/lib/patient-details";
 import { toast } from "@/ds/toast";
 import { useDraft } from "@/lib/drafts";
 import { haptic } from "@/lib/haptics";
@@ -46,6 +48,8 @@ export function AskScreen() {
   const [topic, setTopic] = React.useState("");
   const [kind, setKind] = React.useState<"doubt" | "complaint">("doubt");
   const [error, setError] = React.useState<string | null>(null);
+  // What seems to name a patient, and whether the rules were agreed on that try.
+  const [patient, setPatient] = React.useState<{ found: PatientDetail[]; agreed: boolean } | null>(null);
   const [busy, setBusy] = React.useState(false);
   const me = useMe().data;
   const studyOpen = me?.access?.can?.study !== false && !me?.access?.lecturesOnly;
@@ -84,11 +88,12 @@ export function AskScreen() {
       gate.check((agreed) => void send(agreed), rules.ok ? rules.conduct : FALLBACK_CONDUCT);
     })();
   };
-  const send = async (agreed: boolean) => {
+  const send = async (agreed: boolean, falseAlarm = false) => {
+    setPatient(null);
     setBusy(true);
     setError(null);
     try {
-      const b: AskDoubtBody = { title: title.trim(), body: body.trim(), topic: topic.trim() || undefined, markAs: kind, clientId: clientId.current, acceptConduct: agreed || undefined };
+      const b: AskDoubtBody = { title: title.trim(), body: body.trim(), topic: topic.trim() || undefined, markAs: kind, clientId: clientId.current, acceptConduct: agreed || undefined, ...(falseAlarm ? { falseAlarm: true } : {}) };
       const r = await api.post<AskDoubtResult>("/doubts", b);
       clientId.current = newClientId();
       draft.clear();
@@ -99,7 +104,9 @@ export function AskScreen() {
       router.replace(`/doubt/${encodeURIComponent(r.id)}`);
     } catch (e) {
       haptic.warn();
-      setError(messageOf(e));
+      const found = patientOf(e);
+      if (found) setPatient({ found, agreed });
+      else setError(messageOf(e));
     } finally {
       setBusy(false);
     }
@@ -109,6 +116,7 @@ export function AskScreen() {
   return (
     <Screen plain testID="ask" gap={space[5]} footer={<Button label="Post" icon={<Send size={18} color={c.onPrimary} />} busy={busy} needsServer onPress={submit} testID="ask-submit" />}>
       {gate.sheet}
+      {patient ? <DetailsFound found={patient.found} busy={busy} onFalseAlarm={() => void send(patient.agreed, true)} testID="ask-patient" /> : null}
       {/* The preview: how it will look in the list, updating as you type. */}
       <Stone quiet={!ready} testID="ask-preview">
         <View style={{ gap: space[1] }}>
@@ -121,8 +129,8 @@ export function AskScreen() {
           </T>
         </View>
       </Stone>
-      <Field label="Your question" value={title} onChangeText={setTitle} error={error} maxLength={200} returnKeyType="next" placeholder="Ask it in one full sentence" testID="ask-title" />
-      <Field label="More detail (optional)" value={body} onChangeText={setBody} area maxLength={4000} testID="ask-body" />
+      <Field label="Your question" value={title} onChangeText={(v) => { setPatient(null); setTitle(v); }} error={error} maxLength={200} returnKeyType="next" placeholder="Ask it in one full sentence" testID="ask-title" />
+      <Field label="More detail (optional)" value={body} onChangeText={(v) => { setPatient(null); setBody(v); }} area maxLength={4000} testID="ask-body" />
       <View style={{ gap: space[2] }}>
         <Field label="Topic (optional)" value={topic} onChangeText={setTopic} placeholder="For example: Depression" maxLength={120} testID="ask-topic" />
         {topics.length ? <Chips label="Your topics" options={topics} value={topic} onChange={setTopic} /> : null}

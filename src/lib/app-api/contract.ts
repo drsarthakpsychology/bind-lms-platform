@@ -753,7 +753,7 @@ export type AssignmentRow = {
 };
 
 /** POST /assignments/:id/text (for a link task the text is the link: older builds) */
-export type SubmitTextBody = { text: string };
+export type SubmitTextBody = { text: string; falseAlarm?: true };
 /** POST /assignments/:id/link */
 export type SubmitLinkBody = { link: string };
 /** POST /assignments/:id/quiz: one pick per question, in order (option index, or null for blank). */
@@ -1295,8 +1295,16 @@ export type AskDoubtBody = {
   clientId?: string;
   /** The student pressed I agree on the posting rules just now. */
   acceptConduct?: boolean;
+  /** Seen the patient details warning and says it is wrong. */
+  falseAlarm?: true;
 };
 export type AskDoubtResult = { id: string };
+/**
+ * Doubts, answers, typed assignments and case PDFs that seem to name a patient are refused
+ * (bad_request) with `details.patientDetails`: what was found, never the words. Sent again with
+ * `falseAlarm: true` they go through, and the admin sees a mark.
+ */
+export type PatientDetailKind = "phone" | "email" | "id" | "name";
 /** POST /doubts/:id/replies */
 export type ReplyBody = { body: string };
 /** POST /doubts/:id/replies/:replyId/vote */
@@ -3174,6 +3182,8 @@ export type ClinicOpdCaseCorrectBody = { date?: string; label?: string | null; r
 /** PATCH /clinic/admin/opd/case-logs/:assignmentId: an admin corrects a stated count. */
 export type ClinicOpdCaseLogCorrectBody = { cases: number; absent?: boolean; reason: string };
 export type ClinicOpdAdminPaper = ClinicOpdPaper & {
+  /** Missing for PDFs from before the check. */
+  check?: ClinicPaperCheck;
   caseId: string;
   userId: string;
   name: string | null;
@@ -3568,7 +3578,9 @@ export type ClinicMyVisitCases = { v: 1; ready: boolean; cohortId: string | null
 export type ClinicVisitUploadBody = { clientId: string; bytes: number; name?: string };
 /** POST /clinic/opd/visits/:assignmentId/send: the count and the PDF together. */
 /** `detailsRemoved`: the student ticked that the patient's name, phone and address are not in the PDF. Refused without it. */
-export type ClinicVisitSendBody = { paperId: string; cases: number; detailsRemoved: true };
+export type ClinicVisitSendBody = { paperId: string; cases: number; detailsRemoved: true; falseAlarm?: true };
+/** What the server saw inside a case PDF. `scan`: some pages are pictures, so a person has to look. `found`: sent on as a false alarm. */
+export type ClinicPaperCheck = { scan: boolean; found: PatientDetailKind[] };
 export type ClinicAdminVisitCase = ClinicVisitCase & {
   userId: string;
   name: string | null;
@@ -3577,6 +3589,8 @@ export type ClinicAdminVisitCase = ClinicVisitCase & {
   attendance: "none" | "present" | "absent";
   /** Every PDF of that day, newest first (older apps sent one for each case). */
   files?: { paperId: string; name: string | null }[];
+  /** Missing for PDFs from before the check. */
+  check?: ClinicPaperCheck;
 };
 /** GET /clinic/admin/opd/visits */
 export type ClinicAdminVisitCases = {

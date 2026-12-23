@@ -9,6 +9,7 @@ import { pathFromLink } from "@/nav/targets";
 import { placeLine } from "@/screens/doubts/place";
 import { messageOf } from "@/api/errors";
 import { toast } from "@/ds/toast";
+import { adminDetailsLine, findPatientDetailsBy } from "@/lib/patient-details";
 import { haptic } from "@/lib/haptics";
 import { Button, Field, Row, RowList, RowsSkeleton, T } from "@/ds";
 import { EmptyState, Locked, Pinned, Screen } from "../ui";
@@ -42,6 +43,12 @@ const VIEWS = [
 type V = (typeof VIEWS)[number]["id"];
 
 /** Doubts and concerns: what is waiting first. A row opens the doubt to answer it. */
+/** The mark when a post may name a patient. */
+const look = (author: string, text: string, at: string) => {
+  const line = adminDetailsLine(findPatientDetailsBy(author, text), at);
+  return line ? <Status tone="alert">{line}</Status> : null;
+};
+
 export function AdminDoubtsScreen() {
   const params = useLocalSearchParams<{ view?: string }>();
   const [view, setView] = React.useState<V>(VIEWS.some((v) => v.id === params.view) ? (params.view as V) : "waiting");
@@ -133,6 +140,7 @@ export function AdminDoubtScreen() {
                   </T>
                 </View>
               </View>
+              {look(d.author, d.kind === "complaint" || d.mine ? "" : `${d.title}\n${d.body}`, d.createdAt)}
               {d.body ? <T style={{ maxWidth: 620 }}>{d.body}</T> : null}
               {d.place ? <AskedAt place={d.place} /> : null}
               <View style={{ gap: space[4] }}>
@@ -146,6 +154,7 @@ export function AdminDoubtScreen() {
                         {r.isSolution ? " · Marked as the answer" : ""}
                       </T>
                     </View>
+                    {look(r.author, d.kind === "complaint" || r.mine ? "" : r.body, r.createdAt)}
                     <T>{r.body}</T>
                   </View>
                 ))}

@@ -196,6 +196,18 @@ function withCountDefault() {
   };
 }
 
+describe("patient details in a typed answer", () => {
+  it("refused with the kind; false alarm sends it", async () => {
+    const said = "A long talk with him.\nPhone 98765 43210";
+    expect(await submitTextAssignment(A, { error: null }, form(said))).toEqual({ error: "Take out a phone number. Patients must not be named in your work.", patient: ["phone"] });
+    expect(subs()).toHaveLength(0);
+    const sure = form(said);
+    sure.set("falseAlarm", "1");
+    expect(await submitTextAssignment(A, { error: null }, sure)).toEqual({ error: null });
+    expect(subs()[0].text_content).toBe(said);
+  });
+});
+
 describe("lecture tasks (r12)", () => {
   const POST = "https://www.linkedin.com/posts/asha-rao_memory-activity-7273727372737273727-AbCd?utm_source=share";
   const CLEAN = "https://www.linkedin.com/posts/asha-rao_memory-activity-7273727372737273727-AbCd";

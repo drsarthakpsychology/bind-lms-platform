@@ -1,7 +1,7 @@
 import type * as W from "@/api/contract";
 import { arr, bool, num, obj, str, strOr } from "@/admin/safe";
 import { dateLabel, rangeLabel, relDay } from "./logic";
-import { DEFAULT_MAX_BYTES } from "./papers";
+import { DEFAULT_MAX_BYTES, readCheck } from "./papers";
 
 /**
  * Readers and words for the admin's one Requests page (leave, OPD leave,
@@ -109,7 +109,7 @@ export function readAdminVisits(v: unknown): W.ClinicAdminVisitCases {
       .map((i): W.ClinicAdminVisitCase | null => {
         const c = readVisitCase(i);
         const o = obj(i);
-        return c && str(o.userId) ? { ...c, userId: str(o.userId), name: strOr(o.name), roll: strOr(o.roll), attendance: oneOf(o.attendance, ["none", "present", "absent"] as const, "none"), files: arr(o.files).map((f) => ({ paperId: str(obj(f).paperId), name: strOr(obj(f).name) })).filter((f) => f.paperId) } : null;
+        return c && str(o.userId) ? { ...c, userId: str(o.userId), name: strOr(o.name), roll: strOr(o.roll), attendance: oneOf(o.attendance, ["none", "present", "absent"] as const, "none"), files: arr(o.files).map((f) => ({ paperId: str(obj(f).paperId), name: strOr(obj(f).name) })).filter((f) => f.paperId), ...readCheck(o.check) } : null;
       })
       .filter((i): i is W.ClinicAdminVisitCase => !!i);
   return { v: 1, ready: bool(r.ready), cohorts: arr(r.cohorts).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id), cohortId: strOr(r.cohortId), waiting: list(r.waiting), sentBack: list(r.sentBack), accepted: list(r.accepted), notSent: list(r.notSent) };

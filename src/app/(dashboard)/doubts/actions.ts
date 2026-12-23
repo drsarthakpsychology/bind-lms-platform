@@ -8,6 +8,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { loadMyCohorts } from "@/lib/cohorts/access";
 import { kindFor } from "@/lib/doubts/classify";
 import { rateLimitWrite } from "@/lib/rate-limit";
+import { findPatientDetailsBy, patientDetailsMessage, type PatientDetail } from "@/lib/privacy/patient-details";
 import { notifyAdminsOfDoubt, notifyAskerOfReply } from "@/lib/notify/doubts";
 import { currentTestScope } from "@/lib/test-mode/server";
 import { TEST_MODE_REFUSED } from "@/lib/test-mode/rules";
@@ -17,8 +18,10 @@ import { loadMySpots, type DoubtListItem } from "@/lib/doubts/data";
 import { loadConduct, type ConductState } from "@/lib/wall/conduct";
 import { canMarkSolved, canParticipate, isUuid, type DoubtRow } from "./visibility";
 
-type R = { error: string | null; id?: string };
+type R = { error: string | null; id?: string; /** What seems to name a patient: refused until the writer says it is a false alarm. */ patient?: PatientDetail[] };
 const clean = (s: string, max: number) => s.replace(/\s+/g, " ").trim().slice(0, max);
+/** The same, with the writer's own lines kept. */
+const cleanLines = (s: string, max: number) => s.replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, max);
 
 type Me = NonNullable<Awaited<ReturnType<typeof requireSession>>>;
 
@@ -30,6 +33,13 @@ async function doubtsCaller(): Promise<{ me: Me } | { error: string }> {
   if (!me) return { error: "Please sign in again." };
   if (await denyUnlessGate(me, { path: "/doubts" })) return { error: DOUBTS_OFF };
   return { me };
+}
+
+/** A student's post that seems to name a patient, refused. The words are never logged. The VIBHA team may write phone numbers and emails. */
+function namesPatient(me: Me, falseAlarm: boolean | undefined, ...texts: string[]): R | null {
+  if (falseAlarm || me.role === "admin" || me.role === "view_admin") return null;
+  const patient = findPatientDetailsBy(me.name, ...texts);
+  return patient.length ? { error: patientDetailsMessage(patient), patient } : null;
 }
 
 /** Load a doubt and check the caller may see it (same rule as the thread page). */
@@ -95,6 +105,8 @@ export async function askDoubt(input: {
   place?: DoubtPlace;
   /** Kept words sent later: refused when someone else is signed in by now. */
   expectUser?: string;
+  /** Saw the patient details warning and says it is wrong. The admin sees a mark. */
+  falseAlarm?: boolean;
 }): Promise<R> {
   const who = await doubtsCaller();
   if ("error" in who) return { error: who.error };
@@ -102,8 +114,11 @@ export async function askDoubt(input: {
   if (input.expectUser && input.expectUser !== me.id) return { error: "That was written on another account." };
   if (!(await rateLimitWrite(`doubt:${me.id}`, 20))) return { error: "Slow down a moment and try again." };
   const title = clean(input.title, 200);
-  const body = clean(input.body, 5000);
+  const body = cleanLines(input.body, 5000);
   if (title.length < 3) return { error: "Write a short title for your doubt." };
+  // A private concern goes only to the VIBHA team, and may hold the student's own number.
+  const patient = input.markAs === "complaint" ? null : namesPatient(me, input.falseAlarm, title, body);
+  if (patient) return patient;
   // Never blocks the post: before the SQL is pasted nothing is stored.
   if (input.acceptConduct) await acceptConduct(me.id);
   // Try again after a lost answer: the same doubt from this student a moment ago is the one already posted.
@@ -136,15 +151,17 @@ export async function askDoubt(input: {
 }
 
 /** Answer someone's doubt. */
-export async function replyToDoubt(doubtId: string, body: string): Promise<R> {
+export async function replyToDoubt(doubtId: string, body: string, falseAlarm?: boolean): Promise<R> {
   const who = await doubtsCaller();
   if ("error" in who) return { error: who.error };
   const { me } = who;
   if (!(await rateLimitWrite(`doubtreply:${me.id}`, 40))) return { error: "Slow down a moment and try again." };
-  const text = clean(body, 5000);
+  const text = cleanLines(body, 5000);
   if (text.length < 1) return { error: "Write your answer first." };
   const d = await loadVisibleDoubt(doubtId, me);
   if (!d) return { error: "That doubt isn't open to you." };
+  const patient = d.kind === "complaint" ? null : namesPatient(me, falseAlarm, text);
+  if (patient) return patient;
   // Test mode: the admin answers only their test student; the test student answers only its own posts.
   const scope = await currentTestScope();
   if (scope && d.user_id !== scope.testUserId) return { error: TEST_MODE_REFUSED };
