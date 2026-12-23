@@ -111,9 +111,12 @@ describe("notifications", () => {
 
 describe("preferences", () => {
   it("default, saved, and refused when malformed", async () => {
-    expect((await read(await getPrefs(appReq("/notifications/preferences"), noParams))).data).toEqual({ push: true, messages: true, doubtReplies: true, achievements: true, studyReminder: false, studyReminderTime: "19:00", synced: true, reminders: { opdDay: true, sessionSoon: true, scanOut: true, caseLog: true, leaveLow: true } });
+    expect((await read(await getPrefs(appReq("/notifications/preferences"), noParams))).data).toEqual({ push: true, messages: true, doubtReplies: true, achievements: true, studyReminder: false, studyReminderTime: "19:00", studyReminderBy: "phone", synced: true, reminders: { opdDay: true, sessionSoon: true, scanOut: true, caseLog: true, leaveLow: true } });
     const r = await read(await putPrefs(appReq("/notifications/preferences", { method: "PUT", body: { doubtReplies: false, studyReminderTime: "07:30" } }), noParams));
-    expect(r.data).toMatchObject({ doubtReplies: false, studyReminderTime: "07:30", synced: true });
+    // An older app does not say who makes the reminder: its phone does, so the server must not send a second one.
+    expect(r.data).toMatchObject({ doubtReplies: false, studyReminderTime: "07:30", studyReminderBy: "phone", synced: true });
+    const byServer = await read(await putPrefs(appReq("/notifications/preferences", { method: "PUT", body: { studyReminder: true, studyReminderBy: "server" } }), noParams));
+    expect(byServer.data).toMatchObject({ studyReminder: true, studyReminderBy: "server" });
     expect(G.db.tables.app_notification_prefs[0]).toMatchObject({ user_id: STUDENT_ID, doubt_replies: false, study_reminder_time: "07:30" });
     expect((await read(await putPrefs(appReq("/notifications/preferences", { method: "PUT", body: { studyReminderTime: "25:00" } }), noParams))).status).toBe(400);
   });

@@ -13,9 +13,8 @@ vi.mock("@/lib/access/blocks", async () => (await import("@/lib/app-api/test-gua
 vi.mock("@/lib/rate-limit", async () => (await import("@/lib/app-api/test-guard")).rateMock());
 vi.mock("@/lib/rate-limit-fast", async () => (await import("@/lib/app-api/test-guard")).fastRateMock());
 vi.mock("@/lib/standing/admin-board-data", () => ({ loadAdminBoard: h.admin }));
-vi.mock("@/lib/leagues/board", () => ({ loadMyLeague: h.league }));
+vi.mock("@/lib/points/view", () => ({ loadPlainBoard: h.league }));
 vi.mock("@/lib/learn/leaderboard", () => ({ loadQuizBoard: vi.fn() }));
-vi.mock("@/lib/standing/board", () => ({ loadMyBoard: vi.fn() }));
 vi.mock("@/lib/cohorts/access", () => ({ loadMyCohorts: async () => [] }));
 vi.mock("@/lib/games-sims/server/results", () => ({ loadAccuracyBoard: vi.fn() }));
 
@@ -43,7 +42,7 @@ beforeEach(() => {
   h.admin.mockReset();
   h.admin.mockResolvedValue(page);
   h.league.mockReset();
-  h.league.mockResolvedValue({ league: { view: [], myRank: null }, groupSize: 0 });
+  h.league.mockResolvedValue([{ rank: 1, name: "Asha R.", points: 40, me: false }]);
 });
 
 describe("GET /leaderboards/:board for admins", () => {
@@ -75,7 +74,9 @@ describe("GET /leaderboards/:board for admins", () => {
     const r = await read(await GET(appReq("/leaderboards/league?cohort=c2&page=3"), params("league")));
     expect(r.status).toBe(200);
     expect(h.admin).not.toHaveBeenCalled();
-    expect(h.league).toHaveBeenCalledWith(STUDENT_ID);
+    expect(h.league).toHaveBeenCalledWith(STUDENT_ID, "week");
+    // An older app draws this shape; it gets no "number 60 of 69".
+    expect(r.data).toMatchObject({ v: 1, board: "league", rows: [{ rank: 1, name: "Asha R.", points: 40 }], me: { rank: null }, raw: {} });
     expect(r.data.admin).toBeUndefined();
   });
 });

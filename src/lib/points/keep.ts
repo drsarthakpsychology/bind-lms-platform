@@ -14,7 +14,7 @@ export async function keepWeeklyPoints(admin: ReturnType<typeof createAdminClien
   const rows: (KeptRow & { updated_at: string })[] = [];
   for (const [week, people] of p.weeks) if (week >= p.from) for (const [user, w] of people) rows.push({ ...toKept(week, user, w), updated_at: at });
   // Someone whose only points were taken back (an accepted day undone) must not keep the old total.
-  const had = await admin.from("weekly_points").select("week, user_id").gte("week", p.from).gt("total", 0).limit(1000);
+  const had = await admin.from("weekly_points").select("week, user_id").gte("week", p.from).gte("total", 1).limit(1000);
   if (!had.error) for (const r of (had.data ?? []) as { week: string; user_id: string }[]) if (!p.weeks.get(r.week)?.has(r.user_id)) rows.push({ week: r.week, user_id: r.user_id, questions: 0, days: 0, cases: 0, attendance: 0, total: 0, day_mask: 0, updated_at: at });
   // Only people who still exist: a record can outlive its profile for a moment.
   const ids = new Set<string>();
