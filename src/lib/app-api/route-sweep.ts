@@ -37,10 +37,8 @@ export const DYNAMIC: AppCall[] = [
   // src/practise/board.tsx BOARDS
   ...["league", "quiz", "overall"].map((b) => dyn("GET", `/leaderboards/${b}`, "src/practise/board.tsx:13")),
   ...["rx", "mse", "comorbid"].map((g) => dyn("GET", `/leaderboards/games/${g}`, "src/practise/board.tsx:16")),
-  // src/practise/prep/set.tsx: smart list, saved/wrong lists, one topic (?set=)
-  dyn("GET", "/prep/smart", "src/practise/prep/set.tsx:79"),
+  // src/practise/prep/set.tsx: saved questions, one topic (?set=)
   dyn("GET", "/prep/lists/saved", "src/practise/prep/set.tsx:79"),
-  dyn("GET", "/prep/lists/wrong", "src/practise/prep/set.tsx:79"),
   { ...dyn("GET", "/prep/subjects/:p/topics/:p", "src/practise/prep/set.tsx:79"), query: ["set"] },
   // src/practise/prep/long.tsx: /prep/long[/subject[/topic[/id]]]
   dyn("GET", "/prep/long", "src/practise/prep/long.tsx:29"),

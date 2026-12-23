@@ -351,6 +351,10 @@ Each `kind`, its arguments, and the type of `data` (defined in the named file; t
 
 | `kind` | `args` | `data` type (file) | Gate |
 |---|---|---|---|
+| `quiz.deal` | `{ mode: "quiz", topic? }` | `QuizDeal` (`src/lib/quick/types.ts`): the first of ten questions | `/games/quiz`, flag `learn` |
+| `quiz.answer` | `{ token, n, pick }` | `QuizAnswer` (same): the marked answer, then the next question, or the end of the round | same |
+| `revise.deal`, `revise.answer` | as `quiz.*`, with `mode: "revise"` (`more: true`: weak exam topics when nothing is due) | same types; `{ ok, empty: true }` when nothing is due | `/revise`, `learn` |
+| `revise.also` | none | `{ ok, rows: { title, why, target }[] }`: what is due but is more than one question | same |
 | `blitz.start` | none | `StartResult` (`src/lib/games/blitz/server.ts`) | `/games/blitz`, flag `learn` |
 | `blitz.answer` | `token, n, choice` | `AnswerResult` (same) | same |
 | `blitz.finish` | `token` | `FinishResult` (same) | same |
@@ -359,7 +363,7 @@ Each `kind`, its arguments, and the type of `data` (defined in the named file; t
 | `rx.deal` | `mode` | `RxDeal` (`src/app/(dashboard)/games/rx/actions.ts`) | `/games/rx`, `learn` |
 | `rx.pick` | `{ token, value }` | `RxPick` (same) | same |
 | `rx.finish` | `token` | `{ ok, xp }` | same |
-| `mse.deal` | `level` | `MseDeal` (`src/app/(dashboard)/games/mse/actions.ts`) | `/games/mse`, `learn` |
+| `mse.deal` | `level`, or `null` for the student's own level | `MseDeal` (`src/app/(dashboard)/games/mse/actions.ts`) | `/games/mse`, `learn` |
 | `mse.tag` | `{ token, domain, term }` | `MseTag` (same) | same |
 | `ward.start` | `campaign` | `WardSolo` (`src/app/(dashboard)/games/ward/actions.ts`) | `/games/ward`, `learn` |
 | `ward.resume` | `{ token?, campaign?, choices? }` | `WardSolo` | same |
@@ -367,10 +371,10 @@ Each `kind`, its arguments, and the type of `data` (defined in the named file; t
 | `escape.start` | `room` | `PracticeResult` (`src/app/(dashboard)/games/escape/actions.ts`) | `/games/escape`, `learn` |
 | `escape.resume` | `token` | `PracticeResult` | same |
 | `escape.answer` | `{ token, stage, answer }` | `PracticeResult` | same |
-| `detective.deal` | `family, seen` | `DealResult` (`src/app/(dashboard)/practice/detective/actions.ts`) | `/practice/detective`, `learn` |
+| `detective.deal` | `family` (`all`, `patient`, `disorder`, `drug`; older builds send `mixed`), `seen` | `DealResult` (`src/app/(dashboard)/practice/detective/actions.ts`) | `/practice/detective`, `learn` |
 | `detective.clue` | `token, round, n` | `{ ok, clue }` | same |
 | `detective.clues` | `token, round` | `{ ok, clues }` | same |
-| `detective.guess` | `token, round, guess, final` | `{ ok, right, answer }` | same |
+| `detective.guess` | `token, round, guess, final` | `{ ok, right, answer, item?, clinic?, whyNot?, why? }` | same |
 | `daily.rest` | `{ mode, caseId?, log? }` | `{ ok, rest: CaseRest }` (`src/lib/games/daily/view.ts`) | `/practice/daily`, `learn` |
 | `daily.move` | `{ mode, caseId?, log?, action?, format? }`. `mode: "replay"` investigates any case again: the app keeps the log and sends it, nothing is saved or paid, no hints. An investigation starts with `{ t: "w", k: "next", inv: true }` (older builds never send it) | `MoveResult` (same; `workup.investigation` is null unless started with `inv`) | same |
 | `daily.next` | `localHistory, current?` | `{ ok, caseId, target, recycled }` | same |
