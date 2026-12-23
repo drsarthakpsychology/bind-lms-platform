@@ -221,7 +221,7 @@ export const ADMIN_V2_TABS: NavItem[] = [
  * The admin More screen (ui_v2): every admin page, in the same groups and
  * order as the phone app (admin-menu.ts), so nothing is hard to find.
  */
-export const ADMIN_MORE_GROUPS: HubGroup[] = ADMIN_MENU.map((g) => ({ title: g.title, rows: g.rows.map((r) => ({ href: r.href, label: r.label, icon: r.icon })) }));
+export const ADMIN_MORE_GROUPS: HubGroup[] = /* @__PURE__ */ ADMIN_MENU.map((g) => ({ title: g.title, rows: g.rows.map((r) => ({ href: r.href, label: r.label, icon: r.icon })) }));
 
 /** Sidebar groups (website, both designs), in the phone app's order. Keys are ADMIN_SECTIONS keys. */
 export const ADMIN_SIDEBAR_GROUPS: { title: string; keys: string[] }[] = [

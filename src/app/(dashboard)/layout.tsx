@@ -15,7 +15,7 @@ import { AppShell } from "@/components/app-shell";
 import { blocksFor } from "@/lib/ui/look";
 import { uiV2For } from "@/lib/ui/v2";
 import { ViewModeToggle } from "./view-mode-toggle";
-import { DetailsGate } from "@/components/profile/details-gate";
+import { DetailsGate, PhotoAfterThis, PhotoGate } from "@/components/navigation/shell-lazy";
 import { BlocksProvider, UiV2Provider } from "@/components/ds/v2";
 import { VisitTracker } from "@/components/analytics/visit-tracker";
 import { SaveStatus } from "@/components/save/save-status";
@@ -33,7 +33,6 @@ import { Suspense } from "react";
 import { OpdMustFillGate } from "./_clinic/opd-must-fill-gate";
 import { STEP_COOKIE } from "@/lib/profile-photo/rules";
 import { photoForPage } from "@/lib/profile-photo/store";
-import { PhotoAfterThis, PhotoGate } from "@/components/profile-photo/photo-gate";
 import { LEGAL } from "@/lib/legal-constants";
 
 /** Open to a student who has not started yet: their own details, settings and messages. */
