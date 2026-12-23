@@ -17,7 +17,7 @@ const LONG = /[\u2012-\u2015]|&[mn]dash;| -- /;
 const SPACED = /[A-Za-z,'")?] - [A-Za-z?'"(]/;
 /** Sums written in words or letters: the hyphen here is a minus sign. */
 const SUMS =
-  /\b[A-Za-z0-9)]+ - mean\b|x - mean x|hit rate - false alarm rate|\brM?Z - rDZ\b|2rDZ - rMZ|rMZ - h²|\b[abcABC] - [abcABC2]\b|A - 2C|\(post - pre\)|\(original - relearning\)|\(Ms - Maf\)|Ms - Maf|\(H - FA\)|\(1 - r\)|trials - repeat trials|mixed blocks - pure blocks|incongruent - neutral|neutral - congruent/g;
+  /\b[A-Za-z0-9)]+ - mean\b|x - mean x|hit rate - false alarm rate|\brM?Z - rDZ\b|2rDZ - rMZ|rMZ - h²|\b[abcABC] - [abcABC2]\b|A - 2C|\(post - pre\)|\(original - relearning\)|\(Ms - Maf\)|Ms - Maf|\(H - FA\)|\(1 - r\)|trials - repeat trials|mixed blocks - pure blocks|incongruent - neutral|neutral - congruent|\) - (?=[zP]?\()/g;
 
 /** Text that is matched against, never shown, and a book's file name. */
 const ALLOWED: Record<string, RegExp> = {
