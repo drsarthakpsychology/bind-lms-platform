@@ -220,7 +220,7 @@ type CdPhase = "pause" | "fix" | "study" | "blank" | "test" | "gap";
 function changePause(plan: readonly Planned[], i: number): Pause | null {
   const t = plan[i];
   if (!t) return null;
-  if (i === 0) return { title: "Practice first", body: "Look at the squares. After a blank they come back: same, or did one square change colour?", go: "Start" };
+  if (i === 0) return { title: "Practice first", body: "Look at the squares. After a blank, one comes back in its old place. Same colour, or changed?", go: "Start" };
   const prev = plan[i - 1];
   if (prev?.p && !t.p) return { title: "Practice over", body: "The next displays count. Guess when you are not sure.", go: "Go on" };
   return null;
@@ -319,11 +319,11 @@ export function ChangeTask({ plan, untimed, onFinish }: { plan: Planned[]; untim
   }, [answer, note]);
 
   if (!stim) return null;
-  const testColours = stim.colours.map((c, k) => (stim.changed && k === stim.changeAt ? stim.newColour : c));
-  const testNames = stim.names.map((c, k) => (stim.changed && k === stim.changeAt ? stim.newName : c));
-  const showing = phase === "study" ? stim.colours : phase === "test" || (phase === "gap" && base.p) ? testColours : null;
-  const label = phase === "study" ? "The first display" : phase === "test" ? "The second display" : phase === "blank" ? "Blank" : "Get ready";
-  const said = phase === "gap" && base.p && last ? (last.ok ? "Right." : stim.changed ? "Not that one. One square changed." : "Not that one. Nothing changed.") : "";
+  // At test only one square comes back, in its old place: the K formula is right only for that.
+  const probe = { cells: [stim.cells[stim.changeAt]], colours: [stim.changed ? stim.newColour : stim.colours[stim.changeAt]], name: stim.changed ? stim.newName : stim.names[stim.changeAt] };
+  const atTest = phase === "test" || (phase === "gap" && base.p);
+  const label = phase === "study" ? "The first display" : phase === "test" ? "The square that came back" : phase === "blank" ? "Blank" : "Get ready";
+  const said = phase === "gap" && base.p && last ? (last.ok ? "Right." : stim.changed ? "Not that one. The colour changed." : "Not that one. It was the same colour.") : "";
 
   return (
     <div className="flex min-w-0 flex-col gap-4 select-none">
@@ -343,7 +343,7 @@ export function ChangeTask({ plan, untimed, onFinish }: { plan: Planned[]; untim
       ) : (
         <>
           <div className="relative">
-            <SquaresGrid cells={stim.cells} colours={showing} label={label} />
+            <SquaresGrid cells={atTest ? probe.cells : stim.cells} colours={phase === "study" ? stim.colours : atTest ? probe.colours : null} label={label} />
             {phase === "fix" ? (
               <span className="pointer-events-none absolute inset-0 grid place-items-center text-4xl font-bold text-neutral-500" aria-hidden>
                 +
@@ -353,7 +353,7 @@ export function ChangeTask({ plan, untimed, onFinish }: { plan: Planned[]; untim
           <p className="min-h-6 type-small font-semibold" role="status">
             {said}
             {untimed && phase === "study" ? <span className="sr-only">{`${stim.cells.length} squares: ${stim.names.join(", ")}.`}</span> : null}
-            {untimed && phase === "test" ? <span className="sr-only">{`Now: ${testNames.join(", ")}.`}</span> : null}
+            {untimed && phase === "test" ? <span className="sr-only">{`Square ${stim.changeAt + 1} in that list: ${probe.name}.`}</span> : null}
           </p>
           {untimed && phase === "study" ? (
             <button type="button" autoFocus className={cn(primaryButton, "self-start")} onClick={() => setPhase("blank")}>

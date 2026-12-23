@@ -7,6 +7,7 @@ import { buildSession, distractors, domainMastery, formatFor, reasonFor, recordA
 import { ALL_CONCEPTS, conceptById, DOMAINS, type Concept, type Domain } from "@/lib/learn/concepts";
 import { buildRevisionPlan, toReviseModule, type ReviseItem } from "@/lib/revise/plan";
 import { MODULES } from "@/lib/study";
+import { hiddenLabIds } from "@/lib/lab/marks-server";
 import { caseSummaries } from "@/lib/casebook/summaries";
 import { getFeatureStatus } from "@/lib/flags";
 import { recordHistory, order } from "@/lib/history/server";
@@ -537,7 +538,7 @@ async function revisionPlan(p: Profile, st: LearnState) {
   // Lab re-checks are listed only when the Lab is open (the website's rule).
   const lab = isAdmin || (await getFeatureStatus("lab").catch(() => "locked")) === "unlocked";
   const caseTitles = lab ? Object.fromEntries(caseSummaries().map((c) => [c.id, c.title])) : {};
-  return buildRevisionPlan(st, istToday(), MODULES.map(toReviseModule), { lab, caseTitles });
+  return buildRevisionPlan(st, istToday(), MODULES.map(toReviseModule), { lab, caseTitles, hiddenLab: lab && !isAdmin ? await hiddenLabIds() : [] });
 }
 
 function reviseItem(it: ReviseItem): SmartReviseItem {

@@ -2,8 +2,9 @@
 
 import * as React from "react";
 import { useReducedMotion } from "@/lib/motion";
-import { BIAS_CASES, BIASES } from "@/lib/lab/experiments";
-import { simulateSchedule, type Schedule } from "@/lib/lab/scoring";
+import { SupportLine } from "../support-line";
+import { BIAS_CASES, BIASES, biasRight } from "@/lib/lab/experiments";
+import { fadeReason, simulateSchedule, type RewardHistory, type Schedule } from "@/lib/lab/scoring";
 import { cn } from "@/lib/utils";
 import { Bars, LabButton, LineChart, Panel, RoundBar, type RunnerProps } from "../lab-ui";
 
@@ -18,6 +19,9 @@ const OPTIONS: { id: string; label: string; plain: string; schedule: Schedule; v
   { id: "fi", label: "Fixed interval 15s", plain: "The first press after 15 seconds", schedule: "FI", value: 15 },
   { id: "vi", label: "Variable interval 15s", plain: "The first press after about 15 seconds, never the same", schedule: "VI", value: 15 },
 ];
+
+/** Each rule fades at its own rate once rewards stop. */
+const historyOf = (o: { id: string; schedule: Schedule }): RewardHistory => (o.id === "crf" || o.schedule === "EXT" ? "CRF" : o.schedule);
 
 const SECONDS = 90;
 const EXT_SECONDS = 60;
@@ -60,8 +64,7 @@ export function SchedulesRunner({ onDone }: RunnerProps) {
 
   function extinguish() {
     if (!data) return;
-    const history = data.id === "crf" ? "continuous" : "intermittent";
-    const ext = simulateSchedule({ schedule: "EXT", value: 1, seconds: EXT_SECONDS, history, seed: 11 });
+    const ext = simulateSchedule({ schedule: "EXT", value: 1, seconds: EXT_SECONDS, history: historyOf(ran), seed: 11 });
     const base = data.cumulative[data.cumulative.length - 1];
     setData({ ...data, ext: ext.cumulative.map((c) => c + base) });
     setRuns((r) => r.map((x) => (x.id === data.id ? { ...x, ext: ext.total } : x)));
@@ -78,7 +81,7 @@ export function SchedulesRunner({ onDone }: RunnerProps) {
     const label = (id: string) => OPTIONS.find((o) => o.id === id)!.label;
     onDone({
       numbers: { tried: runs.length, crfExtinction: crf?.ext ?? 0, mostStubborn: best?.ext ?? 0 },
-      verdict: `After rewards stopped, "${label(best.id)}" kept going longest (${best.ext} presses) and "Every time" stopped soonest (${crf?.ext ?? 0}). Unpredictable rewards make it hard to notice they have stopped.`,
+      verdict: `After rewards stopped, "${label(best.id)}" kept going longest (${best.ext} presses) and "Every time" stopped after ${crf?.ext ?? 0}. ${fadeReason(historyOf(OPTIONS.find((o) => o.id === best.id)!))}`,
       view: (
         <Bars
           ariaLabel="Presses after rewards stopped"
@@ -165,7 +168,7 @@ export function BiasSpotterRunner({ onDone }: RunnerProps) {
   function pickBias(b: string) {
     if (bias) return;
     setBias(b);
-    if (b === c.bias) score.current.bias++;
+    if (biasRight(c, b)) score.current.bias++;
     else score.current.missed[c.bias] = (score.current.missed[c.bias] ?? 0) + 1;
   }
   function pickFix(k: number) {
@@ -201,6 +204,7 @@ export function BiasSpotterRunner({ onDone }: RunnerProps) {
     <Panel className="space-y-5">
       <RoundBar at={i + 1} of={BIAS_CASES.length} label="Case" />
       <blockquote className="rounded-xl border-2 border-foreground bg-background p-4 text-lg leading-relaxed">{c.text}</blockquote>
+      {c.support ? <SupportLine /> : null}
 
       <fieldset className="space-y-2">
         <legend className="font-semibold">1 · Which thinking trap?</legend>
@@ -211,13 +215,13 @@ export function BiasSpotterRunner({ onDone }: RunnerProps) {
               type="button"
               onClick={() => pickBias(b)}
               aria-pressed={bias === b}
-              disabled={!!bias && bias !== b && b !== c.bias}
+              disabled={!!bias && bias !== b && !biasRight(c, b)}
               className={cn(
                 "min-h-11 rounded-xl border-2 border-foreground px-3 py-2 text-left text-sm font-bold transition-transform active:translate-y-px",
                 !bias && "bg-card hover:-translate-y-0.5",
-                bias && b === c.bias && "bg-primary text-primary-foreground",
-                bias && b === bias && b !== c.bias && "bg-foreground text-background line-through",
-                bias && b !== bias && b !== c.bias && "opacity-40",
+                bias && biasRight(c, b) && "bg-primary text-primary-foreground",
+                bias && b === bias && !biasRight(c, b) && "bg-foreground text-background line-through",
+                bias && b !== bias && !biasRight(c, b) && "opacity-40",
               )}
             >
               {b}
@@ -226,7 +230,7 @@ export function BiasSpotterRunner({ onDone }: RunnerProps) {
         </div>
         {bias && (
           <p className="text-sm" role="status">
-            <b>{bias === c.bias ? "Right." : `It was ${c.bias.toLowerCase()}.`}</b> {c.why}
+            <b>{biasRight(c, bias) ? "Right." : `It was ${c.bias.toLowerCase()}${c.also ? ` or ${c.also.toLowerCase()}` : ""}.`}</b> {c.why}
           </p>
         )}
       </fieldset>

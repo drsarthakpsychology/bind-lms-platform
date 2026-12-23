@@ -8,7 +8,7 @@ import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
 import { mock } from "@/api/mock/server";
-import { AdminLabRecordScreen, AdminLabScreen, labListItems, labReportLine } from "@/admin/screens/lab";
+import { AdminLabMarksScreen, AdminLabRecordScreen, AdminLabScreen, labListItems, labMarkLine, labReportLine } from "@/admin/screens/lab";
 import { AdminMoreScreen } from "@/admin/screens/more";
 import { todoHref } from "@/admin/safe";
 import { session } from "@/auth";
@@ -83,6 +83,16 @@ describe("as an admin", () => {
     expect(screen.getByText("No record")).toBeTruthy();
   });
 
+  it("hides one experiment and marks it checked, one switch each", async () => {
+    await render(<AdminLabMarksScreen />);
+    await waitFor(() => expect(screen.getByTestId("lab-mark-stroop")).toBeTruthy(), { timeout: 4000 });
+    expect(screen.getAllByText(labMarkLine({ hidden: false, checked: false }))).toHaveLength(3);
+    fireEvent.press(screen.getByTestId("lab-mark-stroop"));
+    fireEvent.press(await screen.findByTestId("lab-mark-show"));
+    await waitFor(() => expect(screen.getByText("Hidden from students · Not checked yet")).toBeTruthy(), { timeout: 4000 });
+    await waitFor(() => expect(mock.log().some((l) => l.method === "POST" && l.path.startsWith("/admin/lab/experiments"))).toBe(true));
+  });
+
   it("search asks the server", async () => {
     await render(<AdminLabScreen />);
     await waitFor(() => expect(screen.getByText("Rohan Mehta")).toBeTruthy(), { timeout: 4000 });
@@ -101,5 +111,14 @@ describe("as a view-only admin", () => {
     params.mockReturnValue({});
     await render(<AdminLabScreen />);
     await waitFor(() => expect(screen.getByText("Rohan Mehta")).toBeTruthy(), { timeout: 4000 });
+  });
+  it("sees the experiment marks but cannot change them", async () => {
+    mock.reset();
+    await render(<AdminLabMarksScreen />);
+    await waitFor(() => expect(screen.getByTestId("lab-mark-stroop")).toBeTruthy(), { timeout: 4000 });
+    fireEvent.press(screen.getByTestId("lab-mark-stroop"));
+    fireEvent.press(await screen.findByTestId("lab-mark-show"));
+    expect(mock.log().some((l) => l.method === "POST")).toBe(false);
+    expect(screen.queryByText(/^Hidden from students/)).toBeNull();
   });
 });

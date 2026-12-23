@@ -175,8 +175,8 @@ describe("illusion and schedules", () => {
     const fi = simulateSchedule({ schedule: "FI", value: 15, seconds: 60 });
     expect(vr.total).toBeGreaterThan(fi.total);
     expect(vr.rewards.length).toBeGreaterThan(0);
-    const extCont = simulateSchedule({ schedule: "EXT", value: 1, seconds: 60, history: "continuous" });
-    const extInt = simulateSchedule({ schedule: "EXT", value: 1, seconds: 60, history: "intermittent" });
+    const extCont = simulateSchedule({ schedule: "EXT", value: 1, seconds: 60, history: "CRF" });
+    const extInt = simulateSchedule({ schedule: "EXT", value: 1, seconds: 60, history: "VR" });
     expect(extInt.total).toBeGreaterThan(extCont.total);
     expect(extCont.rewards).toHaveLength(0);
   });

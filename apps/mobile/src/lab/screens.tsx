@@ -9,6 +9,7 @@ import { Enter, ProgressFill, StaggerList } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { useLabHome } from "./data";
 import { LAB_AREAS, type LabArea, type LabExperiment } from "./types";
+import { ROUGH } from "./rough";
 import { recordCheck, recordRun, useLabDone } from "./progress";
 import { QuestionRun } from "./run";
 import type { LabResult } from "./runners-a";
@@ -214,7 +215,7 @@ export function ExperimentScreen() {
       footer={
         mine ? (
           <>
-            <Button label={check ? `Check yourself again (${check.right} of ${check.total} last time)` : `Check yourself: ${e.checks.length} questions`} testID="lab-check-start" onPress={() => setStage("check")} />
+            <Button label={check ? "Check yourself again" : "Check yourself"} testID="lab-check-start" onPress={() => setStage("check")} />
             <Button kind="quiet" label="Run it again" testID="lab-again" onPress={() => setStage("run")} />
           </>
         ) : (
@@ -255,7 +256,7 @@ export function ExperimentScreen() {
                   </View>
                 ) : null}
                 <T v="caption" tone="muted">
-                  One run on one day. Saved to your progress.
+                  {ROUGH}
                 </T>
               </View>
             </Stone>

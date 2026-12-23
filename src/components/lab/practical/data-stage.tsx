@@ -1,6 +1,7 @@
 import * as React from "react";
 import { primaryButton, quietButton, Section } from "@/components/ds";
 import type { DataView, RunSummary } from "@/lib/lab/practical";
+import { RoughNote } from "../rough-note";
 import { ChartView, DataTable } from "./charts";
 
 /** Said wherever a run's numbers appear, when the run is not a timed one. */
@@ -21,6 +22,7 @@ export function DataStage({ view, summary, onNext, onRerun }: { view: DataView; 
         <h2 className="type-h2">Your data</h2>
         <ModeNote summary={summary} />
         <p className="max-w-[65ch] type-body font-semibold">{view.reading}</p>
+        <RoughNote />
       </div>
 
       <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">

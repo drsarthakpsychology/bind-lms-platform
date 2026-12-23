@@ -62,7 +62,7 @@ describe("digit span on the website", () => {
 });
 
 describe("change detection on the website", () => {
-  it("shows the display, a blank, then the test display; answers are scored and the run is saved", () => {
+  it("shows the display, a blank, then one square; answers are scored and the run is saved", () => {
     const done = vi.fn<(run: PracticalRun) => void>();
     render(<TrialStage practical={CHANGE} last={null} today="2026-12-15" onDone={done} />);
     const plan = CHANGE.plan(SEED);
@@ -78,14 +78,15 @@ describe("change detection on the website", () => {
       tick(500);
       expect(screen.getByRole("img", { name: "Blank" })).toBeInTheDocument();
       tick(900);
-      expect(screen.getByRole("img", { name: "The second display" })).toBeInTheDocument();
+      expect(screen.getByRole("img", { name: "The square that came back" })).toBeInTheDocument();
+      expect(screen.getByRole("img", { name: "The square that came back" }).querySelectorAll("[style*=background]")).toHaveLength(1);
       fireEvent.keyDown(window, { key: t.answer === "changed" ? "d" : "s" });
       tick(t.p ? 900 : 300);
     });
 
     expect(done).toHaveBeenCalledTimes(1);
     const run = done.mock.calls[0][0];
-    expect(run.trials).toHaveLength(26);
+    expect(run.trials).toHaveLength(42);
     expect(run.trials.every((r) => r.ok)).toBe(true);
     expect(run.input).toBe("keyboard");
     expect(run.summary.measures).toMatchObject({ acc2: 100, acc8: 100, k8: 8 });

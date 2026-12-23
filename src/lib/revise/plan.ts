@@ -285,8 +285,8 @@ function coachItems(state: LearnState, today: string): ReviseItem[] {
   return out;
 }
 
-function labItems(state: LearnState, today: string, caseTitles: Record<string, string>): { now: ReviseItem[]; soon: LaterItem[] } {
-  const now: ReviseItem[] = labRechecksDue(state, today).map((id) => {
+function labItems(state: LearnState, today: string, caseTitles: Record<string, string>, hidden: readonly string[]): { now: ReviseItem[]; soon: LaterItem[] } {
+  const now: ReviseItem[] = labRechecksDue(state, today).filter((id) => !hidden.includes(id)).map((id) => {
     const r = state.lab[id];
     const entry = labEntryLight(id, caseTitles);
     const title = entry?.title ?? id;
@@ -303,7 +303,7 @@ function labItems(state: LearnState, today: string, caseTitles: Record<string, s
   });
   const weekEnd = addDays(today, 7);
   const soon: LaterItem[] = Object.entries(state.lab)
-    .filter(([, r]) => r.check !== null && r.recheck.due > today && r.recheck.due <= weekEnd)
+    .filter(([id, r]) => !hidden.includes(id) && r.check !== null && r.recheck.due > today && r.recheck.due <= weekEnd)
     .map(([id, r]) => ({
       id: `lab:${id}`,
       kind: "lab" as const,
@@ -403,6 +403,8 @@ export type RevisionOptions = {
   lab?: boolean;
   /** Casebook titles by case id, passed from the server so the browser never loads the Casebook. */
   caseTitles?: Record<string, string>;
+  /** Lab experiments hidden from students: no re-check is listed for them. */
+  hiddenLab?: readonly string[];
 };
 
 export function buildRevisionPlan(state: LearnState, today: string, modules: ReviseModule[], opts: RevisionOptions = {}): RevisionPlan {
@@ -410,7 +412,7 @@ export function buildRevisionPlan(state: LearnState, today: string, modules: Rev
   if (isNew(state)) return { status: "new", today: [], minutes: 0, later: [], week };
 
   const mods = moduleItems(state, today, modules);
-  const lab = opts.lab === false ? { now: [], soon: [] } : labItems(state, today, opts.caseTitles ?? {});
+  const lab = opts.lab === false ? { now: [], soon: [] } : labItems(state, today, opts.caseTitles ?? {}, opts.hiddenLab ?? []);
   const review = reviewItems(state, today);
   const candidates = [...review.now, ...mods.now, ...coachItems(state, today), ...lab.now];
 

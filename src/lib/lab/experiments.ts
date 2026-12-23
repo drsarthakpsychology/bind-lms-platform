@@ -127,7 +127,7 @@ const EXPERIMENTS_1: LabExperiment[] = [
     ],
     clinic: [
       "Word-list recall tests are used in memory assessment. Looking at which words are recalled, not just how many, tells you more.",
-      "In practice: patients remember the start and end of a consultation best. Say the most important instruction first, and repeat it at the end.",
+      "In practice: patients may remember the start and end of a consultation best. Say the most important instruction first, and repeat it at the end.",
     ],
     evidence: {
       status: "Established, details debated",
@@ -167,7 +167,7 @@ const EXPERIMENTS_1: LabExperiment[] = [
     question: "What happens when a habit (reading) fights the task (naming the colour)?",
     steps: ["A colour word appears in coloured ink.", "Press the button for the INK colour, as fast as you can.", "About 40 rounds. Your speed is measured."],
     finding:
-      "People are slower, and make more mistakes, when the word and the ink disagree (the word RED in blue ink). The gap is usually around a tenth of a second or more.",
+      "People are slower, and make more mistakes, when the word and the ink disagree (the word RED in blue ink). The gap is a fraction of a second. It tends to be smaller when you press buttons than when you say the colour aloud.",
     theory: [
       "Reading is so practised that it happens automatically. To name the ink you have to hold back the word that pops into mind.",
       "That holding back is called inhibition, one of the brain's control (executive) functions. The extra time you need on mismatched trials is the cost of that control.",
@@ -212,7 +212,7 @@ const EXPERIMENTS_1: LabExperiment[] = [
     minutes: 7,
     hook: "A flash of coloured squares. Did one change? Measure your visual memory.",
     question: "How many objects can you hold in visual memory at once?",
-    steps: ["Coloured squares flash for half a second.", "After a short blank they come back. Same, or did one change colour?", "Displays have 2 to 8 squares, in mixed order."],
+    steps: ["Coloured squares flash for half a second.", "After a short blank, look again. Did a square change colour?", "Displays have 2 to 8 squares, in mixed order."],
     finding:
       "Accuracy is near perfect for small displays and falls once there are more than about three or four squares. A simple formula (K) turns your answers into an estimate of how many squares you held, usually about 3 to 4.",
     theory: [
@@ -272,7 +272,7 @@ const EXPERIMENTS_1: LabExperiment[] = [
       "It also shows why observation needs checking: what we perceive in a session is shaped by expectation.",
     ],
     evidence: {
-      status: "Debated",
+      status: "Established, details debated",
       note: "The illusion itself is robust. Its cause, and the cultural differences, are debated.",
     },
     checks: [
@@ -309,7 +309,7 @@ const EXPERIMENTS_1: LabExperiment[] = [
     question: "How does the timing of rewards shape how often, and how stubbornly, a behaviour happens?",
     steps: ["Choose a reward rule and run the simulation.", "Watch the response line and the reward ticks.", "Then switch rewards off and see which habit lasts."],
     finding:
-      "Variable schedules (rewards after an unpredictable number of responses) produce fast, steady responding that is slow to stop when rewards end. Fixed-interval schedules produce a pause after each reward and a speed-up before the next.",
+      "Variable ratio schedules (rewards after an unpredictable number of responses) produce fast, steady responding that is slow to stop when rewards end. Fixed-interval schedules produce a pause after each reward and a speed-up before the next.",
     theory: [
       "In operant conditioning, behaviour that is followed by a reward becomes more likely. The rule that decides when rewards come is the schedule.",
       "Ratio schedules reward the number of responses; interval schedules reward the first response after some time. Fixed means predictable; variable means unpredictable.",
@@ -319,7 +319,7 @@ const EXPERIMENTS_1: LabExperiment[] = [
     clinic: [
       "Gambling machines pay out on variable schedules, which helps explain why gambling is so hard to stop.",
       "Contingency management (giving rewards for verified abstinence) is an evidence-based treatment in substance use. It works best with immediate, reliable rewards at first.",
-      "Parent training: if a child's tantrums are sometimes rewarded by giving in, they are on a variable schedule, and will be stubborn when the parent stops. Expect a short burst before they fade (the extinction burst).",
+      "Parent training: if a child's tantrums are sometimes rewarded by giving in, they are on a variable schedule, and will be stubborn when the parent stops. There may be a short burst before they fade (the extinction burst).",
     ],
     evidence: {
       status: "Well established",
@@ -336,7 +336,7 @@ const EXPERIMENTS_1: LabExperiment[] = [
         q: "A parent stops giving in to tantrums. The tantrums get worse for two days. What is this?",
         options: ["Treatment failure", "An extinction burst", "Punishment", "Spontaneous recovery"],
         answer: 1,
-        why: "A short increase is expected when a reward stops. Warn parents in advance so they hold steady.",
+        why: "There may be a short burst when a reward stops. Tell parents in advance so they hold steady.",
       },
       {
         q: "A monthly salary is closest to which schedule?",
@@ -359,7 +359,7 @@ const EXPERIMENTS_1: LabExperiment[] = [
     question: "Which mental shortcuts lead clinicians astray, and what protects against them?",
     steps: ["Read a short clinical moment.", "Name the thinking trap.", "Choose the habit that would have prevented it."],
     finding:
-      "Fast, intuitive judgement is usually good enough, but it fails in predictable ways. Naming the trap, and having a habit that forces a second look, reduces some of these errors.",
+      "Fast, intuitive judgement is usually good enough, but it fails in predictable ways. Naming the trap, and having a habit that forces a second look, may reduce some of these errors.",
     theory: [
       "Heuristics are mental shortcuts. They save effort and are often right, but they produce systematic errors called biases.",
       "Anchoring: sticking to the first piece of information. Availability: judging likelihood by how easily examples come to mind. Representativeness: judging by how much something looks like a typical case. Confirmation bias: looking for evidence that fits what you already think.",
@@ -368,7 +368,7 @@ const EXPERIMENTS_1: LabExperiment[] = [
     clinic: [
       "These errors can be serious: a physical illness missed in someone with a psychiatric label, or a risk missed because the first impression was reassuring.",
       "Useful habits: ask \"what else could this be?\", keep a short differential, re-check vital physical causes, and review the case with someone who has not met the patient.",
-      "Evidence that de-biasing training reliably reduces errors is mixed. Checklists and structured reviews have more support than simply knowing about biases.",
+      "Evidence that de-biasing training reliably reduces errors is mixed. Checklists and structured reviews are a better bet than simply knowing about biases, but their results are mixed too.",
     ],
     evidence: {
       status: "Established, details debated",
@@ -379,7 +379,7 @@ const EXPERIMENTS_1: LabExperiment[] = [
         q: "Which habit has the best support for reducing diagnostic error?",
         options: ["Just knowing about biases", "Structured checklists and second opinions", "Working faster", "Trusting gut feeling more"],
         answer: 1,
-        why: "Awareness alone has weak evidence; structures that force a second look do better.",
+        why: "Awareness alone has weak evidence. Structures that force a second look are a better bet, though results for checklists are mixed.",
       },
       {
         q: "A man with schizophrenia complains of new headaches. Staff say it is \"part of his illness\". What is the risk?",
@@ -410,17 +410,33 @@ export function experimentById(id: string): LabExperiment | undefined {
 /* Bias spotter vignettes                                              */
 /* ------------------------------------------------------------------ */
 
-export const BIASES = ["Anchoring", "Availability", "Confirmation bias", "Premature closure", "Diagnostic overshadowing", "Representativeness"] as const;
+/** The order matters: app builds up to 304 pick wrong options from it with a fixed shuffle, and in this order they never offer a case's second right answer as a wrong one. */
+export const BIASES = ["Anchoring", "Premature closure", "Availability", "Diagnostic overshadowing", "Confirmation bias", "Representativeness"] as const;
 export type Bias = (typeof BIASES)[number];
 
-export type BiasCase = { id: string; text: string; bias: Bias; why: string; fixes: string[]; fix: number };
+export type BiasCase = {
+  id: string;
+  text: string;
+  bias: Bias;
+  /** A second trap that fits this case just as well: also marked right. */
+  also?: Bias;
+  why: string;
+  fixes: string[];
+  fix: number;
+  /** The case mentions suicide: the helpline is shown beside it. */
+  support?: boolean;
+};
+
+/** Is this trap right for this case? Some cases have two right answers. */
+export const biasRight = (c: Pick<BiasCase, "bias" | "also">, picked: string): boolean => picked === c.bias || (c.also !== undefined && picked === c.also);
 
 export const BIAS_CASES: BiasCase[] = [
   {
     id: "b1",
     text: "The referral letter says \"known case of anxiety\". The 45-year-old describes chest tightness and breathlessness on climbing stairs. The trainee writes \"panic symptoms\" and moves on.",
     bias: "Anchoring",
-    why: "The first label in the letter set the frame. Exertional chest symptoms in a 45-year-old need a medical check first.",
+    also: "Diagnostic overshadowing",
+    why: "Anchoring fits: the first label in the letter set the frame. Diagnostic overshadowing fits too: body symptoms were put down to a known mental illness. Chest symptoms that come on with effort need a medical check first.",
     fixes: ["Ask what else could explain it and check physical causes first", "Increase the anxiety medicine", "Reassure and discharge"],
     fix: 0,
   },
@@ -458,6 +474,7 @@ export const BIAS_CASES: BiasCase[] = [
   },
   {
     id: "b6",
+    support: true,
     text: "A quiet, tidy, articulate man with a good job is felt to be \"low risk\" after a suicide attempt, because he \"does not look like\" the patients who usually make attempts.",
     bias: "Representativeness",
     why: "Judging by how typical someone looks ignores actual risk factors such as the attempt itself.",
@@ -468,7 +485,8 @@ export const BIAS_CASES: BiasCase[] = [
     id: "b7",
     text: "An older man is assumed to have dementia because he is confused. Nobody notices the confusion started two days ago and comes and goes. He has a urine infection.",
     bias: "Anchoring",
-    why: "Age plus confusion triggered \"dementia\". A sudden, fluctuating onset points to delirium, which is urgent.",
+    also: "Representativeness",
+    why: "Anchoring fits: the first idea, dementia, stuck. Representativeness fits too: he looked like a typical case. A sudden, fluctuating onset points to delirium, which is urgent.",
     fixes: ["Ask when it started and whether it fluctuates", "Start a dementia medicine", "Book a memory clinic in three months"],
     fix: 0,
   },

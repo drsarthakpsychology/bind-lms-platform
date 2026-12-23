@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { ATTRIBUTION_CASES } from "@/lib/lab/experiments2";
-import { attributionSummary } from "@/lib/lab/scoring2";
+import { attributionLine, attributionSummary } from "@/lib/lab/scoring2";
 import { Bars, LabButton, Panel, RoundBar, type RunnerProps } from "../lab-ui";
 import { EndsSlider } from "./batch2-ui";
 
@@ -31,10 +31,7 @@ export function AttributionRunner({ onDone }: RunnerProps) {
       const s = attributionSummary(rows.current);
       onDone({
         numbers: { before: s.before, after: s.after, lean: s.lean, shift: s.shift },
-        verdict:
-          s.lean > 5
-            ? `Before you knew the situation, you put ${s.before}% of the cause on the person. Once you knew it, that fell to ${s.after}%. The first pull towards character is the fundamental attribution error.`
-            : `You did not lean towards the person at first (${s.before}% person on average): you held back until you knew more. Once you knew the situation, you moved to ${s.after}%. Many people, and people in more context-focused cultures, start by asking about the situation.`,
+        verdict: attributionLine(s),
         view: (
           <div className="space-y-4">
             <Bars

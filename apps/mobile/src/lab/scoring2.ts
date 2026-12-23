@@ -99,7 +99,7 @@ export type ThreatId = "sample" | "regression" | "time" | "placebo" | "confound"
 export const THREATS: { id: ThreatId; name: string; open: string; fix: string }[] = [
   {
     id: "sample",
-    name: "Selection bias",
+    name: "Sampling bias",
     open: "Volunteers who already like the idea, or only the most anxious, are not typical students. The result may not apply to everyone.",
     fix: "Invite a random sample from several colleges.",
   },
@@ -131,7 +131,7 @@ export const THREATS: { id: ThreatId; name: string; open: string; fix: string }[
     id: "demand",
     name: "Demand characteristics",
     open: "When students know what you hope to find, or are asked a leading question, they may give the answer they think you want.",
-    fix: "Do not tell them which app you expect to work, and use a standard questionnaire rather than \"did it help?\".",
+    fix: "Compare two apps, do not say which one you expect to work, and use a standard questionnaire rather than \"did it help?\".",
   },
   {
     id: "measure",
@@ -143,7 +143,7 @@ export const THREATS: { id: ThreatId; name: string; open: string; fix: string }[
     id: "chance",
     name: "Chance (too few people)",
     open: "With small groups, a difference can appear or vanish by luck alone.",
-    fix: "Use enough people per group (often 100 or more for a small effect; a power calculation decides).",
+    fix: "Use enough people per group: often about 400 per group for a small effect, about 65 for a medium one. A power calculation decides.",
   },
 ];
 
@@ -157,7 +157,8 @@ export function openThreats(c: DesignChoices): Set<ThreatId> {
   if (!hasControl) open.add("time");
   if (c.control !== "active") open.add("placebo");
   if (!randomised) open.add("confound");
-  if (c.blind !== "masked" || c.measure === "ask" || c.measure === null) open.add("demand");
+  // "We are comparing two apps" is only true, and only masks anything, when there are two apps.
+  if (c.control !== "active" || c.blind !== "masked" || c.measure === "ask" || c.measure === null) open.add("demand");
   if (c.measure !== "prepost") open.add("measure");
   if (c.size !== "large") open.add("chance");
   return open;
@@ -305,6 +306,11 @@ export function attributionSummary(rows: readonly { before: number; after: numbe
   const before = Math.round(mean(rows.map((r) => r.before)));
   const after = Math.round(mean(rows.map((r) => r.after)));
   return { before, after, lean: before - 50, shift: before - after };
+}
+
+/** The result in one line. Says where the rating moved to, never which way it "should" go. */
+export function attributionLine(s: { before: number; after: number }): string {
+  return `Before you knew the situation, you put ${s.before}% on the person. After, it moved to ${s.after}%. New facts about the situation can change how we explain behaviour.`;
 }
 
 /* ------------------------------------------------------------------ */

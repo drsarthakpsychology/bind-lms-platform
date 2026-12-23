@@ -11,7 +11,7 @@ import type { CorrScenario } from "./types";
 import { QuestionRun, type RunResult, type Step } from "./run";
 import { ChangeDetection, DigitSpan, MullerLyer, SerialPosition, Stroop, type LabResult, type RunnerProps } from "./runners-a";
 import { seeded, shuffle, simulateSchedule, type Schedule } from "./scoring";
-import { attributionSummary, condResponse, condStart, condStep, correlatedPoints, designComplete, designScore, EMPTY_DESIGN, flukePoints, openThreats, restrictedRangePoints, rOf, roundR, rWords, thirdVariablePoints, THREATS, type CondState, type CondTrial, type DesignChoices, type Point } from "./scoring2";
+import { attributionLine, attributionSummary, condResponse, condStart, condStep, correlatedPoints, designComplete, designScore, EMPTY_DESIGN, flukePoints, openThreats, restrictedRangePoints, rOf, roundR, rWords, thirdVariablePoints, THREATS, type CondState, type CondTrial, type DesignChoices, type Point } from "./scoring2";
 import { PlayShell } from "./shell";
 
 /** A small chart frame on white, the same in light and dark. */
@@ -42,7 +42,7 @@ export function Schedules({ onDone, onClose }: RunnerProps) {
   const [ext, setExt] = React.useState(false);
   const s = SCHEDULES.find((x) => x.id === id)!;
   const run = React.useMemo(() => simulateSchedule({ schedule: s.id, value: s.value, seconds: 60 }), [s]);
-  const after = React.useMemo(() => simulateSchedule({ schedule: "EXT", value: 0, seconds: 40, history: s.id === "VR" || s.id === "VI" ? "intermittent" : "continuous" }), [s]);
+  const after = React.useMemo(() => simulateSchedule({ schedule: "EXT", value: 0, seconds: 40, history: s.id }), [s]);
   const all = ext ? [...run.cumulative, ...after.cumulative.map((v) => v + run.total)] : run.cumulative;
   const maxY = Math.max(1, all[all.length - 1] ?? 1);
   const X = (t: number) => 10 + (t / (ext ? 100 : 60)) * 280;
@@ -143,7 +143,7 @@ export function Pavlov({ onDone, onClose }: RunnerProps) {
 
 const DESIGN: { key: keyof DesignChoices; ask: string; options: { id: string; label: string }[] }[] = [
   { key: "sample", ask: "Who takes part?", options: [{ id: "volunteers", label: "Students who sign up because they like the idea" }, { id: "extreme", label: "The most anxious students from this week's screening" }, { id: "random", label: "A random sample of students from five colleges" }] },
-  { key: "size", ask: "How many?", options: [{ id: "tiny", label: "10 students in total" }, { id: "medium", label: "20 students per group" }, { id: "large", label: "150 students per group" }] },
+  { key: "size", ask: "How many?", options: [{ id: "tiny", label: "10 students in total" }, { id: "medium", label: "20 students per group" }, { id: "large", label: "150 students per group, expecting a small to medium effect" }] },
   { key: "control", ask: "Compared with what?", options: [{ id: "none", label: "No comparison: measure before and after the app" }, { id: "waitlist", label: "A group that gets nothing for now (waiting list)" }, { id: "active", label: "A group that gets a look-alike app with relaxing sounds" }] },
   { key: "assign", ask: "Who goes in which group?", options: [{ id: "choose", label: "Students choose their group" }, { id: "college", label: "One college gets the app, another the comparison" }, { id: "random", label: "Random assignment, like a coin toss" }] },
   { key: "blind", ask: "What are students told?", options: [{ id: "told", label: "That we expect the mindfulness app to work" }, { id: "masked", label: "That we are comparing two apps, not which one we expect to work" }] },
@@ -196,7 +196,7 @@ export function Attribution({ onDone, onClose }: RunnerProps) {
     rows.current.push({ before: before.current, after: v });
     if (i + 1 >= L.ATTRIBUTION_CASES.length) {
       const s = attributionSummary(rows.current);
-      onDone({ headline: s.shift > 0 ? `Once you knew the situation, you blamed the person ${s.shift} points less.` : "Knowing the situation did not move your ratings much.", lines: [{ label: "Before the full story", value: `${s.before} of 100 on the person` }, { label: "After the full story", value: `${s.after} of 100 on the person` }, { label: "Shift", value: `${s.shift} points` }], bars: [{ label: "Before", pct: s.before }, { label: "After", pct: s.after }], barsLabel: "How much you put it on the person" });
+      onDone({ headline: attributionLine(s), lines: [{ label: "Before the full story", value: `${s.before} of 100 on the person` }, { label: "After the full story", value: `${s.after} of 100 on the person` }, { label: "Shift", value: `${s.shift} points` }], bars: [{ label: "Before", pct: s.before }, { label: "After", pct: s.after }], barsLabel: "How much you put it on the person" });
       return;
     }
     setI(i + 1);
@@ -265,7 +265,7 @@ function Scatter({ sc }: { sc: CorrScenario }) {
           <Circle key={i} cx={px(p.x)} cy={py(p.y)} r={3.5} fill={p.z !== undefined && p.z < 0 ? c.paper : c.onPaper} stroke={c.onPaper} strokeWidth={1.5} />
         ))}
       </Plot>
-      <T v="caption" tone="muted" num>{`${sc.x} (across) and ${sc.y} (up) · ${sc.n} people · r = ${r}, ${rWords(r)}`}</T>
+      <T v="caption" tone="muted" num>{`${sc.x} (across) and ${sc.y} (up) · ${pts.length} ${sc.z === "temperature" ? "days" : "people"} · r = ${r}, ${rWords(r)}`}</T>
     </View>
   );
 }
@@ -297,10 +297,12 @@ export function BiasSpotter(p: RunnerProps) {
   const steps = React.useMemo<Step[]>(() => {
     const rand = seeded(11);
     return L.BIAS_CASES.flatMap((b) => {
-      const options = shuffle([b.bias, ...shuffle(L.BIASES.filter((x) => x !== b.bias), rand).slice(0, 3)], rand);
+      // Both right answers are offered when a case has two, and either is marked right.
+      const right = b.also ? [b.bias, b.also] : [b.bias];
+      const options = shuffle([...right, ...shuffle(L.BIASES.filter((x) => !right.includes(x)), rand).slice(0, 4 - right.length)], rand);
       return [
-        { id: b.id, context: b.text, contextLabel: "On the ward", prompt: "Which thinking trap is this?", options, answer: options.indexOf(b.bias), why: b.why },
-        { id: `${b.id}-fix`, context: b.text, contextLabel: b.bias, prompt: "What would have caught it?", options: b.fixes.slice(0, 5), answer: b.fix },
+        { id: b.id, context: b.text, contextLabel: "On the ward", prompt: "Which thinking trap is this?", options, answer: options.indexOf(b.bias), accept: b.also ? [options.indexOf(b.also)] : undefined, support: b.support, why: b.why },
+        { id: `${b.id}-fix`, context: b.text, contextLabel: b.bias, support: b.support, prompt: "What would have caught it?", options: b.fixes.slice(0, 5), answer: b.fix },
       ];
     });
   }, [L]);

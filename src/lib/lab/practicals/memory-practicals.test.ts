@@ -104,13 +104,13 @@ describe("digit span practical", () => {
 });
 
 describe("change detection practical", () => {
-  it("keeps the older trial logic: 2, 4, 6 and 8 squares, six of each, half with a change", () => {
+  it("2, 4, 6 and 8 squares, ten of each, half with a change", () => {
     const plan = CHANGE.plan(4);
     expect(plan.filter((t) => t.p)).toHaveLength(2);
     for (const n of CD_SIZES) {
       const at = scored(plan).filter((t) => t.b === n);
-      expect(at).toHaveLength(6);
-      expect(at.filter((t) => t.stim.t === "squares" && t.stim.changed)).toHaveLength(3);
+      expect(at).toHaveLength(10);
+      expect(at.filter((t) => t.stim.t === "squares" && t.stim.changed)).toHaveLength(5);
     }
     for (const t of plan) {
       if (t.stim.t !== "squares") throw new Error("squares");
@@ -130,14 +130,15 @@ describe("change detection practical", () => {
     expect(d.names).toEqual(d.colours.map((c) => CD_COLOURS.find((x) => x.css === c)!.name));
   });
 
-  it("K per display size matches the older task's sum", () => {
+  it("K per display size matches the one-square sum, and K is the mean of the two largest sizes", () => {
     const plan = CHANGE.plan(8);
     const rand = seeded(2);
     const rows = scored(plan).map((t) => changeRow(t, rand() < 0.5 ? "same" : "changed"));
     const s = CHANGE.summarise(rows, "timed");
-    const old = cowanK(rows.map((r) => ({ setSize: r.b, changed: r.s === "change", saidChanged: r.r === "changed" })));
+    const old = cowanK(rows.map((r) => ({ setSize: r.b, changed: r.s === "one-change", saidChanged: r.r === "changed" })));
     expect(s.series?.k).toEqual(old.map((k) => k.k));
-    expect(s.measures.k).toBe(Math.max(...old.map((k) => k.k)));
+    const top = old.slice(-2).map((x) => x.setSize * (x.hits - x.falseAlarms));
+    expect(s.measures.k).toBe(Math.max(0, Math.round(((top[0] + top[1]) / 2) * 10) / 10));
     expect(Object.keys(CHANGE.headline(s)).sort()).toEqual(["k", "k2", "k4", "k6", "k8"]);
   });
 
@@ -149,11 +150,11 @@ describe("change detection practical", () => {
     expect(k8?.kind === "number" && k8.answer).toBe(0);
   });
 
-  it("supported only when the share right drops by at least one display in six from 2 to 8 squares", () => {
+  it("supported only when the share right drops by at least two displays in ten from 2 to 8 squares", () => {
     const perfect = scored(CHANGE.plan(3)).map((t) => changeRow(t, t.answer as "same" | "changed"));
     expect(CHANGE.report.supported(CHANGE.summarise(perfect, "timed"))).toBe(false);
     let flipped = 0;
-    const worse = scored(CHANGE.plan(3)).map((t) => changeRow(t, t.b === 8 && flipped++ < 1 ? (t.answer === "same" ? "changed" : "same") : (t.answer as "same" | "changed")));
+    const worse = scored(CHANGE.plan(3)).map((t) => changeRow(t, t.b === 8 && flipped++ < 2 ? (t.answer === "same" ? "changed" : "same") : (t.answer as "same" | "changed")));
     const s = CHANGE.summarise(worse, "timed");
     expect(s.measures.drop).toBe(CHANGE_MARGIN);
     expect(CHANGE.report.supported(s)).toBe(true);

@@ -39,7 +39,15 @@ export default async function LabWorkPage({ searchParams }: { searchParams: Prom
 
   if (data.status !== "ok") {
     return (
-      <AdminPage title="Lab work" lead="Who has done each practical, their numbers and their reports.">
+      <AdminPage
+        title="Lab work"
+        lead="Who has done each practical, their numbers and their reports."
+        actions={
+          <Link href="/admin/lab/experiments" className={btn.quiet}>
+            Show or hide experiments
+          </Link>
+        }
+      >
         {data.status === "not-ready" ? (
           <Notice>
             <span>Not ready yet. The Lab runs table is not in the database. Once it is added, student practicals show up here.</span>
@@ -66,9 +74,14 @@ export default async function LabWorkPage({ searchParams }: { searchParams: Prom
       title="Lab work"
       lead="Who has done each practical, their numbers and their reports."
       actions={
-        <Link href={csvHref} prefetch={false} className={btn.quiet}>
-          Download CSV
-        </Link>
+        <>
+          <Link href="/admin/lab/experiments" className={btn.quiet}>
+            Show or hide experiments
+          </Link>
+          <Link href={csvHref} prefetch={false} className={btn.quiet}>
+            Download CSV
+          </Link>
+        </>
       }
     >
       <form method="get" action="/admin/lab" className="flex min-w-0 flex-col gap-2 md:flex-row md:items-center">

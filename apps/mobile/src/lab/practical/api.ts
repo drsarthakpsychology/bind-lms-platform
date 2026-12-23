@@ -20,8 +20,10 @@ const seg = encodeURIComponent;
 export const practicalKey = (id: string) => ["lab", "practical", id] as const;
 const classKey = (id: string) => ["lab", "practical", id, "class"] as const;
 
-export const usePractical = (id: string) => useQuery({ queryKey: practicalKey(id), queryFn: () => api.get<PracticalView>(`/lab/${seg(id)}/practical`), staleTime: 5 * 60_000 });
+export const usePractical = (id: string) => useQuery({ queryKey: practicalKey(id), queryFn: () => api.get<PracticalView>(`/lab/${seg(id)}/practical`, { query: { probe: 1 } }), staleTime: 5 * 60_000 });
 export const useClassData = (id: string, enabled: boolean) => useQuery({ queryKey: classKey(id), queryFn: () => api.get<ClassOut>(`/lab/${seg(id)}/practical/class`), staleTime: 5 * 60_000, enabled, retry: 1 });
+
+// probe=1: this build shows one square at test in Spot the change (builds without it are sent the version with all squares).
 
 /** Put the run (and the record, when sent) into the cached view and the Lab list. */
 function keep(id: string, run: RunOut, record?: LabRecordLite) {

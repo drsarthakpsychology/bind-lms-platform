@@ -38,7 +38,7 @@ const SAMPLE: Opt<NonNullable<DesignChoices["sample"]>> = [
 const SIZE: Opt<NonNullable<DesignChoices["size"]>> = [
   { id: "tiny", label: "10 students in total" },
   { id: "medium", label: "20 students per group" },
-  { id: "large", label: "150 students per group" },
+  { id: "large", label: "150 students per group, expecting a small to medium effect" },
 ];
 const CONTROL: Opt<NonNullable<DesignChoices["control"]>> = [
   { id: "none", label: "No comparison: measure before and after the app" },
@@ -203,7 +203,7 @@ export function CorrelationRunner({ onDone }: RunnerProps) {
   if (!data.length)
     return (
       <Panel className="space-y-4">
-        <p className="text-lg font-semibold">Six headlines, each with its data. Guess how strong the link is, then decide if the headline is fair.</p>
+        <p className="text-lg font-semibold">Each headline comes with its data. Guess how strong the link is, then decide if the headline is fair.</p>
         <p className="text-sm text-muted-foreground">The computer makes new data each time, with a known structure behind it. About 6 minutes.</p>
         <LabButton
           onClick={() => {
@@ -285,7 +285,7 @@ export function CorrelationRunner({ onDone }: RunnerProps) {
           points={pts}
           xLabel={sc.x}
           yLabel={sc.y}
-          ariaLabel={`Scatter plot of ${sc.y} against ${sc.x}, ${pts.filter((p) => !p.hidden).length} people${locked ? `, r = ${r}` : ""}`}
+          ariaLabel={`Scatter plot of ${sc.y} against ${sc.x}, ${pts.filter((p) => !p.hidden).length} ${sc.z === "temperature" ? "days" : "people"}${locked ? `, r = ${r}` : ""}`}
           showHidden={behind && sc.kind === "restricted"}
           byGroup={behind && sc.kind === "third"}
         />
