@@ -380,7 +380,7 @@ Medicine errors at handover are among the commonest serious harms after discharg
 5. **Investigations**: lithium levels over time, kidney function, thyroid function, ECG.
 6. **Medicines at discharge**: lithium restarted at a lower dose (or alternative), with clear dose and timing; any interacting drugs stopped (for example ibuprofen).
 7. **Monitoring**: lithium level in a week, then regularly; kidney and thyroid tests.
-8. **Advice**: drink adequate fluids, avoid painkillers like ibuprofen without advice, stop lithium and seek help if vomiting, diarrhoea or confusion occur.
+8. **Advice**: drink adequate fluids, avoid painkillers like ibuprofen without advice, with vomiting, diarrhoea or fever contact the doctor the same day and ask before the next dose; with confusion go to hospital now.
 9. **Follow-up**: date, place, contact.
 10. **Signature** and registration.
 :::

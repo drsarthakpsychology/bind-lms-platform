@@ -78,7 +78,7 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
       { href: "/admin/clinic/allowances", label: "Leaves allowed", hint: "How many leaves each student may take", icon: "calendarOff", keywords: ["allowance", "leave limit"] },
       { href: "/admin/clinic/timetable", label: "Sessions", hint: "The timetable and one-off sessions", icon: "calendar", keywords: ["timetable", "session", "class", "add session"] },
       { href: "/admin/clinic/attendance", label: "Attendance", hint: "Mark or fix attendance", icon: "scan", keywords: ["present", "absent", "mark", "scan", "qr"] },
-      { href: "/admin/clinic/trackers", label: "Clinic progress", hint: "Hours, patients seen and logs per student", icon: "chart", keywords: ["trackers", "patients seen", "tracker", "progress", "logs due"] },
+      { href: "/admin/clinic/trackers", label: "Clinic progress", hint: "Hours, cases and logs per student", icon: "chart", keywords: ["trackers", "patients seen", "tracker", "progress", "logs due"] },
     ],
   },
   {

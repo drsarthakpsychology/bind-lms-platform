@@ -8,6 +8,7 @@ import { addDays, daysBetween, isDate, localDate, weekday } from "../time";
 import { fmtDay } from "./explain";
 import { cohortCompleted, completedText, markOpdDirty, OPD_NOT_READY } from "./guard";
 import { recordEvent } from "./history";
+import { ASK_OPD_LEAVE, publishedWindow } from "./published-window";
 import { choicesLocked, LOCKED_CHOICES, mine, myOpdPlan } from "./students";
 
 /**
@@ -237,6 +238,16 @@ export async function addMyRange(db: Db, userId: string, body: { cohortId?: stri
   if (body.ask && (body.reason?.trim().length ?? 0) < 2) throw new ApiFail("bad_request", "Write the reason, so the admin can decide.", { fields: ["reason"] });
   if (body.ask && from < today) throw new ApiFail("bad_request", "Days that are over cannot be asked for. Start on today or a later day.", { fields: ["from"] });
   if (!body.ask && from < editableFrom) throw new ApiFail("bad_request", `Days before ${fmtDay(editableFrom)} cannot be changed now. Start the stretch on that day or later, or ask the admin.`, { fields: ["from"] });
+  // After the schedule is out this is an OPD leave: one leave for each OPD day in it, and the admin decides.
+  const win = await publishedWindow(db, m.cohortId, userId, today);
+  if (win && from <= win.to && to >= win.from) {
+    if (!body.ask) throw new ApiFail("conflict", ASK_OPD_LEAVE, { reason: "ask_opd_leave" });
+    const { askOpdLeave } = await import("../student");
+    await askOpdLeave(db, userId, { cohortId: m.cohortId, from, to, reason: body.reason!.trim() }, now);
+    const plan = await myOpdPlan(db, userId, m.cohortId, now);
+    if (!plan) throw new ApiFail("unavailable", OPD_NOT_READY);
+    return { range: null, plan };
+  }
   const soon = from < editableFrom;
   // The limit is per block: this stretch with the student's own stretches and single dates it touches.
   const own = await ownSpans(db, m.cohortId, userId);

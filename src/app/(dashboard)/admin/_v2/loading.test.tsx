@@ -69,7 +69,7 @@ describe("admin loading (new design)", () => {
       </AdminV2Provider>,
     );
     expect(container.querySelectorAll("[data-admin-shape]")).toHaveLength(2);
-    expect(container.textContent).toContain("Not approved");
+    expect(container.textContent).toContain("Requests");
     expect(container.textContent).toContain("Access & login");
     expect(container.textContent).not.toMatch(/[\u2013\u2014]/);
     unmount();

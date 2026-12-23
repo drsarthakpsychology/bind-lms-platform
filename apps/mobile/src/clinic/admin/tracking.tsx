@@ -173,6 +173,23 @@ export function PickedBar({ ids, d, onClear, onTime }: { ids: string[]; d: Admin
   const ready = !!d.tracking?.ready;
   const [sureClear, setSureClear] = React.useState(false);
   const go = (action: BulkAction) => once(() => run("clinic", () => adminClinicCalls.bulk(d.session.id, { userIds: ids, action }), { done: (x) => `Done for ${x.changed}${x.skipped ? `, ${x.skipped} left as they were` : ""}`, tag: action }));
+  const [more, setMore] = React.useState(false);
+  /** Check-in and check-out get the session's times where they are missing. Undo takes away only what this press added. */
+  const present = () =>
+    void once(async () => {
+      const onlyOut = d.roster.filter((r) => ids.includes(r.studentId) && r.inAt && !r.outAt).map((r) => r.studentId);
+      const x = await run("clinic", () => adminClinicCalls.bulk(d.session.id, { userIds: ids, action: "present" }), { tag: "present" });
+      if (!x) return;
+      const made = x.made ?? [];
+      const undo = async () => {
+        for (const [who, action] of [[made, "clear"], [onlyOut, "clear_out"]] as const) {
+          if (who.length && (await run("clinic", () => adminClinicCalls.bulk(d.session.id, { userIds: [...who], action }))) === undefined) return;
+        }
+        toast.show("Undone.");
+      };
+      toast.show(`Marked present: ${x.changed}.${x.skipped ? ` ${x.skipped} already were.` : ""}`, x.changed ? { action: { label: "Undo", onPress: () => void undo() } } : undefined);
+      onClear();
+    });
   if (!ids.length) return null;
   const many = `${ids.length} ${ids.length === 1 ? "student" : "students"}`;
   return (
@@ -189,12 +206,18 @@ export function PickedBar({ ids, d, onClear, onTime }: { ids: string[]; d: Admin
       testID="picked-clear-sheet"
     />
     <ActionBar count={ids.length} onClear={onClear} testID="picked-bar">
-      <SmallButton label="Check in" onPress={() => onTime("in")} testID="picked-in" />
-      <SmallButton label="Check out" onPress={() => onTime("out")} testID="picked-out" />
-      {ready ? <SmallButton label="On time" busy={busy === "on_time"} onPress={() => go("on_time")} testID="picked-ontime" /> : null}
-      {ready ? <SmallButton label="Use late rule" busy={busy === "late_rule"} onPress={() => go("late_rule")} testID="picked-late" /> : null}
-      <SmallButton label="Remove check-out" busy={busy === "clear_out"} onPress={() => go("clear_out")} testID="picked-clear-out" />
-      <SmallButton label="Clear" danger busy={busy === "clear"} onPress={() => setSureClear(true)} testID="picked-clear" />
+      {sessionPhase(d) === "before" ? null : <Button small full={false} label="Mark present" busy={busy === "present"} disabled={!!busy} needsServer onPress={present} testID="picked-present" />}
+      <SmallButton label={more ? "Less" : "More"} onPress={() => setMore(!more)} testID="picked-more" />
+      {more ? (
+        <>
+          <SmallButton label="Check in" onPress={() => onTime("in")} testID="picked-in" />
+          <SmallButton label="Check out" onPress={() => onTime("out")} testID="picked-out" />
+          {ready ? <SmallButton label="On time" busy={busy === "on_time"} onPress={() => go("on_time")} testID="picked-ontime" /> : null}
+          {ready ? <SmallButton label="Use late rule" busy={busy === "late_rule"} onPress={() => go("late_rule")} testID="picked-late" /> : null}
+          <SmallButton label="Remove check-out" busy={busy === "clear_out"} onPress={() => go("clear_out")} testID="picked-clear-out" />
+          <SmallButton label="Clear" danger busy={busy === "clear"} onPress={() => setSureClear(true)} testID="picked-clear" />
+        </>
+      ) : null}
     </ActionBar>
     </>
   );

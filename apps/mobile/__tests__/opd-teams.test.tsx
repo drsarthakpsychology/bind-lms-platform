@@ -176,23 +176,10 @@ describe("OPD teams: admin", () => {
     expect(screen.getByTestId("member-remove")).toBeTruthy();
   });
 
-  it("day requests and the schedule", async () => {
-    const post = jest.spyOn(api, "post").mockImplementation((async () => ({})) as never);
+  it("the schedule", async () => {
     await render(<AdminTeamsScreen />);
-    await fireEvent.press(screen.getByText("Same day every week requests"));
-    await wf(() => expect(screen.getByTestId("dayreq-r1")).toBeTruthy());
-    expect(screen.getByText(/Every Tuesday/)).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("dayreq-r1-approve"));
-    // Asks first, in a sheet with a note; nothing is sent on the first tap.
-    await wf(() => expect(screen.getByTestId("dayreq-sheet")).toBeTruthy());
-    expect(post).not.toHaveBeenCalled();
-    expect(screen.getByTestId("dayreq-sheet-line").props.children).toBe("Esha comes every Tuesday instead of with their team from Mon 14 Dec on. Days before that stay. They get a notice.");
-    await act(async () => {
-      fireEvent.press(screen.getByTestId("dayreq-go"));
-      fireEvent.press(screen.getByTestId("dayreq-go"));
-    });
-    await wf(() => expect(post).toHaveBeenCalledWith("/clinic/admin/opd/day-requests/r1", { decision: "approve" }));
-    expect(post).toHaveBeenCalledTimes(1);
+    // Requests are on the one Requests page.
+    expect(screen.queryByText("Same day every week requests")).toBeNull();
     await fireEvent.press(screen.getByText("Schedule"));
     await wf(() => expect(screen.getByTestId("sched-2026-12-07-evening")).toBeTruthy());
     expect(screen.getByTestId("sched-waiting")).toBeTruthy();
@@ -275,26 +262,6 @@ describe("OPD teams: admin", () => {
       fireEvent.press(screen.getByTestId("times-save"));
     });
     await wf(() => expect(put).toHaveBeenCalledWith("/clinic/admin/opd/times", { cohortId: "c2", times: { morning: { start: "10:30", end: "13:30" }, evening: TIMES.evening } }));
-  });
-
-  it("a decided request can be changed, with change sent", async () => {
-    const before = (api.get as unknown as jest.Mock).getMockImplementation()!;
-    jest.spyOn(api, "get").mockImplementation((async (path: string, opts?: never) =>
-      path === "/clinic/admin/opd/day-requests"
-        ? { v: 1, ready: true, requests: [{ id: "r2", userId: "e1", weekday: 4, reason: "Work", status: "approved", decisionNote: null, createdAt: "", decidedAt: "", name: "Esha", roll: null, batch: "evening", teamName: "Team Cortex", warning: null }] }
-        : before(path, opts)) as never);
-    const post = jest.spyOn(api, "post").mockImplementation((async () => ({})) as never);
-    await render(<AdminTeamsScreen />);
-    await fireEvent.press(screen.getByText("Same day every week requests"));
-    await wf(() => expect(screen.getByTestId("dayreq-r2-change")).toBeTruthy());
-    expect(screen.queryByTestId("dayreq-r2-approve")).toBeNull();
-    await fireEvent.press(screen.getByTestId("dayreq-r2-change"));
-    await wf(() => expect(screen.getByTestId("dayreq-sheet-line").props.children).toContain("comes with their team again"));
-    await fireEvent.changeText(screen.getByTestId("dayreq-note"), "Thursdays are full");
-    await act(async () => {
-      fireEvent.press(screen.getByTestId("dayreq-go"));
-    });
-    await wf(() => expect(post).toHaveBeenCalledWith("/clinic/admin/opd/day-requests/r2", { decision: "reject", note: "Thursdays are full", change: true }));
   });
 
   it("the old OPD timetable shows one line and a button to OPD teams in team mode", async () => {

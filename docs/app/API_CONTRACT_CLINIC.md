@@ -267,3 +267,23 @@ Admin routes (planned; reads any admin, writes the Super Admin or a View Admin w
 Stretches of days away (`clinic_opd_away_ranges`, 2026_12_20_opd_followups.sql): the planner keeps a student off every Monday to Saturday date of an `approved` stretch, like a single date away; `pending` and `declined` are not used. Admin changes and removals are overrides and mark the cohort for re-planning. The student panel on the board lists a student's stretches to change or remove (admin detail: `ranges`).
 
 When the planner runs: weekly at the cohort's day and time; "Plan again now"; and, with `auto_topups`, straight after a student finishes and on the first cron tick after a missed day. Approved leave, a cancelled session, fewer seats, a holiday, on hold or withdrawn, and every admin edit mark the cohort for re-planning. A run whose input hash equals the last applied one is `noop`. Every plan goes through `checkPlan` first: any broken rule means `refused`, nothing is written, and the admin is told with the broken rules (student, date, rule).
+
+## Requests, OPD day cases, attendance needed (23 Dec 2026)
+
+| Method | Path | Body | Answer |
+|---|---|---|---|
+| GET | `/clinic/admin/requests` | `?cohort=` | `ClinicRequests`: Leave, OPD leave, Online; each `waiting` (oldest first) and `decided` (newest first) |
+| POST | `/clinic/admin/requests/decide` | `ClinicRequestDecideBody` (`approve`, `decline` with an optional `note`, `take_back`) | `ClinicRequestDecideResult` |
+| GET | `/clinic/opd/visits` | | `ClinicMyVisitCases`: my OPD days up to today and what I sent |
+| POST | `/clinic/opd/visits/:assignmentId/upload` | `ClinicVisitUploadBody` | a private place for the day's one PDF (PUT the file there) |
+| POST | `/clinic/opd/visits/:assignmentId/send` | `ClinicVisitSendBody` (number of cases, the PDF, and `detailsRemoved: true`: the student ticked that the patient's name, phone and address are not in it; refused without it) | `ClinicVisitCase` |
+| GET | `/clinic/admin/opd/visits` | `?cohort=` | `ClinicAdminVisitCases` |
+| POST | `/clinic/admin/opd/visits/:paperId` | `ClinicVisitDecideBody` | `accept`: cases counted and present that day; `send_back` needs a `note`; `take_back` undoes both |
+| DELETE | `/clinic/admin/opd/case-extras/:id` | | takes one gift of extra cases away; the base stays |
+| PUT | `/clinic/admin/attendance-min` | `{ cohortId, min }` (0 to 100) | the attendance a certificate needs in that batch; read back in `ClinicTrackers.attendanceMin` |
+| POST | `/admin/certificates/attendance` | `{ userIds }` | `CertAttendance`: each student's percent and what their batch needs (it only warns) |
+
+- Accept never overwrites attendance an admin set by hand; a real check-in stays. What Accept or an approved OPD leave changed is kept on a `clinic_opd_events` row, so Take back restores it exactly, or refuses in plain words.
+- After the OPD schedule is published, a new day away is an OPD leave: one leave, always decided by the admin.
+- Bulk mark `present` works for classes too: planned times where missing, or `at` and `outAt`.
+- `clinic_opd_settings.attendance_min` comes with `2026_12_23_attendance_min.sql`. Before it is run everything uses 80 and saving answers 503 with that reason.

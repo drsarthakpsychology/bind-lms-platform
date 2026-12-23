@@ -1,4 +1,5 @@
 import "server-only";
+import { owesCases } from "./cases";
 import { planHandIn, planHandOut } from "./hand-mark";
 import type {
   ClinicAdminOverview,
@@ -67,11 +68,16 @@ import {
 } from "./data";
 import { approvedLeaveMap, daysOffCovers, earlyLeaveMap, overLimitOnApprove, toLeaveRequest } from "./leave";
 import { generatePlan, opdDays, seatsOn, visitsNeeded } from "./opd";
+import { keepOldMarks } from "./old-marks";
 import { newSecret, showCode as codeNow } from "./qr";
 import { refuseInRoundMode, teamsActive, teamsAfterBatchChange } from "./teams";
 import { markOpdDirty, refuseInEngineMode } from "./engine/guard";
+import { withDaysLock } from "./schedule-lock";
+import { type KeptDay, giveBackDays, isEmptyMemory, keepMemory, readMemory, rememberDays, type DayMemory } from "./opd-day-memory";
 import { rangeView, readRanges, shown as shownRange } from "./engine/away-ranges";
 import { addDays, dateRange, daysBetween, hhmm, instant, isDate, localTime, mondayOf, weekday } from "./time";
+import { minOf } from "./attendance-min";
+import { waitingElsewhere } from "./requests-count";
 import { isOpdKind } from "./scannable";
 import { batchOfKind, bySchedule, expandTimetable, timetableConflicts, toSession, toSlot } from "./timetable";
 import { lastSessionOf } from "./next-session";
@@ -111,8 +117,9 @@ export async function overview(db: Db, cohort: string | null | undefined, canWri
       return { ...toSession(row), tracking: trackingWire(row, now, b.settings.late_minutes), counts: { expected: live.counts.expected, in: live.counts.in, out: live.counts.out, late: live.counts.late, onLeave: live.counts.onLeave }, removable, ...(keeps ? { removeKeeps: keeps } : {}) };
     });
   const sessionDays = [...new Set(b.sessions.filter((s) => s.status === "scheduled" && Math.abs(daysBetween(day, s.date)) <= 120).map((s) => s.date))].sort();
-  const pendingLeave = b.leaves.filter((l) => l.status === "pending").length;
-  const logsDue = people.reduce((n, p) => n + myVisits(b, p.userId, today).filter((v) => v.state === "due").length, 0);
+  // Every request waiting (leave, OPD leave, online): the one count of the Requests page.
+  const pendingLeave = b.leaves.filter((l) => l.status === "pending").length + (await waitingElsewhere(db, cohortId));
+  const logsDue = people.reduce((n, p) => n + myVisits(b, p.userId, today).filter(owesCases).length, 0);
   // "Add next session" copies this one (any day, not just the day shown).
   const last = lastSessionOf(b.sessions.map(toSession));
   return { v: 1, cohorts, cohortId, today, date: day, sessionDays, sessions: bySchedule(sessions), pendingLeave, logsDue, canWrite, ...(last ? { lastSession: last } : {}) };
@@ -725,6 +732,8 @@ export async function manualMark(db: Db, sessionId: string, body: ClinicManualMa
   const t = sessionTimes(s);
   const existing = must(await db.from("clinic_attendance").select("*").eq("session_id", sessionId).eq("user_id", body.userId).maybeSingle(), null as AttendanceRow | null);
   if (body.direction === "clear") {
+    // An OPD mark is never lost: its copy is saved first, and nothing is removed when that fails.
+    if (existing && isOpdKind(row.kind)) await keepOldMarks(db, [existing], "OPD mark taken back", new Date(now).toISOString());
     if (existing) must(await db.from("clinic_attendance").delete().eq("id", existing.id), null);
     return liveAttendance(db, sessionId, now);
   }
@@ -803,7 +812,20 @@ export async function leaveQueue(db: Db, cohort: string | null | undefined, stat
  * "already decided". A request the student cancelled cannot be changed.
  */
 export async function decideLeave(db: Db, id: string, body: { decision: "approve" | "reject"; note?: string; change?: boolean }, actor: string, now: number): Promise<ClinicLeaveRequest> {
-  const row = must(await db.from("clinic_leave_requests").select("*").eq("id", id).maybeSingle(), null as LeaveRow | null);
+  return lockedLeave(db, id, () => decideLeaveIn(db, id, body, actor, now));
+}
+
+/** The decision and what it does to the OPD days are one step: two admins at the same moment go one after the other. */
+async function lockedLeave<T>(db: Db, id: string, work: () => Promise<T>): Promise<T> {
+  const row = must(await db.from("clinic_leave_requests").select("cohort_id").eq("id", id).maybeSingle(), null as { cohort_id: string } | null);
+  if (!row) return work();
+  await assertSandbox([row.cohort_id]);
+  return withDaysLock(db, row.cohort_id, work);
+}
+
+async function decideLeaveIn(db: Db, id: string, body: { decision: "approve" | "reject"; note?: string; change?: boolean }, actor: string, now: number): Promise<ClinicLeaveRequest> {
+  const found = must(await db.from("clinic_leave_requests").select("*").eq("id", id).maybeSingle(), null as LeaveRow | null);
+  const row = found ? { ...found } : null;
   if (!row || row.kind === "missed") throw new ApiFail("not_found");
   await assertSandbox([row.cohort_id]);
   const approve = body.decision === "approve";
@@ -828,12 +850,58 @@ export async function decideLeave(db: Db, id: string, body: { decision: "approve
   if (!done) throw new ApiFail("conflict", "This request was already decided.");
   const map = new Map(b.sessions.map((s) => [s.id, toSession(s)]));
   const view = toLeaveRequest(done, map);
+  // Approved leave (or taken back) changes the dates the OPD planner may use. What it does to this student's
+  // OPD days is remembered, so taking it back puts them back exactly.
+  if (approve) await approveDays(db, done, isOpdLeave(row, b), actor, now);
+  const daysBack = !approve && changing ? await unapproveDays(db, row, done, isOpdLeave(row, b), b, now) : null;
   const what = row.kind === "early" ? `Leaving early at ${view.leaveAt}` : view.sessions.length === 1 ? `Leave for ${view.sessions[0]!.title} on ${fmtDay(view.sessions[0]!.date)}` : `Leave for ${view.sessions.length} sessions`;
   const word = `${changing ? "changed to " : ""}${approve ? "approved" : "not approved"}`;
-  // Approved leave (or taken back) changes the dates the OPD planner may use.
-  if (approve || changing) await markOpdDirty(db, row.cohort_id, "leave", now);
   const { failed } = await notifyClinicResult({ userIds: [row.user_id], title: changing ? "Leave decision changed" : approve ? "Leave approved" : "Leave not approved", text: `${what}: ${word}.${patch.decision_note ? ` ${patch.decision_note}` : ""}`, sentBy: actor });
-  return failed > 0 ? { ...view, notifyFailed: true } : view;
+  return { ...view, ...(failed > 0 ? { notifyFailed: true } : {}), ...(daysBack ? { daysBack } : {}) };
+}
+
+/** The leave covers an OPD session. */
+const isOpdLeave = (row: Pick<LeaveRow, "kind" | "session_ids">, b: Pick<Bundle, "sessionById">) => row.kind === "leave" && row.session_ids.some((id) => isOpdKind(b.sessionById.get(id)?.kind ?? "other"));
+
+const LEAVE_DAYS = "leave_days";
+
+/** The published schedule repairs itself after an approval; an OPD leave keeps what changed. */
+async function approveDays(db: Db, row: LeaveRow, opd: boolean, actor: string, now: number): Promise<void> {
+  if (!opd) return void (await markOpdDirty(db, row.cohort_id, "leave", now));
+  const mem = await rememberDays(db, row.cohort_id, row.user_id, () => markOpdDirty(db, row.cohort_id, "leave", now));
+  try {
+    await keepMemory(db, { cohortId: row.cohort_id, userId: row.user_id, entity: "student", entityId: row.id, action: LEAVE_DAYS, actor, facts: { days: mem } }, now);
+  } catch (e) {
+    // The leave stands. Only Take back would then not know the days (it says so).
+    if (!isEmptyMemory(mem)) console.error("opd leave days not kept:", e instanceof Error ? e.message : e);
+  }
+}
+
+/**
+ * An approval taken back: the OPD days come back as they were. When they cannot, the approval stands
+ * and it says why. Answers the new days that stay (the student came) and the days on leave that could
+ * not be put back because nothing about them was remembered: the admin is told, never "all undone".
+ */
+async function unapproveDays(db: Db, before: LeaveRow, done: LeaveRow, opd: boolean, b: Pick<Bundle, "sessionById">, now: number): Promise<NonNullable<ClinicLeaveRequest["daysBack"]> | null> {
+  let kept: KeptDay[] = [];
+  if (opd) {
+    try {
+      const facts = await readMemory(db, before.id, LEAVE_DAYS);
+      kept = await giveBackDays(db, before.cohort_id, before.user_id, (facts?.days as DayMemory | undefined) ?? null, now);
+    } catch (e) {
+      const { status, over_limit, decided_by, decided_at, decision_note } = before;
+      await db.from("clinic_leave_requests").update({ status, over_limit, decided_by, decided_at, decision_note }).eq("id", before.id).eq("status", done.status);
+      throw e;
+    }
+  }
+  await markOpdDirty(db, before.cohort_id, "leave", now);
+  if (!opd) return null;
+  // Their own OPD days on this leave, still to come: each must be back, or have been swapped for a day they came to.
+  const want = [...new Set(before.session_ids.map((id) => b.sessionById.get(id)).filter((s) => s && isOpdKind(s.kind) && s.date > todayOf(now)).map((s) => s!.date))].sort();
+  const have = new Set(must(await db.from("clinic_opd_assignments").select("date").eq("cohort_id", before.cohort_id).eq("user_id", before.user_id).eq("state", "published"), [] as { date: string }[]).map((r) => r.date));
+  const swapped = new Set(kept.map((k) => k.instead));
+  const missing = want.filter((d) => !have.has(d) && !swapped.has(d));
+  return missing.length || kept.length ? { missing, kept: kept.map((k) => k.date) } : null;
 }
 
 /** How long an admin can take a leave decision back with Undo (after that: "Change to", with a note). */
@@ -844,21 +912,36 @@ export const LEAVE_UNDO_MINUTES = 15;
  * it was never made. The student gets one short notice that it is waiting again.
  */
 export async function undoLeaveDecision(db: Db, id: string, actor: string, now: number): Promise<ClinicLeaveRequest> {
-  const row = must(await db.from("clinic_leave_requests").select("*").eq("id", id).maybeSingle(), null as LeaveRow | null);
+  return takeBackLeave(db, id, actor, now, { onlyMineAndFresh: true });
+}
+
+/**
+ * Take back a decision: the request goes back to waiting as if it was never decided. The leaves
+ * used and the attendance follow from the request itself; the OPD days an approval moved come back
+ * exactly (./opd-day-memory.ts). The Requests page may do this at any time.
+ */
+export async function takeBackLeave(db: Db, id: string, actor: string, now: number, opts: { onlyMineAndFresh?: boolean } = {}): Promise<ClinicLeaveRequest> {
+  return lockedLeave(db, id, () => takeBackLeaveIn(db, id, actor, now, opts));
+}
+
+async function takeBackLeaveIn(db: Db, id: string, actor: string, now: number, opts: { onlyMineAndFresh?: boolean }): Promise<ClinicLeaveRequest> {
+  // A copy: a write that follows must not change what was read.
+  const found = must(await db.from("clinic_leave_requests").select("*").eq("id", id).maybeSingle(), null as LeaveRow | null);
+  const row = found ? { ...found } : null;
   if (!row || row.kind === "missed") throw new ApiFail("not_found", "That request was not found. Reload the list.");
   await assertSandbox([row.cohort_id]);
   if (row.status === "pending") throw new ApiFail("conflict", "This request is already waiting.");
   if (row.status !== "approved" && row.status !== "rejected") throw new ApiFail("conflict", "The student cancelled this request, so there is nothing to undo.");
   const fresh = row.decided_at && now - Date.parse(row.decided_at) <= LEAVE_UNDO_MINUTES * 60_000;
-  if (row.decided_by !== actor || !fresh) throw new ApiFail("conflict", `Undo works for ${LEAVE_UNDO_MINUTES} minutes after your own decision. Use Change to, with a note for the student.`);
+  if (opts.onlyMineAndFresh && (row.decided_by !== actor || !fresh)) throw new ApiFail("conflict", `Undo works for ${LEAVE_UNDO_MINUTES} minutes after your own decision. Use Change to, with a note for the student.`);
   const rows = must(await db.from("clinic_leave_requests").update({ status: "pending", decided_by: null, decided_at: null, decision_note: null }).eq("id", id).eq("status", row.status).select("*"), [] as LeaveRow[]);
   const done = rows[0];
   if (!done) throw new ApiFail("conflict", "This request changed in the meantime. Reload the list.");
   const b = await loadBundle(db, row.cohort_id, row.user_id);
   const view = toLeaveRequest(done, new Map(b.sessions.map((s) => [s.id, toSession(s)])));
-  if (row.status === "approved") await markOpdDirty(db, row.cohort_id, "leave", now);
+  const daysBack = row.status === "approved" ? await unapproveDays(db, row, done, isOpdLeave(row, b), b, now) : null;
   await notifyClinic({ userIds: [row.user_id], title: "Leave request waiting again", text: "The admin took back the decision on your leave request. It is waiting again.", sentBy: actor });
-  return view;
+  return daysBack ? { ...view, daysBack } : view;
 }
 
 /**
@@ -1056,6 +1139,18 @@ export async function addExtra(db: Db, body: ClinicExtraBody, actor: string, now
   await markOpdDirty(db, cohortId, "quota", now);
   const b = await loadBundle(db, cohortId, body.userId);
   return quotaRow(b, p!, todayOf(now));
+}
+
+/** Take extra cases away again: that one gift goes, the base stays. */
+export async function removeExtra(db: Db, id: string, now: number): Promise<ClinicQuotaRow> {
+  const row = must(await db.from("clinic_case_extras").select("*").eq("id", id).maybeSingle(), null as { id: string; user_id: string; cohort_id: string } | null);
+  if (!row) throw new ApiFail("not_found", "Those extra cases were already removed. Reload the page.");
+  await assertSandbox([row.cohort_id]);
+  const { user_id: userId, cohort_id: cohortId } = row;
+  must(await db.from("clinic_case_extras").delete().eq("id", id), null);
+  await markOpdDirty(db, cohortId, "quota", now);
+  const [p] = await targets(db, cohortId, [userId]);
+  return quotaRow(await loadBundle(db, cohortId, userId), p!, todayOf(now));
 }
 
 export async function setBatch(db: Db, body: { cohortId: string; userId: string; batch: ClinicBatch }, actor: string, now: number): Promise<{ batch: ClinicBatch; sync?: ClinicScheduleSync }> {
@@ -1281,8 +1376,8 @@ export async function remindLogs(db: Db, cohort: string, actor: string, now: num
   const today = todayOf(now);
   const b = await loadBundle(db, cohortId);
   const people = await cohortStudents(db, cohortId);
-  const due = people.filter((p) => myVisits(b, p.userId, today).some((v) => v.state === "due" || (v.state === "today" && localTime(now) >= (v.end ?? "23:59"))));
-  const notified = await notifyClinic({ userIds: due.map((p) => p.userId), title: "Send your OPD case log", text: "Add how many cases you took on your OPD day (or that you were absent).", sentBy: actor });
+  const due = people.filter((p) => myVisits(b, p.userId, today).some((v) => owesCases(v) || (v.state === "today" && !v.sent && !v.log && localTime(now) >= (v.end ?? "23:59"))));
+  const notified = await notifyClinic({ userIds: due.map((p) => p.userId), title: "Send your OPD cases", text: "Send how many cases you took on your OPD day, with one PDF.", sentBy: actor, link: "/opd?view=papers" });
   return { notified };
 }
 
@@ -1295,7 +1390,7 @@ export async function trackers(db: Db, cohort: string | null | undefined, now: n
   const people = await cohortStudents(db, cohortId);
   await reconcileMissed(db, b, people.map((p) => p.userId), today);
   const taking = await opdTaking(db, cohortId);
-  return { v: 1, cohortId, rows: people.map((p) => withoutOpd(trackerRow(b, p, today, now), taking)) };
+  return { v: 1, cohortId, rows: people.map((p) => withoutOpd(trackerRow(b, p, today, now), taking)), attendanceMin: minOf(b.settings) };
 }
 
 export async function studentDetail(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<ClinicStudentDetail> {

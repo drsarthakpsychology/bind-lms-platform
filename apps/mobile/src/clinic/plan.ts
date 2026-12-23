@@ -1,7 +1,7 @@
 import type * as W from "@/api/contract";
 import { ApiFailure } from "@/api/errors";
 import { arr, bool, num, obj, str, strOr } from "@/admin/safe";
-import { dateLabel, inIndia, rangeLabel, relDay, timeLabel } from "./logic";
+import { caseTarget, dateLabel, inIndia, rangeLabel, relDay, timeLabel } from "./logic";
 
 /**
  * Adaptive OPD (docs/app/API_CONTRACT_CLINIC.md, "Adaptive OPD"): days are
@@ -156,7 +156,7 @@ export function readMyPlan(v: unknown): W.ClinicMyOpdPlan | null {
       })
       .filter((x): x is W.ClinicOpdPlanDay => !!x)
       .sort((a, b) => (a.date === b.date ? (a.batch < b.batch ? 1 : -1) : a.date < b.date ? -1 : 1)),
-    cases: { done, offline: Math.max(0, num(c.offline)), required, remaining: Math.max(0, typeof c.remaining === "number" ? num(c.remaining) : required - done) },
+    cases: { done, offline: Math.max(0, num(c.offline)), required, remaining: Math.max(0, typeof c.remaining === "number" ? num(c.remaining) : required - done), ...(num(c.extra) > 0 ? { extra: num(c.extra) } : {}) },
     papers: { due: Math.max(0, num(p.due)), overdue: Math.max(0, num(p.overdue)), changes: Math.max(0, num(p.changes)) },
     updates: arr<Raw>(r.updates)
       .map((x) => ({ id: str(x.id), at: str(x.at), text: noDash(str(x.text)), was: readSeat(x.was), now: readSeat(x.now) }))
@@ -192,6 +192,7 @@ export function readTodayPlan(v: unknown): TodayPlan | null {
     next: seat ? { ...seat, start: clock(n!.start, DEFAULT_HOURS[seat.batch].start), end: clock(n!.end, DEFAULT_HOURS[seat.batch].end) } : null,
     casesDone: Math.max(0, num(r.casesDone)),
     casesRequired: Math.max(0, num(r.casesRequired)),
+    ...(num(r.casesExtra) > 0 ? { casesExtra: num(r.casesExtra) } : {}),
     papersDue: Math.max(0, num(r.papersDue)),
   };
 }
@@ -239,7 +240,7 @@ export const PLAN_WORDS = {
     const n = p.due + p.overdue + p.changes;
     if (!n) return "";
     const extra = [p.overdue ? `${p.overdue} late` : "", p.changes ? `${p.changes} to redo` : ""].filter(Boolean).join(", ");
-    return `Case papers to upload: ${n}${extra ? ` (${extra})` : ""}`;
+    return `Case PDFs to send: ${n}${extra ? ` (${extra})` : ""}`;
   },
   status: (p: Pick<W.ClinicMyOpdPlan, "status" | "startDate" | "cases">): string => {
     switch (p.status) {
@@ -264,7 +265,7 @@ export const PLAN_WORDS = {
   },
   changes: "Recent changes",
   availability: "Your OPD availability",
-  papersLink: "Case papers",
+  papersLink: "My cases",
 };
 
 /* ------------------------------------------------------------------ admin */
@@ -344,7 +345,7 @@ export function readBoardRow(v: unknown): BoardRow | null {
     shift: oneOf(r.shift, SHIFTS, null),
     startDate: day(r.startDate),
     endDate: day(r.endDate),
-    cases: { done, offline: Math.max(0, num(c.offline)), required, remaining: Math.max(0, typeof c.remaining === "number" ? num(c.remaining) : required - done) },
+    cases: { done, offline: Math.max(0, num(c.offline)), required, remaining: Math.max(0, typeof c.remaining === "number" ? num(c.remaining) : required - done), ...(num(c.extra) > 0 ? { extra: num(c.extra) } : {}) },
     next: readSeat(r.next),
     papers: { due: Math.max(0, num(p.due)), overdue: Math.max(0, num(p.overdue)), toReview: Math.max(0, num(p.toReview)) },
     lists: arr<unknown>(r.lists).filter((x): x is W.ClinicOpdBoardList => BOARD_LISTS.includes(x as W.ClinicOpdBoardList)),
@@ -575,7 +576,7 @@ export const seatShort = (s: W.ClinicOpdSeat): string => `${dateLabel(s.date)}, 
 
 /** The row's second line on the board: "1 month · 4 of 7 cases · Next Tue 8 Dec, morning". */
 export function boardMeta(r: W.ClinicOpdBoardRow): string {
-  const parts = [r.duration?.label ?? "", `${r.cases.done} of ${r.cases.required} cases`, r.next ? `Next ${seatShort(r.next)}` : "", r.priority !== "normal" ? `${PRIORITY_NAME[r.priority]} priority` : "", r.status !== "active" ? STATUS_NAME[r.status] : ""];
+  const parts = [r.duration?.label ?? "", `${r.cases.done} of ${caseTarget(r.cases.required, r.cases.extra ?? 0)} cases`, r.next ? `Next ${seatShort(r.next)}` : "", r.priority !== "normal" ? `${PRIORITY_NAME[r.priority]} priority` : "", r.status !== "active" ? STATUS_NAME[r.status] : ""];
   return parts.filter(Boolean).join(" · ");
 }
 

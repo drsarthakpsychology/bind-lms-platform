@@ -9,7 +9,7 @@ import { cameLine } from "@/clinic/admin/opd-session";
 import { untrackedNow } from "@/clinic/admin/today";
 import { cohortStore } from "@/clinic/api";
 import type { AdminSession, ClinicToday, RosterRow } from "@/clinic/contract";
-import { canScanSession, offerScan } from "@/clinic/logic";
+import { offerScan, scanOpen } from "@/clinic/logic";
 import { clinicMock } from "@/clinic/mock";
 import { boardCalls } from "@/clinic/plan-api";
 import { ruleLine } from "@/clinic/rounds";
@@ -41,18 +41,25 @@ beforeEach(() => {
 });
 
 const mine = (kind: string, state: string, over: object = {}) => ({ id: kind, kind, status: "scheduled", start: "11:00", end: "14:00", mine: { state, outAt: null }, ...over }) as never;
-const noon = Date.parse("2026-12-28T06:30:00Z"); // 12:00 in India
 
 describe("when a student is offered Scan", () => {
-  it("only for a class that can be scanned, never for OPD", () => {
-    expect(canScanSession(mine("class", "open"), noon)).toBe(true);
-    expect(canScanSession(mine("class", "upcoming"), noon)).toBe(true);
-    expect(canScanSession(mine("class", "upcoming"), noon + 4 * 3600_000)).toBe(false);
-    expect(canScanSession(mine("class", "done"), noon)).toBe(false);
-    expect(canScanSession(mine("opd_morning", "open"), noon)).toBe(false);
-    expect(offerScan([mine("opd_evening", "in")], noon)).toBe(false);
-    expect(offerScan([mine("opd_morning", "open"), mine("class", "open")], noon)).toBe(true);
-    expect(offerScan(undefined, noon)).toBe(true); // not known yet: a class is never blocked
+  it("hidden only when every session today is known to be OPD", () => {
+    expect(offerScan({ sessions: [mine("opd_evening", "in")] })).toBe(false);
+    expect(offerScan({ sessions: [mine("opd_morning", "open"), mine("class", "upcoming")] })).toBe(true);
+    expect(offerScan({ sessions: [mine("class", "leave")] })).toBe(true);
+    expect(offerScan({ sessions: [mine("opd_morning", "open")], scan: true })).toBe(true); // a class of another cohort
+    expect(offerScan({ sessions: [], scan: false })).toBe(false);
+    expect(offerScan(undefined)).toBe(true); // not known yet
+  });
+
+  it("an optional class that is open (no state of their own) and a class on leave take a scan; OPD never does", () => {
+    const optional = S.today({ sessions: [{ id: "a", kind: "class", status: "scheduled", start: "11:00", end: "14:00", compulsory: false, open: true, my: { status: "not_required" } }] }).sessions[0]!;
+    expect(optional.mine).toBeNull();
+    expect(scanOpen(optional)).toBe(true);
+    expect(scanOpen({ ...optional, open: false })).toBe(false);
+    expect(scanOpen(mine("class", "leave", { open: true }))).toBe(true);
+    expect(scanOpen(mine("class", "done", { open: true, mine: { state: "done", outAt: "x" } }))).toBe(false);
+    expect(scanOpen(mine("opd_morning", "open", { open: true }))).toBe(false);
   });
 
   it("an OPD day alone shows no Scan button on Today", async () => {

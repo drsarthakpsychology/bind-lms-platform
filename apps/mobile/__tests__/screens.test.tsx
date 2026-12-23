@@ -104,7 +104,7 @@ describe("Quiz", () => {
 });
 
 describe("Study content", () => {
-  const ctx = { moduleId: "m02", sectionId: "s1", view: "student" as const };
+  const ctx = { moduleId: "m02", sectionId: "s1" };
   it("draws blocks natively: headings with tags, lists, call-outs, folded answers", async () => {
     await render(<Blocks blocks={fx.sectionContent("m02", "s1")!.chunks[0]!.blocks} ctx={ctx} />);
     expect(screen.getByText("CORE")).toBeTruthy();
@@ -113,10 +113,12 @@ describe("Study content", () => {
     expect(screen.getByTestId("w-guess")).toBeTruthy();
   });
 
-  it("shows only the chosen reading view", async () => {
-    await render(<Blocks blocks={[{ t: "view", view: "clinician", blocks: [{ t: "p", text: "For clinicians" }] }, { t: "view", view: "student", blocks: [{ t: "p", text: "For students" }] }]} ctx={ctx} />);
+  it("one text for everyone: old student text reads as text, clinician text opens from a closed line", async () => {
+    await render(<Blocks blocks={[{ t: "view", view: "clinician", title: "What trials say", blocks: [{ t: "p", text: "For clinicians" }] }, { t: "view", view: "student", blocks: [{ t: "p", text: "For students" }] }]} ctx={ctx} />);
     expect(screen.queryByText("For clinicians")).toBeNull();
     expect(screen.getByText("For students")).toBeTruthy();
+    await fireEvent.press(screen.getByText(/What trials say/));
+    expect(screen.getByText("For clinicians")).toBeTruthy();
   });
 
   it("an unknown or newer widget becomes the website row, never a crash", async () => {

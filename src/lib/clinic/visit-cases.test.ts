@@ -1,0 +1,216 @@
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => null, sandboxRecipients: async (x: string[]) => x }));
+vi.mock("@/lib/notify/clinic", () => ({ notifyClinic: async () => 1, notifyClinicResult: async () => ({ notified: 1, failed: 0 }) }));
+
+import { makeTestDb } from "@/lib/app-api/test-db";
+import { addExtra, removeExtra } from "./admin";
+import { getMyLeave, getMyOpd } from "./student";
+import type { PaperStore } from "./papers/storage";
+import { acceptVisit, adminVisitCases, myVisitCases, sendVisit, sendVisitBack, startVisitUpload, takeVisitBack, visitSendSchema } from "./visit-cases";
+
+const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
+const S = "11111111-1111-4111-8111-111111111111";
+const PEER = "44444444-4444-4444-8444-444444444444";
+const ADMIN = { id: "aaaaaaaa-0000-4000-8000-000000000001", role: "admin" };
+const DAY = "a5a5a5a5-0000-4000-8000-000000000001";
+const LATER = "a5a5a5a5-0000-4000-8000-000000000002";
+const OPD = "5e5e5e5e-0000-4000-8000-000000000001";
+/** Friday 13 Nov 2026, 11:00 in India (the OPD was 08:00 to 10:00). */
+const NOW = Date.parse("2026-11-13T05:30:00Z");
+const NEXT_DAY = NOW + 24 * 3_600_000;
+const PDF = new Uint8Array(Buffer.from("%PDF-1.7\n%%EOF"));
+const IN = "2026-11-13T02:30:00.000Z";
+const OUT = "2026-11-13T04:30:00.000Z";
+const id = (n: number) => `eeeeeeee-0000-4000-8000-00000000000${n}`;
+
+function world(over: Record<string, Record<string, unknown>[]> = {}) {
+  const db = makeTestDb(
+    {
+      cohorts: [{ id: COHORT, name: "Cohort 2", created_at: "2026-10-01T00:00:00Z" }],
+      profiles: [S, PEER].map((u, i) => ({ id: u, name: `Student ${i}`, roll_number: `R${i}`, role: "student", email: `s${i}@example.com` })),
+      cohort_members: [S, PEER].map((u) => ({ cohort_id: COHORT, user_id: u, added_at: "2026-11-01T00:00:00Z" })),
+      clinic_sessions: [{ id: OPD, cohort_ids: [COHORT], slot_id: null, date: "2026-11-13", start_time: "08:00:00", end_time: "10:00:00", kind: "opd_morning", title: "OPD Morning", place: null, online_link: null, compulsory: false, status: "scheduled", origin: "one_off", note: null, moved_from: null, tracking_started_at: null }],
+      clinic_opd_assignments: [
+        { id: DAY, cohort_id: COHORT, user_id: S, date: "2026-11-13", batch: "morning", state: "published", source: "new", published_at: null },
+        { id: LATER, cohort_id: COHORT, user_id: S, date: "2026-11-20", batch: "morning", state: "published", source: "new", published_at: null },
+      ],
+      clinic_case_quotas: [{ user_id: S, cohort_id: COHORT, base: 8 }],
+      clinic_leave_allowances: [{ user_id: S, cohort_id: COHORT, allowance: 2 }],
+      clinic_attendance: [],
+      clinic_case_logs: [],
+      clinic_opd_events: [],
+      ...over,
+    },
+    ["clinic_opd_rounds", "clinic_online_marks"],
+    { clinic_attendance: [["session_id", "user_id"]] },
+  );
+  const files = new Map<string, Uint8Array>();
+  const store: PaperStore = {
+    signPut: async (key) => `https://r2.example/${key}`,
+    head: async (key) => (files.has(key) ? { size: files.get(key)!.length, contentType: "application/pdf" } : null),
+    read: async (key) => files.get(key) ?? null,
+    remove: async (key) => void files.delete(key),
+    signGet: async (key) => `https://r2.example/get/${key}`,
+  };
+  const t = () => db.tables as Record<string, Record<string, unknown>[]>;
+  /** The student sends `cases` and a PDF, as the app does: a place, the file, then both together. */
+  const send = async (cases: number, client = 1, now = NOW) => {
+    const up = await startVisitUpload(db, store, S, DAY, { clientId: id(client), bytes: PDF.length, name: "cases.pdf" }, now);
+    files.set(up.uploadUrl.replace("https://r2.example/", ""), PDF);
+    return { up, visit: await sendVisit(db, store, S, DAY, { paperId: up.paperId, cases, detailsRemoved: true }, now) };
+  };
+  const done = async (now = NOW) => (await getMyOpd(db, S, COHORT, now)).quota.done;
+  const att = () => t().clinic_attendance![0];
+  return { db, store, t, send, done, att };
+}
+
+describe("one count and one PDF for an OPD day", () => {
+  it("sent together once: waits, and nothing counts yet; sending again is safe", async () => {
+    const w = world();
+    const { up, visit } = await w.send(3);
+    expect(visit).toMatchObject({ state: "waiting", cases: 3, fileName: "cases.pdf" });
+    await sendVisit(w.db, w.store, S, DAY, { paperId: up.paperId, cases: 3, detailsRemoved: true }, NOW);
+    expect(w.t().clinic_case_papers).toHaveLength(1);
+    expect(w.t().clinic_case_records!.filter((r) => r.completion !== "void")).toHaveLength(3);
+    expect(await w.done()).toBe(0);
+    expect(w.att()).toBeUndefined();
+    // Waiting for the admin the next day: not missed, no leave used.
+    expect((await getMyLeave(w.db, S, COHORT, NEXT_DAY)).balance.used).toBe(0);
+  });
+
+  it("only my own day, on or after it", async () => {
+    const w = world();
+    await expect(startVisitUpload(w.db, w.store, PEER, DAY, { clientId: id(1), bytes: 10 }, NOW)).rejects.toThrow("not found");
+    await expect(startVisitUpload(w.db, w.store, S, LATER, { clientId: id(1), bytes: 10 }, NOW)).rejects.toThrow("on the OPD day or after it");
+  });
+
+  it("Accept, one tap: the cases count and the student is present with the planned times", async () => {
+    const w = world();
+    const { up } = await w.send(3);
+    const r = await acceptVisit(w.db, ADMIN, up.paperId, NOW);
+    expect(r).toEqual({ state: "accepted", message: "Accepted. 3 cases counted. Marked present." });
+    expect(await w.done()).toBe(3);
+    expect(w.att()).toMatchObject({ session_id: OPD, user_id: S, in_at: IN, out_at: OUT, on_time: true, marked_by: ADMIN.id });
+    // A second tap changes nothing.
+    expect((await acceptVisit(w.db, ADMIN, up.paperId, NOW)).message).toBe("Already accepted.");
+    expect(w.t().clinic_attendance).toHaveLength(1);
+    expect((await myVisitCases(w.db, S, COHORT, NOW)).visits[0]).toMatchObject({ state: "accepted", cases: 3, canSend: false });
+  });
+
+  it("Take back undoes both, and it can be accepted again", async () => {
+    const w = world();
+    const { up } = await w.send(3);
+    await acceptVisit(w.db, ADMIN, up.paperId, NOW);
+    const r = await takeVisitBack(w.db, ADMIN, up.paperId, NOW + 60_000);
+    expect(r.state).toBe("waiting");
+    expect(await w.done()).toBe(0);
+    expect(w.t().clinic_attendance).toEqual([]);
+    expect(w.t().clinic_case_logs).toEqual([]);
+    expect((await adminVisitCases(w.db, ADMIN, COHORT, NOW)).waiting).toHaveLength(1);
+    await acceptVisit(w.db, ADMIN, up.paperId, NOW + 120_000);
+    expect(await w.done()).toBe(3);
+  });
+
+  it("real times stay: a check-in with no check-out only gets the check-out, and Take back removes only that", async () => {
+    const real = "2026-11-13T02:41:00.000Z";
+    const w = world({ clinic_attendance: [{ id: "att1", session_id: OPD, user_id: S, in_at: real, out_at: null, in_method: "qr", out_method: null, note: null, marked_by: null, updated_at: real }] });
+    const { up } = await w.send(2);
+    await acceptVisit(w.db, ADMIN, up.paperId, NOW);
+    expect(w.att()).toMatchObject({ in_at: real, in_method: "qr", out_at: OUT });
+    await takeVisitBack(w.db, ADMIN, up.paperId, NOW);
+    expect(w.att()).toMatchObject({ in_at: real, out_at: null });
+  });
+
+  it("attendance an admin set by hand is never overwritten: present keeps its times, absent stays absent", async () => {
+    const hand = { id: "att1", session_id: OPD, user_id: S, in_at: "2026-11-13T03:00:00.000Z", out_at: "2026-11-13T04:00:00.000Z", in_method: "manual", out_method: "manual", note: "By the admin", marked_by: ADMIN.id, updated_at: "2026-11-13T04:00:00.000Z" };
+    const w = world({ clinic_attendance: [{ ...hand }] });
+    const { up } = await w.send(2);
+    await acceptVisit(w.db, ADMIN, up.paperId, NOW);
+    expect(w.att()).toMatchObject(hand);
+    await takeVisitBack(w.db, ADMIN, up.paperId, NOW);
+    expect(w.att()).toMatchObject(hand);
+
+    const absent = { ...hand, in_at: null, out_at: null, in_method: null, out_method: null, note: "Marked absent by the admin" };
+    const x = world({ clinic_attendance: [{ ...absent }] });
+    const sent = await x.send(2);
+    expect((await acceptVisit(x.db, ADMIN, sent.up.paperId, NOW)).message).toContain("You marked them absent");
+    expect(x.att()).toMatchObject(absent);
+    expect(await x.done()).toBe(2);
+  });
+
+  it("changed by hand after Accept: Take back undoes the cases and leaves that attendance", async () => {
+    const w = world();
+    const { up } = await w.send(2);
+    await acceptVisit(w.db, ADMIN, up.paperId, NOW);
+    Object.assign(w.att()!, { out_at: "2026-11-13T04:00:00.000Z", updated_at: new Date(NOW + 5000).toISOString() });
+    const r = await takeVisitBack(w.db, ADMIN, up.paperId, NOW + 10_000);
+    expect(r.message).toContain("changed by hand");
+    expect(w.att()).toMatchObject({ out_at: "2026-11-13T04:00:00.000Z" });
+    expect(await w.done()).toBe(0);
+  });
+
+  it("Send back needs a reason; the student sees it, fixes the count and sends again", async () => {
+    const w = world();
+    const { up } = await w.send(5);
+    await expect(sendVisitBack(w.db, ADMIN, up.paperId, " ", NOW)).rejects.toThrow("Write what the student has to fix");
+    await sendVisitBack(w.db, ADMIN, up.paperId, "Page 2 is blank", NOW);
+    expect((await myVisitCases(w.db, S, COHORT, NOW)).visits[0]).toMatchObject({ state: "sent_back", note: "Page 2 is blank", canSend: true });
+    const again = await w.send(2, 2, NOW + 60_000);
+    expect(again.visit).toMatchObject({ state: "waiting", cases: 2, note: null });
+    await expect(acceptVisit(w.db, ADMIN, up.paperId, NOW + 70_000)).rejects.toThrow("newer PDF");
+    await acceptVisit(w.db, ADMIN, again.up.paperId, NOW + 80_000);
+    expect(await w.done()).toBe(2);
+  });
+
+  it("history that cannot be kept: nothing is accepted", async () => {
+    const w = world();
+    const { up } = await w.send(2);
+    w.db.missing.add("clinic_opd_events");
+    await expect(acceptVisit(w.db, ADMIN, up.paperId, NOW)).rejects.toThrow();
+    expect(w.t().clinic_attendance).toEqual([]);
+    expect(w.t().clinic_case_logs).toEqual([]);
+    expect((await myVisitCases(w.db, S, COHORT, NOW)).visits[0]!.state).toBe("waiting");
+  });
+
+  it("staff without the permission cannot accept", async () => {
+    const w = world({ staff_permissions: [] });
+    const { up } = await w.send(2);
+    await expect(acceptVisit(w.db, { id: PEER, role: "view_admin" }, up.paperId, NOW)).rejects.toThrow("permission");
+    await expect(acceptVisit(w.db, { id: PEER, role: "student" }, up.paperId, NOW)).rejects.toThrow("permission");
+  });
+});
+
+describe("extra cases", () => {
+  it("are added on top of the 8 and can be taken away; the 8 never changes", async () => {
+    const w = world();
+    const r = await addExtra(w.db, { cohortId: COHORT, userId: S, count: 2, note: "Very good work" }, ADMIN.id, NOW);
+    expect(r.quota).toMatchObject({ base: 8, total: 10, extras: [{ count: 2, note: "Very good work" }] });
+    const back = await removeExtra(w.db, r.quota.extras[0]!.id!, NOW);
+    expect(back.quota).toMatchObject({ base: 8, total: 8, extras: [] });
+    await expect(removeExtra(w.db, r.quota.extras[0]!.id!, NOW)).rejects.toThrow("already removed");
+  });
+});
+
+describe("the patient's details", () => {
+  it("nothing is sent without the tick that they are removed", () => {
+    const body = { paperId: id(1), cases: 2 };
+    expect(visitSendSchema.safeParse(body).success).toBe(false);
+    expect(visitSendSchema.safeParse({ ...body, detailsRemoved: false }).success).toBe(false);
+    expect(visitSendSchema.safeParse({ ...body, detailsRemoved: true }).success).toBe(true);
+  });
+});
+
+describe("what still has to be sent", () => {
+  it("a day with the admin is not asked for again; sent back, it is", async () => {
+    const w = world({ clinic_attendance: [{ id: "x", session_id: OPD, user_id: S, in_at: IN, out_at: OUT, in_method: "manual", out_method: "manual", note: null, marked_by: ADMIN.id }] });
+    const day = async () => (await getMyOpd(w.db, S, COHORT, NEXT_DAY)).visits.find((v) => v.assignmentId === DAY)!;
+    expect(await day()).toMatchObject({ state: "due" });
+    expect((await day()).sent).toBeUndefined();
+    const { up } = await w.send(2);
+    expect(await day()).toMatchObject({ state: "due", sent: true });
+    await sendVisitBack(w.db, ADMIN, up.paperId, "Page 2 is missing", NOW);
+    expect((await day()).sent).toBeUndefined();
+  });
+});

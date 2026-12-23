@@ -23,6 +23,17 @@ describe("the same email waiting twice", () => {
     const rows = [row("1", "notification", "OPD", "2026-12-22T01:00:00Z", "See it https://x/notifications/1"), row("2", "notification", "OPD", "2026-12-22T02:00:00Z", "See it https://x/notifications/2")];
     expect([...repeatedWaiting(rows)]).toEqual(["1"]);
   });
+  const N = (id: string, at: string, body: string, template = "notification", html?: string) => ({ ...row(id, template, "Join the class", at, body), html });
+  it("another link is another email: the corrected one is never lost", () => {
+    expect(repeatedWaiting([N("wrong", "1", "Join https://zoom.us/j/1"), N("right", "2", "Join https://zoom.us/j/2")]).size).toBe(0);
+  });
+  it("sees a link that is only in the designed copy", () => {
+    expect(repeatedWaiting([N("wrong", "1", "Join here", "notification", '<a href="https://a.co/1">Join</a>'), N("right", "2", "Join here", "notification", '<a href="https://a.co/2">Join</a>')]).size).toBe(0);
+  });
+  it("for one named thing the newer one replaces the older, link and all", () => {
+    expect([...repeatedWaiting([N("wrong", "1", "Fill it https://x/f/1", "form:9"), N("right", "2", "Fill it https://x/f/2", "form:9")])]).toEqual(["wrong"]);
+    expect(repeatedWaiting([N("a", "1", "Fill it https://x/f/1", "form:9"), N("b", "2", "Fill it https://x/f/2", "form:8")]).size).toBe(0);
+  });
   it("two different days under one subject are two emails", () => {
     expect(repeatedWaiting([row("1", "notification", "OPD change approved", "a", "Now 24 Dec"), row("2", "notification", "OPD change approved", "b", "Now 26 Dec")]).size).toBe(0);
   });

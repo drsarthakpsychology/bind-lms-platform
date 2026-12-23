@@ -39,9 +39,11 @@ begin
   update public.clinic_teams set lead_id = null where lead_id = any (gone);
 
   -- Emails: waiting ones go, sent ones keep only that an email went out.
-  delete from public.email_sends where user_id = any (gone) and status = 'pending';
-  update public.email_sends set recipient = 'deleted-' || user_id || '@removed.vibhapsychology.com', name = null, body_text = null, html = null
-   where user_id = any (gone);
+  -- (A database without email_sends.user_id skips this: those emails cannot be tied to a person any more.)
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'email_sends' and column_name = 'user_id') then
+    execute 'delete from public.email_sends where user_id = any ($1) and status = ''pending''' using gone;
+    execute 'update public.email_sends set recipient = ''deleted-'' || user_id || ''@removed.vibhapsychology.com'', name = null, body_text = null, html = null where user_id = any ($1)' using gone;
+  end if;
 
   -- Every row that belongs to them, in tables where nothing of other people hangs from it.
   for t in
@@ -64,7 +66,7 @@ begin
       select 1 from information_schema.columns c join information_schema.tables b using (table_schema, table_name)
       where c.table_schema = 'public' and c.table_name = t.tbl and c.column_name = t.col and b.table_type = 'BASE TABLE'
     ) then
-      -- Case papers keep the address of their file: those rows are left for "Delete for good" to finish.
+      -- Case papers keep the address of their file: those rows are left for Remove people, where the person shows as "clean-up not finished": press Delete there.
       if t.tbl = 'clinic_case_records' and to_regclass('public.clinic_case_papers') is not null then
         execute 'delete from public.clinic_case_records r where r.user_id = any ($1) and not exists (select 1 from public.clinic_case_papers p where p.case_id = r.id)' using gone;
       else

@@ -11,7 +11,7 @@ import { layout, space, useTheme } from "@/theme";
 import { adminClinicCalls, useAdminClinicToday, useClinicStudents } from "../api";
 import { ClinicListSkeleton, ClinicLoaded, LineRow, Pills, Stepper } from "./kit";
 import type { Batch, ClinicStudent, ClinicStudents, Ref } from "../contract";
-import { BATCH_NAME } from "../logic";
+import { BATCH_NAME, caseTarget } from "../logic";
 
 /** The same leaves and cases for a whole cohort or the students ticked. */
 function BulkSheet({ open, onClose, cohortId, cohortName, picked }: { open: boolean; onClose: () => void; cohortId: string; cohortName: string; picked: string[] }) {
@@ -46,7 +46,7 @@ function BulkSheet({ open, onClose, cohortId, cohortName, picked }: { open: bool
           ]}
           testID="bulk-what"
         />
-        <LineRow label={what === "leaves" ? "Leaves each" : "Cases each"} meta={what === "cases" ? "Paid extras are added on top" : undefined}>
+        <LineRow label={what === "leaves" ? "Leaves each" : "Cases each"} meta={what === "cases" ? "Extra cases are added on top" : undefined}>
           <Stepper value={n} onChange={setN} max={what === "leaves" ? 30 : 60} label={what === "leaves" ? "Leaves each" : "Cases each"} testID="bulk-n" />
         </LineRow>
         <Field label="Note" value={note} onChangeText={setNote} error={error} maxLength={140} placeholder="For example: term two" testID="bulk-note" />
@@ -56,7 +56,7 @@ function BulkSheet({ open, onClose, cohortId, cohortName, picked }: { open: bool
   );
 }
 
-/** One student: leaves, total cases, time of day, and paid extra cases; every change keeps a note. */
+/** One student: leaves, total cases, time of day, and extra cases to give or remove. */
 function EditSheet({ s, cohortId, onClose }: { s: ClinicStudent | null; cohortId: string; onClose: () => void }) {
   const [leaves, setLeaves] = React.useState(s?.leaveAllowance ?? 0);
   const [cases, setCases] = React.useState(s ? s.opdTotal - s.extras : 0);
@@ -69,7 +69,8 @@ function EditSheet({ s, cohortId, onClose }: { s: ClinicStudent | null; cohortId
   const changed = leaves !== s.leaveAllowance || cases !== s.opdTotal - s.extras || batch !== s.batch;
   const go = async () => {
     if (!changed && !extra) return onClose();
-    if (!note.trim()) return setError(extra ? "Write a note, for example: paid 12 Nov." : "Write a short note for the change.");
+    // Extra cases need no note; a change to the rest keeps one.
+    if (changed && !note.trim()) return setError("Write a short note for the change.");
     setError(null);
     const r = await run(
       "clinic",
@@ -77,12 +78,15 @@ function EditSheet({ s, cohortId, onClose }: { s: ClinicStudent | null; cohortId
         if (leaves !== s.leaveAllowance) await adminClinicCalls.setLeaves(cohortId, leaves, note.trim(), [s.studentId]);
         if (cases !== s.opdTotal - s.extras) await adminClinicCalls.setCases(cohortId, cases, [s.studentId]);
         if (batch && batch !== s.batch) await adminClinicCalls.setBatch(cohortId, s.studentId, batch);
-        if (extra) await adminClinicCalls.extraCases(cohortId, s.studentId, extra, note.trim());
+        if (extra) await adminClinicCalls.extraCases(cohortId, s.studentId, extra, note.trim() || undefined);
         return true;
       },
       { done: `Saved for ${s.name}` },
     );
     if (r) onClose();
+  };
+  const remove = async (id: string, count: number) => {
+    if ((await run("clinic", () => adminClinicCalls.removeExtra(id), { tag: id, done: `${count} extra removed for ${s.name}` })) !== undefined) onClose();
   };
   return (
     <Sheet open onClose={onClose} title={s.name} testID="edit-sheet">
@@ -91,12 +95,17 @@ function EditSheet({ s, cohortId, onClose }: { s: ClinicStudent | null; cohortId
           <LineRow label="Leaves" meta={`${s.leavesUsed} used`}>
             <Stepper value={leaves} onChange={setLeaves} max={30} label="Leaves" testID="edit-leaves" />
           </LineRow>
-          <LineRow label="OPD cases" meta={`${s.casesDone} done${s.extras ? `, plus ${s.extras} paid extra` : ""}`}>
+          <LineRow label="OPD cases" meta={`${s.casesDone} done`}>
             <Stepper value={cases} onChange={setCases} max={60} label="OPD cases" testID="edit-cases" />
           </LineRow>
-          <LineRow label="Add paid extra cases" meta="After the payment">
-            <Stepper value={extra} onChange={setExtra} max={50} label="Paid extra cases" testID="edit-extra" />
+          <LineRow label="Give extra cases" meta={`On top of ${s.opdTotal - s.extras}`}>
+            <Stepper value={extra} onChange={setExtra} max={50} label="Extra cases" testID="edit-extra" />
           </LineRow>
+          {(s.extraList ?? []).map((e, i) => (
+            <LineRow key={e.id ?? i} label={`${e.count} extra`} meta={e.note ?? undefined} testID={`edit-extra-${e.id ?? i}`}>
+              {e.id ? <SmallButton label="Remove" danger busy={busy === e.id} onPress={() => remove(e.id!, e.count)} testID={`edit-extra-${e.id}-remove`} /> : null}
+            </LineRow>
+          ))}
         </View>
         <View style={{ gap: space[2] }}>
           <Pills label="Time of day" value={batch} onChange={setBatch} options={(["morning", "evening"] as const).map((b) => ({ id: b, name: BATCH_NAME[b] }))} testID="edit-batch" />
@@ -106,7 +115,7 @@ function EditSheet({ s, cohortId, onClose }: { s: ClinicStudent | null; cohortId
             </T>
           ) : null}
         </View>
-        <Field label="Note" value={note} onChangeText={setNote} error={error} maxLength={140} placeholder={extra ? "For example: paid 12 Nov" : "Why this changed"} testID="edit-note" />
+        <Field label={changed ? "Note" : "Note (optional)"} value={note} onChangeText={setNote} error={error} maxLength={140} placeholder={changed ? "Why this changed" : "Optional"} testID="edit-note" />
         <Button label="Save" busy={!!busy} onPress={() => go()} testID="edit-save" />
       </View>
     </Sheet>
@@ -121,7 +130,7 @@ function StudentLine({ s, on, onToggle, onOpen, canWrite }: { s: ClinicStudent; 
       <Press
         testID={`allow-${s.studentId}`}
         accessibilityRole="button"
-        accessibilityLabel={`${s.name}. ${s.leavesLeft} of ${s.leaveAllowance} leaves left. ${s.casesDone} of ${s.opdTotal} cases.`}
+        accessibilityLabel={`${s.name}. ${s.leavesLeft} of ${s.leaveAllowance} leaves left. ${s.casesDone} of ${caseTarget(s.opdTotal, s.extras)} cases.`}
         disabled={!canWrite}
         onPress={() => {
           onOpen();
@@ -132,7 +141,7 @@ function StudentLine({ s, on, onToggle, onOpen, canWrite }: { s: ClinicStudent; 
       >
         <T v="bodyStrong">{s.name}</T>
         <T v="small" tone="muted" num>
-          {s.leavesLeft} of {s.leaveAllowance} leaves left · {s.casesDone}/{s.opdTotal} cases{s.extras ? ` (${s.extras} paid)` : ""} · {s.batch ? BATCH_NAME[s.batch] : "No time of day"}
+          {s.leavesLeft} of {s.leaveAllowance} leaves left · {s.casesDone} of {caseTarget(s.opdTotal, s.extras)} cases · {s.batch ? BATCH_NAME[s.batch] : "No time of day"}
         </T>
       </Press>
     </View>

@@ -56,7 +56,9 @@ describe("submitCaseLog writes case records", () => {
   it("makes one record per stated case, due two days after the visit, and a repeat makes no duplicates", async () => {
     const d = db();
     const v = await submitCaseLog(d, STUDENT, { assignmentId: A1, cases: 3 }, NOW);
-    expect(v.state).toBe("done");
+    // It waits for the admin: nothing counts yet.
+    expect(v.log).toBeFalsy();
+    expect(d.tables.clinic_case_logs).toHaveLength(0);
     expect(v.caseIds).toHaveLength(3);
     expect(v.papersDue).toBe(3);
     expect(live(d)).toHaveLength(3);
@@ -81,7 +83,7 @@ describe("submitCaseLog writes case records", () => {
     const v = await submitCaseLog(d, STUDENT, { assignmentId: A1, cases: 2 }, NOW);
     d.tables.clinic_case_papers.push({ id: "p1", case_id: v.caseIds![1], status: "submitted", kind: "case" });
     await expect(submitCaseLog(d, STUDENT, { assignmentId: A1, cases: 1 }, NOW)).rejects.toMatchObject({ code: "conflict" });
-    expect((d.tables.clinic_case_logs[0] as { cases: number }).cases).toBe(2);
+    expect(live(d)).toHaveLength(2);
   });
 
   it("works exactly as before when the papers step is not pasted", async () => {

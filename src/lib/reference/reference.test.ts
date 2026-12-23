@@ -1,3 +1,4 @@
+import { MEDS } from "@/lib/meds";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -60,7 +61,8 @@ describe("library", () => {
     expect(resolveReference("zzzz-not-a-thing")).toBeUndefined();
     const idx = referenceIndex();
     expect(new Set(idx.map((i) => i.slug)).size).toBe(idx.length);
-    expect(idx.filter((i) => i.kind === "medicine").length).toBeGreaterThan(100);
+    // Every medicine page, from the one medicine library.
+    expect(idx.filter((i) => i.kind === "medicine").map((i) => i.slug).sort()).toEqual(MEDS.map((m) => m.id).sort());
     expect(idx.filter((i) => i.kind === "term").length).toBeGreaterThan(150);
   });
 });

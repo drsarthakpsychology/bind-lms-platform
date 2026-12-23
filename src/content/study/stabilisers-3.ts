@@ -90,7 +90,7 @@ Because the useful level and the harmful level are close together, and many ever
 ### Short answer
 Simple advice for days when the body loses water or salt, so that lithium does not build up.
 ### The rules
-1. If you have vomiting, diarrhoea or high fever and cannot keep fluids down, pause lithium and contact the team that day.
+1. Vomiting, loose motions, fever, or shaking that gets worse: contact the doctor the same day and ask before taking the next dose. Very unsteady, confused, very drowsy or having a fit: go to hospital now.
 2. Drink enough water, especially in hot weather or after sweating.
 3. Do not start ibuprofen, diclofenac or other painkillers without asking; paracetamol is usually fine.
 4. Tell any doctor who starts a water tablet or blood pressure medicine that you take lithium.
@@ -188,7 +188,7 @@ A supported, slow taper (often after switching to a longer-acting benzodiazepine
 | Before starting | Kidney function (creatinine, eGFR), thyroid (TSH), calcium, weight or BMI, ECG if cardiac risk, pregnancy test, full medicine list |
 | After starting and each dose change | 12-hour level at 5 to 7 days, repeated until stable |
 | First year | Levels every 3 months |
-| Long term | Levels every 6 months (3 months if older, on interacting drugs, or kidney concerns); kidney and thyroid every 6 months; calcium and weight yearly |
+| Long term | Levels every 6 months (3 months if older, on interacting drugs, or kidney concerns); kidney, thyroid, calcium and weight every 6 months |
 ### Practical points
 Use the same brand; give written sick-day rules; record the target range for this person.
 :::

@@ -5,17 +5,17 @@ import { LEGAL } from "@/lib/legal-constants";
 import { ME_GROUPS, visibleGroups } from "@/components/navigation/v2-config";
 import { blocksMeGroups } from "@/components/navigation/blocks-config";
 import { myBatchEnded } from "@/lib/cohorts/ended-server";
-import { anyScannable } from "@/lib/clinic/scannable";
+import { offerScan } from "@/lib/clinic/scannable";
 import { loadToday } from "../_clinic/bridge";
 import { MeView } from "./me-view";
 
 export const metadata: Metadata = { title: "Me" };
 
-/** Scan shows only on a day with a class to scan (OPD is marked by the admin). When today did not load it stays, so a class is never blocked. */
+/** Scan is hidden only when today is known to be OPD only (OPD is marked by the admin). */
 async function hideScan(student: boolean): Promise<boolean> {
   if (!student) return false;
   const res = await loadToday().catch(() => null);
-  return res?.ok ? !anyScannable(res.data.sessions, Date.now()) : false;
+  return !offerScan(res?.ok ? res.data : null);
 }
 
 /**

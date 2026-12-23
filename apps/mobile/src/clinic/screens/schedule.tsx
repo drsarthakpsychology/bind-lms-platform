@@ -78,7 +78,7 @@ const DayBody = React.memo(function DayBody({ week, day, today, onOpen }: { week
     <View style={{ gap: space[3] }}>
       <Label>{relDay(day, today) === dateLabel(day) ? dateLabel(day, true) : `${relDay(day, today)}, ${dateLabel(day)}`}</Label>
       {opd ? (
-        <Stone testID="day-opd" onPress={() => go("/clinic/opd")} accessibilityLabel={`Your OPD day, ${BATCH_NAME[opd.batch].toLowerCase()} batch, ${inIndia(rangeLabel(opd.start, opd.end))}. Opens OPD cases`}>
+        <Stone testID="day-opd" onPress={() => go("/clinic/opd")} accessibilityLabel={`Your OPD day, ${BATCH_NAME[opd.batch].toLowerCase()} batch, ${inIndia(rangeLabel(opd.start, opd.end))}. Opens My OPD`}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
             <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.lime, alignItems: "center", justifyContent: "center" }}>
               <Hospital size={18} color={c.onLime} />
@@ -137,7 +137,7 @@ export function ScheduleScreen() {
   const [open, setOpen] = React.useState<ClinicSession | null>(null);
   const q = useClinicWeek(from);
   const c = useTheme();
-  const scan = offerScan(useClinicToday().data?.sessions);
+  const scan = offerScan(useClinicToday().data);
   const thisWeek = from === mondayOf(today);
   const shiftWeek = (weeks: number) => {
     const next = addDays(from, weeks * 7);
@@ -187,9 +187,9 @@ export function ScheduleScreen() {
         <Pebbles
           items={[
             ...(scan ? [{ label: "Scan", icon: QrCode, onPress: () => go("/clinic/scan"), testID: "clinic-quick-scan" }] : []),
-            { label: "Case paper", icon: FileUp, onPress: () => go("/clinic/papers"), testID: "clinic-quick-papers" },
+            { label: "My cases", icon: FileUp, onPress: () => go("/clinic/papers"), testID: "clinic-quick-papers" },
             { label: "My OPD", icon: Hospital, onPress: () => go("/clinic/opd"), testID: "clinic-quick-opd" },
-            { label: "Leave", icon: CalendarOff, onPress: () => go("/clinic/leave"), testID: "clinic-quick-leave" },
+            { label: "I can't come", icon: CalendarOff, onPress: () => go("/clinic/leave"), testID: "clinic-quick-leave" },
           ]}
         />
         <ClinicLoaded q={q} what="your schedule" skeleton={<WeekSkeleton />}>

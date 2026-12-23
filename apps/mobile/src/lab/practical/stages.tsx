@@ -525,12 +525,47 @@ export function StatsStage({ exp, run, onNext }: { exp: string; run: RunOut; onN
 /* ------------------------------------------------------------------ */
 
 export const wordCount = (text: string): number => (text.trim().match(/[\p{L}\p{N}][\p{L}\p{N}'.-]*/gu) ?? []).length;
-const GROUPS = ["Structure", "Numbers", "Conclusion"];
+/** The section each rubric line is about, and the unit of a results number: as on the website (src/lib/lab/report.ts). */
+const RUBRIC_SECTION: Record<string, ReportSection | undefined> = { aim: "aim", method: "method", values: "results", stat: "results", conclusion: "discussion", limit: "discussion" };
+const unitOf = (label: string) => (/^Mean for /.test(label) ? " ms" : /^Span /.test(label) ? " digits" : "");
+const metIn = (g: ReportGrade, id: string) => g.items.find((i) => i.id === id)?.met === true;
+
+/** What the check looks for, and after a check whether it was found and what to do. */
+function RubricLines({ rows, grade, basis }: { rows: PracticalSpec["report"]["rubric"]; grade: ReportGrade | null; basis?: string }) {
+  const c = useTheme();
+  return (
+    <View style={{ gap: space[2] }}>
+      {rows.map((r) => {
+        const got = grade?.items.find((i) => i.id === r.id);
+        return (
+          <View key={r.id} style={{ flexDirection: "row", gap: space[2] }}>
+            {got?.met ? <Check size={16} color={c.ink} strokeWidth={3} style={{ marginTop: 2 }} /> : <Minus size={16} color={got ? c.danger : c.muted} style={{ marginTop: 2 }} />}
+            <View style={{ flex: 1, gap: 2 }}>
+              <T v="small" style={{ fontWeight: "700" }}>
+                {r.label}
+              </T>
+              {r.id === "conclusion" && basis ? (
+                <T v="caption" tone="muted">
+                  {basis}
+                </T>
+              ) : null}
+              {got ? <T v="small" tone={got.met ? "ink" : "danger"}>{`${got.met ? "Met. " : "Not met. "}${got.feedback}`}</T> : null}
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
 
 export function ReportStage({ exp, spec, run, onChecked, after }: { exp: string; spec: PracticalSpec; run: RunOut; onChecked: (g: ReportGrade) => void; after: React.ReactNode }) {
   const c = useTheme();
   const { busy, run: send } = useSend();
+  const [at, setAt] = React.useState(0);
+  const sec = spec.report.sections[at] ?? spec.report.sections[0]!;
+  const last = at >= spec.report.sections.length - 1;
   const [text, setText] = React.useState<ReportText>(EMPTY_REPORT);
+  const count = wordCount(text[sec.id]);
   const [grade, setGrade] = React.useState<ReportGrade | null>(null);
   const loaded = React.useRef(false);
   React.useEffect(() => {
@@ -558,83 +593,76 @@ export function ReportStage({ exp, spec, run, onChecked, after }: { exp: string;
         </T>
         <T tone="muted">Four short sections, in your own words.</T>
       </View>
-      <View style={{ gap: space[2] }}>
-        <Label>Your numbers</Label>
-        {run.numbers.map((n) => (
-          <View key={n.label} style={{ flexDirection: "row", justifyContent: "space-between", gap: space[3] }}>
-            <T v="small" tone="muted" style={{ flex: 1 }}>
-              {n.label}
-            </T>
-            <T v="small" num style={{ fontWeight: "700" }}>
-              {n.value.toFixed(n.dp)}
-            </T>
-          </View>
-        ))}
-        {run.mode !== "timed" ? (
+      <View style={{ flexDirection: "row", gap: space[2] }}>
+        {spec.report.sections.map((x, k) => {
+          const written = wordCount(text[x.id]) >= x.minWords;
+          return (
+            <Press key={x.id} accessibilityRole="button" accessibilityState={{ selected: k === at }} accessibilityLabel={`${x.title}${written ? ", written" : ""}`} onPress={() => setAt(k)} testID={`lab-r-tab-${x.id}`} style={{ flex: 1 }} innerStyle={{ minHeight: layout.target, justifyContent: "flex-end", gap: space[1] }}>
+              <T v="caption" tone={k === at ? "ink" : "muted"} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                {x.title}
+              </T>
+              <View style={{ height: 4, borderRadius: 2, backgroundColor: k === at ? c.ink : written ? c.lime : c.hairline }} />
+            </Press>
+          );
+        })}
+      </View>
+      {sec.id === "results" ? (
+        <View style={{ gap: space[2] }}>
+          <Label>Your numbers</Label>
+          {run.numbers.map((n) => (
+            <View key={n.label} style={{ flexDirection: "row", justifyContent: "space-between", gap: space[3] }}>
+              <T v="small" tone="muted" style={{ flex: 1 }}>
+                {n.label}
+              </T>
+              <T v="small" num style={{ fontWeight: "700" }}>
+                {`${n.value.toFixed(n.dp)}${unitOf(n.label)}`}
+              </T>
+            </View>
+          ))}
+          {run.data.reading ? <T v="small">{run.data.reading}</T> : null}
+        </View>
+      ) : null}
+      <View key={sec.id} style={{ gap: space[1] }}>
+        <Field label={sec.title} hint={spec.report.guide[sec.id]} area value={text[sec.id]} onChangeText={(v) => set(sec.id, v)} testID={`lab-r-${sec.id}`} />
+        <T v="caption" tone="muted" num>{`${count} ${count === 1 ? "word" : "words"}. Aim for ${sec.minWords} or more.`}</T>
+        {sec.id === "method" && run.mode !== "timed" ? (
           <T v="small" tone="muted">
-            {run.mode === "sample" ? "From the sample data set. Say so in your method." : "From your untimed run. Say so in your method."}
+            {run.mode === "sample" ? "Your numbers come from the sample data set: say so here." : "Your numbers come from your untimed run: say so here."}
           </T>
         ) : null}
       </View>
-      {spec.report.sections.map((s) => {
-        const n = wordCount(text[s.id]);
-        return (
-          <View key={s.id} style={{ gap: space[1] }}>
-            <Field label={s.title} hint={spec.report.guide[s.id]} area value={text[s.id]} onChangeText={(v) => set(s.id, v)} testID={`lab-r-${s.id}`} />
-            <T v="caption" tone="muted" num>{`${n} ${n === 1 ? "word" : "words"}. Aim for ${s.minWords} or more.`}</T>
-          </View>
-        );
-      })}
+      <RubricLines rows={spec.report.rubric.filter((r) => RUBRIC_SECTION[r.id] === sec.id)} grade={grade} basis={spec.report.basis} />
       <View style={{ gap: space[2] }}>
-        <Button
-          label={grade ? "Check again" : "Check my report"}
-          testID="lab-r-check"
-          busy={busy === "report"}
-          needsServer
-          onPress={() =>
-            void send("report", () => sendReport(exp, text)).then((g) => {
-              if (!g) return;
-              setGrade(g);
-              onChecked(g);
-            })
-          }
-        />
-        <Button kind="quiet" label="Share the report" testID="lab-r-share" onPress={share} />
+        {last || grade ? (
+          <>
+            <Button
+              label={grade ? "Check again" : "Check my report"}
+              testID="lab-r-check"
+              busy={busy === "report"}
+              needsServer
+              onPress={() =>
+                void send("report", () => sendReport(exp, text)).then((g) => {
+                  if (!g) return;
+                  setGrade(g);
+                  onChecked(g);
+                })
+              }
+            />
+            <Button kind="quiet" label="Share the report" testID="lab-r-share" onPress={share} />
+          </>
+        ) : (
+          <Button label={`Next: ${spec.report.sections[at + 1]!.title}`} testID="lab-r-next" onPress={() => setAt(at + 1)} />
+        )}
       </View>
-      <View style={{ gap: space[3] }} accessibilityLiveRegion="polite">
-        <Label>{grade ? `Rubric: ${grade.met} of ${grade.total} met` : "What the check looks for"}</Label>
-        {GROUPS.map((g) => (
-          <View key={g} style={{ gap: space[2] }}>
-            <T v="caption" tone="muted">
-              {g}
-            </T>
-            {spec.report.rubric
-              .filter((r) => r.group === g)
-              .map((r) => {
-                const got = grade?.items.find((i) => i.id === r.id);
-                return (
-                  <View key={r.id} style={{ flexDirection: "row", gap: space[2] }}>
-                    {got?.met ? <Check size={16} color={c.ink} strokeWidth={3} style={{ marginTop: 2 }} /> : <Minus size={16} color={got ? c.danger : c.muted} style={{ marginTop: 2 }} />}
-                    <View style={{ flex: 1, gap: 2 }}>
-                      <T v="small" style={{ fontWeight: "700" }}>
-                        {r.label}
-                      </T>
-                      {r.id === "conclusion" ? (
-                        <T v="caption" tone="muted">
-                          {spec.report.basis}
-                        </T>
-                      ) : null}
-                      {got ? <T v="small" tone={got.met ? "ink" : "danger"}>{`${got.met ? "Met. " : "Not met. "}${got.feedback}`}</T> : null}
-                    </View>
-                  </View>
-                );
-              })}
-          </View>
-        ))}
-        <T v="caption" tone="muted">
-          {spec.report.limits}
-        </T>
-      </View>
+      {grade ? (
+        <View style={{ gap: space[3] }} accessibilityLiveRegion="polite">
+          <Label>{`${grade.met} of ${grade.total} met`}</Label>
+          <RubricLines rows={[...spec.report.rubric].sort((a, b) => Number(metIn(grade, a.id)) - Number(metIn(grade, b.id)))} grade={grade} />
+          <T v="caption" tone="muted">
+            {spec.report.limits}
+          </T>
+        </View>
+      ) : null}
       {grade || run.report ? after : null}
     </View>
   );

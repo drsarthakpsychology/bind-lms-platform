@@ -20,7 +20,7 @@ Types: the `ClinicOnline*` types at the end of `src/lib/app-api/contract.ts`
   Not cancelled. A student may only ask for a class that is compulsory for
   them (optional classes do not count anyway).
 - **When a student may ask.** Any coming class (the list shows the next 60
-  days), and a past class until exactly **2 days after it ends**
+  days), and only **until the class starts** (asked beforehand)
   (`askUntil` = planned end + 48 hours). After that only the admin can mark it.
 - **One request per student per class.** A waiting, approved or declined
   request blocks another (declined: "talk to the admin"). A withdrawn one does
@@ -28,7 +28,7 @@ Types: the `ClinicOnline*` types at the end of `src/lib/app-api/contract.ts`
   requests already stored; nothing is stored twice. Database guard: a unique
   index on (student, class) for waiting, approved and declined.
 - **Refused in words:** already present in person, on approved leave, already
-  marked online, more than 2 days after the class, not an in-person class.
+  marked online, after the class has started, not an in-person class.
 - **Withdraw** while waiting only.
 - **Approve or decline**: one or many at once (Super Admin). Approving skips
   (and counts as skipped) a class the student has approved leave for. A decided request

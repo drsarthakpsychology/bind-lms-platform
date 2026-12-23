@@ -64,7 +64,7 @@ describe("repairPlan: the published schedule repairs itself", () => {
   const input = cohort2(8);
   const plan = made(input);
   const from = "2026-12-22";
-  const member = plan.teams[0]!.members.find((m) => m !== plan.teams[0]!.leadId)!;
+  const member = plan.teams[0]!.members.find((m) => m !== plan.teams[0]!.leadId && m !== id(10) && m !== id(11))!;
   const first = plan.visits.find((v) => v.userId === member)!;
   const away = (u: string, dates: string[]) => ({ ...input, students: input.students.map((s) => (s.userId === u ? { ...s, unavailable: [...s.unavailable, ...dates] } : s)) });
 
@@ -102,6 +102,34 @@ describe("repairPlan: the published schedule repairs itself", () => {
     expect(r.moves).toHaveLength(2);
     expect(to[0]).toBeTruthy();
     expect(to[0]).toBe(to[1]);
+  });
+
+  it("one partner loses a shared day: both move to the same new day; when none fits both, the other keeps theirs", () => {
+    const both = made({ ...input, oneTeam: true });
+    const at = (p: RoundPlan, u: string) => p.visits.filter((v) => v.userId === u).map((v) => v.date);
+    expect(at(both, id(10))).toEqual(at(both, id(11)));
+    const day = at(both, id(10))[0]!;
+    const facts = away(id(10), [day]);
+    const r = repairPlan(both, { ...facts, oneTeam: true }, from);
+    expect(r.moves.map((m) => m.userId).sort()).toEqual([id(10), id(11)]);
+    expect(at(r.plan, id(10))).toEqual(at(r.plan, id(11)));
+    expect(at(r.plan, id(10))).not.toContain(day);
+    expect(r.plan.visits.filter((v) => v.userId === id(10))).toHaveLength(4);
+    // The other partner can come on no other day than the ones they have.
+    const stuck = { ...facts, students: facts.students.map((s) => (s.userId === id(11) ? { ...s, unavailable: input.days.map((d) => d.date).filter((d) => !at(both, id(11)).includes(d)) } : s)) };
+    const k = repairPlan(both, { ...stuck, oneTeam: true }, from);
+    expect(k.moves.map((m) => m.userId)).toEqual([id(10)]);
+    expect(at(k.plan, id(11))).toEqual(at(both, id(11)));
+  });
+
+  it("a day missed in the past gives no new day by itself", () => {
+    const after = "2027-01-10";
+    const missed = plan.visits.filter((v) => v.date < after);
+    expect(missed.length).toBeGreaterThan(0);
+    // Nobody logged a case: nothing moves and nothing is added.
+    expect(repairPlan(plan, input, after).changed).toBe(false);
+    const again = regiveDays(plan, input, after);
+    expect(again.people.every((p) => p.visits <= 4)).toBe(true);
   });
 
   it("taken off the OPD list: out of the team and the days, a lead leaves the team without a lead", () => {

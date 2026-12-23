@@ -3,7 +3,7 @@ import { makeRng } from "../common";
 import { TOPICS } from "@/lib/learn/model/topics";
 import { MEDS } from "@/lib/meds";
 import { MECHANISMS } from "@/lib/meds/mechanisms";
-import { DRUGS, EFFECTS, FAMILY, MYSTERIES, OUTCOMES, PUZZLES } from "./content";
+import { CHAIN_DRUGS, DRUGS, EFFECTS, FAMILY, MYSTERIES, OUTCOMES, PUZZLES } from "./content";
 import { AE_LINES, ARGUABLE, CHAIN_WRONG, chainWrong, MON_LINES, type AeKey, type MonKey } from "./chain-wrong";
 import { EMPHASIS, PROFILE, conceptsOf } from "./drugs";
 import { isRight } from "./rules";
@@ -111,7 +111,7 @@ describe("Rx Detective rules", () => {
   it("every step has the right answer and three other options", () => {
     const rng = makeRng(7);
     for (let k = 0; k < 20; k++)
-      for (const d of DRUGS)
+      for (const d of CHAIN_DRUGS)
         for (const s of STEPS) {
           const opts = chainOptions(d, s.key, rng);
           expect(opts).toContain(d[s.key]);
@@ -120,11 +120,11 @@ describe("Rx Detective rules", () => {
   });
   it("class and mechanism options share no idea with how the asked medicine works, and no arguable pair", () => {
     const rng = makeRng(8);
-    for (const d of DRUGS)
+    for (const d of CHAIN_DRUGS)
       for (const key of ["cls", "mech"] as const)
         for (const o of chainOptions(d, key, rng)) {
           if (o === d[key]) continue;
-          const from = DRUGS.filter((x) => x[key] === o && canDistract(d, x, key));
+          const from = CHAIN_DRUGS.filter((x) => x[key] === o && canDistract(d, x, key));
           expect(from.length, `${d.id} ${key}: ${o}`).toBeGreaterThan(0);
           for (const x of from) {
             expect(FAMILY[x.id]).not.toBe(FAMILY[d.id]);
@@ -134,10 +134,10 @@ describe("Rx Detective rules", () => {
         }
   });
   it("side effect and check: three fixed wrong options each, never one that is true for the medicine", () => {
-    const ids = new Set(DRUGS.map((d) => d.id));
+    const ids = new Set(CHAIN_DRUGS.map((d) => d.id));
     expect(Object.keys(CHAIN_WRONG).sort()).toEqual([...ids].sort());
     for (const line of [...Object.values(AE_LINES), ...Object.values(MON_LINES)]) for (const id of line.notFor) expect(ids.has(id), id).toBe(true);
-    for (const d of DRUGS) {
+    for (const d of CHAIN_DRUGS) {
       const w = CHAIN_WRONG[d.id];
       expect(new Set(w.ae).size, d.id).toBe(3);
       expect(new Set(w.mon).size, d.id).toBe(3);

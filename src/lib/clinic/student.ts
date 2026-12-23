@@ -1,4 +1,5 @@
 import "server-only";
+import { owesCases } from "./cases";
 import { createHash } from "node:crypto";
 import type {
   ClinicBatch,
@@ -45,11 +46,12 @@ import { normalizeCode, parseQr, verifyCode, verifyToken } from "./qr";
 import { addDays, dateRange, hhmm, instant, isDate, mondayOf } from "./time";
 import { opdRoundFields, prefFromOldPick, todayRoundFields } from "./rounds";
 import { myExtras } from "./extras";
+import { anyScannable } from "./scannable";
 import { toSession } from "./timetable";
 import { markOpdDirty } from "./engine/guard";
 import { paperDueOn } from "./opd-store";
-import { applyRecordSync, assertCohortOpen, blockedText, loadRecordSync, paperRules, papersStillDue, planRecordSync } from "./papers/records";
-import type { AttendanceRow, DayNoteRow, LeaveRow, SecretRow, SessionRow } from "./types";
+import { assertCohortOpen, loadRecordSync, paperRules, papersStillDue } from "./papers/records";
+import type { AssignmentRow, AttendanceRow, DayNoteRow, LeaveRow, SecretRow, SessionRow } from "./types";
 
 /**
  * The student's side of the clinic. Every function acts for `userId` only
@@ -76,12 +78,14 @@ const sessionMap = (b: Bundle) => new Map(b.sessions.map((s) => [s.id, toSession
 export async function getToday(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<ClinicToday & ClinicTodayRoundFields> {
   const today = todayOf(now);
   const ctx = await context(db, userId, cohort, now);
-  if (!ctx) return { v: 1, date: today, cohortId: null, note: null, sessions: [], opd: null, leavesLeft: null, logsDue: 0 };
+  if (!ctx) return { v: 1, date: today, cohortId: null, note: null, sessions: [], opd: null, leavesLeft: null, logsDue: 0, scan: false };
   const { b } = ctx;
   const sessions = mySessions(b, userId, b.sessions.filter((s) => s.date === today), now);
   const notes = await notesIn(db, ctx.cohortId, today, today);
   const visits = myVisits(b, userId, today);
   const v = visits.find((x) => x.date === today);
+  // Classes of every cohort they are in count, not only this one. Unreadable: Scan stays.
+  const scan = anyScannable(sessions) || (ctx.memberOf.length > 1 ? await otherScan(db, ctx.memberOf, today).catch(() => true) : false);
   // OPD preference rounds (round 13): the answer due, or the next OPD day. Never fails the screen.
   const round = await todayRoundFields(db, ctx.cohortId, userId, visits, now).catch(() => ({}));
   return {
@@ -93,8 +97,15 @@ export async function getToday(db: Db, userId: string, cohort: string | null | u
     sessions,
     opd: v ? { batch: v.batch, start: v.start, end: v.end, sessionId: v.sessionId, assignmentId: v.assignmentId } : null,
     leavesLeft: balanceOf(b, userId).left,
-    logsDue: visits.filter((x) => x.state === "due").length,
+    logsDue: visits.filter(owesCases).length,
+    scan,
   };
+}
+
+/** A session today that is not OPD, in any of these cohorts. */
+async function otherScan(db: Db, memberOf: readonly string[], today: string): Promise<boolean> {
+  const rows = must(await db.from("clinic_sessions").select("*").eq("date", today), [] as SessionRow[]);
+  return anyScannable(rows.filter((r) => r.cohort_ids.some((c) => memberOf.includes(c))));
 }
 
 export async function getWeek(db: Db, userId: string, cohort: string | null | undefined, start: string | null, now: number): Promise<ClinicWeek> {
@@ -262,9 +273,24 @@ export async function requestLeave(db: Db, userId: string, body: ClinicLeaveBody
   }
   const check = checkLeaveSessions({ ids: body.sessionIds, sessions: map, cohortId: ctx.cohortId, taken: sessionsTaken(ctx.b.leaves, "leave"), now, endsAt: (s) => instant(s.date, s.end) });
   if (!check.ok) throw new ApiFail("bad_request", check.message);
+  // An OPD leave is only for a day the student is on the schedule for.
+  const myDays = new Set(ctx.b.assignments.map((a) => `${a.date}|${a.batch}`));
+  for (const sid of body.sessionIds) {
+    const s = map.get(sid)!;
+    if (s.batch && !myDays.has(`${s.date}|${s.batch}`)) throw new ApiFail("bad_request", "You have no OPD on that day, so there is no leave to ask for.");
+  }
   const over = overLimit(balanceOf(ctx.b, userId), body.sessionIds.length);
   const row = await insertLeaveOnce(db, userId, { id, user_id: userId, cohort_id: ctx.cohortId, kind: "leave", session_ids: body.sessionIds, reason: body.reason.trim(), status: "pending", over_limit: over });
   return toLeaveRequest(row, map);
+}
+
+/** OPD leave for every OPD day of mine between two dates (app versions that still ask for "days off OPD"). */
+export async function askOpdLeave(db: Db, userId: string, body: { cohortId: string; from: string; to: string; reason: string }, now: number): Promise<ClinicLeaveRequest> {
+  const ctx = await requireCtx(db, userId, body.cohortId, now);
+  const taken = sessionsTaken(ctx.b.leaves, "leave");
+  const sessionIds = myVisits(ctx.b, userId, todayOf(now)).filter((v) => v.date >= body.from && v.date <= body.to && v.sessionId && !taken.has(v.sessionId) && (v.state === "upcoming" || v.state === "today")).map((v) => v.sessionId!);
+  if (!sessionIds.length) throw new ApiFail("conflict", "You have no OPD on those days, so there is no leave to ask for.");
+  return requestLeave(db, userId, { cohortId: ctx.cohortId, sessionIds, reason: body.reason }, now);
 }
 
 export async function requestEarlyLeave(db: Db, userId: string, body: ClinicEarlyLeaveBody & { cohortId?: string }, now: number): Promise<ClinicLeaveRequest> {
@@ -325,13 +351,14 @@ export async function chooseBatch(db: Db, userId: string, batch: ClinicBatch, co
 }
 
 /**
- * The case log for an assigned OPD day (today or past). Sending it again corrects it.
- * The student states how many cases they took; each gets a case record (slots 1..N, so a repeat
- * makes no duplicates) that needs its paper. Lowering the count is refused when a case beyond the
- * new count already has a paper. Before the papers database step the log works exactly as before.
+ * The number of cases of an OPD day, from app versions that send it apart from the PDF. It only
+ * waits: each case gets a record (slots 1..N, so a repeat makes no duplicates) and the student sends
+ * a PDF; the admin's Accept is what counts it (./visit-cases.ts). A day already accepted is never
+ * changed. "I was absent" is kept as before: it counts no cases. Before the case papers database
+ * step there is nothing to wait on, so the log works exactly as it did.
  */
 export async function submitCaseLog(db: Db, userId: string, body: ClinicCaseLogBody, now: number): Promise<ClinicVisit & ClinicVisitPlanFields> {
-  const a = must(await db.from("clinic_opd_assignments").select("*").eq("id", body.assignmentId).eq("user_id", userId).eq("state", "published").maybeSingle(), null as { id: string; cohort_id: string; date: string } | null);
+  const a = must(await db.from("clinic_opd_assignments").select("*").eq("id", body.assignmentId).eq("user_id", userId).eq("state", "published").maybeSingle(), null as AssignmentRow | null);
   if (!a) throw new ApiFail("not_found", "That OPD day was not found.");
   const today = todayOf(now);
   if (a.date > today) throw new ApiFail("bad_request", "Send the log on or after the day.");
@@ -339,30 +366,35 @@ export async function submitCaseLog(db: Db, userId: string, body: ClinicCaseLogB
   const absent = Boolean(body.absent);
   const cases = absent ? 0 : body.cases;
   const sync = await loadRecordSync(db, a.id);
-  const plan = sync ? planRecordSync(sync.records, sync.papered, cases) : null;
-  if (plan?.blocked.length) throw new ApiFail("conflict", blockedText(plan.blocked.length, "student"));
-  const at = new Date(now).toISOString();
-  const log = must(
-    await db
-      .from("clinic_case_logs")
-      .upsert({ assignment_id: a.id, user_id: userId, cohort_id: a.cohort_id, date: a.date, cases, absent, note: body.note?.trim() || null, updated_at: at }, { onConflict: "assignment_id" })
-      .select("id")
-      .maybeSingle(),
-    null as { id: string } | null,
-  );
   let planned: ClinicVisitPlanFields = {};
-  if (plan) {
-    const rules = await paperRules(db, a.cohort_id);
-    const dueOn = paperDueOn("opd", a.date, { doc_grace_days: rules.graceDays, offline_doc_days: rules.offlineDays });
-    const caseIds = await applyRecordSync(db, plan, { cohortId: a.cohort_id, userId, assignmentId: a.id, logId: log?.id ?? null, date: a.date, dueOn, actor: userId }, now);
-    planned = { caseIds, papersDue: await papersStillDue(db, caseIds) };
+  let counted = false;
+  if (sync) {
+    const { waitWithCount } = await import("./visit-cases");
+    const old = must(await db.from("clinic_case_logs").select("*").eq("assignment_id", a.id).maybeSingle(), null as { id: string; cases: number; absent: boolean; source?: string | null } | null);
+    if (old && !old.absent && (absent || old.cases !== cases)) throw new ApiFail("conflict", `The admin already accepted this day with ${old.cases} ${old.cases === 1 ? "case" : "cases"}. Ask the admin to change it.`);
+    if (old?.absent && old.source === "admin" && !absent) throw new ApiFail("conflict", "The admin marked you absent on this day. Ask the admin to change it.");
+    if (!old || old.absent) {
+      const rules = await paperRules(db, a.cohort_id);
+      const dueOn = paperDueOn("opd", a.date, { doc_grace_days: rules.graceDays, offline_doc_days: rules.offlineDays });
+      const caseIds = (await waitWithCount(db, a, cases, dueOn, now)) ?? [];
+      if (absent) await writeLog(db, a, 0, true, body.note, now);
+      else if (old) must(await db.from("clinic_case_logs").delete().eq("id", old.id).eq("absent", true), null);
+      counted = absent || Boolean(old);
+      planned = { caseIds, papersDue: await papersStillDue(db, caseIds) };
+    }
+  } else {
+    await writeLog(db, a, cases, absent, body.note, now);
+    counted = true;
   }
   const b = await loadBundle(db, a.cohort_id, userId);
   await reconcileMissed(db, b, [userId], today);
   // Ask the planner to look again within minutes: a finished student frees their
   // days at once, and a visit logged after it was counted as missed stops holding
   // an extra day. Quiet (no-op) when the cohort is not planned automatically.
-  await markOpdDirty(db, a.cohort_id, "case_log", now);
+  if (counted) await markOpdDirty(db, a.cohort_id, "case_log", now);
   return { ...myVisits(b, userId, today).find((v) => v.assignmentId === a.id)!, ...planned };
 }
 
+async function writeLog(db: Db, a: AssignmentRow, cases: number, absent: boolean, note: string | undefined, now: number): Promise<void> {
+  must(await db.from("clinic_case_logs").upsert({ assignment_id: a.id, user_id: a.user_id, cohort_id: a.cohort_id, date: a.date, cases, absent, note: note?.trim() || null, updated_at: new Date(now).toISOString() }, { onConflict: "assignment_id" }), null);
+}

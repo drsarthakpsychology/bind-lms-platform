@@ -28,7 +28,7 @@ const REMINDER_ROWS: { key: keyof ReminderPrefs; title: string; meta: string }[]
   { key: "opdDay", title: "OPD day", meta: "In the morning of your OPD day" },
   { key: "sessionSoon", title: "Before a class or OPD", meta: "30 minutes before one you must attend" },
   { key: "scanOut", title: "Forgot to scan out", meta: "Just after a session ends" },
-  { key: "caseLog", title: "Log your cases", meta: "The evening after OPD, if you have not yet" },
+  { key: "caseLog", title: "Send your cases", meta: "The evening after OPD, if you have not yet" },
   { key: "leaveLow", title: "Only 1 leave left", meta: "Once, when it happens" },
 ];
 

@@ -6,12 +6,12 @@ import { crumbsFromBack } from "./kit";
 
 describe("admin Home buttons", () => {
   it("offers the daily jobs, like the phone app", () => {
-    expect(quickButtons({}).map((q) => q.label)).toEqual(["Clinic today", "OPD", "Students", "Courses", "Leave requests", "Review submissions", "Certificates", "Messages", "Doubts"]);
+    expect(quickButtons({}).map((q) => q.label)).toEqual(["Clinic today", "OPD", "Students", "Courses", "Requests", "Review submissions", "Certificates", "Messages", "Doubts"]);
   });
 
   it("shows what waits, and says it to screen readers", () => {
     render(<QuickButtons counts={{ leave: 3, papers: 2, submissions: 0 }} />);
-    expect(screen.getByRole("link", { name: "Leave requests, 3 waiting" }).getAttribute("href")).toBe("/admin/clinic/leave");
+    expect(screen.getByRole("link", { name: "Requests, 3 waiting" }).getAttribute("href")).toBe("/admin/clinic/requests");
     expect(screen.getByRole("link", { name: "OPD, 2 papers to review" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Review submissions" })).toBeTruthy();
   });

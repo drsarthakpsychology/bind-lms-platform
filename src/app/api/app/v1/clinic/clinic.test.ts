@@ -463,9 +463,10 @@ describe("clinic: leave", () => {
     // Reading again adds nothing.
     await get(myLeave, "/clinic/leave", T.student);
     expect(G.db.tables.clinic_leave_requests!.filter((x) => x.kind === "missed")).toHaveLength(1);
-    // The admin marks the day in by hand later... or the student sends the log: no longer missed.
+    // The student sends the number of cases: it waits for the admin (nothing counts yet), and the day is no longer missed.
     const log = await send(sendLog, "/clinic/opd/logs", T.student, { assignmentId: ASSIGN_PAST, cases: 2 });
-    expect(log.data).toMatchObject({ state: "done", log: { cases: 2, absent: false } });
+    expect(log.data.log).toBeFalsy();
+    expect(G.db.tables.clinic_case_logs).toHaveLength(0);
     expect(G.db.tables.clinic_leave_requests!.filter((x) => x.kind === "missed")).toHaveLength(0);
   });
 });
@@ -644,7 +645,7 @@ describe("clinic: the OPD generator end to end", () => {
     expect((await get(student, `/clinic/admin/students/${OUTSIDER}?cohort=${COHORT}`, T.view, { id: OUTSIDER })).status).toBe(404);
     const rem = await send(remind, "/clinic/admin/opd/remind", T.admin, { cohortId: COHORT });
     expect(rem.data.notified).toBe(1);
-    expect(G.db.tables.notifications!.at(-1)).toMatchObject({ user_id: STUDENT_ID, title: "Send your OPD case log" });
+    expect(G.db.tables.notifications!.at(-1)).toMatchObject({ user_id: STUDENT_ID, title: "Send your OPD cases" });
   });
 
   it("generation needs a date range", async () => {

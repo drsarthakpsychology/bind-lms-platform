@@ -35,14 +35,14 @@ describe("admin navigation, new design", () => {
     expect([...new Set(items.slice(1).map((i) => i.section))]).toEqual(["Today", "Teaching", "Students", "Clinic and OPD", "Certificates", "Settings", "More"]);
     const hrefs = items.map((i) => i.href);
     for (const s of ADMIN_SECTIONS) expect(hrefs.filter((h) => h === s.href)).toHaveLength(1);
-    expect(hrefs).toEqual(expect.arrayContaining(["/admin/clinic/opd-board", "/admin/clinic/leave", "/admin/more"]));
+    expect(hrefs).toEqual(expect.arrayContaining(["/admin/clinic/opd-board", "/admin/clinic/requests", "/admin/more"]));
   });
 
-  it("OPD and Leave light up on their own pages; the rest of the clinic lights Clinic today", () => {
+  it("OPD and Requests light up on their own pages; the rest of the clinic lights Clinic today", () => {
     const items = adminV2SidebarItems(ADMIN_SECTIONS);
     expect(activeNavHref(items, "/admin/clinic/opd-board/papers", null)).toBe("/admin/clinic/opd-board");
     expect(activeNavHref(items, "/admin/clinic/schedule", null)).toBe("/admin/clinic/opd-board");
-    expect(activeNavHref(items, "/admin/clinic/leave", null)).toBe("/admin/clinic/leave");
+    expect(activeNavHref(items, "/admin/clinic/requests", null)).toBe("/admin/clinic/requests");
     expect(activeNavHref(items, "/admin/clinic/attendance", null)).toBe("/admin/clinic");
     expect(activeNavHref(items, "/admin/more", null)).toBe("/admin/more");
   });

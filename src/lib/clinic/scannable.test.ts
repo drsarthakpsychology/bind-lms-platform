@@ -1,30 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { anyScannable, canScanSession } from "./scannable";
+import { anyScannable, offerScan } from "./scannable";
 import { notTrackedByClock } from "./start-reminder";
 import { trackingWire } from "./tracking-view";
 import type { SessionRow } from "./types";
 
-const base = { kind: "class" as const, status: "scheduled" as const, date: "2026-12-28", start: "11:00", end: "14:00", my: { status: "upcoming" as const, inAt: null, outAt: null } };
+const base = { kind: "class" as const, status: "scheduled" as const, date: "2026-12-28", start: "11:00", end: "14:00" };
 const at = (t: string) => Date.parse(`2026-12-28T${t}:00+05:30`);
 
 describe("when a student is offered Scan", () => {
-  it("a class today: before it, during it, and after scanning in", () => {
-    expect(canScanSession(base, at("09:00"))).toBe(true);
-    expect(canScanSession(base, at("12:00"))).toBe(true);
-    expect(canScanSession({ ...base, my: { status: "in", inAt: "2026-12-28T05:30:00Z", outAt: null } }, at("13:00"))).toBe(true);
-  });
-  it("never for OPD, a cancelled class, one that is over, on leave, or already scanned out", () => {
-    expect(canScanSession({ ...base, kind: "opd_morning" }, at("12:00"))).toBe(false);
-    expect(canScanSession({ ...base, kind: "opd_evening" }, at("12:00"))).toBe(false);
-    expect(canScanSession({ ...base, status: "cancelled" }, at("12:00"))).toBe(false);
-    expect(canScanSession(base, at("15:01"))).toBe(false);
-    expect(canScanSession({ ...base, my: { status: "on_leave", inAt: null, outAt: null } }, at("12:00"))).toBe(false);
-    expect(canScanSession({ ...base, my: { status: "present", inAt: "2026-12-28T05:30:00Z", outAt: "2026-12-28T08:30:00Z" } }, at("14:30"))).toBe(false);
-  });
-  it("an OPD day with a class: Scan shows for the class", () => {
+  it("any session that is not OPD, never OPD or a cancelled class alone", () => {
     const opd = { ...base, kind: "opd_morning" as const };
-    expect(anyScannable([opd], at("10:00"))).toBe(false);
-    expect(anyScannable([opd, base], at("10:00"))).toBe(true);
+    expect(anyScannable([base])).toBe(true);
+    expect(anyScannable([opd])).toBe(false);
+    expect(anyScannable([opd, base])).toBe(true);
+    expect(anyScannable([{ ...base, status: "cancelled" }])).toBe(false);
+    expect(anyScannable([])).toBe(false);
+  });
+  it("pages hide it only when the server says so; a failed read keeps it", () => {
+    expect(offerScan({ scan: false })).toBe(false);
+    expect(offerScan({ scan: true })).toBe(true);
+    expect(offerScan(null)).toBe(true);
+    expect(offerScan({})).toBe(true);
   });
 });
 

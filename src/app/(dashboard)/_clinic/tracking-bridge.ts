@@ -7,6 +7,7 @@
 import type { Res } from "@/components/clinic/result";
 import type { ClinicActionResult } from "@/lib/clinic/actions";
 import * as A from "@/lib/clinic/tracking-actions";
+import type { ClinicBulkUndoBody } from "@/lib/app-api/contract";
 import type { ClinicBulkMarkBody, ClinicCheckOutAllBody, ClinicOnTimeAllBody, ClinicTrackingBody } from "@/lib/clinic/types";
 
 async function pass<T>(p: Promise<ClinicActionResult<T>>): Promise<Res<T>> {
@@ -16,7 +17,7 @@ async function pass<T>(p: Promise<ClinicActionResult<T>>): Promise<Res<T>> {
 }
 
 export async function setTracking(sessionId: string, body: ClinicTrackingBody) { return pass(A.clinicSetTracking(sessionId, body)); }
-export async function bulkMark(sessionId: string, body: ClinicBulkMarkBody) { return pass(A.clinicBulkMark(sessionId, body)); }
+export async function bulkMark(sessionId: string, body: ClinicBulkMarkBody | ClinicBulkUndoBody) { return pass(A.clinicBulkMark(sessionId, body)); }
 export async function markAllOnTime(sessionId: string, body: ClinicOnTimeAllBody) { return pass(A.clinicMarkAllOnTime(sessionId, body)); }
 export async function loadSessionAttendance(cohort?: string, opts?: { from?: string; to?: string; q?: string; kind?: string }) { return pass(A.clinicSessionAttendanceList(cohort ?? null, opts)); }
 export async function loadAttendanceCsv(sessionId: string) { return pass(A.clinicAttendanceCsv(sessionId)); }

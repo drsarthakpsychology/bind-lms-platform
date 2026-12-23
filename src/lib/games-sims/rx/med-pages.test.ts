@@ -9,7 +9,7 @@ import { RX_MED_PAGE, medPageFor, rxItemKeys, rxItemPages } from "./med-pages";
 const NOT_IN_REFERENCE = ["alcohol", "tramadol", "linezolid", "the contraceptive pill", "stopping smoking"];
 
 /** Dangerous mixes where neither medicine is in the reference (citalopram with methadone, metronidazole with beer). */
-const PUZZLES_WITHOUT_PAGE = ["cit-meth", "metro-alc"];
+const PUZZLES_WITHOUT_PAGE = ["metro-alc"];
 
 describe("Rx Detective medicine pages", () => {
   it("maps every Rx drug id to a Medicines page", () => {
@@ -24,7 +24,7 @@ describe("Rx Detective medicine pages", () => {
   it("every case is about at least one medicine with a page, and every review medicine has one", () => {
     for (const d of DRUGS) expect(rxItemPages("chain", d.id).map((p) => p.id), d.id).toEqual([d.id]);
     for (const m of MYSTERIES) expect(rxItemPages("mystery", m.id).length, m.id).toBe(1);
-    // Only these mixes name no medicine from the reference (the link is hidden there).
+    // Only this mix names no medicine from the reference (the link is hidden there).
     expect(PUZZLES.filter((p) => rxItemPages("puzzle", p.id).length === 0).map((p) => p.id)).toEqual(PUZZLES_WITHOUT_PAGE);
     for (const r of REVIEWS) for (const k of rxItemKeys("review", r.id)) expect(medPageFor(k), `${r.id}: ${k}`).not.toBeNull();
   });

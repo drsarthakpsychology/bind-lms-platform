@@ -72,12 +72,6 @@ export async function clinicSaveTimes(input: unknown) {
 export async function clinicMessageTeam(input: unknown) {
   return run("super", (p) => teams.messageTeam(clinicDb(), parse(s.teamMessageSchema, input), p.id), "clinic-admin");
 }
-export async function clinicDayRequests(cohortId?: string | null, status?: string | null) {
-  return run("admin", () => dr.dayRequestQueue(clinicDb(), cohort(cohortId), status ?? null, Date.now()));
-}
-export async function clinicDecideDay(requestId: string, input: unknown) {
-  return run("super", (p) => dr.decideDayRequest(clinicDb(), id(requestId), parse(s.dayDecisionSchema, input), p.id, Date.now()), "clinic-admin");
-}
 export async function clinicTeamSchedule(cohortId?: string | null) {
   return run("admin", () => teams.teamSchedule(clinicDb(), cohort(cohortId), Date.now()));
 }

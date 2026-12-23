@@ -6,50 +6,26 @@ import { toast } from "sonner";
 
 import { WEEKDAYS_SHORT, dayShort, timeRange } from "@/components/clinic/format";
 import { ListFinder, useListFind } from "@/components/admin/list-finder";
-import { useRowPatches } from "@/components/admin/optimistic";
-import { StudentLink } from "@/components/admin/student-link";
 import type { Res } from "@/components/clinic/result";
-import type { FindChip } from "@/lib/admin/find";
 import type {
   ClinicOnlineAssignBody,
   ClinicOnlineAssignOptions,
   ClinicOnlineAssignResult,
-  ClinicOnlineDecideBody,
-  ClinicOnlineDecideResult,
-  ClinicOnlineQueue,
-  ClinicOnlineQueueRow,
-  ClinicOnlineStatus,
   ClinicOnlineUndoResult,
 } from "@/lib/clinic/types";
 import { localDate } from "@/lib/clinic/time";
 import { cn } from "@/lib/utils";
-import { Block, Empty, Field, Rows, RowItem, Status, btn, control } from "../../_v2/kit";
+import { Block, Empty, Field, Rows, RowItem, btn, control } from "../../_v2/kit";
 
 /**
- * Online attendance, admin side. The queue: find a student, quick filters,
- * tick one or many and approve or decline (the row changes on the tap; Undo in
- * the notice puts it all back). Mark online: pick students and classes (or
+ * Mark online, admin side: pick students and classes (or
  * weekdays between two dates), one press, Undo. View Admin reads only.
  */
 
 type Undo = (batchId: string) => Promise<Res<ClinicOnlineUndoResult>>;
 const UNREACHABLE = "Could not reach the server. Check your connection and try again.";
 
-const STATUS: Record<ClinicOnlineStatus, { text: string; tone: "ok" | "warn" | "alert" | "quiet" }> = {
-  pending: { text: "Waiting", tone: "warn" },
-  approved: { text: "Approved", tone: "ok" },
-  declined: { text: "Not approved", tone: "alert" },
-  withdrawn: { text: "Withdrawn", tone: "quiet" },
-};
-
-/** `?show=` values: past, coming. */
-const QUEUE_CHIPS: FindChip<ClinicOnlineQueueRow>[] = [
-  { id: "all", label: "Everyone" },
-  { id: "past", label: "Class over", test: (r) => r.over },
-  { id: "coming", label: "Coming", test: (r) => !r.over },
-];
 const asPerson = (r: { name: string | null; roll: string | null }) => ({ name: r.name, roll: r.roll });
-const NOUN = { one: "request", many: "requests" };
 
 /** Undo in a notice: one tap puts the action back; the page refreshes either way. */
 function useUndoToast(undo: Undo) {
@@ -73,145 +49,6 @@ function useUndoToast(undo: Undo) {
       });
     },
     [undo, router],
-  );
-}
-
-export function OnlineQueue({
-  data,
-  canWrite,
-  find: findFirst,
-  actions,
-}: {
-  data: ClinicOnlineQueue;
-  canWrite: boolean;
-  find?: { query?: string | null; chip?: string | null };
-  actions: { decide: (body: ClinicOnlineDecideBody) => Promise<Res<ClinicOnlineDecideResult>>; undo: Undo };
-}) {
-  const router = useRouter();
-  const patches = useRowPatches<ClinicOnlineStatus>(data.requests);
-  const rowsAll = React.useMemo(() => data.requests.map((r) => ({ ...r, status: patches.patches.get(r.id) ?? r.status })), [data.requests, patches.patches]);
-  const find = useListFind({ items: rowsAll, person: asPerson, chips: QUEUE_CHIPS, defaultChip: "all", initial: findFirst });
-  const [picked, setPicked] = React.useState<ReadonlySet<string>>(() => new Set());
-  const [note, setNote] = React.useState("");
-  const [error, setError] = React.useState<string | null>(null);
-  const [busy, setBusy] = React.useState(false);
-  const notify = useUndoToast(actions.undo);
-
-  async function decide(ids: string[], decision: ClinicOnlineDecideBody["decision"]) {
-    if (!ids.length || busy) return;
-    setError(null);
-    setBusy(true);
-    const t = patches.set(ids, decision === "approve" ? "approved" : "declined");
-    const res = await actions.decide({ ids, decision, note: note.trim() || undefined }).catch(() => ({ ok: false as const, error: UNREACHABLE }));
-    setBusy(false);
-    if (!res.ok) {
-      patches.drop(ids, t);
-      setError(`Not saved. ${res.error}`);
-      return;
-    }
-    patches.settle(ids, t);
-    setPicked(new Set());
-    setNote("");
-    const n = res.data.changed;
-    const word = decision === "approve" ? "Approved" : "Not approved";
-    notify(n === 1 ? `${word}. The student gets a notice.` : `${word}: ${n}. Each student gets a notice.`, res.data.batchId);
-    router.refresh();
-  }
-
-  if (!data.requests.length) return <Empty>{data.status === "pending" ? "Nothing waiting." : "No requests here."}</Empty>;
-  const shownIds = find.rows.map((r) => r.id);
-  const allPicked = shownIds.length > 0 && shownIds.every((id) => picked.has(id));
-  const toggle = (id: string) =>
-    setPicked((p) => {
-      const n = new Set(p);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
-  const pickedIds = [...picked].filter((id) => rowsAll.some((r) => r.id === id));
-
-  return (
-    <section aria-label="Online requests" className="flex min-w-0 flex-col gap-2">
-      <ListFinder {...find.bar} label="Find a student" noun={NOUN} sticky={data.requests.length >= 8} />
-      {canWrite && find.rows.length ? (
-        <div className="flex min-w-0 flex-col gap-2 border-b border-[var(--ds-hairline)] pb-2 md:flex-row md:items-center">
-          <label className="inline-flex min-h-11 items-center gap-2 type-small font-semibold lg:min-h-9">
-            <input type="checkbox" className="size-5 accent-[var(--link)]" checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(shownIds))} />
-            {pickedIds.length ? `${pickedIds.length} picked` : "Pick all shown"}
-          </label>
-          {pickedIds.length ? (
-            <>
-              <input aria-label="Note for the students (optional)" placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} className={cn(control, "md:w-64")} />
-              <div className="flex gap-2">
-                <button type="button" disabled={busy} onClick={() => void decide(pickedIds, "approve")} className={cn(btn.ink, "ds-press")}>
-                  Approve
-                </button>
-                <button type="button" disabled={busy} onClick={() => void decide(pickedIds, "decline")} className={cn(btn.danger, "ds-press")}>
-                  Decline
-                </button>
-              </div>
-            </>
-          ) : null}
-        </div>
-      ) : null}
-      {error ? (
-        <p role="alert" className="type-small text-status-alert-fg">
-          {error}
-        </p>
-      ) : null}
-      {find.rows.length ? (
-        <Rows label="Online requests">
-          {find.rows.map((r) => (
-            <RowItem key={r.id}>
-              <div className="flex min-w-0 items-start gap-3">
-                {canWrite ? <input type="checkbox" aria-label={`Pick ${r.name ?? "this student"}, ${r.session.title}`} className="mt-1 size-5 shrink-0 accent-[var(--link)]" checked={picked.has(r.id)} onChange={() => toggle(r.id)} /> : null}
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <span className="min-w-0">
-                      <StudentLink userId={r.userId} cohort={r.cohortId} className="type-body">
-                        {r.name ?? "Student"}
-                      </StudentLink>
-                      {r.roll ? <span className="ml-2 type-small text-muted-foreground">{r.roll}</span> : null}
-                    </span>
-                    <Status tone={STATUS[r.status].tone}>{STATUS[r.status].text}</Status>
-                  </div>
-                  <p className="type-small">
-                    <span className="font-semibold">{r.session.title}</span>
-                    <span className="text-muted-foreground type-num">
-                      {" "}
-                      · {dayShort(r.session.date)}, {timeRange(r.session.start, r.session.end)}
-                    </span>
-                  </p>
-                  {r.reason ? <p className="max-w-[65ch] type-small [overflow-wrap:anywhere]">{r.reason}</p> : null}
-                  {r.decisionNote ? <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">Note: {r.decisionNote}</p> : null}
-                  {canWrite && r.status !== "withdrawn" ? (
-                    <div className="flex flex-wrap gap-2">
-                      {r.status !== "approved" ? (
-                        <button type="button" disabled={busy} onClick={() => void decide([r.id], "approve")} className={cn(r.status === "pending" ? btn.ink : btn.quiet, "ds-press")}>
-                          {r.status === "pending" ? "Approve" : "Approve instead"}
-                        </button>
-                      ) : null}
-                      {r.status !== "declined" ? (
-                        <button type="button" disabled={busy} onClick={() => void decide([r.id], "decline")} className={cn(r.status === "pending" ? btn.danger : btn.quiet, "ds-press")}>
-                          {r.status === "pending" ? "Decline" : "Decline instead"}
-                        </button>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-            </RowItem>
-          ))}
-        </Rows>
-      ) : (
-        <Empty>
-          No request matches.{" "}
-          <button type="button" onClick={find.clear} className="font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:underline">
-            Show every request
-          </button>
-        </Empty>
-      )}
-    </section>
   );
 }
 

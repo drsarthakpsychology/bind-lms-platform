@@ -59,6 +59,7 @@ describe("server targets for Prep, medicines and the clinic open the exact scree
     expect(practice("/tools/psychopharm/lithium")).toBe("/medicine/lithium");
     expect(practice("/tools/psychopharm/learn")).toBe("/medicines");
     expect(practice("/practice/medicines/m1")).toBe("/medicine/m1");
+    expect(practice("/practice/medicines/class/ssri-snri")).toBe("/medicine/class/ssri-snri");
   });
   it("every page that became part of a game opens that game, on its topic", () => {
     const at = (web: string) => [practice(web), pathFromLink(`https://vibhapsychology.com${web}`)];

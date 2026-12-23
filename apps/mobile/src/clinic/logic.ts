@@ -238,17 +238,17 @@ export function onlineWord(s: AttendState, o?: OnlineMark): string | null {
 /** OPD attendance is marked by the admin only: it is never scanned (the website's rule in src/lib/clinic/scannable.ts). */
 export const isOpdKind = (kind: string): boolean => kind === "opd_morning" || kind === "opd_evening";
 
-type Scannable = { kind: string; status: string; end: string; mine?: { state: AttendState; outAt?: string | null } | null };
-/** A session today the student can still scan: not OPD, not cancelled, not on leave, not scanned out, and not an hour past its end. */
-export function canScanSession(s: Scannable, now = Date.now()): boolean {
-  if (isOpdKind(s.kind) || s.status === "cancelled" || !s.mine || s.mine.outAt) return false;
-  if (s.mine.state === "open" || s.mine.state === "in") return true;
-  if (s.mine.state !== "upcoming" && s.mine.state !== "missed") return false;
-  const ist = new Date(now + 5.5 * 3600_000);
-  return ist.getUTCHours() * 60 + ist.getUTCMinutes() <= minutesOf(s.end) + 60;
+type Scannable = { kind: string; status: string; open?: boolean; mine?: { state: AttendState; outAt?: string | null } | null };
+/** A session taking this student's scan now: any open class, also an optional one (no `mine`) or one they are on leave for. Never OPD. */
+export function scanOpen(s: Scannable): boolean {
+  if (isOpdKind(s.kind) || s.status === "cancelled" || s.mine?.outAt) return false;
+  return s.open === true || s.mine?.state === "open" || s.mine?.state === "in";
 }
-/** Offer Scan at all: a class to scan today. Not known yet (today did not load): yes, so a class is never blocked. */
-export const offerScan = (sessions: readonly Scannable[] | null | undefined, now = Date.now()): boolean => !sessions || sessions.some((s) => canScanSession(s, now));
+/**
+ * Offer Scan at all (the website's rule in src/lib/clinic/scannable.ts): hidden only when we know every
+ * session today is OPD (or there is none). Not known yet, or any class at all: it shows.
+ */
+export const offerScan = (d: { scan?: boolean; sessions: readonly Scannable[] } | null | undefined): boolean => !d || (d.scan ?? d.sessions.some((s) => !isOpdKind(s.kind) && s.status !== "cancelled"));
 
 /** The words for a student's state in a session. `o`: the session's online attendance, when there is any. */
 export function stateWord(s: AttendState, late = false, o?: OnlineMark): string {
@@ -277,8 +277,8 @@ export function stateWord(s: AttendState, late = false, o?: OnlineMark): string 
 }
 
 export const ROSTER_WORD: Record<RosterState, string> = { in: "In", out: "Left", missing: "Not here", leave: "On leave", no_out: "No scan out", left_early: "Left early (approved)" };
-export const LEAVE_WORD: Record<LeaveStatus, string> = { pending: "Waiting", approved: "Approved", rejected: "Not approved", cancelled: "Cancelled" };
-export const VISIT_WORD: Record<OpdVisitStatus, string> = { upcoming: "Coming up", today: "Today", to_log: "Log your cases", logged: "Logged", absent: "Missed, counted as a leave", leave: "On leave" };
+export const LEAVE_WORD: Record<LeaveStatus, string> = { pending: "Waiting", approved: "Approved", rejected: "Declined", cancelled: "Cancelled" };
+export const VISIT_WORD: Record<OpdVisitStatus, string> = { upcoming: "Coming up", today: "Today", to_log: "Cases to send", sent: "With the admin", logged: "Accepted", absent: "Missed, counted as a leave", leave: "On leave" };
 
 /* ------------------------------------------------------------ the code */
 
@@ -393,8 +393,13 @@ export function leavesLine(left: number): string {
 }
 
 /** "5 of 8 cases done". */
-export function casesLine(done: number, total: number): string {
-  return `${done} of ${total} case${total === 1 ? "" : "s"} done`;
+export function casesLine(done: number, total: number, extra = 0): string {
+  return `${done} of ${caseTarget(total, extra)} case${total === 1 ? "" : "s"} done`;
+}
+
+/** Cases to do with the extra ones the admin gave: "8 + 2 extra" (the 8 never changes). `total` holds the extras. */
+export function caseTarget(total: number, extra: number): string {
+  return extra > 0 ? `${total - extra} + ${extra} extra` : String(total);
 }
 
 /** Visits still needed for the cases left. */

@@ -214,6 +214,7 @@ const STUDENT: Shot[] = [
   { file: "prep/mock/[spec]", params: { spec: "practice-clinical" } },
   { file: "prep/mock/result/[id]", params: { id: "nope" } },
   { file: "medicine/[id]", params: { id: "escitalopram" } },
+  { file: "medicine/class/[id]", params: { id: "ssri-snri" } },
   { file: "medicine/compare", params: { a: "escitalopram", b: "sertraline" } },
 ];
 const LECTURE: Shot[] = [{ file: "(lecture)/lo/home" }, { file: "(lecture)/lo/lectures" }, { file: "(lecture)/lo/doubts" }, { file: "(lecture)/lo/me" }, { file: "lecture/[lessonId]", params: { lessonId: "l5" } }, { file: "notifications" }, { file: "settings" }, { file: "certificates" }, { file: "search" }];

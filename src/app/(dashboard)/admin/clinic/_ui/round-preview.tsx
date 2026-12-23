@@ -231,6 +231,12 @@ export function RoundPreview({
   );
 }
 
+/** What the press did, from the server's answer. */
+export function regiveLine(r: ClinicRoundPreview["regive"], tell: boolean): string {
+  if (r && !r.changed && !r.notified) return "The days came out the same, so nobody was told.";
+  return (r ? r.notified > 0 : tell) ? "Days given again. Each student is told once." : "Days given again. Nobody was told.";
+}
+
 /**
  * Published: "Give days again, same teams" (owner, 21 and 23 Dec 2026). Teams, leads and members
  * stay. Days up to the "Keep days up to" date stay and count; later days are worked out again, one
@@ -247,6 +253,13 @@ export function GiveDaysAgain({ preview, live }: { preview: ClinicRoundPreview; 
   const [tell, setTell] = React.useState(true);
   const { pending, msg, act } = useAct();
   const until = keep && keep > today ? keep : today;
+  // First the server works it out and shows who changes on the first days; only then can it be confirmed.
+  const [found, setFound] = React.useState<NonNullable<ClinicRoundPreview["regive"]> | null>(null);
+  const body = { action: "regive" as const, keepUntil: until, oneTeam, ...(oneTeam ? {} : { seats }), notify: tell };
+  const change = <T,>(set: (v: T) => void) => (v: T) => {
+    set(v);
+    setFound(null);
+  };
   return (
     <div className="flex min-w-0 flex-col gap-2" data-testid="give-days">
       {!open ? (
@@ -259,17 +272,28 @@ export function GiveDaysAgain({ preview, live }: { preview: ClinicRoundPreview; 
         <Confirm
           title="Give the OPD days again?"
           body={`Teams, leads and members stay as they are. Days up to ${dayShort(until)} stay and count. Days from ${dayShort(addDays(until, 1))} are worked out again.`}
-          yes="Give days again"
+          yes={!found ? "See who changes first" : found.changed ? (tell ? "Give these days and tell students" : "Give these days") : "Save, nothing changes"}
           pending={pending !== null}
-          onBack={() => setOpen(false)}
-          onYes={() => void act("regive", () => live(preview.roundId, { action: "regive", keepUntil: until, oneTeam, ...(oneTeam ? {} : { seats }), notify: tell }), () => (tell ? "Days given again. Each student is told once." : "Days given again. Nobody was told.")).then((ok) => ok && setOpen(false))}
+          onBack={() => (found ? setFound(null) : setOpen(false))}
+          onYes={() =>
+            found
+              ? void act("regive", () => live(preview.roundId, body), (d) => regiveLine(d.regive, tell)).then((ok) => {
+                  if (!ok) return;
+                  setFound(null);
+                  setOpen(false);
+                })
+              : void act("check", () => live(preview.roundId, { ...body, check: true }), (d) => {
+                  setFound(d.regive ?? { changed: true, notified: 0 });
+                  return null;
+                }, false)
+          }
         >
           <label className="flex min-h-11 flex-wrap items-center gap-3 lg:min-h-9">
             <span className="type-small">Keep days up to</span>
-            <input type="date" value={keep} min={today} max={last && last > today ? last : undefined} onChange={(e) => setKeep(e.target.value)} className={cn(control, "w-44")} />
+            <input type="date" value={keep} min={today} max={last && last > today ? last : undefined} onChange={(e) => change(setKeep)(e.target.value)} className={cn(control, "w-44")} />
           </label>
           <label className="flex min-h-11 items-start gap-3 py-1">
-            <input type="checkbox" checked={oneTeam} onChange={(e) => setOneTeam(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--link)]" />
+            <input type="checkbox" checked={oneTeam} onChange={(e) => change(setOneTeam)(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--link)]" />
             <span className="flex min-w-0 flex-col">
               <span className="type-small">One team per session</span>
               <span className="type-small text-muted-foreground">{ONE_TEAM_LINE}</span>
@@ -278,16 +302,51 @@ export function GiveDaysAgain({ preview, live }: { preview: ClinicRoundPreview; 
           {!oneTeam ? (
             <label className="flex min-h-11 items-center gap-3 lg:min-h-9">
               <span className="type-small">Seats per session</span>
-              <input type="number" min={1} max={200} value={seats} onChange={(e) => setSeats(Math.max(1, Number(e.target.value) || 1))} className={cn(control, "w-24")} aria-label="Seats per session" />
+              <input type="number" min={1} max={200} value={seats} onChange={(e) => change(setSeats)(Math.max(1, Number(e.target.value) || 1))} className={cn(control, "w-24")} aria-label="Seats per session" />
             </label>
           ) : null}
           <label className="flex min-h-11 items-center gap-3 lg:min-h-9">
             <input type="checkbox" checked={tell} onChange={(e) => setTell(e.target.checked)} className="size-5 accent-[var(--link)]" />
             <span className="type-small">Tell students (one notice and one email each)</span>
           </label>
+          {found ? <SoonList found={found} /> : null}
         </Confirm>
       )}
       <Msg msg={msg} />
+    </div>
+  );
+}
+
+const SOON_WORD = { new: "Comes, new", same: "Comes, as before", off: "Does not come any more" } as const;
+
+/** Before "Give days again" is confirmed: who comes and who no longer comes on the first days, each with a call link. */
+function SoonList({ found }: { found: NonNullable<ClinicRoundPreview["regive"]> }) {
+  if (!found.soon) return null;
+  return (
+    <div className="flex min-w-0 flex-col gap-3 border-t border-[var(--ds-hairline)] pt-3" data-testid="regive-soon">
+      <p className="type-small font-semibold">{found.changed ? "The first days. Call these students if you can." : "The days come out the same."}</p>
+      {found.soon.map((d) => (
+        <div key={`${d.date}|${d.batch}`} className="flex min-w-0 flex-col gap-1">
+          <span className="type-small font-semibold">
+            {dayShort(d.date)}, {d.batch}
+          </span>
+          <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)]">
+            {d.people.map((p) => (
+              <li key={p.userId} className="flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-x-3 type-small">
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  {p.name ?? "Student"}. <span className={p.state === "off" ? "font-semibold text-status-alert-fg" : "text-muted-foreground"}>{SOON_WORD[p.state]}</span>
+                </span>
+                {p.phone ? (
+                  <a href={`tel:${p.phone.replace(/[^+\d]/g, "")}`} aria-label={`Call ${p.name ?? "this student"}`} className="inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 hover:underline">
+                    Call
+                  </a>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {found.short?.length ? <p className="type-small text-status-alert-fg">Fewer visits: {found.short.map((s) => `${s.name ?? "Student"} (${s.missing} short)`).join(", ")}.</p> : null}
     </div>
   );
 }

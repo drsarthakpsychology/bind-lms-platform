@@ -135,6 +135,25 @@ export function rosterTimes(r: RosterRow): string {
   return r.onTime ? `On time, set by ${r.onTimeBy ?? "admin"}.${times ? ` ${times}` : ""}` : times;
 }
 
+/** Here and not yet marked for the whole class: "Mark present" can fill what is missing. Not before the class starts, not on leave. */
+export const canPresent = (r: Pick<RosterRow, "inAt" | "outAt" | "state" | "leaveAt">, phase: "before" | "running" | "over"): boolean => phase !== "before" && r.state !== "leave" && (!r.inAt || !r.outAt);
+
+/**
+ * "Mark present", one tap: check-in and check-out get the session's times where they are missing
+ * (a scanned time stays). Undo takes away only what this press added.
+ */
+function PresentButton({ r, sessionId }: { r: RosterRow; sessionId: string }) {
+  const { run, busy } = useAdminAction();
+  const once = useOnce();
+  const undo = (made: boolean) => void run("clinic", () => adminClinicCalls.bulk(sessionId, { userIds: [r.studentId], action: made ? "clear" : "clear_out" }), { done: "Undone." });
+  const press = () =>
+    once(async () => {
+      const x = await run("clinic", () => adminClinicCalls.bulk(sessionId, { userIds: [r.studentId], action: "present" }));
+      if (x) toast.show(x.changed ? `${r.name} is present.` : `${r.name} was already present.`, x.changed ? { action: { label: "Undo", onPress: () => undo(!!x.made?.includes(r.studentId)) } } : undefined);
+    });
+  return <SmallButton label="Mark present" busy={!!busy} onPress={press} testID={`roster-${r.studentId}-present`} />;
+}
+
 /** "Count as on time" on a Late row, "Undo" on one counted on time: one tap, the real check-in time is kept. */
 function OnTimeButton({ r, sessionId }: { r: RosterRow; sessionId: string }) {
   const { run, busy } = useAdminAction();
@@ -144,7 +163,7 @@ function OnTimeButton({ r, sessionId }: { r: RosterRow; sessionId: string }) {
   return <SmallButton label={undo ? "Undo" : "Count as on time"} busy={!!busy} onPress={press} testID={`roster-${r.studentId}-${undo ? "undo" : "ontime"}`} />;
 }
 
-function RosterLine({ r, onPress, canWrite, picking, picked, onPick, onTimeFor }: { r: RosterRow; onPress: () => void; canWrite: boolean; picking?: boolean; picked?: boolean; onPick?: () => void; /** The session id when "Count as on time" can be used (Super Admin, after the database step). */ onTimeFor?: string | null }) {
+function RosterLine({ r, onPress, canWrite, picking, picked, onPick, onTimeFor, presentFor }: { /** The session id when "Mark present" can be used for this row. */ presentFor?: string | null; r: RosterRow; onPress: () => void; canWrite: boolean; picking?: boolean; picked?: boolean; onPick?: () => void; /** The session id when "Count as on time" can be used (Super Admin, after the database step). */ onTimeFor?: string | null }) {
   const c = useTheme();
   const times = rosterTimes(r);
   const body = (
@@ -166,9 +185,10 @@ function RosterLine({ r, onPress, canWrite, picking, picked, onPick, onTimeFor }
             {ONLINE_HELD}
           </T>
         ) : null}
-        {onTimeFor && !picking && r.inAt && (r.onTime || r.late) ? (
-          <View style={{ flexDirection: "row", marginTop: space[1] }}>
-            <OnTimeButton r={r} sessionId={onTimeFor} />
+        {!picking && (presentFor || (onTimeFor && r.inAt && (r.onTime || r.late))) ? (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2], marginTop: space[1] }}>
+            {presentFor ? <PresentButton r={r} sessionId={presentFor} /> : null}
+            {onTimeFor && r.inAt && (r.onTime || r.late) ? <OnTimeButton r={r} sessionId={onTimeFor} /> : null}
           </View>
         ) : null}
       </View>
@@ -275,12 +295,13 @@ export function SessionBody({ d }: { d: AdminSessionDetail }) {
   const n = s.counts;
   const live = s.status !== "cancelled";
   const ec = endCounts(d);
+  const phase = sessionPhase(d);
   // The whole-session presses are used once a day: folded behind More, so the list starts sooner.
   const extras = canWrite && live ? (
     <>
       {ready ? <SmallButton label="Mark everyone on time" onPress={() => setOnTimeAll(true)} testID="session-ontime-all" /> : null}
       <SmallButton label={ec ? `Check everyone out (${ec.out})` : "Check everyone out"} onPress={() => setEnd("out")} testID="session-checkout-all" />
-      {sessionPhase(d) !== "before" ? <SmallButton label="Give full attendance" onPress={() => setEnd("full")} testID="session-full" /> : null}
+      {phase !== "before" ? <SmallButton label="Give full attendance" onPress={() => setEnd("full")} testID="session-full" /> : null}
     </>
   ) : null;
   return (
@@ -349,7 +370,7 @@ export function SessionBody({ d }: { d: AdminSessionDetail }) {
                 typeOf: () => (picking ? "pick" : "mark"),
                 render: (r, i) => (
                   <RosterCard key={r.studentId} first={i === 0} last={i === rows.length - 1}>
-                    <RosterLine r={r} canWrite={canWrite} onPress={() => setMark(r)} picking={picking} picked={picked.includes(r.studentId)} onPick={() => pick(r.studentId)} onTimeFor={canWrite && ready && live ? s.id : null} />
+                    <RosterLine r={r} canWrite={canWrite} onPress={() => setMark(r)} picking={picking} picked={picked.includes(r.studentId)} onPick={() => pick(r.studentId)} onTimeFor={canWrite && ready && live ? s.id : null} presentFor={canWrite && live && canPresent(r, phase) ? s.id : null} />
                   </RosterCard>
                 ),
               })

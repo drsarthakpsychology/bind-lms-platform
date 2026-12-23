@@ -211,7 +211,7 @@ function Body({ d }: { d: OpdAdmin }) {
           </View></Locked>
         <Press accessibilityRole="link" onPress={() => go("/admin/clinic/allowances")} scale={0.98} style={{ alignSelf: "flex-start" }} innerStyle={{ minHeight: 44, justifyContent: "center" }} testID="opd-quotas">
           <T v="small" tone="link">
-            Cases for each student and paid extras
+            Cases for each student and extra cases
           </T>
         </Press>
       </View>

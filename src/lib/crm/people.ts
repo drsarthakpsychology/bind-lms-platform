@@ -90,7 +90,7 @@ export async function loadPipeline(admin: SupabaseClient): Promise<{ people: Per
   const all = (build: () => unknown) => pageAll<Row>(build as Parameters<typeof pageAll<Row>>[0]).then((r) => r ?? []);
   const [enquiries, students, contactsRes, invites, sendTotals, inbound, acts, visitByUser, progByUser, { data: cohortRows }, members] = await Promise.all([
     all(() => admin.from("enquiries").select("name, email, phone, source, message, created_at").order("created_at", { ascending: false }).order("id")),
-    all(() => admin.from("profiles").select("id, email, mobile_number, active_session_token, status, is_test").eq("role", "student").order("id")),
+    all(() => admin.from("profiles").select("id, email, mobile_number, active_session_token, status, block_reason, is_test, created_at").eq("role", "student").order("id")),
     loadContacts(admin),
     all(() => admin.from("credential_invites").select("email, name, sent_at, setup_completed_at").order("email")),
     emailTotals(admin),
@@ -198,7 +198,12 @@ export async function loadPipeline(admin: SupabaseClient): Promise<{ people: Per
   }
   for (const p of map.values()) p.contacted = p.emailsSent > 0 || p.lastContactAt !== null;
   // Test and robot accounts never appear, even if they were once sent mail.
-  const hiddenEmails = new Set(students.filter((s) => sight.hiddenPeople.has(String(s.id))).map((s) => String(s.email).toLowerCase()));
+  // A student of a batch left out by Batches I see stays when they asked again after they joined.
+  const askedAgain = (s: Row) => {
+    const p = map.get(String(s.email ?? "").trim().toLowerCase());
+    return !isGone(s) && Boolean(p?.enquiredAt && s.created_at && Date.parse(p.enquiredAt) > Date.parse(String(s.created_at)));
+  };
+  const hiddenEmails = new Set(students.filter((s) => sight.hiddenPeople.has(String(s.id)) && !askedAgain(s)).map((s) => String(s.email ?? "").trim().toLowerCase()));
   for (const [email] of map) if (hiddenEmails.has(email) || isRobotEmail(email)) map.delete(email);
 
   const people = [...map.values()].sort((a, b) => (b.lastContactAt ?? b.enquiredAt ?? "").localeCompare(a.lastContactAt ?? a.enquiredAt ?? ""));

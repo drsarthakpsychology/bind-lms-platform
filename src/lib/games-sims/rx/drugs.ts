@@ -16,6 +16,7 @@
  * options in chain-wrong.ts.
  */
 import { MEDS, type Med } from "@/lib/meds";
+import { CHAIN_WRONG } from "./chain-wrong";
 import { MECHANISMS, type Mechanism } from "@/lib/meds/mechanisms";
 
 export type Topic =
@@ -53,7 +54,7 @@ export const EMPHASIS: Record<string, { ae?: string; mon?: string }> = {
   sertraline: { ae: "loose stools", mon: "suicidal" },
   escitalopram: { ae: "QT", mon: "ECG" },
   fluoxetine: { ae: "insomnia", mon: "under 25" },
-  paroxetine: { ae: "discontinuation", mon: "taper" },
+  paroxetine: { ae: "stopping symptoms", mon: "taper" },
   venlafaxine: { ae: "high blood pressure", mon: "blood pressure" },
   mirtazapine: { ae: "appetite", mon: "weight" },
   amitriptyline: { ae: "overdose", mon: "suicide risk" },
@@ -62,9 +63,9 @@ export const EMPHASIS: Record<string, { ae?: string; mon?: string }> = {
   olanzapine: { ae: "weight gain", mon: "weight and waist" },
   risperidone: { ae: "prolactin", mon: "periods" },
   aripiprazole: { ae: "akathisia", mon: "restlessness" },
-  quetiapine: { ae: "sleepiness", mon: "BP lying" },
+  quetiapine: { ae: "sleepiness", mon: "blood pressure lying" },
   clozapine: { ae: "agranulocytosis", mon: "blood count" },
-  lithium: { ae: "toxicity", mon: "kidney and thyroid" },
+  lithium: { ae: "toxicity", mon: "kidney, thyroid" },
   valproate: { ae: "birth defects", mon: "pregnancy" },
   carbamazepine: { ae: "stevens", mon: "HLA" },
   lamotrigine: { ae: "stevens", mon: "skin" },
@@ -107,6 +108,8 @@ const MIXED: Record<string, Topic> = {
   methylphenidate: "child",
   atomoxetine: "child",
   donepezil: "neurocognitive",
+  rivastigmine: "neurocognitive",
+  clonidine: "child",
   memantine: "neurocognitive",
 };
 
@@ -124,6 +127,7 @@ export function familyOf(m: Med): string {
     [/^snri/, "snri"],
     [/tricyclic/, "tca"],
     [/benzodiazepine/, "benzo"],
+    [/d2 antagonist/, "fga"],
     [/first-generation/, "fga"],
     [/second-generation/, "sga"],
     [/mood stabiliser|anticonvulsant/, "ms"],
@@ -302,6 +306,8 @@ function toDrug(m: Med): Drug | null {
 }
 
 export const DRUGS: Drug[] = MEDS.flatMap((m) => toDrug(m) ?? []);
+/** Only medicines with checked wrong options get a chain or lend an option: a new page never enters it with guessed ones. */
+export const CHAIN_DRUGS: Drug[] = DRUGS.filter((d) => d.id in CHAIN_WRONG);
 
 const BY_ID = new Map(DRUGS.map((d) => [d.id, d]));
 export const drugById = (id: string) => BY_ID.get(id);

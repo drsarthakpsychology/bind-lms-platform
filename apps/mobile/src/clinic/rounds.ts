@@ -248,12 +248,27 @@ export function readStats(v: unknown): W.ClinicPlanStats | null {
   };
 }
 
+function readRegive(r: Raw): NonNullable<W.ClinicRoundPreview["regive"]> {
+  const state = (v: unknown) => (v === "new" || v === "off" ? v : "same");
+  return {
+    changed: bool(r.changed),
+    notified: num(r.notified),
+    ...(Array.isArray(r.soon) ? { soon: arr<Raw>(r.soon).map((d) => ({ date: str(d.date), batch: batchOr(d.batch) ?? "morning", people: arr<Raw>(d.people).map((p) => ({ userId: str(p.userId), name: strOr(p.name), phone: strOr(p.phone), state: state(p.state) })) })) } : {}),
+    ...(Array.isArray(r.short) ? { short: arr<Raw>(r.short).map((p) => ({ userId: str(p.userId), name: strOr(p.name), missing: num(p.missing) })) } : {}),
+  };
+}
 const readSizes = (v: unknown): Record<number, number> => Object.fromEntries(Object.entries(obj(v)).filter(([k]) => /^\d+$/.test(k)).map(([k, n]) => [Number(k), num(n)]));
 const readRule = (r: Raw): NonNullable<W.ClinicRoundPreview["rule"]> => ({ oneTeam: bool(r.oneTeam), sessions: num(r.sessions), mixed: num(r.mixed), sizes: { morning: readSizes(obj(r.sizes).morning), evening: readSizes(obj(r.sizes).evening) } });
 
+/** What "Give days again" did, from the server's answer (the website's words). */
+export function regiveLine(r: W.ClinicRoundPreview["regive"], tell: boolean): string {
+  if (r && !r.changed && !r.notified) return "The days came out the same, so nobody was told.";
+  return (r ? r.notified > 0 : tell) ? "Days given again. Each student is told once." : "Days given again. Nobody was told.";
+}
+
 /** Students who usually come to a session, and the most that ever may (the server's src/lib/clinic/one-team.ts). */
 export const ONE_TEAM = { usual: 3, most: 4 } as const;
-export const ONE_TEAM_LINE = `Each session has one team. ${ONE_TEAM.usual} of its students come, taking turns. A 4th comes only when the dates need it.`;
+export const ONE_TEAM_LINE = `Travel partners always come together. 2 or ${ONE_TEAM.usual} students of one team come each time, a 4th only when the dates need it.`;
 /** What "Start next period" does (the website's words). */
 export const NEXT_PERIOD = { label: "Start next period", what: "This schedule stays live. Next, choose the new dates and whether to ask students again or use their last answers." } as const;
 
@@ -303,6 +318,7 @@ export function readPreview(v: unknown): W.ClinicRoundPreview {
     stale: strs(d.stale),
     noSession: dates(d.noSession),
     handLeads: num(d.handLeads),
+    ...(d.regive && typeof d.regive === "object" ? { regive: readRegive(obj(d.regive)) } : {}),
     ...(d.rule && typeof d.rule === "object" ? { rule: readRule(obj(d.rule)) } : {}),
     notInSchedule: arr<Raw>(d.notInSchedule)
       .filter((p) => str(p.userId))
@@ -745,14 +761,6 @@ export function swapLeadLine(a: { name: string; batch: W.ClinicBatch; leadName: 
   return `${a.leadName ?? "The lead"} moves to ${b.name} and ${b.leadName ?? "the other lead"} to ${a.name}, each as lead. Their OPD days from tomorrow follow the new team; days already gone or with cases logged stay.${side}${tell ? " Both teams are told." : " Nobody is told."}`;
 }
 
-/** What changing a decided change request does (round 15), said before it is sent. */
-export function changeDecisionLine(r: { kind: "weekday" | W.ClinicChangeKind; status: W.ClinicDayRequestStatus; fromDate: string | null; toBatch: W.ClinicBatch | null }, name: string): string {
-  const day = r.fromDate ? dateLabel(r.fromDate) : "that date";
-  if (r.kind === "date") return r.status === "approved" ? `${name} gets ${day} back and loses the date given instead, if it has not passed. ${name} is told.` : `${name} loses ${day} now. ${name} is told.`;
-  if (r.kind === "batch") return r.status === "approved" ? `${name} moves back to the team they came from, from tomorrow. Days already gone or with cases logged stay. ${name} is told.` : `${name} moves to the ${r.toBatch ?? "other time of day"} from tomorrow. ${name} is told.`;
-  return `It changes to ${r.status === "approved" ? "not approved" : "approved"}. ${name} gets a notice with your note.`;
-}
-
 /* ---------------------------------------------------------- queries */
 
 /** An older server (404), a missing database step (503) or no access (403): nothing new shows. Any other failure (no network) is not an answer. */
@@ -780,7 +788,6 @@ export const roundQo = {
   mine: () => ({ queryKey: roundKeys.mine, queryFn: async () => readMyRound(await softGet("/clinic/opd/round")) }),
   admin: () => ({ queryKey: ak("round"), queryFn: async () => readRoundAdmin(await softGet("/clinic/admin/opd/round", cq())) }),
   preview: (id: string) => ({ queryKey: ak("round-preview", id), queryFn: async () => readPreview(await api.get<unknown>(`/clinic/admin/opd/round/${enc(id)}/preview`)) }),
-  changes: (status: "pending" | "all") => ({ queryKey: ak("round-changes", status), queryFn: async () => readChangeQueue(await softGet("/clinic/admin/opd/day-requests", cq({ status, kinds: "all" }))) }),
 };
 
 export const useMyRound = () => useQuery(roundQo.mine());
@@ -792,11 +799,6 @@ export function useRoundPreview(id: string | null) {
   cohortStore.use((s) => s.id);
   return useQuery({ ...roundQo.preview(id ?? ""), enabled: !!id });
 }
-export function useChangeQueue(status: "pending" | "all") {
-  cohortStore.use((s) => s.id);
-  return useQuery(roundQo.changes(status));
-}
-
 /* ------------------------------------------------------------ calls */
 
 export const roundCalls = {

@@ -5,13 +5,13 @@ import * as React from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ArrowLeft, ArrowRight, Sparkles, Zap } from "lucide-react";
-import { pick, WEEK_BLOCKS, type Note } from "@/lib/learn/notes/types";
+import { pick, WEEK_BLOCKS, type Bullet, type Note } from "@/lib/learn/notes/types";
 import { NOTE_FIGURES } from "@/lib/learn/notes/figures";
 import { emptyState, istToday, markNoteRead, type LearnState } from "@/lib/learn/engine";
 import { getLearnState, initLearnStore, setLearnState, useLearnState } from "@/lib/learn/store";
 import { toPoints } from "@/lib/psychopharm/points";
 import { cn } from "@/lib/utils";
-import { useExplainView, ViewToggle } from "./view-toggle";
+import { BothLines } from "./both-lines";
 import n from "./notes.module.css";
 import { backLinkClass } from "@/components/design-system/back-link";
 import { OnceHint } from "@/components/help/once-hint";
@@ -34,7 +34,17 @@ const Figure = dynamic(() => import("@/components/study/figures/figure").then((m
   loading: () => <Bone className="my-4 h-64 rounded-2xl" />,
 });
 
-/** One aesthetic, point-by-point study note, with a Student / Clinician switch. */
+/** The summary once more, as it reads in a case sheet. */
+function SheetLine({ tldr }: { tldr: Bullet }) {
+  if (typeof tldr === "string") return null;
+  return (
+    <p className="mt-3 text-sm">
+      <span className="font-semibold">In a case sheet:</span> {pick(tldr, "clinician")}
+    </p>
+  );
+}
+
+/** One aesthetic, point-by-point study note: each plain line with its case-sheet line under it. */
 export function NoteView({
   note,
   prev,
@@ -57,7 +67,6 @@ export function NoteView({
 }) {
   initLearnStore(serverState, save);
   const st = useLearnState(serverState ?? EMPTY);
-  const view = useExplainView();
   const v2 = useUiV2();
   const readCount = Object.keys(st.notesRead).length;
 
@@ -84,20 +93,18 @@ export function NoteView({
           </p>
           <h1 className="type-h1 [overflow-wrap:anywhere]">{note.title}</h1>
           <p className="type-body text-muted-foreground [overflow-wrap:anywhere]">{note.tagline}</p>
-          <div className="pt-2">
-            <ViewToggle className="border-[1.5px] border-[var(--ds-card-line)] bg-transparent" />
-          </div>
         </header>
 
-        <section aria-label={view === "clinician" ? "Clinical summary" : "In short"} className={cn("rounded-[var(--ds-radius)] bg-[var(--ds-tint)] p-4 sm:p-5", n.reveal)}>
-          <p className="type-caption text-muted-foreground">{view === "clinician" ? "Clinical summary" : "In short"}</p>
+        <section aria-label="In short" className={cn("rounded-[var(--ds-radius)] bg-[var(--ds-tint)] p-4 sm:p-5", n.reveal)}>
+          <p className="type-caption text-muted-foreground">In short</p>
           <ul className="mt-2 flex flex-col gap-2 type-h3">
-            {toPoints(pick(note.tldr, view), 4).map((pt) => (
+            {toPoints(pick(note.tldr, "student"), 4).map((pt) => (
               <li key={pt} className="[overflow-wrap:anywhere]">
                 {pt}
               </li>
             ))}
           </ul>
+          <SheetLine tldr={note.tldr} />
         </section>
 
         {note.sections.map((sec, si) => (
@@ -108,7 +115,7 @@ export function NoteView({
                 <ul className="flex flex-wrap gap-2">
                   {sec.points.map((p, k) => (
                     <li key={k} className="rounded-lg bg-[var(--ds-tint)] px-3 py-1.5 type-small font-semibold [overflow-wrap:anywhere]">
-                      {pick(p, view)}
+                      <BothLines plain={pick(p, "student")} sheet={pick(p, "clinician")} />
                     </li>
                   ))}
                 </ul>
@@ -116,7 +123,7 @@ export function NoteView({
                 <ol className={cn("flex flex-col gap-3 text-[1.0625rem] leading-7 font-[420] md:text-lg md:leading-[1.875rem]", sec.style === "steps" ? "list-decimal pl-6 marker:font-semibold marker:text-muted-foreground" : "list-disc pl-5 marker:text-muted-foreground")}>
                   {sec.points.map((p, k) => (
                     <li key={k} className="pl-1 [overflow-wrap:anywhere]">
-                      {pick(p, view)}
+                      <BothLines plain={pick(p, "student")} sheet={pick(p, "clinician")} />
                     </li>
                   ))}
                 </ol>
@@ -217,7 +224,6 @@ export function NoteView({
         <Link href="/study/notes" className={backLinkClass}>
           <ArrowLeft className="size-4" aria-hidden /> Back to Quick Notes
         </Link>
-        <ViewToggle />
       </div>
 
       <header className={cn("relative overflow-hidden rounded-3xl border-2 border-foreground bg-brand p-5 text-brand-foreground sm:p-7", n.glow)}>
@@ -237,14 +243,15 @@ export function NoteView({
       </header>
 
       <div className={cn("rounded-3xl border-2 border-foreground bg-card p-4 hard-shadow-sm", n.reveal)}>
-        <p className="text-eyebrow text-link">{view === "clinician" ? "Clinical summary" : "TL;DR"}</p>
+        <p className="text-eyebrow text-link">In short</p>
         <ul className="mt-2 space-y-1.5 text-lg font-bold leading-snug">
-          {toPoints(pick(note.tldr, view), 4).map((pt) => (
+          {toPoints(pick(note.tldr, "student"), 4).map((pt) => (
             <li key={pt}>
               <span className={n.hl}>{pt}</span>
             </li>
           ))}
         </ul>
+        <SheetLine tldr={note.tldr} />
       </div>
 
       {note.sections.map((sec, si) => (
@@ -257,7 +264,7 @@ export function NoteView({
             <ul className="flex flex-wrap gap-2 p-4">
               {sec.points.map((p, k) => (
                 <li key={k} className={cn(n.sticker, "rounded-xl border-2 border-current bg-background/10 px-3 py-1.5 text-sm font-semibold")} style={{ ["--tilt" as string]: TILTS[(k + si) % TILTS.length] }}>
-                  {pick(p, view)}
+                  <BothLines plain={pick(p, "student")} sheet={pick(p, "clinician")} />
                 </li>
               ))}
             </ul>
@@ -265,7 +272,7 @@ export function NoteView({
             <ol className={cn("space-y-2.5 p-4 text-[0.95rem] leading-relaxed", sec.style === "steps" && n.steps)}>
               {sec.points.map((p, k) => (
                 <li key={k} className={sec.style === "steps" ? cn(n.step, "font-semibold") : cn(n.bullet, "font-medium")}>
-                  {pick(p, view)}
+                  <BothLines plain={pick(p, "student")} sheet={pick(p, "clinician")} />
                 </li>
               ))}
             </ol>

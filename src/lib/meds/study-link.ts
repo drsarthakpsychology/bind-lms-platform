@@ -12,12 +12,15 @@ const BY_ID: Record<string, string> = {
   acamprosate: "substance",
   disulfiram: "substance",
   buprenorphine: "substance",
+  methadone: "substance",
   // Dementia medicines with the neurocognitive disorders.
   donepezil: "neurocognitive",
+  rivastigmine: "neurocognitive",
   memantine: "neurocognitive",
   // ADHD medicines with child and adolescent mental health.
   methylphenidate: "child",
   atomoxetine: "child",
+  clonidine: "child",
 };
 
 const BY_GROUP: Record<Med["group"], string> = {

@@ -2,8 +2,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { ClinicOnlineAssignOptions, ClinicOnlineAssignResult, ClinicOnlineQueue } from "@/lib/clinic/types";
-import { OnlineAssign, OnlineQueue, previewLine } from "./online";
+import type { ClinicOnlineAssignOptions, ClinicOnlineAssignResult } from "@/lib/clinic/types";
+import { OnlineAssign, previewLine } from "./online";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined, push, replace: push }) }));
@@ -77,16 +77,5 @@ describe("online attendance: Mark online", () => {
     render(<OnlineAssign data={data({ batches: [{ id: "b", kind: "assign", at: "2026-11-16T20:00:00.000Z", by: "Owner", students: 1, sessions: 1, reason: null, undone: false }] })} canWrite={false} actions={{ assign: vi.fn(), undo: vi.fn() }} />);
     // 8 pm UTC on 16 Nov is 1:30 am on 17 Nov in India.
     expect(screen.getByText(/by Owner, .*17/)).toBeTruthy();
-  });
-});
-
-describe("online attendance: the queue", () => {
-  it("Class over and Coming come from the server (no clock read on the screen)", () => {
-    const row = (id: string, over: boolean) => ({ id, userId: id, cohortId: "c", session: { id: `s${id}`, date: "2026-11-17", start: "10:00", end: "13:00", title: `Class ${id}`, kind: "class" as const }, reason: null, status: "pending" as const, decidedAt: null, decisionNote: null, createdAt: "2026-11-15T00:00:00Z", canWithdraw: true, name: `Student ${id}`, roll: null, over });
-    const q: ClinicOnlineQueue = { v: 1, ready: true, cohorts: [], cohortId: "c", status: "pending", counts: { pending: 2, approved: 0, declined: 0 }, requests: [row("1", true), row("2", false)] };
-    render(<OnlineQueue data={q} canWrite={false} actions={{ decide: vi.fn(), undo: vi.fn() }} />);
-    fireEvent.click(screen.getByRole("button", { name: /Class over/ }));
-    expect(screen.getByText("Student 1")).toBeTruthy();
-    expect(screen.queryByText("Student 2")).toBeNull();
   });
 });

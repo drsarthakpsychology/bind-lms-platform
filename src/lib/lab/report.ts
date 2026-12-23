@@ -52,6 +52,14 @@ export const RUBRIC: { id: string; group: RubricGroup; label: string }[] = [
   { id: "limit", group: "Conclusion", label: "The discussion gives a limitation" },
 ];
 
+/** The section each rubric line is about ("sections" is about the whole report). */
+export const RUBRIC_SECTION: Record<string, ReportSection | undefined> = { aim: "aim", method: "method", values: "results", stat: "results", conclusion: "discussion", limit: "discussion" };
+
+/** The unit of a results number, from its label. Empty when it has none (t, df, d prime) or the label already says it. */
+export function unitOf(label: string): string {
+  return /^Mean for /.test(label) ? " ms" : /^Span /.test(label) ? " digits" : "";
+}
+
 /** Said on the screen, next to the result. */
 export const REPORT_LIMITS = "This check looks for the parts of a report and for your own numbers. It cannot judge how well you explain or argue. Show the report to your teacher for that.";
 

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { drugDetail } from "@/lib/psychopharm/store";
+import { isAdminLike } from "@/lib/auth/guards";
 import { requireStudentApi } from "@/lib/auth/api-guard";
 
 /**
@@ -11,6 +12,7 @@ export async function GET(req: Request) {
   // this student (the same gate as the Medicines page).
   const access = await requireStudentApi({ path: "/practice/medicines" });
   if (!access.ok) return access.response;
+  if (!isAdminLike(access.profile)) return NextResponse.json([]); // the older library is for admins only
   const { searchParams } = new URL(req.url);
   const drug = searchParams.get("drug") ?? "";
   const detail = drugDetail(drug);

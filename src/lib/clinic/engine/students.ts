@@ -27,6 +27,7 @@ import { boardRowOf, durationOf, rulesView } from "./board";
 import { cohortCompleted, completedText, markOpdDirty, notReadyFail, opdSettingsRaw, OPD_NOT_READY, readyOpd, softOpd, type DirtyReason } from "./guard";
 import { MAX_SELF_DAYS, rangeView, readRanges, shown } from "./away-ranges";
 import { recordEvent } from "./history";
+import { ASK_OPD_LEAVE, publishedWindow } from "./published-window";
 import { opdWindow, windowSet } from "./opd-window";
 import { answerLocked, lockedAt, lockInstant, studentOpenDates } from "./student-form";
 import { studentNotice, type EventRow } from "./notify";
@@ -338,12 +339,15 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
 
   // Cases: records, plus logs that have none yet.
   const withRec = new Set(records.map((r) => r.assignment_id).filter(Boolean));
-  const live = records.filter((r) => r.completion !== "void");
+  // An OPD day's cases count once the admin accepted its case PDF (that writes the log).
+  const accepted = new Set(logs.map((l) => l.assignment_id));
+  const live = records.filter((r) => r.completion !== "void" && (r.source !== "opd" || !r.assignment_id || accepted.has(r.assignment_id)));
   let done = live.length;
   for (const l of logs) if (!l.absent && !withRec.has(l.assignment_id)) done += Math.max(0, Math.floor(Number(l.cases) || 0));
   const offline = live.filter((r) => r.source !== "opd").length;
   const required = typeof quota?.base === "number" ? Math.max(0, quota.base + extras.reduce((a, e) => a + (Number(e.count) || 0), 0)) : 0;
   const remaining = Math.max(0, required - done);
+  const extraN = required ? extras.reduce((a, e) => a + (Number(e.count) || 0), 0) : 0;
 
   // Papers (a case with no paper uploaded yet is due by its date; changes asked).
   const papers = softOpd(await allRows(() => own("clinic_case_papers").order("id")), [] as { case_id: string; kind: string; status: string }[]) ?? [];
@@ -439,7 +443,7 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
     endDate,
     shift,
     upcoming,
-    cases: { done, offline, required, remaining },
+    cases: { done, offline, required, remaining, ...(extraN ? { extra: extraN } : {}) },
     papers: { due, overdue, changes },
     updates,
     availability: {
@@ -485,6 +489,15 @@ export async function saveAvailability(db: Db, userId: string, body: ClinicOpdAv
       (body.durationWeeks !== undefined && (body.durationWeeks ?? null) !== (profile.duration_weeks ?? null)));
   if (profile.status === "withdrawn") throw new ApiFail("conflict", "Your OPD is closed. Ask the admin.");
 
+  // After the schedule is out, a new day away is an OPD leave (it uses a leave and the admin decides). Days already given stay.
+  if (body.away?.length) {
+    const win = await publishedWindow(db, cohortId, userId, today);
+    if (win && body.away.some((d) => d >= win.from && d <= win.to)) {
+      const given = new Set((softOpd(await db.from("clinic_opd_away").select("date").eq("cohort_id", cohortId).eq("user_id", userId), [] as { date: string }[]) ?? []).map((r) => r.date));
+      if (body.away.some((d) => d >= win.from && d <= win.to && !given.has(d))) throw new ApiFail("conflict", ASK_OPD_LEAVE, { reason: "ask_opd_leave" });
+    }
+  }
+
   const patch: Record<string, unknown> = {};
   if (changesDetails) {
     const key = body.durationKey ?? profile.duration_key;
@@ -526,6 +539,7 @@ export function todayOpdPlan(plan: ClinicMyOpdPlan | null): NonNullable<ClinicTo
     next: n ? { date: n.date, batch: n.batch, start: n.start, end: n.end } : null,
     casesDone: plan.cases.done,
     casesRequired: plan.cases.required,
+    ...(plan.cases.extra ? { casesExtra: plan.cases.extra } : {}),
     papersDue: plan.papers.due + plan.papers.overdue + plan.papers.changes,
   };
 }

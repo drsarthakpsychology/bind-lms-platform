@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { quietButton, textButton } from "@/components/ds/parts";
 import type { ClinicMyOpdCases, ClinicOpdCase, ClinicOpdFileLink, ClinicOpdPaperDone, ClinicOpdPaperKind, ClinicOpdPaperUpload } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
-import { dayShort } from "./format";
+import { DetailsTick } from "./details-tick";
+import { PATIENT_DETAILS, dayShort } from "./format";
 import { uploadPaper, xhrPutWithHeaders, type PutFn } from "./paper-upload";
 
 /**
@@ -19,7 +20,8 @@ import { uploadPaper, xhrPutWithHeaders, type PutFn } from "./paper-upload";
 type R<T> = { ok: true; data: T } | { ok: false; error: string; code?: string };
 export type PaperActions = {
   start: (caseId: string, body: { kind: ClinicOpdPaperKind; clientId: string; bytes: number; name?: string }) => Promise<R<ClinicOpdPaperUpload>>;
-  finish: (paperId: string) => Promise<R<ClinicOpdPaperDone>>;
+  /** `detailsRemoved`: the student's tick; the server refuses without it. */
+  finish: (paperId: string, detailsRemoved: boolean) => Promise<R<ClinicOpdPaperDone>>;
   link: (paperId: string) => Promise<R<ClinicOpdFileLink>>;
   takeBack: (paperId: string) => Promise<R<ClinicOpdCase>>;
 };
@@ -69,21 +71,23 @@ export function newId(): string {
 }
 
 export function CasePapers({ data, actions, put = xhrPutWithHeaders }: { data: ClinicMyOpdCases; actions: PaperActions; put?: PutFn }) {
+  const [clean, setClean] = React.useState(false);
   const cases = data.cases.filter((c) => c.completion !== "void");
   if (!cases.length) return null;
   const owe = cases.reduce((n, c) => n + c.papers.filter(canUpload).length, 0);
   return (
     <section aria-labelledby="my-papers" className="flex min-w-0 flex-col gap-2">
       <h2 id="my-papers" className="type-h3">
-        Case papers
+        Cases done offline
       </h2>
       <p className="type-small text-muted-foreground">{owe ? `Upload one scanned PDF for each paper. Up to ${Math.round(data.maxBytes / (1024 * 1024))} MB.` : "All your papers are uploaded."}</p>
+      {owe ? <DetailsTick on={clean} onChange={setClean} /> : null}
       <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
         {[...cases].reverse().map((c) => (
           <li key={c.id} className="flex min-w-0 flex-col gap-1 py-3">
             <p className="type-small font-semibold [overflow-wrap:anywhere]">{caseTitle(c)}</p>
             {c.papers.map((p) => (
-              <PaperSlot key={p.kind} c={c} p={p} many={c.papers.length > 1} maxBytes={data.maxBytes} actions={actions} put={put} />
+              <PaperSlot key={p.kind} c={c} p={p} many={c.papers.length > 1} maxBytes={data.maxBytes} actions={actions} put={put} clean={clean} onSent={() => setClean(false)} />
             ))}
           </li>
         ))}
@@ -94,7 +98,7 @@ export function CasePapers({ data, actions, put = xhrPutWithHeaders }: { data: C
 
 type Phase = { at: "idle" } | { at: "sending"; pct: number } | { at: "failed"; error: string; retry: boolean } | { at: "done" };
 
-function PaperSlot({ c, p, many, maxBytes, actions, put }: { c: ClinicOpdCase; p: Slot; many: boolean; maxBytes: number; actions: PaperActions; put: PutFn }) {
+function PaperSlot({ c, p, many, maxBytes, actions, put, clean, onSent }: { c: ClinicOpdCase; p: Slot; many: boolean; maxBytes: number; actions: PaperActions; put: PutFn; /** The tick that the patient's details are removed. */ clean: boolean; onSent: () => void }) {
   const router = useRouter();
   const input = React.useRef<HTMLInputElement>(null);
   const job = React.useRef<{ file: File; clientId: string } | null>(null);
@@ -108,10 +112,11 @@ function PaperSlot({ c, p, many, maxBytes, actions, put }: { c: ClinicOpdCase; p
     if (!j) return;
     ctl.current = new AbortController();
     setPhase({ at: "sending", pct: 0 });
-    const r = await uploadPaper({ file: j.file, caseId: c.id, kind: p.kind, clientId: j.clientId, maxBytes, start: actions.start, finish: actions.finish, put, onProgress: (pct) => setPhase({ at: "sending", pct }), signal: ctl.current.signal });
+    const r = await uploadPaper({ file: j.file, caseId: c.id, kind: p.kind, clientId: j.clientId, maxBytes, start: actions.start, finish: (paperId) => actions.finish(paperId, true), put, onProgress: (pct) => setPhase({ at: "sending", pct }), signal: ctl.current.signal });
     if (r.ok) {
       job.current = null;
       setPhase({ at: "done" });
+      onSent();
       router.refresh();
       return;
     }
@@ -165,7 +170,7 @@ function PaperSlot({ c, p, many, maxBytes, actions, put }: { c: ClinicOpdCase; p
               Try again
             </button>
           ) : canUpload(p) && phase.at !== "done" ? (
-            <button type="button" className={quietButton} onClick={() => input.current?.click()}>
+            <button type="button" className={quietButton} onClick={() => (clean ? input.current?.click() : setPhase({ at: "failed", error: PATIENT_DETAILS.missing, retry: false }))}>
               {p.state === "changes_requested" || p.state === "rejected" ? "Upload again" : "Upload case paper (PDF)"}
             </button>
           ) : null}
@@ -186,7 +191,7 @@ function PaperSlot({ c, p, many, maxBytes, actions, put }: { c: ClinicOpdCase; p
           <span className="block h-full origin-left bg-[var(--link)] transition-transform duration-200 motion-reduce:transition-none" style={{ transform: `scaleX(${phase.pct / 100})` }} />
         </span>
       ) : null}
-      {phase.at === "failed" ? (
+      {phase.at === "failed" && !(clean && phase.error === PATIENT_DETAILS.missing) ? (
         <p role="alert" className="type-small text-status-alert-fg">
           {phase.error}
         </p>

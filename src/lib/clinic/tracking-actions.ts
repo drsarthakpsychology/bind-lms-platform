@@ -43,7 +43,10 @@ export async function clinicSetTracking(sessionId: string, input: unknown) {
   return run(true, (me) => T.setTracking(clinicDb(), id(sessionId), parse(trackingSchema, input), me, Date.now()));
 }
 export async function clinicBulkMark(sessionId: string, input: unknown) {
-  return run(true, (me) => T.bulkMark(clinicDb(), id(sessionId), parse(bulkMarkSchema, input), me, Date.now()));
+  return run(true, (me) => {
+    const b = parse(bulkMarkSchema, input);
+    return b.action === "undo" ? T.undoOpdMarks(clinicDb(), id(sessionId), b.undoId, me, Date.now()) : T.bulkMark(clinicDb(), id(sessionId), b, me, Date.now());
+  });
 }
 export async function clinicMarkAllOnTime(sessionId: string, input: unknown) {
   return run(true, (me) => T.markAllOnTime(clinicDb(), id(sessionId), parse(onTimeAllSchema, input), me, Date.now()));

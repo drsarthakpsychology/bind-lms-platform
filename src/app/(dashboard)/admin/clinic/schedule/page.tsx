@@ -1,15 +1,11 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import type { ClinicRoundAdmin } from "@/lib/app-api/contract";
-import type { Res } from "@/components/clinic/result";
-import type { ClinicDayRequestQueue } from "@/lib/app-api/contract";
 import { loadOverview } from "../../../_clinic/bridge";
-import { loadTeams } from "../../../_clinic/team-bridge";
 import {
-  decideRoundChange,
   editLiveRound,
   editRoundPreview,
-  loadChangeRequests,
   loadRoundAdmin,
   loadRoundPreview,
   loadVisitChoices,
@@ -27,25 +23,24 @@ import type { OpdPlace } from "../_ui/opd-steps-logic";
 import { ClinicLoadError } from "../_ui/load-error";
 import { CohortSwitch } from "../_ui/overview";
 import { clinicAdmin } from "../_ui/page-bits";
-import { FromListStart, PrefsTab, RoundNotReady, type OpdDatesFromStep1 } from "../_ui/round";
+import { FromListStart, PrefsTab, RoundNotReady } from "../_ui/round";
 import { RoundLeads } from "../_ui/round-leads";
 import { ROUND_TABS, defaultTab, opdDatesOf, periodWords, type RoundTab } from "../_ui/round-logic";
 import { RoundMake } from "../_ui/round-make";
 import { RoundPreview, type PreviewActions } from "../_ui/round-preview";
-import { DayRequestQueue } from "../_ui/team-schedule";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "OPD schedule" };
 
 /** Where each view sits in the OPD steps. */
-const PLACE: Record<RoundTab, OpdPlace> = { prefs: "answers", leads: "leads", make: "make", preview: "preview", published: "published", requests: "changes" };
+const PLACE: Record<RoundTab, OpdPlace> = { prefs: "answers", leads: "leads", make: "make", preview: "preview", published: "published" };
 
 const previewActions: PreviewActions = { edit: editRoundPreview, make: makeRound, publish: publishRound, live: editLiveRound, visitChoices: loadVisitChoices };
 
 /**
  * OPD schedule (admin): students say morning or evening, the days that suit
  * them and the dates they cannot come; the admin picks leads, makes a
- * schedule, checks the preview, publishes, and decides change requests.
+ * schedule, checks the preview and publishes.
  * Nothing goes live before Publish. View-only admins see every step, no buttons.
  */
 export default async function OpdSchedulePage({ searchParams }: { searchParams: Promise<{ cohort?: string; view?: string; status?: string; undo?: string }> }) {
@@ -56,7 +51,9 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
     return <AdminPage title="OPD schedule">{ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="the OPD schedule" />}</AdminPage>;
   }
   const cohortId = ov.data.cohortId;
-  const [res, waiting, rules] = await Promise.all([loadRoundAdmin(cohortId), loadChangeRequests(cohortId, "pending"), opdRules(cohortId).catch(() => null)]);
+  // Change requests are answered on the one Requests page.
+  if (sp.view === "requests") redirect(`/admin/clinic/requests?cohort=${cohortId}#opd`);
+  const [res, rules] = await Promise.all([loadRoundAdmin(cohortId), opdRules(cohortId).catch(() => null)]);
   // The OPD dates live in step 1 only; opening a round uses them (an older server without them keeps the round's own pickers).
   const opdDates = opdDatesOf(rules, res.ok ? res.data.round : null, cohortId);
   const plannerOn = rules?.ok ? rules.data.mode !== "off" : false;
@@ -86,7 +83,6 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
       {view === "preview" ? <PreviewBody a={a} canWrite={write} publishedHref={href("published")} /> : null}
       {view === "published" && write && sp.undo && r?.status === "published" ? <UndoPublish roundId={r.id} until={sp.undo} patch={patchRound} previewHref={href("preview")} /> : null}
       {view === "published" ? <PublishedBody a={a} canWrite={write} /> : null}
-      {view === "requests" ? <RequestsBody cohortId={cohortId} status={sp.status === "all" ? "all" : "pending"} waiting={waiting} canWrite={write} href={href} /> : null}
     </AdminPage>
   );
 }
@@ -128,20 +124,4 @@ async function PublishedBody({ a, canWrite }: { a: ClinicRoundAdmin; canWrite: b
   if (!id) return <Empty>Nothing is published yet.</Empty>;
   const p = await loadRoundPreview(id);
   return p.ok ? <RoundPreview admin={a} preview={p.data} actions={previewActions} canWrite={canWrite} publishedHref="" /> : <ClinicLoadError res={p} what="the published schedule" />;
-}
-
-async function RequestsBody({ cohortId, status, waiting, canWrite, href }: { cohortId: string; status: "pending" | "all"; waiting: Res<ClinicDayRequestQueue>; canWrite: boolean; href: (v: string, extra?: string) => string }) {
-  // Live teams (for a time of day change) come from the teams list, not the whole schedule.
-  const [res, live] = await Promise.all([status === "pending" ? Promise.resolve(waiting) : loadChangeRequests(cohortId, status), loadTeams(cohortId)]);
-  const teams = live.ok && live.data.ready ? live.data.teams.map((t) => ({ id: t.id, name: t.name, batch: t.batch, size: t.members.length })) : [];
-  return (
-    <>
-      <p className="type-small">
-        <Link className={link} href={href("requests", status === "all" ? "" : "&status=all")}>
-          {status === "all" ? "Show waiting only" : "Show all"}
-        </Link>
-      </p>
-      {res.ok ? <DayRequestQueue data={res.data} decide={decideRoundChange} canWrite={canWrite} label="Change requests" notReady="Change requests are not switched on yet. They start once the OPD preferences database update is run." teams={teams} /> : <ClinicLoadError res={res} what="the change requests" />}
-    </>
-  );
 }

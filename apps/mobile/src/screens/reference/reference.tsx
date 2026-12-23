@@ -235,8 +235,13 @@ export function EntryBody({ e, labelOf, onOpen, extra }: { e: RefEntry; labelOf:
               extra?.impairment ? { label: "Impairment", value: extra.impairment } : null,
             ] satisfies (Fact | null)[]}
           />
+          {e.deep?.case ? (
+            <Block title="A case" testID="ref-case">
+              <T v="reading">{e.deep.case}</T>
+            </Block>
+          ) : null}
           {e.features.length ? (
-            <Block title="Core features">
+            <Block title="What you see">
               <Bullets items={e.features} render={rich} />
             </Block>
           ) : null}
@@ -246,7 +251,7 @@ export function EntryBody({ e, labelOf, onOpen, extra }: { e: RefEntry; labelOf:
             </Block>
           ) : null}
           {e.criteria.length ? (
-            <Block title="Key criteria">
+            <Block title="Needed for the diagnosis">
               <Bullets items={e.criteria} render={rich} />
             </Block>
           ) : null}
@@ -255,37 +260,31 @@ export function EntryBody({ e, labelOf, onOpen, extra }: { e: RefEntry; labelOf:
               <PairTable testID="ref-lookalikes" rows={e.lookAlikes.map((l) => ({ label: l.name, value: l.tell, testID: l.slug ? `ref-like-${l.slug}` : undefined, onPress: l.slug ? () => onOpen(`/reference/${encodeURIComponent(l.slug!)}`) : undefined }))} />
             </Block>
           ) : null}
+          {e.deep?.assessment.length ? (
+            <Block title="Assessing it" testID="ref-assessing">
+              <Bullets items={e.deep.assessment} render={rich} />
+            </Block>
+          ) : null}
           {e.firstLine.length ? (
             <Block title="First-line treatment" note={TREATMENT_NOTE}>
               <Bullets items={e.firstLine} render={rich} />
             </Block>
           ) : null}
+          {e.deep?.psychologist.length ? (
+            <Block title="The psychologist's part" testID="ref-psychologist">
+              <Bullets items={e.deep.psychologist} render={rich} />
+            </Block>
+          ) : null}
           {e.deep ? (
-            <>
-              <Block title="Course and outlook" testID="ref-course">
-                <Bullets items={[e.deep.course, e.deep.prognosis].filter(Boolean)} render={rich} />
-              </Block>
-              {e.deep.epidemiology ? (
-                <Block title="How common">
-                  <T v="reading">{e.deep.epidemiology}</T>
-                </Block>
-              ) : null}
-              {e.deep.assessment.length ? (
-                <Block title="Assessing it" testID="ref-assessing">
-                  <Bullets items={e.deep.assessment} render={rich} />
-                </Block>
-              ) : null}
-              {e.deep.psychologist.length ? (
-                <Block title="The psychologist's part" testID="ref-psychologist">
-                  <Bullets items={e.deep.psychologist} render={rich} />
-                </Block>
-              ) : null}
-              {e.deep.case ? (
-                <Block title="A case" testID="ref-case">
-                  <T v="reading">{e.deep.case}</T>
-                </Block>
-              ) : null}
-            </>
+            <Block title="More" testID="ref-course">
+              <PairTable
+                rows={[
+                  { label: "How common", value: e.deep.epidemiology },
+                  { label: "Course", value: e.deep.course },
+                  { label: "Outlook", value: e.deep.prognosis },
+                ].filter((r) => r.value)}
+              />
+            </Block>
           ) : null}
           <View style={{ gap: space[2] }}>
             <Label>Go deeper</Label>
@@ -338,14 +337,9 @@ export function EntryBody({ e, labelOf, onOpen, extra }: { e: RefEntry; labelOf:
         </>
       ) : (
         <>
-          {e.clinical ? (
-            <Block title="Clinically">
-              <Rich text={e.clinical} v="reading" />
-            </Block>
-          ) : null}
-          {e.why ? (
-            <Block title="Why clinicians use this word">
-              <Rich text={e.why} v="reading" />
+          {e.sayings.length ? (
+            <Block title="Patients may say">
+              <Sayings items={e.sayings} />
             </Block>
           ) : null}
           {e.mixup ? (
@@ -358,9 +352,14 @@ export function EntryBody({ e, labelOf, onOpen, extra }: { e: RefEntry; labelOf:
               <Rich text={e.hook} v="reading" />
             </Block>
           ) : null}
-          {e.sayings.length ? (
-            <Block title="Patients may say">
-              <Sayings items={e.sayings} />
+          {e.clinical ? (
+            <Block title="Clinically">
+              <Rich text={e.clinical} v="reading" />
+            </Block>
+          ) : null}
+          {e.why ? (
+            <Block title="Why clinicians use this word">
+              <Rich text={e.why} v="reading" />
             </Block>
           ) : null}
           {e.related.length ? (
@@ -416,7 +415,7 @@ export function ReferenceEntryScreen() {
  * A glossary word tapped while reading: the short meaning in a sheet, so the
  * place in the text is kept. "Open in the Quick reference" for the rest.
  */
-export function TermSheet({ word, onClose }: { word: string | null; onClose: () => void }) {
+export function TermSheet({ word, means, onClose }: { word: string | null; /** The short meaning written in the notes: shown at once, also with no internet. */ means?: string; onClose: () => void }) {
   const index = useTerms(word !== null);
   const hit = word && index.data ? findRef(index.data.items, word) : null;
   const entry = useTerm(hit?.slug ?? "");
@@ -425,8 +424,13 @@ export function TermSheet({ word, onClose }: { word: string | null; onClose: () 
     pushOnce(path);
   };
   return (
-    <Sheet open={word !== null} onClose={onClose} title={hit?.label ?? word ?? ""} testID="term-sheet">
-      {(index.isError && index.data === undefined) || (entry.isError && entry.data === undefined) ? (
+    <Sheet open={word !== null} onClose={onClose} title={(means ? word : hit?.label) ?? word ?? ""} testID="term-sheet">
+      {means ? (
+        <View style={{ gap: space[4] }}>
+          <Rich text={means} v="reading" />
+          {hit ? <Button kind="quiet" label="Open in the Quick reference" onPress={() => open(`/reference/${encodeURIComponent(hit.slug)}`)} testID="term-open" /> : null}
+        </View>
+      ) : (index.isError && index.data === undefined) || (entry.isError && entry.data === undefined) ? (
         <QuietError what="this word" error={index.isError ? index.error : entry.error} onRetry={() => void (index.isError ? index.refetch() : entry.refetch())} />
       ) : !index.data || (hit && !entry.data) ? (
         <View style={{ gap: space[3] }}>

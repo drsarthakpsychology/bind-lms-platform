@@ -1,9 +1,8 @@
 /**
- * Leave beyond the allowance (owner, 20 Dec): from the same Leave screen a student asks for
- * sessions or for days off OPD, with a reason, even with no leaves left; days off starting soon
- * go to the admin. An older server (no daysOff) shows sessions only.
+ * One "I can't come" for classes and OPD days (owner, 23 Dec 2026). Days off OPD a student asked for
+ * before still show in My requests. An older server (no daysOff) shows leave requests only.
  */
-import { fireEvent, screen, waitFor, within } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import * as React from "react";
 
 import { mock } from "@/api/mock/server";
@@ -11,9 +10,7 @@ import { api, session } from "@/auth";
 import { cohortStore } from "@/clinic/api";
 import { addDays, todayIST } from "@/clinic/logic";
 import * as S from "@/clinic/safe";
-import { LeaveScreen, requestsAndDaysOff } from "@/clinic/screens/leave";
-import { AdminLeavesScreen, bulkWords, queueRows } from "@/clinic/admin/leaves";
-import { clinicMock } from "@/clinic/mock";
+import { LeaveScreen, leaveSplit, requestsAndDaysOff } from "@/clinic/screens/leave";
 import { ToastHost } from "@/ds/toast";
 import { render } from "./utils";
 
@@ -55,96 +52,22 @@ describe("Leave screen: days off OPD", () => {
   });
   afterEach(() => jest.restoreAllMocks());
 
-  it("a stretch starting tomorrow needs a reason, says the admin decides, and is sent with ask", async () => {
-    await render(withToast(<LeaveScreen />));
-    await fireEvent.press(await screen.findByTestId("leave-days-off", {}, { timeout: 8000 }));
+  it("one place for every day: no separate days off button; a stretch asked for before still shows, with Take back", async () => {
     const t = todayIST();
-    await fireEvent.press(await screen.findByTestId(`days-sheet-grid-${addDays(t, 1)}`));
-    await fireEvent.press(screen.getByTestId(`days-sheet-grid-${addDays(t, 2)}`));
-    expect(screen.getByTestId("days-sheet-soon")).toBeTruthy();
-    const post = jest.spyOn(api, "post");
-    await fireEvent.press(screen.getByTestId("days-sheet-save"));
-    await wf(() => expect(screen.getByText("Write the reason, so the admin can decide.")).toBeTruthy());
-    expect(post).not.toHaveBeenCalledWith("/clinic/opd/away-ranges", expect.anything());
-    await fireEvent.changeText(screen.getByTestId("days-sheet-reason"), "Fever since last night");
-    await fireEvent.press(screen.getByTestId("days-sheet-save"));
-    await wf(() => expect(post).toHaveBeenCalledWith("/clinic/opd/away-ranges", { from: addDays(t, 1), to: addDays(t, 2), reason: "Fever since last night", ask: true }));
-    await wf(() => expect(screen.getByText("Sent. The admin reads your reason and decides.")).toBeTruthy());
-    // It shows in My requests, waiting, with Take back.
-    await wf(() => expect(screen.getAllByText("Days off OPD").length).toBeGreaterThan(1));
+    await api.post("/clinic/opd/away-ranges", { from: addDays(t, 1), to: addDays(t, 2), reason: "Fever since last night", ask: true });
+    await render(withToast(<LeaveScreen />));
+    const back = await screen.findByTestId(/^days-.+-take-back$/, {}, { timeout: 8000 });
+    expect(screen.queryByTestId("leave-days-off")).toBeNull();
     expect(screen.getByText("Fever since last night")).toBeTruthy();
-    const back = await screen.findByTestId(/^days-.+-take-back$/);
     const del = jest.spyOn(api, "del");
     await fireEvent.press(back);
     await wf(() => expect(del).toHaveBeenCalledWith(expect.stringMatching(/^\/clinic\/opd\/away-ranges\//)));
   });
 
-  it("an older server (no daysOff) shows no days off button", async () => {
-    const real = api.get.bind(api);
-    jest.spyOn(api, "get").mockImplementation((async (path: string, ...rest: unknown[]) => {
-      const out = (await (real as (...a: unknown[]) => Promise<unknown>)(path, ...rest)) as Record<string, unknown>;
-      if (path === "/clinic/leave") {
-        const { daysOff: _d, ...rest2 } = out;
-        return rest2;
-      }
-      return out;
-    }) as typeof api.get);
-    await render(<LeaveScreen />);
-    await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
-    expect(screen.queryByTestId("leave-days-off")).toBeNull();
-  });
-});
-
-describe("admin leave queue: beyond allowance, full reason, bulk with Undo, days off in the same list", () => {
-  beforeAll(async () => {
-    await session.boot();
-    if (session.store.get().phase !== "visitor" && session.store.get().phase !== "loading") await session.signOut();
-    await session.signIn("admin@example.com", "pw");
-    await session.choosePin("2580");
-  });
-  beforeEach(() => {
-    mock.reset();
-    cohortStore.set({ id: null });
-  });
-  afterEach(() => jest.restoreAllMocks());
-
-  it("words for a bulk, and rows sorted waiting first oldest first", () => {
-    expect(bulkWords("approve", { done: [1, 2], failed: [] })).toBe("Approved: 2 requests.");
-    expect(bulkWords("undo", { done: [1], failed: [{ message: "This request is already waiting." }] })).toBe("Back to waiting: 1 request. 1 not changed. This request is already waiting.");
-    const rows = queueRows({ leaves: [{ id: "b", status: "pending", createdAt: "2026-12-20T02:00:00Z" } as never], daysOff: [{ id: "a", status: "pending", createdAt: "2026-12-20T01:00:00Z" } as never] });
-    expect(rows.map((x) => x.id)).toEqual(["a", "b"]);
-  });
-
-  it("ticks waiting requests and approves them together; Undo sends them back to waiting", async () => {
-    await render(withToast(<AdminLeavesScreen />));
-    await wf(() => expect(screen.getByTestId("aleave-lv4")).toBeTruthy());
-    expect(within(screen.getByTestId("aleave-lv4")).getByText("Beyond allowance")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("aleave-lv1-pick-check"));
-    await fireEvent.press(screen.getByTestId("aleave-lv4-pick-check"));
-    const post = jest.spyOn(api, "post");
-    await fireEvent.press(await screen.findByTestId("aleave-bar-approve"));
-    await wf(() => expect(post).toHaveBeenCalledWith("/clinic/admin/leave/bulk", { ids: ["lv1", "lv4"], decision: "approve" }));
-    await wf(() => expect(clinicMock.state().leaves.find((l) => l.id === "lv4")?.status).toBe("approved"));
-    await wf(() => expect(screen.getByText("Approved: 2 requests.")).toBeTruthy());
-    await fireEvent.press(screen.getByText("Undo"));
-    await wf(() => expect(post).toHaveBeenCalledWith("/clinic/admin/leave/bulk", { ids: ["lv1", "lv4"], decision: "undo" }));
-    await wf(() => expect(clinicMock.state().leaves.find((l) => l.id === "lv4")?.status).toBe("pending"));
-  });
-
-  it("days off OPD show in the queue with the whole reason (Read all) and Approve sends the stretch's status", async () => {
-    const long = "My grandmother is in hospital in Jaipur and I have to stay with her. ".repeat(5).trim();
-    const real = api.get.bind(api);
-    jest.spyOn(api, "get").mockImplementation((async (path: string, ...rest: unknown[]) => {
-      const out = (await (real as (...a: unknown[]) => Promise<unknown>)(path, ...rest)) as Record<string, unknown>;
-      if (path === "/clinic/admin/leave") return { ...out, daysOff: [{ id: "g1", userId: "u12", cohortId: "c2", name: "Kabir Mehta", roll: "R12", from: "2027-01-04", to: "2027-01-08", days: 5, status: "pending", reason: long, byAdmin: false, createdAt: "2026-12-20T01:00:00Z" }] };
-      return out;
-    }) as typeof api.get);
-    const patch = jest.spyOn(api, "patch").mockResolvedValue({ range: { id: "g1", userId: "u12", from: "2027-01-04", to: "2027-01-08", days: 5, status: "approved", reason: long, byAdmin: false, createdAt: "2026-12-20T01:00:00Z" } } as never);
-    await render(withToast(<AdminLeavesScreen />));
-    await wf(() => expect(screen.getByTestId("adays-g1")).toBeTruthy());
-    await fireEvent.press(screen.getByTestId("adays-g1-reason-more"));
-    await wf(() => expect(screen.getByText("Show less")).toBeTruthy());
-    await fireEvent.press(screen.getByTestId("adays-g1-approve"));
-    await wf(() => expect(patch).toHaveBeenCalledWith("/clinic/admin/opd/away-ranges/g1", { cohortId: "c2", status: "approved" }));
+  it("says what is asked: a class is leave, an OPD day is OPD leave", () => {
+    expect(leaveSplit([])).toBeNull();
+    expect(leaveSplit([{ kind: "class" }])).toBe("Leave for 1 class.");
+    expect(leaveSplit([{ kind: "opd_morning" }])).toBe("OPD leave for 1 day.");
+    expect(leaveSplit([{ kind: "class" }, { kind: "class" }, { kind: "opd_evening" }])).toBe("Leave for 2 classes. OPD leave for 1 day.");
   });
 });

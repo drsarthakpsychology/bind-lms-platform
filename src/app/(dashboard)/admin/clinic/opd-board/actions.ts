@@ -36,6 +36,7 @@ import { addOfflineCases, caseCorrectSchema, correctCase, offlineCasesSchema, re
 import { listPapers, relinkPaper, relinkSchema, reviewPaper, reviewSchema, reviewerFile } from "@/lib/clinic/papers/review";
 import { paperStore } from "@/lib/clinic/papers/storage";
 import { idOrNull, isUuid } from "@/lib/clinic/schemas";
+import { adminVisitCases, decideVisit, visitDecideSchema } from "@/lib/clinic/visit-cases";
 import { isDate, localDate, mondayOf } from "@/lib/clinic/time";
 import { rateLimitWrite } from "@/lib/rate-limit";
 
@@ -193,6 +194,15 @@ export async function opdPapers(q: PapersQuery): Promise<OpdPageResult<ClinicOpd
 
 export async function opdReviewPaper(paperId: unknown, body: unknown) {
   return run((p) => reviewPaper(clinicDb(), who(p), uuid(paperId, "That paper was not found. Reload the page."), parse(reviewSchema, body), Date.now()), "opd-papers");
+}
+
+/** Case PDFs, one per OPD day. */
+export async function opdVisitCases(cohortId?: string | null) {
+  return run((p) => adminVisitCases(clinicDb(), who(p), typeof cohortId === "string" ? idOrNull(cohortId) : null, Date.now()));
+}
+/** Accept (cases counted, student present), send back with a reason, or take back. */
+export async function opdDecideVisit(paperId: unknown, body: unknown) {
+  return run((p) => decideVisit(clinicDb(), who(p), uuid(paperId, "That PDF was not found. Reload the page."), parse(visitDecideSchema, body), Date.now()), "opd-papers");
 }
 
 /** A 5 minute private link to open (or download) one paper. Opening a new paper marks it "under review". */

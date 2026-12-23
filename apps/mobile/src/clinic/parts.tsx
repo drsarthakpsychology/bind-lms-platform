@@ -16,7 +16,7 @@ export const KIND_ICON: Record<SessionKind, typeof Users> = { opd_morning: Hospi
 export const STATE_TONE: Record<AttendState, Tone> = { upcoming: "quiet", open: "info", in: "ok", done: "ok", left_early: "ok", no_out: "warn", missed: "alert", leave: "quiet", cancelled: "quiet" };
 export const ROSTER_TONE: Record<RosterState, Tone> = { in: "ok", out: "quiet", missing: "alert", leave: "quiet", no_out: "warn", left_early: "quiet" };
 export const LEAVE_TONE: Record<LeaveStatus, Tone> = { pending: "info", approved: "ok", rejected: "alert", cancelled: "quiet" };
-export const VISIT_TONE: Record<OpdVisitStatus, Tone> = { upcoming: "quiet", today: "info", to_log: "warn", logged: "ok", absent: "alert", leave: "quiet" };
+export const VISIT_TONE: Record<OpdVisitStatus, Tone> = { upcoming: "quiet", today: "info", to_log: "warn", sent: "info", logged: "ok", absent: "alert", leave: "quiet" };
 
 /** The tone of a state; online present reads as present, an online mark still to count stays quiet. */
 export function stateTone(s: AttendState, o?: OnlineMark): Tone {

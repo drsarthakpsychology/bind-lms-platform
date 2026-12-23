@@ -24,7 +24,7 @@ import { ChangeTopic, type TopicGroup } from "@/components/play/change-topic";
 import { SrStatus } from "@/components/play/feedback";
 import { RoundEnd } from "@/components/play/round-end";
 import { useReaction } from "@/components/reactions/use-reaction";
-import { useExplainView } from "./view-toggle";
+import { BothLines } from "./both-lines";
 import { Kbd, useHotkeys } from "@/lib/games-sims/ui/kit";
 import { clueOpens } from "@/lib/hints/rules";
 
@@ -58,7 +58,6 @@ const gameOf = (d: Extract<DealResult, { ok: true }>): Deal => ({ token: d.token
 export function Detective({ serverState, save, progress: serverProgress, first, family: firstFamily = "all" }: { serverState: LearnState | null; save: (s: LearnState) => Promise<unknown>; progress?: ProgressSnapshot; /** The run dealt with the page. */ first?: DealResult; family?: Family }) {
   initLearnStore(serverState, save);
   const state = useLearnState(serverState ?? EMPTY);
-  const view = useExplainView();
   const [game, setGame] = React.useState<Deal | null>(first?.ok ? gameOf(first) : null);
   const [r, setR] = React.useState(0);
   /** The clues opened in this round (their text comes from the server one at a time). */
@@ -379,7 +378,7 @@ export function Detective({ serverState, save, progress: serverProgress, first, 
             <p className={cn("w-fit type-h3", solved.correct && "ds-pop")}>{solved.correct ? `Right, +${solved.gained}` : "Not this time"}</p>
             <p>
               <span className="font-semibold">It is {label(solved.answer)}. </span>
-              {answer ? (view === "clinician" ? answer.clinician : answer.student) : solved.clinic?.lesson}
+              {answer ? <BothLines plain={answer.student} sheet={answer.clinician} /> : solved.clinic?.lesson}
             </p>
             {!solved.correct && lastWrong && whyNot ? (
               <p>

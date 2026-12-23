@@ -68,7 +68,8 @@ function Where({ s }: { s: ClinicMySession }) {
 export function SessionRow({ s, showScan = false }: { s: ClinicMySession; showScan?: boolean }) {
   const off = s.status === "cancelled";
   const line = myLine(s);
-  const scan = showScan && !isOpdKind(s.kind) && s.open && s.required && !off && (s.my.status === "upcoming" || s.my.status === "in");
+  // Any open class that is not finished: an optional one, or one they are on leave for and come to anyway.
+  const scan = showScan && !isOpdKind(s.kind) && s.open && !off && !s.my.outAt;
   return (
     <li className="grid min-h-14 min-w-0 grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 py-3 @lg:grid-cols-[7rem_minmax(0,1fr)_auto] @lg:items-center">
       <span className={cn("type-small font-semibold type-num", off && "text-muted-foreground line-through decoration-foreground/40")}>{timeRange(s.start, s.end)}</span>

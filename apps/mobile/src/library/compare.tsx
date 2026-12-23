@@ -20,13 +20,13 @@ function rowsOf(s: Side): [string, string[]][] {
   const usual = m.doses[m.defaultDose] ?? m.doses[0];
   return [
     ["Used for", m.uses],
-    ["Usual dose", usual ? [`${usual.amount}: ${usual.label}`] : []],
+    ["Serious risks", m.serious],
     ["Common side effects", m.common],
-    ["What to check", m.checks],
-    ["Interactions", m.interactions ?? []],
-    ["Serious: act the same day", m.serious],
-    ["Half-life", s.half ? [s.half.hl] : []],
+    ["Tests and checks", m.checks],
+    ["Do not mix with", m.interactions ?? []],
     ["How it works", s.mech ? [s.mech.plain] : []],
+    ["Half-life", s.half ? [s.half.hl] : []],
+    ["Usual dose", usual ? [`${usual.amount}: ${usual.label}`] : []],
   ];
 }
 
@@ -159,7 +159,7 @@ export function CompareScreen() {
           }}
         />
       ) : !a || !b ? (
-        <QuietEmpty testID="compare-empty" title={a || b ? "Now choose the other one" : "Choose two medicines"} body="You will see uses, usual dose, side effects, checks, interactions and how each works, next to each other." action={{ label: a ? "Choose the second" : "Choose the first", onPress: () => setPicking(a ? "b" : "a") }} />
+        <QuietEmpty testID="compare-empty" title={a || b ? "Now choose the other one" : "Choose two medicines"} body="You will see uses, risks, side effects, checks, what not to mix and how each works, next to each other." action={{ label: a ? "Choose the second" : "Choose the first", onPress: () => setPicking(a ? "b" : "a") }} />
       ) : !both || !rows ? (
         <View style={{ gap: space[3] }}>
           <RowsSkeleton rows={8} />

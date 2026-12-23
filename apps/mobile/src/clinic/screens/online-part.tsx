@@ -15,8 +15,8 @@ import { PickRow } from "./leave";
 
 /**
  * Attend online: for a student who cannot come to an in-person class and
- * watches the recording. Pick one or more classes (coming ones, or one that
- * ended less than 2 days ago), an optional reason, send. Each class becomes
+ * watches the recording. Pick one or more coming classes (asked for before
+ * they start), an optional reason, send. Each class becomes
  * its own request; the admin approves and it counts as full present, online.
  */
 function OnlineSheet({ open, onClose, d, onSent }: { open: boolean; onClose: () => void; d: MyOnline; onSent: () => void }) {
@@ -70,7 +70,7 @@ function OnlineSheet({ open, onClose, d, onSent }: { open: boolean; onClose: () 
         ) : null}
         {!over.length && !coming.length ? (
           <T v="small" tone="muted" testID="online-none">
-            No classes to ask for. For a class over more than 2 days ago, talk to the admin.
+            No classes to ask for. Ask before a class starts.
           </T>
         ) : (
           <>
@@ -170,7 +170,7 @@ export function AttendOnlinePart() {
       toast.show("Undone. Your request is back.");
     } catch (e) {
       haptic.warn();
-      // Refused for good (for example the 2 days are over): say why, nothing to try again.
+      // Refused for good (for example the class has started): say why, nothing to try again.
       const again = !(e instanceof ApiFailure && (e.code === "conflict" || e.code === "bad_request"));
       toast.show(messageOf(e), again ? { action: { label: "Try again", onPress: () => void askAgain(r, key) } } : undefined);
     }

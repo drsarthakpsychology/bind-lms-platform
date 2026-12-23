@@ -8,11 +8,58 @@ import { getLearnState, initLearnStore, setLearnState, useLearnState } from "@/l
 import { FORMAT_LABEL, type CaseActivity } from "@/lib/casebook/types";
 import { nextTier, TIER_LABEL, type Tier } from "@/lib/casebook/rounds";
 import { caseKey } from "@/lib/casebook/key";
-import { Bars, LabButton, Panel } from "@/components/lab/lab-ui";
-import { CasePlayer } from "./case-player";
+import { LabButton, Panel } from "@/components/lab/lab-ui";
+import { CasePlayer, type Missed, type PathStep } from "./case-player";
 import { backLinkClass } from "@/components/design-system/back-link";
 
 const EMPTY = emptyState();
+
+/** Each missed one: what you chose, what is right, and the clue that decides it. */
+function LookAgain({ missed }: { missed: Missed[] }) {
+  return (
+    <section aria-labelledby="look-again" className="space-y-1">
+      <h3 id="look-again" className="text-lg font-bold">
+        Look again at these
+      </h3>
+      <ul className="divide-y divide-foreground/15 border-y border-foreground/15">
+        {missed.map((m) => (
+          <li key={m.id} className="space-y-1 py-3 [overflow-wrap:anywhere]">
+            <p className="line-clamp-3 text-sm text-muted-foreground">{m.asked}</p>
+            <p className="font-bold">{m.right}</p>
+            <p className="text-sm">You chose: {m.yours}</p>
+            {m.why ? <p className="text-sm">{m.why}</p> : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The case path as taken, with the better choice wherever there was one. */
+function YourPath({ steps }: { steps: PathStep[] }) {
+  return (
+    <section aria-labelledby="your-path" className="space-y-1">
+      <h3 id="your-path" className="text-lg font-bold">
+        Your path
+      </h3>
+      <ol className="divide-y divide-foreground/15 border-y border-foreground/15">
+        {steps.map((p, i) => (
+          <li key={i} className="space-y-1 py-3 [overflow-wrap:anywhere]">
+            <p className="font-semibold">
+              {i + 1}. {p.yours}
+            </p>
+            <p className="text-sm">{p.feedback}</p>
+            {p.better ? (
+              <p className="text-sm">
+                <b>Better:</b> {p.better}
+              </p>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
 
 type Props = { activity: CaseActivity; moduleTitle: string; serverState: LearnState | null; save: (s: LearnState) => Promise<unknown>; isAdmin: boolean };
 
@@ -23,14 +70,14 @@ export function CaseView({ activity: a, moduleTitle, serverState, save, isAdmin 
   const rec = st.lab[caseKey(a.id)];
   const tier = nextTier(rec ? (rec.result as { right: number; total: number; tier?: number }) : null);
   const [round, setRound] = React.useState(0);
-  const [score, setScore] = React.useState<{ right: number; total: number; next: Tier } | null>(null);
+  const [score, setScore] = React.useState<{ right: number; total: number; next: Tier; missed: Missed[]; path: PathStep[] } | null>(null);
 
-  function done(right: number, total: number) {
+  function done(right: number, total: number, missed: Missed[], path: PathStep[] = []) {
     const cur = getLearnState() ?? st;
     const key = caseKey(a.id);
     const ran = recordLabRun(cur, key, { right, total, tier }, istToday());
     setLearnState(recordLabCheck(ran, key, right, total, istToday()));
-    setScore({ right, total, next: nextTier({ right, total, tier }) });
+    setScore({ right, total, next: nextTier({ right, total, tier }), missed, path });
   }
 
   return (
@@ -71,7 +118,8 @@ export function CaseView({ activity: a, moduleTitle, serverState, save, isAdmin 
           <h2 className="text-h2">
             {score.right} of {score.total}
           </h2>
-          <Bars ariaLabel="Your score" items={[{ label: "Right", value: score.right, highlight: true }, { label: "Total", value: score.total }]} />
+          {score.path.length ? <YourPath steps={score.path} /> : null}
+          {score.missed.length ? <LookAgain missed={score.missed} /> : null}
           {a.debrief && <p className="rounded-xl border-2 border-foreground bg-background p-3">{a.debrief}</p>}
           <p>{score.right * 3 >= score.total * 2 ? "Solid. It comes back in a few days." : "Worth another go. It comes back sooner."}</p>
           <p className="text-sm font-semibold">Next round: {TIER_LABEL[score.next]}</p>

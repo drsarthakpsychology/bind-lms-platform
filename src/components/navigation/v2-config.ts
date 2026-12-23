@@ -238,7 +238,7 @@ const SIDEBAR_LABEL: Record<string, string> = { pipeline: "Enquiries", content: 
 /** Shortcuts straight to the clinic pages used most days (each lights up on its own pages). */
 const CLINIC_SHORTCUTS: NavItem[] = [
   { href: "/admin/clinic/opd-board", label: "OPD", icon: "stethoscope", section: "Clinic and OPD", match: ["/admin/clinic/opd", "/admin/clinic/schedule", "/admin/clinic/teams"] },
-  { href: "/admin/clinic/leave", label: "Leave requests", icon: "calendarOff", section: "Clinic and OPD", match: ["/admin/clinic/allowances"] },
+  { href: "/admin/clinic/requests", label: "Requests", icon: "calendarOff", section: "Clinic and OPD", match: ["/admin/clinic/allowances"] },
 ];
 
 /**

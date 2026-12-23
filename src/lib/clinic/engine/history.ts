@@ -43,6 +43,11 @@ const ACTION_TEXT: Record<string, string> = {
   end_date: "Internship end date changed",
   status: "Status changed",
   availability: "Availability saved",
+  leave_days: "OPD leave approved",
+  visit_accepted: "Case PDF accepted",
+  visit_number_shown: "Number of cases shown before approving",
+  visit_taken_back: "Accepted case PDF taken back",
+  visit_sent_back: "Case PDF sent back",
   details: "Internship details changed",
   note: "Note changed",
   cases_per_visit: "Cases per visit changed",
@@ -91,7 +96,7 @@ export async function recordEvent(db: Db, row: { cohort_id: string; user_id?: st
 /** GET /clinic/admin/opd/history?cohort=&user=&entity=&cursor= (newest first, 50 a page; cursor is the last item's time). */
 export async function opdHistory(db: Db, q: { cohortId: string; userId?: string | null; entity?: string | null; cursor?: string | null; limit?: number }): Promise<ClinicOpdHistory> {
   const limit = Math.min(100, Math.max(1, q.limit ?? 50));
-  let query = db.from("clinic_opd_events").select("*").eq("cohort_id", q.cohortId);
+  let query = db.from("clinic_opd_events").select("*").eq("cohort_id", q.cohortId).neq("action", "saving"); // the batch's lock (../schedule-lock.ts) is not history
   if (q.userId) query = query.eq("user_id", q.userId);
   if (q.entity) query = query.eq("entity", q.entity);
   if (q.cursor) query = query.lt("created_at", q.cursor);

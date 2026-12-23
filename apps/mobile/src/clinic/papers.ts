@@ -263,7 +263,7 @@ export async function uploadPaper(caseId: string, kind: W.ClinicOpdPaperKind, f:
   }
   tell(0.95);
   const paperId = job.paperId!;
-  const done = readDone(await withTries(() => api.post<unknown>(`/clinic/opd/papers/${encodeURIComponent(paperId)}/done`, {})));
+  const done = readDone(await withTries(() => api.post<unknown>(`/clinic/opd/papers/${encodeURIComponent(paperId)}/done`, { detailsRemoved: true })));
   tell(1);
   return done;
 }
