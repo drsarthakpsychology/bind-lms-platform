@@ -138,8 +138,8 @@ export const QUESTIONS_X01: PrepQuestion[] = [
     { exams: NM, ref: "Kakar 1978" }),
 
   mcq("perx-023", "psychoanalytic", 4,
-    "Silverman reported that subliminal presentation of the message 'Mommy and I are one' reduced symptoms in some patient groups. Later reviews of this 'subliminal psychodynamic activation' research concluded that",
-    ["confirmed in every independent laboratory", "that subliminal messages always worsen symptoms", "that no such studies had been carried out", "controversial, with replication failures"], 3,
+    "Silverman reported that subliminal presentation of the message 'Mommy and I are one' reduced symptoms in some patient groups. Later reviews describe this 'subliminal psychodynamic activation' effect as",
+    ["confirmed in every independent laboratory", "harmful, because subliminal messages always worsen symptoms", "untested, because no such studies had been carried out", "controversial, with replication failures"], 3,
     "A meta-analysis by Hardaway found a small effect, but independent replications were inconsistent, and critics pointed to experimenter expectancy and methodological problems, so the findings remain contested. Confirmation in every lab is not supported. A consistent worsening was not reported. Many studies were conducted.",
     { exams: NM, ref: "Silverman 1983; Hardaway 1990; Balay & Shevrin 1988" }),
 
