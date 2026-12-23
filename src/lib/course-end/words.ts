@@ -1,11 +1,11 @@
-import type { CourseRecord, CourseRequest, CourseRequestKind } from "@/lib/app-api/contract";
+import type { CertStanding, CourseRecord, CourseRequest, CourseRequestKind } from "@/lib/app-api/contract";
 import { longDate } from "@/lib/certificates/kinds";
 
 /** The words for the record and the requests, shared by the website's screens, the PDFs and the notices. Pure. */
 
 export const KIND_TITLE: Record<CourseRequestKind, string> = {
   letter: "Letter of recommendation",
-  certificate: "Printed certificate",
+  certificate: "Certificate",
   data: "Copy of my data",
 };
 
@@ -20,6 +20,15 @@ export function recordDates(r: Pick<CourseRecord, "from" | "to">): string | null
 export function casesLine(c: NonNullable<CourseRecord["cases"]>): string {
   if (!c.base && !c.extra) return String(c.done);
   return `${c.done} of ${c.base}${c.extra ? ` + ${c.extra} extra` : ""}`;
+}
+
+/** What is done towards the certificate, one line each. The percentage is for the student and the admin; it is never on the certificate. */
+export function standingLines(s: CertStanding | null | undefined): { label: string; value: string; met: boolean }[] {
+  if (!s) return [];
+  const out: { label: string; value: string; met: boolean }[] = [];
+  if (s.cases) out.push({ label: "Cases", value: s.cases.needed ? `${s.cases.done} of ${s.cases.needed}` : String(s.cases.done), met: s.cases.done >= s.cases.needed });
+  if (s.attendance) out.push({ label: "Attendance", value: `${s.attendance.percent}%, ${s.attendance.needed}% is the standard`, met: s.attendance.percent >= s.attendance.needed });
+  return out;
 }
 
 /** The record as label and value lines, in reading order. Only parts with something saved. */

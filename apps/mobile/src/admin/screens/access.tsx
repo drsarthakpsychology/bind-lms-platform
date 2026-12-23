@@ -12,6 +12,7 @@ import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { space } from "@/theme";
 import { useCohorts } from "../api";
+import { DateField } from "../date-field";
 import { plural } from "../format";
 import { ConfirmSheet, Loaded, OptionRow, Quiet, Status } from "../kit";
 import { liveCalls, useSections, useStudentAccess, type AddRow, type Section, type StudentAccess } from "../live";
@@ -140,6 +141,8 @@ export function AddStudentScreen() {
   const [cohort, setCohort] = React.useState<string | null>(null);
   const [scope, setScope] = React.useState<Scope>("full");
   const [sendLink, setSendLink] = React.useState(true);
+  // Empty: they start today. A later day adds them ahead.
+  const [joinsOn, setJoinsOn] = React.useState("");
   const [err, setErr] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<{ rows: AddRow[]; invalid: string[] } | null>(null);
   const open = (cohorts.data?.items ?? []).filter((c) => c.status !== "ended");
@@ -158,7 +161,7 @@ export function AddStudentScreen() {
       return haptic.warn();
     }
     setErr(null);
-    const r = await run("add-student", "add", () => liveCalls.addStudents({ emails: good, cohortId: picked, scope, sendEmail: sendLink }), (x) => `${plural(x.rows.filter((y) => y.outcome !== "failed").length, "student")} added to ${cohortName}`);
+    const r = await run("add-student", "add", () => liveCalls.addStudents({ emails: good, cohortId: picked, scope, sendEmail: sendLink, ...(joinsOn ? { joinsOn } : {}) }), (x) => `${plural(x.rows.filter((y) => y.outcome !== "failed").length, "student")} added to ${cohortName}`);
     if (r) setResult(r);
   };
   if (result) {
@@ -207,6 +210,10 @@ export function AddStudentScreen() {
         <Loaded q={cohorts} what="cohorts" skeleton={<RowsSkeleton rows={2} />}>
           {() => (open.length ? <Pills label="Cohort" value={picked} onChange={setCohort} options={open.map((x) => ({ id: x.id, name: x.name }))} testID="add-cohort" /> : <Quiet>Make a cohort on the website first.</Quiet>)}
         </Loaded>
+      </Group>
+      <Group title="First day">
+        <DateField label="First day" value={joinsOn} onChange={setJoinsOn} optional="Today" testID="add-joins" />
+        <Quiet>Nothing counts before their first day: no attendance, leave, OPD or reminders.</Quiet>
       </Group>
       <Group title="Access">
         <Panel rows>

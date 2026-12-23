@@ -126,7 +126,7 @@ describe("the attendance a certificate needs is the batch's own setting", () => 
   it("saved for one batch: the progress list and certificates use it, and it warns only", async () => {
     const w = world();
     // One of two past classes attended: 50 percent.
-    expect(await certAttendance(w.db, [S], NOW)).toEqual({ min: { [S]: 75 }, percent: { [S]: 50 } });
+    expect(await certAttendance(w.db, [S], NOW)).toEqual({ min: { [S]: 80 }, percent: { [S]: 50 } });
     expect(await setAttendanceMin(w.db, { cohortId: COHORT, min: 40 }, ADMIN, NOW)).toEqual({ min: 40 });
     expect((await trackers(w.db, COHORT, NOW)).attendanceMin).toBe(40);
     expect((await certAttendance(w.db, [S], NOW)).min[S]).toBe(40);
@@ -138,6 +138,6 @@ describe("the attendance a certificate needs is the batch's own setting", () => 
     const from = w.db.from.bind(w.db);
     const db = { ...w.db, from: (t: string) => (t === "clinic_opd_settings" ? Object.assign(Object.create(from(t) as object), { upsert: async () => ({ data: null, error: { code: "PGRST204", message: "Could not find the 'attendance_min' column" } }) }) : from(t)) } as unknown as typeof w.db;
     await expect(setAttendanceMin(db, { cohortId: COHORT, min: 60 }, ADMIN, NOW)).rejects.toThrow(ATTENDANCE_MIN_NOT_READY);
-    expect((await trackers(w.db, COHORT, NOW)).attendanceMin).toBe(75);
+    expect((await trackers(w.db, COHORT, NOW)).attendanceMin).toBe(80);
   });
 });

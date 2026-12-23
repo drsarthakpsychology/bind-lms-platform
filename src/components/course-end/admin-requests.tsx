@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -8,7 +9,7 @@ import { Block, Empty, Field, More, RowItem, Rows, Status, btn, control } from "
 import { StudentLink } from "@/components/admin/student-link";
 import type { Res } from "@/components/clinic/result";
 import type { AdminCourseRequest, AdminCourseRequests, CourseLetter, CourseRequestDecideBody, CourseRequestDecideResult, CourseRequestDecision } from "@/lib/app-api/contract";
-import { askedLine, KIND_TITLE, stateWords } from "@/lib/course-end/words";
+import { askedLine, KIND_TITLE, standingLines, stateWords } from "@/lib/course-end/words";
 import { cn } from "@/lib/utils";
 
 /**
@@ -94,6 +95,13 @@ function Item({ x, canWrite, busy, locked, run, actions }: { x: AdminCourseReque
         </span>
         <span className="type-body [overflow-wrap:anywhere]">{KIND_TITLE[x.kind]}</span>
         <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{askedLine(x)}</span>
+        {standingLines(x.standing).length ? (
+          <span className="flex min-w-0 flex-wrap gap-x-4 gap-y-1" data-testid="cert-standing">
+            {standingLines(x.standing).map((l) => (
+              <Status key={l.label} tone={l.met ? "ok" : "warn"}>{`${l.label} ${l.value}`}</Status>
+            ))}
+          </span>
+        ) : null}
         {x.about ? <span className="type-small whitespace-pre-line [overflow-wrap:anywhere]">{x.about}</span> : null}
         {x.address ? (
           <span className="type-small whitespace-pre-line [overflow-wrap:anywhere]">
@@ -131,6 +139,11 @@ function Item({ x, canWrite, busy, locked, run, actions }: { x: AdminCourseReque
               Open certificate
             </a>
           ) : null}
+          {canWrite && x.kind === "certificate" && !x.credentialId && x.status === "preparing" ? (
+            <Link href={`/admin/credentials/studio?student=${x.userId}`} className={btn.ink}>
+              Give the certificate
+            </Link>
+          ) : null}
           {x.kind === "letter" && (x.status === "preparing" || (x.status === "ready" && x.letterSaved)) ? (
             <button type="button" aria-expanded={letter} onClick={() => setLetter((o) => !o)} className={x.status === "preparing" && !letter && !x.letterSaved ? btn.ink : btn.quiet}>
               {letter ? "Close letter" : x.letterSaved ? "Open letter" : "Write letter"}
@@ -145,7 +158,7 @@ function Item({ x, canWrite, busy, locked, run, actions }: { x: AdminCourseReque
             </>
           ) : x.status === "preparing" ? (
             <>
-              {x.kind === "certificate" ? go("printed", "Mark printed", "Saving") : x.letterSaved ? go("ready", "Mark ready", "Saving") : null}
+              {x.kind === "certificate" ? (x.credentialId ? go("printed", "Mark printed", "Saving") : <button type="button" disabled={locked} onClick={() => void run(x, "printed")} className={btn.quiet} aria-label={`Mark printed, ${who}`}>Mark printed</button>) : x.letterSaved ? go("ready", "Mark ready", "Saving") : null}
               {back}
             </>
           ) : (

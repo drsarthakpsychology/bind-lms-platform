@@ -82,7 +82,7 @@ export function AdminMoreScreen() {
           <Panel rows>
             <Row title="Admins" meta="Who can use the admin side, and what they may change" icon={<IconDot icon={ShieldCheck} />} onPress={() => pushOnce("/admin/admins")} testID="more-admins" />
             <Row title="Add students" meta="Give new students an account and a cohort" icon={<IconDot icon={Users} />} onPress={() => pushOnce("/admin/students/new")} testID="more-add-students" />
-            <Row title="Remove people" meta="Take someone off VIBHA, or bring them back" icon={<IconDot icon={UserX} />} onPress={() => pushOnce("/admin/remove")} testID="more-remove" />
+            <Row title="End a student or batch" meta="Keep the records or delete everything, and reopen" icon={<IconDot icon={UserX} />} onPress={() => pushOnce("/admin/remove")} testID="more-remove" />
           </Panel>
         </Group>
       ) : null}

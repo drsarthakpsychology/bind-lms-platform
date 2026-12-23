@@ -170,7 +170,7 @@ function Preview({ d }: { d: Draft }) {
 
 /** Issue certificates as five short steps: type, people, wording, preview, send. */
 export function AdminIssueScreen() {
-  const params = useLocalSearchParams<{ kind?: string; to?: string; replaces?: string; title?: string }>();
+  const params = useLocalSearchParams<{ kind?: string; to?: string; replaces?: string; title?: string; name?: string }>();
   const replaces = params.replaces ? String(params.replaces) : null;
   const today = todayIst();
   const options = useStudioOptions();
@@ -195,7 +195,8 @@ export function AdminIssueScreen() {
   if (!filled.to && params.to && students.data) {
     setFilled((f) => ({ ...f, to: true }));
     const r = students.data.items.find((x) => x.id === params.to);
-    if (r) set({ recipients: [{ userId: r.id, name: r.name }] });
+    // A student of an ended batch is not in the list: their name comes with the request.
+    if (r || params.name) set({ recipients: [{ userId: String(params.to), name: r?.name ?? String(params.name) }] });
   }
 
   if (!canWrite) {

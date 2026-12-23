@@ -14,7 +14,7 @@ import { Enter } from "@/motion";
 import { Group, Load } from "@/screens/me/parts";
 import { space, useTheme } from "@/theme";
 import { courseEndCalls, courseEndKeys, openCourseFile, requestFormId, useMyRequests } from "./api";
-import { askedLine, KIND_TITLE, longDate, stateWords } from "./words";
+import { askedLine, KIND_TITLE, longDate, standingLines, stateWords } from "./words";
 
 /**
  * My requests. What was asked for comes first, with where it stands. Under it
@@ -80,15 +80,32 @@ function Mine({ r }: { r: W.CourseRequest }) {
   );
 }
 
-function AskSheet({ kind, onClose }: { kind: W.CourseRequestKind | null; onClose: () => void }) {
+function AskSheet({ kind, standing, onClose }: { kind: W.CourseRequestKind | null; standing?: W.CertStanding | null; onClose: () => void }) {
   return (
     <Sheet open={kind !== null} onClose={onClose} title={kind ? KIND_TITLE[kind] : ""} testID="ask-sheet">
-      {kind ? <AskForm key={kind} kind={kind} onClose={onClose} /> : null}
+      {kind ? <AskForm key={kind} kind={kind} standing={standing} onClose={onClose} /> : null}
     </Sheet>
   );
 }
 
-function AskForm({ kind, onClose }: { kind: W.CourseRequestKind; onClose: () => void }) {
+/** What is done so far. It never stops the student from asking. */
+function Standing({ standing }: { standing?: W.CertStanding | null }) {
+  const lines = standingLines(standing);
+  if (!lines.length) return null;
+  return (
+    <View style={{ gap: space[2] }} testID="cert-standing">
+      {lines.map((l) => (
+        <View key={l.label} style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", columnGap: space[3] }}>
+          <T v="bodyStrong">{l.label}</T>
+          <T num>{`${l.value}. ${l.met ? "Done" : "Not yet"}`}</T>
+        </View>
+      ))}
+      <T v="small" tone="muted">You can ask now either way. The admin decides.</T>
+    </View>
+  );
+}
+
+function AskForm({ kind, standing, onClose }: { kind: W.CourseRequestKind; standing?: W.CertStanding | null; onClose: () => void }) {
   const qc = useQueryClient();
   const [purpose, setPurpose] = React.useState("");
   const [addressedTo, setAddressedTo] = React.useState("");
@@ -140,6 +157,7 @@ function AskForm({ kind, onClose }: { kind: W.CourseRequestKind; onClose: () => 
       ) : null}
       {kind === "certificate" ? (
         <>
+          <Standing standing={standing} />
           <Chips
             label="How do you want it?"
             value={delivery}
@@ -181,7 +199,7 @@ export function RequestsScreen() {
       <Stack.Screen options={{ title: "" }} />
       <Load q={q} what="your requests">
         {(d) => {
-          if (!d.ready) return <QuietEmpty testID="requests-off" title="Not switched on yet" body="You will be able to ask for a letter, a printed certificate and your data here." />;
+          if (!d.ready) return <QuietEmpty testID="requests-off" title="Not switched on yet" body="You will be able to ask for a letter, your certificate and your data here." />;
           const has = (k: W.CourseRequestKind) => d.items.some((r) => r.kind === k && isOpen(r));
           const certOpen = d.certificate && !has("certificate");
           return (
@@ -197,14 +215,14 @@ export function RequestsScreen() {
               ) : null}
               <Group title="Ask for">
                 <Row testID="ask-letter" title={KIND_TITLE.letter} meta="For a course, a job or an internship" icon={<FileText {...icon} />} onPress={() => setAsking("letter")} />
-                <Row testID="ask-certificate" title={KIND_TITLE.certificate} meta={!d.certificate ? "Opens once your certificate has been given" : has("certificate") ? "You have asked for this" : "By post, or collect it from us"} icon={<Award {...icon} />} onPress={certOpen ? () => setAsking("certificate") : undefined} />
+                <Row testID="ask-certificate" title={KIND_TITLE.certificate} meta={!d.certificate ? "Opens once your certificate has been given" : has("certificate") ? "You have asked for this" : "Ask any time. By post, or collect it from us"} icon={<Award {...icon} />} onPress={certOpen ? () => setAsking("certificate") : undefined} />
                 <Row testID="ask-data" title={KIND_TITLE.data} meta={has("data") ? "You have asked for this" : "Everything kept about you, in one file"} icon={<FolderDown {...icon} />} onPress={has("data") ? undefined : () => setAsking("data")} />
               </Group>
             </View>
           );
         }}
       </Load>
-      <AskSheet kind={asking} onClose={() => setAsking(null)} />
+      <AskSheet kind={asking} standing={q.data?.standing} onClose={() => setAsking(null)} />
     </Screen>
   );
 }

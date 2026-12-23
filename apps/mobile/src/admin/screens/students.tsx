@@ -14,7 +14,7 @@ import { Press, usePressScale, PressFeel } from "@/motion";
 import { layout, space, useTheme, fonts } from "@/theme";
 import { adminCalls, useStudents } from "../api";
 import type { AdminStudentRow, AttentionFlag } from "../contract";
-import { ACCOUNT_LABEL, accountLabel, accountTone, ago, filterCount, filterStudents, FLAG_LABEL, NO_FILTERS, PRESENCE_LABEL, studentsCsv, type Presence, type StudentFilters } from "../format";
+import { ACCOUNT_LABEL, accountLabel, accountTone, ago, day, filterCount, filterStudents, FLAG_LABEL, NO_FILTERS, PRESENCE_LABEL, studentsCsv, type Presence, type StudentFilters } from "../format";
 import { ActionBar, Check, ConfirmSheet, Loaded, SearchBox, SelectRow, SmallButton, Status, SwipeRow, Tag, Tags } from "../kit";
 import { AdminTop, openCompose, openStudent } from "../nav";
 import { guarded, useAdminRole } from "../role";
@@ -28,7 +28,7 @@ export function StudentLine({ r, onPress, onLongPress, selecting }: { r: AdminSt
     <Pressable
       testID={`student-${r.id}`}
       accessibilityRole="button"
-      accessibilityLabel={`${r.name}. ${accountLabel(r.account)}. ${r.presence === "now" ? "On now" : `Seen ${ago(r.lastSeen)}`}`}
+      accessibilityLabel={`${r.name}. ${r.joinsOn ? `Joins on ${day(r.joinsOn)}` : accountLabel(r.account)}. ${r.presence === "now" ? "On now" : `Seen ${ago(r.lastSeen)}`}`}
       accessibilityHint={selecting ? "Ticks or unticks this student" : onLongPress ? "Opens the profile. Press and hold to select" : undefined}
       onPress={onPress}
       onLongPress={
@@ -47,7 +47,7 @@ export function StudentLine({ r, onPress, onLongPress, selecting }: { r: AdminSt
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         <T v="bodyStrong">{r.name}</T>
         <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space[3], rowGap: 2 }}>
-          <Status tone={accountTone(r.account)}>{accountLabel(r.account)}</Status>
+          <Status tone={r.joinsOn ? "info" : accountTone(r.account)}>{r.joinsOn ? `Joins on ${day(r.joinsOn)}` : accountLabel(r.account)}</Status>
           <T v="small" tone="muted" num>
             {r.presence === "now" ? "On now" : ago(r.lastSeen)} · {r.lecturesDone}/{r.lecturesAvailable} lectures
           </T>

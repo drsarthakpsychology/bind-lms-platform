@@ -3,10 +3,9 @@ import { MODULES, type StudyModule } from "@/lib/study";
 import { sectionHref, testSection } from "@/lib/study/plan";
 
 /**
- * The course certificate rule (owner decision, 7 Nov 2026):
- * a student earns the certificate by passing EVERY module test with
- * CERTIFICATE_PASS_PCT or more, in any order, with retakes allowed (the best
- * score counts). Access to content and certificate eligibility are separate:
+ * Module tests passed with CERTIFICATE_PASS_PCT or more, in any order, with
+ * retakes allowed (the best score counts). They are on the student's record;
+ * they are not a condition for the certificate any more (owner, 23 Dec 2026). Access to content and certificate eligibility are separate:
  * nothing here opens or closes any module.
  *
  * Module test results are the best scores kept in the student's stored Learn

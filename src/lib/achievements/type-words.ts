@@ -14,7 +14,7 @@ export const RULE_LABEL: Record<RuleKind, string> = {
   xp: "Earn a number of XP",
   watch_seconds: "Watch a number of minutes",
   course_complete: "Finish a course",
-  module_tests_passed: "Pass every module test at 80%",
+  module_tests_passed: "The admin decides",
 };
 export const TYPE_TONES = ["lime", "blue", "ink", "gold", "rose"] as const;
 /** Types the studio, the monthly merit and the signature store make for themselves. */

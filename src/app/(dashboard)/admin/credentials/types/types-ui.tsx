@@ -167,7 +167,7 @@ function Actions({ a, busy, onEdit, onToggle, onEligible }: { a: AchievementRow;
   return (
     <span className="flex min-w-0 flex-wrap items-center justify-end gap-1 md:flex-nowrap">
       {a.type === "certificate" && editable(a) ? (
-        <button type="button" className={btn.ghost} onClick={onEligible}>Who is eligible</button>
+        <button type="button" className={btn.ghost} onClick={onEligible}>Who does not have it</button>
       ) : null}
       {a.type === "badge" ? (
         <Link href={`/admin/credentials/studio?what=badge&badge=${a.id}`} className={btn.ghost}>Give</Link>
@@ -366,15 +366,15 @@ function Eligible({ a, onClose }: { a: AchievementRow; onClose: () => void }) {
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Who is eligible</DialogTitle>
-          <DialogDescription>{a.title}. A draft waits in Issued until you issue it.</DialogDescription>
+          <DialogTitle>Who does not have it yet</DialogTitle>
+          <DialogDescription>{a.title}. You can give it at any level. A draft waits in Issued until you issue it.</DialogDescription>
         </DialogHeader>
         {rows === null ? (
           <p className="type-small text-muted-foreground" role="status">Checking every student</p>
         ) : rows.length === 0 ? (
-          <Empty>Nobody is eligible right now.</Empty>
+          <Empty>Everyone has it.</Empty>
         ) : (
-          <Rows label="Eligible students">
+          <Rows label="Students without it">
             {rows.map((r) => (
               <RowItem key={r.id} className="flex-row items-center gap-3 py-2.5">
                 <span className="min-w-0 flex-1">

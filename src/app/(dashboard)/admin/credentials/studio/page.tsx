@@ -42,7 +42,9 @@ export default async function IssuePage({ searchParams }: { searchParams: Promis
   const [roster, signatures] = await Promise.all([loadRoster(), signatureOptions(admin).catch(() => [])]);
   const counts = new Map<string, number>();
   for (const r of roster.rows) for (const c of r.cohorts) counts.set(c.id, (counts.get(c.id) ?? 0) + 1);
-  const students = roster.rows.map((r) => ({ id: r.id, name: r.name, email: r.email, roll: r.roll, cohortIds: r.cohorts.map((c) => c.id) }));
+  // A student opened from their request is here even when their batch has ended.
+  const asked = sp.student && !roster.rows.some((r) => r.id === sp.student) ? roster.everyone.filter((r) => r.id === sp.student) : [];
+  const students = [...roster.rows, ...asked].map((r) => ({ id: r.id, name: r.name, email: r.email, roll: r.roll, cohortIds: r.cohorts.map((c) => c.id) }));
   const cohorts = roster.cohorts.map((c) => ({ id: c.id, name: c.name, count: counts.get(c.id) ?? 0 }));
 
   const q = (extra: Record<string, string>) => {

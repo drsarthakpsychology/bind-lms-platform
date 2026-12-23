@@ -16,7 +16,7 @@ import { openLink } from "@/lib/open";
 import { Press } from "@/motion";
 import { layout, space } from "@/theme";
 import { courseEndCalls, courseEndKeys, openCourseFile, useCourseRequests, useLetter } from "./api";
-import { askedLine, KIND_TITLE, stateWords } from "./words";
+import { askedLine, KIND_TITLE, standingLines, stateWords } from "./words";
 
 /**
  * Letters, printed certificates and data copies students asked for.
@@ -40,6 +40,9 @@ function Ask({ x }: { x: Item }) {
       <T v="small" tone="muted">
         {askedLine(x)}
       </T>
+      {standingLines(x.standing).map((l) => (
+        <Status key={l.label} tone={l.met ? "ok" : "warn"}>{`${l.label} ${l.value}`}</Status>
+      ))}
       {x.about ? <T v="small">{x.about}</T> : null}
       {x.address ? (
         <T v="small" selectable testID={`cr-${x.id}-address`}>
@@ -104,6 +107,7 @@ function Body({ d, title }: { d: W.AdminCourseRequests; title: string }) {
           </View>
         ) : null}
         {x.kind === "certificate" && x.status === "preparing" && x.credentialId ? quiet(x, "certificate", "Open certificate", () => void openCertificate(x.credentialId!)) : null}
+        {canWrite && x.kind === "certificate" && x.status === "preparing" && !x.credentialId ? quiet(x, "give", "Give the certificate", () => pushOnce(`/admin/certificates/new?to=${encodeURIComponent(x.userId)}&name=${encodeURIComponent(x.name ?? "Student")}`)) : null}
         {canWrite && x.kind === "certificate" && x.status === "preparing" ? main(x, "printed", "Mark printed") : null}
         {canWrite && x.step === "printed" ? (x.delivery === "post" ? main(x, "posted", "Mark posted") : main(x, "collected", "Mark collected")) : null}
         {canWrite && x.status !== "waiting" ? <SmallButton label="Take back" busy={busy === `${x.id}:take_back`} onPress={() => decide(x, "take_back")} testID={`cr-${x.id}-back`} /> : null}

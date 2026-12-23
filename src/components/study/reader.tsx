@@ -158,7 +158,7 @@ export type SectionReaderProps = {
   checks?: CheckLink[];
   /** Student id: bookmarks and notes are kept per student on this device. */
   owner?: string;
-  /** Server action that grades the module test (the certificate counts only its result). */
+  /** Server action that grades the module test (only its result is kept). */
   gradeTest?: (moduleId: string, picks: Record<string, number>) => Promise<ModuleTestGrade>;
 };
 

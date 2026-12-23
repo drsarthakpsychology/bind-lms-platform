@@ -4,8 +4,8 @@ import { ApiFail } from "@/lib/app-api/respond";
 import { CERTIFICATE_PASS_PCT, certificateFromStudy } from "@/lib/achievements/certificate";
 import { allRows } from "@/lib/db/all-rows";
 import { normalise } from "@/lib/learn/engine";
-import { loadBundle, mySessions, myVisits, quotaFor, studentCohort, summaryOf, todayOf, type Bundle, type Db } from "@/lib/clinic/data";
-import { offlineDone } from "@/lib/clinic/papers/records";
+import { loadBundle, mySessions, myVisits, quotaFor, studentCohort, summaryOf, todayOf, type Db } from "@/lib/clinic/data";
+import { casesSaved } from "@/lib/clinic/certificate-attendance";
 import { localDate } from "@/lib/clinic/time";
 import { currentFirst } from "@/lib/cohorts/joining";
 
@@ -37,12 +37,6 @@ async function clinicPart<T>(fn: () => Promise<T>): Promise<T | null> {
     if (e instanceof ApiFail && e.code === "unavailable") return null;
     throw e;
   }
-}
-
-/** Cases saved for this student: logged ones plus the ones an admin entered. */
-export function casesSaved(b: Pick<Bundle, "logs" | "offline">, userId: string): number {
-  const logged = b.logs.filter((l) => l.user_id === userId && !l.absent).reduce((n, l) => n + l.cases, 0);
-  return logged + offlineDone(b.offline ?? [], userId);
 }
 
 export async function loadCourseRecord(db: Db, userId: string, now: number): Promise<CourseRecord> {

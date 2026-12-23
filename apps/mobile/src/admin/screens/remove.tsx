@@ -1,17 +1,17 @@
-import { CheckCircle2, Trash2, UserX } from "lucide-react-native";
+import { Archive, CheckCircle2, Trash2 } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, View } from "react-native";
 
 import { Button, Field, Row, RowList, RowsSkeleton, Sheet, T } from "@/ds";
 import { space, useTheme, fonts } from "@/theme";
 import { useAdminAction } from "../api";
-import { Block, Loaded, OptionRow, Quiet, ScrollTabs, SearchBox, SmallButton, Status } from "../kit";
-import { nameMatches, REMOVE_WORDS, removalCalls, ROLE_LABEL, STATE_LABEL, useRemoval, type RemovalPerson, type RemovalRequest } from "../remove";
+import { Block, Loaded, Quiet, ScrollTabs, SearchBox, SmallButton, Status } from "../kit";
+import { BATCH_WORDS, nameMatches, REMOVE_WORDS, removalCalls, ROLE_LABEL, STATE_LABEL, useRemoval, type EndPreview, type RemovalPerson, type RemovalRequest } from "../remove";
 import { useAdminRole } from "../role";
 import { Locked, Screen } from "../ui";
 import { ago, day } from "../format";
 
-export type RemoveTarget = { id: string; name: string; confirmWord: string; state: RemovalPerson["state"]; requestId?: string | null; unfinished?: boolean; certificates?: number };
+export type RemoveTarget = { /** A batch, or a person when left out. "removed" means ended. */ kind?: "batch"; id: string; name: string; confirmWord: string; state: RemovalPerson["state"]; requestId?: string | null; unfinished?: boolean };
 type Step = "menu" | "remove" | "delete" | "restore";
 
 function Lines({ title, items, keep }: { title: string; items: readonly string[]; keep?: boolean }) {
@@ -51,11 +51,30 @@ function Choice({ icon, title, meta, onPress, danger, testID }: { icon: React.Re
   );
 }
 
+/** What would be deleted, in numbers. */
+function Counts({ got, batch }: { got: EndPreview | "failed" | null; batch: boolean }) {
+  if (got === null) return <Quiet>Counting what will be deleted</Quiet>;
+  if (got === "failed") return <Quiet>Could not count what would be deleted. Close this and try again.</Quiet>;
+  const rows = [...(batch ? [{ label: "Students, completely", n: got.students }] : []), ...got.counts];
+  return (
+    <View style={{ gap: space[1] }} testID="delete-counts">
+      <T v="caption" tone="muted">Will be deleted</T>
+      {rows.length ? rows.map((r) => (
+        <View key={r.label} style={{ flexDirection: "row", justifyContent: "space-between", gap: space[3], paddingVertical: 4 }}>
+          <T v="small" style={{ flex: 1 }}>{r.label}</T>
+          <T v="bodyStrong" num>{r.n}</T>
+        </View>
+      )) : <T v="small">Their account. No records were saved.</T>}
+      {batch && got.stay ? <T v="small">{`${got.stay} ${got.stay === 1 ? "person is" : "people are"} only taken out of this batch. Their account stays.`}</T> : null}
+    </View>
+  );
+}
+
 /**
- * The one sheet for taking someone off VIBHA, in the app: the choice (Remove
- * access, the default; Delete account), then a confirm step that says what
- * happens and what is kept. Delete needs the name typed out. The server
- * checks every rule again.
+ * The one sheet for ending a student or a batch, in the app: end and keep
+ * certificates and records (Reopen undoes it), or end and delete everything
+ * for good (shows the numbers, needs the name typed). The server checks
+ * every rule again. A batch delete works in short runs; stopping is safe.
  */
 export function RemoveSheet({ target: given, open, onClose, start }: { target: RemoveTarget | null; open: boolean; onClose: () => void; start?: Step }) {
   const c = useTheme();
@@ -68,7 +87,9 @@ export function RemoveSheet({ target: given, open, onClose, start }: { target: R
   const [step, setStep] = React.useState<Step>(first);
   const [note, setNote] = React.useState("");
   const [typed, setTyped] = React.useState("");
-  const [keep, setKeep] = React.useState<boolean | null>(null);
+  const batch = target?.kind === "batch";
+  const [counts, setCounts] = React.useState<EndPreview | "failed" | null>(null);
+  const [left, setLeft] = React.useState<number | null>(null);
   const { run, busy } = useAdminAction();
   // Each time the sheet opens (or opens on another step), start clean.
   const openKey = open ? first : null;
@@ -79,51 +100,62 @@ export function RemoveSheet({ target: given, open, onClose, start }: { target: R
       setStep(openKey);
       setNote("");
       setTyped("");
-      setKeep(null);
+      setCounts(null);
+      setLeft(null);
     }
   }
+  const id = target?.id;
+  const counting = open && step === "delete";
+  React.useEffect(() => {
+    if (!counting || !id) return;
+    let live = true;
+    removalCalls.preview(batch ? "batch" : "student", id).then(
+      (r) => live && setCounts(r),
+      () => live && setCounts("failed"),
+    );
+    return () => {
+      live = false;
+    };
+  }, [counting, id, batch]);
   if (!target) return null;
   const name = target.name;
-  const words = step === "menu" ? null : REMOVE_WORDS[step];
-  const title = step === "menu" ? `Remove ${name} from VIBHA` : step === "remove" ? `Remove ${name}'s access?` : step === "delete" ? `Delete ${name}'s account?` : `Restore ${name}'s access?`;
-  // An issued certificate: ask, never decide for them.
-  const certs = target.certificates ?? 0;
-  const ok = step !== "delete" || (nameMatches(typed, target.confirmWord) && (!certs || keep !== null));
+  const words = step === "menu" ? null : (batch ? BATCH_WORDS : REMOVE_WORDS)[step];
+  const title = step === "menu" ? `End ${name}` : step === "remove" ? `End ${name} and keep the records?` : step === "delete" ? `Delete ${name} for good?` : `Reopen ${name}?`;
+  // The counts must be on the screen before anything can be deleted.
+  const ok = step !== "delete" || (nameMatches(typed, target.confirmWord) && counts !== null && counts !== "failed");
   const go = async () => {
-    const r =
-      step === "remove"
-        ? await run("lock", () => removalCalls.remove(target.id, note.trim()), { tag: "remove", done: `${name} no longer has access` })
-        : step === "delete"
-          ? await run("lock", () => removalCalls.delete(target.id, typed, target.requestId, keep ?? undefined), { tag: "remove", done: (res) => res.warning ?? `${name}'s account is deleted` })
-          : await run("lock", () => removalCalls.restore(target.id), { tag: "remove", done: `${name} can sign in again` });
-    if (r) onClose();
+    const said = (res: unknown, line: string) => (res && typeof res === "object" && typeof (res as { warning?: unknown }).warning === "string" ? (res as { warning: string }).warning : line);
+    const r = await run<unknown>(
+      "lock",
+      () => {
+        if (step === "remove") return batch ? removalCalls.endBatch(target.id) : removalCalls.remove(target.id, note.trim());
+        if (step === "restore") return batch ? removalCalls.reopenBatch(target.id) : removalCalls.restore(target.id);
+        return batch ? removalCalls.deleteBatch(target.id, typed, setLeft) : removalCalls.delete(target.id, typed, target.requestId, false);
+      },
+      { tag: "remove", done: (res) => said(res, step === "remove" ? `${name} has ended. Everything is kept.` : step === "restore" ? `${name} is open again` : `${name} and everything of ${batch ? "the batch" : "theirs"} is deleted`) },
+    );
+    if (r !== undefined) onClose();
   };
   return (
     <Sheet open={open} onClose={onClose} title={title} testID="remove-sheet">
       <View style={{ gap: space[4] }}>
         {step === "menu" ? (
           <>
-            <Choice icon={<UserX size={22} color={c.ink} />} title={REMOVE_WORDS.remove.title} meta={`${REMOVE_WORDS.remove.short}. Signs them out and keeps their records.`} onPress={() => setStep("remove")} testID="remove-pick-access" />
-            <Choice icon={<Trash2 size={22} color={c.danger} />} danger title={REMOVE_WORDS.delete.title} meta={`${REMOVE_WORDS.delete.short}. Removes them and everything of theirs.`} onPress={() => setStep("delete")} testID="remove-pick-delete" />
+            <Choice icon={<Archive size={22} color={c.ink} />} title={REMOVE_WORDS.remove.title} meta="Out of every list. Nothing is deleted. Reopen brings it all back." onPress={() => setStep("remove")} testID="remove-pick-access" />
+            <Choice icon={<Trash2 size={22} color={c.danger} />} danger title={REMOVE_WORDS.delete.title} meta="Certificates and records go too. This cannot be undone." onPress={() => setStep("delete")} testID="remove-pick-delete" />
             <Button kind="text" full label="Cancel" onPress={onClose} />
           </>
         ) : words ? (
           <>
+            {step === "delete" ? <Counts got={counts} batch={batch} /> : null}
             <Lines title="This will" items={words.does} />
             <Lines title="Kept" items={words.keeps} keep />
             <T v="small" style={{ fontFamily: fonts.bold }}>
               {words.after}
             </T>
-            {step === "remove" ? <Field label="Why? (only admins see this)" value={note} onChangeText={setNote} maxLength={200} placeholder="For example: left the course" testID="remove-note" /> : null}
-            {step === "delete" && certs ? (
-              <View>
-                <T v="bodyStrong">{certs === 1 ? "They have a certificate" : `They have ${certs} certificates`}</T>
-                <OptionRow label="Keep certificate" meta="Its check page keeps working, with their name." on={keep === true} onPress={() => setKeep(true)} testID="keep-certificate" />
-                <OptionRow label="Remove certificate" meta="Its check page stops working." on={keep === false} onPress={() => setKeep(false)} testID="remove-certificate" />
-              </View>
-            ) : null}
+            {step === "remove" && !batch ? <Field label="Why? (only admins see this)" value={note} onChangeText={setNote} maxLength={200} placeholder="For example: left the course" testID="remove-note" /> : null}
             {step === "delete" ? <Field label={`Type ${target.confirmWord} to confirm`} value={typed} onChangeText={setTyped} autoCapitalize="none" autoCorrect={false} testID="remove-typed" /> : null}
-            <Button kind={step === "restore" ? "primary" : "danger"} label={step === "remove" ? "Remove access" : step === "delete" ? "Delete account for good" : "Restore access"} busy={busy === "remove"} disabled={!ok} onPress={() => go()} testID="remove-confirm" />
+            <Button kind={step === "restore" ? "primary" : "danger"} label={step === "remove" ? "End and keep records" : step === "delete" ? (busy === "remove" && left !== null ? `Deleting, ${left} left` : "Delete everything for good") : "Reopen"} busy={busy === "remove"} disabled={!ok} onPress={() => go()} testID="remove-confirm" />
             <Button kind="text" full label={start || target.state === "removed" ? "Cancel" : "Back"} onPress={() => (start || target.state === "removed" ? onClose() : setStep("menu"))} />
           </>
         ) : null}
@@ -132,28 +164,28 @@ export function RemoveSheet({ target: given, open, onClose, start }: { target: R
   );
 }
 
-/** On a student's page (Access tab): the way off VIBHA, or back on. Reads the same list as Remove people, so the word to type and the state are the server's. */
+/** On a student's page (Access tab): the way off VIBHA, or back on. Reads the same list as the End screen, so the word to type and the state are the server's. */
 export function RemoveBlock({ id, name }: { id: string; name: string }) {
   const q = useRemoval();
   const [open, setOpen] = React.useState<Step | null>(null);
   const p = q.data?.people.find((x) => x.id === id);
   const removed = p?.state === "removed";
   return (
-    <Block title="Remove from VIBHA" testID="remove-block">
+    <Block title="End" testID="remove-block">
       <T v="small" tone="muted">
-        {p?.unfinished ? "Account deleted, but some clean-up did not finish. Press Delete again to finish." : removed ? "They were removed. Restore them, or delete the account for good." : "Remove access can be undone. Delete account is permanent."}
+        {p?.unfinished ? "Account deleted, but some clean-up did not finish. Press Delete again to finish." : removed ? "They have ended. Reopen them, or delete everything for good." : "Keep their certificates and records, or delete everything for good."}
       </T>
       {p ? (
         <Locked>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
-            {p.unfinished ? null : removed ? <SmallButton label="Restore access" onPress={() => setOpen("restore")} testID="remove-restore" /> : <SmallButton label="Remove from VIBHA" danger onPress={() => setOpen("menu")} testID="remove-open" />}
+            {p.unfinished ? null : removed ? <SmallButton label="Reopen" onPress={() => setOpen("restore")} testID="remove-restore" /> : <SmallButton label="End student" danger onPress={() => setOpen("menu")} testID="remove-open" />}
             {removed ? <SmallButton label="Delete for good" danger onPress={() => setOpen("delete")} testID="remove-delete" /> : null}
           </View>
         </Locked>
       ) : q.isLoading ? null : (
         <Quiet>Could not load this right now. Pull down to try again.</Quiet>
       )}
-      <RemoveSheet target={p ? { id, name: p.name || name, confirmWord: p.confirmWord, state: p.state, unfinished: p.unfinished, certificates: p.certificates } : null} open={open !== null} start={open ?? undefined} onClose={() => setOpen(null)} />
+      <RemoveSheet target={p ? { id, name: p.name || name, confirmWord: p.confirmWord, state: p.state, unfinished: p.unfinished } : null} open={open !== null} start={open ?? undefined} onClose={() => setOpen(null)} />
     </Block>
   );
 }
@@ -165,7 +197,7 @@ function PersonLine({ p, canWrite, onPick }: { p: RemovalPerson; canWrite: boole
     <Row
       testID={`remove-row-${p.id}`}
       title={p.isYou ? `${p.name} (you)` : p.name}
-      meta={p.state === "removed" ? `${meta}${p.removedAt ? ` · removed ${ago(p.removedAt).toLowerCase()}` : ""}${p.note ? ` · ${p.note}` : ""}` : meta}
+      meta={p.state === "removed" ? `${meta}${p.removedAt ? ` · ended ${ago(p.removedAt).toLowerCase()}` : ""}${p.note ? ` · ${p.note}` : ""}` : meta}
       trailing={<Status tone={p.state === "removed" ? "alert" : p.state === "locked" ? "warn" : "ok"}>{STATE_LABEL[p.state]}</Status>}
       chevron={canWrite && !locked}
       onPress={canWrite && !locked ? () => onPick(p) : undefined}
@@ -200,9 +232,9 @@ function RequestLine({ r, canWrite, onDelete }: { r: RemovalRequest; canWrite: b
   );
 }
 
-type View3 = "requests" | "everyone" | "removed";
+type View3 = "batches" | "requests" | "everyone" | "removed";
 
-/** More > Remove people: everyone (students and staff), who was removed, and the app's deletion requests. */
+/** More > End a student or batch: batches, students and staff, who has ended, and the app's deletion requests. */
 export function RemovePeopleScreen() {
   const q = useRemoval();
   const { canWrite } = useAdminRole();
@@ -212,12 +244,12 @@ export function RemovePeopleScreen() {
   const [lastStep, setLastStep] = React.useState<Step | undefined>(undefined);
   if (pick && pick.step !== lastStep) setLastStep(pick.step);
   return (
-    <Screen title="Remove people" lead="Take someone off VIBHA. Remove access can be undone. Delete account is permanent." testID="admin-remove" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+    <Screen title="End a student or batch" lead="Keep certificates and records, or delete everything for good." testID="admin-remove" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       <Loaded q={q} what="people" skeleton={<RowsSkeleton rows={6} />}>
         {(d) => {
           const open = d.requests.filter((r) => r.status === "open");
           const removed = d.people.filter((p) => p.state === "removed");
-          const v: View3 = view ?? (open.length ? "requests" : "everyone");
+          const v: View3 = view ?? (open.length ? "requests" : d.batches.length ? "batches" : "everyone");
           const s = search.trim().toLowerCase();
           const list = (v === "removed" ? removed : d.people).filter((p) => !s || `${p.name} ${p.email ?? ""} ${p.rollNumber ?? ""}`.toLowerCase().includes(s));
           const write = canWrite && d.canWrite;
@@ -225,14 +257,21 @@ export function RemovePeopleScreen() {
             <>
               <ScrollTabs
                 tabs={[
+                  ...(d.batches.length ? [{ id: "batches" as const, name: "Batches" }] : []),
                   { id: "requests" as const, name: `Asked to delete${open.length ? ` (${open.length})` : ""}` },
-                  { id: "everyone" as const, name: "Everyone" },
-                  { id: "removed" as const, name: `Removed${removed.length ? ` (${removed.length})` : ""}` },
+                  { id: "everyone" as const, name: "Students and staff" },
+                  { id: "removed" as const, name: `Ended${removed.length ? ` (${removed.length})` : ""}` },
                 ]}
                 value={v}
                 onChange={setView}
               />
-              {v === "requests" ? (
+              {v === "batches" ? (
+                <RowList>
+                  {d.batches.map((b) => (
+                    <Row key={b.id} testID={`end-batch-${b.id}`} title={b.name} meta={`${b.people} ${b.people === 1 ? "person" : "people"}`} trailing={<Status tone={b.ended ? "quiet" : "ok"}>{b.ended ? "Ended" : "Running"}</Status>} chevron={write} onPress={write ? () => setPick({ t: { kind: "batch", id: b.id, name: b.name, confirmWord: b.name, state: b.ended ? "removed" : "active" } }) : undefined} />
+                  ))}
+                </RowList>
+              ) : v === "requests" ? (
                 <View style={{ gap: space[2] }}>
                   <T v="small" tone="muted">
                     People who asked, from the app, for their account to be deleted. Approve to delete it, or decline to keep it.
@@ -240,7 +279,7 @@ export function RemovePeopleScreen() {
                   {!d.requestsReady ? (
                     <Quiet>Requests are not stored yet. Each one still reaches you as a notification.</Quiet>
                   ) : d.requests.length ? (
-                    d.requests.map((r) => <RequestLine key={r.id} r={r} canWrite={write} onDelete={(x) => setPick({ t: { id: x.userId, name: x.name, confirmWord: x.confirmWord, state: "active", requestId: x.id, certificates: x.certificates }, step: "delete" })} />)
+                    d.requests.map((r) => <RequestLine key={r.id} r={r} canWrite={write} onDelete={(x) => setPick({ t: { id: x.userId, name: x.name, confirmWord: x.confirmWord, state: "active", requestId: x.id }, step: "delete" })} />)
                   ) : (
                     <Quiet>No one has asked.</Quiet>
                   )}
@@ -251,14 +290,14 @@ export function RemovePeopleScreen() {
                   {list.length ? (
                     <RowList>
                       {list.map((p) => (
-                        <PersonLine key={p.id} p={p} canWrite={write} onPick={(x, step) => setPick({ t: { id: x.id, name: x.name, confirmWord: x.confirmWord, state: x.state, unfinished: x.unfinished, certificates: x.certificates }, step })} />
+                        <PersonLine key={p.id} p={p} canWrite={write} onPick={(x, step) => setPick({ t: { id: x.id, name: x.name, confirmWord: x.confirmWord, state: x.state, unfinished: x.unfinished }, step })} />
                       ))}
                     </RowList>
                   ) : (
-                    <Quiet>{v === "removed" ? "No one is removed." : "No one matches."}</Quiet>
+                    <Quiet>{v === "removed" ? "No one has ended." : "No one matches."}</Quiet>
                   )}
                   <T v="caption" tone="muted">
-                    A Super Admin cannot be removed here. Change them to a View Admin first, in Admins.
+                    A Super Admin cannot be ended here. Change them to a View Admin first, in Admins.
                   </T>
                 </View>
               )}

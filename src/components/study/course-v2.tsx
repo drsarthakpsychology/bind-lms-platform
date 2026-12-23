@@ -336,7 +336,7 @@ export function ModuleViewV2({
         {/* 4 Test */}
         {test ? (
           <Section id="step-test" title="Test, then re-test" className="scroll-mt-shell">
-            <p className="type-body text-muted-foreground">{t ? `Best ${t.best} of ${t.total}. Pass with 80% for your certificate.` : "Pass with 80% for your certificate."}</p>
+            <p className="type-body text-muted-foreground">{t ? `Best ${t.best} of ${t.total}. 80% is a pass. It goes on your record.` : "80% is a pass. It goes on your record."}</p>
             <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
               <Link
                 href={sectionHref(m, test)}

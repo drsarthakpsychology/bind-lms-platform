@@ -55,6 +55,12 @@ export function waitingOf(members: readonly Membership[], now: number): Map<stri
   return first;
 }
 
+/** People with batches, none of which is running and started for them. Pure. */
+export function quietOf(members: readonly Membership[], ended: ReadonlySet<string>, now: number): Set<string> {
+  const live = new Set(members.filter((m) => !ended.has(m.cohort_id) && !startsLater(m.added_at, now)).map((m) => m.user_id));
+  return new Set(members.map((m) => m.user_id).filter((u) => !live.has(u)));
+}
+
 async function membershipsOf(db: EndedDb, userIds: readonly string[]): Promise<Membership[] | null> {
   const want = [...new Set(userIds.filter(Boolean))];
   const out: Membership[] = [];
@@ -86,8 +92,7 @@ export async function quietUserIds(db: EndedDb, userIds: readonly string[], now:
   const members = await membershipsOf(db, userIds);
   if (!members?.length) return new Set();
   const ended = await endedCohortIds(db, members.map((m) => m.cohort_id));
-  const live = new Set(members.filter((m) => !ended.has(m.cohort_id) && !startsLater(m.added_at, now)).map((m) => m.user_id));
-  return new Set(members.map((m) => m.user_id).filter((u) => !live.has(u)));
+  return quietOf(members, ended, now);
 }
 
 /** A person's batches, the one they are in now first: batches already joined (newest first), then the ones still to come (soonest first). */

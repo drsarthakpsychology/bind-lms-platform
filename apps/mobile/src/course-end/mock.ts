@@ -74,7 +74,7 @@ export function courseEndRoute(req: RawRequest, kind: string): RawResponse | nul
     const [, , , id, what] = path.split("/");
     if (!s.ready) return req.method === "GET" && !id ? ok({ v: 1, ready: false, certificate: false, items: [] }) : fail(503, "unavailable", "Not switched on yet.");
     const mine = s.list.filter((x) => x.userId === ME && x.status !== "withdrawn");
-    if (!id && req.method === "GET") return ok({ v: 1, ready: true, certificate: true, items: mine.map(own) } satisfies W.MyCourseRequests);
+    if (!id && req.method === "GET") return ok({ v: 1, ready: true, certificate: true, given: false, standing: { cases: { done: 7, needed: 8 }, attendance: { percent: 76, needed: 80 }, ready: false }, items: mine.map(own) } satisfies W.MyCourseRequests);
     if (!id && req.method === "POST") {
       const again = mine.find((x) => x.clientId === text("clientId"));
       if (again) return ok(own(again));

@@ -415,7 +415,7 @@ function Types() {
             <Locked><>
                 <SwitchRow title="Switched on" meta={open.type === "badge" ? "Students can earn it" : "Drafts can be made"} value={open.enabled} onChange={(v) => { const t = open; setOpen({ ...t, enabled: v }); void run("studio-settings", () => adminCalls.enableType(t.id, v), { done: v ? "Switched on" : "Switched off" }); }} testID="type-enabled" />
                 {open.type === "badge" && open.enabled ? <Button label="Give it by hand" onPress={() => { const b = (badges.data?.items ?? []).find((x) => x.id === open.id) ?? { id: open.id, title: open.title, about: open.description ?? "", enabled: true, issued: open.issued, automatic: !!open.rule }; setOpen(null); setGiving(b); }} testID="type-give" /> : null}
-                {open.type === "certificate" && open.enabled ? <Button label="Who qualifies now" onPress={() => { const t = open; setOpen(null); setEligible(t); }} testID="type-eligible" /> : null}
+                {open.type === "certificate" && open.enabled ? <Button label="Who does not have it" onPress={() => { const t = open; setOpen(null); setEligible(t); }} testID="type-eligible" /> : null}
                 {open.rule ? <Button kind="quiet" label="Change it" onPress={() => { const t = open; setOpen(null); setEditing(t); }} testID="type-edit" /> : null}
               </></Locked>
           </View>
