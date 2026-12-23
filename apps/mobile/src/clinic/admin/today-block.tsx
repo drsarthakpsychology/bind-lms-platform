@@ -10,7 +10,7 @@ import { go } from "@/api/prefetch";
 import { Button, Skeleton, SkeletonGroup, T, useBigText } from "@/ds";
 import { Press, RollingNumber } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
-import { adminClinicCalls, useAdminClinicToday } from "../api";
+import { adminClinicCalls, useAdminClinicToday, useBatchesToday } from "../api";
 import type { AdminSession } from "../contract";
 import { isOpdKind, minutesOf, rangeLabel, sessionTitle, timeLabel } from "../logic";
 import { currentSession, openCode, openSession } from "./today";
@@ -21,7 +21,7 @@ import { currentSession, openCode, openSession } from "./today";
  * others are one line each and open their list. Everything else about a
  * session lives on Clinic.
  */
-function NowTile({ s, now }: { s: AdminSession; /** It is running (else it is the next one). */ now: boolean }) {
+function NowTile({ s, now, batch }: { s: AdminSession; batch?: string; /** It is running (else it is the next one). */ now: boolean }) {
   const c = useTheme();
   const { canWrite } = useAdminRole();
   const { run, busy } = useAdminAction();
@@ -46,7 +46,7 @@ function NowTile({ s, now }: { s: AdminSession; /** It is running (else it is th
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <T v="h2">{sessionTitle(s)}</T>
           <T v="small" tone="muted">
-            {s.place || (s.link ? "Online" : "No place yet")}
+            {[batch, s.place || (s.link ? "Online" : "No place yet")].filter(Boolean).join(", ")}
           </T>
         </View>
         {n.expected ? (
@@ -83,7 +83,7 @@ function NowTile({ s, now }: { s: AdminSession; /** It is running (else it is th
 }
 
 /** Another session of the day: when, what, where, how many came. */
-function SessionLine({ s, over }: { s: AdminSession; over: boolean }) {
+function SessionLine({ s, over, batch }: { s: AdminSession; over: boolean; /** The batch, when the admin sees more than one. */ batch?: string }) {
   const c = useTheme();
   const large = useBigText();
   const n = s.counts;
@@ -93,7 +93,7 @@ function SessionLine({ s, over }: { s: AdminSession; over: boolean }) {
     <Press
       testID={`home-s-${s.id}-row`}
       accessibilityRole="button"
-      accessibilityLabel={[sessionTitle(s), rangeLabel(s.start, s.end), s.place, off ? "Cancelled" : came ? `${n.in + n.out} of ${n.expected} came` : "Nobody listed"].filter(Boolean).join(". ")}
+      accessibilityLabel={[sessionTitle(s), batch, rangeLabel(s.start, s.end), s.place, off ? "Cancelled" : came ? `${n.in + n.out} of ${n.expected} came` : "Nobody listed"].filter(Boolean).join(". ")}
       onPress={() => openSession(s.id)}
       innerStyle={{ minHeight: layout.row + 8, flexDirection: "row", alignItems: "center", gap: space[2], paddingVertical: space[3] }}
     >
@@ -105,7 +105,7 @@ function SessionLine({ s, over }: { s: AdminSession; over: boolean }) {
           {sessionTitle(s)}
         </T>
         <T v="small" tone="muted" num>
-          {off ? "Cancelled" : [`Until ${timeLabel(s.end)}`, came ? "" : "nobody listed"].filter(Boolean).join(", ")}
+          {off ? "Cancelled" : [batch ?? "", `Until ${timeLabel(s.end)}`, came ? "" : "nobody listed"].filter(Boolean).join(", ")}
         </T>
       </View>
       {came ? (
@@ -135,18 +135,30 @@ export function TodaySessionsSkeleton() {
 /** Admin Today's sessions. Quiet when the server has no schedule yet. */
 export function AdminTodayBlock() {
   const q = useAdminClinicToday();
-  const d = q.data;
-  if (!d) return q.isPending && q.fetchStatus === "fetching" ? <TodaySessionsSkeleton /> : null;
+  const all = useBatchesToday();
+  if (!q.data) return q.isPending && q.fetchStatus === "fetching" ? <TodaySessionsSkeleton /> : null;
   const minute = minuteNow();
-  const cur = d.sessions.find((s) => s.id === currentSession(d.sessions, minute) && minutesOf(s.end) > minute);
-  const rest = d.sessions.filter((s) => s !== cur);
+  // Every batch the admin sees; one class for two batches is one session, with no batch name.
+  const names = new Map<string, string | undefined>();
+  const sessions: AdminSession[] = [];
+  for (const b of all.list)
+    for (const s of b.d.sessions) {
+      if (names.has(s.id)) names.set(s.id, undefined);
+      else {
+        names.set(s.id, all.many && s.cohortIds.length < 2 ? b.name : undefined);
+        sessions.push(s);
+      }
+    }
+  sessions.sort((x, y) => (x.start < y.start ? -1 : x.start > y.start ? 1 : 0));
+  const cur = sessions.find((s) => s.id === currentSession(sessions, minute) && minutesOf(s.end) > minute);
+  const rest = sessions.filter((s) => s !== cur);
   return (
-    <Group title="Sessions today" count={d.sessions.length || undefined} action={{ label: "Clinic", onPress: () => go("/admin/clinic"), testID: "home-clinic" }}>
-      {cur ? <NowTile s={cur} now={minutesOf(cur.start) <= minute} /> : null}
+    <Group title="Sessions today" count={sessions.length || undefined} action={{ label: "Clinic", onPress: () => go("/admin/clinic"), testID: "home-clinic" }}>
+      {cur ? <NowTile s={cur} batch={names.get(cur.id)} now={minutesOf(cur.start) <= minute} /> : null}
       {rest.length ? (
         <Panel rows>
           {rest.map((s) => (
-            <SessionLine key={s.id} s={s} over={minutesOf(s.end) <= minute} />
+            <SessionLine key={s.id} s={s} batch={names.get(s.id)} over={minutesOf(s.end) <= minute} />
           ))}
         </Panel>
       ) : cur ? null : (

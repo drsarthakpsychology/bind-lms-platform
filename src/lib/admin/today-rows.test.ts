@@ -10,6 +10,11 @@ describe("admin Today, waiting list", () => {
     expect(rows.map((r) => [r.label, r.count])).toEqual([["Requests", 3], ["Papers of offline cases", null], ["Doubts", 4]]);
     expect(waitingTotal(rows)).toBe(7);
   });
+  it("a student who needs an OPD day is named and opens the day picker with them picked; several open Requests", () => {
+    const asha = { userId: "u1", name: "Asha" };
+    expect(waitingRows([c("2", { needsDay: [asha] })], none, true)).toMatchObject([{ label: "Asha needs an OPD day", count: 1, href: "/admin/clinic/opd-day?cohort=2&student=u1" }]);
+    expect(waitingRows([c("2", { needsDay: [asha, { userId: "u2", name: "Dev" }] })], none, true)).toMatchObject([{ label: "Students who need an OPD day", count: 2, href: "/admin/clinic/requests?cohort=2" }]);
+  });
   it("names the batch only when there is more than one, and opens that batch", () => {
     expect(waitingRows([c("2", { requests: 1 })], none, true)[0]).toMatchObject({ label: "Requests", href: "/admin/clinic/requests?cohort=2" });
     expect(waitingRows([c("2"), c("3", { requests: 1 })], none, true)[0]).toMatchObject({ label: "Requests, Cohort 3", href: "/admin/clinic/requests?cohort=3" });

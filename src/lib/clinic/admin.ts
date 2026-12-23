@@ -121,9 +121,11 @@ export async function overview(db: Db, cohort: string | null | undefined, canWri
   const pendingLeave = b.leaves.filter((l) => l.status === "pending").length + (await waitingElsewhere(db, cohortId));
   const logsDue = people.reduce((n, p) => n + myVisits(b, p.userId, today).filter(owesCases).length, 0);
   const toMark = opdToMark(b, people.map((p) => p.userId), now);
+  const { needsDay } = await import("./needs-day");
+  const owed = await needsDay(db, cohortId, people, today);
   // "Add next session" copies this one (any day, not just the day shown).
   const last = lastSessionOf(b.sessions.map(toSession));
-  return { v: 1, cohorts, cohortId, today, date: day, sessionDays, sessions: bySchedule(sessions), pendingLeave, logsDue, canWrite, ...(toMark.length ? { toMark } : {}), ...(last ? { lastSession: last } : {}) };
+  return { v: 1, cohorts, cohortId, today, date: day, sessionDays, sessions: bySchedule(sessions), pendingLeave, logsDue, canWrite, ...(toMark.length ? { toMark } : {}), ...(owed.length ? { needsDay: owed } : {}), ...(last ? { lastSession: last } : {}) };
 }
 
 /** Someone has an attendance mark on the session, or a leave request for it that still counts. */

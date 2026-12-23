@@ -91,7 +91,7 @@ export async function loadAdminToday(me: Profile, now: number): Promise<AdminTod
     });
     sessions.sort((a, b) => a.start.localeCompare(b.start));
     const toMark = mergeToMark(parts.map(([ov]) => (ov?.ok ? (ov.data.toMark ?? []) : [])), own.today);
-    return { failed, date: own.today, sessions, toMark, cohorts: parts.map(([, w]) => w) };
+    return { failed, date: own.today, sessions, toMark, cohorts: parts.map(([ov, w]) => ({ ...w, needsDay: ov?.ok ? ov.data.needsDay : undefined })) };
   })();
   const [clinic, submissions, doubts, concerns, replies, enquiries, failedEmails] = await Promise.all([
     clinicP,

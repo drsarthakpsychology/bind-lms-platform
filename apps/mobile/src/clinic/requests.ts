@@ -55,6 +55,7 @@ export function readRequests(v: unknown): W.ClinicRequests {
     cohortId: strOr(r.cohortId),
     canWrite: bool(r.canWrite),
     sections: { leave: part("leave"), opd: part("opd"), online: part("online") },
+    ...(readNeedsDay(r.needsDay).length ? { needsDay: readNeedsDay(r.needsDay) } : {}),
   };
 }
 
@@ -113,6 +114,11 @@ export function lineWords(s: W.ClinicOpdSessionLine): { text: string; tone: "inf
   if (s.left) return { text: `${s.left} not sent yet`, tone: "quiet" };
   return { text: `${s.present} of ${s.expected} present`, tone: "ok" };
 }
+
+/** Students who need an OPD day: the row stays until the server says one was given. */
+export const readNeedsDay = (v: unknown): W.ClinicNeedsDay[] => arr(v).map(obj).map((o) => ({ userId: str(o.userId), name: strOr(o.name), dates: arr(o.dates).map(String) })).filter((o) => o.userId);
+/** The day picker, open with this student already picked. */
+export const giveDayHref = (userId: string): string => `/admin/clinic/opd-day?student=${encodeURIComponent(userId)}`;
 
 export function readAdminVisits(v: unknown): W.ClinicAdminVisitCases {
   const r = obj(v);

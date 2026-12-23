@@ -1816,6 +1816,8 @@ export type ClinicAdminOverview = {
   logsDue: number;
   /** OPD sessions with cases to approve or students not marked, oldest first (absent when there are none, and in older answers). */
   toMark?: ClinicOpdToMark[];
+  /** Students who need an OPD day (as on the Requests page). */
+  needsDay?: ClinicNeedsDay[];
   canWrite: boolean;
   /** The cohort's last session that is on (not OPD, one day first): "Add next session" copies it (absent in older answers or when there is none). */
   lastSession?: ClinicSession;
@@ -3552,7 +3554,10 @@ export type ClinicRequests = {
   cohortId: string | null;
   canWrite: boolean;
   sections: Record<ClinicRequestSection, { waiting: ClinicRequestItem[]; decided: ClinicRequestItem[] }>;
+  /** Students whose OPD day was taken off and who have no other yet: they stay until one is given (absent when nobody, and from older servers). */
+  needsDay?: ClinicNeedsDay[];
 };
+export type ClinicNeedsDay = { userId: string; name: string | null; dates: string[] };
 export type ClinicRequestDecideBody = { source: ClinicRequestSource; id: string; decision: "approve" | "decline" | "take_back"; note?: string; /** The admin saw that their travel partners move too. */ partners?: ClinicPartnerChoice };
 /** `giveDay`: OPD days the student still needs (they could not be put back, or no other day was given). */
 export type ClinicRequestDecideResult = { ok: true; status: ClinicRequestItem["status"]; message: string; giveDay?: { userId: string; dates: string[] } };

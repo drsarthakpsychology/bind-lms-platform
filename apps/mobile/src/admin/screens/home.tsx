@@ -6,7 +6,8 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { AdminTodayBlock } from "@/clinic/admin/today-block";
-import { useAdminClinicToday } from "@/clinic/api";
+import { cohortStore, useBatchesToday } from "@/clinic/api";
+import { giveDayHref } from "@/clinic/requests";
 import { openSession } from "@/clinic/admin/today";
 import type { AdminPapers } from "@/clinic/papers";
 import { useAdminPapers } from "@/clinic/plan-api";
@@ -62,20 +63,29 @@ type Todo = { key: string; count: number; label: string; detail: string; urgent:
  * does not have (or this admin may not open) counts as nothing.
  */
 export function useWaiting(): { list: Todo[]; loading: boolean } {
-  const clinic = useAdminClinicToday();
+  const clinic = useBatchesToday();
   const papersQ = useAdminPapers({ state: "waiting" });
   const enquiriesQ = useEnquiries();
   // The tiles come together: one arriving late would push the page down under a thumb.
-  const loading = [clinic, papersQ, enquiriesQ].some((q) => q.isPending && q.fetchStatus === "fetching");
-  const requests = clinic.data?.pendingLeaves ?? 0;
+  const loading = clinic.loading || [papersQ, enquiriesQ].some((q) => q.isPending && q.fetchStatus === "fetching");
   const papers = papersQ.data;
   const enquiries = enquiriesQ.data?.items;
   // An OPD day's cases are approved on its session (the tile above). Only papers of offline cases stay here.
   const nPapers = papers?.ready ? (papers as AdminPapers).papers.filter((p) => p.caseSource !== "opd").length : 0;
   const nNew = enquiries?.filter((e) => !e.answered).length ?? 0;
   const list: Todo[] = [
-    { key: "papers", count: nPapers, label: "Papers of offline cases", detail: "to accept", urgent: false, go: () => pushOnce("/admin/clinic/papers?show=waiting") },
-    { key: "requests", count: requests, label: "Requests", detail: "to answer", urgent: false, go: () => pushOnce("/admin/clinic/requests") },
+    ...clinic.list.flatMap(({ id, name, d, papers: theirs }, i): Todo[] => {
+      // Opening a row shows that batch in Clinic, so the page holds exactly this many.
+      const at = (href: string) => () => (cohortStore.set({ id }), pushOnce(href));
+      const of = clinic.many ? `, ${name}` : "";
+      const key = (k: string) => (i ? `${k}-${id}` : k);
+      const owed = d.needsDay ?? [];
+      return [
+        { key: key("requests"), count: d.pendingLeaves, label: `Requests${of}`, detail: "to answer", urgent: false, go: at("/admin/clinic/requests") },
+        { key: key("papers"), count: theirs ?? nPapers, label: `Papers of offline cases${of}`, detail: "to accept", urgent: false, go: at("/admin/clinic/papers?show=waiting") },
+        { key: key("needs-day"), count: owed.length, label: owed.length === 1 ? `${owed[0]!.name ?? "A student"} needs an OPD day${of}` : `Need an OPD day${of}`, detail: "pick a day", urgent: false, go: at(owed.length === 1 ? giveDayHref(owed[0]!.userId) : "/admin/clinic/requests") },
+      ];
+    }),
     { key: "enquiries", count: nNew, label: "New enquiries", detail: "to answer", urgent: false, go: () => pushOnce("/admin/people?tab=enquiries") },
   ];
   return { list: list.filter((t) => t.count > 0), loading };
@@ -101,9 +111,17 @@ function NeedHelpBlock() {
   );
 }
 
+/** One row for each session, also when two batches share it. */
+function useToMark() {
+  const seen = new Set<string>();
+  return useBatchesToday()
+    .list.flatMap(({ d }) => d.toMark ?? [])
+    .filter((x) => !seen.has(x.sessionId) && !!seen.add(x.sessionId));
+}
+
 /** OPD days that are over and not marked: first on Today until he marks them, so silence never costs a student a leave. */
 export function ToMarkBlock() {
-  const rows = useAdminClinicToday().data?.toMark ?? [];
+  const rows = useToMark();
   if (!rows.length) return null;
   return (
     <BlockGrid testID="opd-to-mark">
@@ -117,7 +135,7 @@ export function ToMarkBlock() {
 /** The tiles at the top of admin Today. Nothing waiting: no tiles. */
 export function WaitingTiles() {
   const { list: waiting, loading } = useWaiting();
-  const toMark = !!useAdminClinicToday().data?.toMark?.length;
+  const toMark = useToMark().length > 0;
   if (loading)
     return (
       <SkeletonGroup gap={space[2]} testID="waiting-skeleton">
@@ -141,7 +159,9 @@ export function WaitingTiles() {
  * thing is here once; this part is the list.
  */
 export function AdminHomeView({ data }: { data: AdminHome }) {
-  const clinic = useAdminClinicToday().data;
+  const batches = useBatchesToday().list;
+  const logsDue = batches.reduce((n, b) => n + b.d.logsDue, 0);
+  const toMark = useToMark().length > 0;
   const failed = useFailedEmails().data?.items.length ?? 0;
   const reports = useWallReports().data?.length ?? 0;
   const waiting = useWaiting().list;
@@ -155,7 +175,7 @@ export function AdminHomeView({ data }: { data: AdminHome }) {
     ...(data.counts.openComplaints ? [{ key: "concerns", count: data.counts.openComplaints, label: "Private concerns", detail: "Students raised a concern. Answer them first.", urgent: true, go: () => pushOnce("/admin/doubts?view=complaint") }] : []),
     ...(toGrade ? [{ key: "grade", count: toGrade, label: "Tasks to check", detail: "Work students sent in.", urgent: false, go: () => pushOnce("/admin/review") }] : []),
   ];
-  if (clinic?.logsDue) todo.push({ key: "logs", count: clinic.logsDue, label: "Cases not written up", detail: "OPD days with no cases logged yet.", urgent: false, go: () => pushOnce("/admin/clinic/trackers?show=logs") });
+  if (logsDue) todo.push({ key: "logs", count: logsDue, label: "Cases not written up", detail: "OPD days with no cases logged yet.", urgent: false, go: () => pushOnce("/admin/clinic/trackers?show=logs") });
   if (reports && !todo.some((t) => t.key.includes("wall"))) todo.push({ key: "wall", count: reports, label: "Reported doubts", detail: "Doubts and answers students reported. Read and mark handled.", urgent: false, go: () => pushOnce("/admin/wall-reports") });
   if (failed && !todo.some((t) => t.key.includes("email") && t.label.toLowerCase().includes("fail"))) todo.push({ key: "failed-emails", count: failed, label: "Emails that did not arrive", detail: "Send them again, or clear them.", urgent: false, go: () => pushOnce("/admin/failed-emails") });
   // A queue that has its tile is not said again in the list.
@@ -170,7 +190,7 @@ export function AdminHomeView({ data }: { data: AdminHome }) {
               <TodoRow key={t.key} testID={`todo-${t.key}`} count={t.count} label={t.label} detail={t.detail} urgent={t.urgent} onPress={t.go} />
             ))}
           </Panel>
-        ) : waiting.length || clinic?.toMark?.length ? null : (
+        ) : waiting.length || toMark ? null : (
           <Panel>
             <T v="bodyStrong">All clear today</T>
             <T v="small" tone="muted">

@@ -303,7 +303,7 @@ export function adminToday(v: unknown, sessions?: unknown): C.AdminClinicToday {
   const date = str(r.date, today);
   const note = arr(obj(sessions).notes).map(obj).find((n) => n.date === date);
   return {
-    cohorts: arr(r.cohorts).map(ref).filter((c) => c.id),
+    cohorts: arr(r.cohorts).map((c) => ({ ...ref(c), ...(obj(c).ended ? { ended: true } : {}) })).filter((c) => c.id),
     cohortId: strOr(r.cohortId),
     date,
     today,
@@ -313,6 +313,7 @@ export function adminToday(v: unknown, sessions?: unknown): C.AdminClinicToday {
     pendingLeaves: num(r.pendingLeave),
     logsDue: num(r.logsDue),
     toMark: arr(r.toMark).map(obj).filter((x) => x.sessionId && x.label).map((x) => ({ sessionId: str(x.sessionId), label: str(x.label), waiting: num(x.waiting) })),
+    needsDay: arr(r.needsDay).map(obj).filter((x) => x.userId).map((x) => ({ userId: str(x.userId), name: strOr(x.name), dates: arr(x.dates).map(String) })),
     canWrite: bool(r.canWrite),
     lastSession: r.lastSession && typeof r.lastSession === "object" && str(obj(r.lastSession).date) ? session(r.lastSession) : null,
   };

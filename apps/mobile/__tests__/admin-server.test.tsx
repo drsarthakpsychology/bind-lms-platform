@@ -68,7 +68,7 @@ describe("never crash on what the server sends", () => {
     // result does not depend on whether the mock server answered them yet.
     const empty = (data: unknown) => ({ data }) as never;
     const spies = [
-      jest.spyOn(clinicApi, "useAdminClinicToday").mockReturnValue(empty({ pendingLeaves: 0, logsDue: 0 })),
+      jest.spyOn(clinicApi, "useBatchesToday").mockReturnValue({ list: [], many: false, loading: false }),
       jest.spyOn(adminLive, "useFailedEmails").mockReturnValue(empty({ items: [] })),
       jest.spyOn(adminLive, "useWallReports").mockReturnValue(empty([])),
     ];
