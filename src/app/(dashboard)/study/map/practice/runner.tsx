@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, RotateCcw, X } from "lucide-react";
 import { useExplainView, ViewToggle } from "@/components/learn/view-toggle";
 import { cn } from "@/lib/utils";
+import { AskHere } from "@/components/doubts/ask-here";
 import { answerPractice } from "../actions";
 import { QuestionView, type Pick, type QView } from "../question";
 import { btnPlain, btnPrimary } from "../ui";
@@ -15,6 +16,9 @@ import { EmptySticker, EndReaction, ScoreDial, StreakMeter } from "@/components/
 import { queueSave, trySave } from "@/lib/save/client";
 
 export type PracticeQ = QView & { answer: number | boolean; student: string; clinician: string; label: string };
+
+/** An answer in words. */
+const said = (q: PracticeQ, p: number | boolean | null): string | undefined => (typeof p === "boolean" ? (p ? "True" : "False") : p === null ? undefined : q.options?.[p]);
 
 /** A short adaptive round: answer, see why, next. Every answer is saved to the student model. */
 export function PracticeRunner({ questions, title, saving }: { questions: PracticeQ[]; title: string; saving: boolean }) {
@@ -148,6 +152,7 @@ export function PracticeRunner({ questions, title, saving }: { questions: Practi
           <p className="text-foreground">{view === "clinician" ? q.clinician : q.student}</p>
         </div>
       ) : null}
+      {checked ? <AskHere key={q.id} place={{ at: "quiz", page: q.label, q: { key: q.id, text: q.text, right: said(q, q.answer), pick: said(q, picked) } }} /> : null}
       {checked ? (
         <ThumbBar label="Next step">
           <button type="button" className={cn(btnPrimary, "min-h-12 w-full text-base")} onClick={next}>

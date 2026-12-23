@@ -392,7 +392,7 @@ export function CourseTasksV2({ courseId, title, totals, lectures }: { courseId:
 /* Doubts and concerns                                               */
 /* ---------------------------------------------------------------- */
 
-export type DoubtRowV2 = { id: string; title: string; concern: boolean; author: string; cohort: string; when: string; replies: number; solved: boolean };
+export type DoubtRowV2 = { id: string; title: string; concern: boolean; author: string; cohort: string; when: string; replies: number; solved: boolean; place?: string };
 
 export function DoubtsV2({
   ready,
@@ -440,6 +440,7 @@ export function DoubtsV2({
                     <tr key={d.id} className={table.tr}>
                       <td className={table.td}>
                         <Link href={hrefFor(d.id)} className={nameLink}>{d.title}</Link>
+                        {d.place ? <span className="block text-muted-foreground [overflow-wrap:anywhere]">{d.place}</span> : null}
                         {d.concern ? <span className="mt-1 block"><Tag tone="alert">Private concern</Tag></span> : null}
                       </td>
                       <td className={table.td}>
@@ -462,6 +463,7 @@ export function DoubtsV2({
                     meta={
                       <>
                         <span className="block">{d.author} · {d.cohort} · {d.when}</span>
+                        {d.place ? <span className="block [overflow-wrap:anywhere]">{d.place}</span> : null}
                         <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                           <Status tone={st(d).tone}>{st(d).label}</Status>
                           {d.concern ? <Tag tone="alert">Private concern</Tag> : null}

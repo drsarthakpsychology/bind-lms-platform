@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AskHere } from "@/components/doubts/ask-here";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ListTree, Pill } from "lucide-react";
 import type { Med } from "@/lib/meds/types";
@@ -78,6 +79,8 @@ export function MedicinePage({ med, sections, family = null, related, study = nu
                 </MedFold>
               ))}
             </div>
+
+            <AskHere place={{ at: "medicine", page: med.name }} />
 
             <nav aria-label="Related" className="flex min-w-0 flex-col gap-3">
               {family ? (

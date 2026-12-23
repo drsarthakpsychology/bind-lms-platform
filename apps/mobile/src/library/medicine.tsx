@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { AskHere } from "@/screens/doubts/ask-here";
 import { pushOnce } from "@/api/prefetch";
 import { ArrowLeftRight, BookOpen, Dumbbell, Layers } from "lucide-react-native";
 import * as React from "react";
@@ -204,6 +205,8 @@ export function MedicinePageView({ page, jump }: { page: MedicinePage; jump?: st
             </FoldBlock>
           </View>
         ))}
+
+        <AskHere place={{ at: "medicine", page: page.name, path: `/practice/medicines/${page.id}` }} />
 
         <View style={{ gap: space[2] }}>
           <Label>Go deeper</Label>

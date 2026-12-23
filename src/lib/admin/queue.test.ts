@@ -32,3 +32,10 @@ describe("queue", () => {
     expect(doubtViewOf("nonsense")).toBe("concerns");
   });
 });
+
+describe("Answer looks wrong", () => {
+  it("lists open ones only", () => {
+    const row = (id: string, status: "open" | "solved", wrong?: boolean) => ({ id, kind: "doubt" as const, status, replies: 0, title: "t", author: "a", place: { wrong } });
+    expect(doubtQueue([row("1", "open", true), row("2", "solved", true), row("3", "open")], { view: "wrong" }).list.map((d) => d.id)).toEqual(["1"]);
+  });
+});

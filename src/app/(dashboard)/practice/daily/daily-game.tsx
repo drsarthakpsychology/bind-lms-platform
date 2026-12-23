@@ -1,5 +1,6 @@
 "use client";
 
+import { AskHere } from "@/components/doubts/ask-here";
 import * as React from "react";
 import Link from "next/link";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
@@ -842,6 +843,8 @@ function Result({ game, gain, streak, onNextPractice, pending }: { game: Game; g
           ))}
         </ul>
       </div>
+
+      <AskHere place={{ at: "case", page: v.mode === "daily" ? "Daily case" : "Practice case", part: r.answer, q: { key: `daily:${v.caseId}`, text: `${v.mode === "daily" ? "Daily case" : "Practice case"}: ${v.clues[0] ?? r.topic}`, right: r.answer, pick: v.guesses.at(-1)?.name } }} />
 
       <div className="grid gap-2 sm:grid-cols-2">
         {/* Today's case is done: the way on is a new case, not the same one again. */}

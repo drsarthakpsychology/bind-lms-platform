@@ -1,4 +1,5 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
+import { AskHere } from "@/screens/doubts/ask-here";
 import { pushOnce } from "@/api/prefetch";
 import { ArrowRight, Bookmark, BookmarkCheck, Check, X } from "lucide-react-native";
 import * as React from "react";
@@ -203,6 +204,7 @@ export function CaseScreen() {
           </View>
         </Enter>
       ) : null}
+      <AskHere place={{ at: "case", page: c.title, path: `/games/lab/cases/${c.id}` }} />
     </Page>
   );
 }
@@ -253,6 +255,7 @@ function BranchRun({ c, onClose }: { c: Extract<Case, { format: "branching" }>; 
           </View>
         ) : null}
         <View style={{ gap: space[2] }}>
+          <AskHere place={{ at: "case", page: c.title, path: `/games/lab/cases/${c.id}` }} />
           <Label>Your path</Label>
           <StaggerList style={{ gap: space[2] }}>
             {path.map((p, i) => (

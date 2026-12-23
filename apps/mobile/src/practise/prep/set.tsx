@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { AskHere } from "@/screens/doubts/ask-here";
 import { router, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { Bookmark } from "lucide-react-native";
@@ -186,6 +187,7 @@ function PrepQuestion({ set, q, i, marks, saved, onSave, onChecked, onNext, erro
     const r = await play<{ ok: boolean }>("prep", "save", { id: q.id, saved: want }).catch(() => ({ ok: false }));
     if (!r.ok) onSave(!want);
   };
+  const [answered, setAnswered] = React.useState<{ id: string; right: number; pick: number } | null>(null);
   const player = useStepPlay({
     step: stepFromPick(q.id, q.stem, q.options),
     resetKey: q.id,
@@ -199,6 +201,7 @@ function PrepQuestion({ set, q, i, marks, saved, onSave, onChecked, onNext, erro
       const r = await run(() => play<PrepChecked>("prep", "check", { id: q.id, choice: j, ms: Date.now() - started.current }));
       if (!r) return null;
       onChecked(r);
+      setAnswered({ id: q.id, right: r.answer, pick: j });
       const options: StepKey["options"] = {};
       q.options.forEach((_, k) => (options[String(k)] = { grade: k === r.answer ? "best" : "poor" }));
       return { options, explanation: { whyCorrect: r.explanation } };
@@ -224,6 +227,7 @@ function PrepQuestion({ set, q, i, marks, saved, onSave, onChecked, onNext, erro
       <Swap k={q.id} style={{ gap: space[4] }}>
         <QuestionBody q={q} bare />
         {player.body}
+        {answered?.id === q.id ? <AskHere place={{ at: "quiz", page: set.title, path: "/prep", q: { key: q.id, text: q.stem, right: q.options[answered.right], pick: q.options[answered.pick] } }} /> : null}
         <MoveError text={error} />
       </Swap>
     </GameFrame>

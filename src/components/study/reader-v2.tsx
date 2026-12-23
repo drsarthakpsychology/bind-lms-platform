@@ -9,6 +9,7 @@ import { BackLink, HAS_VIEW_TRANSITION, PageMotion } from "@/components/ds";
 import { cn } from "@/lib/utils";
 import { CardDeck, TestRunner } from "./interactive";
 import { SectionMarks } from "./marks";
+import { AskHere } from "@/components/doubts/ask-here";
 import { Toc, useReading, type SectionReaderProps } from "./reader";
 import s from "./study.module.css";
 
@@ -126,6 +127,7 @@ export function SectionReaderV2(props: SectionReaderProps) {
             ))}
             <TestRunner items={mcq} moduleId={`${moduleId}@${section.levelCheck}`} historyTool="study-check" label="Check yourself" intro={[]} />
             {finishButton}
+            <AskHere place={{ at: "notes", page: moduleTitle, part: `${section.num} ${section.title}` }} />
           </div>
         ) : (
           <div className="flex max-w-[68ch] flex-col gap-10">
@@ -141,7 +143,7 @@ export function SectionReaderV2(props: SectionReaderProps) {
               </div>
             ))}
 
-            {section.isTest ? <TestRunner items={mcq} moduleId={moduleId} grade={gradeTest} /> : null}
+            {section.isTest ? <TestRunner items={mcq} moduleId={moduleId} grade={gradeTest} /> : <AskHere place={{ at: "notes", page: moduleTitle, part: `${section.num} ${section.title}` }} />}
 
             {/* Desktop: continue to the next part */}
             {wide && !section.isTest && !atEnd ? (

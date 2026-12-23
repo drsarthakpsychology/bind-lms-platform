@@ -1,5 +1,6 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireSession, requireSuperAdmin, requireSuperAdminSandbox } from "@/lib/auth/guards";
 import { denyUnlessGate } from "@/lib/auth/api-guard";
@@ -11,6 +12,9 @@ import { notifyAdminsOfDoubt, notifyAskerOfReply } from "@/lib/notify/doubts";
 import { currentTestScope } from "@/lib/test-mode/server";
 import { TEST_MODE_REFUSED } from "@/lib/test-mode/rules";
 import { acceptConduct } from "@/lib/wall/conduct";
+import { cleanPlace, encodePlace, plainTopic, type DoubtPlace } from "@/lib/doubts/place";
+import { loadMySpots, type DoubtListItem } from "@/lib/doubts/data";
+import { loadConduct, type ConductState } from "@/lib/wall/conduct";
 import { canMarkSolved, canParticipate, isUuid, type DoubtRow } from "./visibility";
 
 type R = { error: string | null; id?: string };
@@ -62,6 +66,20 @@ async function sameDoubtJustNow(userId: string, title: string, body: string): Pr
   return data?.id ? String(data.id) : null;
 }
 
+/** The row id of one send: the same student and clientId give the same id, so a resend can never post twice. */
+function idFor(userId: string, clientId: string): string {
+  const h = createHash("sha256").update(`doubt:${userId}:${clientId}`).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+
+/** The signed-in student's doubts asked from pages and questions, with any answer, for the Ask button. */
+export async function myDoubtSpots(): Promise<{ owner: string; items: DoubtListItem[]; conduct: ConductState } | null> {
+  const who = await doubtsCaller();
+  if ("error" in who || who.me.role === "admin" || who.me.role === "view_admin") return null;
+  const [items, conduct] = await Promise.all([loadMySpots(who.me.id), loadConduct(who.me)]);
+  return { owner: who.me.id, items, conduct };
+}
+
 /** Post a new doubt. If it reads like a complaint it's filed privately for the admin. */
 export async function askDoubt(input: {
   title: string;
@@ -73,10 +91,15 @@ export async function askDoubt(input: {
   clientId?: string;
   /** The student pressed I agree on the posting rules just now (the app sends it with the post). */
   acceptConduct?: boolean;
+  /** Asked from a page or a question (the Ask button). */
+  place?: DoubtPlace;
+  /** Kept words sent later: refused when someone else is signed in by now. */
+  expectUser?: string;
 }): Promise<R> {
   const who = await doubtsCaller();
   if ("error" in who) return { error: who.error };
   const { me } = who;
+  if (input.expectUser && input.expectUser !== me.id) return { error: "That was written on another account." };
   if (!(await rateLimitWrite(`doubt:${me.id}`, 20))) return { error: "Slow down a moment and try again." };
   const title = clean(input.title, 200);
   const body = clean(input.body, 5000);
@@ -84,7 +107,10 @@ export async function askDoubt(input: {
   // Never blocks the post: before the SQL is pasted nothing is stored.
   if (input.acceptConduct) await acceptConduct(me.id);
   // Try again after a lost answer: the same doubt from this student a moment ago is the one already posted.
-  if (input.clientId) {
+  // (From the Ask button the id below does this, and two questions may get the same words.)
+  const place = cleanPlace(input.place);
+  const fixedId = input.clientId ? idFor(me.id, input.clientId) : null;
+  if (input.clientId && !place) {
     const same = await sameDoubtJustNow(me.id, title, body);
     if (same) return { error: null, id: same };
   }
@@ -92,15 +118,17 @@ export async function askDoubt(input: {
   // The student picks their cohort implicitly: a doubt goes to the cohort they
   // belong to (the first one). Complaints carry no cohort. They go to the admin.
   const cohorts = await loadMyCohorts(me.id);
-  const kind = kindFor(title, body, input.markAs);
+  const kind = kindFor(title, body, place?.wrong ? "doubt" : input.markAs);
   const cohortId = kind === "complaint" ? null : (input.cohortId && cohorts.some((c) => c.id === input.cohortId) ? input.cohortId : cohorts[0]?.id ?? null);
 
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("doubts")
-    .insert({ user_id: me.id, title, body, topic: input.topic ? clean(input.topic, 60) : null, kind, cohort_id: cohortId, status: "open" })
+    .insert({ ...(fixedId ? { id: fixedId } : {}), user_id: me.id, title, body, topic: place ? encodePlace(place) : input.topic ? plainTopic(clean(input.topic, 60)) : null, kind, cohort_id: cohortId, status: "open" })
     .select("id")
     .single();
+  // Already posted by an earlier try.
+  if (error?.code === "23505" && fixedId) return { error: null, id: fixedId };
   if (error || !data) return { error: error?.code === "42P01" ? "The doubts board isn't set up yet. Ask your admin to run the new database step." : "Couldn't post it. Try again." };
   await notifyAdminsOfDoubt({ doubtId: data.id as string, title, body, kind, askerId: me.id });
   refresh();

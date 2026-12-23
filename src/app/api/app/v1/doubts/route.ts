@@ -2,8 +2,9 @@ import { z } from "zod";
 import { idempotencyKey } from "@/lib/idempotency";
 import { askDoubt } from "@/app/(dashboard)/doubts/actions";
 import { loadMyCohorts } from "@/lib/cohorts/access";
-import { doubtsReady, loadDoubts } from "@/lib/doubts/data";
+import { doubtsReady, loadDoubts, loadMySpots } from "@/lib/doubts/data";
 import { doubtError } from "@/lib/app-api/doubts";
+import { PLACE_KINDS } from "@/lib/doubts/place";
 import { loadConduct } from "@/lib/wall/conduct";
 import { evaluate } from "@/lib/auth/api-guard";
 import { appRoute, GATES } from "@/lib/app-api/route";
@@ -12,10 +13,11 @@ import type { AskDoubtResult, DoubtList } from "@/lib/app-api/contract";
 
 export const runtime = "nodejs";
 
-/** GET /api/app/v1/doubts?cohort=&mine=1: the cohort board, the website's loadDoubts (paged). */
+/** GET /api/app/v1/doubts?cohort=&mine=1: the cohort board, the website's loadDoubts (paged). ?spots=1: your own doubts asked from pages, with answers. */
 export const GET = appRoute({ auth: "bearer", gates: GATES.doubts }, async ({ user, query }): Promise<DoubtList> => {
   const isAdmin = user.profile.role === "admin";
   const [cohorts, ready, wall, conduct] = await Promise.all([loadMyCohorts(user.profile.id), doubtsReady(), isAdmin ? Promise.resolve(false) : evaluate(user.profile, [GATES.wall]).then((d) => d.ok), loadConduct(user.profile)]);
+  if (query.get("spots") === "1") return { items: ready && !isAdmin ? await loadMySpots(user.profile.id) : [], nextCursor: null, cohorts: [], ready, wall, conduct };
   const all = ready ? await loadDoubts({ userId: user.profile.id, isAdmin, cohortIds: cohorts.map((c) => c.id), cohortFilter: isAdmin ? query.get("cohort") : null }) : [];
   const rows = query.get("mine") === "1" ? all.filter((d) => d.mine) : all;
   const { limit, cursor } = pageParams(query);
@@ -31,6 +33,10 @@ const askSchema = z.object({
   markAs: z.enum(["doubt", "complaint"]).optional(),
   clientId: z.string().regex(/^[A-Za-z0-9_.:-]{8,100}$/).optional(),
   acceptConduct: z.boolean().optional(),
+  // Checked and trimmed by askDoubt (cleanPlace).
+  place: z
+    .object({ at: z.enum(PLACE_KINDS), page: z.string().max(400), part: z.string().max(400).optional(), path: z.string().max(200), q: z.object({ key: z.string().max(200), text: z.string().max(4000), right: z.string().max(2000).optional(), pick: z.string().max(2000).optional() }).optional(), wrong: z.boolean().optional() })
+    .optional(),
 });
 
 /** POST /api/app/v1/doubts: the website's askDoubt (it rate limits, files complaints privately, answers a resent doubt with the first one, and stores I agree on the posting rules). */

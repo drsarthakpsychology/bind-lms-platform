@@ -1,4 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { AskHere } from "@/screens/doubts/ask-here";
+import { studyKey } from "@/screens/doubts/place";
 import { router, useLocalSearchParams } from "expo-router";
 import { ALargeSmall, ArrowRight, Bookmark, Check, ChevronLeft, ListOrdered, NotebookPen } from "lucide-react-native";
 import * as React from "react";
@@ -68,7 +70,7 @@ function RecallCards({ cards }: { cards: RecallCard[] }) {
 }
 
 /** Self-check questions at the end of a section: tap an answer and it is checked at once, with why. Nothing is sent or scored. */
-function Practice({ items }: { items: Mcq[] }) {
+function Practice({ items, keyBase, where }: { items: Mcq[]; keyBase: string; where: { page: string; part: string; path: string } }) {
   const [picks, setPicks] = React.useState<Record<number, number>>({});
   return (
     <View style={{ gap: space[5] }}>
@@ -79,6 +81,7 @@ function Practice({ items }: { items: Mcq[] }) {
             <Rich text={m.q} v="bodyStrong" />
             <OptionList testID={`practice-${i}`} options={m.options.map(plainText)} picked={p ?? null} checked={p !== undefined} answer={m.answer} onPick={(j) => setPicks((s) => ({ ...s, [i]: j }))} />
             {p !== undefined && m.why ? <HintText testID={`practice-why-${i}`}>{plainText(m.why)}</HintText> : null}
+            {p !== undefined ? <AskHere testID={`practice-ask-${i}`} place={{ at: "quiz", page: where.page, part: where.part, path: where.path, q: { key: studyKey(keyBase, m.q), text: plainText(m.q), right: plainText(m.options[m.answer]!), pick: plainText(m.options[p]!) } }} /> : null}
           </View>
         );
       })}
@@ -90,6 +93,8 @@ export function ReaderBody({ s, view, part, finished }: { s: SectionContent; vie
   const c = useTheme();
   const ctx: BlockContext = { moduleId: s.moduleId, sectionId: s.section.id, view };
   const chunk = s.chunks[part];
+  // The same page and part names as the website's, so a doubt shows on both.
+  const notes = { at: "notes" as const, page: `Module ${s.moduleNum}`, part: `${s.section.num} ${s.section.title}`, path: `/study/${s.moduleId}/${s.section.id}` };
   if (finished || !chunk) {
     return (
       <View style={{ gap: layout.section }} testID="reader-end">
@@ -120,9 +125,10 @@ export function ReaderBody({ s, view, part, finished }: { s: SectionContent; vie
         {s.mcq.length ? (
           <View style={{ gap: space[3] }}>
             <T v="h3">{s.section.levelCheck ? s.section.title : "Check yourself"}</T>
-            <Practice items={s.mcq} />
+            <Practice items={s.mcq} keyBase={s.section.levelCheck ? `${s.moduleId}@${s.section.levelCheck}` : s.moduleId} where={notes} />
           </View>
         ) : null}
+        <AskHere place={notes} />
       </View>
     );
   }
@@ -138,6 +144,7 @@ export function ReaderBody({ s, view, part, finished }: { s: SectionContent; vie
       ) : null}
       {s.chunks.length > 1 ? <T v="h2">{chunk.title}</T> : null}
       <Blocks blocks={chunk.blocks} ctx={ctx} />
+      <AskHere place={notes} />
     </View>
   );
 }

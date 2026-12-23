@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronDown, ListOrdered } from "lucide-r
 import type { Card, Level, Mcq } from "@/lib/study/types";
 import type { ModuleTestGrade } from "@/lib/study/test-grade";
 import { ViewToggle } from "@/components/learn/view-toggle";
+import { AskHere } from "@/components/doubts/ask-here";
 import { CardDeck, TestRunner } from "./interactive";
 import { openedCheckpoint, type CheckLink } from "@/lib/study/checkpoints";
 import { addStudySeconds, emptyState, finishSection, istToday, studyKey, visitSection, type LearnState } from "@/lib/learn/engine";
@@ -362,7 +363,7 @@ export function SectionReader({
             </div>
           ))}
 
-          {section.isTest ? <TestRunner items={mcq} moduleId={moduleId} grade={gradeTest} /> : null}
+          {section.isTest ? <TestRunner items={mcq} moduleId={moduleId} grade={gradeTest} /> : <AskHere place={{ at: "notes", page: moduleTitle, part: `${section.num} ${section.title}` }} />}
 
           {/* Desktop: continue to the next part */}
           {wide && !section.isTest && !atEnd ? (

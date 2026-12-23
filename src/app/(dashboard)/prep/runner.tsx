@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, Check, Eye, R
 import { isPrepRefusal, type PrepQView, type PrepReveal } from "@/lib/prep/view";
 import { cn } from "@/lib/utils";
 import { checkAnswer, revealAnswer, toggleSaved } from "./actions";
+import { AskHere } from "@/components/doubts/ask-here";
 import { KEYS, KeysHint, Options, QuestionBody, useShortcuts } from "./question";
 import { btnPlain, btnPrimary, card } from "./ui";
 import { ThumbBar } from "@/components/mobile/thumb-bar";
@@ -332,6 +333,7 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
           {result.visual ? <PrepVisualView visual={result.visual} /> : null}
         </div>
       )}
+      {result ? <AskHere key={q.id} place={{ at: "quiz", page: label, q: { key: q.id, text: q.stem, right: q.options[result.answer], pick: result.picked === null ? undefined : q.options[result.picked] } }} /> : null}
       {result ? (
         <ThumbBar label="Next step" inlineClassName="md:grid md:grid-cols-2 md:gap-2">
           <Link href={result.learnHref} className={cn(btnPlain, "min-h-12 shrink-0 text-foreground")}>
