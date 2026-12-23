@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
@@ -7,7 +7,6 @@ import { session } from "@/auth";
 import { keyFromReveal, stepFromPick } from "@/practise/player/adapt";
 import { SAMPLE_CASES } from "./rich-sample";
 import { bestOf, HINT_CAP, scoreStep } from "@/practise/player/types";
-import { render } from "./utils";
 
 const params = useLocalSearchParams as jest.Mock;
 

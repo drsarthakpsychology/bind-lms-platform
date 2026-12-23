@@ -11,8 +11,8 @@ describe("command palette search", () => {
   });
 
   it("keyword match finds a tool by its alias", () => {
-    const hits = searchPalette(STATIC_ENTRIES, "sim");
-    expect(hits.map((h) => h.id)).toContain("cr");
+    const hits = searchPalette(STATIC_ENTRIES, "breathing");
+    expect(hits.map((h) => h.id)).toContain("care");
   });
 
   it("finds both leaderboards, each by its own name", () => {
@@ -43,7 +43,6 @@ describe("command palette search", () => {
       visibleEntries(STATIC_ENTRIES, { flags, isAdmin, blocked: (h) => blocked.some((b) => h === b || h.startsWith(`${b}/`)) }).map((e) => e.id);
     const off = ids({ learn: "unlocked" });
     expect(off).not.toContain("reflect");
-    expect(off).not.toContain("cr");
     expect(off).not.toContain("ad-students");
     expect(off).toContain("daily");
     expect(ids({ learn: "unlocked", journal: "unlocked" })).toContain("reflect");
@@ -64,8 +63,8 @@ describe("command palette search", () => {
   });
 
   it("partial word matches", () => {
-    const hits = searchPalette(STATIC_ENTRIES, "consult");
-    expect(hits[0].id).toBe("cr");
+    const hits = searchPalette(STATIC_ENTRIES, "formul");
+    expect(hits[0].id).toBe("formulation");
   });
 
   it("score is higher for label than hint", () => {
@@ -111,7 +110,6 @@ describe("search keeps the top bar's promise: lectures, topics, medicines", () =
 
   it("labels match Practise, with no small counts", () => {
     const label = (id: string) => STATIC_ENTRIES.find((e) => e.id === id)?.label;
-    expect(label("cr")).toBe("AI patient interview");
     expect(label("ethics")).toBe("Law and ethics");
     expect(label("osce")).toBe("Practical exam");
     for (const e of STATIC_ENTRIES) expect(`${e.label} ${e.hint ?? ""}`, e.id).not.toMatch(/\b\d{1,2} (questions|seconds|minutes|cards)\b/);

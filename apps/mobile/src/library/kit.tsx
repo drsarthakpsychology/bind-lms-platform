@@ -1,4 +1,3 @@
-import { Stack } from "expo-router";
 import { ChevronDown, ChevronRight, Search, X } from "lucide-react-native";
 import * as React from "react";
 import { RefreshControl, ScrollView, TextInput, useWindowDimensions, View, type ScrollViewInstance, type StyleProp, type ViewStyle } from "react-native";

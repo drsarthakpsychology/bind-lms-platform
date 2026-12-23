@@ -179,8 +179,7 @@ describe("admin words and sums", () => {
   it("opens the right screen for each admin notice", () => {
     expect(adminHrefFromPush({ admin: "new_doubt", id: "ad1" })).toBe("/admin/doubt/ad1");
     expect(adminHrefFromPush({ admin: "new_enquiry", id: "tanvi@example.com" })).toBe("/admin/person/tanvi%40example.com");
-    expect(adminHrefFromPush({ admin: "falling_behind", id: "u3" })).toBe("/student/u3?tab=activity");
-    expect(adminHrefFromPush({ admin: "falling_behind" })).toBe("/admin/activity?view=behind");
+    expect(adminHrefFromPush({ admin: "falling_behind", id: "u3" })).toBeNull();
     expect(adminHrefFromPush({ notificationId: "n1" })).toBeNull();
     expect(hrefFromPush({ admin: "new_doubt", id: "ad2" })).toBe("/admin/doubt/ad2");
     expect(hrefFromPush({ notificationId: "n1" })).toBe("/notification/n1");

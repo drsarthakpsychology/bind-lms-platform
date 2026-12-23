@@ -28,6 +28,8 @@ describe("lecture-only scope guards", () => {
     expect(lectureOnlyAllowed("/today")).toBe(false);
     expect(lectureOnlyAllowed("/doubts")).toBe(true);
     expect(lectureOnlyAllowed("/progress")).toBe(true);
+    expect(lectureOnlyAllowed("/journey")).toBe(true); // the app's own gate
+    expect(lectureOnlyAllowed("/me/care/breathing")).toBe(true);
     expect(lectureOnlyAllowed("/notifications")).toBe(true);
     // A message opens on its own page; a certificate notice opens My Achievements.
     expect(lectureOnlyAllowed("/notifications/5b0e2a52-6c1e-4d3f-9a59-6a8d8f0f2c11")).toBe(true);

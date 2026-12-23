@@ -105,7 +105,7 @@ function backLabel(href: string): string {
   if (href.startsWith("/games/lab")) return "Back to the Lab";
   if (href.startsWith("/practice/") || href.startsWith("/games/")) return "Back to the game";
   if (href.startsWith("/courses")) return "Back to Lectures";
-  if (href.startsWith("/progress")) return "Back to Progress";
+  if (href.startsWith("/progress")) return "Back to My progress";
   if (href.startsWith("/doubts")) return "Back to Doubts";
   if (href.startsWith("/leaderboard")) return "Back to Leaderboard";
   return "Back";

@@ -30,7 +30,8 @@ export function lectureOnlyAllowed(pathname: string): boolean {
   if (pathname === "/courses" || pathname.startsWith("/courses/")) return true;
   if (pathname === "/assignments") return true;
   if (pathname === "/doubts" || pathname.startsWith("/doubts/")) return true;
-  if (pathname === "/progress") return true;
+  // "/journey" is the name the app's numbers go by (GET /api/app/v1/journey); the page is My progress.
+  if (pathname === "/progress" || pathname === "/journey") return true;
   if (pathname === "/notifications" || pathname.startsWith("/notifications/")) return true;
   // The list and one certificate (/achievements/<id>).
   if (pathname === "/achievements" || pathname.startsWith("/achievements/")) return true;

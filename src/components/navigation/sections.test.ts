@@ -196,7 +196,7 @@ describe("the approved student menu (Nov 2026)", () => {
     const main = STUDENT_ITEMS.filter((i) => !i.section).map((i) => i.label);
     const more = STUDENT_ITEMS.filter((i) => i.section === "More").map((i) => i.label);
     expect(main).toEqual(["Home", "Study", "Lectures", "Assignments", "Medicines", "Practise", "Exam practice"]);
-    expect(more).toEqual(["Progress", "Doubts", "Achievements", "Leaderboard", "Journal"]);
+    expect(more).toEqual(["My progress", "Doubts", "Achievements", "Leaderboard", "Journal"]);
   });
 
   it("each place appears once", () => {
@@ -208,8 +208,8 @@ describe("the approved student menu (Nov 2026)", () => {
     expect(lit("/study/map")).toBe("/progress");
     expect(lit("/study/map/practice")).toBe("/progress");
     expect(lit("/me/record")).toBe("/progress");
-    expect(backTarget("/study/map/practice", null)).toEqual({ href: "/progress", label: "Back to Progress" });
-    expect(backTarget("/me/record", null)).toEqual({ href: "/progress", label: "Back to Progress" });
+    expect(backTarget("/study/map/practice", null)).toEqual({ href: "/progress", label: "Back to My progress" });
+    expect(backTarget("/me/record", null)).toEqual({ href: "/progress", label: "Back to My progress" });
   });
 
   it("lecture-only accounts keep My progress in their own menu", () => {

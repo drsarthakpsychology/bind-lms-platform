@@ -27,7 +27,6 @@ describe("v2 phone tabs", () => {
     ["/progress", "/me"],
     ["/study/map", "/me"],
     ["/me/care", "/me"],
-    ["/practice/leaderboard", "/me"],
     ["/settings", "/me"],
     ["/me", "/me"],
   ])("%s lights %s", (path, tab) => {

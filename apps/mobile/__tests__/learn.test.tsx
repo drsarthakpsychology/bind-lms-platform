@@ -9,7 +9,7 @@ import { hrefFor, pathFromLink } from "@/nav/targets";
 import { AssignmentsBody } from "@/screens/learn/assignments";
 import { LearnHub } from "@/screens/learn/hub";
 import { SavedScreen } from "@/screens/learn/saved";
-import { JourneyScreen } from "@/screens/me/journey";
+import { ProgressScreen } from "@/screens/me/progress";
 import { NoteScreen, NotesScreen } from "@/screens/notes/notes";
 import { findRef, ReferenceEntryScreen, ReferenceScreen, searchRefs } from "@/screens/reference/reference";
 import { withNoteRead } from "@/study/state";
@@ -171,8 +171,8 @@ describe("Learn screens", () => {
     expect(router.push).toHaveBeenLastCalledWith("/assignment/l5");
   });
 
-  it("My journey shows this week, all time and the six numbers", async () => {
-    await render(<JourneyScreen />);
+  it("My progress shows this week, all time and the six numbers", async () => {
+    await render(<ProgressScreen />);
     expect(await screen.findByTestId("journey-week")).toBeTruthy();
     expect(screen.getByLabelText("Points this week. 34")).toBeTruthy();
     expect(screen.getByLabelText("All time. 1240. points")).toBeTruthy();

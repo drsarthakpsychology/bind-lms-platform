@@ -50,7 +50,7 @@ export function MapV2({
   return (
     <PageFrame width="default">
       <header className="flex min-w-0 flex-col gap-1">
-        <BackLink href="/progress">Progress</BackLink>
+        <BackLink href="/progress">My progress</BackLink>
         <h1 className="type-h1 ds-stroke [overflow-wrap:anywhere]">What you know, and what to fix</h1>
         {!isLearner ? <p className="type-small text-muted-foreground">Preview: staff accounts have no map of their own.</p> : null}
       </header>

@@ -2,7 +2,7 @@ import * as React from "react";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
-import { AdminPage, Block, Empty, Figures, Notice, RowItem, RowLink, Rows, Status, link, nameLink, table, type Tone } from "./kit";
+import { AdminPage, Block, Empty, Figures, Notice, RowItem, RowLink, Rows, Status, nameLink, table, type Tone } from "./kit";
 
 /* ---------------------------------------------------------------- */
 /* What's live                                                       */

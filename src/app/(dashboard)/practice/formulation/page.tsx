@@ -1,7 +1,6 @@
 import { GameFrame } from "@/components/play/game-frame";
 import { uiV2 } from "@/lib/ui/v2-server";
 import { PlayStack } from "@/components/play/parts";
-import { Section } from "@/components/ds";
 import { ToolHeader } from "@/components/help/tool-header";
 import { HowToStart } from "@/components/help/how-to";
 import Link from "next/link";
