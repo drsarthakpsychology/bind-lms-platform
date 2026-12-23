@@ -112,6 +112,7 @@ export function AdminTodayBlocks({
 
       <TileGrid label="Your students" className="lg:grid-cols-2!">
         <Tile tone="wash" size={2} art="help" href="/admin/pulse" title="Students who need help" big={needHelp ?? undefined} meta="Quiet, behind, or missing work" />
+        <Tile tone="wash" size={2} href="/admin/activity?view=week" title="This week" meta="Classes, OPD and work, beside the week before" />
       </TileGrid>
 
       {also.length ? (

@@ -1197,3 +1197,24 @@ export type AdminNeedHelp = {
   /** Reasons that could not be checked just now. */
   unchecked: NeedHelpReason[];
 };
+
+/** GET /admin/this-week?back=0 : how the week went, for the running batches this admin sees. Six lines, each with the names behind it. `back`: 1 is last week. */
+export type ThisWeekPerson = { userId: string; name: string; note: string };
+export type ThisWeekLine = {
+  key: "class" | "opd" | "cases" | "work" | "help" | "waiting";
+  label: string;
+  /** "82%", "21 of 24", "38". "None" when nothing of the kind was due. */
+  value: string;
+  /** The week before, in words: "Last week 78%" (absent when it had nothing). */
+  was?: string;
+  people: ThisWeekPerson[];
+};
+export type ThisWeek = {
+  back: number;
+  /** Monday and Sunday, YYYY-MM-DD, India. */
+  from: string;
+  to: string;
+  lines: ThisWeekLine[];
+  /** Lines that could not be counted just now. */
+  failed: string[];
+};

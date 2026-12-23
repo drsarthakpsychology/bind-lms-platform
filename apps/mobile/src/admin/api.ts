@@ -12,7 +12,7 @@ import type * as A from "./contract";
 import type * as X from "./extra";
 import { guarded, useAdminRole, type AdminAction } from "./role";
 import { formEditFrom } from "./form-build";
-import { anyoneResultFrom, arr, badgesFrom, certListFrom, certTypesFrom, cohortFrom, cohortsFrom, courseTasksFrom, drawingFrom, emailReportFrom, enquiriesFrom, formFrom, formsFrom, inboxFrom, issueResultFrom, lectureReviewFrom, needHelpFrom, newKeyFrom, num, obj, peopleFrom, personPageFrom, previewFrom, pushPrefsFrom, safeActivity, safeDoubt, safeDoubts, safeHome, safeMessages, safeStudent, safeStudentList, signOffsFrom, studentDetailsFrom, studentMessagesFrom, studioFrom, studioSettingsFrom, submissionsFrom, systemFrom } from "./safe";
+import { anyoneResultFrom, arr, badgesFrom, certListFrom, certTypesFrom, cohortFrom, cohortsFrom, courseTasksFrom, drawingFrom, emailReportFrom, enquiriesFrom, formFrom, formsFrom, inboxFrom, issueResultFrom, lectureReviewFrom, needHelpFrom, thisWeekFrom, newKeyFrom, num, obj, peopleFrom, personPageFrom, previewFrom, pushPrefsFrom, safeActivity, safeDoubt, safeDoubts, safeHome, safeMessages, safeStudent, safeStudentList, signOffsFrom, studentDetailsFrom, studentMessagesFrom, studioFrom, studioSettingsFrom, submissionsFrom, systemFrom } from "./safe";
 
 /** Admin server data. Every key starts with "admin" so one call refreshes it all after an action. */
 const k = keys.admin;
@@ -60,6 +60,8 @@ export const useStudentDetails = (id: string) => useQuery({ queryKey: k("student
 export const useStudentDoubts = (id: string) => useQuery({ queryKey: k("student-doubts", id), queryFn: async () => safeDoubts(await getAll("/admin/doubts", { student: id, limit: 100 })), enabled: id.length > 0 });
 
 export const useActivity = () => useQuery(adminQo.activity());
+/** How the week went (`back`: 1 is last week). An older week never changes much: the last answer stays while the next loads. */
+export const useThisWeek = (back: number) => useQuery({ queryKey: k("this-week", String(back)), queryFn: async () => thisWeekFrom(await get("/admin/this-week", { back })) });
 export const useNeedHelp = () => useQuery({ queryKey: k("need-help"), queryFn: async () => needHelpFrom(await get("/admin/need-help")) });
 
 export const useBatches = () => useQuery({ queryKey: k("batches3"), queryFn: async () => safeMessages(await get("/admin/messages")) });

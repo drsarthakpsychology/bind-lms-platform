@@ -1,22 +1,24 @@
 import { useLocalSearchParams } from "expo-router";
 import { pushOnce } from "@/api/prefetch";
+import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Row, RowList, RowsSkeleton, screenList } from "@/ds";
-import { EmptyState, ListRow, Screen, SlotRows } from "../ui";
-import { space } from "@/theme";
-import { useActivity, useCohorts, useRefreshAdmin } from "../api";
-import { ago, day, pct } from "../format";
-import { Block, Dot, Figures, FilterChips, Loaded, Meter, Quiet, ScrollTabs, Status, TabSwap } from "../kit";
-import { AdminTop, openStudent } from "../nav";
+import { dateLabel } from "@/clinic/logic";
+import { IconButton, Row, RowList, RowsSkeleton, T } from "@/ds";
+import { Screen } from "../ui";
+import { space, useTheme } from "@/theme";
+import { useActivity, useRefreshAdmin, useThisWeek } from "../api";
+import type { ThisWeekLine } from "../contract";
+import { ago } from "../format";
+import { Block, Dot, Figures, Loaded, Meter, Quiet, ScrollTabs, TabSwap } from "../kit";
+import { openStudent } from "../nav";
 import { NeedHelp } from "./need-help";
 
 const VIEWS = [
   { id: "live" as const, name: "Live" },
   { id: "behind" as const, name: "Need help" },
-  { id: "students" as const, name: "Each student" },
-  { id: "cohorts" as const, name: "Batches" },
+  { id: "week" as const, name: "This week" },
 ];
 type View_ = (typeof VIEWS)[number]["id"];
 
@@ -66,91 +68,79 @@ function Live() {
   );
 }
 
-const SORTS = [
-  { id: "active" as const, name: "Most time" },
-  { id: "quiet" as const, name: "Quietest" },
-  { id: "lectures" as const, name: "Most lectures" },
-  { id: "seen" as const, name: "Seen last" },
-];
-type Sort = (typeof SORTS)[number]["id"];
+/** Lines whose page is somewhere else open it; the others open their names here. */
+const GOES: Partial<Record<ThisWeekLine["key"], string>> = { help: "/admin/activity?view=behind", waiting: "/admin" };
 
-/** The server's 30-day rows: one line per student, sorted the way you pick. */
-export function sortActivity<T extends { min30: number; lecturesDone: number; lastSeen: string | null; name: string }>(rows: T[], by: Sort): T[] {
-  const seen = (r: T) => (r.lastSeen ? Date.parse(r.lastSeen) || 0 : 0);
-  const out = [...rows];
-  if (by === "active") out.sort((a, b) => b.min30 - a.min30);
-  else if (by === "quiet") out.sort((a, b) => a.min30 - b.min30 || seen(a) - seen(b));
-  else if (by === "lectures") out.sort((a, b) => b.lecturesDone - a.lecturesDone);
-  else out.sort((a, b) => seen(b) - seen(a));
-  return out;
-}
-
-function Students() {
-  const q = useActivity();
-  const [by, setBy] = React.useState<Sort>("active");
+/** How the week went, as on the website: six lines, each opens the names behind it. The arrows change the week. */
+export function ThisWeekPart() {
+  const [back, setBack] = React.useState(0);
+  const [open, setOpen] = React.useState<ThisWeekLine["key"] | null>(null);
+  const c = useTheme();
+  const q = useThisWeek(back);
+  const word = back === 0 ? "This week" : back === 1 ? "Last week" : `${back} weeks ago`;
+  const go = (n: number) => {
+    setOpen(null);
+    setBack(n);
+  };
   return (
-    <Loaded q={q} soon what="activity" skeleton={<RowsSkeleton rows={8} />}>
-      {({ data: d }) => {
-        const rows = sortActivity(d.rows, by);
-        const top = Math.max(1, ...rows.map((r) => r.min30));
-        return (
+    <View style={{ gap: space[4] }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
+        <View style={{ flex: 1, minWidth: 0 }} accessibilityLiveRegion="polite">
+          <T v="h2">{word}</T>
+          <T v="small" tone="muted" num testID="week-dates">
+            {q.data ? `${dateLabel(q.data.from)} to ${dateLabel(q.data.to)}` : " "}
+          </T>
+        </View>
+        <IconButton label="The week before" onPress={() => go(back + 1)} testID="week-back">
+          <ChevronLeft size={20} color={c.ink} />
+        </IconButton>
+        {back ? (
+          <IconButton label="The week after" onPress={() => go(back - 1)} testID="week-next">
+            <ChevronRight size={20} color={c.ink} />
+          </IconButton>
+        ) : null}
+      </View>
+      <Loaded q={q} soon what="the week" skeleton={<RowsSkeleton rows={6} />}>
+        {(d) => (
           <>
-            <FilterChips label="Sort" value={by} onChange={setBy} options={SORTS} testID="activity-sort" />
-            {rows.length ? (
-              <SlotRows
-                list={screenList<(typeof rows)[number]>({
-                  data: rows,
-                  keyOf: (r) => r.id,
-                  render: (r, i) => (
-                    <ListRow index={i}>
-                      <Row
-                        testID={`act-${r.id}`}
-                        title={r.name}
-                        meta={[`${Math.round(r.min30 / 60)} h in 30 days`, `${r.activeDays30} days`, `${r.lecturesDone} lectures`, r.lastSeen ? `seen ${ago(r.lastSeen).toLowerCase()}` : "never seen"].join(" · ")}
-                        below={<View style={{ paddingTop: space[1] }}><Meter pct={(r.min30 / top) * 100} tone={r.min30 ? "info" : "warn"} /></View>}
-                        onPress={() => openStudent(r.id, "activity")}
-                      />
-                    </ListRow>
-                  ),
-                })}
-              />
-            ) : (
-              <EmptyState mood="empty" title="No activity yet" body="Students show here once they start." />
-            )}
+            {d.failed.length ? (
+              <T v="small" tone="danger">
+                {`Could not count just now: ${d.failed.join(", ")}. Pull down to try again.`}
+              </T>
+            ) : null}
+            <RowList>
+              {d.lines.map((l) => {
+                const to = GOES[l.key];
+                const on = open === l.key;
+                return (
+                  <Row
+                    key={l.key}
+                    testID={`week-${l.key}`}
+                    title={l.label}
+                    meta={l.was}
+                    trailing={<T v="h3" num>{l.value}</T>}
+                    onPress={to ? () => pushOnce(to) : l.people.length ? () => setOpen(on ? null : l.key) : undefined}
+                    below={
+                      on && !to ? (
+                        <View style={{ paddingTop: space[2] }} testID={`week-${l.key}-names`}>
+                          {l.people.map((p) => (
+                            <Row key={p.userId} title={p.name} meta={p.note} onPress={() => openStudent(p.userId)} testID={`week-${l.key}-${p.userId}`} />
+                          ))}
+                        </View>
+                      ) : undefined
+                    }
+                  />
+                );
+              })}
+            </RowList>
           </>
-        );
-      }}
-    </Loaded>
+        )}
+      </Loaded>
+    </View>
   );
 }
 
-function Cohorts() {
-  const q = useCohorts();
-  return (
-    <Loaded q={q} soon what="batches" skeleton={<RowsSkeleton rows={3} />}>
-      {(d) => (
-        <RowList>
-          {d.items.length ? (
-            d.items.map((c) => (
-              <Row
-                key={c.id}
-                title={c.name}
-                meta={c.status === "upcoming" ? `Starts ${day(c.starts)}` : `${c.activeWeek} of ${c.members} active this week${c.behind ? ` · ${c.behind} behind` : ""}${c.never ? ` · ${c.never} never came in` : ""}`}
-                trailing={<Status tone={c.status === "active" ? "ok" : c.status === "upcoming" ? "info" : "quiet"}>{c.status === "active" ? "Running" : c.status === "upcoming" ? "Upcoming" : "Ended"}</Status>}
-                below={c.status === "upcoming" ? undefined : <View style={{ paddingTop: space[1] }}><Meter pct={c.pct} label={`${c.pct}%`} /></View>}
-                onPress={() => pushOnce(`/admin/cohort/${c.id}`)}
-              />
-            ))
-          ) : (
-            <EmptyState mood="empty" title="No batches yet" body="Batches you make show here." />
-          )}
-        </RowList>
-      )}
-    </Loaded>
-  );
-}
-
-/** Activity: who is on now, who needs help, how each cohort is doing. */
+/** Activity: who is on now, who needs help, how the week went. */
 export function AdminActivityScreen() {
   const params = useLocalSearchParams<{ view?: string }>();
   const asked = VIEWS.some((v) => v.id === params.view) ? (params.view as View_) : null;
@@ -166,7 +156,7 @@ export function AdminActivityScreen() {
     <Screen listSlot title="Activity" testID="admin-activity" gap={space[5]} onRefresh={refresh} refreshing={refreshing}>
       <ScrollTabs tabs={VIEWS} value={view} onChange={setView} />
       <TabSwap tabs={VIEWS} value={view} gap={space[5]}>
-        {view === "live" ? <Live /> : view === "behind" ? <NeedHelp /> : view === "students" ? <Students /> : <Cohorts />}
+        {view === "live" ? <Live /> : view === "behind" ? <NeedHelp /> : <ThisWeekPart />}
       </TabSwap>
     </Screen>
   );

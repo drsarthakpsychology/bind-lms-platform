@@ -46,7 +46,7 @@ export function AdminHomeV2({
         <>
           <Link className={link} href="/admin/students">{students} students</Link>
           {" · "}
-          <Link className={link} href="/admin/activity?view=cohorts">{activeThisWeek} active this week</Link>
+          <Link className={link} href="/admin/activity?view=week">{activeThisWeek} active this week</Link>
           {" · "}
           <Link className={link} href="/admin/students/logins">{neverIn} never signed in</Link>
         </>
@@ -116,7 +116,7 @@ export function AdminHomeV2({
         </Block>
       </div>
 
-      <Block title="Batches" action={<Link className={link} href="/admin/activity?view=cohorts">Compare</Link>}>
+      <Block title="Batches" action={<Link className={link} href="/admin/activity?view=week">This week</Link>}>
         {cohorts.length ? (
           <>
             {/* Desktop: a table. */}

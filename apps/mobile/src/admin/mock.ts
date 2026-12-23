@@ -428,6 +428,11 @@ export async function adminRoute(req: RawRequest, role: "admin" | "view_admin", 
     return ok<A.AdminActivity>({ v: 1, kind: "admin.activity", data, view, live: empty ? [] : live(), behind, cohorts: empty ? [] : cohorts().filter((c) => c.status !== "upcoming").map((c) => ({ id: c.id, name: c.name, members: c.members, week: c.activeWeek, behind: c.behind, pct: c.pct })), rows: [], items: [] });
   }
 
+  if (is("GET", "/admin/this-week")) {
+    const back = Number(query.back ?? 0) || 0;
+    const who = s.students.slice(0, 2).map((r) => ({ userId: r.id, name: r.name, note: "Missed 1 class" }));
+    return ok<A.ThisWeek>({ back, from: "2026-12-21", to: "2026-12-27", failed: [], lines: empty ? [] : [{ key: "class", label: "Came to class", value: "82%", was: "Week before: 78%", people: who }, { key: "opd", label: "Came to OPD", value: "21 of 24", people: [] }, ...(back ? [] : [{ key: "waiting" as const, label: "Still waiting for you", value: "5", people: [] }])] });
+  }
   if (is("GET", "/admin/need-help")) {
     const students = (empty ? [] : s.students)
       .map((r) => {

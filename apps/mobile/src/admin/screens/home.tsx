@@ -203,10 +203,11 @@ export function AdminHomeView({ data }: { data: AdminHome }) {
         <Row
           testID="home-live"
           title={data.live.length ? `${data.live.length} on VIBHA now` : "Nobody on VIBHA right now"}
-          meta={data.live.length ? "See who and what they are doing" : "See this week in Activity"}
+          meta={data.live.length ? "See who and what they are doing" : "See who came today"}
           icon={<Dot tone={data.live.length ? "ok" : "quiet"} />}
-          onPress={() => pushOnce(data.live.length ? "/admin/activity?view=live" : "/admin/activity")}
+          onPress={() => pushOnce("/admin/activity?view=live")}
         />
+        <Row testID="home-week" title="This week" meta="Classes, OPD and work, beside the week before" icon={<Dot tone="info" />} onPress={() => pushOnce("/admin/activity?view=week")} />
       </Panel>
     </>
   );

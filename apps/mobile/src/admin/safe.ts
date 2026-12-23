@@ -975,6 +975,21 @@ export function studentDetailsFrom(v: unknown): A.AdminStudentDetails {
 }
 
 /** Students who need help: rows without an id or a reason are left out. */
+const WEEK_KEYS = ["class", "opd", "cases", "work", "help", "waiting"] as const;
+export function thisWeekFrom(v: unknown): A.ThisWeek {
+  const d = obj(v);
+  return {
+    back: num(d.back),
+    from: str(d.from),
+    to: str(d.to),
+    failed: arr(d.failed).map((x) => str(x)).filter(Boolean),
+    lines: arr(d.lines)
+      .map(obj)
+      .filter((l) => (WEEK_KEYS as readonly string[]).includes(str(l.key)) && str(l.label))
+      .map((l) => ({ key: l.key as A.ThisWeekLine["key"], label: str(l.label), value: str(l.value), ...(strOr(l.was) ? { was: str(l.was) } : {}), people: arr(l.people).map(obj).map((p) => ({ userId: str(p.userId), name: str(p.name, "Student"), note: str(p.note) })).filter((p) => p.userId) })),
+  };
+}
+
 const draftOf = (v: unknown): A.NeedHelpDraft | null => (str(obj(v).title) && str(obj(v).text) ? { title: str(obj(v).title), text: str(obj(v).text) } : null);
 export function needHelpFrom(v: unknown): A.AdminNeedHelp {
   const d = obj(v);
