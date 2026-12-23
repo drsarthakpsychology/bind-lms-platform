@@ -2,7 +2,7 @@ import type * as React from "react";
 import { Award, BookOpen, CalendarDays, CalendarX2, ClipboardCheck, Dumbbell, Megaphone, Play, ScanLine, Sparkles, Stethoscope, Users } from "lucide-react";
 
 import { CANT_COME_HREF, MY_TEAM_HREF } from "@/components/navigation/blocks-config";
-import { BlockMeter, PageFrame, Row, RowList, Section, Tile, TileGrid, TileProgress } from "@/components/ds";
+import { BlockMeter, PageFrame, Row, RowList, Section, Tile, TileGrid, TileProgress, tileCols } from "@/components/ds";
 import { Bone } from "@/components/ds/loading";
 import { ENDED_STUDENT_LINE } from "@/lib/cohorts/ended";
 import { HomeSaveLine } from "./home-save-line";
@@ -37,6 +37,12 @@ export type HomeBlocksProps = Pick<HomeV2Props, "adminPreview" | "welcomeBack" |
         form: { title: string; meta: string } | null;
         logsDue: number;
       };
+  /**
+   * Assignments slot, right under what is next: what is due, by when, submit
+   * from there. Pass <Suspense fallback={null}><AssignmentsBlock profile={profile} /></Suspense>
+   * (agent/slipping-today). It takes the place of the small Assignments tile.
+   */
+  assignments?: React.ReactNode;
   /** Updates slot: a Tile (UpdateTile), or nothing. */
   updates?: React.ReactNode;
   ended?: boolean;
@@ -46,15 +52,17 @@ export type HomeBlocksProps = Pick<HomeV2Props, "adminPreview" | "welcomeBack" |
 const UP_ICON = { lecture: Play, study: BookOpen, weak: Dumbbell, daily: Stethoscope } as const;
 const line = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(". ") || undefined;
 
-export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress, allDone, goal, quests, upNext, tasksRow, sectionOff, clinic, updates, ended = false, lecturesOnly = false }: HomeBlocksProps) {
+export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress, allDone, goal, quests, upNext, tasksRow, sectionOff, clinic, assignments, updates, ended = false, lecturesOnly = false }: HomeBlocksProps) {
   const c = clinic && clinic !== "failed" ? clinic : null;
   const scanNow = Boolean(c?.scan?.open);
   const main = allDone
     ? { label: "All caught up", title: "Try a case or a weak topic", href: lecturesOnly ? "/courses" : "/practise", meta: null }
     : { label: step.eyebrow, title: step.title, href: step.href, meta: step.meta };
   // Half-width tiles on a phone. An odd one out would leave a hole, so the last one takes the full row.
-  const halves = [c?.cases, tasksRow, c?.form, c?.scan && !scanNow, c?.team, updates, c, clinic === "failed", ended || lecturesOnly].filter(Boolean).length;
+  const tasks = assignments ? null : tasksRow;
+  const halves = [c?.cases, tasks, c?.form, c?.scan && !scanNow, c?.team, updates, c, clinic === "failed", ended || lecturesOnly].filter(Boolean).length;
   const last = halves % 2 ? 2 : 1;
+  const big = [c?.opd, scanNow, true, c?.nextClass].filter(Boolean).length;
   const pct = !allDone && progress && progress.pct > 0 ? progress : null;
   return (
     <PageFrame area="home" className="gap-6 md:gap-8">
@@ -79,7 +87,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
         {c?.note ? <p className="mt-1 rounded-[var(--ds-radius)] bg-[var(--tile-wash)] px-4 py-3 type-small [overflow-wrap:anywhere]">{c.note}</p> : null}
       </header>
 
-      <TileGrid label="Your day">
+      <TileGrid label="Next" className={big === 3 ? "lg:grid-cols-6!" : big === 1 ? "lg:grid-cols-2!" : undefined}>
         {c?.opd?.kind === "day" ? (
           <Tile tone="blue" size={2} art="opd" href="/opd" icon={<Stethoscope />} label="Next OPD" aside={c.opd.time} big={c.opd.big} meta={line(c.opd.now ? null : c.opd.day, c.opd.line)} />
         ) : c?.opd ? (
@@ -94,10 +102,15 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
 
         {c?.nextClass ? <Tile tone="wash" size={2} art="class" href="/schedule" icon={<CalendarDays />} label="Next class" aside={c.nextClass.time} big={c.nextClass.big} meta={line(c.nextClass.now ? null : c.nextClass.day, c.nextClass.title, c.nextClass.line)} /> : null}
 
+      </TileGrid>
+
+      {assignments}
+
+      {halves ? <TileGrid label="More for today" className={tileCols(halves)}>
         {c?.cases ? (
           <Tile
             href={c.cases.papers ? "/opd?view=papers" : "/opd"}
-            label="Cases"
+            label="My cases"
             big={c.cases.big}
             meta={c.cases.papers ? `${c.cases.papers} ${c.cases.papers === 1 ? "PDF" : "PDFs"} to upload` : c.logsDue ? `${c.logsDue} ${c.logsDue === 1 ? "visit needs" : "visits need"} a count` : c.cases.meta}
           >
@@ -105,7 +118,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
           </Tile>
         ) : null}
 
-        {tasksRow ? <Tile href={tasksRow.href} icon={<ClipboardCheck />} label="Tasks" title={tasksRow.meta} /> : null}
+        {tasks ? <Tile href={tasks.href} icon={<ClipboardCheck />} label="Assignments" title={tasks.meta} /> : null}
         {c?.form ? <Tile tone="wash" href="/opd?view=availability" icon={<ClipboardCheck />} label="OPD form" title={c.form.title} meta={c.form.meta} /> : null}
         {c?.scan && !scanNow ? <Tile href="/attendance/scan" icon={<ScanLine />} label="Scan" title={c.scan.title} meta="Opens 30 minutes before" /> : null}
         {c?.team ? <Tile href={MY_TEAM_HREF} icon={<Users />} label="My team" title={c.team.title} meta={c.team.meta} /> : null}
@@ -114,7 +127,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
         {clinic === "failed" ? <Tile size={ended || lecturesOnly ? 1 : last} href="/clinic" icon={<CalendarDays />} label="Clinic" title="Did not load" meta="Tap to try again" /> : null}
 
         {ended || lecturesOnly ? <Tile size={last} href="/achievements" icon={<Award />} label="Certificates" title="See what you earned" /> : null}
-      </TileGrid>
+      </TileGrid> : null}
 
       <HomeSaveLine />
 

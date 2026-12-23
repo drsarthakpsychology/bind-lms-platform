@@ -19,7 +19,7 @@ import { LEARN_MATCH, LIBRARY_MATCH, ME_GROUPS, ME_MATCH, PRACTISE_MATCH, visibl
 /** `clinic`: false for a student whose every batch has ended (nothing left to come to). */
 export type StudentAccess = Access & { clinic?: boolean };
 
-const CLINIC_MATCH = ["/clinic", "/schedule", "/attendance", "/leave", "/opd"];
+const CLINIC_MATCH = ["/clinic", "/schedule", "/attendance", "/leave", "/opd", "/team"];
 const HISTORY: HubRow[] = [
   { href: "/schedule", label: "Schedule", icon: "calendar", full: true },
   { href: "/attendance", label: "My attendance", icon: "clipboardCheck", full: true },
@@ -67,18 +67,17 @@ export function blocksMeGroups(access: StudentAccess): HubGroup[] {
 }
 
 /** The Clinic place: one row per job. Scan is not here: it shows as a tile on a day with a class to scan. */
-export const CLINIC_ROWS: (HubRow & { key: "days" | "opd" | "cant" | "team" | "papers" | "attendance" })[] = [
+export const CLINIC_ROWS: (HubRow & { key: "days" | "cases" | "cant" | "team" | "attendance" })[] = [
   { key: "days", href: "/schedule", label: "Schedule", icon: "calendar" },
-  { key: "opd", href: "/opd", label: "OPD cases", icon: "stethoscope" },
+  { key: "cases", href: "/opd", label: "My cases", icon: "fileUp" },
   { key: "cant", href: "/leave", label: "I can't come", icon: "calendarOff" },
-  { key: "team", href: "/opd?view=availability", label: "My team", icon: "users" },
-  { key: "papers", href: "/opd?view=papers", label: "Case papers", icon: "fileUp" },
+  { key: "team", href: "/team", label: "My team", icon: "users" },
   { key: "attendance", href: "/attendance", label: "My attendance", icon: "clipboardCheck" },
 ];
 
 /** Where "I can't come" and "My team" open, for Today's tiles too: one address each. */
 export const CANT_COME_HREF = "/leave";
-export const MY_TEAM_HREF = "/opd?view=availability";
+export const MY_TEAM_HREF = "/team";
 
 /* ---------------------------------------------------------------- */
 /* Admin                                                             */
@@ -117,8 +116,7 @@ export const ADMIN_PLACES: AdminPlace[] = [
       { href: "/admin/clinic" },
       { href: "/admin/clinic/timetable", rare: true },
       { href: "/admin/clinic/attendance" },
-      { href: "/admin/clinic/leave", inside: ["/admin/clinic/allowances"] },
-      { href: "/admin/clinic/online" },
+      { href: "/admin/clinic/requests", inside: ["/admin/clinic/leave", "/admin/clinic/online", "/admin/clinic/allowances"] },
       { href: "/admin/clinic/opd-board", inside: ["/admin/clinic/opd-board/papers", "/admin/clinic/opd", "/admin/clinic/schedule", "/admin/clinic/teams"] },
       { href: "/admin/clinic/trackers", rare: true },
     ],
@@ -128,10 +126,9 @@ export const ADMIN_PLACES: AdminPlace[] = [
     label: "Teaching",
     icon: "bookOpen",
     tabs: [
-      { href: "/admin/courses", inside: ["/admin/calibration", "/admin/idioms", "/admin/corpus", "/admin/cards"] },
+      { href: "/admin/courses", inside: ["/admin/calibration", "/admin/idioms", "/admin/corpus", "/admin/cards", "/admin/modules"] },
       { href: "/admin/submissions", sub: ["/admin/supervision", "/admin/triage", "/admin/sim-review"] },
       { href: "/admin/lab" },
-      { href: "/admin/modules", rare: true },
       { href: "/admin/psychopharm-review", inside: ["/admin/psychopharm"] },
       { href: "/admin/ai-cases", rare: true },
     ],

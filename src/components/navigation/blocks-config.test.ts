@@ -30,6 +30,7 @@ describe("Blocks, student places", () => {
     ["/attendance/scan", "/clinic"],
     ["/leave", "/clinic"],
     ["/opd", "/clinic"],
+    ["/team", "/clinic"],
     ["/progress", "/me"],
     ["/study/map", "/me"],
     ["/doubts", "/me"],
@@ -89,7 +90,8 @@ describe("Blocks, admin places", () => {
     ["/admin/credentials/issued", "/admin/students", "Certificates"],
     ["/admin/clinic/schedule", "/admin/clinic", "OPD"],
     ["/admin/clinic/session/9", "/admin/clinic", "Clinic"],
-    ["/admin/clinic/allowances", "/admin/clinic", "Leave"],
+    ["/admin/clinic/allowances", "/admin/clinic", "Requests"],
+    ["/admin/clinic/online", "/admin/clinic", "Requests"],
     ["/admin/sim-review", "/admin/courses", "Submitted work"],
     ["/admin/psychopharm/editor/x", "/admin/courses", "Medicines"],
     ["/admin/credentials/settings", "/admin/flags", "Certificate settings"],
@@ -101,7 +103,7 @@ describe("Blocks, admin places", () => {
   });
   it("a tab with several pages shows them in one second row", () => {
     const t = adminPlaceTabs("/admin/learning")!;
-    expect(t.sub.map((x) => x.label)).toEqual(["Activity", "Who needs a nudge", "Learning insights", "Wellbeing check-ins"]);
+    expect(t.sub.map((x) => x.label)).toEqual(["Activity", "Students who need help", "Learning insights", "Wellbeing check-ins"]);
     expect(t.sub.filter((x) => x.current).map((x) => x.label)).toEqual(["Learning insights"]);
   });
 });

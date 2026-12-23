@@ -57,14 +57,22 @@ async function followUpsDue(now: number): Promise<number> {
   return people.filter((p) => p.followUpAt && new Date(p.followUpAt).getTime() <= now + 86400000).length;
 }
 
-async function cohortWaiting(id: string, name: string): Promise<CohortWaiting> {
-  const leave = await orNull(loadLeaveQueue(id, "pending"));
-  const [changes, online, papers] = await Promise.all([
+/**
+ * Everything waiting on the Requests page of one batch: leave, OPD leave, changes of OPD day, online.
+ * At the merge with agent/requests-cases this becomes its own count: `count(loadWaitingRequests(id), (n) => n)`.
+ */
+async function requestsWaiting(id: string): Promise<number | null> {
+  const parts = await Promise.all([
+    count(loadLeaveQueue(id, "pending"), (d) => d.requests.length + (d.daysOff?.length ?? 0)),
     count(loadChangeRequests(id, "pending"), (d) => (d.ready ? d.requests.length : 0)),
     count(loadOnlineQueue(id, "pending"), (d) => (d.ready ? d.counts.pending : 0)),
-    count(opdPapers({ cohort: id, state: "waiting" }), (d) => d.counts?.waiting ?? d.papers.length),
   ]);
-  return { id, name, leave: leave?.ok ? leave.data.requests.length : null, daysOff: leave?.ok ? (leave.data.daysOff?.length ?? 0) : null, changes, online, papers };
+  return parts.reduce<number | null>((n, p) => (n === null || p === null ? null : n + p), 0);
+}
+
+async function cohortWaiting(id: string, name: string): Promise<CohortWaiting> {
+  const [requests, papers] = await Promise.all([requestsWaiting(id), count(opdPapers({ cohort: id, state: "waiting" }), (d) => d.counts?.waiting ?? d.papers.length)]);
+  return { id, name, requests, papers };
 }
 
 export async function loadAdminToday(me: Profile, now: number): Promise<AdminToday> {

@@ -30,7 +30,7 @@ export default async function ClinicPage() {
   if (blocks) {
     const meta: Record<string, string | undefined> = {
       [CANT_COME_HREF]: t?.leavesLeft !== null && t?.leavesLeft !== undefined ? `${leaves(t.leavesLeft)} left` : undefined,
-      "/opd": t?.logsDue ? `${t.logsDue} case ${t.logsDue === 1 ? "count" : "counts"} due` : next,
+      "/opd": t?.logsDue ? `${t.logsDue} to send` : next,
     };
     return (
       <PageFrame title="Clinic">

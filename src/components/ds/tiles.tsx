@@ -21,6 +21,12 @@ import { TileArt, type ArtKind } from "./tile-art";
  */
 export type TileTone = "blue" | "lime" | "wash" | "plain";
 
+/**
+ * How many columns a grid of `n` half-width tiles takes on a wide screen, so
+ * the last row has no hole. The odd one out is `size={2}` (see HubTileGrid).
+ */
+export const tileCols = (n: number): string | undefined => (n < 3 ? "lg:grid-cols-2!" : n === 5 || n === 6 ? "lg:grid-cols-3!" : undefined);
+
 /** Two columns on a phone, four from 1024px. Tiles keep one row height, so the grid stays even. */
 export function TileGrid({ label, className, children }: { label?: string; className?: string; children: React.ReactNode }) {
   return (

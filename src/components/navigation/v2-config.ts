@@ -30,13 +30,13 @@ export const LEARN_GROUPS: HubGroup[] = [
     title: "Classes",
     rows: [
       { href: "/courses", label: "Lectures", icon: "play" },
-      { href: "/assignments", label: "My tasks", icon: "clipboardCheck" },
+      { href: "/assignments", label: "Assignments", icon: "clipboardCheck" },
     ],
   },
   {
-    title: "Study",
+    title: "Read",
     rows: [
-      { href: "/study", label: "Modules", icon: "bookOpen", study: true, full: true },
+      { href: "/study", label: "Study", icon: "bookOpen", study: true, full: true },
       { href: "/study/notes", label: "Quick Notes", icon: "notebook", study: true, full: true },
     ],
   },
@@ -170,7 +170,7 @@ export function v2SidebarItems(access: Access): NavItem[] {
     return [
       { href: "/dashboard", label: "Home", icon: "home", exact: true },
       { href: "/courses", label: "Lectures", icon: "play" },
-      { href: "/assignments", label: "My tasks", icon: "clipboardCheck" },
+      { href: "/assignments", label: "Assignments", icon: "clipboardCheck" },
       { href: "/doubts", label: "Doubts", icon: "doubt" },
       ...visibleRows(ME_GROUPS.flatMap((g) => g.rows).filter((r) => r.href !== "/doubts"), access).map((r) => ({ href: r.href, label: r.label, icon: r.icon, section: "Me" })),
     ];

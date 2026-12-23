@@ -12,7 +12,7 @@ import { UiV2 } from "@/components/ds/v2";
 import { VIEW_MODE_COOKIE } from "../view-mode-constants";
 import { dueLine, GROUP_TITLES, groupTasks, PILL_LABELS, pillState } from "@/lib/course/task-words";
 
-export const metadata = { title: "My tasks" };
+export const metadata = { title: "Assignments" };
 
 /**
  * /assignments: "My tasks". Every lecture task the student can open, grouped:
@@ -36,9 +36,9 @@ export default async function MyTasksPage() {
 
   return (
     <UiV2 on>
-      <PageFrame title="My tasks" width="reading" area="learn">
+      <PageFrame title="Assignments" width="reading" area="learn">
         {groups.length === 0 ? (
-          <EmptyLine title="No tasks yet">Tasks from your lectures show up here.</EmptyLine>
+          <EmptyLine title="No assignments yet">Work from your lectures show up here.</EmptyLine>
         ) : (
           groups.map(({ group, rows: list }) => (
             <Section key={group} id={`tasks-${group}`} title={GROUP_TITLES[group]}>

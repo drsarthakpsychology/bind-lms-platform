@@ -56,6 +56,15 @@ describe("Today, Blocks", () => {
     expect(halves() % 2).toBe(0);
     expect(hrefs().includes("/achievements")).toBe(Boolean(p.ended || p.lecturesOnly));
   });
+  it("the assignments slot sits under what is next and replaces the small tile", () => {
+    const tasksRow = { kind: "tasks" as const, title: "Tasks", meta: "Next due 27 Dec", href: "/assignments" };
+    const { unmount } = render(<HomeBlocks {...base} tasksRow={tasksRow} />);
+    expect(hrefs()).toContain("/assignments");
+    unmount();
+    render(<HomeBlocks {...base} tasksRow={tasksRow} assignments={<p>Slot</p>} />);
+    expect(hrefs()).not.toContain("/assignments");
+    expect(screen.getByRole("list", { name: "Next" }).compareDocumentPosition(screen.getByText("Slot")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
   it("a clinic that did not load says so", () => {
     render(<HomeBlocks {...base} clinic="failed" />);
     expect(screen.getByRole("link", { name: /Did not load/ })).toBeInTheDocument();

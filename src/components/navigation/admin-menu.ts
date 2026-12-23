@@ -6,8 +6,9 @@
  * and OPD, Certificates, Settings, then the rare pages under More.
  *
  * One row per page, and the row's label is the page's own title. Addresses
- * that only send you to another page (calibration, idioms, corpus) and the
- * retired Rounds cards queue keep working but are not listed.
+ * that only send you to another page (calibration, idioms, corpus), the retired
+ * Rounds cards queue and the old Modules page (it changes nothing students see)
+ * keep working but are not listed.
  * blocks-config.ts sorts the same rows into the seven places of Blocks.
  */
 
@@ -59,7 +60,7 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
       { href: "/admin/students/logins", label: "Logins", hint: "Setup links and who never signed in", icon: "key", keywords: ["password", "login", "setup link", "invite"] },
       { href: "/admin/access", label: "Access for many", hint: "Open or close parts for a whole cohort", icon: "key", keywords: ["block", "unblock", "access"] },
       { href: "/admin/activity", label: "Activity", hint: "Who is on, hours and progress", icon: "activity", keywords: ["live", "hours", "engagement", "tracker"] },
-      { href: "/admin/pulse", label: "Who needs a nudge", hint: "Quiet students", icon: "heartPulse", keywords: ["quiet", "behind", "nudge", "pulse"] },
+      { href: "/admin/pulse", label: "Students who need help", hint: "Quiet or falling behind", icon: "heartPulse", keywords: ["who needs a nudge", "quiet", "behind", "nudge", "pulse"] },
       { href: "/admin/people", label: "Enquiries", hint: "People who asked about joining", icon: "radar", keywords: ["people", "pipeline", "leads", "follow up", "crm", "enquiry"] },
       { href: "/admin/enquiries", label: "Website enquiries", hint: "Only the ones from the website form", icon: "clipboardList", keywords: ["enquiry forms", "enquire", "applications"] },
     ],
@@ -69,15 +70,14 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
     rows: [
       { href: "/admin/clinic", label: "Clinic", hint: "Today's sessions, codes and who came", icon: "calendar", keywords: ["clinic today", "clinic", "today", "qr", "code", "start session"], start: true },
       { href: "/admin/clinic/opd-board", label: "OPD", hint: "OPD steps: teams, numbers, schedule, publish", icon: "stethoscope", keywords: ["opd", "rota", "roster", "morning", "evening"], start: true },
-      { href: "/admin/clinic/opd-board/papers", label: "OPD case papers", hint: "Papers to review", icon: "fileCheck", keywords: ["papers", "pdf", "case paper", "upload", "review"] },
+      { href: "/admin/clinic/opd-board/papers", label: "Case PDFs", hint: "Accept what students sent", icon: "fileCheck", keywords: ["opd case papers", "papers", "pdf", "case paper", "upload", "review"] },
       { href: "/admin/clinic/schedule", label: "OPD schedule", hint: "Who goes on which day", icon: "calendar", keywords: ["schedule", "days", "dates away", "time of day"] },
       { href: "/admin/clinic/teams", label: "OPD teams", hint: "Teams, team leads and travel partners", icon: "users", keywords: ["team", "lead", "travel partner"] },
       { href: "/admin/clinic/opd", label: "OPD days", hint: "Seats and settings for OPD days", icon: "clipboardList", keywords: ["opd cases", "cases", "case count", "log"] },
-      { href: "/admin/clinic/leave", label: "Leave", hint: "Approve or turn down leave", icon: "calendarOff", keywords: ["leave requests", "leave", "absent", "holiday"], start: true },
+      { href: "/admin/clinic/requests", label: "Requests", hint: "Leave, OPD leave and online", icon: "calendarOff", keywords: ["leave requests", "online attendance", "online classes", "leave", "opd leave", "online", "absent", "holiday"], start: true },
       { href: "/admin/clinic/allowances", label: "Leaves allowed", hint: "How many leaves each student may take", icon: "calendarOff", keywords: ["allowance", "leave limit"] },
       { href: "/admin/clinic/timetable", label: "Sessions", hint: "The timetable and one-off sessions", icon: "calendar", keywords: ["timetable", "session", "class", "add session"] },
       { href: "/admin/clinic/attendance", label: "Attendance", hint: "Mark or fix attendance", icon: "scan", keywords: ["present", "absent", "mark", "scan", "qr"] },
-      { href: "/admin/clinic/online", label: "Online attendance", hint: "Requests to attend a class online", icon: "play", keywords: ["online classes", "zoom", "online", "link"] },
       { href: "/admin/clinic/trackers", label: "Clinic progress", hint: "Hours, patients seen and logs per student", icon: "chart", keywords: ["trackers", "patients seen", "tracker", "progress", "logs due"] },
     ],
   },
@@ -111,7 +111,6 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
       { href: "/admin/ai-cases", label: "AI practice cases", hint: "Cases made with AI", icon: "sparkles", keywords: ["ai cases", "ai", "generated"] },
       { href: "/admin/sim-review", label: "Practice sessions", hint: "AI patient sessions to review", icon: "mic", keywords: ["sim", "simulated", "consulting room"] },
       { href: "/admin/wall-reports", label: "Reported posts", hint: "Posts students reported", icon: "flag", keywords: ["wall reports", "report", "wall", "post"] },
-      { href: "/admin/modules", label: "Modules", icon: "bookOpen", keywords: ["study modules"] },
     ],
   },
 ];

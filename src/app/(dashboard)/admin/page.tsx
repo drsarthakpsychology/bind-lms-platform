@@ -249,7 +249,7 @@ async function papersToReview(): Promise<number | undefined> {
 }
 
 /** Rows of the older list that Blocks shows in "Waiting for you" already (by page), so nothing is counted twice. */
-const SHOWN = ["/admin/inbox", "/admin/emails", "/admin/people", "/admin/submissions", "/admin/doubts", "/admin/clinic/leave"];
+const SHOWN = ["/admin/inbox", "/admin/emails", "/admin/people", "/admin/submissions", "/admin/doubts", "/admin/clinic/leave", "/admin/clinic/requests"];
 
 async function TodayPage({ me }: { me: NonNullable<Awaited<ReturnType<typeof requireAdmin>>> }) {
   const [today, o] = await Promise.all([loadAdminToday(me, new Date().getTime()), loadAdminOverview({ clinic: true })]);
