@@ -42,6 +42,7 @@ import {
 } from "./data";
 import { checkLeaveSessions, overLimit, sessionsTaken, toLeaveRequest } from "./leave";
 import { myLeaveDaysOff } from "./engine/away-ranges";
+import { findPatientDetails, patientDetailsMessage } from "@/lib/privacy/patient-details";
 import { normalizeCode, parseQr, verifyCode, verifyToken } from "./qr";
 import { addDays, dateRange, hhmm, instant, isDate, mondayOf } from "./time";
 import { opdRoundFields, prefFromOldPick, todayRoundFields } from "./rounds";
@@ -362,6 +363,9 @@ export async function submitCaseLog(db: Db, userId: string, body: ClinicCaseLogB
   const today = todayOf(now);
   if (a.date > today) throw new ApiFail("bad_request", "Send the log on or after the day.");
   await assertCohortOpen(db, a.cohort_id, true);
+  // A patient's name, phone, email or ID number never gets in. The words themselves are not logged.
+  const patient = patientDetailsMessage(findPatientDetails(body.note));
+  if (patient) throw new ApiFail("bad_request", patient);
   const absent = Boolean(body.absent);
   const cases = absent ? 0 : body.cases;
   const sync = await loadRecordSync(db, a.id);

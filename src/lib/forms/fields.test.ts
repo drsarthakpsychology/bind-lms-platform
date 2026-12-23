@@ -75,11 +75,11 @@ describe("validateAnswers", () => {
     if (r.ok) return;
     expect(r.errors).toEqual({
       name: "Please fill this in.",
-      email: "Enter a valid email.",
+      email: "Enter a valid email, like name@gmail.com.",
       phone: "Enter a valid phone number.",
       age: "Enter a number.",
       dob: "Enter a date.",
-      year: "Please fill this in.",
+      year: "Please pick one.",
       topics: "Pick from the list.",
       city: "Pick from the list.",
       ok: "Please tick this box.",
