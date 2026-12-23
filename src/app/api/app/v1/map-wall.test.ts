@@ -84,7 +84,7 @@ describe("map practice", () => {
 describe("class wall, closed on 23 Dec 2026 (installed apps still ask)", () => {
   it("answers an empty wall and writes nothing", async () => {
     expect((await read(await getWall(appReq("/wall"), noParams))).data).toEqual({ posts: [] });
-    const r = await read(await wallWrite(appReq("/wall/posts", { method: "POST", body: { content: "Hello" } }), noParams));
+    const r = await read(await wallWrite(appReq("/wall/posts", { method: "POST", body: { content: "Hello" } }), { params: Promise.resolve({ rest: ["posts"] }) }));
     expect(r.error?.code).toBe("unavailable");
     expect(r.error?.message).toMatch(/closed/);
     expect(G.db.tables.wall_posts ?? []).toEqual([]);
