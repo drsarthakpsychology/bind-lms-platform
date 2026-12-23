@@ -3,9 +3,9 @@ import * as ScreenCapture from "expo-screen-capture";
 import * as React from "react";
 import { Platform } from "react-native";
 
-import { mayCapture, useScreenshotRule, useVideoCaptureBlock, VIDEO_RELEASE_MS, type CaptureState } from "@/lib/screenshots";
+import { keepVideoOnPhone, mayCapture, setCaptureBlock, useScreenshotRule, useVideoCaptureBlock, VIDEO_RELEASE_MS, type CaptureState } from "@/lib/screenshots";
 
-jest.mock("expo-screen-capture", () => ({ preventScreenCaptureAsync: jest.fn(async () => undefined), allowScreenCaptureAsync: jest.fn(async () => undefined) }));
+jest.mock("expo-screen-capture", () => ({ preventScreenCaptureAsync: jest.fn(async () => undefined), allowScreenCaptureAsync: jest.fn(async () => undefined), enableAppSwitcherProtectionAsync: jest.fn(async () => undefined), disableAppSwitcherProtectionAsync: jest.fn(async () => undefined) }));
 
 const block = ScreenCapture.preventScreenCaptureAsync as jest.Mock;
 const allow = ScreenCapture.allowScreenCaptureAsync as jest.Mock;
@@ -68,5 +68,45 @@ describe("who may take screenshots", () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  it("asks again when the phone refuses because its window is not there yet, and stops when no longer wanted", async () => {
+    jest.useFakeTimers();
+    try {
+      block.mockRejectedValueOnce(new Error("no key window")).mockRejectedValueOnce(new Error("no key window"));
+      setCaptureBlock("early", true);
+      await act(async () => void (await jest.advanceTimersByTimeAsync(1600)));
+      expect(block).toHaveBeenCalledTimes(3);
+      block.mockClear();
+      block.mockRejectedValueOnce(new Error("no key window"));
+      setCaptureBlock("early", true);
+      setCaptureBlock("early", false);
+      await act(async () => void (await jest.advanceTimersByTimeAsync(1600)));
+      expect(block).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+});
+
+describe("iPhone, as strong as Android", () => {
+  it("blurs the app switcher while anything is blocked", () => {
+    expect(Platform.OS).toBe("ios");
+    for (const k of ["app", "lecture", "a", "b"]) setCaptureBlock(k, false);
+    (ScreenCapture.enableAppSwitcherProtectionAsync as jest.Mock).mockClear();
+    (ScreenCapture.disableAppSwitcherProtectionAsync as jest.Mock).mockClear();
+    setCaptureBlock("a", true);
+    setCaptureBlock("b", true);
+    expect(ScreenCapture.enableAppSwitcherProtectionAsync).toHaveBeenCalledTimes(1);
+    setCaptureBlock("a", false);
+    expect(ScreenCapture.disableAppSwitcherProtectionAsync).not.toHaveBeenCalled();
+    setCaptureBlock("b", false);
+    expect(ScreenCapture.disableAppSwitcherProtectionAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it("never sends the video to a TV on its own", () => {
+    const player = { allowsExternalPlayback: true };
+    keepVideoOnPhone(player);
+    expect(player.allowsExternalPlayback).toBe(false);
   });
 });

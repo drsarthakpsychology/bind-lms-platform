@@ -224,19 +224,9 @@ When you add or replace a lecture video on the website, it first plays as the fi
 
 ---
 
-## Part 7. iPhone (later)
+## Part 7. iPhone
 
-The code is ready for iPhone (same app, bundle id `com.vibhapsychology.app`). To check it still builds at any time: GitHub > Actions > **App iPhone check** > **Run workflow** (green tick = it compiles; this cannot go on a real iPhone).
-
-What you need before TestFlight:
-
-1. **Apple Developer Program**, USD 99 a year, at **https://developer.apple.com/programs/enroll** with the Apple ID you want to own the app.
-   - Apple accepts **organisation** accounts only for legal entities (a company, LLP, trust or society) with a D-U-N-S number in that entity's name. The policies list VIBHA School of Psychology as a sole proprietorship: Apple asks sole proprietors to enrol as an **individual**, and the App Store then shows your personal name as the seller. If you want "VIBHA School of Psychology" shown, the business must be registered as an entity first.
-   - Approval takes 1 to 14 days.
-2. When approved, tell Claude **"set up iPhone TestFlight"**. Claude will then ask you for:
-   - An **App Store Connect API key**: App Store Connect > **Users and Access** > **Integrations** > **App Store Connect API** > **Generate API Key** (Access: **App Manager**). You give Claude the **Issuer ID**, the **Key ID**, and you add the downloaded `.p8` file as a GitHub secret (Claude tells you the exact name).
-   - For iPhone push: an **APNs key** (Apple Developer > **Certificates, IDs & Profiles** > **Keys** > `+` > tick **Apple Push Notifications service**). You upload it in expo.dev > your project > **Credentials** > iOS.
-3. The App Store needs its own screenshots (6.9-inch iPhone) and the same privacy answers; Claude makes them from this folder.
+All iPhone steps are in **`docs/app/IPHONE_STEPS.md`** (what to buy, what to click, where to paste). The store page texts are in `APP_STORE_LISTING.md` in this folder.
 
 ---
 
@@ -263,5 +253,6 @@ The build buttons in GitHub Actions:
 |---|---|---|
 | **App Android build** | a test `.apk` (also runs by itself on every app change) | testing on your phone |
 | **App Android release** | the signed `.aab` for Google Play and a matching `.apk` | each Play release |
-| **App iPhone check** | an iPhone Simulator build | to prove the iPhone app still compiles |
+| **App iPhone check** | an iPhone Simulator build | to prove the iPhone app still compiles (needs no Apple account) |
+| **App iPhone TestFlight** | the signed iPhone app, sent to TestFlight | each iPhone release (`docs/app/IPHONE_STEPS.md`) |
 | **Lecture qualities** | the four picture qualities for lectures uploaded on the website (runs every 3 hours) | after uploading a lecture, if you do not want to wait |

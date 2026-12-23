@@ -104,6 +104,10 @@ describe("app versions", () => {
     expect(c.security.pinLength).toBe(4);
     expect(c.device).toEqual({ onePhoneAtATime: true, changesPerMonth: 2 });
     expect(c.storeUrl.android).toContain("com.vibhapsychology.app");
+    // The iPhone address appears once the App Store number is set on Vercel.
+    expect(c.storeUrl.ios).toBeNull();
+    expect(buildConfig(new Date(), { APPLE_APP_ID: "id6740000000" }).storeUrl.ios).toBe("https://apps.apple.com/app/id6740000000");
+    expect(buildConfig(new Date(), { APPLE_APP_ID: "com.vibhapsychology.app" }).storeUrl.ios).toBeNull();
     expect(c.support.whatsapp).toMatch(/^https:\/\/wa\.me\/\d+$/);
     expect(c.now).toBe(new Date(NOW).toISOString());
   });

@@ -8,7 +8,7 @@
  *   ANDROID_SHA256_FINGERPRINTS  the app's signing fingerprint(s), comma separated
  *                                (Play Console > App integrity > App signing; and
  *                                the upload key for APKs shared by hand)
- *   APPLE_TEAM_ID                the 10-letter Apple team id (later, for iPhone)
+ *   APPLE_TEAM_ID                the 10-letter Apple team id (docs/app/IPHONE_STEPS.md)
  * Without them the files are served empty, and links simply open the browser.
  */
 export const APP_PACKAGE = "com.vibhapsychology.app";
