@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
@@ -30,9 +30,7 @@ beforeEach(async () => {
 
 const press = async (t: string) => {
   await waitFor(() => expect(screen.getByTestId(t)).toBeTruthy(), { timeout: 4000 });
-  await act(async () => {
-    fireEvent.press(screen.getByTestId(t));
-  });
+  await fireEvent.press(screen.getByTestId(t));
 };
 
 it("a long answer goes plan, write, check, improve, and the first try is kept", async () => {
@@ -40,7 +38,7 @@ it("a long answer goes plan, write, check, improve, and the first try is kept", 
   await render(<WrittenScreen />);
   await waitFor(() => expect(screen.getByText("First, plan it")).toBeTruthy(), { timeout: 4000 });
   await press("to-write");
-  fireEvent.changeText(screen.getByTestId("answer-box"), `About ${point}`);
+  await fireEvent.changeText(screen.getByTestId("answer-box"), `About ${point}`);
   await press("to-check");
   expect(screen.getByText("Now check it")).toBeTruthy();
   expect(screen.getAllByText(/^We saw: /).length).toBeGreaterThan(0);
@@ -55,8 +53,8 @@ it("typed words are there again after the screen was closed", async () => {
   params.mockReturnValue({ kind: "long", id });
   const first = await render(<WrittenScreen />);
   await press("to-write");
-  fireEvent.changeText(screen.getByTestId("answer-box"), "Half an answer");
-  first.unmount();
+  await fireEvent.changeText(screen.getByTestId("answer-box"), "Half an answer");
+  await first.unmount();
   await render(<WrittenScreen />);
   await waitFor(() => expect(screen.getByTestId("answer-box").props.value).toBe("Half an answer"), { timeout: 4000 });
 });
@@ -65,7 +63,7 @@ it("short answers open one question from the start page", async () => {
   params.mockReturnValue({});
   await render(<ShortScreen />);
   await waitFor(() => expect(screen.getByTestId("open-one")).toBeTruthy(), { timeout: 4000 });
-  expect(screen.getByText("40% then 80%")).toBeTruthy();
+  expect(screen.getByText(/40% then 80%/)).toBeTruthy();
 });
 
 it("the outbox keeps only the newest copy of each try", async () => {
