@@ -9,8 +9,12 @@ import { chunk, loadBundle, must, mySessions, summaryOf, todayOf, type Db } from
  * the student's own page and the progress list.
  */
 
-/** Each student's attendance in percent (null: no sessions yet, or no clinic cohort) and what their batch needs. */
-export async function certAttendance(db: Db, userIds: readonly string[], now: number): Promise<CertAttendance> {
+/**
+ * Each student's attendance in percent (null: no sessions yet, or no clinic cohort) and what their
+ * batch needs. `cohortId`: the batch the certificate is for. A student can be in more than one; its
+ * attendance and its number are used, never another batch's. Without it: the batch of their own pages.
+ */
+export async function certAttendance(db: Db, userIds: readonly string[], now: number, cohortId: string | null = null): Promise<CertAttendance> {
   const ids = [...new Set(userIds)];
   const out: CertAttendance["percent"] = Object.fromEntries(ids.map((id) => [id, null]));
   const min: CertAttendance["min"] = Object.fromEntries(ids.map((id) => [id, DEFAULT_ATTENDANCE_MIN]));
@@ -22,7 +26,7 @@ export async function certAttendance(db: Db, userIds: readonly string[], now: nu
   const byCohort = new Map<string, string[]>();
   for (const id of ids) {
     const mine = members.filter((m) => m.user_id === id).sort((a, b) => String(b.added_at ?? "").localeCompare(String(a.added_at ?? "")));
-    const pick = mine.find((m) => set.has(m.cohort_id)) ?? mine[0];
+    const pick = cohortId ? mine.find((m) => m.cohort_id === cohortId) : (mine.find((m) => set.has(m.cohort_id)) ?? mine[0]);
     if (pick) byCohort.set(pick.cohort_id, [...(byCohort.get(pick.cohort_id) ?? []), id]);
   }
   const today = todayOf(now);

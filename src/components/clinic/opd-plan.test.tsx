@@ -173,7 +173,7 @@ describe("case paper upload", () => {
     const second = await go();
     expect(second.ok).toBe(true);
     expect(start.mock.calls.map((c) => (c as unknown as [string, { clientId: string }])[1].clientId)).toEqual(["11111111-1111-4111-8111-111111111111", "11111111-1111-4111-8111-111111111111"]);
-    expect(finish).toHaveBeenCalledWith("p1");
+    expect(finish).toHaveBeenCalledWith("p1", true);
   });
 
   it("each state has its words and one action; upload shows progress then waits for review", async () => {

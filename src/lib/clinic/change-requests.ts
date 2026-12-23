@@ -1,11 +1,14 @@
 import "server-only";
 import { refuseInEngineMode } from "./engine/guard";
-import type { ClinicBatch, ClinicChangeRequestBody, ClinicDayDecisionBody, ClinicDayDecisionRoundFields, ClinicDayRequest, ClinicMakeupOption, ClinicMyRound } from "@/lib/app-api/contract";
+import type { ClinicBatch, ClinicChangeRequestBody, ClinicDayDecisionBody, ClinicDayDecisionRoundFields, ClinicDayRequest, ClinicMakeupOption, ClinicMyRound, ClinicPartnerChoice } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
 import { loadSettings, must, studentCohort, todayOf, type Db } from "./data";
-import { makeupOptions, restoreVisit, type RoundPlan } from "./round-plan";
+import { giveBackAll, rememberAll, teamsBack, type TeamBefore, type UserDays } from "./opd-day-memory";
+import { applyEdit, makeupOptions, planStats, restoreVisit, type RoundInput, type RoundPlan } from "./round-plan";
 import { internals, loadRounds, makeupFor, myRound, publishedRound, ROUNDS_NOT_READY } from "./rounds";
+import { withDaysLock } from "./schedule-lock";
+import { namesOfAll, partedFrom } from "./travel-partners";
 import { isWeekdayRow, loadTeams, nextDaysLine, soft, timesOf, toDayRequest, type DayRequestRow } from "./teams";
 import type { AssignmentRow } from "./types";
 
@@ -82,63 +85,217 @@ export async function changeReplacements(db: Db, cohortId: string, userId: strin
   return list.sort((a, b) => Number(b.ticked) - Number(a.ticked) || Math.abs(Date.parse(a.date) - Date.parse(date)) - Math.abs(Date.parse(b.date) - Date.parse(date)));
 }
 
-/** Takes one visit out of the published plan, with no replacement. */
+/**
+ * Takes one visit out of the published plan with no replacement: the student "needs a day" (shown on
+ * the admin board, and given by the schedule's own repair as soon as a later day is free).
+ */
 function dropVisit(plan: RoundPlan, userId: string, date: string): RoundPlan {
+  const gone = plan.visits.find((v) => v.userId === userId && v.date === date);
+  if (!gone) return plan;
   return {
     ...plan,
-    visits: plan.visits.filter((v) => !(v.userId === userId && v.date === date)),
+    visits: plan.visits.filter((v) => v !== gone),
     people: plan.people.map((p) => (p.userId === userId ? { ...p, visits: Math.max(0, p.visits - 1) } : p)),
+    needsDay: [...(plan.needsDay ?? []).filter((n) => !(n.userId === userId && n.date === date)), { userId, date, batch: gone.batch }].sort((a, b) => a.date.localeCompare(b.date) || a.userId.localeCompare(b.userId)),
   };
 }
 
+type Ctx = Awaited<ReturnType<typeof internals.ctxFor>>;
+/** Kept on the request (`applied`): what was done, and everything needed to put it back exactly. */
+type Applied = {
+  fromDate?: string;
+  toDate?: string | null;
+  toBatch?: ClinicBatch;
+  toTeamId?: string;
+  fromTeamId?: string | null;
+  /** One line for the admin: the team, and anything they still have to do. */
+  told?: string;
+  needsDay?: string[];
+  days?: UserDays[];
+  teams?: TeamBefore[];
+};
+
+/**
+ * Who moves. Travel partners share their days, so a change that parts them is never made quietly:
+ * the admin chooses "together" or "alone". An older app cannot choose, so it is told where to.
+ */
+function movers(ctx: Ctx, plan: RoundPlan, row: DayRequestRow, choice: ClinicPartnerChoice | undefined): string[] {
+  const apart = partedFrom(plan, ctx.input.together, row.user_id, row.kind === "date" ? { kind: "date", date: row.from_date! } : { kind: "batch", to: row.to_batch! });
+  if (!apart.length || choice === "alone") return [row.user_id];
+  if (choice === "together") return [row.user_id, ...apart];
+  const name = (u: string) => ctx.names.get(u);
+  throw new ApiFail("conflict", `${name(row.user_id) ?? "This student"} travels with ${namesOfAll(apart.map(name))}. Approve this on the Requests page: move them together, or only this student.`);
+}
+
+/** The same days for travel partners moved together: only days all of them can come to, with a seat for each. */
+function moveTogether(plan: RoundPlan, input: RoundInput, users: readonly string[], toTeamKey: string): RoundPlan {
+  const mine = input.students.filter((s) => users.includes(s.userId));
+  const away = [...new Set(mine.flatMap((s) => s.unavailable))].sort();
+  const joined = mine.map((s) => s.joinedOn).filter((d): d is string => Boolean(d)).sort().at(-1) ?? null;
+  const weekdays = [...new Set(mine.flatMap((s) => s.weekdays))].sort((a, b) => a - b);
+  const students = input.students.map((s) => (users.includes(s.userId) ? { ...s, unavailable: away, joinedOn: joined, weekdays } : s));
+  let next = plan;
+  users.forEach((userId, i) => {
+    // Seats kept free for the partners still to come.
+    const later = users.length - 1 - i;
+    const days = later ? input.days.map((d) => ({ ...d, seats: d.seats - later })) : input.days;
+    // A lead who moves stops leading the old team (the scheduler moves only students who do not lead).
+    const base = { ...next, teams: next.teams.map((t) => (t.leadId === userId ? { ...t, leadId: null } : t)) };
+    const moved = applyEdit(base, { ...input, students, days }, { action: "move", userId, toTeamKey });
+    if (moved === base) throw new ApiFail("conflict", "That move is not possible right now. Reload and try again.");
+    next = moved;
+  });
+  return { ...next, stats: planStats(next, input) };
+}
+
+/** Which team: the one the admin picked, else a travel partner's own team, else the smallest with room. */
+function pickTeam(ctx: Ctx, row: DayRequestRow, users: readonly string[], asked: string | null): { id: string; name: string } {
+  const want = row.to_batch!;
+  const size = (id: string) => ctx.live.members.filter((m) => m.team_id === id && !users.includes(m.user_id)).length;
+  const fits = (id: string) => size(id) + users.length <= ctx.input.rule.max;
+  const side = ctx.live.teams.filter((t) => t.batch === want);
+  if (asked) {
+    const t = side.find((x) => x.id === asked);
+    if (!t) throw new ApiFail("bad_request", `Pick a ${want} team.`, { fields: ["apply.toTeamId"] });
+    return t;
+  }
+  if (!side.length) throw new ApiFail("conflict", `There is no ${want} team to move into.`);
+  const mates = (ctx.input.together ?? []).find((g) => g.includes(row.user_id)) ?? [];
+  const mateTeam = side.find((t) => ctx.live.members.some((m) => m.team_id === t.id && mates.includes(m.user_id) && !users.includes(m.user_id)));
+  const open = side.filter((t) => fits(t.id)).sort((a, b) => size(a.id) - size(b.id) || a.position - b.position);
+  const t = mateTeam && fits(mateTeam.id) ? mateTeam : open[0];
+  if (!t) throw new ApiFail("conflict", `No ${want} team has room for ${users.length === 1 ? "one more student" : `${users.length} more students`}. Move them by hand in the Published tab.`);
+  return t;
+}
+
+async function setTeams(db: Db, cohortId: string, list: readonly TeamBefore[], actor: string, now: number): Promise<void> {
+  const stamp = new Date(now).toISOString();
+  for (const b of list) {
+    if (b.teamId) must(await db.from("clinic_team_members").upsert({ cohort_id: cohortId, user_id: b.userId, team_id: b.teamId, added_by: actor, added_at: stamp }, { onConflict: "cohort_id,user_id" }), null);
+    else must(await db.from("clinic_team_members").delete().eq("cohort_id", cohortId).eq("user_id", b.userId), null);
+    if (b.pref) must(await db.from("clinic_opd_prefs").upsert(b.pref, { onConflict: "user_id,cohort_id" }), null);
+    else must(await db.from("clinic_opd_prefs").delete().eq("cohort_id", cohortId).eq("user_id", b.userId), null);
+    // Their lead place again, unless the team has a new lead by now.
+    if (b.lead && b.teamId) must(await db.from("clinic_teams").update({ lead_id: b.userId }).eq("id", b.teamId).is("lead_id", null), null);
+  }
+}
+
 /** Applies an approved date or time of day request to the published schedule. Throws (and changes nothing) when it cannot. */
-async function applyChange(db: Db, row: DayRequestRow, body: ClinicDayDecisionBody & ClinicDayDecisionRoundFields, actor: string, now: number): Promise<Record<string, unknown>> {
+async function applyChange(db: Db, row: DayRequestRow, body: ClinicDayDecisionBody & ClinicDayDecisionRoundFields, actor: string, now: number): Promise<Applied> {
   const rounds = await loadRounds(db, row.cohort_id);
   const cur = rounds ? publishedRound(rounds) : null;
   if (!cur || !cur.plan) throw new ApiFail("conflict", "There is no published schedule to change.");
+  const plan = cur.plan;
+  const ctx = await internals.ctxFor(db, cur, now);
+  const rowByKey = new Map(plan.teams.filter((t) => t.teamId).map((t) => [t.key, t.teamId!]));
   if (row.kind === "date") {
     const from = row.from_date!;
     // Today or earlier cannot change, with or without a replacement.
     if (from <= todayOf(now)) throw new ApiFail("conflict", "That date has passed, so it cannot be changed.");
     const to = body.apply?.toDate ?? null;
     const toBatch = body.apply?.toBatch ?? null;
-    if (to) {
-      await internals.liveEdit(db, cur.id, { action: "visit", userId: row.user_id, fromDate: from, toDate: to, ...(toBatch ? { toBatch } : {}), notify: false }, actor, now);
-    } else {
-      const ctx = await internals.ctxFor(db, cur, now);
-      const a = must(await db.from("clinic_opd_assignments").select("id").eq("cohort_id", row.cohort_id).eq("user_id", row.user_id).eq("state", "published").eq("date", from), [] as { id: string }[]);
-      // Nothing to take off (moved by hand, or a newer request already did it): refused, never stored as applied.
-      if (!a.length && !cur.plan.visits.some((v) => v.userId === row.user_id && v.date === from)) throw new ApiFail("conflict", `The student has no visit on ${fmtDay(from)} now, so there is nothing to change.`);
-      if (a.some((x) => ctx.logged.has(x.id))) throw new ApiFail("conflict", "Cases are already logged for that day, so it stays.");
-      const next = dropVisit(cur.plan, row.user_id, from);
-      const rowByKey = new Map(next.teams.filter((t) => t.teamId).map((t) => [t.key, t.teamId!]));
-      await internals.writeDays(db, ctx, next, new Set([row.user_id]), rowByKey, actor, now);
-      for (const x of a) must(await db.from("clinic_opd_assignments").delete().eq("id", x.id).eq("state", "published"), null);
-      await internals.savePlan(db, cur, next, now);
+    // Nothing to take off (moved by hand, or a newer request already did it): refused, never stored as applied.
+    const mine = (ctx.b.assignments as AssignmentRow[]).filter((a) => a.date === from);
+    if (!mine.some((a) => a.user_id === row.user_id) && !plan.visits.some((v) => v.userId === row.user_id && v.date === from)) throw new ApiFail("conflict", `The student has no visit on ${fmtDay(from)} now, so there is nothing to change.`);
+    const users = movers(ctx, plan, row, body.apply?.partners);
+    if (mine.some((a) => users.includes(a.user_id) && ctx.logged.has(a.id))) throw new ApiFail("conflict", "Cases are already logged for that day, so it stays.");
+    let next = plan;
+    for (const u of users) {
+      if (!to) next = dropVisit(next, u, from);
+      else {
+        if (!makeupOptions(next, ctx.input, u, from).some((o) => o.date === to)) throw new ApiFail("bad_request", users.length > 1 ? "That date does not fit all of them. Pick another." : "That date has no free seat. Pick another.", { fields: ["toDate"] });
+        const moved = applyEdit(next, ctx.input, { action: "visit", userId: u, fromDate: from, toDate: to, ...(toBatch ? { toBatch } : {}) });
+        if (moved === next) throw new ApiFail("conflict", "That move is not possible right now. Reload and try again.");
+        next = moved;
+      }
     }
-    return { fromDate: from, toDate: to, ...(toBatch ? { toBatch } : {}) };
+    const days = await rememberAll(
+      db,
+      row.cohort_id,
+      users,
+      async () => {
+        await internals.writeDays(db, ctx, next, new Set(users), rowByKey, actor, now);
+        // A day the live schedule had but the plan did not.
+        for (const a of mine) if (users.includes(a.user_id)) must(await db.from("clinic_opd_assignments").delete().eq("id", a.id).eq("date", from).eq("state", "published"), null);
+        await internals.savePlan(db, cur, next, now);
+      },
+      now,
+    );
+    return { fromDate: from, toDate: to, ...(toBatch ? { toBatch } : {}), days, ...(to ? {} : { needsDay: [from], told: `${users.length > 1 ? "They need" : "The student needs"} a day in place of ${fmtDay(from)}.` }) };
   }
   const want = row.to_batch!;
-  const loaded = (await loadTeams(db, row.cohort_id)) ?? { teams: [], members: [] };
   // Already there (a hand move or a newer request): moving again would move them twice.
-  const nowIn = loaded.members.find((m) => m.user_id === row.user_id)?.team_id;
-  if (nowIn && loaded.teams.some((t) => t.id === nowIn && t.batch === want)) throw new ApiFail("conflict", `The student is already in the ${want}, so there is nothing to change.`);
-  let teamId = body.apply?.toTeamId ?? null;
-  if (teamId) {
-    if (!loaded.teams.some((t) => t.id === teamId && t.batch === want)) throw new ApiFail("bad_request", `Pick a ${want} team.`, { fields: ["apply.toTeamId"] });
-  } else {
-    const size = (id: string) => loaded.members.filter((m) => m.team_id === id).length;
-    teamId = loaded.teams.filter((t) => t.batch === want).sort((a, b) => size(a.id) - size(b.id) || a.position - b.position)[0]?.id ?? null;
-    if (!teamId) throw new ApiFail("conflict", `There is no ${want} team to move into.`);
+  const inTeam = (u: string) => ctx.live.members.find((m) => m.user_id === u)?.team_id ?? null;
+  if (ctx.live.teams.some((t) => t.id === inTeam(row.user_id) && t.batch === want)) throw new ApiFail("conflict", `The student is already in the ${want}, so there is nothing to change.`);
+  // Not in a team yet: added to one, as "Add to schedule" does (nobody to part from).
+  if (!inTeam(row.user_id)) {
+    const team = pickTeam(ctx, row, [row.user_id], body.apply?.toTeamId ?? null);
+    const teams = await teamsNow(db, ctx, plan, [row.user_id]);
+    const days = await rememberAll(db, row.cohort_id, [row.user_id], () => internals.liveEdit(db, cur.id, { action: "add", userId: row.user_id, toTeamId: team.id, notify: false }, actor, now));
+    return { toBatch: want, toTeamId: team.id, fromTeamId: null, days, teams, told: `Now in ${team.name}.` };
   }
-  // The team they came from (read before the move), so a later change of mind can move them back.
-  const fromTeamId = loaded.members.find((m) => m.user_id === row.user_id)?.team_id ?? null;
-  await internals.liveEdit(db, cur.id, { action: fromTeamId ? "move" : "add", userId: row.user_id, toTeamId: teamId, notify: false }, actor, now);
-  return { toBatch: want, toTeamId: teamId, fromTeamId };
+  const users = movers(ctx, plan, row, body.apply?.partners);
+  const team = pickTeam(ctx, row, users, body.apply?.toTeamId ?? null);
+  const key = plan.teams.find((t) => t.teamId === team.id)?.key;
+  if (!key) throw new ApiFail("conflict", "That team is not in this schedule.");
+  const next = moveTogether(plan, ctx.input, users, key);
+  const teams = await teamsNow(db, ctx, plan, users);
+  const stamp = new Date(now).toISOString();
+  let days: UserDays[];
+  try {
+    days = await rememberAll(
+      db,
+      row.cohort_id,
+      users,
+      async () => {
+        for (const b of teams) {
+          if (b.lead) must(await db.from("clinic_teams").update({ lead_id: null }).eq("id", b.teamId!).eq("lead_id", b.userId), null);
+          must(await db.from("clinic_team_members").upsert({ cohort_id: row.cohort_id, user_id: b.userId, team_id: team.id, added_by: actor, added_at: stamp }, { onConflict: "cohort_id,user_id" }), null);
+          must(await db.from("clinic_opd_prefs").upsert({ user_id: b.userId, cohort_id: row.cohort_id, batch: want, set_by: actor, updated_at: stamp }, { onConflict: "user_id,cohort_id" }), null);
+        }
+        await internals.writeDays(db, ctx, next, new Set(users), rowByKey, actor, now);
+        await internals.savePlan(db, cur, next, now);
+      },
+      now,
+    );
+  } catch (e) {
+    await setTeams(db, row.cohort_id, teams, actor, now).catch((x: unknown) => console.error("teams not put back:", x instanceof Error ? x.message : x));
+    throw e;
+  }
+  const noLead = teams.filter((b) => b.lead).map((b) => ctx.live.teams.find((t) => t.id === b.teamId)?.name ?? "Their old team");
+  const short = next.people.filter((p) => users.includes(p.userId) && p.visits < next.visitsEach).length > 0;
+  const told = [`Now in ${team.name}${users.length > 1 ? `, together with ${namesOfAll(users.slice(1).map((u) => ctx.names.get(u)))}` : ""}.`, ...noLead.map((n) => `${n} has no lead now. Pick one.`), ...(short ? ["There were not enough free days: give them more in OPD."] : [])].join(" ");
+  return { toBatch: want, toTeamId: team.id, fromTeamId: inTeam(row.user_id), days, teams, told };
+}
+
+/** Where these students stand now: team, lead, time of day and their line in the plan. */
+async function teamsNow(db: Db, ctx: Ctx, plan: RoundPlan, users: readonly string[]): Promise<TeamBefore[]> {
+  const prefs = must(await db.from("clinic_opd_prefs").select("*").eq("cohort_id", ctx.round.cohort_id).in("user_id", users), [] as (Record<string, unknown> & { user_id: string })[]);
+  return users.map((userId) => {
+    const teamId = ctx.live.members.find((m) => m.user_id === userId)?.team_id ?? null;
+    const pref = prefs.find((p) => p.user_id === userId);
+    const person = plan.people.find((p) => p.userId === userId);
+    return { userId, teamId, lead: ctx.live.teams.some((t) => t.id === teamId && t.lead_id === userId), pref: pref ? { ...pref } : null, person: person ? { ...person } : null };
+  });
 }
 
 /** Approve or not approve a change request (called from the request queue's decision route). */
-export async function decideChange(db: Db, row: DayRequestRow, body: ClinicDayDecisionBody & ClinicDayDecisionRoundFields, actor: string, now: number): Promise<ClinicDayRequest> {
+export async function decideChange(db: Db, row: DayRequestRow, body: ClinicDayDecisionBody & ClinicDayDecisionRoundFields, actor: string, now: number): Promise<ChangeDecided> {
+  return withDaysLock(db, row.cohort_id, async () => decideChangeIn(db, await freshRow(db, row), body, actor, now));
+}
+
+/** `told`: one more line for the admin (which team, what is still to do). */
+export type ChangeDecided = ClinicDayRequest & { told?: string; needsDay?: string[] };
+const decided = (r: DayRequestRow, a: Applied | null): ChangeDecided => ({ ...toDayRequest(r), ...(a?.told ? { told: a.told } : {}), ...(a?.needsDay ? { needsDay: a.needsDay } : {}) });
+
+/** The request as it is now, read inside the lock. */
+async function freshRow(db: Db, row: DayRequestRow): Promise<DayRequestRow> {
+  const now_ = must(await db.from("clinic_day_requests").select("*").eq("id", row.id).maybeSingle(), null as DayRequestRow | null);
+  if (!now_) throw new ApiFail("not_found", "That request was not found. Reload the list.");
+  return { ...now_ };
+}
+
+async function decideChangeIn(db: Db, row: DayRequestRow, body: ClinicDayDecisionBody & ClinicDayDecisionRoundFields, actor: string, now: number): Promise<ChangeDecided> {
   // In a cohort the OPD planner runs, a date or time of day is changed on the OPD board, not here.
   if (body.decision === "approve" && row.kind !== "other") await refuseInEngineMode(db, row.cohort_id);
   // A change of mind (round 15) on a decided request. Older apps never send `change`, so they still get "Already decided".
@@ -156,8 +313,8 @@ export async function decideChange(db: Db, row: DayRequestRow, body: ClinicDayDe
   )[0];
   if (!claimed) throw new ApiFail("conflict", "Already decided. Reload to see it.");
   let done: DayRequestRow = claimed;
+  let applied: Applied | null = null;
   if (body.decision === "approve" && row.kind !== "other") {
-    let applied: Record<string, unknown>;
     try {
       applied = await applyChange(db, row, body, actor, now);
     } catch (e) {
@@ -183,18 +340,25 @@ export async function decideChange(db: Db, row: DayRequestRow, body: ClinicDayDe
     sentBy: actor,
     link: "/opd",
   });
-  return toDayRequest(done);
+  await tellMoved(db, row, applied, actor);
+  return decided(done, applied);
+}
+
+/** A travel partner moved along is told too. */
+async function tellMoved(db: Db, row: DayRequestRow, applied: Applied | null, actor: string): Promise<void> {
+  const others = (applied?.days ?? []).map((d) => d.userId).filter((u) => u !== row.user_id);
+  if (others.length) await notifyClinic({ userIds: others, title: "Your OPD days changed", text: "The student you travel with asked for a change, so your OPD days changed too. Open OPD to see them.", sentBy: actor, link: "/opd" });
 }
 
 /* ------------------------------------------- changing a decided request */
 
-type Applied = { fromDate?: string; toDate?: string | null; toBatch?: ClinicBatch; toTeamId?: string; fromTeamId?: string | null };
 const BY_HAND = "Change the days by hand in the Published tab.";
 
 /**
  * Undoes an applied date or time of day change on the published schedule.
  * Only days from tomorrow on change; past days and days with cases logged
- * never do. Seats and away dates are checked again, and anything that changed
+ * never do. The days (and teams) come back exactly as they were kept when it was
+ * approved, never planned again. Seats and away dates are checked, and anything that changed
  * since (a hand move, a newer schedule) makes it refuse instead of guessing.
  * Throws (and changes nothing) when it cannot.
  */
@@ -207,44 +371,53 @@ async function undoChange(db: Db, row: DayRequestRow, actor: string, now: number
   if (!cur || !cur.plan) throw new ApiFail("conflict", "There is no published schedule to change.");
   if (row.round_id && row.round_id !== cur.id) throw new ApiFail("conflict", `This request was for an older schedule. ${BY_HAND}`);
   const ctx = await internals.ctxFor(db, cur, now);
-  const userId = row.user_id;
+  const list = applied.days;
+  if (!list) throw new ApiFail("conflict", `This was approved before the earlier days were kept, so they cannot be put back exactly. ${BY_HAND}`);
+  const awayOf = (u: string) => ctx.input.students.find((x) => x.userId === u)?.unavailable ?? [];
+  const logged = (u: string, d: string) => (ctx.b.assignments as AssignmentRow[]).some((a) => a.user_id === u && a.date === d && ctx.logged.has(a.id));
+  for (const { userId, mem } of list) {
+    for (const d of mem.added.map((a) => a.date)) if (logged(userId, d)) throw new ApiFail("conflict", `Cases are already logged for ${fmtDay(d)}, so the change stays.`);
+    const past = [...mem.removed.map((x) => x.date), ...mem.added.map((x) => x.date)].filter((d) => d < ctx.window.from).sort()[0];
+    if (past) throw new ApiFail("conflict", `${fmtDay(past)} has passed, so the change stays.`);
+    const away = mem.removed.map((x) => x.date).find((d) => awayOf(userId).includes(d));
+    if (away) throw new ApiFail("conflict", `The student is away on ${fmtDay(away)}, so the change stays.`);
+  }
   if (row.kind === "date") {
     const from = row.from_date!;
-    if (from < ctx.window.from) throw new ApiFail("conflict", `${fmtDay(from)} has passed, so the change stays.`);
-    const away = ctx.input.students.find((x) => x.userId === userId)?.unavailable ?? [];
-    if (away.includes(from)) throw new ApiFail("conflict", `The student is away on ${fmtDay(from)}, so the change stays.`);
     const to = applied.toDate ?? null;
-    if (to) {
-      if (!cur.plan.visits.some((v) => v.userId === userId && v.date === to)) throw new ApiFail("conflict", `The student has no visit on ${fmtDay(to)} any more. ${BY_HAND}`);
-      if (to < ctx.window.from) throw new ApiFail("conflict", `${fmtDay(to)} has passed, so the change stays.`);
-      if ((ctx.b.assignments as AssignmentRow[]).some((a) => a.user_id === userId && a.date === to && ctx.logged.has(a.id))) throw new ApiFail("conflict", `Cases are already logged for ${fmtDay(to)}, so the change stays.`);
-      if (!makeupOptions(cur.plan, ctx.input, userId, to).some((o) => o.date === from)) throw new ApiFail("conflict", `${fmtDay(from)} has no free seat now, so the change stays.`);
-      await internals.liveEdit(db, cur.id, { action: "visit", userId, fromDate: to, toDate: from, notify: false }, actor, now);
-      return;
-    }
-    const r = restoreVisit(cur.plan, ctx.input, userId, from);
-    if (!r.ok) {
-      const why = { no_team: "The student is not in a team now", has_visit: `The student already has a visit on ${fmtDay(from)}`, away: `The student is away on ${fmtDay(from)}`, full: `${fmtDay(from)} has no free seat now` }[r.reason];
-      throw new ApiFail("conflict", r.reason === "has_visit" ? `${why}.` : `${why}, so the change stays.`);
-    }
-    const rowByKey = new Map(r.plan.teams.filter((t) => t.teamId).map((t) => [t.key, t.teamId!]));
-    await internals.writeDays(db, ctx, r.plan, new Set([userId]), rowByKey, actor, now);
-    await internals.savePlan(db, cur, r.plan, now);
+    if (to && !cur.plan.visits.some((v) => v.userId === row.user_id && v.date === to)) throw new ApiFail("conflict", `The student has no visit on ${fmtDay(to)} any more. ${BY_HAND}`);
+    for (const { userId, mem } of list) for (const v of mem.removed) if (!restorable(cur.plan, ctx.input, userId, v.date, mem.added.map((a) => a.date))) throw new ApiFail("conflict", `${fmtDay(from)} has no free seat now, so the change stays.`);
+    await giveBackAll(db, row.cohort_id, list, now);
     return;
   }
-  // Time of day: back to the team they came from (or the smallest team of that time of day).
-  const mine = ctx.live.members.find((m) => m.user_id === userId);
-  if (!mine || (applied.toTeamId && mine.team_id !== applied.toTeamId)) throw new ApiFail("conflict", `The student's team changed since. ${BY_HAND}`);
-  if ("fromTeamId" in applied && applied.fromTeamId === null) throw new ApiFail("conflict", `The student was not in a team before. ${BY_HAND}`);
-  const back: ClinicBatch = row.to_batch === "morning" ? "evening" : "morning";
-  const size = (id: string) => ctx.live.members.filter((m) => m.team_id === id).length;
-  const teamId = (applied.fromTeamId && ctx.live.teams.some((t) => t.id === applied.fromTeamId && t.batch === back) ? applied.fromTeamId : null) ?? ctx.live.teams.filter((t) => t.batch === back).sort((a, b) => size(a.id) - size(b.id) || a.position - b.position)[0]?.id ?? null;
-  if (!teamId) throw new ApiFail("conflict", `There is no ${back} team to move back into.`);
-  await internals.liveEdit(db, cur.id, { action: "move", userId, toTeamId: teamId, notify: false }, actor, now);
+  const teams = applied.teams ?? [];
+  for (const b of teams) if (ctx.live.members.find((m) => m.user_id === b.userId)?.team_id !== applied.toTeamId) throw new ApiFail("conflict", `The student's team changed since. ${BY_HAND}`);
+  if (teams.some((b) => b.teamId && !ctx.live.teams.some((t) => t.id === b.teamId))) throw new ApiFail("conflict", `Their earlier team is gone. ${BY_HAND}`);
+  const after = await teamsNow(db, ctx, cur.plan, teams.map((b) => b.userId));
+  // Leading the new team by now: that place is given up before they go back.
+  for (const a of after) if (a.lead) must(await db.from("clinic_teams").update({ lead_id: null }).eq("id", a.teamId!).eq("lead_id", a.userId), null);
+  try {
+    await setTeams(db, row.cohort_id, teams, actor, now);
+    await giveBackAll(db, row.cohort_id, list, now, (p) => teamsBack({ ...p, teams: p.teams.map((t) => (after.some((a) => a.userId === t.leadId) ? { ...t, leadId: null } : t)) }, teams), true);
+  } catch (e) {
+    for (const b of teams) if (b.lead && b.teamId) await db.from("clinic_teams").update({ lead_id: null }).eq("id", b.teamId).eq("lead_id", b.userId);
+    await setTeams(db, row.cohort_id, after, actor, now).catch((x: unknown) => console.error("teams not put back:", x instanceof Error ? x.message : x));
+    throw e;
+  }
+}
+
+/** The day has a seat for the student once the days given in its place are free again. */
+function restorable(plan: RoundPlan, input: RoundInput, userId: string, date: string, added: readonly string[]): boolean {
+  const r = restoreVisit({ ...plan, visits: plan.visits.filter((v) => !(v.userId === userId && (v.date === date || added.includes(v.date)))) }, input, userId, date);
+  return r.ok || r.reason !== "full";
 }
 
 /** Take back a decision: the request waits again; an approved one has its days put back first. Refuses (and changes nothing) when the days cannot go back. */
 export async function takeBackChange(db: Db, current: DayRequestRow, actor: string, now: number): Promise<void> {
+  return withDaysLock(db, current.cohort_id, async () => takeBackChangeIn(db, await freshRow(db, current), actor, now));
+}
+
+async function takeBackChangeIn(db: Db, current: DayRequestRow, actor: string, now: number): Promise<void> {
   const row: DayRequestRow = { ...current };
   if (row.status !== "approved" && row.status !== "rejected") throw new ApiFail("conflict", row.status === "pending" ? "This request is already waiting." : "The student withdrew this request.");
   const back = { status: "pending", decided_by: null, decided_at: null, decision_note: null };
@@ -269,7 +442,7 @@ export async function takeBackChange(db: Db, current: DayRequestRow, actor: stri
  * approved to not approved undoes it (see undoChange). If the schedule part
  * fails, the request keeps its old decision and nothing changed for the student.
  */
-async function changeDecided(db: Db, current: DayRequestRow, body: ClinicDayDecisionBody & ClinicDayDecisionRoundFields, actor: string, now: number): Promise<ClinicDayRequest> {
+async function changeDecided(db: Db, current: DayRequestRow, body: ClinicDayDecisionBody & ClinicDayDecisionRoundFields, actor: string, now: number): Promise<ChangeDecided> {
   // A copy: the old decision is put back from it if the schedule part fails.
   const row: DayRequestRow = { ...current };
   const approve = body.decision === "approve";
@@ -297,8 +470,8 @@ async function changeDecided(db: Db, current: DayRequestRow, body: ClinicDayDeci
   )[0];
   if (!claimed) throw new ApiFail("conflict", "This request just changed. Reload to see it.");
   let done: DayRequestRow = claimed;
+  let applied: Applied | null = null;
   if (schedule) {
-    let applied: Record<string, unknown> | null = null;
     try {
       if (approve) applied = await applyChange(db, row, body, actor, now);
       else await undoChange(db, row, actor, now);
@@ -326,5 +499,6 @@ async function changeDecided(db: Db, current: DayRequestRow, body: ClinicDayDeci
     sentBy: actor,
     link: "/opd",
   });
-  return toDayRequest(done);
+  await tellMoved(db, row, applied, actor);
+  return decided(done, applied);
 }

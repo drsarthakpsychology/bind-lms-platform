@@ -28,7 +28,7 @@ export function attendanceLine(a: CertAttendance | undefined, id: string): { tex
 
 /** The picked students whose attendance is under what their batch needs, before the certificates go. */
 function LowAttendance({ d }: { d: Draft }) {
-  const a = useCertAttendance(d.recipients.map((r) => r.userId)).data;
+  const a = useCertAttendance(d.recipients.map((r) => r.userId), d.cohortId).data;
   const low = d.recipients.map((r) => ({ r, line: attendanceLine(a, r.userId) })).filter((x) => x.line?.low);
   if (!low.length) return null;
   return (

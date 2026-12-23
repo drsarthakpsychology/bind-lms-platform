@@ -30,16 +30,18 @@ export function leavesLine(l: ClinicRequestItem["leaves"]): string | null {
   return `Uses ${l.uses} ${l.uses === 1 ? "leave" : "leaves"}, ${l.left > 0 ? `${l.left} left` : "none left"}`;
 }
 
+type Partners = NonNullable<ClinicRequestDecideBody["partners"]>;
+type Run = (x: ClinicRequestItem, d: ClinicRequestDecideBody["decision"], more?: { note?: string; partners?: Partners }) => Promise<boolean>;
 type Decide = (body: ClinicRequestDecideBody) => Promise<Res<ClinicRequestDecideResult>>;
 
 export function Requests({ data, decide, onlineLink }: { data: ClinicRequests; decide: Decide; onlineLink?: React.ReactNode }) {
   const router = useRouter();
   const [busy, setBusy] = React.useState<string | null>(null);
 
-  async function run(item: ClinicRequestItem, decision: ClinicRequestDecideBody["decision"], note?: string): Promise<boolean> {
+  const run: Run = async (item, decision, more = {}) => {
     if (busy) return false;
     setBusy(item.id);
-    const r = await decide({ source: item.source, id: item.id, decision, ...(note ? { note } : {}) }).catch(() => ({ ok: false as const, error: "Could not reach the server." }));
+    const r = await decide({ source: item.source, id: item.id, decision, ...(more.note ? { note: more.note } : {}), ...(more.partners ? { partners: more.partners } : {}) }).catch(() => ({ ok: false as const, error: "Could not reach the server." }));
     setBusy(null);
     if (!r.ok) {
       toast.error(r.error);
@@ -48,9 +50,11 @@ export function Requests({ data, decide, onlineLink }: { data: ClinicRequests; d
     const who = item.name ?? "Student";
     if (decision === "take_back") toast.success(`${who}: ${r.data.message}`);
     else toast.success(`${who}: ${r.data.message}`, { duration: 10_000, action: { label: "Undo", onClick: () => void run({ ...item, status: r.data.status }, "take_back") } });
+    // Days that are still missing: said on their own, with the way to give one.
+    if (r.data.giveDay) toast.warning(`${who} needs an OPD day.`, { duration: 20_000, action: { label: "Give a day", onClick: () => router.push(`/admin/clinic/opd-board?student=${r.data.giveDay!.userId}`) } });
     router.refresh();
     return true;
-  }
+  };
 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-6)]">
@@ -101,6 +105,11 @@ function Ask({ x }: { x: ClinicRequestItem }) {
       </span>
       <span className="type-body [overflow-wrap:anywhere]">{x.what}</span>
       {x.reason ? <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{x.reason}</span> : null}
+      {x.status === "waiting" && x.partners ? (
+        <span className="type-small">
+          Travels with {x.partners.names}. {x.partners.note}
+        </span>
+      ) : null}
       {cost ? (
         <span className="flex flex-wrap items-center gap-2 type-small type-num">
           {cost}
@@ -112,7 +121,7 @@ function Ask({ x }: { x: ClinicRequestItem }) {
   );
 }
 
-function Waiting({ x, canWrite, busy, locked, run }: { x: ClinicRequestItem; canWrite: boolean; busy: boolean; locked: boolean; run: (x: ClinicRequestItem, d: ClinicRequestDecideBody["decision"], note?: string) => Promise<boolean> }) {
+function Waiting({ x, canWrite, busy, locked, run }: { x: ClinicRequestItem; canWrite: boolean; busy: boolean; locked: boolean; run: Run }) {
   const [declining, setDeclining] = React.useState(false);
   const [note, setNote] = React.useState("");
   return (
@@ -123,7 +132,7 @@ function Waiting({ x, canWrite, busy, locked, run }: { x: ClinicRequestItem; can
           className="flex min-w-0 flex-col gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            void run(x, "decline", note.trim() || undefined);
+            void run(x, "decline", { note: note.trim() || undefined });
           }}
         >
           <Field label="Reason for the student (optional)">
@@ -139,10 +148,21 @@ function Waiting({ x, canWrite, busy, locked, run }: { x: ClinicRequestItem; can
           </span>
         </form>
       ) : (
-        <span className="flex gap-2">
-          <button type="button" disabled={locked} onClick={() => void run(x, "approve")} className={btn.ink} aria-label={`Approve ${x.name ?? "student"}, ${x.what}`}>
-            {busy ? "Approving" : "Approve"}
-          </button>
+        <span className="flex flex-wrap gap-2">
+          {x.partners ? (
+            <>
+              <button type="button" disabled={locked} onClick={() => void run(x, "approve", { partners: "together" })} className={btn.ink} aria-label={`Approve for ${x.name ?? "the student"} and ${x.partners.names}, ${x.what}`}>
+                {busy ? "Approving" : `Approve, with ${x.partners.names}`}
+              </button>
+              <button type="button" disabled={locked} onClick={() => void run(x, "approve", { partners: "alone" })} className={btn.quiet} aria-label={`Approve only ${x.name ?? "the student"}, ${x.what}`}>
+                Only {x.name ?? "this student"}
+              </button>
+            </>
+          ) : (
+            <button type="button" disabled={locked} onClick={() => void run(x, "approve")} className={btn.ink} aria-label={`Approve ${x.name ?? "student"}, ${x.what}`}>
+              {busy ? "Approving" : "Approve"}
+            </button>
+          )}
           <button type="button" disabled={locked} onClick={() => setDeclining(true)} className={btn.quiet} aria-label={`Decline ${x.name ?? "student"}, ${x.what}`}>
             Decline
           </button>

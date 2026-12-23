@@ -9,7 +9,11 @@ import { decideDayRequest } from "./day-requests";
 import { adminPatchRange, readRanges, shown, type RangeRow } from "./engine/away-ranges";
 import { leaveCost } from "./leave";
 import { decideOnline, onlineQueue, takeBackOnline } from "./online-store";
+import { keptLine } from "./opd-day-memory";
+import { readPairs } from "./engine/pairs";
+import { loadRounds, publishedRound } from "./rounds";
 import { isOpdKind } from "./scannable";
+import { namesOfAll, partedFrom } from "./travel-partners";
 import { requestsOf, syncSchedule, WEEKDAY_NAMES, isWeekdayRow, type DayRequestRow } from "./teams";
 import { hhmm } from "./time";
 import type { LeaveRow } from "./types";
@@ -27,6 +31,7 @@ export const requestDecideSchema = z
     id: z.string().uuid(),
     decision: z.enum(["approve", "decline", "take_back"]),
     note: z.string().trim().max(200).optional(),
+    partners: z.enum(["together", "alone"]).optional(),
   })
   .strict();
 
@@ -70,9 +75,12 @@ export async function adminRequests(db: Db, cohort: string | null | undefined, c
     if (r.created_by !== r.user_id || (r.status === "approved" && !r.decided_at)) continue;
     raw.push({ id: r.id, section: "opd", source: "range", userId: r.user_id, what: rangeWhat(r), reason: r.reason, status: STATUS[r.status], note: null, createdAt: r.created_at, decidedAt: r.decided_at, leaves: null });
   }
-  for (const r of (await requestsOf(db, cohortId)) ?? []) {
+  const changes = (await requestsOf(db, cohortId)) ?? [];
+  const partners = await partnersOf(db, cohortId, changes).catch(() => new Map<string, NonNullable<ClinicRequestItem["partners"]>>());
+  for (const r of changes) {
     if (r.status === "withdrawn") continue;
-    raw.push({ id: r.id, section: "opd", source: "change", userId: r.user_id, what: changeWhat(r), reason: r.reason ?? null, status: STATUS[r.status as "pending"], note: r.decision_note ?? null, createdAt: r.created_at, decidedAt: r.decided_at ?? null, leaves: null });
+    const mates = partners.get(r.id);
+    raw.push({ ...(mates ? { partners: mates } : {}), id: r.id, section: "opd", source: "change", userId: r.user_id, what: changeWhat(r), reason: r.reason ?? null, status: STATUS[r.status as "pending"], note: r.decision_note ?? null, createdAt: r.created_at, decidedAt: r.decided_at ?? null, leaves: null });
   }
   const online = await onlineQueue(db, cohortId, "all", now);
   for (const r of online.requests) {
@@ -89,6 +97,30 @@ export async function adminRequests(db: Db, cohort: string | null | undefined, c
   return { v: 1, cohorts, cohortId, canWrite, sections: out };
 }
 
+/** Waiting change requests that would part travel partners: who, and what the others asked for. */
+async function partnersOf(db: Db, cohortId: string, rows: readonly DayRequestRow[]): Promise<Map<string, NonNullable<ClinicRequestItem["partners"]>>> {
+  const out = new Map<string, NonNullable<ClinicRequestItem["partners"]>>();
+  const open = rows.filter((r) => r.status === "pending" && ((r.kind === "date" && r.from_date) || (r.kind === "batch" && r.to_batch)));
+  if (!open.length) return out;
+  const groups = new Map<string, string[]>();
+  for (const [u, g] of await readPairs(db, cohortId)) groups.set(g, [...(groups.get(g) ?? []), u]);
+  const together = [...groups.values()].filter((g) => g.length > 1);
+  const plan = together.length ? publishedRound((await loadRounds(db, cohortId)) ?? [])?.plan : null;
+  if (!plan) return out;
+  const found = open.map((r) => ({ r, ids: partedFrom(plan, together, r.user_id, r.kind === "date" ? { kind: "date", date: r.from_date! } : { kind: "batch", to: r.to_batch! }) })).filter((x) => x.ids.length);
+  const all = [...new Set(found.flatMap((x) => x.ids))];
+  const names = await namesOf(db, all);
+  const asked = all.length ? ((await db.from("clinic_opd_round_prefs").select("user_id, time_pref, updated_at").eq("cohort_id", cohortId).in("user_id", all).order("updated_at")) as { data: { user_id: string; time_pref: string | null }[] | null }).data ?? [] : [];
+  const prefOf = new Map(asked.map((p) => [p.user_id, p.time_pref]));
+  const name = (u: string) => names.get(u)?.name ?? null;
+  for (const { r, ids } of found) {
+    // Morning strictly morning, evening strictly evening: a partner who asked for the other time is named.
+    const against = r.kind === "batch" ? ids.filter((u) => prefOf.get(u) === (r.to_batch === "evening" ? "morning" : "evening")) : [];
+    out.set(r.id, { names: namesOfAll(ids.map(name)), note: against.length ? `${namesOfAll(against.map(name))} asked for the ${r.to_batch === "evening" ? "morning" : "evening"}.` : null });
+  }
+  return out;
+}
+
 function leavesOf(b: Awaited<ReturnType<typeof loadBundle>>, l: LeaveRow): ClinicRequestItem["leaves"] {
   const uses = leaveCost(l);
   if (!uses) return null;
@@ -100,11 +132,17 @@ function leavesOf(b: Awaited<ReturnType<typeof loadBundle>>, l: LeaveRow): Clini
 export async function decideRequest(db: Db, body: ClinicRequestDecideBody, actor: string, now: number): Promise<ClinicRequestDecideResult> {
   const { id } = body;
   const note = body.note?.trim() || undefined;
-  if (body.decision === "take_back") await takeBack(db, body.source, id, actor, now);
+  let more = "";
+  let giveDay: ClinicRequestDecideResult["giveDay"];
+  if (body.decision === "take_back") ({ more = "", giveDay } = await takeBack(db, body.source, id, actor, now));
   else {
     const approve = body.decision === "approve";
     if (body.source === "leave") await decideLeave(db, id, { decision: approve ? "approve" : "reject", ...(note ? { note } : {}) }, actor, now);
-    else if (body.source === "change") await decideDayRequest(db, id, { decision: approve ? "approve" : "reject", ...(note ? { note } : {}) }, actor, now);
+    else if (body.source === "change") {
+      const r = await decideDayRequest(db, id, { decision: approve ? "approve" : "reject", ...(note ? { note } : {}), ...(approve && body.partners ? { apply: { partners: body.partners } } : {}) }, actor, now);
+      if (r.told) more = ` ${r.told}`;
+      if (r.needsDay?.length) giveDay = { userId: (await changeRow(db, id)).user_id, dates: r.needsDay };
+    }
     else if (body.source === "range") {
       const r = await rangeRow(db, id);
       if (r.status !== "pending") throw new ApiFail("conflict", "This request was already decided. Reload the list.");
@@ -114,10 +152,11 @@ export async function decideRequest(db: Db, body: ClinicRequestDecideBody, actor
       if (!r.changed) throw new ApiFail("conflict", approve && r.requests[0]?.status === "pending" ? "This student has approved leave for that class." : "This request was already decided. Reload the list.");
     }
   }
+  const extra = giveDay ? { giveDay } : {};
   return body.decision === "take_back"
-    ? { ok: true, status: "waiting", message: "Taken back. It is waiting again." }
+    ? { ok: true, status: "waiting", message: more ? `It is waiting again.${more}` : "Taken back. It is waiting again.", ...extra }
     : body.decision === "approve"
-      ? { ok: true, status: "approved", message: "Approved. The student is told." }
+      ? { ok: true, status: "approved", message: `Approved. The student is told.${more}`, ...extra }
       : { ok: true, status: "declined", message: "Declined. The student is told." };
 }
 
@@ -128,19 +167,38 @@ async function rangeRow(db: Db, id: string): Promise<RangeRow> {
   return { ...r };
 }
 
-async function takeBack(db: Db, source: ClinicRequestDecideBody["source"], id: string, actor: string, now: number): Promise<void> {
-  if (source === "leave") return void (await takeBackLeave(db, id, actor, now));
-  if (source === "online") return void (await takeBackOnline(db, id, actor, now));
+async function changeRow(db: Db, id: string): Promise<DayRequestRow> {
+  const row = must(await db.from("clinic_day_requests").select("*").eq("id", id).maybeSingle(), null as DayRequestRow | null);
+  if (!row) throw new ApiFail("not_found", "That request was not found. Reload the list.");
+  return row;
+}
+
+/** `more`: what did not simply go back, in plain words. `giveDay`: the days the student still needs. */
+type Back = { more?: string; giveDay?: ClinicRequestDecideResult["giveDay"] };
+
+async function takeBack(db: Db, source: ClinicRequestDecideBody["source"], id: string, actor: string, now: number): Promise<Back> {
+  if (source === "leave") {
+    const r = await takeBackLeave(db, id, actor, now);
+    if (!r.daysBack) return {};
+    const { missing, kept } = r.daysBack;
+    const lost = missing.length ? ` But the OPD ${missing.length === 1 ? "day" : "days"} on ${missing.map(fmtDay).join(", ")} could not be put back. Give the student a day.` : "";
+    return { more: `${keptLine(kept.map((date) => ({ date })))}${lost}`, ...(missing.length ? { giveDay: { userId: r.userId, dates: missing } } : {}) };
+  }
+  if (source === "online") {
+    await takeBackOnline(db, id, actor, now);
+    return {};
+  }
   if (source === "range") {
     const r = await rangeRow(db, id);
     if (r.status === "pending") throw new ApiFail("conflict", "This request is already waiting.");
     // Waiting days keep the student off those dates just as approved ones do, so no OPD day moves here.
-    return void (await adminPatchRange(db, actor, id, { cohortId: r.cohort_id, status: "pending" }, now));
+    await adminPatchRange(db, actor, id, { cohortId: r.cohort_id, status: "pending" }, now);
+    return {};
   }
-  const row = must(await db.from("clinic_day_requests").select("*").eq("id", id).maybeSingle(), null as DayRequestRow | null);
-  if (!row) throw new ApiFail("not_found", "That request was not found. Reload the list.");
+  const row = { ...(await changeRow(db, id)) };
   await assertSandbox([row.cohort_id]);
   await takeBackChange(db, row, actor, now);
   // A fixed weekday (the older team schedule): back to the team's days.
   if (isWeekdayRow(row) && row.status === "approved") await syncSchedule(db, row.cohort_id, actor, now, { onlyUsers: [row.user_id], placeNew: false, notify: false });
+  return {};
 }

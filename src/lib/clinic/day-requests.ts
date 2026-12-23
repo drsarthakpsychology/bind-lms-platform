@@ -5,7 +5,7 @@ import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
 import { assertSandbox, loadSettings, must, namesOf, requireCohort, studentCohort, todayOf, type Db } from "./data";
 import { opdDays } from "./opd";
-import { changeReplacements, decideChange } from "./change-requests";
+import { changeReplacements, decideChange, type ChangeDecided } from "./change-requests";
 import { NOT_READY, WEEKDAY_NAMES, isWeekdayRow, loadTeams, myTeam, nextDaysLine, refuseInRoundMode, requestsOf, roundModeOf, soft, syncSchedule, timesOf, toDayRequest, ROUND_MODE, type DayRequestRow } from "./teams";
 import { addDays, weekday } from "./time";
 
@@ -99,7 +99,7 @@ export async function dayRequestQueue(db: Db, cohort: string | null | undefined,
   };
 }
 
-export async function decideDayRequest(db: Db, id: string, body: ClinicDayDecisionBody & ClinicDayDecisionRoundFields, actor: string, now: number): Promise<ClinicDayRequest> {
+export async function decideDayRequest(db: Db, id: string, body: ClinicDayDecisionBody & ClinicDayDecisionRoundFields, actor: string, now: number): Promise<ChangeDecided> {
   const row = soft(await db.from("clinic_day_requests").select("*").eq("id", id).maybeSingle(), null as DayRequestRow | null);
   if (row === null) {
     // Either not found, or the table is not there yet: tell them apart.

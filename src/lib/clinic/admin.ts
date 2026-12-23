@@ -71,7 +71,8 @@ import { generatePlan, opdDays, seatsOn, visitsNeeded } from "./opd";
 import { newSecret, showCode as codeNow } from "./qr";
 import { refuseInRoundMode, teamsActive, teamsAfterBatchChange } from "./teams";
 import { markOpdDirty, refuseInEngineMode } from "./engine/guard";
-import { giveBackDays, isEmptyMemory, keepMemory, readMemory, rememberDays, type DayMemory } from "./opd-day-memory";
+import { withDaysLock } from "./schedule-lock";
+import { type KeptDay, giveBackDays, isEmptyMemory, keepMemory, readMemory, rememberDays, type DayMemory } from "./opd-day-memory";
 import { rangeView, readRanges, shown as shownRange } from "./engine/away-ranges";
 import { addDays, dateRange, daysBetween, hhmm, instant, isDate, localTime, mondayOf, weekday } from "./time";
 import { minOf } from "./attendance-min";
@@ -808,6 +809,18 @@ export async function leaveQueue(db: Db, cohort: string | null | undefined, stat
  * "already decided". A request the student cancelled cannot be changed.
  */
 export async function decideLeave(db: Db, id: string, body: { decision: "approve" | "reject"; note?: string; change?: boolean }, actor: string, now: number): Promise<ClinicLeaveRequest> {
+  return lockedLeave(db, id, () => decideLeaveIn(db, id, body, actor, now));
+}
+
+/** The decision and what it does to the OPD days are one step: two admins at the same moment go one after the other. */
+async function lockedLeave<T>(db: Db, id: string, work: () => Promise<T>): Promise<T> {
+  const row = must(await db.from("clinic_leave_requests").select("cohort_id").eq("id", id).maybeSingle(), null as { cohort_id: string } | null);
+  if (!row) return work();
+  await assertSandbox([row.cohort_id]);
+  return withDaysLock(db, row.cohort_id, work);
+}
+
+async function decideLeaveIn(db: Db, id: string, body: { decision: "approve" | "reject"; note?: string; change?: boolean }, actor: string, now: number): Promise<ClinicLeaveRequest> {
   const found = must(await db.from("clinic_leave_requests").select("*").eq("id", id).maybeSingle(), null as LeaveRow | null);
   const row = found ? { ...found } : null;
   if (!row || row.kind === "missed") throw new ApiFail("not_found");
@@ -837,11 +850,11 @@ export async function decideLeave(db: Db, id: string, body: { decision: "approve
   // Approved leave (or taken back) changes the dates the OPD planner may use. What it does to this student's
   // OPD days is remembered, so taking it back puts them back exactly.
   if (approve) await approveDays(db, done, isOpdLeave(row, b), actor, now);
-  else if (changing) await unapproveDays(db, row, done, isOpdLeave(row, b), now);
+  const daysBack = !approve && changing ? await unapproveDays(db, row, done, isOpdLeave(row, b), b, now) : null;
   const what = row.kind === "early" ? `Leaving early at ${view.leaveAt}` : view.sessions.length === 1 ? `Leave for ${view.sessions[0]!.title} on ${fmtDay(view.sessions[0]!.date)}` : `Leave for ${view.sessions.length} sessions`;
   const word = `${changing ? "changed to " : ""}${approve ? "approved" : "not approved"}`;
   const { failed } = await notifyClinicResult({ userIds: [row.user_id], title: changing ? "Leave decision changed" : approve ? "Leave approved" : "Leave not approved", text: `${what}: ${word}.${patch.decision_note ? ` ${patch.decision_note}` : ""}`, sentBy: actor });
-  return failed > 0 ? { ...view, notifyFailed: true } : view;
+  return { ...view, ...(failed > 0 ? { notifyFailed: true } : {}), ...(daysBack ? { daysBack } : {}) };
 }
 
 /** The leave covers an OPD session. */
@@ -861,12 +874,17 @@ async function approveDays(db: Db, row: LeaveRow, opd: boolean, actor: string, n
   }
 }
 
-/** An approval taken back: the OPD days come back as they were. When they cannot, the approval stands and it says why. */
-async function unapproveDays(db: Db, before: LeaveRow, done: LeaveRow, opd: boolean, now: number): Promise<void> {
+/**
+ * An approval taken back: the OPD days come back as they were. When they cannot, the approval stands
+ * and it says why. Answers the new days that stay (the student came) and the days on leave that could
+ * not be put back because nothing about them was remembered: the admin is told, never "all undone".
+ */
+async function unapproveDays(db: Db, before: LeaveRow, done: LeaveRow, opd: boolean, b: Pick<Bundle, "sessionById">, now: number): Promise<NonNullable<ClinicLeaveRequest["daysBack"]> | null> {
+  let kept: KeptDay[] = [];
   if (opd) {
     try {
       const facts = await readMemory(db, before.id, LEAVE_DAYS);
-      await giveBackDays(db, before.cohort_id, before.user_id, (facts?.days as DayMemory | undefined) ?? null, now);
+      kept = await giveBackDays(db, before.cohort_id, before.user_id, (facts?.days as DayMemory | undefined) ?? null, now);
     } catch (e) {
       const { status, over_limit, decided_by, decided_at, decision_note } = before;
       await db.from("clinic_leave_requests").update({ status, over_limit, decided_by, decided_at, decision_note }).eq("id", before.id).eq("status", done.status);
@@ -874,6 +892,13 @@ async function unapproveDays(db: Db, before: LeaveRow, done: LeaveRow, opd: bool
     }
   }
   await markOpdDirty(db, before.cohort_id, "leave", now);
+  if (!opd) return null;
+  // Their own OPD days on this leave, still to come: each must be back, or have been swapped for a day they came to.
+  const want = [...new Set(before.session_ids.map((id) => b.sessionById.get(id)).filter((s) => s && isOpdKind(s.kind) && s.date > todayOf(now)).map((s) => s!.date))].sort();
+  const have = new Set(must(await db.from("clinic_opd_assignments").select("date").eq("cohort_id", before.cohort_id).eq("user_id", before.user_id).eq("state", "published"), [] as { date: string }[]).map((r) => r.date));
+  const swapped = new Set(kept.map((k) => k.instead));
+  const missing = want.filter((d) => !have.has(d) && !swapped.has(d));
+  return missing.length || kept.length ? { missing, kept: kept.map((k) => k.date) } : null;
 }
 
 /** How long an admin can take a leave decision back with Undo (after that: "Change to", with a note). */
@@ -893,6 +918,10 @@ export async function undoLeaveDecision(db: Db, id: string, actor: string, now: 
  * exactly (./opd-day-memory.ts). The Requests page may do this at any time.
  */
 export async function takeBackLeave(db: Db, id: string, actor: string, now: number, opts: { onlyMineAndFresh?: boolean } = {}): Promise<ClinicLeaveRequest> {
+  return lockedLeave(db, id, () => takeBackLeaveIn(db, id, actor, now, opts));
+}
+
+async function takeBackLeaveIn(db: Db, id: string, actor: string, now: number, opts: { onlyMineAndFresh?: boolean }): Promise<ClinicLeaveRequest> {
   // A copy: a write that follows must not change what was read.
   const found = must(await db.from("clinic_leave_requests").select("*").eq("id", id).maybeSingle(), null as LeaveRow | null);
   const row = found ? { ...found } : null;
@@ -907,9 +936,9 @@ export async function takeBackLeave(db: Db, id: string, actor: string, now: numb
   if (!done) throw new ApiFail("conflict", "This request changed in the meantime. Reload the list.");
   const b = await loadBundle(db, row.cohort_id, row.user_id);
   const view = toLeaveRequest(done, new Map(b.sessions.map((s) => [s.id, toSession(s)])));
-  if (row.status === "approved") await unapproveDays(db, row, done, isOpdLeave(row, b), now);
+  const daysBack = row.status === "approved" ? await unapproveDays(db, row, done, isOpdLeave(row, b), b, now) : null;
   await notifyClinic({ userIds: [row.user_id], title: "Leave request waiting again", text: "The admin took back the decision on your leave request. It is waiting again.", sentBy: actor });
-  return view;
+  return daysBack ? { ...view, daysBack } : view;
 }
 
 /**

@@ -6,7 +6,6 @@ import type {
   ClinicBatch,
   ClinicBatchTimes,
   ClinicChatLinkBody,
-  ClinicKind,
   ClinicChangeRequest,
   ClinicMakeupOption,
   ClinicMyOpdRoundFields,
@@ -40,6 +39,8 @@ import { assertSandbox, chunk, cohortStudents, fetchAll, loadBundle, loadSetting
 import { opdDays, type GenDay } from "./opd";
 import { ONE_TEAM, sessionStats } from "./one-team";
 import { applyEdit, checkPlan, makeSchedule, makeupOptions, planStats, regiveDays, repairPlan, roomCheck, suggestLeads, type PlanProblem, type RepairMove, type RepairTrim, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
+import { ensureOpdSession } from "./opd-sessions";
+import { withDaysLock } from "./schedule-lock";
 import { TEAM_RULE, changedUsers, diffPlan, nextTeamNames, type LiveRow, type RotWant } from "./team-plan";
 import { clockWords, isWeekdayRow, loadTeams, nextDaysLine, roundModeOf, soft, stepMissing, timesOf, toDayRequest, type DayRequestRow, type MemberRow, type TeamRow } from "./teams";
 import { parseEmails } from "./invite-emails";
@@ -1445,9 +1446,6 @@ async function tellChanged(db: Db, cohortId: string, users: readonly string[], t
   return n;
 }
 
-const OPD_KIND: Record<ClinicBatch, ClinicKind> = { morning: "opd_morning", evening: "opd_evening" };
-const OPD_TITLE: Record<ClinicBatch, string> = { morning: "OPD Morning", evening: "OPD Evening" };
-
 /**
  * Ensures an OPD clinic session exists for every (date, time of day) in the
  * published plan, so the schedule shows in the attendance and clinic
@@ -1461,30 +1459,7 @@ async function syncOpdSessions(db: Db, cohortId: string, visits: readonly { date
   let created = 0;
   for (const k of keys) {
     const [date, batch] = k.split("|") as [string, ClinicBatch];
-    const existing = soft(await db.from("clinic_sessions").select("id").eq("date", date).eq("kind", OPD_KIND[batch]).contains("cohort_ids", [cohortId]).limit(1), [] as { id: string }[]);
-    if (existing?.length) continue;
-    const t = times[batch];
-    const ins = await db.from("clinic_sessions").insert({
-      id: crypto.randomUUID(),
-      cohort_ids: [cohortId],
-      slot_id: null,
-      date,
-      start_time: t.start,
-      end_time: t.end,
-      kind: OPD_KIND[batch],
-      title: OPD_TITLE[batch],
-      place: null,
-      online_link: null,
-      compulsory: false,
-      status: "scheduled",
-      origin: "one_off",
-      note: null,
-      moved_from: null,
-      created_by: actor,
-    });
-    if (ins.error?.code === "23505") continue; // a concurrent publish made it first
-    must(ins, null);
-    created++;
+    if ((await ensureOpdSession(db, cohortId, date, batch, times, actor)).made) created++;
   }
   return created;
 }
@@ -1849,6 +1824,11 @@ async function swapLeadLive(db: Db, r: RoundRow, ctx: MakeCtx, edit: Extract<Cli
 
 /** PATCH /clinic/admin/opd/round/:id/live: a change to the published schedule; only the students whose team or days change are told. */
 export async function liveEdit(db: Db, id: string, edit: ClinicRoundLiveEdit, actor: string, now: number): Promise<ClinicRoundPreview> {
+  const { cohort_id } = await loadRound(db, id);
+  return withDaysLock(db, cohort_id, () => liveEditIn(db, id, edit, actor, now));
+}
+
+async function liveEditIn(db: Db, id: string, edit: ClinicRoundLiveEdit, actor: string, now: number): Promise<ClinicRoundPreview> {
   const r = await loadRound(db, id);
   await assertSandbox([r.cohort_id]);
   await refuseInEngineMode(db, r.cohort_id);
@@ -2048,7 +2028,7 @@ function casesDone(ctx: MakeCtx): Map<string, number> {
 
 /** One line for the admin board per day that found no free later day. */
 function needsDayText(n: { userId: string; date: string }, names: Map<string, string | null>): string {
-  return `${names.get(n.userId) ?? "A student"} needs a day: their ${fmtDay(n.date)} OPD day was taken off and no free later day is left. Give them one with Move day.`;
+  return `${names.get(n.userId) ?? "A student"} needs a day: their ${fmtDay(n.date)} OPD day was taken off and no later day is given yet. Give them one with Move day.`;
 }
 
 /**
@@ -2061,6 +2041,17 @@ function needsDayText(n: { userId: string; date: string }, names: Map<string, st
  * day show on the admin board as "needs a day". Never throws.
  */
 export async function repairPublished(db: Db, cohortId: string, actor: string | null, now: number): Promise<{ moved: number; dropped: number; needsDay: number; trimmed: number }> {
+  const none = { moved: 0, dropped: 0, needsDay: 0, trimmed: 0 };
+  try {
+    // An Approve or Take back of this batch finishes first, so it remembers its own change whole (./schedule-lock.ts).
+    return await withDaysLock(db, cohortId, () => repairIn(db, cohortId, actor, now));
+  } catch (e) {
+    console.warn("opd repair stopped:", e instanceof Error ? e.message : e);
+    return none;
+  }
+}
+
+async function repairIn(db: Db, cohortId: string, actor: string | null, now: number): Promise<{ moved: number; dropped: number; needsDay: number; trimmed: number }> {
   const none = { moved: 0, dropped: 0, needsDay: 0, trimmed: 0 };
   try {
     const rounds = await loadRounds(db, cohortId);

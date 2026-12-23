@@ -199,6 +199,7 @@ export async function reviewPaper(db: Db, who: Staff, paperId: string, body: z.i
     else await visits.sendVisitBack(db, who, p.id, note ?? undefined, now, notify);
     return adminPaperView(db, await loadPaper(db, paperId), caseRec);
   }
+  if (body.decision !== "approve" && (await visits.sendAcceptedBack(db, who, p, caseRec, note ?? undefined, now, notify))) return adminPaperView(db, await loadPaper(db, paperId), caseRec);
   if (body.decision !== "approve" && !note) throw new ApiFail("bad_request", "Write a note for the student: what to change, or why it is not accepted.");
   const status = body.decision === "approve" ? "approved" : body.decision === "changes" ? "changes_requested" : "rejected";
   const was = p.status;

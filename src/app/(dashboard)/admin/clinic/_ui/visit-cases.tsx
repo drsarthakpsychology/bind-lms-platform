@@ -20,6 +20,7 @@ export type VisitCaseActions = {
   decide: (paperId: string, body: ClinicVisitDecideBody) => Promise<R<ClinicVisitDecideResult>>;
   link: (paperId: string) => Promise<R<ClinicOpdFileLink>>;
 };
+type Open = (v: ClinicAdminVisitCase, paperId?: string) => Promise<void>;
 type Run = (v: ClinicAdminVisitCase, body: ClinicVisitDecideBody) => Promise<boolean>;
 const LOST = { ok: false as const, error: "Could not reach the server." };
 
@@ -42,11 +43,12 @@ export function VisitCases({ data, actions, write }: { data: ClinicAdminVisitCas
     router.refresh();
     return true;
   };
-  const open = async (v: ClinicAdminVisitCase) => {
-    if (!v.paperId) return;
+  const open: Open = async (v, one) => {
+    const paperId = one ?? v.paperId;
+    if (!paperId) return;
     // The window opens on the tap itself (a later one is blocked by phones), then gets the private link.
     const w = window.open("", "_blank");
-    const r = await actions.link(v.paperId).catch(() => LOST);
+    const r = await actions.link(paperId).catch(() => LOST);
     if (!r.ok) {
       w?.close();
       toast.error(r.error);
@@ -143,7 +145,23 @@ function Who({ v }: { v: ClinicAdminVisitCase }) {
   );
 }
 
-function Waiting({ v, write, busy, locked, run, open }: { v: ClinicAdminVisitCase; write: boolean; busy: boolean; locked: boolean; run: Run; open: (v: ClinicAdminVisitCase) => Promise<void> }) {
+/** Open PDF; one button for each when an older app sent several for the day. */
+function Pdfs({ v, open }: { v: ClinicAdminVisitCase; open: Open }) {
+  const files = v.files && v.files.length > 1 ? v.files : null;
+  if (!files)
+    return (
+      <button type="button" className={btn.quiet} onClick={() => void open(v)}>
+        Open PDF
+      </button>
+    );
+  return files.map((f, i) => (
+    <button key={f.paperId} type="button" className={btn.quiet} title={f.name ?? undefined} onClick={() => void open(v, f.paperId)}>
+      Open PDF {i + 1} of {files.length}
+    </button>
+  ));
+}
+
+function Waiting({ v, write, busy, locked, run, open }: { v: ClinicAdminVisitCase; write: boolean; busy: boolean; locked: boolean; run: Run; open: Open }) {
   const [back, setBack] = React.useState(false);
   const [note, setNote] = React.useState("");
   const [err, setErr] = React.useState<string | null>(null);
@@ -182,13 +200,11 @@ function Waiting({ v, write, busy, locked, run, open }: { v: ClinicAdminVisitCas
       ) : (
         <span className="flex flex-wrap gap-2">
           {write ? (
-            <button type="button" disabled={locked} className={btn.ink} aria-label={`Accept ${v.name ?? "student"}, ${dayShort(v.date)}`} onClick={() => void run(v, { decision: "accept" })}>
+            <button type="button" disabled={locked} className={btn.ink} aria-label={`Accept ${v.name ?? "student"}, ${dayShort(v.date)}`} onClick={() => void run(v, { decision: "accept", ...(v.cases === null ? {} : { cases: v.cases }) })}>
               {busy ? "Accepting" : "Accept"}
             </button>
           ) : null}
-          <button type="button" className={btn.quiet} onClick={() => void open(v)}>
-            Open PDF
-          </button>
+          <Pdfs v={v} open={open} />
           {write ? (
             <button type="button" disabled={locked} className={btn.ghost} onClick={() => setBack(true)}>
               Send back

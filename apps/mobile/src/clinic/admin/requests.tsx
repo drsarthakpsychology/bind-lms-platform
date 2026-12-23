@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import type * as W from "@/api/contract";
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
-import { Quiet, SmallButton, Status, Tag } from "@/admin/kit";
+import { Notice, Quiet, SmallButton, Status, Tag } from "@/admin/kit";
 import { openStudent } from "@/admin/nav";
 import { useAdminRole } from "@/admin/role";
 import { Group, LockLine, Panel, Screen } from "@/admin/ui";
@@ -12,6 +12,7 @@ import { Button, Field, Sheet, T, toast } from "@/ds";
 import { Press } from "@/motion";
 import { layout, space } from "@/theme";
 import { adminClinicCalls, cohortStore, useAdminRequests } from "../api";
+import { dateLabel } from "../logic";
 import { REQUEST_SECTIONS, requestCost } from "../requests";
 import { ClinicLoaded, ClinicRequestsSkeleton, Pills } from "./kit";
 
@@ -57,6 +58,7 @@ function Ask({ x }: { x: Item }) {
       </View>
       <T num>{x.what}</T>
       {x.reason ? <FullReason text={x.reason} testID={`req-${x.id}-reason`} /> : null}
+      {x.status === "waiting" && x.partners ? <T v="small" testID={`req-${x.id}-partners`}>{`Travels with ${x.partners.names}.${x.partners.note ? ` ${x.partners.note}` : ""}`}</T> : null}
       {cost ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space[2] }}>
           <T v="small" num testID={`req-${x.id}-cost`}>
@@ -90,17 +92,28 @@ function Body({ d }: { d: W.ClinicRequests }) {
   const canWrite = d.canWrite && role.canWrite;
   const { run, busy } = useAdminAction();
   const [open, setOpen] = React.useState<W.ClinicRequestSection[]>([]);
+  const [give, setGive] = React.useState<{ name: string; dates: string[] } | null>(null);
   const [declining, setDeclining] = React.useState<Item | null>(null);
-  const decide = async (x: Item, decision: Decision, note?: string): Promise<boolean> => {
-    const r = await run("clinic", () => adminClinicCalls.decideRequest({ source: x.source, id: x.id, decision, ...(note ? { note } : {}) }), { tag: `${x.id}:${decision}` });
+  const decide = async (x: Item, decision: Decision, note?: string, partners?: W.ClinicPartnerChoice): Promise<boolean> => {
+    const r = await run("clinic", () => adminClinicCalls.decideRequest({ source: x.source, id: x.id, decision, ...(note ? { note } : {}), ...(partners ? { partners } : {}) }), { tag: `${x.id}:${partners === "alone" ? "alone" : decision}` });
     if (r === undefined) return false;
     const line = `${x.name ?? "Student"}: ${r.message}`;
+    // Days still missing stay on the page until the admin has given one.
+    setGive(r.giveDay ? { name: x.name ?? "The student", dates: r.giveDay.dates } : null);
     toast.show(line, decision === "take_back" ? undefined : { action: { label: "Undo", onPress: () => void decide(x, "take_back") } });
     return true;
   };
   return (
     <View style={{ gap: space[5] }}>
       {d.cohorts.length > 1 && d.cohortId ? <Pills label="Batch" value={d.cohortId} onChange={(id) => cohortStore.set({ id })} options={d.cohorts} testID="req-cohort" /> : null}
+      {give ? (
+        <Notice tone="warn" testID="req-give-day">
+          <View style={{ gap: space[2], alignItems: "flex-start" }}>
+            <T v="bodyStrong" num>{`${give.name} needs an OPD day in place of ${give.dates.map((d) => dateLabel(d)).join(", ")}.`}</T>
+            <SmallButton label="Give a day" onPress={() => go("/admin/clinic/board")} testID="req-give-day-go" />
+          </View>
+        </Notice>
+      ) : null}
       {REQUEST_SECTIONS.map((s) => {
         const part = d.sections[s.id];
         const shown = open.includes(s.id);
@@ -111,10 +124,15 @@ function Body({ d }: { d: W.ClinicRequests }) {
                 {part.waiting.map((x) => (
                   <View key={x.id} testID={`req-${x.id}`} style={{ paddingVertical: space[3], gap: space[3] }}>
                     <Ask x={x} />
+                    {canWrite && x.partners ? (
+                      <View style={{ flexDirection: "row" }}>
+                        <SmallButton label={`Approve only ${x.name ?? "this student"}`} busy={busy === `${x.id}:alone`} onPress={() => decide(x, "approve", undefined, "alone")} testID={`req-${x.id}-alone`} />
+                      </View>
+                    ) : null}
                     {canWrite ? (
                       <View style={{ flexDirection: "row", gap: space[2] }}>
                         <View style={{ flex: 1 }}>
-                          <Button small label="Approve" busy={busy === `${x.id}:approve`} disabled={!!busy} needsServer onPress={() => void decide(x, "approve")} testID={`req-${x.id}-approve`} />
+                          <Button small label={x.partners ? "Approve together" : "Approve"} busy={busy === `${x.id}:approve`} disabled={!!busy} needsServer onPress={() => void decide(x, "approve", undefined, x.partners ? "together" : undefined)} testID={`req-${x.id}-approve`} />
                         </View>
                         <View style={{ flex: 1 }}>
                           <Button small kind="quiet" label="Decline" disabled={!!busy} onPress={() => setDeclining(x)} testID={`req-${x.id}-decline`} />

@@ -148,7 +148,9 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
 
   const def = KIND_DEFAULTS[kind];
   const byId = React.useMemo(() => new Map(students.map((s) => [s.id, s])), [students]);
-  const attendance = useAttendance(picked);
+  // The batch this certificate is for: the one picked, or the one named on it.
+  const forBatch = cohortId ?? cohorts.find((c) => c.name.trim().toLowerCase() === courseLabel.trim().toLowerCase())?.id ?? null;
+  const attendance = useAttendance(picked, forBatch);
   const low = picked.filter((p) => attendance.under(p.userId)).length;
   const pickedIds = React.useMemo(() => new Set(picked.map((p) => p.userId)), [picked]);
   const locked = Boolean(seed?.replaces);

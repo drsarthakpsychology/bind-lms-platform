@@ -695,6 +695,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
         Object.assign(sent, { state: "waiting", note: null, gave: false });
         return ok<W.ClinicVisitDecideResult>({ state: "waiting", message: "Taken back. The cases and the attendance are undone." });
       }
+      if (body.cases !== sent.cases) return fail(409, "conflict", `The student changed the number of cases to ${sent.cases}. Reload the list, check it, then accept.`);
       s.logs[vk(v.date, p.id)] = { cases: sent.cases, absent: false, note: null };
       const has = v.sessionId ? s.scans[sk(v.sessionId, p.id)] : null;
       if (v.sessionId && !has) s.scans[sk(v.sessionId, p.id)] = { inAt: iso(v.date, v.start ?? "08:00"), outAt: iso(v.date, v.end ?? "10:00"), manual: true, note: null };
