@@ -1,4 +1,5 @@
 // Finds browser code ("use client") that pulls in server-only code, which type checks and tests do not catch but a real build refuses.
+// Also finds website files that import from apps/ (the website build does not have that folder; name such a test *.app.test.ts).
 // node scripts/client-server-check.mjs   (exit 1 and the chain when it finds one)
 import fs from "node:fs";
 import path from "node:path";
@@ -40,6 +41,9 @@ for (const [f, i] of info) {
     for (const d of n.deps) if (!seen.has(d) && !info.get(d).server) { seen.set(d, x); q.push(d); }
   }
 }
+const apps = [];
+(function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(ts|tsx)$/.test(e.name) && !/\.app\.test\.ts$/.test(e.name) && /(?:from\s*|import\(\s*|import\s+)["'](?:\.\.\/)+(?:apps|packages)\//.test(fs.readFileSync(p, "utf8"))) apps.push(path.relative(SRC, p)); } })(SRC);
+for (const a of apps) bad.push(`${a}  ->  apps/ (not in the website build)`);
 for (const b of bad) console.log(b);
-console.log(bad.length ? `${bad.length} browser files pull in server-only code.` : `No browser file pulls in server-only code (${files.length} files).`);
+console.log(bad.length ? `${bad.length} faults: browser code with server-only code, or website code with app code.` : `No browser file pulls in server-only code (${files.length} files).`);
 process.exit(bad.length ? 1 : 0);
