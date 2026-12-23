@@ -8,7 +8,7 @@ import { routeReads } from "@/api/prefetch";
 import { session } from "@/auth";
 import { QuickBrowse, QuickNotesScreen } from "@/library/quick-browse";
 import { QuickNoteScreen } from "@/library/quick-note";
-import { isQuickId, libraryView, noteViewOf, pinnedQuick } from "@/library/quick-notes";
+import { isQuickId, libraryView, noteViewOf } from "@/library/quick-notes";
 import { hrefFor } from "@/nav/targets";
 import NoteRoute from "../app/notes/[id]";
 import { render } from "./utils";
@@ -66,13 +66,6 @@ describe("Quick Notes library", () => {
     await waitFor(() => expect(screen.getByTestId("qn-row-criteria-adhd")).toBeTruthy());
     await fireEvent.changeText(screen.getByTestId("qn-search"), "zzzqqq");
     expect(await screen.findByTestId("qn-none")).toBeTruthy();
-  });
-
-  it("pinned notes come first", async () => {
-    pinnedQuick.add("pharm-lithium");
-    await render(<QuickBrowse />);
-    expect(await screen.findByTestId("qn-pin-pharm-lithium")).toBeTruthy();
-    pinnedQuick.remove("pharm-lithium");
   });
 
   it("the /notes screen takes a type from the address", async () => {

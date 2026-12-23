@@ -118,6 +118,8 @@ const nextConfig: NextConfig = {
       { source: "/study/reference", has: [{ type: "query", key: "kind", value: "medicine" }], destination: "/study/notes?type=pharm", permanent: false },
       { source: "/study/reference", has: [{ type: "query", key: "kind", value: "term" }], destination: "/study/notes?type=term", permanent: false },
       { source: "/study/reference", destination: "/study/notes", permanent: false },
+      // The placement quiz was turned down and never shown.
+      { source: "/study/placement", destination: "/study", permanent: false },
       { source: "/tools/psychopharm", destination: "/practice/medicines", permanent: false },
       // Skills passport, supervision hours, the weekly check-in and peer role-play were never
       // opened to students. My record is the one page of what a student has done.

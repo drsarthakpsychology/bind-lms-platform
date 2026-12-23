@@ -253,6 +253,7 @@ describe("every old address opens the right place in one step", () => {
     ["/leaderboard/overall", "/leaderboard"],
     ["/games/progress", "/progress"],
     ["/journey", "/progress"],
+    ["/study/placement", "/study"],
     ["/practice/modules", "/courses"],
     ["/practice/rounds", "/practise"],
     ["/practice/decode", "/practise"],

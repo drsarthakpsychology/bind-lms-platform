@@ -17,7 +17,6 @@ import { DuelGame } from "@/practise/games/duel";
 import { WardGame, WardTeam } from "@/practise/games/ward";
 import { MockResultScreen } from "@/practise/prep/mock";
 import { AnswerRow, AskFirst, Tile, TileTick } from "@/practise/parts";
-import { RichCaseScreen } from "@/practise/player/rich";
 import { say } from "@/practise/say";
 import { light } from "@/theme";
 import { render } from "./utils";
@@ -86,13 +85,6 @@ describe("the frame", () => {
     expect(screen.queryByTestId("the-case-again")).toBeNull();
     await press("peek");
     await waitFor(() => expect(screen.getByTestId("the-case-again")).toBeTruthy());
-  });
-  it("the full case player offers the case again from the pill", async () => {
-    await render(<RichCaseScreen />);
-    await press("peek");
-    await waitFor(() => expect(screen.getByTestId("peek-case")).toBeTruthy());
-    // The whole case, not the folded one.
-    expect(within(screen.getByTestId("peek-case")).queryByTestId("case-fold")).toBeNull();
   });
 });
 

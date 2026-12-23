@@ -9,8 +9,8 @@ import { Label, QuietEmpty, SkeletonReading, T } from "@/ds";
 import { ReadingSize } from "@/lib/reading";
 import { openTarget } from "@/nav/targets";
 import { layout, space, useTheme } from "@/theme";
-import { Block, Bullets, FactStrip, JumpChips, LinkCard, Loads, LookupScreen, PairTable, PinButton, useJump } from "./kit";
-import { pinnedQuick, recentQuick, useQuickNote } from "./quick-notes";
+import { Block, Bullets, FactStrip, JumpChips, LinkCard, Loads, LookupScreen, PairTable, useJump } from "./kit";
+import { recentQuick, useQuickNote } from "./quick-notes";
 import type { QuickNoteView, QuickSection, QuickTable } from "./quick-notes-types";
 
 /**
@@ -118,7 +118,6 @@ export function QuickNoteScreen({ id: given }: { id?: string } = {}) {
       title={v?.title}
       onRefresh={() => void q.refetch()}
       refreshing={q.isRefetching}
-      pin={v ? <PinButton list={pinnedQuick} id={v.id} name={v.title} /> : undefined}
     >
       <Stack.Screen options={{ title: "" }} />
       <Loads q={q} what="this note" skeleton={<SkeletonReading />} missing={<QuietEmpty testID="quick-note-missing" title="This note is not here" body="It may have moved. Search Quick Notes for it." action={{ label: "Open Quick Notes", onPress: () => router.replace("/notes") }} />}>

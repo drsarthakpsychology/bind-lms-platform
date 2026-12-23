@@ -9,8 +9,6 @@ import { answersToCalibrate, CALIBRATION_ANSWERS } from "@/lib/learn/model/elo";
 import { MASTERY_LABEL, MASTERY_STATES } from "@/lib/learn/model/mastery";
 import { COMPETENCY_LABEL, topicById } from "@/lib/learn/model/topics";
 import { COMPETENCIES } from "@/lib/learn/model/skills";
-import type { TopicLevel } from "@/lib/learn/model/placement";
-import { PREP_ONBOARDING_ENABLED } from "@/lib/prep/catalog";
 import { cn } from "@/lib/utils";
 import { STATE_ICON, StateTag, btnPlain, btnPrimary, stateTone } from "./ui";
 import { PageHeader } from "@/components/design-system/page-header";
@@ -21,7 +19,6 @@ import { MapV2 } from "./map-v2";
 
 export const metadata: Metadata = { title: "Your map" };
 
-const LEVEL_WORD: Record<TopicLevel, string> = { strong: "strong", okay: "getting there", weak: "work on this" };
 
 /** /study/map: strengths and weak spots, topic by skill. Updates after every graded answer. */
 export default async function MapPage() {
@@ -30,13 +27,10 @@ export default async function MapPage() {
   const isLearner = session.status === "ok" && (session.profile.role === "student" || session.profile.role === "alumni");
   const titles = Object.fromEntries(MODULES.map((m) => [m.id, m.title]));
   const data = await loadStudentMap(isLearner && session.status === "ok" ? session.profile.id : "", titles);
-  const placed = new Map(PREP_ONBOARDING_ENABLED ? (data.placement?.topics ?? []).map((t) => [t.topic, t.level]) : []);
   const left = answersToCalibrate(data.graded);
-  const fresh = PREP_ONBOARDING_ENABLED && data.graded === 0 && !data.placement;
 
   if (await uiV2Role(session.status === "ok" ? session.profile.role : null)) {
-    const words = new Map([...placed].map(([k, v]) => [k, LEVEL_WORD[v]]));
-    return <MapV2 data={data} titles={titles} isLearner={isLearner} fresh={fresh} left={left} placed={words} />;
+    return <MapV2 data={data} titles={titles} isLearner={isLearner} left={left} />;
   }
 
   return (
@@ -47,19 +41,6 @@ export default async function MapPage() {
       <PageHeader eyebrow="Progress" title="What you know, and what to fix" className="pb-0" />
 
       {!isLearner ? <p className="rounded-md border-2 border-foreground bg-status-pending-bg p-3 text-sm font-semibold">Preview: staff accounts have no map of their own.</p> : null}
-
-      {fresh ? (
-        <section className="flex flex-col gap-4 rounded-lg border-2 border-foreground bg-brand p-5 text-brand-foreground hard-shadow-md sm:flex-row sm:items-center sm:p-6">
-          <Compass className="size-10 shrink-0" aria-hidden />
-          <div className="min-w-0 flex-1">
-            <h2 className="text-h3">Start with the placement quiz</h2>
-            <p className="mt-1 opacity-90">Quick questions to set your level.</p>
-          </div>
-          <Link href="/study/placement" className={cn(btnPrimary, "shrink-0")}>
-            Start the quiz <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </section>
-      ) : null}
 
       <section aria-labelledby="practise" className="grid gap-3 sm:grid-cols-2">
         <h2 id="practise" className="sr-only">
@@ -179,14 +160,12 @@ export default async function MapPage() {
         </div>
         <ul className="space-y-2">
           {data.topics.map((t) => {
-            const level = placed.get(t.id);
             return (
               <li key={t.id} className="grid grid-cols-2 gap-2 rounded-lg border-2 border-foreground bg-card p-3 sm:grid-cols-4 lg:grid-cols-[minmax(9rem,1.3fr)_repeat(7,minmax(0,1fr))] lg:items-center">
                 <div className="col-span-2 flex min-w-0 flex-wrap items-center justify-between gap-x-3 sm:col-span-4 lg:col-span-1 lg:block">
                   <Link href={t.href} className="inline-flex min-h-11 items-center font-bold underline-offset-4 hover:underline lg:min-h-0">
                     {t.title}
                   </Link>
-                  {level ? <p className="text-caption text-muted-foreground">Placement: {LEVEL_WORD[level]}</p> : null}
                 </div>
                 {t.cells.map((c) => {
                   const Icon = STATE_ICON[c.state];

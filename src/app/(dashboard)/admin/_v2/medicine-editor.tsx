@@ -45,10 +45,10 @@ export function MedicineEditorV2({ canWrite = true, ...props }: { drug: string; 
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[var(--ds-6)] lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
         <div className="flex min-w-0 flex-col gap-[var(--ds-5)]">
           <Choices
-            label="Preview as"
+            label="Text shown"
             options={[
-              { id: "student" as const, label: "Student view" },
-              { id: "clinician" as const, label: "Clinician view" },
+              { id: "student" as const, label: "Plain words" },
+              { id: "clinician" as const, label: "Full detail" },
             ]}
             value={ed.register}
             onChange={(v) => ed.setRegister(v)}

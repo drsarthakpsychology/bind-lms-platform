@@ -6,7 +6,7 @@
 // with a grade and a reason each, three hints, the concept, the clinical
 // point and common errors. It is a teaching sample written for the design
 // phase and has NOT been through clinical review. Do not treat it as content.
-import type { KeyedCase } from "./types";
+import type { KeyedCase } from "@/practise/player/types";
 
 export const SAMPLE_CASES: KeyedCase[] = [
   {

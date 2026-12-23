@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { ArrowLeft, ArrowRight, BookA, Check, Languages, NotebookText, Pin } from "lucide-react-native";
+import { ArrowLeft, ArrowRight, BookA, Check, Languages, NotebookText } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
@@ -9,8 +9,7 @@ import { bothLines, bulletText } from "@/api/adapt-learn";
 import type { RevisionNote, RevisionNoteList, RevisionNoteSummary } from "@/api/contract";
 import { learnKeys, useNote, useNotes, useTerms } from "@/api/learn";
 import { Chips, IconDot, Jyo, Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, SkeletonReading, Stone, T } from "@/ds";
-import { Block, Bullets, JumpChips, LinkCard, Loads, LookupScreen, PinButton, SearchField, useJump, type Jump } from "@/library/kit";
-import { pinnedNotes, recentNotes } from "@/library/pins";
+import { Block, Bullets, JumpChips, LinkCard, Loads, LookupScreen, SearchField, useJump, type Jump } from "@/library/kit";
 import { SummaryQuickNotes } from "@/library/quick-module";
 import { OnceHint } from "@/lib/once";
 import { ReadingSize } from "@/lib/reading";
@@ -26,7 +25,7 @@ import { go } from "@/api/prefetch";
 /**
  * Revision notes: the website's one-page summaries (/study/notes), built for
  * looking things up. Search first, one row of chips for the part of the course,
- * what you pinned and opened last, then every note under its part.
+ * then every note under its part.
  */
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -48,8 +47,6 @@ export function NotesBody({ d }: { d: RevisionNoteList }) {
   const c = useTheme();
   const [text, setText] = React.useState("");
   const [part, setPart] = React.useState("all");
-  const pinned = pinnedNotes.use();
-  const recent = recentNotes.use();
   const titleOf = (n: RevisionNoteSummary) => n.blockTitle || d.blocks[n.block] || "Notes";
   const parts = React.useMemo(() => {
     const out: string[] = [];
@@ -72,16 +69,11 @@ export function NotesBody({ d }: { d: RevisionNoteList }) {
       title={n.title}
       meta={n.tagline}
       accessibilityLabel={`${n.title}. ${n.tagline}${n.readOn ? ". Read" : ""}`}
-      trailing={pinned.includes(n.id) ? <Pin size={16} color={c.muted} fill={c.muted} accessibilityLabel="Pinned" /> : n.readOn ? <Check size={18} color={c.muted} accessibilityLabel="Read" /> : undefined}
+      trailing={n.readOn ? <Check size={18} color={c.muted} accessibilityLabel="Read" /> : undefined}
       chevron={false}
       onPress={() => open(n)}
     />
   );
-  const byId = (ids: string[]) => ids.map((id) => d.notes.find((n) => n.id === id)).filter((n): n is RevisionNoteSummary => !!n);
-  const pins = byId(pinned);
-  const recents = byId(recent)
-    .filter((n) => !pinned.includes(n.id))
-    .slice(0, 3);
   const groups: { title: string; items: RevisionNoteSummary[] }[] = [];
   for (const n of found) {
     const title = titleOf(n);
@@ -115,18 +107,6 @@ export function NotesBody({ d }: { d: RevisionNoteList }) {
               </View>
             </View>
           </Stone>
-        </Enter>
-      ) : null}
-      {!filtering && pins.length ? (
-        <Enter i={1} style={{ gap: space[2] }}>
-          <Label>Pinned</Label>
-          <RowList bare>{pins.map((n) => row(n, "pinned"))}</RowList>
-        </Enter>
-      ) : null}
-      {!filtering && recents.length ? (
-        <Enter i={2} style={{ gap: space[2] }}>
-          <Label>Recently opened</Label>
-          <RowList bare>{recents.map((n) => row(n, "recent"))}</RowList>
         </Enter>
       ) : null}
       {found.length ? (
@@ -357,11 +337,10 @@ export function NoteScreen() {
   const closeWord = React.useCallback(() => setWord(null), []);
   const jump = useJump();
 
-  // Opening a note counts as reading it, as on the website, and puts it in Recently opened.
+  // Opening a note counts as reading it, as on the website.
   const loaded = !!q.data;
   React.useEffect(() => {
     if (!loaded) return;
-    recentNotes.add(noteId);
     void saveLearn(qc, (st, today) => withNoteRead(st, noteId, today)).then(() => qc.invalidateQueries({ queryKey: learnKeys.notes }));
   }, [loaded, noteId, qc]);
 
@@ -371,7 +350,7 @@ export function NoteScreen() {
   const n = q.data;
   return (
     <TermPress.Provider value={setWord}>
-      <LookupScreen testID="note" jump={jump} tag={n ? n.blockTitle || "Revision note" : undefined} title={n?.title} sub={n?.tagline || undefined} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} pin={n ? <PinButton list={pinnedNotes} id={noteId} name={n.title} /> : undefined}>
+      <LookupScreen testID="note" jump={jump} tag={n ? n.blockTitle || "Revision note" : undefined} title={n?.title} sub={n?.tagline || undefined} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
         <Stack.Screen options={{ title: "" }} />
         <Loads q={q} what="this note" skeleton={<SkeletonReading />} missing={<QuietEmpty title="This note is not here" body="It may have moved. Search the notes for it." action={{ label: "See all notes", onPress: () => router.replace("/notes") }} testID="note-missing" />}>
           {(note) => (

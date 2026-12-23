@@ -4,7 +4,6 @@ import * as React from "react";
 import { DrawnRule } from "@/components/motion/graphics";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Circle, Clock, Flag, Trophy, TriangleAlert, X } from "lucide-react";
-import { PREP_ONBOARDING_ENABLED } from "@/lib/prep/catalog";
 import { clock } from "@/lib/prep/exam";
 import type { MockResultView, ReviewRow } from "@/lib/prep/results";
 import { cn } from "@/lib/utils";
@@ -37,7 +36,6 @@ export function MockResult({ view }: { view: MockResultView }) {
   const [filter, setFilter] = React.useState<Filter>("all");
   const answered = view.right + view.wrong;
   const shown = view.rows.filter(FILTERS.find((f) => f.id === filter)!.test);
-  const st = view.standing;
 
   return (
     <div className="space-y-6">
@@ -75,21 +73,8 @@ export function MockResult({ view }: { view: MockResultView }) {
 
       <section aria-labelledby="standing" className={cn(card, "space-y-2")}>
         <h2 id="standing" className="text-h3">
-          {PREP_ONBOARDING_ENABLED ? "Among VIBHA students" : "Time"}
+          Time
         </h2>
-        {/* Rank among students is the track record: shown only with PREP_ONBOARDING_ENABLED. */}
-        {!PREP_ONBOARDING_ENABLED ? null : !view.saved ? (
-          <p className="text-muted-foreground">This attempt wasn&apos;t saved, so it has no rank.</p>
-        ) : !st || st.percentile === null ? (
-          <p>You&apos;re the first VIBHA student to finish this mock. Your rank appears as others take it.</p>
-        ) : (
-          <p>
-            <strong className="font-semibold">
-              Rank {st.rank} of {st.of}.
-            </strong>{" "}
-            You scored higher than {st.percentile}% of the others who took this mock (their best attempts).
-          </p>
-        )}
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Clock className="size-4" aria-hidden /> {clock(view.totalMs)} on the paper{answered ? `, about ${clock(view.totalMs / Math.max(1, view.rows.length))} a question` : ""}.
         </p>

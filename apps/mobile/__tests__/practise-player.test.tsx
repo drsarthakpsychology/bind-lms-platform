@@ -5,8 +5,7 @@ import * as React from "react";
 import { mock } from "@/api/mock/server";
 import { session } from "@/auth";
 import { keyFromReveal, stepFromPick } from "@/practise/player/adapt";
-import { SAMPLE_CASES } from "@/practise/player/mock";
-import { RichCaseScreen } from "@/practise/player/rich";
+import { SAMPLE_CASES } from "./rich-sample";
 import { bestOf, HINT_CAP, scoreStep } from "@/practise/player/types";
 import { render } from "./utils";
 
@@ -61,40 +60,5 @@ describe("the rich case shape", () => {
     expect(k.options["2"]!.grade).toBe("harmful");
     expect(k.options["2"]!.consequence).toBe("He is hurt.");
     expect(k.explanation.more).toEqual({ label: "The law", text: "Section 5" });
-  });
-});
-
-describe("the case player", () => {
-  it("choose, Check, a wrong pick gets one more try, then the full feedback", async () => {
-    await render(<RichCaseScreen />);
-    await waitFor(() => expect(screen.getByTestId("case")).toBeTruthy());
-    expect(screen.getByTestId("player-check").props.accessibilityState?.disabled ?? true).toBeTruthy();
-    // A hint, one at a time.
-    await press("hint-button");
-    await waitFor(() => expect(screen.getByTestId("hint-1")).toBeTruthy());
-    await press("hint-more");
-    await waitFor(() => expect(screen.getByTestId("hint-2")).toBeTruthy());
-    // Wrong first.
-    await press("player-option-0");
-    await press("player-check");
-    await waitFor(() => expect(screen.getByText("Not quite")).toBeTruthy());
-    await press("player-retry");
-    // Then right.
-    await press("player-option-1");
-    await press("player-check");
-    await waitFor(() => expect(screen.getByTestId("verdict")).toBeTruthy());
-    await press("player-why");
-    await waitFor(() => expect(screen.getByTestId("player-feedback")).toBeTruthy());
-    for (const t of ["Why this is right", "The concept", "The clinical point", "Common errors"]) expect(screen.getByText(t)).toBeTruthy();
-    expect(screen.getAllByText("Right answer").length).toBe(1);
-    // Next step: new information arrives first.
-    await press("player-next");
-    await waitFor(() => expect(screen.getByTestId("case-new")).toBeTruthy());
-    await press("player-option-0");
-    await press("player-check");
-    await press("player-next");
-    await waitFor(() => expect(screen.getByTestId("game-over")).toBeTruthy());
-    await act(async () => undefined);
-    expect(screen.getByText("Your calls")).toBeTruthy();
   });
 });

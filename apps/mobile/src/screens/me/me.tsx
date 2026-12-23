@@ -1,6 +1,6 @@
 
 import { WellbeingExtras } from "@/lab/entries";
-import { ArrowRight, Award, Bell, CircleHelp, FileCheck, FileText, MessageCircleQuestionMark, Settings, Trophy } from "lucide-react-native";
+import { ArrowRight, Award, Bell, CircleHelp, FileText, MessageCircleQuestionMark, Settings, Trophy } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -184,7 +184,6 @@ export function MeScreen() {
       </Enter>
       <Enter i={3}>
         <Group title="My course">
-          <Row testID="me-record" title="My record" meta="OPD cases, attendance, tests and skills on one page" icon={<FileCheck size={20} color={c.ink} />} onPress={() => pushOnce("/record")} />
           <Row testID="me-requests" title="My requests" meta="A letter, a printed certificate, or your data" icon={<FileText size={20} color={c.ink} />} onPress={() => pushOnce("/requests")} />
         </Group>
       </Enter>
