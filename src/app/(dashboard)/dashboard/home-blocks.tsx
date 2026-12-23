@@ -2,7 +2,7 @@ import type * as React from "react";
 import { Award, BookOpen, CalendarDays, CalendarX2, ClipboardCheck, Dumbbell, Megaphone, Play, ScanLine, Sparkles, Stethoscope, Users } from "lucide-react";
 
 import { CANT_COME_HREF, MY_TEAM_HREF } from "@/components/navigation/blocks-config";
-import { PageFrame, Row, RowList, Section, Tile, TileGrid, TileProgress } from "@/components/ds";
+import { BlockMeter, PageFrame, Row, RowList, Section, Tile, TileGrid, TileProgress } from "@/components/ds";
 import { Bone } from "@/components/ds/loading";
 import { ENDED_STUDENT_LINE } from "@/lib/cohorts/ended";
 import { HomeSaveLine } from "./home-save-line";
@@ -28,7 +28,7 @@ export type HomeBlocksProps = Pick<HomeV2Props, "adminPreview" | "welcomeBack" |
         opd: OpdTile;
         nextClass: (DateTile & { title: string }) | null;
         scan: { title: string; open: boolean; out: boolean } | null;
-        cases: { big: string; meta: string; pct: number; papers: number } | null;
+        cases: { big: string; meta: string; done: number; required: number; papers: number } | null;
         team: { title: string; meta: string } | null;
         leavesLeft: number | null;
         /** The admin's note for today. */
@@ -81,18 +81,18 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
 
       <TileGrid label="Your day">
         {c?.opd?.kind === "day" ? (
-          <Tile tone="blue" size={2} href="/opd" icon={<Stethoscope />} label="Next OPD" aside={c.opd.time} big={c.opd.big} meta={line(c.opd.now ? null : c.opd.day, c.opd.line)} />
+          <Tile tone="blue" size={2} art="opd" href="/opd" icon={<Stethoscope />} label="Next OPD" aside={c.opd.time} big={c.opd.big} meta={line(c.opd.now ? null : c.opd.day, c.opd.line)} />
         ) : c?.opd ? (
-          <Tile tone="blue" size={2} href="/opd" icon={<Stethoscope />} label="OPD" title={c.opd.title} meta={c.opd.meta} />
+          <Tile tone="blue" size={2} art="opd" href="/opd" icon={<Stethoscope />} label="OPD" title={c.opd.title} meta={c.opd.meta} />
         ) : null}
 
-        {c?.scan && scanNow ? <Tile tone="lime" size={2} href="/attendance/scan" icon={<ScanLine />} label={c.scan.out ? "Scan out" : "Scan in"} title={c.scan.title} meta="Scan the code at the class" /> : null}
+        {c?.scan && scanNow ? <Tile tone="lime" size={2} art="scan" href="/attendance/scan" icon={<ScanLine />} label={c.scan.out ? "Scan out" : "Scan in"} title={c.scan.title} meta="Scan the code at the class" /> : null}
 
-        <Tile tone={scanNow ? "wash" : "lime"} size={2} href={main.href} icon={<Play />} label={main.label} aside={pct ? `${pct.pct}%` : undefined} title={main.title} meta={main.meta}>
+        <Tile tone={scanNow ? "wash" : "lime"} size={2} art={allDone ? "done" : "play"} href={main.href} icon={<Play />} label={main.label} aside={pct ? `${pct.pct}%` : undefined} title={main.title} meta={main.meta}>
           {pct ? <TileProgress pct={pct.pct} label={pct.label} /> : null}
         </Tile>
 
-        {c?.nextClass ? <Tile tone="wash" size={2} href="/schedule" icon={<CalendarDays />} label="Next class" aside={c.nextClass.time} big={c.nextClass.big} meta={line(c.nextClass.now ? null : c.nextClass.day, c.nextClass.title, c.nextClass.line)} /> : null}
+        {c?.nextClass ? <Tile tone="wash" size={2} art="class" href="/schedule" icon={<CalendarDays />} label="Next class" aside={c.nextClass.time} big={c.nextClass.big} meta={line(c.nextClass.now ? null : c.nextClass.day, c.nextClass.title, c.nextClass.line)} /> : null}
 
         {c?.cases ? (
           <Tile
@@ -101,7 +101,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
             big={c.cases.big}
             meta={c.cases.papers ? `${c.cases.papers} ${c.cases.papers === 1 ? "PDF" : "PDFs"} to upload` : c.logsDue ? `${c.logsDue} ${c.logsDue === 1 ? "visit needs" : "visits need"} a count` : c.cases.meta}
           >
-            <TileProgress pct={c.cases.pct} label="Cases done" />
+            <BlockMeter done={c.cases.done} total={c.cases.required} />
           </Tile>
         ) : null}
 

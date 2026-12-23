@@ -10,6 +10,7 @@ import { SIDEBAR_BOOT_SCRIPT } from "@/components/navigation/sidebar-boot";
 import { ADMIN_ITEMS, ADMIN_SECTIONS, studentItems, withLecturesHref } from "@/components/navigation/nav-config";
 import { adminV2SidebarItems, v2SidebarItems } from "@/components/navigation/v2-config";
 import { BLOCKS_ADMIN_ITEMS, blocksStudentItems } from "@/components/navigation/blocks-config";
+import { FeelLayer } from "@/components/ds/feel-layer";
 import { PaletteHost } from "@/components/search/palette-host";
 import { InboxBadge } from "@/components/admin/inbox-badge";
 import { InboxLink } from "@/components/navigation/inbox-link";
@@ -142,6 +143,7 @@ export function AppShell({
       {/* Funny reactions on quiz answers (students; one pop-up app wide). */}
       {isAdminView ? null : <ReactionLayer />}
 
+      {blocks ? <FeelLayer /> : null}
       <BottomTabBar mode={mode} scope={scope} showStudy={showStudy} blocked={blocked} v2={v2Student || v2Admin} blocks={blocks} clinic={clinic} lecturesHref={isAdminView ? undefined : lecturesHref} />
       <MobileNav
         items={items}

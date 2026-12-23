@@ -6,7 +6,7 @@ import { myLecturesHref } from "@/lib/courses/my-courses";
 import { BookOpen, Pill } from "lucide-react";
 import { medicinesOpen } from "@/components/navigation/blocks-config";
 import { IconTile, PageFrame, Tile, TileGrid } from "@/components/ds";
-import { HubGroups } from "@/components/ds/hub";
+import { HubGroups, HubTiles } from "@/components/ds/hub";
 
 export const metadata: Metadata = { title: "Learn" };
 
@@ -21,11 +21,11 @@ export default async function LearnPage() {
     return (
       <PageFrame title="Learn" area="learn">
         {medicinesOpen(nav.access) ? (
-          <TileGrid>
-            <Tile tone="blue" size={2} href="/practice/medicines" icon={<Pill />} label="Look up" title="Medicines" meta="Uses, dose, side effects and warnings" className="lg:min-h-36" />
+          <TileGrid className="lg:grid-cols-2!">
+            <Tile tone="blue" art="medicine" size={2} href="/practice/medicines" icon={<Pill />} label="Look up" title="Medicines" meta="Uses, dose, side effects and warnings" className="lg:min-h-36" />
           </TileGrid>
         ) : null}
-        <HubGroups groups={groups} />
+        <HubTiles groups={groups} />
       </PageFrame>
     );
   }

@@ -7,7 +7,7 @@ const clinic = {
   opd: { kind: "day", big: "5 Jan", day: "Tuesday", time: "11 am to 2 pm", line: "Team Cortex", now: false },
   nextClass: { big: "27 Dec", day: "Sunday", time: "10 am to 1 pm", title: "Class 9", line: "College", now: false },
   scan: null,
-  cases: { big: "2/8", meta: "6 to go", pct: 25, papers: 0 },
+  cases: { big: "2/8", meta: "6 to go", done: 2, required: 8, papers: 0 },
   team: { title: "Team Cortex", meta: "Meera leads, 4 people" },
   leavesLeft: 2,
   note: null,

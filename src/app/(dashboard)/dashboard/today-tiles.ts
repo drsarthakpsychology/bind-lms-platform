@@ -20,6 +20,12 @@ export function bigDay(date: string, today: string | null): string {
 }
 const weekday = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString("en-IN", { weekday: "long", timeZone: "UTC" });
 
+/** "Tuesday", or "Tuesday, in 13 days" when it is more than a day off. */
+const dayAway = (date: string, today: string | null) => {
+  const n = today ? Math.round((Date.parse(date) - Date.parse(today)) / 86400000) : 0;
+  return n > 1 ? `${weekday(date)}, in ${n} days` : weekday(date);
+};
+
 const endsAt = (s: Pick<ClinicMySession, "date" | "end">) => Date.parse(`${s.date}T${s.end.slice(0, 5)}:00+05:30`);
 
 /** The next class still to come: not OPD, not cancelled, not over. */
@@ -54,20 +60,21 @@ export function opdTile(today: (ClinicToday & ClinicTodayRoundFields) | null, pl
   if (today?.opd && now) return { kind: "day", big: "Today", day: weekday(now), time: timeRange(today.opd.start, today.opd.end), line: team, now: true };
   const planned = plan?.upcoming.find((d) => !now || d.date >= now) ?? null;
   const next: { date: string; start: string | null; end: string | null } | null = planned ?? today?.nextOpd ?? null;
-  if (next) return { kind: "day", big: bigDay(next.date, now), day: weekday(next.date), time: timeRange(next.start, next.end), line: team ?? today?.nextOpd?.teamName ?? null, now: false };
+  if (next) return { kind: "day", big: bigDay(next.date, now), day: dayAway(next.date, now), time: timeRange(next.start, next.end), line: team ?? today?.nextOpd?.teamName ?? null, now: false };
   if (!plan) return null;
   return { kind: "words", title: plan.status === "finished" ? "All done" : "No day yet", meta: statusWords };
 }
 
 /** Case count: "2/8", and cases past the needed number said as extra. Null when no cases are asked for. */
-export function casesTile(plan: ClinicMyOpdPlan | null): { big: string; meta: string; pct: number; papers: number } | null {
+export function casesTile(plan: ClinicMyOpdPlan | null): { big: string; meta: string; done: number; required: number; papers: number } | null {
   if (!plan || !plan.cases.required) return null;
   const { done, required } = plan.cases;
   const over = Math.max(0, done - required);
   return {
     big: `${Math.min(done, required)}/${required}`,
     meta: over ? `All done, and ${over} extra` : done >= required ? "All done" : `${required - done} to go`,
-    pct: (done / required) * 100,
+    done: Math.min(done, required),
+    required,
     papers: plan.papers.due + plan.papers.overdue + plan.papers.changes,
   };
 }

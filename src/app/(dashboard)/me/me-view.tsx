@@ -24,7 +24,7 @@ export function MeView({
   preview,
   blocks = false,
 }: {
-  /** The Blocks look: my OPD team is in the Clinic place, not here. */
+  /** The Blocks look: my OPD team is in the Clinic place, and display switches are in Settings. */
   blocks?: boolean;
   name: string | null;
   email: string | null;
@@ -75,9 +75,12 @@ export function MeView({
               </RowList>
             </Section>
 
-            <Section id="display" title="Display">
-              <MeDisplayRows student={student} />
-            </Section>
+            {/* Blocks: these switches live in Settings, one row above; only someone without Settings gets them here. */}
+            {blocks && groups.some((g) => g.rows.some((r) => r.href === "/settings")) ? null : (
+              <Section id="display" title="Display">
+                <MeDisplayRows student={student} />
+              </Section>
+            )}
 
             <Section id="account" title="Account">
               <MeAccountRows preview={preview} />

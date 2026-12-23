@@ -38,6 +38,9 @@ describe.each(["light", "dark"] as const)("Blocks colours, %s", (t) => {
     }
     expect(contrast(tok(t, "tile-on-blue"), tok(t, "tile-blue"))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(mix("#ffffff", tok(t, "tile-blue"), 0.88), tok(t, "tile-blue"))).toBeGreaterThanOrEqual(4.5);
+    // Words may run over the corner picture (TileArt): white at 15% on blue, blue at 11% on the pale tile.
+    expect(contrast(mix("#ffffff", tok(t, "tile-blue"), 0.88), mix("#ffffff", tok(t, "tile-blue"), 0.15))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tok(t, "muted-foreground"), mix(tok(t, "link"), tok(t, "tile-wash"), 0.11))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(tok(t, "brand-foreground"), tok(t, "brand"))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(tok(t, "primary-foreground"), tok(t, "primary"))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(tok(t, "look-side-ink"), tok(t, "look-side"))).toBeGreaterThanOrEqual(4.5);
@@ -55,8 +58,8 @@ describe.each(["light", "dark"] as const)("Blocks colours, %s", (t) => {
 
 it("nothing of the look applies without the switch", () => {
   const i = css.indexOf("BLOCKS (the look_blocks switch");
-  // Rules after the header start from the switch, or style parts only Blocks draws (.ds-tile, .ds-big, .ds-pop).
+  // Rules after the header start from the switch, or style parts only Blocks draws (.ds-tile, .ds-big, .ds-blocks, .ds-pop).
   const rules = css.slice(i).replace(/\/\*[\s\S]*?\*\//g, "").match(/^\s*[^{}@\s][^{}]*(?=\{)/gm) ?? [];
-  const stray = rules.map((r) => r.trim()).filter((r) => !/data-look="blocks"/.test(r) && !/ds-tile|ds-big|ds-pop/.test(r) && !/^(from|to|\d+%)/.test(r));
+  const stray = rules.map((r) => r.trim()).filter((r) => !/data-look="blocks"/.test(r) && !/ds-tile|ds-big|ds-pop|ds-blocks/.test(r) && !/^(from|to|\d+%)/.test(r));
   expect(stray).toEqual([]);
 });

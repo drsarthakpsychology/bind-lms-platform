@@ -2080,6 +2080,9 @@ html[data-cvd="on"] .bg-destructive {
 .ds-tile-cell { min-width: 0; }
 .ds-tile-cell[data-size="2"] { grid-column: span 2; }
 .ds-tile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   height: 100%;
   min-width: 0;
@@ -2101,10 +2104,25 @@ html[data-cvd="on"] .bg-destructive {
   .dark a.ds-tile:hover { filter: brightness(1.12); }
 }
 a.ds-tile:active { scale: 0.985; }
+/* The tapped tile stays down until its page is there, so the tap clearly counted. */
+:root:has([data-look="blocks"]) a.ds-tile[data-nav-pending] { scale: 0.97; animation: none; filter: brightness(0.94); }
 .ds-tile-top { display: flex; min-width: 0; align-items: flex-start; gap: 0.5rem; font-size: 0.875rem; line-height: 1.25rem; font-weight: 700; }
 .ds-tile-body { display: flex; min-width: 0; flex-direction: column; gap: 0.375rem; }
 .ds-tile-title { font-size: 1.125rem; line-height: 1.4rem; font-weight: 750; letter-spacing: -0.01em; overflow-wrap: anywhere; text-wrap: balance; }
 .ds-tile-meta { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: var(--tile-quiet); overflow-wrap: anywhere; }
+/* A page on a hub: a big icon, its name at the foot. */
+.ds-tile-hub .ds-tile-top svg { width: 1.75rem; height: 1.75rem; stroke-width: 1.75; }
+.ds-tile-cell[data-tone="plain"] .ds-tile-hub .ds-tile-top { color: var(--link); }
+/* The large quiet shape in the corner, behind the words. */
+.ds-tile-art { position: absolute; z-index: -1; right: -0.75rem; bottom: -1rem; width: 8.5rem; height: 8.5rem; opacity: 0.11; pointer-events: none; }
+.ds-tile-cell[data-tone="blue"] .ds-tile-art { opacity: 0.15; }
+.ds-tile-cell[data-tone="wash"] .ds-tile-art { color: var(--link); }
+/* One block per case. */
+.ds-blocks { display: flex; gap: 3px; margin-top: 0.25rem; }
+.ds-blocks > span { height: 0.875rem; min-width: 0; flex: 1 1 0; max-width: 2.5rem; border-radius: 4px; background: var(--ds-track, var(--ds-hairline)); }
+.ds-blocks > [data-on] { background: var(--link); }
+.ds-tile-cell[data-tone="blue"] .ds-blocks > span { background: color-mix(in srgb, #ffffff 28%, var(--tile-bg)); }
+.ds-tile-cell[data-tone="blue"] .ds-blocks > [data-on] { background: #ffffff; }
 /* The big number: a date, a count. */
 .ds-big { font-size: clamp(2.25rem, 11vw, 2.75rem); line-height: 1; font-weight: 850; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ds-tile-cell[data-size="2"] .ds-big { font-size: clamp(2.75rem, 15vw, 4rem); }
@@ -2208,6 +2226,8 @@ a.ds-tile:active { scale: 0.985; }
 }
 @keyframes look-rise { from { opacity: 0; transform: translateY(22px) scale(0.96); } }
 @keyframes look-row { from { opacity: 0; translate: 0 14px; } }
+@keyframes look-block { from { opacity: 0; transform: translateY(-14px) scale(0.6); } }
+@keyframes look-art { from { opacity: 0; transform: translate(24px, 24px) rotate(10deg); } }
 @keyframes look-pop { 40% { scale: 1.06; } }
 @keyframes look-shake { 20% { translate: -6px 0; } 45% { translate: 5px 0; } 70% { translate: -3px 0; } }
 
@@ -2239,6 +2259,12 @@ a.ds-tile:active { scale: 0.985; }
   .ds-tiles > :nth-child(5) { --look-i: 4; }
   .ds-tiles > :nth-child(6) { --look-i: 5; }
   .ds-tiles > :nth-child(n + 7) { --look-i: 6; }
+  /* The picture slides into its corner, the blocks land one by one. */
+  :root:has([data-look="blocks"]) .ds-tile-art { animation: look-art 700ms var(--look-spring) backwards; animation-delay: calc(var(--look-i, 0) * 50ms + 120ms); transition: scale var(--look-release) var(--look-spring), rotate var(--look-release) var(--look-spring); }
+  :root:has([data-look="blocks"]) .ds-blocks > [data-on] { animation: look-block 420ms var(--look-spring) backwards; animation-delay: calc(var(--look-i, 0) * 50ms + 260ms + var(--b, 0) * 45ms); }
+  @media (hover: hover) {
+    :root:has([data-look="blocks"]) a.ds-tile:hover .ds-tile-art { scale: 1.08; rotate: -4deg; }
+  }
   /* The number and the bar follow their tile in. */
   :root:has([data-look="blocks"]) .ds-tile .ds-count { animation-duration: 800ms; animation-delay: calc(var(--look-i, 0) * 50ms + 120ms); }
   :root:has([data-look="blocks"]) .ds-tile .ds-fill { animation-duration: 900ms; animation-delay: calc(var(--look-i, 0) * 50ms + 200ms); }
@@ -2249,7 +2275,7 @@ a.ds-tile:active { scale: 0.985; }
   :root:has([data-look="blocks"]) :is([data-answer="wrong"], .ds-nudge) { animation: look-shake 380ms ease-in-out both; }
 
   /* ---- Calm places: things are simply there ---- */
-  :root:has([data-look="blocks"]) [data-calm] :is(.ds-tile-cell, [data-ds-list] > li, .ds-count, .ds-fill, [data-answer]) { animation: none; }
+  :root:has([data-look="blocks"]) [data-calm] :is(.ds-tile-cell, .ds-tile-art, .ds-blocks > span, [data-ds-list] > li, .ds-count, .ds-fill, [data-answer]) { animation: none; }
 }
 
 /* ---- The open tab's mark glides (CSS anchors; other browsers keep the plain line) ---- */

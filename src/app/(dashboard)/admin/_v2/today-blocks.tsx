@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CalendarDays, CalendarX2, ClipboardCheck, FileCheck, Mail, MessageCircleQuestion, Play, Radar, ShieldCheck, Stethoscope, type LucideIcon } from "lucide-react";
 
 import { BATCH_LABEL, KIND_LABEL, dayLong, timeRange } from "@/components/clinic/format";
-import { EmptyLine, Fold, PageFrame, Row, RowList, Section, Tile, TileGrid, TileProgress } from "@/components/ds";
+import { BlockMeter, EmptyLine, Fold, PageFrame, Row, RowList, Section, Tile, TileGrid } from "@/components/ds";
 import { waitingTotal, type TodayWaiting } from "@/lib/admin/today-rows";
 import type { AdminToday, TodaySession } from "@/lib/admin/today";
 import { isOpdKind } from "@/lib/clinic/scannable";
@@ -28,6 +28,7 @@ function SessionTile({ s, first }: { s: TodaySession; first: boolean }) {
     <Tile
       tone={first ? "blue" : "wash"}
       size={2}
+      art={opd ? "opd" : "class"}
       href={`/admin/clinic/session/${s.id}`}
       icon={opd ? <Stethoscope /> : <CalendarDays />}
       label={name}
@@ -35,7 +36,7 @@ function SessionTile({ s, first }: { s: TodaySession; first: boolean }) {
       big={expected ? `${came}/${due}` : "0"}
       meta={[words, onLeave ? `${onLeave} on leave` : null, s.cohort].filter(Boolean).join(". ")}
     >
-      {due ? <TileProgress pct={(came / due) * 100} label={`${name}, ${came} of ${due} in`} /> : null}
+      {due ? <BlockMeter done={came} total={due} label={`${name}, ${came} of ${due} in`} /> : null}
     </Tile>
   );
 }

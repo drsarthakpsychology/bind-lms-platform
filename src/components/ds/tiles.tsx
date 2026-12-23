@@ -4,6 +4,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { CountUp, NAV_FORWARD } from "./motion";
 import { ProgressLine } from "./parts";
+import { TileArt, type ArtKind } from "./tile-art";
 
 /**
  * Tiles: the Blocks look's one card (owner, 23 Dec 2026). A tile answers one
@@ -36,6 +37,7 @@ export function Tile({
   external = false,
   label,
   icon,
+  art,
   big,
   title,
   meta,
@@ -47,9 +49,11 @@ export function Tile({
   size?: 1 | 2;
   href?: string;
   external?: boolean;
-  /** The small line at the top: what this tile is. */
-  label: React.ReactNode;
+  /** The small line at the top: what this tile is. Left out on a hub tile, where the title says it. */
+  label?: React.ReactNode;
   icon?: React.ReactNode;
+  /** One large quiet shape in the corner (TileArt), so the tile is known by its picture. Decoration only. */
+  art?: ArtKind;
   /** A big number or date ("5 Jan", "2/8"). */
   big?: React.ReactNode;
   /** Words where there is no number. */
@@ -63,13 +67,14 @@ export function Tile({
 }) {
   const body = (
     <>
+      {art ? <TileArt kind={art} /> : null}
       <span className="ds-tile-top">
         {icon ? (
           <span aria-hidden className="shrink-0 [&_svg]:size-5">
             {icon}
           </span>
         ) : null}
-        <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{label}</span>
+        {label ? <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{label}</span> : null}
         {aside ? <span className="shrink-0 text-right font-medium">{aside}</span> : null}
       </span>
       <span className="ds-tile-body">
@@ -101,4 +106,24 @@ export function Tile({
 /** Progress inside a tile. The words beside it say the number, so pass a label only when nothing else does. */
 export function TileProgress({ pct, label }: { pct: number; label?: string }) {
   return <ProgressLine pct={pct} label={label} size="sm" className="mt-1" />;
+}
+
+/**
+ * A count you can see: one block for each case (or student), filled ones
+ * first. They land one after another. For a dozen or fewer; more than that
+ * falls back to the progress line. The words beside it say the number, so the
+ * blocks are hidden from screen readers unless `label` is given.
+ */
+export function BlockMeter({ done, total, label }: { done: number; total: number; label?: string }) {
+  if (total < 1) return null;
+  if (total > 12) return <TileProgress pct={(done / total) * 100} label={label} />;
+  const n = Math.max(0, Math.min(total, Math.floor(done)));
+  const a11y = label ? { role: "progressbar", "aria-label": label, "aria-valuenow": n, "aria-valuemin": 0, "aria-valuemax": total } : { "aria-hidden": true as const };
+  return (
+    <span {...a11y} className="ds-blocks">
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} data-on={i < n ? "" : undefined} style={{ ["--b" as string]: i }} />
+      ))}
+    </span>
+  );
 }

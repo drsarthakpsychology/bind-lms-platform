@@ -22,13 +22,13 @@ describe("Today tiles", () => {
   });
   it("OPD: today, then the next planned day, then plain words, then nothing", () => {
     expect(opdTile(today({ opd: { batch: "morning", start: "11:00", end: "14:00" } }), plan(), "Team Cortex", null)).toMatchObject({ kind: "day", big: "Today", now: true, line: "Team Cortex" });
-    expect(opdTile(today(), plan({ upcoming: [{ date: "2026-12-20", start: "11:00", end: "14:00" }, { date: "2027-01-05", start: "11:00", end: "14:00" }] }), null, null)).toMatchObject({ big: "5 Jan", day: "Tuesday" });
+    expect(opdTile(today(), plan({ upcoming: [{ date: "2026-12-20", start: "11:00", end: "14:00" }, { date: "2027-01-05", start: "11:00", end: "14:00" }] }), null, null)).toMatchObject({ big: "5 Jan", day: "Tuesday, in 10 days" });
     expect(opdTile(today(), plan({ status: "finished" }), null, "You have finished all 8 cases.")).toEqual({ kind: "words", title: "All done", meta: "You have finished all 8 cases." });
     expect(opdTile(today(), null, null, null)).toBeNull();
   });
   it("cases: out of 8, extra said as extra, papers counted", () => {
     expect(casesTile(plan())).toMatchObject({ big: "2/8", meta: "6 to go", papers: 0 });
-    expect(casesTile(plan({ cases: { done: 10, required: 8 } }))).toMatchObject({ big: "8/8", meta: "All done, and 2 extra" });
+    expect(casesTile(plan({ cases: { done: 10, required: 8 } }))).toMatchObject({ big: "8/8", meta: "All done, and 2 extra", done: 8, required: 8 });
     expect(casesTile(plan({ papers: { due: 1, overdue: 1, changes: 0 } }))?.papers).toBe(2);
     expect(casesTile(plan({ cases: { done: 0, required: 0 } }))).toBeNull();
     expect(casesTile(null)).toBeNull();
