@@ -1099,4 +1099,4 @@ export type AdminPersonEvent = { at: string; kind: string; title: string; body: 
 export type AdminPersonDetail = AdminPerson & { v: 1; facts: { label: string; value: string }[]; timeline: AdminPersonEvent[]; paymentReady: boolean; canWrite: boolean };
 
 /** POST /admin/certificates/attendance { userIds }: attendance in percent (null: none yet) and what each student's batch needs (`min`, set by the admin, 80 by default). It only warns. */
-export type CertAttendance = { min: Record<string, number>; percent: Record<string, number | null> };
+export type CertAttendance = { min: Record<string, number>; percent: Record<string, number | null>; /** Cases saved, any category, against the number asked (null: none asked). */ cases?: Record<string, { done: number; needed: number } | null> };

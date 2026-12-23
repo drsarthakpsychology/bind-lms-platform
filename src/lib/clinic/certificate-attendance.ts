@@ -52,7 +52,7 @@ async function readStandings(db: Db, userIds: readonly string[], now: number): P
       standings.set(id, { cases, attendance, ready: (cases !== null || attendance !== null) && (!cases || cases.done >= cases.needed) && (!attendance || attendance.percent >= attendance.needed) });
     }
   }
-  return { attendance: { min, percent: out }, standings };
+  return { attendance: { min, percent: out, cases: Object.fromEntries([...standings].map(([id, s]) => [id, s.cases])) }, standings };
 }
 
 /** Cases saved for this student: logged ones plus the ones an admin entered. */

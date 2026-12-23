@@ -369,7 +369,7 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
                             onChange={(e) => setPicked((list) => list.map((x) => (x.userId === p.userId ? { ...x, name: e.target.value } : x)))}
                           />
                           <p className="mt-1 type-caption text-muted-foreground [overflow-wrap:anywhere]">{s?.roll ?? "No roll number"} · {s?.email || "no email on file"}</p>
-                          <AttendanceLine pct={attendance.of(p.userId)} min={attendance.min(p.userId)} />
+                          <AttendanceLine pct={attendance.of(p.userId)} min={attendance.min(p.userId)} cases={attendance.cases(p.userId)} />
                         </div>
                         {locked ? null : <RemoveButton name={p.name} onClick={() => setPicked((list) => list.filter((x) => x.userId !== p.userId))} />}
                       </li>

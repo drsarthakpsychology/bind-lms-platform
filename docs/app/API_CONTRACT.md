@@ -341,15 +341,7 @@ Map routes: bearer, gate `{ path: "/study/map", flag: "learn" }` (the website pa
 | built | `GET /study/map/practice` | `?topic=` (unknown topic: mixed practice), 30 a minute | `MapPractice` (answers and both explanations included, as the website sends them to the browser) | `loadPracticeSession`, `bankItem` |
 | built | `POST /study/map/practice/answers` | `MapAnswerBody`, 120 a minute | `MapAnswerResult` (404 for an item not in the bank) | `answerPractice` (`src/app/(dashboard)/study/map/actions.ts`): graded on the server, saved to the model, answer history and events |
 
-Wall routes: bearer, gate `{ path: "/wall" }` (closed to lectures-only accounts and when the Wall is switched off). Reads and writes run as the caller (row level security); authors are never sent. Same rate-limit keys as the website's `/api/practice/wall/*`, so web and app share one limit.
-
-| Status | Method and path | Request | Response | Calls |
-|---|---|---|---|---|
-| built | `GET /wall` | none | `WallFeed` (50 newest, pinned first; `mine` is your own reactions) | `loadWall` (`src/lib/wall/data.ts`, shared with the website page) |
-| built | `POST /wall/posts` | `WallWriteBody`, 15 a minute | `WallWriteResult` | `addWallPost` |
-| built | `POST /wall/posts/:postId/replies` | `WallWriteBody`, 20 a minute | `WallWriteResult` | `addWallReply` |
-| built | `POST /wall/reactions` | `WallReactBody` (exactly one of postId, replyId), 30 a minute | `WallReactResult` (the same reaction again takes it back) | `toggleWallReaction` |
-| built | `POST /wall/reports` | `WallReportBody`, 10 a minute | `{ reported: true }` | `reportWall` |
+The class wall is gone (23 Dec 2026). `GET /wall` answers `{ posts: [] }` and every `POST /wall/...` answers `unavailable`, so installed apps keep working. `DoubtList.wall` is always false. The points shop is gone too: `GET /leaderboards/shop` answers `ready: false` with no items, and still gives the streak and XP the app's Practise page shows.
 
 ### 2.11 Practise: games and practice rounds
 
@@ -538,3 +530,12 @@ Notification bodies are sent as `MessageBlock[]` (paragraphs, headings, lists, w
 - Every change to a route lands in the same commit as the change to `contract.ts` and to this page.
 - `src/app/api/app/v1/route-sweep.test.ts` reads every request in apps/mobile and fails when one has no route, a missing method, a query key the route ignores or a body key its schema does not know. A call the app makes before its route exists goes in `PENDING` in `src/lib/app-api/route-sweep.ts`; a path built in a variable goes in `DYNAMIC` there.
 - If the app ever gets an answer that is not JSON (an HTML page from a proxy, a 405 for a missing method), it shows a plain line saying so, not "check your internet".
+
+### Ending a student or a batch, and joining later (23 Dec 2026)
+
+- `GET /admin/removal` also has `batches: { id, name, ended, endedAt, people }[]`.
+- `GET /admin/removal/:id/preview` and `GET /admin/removal/batches/:id/preview` (Super Admin): what "End and delete everything for good" would remove, `{ word, students, stay, counts: { label, n }[] }`.
+- `POST /admin/removal/batches/:id/delete` `{ confirmName }` (Super Admin): works for a few seconds, answers `{ done, left, warning? }`; call again until `done`.
+- Ending with the records kept, and reopening, stay `PATCH /admin/cohorts/:id`.
+- `POST /admin/students/add` takes `joinsOn` (yyyy-mm-dd). `Me.startsOn` and `AdminStudentRow.joinsOn`: the first day while it is still to come.
+- `MyCourseRequests.standing` and `AdminCourseRequest.standing`: cases and attendance towards the certificate. A certificate can be asked for at any time.
