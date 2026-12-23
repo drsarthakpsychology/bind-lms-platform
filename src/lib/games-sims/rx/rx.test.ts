@@ -3,7 +3,7 @@ import { makeRng } from "../common";
 import { TOPICS } from "@/lib/learn/model/topics";
 import { MEDS } from "@/lib/meds";
 import { MECHANISMS } from "@/lib/meds/mechanisms";
-import { DRUGS, EFFECTS, FAMILY, MYSTERIES, OUTCOMES, OVERLAP, PUZZLES } from "./content";
+import { DRUGS, EFFECTS, FAMILY, MYSTERIES, OUTCOMES, PUZZLES } from "./content";
 import { AE_LINES, ARGUABLE, CHAIN_WRONG, chainWrong, MON_LINES, type AeKey, type MonKey } from "./chain-wrong";
 import { EMPHASIS, PROFILE, conceptsOf } from "./drugs";
 import { isRight } from "./rules";
