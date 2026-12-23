@@ -10,9 +10,11 @@ import { askDoubt, markSolved, reclassifyMine, replyToDoubt, voteReply } from ".
 import { ReportControl } from "./report-control";
 import { COMPLAINT_NOTICE, looksLikeComplaint } from "@/lib/doubts/classify";
 import type { DoubtListItem, DoubtThread } from "@/lib/doubts/data";
+import { Filters } from "@/components/filters/filter-button";
+import { useKeptFilter } from "@/lib/filters/kept";
 import { cn } from "@/lib/utils";
 import { MemeArt } from "@/components/reactions/graphics";
-import { PageFrame, Section, Tint, BackLink, chipClass, chipRow, EmptyLine, fieldClass, labelClass, primaryButton, quietButton, StatusWord, textButton } from "@/components/ds";
+import { PageFrame, Section, Tint, BackLink, EmptyLine, fieldClass, labelClass, primaryButton, quietButton, StatusWord, textButton } from "@/components/ds";
 import { ThumbBar } from "@/components/mobile/thumb-bar";
 import { OnceHint } from "@/components/help/once-hint";
 import { ago, EMPTY } from "./doubts-ui";
@@ -67,7 +69,7 @@ export function DoubtsV2({
   const setBody = bodyDraft.setValue;
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
-  const [filter, setFilter] = React.useState<Filter>("all");
+  const [filter, setFilter] = useKeptFilter<Filter>("doubts", "all", FILTERS.map(([k]) => k));
   const titleRef = React.useRef<HTMLInputElement>(null);
 
   const complaintish = looksLikeComplaint(heading, body);
@@ -186,13 +188,7 @@ export function DoubtsV2({
       ) : null}
 
       <div className="flex min-w-0 flex-col gap-4">
-        <nav className={chipRow} aria-label="Filter">
-          {FILTERS.map(([k, l]) => (
-            <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={chipClass(filter === k)}>
-              {l}
-            </button>
-          ))}
-        </nav>
+        <Filters groups={[{ id: "show", label: "Show", options: FILTERS.map(([k, l]) => ({ value: k, label: l })) }]} values={{ show: filter }} onApply={(v) => setFilter(v.show as Filter)} />
 
         {shown.length === 0 ? (
           <EmptyLine art={<MemeArt sticker="wet-cat-stare" size={72} />} title={EMPTY[filter]} />

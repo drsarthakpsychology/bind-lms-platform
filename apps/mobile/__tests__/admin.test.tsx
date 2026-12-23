@@ -24,7 +24,7 @@ import { mock } from "@/api/mock/server";
 import { session } from "@/auth";
 import { toast } from "@/ds/toast";
 import { hrefFromPush } from "@/push";
-import { render } from "./utils";
+import { pickFilter, render } from "./utils";
 
 const params = useLocalSearchParams as jest.Mock;
 
@@ -225,12 +225,11 @@ describe("admin screens as a Super Admin", () => {
     await waitFor(() => expect(screen.queryByTestId("action-bar")).toBeNull());
   });
 
-  it("Students: the Filters sheet narrows the list", async () => {
+  it("Students: the Filter button narrows the list", async () => {
     await render(<AdminStudentsScreen />);
     await screen.findByTestId("student-u1");
-    await fireEvent.press(screen.getByTestId("students-filters"));
-    await fireEvent.press(screen.getByTestId("filter-attention"));
-    await fireEvent.press(screen.getByTestId("filters-done"));
+    await pickFilter("students-filters", "students-needs-any");
+    expect(screen.getByTestId("students-filters-line").props.children).toBe("Students who need help");
     expect(screen.queryByTestId("student-u1")).toBeNull();
     expect(screen.getByTestId("student-u3")).toBeTruthy();
   });

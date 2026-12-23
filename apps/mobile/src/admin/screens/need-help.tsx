@@ -1,11 +1,11 @@
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Row, RowsSkeleton, screenList, T } from "@/ds";
+import { Button, Row, RowsSkeleton, screenList, T, Filters, filterGroup } from "@/ds";
 import { space } from "@/theme";
 import { useNeedHelp } from "../api";
 import type { NeedHelpReason } from "../contract";
-import { FilterChips, Loaded, SmallButton, Tag } from "../kit";
+import { Loaded, SmallButton, Tag } from "../kit";
 import { openCompose, openStudent } from "../nav";
 import { EmptyState, ListRow, Locked, SlotRows } from "../ui";
 
@@ -28,7 +28,7 @@ export function NeedHelp() {
         const unchecked = NEED_HELP_REASONS.filter((r) => d.unchecked.includes(r.id)).map((r) => r.name);
         return (
           <>
-            <FilterChips label="Reason" value={reason} onChange={setReason} options={[{ id: "" as const, name: "All", count: d.students.length }, ...NEED_HELP_REASONS.map((r) => ({ ...r, count: has(r.id).length }))]} testID="help-reason" />
+            <Filters testID="help-filter" groups={[filterGroup({ label: "Reason", value: reason, onChange: setReason, options: [{ id: "" as const, name: "All", count: d.students.length }, ...NEED_HELP_REASONS.map((r) => ({ ...r, count: has(r.id).length }))], testID: "help-reason" })]} />
             {unchecked.length ? (
               <T v="small" tone="danger" testID="help-unchecked">
                 {`Could not check just now: ${unchecked.join(", ")}. Pull down to try again.`}

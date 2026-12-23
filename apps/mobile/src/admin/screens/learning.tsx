@@ -4,7 +4,7 @@ import { FileCheck, Microscope, Trophy, Video } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, IconDot, Row, RowsSkeleton, T } from "@/ds";
+import { Button, IconDot, Row, RowsSkeleton, T, FilterRow, filterGroup } from "@/ds";
 import { space } from "@/theme";
 import { ago, plural } from "../format";
 import { FilterChips, Loaded, Quiet, SearchBox, Status } from "../kit";
@@ -56,9 +56,15 @@ function StudentList({ d }: { d: Learning }) {
         ]}
       />
       <View style={{ gap: space[2] }}>
-        <SearchBox value={q} onChange={setQ} placeholder="Name or email" label="Search students" testID="learn-search" />
-        {d.cohorts.length > 1 ? <FilterChips label="Batch" value={cohort} onChange={setCohort} testID="learn-cohort" options={[{ id: "", name: "All batches" }, ...d.cohorts.map((c) => ({ id: c.id, name: c.name }))]} /> : null}
-        <FilterChips label="Order" value={sort} onChange={setSort} testID="learn-sort" options={SORTS} />
+        <FilterRow
+          testID="learn-filter"
+          groups={[
+            filterGroup({ label: "Batch", value: cohort, onChange: setCohort, testID: "learn-cohort", options: [{ id: "", name: "All batches" }, ...d.cohorts.map((c) => ({ id: c.id, name: c.name }))] }),
+            filterGroup({ label: "Order", value: sort, onChange: setSort, testID: "learn-sort", options: SORTS }),
+          ]}
+        >
+          <SearchBox value={q} onChange={setQ} placeholder="Name or email" label="Search students" testID="learn-search" />
+        </FilterRow>
       </View>
       {rows.length ? (
         <Group title="Students" count={rows.length}>

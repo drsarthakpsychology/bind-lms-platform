@@ -4,7 +4,7 @@ import { Mail } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Row, RowList, RowsSkeleton, Sheet, T } from "@/ds";
+import { Button, Row, RowList, RowsSkeleton, Sheet, T, Filters, filterGroup } from "@/ds";
 import { EmptyState, Screen, Locked } from "../ui";
 import { toast } from "@/ds/toast";
 import { space, useTheme } from "@/theme";
@@ -12,7 +12,7 @@ import { adminCalls, useAdminAction, useForm, useForms, useRefreshAdmin } from "
 import { emailReportLine } from "../safe";
 import type { FormResponse } from "../extra";
 import { ago, plural } from "../format";
-import { ActionBar, Check, FilterChips, ConfirmSheet, Loaded, MoreMenu, Notice, Quiet, SelectRow, SmallButton, Status } from "../kit";
+import { ActionBar, Check, ConfirmSheet, Loaded, MoreMenu, Notice, Quiet, SelectRow, SmallButton, Status } from "../kit";
 import { openStudent } from "../nav";
 import { useAdminRole } from "../role";
 import { ContactSheet } from "./people";
@@ -101,20 +101,14 @@ export function AdminFormScreen() {
                   {f.url ? <SmallButton label="Share the link" onPress={() => shareForm(f.title, f.url!)} testID="form-share" /> : null}
                 </View>
               </View>
-              <FilterChips
-                label="Show"
-                value={emailed}
-                onChange={(v) => {
+              <Filters testID="form-filter" groups={[filterGroup({ label: "Show", value: emailed, onChange: (v) => {
                   setEmailed(v);
                   setPicked(new Set());
-                }}
-                options={[
+                }, options: [
                   { id: "" as const, name: "Everyone" },
                   { id: "no" as const, name: "Not emailed" },
                   { id: "yes" as const, name: "Emailed" },
-                ]}
-                testID="form-show"
-              />
+                ], testID: "form-show" })]} />
               {f.waiting ? <Locked><Notice testID="form-waiting" action={<SmallButton label="Open waiting emails" onPress={() => pushOnce("/admin/messages?tab=waiting")} />}>
                   {`${plural(f.waiting, "email")} from this form waiting.`}
                 </Notice></Locked> : null}

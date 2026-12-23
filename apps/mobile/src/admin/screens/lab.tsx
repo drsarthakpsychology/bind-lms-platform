@@ -9,7 +9,7 @@ import { showNow } from "@/api/optimistic";
 import { keys } from "@/api/queries";
 import { api } from "@/auth";
 import { messageOf } from "@/api/errors";
-import { Button, Row, RowsSkeleton, screenList, Sheet, T } from "@/ds";
+import { Button, Row, RowsSkeleton, screenList, Sheet, T, FilterRow, filterGroup } from "@/ds";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { space, useTheme } from "@/theme";
@@ -173,11 +173,15 @@ export function AdminLabScreen() {
             <Notice testID="lab-not-ready">Not ready yet. It needs a database update first: see the System page. After that, student practicals show up here.</Notice>
           ) : (
             <View style={{ gap: space[4] }}>
-              <View style={{ flexDirection: "row" }}>
+              <FilterRow
+                testID="lab-work-filter"
+                groups={[
+                  filterGroup({ label: "Batch", value: cohort, onChange: setCohort, options: [{ id: "", name: "All batches" }, ...data.cohorts.map((c) => ({ id: c.id, name: c.name })), { id: "none", name: "No batch" }], testID: "lab-cohort" }),
+                  filterGroup({ label: "Practical", value: exp, onChange: setExp, options: [{ id: "", name: "All practicals" }, ...data.practicals.map((p) => ({ id: p.id, name: p.title }))], testID: "lab-exp" }),
+                ]}
+              >
                 <SearchBox value={search} onChange={setSearch} placeholder="Search by student name" label="Search by student name" testID="lab-search" />
-              </View>
-              <FilterChips label="Batch" value={cohort} onChange={setCohort} options={[{ id: "", name: "All batches" }, ...data.cohorts.map((c) => ({ id: c.id, name: c.name })), { id: "none", name: "No batch" }]} testID="lab-cohort" />
-              <FilterChips label="Practical" value={exp} onChange={setExp} options={[{ id: "", name: "All practicals" }, ...data.practicals.map((p) => ({ id: p.id, name: p.title }))]} testID="lab-exp" />
+              </FilterRow>
               <Figures items={data.practicals.filter((p) => !exp || p.id === exp).map((p) => ({ value: `${data.counts[p.id] ?? 0} of ${data.inScope}`, label: `${p.title} done` }))} />
               {!data.total && !needle && !cohort && !exp ? <EmptyState title="No Lab work yet" body="Student practicals show here once they are done." testID="lab-empty" /> : null}
             </View>

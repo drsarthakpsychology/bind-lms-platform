@@ -22,7 +22,7 @@ import { AdminReviewScreen } from "@/admin/screens/review";
 import { AdminSystemScreen, keyLabelProblem } from "@/admin/screens/system";
 import { mock } from "@/api/mock/server";
 import { session } from "@/auth";
-import { render } from "./utils";
+import { pickFilter, render } from "./utils";
 
 const params = useLocalSearchParams as jest.Mock;
 
@@ -138,7 +138,7 @@ describe("as a Super Admin", () => {
     params.mockReturnValue({ id: "f1" });
     await render(<AdminFormScreen />);
     await screen.findByTestId("resp-fr1");
-    await fireEvent.press(screen.getByTestId("form-show-no"));
+    await pickFilter("form-filter", "form-show-no");
     await waitFor(() => expect(screen.queryByTestId("resp-fr2")).toBeNull());
     await fireEvent.press(screen.getByTestId("form-email-all"));
     await fireEvent.changeText(screen.getByTestId("contact-subject"), "Your place in Cohort Two");
@@ -153,7 +153,7 @@ describe("as a Super Admin", () => {
   it("Certificates: filter to badges, and a correction opens the studio filled in", async () => {
     await render(<AdminCertificatesScreen />);
     await screen.findByTestId("cert-VIBHA-C2-0142-SR");
-    await fireEvent.press(screen.getByTestId("certs-show-badge"));
+    await pickFilter("certs-filter", "certs-show-badge");
     await waitFor(() => expect(screen.queryByTestId("cert-VIBHA-C2-0142-SR")).toBeNull());
     expect(screen.getByTestId("cert-VIBHA-C2-0123-BD")).toBeTruthy();
     expect(correctHref(certFrom({ credentialId: "A-1", userId: "u1", kind: "completion", title: "Foundations" }))).toBe("/admin/certificates/new?replaces=A-1&to=u1&title=Foundations&kind=completion");

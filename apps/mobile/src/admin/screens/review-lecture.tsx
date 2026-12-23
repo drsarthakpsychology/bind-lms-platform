@@ -3,7 +3,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { pushOnce } from "@/api/prefetch";
-import { Button, Row, RowsSkeleton, T, useDoneFlash } from "@/ds";
+import { Button, Row, RowsSkeleton, T, useDoneFlash, FilterRow, filterGroup } from "@/ds";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { space } from "@/theme";
@@ -11,7 +11,7 @@ import { adminCalls, useLectureReview, useTaskLectures } from "../api";
 import type { AdminTaskTab } from "../contract";
 import type { TaskLecture, TaskRow } from "../extra";
 import { ago, plural } from "../format";
-import { ActionBar, Facts, FilterChips, Notice, Quiet, SearchBox, SelectRow, Status, Tag, Tags } from "../kit";
+import { ActionBar, Facts, Notice, Quiet, SearchBox, SelectRow, Status, Tag, Tags } from "../kit";
 import { useLessons } from "../ops";
 import { guarded, useAdminRole } from "../role";
 import { adminBack, EmptyState, Group, Panel, PlainLoaded, Screen, Tiles } from "../ui";
@@ -252,8 +252,14 @@ export function LectureReviewScreen({ lessonId }: { lessonId: string }) {
               </View>
               {canWrite && s.notSent > 0 ? <Button kind="quiet" label="Remind those who have not sent" busy={remindBusy} done={reminded} doneLabel="Reminded" onPress={() => remind()} testID="task-remind" /> : null}
               <View style={{ gap: space[2] }}>
-                <FilterChips label="Show" value={tab} onChange={(v) => { setTab(v); setPicked([]); }} testID="task-tab" options={TASK_TABS.map((x) => ({ ...x, count: nums.counts[x.id] }))} />
-                <SearchBox value={search} onChange={setSearch} placeholder="Name, email or roll number" label="Find a student" testID="task-search" />
+                <FilterRow
+                  testID="task-filter"
+                  groups={[
+                    filterGroup({ label: "Show", value: tab, onChange: (v) => { setTab(v); setPicked([]); }, testID: "task-tab", say: true, options: TASK_TABS.map((x) => ({ ...x, count: nums.counts[x.id] })) }),
+                  ]}
+                >
+                  <SearchBox value={search} onChange={setSearch} placeholder="Name, email or roll number" label="Find a student" testID="task-search" />
+                </FilterRow>
               </View>
               {pickable && shown.some((r) => r.submissionId) ? <Quiet>Tick hand-ins to accept several at once.</Quiet> : null}
               {shown.length ? (

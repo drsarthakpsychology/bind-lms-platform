@@ -5,10 +5,10 @@ import { View } from "react-native";
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { byName, type FindChip } from "@/admin/find";
 import { ListFinder, useListFind } from "@/admin/finder";
-import { Figures, FilterChips, Meter, Quiet, SmallButton, Tag } from "@/admin/kit";
+import { Figures, Meter, Quiet, SmallButton, Tag } from "@/admin/kit";
 import { openStudent } from "@/admin/nav";
 import { useAdminRole } from "@/admin/role";
-import { Button, Field, Row, screenList, Sheet } from "@/ds";
+import { Button, Field, Row, screenList, Sheet, filterGroup } from "@/ds";
 import { Locked, Pinned, Screen, SlotRows } from "@/admin/ui";
 import { space } from "@/theme";
 import { adminClinicCalls, useClinicStudents } from "../api";
@@ -116,7 +116,7 @@ function TrackersBody({ d, show, query }: { d: ClinicStudents; show: string | nu
   return (
     <View style={{ gap: space[5] }}>
       <Pinned>
-        <ListFinder find={find} chips={chips} placeholder="Find a student" label="Find a student by name or roll number" testID="trk-find" />
+        <ListFinder find={find} chips={chips} placeholder="Find a student" more={[filterGroup({ label: "Order", value: by, onChange: setBy, testID: "trk-sort", options: ORDERS })]} label="Find a student by name or roll number" testID="trk-find" />
       </Pinned>
       {/* While a name is typed the list comes straight under the finder. */}
       {typing ? null : (
@@ -138,9 +138,7 @@ function TrackersBody({ d, show, query }: { d: ClinicStudents; show: string | nu
                 </View>
               </Locked>
             ) : null
-          ) : (
-            <FilterChips label="Order" value={by} onChange={setBy} testID="trk-sort" options={ORDERS} />
-          )}
+          ) : null}
         </>
       )}
       {/* Every student in the cohort: drawn by the screen's virtual list, a window at a time. */}

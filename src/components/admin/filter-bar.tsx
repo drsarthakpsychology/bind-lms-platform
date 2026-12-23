@@ -2,8 +2,10 @@
 
 import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ListFilter, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FilterButton } from "@/components/filters/filter-button";
+import { filterLine, type FilterGroup, type FilterValues } from "@/lib/filters/filters";
 import { cn } from "@/lib/utils";
 
 export type FilterOption = { value: string; label: string };
@@ -44,7 +46,7 @@ const controlV1 =
  * The shared FilterBar (DI §C-9): a search box, up to three dropdowns and
  * Clear, all kept in the URL so a filtered list can be shared, bookmarked
  * and survives Back. Other URL parameters (folder, view, tab) are kept.
- * Phones: search stays visible, the dropdowns fold behind "Filters (n)".
+ * Phones: search stays visible, the dropdowns move into the small Filter button.
  */
 type FilterBarProps = {
   search?: { param?: string; label: string; placeholder?: string };
@@ -75,18 +77,21 @@ function FilterBarInner({ search, selects = [], reset = ["id", "page"], searchRe
   const current = sp.toString();
   const qParam = search?.param ?? "q";
   const [q, setQ] = React.useState(sp.get(qParam) ?? "");
-  const [showMore, setShowMore] = React.useState(false);
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const shown = selects.slice(0, 3);
   const all = [...(search ? [qParam] : []), ...shown.map((s) => s.param)];
   const active = activeCount(current, all);
-  const activeSelects = activeCount(current, shown.map((s) => s.param));
   const id = React.useId();
 
   function go(changes: Record<string, string | null>, extraReset: string[] = []) {
     const next = nextQuery(window.location.search.slice(1), changes, [...reset, ...extraReset]);
     router.replace(next ? `${pathname}?${next}` : pathname, { scroll: false });
   }
+
+  const groups: FilterGroup[] = shown.map((s) => ({ id: s.param, label: s.label, options: [{ value: "", label: s.allLabel }, ...s.options] }));
+  const values = Object.fromEntries(shown.map((s) => [s.param, sp.get(s.param) ?? ""]));
+  const apply = (next: FilterValues) => go(Object.fromEntries(shown.map((s) => [s.param, next[s.param] || null])));
+  const words = filterLine(groups, values);
 
   React.useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
@@ -105,9 +110,10 @@ function FilterBarInner({ search, selects = [], reset = ["id", "page"], searchRe
   }
 
   return (
-    <div role="search" aria-label="Filter the list" className={cn("flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center", className)}>
+    <div role="search" aria-label="Filter the list" className={cn("flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center", className)}>
+      <div className={cn("flex min-w-0 items-center gap-2 md:flex-1", !search && "md:hidden")}>
       {search ? (
-        <div className="relative min-w-0 sm:min-w-56 sm:flex-1">
+        <div className="relative min-w-0 flex-1 md:min-w-56">
           <label htmlFor={`${id}-q`} className="sr-only">
             {search.label}
           </label>
@@ -129,26 +135,15 @@ function FilterBarInner({ search, selects = [], reset = ["id", "page"], searchRe
           />
         </div>
       ) : null}
+      {/* Phones: the small Filter button beside the search. Wider screens have room for the drop-downs. */}
+      <FilterButton groups={groups} values={values} onApply={apply} className="md:hidden" />
+      </div>
 
-      {shown.length ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className={cn("self-start sm:hidden", v2 ? "h-11" : "h-10 pointer-coarse:h-11")}
-          aria-expanded={showMore}
-          aria-controls={`${id}-selects`}
-          onClick={() => setShowMore((v) => !v)}
-        >
-          <ListFilter aria-hidden /> Filters{activeSelects ? ` (${activeSelects})` : ""}
-        </Button>
-      ) : null}
-
-      <div id={`${id}-selects`} className={cn("grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center", showMore ? "grid" : "hidden")}>
+      <div className={cn("hidden gap-2 md:flex md:flex-wrap md:items-center")}>
         {shown.map((s) => {
           const value = sp.get(s.param) ?? "";
           return (
-            <div key={s.param} className="min-w-0 sm:w-auto">
+            <div key={s.param} className="min-w-0">
               <label htmlFor={`${id}-${s.param}`} className="sr-only">
                 {s.label}
               </label>
@@ -156,7 +151,7 @@ function FilterBarInner({ search, selects = [], reset = ["id", "page"], searchRe
                 id={`${id}-${s.param}`}
                 value={value}
                 onChange={(e) => go({ [s.param]: e.target.value || null })}
-                className={cn(control, "sm:w-auto sm:max-w-60", value && (v2 ? "border-foreground" : "bg-secondary"))}
+                className={cn(control, "w-auto max-w-60", value && (v2 ? "border-foreground" : "bg-secondary"))}
               >
                 <option value="">{s.allLabel}</option>
                 {s.options.map((o) => (
@@ -171,9 +166,12 @@ function FilterBarInner({ search, selects = [], reset = ["id", "page"], searchRe
       </div>
 
       {active ? (
+        <div className="flex min-w-0 items-center gap-1">
+        {words ? <span className="min-w-0 type-small font-semibold [overflow-wrap:anywhere] md:hidden">{words}</span> : null}
         <Button type="button" variant="ghost" size="sm" className={cn("self-start", v2 ? "h-11 lg:h-9" : "h-10 pointer-coarse:h-11")} onClick={clear}>
           <X aria-hidden /> Clear{active > 1 ? ` (${active})` : ""}
         </Button>
+        </div>
       ) : null}
     </div>
   );

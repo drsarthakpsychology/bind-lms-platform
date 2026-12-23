@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Download, Mail, Search, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FilterButton, FilterLine } from "@/components/filters/filter-button";
+import { valueOf, type FilterGroup, type FilterValues } from "@/lib/filters/filters";
 import { cn } from "@/lib/utils";
 import type { EmailedMark } from "@/lib/forms/emailed";
 import { AdminPage, btn, control, Empty, Facts, Status, table } from "../../_v2/kit";
@@ -93,6 +95,22 @@ export function ResponsesV2({
   const tableCols = columns.filter((c) => c.inTable);
   const shown = React.useMemo(() => sortRows(filterResponses(rows, q, emailed, marks, enrol), sort.key, sort.dir), [rows, q, emailed, marks, enrol, sort]);
   const filtering = Boolean(q || emailed || enrol);
+  const groups: FilterGroup[] = [
+    { id: "emailed", label: "Emailed", options: [{ value: "", label: "Everyone" }, { value: "not", label: "Not emailed yet" }, { value: "yes", label: "Emailed from here" }] },
+    { id: "enrol", label: "Enrolled", options: ENROL_OPTIONS.map((o) => ({ value: o.v, label: o.l })) },
+    { id: "sort", label: "Order", options: [{ value: "at|-1", label: "Newest first" }, { value: "at|1", label: "Oldest first" }, { value: "name|1", label: "Name, A to Z" }] },
+  ];
+  const values: FilterValues = { emailed, enrol, sort: `${sort.key}|${sort.dir}` };
+  function apply(v: FilterValues) {
+    setEmailed(v.emailed as EmailedFilter);
+    setEnrol(v.enrol as EnrolFilter);
+    // A column header can sort in ways the panel does not list: leave those unless an order was picked here.
+    if (v.sort !== valueOf(groups[2], values)) {
+      const [key, dir] = v.sort.split("|");
+      setSort({ key: key as SortKey, dir: Number(dir) as 1 | -1 });
+    }
+    setPage(0);
+  }
   const pages = Math.max(1, Math.ceil(shown.length / PAGE));
   const current = Math.min(page, pages - 1);
   const slice = shown.slice(current * PAGE, current * PAGE + PAGE);
@@ -182,51 +200,7 @@ export function ResponsesV2({
                 </button>
               ) : null}
             </label>
-            <label className="min-w-0 flex-1 basis-40 sm:flex-none">
-              <span className="sr-only">Emailed</span>
-              <select
-                value={emailed}
-                onChange={(e) => {
-                  setEmailed(e.target.value as EmailedFilter);
-                  setPage(0);
-                }}
-                className={cn(control, "w-full")}
-              >
-                <option value="">Everyone</option>
-                <option value="not">Not emailed yet</option>
-                <option value="yes">Emailed from here</option>
-              </select>
-            </label>
-            <label className="min-w-0 flex-1 basis-40 sm:flex-none">
-              <span className="sr-only">Enrolled</span>
-              <select
-                value={enrol}
-                onChange={(e) => {
-                  setEnrol(e.target.value as EnrolFilter);
-                  setPage(0);
-                }}
-                className={cn(control, "w-full")}
-              >
-                {ENROL_OPTIONS.map((o) => (
-                  <option key={o.v} value={o.v}>{o.l}</option>
-                ))}
-              </select>
-            </label>
-            <label className="min-w-0 flex-1 basis-40 md:hidden">
-              <span className="sr-only">Sort</span>
-              <select
-                value={`${sort.key}|${sort.dir}`}
-                onChange={(e) => {
-                  const [key, dir] = e.target.value.split("|");
-                  setSort({ key: key as SortKey, dir: Number(dir) as 1 | -1 });
-                }}
-                className={cn(control, "w-full")}
-              >
-                <option value="at|-1">Newest first</option>
-                <option value="at|1">Oldest first</option>
-                <option value="name|1">Name, A to Z</option>
-              </select>
-            </label>
+            <FilterButton groups={groups} values={values} onApply={apply} />
             {canEdit ? (
               <button type="button" className={btn.primary} disabled={filtering && shown.length === 0} onClick={() => setCompose(filtering ? { ids: shown.map((r) => r.id), audience: enrol } : { ids: "all" })}>
                 <Mail aria-hidden /> {filtering ? `Email ${shown.length} shown` : "Email everyone"}
@@ -234,6 +208,7 @@ export function ResponsesV2({
             ) : null}
           </div>
 
+          <FilterLine groups={groups} values={values} onApply={apply} className="-my-2" />
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <p className="type-small text-muted-foreground type-num" aria-live="polite">
               {shown.length === 0 ? "No answers match." : `Showing ${current * PAGE + 1} to ${current * PAGE + slice.length} of ${shown.length}`}

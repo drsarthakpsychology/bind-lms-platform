@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { filterChoices } from "@/components/filters/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -192,7 +193,7 @@ describe("LectureList (course editor)", () => {
     act(() => vi.advanceTimersByTime(50));
     expect(titles()).toEqual(["c"]);
     fireEvent.click(screen.getByRole("button", { name: "Clear" }));
-    expect(within(screen.getByRole("group", { name: "Show" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["All 4", "Hidden 1", "Coming soon 0", "No video 1", "Task to set up 1"]);
+    expect(filterChoices("Show")).toEqual(["All 4", "Hidden 1", "Coming soon 0", "No video 1", "Task to set up 1"]);
     fireEvent.change(screen.getByRole("combobox", { name: "Show lectures for" }), { target: { value: "none" } });
     expect(titles()).toEqual(["d"]);
     expect(window.location.search).toBe("?cohort=none");

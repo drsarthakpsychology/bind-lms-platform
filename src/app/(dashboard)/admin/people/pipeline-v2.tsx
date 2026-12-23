@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, Mail, MessageCircle, MoreHorizontal, Search, SlidersHorizontal, X } from "lucide-react";
+import { Loader2, Mail, MessageCircle, MoreHorizontal, Search, X } from "lucide-react";
 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -25,6 +25,8 @@ import {
   type QuickView,
 } from "@/lib/crm/views";
 import { ENROL_OPTIONS, isEnrolFilter, isEnrolled, keepEnrol, type EnrolFilter } from "@/lib/crm/enrolment";
+import { FilterButton } from "@/components/filters/filter-button";
+import { filterLine, type FilterGroup, type FilterValues } from "@/lib/filters/filters";
 import { cn } from "@/lib/utils";
 import { SaveError } from "@/components/ds/save";
 import { useRowPatches } from "@/components/admin/optimistic";
@@ -155,7 +157,6 @@ export function PipelineV2({
   );
   const [s, setS] = React.useState<State>(() => toState(initial));
   const [now] = React.useState(() => nowMs());
-  const [filtersOpen, setFiltersOpen] = React.useState(() => Boolean(initial.stage || initial.cohort || initial.source || initial.from || initial.to || initial.last || initial.due === "1" || initial.view === "follow-up"));
   const [limit, setLimit] = React.useState(PAGE);
   const [selected, setSelected] = React.useState<Set<string>>(() => new Set());
   const [compose, setCompose] = React.useState<string[] | null>(null);
@@ -185,6 +186,19 @@ export function PipelineV2({
   const sources = React.useMemo(() => sourcesOf(base), [base]);
   const byEmail = React.useMemo(() => new Map(base.map((p) => [p.email, p])), [base]);
   const slice = shown.slice(0, limit);
+  const groups: FilterGroup[] = [
+    { id: "enrol", label: "Enrolled", options: ENROL_OPTIONS.map((o) => ({ value: o.v, label: o.l })) },
+    { id: "stage", label: "Stage", options: [{ value: "", label: "Any stage" }, ...STAGES.map((x) => ({ value: x.id, label: x.label }))] },
+    { id: "cohortId", label: "Batch", options: [{ value: "", label: "Any batch" }, ...cohorts.map((c) => ({ value: c.id, label: c.name }))] },
+    { id: "source", label: "Source", options: [{ value: "", label: "Any source" }, ...sources.map((x) => ({ value: x, label: x }))] },
+    { id: "lastContact", label: "Last contact", options: [{ value: "", label: "Any time" }, ...(Object.keys(LAST_CONTACT_LABEL) as Array<Exclude<LastContact, "">>).map((k) => ({ value: k, label: LAST_CONTACT_LABEL[k] }))] },
+    { id: "due", label: "Follow up", options: [{ value: "", label: "Any" }, { value: "1", label: "Follow up due now" }] },
+    { id: "from", label: "First seen from", kind: "day", options: [] },
+    { id: "to", label: "First seen to", kind: "day", options: [] },
+  ];
+  const values: FilterValues = { enrol: s.enrol, stage: s.stage, cohortId: s.cohortId, source: s.source, lastContact: s.lastContact, due: s.due ? "1" : "", from: s.from, to: s.to };
+  const apply = (v: FilterValues) => set({ enrol: v.enrol as EnrolFilter, stage: v.stage as StageId | "", cohortId: v.cohortId, source: v.source, lastContact: v.lastContact as LastContact, due: v.due === "1", from: v.from, to: v.to });
+  const words = filterLine(groups, values);
   const otherFilters = Boolean(s.stage || s.cohortId || s.source || s.from || s.to || s.lastContact || s.due);
   // Who the email window gets: the picked people the Enrolled filter still keeps (checked again on the server).
   const composeGroup = (emails: string[]) => groupOf(emails).filter((p) => keepEnrol(isEnrolled(p), s.enrol));
@@ -254,45 +268,13 @@ export function PipelineV2({
             </select>
           </label>
         ) : null}
-        <label className="min-w-0 flex-1 basis-44 sm:flex-none">
-          <span className="sr-only">Enrolled</span>
-          <select value={s.enrol} onChange={(e) => set({ enrol: e.target.value as EnrolFilter })} className={cn(control, "w-full")}>
-            {ENROL_OPTIONS.map((o) => (
-              <option key={o.v} value={o.v}>{o.l}</option>
-            ))}
-          </select>
-        </label>
-        <button type="button" aria-expanded={filtersOpen} aria-controls="pipeline-filters" onClick={() => setFiltersOpen((o) => !o)} className={cn(btn.quiet, otherFilters && "border-foreground")}>
-          <SlidersHorizontal aria-hidden /> Filters{otherFilters ? " (on)" : ""}
-        </button>
-      </div>
-
-      <div id="pipeline-filters" hidden={!filtersOpen} className="min-w-0">
-        <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <FilterSelect label="Stage" value={s.stage} onChange={(v) => set({ stage: v as StageId | "" })} options={[{ v: "", l: "Any stage" }, ...STAGES.map((x) => ({ v: x.id, l: x.label }))]} />
-          <FilterSelect label="Batch" value={s.cohortId} onChange={(v) => set({ cohortId: v })} options={[{ v: "", l: "Any batch" }, ...cohorts.map((c) => ({ v: c.id, l: c.name }))]} />
-          <FilterSelect label="Source" value={s.source} onChange={(v) => set({ source: v })} options={[{ v: "", l: "Any source" }, ...sources.map((x) => ({ v: x, l: x }))]} />
-          <FilterSelect
-            label="Last contact"
-            value={s.lastContact}
-            onChange={(v) => set({ lastContact: v as LastContact })}
-            options={[{ v: "", l: "Any time" }, ...(Object.keys(LAST_CONTACT_LABEL) as Array<Exclude<LastContact, "">>).map((k) => ({ v: k, l: LAST_CONTACT_LABEL[k] }))]}
-          />
-          <FilterSelect label="Follow-up" value={s.due ? "1" : ""} onChange={(v) => set({ due: v === "1" })} options={[{ v: "", l: "Any" }, { v: "1", l: "Due now" }]} />
-          <label className="flex min-w-0 flex-col gap-1">
-            <span className="type-caption font-semibold text-muted-foreground">First seen from</span>
-            <input type="date" value={s.from} max={s.to || undefined} onChange={(e) => set({ from: e.target.value })} className={cn(control, "w-full")} />
-          </label>
-          <label className="flex min-w-0 flex-col gap-1">
-            <span className="type-caption font-semibold text-muted-foreground">to</span>
-            <input type="date" value={s.to} min={s.from || undefined} onChange={(e) => set({ to: e.target.value })} className={cn(control, "w-full")} />
-          </label>
-        </div>
+        <FilterButton groups={groups} values={values} onApply={apply} />
       </div>
 
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <p className="type-small text-muted-foreground type-num" aria-live="polite">
           {shown.length} {shown.length === 1 ? "person" : "people"}
+          {words ? <span className="font-semibold text-foreground [overflow-wrap:anywhere]"> · {words}</span> : null}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {canWrite && shown.length ? (
@@ -302,7 +284,7 @@ export function PipelineV2({
           ) : null}
           {filtering ? (
             <button type="button" className={btn.ghost} onClick={() => set({ q: "", stage: "", cohortId: "", source: "", from: "", to: "", lastContact: "", due: false, enrol: "" })}>
-              Clear filters
+              Clear
             </button>
           ) : null}
         </div>
@@ -436,21 +418,6 @@ export function PipelineV2({
       ) : null}
       {wa ? <WhatsAppLinks people={groupOf(wa)} onClose={() => setWa(null)} /> : null}
     </div>
-  );
-}
-
-function FilterSelect({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: Array<{ v: string; l: string }> }) {
-  return (
-    <label className="flex min-w-0 flex-col gap-1">
-      <span className="type-caption font-semibold text-muted-foreground">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={cn(control, "w-full")}>
-        {options.map((o) => (
-          <option key={o.v} value={o.v}>
-            {o.l}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }
 

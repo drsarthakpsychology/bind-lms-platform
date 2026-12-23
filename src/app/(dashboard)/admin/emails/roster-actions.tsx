@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Filters } from "@/components/filters/filter-button";
 import { cn } from "@/lib/utils";
 
 function fmtDate(iso: string | null): string {
@@ -186,23 +187,11 @@ export function RosterActions({ rows, v2 = false }: { rows: InviteRow[]; /** Adm
         ) : null}
       </div>
 
-      <div role="group" aria-label="Show" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-        {(["all", "not-sent", "sent", "set-up", "failed"] as const).map((f) => (
-          <button
-            key={f}
-            type="button"
-            aria-pressed={filter === f}
-            onClick={() => setFilter(f)}
-            className={cn(
-              "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-2 border-foreground px-3.5 text-sm font-bold transition-[transform,translate,scale,box-shadow] duration-fast hover:-translate-y-px hover:hard-shadow-xs",
-              filter === f ? "bg-brand text-brand-foreground" : "bg-card",
-            )}
-          >
-            {f === "all" ? "All" : STAGE_LABEL[f]}
-            <span className="font-pix text-[0.65rem] opacity-80">{counts[f]}</span>
-          </button>
-        ))}
-      </div>
+      <Filters
+        groups={[{ id: "show", label: "Show", options: (["all", "not-sent", "sent", "set-up", "failed"] as const).map((f) => ({ value: f, label: f === "all" ? "All" : STAGE_LABEL[f], count: counts[f] })) }]}
+        values={{ show: filter }}
+        onApply={(v) => setFilter(v.show as "all" | Stage)}
+      />
 
       {feedback ? (
         <Alert variant={feedback.ok ? "default" : "destructive"}>

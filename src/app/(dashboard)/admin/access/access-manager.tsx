@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, RotateCcw, Search, ToggleLeft, ToggleRight, X } from "lucide-react";
 import { resetFor, setFeatureFor, setScopeFor } from "./actions";
+import { FilterButton, FilterLine } from "@/components/filters/filter-button";
+import type { FilterGroup, FilterValues } from "@/lib/filters/filters";
 import type { ResetKey } from "@/lib/access/features";
 import { cn } from "@/lib/utils";
 import { btn, control } from "../_v2/kit";
@@ -108,12 +110,21 @@ export function AccessManager({
   };
 
   const counts = { full: view.filter((r) => r.scope === "full").length, lectures: view.filter((r) => r.scope === "lectures_only").length };
+  const groups: FilterGroup[] = [
+    { id: "cohort", label: "Batch", options: [{ value: "", label: "Every batch" }, ...cohorts.map((c) => ({ value: c.id, label: c.name })), { value: "none", label: "In no batch" }] },
+    { id: "scope", label: "Access", options: [{ value: "", label: "Everyone" }, { value: "full", label: "Full access", count: counts.full }, { value: "lectures_only", label: "Lectures only", count: counts.lectures }] },
+  ];
+  const values: FilterValues = { cohort, scope: scopeFilter };
+  const apply = (v: FilterValues) => {
+    setCohort(v.cohort);
+    setScopeFilter(v.scope as typeof scopeFilter);
+  };
 
   return (
     <div className="space-y-4">
       {/* Filters */}
-      <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_auto_auto]">
-        <div className="relative">
+      <div className="flex min-w-0 items-center gap-2">
+        <div className="relative min-w-0 flex-1 md:max-w-xl">
           <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <input
             type="search"
@@ -129,21 +140,9 @@ export function AccessManager({
             </button>
           ) : null}
         </div>
-        <select value={cohort} onChange={(e) => setCohort(e.target.value)} aria-label="Batch" className="h-11 rounded-2xl border-2 border-foreground bg-card px-3 text-sm font-semibold">
-          <option value="">Every batch</option>
-          {cohorts.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-          <option value="none">In no batch</option>
-        </select>
-        <select value={scopeFilter} onChange={(e) => setScopeFilter(e.target.value as typeof scopeFilter)} aria-label="Access level" className="h-11 rounded-2xl border-2 border-foreground bg-card px-3 text-sm font-semibold">
-          <option value="">Full and Lectures only</option>
-          <option value="full">Full only ({counts.full})</option>
-          <option value="lectures_only">Lectures only ({counts.lectures})</option>
-        </select>
+        <FilterButton groups={groups} values={values} onApply={apply} />
       </div>
+      <FilterLine groups={groups} values={values} onApply={apply} className="-mt-2" />
 
       {/* Bulk bar */}
       <div data-keep={v2 ? "" : undefined} className={v2 ? "sticky top-0 z-20 space-y-2 border-y border-[var(--ds-card-line)] bg-background py-2 md:top-[var(--top-h)]" : "sticky top-0 z-20 space-y-2 md:top-[var(--top-h)] rounded-2xl border-2 border-foreground bg-brand p-3 text-brand-foreground hard-shadow-sm"}>

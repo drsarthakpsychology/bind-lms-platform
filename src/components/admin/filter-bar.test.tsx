@@ -10,6 +10,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => params.value,
 }));
 
+import { filterButton, pickFilter } from "@/components/filters/testing";
 import { FilterBar, activeCount, nextQuery } from "./filter-bar";
 
 describe("nextQuery / activeCount", () => {
@@ -51,11 +52,11 @@ describe("FilterBar", () => {
     expect(replace).toHaveBeenLastCalledWith("/admin/emails?folder=sent", { scroll: false });
   });
 
-  it("folds the dropdowns behind a Filters button on phones", () => {
+  it("has one Filter button for phones, with the same choices", () => {
+    window.history.replaceState(null, "", "/admin/emails?folder=sent&status=opened");
     render(<FilterBar selects={selects} />);
-    const btn = screen.getByRole("button", { name: /Filters \(1\)/ });
-    expect(btn).toHaveAttribute("aria-expanded", "false");
-    fireEvent.click(btn);
-    expect(btn).toHaveAttribute("aria-expanded", "true");
+    expect(filterButton().getAttribute("aria-label")).toBe("Filter, 1 on: Opened");
+    pickFilter("Bounced");
+    expect(replace).toHaveBeenLastCalledWith("/admin/emails?folder=sent&status=bounced", { scroll: false });
   });
 });

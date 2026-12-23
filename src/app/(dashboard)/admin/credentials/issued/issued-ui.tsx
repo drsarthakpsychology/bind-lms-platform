@@ -3,10 +3,12 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Download, Loader2, MoreHorizontal, Search, SlidersHorizontal, X } from "lucide-react";
+import { Download, Loader2, MoreHorizontal, Search, X } from "lucide-react";
 import { PersonPhoto } from "@/components/person/person-photo";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { FilterButton } from "@/components/filters/filter-button";
+import { filterLine, type FilterGroup } from "@/lib/filters/filters";
 import { cn } from "@/lib/utils";
 import { SaveError } from "@/components/ds/save";
 import { useRowPatches } from "@/components/admin/optimistic";
@@ -57,8 +59,8 @@ function writeUrl(f: Initial) {
 }
 
 /**
- * Everything issued, certificates and badges. One filter bar (search stays
- * visible on phones; the rest sit behind Filters there), a table from 768px,
+ * Everything issued, certificates and badges. One filter bar (the search
+ * stays in sight; the rest sit behind the small Filter button), a table from 768px,
  * rows on phones. Actions per line in one menu, so the list stays calm.
  */
 export function IssuedList({
@@ -91,7 +93,6 @@ export function IssuedList({
   );
   const patcher: Patcher = { set: patch.set, settle: patch.settle, drop: patch.drop, fail: setRowError };
   const [f, setF] = React.useState<Initial>(initial);
-  const [open, setOpen] = React.useState(Boolean(initial.type || initial.status || initial.cohortId));
   const [limit, setLimit] = React.useState(PAGE);
   const set = (patch: Partial<Initial>) => {
     const next = { ...f, ...patch };
@@ -107,6 +108,13 @@ export function IssuedList({
   }, [rows, f, now]);
   const counts = React.useMemo(() => countByType(rows), [rows]);
   const filtering = Boolean(f.q || f.type || f.status || f.cohortId || f.userId);
+  const groups: FilterGroup[] = [
+    { id: "type", label: "Type", options: [{ value: "", label: "Everything", count: rows.length }, ...TYPE_FILTERS.map((t) => ({ value: t, label: TYPE_FILTER_LABEL[t], count: counts[t] }))] },
+    { id: "status", label: "Status", options: [{ value: "", label: "Any status" }, ...ISSUED_STATUSES.map((s) => ({ value: s, label: ISSUED_STATUS_LABEL[s] }))] },
+    { id: "cohortId", label: "Batch", options: [{ value: "", label: "Every batch" }, ...cohorts.map((c) => ({ value: c.id, label: c.name }))] },
+  ];
+  const values = { type: f.type, status: f.status, cohortId: f.cohortId };
+  const words = filterLine(groups, values);
   const slice = shown.slice(0, limit);
 
   return (
@@ -114,8 +122,8 @@ export function IssuedList({
       <SaveError message={rowError} />
       <WaitingLink waiting={waiting} what="certificate email" />
 
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <label className="relative block min-w-0 flex-1 basis-56">
+      <div className="flex min-w-0 items-center gap-2 md:max-w-xl">
+        <label className="relative block min-w-0 flex-1">
           <span className="sr-only">Search name, title, roll number or ID</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <input type="search" value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder="Name, title, roll number or ID" className={cn(control, "w-full pr-11 pl-9")} />
@@ -125,42 +133,7 @@ export function IssuedList({
             </button>
           ) : null}
         </label>
-        <button type="button" aria-expanded={open} aria-controls="issued-filters" onClick={() => setOpen((o) => !o)} className={cn(btn.quiet, "md:hidden")}>
-          <SlidersHorizontal aria-hidden /> Filters{f.type || f.status || f.cohortId ? " (on)" : ""}
-        </button>
-        <div id="issued-filters" className={cn("min-w-0 basis-full flex-wrap gap-2 md:flex md:basis-auto", open ? "flex" : "hidden")}>
-          <label className="min-w-0 flex-1 basis-40 md:flex-none">
-            <span className="sr-only">Type</span>
-            <select value={f.type} onChange={(e) => set({ type: e.target.value })} className={cn(control, "w-full")}>
-              <option value="">Everything ({rows.length})</option>
-              {TYPE_FILTERS.map((t) => (
-                <option key={t} value={t}>
-                  {TYPE_FILTER_LABEL[t]} ({counts[t]})
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="min-w-0 flex-1 basis-40 md:flex-none">
-            <span className="sr-only">Status</span>
-            <select value={f.status} onChange={(e) => set({ status: e.target.value })} className={cn(control, "w-full")}>
-              <option value="">Any status</option>
-              {ISSUED_STATUSES.map((s) => (
-                <option key={s} value={s}>{ISSUED_STATUS_LABEL[s]}</option>
-              ))}
-            </select>
-          </label>
-          {cohorts.length ? (
-            <label className="min-w-0 flex-1 basis-40 md:flex-none">
-              <span className="sr-only">Batch</span>
-              <select value={f.cohortId} onChange={(e) => set({ cohortId: e.target.value })} className={cn(control, "w-full")}>
-                <option value="">Every batch</option>
-                {cohorts.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </select>
-            </label>
-          ) : null}
-        </div>
+        <FilterButton groups={groups} values={values} onApply={(v) => set({ type: v.type, status: v.status, cohortId: v.cohortId })} />
       </div>
 
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
@@ -171,6 +144,7 @@ export function IssuedList({
               {" "}for <span className="font-semibold text-foreground">{person.name}</span>
             </>
           ) : null}
+          {words ? <span className="font-semibold text-foreground [overflow-wrap:anywhere]"> · {words}</span> : null}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {person && f.userId ? (
@@ -186,7 +160,7 @@ export function IssuedList({
             </>
           ) : filtering ? (
             <button type="button" className={btn.ghost} onClick={() => set({ q: "", type: "", status: "", cohortId: "", userId: "" })}>
-              Clear filters
+              Clear
             </button>
           ) : null}
         </div>

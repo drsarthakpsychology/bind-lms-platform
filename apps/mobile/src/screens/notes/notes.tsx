@@ -8,7 +8,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSprin
 import { bothLines, bulletText } from "@/api/adapt-learn";
 import type { RevisionNote, RevisionNoteList, RevisionNoteSummary } from "@/api/contract";
 import { learnKeys, useNote, useNotes, useTerms } from "@/api/learn";
-import { Chips, IconDot, Jyo, Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, SkeletonReading, Stone, T } from "@/ds";
+import { IconDot, Jyo, Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, SkeletonReading, Stone, T, FilterRow, filterGroup } from "@/ds";
 import { Block, Bullets, JumpChips, LinkCard, Loads, LookupScreen, PinButton, SearchField, useJump, type Jump } from "@/library/kit";
 import { pinnedNotes, recentNotes } from "@/library/pins";
 import { SummaryQuickNotes } from "@/library/quick-module";
@@ -92,8 +92,14 @@ export function NotesBody({ d }: { d: RevisionNoteList }) {
   return (
     <>
       <View style={{ gap: space[3] }}>
-        <SearchField testID="notes-search" value={text} onChange={setText} placeholder="Search the notes" label="Search revision notes by topic" />
-        {parts.length > 1 ? <Chips scroll label="Part of the course" options={[{ id: "all", name: "All" }, ...parts.map((p) => ({ id: p, name: p }))]} value={part} onChange={setPart} /> : null}
+        <FilterRow
+          testID="notes-filter"
+          groups={[
+            filterGroup({ label: "Part of the course", testID: "notes-part", options: [{ id: "all", name: "All" }, ...parts.map((p) => ({ id: p, name: p }))], value: part, onChange: setPart }),
+          ]}
+        >
+          <SearchField testID="notes-search" value={text} onChange={setText} placeholder="Search the notes" label="Search revision notes by topic" />
+        </FilterRow>
       </View>
       {!filtering && next ? (
         <Enter i={0}>

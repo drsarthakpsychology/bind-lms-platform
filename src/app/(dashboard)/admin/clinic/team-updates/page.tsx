@@ -1,5 +1,6 @@
 import { teamAdminRemoveAction, teamAdminReplyAction, teamUpdatesAdminAction } from "@/lib/clinic/team-update-actions";
-import { AdminPage, Empty, btn, control } from "../../_v2/kit";
+import { UrlFilters } from "@/components/filters/filter-button";
+import { AdminPage, Empty, control } from "../../_v2/kit";
 import { ClinicLoadError } from "../_ui/load-error";
 import { clinicAdmin } from "../_ui/page-bits";
 import { TeamUpdatesList } from "../_ui/team-updates";
@@ -20,21 +21,14 @@ export default async function TeamUpdatesPage({ searchParams }: { searchParams: 
         <Empty>Team updates are not switched on yet. They start once the database update is run.</Empty>
       ) : (
         <>
-          <form action="/admin/clinic/team-updates" className="flex min-w-0 flex-wrap gap-2">
-            {cohort ? <input type="hidden" name="cohort" value={cohort} /> : null}
-            <select name="team" defaultValue={sp.team ?? ""} aria-label="Team" className={control}>
-              <option value="">All teams</option>
-              {res.data.teams.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}, {t.cohortName}
-                </option>
-              ))}
-            </select>
-            <input type="search" name="q" defaultValue={sp.q ?? ""} placeholder="Search words or names" aria-label="Search words or names" className={`${control} flex-1`} />
-            <button type="submit" className={btn.quiet}>
-              Show
-            </button>
-          </form>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <form action="/admin/clinic/team-updates" role="search" className="min-w-0 flex-1 basis-40 sm:max-w-sm">
+              {cohort ? <input type="hidden" name="cohort" value={cohort} /> : null}
+              {sp.team ? <input type="hidden" name="team" value={sp.team} /> : null}
+              <input type="search" name="q" defaultValue={sp.q ?? ""} placeholder="Search words or names" aria-label="Search words or names" className={`${control} w-full`} />
+            </form>
+            <UrlFilters groups={[{ id: "team", label: "Team", options: [{ value: "", label: "All teams" }, ...res.data.teams.map((t) => ({ value: t.id, label: `${t.name}, ${t.cohortName}` }))] }]} />
+          </div>
           <TeamUpdatesList updates={res.data.updates} canWrite={canWrite} actions={{ reply: teamAdminReplyAction, remove: teamAdminRemoveAction }} />
         </>
       )}

@@ -6,7 +6,7 @@ import * as React from "react";
 import { View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 
-import { Button, Chips, HintText, Jyo, Label, OptionList, QuietEmpty, ResultSheet, RoundButton, RowsSkeleton, Stone, T, TabRow, toast } from "@/ds";
+import { Button, HintText, Jyo, Label, OptionList, QuietEmpty, ResultSheet, RoundButton, RowsSkeleton, Stone, T, TabRow, toast, Filters, filterGroup } from "@/ds";
 import { QuestionRun, type RunResult } from "@/lab/run";
 import { seeded, shuffle } from "@/lab/scoring";
 import { Page, PlayShell, Tag } from "@/lab/shell";
@@ -85,7 +85,7 @@ export function CasebookScreen({ start }: { start?: "browse" | "saved" }) {
   return (
     <Page testID="casebook" home="/practise" title="Casebook" lead={done ? `${done} of ${CASEBOOK.length} tried. Read, reason, decide.` : "Short clinical cases. Read, reason, decide."} area="practise">
       {SHOWN.savedCases ? <TabRow<"browse" | "saved"> scroll={false} tabs={[{ id: "browse", name: "All cases" }, { id: "saved", name: saved.length ? `Saved (${saved.length})` : "Saved" }]} value={tab} onChange={setTab} /> : null}
-      {tab === "browse" || !SHOWN.savedCases ? <Chips scroll label="Kind of case" value={filter} onChange={setFilter} options={[{ id: "all" as Filter, name: "All" }, ...formats.map((f) => ({ id: f as Filter, name: FORMAT_LABEL[f] }))]} /> : null}
+      {tab === "browse" || !SHOWN.savedCases ? <Filters testID="casebook-filter" groups={[filterGroup({ label: "Kind of case", testID: "casebook-kind", value: filter, onChange: setFilter, options: [{ id: "all" as Filter, name: "All" }, ...formats.map((f) => ({ id: f as Filter, name: FORMAT_LABEL[f] }))] })]} /> : null}
       {list.length ? (
         <StaggerList key={`${tab}-${filter}`} style={{ gap: space[3] }}>
           {list.map((c) => (

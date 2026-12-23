@@ -26,7 +26,7 @@ import { adjustCounts, applyOverrides, CATCH_ALL_SENTENCE, checkMarks, checkNote
 import { AdminStudentScreen } from "@/admin/screens/student";
 import { opsMock } from "@/admin/mock-ops";
 import { api, session } from "@/auth";
-import { render } from "./utils";
+import { pickFilter, render } from "./utils";
 
 const params = useLocalSearchParams as jest.Mock;
 
@@ -171,11 +171,11 @@ describe("as the Super Admin", () => {
     expect(screen.getByTestId("task-row-u5")).toBeTruthy();
     expect(screen.getByText("Sent late")).toBeTruthy();
     expect(screen.queryByTestId("task-row-u8")).toBeNull();
-    await fireEvent.press(screen.getByTestId("task-tab-accepted"));
+    await pickFilter("task-filter", "task-tab-accepted");
     expect(screen.getByTestId("task-row-u8")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("task-tab-notsent"));
+    await pickFilter("task-filter", "task-tab-notsent");
     expect(screen.getByTestId("task-row-u6")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("task-tab-all"));
+    await pickFilter("task-filter", "task-tab-all");
     await fireEvent.changeText(screen.getByTestId("task-search"), "meera");
     expect(screen.getByTestId("task-row-u3")).toBeTruthy();
     expect(screen.queryByTestId("task-row-u5")).toBeNull();
@@ -207,7 +207,8 @@ describe("as the Super Admin", () => {
 
   it("a decided row shows the reviewer's note from feedback", async () => {
     await render(<AdminReviewScreen />);
-    await fireEvent.press(await screen.findByTestId("task-tab-redo"));
+    await screen.findByTestId("task-filter");
+    await pickFilter("task-filter", "task-tab-redo");
     await fireEvent.press(await screen.findByTestId("task-row-u2"));
     expect(screen.getByText("Your note to them")).toBeTruthy();
     expect(screen.getByText("I could not open this post. Make it public and send the link again.")).toBeTruthy();
@@ -262,7 +263,7 @@ describe("as the Super Admin", () => {
     await fireEvent.press(screen.getByTestId("task-note-go"));
     await waitFor(() => expect(row("ts1")).toMatchObject({ state: "rejected", feedback: "Not about this lecture.", note: "I made the post public this morning." }));
 
-    await fireEvent.press(screen.getByTestId("task-tab-accepted"));
+    await pickFilter("task-filter", "task-tab-accepted");
     await fireEvent.press(await screen.findByTestId("task-row-u8"));
     await fireEvent.press(screen.getByTestId("task-reopen"));
     await fireEvent.press(screen.getByTestId("task-note-0"));
@@ -277,7 +278,7 @@ describe("as the Super Admin", () => {
     await fireEvent.press(screen.getByTestId("task-accept"));
     await waitFor(() => expect(screen.queryByTestId("task-sheet")).toBeNull());
     expect(row("ts1").state).toBe("redo");
-    await fireEvent.press(screen.getByTestId("task-tab-redo"));
+    await pickFilter("task-filter", "task-tab-redo");
     expect(await screen.findByTestId("task-row-u5")).toBeTruthy();
   });
 

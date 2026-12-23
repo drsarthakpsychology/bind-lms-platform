@@ -4,6 +4,7 @@ import { ToolHeader } from "@/components/help/tool-header";
 import { getLibraryDocs, filterLibrary, filterLibraryByTag, LIBRARY_FILTERS } from "@/lib/corpus/library";
 import { LibraryList } from "./library-list";
 import Link from "next/link";
+import { UrlFilters } from "@/components/filters/filter-button";
 import { requireFeature } from "@/lib/flags";
 import { BackPill } from "@/components/study/back";
 
@@ -29,21 +30,7 @@ export default async function LibraryPage(props: {
     return (
       <GameFrame title="Case library" width="reading" tip={{ id: "case-library", label: "How it works", steps: ["Search by title or opening words."] }}>
         <div className="flex min-w-0 flex-col gap-4">
-          <nav aria-label="Filter" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {LIBRARY_FILTERS.map((f) => {
-              const active = tag === f.key;
-              return (
-                <Link
-                  key={f.key}
-                  href={active ? "/practice/library" : `/practice/library?tag=${f.key}`}
-                  aria-current={active ? "true" : undefined}
-                  className={`inline-flex min-h-11 shrink-0 items-center rounded-full border-[1.5px] px-4 type-small font-semibold whitespace-nowrap ${active ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] hover:border-foreground"}`}
-                >
-                  {f.label}
-                </Link>
-              );
-            })}
-          </nav>
+          <UrlFilters groups={[{ id: "tag", label: "Topic", options: [{ value: "", label: "All" }, ...LIBRARY_FILTERS.map((f) => ({ value: f.key, label: f.label }))] }]} />
           <LibraryList
             docs={filtered.slice(0, 50).map((d) => ({
               id: d.hash,

@@ -7,7 +7,7 @@ import { View } from "react-native";
 
 import { ApiFailure } from "@/api/errors";
 import { api } from "@/auth";
-import { Chips, Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, screenList, StillTrying, T, TabRow } from "@/ds";
+import { Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, screenList, StillTrying, T, TabRow, Filters, filterGroup } from "@/ds";
 import { Enter } from "@/motion";
 import { SoonState } from "@/practise/soon";
 import type { MedicineClassPage, MedicineList, MedicinePage, ReferenceHome } from "@/practise/contract";
@@ -211,7 +211,7 @@ export function LibraryScreen() {
             </Enter>
           ) : null}
           {by === "class" ? (
-            <Chips scroll label="Class" options={[{ id: "All", name: "All" }, ...q.data.groups.map((g) => ({ id: g, name: g, mark: <ClassMark group={g} size={10} /> }))]} value={group} onChange={setGroup} />
+            <Filters testID="library-filter" groups={[filterGroup({ label: "Class", testID: "library-class", options: [{ id: "All", name: "All" }, ...q.data.groups.map((g) => ({ id: g, name: g, mark: <ClassMark group={g} size={10} /> }))], value: group, onChange: setGroup })]} />
           ) : how.isLoading ? (
             <RowsSkeleton />
           ) : how.isError && !how.data ? (

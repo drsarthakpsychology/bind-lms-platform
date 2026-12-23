@@ -2,9 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Field, Row, RowsSkeleton, T } from "@/ds";
+import { Button, Field, Row, RowsSkeleton, T, FilterRow, filterGroup, TabRow } from "@/ds";
 import { space, useTheme } from "@/theme";
-import { FilterChips } from "../kit";
 import { readQuery } from "@/practise/api";
 import type { Leaderboard, LeaderboardAdmin, LeaderboardRow } from "@/practise/contract";
 import { EmptyState, Panel, PlainLoaded, Screen } from "../ui";
@@ -56,10 +55,16 @@ export function AdminLeaderboardScreen() {
   const admin = d?.admin;
   return (
     <Screen title="Leaderboard" lead={admin ? `${admin.total.toLocaleString("en-IN")} students` : undefined} testID="admin-leaderboard">
-      <FilterChips label="Board" value={board} onChange={setBoard} testID="board-kind" options={ADMIN_BOARDS.map((b) => ({ id: b.id, name: b.name }))} />
-      {admin && admin.cohorts.length > 1 ? <FilterChips label="Batch" value={f.cohort} onChange={(v) => patch({ cohort: v })} testID="board-cohort" options={[{ id: "", name: "All batches" }, ...admin.cohorts.map((x) => ({ id: x.id, name: x.name }))]} /> : null}
-      <Field label="Find a student" value={draft} onChangeText={setDraft} onSubmitEditing={() => patch({ q: draft })} returnKeyType="search" placeholder="Name" testID="board-search" />
-      <FilterChips label="Sort" value={f.sort} onChange={(v) => patch({ sort: v })} testID="board-sort" options={[{ id: "rank", name: "By rank" }, { id: "name", name: "By name" }, { id: "cohort", name: "By batch" }]} />
+      <TabRow tabs={ADMIN_BOARDS.map((b) => ({ id: b.id, name: b.name }))} value={board} onChange={setBoard} />
+      <FilterRow
+        testID="board-filter"
+        groups={[
+          filterGroup({ label: "Batch", value: f.cohort, onChange: (v) => patch({ cohort: v }), testID: "board-cohort", options: [{ id: "", name: "All batches" }, ...(admin?.cohorts ?? []).map((x) => ({ id: x.id, name: x.name }))] }),
+          filterGroup({ label: "Order", value: f.sort, onChange: (v) => patch({ sort: v }), testID: "board-sort", options: [{ id: "rank", name: "By rank" }, { id: "name", name: "By name" }, { id: "cohort", name: "By batch" }] }),
+        ]}
+      >
+        <Field label="Find a student" value={draft} onChangeText={setDraft} onSubmitEditing={() => patch({ q: draft })} returnKeyType="search" placeholder="Name" testID="board-search" />
+      </FilterRow>
       <PlainLoaded q={q} what="the leaderboard" skeleton={<RowsSkeleton rows={8} />}>
         {(b) =>
           b.rows.length ? (

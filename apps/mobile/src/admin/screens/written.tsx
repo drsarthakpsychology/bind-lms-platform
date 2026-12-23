@@ -6,7 +6,7 @@ import { Image, Pressable, View } from "react-native";
 import { messageOf } from "@/api/errors";
 import { pushOnce } from "@/api/prefetch";
 import { api } from "@/auth";
-import { Button, Chips, Field, Row, RowList, RowsSkeleton, T } from "@/ds";
+import { Button, Field, Row, RowList, RowsSkeleton, T, TabRow } from "@/ds";
 import { OwnText, PointList, Score } from "@/practise/prep/answers";
 import { checkPoints } from "@/practise/prep/key-words";
 import { PhotoZoom } from "@/practise/prep/photo-zoom";
@@ -35,7 +35,7 @@ function ListScreen() {
   const items = q.data?.items ?? [];
   return (
     <Screen title="Written answers" testID="admin-written" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
-      <Chips label="Which answers" options={[{ id: "sent", name: "To mark" }, { id: "marked", name: "Marked" }]} value={show} onChange={setShow} />
+      <TabRow tabs={[{ id: "sent", name: "To mark" }, { id: "marked", name: "Marked" }]} value={show} onChange={setShow} />
       {q.isError && !q.data ? (
         <EmptyState mood="empty" title="That didn't load" body={messageOf(q.error)} />
       ) : !q.data ? (

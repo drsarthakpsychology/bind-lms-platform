@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/guards";
 import { loadTeacherData } from "@/lib/lab/teacher";
 import { expLabel, filterRows, MODE_LABEL, PRACTICAL_IDS, reportHasText, type TeacherRow } from "@/lib/lab/teacher-core";
+import { UrlFilters } from "@/components/filters/filter-button";
 import { cn } from "@/lib/utils";
 import { AdminPage, Block, Empty, Figures, LoadError, Notice, RowLink, Rows, Status, btn, control, nameLink, table } from "../_v2/kit";
 
@@ -84,34 +85,19 @@ export default async function LabWorkPage({ searchParams }: { searchParams: Prom
         </>
       }
     >
-      <form method="get" action="/admin/lab" className="flex min-w-0 flex-col gap-2 md:flex-row md:items-center">
-        <input type="search" name="q" defaultValue={q} placeholder="Search by student name" aria-label="Search by student name" className={cn(control, "md:w-64")} />
-        <select name="cohort" defaultValue={cohortOk ? cohort : ""} aria-label="Batch" className={control}>
-          <option value="">All batches</option>
-          {data.cohorts.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-          <option value="none">No batch</option>
-        </select>
-        <select name="exp" defaultValue={exp} aria-label="Practical" className={control}>
-          <option value="">All practicals</option>
-          {PRACTICAL_IDS.map((id) => (
-            <option key={id} value={id}>
-              {expLabel(id)}
-            </option>
-          ))}
-        </select>
-        <button type="submit" className={btn.primary}>
-          Show
-        </button>
-        {q || cohort || exp ? (
-          <Link href="/admin/lab" className={btn.ghost}>
-            Clear
-          </Link>
-        ) : null}
-      </form>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+        <form method="get" action="/admin/lab" role="search" className="min-w-0 flex-1 basis-40 sm:max-w-sm">
+          {cohort ? <input type="hidden" name="cohort" value={cohort} /> : null}
+          {exp ? <input type="hidden" name="exp" value={exp} /> : null}
+          <input type="search" name="q" defaultValue={q} placeholder="Search by student name" aria-label="Search by student name" className={cn(control, "w-full")} />
+        </form>
+        <UrlFilters
+          groups={[
+            { id: "cohort", label: "Batch", options: [{ value: "", label: "All batches" }, ...data.cohorts.map((c) => ({ value: c.id, label: c.name })), { value: "none", label: "No batch" }] },
+            { id: "exp", label: "Practical", options: [{ value: "", label: "All practicals" }, ...PRACTICAL_IDS.map((id) => ({ value: id, label: expLabel(id) }))] },
+          ]}
+        />
+      </div>
 
       <Figures
         items={shown.map((id) => {

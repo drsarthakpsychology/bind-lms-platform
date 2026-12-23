@@ -8,7 +8,7 @@ import type { DoubtList, DoubtRow } from "@/api/contract";
 import { go, pushOnce } from "@/api/prefetch";
 import { useDoubts } from "@/api/queries";
 import { api } from "@/auth";
-import { Button, Chips, Jyo, QuietEmpty, Screen, screenList, Stone, T, type ScreenList } from "@/ds";
+import { Button, Jyo, QuietEmpty, Screen, screenList, Stone, T, type ScreenList, TabRow } from "@/ds";
 import { MoreButton, useMorePages } from "@/ds/more";
 import { TabTop } from "@/nav/top";
 import { Fetched, Pill, TilesSkeleton } from "@/screens/learn/parts";
@@ -60,9 +60,8 @@ function useDoubtsBody(): { head: React.ReactNode; list: ScreenList } {
   const has = !!q.data?.items.length;
   const head = (
     <>
-      <Chips
-        label="Show"
-        options={[
+      <TabRow
+        tabs={[
           { id: "all", name: "Everyone's" },
           { id: "mine", name: "Mine" },
         ]}

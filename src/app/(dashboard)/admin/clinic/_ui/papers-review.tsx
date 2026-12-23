@@ -8,12 +8,12 @@ import { toast } from "sonner";
 
 import { ListFinder, useListFind } from "@/components/admin/list-finder";
 import { QueueNav } from "@/components/admin/queue-nav";
-import { Fold, chipClass, chipRow } from "@/components/ds/parts";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { dayShort } from "@/components/clinic/format";
 import type { ClinicMyOpdCases, ClinicOpdAdminPaper, ClinicOpdAdminPapers, ClinicOpdMissingPaper, ClinicOpdOldPapers } from "@/lib/app-api/contract";
+import type { FilterProps } from "@/components/filters/filter-button";
 import { cn } from "@/lib/utils";
-import { Block, Empty, Facts, Field, Notice, Status, btn, control } from "../../_v2/kit";
+import { Block, Empty, Facts, Notice, Status, btn, control } from "../../_v2/kit";
 import { failText, type PapersActions } from "./board-actions";
 import { whenText } from "./board-logic";
 import { OfflineCases } from "./board-student";
@@ -31,51 +31,19 @@ export function PapersList({ data, filters, initialQuery, today }: { data: Clini
     const q = find.query.trim().toLowerCase();
     return q ? missing.filter((m) => `${m.name ?? ""} ${m.roll ?? ""}`.toLowerCase().includes(q)) : missing;
   }, [missing, find.query]);
-  const [from, setFrom] = React.useState(filters.from ?? "");
-  const [to, setTo] = React.useState(filters.to ?? "");
   const showMissing = filters.show === "missing" || filters.show === "all";
   const showPapers = filters.show !== "missing";
 
+  const status: FilterProps = {
+    groups: [{ id: "show", label: "Show", none: "waiting", say: true, options: PAPER_FILTERS.map((f) => ({ value: f.id, label: f.label, count: f.id === "all" ? undefined : data.counts?.[f.id] })) }, { id: "from", label: "From", kind: "day", options: [] }, { id: "to", label: "To", kind: "day", options: [] }],
+    values: { show: filters.show, from: filters.from ?? "", to: filters.to ?? "" },
+    onApply: (v) => router.push(papersHref({ ...filters, show: v.show, from: v.from || null, to: v.to || null })),
+  };
+
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
-      <nav aria-label="Show" className={chipRow}>
-        {PAPER_FILTERS.map((f) => {
-          const n = f.id === "all" ? null : (data.counts?.[f.id] ?? null);
-          return (
-            <Link key={f.id} href={papersHref({ ...filters, show: f.id })} aria-current={filters.show === f.id ? "page" : undefined} className={chipClass(filters.show === f.id)}>
-              {f.label}
-              {n !== null ? <span className="ml-1.5 type-num opacity-80">{n}</span> : null}
-            </Link>
-          );
-        })}
-      </nav>
-
       <div className="flex min-w-0 flex-col gap-2">
-        <ListFinder {...find.bar} total={data.papers.length + (showMissing ? missing.length : 0)} shown={find.rows.length + (showMissing ? missFind.length : 0)} label="Find a student" sticky noun={{ one: "paper", many: "papers" }} />
-        <Fold title={filters.from || filters.to ? `Dates: ${filters.from ? dayShort(filters.from) : "any"} to ${filters.to ? dayShort(filters.to) : "any"}` : "Filter by visit date"}>
-          <form
-            className="flex min-w-0 flex-wrap items-end gap-2 py-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              router.push(papersHref({ ...filters, from: from || null, to: to || null }));
-            }}
-          >
-            <Field label="From">
-              <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={cn(control, "w-44")} />
-            </Field>
-            <Field label="To">
-              <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={cn(control, "w-44")} />
-            </Field>
-            <button type="submit" className={btn.quiet}>
-              Show
-            </button>
-            {filters.from || filters.to ? (
-              <Link href={papersHref({ ...filters, from: null, to: null })} className={btn.ghost}>
-                Any date
-              </Link>
-            ) : null}
-          </form>
-        </Fold>
+        <ListFinder {...find.bar} total={data.papers.length + (showMissing ? missing.length : 0)} shown={find.rows.length + (showMissing ? missFind.length : 0)} label="Find a student" sticky noun={{ one: "paper", many: "papers" }} more={status} />
       </div>
 
       {showPapers ? (
