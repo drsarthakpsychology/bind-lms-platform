@@ -38,7 +38,7 @@ vi.mock("@/app/(dashboard)/practice/detective/actions", async () => {
   };
 });
 vi.mock("@/app/(dashboard)/practice/detective/casefile-actions", () => ({ dealCaseFile: vi.fn(), openCaseDoc: vi.fn(), closeCaseFile: vi.fn(), submitCaseFile: vi.fn() }));
-vi.mock("@/lib/hints/actions", () => ({ askHint: vi.fn(async () => ({ ok: false })), getHintStatus: vi.fn(async () => null), buyHintsAction: vi.fn() }));
+vi.mock("@/lib/hints/actions", () => ({ askHint: vi.fn(async () => ({ ok: false })), getHintStatus: vi.fn(async () => null) }));
 vi.mock("@/lib/history/client", () => ({
   noteAnswer: vi.fn(),
   useHistoryPrefetch: () => {},

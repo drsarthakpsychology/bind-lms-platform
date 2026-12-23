@@ -168,7 +168,7 @@ export function WardGame() {
     const strong = e.log.filter((l) => l.q === "best").length;
     return (
       <GameFrame testID="game-ward" title={s.title} thumb={<EndThumb again={() => setSolo(null)} againLabel="Choose another patient" />}>
-        <EndPanel kicker="The ending" score={String(e.score)} scoreOf="/100" line={e.title} right={strong} total={Math.max(1, e.log.length)} stats={[{ label: "Strong calls", value: `${strong}/${e.log.length}` }, ...(solo.xp ? [{ label: "XP", value: `+${solo.xp}` }] : [])]}>
+        <EndPanel kicker="The ending" score={String(e.score)} scoreOf="/100" line={e.title} right={strong} total={Math.max(1, e.log.length)} stats={[{ label: "Strong calls", value: `${strong}/${e.log.length}` }]}>
           <T v="reading">{e.text}</T>
           <Dials vars={e.vars} />
           <Section title="Every call">
@@ -263,11 +263,11 @@ export function WardGame() {
 const SEEN = new Map<string, number>();
 
 /** The end of a story: the same for solo and team. */
-function WardEnding({ title, end, xp, teamLine, again, againLabel }: { title: string; end: WardEnd; xp: number | null; teamLine?: string; again: () => void; againLabel: string }) {
+function WardEnding({ title, end, teamLine, again, againLabel }: { title: string; end: WardEnd; teamLine?: string; again: () => void; againLabel: string }) {
   const strong = end.log.filter((l) => l.q === "best").length;
   return (
     <GameFrame testID="game-ward" title={title} thumb={<EndThumb again={again} againLabel={againLabel} />}>
-      <EndPanel kicker="The ending" score={String(end.score)} scoreOf="/100" line={end.title} right={strong} total={Math.max(1, end.log.length)} stats={[{ label: "Strong calls", value: `${strong}/${end.log.length}` }, ...(xp ? [{ label: "XP", value: `+${xp}` }] : [])]}>
+      <EndPanel kicker="The ending" score={String(end.score)} scoreOf="/100" line={end.title} right={strong} total={Math.max(1, end.log.length)} stats={[{ label: "Strong calls", value: `${strong}/${end.log.length}` }]}>
         {teamLine ? <T v="bodyStrong">{teamLine}</T> : null}
         <T v="reading">{end.text}</T>
         <Dials vars={end.vars} />
@@ -333,7 +333,7 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
     SEEN.set(teamId, n);
   };
   const teamLine = `${view.name}: ${view.members.map((x) => x.name).join(", ")}`;
-  if (scene.done && !pending && view.end) return <WardEnding title={scene.title} end={view.end} xp={view.xp} teamLine={teamLine} again={onExit} againLabel="Back to the patients" />;
+  if (scene.done && !pending && view.end) return <WardEnding title={scene.title} end={view.end} teamLine={teamLine} again={onExit} againLabel="Back to the patients" />;
 
   const need = Math.floor(Math.max(TEAM_LIMITS.ward.min, view.members.length) / 2) + 1;
   const nextLabel = seen + 1 < view.reveals.length ? "Next result" : scene.done ? "See the ending" : pending && scene.chapter !== pending.chapter ? "Next session" : "Next call";

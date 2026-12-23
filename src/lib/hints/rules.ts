@@ -3,21 +3,22 @@
  * every rule is unit-tested; src/lib/hints/server.ts does the reading and
  * writing.
  *
- * - 3 free hints a day (India time), refilled at midnight, no carry over.
- * - Spare hints: start at 5, cap 10, earned from good habits. Spent after
- *   the free ones (and after any hints bought today, which expire tonight).
- * - Once a day a student may buy 3 hints for 30 XP (from the one XP wallet).
+ * - 6 free hints a day (India time), refilled at midnight, no carry over.
+ *   Nothing is bought with points any more (23 Dec 2026: one points system),
+ *   so the 3 that used to be sold are simply free.
+ * - Hints a student saved earlier (the spare bank, cap 10) still work, after
+ *   the free ones. The screen shows one number: how many are left.
  * - Help after a wrong answer is always free and never counts as a hint.
- * - A hint lowers that item's reward, never the XP balance.
+ * - A hint lowers that question's own score, nothing else.
  * - From the 4th clue in a case, a guess must come before the next clue.
  * - No hints in Differential duel or Blitz.
  */
 
-export const FREE_PER_DAY = 3;
+export const FREE_PER_DAY = 6;
 export const SPARE_START = 5;
 export const SPARE_CAP = 10;
-export const BUY_COUNT = 3;
-export const BUY_COST = 30;
+/** Hints bought before 23 Dec 2026 were good for that day; kept so old rows still read right. */
+const BOUGHT_COUNT = 3;
 /** The clue from which a guess is needed before it opens. */
 export const GUESS_FROM_CLUE = 4;
 
@@ -58,15 +59,14 @@ export type Wallet = {
   /** Hints a student can use right now. */
   left: number;
   boughtToday: boolean;
-  canBuy: boolean;
+  /** Always false: older apps read it and hide their buy button. */
+  canBuy: false;
 };
 
 export type WalletOpts = {
   boughtToday: boolean;
-  /** False while the hint table is missing: only the 3 free hints work. */
+  /** False while the hint table is missing: only the free hints work. */
   full: boolean;
-  /** XP the student can spend (null when unknown, which blocks buying). */
-  xp: number | null;
 };
 
 export function spareOf(rows: readonly HintRow[]): number {
@@ -78,10 +78,9 @@ export function walletOf(rows: readonly HintRow[], today: string, o: WalletOpts)
   const usedFree = rows.filter((r) => r.pool === "free" && r.day === today).length;
   const usedBought = rows.filter((r) => r.pool === "bought" && r.day === today).length;
   const free = Math.max(0, FREE_PER_DAY - usedFree);
-  const bought = o.full && o.boughtToday ? Math.max(0, BUY_COUNT - usedBought) : 0;
+  const bought = o.full && o.boughtToday ? Math.max(0, BOUGHT_COUNT - usedBought) : 0;
   const spare = o.full ? spareOf(rows) : 0;
-  const canBuy = o.full && !o.boughtToday && o.xp !== null && o.xp >= BUY_COST;
-  return { day: today, free, bought, spare, left: free + bought + spare, boughtToday: o.boughtToday, canBuy };
+  return { day: today, free, bought, spare, left: free + bought + spare, boughtToday: o.boughtToday, canBuy: false };
 }
 
 /** Which pool the next hint comes from: free, then today's bought ones (they expire), then spare. */
@@ -173,18 +172,10 @@ export function ruleOut(options: readonly string[], keep: readonly string[], see
 
 /* ----------------------------------------------------------- copy */
 
-export function statusLine(w: Pick<Wallet, "free" | "bought" | "spare">): string {
-  const parts = [`${w.free} free today`];
-  if (w.bought) parts.push(`${w.bought} bought today`);
-  parts.push(`${w.spare} spare`);
-  return parts.join(", ");
+export function statusLine(w: Pick<Wallet, "left">): string {
+  return `${w.left} ${w.left === 1 ? "hint" : "hints"} left`;
 }
 
 export const NO_HINTS_HERE = "No hints in this game.";
 
-export function outOfHints(w: Pick<Wallet, "canBuy" | "boughtToday">, full: boolean): string {
-  if (!full) return "You've used today's 3 free hints. They come back at midnight.";
-  if (w.canBuy) return `No hints left. Get ${BUY_COUNT} for ${BUY_COST} XP, or wait for midnight.`;
-  if (w.boughtToday) return "No hints left today. Free hints come back at midnight.";
-  return `No hints left. Free hints come back at midnight. You need ${BUY_COST} XP to buy more.`;
-}
+export const OUT_OF_HINTS = "No hints left today. New ones come at midnight.";

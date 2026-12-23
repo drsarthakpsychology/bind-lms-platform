@@ -235,7 +235,7 @@ describe("small numbers", () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { streakLine } = require("@/screens/home/home") as typeof import("@/screens/home/home");
     expect(streakLine(0)).toBe("");
-    expect(streakLine(0, true)).toBe("Your first points come from the first lecture");
+    expect(streakLine(0, true)).toBe("Your first lecture starts today's goal");
     expect(streakLine(1)).toBe("1 day in a row");
     expect(streakLine(6)).toBe("6 days in a row");
   });

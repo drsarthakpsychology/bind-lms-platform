@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Check, CircleHelp, FileText, X } from "lucide-react-native";
 import * as React from "react";
 import { type ScrollView, View } from "react-native";
@@ -25,7 +26,6 @@ import { EntryIcon } from "./icons";
 import { Bump } from "./fx";
 import { moodForScore, reactions, StickerLayer } from "./reactions";
 import { SETTLE_MS } from "@/ds/reactions";
-import { QuestMoment } from "./quest";
 import { say, sayOnIos } from "./say";
 
 export function leave(): void {
@@ -623,6 +623,12 @@ export function EndPanel({ kicker = "Round over", score, scoreOf, line, stats, r
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const dipStyle = useAnimatedStyle(() => ({ transform: [{ translateY: dip.value }] }));
+  // The round's save is on its way: Today asks again shortly, and once more for a slow save.
+  const qc = useQueryClient();
+  React.useEffect(() => {
+    const ids = [700, 3500].map((ms) => setTimeout(() => void qc.invalidateQueries({ queryKey: ["home"] }), ms));
+    return () => ids.forEach(clearTimeout);
+  }, [qc]);
   // On a plain screen (a saved mock result) there is no field to hold the number: it sits at the top of the panel, in ink.
   const onLayer = !fx.framed;
   const big = { fontFamily: fonts.big, fontSize: 46, lineHeight: 50, letterSpacing: -1.2, color: onLayer ? c.ink : c.onField };
@@ -675,18 +681,12 @@ export function EndPanel({ kicker = "Round over", score, scoreOf, line, stats, r
       {stats?.length ? (
         <View style={{ flexDirection: "row", gap: space[2] }}>
           {stats.map((s, i) => {
-            // Points landing: the XP chip is ink (the lime one is Play again), and its number rolls up.
-            const xp = s.label === "XP" ? /^\+(\d+)$/.exec(s.value) : null;
             return (
-              <Animated.View key={s.label} entering={reduce ? undefined : presets.rise(END_AT.stats + i * END_AT.statStep)} accessible accessibilityLabel={`${s.label}: ${s.value}`} testID={xp ? "end-xp" : undefined} style={{ flex: 1, backgroundColor: xp ? c.ink : c.card, borderRadius: layout.radius, paddingVertical: space[3], paddingHorizontal: space[3], gap: 2 }}>
-                {xp ? (
-                  <RollingNumber value={Number(xp[1])} prefix="+" v="h2" style={{ color: c.bg }} />
-                ) : (
-                  <T v="h2" num numberOfLines={1} adjustsFontSizeToFit>
-                    {s.value}
-                  </T>
-                )}
-                <T v="caption" style={{ color: xp ? c.bg : c.muted }}>
+              <Animated.View key={s.label} entering={reduce ? undefined : presets.rise(END_AT.stats + i * END_AT.statStep)} accessible accessibilityLabel={`${s.label}: ${s.value}`} style={{ flex: 1, backgroundColor: c.card, borderRadius: layout.radius, paddingVertical: space[3], paddingHorizontal: space[3], gap: 2 }}>
+                <T v="h2" num numberOfLines={1} adjustsFontSizeToFit>
+                  {s.value}
+                </T>
+                <T v="caption" style={{ color: c.muted }}>
                   {s.label}
                 </T>
               </Animated.View>
@@ -696,7 +696,6 @@ export function EndPanel({ kicker = "Round over", score, scoreOf, line, stats, r
       ) : null}
       {/* The round is closed: the rule draws itself after the numbers and ends in the lime square. */}
       {stats?.length ? <ClosingRule delay={END_AT.stats + stats.length * END_AT.statStep} testID="end-rule" /> : null}
-      <QuestMoment />
       {children}
     </View>
   );

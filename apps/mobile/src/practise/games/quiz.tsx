@@ -141,7 +141,7 @@ function QuickRound({ mode, from }: { mode: Mode; from: string }) {
   if (end)
     return (
       <GameFrame testID={testID} title={title} thumb={<EndThumb again={() => void start(topic, { ready: true })} againLabel={mode === "revise" ? "Next ones" : "Next round"} />}>
-        <EndPanel score={String(end.right)} scoreOf={`of ${end.total}`} line={end.right === end.total ? "Every one right" : "right"} right={end.right} total={Math.max(1, end.total)} stats={end.xp > 0 ? [{ label: "XP", value: `+${end.xp}` }] : undefined}>
+        <EndPanel score={String(end.right)} scoreOf={`of ${end.total}`} line={end.right === end.total ? "Every one right" : "right"} right={end.right} total={Math.max(1, end.total)}>
           {end.missed.length ? (
             <View style={{ gap: space[2] }} testID="quiz-missed">
               <Label>Look at these again</Label>

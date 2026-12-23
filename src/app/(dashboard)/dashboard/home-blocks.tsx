@@ -19,7 +19,7 @@ import type { DateTile, OpdTile } from "./today-tiles";
  * batch) sees no clinic tiles at all, not empty ones. An ended batch sees one
  * calm line and its certificates (Doubts is in its menu).
  */
-export type HomeBlocksProps = Pick<HomeV2Props, "adminPreview" | "welcomeBack" | "dateLine" | "step" | "progress" | "allDone" | "goal" | "quests" | "upNext" | "tasksRow" | "sectionOff"> & {
+export type HomeBlocksProps = Pick<HomeV2Props, "adminPreview" | "welcomeBack" | "dateLine" | "step" | "progress" | "allDone" | "goal" | "upNext" | "tasksRow" | "sectionOff"> & {
   /** null: no clinic for this person. "failed": it exists but did not load. */
   clinic:
     | null
@@ -53,7 +53,7 @@ export type HomeBlocksProps = Pick<HomeV2Props, "adminPreview" | "welcomeBack" |
 const UP_ICON = { lecture: Play, study: BookOpen, weak: Dumbbell, daily: Stethoscope } as const;
 const line = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(". ") || undefined;
 
-export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress, allDone, goal, quests, upNext, tasksRow, sectionOff, clinic, assignments, updates, teamUpdate, ended = false, lecturesOnly = false }: HomeBlocksProps) {
+export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress, allDone, goal, upNext, tasksRow, sectionOff, clinic, assignments, updates, teamUpdate, ended = false, lecturesOnly = false }: HomeBlocksProps) {
   const c = clinic && clinic !== "failed" ? clinic : null;
   const scanNow = Boolean(c?.scan?.open);
   const main = allDone
@@ -152,7 +152,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
           {goal ? (
             <Section id="today" title="Daily goal">
               <div className="border-y border-[var(--ds-hairline)]">
-                <Today goal={goal} quests={quests} />
+                <Today goal={goal} />
               </div>
             </Section>
           ) : null}

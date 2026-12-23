@@ -22,7 +22,6 @@ const base: HomeBlocksProps = {
   progress: { pct: 40, label: "Lectures watched" },
   allDone: false,
   goal: null,
-  quests: null,
   upNext: [],
   tasksRow: null,
   sectionOff: false,

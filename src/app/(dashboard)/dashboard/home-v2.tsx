@@ -1,12 +1,8 @@
 import type * as React from "react";
-import { ArrowRight, BookOpen, Check, ClipboardCheck, ChevronRight, Circle, Dumbbell, Flame, Play, Sparkles, Stethoscope } from "lucide-react";
-import Link from "next/link";
+import { ArrowRight, BookOpen, ClipboardCheck, Dumbbell, Flame, Play, Sparkles, Stethoscope } from "lucide-react";
 
 import { Hero, PageFrame, Row, RowList, Section } from "@/components/ds";
-import { SheetRow } from "@/components/ds/sheet";
 import { HomeLoading } from "@/components/ds/loading";
-import type { QuestCard } from "@/lib/hints/server";
-import { QUEST_XP } from "@/lib/hints/quests";
 import type { ContinueStep, TasksRow, UpNextRow } from "./next-step";
 import { HomeSaveLine } from "./home-save-line";
 
@@ -14,7 +10,7 @@ import { HomeSaveLine } from "./home-save-line";
  * Home, new design (ui_v2). One purpose: carry on. Top to bottom:
  *   1. a quiet greeting with the date
  *   2. Continue, the only hero (large title, thin progress line, one button)
- *   3. Today: one line (goal ring and streak); the quests open in a sheet
+ *   3. Today: one line (goal ring and streak)
  *   4. Up next: at most three rows
  * Phones: one column that fits a 390x844 screen. From 768px: hero on the left
  * two thirds, Today and Up next in a narrow right column. No boxes.
@@ -34,7 +30,6 @@ export type HomeV2Props = {
   /** Everything is finished and nothing new is open. */
   allDone: boolean;
   goal: { points: number; goal: number; streak: number } | null;
-  quests: QuestCard | null;
   upNext: UpNextRow[];
   /** "Tasks": shown first in Up next while a lecture task is open. */
   tasksRow?: TasksRow | null;
@@ -44,7 +39,7 @@ export type HomeV2Props = {
   clinic?: React.ReactNode;
 };
 
-/** A 28px ring: today's points against the goal. The Home colour on its wash. */
+/** A 28px ring: how much of today's goal is done. The Home colour on its wash. */
 function GoalRing({ pct }: { pct: number }) {
   const r = 11;
   const c = 2 * Math.PI * r;
@@ -56,62 +51,24 @@ function GoalRing({ pct }: { pct: number }) {
   );
 }
 
-export function Today({ goal, quests }: { goal: NonNullable<HomeV2Props["goal"]>; quests: QuestCard | null }) {
+/** The day's goal as a share done (never a second kind of points), and the days in a row. */
+export function Today({ goal }: { goal: NonNullable<HomeV2Props["goal"]> }) {
   const pct = Math.min(100, Math.round((goal.points / Math.max(1, goal.goal)) * 100));
-  const hit = goal.points >= goal.goal;
-  const questLine = quests ? (quests.done ? "quests done" : `${quests.quests.filter((q) => q.done).length} of 3 quests`) : null;
-  const headline = hit ? "Today's goal met" : `${Math.min(goal.points, goal.goal)} of ${goal.goal} points today`;
-  const streakLine = `${goal.streak} day${goal.streak === 1 ? "" : "s"} in a row`;
-  const line = (
-    <>
+  return (
+    <div className="flex min-h-14 min-w-0 items-center gap-3">
       <GoalRing pct={pct} />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="type-body font-semibold type-num">{headline}</span>
-        <span className="flex min-w-0 flex-wrap items-center gap-x-1 type-small text-muted-foreground type-num">
+        <span className="type-body font-semibold type-num">{pct >= 100 ? "Today's goal met" : pct > 0 ? `${pct}% of today's goal` : "Answer a few questions today"}</span>
+        <span className="flex min-w-0 items-center gap-x-1 type-small text-muted-foreground type-num">
           <Flame className="size-4 shrink-0" aria-hidden />
-          {streakLine}
-          {questLine ? <span>· {questLine}</span> : null}
+          {`${goal.streak} day${goal.streak === 1 ? "" : "s"} in a row`}
         </span>
       </span>
-    </>
-  );
-  if (!quests) return <div className="flex min-h-14 min-w-0 items-center gap-3">{line}</div>;
-  return (
-    <SheetRow
-      // The row's own words are its name, so voice control and screen readers agree with the eye.
-      hint="Open today's quests"
-      title="Today's quests"
-      trigger={
-        <>
-          {line}
-          <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-        </>
-      }
-    >
-      <ul className="flex flex-col divide-y divide-[var(--ds-hairline)]">
-        {quests.quests.map((q) => (
-          <li key={q.id} className="flex min-h-14 min-w-0 items-center gap-3">
-            {q.done ? <Check className="size-5 shrink-0" aria-hidden /> : <Circle className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
-            {q.done ? (
-              <span className="min-w-0 flex-1 type-body text-muted-foreground line-through decoration-foreground/30">{q.label}</span>
-            ) : (
-              <Link href={q.href} className="flex min-h-14 min-w-0 flex-1 items-center type-body font-semibold underline-offset-4 hover:underline">
-                {q.label}
-              </Link>
-            )}
-            {q.progress ? <span className="shrink-0 type-small text-muted-foreground type-num">{q.progress}</span> : null}
-            <span className="sr-only">{q.done ? "Done" : "Not done yet"}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="pt-4 type-small text-muted-foreground">
-        {QUEST_XP} XP each. All three: {quests.xpBonus} XP more and {quests.spareBonus} spare hints.
-      </p>
-    </SheetRow>
+    </div>
   );
 }
 
-export function HomeV2({ adminPreview, welcomeBack, dateLine, step, progress, allDone, goal, quests, upNext, tasksRow = null, sectionOff = false, clinic }: HomeV2Props) {
+export function HomeV2({ adminPreview, welcomeBack, dateLine, step, progress, allDone, goal, upNext, tasksRow = null, sectionOff = false, clinic }: HomeV2Props) {
   const hero = allDone
     ? { context: "All caught up", title: "Nothing left to do today.", meta: "Revise a weak topic or try a case while you wait for the next lecture.", href: "/practise", cta: "Practise" }
     : {
@@ -157,7 +114,7 @@ export function HomeV2({ adminPreview, welcomeBack, dateLine, step, progress, al
           {goal ? (
             <Section id="today" title="Today">
               <div className="border-y border-[var(--ds-hairline)]">
-                <Today goal={goal} quests={quests} />
+                <Today goal={goal} />
               </div>
             </Section>
           ) : null}

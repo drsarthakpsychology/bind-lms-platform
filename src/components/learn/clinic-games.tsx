@@ -193,7 +193,7 @@ export function ScenarioGame({
     </p>
   ) : null;
 
-  if (over) return <RoundEnd right={answers.filter((a) => a.correct).length} total={answers.length} points={xp} againLabel="New patients" onAgain={() => void start()} busy={busy} error={errorLine} change={change} />;
+  if (over) return <RoundEnd right={answers.filter((a) => a.correct).length} total={answers.length} againLabel="New patients" onAgain={() => void start()} busy={busy} error={errorLine} change={change} />;
   if (!deck || !token || ended) {
     return (
       <div className="flex flex-col gap-5">

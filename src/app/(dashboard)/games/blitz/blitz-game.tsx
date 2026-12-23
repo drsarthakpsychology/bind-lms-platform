@@ -495,7 +495,6 @@ function Result({ done, run, misses, bests, error, pending, onAgain }: { done: D
                   <Crown className="size-4" aria-hidden /> New best
                 </span>
               )}
-              {done && done.xp > 0 && <span className={cn(chip, "bg-card", anim(fx.pop))}>+{done.xp} XP</span>}
             </div>
           </>
         )}

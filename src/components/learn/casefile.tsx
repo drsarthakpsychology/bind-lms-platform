@@ -77,7 +77,6 @@ export function CaseFilePlayer({ serverState, save, onBack, first }: { serverSta
   const [picks, setPicks] = React.useState<string[]>([]);
   const [dx, setDx] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<CaseFileResult | null>(null);
-  const [xp, setXp] = React.useState<number | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const inflight = React.useRef(false);
@@ -193,7 +192,6 @@ export function CaseFilePlayer({ serverState, save, onBack, first }: { serverSta
     noteAnswer("detective", f.id, good, { server: false });
     // XP is paid on the server, once per case; this only moves today's goal and streak on.
     creditServerPlay(r.xp);
-    setXp(r.xp);
   }
 
   const head = (
@@ -241,7 +239,6 @@ export function CaseFilePlayer({ serverState, save, onBack, first }: { serverSta
           <p className="font-bold">{optionLabel(result.answer)}</p>
           <p className="mt-2 font-pix text-sm">
             {result.score} of {total}
-            {xp ? ` · +${xp} XP` : ""}
           </p>
           <ul className="mt-2 text-sm">
             <li>Diagnosis: {result.parts.diagnosis}</li>

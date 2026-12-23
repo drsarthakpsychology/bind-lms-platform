@@ -116,7 +116,7 @@ export function QuickRound({ mode, first, deal, answer, others = [], after }: { 
 
   if (end)
     return (
-      <RoundEnd right={end.right} total={end.total} points={end.xp} missed={end.missed} againLabel={mode === "revise" ? "Next ones" : "Next round"} onAgain={() => void start(topic, { ready: true })} busy={busy} error={wrongLine} change={change}>
+      <RoundEnd right={end.right} total={end.total} missed={end.missed} againLabel={mode === "revise" ? "Next ones" : "Next round"} onAgain={() => void start(topic, { ready: true })} busy={busy} error={wrongLine} change={change}>
         {after}
       </RoundEnd>
     );
