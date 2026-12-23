@@ -1,6 +1,6 @@
-import type { Med } from "./types";
+import type { MedFacts } from "./types";
 
-export const STABILISERS: Med[] = [
+export const STABILISERS: MedFacts[] = [
   {
     id: "lithium",
     name: "Lithium",
@@ -10,25 +10,24 @@ export const STABILISERS: Med[] = [
     forms: "Tablets 300, 400, 450 mg (plain and slow-release)",
     student: "The oldest and best-proven mood stabiliser. It prevents mania and depression and lowers suicide. The safe range is narrow, so the dose is set by blood levels, and dehydration or some painkillers can make it toxic.",
     clinician: "Inhibits inositol monophosphatase and GSK-3 beta; neuroprotective. Renally cleared; narrow therapeutic index. Levels 12 hours post-dose, 5 to 7 days after any change. Long-term: hypothyroidism, nephrogenic DI, declining eGFR, hyperparathyroidism.",
-    standout: ["The dose is chosen by the blood level, not the tablet count", "Reduces suicide", "Dehydration, NSAIDs, ACE inhibitors and thiazides make it toxic"],
-    uses: ["Bipolar maintenance", "Acute mania", "Bipolar depression (modest)", "Augmenting antidepressants in resistant depression", "Suicide prevention in mood disorders"],
+    standout: ["The dose is chosen by the blood level, not the tablet count", "Reduces suicide", "Loss of water, ibuprofen and some blood pressure tablets can make it poisonous"],
+    uses: ["Bipolar maintenance", "Acute mania", "Bipolar depression (modest)", "Added to an antidepressant when it has not worked alone", "Suicide prevention in mood disorders"],
     doses: [
       { amount: "300 to 400 mg", label: "Start", use: "Starting, older adults", student: "A low first dose at night; a blood level after about 5 days.", clinician: "Start 300 to 400 mg at night (lower in elderly or renal impairment). Level 12 hours after dose at day 5 to 7.", watch: ["Thirst, passing urine often", "Fine tremor", "Nausea"] },
-      { amount: "0.4 to 0.6 mmol/L", label: "Low level", use: "Older adults; augmenting antidepressants", student: "A lower target in older people or when lithium is added to an antidepressant.", clinician: "Augmentation and elderly targets often 0.4 to 0.8 mmol/L.", watch: ["Tremor", "Kidney function"] },
+      { amount: "0.4 to 0.6 mmol/L", label: "Low level", use: "Older adults; augmenting antidepressants", student: "A lower target in older people or when lithium is added to an antidepressant.", clinician: "Augmentation and elderly targets 0.4 to 0.6 mmol/L; up to 0.8 only if needed and well tolerated.", watch: ["Tremor", "Kidney function"] },
       { amount: "0.6 to 0.8 mmol/L", label: "Usual maintenance level", use: "Bipolar maintenance", student: "The usual target level to prevent relapses.", clinician: "Usual maintenance range; many guidelines prefer 0.6 to 0.8, up to 1.0 if relapses at lower levels.", watch: ["Hypothyroidism", "Weight", "Polyuria"] },
       { amount: "0.8 to 1.0 mmol/L", label: "Higher level", use: "Acute mania; relapse at lower levels", student: "A higher target for active mania, with closer checks.", clinician: "Acute mania may need 0.8 to 1.0 (some up to 1.2) with close monitoring. Toxicity often above 1.5 mmol/L, but can occur within range in the elderly.", watch: ["Coarse tremor, vomiting, diarrhoea, unsteadiness (toxicity)"] },
     ],
     defaultDose: 2,
     common: ["Thirst and passing a lot of urine", "Fine tremor", "Nausea early on", "Weight gain", "Acne or psoriasis worsening"],
     serious: ["Toxicity: coarse tremor, vomiting, diarrhoea, confusion, fits", "Hypothyroidism", "Kidney damage over years", "Raised calcium", "Ebstein's anomaly risk in early pregnancy (small)"],
-    checks: ["Before: kidney function, thyroid, calcium, weight, ECG if over 40 or heart disease, pregnancy test", "Levels weekly until stable, then every 3 months for a year, then every 3 to 6 months", "Kidney and thyroid every 6 months; calcium yearly"],
-    interactions: ["NSAIDs (ibuprofen, diclofenac), ACE inhibitors, ARBs, thiazides: levels rise", "Dehydration, fever, vomiting, diarrhoea, low-salt diet: levels rise", "Theophylline and caffeine: levels fall"],
+    checks: ["Before: kidney, thyroid, calcium, weight, pregnancy test, and a heart tracing (ECG) if over 40 or with heart disease", "Levels weekly until stable, then every 3 months for a year, then every 3 to 6 months", "Kidney, thyroid, calcium and weight every 6 months"],
+    interactions: ["Ibuprofen, diclofenac, water tablets (thiazides), blood pressure tablets such as ramipril and losartan: its level rises", "Loss of water, fever, vomiting, diarrhoea, a low-salt diet: its level rises", "Theophylline and a lot of caffeine: its level falls"],
     groups: [
       { label: "Pregnancy", text: "Specialist planning; levels fall in pregnancy and rise sharply after delivery." },
       { label: "Older adults", text: "Lower targets; toxicity at lower levels." },
       { label: "Kidney disease", text: "Avoid or use with great care." },
     ],
-    tell: ["Drink enough water, more in summer and with fever, vomiting or loose motions", "Don't take painkillers like ibuprofen without asking", "Take it at the same time daily; the blood test is 12 hours after the dose", "Never stop suddenly"],
     related: ["valproate", "lamotrigine", "quetiapine"],
   },
   {
@@ -57,7 +56,6 @@ export const STABILISERS: Med[] = [
       { label: "Men", text: "There may be a small risk to children fathered while taking it. UK advice: use effective contraception, with the partner, during treatment and for 3 months after stopping." },
       { label: "Anyone under 55 starting it", text: "UK rules: two specialists must agree there is no other effective or tolerated treatment first. Rules in India may differ; follow the prescriber." },
     ],
-    tell: ["Use reliable contraception and tell us if you plan pregnancy", "Men: use contraception during treatment and for 3 months after stopping", "Do not stop it suddenly without advice", "Report tummy pain, vomiting or yellow eyes"],
     related: ["lithium", "carbamazepine", "lamotrigine"],
   },
   {
@@ -68,8 +66,8 @@ export const STABILISERS: Med[] = [
     cls: "Mood stabiliser and anticonvulsant",
     forms: "Tablets 100, 200, 400 mg (CR)",
     student: "A second-line medicine for mania and an epilepsy medicine. It speeds up the liver, so it lowers the levels of many other medicines, including the contraceptive pill. A serious rash is more likely in people of Asian origin with a certain gene.",
-    clinician: "Sodium channel blocker. Potent CYP3A4 inducer including autoinduction (levels fall after 2 to 4 weeks). HLA-B*1502 screening before starting in South and East Asian patients (SJS/TEN). Hyponatraemia, leucopenia, aplastic anaemia (rare).",
-    standout: ["Lowers levels of many medicines, including the pill", "Test HLA-B*1502 first in Indian patients", "Low sodium is common"],
+    clinician: "Sodium channel blocker. Potent CYP3A4 inducer including autoinduction (levels fall after 2 to 4 weeks). HLA-B*15:02 test before starting in people of Asian ancestry where available (SJS/TEN); less frequent in India than in South East Asia. Hyponatraemia, leucopenia, aplastic anaemia (rare).",
+    standout: ["Lowers levels of many medicines, including the pill", "A gene test (HLA-B*15:02) is advised before starting, where it is available", "Low sodium is common"],
     uses: ["Mania (second line)", "Epilepsy", "Trigeminal neuralgia", "Alcohol withdrawal (some settings)"],
     doses: [
       { amount: "200 mg", label: "Start", use: "Mania, epilepsy", student: "Started low, twice a day, to reduce dizziness.", clinician: "Start 200 mg twice daily; increase by 200 mg every few days.", watch: ["Dizziness", "Double vision", "Rash"] },
@@ -78,10 +76,9 @@ export const STABILISERS: Med[] = [
     defaultDose: 1,
     common: ["Dizziness", "Double vision", "Unsteadiness", "Nausea"],
     serious: ["Stevens-Johnson syndrome", "Low sodium", "Low white cells, aplastic anaemia (rare)", "Liver injury"],
-    checks: ["HLA-B*1502 before starting", "Blood count, sodium, liver tests"],
+    checks: ["HLA-B*15:02 gene test before starting, where available: the risk gene is less common in India than in South East Asia, but the rash is serious", "Blood count, sodium and liver tests"],
     interactions: ["Lowers the pill, antipsychotics, antidepressants, warfarin", "Avoid with clozapine"],
     groups: [{ label: "Pregnancy", text: "Neural tube defect risk; folic acid 5 mg if planning." }],
-    tell: ["Use non-hormonal contraception", "Stop and get help if a rash or mouth ulcers appear"],
     related: ["oxcarbazepine", "valproate"],
   },
   {
@@ -105,7 +102,6 @@ export const STABILISERS: Med[] = [
     checks: ["Sodium, especially in older adults"],
     interactions: ["Lowers the pill"],
     groups: [{ label: "Older adults", text: "Watch sodium closely." }],
-    tell: ["Report confusion, headache or vomiting (low sodium)"],
     related: ["carbamazepine"],
   },
   {
@@ -117,7 +113,7 @@ export const STABILISERS: Med[] = [
     forms: "Tablets 25, 50, 100, 200 mg",
     student: "The mood stabiliser that best prevents bipolar depression. It doesn't cause weight gain and is safer in pregnancy than valproate. The dose must go up very slowly because of the risk of a serious rash.",
     clinician: "Sodium channel blocker reducing glutamate release. Slow titration over 6 weeks reduces SJS risk. Valproate roughly doubles levels (halve doses); carbamazepine and the oestrogen pill lower levels. Little anti-manic effect.",
-    standout: ["Prevents depression more than mania", "Very slow dose increase because of rash", "Restart titration if 5 days are missed"],
+    standout: ["Prevents depression more than mania", "Very slow dose increase because of rash", "If about 5 days are missed, it is started again from the beginning"],
     uses: ["Preventing bipolar depression", "Epilepsy"],
     doses: [
       { amount: "25 mg", label: "Weeks 1 to 2", use: "Starting", student: "A tiny first dose for two weeks. Going slowly is the main way to prevent the serious rash.", clinician: "25 mg/day weeks 1 to 2 (12.5 mg or 25 mg alternate days with valproate).", watch: ["Any rash"] },
@@ -127,15 +123,14 @@ export const STABILISERS: Med[] = [
     defaultDose: 2,
     common: ["Headache", "Dizziness", "Nausea", "Mild rash"],
     serious: ["Stevens-Johnson syndrome or toxic epidermal necrolysis", "Aseptic meningitis (rare)"],
-    checks: ["Skin at every visit in the first 8 weeks", "Restart titration after a 5-day gap"],
-    interactions: ["Valproate doubles levels", "Carbamazepine and the oestrogen pill lower levels"],
+    checks: ["Skin at every visit in the first 8 weeks", "Missed for about 5 days: not restarted at the old dose. The doctor starts again from the lowest dose"],
+    interactions: ["Valproate: doubles its level", "Carbamazepine and the contraceptive pill with oestrogen: lower its level"],
     groups: [{ label: "Pregnancy", text: "Relatively safer; levels fall in pregnancy." }],
-    tell: ["Stop and see a doctor the same day for any rash, mouth ulcers or fever", "Don't restart at your old dose after missing several days"],
     related: ["lithium", "quetiapine", "lurasidone"],
   },
 ];
 
-export const SLEEP_ANXIETY: Med[] = [
+export const SLEEP_ANXIETY: MedFacts[] = [
   {
     id: "lorazepam",
     name: "Lorazepam",
@@ -150,15 +145,14 @@ export const SLEEP_ANXIETY: Med[] = [
     doses: [
       { amount: "0.5 to 1 mg", label: "Low dose", use: "Short-term anxiety, older adults", student: "A small dose for a few days of severe anxiety.", clinician: "0.5 to 1 mg up to two or three times daily, short term only.", watch: ["Drowsiness", "Unsteadiness"] },
       { amount: "1 to 2 mg", label: "Agitation dose", use: "Acute agitation (oral or IM)", student: "Used by mouth or injection to calm severe agitation, with checks on breathing afterwards.", clinician: "1 to 2 mg PO or IM; monitor breathing; maximum about 4 mg in 24 hours in most adults.", watch: ["Breathing", "Paradoxical agitation"] },
-      { amount: "2 mg", label: "Catatonia challenge", use: "Catatonia", student: "A test dose that often unfreezes catatonia within an hour.", clinician: "Lorazepam 1 to 2 mg IV/IM; repeat after 3 hours if partial; then 6 to 16 mg/day in divided doses if responding. ECT if no response.", watch: ["Sedation", "Breathing"] },
+      { amount: "1 to 2 mg injection", label: "Catatonia test dose", use: "Catatonia", student: "A test dose that often unfreezes catatonia within an hour.", clinician: "Lorazepam 1 to 2 mg IV/IM; repeat after 3 hours if partial; then 6 to 16 mg/day in divided doses if responding. ECT if no response.", watch: ["Sedation", "Breathing"] },
     ],
     defaultDose: 1,
     common: ["Drowsiness", "Poor coordination", "Memory problems"],
     serious: ["Breathing depression with alcohol or opioids", "Dependence and withdrawal seizures", "Falls"],
     checks: ["Plan a short course", "Breathing after injections"],
-    interactions: ["Alcohol, opioids, other sedatives"],
+    interactions: ["Alcohol, opioids, other sedatives", "Olanzapine injection: the two injections are not given together (breathing and blood pressure)"],
     groups: [{ label: "Liver disease", text: "Preferred benzodiazepine." }],
-    tell: ["Not for long-term use", "Don't drive or drink"],
     related: ["clonazepam", "diazepam"],
   },
   {
@@ -183,7 +177,6 @@ export const SLEEP_ANXIETY: Med[] = [
     checks: ["Review need every visit", "Plan a taper"],
     interactions: ["Alcohol, opioids, pregabalin"],
     groups: [{ label: "Older adults", text: "Avoid long-term use." }],
-    tell: ["Use for a short time only", "Never stop suddenly after long use"],
     related: ["lorazepam", "alprazolam", "propranolol"],
   },
   {
@@ -194,7 +187,7 @@ export const SLEEP_ANXIETY: Med[] = [
     cls: "Benzodiazepine (short acting)",
     forms: "Tablets 0.25, 0.5, 1 mg; slow-release",
     student: "A fast, short-acting calming medicine that is very easy to become dependent on. Anxiety rebounds between doses. It is one of the most misused prescription medicines in India.",
-    clinician: "Short half-life (6 to 12 hours), high potency: interdose rebound and severe withdrawal including seizures. CYP3A4 substrate. Prefer switching to an equivalent long-acting benzodiazepine before tapering (0.5 mg is about 10 mg diazepam).",
+    clinician: "Short half-life (about 11 hours), high potency: interdose rebound and severe withdrawal including seizures. CYP3A4 substrate. Prefer switching to an equivalent long-acting benzodiazepine before tapering (0.5 mg is about 10 mg diazepam).",
     standout: ["Highest dependence and misuse", "Rebound anxiety between doses", "Switch to diazepam or clonazepam to stop"],
     uses: ["Short-term severe anxiety (better avoided)", "Panic disorder (older practice)"],
     doses: [
@@ -207,7 +200,6 @@ export const SLEEP_ANXIETY: Med[] = [
     checks: ["Avoid new long-term prescriptions", "Plan a switch and taper for long-term users"],
     interactions: ["Ketoconazole and clarithromycin raise levels", "Alcohol, opioids"],
     groups: [{ label: "Anyone with substance use", text: "Avoid." }],
-    tell: ["Ask us for a plan to stop safely"],
     related: ["clonazepam", "diazepam", "sertraline"],
   },
   {
@@ -231,7 +223,6 @@ export const SLEEP_ANXIETY: Med[] = [
     checks: ["Liver disease (use lorazepam instead)"],
     interactions: ["Alcohol, opioids"],
     groups: [{ label: "Liver disease, older adults", text: "Avoid or reduce: it builds up." }],
-    tell: ["Don't drive or drink"],
     related: ["chlordiazepoxide", "lorazepam"],
   },
   {
@@ -252,10 +243,9 @@ export const SLEEP_ANXIETY: Med[] = [
     defaultDose: 1,
     common: ["Drowsiness", "Unsteadiness"],
     serious: ["Over-sedation with liver disease", "Breathing depression with alcohol"],
-    checks: ["Liver function", "Withdrawal score (CIWA-Ar)"],
+    checks: ["Liver function", "A withdrawal score (CIWA-Ar) several times a day"],
     interactions: ["Alcohol (never drink during detox)"],
     groups: [{ label: "Liver disease", text: "Use lorazepam instead." }],
-    tell: ["Don't drink during the course", "Take vitamins (thiamine) as prescribed"],
     related: ["diazepam", "lorazepam", "naltrexone"],
   },
   {
@@ -276,10 +266,9 @@ export const SLEEP_ANXIETY: Med[] = [
     defaultDose: 0,
     common: ["Drowsiness next day", "Headache", "Dizziness"],
     serious: ["Sleepwalking, sleep-driving", "Dependence", "Falls"],
-    checks: ["Treat the cause of insomnia; CBT-I first"],
+    checks: ["Treat the cause of poor sleep; sleep therapy (CBT for insomnia) first"],
     interactions: ["Alcohol and other sedatives"],
     groups: [{ label: "Older adults", text: "Falls; avoid if possible." }],
-    tell: ["Take it in bed, not before", "Stop it if you do anything you don't remember at night"],
     related: ["melatonin", "trazodone"],
   },
   {
@@ -299,11 +288,10 @@ export const SLEEP_ANXIETY: Med[] = [
     ],
     defaultDose: 1,
     common: ["Headache", "Dizziness (rare)"],
-    serious: ["Few"],
+    serious: ["Taking it hides another sleep problem, such as sleep apnoea"],
     checks: ["Sleep routine first"],
     interactions: ["Fluvoxamine raises levels"],
     groups: [{ label: "Children", text: "Useful in autism and ADHD (specialist)." }],
-    tell: ["Take at the same time each evening", "Keep screens off before bed"],
     related: ["zolpidem", "trazodone"],
   },
   {
@@ -315,7 +303,7 @@ export const SLEEP_ANXIETY: Med[] = [
     forms: "Tablets 10, 20, 40, 80 mg; slow-release 40, 80 mg",
     student: "A heart medicine that blocks the body's adrenaline response: pounding heart and shaking. Used for stage fright, antipsychotic restlessness and lithium tremor. It doesn't treat worry itself.",
     clinician: "Non-selective lipophilic beta blocker. Avoid in asthma, heart block, uncontrolled heart failure; masks hypoglycaemia. Dangerous in overdose.",
-    standout: ["Best medicine for akathisia", "Stops shaking and racing heart, not worry", "Avoid in asthma"],
+    standout: ["Often used for restlessness from antipsychotics (akathisia), after the doctor has looked at the dose", "Stops shaking and racing heart, not worry", "Avoid in asthma"],
     uses: ["Akathisia", "Performance anxiety", "Lithium tremor", "Migraine prevention"],
     doses: [
       { amount: "10 to 20 mg", label: "When needed", use: "Performance anxiety", student: "Taken about an hour before a speech or exam.", clinician: "10 to 40 mg 60 minutes before the event.", watch: ["Dizziness", "Cold hands"] },
@@ -324,10 +312,9 @@ export const SLEEP_ANXIETY: Med[] = [
     defaultDose: 1,
     common: ["Tiredness", "Cold hands", "Vivid dreams"],
     serious: ["Wheeze in asthma", "Slow pulse, heart block", "Dangerous in overdose"],
-    checks: ["Asthma history", "Pulse and BP"],
+    checks: ["Asthma history", "Pulse and blood pressure"],
     interactions: ["Other heart rate-lowering drugs (verapamil)"],
     groups: [{ label: "Asthma", text: "Avoid." }, { label: "Diabetes", text: "Can hide low-sugar warning signs." }],
-    tell: ["Don't stop suddenly after regular use"],
     related: ["clonazepam", "aripiprazole"],
   },
   {
@@ -340,18 +327,17 @@ export const SLEEP_ANXIETY: Med[] = [
     student: "A non-addictive anxiety medicine for generalised anxiety. It works slowly (2 to 4 weeks) and doesn't help panic attacks in the moment.",
     clinician: "5-HT1A partial agonist; no GABA activity, no dependence, no sedation. Also used to augment SSRIs and for SSRI sexual dysfunction.",
     standout: ["No dependence", "Slow onset", "Not for acute panic"],
-    uses: ["Generalised anxiety disorder", "SSRI augmentation"],
+    uses: ["Generalised anxiety", "Added to an SSRI"],
     doses: [
       { amount: "5 mg twice or three times daily", label: "Start", use: "GAD", student: "Small doses two or three times a day. It does not work the same day; anxiety eases over weeks.", clinician: "Start 15 mg/day in divided doses.", watch: ["Dizziness", "Nausea"] },
       { amount: "30 to 60 mg", label: "Usual range", use: "GAD", student: "The working range, reached over a few weeks.", clinician: "Usual 30 mg/day; maximum 60 mg.", watch: ["Headache"] },
     ],
     defaultDose: 1,
     common: ["Dizziness", "Nausea", "Headache"],
-    serious: ["Few"],
-    checks: ["None specific"],
-    interactions: ["MAOIs", "Grapefruit and ketoconazole raise levels"],
+    serious: ["Serotonin syndrome with other serotonin medicines (rare)"],
+    checks: ["No blood tests needed; ask about dizziness and mood"],
+    interactions: ["MAOI antidepressants", "Grapefruit and ketoconazole raise levels"],
     groups: [{ label: "People at risk of dependence", text: "A good alternative to benzodiazepines." }],
-    tell: ["Takes 2 to 4 weeks to help"],
     related: ["sertraline", "pregabalin"],
   },
   {
@@ -364,7 +350,7 @@ export const SLEEP_ANXIETY: Med[] = [
     student: "Used for nerve pain and for generalised anxiety. It works fairly quickly, but can be misused, causes dizziness and weight gain, and is dangerous with opioids.",
     clinician: "Alpha-2-delta calcium channel ligand. Renally excreted. Misuse and dependence potential (controlled in many countries); respiratory depression with opioids.",
     standout: ["Nerve pain and anxiety", "Misuse potential", "Lower dose in kidney disease"],
-    uses: ["Neuropathic pain", "Generalised anxiety disorder", "Fibromyalgia"],
+    uses: ["Neuropathic pain", "Generalised anxiety", "Fibromyalgia"],
     doses: [
       { amount: "75 mg twice daily", label: "Start", use: "GAD, pain", student: "The usual first dose, twice a day. Dizziness and sleepiness are common in the first week.", clinician: "Start 150 mg/day in two doses; reduce in renal impairment by creatinine clearance.", watch: ["Dizziness", "Drowsiness"] },
       { amount: "300 to 600 mg", label: "Usual range", use: "GAD, pain", student: "Raised over weeks if needed. Weight gain, ankle swelling and misuse become concerns at higher doses.", clinician: "GAD 150 to 600 mg/day; adjust to creatinine clearance.", watch: ["Weight gain", "Swelling of ankles", "Misuse"] },
@@ -375,12 +361,11 @@ export const SLEEP_ANXIETY: Med[] = [
     checks: ["Kidney function", "Substance use history"],
     interactions: ["Opioids, alcohol, benzodiazepines"],
     groups: [{ label: "History of substance misuse", text: "Avoid." }],
-    tell: ["Don't stop suddenly"],
     related: ["duloxetine", "buspirone"],
   },
 ];
 
-export const OTHERS: Med[] = [
+export const OTHERS: MedFacts[] = [
   {
     id: "methylphenidate",
     name: "Methylphenidate",
@@ -399,11 +384,10 @@ export const OTHERS: Med[] = [
     ],
     defaultDose: 1,
     common: ["Reduced appetite", "Trouble sleeping", "Stomach ache, headache", "Irritability as it wears off"],
-    serious: ["Slowed growth", "Raised pulse and BP", "Psychosis (rare)", "Misuse"],
-    checks: ["Height, weight, pulse, BP every visit", "Cardiac history"],
-    interactions: ["MAOIs", "Other stimulants"],
+    serious: ["Slowed growth", "Raised pulse and blood pressure", "Psychosis (rare)", "Misuse"],
+    checks: ["Height, weight, pulse and blood pressure at every visit", "Cardiac history"],
+    interactions: ["MAOI antidepressants", "Other stimulants"],
     groups: [{ label: "Tics", text: "May worsen; atomoxetine is an alternative." }],
-    tell: ["Give it after breakfast", "Keep it locked away"],
     related: ["atomoxetine", "bupropion"],
   },
   {
@@ -424,10 +408,9 @@ export const OTHERS: Med[] = [
     defaultDose: 1,
     common: ["Nausea", "Reduced appetite", "Tiredness", "Stomach ache"],
     serious: ["Suicidal thoughts (young people)", "Liver injury (rare)"],
-    checks: ["Pulse, BP, growth", "Mood"],
+    checks: ["Pulse, blood pressure, growth", "Mood"],
     interactions: ["Fluoxetine and paroxetine raise levels"],
     groups: [{ label: "Tic disorders", text: "A good choice." }],
-    tell: ["Give it 6 to 12 weeks"],
     related: ["methylphenidate"],
   },
   {
@@ -447,11 +430,10 @@ export const OTHERS: Med[] = [
     ],
     defaultDose: 1,
     common: ["Nausea", "Diarrhoea", "Muscle cramps", "Insomnia, vivid dreams"],
-    serious: ["Slow pulse, fainting", "Stomach ulcers (with NSAIDs)"],
-    checks: ["Pulse before starting; ECG if slow pulse or heart disease"],
-    interactions: ["Beta blockers (slow pulse)", "Anticholinergics cancel its effect"],
+    serious: ["Slow pulse, fainting", "Stomach ulcers (with ibuprofen and similar)"],
+    checks: ["Pulse before starting; heart tracing (ECG) if slow pulse or heart disease"],
+    interactions: ["Beta blockers (slow pulse)", "Trihexyphenidyl and similar: cancel its effect"],
     groups: [{ label: "Heart conduction problems", text: "Use with care." }],
-    tell: ["Report fainting or dizziness"],
     related: ["memantine"],
   },
   {
@@ -475,7 +457,6 @@ export const OTHERS: Med[] = [
     checks: ["Kidney function"],
     interactions: ["Amantadine and ketamine (similar action)"],
     groups: [{ label: "Kidney disease", text: "Reduce the dose." }],
-    tell: ["Benefits are modest; review after a few months"],
     related: ["donepezil"],
   },
   {
@@ -486,7 +467,7 @@ export const OTHERS: Med[] = [
     cls: "Opioid antagonist",
     forms: "Tablets 50 mg",
     student: "Reduces the pleasure and craving from alcohol, helping people drink less or stay sober. It must not be given to anyone still using opioids, or it causes sudden withdrawal.",
-    clinician: "Mu-opioid antagonist. Alcohol use disorder: reduces heavy drinking days. Opioid relapse prevention only after full detoxification (7 to 10 days opioid-free). Hepatotoxicity at high doses; check LFTs.",
+    clinician: "Mu-opioid antagonist. Alcohol use disorder: reduces heavy drinking days. Opioid relapse prevention only after full detoxification: 7 to 10 days with no short-acting opioid; after buprenorphine or methadone, withdrawal can be set off for up to 2 weeks. Hepatotoxicity at high doses; check LFTs.",
     standout: ["Cuts craving and heavy drinking", "Never in current opioid users", "Blocks opioid painkillers too"],
     uses: ["Alcohol use disorder", "Opioid relapse prevention (after detox)"],
     doses: [
@@ -496,10 +477,9 @@ export const OTHERS: Med[] = [
     defaultDose: 1,
     common: ["Nausea", "Headache", "Tiredness"],
     serious: ["Sudden opioid withdrawal if opioids are present", "Overdose risk if opioids are used to override the block", "Liver injury (high doses)"],
-    checks: ["Opioid-free (urine test)", "Liver tests"],
-    interactions: ["Opioid painkillers won't work"],
+    checks: ["Opioid-free before the first tablet (urine test): 7 to 10 days with no short-acting opioid, and up to 2 weeks after buprenorphine or methadone", "Liver tests"],
+    interactions: ["Buprenorphine, methadone or any other opioid: sudden, severe withdrawal", "Opioid painkillers: they will not work"],
     groups: [{ label: "Severe liver disease", text: "Avoid." }],
-    tell: ["Carry a card saying you take naltrexone", "Opioid painkillers won't work while you're on it"],
     related: ["acamprosate", "disulfiram", "buprenorphine"],
   },
   {
@@ -520,9 +500,8 @@ export const OTHERS: Med[] = [
     common: ["Diarrhoea", "Nausea", "Itching"],
     serious: ["Depression or suicidal thoughts (rare)"],
     checks: ["Kidney function"],
-    interactions: ["Few"],
+    interactions: ["Few problems with other medicines", "Alcohol: the aim is none at all"],
     groups: [{ label: "Kidney disease", text: "Avoid if severe." }],
-    tell: ["Keep taking it even if you slip once; tell us"],
     related: ["naltrexone", "disulfiram"],
   },
   {
@@ -545,7 +524,6 @@ export const OTHERS: Med[] = [
     checks: ["Consent and understanding", "Heart disease", "Liver tests"],
     interactions: ["Alcohol in any form", "Metronidazole", "Warfarin and phenytoin levels rise"],
     groups: [{ label: "Heart disease, psychosis, pregnancy", text: "Avoid." }],
-    tell: ["Avoid alcohol in mouthwash, syrups and sauces", "A reaction can happen up to 2 weeks after the last tablet"],
     related: ["naltrexone", "acamprosate"],
   },
   {
@@ -568,9 +546,8 @@ export const OTHERS: Med[] = [
     common: ["Constipation", "Headache", "Sweating", "Sleepiness"],
     serious: ["Breathing depression with benzodiazepines or alcohol", "Precipitated withdrawal if started early", "Liver enzyme rises"],
     checks: ["Withdrawal score before the first dose", "Other sedatives", "Liver tests"],
-    interactions: ["Benzodiazepines, alcohol, pregabalin", "Naltrexone (blocks it)"],
+    interactions: ["Benzodiazepines, alcohol, pregabalin", "Naltrexone: do not combine. It can bring on sudden, severe withdrawal"],
     groups: [{ label: "Pregnancy", text: "Continue; safer than withdrawal." }],
-    tell: ["Let the tablet dissolve under the tongue; don't swallow or chew", "Never combine with sleeping pills or alcohol"],
     related: ["naltrexone"],
   },
   {
@@ -582,8 +559,8 @@ export const OTHERS: Med[] = [
     forms: "Tablets 2 mg",
     student: "Treats stiffness and shaking caused by antipsychotics. Very commonly prescribed in India, often for years when it may no longer be needed. It can cause memory problems and is sometimes misused for a 'high'.",
     clinician: "Central muscarinic antagonist. Treats parkinsonism and dystonia; ineffective for akathisia, may worsen tardive dyskinesia. Avoid routine prophylaxis; review need and taper.",
-    standout: ["For antipsychotic stiffness and tremor", "Doesn't help restlessness (akathisia)", "Often continued longer than needed"],
-    uses: ["Antipsychotic-induced parkinsonism", "Acute dystonia prevention in high-risk patients (short term)"],
+    standout: ["For antipsychotic stiffness and tremor", "Does not help restlessness (akathisia)", "Often continued longer than needed"],
+    uses: ["Stiffness and shaking caused by antipsychotics", "Preventing muscle spasm in people at high risk (short term)"],
     doses: [
       { amount: "2 mg", label: "Usual start", use: "Parkinsonism", student: "One tablet once or twice a day for stiffness and tremor. It is worth checking every few months whether it's still needed.", clinician: "1 to 2 mg once or twice daily; reassess after 3 months and taper if EPS have settled.", watch: ["Dry mouth", "Blurred vision"] },
       { amount: "4 to 6 mg", label: "Higher dose", use: "Persistent parkinsonism", student: "Higher doses add more side effects; better to adjust the antipsychotic.", clinician: "Up to 6 mg/day (rarely more); consider reducing or switching the antipsychotic instead.", watch: ["Confusion", "Constipation", "Urinary retention", "Misuse"] },
@@ -592,9 +569,8 @@ export const OTHERS: Med[] = [
     common: ["Dry mouth", "Constipation", "Blurred vision", "Memory problems"],
     serious: ["Confusion and delirium (older adults)", "Urinary retention", "Worsening tardive dyskinesia", "Misuse"],
     checks: ["Review whether it's still needed every few months"],
-    interactions: ["Other anticholinergics (tricyclics, chlorpromazine, antihistamines)", "Cancels cholinesterase inhibitors"],
+    interactions: ["Tricyclics, chlorpromazine, allergy tablets: more dry mouth, constipation and confusion", "Donepezil, rivastigmine: each cancels the other"],
     groups: [{ label: "Older adults", text: "Avoid if possible." }],
-    tell: ["Don't take extra; ask if you still need it"],
     related: ["propranolol", "haloperidol"],
   },
 ];

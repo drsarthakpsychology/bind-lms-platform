@@ -453,7 +453,7 @@ eGFR and urea and electrolytes, thyroid function, calcium, weight, ECG if cardia
 - More often in older people, kidney problems, interacting drugs.
 
 ### Teach sick-day rules
-Drink in heat, stop lithium and get a level if vomiting, diarrhoea or fever lasts more than a day, avoid NSAIDs, tell every doctor.
+Drink in heat; with vomiting, loose motions or fever contact the doctor the same day and ask before the next dose; avoid NSAIDs; tell every doctor.
 :::
 
 :::qa Sheela, on lithium for years, has diarrhoea in May heat, took diclofenac and is now shaky, vomiting and unsteady. Manage the case. [beginner]

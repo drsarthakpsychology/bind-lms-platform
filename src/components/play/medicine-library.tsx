@@ -7,17 +7,19 @@ import { Search, X } from "lucide-react";
 import { searchMeds, type MedIndexRow } from "@/lib/meds/search";
 import type { MedGroup } from "@/lib/meds/types";
 import { GROUP_COLOR } from "@/lib/meds/colors";
+import { classHref } from "@/lib/meds/class-href";
 import { MemeArt } from "@/components/reactions/graphics";
 import { cn } from "@/lib/utils";
 
 /**
  * The medicine library (new design). Search first; the groups are one row of
- * chips that scrolls sideways; then every medicine as a list: a table (name,
- * class, usual dose) on wide screens, compact rows on phones. The whole list
+ * chips that scrolls sideways; then the family pages, then every medicine as a
+ * list: a table (name, what it is for, class) on wide screens, compact rows on
+ * phones. Doses are not shown here: they are on the medicine's page. The whole list
  * is in the page, so it filters on every key press. Enter opens the top hit.
  * Every medicine is listed; nothing is cut or folded away.
  */
-export function MedicineLibrary({ rows, groups, doses }: { rows: MedIndexRow[]; groups: MedGroup[]; /** The usual dose of each medicine, by id. */ doses: Record<string, string> }) {
+export function MedicineLibrary({ rows, groups, families }: { rows: MedIndexRow[]; groups: MedGroup[]; /** The family pages (src/lib/meds/classes.ts). */ families: { id: string; name: string; line: string; group: MedGroup }[] }) {
   const router = useRouter();
   const [q, setQ] = React.useState("");
   const [group, setGroup] = React.useState<MedGroup | "All">("All");
@@ -32,7 +34,10 @@ export function MedicineLibrary({ rows, groups, doses }: { rows: MedIndexRow[]; 
     return group === "All" ? r : r.filter((x) => x.group === group);
   }, [rows, q, group]);
 
-  const cols = "md:grid md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)_minmax(0,0.6fr)] md:gap-x-6";
+  // The family pages stay out of the way of a search.
+  const shown = q.trim() ? [] : families.filter((f) => group === "All" || f.group === group || (group === "Side-effect medicines" && f.id === "adhd-dementia-addiction"));
+
+  const cols = "md:grid md:grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_minmax(0,1fr)] md:gap-x-6";
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -85,6 +90,22 @@ export function MedicineLibrary({ rows, groups, doses }: { rows: MedIndexRow[]; 
         ))}
       </div>
 
+      {shown.length ? (
+        <section aria-labelledby="families-h" className="flex min-w-0 flex-col gap-3">
+          <h2 id="families-h" className="type-h3">Families side by side</h2>
+          <ul className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
+            {shown.map((f) => (
+              <li key={f.id} className="min-w-0">
+                <Link href={classHref(f.id)} style={{ "--spine": GROUP_COLOR[f.group] } as React.CSSProperties} className="ds-spine flex h-full min-w-0 flex-col gap-1 rounded-[var(--ds-radius)] border-[1.5px] border-[var(--ds-card-line)] bg-card py-4 pr-4 pl-6 outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring">
+                  <span className="type-body font-bold [overflow-wrap:anywhere]">{f.name}</span>
+                  <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{f.line}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <p className="type-small text-muted-foreground type-num" aria-live="polite">
         {found.length} {found.length === 1 ? "medicine" : "medicines"}
         {q ? ` for "${q}"` : ""}
@@ -95,8 +116,8 @@ export function MedicineLibrary({ rows, groups, doses }: { rows: MedIndexRow[]; 
           {/* Column names: wide screens only (on phones each row carries its own words). */}
           <div aria-hidden className={cn("hidden border-b border-[var(--ds-hairline)] pb-2 pl-3 type-pix text-muted-foreground", cols)}>
             <span>Medicine</span>
+            <span>What it is for</span>
             <span>Class</span>
-            <span className="text-right">Usual dose or level</span>
           </div>
           <ul aria-label="Medicines" className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-b border-[var(--ds-hairline)] max-md:border-t">
             {found.map((m) => (
@@ -110,17 +131,11 @@ export function MedicineLibrary({ rows, groups, doses }: { rows: MedIndexRow[]; 
                   )}
                 >
                   <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="flex min-w-0 items-baseline justify-between gap-3">
-                      <span className="min-w-0 type-body font-bold [overflow-wrap:anywhere]">{m.name}</span>
-                      {/* Phones: the dose sits beside the name. */}
-                      {doses[m.id] ? <span className="shrink-0 type-small font-semibold type-num md:hidden">{doses[m.id]}</span> : null}
-                    </span>
-                    <span className="type-small font-semibold ds-accent [overflow-wrap:anywhere] md:hidden">{m.cls}</span>
-                    {m.line ? <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{m.line}</span> : null}
-                    {m.brands.length ? <span className="type-caption text-muted-foreground [overflow-wrap:anywhere]">{m.brands.join(" · ")}</span> : null}
+                    <span className="type-body font-bold [overflow-wrap:anywhere]">{m.name}</span>
+                    <span className="type-caption text-muted-foreground [overflow-wrap:anywhere]">{m.brands.join(" · ")}</span>
                   </span>
-                  <span className="hidden min-w-0 type-small font-semibold ds-accent [overflow-wrap:anywhere] md:block">{m.cls}</span>
-                  <span className="hidden min-w-0 text-right type-small font-semibold type-num [overflow-wrap:anywhere] md:block">{doses[m.id] ?? ""}</span>
+                  <span className="min-w-0 type-small [overflow-wrap:anywhere]">{m.line}</span>
+                  <span className="min-w-0 type-small font-semibold ds-accent [overflow-wrap:anywhere]">{m.cls}</span>
                 </Link>
               </li>
             ))}
@@ -130,11 +145,7 @@ export function MedicineLibrary({ rows, groups, doses }: { rows: MedIndexRow[]; 
         <div className="flex min-w-0 items-start gap-4">
           <MemeArt sticker="screaming-point-cat" size={64} />
         <p className="max-w-[60ch] type-body text-muted-foreground">
-          Nothing found. Try the generic name, a brand, or a condition like &quot;OCD&quot;. Rarer medicines are in the{" "}
-          <Link href="/tools/psychopharm/learn" className="font-semibold text-link underline underline-offset-4">
-            full reference
-          </Link>
-          .
+          Nothing found. Try the generic name, a brand, or a condition like &quot;OCD&quot;.
         </p>
         </div>
       )}

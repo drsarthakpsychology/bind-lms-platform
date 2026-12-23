@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isSuperAdmin, requireSession } from "@/lib/auth/guards";
+import { isAdminLike, isSuperAdmin, requireSession } from "@/lib/auth/guards";
 import { requireStudentApi } from "@/lib/auth/api-guard";
 import { createClient } from "@/lib/supabase/server";
 import type { MedicationDocument } from "@/lib/psychopharm/document";
@@ -8,7 +8,7 @@ import type { MedicationDocument } from "@/lib/psychopharm/document";
  * Medication document API (KMS).
  *
  *   GET  /api/psychopharm/document?drug=<generic>   → the medication document
- *        (editors/reviewers/admins get their draft; students get published only)
+ *        (admins only: students read /practice/medicines)
  *   PUT  /api/psychopharm/document                  → save a draft (editor/reviewer/admin)
  *        { drug, document, reason, changedFields }
  *
@@ -18,6 +18,7 @@ import type { MedicationDocument } from "@/lib/psychopharm/document";
 export async function GET(req: Request) {
   const access = await requireStudentApi({ path: "/practice/medicines" });
   if (!access.ok) return access.response;
+  if (!isAdminLike(access.profile)) return NextResponse.json({ error: "unknown drug" }, { status: 404 }); // the older library is for admins only
   const supabase = await createClient();
 
   const { searchParams } = new URL(req.url);

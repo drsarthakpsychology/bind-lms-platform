@@ -24,9 +24,9 @@ export type MedicineRow = {
   group: string;
   brands: string[];
   uses: string[];
-  /** The one line under the name in the list. */
+  /** What it is for, in one line: shown under the name in the list. */
   line: string;
-  /** The usual dose (the chip the medicine page opens on). */
+  /** The usual dose. Older app builds show it in the list. */
   dose: string;
   /** The same as `dose` (the app's mock name). */
   keyDose: string;
@@ -39,10 +39,12 @@ export type MedicineList = {
   classes: string[];
   /** Every medicine, or the matches when `q` or `group` is set (the website's searchMeds rule). */
   rows: MedicineRow[];
+  /** The family pages. */
+  families?: { id: string; name: string; line: string; group: string }[];
 };
 
 /** A medicine page section id, in page order. */
-export type MedSectionId = "uses" | "doses" | "side-effects" | "monitoring" | "interactions" | "warnings" | "groups" | "stopping" | "psychologist" | "how-it-works";
+export type MedSectionId = "uses" | "warnings" | "notice" | "timeline" | "tell" | "different" | "monitoring" | "interactions" | "groups" | "stopping" | "how-it-works" | "doses";
 
 export type MedDose = {
   amount: string;
@@ -71,28 +73,32 @@ export type MedDiagram =
   | { kind: "hypnogram"; title: string; caption: string | null }
   | { kind: "figure"; id: string; title: string | null };
 
-/**
- * One section of a medicine page. Every section has `points` (its lines as
- * plain text, enough to draw a simple list); the typed parts carry the rest.
- */
+/** Every section: its lines as plain text (`points`, enough for an older app build), and whether it is always open or folded with one line (`brief`) showing. */
+type MedSectionBase = { title: string; points: string[]; open: boolean; brief: string };
+/** Danger signs sorted by how fast to act. */
+export type MedDangerPart = { key: "now" | "sameDay" | "slow"; title: string; points: string[] };
+export type MedTimeStep = { when: string; what: string };
 export type MedSection =
-  | { id: "uses"; title: string; points: string[]; uses: string[]; standout: string[] }
-  | { id: "doses"; title: string; points: string[]; doses: MedDose[]; defaultDose: number; take: string[]; forms: string; brands: string[]; note: string }
-  | { id: "side-effects" | "monitoring" | "interactions" | "stopping"; title: string; points: string[] }
-  /** The one coloured band on the page: serious effects and "stop if" signs. */
-  | { id: "warnings"; title: string; points: string[]; tone: "alert" }
-  | { id: "groups"; title: string; points: string[]; facts: { label: string; text: string }[] }
-  /** What a psychologist should notice, raise the same day, and tell the family. `points` is all three, labelled, for older app builds. */
-  | { id: "psychologist"; title: string; points: string[]; parts: { title: string; points: string[] }[] }
-  /** Always last. `targets[].action` is shown in the clinician view only. */
-  | { id: "how-it-works"; title: string; points: string[]; plain: string | null; targets: { target: string; action: string; effect: string }[]; diagrams: MedDiagram[] };
+  | (MedSectionBase & { id: "uses"; uses: string[]; standout: string[] })
+  /** The one coloured band on the page. */
+  | (MedSectionBase & { id: "warnings"; tone: "alert"; parts: MedDangerPart[] })
+  | (MedSectionBase & { id: "notice" | "tell" | "different" | "interactions" | "stopping" })
+  | (MedSectionBase & { id: "timeline"; steps: MedTimeStep[] })
+  | (MedSectionBase & { id: "monitoring"; diagrams: MedDiagram[] })
+  | (MedSectionBase & { id: "groups"; facts: { label: string; text: string }[] })
+  /** One sentence and one picture. `targets` is empty (kept for older builds). */
+  | (MedSectionBase & { id: "how-it-works"; plain: string | null; clinician: string; targets: { target: string; action: string; effect: string }[]; diagrams: MedDiagram[] })
+  /** Always last: for reading a prescription. `take` is empty (kept for older builds). */
+  | (MedSectionBase & { id: "doses"; doses: MedDose[]; defaultDose: number; take: string[]; forms: string; brands: string[]; note: string });
 
-/** GET /library/medicines/:medId : everything the website's medicine page shows, in the same order (facts first, How it works last). */
+/** GET /library/medicines/:medId : everything the website's medicine page shows, in the same order (src/lib/meds/page.ts). */
 export type MedicinePage = MedicineRow & {
   v: 1;
-  /** The two reading views (the page's Student and Clinician switch). */
+  /** Two short summaries, for older app builds. */
   summary: { student: string; clinician: string };
   sections: MedSection[];
+  /** The family page it belongs to. */
+  family?: { id: string; name: string } | null;
   /** "Compare with" (other medicine pages). */
   related: { id: string; name: string; cls: string }[];
   /** "Learn it in Study". */
@@ -102,6 +108,24 @@ export type MedicinePage = MedicineRow & {
   mechanism: Record<string, unknown> | null;
   visuals: Record<string, unknown>[] | null;
   halfLife: { hl: string; meaning: string } | null;
+};
+
+/** GET /library/medicines/classes/:classId : one family of medicines (src/lib/meds/classes.ts). */
+export type MedicineClassPage = {
+  v: 1;
+  id: string;
+  name: string;
+  line: string;
+  group: string;
+  danger: MedDangerPart[];
+  notice: string[];
+  /** The comparison table; each row opens that medicine. */
+  rows: { id: string; name: string; best: string; problem: string; check: string }[];
+  how: string;
+  diagrams: MedDiagram[];
+  time: MedTimeStep[];
+  stopping: string[];
+  folds: { id: "pregnancy" | "tests" | "myths"; title: string; brief: string; points: string[]; facts: { label: string; text: string }[] }[];
 };
 
 /** GET /library/reference : the full psychopharmacology reference (every medicine in the knowledge base), grouped by receptor too. */

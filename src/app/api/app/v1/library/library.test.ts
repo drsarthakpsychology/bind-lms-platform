@@ -17,10 +17,10 @@ vi.mock("@/lib/psychopharm/published-doc", () => ({ getPublishedMedicationDocume
 import { clearDeviceCache } from "@/lib/app-api/devices";
 import { MEDS, medById } from "@/lib/meds";
 import { SECTION_ORDER } from "@/lib/meds/sections";
-import { mechanismOf } from "@/lib/meds/mechanisms";
 import { drugList } from "@/lib/psychopharm/store";
 import { slugOf } from "@/lib/app-api/library";
 import { GET as meds } from "./medicines/route";
+import { GET as cls } from "./medicines/classes/[classId]/route";
 import { GET as med } from "./medicines/[medId]/route";
 import { GET as refHome } from "./reference/route";
 import { GET as refSearch } from "./reference/search/route";
@@ -56,24 +56,30 @@ describe("medicines", () => {
     expect(g.data.rows.every((x: { group: string }) => x.group === m.group)).toBe(true);
   });
 
-  it("a medicine page keeps the website's order: facts first, How it works last, with the pictures", async () => {
-    const withMech = MEDS.find((m) => mechanismOf(m.id))!;
-    const p = await read(await med(appReq(`/library/medicines/${withMech.id}`), params({ medId: withMech.id })));
-    const ids: string[] = p.data.sections.map((s: { id: string }) => s.id);
-    expect(ids[0]).toBe("uses");
-    expect(ids.at(-1)).toBe("how-it-works");
-    // Never out of the website's order.
-    expect([...ids].sort((a, b) => SECTION_ORDER.indexOf(a as never) - SECTION_ORDER.indexOf(b as never))).toEqual(ids);
-    const how = p.data.sections.at(-1);
-    expect(how.diagrams.length).toBeGreaterThan(0);
-    expect(how.diagrams.map((d: { kind: string }) => d.kind)).toContain("journey");
-    const doses = p.data.sections.find((s: { id: string }) => s.id === "doses");
-    expect(doses.doses).toHaveLength(medById(withMech.id)!.doses.length);
-    expect(p.data.summary.student).toBe(withMech.student);
-    // The first version's fields are still there.
-    expect(p.data).toMatchObject({ v: 1, med: { id: withMech.id } });
-    expect(p.data.mechanism).not.toBeNull();
-    expect(p.data.study === null || p.data.study.target.screen === "studyModule").toBe(true);
+  it("a medicine page is the website's own section plan, with one picture and its family", async () => {
+    for (const id of ["sertraline", "lithium", "disulfiram"]) {
+      const p = await read(await med(appReq(`/library/medicines/${id}`), params({ medId: id })));
+      const sections: { id: string; points: string[]; open: boolean; diagrams?: unknown[] }[] = p.data.sections;
+      expect(sections.map((s) => s.id)).toEqual([...SECTION_ORDER]);
+      // Older app builds draw a section from its lines alone.
+      expect(sections.every((s) => Array.isArray(s.points))).toBe(true);
+      expect(sections.flatMap((s) => s.diagrams ?? []).length).toBe(id === "disulfiram" ? 0 : 1);
+      const doses = p.data.sections.at(-1);
+      expect(doses.doses).toHaveLength(medById(id)!.doses.length);
+      expect(doses).toMatchObject({ take: [], defaultDose: medById(id)!.defaultDose });
+      expect(p.data).toMatchObject({ v: 1, med: { id }, family: { id: expect.any(String), name: expect.any(String) } });
+      expect(p.data.study === null || p.data.study.target.screen === "studyModule").toBe(true);
+    }
+  });
+
+  it("an old name opens the same medicine; a family page is sent whole", async () => {
+    expect((await read(await med(appReq("/library/medicines/flupenthixol"), params({ medId: "flupenthixol" })))).data.id).toBe("flupentixol");
+    const c = await read(await cls(appReq("/library/medicines/classes/antipsychotics"), params({ classId: "antipsychotics" })));
+    expect(c.data).toMatchObject({ v: 1, id: "antipsychotics", danger: [{ key: "now" }, { key: "sameDay" }, { key: "slow" }] });
+    expect(c.data.rows.length).toBeGreaterThan(5);
+    expect((await read(await cls(appReq("/library/medicines/classes/nope"), params({ classId: "nope" })))).status).toBe(404);
+    const list = await read(await meds(appReq("/library/medicines"), noParams));
+    expect(list.data.families.map((f: { id: string }) => f.id)).toContain("ssri-snri");
   });
 
   it("unknown medicine is not found; Medicines switched off or lectures-only is closed", async () => {
@@ -91,13 +97,21 @@ describe("psychopharmacology reference", () => {
   const first = drugList()[0];
   const second = drugList()[1];
 
-  it("home lists every medicine and the receptor groups", async () => {
+  it("home groups the main library's medicines by what they act on", async () => {
     const r = await read(await refHome(appReq("/library/reference"), noParams));
-    expect(r.data.drugs).toHaveLength(drugList().length);
+    expect(r.data.drugs).toHaveLength(MEDS.length);
+    expect(r.data.byMechanism.find((g: { tag: string }) => g.tag === "Serotonin pump (SERT)").drugs.map((d: { slug: string }) => d.slug)).toContain("sertraline");
     expect(r.data.notice).toMatch(/Educational/);
   });
 
-  it("search, one medicine without sources, and compare", async () => {
+  it("the older library is closed to students", async () => {
+    expect((await read(await refSearch(appReq("/library/reference/search?q=sert"), noParams))).status).toBe(404);
+    expect((await read(await refDrug(appReq(`/library/reference/${slugOf(first)}`), params({ slug: slugOf(first) })))).status).toBe(404);
+    expect((await read(await refCompare(appReq(`/library/reference/compare?drugs=${slugOf(first)},${slugOf(second)}`), noParams))).status).toBe(404);
+  });
+
+  it("search, one medicine without sources, and compare, for an admin", async () => {
+    G.db.tables.profiles[0] = profileRow({ role: "admin" });
     const s = await read(await refSearch(appReq(`/library/reference/search?q=${encodeURIComponent(first.slice(0, 4))}`), noParams));
     expect(Array.isArray(s.data.items)).toBe(true);
     const d = await read(await refDrug(appReq(`/library/reference/${slugOf(first)}`), params({ slug: slugOf(first) })));
@@ -112,6 +126,7 @@ describe("psychopharmacology reference", () => {
   });
 
   it("a published document is sent without hidden blocks or sources", async () => {
+    G.db.tables.profiles[0] = profileRow({ role: "admin" });
     h.doc.mockResolvedValue({ generic_name: first, sections: [{ id: "s", title: "Uses", blocks: [{ id: "b2", type: "note", value: "two", order: 2, sources: [{ title: "Book" }] }, { id: "b1", type: "note", value: "one", order: 1, sources: [] }, { id: "b3", type: "note", value: "x", order: 3, hidden: true, sources: [] }] }] });
     const d = await read(await refDrug(appReq(`/library/reference/${slugOf(first)}`), params({ slug: slugOf(first) })));
     expect(d.data.document.sections[0].blocks).toEqual([

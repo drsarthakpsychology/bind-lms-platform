@@ -286,6 +286,7 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="notes/index" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="reference/index" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="medicine/[id]" options={{ title: "" }} />
+      <Stack.Screen name="medicine/class/[id]" options={{ title: "" }} />
       <Stack.Screen name="kit" options={{ title: "Kit" }} />
       <Stack.Screen name="medicine/compare" options={{ title: "Compare" }} />
       <Stack.Screen name="student/[id]" options={{ title: "" }} />

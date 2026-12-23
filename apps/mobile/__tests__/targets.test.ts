@@ -55,6 +55,7 @@ describe("server targets for Prep, medicines and the clinic open the exact scree
     expect(practice("/tools/psychopharm/lithium")).toBe("/medicine/lithium");
     expect(practice("/tools/psychopharm/learn")).toBe("/medicines");
     expect(practice("/practice/medicines/m1")).toBe("/medicine/m1");
+    expect(practice("/practice/medicines/class/ssri-snri")).toBe("/medicine/class/ssri-snri");
     expect(practice("/practice/library")).toBe("/case/library");
     expect(practice("/practice/terms")).toBe("/case/say-it");
   });
