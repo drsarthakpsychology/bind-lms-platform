@@ -14,7 +14,7 @@ import type { ClinicActionResult } from "./actions";
 import { clinicDb } from "./db";
 import { idOrNull, isUuid } from "./schemas";
 import * as O from "./online-store";
-import { onlineAssignSchema, onlineDecideSchema, onlineRequestSchema, onlineUndoSchema } from "./online-schemas";
+import { onlineAssignSchema, onlineRequestSchema, onlineUndoSchema } from "./online-schemas";
 
 type Role = "self" | "admin" | "super";
 
@@ -25,7 +25,7 @@ async function run<T>(role: Role, fn: (userId: string) => Promise<T>, write = fa
     if (write && !(await rateLimitWrite(`web:${role === "self" ? "clinic" : "clinic-admin"}:${p.id}`, 60))) throw new ApiFail("rate_limited");
     const data = await fn(p.id);
     // Kept pages are out of date after a save (instant Back must not show the old list).
-    if (write) revalidatePath(role === "self" ? "/leave" : "/admin/clinic/online");
+    if (write) revalidatePath(role === "self" ? "/leave" : "/admin/clinic/requests");
     return { ok: true, data };
   } catch (e) {
     if (e instanceof ApiFail) return { ok: false, code: e.code, error: e.message, ...(Array.isArray(e.details?.fields) ? { fields: e.details.fields as string[] } : {}) };
@@ -57,12 +57,6 @@ export async function clinicWithdrawOnline(requestId: string) {
     },
     true,
   );
-}
-export async function clinicOnlineQueue(cohortId?: string | null, status?: string | null) {
-  return run("admin", () => O.onlineQueue(clinicDb(), cohort(cohortId), status ?? null, Date.now()));
-}
-export async function clinicDecideOnline(input: unknown) {
-  return run("super", (u) => O.decideOnline(clinicDb(), parse(onlineDecideSchema, input), u, Date.now()), true);
 }
 export async function clinicOnlineAssignOptions(cohortId?: string | null, from?: string | null, to?: string | null) {
   return run("admin", () => O.assignOptions(clinicDb(), cohort(cohortId), from ?? null, to ?? null, Date.now()));

@@ -9,6 +9,7 @@ const markSchema = z.object({
   userIds: z.array(uuid).min(1).max(2000),
   action: z.enum(["in", "out", "clear", "clear_out", "on_time", "late_rule", "present", "absent"]),
   at: z.string().datetime({ offset: true }).optional(),
+  outAt: z.string().datetime({ offset: true }).optional(),
   note: note.optional(),
   onTime: z.boolean().optional(),
   overrideLeave: z.boolean().optional(),

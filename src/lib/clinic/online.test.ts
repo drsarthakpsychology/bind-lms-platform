@@ -12,12 +12,12 @@ const at = (iso: string) => Date.parse(iso);
 const none = new Set<string>();
 
 describe("online attendance rules", () => {
-  it("a student may ask until exactly 2 days after the class ends", () => {
+  it("a student may ask until the class starts, not after", () => {
     const s = row("a", "2026-11-14");
-    expect(new Date(askUntil(s)).toISOString()).toBe("2026-11-16T06:30:00.000Z");
+    expect(new Date(askUntil(s)).toISOString()).toBe("2026-11-14T04:30:00.000Z");
     const ask = (now: number) => checkAsk({ ids: ["a"], sessions: new Map([["a", s]]), cohortId: C, now, asked: none, declined: none, marked: none, attended: none, onLeave: none });
-    expect(ask(at("2026-11-16T06:30:00.000Z")).ok).toBe(true);
-    expect(ask(at("2026-11-16T06:30:01.000Z"))).toMatchObject({ ok: false, message: expect.stringMatching(/more than 2 days/) });
+    expect(ask(at("2026-11-14T04:30:00.000Z")).ok).toBe(true);
+    expect(ask(at("2026-11-14T04:30:01.000Z"))).toMatchObject({ ok: false, message: expect.stringMatching(/before the class starts/) });
   });
 
   it("refuses OPD, optional, cancelled, attended, on leave, asked or declined classes, each in words", () => {

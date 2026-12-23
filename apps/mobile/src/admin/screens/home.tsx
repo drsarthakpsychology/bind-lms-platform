@@ -66,7 +66,7 @@ export function AdminHomeView({ data }: { data: AdminHome }) {
     ...(data.counts.openComplaints ? [{ key: "concerns", count: data.counts.openComplaints, label: "Private concerns", detail: "Students raised a concern. Answer them first.", urgent: true, go: () => pushOnce("/admin/doubts?view=complaint") }] : []),
     ...(toGrade ? [{ key: "grade", count: toGrade, label: "Waiting for a grade", detail: "Hand-ins students sent in.", urgent: false, go: () => pushOnce("/admin/review") }] : []),
   ];
-  if (clinic?.pendingLeaves) todo.push({ key: "leave", count: clinic.pendingLeaves, label: "Leave requests", detail: "Students asked for leave. Approve or turn down.", urgent: false, go: () => pushOnce("/admin/clinic/leaves") });
+  if (clinic?.pendingLeaves) todo.push({ key: "leave", count: clinic.pendingLeaves, label: "Requests", detail: "Leave, OPD leave and online attendance students asked for.", urgent: false, go: () => pushOnce("/admin/clinic/requests") });
   if (clinic?.logsDue) todo.push({ key: "logs", count: clinic.logsDue, label: "Case logs due", detail: "OPD days with no cases logged yet.", urgent: false, go: () => pushOnce("/admin/clinic/trackers?show=logs") });
   if (reports && !todo.some((t) => t.key.includes("wall"))) todo.push({ key: "wall", count: reports, label: "Wall reports", detail: "Posts and doubts students reported. Read and mark handled.", urgent: false, go: () => pushOnce("/admin/wall-reports") });
   if (failed && !todo.some((t) => t.key.includes("email") && t.label.toLowerCase().includes("fail"))) todo.push({ key: "failed-emails", count: failed, label: "Emails that did not arrive", detail: "Send them again, or clear them.", urgent: false, go: () => pushOnce("/admin/failed-emails") });
@@ -84,7 +84,7 @@ export function AdminHomeView({ data }: { data: AdminHome }) {
           <Panel>
             <T v="bodyStrong">All clear today</T>
             <T v="small" tone="muted">
-              Nothing needs you right now. New doubts, leave requests and hand-ins show here.
+              Nothing needs you right now. New doubts, requests and hand-ins show here.
             </T>
           </Panel>
         )}

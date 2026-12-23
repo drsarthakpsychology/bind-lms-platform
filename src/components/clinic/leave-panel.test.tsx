@@ -122,7 +122,7 @@ describe("asking for leave", () => {
   });
 });
 
-describe("no leaves left and days off OPD, from the Leave view", () => {
+describe("no leaves left, and one place for every day", () => {
   const daysOff = { ranges: [], editableFrom: "2026-12-22", today: "2026-12-20", maxDays: 31, reasonMax: 300 };
   const none = (): ClinicMyLeave => ({ v: 1, cohortId: "c", balance: { allowance: 2, used: 2, pending: 0, left: 0 }, requests: [] });
 
@@ -135,26 +135,11 @@ describe("no leaves left and days off OPD, from the Leave view", () => {
     expect(actions.request).toHaveBeenCalledWith(expect.objectContaining({ sessionIds: ["s1"], reason: "Fever" }));
   });
 
-  it("no days off choice when the server sends none (no OPD yet, or an older server)", () => {
+  it("one place for every day: no separate days off form, even when the server sends days off", () => {
     const actions: LeaveActions = { request: vi.fn(), early: vi.fn(), cancel: vi.fn(), daysOff: { add: vi.fn(), remove: vi.fn() } };
-    render(<LeaveAsk data={data()} upcoming={[session("s1")]} actions={actions} send={send} asked={new Set()} />);
-    expect(screen.queryByRole("radio", { name: "Days off OPD" })).toBeNull();
-  });
-
-  it("days off: picks dates and a reason, says the admin decides when it starts soon, and sends ask", async () => {
-    const add = vi.fn(async () => ({ ok: true as const, data: { range: { id: "g1", from: "2026-12-21", to: "2026-12-24", days: 4, status: "pending" as const, reason: "Fever", byAdmin: false, createdAt: "2026-12-20T05:00:00Z" } } }));
-    const actions: LeaveActions = { request: vi.fn(), early: vi.fn(), cancel: vi.fn(), daysOff: { add, remove: vi.fn() } };
     render(<LeaveAsk data={{ ...none(), daysOff }} upcoming={[session("s1")]} actions={actions} send={send} asked={new Set()} />);
-    fireEvent.click(screen.getByRole("radio", { name: "Days off OPD" }));
-    fireEvent.change(screen.getByLabelText("First day off"), { target: { value: "2026-12-21" } });
-    fireEvent.change(screen.getByLabelText("Last day off"), { target: { value: "2026-12-24" } });
-    expect(screen.getByText(/so the admin decides\. It does not use a leave\./)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Send request" }));
-    expect(screen.getByRole("alert")).toHaveTextContent("Write the reason, so the admin can decide.");
-    fireEvent.change(screen.getAllByRole("textbox", { name: /Reason/ })[0], { target: { value: "Fever since last night" } });
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send request" })));
-    expect(add).toHaveBeenCalledWith({ from: "2026-12-21", to: "2026-12-24", reason: "Fever since last night", ask: true });
-    expect(screen.getByText(/The admin reads your reason and decides/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Which day can't you come?" })).toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: "Days off OPD" })).toBeNull();
   });
 });
 

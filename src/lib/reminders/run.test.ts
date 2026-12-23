@@ -150,7 +150,7 @@ describe("the reminder run", () => {
     await run("20:10");
     expect(bell()).toEqual([`${ANU}: You forgot to scan out`]);
     await run("20:30");
-    expect(bell()).toEqual([`${ANU}: Log your cases`, `${ANU}: You forgot to scan out`]);
+    expect(bell()).toEqual([`${ANU}: Send your cases`, `${ANU}: You forgot to scan out`]);
   });
 
   it("no case log reminder once the log is in", async () => {

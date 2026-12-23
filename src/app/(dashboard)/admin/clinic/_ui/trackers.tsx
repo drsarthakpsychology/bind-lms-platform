@@ -6,18 +6,19 @@ import { Download } from "lucide-react";
 import { ListFinder, useListFind } from "@/components/admin/list-finder";
 import { StudentLink } from "@/components/admin/student-link";
 import { RemindSheet, type RemindNotify } from "@/components/admin/remind-sheet";
-import { BATCH_LABEL } from "@/components/clinic/format";
+import { BATCH_LABEL, caseTarget, extraCases } from "@/components/clinic/format";
 import { byName } from "@/lib/admin/find";
 import type { ClinicTrackerRow, ClinicTrackers } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { Empty, Figures, Meter, Status, btn, table } from "../../_v2/kit";
 import { NotDoingOpd, type AddToOpd } from "./not-doing-opd";
-import { LOW_ATTENDANCE, TRACKER_CHIPS, cohortTotals, trackerCsv, trackerDraft } from "./tracker-logic";
+import { AttendanceMin, type SaveAttendanceMin } from "./attendance-min";
+import { trackerChips, cohortTotals, trackerCsv, trackerDraft } from "./tracker-logic";
 
 /**
  * Trackers: one row per student with attendance, leaves, cases and OPD
  * visits; the cohort's totals above. A pinned finder narrows the list by name
- * or by what needs a look (under 75%, case counts due, no leaves left); the
+ * or by what needs a look (low attendance, case counts due, no leaves left); the
  * list on screen can be downloaded, and the students under a chip messaged.
  */
 
@@ -30,6 +31,7 @@ export function Trackers({
   remind,
   notify,
   addToOpd,
+  saveMin,
 }: {
   data: ClinicTrackers;
   /** The search and chip the address held (`?show=logs` opens on the students with case counts due). */
@@ -40,9 +42,13 @@ export function Trackers({
   notify?: RemindNotify;
   /** Puts students on the OPD list (Super Admin only; absent: no button). */
   addToOpd?: AddToOpd;
+  /** Changes the attendance a certificate needs (Super Admin only; absent: shown, not editable). */
+  saveMin?: SaveAttendanceMin;
 }) {
+  const min = data.attendanceMin ?? 75;
+  const chips = React.useMemo(() => trackerChips(min), [min]);
   const sorted = React.useMemo(() => [...data.rows].sort(byName), [data.rows]);
-  const find = useListFind({ items: sorted, person, chips: TRACKER_CHIPS, defaultChip: "all", initial: findFirst });
+  const find = useListFind({ items: sorted, person, chips, defaultChip: "all", initial: findFirst });
   const [messaging, setMessaging] = React.useState(false);
   if (!data.rows.length) return <Empty>No students in this cohort yet.</Empty>;
   const t = cohortTotals(data.rows);
@@ -50,7 +56,7 @@ export function Trackers({
   const plain = find.chip === "all" && !find.query.trim();
   const rows = plain ? find.rows.filter((r) => r.opd !== false) : find.rows;
   const notOpd = plain ? data.rows.filter((r) => r.opd === false).sort(byName) : [];
-  const draft = trackerDraft(find.chip);
+  const draft = trackerDraft(find.chip, min);
 
   const download = () => {
     const url = URL.createObjectURL(new Blob([trackerCsv(rows)], { type: "text/csv;charset=utf-8" }));
@@ -70,6 +76,7 @@ export function Trackers({
           { value: t.logsDue, label: "Case counts due" },
         ]}
       />
+      <AttendanceMin key={`${data.cohortId}-${min}`} cohortId={data.cohortId} min={min} save={saveMin} />
       <section aria-label="Students" className="flex min-w-0 flex-col gap-2">
         <ListFinder
           {...find.bar}
@@ -113,12 +120,12 @@ export function Trackers({
                       </StudentLink>
                       {r.roll ? <span className="ml-2 text-muted-foreground">{r.roll}</span> : null}
                       <span className="block text-muted-foreground lg:hidden type-num">
-                        {r.opd === false ? "Not doing OPD" : `${r.cases.done} of ${r.cases.total} cases`}
+                        {r.opd === false ? "Not doing OPD" : `${r.cases.done} of ${caseTarget(r.cases.total, extraCases(r.cases))} cases`}
                       </span>
                     </td>
                     <td className={cn(table.td, "hidden md:table-cell")}>{r.batch ? BATCH_LABEL[r.batch] : "None"}</td>
                     <td className={table.td}>
-                      {a.percent === null ? <span className="text-muted-foreground">None yet</span> : <Meter pct={a.percent} label={`${a.percent}%`} tone={a.percent < LOW_ATTENDANCE ? "warn" : "info"} className="min-w-24" />}
+                      {a.percent === null ? <span className="text-muted-foreground">None yet</span> : <Meter pct={a.percent} label={`${a.percent}%`} tone={a.percent < min ? "warn" : "info"} className="min-w-24" />}
                       {a.absent || a.noScanOut ? (
                         <span className="block type-caption text-muted-foreground">
                           {[a.absent ? `${a.absent} absent` : null, a.noScanOut ? `${a.noScanOut} no scan out` : null].filter(Boolean).join(", ")}
@@ -129,7 +136,7 @@ export function Trackers({
                       {r.leave.left} of {r.leave.allowance}
                     </td>
                     <td className={cn(table.td, "hidden lg:table-cell")}>
-                      {r.opd === false ? <span className="text-muted-foreground">Not doing OPD</span> : <Meter pct={r.cases.total ? (r.cases.done / r.cases.total) * 100 : 0} label={`${r.cases.done} of ${r.cases.total}`} className="min-w-28" />}
+                      {r.opd === false ? <span className="text-muted-foreground">Not doing OPD</span> : <Meter pct={r.cases.total ? (r.cases.done / r.cases.total) * 100 : 0} label={`${r.cases.done} of ${caseTarget(r.cases.total, extraCases(r.cases))}`} className="min-w-28" />}
                     </td>
                     <td className={cn(table.td, "text-right")}>
                       <span className="type-num whitespace-nowrap">{r.opd === false && !r.visits.planned ? "" : `${r.visits.done} of ${r.visits.planned}`}</span>

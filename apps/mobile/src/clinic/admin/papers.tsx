@@ -15,17 +15,19 @@ import { openLink } from "@/lib/open";
 import { space } from "@/theme";
 import { dateLabel } from "../logic";
 import { FILTER_NAME, KIND_NAME, PAPER_FILTERS, type AdminPapers } from "../papers";
+import { useAdminVisits } from "../api";
 import { boardCalls, useAdminPapers } from "../plan-api";
 import { BOARD_OFF, openOpdStudent } from "./board";
 import { ClinicListSkeleton, ClinicLoaded } from "./kit";
 import { RelinkPaper } from "./relink";
+import { VisitCases } from "./visits";
 
 type Paper = W.ClinicOpdAdminPaper;
 type Missing = W.ClinicOpdMissingPaper;
 type Item = { kind: "paper"; p: Paper } | { kind: "missing"; m: Missing };
 const ORDER: W.ClinicOpdPaperFilter[] = ["waiting", "missing", "late", "redo", "accepted"];
 /** Who may open this list: the server says no (403) to anyone else. */
-export const NO_ACCESS = "Only the Super Admin and staff who review case papers can open this. Ask a Super Admin for access.";
+export const NO_ACCESS = "Only the Super Admin and staff who accept case PDFs can open this. Ask a Super Admin for access.";
 
 export const paperMeta = (p: Paper): string => [`Case on ${dateLabel(p.caseDate)}`, p.caseSource === "opd" ? "" : "done offline", p.version > 1 ? `version ${p.version}` : "", p.late ? "late" : "", p.reviewer && p.reviewedAt ? `reviewed by ${p.reviewer}` : ""].filter(Boolean).join(" · ");
 const STATUS_WORD: Partial<Record<Paper["status"], string>> = { submitted: "To review", under_review: "Opened", approved: "Approved", changes_requested: "Changes asked", rejected: "Not accepted" };
@@ -162,21 +164,47 @@ function PapersBody({ d, filter, setFilter }: { d: AdminPapers; filter: W.Clinic
   );
 }
 
-/** Case papers: to review one by one, missing, late, to redo, approved. Super Admin, or staff with the review permission. */
+/** The papers of cases done offline only: an OPD day has its one PDF in the list before them. */
+const offlineOnly = (d: AdminPapers): AdminPapers => ({ ...d, papers: d.papers.filter((p) => p.caseSource !== "opd"), missing: d.missing?.filter((m) => m.caseSource !== "opd"), counts: undefined });
+
+/**
+ * Case PDFs: one per student per OPD day, accepted in one tap (./visits.tsx).
+ * Papers of cases done offline (one for each case) are behind one quiet
+ * button. Super Admin, or staff with the review permission. `?show=` (an older
+ * link) opens the offline papers.
+ */
 export function AdminOpdPapersScreen() {
   const params = useLocalSearchParams<{ show?: string }>();
-  const first = PAPER_FILTERS.includes(params.show as W.ClinicOpdPaperFilter) ? (params.show as W.ClinicOpdPaperFilter) : "waiting";
-  const [filter, setFilter] = React.useState<W.ClinicOpdPaperFilter>(first);
+  const asked = PAPER_FILTERS.includes(params.show as W.ClinicOpdPaperFilter) ? (params.show as W.ClinicOpdPaperFilter) : null;
+  const [filter, setFilter] = React.useState<W.ClinicOpdPaperFilter>(asked ?? "waiting");
+  const [offline, setOffline] = React.useState(!!asked);
+  const visits = useAdminVisits();
   const q = useAdminPapers({ state: filter });
   const { refresh, refreshing } = useRefreshAdmin();
-  const denied = q.isError && q.error instanceof ApiFailure && (q.error.status === 403 || q.error.code === "forbidden");
+  const no = (x: { isError: boolean; error: unknown }) => x.isError && x.error instanceof ApiFailure && (x.error.status === 403 || x.error.code === "forbidden");
   return (
-    <Screen listSlot testID="admin-opd-papers" title="Case papers" onRefresh={refresh} refreshing={refreshing}>
-      {denied ? (
-        <EmptyState title="No access to case papers" body={NO_ACCESS} testID="papers-denied" />
+    <Screen listSlot testID="admin-opd-papers" title="Case PDFs" onRefresh={refresh} refreshing={refreshing}>
+      {no(q) || no(visits) ? (
+        <EmptyState title="No access to case PDFs" body={NO_ACCESS} testID="papers-denied" />
+      ) : offline ? (
+        <View style={{ gap: space[4] }}>
+          <Button kind="text" label="Back to case PDFs" onPress={() => setOffline(false)} testID="papers-to-visits" />
+          <ClinicLoaded admin q={q} what="the papers" skeleton={<ClinicListSkeleton search chips rows={6} />}>
+            {(d) => (d.ready ? <PapersBody d={offlineOnly(d)} filter={filter} setFilter={setFilter} /> : <EmptyState title={BOARD_OFF.title} body={BOARD_OFF.body} testID="papers-admin-off" />)}
+          </ClinicLoaded>
+        </View>
       ) : (
-        <ClinicLoaded admin q={q} what="the case papers" skeleton={<ClinicListSkeleton search chips rows={6} />}>
-          {(d) => (d.ready ? <PapersBody d={d} filter={filter} setFilter={setFilter} /> : <EmptyState title={BOARD_OFF.title} body={BOARD_OFF.body} testID="papers-admin-off" />)}
+        <ClinicLoaded admin q={visits} what="the case PDFs" skeleton={<ClinicListSkeleton rows={6} />}>
+          {(d) =>
+            d.ready ? (
+              <View style={{ gap: space[5] }}>
+                <VisitCases d={d} write={!!(q.data?.ready && q.data.canReview)} />
+                <Button kind="text" label="Papers for cases done offline" onPress={() => setOffline(true)} testID="papers-offline" />
+              </View>
+            ) : (
+              <EmptyState title={BOARD_OFF.title} body={BOARD_OFF.body} testID="papers-admin-off" />
+            )
+          }
         </ClinicLoaded>
       )}
     </Screen>

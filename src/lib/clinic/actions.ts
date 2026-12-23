@@ -16,9 +16,12 @@ import type { ApiErrorCode } from "@/lib/app-api/contract";
 import { ApiFail, MESSAGE } from "@/lib/app-api/respond";
 import { rateLimitWrite } from "@/lib/rate-limit";
 import * as admin from "./admin";
+import { attendanceMinSchema, setAttendanceMin } from "./attendance-min";
 import { clinicDb } from "./db";
 import * as scanFlow from "./scan-flow";
 import * as s from "./schemas";
+import * as requests from "./requests";
+import { waitingRequests } from "./requests-count";
 import * as student from "./student";
 
 export type ClinicActionResult<T> = { ok: true; data: T } | { ok: false; code: ApiErrorCode; error: string; fields?: string[]; /** Why a scan step was refused (ClinicScanReason). */ reason?: string };
@@ -97,9 +100,6 @@ export async function clinicChooseBatch(input: unknown) {
     "clinic",
   );
 }
-export async function clinicSubmitCaseLog(input: unknown) {
-  return run("self", (p) => student.submitCaseLog(clinicDb(), p.id, parse(s.caseLogSchema, input), Date.now()), "clinic");
-}
 
 /* ------------------------------------------------------------ admin */
 
@@ -151,15 +151,6 @@ export async function clinicLiveAttendance(sessionId: string) {
 export async function clinicManualMark(sessionId: string, input: unknown) {
   return run("super", (p) => admin.manualMark(clinicDb(), id(sessionId), parse(s.manualMarkSchema, input), p.id, Date.now()), "clinic-admin");
 }
-export async function clinicLeaveQueue(cohortId?: string | null, status?: string | null) {
-  return run("admin", () => admin.leaveQueue(clinicDb(), cohort(cohortId), status ?? null, Date.now()));
-}
-export async function clinicDecideLeave(leaveId: string, input: unknown) {
-  return run("super", (p) => admin.decideLeave(clinicDb(), id(leaveId), parse(s.decisionSchema, input), p.id, Date.now()), "clinic-admin");
-}
-export async function clinicDecideLeaves(input: unknown) {
-  return run("super", (p) => admin.decideLeaves(clinicDb(), parse(s.bulkDecisionSchema, input), p.id, Date.now()), "clinic-admin");
-}
 export async function clinicListAllowances(cohortId?: string | null) {
   return run("admin", () => admin.listAllowances(clinicDb(), cohort(cohortId), Date.now()));
 }
@@ -177,6 +168,22 @@ export async function clinicListQuotas(cohortId?: string | null) {
 }
 export async function clinicSetQuotas(input: unknown) {
   return run("super", (p) => admin.setQuotas(clinicDb(), parse(s.quotaSchema, input), p.id, Date.now()), "clinic-admin");
+}
+export async function clinicSetAttendanceMin(input: unknown) {
+  return run("super", (p) => setAttendanceMin(clinicDb(), parse(attendanceMinSchema, input), p.id, Date.now()), "clinic-admin");
+}
+export async function clinicRequests(cohortId?: string | null) {
+  return run("admin", (p) => requests.adminRequests(clinicDb(), cohort(cohortId), isSuperAdmin(p), Date.now()));
+}
+/** How many wait on the Requests page (the OPD steps' line). */
+export async function clinicWaitingRequests(cohortId: string) {
+  return run("admin", () => waitingRequests(clinicDb(), id(cohortId)));
+}
+export async function clinicDecideRequest(input: unknown) {
+  return run("super", (p) => requests.decideRequest(clinicDb(), parse(requests.requestDecideSchema, input), p.id, Date.now()), "clinic-admin");
+}
+export async function clinicRemoveExtra(extraId: string) {
+  return run("super", () => admin.removeExtra(clinicDb(), id(extraId), Date.now()), "clinic-admin");
 }
 export async function clinicAddExtra(input: unknown) {
   return run("super", (p) => admin.addExtra(clinicDb(), parse(s.extraSchema, input), p.id, Date.now()), "clinic-admin");

@@ -694,6 +694,10 @@ export async function adminRoute(req: RawRequest, role: "admin" | "view_admin", 
     s.studio = { ...s.studio, signatures: [...s.studio.signatures.filter((g) => g.id !== id), { id, label, url: null }] };
     return ok({ v: 1, ...s.studio, canWrite: true });
   }
+  if (is("POST", "/admin/certificates/attendance")) {
+    const ids = (Array.isArray(body.userIds) ? body.userIds : []) as string[];
+    return ok({ min: Object.fromEntries(ids.map((id) => [id, 75])), percent: Object.fromEntries(ids.map((id, i) => [id, i % 2 ? 90 : 62])) });
+  }
   if (is("POST", "/admin/certificates/preview")) return ok(mockDrawing(body));
   if (is("POST", "/admin/certificates/anyone/preview")) {
     if (!String(body.name ?? "").trim()) return fail(400, "bad_request", "Type their name.");

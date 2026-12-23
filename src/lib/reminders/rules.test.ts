@@ -164,7 +164,7 @@ describe("log your cases (the evening after an OPD visit)", () => {
   it("evening OPD: 8:30 pm until 11:30 pm when no log is in", () => {
     const f = facts({ sessions: [opdSession({ my: { status: "present", inAt: "x", outAt: "y" } })], visits: [visit()] });
     expect(kinds(f, at("20:29"))).toEqual([]);
-    expect(dueFor(f, at("20:30"))[0]).toMatchObject({ kind: "caseLog", ref: "a-1", title: "Log your cases", link: "/opd" });
+    expect(dueFor(f, at("20:30"))[0]).toMatchObject({ kind: "caseLog", ref: "a-1", title: "Send your cases", link: "/opd" });
     expect(kinds(f, at("23:29"))).toEqual(["caseLog"]);
     expect(kinds(f, at("23:30"))).toEqual([]);
   });
@@ -181,7 +181,8 @@ describe("log your cases (the evening after an OPD visit)", () => {
     expect(kinds(f, at("20:30"))).toEqual(["caseLog"]);
   });
 
-  it("not when logged, on leave, or the OPD was cancelled", () => {
+  it("not when logged, sent to the admin, on leave, or the OPD was cancelled", () => {
+    expect(kinds(facts({ sessions: [opdSession()], visits: [visit({ sent: true })] }), at("21:00"))).toEqual([]);
     expect(kinds(facts({ sessions: [opdSession()], visits: [visit({ state: "done", log: { cases: 0, absent: false, note: null } })] }), at("21:00"))).toEqual([]);
     expect(kinds(facts({ sessions: [opdSession({ my: { status: "on_leave", leaveId: "l" } })], visits: [visit({ state: "on_leave" })] }), at("21:00"))).toEqual([]);
     expect(kinds(facts({ sessions: [opdSession({ status: "cancelled" })], visits: [visit()] }), at("21:00"))).toEqual([]);

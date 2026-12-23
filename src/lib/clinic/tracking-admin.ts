@@ -199,7 +199,7 @@ export async function bulkMark(db: Db, sessionId: string, body: ClinicBulkMarkBo
     skipped: ids.length - changed.size,
     live: await liveAttendance(db, sessionId, now),
     made: [...made],
-    ...(opdMark ? { onLeave, ...(changed.size ? { undoId: new Date(now).toISOString() } : {}) } : {}),
+    ...(opdMark ? { onLeave, ...(changed.size && isOpdKind(row.kind) ? { undoId: new Date(now).toISOString() } : {}) } : {}),
   };
 }
 
@@ -280,12 +280,16 @@ async function markMany(db: Db, row: SessionRow, body: ClinicBulkMarkBody, actor
   const planned = sessionTimes(toSession(row));
   let assigned: Set<string> | null = null;
   if (body.action === "present" || body.action === "absent") {
-    if (!opd) throw new ApiFail("bad_request", "Present and Absent are for OPD. Use check in and check out here.");
+    if (!opd && body.action === "absent") throw new ApiFail("bad_request", "Absent is for OPD. In a class, a student with no check-in is absent.");
     if (row.status === "cancelled") throw new ApiFail("conflict", "This session was cancelled.");
-    if (row.date > todayOf(now)) throw new ApiFail("conflict", "You can mark this OPD on its day.");
-    const rows = must(await db.from("clinic_opd_assignments").select("user_id").in("cohort_id", row.cohort_ids).eq("date", row.date).eq("batch", batchOfKind(row.kind)!).eq("state", "published"), [] as { user_id: string }[]);
+    if (row.date > todayOf(now)) throw new ApiFail("conflict", opd ? "You can mark this OPD on its day." : "You can mark this class on its day.");
+    const rows = !opd ? ids.map((user_id) => ({ user_id })) : must(await db.from("clinic_opd_assignments").select("user_id").in("cohort_id", row.cohort_ids).eq("date", row.date).eq("batch", batchOfKind(row.kind)!).eq("state", "published"), [] as { user_id: string }[]);
     assigned = new Set(rows.map((r) => r.user_id));
   }
+  // Mark present: the planned times, or the ones the admin typed. Planned times for a class are never rounded into "now".
+  const presentIn = body.action === "present" && body.at ? markTime(row, body.at, now) : planned.startsAt;
+  const presentOut = body.action === "present" && body.outAt ? markTime(row, body.outAt, now) : planned.endsAt;
+  if (body.action === "present" && presentOut < presentIn) throw new ApiFail("bad_request", "Out must be after in.", { fields: ["outAt"] });
   const at = body.action === "in" || body.action === "out" ? new Date(markTime(row, body.at, now)).toISOString() : null;
   const stamp = new Date(now).toISOString();
   const note = body.note?.trim() || null;
@@ -310,17 +314,18 @@ async function markMany(db: Db, row: SessionRow, body: ClinicBulkMarkBody, actor
     const e = existing.get(userId) ?? null;
     switch (body.action) {
       case "present": {
-        // OPD: they came. The planned times, on time; a mark already there is only completed.
+        // They came. The planned times (on time); a mark already there is only completed.
         if (!mayMark(e, userId) || (e?.in_at && e.out_at)) return false;
         const patch = {
-          in_at: e?.in_at ?? new Date(planned.startsAt).toISOString(),
+          in_at: e?.in_at ?? new Date(e?.out_at ? Math.min(presentIn, Date.parse(e.out_at)) : presentIn).toISOString(),
           in_method: e?.in_at ? (e.in_method ?? "manual") : "manual",
-          out_at: new Date(Math.max(planned.endsAt, e?.in_at ? Date.parse(e.in_at) : 0)).toISOString(),
-          out_method: "manual",
+          out_at: e?.out_at ?? new Date(Math.max(presentOut, e?.in_at ? Date.parse(e.in_at) : 0)).toISOString(),
+          out_method: e?.out_at ? (e.out_method ?? "manual") : "manual",
           note: note ?? (e?.note === ABSENT_NOTE ? null : (e?.note ?? null)),
           marked_by: actor,
           updated_at: stamp,
-          ...(ready ? onTimePatch(true) : {}),
+          // A class scan that was late stays late; a check-in the admin gives is on time.
+          ...(ready && (opd || (!e?.in_at && !body.at)) ? onTimePatch(true) : {}),
         };
         if (!(await saveOpd(e, userId, patch))) return false;
         if (!e?.in_at) made?.add(userId);

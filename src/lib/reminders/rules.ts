@@ -14,7 +14,7 @@ import { instant, localDate } from "@/lib/clinic/time";
  *   scan_out      10 minutes after the session ends (or after the approved
  *                 early-leave time), while scanning is still open (60 min).
  *   case_log      20:30, or 30 minutes after the OPD ends if later, until
- *                 23:30, on an OPD day with no case log yet.
+ *                 23:30, on an OPD day with the cases not sent yet.
  *   leave_low     when leaves left drop to 1 (some used), between 08:00 and
  *                 21:30. Once per allowance (if the admin raises it and it
  *                 drops to 1 again, once more).
@@ -140,9 +140,9 @@ export function dueFor(f: StudentFacts, now: number): Reminder[] {
     });
   }
 
-  // The evening after an OPD visit, no case log yet.
+  // The evening after an OPD visit, the cases not sent yet.
   for (const v of f.visits) {
-    if (v.date !== today || v.state !== "today" || v.log) continue;
+    if (v.date !== today || v.state !== "today" || v.log || v.sent) continue;
     if (v.sessionId && !sessions.some((x) => x.id === v.sessionId)) continue;
     const s = v.sessionId ? sessions.find((x) => x.id === v.sessionId) : null;
     if (s?.my.status === "on_leave") continue;
@@ -152,8 +152,8 @@ export function dueFor(f: StudentFacts, now: number): Reminder[] {
       userId: f.userId,
       kind: "caseLog",
       ref: v.assignmentId,
-      title: "Log your cases",
-      text: "How many cases did you take at OPD today? If you could not go, mark that you were absent.",
+      title: "Send your cases",
+      text: "How many cases did you take at OPD today? Send the number and one PDF.",
       link: OPD_LINK,
     });
   }

@@ -761,14 +761,6 @@ export function swapLeadLine(a: { name: string; batch: W.ClinicBatch; leadName: 
   return `${a.leadName ?? "The lead"} moves to ${b.name} and ${b.leadName ?? "the other lead"} to ${a.name}, each as lead. Their OPD days from tomorrow follow the new team; days already gone or with cases logged stay.${side}${tell ? " Both teams are told." : " Nobody is told."}`;
 }
 
-/** What changing a decided change request does (round 15), said before it is sent. */
-export function changeDecisionLine(r: { kind: "weekday" | W.ClinicChangeKind; status: W.ClinicDayRequestStatus; fromDate: string | null; toBatch: W.ClinicBatch | null }, name: string): string {
-  const day = r.fromDate ? dateLabel(r.fromDate) : "that date";
-  if (r.kind === "date") return r.status === "approved" ? `${name} gets ${day} back and loses the date given instead, if it has not passed. ${name} is told.` : `${name} loses ${day} now. ${name} is told.`;
-  if (r.kind === "batch") return r.status === "approved" ? `${name} moves back to the team they came from, from tomorrow. Days already gone or with cases logged stay. ${name} is told.` : `${name} moves to the ${r.toBatch ?? "other time of day"} from tomorrow. ${name} is told.`;
-  return `It changes to ${r.status === "approved" ? "not approved" : "approved"}. ${name} gets a notice with your note.`;
-}
-
 /* ---------------------------------------------------------- queries */
 
 /** An older server (404), a missing database step (503) or no access (403): nothing new shows. Any other failure (no network) is not an answer. */
@@ -796,7 +788,6 @@ export const roundQo = {
   mine: () => ({ queryKey: roundKeys.mine, queryFn: async () => readMyRound(await softGet("/clinic/opd/round")) }),
   admin: () => ({ queryKey: ak("round"), queryFn: async () => readRoundAdmin(await softGet("/clinic/admin/opd/round", cq())) }),
   preview: (id: string) => ({ queryKey: ak("round-preview", id), queryFn: async () => readPreview(await api.get<unknown>(`/clinic/admin/opd/round/${enc(id)}/preview`)) }),
-  changes: (status: "pending" | "all") => ({ queryKey: ak("round-changes", status), queryFn: async () => readChangeQueue(await softGet("/clinic/admin/opd/day-requests", cq({ status, kinds: "all" }))) }),
 };
 
 export const useMyRound = () => useQuery(roundQo.mine());
@@ -808,11 +799,6 @@ export function useRoundPreview(id: string | null) {
   cohortStore.use((s) => s.id);
   return useQuery({ ...roundQo.preview(id ?? ""), enabled: !!id });
 }
-export function useChangeQueue(status: "pending" | "all") {
-  cohortStore.use((s) => s.id);
-  return useQuery(roundQo.changes(status));
-}
-
 /* ------------------------------------------------------------ calls */
 
 export const roundCalls = {

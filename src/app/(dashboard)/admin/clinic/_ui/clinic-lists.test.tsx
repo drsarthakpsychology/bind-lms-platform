@@ -7,7 +7,7 @@ import { CohortMembersList, memberChips } from "../../_v2/cohort-members";
 import type { CohortMemberV2 } from "../../_v2/cohorts";
 import { Allowances } from "./allowances";
 import { TeamsAdmin } from "./teams";
-import { TRACKER_CHIPS, trackerCsv, trackerDraft } from "./tracker-logic";
+import { trackerChips, trackerCsv, trackerDraft } from "./tracker-logic";
 import { Trackers } from "./trackers";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined }) }));
@@ -59,7 +59,27 @@ describe("Trackers", () => {
   it("chips count the students who need a look", () => {
     render(<Trackers data={trackers} />);
     expect(within(screen.getByRole("group", { name: "Show" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Everyone 4", "Under 75% 1", "Case counts due 2", "No leaves left 1"]);
-    expect(TRACKER_CHIPS.find((c) => c.id === "low")!.test!(tr("9", "No sessions yet", { pct: null }))).toBe(false);
+    expect(trackerChips(75).find((c) => c.id === "low")!.test!(tr("9", "No sessions yet", { pct: null }))).toBe(false);
+  });
+
+  it("the attendance needed comes from the batch's setting, not a fixed 75", () => {
+    render(<Trackers data={{ ...trackers, attendanceMin: 95 }} />);
+    expect(screen.getByRole("button", { name: /^Under 95% / }).textContent).not.toBe("Under 95% 1");
+    expect(trackerDraft("low", 60)!.text).toContain("under 60 percent");
+  });
+
+  it("the admin changes the attendance needed: a whole number from 0 to 100", async () => {
+    const saveMin = vi.fn(async (b: { cohortId: string; min: number }) => ({ ok: true as const, data: { min: b.min } }));
+    render(<Trackers data={trackers} saveMin={saveMin} />);
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
+    const box = screen.getByRole("textbox", { name: "Percent" });
+    fireEvent.change(box, { target: { value: "101" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
+    expect(screen.getByRole("alert").textContent).toBe("Write a whole number from 0 to 100.");
+    expect(saveMin).not.toHaveBeenCalled();
+    fireEvent.change(box, { target: { value: "80" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
+    expect(saveMin).toHaveBeenCalledWith({ cohortId: trackers.cohortId, min: 80 });
   });
 
   it("messages the students under a chip through the sender given, after showing who", async () => {
@@ -86,9 +106,9 @@ describe("Trackers", () => {
   });
 
   it("drafts have no dashes; case counts use the existing reminder, so no draft", () => {
-    expect(trackerDraft("logs")).toBeNull();
-    expect(trackerDraft("all")).toBeNull();
-    for (const c of ["low", "noleave"]) expect(JSON.stringify(trackerDraft(c))).not.toMatch(/[\u2013\u2014]/);
+    expect(trackerDraft("logs", 75)).toBeNull();
+    expect(trackerDraft("all", 75)).toBeNull();
+    for (const c of ["low", "noleave"]) expect(JSON.stringify(trackerDraft(c, 75))).not.toMatch(/[\u2013\u2014]/);
   });
 });
 

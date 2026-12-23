@@ -110,6 +110,7 @@ describe("the session screen", () => {
     await fireEvent.press(screen.getByTestId("session-pick"));
     await wf(() => expect(screen.getByTestId("roster-u-student-check")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("roster-u-student-check"));
+    await fireEvent.press(await screen.findByTestId("picked-more"));
     await wf(() => expect(screen.getByTestId("picked-in")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("picked-in"));
     await wf(() => expect(screen.getByTestId("bulk-time")).toBeTruthy());

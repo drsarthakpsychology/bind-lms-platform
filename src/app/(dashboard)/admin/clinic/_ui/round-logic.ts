@@ -16,7 +16,6 @@ export const ROUND_TABS = [
   { id: "make", label: "3 Make schedule" },
   { id: "preview", label: "4 Preview" },
   { id: "published", label: "5 Published" },
-  { id: "requests", label: "Requests" },
 ] as const;
 export type RoundTab = (typeof ROUND_TABS)[number]["id"];
 

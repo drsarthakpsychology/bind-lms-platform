@@ -225,11 +225,24 @@ describe("one student's OPD: read only and the staff note", () => {
   });
 });
 
+/** The papers of cases done offline: an OPD day has its one PDF on the first list (r17-requests-cases.test.tsx). */
+const firstGet = api.get.bind(api);
+const offlineGet = async (path: string, o?: unknown): Promise<unknown> => {
+  const r = await firstGet(path, o as never);
+  return path === "/clinic/admin/opd/papers" ? { ...(r as object), papers: (r as { papers: object[] }).papers.map((p) => ({ ...p, caseSource: "offline" })) } : r;
+};
+async function offlinePapers() {
+  (useLocalSearchParams as jest.Mock).mockReturnValue({ show: "waiting" });
+  jest.spyOn(api, "get").mockImplementation(offlineGet as never);
+}
+
 describe("case papers review", () => {
   beforeEach(async () => {
     mock.reset();
     await signInAs("admin@example.com");
+    await offlinePapers();
   });
+  afterEach(() => (useLocalSearchParams as jest.Mock).mockReturnValue({}));
 
   it("one by one: a note is needed to ask for changes; after a decision the next paper opens", async () => {
     await render(withToast(<AdminOpdPapersScreen />));
@@ -247,9 +260,8 @@ describe("case papers review", () => {
   });
   it("staff with the review permission (not a Super Admin) can review in the app", async () => {
     await signInAs("viewadmin@example.com");
-    const real = api.get.bind(api);
     jest.spyOn(api, "get").mockImplementation(((path: string, o?: unknown) =>
-      real(path, o as never).then((r) => (path === "/clinic/admin/opd/papers" ? { ...(r as object), canReview: true } : r))) as never);
+      offlineGet(path, o).then((r) => (path === "/clinic/admin/opd/papers" ? { ...(r as object), canReview: true } : r))) as never);
     const post = jest.spyOn(api, "post").mockResolvedValue({});
     await render(withToast(<AdminOpdPapersScreen />));
     await fireEvent.press((await screen.findAllByTestId(/^papers-row-/, {}, { timeout: 8000 }))[0]!);
@@ -267,6 +279,6 @@ describe("case papers review", () => {
   it("staff without the review permission get a plain line", async () => {
     jest.spyOn(api, "get").mockRejectedValue(new ApiFailure("forbidden", "No", 403));
     await render(<AdminOpdPapersScreen />);
-    await wf(() => expect(screen.getByText("No access to case papers")).toBeTruthy());
+    await wf(() => expect(screen.getByText("No access to case PDFs")).toBeTruthy());
   });
 });

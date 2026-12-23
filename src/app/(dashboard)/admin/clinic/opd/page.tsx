@@ -1,4 +1,4 @@
-import { addExtra, discardPlan, generatePlan, loadOpdSettings, loadOverview, loadPlan, loadQuotas, movePlan, publishPlan, saveOpdSettings, setQuota, setStudentBatch } from "../../../_clinic/bridge";
+import { addExtra, removeExtra, discardPlan, generatePlan, loadOpdSettings, loadOverview, loadPlan, loadQuotas, movePlan, publishPlan, saveOpdSettings, setQuota, setStudentBatch } from "../../../_clinic/bridge";
 import Link from "next/link";
 
 import { AdminPage, Block, More, Notice, link } from "../../_v2/kit";
@@ -31,7 +31,7 @@ export default async function OpdAdminPage({ searchParams }: { searchParams: Pro
       <AdminPage title="OPD" actions={<CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(id) => `/admin/clinic/opd?part=cases&cohort=${id}`} />}>
         <OpdSteps cohortId={cohortId} here="quota" />
         {unset ? <Notice>{unset}</Notice> : null}
-        <Block title="Cases per student">{quotas.ok ? <QuotaTable data={quotas.data} actions={{ setQuota, addExtra, setBatch: setStudentBatch }} canWrite={canWrite} /> : <ClinicLoadError res={quotas} what="the cases" />}</Block>
+        <Block title="Cases per student">{quotas.ok ? <QuotaTable data={quotas.data} actions={{ setQuota, addExtra, removeExtra, setBatch: setStudentBatch }} canWrite={canWrite} /> : <ClinicLoadError res={quotas} what="the cases" />}</Block>
       </AdminPage>
     );
   }

@@ -322,21 +322,9 @@ describe("planner settings and emails", () => {
 
 describe("days away on the board", () => {
   const req = { id: "r1", from: "2027-01-04", to: "2027-02-10", days: 38, status: "pending" as const, reason: "Rural posting", byAdmin: false, createdAt: "", userId: "u1", name: "Asha Rao" };
-  it("a long stretch waits on the board; Approve has Undo, which puts it back to waiting", async () => {
-    const patchRange = vi.fn(async () => ok({ range: { ...req, status: "approved" as const } }));
-    render(<BoardView board={board({ awayRequests: [req] })} today="2026-12-20" canWrite actions={actions({ patchRange })} />);
-    expect(screen.getByText("Days away to approve")).toBeTruthy();
-    expect(screen.getByText(/Mon 4 Jan to Wed 10 Feb, 38 days/)).toBeTruthy();
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Approve" })));
-    expect(patchRange).toHaveBeenCalledWith("r1", { cohortId: board().cohortId, status: "approved" });
-    const [, opts] = toast.success.mock.calls[0] as [string, { action: { label: string; onClick: () => void } }];
-    await act(async () => opts.action.onClick());
-    expect(patchRange).toHaveBeenLastCalledWith("r1", { cohortId: board().cohortId, status: "pending" });
-  });
-
-  it("read only: the list shows, no Approve", () => {
-    render(<BoardView board={board({ awayRequests: [req] })} today="2026-12-20" canWrite={false} actions={actions()} />);
-    expect(screen.getByText("Days away to approve")).toBeTruthy();
+  it("what students ask for is answered on Requests, not here", () => {
+    render(<BoardView board={board({ awayRequests: [{ ...req, status: "pending" }] })} today="2026-12-20" canWrite actions={actions()} />);
+    expect(screen.queryByText("Days away to approve")).toBeNull();
     expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
   });
 

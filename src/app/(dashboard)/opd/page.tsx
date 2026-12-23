@@ -2,34 +2,35 @@ import type { Metadata } from "next";
 
 import { PageFrame, TabRow } from "@/components/ds";
 import { CasePapers } from "@/components/clinic/case-papers";
-import { OpdPlanCard, papersLine } from "@/components/clinic/opd-plan-card";
+import { VisitSend } from "@/components/clinic/visit-send";
+import { OpdPlanCard } from "@/components/clinic/opd-plan-card";
 import { OpdScheduleCalendar } from "@/components/clinic/opd-schedule-calendar";
 import { AskChange } from "@/components/clinic/change-request";
 import { MySchedule } from "@/components/clinic/my-schedule";
 import { OpdForm } from "@/components/clinic/opd-form";
-import { OpdPanel } from "@/components/clinic/opd-panel";
+import { CaseCount, OpdPanel } from "@/components/clinic/opd-panel";
 import { OpdQuickActions } from "@/components/clinic/quick-actions";
 import { MyPreference } from "@/components/clinic/pref-form";
 import { OpdExtras } from "@/components/clinic/opd-extras";
 import { notInSchedule, prefState } from "@/components/clinic/round-format";
 import { TeamPanel } from "@/components/clinic/team-panel";
 import { offerScan } from "@/lib/clinic/scannable";
-import { chooseBatch, loadMyOpd, loadToday, sendCaseLog } from "../_clinic/bridge";
+import { chooseBatch, loadMyOpd, loadToday } from "../_clinic/bridge";
 import { askRoundChange, loadMyRound, saveChatLink, saveRoundPref, withdrawRoundChange } from "../_clinic/round-bridge";
 import { askFixedDay, loadMyTeam, withdrawFixedDay } from "../_clinic/team-bridge";
 import { ClinicNotReady } from "../_clinic/not-ready";
-import { finishMyPaper, myOpdCases, myOpdPlan, myPaperLink, removeMyAwayStretch, saveMyAvailability, saveMyAwayStretch, startMyPaper, takeBackMyPaper, tellAdminOpdProblem } from "./actions";
+import { finishMyPaper, myOpdCases, myOpdPlan, myPaperLink, myVisits, removeMyAwayStretch, saveMyAvailability, saveMyAwayStretch, sendMyVisit, startMyPaper, startMyVisit, takeBackMyPaper, tellAdminOpdProblem } from "./actions";
 import { saveInterest } from "./extras-actions";
 
-export const metadata: Metadata = { title: "OPD cases" };
+export const metadata: Metadata = { title: "My OPD" };
 export const dynamic = "force-dynamic";
 
 type OpdView = "plan" | "availability" | "papers";
 
 const VIEWS: { id: OpdView; label: string; href: string }[] = [
-  { id: "plan", label: "Plan & visits", href: "/opd?view=plan" },
-  { id: "availability", label: "Availability & changes", href: "/opd?view=availability" },
-  { id: "papers", label: "Case papers", href: "/opd?view=papers" },
+  { id: "plan", label: "My days", href: "/opd?view=plan" },
+  { id: "availability", label: "My answers", href: "/opd?view=availability" },
+  { id: "papers", label: "My cases", href: "/opd?view=papers" },
 ];
 
 /** The one of the three views, from the `view` query param. Anything else is `plan`. */
@@ -40,16 +41,16 @@ function viewParam(v: string | string[] | undefined): OpdView {
 
 /**
  * OPD in three views:
- *   Plan & visits      my days (the one list I log cases on), case progress and next visit
- *   Availability       the OPD form, my preference, my team and asking for a change
- *   Case papers        the papers I owe, upload and review notes
+ *   My days        my OPD days, case progress and next visit
+ *   My answers     the OPD form, my preference, my team and asking for a change
+ *   My cases       each OPD day's cases and one PDF, sent together; papers for cases done offline
  * A compact summary (next visit, case progress, one action) stays on top of all three.
  * Before rounds are switched on, or with no round, each view is exactly as before.
  */
 export default async function OpdPage({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
   const sp = await searchParams;
   const view = viewParam(sp.view);
-  const [res, team, mine, planRes, casesRes, todayRes] = await Promise.all([
+  const [res, team, mine, planRes, casesRes, todayRes, visitsRes] = await Promise.all([
     loadMyOpd(),
     loadMyTeam(),
     loadMyRound().catch(() => null),
@@ -58,11 +59,14 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
     myOpdCases().catch(() => null),
     // Only to know whether there is a class to scan today (OPD itself is never scanned).
     loadToday().catch(() => null),
+    myVisits().catch(() => null),
   ]);
   // Hidden only when today is known to be OPD only; a failed read keeps it, as on the other pages.
   const scan = offerScan(todayRes?.ok ? todayRes.data : null);
   const plan = planRes?.ok ? planRes.data : null;
-  const cases = casesRes?.ok ? casesRes.data : null;
+  const visits = visitsRes?.ok && visitsRes.data.ready ? visitsRes.data : null;
+  // Papers are asked one by one only for cases done offline; an OPD day has one PDF (VisitSend).
+  const offline = casesRes?.ok ? { ...casesRes.data, cases: casesRes.data.cases.filter((c) => c.source !== "opd") } : null;
   // The team and round parts never block the page: before they are switched on (or on any error) they are left out.
   const t = team.ok && team.data.ready ? team.data : null;
   const r = mine?.ok && mine.data.ready && mine.data.round ? mine.data : null;
@@ -75,12 +79,13 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
   const form = Boolean(r) && state !== "published" && !plan;
   const av = plan?.availability;
   const showForm = Boolean(av && (av.datesSet === false || av.canEdit || av.canEditDetails || av.locked));
-  // The one action worth pulling out of the summary: papers still owed (or sent back) go to Case papers.
-  const primaryAction = plan && papersLine(plan.papers) ? { href: "/opd?view=papers", label: "Upload case papers" } : undefined;
+  // The one action worth pulling out of the summary: an OPD day still to send, or sent back.
+  const toSend = visits?.visits.filter((v) => v.canSend && (v.state === "to_send" || v.state === "sent_back")).length ?? 0;
+  const primaryAction = toSend && view !== "papers" ? { href: "/opd?view=papers", label: "Send my cases" } : undefined;
 
   return (
-    <PageFrame title="OPD cases">
-      <OpdQuickActions papers={Boolean(cases)} away={Boolean(plan && (plan.availability.canEdit || plan.availability.canEditDetails))} scan={scan} />
+    <PageFrame title="My OPD">
+      <OpdQuickActions papers={Boolean(visits)} scan={scan} />
       {plan ? <OpdPlanCard plan={plan} onFillIn="/opd?view=availability" cases upcoming={!res.ok} action={primaryAction} /> : null}
       <TabRow label="OPD" tabs={VIEWS} current={view} />
 
@@ -89,8 +94,9 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
           {plan?.schedule?.length ? <OpdScheduleCalendar days={plan.schedule} /> : null}
           {res.ok ? (
             <OpdPanel
+              count={!plan}
               data={res.data}
-              actions={{ chooseBatch, log: sendCaseLog }}
+              actions={{ chooseBatch }}
               times={r?.round?.times ?? (team.ok ? team.data.times : undefined)}
               teamMode={published || Boolean(t?.team)}
               round={r ? (absent ? "absent" : published ? "published" : "waiting") : null}
@@ -126,9 +132,11 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
       ) : null}
 
       {view === "papers" ? (
-        <div id="case-papers" className="scroll-mt-24">
-          {cases ? (
-            <CasePapers data={cases} actions={{ start: startMyPaper, finish: finishMyPaper, link: myPaperLink, takeBack: takeBackMyPaper }} />
+        <div id="case-papers" className="flex min-w-0 scroll-mt-24 flex-col gap-[var(--ds-section)]">
+          {res.ok ? <CaseCount data={res.data} /> : null}
+          {visits ? <VisitSend data={visits} actions={{ start: startMyVisit, send: sendMyVisit, link: myPaperLink }} /> : <p className="type-small text-muted-foreground">Sending cases is not switched on yet.</p>}
+          {offline?.cases.length ? (
+            <CasePapers data={offline} actions={{ start: startMyPaper, finish: finishMyPaper, link: myPaperLink, takeBack: takeBackMyPaper }} />
           ) : null}
         </div>
       ) : null}

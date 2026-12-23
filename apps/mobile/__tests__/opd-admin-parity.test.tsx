@@ -229,10 +229,26 @@ describe("OPD email words", () => {
   });
 });
 
+/** The papers of cases done offline: an OPD day has its one PDF on the first list (r17-requests-cases.test.tsx). */
+const firstGet = api.get.bind(api);
+const offlineGet = async (path: string, o?: unknown): Promise<unknown> => {
+  const r = await firstGet(path, o as never);
+  return path === "/clinic/admin/opd/papers" ? { ...(r as object), papers: (r as { papers: object[] }).papers.map((p) => ({ ...p, caseSource: "offline" })) } : r;
+};
+async function offlinePapers() {
+  (useLocalSearchParams as jest.Mock).mockReturnValue({ show: "waiting" });
+  jest.spyOn(api, "get").mockImplementation(offlineGet as never);
+}
+
 describe("a paper on the wrong case", () => {
   beforeEach(async () => {
     mock.reset();
     await signInAs("admin@example.com");
+    await offlinePapers();
+  });
+  afterEach(() => {
+    (useLocalSearchParams as jest.Mock).mockReturnValue({});
+    jest.restoreAllMocks();
   });
 
   it("moves it to another case of the student, and Undo moves it back", async () => {
@@ -250,10 +266,9 @@ describe("a paper on the wrong case", () => {
     await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Undone. The paper is back on its first case."));
   });
   it("is not offered when the server has no cases list", async () => {
-    const real = api.get.bind(api);
     jest.spyOn(api, "get").mockImplementation(((path: string, opts?: never) => {
       if (path === "/clinic/admin/opd/cases") return Promise.reject(new ApiFailure("not_found", "Not found", 404));
-      return real(path, opts);
+      return offlineGet(path, opts);
     }) as typeof api.get);
     await render(<AdminOpdPapersScreen />);
     await fireEvent.press(await screen.findByTestId("papers-row-pp-o0", {}, { timeout: 8000 }));

@@ -1,0 +1,92 @@
+// @vitest-environment jsdom
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { PATIENT_DETAILS } from "@/components/clinic/format";
+import type { ClinicAdminVisitCase, ClinicAdminVisitCases, ClinicRequestItem, ClinicRequests } from "@/lib/app-api/contract";
+import { Requests, leavesLine } from "./requests";
+import { VisitCases } from "./visit-cases";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined }) }));
+const toastMock = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
+vi.mock("sonner", () => ({ toast: toastMock }));
+beforeEach(() => vi.clearAllMocks());
+
+const item = (o: Partial<ClinicRequestItem>): ClinicRequestItem => ({ id: "l1", section: "leave", source: "leave", userId: "u1", name: "Asha Rao", roll: null, what: "Case discussion, Sat 26 Dec, 10:00", reason: "Family", status: "waiting", note: null, createdAt: "x", decidedAt: null, leaves: { uses: 1, left: 0, over: true }, ...o });
+const data = (o: Partial<ClinicRequests["sections"]> = {}, canWrite = true): ClinicRequests => ({ v: 1, cohorts: [], cohortId: "c1", canWrite, sections: { leave: { waiting: [], decided: [] }, opd: { waiting: [], decided: [] }, online: { waiting: [], decided: [] }, ...o } });
+
+describe("Requests page", () => {
+  it("says what it costs", () => {
+    expect(leavesLine(null)).toBeNull();
+    expect(leavesLine({ uses: 1, left: 2, over: false })).toBe("Uses 1 leave, 2 left");
+    expect(leavesLine({ uses: 2, left: 0, over: true })).toBe("Uses 2 leaves, none left");
+  });
+
+  it("three parts; Approve acts at once and Undo takes it back", async () => {
+    const decide = vi.fn(async (b: { decision: string }) => ({ ok: true as const, data: { ok: true as const, status: b.decision === "approve" ? ("approved" as const) : ("waiting" as const), message: "Approved. The student is told." } }));
+    render(<Requests data={data({ leave: { waiting: [item({})], decided: [] } })} decide={decide} />);
+    expect(screen.getByText("More than allowed")).toBeTruthy();
+    expect(screen.getByText("No OPD leave waiting.")).toBeTruthy();
+    expect(screen.getByText("No online requests waiting.")).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: /^Approve/ })));
+    expect(decide).toHaveBeenCalledWith({ source: "leave", id: "l1", decision: "approve" });
+    const undo = toastMock.success.mock.calls.at(-1)![1].action;
+    expect(undo.label).toBe("Undo");
+    await act(async () => undo.onClick());
+    expect(decide).toHaveBeenLastCalledWith({ source: "leave", id: "l1", decision: "take_back" });
+  });
+
+  it("Decline takes an optional reason; a decided one has Take back; View Admin only reads", async () => {
+    const decide = vi.fn(async () => ({ ok: true as const, data: { ok: true as const, status: "declined" as const, message: "Declined." } }));
+    const d = { online: { waiting: [item({ id: "o1", source: "online", section: "online", leaves: null })], decided: [item({ id: "o2", source: "online", section: "online", status: "approved", leaves: null })] } };
+    const { unmount } = render(<Requests data={data(d)} decide={decide} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Decline/ }));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Come in person" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Decline" })));
+    expect(decide).toHaveBeenCalledWith({ source: "online", id: "o1", decision: "decline", note: "Come in person" });
+    await act(async () => fireEvent.click(screen.getByText("Take back")));
+    expect(decide).toHaveBeenLastCalledWith({ source: "online", id: "o2", decision: "take_back" });
+    unmount();
+    render(<Requests data={data(d, false)} decide={decide} />);
+    expect(screen.queryByRole("button", { name: /Approve|Decline/ })).toBeNull();
+    expect(screen.queryByText("Take back")).toBeNull();
+  });
+});
+
+describe("Case PDFs", () => {
+  const v: ClinicAdminVisitCase = { assignmentId: "a1", date: "2026-12-21", batch: "morning", start: null, end: null, state: "waiting", cases: 2, paperId: "p1", fileName: null, sentAt: null, note: null, canSend: false, userId: "u1", name: "Asha Rao", roll: null, attendance: "none" };
+  const list = (o: Partial<ClinicAdminVisitCases>): ClinicAdminVisitCases => ({ v: 1, ready: true, cohorts: [], cohortId: "c1", waiting: [], sentBack: [], accepted: [], notSent: [], ...o });
+
+  it("Accept is one tap with Undo; Send back needs what to fix", async () => {
+    const decide = vi.fn(async () => ({ ok: true as const, data: { state: "accepted" as const, message: "Accepted. 2 cases counted. Marked present." } }));
+    render(<VisitCases data={list({ waiting: [v] })} actions={{ decide, link: vi.fn() }} write />);
+    const row = within(screen.getByRole("list", { name: "Case PDFs to accept" }));
+    expect(row.getByText("2 cases")).toBeTruthy();
+    await act(async () => fireEvent.click(row.getByRole("button", { name: /^Accept/ })));
+    expect(decide).toHaveBeenCalledWith("p1", { decision: "accept" });
+    await act(async () => toastMock.success.mock.calls.at(-1)![1].action.onClick());
+    expect(decide).toHaveBeenLastCalledWith("p1", { decision: "take_back" });
+    fireEvent.click(row.getByRole("button", { name: "Send back" }));
+    await act(async () => fireEvent.click(row.getByRole("button", { name: "Send back" })));
+    expect(row.getByRole("alert").textContent).toBe("Write what the student has to fix.");
+    fireEvent.change(row.getByRole("textbox"), { target: { value: "Page 2 is missing" } });
+    await act(async () => fireEvent.click(row.getByRole("button", { name: "Send back" })));
+    expect(decide).toHaveBeenLastCalledWith("p1", { decision: "send_back", note: "Page 2 is missing" });
+  });
+
+  it("patient details showing is one tap in Send back", async () => {
+    const decide = vi.fn(async () => ({ ok: true as const, data: { state: "sent_back" as const, message: "Sent back." } }));
+    render(<VisitCases data={list({ waiting: [v] })} actions={{ decide, link: vi.fn() }} write />);
+    expect(screen.getByText(PATIENT_DETAILS.check)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Send back" }));
+    fireEvent.click(screen.getByRole("button", { name: PATIENT_DETAILS.reason }));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send back" })));
+    expect(decide).toHaveBeenCalledWith("p1", { decision: "send_back", note: PATIENT_DETAILS.note });
+  });
+
+  it("without the permission: Open PDF only", () => {
+    render(<VisitCases data={list({ waiting: [v] })} actions={{ decide: vi.fn(), link: vi.fn() }} write={false} />);
+    expect(screen.queryByRole("button", { name: /Accept|Send back/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Open PDF" })).toBeTruthy();
+  });
+});

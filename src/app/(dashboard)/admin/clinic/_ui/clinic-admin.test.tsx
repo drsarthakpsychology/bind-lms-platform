@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { ClinicAttendanceRow, ClinicLeaveQueue, ClinicPlan, ClinicSlot, ClinicTrackerRow } from "@/lib/clinic/types";
+import type { ClinicAttendanceRow, ClinicPlan, ClinicSlot, ClinicTrackerRow } from "@/lib/clinic/types";
 import { bulkBody } from "./allowances";
-import { LeaveQueue, bulkLine } from "./leave-queue";
 import { filterRows, sortRows } from "./live-attendance";
 import { OpdPlan } from "./opd";
 import { holidaysFrom, planRows, planSummary, seatsFrom } from "./opd-logic";
@@ -13,8 +12,7 @@ import { defaultCompulsory, slotsByDay } from "./timetable";
 import { cohortTotals } from "./tracker-logic";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined }) }));
-const toastMock = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
-vi.mock("sonner", () => ({ toast: toastMock }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 
 const row = (o: Partial<ClinicAttendanceRow>): ClinicAttendanceRow => ({ userId: "u", name: "A", roll: null, status: "upcoming", inAt: null, outAt: null, late: false, minutes: null, manual: false, note: null, earlyLeaveAt: null, ...o });
 
@@ -112,136 +110,6 @@ describe("timetable", () => {
   it("OPD is not for everyone, classes are", () => {
     expect(defaultCompulsory("opd_evening")).toBe(false);
     expect(defaultCompulsory("class")).toBe(true);
-  });
-});
-
-describe("leave queue", () => {
-  const q: ClinicLeaveQueue = {
-    v: 1,
-    requests: [
-      { id: "r1", userId: "u1", cohortId: "c1", kind: "leave", sessions: [{ id: "s", date: "2026-11-21", start: "10:00", title: "Saturday class" }], leaveAt: null, reason: "Family", status: "pending", overLimit: true, cost: 1, decidedAt: null, decisionNote: null, createdAt: "x", name: "Zoya Qureshi", roll: null, balance: { allowance: 5, used: 5, pending: 1, left: 0 }, overLimitNow: true },
-    ],
-  };
-  it("a long queue gets a finder; a short one stays plain", () => {
-    const many: ClinicLeaveQueue = { v: 1, requests: Array.from({ length: 9 }, (_, i) => ({ ...q.requests[0], id: `r${i}`, name: i === 4 ? "Asha Rao" : `Student ${i}`, overLimit: i === 4, overLimitNow: i === 4, kind: i === 2 ? ("early" as const) : ("leave" as const) })) };
-    const { unmount } = render(<LeaveQueue data={q} decide={vi.fn()} canWrite={false} />);
-    expect(screen.queryByRole("textbox", { name: "Find a student" })).toBeNull();
-    unmount();
-    render(<LeaveQueue data={many} decide={vi.fn()} canWrite={false} />);
-    expect(screen.getByRole("button", { name: "Beyond allowance 1" })).toBeInTheDocument();
-    fireEvent.change(screen.getByRole("textbox", { name: "Find a student" }), { target: { value: "ash" } });
-    expect(screen.getByRole("status").textContent).toBe("1 of 9");
-    expect(screen.getByRole("link", { name: "Asha Rao" }).getAttribute("href")).toBe("/admin/students/u1?tab=clinic&cohort=c1");
-  });
-  it("marks beyond allowance and hides Approve for View Admin", () => {
-    render(<LeaveQueue data={q} decide={vi.fn()} canWrite={false} />);
-    expect(screen.getByText("Beyond allowance")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
-  });
-  it("Super Admin gets Approve and Reject", () => {
-    render(<LeaveQueue data={q} decide={vi.fn()} canWrite />);
-    expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Reject" })).toBeInTheDocument();
-  });
-  it("Approve shows on the row at once; a refusal puts Waiting back and says why", async () => {
-    let answer!: (v: { ok: false; error: string }) => void;
-    const decide = vi.fn(() => new Promise<{ ok: false; error: string }>((r) => (answer = r)));
-    render(<LeaveQueue data={q} decide={decide} canWrite />);
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Approve" })));
-    expect(screen.getByText("Approved")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
-    await act(async () => answer({ ok: false, error: "Already decided." }));
-    expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
-    expect(screen.getByRole("alert").textContent).toBe("Not saved. Already decided.");
-  });
-  it("an accepted decision stays on the row and says Saved", async () => {
-    const decide = vi.fn(async () => ({ ok: true as const, data: null }));
-    render(<LeaveQueue data={q} decide={decide} canWrite />);
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Reject" })));
-    expect(screen.getByText("Not approved")).toBeInTheDocument();
-    expect(screen.getByText("Saved")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Reject" })).toBeNull();
-  });
-  const decided: ClinicLeaveQueue = { v: 1, requests: [{ ...q.requests[0]!, status: "approved", overLimit: false, overLimitNow: false, decidedAt: "2026-11-20T00:00:00Z" }] };
-  it("a decided leave can be changed with a note; View Admin cannot", async () => {
-    const { unmount } = render(<LeaveQueue data={decided} decide={vi.fn()} canWrite={false} />);
-    expect(screen.queryByRole("button", { name: "Change to not approved" })).toBeNull();
-    unmount();
-    const decide = vi.fn(async () => ({ ok: true as const, data: null }));
-    render(<LeaveQueue data={decided} decide={decide} canWrite />);
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Change to not approved" })));
-    expect(screen.getByText(/gives the leave back/)).toBeInTheDocument();
-    // No note: said plainly, nothing sent.
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Change it" })));
-    expect(decide).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert").textContent).toBe("Write a short note for the student: why it changed.");
-    fireEvent.change(screen.getByPlaceholderText("Note to the student"), { target: { value: "Wrong date" } });
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Change it" })));
-    expect(decide).toHaveBeenCalledWith("r1", { decision: "reject", note: "Wrong date", change: true });
-    expect(screen.getByText("Not approved")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Change to approved" })).toBeInTheDocument();
-  });
-});
-
-describe("leave queue: beyond allowance, bulk, Undo, days off in the same list", () => {
-  const base = { userId: "u1", cohortId: "c1", kind: "leave" as const, sessions: [{ id: "s", date: "2026-12-21", start: "10:00", title: "Ward round" }], leaveAt: null, reason: "Family", status: "pending" as const, overLimit: true, cost: 1, decidedAt: null, decisionNote: null, roll: null, balance: { allowance: 2, used: 2, pending: 2, left: 0 }, overLimitNow: true };
-  const two: ClinicLeaveQueue = { v: 1, requests: [{ ...base, id: "a1", name: "Asha Rao", createdAt: "2026-12-19T01:00:00Z" }, { ...base, id: "b2", userId: "u2", name: "Bina Shah", createdAt: "2026-12-19T02:00:00Z" }] };
-  const daysOff = [{ id: "g1", userId: "u3", cohortId: "c1", name: "Chitra Iyer", roll: "R3", from: "2026-12-21", to: "2026-12-24", days: 4, status: "pending" as const, reason: "Fever since last night", byAdmin: false, createdAt: "2026-12-20T01:00:00Z" }];
-
-  it("tick all, Approve together; Undo puts them back to waiting", async () => {
-    const decideMany = vi.fn(async (b: { ids: string[]; decision: string }) => ({ ok: true as const, data: { done: b.ids.map((id) => ({ ...two.requests.find((r) => r.id === id)!, status: b.decision === "undo" ? ("pending" as const) : ("approved" as const) })), failed: [] } }));
-    render(<LeaveQueue data={two} decide={vi.fn()} decideMany={decideMany} canWrite />);
-    fireEvent.click(screen.getByRole("checkbox", { name: "Tick all waiting" }));
-    expect(screen.getByRole("status").textContent).toBe("2 ticked");
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Approve 2" })));
-    expect(decideMany).toHaveBeenCalledWith({ ids: ["a1", "b2"], decision: "approve" });
-    expect(toastMock.success).toHaveBeenCalledWith("Approved: 2 requests.", expect.objectContaining({ action: expect.objectContaining({ label: "Undo" }) }));
-    const undo = toastMock.success.mock.calls.at(-1)![1].action.onClick as () => void;
-    await act(async () => undo());
-    expect(decideMany).toHaveBeenLastCalledWith({ ids: ["a1", "b2"], decision: "undo" });
-  });
-
-  it("a bulk where some could not be changed says how many and why", () => {
-    expect(bulkLine("reject", { done: [two.requests[0]!], failed: [{ id: "b2", message: "This request was already decided." }] })).toEqual({ done: "Not approved: 1 request.", failed: "1 not changed. This request was already decided." });
-  });
-
-  it("no ticks for View Admin or a page without bulk", () => {
-    const { unmount } = render(<LeaveQueue data={two} decide={vi.fn()} decideMany={vi.fn()} canWrite={false} />);
-    expect(screen.queryByRole("checkbox")).toBeNull();
-    unmount();
-    render(<LeaveQueue data={two} decide={vi.fn()} canWrite />);
-    expect(screen.queryByRole("checkbox")).toBeNull();
-  });
-
-  it("a single Approve has Undo too", async () => {
-    const decideMany = vi.fn(async () => ({ ok: true as const, data: { done: [], failed: [] } }));
-    render(<LeaveQueue data={{ v: 1, requests: [two.requests[0]!] }} decide={vi.fn(async () => ({ ok: true as const, data: null }))} decideMany={decideMany} canWrite />);
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Approve" })));
-    expect(toastMock.success).toHaveBeenLastCalledWith("Approved: Asha Rao.", expect.objectContaining({ action: expect.objectContaining({ label: "Undo" }) }));
-    await act(async () => (toastMock.success.mock.calls.at(-1)![1].action.onClick as () => void)());
-    expect(decideMany).toHaveBeenCalledWith({ ids: ["a1"], decision: "undo" });
-  });
-
-  it("a long reason shows in full with Read all, never cut off for good", () => {
-    const long = "My grandmother is in hospital in Jaipur. ".repeat(10).trim();
-    render(<LeaveQueue data={{ v: 1, requests: [{ ...two.requests[0]!, reason: long }] }} decide={vi.fn()} canWrite={false} />);
-    expect(screen.getByText(long)).toBeInTheDocument();
-    const more = screen.getByRole("button", { name: "Read all" });
-    fireEvent.click(more);
-    expect(screen.getByRole("button", { name: "Show less" })).toHaveAttribute("aria-expanded", "true");
-  });
-
-  it("days off OPD sit in the same list with their reason; Approve has Undo back to waiting", async () => {
-    const patchRange = vi.fn(async (_id: string, b: { status?: string }) => ({ ok: true as const, data: { range: { ...daysOff[0]!, status: (b.status ?? "pending") as "pending" } } }));
-    render(<LeaveQueue data={{ ...two, daysOff }} decide={vi.fn()} decideMany={vi.fn()} patchRange={patchRange} canWrite />);
-    expect(screen.getByRole("link", { name: "Chitra Iyer" })).toBeInTheDocument();
-    expect(screen.getByText("Fever since last night")).toBeInTheDocument();
-    expect(screen.getByText("Days off OPD")).toBeInTheDocument();
-    const rows = screen.getAllByRole("button", { name: "Approve" });
-    await act(async () => fireEvent.click(rows[rows.length - 1]!));
-    expect(patchRange).toHaveBeenCalledWith("g1", { cohortId: "c1", status: "approved" });
-    await act(async () => (toastMock.success.mock.calls.at(-1)![1].action.onClick as () => void)());
-    expect(patchRange).toHaveBeenLastCalledWith("g1", { cohortId: "c1", status: "pending" });
   });
 });
 

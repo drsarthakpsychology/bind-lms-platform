@@ -16,7 +16,6 @@ import { canTakeBack, RANGE_STATE, rangeLine, readRanges } from "@/clinic/plan";
 import { joins, nextSpan } from "@/clinic/range-pick";
 import { AWAY_WORDS, spanWords } from "@/clinic/away-cal";
 import { AvailabilityScreen } from "@/clinic/screens/availability";
-import { AdminOpdBoardScreen } from "@/clinic/admin/board";
 import { AdminOpdStudentScreen } from "@/clinic/admin/student-sheet";
 import { useLocalSearchParams } from "expo-router";
 import { ToastHost } from "@/ds/toast";
@@ -117,18 +116,6 @@ describe("Dates you cannot come: one calendar for single days and stretches", ()
     return d;
   };
   const tap = (d: string) => fireEvent.press(screen.getByTestId(`opd-form-away-${d}`));
-  const order = (...ids: string[]) => {
-    const seen: string[] = [];
-    type Node = { props?: { testID?: string }; children?: (Node | string)[] | null };
-    const walk = (n: Node | Node[] | string | null) => {
-      if (!n || typeof n === "string") return;
-      if (Array.isArray(n)) return n.forEach(walk);
-      if (n.props?.testID) seen.push(n.props.testID);
-      (n.children ?? []).forEach((c) => walk(c));
-    };
-    walk(screen.toJSON() as never);
-    return ids.map((id) => seen.indexOf(id));
-  };
 
   it("the one form, step by step: morning or evening first, then the dates you cannot come, then the review", async () => {
     await render(<AvailabilityScreen />);
@@ -282,31 +269,10 @@ describe("Dates you cannot come: one calendar for single days and stretches", ()
   });
 });
 
-describe("admin: days away to approve and each student's stretches", () => {
+describe("admin: each student's stretches", () => {
   beforeAll(() => signInAs("admin@example.com"));
   afterEach(() => (useLocalSearchParams as jest.Mock).mockReturnValue({}));
 
-  it("the board lists stretches waiting for approval; Approve saves at once and Undo puts it back to waiting", async () => {
-    const patch = jest.spyOn(api, "patch");
-    await render(withToast(<AdminOpdBoardScreen />));
-    const box = await screen.findByTestId("board-away", {}, { timeout: 8000 });
-    expect(box).toBeTruthy();
-    const approve = screen.getAllByTestId(/^board-away-.+-approve$/)[0]!;
-    const id = String(approve.props.testID).replace(/^board-away-/, "").replace(/-approve$/, "");
-    await fireEvent.press(approve);
-    await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Approved: .+, .+ days\.$/));
-    expect(patch).toHaveBeenCalledWith(`/clinic/admin/opd/away-ranges/${id}`, expect.objectContaining({ status: "approved" }));
-    await fireEvent.press(screen.getByTestId("toast-action"));
-    await wf(() => expect(patch).toHaveBeenLastCalledWith(`/clinic/admin/opd/away-ranges/${id}`, expect.objectContaining({ status: "pending" })));
-    await wf(() => expect(screen.getByTestId("board-away")).toBeTruthy());
-  });
-  it("Decline from the board", async () => {
-    const patch = jest.spyOn(api, "patch");
-    await render(withToast(<AdminOpdBoardScreen />));
-    await fireEvent.press((await screen.findAllByTestId(/^board-away-.+-decline$/, {}, { timeout: 8000 }))[0]!);
-    await wf(() => expect(patch).toHaveBeenCalledWith(expect.stringMatching(/^\/clinic\/admin\/opd\/away-ranges\//), expect.objectContaining({ status: "declined" })));
-    await wf(() => expect(screen.queryByTestId("board-away")).toBeNull());
-  });
   it("a student's stretches: add, then remove with Undo by the status it had", async () => {
     const board = await (async () => {
       const r = (await api.get<W.ClinicOpdBoard>("/clinic/admin/opd/board")) as W.ClinicOpdBoard;

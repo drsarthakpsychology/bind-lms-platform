@@ -2,7 +2,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { ClinicDayRequestQueue, ClinicRoundAdmin, ClinicRoundPreview } from "@/lib/app-api/contract";
+import type { ClinicRoundAdmin, ClinicRoundPreview } from "@/lib/app-api/contract";
 import { PrefsTab, RoundNotReady } from "./round";
 import { RoundLeads } from "./round-leads";
 import {
@@ -24,7 +24,6 @@ import {
 } from "./round-logic";
 import { GiveDaysAgain, RoundPreview } from "./round-preview";
 import { PLANNER_ON_LINE, RoundMake, makeBlockedWhy } from "./round-make";
-import { DayRequestQueue, noReplacementLine } from "./team-schedule";
 import { addDays, localDate } from "@/lib/clinic/time";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => undefined, refresh: () => undefined }) }));
@@ -153,7 +152,6 @@ describe("OPD schedule words", () => {
     expect(remindAsk(25)).toBe("Remind 25 students who have not answered?");
     expect(remakeAsk(0)).toBeNull();
     expect(remakeAsk(3)).toBe("You made 3 changes by hand. Keep those moves?");
-    expect(noReplacementLine("Asha", "2027-01-05")).toBe("Asha loses Tue 5 Jan and gets no other day. Asha is told.");
     expect(publishedLine({ published: 260, removed: 0, notified: 66, teams: 11, archived: 0, already: false })).toBe("Published. 66 students told.");
     expect(publishedLine({ published: 0, removed: 0, notified: 0, teams: 11, archived: 0, already: true })).toBe("This schedule was already published. Nobody was told again.");
     expect(shuffleAsk(preview())).toEqual({ moved: 1, title: "You moved 1 student by hand. Keep those moves?", body: null });
@@ -413,154 +411,6 @@ describe("OPD schedule screens", () => {
     expect(screen.getByTestId("make-why").textContent).toMatch(/no leads are picked/);
     expect(makeBlockedWhy({ stillOpen: false, noLeads: false, days: 3, dates: 5, from: "2027-01-04", to: "2027-02-28" })).toBeNull();
     expect(makeBlockedWhy({ stillOpen: true, noLeads: false, days: 3, dates: 5, from: "a", to: "b" })).toMatch(/still open/);
-  });
-
-  it("change requests: approve with no replacement asks first", async () => {
-    const decide = vi.fn(async () => ({ ok: true as const, data: {} }));
-    const data = {
-      v: 1,
-      ready: true,
-      requests: [{ id: "r2", weekday: 0, reason: "Exam", status: "pending", decisionNote: null, createdAt: "2026-12-20T00:00:00Z", decidedAt: null, userId: "u1", name: "Asha", roll: null, batch: "morning", teamName: "Cortex", warning: null, kind: "date", fromDate: "2027-01-05", toBatch: null, replacements: [] }],
-    } as unknown as ClinicDayRequestQueue;
-    render(<DayRequestQueue data={data} decide={decide} canWrite label="Change requests" />);
-    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
-    expect(decide).not.toHaveBeenCalled();
-    expect(screen.getByText("Approve with no replacement?")).toBeTruthy();
-    expect(screen.getByText("Asha loses Tue 5 Jan and gets no other day. Asha is told.")).toBeTruthy();
-    await act(async () => {
-      fireEvent.click(screen.getAllByRole("button", { name: "Approve" }).at(-1)!);
-    });
-    expect(decide).toHaveBeenCalledWith("r2", { decision: "approve", apply: { toDate: null } });
-  });
-
-  it("change requests: the not ready line can name the OPD preferences update", () => {
-    render(<DayRequestQueue data={{ v: 1, ready: false, requests: [] }} decide={vi.fn()} canWrite label="Change requests" notReady="Change requests are not switched on yet. They start once the OPD preferences database update is run." />);
-    expect(screen.getByText(/OPD preferences database update/)).toBeTruthy();
-  });
-
-  it("change requests: approve with a replacement date", async () => {
-    const decide = vi.fn(async () => ({ ok: true as const, data: {} }));
-    const data = {
-      v: 1,
-      ready: true,
-      requests: [
-        {
-          id: "r1",
-          weekday: 0,
-          reason: "Family wedding",
-          status: "pending",
-          decisionNote: null,
-          createdAt: "2026-12-20T00:00:00Z",
-          decidedAt: null,
-          userId: "u1",
-          name: "Asha",
-          roll: null,
-          batch: "morning",
-          teamName: "Cortex",
-          warning: null,
-          kind: "date",
-          fromDate: "2027-01-05",
-          toBatch: null,
-          replacements: [{ date: "2027-01-07", batch: "morning", teamKey: "k2", teamName: "Pons", freeSeats: 2, ticked: true }],
-        },
-      ],
-    } as unknown as ClinicDayRequestQueue;
-    render(<DayRequestQueue data={data} decide={decide} canWrite label="Change requests" />);
-    expect(screen.getByText("I cannot come on Tue 5 Jan")).toBeTruthy();
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Approve" }));
-    });
-    expect(decide).toHaveBeenCalledWith("r1", { decision: "approve", apply: { toDate: "2027-01-07", toBatch: "morning" } });
-    expect(screen.getByRole("button", { name: "Not approve" })).toBeTruthy();
-  });
-
-  it("change requests: two free slots on one date keep the picked time of day", async () => {
-    const decide = vi.fn(async () => ({ ok: true as const, data: {} }));
-    const data = {
-      v: 1,
-      ready: true,
-      requests: [
-        {
-          id: "r5",
-          weekday: 0,
-          reason: "Exam",
-          status: "pending",
-          decisionNote: null,
-          createdAt: "2026-12-20T00:00:00Z",
-          decidedAt: null,
-          userId: "u1",
-          name: "Asha",
-          roll: null,
-          batch: "morning",
-          teamName: "Cortex",
-          warning: null,
-          kind: "date",
-          fromDate: "2027-01-05",
-          toBatch: null,
-          replacements: [
-            { date: "2027-01-07", batch: "morning", teamKey: "k1", teamName: "Cortex", freeSeats: 1, ticked: true },
-            { date: "2027-01-07", batch: "evening", teamKey: "k2", teamName: "Pons", freeSeats: 1, ticked: false },
-          ],
-        },
-      ],
-    } as unknown as ClinicDayRequestQueue;
-    render(<DayRequestQueue data={data} decide={decide} canWrite label="Change requests" />);
-    // The evening slot is the second radio; the first (morning) is preselected.
-    const radios = screen.getAllByRole("radio");
-    fireEvent.click(radios[1]!);
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Approve" }));
-    });
-    expect(decide).toHaveBeenCalledWith("r5", { decision: "approve", apply: { toDate: "2027-01-07", toBatch: "evening" } });
-  });
-
-  const decidedRow = (o: Record<string, unknown>) =>
-    ({ v: 1, ready: true, requests: [{ id: "r3", weekday: 0, reason: "Exam", decisionNote: null, createdAt: "2026-12-20T00:00:00Z", decidedAt: "2026-12-21T00:00:00Z", userId: "u1", name: "Asha", roll: null, batch: "morning", teamName: "Cortex", warning: null, toBatch: null, ...o }] }) as unknown as ClinicDayRequestQueue;
-
-  it("change requests: a decided one can be changed with a note; view admins see no button", async () => {
-    const decide = vi.fn(async () => ({ ok: true as const, data: {} }));
-    const data = decidedRow({ status: "approved", kind: "date", fromDate: "2027-01-05" });
-    const { unmount } = render(<DayRequestQueue data={data} decide={decide} canWrite={false} label="Change requests" />);
-    expect(screen.queryByRole("button", { name: "Change to not approved" })).toBeNull();
-    unmount();
-    render(<DayRequestQueue data={data} decide={decide} canWrite label="Change requests" />);
-    fireEvent.click(screen.getByRole("button", { name: "Change to not approved" }));
-    expect(screen.getByText(/Asha gets Tue 5 Jan back and loses the date given instead/)).toBeTruthy();
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Change it" }));
-    });
-    expect(decide).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert").textContent).toBe("Write a short note for the student: why it changed.");
-    fireEvent.change(screen.getByPlaceholderText("Note to the student"), { target: { value: "Seat freed" } });
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Change it" }));
-    });
-    expect(decide).toHaveBeenCalledWith("r3", { decision: "reject", note: "Seat freed", change: true });
-  });
-
-  it("change requests: not approved to approved offers the replacement dates again", async () => {
-    const decide = vi.fn(async () => ({ ok: true as const, data: {} }));
-    const data = decidedRow({ status: "rejected", kind: "date", fromDate: "2027-01-05", replacements: [{ date: "2027-01-07", batch: "morning", teamKey: "k2", teamName: "Pons", freeSeats: 2, ticked: false }] });
-    render(<DayRequestQueue data={data} decide={decide} canWrite label="Change requests" />);
-    expect(screen.queryByText("Give them instead")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Change to approved" }));
-    expect(screen.getByText("Give them instead")).toBeTruthy();
-    fireEvent.change(screen.getByPlaceholderText("Note to the student"), { target: { value: "OK after all" } });
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Change it" }));
-    });
-    expect(decide).toHaveBeenCalledWith("r3", { decision: "approve", note: "OK after all", change: true, apply: { toDate: "2027-01-07", toBatch: "morning" } });
-  });
-
-  it("weekday requests: a decided one can be changed too", async () => {
-    const decide = vi.fn(async () => ({ ok: true as const, data: {} }));
-    render(<DayRequestQueue data={decidedRow({ status: "approved", weekday: 2 })} decide={decide} canWrite />);
-    fireEvent.click(screen.getByRole("button", { name: "Change to not approved" }));
-    fireEvent.change(screen.getByPlaceholderText("Note to the student"), { target: { value: "Tuesdays are full" } });
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Change it" }));
-    });
-    expect(decide).toHaveBeenCalledWith("r3", { decision: "reject", note: "Tuesdays are full", change: true });
   });
 });
 

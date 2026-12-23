@@ -243,6 +243,26 @@ async function undoChange(db: Db, row: DayRequestRow, actor: string, now: number
   await internals.liveEdit(db, cur.id, { action: "move", userId, toTeamId: teamId, notify: false }, actor, now);
 }
 
+/** Take back a decision: the request waits again; an approved one has its days put back first. Refuses (and changes nothing) when the days cannot go back. */
+export async function takeBackChange(db: Db, current: DayRequestRow, actor: string, now: number): Promise<void> {
+  const row: DayRequestRow = { ...current };
+  if (row.status !== "approved" && row.status !== "rejected") throw new ApiFail("conflict", row.status === "pending" ? "This request is already waiting." : "The student withdrew this request.");
+  const back = { status: "pending", decided_by: null, decided_at: null, decision_note: null };
+  const claimed = await db.from("clinic_day_requests").update(back).eq("id", row.id).eq("status", row.status).select("id");
+  if (claimed.error?.code === "23505") throw new ApiFail("conflict", "This student has a newer request. Decide that one instead.");
+  if (!must(claimed, [] as { id: string }[]).length) throw new ApiFail("conflict", "This request just changed. Reload to see it.");
+  if (row.status === "approved" && (row.kind === "date" || row.kind === "batch")) {
+    try {
+      await undoChange(db, row, actor, now);
+    } catch (e) {
+      await db.from("clinic_day_requests").update({ status: row.status, decided_by: row.decided_by, decided_at: row.decided_at, decision_note: row.decision_note }).eq("id", row.id).eq("status", "pending");
+      throw e;
+    }
+    must(await db.from("clinic_day_requests").update({ applied: null }).eq("id", row.id), null);
+  }
+  await notifyClinic({ userIds: [row.user_id], title: "OPD request waiting again", text: "The admin took back the decision on your OPD request. It is waiting again.", sentBy: actor, link: "/opd" });
+}
+
 /**
  * Turns a decided change request the other way, with a note the student sees.
  * Not approved to approved applies the change now (checked like a new approval);

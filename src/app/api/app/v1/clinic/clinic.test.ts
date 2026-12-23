@@ -644,7 +644,7 @@ describe("clinic: the OPD generator end to end", () => {
     expect((await get(student, `/clinic/admin/students/${OUTSIDER}?cohort=${COHORT}`, T.view, { id: OUTSIDER })).status).toBe(404);
     const rem = await send(remind, "/clinic/admin/opd/remind", T.admin, { cohortId: COHORT });
     expect(rem.data.notified).toBe(1);
-    expect(G.db.tables.notifications!.at(-1)).toMatchObject({ user_id: STUDENT_ID, title: "Send your OPD case log" });
+    expect(G.db.tables.notifications!.at(-1)).toMatchObject({ user_id: STUDENT_ID, title: "Send your OPD cases" });
   });
 
   it("generation needs a date range", async () => {

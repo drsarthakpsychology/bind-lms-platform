@@ -2,7 +2,8 @@ import Link from "next/link";
 
 import { opdPrefsCount } from "@/lib/clinic/engine/actions";
 import { cn } from "@/lib/utils";
-import { loadChangeRequests, loadRoundAdmin } from "../../../_clinic/round-bridge";
+import { loadWaitingRequests } from "../../../_clinic/bridge";
+import { loadRoundAdmin } from "../../../_clinic/round-bridge";
 import { ViewTabs } from "../../_v2/kit";
 import { opdSteps, stepOf, stepStatus, type OpdPlace, type OpdStepFacts } from "./opd-steps-logic";
 import { DATES_WORDS, datesMissing } from "./opd-list-logic";
@@ -12,7 +13,7 @@ async function loadFacts(cohortId: string): Promise<OpdStepFacts> {
   const [prefs, round, waiting] = await Promise.all([
     opdPrefsCount(cohortId).catch(() => null),
     loadRoundAdmin(cohortId).catch(() => null),
-    loadChangeRequests(cohortId, "pending").catch(() => null),
+    loadWaitingRequests(cohortId).catch(() => null),
   ]);
   const p = prefs && prefs.ok ? prefs.data : null;
   const r = round && round.ok && round.data.ready ? round.data.round : null;
@@ -21,14 +22,14 @@ async function loadFacts(cohortId: string): Promise<OpdStepFacts> {
     filled: p ? p.filled : null,
     waiting: p ? p.waiting : null,
     round: r ? { status: r.status, open: r.open, closesAt: r.closesAt, endDate: r.endDate, leads: r.leadIds.length } : null,
-    requests: waiting && waiting.ok && waiting.data.ready ? waiting.data.requests.length : null,
+    requests: waiting && waiting.ok ? waiting.data : null,
     datesMissing: datesMissing(p),
   };
 }
 
 /**
  * The OPD area's steps, in order, at the top of every OPD page: 1 OPD list,
- * 2 Choices, 3 Arrange, 4 Schedule, 5 Requests, 6 Case papers, 7 Progress.
+ * 2 Choices, 3 Arrange, 4 Schedule, 5 Requests, 6 Case PDFs, 7 Progress.
  * Each with one line saying where it stands. Under it, the pages of the step
  * that is open (only when the step has more than one).
  */

@@ -76,8 +76,8 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
         <Link href={`/admin/clinic/opd-board${q}`} className={btn.quiet}>
           OPD
         </Link>
-        <Link href={`/admin/clinic/leave${q}`} className={btn.quiet}>
-          Leave
+        <Link href={`/admin/clinic/requests${q}`} className={btn.quiet}>
+          Requests
           {data.pendingLeave ? <span className="type-num text-muted-foreground">{data.pendingLeave}</span> : null}
         </Link>
         <Link href={`/admin/clinic/attendance${q}`} className={btn.quiet}>
@@ -109,8 +109,8 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
           <p className="mb-3 flex min-w-0 flex-wrap gap-x-4 gap-y-1 type-small type-num">
             {late(data.sessions) ? <span>{late(data.sessions)} late</span> : null}
             {data.pendingLeave ? (
-              <Link href={`/admin/clinic/leave${q}`} className={nameLink}>
-                {data.pendingLeave} leave {data.pendingLeave === 1 ? "request" : "requests"} waiting
+              <Link href={`/admin/clinic/requests${q}`} className={nameLink}>
+                {data.pendingLeave} {data.pendingLeave === 1 ? "request" : "requests"} waiting
               </Link>
             ) : null}
             {data.logsDue ? (

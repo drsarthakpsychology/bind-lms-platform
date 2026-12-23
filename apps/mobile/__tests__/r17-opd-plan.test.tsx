@@ -14,13 +14,12 @@ import type * as W from "@/api/contract";
 import { ApiFailure } from "@/api/errors";
 import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
-import { clinicCalls } from "@/clinic/api";
 import { setPlanMock } from "@/clinic/mock-plan";
 import { caseTitle, checkPdf, newPaperJob, paperLine, readMyCases, sizeOf, UNREADABLE, uploadPaper } from "@/clinic/papers";
 import { noDash, PLAN_WORDS, readMyPlan, readTodayPlan } from "@/clinic/plan";
 import * as S from "@/clinic/safe";
 import { availabilityBody, AvailabilityScreen, AVAIL_WORDS } from "@/clinic/screens/availability";
-import { OpdScreen, papersWord } from "@/clinic/screens/opd";
+import { OpdScreen } from "@/clinic/screens/opd";
 import { PapersScreen, splitCases } from "@/clinic/screens/papers";
 import { PlanPart } from "@/clinic/screens/plan-part";
 import { setPhoneOffsetForTest } from "@/clinic/logic";
@@ -83,7 +82,7 @@ describe("reading the plan", () => {
     expect(PLAN_WORDS.next(PLAN.upcoming[0]!, "2026-12-20")).toBe("Next OPD: Tue 22 Dec, morning, 11 am to 2 pm");
     expect(PLAN_WORDS.cases(4, 7)).toBe("Cases: 4 of 7 done. 3 to go.");
     expect(PLAN_WORDS.internship(PLAN)).toBe("Internship: 1 month. OPD from Mon 7 Dec.");
-    expect(PLAN_WORDS.papers(PLAN.papers)).toBe("Case papers to upload: 2 (1 late)");
+    expect(PLAN_WORDS.papers(PLAN.papers)).toBe("Case PDFs to send: 2 (1 late)");
     setPhoneOffsetForTest(-300);
     expect(PLAN_WORDS.next(PLAN.upcoming[0]!, "2026-12-21")).toBe("Next OPD: Tomorrow, morning, 11 am to 2 pm India time");
     for (const status of ["needs_details", "not_started", "waiting", "finished", "on_hold"] as const) {
@@ -107,7 +106,7 @@ describe("the plan card", () => {
     expect(screen.getByText("Also in this session: 2 from your team")).toBeTruthy();
     expect(screen.getByText(PLAN.updates[0]!.text)).toBeTruthy();
     expect(screen.getByTestId("opd-plan-papers-link")).toBeTruthy();
-    expect(screen.getByLabelText("Case papers, 2 to upload")).toBeTruthy();
+    expect(screen.getByLabelText("My cases, 2 to upload")).toBeTruthy();
   });
   it("shows teammate names when the server sends them", async () => {
     await render(<PlanPart plan={{ ...PLAN, upcoming: [{ ...PLAN.upcoming[0]!, teamMates: 2, teamMateNames: ["Riya", "Aman"] }] }} />);
@@ -137,15 +136,6 @@ describe("the OPD screen with a plan", () => {
     await render(<OpdScreen />);
     await wf(() => expect(screen.getByTestId("opd-cases-line")).toBeTruthy());
     expect(screen.queryByTestId("opd-plan")).toBeNull();
-  });
-  it("a case log tells how many papers the cases need, with a way to upload", async () => {
-    jest.spyOn(api, "post").mockResolvedValueOnce({ assignmentId: "x", date: "2026-12-19", batch: "morning", state: "done", log: { cases: 2, absent: false, note: null }, caseIds: ["c1", "c2"], papersDue: 2 });
-    const r = await clinicCalls.logCases({ assignmentId: "x", cases: 2 });
-    expect(r.papersDue).toBe(2);
-    expect(papersWord(2)).toBe("Upload 2 case papers.");
-    expect(papersWord(1)).toBe("Upload 1 case paper.");
-    jest.spyOn(api, "post").mockResolvedValueOnce({ assignmentId: "x", date: "2026-12-19", batch: "morning", state: "done", log: null });
-    expect((await clinicCalls.logCases({ assignmentId: "x", cases: 2 })).papersDue).toBe(0);
   });
 });
 
@@ -288,21 +278,26 @@ describe("the case papers screen", () => {
     );
     await wf(() => expect(screen.getByTestId("papers-todo")).toBeTruthy());
     expect(screen.getByText(/^Done offline at the district hospital, /)).toBeTruthy();
-    expect(screen.getByTestId("case-case-4")).toBeTruthy();
-    expect(screen.getByTestId("paper-case-2-case-line").props.children).toBe("Late. Upload it as soon as you can.");
-    await fireEvent.press(screen.getByTestId("paper-case-1-case-upload"));
+    expect(screen.queryByTestId("case-case-1")).toBeNull();
+    // Without the tick the file picker does not even open.
+    await fireEvent.press(screen.getByTestId("paper-case-4-case-upload"));
+    expect(screen.getByTestId("paper-case-4-case-error").props.children).toBe("Remove the patient's details, then tick the box.");
+    expect(File.pickFileAsync).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId("papers-clean"));
+    await fireEvent.press(screen.getByTestId("paper-case-4-case-upload"));
     await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Uploaded. Waiting for review."));
-    await wf(() => expect(screen.getByTestId("paper-case-1-case-line").props.children).toBe("Uploaded. Waiting for review."));
+    await wf(() => expect(screen.getByTestId("paper-case-4-case-line").props.children).toBe("Uploaded. Waiting for review."));
     await fireEvent.press(screen.getByTestId("toast-action"));
-    await wf(() => expect(screen.getByTestId("paper-case-1-case-upload")).toBeTruthy());
+    await wf(() => expect(screen.getByTestId("paper-case-4-case-upload")).toBeTruthy());
   });
   it("a picked file that is not a PDF is refused before anything is sent", async () => {
     (File.pickFileAsync as jest.Mock).mockResolvedValueOnce({ canceled: false, result: { uri: "file:///c.jpg", name: "photo.jpg", size: 2048 } });
     const post = jest.spyOn(api, "post");
     await render(<PapersScreen />);
-    await wf(() => expect(screen.getByTestId("paper-case-1-case-upload")).toBeTruthy());
-    await fireEvent.press(screen.getByTestId("paper-case-1-case-upload"));
-    await wf(() => expect(screen.getByTestId("paper-case-1-case-error").props.children).toBe("This is not a PDF. Scan it to PDF and try again."));
+    await wf(() => expect(screen.getByTestId("paper-case-4-case-upload")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("papers-clean"));
+    await fireEvent.press(screen.getByTestId("paper-case-4-case-upload"));
+    await wf(() => expect(screen.getByTestId("paper-case-4-case-error").props.children).toBe("This is not a PDF. Scan it to PDF and try again."));
     expect(post).not.toHaveBeenCalled();
   });
   it("before the database update it says so calmly", async () => {

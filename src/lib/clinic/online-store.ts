@@ -426,6 +426,27 @@ export async function undoOnline(db: Db, batchId: string, actor: string, now: nu
   return { undone };
 }
 
+/**
+ * Take back a decision: the request waits again as if it was never decided. An approval's online
+ * present goes with it (a check-in in person stays), so the attendance reads as before.
+ */
+export async function takeBackOnline(db: Db, id: string, actor: string, now: number): Promise<OnlineRequestRow> {
+  const rows = await requestsOf(db, { ids: [id] });
+  if (!rows) throw new ApiFail("unavailable", NOT_READY);
+  const row = rows[0] ? { ...rows[0] } : null;
+  if (!row) throw new ApiFail("not_found", "That request was not found. Reload the list.");
+  await assertSandbox([row.cohort_id]);
+  if (row.status === "pending") throw new ApiFail("conflict", "This request is already waiting.");
+  if (row.status === "withdrawn") throw new ApiFail("conflict", "The student withdrew this request.");
+  // The marks go first: a stop half way leaves an approved request that can be taken back again.
+  if (row.status === "approved") await removeMarks(db, await marksOfRequests(db, [id]));
+  const done = need(await db.from("clinic_online_requests").update({ status: "pending", decided_by: null, decided_at: null, decision_note: null, updated_at: new Date(now).toISOString() }).eq("id", id).eq("status", row.status).select("*"), [] as OnlineRequestRow[])[0];
+  if (!done) throw new ApiFail("conflict", "This request changed in the meantime. Reload the list.");
+  const s = (await sessionsById(db, [row.session_id])).get(row.session_id);
+  await notifyClinic({ userIds: [row.user_id], title: "Online request waiting again", text: `${noticeWhat([{ title: s?.title ?? "Class", date: s?.date ?? todayOf(now) }])}: the admin took back the decision. Your request is waiting again.`, sentBy: actor });
+  return done;
+}
+
 /** The assign screen: students, in-person classes between two dates (default today to 30 days on), and recent actions to undo. */
 export async function assignOptions(db: Db, cohort: string | null | undefined, from: string | null, to: string | null, now: number): Promise<ClinicOnlineAssignOptions> {
   const today = todayOf(now);

@@ -6,6 +6,7 @@ import type { ClinicMyOpdCases, ClinicMyOpdPlan, ClinicOpdCase } from "@/lib/app
 import { AvailabilityForm, monthsOf, stretchText } from "./availability-form";
 import { CasePapers, canUpload, newId, stateText } from "./case-papers";
 import { OpdHomeCard, OpdPlanCard, TENTATIVE, casesText, homeCardOf, namesLine, papersLine, statusLine } from "./opd-plan-card";
+import { PATIENT_DETAILS } from "./format";
 import { NOT_PDF, checkPdf, startsLikePdf, uploadPaper } from "./paper-upload";
 
 const refresh = vi.fn();
@@ -37,7 +38,7 @@ describe("My OPD card", () => {
     expect(screen.getByText(TENTATIVE)).toBeTruthy();
     expect(screen.getByText("Tuesday 22 Dec, morning, 11 am to 2 pm")).toBeTruthy();
     expect(screen.getByText(/4 of 7 cases done. 3 to go. 1 done offline./)).toBeTruthy();
-    expect(screen.getByText("Case papers to upload: 2 (1 late).")).toBeTruthy();
+    expect(screen.getByText("Case PDFs to send: 2 (1 late).")).toBeTruthy();
     expect(screen.getByText("2 from your team")).toBeTruthy();
     expect(screen.getByText(/Was: Sat 26 Dec, morning/)).toBeTruthy();
     expect(container.textContent).not.toMatch(DASH);
@@ -197,6 +198,10 @@ describe("case paper upload", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
     expect(screen.getByText("Due by Sun 20 Dec")).toBeTruthy();
     const file = pdf();
+    fireEvent.click(screen.getByText("Upload case paper (PDF)"));
+    expect(screen.getByText(PATIENT_DETAILS.missing)).toBeTruthy();
+    expect(actions.start).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("checkbox", { name: PATIENT_DETAILS.tick }));
     await act(async () => {
       fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [file] } });
     });

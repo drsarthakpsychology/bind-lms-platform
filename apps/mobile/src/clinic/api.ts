@@ -10,6 +10,7 @@ import type * as C from "./contract";
 import { addDays, mondayOf, todayIST } from "./logic";
 import * as S from "./safe";
 import { onlineQo } from "./online";
+import { readAdminVisits, readDecided, readRequests, readVisitDecided } from "./requests";
 
 /**
  * Clinic server data (docs/app/API_CONTRACT_CLINIC.md): schedule,
@@ -88,12 +89,6 @@ export const clinicCalls = {
   askEarly: async (body: W.ClinicEarlyLeaveBody) => S.leave(await api.post<unknown>("/clinic/leave/early", body)),
   cancelLeave: (id: string) => api.del<{ cancelled: true }>(`/clinic/leave/${enc(id)}`),
   setBatch: async (batch: C.Batch) => S.opdPage(await api.put<unknown>("/clinic/opd/batch", { batch } satisfies W.ClinicBatchBody)),
-  /** `papersDue`: the case papers this log still needs (adaptive OPD; 0 on older servers). */
-  logCases: async (body: W.ClinicCaseLogBody) => {
-    const r = await api.post<unknown>("/clinic/opd/logs", body);
-    const due = (r as { papersDue?: unknown } | null)?.papersDue;
-    return Object.assign(S.visit(r), { papersDue: typeof due === "number" && due > 0 ? Math.round(due) : 0 });
-  },
 };
 
 /* -------------------------------------------------------------- admin */
@@ -118,7 +113,10 @@ export const clinicAdminQo = {
   /** Attendance by session: by its own title, a name to find and a date range (default the last 30 days and the next 7). */
   sessionList: (f: { q?: string; from?: string; to?: string; kind?: string } = {}) => ({ queryKey: ak("session-list", JSON.stringify(f)), queryFn: async () => S.sessionList(await get("/clinic/admin/attendance/sessions", cq({ q: f.q || undefined, from: f.from || undefined, to: f.to || undefined, kind: f.kind || undefined }))) }),
   session: (id: string) => ({ queryKey: ak("session", id), queryFn: async () => S.sessionDetail(await get(`/clinic/admin/sessions/${enc(id)}/attendance`)) }),
-  leaves: (status: "pending" | "all") => ({ queryKey: ak("leaves", status), queryFn: async () => S.adminLeaveQueue(await get("/clinic/admin/leave", cq({ status }))) }),
+  /** Leave, OPD leave and online attendance asked for, in one answer. */
+  requests: () => ({ queryKey: ak("requests"), queryFn: async () => readRequests(await get("/clinic/admin/requests", cq())) }),
+  /** Case PDFs, one per student per OPD day. */
+  visits: () => ({ queryKey: ak("opd-visits"), queryFn: async () => readAdminVisits(await get("/clinic/admin/opd/visits", cq())) }),
   trackers: () => ({ queryKey: ak("trackers"), queryFn: async () => S.trackers(await get("/clinic/admin/trackers", cq())) }),
   timetable: () => ({
     queryKey: ak("timetable"),
@@ -166,9 +164,13 @@ export function useSessionList(f: { q?: string; from?: string; to?: string; kind
 
 /** The list refreshes every 10 seconds while the screen is open, so scans show as they come in. */
 export const useSessionDetail = (id: string, live = true) => useQuery({ ...clinicAdminQo.session(id), enabled: id.length > 0, refetchInterval: live ? 10_000 : false });
-export function useAdminLeaves(status: "pending" | "all") {
+export function useAdminRequests() {
   cohortStore.use((s) => s.id);
-  return useQuery(clinicAdminQo.leaves(status));
+  return useQuery(clinicAdminQo.requests());
+}
+export function useAdminVisits() {
+  cohortStore.use((s) => s.id);
+  return useQuery(clinicAdminQo.visits());
 }
 export function useClinicStudents() {
   cohortStore.use((s) => s.id);
@@ -196,8 +198,8 @@ export function clinicRouteReads(path: string[]): { queryKey: readonly unknown[]
   if (a === "admin" && b === "clinic") {
     if (!c) return [clinicAdminQo.today()];
     if ((c === "session" || c === "code") && d) return [clinicAdminQo.session(d)];
-    if (c === "leaves") return [clinicAdminQo.leaves("pending")];
-    if (c === "online") return [onlineQo.queue()];
+    if (c === "requests") return [clinicAdminQo.requests()];
+    if (c === "papers") return [clinicAdminQo.visits()];
     if (c === "sessions") return [clinicAdminQo.sessionList()];
     if (c === "allowances" || c === "trackers") return [clinicAdminQo.trackers()];
     if (c === "timetable") return [clinicAdminQo.timetable()];
@@ -223,12 +225,17 @@ export const adminClinicCalls = {
   /** In at the planned start and out at the planned end where missing, counted on time. */
   fullAttendance: async (sessionId: string, scope: W.ClinicOnTimeAllBody["scope"]) => S.bulkResult(await api.post<unknown>(`/clinic/admin/sessions/${enc(sessionId)}/attendance/full`, { scope } satisfies W.ClinicOnTimeAllBody)),
   csv: async (sessionId: string) => S.csvFile(await get(`/clinic/admin/sessions/${enc(sessionId)}/attendance/csv`)),
-  decide: (id: string, body: W.ClinicLeaveDecisionBody) => api.post<unknown>(`/clinic/admin/leave/${enc(id)}`, body),
-  /** Several at once (approve, reject), or Undo of recent decisions (back to waiting). */
-  decideMany: async (body: W.ClinicLeaveBulkBody) => S.leaveBulkResult(await api.post<unknown>("/clinic/admin/leave/bulk", body)),
+  /** Approve, decline or take back one request (leave, OPD leave or online). */
+  decideRequest: async (body: W.ClinicRequestDecideBody) => readDecided(await api.post<unknown>("/clinic/admin/requests/decide", body)),
+  /** Accept one OPD day's PDF (cases counted, student present), send it back, or take a decision back. */
+  decideVisit: async (paperId: string, body: W.ClinicVisitDecideBody) => readVisitDecided(await api.post<unknown>(`/clinic/admin/opd/visits/${enc(paperId)}`, body)),
+  /** Attendance a certificate needs in this batch, 0 to 100. */
+  setAttendanceMin: (cohortId: string, min: number) => api.put<{ min: number }>("/clinic/admin/attendance-min", { cohortId, min }),
   setLeaves: (cohortId: string, set: number, note: string, userIds?: string[]) => api.put<W.ClinicAllowanceResult>("/clinic/admin/allowances", { cohortId, userIds, set, note } satisfies W.ClinicAllowanceBody),
   setCases: (cohortId: string, base: number, userIds?: string[]) => api.put<{ changed: number }>("/clinic/admin/opd/quotas", { cohortId, userIds, base } satisfies W.ClinicQuotaBody),
-  extraCases: (cohortId: string, userId: string, count: number, note: string) => api.post<unknown>("/clinic/admin/opd/extras", { cohortId, userId, count, note } satisfies W.ClinicExtraBody),
+  extraCases: (cohortId: string, userId: string, count: number, note?: string) => api.post<unknown>("/clinic/admin/opd/extras", { cohortId, userId, count, ...(note ? { note } : {}) } satisfies W.ClinicExtraBody),
+  /** Takes one gift of extra cases away again. The base stays. */
+  removeExtra: (id: string) => api.del<unknown>(`/clinic/admin/opd/case-extras/${enc(id)}`),
   setBatch: (cohortId: string, userId: string, batch: C.Batch) => api.put<unknown>("/clinic/admin/opd/batch", { cohortId, userId, batch } satisfies W.ClinicAdminBatchBody),
   remind: (cohortId: string) => api.post<W.ClinicRemindResult>("/clinic/admin/opd/remind", { cohortId }),
   addSlot: (d: C.SlotDraft) => api.post<unknown>("/clinic/admin/timetable", slotBody(d)),

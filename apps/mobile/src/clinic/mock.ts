@@ -36,7 +36,7 @@ const ME = "u-student";
 const C2: W.ClinicCohortRef = { id: "c2", name: "Cohort Two" };
 const C1: W.ClinicCohortRef = { id: "c1", name: "Cohort One" };
 
-type Student = { id: string; name: string; roll: string; cohortId: string; batch: Batch | null; batchLocked: boolean; leaveAllowance: number; base: number; extras: { count: number; note: string | null; at: string }[]; allowanceLog: { old: number | null; new: number; note: string | null; at: string }[] };
+type Student = { id: string; name: string; roll: string; cohortId: string; batch: Batch | null; batchLocked: boolean; leaveAllowance: number; base: number; extras: { id?: string; count: number; note: string | null; at: string }[]; allowanceLog: { old: number | null; new: number; note: string | null; at: string }[] };
 type Sess = { id: string; date: string; start: string; end: string; kind: SessionKind; title: string; place: string | null; link: string | null; compulsory: boolean; cancelled: boolean; movedFrom: string | null; note: string | null; cohortIds: string[]; oneOff: boolean; slotId: string | null };
 type Slot = { id: string; weekday: Weekday; kind: SessionKind; title: string; start: string; end: string; place: string | null; link: string | null; cohortIds: string[]; compulsory: boolean; validFrom?: string | null; validTo?: string | null; skipDates?: string[] };
 type Scan = { inAt: string | null; outAt: string | null; manual: boolean; note: string | null; inAttempt?: string; outAttempt?: string; onTime?: { by: string; at: string } | null };
@@ -57,6 +57,9 @@ type State = {
   notes: Record<string, string>;
   secrets: Record<string, string>;
   settings: Settings;
+  /** What a student sent for an OPD day, by assignment id. `gave`: Accept made the attendance (Take back removes it). */
+  sent?: Record<string, { cases: number; paperId: string; name: string | null; state: "uploading" | "waiting" | "sent_back" | "accepted"; note: string | null; at: string; gave?: boolean }>;
+  attendanceMin?: number;
   draft: Plan | null;
   published: Plan;
   seq: number;
@@ -125,7 +128,7 @@ function fresh(): State {
   const students: Student[] = [
     st(ME, "Ananya Mehta", "VIBHA-000123", "evening"),
     st("u3", "Meera Pillai", "VIBHA-000118", "morning"),
-    { ...st("u5", "Sana Khan", "VIBHA-000142", "evening"), extras: [{ count: 2, note: "paid 12 Nov", at: iso(addDays(today, -4), "12:00") }] },
+    { ...st("u5", "Sana Khan", "VIBHA-000142", "evening"), extras: [{ id: "ex1", count: 2, note: "paid 12 Nov", at: iso(addDays(today, -4), "12:00") }] },
     st("u8", "Dev Malhotra", "VIBHA-000170", "morning"),
     st("u12", "Aditi Verma", "VIBHA-000186", "evening", 7),
     st("u6", "Arjun Nair", "VIBHA-000150", null),
@@ -402,10 +405,26 @@ function visits(s: State, id: string): W.ClinicVisit[] {
       const sess = s.sessions.find((x) => x.date === date && x.kind === (b === "morning" ? "opd_morning" : "opd_evening"));
       const onLeave = s.leaves.some((l) => l.userId === id && l.status === "approved" && l.kind === "leave" && l.sessions.some((x) => x.date === date));
       const state: W.ClinicVisit["state"] = log ? (log.absent ? "absent" : "done") : onLeave ? "on_leave" : date > today ? "upcoming" : date === today ? "today" : "due";
-      out.push({ assignmentId: aid(date, b, id), date, batch: b, start: sess?.start ?? TIMES[b].start, end: sess?.end ?? TIMES[b].end, sessionId: sess?.id ?? null, state, log: log ? { cases: log.cases, absent: log.absent, note: log.note } : null });
+      out.push({ assignmentId: aid(date, b, id), date, batch: b, start: sess?.start ?? TIMES[b].start, end: sess?.end ?? TIMES[b].end, sessionId: sess?.id ?? null, state, log: log ? { cases: log.cases, absent: log.absent, note: log.note } : null, ...(!log && s.sent?.[aid(date, b, id)]?.state === "waiting" ? { sent: true as const } : {}) });
     }
   }
   return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.batch === "morning" ? -1 : 1));
+}
+
+const word3 = (d: W.ClinicRequestDecideBody["decision"]): W.ClinicRequestItem["status"] => (d === "take_back" ? "waiting" : d === "approve" ? "approved" : "declined");
+
+/** My OPD days up to today, newest first, with what I sent for each. */
+function visitCases(s: State, id: string): W.ClinicVisitCase[] {
+  const today = todayIST(now());
+  return visits(s, id)
+    .filter((v) => v.date <= today && v.state !== "on_leave")
+    .map((v): W.ClinicVisitCase => {
+      const x = s.sent?.[v.assignmentId];
+      const sent = x && x.state !== "uploading" ? x : null;
+      const state: W.ClinicVisitCaseState = sent ? (sent.state as W.ClinicVisitCaseState) : v.log && !v.log.absent ? "accepted" : "to_send";
+      return { assignmentId: v.assignmentId, date: v.date, batch: v.batch, start: v.start, end: v.end, state, cases: sent?.cases ?? (v.log && !v.log.absent ? v.log.cases : null), paperId: sent?.paperId ?? null, fileName: sent?.name ?? null, sentAt: sent?.at ?? null, note: state === "sent_back" ? (sent?.note ?? null) : null, canSend: state !== "accepted" };
+    })
+    .reverse();
 }
 
 function balance(s: State, id: string): W.ClinicLeaveBalance {
@@ -514,7 +533,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
     const people = s.students.filter((p) => p.cohortId === cohortId);
     const findS = (id: string) => s.sessions.find((x) => x.id === id);
     // Adaptive OPD: the board, planner, days, why, history and papers (./mock-plan).
-    const planned = planMock?.planRoute(teamsCtx(cohortId, people), path);
+    const planned = path.startsWith("/clinic/admin/opd/visits") ? null : planMock?.planRoute(teamsCtx(cohortId, people), path);
     if (planned) return planned;
     const onAdmin = onlineMock?.onlineRoute(onlineCtx(cohortId));
     if (onAdmin) return onAdmin;
@@ -560,9 +579,10 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
             changed++;
           }
         } else if (action === "present" || action === "absent") {
-          // OPD only, as the server: present fills the planned times on time; absent keeps an empty mark.
-          if (!isOpd(x.kind) || (action === "present" ? !!cur?.inAt && !!cur.outAt : !!cur && !cur.inAt)) continue;
-          s.scans[key] = action === "present" ? { inAt: cur?.inAt ?? iso(x.date, x.start), outAt: iso(x.date, x.end), manual: true, note: null, onTime: { by: "admin", at: nowIso() } } : { inAt: null, outAt: null, manual: true, note: "Marked absent by the admin", onTime: null };
+          // As the server: present fills the planned times where they are missing; absent (OPD only) keeps an empty mark.
+          if ((!isOpd(x.kind) && action === "absent") || (action === "present" ? !!cur?.inAt && !!cur.outAt : !!cur && !cur.inAt)) continue;
+          if (action === "present" && !cur?.inAt) made?.add(id);
+          s.scans[key] = action === "present" ? { inAt: cur?.inAt ?? iso(x.date, x.start), outAt: cur?.outAt ?? iso(x.date, x.end), manual: true, note: null, onTime: { by: "admin", at: nowIso() } } : { inAt: null, outAt: null, manual: true, note: "Marked absent by the admin", onTime: null };
           changed++;
         } else if (action === "in") {
           const t = at ?? (x.date === today ? nowIso() : iso(x.date, x.start));
@@ -603,6 +623,96 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
 
     /** Nobody has a scan or a leave request on it (the server's "removable"). */
     const untouched = (x: Sess) => !Object.keys(s.scans).some((k) => k.startsWith(`${x.id}|`)) && !s.leaves.some((l) => (l.status === "pending" || l.status === "approved") && l.sessions.some((y) => y.id === x.id));
+    /** The one Requests page: leave, OPD leave (leave on an OPD session, days off, change requests) and online. */
+    const requestsOut = (): W.ClinicRequests => {
+      const sections: W.ClinicRequests["sections"] = { leave: { waiting: [], decided: [] }, opd: { waiting: [], decided: [] }, online: { waiting: [], decided: [] } };
+      const word = (x: string): W.ClinicRequestItem["status"] => (x === "pending" ? "waiting" : x === "approved" ? "approved" : "declined");
+      const put = (x: Omit<W.ClinicRequestItem, "name" | "roll">) => {
+        const p = studentOf(s, x.userId);
+        sections[x.section][x.status === "waiting" ? "waiting" : "decided"].push({ ...x, name: p?.name ?? null, roll: p?.roll ?? null });
+      };
+      const data = (r: RawResponse | null | undefined) => (r?.json as { data?: { requests?: Record<string, unknown>[] } } | undefined)?.data?.requests ?? [];
+      for (const l of s.leaves) {
+        if (l.status === "cancelled" || !people.some((p) => p.id === l.userId)) continue;
+        const opd = l.kind === "leave" && l.sessions.some((x) => isOpd(findS(x.id)?.kind ?? "other"));
+        const bal = balance(s, l.userId);
+        put({ id: l.id, section: opd ? "opd" : "leave", source: "leave", userId: l.userId, what: `${l.kind === "early" ? `Leave early at ${l.leaveAt}: ` : ""}${l.sessions.map((x) => `${x.title}, ${x.date}, ${x.start}`).join("; ")}`, reason: l.reason, status: word(l.status), note: l.decisionNote, createdAt: l.createdAt, decidedAt: l.decidedAt, leaves: l.cost ? { uses: l.cost, left: bal.left, over: l.status === "pending" ? bal.used + l.cost > bal.allowance : l.overLimit } : null });
+      }
+      for (const g of planMock?.queueDaysOff(teamsCtx(cohortId, people), "all") ?? []) put({ id: g.id, section: "opd", source: "range", userId: g.userId, what: `Days off OPD, ${g.from} to ${g.to}`, reason: g.reason, status: word(g.status), note: null, createdAt: g.createdAt, decidedAt: null, leaves: null });
+      for (const c of data(roundsMock?.roundsRoute({ ...teamsCtx(cohortId, people), method: "GET", seg: ["clinic", "admin", "opd", "day-requests"], query: { kinds: "all", status: "all" } })) as unknown as W.ClinicDayRequestQueue["requests"]) if (c.status !== "withdrawn") put({ id: c.id, section: "opd", source: "change", userId: c.userId, what: "Asked for an OPD change", reason: c.reason ?? null, status: word(c.status), note: c.decisionNote, createdAt: c.createdAt, decidedAt: c.decidedAt, leaves: null });
+      for (const o of data(onlineMock?.onlineRoute({ ...onlineCtx(cohortId), method: "GET", seg: ["clinic", "admin", "online"], query: { status: "all" } })) as unknown as W.ClinicOnlineQueueRow[]) put({ id: o.id, section: "online", source: "online", userId: o.userId, what: `${o.session.title}, ${o.session.date}, ${o.session.start}`, reason: o.reason, status: word(o.status), note: o.decisionNote, createdAt: o.createdAt, decidedAt: o.decidedAt, leaves: null });
+      return { v: 1, cohorts: [C2, C1], cohortId, canWrite: who === "admin", sections };
+    };
+    if (is("GET", "/clinic/admin/requests")) return ok(requestsOut());
+    if (is("POST", "/clinic/admin/requests/decide")) {
+      const b = body as unknown as W.ClinicRequestDecideBody;
+      const note = b.note?.trim() || null;
+      const done = (status: W.ClinicRequestItem["status"]) => ok<W.ClinicRequestDecideResult>({ ok: true, status, message: status === "waiting" ? "Taken back. It is waiting again." : status === "approved" ? "Approved. The student is told." : "Declined. The student is told." });
+      if (b.source === "leave") {
+        const l = s.leaves.find((x) => x.id === b.id);
+        if (!l) return fail(404, "not_found", "That request was not found. Reload the list.");
+        if ((b.decision === "take_back") === (l.status === "pending")) return fail(409, "conflict", l.status === "pending" ? "This request is already waiting." : "This request was already decided.");
+        Object.assign(l, { status: b.decision === "take_back" ? "pending" : b.decision === "approve" ? "approved" : "rejected", decisionNote: b.decision === "take_back" ? null : note, decidedAt: b.decision === "take_back" ? null : nowIso() });
+        return done(word3(b.decision));
+      }
+      if (b.source === "online" && b.decision === "take_back") {
+        if (!onlineMock?.takeBackOnlineMock(b.id)) return fail(409, "conflict", "This request is already waiting.");
+        return done("waiting");
+      }
+      const path2 = b.source === "online" ? ["online", "decide"] : b.source === "range" ? ["opd", "away-ranges", b.id] : ["opd", "day-requests", b.id];
+      const send = b.source === "online" ? { ids: [b.id], decision: b.decision, note } : b.source === "range" ? { cohortId, status: b.decision === "take_back" ? "pending" : b.decision === "approve" ? "approved" : "declined" } : { decision: b.decision === "approve" ? "approve" : "reject", note };
+      const r = clinicRoute(b.source === "range" ? "PATCH" : "POST", `/clinic/admin/${path2.join("/")}`, send, who);
+      return r && r.status === 200 ? done(word3(b.decision)) : (r ?? fail(404, "not_found", "That request was not found."));
+    }
+    // Case PDFs: one per student per OPD day.
+    if (is("GET", "/clinic/admin/opd/visits")) {
+      const out: W.ClinicAdminVisitCases = { v: 1, ready: true, cohorts: [C2, C1], cohortId, waiting: [], sentBack: [], accepted: [], notSent: [] };
+      for (const p of people)
+        for (const v of visitCases(s, p.id)) {
+          const row: W.ClinicAdminVisitCase = { ...v, userId: p.id, name: p.name, roll: p.roll, attendance: visits(s, p.id).some((x) => x.assignmentId === v.assignmentId && x.sessionId && s.scans[sk(x.sessionId, p.id)]?.inAt) ? "present" : "none" };
+          if (v.state === "waiting") out.waiting.push(row);
+          else if (v.state === "sent_back") out.sentBack.push(row);
+          else if (v.state === "accepted" && v.paperId) out.accepted.push(row);
+          else if (v.state === "to_send" && row.attendance === "present") out.notSent.push(row);
+        }
+      return ok(out);
+    }
+    if ((m = is("POST", "/clinic/admin/opd/visits/:id"))) {
+      const [aidOf, sent] = Object.entries(s.sent ?? {}).find(([, x]) => x.paperId === m![0]) ?? [];
+      const p = aidOf ? s.students.find((x) => visits(s, x.id).some((v) => v.assignmentId === aidOf)) : undefined;
+      const v = p ? visits(s, p.id).find((x) => x.assignmentId === aidOf) : undefined;
+      if (!sent || !p || !v) return fail(404, "not_found", "That PDF was not found. Reload the list.");
+      if (body.decision === "send_back") {
+        if (!String(body.note ?? "").trim()) return fail(400, "bad_request", "Write what the student has to fix.");
+        Object.assign(sent, { state: "sent_back", note: String(body.note).trim() });
+        return ok<W.ClinicVisitDecideResult>({ state: "sent_back", message: "Sent back. The student is told why." });
+      }
+      if (body.decision === "take_back") {
+        if (sent.state === "accepted") {
+          delete s.logs[vk(v.date, p.id)];
+          if (sent.gave && v.sessionId) delete s.scans[sk(v.sessionId, p.id)];
+        }
+        Object.assign(sent, { state: "waiting", note: null, gave: false });
+        return ok<W.ClinicVisitDecideResult>({ state: "waiting", message: "Taken back. The cases and the attendance are undone." });
+      }
+      s.logs[vk(v.date, p.id)] = { cases: sent.cases, absent: false, note: null };
+      const has = v.sessionId ? s.scans[sk(v.sessionId, p.id)] : null;
+      if (v.sessionId && !has) s.scans[sk(v.sessionId, p.id)] = { inAt: iso(v.date, v.start ?? "08:00"), outAt: iso(v.date, v.end ?? "10:00"), manual: true, note: null };
+      Object.assign(sent, { state: "accepted", note: null, gave: !!v.sessionId && !has });
+      return ok<W.ClinicVisitDecideResult>({ state: "accepted", message: `Accepted. ${sent.cases} ${sent.cases === 1 ? "case" : "cases"} counted. Marked present.` });
+    }
+    if (is("PUT", "/clinic/admin/attendance-min")) {
+      const n = Number(body.min);
+      if (!Number.isInteger(n) || n < 0 || n > 100) return fail(400, "bad_request", "Write a whole number from 0 to 100.");
+      s.attendanceMin = n;
+      return ok({ min: n });
+    }
+    if ((m = is("DELETE", "/clinic/admin/opd/case-extras/:id"))) {
+      const p = s.students.find((x) => x.extras.some((e) => e.id === m![0]));
+      if (!p) return fail(404, "not_found", "Those extra cases were already removed. Reload the page.");
+      p.extras = p.extras.filter((e) => e.id !== m![0]);
+      return ok<W.ClinicQuotaRow>({ userId: p.id, name: p.name, roll: p.roll, batch: p.batch, quota: quota(s, p), visitsPlanned: visits(s, p.id).length });
+    }
     if (is("GET", "/clinic/admin/overview")) {
       const day = /^\d{4}-\d{2}-\d{2}$/.test(query.date ?? "") ? query.date! : today;
       const sessions = sortT(cohortSessions(s, cohortId).filter((x) => x.date === day)).map((x) => {
@@ -611,7 +721,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       });
       const sessionDays = [...new Set(cohortSessions(s, cohortId).filter((x) => !x.cancelled).map((x) => x.date))].sort();
       const last = lastSessionOf(cohortSessions(s, cohortId).map(wire));
-      return ok<W.ClinicAdminOverview>({ ...(last ? { lastSession: last } : {}), v: 1, cohorts: [C2, C1], cohortId, today, date: day, sessionDays, sessions, pendingLeave: s.leaves.filter((l) => l.status === "pending" && people.some((p) => p.id === l.userId)).length, logsDue: people.reduce((n, p) => n + visits(s, p.id).filter((v) => v.state === "due").length, 0), canWrite: who === "admin" });
+      return ok<W.ClinicAdminOverview>({ ...(last ? { lastSession: last } : {}), v: 1, cohorts: [C2, C1], cohortId, today, date: day, sessionDays, sessions, pendingLeave: Object.values(requestsOut().sections).reduce((n, x) => n + x.waiting.length, 0), logsDue: people.reduce((n, p) => n + visits(s, p.id).filter((v) => v.state === "due" && !v.sent).length, 0), canWrite: who === "admin" });
     }
     if (is("GET", "/clinic/admin/timetable")) return ok({ slots: s.slots.filter((x) => x.cohortIds.includes(cohortId)).map(slotOut) });
     const slotIn = (b: Record<string, unknown>): Slot | string => {
@@ -976,7 +1086,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       const n = Number(body.count);
       if (!p) return fail(404, "not_found", "That student is not here.");
       if (!Number.isInteger(n) || n < 1 || n > 50) return fail(400, "bad_request", "Add 1 to 50 cases.");
-      p.extras.push({ count: n, note: typeof body.note === "string" ? body.note : null, at: nowIso() });
+      p.extras.push({ id: `ex${100 + s.seq++}`, count: n, note: typeof body.note === "string" ? body.note : null, at: nowIso() });
       return ok<W.ClinicQuotaRow>({ userId: p.id, name: p.name, roll: p.roll, batch: p.batch, quota: quota(s, p), visitsPlanned: visits(s, p.id).length });
     }
     if (is("PUT", "/clinic/admin/opd/batch")) {
@@ -1029,7 +1139,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       return ok({ deleted: n });
     }
     if (is("POST", "/clinic/admin/opd/remind")) return ok<W.ClinicRemindResult>({ notified: people.filter((p) => visits(s, p.id).some((v) => v.state === "due")).length });
-    if (is("GET", "/clinic/admin/trackers")) return ok<W.ClinicTrackers>({ v: 1, cohortId, rows: people.map((p) => trackerRow(s, p)) });
+    if (is("GET", "/clinic/admin/trackers")) return ok<W.ClinicTrackers>({ v: 1, cohortId, rows: people.map((p) => trackerRow(s, p)), attendanceMin: s.attendanceMin ?? 75 });
     // One student's tracker: attendance, leave, OPD visits and the allowance log.
     if ((m = is("GET", "/clinic/admin/students/:id"))) {
       const p = people.find((x) => x.id === m![0]);
@@ -1217,6 +1327,20 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
   const myOpd = (): W.ClinicMyOpd => ({ v: 1, cohortId: me.cohortId, batch: me.batch, canChooseBatch: !me.batchLocked, casesPerVisit: s.settings.casesPerVisit, quota: quota(s, me), visits: visits(s, id) });
   const myCtx = () => teamsCtx(me.cohortId, s.students.filter((p) => p.cohortId === me.cohortId));
   if (is("GET", "/clinic/opd")) return ok({ ...myOpd(), ...(planMock?.planFields(myCtx()) ?? {}) });
+  if (is("GET", "/clinic/opd/visits")) return ok<W.ClinicMyVisitCases>({ v: 1, ready: true, cohortId: me.cohortId, maxBytes: 15 * 1024 * 1024, visits: visitCases(s, id) });
+  if ((m = is("POST", "/clinic/opd/visits/:id/upload"))) {
+    if (!visitCases(s, id).some((v) => v.assignmentId === m![0])) return fail(404, "not_found", "That OPD day was not found. Reload the page.");
+    const paperId = `vp-${String(body.clientId)}`;
+    (s.sent ??= {})[m[0]!] = { cases: 0, paperId, name: typeof body.name === "string" ? body.name : null, state: "uploading", note: null, at: nowIso() };
+    return ok<W.ClinicOpdPaperUpload>({ paperId, uploadUrl: `mock://papers/${paperId}`, method: "PUT", headers: { "Content-Type": "application/pdf" }, expiresAt: new Date(now() + 600_000).toISOString(), maxBytes: 15 * 1024 * 1024 });
+  }
+  if ((m = is("POST", "/clinic/opd/visits/:id/send"))) {
+    const x = s.sent?.[m[0]!];
+    if (!x || x.paperId !== body.paperId) return fail(404, "not_found", "That upload was not found. Pick the PDF again.");
+    if (body.detailsRemoved !== true) return fail(400, "bad_request", "Remove the patient's details from the PDF, then tick the box.");
+    Object.assign(x, { state: "waiting", cases: Number(body.cases), note: null, at: nowIso() });
+    return ok(visitCases(s, id).find((v) => v.assignmentId === m![0])!);
+  }
   const planned = planMock?.planRoute(myCtx(), path, myOpd);
   if (planned) return planned;
   if (is("PUT", "/clinic/opd/batch")) {

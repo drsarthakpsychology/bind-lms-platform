@@ -114,7 +114,7 @@ export const STATUS_TONE: Record<ClinicMyStatus, StatusTone> = {
 export const LEAVE_STATUS_LABEL: Record<ClinicLeaveStatus, string> = {
   pending: "Waiting",
   approved: "Approved",
-  rejected: "Not approved",
+  rejected: "Declined",
   cancelled: "Withdrawn",
 };
 
@@ -179,3 +179,20 @@ export function scanStateLine(s: { state: "none" | "in" | "out"; inAt: string | 
   if (s.state === "in") return `You are IN since ${instantClock(s.inAt)}.`;
   return `You marked IN at ${instantClock(s.inAt)} and OUT at ${instantClock(s.outAt)}. Nothing more to do.`;
 }
+
+/** Cases to do with the extra ones the admin gave: "8 + 2 extra" (the 8 never changes). */
+export function caseTarget(total: number, extra: number): string {
+  return extra > 0 ? `${total - extra} + ${extra} extra` : String(total);
+}
+/** The extra cases in a quota. */
+export const extraCases = (q: { extras: readonly { count: number }[] }): number => q.extras.reduce((n, e) => n + e.count, 0);
+
+/** Before any case PDF is sent, and when one comes back for it. The same words on the website and in the app. */
+export const PATIENT_DETAILS = {
+  remind: "First remove the patient's name, phone number and address from the PDF.",
+  tick: "I removed the patient's details",
+  missing: "Remove the patient's details, then tick the box.",
+  check: "Before you accept, check that no patient's name, phone number or address shows.",
+  reason: "Patient details showing",
+  note: "Patient details showing. Remove the patient's name, phone number and address, then send it again.",
+} as const;

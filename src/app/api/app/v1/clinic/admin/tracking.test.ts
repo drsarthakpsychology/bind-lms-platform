@@ -823,11 +823,32 @@ describe("OPD: marked by the admin, never scanned (23 Dec 2026)", () => {
     expect((await get(todayRoute, "/clinic/today", T.peer)).data.scan).toBe(false);
   });
 
-  it("not before its day, and Present or Absent never on a class", async () => {
+  it("not before its day, and Absent never on a class", async () => {
     at(NOW - 24 * 3600_000);
     expect((await bulk([STUDENT_ID], "present")).status).toBe(409);
     at(NOW);
-    expect((await post(bulkRoute, `/clinic/admin/sessions/${CLASS}/attendance/bulk`, T.admin, { userIds: [STUDENT_ID], action: "present" }, CLASS)).status).toBe(400);
+    expect((await post(bulkRoute, `/clinic/admin/sessions/${CLASS}/attendance/bulk`, T.admin, { userIds: [STUDENT_ID], action: "absent" }, CLASS)).status).toBe(400);
+  });
+
+  it("Mark present on a class: the planned times where they are missing; a scanned time stays; Undo is exact", async () => {
+    const mark = (body: Record<string, unknown>) => post(bulkRoute, `/clinic/admin/sessions/${CLASS}/attendance/bulk`, T.admin, body, CLASS);
+    G.db.tables.clinic_attendance = [{ id: "scan", session_id: CLASS, user_id: PEER, in_at: new Date(ist("08:20")).toISOString(), in_method: "qr", out_at: null, out_method: null, note: null, marked_by: null }];
+    at(ist("11:00"));
+    const r = await mark({ userIds: [STUDENT_ID, PEER], action: "present" });
+    expect(r.data).toMatchObject({ changed: 2, made: [STUDENT_ID] });
+    expect(row({ data: r.data.live }, STUDENT_ID)).toMatchObject({ inAt: new Date(ist("08:00")).toISOString(), outAt: new Date(ist("10:00")).toISOString(), status: "present" });
+    expect(row({ data: r.data.live }, PEER)).toMatchObject({ inAt: new Date(ist("08:20")).toISOString(), outAt: new Date(ist("10:00")).toISOString() });
+    // Again: nothing left to fill.
+    expect((await mark({ userIds: [STUDENT_ID, PEER], action: "present" })).data).toMatchObject({ changed: 0, skipped: 2 });
+    // Undo: the mark it made goes; the scanned student only loses the check-out it added.
+    await mark({ userIds: [STUDENT_ID], action: "clear" });
+    const u = await mark({ userIds: [PEER], action: "clear_out" });
+    expect(row({ data: u.data.live }, STUDENT_ID)).toMatchObject({ inAt: null });
+    expect(row({ data: u.data.live }, PEER)).toMatchObject({ inAt: new Date(ist("08:20")).toISOString(), outAt: null });
+    // The admin may type the times.
+    const typed = await mark({ userIds: [THIRD], action: "present", at: new Date(ist("08:30")).toISOString(), outAt: new Date(ist("09:30")).toISOString() });
+    expect(row({ data: typed.data.live }, THIRD)).toMatchObject({ inAt: new Date(ist("08:30")).toISOString(), outAt: new Date(ist("09:30")).toISOString() });
+    expect((await mark({ userIds: [THIRD], action: "present", at: new Date(ist("09:30")).toISOString(), outAt: new Date(ist("08:30")).toISOString() })).status).toBe(400);
   });
 
   it("students off the OPD list: no cases asked, and never waiting for a team", async () => {

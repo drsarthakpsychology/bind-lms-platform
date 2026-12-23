@@ -209,6 +209,8 @@ export type Bundle = {
   online?: OnlineMarkRow[] | null;
   /** Approved stretches of OPD days off: an assigned day inside one is excused (leave.ts daysOffCovers). Empty when unreadable. */
   daysOff?: DaysOffRow[];
+  /** OPD days whose case PDF waits for the admin ("waiting") or was sent back ("back"), by assignment id: not missed meanwhile. */
+  sentVisits?: ReadonlyMap<string, "waiting" | "back">;
 };
 
 export async function loadBundle(db: Db, cohortId: string, userId?: string, opts: { now?: number } = {}): Promise<Bundle> {
@@ -236,7 +238,27 @@ export async function loadBundle(db: Db, cohortId: string, userId?: string, opts
   // Online attendance: held marks whose class is over are written now, so every view counts them.
   const online = await marksForBundle(db, cohortId, userId, sessionById, att, opts.now ?? Date.now());
   const daysOff = await approvedDaysOff(db, cohortId, userId);
-  return { cohortId, settings, sessions, sessionById, att, leaves, assignments, logs, allowances, quotas, extras, prefs, offline, online, daysOff };
+  const sentVisits = await openSubmissions(db, cohortId, userId);
+  return { cohortId, settings, sessions, sessionById, att, leaves, assignments, logs, allowances, quotas, extras, prefs, offline, online, daysOff, sentVisits };
+}
+
+/** OPD days with a case PDF not decided yet. Never fails a read: before the papers step there are none. */
+async function openSubmissions(db: Db, cohortId: string, userId?: string): Promise<Map<string, "waiting" | "back">> {
+  const out = new Map<string, "waiting" | "back">();
+  try {
+    const papers = await softAll<{ case_id: string; status: string }>(() => {
+      const q = db.from("clinic_case_papers").select("id, case_id, status").eq("cohort_id", cohortId).in("status", ["submitted", "under_review", "changes_requested"]);
+      return (userId ? q.eq("user_id", userId) : q).order("id");
+    });
+    const waiting = new Set((papers ?? []).filter((p) => p.status !== "changes_requested").map((p) => p.case_id));
+    for (const ids of chunk([...new Set((papers ?? []).map((p) => p.case_id))])) {
+      const r = (await db.from("clinic_case_records").select("id, assignment_id").in("id", ids)) as Res<{ id: string; assignment_id: string | null }[]>;
+      for (const x of r.data ?? []) if (x.assignment_id && out.get(x.assignment_id) !== "waiting") out.set(x.assignment_id, waiting.has(x.id) ? "waiting" : "back");
+    }
+  } catch {
+    // Quiet: the day then reads as before.
+  }
+  return out;
 }
 
 /** Approved stretches of OPD days off. Never fails a read: no table yet (or any error) is no stretches. */
@@ -343,6 +365,7 @@ export function myVisits(b: Bundle, userId: string, today: string): ClinicVisit[
   const leaveMap = approvedLeaveMap(b.leaves.filter((l) => l.user_id === userId));
   const logs = new Map(b.logs.filter((l) => l.user_id === userId).map((l) => [l.assignment_id, l]));
   const attIn = new Set(b.att.filter((a) => a.user_id === userId && a.in_at).map((a) => a.session_id));
+  const absent = new Set(b.att.filter((a) => a.user_id === userId && !a.in_at).map((a) => a.session_id));
   return b.assignments
     .filter((a) => a.user_id === userId)
     .sort((x, y) => x.date.localeCompare(y.date))
@@ -353,6 +376,8 @@ export function myVisits(b: Bundle, userId: string, today: string): ClinicVisit[
         today,
         log: logs.get(a.id) ?? null,
         attended: s ? attIn.has(s.id) : false,
+        sent: b.sentVisits?.get(a.id),
+        markedAbsent: s ? absent.has(s.id) : false,
         onLeave: (s ? leaveMap.has(s.id) : false) || (!(s && attIn.has(s.id)) && !(logs.get(a.id) && !logs.get(a.id)!.absent) && daysOffCovers(b.daysOff, userId, a.date)),
         session: s ? { id: s.id, start: s.start_time.slice(0, 5), end: s.end_time.slice(0, 5), cancelled: s.status === "cancelled" } : null,
       });

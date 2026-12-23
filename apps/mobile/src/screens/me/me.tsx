@@ -121,7 +121,7 @@ const CLINIC = [
   { id: "me-scan", label: "Scan", say: "Scan attendance", icon: QrCode, href: "/clinic/scan" },
   { id: "me-schedule", label: "Schedule", say: "Schedule", icon: CalendarDays, href: "/clinic/schedule" },
   { id: "me-leave", label: "Leave", say: "Leave", icon: CalendarOff, href: "/clinic/leave" },
-  { id: "me-opd", label: "OPD", say: "OPD cases", icon: ClipboardList, href: "/clinic/opd" },
+  { id: "me-opd", label: "OPD", say: "My OPD", icon: ClipboardList, href: "/clinic/opd" },
   { id: "me-attendance", label: "Attendance", say: "My attendance", icon: CalendarCheck, href: "/clinic/attendance" },
 ] as const;
 

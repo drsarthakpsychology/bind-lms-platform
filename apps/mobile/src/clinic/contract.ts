@@ -9,7 +9,7 @@
  * Dates are "YYYY-MM-DD" in India time, clock times "HH:MM" (24 hour),
  * moments ISO 8601.
  */
-import type { ClinicKind, ClinicLeaveQueueDaysOff, ClinicMyLeaveDaysOff, ClinicMyOpdPlan, ClinicTodayOpdPlanFields } from "@/api/contract";
+import type { ClinicKind, ClinicMyLeaveDaysOff, ClinicMyOpdPlan, ClinicTodayOpdPlanFields } from "@/api/contract";
 
 export type SessionKind = ClinicKind;
 export type Batch = "morning" | "evening";
@@ -142,6 +142,8 @@ export type OpdVisitStatus =
   | "today"
   /** Over, no log yet. */
   | "to_log"
+  /** The cases and PDF are with the admin. */
+  | "sent"
   | "logged"
   /** "I was absent", or missed with no leave (counts as a leave). */
   | "absent"
@@ -154,7 +156,7 @@ export type OpdPage = {
   batchLocked: boolean;
   /** Cases to do, extras included. */
   total: number;
-  /** Paid extra cases inside `total`. */
+  /** Extra cases the admin gave, inside `total`. */
   extras: number;
   done: number;
   casesPerVisit: number;
@@ -253,8 +255,6 @@ export type MarkState = "in" | "out" | "missing";
 export type ShowCode = { qr: string; code: string; validUntil: string; /** When to ask again, by the server's clock. */ refreshInMs: number };
 
 export type AdminLeave = LeaveRequest & { studentId: string; name: string; left: number; allowance: number; /** For the finder (absent from older servers). */ roll?: string | null };
-/** The leave queue: leave requests, and the days off OPD students asked for (absent from older servers). */
-export type AdminLeaveQueue = { leaves: AdminLeave[]; daysOff?: ClinicLeaveQueueDaysOff[] };
 
 /** One student's clinic numbers: allowances, OPD quota and the trackers. */
 export type ClinicStudent = {
@@ -269,6 +269,8 @@ export type ClinicStudent = {
   /** Cases to do, extras included. */
   opdTotal: number;
   extras: number;
+  /** Each gift of extra cases, to take away again (no id from older servers: then it is only shown). */
+  extraList?: { id: string | null; count: number; note: string | null }[];
   casesDone: number;
   visits: number;
   /** OPD days missed or logged absent: each is counted as a leave, never an absence. */
@@ -279,7 +281,8 @@ export type ClinicStudent = {
   /** False: not on the OPD list, so no cases are asked of them. */
   opd?: false;
 };
-export type ClinicStudents = { cohortId: string | null; items: ClinicStudent[] };
+/** `attendanceMin`: the attendance a certificate needs in this batch, percent (75 from older servers). */
+export type ClinicStudents = { cohortId: string | null; items: ClinicStudent[]; attendanceMin: number };
 
 /** `validFrom`/`validTo`: the first and last day it repeats (null: no limit). Kept as they are when the slot is changed. */
 export type Slot = { id: string; weekday: Weekday; kind: SessionKind; title: string; start: string; end: string; place: string | null; link: string | null; cohortIds: string[]; compulsory: boolean; validFrom?: string | null; validTo?: string | null };

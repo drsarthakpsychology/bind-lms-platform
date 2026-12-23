@@ -1,10 +1,10 @@
 import { Bone, Frame, Rows, Title } from "@/components/ds/loading";
 
-/** OPD cases while it loads: the title, cases done with the thin line, then my OPD days as rows. */
+/** My OPD while it loads: the title, cases done with the thin line, then my OPD days as rows. */
 export default function Loading() {
   return (
     <Frame>
-      <Title text="OPD cases" />
+      <Title text="My OPD" />
       <div aria-hidden className="flex min-w-0 flex-col gap-3">
         <span className="flex flex-wrap items-baseline gap-x-2">
           <Bone className="h-12 w-14 md:h-14" />
