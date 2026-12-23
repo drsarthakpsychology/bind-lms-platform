@@ -1,3 +1,4 @@
+import { slugNum } from "./parse";
 import type { Block, ListItem, Section } from "./types";
 
 /**
@@ -8,6 +9,7 @@ import type { Block, ListItem, Section } from "./types";
  *                                       same module, else from the glossary
  *   [[anhedonia = losing the ability to enjoy things]]   the writer's meaning
  *   [[could not enjoy food = @anhedonia]]                other words, glossary meaning
+ *   [[how fear is learned -> anxiety/1.2]]               a link to another section
  *
  * After `resolveKeywords` every mark in the blocks reads `[[word = meaning]]`.
  * A mark with no meaning anywhere becomes the plain word (a test lists them),
@@ -17,9 +19,18 @@ import type { Block, ListItem, Section } from "./types";
 export const KEYWORD = /\[\[([^[\]]+)\]\]/g;
 
 export type Keyword = { word: string; means: string };
+export type SectionLink = { word: string; moduleId: string; sectionId: string };
 export type Lookup = (term: string) => string | undefined;
 
+/** A link to another section: `[[words -> module/2.3]]`. Null for a key word. */
+export function readLink(inner: string): { word: string; moduleId: string; sectionId: string } | null {
+  const m = /^(.+?)\s+->\s+([a-z0-9-]+)\/([a-z0-9.-]+)$/i.exec(inner.trim());
+  return m ? { word: m[1].trim(), moduleId: m[2], sectionId: slugNum(m[3]) } : null;
+}
+
 export function readKeyword(inner: string): { word: string; means: string } {
+  const link = readLink(inner);
+  if (link) return { word: link.word, means: "" };
   const at = inner.indexOf(" = ");
   return at < 0 ? { word: inner.trim(), means: "" } : { word: inner.slice(0, at).trim(), means: inner.slice(at + 3).trim() };
 }
@@ -83,6 +94,8 @@ function outOfBold(text: string): string {
 function resolveText(text: string, find: Lookup, missing: string[]): string {
   if (!text.includes("[[")) return text;
   return outOfBold(text).replace(KEYWORD, (_, inner: string) => {
+    const to = readLink(inner);
+    if (to) return `[[${unmark(to.word)} -> ${to.moduleId}/${to.sectionId}]]`;
     const k = readKeyword(inner);
     const means = k.means.startsWith("@") ? find(k.means.slice(1)) : k.means || find(k.word);
     if (!means) {
@@ -135,22 +148,30 @@ export function resolveKeywords(sections: Section[], glossary: Lookup, missing: 
 
 /**
  * For the app: marks become `word` (which every installed version already draws
- * as a glossary word) and the meanings travel beside the text.
+ * as a glossary word) and the meanings travel beside the text. A link goes as
+ * *italic words*: the app makes the listed ones tappable, older versions
+ * simply draw them.
  */
-export function keywordsForApp(blocks: readonly Block[]): { blocks: Block[]; words: Keyword[] } {
-  if (!JSON.stringify(blocks).includes("[[")) return { blocks: blocks as Block[], words: [] };
+export function keywordsForApp(blocks: readonly Block[]): { blocks: Block[]; words: Keyword[]; links: SectionLink[] } {
+  if (!JSON.stringify(blocks).includes("[[")) return { blocks: blocks as Block[], words: [], links: [] };
+  const links = new Map<string, SectionLink>();
   const seen = new Map<string, Keyword>();
   const out = mapBlockText(
     blocks,
     (t) =>
       t.replace(KEYWORD, (_, inner: string) => {
+        const to = readLink(inner);
+        if (to) {
+          links.set(to.word, to);
+          return `*${to.word}*`;
+        }
         const k = readKeyword(inner);
         if (!seen.has(k.word.toLowerCase())) seen.set(k.word.toLowerCase(), k);
         return `\`${k.word}\``;
       }),
     withoutKeywords,
   );
-  return { blocks: out, words: [...seen.values()] };
+  return { blocks: out, words: [...seen.values()], links: [...links.values()] };
 }
 
 /** The same blocks with every key word mark taken out, for screens that only show the words. */

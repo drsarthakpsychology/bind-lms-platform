@@ -5,7 +5,7 @@ import { sectionContentView } from "@/api/adapt-learn";
 import { sectionContent } from "@/api/mock/fixtures";
 import { partHeading, ReaderBody } from "@/screens/study/reader";
 import { Table } from "@/study/blocks";
-import { TermPress } from "@/study/rich";
+import { LinkPress, Rich, TermPress } from "@/study/rich";
 
 const base = sectionContent("m02", "s1")!;
 const p = (text: string) => ({ t: "p" as const, text });
@@ -36,6 +36,23 @@ describe("the parts of a section", () => {
     const s = sectionContentView({ ...base, chunks: [{ title: "X", words: 1, blocks: [], tag: "extra", under: "Y", quiet: true }], words: [{ word: "affect", means: "Shown feeling." }, { word: "" }] });
     expect(s.chunks[0]).toMatchObject({ tag: "extra", under: "Y", quiet: true });
     expect(s.words).toEqual([{ word: "affect", means: "Shown feeling." }]);
+  });
+});
+
+describe("links to other sections", () => {
+  it("only the listed words open a section, other italic words stay text", async () => {
+    const open = jest.fn();
+    const s = sectionContentView({ ...base, links: [{ word: "a learned fear", moduleId: "anxiety", sectionId: "1-2" }, { word: "x" }] });
+    expect(s.links).toEqual([{ word: "a learned fear", moduleId: "anxiety", sectionId: "1-2" }]);
+    await render(
+      <LinkPress.Provider value={new Map([["a learned fear", open]])}>
+        <Rich text="It is *very* like *a learned fear*." />
+      </LinkPress.Provider>,
+    );
+    await fireEvent.press(screen.getByText("very"));
+    expect(open).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByText("a learned fear"));
+    expect(open).toHaveBeenCalledTimes(1);
   });
 });
 

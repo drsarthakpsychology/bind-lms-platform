@@ -3,6 +3,7 @@ import { emptyState, finishSection, markActivity, markWritten, recordTest, norma
 import { MODULES, UNEXPLAINED } from "./index";
 import { parseBlocks, parseModule } from "./parse";
 import { splitSection } from "./chunk";
+import { KEYWORD, readLink } from "./keywords";
 import { courseNext, moduleNext, moduleStatus, readingSections, retestDue, testSection } from "./plan";
 
 describe("course content", () => {
@@ -35,6 +36,18 @@ describe("course content", () => {
 describe("key words", () => {
   it("every word marked in the notes has a meaning", () => {
     expect(UNEXPLAINED).toEqual([]);
+  });
+
+  it("every link in the notes leads to another section that exists", () => {
+    const at = new Set(MODULES.flatMap((m) => m.sections.map((s) => `${m.id}/${s.id}`)));
+    for (const m of MODULES) for (const s of m.sections) for (const [, inner] of JSON.stringify(s.blocks).matchAll(KEYWORD)) {
+      if (!inner.includes("->")) continue;
+      const to = readLink(inner);
+      const here = `${m.id}/${s.id}`;
+      expect(to, `${here}: write [[words -> module/2.3]], not [[${inner}]]`).toBeTruthy();
+      const target = `${to!.moduleId}/${to!.sectionId}`;
+      expect(at.has(target) && target !== here, `${here}: [[${inner}]] leads nowhere, or to its own page`).toBe(true);
+    }
   });
 });
 

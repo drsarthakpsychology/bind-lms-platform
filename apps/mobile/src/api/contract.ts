@@ -977,6 +977,8 @@ export type SectionContent = {
   chunks: SectionChunk[];
   /** Short meanings of the key words marked in the text (drawn as `word`). */
   words?: { word: string; means: string }[];
+  /** Links to other sections: the words are drawn as *words* in the text; the app makes them tappable. */
+  links?: { word: string; moduleId: string; sectionId: string }[];
   /** Say-it-out-loud cards, shown after the reading. */
   recall: Card[];
   viva: Card[];

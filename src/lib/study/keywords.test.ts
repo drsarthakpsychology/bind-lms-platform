@@ -27,7 +27,15 @@ describe("key words in the notes", () => {
 
   it("goes to the app as a glossary word older versions can draw, with its meaning beside the text", () => {
     const [s] = run("# P\n## 1.1 One\nHe has [[anhedonia]].");
-    expect(keywordsForApp(s.blocks)).toEqual({ blocks: [{ t: "p", text: "He has `anhedonia`." }], words: [{ word: "anhedonia", means: "Losing the ability to enjoy things." }] });
+    expect(keywordsForApp(s.blocks)).toEqual({ blocks: [{ t: "p", text: "He has `anhedonia`." }], words: [{ word: "anhedonia", means: "Losing the ability to enjoy things." }], links: [] });
+  });
+
+  it("a link to another section: a link in the text, plain words in a question, italic words with their target for the app", () => {
+    const missing: string[] = [];
+    const [s] = run("# P\n## 1.1 One\nSee **why [[fear is learned -> anxiety/1.2]]**.\n:::viva\nIs [[fear -> anxiety/1.2]] learned? :: Yes\n:::", missing);
+    expect(s.blocks).toMatchObject([{ text: "See **why** [[fear is learned -> anxiety/1-2]]." }, { items: [{ q: "Is fear learned?" }] }]);
+    expect(missing).toEqual([]);
+    expect(keywordsForApp(s.blocks.slice(0, 1))).toEqual({ blocks: [{ t: "p", text: "See **why** *fear is learned*." }], words: [], links: [{ word: "fear is learned", moduleId: "anxiety", sectionId: "1-2" }] });
   });
 });
 

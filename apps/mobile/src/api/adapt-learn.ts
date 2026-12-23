@@ -291,6 +291,10 @@ export function sectionContentView(raw: unknown): C.SectionContent {
       .map(obj)
       .filter((w) => w.word && w.means)
       .map((w) => ({ word: str(w.word), means: str(w.means) })),
+    links: arr(s.links)
+      .map(obj)
+      .filter((l) => l.word && l.moduleId && l.sectionId)
+      .map((l) => ({ word: str(l.word), moduleId: str(l.moduleId), sectionId: str(l.sectionId) })),
     recall: cards(s.recall),
     viva: cards(s.viva),
     mcq: arr(s.mcq)

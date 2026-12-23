@@ -126,8 +126,10 @@ export const testQuestion = (keyBase: string, q: WebMcq): TestQuestion => ({ key
 export function sectionContent(m: StudyModule, x: Section, s: WebLearnState): SectionContent {
   const parts = splitSection(x);
   const words = new Map<string, { word: string; means: string }>();
+  const links = new Map<string, { word: string; moduleId: string; sectionId: string }>();
   const chunks = parts.chunks.map((c) => {
     const k = keywordsForApp(c.blocks);
+    for (const l of k.links) links.set(l.word, l);
     for (const w of k.words) if (!words.has(w.word.toLowerCase())) words.set(w.word.toLowerCase(), w);
     return { title: c.title, words: c.words, blocks: toAppBlocks(k.blocks), ...(c.tag ? { tag: c.tag } : {}), ...(c.under ? { under: c.under } : {}), ...(c.quiet ? { quiet: true } : {}) };
   });
@@ -143,6 +145,7 @@ export function sectionContent(m: StudyModule, x: Section, s: WebLearnState): Se
     section: sectionToc(m, x, s),
     chunks,
     ...(words.size ? { words: [...words.values()] } : {}),
+    ...(links.size ? { links: [...links.values()] } : {}),
     recall: parts.recall,
     viva: parts.viva,
     // The module test is graded on the server: its questions go out without answers.

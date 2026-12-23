@@ -15,6 +15,7 @@ import type { Block, BoxKind, Card, Level, ListItem, Mcq, Section, TableLook, Wi
  *   {lists}            alone on the line above a table: draw it as two lists
  *                      (also {compare} and {rows}; see table-look.ts)
  *   [[word]] or [[word = short meaning]]   a key word (see keywords.ts)
+ *   [[words -> module/2.3]]                a link to another section
  *   :::define Optional title   … :::   (define, word, trap, mnemonic, example,
  *                                       sounds, analogy, note, safety)
  *   :::deeper What is inside … :::   a closed "Go deeper" line (docs/STUDY_WRITING.md)

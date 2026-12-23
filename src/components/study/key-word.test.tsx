@@ -27,6 +27,13 @@ describe("a key word", () => {
   });
 });
 
+describe("a link to another section", () => {
+  it("is an ordinary link on its own words", () => {
+    render(<Rich text="It works like [[a learned fear -> anxiety/1-2]]." />);
+    expect(screen.getByRole("link", { name: "a learned fear" })).toHaveAttribute("href", "/study/anxiety/1-2");
+  });
+});
+
 describe("two lists in one table", () => {
   it("never pairs one list's item with the other's", () => {
     render(<StudyTable v2 look="lists" head={["Serious", "Common"]} rows={[["Neutropenia", "Sedation"], ["", "Weight gain"]]} />);

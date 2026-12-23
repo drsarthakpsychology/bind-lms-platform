@@ -15,7 +15,7 @@ import { Pill, StateMark, Tile } from "@/screens/learn/parts";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { Blocks, splitTag, type BlockContext } from "@/study/blocks";
-import { plainText, Rich, TermPress } from "@/study/rich";
+import { LinkPress, plainText, Rich, TermPress } from "@/study/rich";
 import { useOnce } from "@/lib/once";
 import { ReadingSize, TextSizeSheet } from "@/lib/reading";
 import { NoteSheet, saveMark } from "@/screens/learn/saved";
@@ -220,6 +220,11 @@ export function ReaderScreen() {
   }, []);
   const scroll = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const s = q.data;
+  // A tapped link opens on top, so Back returns to this same part.
+  const links = React.useMemo(
+    () => new Map((s?.links ?? []).map((l) => [l.word, () => router.push(`/study/${encodeURIComponent(l.moduleId)}/${encodeURIComponent(l.sectionId)}`)] as const)),
+    [s?.links],
+  );
 
   // Remember where they are reading (Home's Continue uses it).
   React.useEffect(() => {
@@ -287,6 +292,7 @@ export function ReaderScreen() {
   const closeToc = React.useCallback(() => setToc(false), []);
 
   return (
+    <LinkPress.Provider value={links}>
     <TermPress.Provider value={setWord}>
     <View testID="reader" style={{ flex: 1, backgroundColor: c.bg }}>
       <View style={{ paddingTop: insets.top, backgroundColor: c.bg }}>
@@ -385,5 +391,6 @@ export function ReaderScreen() {
       <TermSheet word={word} means={word ? s?.words?.find((w) => w.word.toLowerCase() === word.toLowerCase())?.means : undefined} onClose={closeWord} />
     </View>
     </TermPress.Provider>
+    </LinkPress.Provider>
   );
 }
