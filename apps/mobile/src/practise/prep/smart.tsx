@@ -1,25 +1,19 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { router, useLocalSearchParams } from "expo-router";
-import { BookOpenCheck, GraduationCap, ListChecks, Route } from "lucide-react-native";
+import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
-import type { SmartCoach, SmartCoachStep, SmartPayout, SmartPlay, SmartQuizzes, SmartReviseItem } from "@/api/contract";
-import { messageOf } from "@/api/errors";
-import { go } from "@/api/prefetch";
-import { Button, Chips, Field, Label, ProgressLine, QuietEmpty, Row, RowList, RowsSkeleton, Screen, Stone, T } from "@/ds";
-import { Loaded, openWebsite } from "@/ds/query";
-import { toast } from "@/ds/toast";
-import { Enter, Swap } from "@/motion";
+import type { SmartPayout, SmartPlay } from "@/api/contract";
+import { Button, Label, QuietEmpty, Row, RowList, Stone, T } from "@/ds";
+import { Swap } from "@/motion";
 import { Rich } from "@/study/rich";
-import { space, useTheme } from "@/theme";
+import { space } from "@/theme";
 import { useMove } from "../api";
 import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudLine, MoveError, StepStrip } from "../frame";
-import { AnswerRow, Tile } from "../parts";
 import { VerdictSheet } from "../player/parts";
 import { useReactions } from "../reactions";
 import { answerOf, EMPTY_DRAFT, SmartItemView, type Draft } from "./smart-items";
-import { coachHref, goalName, playHref, reviseHref, smartCalls, smartKeys, useSmartCoach, useSmartMore, useSmartPlay, useSmartQuizzes, useSmartRevise, withAgain, withRetry } from "./smart-api";
+import { smartCalls, smartKeys, useSmartPlay, withRetry } from "./smart-api";
 
 /**
  * One Study lesson's quiz (/prep/smart/play?lesson=…), the same as the

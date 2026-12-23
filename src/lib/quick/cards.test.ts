@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BLITZ_QUESTIONS } from "@/lib/games/blitz/questions";
 import { DUEL_ITEMS } from "@/lib/games/duel/items";
 import { BOARDS } from "@/lib/games/sort/boards";
-import { DRUGS, MYSTERIES, PUZZLES, REVIEWS } from "@/lib/games-sims/rx/content";
+import { CHAIN_DRUGS, MYSTERIES, PUZZLES, REVIEWS } from "@/lib/games-sims/rx/content";
 import { HISTORY_TOOLS } from "@/lib/history/order";
 import { TERM_CARDS } from "@/lib/learn/terms-round";
 import { LANDMARK_CASES } from "@/lib/landmark/cases";
@@ -17,7 +17,7 @@ describe("quick quiz cards", () => {
     expect(count("blitz")).toBe(BLITZ_QUESTIONS.length);
     expect(count("duel")).toBe(DUEL_ITEMS.length * 2);
     expect(count("say-it")).toBe(TERM_CARDS.length);
-    expect(count("rx")).toBe(DRUGS.length * 4 + MYSTERIES.length + PUZZLES.length + REVIEWS.length);
+    expect(count("rx")).toBe(CHAIN_DRUGS.length * 4 + MYSTERIES.length + PUZZLES.length + REVIEWS.length);
     expect(cards.filter((c) => c.tool === "sort" && !c.item.includes("/rule:")).length).toBe(BOARDS.length * 16);
     expect(count("landmark")).toBe(LANDMARK_CASES.reduce((n, c) => n + c.quiz.length, 0));
   });

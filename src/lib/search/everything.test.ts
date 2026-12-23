@@ -44,6 +44,7 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 vi.mock("@/lib/corpus/library", () => ({ getLibraryDocs: async () => [], filterLibrary: () => [] }));
 
+import { SCENARIOS } from "@/lib/learn/scenarios";
 import { _resetSearchCaches, gatesFor, parseTypes, searchEverything, typesFor } from "./everything";
 import type { Profile } from "@/lib/auth/session";
 
@@ -103,9 +104,9 @@ describe("search everything", () => {
   });
 
   it("cases show the title, never the answer", async () => {
-    const a = await searchEverything(student, "rosenhan");
+    const a = await searchEverything(student, SCENARIOS[0]!.who);
     const kase = a.results.find((r) => r.type === "case");
-    expect(kase?.app).toMatch(/^\/case\/landmark\?item=/);
+    expect(kase?.app).toMatch(/^\/case\/wwyd\?item=/);
   });
 
   it("filters by type and keeps a few of each", async () => {

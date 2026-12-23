@@ -5,8 +5,7 @@ import { mock } from "@/api/mock/server";
 import { session } from "@/auth";
 import { prefs } from "@/lib/storage";
 import { ACCOUNT_PREFIXES } from "@/lib/sign-out-clean";
-import { openRow, ownScreens } from "@/practise/hub";
-import type { PractiseHubData, PractiseRow } from "@/practise/contract";
+import { openTarget } from "@/nav/targets";
 import { draft, DRAFT_PREFIX } from "@/practise/testing/data";
 import { TestingCaseScreen, TestingHomeScreen, TestingToolScreen } from "@/practise/testing/screens";
 import { toGiven } from "@/practise/testing/parts";
@@ -158,13 +157,8 @@ describe("Testing Lab: pieces", () => {
     expect(ACCOUNT_PREFIXES).toContain(DRAFT_PREFIX);
   });
 
-  it("the hub opens the Testing Lab here, while older builds get the website row", () => {
-    const row: PractiseRow = { id: "testing", title: "Testing Lab", meta: null, kind: "case", target: { screen: "practice", tool: "testing", web: "/practice/testing" }, trailing: null, locked: false, play: "web" };
-    const hub = { v: 1, cases: [row], games: [], prep: [], boards: [], newCases: { practice: null, games: null }, resume: null } as unknown as PractiseHubData;
-    const mine = ownScreens(hub)!;
-    expect(mine.cases[0]!.play).toBe("native");
-    expect(ownScreens(hub)).toBe(mine);
-    openRow(row);
+  it("its row in Exam practice opens the app's own screens", () => {
+    openTarget({ screen: "practice", tool: "testing", web: "/practice/testing" });
     expect(router.push).toHaveBeenLastCalledWith("/testing");
   });
 });

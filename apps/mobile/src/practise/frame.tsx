@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { Check, CircleHelp, FileText, X } from "lucide-react-native";
 import * as React from "react";
 import { type ScrollView, View } from "react-native";

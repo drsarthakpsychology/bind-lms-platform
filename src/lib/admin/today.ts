@@ -2,9 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import type { Profile } from "@/lib/auth/session";
 import { isSuperAdmin } from "@/lib/auth/guards";
-import { loadChangeRequests } from "@/app/(dashboard)/_clinic/round-bridge";
-import { loadLeaveQueue, loadOverview } from "@/app/(dashboard)/_clinic/bridge";
-import { loadOnlineQueue } from "@/app/(dashboard)/_clinic/online-bridge";
+import { loadOverview, loadWaitingRequests } from "@/app/(dashboard)/_clinic/bridge";
 import { opdPapers } from "@/app/(dashboard)/admin/clinic/opd-board/actions";
 import type { ClinicAdminOverview } from "@/lib/clinic/types";
 import { openComplaintCount, unansweredDoubtCount } from "@/lib/doubts/data";
@@ -57,18 +55,8 @@ async function followUpsDue(now: number): Promise<number> {
   return people.filter((p) => p.followUpAt && new Date(p.followUpAt).getTime() <= now + 86400000).length;
 }
 
-/**
- * Everything waiting on the Requests page of one batch: leave, OPD leave, changes of OPD day, online.
- * At the merge with agent/requests-cases this becomes its own count: `count(loadWaitingRequests(id), (n) => n)`.
- */
-async function requestsWaiting(id: string): Promise<number | null> {
-  const parts = await Promise.all([
-    count(loadLeaveQueue(id, "pending"), (d) => d.requests.length + (d.daysOff?.length ?? 0)),
-    count(loadChangeRequests(id, "pending"), (d) => (d.ready ? d.requests.length : 0)),
-    count(loadOnlineQueue(id, "pending"), (d) => (d.ready ? d.counts.pending : 0)),
-  ]);
-  return parts.reduce<number | null>((n, p) => (n === null || p === null ? null : n + p), 0);
-}
+/** Everything waiting on the Requests page of one batch: its own count. */
+const requestsWaiting = (id: string) => count(loadWaitingRequests(id), (n) => n);
 
 async function cohortWaiting(id: string, name: string): Promise<CohortWaiting> {
   const [requests, papers] = await Promise.all([requestsWaiting(id), count(opdPapers({ cohort: id, state: "waiting" }), (d) => d.counts?.waiting ?? d.papers.length)]);

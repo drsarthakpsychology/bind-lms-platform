@@ -8,7 +8,7 @@ import { pickPractice, type PracticeRecord } from "@/lib/games/daily/engine";
 import { BLITZ_QUESTIONS } from "@/lib/games/blitz/questions";
 import { DUEL_ITEMS } from "@/lib/games/duel/items";
 import { BOARDS } from "@/lib/games/sort/boards";
-import { DRUGS, MYSTERIES, PUZZLES, REVIEWS } from "@/lib/games-sims/rx/content";
+import { CHAIN_DRUGS, DRUGS, MYSTERIES, PUZZLES, REVIEWS } from "@/lib/games-sims/rx/content";
 import { SYMPTOMS } from "@/lib/games-sims/comorbid/cards";
 import { EXCERPTS } from "@/lib/games-sims/mse/excerpts";
 import { pickExcerpt } from "@/lib/games-sims/mse/grade";
@@ -69,7 +69,8 @@ const SETS: Record<string, Set_> = {
   "Fast facts": { in: "quiz", ids: BLITZ_QUESTIONS.map((q) => `blitz|${q.id}`), tools: ["blitz"] },
   "Clinical words": { in: "quiz", ids: TERM_CARDS.map((t) => `say-it|${t.id}`), tools: ["say-it"] },
   "Look-alike patients": { in: "quiz", ids: DUEL_ITEMS.flatMap((d) => [`duel|${d.id}`, `duel|${d.id}:tell`]), tools: ["duel"] },
-  "Medicine steps": { in: "quiz", ids: DRUGS.flatMap((d) => ["cls", "mech", "ae", "mon"].map((s) => `rx|chain:${d.id}:${s}`)), tools: ["rx"] },
+  "Medicine steps": { in: "quiz", ids: CHAIN_DRUGS.flatMap((d) => ["cls", "mech", "ae", "mon"].map((s) => `rx|chain:${d.id}:${s}`)), tools: ["rx"] },
+  "Steps of the newest medicines": { hidden: "Their wrong options are not written and checked yet. Their pages are open under Medicines.", ids: DRUGS.filter((d) => !CHAIN_DRUGS.includes(d)).map((d) => d.id) },
   "Side effects": { in: "quiz", ids: MYSTERIES.map((m) => `rx|mystery:${m.id}`) },
   "Risky mixes": { in: "quiz", ids: PUZZLES.map((p) => `rx|puzzle:${p.id}`) },
   Prescriptions: { in: "quiz", ids: REVIEWS.map((r) => `rx|review:${r.id}`) },
@@ -196,9 +197,9 @@ describe("played to the end, every item comes up", () => {
 
 describe("medicines and OPD skills are covered", () => {
   const inTopic = (t: string) => allCards().filter((c) => c.topic === t);
-  it("medicines: every medicine, in the quiz, in clues and in decisions", () => {
+  it("medicines: every medicine with checked options, in the quiz, in clues and in decisions", () => {
     const steps = new Set(inTopic("medicines").map((c) => c.group));
-    for (const d of DRUGS) expect(steps.has(`rx:${d.id}`), d.name).toBe(true);
+    for (const d of CHAIN_DRUGS) expect(steps.has(`rx:${d.id}`), d.name).toBe(true);
     expect(inTopic("medicines").length).toBeGreaterThan(600);
     expect(poolFor("drug").length).toBeGreaterThan(8);
     expect(decisionPool({ topic: "treat" }).length).toBeGreaterThan(50);

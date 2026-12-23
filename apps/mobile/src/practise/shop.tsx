@@ -6,7 +6,7 @@ import { Pressable, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import { useMe } from "@/api/queries";
-import { Button, HoldButton, Label, RowsSkeleton, Screen, Sheet, StillTrying, Stone, T } from "@/ds";
+import { Button, HoldButton, Label, RowsSkeleton, Screen, Sheet, StillTrying, T } from "@/ds";
 import { IconPatch, QuietError, QuietNote } from "@/screens/me/parts";
 import { haptic } from "@/lib/haptics";
 import { Burst, Confetti, presets, RollingNumber, Stamp } from "@/motion";

@@ -1,7 +1,8 @@
 import { addDays, timeRange } from "@/components/clinic/format";
 import type { ClinicMyOpdPlan, ClinicMyTeam, ClinicTodayRoundFields } from "@/lib/app-api/contract";
 import type { ClinicMySession, ClinicToday } from "@/lib/clinic/types";
-import { canScanSession, isOpdKind } from "@/lib/clinic/scannable";
+import { isOpdKind } from "@/lib/clinic/scannable";
+import { sessionTimes } from "@/lib/clinic/tracking";
 
 /**
  * What the student's Today tiles say (Blocks). Pure: the page loads, this
@@ -86,6 +87,12 @@ export function teamTile(t: ClinicMyTeam | null): { title: string; meta: string 
   const n = team.members.length;
   const lead = team.lead?.name?.split(" ")[0];
   return { title: /^team /i.test(team.name) ? team.name : `Team ${team.name}`, meta: [lead ? `${lead} leads` : null, `${n} ${n === 1 ? "person" : "people"}`].filter(Boolean).join(", ") };
+}
+
+/** Not OPD, not cancelled, not over, not on leave and not already scanned out. A class that has not started yet counts: the scan screen says so. */
+function canScanSession(s: ClinicMySession, now: number): boolean {
+  if (isOpdKind(s.kind) || s.status === "cancelled" || s.my.outAt || s.my.status === "on_leave") return false;
+  return now <= sessionTimes(s).closesAt;
 }
 
 /** A class I can still scan today (never OPD). `open`: the scan window is open, so it is the main action. */

@@ -104,6 +104,7 @@ export function nativeFor(web: string | undefined): string | null {
     if (b === "scenarios") return on("/case/wwyd", "topic", "note", "item");
     if (b === "detective") return on("/case/detective", "topic");
     if (b === "medicines") return c === "class" && d ? `/medicine/class/${enc(d)}` : c ? `/medicine/${enc(c)}` : "/medicines";
+    if (b === "testing") return "/testing";
     if (b === "leaderboard") return "/game/leaderboard";
     return null;
   }

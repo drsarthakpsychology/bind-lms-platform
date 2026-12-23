@@ -15,7 +15,7 @@ import { DIAGNOSES, diagnosisById } from "@/lib/games/diagnoses";
 import { DUEL_ITEMS } from "@/lib/games/duel/items";
 import { BOARDS } from "@/lib/games/sort/boards";
 import { hash32, mulberry32, permutation } from "@/lib/games/rng";
-import { DRUGS, effectById, MYSTERIES, outcomeById, PUZZLES, REVIEWS } from "@/lib/games-sims/rx/content";
+import { CHAIN_DRUGS, DRUGS, effectById, MYSTERIES, outcomeById, PUZZLES, REVIEWS } from "@/lib/games-sims/rx/content";
 import { chainOptions, STEPS } from "@/lib/games-sims/rx/game";
 import { learnFor } from "@/lib/games-sims/rx/deal";
 import type { Drug } from "@/lib/games-sims/rx/drugs";
@@ -169,7 +169,7 @@ function lookAlikeCards(): Card[] {
 }
 
 /** The medicine a class or mechanism line belongs to, to explain a wrong pick. */
-const DRUG_OF = new Map(DRUGS.flatMap((d) => [[`cls|${d.cls}`, d] as const, [`mech|${d.mech}`, d] as const]));
+const DRUG_OF = new Map(CHAIN_DRUGS.flatMap((d) => [[`cls|${d.cls}`, d] as const, [`mech|${d.mech}`, d] as const]));
 
 function medicineCards(): Card[] {
   const learn = (kind: "chain" | "mystery" | "puzzle" | "review", id: string) => {
@@ -201,7 +201,8 @@ function medicineCards(): Card[] {
     }));
   const drug = new Map(DRUGS.map((d) => [d.id, d]));
   return [
-    ...DRUGS.flatMap(chain),
+    // Only medicines whose wrong options are checked; a new medicine page joins when its options are.
+    ...CHAIN_DRUGS.flatMap(chain),
     ...MYSTERIES.flatMap((m): Card[] => {
       const right = effectById(m.answer)?.label;
       const d = drug.get(m.drug);

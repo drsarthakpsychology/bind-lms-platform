@@ -9,7 +9,7 @@ import { haptic } from "@/lib/haptics";
 import { Press, presets, Swap } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { play, saveCase, useMove, useTool } from "../api";
-import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudBar, HudLine, HudWord, MoveError, StartScreen, StepStrip, Verdict } from "../frame";
+import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudLine, HudWord, MoveError, StartScreen, StepStrip, Verdict } from "../frame";
 import { Story, Tile, TileTick, AnswerRow } from "../parts";
 import { useReactions } from "../reactions";
 import { say } from "../say";

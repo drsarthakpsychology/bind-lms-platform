@@ -1,5 +1,4 @@
 import { useLocalSearchParams } from "expo-router";
-import { Check } from "lucide-react-native";
 import * as React from "react";
 import { AppState, Pressable, View } from "react-native";
 

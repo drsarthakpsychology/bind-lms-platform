@@ -56,6 +56,23 @@ export async function findCard(tool: string, item: string): Promise<Card | undef
   return cardByKey(`${tool}|${item}`);
 }
 
+/** The content only changes with a new version, so one answer per question lasts for the life of the server. */
+const known = new Map<string, boolean>();
+/**
+ * Can this row still be asked here? A question that was rewritten since, or a
+ * piece of writing kept under the same tool, must not count as due: it would
+ * say "3 due" and then have nothing to show.
+ */
+export async function askable(tool: string, item: string): Promise<boolean> {
+  const key = `${tool}|${item}`;
+  const had = known.get(key);
+  if (had !== undefined) return had;
+  const yes = (tool === "rx" && cardsUnder(tool, item).length > 0) || !!(await findCard(tool, item));
+  if (known.size > 20_000) known.clear();
+  known.set(key, yes);
+  return yes;
+}
+
 type Row = { tool: string; item: string; ok: boolean | null; due: number };
 
 /** Rows whose time is up, wrong ones first, the longest waiting first. */
@@ -72,11 +89,13 @@ async function dueRows(userId: string, now: number): Promise<Row[]> {
       .order("next_due", { ascending: true })
       .limit(MAX_DUE);
     if (error) return [];
-    return (data ?? []).flatMap((r) => {
+    const rows = (data ?? []).flatMap((r) => {
       const x = toHistoryRow(r as Record<string, unknown>);
       const tool = String((r as { tool?: unknown }).tool);
       return x && isHistoryTool(tool) && !(WRONG_ONLY.has(tool) && x.ok) ? [{ tool, item: x.item, ok: x.ok, due: x.due ?? 0 }] : [];
     });
+    const ok = await Promise.all(rows.map((r) => askable(r.tool, r.item)));
+    return rows.filter((_, i) => ok[i]);
   } catch {
     return [];
   }
