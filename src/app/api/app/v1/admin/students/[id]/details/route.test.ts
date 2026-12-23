@@ -27,7 +27,7 @@ describe("POST /admin/students/:id/details", () => {
   it("saves, updates the account name and mobile, and records field names only", async () => {
     const r = await post({ ...DETAILS, full_name: "Asha R Rao", phone: "+91 91234 56789", city: "Surat" });
     expect(r.status).toBe(200);
-    expect(r.data.changed).toEqual(["Full name", "Mobile number", "City"]);
+    expect(r.data.changed).toEqual(["Full name", "Mobile (WhatsApp)", "City"]);
     expect(r.data.values.city).toBe("Surat");
     expect(G.db.tables.profiles.find((p) => p.id === STUDENT_ID)).toMatchObject({ name: "Asha R Rao", mobile_number: "9123456789", email: "asha@example.com", role: "student" });
     expect(G.db.tables.student_details[0]).toMatchObject({ city: "Surat", confirmed_at: "2026-11-01T00:00:00Z" });
@@ -79,7 +79,7 @@ describe("POST /admin/students/:id/details", () => {
     G.db.tables.student_details = [];
     const r = await post({ ...EMPTY, full_name: "Asha Kumari Rao", phone: "9123456789" });
     expect(r.status).toBe(200);
-    expect(r.data.changed).toEqual(["Full name", "Mobile number"]);
+    expect(r.data.changed).toEqual(["Full name", "Mobile (WhatsApp)"]);
     expect(G.db.tables.student_details).toEqual([]);
     expect(G.db.tables.profiles.find((p) => p.id === STUDENT_ID)).toMatchObject({ name: "Asha Kumari Rao", mobile_number: "9123456789" });
   });

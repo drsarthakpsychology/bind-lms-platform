@@ -15,13 +15,13 @@ type Errors = Partial<Record<Key, string>>;
 
 const LABELS: Record<Key, string> = {
   full_name: "Full name",
-  phone: "Mobile number",
+  phone: "Mobile (WhatsApp)",
   city: "City",
   state: "State",
   country: "Country",
   qualification: "Highest qualification",
   institution: "College or workplace",
-  occupation: "Currently",
+  occupation: "Right now you are",
 };
 
 const SHOWN: Key[] = ["city", "state", "qualification", "institution", "occupation"];

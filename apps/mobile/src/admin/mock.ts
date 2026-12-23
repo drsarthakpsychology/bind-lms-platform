@@ -364,7 +364,7 @@ export async function adminRoute(req: RawRequest, role: "admin" | "view_admin", 
     let changed: string[] = [];
     if (write) {
       const next = body as unknown as A.AdminDetailsValues;
-      const names: Partial<Record<keyof A.AdminDetailsValues, string>> = { full_name: "Full name", phone: "Mobile number", city: "City" };
+      const names: Partial<Record<keyof A.AdminDetailsValues, string>> = { full_name: "Full name", phone: "Mobile (WhatsApp)", city: "City" };
       if (next.full_name.trim().length < 3) return fail(400, "bad_request", "Some details need fixing.", { fields: ["full_name"], errors: { full_name: "Write their first and last name." } });
       changed = (Object.keys(names) as (keyof A.AdminDetailsValues)[]).filter((key) => next[key] !== values[key]).map((key) => names[key]!);
       Object.assign(values, next);
