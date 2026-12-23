@@ -4,526 +4,566 @@ export const qa = String.raw`
 
 :::qa Why do some people develop PTSD after a trauma while most recover? [starting]
 ### Short answer
-Recovery is the usual path. PTSD is more likely when the event is severe, deliberate or prolonged, when the person was already vulnerable, and above all when support afterwards is poor or the danger continues.
+Recovery is the usual path. PTSD is more likely when the event was severe, deliberate or long, and when the person had been hurt before. Above all, it is more likely when support afterwards is poor or the danger goes on.
 
 ### Before, during and after
 | When | What raises risk |
 |---|---|
 | Before | Earlier trauma, earlier mental illness, family history |
-| During | Severity, sexual or deliberate violence, feeling sure you would die, feeling unreal at the time |
+| During | Severity, sexual or deliberate violence, feeling sure of dying, feeling unreal at the time |
 | After | Little support, blame, losing home or income, ongoing danger |
 
 ### What protects
-Safety, people who listen, getting back to routines and being treated fairly.
+Safety, people who listen, getting back to routine and being treated fairly. Nobody can change what happened before or during. The time after is where family and helpers can make a difference.
 :::
 
 :::qa Is it helpful to make survivors talk about what happened straight away? [starting]
 ### Short answer
-No. Forcing people to tell their story soon after a trauma can make some worse. Offer safety, practical help and a listening ear, and let them choose how much to share.
+No. Forcing people to tell their story soon after a trauma can make some of them worse. Offer safety, practical help and a listening ear, and let them choose how much to share.
 
 ### Better first steps
 1. Make sure they are safe and their basic needs are met.
-2. Listen if they want to talk; accept silence if they do not.
-3. Help them contact family and get accurate information.
-4. Check again later; those who still struggle after some weeks should be offered proper treatment.
+2. Listen if they want to talk. Accept silence if they do not.
+3. Help them reach family and get accurate information.
+4. Look again later. Those who still struggle after some weeks should be offered proper treatment.
+
+### Is talking always bad, then?
+Not at all. Talking that the person has chosen helps many people, and trauma therapy is built on it. The harm is in the force and the timing.
 :::
 
 :::qa What is a flashback, and how can you help someone during one? [starting]
 ### Short answer
-A flashback is when the past feels as if it is happening now. Help by staying calm and gently bringing the person back to the present.
+In a flashback the past feels as if it is happening now. Stay calm, and gently bring the person back to the present.
 
 ### Grounding steps
-- Use their name and a calm voice: "You are safe. It is Tuesday, you're in the hostel with me."
-- Ask them to notice things around them: five things they can see, four they can touch.
-- Offer something cold to hold or a drink of water.
-- Don't grab or restrain unless there is danger.
-- Afterwards, let them rest; suggest professional help if flashbacks keep happening.
+- Use their name and a slow voice: "You are safe. It is Tuesday, you are in the hostel with me."
+- Ask them to notice what is around them: five things they can see, four they can touch.
+- Offer something cold to hold, or a drink of water.
+- Do not grab or hold them unless there is danger. For that moment they may take you for the attacker.
+- Afterwards, let them rest. If flashbacks keep coming, suggest professional help.
 :::
 
 :::qa How is grief different from depression? [starting]
 ### Short answer
-Grief comes in waves of longing for the person who died, and moments of comfort or even laughter still happen. Depression is a more constant low mood with loss of pleasure in everything and feelings of worthlessness.
+Grief comes in waves of longing for the person who died, and moments of comfort or even laughter still happen. Depression is a steadier low mood, with no pleasure in anything and a feeling of being worthless.
 
 | | Grief | Depression |
 |---|---|---|
 | Focus | The person who died | Everything feels bad |
-| Pattern | Waves, often triggered by reminders | Steady, most of the day |
-| Self-worth | Usually intact | "I am worthless" |
+| Pattern | Waves, often set off by reminders | Steady, most of the day |
+| Self-worth | Usually kept | "I am worthless" |
 | Pleasure | Possible between waves | Largely gone |
-Both can occur together. Very long, disabling grief may be prolonged grief disorder.
+
+Both can occur together. Very long, disabling grief may be prolonged grief disorder. If a grieving person speaks of dying, ask directly whether they think of ending their life.
 :::
 
 :::qa What counts as a traumatic event? [starting]
 ### Short answer
-In clinical use, an event involving actual or threatened death, serious injury or sexual violence, experienced directly, witnessed in person, learned about when it happened violently or accidentally to someone close, or met repeatedly at work.
+In clinical use, it is an event with actual or threatened death, serious injury or sexual violence. The person may have lived through it, seen it in person, or learned that it happened, violently or by accident, to someone close. Meeting such events again and again at work also counts.
 
 ### Examples
-- Road accident with serious injury.
-- Assault, rape, domestic violence.
-- Earthquake, flood, fire, riots.
-- A paramedic repeatedly attending fatal crashes.
-### Not clinical trauma (though painful)
-Exam failure, a break-up, or a parent's peaceful death from old age.
+- A road accident with serious injury.
+- Assault, rape or domestic violence.
+- An earthquake, flood, fire or riot.
+- A paramedic who attends fatal crashes again and again.
+
+### Painful, but not clinical trauma
+Failing an exam, a breakup, or a parent's peaceful death in old age. The pain is real, and may need help of another kind.
 :::
 
 :::qa Why do people sometimes freeze instead of fighting back during an attack? [starting]
 ### Short answer
-Freezing is an automatic survival response that the brain switches on when fight or flight seem impossible. It is not a choice and not consent, and survivors should never be blamed for it.
+Freezing is an automatic survival response. The brain switches it on when fighting or fleeing seems impossible. It is not a choice and it is not consent, and nobody should be blamed for it.
 
-### What freezing feels like
-Numbness, inability to move or speak, time slowing, feeling outside one's body.
+### What it feels like
+The body will not move and the voice will not come. Time slows down. Some people feel that they are watching from outside their body.
+
 ### Why it matters
-Survivors often blame themselves ("Why didn't I fight?"). Explaining freezing reduces shame and is part of recovery.
+Survivors often blame themselves: "Why didn't I fight?" When you explain freezing, the shame often becomes lighter. That is part of recovery.
 :::
 
 :::qa What are common reactions in the first days after a trauma? [starting]
 ### Short answer
-Nightmares, flashes of memory, jumpiness, poor sleep, numbness, guilt, anger, tearfulness and body aches are common. They usually fade over weeks with safety, support and routine.
+Nightmares, sudden memories, jumpiness, poor sleep, numbness, guilt, anger, tears and body aches are all common. They usually fade over weeks with safety, support and routine.
 
 ### When to seek help
-- Reactions not easing after about a month.
-- Unable to work, study or care for children.
-- Thoughts of ending life.
-- Heavy drinking or drug use to cope.
+- The reactions are not easing after about a month.
+- The person cannot work, study or care for the children.
+- They drink heavily or use drugs to cope.
+- They have thoughts of ending their life. **This one cannot wait.** Stay with them and get help the same day. Tele-MANAS is 14416, and 112 is for emergencies.
 :::
 
 :::qa How can you help a friend who was assaulted? [starting]
 ### Short answer
-Believe them, listen without pressing for details, help them feel safe, respect their choices, help with practical needs such as medical care, and support them in getting professional help if they want it.
+Believe them, and listen without pressing for details. Help them feel safe, help them reach medical care quickly, and respect their choices about what happens next.
 
 ### Do
-- "I believe you. It wasn't your fault."
+- Say, "I believe you. It was not your fault."
 - Ask what they need.
-- Offer to go with them to a doctor or counsellor.
+- Offer to go with them to a hospital, best the same day. Medicine to prevent HIV must start within 72 hours, and emergency contraception works best early.
+- Be honest about the police. Treatment does not wait for a complaint, but after a rape the hospital has to inform the police. An adult can still say no to a statement or a complaint.
+- Offer the women's helpline, 181, or a counsellor.
+
 ### Don't
-- Ask "Why were you there?"
+- Ask, "Why were you there?"
 - Share their story without consent.
-- Push them to report if they are not ready, unless a child is at risk.
+- Push an adult to make a complaint before they are ready. If the person is under 18, or a child is at risk, it must be reported.
 :::
 
 :::qa Why do children sometimes 'play out' a frightening event? [starting]
 ### Short answer
-Young children often process trauma through play, repeating parts of the event. Repetitive, distressing play that doesn't ease, with nightmares, clinginess or regression, may be a sign of PTSD in a young child.
+Young children often work through a frightening event in play, repeating parts of it, because they do not yet have the words. This alone is not an illness.
+
+### When it is a warning sign
+The play is always the same, brings no fun or relief, and does not ease. Or it comes with nightmares, clinging, or going back to younger behaviour such as bedwetting. Then it may be PTSD in a young child.
 
 ### What parents can do
-- Keep routines.
-- Stay calm and available.
+- Keep the daily routine.
+- Stay calm and close.
 - Answer questions simply and honestly.
-- Seek help if distress continues or worsens.
+- Seek help if the distress continues or grows.
 :::
 
 :::qa Can helpers such as nurses and police be affected by trauma at work? [starting]
 ### Short answer
-Yes. Repeated exposure to others' trauma can cause vicarious trauma, burnout and even PTSD. Supervision, peer support, manageable workloads and early help protect helpers.
+Yes. Meeting other people's trauma again and again can cause vicarious trauma, burnout and even PTSD. It is a risk of the work, not a weakness.
 
 ### Warning signs in helpers
 Irritability, numbness, nightmares about cases, cynicism, drinking more, avoiding certain work.
+
+### What protects them
+Supervision, support from colleagues, a workload that can be managed, and help that is given early and without shame.
 :::
 
 :::qa What does it mean to be 'trauma-informed'? [starting]
 ### Short answer
-It means recognising how common trauma is and working in ways that avoid re-traumatising people: offering safety, choice, trust, collaboration and respect for culture and gender.
+It means knowing how common trauma is, and working in a way that does not repeat its harm. The person is offered safety, choice, trust and respect for their culture and gender.
 
 ### In practice
-- Explaining what will happen and why.
-- Asking permission before touch or examination.
-- Letting people choose what to share.
-- Avoiding shaming or blaming language.
+- Say what will happen, and why.
+- Ask before you touch or examine.
+- Let people choose what to share.
+- Do not use words that shame or blame.
+
+You do not need to know who has a trauma. You work this way with everyone.
 :::
 
 ## 5.4 Q&A bank · Beginner [core][beginner]
 
 :::qa Apply the DSM-5-TR PTSD criteria step by step to a case. [beginner]
 ### Short answer
-Confirm criterion A exposure, then count symptoms in each cluster (1 intrusion, 1 avoidance, 2 cognition and mood, 2 arousal), check duration over a month, impairment and exclusions, and add specifiers.
+Confirm the traumatic event (criterion A). Then count the symptoms in each cluster: 1 intrusion, 1 avoidance, 2 in thinking and mood, 2 in arousal. Check that it has lasted more than a month and disturbs life, rule out other causes, and add specifiers.
 
 ### Case
 Meena, 30, was trapped in a bus fire four months ago in which two passengers died.
 
 ### Step by step
-1. **Criterion A**: directly experienced threatened death and witnessed deaths in person. Met.
-2. **Intrusion (need 1)**: nightmares; panic and sweating at the smell of smoke. Met (2).
-3. **Avoidance (need 1)**: avoids buses and refuses to talk about it. Met (2).
-4. **Cognition and mood (need 2)**: "I should have saved them" (self-blame); constant fear; detached from her husband. Met (3).
-5. **Arousal (need 2)**: startles at sirens; sleeps three hours; poor concentration. Met (3).
-6. **Duration**: four months, over 1 month. Met.
-7. **Impairment**: has stopped work. Met.
-8. **Exclusions**: no substances, no head injury.
-9. **Specifiers**: no persistent depersonalisation or derealisation; not delayed.
-**Diagnosis**: PTSD. Screen for depression, alcohol and suicidal thoughts.
+1. **Criterion A.** Her own life was in danger, and she saw others die. Met.
+2. **Intrusion (need 1).** Nightmares. Panic and sweating at the smell of smoke. Met, with 2.
+3. **Avoidance (need 1).** Avoids buses, and refuses to talk about it. Met, with 2.
+4. **Thinking and mood (need 2).** "I should have saved them." Constant fear. Distant from her husband. Met, with 3.
+5. **Arousal (need 2).** Startles at sirens, sleeps three hours, cannot concentrate. Met, with 3.
+6. **Duration.** Four months, which is more than 1 month. Met.
+7. **Impairment.** She has stopped working. Met.
+8. **Other causes.** No alcohol or drugs, no head injury.
+9. **Specifiers.** No lasting feeling of being unreal, and no delayed expression.
+
+**Diagnosis:** PTSD. Next, ask about depression, alcohol, safety and suicidal thoughts.
 :::
 
 :::qa Explain Ehlers and Clark's cognitive model of persistent PTSD and how therapy follows from it. [beginner]
 ### Short answer
-PTSD persists when the trauma leaves a sense of serious current threat, from negative appraisals and a poorly integrated memory, kept going by suppression, avoidance, rumination and safety behaviours. Therapy targets all three.
+PTSD stays when the trauma leaves a sense of serious current threat. Two things create it: negative meanings, and a memory that is poorly tied to its time and place. Avoidance, pushing thoughts away, rumination and safety behaviours keep both going. Therapy works on all three.
 
-### The model
-| Component | Example | Therapy target |
+### The model, and what therapy does
+| Part of the model | Example | What therapy does |
 |---|---|---|
-| Negative appraisals | "I'm permanently damaged", "It was my fault" | Updating meanings at memory hotspots |
-| Poorly elaborated memory | Fragmented, sensory, poorly dated; easily triggered | Imaginal reliving with updating; site visits |
-| Strong associative priming | Neutral cues (a red colour) trigger re-experiencing | Trigger discrimination: then versus now |
-| Maintaining strategies | Suppression, rumination, avoidance, safety behaviours, alcohol | Dropping them; behavioural experiments |
+| Negative appraisals | "I am damaged for ever", "It was my fault" | Updates the meaning of the worst moments, the hotspots |
+| Poorly integrated memory | Fragments, easily triggered, no clear time | Goes through the memory with new information, and visits the site |
+| Strong triggers | A red shirt sets off terror | Teaches "then" versus "now" |
+| Unhelpful strategies | Avoiding, brooding, checking, alcohol | Drops them, and tests what really happens |
 
 ### Why it works
-Changing the meaning and integrating the memory into its context removes the sense of current threat, which is what keeps symptoms alive.
+When the meaning changes and the memory gets its date and place, the danger no longer feels present. That feeling was what kept the symptoms alive.
 :::
 
 :::qa Compare prolonged exposure, CPT and EMDR. [beginner]
 ### Short answer
-All three are effective first-line trauma-focused therapies. PE relies on repeated exposure, CPT on changing stuck beliefs, and EMDR on recalling the memory with bilateral stimulation, though the eye movements may add little.
+All three are effective first-line trauma-focused therapies. Prolonged exposure (PE) works through facing the memory again and again. Cognitive processing therapy (CPT) works through changing stuck beliefs. EMDR works through recalling the memory while following a movement, though the eye movements may add little.
 
-| | Prolonged exposure | Cognitive processing therapy | EMDR |
+| | PE | CPT | EMDR |
 |---|---|---|---|
-| Core mechanism | Emotional processing through repeated imaginal and in vivo exposure | Cognitive restructuring of stuck points | Memory reprocessing with dual attention |
-| Session work | Recount memory aloud, recorded; approach avoided situations | Impact statement, worksheets, Socratic questioning | Hold image, belief and body sensation while tracking stimulation |
-| Homework | Listening to recordings; in vivo tasks | Worksheets | Less |
-| Typical length | 8 to 15 sessions | 12 sessions | 6 to 12 sessions |
-| Who might prefer | Those willing to face memories directly | Those with strong guilt or shame | Those who find talking in detail hard |
+| Main idea | Facing the memory and avoided places | Testing stuck points | Holding the memory with a second task |
+| In the session | Tells the memory aloud, recorded | Impact statement, worksheets, Socratic questions | Image, belief and body feeling, with eye movements or taps |
+| Homework | Listening to recordings, facing real places | Worksheets | Less |
+| Length | 8 to 15 sessions | 12 sessions | 6 to 12 sessions |
+| May suit | Someone ready to face it directly | Someone held by guilt or shame | Someone who finds it hard to tell details |
+
+The person's own preference is a good reason to choose one, because a therapy only works if the person stays in it.
 :::
 
 :::qa How do you assess trauma in a trauma-informed way? [beginner]
 ### Short answer
-Put safety, choice, trust and collaboration first; ask whether trauma happened rather than for every detail; focus on current symptoms, impact and safety; and screen for suicide, substances and ongoing violence.
+Put safety, choice, trust and working together first. Ask whether trauma happened, not for every detail. Focus on today's symptoms, their effect on life, and safety. Always ask about suicide, substances and violence that is still going on.
 
 ### Step by step
-1. Explain the purpose and the person's right to pause or decline.
-2. Ask about exposure in plain, specific language.
-3. Accept a brief summary; do not press for details.
-4. Assess current symptoms with a structured measure (for example the PCL-5).
-5. Ask about safety now: is the person who harmed them still around?
-6. Screen for depression, alcohol and drugs, suicidal thoughts, dissociation and head injury.
-7. Watch for distress; ground if needed.
-8. End by asking how they feel, and plan next steps together.
-9. Know reporting duties (for example POCSO for child sexual abuse).
+1. Say why you are asking, and that the person may pause or decline.
+2. Ask about events in plain, specific words, alone with the person.
+3. Accept a short summary. Do not press for details.
+4. Assess today's symptoms, with a scale such as the PCL-5.
+5. Ask about safety now. Can the person who harmed them still reach them?
+6. Ask about depression, alcohol and drugs, suicidal thoughts, dissociation and head injury.
+7. Watch for distress. If the person is flooded or goes blank, stop and ground them first.
+8. End by asking how they feel, and plan the next step together.
+9. Know your reporting duties, for example POCSO for sexual abuse of a child.
 :::
 
 :::qa Why is single-session psychological debriefing not recommended after disasters? [beginner]
 ### Short answer
-Because trials found it did not prevent PTSD and, in some people, increased later symptoms. Psychological first aid and later screening of those who stay unwell are recommended instead.
+When it was tested, it did not prevent PTSD, and in some people later symptoms were worse. Psychological first aid is recommended instead, with later screening of those who stay unwell.
 
-### Possible reasons it harms
-- Forced re-exposure at peak arousal may strengthen fear memories.
-- It may interfere with natural recovery through rest and social support.
-- It suggests everyone will be damaged, which can become self-fulfilling.
+### Why it may harm
+- Being pushed back into the event while the alarm is still loud may strengthen the fear memory.
+- It may disturb natural recovery through rest and family.
+- It tells everyone that they will be damaged, and some come to believe it.
 - It treats a mostly resilient group as patients.
 
+These are explanations, not proven causes.
+
 ### What to do instead
-Psychological first aid (prepare, look, listen, link), restoration of routines and practical help, and trauma-focused therapy for those with persisting PTSD.
+Psychological first aid (prepare, look, listen, link), practical help and a return to routine. Later, trauma-focused therapy for those whose symptoms stay.
 :::
 
 :::qa How do adjustment disorder, PTSD and prolonged grief disorder differ? [beginner]
 ### Short answer
-By the type of stressor and the timing: adjustment disorder follows any stressor and resolves within months; PTSD follows a trauma and lasts over a month; prolonged grief follows a death and is diagnosed only after a year in adults.
+They differ in the event and in the timing. Adjustment disorder follows any stressor and settles within months. PTSD follows a trauma and lasts more than a month. Prolonged grief follows a death, and in DSM-5-TR is diagnosed only after a year in adults.
 
 | | Adjustment disorder | PTSD | Prolonged grief disorder |
 |---|---|---|---|
-| Stressor | Any identifiable stressor | Criterion A trauma | Death of a close person |
+| Stressor | Any identifiable stressor | A criterion A trauma | Death of a close person |
 | Onset | Within 3 months | Any time | Since the death |
-| Duration | Ends within 6 months after stressor ends | Over 1 month | At least 12 months after death (adults) |
-| Core | Distress out of proportion, impaired functioning | Intrusion, avoidance, mood and cognition, arousal | Yearning or preoccupation plus 3 of 8 symptoms |
+| Duration | Ends within 6 months after the stressor ends | More than 1 month | At least 12 months after the death in adults |
+| Core | Distress out of proportion, or life disturbed | Intrusion, avoidance, mood, arousal | Yearning or preoccupation, plus 3 of 8 symptoms |
+
+If the person meets the full criteria for depression or PTSD, do not use adjustment disorder.
 :::
 
 :::qa Distinguish PTSD from depression after a road accident. [beginner]
 ### Short answer
-Both are common after trauma and often co-occur. PTSD centres on intrusion, avoidance and hyperarousal linked to the event; depression centres on pervasive low mood, loss of pleasure and worthlessness that may extend beyond the trauma.
+Both are common after trauma, and they often come together. In PTSD the centre is the event: re-living it, avoiding it, being on guard. In depression the centre is low mood and loss of pleasure that spread over all of life.
 
 | | PTSD | Depression |
 |---|---|---|
-| Core | Re-experiencing the accident, avoidance, being on guard | Low mood, loss of pleasure |
-| Fear | Prominent | Less central |
-| Guilt | About the event (self-blame) | Broad worthlessness |
-| Sleep | Nightmares, trouble falling asleep | Early waking in melancholia |
+| Core | Re-living the accident, avoidance, on guard | Low mood, no pleasure |
+| Fear | Strong | Less central |
+| Guilt | About the event | Worthless in every way |
+| Sleep | Nightmares, hard to fall asleep | Often early waking in severe depression |
 | Treatment | Trauma-focused therapy | Behavioural activation, CBT, antidepressants |
-Screen for both, and for suicidal thoughts.
+
+A useful question is, "If the accident had never happened, what would still feel wrong?" Ask about both conditions, and about suicidal thoughts, in everyone.
 :::
 
 :::qa Explain the dissociative subtype of PTSD. [beginner]
 ### Short answer
-It applies when someone meets PTSD criteria and also has persistent or recurrent depersonalisation or derealisation. It is linked to early, repeated trauma and to excessive prefrontal inhibition of emotional circuits.
+The person meets the criteria for PTSD and also has lasting or repeated depersonalisation or derealisation. It is linked to early, repeated trauma, and to frontal brain areas that press down too hard on emotion.
 
-### Features
-- Feeling detached from one's body or mind, as if in a dream.
-- The world feeling unreal or distant.
-### Clinical importance
-- Often needs grounding and emotion-regulation skills alongside trauma processing.
-- Dissociation in sessions should be noticed and addressed gently.
-### Rule out
-Substances (intoxication, blackouts) and seizures.
+### What it is like
+- Depersonalisation: feeling detached from one's body or mind, as if watching a film of oneself.
+- Derealisation: the world feels unreal, foggy or far away.
+
+### Why it matters in treatment
+Such a person may look calm while they are far away. Notice a blank stare, a flat voice or long silences. Use grounding, and teach skills for managing emotion beside the trauma work.
+
+### Rule out first
+Alcohol or drugs, including blackouts, and seizures.
 :::
 
 :::qa How do you manage nightmares in PTSD? [beginner]
 ### Short answer
-Treat the PTSD with trauma-focused therapy, use imagery rehearsal therapy for persistent nightmares, address sleep habits with CBT for insomnia, and consider prazosin in selected cases, knowing trial results are mixed.
+Treat the PTSD with trauma-focused therapy. For nightmares that stay, use imagery rehearsal therapy, and for poor sleep, CBT for insomnia. Prazosin can be tried in some people, though the trial results are mixed.
 
 ### Imagery rehearsal therapy
-1. Write down a recurring nightmare.
-2. Change it in any way the person chooses.
-3. Rehearse the new version for 10 to 20 minutes daily while awake.
+1. Write down a nightmare that keeps returning.
+2. Change it in any way the person likes.
+3. Rehearse the new version while awake, for 10 to 20 minutes a day.
+
 ### Medicine
-Prazosin: start 1 mg at night, increase slowly; watch for low blood pressure on standing.
+Prazosin starts at 1 mg at night, taken in bed, and is raised slowly. Blood pressure can drop on standing, most of all after the first dose.
+
 ### Avoid
-Benzodiazepines and alcohol as sleep aids.
+Benzodiazepines and alcohol as sleep aids. Also ask about loud snoring and pauses in breathing, because poor breathing in sleep can make sleep and nightmares worse.
 :::
 
 :::qa What is EMDR, and what does the evidence say about the eye movements? [beginner]
 ### Short answer
-EMDR is a structured trauma-focused therapy in which the person holds a traumatic memory in mind while attending to bilateral stimulation, then installs a positive belief. It is effective, but the eye movements themselves may add little beyond exposure and cognitive work.
+In EMDR the person holds a traumatic memory in mind while following eye movements, taps or sounds from side to side, and then strengthens a helpful belief. It works. But the eye movements themselves may add little beyond facing the memory and changing its meaning.
 
-### Eight phases
+### The eight phases
 History, preparation, assessment, desensitisation, installation, body scan, closure, re-evaluation.
+
 ### The debate
-Dismantling studies show mixed effects of eye movements. One explanation is that dual attention taxes working memory and makes memories less vivid.
-### Clinical stance
-A first-line option, especially for people who prefer not to talk about the trauma in detail.
+Studies that compare EMDR with and without eye movements give mixed results. One explanation is that a second task uses up working memory, the small space in which we hold things in mind, so the picture becomes less vivid.
+
+### In the clinic
+It is a first-line option, especially for people who do not want to tell the trauma in detail.
 :::
 
 :::qa How would you assess a refugee family who fled conflict? [beginner]
 ### Short answer
-Prioritise safety and basic needs, use trained interpreters, ask about multiple traumas and ongoing stressors (legal status, housing, separation), screen for PTSD, depression and grief, and consider culture and gender in every step.
+Start with safety and basic needs, and use trained interpreters. Expect many traumas and continuing hardship, such as papers, housing and separation. Ask about PTSD, depression and grief, with attention to culture and gender at each step.
 
 ### Step by step
-1. Basic needs and safety; legal and housing support.
-2. Interpreter (not children or family members).
-3. Brief trauma history: what, when, ongoing threats.
-4. Current symptoms with culturally validated tools.
-5. Children: school, play, sleep, behaviour.
-6. Losses: family members missing or dead.
+1. Safety and basic needs. Link to legal and housing help.
+2. A trained interpreter, not a child or a family member.
+3. A short history: what happened, when, and what still threatens them.
+4. Today's symptoms, with tools tested in their language and culture.
+5. The children: school, play, sleep, behaviour.
+6. Losses: who is missing or dead?
 7. Strengths: faith, community, family bonds.
-8. Plan: practical help, community support, narrative exposure therapy for persisting PTSD.
+8. A plan: practical help, community support, and narrative exposure therapy for PTSD that stays.
 :::
 
 :::qa What is moral injury, and how does it differ from PTSD? [beginner]
 ### Short answer
-Moral injury is deep distress, guilt, shame or anger from doing, failing to prevent, or witnessing acts that violate one's moral beliefs. It can occur with or without PTSD, and its core is guilt and loss of meaning rather than fear.
+Moral injury is deep guilt, shame or anger after doing, failing to prevent, or seeing something that goes against one's moral beliefs. It can come with or without PTSD. Its centre is guilt and a loss of meaning, not fear.
 
 | | PTSD | Moral injury |
 |---|---|---|
 | Core emotion | Fear | Guilt, shame, anger, betrayal |
-| Trigger | Threat to life | Violation of moral code |
-| Examples | Surviving an attack | A nurse unable to save patients for lack of oxygen |
-| Approach | Trauma-focused therapy | Also meaning-making, self-forgiveness, repair |
+| Trigger | Threat to life or body | A moral line was crossed |
+| Example | Surviving an attack | A nurse who could not save patients because there was no oxygen |
+| Help | Trauma-focused therapy | Also finding meaning, self-forgiveness, repair |
 :::
 
 :::qa When is a single traumatic event likely to cause complex PTSD rather than PTSD? [beginner]
 ### Short answer
-Rarely. Complex PTSD usually follows prolonged or repeated trauma from which escape is difficult, such as long-term abuse or captivity. A single event more often causes PTSD, though people with earlier adversity may develop complex reactions.
+Rarely. Complex PTSD usually follows long or repeated trauma that was hard to escape, such as years of abuse or captivity. A single event more often leads to PTSD. Someone who was already hurt early in life may still develop the complex form.
 
-### Clues to complex PTSD
-- Long-standing emotion dysregulation.
-- Deep shame and worthlessness.
-- Persistent difficulty with closeness.
-- History of repeated interpersonal trauma, often from childhood.
+### What points to complex PTSD
+- All the core features of PTSD are present.
+- Emotions explode or go dead, and have done so for a long time.
+- Deep shame and a feeling of being worthless.
+- Lasting difficulty with closeness.
+- A history of repeated harm by people, often from childhood.
+
+The diagnosis rests on the symptoms, not only on the kind of event.
 :::
 
 :::qa How should a clinician respond if a child discloses sexual abuse? [beginner]
 ### Short answer
-Listen calmly, believe the child, avoid leading questions, tell them they did the right thing, explain honestly what happens next, ensure immediate safety, and report as required under POCSO.
+Listen calmly and believe the child. Do not ask leading questions. Say that telling you was right, explain honestly what happens next, make the child safe today, and report as POCSO requires.
 
 ### Steps
-1. Stay calm; do not show shock.
-2. Let the child speak in their own words; do not interrogate.
-3. Do not promise secrecy.
-4. Document exactly what was said.
-5. Ensure safety today.
-6. Report to the Special Juvenile Police Unit or local police, as POCSO requires.
-7. Arrange medical and psychological support.
-8. Involve the non-offending caregiver where safe.
+1. Stay calm. Do not show shock.
+2. Let the child speak in their own words. Do not interrogate.
+3. Do not promise secrecy. Say, "I have to tell some people whose job is to keep you safe."
+4. Write down exactly what was said, with the date and time.
+5. Make sure that the child is safe today and does not go back to the person who did it.
+6. Report to the Special Juvenile Police Unit or the local police. Childline, 1098, can help.
+7. Arrange medical care without delay, and psychological support.
+8. Involve a caregiver who is not the offender, where that is safe.
 :::
 
 :::qa How does grief after a sudden, violent death differ from grief after a natural death? [beginner]
 ### Short answer
-It is more likely to combine grief with trauma: intrusive images of the death, avoidance, anger and guilt, and a higher risk of PTSD, prolonged grief and depression.
+Grief and trauma come together. There may be pictures of the death, avoidance, anger and guilt. The risk of PTSD, prolonged grief and depression is higher.
 
 ### Practical points
-- Assess for both grief and PTSD symptoms.
-- Address the manner of death and any legal or media aftermath.
-- Grief-focused therapy may need trauma-focused elements.
-- Postvention support after suicide.
+- Ask about both grief and PTSD symptoms.
+- Ask how the person died, and what is still going on: police, court, reporters.
+- Grief-focused therapy may need parts of trauma-focused therapy.
+- After a suicide, offer support to the bereaved, called postvention, and ask about their own suicidal thoughts.
 :::
 
 ## 5.5 Q&A bank · Advanced [core][advanced]
 
 :::qa Explain the HPA axis findings in PTSD and why they are surprising. [advanced]
 ### Short answer
-Unlike melancholic depression, PTSD often shows normal or low baseline cortisol with enhanced negative feedback, alongside raised CRH and noradrenaline. Low cortisol at the time of trauma may even predict later PTSD.
+One would expect high cortisol in a stress disorder, as in melancholic depression. PTSD often shows normal or low cortisol at rest, with stronger negative feedback, and raised CRH and noradrenaline. Low cortisol at the time of the trauma may even predict later PTSD.
 
 ### The findings
-- Baseline cortisol normal or low.
-- Stronger cortisol suppression after dexamethasone (enhanced feedback sensitivity).
-- Raised CRH in cerebrospinal fluid.
-- High noradrenaline activity, strengthening emotional memory consolidation.
+- Cortisol at rest is normal or low.
+- Dexamethasone lowers cortisol more than usual, a sign of stronger feedback.
+- CRH in the spinal fluid tends to be raised.
+- Noradrenaline is high, which strengthens emotional memory.
 
-### Interpretation
-A system that is highly sensitive to its own feedback may shut down the cortisol response too quickly, leaving noradrenaline-driven memory encoding unopposed. Cortisol normally helps end the stress response and limits the consolidation of fear memories.
+### How to read them
+A system that listens too well to its own feedback may stop the cortisol response too early. Cortisol normally helps to end the stress response and limits how strongly fear is stored. Without it, noradrenaline writes the memory unopposed. This is a reasonable model, but the results vary between studies.
 
-### Implications
-Trials of hydrocortisone soon after trauma to prevent PTSD gave mixed results; the findings mainly matter for theory and for distinguishing PTSD from depression biologically.
+### What follows
+Hydrocortisone soon after trauma has given mixed results in prevention. The findings are useful for theory, and for telling PTSD apart from depression in research. They are not a test for a patient.
 :::
 
 :::qa Compare DSM-5-TR and ICD-11 approaches to PTSD, complex PTSD and prolonged grief. [advanced]
 ### Short answer
-ICD-11 narrows PTSD to three core elements, adds complex PTSD as a sibling diagnosis, and diagnoses prolonged grief after 6 months; DSM-5-TR has a broader four-cluster PTSD, no complex PTSD, and a 12-month rule for adult prolonged grief.
+ICD-11 narrows PTSD to three core elements, adds complex PTSD as a separate diagnosis, and allows prolonged grief from 6 months. DSM-5-TR has a broader PTSD with four clusters, no complex PTSD, and a 12-month rule for prolonged grief in adults.
 
 | | DSM-5-TR | ICD-11 |
 |---|---|---|
-| PTSD structure | Four clusters, 20 symptoms | Re-experiencing in the present, avoidance, sense of current threat |
-| Mood and cognition symptoms | Included (cluster D) | Not part of PTSD |
+| PTSD structure | Four clusters, 20 symptoms | Re-experiencing now, avoidance, sense of current threat |
+| Mood and thinking symptoms | Included (cluster D) | Not part of PTSD |
 | Complex PTSD | Not included | PTSD plus disturbances in self-organisation |
-| Prolonged grief timing | 12 months (adults), 6 (children) | At least 6 months |
-| Acute stress reaction | Acute stress disorder is a diagnosis | Classed as a normal reaction |
+| Prolonged grief timing | 12 months in adults, 6 in children | At least 6 months |
+| First days after trauma | Acute stress disorder is a diagnosis | Acute stress reaction is a normal reaction |
+
 ### Consequence
-The two systems identify overlapping but different groups; prevalence and research results must be read with the system in mind.
+The two systems find overlapping but different people. Always check which one a study used before you compare rates.
 :::
 
 :::qa Why might trauma-focused therapy work, in terms of memory and learning? [advanced]
 ### Short answer
-It builds new learning that the memory and its reminders are no longer dangerous, links sensory fragments to their context so the memory feels past, and updates its meaning.
+The person learns that the memory and its reminders are no longer dangerous. The sensory fragments are tied to their time and place, so that the memory feels past. And its meaning is updated.
 
 ### Mechanisms
-1. **Extinction learning**: repeated safe exposure creates inhibitory memories that compete with fear memories.
-2. **Contextual integration** (dual representation theory): linking sensory-bound images to where and when they happened makes them feel past rather than present.
-3. **Updating appraisals**: hotspots are re-evaluated with new information ("I did all I could").
-4. **Reconsolidation**: recalled memories are briefly malleable and can be stored with less emotion; this is a research hypothesis.
-5. **Reduced avoidance**: the person re-enters life, bringing new positive experiences.
+1. **Extinction learning.** Safe contact, repeated, builds a new memory that competes with the fear. The old one is not erased.
+2. **Contextual integration**, from dual representation theory. The images are linked with where and when, so they feel past.
+3. **Updating appraisals.** The worst moments are seen again with new knowledge: "I did all I could."
+4. **Reconsolidation.** A recalled memory may be open to change for a short time, and be stored again with less emotion. This is still a hypothesis.
+5. **Less avoidance.** The person goes back into life, and life supplies new experiences.
 :::
 
 :::qa Critically appraise the evidence for MDMA-assisted therapy for PTSD as of November 2026. [advanced]
 ### Short answer
-Two Phase 3 trials showed large effects, but the FDA declined approval in 2024 over unblinding, missing safety data and trial conduct; a resubmission was reported in 2026 with no decision. It is promising, not established, and illegal in India.
+Two Phase 3 trials showed large effects. The FDA declined approval in 2024 because of unblinding, missing safety data and the conduct of the trials. A resubmission was reported in 2026, with no decision yet. It is promising, not established, and illegal in India.
 
 ### Strengths
-- Large symptom reductions compared with placebo plus therapy.
-- Effects seen in chronic, often treatment-resistant PTSD.
+- Symptoms fell more than with placebo plus the same therapy.
+- The effect was seen in long-lasting PTSD, often after other treatments had failed.
 
 ### Weaknesses
-- **Functional unblinding**: most participants could tell what they received.
-- **Expectancy**: many participants had prior positive views of psychedelics.
-- **Safety data**: incomplete reporting of adverse events and abuse potential.
-- **Therapy standardisation and conduct** concerns.
-- Short follow-up.
+- **Functional unblinding.** Most participants could tell what they had received.
+- **Expectancy.** Many came with positive views of psychedelics.
+- **Safety data.** Reporting of adverse events and abuse potential was incomplete.
+- **Therapy.** It was hard to standardise, and there were concerns about conduct.
+- **Follow-up** was short.
 
 ### Bottom line
-Not approved; regulatory review continues. Trauma-focused psychotherapies remain first-line.
+It is not approved, and the review goes on. Trauma-focused psychotherapy remains first-line.
 :::
 
 :::qa Design a mental health response for a district after a major cyclone. [advanced]
 ### Short answer
-Use a stepped, community-based response: psychological first aid and practical support for all, restoration of routines, trained local workers to identify people still struggling after about a month, brief trauma-focused therapy for them, and specialist care for complex cases.
+Work in steps and through the community. Give psychological first aid and practical support to all, and restore routine. After about a month, let trained local workers find those who still struggle, and offer them brief trauma-focused therapy. Keep specialists for complex cases.
 
 ### Phases
-1. **Immediate**: safety, shelter, food, medical care, family reunification, psychological first aid through volunteers and community workers.
-2. **Early weeks**: schools reopened, livelihoods supported, accurate information, no mass debriefing, no mass sedation.
-3. **After about a month**: screening by trained workers for persisting PTSD, depression, grief, alcohol problems and suicidal thoughts.
-4. **Treatment**: brief interventions (for example narrative exposure therapy, written exposure therapy, PM+) delivered by supervised lay counsellors; psychiatrist for complex cases.
-5. **Special groups**: children, older people, people with existing mental illness, women at risk of violence.
-6. **Helpers**: supervision and limits on exposure for staff and volunteers.
-7. **Monitoring**: simple data on who is seen and outcomes; adapt as needed.
+1. **At once.** Safety, shelter, food, medical care, families brought together, psychological first aid. Regular medicines for people already in treatment.
+2. **Early weeks.** Schools open, livelihoods supported, accurate information. No debriefing for all, and no sleeping tablets for all.
+3. **After about a month.** Trained workers look for lasting PTSD, depression, grief, alcohol problems and suicidal thoughts. Anyone in danger is helped at once, at any time.
+4. **Treatment.** Narrative exposure therapy, written exposure therapy or PM+, given by supervised lay counsellors. The psychiatrist sees complex cases.
+5. **Special groups.** Children, older people, people with an existing mental illness, women at risk of violence.
+6. **Helpers.** Supervision, rest, and limits on exposure.
+7. **Monitoring.** Simple records of who is seen and how they do, and changes when needed.
 :::
 
 :::qa Explain dual representation theory and its therapeutic implications. [advanced]
 ### Short answer
-Brewin proposed that trauma memories are stored partly as sensory-bound representations (vivid, involuntary, cue-triggered) poorly connected to contextual representations (where and when, verbally accessible). Flashbacks occur when sensory memories are activated without context; therapy links the two.
+Brewin proposed that a trauma is stored in two forms. Sensory-bound memories are vivid, come by themselves and are set off by cues. Contextual memories hold where and when, and can be put into words. In a flashback the first is active without the second. Therapy links the two.
 
 ### Two systems
 | Sensory-bound | Contextual |
 |---|---|
-| Images, sounds, smells, body sensations | Time, place, sequence, meaning |
-| Triggered automatically by cues | Deliberately retrieved |
-| Felt as happening now | Felt as past |
-| Linked to amygdala and insula | Linked to hippocampus |
-### Therapy
-Imaginal exposure and reliving with updating, done in a safe context, help build contextual links, so the memory is experienced as past.
+| Images, sounds, smells, body feelings | Time, place, order, meaning |
+| Set off by cues, without wanting it | Recalled on purpose |
+| Feels as if it is now | Feels past |
+| Linked to the amygdala and insula | Linked to the hippocampus |
+
+### What it means for therapy
+Imaginal exposure and going through the memory with new information, in a safe room, build the missing links. The picture receives its date and place.
 :::
 
 :::qa Why might the hippocampus be smaller in PTSD, and what is cause and what is effect? [advanced]
 ### Short answer
-Two explanations exist: stress hormones may damage the hippocampus, or a smaller hippocampus may be a pre-existing vulnerability. Twin evidence supports vulnerability, though both may play a part.
+There are two explanations. Long stress may harm the hippocampus, or a smaller hippocampus may have been there before and made the person vulnerable. Twin evidence supports vulnerability, though both may play a part.
 
 ### Evidence
-- People with PTSD have on average smaller hippocampal volume.
-- In a study of Vietnam veterans, unexposed identical twins of men with PTSD also had smaller hippocampi.
-- Animal studies show glucocorticoid effects on hippocampal neurons.
-### Implications
-A smaller hippocampus may impair context processing, so fear generalises to safe settings.
+- People with PTSD have a smaller hippocampus on average, with a wide overlap between groups.
+- Among Vietnam veterans, the identical twins of men with PTSD also had smaller hippocampi, though they had never been in combat.
+- In animals, long exposure to stress hormones harms hippocampal cells.
+
+### What it may mean
+A weaker hippocampus ties events poorly to their place and time. So fear spreads to safe settings.
 :::
 
 :::qa Compare PTSD prevalence and presentation in high-income and low- and middle-income settings. [advanced]
 ### Short answer
-PTSD occurs everywhere, but exposure to trauma, the types of trauma, help-seeking and symptom expression vary. In many LMICs exposure is high but services are scarce, somatic and culturally framed expressions are common, and ongoing adversity complicates recovery.
+PTSD is found everywhere, but the kinds of trauma, the way it is expressed and the chance of getting help differ. In many low- and middle-income countries exposure is high and services are few. Distress is often expressed through the body, and continuing hardship slows recovery.
 
-### Considerations
-- **Exposure**: conflict, disasters, gender-based violence, road accidents.
-- **Expression**: body symptoms, spiritual explanations, idioms of distress.
-- **Measurement**: Western tools need local validation.
-- **Ongoing threat**: PTSD models assume the danger is past; in ongoing violence, symptoms may be partly adaptive.
-- **Services**: task-sharing, NET, PM+ and written exposure therapy suit low-resource settings.
+### What to consider
+- **Exposure.** Conflict, disasters, violence against women, road accidents.
+- **Expression.** Body symptoms, spiritual explanations, local words for distress.
+- **Measurement.** Scales made elsewhere need testing in the local language and culture.
+- **Danger that goes on.** Models of PTSD assume that the danger is past. Where violence continues, being on guard may partly be useful.
+- **Services.** Task-sharing, narrative exposure therapy, PM+ and written exposure therapy suit settings with few specialists.
 :::
 
 :::qa Discuss the evidence for early interventions to prevent PTSD. [advanced]
 ### Short answer
-Single-session debriefing does not prevent PTSD and may harm; psychological first aid is recommended on humanitarian grounds; trauma-focused CBT offered to people with acute stress disorder or severe early symptoms reduces later PTSD; drug prevention (propranolol, hydrocortisone) remains unproven.
+Single-session debriefing does not prevent PTSD and may harm. Psychological first aid is recommended on humane grounds. Trauma-focused CBT for people with acute stress disorder or severe early symptoms lowers later PTSD. Prevention with propranolol or hydrocortisone is unproven.
 
 | Intervention | Evidence |
 |---|---|
-| Psychological debriefing for all | No benefit; possible harm |
-| Psychological first aid | Supported by consensus; limited trial evidence |
-| Trauma-focused CBT for acute stress disorder | Reduces later PTSD |
-| Stepped care (watchful waiting, then treatment) | Recommended |
+| Debriefing for all | No benefit, possible harm |
+| Psychological first aid | Supported by expert agreement, few trials |
+| Trauma-focused CBT for acute stress disorder | Lowers later PTSD |
+| Stepped care: watch, then treat | Recommended |
 | Propranolol after trauma | Inconsistent |
 | Hydrocortisone after trauma | Mixed |
 :::
 
 :::qa Explain the role of noradrenaline in traumatic memory formation. [advanced]
 ### Short answer
-During trauma, noradrenaline acting on beta-adrenergic receptors in the basolateral amygdala strengthens consolidation of emotional memories, making them vivid and durable; ongoing noradrenergic hyperactivity drives hyperarousal and startle.
+During a trauma, noradrenaline acts on beta receptors in the basolateral amygdala and strengthens the storing of the emotional memory, so it becomes vivid and lasting. Later, continued high noradrenaline drives hyperarousal and startle.
 
 ### Evidence
-- Beta-blockers given at learning reduce emotional memory enhancement in laboratory studies.
-- Yohimbine (raising noradrenaline) provokes flashbacks in some people with PTSD.
-- Raised noradrenaline in cerebrospinal fluid and urine.
-### Treatment links
-- Rationale for prazosin (alpha-1 antagonist) for nightmares.
-- Rationale for propranolol trials for prevention and reconsolidation.
+- In laboratory studies, a beta blocker given around learning weakens the extra strength of emotional memories.
+- Yohimbine, which raises noradrenaline, provokes flashbacks in some people with PTSD.
+- Noradrenaline is raised in spinal fluid and urine in several studies.
+
+### Links to treatment
+- Prazosin, an alpha-1 blocker, for nightmares. The results are mixed.
+- Propranolol, a beta blocker, to prevent PTSD or to weaken a recalled memory. Neither use is established.
 :::
 
 :::qa How would you critically appraise a trial claiming a new drug prevents PTSD? [advanced]
 ### Short answer
-Examine randomisation and blinding, timing of the drug after trauma, how PTSD was measured and by whom, the sample and trauma types, follow-up length, dropout, absolute effects, and whether the result was replicated.
+Look at randomisation and blinding, how soon after the trauma the drug was given, and how and by whom PTSD was measured. Then look at who took part, how long they were followed, how many dropped out, how large the effect was in real numbers, and whether it was repeated.
 
 ### Questions
-1. Was the drug given soon enough after trauma to affect consolidation?
-2. Was PTSD diagnosed with a structured interview by blinded assessors?
-3. What proportion in the placebo group developed PTSD (base rate)?
-4. Number needed to treat?
-5. Were side effects and dropout reported?
-6. Is the sample similar to your patients?
-7. Independent replication?
+1. Was the drug given early enough to affect the storing of the memory?
+2. Was PTSD diagnosed by a structured interview, with assessors who did not know the group?
+3. How many in the placebo group developed PTSD? If very few did, there was little to prevent.
+4. How many people must be treated to prevent one case?
+5. Were side effects and dropouts reported?
+6. Are the participants like your patients?
+7. Has an independent team found the same?
+
+Remember that most people recover without treatment. A drug given to everyone must therefore be very safe.
 :::
 
 :::qa Why is PTSD associated with physical illness? [advanced]
 ### Short answer
-Chronic hyperarousal, HPA and inflammatory changes, poor sleep, smoking, alcohol and reduced activity raise risks of cardiovascular disease, metabolic syndrome, chronic pain and autoimmune conditions.
+Long hyperarousal, hormone and inflammatory changes, poor sleep, smoking, alcohol and less movement all add up. They raise the risk of heart disease, metabolic syndrome, long-lasting pain and autoimmune conditions.
 
-### Mechanisms
-- Sympathetic overactivity and raised blood pressure.
-- Inflammation (raised IL-6, CRP in some studies).
-- Sleep disruption.
-- Health behaviours.
-### Clinical point
-Include physical health checks in PTSD care.
+### Pathways
+- **Nerves.** An overactive stress system raises pulse and blood pressure.
+- **Inflammation.** Some studies find raised markers such as IL-6 and CRP.
+- **Sleep.** Broken sleep harms blood sugar, weight and mood.
+- **Habits.** Smoking, alcohol, little exercise, and avoiding hospitals that bring back memories.
+
+### In the clinic
+Include a physical check in PTSD care: blood pressure, weight, sugar, lipids, sleep and pain.
 :::
 
 :::qa Discuss cultural concepts of distress relevant to trauma in South Asia. [advanced]
 ### Short answer
-People may express trauma through body symptoms (weakness, headache, heat, 'sinking heart'), spiritual idioms (possession, nazar, karma) or dissociative states; recognising these avoids both missing PTSD and pathologising culture.
+People may express trauma through the body (weakness, headache, heat, "sinking heart"), through spiritual ideas (possession, nazar, karma) or through dissociative states. If you know these, you will neither miss PTSD nor treat a culture as an illness.
 
 ### Approaches
-- Ask open questions about what the person and family believe caused the problem.
-- Use the Cultural Formulation Interview.
-- Accept somatic presentations as real distress.
-- Distinguish culturally sanctioned possession states from dissociative disorders by context, control and impairment.
-- Work with community and religious leaders where helpful.
+- Ask openly what the person and the family believe caused the problem.
+- Use the Cultural Formulation Interview, a set of questions about culture in DSM-5-TR.
+- Accept body symptoms as real distress.
+- A possession state that is part of a shared ritual is not a disorder. Think of a dissociative disorder when it is unwanted, outside the ritual, and disturbs life.
+- Work with community and religious leaders where this helps, and never at the cost of safety.
 :::
 
 `;

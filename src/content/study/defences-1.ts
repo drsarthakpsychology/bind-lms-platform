@@ -3,16 +3,26 @@ export const part1 = String.raw`
 # Part I · Starting: how minds protect themselves and grow
 
 ## 1.1 What a defence is, in plain words [core][starting]
-Think of the last time you got bad news. Perhaps a low mark in an exam. You may have said "the paper was unfair", or laughed it off with friends, or simply not thought about it until the next day. Each of these is a **defence**: an automatic way the mind protects us from feelings that would otherwise be too painful, frightening or shameful.
+Think of the last time you had bad news, perhaps a low mark. Did you say “The paper was unfair”? Did you joke about it, or simply not think of it until the next day? You did not plan that. Your mind did it for you, because the feeling was hard to bear.
 
-Defences are not signs of illness. Everyone uses them, many times a day, mostly without noticing. They become a problem only when they are **rigid** (the same one every time), **extreme** (twisting reality), or **costly** (they protect us now but damage our life later).
+An automatic way in which the mind protects us from painful feelings is called a **defence**, or [[defence mechanism = an automatic, mostly unnoticed way the mind protects itself from a painful feeling]].
 
-### Four things to know about every defence
-1. It is mostly **automatic and unconscious**. You do not decide to use it.
-2. It protects against an **unbearable feeling**: anxiety, guilt, shame, grief or anger.
-3. It works by **changing how we see** the feeling, the situation, or ourselves.
-4. It has a **cost** as well as a benefit.
+### Everyone has them
+A defence is not a sign of illness. You use several every day, and so does your teacher. They are like the lids of the eyes: they close by themselves when something comes too near.
 
+They become a problem in three cases:
+- **Rigid**: the same one every time, whatever happens.
+- **Extreme**: it bends reality. “The doctor is lying.”
+- **Costly**: it helps now and damages life later.
+
+### Four things that are true of every defence
+1. It works by itself. Most of the time you do not notice it. Such hidden work of the mind is called [[unconscious = going on in the mind without the person being aware of it]].
+2. It keeps away a feeling: fear, guilt, shame, grief or anger.
+3. It does this by **changing how we see** something: the feeling, the situation, or ourselves.
+4. It gives something and it takes something.
+
+### How it happens, moment by moment
+Follow one small event from its trigger to its price. Look closely at the step called relief. It comes at once, and that is why we use the same defence again.
 
 :::widget flow
 {
@@ -51,30 +61,24 @@ Defences are not signs of illness. Everyone uses them, many times a day, mostly 
 }
 :::
 
-:::analogy The pressure cooker valve
-A defence is like the valve on a pressure cooker. A good valve lets out a little steam at the right time and the food cooks well. A blocked valve lets pressure build until something bursts. A valve stuck open means nothing ever cooks. Healthy defences let feelings out in manageable amounts.
+The small alarm in the second step has a name, [[signal anxiety = a small, often unnoticed fear that warns the mind of a feeling it cannot bear]]. [[Anxiety as a signal -> psychodynamics/1.3]] takes this idea further.
+
+### A good valve and a bad valve
+:::analogy The pressure cooker
+A good valve lets out a little steam at the right time, and the rice cooks well. If the valve is blocked, the pressure grows until something bursts. If it stays open, nothing cooks. Healthy defences let feeling out in amounts that we can manage.
 :::
 
-:::example Three students, one result
+:::example Three friends, one failed test
 Three friends in Jaipur fail the same entrance test.
-- **Aditi** says, "The examiners only pass students from coaching centres." She blames something outside (rationalisation, perhaps projection).
-- **Rahul** cracks jokes about it all evening, then quietly makes a study timetable the next morning (humour, then suppression and anticipation).
-- **Sana** says she "doesn't care at all" and refuses to talk about it, but cannot sleep (denial).
-All three are protecting themselves. Rahul's way costs him least and helps him most.
+- **Aditi** says, “They only pass students from coaching centres.” The fault lies outside her.
+- **Sana** says that she doesn't care at all, and lies awake all night.
+- **Rahul** jokes about it the whole evening. In the morning he quietly makes a timetable.
 :::
 
-:::widget decide
-{
-  "scene": "Mr Desai, 62, in Surat, has just been told he has diabetes. In the counselling session he says, smiling, 'Doctors always exaggerate. I feel perfectly fine. I will eat sweets at Diwali as always.'",
-  "ask": "What is the most helpful first response?",
-  "choices": [
-    { "label": "“You are in denial. You must accept the diagnosis now.”", "verdict": "harm", "outcome": "He feels attacked, argues, and misses his next appointment.", "why": "Labelling a defence and demanding it go usually strengthens it. The defence is there because the fear is big." },
-    { "label": "“It is a lot to take in. Many people feel fine at first. What worries you most about having diabetes?”", "verdict": "best", "outcome": "After a pause he says his father lost a leg to diabetes. Now the real fear can be talked about, and he agrees to see the dietician.", "why": "Respecting the defence while gently reaching for the feeling underneath lets it loosen on its own." },
-    { "label": "Agree that doctors exaggerate, to keep him comfortable", "verdict": "harm", "outcome": "He stays comfortable and his sugar stays high.", "why": "Colluding with a defence that endangers health is not kindness." }
-  ]
-}
-:::
+All three protect themselves. Rahul's way costs him least, because he laughs **and** looks at the problem.
 
+### Healthy or costly?
+For each card ask two things. Does the person still see the facts? Who pays for the relief?
 
 :::widget sort
 {
@@ -113,12 +117,32 @@ All three are protecting themselves. Rahul's way costs him least and helps him m
 }
 :::
 
-:::student
-This module gives you the **basic map**: the main defences, the big theories of how people develop, and how learning shapes behaviour. When you want to go deeper into how psychodynamic therapists actually work with defences, transference and formulation, the **Psychodynamics in depth** module picks up exactly where this one stops.
+### Why “you are in denial” does not help
+A defence is strong because the feeling behind it is strong. Pull at it, and the person holds on tighter. Be kind to the fear, and the defence often loosens by itself.
+
+:::widget decide
+{
+  "scene": "Mr Desai, 62, in Surat, has just been told he has diabetes. In the counselling session he says, smiling, 'Doctors always exaggerate. I feel perfectly fine. I will eat sweets at Diwali as always.'",
+  "ask": "What is the most helpful first response?",
+  "choices": [
+    { "label": "“You are in denial. You must accept the diagnosis now.”", "verdict": "harm", "outcome": "He feels attacked, argues, and misses his next appointment.", "why": "Labelling a defence and demanding it go usually strengthens it. The defence is there because the fear is big." },
+    { "label": "“It is a lot to take in. Many people feel fine at first. What worries you most about having diabetes?”", "verdict": "best", "outcome": "After a pause he says his father lost a leg to diabetes. Now the real fear can be talked about, and he agrees to see the dietician.", "why": "Respecting the defence while gently reaching for the feeling underneath lets it loosen on its own." },
+    { "label": "Agree that doctors exaggerate, to keep him comfortable", "verdict": "harm", "outcome": "He stays comfortable and his sugar stays high.", "why": "Colluding with a defence that endangers health is not kindness." }
+  ]
+}
 :::
 
-:::clinician
-Distinguish defence from coping. Coping is conscious, effortful and goal-directed (problem-focused or emotion-focused); defences are largely unconscious, automatic and aimed at regulating affect and self-esteem. The two overlap at the "mature" end: suppression and anticipation sit close to deliberate coping. Phebe Cramer's work gives the best empirical bridge, showing defences can be reliably coded from narratives, follow a developmental sequence (denial, then projection, then identification) and increase under stress. Defence assessment is useful clinically because it predicts how a patient will meet bad news, a new diagnosis or an interpretation, not because it diagnoses a disorder.
+:::safety When a defence puts a life in danger
+Respecting a defence does not mean staying silent. If someone explains away chest pain, a growing lump, heavy drinking or thoughts of suicide, say clearly and kindly that it needs a doctor, and why. With thoughts of suicide, do not leave the person alone. Tell your senior the same day.
+:::
+
+### Defence or coping?
+[[Coping = what we do on purpose to deal with stress]] is something you choose: you make a plan, phone a friend, go for a walk. A defence chooses for you. Between the two lies a border region. “I'll think about it after the exam” is both.
+
+:::deeper Can something hidden be studied at all?
+Yes, with care. Trained people read what somebody says about a picture or a hard event, and mark the defences by fixed rules. Two raters can reach good agreement.
+
+Such studies show that defences grow in a certain order in childhood and increase under stress. They help to foresee how a person may take bad news. They do **not** show which illness a person has. How this is done comes in [[defences as science -> defences/3.4]].
 :::
 
 :::recall
@@ -133,25 +157,31 @@ Q: Which statement about defence mechanisms is correct?
 - They are always chosen consciously
 - *Everyone uses them, mostly automatically, and they can be healthy or harmful
 - They should always be removed in therapy
-> Defences are universal and vary in how adaptive they are.
+> Defences are part of every mind, so “only people with mental illness” is wrong. Most work without our noticing, so they are not always chosen. They can help or harm. Taking all of them away in therapy would leave a person unprotected.
 
 Q: A woman just diagnosed with cancer talks only about survival statistics and treatment protocols, with no visible feeling. The most helpful view is:
 - She is psychotic
 - *She may be using an intellectual defence to manage overwhelming fear, which can be respected while gently making room for feelings
 - She does not care about her health
 - She should be told to stop it
-> Defences are protective; meet them with understanding.
+> Facts without feeling do not mean that she is psychotic: she knows what is real. She thinks about the illness instead of feeling the fear, and that protects her for now. It does not show that she doesn't care. An order to stop would take away her protection without helping with the fear.
+
+Q: Leela, 58, has had a breast lump for three months. "It is only a blocked gland," she says, and changes the subject. What is the best reply?
+- "You are in denial, and this is how people die of cancer."
+- *"I hope so too. Lumps need to be checked soon. What worries you most?"
+- "You know your own body best, so let us wait another month."
+- "Let me explain the biology of tumours to you in some detail."
+> The first reply attacks her and frightens her further away. The second respects her hope, says clearly that the lump must be seen soon, and opens the door to her fear. Waiting another month joins in with the denial and may cost her life. A lecture answers a question that she did not ask.
 :::
 
 ## 1.2 Freud's basic map of the mind [core][starting]
-Sigmund Freud (1856 to 1939), a Viennese neurologist, built the first theory of how unconscious forces shape behaviour. Much of his detail has not survived research, but his basic map is still the language of defences.
+If defences work without our noticing, there must be more in the mind than we notice. The first person to draw a full map of this was **Sigmund Freud** (1856 to 1939), a doctor of nervous diseases in Vienna. Many of his details have not stood up to research. His map is still the language in which people speak about defences.
 
-### Two maps
-**The topographic model** describes three levels of awareness:
-- **Conscious**: what you are aware of right now.
-- **Preconscious**: what you can recall if you try (your friend's phone number).
-- **Unconscious**: wishes, fears and memories kept out of awareness, which still influence you.
-
+### Three levels of awareness
+His first map is about how near something is to awareness. It is called the [[topographic model = Freud's map of the mind in three levels: conscious, preconscious and unconscious]].
+- **Conscious**: what is in your mind at this moment.
+- **Preconscious**: what you can fetch if you try, such as a friend's phone number.
+- **Unconscious**: wishes, fears and memories that are kept out of awareness and still influence you.
 
 :::widget layers
 {
@@ -175,15 +205,32 @@ Sigmund Freud (1856 to 1939), a Viennese neurologist, built the first theory of 
 }
 :::
 
-**The structural model** describes three parts of the personality:
-- **Id**: present from birth; wants pleasure now (the **pleasure principle**). Entirely unconscious.
-- **Ego**: develops to deal with reality; plans, delays and balances (the **reality principle**). It uses the defences.
-- **Superego**: the inner conscience and ideals, taken in from parents and culture. It rewards with pride and punishes with guilt.
+### Three voices inside one person
+His second map, the [[structural model = Freud's map of the mind in three parts: id, ego and superego]], is about three forces that pull in different directions.
+- The **[[id = the part of the mind that wants pleasure at once]]** wants pleasure now. This rule is the *pleasure principle*. The id is there from birth.
+- The **[[ego = the part of the mind that deals with reality, plans and waits]]** asks what is possible. This rule is the *reality principle*. The ego is the part that uses the defences.
+- The **[[superego = the inner conscience and ideals, taken in from parents and culture]]** says what is right. It rewards us with pride and punishes us with guilt.
 
-:::analogy The rider, the horse and the parent in the back seat
-The **id** is a strong horse that wants to run to the food. The **ego** is the rider who must get somewhere safe and on time. The **superego** is a strict parent in the back seat saying "you should be ashamed for even thinking of stopping". The rider's tricks to keep everyone calm are the defences.
+### Who is speaking?
+A wallet lies on the table. One voice says “take it”, one says “shame on you”, and one says “let us find the owner”. Give each sentence below to its speaker.
+
+:::widget sort
+{
+  "prompt": "Id, ego or superego? Decide who is speaking.",
+  "buckets": ["Id", "Ego", "Superego"],
+  "items": [
+    { "text": "“Skip the lecture and sleep in.”", "bucket": 0 },
+    { "text": "“I will sleep in on Sunday instead, and go today.”", "bucket": 1 },
+    { "text": "“A good student never misses a class. You are lazy.”", "bucket": 2 },
+    { "text": "“Take the money from Papa's wallet.”", "bucket": 0 },
+    { "text": "“Stealing is a sin.”", "bucket": 2 },
+    { "text": "“I'll ask for an advance on my pocket money and explain why.”", "bucket": 1 }
+  ]
+}
 :::
 
+### How the two maps fit together
+The two maps describe the same mind from two sides. The id is wholly unconscious. The ego and the superego are partly conscious and partly not. You know that you are planning your day. You do not know that you are defending.
 
 :::widget layers
 {
@@ -207,17 +254,27 @@ The **id** is a strong horse that wants to run to the food. The **ego** is the r
 }
 :::
 
-### Psychosexual stages in brief
-Freud proposed that children pass through stages where pleasure centres on different parts of the body. Getting "stuck" (fixation) at a stage was thought to shape adult character.
+:::analogy The rider, the horse and the parent
+The id is a strong horse that wants to run to the food. The ego is the rider, who must arrive safely and on time. The superego is a strict parent at the roadside, calling, “You should be ashamed of even thinking of stopping.” The rider's tricks for keeping them all calm are the defences.
+:::
 
-| Stage | Rough age | Focus | Adult traits said to come from fixation |
+### Freud's stages of childhood
+Freud believed that the pleasure of a small child moves from one part of the body to the next. He called these steps [[psychosexual stages = Freud's idea that childhood passes through phases, each centred on pleasure from one part of the body]]. A child who gets stuck at one, he thought, carries traits from it into adult life. The word for getting stuck is *fixation*.
+
+| Stage | Rough age | Centre | Adult traits he expected |
 |---|---|---|---|
-| **Oral** | First year | Mouth: feeding, sucking | Dependence, overeating, smoking |
-| **Anal** | About 1 to 3 years | Toilet training, control | Orderliness, stubbornness, stinginess (or messiness) |
-| **Phallic** | About 3 to 6 years | Genitals; the Oedipus complex | Rivalry, vanity, problems with authority |
-| **Latency** | About 6 to puberty | Skills, school, friendships | (A quiet period) |
-| **Genital** | Puberty onwards | Mature sexuality and love | Healthy adult relationships |
+| **Oral** | First year | Mouth | Dependence, overeating, smoking |
+| **Anal** | About 1 to 3 | Toilet training, control | Order, stubbornness, meanness with money |
+| **Phallic** | About 3 to 6 | Genitals | Rivalry, vanity, trouble with authority |
+| **Latency** | About 6 to puberty | School, friends | A quiet period |
+| **Genital** | From puberty | Mature love | Healthy adult relationships |
 
+### Put the five in order
+In the phallic stage Freud placed the [[Oedipus complex = Freud's idea that a small child desires one parent and sees the other as a rival]]. He was sure that every child in the world goes through it. That has not been confirmed.
+
+:::mnemonic “Old Age Pensioners Love Grapes”
+**O**ral, **A**nal, **P**hallic, **L**atency, **G**enital.
+:::
 
 :::widget timeline
 {
@@ -248,31 +305,23 @@ Freud proposed that children pass through stages where pleasure centres on diffe
 }
 :::
 
-:::mnemonic "Old Age Pensioners Love Grapes"
-**O**ral, **A**nal, **P**hallic, **L**atency, **G**enital.
-:::
+### What has survived, and what has not
+Read the two columns as two separate lists.
 
-:::trap What survived and what did not
-Exams like this distinction. **Supported** by later research: much mental life is unconscious; people use defences; early relationships shape later ones. **Not supported**: fixed psychosexual stages, the universal Oedipus complex, penis envy, and adult traits caused by toilet training. Learn the stages for exams, but present them as history, not as fact.
-:::
+{lists}
+| Supported by later research | Not supported |
+|---|---|
+| Much of the mind works outside awareness | Fixed stages based on bodily pleasure |
+| People use defences | An Oedipus complex in every child |
+| Early relationships shape later ones | “Penis envy” in girls |
+| | Adult traits caused by toilet training |
 
-:::widget sort
-{
-  "prompt": "Id, ego or superego? Decide who is speaking.",
-  "buckets": ["Id", "Ego", "Superego"],
-  "items": [
-    { "text": "“Skip the lecture and sleep in.”", "bucket": 0 },
-    { "text": "“I will sleep in on Sunday instead, and go today.”", "bucket": 1 },
-    { "text": "“A good student never misses a class. You are lazy.”", "bucket": 2 },
-    { "text": "“Take the money from Papa's wallet.”", "bucket": 0 },
-    { "text": "“Stealing is a sin.”", "bucket": 2 },
-    { "text": "“I'll ask for an advance on my pocket money and explain why.”", "bucket": 1 }
-  ]
-}
-:::
+So learn the stages as **history**. Never tell a mother that her son is stubborn because of the way she trained him. It is not true, and it hurts.
 
-:::clinician
-For depth on primary and secondary process, dream work, compromise formation, signal anxiety and the developmental ladder of danger situations, see Part I of the Psychodynamics in depth module, which assumes this map. Keep three teaching points here. First, the topographic and structural models are not alternatives: Freud kept both, and "unconscious" in the structural model applies to parts of the ego and superego (defences themselves are unconscious ego operations). Second, the Oedipus complex was challenged early from India: Girindrasekhar Bose argued in correspondence with Freud (1929) that a wish to be the opposite sex, and mother-son dynamics in extended families, were more central for his Bengali patients, and A. K. Ramanujan's writing on Oedipus-like tales in India explored folktales in which the father kills the son. Third, when you teach psychosexual stages to undergraduates, pair them with Erikson's psychosocial stages, which keep the developmental sequence while dropping the biological determinism.
+:::deeper Two early doubts from India
+Girindrasekhar Bose, the first psychoanalyst in India, wrote to Freud that his Bengali patients did not fit the Oedipus story well. He found the wish to be of the other sex, and the bond between mother and son in the large family, more important.
+
+The poet and scholar A. K. Ramanujan later collected Indian tales. In many of them it is the father who harms the son, and not the other way round. Both remind us that a theory made in one city need not describe the world. [[Bose, the family and the self -> psychodynamics/3.5]] tells more.
 :::
 
 :::recall
@@ -288,34 +337,66 @@ Q: Remembering your school friend's name when someone asks you is retrieval from
 - *Preconscious
 - Id
 - Superego
-> Material that can be recalled with effort is preconscious.
+> You can fetch the name when somebody asks, so it lay just below awareness: preconscious. What is unconscious cannot simply be fetched. Id and superego are parts of the personality, and not levels of awareness.
 
 Q: The part of the mind that carries out defence mechanisms is the:
 - Id
 - *Ego
 - Superego
 - Preconscious
-> The ego uses defences to manage anxiety from id, superego and reality.
+> The ego deals with reality and keeps the peace, and defences are its tools. The id only wants. The superego judges, and its guilt is one of the things that the ego defends against. The preconscious is a level of awareness and does nothing by itself.
+
+Q: Rohan, 19, sees his brother's new phone unlocked. He thinks, "I'll ask him tonight whether I may use it." Which part is speaking?
+- The id, because he wants the phone and thinks of using it
+- The superego, because he knows that taking it is wrong
+- *The ego, because he waits and finds a way that can work
+- The unconscious, because the wish was there before he knew
+> The wish itself comes from the id, but this sentence does not grab. The superego would scold: “How could you even think of it?” The ego puts off the wish and finds a realistic way, and that is what he does. The unconscious is a level of awareness and not a speaker, and this thought is conscious.
 :::
 
 ## 1.3 The everyday defences [core][starting]
-You will meet a dozen defences over and over in clinics and exams. Learn each with one clear example.
+Now you know who does the defending: the ego. Next come its tools. A dozen of them will meet you again and again, in clinics and at your own dinner table. Learn each with **one** clear example, and ask always: what happens to the feeling?
 
-| Defence | What happens | Everyday example |
+### Keeping it out of mind
+| Defence | What happens | Example |
 |---|---|---|
-| **Repression** | A painful thought or memory is pushed out of awareness, without knowing | A woman cannot remember the argument just before her father's death |
-| **Suppression** | Deliberately putting a worry aside for now, to deal with later | "I won't think about the bill until the exam is over" |
-| **Denial** | Refusing to accept an obvious, painful fact | A heavy drinker insists he "has no problem" |
-| **Projection** | Seeing your own unacceptable feeling in someone else | A man who wants to cheat accuses his wife of cheating |
-| **Displacement** | Moving a feeling from its real target to a safer one | Scolded by the boss, he shouts at his son |
-| **Rationalisation** | Giving a good-sounding reason for something done for another reason | "I didn't want that job anyway" |
-| **Reaction formation** | Showing the opposite of what you really feel | Being extra sweet to a disliked mother-in-law |
-| **Regression** | Going back to childlike behaviour under stress | A 6-year-old starts bedwetting when a baby sister arrives |
-| **Intellectualisation** | Thinking about a feeling in abstract terms to avoid feeling it | A doctor discusses his own heart attack only as "an interesting case" |
-| **Sublimation** | Turning an unacceptable urge into something valued | An aggressive boy becomes a boxer |
-| **Humour** | Seeing the funny side while still facing the problem | Joking with nurses about the hospital food after surgery |
-| **Altruism** | Helping others in a way that also meets your own need | A woman who lost a child to cancer volunteers on a children's ward |
+| **[[Repression = pushing a painful thought or memory out of awareness without knowing it]]** | A painful memory is pushed out, without knowing | She cannot recall the quarrel just before her father's death |
+| **[[Suppression = choosing to put a worry aside for now]]** | A worry is put aside **on purpose** | “I'll think about the bill after the exam” |
+| **[[Denial = refusing to accept a painful fact that others can plainly see]]** | An obvious fact is refused | A heavy drinker says that he has no problem |
 
+:::trap Repression or suppression?
+In repression you do not know that you are pushing something away. In suppression you **choose** to, and you can come back to it. Suppression is a healthy, mature defence. Mixing up the two is the commonest mistake of all.
+:::
+
+### Sending the feeling somewhere else
+| Defence | What happens | Example |
+|---|---|---|
+| **[[Projection = seeing your own unwanted feeling in another person]]** | My feeling is seen in **you** | A man who wants to cheat accuses his wife of cheating |
+| **[[Displacement = moving a feeling from its real target to a safer one]]** | My feeling is aimed at a safer target | Scolded by his boss, he shouts at his son |
+| **[[Reaction formation = showing the opposite of what one really feels]]** | The opposite is shown | Extra sweet to a mother-in-law whom she dislikes |
+
+In projection the feeling changes its **owner**. In displacement it keeps its owner and changes its **target**.
+
+### Turning feeling into thinking, or going back
+| Defence | What happens | Example |
+|---|---|---|
+| **[[Rationalisation = giving a good-sounding reason that hides the real one]]** | A nice reason covers the true one | “I didn't want that job anyway” |
+| **[[Intellectualisation = thinking about something in a cool, abstract way so as not to feel it]]** | Thinking takes the place of feeling | A doctor calls his own heart attack “an interesting case” |
+| **[[Regression = going back to the behaviour of an earlier age under stress]]** | Behaviour from an earlier age returns | A boy of 6 wets the bed when a baby sister arrives |
+
+Regression is common in children at such times. Bedwetting that begins again can also come from the body, for example an infection or diabetes, so a doctor should check.
+
+### Using the feeling well
+| Defence | What happens | Example |
+|---|---|---|
+| **[[Sublimation = turning an unacceptable urge into something valued]]** | An urge becomes something valued | An aggressive boy becomes a boxer |
+| **Humour** | The funny side is seen, and the facts too | Jokes about hospital food after surgery |
+| **[[Altruism = helping others in a way that also meets a need of one's own]]** | Helping others also helps oneself | A mother who lost her child to cancer helps on a children's ward |
+
+These three, with suppression, are the healthiest in the list. The feeling is not hidden from the person. It is put to use.
+
+### One question that names them all
+Do not learn twelve definitions separately. Ask one question: **what does it do with the feeling?** The branches of the tree are the possible answers.
 
 :::widget flow
 {
@@ -367,9 +448,8 @@ You will meet a dozen defences over and over in clinics and exams. Learn each wi
 }
 :::
 
-:::trap Repression versus suppression
-**Repression** is unconscious: you do not know you are pushing it away. **Suppression** is conscious: you choose to set it aside and you can return to it. Suppression is a **mature**, healthy defence. Mixing the two up is the most common exam error.
-:::
+### Practise on six people
+Try to name the feeling first, and then the defence.
 
 :::widget sort
 {
@@ -386,7 +466,14 @@ You will meet a dozen defences over and over in clinics and exams. Learn each wi
 }
 :::
 
+### Three defences in one evening
+:::example A family meal in Kerala
+Joseph, 45, is furious that his elder brother got the family house. At the Onam lunch he praises his brother again and again. On the way home he snaps at his wife about a wrong turn. That night he says, “I never wanted that old house.”
+:::
 
+Praise that hides anger is reaction formation. The snapping is displacement. The last sentence is rationalisation. One feeling, three defences. When you hear several defences in a row, look for the single feeling beneath them.
+
+### When a colleague is the one who defends
 :::widget decide
 {
  "scene": "Your colleague Neha, a ward nurse in Nagpur, was criticised harshly by a senior doctor in the morning round. In the afternoon she snaps at a trainee over a small mistake, then says, 'I'm fine, it's nothing.'",
@@ -414,17 +501,23 @@ You will meet a dozen defences over and over in clinics and exams. Learn each wi
 }
 :::
 
-:::example A Kerala family meal
-Joseph, 45, is furious that his elder brother got the family house. At the Onam lunch he is unusually polite to his brother, praising him repeatedly (reaction formation). On the drive home he snaps at his wife over a wrong turn (displacement). That night he tells himself he "never wanted that old house anyway" (rationalisation). One evening, three defences, one hidden anger.
-:::
+Now think of yourself. The next picture asks about a teacher, but the question is meant for every helper.
 
+### We do it too
 :::widget reveal
 {"prompt": "Why might a teacher who is herself very anxious about failing see 'laziness' in every student who struggles?", "answer": "Projection: the fear of her own inadequacy is unbearable, so it is seen in others instead. Noticing this in yourself as a future clinician is part of training; we all project, especially when tired or threatened."}
 :::
 
-:::clinician
-Notice how the same behaviour can serve different defences, and the same defence can produce different behaviours: the meaning lies in the function, which you can only infer from context, history and how the person responds when you gently notice it. Repression as a mechanism for forgetting trauma is the most scientifically contested of Freud's defences. Laboratory "motivated forgetting" exists, but the claim that massive, repeated trauma is routinely repressed and later accurately recovered in therapy is not supported; the "memory wars" of the 1990s showed that suggestive techniques can create false memories (Loftus). Clinicians should never "search for repressed memories". This is a safeguarding issue, not only a theoretical one.
+You cannot switch your own defences off. You can get to know your favourites. Ask a friend which one you use when you are criticised.
+
+### Careful with “repressed memories”
+Freud taught that terrible events are pushed out of memory and can be dug up again. Research does not support this as a usual course. People who lived through terrible things mostly remember them, often far too well. And memory can be **shaped**: with leading questions, people have come to remember events that never happened.
+
+:::safety Never search for hidden memories
+Do not tell anyone, “You must have been abused and forgotten it.” Do not press, suggest or guess. False memories have destroyed families. If a person tells you about abuse, take it seriously, write down their own words, and tell your senior. If a **child** may be in danger, this must happen the same day, because the law requires child sexual abuse to be reported.
 :::
+
+[[How false memories are made -> learning-memory/4.3]] shows the experiments.
 
 :::recall
 1. How do repression and suppression differ? || Repression is unconscious pushing-away; suppression is a conscious, deliberate postponement and is mature.
@@ -439,84 +532,38 @@ Q: A man who has hostile feelings towards his neighbour becomes convinced the ne
 - *Projection
 - Rationalisation
 - Sublimation
-> His own hostility is perceived as coming from the other person.
+> His own hostility now seems to come from the neighbour: projection. In displacement he would know the anger as his own, and aim it at somebody safer. Rationalisation would give a nice reason. Sublimation would turn it into something useful.
 
 Q: Before an important viva, a student decides to stop thinking about a fight with her friend and sort it out the next day. This is:
 - Repression
 - Denial
 - *Suppression
 - Regression
-> A conscious, mature postponement.
+> She decides to wait, knows that she is doing it, and means to come back to it: suppression. In repression she would not know. In denial she would say that there was no fight. In regression she would behave like a younger child.
+
+Q: Farhan, 24, is jealous of his cousin's job. He tells everyone, "My cousin is so jealous of me." Which defence is this?
+- Displacement, since his feeling now goes to somebody else
+- Reaction formation, since he shows the opposite of envy
+- Rationalisation, since he gives a good reason for his envy
+- *Projection, since he sees his own envy in his cousin
+> In displacement the envy would still be his, and only aimed at another person. In reaction formation he would praise his cousin too warmly. A rationalisation would be, “That job is boring anyway.” Here his own envy has changed its owner: projection.
 :::
 
 ## 1.4 How people grow: the big stage theories at a glance [core][starting]
-Development is not only about children. People keep changing through adolescence, adulthood and old age. Four thinkers give you the main maps.
+A small child has few defences, and an adult has many. Minds grow. This part of psychology, [[development = the way people change from birth to old age]], gives you four maps. You do not need the details yet. You need to know which map answers which question.
 
-| Thinker | What develops | In one line |
+### Four thinkers, four questions
+| Thinker | Asked about | In one line |
 |---|---|---|
-| **Freud** | Pleasure and conflict | Five psychosexual stages (Section 1.2) |
-| **Erik Erikson** | Identity and relationships | Eight psychosocial stages from birth to old age, each with a central crisis |
-| **Jean Piaget** | Thinking | Four stages of how children understand the world |
-| **John Bowlby** | Attachment | Children are born ready to bond to a protective caregiver |
+| **Sigmund Freud** | Pleasure and conflict | Five stages of childhood |
+| **Erik Erikson** | Relationships and identity | Eight stages from birth to old age |
+| **Jean Piaget** | Thinking | Four stages in how children understand the world |
+| **John Bowlby** | Bonds | A baby is born ready to bond with someone who protects it |
 
-### Erikson's eight stages, first look
-| Stage | Life period | The central question |
-|---|---|---|
-| Trust vs mistrust | Infancy | Can I trust the world? |
-| Autonomy vs shame and doubt | Toddler | Can I do things myself? |
-| Initiative vs guilt | Preschool | Is it all right to try and to plan? |
-| Industry vs inferiority | School age | Can I be good at things? |
-| Identity vs role confusion | Adolescence | Who am I? |
-| Intimacy vs isolation | Young adult | Can I love and be close? |
-| Generativity vs stagnation | Middle adult | Can I make my life count for others? |
-| Integrity vs despair | Old age | Was my life worthwhile? |
+[[Freud's stages -> defences/1.2]] you have already met. Notice that only Erikson goes on into old age.
 
-
-:::widget timeline
-{
- "prompt": "Put Piaget's stages in order.",
- "events": [
-  {
-   "label": "Sensorimotor",
-   "when": "birth to about 2"
-  },
-  {
-   "label": "Preoperational",
-   "when": "about 2 to 7"
-  },
-  {
-   "label": "Concrete operational",
-   "when": "about 7 to 11"
-  },
-  {
-   "label": "Formal operational",
-   "when": "about 11 onwards"
-  }
- ],
- "why": "Each stage builds on the last; ages are rough averages and vary with culture and schooling."
-}
-:::
-
-### Piaget's four stages, first look
-| Stage | Rough age | What the child can do |
-|---|---|---|
-| **Sensorimotor** | Birth to about 2 | Learns through senses and movement; develops object permanence |
-| **Preoperational** | About 2 to 7 | Uses words and pretend play; thinking is egocentric and cannot yet conserve |
-| **Concrete operational** | About 7 to 11 | Logical thinking about real things; conservation |
-| **Formal operational** | About 11 onwards | Abstract and hypothetical thinking |
-
-:::widget guess
-{
-  "prompt": "Piaget showed that a baby looks for a toy hidden under a cloth only once she understands that things still exist when out of sight (object permanence). Around what age does this start to appear in his classic account?",
-  "min": 0,
-  "max": 24,
-  "unit": "months",
-  "answer": [7, 10],
-  "reveal": "Around 8 months in Piaget's account, becoming firm by the end of the sensorimotor period. Later experiments using looking time suggest babies have some sense of hidden objects even earlier, around 3 to 5 months. Piaget may have underestimated infants.",
-  "clinician": "Baillargeon's violation-of-expectation studies (from 1985) found looking-time evidence of object representation at about 3.5 to 5 months, a central critique of Piaget's method, which relied on infants' motor search. Stranger anxiety (around 8 months) and separation protest arrive at about the same time as object permanence, which links Piaget's cognitive sequence to attachment."
-}
-:::
-
+### Match the idea to its thinker
+Some of these words are new. Guess first, and then see. *Secure base* means a person from whom a child dares to explore, and to whom it runs back when afraid.
 
 :::widget sort
 {
@@ -560,12 +607,89 @@ Development is not only about children. People keep changing through adolescence
 }
 :::
 
-:::student
-Do not memorise these tables as lists of names. Ask of every person you meet in the clinic: **what stage of life are they in, and what is life asking of them right now?** A 17-year-old struggling with "who am I?" and a 70-year-old asking "was it worth it?" need very different conversations.
+### Erikson: a question for every age, the young years
+Erikson thought that each time of life asks a question. The struggle for an answer he called a *crisis*, in the sense of a turning point and not of a disaster.
+
+| Stage | Time of life | The question |
+|---|---|---|
+| Trust or mistrust | Infancy | Can I trust the world? |
+| Autonomy or shame and doubt | Toddler | Can I do things myself? |
+| Initiative or guilt | Before school | May I try, and plan? |
+| Industry or inferiority | School years | Can I be good at something? |
+
+### Erikson: the later years
+| Stage | Time of life | The question |
+|---|---|---|
+| Identity or role confusion | Teenage years | Who am I? |
+| Intimacy or isolation | Young adult | Can I love and be close? |
+| Generativity or stagnation | Middle age | Does my life count for others? |
+| Integrity or despair | Old age | Was my life worthwhile? |
+
+[[Generativity = caring for the next generation and giving something to the world beyond oneself]] can be raising children, and it can as well be teaching, planting trees or training a younger colleague.
+
+### Piaget: children think differently
+Piaget noticed that children do not only know **less** than adults. They think in **another way**. A girl of five sees juice poured from a wide glass into a tall one, and she is sure that there is more now.
+
+| Stage | Rough age | What is new |
+|---|---|---|
+| **Sensorimotor** | Birth to about 2 | Learns by touching and moving. Finds out that hidden things still exist |
+| **Preoperational** | About 2 to 7 | Words and pretend play. Sees mainly from its own side |
+| **Concrete operational** | About 7 to 11 | Logic about real things. Knows that the juice stays the same |
+| **Formal operational** | From about 11 | Ideas, “what if”, things that nobody has seen |
+
+:::widget timeline
+{
+ "prompt": "Put Piaget's stages in order.",
+ "events": [
+  {
+   "label": "Sensorimotor",
+   "when": "birth to about 2"
+  },
+  {
+   "label": "Preoperational",
+   "when": "about 2 to 7"
+  },
+  {
+   "label": "Concrete operational",
+   "when": "about 7 to 11"
+  },
+  {
+   "label": "Formal operational",
+   "when": "about 11 onwards"
+  }
+ ],
+ "why": "Each stage builds on the last; ages are rough averages and vary with culture and schooling."
+}
 :::
 
-:::clinician
-Stage theories are scaffolds, not laws. Contemporary developmental science favours continuous, domain-specific change shaped by culture (Vygotsky, Bronfenbrenner's ecological systems) over universal, discrete stages. Cross-cultural work shows that the timing of milestones like autonomy and identity varies: in many Indian families, autonomy in self-care may be encouraged later than in North American families, and identity is negotiated within family and community rather than primarily through separation. Sudhir Kakar's work from the late 1970s remains the key psychoanalytic account of Indian childhood, emphasising prolonged closeness to the mother and the shift at around four or five to a world of men and joint-family hierarchy.
+You can pour the juice yourself in [[Piaget and Vygotsky -> defences/2.5]].
+
+### When does a hidden toy still exist?
+Knowing that things go on existing when you cannot see them is [[object permanence = knowing that things still exist when they are out of sight]]. It is what makes “peekaboo” so exciting.
+
+:::widget guess
+{
+  "prompt": "Piaget showed that a baby looks for a toy hidden under a cloth only once she understands that things still exist when out of sight (object permanence). Around what age does this start to appear in his classic account?",
+  "min": 0,
+  "max": 24,
+  "unit": "months",
+  "answer": [7, 10],
+  "reveal": "Around 8 months in Piaget's account, becoming firm by the end of the sensorimotor period. Later experiments using looking time suggest babies have some sense of hidden objects even earlier, around 3 to 5 months. Piaget may have underestimated infants.",
+  "clinician": "Baillargeon's violation-of-expectation studies (from 1985) found looking-time evidence of object representation at about 3.5 to 5 months, a central critique of Piaget's method, which relied on infants' motor search. Stranger anxiety (around 8 months) and separation protest arrive at about the same time as object permanence, which links Piaget's cognitive sequence to attachment."
+}
+:::
+
+At about the same age many babies begin to cry when their mother leaves the room. They now know that she is **somewhere**, and not here.
+
+### Use the maps on real people
+These tables are not lists to recite. Ask of each person you meet: **what stage of life is this, and what is life asking of them now?** A boy of 17 who asks “Who am I?” and a woman of 70 who asks “Was it worth it?” need two different conversations.
+
+Do not use the ages like a railway timetable. Growth is gradual, it differs from child to child, and culture matters. In many Indian homes a child is fed by hand for longer, and nothing is wrong with it.
+
+:::deeper How scientists see stages today
+Today most researchers see growth as gradual, and different from one ability to another. A child may be far ahead in numbers and slow with feelings. School, language and family shape the pace.
+
+The psychoanalyst Sudhir Kakar wrote about Indian childhood. He described long years of closeness to the mother. For boys, at about four or five, there followed a rather sudden move into the world of men in the large family. It is a thoughtful picture of some families, not a rule for all.
 :::
 
 :::recall
@@ -581,18 +705,21 @@ Q: A 70-year-old retired teacher in Mysuru reflects on her life with satisfactio
 - *Integrity versus despair
 - Intimacy versus isolation
 - Identity versus role confusion
-> The last stage.
+> Looking back on a whole life with satisfaction is the task of old age: integrity versus despair. Generativity belongs to middle age and looks to the next generation. Intimacy is the question of the young adult, and identity that of the teenager.
 
 Q: A 5-year-old insists a tall thin glass holds more juice than a short wide one, though she saw the same juice poured. She is in Piaget's:
 - Sensorimotor stage
 - *Preoperational stage
 - Concrete operational stage
 - Formal operational stage
-> Failure of conservation marks the preoperational stage.
-:::
+> She judges by the height of the glass alone, which is typical before about seven: preoperational. A sensorimotor child is a baby and could not tell you. A concrete operational child knows that the juice stays the same. Formal operations bring abstract ideas.
 
-:::widget figure
-{"id": "conservation-liquid"}
+Q: Suresh, 47, runs a garage in Coimbatore. "I earn well," he says, "but I want to train two boys from my village before I get old." Which stage of Erikson fits?
+- *Generativity versus stagnation, as he wants to give to the young
+- Industry versus inferiority, as he is proud of his skill and trade
+- Integrity versus despair, as he has begun to think about old age
+- Identity versus role confusion, as he asks what his life is for
+> He is in middle age and wants to hand something on: generativity. Industry is the question of the schoolchild who learns to be good at something. Integrity means looking back on a finished life, and he is making plans. Identity asks “Who am I?”, and he already knows that.
 :::
 
 ## 1.5 Level check · Starting [core][starting]
@@ -604,112 +731,114 @@ Q: Defence mechanisms are best described as:
 - *Mostly automatic ways the mind protects itself from painful feelings
 - Signs of psychosis
 - Learnt study skills
-> They are largely unconscious and universal.
+> They work mostly by themselves and keep painful feelings away. A lie is told on purpose. They are no sign of psychosis, since everybody has them. Study skills are learned deliberately.
 
 Q: The id works on the:
 - Reality principle
 - *Pleasure principle
 - Moral principle
 - Social principle
-> The id seeks immediate pleasure.
+> The id wants pleasure at once. The reality principle belongs to the ego. Morals belong to the superego. “Social principle” is not a term from Freud.
 
 Q: Guilt after doing something wrong comes from the:
 - Id
 - Ego
 - *Superego
 - Preconscious
-> The superego punishes with guilt.
+> The superego is the inner conscience, so guilt comes from it. The id wants, and feels no guilt. The ego looks for a way that works. The preconscious is a level of awareness.
 
 Q: A child who starts thumb-sucking again when a new sibling arrives is showing:
 - Sublimation
 - *Regression
 - Projection
 - Altruism
-> Return to earlier behaviour under stress.
+> Going back to an earlier habit under stress is regression. Sublimation makes something valued out of an urge. Projection sees one's own feeling in others. Altruism helps others.
 
 Q: Being extra friendly towards someone you dislike is:
 - Displacement
 - *Reaction formation
 - Suppression
 - Humour
-> Expressing the opposite feeling.
+> The opposite of the real feeling is shown: reaction formation. Displacement would send the dislike to someone else. Suppression would put it aside knowingly. Humour would find its funny side.
 
 Q: An employee scolded by his manager goes home and shouts at his wife. This is:
 - Projection
 - *Displacement
 - Rationalisation
 - Denial
-> The anger moves to a safer target.
+> The anger with the manager lands on his wife, a safer target: displacement. In projection he would say that she is angry. A rationalisation gives a reason. Denial refuses a fact.
 
 Q: "I didn't get selected because I didn't really want it" is an example of:
 - Sublimation
 - *Rationalisation
 - Repression
 - Altruism
-> A plausible excuse that hides the real hurt.
+> A nice reason covers the hurt: rationalisation. Sublimation makes something valued of an urge. In repression the wish would be out of mind. Altruism helps others.
 
 Q: Which defence is considered mature and healthy?
 - Denial
 - Projection
 - *Suppression
 - Regression
-> Conscious postponement is mature.
+> Suppression is a conscious choice to wait, so it is mature. Denial and projection change reality. Regression goes back to an earlier age.
 
 Q: A man insists, against all evidence, that his drinking causes no problems. The defence is:
 - Sublimation
 - *Denial
 - Displacement
 - Humour
-> Refusing to accept an obvious painful reality.
+> He refuses a fact that others can see: denial. Sublimation would turn an urge into something useful. Displacement moves a feeling to another target. Humour would see the problem and smile at it.
 
 Q: A boy with strong aggressive urges becomes a successful kabaddi player. This is:
 - Reaction formation
 - *Sublimation
 - Projection
 - Regression
-> Turning an urge into a valued activity.
+> His aggression becomes a sport that others value: sublimation. In reaction formation he would be extra gentle. In projection he would see others as aggressive. Regression would bring back childish behaviour.
 
 Q: Which order of Freud's psychosexual stages is correct?
 - Anal, oral, phallic, genital, latency
 - *Oral, anal, phallic, latency, genital
 - Oral, phallic, anal, latency, genital
 - Latency, oral, anal, phallic, genital
-> Oral, anal, phallic, latency, genital.
+> Oral, anal, phallic, latency, genital is the order that Freud gave. The other three put stages in the wrong place: the quiet latency period comes after the phallic stage and before puberty.
 
 Q: Which of Freud's claims is best supported today?
 - Penis envy is universal
 - Adult tidiness is caused by toilet training
 - *Much of mental life operates outside awareness
 - Everyone passes through an Oedipus complex
-> The broad idea of unconscious processes survives.
+> That much of the mind works outside awareness is well supported. Penis envy, tidiness from toilet training and an Oedipus complex in everyone have not been confirmed.
 
 Q: Erikson's stage for a young adult forming close relationships is:
 - Industry versus inferiority
 - *Intimacy versus isolation
 - Generativity versus stagnation
 - Trust versus mistrust
-> Intimacy is the young adult task.
+> Closeness or loneliness is the question of the young adult: intimacy versus isolation. Industry belongs to school age, generativity to middle age, and trust to infancy.
 
 Q: Object permanence develops during Piaget's:
 - *Sensorimotor stage
 - Preoperational stage
 - Concrete operational stage
 - Formal operational stage
-> In the first two years.
+> A baby learns in the first two years that hidden things still exist: the sensorimotor stage. The three later stages build on this.
 
 Q: A doctor talks about her own father's death only in terms of medical statistics. This is:
 - Humour
 - *Intellectualisation
 - Regression
 - Acting out
-> Abstract thinking used to avoid feeling.
+> Statistics take the place of grief: intellectualisation. Humour would make her smile at it. Regression would be childlike behaviour. Acting out would be a sudden act in place of a feeling.
 :::
 
 # Part II · Beginner: defences in depth, development and learning
 
 ## 2.1 Vaillant's four levels of defence [core][beginner]
-The psychiatrist **George Vaillant** grouped defences into four levels, from the most reality-distorting to the most healthy. This is the version most often asked in Indian university and competitive exams.
+You know a dozen defences by name. They are not equally good for a person. Joking about a leg in plaster helps. Insisting that the leg is not broken does harm. The psychiatrist **George Vaillant** put the defences in order, from those that break with reality to those that help a person live.
 
+### The four rungs of the ladder
+Two questions decide the rung: **how much is reality bent**, and **who pays for it**?
 
 :::widget layers
 {
@@ -737,44 +866,51 @@ The psychiatrist **George Vaillant** grouped defences into four levels, from the
 }
 :::
 
-The four levels as a ladder, with common examples on each rung. Everyone uses defences from several levels; what matters clinically is which ones a person relies on under stress, and whether they cost relationships or contact with reality.
+Everybody uses several rungs. A tired, frightened adult slips down a rung or two, and climbs up again after some sleep. What counts is which rung a person lives on, above all under stress.
 
-:::widget figure
-{"id": "defence-levels"}
+### Psychotic level: reality itself is changed
+These defences are normal in small children and in dreams. In an awake adult they are seen in [[psychosis = a state in which a person loses touch with what is real]]. An older name is *narcissistic defences*.
+- **Delusional projection**: one's own feelings come back as a fixed false belief. “They are poisoning me.”
+- **Psychotic denial**: a plain fact of the outside world does not exist. A mother says that her dead child is asleep.
+- **Distortion**: reality is reshaped to fit a wish. “I own this hospital.”
+
+:::safety This is more than a defence
+A person who holds such beliefs needs a doctor's assessment, and soon. Ask whether they feel in danger, whether they eat, and what they plan to do. Do not argue, and do not try to interpret the belief.
 :::
 
+### Immature level: other people feel it
+These are common in teenagers and in [[personality disorder = a lasting, rigid way of relating to oneself and others that causes harm or distress]]. The person often feels little. The people around them are hurt or annoyed.
+- **[[Acting out = doing something impulsive in order not to feel a painful feeling]]**: a fight, or self-harm, in place of the feeling of rejection.
+- **[[Passive aggression = showing anger indirectly, by delay, forgetting or doing less]]**: always late, always “forgot”.
+- **Projection**, the everyday kind: suspicion, blame, prejudice.
+- **[[Splitting = seeing people as all good or all bad, often with sudden switches]]**: yesterday an angel, today a monster.
+- **Schizoid fantasy**: living in daydreams in place of relationships.
+- **Hypochondriasis**: a reproach to others that turns into complaints about one's own body.
 
-### Level I: Psychotic (narcissistic) defences
-They twist reality itself. Normal in young children and dreams; in adults, seen in psychosis.
-- **Delusional projection**: one's own impulses seen outside as fixed false beliefs ("they are poisoning me").
-- **Psychotic denial**: denying external reality outright (a mother insisting her dead child is asleep).
-- **Distortion**: reshaping reality to fit inner needs, such as grandiose delusions.
+Some lists add blocking, introjection and somatisation here. *Introjection* means taking another person's qualities or voice into oneself.
 
-### Level II: Immature defences
-Common in adolescents and in personality disorders. They usually annoy or hurt other people.
-- **Acting out**: acting on an impulse to avoid feeling it (self-cutting or a fight instead of feeling rejected).
-- **Passive aggression**: anger expressed indirectly (always late, "forgetting" a task).
-- **Projection** (non-psychotic): blaming others for one's own feelings; suspiciousness, prejudice.
-- **Hypochondriasis**: turning reproach towards others into bodily complaints.
-- **Schizoid fantasy**: retreating into a fantasy world instead of relationships.
-- **Splitting**: seeing people as all good or all bad, with sudden switches.
-- **Blocking**, **introjection** and **somatisation** are often added at this level.
+### Neurotic level: the person pays
+These are common in ordinary adults under stress, and in anxiety and obsessional states. Reality stays in its place. A feeling is hidden from its owner.
 
-### Level III: Neurotic defences
-Common in everyday adults under stress, and in anxiety and obsessional states.
-- **Repression**, **displacement**, **reaction formation**, **intellectualisation**, **rationalisation**.
-- **Isolation of affect**: remembering an event without its feeling.
-- **Undoing**: an act to cancel out an unacceptable thought (washing after a "dirty" thought).
-- **Dissociation**: a temporary change in identity or awareness to avoid distress.
-- **Controlling**, **externalisation**, **inhibition** and **sexualisation** complete the classic list.
+You already know repression, displacement, reaction formation, intellectualisation and rationalisation. Three more belong here:
+- **[[Isolation of affect = remembering an event while its feeling is cut off]]**: the event is told like a weather report.
+- **[[Undoing = an act or thought meant to cancel an unacceptable thought]]**: a prayer said to cancel an angry thought.
+- **[[Dissociation = a cutting off from the present, from memory or from one's feelings]]**: “I was there, and it was as if I watched myself from the ceiling.”
 
-### Level IV: Mature defences
-They allow feelings into awareness and use them well.
-- **Altruism**, **anticipation**, **asceticism** (giving up pleasures as a value), **humour**, **sublimation**, **suppression**.
+The classic list also has controlling, externalisation, inhibition and sexualisation.
 
-:::mnemonic Mature defences: "SASHA" plus one
+### Mature level: the feeling is used
+Here the feeling is allowed in, and the person does something good with it.
+- **Altruism**, **humour**, **sublimation** and **suppression** you have met.
+- **[[Anticipation = thinking ahead about a coming difficulty and preparing for the feelings]]**: before an operation she asks what the first day will be like.
+- **[[Asceticism = giving up some pleasures because of a value one holds]]**: fasting, or a simple life, by free choice.
+
+:::mnemonic Mature defences: “SASHA” plus one
 **S**uppression, **A**ltruism, **S**ublimation, **H**umour, **A**nticipation, and add **asceticism**.
 :::
+
+### Put ten defences on their rungs
+Say the two questions aloud for each card. Is reality bent? Who pays?
 
 :::widget sort
 {
@@ -795,9 +931,12 @@ They allow feelings into awareness and use them well.
 }
 :::
 
-:::trap Projection appears twice
-**Projection** is listed at both the psychotic level (as delusional projection) and the immature level (as ordinary blaming and suspicion). **Denial** too has a psychotic form and an everyday, more neurotic form. If an MCQ asks for the level of "projection", look at how much reality is distorted.
+:::trap Projection and denial stand on two rungs
+Suspicious blaming is immature projection. “They have put poison in the tap” is delusional projection, and psychotic. Denial has an everyday form and a psychotic form too. If a question asks for the level, look at **how far reality is bent**.
 :::
+
+### Is it a weapon or a help?
+The same behaviour can stand on different rungs. Decide by what it does for the person and for the others.
 
 :::widget decide
 {
@@ -811,8 +950,17 @@ They allow feelings into awareness and use them well.
 }
 :::
 
-:::clinician
-Vaillant's hierarchy was validated prospectively: in the Grant Study of Harvard men and the Glueck inner-city cohort, the maturity of defences rated from midlife interviews predicted later physical health, marital stability, occupational success and subjective well-being, independent of social class. The DSM-IV appendix Defensive Functioning Scale expanded this into seven levels, covered in the Psychodynamics in depth module (Section 2.1), together with the Defense Mechanism Rating Scales. For exams, know both: Vaillant's four levels for undergraduate and competitive exam questions, the seven-level ladder for postgraduate depth. Note the overlap in some lists: several standard textbook tables put projection under "narcissistic" and also "immature"; examiners accept either if you explain the degree of reality distortion.
+### Test yourself on the whole ladder
+The labels are hidden this time. Name each rung, and one defence on it, before you look.
+
+:::widget figure
+{"id":"defence-levels","quiz":true}
+:::
+
+:::deeper Do mature defences make life better?
+Vaillant followed men from their student years into old age, along with a second group from poor parts of a city. Those with more mature defences in middle life later had better health, steadier marriages and more satisfaction. Social class alone did not explain this.
+
+Be fair to the limits. They were American men of one time, and nobody can assign defences by lot. So the study shows what goes together, and it does not prove the cause. A finer ladder with seven rungs is used in research. It stands in [[defences as adaptation -> psychodynamics/2.1]].
 :::
 
 :::recall
@@ -828,41 +976,43 @@ Q: Which defence is classed as immature?
 - Intellectualisation
 - *Passive aggression
 - Anticipation
-> Indirect expression of anger is immature.
+> Passive aggression shows anger by delay and forgetting, and others pay: immature. Sublimation and anticipation are mature, because the feeling is used well. Intellectualisation is neurotic: reality stays, and the feeling is hidden.
 
 Q: A patient describes being assaulted in a flat, calm voice, as though reading a newspaper. This is best called:
 - Humour
 - *Isolation of affect
 - Altruism
 - Regression
-> The memory remains but its feeling is cut off.
+> The memory is there and its feeling is missing: isolation of affect. In humour he would see a funny side. Altruism would help others. Regression would bring back younger behaviour.
+
+Q: Before her chemotherapy Hema, 44, asks what the first week will feel like. She cooks and freezes food, and tells a friend that she may cry. This is:
+- Intellectualisation, as she collects facts to escape from her fear
+- Undoing, as she tries to cancel the illness by getting things ready
+- *Anticipation, as she faces the fear and prepares for it in advance
+- Denial, as she behaves as though life at home will go on as before
+> In intellectualisation the feeling would be missing, and she says openly that she may cry. Undoing is an act that is meant to cancel a thought by magic. She expects the difficulty, feels it and prepares: anticipation, a mature defence. In denial she would say that nothing serious was coming.
 :::
 
 ## 2.2 Look-alike defences: telling them apart [core][beginner]
-Many defences sound similar. In exams and in clinics, the skill is to ask **one sharp question** that separates them.
+The rungs show how healthy a defence is. Now for the other difficulty: many defences look alike. You will not get far with definitions. You need **one sharp question** for each pair.
 
-| Pair | The separating question | Example |
+### Pairs about hiding and moving
+| Pair | The question | Example |
 |---|---|---|
-| **Repression vs suppression** | Is the person aware of setting it aside? | Cannot recall (repression) vs "I'll think about it later" (suppression) |
-| **Denial vs repression** | Is it an outside fact or an inner feeling being kept away? | "The lump is nothing" (denial of external reality) vs no memory of the rage (repression of an inner experience) |
-| **Projection vs displacement** | Is the feeling put **into** someone else, or just **aimed at** someone else? | "He hates me" (projection) vs shouting at him (displacement) |
-| **Projection vs projective identification** | Does the other person end up **feeling or acting** the projected feeling? | A suspicious patient (projection) vs a patient who provokes the nurse until she really is angry (projective identification) |
-| **Rationalisation vs intellectualisation** | Is it an excuse, or an escape into abstract thinking? | "It was a bad company anyway" vs a lecture on unemployment statistics |
-| **Reaction formation vs undoing** | Is the opposite a **lasting attitude** or a **one-off act** that cancels? | Constant sweetness (reaction formation) vs saying a prayer after an angry thought (undoing) |
-| **Acting out vs passive aggression** | Is the feeling discharged directly in action, or expressed through doing less? | Smashing a phone (acting out) vs "forgetting" to send the report (passive aggression) |
-| **Sublimation vs displacement** | Is the new outlet **valued** and constructive? | Surgeon (sublimation) vs bully (displacement) |
+| Repression or suppression | Do they know that they put it aside? | “I can't remember” / “I'll think about it later” |
+| Denial or repression | Is an outside fact kept away, or something inside? | “The lump is nothing” / no memory of her own rage |
+| Projection or displacement | New **owner** or new **target**? | “He hates me” / shouts at his son |
+| Sublimation or displacement | Is the new outlet valued by others? | Becomes a boxer / beats his brother |
 
-:::widget decide
-{
-  "scene": "On a psychiatry ward in Mumbai, Ritu, 26, tells nurse Anjali that she is 'the only one who understands her'. Two days later, after Anjali sets a limit about phone use, Ritu says she is 'cruel, the worst nurse here', and complains to the doctor. The ward team argues about whether Anjali is too strict.",
-  "ask": "Which defence best explains the team's division?",
-  "choices": [
-    { "label": "Displacement", "verdict": "ok", "outcome": "Partly true, but it misses the switching and the effect on the team.", "why": "Displacement moves a feeling to a safer target. Here the same person flips from all good to all bad, and staff start acting out the split." },
-    { "label": "Splitting, with projective identification drawing staff into opposing roles", "verdict": "best", "outcome": "The team meets, agrees a single consistent plan and supports Anjali. Ritu's distress settles.", "why": "Splitting sees people as all good or all bad; when staff begin to feel and act those roles, the defence has been projected into the team. A united, consistent response is the treatment." },
-    { "label": "Rationalisation", "verdict": "harm", "outcome": "The real dynamic is missed and staff keep arguing.", "why": "Rationalisation is an excuse for one's own behaviour; it does not explain the all-good to all-bad flip." }
-  ]
-}
-:::
+### Pairs about reasons and opposites
+| Pair | The question | Example |
+|---|---|---|
+| Rationalisation or intellectualisation | An excuse, or an escape into ideas? | “It was a bad company anyway” / a talk on unemployment figures |
+| Reaction formation or undoing | A lasting attitude, or one act that cancels? | Always sweet to her / one prayer after an angry thought |
+| Acting out or passive aggression | Anger in a deed, or in what is **not** done? | Smashes a phone / “forgets” the report |
+
+### Three questions for any case
+When a story is long, go step by step: **which feeling** is avoided, **how** it is kept away, and **what it costs**. Do the first case with the answers open, and the second alone.
 
 :::widget worked
 {
@@ -878,6 +1028,39 @@ Many defences sound similar. In exams and in clinics, the skill is to ask **one 
 }
 :::
 
+### When the feeling jumps to the other person
+Sometimes a defence does not stay inside one head. In [[projective identification = a person's unwanted feeling is put into another, who then begins to feel or act it]] the other person really **starts to feel** it.
+
+Think of a patient who cannot bear his own anger. He says in a mild voice, “You look irritated today,” and comes late, and forgets, and says it again. After three weeks the calm therapist **is** irritated. In plain projection the therapist would have stayed calm, and only the patient would have seen anger.
+
+So your own unusual feeling can be a clue. Before you act on it, ask, “Is this mine, or is it being handed to me?” [[Working with such feelings -> psychodynamics/2.5]] is a skill of its own.
+
+### A ward divided in two
+Now add splitting, and a whole team can be drawn in.
+
+:::widget decide
+{
+  "scene": "On a psychiatry ward in Mumbai, Ritu, 26, tells nurse Anjali that she is 'the only one who understands her'. Two days later, after Anjali sets a limit about phone use, Ritu says she is 'cruel, the worst nurse here', and complains to the doctor. The ward team argues about whether Anjali is too strict.",
+  "ask": "Which defence best explains the team's division?",
+  "choices": [
+    { "label": "Displacement", "verdict": "ok", "outcome": "Partly true, but it misses the switching and the effect on the team.", "why": "Displacement moves a feeling to a safer target. Here the same person flips from all good to all bad, and staff start acting out the split." },
+    { "label": "Splitting, with projective identification drawing staff into opposing roles", "verdict": "best", "outcome": "The team meets, agrees a single consistent plan and supports Anjali. Ritu's distress settles.", "why": "Splitting sees people as all good or all bad; when staff begin to feel and act those roles, the defence has been projected into the team. A united, consistent response is the treatment." },
+    { "label": "Rationalisation", "verdict": "harm", "outcome": "The real dynamic is missed and staff keep arguing.", "why": "Rationalisation is an excuse for one's own behaviour; it does not explain the all-good to all-bad flip." }
+  ]
+}
+:::
+
+If half of your team is saying “manipulative” and the other half “misunderstood”, stop the debate about who is right. Ask what this patient is showing you together. Then agree on **one** plan.
+
+### Undoing, and why it keeps OCD going
+:::example Karthik in Chennai
+Karthik, 23, has a sudden thought that his mother will die. Each time he taps the door frame seven times and says a prayer “to cancel it”.
+:::
+
+The tapping is undoing. The relief is real, and it lasts for a few minutes. But his mind has learned that the tapping “worked”, and so the thought returns and he must tap again. The treatment for [[obsessive-compulsive disorder -> ocd/1.4]] helps him, step by step, to have the thought and **not** tap. Naming the defence helps you understand him. It does not replace the treatment.
+
+### A tree for all the pairs
+Take any example from above and send it down this tree.
 
 :::widget flow
 {
@@ -922,12 +1105,10 @@ Many defences sound similar. In exams and in clinics, the skill is to ask **one 
 }
 :::
 
-:::example Undoing in an OCD clinic in Chennai
-Karthik, 23, has an intrusive thought that his mother will die. Each time, he taps the doorframe seven times and says a prayer "to cancel it". This is **undoing**. In OCD, rituals like this bring brief relief and then strengthen the obsession, which is why exposure with response prevention asks him, gradually, not to cancel the thought.
-:::
+:::deeper Three meanings of projective identification
+Writers use the term in three ways. It can be a **defence**: an unwanted part of me is placed in you and controlled there. It can be a **message**: the patient makes the therapist feel what cannot be put into words. And it can be a **way of relating**, in which two people keep each other in fixed roles.
 
-:::clinician
-Projective identification is used in three senses: as a defence (an unwanted part of the self is located in another and controlled there), as communication (the patient induces in the therapist what they cannot put into words) and as a mode of object relation. The countertransference implication (feeling unaccountably angry, hopeless or rescuing with a patient) is developed in the Psychodynamics in depth module, Sections 2.2 and 2.5. For exams, the sharpest one-line distinction: in projection the other person need not change; in projective identification the other person is pressured into feeling or acting in line with the projection.
+In an exam answer, one line is enough: in projection the other person need not change, and in projective identification they are pressed into feeling or acting the part.
 :::
 
 :::recall
@@ -943,30 +1124,47 @@ Q: After an angry thought about her father, a girl always says "God bless Papa" 
 - *Undoing
 - Isolation of affect
 - Sublimation
-> An act that symbolically cancels the thought.
+> One small act cancels one thought: undoing. Reaction formation would be a lasting sweetness to her father. In isolation of affect the thought would come without any feeling. Sublimation would turn the anger into something useful.
 
 Q: A patient repeatedly provokes a calm therapist until the therapist feels genuinely irritated, mirroring the patient's own hidden anger. This is:
 - Displacement
 - Projection only
 - *Projective identification
 - Rationalisation
-> The other person is drawn into experiencing the projected feeling.
+> The therapist **really** becomes irritated, and carries the patient's hidden anger: projective identification. In displacement the patient would be angry with somebody safer. “Projection only” would leave the therapist unchanged. A rationalisation is an excuse.
+
+Q: Nisha, 30, failed an interview. All evening she explains hiring methods and labour markets to her flatmate, with charts. Which defence is this most likely to be?
+- Rationalisation, because she finds a good excuse for failing
+- *Intellectualisation, because ideas have taken the feeling's place
+- Displacement, because her flatmate has to listen to her anger
+- Suppression, because she has decided to be sad tomorrow instead
+> An excuse would sound like, “I didn't want that job anyway.” She gives no excuse, she gives a lecture: thinking has replaced the hurt, so it is intellectualisation. Her flatmate gets charts and not anger. Suppression would need a conscious decision to wait, and nothing shows one.
 :::
 
 ## 2.3 Defences across disorders and in the clinic [core][beginner]
-Certain defences cluster with certain conditions. This helps you understand the person, though **defences never make a diagnosis**.
+Now take the defences into the clinic. Certain defences are often found with certain troubles. This helps you to **understand** a person. It never makes a **diagnosis**: a careful bookkeeper isolates his feelings too, and has no illness.
 
-| Condition or pattern | Typical defences | What it means in the room |
+### Patterns in anxiety, mood and body
+| Trouble | Often found | In the room |
 |---|---|---|
-| **Obsessive-compulsive patterns** | Isolation of affect, undoing, reaction formation, intellectualisation | Detailed, unemotional accounts; rituals that "cancel" |
-| **Phobias** | Displacement, avoidance, symbolisation | Fear moved to a safer, avoidable object |
-| **Dissociative and conversion symptoms** | Dissociation, repression; symbolic bodily symptoms | Unexplained loss of function linked to unbearable conflict |
-| **Paranoid states** | Projection, denial | Own hostility seen in others |
-| **Depression** | Turning against the self, introjection | Anger at a lost or disappointing person turned inwards as self-blame |
-| **Borderline personality patterns** | Splitting, projective identification, acting out, idealisation and devaluation | Rapid flips in how you are seen; strong reactions in the team |
-| **Narcissistic patterns** | Idealisation, devaluation, omnipotence | Seeing self and others as perfect or worthless |
-| **Antisocial patterns** | Acting out, projection, denial | Blame of others; little guilt shown |
-| **Substance use** | Denial, rationalisation, projection | "I can stop any time", "My wife drives me to drink" |
+| Obsessional patterns | Isolation of affect, undoing, reaction formation, intellectualisation | Exact details without feeling, rituals that “cancel” |
+| Phobias | Displacement, avoidance | Fear is tied to one thing that can be avoided |
+| Dissociative and conversion symptoms | Dissociation, repression | A leg that will not move, with no damage found |
+| Depression | Turning against the self, introjection | Blames herself for what others did |
+
+A leg that will not move because of a [[conversion symptom = a real loss of movement or feeling that fits no nerve disease, often linked with stress]] is **not** pretended.
+
+### Patterns in personality, psychosis and substance use
+| Trouble | Often found | In the room |
+|---|---|---|
+| Paranoid states | Projection, denial | His own hostility is seen in everybody else |
+| Borderline patterns | Splitting, projective identification, acting out | You are wonderful on Monday and worthless on Friday |
+| Narcissistic patterns | [[Idealisation = seeing someone as perfect]], [[devaluation = seeing someone as worthless]] | People are either the best or useless |
+| Antisocial patterns | Acting out, projection, denial | Always somebody else's fault |
+| Substance use | Denial, rationalisation, projection | “I can stop any time” |
+
+### Hear the pattern in one sentence
+Which group of defences do you hear behind each of these?
 
 :::widget sort
 {
@@ -981,6 +1179,12 @@ Certain defences cluster with certain conditions. This helps you understand the 
 }
 :::
 
+:::safety A cut arm is not “only a defence”
+Self-harm may be a way to escape an unbearable feeling, and it still raises the danger of suicide. Have wounds treated, ask directly about suicide every time, and tell your senior the same day. Never say that she does it for attention.
+:::
+
+### When the body speaks first
+“Gas”, “tension”, weakness, pain all over: in many clinics, distress comes in through the body. Watch how the loop feeds itself.
 
 :::widget flow
 {
@@ -1016,13 +1220,9 @@ Certain defences cluster with certain conditions. This helps you understand the 
 }
 :::
 
-### Defences in Indian clinical life
-Some patterns are common in Indian clinics. Recognise them without stereotyping:
-- **Somatic presentation of distress**: "tension", "gas", "weakness" or body aches may be the first, socially acceptable language for grief or conflict. This is not always a defence; it is also a cultural idiom of distress. Ask about feelings gently, alongside a proper physical check.
-- **Spiritual and karmic explanations** ("it is my fate", "nazar") can be comforting meaning-making, not denial. They become a concern only if they block needed help.
-- **Family harmony and reaction formation**: overt respect towards elders while resentment is carried silently, often surfacing as displacement on spouses or children.
-- **Dhat syndrome**: anxiety about semen loss with weakness and fatigue, seen mainly in young men in South Asia; understood as a culture-bound syndrome with anxiety, depression and sexual concerns behind it.
+Turning distress into bodily symptoms is called [[somatisation = distress that is felt and shown as bodily symptoms]]. But be slow to call it a defence. In many families the body is simply the polite language for pain. Such a shared way of speaking is an [[idiom of distress = a way of expressing suffering that people in a culture share and understand]]. And people with sadness also fall physically ill. First the body is examined properly.
 
+### Take the pain and the feeling seriously
 :::widget decide
 {
   "scene": "Mrs Begum, 52, in Hyderabad, comes to the clinic for the fourth time with 'whole body pain' and 'gas'. All tests are normal. Her son moved abroad six months ago. When asked about him she says, 'He is happy, that is all a mother wants.'",
@@ -1035,8 +1235,23 @@ Some patterns are common in Indian clinics. Recognise them without stereotyping:
 }
 :::
 
-:::clinician
-Somatisation as a defence (affect transformed into bodily symptoms) must be held separately from somatic idioms of distress and from somatic symptom disorder in DSM-5-TR, which no longer requires symptoms to be medically unexplained and focuses on excessive thoughts, feelings and behaviours about them. Kleinman's work in China and later Indian studies (for example on "tension" and "sinking heart") show that bodily language is a primary mode of expressing distress, not a failure to "psychologise". The anger-turned-inwards model of depression has historical value but limited empirical support as a general cause; self-criticism and introjective (self-critical) depression in Blatt's model have stronger evidence. Dhat syndrome appears in the DSM-5-TR glossary of cultural concepts of distress; Indian studies show high comorbidity with depression, anxiety and sexual dysfunction.
+“The tests are normal, so there is nothing wrong” is not true, and she knows it. Try: “Your pain is real. The tests show no dangerous cause, and that is good news. Pain also grows when the heart is heavy. How has life been these last months?”
+
+### Defence, custom or belief?
+Some things that you hear in Indian clinics are easily taken for defences.
+- **“It is my fate”, “it is nazar”** can give meaning and comfort. This is a concern only if it keeps someone from the help they need.
+- **Respect towards elders** is a value. Sometimes resentment is hidden under it, and lands on a wife or a child. Then it is reaction formation with displacement.
+- **[[Dhat syndrome = great worry about losing semen, with weakness and tiredness, found mainly in South Asia]]** brings young men to the clinic. Do not laugh. Explain that semen loss does not harm the body, and ask about anxiety, low mood and sexual worries, which often stand behind it.
+
+### What defences are good for in your work
+Defences tell you how this person will probably meet bad news, a new diagnosis or your questions. Someone who intellectualises may first want the facts. Someone who denies needs time, and a second appointment that is already fixed.
+
+In the case sheet, write what you saw and then your idea: “Told of his father's death with exact dates and no change of face. Possibly isolation of affect.” It is one part of a [[formulation -> psychodynamics/3.1]].
+
+:::deeper Is depression anger turned inwards?
+The old idea says that in depression, anger at a lost or disappointing person is turned against oneself. As a general cause it has little support. What has better support is the part played by harsh **self-criticism**, which makes some people more open to depression.
+
+The manuals have changed too. In DSM-5-TR, *somatic symptom disorder* no longer requires that no medical cause is found. It asks whether thoughts, fears and actions about the symptom have grown out of proportion. So a person with real heart disease can have it as well.
 :::
 
 :::recall
@@ -1052,34 +1267,55 @@ Q: Defences can help a clinician:
 - *Understand how a patient manages feelings and anticipate how they will respond to stress and to therapy
 - Replace a mental status examination
 - Prove that symptoms are not real
-> Defences inform formulation, not diagnosis.
+> Defences show how someone handles feelings, and what they may do under stress. They cannot make a diagnosis alone, since healthy people use them too. They do not take the place of a mental status examination. They never prove that a symptom is not real.
 
 Q: A man with paranoid personality traits most characteristically uses:
 - Sublimation
 - *Projection
 - Altruism
 - Undoing
-> Own hostility is attributed to others.
+> He sees his own hostility in others: projection. Sublimation and altruism are mature, and not typical of him. Undoing, an act that cancels a thought, is found more in obsessional patterns.
+
+Q: Govind, 50, has liver damage from alcohol. He says, "Everyone on my shift drinks like this. My wife's nagging is the real problem." What is the most useful thing to say?
+- "You are using denial, rationalisation and projection, all three together."
+- "Your wife worries about you, so please try to be fair to her at home."
+- "If you don't stop drinking today, there is nothing we can do for you."
+- *"It is hard at work and at home. May I show you what the liver test says?"
+> Naming his defences makes him feel judged, and it helps nobody. Defending his wife turns you into another nagging voice. A threat ends the talk, and stopping suddenly after heavy drinking can be dangerous without medical care. The last reply takes his strain seriously, asks for permission, and brings one plain fact.
 :::
 
 ## 2.4 Erikson's psychosocial stages in depth [core][beginner]
-Erik Erikson (1902 to 1994) kept Freud's idea of stages but shifted the focus from the body to **relationships and society**, and extended development across the whole life. At each stage, a **crisis** (a turning point) is met. A good-enough resolution gives a lasting strength, which Erikson called a **virtue**.
+Defences show how people protect themselves. Development shows **what** they are protecting at each age. Erik Erikson (1902 to 1994) kept Freud's idea of stages and changed the subject. For him the body was no longer the centre. **Relationships and society** were, and the story went on until death. His theory also has its place in [[lifespan development -> lifespan/2.3]].
 
-| Stage | Life period | Crisis | Virtue | Key relationships | Freud parallel |
-|---|---|---|---|---|---|
-| 1 | Infancy | Trust vs mistrust | Hope | Mother or caregiver | Oral |
-| 2 | Early childhood | Autonomy vs shame and doubt | Will | Parents | Anal |
-| 3 | Play age | Initiative vs guilt | Purpose | Family | Phallic |
-| 4 | School age | Industry vs inferiority | Competence | School, neighbourhood | Latency |
-| 5 | Adolescence | Identity vs role confusion | Fidelity | Peers, role models | Genital |
-| 6 | Young adulthood | Intimacy vs isolation | Love | Partners, friends | |
-| 7 | Middle adulthood | Generativity vs stagnation | Care | Household, workplace | |
-| 8 | Old age | Integrity vs despair | Wisdom | Humankind | |
+### A crisis is a turning point
+At each stage life asks for something new. Erikson called this a crisis, and it does not mean a disaster. If the person finds a good enough answer, a lasting strength grows. He called it a [[virtue = in Erikson's theory, the lasting strength that grows when a stage goes well]].
 
-:::mnemonic Virtues in order: "Healthy Wise People Can Feel Love, Care and Wisdom"
+“Good enough” matters. A child who trusts everybody is in danger. A healthy answer has more trust than mistrust, and some of both.
+
+### The first four stages
+| Age | Crisis | Virtue | Who matters most |
+|---|---|---|---|
+| Infancy | Trust or mistrust | Hope | Mother or main carer |
+| Early childhood | Autonomy or shame and doubt | Will | Parents |
+| Play age | Initiative or guilt | Purpose | Family |
+| School age | Industry or inferiority | Competence | School, neighbours |
+
+They run alongside Freud's oral, anal, phallic and latency stages.
+
+### The last four stages
+| Age | Crisis | Virtue | Who matters most |
+|---|---|---|---|
+| Teenage years | Identity or role confusion | Fidelity | Friends, role models |
+| Young adult | Intimacy or isolation | Love | Partner, friends |
+| Middle age | Generativity or stagnation | Care | Household, work |
+| Old age | Integrity or despair | Wisdom | All of humankind |
+
+*Fidelity* means being able to stand by people and values. The teenage years match Freud's genital stage. After that Freud had no more stages, and Erikson was only halfway.
+
+### All eight in a line
+:::mnemonic Virtues in order: “Healthy Wise People Can Feel Love, Care and Wisdom”
 **H**ope, **W**ill, **P**urpose, **C**ompetence, **F**idelity, **L**ove, **C**are, **W**isdom.
 :::
-
 
 :::widget flow
 {
@@ -1131,15 +1367,20 @@ Erik Erikson (1902 to 1994) kept Freud's idea of stages but shifted the focus fr
 }
 :::
 
-### Identity in more detail: Marcia's four statuses
-James Marcia turned Erikson's identity stage into something measurable, using two questions: **has the person explored options?** and **have they committed?**
+An old question can be opened again. A man who loses his job at 50 may ask once more, “Am I good at anything?” and “Who am I?”
 
-| Status | Explored? | Committed? | Example |
+### Identity: two questions make four answers
+James Marcia made the identity stage measurable. He asked two things: **has this person explored?** and **have they decided?**
+
+| Status | Explored? | Decided? | Example |
 |---|---|---|---|
-| **Identity achievement** | Yes | Yes | Tried engineering and design, chose design, owns the choice |
-| **Moratorium** | Yes, now | Not yet | Taking a gap year, actively exploring |
-| **Foreclosure** | No | Yes | Becomes a doctor because the family always said so |
-| **Identity diffusion** | No | No | Drifts; no direction and not searching |
+| **Achievement** | Yes | Yes | Tried engineering and design, chose design |
+| **Moratorium** | Yes, now | Not yet | Trying things out for a year |
+| **Foreclosure** | No | Yes | A doctor, because the family always said so |
+| **Diffusion** | No | No | Drifts, and does not search |
+
+### Name the status
+Put the two questions to each of these young people.
 
 :::widget sort
 {
@@ -1154,6 +1395,13 @@ James Marcia turned Erikson's identity stage into something measurable, using tw
 }
 :::
 
+A person can be settled in work and still searching in faith or love. And someone may move back: an illness or a divorce can turn achievement into a new moratorium.
+
+### “Who am I?” inside an Indian family
+For many young people here the question is, “Who am I **in my family**?” Taking over the shop without a search is foreclosure in Marcia's table. If the young man shares his family's values and is content, there is nothing to repair.
+
+It is different when someone feels like a machine, hides a strong wish, or falls ill over it.
+
 :::widget decide
 {
   "scene": "Aman, 17, in Lucknow, is preparing for medical entrance exams under family pressure. He tells the school counsellor he loves music, feels 'like a robot', and has started skipping meals. His parents say 'all children feel like this'.",
@@ -1166,8 +1414,18 @@ James Marcia turned Erikson's identity stage into something measurable, using tw
 }
 :::
 
-:::clinician
-Critiques: Erikson's sequence reflects mid-century Western, male, middle-class life (Gilligan argued that for many women intimacy and identity develop together rather than in sequence). Arnett's "emerging adulthood" (roughly 18 to 29) describes a prolonged period of identity exploration in industrialised societies, highly relevant to Indian urban youth delaying marriage and career commitments. In collectivist settings identity is often relational ("who am I in my family?"), and foreclosure may be adaptive rather than immature when values are genuinely shared. Marcia's statuses are measured with a semi-structured Identity Status Interview; longitudinal work shows movement between statuses is common into the late twenties. Clinically, identity disturbance is a DSM-5-TR criterion for borderline personality disorder, but should be distinguished from normative adolescent identity exploration by its severity, persistence and associated instability.
+:::safety When it is more than growing up
+Searching is normal. Not eating, sleeping badly for weeks, giving up friends, or saying that life has no point is not. Ask about low mood and about suicide directly, whatever the parents say about “that age”. If there are thoughts of suicide, tell your senior the same day.
+:::
+
+:::deeper Where the theory is weak
+**It is hard to test.** Most stages have no good measure. The identity stage is the exception, thanks to Marcia.
+
+**It has one kind of life in mind**: a Western man of the last century, who first finds himself and then a wife. Carol Gilligan argued that for many women identity and closeness grow together.
+
+**Times have changed.** Jeffrey Arnett describes *emerging adulthood*, the years from about 18 to 29, when many people in cities study longer, marry later and go on searching.
+
+An unstable sense of self is also one of the signs of borderline personality disorder. There it is severe, it lasts, and it comes with other signs. An ordinary teenager who changes plans every month does not have it.
 :::
 
 :::recall
@@ -1183,25 +1441,34 @@ Q: A 45-year-old feels his life has no purpose beyond earning, takes no interest
 - *Stagnation
 - Despair
 - Inferiority
-> Failure of generativity in middle adulthood.
+> Middle age, stuck, and no wish to give to the young: stagnation. Identity diffusion concerns finding oneself, mostly in youth. Despair is the bitter end of the **last** stage, when one looks back. Inferiority belongs to the school years.
 
 Q: A student has committed to a career chosen by her parents without exploring alternatives. Marcia's status is:
 - Achievement
 - Moratorium
 - *Foreclosure
 - Diffusion
-> Commitment without exploration.
+> She has decided without exploring: foreclosure. Achievement needs exploring first. In moratorium she would be exploring without a decision. In diffusion there would be neither.
+
+Q: Devika, 23, gave up engineering. She works in a bakery, teaches dance on Sundays and says, "I haven't decided, but I'm trying to find out." Which status fits?
+- Diffusion, because she still has no fixed plan for her life
+- Foreclosure, because she has settled for work in a bakery
+- *Moratorium, because she is searching and has not decided
+- Achievement, because she gave up what did not suit her
+> In diffusion there would be no plan **and** no search, and she is searching. In foreclosure she would have decided without looking around. Exploring now, with the decision still open, is moratorium. Achievement needs a decision at the end of the search.
 :::
 
 ## 2.5 Piaget, Vygotsky and how thinking grows [core][beginner]
-### Piaget's key ideas
-Jean Piaget (1896 to 1980) watched children, including his own, and saw that they do not simply know less than adults: they **think differently**.
-- **Schema**: a mental pattern for understanding something ("dogs bark").
-- **Assimilation**: fitting new experience into an existing schema (a toddler calls a cow "dog").
-- **Accommodation**: changing a schema to fit new experience ("cows are different: they moo").
-- **Equilibration**: the drive to balance the two, which pushes development forward.
+Erikson followed the person among people. **Jean Piaget** (1896 to 1980) followed the thinking inside the child. He watched his own children closely, and he took their “wrong” answers seriously. They were not mistakes to him. They showed a different kind of thinking.
 
+### How a mind makes room for a cow
+A toddler knows dogs: four legs, fur, a tail. That mental pattern is a [[schema = a mental pattern for understanding something]]. Then she sees a cow and calls out, “Dog!”
 
+She has pressed something new into an old pattern. This is [[assimilation = fitting a new experience into a pattern one already has]]. The cow says “moo” and is enormous. The pattern does not fit, and that feels uncomfortable. So she builds a new one: “Cow!” This is [[accommodation = changing a pattern, or making a new one, to fit a new experience]].
+
+The wish to bring the two back into balance is [[equilibration = the drive to bring one's understanding and new experience into balance]]. Piaget saw in it the motor of all development.
+
+### From dog to cow, step by step
 :::widget flow
 {
  "title": "Assimilation, accommodation and equilibration",
@@ -1237,18 +1504,60 @@ Jean Piaget (1896 to 1980) watched children, including his own, and saw that the
 }
 :::
 
-:::widget figure
-{"id": "three-mountains"}
+You do it as well. A belief about “people like him” stays in place until one person does not fit.
+
+### What a child of four cannot do yet
+Between about 2 and 7 years, children talk, pretend and imagine. Their thinking has limits that explain many “naughty” answers.
+- **[[Egocentrism = not yet being able to see things from another person's side]]**: “You can't see me, my eyes are shut.” This is no selfishness.
+- **[[Centration = looking at only one side of a thing at a time]]**: only the height of the glass counts.
+- **[[Animism = believing that things are alive and have wishes]]**: the moon follows my car because it likes me.
+- **Irreversibility**: she cannot go back in her mind to the moment before the pouring.
+
+### The glass of juice
+[[Conservation = knowing that an amount stays the same when only its shape changes]] is the best known test. Give a child two equal glasses of juice. Pour one of them into a tall, thin glass, before her eyes. Nothing was added, and nothing was spilled. Ask, “Which has more?” A child of five points to the tall one. A child of nine looks at you as if you were joking: “It's the same juice.” Pour it yourself, and listen to the two children.
+
+:::widget conservation
+{
+ "kind": "liquid",
+ "caption": "Pour the juice into the tall glass and compare a preoperational and a concrete operational child."
+}
 :::
 
-### What changes at each stage
-| Stage | Key achievements | Key limits |
-|---|---|---|
-| **Sensorimotor** | Object permanence, imitation, goal-directed action | No symbols at first |
-| **Preoperational** | Language, symbols, pretend play | **Egocentrism** (three mountains task), **centration**, no **conservation**, **animism** (the moon follows me), **irreversibility** |
-| **Concrete operational** | Conservation, classification, seriation, reversibility | Logic tied to concrete things |
-| **Formal operational** | Abstract and hypothetical reasoning, systematic testing ("what if?") | Adolescent egocentrism: the **imaginary audience** and **personal fable** |
+### At what age does it come?
+Take a row of coins and spread it out. Are there more coins now?
 
+:::widget guess
+{
+  "prompt": "In Piaget's classic studies, conservation of number (knowing a row of coins has the same number when spread out) usually appears around what age?",
+  "min": 2,
+  "max": 14,
+  "unit": "years",
+  "answer": [6, 7],
+  "reveal": "Around 6 to 7 years, at the start of the concrete operational stage. Conservation of mass, then weight, then volume come later, a gap Piaget called horizontal décalage.",
+  "clinician": "McGarrigle and Donaldson's 'naughty teddy' study (1974) showed many 4 to 6-year-olds conserve number when the transformation is accidental rather than deliberately performed by the experimenter, suggesting that the standard task's social demands underestimate competence. Cross-cultural work (for example Dasen) found that formal operations are not universal and depend heavily on schooling."
+}
+:::
+
+### Three mountains and a doll
+Piaget put a child in front of a model with three mountains and a doll on the other side. “What does the doll see?” Children under about seven often chose **their own** view.
+
+:::widget link
+{"figure":"three-mountains","title":"The three mountains","note":"Sit where the child sits first. Then say what the doll sees. That second step is what the child cannot do yet."}
+:::
+
+With easier tasks, such as hiding a toy from a policeman doll, much younger children manage it. So the task was part of the difficulty.
+
+### The later stages
+| Stage | New powers | Limits |
+|---|---|---|
+| Sensorimotor | Finds hidden things, imitates, acts with a goal | At first no words or symbols |
+| Preoperational | Words, pretend play | Egocentrism, centration, no conservation |
+| Concrete operational | Conservation, sorting, putting in order | Needs real things to think about |
+| Formal operational | Ideas, “what if”, testing step by step | A new egocentrism of the teenage years |
+
+In that new egocentrism, the [[imaginary audience = a teenager's feeling that everyone is watching]] stares at every pimple. In the [[personal fable = a teenager's feeling of being unique and safe from harm]], “nobody has ever loved like me, and nothing can happen to me”. The second helps to explain why a warning about helmets often fails.
+
+### Which stage explains the child?
 :::widget sort
 {
   "prompt": "Which Piaget stage best explains each child's behaviour?",
@@ -1264,38 +1573,30 @@ Jean Piaget (1896 to 1980) watched children, including his own, and saw that the
 }
 :::
 
+### Vygotsky: we first think together
+**Lev Vygotsky** (1896 to 1934) looked at the same children and saw something else: they are never alone. A child first does a thing **with** somebody, and later alone. Language is the most important tool that others hand on.
 
-:::widget conservation
-{
- "kind": "liquid",
- "caption": "Pour the juice into the tall glass and compare a preoperational and a concrete operational child."
-}
+- The [[zone of proximal development = the gap between what a learner can do alone and what they can do with help]] is where learning happens. Too easy teaches nothing. Too hard only frightens.
+- [[Scaffolding = help that is taken away bit by bit as the learner becomes able]] is a word that later researchers added to his idea.
+- *Private speech* is talking aloud to oneself: “Now the red one, then the blue.” Later it goes silent and becomes thought.
+
+:::example Pinky in Ranchi
+Pinky, 10, is stuck on a sum. Her cousin does not give the answer. She asks, “What do they want to know? What do you have already?” Pinky solves it. A week later she murmurs the same two questions to herself.
 :::
 
-### Vygotsky: learning happens between people
-Lev Vygotsky (1896 to 1934) argued that thinking develops through **social interaction** and **culture**, especially language.
-- **Zone of proximal development (ZPD)**: the gap between what a child can do alone and what they can do with help.
-- **Scaffolding** (a term later coined by Wood, Bruner and Ross): support that is gradually removed as the learner becomes able.
-- **Private speech**: children talking to themselves aloud while solving problems; it later becomes inner speech.
+Good supervision of trainees works in just this way.
 
-:::example A Vygotsky moment in a Ranchi classroom
-Ten-year-old Pinky cannot solve a word problem in maths alone. Her elder cousin asks, "What is the question asking? What do you know already?" Pinky solves it. Next week she asks herself the same questions out loud. The cousin worked in Pinky's ZPD, and the questions became Pinky's own tool. This is also the logic behind good supervision of trainee therapists.
-:::
+### Use it when you talk with a child
+Before about seven, speak of real things, here and now: “Show me with the dolls what happened.” Do not ask, “How would you feel if ...?” Such questions suit teenagers. And check what a small child means by a word. “Dead” may mean “gone away until Sunday”.
 
-:::widget guess
-{
-  "prompt": "In Piaget's classic studies, conservation of number (knowing a row of coins has the same number when spread out) usually appears around what age?",
-  "min": 2,
-  "max": 14,
-  "unit": "years",
-  "answer": [6, 7],
-  "reveal": "Around 6 to 7 years, at the start of the concrete operational stage. Conservation of mass, then weight, then volume come later, a gap Piaget called horizontal décalage.",
-  "clinician": "McGarrigle and Donaldson's 'naughty teddy' study (1974) showed many 4 to 6-year-olds conserve number when the transformation is accidental rather than deliberately performed by the experimenter, suggesting that the standard task's social demands underestimate competence. Cross-cultural work (for example Dasen) found that formal operations are not universal and depend heavily on schooling."
-}
-:::
+:::deeper What later research changed
+**Babies know more than Piaget thought.** They look longer at an “impossible” event with a hidden object, at about four or five months. He relied on reaching, and small hands are slow.
 
-:::clinician
-Piaget's critics converge on three points: he underestimated infants and young children (violation-of-expectation and simplified tasks), overestimated the universality and stage-like coherence of development (horizontal décalage, domain-specific expertise), and neglected social and cultural context, which Vygotsky foregrounded. Information-processing and neo-Piagetian theories (Case, Fischer) explain stage-like shifts through growth in working memory capacity. Theory of mind (understanding that others hold different beliefs), tested with false-belief tasks around age four, is the modern successor to egocentrism and is central to understanding autism. Practically, Piagetian ideas guide how you talk to children in assessment: concrete, present-focused language before about seven; hypothetical questions only with adolescents.
+**Stages are less tidy.** A child may conserve number at six and volume years later. Piaget himself named this gap *horizontal décalage*.
+
+**Schooling matters.** Where children have little school, many adults do not solve the tests for formal thinking, although they reason very well about their work.
+
+**A new question has replaced egocentrism:** when does a child understand that someone else can believe something false? Usually at about four. This is called *theory of mind*, and it is important for understanding [[autism -> child/2.2]].
 :::
 
 :::recall
@@ -1311,27 +1612,35 @@ Q: A toddler calls every four-legged animal "dog". This is:
 - *Assimilation
 - Conservation
 - Scaffolding
-> Fitting new things into an existing schema.
+> New animals are pressed into the old pattern “dog”: assimilation. In accommodation she would form a new pattern, such as “cow”. Conservation is about amounts that stay the same. Scaffolding is help from others.
 
 Q: A teacher gives a student hints and gradually removes them as the student masters a skill. This idea comes from:
 - Piaget's equilibration
 - *Vygotsky's zone of proximal development and scaffolding
 - Erikson's generativity
 - Freud's latency
-> Support within the ZPD, gradually withdrawn.
+> Help that is slowly withdrawn is scaffolding, and it works in Vygotsky's zone of proximal development. Equilibration is the inner drive for balance. Generativity is caring for the next generation. Latency is a stage in Freud's theory.
+
+Q: Arif, 5, is told that his grandfather has died. He asks every day, "When is Dada coming home?" What is the best way to help him?
+- Tell him that he must be brave now and that he should not ask again
+- *Say in simple words that Dada's body stopped, and he cannot come back
+- Say that Dada has gone to sleep and that he will not wake up for a while
+- Ask him how he would feel if he were a grandfather and had to leave
+> Forbidding the question leaves him alone with it. At five he thinks in real, present things, so short true words, repeated calmly, help him most. “Asleep” may make him afraid of going to bed. A “how would you feel if” question needs a kind of thinking that comes years later.
 :::
 
 ## 2.6 Learning theories: how behaviour is shaped [core][beginner]
-Learning theories explain behaviour by what a person has experienced, not by hidden conflicts. They are the foundation of behaviour therapy and CBT.
+Freud looked for hidden conflicts. Another group of scientists said: look at what **happened before** and what **happens after** a behaviour. This way of thinking became the ground of [[behaviour therapy -> therapies/2.1]]. The home of the whole subject is [[how learning works -> learning-memory/1.2]]. Here is what you need in order to understand people.
 
-### Classical conditioning (Pavlov)
-A neutral stimulus paired repeatedly with one that naturally causes a response comes to cause that response on its own.
-- **Unconditioned stimulus (UCS)**: food. **Unconditioned response (UCR)**: salivation.
-- **Conditioned stimulus (CS)**: a bell paired with food. **Conditioned response (CR)**: salivation to the bell.
-- **Extinction**: the CR fades when the CS is repeatedly presented without the UCS.
-- **Generalisation**: similar stimuli trigger the response; **discrimination**: learning to tell them apart.
-- **Little Albert**: a baby conditioned to fear a white rat by pairing it with a loud noise; the fear generalised to other furry things. Ethically unacceptable today.
+### Learning by connection
+Ivan Pavlov gave dogs food, and a sound just before it. After some days the sound alone made their mouths water. Learning that one thing announces another is [[classical conditioning = learning that one event signals another, so that the signal alone brings the reaction]].
 
+| Name | Meaning | In Pavlov's dogs |
+|---|---|---|
+| UCS, unconditioned stimulus | Works by itself | Food |
+| UCR, unconditioned response | The natural reaction | Saliva at the food |
+| CS, conditioned stimulus | The learned signal | The bell |
+| CR, conditioned response | The learned reaction | Saliva at the bell |
 
 :::widget flow
 {
@@ -1362,39 +1671,43 @@ A neutral stimulus paired repeatedly with one that naturally causes a response c
 }
 :::
 
+### The same thing happens to people
+Swap the bell for a crowded bus, and the food for a panic attack.
 
 :::widget conditioning
-{
- "kind": "classical"
-}
+{"kind":"classical","title":"How a bus becomes frightening","cue":"a crowded bus","event":"a panic attack","response":"fear"}
 :::
 
-:::widget figure
-{"id": "pavlov-apparatus"}
+Three words describe what comes later. In [[extinction = a learned reaction fades when the signal comes again and again without the event]] the fear fades when the bus comes often enough without panic. In [[generalisation = similar signals bring the same reaction]] it spreads to trains and lifts. In [[discrimination = learning that only one signal counts and similar ones do not]] the person learns that only one kind of bus is meant.
+
+### Little Albert
+In a famous study a baby, “Little Albert”, was shown a white rat, while a loud noise behind him made him cry. Soon the rat alone frightened him, and then furry things too. He was never helped to lose this fear. Such a study would be forbidden today.
+
+:::widget link
+{"figure":"pavlov-apparatus","title":"Pavlov's laboratory","note":"Albert had no such machine. But find the four parts all the same: which was the food, and which the bell, in his case? (The noise, and the rat.)"}
 :::
 
-### Operant conditioning (Thorndike, Skinner)
-Behaviour is shaped by its **consequences**.
-| | Adding something | Taking something away |
+### Learning by consequence
+Edward Thorndike and B. F. Skinner looked at what comes **after** a behaviour. If something good follows, we do it again. This is [[operant conditioning = learning from what follows a behaviour]].
+
+| | Something is added | Something is taken away |
 |---|---|---|
-| **Behaviour increases** | **Positive reinforcement** (praise for homework) | **Negative reinforcement** (taking painkillers removes pain, so you take them again) |
-| **Behaviour decreases** | **Positive punishment** (a scolding) | **Negative punishment** (losing phone time) |
+| **Behaviour grows** | Positive reinforcement: praise for homework | Negative reinforcement: the tablet takes the headache away |
+| **Behaviour shrinks** | Positive punishment: a scolding | Negative punishment: the phone is gone for a week |
 
 :::trap Negative reinforcement is not punishment
-"Negative" means **removing** something; "reinforcement" means the behaviour **increases**. Avoidance in anxiety is kept going by negative reinforcement: leaving the crowded bus removes the fear, so you leave again next time.
+*Negative* means that something is **taken away**. *Reinforcement* means that the behaviour **grows**. A man leaves the bus and the fear is gone. So he leaves again next time.
 :::
 
-:::widget figure
-{"id": "skinner-box"}
+### A box with a lever
+Skinner put a rat or a pigeon into a small box with a lever and a tray for food. At first the animal pressed the lever by accident. A piece of food fell out. Soon it pressed again and again. Nobody had shown it anything, and nobody had explained anything. What came after the pressing had taught it. A lamp could also come to mean “now it works”, so that the animal pressed only in the light.
+
+:::widget link
+{"figure":"skinner-box","title":"The Skinner box","note":"Look at the lever and the food tray. Now think of a child in a classroom. What could be the lever there, and what the food?"}
 :::
 
-### Schedules of reinforcement
-| Schedule | Rule | Pattern of behaviour |
-|---|---|---|
-| **Fixed ratio** | Reward after a set number of responses | High rate, pause after reward (piece-rate work) |
-| **Variable ratio** | Reward after an unpredictable number | Highest, steadiest rate; **most resistant to extinction** (gambling, social media likes) |
-| **Fixed interval** | Reward after a set time | Scalloped: little activity, then a rush before the reward (studying just before exams) |
-| **Variable interval** | Reward after unpredictable times | Steady, moderate rate (checking for messages) |
+### Which of the four is it?
+Ask two questions, and keep to this order. First: does the behaviour **grow or shrink** afterwards? That tells you whether it is reinforcement or punishment. Then: is something **added or taken away**? That tells you whether it is positive or negative. Whether the thing feels nice has no part in the names. A scolding can even reinforce, if it is the only attention that a child gets.
 
 :::widget sort
 {
@@ -1411,6 +1724,22 @@ Behaviour is shaped by its **consequences**.
 }
 :::
 
+### How often the reward comes
+Rewards that come now and then hold behaviour longer than rewards that come every time.
+
+| Schedule | Reward comes | What you see |
+|---|---|---|
+| **Fixed ratio** | After a set number | Fast work, a pause after each reward: paid by the piece |
+| **Variable ratio** | After a number that nobody can foresee | Fast, steady, **hardest to stop**: gambling, likes on a phone |
+| **Fixed interval** | After a set time | Little, and then a rush: studying before exams |
+| **Variable interval** | After times that nobody can foresee | Slow and steady: looking for messages |
+
+:::widget link
+{"figure":"reinforcement-schedules","title":"Four schedules, four lines","note":"Which line is steepest and has no steps? That is the gambler. Which one looks like a row of shells? That is the student before exams."}
+:::
+
+### Why avoiding a fear keeps it alive
+Now put the two kinds of learning together. The fear is learned by **connection**. It is kept by **consequence**, because running away feels so good. This is the *two-factor theory*.
 
 :::widget flow
 {
@@ -1447,26 +1776,10 @@ Behaviour is shaped by its **consequences**.
 }
 :::
 
+So the way out leads through the fear: stay on the bus, in small steps, until the mind learns that nothing terrible follows. This is [[exposure -> anxiety/3.1]].
 
-:::widget conditioning
-{
- "kind": "operant"
-}
-:::
-
-:::widget figure
-{"id": "reinforcement-schedules"}
-:::
-
-### Social learning (Bandura)
-People learn by **watching others** (observational learning, modelling). In the **Bobo doll** studies, children who watched an adult hit a doll copied the aggression. Bandura's four steps: **attention, retention, reproduction, motivation**. He also described **self-efficacy**: belief in one's own ability to succeed, which strongly predicts whether people try.
-
-:::widget figure
-{"id": "bobo-doll"}
-:::
-
-### Learned helplessness (Seligman)
-Animals exposed to shocks they could not escape later failed to escape even when they could. Seligman linked this to depression: after repeated uncontrollable events, people stop trying. The later **reformulated** model added attributions: depression is more likely when bad events are explained as **internal** ("it's me"), **stable** ("it will always be like this") and **global** ("it ruins everything").
+### Raju and the library
+Watch what follows a tantrum in this classroom, from the child's side.
 
 :::widget decide
 {
@@ -1480,8 +1793,42 @@ Animals exposed to shocks they could not escape later failed to escape even when
 }
 :::
 
-:::clinician
-Mowrer's two-factor theory (1947, 1960) links the two forms: fear is acquired by classical conditioning and maintained by operant negative reinforcement of avoidance, the rationale for exposure with response prevention. Its limits (many phobics recall no conditioning event; fears of snakes and heights are more common than of cars or electrical sockets) led to Seligman's preparedness theory and to Rachman's three pathways of fear acquisition (direct conditioning, vicarious learning, information). The extinction burst, spontaneous recovery and renewal effects matter for parent training and for exposure planning (see Brain and behaviour, Section 3.2). On learned helplessness, Maier and Seligman's 2016 revision of the theory: passivity is the default mammalian response to prolonged aversive events, and what is learned is control, mediated by the medial prefrontal cortex inhibiting the dorsal raphe. The Bobo doll studies are important historically but measured play aggression towards a toy shortly after modelling; the link to real-world violence is weaker than textbooks imply.
+### Change what follows, and watch
+Try three answers to the tantrum: the library every time, sometimes, or never. “Sometimes” is the trap. A teacher who gives in now and then makes the behaviour the hardest to stop.
+
+:::widget conditioning
+{"kind":"operant","title":"What follows Raju's tantrum","event":"time in the library","response":"the tantrum"}
+:::
+
+The short rise at the beginning of a good plan is an [[extinction burst = a brief increase in a behaviour just after its reward stops]]. Tell teachers and parents about it **before** you begin. If they give in at that moment, the child has learned to shout louder.
+
+### Learning by watching
+Albert Bandura showed that nobody needs a reward in order to learn. Children watched an adult hit a large doll, the *Bobo doll*, and many copied it.
+
+Four things must happen: **attention** (I notice it), **retention** (I remember it), **reproduction** (I am able to do it) and **motivation** (I want to).
+
+:::widget link
+{"figure":"bobo-doll","title":"Bandura's Bobo doll study","note":"A child who sees his father hit someone passes through the same four steps. At which step could a helper still change something?"}
+:::
+
+He also described [[self-efficacy = the belief that one can manage a particular task]]. People who believe that they can do a thing try harder and longer.
+
+### Learning that nothing helps
+Martin Seligman saw that animals which could not escape from shocks later did not even try, although the way was open. He called it [[learned helplessness = giving up trying after having had no control over bad events]], and thought of depression.
+
+But many people go through bad things and do not give up. The improved theory says that it depends on how a person **explains** the event. Three explanations open the way to depression:
+- **Internal**: “It is my fault.”
+- **Stable**: “It will always be so.”
+- **Global**: “It ruins everything.”
+
+A helper can work on each. “What else played a part? Was it always so? What is still going well?” It leads straight to [[cognitive behavioural therapy -> therapies/2.2]].
+
+:::deeper What has been corrected since
+**Not every fear has its accident.** Many people who fear snakes were never bitten. Some fears are learned quickly because they once protected our ancestors, and we also catch fears by watching and by being told.
+
+**Helplessness was turned round.** The same researchers later concluded, from work with animals, that giving up is the brain's **first** answer to long, unavoidable stress. What is learned is **control**: the front of the brain finds out that something helps, and quietens the alarm.
+
+**The doll was a doll.** Hitting a toy that is made to be hit, minutes after watching, says little about real violence years later.
 :::
 
 :::recall
@@ -1498,21 +1845,28 @@ Q: Gambling and constant social media checking are best explained by which sched
 - Fixed interval
 - *Variable ratio
 - Continuous reinforcement
-> Unpredictable rewards produce persistent responding.
+> Wins and likes come after a number of tries that nobody can foresee: variable ratio. In a fixed ratio the number is known. In a fixed interval the time is known. Continuous reinforcement rewards every single time, and such behaviour stops quickly when the reward stops.
 
 Q: In the two-factor theory, phobic avoidance is maintained by:
 - Positive punishment
 - *Negative reinforcement
 - Observational learning only
 - Extinction
-> Avoidance removes fear, reinforcing the avoidance.
+> Leaving takes the fear away, and so the leaving grows: negative reinforcement. Positive punishment would make it shrink. Watching others may start a fear, but it does not explain how relief keeps it. Extinction is what happens when a person **stays**.
 
 Q: A woman who has failed many times at diets says, "I'm hopeless, I'll always fail at everything." Which attributional style is this?
 - External, unstable, specific
 - *Internal, stable, global
 - Internal, unstable, specific
 - External, stable, specific
-> The depressive attributional style.
+> “I'm” is internal, “always” is stable, “everything” is global. The other three each contain at least one milder explanation, such as an outside cause, a passing state, or one area of life only.
+
+Q: Anu, 9, has a stomach ache each school morning. She is allowed to stay at home, and by ten o'clock she is well. The doctor finds no illness. What keeps this going?
+- Positive punishment, since each day the pain comes back to punish her
+- *Negative reinforcement, since staying at home takes away what she fears
+- Extinction, since she meets the feared school less and less every week
+- Observational learning, since her classmates have stomach aches as well
+> Punishment would make staying at home less likely, and it grows. Each day at home takes a fear away, so it is negatively reinforced. Extinction would need her to go to school and find it safe. Nothing tells us about classmates. The pain is real to her, and somebody must find out what frightens her at school.
 :::
 
 ## 2.7 Level check · Beginner [core][beginner]
@@ -1524,104 +1878,104 @@ Q: In Vaillant's scheme, distortion and delusional projection belong to the:
 - Neurotic level
 - Immature level
 - *Psychotic level
-> They distort external reality.
+> Both reshape the outside world itself, so they stand on the psychotic level. Immature defences trouble other people but leave the world as it is. Neurotic ones hide a feeling. Mature ones use it.
 
 Q: Which is a mature defence?
 - Acting out
 - Undoing
 - *Anticipation
 - Projection
-> Planning ahead for an expected difficulty.
+> Anticipation prepares for a hard time in advance: mature. Acting out and projection are immature. Undoing is neurotic.
 
 Q: Turning in a report late again and again while saying "I forgot", to express hidden anger at the manager, is:
 - Acting out
 - *Passive aggression
 - Sublimation
 - Isolation
-> Indirect expression of hostility.
+> The anger shows itself in lateness and forgetting: passive aggression. Acting out would be an open, impulsive act. Sublimation would make something valued. Isolation would cut a feeling off from a memory.
 
 Q: Seeing a person as all good one day and all bad the next is:
 - Displacement
 - *Splitting
 - Undoing
 - Suppression
-> Typical of borderline personality patterns.
+> All good and then all bad is splitting. Displacement moves a feeling to a safer target. Undoing cancels a thought. Suppression puts a worry aside knowingly.
 
 Q: A patient with OCD who speaks of his father's death without emotion is using:
 - Humour
 - *Isolation of affect
 - Acting out
 - Altruism
-> The affect is separated from the memory.
+> The event is remembered and its feeling is missing: isolation of affect. Humour would find something funny. Acting out would be an impulsive deed. Altruism would help others.
 
 Q: Projective identification differs from projection because:
 - It is always conscious
 - *The other person is induced to feel or act out the projected feeling
 - It is a mature defence
 - It only occurs in dreams
-> The receiver is pressured into the role.
+> The other person really begins to feel or act it. It is not conscious, it is not mature, and it happens between people who are awake, and not only in dreams.
 
 Q: Erikson's virtue for the school-age stage is:
 - Hope
 - Fidelity
 - *Competence
 - Wisdom
-> Industry versus inferiority gives competence.
+> Industry versus inferiority leaves behind competence. Hope belongs to infancy, fidelity to the teenage years, and wisdom to old age.
 
 Q: Someone who is actively exploring careers but has not committed is in Marcia's:
 - Foreclosure
 - *Moratorium
 - Achievement
 - Diffusion
-> Exploration without commitment.
+> Searching without having decided is moratorium. Foreclosure has decided without a search. Achievement has done both. Diffusion has done neither.
 
 Q: Changing an existing schema to fit new information is:
 - Assimilation
 - *Accommodation
 - Centration
 - Animism
-> Piaget's accommodation.
+> Changing the pattern itself is accommodation. Assimilation keeps the old pattern. Centration looks at one side only. Animism gives life to things.
 
 Q: A child who believes the sun is following him to be friendly shows:
 - Conservation
 - Hypothetical reasoning
 - *Animism
 - Seriation
-> Attributing life and intention to objects (preoperational).
+> The sun is given a wish of its own: animism. Conservation concerns amounts. Hypothetical reasoning comes in the teenage years. Seriation means putting things in order, for example by size.
 
 Q: The zone of proximal development was described by:
 - Piaget
 - Erikson
 - *Vygotsky
 - Bandura
-> Vygotsky's idea.
+> The zone of proximal development is Vygotsky's idea. Piaget wrote of stages, Erikson of crises, and Bandura of learning by watching.
 
 Q: Taking a painkiller removes a headache, so you take it again next time. This is:
 - Positive reinforcement
 - *Negative reinforcement
 - Positive punishment
 - Negative punishment
-> Removal of an unpleasant state strengthens behaviour.
+> The headache is **taken away**, and taking the tablet **grows**: negative reinforcement. Positive reinforcement adds something pleasant. Both kinds of punishment make a behaviour shrink.
 
 Q: Studying in a rush just before scheduled exams reflects which schedule?
 - Variable ratio
 - *Fixed interval
 - Fixed ratio
 - Variable interval
-> The scalloped pattern before a predictable reward.
+> The exam comes at a set time, with little work before and then a rush: fixed interval. A ratio counts the number of answers and not time. A variable interval gives slow, steady work.
 
 Q: Bandura's Bobo doll studies demonstrated:
 - Classical conditioning of fear
 - *Observational learning of aggression
 - Learned helplessness
 - Operant extinction
-> Children imitated modelled aggression.
+> The children copied what they had watched: observational learning. No fear was conditioned. Nobody was made helpless. No reward was withdrawn.
 
 Q: Little Albert's fear spreading from a white rat to a fur coat is called:
 - Extinction
 - Discrimination
 - *Generalisation
 - Spontaneous recovery
-> Similar stimuli trigger the conditioned response.
+> The fear spreads to something similar: generalisation. Extinction would let it fade. Discrimination would keep it to the rat alone. Spontaneous recovery is the return of a faded reaction after a pause.
 :::
 `;

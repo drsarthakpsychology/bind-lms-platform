@@ -32,35 +32,51 @@ export const text = String.raw`
 # Part 0 · Starting: mood and depression in plain words
 
 ## 0.1 What mood is [core][starting]
-Start with yourself. Think of yesterday. You probably felt a few different things: a flash of irritation in traffic, a laugh with a friend, a dip of worry before an exam. Those are **emotions**. They are short waves. They rise, peak and fade, often within minutes.
+Before you can say that someone's mood is ill, you need to know what mood is when it is well. Start with yourself.
 
-Underneath the waves there is a slower layer. It is the background colour of your inner life over days. That slower layer is **mood**. When your mood is good, small problems feel small. When your mood is low, the same problems feel heavy.
+### Emotions are short waves
+Think of yesterday. You probably felt several things: a flash of irritation in traffic, a laugh with a friend, a dip of worry before an exam. Those are [[emotions = short waves of feeling that rise, peak and fade, often within minutes]]. Each one had a cause and passed. (What an emotion is made of is a story of its own: [[what an emotion is -> motivation-emotion/1.3]].)
+
+Underneath the waves there is a slower layer, the background colour of your inner life over days. That slower layer is [[mood = the slower background feeling that lasts for days and colours everything you notice]]. When your mood is good, a missed bus is a small thing. When your mood is low, the same missed bus feels like proof that nothing goes right.
 
 :::analogy Weather and climate
-Emotions are the weather: a shower, a gust, a sunny hour. Mood is the climate of the season. A rainy afternoon in a dry month does not change the season. Depression is when the season itself has changed, and stays changed.
+Emotions are the weather: a shower, a gust, a sunny hour. Mood is the climate of the season. One rainy afternoon does not change the season. In depression the season itself has changed, and it stays changed.
 :::
 
-### Healthy mood moves
-A healthy mood is not a flat line. It goes up with good news and down with bad news. Then it comes back towards your usual level. Two things mark it as healthy:
-- It **reacts** to life. Good things still lift you, at least a little.
-- It **recovers**. After a setback, you drift back to your usual self over days.
+### Healthy mood moves and comes back
+Healthy mood is not a flat line. It rises with good news, falls with bad news, and then drifts back to your usual level. Two things tell you it is healthy:
 
-### Mood is more than a feeling
-Mood shows up in four places at once. This matters, because doctors look for changes in all four.
+- It **reacts**. Good things still lift you, at least a little.
+- It **recovers**. After a setback you return to your usual self within days.
+
+So a person who cries on Monday and laughs on Wednesday has a mood that works. The worry begins when mood stops reacting, or drops and does not come back.
+
+Look at the line below. Ask two things: how far does it fall, and how long does it stay down?
+
+:::widget moodline
+{"prompt": "Here is one person's mood over a year, rated once a month (0 is their usual self). Which pattern is it?", "series": [0, 0.5, -0.5, 0, -1, -2.2, -2.6, -2.8, -2.4, -1.2, 0, 0.3], "labels": ["Jan", "Mar", "May", "Jul", "Sep", "Nov"], "options": ["Ordinary ups and downs", "A long low period that later lifts", "A very high period", "Highs and lows swapping every month"], "answer": 1, "why": "The line drops below the depression line and stays there for months, then recovers. Ordinary ups and downs stay near the middle and bounce back quickly. Nothing here goes high, so it is not mania."}
+:::
+
+### Mood lives in four places
+Mood is more than a feeling. It shows up in four places at once, and a clinician looks for change in all four.
+
 - **Feeling**: sad, empty, flat, irritable, or calm and content.
-- **Thinking**: how you see yourself, the world and the future.
-- **Body**: sleep, appetite, energy, how fast you move.
+- **Thinking**: how you see yourself, other people and the future.
+- **Body**: sleep, hunger, energy, and how fast you move.
 - **Doing**: work, study, meeting people, looking after yourself.
+
+The four are tied together. A bad night's sleep makes your thinking gloomier. Gloomy thinking keeps you at home. Staying at home leaves you with nothing to feel good about. This is why a low mood that lasts pulls the whole person down, not only the feelings.
+
+Tap each layer to see what it holds.
 
 :::widget layers
 {"title": "Four places mood lives", "shape": "stack", "layers": [{"label": "Feeling", "detail": "What it is like inside: sad, empty, flat, irritable, or calm and content. This is the layer people usually mean by 'mood'."}, {"label": "Thinking", "detail": "How you see yourself, the world and the future. Low mood bends thoughts towards 'I'm useless', 'nothing works', 'it will never change'."}, {"label": "Body", "detail": "Sleep, appetite, energy and speed. In depression the body slows or becomes restless, and sleep and hunger change."}, {"label": "Doing", "detail": "Work, study, meeting people, looking after yourself. When mood stays low, this layer shrinks, and that shrinking keeps the low going."}], "caption": "A passing bad mood touches one or two layers. Depression changes all four together, for a long time."}
 :::
 
-When someone's mood drops for a long time, all four change together. They feel sad, they think "I'm useless", they sleep badly and lose appetite, and they stop going out. That cluster is what we will learn to recognise.
+### When all four change together
+Now picture Farida, 19, from Surat. For a month she has felt empty. She thinks, "I am no use to anyone." She wakes before dawn and leaves her lunch. She has stopped going to college.
 
-:::widget moodline
-{"prompt": "Here is one person's mood over a year, rated once a month (0 is their usual self). Which pattern is it?", "series": [0, 0.5, -0.5, 0, -1, -2.2, -2.6, -2.8, -2.4, -1.2, 0, 0.3], "labels": ["Jan", "Mar", "May", "Jul", "Sep", "Nov"], "options": ["Ordinary ups and downs", "A long low period that later lifts", "A very high period", "Highs and lows swapping every month"], "answer": 1, "why": "The line drops below the depression line and stays there for months, then recovers. Ordinary ups and downs stay near the middle and bounce back quickly. Nothing here goes high, so it is not mania."}
-:::
+Feeling, thinking, body and doing have all changed, and they have stayed changed. That whole group of changes is what the word [[depression = an illness in which mood, thinking, body and daily life all sink together and stay low]] means in a clinic. Learn to look for the group. No single sign on its own, not even crying, tells you that someone has depression.
 
 :::recall
 1. What is the difference between an emotion and a mood? || An emotion is a short wave (minutes); mood is the slower background state over days.
@@ -74,48 +90,76 @@ Q: Priya gets angry when her brother teases her, then laughs at a film an hour l
 - *Normal emotions changing with events
 - Low mood
 - Mood swings that need treatment
-> Emotions are short and react to events. Nothing here suggests a lasting change in mood.
+> Normal emotions fit best, because each feeling was short and followed an event. A mood disorder or low mood would last and colour the whole day. Mood swings that need treatment are far bigger than anger and laughter in one evening.
 :::
 
 ## 0.2 Sadness or depression? [core][starting]
-Sadness is a normal, useful emotion. It tells us something we care about is lost or hurt. It slows us down so we can take stock, and it brings people closer to comfort us. Nobody should be "treated" for being sad after a loss.
+Everyone knows sadness, and depression often begins with it. So the first skill is telling a painful but healthy mood from an ill one.
 
-Depression is different. The word is used loosely in daily talk ("I'm so depressed, my phone broke"). In clinics it means something specific: a low state that is **longer, wider and deeper** than ordinary sadness, and that **stops a person living their life**.
+### What sadness is for
+Sadness is a normal and useful emotion. It tells us that something we care about has been lost or hurt. It slows us down so that we can take stock, and it brings people closer to comfort us. Nobody needs to be "treated" for being sad after a loss.
 
-### Four questions that separate them
-| Question | Ordinary sadness | Depression |
-|---|---|---|
-| How long? | Hours to days; it passes | Most of the day, nearly every day, for a long stretch |
-| How wide? | Linked to one thing; other parts of life still feel normal | Everything feels grey; even things the person loved feel empty |
-| How deep? | Feelings only | The body changes too: sleep, appetite, energy, slowness |
-| How much does it stop you? | You still study, work and meet people | Work, study, self-care and relationships fall apart |
-
-Two more clues help. In depression, thinking turns against the self ("I am a burden", "I deserve this"). And the future looks closed ("nothing will ever change").
+The word depression is used loosely in daily talk: "I'm so depressed, my phone broke." In a clinic it means something exact. It is a low state that is **longer, wider and deeper** than sadness, and that **stops a person living their life**.
 
 :::example Two students
-**Riya**, 20, from Pune, fails a test. She cries that evening, tells her friend, sleeps badly for two nights, then starts planning a re-test. She still enjoys her cousin's wedding. That is sadness.
+**Riya**, 20, from Pune, fails a test. She cries that evening, tells her friend, sleeps badly for two nights, then plans a re-test. She still enjoys her cousin's wedding. That is sadness.
 
 **Arjun**, 21, from Lucknow, has felt flat for over a month. He has stopped playing cricket, wakes at 4 a.m., barely eats, and cannot read a page. He tells his roommate, "Sab bekaar hai, main bhi." (Everything is useless, me too.) That pattern needs a professional assessment.
 :::
 
-:::sounds How people describe it
-- "Mann nahi lagta." (My heart isn't in anything.) Loss of interest.
-- "Thakaan rehti hai, kuch karne ki himmat nahi." (I'm always tired, no strength to do anything.)
-- "I don't feel sad exactly. I feel nothing." Emptiness is common.
-- "Body mein dard hai, neend nahi aati." Many people describe the body first.
+### Four questions that separate them
+Four questions separate Riya from Arjun. Read each row across and ask which side the person is on.
+
+{compare}
+| Question | Ordinary sadness | Depression |
+|---|---|---|
+| How long? | Hours to days, then it passes | Most of the day, nearly every day, for a long stretch |
+| How wide? | About one thing; the rest of life feels normal | Everything feels grey, even things once loved |
+| How deep? | The feelings only | The body too: sleep, hunger, energy, speed |
+| Does it stop life? | Still studies, works and meets people | Work, study, self-care and relationships fall apart |
+
+"Longer, wider, deeper, and it stops life" is worth learning by heart. The formal rules you will meet later are an exact version of the same four questions.
+
+:::widget flow
+{"title": "Four questions, in order", "layout": "chain", "nodes": [{"id": "a", "label": "How long?", "detail": "Ordinary sadness passes in hours or days. Depression is there most of the day, nearly every day, for a long stretch."}, {"id": "b", "label": "How wide?", "detail": "Sadness is about one thing. In depression, everything turns grey, even things the person used to love."}, {"id": "c", "label": "How deep?", "detail": "Sadness stays in the feelings. Depression reaches the body: sleep, appetite, energy and speed of movement."}, {"id": "d", "label": "Does it stop life?", "detail": "Sad people still study, work and meet friends. In depression these start to fall apart."}, {"id": "e", "label": "Talk to a professional", "detail": "If the answers point to 'long, wide, deep and stopping life', the kind next step is a proper assessment, not a label from a friend."}], "edgeLabels": {"a>b": "then", "b>c": "then", "c>d": "then", "d>e": "if yes to most"}, "caption": "Ask the questions in this order and you will rarely confuse a bad week with an illness."}
 :::
+
+### How people say it
+People rarely walk in and say "I have depression". They say what they notice.
+
+:::sounds How people describe it
+- "Mann nahi lagta." (My heart isn't in anything.) They have lost interest.
+- "Thakaan rehti hai, kuch karne ki himmat nahi." (I'm always tired, I have no strength to do anything.)
+- "I don't feel sad exactly. I feel nothing." Emptiness is as common as sadness.
+- "Body mein dard hai, neend nahi aati." (My body aches, I can't sleep.) Many people tell you about the body first.
+:::
+
+The case-sheet word for the first one is [[anhedonia]], the loss of joy and interest. Notice that a person can have it without feeling sad at all.
+
+### The two changes in thinking
+Two more clues point away from ordinary sadness.
+
+- **Thinking turns against the self.** "I am a burden." "I deserve this." A sad person usually blames the event. A person with depression often blames themselves.
+- **The future looks closed.** "Nothing will ever change." This is [[hopelessness = the belief that nothing will ever get better, whatever anyone does]].
+
+:::safety When hopelessness speaks, ask
+Words such as "my family would be better off without me" are a warning. Stay with the person, and ask kindly and directly whether they are having thoughts of ending their life. Asking does not put the idea there. Then bring in a trusted adult or a professional the same day. If there is immediate danger, do not leave them alone, and call 112. Tele-MANAS, on 14416, is a free government mental health line open day and night.
+:::
+
+Now try the difference on short stories.
 
 :::widget sort
 {"prompt": "Ordinary sadness or possible depression? Place each card.", "buckets": ["Ordinary sadness", "Possible depression"], "items": [{"text": "Cried after a breakup, still went to college the next day", "bucket": 0}, {"text": "Nothing has felt enjoyable for over a month, even favourite food", "bucket": 1, "why": "Loss of pleasure across life, lasting weeks, is a core sign."}, {"text": "Felt low on a rainy Sunday, better by Monday", "bucket": 0}, {"text": "Wakes at 4 a.m. daily and cannot get back to sleep", "bucket": 1, "why": "Body changes, nearly every day, point beyond sadness."}, {"text": "Missed her grandmother at Diwali and felt teary", "bucket": 0, "why": "Grief tied to reminders, coming in waves, is normal."}, {"text": "Says 'my family would be better off without me'", "bucket": 1, "why": "Self-blame plus a closed future. This also needs a gentle, direct question about safety."}, {"text": "Stopped bathing and eating, stays in bed most days", "bucket": 1}, {"text": "Disappointed about a lost match for an evening", "bucket": 0}]}
 :::
 
+### A reason does not rule it out
+Kabir loses his job, and two months later he cannot eat, sleep or face his children. People around him say, "Of course he is low, he has a reason."
+
 :::trap Sadness with a reason can still be depression
 A trigger does not rule depression out. A job loss can start a real depressive illness. What matters is the pattern: how long, how wide, how deep, and how much it stops the person. Equally, having no reason does not make it "fake".
 :::
 
-:::widget flow
-{"title": "Four questions, in order", "layout": "chain", "nodes": [{"id": "a", "label": "How long?", "detail": "Ordinary sadness passes in hours or days. Depression is there most of the day, nearly every day, for a long stretch."}, {"id": "b", "label": "How wide?", "detail": "Sadness is about one thing. In depression, everything turns grey, even things the person used to love."}, {"id": "c", "label": "How deep?", "detail": "Sadness stays in the feelings. Depression reaches the body: sleep, appetite, energy and speed of movement."}, {"id": "d", "label": "Does it stop life?", "detail": "Sad people still study, work and meet friends. In depression these start to fall apart."}, {"id": "e", "label": "Talk to a professional", "detail": "If the answers point to 'long, wide, deep and stopping life', the kind next step is a proper assessment, not a label from a friend."}], "edgeLabels": {"a>b": "then", "b>c": "then", "c>d": "then", "d>e": "if yes to most"}, "caption": "Ask the questions in this order and you will rarely confuse a bad week with an illness."}
-:::
+A useful picture: rain can start a flood, but once the house is under water, knowing that it rained does not dry it. You treat the flood. How stress turns into illness in some people and not in others is explained in [[why depression happens -> depression/2.2]].
 
 :::recall
 1. What three words describe how depression differs from sadness? || Longer, wider, deeper (and it stops the person functioning).
@@ -129,58 +173,77 @@ Q: Which detail most suggests depression rather than ordinary sadness?
 - She felt low after an argument with her mother
 - *Nothing has felt enjoyable for many weeks, and she has stopped meeting friends
 - She was upset that her exam was postponed
-> Loss of pleasure across life, lasting a long time and stopping her normal life, is the core of depression.
+> Crying at a sad film, feeling low after an argument and being upset about a postponed exam all pass and stay tied to one event. Losing enjoyment for many weeks and no longer meeting friends is wide, long, and stops normal life.
 
 Q: Kabir, 45, lost his job a month ago. He now sleeps poorly, has lost weight, and feels worthless every day. His wife says, "It's natural, he has a reason." The best view is:
 - She is right; a reason means it is not depression
 - *A trigger does not rule out depression; he needs an assessment
 - He should just find a new job
 - It can only be depression if there is no reason
-> Depression often follows stress. The pattern (daily, body changes, worthlessness) is what counts.
+> A trigger does not rule out depression, and his poor sleep, weight loss and worthlessness every day need an assessment. "A reason means it is not depression" is the common mistake. A new job may help later but does not treat an illness. It is also wrong that depression needs to have no reason.
 :::
 
 ## 0.3 What a diagnosis is, and what it is not [core][starting]
-A diagnosis is an **agreed name for a pattern**. Clinicians across the world have agreed that a certain cluster of experiences, lasting a certain time and causing a certain amount of trouble, will be called "major depressive disorder". The name lets them talk to each other clearly.
+You can now see the difference between Riya and Arjun. To help Arjun, professionals also need a shared name for what he has. That name is a diagnosis.
 
-### Why we bother with names
-- **Communication.** A doctor in Chennai and one in Toronto mean the same thing.
-- **Prediction.** A name carries knowledge about the usual course: how long it lasts and whether it returns.
-- **Treatment.** Research tells us what helps each pattern.
-- **Access.** Insurance, sick leave and services often need a diagnosis.
-- **Research.** Studies need everyone to measure the same thing.
+### An agreed name for a pattern
+A [[diagnosis = an agreed name for a pattern of experiences, with rules for when to use it]] is a name. Take a certain group of experiences, lasting a certain time and causing a certain amount of trouble. Clinicians across the world have agreed to call it "major depressive disorder".
+
+Why bother with names?
+
+- **Talking to each other.** A doctor in Chennai and one in Toronto mean the same thing.
+- **Looking ahead.** The name carries knowledge of the usual course: how long it lasts, and whether it returns.
+- **Choosing help.** Research tells us what works for each pattern.
+- **Getting access.** Leave from work, insurance and services often ask for one.
 
 ### The two rulebooks
-There are two main systems.
-- **DSM-5-TR**, from the American Psychiatric Association (the current text revision appeared in 2022). It is widely used in teaching, research and exams.
-- **ICD-11**, from the World Health Organization, used for official health records around the world, including India.
+Two books hold the rules.
 
-They mostly agree. Where they differ, this module adds a short "ICD-11 says" note.
+- [[DSM-5-TR = the diagnostic manual of the American Psychiatric Association, in its 2022 text revision]] comes from the American Psychiatric Association. It is used a great deal in teaching and research.
+- [[ICD-11 = the World Health Organization's list of all diseases, including mental disorders]] comes from the World Health Organization. Health records in many countries, India included, are built on the ICD family.
+
+They agree on most things. Where they differ on depression, a short "ICD-11 says" box tells you how.
 
 ### How the rules work
-Each diagnosis has **criteria**: a list of symptoms, a minimum number of them, a minimum length of time, and a rule that the problem must cause real distress or trouble in life. There are also **exclusions**: other causes that must be ruled out first, such as a medicine or a thyroid problem.
+Each diagnosis has [[criteria = the written rules a pattern must meet before the name can be used]]. There are usually five kinds of rule:
 
-Think of criteria like a cut-off mark. Real life is a slope, not a staircase. People just below the line can still suffer and need help. The line exists so that different clinicians make the same call.
+1. A list of symptoms.
+2. A minimum number of them.
+3. A minimum length of time.
+4. Real distress, or real trouble in daily life. The book word is [[impairment = trouble doing the things daily life needs, such as work, study or self-care]].
+5. [[Exclusions = other causes that must be ruled out before the name is used]], such as a medicine or a thyroid problem.
+
+Think of a pass mark. A student with 39 is hardly different from one with 40. Still, every examiner must draw the line in the same place. Criteria are like that. A person just below the line can still be in pain, and can still be helped.
+
+Before you open the answer, say your own reason aloud.
 
 :::widget reveal
 {"prompt": "Why does a diagnosis of depression need a minimum length of time, and not just a list of symptoms?", "answer": "Because nearly everyone has a few bad days with poor sleep, low energy and sadness. A time rule separates a passing rough patch from an illness that has taken hold. Without it, half the population would be diagnosed after one hard week."}
 :::
 
-### What a diagnosis is not
-- **Not a blood test.** In psychiatry the diagnosis is made by careful interview and observation. Tests are used to rule out body causes.
-- **Not a cause.** "Depression" describes the pattern. It does not say why it happened. That is a separate question (the formulation, later in this module).
-- **Not a judgement of character.** Depression is not laziness or weakness.
-- **Not an identity.** Say "a person with depression", not "a depressive". Most people recover.
+### How a diagnosis gets made
+The order matters. The name comes last, after listening, counting and ruling out other causes.
 
-### Who makes the diagnosis
-In India, psychiatrists and licensed clinical psychologists (registered with the Rehabilitation Council of India) assess and diagnose. As a student you will learn the criteria in depth, but you should never diagnose friends or family. You can listen, notice, and encourage them to see a professional.
+:::widget flow
+{"title": "How a diagnosis gets made", "layout": "chain", "nodes": [{"id": "a", "label": "Listen to the story", "detail": "The clinician hears what has changed, in the person's own words, and from the family where helpful."}, {"id": "b", "label": "Count the symptoms", "detail": "Which experiences from the agreed list are present, and are they new or clearly worse?"}, {"id": "c", "label": "Check the time rule", "detail": "Have they lasted long enough, most days? A rough few days does not count."}, {"id": "d", "label": "Check the impact", "detail": "Do they cause real distress or stop the person living their life?"}, {"id": "e", "label": "Rule out other causes", "detail": "A medicine, alcohol, a thyroid problem or another illness can look like depression. These are checked first."}, {"id": "f", "label": "Give the name", "detail": "Only now is the label used. It names the pattern. Explaining why it happened is a separate step."}], "caption": "No blood test or scan appears in this chain. Tests are used only to rule out body causes."}
+:::
+
+### What a diagnosis is not
+- **Not a blood test.** It is made by careful interview and observation. Tests are done to look for causes in the body.
+- **Not a cause.** "Depression" says what the pattern is. It does not say why it came. Explaining why is a separate piece of work called the [[formulation = a short explanation of why this person became ill in this way at this time]].
+- **Not a judgement of character.** Depression is not laziness or weakness.
+- **Not an identity.** Say "a person with depression", never "a depressive". Most people recover, and the word should not stay stuck to them.
+
+### Who may make it
+In India, psychiatrists and clinical psychologists registered with the Rehabilitation Council of India are trained to assess and diagnose mental disorders. As a student you learn the criteria in depth, but you do not diagnose friends or family. You can listen, notice, and help them reach a professional.
+
+What does that sound like when someone you know is frightened?
 
 :::widget decide
 {"scene": "Your classmate Sana shows you her phone. She took an online quiz that says 'severe depression'. She looks scared and asks, 'So I have depression, right? You study psychology.'", "ask": "What do you say?", "choices": [{"label": "'Yes, that score means severe depression. You should start medicine.'", "verdict": "harm", "outcome": "Sana panics and searches for tablets online.", "why": "A screening quiz is not a diagnosis, and a student should never diagnose or suggest medicines."}, {"label": "'Those quizzes are rubbish. You're fine.'", "verdict": "harm", "outcome": "Sana feels dismissed and stops talking about it.", "why": "The quiz may be picking up real distress. Brushing it off closes the door."}, {"label": "'I can't diagnose you, but I'm glad you told me. How have you been feeling? A proper check with a professional would really help.'", "verdict": "best", "outcome": "Sana talks for twenty minutes, then agrees to book an appointment at the college counselling centre.", "why": "You took her seriously, stayed in your role, listened, and pointed her to someone who can assess her properly."}]}
 :::
 
-:::widget flow
-{"title": "How a diagnosis gets made", "layout": "chain", "nodes": [{"id": "a", "label": "Listen to the story", "detail": "The clinician hears what has changed, in the person's own words, and from the family where helpful."}, {"id": "b", "label": "Count the symptoms", "detail": "Which experiences from the agreed list are present, and are they new or clearly worse?"}, {"id": "c", "label": "Check the time rule", "detail": "Have they lasted long enough, most days? A rough few days does not count."}, {"id": "d", "label": "Check the impact", "detail": "Do they cause real distress or stop the person living their life?"}, {"id": "e", "label": "Rule out other causes", "detail": "A medicine, alcohol, a thyroid problem or another illness can look like depression. These are checked first."}, {"id": "f", "label": "Give the name", "detail": "Only now is the label used. It names the pattern. Explaining why it happened is a separate step."}], "caption": "No blood test or scan appears in this chain. Tests are used only to rule out body causes."}
-:::
+The same limit, and the reasons behind it, come back in [[boundaries and professional conduct -> ethics-law/1.4]].
 
 :::recall
 1. What is a diagnosis, in one line? || An agreed name for a pattern of experiences, with rules for when to use it.
@@ -195,35 +258,54 @@ Q: Which statement about a psychiatric diagnosis is TRUE?
 - *It names a pattern; finding the cause is a separate step
 - It means the person has a weak personality
 - It is permanent
-> A diagnosis describes; the formulation explains. Most people with depression recover.
+> It names a pattern, and finding the cause is a separate step. No brain scan confirms it; scans only look for other illnesses. It says nothing about a weak personality. It is not permanent, since most people with depression recover.
 :::
 
 ## 0.4 How common it is, and who it touches [core][starting]
-Depression is one of the most common health problems in the world. The World Health Organization estimates that around 280 million people live with it, and it is a leading cause of disability. It affects students, farmers, homemakers, executives, children and grandparents.
+Arjun may feel that he is the only one. He is far from it, and knowing the numbers changes how you listen.
+
+### How many people have it
+Depression is among the most common health problems in the world. The World Health Organization's well-known estimate is about 280 million people living with it at any one time, and its more recent counts are higher still. It is also a leading cause of [[disability = years of life lived with less ability to work, study or take part]]. It touches students, farmers, homemakers, executives, children and grandparents.
+
+Make a guess first. A wrong guess helps you remember the right number.
 
 :::widget guess
-{"prompt": "In a large US survey, out of every 100 adults, how many have major depression in a single year?", "min": 0, "max": 30, "unit": "in 100", "answer": [6, 8], "reveal": "About 7 in 100 adults in one year. Rates among people aged 18 to 29 are about three times those in people over 60. Rates differ a lot between countries, partly because of how people describe distress and how surveys ask.", "clinician": "DSM-5-TR gives a 12-month prevalence of about 7% in the US, roughly threefold higher at 18 to 29 than at 60 and over, with eight- to ninefold variation across world regions."}
+{"prompt":"In a large US survey, out of every 100 adults, how many have major depression in a single year?","min":0,"max":30,"unit":"in 100","answer":[6,8],"reveal":"About 7 in 100 adults in one year. Rates among people aged 18 to 29 are about three times those in people over 60. Rates differ a lot between countries, partly because of how people describe distress and how surveys ask.","clinician":"The yearly figure of about 7% is for the US. It is roughly three times higher at 18 to 29 than at 60 and over, and it varies eight to nine times between regions of the world."}
 :::
+
+### Women, men and the gap
+The numbers are not the same for women and men, and the reasons are both in the body and in life.
 
 :::widget guess
-{"prompt": "From the teenage years onwards, how many times more common is depression in women than in men?", "min": 1, "max": 5, "step": 0.5, "unit": "times", "answer": [1.5, 2.5], "reveal": "About twice as common. The gap opens in adolescence and is widest between puberty and menopause. Hormones, social pressures, violence and caring burdens all play a part. Men are less likely to report it and more likely to drink or become irritable instead."}
+{"prompt":"From the teenage years onwards, how many times more common is depression in women than in men?","min":1,"max":5,"step":0.5,"unit":"times","answer":[1.5,2.5],"reveal":"About twice as common. The gap opens in adolescence and is widest between puberty and menopause. Hormones, social pressure, violence and the work of caring all play a part."}
 :::
 
-### In India
-India's National Mental Health Survey found depression among the most common mental disorders, and found that **most people with it never received any treatment**. This "treatment gap" is driven by stigma, shortage of professionals, cost, and the fact that many people do not see their suffering as a health problem.
+Part of the gap may be hidden illness in men. A man is less likely to say "I feel low". He is more likely to drink, take risks or become irritable. So with a man who has changed, ask about anger and alcohol, and then ask about joy, sleep and hope.
 
-Distress in India is often described through the body: aches, burning, weakness ("kamzori"), "gas", heaviness in the head. People may call it "tension". Families may blame stress, nazar (the evil eye), or the person's attitude. A good clinician listens to these words and then gently asks about mood, interest, sleep and hope.
+### In India, the body speaks first
+India's National Mental Health Survey found depression among the most common mental disorders, and found that **most people with it had received no treatment**. This is the [[treatment gap = the share of people with an illness who get no treatment for it]]. Stigma, cost, too few professionals and distance all widen it.
+
+There is another reason. Many people do not think of what they feel as a health problem of the mind. They speak of aches, burning, weakness ("kamzori"), "gas", or a heavy head. They may call it "tension". The family may blame stress, nazar (the evil eye) or attitude.
+
+A good clinician takes these words seriously, examines the body, and then gently asks about mood, interest, sleep and hope. The complaint is real, and it is also a door. There is more on this in [[how depression presents -> depression/3.1]].
+
+### Who is at higher risk
+Risk is a matter of load. Each of these adds some weight, and most people who fall ill carry more than one:
+
+- A parent, brother or sister who has had depression.
+- Loss, humiliation, debt, violence at home, or long years of caring for someone.
+- Long-term illness of the body, such as diabetes, heart disease or pain.
+- The months after childbirth.
+- Being alone, with no one to confide in.
+
+None of them makes depression certain. Many people carry a heavy load and stay well.
 
 :::widget layers
 {"title": "Risk sits in rings around a person", "shape": "rings", "layers": [{"label": "The person", "detail": "Genes from a parent with depression, a long-term illness such as diabetes or pain, the months after childbirth."}, {"label": "Family and home", "detail": "Loss of a loved one, conflict, violence at home, long caring duties, no one to confide in."}, {"label": "Community", "detail": "Stigma ('pagal'), debt, exam pressure, unemployment, being new to a city."}, {"label": "Society", "detail": "Poverty, discrimination, and too few trained professionals, which keeps the treatment gap wide."}], "caption": "Most people who become depressed have strain in more than one ring."}
 :::
 
-### Who is at higher risk
-- People with a close relative who has had depression.
-- People facing loss, humiliation, debt, violence at home, or long caring duties.
-- People with long-term physical illness (diabetes, heart disease, pain).
-- Women after childbirth.
-- People who are isolated, or without a person they can confide in.
+### Myths that keep people away from help
+A myth is not harmless. "It is weakness" keeps a person silent for years. Sort these, and read the reason under each.
 
 :::widget sort
 {"prompt": "Myth or fact? Place each statement.", "buckets": ["Myth", "Fact"], "items": [{"text": "Depression is a sign of a weak character", "bucket": 0, "why": "It affects strong, successful people. It is an illness, not a flaw."}, {"text": "Talking about suicide puts the idea in someone's head", "bucket": 0, "why": "Asking directly and kindly does not increase risk. It often brings relief."}, {"text": "Many people with depression first complain of body pain", "bucket": 1}, {"text": "Antidepressants are addictive like sleeping pills", "bucket": 0, "why": "They do not cause craving or a need for higher doses, though stopping suddenly can cause unpleasant symptoms."}, {"text": "Most people with depression recover", "bucket": 1}, {"text": "Children cannot get depressed", "bucket": 0, "why": "They can. In children it often shows as irritability, school problems or stomach aches."}, {"text": "Depression can return after recovery", "bucket": 1, "why": "That is why treatment continues for some time after a person feels well."}, {"text": "If you have a good life, you can't be depressed", "bucket": 0}]}
@@ -242,47 +324,76 @@ Q: Ramesh, a 52-year-old farmer from Vidarbha, visits a clinic three times for "
 - Tell him nothing is wrong
 - *Ask gently about his mood, interest, sleep, worries and hope
 - Refer him for a brain scan
-> Body complaints are a common way of expressing depression in India. Asking about mood opens the door.
+> Asking about mood, interest, sleep, worries and hope opens the door, because body pain and weakness are a common way depression shows itself. A stronger painkiller treats a cause nobody has found. Telling him nothing is wrong ends the talk. A brain scan is not the next step when nothing points to the brain.
 :::
 
 ## 0.5 What helps, and how to be a good first listener [core][starting]
-The most important fact about depression is hopeful: **it is treatable, and most people recover**. Treatment works on the same four places mood lives: feeling, thinking, body and doing.
+Depression is common and heavy, so end this first level with the most important fact about it: **it is treatable, and most people recover**.
 
 ### The main kinds of help
-- **Talking therapies.** A trained therapist helps the person spot and test harsh thoughts, rebuild daily activity, solve problems or mend relationships. These work well, especially for mild to moderate depression.
-- **Medicines (antidepressants).** These help especially in moderate and severe depression. They are not "happy pills": they do not make a well person euphoric. They do not change personality. They are not addictive in the way sleeping pills are, but they should be stopped slowly with a doctor's advice.
-- **Daily life.** Regular sleep, movement, sunlight, meals and small pleasant tasks all support recovery.
-- **People.** A trusted person to talk to is one of the strongest protections there is.
-- **Hospital care and other treatments** for the most severe cases, which you will meet in the Beginner level.
+Help works on the same four places where mood lives.
+
+- **Talking therapies.** A trained therapist helps the person test harsh thoughts, rebuild the day, solve problems or mend relationships. For mild and moderate depression they work about as well as medicines.
+- **Medicines.** [[Antidepressants = medicines that ease depression over weeks; they do not make a well person happy]] help most in moderate and severe depression.
+- **Daily life.** Regular sleep, meals, movement, daylight and small pleasant tasks support recovery.
+- **People.** One trusted person to talk to is among the strongest protections there is.
+- **Hospital care and specialist treatments**, for the most severe or unsafe situations.
+
+:::widget layers
+{"title": "What helps, from the ground up", "shape": "pyramid", "layers": [{"label": "Hospital care and specialist treatments", "detail": "For the most severe or unsafe situations. Few people need this level."}, {"label": "Medicines", "detail": "Most useful in moderate and severe depression, alongside talking help."}, {"label": "Talking therapies", "detail": "A trained therapist helps with harsh thoughts, daily activity, problems and relationships."}, {"label": "Daily life and people", "detail": "Sleep, meals, movement, sunlight and a person to talk to. Everyone needs this base, whatever else they receive."}], "caption": "The wide base is for everyone; each level above is added when it is needed."}
+:::
+
+### Three myths about the medicines
+Patients will ask you these, so have a plain answer ready.
+
+- "They are happy pills." They do not lift the mood of a well person. They ease an illness.
+- "They will change who I am." They do not change personality. People more often say, "I feel like myself again."
+- "I will be addicted." They do not cause craving or a need for more and more, as some sleeping pills can. But they should be stopped slowly, with a doctor, because stopping suddenly can bring dizziness, poor sleep and other unpleasant feelings.
+
+The full story is in [[what antidepressants are, and what they are not -> antidepressants/0.4]].
+
+### Why doing less makes it worse
+A person with low mood does less, and it feels like rest. Yet a life with less in it gives back less, and the mood sinks further. Follow the circle once.
 
 :::widget flow
-{"title": "Why doing less keeps low mood going", "layout": "cycle", "nodes": [{"id": "a", "label": "Low mood", "detail": "Everything feels heavy and pointless."}, {"id": "b", "label": "Do less", "detail": "Skip college, stop calling friends, stay in bed. It feels like rest."}, {"id": "c", "label": "Fewer good moments", "detail": "No laughter with friends, no small wins, no sunlight. Life gives back less."}, {"id": "d", "label": "Feel worse", "detail": "With fewer good moments the mood sinks further, and doing anything feels even harder."}], "caption": "The circle can be broken anywhere. Small, planned steps (a short walk, one phone call) are one of the simplest ways out. You will learn the full version of this loop in the Beginner level."}
+{"title":"Why doing less keeps low mood going","layout":"cycle","nodes":[{"id":"a","label":"Low mood","detail":"Everything feels heavy and pointless."},{"id":"b","label":"Do less","detail":"Skip college, stop calling friends, stay in bed. It feels like rest."},{"id":"c","label":"Fewer good moments","detail":"No laughter with friends, no small wins, no sunlight. Life gives back less."},{"id":"d","label":"Feel worse","detail":"With fewer good moments the mood sinks further, and doing anything feels even harder."}],"caption":"The circle can be broken anywhere. Small planned steps, such as a short walk or one phone call, are one of the simplest ways out."}
 :::
+
+So we do not wait for the mood to lift before acting. We start with an action small enough to do today. This idea grows into a full treatment, [[behaviour therapy in practice -> therapies/2.1]].
+
+### Testing a harsh thought
+Low mood also bends thinking. Karan sends five applications, hears nothing, and decides he is useless. Find the two errors in his thought, and see how a fairer thought is built from the facts.
 
 :::widget thoughtrecord
 {"situation": "Karan, 22, sends his CV to five companies and hears back from none.", "thought": "I am useless. Nobody will ever hire me.", "emotion": "hopeless", "traps": [{"label": "Labelling", "right": true, "why": "One disappointing setback has become a label for his whole self: 'useless'."}, {"label": "Fortune telling", "right": true, "why": "'Nobody will ever' predicts the future as if it were certain."}, {"label": "Mind reading", "why": "He is not guessing what a particular person thinks."}, {"label": "Personalising", "why": "Close, but the main errors are the label and the prediction."}], "forEvidence": ["No replies so far.", "Two friends already have jobs."], "againstEvidence": ["Companies often take a while to reply, and five is a small number.", "He did well in his internship and got a good reference.", "His friends applied to many more places before an offer."], "balanced": "Five applications with no reply yet is disappointing, not proof that I am useless. I can apply more widely and ask my mentor to look at my CV."}
 :::
 
+The balanced thought is not a cheerful one. It says the situation is disappointing. It only refuses to say more than the facts do.
+
 ### Being a good first listener
-You do not need to fix anyone. You need to be safe, kind and clear.
+You do not have to fix anyone. You need to be safe, kind and clear.
+
 1. **Make time.** Put the phone away. Sit at the same level.
 2. **Listen more than you talk.** "Tell me more." "That sounds really hard."
 3. **Don't rush to cheer them up.** "Sab theek ho jayega" (everything will be fine) can feel like a closed door.
-4. **Ask about safety, directly.** If someone seems hopeless, ask, "Sometimes when people feel this low, they think about ending their life. Has that happened to you?" Asking does not plant the idea.
-5. **Point to proper help.** Offer to help them book an appointment or go with them.
-6. **Look after yourself.** You are not their therapist. Tell a trusted adult or teacher if you are worried about their safety.
+4. **Ask about safety, directly.** "Sometimes when people feel this low, they think about ending their life. Has that happened to you?" Asking does not plant the idea.
+5. **Point to help.** Offer to book the appointment, or to go along.
+6. **Look after yourself.** You are not their therapist. If you are worried about someone's safety, tell a trusted adult or teacher. Never promise to keep it secret.
+
+### A message late at night
+Now use those steps when it is hardest, by text, with someone you love.
 
 :::widget decide
 {"scene": "Late at night your cousin Dev, 19, texts: 'I'm so tired of everything. Nothing is ever going to get better. What's even the point.'", "ask": "What is your best first reply?", "choices": [{"label": "'Don't think like that! You have so much to live for. Go to sleep, you'll feel better tomorrow.'", "verdict": "harm", "outcome": "Dev replies 'ok' and goes quiet. You have no idea if he is safe.", "why": "Cheering up and closing the chat shuts down the conversation at the moment he reached out."}, {"label": "'I'm really glad you told me. That sounds heavy. When you say what's the point, are you having thoughts of ending your life?'", "verdict": "best", "outcome": "Dev says he has had passing thoughts but no plan. You keep talking, and he agrees you will both tell his mother in the morning and see a doctor.", "why": "You thanked him, stayed with the feeling and asked directly about suicide. That opened a safe, honest conversation and a plan for help. If he had a plan or means at hand, you would get urgent help that night."}, {"label": "'Bro, everyone feels like that in exam season. Chill.'", "verdict": "ok", "outcome": "Dev sends a laughing emoji. The topic changes.", "why": "It is friendly, but it treats hopelessness as normal and misses the chance to ask about safety."}]}
 :::
 
+If the person has a plan, or the means to carry it out, that is an emergency. Someone stays with them, and help is called that night: 112 for immediate danger, or Tele-MANAS on 14416.
+
 :::note This is a place to learn
 This platform teaches you about mental health. It is not a help service. If you or someone you know is struggling, please talk to a doctor, a counsellor or a trusted adult.
 :::
 
-:::widget layers
-{"title": "What helps, from the ground up", "shape": "pyramid", "layers": [{"label": "Hospital care and specialist treatments", "detail": "For the most severe or unsafe situations. Few people need this level."}, {"label": "Medicines", "detail": "Most useful in moderate and severe depression, alongside talking help."}, {"label": "Talking therapies", "detail": "A trained therapist helps with harsh thoughts, daily activity, problems and relationships."}, {"label": "Daily life and people", "detail": "Sleep, meals, movement, sunlight and a person to talk to. Everyone needs this base, whatever else they receive."}], "caption": "The wide base is for everyone; each level above is added when it is needed."}
-:::
+You will find how to ask, word by word, in [[warning signs, and how to ask -> suicide/0.4]].
 
 :::recall
 1. What is the most hopeful fact about depression? || It is treatable and most people recover.
@@ -296,7 +407,7 @@ Q: A friend says she feels hopeless. Which question is most helpful to ask?
 - *"Are you having thoughts of ending your life?"
 - "Have you tried yoga?"
 - "Isn't everyone stressed?"
-> Asking directly and kindly about suicide is safe and helps you know how urgent things are.
+> Asking whether she is having thoughts of ending her life is safe, kind, and tells you how urgent things are. "Why are you being so negative?" blames her. "Have you tried yoga?" jumps to advice. "Isn't everyone stressed?" makes her pain small.
 :::
 
 ## 0.6 Level check · Starting [starting]
@@ -308,135 +419,169 @@ Q: Which best describes mood?
 - *A slower background state lasting days or longer
 - A personality trait that never changes
 - A thought about the future
-> Emotions are short waves; mood is the background colour over days.
+> Mood is the slower background state, lasting days or longer. A short burst lasting minutes is an emotion. A trait that never changes is personality. A thought about the future is a thought, not a mood.
 
 Q: Which is a sign of a healthy mood?
 - It never changes
 - *It reacts to good and bad events and then recovers
 - It stays high all the time
 - It stays low after every setback
-> Healthy mood moves and comes back.
+> Healthy mood reacts to events and then recovers. Mood that never changes, stays high all the time, or stays low after every setback has lost that movement.
 
 Q: Mood shows up in feeling, thinking, doing and:
 - Hair colour
 - *The body (sleep, appetite, energy)
 - Height
 - Handwriting only
-> Body changes are a key part of depression.
+> The body is the fourth place: sleep, appetite and energy change. Hair colour and height do not follow mood, and handwriting is only a small part of doing.
 
 Q: Which feature most separates depression from ordinary sadness?
 - Crying
 - Having a reason
 - *A long, wide change that stops normal life
 - Feeling upset after bad news
-> Longer, wider, deeper, and it stops the person functioning.
+> A long, wide change that stops normal life is what separates them. Crying, having a reason, and feeling upset after bad news all happen in ordinary sadness too.
 
 Q: "Mann nahi lagta" most often describes:
 - Anger
 - *Loss of interest or pleasure
 - Fear
 - Excess energy
-> Loss of interest is one of the two core signs of a depressive episode.
+> Loss of interest or pleasure is what the phrase means: the heart is not in anything. It does not describe anger, fear or excess energy.
 
 Q: A clear trigger, such as losing a job:
 - Rules out depression
 - *Can start a real depression; the pattern decides
 - Means it is always grief
 - Means no treatment is needed
-> Stress often comes before depression.
+> A trigger can start a real depression, and the pattern decides. It does not rule depression out, it does not make every low state grief, and it does not mean no treatment is needed.
 
 Q: A diagnosis is best described as:
 - A blood test result
 - *An agreed name for a pattern, with rules for its use
 - The cause of an illness
 - A judgement about character
-> It names; the formulation explains.
+> An agreed name for a pattern, with rules, is what a diagnosis is. It is not a blood test result, it does not give the cause, and it is no judgement about character.
 
 Q: Which is the World Health Organization's diagnostic system?
 - DSM-5-TR
 - *ICD-11
 - PHQ-9
 - MSE
-> DSM-5-TR is from the American Psychiatric Association.
+> ICD-11 is from the World Health Organization. DSM-5-TR is from the American Psychiatric Association. PHQ-9 is a questionnaire. MSE is the mental state examination.
 
 Q: Why do diagnostic criteria include a minimum time?
 - To delay treatment
 - *To separate a passing rough patch from an illness that has taken hold
 - Because doctors are busy
 - So that only adults are diagnosed
-> Everyone has bad days; the time rule keeps the diagnosis meaningful.
+> A minimum time separates a rough patch from an illness that has taken hold. It is not there to delay treatment, or because doctors are busy, and it applies to children as well as adults.
 
 Q: In Indian clinics, depression is often first described as:
 - Hearing voices
 - *Body pain, weakness or "gas"
 - Excess happiness
 - Memory loss only
-> Body complaints are a common doorway; ask about mood.
+> Body pain, weakness or "gas" is a common first complaint. Hearing voices, excess happiness and memory loss alone point to other problems first.
 
 Q: Which statement about antidepressants is TRUE?
 - They make anyone euphoric
 - They change personality
 - *They are not addictive like sleeping pills, but should be stopped slowly
 - They work the same day
-> Stopping suddenly can cause unpleasant symptoms, so a doctor guides the taper.
+> They are not addictive like sleeping pills, but should be stopped slowly. They do not make anyone euphoric, they do not change personality, and they take weeks, so not the same day.
 
 Q: Asking someone directly about suicidal thoughts:
 - Plants the idea
 - Should be avoided
 - *Is safe and helps judge how urgent things are
 - Is only for police
-> This is one of the most important myths to unlearn.
+> Asking is safe and shows how urgent things are. It does not plant the idea, it should not be avoided, and it is a job for anyone who cares, not only police.
 
 Q: Your friend's online quiz says "severe depression". The best response is to:
 - Confirm the diagnosis
 - Suggest a medicine
 - *Listen, and encourage a proper assessment by a professional
 - Tell her quizzes are meaningless
-> Stay in your role: listen and point to help.
+> Listening and encouraging a proper assessment keeps you in your role. Confirming the diagnosis or suggesting a medicine goes beyond it. Calling quizzes meaningless brushes off real distress.
 
 Q: Depression is about how many times more common in women than men, from adolescence?
 - The same
 - *About twice
 - Ten times
 - It is only seen in men
-> The gap opens in the teenage years.
+> About twice as common in women, from the teenage years on. It is not the same in both, ten times is far too high, and men do get depression.
 
 Q: The most hopeful fact about depression is that:
 - It always goes away on its own
 - *It is treatable and most people recover
 - It only affects the rich
 - It never returns
-> Recovery is the rule, though it can return, so follow-up matters.
+> It is treatable and most people recover. It does not always go away on its own, it does not affect only the rich, and it can return, so follow-up matters.
 :::
 
 # Part I · Diagnosis
 
 ## 1.1 The depressive disorders at a glance [core][beginner]
-All depressive disorders share one thing: **sad, empty or irritable mood, with changes in the body and in thinking, that clearly affect the person's life**. They differ in how long they last, when they happen and what causes them.
+You know depression as a low that is longer, wider and deeper than sadness. Clinicians split it into a small family of disorders. This page is the family photograph. The next pages take each member in turn.
 
-| Disorder | The core idea | Key rule |
+### What the whole family shares
+Every depressive disorder has the same heart: **sad, empty or irritable mood, with changes in the body and in thinking, that clearly affect the person's life**.
+
+The members differ in only three ways:
+
+- **How long** it lasts.
+- **When** it comes, for example with the monthly cycle.
+- **What causes** it, for example a medicine or a thyroid illness.
+
+So when you meet a low, empty person, first recognise the family. Then use time, timing and cause to find the member.
+
+### The family, one by one
+Read the last column. It holds the rule that makes each one different from the others.
+
+{rows}
+| Disorder | The core idea | The rule that decides |
 |---|---|---|
-| Major depressive disorder (MDD) | One or more major depressive episodes, and never a manic or hypomanic episode | 5 of 9 symptoms, most of the day, nearly every day, for the minimum episode length (you will guess it in 1.2) |
-| Persistent depressive disorder | Long-lasting depression, often milder | Depressed mood most days for at least 2 years (1 year in children and teenagers) |
+| Major depressive disorder (MDD) | One or more full depressive episodes | At least 5 of 9 symptoms together, nearly every day, for a minimum time; never a high episode |
+| Persistent depressive disorder | A long, often milder low | Low mood on most days for at least 2 years (1 year in children and teenagers) |
 | Premenstrual dysphoric disorder (PMDD) | Severe mood symptoms tied to the menstrual cycle | At least 5 symptoms in the days before menses, easing soon after it starts |
-| Disruptive mood dysregulation disorder (DMDD) | Children with constant irritability and frequent severe temper outbursts | Outbursts 3 or more times a week for 12 months or more; onset before 10 |
-| Substance or medication-induced depressive disorder | Depression caused by a drug, alcohol or a medicine | Begins during or soon after use or withdrawal |
-| Depressive disorder due to another medical condition | Depression caused directly by a body illness | Evidence the illness causes it (for example hypothyroidism, stroke) |
+| Disruptive mood dysregulation disorder (DMDD) | A child who is always irritable, with severe temper outbursts | Outbursts 3 or more times a week for 12 months or more, starting before age 10 |
+| Substance or medication-induced | Caused by a drug, alcohol or a medicine | Begins during or soon after use or withdrawal |
+| Due to another medical condition | Caused directly by a body illness | Evidence that the illness causes it, such as hypothyroidism or stroke |
 
-:::trap The bipolar question comes first
-A single past manic or hypomanic episode changes the diagnosis to a **bipolar disorder**. Always ask about past highs before you call it depression. It changes treatment: an antidepressant alone can tip a person with bipolar disorder into mania.
+You do not need to learn the numbers yet. Each one returns with its reasons.
+
+### The bipolar question comes first
+Look again at the row for MDD: "never a high episode". This small phrase matters more than any other on the page.
+
+Some people have lows and also highs. A high is a time of unusual energy, little need for sleep, fast talk, big plans or risky spending. A severe one is called [[mania]]. A milder one is called [[hypomania]]. The full picture is in [[mania -> bipolar/1.1]].
+
+:::safety Ask about past highs before you call it depression
+A single past manic or hypomanic episode changes the diagnosis to a **bipolar disorder**. It also changes treatment. An antidepressant given alone can tip a person with bipolar disorder into mania. Ask the patient, and ask the family, because people often remember a high only as "a good time".
 :::
 
-:::note ICD-11 says
-ICD-11 splits the same ground into single episode depressive disorder, recurrent depressive disorder and dysthymic disorder. It also keeps **mixed depressive and anxiety disorder** for people with both sets of symptoms below full threshold, a category DSM-5-TR does not have. ICD-11 has no DMDD (it uses a "chronic irritability-anger" specifier on oppositional defiant disorder instead) and places PMDD in the gynaecology chapter, with a cross-reference.
-:::
+Now place these short stories.
 
 :::widget sort
 {"prompt": "Which diagnosis fits best? Place each short story.", "buckets": ["Major depressive disorder", "Persistent depressive disorder", "Not a depressive disorder: think bipolar"], "items": [{"text": "Two clear episodes of severe low mood with good years in between, never any highs", "bucket": 0}, {"text": "'I've felt low and tired most days for as long as I can remember, at least three years'", "bucket": 1}, {"text": "Low mood now, and last year a week of no sleep, big plans and heavy spending", "bucket": 2, "why": "Any past mania or hypomania makes it bipolar."}, {"text": "First-ever episode: low mood, no interest, poor sleep, guilt for over a month", "bucket": 0}, {"text": "Mild, constant gloom and low self-esteem for 2 years, never fully well for long", "bucket": 1}, {"text": "Recurrent depressions plus a few days of feeling 'supercharged' that his wife noticed", "bucket": 2, "why": "Short highs that others notice may be hypomania. Ask carefully."}]}
 :::
 
+### A first sort, in order
+Put it together as a path. The first "yes" usually decides, and the bipolar question stands at the top because it changes treatment the most.
+
 :::widget flow
 {"title": "Which depressive disorder? A first sort", "layout": "tree", "nodes": [{"id": "root", "label": "Low, empty or irritable mood that affects life", "detail": "Start here, then ask the questions below in order. The first 'yes' usually decides."}, {"id": "bp", "parent": "root", "label": "Ever a manic or hypomanic episode?", "detail": "Yes: this is a bipolar disorder, not a depressive disorder. Ask the patient and the family."}, {"id": "sec", "parent": "root", "label": "Caused by a substance, medicine or body illness?", "detail": "Yes: substance or medication-induced depressive disorder, or depressive disorder due to another medical condition."}, {"id": "pdd", "parent": "root", "label": "Low most days for years?", "detail": "Persistent depressive disorder, with or without full episodes on top."}, {"id": "pmdd", "parent": "root", "label": "Tied to the menstrual cycle?", "detail": "Premenstrual dysphoric disorder, confirmed with daily ratings over two cycles."}, {"id": "dmdd", "parent": "root", "label": "A child with constant irritability and frequent outbursts?", "detail": "Disruptive mood dysregulation disorder, onset before 10."}, {"id": "mdd", "parent": "root", "label": "None of these, and a full episode is present", "detail": "Major depressive disorder, single or recurrent."}], "caption": "The bipolar question always comes first, because it changes treatment the most."}
+:::
+
+More than one answer can be true. A man may have a low thyroid and a history of highs. The tree tells you what to ask, not when to stop thinking.
+
+### Where ICD-11 differs
+Both rulebooks describe the same people, but they draw some borders in different places.
+
+:::note ICD-11 says
+ICD-11 speaks of single episode depressive disorder, recurrent depressive disorder and [[dysthymic disorder = the ICD-11 name for a long, milder depression lasting two years or more]]. It also has **mixed depressive and anxiety disorder**, for people who have both kinds of symptoms but not enough of either to meet its own full diagnosis. DSM-5-TR has no such category.
+
+ICD-11 has no DMDD. It records such children under oppositional defiant disorder "with chronic irritability-anger". It lists PMDD among gynaecological conditions, with a cross-reference to depression.
 :::
 
 :::recall
@@ -451,67 +596,109 @@ Q: A woman has had low mood most days for 3 years, with poor sleep and low self-
 - *Persistent depressive disorder
 - Adjustment disorder
 - Cyclothymia
-> Two years or more of depressed mood, more days than not.
+> Persistent depressive disorder fits: low mood on most days for 2 years or more, with poor sleep and low self-esteem. Major depressive disorder, single episode, needs a full episode with more symptoms. Adjustment disorder follows a stressor and does not usually run for 3 years. Cyclothymia needs highs as well as lows.
 :::
 
 ## 1.2 The major depressive episode [core][beginner]
-The **major depressive episode** is the building block of most depressive diagnoses. Learn it exactly.
+Most of the family is built from one block, the [[major depressive episode = a period of at least two weeks with five or more of nine depressive symptoms, a clear change from before]]. Learn this block exactly, and the other diagnoses become easy.
+
+### How long must it last?
+You know already why there is a time rule: nearly everyone has a bad week. So where did the experts draw the line? Decide before you look.
 
 :::widget guess
-{"prompt": "How long must the symptoms last, at minimum, to count as a major depressive episode?", "min": 0, "max": 8, "unit": "weeks", "answer": [2, 2], "reveal": "At least 2 weeks, most of the day, nearly every day. Shorter bad patches, however painful, do not meet the rule.", "clinician": "DSM-5-TR criterion A: five or more symptoms present during the same 2-week period, representing a change from previous functioning. ICD-11 uses the same minimum."}
+{"prompt":"How long must the symptoms last, at minimum, to count as a major depressive episode?","min":0,"max":8,"unit":"weeks","answer":[2,2],"reveal":"At least 2 weeks, most of the day, nearly every day. Shorter bad patches, however painful, do not meet the rule.","clinician":"Both DSM-5-TR and ICD-11 use the same minimum. The symptoms must fall in the same 2 weeks, and they must be a change from how the person was before."}
 :::
 
-:::define Criterion A
-**Five or more** of the nine symptoms below, present during the same period (at least the minimum you just guessed), most of the day, nearly every day, and a **change** from the person's usual self. **At least one** must be (1) depressed mood or (2) loss of interest or pleasure.
+Two words there do a lot of work. "Nearly every day" means a symptom on two days out of fourteen does not count. "A change" means that lifelong light sleep does not count either, unless it has clearly become worse.
+
+### Criterion A: five of nine
+The first rule is called [[criterion A = the symptom rule: which symptoms are needed, how many, and for how long]].
+
+:::define Criterion A for a major depressive episode
+**Five or more** of nine symptoms, present in the same 2 weeks, most of the day, nearly every day, and a **change** from the person's usual self. **At least one** must be depressed mood or loss of interest or pleasure.
 :::
 
-| # | Symptom | What it looks like |
-|---|---|---|
-| 1 | Depressed mood | Sad, empty, hopeless, tearful. In children and teenagers it can be **irritable** mood |
-| 2 | Markedly less interest or pleasure | "Mann nahi lagta". Stops hobbies, prayer, time with family |
-| 3 | Weight or appetite change | Loss or gain; more than 5% of body weight in a month, or appetite change nearly every day |
-| 4 | Insomnia or sleeping too much | Classically waking early and lying awake |
-| 5 | Slowed down or agitated | **Seen by others**, not just felt inside |
-| 6 | Fatigue or loss of energy | "Kamzori", "no strength" |
-| 7 | Worthlessness or excessive guilt | Can reach delusional guilt |
-| 8 | Poor concentration or indecision | Marks fall; cannot finish a page |
-| 9 | Recurrent thoughts of death, suicidal thoughts, a plan or an attempt | More than fear of dying |
-
-The other criteria:
-- **B**: clinically significant distress or impairment.
-- **C**: not caused by a substance or another medical condition.
-- **D**: not better explained by a psychotic disorder such as schizoaffective disorder or schizophrenia.
-- **E**: there has **never** been a manic or hypomanic episode.
+Why must one of those two be there? Because the other seven are found in many illnesses. Tuberculosis brings weight loss, tiredness and poor sleep. Only low mood or lost joy makes the group depression. These two are the **core symptoms**.
 
 :::mnemonic SIG E CAPS, plus mood
-Depressed mood, then **S**leep, **I**nterest, **G**uilt, **E**nergy, **C**oncentration, **A**ppetite, **P**sychomotor, **S**uicide. Nine in all. Five needed. Mood or interest must be one of them.
+Depressed mood, then **S**leep, **I**nterest, **G**uilt, **E**nergy, **C**oncentration, **A**ppetite, **P**sychomotor, **S**uicide. Nine in all, five needed, and mood or interest must be one of them.
 :::
+
+### The two core symptoms and the thinking symptoms
+Start with what the person feels and thinks. The right side is what you will actually hear or see.
+
+{rows}
+| Symptom | What it looks like |
+|---|---|
+| Depressed mood | Sad, empty, hopeless, tearful. In children and teenagers it can be **irritable** mood |
+| Much less interest or pleasure | "Mann nahi lagta." Stops hobbies, prayer, time with family |
+| Worthlessness or excessive guilt | "I am a bad mother", with no reason for it; at the worst, a fixed false belief |
+| Poor concentration or indecision | Marks fall; cannot finish a page or choose a vegetable |
+| Repeated thoughts of death or suicide | From "I wish I would not wake up" to a plan or an attempt. More than fear of dying |
+
+:::safety The last one is never just counted
+If someone has thoughts of suicide, stop counting and ask more, the same day. How to ask, and what to do with the answer, is in [[suicide risk in depression -> depression/3.4]].
+:::
+
+### The body symptoms
+Four of the nine are in the body. Families often notice these first.
+
+{rows}
+| Symptom | What it looks like |
+|---|---|
+| Weight or appetite change | Loss or gain: more than 5% of body weight in a month, or a changed appetite nearly every day |
+| Sleeping too little or too much | Classically waking at 3 or 4 and lying awake |
+| Slowed down or restless | Slow walk and speech, or pacing and hand-wringing. **Seen by others**, not only felt inside |
+| Tiredness or loss of energy | "Kamzori", "no strength" |
+
+The third has two case-sheet names: [[psychomotor retardation]] for the slowing and [[psychomotor agitation]] for the restlessness. "Psychomotor" simply means mind and movement together.
+
+### The other four criteria
+Having five symptoms is not yet a diagnosis. Four more rules must hold.
+
+B. The symptoms cause real distress, or real trouble in daily life.
+
+C. They are not caused by a substance or by another medical condition.
+
+D. They are not better explained by a psychotic disorder, such as schizophrenia or schizoaffective disorder.
+
+E. There has **never** been a manic or hypomanic episode.
+
+Rules A, B and C make the **episode**. Rules D and E are added to call the illness major depressive disorder. That is why a person with bipolar disorder can also have a major depressive episode: E is what sends them to another diagnosis.
+
+:::widget flow
+{"title": "Criteria A to E, as a checklist", "layout": "chain", "nodes": [{"id": "a", "label": "A: five of nine", "detail": "At least five symptoms in the same period, nearly every day, including depressed mood or loss of interest."}, {"id": "b", "label": "B: it matters", "detail": "Clinically significant distress or trouble at work, study, home or with people."}, {"id": "c", "label": "C: not a substance or illness", "detail": "Not explained by alcohol, drugs, a medicine or a medical condition such as hypothyroidism."}, {"id": "d", "label": "D: not a psychotic disorder", "detail": "Not better explained by schizophrenia, schizoaffective disorder or a related condition."}, {"id": "e", "label": "E: never high", "detail": "No past manic or hypomanic episode. If there was one, think bipolar."}], "edgeLabels": {"a>b": "and", "b>c": "and", "c>d": "and", "d>e": "and"}, "caption": "All five links must hold. Most exam errors come from forgetting C and E."}
+:::
+
+### Counting symptoms without mistakes
+Counting looks easy and goes wrong in the same few places.
+
+- **New or clearly worse.** Lifelong poor sleep does not count unless it has worsened.
+- **Clearly due to body illness? Leave it out.** Weight loss from uncontrolled diabetes is one example. But do not throw out everything in a physically ill person. Lean on mood, interest, guilt and hopelessness.
+- **Voices and false beliefs are not among the nine.** They are recorded as "with psychotic features".
+- **Passive thoughts count.** "I wish I wouldn't wake up" counts, as an active plan does.
+
+Try it on Meera. Tick only what the story tells you.
 
 :::widget build
 {"vignette": "Meera, 34, a bank clerk in Ahmedabad, comes with her husband. For over a month she has felt 'heavy and sad' most of the day. She has stopped watching her favourite serials and no longer enjoys cooking for festivals. She wakes at 3 a.m. and cannot sleep again. She has lost 4 kg without trying. She says she is 'a useless mother'. She makes mistakes at work because she cannot focus. Her husband says she moves and speaks slowly. She denies any thoughts of death. Her thyroid test was normal last week. She has never had a period of unusual high mood.", "rule": "Tick every symptom present in the story. A major depressive episode needs 5 or more, including depressed mood or loss of interest.", "symptoms": [{"label": "Depressed mood", "present": true, "core": true}, {"label": "Loss of interest or pleasure", "present": true, "core": true, "why": "Serials and cooking no longer enjoyed."}, {"label": "Weight or appetite change", "present": true, "why": "4 kg lost without trying."}, {"label": "Sleep change", "present": true, "why": "Early waking at 3 a.m."}, {"label": "Psychomotor slowing or agitation", "present": true, "why": "Her husband observes it, which is what the rule needs."}, {"label": "Fatigue or loss of energy", "present": false, "why": "Not described. Don't assume it; ask."}, {"label": "Worthlessness or guilt", "present": true, "why": "'A useless mother.'"}, {"label": "Poor concentration", "present": true, "why": "Mistakes at work."}, {"label": "Thoughts of death or suicide", "present": false, "why": "She denies them. Keep asking at every visit."}], "need": 5, "needCore": true, "verdict": "Seven symptoms, both core ones present, lasting over a month, causing impairment, thyroid normal, and no past highs. Criteria for a major depressive episode are met. Next: specify severity and features (early waking and weight loss hint at melancholic features), and ask about risk again."}
 :::
 
-### Severity and course
-- **Severity**: mild, moderate or severe, judged by the number of symptoms, how intense they are and how much they impair life.
-- **Course**: single episode, or **recurrent** (episodes separated by at least 2 months in a row without meeting criteria).
-- **Remission**: partial (some symptoms remain, or well for less than 2 months) or full (no significant symptoms for 2 months).
+### Severity, course and recovery
+Once the episode is clear, say how bad it is and which number it is.
 
-:::clinician
-### Counting rules that catch people out
-- Count a symptom only if it is **new or clearly worse** than the person's usual state. Lifelong poor sleep does not count unless it has worsened.
-- Do not count symptoms **clearly due to a medical condition** (for example weight loss from uncontrolled diabetes), but do not discount everything in the physically ill: lean on mood, interest, guilt and hopelessness.
-- "Nearly every day" matters. A symptom on two days out of fourteen does not count.
-- Psychotic symptoms do not count towards the nine, but give the "with psychotic features" specifier.
-- Suicidal thinking counts whether passive ("I wish I wouldn't wake up") or active.
-- Code the diagnosis as MDD, single or recurrent, with current severity, then specifiers. Example: "MDD, recurrent episode, moderate, with anxious distress".
+- **Severity**: mild, moderate or severe. Judge by the number of symptoms, how strong they are, and how far life has stopped.
+- **Course**: a single episode, or [[recurrent = more than one episode, with at least two months in a row without a full episode in between]].
+- [[Remission = the symptoms of an episode have gone, or nearly gone]]: **partial** if some symptoms remain or the person has been well for under 2 months, **full** if there have been no significant symptoms for 2 months.
+
+The two-month rule stops one long, uneven episode from being counted as three.
+
+:::word The diagnosis line
+"Major depressive disorder, recurrent episode, moderate, with anxious distress." Name first, then course, then severity, then any special features.
 :::
 
 :::note ICD-11 says
-ICD-11 lists **ten** symptoms in three clusters (affective, cognitive-behavioural, neurovegetative). It adds **hopelessness about the future** as a separate symptom. At least five are needed, including depressed mood or loss of interest, over the same minimum period as DSM-5-TR.
-:::
-
-:::widget flow
-{"title": "Criteria A to E, as a checklist", "layout": "chain", "nodes": [{"id": "a", "label": "A: five of nine", "detail": "At least five symptoms in the same period, nearly every day, including depressed mood or loss of interest."}, {"id": "b", "label": "B: it matters", "detail": "Clinically significant distress or trouble at work, study, home or with people."}, {"id": "c", "label": "C: not a substance or illness", "detail": "Not explained by alcohol, drugs, a medicine or a medical condition such as hypothyroidism."}, {"id": "d", "label": "D: not a psychotic disorder", "detail": "Not better explained by schizophrenia, schizoaffective disorder or a related condition."}, {"id": "e", "label": "E: never high", "detail": "No past manic or hypomanic episode. If there was one, think bipolar."}], "edgeLabels": {"a>b": "and", "b>c": "and", "c>d": "and", "d>e": "and"}, "caption": "All five links must hold. Most exam errors come from forgetting C and E."}
+ICD-11 lists **ten** symptoms in three groups: feelings, thinking and behaviour, and body. The extra one is **hopelessness about the future**. At least five are needed, one of them depressed mood or loss of interest, over the same 2 weeks.
 :::
 
 :::recall
@@ -528,60 +715,101 @@ Q: A man has had low mood, poor sleep, guilt and tiredness for 10 days after los
 - *Not yet: it has not lasted long enough
 - Yes, any stressor counts
 - No, because there is a trigger
-> The minimum duration is not yet met. A trigger does not rule out depression.
+> Not yet, because 10 days is short of the 2 weeks needed. Having five symptoms is not enough without the time. A stressor does not make him meet criteria sooner. A trigger does not rule depression out either, so see him again in a few days.
 
 Q: Which symptom does NOT count towards the nine?
 - Early morning waking
 - Indecision
 - *Hearing a voice saying "you are a sinner"
 - Passive death wishes
-> Psychotic symptoms add the "with psychotic features" specifier; they are not one of the nine.
+> Hearing a voice is a psychotic symptom: it adds "with psychotic features" but is not one of the nine. Early morning waking counts under sleep. Indecision counts with poor concentration. Passive death wishes count with thoughts of death.
 :::
 
 ## 1.3 Specifiers: the shape of this episode [core][beginner]
-Two people can both have major depression and look very different. **Specifiers** describe the shape of the episode. They matter because they change the risk, the treatment and what to watch for.
+Meera wakes at 3 and cannot eat. Another woman with the same diagnosis sleeps twelve hours and eats all day. The same name, two different shapes.
 
-### Melancholic and atypical features
-These two are near-opposites, and exam questions love the contrast.
+### Why the shape matters
+A [[specifier = a short label added to a diagnosis to describe the form it takes in this person]] describes the shape of an episode. You add it after the diagnosis: "with melancholic features", "with anxious distress".
 
-| Feature | Melancholic | Atypical |
-|---|---|---|
-| Core | Loss of pleasure in all or almost all activities, **or** no mood reactivity (does not brighten even briefly when good things happen) | **Mood reactivity** kept (brightens with good news) |
-| Plus | 3 or more of: a distinct quality of despair or empty mood; worse in the **morning**; **early waking** (at least 2 hours early); marked psychomotor change; marked loss of appetite or weight; excessive guilt | 2 or more of: more appetite or weight gain; **sleeping too much**; **leaden paralysis** (heavy arms and legs); long-standing **sensitivity to rejection** |
-| Sleep | Early waking | Too much sleep |
-| Appetite | Loss | Gain |
-| Notes | Commoner in inpatients and with psychosis; responds well to physical treatments such as ECT | "Atypical" is a historical name, not rare. Commoner in women and in bipolar depression |
+The shape is worth knowing for three reasons.
+
+- **Risk**: anxious distress goes with more suicidal behaviour.
+- **Treatment**: psychotic features need more than an antidepressant.
+- **What to ask next**: atypical features should make you ask about highs.
+
+### Melancholic features: nothing gets through
+In [[melancholic features]] the mood is cut off from life. Good news arrives and nothing moves. A wedding, a grandchild, a promotion: no lift, not even for a minute.
+
+The rule has two halves.
+
+- **One core sign**: loss of pleasure in all or almost all activities, **or** no lift even briefly when good things happen. That second sign is called loss of [[mood reactivity = the ability of mood to lift, at least for a while, when something good happens]].
+- **Three or more** of the signs below.
+
+The signs are: despair that feels different from ordinary sadness; worse in the **morning**; waking at least 2 hours early; clear slowing or restlessness; marked loss of appetite or weight; excessive guilt.
 
 :::sounds How it sounds
-- Melancholic: "Subah 3-4 baje neend khul jaati hai, phir bas padha rehta hoon. Subah sabse bura lagta hai." (I wake at 3 or 4 and just lie there. Mornings are the worst.)
-- Atypical: "Bas sota rehta hoon, haath-pair bhaari lagte hain. Koi kuch keh de toh bahut bura lag jaata hai." (I sleep all day, my limbs feel heavy, and I'm crushed if anyone says anything.)
+"Subah 3-4 baje neend khul jaati hai, phir bas padha rehta hoon. Subah sabse bura lagta hai." (I wake at 3 or 4 and just lie there. Mornings are the worst.)
 :::
+
+It is commoner in people ill enough to be admitted and in depression with psychosis. It often responds well to antidepressants and to electroconvulsive therapy.
+
+### Atypical features: the mood still answers
+[[Atypical features]] are nearly the opposite. The mood still answers. A friend visits and she laughs, then she sinks again when the door closes. The body goes the other way too: more sleep, more food.
+
+- **The core sign**: mood reactivity is kept.
+- **Two or more** of these: clear gain in weight or appetite; sleeping too much; [[leaden paralysis = arms and legs that feel heavy, as if made of lead, for hours]]; and a long-standing sensitivity to rejection that damages work or relationships.
+
+:::sounds How it sounds
+"Bas sota rehta hoon, haath-pair bhaari lagte hain. Koi kuch keh de toh bahut bura lag jaata hai." (I just keep sleeping, my limbs feel heavy, and I'm crushed if anyone says anything.)
+:::
+
+:::trap "Atypical" does not mean rare
+The name is historical. This pattern is common, more so in women and in **bipolar depression**. When you see it, ask about past highs. And do not say, "You laughed with your friend, so you can't be depressed."
+:::
+
+### Tell the two apart
+Place each feature. Use one question: is the mood shut off, or does it still answer?
 
 :::widget sort
 {"prompt": "Melancholic or atypical? Place each feature.", "buckets": ["Melancholic features", "Atypical features"], "items": [{"text": "Wakes at 4 a.m., two hours before the alarm", "bucket": 0}, {"text": "Sleeps 11 hours and still naps", "bucket": 1}, {"text": "Brightens when her sister visits, then sinks again", "bucket": 1, "why": "Mood reactivity is the core of atypical features."}, {"text": "Nothing at all lifts his mood, not even his son's wedding", "bucket": 0, "why": "No reactivity is a melancholic core feature."}, {"text": "Arms and legs feel like lead for hours", "bucket": 1}, {"text": "Worst in the morning, slightly better by evening", "bucket": 0}, {"text": "Lost 6 kg; food tastes of nothing", "bucket": 0}, {"text": "Eating far more, gained 5 kg", "bucket": 1}, {"text": "Has always been crushed by any hint of rejection", "bucket": 1, "why": "A long-standing trait, present even when not depressed."}, {"text": "Feels guilty about things long past, out of proportion", "bucket": 0}]}
 :::
 
+### Four more labels that change what you do
+{rows}
+| Specifier | What it means | What it changes |
+|---|---|---|
+| With anxious distress | 2 or more of: keyed up; very restless; can't concentrate because of worry; fear that something awful will happen; fear of losing control | Higher suicide risk, longer illness, slower response. Watch closely |
+| With mixed features | 3 or more manic or hypomanic symptoms on most days of the depression | A warning of bipolar disorder. Be careful with an antidepressant alone |
+| With psychotic features | [[Delusions = fixed false beliefs that do not change with evidence and do not fit the person's culture]] or [[hallucinations = hearing, seeing or feeling something when nothing is there]] during the episode | Needs an antipsychotic with the antidepressant, or ECT |
+| With catatonia | Odd stillness, silence, fixed postures or resisting for no reason, for most of the episode | A medical danger. Needs urgent treatment, first with a benzodiazepine, or with ECT |
+
+### Beliefs that match the mood
+Delusions in depression usually fit the mood: guilt, disease, death, deserved punishment, or [[nihilism = the belief that oneself, one's body or the world is dead, rotten or no longer exists]]. These are called [[mood-congruent = matching the mood: gloomy beliefs or voices in a depressed person]]. "I have ruined my family and must be punished" is one. A person who believes this may act on it, so treat suicide risk as high.
+
+### Around childbirth
+**With peripartum onset** means the episode began in pregnancy or soon after delivery. How long after does DSM-5-TR allow?
+
+:::widget guess
+{"prompt":"DSM-5-TR's 'peripartum onset' covers pregnancy plus how many weeks after delivery?","min":0,"max":52,"unit":"weeks","answer":[4,4],"reveal":"Pregnancy plus the first 4 weeks after delivery. Many clinicians and studies use a wider window, up to a year, because risk stays raised.","clinician":"ICD-11 speaks of mental disorders associated with pregnancy, childbirth or the puerperium when they begin within about 6 weeks after delivery. About half of the depressions called postnatal in fact begin before the birth, so ask in pregnancy too."}
+:::
+
+Three things can follow a birth, and they need very different answers.
+
+- **Baby blues.** Very common. Sudden tears and mood swings in the first days, while the mother still functions. They settle by themselves, usually within two weeks. She needs rest and support.
+- **Postpartum depression.** It lasts longer and stops her functioning. She needs assessment and treatment.
+
+:::safety Postpartum psychosis is an emergency
+Confusion, hardly any sleep, quickly changing mood, or strange beliefs about the baby, most often in the first two weeks. Do not leave mother and baby alone. Get psychiatric help the same day. With any low mother, ask gently about thoughts of harming herself or the baby.
+:::
+
+### When it returns with the seasons
+**With seasonal pattern** means that episodes begin and end at the same times of year, over at least two years. Winter is the usual season. A yearly event, such as losing seasonal work each winter, must not be the real explanation.
+
 :::widget moodline
 {"prompt": "Tanvi, 27, a teacher in Shimla, rated her mood monthly for three years. What pattern do you see?", "series": [0, 0, -0.2, -2.4, -2.7, -2.5, -0.3, 0, 0, -2.5, -2.8, -2.4], "labels": ["Year 1", "Year 2", "Year 3"], "options": ["Random ups and downs", "Episodes that return at the same time each year", "Persistent depressive disorder", "Bipolar disorder"], "answer": 1, "why": "Each dip begins in the same months and lifts at the same time of year, with full recovery in between. If this repeats over at least two years, with no other explanation such as a yearly job loss, it fits a seasonal pattern. Light therapy is one option."}
 :::
 
-### The other specifiers
-| Specifier | What it means | Why it matters |
-|---|---|---|
-| With anxious distress | 2 or more of: keyed up; unusually restless; can't concentrate because of worry; fear something awful will happen; fear of losing control | Higher suicide risk, longer illness, poorer response. Rate it |
-| With mixed features | 3 or more manic or hypomanic symptoms during most days of the depression | A strong warning sign of future bipolar disorder; be careful with antidepressants alone |
-| With psychotic features | Delusions or hallucinations; mood-congruent (guilt, disease, death, nihilism, deserved punishment) or mood-incongruent | Needs an antipsychotic with the antidepressant, or ECT |
-| With catatonia | Catatonic signs during most of the episode | Medical emergency risk; benzodiazepines and ECT |
-| With peripartum onset | Onset in pregnancy or soon after delivery (guess the window below) | About half of "postnatal" depressions begin before birth |
-| With seasonal pattern | Regular onset and remission at particular times of year, over at least 2 years | Light therapy can help |
-
-:::widget guess
-{"prompt": "DSM-5-TR's 'peripartum onset' covers pregnancy plus how many weeks after delivery?", "min": 0, "max": 52, "unit": "weeks", "answer": [4, 4], "reveal": "Pregnancy plus the first 4 weeks after delivery. Many clinicians and studies use a wider window, up to a year, because risk stays raised.", "clinician": "DSM-5-TR: onset during pregnancy or in the 4 weeks following delivery. ICD-11 codes mental disorders associated with pregnancy, childbirth or the puerperium if onset is within about 6 weeks after delivery."}
-:::
-
-:::trap Baby blues are not depression
-"Baby blues" are very common: sudden tearfulness and mood swings in the first days after birth, without loss of function, settling on their own within days. Postpartum depression lasts longer and stops the mother functioning. Postpartum psychosis (confusion, sleeplessness, strange beliefs about the baby) is an emergency.
-:::
+[[Light therapy = sitting near a very bright lamp for a set time each morning, as treatment]] can help winter depression. Ask about past highs before using it, because it too can set off mania.
 
 :::recall
 1. What is the core feature of melancholic depression? || Loss of pleasure in almost everything, or no mood reactivity.
@@ -597,68 +825,98 @@ Q: A depressed patient wakes at 4 a.m., feels worst in the morning, has lost wei
 - *Melancholic features
 - Seasonal pattern
 - Mixed features
-> Early waking, morning worsening, weight loss, no reactivity.
+> Melancholic features fit: early waking, worst mornings, weight loss and no lift even briefly. Atypical features would keep the lift and bring more sleep and appetite. A seasonal pattern is about the time of year. Mixed features need manic symptoms.
 
 Q: A 24-year-old with depression sleeps 12 hours, eats more, feels her limbs are heavy, and brightens when friends visit. Which is TRUE?
 - These are melancholic features
 - *These are atypical features, and past highs should be asked about
 - She cannot be depressed if her mood lifts
 - Tricyclics are the first choice
-> Atypical features are commoner in bipolar depression. Ask about hypomania.
+> These are atypical features, and because they are commoner in bipolar depression, ask about past highs. They are not melancholic features, which bring early waking and weight loss. A mood that lifts for friends does not rule out depression. Tricyclics are not the first choice, since they are more dangerous in overdose and likelier to set off mania.
 :::
 
 ## 1.4 Persistent, premenstrual, childhood and secondary depression; grief [core][beginner]
-### Persistent depressive disorder
-:::define Criteria
-Depressed mood for most of the day, more days than not, for **at least 2 years** (in children and teenagers, mood can be irritable and the minimum is **1 year**), with **2 or more** of: poor appetite or overeating; insomnia or hypersomnia; low energy; low self-esteem; poor concentration or indecision; hopelessness. Never free of symptoms for more than 2 months at a time. Never a manic or hypomanic episode.
+The rest of the family differs from the full episode by length, timing, age or cause. Grief comes last. It is not a depressive disorder, but you must be able to tell them apart.
+
+### Persistent depressive disorder: the long grey
+Mohan, 42, says, "I've never really been happy. That's just me." He goes to work, but he has not had one good month in years. This is [[persistent depressive disorder]].
+
+:::define Persistent depressive disorder, the criteria
+Low mood for most of the day, on more days than not, for **at least 2 years**, with **2 or more** of six symptoms. The six are: poor appetite or overeating; too little or too much sleep; low energy; low self-esteem; poor concentration or indecision; hopelessness. The person is never free of symptoms for more than 2 months at a time, and has never had a manic or hypomanic episode.
+
+In children and teenagers the mood can be irritable, and the minimum is **1 year**.
 :::
-- It often starts quietly before 25. The person may think "this is just how I am".
-- Full major depressive episodes can occur on top of it (once called "double depression"). Specify, for example, "with intermittent major depressive episodes".
-- Untreated, many never fully recover. Treatment (an antidepressant plus therapy) improves the outlook.
+
+It often starts quietly, in the teens or early twenties, so the person takes an illness for a personality and never asks for help. Without treatment, many never fully recover. An antidepressant together with therapy improves the outlook.
+
+### When a full episode lands on top
+A person with the long grey can also fall into full episodes. This was once called [[double depression = a full depressive episode on top of a long, milder depression]]. Look at Mohan's line, and notice the level he returns to.
 
 :::widget moodline
 {"prompt": "Mohan, 42, says, 'I've never really been happy.' Here is his mood over six years. Which description fits?", "series": [-1.1, -1.2, -1.0, -2.7, -2.8, -1.2, -1.1, -1.3, -1.0, -2.6, -1.2, -1.1], "labels": ["Year 1", "Year 3", "Year 5"], "options": ["Recurrent major depression with full recovery", "Persistent low mood with full episodes on top", "Normal mood", "Cyclothymia"], "answer": 1, "why": "His baseline never returns to zero: a long, milder low (persistent depressive disorder). Twice it drops into a full major depressive episode, then comes back to the same grey baseline, not to wellness. This is the old 'double depression'. Treating only the full episodes leaves him at his grey baseline, which is still illness."}
 :::
 
+This is why you ask, "When you got better last time, were you fully well, or just less bad?"
+
+:::word Writing it up
+"Persistent depressive disorder, early onset, with intermittent major depressive episodes, with current episode, moderate."
+:::
+
 ### Premenstrual dysphoric disorder
-- In most cycles of the past year: **at least 5 symptoms** in the final days before menses, starting to improve within a few days after onset, and minimal or absent after menses.
-- At least one of: marked mood swings, irritability or anger, depressed mood or hopelessness, anxiety or tension.
-- Plus others: less interest, poor concentration, low energy, appetite change or cravings, sleep change, feeling overwhelmed, body symptoms (breast tenderness, bloating, joint pain).
-- Must be confirmed by **daily ratings over at least 2 cycles**.
+Many women notice mild changes before a period. In [[PMDD = premenstrual dysphoric disorder: severe mood symptoms in the days before most periods, which then clear]] the changes are severe enough to break relationships and work, and they follow the calendar.
+
+- **Timing**: symptoms come in the last days before menses, in most cycles of the past year. They ease within a few days after it begins, and are minimal or gone in the week after.
+- **Number**: at least 5 symptoms in all.
+- **At least one** from mood: marked mood swings; irritability or anger; low mood or hopelessness; anxiety or tension.
+- **The rest** from: less interest, poor concentration, low energy, cravings or changed appetite, changed sleep, feeling overwhelmed, and body symptoms such as breast tenderness, bloating or joint pain.
+
+Memory is a poor guide here, because a bad week is easily blamed on the cycle. So the diagnosis is confirmed by **daily ratings over at least 2 cycles**. If she is low all month and only worse before periods, think of another depressive disorder.
 
 ### Disruptive mood dysregulation disorder
-- Severe temper outbursts, out of proportion, **3 or more times a week**, in at least 2 settings.
-- Between outbursts, mood is irritable or angry most of the day, nearly every day.
-- Present for at least 12 months; first diagnosed between ages 6 and 18; onset before 10.
-- Created partly to stop over-diagnosis of bipolar disorder in irritable children. These children more often develop depression and anxiety than bipolar disorder later.
+Some children are not sad so much as angry, all the time. [[DMDD = disruptive mood dysregulation disorder: a child with constant irritability and frequent severe outbursts]] names that group.
 
-### Caused by a substance, a medicine or a body illness
+- Severe temper outbursts, far out of proportion, **3 or more times a week**, in at least 2 settings, such as home and school.
+- Between outbursts the mood is irritable or angry most of the day, nearly every day.
+- It has gone on for at least 12 months. It is first diagnosed between ages 6 and 18, and it began before 10.
+
+Why was it created? Many irritable children were being called bipolar and given medicines for it. Yet when such children were followed up, they more often developed depression and anxiety. Bipolar highs come in episodes; this anger is constant. More is in [[disruptive behaviour and mood dysregulation -> child/2.6]].
+
+### When a substance or an illness is the cause
+Sometimes depression is the way another problem shows itself. If you miss that problem, no antidepressant will put it right. Go through the list with every patient.
+
+{rows}
 | Cause | Examples |
 |---|---|
 | Substances | Alcohol (heavy use and withdrawal), withdrawal from stimulants, cannabis, sedatives |
-| Medicines | Corticosteroids, interferon, isotretinoin, some anti-epileptics, hormonal treatments, efavirenz |
-| Medical conditions | Hypothyroidism, Cushing's syndrome, stroke, Parkinson's disease, multiple sclerosis, pancreatic cancer, HIV, anaemia, vitamin B12 deficiency, chronic pain |
+| Medicines | Corticosteroids, interferon, isotretinoin, some anti-epileptics, hormonal treatments, efavirenz (an HIV medicine) |
+| Body illness | Hypothyroidism, Cushing's syndrome, stroke, Parkinson's disease, multiple sclerosis, pancreatic cancer, HIV, anaemia, vitamin B12 deficiency, chronic pain |
 
-### Grief and depression
-Grief is love continuing after a loss. It can include sadness, poor sleep and poor appetite. DSM-5 removed the old rule that blocked a depression diagnosis soon after a death, because a real depressive episode can start during grief.
+The clue is **time**. Did the low mood start soon after the new tablet, during the heavy drinking, or with the first tremor? A patient should never stop a needed medicine alone because of this list. Take the question to the doctor who prescribed it.
 
+### Grief is not an illness
+Grief is love continuing after a loss. It can bring tears, broken sleep and no appetite. Read across, and look for what stays alive in grief.
+
+{compare}
 | | Grief | Depression |
 |---|---|---|
-| Pain | Comes in **waves** with reminders of the person | Pervasive, not tied to reminders |
-| Humour and pleasure | Still possible between waves | Lost across life |
-| Self-esteem | Kept | Collapses ("I'm worthless") |
-| Guilt | About the dead person ("I should have visited more") | General, about the self |
-| Thoughts of death | Wishing to join the loved one | Feeling one doesn't deserve to live |
-
-**Prolonged grief disorder** (new in DSM-5-TR) is grief that stays intense and disabling: daily yearning or preoccupation with the dead person, plus other symptoms such as identity disruption, disbelief, avoidance, intense pain, numbness or loneliness, for at least 12 months after the death in adults (6 months in children).
-
-:::note ICD-11 says
-ICD-11 also has prolonged grief disorder but sets the minimum at **6 months** after the loss in adults, and asks the clinician to judge against the person's cultural and religious norms.
-:::
+| Pain | Comes in **waves**, with reminders | There all the time |
+| Pleasure | Still possible between waves | Lost across life |
+| Self-esteem | Kept | Collapses: "I'm worthless" |
+| Guilt | About the dead person: "I should have visited more" | About oneself, in general |
+| Thoughts of death | Wishing to join the loved one | Feeling one does not deserve to live |
 
 :::widget sort
 {"prompt": "Grief or depression? Place each sign.", "buckets": ["Typical of grief", "Points to depression"], "items": [{"text": "Tears come when she sees her late husband's chair", "bucket": 0}, {"text": "Says 'I am worthless, I deserve nothing'", "bucket": 1}, {"text": "Laughs at old stories about her mother", "bucket": 0}, {"text": "Nothing at all is enjoyable, morning to night", "bucket": 1}, {"text": "Feels guilty she didn't take him to hospital sooner", "bucket": 0, "why": "Guilt focused on the loss is common in grief."}, {"text": "Slowed down, barely speaks, lost 7 kg", "bucket": 1, "why": "Marked slowing and weight loss suggest a depressive episode, even during grief."}]}
 :::
+
+Both can be present. A death can set off a real depressive episode, and that episode deserves treatment. For this reason DSM-5 removed the older rule that blocked the diagnosis soon after a death. Ask about suicide in grief too: "wishing to join him" may be longing, or it may be a plan.
+
+### When grief does not soften
+Grief usually loosens its grip slowly. In [[prolonged grief disorder]] it does not. There is daily yearning, or a mind filled with the dead person. With it come others, such as feeling that part of oneself has died, disbelief, avoiding reminders, intense pain, numbness or loneliness.
+
+**DSM-5-TR** asks for at least 12 months after the death in adults, and 6 months in children. **ICD-11** sets the minimum at 6 months. Both ask you to judge against the mourning customs of the person's own culture and religion.
+
+It has its own treatment, a therapy built around the loss, described in [[prolonged grief disorder -> trauma/2.4]].
 
 :::recall
 1. Give the full criteria for persistent depressive disorder. || Depressed mood most days for at least 2 years (1 in youth) plus 2 of 6 symptoms, never symptom-free over 2 months, never manic.
@@ -675,72 +933,115 @@ Q: A 9-year-old has severe temper outbursts four times a week and is irritable a
 - *Disruptive mood dysregulation disorder
 - Persistent depressive disorder
 - Normal childhood
-> Chronic irritability with frequent severe outbursts, onset before 10.
+> Disruptive mood dysregulation disorder fits: severe outbursts 3 or more times a week, and anger between them, for over a year. Bipolar disorder comes in episodes. Persistent depressive disorder is a low mood without such outbursts. Outbursts this severe are not part of normal childhood.
 
 Q: Three months after her son's death, Mrs Iyer has waves of crying with reminders, laughs at family stories, and keeps her self-esteem. Best description:
 - Major depressive episode
 - Prolonged grief disorder
 - *Normal grief
 - Persistent depressive disorder
-> Waves, preserved humour and self-esteem, and too early for prolonged grief.
+> Normal grief fits: waves with reminders, laughter in between, and self-esteem kept. A major depressive episode would be there all the time and take away joy. Prolonged grief disorder cannot be named at three months. Persistent depressive disorder needs two years.
 :::
 
 # Part II · Why it happens
 
 ## 2.1 The biology at a glance [core][beginner]
-No single cause explains depression. Think **vulnerability plus stress**: genes and early experience set the risk; life events and the body pull the trigger. The Advanced level goes deeper into each piece.
+Patients ask, "Why me?" Families ask, "Is it a chemical imbalance?" You can now name a depressive episode. This page gives you a true and simple answer about where it comes from in the body.
 
-:::widget figure
-{"id": "serotonin-projections"}
-:::
+### Vulnerability plus stress
+No single cause explains depression. The most useful idea is **vulnerability plus stress**. [[Vulnerability = how easily a person falls ill when life puts a load on them]] comes from genes and early life. [[Stress = any load that asks more of a person than usual, such as loss, debt or illness]] comes from what happens now.
 
-:::widget figure
-{"id": "hpa-axis"}
-:::
-
-### Genes
-- First-degree relatives of a person with depression have about 2 to 3 times the risk.
-- Twin studies put heritability at roughly a third to a half. Environment matters at least as much.
-- Hundreds of genetic variants each add a tiny amount. There is no "depression gene", and no gene test can diagnose it.
-
-### The monoamine idea and its limits
-- **The idea**: depression reflects too little signalling by serotonin, noradrenaline and dopamine. Antidepressants raise these; reserpine, which depletes them, could cause low mood.
-- **The problem**: the chemistry changes within hours, but mood improves much more slowly. Most depressed people do not have a simple "chemical imbalance" that can be measured. The delay points to slower changes downstream.
-
-:::widget reveal
-{"prompt": "If an SSRI raises serotonin in the synapse within hours, why doesn't mood lift the same day?", "answer": "Because mood depends on slower adaptations: receptors adjust, gene activity changes, growth factors such as BDNF rise, and brain connections are rebuilt. The chemistry is the first domino, not the whole effect. This is why patients are asked to keep going through the early days, when side effects may come before benefit."}
-:::
+Think of two bridges. One was built strong, the other has old cracks. A light lorry breaks neither. A heavy lorry may break the cracked one and spare the strong one. Enough lorries will break even the strong one. So "He had less trouble than his brother, why did he fall ill?" has an answer: a different bridge.
 
 :::widget layers
 {"title": "Vulnerability plus stress", "shape": "iceberg", "layers": [{"label": "What everyone sees", "detail": "The episode: low mood, poor sleep, withdrawal. It usually begins after a stressor, such as a loss or a humiliation."}, {"label": "Current pressures", "detail": "Debt, conflict, caring duties, illness, no confidant. These lower the threshold."}, {"label": "Early experience", "detail": "Loss of a parent, neglect, abuse or a critical upbringing shape beliefs and tune the stress system."}, {"label": "Genes and biology", "detail": "Many small genetic effects, the stress-hormone system and brain plasticity set how much load a person can carry before an episode starts."}], "caption": "The trigger is only the visible tip; treatment works on the layers beneath as well."}
 :::
 
-:::widget neuron
-{"title": "How a neuron fires", "myelinated": true, "caption": "Every idea in this module, from serotonin release to ketamine's glutamate burst, rests on this event. Antidepressants do not make neurons fire 'more strongly'; they change how often they fire and how strongly the message is received."}
+This way of thinking is used for many illnesses, psychosis among them, as in [[the stress-vulnerability model -> psychosis/2.1]].
+
+### What genes do and do not do
+Genes make part of the bridge.
+
+- A parent, brother, sister or child of a person with depression has about 2 to 3 times the usual risk.
+- Studies of twins put [[heritability = how much of the difference between people in a group is linked to their genes]] at roughly a third to a half. So life matters at least as much.
+- Hundreds of small gene differences each add a tiny amount. There is no "depression gene", and no gene test can diagnose it.
+
+What do you say to a daughter who asks, "Will I get it, like my mother?" Tell her that her risk is somewhat higher than average, and that many children of people with depression never have it. Knowing the early signs helps her act early.
+
+### The brain's messengers
+Nerve cells pass messages across tiny gaps by releasing chemicals. If this is new, read [[the synapse -> antidepressants/0.2]] first. Three of these messengers matter most in the story of depression:
+
+- [[Serotonin = a messenger chemical in the brain linked with mood, sleep, appetite and worry]]
+- [[Noradrenaline = a messenger chemical linked with alertness and energy]]
+- [[Dopamine = a messenger chemical linked with drive, movement and reward]]
+
+Together they are called the [[monoamines = the family name for serotonin, noradrenaline and dopamine]]. Small groups of cells deep in the brain send them out widely, so a small change there can touch mood, sleep, hunger and energy at once.
+
+:::widget link
+{"figure":"serotonin-projections","title":"Where serotonin travels in the brain","note":"The cells that make serotonin sit in one small area, yet their fibres reach almost everywhere. That is why one illness can change so many things."}
 :::
 
-### Plasticity, stress hormones and sleep
-- **Neuroplasticity.** Chronic stress and depression lower **BDNF**, a growth factor that helps neurons keep and grow connections. The hippocampus (a memory area) is smaller in people with long or repeated depression. Antidepressants, ECT and exercise raise BDNF.
-- **The stress system (HPA axis).** The hypothalamus releases CRH, the pituitary releases ACTH, the adrenal glands release **cortisol**. In many depressed people this system is overactive and does not switch off normally.
-- **Sleep.** Depression shortens the time before dreaming (REM) sleep starts, increases REM, and reduces deep sleep.
-- **Inflammation.** A subgroup has raised inflammatory markers. Depression is common in inflammatory illness.
-- **Circuits.** Brain imaging shows overactive alarm areas (amygdala), underactive "brake" areas in the front of the brain, and weaker reward responses (linked to loss of pleasure).
+### The "low serotonin" idea and its limits
+**The idea.** In the 1950s doctors noticed that medicines which raise the monoamines could lift depression. Reserpine, a blood pressure medicine which drains them, seemed to bring low mood. So perhaps depression is too little of these messengers. This is the [[monoamine hypothesis]].
 
-:::widget flow
-{"title": "The stress hormone axis (HPA axis)", "layout": "chain", "nodes": [{"id": "a", "label": "Stress", "detail": "A threat, loss or long strain is noticed by the brain."}, {"id": "b", "label": "Hypothalamus: CRH", "detail": "The hypothalamus releases corticotropin-releasing hormone (CRH)."}, {"id": "c", "label": "Pituitary: ACTH", "detail": "CRH tells the pituitary gland to release ACTH into the blood."}, {"id": "d", "label": "Adrenal glands: cortisol", "detail": "ACTH makes the adrenal glands release cortisol, the main stress hormone. In the short term this helps: energy, alertness."}, {"id": "e", "label": "Feedback switch", "detail": "Normally cortisol acts on receptors in the hippocampus and hypothalamus to switch the system off again."}, {"id": "f", "label": "In depression", "detail": "In many depressed people the switch-off is weak. Cortisol stays high, sleep and appetite change, and over time high cortisol harms the hippocampus."}], "edgeLabels": {"a>b": "signals", "b>c": "CRH", "c>d": "ACTH", "d>e": "cortisol", "e>f": "weak brake"}, "caption": "The Advanced level adds what this means for memory, plasticity and the dexamethasone test."}
+**The problem.** The medicines raise the messengers within hours. Mood takes weeks. And nobody can measure a simple "chemical imbalance" in most people with depression.
+
+Why the delay? Say your own answer first.
+
+:::widget reveal
+{"prompt": "If an SSRI raises serotonin in the synapse within hours, why doesn't mood lift the same day?", "answer": "Because mood depends on slower adaptations: receptors adjust, gene activity changes, growth factors such as BDNF rise, and brain connections are rebuilt. The chemistry is the first domino, not the whole effect. This is why patients are asked to keep going through the early days, when side effects may come before benefit."}
 :::
+
+:::analogy The signals and the road
+The messengers are the traffic signals. The connections between nerve cells are the road. An antidepressant changes the signals within hours, but a repair crew needs weeks to rebuild a damaged road.
+:::
+
+So do not tell a patient, "You have low serotonin." Say, "Depression changes how the brain handles stress, sleep and thought. This medicine helps it recover over some weeks."
+
+### How cells carry the message
+Behind every one of these ideas is one event: a nerve cell fires and releases its messengers. Antidepressants do not make cells fire "more strongly". They change how often cells fire and how strongly the message is received.
+
+:::widget link
+{"home":"brain/2.1","kind":"actionpotential","title":"Make a neuron fire","note":"Try it once before you read on about medicines. A cell either fires or does not; what changes is how often."}
+:::
+
+### The brain's power to rebuild
+The road crew has a name: [[neuroplasticity = the brain's ability to grow, trim and rewire its connections]]. It needs a growth substance called [[BDNF = a protein that helps nerve cells survive, grow and connect]].
+
+- Long stress and depression lower BDNF.
+- The [[hippocampus = a memory area deep in the brain that also helps to switch off the stress system]] is on average smaller in people with long or repeated depression.
+- Antidepressants, electroconvulsive therapy and exercise all raise BDNF.
+
+This gives patients an honest reason for hope. The brain in depression is not broken for good. It is a system that can rebuild, given time and help.
+
+### The stress system that does not switch off
+When you meet a threat, your brain starts a chain. The [[hypothalamus = a small control centre for hunger, sleep, temperature and hormones]] releases CRH. This tells the [[pituitary = a pea-sized gland under the brain that sends orders to other glands]] to release ACTH. That tells the [[adrenal glands = small glands on top of the kidneys that make stress hormones]] to release [[cortisol = the main stress hormone, which gives energy and alertness in the short term]]. The chain is called the [[HPA axis]].
+
+Normally cortisol itself switches the chain off, as a full tank stops the pump. In many people with depression this switch is weak. Cortisol stays high for longer, sleep and appetite change, and over time the hippocampus may be harmed. Since the hippocampus helps to work the switch, the system can feed itself.
+
+:::widget link
+{"home":"brain/4.3","kind":"hpaloop","title":"Play the HPA axis through a day","note":"Switch it to long stress and watch the level that no longer comes down. That is the pattern found in many people with depression, not in all."}
+:::
+
+### Sleep, inflammation and circuits
+Three more findings complete the picture.
+
+- **Sleep.** In depression the first [[REM sleep = the stage of sleep with vivid dreams and quick eye movements]] comes sooner, there is more of it, and there is less deep sleep. This fits what patients say: "I slept, but I am not rested."
+- **Inflammation.** Some people with depression, not all, have raised [[inflammatory markers = substances in the blood that rise when the body's defence system is active]]. And depression is common in illnesses with inflammation, such as rheumatoid arthritis.
+- **Circuits.** Brain areas work in teams. In depression the alarm area is overactive, the "brake" areas at the front are underactive, and the reward response is weak, which fits the loss of joy.
 
 :::widget brainmap
 {"title": "Brain areas involved in mood", "focus": ["prefrontal", "amygdala", "hippocampus", "hypothalamus"], "notes": {"prefrontal": "The front of the brain acts like a brake and a planner. It is often underactive in depression, which fits poor concentration and difficulty stopping negative thoughts.", "amygdala": "The alarm centre. It reacts more strongly to sad or threatening faces and words in depression, feeding the negative bias.", "hippocampus": "A memory area that also helps switch off cortisol. It is smaller in people with long or repeated depression, possibly from stress hormones and lower BDNF.", "hypothalamus": "Controls sleep, appetite and the stress hormone axis. Changes here fit the body symptoms of depression."}, "caption": "No single area 'causes' depression; the trouble is in how they talk to each other."}
 :::
 
-:::analogy The signals and the road
-Monoamines are the traffic signals; neural connections are the road. Antidepressants fix the signals in hours, but it takes much longer for the repair crew (BDNF and plasticity) to rebuild the damaged road.
+### A night of sleep in depression
+Early waking belongs above all to melancholic depression, which you met as [[the shape of an episode -> depression/1.3]].
+
+:::widget link
+{"home":"more-disorders/1.2","kind":"hypnogram","title":"Drag through a night of sleep","note":"Healthy sleep has its deep part early and its long dreams late. In depression the first dream sleep comes sooner and the deep part shrinks."}
 :::
 
-:::widget hypnogram
-{"title": "Healthy sleep and depressed sleep", "caption": "Early morning waking is a classic feature of melancholic depression."}
-:::
+Put the page into one answer for a family: "Some people are born with a stress system that is easier to upset. Loss and strain upset it. Then sleep, hormones and brain connections change, and these keep the mood low. Treatment works on several of these together."
 
 :::recall
 1. What is the main problem with the simple monoamine idea? || Chemistry changes in hours, but mood improves much more slowly; no measurable "imbalance" in most people.
@@ -755,23 +1056,34 @@ Q: Which finding argues AGAINST the idea that depression is just "low serotonin"
 - *Reuptake is blocked at once, but mood takes much longer to improve
 - Tryptophan depletion can trigger relapse in some recovered patients
 - Serotonin is involved in mood
-> The delay points to downstream changes, not just transmitter levels.
+> Mood takes much longer to improve than reuptake takes to be blocked, so something slower must happen in between. That SSRIs help many people, that tryptophan depletion can trigger relapse, and that serotonin is involved in mood all support a role for serotonin.
 :::
 
 ## 2.2 Psychological and social causes [core][beginner]
-### The cognitive model (Beck)
+Biology explains why the bridge has cracks. It does not explain what the person tells themselves at 3 a.m., or why it began after the wedding was called off. For that you need thought, behaviour and life.
+
+### How a person comes to think this way
+Aaron Beck noticed that his patients with depression kept saying three kinds of things. They were harsh about themselves, about the world, and about the future.
+
 :::define The cognitive triad
 Negative views of the **self** ("I am a failure"), the **world** ("nothing works out") and the **future** ("it will always be like this").
 :::
-- Early experiences build **core beliefs** (schemas), such as "I am unlovable" or "I must be perfect to be accepted".
-- A stressful event switches the belief on, producing **negative automatic thoughts**.
-- These thoughts follow predictable thinking errors, which keep the low mood going.
 
+Where do such thoughts come from? His model runs like this. A child praised only for top marks forms a quiet [[core belief = a deep idea about oneself or the world, formed early and rarely spoken]]: "I am only acceptable if I succeed." It does no harm while things go well. Then a failure fits the belief like a key in a lock, and [[negative automatic thoughts = quick gloomy thoughts that pop up by themselves and feel like facts]] pour out.
+
+:::widget flow
+{"title": "Beck's cognitive model, step by step", "layout": "chain", "nodes": [{"id": "a", "label": "Early experience", "detail": "For example, a parent who praised only top marks."}, {"id": "b", "label": "Core belief", "detail": "A deep, quiet belief forms: 'I am only acceptable if I succeed.'"}, {"id": "c", "label": "Rules for living", "detail": "'If I fail, people will reject me.' These rules keep the person safe while things go well."}, {"id": "d", "label": "Critical incident", "detail": "A failure that fits the belief: a lost job, a failed interview."}, {"id": "e", "label": "Negative automatic thoughts", "detail": "Quick, believable thoughts pop up: 'I'm useless', 'everyone is laughing at me'. They follow the triad: self, world, future."}, {"id": "f", "label": "Symptoms", "detail": "Low mood, withdrawal, poor sleep and poor concentration follow, and these seem to prove the thoughts true."}], "caption": "The early stages can lie quiet for years. CBT works mostly on the last three boxes first, then on the rules and beliefs."}
+:::
+
+### Thinking errors
+These thoughts bend the facts in predictable ways. The bends are called [[thinking errors = regular ways in which thoughts twist the facts, also called cognitive distortions]]. A person does not choose them. Low mood makes them easy.
+
+{compare}
 | Thinking error | Example |
 |---|---|
 | All-or-nothing | "If I don't top, I've failed completely." |
 | Overgeneralising | "I failed one test, so I fail at everything." |
-| Mental filter | Remembering only the one criticism in a day of praise |
+| Mental filter | Remembers one criticism from a day of praise |
 | Catastrophising | "My boss frowned; I'll be fired." |
 | Personalising | "My parents fight because of me." |
 | Should statements | "I should never feel this way." |
@@ -781,32 +1093,64 @@ Negative views of the **self** ("I am a failure"), the **world** ("nothing works
 {"prompt": "Name the thinking error in each thought.", "buckets": ["All-or-nothing", "Mind reading", "Catastrophising"], "items": [{"text": "'Unless I get 100% I'm a total failure.'", "bucket": 0}, {"text": "'My friends didn't reply fast. They must hate me now.'", "bucket": 1}, {"text": "'This headache is surely a brain tumour.'", "bucket": 2}, {"text": "'If the marriage proposal falls through, my life is over.'", "bucket": 2}, {"text": "'The teacher looked at me. She thinks I'm stupid.'", "bucket": 1}, {"text": "'Either I'm the perfect daughter or I'm worthless.'", "bucket": 0}]}
 :::
 
-:::widget flow
-{"title": "Beck's cognitive model, step by step", "layout": "chain", "nodes": [{"id": "a", "label": "Early experience", "detail": "For example, a parent who praised only top marks."}, {"id": "b", "label": "Core belief", "detail": "A deep, quiet belief forms: 'I am only acceptable if I succeed.'"}, {"id": "c", "label": "Rules for living", "detail": "'If I fail, people will reject me.' These rules keep the person safe while things go well."}, {"id": "d", "label": "Critical incident", "detail": "A failure that fits the belief: a lost job, a failed interview."}, {"id": "e", "label": "Negative automatic thoughts", "detail": "Quick, believable thoughts pop up: 'I'm useless', 'everyone is laughing at me'. They follow the triad: self, world, future."}, {"id": "f", "label": "Symptoms", "detail": "Low mood, withdrawal, poor sleep and poor concentration follow, and these seem to prove the thoughts true."}], "caption": "The early stages can lie quiet for years. CBT works mostly on the last three boxes first, then on the rules and beliefs."}
+Naming the error is the first step of [[cognitive behavioural therapy -> therapies/2.2]]. It lets the person say, "That is catastrophising," and step back from the thought.
+
+### When life stops giving back
+The second model looks at what the person does. Peter Lewinsohn's idea is simple. We keep doing things that bring something good: a laugh, praise, a finished job. In low mood a person withdraws. Then the good things stop coming, and with no reward even the wish to do them fades.
+
+Try it with one ordinary action, calling a friend.
+
+:::widget conditioning
+{"kind":"operant","title":"When the rewards dry up","event":"a laugh together","response":"calling a friend","caption":"When nothing good follows, the behaviour fades. In depression, staying at home removes the good moments, so the wish to call fades too. Planned small activities put them back."}
 :::
 
-### The behavioural model
-- Low mood leads to **withdrawal**. Withdrawal removes rewarding experiences. Fewer rewards deepen low mood (Lewinsohn). This loop is broken by **behavioural activation**: act first, mood follows.
-- **Learned helplessness** (Seligman): repeated uncontrollable bad events teach that action is pointless. Later reworked as a hopeless way of explaining events: internal ("it's me"), stable ("always"), global ("everything").
+This gives a treatment that surprises patients: **act first, and mood follows**. It is called [[behavioural activation = a therapy that plans small, valued activities so that good moments return and mood can lift]]. The learning behind it is told in [[learning from consequences -> learning-memory/1.3]].
+
+### Learned helplessness
+Martin Seligman saw that animals which could not escape something unpleasant later stopped trying, even when escape became easy. They had learned that nothing they do matters. This is [[learned helplessness]].
+
+Many people in hard situations never lose hope. So the idea was improved: what counts is how a person **explains** a bad event. The explanation that leads towards depression has three parts.
+
+- **Internal**: "It's me."
+- **Stable**: "It will always be so."
+- **Global**: "It spoils everything."
+
+Compare two students who fail. "The paper was hard and I slept badly" leaves the future open. "I'm stupid" closes it, because it is internal, stable and global at once.
+
+### How depression keeps itself going
+What starts a depression and what keeps it going are often different. A job loss may start it. Months later the person has a new job and is still ill. Follow the wheel to see why.
 
 :::widget flow
 {"title": "The depressive maintenance cycle", "layout": "cycle", "nodes": [{"id": "a", "label": "Negative thoughts (the triad)", "detail": "'I'm a failure, nothing works, it will always be like this.'"}, {"id": "b", "label": "Low mood", "detail": "The thoughts feel like facts, so mood drops further."}, {"id": "c", "label": "Rumination", "detail": "Going over 'why me, why did I fail' again and again. It feels like problem-solving but solves nothing and deepens the low."}, {"id": "d", "label": "Withdrawal and avoidance", "detail": "Staying in the room, not answering calls, skipping classes. This feels protective."}, {"id": "e", "label": "Fewer rewards, less evidence against", "detail": "No good moments, no chance to see that friends care. The beliefs go unchallenged and seem confirmed."}], "caption": "CBT challenges the thoughts, rumination-focused work interrupts the brooding, and behavioural activation breaks the withdrawal. Any break slows the whole wheel."}
 :::
 
-:::widget conditioning
-{"kind": "operant", "title": "When the rewards dry up", "caption": "Lewinsohn's view of depression is similar. Low mood leads to withdrawal, withdrawal cuts off rewarding experiences, and with less reward, the behaviours that used to bring pleasure fade further. Behavioural activation puts the rewards back: plan small, valued activities first, and let mood follow."}
+[[Rumination = going over the same painful thoughts again and again without reaching a solution]] deserves special care, because it feels useful. Ask, "When you think it over at night, do you reach an answer, or do you go round?" Going round is rumination.
+
+### Loss, anger and early bonds
+Two older ideas still help you listen.
+
+Freud wrote about [[melancholia = an old word for severe depression]] and compared it with mourning. In mourning, the world has become empty. In melancholia, the self has. He thought that anger at a lost loved person, which could not be spoken, is turned inwards and becomes self-blame. It cannot be tested easily, but listen for it: "She left us, and it is my fault."
+
+[[Attachment theory = the idea that early bonds with carers shape how safe we feel with others later]] adds that losing a parent early, or never feeling safe with one, leaves a person more easily hurt by later losses. See [[attachment -> lifespan/2.4]].
+
+### The world around the person
+Depression does not fall evenly on people. It follows load.
+
+- **Life events**, above all **loss and humiliation**, often come before an episode.
+- **Childhood adversity**: losing a parent, abuse, neglect.
+- **Lasting strain**: poverty, debt, unemployment, violence at home, isolation, discrimination.
+- **No one to confide in.**
+
+The last one comes from a famous study. George Brown and Tirril Harris, working with women in London, found four things that raised vulnerability: three or more young children at home, no confiding relationship, no work outside the home, and early loss of the mother. These did not cause depression alone. They made a bad event far more likely to end in it.
+
+### The same load in Indian lives
+In India you will often hear of academic pressure, unemployment, farm debt, dowry harassment, migration, and years of caring for an ill relative. Notice them, but do not assume them. The person in front of you may have lost something you have not thought of.
+
+:::safety Ask about violence, and ask alone
+If violence at home is possible, never ask about it in front of the family. See the person alone, believe what you hear, ask whether they are safe tonight, and bring in your supervisor. In India, the women's helpline is 181, and 112 is the number for immediate danger.
 :::
 
-### Psychodynamic and attachment views [extra]
-- Freud's "Mourning and Melancholia": in melancholia, anger at a lost loved one is turned inward, as self-reproach.
-- Attachment theory: early loss or insecure attachment raises later vulnerability.
-
-### Social factors
-- Life events, especially **loss and humiliation**, often come before an episode.
-- Childhood adversity: loss of a parent, abuse, neglect.
-- Poverty, debt, unemployment, domestic violence, isolation, discrimination.
-- **No confiding relationship.** Brown and Harris, studying women in London, found that three or more young children at home, no confidant, no work outside the home and early loss of the mother raised vulnerability.
-- In India: academic pressure, unemployment, farm debt, dowry harassment, migration and caring for ill relatives are common contexts. Notice them, but do not assume them.
+Causes in the world also point to help in the world: a debt relief office, a hostel warden, a women's support centre. Therapy for the mind should not stand in place of them.
 
 :::recall
 1. State Beck's cognitive triad. || Negative views of self, world and future.
@@ -821,58 +1165,87 @@ Q: A student fails one test and says, "I'm useless, I'll fail everything, my fut
 - *The self, the world and the future
 - Others only
 - The past
-> The triad: self, world and future, held up by errors such as overgeneralising.
+> The self, the world and the future all appear: "I'm useless", "I'll fail everything", "my future is ruined". The self only misses two of the three. Others only does not fit, since she speaks of herself. The past is not part of the triad.
 :::
 
 # Part III · Recognising it
 
 ## 3.1 How depression presents [core][beginner]
-| Domain | Features |
-|---|---|
-| Emotional | Sadness, emptiness, irritability, anxiety, crying easily or being unable to cry, loss of feeling |
-| Cognitive | Poor concentration, indecision, worthlessness, guilt, hopelessness, rumination, suicidal thoughts |
-| Biological | Sleep change (early waking), appetite and weight change, low energy, low libido, constipation, morning worsening |
-| Behavioural | Withdrawal, poor self-care, slowed movement and speech, falling work output |
-| Psychotic (severe) | Delusions of guilt, poverty, nihilism ("my insides have rotted") or disease; voices accusing the patient |
+You know the nine symptoms and the reasons behind them. But patients do not arrive as a list. They arrive as a stomach ache, a quarrel, a failed exam, a forgotten gas stove. Here you learn to see depression in the form it really takes.
 
-### Depression in Indian clinics
-- Many people first describe **body symptoms**: aches, headache, burning feet, "gas", weakness, heaviness in the head. Ask about mood and interest directly.
-- Distress may be called "tension", or blamed on family conflict, money or nazar.
-- Stigma is real: people fear being called "pagal"; families may ask for "a tonic" rather than an antidepressant.
-- Some people describe "dhat" (worry about semen loss) or "sinking of the heart" with low mood underneath. Ask about the whole picture.
+### Five places to look
+At the start you learned four places where mood lives. In the clinic we add a fifth, for the most severe illness.
+
+{rows}
+| Where | What you may find |
+|---|---|
+| Feeling | Sadness, emptiness, irritability, anxiety, crying easily or being unable to cry |
+| Thinking | Poor concentration, indecision, worthlessness, guilt, hopelessness, rumination, thoughts of suicide |
+| Body | Early waking, less appetite and weight, low energy, less sexual interest, constipation, worse in the morning |
+| Behaviour | Withdrawal, poor self-care, slow movement and speech, falling work |
+| Psychosis (severe only) | False beliefs of guilt, poverty, disease or rotting inside; voices that accuse |
+
+Being unable to cry often surprises students. "I want to cry and nothing comes" can be a sign of a deeper depression than tears.
+
+### When the body speaks first
+In Indian clinics many people describe the body first: aches, headache, burning feet, "gas", weakness, a heavy head. This is called a [[somatic presentation]]. The pain is real. Depression changes sleep, muscles and how the brain handles pain.
+
+There are also good reasons not to mention mood. People fear the word "pagal" (mad). Families may ask for "a tonic". Distress may be named "tension", or blamed on nazar or a quarrel.
+
+So examine the body, take the pain seriously, and then build a bridge: "When a body hurts this long, it often affects sleep and mood too. How have yours been?"
 
 :::sounds What patients say
-- "Mann nahi lagta, kisi cheez mein." (Nothing interests me.) Loss of interest.
-- "Bas tension hai, neend nahi aati." Ask what the tension is, and how they sleep.
-- "Poore body mein dard rehta hai, kamzori lagti hai." Body presentation: still screen for mood.
-- "Main sab pe bojh hoon." (I'm a burden on everyone.) Worthlessness, and a suicide-risk clue.
-- "Kya fayda jeene ka?" (What's the point of living?) Ask directly about suicidal thoughts.
+- "Bas tension hai, neend nahi aati." (It's only tension, I can't sleep.) Ask what the tension is.
+- "Poore body mein dard rehta hai, kamzori lagti hai." (My whole body aches, I feel weak.) Ask about interest and mood too.
+- "Main sab pe bojh hoon." (I'm a burden on everyone.) Worthlessness, and a warning about suicide.
+- "Kya fayda jeene ka?" (What's the point of living?) Ask directly about thoughts of suicide.
 :::
 
-### Special groups
-- **Children**: irritability, school refusal, falling marks, stomach aches, boredom.
-- **Teenagers**: irritability, anger, substance use, self-harm, withdrawal into the phone.
-- **Older adults**: body complaints, memory complaints, agitation, anxiety; may look like dementia (**depressive pseudodementia**).
-- **After childbirth**: low mood, anxiety about the baby, guilt about being a "bad mother"; always ask about thoughts of harming herself or the baby.
-- **Men**: may show irritability, anger, overwork or drinking more than sadness.
+### Words that belong to a culture
+Some distress has its own local name. A young man may worry that he is losing strength through semen, and call it [[dhat = a South Asian way of describing weakness and worry, blamed on losing semen]]. An older woman may say her heart is sinking, "dil doobta hai". Low mood is often underneath.
 
-:::trap Pseudodementia versus dementia
-| Feature | Depressive pseudodementia | Dementia |
+Do not argue with the word, and do not stop at it either. Ask what they fear, and then ask about sleep, interest, energy and hope. The skill of asking what an illness means to the person is taught in [[culture, language and literacy -> interview-mse/2.12]].
+
+### Children, mothers and men
+The same illness looks different at different ages and in different lives.
+
+- **Children**: irritability, refusing school, falling marks, stomach aches, boredom.
+- **Teenagers**: anger, substance use, self-harm, long hours alone with the phone.
+- **After childbirth**: low mood, fear about the baby, guilt about being "a bad mother". Always ask gently about thoughts of harming herself or the baby.
+- **Men**: irritability, anger, overwork, or drinking, more than spoken sadness.
+
+One question works for all of them: **"What has changed?"** A quiet child who was always quiet is not a worry. A noisy child who has gone quiet is.
+
+### Older adults: depression that looks like dementia
+In older people depression often shows as body complaints, worry, restlessness or poor memory. When depression makes memory look as poor as in dementia, it is called [[depressive pseudodementia = memory trouble caused by depression, which improves when the depression is treated]]. Read across for the difference.
+
+{compare}
+| Clue | Pseudodementia | Dementia |
 |---|---|---|
-| Onset | Fairly quick, can be dated | Slow and gradual |
-| Effort | Poor effort; "I don't know" | Tries hard; near-miss answers |
-| Complaints | Complains loudly of memory loss | Often unaware, or hides it |
-| Mood | Depressive symptoms come first | Mood changes later |
+| Start | Fairly quick, can be dated | Slow and gradual |
+| Effort | Little: "I don't know" | Tries hard, near-miss answers |
+| Complaint | Complains loudly of memory loss | Often unaware, or hides it |
+| Mood | Low mood comes first | Mood changes later |
 | Treatment | Improves with antidepressants | Progresses |
-Note: depression in late life can also be an early sign of a later dementia, so follow up.
+
+:::trap Better memory is not the end of the story
+A first depression in late life can also be an early sign of a dementia that comes years later. So treat, test the memory again, and keep following up.
 :::
+
+### What would you check first?
+Here is that situation in one patient. Give your two answers aloud before you open it.
 
 :::widget reveal
 {"prompt": "A 66-year-old retired teacher in Kolkata is brought for 'forgetfulness' that began a few months after her husband died. She answers most memory questions with 'I don't know, I'm useless now.' What two things would you check first?", "answer": "Her mood (sadness, loss of interest, sleep, appetite, guilt, hopelessness, suicidal thoughts), because this sounds like depression with poor effort; and her physical health (thyroid, B12, blood count, sodium, medicines), because body causes are common at this age. Treating the depression and then re-testing memory is the fairest test of what is going on."}
 :::
 
+More on this fork in the road is in [[reversible causes, and depression versus dementia -> neurocognitive/2.6]].
+
+### Ask about sleep in detail
+"Do you sleep well?" gets a nod. Ask instead: "When do you go to bed? How long until you sleep? When do you wake? How do you feel then?" The answers can show you the type of depression.
+
 :::widget compare
-{"title": "Healthy sleep and depressed sleep, as the patient tells it", "a": {"label": "Healthy sleep", "points": ["Falls asleep within about half an hour", "Wakes once or twice briefly, then drifts off again", "Wakes near the usual time", "Feels reasonably rested"], "summary": "Restful sleep that sets the person up for the day."}, "b": {"label": "Sleep in depression", "points": ["May lie awake worrying, or fall asleep and then wake at 3 or 4 a.m.", "Cannot get back to sleep; mood is worst in the early morning", "Some sleep far too much and still feel tired (atypical pattern)", "Feels unrefreshed whatever the hours"], "summary": "Disturbed sleep is one of the commonest symptoms. Early waking points to melancholic depression; oversleeping to the atypical type."}, "caption": "Ask about sleep in detail: when they go to bed, how long to fall asleep, when they wake, and how they feel on waking."}
+{"title":"Healthy sleep and depressed sleep","a":{"label":"Healthy sleep","points":["Falls asleep within about half an hour","Wakes once or twice briefly, then drifts off again","Wakes near the usual time","Feels reasonably rested"],"summary":"Restful sleep that sets the person up for the day."},"b":{"label":"Sleep in depression","points":["May lie awake worrying, or fall asleep and then wake at 3 or 4 a.m.","Cannot get back to sleep; mood is worst in the early morning","Some sleep far too much and still feel tired (atypical pattern)","Feels unrefreshed whatever the hours"],"summary":"Disturbed sleep is one of the commonest symptoms. Early waking points to melancholic depression; oversleeping to the atypical type."},"caption":"Ask about sleep in detail: when they go to bed, how long to fall asleep, when they wake, and how they feel on waking."}
 :::
 
 :::recall
@@ -888,64 +1261,105 @@ Q: A 60-year-old man in an Indian clinic complains only of "gas", body aches and
 - *Depression presenting with physical complaints
 - Hypochondriasis
 - Malingering
-> Body presentation is common. Ask about interest, mood, sleep and hope.
+> Depression presenting with physical complaints fits, because he has lost interest in the temple and in his grandson. Somatic symptom disorder only would leave out this loss of joy. Hypochondriasis means fear of a serious disease, which he does not describe. Malingering means pretending for some gain, and nothing suggests it.
 :::
 
 ## 3.2 The first interview and the MSE [core][beginner]
-The first meeting decides whether the person comes back. Aim for **safety, trust and enough information to act**, in that order.
+Now you sit across from the person. The first meeting decides whether they come back. Aim for **safety, trust and enough information to act**, in that order.
 
-### A structure for the first interview
-1. **Welcome and frame.** Introduce yourself, say how long you have, explain confidentiality and its limit (safety).
-2. **Open question.** "What brings you here today?" Then let the person talk for a few minutes without interrupting.
-3. **Focus.** The nine symptoms, how long, how it affects work, study, family and self-care.
-4. **Risk.** Suicidal thoughts, plans, past attempts; risk to children or others; self-neglect.
-5. **Highs.** "Has there ever been a time you felt the opposite: unusually energetic, needing little sleep, full of plans?" Ask the family too.
-6. **Other causes.** Alcohol and drugs, medicines, physical illness, thyroid symptoms.
-7. **The person's world.** Stressors, supports, beliefs about the illness, what they hope for.
-8. **Close.** Summarise, give a first explanation, agree a next step and a date.
+### Eight steps for a first interview
+The steps have a logic: open wide, then narrow, then open again to the person's life.
+
+:::widget flow
+{"title": "The first interview, in eight moves", "layout": "chain", "nodes": [{"id": "a", "label": "Welcome and frame", "detail": "Who you are, how long you have, confidentiality and its one limit: safety."}, {"id": "b", "label": "Open question", "detail": "'What brings you here today?' Then listen without interrupting for a few minutes."}, {"id": "c", "label": "Focus", "detail": "The nine symptoms, how long, and what they have done to work, study, family and self-care."}, {"id": "d", "label": "Risk", "detail": "Suicidal thoughts, plans, past attempts; risk to children; self-neglect."}, {"id": "e", "label": "Highs", "detail": "Any time of unusual energy, little sleep and big plans? Ask the family too."}, {"id": "f", "label": "Other causes", "detail": "Alcohol, drugs, medicines, thyroid and other body illness."}, {"id": "g", "label": "Their world", "detail": "Stressors, supports, beliefs about the cause, hopes for treatment."}, {"id": "h", "label": "Close", "detail": "Summarise, explain, agree the next step and a date to meet again."}], "caption": "Safety, trust and enough information to act, in that order."}
+:::
+
+In words you can use:
+
+- **1. Welcome and frame.** "I'm Asha, a trainee psychologist. We have forty minutes. What you say stays between us, unless I'm worried about someone's safety."
+- **2. Open question.** "What brings you here today?" Then stay quiet for a few minutes.
+- **3. Focus.** The nine symptoms, how long, and what has stopped.
+- **4. Risk.** Suicidal thoughts, plans, past attempts; risk to children or others; not eating or drinking.
+
+### The second half: highs, causes, life
+The first four steps told you what is wrong and how safe the person is. The next four tell you why, and what happens now.
+
+- **5. Highs.** "Was there ever a time you felt the opposite: full of energy, needing little sleep, full of plans?" Ask the family too.
+- **6. Other causes.** Alcohol and drugs, medicines, body illness, signs of thyroid trouble.
+- **7. The person's world.** Strains, supports, what they think caused this, what they hope for.
+- **8. Close.** Sum up in simple words, give a first explanation, agree one next step and a date.
+
+Do not skip step 8 when time is short. A person who leaves with a date is far more likely to come back. The craft of asking is in [[how to actually ask -> interview-mse/1.4]].
+
+### See the person alone
+In India, a relative often comes in with the patient, and often answers for her. The family's story is precious. But some things are never said in front of them.
 
 :::widget decide
 {"scene": "Fatima, 28, sits with her mother-in-law in the outpatient clinic in Hyderabad. The mother-in-law says, 'She just lies in bed. She needs a tonic.' Fatima looks down and says nothing. You have twenty minutes.", "ask": "How do you begin?", "choices": [{"label": "Ask the mother-in-law to describe everything, then write a prescription for a tonic", "verdict": "harm", "outcome": "Fatima never speaks. You miss her story, and any risk.", "why": "The patient's own account is essential, and a tonic treats nothing."}, {"label": "Thank them both, then ask the mother-in-law to wait outside for a while so you can speak to Fatima alone first, and invite her back later", "verdict": "best", "outcome": "Alone, Fatima says she has felt hopeless for months, cannot sleep, and has been hit by her husband. With her consent, you plan safety and treatment, then involve the family in what she agrees to share.", "why": "A private conversation lets the person speak freely about mood, risk and things like violence at home. Bringing the family back respects their role."}, {"label": "Ask Fatima a rapid list of yes-or-no symptom questions in front of her mother-in-law", "verdict": "ok", "outcome": "She says 'yes' to sadness and 'no' to everything else. You are not sure what is true.", "why": "Checklists in front of family miss sensitive answers. Open questions and privacy come first."}]}
 :::
 
-### Mental state examination in depression
-| MSE heading | Typical findings |
+### What you see: appearance, behaviour, speech
+While you talk, you also observe. The record of what you see and hear is the [[mental state examination = a structured record of how a person looks, speaks, feels, thinks and understands at this meeting, or MSE]]. These headings can be filled in before you ask a single symptom question.
+
+{rows}
+| Heading | Typical in depression |
 |---|---|
-| Appearance | Poor grooming, weight loss, sad face, little eye contact; in severe cases, unwashed and dehydrated |
-| Behaviour | Slowed movements (retardation) or restless hand-wringing (agitation); in severe cases stupor |
-| Speech | Slow, quiet, monotonous, long pauses before answering, little spontaneous speech |
-| Mood (subjective) | In the person's words: "sad", "empty", "nothing feels good" |
-| Affect (objective) | Depressed, restricted range, may not brighten (melancholic) or brighten briefly (atypical) |
-| Thought | Hopeless, guilty, worthless themes; ruminations; suicidal ideas; in severe cases delusions of guilt, poverty, disease or nihilism |
-| Perception | Usually normal; in psychotic depression, voices accusing or condemning |
-| Cognition | Poor concentration and attention; memory complaints; orientation usually normal |
-| Insight | Often partial: may see it as "weakness" or a body illness |
-| Judgement | Often intact; may be impaired in severe or psychotic depression |
+| Appearance | Untidy, thinner, sad face, little eye contact; when severe, unwashed and dry-mouthed |
+| Behaviour | Slowed, or restless with hand-wringing; when very severe, still and silent ([[stupor = a state of hardly moving or speaking while awake]]) |
+| Speech | Slow, quiet, flat in tone, long pauses before answers, few words |
+| Mood | In the person's own words: "empty", "nothing feels good" |
+| Affect | What you see: depressed, narrow range; may not lift at all, or lift briefly |
+
+Mood is what they report and [[affect = the feeling you can see on a person's face and in their manner]] is what you observe. The pause before an answer has a name too, [[increased reaction time = a longer than usual gap between your question and the answer]], and it is written under speech.
+
+### What you ask: thought, senses, understanding
+{rows}
+| Heading | Typical in depression |
+|---|---|
+| Thought | Hopelessness, guilt, worthlessness, rumination, suicidal ideas; when severe, delusions of guilt, poverty, disease or nihilism |
+| Perception | Usually normal; in psychotic depression, voices that accuse |
+| Cognition | Poor attention and concentration; memory complaints; usually knows time, place and person |
+| Insight | Often partial: "It's weakness", or "It's only my stomach" |
+| Judgement | Often intact; may fail when severe or psychotic |
 
 :::word Writing it up
-"Fair grooming, psychomotor retardation, speech low in volume with increased reaction time. Mood 'very low' (rated 2 out of 10); affect depressed, restricted, non-reactive. Thought: hopelessness and guilt; passive death wishes without plan or intent. No perceptual abnormalities. Attention reduced. Insight grade 4."
+"Poorly groomed, psychomotor retardation. Speech low in volume, with increased reaction time. Mood 'very low' (2 out of 10); affect depressed, restricted, non-reactive. Thought: hopelessness and guilt; passive death wishes, no plan or intent. No perceptual abnormality. Attention reduced. Insight grade 4."
 :::
+
+Grades of insight are explained in [[insight and judgement -> interview-mse/2.7]].
 
 ### Rating scales
-| Scale | Who rates | Use |
-|---|---|---|
-| PHQ-9 | Patient | Screening and tracking; 0 to 27; 5, 10, 15 and 20 mark mild, moderate, moderately severe and severe. Item 9 asks about self-harm thoughts |
-| HAM-D | Clinician | Severity in research and clinics |
-| BDI-II | Patient | Severity |
-| Geriatric Depression Scale | Patient | Older adults; fewer body items |
-| EPDS (Edinburgh) | Patient | Around childbirth |
-| HADS | Patient | Medically ill; avoids body symptoms |
+A scale turns "a bit better" into a number you can follow. It supports your judgement and never replaces it.
+
+{rows}
+| Scale | Who fills it in, and what for |
+|---|---|
+| PHQ-9 | Patient. Screening and follow-up. Nine items, total 0 to 27 |
+| HAM-D | Clinician. Severity, in research and clinics |
+| BDI-II | Patient. Severity |
+| Geriatric Depression Scale | Patient. Older adults; few body items |
+| EPDS (Edinburgh) | Patient. Pregnancy and after childbirth |
+| HADS | Patient. People with a body illness; leaves out body symptoms |
+
+On the [[PHQ-9]], scores of 5, 10, 15 and 20 mark the start of mild, moderate, moderately severe and severe.
+
+:::safety Read item 9 every time
+Item 9 asks about thoughts of death or self-harm. Any answer above zero needs a talk about suicide **before the person leaves**, whatever the total is.
+:::
+
+### What a cut-off can and cannot tell you
+A screening test uses a [[cut-off = the score at which we decide to look closer]]. For the PHQ-9 it is often 10. Move the line and watch what you gain and what you lose.
 
 :::widget curve
-{"kind": "sdt", "title": "Screening with a cut-off: the trade-off", "caption": "A screening tool such as the PHQ-9 uses a cut-off score (10 is common). A higher cut-off misses more cases. A screen only says 'look closer'; the interview makes the diagnosis."}
+{"kind":"sdt","title":"Screening with a cut-off: the trade-off","caption":"A higher cut-off gives fewer false alarms and misses more people. A lower one does the opposite. A screen only says 'look closer'; the interview makes the diagnosis.","common":10,"groups":["no depression","depression"]}
 :::
 
-### Investigations
-Blood count, thyroid function, glucose, kidney and liver tests, sodium; B12 and folate where indicated; ECG before some medicines; HIV and syphilis tests by risk; brain imaging if there are neurological signs, late first onset or atypical features.
+### Tests of the body
+No blood test shows depression. Tests look for causes that imitate it, and prepare for safe treatment.
 
-:::widget flow
-{"title": "The first interview, in eight moves", "layout": "chain", "nodes": [{"id": "a", "label": "Welcome and frame", "detail": "Who you are, how long you have, confidentiality and its one limit: safety."}, {"id": "b", "label": "Open question", "detail": "'What brings you here today?' Then listen without interrupting for a few minutes."}, {"id": "c", "label": "Focus", "detail": "The nine symptoms, how long, and what they have done to work, study, family and self-care."}, {"id": "d", "label": "Risk", "detail": "Suicidal thoughts, plans, past attempts; risk to children; self-neglect."}, {"id": "e", "label": "Highs", "detail": "Any time of unusual energy, little sleep and big plans? Ask the family too."}, {"id": "f", "label": "Other causes", "detail": "Alcohol, drugs, medicines, thyroid and other body illness."}, {"id": "g", "label": "Their world", "detail": "Stressors, supports, beliefs about the cause, hopes for treatment."}, {"id": "h", "label": "Close", "detail": "Summarise, explain, agree the next step and a date to meet again."}], "caption": "Safety, trust and enough information to act, in that order."}
-:::
+- **Usually**: blood count, thyroid function, glucose, kidney and liver tests, sodium.
+- **When the story suggests it**: vitamin B12 and folate; HIV and syphilis tests; an ECG before some medicines or in heart disease.
+- **Brain imaging**: if there are neurological signs, a first onset late in life, or an unusual picture.
 
 :::recall
 1. List the eight steps of a first interview. || Frame, open question, focus, risk, highs, other causes, the person's world, close.
@@ -960,54 +1374,96 @@ Q: In the MSE, "the patient took several seconds before answering each question"
 - *Speech (increased reaction time)
 - Perception
 - Insight
-> A classic finding of psychomotor retardation, recorded under speech.
+> Speech is right: the gap before an answer is increased reaction time, a sign of psychomotor retardation. Thought content is what the person thinks about. Perception is about the senses, such as hearing voices. Insight is the person's understanding of being ill.
 
 Q: Which scale is designed to avoid body symptoms in medically ill patients?
 - PHQ-9
 - HAM-D
 - *HADS
 - YMRS
-> The Hospital Anxiety and Depression Scale leaves out symptoms the illness itself could cause.
+> HADS leaves out symptoms that the body illness itself could cause. PHQ-9 and HAM-D both count sleep, appetite and tiredness. YMRS measures mania, not depression.
 :::
 
 ## 3.3 Differential diagnosis and the body [core][beginner]
-| Condition | How to tell |
-|---|---|
-| Bipolar depression | Past mania or hypomania; family history of bipolar disorder; early onset, many episodes, atypical or psychotic features, onset after childbirth |
-| Adjustment disorder | Clear stressor; symptoms short of a full episode |
-| Normal grief | Waves, kept self-esteem |
-| Persistent depressive disorder | Long, milder course |
-| Schizophrenia (negative symptoms) | Blunted affect rather than sad mood; psychotic history |
-| Dementia | See the pseudodementia table |
-| Anxiety disorders | Worry and fear lead; low mood follows; often co-exist |
-| Substance use | Timing with alcohol or drugs; often improves with abstinence |
-| Body causes | Thyroid, anaemia, B12, medicines, stroke, Parkinson's, cancer |
+The interview tells you that someone has a depressive picture. The next question is, "What else could look like this?" That list of possible answers is the [[differential diagnosis = the list of conditions that could explain the same picture]].
 
-### Depression with physical illness
-Depression is two to three times more common in people with chronic physical illness, and it **worsens the physical outcome**: more pain, poorer self-care, worse adherence, higher death rates.
+### Three questions for every patient
+Three causes are checked in every single patient, because each one changes the treatment.
 
-| Physical condition | What to know |
-|---|---|
-| Heart disease, after a heart attack | Depression raises the risk of further cardiac events; **sertraline** is well studied and safe; avoid tricyclics |
-| Diabetes | Depression worsens glucose control; mirtazapine and some antipsychotics add weight; SSRIs and CBT help |
-| Stroke | Common in the first year; slows rehabilitation; SSRIs help |
-| Parkinson's disease | Depression and anxiety are common and can come before the movement symptoms |
-| Hypothyroidism | Mimics depression (slowness, weight gain, tiredness); always check thyroid function |
-| Cancer | Separate depression from normal sadness and from treatment effects |
-| HIV, tuberculosis | Depression lowers adherence; **efavirenz** and some TB medicines can affect mood |
-| Chronic pain | Two-way link; duloxetine or low-dose amitriptyline help both |
+1. **Bipolar?** Any past high? If so, an antidepressant alone may do harm.
+2. **Body?** Thyroid, anaemia, B12, stroke, a medicine?
+3. **Substance?** Alcohol or drugs, now or just stopped?
 
-:::trap Don't count only body symptoms
-In physical illness, tiredness, poor appetite and poor sleep may come from the illness. Lean on **psychological symptoms**: hopelessness, worthlessness, guilt, loss of interest, suicidal thoughts.
+Only after these three do you compare depression with its neighbours.
+
+:::widget flow
+{"title": "Differential diagnosis tree", "layout": "tree", "nodes": [{"id": "root", "label": "A person presents with a depressive syndrome", "detail": "Work down the branches. More than one can be true at once."}, {"id": "bp", "parent": "root", "label": "Bipolar?", "detail": "Any past mania or hypomania, a bipolar family history, very early onset, atypical or psychotic features, onset after childbirth, or a 'too good' response to an antidepressant."}, {"id": "bp1", "parent": "bp", "label": "Yes: bipolar depression", "detail": "Avoid an antidepressant alone; use treatments for bipolar depression."}, {"id": "org", "parent": "root", "label": "Organic (a body cause)?", "detail": "Thyroid, anaemia, B12, stroke, Parkinson's disease, cancer, HIV, steroids, interferon, efavirenz. Look for body signs and order the basic tests."}, {"id": "org1", "parent": "org", "label": "Yes: depressive disorder due to another medical condition", "detail": "Treat the cause, and treat the mood too if it persists."}, {"id": "sub", "parent": "root", "label": "Substance?", "detail": "Did it start during heavy drinking, drug use or withdrawal? Does it improve after some weeks of abstinence?"}, {"id": "sub1", "parent": "sub", "label": "Yes: substance-induced depressive disorder", "detail": "Treat the substance use; reassess mood after abstinence."}, {"id": "oth", "parent": "root", "label": "Another psychiatric picture?", "detail": "Grief, adjustment disorder, persistent depressive disorder, negative symptoms of schizophrenia, dementia, anxiety disorders."}, {"id": "uni", "parent": "root", "label": "None of these: unipolar depression", "detail": "Major depressive disorder. Still recheck at every review, because highs and medical causes can appear later."}], "caption": "Bipolar, organic and substance causes are checked in every patient because each changes treatment."}
 :::
+
+### Clues that point to bipolar disorder
+Many people with bipolar disorder meet you first during a low. They will not mention a high unless you ask, and they may not think of it as illness.
+
+Suspect it when you find one or more of these:
+
+- Depression that began very early in life, or has come back many times.
+- Atypical or psychotic features.
+- A start soon after childbirth.
+- Bipolar disorder in the family.
+- A "too good, too fast" response to an antidepressant.
+
+None of these proves it. Each of them means: ask again, and ask the family. How to ask is in [[finding hypomania -> bipolar/1.3]].
+
+### Telling it from its neighbours
+{rows}
+| Condition | The clue that separates it |
+|---|---|
+| Adjustment disorder | A clear stressor, and symptoms short of a full episode |
+| Normal grief | Pain in waves; self-esteem kept |
+| Persistent depressive disorder | Milder, but there for years |
+| Schizophrenia, [[negative symptoms = loss of drive, speech and expression in schizophrenia]] | Empty of feeling, not sad; a history of psychosis |
+| Dementia | Slow start; memory fails before mood |
+| Anxiety disorders | Fear and worry lead, low mood follows; often both are present |
+| Substance use | Tied in time to alcohol or drugs; often lifts after some weeks without |
+
+The hardest pair is an empty face in depression and an empty face in schizophrenia. Ask what it is like inside. "It hurts" or "I feel guilty" points to depression. "Nothing. It's fine" points the other way.
+
+### When a body illness imitates depression
+Slowness, weight gain, tiredness and low mood can all come from a thyroid gland that makes too little hormone. Read this scene as if you were the doctor.
 
 :::widget decide
 {"scene": "Mrs Kaur, 47, from Amritsar, has felt low and tired for months. She has gained weight, feels cold, her skin is dry and she is constipated. She asks you to 'just start the depression tablet'.", "ask": "What do you do first?", "choices": [{"label": "Start an SSRI today and review later", "verdict": "ok", "outcome": "Three months on she is no better. A thyroid test then shows severe hypothyroidism.", "why": "An antidepressant is not wrong for depression, but here the body clues point to a treatable cause that should be checked first or at the same time."}, {"label": "Explain that her symptoms might have a body cause, check thyroid function and blood count today, and arrange early review", "verdict": "best", "outcome": "Her TSH is very high. Thyroxine is started, and her mood improves as her thyroid recovers. You keep monitoring her mood.", "why": "Cold intolerance, dry skin, weight gain and constipation suggest hypothyroidism, which mimics and worsens depression."}, {"label": "Tell her it's just stress and to rest", "verdict": "harm", "outcome": "She stops seeking help. Her thyroid illness and her low mood both worsen.", "why": "It dismisses real symptoms and misses a medical cause."}]}
 :::
 
-:::widget flow
-{"title": "Differential diagnosis tree", "layout": "tree", "nodes": [{"id": "root", "label": "A person presents with a depressive syndrome", "detail": "Work down the branches. More than one can be true at once."}, {"id": "bp", "parent": "root", "label": "Bipolar?", "detail": "Any past mania or hypomania, a bipolar family history, very early onset, atypical or psychotic features, onset after childbirth, or a 'too good' response to an antidepressant."}, {"id": "bp1", "parent": "bp", "label": "Yes: bipolar depression", "detail": "Avoid an antidepressant alone; use treatments for bipolar depression."}, {"id": "org", "parent": "root", "label": "Organic (a body cause)?", "detail": "Thyroid, anaemia, B12, stroke, Parkinson's disease, cancer, HIV, steroids, interferon, efavirenz. Look for body signs and order the basic tests."}, {"id": "org1", "parent": "org", "label": "Yes: depressive disorder due to another medical condition", "detail": "Treat the cause, and treat the mood too if it persists."}, {"id": "sub", "parent": "root", "label": "Substance?", "detail": "Did it start during heavy drinking, drug use or withdrawal? Does it improve after some weeks of abstinence?"}, {"id": "sub1", "parent": "sub", "label": "Yes: substance-induced depressive disorder", "detail": "Treat the substance use; reassess mood after abstinence."}, {"id": "oth", "parent": "root", "label": "Another psychiatric picture?", "detail": "Grief, adjustment disorder, persistent depressive disorder, negative symptoms of schizophrenia, dementia, anxiety disorders."}, {"id": "uni", "parent": "root", "label": "None of these: unipolar depression", "detail": "Major depressive disorder. Still recheck at every review, because highs and medical causes can appear later."}], "caption": "Bipolar, organic and substance causes are checked in every patient because each changes treatment."}
+### When body illness and depression live together
+Depression is two to three times more common in people with long-term body illness. It also makes the illness worse. The person hurts more, moves less, forgets tablets, and has a higher risk of dying. So treating the mood is part of treating the heart.
+
+:::trap Don't count only body symptoms
+A person with cancer may be tired, thin and awake at night from the cancer. Lean on the **psychological symptoms**: hopelessness, worthlessness, guilt, loss of interest, thoughts of suicide.
 :::
+
+"Of course she is low, she has cancer" is the same mistake as "of course he is low, he lost his job". A reason does not remove the need for help.
+
+### Illness by illness: heart, sugar and brain
+{rows}
+| Illness | What to know |
+|---|---|
+| Heart disease | Depression raises the risk of another heart event. **Sertraline** is well studied after a heart attack. Tricyclics are avoided |
+| Diabetes | Depression worsens sugar control. Mirtazapine and some antipsychotics add weight |
+| Stroke | Depression is common in the first year and slows recovery. Antidepressants can help |
+| Parkinson's disease | Low mood and anxiety may come years before the shaking |
+
+After a stroke or heart attack, the choice of medicine belongs with the treating doctors, because SSRIs can add to bleeding risk when taken with blood thinners. See [[choosing an antidepressant -> antidepressants/3.3]].
+
+### Illness by illness: thyroid, cancer, infection, pain
+{rows}
+| Illness | What to know |
+|---|---|
+| Hypothyroidism | Imitates depression. Always check thyroid function |
+| Cancer | Separate depression from ordinary sadness and from effects of treatment |
+| HIV and tuberculosis | Depression makes people miss tablets. **Efavirenz** (HIV) and some tuberculosis medicines, such as cycloserine, can themselves affect mood |
+| Long-term pain | Each worsens the other. Duloxetine or low-dose amitriptyline may help the pain |
+
+If low mood begins soon after such a medicine is started, tell the prescribing doctor quickly. The patient must not stop it alone.
 
 :::recall
 1. Name six differential diagnoses of depression. || Bipolar depression, adjustment disorder, grief, persistent depressive disorder, negative symptoms of schizophrenia, dementia, anxiety, substance use, medical causes.
@@ -1022,14 +1478,24 @@ Q: A man has been low since his heart attack 2 months ago. The usual best antide
 - *Sertraline
 - Lithium
 - Dosulepin (dothiepin)
-> Well studied after heart attack; tricyclics are avoided in heart disease.
+> Sertraline is well studied after a heart attack. Amitriptyline and dosulepin are tricyclics, which can disturb the heart rhythm and are avoided in heart disease. Lithium is a mood stabiliser, not a first antidepressant.
 :::
 
 ## 3.4 Suicide risk in depression [core][beginner]
-Depression is the illness most often present in people who die by suicide. Asking about suicide is a core skill. It must be done in every assessment, and again at follow-up.
+Depression is the illness most often present in people who die by suicide. Most people with depression never attempt it. You cannot tell which person is which by looking. So you ask, at every assessment, and again at follow-up.
 
-### How to ask, step by step
-Move from general to specific. Use plain, calm words.
+### Why asking is safe
+Students fear that the question will plant the idea. It does not. The thought is either there already, and then your question brings relief, or it is not there, and then the person says so.
+
+Before you ask, show that you have heard the pain: "You have been carrying this for months." Then ask in a calm, ordinary voice. If your voice says that the subject is terrible, the person will protect you from the answer.
+
+:::sounds A bridge into the question
+"Itni takleef mein kabhi kabhi log sochte hain ki jeene ka kya fayda. Aapko aisa khayal aaya hai?" (In this much pain, people sometimes wonder what the point of living is. Have you had such a thought?)
+:::
+
+### Seven questions, from general to specific
+Each question opens the next. If the answer is yes, go one step deeper.
+
 1. "How do you see the future?"
 2. "Do you sometimes feel life is not worth living?"
 3. "Have you had thoughts of ending your life?"
@@ -1038,44 +1504,84 @@ Move from general to specific. Use plain, calm words.
 6. "What has stopped you so far?"
 7. "Have you ever tried before?"
 
+The words for what you find: a [[passive death wish = wishing to be dead or not to wake up, without a thought of doing anything]] at question 2; [[active suicidal thoughts = thoughts of doing something to end one's own life]] at 3; a plan at 4; [[intent = how much the person means to act on the thought]] and preparation at 5.
+
+:::widget link
+{"home":"suicide/2.1","kind":"flow","title":"The asking sequence","note":"If you hear a plan together with intent or means, stop collecting history and start keeping the person safe."}
+:::
+
+### Vikram has ten minutes left
+The question often has to be asked when you are tired and the clock is against you.
+
 :::widget decide
-{"scene": "Vikram, 38, a software engineer in Bengaluru, has a moderate depressive episode. He has just said, 'Honestly, sometimes I wonder what the point is.' You feel uneasy. There are ten minutes left.", "ask": "What do you do?", "choices": [{"label": "Move on quickly to medicines, so as not to upset him", "verdict": "harm", "outcome": "You never learn that he has been storing his father's sleeping tablets.", "why": "Avoiding the topic leaves risk unknown. Asking does not increase risk."}, {"label": "Say, 'Thank you for telling me. When you say what's the point, have you had thoughts of ending your life?' and then ask about plans, means, past attempts and what keeps him going", "verdict": "best", "outcome": "He admits to thoughts and a store of tablets, but says his daughter keeps him going. Together you agree a safety plan; with his consent his wife removes the tablets, and you arrange review within days.", "why": "A direct, calm question, followed by plan, means and protective factors, lets you judge urgency and act on it."}, {"label": "Tell him firmly that suicide is a sin and he must not think like that", "verdict": "harm", "outcome": "He feels judged and says he was 'only joking'.", "why": "Moral judgement shuts the conversation and hides risk."}]}
+{"scene": "Vikram, 38, a software engineer in Bengaluru, has a moderate depressive episode. He has just said, 'Honestly, sometimes I wonder what the point is.' You feel uneasy. There are ten minutes left.", "ask": "What do you do?", "choices": [{"label": "Move on quickly to medicines, so as not to upset him", "verdict": "harm", "outcome": "You never learn that he has thought of a way to end his life and has the means at home.", "why": "Avoiding the topic leaves risk unknown. Asking does not increase risk."}, {"label": "Say, 'Thank you for telling me. When you say what's the point, have you had thoughts of ending your life?' and then ask about plans, means, past attempts and what keeps him going", "verdict": "best", "outcome": "He admits to thoughts and to having the means at home, but says his daughter keeps him going. Together you agree a safety plan; with his consent his wife takes the means away, and you arrange review within days.", "why": "A direct, calm question, followed by plan, means and protective factors, lets you judge urgency and act on it."}, {"label": "Tell him firmly that suicide is a sin and he must not think like that", "verdict": "harm", "outcome": "He feels judged and says he was 'only joking'.", "why": "Moral judgement shuts the conversation and hides risk."}]}
 :::
 
-:::widget flow
-{"title": "Asking about suicide: from general to specific", "layout": "chain", "nodes": [{"id": "a", "label": "The future", "detail": "'How do you see the future?'"}, {"id": "b", "label": "Life worth living?", "detail": "'Do you sometimes feel life is not worth living?'"}, {"id": "c", "label": "Thoughts of ending life", "detail": "'Have you had thoughts of ending your life?'"}, {"id": "d", "label": "Method", "detail": "'Have you thought about how you would do it?'"}, {"id": "e", "label": "Preparations", "detail": "'Have you made any preparations, or done anything towards it?' Ask about access to pesticides, medicines and heights."}, {"id": "f", "label": "What stops you", "detail": "'What has kept you going so far?' These are the protective factors you will build on."}, {"id": "g", "label": "Past attempts", "detail": "'Have you ever tried before?' The strongest single risk factor."}], "caption": "Each step opens the next. Stop and act the moment you hear a plan with intent or means."}
-:::
+### What raises risk
+No sign, and no number of signs, can tell you who will die. These make you ask more and stay closer.
 
-### Risk factors and protective factors
-| Raise risk | Lower risk |
+{lists}
+| About the person | About now |
 |---|---|
-| Past suicide attempt (the strongest single factor) | Reasons for living, for example children |
-| Hopelessness | Good social and family support |
-| Male sex for death by suicide; female for attempts | Religious or moral objections |
-| Alcohol or drug use | Engagement with treatment |
-| Psychotic features, agitation, severe anxiety, insomnia | Problem-solving skills |
-| Recent loss, humiliation, debt, legal trouble | Restricted access to means |
-| Chronic pain or illness; living alone | A hopeful plan for the future |
-| Access to means (pesticides, medicines, heights) | |
-| Recent discharge from hospital; early recovery, when energy returns before mood | |
+| A past suicide attempt (the strongest single factor) | Hopelessness |
+| Alcohol or drug use | Agitation, severe anxiety, sleeplessness |
+| Long-term pain or illness | Voices or delusions |
+| Living alone | Recent loss, humiliation, debt or legal trouble |
+| Male sex, for death by suicide; female sex, for attempts | Means within easy reach |
 
-### What to do with what you find
-- **Low risk** (passive thoughts, no plan, strong protective factors): treat the depression, agree a safety plan, review regularly.
-- **Moderate risk** (active thoughts, vague plan): closer follow-up, involve family with consent, remove means, consider specialist input.
-- **High risk** (clear plan, intent, means, recent attempt, psychosis): urgent specialist assessment, consider admission, do not leave alone.
+Two times need special care: the **weeks after leaving hospital**, and **early recovery**. In early recovery, energy may come back before mood does. The person who had no strength to act now has it, while the hopelessness is still there. So see people more often, not less, in the first weeks of treatment.
 
-**Means restriction saves lives.** In India, pesticide poisoning has been a leading method, especially in rural areas; banning the most toxic pesticides and storing others safely reduces deaths. In cities, limit stocks of medicines at home.
+### What holds a person
+Ask about these as carefully as about risk, because your plan will be built from them.
 
-### A safety plan, in the person's own words
+- Reasons for living, such as children or a promise.
+- Family or friends who listen.
+- Faith, or moral objections to suicide.
+- Being engaged in treatment, and having solved problems before.
+- Having no access to means.
+
+But do not be calmed too easily. "She would never, she has children" has been said about many mothers who died.
+
+### From answers to an explanation
+It is tempting to end with one word: low, moderate or high risk. **Do not base care on such a word.** These labels do not predict who will die, and they do not tell the next person what to do. "Low" can also make a tired team relax about someone in real danger. The reason is explained in [[why suicide cannot be predicted -> suicide/4.1]].
+
+Write a [[risk formulation = a short account of why this person is suicidal now, what protects them, and the plan]] instead. For Vikram: "Thoughts of ending his life for two weeks, since a poor review at work, stronger when he is alone in the evening. He has thought of a way and has the means at home. His daughter keeps him going. Being alone or drinking would make it worse." Now the plan almost writes itself. The method is in [[what to establish -> suicide/2.2]].
+
+### Match care to the person's needs
+**Whatever you find, a trainee tells the supervisor or psychiatrist the same day**, even when the person seems better.
+
+Everyone who has suicidal thoughts gets a written safety plan, treatment for the depression and an early date to meet again. What you add depends on what this person needs to be safe **now**.
+
+- **Thoughts, no plan or intent, and people around who help**: care at home, with close follow-up.
+- **Severe distress, but able to work with you**: daily contact, someone at home, and family involved with consent.
+- **Cannot stay safe, means to act, has just made an attempt, or is psychotic or very agitated**: a psychiatrist today, and hospital is considered.
+
+### When you must act this minute
+:::safety Do not leave the person alone
+If there is a plan with intent, or means within reach and steps already taken, **do not leave the person alone**. Call the psychiatrist or emergency services now. When life is in danger, safety comes before confidentiality: tell those who must know, and tell the person that you are doing so.
+:::
+
+Write down what you asked, what was said, whom you told, and when. Needs change, so ask again at every visit. More is in [[level of care -> suicide/3.1]].
+
+### Making the surroundings safer
+Many suicidal crises are short. Distance between a person and the means gives time for the urge to pass and for someone to come. This is why [[means restriction = making the ways to end one's life harder to reach]] saves lives, at home and in the laws of a country.
+
+Ask in general terms: "Is there anything at home that worries you on your worst nights? Who could keep it for you?" Agree who will lock it away or remove it. Ask a relative to hold medicines and give a few days' supply. At the next contact, check that it was done.
+
+### A safety plan in the person's own words
+A [[safety plan = a short written list of steps the person will take when suicidal thoughts come]] is written together, on one page or in the phone. It is not a promise "not to do anything". Such promises do not protect.
+
 1. My warning signs.
 2. Things I can do on my own to cope.
-3. People and places that distract me.
+3. People and places that take my mind off it.
 4. People I can ask for help.
 5. Professionals and services I can contact.
 6. Making my surroundings safe.
 
-:::safety A brief note on help in India
-This platform is for learning, not a help service. In India, Tele-MANAS, the national tele-mental health service, can be reached free on **14416**. In any emergency, contact local emergency services or go to the nearest hospital.
+Under step 1 Vikram wrote, "Sitting in the car after work, not going in." That is a good warning sign, because only he could have written it. The full method is in [[safety planning, step by step -> suicide/3.1]].
+
+:::safety Help in India
+Tele-MANAS, the national tele-mental health service, answers free on **14416**, day and night. In an emergency call **112** or go to the nearest hospital. This platform is for learning, not a help service.
 :::
 
 :::recall
@@ -1091,40 +1597,76 @@ Q: Which statement about asking about suicide is TRUE?
 - It should wait until the second visit
 - *Asking directly and calmly is safe and may bring relief
 - Only psychiatrists may ask
-> Every clinician should ask, at every assessment.
+> Asking directly and calmly is safe and may bring relief. It does not plant the idea in the patient's mind. Waiting until the second visit can be too late. It is not only for psychiatrists: everyone who assesses a person asks.
 
 Q: A depressed man has a plan to take pesticide, has bought it, and says he cannot see any future. The best action is:
 - Start an SSRI and review in a month
 - Give him a safety plan and send him home alone
 - *Urgent specialist assessment, keep him safe and not alone, remove means, consider admission
 - Tell his employer
-> Plan, intent and means mean high risk: act the same day.
+> Urgent assessment, company and removing the means are needed today, because plan, intent and means are all there. An SSRI and review in a month leaves him in danger for weeks. A safety plan and home alone leaves him alone with the means. Telling his employer breaks trust and protects nobody.
 :::
 
 ## 3.5 Putting it together: the formulation [core][beginner]
-A diagnosis says **what**. A formulation says **why this person, why now, and what will help**. The commonest frame is the **5 Ps**.
+You have a diagnosis, a risk assessment and a life story. Now they must become one thought. A diagnosis says **what**. A formulation says **why this person, why now, and what will help**.
 
-| P | Question | Example |
+### The 5 Ps
+The commonest frame has five headings, all beginning with P.
+
+{rows}
+| P | The question it answers | Example |
 |---|---|---|
-| Presenting problem | What is happening now? | Moderate depressive episode with early waking and guilt |
-| Predisposing | What made this person vulnerable? | Mother had depression; strict, critical upbringing |
-| Precipitating | What triggered it now? | Failed promotion; father's stroke |
-| Perpetuating | What keeps it going? | Withdrawal, rumination, poor sleep, no confidant, alcohol |
-| Protective | What strengths can we use? | Close sister, faith, stable job, good past response to treatment |
+| Presenting | What is happening now? | A moderate depressive episode, early waking, guilt |
+| [[Predisposing = what made the person easier to hurt, long before the illness]] | What made this person vulnerable? | Mother had depression; strict, critical upbringing |
+| [[Precipitating = what set the illness off now]] | What triggered it now? | Failed promotion; father's stroke |
+| [[Perpetuating = what keeps the illness going]] | What keeps it going? | Withdrawal, rumination, alcohol, no one to confide in |
+| [[Protective = the strengths and supports that help the person]] | What strengths can we use? | Close sister, faith, stable job, did well with treatment before |
 
-Arrange the factors under **biological, psychological and social** headings, and the formulation becomes a grid. The perpetuating column is the most useful: it is your treatment plan in disguise.
+A fire is a good way to remember them. Predisposing is dry wood. Precipitating is the match. Perpetuating is the wind. Protective is the water you have near.
+
+### The treatment plan in disguise
+Of the five, **perpetuating** is the most useful. You cannot change a mother's illness or undo a lost promotion. You can change what blows on the fire today.
+
+So read each perpetuating factor as an instruction:
+
+- Withdrawal: plan small activities.
+- Rumination at night: work on thoughts, and a sleep routine.
+- Alcohol every evening: talk about drinking, and offer help.
+- No one to confide in: bring in the sister.
+
+Then look at protective factors and ask, "Which of these can carry part of the plan?"
+
+### Ananya, step by step
+Answer each question before you open it.
 
 :::widget worked
-{"title": "Formulating Ananya's depression", "steps": [{"q": "Ananya, 22, a final-year engineering student in Chennai, has had low mood, no interest, poor sleep, guilt and poor focus for over a month after failing a placement interview. Her father, a strict man, says she has 'shamed the family'. Her grandmother had 'nervous breakdowns'. She stays in her hostel room scrolling at night, skips meals, and has stopped calling her best friend. She sings in a choir and has a supportive aunt. What is the presenting problem?", "a": "A major depressive episode, probably moderate, without psychotic features. Risk must be asked about and recorded."}, {"q": "List the predisposing factors (biological, psychological, social).", "a": "Biological: family history (grandmother). Psychological: likely perfectionistic, approval-seeking beliefs ('I must succeed to be accepted') from a critical upbringing. Social: high-pressure academic setting."}, {"q": "What precipitated it?", "a": "Failing the placement interview, plus her father's shaming response."}, {"q": "What keeps it going?", "a": "Social withdrawal, rumination at night, phone use and late sleep, skipped meals, loss of choir and friendship (fewer rewards), and the belief 'I am a failure'."}, {"q": "What protects her?", "a": "Her aunt, her best friend, singing, her intelligence and her past achievements."}, {"q": "Turn the perpetuating factors into a plan.", "a": "Behavioural activation (choir, calls to her friend, meals), a sleep routine with the phone out of the room, CBT for 'I am a failure', a family session to help her father respond differently, a safety plan, and an antidepressant if moderate symptoms persist or worsen."}], "yourTurn": [{"q": "Raju, 55, a farmer from Karnataka, is depressed after crop failure and a loan he cannot repay. He drinks every night and has stopped going to the panchayat. Name one perpetuating factor and the matching intervention.", "a": "For example: nightly drinking (worsens mood and sleep, raises suicide risk) matched with brief alcohol intervention; or withdrawal from the panchayat matched with activity scheduling; or debt matched with problem-solving and linking to debt relief or a social worker. Also ask about pesticides at home."}]}
+{"title": "Formulating Ananya's depression", "steps": [{"q": "Ananya, 22, a final-year engineering student in Chennai, has had low mood, no interest, poor sleep, guilt and poor focus for over a month after failing a placement interview. Her father, a strict man, says she has 'shamed the family'. Her grandmother had 'nervous breakdowns'. She stays in her hostel room scrolling at night, skips meals, and has stopped calling her best friend. She sings in a choir and has a supportive aunt. What is the presenting problem?", "a": "A major depressive episode, probably moderate, without psychotic features. Risk must be asked about and recorded."}, {"q": "List the predisposing factors (biological, psychological, social).", "a": "Biological: family history (grandmother). Psychological: likely perfectionistic, approval-seeking beliefs ('I must succeed to be accepted') from a critical upbringing. Social: high-pressure academic setting."}, {"q": "What precipitated it?", "a": "Failing the placement interview, plus her father's shaming response."}, {"q": "What keeps it going?", "a": "Social withdrawal, rumination at night, phone use and late sleep, skipped meals, loss of choir and friendship (fewer rewards), and the belief 'I am a failure'."}, {"q": "What protects her?", "a": "Her aunt, her best friend, singing, her intelligence and her past achievements."}, {"q": "Turn the perpetuating factors into a plan.", "a": "Behavioural activation (choir, calls to her friend, meals), a sleep routine with the phone out of the room, CBT for 'I am a failure', a family session to help her father respond differently, a safety plan, and an antidepressant if moderate symptoms persist or worsen."}], "yourTurn": [{"q": "Raju, 55, a farmer from Karnataka, is depressed after crop failure and a loan he cannot repay. He drinks every night and has stopped going to the panchayat. Name one perpetuating factor and the matching intervention.", "a": "For example: nightly drinking (worsens mood and sleep, raises suicide risk) matched with brief alcohol intervention; or withdrawal from the panchayat matched with activity scheduling; or debt matched with problem-solving and linking to debt relief or a social worker. Also ask directly about thoughts of suicide, and make the home safer with his family."}]}
+:::
+
+### Cross the Ps with body, mind and world
+To check that you have not forgotten a side, sort the same facts again as **biological, psychological and social**. Here is Ananya's.
+
+{rows}
+| Side | What belongs there |
+|---|---|
+| Biological | A grandmother with "nervous breakdowns"; broken sleep; skipped meals |
+| Psychological | The belief that she must succeed to be accepted; rumination at night; "I am a failure" |
+| Social | A failed placement interview; a father who says she shamed the family; a supportive aunt; a choir she no longer attends |
+
+If one row is empty, that is usually a question you have not asked. This view of illness has its own page, [[the biopsychosocial model -> applied/1.2]].
+
+### Writing it down
+A formulation is a short paragraph, not a list. It should sound like an explanation that the patient would recognise.
+
+:::word A formulation in four sentences
+"Ananya, 22, presents with a first depressive episode of moderate severity after failing a placement interview, a failure her father met with shame. A family history and a strict, critical upbringing, which taught her that she is accepted only when she succeeds, made her vulnerable. Withdrawal from friends and choir, rumination, late nights and missed meals keep it going. Her aunt, her best friend and her love of singing are strengths on which the plan can be built."
 :::
 
 :::word The diagnosis line
-"Major depressive disorder, single episode, moderate, with anxious distress. Passive death wishes, no plan or intent; low current risk; safety plan agreed. Insight grade 4."
+"Major depressive disorder, single episode, moderate, with anxious distress. Passive death wishes, no plan or intent; safety plan agreed. Insight grade 4."
 :::
 
-:::widget layers
-{"title": "The biopsychosocial formulation, as rings", "shape": "rings", "layers": [{"label": "Biological", "detail": "Ananya: a grandmother with 'nervous breakdowns', broken sleep, skipped meals. These set the body's vulnerability and keep the episode going."}, {"label": "Psychological", "detail": "A belief that she must succeed to be accepted, rumination at night, the thought 'I am a failure'."}, {"label": "Social", "detail": "A failed placement interview, a father who says she has shamed the family, a supportive aunt and a choir that she has stopped attending."}]}
-:::
+Share it with her in plain words and ask, "Does this fit? What have I missed?" Her corrections make it better, and being understood is already a part of treatment. A filled-in example is in [[the summary and the formulation -> case-sheet/3.1]].
 
 :::recall
 1. What are the 5 Ps? || Presenting, predisposing, precipitating, perpetuating, protective.
@@ -1138,38 +1680,62 @@ Q: In a formulation, "spends all day in bed avoiding friends" is best placed as 
 - Precipitating factor
 - *Perpetuating factor
 - Protective factor
-> Withdrawal keeps depression going, and points straight to behavioural activation.
+> Perpetuating factor is right: staying in bed and avoiding friends keeps the depression going, and it points to behavioural activation. A predisposing factor would lie long before the illness. A precipitating factor would be the trigger. A protective factor would help her.
 :::
-
-A filled-in 5 Ps picture is in **Writing the case sheet and formulation**, section 3.1.
-
 
 # Part IV · Treating it
 
 ## 4.1 Stepped care [core][beginner]
-Treatment matches severity and risk. Everyone starts at step 1; people move up if they are more severe or do not improve.
+Your formulation told you what keeps this person ill. Treatment works on exactly those things. The first decision is how much treatment, and how soon.
 
-| Step | Who | What |
-|---|---|---|
-| 1 | Everyone | Assessment, explanation of the illness, safety plan, sleep and activity advice, follow-up |
-| 2 | Mild | Guided self-help, behavioural activation, problem-solving, group exercise, brief CBT. Antidepressants are not routinely first choice for mild depression, unless the person prefers them, has had moderate or severe episodes before, or mild symptoms persist |
-| 3 | Moderate to severe | An antidepressant (usually an SSRI) **plus** a psychological therapy (CBT, behavioural activation, interpersonal therapy) |
-| 4 | Severe, psychotic, high risk, refusing food and fluids, catatonic | Specialist care; antidepressant plus antipsychotic, or **ECT**; admission if unsafe |
+### Match the step to the person
+[[Stepped care = starting with the lightest treatment likely to work, and moving up when it is not enough]] keeps two mistakes away. One is giving a person with a mild low a strong treatment they do not need. The other is giving a person who has stopped eating a leaflet.
 
-:::widget worked
-{"title": "A stepped treatment plan", "steps": [{"q": "Neha, 29, a teacher in Jaipur, has a first episode: low mood, poor sleep, guilt and poor focus for over a month. PHQ-9 is 16. She has passive death wishes, no plan, strong family support and no past highs. Thyroid tests are normal. Where does she sit in stepped care?", "a": "Step 3: moderately severe depression. Offer an antidepressant plus a psychological therapy, with a safety plan."}, {"q": "Which antidepressant would you suggest first, and why?", "a": "An SSRI such as sertraline or escitalopram: effective, well tolerated, safer in overdose than tricyclics. Choose with her, considering side effects she wants to avoid, other medicines, and any plans for pregnancy."}, {"q": "What do you tell her about the first days and when to come back?", "a": "Side effects such as nausea or restlessness can come before benefit and usually ease. Some improvement is often visible early; full effect builds over a longer stretch. Review soon, earlier if young or at risk, and return at once if suicidal thoughts worsen."}, {"q": "What psychological help do you add?", "a": "Behavioural activation or CBT, weekly if possible; in a busy public clinic, a trained lay counsellor programme or group work. Involve her husband with her consent."}, {"q": "At review there is no improvement at all despite taking it daily at a good dose. What now?", "a": "Recheck the diagnosis (including past highs), adherence, alcohol and stressors. Then raise the dose, or switch. Keep the therapy going."}, {"q": "She recovers fully. How long does treatment continue?", "a": "Continue the same dose for several months after full remission (you will guess how long in 4.3), then taper slowly with a plan for early warning signs."}], "yourTurn": [{"q": "Suresh, 63, has severe depression with delusions that he has ruined his family and has stopped eating and drinking for three days. Where is he in stepped care, and what are the options?", "a": "Step 4: severe psychotic depression with food and fluid refusal. Urgent specialist care and admission; ECT is the fastest and most effective option; alternatively an antidepressant plus an antipsychotic. Monitor hydration, kidney function and physical health."}]}
-:::
+Everyone gets step 1. After that, people **enter at the step their severity and risk call for**. Nobody with severe illness has to climb up from the bottom.
 
 :::widget flow
 {"title": "The stepped-care pathway", "layout": "chain", "nodes": [{"id": "a", "label": "Step 1: everyone", "detail": "Assessment, a plain explanation, a safety plan, sleep and activity advice, and a date to review."}, {"id": "b", "label": "Step 2: mild", "detail": "Guided self-help, behavioural activation, problem-solving, group exercise or brief CBT."}, {"id": "c", "label": "Step 3: moderate to severe", "detail": "An antidepressant (usually an SSRI) plus a psychological therapy."}, {"id": "d", "label": "Step 4: severe, psychotic or high risk", "detail": "Specialist care; antidepressant plus antipsychotic, or ECT; admission if unsafe."}], "edgeLabels": {"a>b": "if mild", "b>c": "if not improving or more severe", "c>d": "if severe, psychotic or unsafe"}, "caption": "People enter at the step their severity and risk call for, and move up if they do not improve."}
 :::
 
+### What each step looks like
+- **Step 1** is more than politeness. Explaining the illness, agreeing a safety plan, simple advice on sleep and activity, and a date to return already help many people.
+- **Step 2, mild.** Guided self-help, behavioural activation, problem-solving, group exercise or brief CBT.
+- **Step 3, moderate to severe.** An antidepressant, usually an [[SSRI = selective serotonin reuptake inhibitor: a medicine that keeps more serotonin in the gap between nerve cells]], **plus** a psychological therapy.
+- **Step 4, severe or unsafe.** Psychosis, immediate danger from suicide, refusing food and fluids, or catatonia. Specialist care the same day. The options are an antidepressant with an antipsychotic, or [[electroconvulsive therapy = a brief, controlled seizure given under anaesthesia to treat severe illness, or ECT]].
+
+Why not a tablet for everyone? In mild depression, medicines do little better than dummy tablets, while side effects are just as real. They are still reasonable in three cases: the person prefers them, has had moderate or severe episodes before, or the mild symptoms will not go.
+
+### Neha's plan
+:::widget worked
+{"title": "A stepped treatment plan", "steps": [{"q": "Neha, 29, a teacher in Jaipur, has a first episode: low mood, poor sleep, guilt and poor focus for over a month. PHQ-9 is 16. She has passive death wishes, no plan, strong family support and no past highs. Thyroid tests are normal. Where does she sit in stepped care?", "a": "Step 3: moderately severe depression. Offer an antidepressant plus a psychological therapy, with a safety plan."}, {"q": "Which antidepressant would you suggest first, and why?", "a": "An SSRI such as sertraline or escitalopram: effective, well tolerated, safer in overdose than tricyclics. Choose with her, considering side effects she wants to avoid, other medicines, and any plans for pregnancy."}, {"q": "What do you tell her about the first days and when to come back?", "a": "Side effects such as nausea or restlessness can come before benefit and usually ease. Some improvement is often visible early; full effect builds over a longer stretch. Review soon, earlier if young or at risk, and return at once if suicidal thoughts worsen."}, {"q": "What psychological help do you add?", "a": "Behavioural activation or CBT, weekly if possible; in a busy public clinic, a trained lay counsellor programme or group work. Involve her husband with her consent."}, {"q": "At review there is no improvement at all despite taking it daily at a good dose. What now?", "a": "Recheck the diagnosis (including past highs), adherence, alcohol and stressors. Then raise the dose, or switch. Keep the therapy going."}, {"q": "She recovers fully. How long does treatment continue?", "a": "Continue the same dose for several months after full remission, then taper slowly with a plan for early warning signs."}], "yourTurn": [{"q": "Suresh, 63, has severe depression with delusions that he has ruined his family and has stopped eating and drinking for three days. Where is he in stepped care, and what are the options?", "a": "Step 4: severe psychotic depression with food and fluid refusal. Urgent specialist care and admission; ECT is the fastest and most effective option; alternatively an antidepressant plus an antipsychotic. Monitor hydration, kidney function and physical health."}]}
+:::
+
+### Not eating or drinking is an emergency
+Suresh, at the end of that exercise, had taken nothing for three days. Remember him.
+
+:::safety When depression stops a person eating and drinking
+Severe depression can kill without suicide, through loss of water and salts, kidney failure or infection. A person who is refusing fluids, is mute or hardly moving, or believes they do not deserve food needs a hospital **today**. Do not wait for a tablet to work.
+:::
+
 ### When the family has other plans
-In India the family is usually part of treatment. Beliefs about cause (karma, nazar, spirit possession) and preferred healers (temples, dargahs, babas) are common. Working **with** them, not against them, keeps the patient in care.
+In India the family is usually part of treatment. Many hold beliefs about cause, such as karma, nazar or spirit possession, and trust a temple, a dargah or a healer. If you fight the belief, you lose the patient. If you respect the belief and are clear about the danger, you often keep both.
 
 :::widget decide
 {"scene": "Lakshmi, 41, from a village near Madurai, has severe depression. She has barely eaten in a week, is slowed and says she should be punished. Her husband and brother say they will take her to a temple healer and refuse medicines and ECT. 'Doctors only give sleeping pills,' says her brother.", "ask": "What is your best approach?", "choices": [{"label": "Tell them they are superstitious and that you will call the police if they leave", "verdict": "harm", "outcome": "The family takes her away angrily. She is admitted elsewhere a week later, severely dehydrated.", "why": "Threats and contempt destroy trust and push the family away from care."}, {"label": "Accept the refusal, discharge her and ask them to come back if things get worse", "verdict": "harm", "outcome": "Lakshmi's food and fluid refusal continues at home.", "why": "She is at serious physical risk. Simply discharging her ignores your duty of care."}, {"label": "Listen to their beliefs, explain in plain words that her illness is treatable and that refusing food is dangerous, suggest that prayers and treatment can go together, and if she lacks capacity and is at risk, use supported admission under the Mental Healthcare Act 2017 with the family involved", "verdict": "best", "outcome": "The family agrees to admission if they can visit the temple on Sunday. She improves with treatment, and they become allies.", "why": "Respecting beliefs while being clear about risk usually wins cooperation. The Act allows supported admission when a person with severe illness cannot make the decision and is at risk, with safeguards."}]}
 :::
+
+### What the law allows
+The [[Mental Healthcare Act 2017 = the Indian law on the rights, admission and treatment of people with mental illness]] starts from the view that a person can decide for themselves. Illness alone does not remove that right.
+
+[[Capacity = being able to understand the information, weigh it, and make and communicate a decision]] is judged for this decision, at this time. A **supported admission** without the person's own consent needs all of these:
+
+- a severe mental illness;
+- recent danger to themselves or others, or being unable to care for themselves to the point of harm;
+- a need for so much support that nothing less restrictive will do.
+
+The [[nominated representative = the person chosen to support a patient and speak for them under the Act]] applies for it, and qualified professionals must assess the person independently.
+
+The steps and time limits are in [[admission and emergency treatment -> ethics-law/2.3]].
 
 :::recall
 1. Outline the four steps of stepped care. || Assess and explain; mild: self-help, BA, CBT; moderate-severe: antidepressant plus therapy; severe or psychotic: specialist, antipsychotic or ECT, admission.
@@ -1183,91 +1749,82 @@ Q: A woman with mild depression for a month, no risk, asks for "the strongest ta
 - *Guided self-help or behavioural activation, with review
 - ECT
 - Admission
-> Medicines show the clearest benefit in moderate to severe depression.
+> Guided self-help or behavioural activation, with review, is the right step for mild depression without risk. A high-dose antidepressant plus a benzodiazepine brings side effects and dependence for little gain. ECT and admission belong to severe or unsafe illness.
 :::
 
 ## 4.2 Antidepressants: the medicines [core][beginner]
-### The main classes
-| Class | Examples | How they work, in short |
-|---|---|---|
-| SSRIs | Sertraline, escitalopram, fluoxetine, paroxetine, citalopram, fluvoxamine | Block the serotonin recycling pump (SERT) |
-| SNRIs | Venlafaxine, desvenlafaxine, duloxetine | Block serotonin and noradrenaline pumps |
-| NaSSA | Mirtazapine | Blocks alpha-2 brakes and some serotonin receptors; strongly blocks histamine (sleepy, hungry) |
-| NDRI | Bupropion | Blocks noradrenaline and dopamine pumps |
-| Multimodal | Vortioxetine | Blocks SERT and acts on several serotonin receptors |
-| Melatonin agonist | Agomelatine | Acts on melatonin receptors and blocks 5HT2C |
-| Tricyclics (TCAs) | Amitriptyline, imipramine, clomipramine, nortriptyline | Block serotonin and noradrenaline pumps, plus many unwanted receptors; dangerous in overdose |
-| MAOIs | Phenelzine, tranylcypromine, moclobemide | Stop the enzyme that breaks monoamines down; diet and drug interactions |
+At step 3 you will meet these medicines every day. A psychologist does not prescribe them, but patients will ask you about them, and you must know what they do.
 
-:::widget synapse
-{"drug": "ssri"}
+### The one idea behind most of them
+Remember the nerve cell that releases serotonin into a tiny gap. Normally a [[reuptake pump = a protein that pulls a messenger back into the cell that released it]] clears it away in moments. Most antidepressants block such a pump, so the messenger stays longer.
+
+:::widget link
+{"home":"antidepressants/2.1","kind":"release","title":"What an SSRI changes at the synapse","note":"The change in the gap is fast. The change in mood is slow, because receptors and circuits need time to adapt."}
 :::
+
+A second group blocks an enzyme, a third acts directly on receptors. All of them lead to the same slow repair described in [[the biology at a glance -> depression/2.1]].
+
+### The first group: the usual choices
+{rows}
+| Class | Examples | In short |
+|---|---|---|
+| SSRIs | Sertraline, escitalopram, fluoxetine, paroxetine, citalopram, fluvoxamine | Block the serotonin pump |
+| [[SNRIs = medicines that block both the serotonin and the noradrenaline pump]] | Venlafaxine, desvenlafaxine, duloxetine | Block two pumps; some also help pain |
+| NaSSA | Mirtazapine | Lifts a brake on both messengers; blocks histamine, so people feel sleepy and hungry |
+| NDRI | Bupropion | Blocks the noradrenaline and dopamine pumps |
+
+The names are only descriptions. NaSSA stands for noradrenergic and specific serotonergic antidepressant, and NDRI for noradrenaline and dopamine reuptake inhibitor.
+
+### The second group: newer and older
+{rows}
+| Class | Examples | In short |
+|---|---|---|
+| Multimodal | Vortioxetine | Blocks the serotonin pump and acts on several serotonin receptors |
+| Melatonin agonist | Agomelatine | Acts on melatonin receptors, the body's night signal; blocks 5HT2C. Liver tests are needed |
+| [[Tricyclics = older antidepressants that block two pumps and many other receptors, or TCAs]] | Amitriptyline, imipramine, clomipramine, nortriptyline | Work well, but with more side effects |
+| [[MAOIs = monoamine oxidase inhibitors: medicines that stop the enzyme which breaks monoamines down]] | Phenelzine, tranylcypromine, moclobemide | Need care with food and other medicines |
+
+:::safety Tricyclics are dangerous in overdose
+They can stop the heart's normal rhythm and cause seizures. So they are not a first choice for anyone at risk of suicide, and only small amounts should be kept at home.
+:::
+
+### Which one first?
+For most people the answer is an **SSRI**. They work, people tolerate them, and they are much safer in overdose. After that, let the person choose with you.
+
+{rows}
+| If this matters | Think of | But remember |
+|---|---|---|
+| Heart disease, pregnancy or breastfeeding | Sertraline | Decide together with the other doctors |
+| Poor sleep and poor appetite | Mirtazapine | Weight gain |
+| Sexual side effects or sleepiness are a worry | Bupropion | Not in epilepsy or eating disorders: it lowers the [[seizure threshold = how easily the brain can be pushed into a fit]] |
+| Pain is a big part | Duloxetine | Not in liver disease or heavy drinking |
+
+Also ask: what helped you before? What helped your brother or mother? What can you afford every month? Doses are kept with each medicine, in [[SSRIs -> antidepressants/2.1]] and the pages after it.
+
+### When does it start to work?
+Patients are often told, "Nothing will happen for a month." Is that right?
 
 :::widget guess
-{"prompt": "In people who will respond to an antidepressant, by when does some improvement usually start to show?", "min": 0, "max": 8, "unit": "weeks", "answer": [1, 2], "reveal": "Usually within the first 1 to 2 weeks; full benefit builds over several more. The old idea that 'nothing happens for a month' is a myth. If there is no improvement at all after 3 to 4 weeks at a good dose, that medicine is unlikely to work at that dose, so the plan should change.", "clinician": "Pooled trial data show the fastest rate of improvement in weeks 1 to 2; in individual practice an effect is usually seen by week 2. No discernible improvement by week 3 to 4 at a therapeutic dose predicts non-response: increase the dose or switch. Partial improvement at week 4 may still become full response, so continue."}
+{"prompt":"In people who will respond to an antidepressant, by when does some improvement usually start to show?","min":0,"max":8,"unit":"weeks","answer":[1,2],"reveal":"Usually within the first 1 to 2 weeks; full benefit builds over several more. The old idea that 'nothing happens for a month' is a myth. If there is no improvement at all after 3 to 4 weeks at a good dose, that medicine is unlikely to work at that dose, so the plan should change.","clinician":"The fastest rate of improvement is in weeks 1 and 2. Partial improvement at week 4 can still become a full response, so continue. No improvement at all by week 3 to 4 means that the prescriber should raise the dose or switch."}
 :::
 
-:::widget journey
-{"drug": "sertraline", "target": "serotonin transporters (SERT) on serotonin neurons from the raphe nuclei, which project to the cortex and limbic system", "routes": ["oral"], "notes": {"gut": "Sertraline is absorbed slowly; taking it with food raises absorption a little and eases early nausea.", "liver": "Several CYP enzymes (including CYP2C19 and CYP2B6) share its breakdown, so single-gene differences and interactions matter less than with fluoxetine or paroxetine.", "blood": "Most of it is bound to blood proteins. Its half-life is about a day, so once-daily dosing works and steady state comes within about a week.", "out": "Broken down in the liver to a weaker metabolite, then removed in urine and faeces."}, "caption": "Blocking SERT happens within hours of reaching the brain; the slow adaptations that lift mood come later."}
+This changes what you do. See the person in the first two weeks, and measure. A small early lift, such as sleeping an hour longer, is a good sign. Show it to the patient, who often cannot see it.
+
+### How one tablet travels
+A tablet of sertraline has to pass the gut and the liver before it reaches the brain. Some is lost on the way.
+
+:::widget link
+{"home":"antidepressants/0.3","kind":"journey","title":"The journey of a sertraline tablet","note":"About one day passes before the level in the blood halves, so one tablet a day is enough, and the level becomes steady after about a week."}
 :::
 
-### Choosing a first antidepressant
-- **SSRIs first** for most people: effective, tolerable, safer in overdose.
-- **Sertraline** is a common first choice: well studied in heart disease and widely used around pregnancy and breastfeeding.
-- **Mirtazapine** if poor sleep and poor appetite are major problems, or sexual side effects must be avoided (but weight gain).
-- **Bupropion** if sexual side effects or sleepiness must be avoided (but avoid in epilepsy and eating disorders).
-- **Duloxetine** if pain is prominent.
-- **Avoid tricyclics** as a first choice in anyone at risk of overdose.
-- Consider what helped before, what helped a close relative, other medicines, cost and availability.
-
-:::student
-### Typical adult daily doses (educational only)
-These ranges are for learning. They are not advice for anyone to take or change a medicine.
-
-| Medicine | Typical adult daily range |
-|---|---|
-| Sertraline | 50 to 200 mg |
-| Escitalopram | 10 to 20 mg |
-| Fluoxetine | 20 to 60 mg |
-| Mirtazapine | 15 to 45 mg (at night) |
-| Venlafaxine (slow release) | 75 to 225 mg |
-| Duloxetine | 60 mg (up to 120 mg) |
-| Amitriptyline | 75 to 150 mg (at night) |
-:::
-
-:::clinician
-### Dosing (for learning; check current guidelines)
-Common Indian brand names are examples only; brands change.
-
-| Medicine | Start | Usual range | Maximum | Indian brands | Key notes |
-|---|---|---|---|---|---|
-| Sertraline | 50 mg (25 mg if anxious or frail) | 50 to 200 mg | 200 mg | Serta, Daxid, Zosert | Raise in 25 to 50 mg steps; well studied after heart attack |
-| Escitalopram | 10 mg (5 mg if anxious or older) | 10 to 20 mg | 20 mg (10 mg over 65) | Nexito, Stalopam | Dose-related QT prolongation |
-| Citalopram | 20 mg | 20 to 40 mg | 40 mg (20 mg over 65) | | QT prolongation; avoid with other QT drugs |
-| Fluoxetine | 20 mg | 20 to 60 mg | 60 mg (80 mg in some countries) | Fludac, Flunil, Prodep | Very long-lived metabolite; strong CYP2D6 inhibitor; can be activating |
-| Paroxetine | 20 mg | 20 to 50 mg | 50 mg | Pexep | Worst discontinuation; anticholinergic; avoided in pregnancy |
-| Fluvoxamine | 50 mg at night | 100 to 300 mg | 300 mg | Fluvoxin | Inhibits CYP1A2 (raises clozapine, theophylline, caffeine) |
-| Venlafaxine XR | 37.5 to 75 mg | 75 to 225 mg | 375 mg (specialist) | Venlor, Veniz XR | Check blood pressure; marked discontinuation |
-| Duloxetine | 30 to 60 mg | 60 mg | 120 mg | Duvanta, Dulane | Pain; avoid in liver disease and heavy alcohol use |
-| Mirtazapine | 15 mg at night | 15 to 45 mg | 45 mg | Mirtaz, Mirnite | Sedation and weight gain; little sexual dysfunction |
-| Bupropion SR | 150 mg in the morning | 150 to 300 mg | 450 mg (XL) | Bupron SR | Seizure risk rises with dose; no sexual dysfunction |
-| Vortioxetine | 10 mg (5 mg over 65) | 5 to 20 mg | 20 mg | | Nausea common early |
-| Agomelatine | 25 mg at bedtime | 25 to 50 mg | 50 mg | | Liver tests at baseline and repeatedly early in treatment |
-| Amitriptyline | 25 to 50 mg at night | 75 to 150 mg | 200 mg (higher only as inpatient) | Tryptomer | ECG if cardiac risk; lethal in overdose |
-| Imipramine | 25 to 75 mg | 100 to 200 mg | 300 mg | Depsonil | As above |
-
-**Titration.** Start low in the anxious, the old and the medically ill. Raise when the dose is tolerated and response is partial or absent, judging timing by the early-response guess above. In the elderly, "start low, go slow", but still reach a therapeutic dose.
-
-**Baseline checks.** Weight, blood pressure, sodium (older adults), liver tests (duloxetine, agomelatine), ECG if cardiac disease or before citalopram, escitalopram at high dose, or tricyclics.
-:::
+### Rohan and the forgotten highs
+Before any antidepressant, one question must be asked. See what happens with it, and without it.
 
 :::widget decide
 {"scene": "Rohan, 23, a call-centre worker in Gurugram, has had low mood, oversleeping and heavy limbs for over a month. He asks for fluoxetine 'like my friend got'. On careful questioning, he recalls a few days two years ago when he slept three hours a night, felt brilliant, talked non-stop and spent his savings on a bike. His mother says that 'it happened once more after that'. His uncle takes lithium.", "ask": "What is your plan?", "choices": [{"label": "Start fluoxetine 20 mg alone, as he requests", "verdict": "harm", "outcome": "Soon after, Rohan stops sleeping, becomes irritable and runs up debt. He is admitted with a manic episode.", "why": "Past hypomanic episodes plus a family history of bipolar disorder mean this is probably bipolar depression. An antidepressant alone can trigger mania, mixed states or rapid cycling."}, {"label": "Explain that his past highs change the picture, treat as bipolar depression (for example quetiapine, lurasidone, lamotrigine or lithium), start a mood chart and involve his mother", "verdict": "best", "outcome": "Rohan's mood steadies over the following weeks without a switch. He learns his early warning signs.", "why": "Antidepressant monotherapy is avoided in bipolar disorder. Evidence-based treatments for bipolar depression are used instead, with psychoeducation."}, {"label": "Refuse any treatment until a manic episode is seen", "verdict": "harm", "outcome": "Rohan stays depressed and stops attending.", "why": "The history already gives the answer. Waiting leaves a depressed young man untreated."}]}
 :::
 
-:::widget release
-{"transmitter": "serotonin", "title": "What antidepressants change at the serotonin synapse", "caption": "With an MAOI, breakdown inside the nerve ending is blocked, so more is stored and released. The change in the synapse is fast; the change in mood is slower, because it depends on receptors and circuits adapting."}
-:::
+Bipolar depression has its own medicines, described in [[bipolar depression -> bipolar/3.2]].
 
 :::recall
 1. Name eight classes of antidepressant with an example each. || SSRI, SNRI, NaSSA, NDRI, multimodal, melatonin agonist, TCA, MAOI.
@@ -1283,78 +1840,133 @@ Q: A young man with depression has a past episode of a week of no sleep, grandio
 - *Treat as bipolar depression and avoid antidepressant monotherapy
 - Amitriptyline alone
 - No treatment until he is seen manic
-> Past mania or hypomania means bipolar disorder.
+> Treating it as bipolar depression without an antidepressant alone is safest, because a week of no sleep, grandiosity and overspending was a high. Fluoxetine alone or amitriptyline alone can set off mania. No treatment until he is seen manic leaves him ill and at risk.
 
 Q: Which antidepressant is most dangerous in overdose?
 - Sertraline
 - Mirtazapine
 - *Amitriptyline
 - Escitalopram
-> Tricyclics block cardiac sodium channels: arrhythmia, seizures and death.
+> Amitriptyline is a tricyclic: in overdose it disturbs the heart rhythm and can cause seizures and death. Sertraline, mirtazapine and escitalopram are much safer, though no overdose is harmless and every one needs hospital.
 :::
 
 ## 4.3 Using antidepressants well [core][beginner]
-### SNRIs: a second pump
-:::widget synapse
-{"drug": "snri", "caption": "An SNRI blocks the serotonin pump and, especially at higher doses, the noradrenaline pump. Noradrenaline adds energy and pain relief, but also sweating, raised blood pressure and a fast pulse."}
-:::
+Many treatments fail not because the medicine was wrong, but because nobody explained it. This page is about the talk before the first tablet, the dangers to know, and the way out at the end.
 
 ### What to tell every patient at the start
-- How the medicine helps, and that it is **not addictive** and does not change personality.
-- Side effects often come first and usually fade: nausea, loose stools, headache, restlessness, sleep change.
-- **Sexual side effects** (low desire, delayed orgasm) are common and under-reported. Ask directly; there are options.
-- Take it every day. Do not stop suddenly.
-- Under 25: in the early phase, a small rise in suicidal thinking can occur. Report it at once.
-- Alcohol worsens depression and sleep.
-- When to come back, and who to call.
+- **How it helps.** It is **not addictive** and does not change who you are.
+- **Side effects often come first.** Nausea, loose stools, headache, restlessness or changed sleep. They usually fade in one to two weeks.
+- **Take it every day**, on good days too, and do not stop suddenly.
+- **Alcohol** worsens both depression and sleep.
+- **When to come back, and whom to call.** Give a date and a number.
+
+A person who has been warned about nausea says, "It's working through." A person who has not been warned says, "This tablet is poison," and stops on day three.
+
+### Watch closely in the first weeks
+:::safety Under 25, and early in treatment
+In children, teenagers and adults under 25, antidepressants can slightly raise suicidal thoughts in the first weeks. Everyone needs early review, and young people sooner, usually within a week. Tell the patient and family to call **the same day** for new or stronger suicidal thoughts, great restlessness, or a sudden odd "high" with little need for sleep.
+:::
+
+This is not a reason to leave a severe depression untreated, which is the greater danger. It is a reason to see the person early.
+
+### Ask about sex, because they will not tell you
+Low desire and delayed orgasm are common with SSRIs and SNRIs, and rarely mentioned. Many people simply stop the tablets. So ask as you would about sleep: "These medicines often affect sex life. Has that happened to you?" There are answers: waiting, a lower dose, or a change of medicine. All of these go through the prescriber.
+
+### A second pump: what SNRIs add
+An SNRI blocks the noradrenaline pump as well, more so at higher doses. That can add energy and pain relief. It can also add sweating, a fast pulse and raised blood pressure, so blood pressure is checked.
+
+:::widget link
+{"home":"antidepressants/2.2","kind":"synapse","title":"Two pumps blocked","note":"Compare this with an SSRI: here a second messenger builds up too."}
+:::
+
+And why not simply give more and more? For most SSRIs the benefit levels off at ordinary doses, while side effects keep rising.
+
+:::deeper Why more is not always better
+The curve that links dose to effect has two parts. **Potency** is how much medicine is needed for an effect. **Efficacy** is how high the effect can go.
+
+An SSRI blocks about four fifths of the serotonin pumps at an ordinary dose. Doubling the dose can block only a little more, so the curve is nearly flat there. The side effects come from the same pumps in the gut and from other receptors, and they keep growing. You can move this curve yourself in [[receptors, doses and the shape of a response -> pharmacokinetics/0.4]].
+:::
+
+### Serotonin syndrome: learn this one by heart
+Too much serotonin at once is a medical emergency called [[serotonin syndrome]]. It usually follows a new combination: an SSRI with an MAOI, tramadol, linezolid (an antibiotic), pethidine, or St John's wort (a herbal remedy). It starts within hours, mostly within a day.
+
+Look for three groups of signs:
+
+- **Mind**: confusion, agitation.
+- **Body's automatic systems**: sweating, fever, fast heart, diarrhoea.
+- **Muscles**: tremor, overactive reflexes, and [[clonus = quick rhythmic jerks of a muscle when it is stretched, best seen at the ankle]]. **Clonus is the key sign.**
+
+:::safety What to do
+Stop the serotonin medicines and send the person to **emergency care now**. Do not wait for all the signs. In hospital, specialists may use cyproheptadine, which blocks serotonin. How it differs from a similar emergency caused by antipsychotics is in [[serotonin syndrome and NMS -> antidepressants/3.1]].
+:::
+
+### Five more risks, and who needs care
+{rows}
+| Risk | Who | What to do |
+|---|---|---|
+| Low sodium | Older adults; people on water tablets. Signs: confusion, falls, headache | Check sodium before and early on; test the same day if signs appear |
+| Bleeding | With painkillers such as ibuprofen, aspirin or blood thinners | Avoid the mix, or add a medicine to protect the stomach |
+| Heart rhythm ([[QT prolongation = a slower electrical reset of the heart, which can lead to a dangerous rhythm]]) | Citalopram and escitalopram, more at higher doses; tricyclics | ECG if there is heart disease; respect the maximum dose |
+| Switch to mania | Bipolar disorder | Ask about past highs; no antidepressant alone |
+| Falls | Older adults on tricyclics or mirtazapine | Lowest dose that works |
+
+### Medicines that do not mix
+- **MAOIs** and other antidepressants: never together without a specialist, and with a gap of weeks when changing. The gap is longest after fluoxetine, which leaves the body slowly. MAOIs also need a diet: old cheese and fermented foods contain [[tyramine = a substance in aged and fermented foods that can push blood pressure dangerously high with an MAOI]].
+- **Fluoxetine and paroxetine** block a liver enzyme called CYP2D6. They raise levels of tricyclics, some antipsychotics and metoprolol. They also stop **tamoxifen**, a breast cancer medicine, from being switched on, so they are avoided with it.
+- **Fluvoxamine** blocks CYP1A2, and raises clozapine, olanzapine, theophylline and caffeine.
+- **Tramadol** with an SSRI: serotonin syndrome and seizures.
+
+Ask every patient about **all** tablets, including painkillers bought without a prescription and herbal remedies.
+
+:::deeper Smaller interactions
+Sertraline, citalopram and escitalopram have fewer interactions than the others. Omeprazole, a stomach medicine, blocks CYP2C19 and can raise citalopram and escitalopram. Lithium with an SSRI is a common and useful combination, but it can rarely cause serotonin toxicity, so it is watched. Why enzymes differ between people is explained in [[genes and pharmacogenomics -> depression/6.3]].
+:::
+
+### Pregnancy and breastfeeding
+A pregnant woman with depression faces two risks, from the medicine and from the illness. Untreated depression can mean poor eating, no check-ups, and suicide. So "stop everything" is not safe advice.
+
+- She must not stop suddenly on her own. She needs an early talk with her doctor.
+- **Sertraline** is often preferred. **Paroxetine** is avoided in the first three months because of concern about the baby's heart.
+- SSRIs late in pregnancy carry a small risk that the newborn is jittery for some days. There is also a very small risk of a lung circulation problem, persistent pulmonary hypertension.
+- Sertraline and paroxetine pass least into breast milk.
+
+The decision is made with the woman, her obstetrician and a psychiatrist.
 
 ### How long to continue
+Your patient says, "I'm well now, can I stop?" What do you answer?
+
 :::widget guess
-{"prompt": "After a first depressive episode has fully remitted, for how many months should the antidepressant usually continue at the same dose?", "min": 0, "max": 24, "unit": "months", "answer": [6, 12], "reveal": "At least 6 months, and often up to a year, after full remission. People with recurrent episodes (two or more, or residual symptoms, or high risk) often continue for 2 years or longer, sometimes for many years.", "clinician": "Continue the dose that achieved remission. Guidelines give at least 6 to 9 months after remission of a single episode; at least 2 years for those at high risk of recurrence. Stopping before about 3 months of treatment almost always brings symptoms back."}
+{"prompt":"After a first depressive episode has fully remitted, for how many months should the antidepressant usually continue at the same dose?","min":0,"max":24,"unit":"months","answer":[6,12],"reveal":"At least 6 months, and often up to a year, after full remission. People with recurrent episodes (two or more, or residual symptoms, or high risk) often continue for 2 years or longer, sometimes for many years.","clinician":"After a single episode, guidelines ask for at least 6 to 9 months after remission; for people at high risk of another episode, at least 2 years. Stopping in the first months of treatment very often brings the symptoms back."}
 :::
 
-### Stopping: discontinuation symptoms
-Stopping suddenly can cause discontinuation symptoms within days. Remember **FINISH**: **F**lu-like feelings, **I**nsomnia, **N**ausea, **I**mbalance (dizziness), **S**ensory disturbances ("electric shocks", "brain zaps"), **H**yperarousal (anxiety, irritability). They are worst with paroxetine and venlafaxine, and least with fluoxetine. Taper slowly.
+Explain it with a plaster cast. The pain in a broken arm goes long before the bone is strong. If you cut the cast off on the first good day, the arm breaks again.
 
-:::clinician
-### Tapering
-Reduce gradually, in steps the patient can tolerate. Newer evidence suggests that the relationship between dose and receptor occupancy is curved, so the final steps should be the smallest (for example moving through low doses, or using liquid preparations). Restart the previous dose and taper more slowly if symptoms are troublesome. Distinguish discontinuation (within days, physical symptoms, settles on reinstatement) from relapse (later, gradual, mood symptoms).
+### Stopping slowly
+Stopping suddenly can bring unpleasant symptoms within days. This is the [[discontinuation syndrome]].
+
+:::mnemonic FINISH
+**F**lu-like feelings, **I**nsomnia, **N**ausea, **I**mbalance (dizziness), **S**ensory disturbances ("electric shocks", "brain zaps"), **H**yperarousal (anxiety, irritability).
 :::
 
-:::widget curve
-{"kind": "dose-response", "title": "Potency, efficacy and why 'more' is not always better", "caption": "Shift the curve to see potency: the dose needed for an effect. Tick 'partial agonist' to see efficacy: the ceiling of effect. For many SSRIs the dose-response curve flattens early, so going above the usual dose often adds side effects more than benefit. Aripiprazole, used as an add-on in depression, is a partial agonist at dopamine receptors."}
+It is worst with **paroxetine and venlafaxine**, which leave the body fast, and least with **fluoxetine**, which leaves slowly.
+
+:::widget link
+{"home":"antidepressants/3.2","kind":"curve","title":"The level after the last tablet","note":"Here fluoxetine is stopped. The level drifts down over weeks. With paroxetine the same fall takes days.","with":{"halfLife":216,"every":24,"plan":"stop","title":"Fluoxetine after the last tablet","caption":"The level falls slowly, so the brain has time to adapt."}}
 :::
 
-### Important risks
-| Risk | Who and what | Action |
+So the dose is lowered in steps over weeks or months, and **the last steps are the smallest**. At low doses even a small cut frees many pumps at once.
+
+### Discontinuation or relapse?
+The two are easily confused, and the mistake keeps people on tablets for years.
+
+{compare}
+| Clue | Discontinuation | Relapse |
 |---|---|---|
-| **Serotonin syndrome** | Confusion, agitation, sweating, fever, fast heart, **clonus**, overactive reflexes; from combining serotonergic drugs (MAOIs, tramadol, linezolid, pethidine, St John's wort, high-dose combinations) | Stop the drugs; emergency care; cyproheptadine in specialist hands |
-| **Low sodium** (hyponatraemia) | Older adults, diuretics; SSRIs and SNRIs | Check sodium at baseline and early; ask about confusion, falls |
-| **Bleeding** | SSRIs with NSAIDs, aspirin, anticoagulants | Avoid the combination or add a stomach-protecting medicine |
-| **QT prolongation** | Citalopram, escitalopram (dose-related), tricyclics | ECG if cardiac risk; respect maximum doses |
-| **Switch to mania** | People with bipolar disorder | Screen for past highs; avoid monotherapy |
-| **Falls** | Older adults on TCAs, mirtazapine | Lowest effective dose |
+| When | Within days | After weeks or months |
+| What | Dizziness, "zaps", nausea | Low mood, lost interest |
+| On restarting | Settles in a few days | Takes weeks to lift |
 
-:::clinician
-:::widget synapse
-{"drug": "maoi", "caption": "An MAOI stops the enzyme that breaks down serotonin, noradrenaline and dopamine inside the nerve ending. The same enzyme in the gut normally breaks down tyramine from foods, which is why aged cheese can cause a dangerous rise in blood pressure."}
-:::
-
-### Interactions worth memorising
-- **Fluoxetine and paroxetine** strongly inhibit CYP2D6: raise levels of tricyclics, some antipsychotics, metoprolol; reduce activation of **tamoxifen** (avoid) and codeine.
-- **Fluvoxamine** inhibits CYP1A2 and 2C19: raises clozapine, olanzapine, theophylline and caffeine.
-- **Sertraline, citalopram, escitalopram** have fewer interactions; omeprazole can raise citalopram and escitalopram (CYP2C19).
-- **MAOIs**: avoid serotonergic drugs and tyramine-rich foods; a washout gap is needed when switching to or from them, longest after fluoxetine.
-- **Tramadol** with SSRIs: serotonin syndrome and seizures.
-- **Lithium** with SSRIs: rare serotonin toxicity; monitor.
-
-### Pregnancy and breastfeeding (outline)
-Untreated depression also carries risks. Sertraline is often preferred; paroxetine is avoided in the first trimester because of cardiac malformation concerns. Late-pregnancy SSRI exposure carries a small risk of neonatal adaptation symptoms and persistent pulmonary hypertension of the newborn. Sertraline and paroxetine pass into breast milk least. Decide with the woman, an obstetrician and, ideally, a perinatal psychiatrist.
-:::
-
-:::widget curve
-{"kind": "half-life", "title": "Half-life and steady state", "caption": "Fluoxetine and its active metabolite last for days, so levels build slowly, take long to settle, and fade gently when it is stopped: few discontinuation symptoms. Paroxetine and venlafaxine have short half-lives: levels fall fast after a missed dose, which is why stopping them suddenly causes the worst discontinuation symptoms."}
-:::
+If symptoms are hard to bear, the prescriber goes back to the last dose and then comes down more slowly.
 
 :::recall
 1. Expand FINISH. || Flu-like, insomnia, nausea, imbalance, sensory disturbances, hyperarousal.
@@ -1370,41 +1982,77 @@ Q: A 72-year-old woman started on sertraline becomes confused and falls. The fir
 - *Serum sodium
 - EEG
 - Serum calcium
-> SSRI-associated hyponatraemia is commonest in older adults.
+> Serum sodium comes first, because SSRIs can lower it, most of all in older adults, and confusion with falls is the typical picture. Serum lithium matters only if she takes lithium. EEG looks at seizures and calcium at other illnesses; they may follow later.
 
 Q: A man on escitalopram is prescribed tramadol for back pain. Two days later he is agitated, sweating, with clonus and a fever. Most likely:
 - Neuroleptic malignant syndrome
 - *Serotonin syndrome
 - Discontinuation syndrome
 - Anxiety attack
-> Two serotonergic drugs; clonus is the key sign.
+> Serotonin syndrome fits: two medicines that raise serotonin, then agitation, sweating, fever and clonus. Neuroleptic malignant syndrome follows antipsychotics and brings stiffness, not clonus. Discontinuation syndrome follows stopping a medicine. An anxiety attack does not cause fever or clonus.
 :::
 
 ## 4.4 Psychological therapies [core][beginner]
-Talking therapies are as effective as medicines for mild to moderate depression, and the combination is best for moderate to severe depression. Their effects can last after treatment ends.
+Medicines are one half of step 3. The other half is talk that follows a method. For mild to moderate depression, talking therapies work about as well as medicines. For moderate to severe depression, both together work best. And what a person learns in therapy can protect them after it ends.
 
-| Therapy | Main idea | Typical length |
+### One method for each thing that keeps depression going
+Look back at the wheel of thoughts, withdrawal and rumination. Each therapy pushes on a different place.
+
+{rows}
+| Therapy | What it changes | Usual length |
 |---|---|---|
-| **Cognitive behavioural therapy (CBT)** | Spot negative automatic thoughts, test them against evidence, try behavioural experiments, change core beliefs | About 12 to 20 sessions |
-| **Behavioural activation (BA)** | Schedule rewarding and meaningful activity; act first, mood follows; tackle avoidance | Fewer sessions; can be delivered by trained non-specialists |
-| **Interpersonal therapy (IPT)** | Link mood to one of four areas: grief, role disputes, role transitions, interpersonal deficits | About 12 to 16 sessions |
-| **Problem-solving therapy** | Define a problem, list options, choose, try, review | Brief |
-| **Mindfulness-based cognitive therapy (MBCT)** | Notice thoughts without being carried by them | Group; prevents relapse after 3 or more episodes |
-| **Psychodynamic therapy** | Understand repeating patterns from early relationships | Brief or long-term |
+| Cognitive behavioural therapy (CBT) | Harsh thoughts and the beliefs under them | About 12 to 20 sessions |
+| Behavioural activation (BA) | Withdrawal | Fewer sessions; trained non-specialists can give it |
+| Interpersonal therapy (IPT) | Trouble in relationships and roles | About 12 to 16 sessions |
+| Problem-solving therapy | Being stuck with real problems | Brief |
+| Mindfulness-based cognitive therapy (MBCT) | Being carried away by thoughts | A group course; prevents relapse after 3 or more episodes |
+| Psychodynamic therapy | Patterns repeated since early relationships | Brief or long |
+
+### CBT: testing a thought
+CBT does not teach people to "think positive". It teaches them to treat a thought as a guess, and to check it. Meena, 61, is sure that nobody cares about her. Find the errors, weigh the evidence, and see the balanced thought.
 
 :::widget thoughtrecord
 {"situation": "Meena's daughter-in-law forgot to call on Meena's birthday.", "thought": "Nobody in this family cares about me. I have always been a burden to everyone.", "emotion": "sad", "traps": [{"label": "Overgeneralising", "right": true, "why": "One missed call becomes 'nobody' and 'always'."}, {"label": "Mental filter", "right": true, "why": "She sees the missed call and filters out the other calls and gifts she received."}, {"label": "Catastrophising", "why": "She is not predicting a disaster."}, {"label": "Should statements", "why": "There is no rule about how things must be."}], "forEvidence": ["Her daughter-in-law did not call.", "She has felt lonely since moving to the city."], "againstEvidence": ["Her son and grandson called in the morning and brought sweets.", "Her daughter-in-law is working night shifts this month.", "Her grandson asks for her help with homework every evening."], "balanced": "I am hurt that she did not call, and I can tell her so. My son and grandson clearly care. Feeling like a burden is a symptom of my depression, not a fact."}
 :::
 
-### Therapy at scale: lessons from India and beyond
-- **Healthy Activity Program (HAP)**, developed by Sangath in Goa, trains lay counsellors to deliver behavioural activation in primary care. In a large trial it improved remission from moderate to severe depression and was cost-effective.
-- **Thinking Healthy Programme**, from Pakistan, uses community health workers to deliver CBT-based help to depressed mothers, and has been adapted in India.
-- **Friendship Bench**, from Zimbabwe, uses trained grandmothers on park benches to deliver problem-solving therapy.
-These show that good therapy does not always need a specialist, which matters where specialists are few.
+Talking is only half of it. In a [[behavioural experiment = a small planned test of whether a gloomy prediction comes true]] the person tries the thought out in life: "I predict that nobody will reply if I message three friends." Then they send the messages and count.
+
+### Behavioural activation: act first
+The person says, "I'll go for a walk when I feel better." Behavioural activation turns this round: "Walk ten minutes tomorrow at seven, and write down your mood before and after."
+
+1. Keep a diary of activities and mood for a week.
+2. Find what lifts the mood a little, and what the person values.
+3. Plan small steps with a day and a time.
+4. Look for what is being avoided, and make the first step smaller.
+5. Review, and build up.
+
+"Small" is the whole art. For someone who stays in bed, the step may be to sit on the balcony with tea.
+
+### Interpersonal therapy: mood and people
+[[Interpersonal therapy = a time-limited therapy that links low mood to problems with people and roles]] looks for the place where life with others hurts. It works on one of four areas:
+
+- **Grief**: a death that has not been mourned.
+- **Role disputes**: a lasting quarrel, for example with a mother-in-law.
+- **Role transitions**: a change such as marriage, migration, a baby or retirement.
+- **Interpersonal deficits**: few or poor relationships over a long time.
+
+In practice you ask, "What was happening with the people around you when this began?" The full method is in [[interpersonal psychotherapy -> therapies/2.4]].
+
+### Which therapy is this?
+Listen to one sentence from each session. Is it testing a thought, planning an action, or working on a relationship?
 
 :::widget sort
 {"prompt": "Which therapy is this session most like?", "buckets": ["CBT", "Behavioural activation", "Interpersonal therapy"], "items": [{"text": "'What's the evidence for and against the thought that you're a failure?'", "bucket": 0}, {"text": "'Let's plan two small things you used to enjoy for tomorrow, and rate your mood after.'", "bucket": 1}, {"text": "'Your low mood started when you moved cities for marriage. Let's look at this role change.'", "bucket": 2}, {"text": "'Let's test the prediction that your friends will ignore you if you message them.'", "bucket": 0, "why": "A behavioural experiment tests a belief: classic CBT."}, {"text": "'You've been avoiding the gym. What's the smallest first step?'", "bucket": 1}, {"text": "'You and your mother-in-law keep clashing over the same issue. Let's map that dispute.'", "bucket": 2}]}
 :::
+
+### Good therapy without a specialist
+India has far too few psychologists for everyone who needs therapy. Several programmes have shown another way: teach a clear, simple therapy to people from the community, and supervise them well.
+
+- The **Healthy Activity Program**, developed by Sangath in Goa, trains lay counsellors to give behavioural activation in primary care. In a large trial more people recovered from moderately severe to severe depression, at low cost.
+- The **Thinking Healthy Programme**, from Pakistan, lets community health workers help depressed mothers with a CBT-based method. It has been adapted in India.
+- The **Friendship Bench**, from Zimbabwe, uses trained grandmothers on park benches to give problem-solving therapy.
+
+This is called [[task-sharing = training people who are not specialists to give a clear treatment under supervision]]. It does not mean that anyone may do therapy. It works because of training, a manual, supervision, and a clear way to refer people at risk.
 
 :::recall
 1. Name the four problem areas of IPT. || Grief, role disputes, role transitions, interpersonal deficits.
@@ -1419,86 +2067,110 @@ Q: A new mother in a village is depressed after childbirth. There is no psycholo
 - *A CBT-based programme delivered by trained community health workers
 - High-dose tricyclic
 - Advice to rest only
-> The Thinking Healthy Programme shows community health workers can deliver effective help.
+> A CBT-based programme given by trained community health workers fits, as the Thinking Healthy Programme showed. Waiting until a psychiatrist visits leaves mother and baby without help. A high-dose tricyclic is unsafe and not needed first. Advice to rest only makes withdrawal worse.
 :::
 
 ## 4.5 When the first treatment fails, and ECT [core][beginner]
+Not everyone gets well on the first try. If you expect this and plan for it, a failed first treatment is a step. If you do not, it feels to the patient like proof that nothing will ever help.
 
-:::widget figure
-{"id": "ect-placements"}
-:::
-
-:::widget figure
-{"id": "tms"}
-:::
-
+### How often does it happen?
 :::widget guess
-{"prompt": "Out of every 100 people starting their first antidepressant, about how many do not respond to it?", "min": 0, "max": 100, "step": 5, "unit": "in 100", "answer": [25, 40], "reveal": "About a third. That is why a clear plan for 'what next' matters from day one. The large STAR*D study showed that each further step helps some more people, but with smaller gains, and no single next step clearly beat the others.", "clinician": "Roughly a third do not respond to the first antidepressant. In STAR*D, remission rates fell with each successive step; later re-analyses suggest the cumulative remission figure originally reported was optimistic. No switching or augmentation strategy was clearly superior."}
+{"prompt":"Out of every 100 people starting their first antidepressant, about how many do not respond to it?","min":0,"max":100,"step":5,"unit":"in 100","answer":[25,40],"reveal":"About a third. That is why a clear plan for 'what next' matters from day one. The large STAR*D study showed that each further step helps some more people, but with smaller gains, and no single next step clearly beat the others.","clinician":"In the STAR*D study, fewer people recovered at each further step, and later analysis of the same data suggests that the total first reported was too hopeful. No single way of switching or adding was clearly better than the others."}
 :::
 
-### Step by step
-1. **Optimise**: a therapeutic dose, taken every day, for a fair trial.
-2. **Recheck**: diagnosis (bipolar? psychosis? substance? thyroid?), adherence, stressors, personality factors.
-3. **Switch**: to another SSRI or a different class (SNRI, mirtazapine, bupropion, vortioxetine).
-4. **Augment**: lithium, an atypical antipsychotic (aripiprazole, quetiapine), or thyroid hormone (T3).
-5. **Combine**: two antidepressants with different actions, for example an SSRI plus mirtazapine.
-6. **Treatment-resistant depression**: failure of **at least 2 adequate trials**. Options include ECT, esketamine nasal spray (where available), rTMS, and specialist combinations.
+So on day one, say: "If this one does not suit you, we have several others. We will find out within weeks."
 
-:::clinician
-:::widget receptor
-{"receptor": "D2", "caption": "Aripiprazole, a common add-on in depression that has not responded, is a partial agonist at D2 receptors. Switch between full agonist, partial agonist and antagonist and watch the signal bar: a partial agonist steadies dopamine signalling, raising it where it is low and lowering it where it is high. That is why it causes restlessness (akathisia) more than sedation."}
-:::
+### Before you change anything
+Most "failures" are something else. Go through these two steps first.
 
-### Augmentation doses (for learning; check current guidelines)
-| Option | Typical dose | Notes |
-|---|---|---|
-| Lithium | Titrate to a plasma level around 0.4 to 0.8 mmol/L (lower levels may work in unipolar depression) | Best evidence among augmenters; anti-suicidal; monitor as in bipolar disorder |
-| Aripiprazole | 2 to 10 mg (up to 15 mg) | Akathisia; little weight gain |
-| Quetiapine XR | 150 to 300 mg | Sedation, weight, metabolic effects |
-| Liothyronine (T3) | 20 to 50 micrograms | Monitor thyroid function and heart |
-| Mirtazapine added to an SSRI or SNRI | 15 to 45 mg at night | Common combination; weight gain |
-:::
+1. **Optimise.** Was the dose high enough, taken every day, for long enough? Ask kindly: "Many people miss some tablets. How many did you miss last week?"
+2. **Recheck.** Is it bipolar disorder? Psychosis? Alcohol? Thyroid? Is violence or debt still going on? A tablet cannot treat a beating.
+
+Only when both are clear does the medicine itself count as failed.
 
 :::widget flow
 {"title": "When the first treatment fails", "layout": "chain", "nodes": [{"id": "a", "label": "Optimise", "detail": "A therapeutic dose, taken every day, for a fair trial. Many 'failures' are really low doses or missed tablets."}, {"id": "b", "label": "Recheck", "detail": "Is it bipolar? Psychotic? Alcohol? Thyroid? Ongoing abuse or debt? A personality factor?"}, {"id": "c", "label": "Switch", "detail": "To another SSRI, or another class: an SNRI, mirtazapine, bupropion or vortioxetine."}, {"id": "d", "label": "Augment", "detail": "Add lithium, an atypical antipsychotic such as aripiprazole or quetiapine, or thyroid hormone."}, {"id": "e", "label": "Combine", "detail": "Two antidepressants with different actions, such as an SSRI with mirtazapine."}, {"id": "f", "label": "Treatment-resistant care", "detail": "After at least two adequate trials: ECT, esketamine where available, rTMS, specialist combinations."}], "caption": "Keep the psychological therapy going at every step. No single next step has been shown to beat the others."}
 :::
 
-:::widget pathways
-{"system": "dopamine", "caption": "Psychotic depression is treated with an antidepressant plus an antipsychotic (or with ECT)."}
+### Switch, add or combine
+- **Switch** when there was no benefit at all, or bad side effects: to another SSRI or to another class.
+- [[Augment = add a second medicine that is not itself an antidepressant, to strengthen the first]] when there was some benefit you do not want to lose: with lithium, with an antipsychotic such as aripiprazole or quetiapine, or with thyroid hormone (T3).
+- **Combine** two antidepressants that work differently, for example an SSRI with mirtazapine.
+
+Each has its price. Lithium needs blood tests and lowers suicide. Aripiprazole can cause [[akathisia = a tormenting inner restlessness, with an urge to keep moving]], which itself raises distress and suicide risk, so ask about it. Quetiapine brings sleepiness and weight. Doses and checks are in [[treatment-resistant depression -> antidepressants/5.5]].
+
+Through all of this, **keep the therapy going**.
+
+### Why a small dose of an antipsychotic can help
+Aripiprazole is given here not for psychosis but for mood. It is a [[partial agonist = a medicine that switches a receptor on, but only partly]] at dopamine receptors. Where dopamine is low it raises the signal a little; where it is high it calms it.
+
+:::widget link
+{"home":"brain/5.1","kind":"receptor","title":"The D2 receptor","note":"Switch between full agonist, partial agonist and blocker, and watch the signal. The partial agonist settles in the middle."}
 :::
 
-### Electroconvulsive therapy (ECT)
-- **Indications**: severe depression with psychosis, high suicide risk, refusal of food and fluids, catatonia or stupor, previous good response, treatment resistance, and severe depression in pregnancy when medicines are risky.
-- **How it is given**: under brief general anaesthesia with a muscle relaxant (succinylcholine), with oxygen and monitoring. A brief electrical stimulus produces a controlled seizure, aiming for about 25 seconds or more on EEG.
-- **Course**: usually 2 to 3 sessions a week, 6 to 12 in all; response can begin after a few sessions.
-- **Electrode placement**: bilateral is fastest and strongest but affects memory more; right unilateral at higher dose has fewer memory effects.
-- **Side effects**: headache, muscle aches, short-term confusion, memory loss around the treatment period (mostly recovers; some gaps can remain).
-- **No absolute contraindications.** Main relative ones: raised intracranial pressure, recent heart attack or stroke, high anaesthetic risk.
-- **After the course**: continuation ECT or medicines, because relapse is high without them.
-- **In India**: the Mental Healthcare Act 2017 bans ECT without anaesthesia and muscle relaxant. ECT for a minor needs the guardian's informed consent and prior permission from the Mental Health Review Board.
+Psychotic depression is different. There the antipsychotic is a main treatment, together with an antidepressant, or the person has ECT.
 
-:::sounds Explaining ECT to a family
-"ECT today is not like the old films. Your mother will be fully asleep under anaesthesia, and a medicine relaxes her muscles so her body hardly moves. A small current causes a brief, controlled seizure in the brain for less than a minute. Most people wake within minutes, a little confused for a while. It is one of the most effective treatments we have for severe depression like hers."
+### Treatment-resistant depression
+:::define Treatment-resistant depression
+Depression that has not responded to **at least two** adequate antidepressant trials. Adequate means a good enough dose, for long enough, really taken.
 :::
+
+It is a poor name, because it sounds as if the patient resists. Say, "The usual medicines have not been enough, so we go to the next group." That group holds ECT, magnetic stimulation (rTMS), esketamine nasal spray where it is available, and specialist combinations. Esketamine is explained in [[fast-acting treatments -> depression/5.3]].
+
+### ECT: what it is, and whom it helps
+ECT is among the most effective treatments for severe depression, and among the most feared, because of old films. In modern ECT the person is asleep under a short anaesthetic. A muscle relaxant, **succinylcholine**, keeps the body almost still. A brief current then causes a controlled seizure in the brain, aiming for about 25 seconds or more on the [[EEG = a recording of the brain's electrical activity]].
+
+Think of it first when waiting is dangerous:
+
+- Severe depression with psychosis.
+- Strong intent to die by suicide.
+- Refusing food and fluids.
+- Catatonia or stupor.
+
+Also when several treatments have failed, when ECT helped before, and in severe depression in pregnancy when medicines are risky.
+
+### One session, step by step
+A usual course is 2 or 3 sessions a week, 6 to 12 in all. Some people begin to improve after only a few.
 
 :::widget flow
 {"title": "One ECT session, step by step", "layout": "chain", "nodes": [{"id": "a", "label": "Consent and checks", "detail": "Informed consent (or the legal process if capacity is lacking), fasting, a physical check, and any medicines that raise seizure threshold reviewed."}, {"id": "b", "label": "Anaesthesia", "detail": "A short general anaesthetic: the person is fully asleep."}, {"id": "c", "label": "Muscle relaxant", "detail": "Succinylcholine relaxes the muscles so the body hardly moves. Oxygen is given."}, {"id": "d", "label": "Brief stimulus", "detail": "A short electrical pulse through electrodes, placed on both sides or on the right side only."}, {"id": "e", "label": "Controlled seizure", "detail": "A seizure of about 25 seconds or more on the EEG. Heart and oxygen are monitored throughout."}, {"id": "f", "label": "Recovery", "detail": "Waking within minutes; some confusion and headache for a while. The next session is usually two or three days later."}], "caption": "The Mental Healthcare Act 2017 forbids ECT without anaesthesia and a muscle relaxant."}
 :::
 
-:::widget figure
-{"id": "ect-from-above"}
-:::
-
-### Other brain stimulation
-| Method | What it is | Use |
-|---|---|---|
-| rTMS | A magnetic coil over the **left dorsolateral prefrontal cortex**; awake, no anaesthesia; daily sessions | Depression not helped by medicines; scalp discomfort, headache; seizures rare |
-| tDCS | Weak current through scalp electrodes | Research and some clinical use |
-| Vagus nerve stimulation | Implanted device | Chronic resistant depression (specialist) |
-| Deep brain stimulation | Implanted electrodes | Research for very resistant depression |
+### Where the electrodes go
+**Bilateral** ECT, with an electrode on each side, works fastest and most strongly, but disturbs memory more. **Right unilateral** ECT, on one side at a higher dose, disturbs memory less.
 
 :::widget brainslicer
 {"title":"Where ECT electrodes and the rTMS coil go","start":"ect","caption":"Compare bitemporal, bifrontal and right unilateral ECT, then the rTMS coil. Which placement would you choose for a frail 70-year-old worried about memory, and what dose does it need?"}
+:::
+
+### Side effects, risks and the law
+- **Common**: headache, muscle aches and confusion for a short while.
+- **Memory**: people lose memories from around the time of treatment. Most of this recovers, but some gaps can stay. Say so before consent.
+- **No absolute contraindications.** The main relative ones are raised pressure inside the skull, a recent heart attack or stroke, and a high anaesthetic risk.
+- **Afterwards**: relapse is common unless medicines or spaced-out ECT continue.
+
+:::safety Indian law on ECT
+The Mental Healthcare Act 2017 **prohibits ECT without a muscle relaxant and anaesthesia**. For a minor, ECT is allowed only with the guardian's informed consent **and** prior permission of the Mental Health Review Board.
+:::
+
+### Explaining ECT to a family
+:::sounds In plain words
+"ECT today is not like the old films. Your mother will be fully asleep, and a medicine relaxes her muscles so her body hardly moves. A small current causes a brief, controlled seizure in the brain for less than a minute. Most people wake within minutes, a little confused for a while. She may forget some things from these weeks. It is one of the most effective treatments we have for depression as severe as hers."
+:::
+
+Then ask what they have heard about it. The fear you do not hear is the one that makes them leave.
+
+### Magnets and other stimulation
+{rows}
+| Method | What it is | Where it stands |
+|---|---|---|
+| [[rTMS = repeated magnetic pulses given through a coil on the scalp, while the person is awake]] | A coil over the **left dorsolateral prefrontal cortex**, the planning area behind the left forehead; daily sessions | Used when medicines have not helped; scalp pain, headache; seizures are rare |
+| tDCS | A weak current through pads on the scalp | Mostly research, some clinical use |
+| Vagus nerve stimulation | An implanted device | Long-lasting resistant depression, in specialist centres |
+| Deep brain stimulation | Electrodes inside the brain | Research only |
+
+:::widget link
+{"figure":"tms","title":"How rTMS is given","note":"No anaesthetic, no planned seizure. The person sits in a chair, awake, and can go home alone."}
 :::
 
 :::recall
@@ -1515,38 +2187,69 @@ Q: A 70-year-old has stopped eating and drinking, believes her intestines have r
 - *ECT, given life-threatening refusal and psychotic features
 - A benzodiazepine only
 - Psychotherapy only
-> Psychotic depression with food and fluid refusal is a classic ECT indication.
+> ECT is right, because refusing food and fluids is a danger to life and she has psychotic features. Waiting for an SSRI to work takes weeks she does not have. A benzodiazepine only calms and does not treat this. Psychotherapy only cannot reach someone this ill.
 
 Q: Compared with bilateral ECT, right unilateral ECT:
 - Works faster
 - *Has fewer memory side effects
 - Needs no anaesthesia
 - Is banned in older adults
-> Bilateral is faster and stronger but affects memory more.
+> Fewer memory side effects is the advantage of right unilateral ECT. It does not work faster; bilateral does. It needs anaesthesia like all ECT. It is not banned in older adults, who are often helped by it.
 :::
 
 ## 4.6 Course and prognosis [core][beginner]
-- An untreated episode lasts about **6 to 13 months**; most treated episodes last about **3 months**.
-- Depression tends to **come back**. About half of people have another episode after a first; the risk rises with each episode.
-- Episodes may become more frequent and longer over time.
-- Persistent depressive disorder often lasts years; about a quarter never fully recover.
-- **Residual symptoms** after an episode are one of the strongest predictors of relapse: treat to full remission.
+"Will I get well? Will it come back?" Every patient asks this, aloud or not. You can answer honestly and still give hope.
 
-| Better outlook | Worse outlook |
-|---|---|
-| Mild episode, no psychosis | Severe or psychotic episode |
-| Full recovery between episodes | Residual symptoms |
-| Good support, stable family | Poor support, ongoing stressors |
-| Good functioning before | Early onset, chronic course |
-| Few previous episodes | Many episodes; comorbid anxiety, substance use or personality disorder |
+### How long, and how often
+- An episode without treatment lasts about **6 to 13 months**. Most treated episodes last about **3 months**.
+- Depression tends to **come back**. About half of people have another episode after the first, and the risk rises with every episode.
+- Persistent depressive disorder often lasts for years, and about a quarter never recover fully.
+
+Say it like this: "Most people get well, and treatment makes it much quicker. It can return, so we will learn your early signs and make a plan, as people do with asthma."
+
+### Almost well is not well
+[[Residual symptoms = symptoms that stay after most of an episode has gone, such as poor sleep or tiredness]] are among the strongest warnings that depression will return. The patient is back at work and says, "I'm okay." But she still sleeps badly and has not laughed for a month. That is the moment when treatment is often stopped, and the wrong moment.
+
+So the aim is **full remission**, not improvement. Read this line with that in mind.
 
 :::widget moodline
 {"prompt": "Read Sushma's mood over five years. What does the line tell you about planning her treatment?", "series": [0, -2.6, -2.8, -1.2, -1, -1.1, -2.7, -2.9, -1.3, -1.1, -2.8, -1.2], "labels": ["Year 1", "Year 2", "Year 3", "Year 4", "Year 5"], "options": ["She recovers fully each time; stop treatment after each episode", "Recurrent episodes with incomplete recovery in between; treat to full remission and continue long term", "This is bipolar disorder", "This is normal mood variation"], "answer": 1, "why": "Each episode is followed by a partial lift that never reaches her usual self, then another drop. Residual symptoms drive relapse. Aim for full remission, consider longer-term medicine and relapse-prevention therapy such as MBCT. No highs, so not bipolar."}
 :::
 
-:::widget flow
-{"title": "Kindling: why each episode makes the next easier", "layout": "cycle", "nodes": [{"id": "a", "label": "Major stress", "detail": "The first episode usually follows a big loss or humiliation."}, {"id": "b", "label": "Episode", "detail": "Stress hormones, poor sleep and inflammation run high for months."}, {"id": "c", "label": "Brain is sensitised", "detail": "Stress systems and mood circuits are left more reactive, a little like a path worn into grass."}, {"id": "d", "label": "Lower threshold", "detail": "Next time a smaller stress is enough, and later episodes can start with no clear trigger at all."}], "caption": "This 'kindling' idea comes from epilepsy research. It fits the finding that recurrence risk rises with each episode, and it is one reason to treat to full remission and to continue treatment. The evidence is mixed: not everyone follows this path."}
+### What makes the outlook better or worse
+{lists}
+| Better outlook | Worse outlook |
+|---|---|
+| Mild episode, no psychosis | Severe or psychotic episode |
+| Full recovery between episodes | Residual symptoms |
+| Good support, stable family | Poor support, lasting stress |
+| Good functioning before | Early start, long course |
+| Few episodes so far | Many episodes; anxiety, substance use or personality disorder as well |
+
+Some of these can be changed. Support, alcohol, lasting stress and residual symptoms all belong in the plan.
+
+### Why each episode may make the next one easier
+The first episode often follows a great loss. The fifth may follow nothing at all. One explanation is the [[kindling hypothesis]]: each episode leaves the stress system easier to set off, like a path worn deeper into grass each time someone walks on it.
+
+:::widget link
+{"home":"bipolar/2.2","kind":"flow","title":"Kindling: how each episode eases the next","note":"The idea was first used for epilepsy, then for bipolar disorder. In depression it fits many people but not all, and the evidence is mixed."}
 :::
+
+### A life chart shows the pattern
+Draw a line of the person's mood over the years, and write life events beside it. This is a [[life chart = a drawing of mood episodes over the years, with life events marked]]. In the picture, look for three things: full recovery after the first episode, only partial recovery after the second, and a third with no clear trigger.
+
+:::widget figure
+{"id": "life-chart-depression"}
+:::
+
+### Preventing the next one
+After repeated episodes, the talk turns from "getting well" to "staying well".
+
+1. Continue the medicine long enough: 2 years or more when the risk is high.
+2. Offer a therapy that prevents relapse, such as [[mindfulness-based cognitive therapy -> therapies/3.3]] or CBT.
+3. Write down the person's own early signs. "I stop answering my sister's calls."
+4. Agree who will notice, and what they will do in the first week.
+5. Ask about suicide again whenever symptoms return.
 
 :::recall
 1. How long does an untreated episode last, and a treated one? || About 6 to 13 months; about 3 months.
@@ -1560,15 +2263,8 @@ Q: Which feature predicts a WORSE course of depression?
 - Good social support
 - *Residual symptoms after the episode improves
 - A first episode with full recovery
-> Incomplete recovery strongly predicts relapse.
+> Residual symptoms after the episode predict relapse most strongly. An acute onset with a clear stressor, good social support, and a first episode with full recovery all point to a better course.
 :::
-
-Depression is often a recurring illness. The chart shows a common pattern: a first episode after a clear stress, full recovery, a second episode that only partly lifts, and a third with no obvious trigger. Two lessons for practice: residual symptoms are a warning, not a success, and after repeated episodes the conversation turns to preventing the next one.
-
-:::widget figure
-{"id": "life-chart-depression"}
-:::
-
 
 ## 4.7 Level check · Beginner [beginner]
 Twelve or more right out of fifteen (80%) opens the Advanced level.
@@ -1579,167 +2275,223 @@ Q: Criterion A of a major depressive episode requires:
 - *Five of nine, including depressed mood or loss of interest
 - Depressed mood alone
 - Five of nine, any combination
-> One of the two core symptoms must be present.
+> Five of nine, with depressed mood or loss of interest among them. Three of nine is too few. Depressed mood alone is one symptom. Five of nine in any combination misses the rule about the two core symptoms.
 
 Q: Which finding in the history converts a depressive diagnosis to bipolar disorder?
 - A family history of depression
 - *A past hypomanic episode
 - Atypical features alone
 - Anxiety
-> Criterion E: never a manic or hypomanic episode.
+> A past hypomanic episode makes it a bipolar disorder. A family history of depression, atypical features alone, and anxiety do not change the diagnosis, though atypical features should make you ask about highs.
 
 Q: Mood reactivity, hypersomnia, weight gain and leaden paralysis describe:
 - Melancholic features
 - *Atypical features
 - Catatonia
 - Seasonal pattern
-> Mood reactivity is the core of atypical features.
+> Atypical features fit, with mood reactivity as the core sign. Melancholic features bring early waking, weight loss and no lift. Catatonia is about movement and speech. A seasonal pattern is about the time of year.
 
 Q: "With mixed features" in a depressive episode means:
 - Anxiety and depression together
 - *Three or more manic or hypomanic symptoms on most days
 - Psychotic and non-psychotic symptoms
 - Mood swings within a day
-> A warning sign of bipolarity.
+> Three or more manic or hypomanic symptoms on most days is the rule, and a warning of bipolar disorder. Anxiety and depression together is anxious distress. Psychotic symptoms have their own label. Mood swings within a day do not count.
 
 Q: Persistent depressive disorder in an adult requires depressed mood more days than not for at least:
 - 6 months
 - 1 year
 - *2 years
 - 5 years
-> One year in children and teenagers.
+> Two years is the rule for adults. One year is for children and teenagers. 6 months is too short, and 5 years is more than is needed.
 
 Q: Grief differs from depression mainly because in grief:
 - *Pain comes in waves and self-esteem is kept
 - Self-esteem collapses
 - Anhedonia is pervasive
 - Psychosis is common
-> Classic distinction.
+> In grief, pain comes in waves and self-esteem is kept. Collapsed self-esteem and anhedonia that is always there point to depression. Psychosis is not common in grief.
 
 Q: In the MSE of a depressed man, "long pauses before answering" belongs under:
 - Thought
 - *Speech
 - Perception
 - Cognition
-> Increased reaction time reflects psychomotor retardation.
+> Speech is right: a long pause is increased reaction time, a sign of slowing. Thought is about content and flow of ideas, perception about the senses, and cognition about attention and memory.
 
 Q: Before diagnosing depression in a woman with weight gain, cold intolerance and dry skin, check:
 - Lithium level
 - *Thyroid function
 - EEG
 - Urine drug screen only
-> Hypothyroidism mimics depression.
+> Thyroid function, because weight gain, cold intolerance and dry skin suggest hypothyroidism, which imitates depression. A lithium level is only for people on lithium. An EEG looks for seizures. A urine drug screen only would miss the thyroid.
 
 Q: The strongest single risk factor for suicide is:
 - Female sex
 - *A previous suicide attempt
 - Living in a city
 - Being a student
-> Ask about past attempts in every assessment.
+> A previous suicide attempt is the strongest single factor, so ask about it every time. Female sex goes with more attempts but fewer deaths. Living in a city and being a student are not strong factors alone.
 
 Q: In a 5 Ps formulation, nightly drinking that worsens mood is a:
 - Predisposing factor
 - Precipitating factor
 - *Perpetuating factor
 - Protective factor
-> It keeps the depression going and is a treatment target.
+> A perpetuating factor, because the drinking keeps the depression going and is a target for treatment. Predisposing factors came long before, precipitating factors started it, and protective factors help.
 
 Q: A moderate first episode with no risk is best treated with:
 - ECT
 - *An SSRI plus a psychological therapy
 - A benzodiazepine
 - Lithium alone
-> Step 3 of stepped care.
+> An SSRI plus a psychological therapy is step 3. ECT is for severe or dangerous illness. A benzodiazepine does not treat depression and can cause dependence. Lithium alone is not a first treatment.
 
 Q: If there is no improvement at all after a fair trial of an antidepressant at a good dose, you should:
 - Continue unchanged for a year
 - *Recheck diagnosis and adherence, then raise the dose or switch
 - Stop all treatment
 - Add a benzodiazepine long term
-> No early improvement predicts non-response on that drug.
+> Recheck diagnosis and adherence, then raise the dose or switch. Continuing unchanged for a year wastes time. Stopping all treatment abandons the person. A long-term benzodiazepine brings dependence, not recovery.
 
 Q: Clonus, fever, sweating and agitation after adding tramadol to an SSRI suggest:
 - Neuroleptic malignant syndrome
 - *Serotonin syndrome
 - Discontinuation symptoms
 - Lithium toxicity
-> Clonus is the key sign.
+> Serotonin syndrome, and clonus is the key sign. Neuroleptic malignant syndrome follows antipsychotics and causes stiffness. Discontinuation symptoms follow stopping. Lithium toxicity needs lithium.
 
 Q: Treatment-resistant depression usually means failure of:
 - One week of treatment
 - *At least two adequate antidepressant trials
 - Psychotherapy alone
 - Any single medicine
-> Two adequate trials of adequate dose and duration.
+> At least two adequate antidepressant trials, with enough dose and time. One week of treatment proves nothing. Failure of psychotherapy alone, or of any single medicine, does not meet the usual meaning.
 
 Q: The main relative contraindication to ECT is:
 - Pregnancy
 - Old age
 - *Raised intracranial pressure
 - Psychotic depression
-> Pregnancy and age are not contraindications.
+> Raised intracranial pressure, because the seizure raises it further. Pregnancy and old age are not barriers, and psychotic depression is one of the best reasons to give ECT.
 :::
 
 # Part V · Advanced: mechanisms
 
 ## 5.1 Inside the synapse: receptor-level pharmacology [core][advanced]
-This level assumes you know the Beginner material. Here we look at what each medicine does at the receptor, because that predicts both benefit and side effects.
+You know that an SSRI blocks the serotonin pump, that side effects come first, and that benefit comes later. Now you will see why. Once you know which [[receptor = a protein on a cell that a messenger or medicine fits into and switches on or off]] a medicine touches, you can predict most of what it will do to a patient.
+
+### Refresh the picture
+Name the parts before you read on. If any of them is new, go back to [[the synapse -> antidepressants/0.2]].
 
 :::widget figure
 {"id": "synapse", "quiz": true}
 :::
 
-### SSRIs: why the delay, and why early side effects
-1. The SSRI blocks **SERT**, the serotonin transporter, on the sending neuron. Serotonin rises first not at the nerve terminal but around the cell body in the **raphe nuclei**, where **5HT1A somatodendritic autoreceptors** sense it.
-2. Those autoreceptors act as a brake: more serotonin there **reduces** firing. So at first, the net change at the terminals in the cortex is modest.
-3. With continued exposure, the 5HT1A autoreceptors **desensitise and downregulate**. The brake comes off, the neuron fires more, and serotonin release at the terminals rises.
-4. Postsynaptic receptors also adapt (some 5HT2A downregulation), and downstream signalling changes gene expression, including **BDNF**.
+Two words are used all the time from here. An [[agonist = a substance that switches a receptor on]] turns a receptor on. An [[antagonist = a substance that sits on a receptor and blocks it]] keeps it from being turned on.
 
-:::widget flow
-{"title": "Why SSRIs take time: the autoreceptor story", "layout": "chain", "nodes": [{"id": "a", "label": "SERT blocked", "detail": "Within hours the SSRI blocks the serotonin transporter."}, {"id": "b", "label": "Serotonin rises at the cell body", "detail": "Around the raphe neurons first, not yet much at the far terminals."}, {"id": "c", "label": "5HT1A brake on", "detail": "Somatodendritic 5HT1A autoreceptors sense the serotonin and slow firing. Net effect in the cortex is small."}, {"id": "d", "label": "Brake wears off", "detail": "With continued exposure the autoreceptors desensitise and downregulate."}, {"id": "e", "label": "Firing and release climb", "detail": "Raphe neurons fire more, so serotonin release at cortical terminals rises."}, {"id": "f", "label": "Downstream rebuilding", "detail": "Postsynaptic receptors adapt, gene expression shifts, BDNF rises and connections are rebuilt. Mood follows."}], "caption": "Side effects use the fast steps; benefit needs the slow ones. That mismatch is what you explain to patients in the first days."}
+### Why an SSRI takes time
+Serotonin cells have their bodies in the [[raphe nuclei = small groups of serotonin cells in the brainstem]] and their endings far away in the cortex. The delay comes from what happens at the cell body.
+
+1. The SSRI blocks the pump, called **SERT**, within hours. Serotonin rises first around the **cell body**.
+2. There it meets [[autoreceptors = receptors by which a cell senses its own messenger and slows itself down]] of the **5HT1A** type. They work as a brake, so the cell fires **less**. At the far endings the net gain is small.
+3. Over days to weeks these autoreceptors become less sensitive and fewer. The brake wears off, and firing and release climb.
+4. Receiving cells adapt too, for example with fewer 5HT2A receptors. Genes are read differently, and more **BDNF** is made.
+
+:::widget link
+{"home":"brain/5.1","kind":"flow","title":"Why an SSRI takes time: the autoreceptor story","note":"Side effects use the fast steps. Benefit needs the slow ones. That gap is what you explain to a patient in the first week."}
 :::
 
-Early side effects come from serotonin reaching **other receptors** before the slow adaptations:
-- **5HT3** in the brainstem and gut: nausea, vomiting, loose stools.
-- **5HT2A** and **5HT2C**: restlessness, insomnia, early anxiety (2C), sexual dysfunction (2A in spinal and cortical pathways; also serotonin's brake on dopamine).
-- Many fade as receptors desensitise; sexual dysfunction often persists.
+### Taking the brake off by hand
+If the 5HT1A brake causes the delay, a medicine that blocks this brake should remove it. Has that been tried, and did it work? Think before you open this.
 
 :::widget reveal
 {"prompt": "Why might adding pindolol (a beta-blocker that also blocks 5HT1A autoreceptors) to an SSRI speed up response, at least in theory?", "answer": "Blocking the 5HT1A autoreceptor removes the brake on raphe firing straight away, instead of waiting for it to desensitise. Studies were mixed, partly because standard pindolol doses may not occupy enough autoreceptors, but the idea shows how the delay is thought to work. Vilazodone and vortioxetine were designed with 5HT1A activity partly for this reason."}
 :::
 
+:::deeper How sure are we of this story?
+The autoreceptor changes are well shown in animals and fit the timing.
+
+Yet some improvement is already visible in the first two weeks, sooner than the simple story allows. A second idea adds to it: within hours, an antidepressant makes people notice positive faces and words a little more. Mood would then follow slowly, as life is seen in a less gloomy light and new learning builds up. Both may be true. Neither proves that depression begins with too little serotonin.
+:::
+
+### Why side effects come first
+Serotonin rises everywhere at once, and it also reaches receptors that have nothing to do with mood.
+
+- **5HT3** in the gut and brainstem: nausea, vomiting, loose stools.
+- **5HT2C**: early anxiety and restlessness.
+- **5HT2A**: poor sleep, and part of the sexual side effects. Serotonin also holds dopamine back, which adds to these.
+
+Most of these fade as the receptors become less sensitive. Sexual side effects often do not fade, which is why you go on asking about them.
+
+### Where the pathways run
+Whether an effect is wanted or not depends on where in the brain the messenger rises. Tap each area, and link it to a symptom.
+
 :::widget brainmap
 {"title": "Where the monoamine pathways run", "focus": ["brainstem", "prefrontal", "hippocampus", "basal-ganglia", "hypothalamus"], "notes": {"brainstem": "The raphe nuclei (serotonin) and locus coeruleus (noradrenaline) sit here and send fibres across the whole brain. The SSRI story begins with raphe autoreceptors.", "prefrontal": "Receives serotonin, noradrenaline and dopamine. Few dopamine transporters here, so NET also clears dopamine; blocking NET raises prefrontal dopamine.", "hippocampus": "Serotonin and noradrenaline support neurogenesis and plasticity here; chronic stress and cortisol work against them.", "basal-ganglia": "The ventral striatum (nucleus accumbens) receives dopamine from the ventral tegmental area. Blunted reward responses here fit anhedonia.", "hypothalamus": "Serotonin and noradrenaline tune sleep, appetite and the HPA axis, the body symptoms of depression."}, "caption": "Antidepressant side effects and benefits both depend on which pathway a drug touches."}
 :::
 
-:::widget figure
-{"id": "ssri-synapse", "quiz": true}
+One detail here is worth learning. In the prefrontal cortex there are few dopamine pumps. The **noradrenaline pump (NET)** clears dopamine there as well. So a medicine that blocks NET raises **both** messengers in that area.
+
+### Receptors of the newer medicines
+Read each row as a small prediction: this receptor, so that effect.
+
+{rows}
+| Medicine | Key actions | What follows |
+|---|---|---|
+| SNRIs | Block SERT and NET; venlafaxine blocks NET only at higher doses | Energy, pain relief through pathways down the spinal cord; sweating, higher blood pressure, fast pulse |
+| Mirtazapine | Blocks **alpha-2**, the brake on noradrenaline and serotonin release; blocks 5HT2A, 5HT2C and 5HT3; strongly blocks histamine **H1** | Better sleep and appetite, weight gain; little nausea (5HT3); few sexual effects (5HT2A) |
+| Bupropion | Weakly blocks NET and the dopamine pump (DAT) | Activating; no sexual side effects; seizure risk rises with dose |
+| Trazodone | Strongly blocks 5HT2A; weak on SERT; blocks H1 and alpha-1 | Low dose for sleep, high dose for depression; dizziness on standing |
+| Vortioxetine | Blocks SERT; agonist at 5HT1A; partial agonist at 5HT1B; blocks 5HT1D, 5HT3 and 5HT7 | Possible help with thinking; nausea still common |
+| Agomelatine | Agonist at melatonin MT1 and MT2; blocks 5HT2C, which raises dopamine and noradrenaline at the front | Helps the body clock; few sexual effects; liver tests needed |
+
+:::safety Trazodone and priapism
+Trazodone can rarely cause [[priapism = a painful erection that does not go away]]. After four hours it can cause lasting damage. Tell male patients before they start: go to an emergency department at once.
 :::
 
-### The others, receptor by receptor
-| Drug | Key actions | What follows clinically |
-|---|---|---|
-| **SNRIs** (venlafaxine, duloxetine) | SERT plus NET inhibition (venlafaxine: NET only at higher doses). In the prefrontal cortex there are few dopamine transporters, so NET also clears dopamine; blocking NET raises prefrontal dopamine | More energy, pain relief (descending noradrenergic pain pathways), but sweating, raised blood pressure, tachycardia |
-| **Mirtazapine** | Alpha-2 antagonist (removes the noradrenergic brake on both noradrenaline and serotonin release); 5HT2A, 5HT2C and 5HT3 antagonist; strong **H1** antagonist | Sleep and appetite improve (H1, 5HT2C), little nausea (5HT3 block), little sexual dysfunction (5HT2A block); weight gain |
-| **Bupropion** | Weak NET and DAT inhibitor (an NDRI); active metabolites | Activating; no sexual dysfunction; dose-related seizure risk |
-| **Trazodone** | Strong 5HT2A antagonist, weaker SERT inhibition, H1 and alpha-1 antagonist | At low doses a sleep medicine; at high doses an antidepressant; priapism (rare), postural hypotension |
-| **Vortioxetine** | SERT inhibitor; 5HT1A agonist; 5HT1B partial agonist; 5HT1D, 5HT3 and 5HT7 antagonist | Possible cognitive benefit; nausea common |
-| **Agomelatine** | MT1 and MT2 melatonin agonist; 5HT2C antagonist (raises dopamine and noradrenaline in the prefrontal cortex) | Resets body clock; few sexual effects; liver monitoring |
-| **Tricyclics** | SERT and NET inhibition, plus H1, M1 (muscarinic) and alpha-1 antagonism, and **sodium channel** blockade | Sleepy and hungry (H1), dry mouth, constipation, blurred vision, urinary retention, confusion (M1), dizziness on standing (alpha-1); heart block and seizures in overdose (sodium channels) |
-| **MAOIs** | Block monoamine oxidase A (and B), raising serotonin, noradrenaline and dopamine | Tyramine in aged cheese, cured meats, fermented foods can trigger a hypertensive crisis; serotonin syndrome with serotonergic drugs. Moclobemide is reversible and needs fewer diet limits |
+### Tricyclics: one medicine, many receptors
+A tricyclic blocks the same two pumps as an SNRI. Then it blocks a good deal more.
+
+- **H1** (histamine): sleepy, hungry, weight gain.
+- **M1** (muscarinic, for the messenger acetylcholine): dry mouth, constipation, blurred vision, trouble passing urine, confusion.
+- **Alpha-1**: dizziness on standing, falls.
+- **Sodium channels in the heart and brain**: in overdose, blocked conduction, dangerous rhythms and seizures.
+
+Which block causes which effect?
 
 :::widget sort
 {"prompt": "A tricyclic blocks several unwanted receptors. Which block causes each side effect?", "buckets": ["Histamine H1 block", "Muscarinic M1 block", "Alpha-1 block"], "items": [{"text": "Daytime sleepiness", "bucket": 0}, {"text": "Weight gain", "bucket": 0}, {"text": "Dry mouth", "bucket": 1}, {"text": "Constipation", "bucket": 1}, {"text": "Blurred vision and urinary retention", "bucket": 1}, {"text": "Dizziness on standing up", "bucket": 2}, {"text": "Confusion in an older adult", "bucket": 1, "why": "Anticholinergic load is a common cause of delirium in the elderly."}, {"text": "Falls from low blood pressure", "bucket": 2}]}
 :::
 
-:::clinician
-### Translating receptors into prescribing
-- Insomnia and poor appetite prominent: a drug with H1 and 5HT2A or 2C block (mirtazapine), or low-dose trazodone added at night.
-- Fatigue, sleepiness, sexual concerns: bupropion, or add bupropion to an SSRI.
-- Pain: an SNRI (duloxetine) or a low-dose tricyclic.
-- Older adult, falls, cognitive concerns: avoid strong M1, H1 and alpha-1 blockers; prefer sertraline, escitalopram (within QT limits), vortioxetine or mirtazapine at low dose with care.
-- SSRI-induced sexual dysfunction: lower dose, switch (to mirtazapine, bupropion, vortioxetine, agomelatine), or add bupropion; sildenafil helps erectile problems.
+The first three also explain why a tricyclic is a poor choice for a frail older person. The fourth explains why an overdose is always an emergency, even if the person looks well.
+
+:::widget link
+{"figure":"tca-synapse","title":"A tricyclic at the synapse","note":"Two pumps blocked, as with an SNRI. The trouble comes from the other receptors on the list."}
 :::
+
+### MAOIs: stopping the clean-up enzyme
+Inside the nerve ending the enzyme [[monoamine oxidase = the enzyme that breaks down serotonin, noradrenaline and dopamine, MAO for short]] clears away spare messengers. MAOIs stop it, so all three build up.
+
+The same enzyme, MAO-A, also guards the gut. It destroys **tyramine** from aged cheese, cured meat and fermented food. When it is blocked, tyramine gets into the blood and drives noradrenaline out of nerve endings.
+
+:::safety The cheese reaction
+Sudden severe headache, pounding heart and very high blood pressure after a meal, in a person on an MAOI, is an emergency. Moclobemide is reversible, so it lets go of the enzyme when tyramine arrives and needs fewer food limits.
+:::
+
+### From receptor to choice
+Now turn it round. Start from the patient, and find the receptor you want to touch or to leave alone.
+
+{rows}
+| The patient's problem | What the receptors suggest |
+|---|---|
+| Cannot sleep or eat | H1 and 5HT2 blockers: mirtazapine, or low-dose trazodone at night |
+| Tired, sleepy, worried about sex life | Bupropion, alone or added to an SSRI |
+| Pain | An SNRI such as duloxetine, or a low-dose tricyclic |
+| Older, with falls or poor memory | Avoid strong M1, H1 and alpha-1 blockers |
+| Sexual side effects on an SSRI | Lower dose; change to mirtazapine, bupropion, vortioxetine or agomelatine; sildenafil can help erections |
+
+This is reasoning, not a prescription. The person's past response, other illnesses and wishes still decide. The fuller profiles are in [[binding profiles -> antidepressants/5.1]].
 
 :::recall
 1. Why does SSRI benefit lag behind SERT blockade? || 5HT1A autoreceptors first brake raphe firing, then desensitise over time; downstream adaptations follow.
@@ -1755,70 +2507,94 @@ Q: Why does mirtazapine cause little nausea compared with an SSRI?
 - *It blocks 5HT3 receptors
 - It is given at night
 - It blocks H1 receptors
-> 5HT3 antagonism protects against serotonin-driven nausea.
+> Blocking 5HT3 receptors is the reason, since these receptors cause serotonin's nausea. It does raise serotonin, by lifting the alpha-2 brake. Being given at night does not remove nausea. Blocking H1 receptors explains sleepiness and hunger.
 
 Q: A man on phenelzine eats aged cheese at a wedding and develops a severe headache and very high blood pressure. The mechanism is:
 - Serotonin syndrome
 - *Tyramine is not broken down in the gut, releasing noradrenaline
 - Anticholinergic toxicity
 - Lithium toxicity
-> MAO-A in the gut normally breaks down dietary tyramine.
-:::
-
-:::widget figure
-{"id": "tca-synapse"}
+> Tyramine was not broken down in the gut and released noradrenaline, which raised the blood pressure. Serotonin syndrome brings clonus and fever after a second serotonin medicine. Anticholinergic toxicity brings dry skin and confusion. Lithium toxicity brings tremor and unsteadiness, and he takes no lithium.
 :::
 
 ## 5.2 Circuits, stress and plasticity [core][advanced]
+Receptors are where medicines act. Symptoms come from something larger: groups of brain areas that work together. A stressed body can weaken them, and treatment can strengthen them again.
 
-:::widget figure
-{"id": "prefrontal", "focus": ["sgacc", "dlpfc"]}
-:::
+### Two kinds of brake on cortisol
+You met the chain from CRH to ACTH to cortisol in [[the biology at a glance -> depression/2.1]]. How does the brain know when to stop? It reads cortisol with two kinds of receptor.
 
-:::widget figure
-{"id": "hippocampus", "focus": ["dg"]}
-:::
+- [[Mineralocorticoid receptors = receptors that bind cortisol very easily and set the resting level]] bind cortisol tightly. They are busy even at rest and keep the basic tone.
+- [[Glucocorticoid receptors = receptors that bind cortisol only when there is a lot of it, and then switch the system off]] bind it loosely. They fill only when cortisol is high, and they do most of the braking, in the hippocampus, hypothalamus and pituitary.
 
-### The stress system in detail
-- You met the CRH, ACTH and cortisol chain in 2.1. The switch-off depends on two receptor types: high-affinity **mineralocorticoid receptors**, which set the resting tone, and lower-affinity **glucocorticoid receptors** in the hippocampus, hypothalamus and pituitary, which are occupied when cortisol is high and do most of the braking (negative feedback).
-- In many people with severe, melancholic or psychotic depression, feedback is weak: cortisol stays high and fails to fall after **dexamethasone** (the dexamethasone suppression test, now a research tool, not a diagnostic test).
-- High cortisol over time reduces hippocampal neurogenesis and dendrite branching, linking stress, memory problems and depression.
-- Early adversity can programme the stress system, partly through **epigenetic** changes (chemical tags that alter how genes are read, for example on the glucocorticoid receptor gene).
+In many people with severe, melancholic or psychotic depression, this second brake is weak.
+
+### Testing the brake
+[[Dexamethasone = a strong man-made form of cortisol]] should fool the brain into thinking there is plenty of cortisol, so the body stops making its own. This is the **dexamethasone suppression test**. In many severely depressed people, cortisol does **not** fall.
+
+Why is it not used to diagnose depression? Because many people with depression have a normal result, and people with other illnesses or simple weight loss may have an abnormal one. It remains a research tool.
 
 :::widget stress
 {"title": "The stress system in depression", "caption": "In many people with melancholic depression the last step is the problem: cortisol stays high and the brake fails, so dexamethasone does not suppress cortisol as it should. Lasting high cortisol is linked to reduced BDNF and a smaller hippocampus, and many of these changes reverse with recovery."}
 :::
 
-### Neurotrophic and glutamate story
-- **BDNF**, acting on **TrkB** receptors, supports synapse growth. Stress lowers BDNF; antidepressants, ECT and exercise raise it.
-- Chronic stress causes loss of dendritic **spines** (the points where synapses form) in the prefrontal cortex.
-- Fast-acting treatments such as ketamine trigger a glutamate burst, AMPA receptor activation, BDNF release and **mTOR** signalling, which rebuilds spines within hours to days (see 5.3).
+### How early hurt can last
+Early neglect or abuse can set the stress system for life. Part of this happens through [[epigenetic changes = chemical tags on genes that change how strongly they are read, without changing the genes]]. One such tag can sit on the gene for the glucocorticoid receptor, so that fewer brakes are made.
+
+This joins biology and life story. "What happened to you" becomes part of "how your body answers stress today". It is a tendency, not a fate. Safe relationships and treatment also change the brain.
+
+### From stress to lost connections, and back
+Three words carry this part. **BDNF** is the growth substance. **TrkB** is the receptor it acts on. [[Dendritic spines = tiny bumps on nerve cell branches where most connections are made]] are the places where cells connect. Follow what stress does to them, and what treatment does.
 
 :::widget flow
 {"title": "The neurotrophic story, from stress to repair", "layout": "chain", "nodes": [{"id": "a", "label": "Chronic stress", "detail": "Long-running cortisol and excess glutamate signalling."}, {"id": "b", "label": "BDNF falls", "detail": "Less brain-derived neurotrophic factor acting on TrkB receptors."}, {"id": "c", "label": "Spines and dendrites shrink", "detail": "Fewer synaptic spines in the prefrontal cortex and hippocampus; less neurogenesis in the hippocampus."}, {"id": "d", "label": "Circuits weaken", "detail": "Prefrontal control over the amygdala and reward circuits loosens. Rumination and negative bias grow."}, {"id": "e", "label": "Treatments raise BDNF", "detail": "Antidepressants slowly, ECT and exercise over a course, ketamine within hours via mTOR."}, {"id": "f", "label": "Spines regrow", "detail": "Connections are rebuilt, and new learning (for example in therapy) can take hold."}], "caption": "This model links stress, slow antidepressant action and fast-acting treatments in one line. It is supported mainly by animal and post-mortem work, with indirect human evidence."}
 :::
 
-### Circuits
-| Circuit | Finding in depression | Link to symptoms |
-|---|---|---|
-| Reward (ventral striatum, nucleus accumbens, dopamine from the ventral tegmental area) | Blunted response to reward and to its anticipation | Loss of pleasure and motivation |
-| Threat (amygdala) | Overactive to negative faces and words | Anxiety, negative bias |
-| Control (dorsolateral prefrontal cortex) | Underactive | Poor concentration, rumination not stopped |
-| Subgenual anterior cingulate (Brodmann area 25) | Overactive; target of deep brain stimulation trials | Sadness, self-focus |
-| Default mode network | Overconnected | Rumination, self-referential thinking |
-
-:::widget brainmap
-{"title": "Circuits of depression", "focus": ["prefrontal", "amygdala", "basal-ganglia", "hippocampus", "thalamus"], "notes": {"prefrontal": "Dorsolateral prefrontal cortex: underactive control, the target of rTMS. Subgenual anterior cingulate (area 25), just beneath the front: overactive, the target of deep brain stimulation trials.", "amygdala": "Hyper-responsive to negative faces and words; this bias can shift within hours of a first antidepressant dose, before mood changes.", "basal-ganglia": "Ventral striatum: blunted response to reward and to its anticipation, the circuit of anhedonia.", "hippocampus": "Reduced volume with long or repeated episodes; links to memory complaints and to cortisol feedback.", "thalamus": "A relay in the limbic-cortical loops; some imaging studies show altered thalamic activity, though findings vary."}, "caption": "Imaging findings are group averages with small effects. None of them can yet diagnose depression in an individual."}
+:::widget link
+{"figure":"hippocampus","title":"Where new nerve cells may form","note":"Look for the dentate gyrus. In animals, long stress slows the birth of new cells here, and antidepressants bring it back. How much this happens in adult humans is still argued.","with":{"focus":["dg"]}}
 :::
 
-### Sleep and the body clock
-- The REM changes from 2.1 (earlier, denser REM, less slow-wave sleep) are thought to reflect a weaker monoamine brake on REM-generating cholinergic neurons. Most SSRIs, SNRIs, tricyclics and MAOIs suppress REM, but mirtazapine and bupropion barely do and still work, so REM suppression is not needed for benefit.
-- **Sleep deprivation** for one night can lift mood within a day in many depressed people, but the effect usually reverses after recovery sleep. "Triple chronotherapy" (sleep deprivation, sleep phase advance and bright light) tries to hold the gain.
-- Bright light therapy helps seasonal depression and has some evidence in non-seasonal depression.
+### Five circuits and their symptoms
+A [[circuit = a set of brain areas that work together on one job]] links the scan to the symptom.
+
+{rows}
+| Circuit | In depression | What the person feels |
+|---|---|---|
+| Reward: [[ventral striatum = a deep area that responds to rewards and to hoping for them]], with dopamine from the ventral tegmental area (VTA) | Weak response, even to the hope of reward | No joy, no drive |
+| Threat: amygdala | Too strong for sad or angry faces | Anxiety, a gloomy bias |
+| Control: dorsolateral prefrontal cortex | Underactive | Cannot concentrate or stop a thought |
+| Subgenual cingulate, also called area 25 | Overactive | Sadness, turning inwards |
+| [[Default mode network = areas that are active when we rest and think about ourselves]] | Connected too tightly | Rumination |
+
+### The same circuits on the brain
+Put the five circuits in their places. As you tap, say for each area: too active or too quiet, and which symptom follows. Remember that some people with severe depression show none of these changes.
+
+:::widget link
+{"home":"depression/2.1","kind":"brainmap","title":"The circuits on the brain","note":"The same map with the advanced notes: which part is too active, which is too quiet, and where each treatment aims.","with":{"title":"Circuits of depression","focus":["prefrontal","amygdala","basal-ganglia","hippocampus","thalamus"],"notes":{"prefrontal":"Dorsolateral part: underactive control, the target of rTMS. Subgenual part (area 25): overactive, the target of deep brain stimulation trials.","amygdala":"Responds too strongly to negative faces and words. This bias can shift within hours of a first antidepressant dose, before mood changes.","basal-ganglia":"Ventral striatum: a weak response to reward and to the hope of it, the circuit of anhedonia.","hippocampus":"Smaller on average with long or repeated episodes. Linked to memory complaints and to the cortisol brake.","thalamus":"A relay in the loops between cortex and deeper areas. Findings vary between studies."},"caption":"These are averages of groups, with small effects. No scan can yet diagnose depression in one person."}}
+:::
+
+### Aiming treatment at a circuit
+If a circuit is wrong, can we correct it directly? rTMS tries this from outside, on the left dorsolateral prefrontal cortex.
+
+:::widget link
+{"figure":"prefrontal","title":"The two prefrontal targets","note":"Compare the depth. The dorsolateral part lies near the skull, where a coil can reach. Area 25 lies deep in the middle, where only an electrode can.","with":{"focus":["sgacc","dlpfc"]}}
+:::
+
+### Deep brain stimulation: a lesson in evidence
+Deep brain stimulation, with electrodes placed inside the brain, went for area 25. The first small studies had no comparison group, and the results looked wonderful. Then came the controlled trials. What would you expect, and why?
 
 :::widget reveal
 {"prompt": "Deep brain stimulation trials targeted area 25 because it was overactive in depression and normalised with recovery. Why did later large trials disappoint, and what is being tried now?", "answer": "Early open studies looked dramatic, but larger controlled trials did not separate clearly from sham stimulation in the planned time. Possible reasons: wrong patients, imprecise targeting, and too short a blinded phase. Newer work uses each person's own brain-wiring scans (tractography) to place electrodes, and 'closed-loop' devices that stimulate only when a mood-related brain signal appears. It is still experimental."}
 :::
+
+### Sleep and the body clock
+Early, plentiful REM sleep is thought to come from a weaker monoamine brake on the cells that start REM. Most SSRIs, SNRIs, tricyclics and MAOIs reduce REM. But mirtazapine and bupropion hardly do, and still work. So lowering REM is not **how** antidepressants help.
+
+Stranger still, staying awake for **one night** lifts mood within a day in about half of people with depression. After the next sleep, most sink again. [[Triple chronotherapy = one night awake, then earlier bedtimes and bright morning light, to hold the gain]] tries to keep the benefit. Bright light alone helps winter depression, and perhaps other depression too. The clock itself is explained in [[stress, sleep and the body clock -> brain/4.1]].
+
+:::safety Not a home remedy
+Lost sleep can set off mania in a person with bipolar disorder. It is done only under supervision, after asking about past highs.
+:::
+
 
 :::recall
 1. What does the dexamethasone suppression test show in many severely depressed people? || Cortisol fails to fall: weak HPA negative feedback.
@@ -1833,59 +2609,88 @@ Q: Rumination in depression is most linked to overconnectivity of which network?
 - *The default mode network
 - The visual network
 - The cerebellar network
-> The default mode network supports self-referential thought.
-:::
-
-:::widget figure
-{"id": "hypnogram"}
+> The default mode network is active when we think about ourselves, so tight links there fit rumination. The motor network moves the body, the visual network handles sight, and the cerebellar network mainly tunes movement and timing.
 :::
 
 ## 5.3 Fast-acting treatments: ketamine, esketamine and neurosteroids [core][advanced]
-### Ketamine and esketamine
-- **Mechanism**: ketamine blocks **NMDA** glutamate receptors. A leading model: it blocks NMDA receptors on inhibitory interneurons more than on main neurons, so the interneurons quieten and main neurons release a **burst of glutamate**. Glutamate acts on **AMPA** receptors, releasing BDNF and switching on **mTOR**, which rapidly grows new synaptic spines. Other proposals include direct effects of metabolites and blocking NMDA receptors that are active at rest.
-- **Evidence**: a single low-dose intravenous infusion can reduce depression within hours, including suicidal thinking, but the effect usually fades within days unless repeated.
-- **Esketamine** (the S-form) is a nasal spray given in a certified clinic with monitoring.
+For sixty years every antidepressant worked through monoamines and took weeks. Then an old anaesthetic lifted mood within hours. That changed what people thought possible, and it also brought new risks.
 
+### Ketamine and the glutamate burst
+[[Glutamate = the brain's main "go" messenger]] is the most common messenger in the brain. One of its receptors is **NMDA**, and ketamine blocks it. How can blocking a "go" receptor help?
+
+The leading idea has six steps. Ketamine blocks NMDA receptors mostly on [[interneurons = small nerve cells that calm their neighbours]]. The calming cells go quiet. The main cells are then free, and release a **burst of glutamate**. This acts on another receptor, **AMPA**. BDNF is released, and a growth switch in the cell called **mTOR** turns on. New spines grow within hours.
+
+:::widget link
+{"home":"antidepressants/5.4","kind":"flow","title":"Ketamine: from a blocked channel to new synapses","note":"In step one, ask which cell is being blocked. If the block fell mostly on the main cells, the effect would be the opposite."}
+:::
+
+This is a leading model, not the only one. Others point to the substances ketamine turns into, or to NMDA receptors that are active at rest.
+
+:::widget link
+{"figure":"nmda-receptor","title":"The NMDA receptor","note":"Ketamine sits inside the channel itself, so it blocks only channels that have opened."}
+:::
+
+### How fast, and for how long?
 :::widget guess
 {"prompt": "After a single intravenous ketamine infusion for depression, when does improvement typically begin?", "min": 0, "max": 72, "unit": "hours", "answer": [2, 24], "reveal": "Within hours, often by the next day. That speed is why ketamine changed thinking about depression. The catch: the effect usually fades within days, so repeated doses are needed, raising questions about safety, dependence and cost.", "clinician": "Typical research dose is 0.5 mg/kg intravenously over 40 minutes. Effects appear within hours and peak around 24 hours. Esketamine nasal spray is dosed in the clinic (commonly 56 or 84 mg), with at least 2 hours of observation for dissociation, sedation and raised blood pressure."}
 :::
 
-| Esketamine, regulatory status (US) | |
+So there are two honest sentences for a patient. "It can help within a day, and it may also ease suicidal thoughts." And: "From a single dose, the benefit usually fades within days." The hard part is keeping people well, not lifting them once.
+
+### Esketamine: what is approved
+Ketamine is a mix of two mirror-image forms. **Esketamine** is one of them, the S-form, given as a nasal spray. In the US it was approved in three steps.
+
+{rows}
+| Year | Approved for |
 |---|---|
-| 2019 | Approved for treatment-resistant depression, with an oral antidepressant |
-| 2020 | Approved for depressive symptoms in adults with MDD and acute suicidal thoughts or behaviour, with an oral antidepressant |
-| 2025 | Approved as a monotherapy for treatment-resistant depression |
+| 2019 | Treatment-resistant depression, together with an oral antidepressant |
+| 2020 | Major depression with acute suicidal thoughts or behaviour, together with an oral antidepressant |
+| 2025 | Treatment-resistant depression, on its own |
 
-**Risks**: dissociation, sedation, raised blood pressure, nausea, possible misuse and dependence, bladder damage with heavy recreational ketamine use. It is given under a restricted programme in the US. Availability and approval elsewhere, including India, vary; check current status.
+The 2020 approval was for depressive symptoms. It has **not** been shown that esketamine prevents suicide. Approval and availability elsewhere, India included, differ and change, so check the present position.
 
-:::widget decide
-{"scene": "Ishaan, 35, has treatment-resistant depression after three adequate trials. He has read about 'ketamine therapy' at a private wellness centre in Mumbai that offers home-use lozenges and a package of six sessions.", "ask": "What do you advise?", "choices": [{"label": "Tell him ketamine is a party drug and dangerous, end of discussion", "verdict": "ok", "outcome": "He goes to the centre anyway without telling you.", "why": "His concern is real and the evidence for ketamine in TRD is real. Dismissing it loses the chance to guide him safely."}, {"label": "Discuss the evidence honestly: rapid but often short-lived benefit; risks of dissociation, blood pressure rise and misuse; that it should be given under medical monitoring, not at home; and compare it with other TRD options such as ECT, lithium augmentation, rTMS or esketamine where legally available", "verdict": "best", "outcome": "Ishaan chooses lithium augmentation first and agrees to talk again before trying any ketamine-based treatment.", "why": "Informed choice, safety and the full menu of options. Unsupervised home use removes the monitoring that makes it safer."}, {"label": "Encourage the home lozenges because they are convenient", "verdict": "harm", "outcome": "He takes extra doses on bad days and becomes dependent.", "why": "Unmonitored, unregulated ketamine raises the risk of misuse and harm."}]}
-:::
-
-:::widget flow
-{"title": "Ketamine: the glutamate burst model", "layout": "chain", "nodes": [{"id": "a", "label": "NMDA block on interneurons", "detail": "Ketamine blocks NMDA receptors, especially on fast-firing inhibitory interneurons."}, {"id": "b", "label": "Disinhibition", "detail": "With the interneurons quietened, the main pyramidal neurons are released from their brake."}, {"id": "c", "label": "Glutamate burst", "detail": "Pyramidal neurons release a surge of glutamate."}, {"id": "d", "label": "AMPA activation", "detail": "The glutamate acts on AMPA receptors, which is needed for the antidepressant effect in animal studies."}, {"id": "e", "label": "BDNF and mTOR", "detail": "BDNF is released and the mTOR pathway switches on protein synthesis."}, {"id": "f", "label": "New spines in hours", "detail": "Synaptic spines regrow quickly in the prefrontal cortex. The effect often fades within days unless repeated."}], "caption": "A leading model, not the only one. Other ideas involve ketamine's metabolites and NMDA receptors active at rest."}
-:::
-
-:::widget figure
-{"id": "nmda-receptor"}
-:::
-
-### Neurosteroids: a new target for postpartum depression
-- **Allopregnanolone**, a natural brain steroid, rises in pregnancy and falls sharply after birth. It is a **positive allosteric modulator of GABA-A receptors**, acting on both synaptic receptors (like benzodiazepines) and extrasynaptic receptors (unlike benzodiazepines).
-- **Brexanolone**, an intravenous form of allopregnanolone, was approved in the US in 2019 for postpartum depression. It needs a 60-hour infusion in hospital, with monitoring for oversedation.
-- **Zuranolone**, an oral neurosteroid, was approved by the US FDA in August 2023 for postpartum depression. The same agency did **not** approve it for general major depression at that time.
-
-:::widget guess
-{"prompt": "Zuranolone for postpartum depression is taken once daily for a short fixed course. How many days?", "min": 1, "max": 60, "unit": "days", "answer": [14, 14], "reveal": "Fourteen days, taken in the evening with food. Improvement was seen within days in trials. It carries a boxed warning about impaired driving.", "clinician": "US label: 50 mg once daily in the evening with fat-containing food for 14 days. Boxed warning: do not drive or use machinery for at least 12 hours after each dose. Side effects include sleepiness, dizziness and confusion. Use in breastfeeding needs individual discussion. Check current approvals in your country."}
-:::
+### Why the nose, and why two hours?
+Swallowed ketamine is mostly broken down by the liver before it reaches the brain. Compare the two routes.
 
 :::widget journey
 {"drug": "esketamine", "target": "NMDA glutamate receptors, especially on inhibitory interneurons in the prefrontal cortex", "routes": ["nasal", "iv"], "notes": {"nose": "Esketamine is sprayed into each nostril in a certified clinic. It skips the gut and much of the liver's first pass, which is why a nasal dose works at all: swallowed ketamine is heavily broken down by the liver.", "vein": "Research and off-label ketamine is given as a slow intravenous infusion over about 40 minutes.", "blood": "Levels peak within minutes to an hour. Dissociation and a rise in blood pressure track the peak, so the person is observed for at least two hours.", "out": "Cleared by liver enzymes to norketamine and other metabolites, some of which may add to the antidepressant effect."}, "caption": "Switch between the nasal and intravenous routes. Fast entry explains the fast effect, and also why monitoring after each dose is essential."}
 :::
 
-### Other newer antidepressants (US approvals)
-- **Dextromethorphan with bupropion** (approved 2022): dextromethorphan is an NMDA antagonist and sigma-1 agonist; bupropion blocks CYP2D6 so dextromethorphan levels stay up. Faster onset than standard SSRIs in trials.
-- **Gepirone** (approved 2023): a 5HT1A agonist with fewer sexual side effects.
+:::safety Risks, and why it is given in a clinic
+- [[Dissociation = feeling cut off from one's body or surroundings, as if in a dream]], sleepiness and a rise in blood pressure, highest in the first hour or so. The person is watched for **at least two hours** and does not drive until the next day.
+- Misuse and dependence.
+- Damage to the bladder with heavy, repeated use.
+:::
+
+### Ishaan and the lozenges
+Private centres now sell "ketamine therapy" for use at home. What do you say to a patient who has lost hope in ordinary treatment?
+
+:::widget decide
+{"scene": "Ishaan, 35, has treatment-resistant depression after three adequate trials. He has read about 'ketamine therapy' at a private wellness centre in Mumbai that offers home-use lozenges and a package of six sessions.", "ask": "What do you advise?", "choices": [{"label": "Tell him ketamine is a party drug and dangerous, end of discussion", "verdict": "ok", "outcome": "He goes to the centre anyway without telling you.", "why": "His concern is real and the evidence for ketamine in TRD is real. Dismissing it loses the chance to guide him safely."}, {"label": "Discuss the evidence honestly: rapid but often short-lived benefit; risks of dissociation, blood pressure rise and misuse; that it should be given under medical monitoring, not at home; and compare it with other TRD options such as ECT, lithium augmentation, rTMS or esketamine where legally available", "verdict": "best", "outcome": "Ishaan chooses lithium augmentation first and agrees to talk again before trying any ketamine-based treatment.", "why": "Informed choice, safety and the full menu of options. Unsupervised home use removes the monitoring that makes it safer."}, {"label": "Encourage the home lozenges because they are convenient", "verdict": "harm", "outcome": "He takes extra doses on bad days and becomes dependent.", "why": "Unmonitored, unregulated ketamine raises the risk of misuse and harm."}]}
+:::
+
+### Neurosteroids: calm after birth
+[[Neurosteroids = steroid substances that act directly on receptors in the brain]] tell a different story. **Allopregnanolone** is one the body makes itself. It rises in pregnancy and falls sharply after birth. In some women the brain seems not to adjust to this fall.
+
+It strengthens the effect of [[GABA = the brain's main calming messenger]] at the GABA-A receptor, as a [[positive allosteric modulator = a substance that does not switch a receptor on by itself but makes the natural messenger work better]]. Benzodiazepines do this only at receptors inside the synapse. Neurosteroids also reach receptors **outside** it, which give a steady background calm.
+
+- **Brexanolone**, given by vein over 60 hours in hospital, was approved in the US in 2019 for postpartum depression.
+- **Zuranolone**, a capsule, followed in August 2023. For general major depression it was **not** approved.
+
+### A two-week course
+How long must zuranolone be taken?
+
+:::widget guess
+{"prompt": "Zuranolone for postpartum depression is taken once daily for a short fixed course. How many days?", "min": 1, "max": 60, "unit": "days", "answer": [14, 14], "reveal": "Fourteen days, taken in the evening with food. Improvement was seen within days in trials. It carries a boxed warning about impaired driving.", "clinician": "US label: 50 mg once daily in the evening with fat-containing food for 14 days. Boxed warning: do not drive or use machinery for at least 12 hours after each dose. Side effects include sleepiness, dizziness and confusion. Use in breastfeeding needs individual discussion. Check current approvals in your country."}
+:::
+
+Compare this with an SSRI, taken for many months. A short course is attractive for a new mother. But she must not drive for at least 12 hours after a dose, and she may be too drowsy to look after a baby alone at night. So plan who will help. Feeding is discussed with her doctor.
+
+### Two other newcomers
+- **Dextromethorphan with bupropion** (US, 2022). Dextromethorphan blocks NMDA receptors and acts on sigma-1 receptors. Alone it is broken down too fast. Bupropion blocks the enzyme CYP2D6, so its level holds. In trials it worked sooner than expected of an ordinary antidepressant.
+- **Gepirone** (US, 2023). A 5HT1A agonist, with fewer sexual side effects.
+
+Each is one more choice, not a cure. How new treatments earn their place is the subject of [[how a new treatment becomes real -> frontiers/1.1]].
 
 :::recall
 1. Describe the glutamate burst model of ketamine. || NMDA block on inhibitory interneurons, glutamate burst, AMPA activation, BDNF, mTOR, rapid spine growth.
@@ -1900,41 +2705,57 @@ Q: Ketamine's rapid antidepressant effect is thought to begin with blockade of:
 - Dopamine D2 receptors
 - *NMDA glutamate receptors
 - MAO-A
-> The downstream glutamate burst, AMPA activation and synaptogenesis follow.
+> NMDA glutamate receptors are blocked first, and the glutamate burst follows. SERT is the target of SSRIs, dopamine D2 receptors of antipsychotics, and MAO-A of MAOIs.
 
 Q: Which statement about zuranolone is TRUE as of late 2026?
 - *It is FDA-approved for postpartum depression as a short oral course
 - It is approved worldwide for all depression
 - It is an SSRI
 - It is given by 60-hour infusion
-> The 60-hour infusion is brexanolone.
+> It is FDA-approved for postpartum depression as a short oral course. It is not approved worldwide for all depression. It is a neurosteroid and not an SSRI. The 60-hour infusion is brexanolone.
 :::
 
 # Part VI · Advanced: research frontiers
 
 ## 6.1 Psychedelics: claims and evidence [core][advanced]
-Psychedelics are among the most talked-about ideas in psychiatry. This section separates what is shown from what is hoped.
+Ketamine showed that fast change is possible. Now patients ask about mushrooms. They have read that these "cure" depression. Your task is to know what has been shown, what is hoped, and what is dangerous.
 
 ### How they act
-- **Classic psychedelics** (psilocybin, LSD, DMT) are **5HT2A agonists**. In the cortex this disrupts usual network patterns, loosens fixed beliefs (one model calls it "relaxing priors"), and in animal studies promotes rapid growth of dendritic spines.
-- **MDMA** is not a classic psychedelic. It releases serotonin, noradrenaline and oxytocin through transporter reversal, and has been studied mainly for PTSD, not depression.
+**Classic psychedelics** are psilocybin (from certain mushrooms), LSD and DMT. They are agonists at the **5HT2A** receptor. For some hours the usual patterns of brain activity break up. One model says that fixed beliefs loosen, among them "I am worthless". In animals, spines grow quickly.
 
-### Where the evidence stands (late 2026)
-- **No classic psychedelic is FDA-approved** for any psychiatric use.
-- **Psilocybin for treatment-resistant depression**: a large company-run phase 2b trial (published 2022) found a single 25 mg dose, given with psychological support, beat a 1 mg dose at the primary time point but not clearly later, and suicidal thoughts, behaviour and self-harm were reported in every dose group, a safety signal to watch. Two phase 3 trials, reported by the company in 2025 and 2026, met their main goals. In April 2026 the FDA granted a rolling review and a national priority voucher for the application. A decision is pending.
-- **MDMA-assisted therapy for PTSD**: in August 2024 the FDA issued a complete response letter, declining approval and asking for a further phase 3 trial, citing significant limitations in the data.
-- **Australia** has allowed specially authorised psychiatrists to prescribe psilocybin for treatment-resistant depression and MDMA for PTSD since July 2023.
-- **India**: psilocybin and MDMA are controlled under the NDPS Act, with no approved medical use.
+**MDMA** is different. It makes nerve cells pour out serotonin and noradrenaline by running the pumps backwards, and the bonding hormone oxytocin rises. It has been studied mostly for post-traumatic stress disorder, not for depression.
 
-:::widget layers
-{"title": "The evidence ladder for a new treatment", "shape": "stack", "layers": [{"label": "Regulatory approval and real-world use", "detail": "Approved by an agency for a specific use, then watched for rare harms. No classic psychedelic has reached this step."}, {"label": "Phase 3 trials", "detail": "Large, controlled, often several sites. Psilocybin for TRD reported phase 3 results; a decision is pending."}, {"label": "Phase 2 randomised trials", "detail": "Dose-finding against placebo or a low dose. Blinding often fails with psychedelics."}, {"label": "Open-label studies", "detail": "Everyone knows they got the drug; expectancy is high."}, {"label": "Case reports and enthusiasm", "detail": "Stories and media coverage. Useful for ideas, useless as proof."}], "caption": "Each rung controls for more bias. Hype usually lives on the bottom two."}
+### Psilocybin: where the evidence stands
+As of late 2026, **no classic psychedelic is approved by the US FDA**.
+
+For treatment-resistant depression, one company has gone furthest. In a large mid-stage trial, a single 25 mg dose with psychological support beat a tiny 1 mg dose at three weeks, but not clearly at twelve. Suicidal thoughts, behaviour or self-harm were reported **in every dose group**, a signal that must be watched. The company then reported that two large final-stage trials met their main goals. The application was completed in November 2026, and no decision has been made.
+
+"Met its main goal" is not the same as "cures". Ask how large the difference was, how long it lasted, and who was left out.
+
+### MDMA, Australia and India
+- **MDMA with therapy for PTSD**: in August 2024 the FDA declined to approve it and asked for one more final-stage trial.
+- **Australia**: since July 2023, specially authorised psychiatrists may prescribe psilocybin for treatment-resistant depression and MDMA for PTSD.
+- **India**: both are controlled under the [[NDPS Act = the Indian law that controls narcotic and psychotropic substances]], with no approved medical use. Possessing them is a crime.
+
+### The ladder of evidence
+A treatment climbs from stories to small open studies, then to controlled trials, then to large trials, then to approval. Hype lives on the two lowest rungs.
+
+:::widget link
+{"home":"bipolar/5.1","kind":"layers","title":"How strong is the evidence? A ladder","note":"Place psilocybin on it yourself: large trials reported, approval not yet reached."}
 :::
 
-### Why the evidence is hard to judge
-- **Blinding fails**: people usually know whether they had the active drug, which inflates expectations.
-- **Expectancy and hype**: enthusiastic media and selected participants.
-- **Therapy confound**: the drug is given with hours of psychological support, so which part works?
-- **Safety**: acute anxiety, raised blood pressure, rare prolonged psychosis in vulnerable people (exclude personal or family history of psychosis or bipolar I), and the risk of exploitation during altered states.
+### Why these trials are hard to judge
+- **Blinding fails.** [[Blinding = keeping people from knowing which treatment they received]] hardly works, since a person who sees the walls breathe knows. Those who got the tiny dose are disappointed, which makes the real dose look better.
+- **Expectation.** People who join such trials often hope strongly for a change.
+- **Therapy is mixed in.** The dose comes with hours of support. Which part helped?
+- **Selected people.** Those with psychosis or bipolar disorder, in themselves or often in the family, are kept out. So results do not apply to them.
+
+These problems are taken apart in [[reading the evidence -> frontiers/1.2]].
+
+### Tara and the mushroom retreat
+:::safety Who is in most danger
+A person with psychosis or bipolar disorder, or with a close relative who has either, can be pushed into psychosis or mania. Fear, raised blood pressure, and abuse by a guide while the person cannot protect themselves are further dangers.
+:::
 
 :::widget decide
 {"scene": "Tara, 30, a designer in Goa with recurrent depression, tells you she has booked a 'mushroom ceremony' retreat next month. 'Studies say it cures depression,' she says. Her aunt has bipolar disorder.", "ask": "What is your best response?", "choices": [{"label": "Agree; the research is very positive, so she should go", "verdict": "harm", "outcome": "At the retreat she has a frightening experience, does not sleep for days, and becomes manic.", "why": "Trials exclude people with a family history of bipolar disorder for this reason. Retreat settings are unregulated, doses vary, and the substance is illegal in India."}, {"label": "Explain honestly: promising trials in tightly controlled settings, not approved, illegal in India; her family history raises the risk of mania or psychosis; and offer to review her current treatment and evidence-based options", "verdict": "best", "outcome": "Tara cancels and asks about a therapy she has not tried, and about joining a regulated clinical trial in future if one becomes available to her.", "why": "Respect her hope, give accurate evidence and specific risks, and keep her in care."}, {"label": "Refuse to discuss it and say you'll stop seeing her if she goes", "verdict": "ok", "outcome": "She goes anyway and stops attending.", "why": "Ultimatums push people away from care when they most need accurate advice."}]}
@@ -1953,34 +2774,58 @@ Q: Which statement about psychedelic medicine is accurate as of late 2026?
 - MDMA is FDA-approved for PTSD
 - *No classic psychedelic is FDA-approved; psilocybin for TRD is under review
 - Psychedelics are legal medicines in India
-> Australia allows authorised prescribing; the US has not approved any.
+> No classic psychedelic is FDA-approved, and psilocybin for treatment-resistant depression is under review. MDMA for PTSD was declined in 2024. Psychedelics are not legal medicines in India; they are controlled under the NDPS Act.
 :::
 
 ## 6.2 Inflammation, metabolism and GLP-1 medicines [core][advanced]
+When you have a fever you lie down, eat little, see nobody and enjoy nothing. That looks very like depression. Could the body's defence system be part of the illness in some people?
 
-:::widget figure
-{"id": "gut-brain"}
+### Sickness behaviour
+Being withdrawn during an infection is called [[sickness behaviour = the tiredness, withdrawal and loss of interest that come with an infection]]. It saves energy for healing. It is caused by [[cytokines = messenger substances of the immune system]], such as IL-6 and TNF-alpha, which reach the brain.
+
+A natural experiment showed how strong this is. People with hepatitis C were once treated with a cytokine, interferon-alpha. A large share of them became depressed, many without any history of depression.
+
+### Who has inflammation?
+About **a quarter** of people with depression have low-grade inflammation, for example a blood level of [[CRP = C-reactive protein, a blood marker that rises with inflammation]] above 3 mg/L. It is commoner with obesity, a hard childhood, or depression that does not respond to treatment.
+
+So three quarters do not have it. "Depression is an inflammatory disease" is wrong as a general statement. "Inflammation plays a part in some people" is right.
+
+### From cytokine to low mood
+Serotonin is made from [[tryptophan = a building block from food, used to make serotonin]]. Cytokines switch on an enzyme, **IDO**, which sends tryptophan down another road, the [[kynurenine pathway = the chemical route that breaks down tryptophan into other substances instead of serotonin]]. At its end stands quinolinic acid, which overstimulates NMDA receptors. Cytokines also weaken dopamine in the reward circuit, which fits tiredness and lost joy.
+
+:::widget link
+{"home":"frontiers/3.1","kind":"flow","title":"From inflammation to mood","note":"Notice that the path ends at the same NMDA receptor that ketamine blocks."}
 :::
 
-### Inflammation
-- About a quarter of people with depression show **low-grade inflammation** (for example CRP above 3 mg/L). Rates are higher with obesity, childhood adversity and treatment resistance.
-- **Cytokines** (IL-6, TNF-alpha) reach the brain and shift tryptophan away from serotonin towards the **kynurenine pathway** (via the enzyme IDO), producing quinolinic acid, which stimulates NMDA receptors. They also dampen dopamine in reward circuits, which fits with anhedonia and fatigue.
-- **Interferon-alpha** treatment (for hepatitis C, in the past) caused depression in a large share of patients: a natural experiment.
-- **Trials**: the anti-TNF drug infliximab did not help depression overall, but helped the subgroup with high CRP. Celecoxib, minocycline and omega-3 trials are mixed. Anti-inflammatory treatment for depression is **not** standard care; it is a research question about targeting a subgroup.
+### Does treating inflammation help?
+Infliximab, which blocks TNF-alpha, did **not** help people with depression as a whole. Looking closer, those with a **high CRP** seemed to benefit. Trials of celecoxib, minocycline and omega-3 have mixed results.
 
-:::widget flow
-{"title": "Inflammation and the kynurenine pathway", "layout": "chain", "nodes": [{"id": "a", "label": "Inflammation", "detail": "Obesity, chronic illness, childhood adversity or infection raise cytokines such as IL-6 and TNF-alpha."}, {"id": "b", "label": "IDO switched on", "detail": "Cytokines activate the enzyme indoleamine 2,3-dioxygenase."}, {"id": "c", "label": "Tryptophan diverted", "detail": "Tryptophan, the building block of serotonin, is pushed down the kynurenine pathway instead."}, {"id": "d", "label": "Quinolinic acid", "detail": "Microglia turn kynurenine into quinolinic acid, which stimulates NMDA receptors."}, {"id": "e", "label": "Mood and reward change", "detail": "Less serotonin, more glutamate excitotoxicity and dampened dopamine in reward circuits: fatigue, anhedonia, low mood."}], "caption": "This pathway explains why interferon caused depression and why only the high-CRP subgroup seemed to benefit from infliximab."}
+So anti-inflammatory treatment is **not** standard care for depression. The research question is whether a blood test could one day pick out the people it would help.
+
+:::trap A subgroup found afterwards is a clue, not a proof
+If you search the data for a group that did well, you will often find one by chance. A new trial must choose that group **before** it starts.
 :::
 
-### Metabolism and the gut
-- Depression with atypical features clusters with obesity, insulin resistance and inflammation.
-- The gut microbiome differs on average in depression, but cause and effect are unclear; probiotic trials are small and mixed.
+### Weight, sugar and the gut
+Depression with atypical features often comes together with obesity and [[insulin resistance = when the body stops responding well to insulin, so blood sugar rises]]. Each can feed the other. So measure weight, waist and sugar, and make movement a real part of treatment.
 
-### GLP-1 receptor agonists (semaglutide, liraglutide, tirzepatide)
-- These diabetes and weight-loss medicines act on GLP-1 receptors, including in the brain's reward and appetite areas.
-- **Safety question**: after reports of suicidal thoughts, the US FDA (preliminary review, January 2024) and the European Medicines Agency's safety committee (April 2024) found **no evidence of a causal link** with suicidal thoughts or actions.
-- **Benefit question**: large observational studies are mostly neutral or suggest lower rates of depression and self-harm in users, but at least one large cohort found higher rates. All are observational, open to bias (who gets prescribed, weight loss itself, closer monitoring).
-- **Bottom line**: GLP-1 medicines are not antidepressants. The evidence is mixed and uncertain. Ask about mood when they are started, as with any major treatment, and watch randomised trials now under way.
+The gut's bacteria also differ on average in depression. But low mood changes what people eat, so which came first is unclear. Trials of probiotics are small and mixed.
+
+:::widget link
+{"figure":"gut-brain","title":"How the gut and brain talk","note":"There are several routes: nerves, hormones, immune messengers. A route that exists does not prove that a treatment works."}
+:::
+
+### GLP-1 medicines and mood
+[[GLP-1 medicines = medicines for diabetes and weight that copy a gut hormone and lower appetite]], such as semaglutide, liraglutide and tirzepatide, also act in brain areas for reward and appetite.
+
+**Are they a danger?** After reports of suicidal thoughts, US and European regulators looked closely. In 2024 both found **no evidence that the medicines cause them**. In January 2026 the FDA asked for the suicide warning to be removed from the weight-loss products.
+
+**Do they help mood?** Most large studies are neutral or suggest less depression; at least one found more. All these studies only observe. People who get these medicines differ from people who do not, so cause cannot be read from them.
+
+**In practice**: they are not antidepressants. Ask about mood when one is started, as with any big change. See [[GLP-1 medicines and mental health -> frontiers/2.4]].
+
+### Sort the claims
+Patients will bring you all of these. Which are approved in the US, which are promising, and which are uncertain?
 
 :::widget sort
 {"prompt": "Evidence status as of late 2026: place each treatment for depression.", "buckets": ["Approved for a depression use (US)", "Promising, not approved", "Uncertain or mixed"], "items": [{"text": "Esketamine nasal spray for treatment-resistant depression", "bucket": 0}, {"text": "Zuranolone for postpartum depression", "bucket": 0}, {"text": "Psilocybin with psychological support for TRD", "bucket": 1, "why": "Positive phase 3 results reported; application under review."}, {"text": "Semaglutide as a treatment for depression", "bucket": 2, "why": "Observational data only, pointing in different directions."}, {"text": "Anti-inflammatory drugs for everyone with depression", "bucket": 2, "why": "Benefit seems limited to a high-inflammation subgroup, if any."}, {"text": "Accelerated, scan-guided rTMS for TRD", "bucket": 0, "why": "An accelerated, connectivity-targeted protocol received US clearance in 2022 as a device."}, {"text": "Probiotics for depression", "bucket": 2}, {"text": "Dextromethorphan with bupropion", "bucket": 0}]}
@@ -1999,30 +2844,50 @@ Q: Which statement about GLP-1 agonists and mood is best supported in late 2026?
 - They clearly cause suicide
 - *Evidence is observational and mixed; regulators found no causal link with suicidality
 - They have no brain effects
-> Not antidepressants; watch for randomised evidence.
+> The evidence is observational and mixed, and regulators found no causal link with suicidality. They are not approved antidepressants. It is wrong that they clearly cause suicide. They do have brain effects, on appetite and reward.
 :::
 
 ## 6.3 Genes and pharmacogenomics [core][advanced]
-### What the genetics actually shows
-- Twin heritability of major depression is about **35 to 40%**, lower than bipolar disorder or schizophrenia.
-- Common genetic variants measured together (SNP heritability) explain less, under 10%.
-- The largest genome-wide studies, with hundreds of thousands of cases across ancestries, have found **hundreds of risk variants**, each with a tiny effect, many in genes for synapses and neuron development.
-- Most early "candidate gene" findings (for example the serotonin transporter variant interacting with stress) **did not replicate** in large samples. Treat single-gene stories with suspicion.
-- **Polygenic risk scores** summarise many variants. They are useful in research but too weak to diagnose or predict in an individual.
+Two questions about genes come up in clinic. "Did I inherit this?" And, "Can a gene test find my medicine?" The answers are different, and both are more modest than the advertisements.
+
+### What the genetics shows
+- **Twins.** Heritability of major depression is about **35 to 40%**, lower than in bipolar disorder or schizophrenia. It describes a population. It does not mean that 40% of your illness is genes.
+- **Measured variants.** Common variants, added together, explain under 10%. The gap between the two numbers is called [[missing heritability = the part of inherited risk that measured gene variants do not yet explain]].
+- **Whole-genome studies.** With hundreds of thousands of people with depression, they have found **hundreds of variants**, each with a tiny effect. Many lie in genes for synapses and for nerve cell growth.
 
 :::widget layers
 {"title": "How much do genes tell us? From strongest to weakest", "shape": "stack", "layers": [{"label": "Twin heritability", "detail": "About 35 to 40 percent of variation in risk, across a population, not in any one person."}, {"label": "SNP heritability", "detail": "Common variants measured on chips explain less, under 10 percent: the 'missing heritability'."}, {"label": "GWAS loci", "detail": "Hundreds of risk variants, each with a tiny effect, many in synapse and neurodevelopment genes."}, {"label": "Polygenic risk score", "detail": "Adds the variants up. Useful for research groups, too weak for an individual."}, {"label": "Predicting one patient", "detail": "Not possible today. No gene test can diagnose depression or tell you who will get it."}], "caption": "Read top to bottom: each step moves from populations towards the person, and the predictive power drops at every step."}
 :::
 
-### Pharmacogenomics: genes and how drugs are handled
-| Gene | What it does | Drugs affected | Practical point |
-|---|---|---|---|
-| **CYP2D6** | Liver enzyme; poor, normal, rapid and ultrarapid metabolisers | Paroxetine, fluvoxamine, vortioxetine, tricyclics, many antipsychotics | Ultrarapid metabolisers may get no effect; poor metabolisers more side effects |
-| **CYP2C19** | Liver enzyme; poor to ultrarapid | Citalopram, escitalopram, sertraline, amitriptyline | Poor metabolisers: lower doses or a different drug; ultrarapid: may need a different drug. Poor metaboliser variants are more common in South and East Asian people than in Europeans |
-| **HLA-B*15:02** | Immune gene | Carbamazepine (and oxcarbazepine, phenytoin) | Strongly linked to Stevens-Johnson syndrome; carried by about 2 to 4% of Indians on average, higher in some groups; test before carbamazepine where available |
+### Why famous single genes failed
+For years one story was in every book: people with a short form of the serotonin transporter gene became depressed after stress, and others did not. In very large samples, this **did not hold up**. Nor did most other such [[candidate genes = genes chosen for study because they seemed likely to matter]].
 
-- Expert groups (for example CPIC) publish dosing advice by genotype for many antidepressants.
-- In randomised trials, test-guided prescribing produced **small** improvements in remission at best. It can help after repeated failures or intolerance, but is not routine for everyone.
+The early studies were small, and small studies find false patterns easily. So when you hear "the gene for" anything in psychiatry, be careful. The general lesson is in [[the replication crisis -> social/3.6]].
+
+A [[polygenic risk score = one number that adds up the tiny effects of very many gene variants]] is better science, but still too weak to diagnose or predict anything for one person.
+
+### Genes that change how a medicine is handled
+Here genes are of more use. [[Pharmacogenomics = the study of how genes change a person's response to medicines]] looks mainly at liver enzymes. If your enzyme is slow, a normal dose builds up. If it is very fast, the medicine is gone before it works. These enzymes are explained from the beginning in [[metabolism and the CYP family -> pharmacokinetics/1.3]].
+
+{rows}
+| Gene | Medicines | What it can mean |
+|---|---|---|
+| **CYP2D6** | Paroxetine, fluvoxamine, vortioxetine, tricyclics, many antipsychotics | Very fast: may have no effect. Slow: more side effects |
+| **CYP2C19** | Citalopram, escitalopram, sertraline, amitriptyline | Slow: lower dose or another medicine. Very fast: perhaps another medicine |
+| **HLA-B*15:02** (an immune gene) | Carbamazepine; also oxcarbazepine and phenytoin | Danger of a severe skin reaction |
+
+Slow forms of CYP2C19 are commoner in South and East Asian people than in Europeans, so this matters in India.
+
+:::safety Carbamazepine and the skin
+People who carry **HLA-B*15:02** can develop [[Stevens-Johnson syndrome = a rare, life-threatening reaction in which skin and mouth blister and peel]]. About 2 to 4% of Indians carry it on average, more in some groups. Test before starting where possible. Any rash, fever or mouth sores in the first weeks: stop the medicine and go to hospital the same day.
+:::
+
+### Does testing help patients?
+Expert groups publish advice on doses for each gene result. Yet in trials, choosing medicines by a gene test improved recovery only **a little**, if at all.
+
+That makes sense. The test shows how the **body handles the medicine**. It says nothing about whether this person's **depression** will respond. It can help after several failures or bad side effects. It is not a routine first step.
+
+What would you tell someone who wants to pay for one?
 
 :::widget decide
 {"scene": "Mr Desai, 50, a businessman, asks for a 'DNA test' that his friend paid ₹25,000 for, which 'tells you the perfect antidepressant'. This is his first episode, moderate in severity, and he has never taken an antidepressant.", "ask": "How do you respond?", "choices": [{"label": "Order the test and wait for the result before any treatment", "verdict": "ok", "outcome": "Treatment is delayed. The report says most SSRIs are 'use as directed'.", "why": "The test does not pick a 'perfect' drug, and waiting delays care. It is more useful after repeated failures or side effects."}, {"label": "Explain that the test can show how his body processes some medicines but cannot predict the right drug, that benefit in trials is small, and start an evidence-based first treatment now; keep testing as an option if two medicines fail or cause marked side effects", "verdict": "best", "outcome": "He starts sertraline and therapy, and improves. He keeps the money.", "why": "Honest about limits, no delay, and a clear place for testing if it becomes useful."}, {"label": "Tell him gene tests are fraud", "verdict": "harm", "outcome": "He loses trust and goes to the friend's private lab and clinic.", "why": "The science of drug metabolism is real; overstatement in either direction misleads."}]}
@@ -2041,41 +2906,61 @@ Q: Which statement about pharmacogenomic testing in depression is most accurate?
 - *It shows how some drugs are metabolised; trial benefit is small, so it is used selectively
 - It diagnoses depression
 - It is useless in all cases
-> Most useful after repeated failures or marked side effects.
+> It shows how some drugs are metabolised, and because the benefit in trials is small, it is used selectively. It does not identify the single best antidepressant, and it does not diagnose depression. It is not useless in all cases, since it can help after repeated failures or side effects.
 :::
 
 ## 6.4 Beyond DSM: RDoC, HiTOP and computational psychiatry [core][advanced]
-DSM categories are reliable enough to share, but they are not natural kinds. Two people with MDD can share only one of nine symptoms. Comorbidity is the rule. These problems have produced new frameworks.
+You have learned the DSM criteria with care. Now learn where they are weak. A good clinician can use a tool well and still see its limits.
 
-### RDoC (Research Domain Criteria)
-- Launched by the US National Institute of Mental Health around 2010 as a **research** framework, not a clinical manual.
-- Studies functions that cut across diagnoses, in six domains: **negative valence** (fear, loss), **positive valence** (reward), **cognitive systems**, **social processes**, **arousal and regulatory systems** (including sleep), and **sensorimotor systems**.
-- Each is studied across units of analysis: genes, molecules, cells, circuits, physiology, behaviour, self-report.
-- Depression in RDoC terms: blunted **reward anticipation and learning** (positive valence), heightened **loss** processing (negative valence), disturbed sleep and arousal.
+### What is wrong with nine symptoms and a line
+- **Two people with the same diagnosis can be very different.** Five of nine symptoms can be chosen in many ways. Two people with MDD may share only one symptom.
+- **Overlap is normal.** Many people with depression also meet criteria for an anxiety disorder. If these were truly separate illnesses, that should be rare.
+- **The line is drawn by agreement.** Depressive symptoms spread smoothly through the population. Nature has no gap at "five".
 
-### HiTOP (Hierarchical Taxonomy of Psychopathology)
-- A **dimensional** model built from how symptoms actually cluster in large samples.
-- At the top, a general factor (often called p). Below it, spectra: **internalising**, thought disorder, disinhibited externalising, antagonistic externalising, detachment, and somatoform.
-- Depression sits in the internalising spectrum, in a **distress** subfactor with generalised anxiety and PTSD, next to a **fear** subfactor (panic, phobias).
-- This explains why depression and anxiety co-occur so often: they share much of their underlying risk.
-
-:::widget layers
-{"title": "HiTOP: where depression sits", "shape": "pyramid", "layers": [{"label": "General factor (p)", "detail": "A broad liability to psychopathology shared by almost all disorders."}, {"label": "Spectra", "detail": "Internalising, thought disorder, disinhibited and antagonistic externalising, detachment, somatoform."}, {"label": "Subfactors", "detail": "Within internalising: distress (depression, GAD, PTSD) and fear (panic, phobias)."}, {"label": "Syndromes", "detail": "Clusters like major depression, built from symptoms that co-occur."}, {"label": "Symptoms and traits", "detail": "The base layer: low mood, anhedonia, worry, insomnia and so on, each a dimension."}], "caption": "Depression and GAD share the distress subfactor, which is why they co-occur so often."}
+:::widget link
+{"home":"statistics/2.1","kind":"curve","title":"A smooth curve and a cut-off","note":"Imagine that this is the number of depressive symptoms in a whole city. Wherever you place the line, the people just on either side of it are almost alike."}
 :::
 
-### Computational psychiatry
-- Uses mathematical models of learning and decision-making to measure hidden processes. Example: **reinforcement learning** models estimate how strongly a person updates expectations after reward. In anhedonia, reward learning is blunted.
-- **Predictive processing** models frame depression as overly confident negative predictions that resist updating.
-- **Machine learning** has been used to predict who will respond to a treatment. Results are modest, and models often **fail when tested on new samples** (they overfit to the trial they were built on).
-- Digital phenotyping (phone data on movement, sleep, typing and speech) and large language models are being studied for monitoring. Privacy, consent and bias are major concerns.
+Two frameworks try to do better, from opposite ends.
 
+### RDoC: start from functions
+[[RDoC = Research Domain Criteria, a US research framework that studies functions of mind and brain across diagnoses]] was begun around 2010 by the US National Institute of Mental Health. It is for **research**, not for diagnosing patients. It asks, "Which function is disturbed?" There are six domains:
+
+1. **Negative valence**: fear, threat, loss.
+2. **Positive valence**: reward, wanting, learning from reward.
+3. **Cognitive systems**: attention, memory, control.
+4. **Social processes**: attachment, understanding others.
+5. **Arousal and regulatory systems**: sleep, energy, body clock.
+6. **Sensorimotor systems**: movement.
+
+Each is studied at many levels, from genes to circuits to what the person reports. Depression in this language is a weak reward system, a strong response to loss, and disturbed sleep and arousal.
+
+### HiTOP: start from symptoms
+[[HiTOP = Hierarchical Taxonomy of Psychopathology, a map of mental illness built from how symptoms group together]] gathers symptoms from very large samples and lets statistics show which go together. The result is a tree.
+
+At the top is a general tendency to mental illness, called **p**. Below it are broad [[spectra = wide families of related symptoms]]: internalising, thought disorder, disinhibited externalising, antagonistic externalising, detachment and somatoform. Depression sits in **internalising**, in a branch called **distress**, together with generalised anxiety and PTSD. Next to it is **fear**, with panic and phobias.
+
+:::widget link
+{"home":"frontiers/3.3","kind":"layers","title":"The HiTOP hierarchy","note":"Follow the branch from the general factor down to low mood. Generalised anxiety leaves it only at the very end, which is why the two so often come together."}
+:::
+
+### Which framework is speaking?
 :::widget sort
 {"prompt": "Which framework does each statement describe?", "buckets": ["DSM-5-TR", "RDoC", "HiTOP"], "items": [{"text": "Five of nine symptoms for a minimum period makes the diagnosis", "bucket": 0}, {"text": "A research grid of functional domains studied from genes to behaviour", "bucket": 1}, {"text": "Depression and GAD sit together in a 'distress' subfactor", "bucket": 2}, {"text": "Positive valence systems, such as reward learning", "bucket": 1}, {"text": "Built from statistical clustering of symptoms into dimensions", "bucket": 2}, {"text": "Categories with clear thresholds, used for clinical records and exams", "bucket": 0}]}
 :::
 
-:::widget curve
-{"kind": "normal", "title": "Dimensions and cut-offs", "caption": "Depressive symptoms are spread continuously across people. A diagnosis draws a line on this curve."}
-:::
+### Computational psychiatry: mathematics of the mind
+[[Computational psychiatry = using mathematical models of learning and decisions to study mental illness]] tries to measure what cannot be seen.
+
+- **Reinforcement learning.** In a game with rewards, a model estimates how much a person changes their expectation after each win. In anhedonia, this learning is weak. "Nothing is fun" becomes "wins do not teach".
+- **Predictive processing.** The brain always guesses what comes next. In depression, the gloomy guess is held too firmly, and good news does not change it. Notice how close this is to Beck.
+
+### Can a computer choose the treatment?
+[[Machine learning = computer programs that find patterns in data and use them to predict]] has been used to predict who will respond to which treatment. Results are modest. Worse, a model that does well on the trial it was built from often **fails on new patients**. It has learned the quirks of one sample. This is called [[overfitting = when a model learns the chance details of its own data and so fails on new data]].
+
+Phones can also record movement, sleep, typing and speech, which is called [[digital phenotyping -> frontiers/3.4]]. It may show a relapse early. It also raises hard questions. Who sees the data? Did the person truly agree? Does the tool work as well for a farmer speaking Gujarati as for the students it was tested on?
+
+So what do you use tomorrow in clinic? DSM or ICD for the name, the formulation for the person, and these frameworks for thinking.
 
 :::recall
 1. What are the six RDoC domains? || Negative valence, positive valence, cognitive, social processes, arousal and regulatory, sensorimotor.
@@ -2090,24 +2975,43 @@ Q: Why does HiTOP help explain the high comorbidity of depression and anxiety?
 - *It shows they share a common internalising, distress dimension
 - It removes anxiety as a diagnosis
 - It relies on brain scans
-> Shared underlying dimensions predict co-occurrence.
+> It shows that they share a common internalising, distress dimension, so they often come together. It does not treat them as the same disease. It does not remove anxiety as a diagnosis. It relies on symptoms from large samples, not on brain scans.
 :::
 
 ## 6.5 ICD-11 says: where the rulebooks differ [core][advanced]
+You have met the differences one by one. Here they stand together, because in India you may write ICD in the hospital file and DSM in a dissertation, on the same day.
+
+### The episode itself
+{rows}
 | Topic | DSM-5-TR | ICD-11 |
 |---|---|---|
-| Symptom list for a depressive episode | 9 symptoms | 10 symptoms in three clusters; adds hopelessness |
-| Mixed anxiety and depression | Not a diagnosis (use "with anxious distress") | Mixed depressive and anxiety disorder exists |
-| Chronic low mood | Persistent depressive disorder | Dysthymic disorder |
-| Childhood chronic irritability | DMDD in the depressive chapter | No DMDD; oppositional defiant disorder "with chronic irritability-anger" |
-| PMDD | In the depressive chapter | In the gynaecology chapter, cross-listed |
-| Prolonged grief | At least 12 months after the death (6 in children) | At least 6 months, judged against cultural norms |
-| Postpartum window | Pregnancy plus a short window after delivery (you guessed it in 1.3) | A slightly longer window after delivery |
-| Severity | Mild, moderate, severe | Mild, moderate, severe, with or without psychotic symptoms; psychosis allowed in moderate episodes |
+| Symptoms | 9 | 10, in three clusters; hopelessness is added |
+| Needed | 5, one of them low mood or lost interest | 5, one of them low mood or lost interest |
+| Shortest time | 2 weeks | 2 weeks |
+| Severity | Mild, moderate, severe | Mild, moderate, severe; psychotic symptoms can be recorded with moderate or severe |
+| After childbirth | Begins in pregnancy or within 4 weeks of delivery | Begins within about 6 weeks of delivery |
+
+### The rest of the family
+{rows}
+| Topic | DSM-5-TR | ICD-11 |
+|---|---|---|
+| Long, low mood | Persistent depressive disorder | Dysthymic disorder |
+| Anxiety and depression, both below threshold | No such diagnosis | Mixed depressive and anxiety disorder |
+| The always irritable child | DMDD, a depressive disorder | Oppositional defiant disorder "with chronic irritability-anger" |
+| PMDD | A depressive disorder | Among gynaecological conditions, cross-listed |
+| Prolonged grief, adults | At least 12 months | At least 6 months, judged against the culture |
+
+### Does it matter for a real person?
+It can. Work out this case before you open it.
 
 :::widget reveal
 {"prompt": "A woman in a district hospital in India is diagnosed with a depressive episode using ICD-11. Her MA dissertation supervisor asks her to use DSM-5-TR. Which part of her symptom count might change?", "answer": "Hopelessness. ICD-11 counts it as a separate symptom among ten, so a person with four DSM symptoms plus hopelessness could meet the ICD-11 threshold of five but fall one short in DSM-5-TR. Always state which system you used."}
 :::
+
+It matters with grief too. A widow eight months after her loss, still yearning every day, may meet ICD-11 for prolonged grief disorder but not DSM-5-TR. Her pain is the same in both books. So always write **which system you used**, and let her need, not the book, decide whether you help.
+
+### Why they differ
+DSM is written mainly for precise use in research and specialist clinics, so it counts exactly. ICD must work in every country, from a village health centre to a university hospital, so it gives descriptions and leaves more to clinical judgement. Neither is "the right one". Knowing both teaches you that the borders are drawn by people, for a purpose.
 
 :::recall
 1. Name four differences between ICD-11 and DSM-5-TR for depressive disorders. || Ten symptoms with hopelessness; mixed depressive and anxiety disorder; no DMDD; PMDD placement; prolonged grief 6 months.
@@ -2119,40 +3023,54 @@ Q: Which diagnosis exists in ICD-11 but not in DSM-5-TR?
 - *Mixed depressive and anxiety disorder
 - Disruptive mood dysregulation disorder
 - Premenstrual dysphoric disorder
-> DSM-5-TR uses the "with anxious distress" specifier instead.
+> Mixed depressive and anxiety disorder is only in ICD-11. Persistent depressive disorder is a DSM-5-TR name; ICD-11 says dysthymic disorder. Disruptive mood dysregulation disorder is in DSM-5-TR and not in ICD-11. Premenstrual dysphoric disorder is in both, in different chapters.
 :::
 
 # Part VII · Exam zone
 
 ## 7.1 Long answer and short notes [core]
+A good written answer shows how you think, not how much you remember. Give each heading a sentence of reasoning and one short clinical example.
+
+### A long answer, planned
 :::example Q. Describe the clinical features, diagnosis and management of major depressive disorder. (15 marks)
-1. Definition and the place of MDD among the depressive disorders.
-2. Epidemiology: common, about twice as common in women from adolescence, a large treatment gap in India.
-3. Aetiology: genetic, monoamine and its limits, neuroplasticity and BDNF, HPA axis, inflammation; Beck's triad, behavioural model, learned helplessness; life events and social factors.
-4. Clinical features by domain, with Indian presentations and special groups.
-5. Criteria A to E (draw the nine symptoms) and specifiers (melancholic vs atypical table).
-6. MSE findings under each heading.
-7. Differential diagnosis, including bipolar depression and medical causes; investigations and rating scales.
-8. Management: risk assessment, stepped care, antidepressant choice and duration, therapies, ECT indications, treatment resistance.
-9. Course, prognosis and suicide risk. Add one ICD-11 difference for extra credit.
+1. **Definition**, and where MDD stands among the depressive disorders.
+2. **How common**: about twice as common in women from adolescence; a large treatment gap in India.
+3. **Causes**: genes; the monoamine idea and its limits; BDNF and plasticity; HPA axis; inflammation in some. Beck's triad, loss of reward, learned helplessness. Life events and social load.
+4. **Clinical features** by area, with Indian presentations and special groups.
+5. **Criteria A to E** with the nine symptoms, and specifiers. Contrast melancholic and atypical in a small table.
+6. **MSE** findings under each heading.
+7. **Differential diagnosis**, bipolar depression and body causes first; investigations and rating scales.
+8. **Management**: suicide assessment and safety plan; stepped care; choosing and continuing an antidepressant; therapies; what to do when treatment fails; indications for ECT.
+9. **Course and prognosis**. Add one ICD-11 difference.
 :::
 
-:::word Short note: melancholic depression
-Melancholic features are a specifier of a major depressive episode: loss of pleasure in all or almost all activities, or lack of mood reactivity, with at least three of a distinct quality of depressed mood, morning worsening, early morning waking at least two hours early, marked psychomotor retardation or agitation, significant anorexia or weight loss, and excessive guilt. Commoner in inpatients and with psychotic features. It predicts good response to biological treatments, including ECT. Example: a 55-year-old who wakes at 3 a.m., is worst in the morning, has lost 6 kg and feels he has ruined his family.
+What loses marks most often? Leaving out suicide, forgetting to ask about past highs, and writing a list of medicines without saying who gets which.
+
+### Short note: melancholic depression
+:::word A model answer
+Melancholic features are a specifier of a major depressive episode. There is loss of pleasure in all or almost all activities, or no lift in mood when good things happen. At least three of these are also present: a distinct quality of depressed mood, worse mornings, waking at least two hours early, marked psychomotor change, marked loss of appetite or weight, and excessive guilt.
+
+It is commoner in inpatients and with psychotic features, and often responds well to biological treatment, including ECT. Example: a 55-year-old man wakes at 3 a.m., is worst in the morning, has lost 6 kg and is sure he has ruined his family.
 :::
 
-:::word Short note: persistent depressive disorder
-Depressed mood for most of the day, more days than not, for at least two years (one year in children, where mood may be irritable), with at least two of poor appetite or overeating, sleep change, low energy, low self-esteem, poor concentration and hopelessness; never symptom-free for more than two months; never manic or hypomanic. Onset is often insidious before 25; major depressive episodes may occur on top. Treated with antidepressants and CBT; prognosis improves with treatment.
+### Short note: persistent depressive disorder
+:::word A model answer
+Depressed mood for most of the day, more days than not, for at least two years; one year in children and teenagers, in whom mood may be irritable. At least two of these are present: poor appetite or overeating, sleep change, low energy, low self-esteem, poor concentration, hopelessness. The person is never free of symptoms for more than two months, and has never had a manic or hypomanic episode.
+
+It often starts quietly before 25. Major depressive episodes may come on top, once called double depression. Treatment is an antidepressant with psychological therapy, and it improves the outlook.
 :::
 
-:::word Short note: ketamine and esketamine
-Ketamine is an NMDA receptor antagonist. Sub-anaesthetic intravenous doses reduce depressive symptoms and suicidal thinking within hours, through a glutamate burst, AMPA activation, BDNF release and mTOR-driven synaptogenesis, but effects fade within days. Esketamine nasal spray is approved in the US for treatment-resistant depression (with an oral antidepressant, and since 2025 alone) and for depression with acute suicidal thoughts. It is given in certified clinics with at least two hours of monitoring for dissociation, sedation and raised blood pressure. Risks include misuse and dependence.
+### Short note: ketamine and esketamine
+:::word A model answer
+Ketamine blocks NMDA glutamate receptors. A small dose by vein can reduce depression and suicidal thoughts within hours. The leading model is a glutamate burst, AMPA activation, BDNF release and mTOR signalling, with rapid growth of synapses. The effect of one dose usually fades within days.
+
+Esketamine nasal spray is approved in the US for treatment-resistant depression, with an oral antidepressant and since 2025 also alone. It is also approved for major depression with acute suicidal thoughts or behaviour. It is given in certified clinics with at least two hours of watching for dissociation, sleepiness and raised blood pressure. Risks include misuse and dependence. It has not been shown to prevent suicide.
 :::
 
 ## 7.2 Viva rapid-fire [core]
 :::viva
 How many symptoms are needed for a major depressive episode? :: Five of nine, one being depressed mood or loss of interest.
-Minimum duration of a major depressive episode? :: Fourteen days, most of the day, nearly every day.
+Minimum duration of a major depressive episode? :: 2 weeks, most of the day, nearly every day.
 What finding rules out MDD? :: Any past manic or hypomanic episode.
 What replaces depressed mood in children? :: Irritable mood.
 What is anhedonia? :: Loss of interest or pleasure in previously enjoyable activities.
@@ -2162,13 +3080,13 @@ Core of melancholic features? :: Loss of pleasure in nearly everything or lack o
 Associated features of atypical depression? :: Weight or appetite gain, hypersomnia, leaden paralysis, rejection sensitivity.
 How many symptoms define anxious distress? :: Two of five.
 How many manic symptoms define mixed features? :: Three.
-Peripartum onset window in DSM-5-TR? :: Pregnancy or the first month after delivery (the window you guessed in 1.3).
+Peripartum onset window in DSM-5-TR? :: Pregnancy or the first 4 weeks after delivery.
 How do baby blues differ from postpartum depression? :: Common, mild, no loss of function, settle within days.
 Age rules for DMDD? :: Diagnosed between 6 and 18; onset before 10.
 How is PMDD confirmed? :: Daily prospective ratings over at least 2 cycles.
 Prolonged grief disorder duration in DSM-5-TR and ICD-11? :: 12 months; 6 months.
-Why do antidepressants take time to work? :: Autoreceptor desensitisation and downstream plasticity.
-When does early improvement usually appear? :: Early, in the first fortnight or so in people who will respond; full benefit builds later.
+Why do antidepressants take time to work? :: Autoreceptors must first become less sensitive, then connections are rebuilt.
+When does early improvement usually appear? :: In the first 1 to 2 weeks in people who will respond; full benefit builds later.
 What is Beck's cognitive triad? :: Negative views of self, world and future.
 What is learned helplessness? :: Learning from uncontrollable events that action is pointless.
 Name the 5 Ps. :: Presenting, predisposing, precipitating, perpetuating, protective.
@@ -2187,7 +3105,7 @@ Why are TCAs lethal in overdose? :: Cardiac sodium channel blockade.
 MAOI plus aged cheese? :: Tyramine hypertensive crisis.
 Ketamine's primary target? :: NMDA receptor.
 Zuranolone indication? :: Postpartum depression (US).
-Is any classic psychedelic FDA-approved? :: No, as of late 2026.
+Is any classic psychedelic FDA-approved? :: No, as of late 2026; an application for psilocybin is with the FDA.
 Which enzyme handles escitalopram? :: CYP2C19.
 Gene to test before carbamazepine in Indians? :: HLA-B*15:02.
 ICD-11 symptom added to the depressive episode list? :: Hopelessness.
@@ -2203,202 +3121,202 @@ Q: A 30-year-old woman has had low mood, loss of interest, poor sleep, low energ
 - *Enough duration
 - Psychomotor change
 - A trigger
-> She has five symptoms including both core ones. The episode has not lasted long enough yet.
+> Enough duration is missing: ten days is less than two weeks. Five symptoms are there, both core ones among them. Psychomotor change is not required. A trigger is never needed.
 
 Q: Which history finding most changes the treatment of a depressed patient?
 - Family history of depression
 - *A past week of elation, little sleep and overspending
 - Poor appetite
 - A recent breakup
-> Past hypomania or mania means bipolar disorder.
+> A past week of elation, little sleep and overspending suggests bipolar disorder, where an antidepressant alone can do harm. A family history of depression, poor appetite and a recent breakup are useful, but they do not change the treatment so much.
 
 Q: Early waking, morning worsening, weight loss and excessive guilt suggest:
 - Atypical features
 - *Melancholic features
 - Anxious distress
 - Seasonal pattern
-> Classic melancholia.
+> Melancholic features, all four of them. Atypical features bring more sleep and more appetite. Anxious distress is about tension and fear. A seasonal pattern is about the time of year.
 
 Q: Hypersomnia, weight gain, heavy limbs and mood that brightens with good news suggest:
 - Melancholic features
 - *Atypical features
 - Mixed features
 - Catatonia
-> Mood reactivity plus atypical features.
+> Atypical features, because mood still brightens and the body goes towards more sleep and weight. Melancholic features are nearly the opposite. Mixed features need manic symptoms. Catatonia is stillness, silence or odd postures.
 
 Q: A depressed woman also has racing thoughts, pressured speech and more energy on most days. Specify:
 - With anxious distress
 - *With mixed features
 - With catatonia
 - With seasonal pattern
-> Three or more manic symptoms; raises bipolar risk.
+> With mixed features: three or more manic symptoms on most days, and a warning of bipolar disorder. Anxious distress is tension and worry. Catatonia is about movement. A seasonal pattern is about timing in the year.
 
 Q: A 9-year-old has severe temper outbursts four times a week and is irritable between them for over a year. The most likely diagnosis is:
 - Bipolar I disorder
 - *Disruptive mood dysregulation disorder
 - Persistent depressive disorder
 - ADHD
-> Frequent outbursts plus persistent irritability; onset before 10.
+> Disruptive mood dysregulation disorder: frequent outbursts with irritability between them, for over a year. Bipolar I disorder comes in episodes. Persistent depressive disorder has no such outbursts. ADHD is inattention and overactivity.
 
 Q: Which is NOT part of Beck's cognitive triad?
 - The self
 - The world
 - The future
 - *The past
-> Self, world and future.
+> The past is not in the triad. The self, the world and the future are its three parts.
 
 Q: A 70-year-old with low mood answers memory questions with "I don't know" and complains loudly of forgetfulness that began after a bereavement. Most likely:
 - Alzheimer's disease
 - *Depressive pseudodementia
 - Delirium
 - Vascular dementia
-> Datable onset, poor effort, loud complaint, mood first.
+> Depressive pseudodementia: a start that can be dated, "I don't know" answers and loud complaints. Alzheimer's disease starts slowly and is often denied. Delirium comes in hours to days with clouded attention. Vascular dementia often worsens in steps, with signs of stroke.
 
 Q: In the MSE, a "depressed, restricted and non-reactive" description belongs to:
 - Mood
 - *Affect
 - Thought content
 - Insight
-> Affect is the observed emotional expression.
+> Affect is what you observe. Mood is what the patient reports. Thought content is what they think about. Insight is their understanding of the illness.
 
 Q: The best first step when a depressed patient says "What's the point?" is to:
 - Change the subject
 - *Ask directly about suicidal thoughts, plans and means
 - Prescribe a sedative
 - Call the police
-> Asking directly is safe and essential.
+> Ask directly about suicidal thoughts, plans and means: it is safe and shows what is needed. Changing the subject closes the door. A sedative does not answer the question. Calling the police is not the first step for words like these.
 
 Q: Which is a protective factor against suicide?
 - Living alone
 - Alcohol use
 - *Strong reasons for living, such as children
 - Recent discharge
-> Protective factors go in every risk assessment.
+> Strong reasons for living, such as children, protect, though they never guarantee safety. Living alone, alcohol use and recent discharge all raise concern.
 
 Q: A man on escitalopram starts tramadol and develops clonus, fever and agitation. The likely cause is:
 - Neuroleptic malignant syndrome
 - *Serotonin syndrome
 - Lithium toxicity
 - Discontinuation
-> Two serotonergic drugs.
+> Serotonin syndrome: two medicines that raise serotonin, with clonus as the key sign. Neuroleptic malignant syndrome follows antipsychotics. Lithium toxicity needs lithium. Discontinuation follows stopping a medicine.
 
 Q: A 75-year-old on sertraline becomes confused and unsteady. Check first:
 - Calcium
 - *Sodium
 - Lithium
 - Ammonia
-> SSRI-related hyponatraemia.
+> Sodium first, since SSRIs can lower it in older adults. Calcium and ammonia may follow later. Lithium matters only if she takes it.
 
 Q: Which antidepressant is a good choice when insomnia and poor appetite dominate?
 - Bupropion
 - Fluoxetine
 - *Mirtazapine
 - Venlafaxine
-> H1 and 5HT2C block help sleep and appetite.
+> Mirtazapine helps sleep and appetite through H1 and 5HT2C block. Bupropion and fluoxetine can disturb sleep and lower appetite. Venlafaxine is activating and can cause nausea.
 
 Q: Fluoxetine should be avoided with tamoxifen because it:
 - Causes bleeding
 - *Inhibits CYP2D6, reducing tamoxifen's activation
 - Causes low sodium
 - Prolongs QT
-> Strong CYP2D6 inhibition.
+> It inhibits CYP2D6, so less tamoxifen is turned into its active form. Causing bleeding and causing low sodium are real SSRI risks, but not the reason here. Prolonging QT is mainly a citalopram and escitalopram concern.
 
 Q: After a first episode fully remits, the antidepressant should usually continue for:
 - 1 month
 - 2 months
 - *At least 6 months, often up to a year
 - Lifelong
-> Stopping early brings relapse.
+> At least 6 months, often up to a year, protects against relapse. 1 month and 2 months are too short. Lifelong treatment is not usual after a first episode.
 
 Q: Which is the fastest, most effective treatment for severe depression with delusions of guilt and refusal to eat?
 - Higher-dose SSRI
 - CBT
 - *ECT
 - Benzodiazepines
-> ECT for psychotic depression, food refusal and high risk.
+> ECT is fastest when someone with delusions refuses to eat. A higher-dose SSRI takes weeks. CBT needs a person who can take part. Benzodiazepines calm but do not treat this.
 
 Q: The Healthy Activity Program in India is an example of:
 - ECT in rural areas
 - *Behavioural activation delivered by trained lay counsellors
 - A new antidepressant
 - A screening scale
-> Task-sharing works where specialists are few.
+> Behavioural activation delivered by trained lay counsellors. It is not ECT, not a new antidepressant and not a screening scale.
 
 Q: Which therapy focuses on grief, role disputes, role transitions and interpersonal deficits?
 - CBT
 - *Interpersonal therapy
 - Behavioural activation
 - MBCT
-> The four IPT problem areas.
+> Interpersonal therapy works on these four areas. CBT works on thoughts, behavioural activation on withdrawal, and MBCT on being carried away by thoughts.
 
 Q: SSRI benefit lags behind SERT blockade mainly because:
 - The drug is absorbed slowly
 - *5HT1A autoreceptors must desensitise and downstream plasticity must develop
 - Serotonin rises slowly
 - The dose is too low
-> SERT block is immediate; the brake comes off later.
+> 5HT1A autoreceptors must become less sensitive and plasticity must develop. Slow absorption is wrong, since the pump is blocked within hours. Serotonin does not rise slowly. A dose that is too low is a different problem.
 
 Q: Dry mouth, constipation and urinary retention from a tricyclic come from blocking:
 - H1 receptors
 - *Muscarinic receptors
 - Alpha-1 receptors
 - 5HT3 receptors
-> Anticholinergic effects.
+> Muscarinic receptors: the classic dry, slowed body. H1 receptors cause sleepiness and weight gain. Alpha-1 receptors cause dizziness on standing. 5HT3 receptors are linked with nausea.
 
 Q: Ketamine's antidepressant action begins at:
 - SERT
 - MAO-A
 - *The NMDA receptor
 - The D2 receptor
-> Glutamate burst, AMPA, BDNF, mTOR.
+> The NMDA receptor is blocked first, then come the glutamate burst, AMPA, BDNF and mTOR. SERT is the SSRI target, MAO-A the MAOI target, and the D2 receptor the antipsychotic target.
 
 Q: Zuranolone is approved in the US for:
 - All major depression
 - *Postpartum depression
 - Bipolar depression
 - Insomnia
-> A short oral neurosteroid course with a driving warning.
+> Postpartum depression, as a short oral course with a warning about driving. It was not approved for all major depression, for bipolar depression or for insomnia.
 
 Q: Which statement about psychedelics is accurate as of late 2026?
 - Psilocybin is FDA-approved for depression
 - *No classic psychedelic is FDA-approved; MDMA therapy received a complete response letter in 2024
 - MDMA is approved for depression
 - Psychedelics are legal medicines in India
-> A psilocybin application for TRD is under review.
+> No classic psychedelic is FDA-approved, and MDMA therapy received a complete response letter in 2024. A psilocybin application is under review, so it is not approved. MDMA is not approved for depression. Psychedelics are controlled and not legal medicines in India.
 
 Q: In depression trials, the anti-inflammatory infliximab helped:
 - Everyone
 - No one at all
 - *Only those with raised CRP
 - Only those with psychosis
-> Inflammation may define a subgroup.
+> Only those with raised CRP seemed to benefit. It did not help everyone, but "no one at all" is also wrong. Psychosis was not the deciding feature.
 
 Q: Which is TRUE about pharmacogenomic testing for antidepressants?
 - It diagnoses depression
 - It picks the perfect drug
 - *It informs dosing for some drugs; benefit in trials is small
 - It replaces clinical judgement
-> Use selectively.
+> It informs dosing for some drugs, and the benefit in trials is small. It does not diagnose depression, does not pick the perfect drug, and does not replace clinical judgement.
 
 Q: In HiTOP, depression is grouped most closely with:
 - Schizophrenia
 - *Generalised anxiety disorder and PTSD in a distress subfactor
 - ADHD
 - Antisocial personality disorder
-> The internalising spectrum.
+> Generalised anxiety disorder and PTSD share the distress subfactor with depression. Schizophrenia belongs to thought disorder. ADHD and antisocial personality disorder belong mainly to the externalising side.
 
 Q: Which symptom does ICD-11 list separately that DSM-5-TR does not?
 - Insomnia
 - Guilt
 - *Hopelessness
 - Fatigue
-> Ten symptoms in three clusters.
+> Hopelessness is the tenth symptom in ICD-11. Insomnia, guilt and fatigue are in both lists.
 
 Q: Which is a relative contraindication to ECT?
 - Pregnancy
 - Old age
 - *Raised intracranial pressure
 - Psychotic depression
-> Pregnancy and age are not contraindications.
+> Raised intracranial pressure, because the seizure raises it further. Pregnancy and old age are not barriers. Psychotic depression is a strong reason for ECT.
 :::
 ` + qaBank;

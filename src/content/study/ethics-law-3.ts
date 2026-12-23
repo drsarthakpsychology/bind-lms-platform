@@ -3,482 +3,514 @@ export const part3 = String.raw`
 # Part V · Exam zone: Q&A bank
 
 ## 5.1 Q&A bank · Starting [starting]
+Try each question aloud before you open the answer. If you get stuck, go back to the section, not to the answer.
 
 :::qa A patient with capacity refuses an antidepressant you strongly recommend. Which principles conflict, and what do you do? [starting]
-### Principles in tension
-- **Autonomy**: the right to choose.
-- **Beneficence**: your wish to help with the best-evidence treatment.
-### What to do
-1. Check capacity for this decision; it is presumed and appears present.
-2. Explore the reasons (fear of addiction, side effects, stigma, a relative's bad experience).
-3. Correct misunderstandings honestly.
-4. Offer alternatives (psychotherapy, behavioural activation, a different medicine, watchful waiting with review).
-5. Respect the decision and document the discussion, the information given and the plan for review.
+**Autonomy** and **beneficence** pull against each other: her right to choose, and your wish to help her with a treatment that works.
+
+1. Check that she can decide. The law starts from yes.
+2. Ask why. She may fear addiction, side effects, or what neighbours will say. Perhaps an aunt had a bad time with it.
+3. Correct what is wrong, honestly. Do not frighten her into it.
+4. Offer other ways: talking therapy, planned activity, another medicine, or waiting with a fixed review.
+5. Respect her answer. Write down what you explained, what she said, and when you will talk again.
+
+If she is thinking of suicide, assess that today, whatever she decides about tablets.
 :::
 
 :::qa List the four elements of valid consent and give an example of each failing. [starting]
-| Element | Example of failure |
+Look at how each part can fail while a signature is still on the form.
+
+| Element | How it fails |
 |---|---|
-| Information | Starting lithium without mentioning blood tests or toxicity signs |
-| Capacity | A delirious man "agreeing" to surgery he cannot understand |
-| Voluntariness | A family threatening to throw a woman out unless she agrees to ECT |
-| Decision | Nodding silently taken as agreement without a clear choice |
+| Information | Lithium is started without a word about blood tests |
+| Capacity | A confused, feverish man "agrees" to an operation |
+| Voluntariness | A family threatens to throw her out unless she has ECT |
+| Decision | She looks at the floor, and silence is taken as yes |
 :::
 
 :::qa Name five situations in which confidentiality may be breached, with the principle behind each. [starting]
-| Situation | Principle |
+| Situation | Principle behind it |
 |---|---|
-| The patient consents | Autonomy |
-| Sharing within the treating team | Beneficence (care needs it) |
-| Serious risk to the patient or another person | Non-maleficence, protection of life |
-| Legal duty (POCSO, court order) | Law and justice |
-| Public safety in narrowly defined situations | Justice to the community |
-Always share the minimum necessary and record why.
+| The person agrees | Autonomy |
+| Sharing inside the treating team | Beneficence |
+| Serious risk to the person or someone else | Non-maleficence |
+| The law requires it, as with POCSO or a court's order | Justice, and the law |
+| Public safety, in narrow situations | Justice to everyone |
+
+In every one of them, share the least that is needed and write down why.
 :::
 
 :::qa Is accepting a gift from a client always wrong? [starting]
-### Short answer
-No. A small, culturally meaningful gift (sweets at Diwali, a handmade card) can be accepted with thought. Valuable gifts, or gifts that create obligation, should be declined warmly.
-### Questions to ask
-1. What is its value?
-2. What does it mean to the client and in their culture?
-3. When is it offered (end of therapy, or before a request)?
-4. How would refusing affect the relationship?
+No. A small gift with a meaning, such as sweets at Diwali or a card a client has made, can be accepted with thought. A valuable gift, or one that asks for something in return, is declined warmly.
+
+Ask yourself:
+1. What is it worth?
+2. What does it mean to her, and in her culture?
+3. When does it come: at the goodbye, or just before a request?
+4. What would a refusal do to her?
 5. Would I be comfortable telling my supervisor?
-### Always
-Record it and discuss it in supervision.
+
+Then make a note and talk about it in supervision.
 :::
 
 :::qa What does each of these laws mainly deal with: MHCA 2017, RCI Act 1992, RPwD Act 2016, POCSO 2012, BNS 2023? [starting]
-| Law | Main subject |
+| Law | Mainly about |
 |---|---|
-| MHCA 2017 | Rights, capacity, advance directives, admission and treatment of persons with mental illness |
-| RCI Act 1992 | Training and registration of rehabilitation professionals, including clinical psychologists |
-| RPwD Act 2016 | Rights, certification and reservations for 21 disabilities |
-| POCSO 2012 | Sexual offences against anyone under 18 and the duty to report |
-| BNS 2023 | Criminal code (from 1 July 2024), including unsoundness of mind (section 22) |
+| MHCA 2017 | Rights, capacity, admission and treatment in mental illness |
+| RCI Act 1992 | Training and registration of clinical psychologists and others |
+| RPwD Act 2016 | Rights, certificates and reserved places for 21 disabilities |
+| POCSO 2012 | Sexual offences against anyone under 18, and reporting them |
+| BNS 2023 | The list of crimes since 1 July 2024, and unsound mind (section 22) |
 :::
 
 :::qa A friend asks you, as a psychology student, to "just tell me if my brother is mentally ill" from a short conversation at a wedding. What do you say? [starting]
-### Ethical issues
-- **Competence**: a student cannot diagnose, and nobody can from a brief social conversation.
-- **Consent**: the brother has not asked for an assessment.
-- **Confidentiality and dignity**: labelling someone casually can harm him.
-### A good response
-"I can't tell that from a conversation, and it wouldn't be fair to him. If you're worried, I can help you think about how to talk to him, and where he could see a qualified professional if he wants to."
+Three things are wrong with giving an answer.
+
+- **Competence.** A student may not diagnose, and nobody can do it from a talk at a wedding.
+- **Consent.** The brother has not asked for this.
+- **Harm.** A label said lightly can follow him for years.
+
+A kind reply: "I can't tell that from a conversation, and it would not be fair to him. If you are worried, tell me what you have seen. I can help you think how to talk to him, and where he could go."
+
+One exception: if she says that he talks of dying or is in danger, do not leave it at that. Help her to get him seen today.
 :::
 
 :::qa What is the difference between ethics and law? Give an example where they point in different directions. [starting]
-| | Ethics | Law |
+| Question | Ethics | Law |
 |---|---|---|
-| What it sets | What is right and good practice | The minimum society enforces |
-| Source | Principles, professional codes, values | Acts, rules, court judgments |
-| Enforcement | Professional bodies, conscience | Courts, regulators, penalties |
-### Example
-POCSO requires reporting any sexual activity involving a 17-year-old, even if consensual with a 19-year-old. Ethically, a clinician also weighs the adolescent's trust and access to care. The legal duty must still be met, but ethics shapes **how**: honesty with the adolescent, minimal disclosure and continued support.
+| What does it set? | What is right and good | The least that everyone must do |
+| Where does it come from? | Values and professional codes | Acts, rules, judgments |
+| Who watches? | Conscience, professional bodies | Courts and regulators |
+
+**Where they pull apart.** A girl of 17 tells you about sex with her boyfriend of 19. The law says you must report. Ethics also cares about her trust and her access to care.
+
+You still report. Ethics decides **how**: honestly, with her knowledge, sharing only what is needed, and staying with her afterwards.
 :::
 
 :::qa A patient asks you to keep his diagnosis secret from his employer, who has phoned for information. What do you do? [starting]
-1. Do not confirm or deny that he is your patient without his consent.
-2. Tell the employer politely that you cannot share information without the patient's written consent.
-3. Discuss with the patient what, if anything, he wants shared (for example "fit to return to work with reduced hours", not the diagnosis).
-4. Record the call and the patient's decision.
-### Principle
-Confidentiality (MHCA section 23) and respect for autonomy. Share only with consent, and only what is needed for the purpose.
+1. Neither confirm nor deny to the caller that he is your patient.
+2. Say politely that you give no information without a patient's written consent.
+3. Ask your patient what, if anything, he wants the employer to know. "Fit to work, shorter hours for a month" is often enough. The diagnosis is not needed.
+4. Write down the call and his decision.
+
+The basis is his right to confidentiality (MHCA section 23) and his autonomy.
 :::
 
 :::qa List the five elements of the "consent conversation" a busy clinician should cover for a new medicine. [starting]
-1. **What it is and why**: "This medicine helps sadness and sleep."
-2. **Benefits and timing**: "It takes some time to work."
-3. **Common and serious risks**: "You may feel sick at first; if you feel restless or think of harming yourself, come back straight away."
-4. **Alternatives**: "Talking therapy is also an option, alone or together."
-5. **Choice and questions**: "What do you think? Any questions?"
-Record that this was done, in which language, and the decision.
+1. **What and why**: "This medicine helps sadness and sleep."
+2. **When it helps**: "It takes some weeks to work."
+3. **Risks**: "You may feel sick at first. If you feel very restless or think of harming yourself, come at once."
+4. **Other choices**: "Talking therapy is possible too, alone or together."
+5. **Her answer**: "What do you think? What worries you?"
+
+Note that you did this, in which language, and what she decided.
 :::
 
 :::qa Name four boundary crossings that may be acceptable and four violations that never are. [starting]
-| May be acceptable (think, discuss, document) | Never acceptable |
+{lists}
+| May be fine: think, discuss, write down | Never |
 |---|---|
-| Accepting a small festival sweet | Sexual contact with a client |
-| Attending a client's funeral or wedding when invited, with thought | Borrowing money from or lending money to a client |
-| A brief supportive touch, culturally appropriate | Business deals with a client |
-| Treating an acquaintance in a small town when no one else is available | Using a client's influence or information for personal gain |
+| A small sweet at a festival | Sexual contact with a client |
+| Going to a client's funeral, or to a wedding when invited | Borrowing money from a client, or lending it |
+| A short, respectful touch when someone is sobbing | A business deal with a client |
+| Treating an acquaintance in a small town with nobody else near | Using what a client told you for your own gain |
 :::
 
 :::qa Why does the MHCA say that mental illness cannot be diagnosed on the basis of non-conformity? Give two Indian examples. [starting]
-### Reason
-Psychiatry has been misused to control people who do not fit social expectations. Section 3 protects against this by requiring diagnosis according to accepted medical standards only.
-### Examples of non-conformity that are not illness
-1. A woman who refuses an arranged marriage and wants to live alone.
-2. A young man who changes his religion or joins a new spiritual group.
-3. (Also) A person who is gay, or an activist who protests.
-### Clinician's duty
-Assess properly; if there is no mental illness, say so, and do not treat or admit, whatever the family's pressure.
+Psychiatry has been misused to control people who did not do what others wanted. So section 3 allows only accepted medical standards.
+
+**Not an illness:**
+1. A woman refuses an arranged marriage and wants to live alone.
+2. A young man changes his religion.
+
+The same is true for someone who is gay, or who protests against the government.
+
+**Your duty:** assess properly. If there is no illness, say so clearly, and do not treat or admit, however strongly the family asks.
 :::
 
 :::qa What is a nominated representative, and who can be one? [starting]
-### Role
-A person who supports someone with mental illness in making treatment decisions, especially when they need high support, and who must consider the person's current and past wishes.
-### Who
-- Any adult the person appoints in writing.
-- If none, the law sets an order: the person named in an advance directive, then a relative, a care-giver, a suitable person appointed by the Board, or, failing these, an NGO representative or a social welfare official.
-- For a minor, the legal guardian, unless the Board decides otherwise.
-### Key point
-The NR supports decisions; they do not simply decide for the person.
+He is the person who **supports** someone with mental illness in decisions about treatment, above all when much support is needed. He must think of what the person wishes now and wished before.
+
+**Who?** Any adult whom the person chooses in writing, and who agrees. If nobody was chosen, the law follows this order:
+
+1. the person named in an advance directive
+2. a relative
+3. a care-giver
+4. someone suitable whom the Review Board appoints
+5. if there is nobody, the Director of Social Welfare or his nominee
+
+A worker from a registered organisation may help until the Board decides. For someone under 18 it is the legal guardian, unless the Board decides otherwise.
+
+Remember the word "supports". He does not simply decide.
 :::
 
 :::qa A senior colleague often makes jokes about patients in the ward staff room. What should a trainee do? [starting]
-### Why it matters
-Mocking patients erodes respect and can spread into care. Patients may overhear. It may reflect burnout or a "social defence" against distress.
-### Steps
-1. Do not join in.
-2. If safe, say something simple: "I feel uncomfortable joking about them."
-3. Raise it with a supervisor or in a team meeting, without public shaming.
-4. Suggest reflective practice or support if the team is under strain.
-5. If it escalates to harm or discrimination, report through the institution's channels.
+Mocking wears away respect, and it finds its way into care. Patients may hear it. Often it is a tired team's way of keeping pain at a distance.
+
+1. Do not join in. A quiet face already says something.
+2. If it feels safe: "I feel uncomfortable when we joke about them."
+3. Speak with your supervisor, without shaming anyone in public.
+4. Suggest a regular talk about hard cases, if the team is worn out.
+5. If patients are harmed or treated worse, use the hospital's complaint route.
 :::
 
 :::qa What should a first-session confidentiality explanation include? [starting]
-1. What stays private: what the client says in sessions.
-2. Who else may see records: the treating team, as needed for care.
-3. The exceptions: serious risk to self or others, harm to a child, a court order.
-4. What you will do if an exception arises: try to talk to the client first.
-5. How records are stored.
-6. A check: "Is that clear? Any questions?"
-Saying this at the start prevents later feelings of betrayal.
+1. What stays private: what you say here.
+2. Who may see the file: the people who treat you.
+3. The exceptions: serious danger to you or someone else, a child being harmed, a court's order.
+4. What happens then: "I will try to talk to you first."
+5. How the notes are kept safe.
+6. A check: "Can you tell me in your own words what I may have to share?"
+
+Said at the start, it prevents the feeling of being betrayed later.
 :::
 
 ## 5.2 Q&A bank · Beginner [beginner]
+These answers need the Act in your head, and a patient in front of your eyes.
 
 :::qa Explain the MHCA's approach to capacity and why it matters in daily practice. [beginner]
-### The test (section 4)
-A person has capacity for a decision if they can understand the relevant information, appreciate the reasonably foreseeable consequences, and communicate the decision.
-### Key features
-- Presumed until shown otherwise.
-- Specific to a decision and a time.
-- Must be supported (simple language, interpreters, visual aids).
-- An unwise decision is not, by itself, proof of incapacity.
-### Why it matters
-It decides whether a person's own choice governs treatment and admission, when the nominated representative is involved, and whether an advance directive applies. It must be documented with evidence.
+**The three abilities (section 4):** understand the information, appreciate what is likely to follow, communicate the decision. The Act joins them with "or". In careful practice you check and record all three.
+
+**How to use them:**
+- Capacity is presumed.
+- It is about one decision, at one time.
+- Support comes first: simple words, own language, pictures, a trusted person.
+- A choice that others find wrong proves nothing by itself.
+
+**Why it matters every day:** it settles who decides. With capacity, she decides, also about coming in and going home. Without it, the advance directive and the nominated representative come in. So write down the evidence, in her own words.
 :::
 
 :::qa A woman with bipolar disorder has a registered advance directive refusing a particular antipsychotic. She is now manic and lacks capacity. Her husband wants that drug given. What happens? [beginner]
-### Step by step
-1. The advance directive applies because she now lacks capacity.
-2. The treating psychiatrist must follow it and choose another suitable treatment.
-3. The husband cannot override it unless he is her nominated representative, and even then the directive stands.
-4. If the team believes the directive should not apply, they apply to the Mental Health Review Board, which may modify or cancel it.
-5. In a genuine emergency, section 94 allows only treatment directly needed for up to 72 hours, and advance directives do not apply then; document this carefully.
+1. She lacks capacity now, so the directive applies.
+2. The psychiatrist must follow it and choose another suitable treatment. She refused one medicine, not all care.
+3. Her husband cannot override it. Even if he is her nominated representative, the directive stands.
+4. If the team believes that it should not apply here, they ask the Mental Health Review Board. It may uphold, change or cancel it.
+5. In a real emergency, section 94 allows only what is needed at once, for up to 72 hours. The directive does not bind then. Write down exactly what the emergency was.
 :::
 
 :::qa Compare independent, supported and emergency routes under the MHCA. [beginner]
-| | Independent (s86) | Supported (s89, s90) | Emergency (s94) |
+| Question | Independent (86) | Supported (89, 90) | Emergency (94) |
 |---|---|---|---|
-| Who | Adult with capacity requesting admission | Person needing very high support, with risk, usually lacking capacity | Anyone, anywhere, in an emergency |
-| Who decides | Medical officer or MHP in charge | Two independent examiners | Any registered medical practitioner |
-| Consent | The person's own | Nominated representative may give temporary consent | NR consent where available |
-| Time | Until discharge on request | Up to 30 days, then s90 with Board approval | Up to 72 hours or until assessed |
-| Safeguards | Can leave (subject to s88) | Weekly capacity review; Board informed | No ECT |
+| For whom? | An adult who can decide and asks | Severe illness, recent serious risk, cannot decide alone | Anyone with mental illness in immediate danger |
+| Who starts it? | The person | The nominated representative applies; two professionals agree | Any registered medical practitioner |
+| Consent? | Her own | Hers with support, or the representative's for a time | The representative's, if he can be reached |
+| How long? | Until she asks to leave | Up to 30 days, then section 90 | Up to 72 hours, or until assessed |
+| Remember | 24-hour hold at most (88) | Board told in 3 or 7 days | No ECT |
 :::
 
 :::qa What are the limits of confidentiality when working with an adolescent? [beginner]
-### Starting position
-Parents or guardians usually consent to treatment for those under 18 and have a right to information about care, but adolescents need privacy to speak openly.
-### Agree at the start
-"What you tell me stays private, except if I am worried about your safety or someone else's, or if someone is hurting you."
-### When you must share
-- Serious risk of self-harm or harm to others.
-- Sexual abuse or any sexual offence involving a minor (POCSO reporting is mandatory).
-### How
-Tell the adolescent first where possible, involve them in how it is shared, and share the minimum.
+Parents usually consent to treatment for someone under 18 and need to know how things are going. But a teenager only talks if some things stay private.
+
+**Agree with everyone at the start:** "What you tell me stays private, unless I am worried about your safety or someone else's, or someone is hurting you."
+
+**You must share:**
+- serious risk of suicide or self-harm, or of harm to others
+- any sexual offence against someone under 18, which must also be **reported** under POCSO
+
+**How:** tell her first if you can, let her help decide how it is said, and share only what is needed. If sharing with a parent would put her in danger, because that parent is hurting her, go to your senior and the authorities instead.
 :::
 
 :::qa Why is it an offence for an untrained person to call themselves a clinical psychologist in India, and how can a member of the public check? [beginner]
-### Law
-Section 13 of the RCI Act restricts practice as a rehabilitation professional, including clinical psychologist, to registered persons. Practising without registration is punishable.
-### Reason
-Clinical diagnosis, testing and certification affect people's treatment, education and legal rights; untrained practice can cause serious harm.
-### Checking
-The RCI maintains the Central Rehabilitation Register; a registered professional has a registration number that can be verified, and should sign reports with it.
-### Current training
-The two-year Master in Clinical Psychology (M.Clin.Psy, so named by RCI on 3 May 2026), or an RCI-recognised PsyD, followed by registration.
+**The law.** Section 13 of the RCI Act allows only registered persons to practise as rehabilitation professionals, and clinical psychologists are among them. Breaking it can bring up to a year in prison, a fine, or both.
+
+**The reason.** A wrong diagnosis or a careless test report can cost a person treatment, a school place or legal rights.
+
+**How to check.** Ask for the registration number and look it up in the Central Rehabilitation Register. A registered professional puts the number on every report.
+
+**Training now.** The two-year Master in Clinical Psychology (M.Clin.Psy, so named on 3 May 2026) or a recognised PsyD, and then registration.
 :::
 
 :::qa List the rights in sections 18 to 28 of the MHCA and give a practical example of each being respected. [beginner]
-| Section | Right | Practical example |
+### Sections 18 to 22
+| Section | Right | In practice |
 |---|---|---|
-| 18 | Access to mental healthcare | Free medicines at a government hospital for a person below the poverty line |
-| 19 | Community living | Discharge to a supported home rather than long stay because family are absent |
-| 20 | Protection from cruel treatment | No forced head-shaving; privacy and clean clothing |
-| 21 | Equality and non-discrimination | Insurance covers psychiatric admission like a physical illness |
-| 22 | Information | Explaining diagnosis and rights in the patient's language |
-| 23 | Confidentiality | Not telling an employer without consent |
-| 24 | Restriction on media | No photographs released to newspapers without consent |
-| 25 | Access to records | Giving the patient a copy of their notes on request |
-| 26 | Personal contacts | Allowing phone calls and visitors |
-| 27 | Legal aid | Informing about free legal help |
-| 28 | Complaints | Explaining how to complain about services |
+| 18 | Access to care | Free medicines for a man below the poverty line |
+| 19 | Community living | A supported home, not years on a ward |
+| 20 | Protection from cruelty | No forced head shaving; privacy and clean clothes |
+| 21 | Equality | Insurance pays as for a bodily illness |
+| 22 | Information | Diagnosis and rights explained in her language |
+### Sections 23 to 28
+| Section | Right | In practice |
+|---|---|---|
+| 23 | Confidentiality | Nothing to the employer without consent |
+| 24 | Protection from the media | No photograph without her consent |
+| 25 | Her records | Basic inpatient records within 15 days of a written request |
+| 26 | Contacts | Phone, visitors and e-mail, or refusing them |
+| 27 | Legal aid | Staff tell her that it is free |
+| 28 | Complaints | She is told how and where |
 :::
 
 :::qa Describe what must happen during a supported admission under section 89. [beginner]
-1. Two independent examinations (a psychiatrist plus another mental health professional or medical practitioner) confirm the criteria.
-2. Admission certified as the least restrictive option, considering any advance directive.
-3. The person and nominated representative are informed of status and rights.
-4. If the person needs near-total support, the NR may give temporary consent to the treatment plan.
-5. Capacity is reviewed at least every seven days; when regained, the person decides.
-6. The Board is informed within three days for women and minors, seven for others.
-7. Maximum 30 days; beyond that, section 90 with Board approval, or continue as an independent patient.
+1. The nominated representative **applies**.
+2. **Two examinations**, done separately, by a psychiatrist and by another mental health professional or a doctor. They are done on the day of admission or in the seven days before.
+3. Both find severe illness with **recent serious risk**, and a person who cannot decide without very high support.
+4. It is certified as the **least restrictive** way, and any advance directive is considered.
+5. The person and the representative are told their **rights**.
+6. If the representative has to consent for a time, capacity is checked **every seven days**. When it returns, the person decides.
+7. The **Board is told**: within 3 days for a woman or a minor, within 7 for others.
+8. It ends within **30 days**. After that comes section 90 with the Board's permission, or an independent stay, or home.
 :::
 
 :::qa A man in mania wants to discharge himself against advice. What legal and ethical steps apply? [beginner]
-### Check his status
-- If he is an **independent** patient (section 86), he can generally leave on request, subject to section 88, which allows a short hold for assessment if the clinician believes he now meets supported admission criteria.
-- If he is on a **supported** admission, discharge follows the Act's procedures.
-### Assess
-Capacity for this decision, risk to self or others (spending, driving, sexual vulnerability, aggression).
-### Act
-1. If he has capacity and no criteria for supported admission are met, respect his choice, give advice, involve family if he agrees, and arrange follow-up.
-2. If criteria are met, use the correct section and record the reasoning.
-3. Document all discussions.
+**First: how did he come in?** An independent patient may leave when he asks. If staff think he can no longer decide or is at risk, section 88 allows a hold of up to 24 hours, only to assess him for supported admission. If he is already under section 89, he can ask the Review Board to look at it.
+
+**Then assess.** Can he decide this, today? What are the risks: money, driving, sex, anger, exhaustion, suicide?
+
+**Then act.**
+1. He can decide, and the conditions for supported admission are not met: respect it. Give advice, arrange an early visit, and involve his family if he agrees.
+2. The conditions are met: use section 89 properly, with application, two examinations and a report to the Board.
+3. Write down what you found and why you acted.
 :::
 
 :::qa Explain the duty to protect with reference to Tarasoff and MHCA section 23. [beginner]
-### Tarasoff (USA, 1976)
-A patient told his therapist he intended to kill a young woman and later did. The court held that when a therapist knows or should know a patient poses a serious danger to an identifiable person, there is a duty to take reasonable steps to protect that person.
-### India
-No equivalent judgment, but MHCA section 23 allows disclosure where necessary to protect another person from harm or violence.
-### Practical steps
-Assess specific risk; consult; try to work with the patient; act proportionately (intensify care, admit, warn, inform police); share only what is needed; document.
+**Tarasoff (USA, 1976).** A patient told his psychologist that he would kill a young woman, and later did. The court decided that a therapist who knows, or should know, of such a danger must take reasonable care to protect the person.
+
+**India.** There is no judgment like this. MHCA section 23 allows information to be given when it is necessary to protect another person.
+
+**What you do.** Assess the threat: person, plan, weapon, date, past violence. Consult today. Try to work with the patient. Take the mildest step that really protects, from closer care to admission, a warning, or the police. Share only what is needed, and document.
 :::
 
 :::qa Compare the APA ethics code's general principles with its standards. [beginner]
-| | General principles | Standards |
+| Question | General principles | Standards |
 |---|---|---|
-| Nature | Aspirational ideals | Enforceable rules |
-| Number | Five (A to E) | Ten sections |
-| Content | Beneficence and non-maleficence; fidelity and responsibility; integrity; justice; respect for rights and dignity | Resolving ethical issues; competence; human relations; privacy; advertising; records and fees; education; research; assessment; therapy |
-| Use | Guide judgement in grey areas | Basis for complaints and discipline |
+| What are they? | Aims to reach for | Rules that can be enforced |
+| How many? | Five, A to E | Ten |
+| About what? | Helping, trust, honesty, fairness, respect | Everyday conduct, from competence to therapy |
+| When used? | When the rules are silent | When a complaint is judged |
+
+The five are beneficence and non-maleficence, fidelity and responsibility, integrity, justice, and respect for people's rights and dignity.
 :::
 
 :::qa A client discloses HIV-positive status and says he will not tell his wife. What can you do? [beginner]
-1. **Counsel** him about the risk to his wife and the benefits of disclosure; offer help to tell her together.
-2. **Explore** fears (violence, rejection, stigma) and support him.
-3. **Know the law**: India's HIV and AIDS Act 2017 allows limited disclosure by a healthcare provider to a partner at significant risk only under defined conditions, including counselling first and prior notice to the person.
-4. **Consult** a senior and, if relevant, the treating HIV physician.
-5. **Document** counselling, his response and any decision.
-Most cases resolve through supported disclosure rather than breach.
+1. **Counsel** him about the risk to her and what treatment and protection can do. Offer to help him tell her.
+2. **Ask what he fears**: blame, violence, being left?
+3. **Know the law.** Only the physician or counsellor who directly cares for him may tell her. She must be at significant risk, he must have been counselled, it must be clear that he will not tell her, and he must be told first. It is done in person.
+4. **The other way round:** never inform a **woman's** partner if it may bring violence, abandonment or serious harm to her or her children.
+5. **Consult** a senior and his HIV doctor, and write everything down.
+
+Most people do tell their partner once they are helped to find the words.
 :::
 
 :::qa What safeguards apply to ECT under the MHCA? [beginner]
-- ECT without anaesthesia and muscle relaxant is **prohibited**.
-- ECT for **minors** is prohibited except when the psychiatrist considers it necessary, with the guardian's informed consent and prior Board permission.
-- **Informed consent** is required; during supported admission, consent follows the Act's procedures and any advance directive.
-- ECT is **not** allowed as emergency treatment under section 94.
-- Records must show consent, indication, number of sessions and response.
+- Always with **anaesthesia and a muscle relaxant**. Without them it is prohibited.
+- With **informed consent**. In a supported admission, the Act's rules on support and any advance directive apply.
+- **Under 18**: prohibited, unless the psychiatrist finds it necessary, the guardian consents **and** the Review Board has given permission before it starts.
+- **Never** as emergency treatment under section 94.
+- Good practice: record why it is given, the consent, the number of treatments, the effect, and memory.
 :::
 
 :::qa A research student wants to interview inpatients with schizophrenia who cannot consent. What does MHCA section 99 require? [beginner]
-1. Research with interventions on someone unable to consent (but not resisting) needs permission from the **State Mental Health Authority**.
-2. The nominated representative's informed consent.
-3. The Authority must be satisfied that the research cannot be done with people who can consent, that it addresses the mental health needs of this group, that conflicts of interest are declared, and that it follows national guidelines with ethics committee approval.
-4. Participants or representatives can withdraw at any time.
-5. Studies using only anonymised case notes are not restricted.
+First check whether they really cannot consent. Many people with schizophrenia can, with support. If someone cannot, and does not resist, section 99 asks for:
+
+1. permission from the **State Mental Health Authority**
+2. informed consent from the **nominated representative**
+3. proof that the study cannot be done with people who can consent
+4. a purpose that serves people with this illness
+5. a declaration of interests, and approval by an ethics committee
+
+He or his representative can withdraw at any time. If he resists, he is left out. Studying case notes is allowed if nobody can be recognised.
 :::
 
 :::qa What is the RCI's role, and what does registration require of a clinical psychologist? [beginner]
-### RCI's role
-Regulates training and registration of rehabilitation professionals, including clinical and rehabilitation psychologists; approves courses and institutions; maintains the Central Rehabilitation Register.
-### Registration requires
-- A recognised qualification (Master in Clinical Psychology, the earlier MPhil, or an RCI-recognised PsyD).
-- Entry in the register; renewal with continuing education.
-- Practice within competence and the RCI code of ethics.
-### Penalty
-Practising without registration is an offence under section 13 of the RCI Act.
+**The RCI** approves courses and institutions, sets the standards of training, and keeps the Central Rehabilitation Register. It covers clinical and rehabilitation psychologists, special educators and others.
+
+**Registration needs:**
+- a recognised qualification: the Master in Clinical Psychology, the earlier MPhil, or a recognised PsyD
+- entry in the register, renewed from time to time with continuing education
+- work within your training and the RCI's code of ethics
+
+**Without it**, practising is an offence under section 13. To count as a mental health professional under the MHCA, a clinical psychologist also registers with the **State Mental Health Authority**.
 :::
 
 ## 5.3 Q&A bank · Advanced [advanced]
+Here two good answers often fight each other. Name both sides before you choose.
 
 :::qa A 17-year-old tells her counsellor she is in a consensual sexual relationship with a 19-year-old. Discuss the legal and ethical issues. [advanced]
-### Law
-POCSO treats any sexual activity with a person under 18 as an offence, regardless of consent, and section 19 requires reporting.
-### Ethical tensions
-- Autonomy and confidentiality of an adolescent versus legal duty.
-- Risk that reporting deters adolescents from seeking sexual health care.
-- Potential harm to the young man and to the relationship.
-### What the counsellor does
-1. Know the law and the institution's procedure; consult a senior.
-2. Be honest with the adolescent about the duty to report before she discloses further, where possible.
-3. Report as required, sharing only what is necessary.
-4. Continue to support her, address safety and sexual health, and involve family carefully.
-### Wider debate
-The Law Commission in 2023 advised against lowering the age of consent but suggested judicial discretion for genuine adolescent relationships; for minors seeking termination of pregnancy, the Supreme Court in 2022 held that the doctor need not disclose the minor's identity in the report.
+**The law.** Under 18, consent does not count. POCSO treats it as an offence, and section 19 asks you to report.
+
+**What pulls the other way:**
+- her trust, and her need for health care
+- the fear that others like her will stay away
+- serious consequences for a young man she cares about
+
+**What the counsellor does:**
+1. She has explained the limits **before** such a disclosure, at the first meeting.
+2. She speaks with her senior on the same day.
+3. She checks gently for pressure, fear, money or a big gap in power. "Consensual" can hide a great deal.
+4. She tells the girl honestly what must happen, and reports only what is needed.
+5. She stays with her, and helps with health care, safety and her parents.
+
+**The debate.** In 2023 the Law Commission advised against lowering the age but asked for milder sentencing in genuine cases. In January 2026 the Supreme Court asked the government to consider an exception. The law has not changed so far (November 2026). For an abortion, the doctor may leave a minor's name out of the report if she and her guardian ask.
 :::
 
 :::qa Distinguish criminal responsibility and fitness to stand trial, with the relevant Indian provisions. [advanced]
-| | Criminal responsibility | Fitness to stand trial |
+| Question | Responsibility | Fitness |
 |---|---|---|
-| Provision | BNS section 22 (formerly IPC 84) | BNSS sections 367 to 378 (formerly CrPC 328 to 339) |
-| Time | At the moment of the act | Now, during proceedings |
-| Test | Incapable, by unsoundness of mind, of knowing the nature of the act or that it was wrong or contrary to law | Unable to understand proceedings or make a defence because of mental illness or intellectual disability |
-| Outcome | Acquittal on that ground, with arrangements for care | Trial postponed; treatment or bail with care; trial resumes when fit |
-| Burden | On the accused, on the balance of probabilities | Court inquires with medical evidence |
-### Role of the expert
-Describe mental state and evidence for each test; leave the legal conclusion to the court; stay impartial (BSA section 39 governs expert opinion).
+| Which law? | BNS 22 (was IPC 84) | BNSS 367 to 378 (was CrPC 328 to 339) |
+| Which time? | The moment of the act | Today, during the case |
+| What is asked? | Could he know the act, or that it was wrong or illegal? | Can he defend himself? |
+| What follows? | Acquitted, then safe care | Trial waits; or discharge if there is no case |
+| Who shows it? | The accused, as more likely than not | The court asks, with medical evidence |
+
+**The expert** describes the mental state and the evidence for each question, and leaves the legal conclusion to the court. BSA section 39 is about expert opinion.
 :::
 
 :::qa Design an ethical protocol for an online survey of suicidal thoughts in college students. [advanced]
-1. **Ethics committee approval** before starting.
-2. **Informed consent** covering purpose, voluntary participation, right to withdraw, data handling, and the limits of anonymity.
-3. **Distress protocol**: help information shown to everyone; immediate on-screen guidance for high scorers; an option to leave contact details for follow-up; a named clinician responsible.
-4. **Minimal data**: collect only what is needed; store securely; follow the Digital Personal Data Protection Act.
-5. **Vulnerable participants**: no pressure from teachers; minors need guardian consent and their own assent.
-6. **No harm from asking**: asking about suicide does not increase risk, but follow-up must be real.
-7. **Honest reporting** of methods and results.
+1. **Approval** by an ethics committee before the link goes out.
+2. **Consent** on the first screen: purpose, time, right to stop, what happens to the data, and the limits of anonymity.
+3. **Help for everyone**: Tele-MANAS 14416 and 112 on the first and the last page.
+4. **Help for those at risk**: a message appears at once when an answer shows danger. They can leave a phone number, and a named clinician calls the **same day**.
+5. **Few data**: ask only what you need, and store it safely.
+6. **No pressure**: teachers do not see who took part. Under 18, the guardian consents and the student agrees.
+7. **Honest reporting** of what you did and found.
+
+Asking about suicide does not cause it. But anonymity has a price: you cannot reach someone in danger. Say this openly, and explain why you chose it.
 :::
 
 :::qa Critically evaluate the Mental Healthcare Act 2017. [advanced]
-### Strengths
-- Rights-based and aligned with the UN disability convention.
-- Capacity, advance directives and nominated representatives place the person's will at the centre.
-- Decriminalises suicide attempts and places a duty of care on government.
-- Bans chaining, seclusion and unmodified ECT; regulates restraint.
-- Insurance parity and free care for the poor and homeless.
-### Weaknesses and challenges
-- Heavy demands on infrastructure (Boards, Authorities, establishment registration) with uneven implementation across states.
-- Debates about whether supported admission truly complies with the disability convention.
-- Low uptake of advance directives.
-- Insurance parity often not honoured in practice.
-- Many staff remain unfamiliar with procedures.
-### Conclusion
-A progressive law whose benefits depend on resources and training to implement it.
+**What it does well:**
+- It puts the person's own will in the centre: capacity, advance directive, representative.
+- It treats a suicide attempt as severe stress, not as a crime.
+- It bans chaining, seclusion and ECT without anaesthesia, and sets limits to restraint.
+- It promises access, free care for the poor, and equal insurance.
+
+**Where it falls short:**
+- Boards, authorities and registers need money and people, and many states lag behind.
+- Supported admission may still mean that others decide.
+- Very few people write an advance directive.
+- Insurers still find ways to limit cover.
+- Many staff have never been trained in it.
+
+**In one sentence:** a good law whose promise depends on whether states pay for it and staff know it.
 :::
 
 :::qa Using the eight-step model, work through this dilemma: a family asks you to hide medicine in the food of their adult son with schizophrenia, who has capacity and wants to reduce his dose. [advanced]
-1. **Identify**: covert medication of an adult with capacity; family worry versus his autonomy.
-2. **Facts**: he is currently well, has capacity, has had relapses before when stopping abruptly.
-3. **Rules**: consent and capacity under the MHCA; professional codes forbid covert treatment of a capable adult.
-4. **Principles**: autonomy and fidelity versus beneficence.
-5. **Options**: refuse and end contact; agree covertly; refuse covert medication but offer a supervised, shared plan.
-6. **Consequences**: covert medication destroys trust and is unlawful; refusing without help leaves the family anxious; a shared plan addresses both.
-7. **Consult**: senior colleague.
-8. **Decide and document**: decline covert medication; meet him and the family together; agree a slow, monitored dose reduction with early warning signs and a relapse plan; record the discussion.
+1. **Identify**: may we treat a capable adult without his knowledge?
+2. **Facts**: he is well now, he can decide, and he became ill before when he stopped suddenly.
+3. **Rules**: the law and every code ask for his consent.
+4. **Principles**: autonomy and honesty, against the wish to protect him.
+5. **Options**: agree secretly; refuse and leave; refuse the secrecy but offer a shared plan.
+6. **Weigh**: secrecy breaks trust and the law. A bare no leaves the family alone with its fear. The shared plan answers both.
+7. **Consult** the senior psychiatrist.
+8. **Decide**: say no to the secrecy and meet all together. Agree on a slow reduction with early warning signs and a plan for relapse. Write it down, and review.
 :::
+
 :::qa A 15-year-old in therapy discloses self-harm and asks you not to tell her parents. How do you balance confidentiality and safety? [advanced]
-### Assess
-Method, frequency, severity, intent, suicidal thoughts, other risks, and whether anyone is harming her.
-### Decide
-- Serious or escalating self-harm, suicidal intent or abuse: parents (and, for abuse, POCSO reporting) must be involved.
-- Low-risk, stable self-harm: work towards involving parents with her, at a pace she can manage, while keeping her safe.
-### How
-1. Be honest about limits agreed at the start.
-2. Involve her in what is shared and how.
-3. Share the minimum necessary with parents.
-4. Make a joint safety plan.
-5. Document reasons.
-### Principle
-Her autonomy grows with age, but safety and the parents' role as guardians weigh heavily for minors.
+**Assess first:** how often, how serious, is it getting worse, does she want to die, and is somebody hurting her?
+
+**Then decide:**
+- Wish to die, serious injury, or getting worse: parents and a senior are told **today**.
+- Sexual abuse: it must be reported under POCSO. If a parent is the danger, do not go to that parent.
+- Lower risk: her parents still need to know that she is struggling and how to keep her safe. Work towards this **with** her, in the next days, and review the risk each time.
+
+**How:**
+1. Remind her of what you agreed at the start.
+2. Let her choose the words, the parent and whether she is in the room.
+3. Share what is needed for safety, not every detail.
+4. Make a [[safety plan together -> suicide/3.1]].
+5. Write down your reasons, and talk to your supervisor.
+
+Her say grows with her age. Her life comes first.
 :::
 
 :::qa Discuss whether a clinician should follow an advance directive that refuses all medicines, when the patient is now severely psychotic and refusing food. [advanced]
-### The law
-A valid advance directive must be followed when the person lacks capacity. Disagreement goes to the Mental Health Review Board, which considers whether it was made with capacity, voluntarily, with adequate information, and whether it was intended to apply in these circumstances.
-### Emergency
-Section 94 allows immediately necessary treatment to prevent death or irreversible harm for up to 72 hours; advance directives do not apply to emergency treatment.
-### Ethical tension
-Respecting earlier autonomous wishes versus preventing death.
-### Steps
-1. Provide non-refused care (fluids if accepted, supportive measures).
-2. If life is at immediate risk, give only the emergency treatment needed, documenting criteria.
-3. Apply urgently to the Board.
-4. Involve the nominated representative.
-5. Record every step.
+**The rule.** While she lacks capacity, a valid directive must be followed. Whoever disagrees asks the Review Board. The Board looks at whether she was free, able and well informed when she wrote it, and whether she meant it for a situation like this.
+
+**The emergency.** If her life is in danger, section 94 allows what is needed at once, for up to 72 hours. The directive does not cover emergency treatment.
+
+**What pulls:** respect for a wish made with a clear mind, against preventing her death.
+
+**Steps:**
+1. Call the senior psychiatrist and a physician now. Not eating or drinking is a medical danger.
+2. Give all the care she has not refused: company, food and fluids she accepts, a calm room.
+3. If life is at risk, give only the emergency treatment, and record why.
+4. Apply to the Board urgently, and involve her representative.
+5. Record each step with the time.
 :::
 
 :::qa A defence lawyer asks you, the treating psychiatrist's psychologist colleague, to testify that his client was "insane" at the time of a murder. What issues must you consider? [advanced]
-1. **Role conflict**: as part of the treating team, you owe a duty to the patient; an independent forensic assessor is preferable.
-2. **Competence**: forensic assessment needs specific training.
-3. **Legal test**: BNS section 22 requires incapacity, from unsoundness of mind at the time of the act, to know the nature of the act or that it was wrong or contrary to law; a diagnosis alone does not meet it.
-4. **Evidence**: mental state around the time of the act, behaviour before and after (planning, concealment).
-5. **Impartiality**: your duty is to the court, not the side calling you.
-6. **Consent and confidentiality**: the patient must understand how information will be used.
-### Best course
-Decline to act as an expert if conflicted; offer factual evidence of treatment if required, and recommend independent assessment.
+1. **Two roles.** You belong to the team that treats him. A court needs someone independent.
+2. **Training.** Forensic assessment is a skill of its own.
+3. **The word.** "Insane" is not a diagnosis. BNS section 22 asks what he was able to know at the time of the act.
+4. **Evidence.** His state before, during and after the act, planning, hiding, running away.
+5. **Whom you serve.** The court, not the lawyer who called you.
+6. **Consent.** Your patient must know what will be said, and to whom.
+
+**Best course:** decline to be the expert and suggest an independent assessor. If the court summons you, go. Tell the facts of the treatment truthfully, and leave opinions to the assessor.
 :::
 
 :::qa Critically discuss mandatory reporting under POCSO from the perspective of adolescent mental health. [advanced]
-### Arguments for
-- Protects children from abuse that is often hidden.
-- Removes discretion that could be biased or fearful.
-- Ensures cases reach trained investigators.
-### Arguments against or concerns
-- Adolescents in consensual relationships may avoid sexual health and mental health services.
-- Families may pressure for false complaints in relationships they disapprove of.
-- Clinicians may face criminal liability for good-faith judgement.
-### Balancing measures
-- The Supreme Court's 2022 ruling protecting a minor's identity in reports when seeking termination of pregnancy.
-- Law Commission advice in 2023 for judicial discretion in genuine adolescent relationships.
-- Clinicians: explain limits early, report as required, minimise disclosure, keep supporting the young person.
+**For it:**
+- Abuse is hidden, and abusers are often trusted and powerful.
+- A clear duty takes the burden from a frightened teacher or doctor.
+- Trained people investigate, not the school.
+
+**Against it, or at least worrying:**
+- Teenagers in relationships may avoid clinics and counsellors.
+- Some families use the law against a boy they dislike.
+- A case can bring more distress to the child if it is handled badly.
+
+**What softens it:** since 2022 a minor's identity can be protected in abortion care. The Law Commission (2023) and the Supreme Court (2026) have asked for a wiser way with genuine teenage relationships.
+
+**For your practice:** explain the limits early, report as the law asks, share the least, and do not leave the young person alone afterwards.
 :::
 
 :::qa A company offers your clinic an AI chatbot to handle "after-hours mental health support". What ethical review would you do? [advanced]
-| Area | Questions |
+| Area | What to ask |
 |---|---|
-| Evidence | Has it been tested in trials for this population and purpose? |
-| Safety | How does it detect and respond to suicidal disclosures? Is a human on call? |
-| Consent | Do users know they are talking to software? Can they opt out? |
-| Privacy | Where are conversations stored? Are they used to train the system? Compliance with India's data protection law |
-| Bias | Does it work across Indian languages, literacy levels and cultures? |
-| Accountability | Who is responsible if harm occurs? |
-| Scope | Is it clearly not a substitute for care in moderate to severe illness? |
-### Decision
-Pilot only with strict limits, informed consent, human oversight and outcome monitoring; reject if safety and privacy cannot be assured.
+| Evidence | Was it tested on people like ours, for this purpose? |
+| Safety | What does it do if someone writes that he wants to die? Which **human** answers, and how fast? |
+| Consent | Do people know that it is a machine? Can they say no? |
+| Privacy | Where are the talks stored? Do they train the program? |
+| Fairness | Does it understand Hindi, Tamil, slang and poor spelling? |
+| Responsibility | Who answers for harm? |
+
+**Decision.** Without a tested path to a human in a crisis, the answer is no. If that is in place, begin small, with consent, clear limits and someone who reads what goes wrong. It never replaces care for a person who is seriously ill.
 :::
 
 :::qa Compare the Belmont principles with the four principles of biomedical ethics. [advanced]
-| Belmont (research) | Biomedical ethics (practice) | Notes |
+| Belmont, for research | Four principles, for care | What differs |
 |---|---|---|
-| Respect for persons | Autonomy | Belmont adds protection of those with reduced autonomy |
-| Beneficence | Beneficence and non-maleficence | Belmont combines doing good and avoiding harm |
-| Justice | Justice | Belmont focuses on fair selection of research participants |
-### Application
-Both demand informed consent, careful weighing of risks and benefits, and fairness. Belmont was written in response to research abuses, especially the Tuskegee study.
+| Respect for persons | Autonomy | Belmont also protects those who cannot fully decide |
+| Beneficence | Beneficence and non-maleficence | Belmont puts both into one |
+| Justice | Justice | Belmont thinks above all of who is chosen for a study |
+
+Both ask for consent, for a careful look at good and harm, and for fairness. Belmont grew out of abuse in research, above all Tuskegee.
 :::
 
 :::qa Describe the NMHP and DMHP and evaluate their impact. [advanced]
-### NMHP (1982)
-Integrate mental health into general health care; train primary care staff; promote community care; reduce dependence on large mental hospitals.
-### DMHP (1996)
-District-level teams (psychiatrist, psychologist, social worker, nurse), outpatient clinics, outreach, training, awareness; based on the Bellary model.
-### Achievements
-- Expanded services to most districts over time.
-- Trained general health workers; increased awareness.
-### Limitations
-- Shortage of staff and uneven funding.
-- Irregular medicine supply.
-- Weak monitoring and integration with primary care.
-- A large treatment gap persists.
-### Newer additions
-Ayushman Bharat centres, Tele-MANAS, the National Suicide Prevention Strategy; effectiveness depends on staffing and linkage to in-person care.
+**NMHP, 1982.** Mental health care inside general health care. Train primary care staff, treat people near home, and depend less on big hospitals.
+
+**DMHP, 1996.** A team in the district, with clinics, outreach, training and awareness, on the model of Bellary.
+
+**What was gained:** services in most districts, trained health workers, more people who know that help exists.
+
+**What failed:** empty posts, uneven money, medicines that run out, and weak checking of whether patients get better. The treatment gap is still very large.
+
+**What is new:** care in Ayushman health centres, Tele-MANAS, the suicide prevention strategy. They help only if a caller finds real care close to home.
 :::
 
 :::qa A client reveals she is planning to leave her abusive husband and asks you not to note it, because he reads her phone and might demand her records. What do you do? [advanced]
-1. **Safety first**: assess risk of violence, especially around leaving; help make a safety plan; give information about protection orders and support services.
-2. **Records**: you must keep accurate records, but write them carefully, factually and securely.
-3. **Access**: the husband has no right to her records without her consent or a court order; flag the file for restricted access.
-4. **Communication**: agree safe ways to contact her.
-5. **Law**: the Protection of Women from Domestic Violence Act 2005 provides protection orders; know local services.
-6. **Document** the safety discussion and plans.
+**Safety first.** The time of leaving is often the most dangerous. Ask about threats, weapons, being choked, and the children. Plan with her: when, where to, with which papers, and whom to call. **112** is for danger now, and **181** is the women's helpline.
+
+**The notes.** You must keep true records, so do not promise to leave it out. Write facts briefly, mark the file as restricted, and tell her what you wrote.
+
+**The husband.** He has no right to her records without her consent or a court's order.
+
+**The phone.** He reads it. Agree on a safe number, a safe hour and a harmless word. Send no messages about sessions.
+
+**The law.** The Protection of Women from Domestic Violence Act 2005 offers protection orders and the right to stay in the shared home. A Protection Officer or free legal aid can help.
 :::
 
 :::qa Using the eight-step model, decide what to do when a father asks you to write a certificate saying his son is mentally ill so the son can avoid a court case. [advanced]
-1. **Identify**: a request for a false certificate to evade legal process.
-2. **Facts**: has the son been assessed? Does he have a mental illness relevant to fitness or responsibility?
-3. **Rules**: issuing false certificates is unethical and can be a criminal offence; professional codes demand honesty.
-4. **Principles**: integrity, justice, non-maleficence.
-5. **Options**: refuse; assess honestly and report findings; refer for independent forensic assessment if a real question exists.
-6. **Consequences**: a false certificate harms justice and your registration; an honest assessment may still help the son if he is genuinely unwell.
-7. **Consult**: a senior colleague.
-8. **Decide and document**: decline to write a false certificate; offer an honest assessment if appropriate; record the request and your response.
+1. **Identify**: he asks for a false certificate so that his son can escape a court case.
+2. **Facts**: has anyone assessed the son? Is there a real illness? Does the son know about this request?
+3. **Rules**: a false certificate is a serious offence, and it can cost you your registration.
+4. **Principles**: honesty and justice, against pity for a frightened father.
+5. **Options**: write it; refuse and end the talk; refuse, and offer an honest assessment.
+6. **Weigh**: the false paper harms the court, the other side and, in the end, the son. An honest assessment may truly help him if he is ill.
+7. **Consult** a senior.
+8. **Decide**: say no kindly. Offer an assessment whose result nobody can promise, or send him to an independent assessor. Write down the request and your answer.
 :::
 
 `;

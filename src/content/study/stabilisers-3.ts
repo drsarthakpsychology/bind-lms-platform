@@ -4,38 +4,55 @@ const exam = String.raw`
 # Part III · Exam zone
 
 ## 3.1 Long answer and short notes [core]
+A long answer is a skeleton with flesh on it. Learn the skeleton first, then hang one patient on it. Two skeletons and one finished short note stand below.
+
+### Long answer: lithium
+Cover the page and try to write the six headings from memory. Then add the numbers.
+
 :::example Q. Discuss lithium: indications, pharmacology, side effects, toxicity and monitoring. (15 marks)
-1. Indications: acute mania, bipolar maintenance, augmentation in depression, suicide prevention, schizoaffective disorder.
-2. Pharmacology: an ion, not metabolised, filtered and reabsorbed with sodium; narrow therapeutic index; levels and timing; proposed mechanisms (IMPase, GSK-3, circadian, neuroprotection).
-3. Pre-treatment work-up and monitoring schedule.
-4. Side effects: early and long-term (thyroid, kidney, parathyroid, weight, skin, heart); pregnancy and delivery.
-5. Toxicity: patterns, features by severity, causes (DANT), management including dialysis criteria; SILENT.
-6. Patient education, sick-day rules, and the risk of abrupt stopping.
+1. **Uses**: acute mania, prevention in bipolar disorder, added to an antidepressant, lowering suicide, schizoaffective disorder.
+2. **Pharmacology**: an ion, not broken down; filtered and taken back with sodium; narrow range. Name the likely mechanisms: IMPase, GSK-3, body clock, protection of nerve cells.
+3. **Tests before and during**: kidneys, thyroid, calcium, weight, ECG, pregnancy test. The 12-hour level, 5 to 7 days after a change, 0.6 to 0.8 mmol/L.
+4. **Side effects**: early (thirst, tremor, nausea) and late (thyroid, kidney, parathyroid, weight, skin, heart). Pregnancy and delivery.
+5. **Toxicity**: three patterns, signs by severity, causes (DANT), treatment with the reasons for dialysis, SILENT.
+6. **Teaching**: sick-day rules, painkillers, and why a sudden stop is dangerous.
 :::
+
+A strong answer joins point 2 to point 5: lithium is handled like sodium, **therefore** a dry body raises the level.
+
+### Long answer: women who could become pregnant
+The examiner looks for balance. Do not write only about harm from medicines. Relapse harms mother and baby too.
 
 :::example Q. Discuss the use of mood stabilisers in women of childbearing potential. (15 marks)
-1. Why it matters: unplanned pregnancy, postpartum relapse.
-2. Valproate: malformation and neurodevelopmental risks; pregnancy prevention rules.
-3. Carbamazepine: malformations, enzyme induction and contraceptive failure.
-4. Lithium: revised cardiac risk; level changes across pregnancy and delivery.
-5. Lamotrigine: relative safety; oestrogen and pregnancy interactions.
-6. Antipsychotics: metabolic risks.
-7. Planning: preconception counselling, folic acid, scans, delivery plan, breastfeeding, postpartum prevention.
+1. **Why it matters**: many pregnancies are unplanned, and relapse after birth is common.
+2. **Valproate**: birth defects in about 10%, developmental problems in up to 30 to 40%. Pregnancy prevention programme.
+3. **Carbamazepine**: birth defects, and failure of the contraceptive pill through enzyme induction.
+4. **Lithium**: heart defects about 2 in 100 against 1 in 100. The level falls in pregnancy and rises quickly after delivery.
+5. **Lamotrigine**: one of the safer choices. Oestrogen and pregnancy lower its level.
+6. **Antipsychotics**: weight and diabetes of pregnancy.
+7. **Planning**: talk before conception, folic acid, scans, a written delivery plan, breastfeeding, prevention after birth.
 :::
 
-:::word Short note: benzodiazepine dependence
-Regular use for more than a few weeks produces tolerance and physical dependence, especially with short-acting high-potency drugs such as alprazolam, through receptor uncoupling, subunit changes and glutamate rebound. Withdrawal causes anxiety, insomnia, irritability, tremor, sweating, perceptual disturbances and seizures. Prevention: short courses of two to four weeks and a clear explanation at the outset. Management: gradual taper, often after switching to an equivalent dose of a long-acting benzodiazepine such as diazepam, reducing in small steps every one to two weeks, with CBT for anxiety and insomnia.
+### Short note: benzodiazepine dependence
+Notice the order: what it is, why it happens, how it looks, how to prevent it, how to treat it.
+
+:::word In an exam answer, write
+Regular use for more than a few weeks produces tolerance and physical dependence, above all with short-acting, high-potency drugs such as alprazolam. The mechanisms are receptor uncoupling, subunit change and glutamate rebound. Withdrawal causes anxiety, insomnia, irritability, tremor, sweating, perceptual disturbance and seizures.
+
+Prevention: courses of two to four weeks at most, with a clear explanation at the start. Management: a gradual taper, often after a change to an equivalent dose of a long-acting benzodiazepine such as diazepam. The dose is reduced by about 5 to 10% every two to four weeks, more slowly at the end, with CBT for anxiety and insomnia. Inpatient care is needed for high doses, past seizures, or use of alcohol or other drugs.
 :::
 
 ## 3.2 Viva rapid-fire [core]
+Answer aloud, in one breath. If you stumble, open that section again before you go on.
+
 :::viva
 When is a lithium level taken? :: 12 hours after the last dose, about 5 to 7 days after a change.
 Lithium maintenance range? :: About 0.6 to 0.8 mmol/L (up to 1.0 if relapses continue).
 Commonest endocrine side effect of lithium? :: Hypothyroidism.
 Kidney side effect of lithium? :: Nephrogenic diabetes insipidus.
 Four things that raise lithium levels? :: Dehydration, ACE inhibitors, NSAIDs, thiazides.
-Does charcoal help lithium overdose? :: No.
-Treatment of severe lithium toxicity? :: Stop lithium, IV fluids, haemodialysis.
+Does charcoal help lithium overdose? :: No. Charcoal does not bind lithium.
+Treatment of severe lithium toxicity? :: Stop lithium, IV saline, haemodialysis.
 Main teratogenic risk of valproate? :: Neural tube defects (and lower IQ, autism).
 Valproate's serious organ risks? :: Liver toxicity and pancreatitis.
 Valproate toxicity with normal liver tests? :: Hyperammonaemic encephalopathy.
@@ -53,7 +70,7 @@ Antidote for benzodiazepines? :: Flumazenil.
 First-line treatment for insomnia? :: CBT for insomnia.
 Lithium inhibits which enzyme in the inositol pathway? :: Inositol monophosphatase.
 Episode pattern predicting good lithium response? :: Mania, then depression, then interval (M-D-I).
-How long should lithium be tapered? :: At least a month, ideally longer.
+How long should lithium be tapered? :: At least 4 weeks, better about 3 months.
 Mood stabiliser relatively safer in pregnancy? :: Lamotrigine.
 Heart malformation risk with lithium in modern studies? :: About 2 in 100.
 Alprazolam equivalent of 10 mg diazepam? :: 0.5 mg.
@@ -67,410 +84,525 @@ const qa = String.raw`
 
 :::qa What is the difference between a mood stabiliser and an antidepressant? [starting]
 ### Short answer
-An antidepressant treats depression. A mood stabiliser treats or prevents episodes of both mania and depression without pushing mood too far the other way. In bipolar disorder an antidepressant alone can trigger mania, so a mood stabiliser is the foundation.
+An antidepressant treats depression. A mood stabiliser treats or prevents episodes of mania, of depression, or of both. In bipolar disorder an antidepressant alone can set off mania, so the mood stabiliser comes first.
+
+{compare}
 | | Mood stabiliser | Antidepressant |
 |---|---|---|
 | Main use | Bipolar disorder | Depression, anxiety |
-| Prevents mania | Yes (most) | No |
-| Can trigger mania | No | Yes, in bipolar disorder |
+| Prevents mania | Yes, most of them | No |
+| Can set off mania | No | Yes, in bipolar disorder |
 | Examples | Lithium, valproate, lamotrigine | Sertraline, escitalopram |
+
+### One to watch
+Lamotrigine is the exception to the second row. It prevents depression and does little against mania.
 :::
 
 :::qa Why does lithium need blood tests when most medicines do not? [starting]
 ### Short answer
-Because the useful level and the harmful level are close together, and many everyday things (heat, diarrhoea, painkillers, blood pressure tablets) change the level without any change in dose. A blood test is the only way to know where a person is on that narrow path.
-### What is checked and why
+The helpful level and the harmful level are close together. Heat, loose motions, painkillers and some blood pressure tablets change the level without any change in dose. Only a blood test shows where the person stands.
+
+### What is checked, and why
 - **Lithium level**: to stay in the helpful range.
-- **Kidney tests**: lithium is removed by the kidneys and can affect them.
-- **Thyroid**: lithium can slow the thyroid.
+- **Kidneys**: they remove lithium, and lithium can affect them.
+- **Thyroid**: lithium can slow it.
 - **Calcium**: lithium can raise it.
 :::
 
 :::qa What are "sick-day rules" for lithium? [starting]
 ### Short answer
-Simple advice for days when the body loses water or salt, so that lithium does not build up.
+They are simple rules for days when the body loses water or salt, so that lithium does not build up.
+
 ### The rules
-1. Vomiting, loose motions, fever, or shaking that gets worse: contact the doctor the same day and ask before taking the next dose. Very unsteady, confused, very drowsy or having a fit: go to hospital now.
-2. Drink enough water, especially in hot weather or after sweating.
-3. Do not start ibuprofen, diclofenac or other painkillers without asking; paracetamol is usually fine.
-4. Tell any doctor who starts a water tablet or blood pressure medicine that you take lithium.
-5. Watch for coarse shaking, unsteadiness, slurred speech or confusion: come in the same day.
+1. Vomiting, loose motions, fever, or shaking that gets worse: contact the doctor **the same day** and ask before taking the next dose.
+2. Very unsteady, confused, very drowsy, slurred speech or a fit: go to hospital **now**.
+3. Drink enough water, above all in hot weather. Do not cut out salt.
+4. No ibuprofen or diclofenac without asking. Paracetamol is usually fine.
+5. Tell every doctor and chemist, "I take lithium."
 :::
 
 :::qa Why is valproate dangerous for women and girls who could become pregnant? [starting]
 ### Short answer
-If taken during pregnancy, valproate can harm the baby's body and brain: about 1 in 10 babies has a birth defect such as spina bifida, and up to 3 or 4 in 10 children have learning, attention or autism-related problems. The harm happens early, often before a woman knows she is pregnant.
+Taken in pregnancy, it can harm the baby's body and brain. About 1 in 10 babies has a birth defect, such as spina bifida. Up to 3 or 4 in 10 children have problems with learning, attention or autism. Some of the harm happens before a woman knows that she is pregnant.
+
 ### What this means in practice
-- Other medicines are chosen for girls and women whenever possible.
-- If valproate is truly needed, it is used only with a pregnancy prevention plan and regular reviews.
-- Never stop it suddenly if a pregnancy happens; seek urgent advice.
+- Another medicine is chosen whenever that is possible.
+- If valproate is truly needed, it comes with a pregnancy prevention plan and regular review.
+- A woman who becomes pregnant on it should not stop it on her own. She needs urgent advice from her specialist.
 :::
 
 :::qa What is GABA, and why do so many calming medicines act on it? [starting]
 ### Short answer
-GABA is the brain's main brake. When it binds the GABA-A receptor, chloride flows into the neuron and makes it less likely to fire. Strengthening this brake calms anxiety, brings sleep and stops seizures, which is why benzodiazepines, Z-drugs, alcohol and some newer medicines all act on GABA-A receptors.
+GABA is the brain's main brake. When it lands on the GABA-A receptor, chloride flows into the nerve cell and makes it harder to fire. A stronger brake calms fear, brings sleep and stops fits. So benzodiazepines, Z-drugs, alcohol and some newer medicines all act there.
+
 ### The catch
-The brain adapts to a strengthened brake. Over weeks this leads to tolerance and dependence, and stopping suddenly makes the brake fail.
+The brain adapts to a stronger brake. Over weeks this brings tolerance and dependence. After that, a sudden stop makes the brake fail.
 :::
 
 :::qa Why are benzodiazepines prescribed only for a few weeks? [starting]
 ### Short answer
-Because tolerance and dependence can develop within weeks. The calming and sleep effect weakens, people need more, and stopping becomes difficult and sometimes dangerous.
-### Better long-term options
-| Problem | Long-term treatment |
+Tolerance and dependence can begin within weeks. The calm gets weaker, people take more, and stopping becomes hard and sometimes dangerous.
+
+### What works for longer
+| Problem | Longer treatment |
 |---|---|
 | Panic disorder, GAD | SSRIs, SNRIs, CBT |
 | Insomnia | CBT for insomnia |
-| Alcohol withdrawal | A short, planned benzodiazepine course, then relapse prevention |
+| Alcohol withdrawal | A short, planned course, then help to stay well |
 :::
 
 :::qa What is the difference between a sleeping tablet and treating insomnia? [starting]
 ### Short answer
-A sleeping tablet brings sleep while it is taken. Treating insomnia means changing what keeps poor sleep going: irregular hours, long time in bed awake, naps, caffeine, worry about sleep. CBT for insomnia does this, and its benefit lasts after treatment ends.
-### What CBT-I involves
-Fixed wake time, less time in bed at first (sleep restriction), leaving the bed when awake, calmer thoughts about sleep, and relaxation.
+A tablet brings sleep while it is taken. Treating insomnia means changing what keeps bad sleep going: irregular hours, long hours awake in bed, naps, caffeine and worry. CBT for insomnia does this, and the benefit lasts after it ends.
+
+### What CBT for insomnia involves
+A fixed time to get up, less time in bed at first, leaving the bed when awake, calmer thoughts about sleep, and relaxation.
 :::
 
 :::qa Why are older people especially at risk from sedative medicines? [starting]
 ### Short answer
-Their bodies clear many medicines more slowly, their brains are more sensitive, and their balance is less steady. Sedatives cause confusion, memory problems, falls and broken hips.
+Their bodies clear many medicines more slowly. Their brains are more sensitive, and their balance is less steady. So sedatives bring confusion, poor memory, falls and broken hips.
+
 ### Common culprits
-Benzodiazepines (especially long-acting ones like diazepam), Z-drugs, sedating antihistamines in cold remedies (chlorpheniramine, promethazine), and medicines with anticholinergic effects.
-### Safer approach
-Look for the cause of poor sleep or anxiety, use non-drug methods, and if a medicine is needed, use the lowest dose for the shortest time.
+- Benzodiazepines, above all long-acting ones such as diazepam
+- Z-drugs
+- Sedating antihistamines, often hidden in cold remedies (chlorpheniramine, promethazine)
+- Medicines that block acetylcholine
+
+### A safer way
+Look for the cause of the poor sleep or worry. Try help without medicines first. If a medicine is needed, use the lowest dose for the shortest time.
 :::
 
 :::qa How is lithium different from other medicines in how it leaves the body? [starting]
 ### Short answer
-Lithium is a simple salt. The liver does nothing to it; the kidneys remove it, treating it much like sodium. When the body is short of water or salt, the kidneys hold on to sodium and lithium together, so levels rise.
+Lithium is a simple salt. The liver does nothing to it. The kidneys remove it and treat it much like sodium. When the body is short of water or salt, the kidneys hold on to both, and the level rises.
+
 ### What this means
-Liver disease does not affect lithium, but kidney disease, dehydration and some blood pressure medicines do.
+Liver disease by itself hardly matters. Kidney disease, a dry body, common painkillers and some blood pressure tablets matter a great deal.
 :::
 
 :::qa What is lamotrigine's rash, and why does slow titration matter? [starting]
 ### Short answer
-Lamotrigine can rarely cause a serious skin reaction (Stevens-Johnson syndrome), which can be life-threatening. The risk is highest in the first two months and when the dose is raised quickly or combined with valproate. Building the dose slowly over about six weeks makes it much less likely.
+Rarely, lamotrigine causes a severe skin reaction called Stevens-Johnson syndrome, which can kill. The risk is highest in the first two months, when the dose rises fast, or when valproate is taken too. Raising the dose slowly, over about six weeks, makes it much less likely.
+
 ### What to tell patients
-Any new rash, especially with fever, mouth sores or blistering, means stopping and seeking help the same day.
+Any new rash, above all with fever, mouth sores or blisters: stop the tablet and see a doctor the same day.
 :::
 
 :::qa How can a psychology student support a client on a mood stabiliser? [starting]
 ### Short answer
-By helping the client understand their illness and medicine, noticing early warning signs and side effects, supporting routines and sleep, and keeping communication with the prescriber open.
+Help the person to understand the illness and the medicine. Notice early signs of relapse and side effects. Support sleep and routine. Keep the talk with the prescriber open.
+
 ### Practical steps
-1. Build a relapse signature: the first signs of mania or depression for this person.
-2. Encourage a regular sleep and daily routine.
-3. Ask about side effects (tremor, weight, thirst) and refer concerns.
-4. Discuss alcohol and cannabis, which destabilise mood.
-5. Know the lithium sick-day rules and the signs of toxicity.
+1. Write a [[relapse signature = the first personal signs that show an episode is coming]] together.
+2. Encourage regular sleep, meals and activity.
+3. Ask about tremor, weight and thirst, and pass concerns on.
+4. Talk about alcohol and cannabis, which unsettle mood.
+5. Know the lithium sick-day rules and the signs of poisoning.
+6. Never advise a change of dose. That is the doctor's decision.
 :::
 
 :::qa Why should a mood stabiliser not be stopped suddenly? [starting]
 ### Short answer
-Because relapse becomes much more likely, and after lithium in particular, an abrupt stop can trigger rebound mania and a higher risk of suicide. Reducing slowly over at least four weeks, with the team, lowers this risk.
+Relapse becomes much more likely. After lithium, a sudden stop can bring rebound mania and a higher risk of suicide. The dose is reduced over at least four weeks, better about three months, together with the team.
+
+### Two exceptions
+Poisoning with lithium, and a serious rash. In both the medicine is stopped at once and the person goes to a doctor or hospital the same day.
 :::
 
 :::qa What do people mean by "alprazolam addiction", and how common is it in India? [starting]
 ### Short answer
-Alprazolam is a short-acting, powerful benzodiazepine. It calms quickly but wears off quickly, so anxiety rebounds between doses and people take more. Dependence and misuse are common in India, partly because it is easy to obtain and often prescribed for "tension" without review.
+Alprazolam is a strong, short-acting benzodiazepine. It calms fast and wears off fast, so fear returns between doses and people take more. Dependence and misuse are often seen in India. The tablet is easy to get, and it is often given for "tension" without review.
+
 ### Signs of a problem
-Taking more than prescribed, buying without prescription, using with alcohol or opioids, feeling unable to cope without it, and withdrawal between doses.
+- Taking more than was prescribed, or buying it without a prescription
+- Using it with alcohol or opioids
+- Feeling unable to cope without the strip in the bag
+- Shaking or fear between doses
+
 ### What helps
-A supported, slow taper (often after switching to a longer-acting benzodiazepine) with CBT for anxiety.
+A slow taper with support, often after a change to a longer-acting benzodiazepine, and CBT for the anxiety. Not blame, and never a sudden stop.
 :::
 
 ## 3.5 Q&A bank · Beginner [core][beginner]
 
 :::qa Describe the work-up and monitoring for lithium. [beginner]
 ### Short answer
+Check the organs that lithium can harm, then check the level on a fixed rhythm.
+
+{rows}
 | Stage | Tests |
 |---|---|
-| Before starting | Kidney function (creatinine, eGFR), thyroid (TSH), calcium, weight or BMI, ECG if cardiac risk, pregnancy test, full medicine list |
-| After starting and each dose change | 12-hour level at 5 to 7 days, repeated until stable |
-| First year | Levels every 3 months |
-| Long term | Levels every 6 months (3 months if older, on interacting drugs, or kidney concerns); kidney, thyroid, calcium and weight every 6 months |
+| Before starting | Creatinine and eGFR, TSH, calcium, weight, pregnancy test, all other medicines; ECG if over 40 or with heart disease |
+| After starting and each change | A 12-hour level at 5 to 7 days, until stable |
+| First year | A level about every 3 months |
+| Later | A level every 6 months, or every 3 if older, on interacting medicines or with weak kidneys. Kidneys, thyroid, calcium and weight every 6 months |
+
 ### Practical points
-Use the same brand; give written sick-day rules; record the target range for this person.
+Keep to one brand. Give the sick-day rules in writing. Write down the target range for this person.
 :::
 
 :::qa How would you recognise and manage lithium toxicity? [beginner]
 ### Short answer
-Suspect it in anyone on lithium with coarse tremor, vomiting, diarrhoea, unsteadiness, slurred speech, confusion, jerks or seizures, especially after dehydration or a new interacting medicine. Stop lithium, give fluids, check level, kidney function, electrolytes and ECG, and arrange dialysis for severe cases.
-### Steps
-1. Stop lithium (and NSAIDs, ACE inhibitors, thiazides).
-2. IV saline unless contraindicated; monitor urine output.
-3. Repeat levels every few hours; watch for rebound.
-4. Cardiac monitoring.
-5. Haemodialysis for severe neurotoxicity, kidney failure or very high levels.
-6. After recovery: find the cause, educate, decide whether and how to restart.
+Suspect it in anyone on lithium with coarse tremor, vomiting, loose motions, unsteady walking, slurred speech, confusion, jerks or fits. Ask about a dry body and new medicines. It is a same-day hospital emergency, whatever the number says.
+
+### Steps in hospital
+1. Stop lithium, and also NSAIDs, ACE inhibitors, ARBs and thiazides.
+2. Give saline into a vein unless there is a reason not to, and watch urine and sodium.
+3. Check the level, kidneys, salts and ECG. Repeat the level every few hours.
+4. Dialysis for fits, reduced consciousness or a dangerous heart rhythm at any level, and for very high levels or failing kidneys.
+5. After recovery, find the cause, teach the person and family, and decide whether to restart.
+
+### A common mistake
+Waiting for the level before acting. In chronic poisoning the level may be only a little high.
 :::
 
 :::qa Compare lithium, valproate, carbamazepine and lamotrigine. [beginner]
 ### Short answer
-| | Lithium | Valproate | Carbamazepine | Lamotrigine |
-|---|---|---|---|---|
-| Best for | Classic mania, maintenance, suicide prevention | Mania, mixed states, rapid cycling | Second-line mania | Preventing depression |
-| Key danger | Toxicity | Teratogenicity, liver, pancreas | SJS, marrow, interactions | Rash |
-| Key test | Levels, kidney, thyroid | Liver, blood count | HLA-B*1502, blood count, sodium | None routinely |
-| Weight | Gain | Marked gain | Little | Neutral |
-| Interactions | NSAIDs, ACE inhibitors, thiazides | Raises lamotrigine | Lowers many drugs | Lowered by oestrogen, carbamazepine |
+One strength and one danger each.
+
+{rows}
+| Medicine | Best for | Key danger | Key check |
+|---|---|---|---|
+| Lithium | Classic mania, prevention, suicide risk | Poisoning | Level, kidneys, thyroid, calcium |
+| Valproate | Mania, mixed states, rapid cycling | Harm to an unborn baby; liver, pancreas | Liver, blood count |
+| Carbamazepine | Mania, second choice | Severe rash, low blood cells | HLA-B*1502, blood count, sodium |
+| Lamotrigine | Preventing depression | Rash | Skin; no routine blood test |
+
+### Weight and interactions
+- **Weight**: marked gain with valproate, some with lithium, little with carbamazepine, none with lamotrigine.
+- **Lithium** is raised by NSAIDs, ACE inhibitors, ARBs and thiazides.
+- **Valproate** raises lamotrigine.
+- **Carbamazepine** lowers many medicines.
+- **Lamotrigine** is lowered by oestrogen and carbamazepine.
 :::
 
 :::qa How should bipolar depression be treated? [beginner]
 ### Short answer
-With medicines that have evidence in bipolar depression, not antidepressants alone. Options include quetiapine, lurasidone, cariprazine, lumateperone, olanzapine with fluoxetine, lamotrigine (mainly for prevention) and lithium.
+With medicines that were tested in bipolar depression, not with an antidepressant alone. The options are quetiapine, lurasidone, cariprazine, lumateperone, and olanzapine with fluoxetine. Lamotrigine mainly prevents, and lithium can help.
+
 ### Principles
-- Check for mixed features: these make antidepressants riskier.
-- If an antidepressant is added, use it with a mood stabiliser, for a limited time.
-- Psychoeducation, sleep and routine regulation (interpersonal and social rhythm therapy), family work.
+- Ask about suicide at every visit. Much of the risk in bipolar disorder lies in depression.
+- Look for mixed features. They make an antidepressant riskier.
+- If an antidepressant is added, it goes with a mood stabiliser and is reviewed.
+- Add teaching about the illness, regular sleep and routine, and work with the family.
 - ECT for severe, psychotic or life-threatening depression.
 :::
 
 :::qa How do you manage acute mania? [beginner]
 ### Short answer
-Make the person and others safe, stop antidepressants and stimulants, start an antipsychotic or a mood stabiliser (often both if severe), protect sleep, and plan long-term prevention.
-### Medicines
-| Option | Notes |
+Make everyone safe. Stop antidepressants and stimulants. Start an antipsychotic or a mood stabiliser, often both if it is severe. Protect sleep, and plan prevention before the person goes home.
+
+{rows}
+| Option | When |
 |---|---|
-| Antipsychotic (olanzapine, risperidone, quetiapine, aripiprazole, haloperidol) | Fastest; first choice if severe |
-| Lithium | Good for classic mania; slower; needs levels |
+| Antipsychotic: olanzapine, risperidone, quetiapine, aripiprazole, haloperidol | Fastest; first choice if severe |
+| Lithium | Classic mania; slower; needs levels |
 | Valproate | Mixed states; not in women who could become pregnant |
-| Short-term benzodiazepine | Sleep and agitation |
-| ECT | Severe, treatment-resistant or dangerous mania |
-### Non-drug care
-Low-stimulation environment, sleep, family support, limiting access to money and vehicles during the episode.
+| Benzodiazepine | A few days, for sleep and agitation |
+| ECT | Severe, dangerous or resistant mania |
+
+### Care without medicines
+A quiet room, sleep, few visitors, and calm, short sentences. Agree with the family about money, phone and car keys during the episode.
 :::
 
 :::qa Explain the risks of carbamazepine and how to reduce them. [beginner]
 ### Short answer
-Carbamazepine can cause dangerous rashes (SJS and TEN), low blood counts, low sodium, liver injury and birth defects, and it lowers the levels of many other medicines.
-### Reducing risk
-1. Test for HLA-B*1502 in people of South or East Asian ancestry before starting.
-2. Blood count, sodium and liver tests at baseline and early on.
-3. Warn about rash, fever, sore throat, bruising.
-4. Review all other medicines for interactions, including contraception.
-5. Expect to adjust the dose after auto-induction.
-6. Avoid in pregnancy where possible.
+It can cause a dangerous rash, low blood cells, low sodium, liver injury and birth defects. It also lowers the level of many other medicines.
+
+### Reducing the risk
+1. Test for HLA-B*1502 before starting in people of South or East Asian origin, where the test is available.
+2. Check blood count, sodium and liver tests before and early in treatment.
+3. Warn about rash, fever, sore throat, mouth sores and bruising: see a doctor the same day.
+4. Go through all other medicines, contraception included.
+5. Check the level again after 3 to 4 weeks, because of auto-induction.
+6. Avoid it in pregnancy where possible, and never with clozapine.
 :::
 
 :::qa How should a long-term benzodiazepine be tapered? [beginner]
 ### Short answer
-Slowly, with the person's agreement, usually after switching a short-acting drug to an equivalent dose of a long-acting one, then reducing in small steps every one to two weeks, with psychological support.
+Slowly, and with the person's agreement. Often a short-acting drug is first changed to an equal dose of a long-acting one. Then the dose falls by about 5 to 10% at a time, every 2 to 4 weeks, with support.
+
 ### Steps
-1. Agree the reasons and the pace.
-2. Convert to diazepam equivalents (alprazolam 0.5 mg about 10 mg diazepam).
-3. Switch one dose at a time.
-4. Reduce by about 5 to 10% at a time, holding each step until withdrawal settles, with smaller steps at the end.
-5. Pause rather than reverse if withdrawal is hard.
-6. Offer CBT for anxiety and insomnia.
-7. Admit if high doses, seizures, alcohol or other drug use.
+1. Agree on the reasons and the pace.
+2. Work out the diazepam equivalent. Alprazolam 0.5 mg is about 10 mg of diazepam.
+3. Change one dose at a time.
+4. Hold each step until withdrawal settles. Take the smallest steps at the end.
+5. If it is hard, pause. Try not to go back up.
+6. Offer CBT for anxiety and for insomnia.
+7. Hospital, if the dose is high, there have been fits, or alcohol or other drugs are used.
 :::
 
 :::qa How does benzodiazepine withdrawal differ from relapse of anxiety? [beginner]
 ### Short answer
-Withdrawal begins soon after a dose reduction and includes new symptoms the person never had before (perceptual changes, tingling, muscle twitching, sensitivity to light and sound), and it fades as the brain adjusts. Relapse is a slow return of the original anxiety pattern.
-| | Withdrawal | Relapse |
+Withdrawal starts soon after a cut, brings signs the person never had before, and fades. Relapse is the slow return of the old anxiety.
+
+{compare}
+| Question | Withdrawal | Relapse |
 |---|---|---|
-| Timing | Days after a dose change | Weeks to months |
-| New symptoms | Often | No |
-| Course | Peaks then fades | Persists |
+| When? | Days after a cut | Weeks to months later |
+| New signs? | Often: tingling, twitching, sound and light too strong | No |
+| Course? | Peaks, then fades | Stays |
+
+### Why it matters
+If you mistake withdrawal for relapse, you restart the tablet, and the person learns "I cannot live without it".
 :::
 
 :::qa How should alcohol withdrawal be treated with benzodiazepines? [beginner]
 ### Short answer
-With a long-acting benzodiazepine (chlordiazepoxide or diazepam; lorazepam in liver failure), given on a fixed reducing schedule or according to symptom scores, for about a week, with thiamine to prevent Wernicke's encephalopathy.
+With a long-acting benzodiazepine, chlordiazepoxide or diazepam, reduced over about a week. **Lorazepam** is chosen when the liver is failing. **Thiamine** (vitamin B1) is given to everyone, to prevent [[Wernicke's encephalopathy = brain injury from lack of vitamin B1, with confusion, unsteadiness and eye signs]].
+
 ### Key points
-- Assess severity (a withdrawal scale) and seizure or delirium history.
-- Give parenteral thiamine with or before glucose in those at risk.
-- Monitor for delirium tremens: confusion, hallucinations, fever, fast pulse.
-- Do not send people home with long benzodiazepine supplies.
-- Follow with relapse prevention (naltrexone, acamprosate, disulfiram, psychosocial support).
+- Score the severity with a withdrawal scale. Ask about past fits and past delirium.
+- In people at risk, thiamine goes into a vein or muscle, before or with glucose.
+- Watch for [[delirium tremens = severe alcohol withdrawal with confusion, shaking, false perceptions and fever]]. It is a hospital emergency.
+- Do not send anyone home with a large supply.
+- Follow with help to stay well: naltrexone, acamprosate or disulfiram, and therapy.
 :::
 
 :::qa How would you choose a mood stabiliser for a 24-year-old woman with bipolar I disorder? [beginner]
 ### Short answer
-Avoid valproate and carbamazepine; choose between lithium, lamotrigine (if depression dominates) or an antipsychotic such as aripiprazole or quetiapine, depending on her history, health, preferences and plans for pregnancy.
-### Discussion points
-- Contraception and plans for children.
-- Weight and metabolic risk.
-- Ability to have regular blood tests.
-- Past response, and family history of lithium response.
-- Which pole has caused most harm.
+Avoid valproate and carbamazepine. Choose with her between lithium, an antipsychotic such as quetiapine or aripiprazole, and lamotrigine if depression is the larger problem.
+
+### What to talk about
+- Contraception, and any wish for children, now or later
+- Which pole has done the most harm
+- What helped before, and whether a relative did well on lithium
+- Weight and risk of diabetes
+- Whether she can get regular blood tests
+- What **she** wants
 :::
 
 :::qa How do Z-drugs differ from benzodiazepines? [beginner]
 ### Short answer
-Z-drugs (zolpidem, zopiclone) act on the same GABA-A receptors, mainly those with the alpha1 subunit, so they are strongly sedating but weakly anxiolytic. They are shorter acting, but they carry similar risks of dependence, falls and next-day impairment, and cause complex sleep behaviours.
-| | Benzodiazepines | Z-drugs |
+Zolpidem and zopiclone act on the same GABA-A receptors, mainly those with the alpha1 piece. So they bring sleep but little calm. The risks are much the same, and sleepwalking and sleep-driving are commoner.
+
+{compare}
+| Question | Benzodiazepines | Z-drugs |
 |---|---|---|
-| Receptor selectivity | Broad | Mainly alpha1 |
-| Uses | Anxiety, sleep, seizures, withdrawal | Sleep only |
-| Complex sleep behaviours | Rare | Recognised risk |
-| Dependence | Yes | Yes |
+| Receptor types? | Many | Mainly alpha1 |
+| Used for? | Fear, sleep, fits, withdrawal | Sleep only |
+| Acting while asleep? | Rare | A known risk |
+| Dependence? | Yes | Yes |
 :::
 
 :::qa What is the anticholinergic and sedative burden, and why does it matter in older adults? [beginner]
 ### Short answer
-It is the combined effect of all medicines that block acetylcholine or cause sedation. In older people the total burden predicts confusion, delirium, falls, constipation, urinary retention and, over years, faster cognitive decline.
+It is the total load of all medicines that block [[acetylcholine = a messenger needed for memory, attention, the gut and the bladder]] or make a person sleepy. Each one may look harmless. Together they predict confusion, delirium, falls, constipation and trouble passing urine. Over years, a high load is linked with faster loss of memory.
+
 ### Common contributors
-Sedating antihistamines (promethazine, chlorpheniramine), benzodiazepines, Z-drugs, tricyclics, bladder antispasmodics (oxybutynin), trihexyphenidyl, some antipsychotics.
+- Sedating antihistamines: promethazine, chlorpheniramine
+- Benzodiazepines and Z-drugs
+- Tricyclics, and some antipsychotics
+- Oxybutynin for the bladder, trihexyphenidyl for stiffness
+
 ### What to do
-Count the burden, stop what is not needed, replace with safer options, and reassess memory afterwards.
+List every tablet, also those from the chemist. The doctor stops what is not needed and replaces what can be replaced. Test memory again afterwards.
 :::
 
 :::qa How do the main drug interactions of mood stabilisers work? [beginner]
 ### Short answer
+Ask two things: how does each medicine leave the body, and does the other one speed that up or slow it down?
+
+{rows}
 | Combination | Result | Why |
 |---|---|---|
-| Lithium with NSAIDs, ACE inhibitors, thiazides | Lithium rises | Less kidney clearance, more reabsorption |
-| Valproate with lamotrigine | Lamotrigine doubles | Valproate inhibits glucuronidation |
-| Carbamazepine with the pill, antipsychotics, antidepressants | Those levels fall | Enzyme induction |
-| Oestrogen with lamotrigine | Lamotrigine falls | Glucuronidation induced |
-| Carbapenem antibiotics with valproate | Valproate falls sharply | Altered valproate handling |
-| Lithium with high-dose antipsychotics | More neurotoxicity | Pharmacodynamic |
+| Lithium with NSAIDs, ACE inhibitors, thiazides | Lithium rises | The kidneys clear less |
+| Valproate with lamotrigine | Lamotrigine doubles | Its liver step is slowed |
+| Carbamazepine with the pill, antipsychotics, antidepressants | Those levels fall | The liver works faster |
+| Oestrogen with lamotrigine | Lamotrigine falls | Its liver step is speeded up |
+| Meropenem and similar antibiotics with valproate | Valproate falls sharply | It is cleared much faster |
+| Lithium with a high-dose antipsychotic | More risk to the nervous system | The effects add up; the levels need not change |
 :::
 
 :::qa What advice should be given about driving on these medicines? [beginner]
 ### Short answer
-Benzodiazepines, Z-drugs, sedating antipsychotics and early high doses of mood stabilisers slow reactions and impair judgement. People should not drive if they feel drowsy or unsteady, especially when starting or increasing a dose, after a night-time hypnotic, or with alcohol.
-### Specific warnings
-Zuranolone: no driving for at least 12 hours after a dose. Lithium toxicity causes unsteadiness. Mania itself impairs judgement and is a reason not to drive.
+Benzodiazepines, Z-drugs, sedating antipsychotics and new or higher doses of mood stabilisers slow reactions and dull judgement. Nobody should drive when drowsy or unsteady, after a change of dose, the morning after a sleeping tablet if still sleepy, or with alcohol.
+
+### Special warnings
+- **Zuranolone**: no driving for at least 12 hours after each dose.
+- **Lithium**: new unsteadiness may be poisoning, not tiredness.
+- **Mania** itself is a reason not to drive.
+
+Remember that a person on a sedative often does not notice how slow they are.
 :::
 
 ## 3.6 Q&A bank · Advanced [core][advanced]
 
 :::qa Critically discuss the proposed mechanisms of lithium. [advanced]
 ### Short answer
-Lithium inhibits inositol monophosphatase (inositol depletion), GSK-3 beta (affecting neuroprotection, beta-catenin signalling and circadian genes), and modulates protein kinase C, glutamate and dopamine signalling, raising BDNF and Bcl-2. No single mechanism explains all its effects.
-### Evaluation
-- **Inositol depletion**: elegant selectivity for active neurons, but inositol supplements do not reverse its clinical effect consistently.
-- **GSK-3 inhibition**: links lithium to circadian rhythm and neuroprotection; other GSK-3 inhibitors have not reproduced its benefit.
-- **Neuroprotection**: imaging shows larger grey matter volumes, but cause and effect are uncertain.
-- **Circadian**: fits the role of sleep disruption in mania; clock gene variants may predict response.
+Lithium takes the place of magnesium in several enzymes. The two main ones are inositol monophosphatase and GSK-3 beta. It also dampens protein kinase C, glutamate and dopamine signals, and raises BDNF and Bcl-2. No single mechanism explains everything.
+
+### For and against
+- **Inositol depletion**: explains why busy cells are quietened first. But extra inositol does not reliably undo the benefit.
+- **GSK-3**: joins the body clock with protection of nerve cells. But other GSK-3 blockers have not worked as mood stabilisers.
+- **Protection of nerve cells**: scans show more grey matter. But cause and effect are not certain.
+- **Body clock**: fits the role of lost sleep in mania. But clock genes cannot yet predict response.
+
 ### Conclusion
-Lithium probably acts on shared signalling hubs that converge on cellular resilience and rhythm, which also explains its slow onset.
+Lithium probably acts on shared switching points inside the cell. That would explain both the slow start and the many effects.
 :::
 
 :::qa Explain the renal handling of lithium and its clinical consequences. [advanced]
 ### Short answer
-Lithium is freely filtered; about 80% is reabsorbed in the proximal tubule with sodium; a small amount enters collecting duct cells through ENaC, where it disrupts water channels.
-### Consequences
-1. Sodium and water depletion raise lithium levels.
-2. Thiazides (by increasing proximal reabsorption) raise levels by about a quarter to two-fifths; NSAIDs and ACE inhibitors reduce kidney blood flow.
-3. Nephrogenic diabetes insipidus (polyuria, thirst) from collecting duct effects; amiloride helps by blocking ENaC.
-4. Long-term, a slow fall in eGFR in some patients, related to duration and episodes of toxicity.
-5. Dialysis removes lithium efficiently.
+Lithium is filtered freely. About 80% is taken back, mostly in the proximal tubule beside sodium. A small amount enters the cells of the collecting duct through ENaC and disturbs the water channels.
+
+### What follows from this
+1. Lack of salt or water raises the level.
+2. Thiazides raise it by about a quarter to two fifths, because the proximal tubule takes back more. NSAIDs, ACE inhibitors and ARBs reduce filtering.
+3. Large amounts of dilute urine and thirst come from the collecting duct. Amiloride helps by blocking ENaC.
+4. Over years, eGFR falls slowly in some people. Long use and episodes of poisoning add to it.
+5. Dialysis removes lithium well.
 :::
 
 :::qa Compare the three patterns of lithium toxicity and how management differs. [advanced]
 ### Short answer
-| Pattern | Brain load | Typical level and symptoms | Management focus |
+The difference is how much lithium is already in the brain.
+
+{rows}
+| Pattern | In the brain | Picture | Treatment looks at |
 |---|---|---|---|
-| Acute | Low | High level, gut symptoms first | Fluids; whole-bowel irrigation for large slow-release ingestion; dialysis if level very high or kidneys poor |
-| Acute on chronic | High | Moderate to high level, neurotoxicity | Low threshold for dialysis |
-| Chronic | High | Modest level, marked neurotoxicity | Treat the cause; dialysis guided by symptoms and kidneys |
+| Acute | Little | High level, stomach signs first | Fluids; bowel washing for much slow-release; dialysis if very high or weak kidneys |
+| Acute on chronic | Much | Brain signs at moderate to high levels | A low threshold for dialysis |
+| Chronic | Much | Marked brain signs, level only a little high | The cause; dialysis by symptoms and kidneys |
+
 ### Key point
-Symptoms, kidney function and the pattern matter more than the number alone. Repeat levels after dialysis because lithium moves out of cells.
+Signs, kidneys and pattern count for more than the number. After dialysis the level can rise again, as lithium leaves the cells, so it is repeated.
 :::
 
 :::qa Discuss the pharmacogenomics of mood stabilisers. [advanced]
 ### Short answer
-The most useful genetic tests predict harm, not benefit: HLA-B*15:02 (carbamazepine and oxcarbazepine SJS and TEN in South and East Asians), HLA-A*31:01 (carbamazepine hypersensitivity, broader populations), and POLG variants (valproate liver failure). Lithium response has polygenic links but no clinical test yet.
-### Mechanism of HLA reactions
-The HLA molecule presents the drug, or a drug-modified peptide, to T cells, which then attack skin and mucosa.
-### Practice
-Test HLA-B*15:02 before carbamazepine in people of Asian ancestry; avoid valproate in suspected mitochondrial disease.
+The useful tests today predict **harm**, not benefit.
+
+{rows}
+| Gene | Medicine | What it warns of |
+|---|---|---|
+| HLA-B*15:02 | Carbamazepine, oxcarbazepine | Stevens-Johnson syndrome and toxic epidermal necrolysis, above all in South East Asian groups and also in some Indians |
+| HLA-A*31:01 | Carbamazepine | DRESS and other reactions, in many groups |
+| POLG | Valproate | Liver failure |
+
+### How the HLA reactions happen
+The HLA molecule shows the medicine, or a piece of protein changed by it, to T cells. They attack the skin and the lining of mouth and eyes.
+
+### Response to lithium
+Many genes each add a little. There is no test for the clinic yet.
+
+### In practice
+HLA-B*15:02 is tested before carbamazepine in people of Asian origin, where available. Valproate is avoided when mitochondrial disease is suspected.
 :::
 
 :::qa Discuss reproductive safety for women with bipolar disorder. [advanced]
 ### Short answer
-The balance is between drug risks to the baby and illness risks to mother and baby, especially postpartum relapse.
-| Medicine | Main fetal risk | Practice |
+Weigh the risk of the medicine to the baby against the risk of the illness to both, above all after birth.
+
+{rows}
+| Medicine | Main risk to the baby | In practice |
 |---|---|---|
-| Valproate | About 10% malformations; 30 to 40% neurodevelopmental problems | Avoid; pregnancy prevention programme if unavoidable |
-| Carbamazepine | Neural tube and other malformations | Avoid where possible |
-| Lithium | About 2 in 100 heart malformations versus 1 in 100 | Can be continued with monitoring and planning |
-| Lamotrigine | Low malformation risk | Dose changes across pregnancy |
-| Antipsychotics | Gestational diabetes | Screen glucose |
-### Around birth
-Lithium levels can surge at delivery; lamotrigine levels rise after birth. About a third of women relapse postpartum, more if medicines were stopped.
+| Valproate | About 10% birth defects; 30 to 40% developmental problems | Avoid; prevention programme if there is no other way |
+| Carbamazepine | Spine and other defects | Avoid where possible |
+| Lithium | Heart defects, about 2 in 100 against 1 in 100 | Can go on, with levels and a plan |
+| Lamotrigine | Low risk of defects | The dose changes through pregnancy |
+| Antipsychotics | Diabetes of pregnancy | Check sugar |
+
+### Around the birth
+Lithium and lamotrigine levels fall in pregnancy and rise quickly after delivery, so raised doses must come down. About a third of women relapse after birth, and more if the medicine was stopped.
 :::
 
 :::qa How do tolerance and dependence to benzodiazepines develop at the receptor level? [advanced]
 ### Short answer
-Chronic exposure uncouples the benzodiazepine and GABA sites, changes subunit composition (fewer sensitive alpha subunits, more insensitive ones), and increases glutamate activity. Withdrawal unmasks this excitatory shift.
-### Clinical correlates
-- Sedative tolerance develops fast, anxiolytic tolerance slower.
-- Short-acting, high-potency drugs cause sharper interdose withdrawal.
-- Withdrawal includes hyperexcitability: seizures, perceptual changes.
-- Slow tapering lets receptor adaptations reverse.
+Long use loosens the link between the benzodiazepine site and the GABA site. The cell makes fewer sensitive subunits and more insensitive ones. Glutamate activity goes up. Withdrawal lays this excited state bare.
+
+### What you see in the clinic
+- Tolerance to sleepiness comes fast. Tolerance to calm comes slowly, and memory gaps may stay.
+- Short-acting, strong medicines cause sharper withdrawal between doses.
+- Withdrawal is a state of too much excitation: fits, and light and sound that feel too strong.
+- A slow taper gives the receptors time to change back.
 :::
 
 :::qa Explain GABA-A receptor subtypes and their relevance to drug design. [advanced]
 ### Short answer
-GABA-A receptors vary by subunit. Alpha1 mediates sedation and amnesia; alpha2 and alpha3 mediate anxiety relief and muscle relaxation; alpha5 affects memory; extrasynaptic delta-containing receptors respond to neurosteroids and low alcohol doses but not to benzodiazepines.
-### Drug design
-- Zolpidem: alpha1-preferring hypnotic.
-- Attempts at alpha2 and alpha3-selective anxiolytics without sedation have reached trials, with mixed results.
-- Neurosteroids target extrasynaptic receptors, giving tonic inhibition (zuranolone, brexanolone).
-- Alpha5 inverse agonists have been studied for cognition.
+The effect depends on the alpha piece. Alpha1 carries sleepiness and memory gaps. Alpha2 and alpha3 carry calm and loose muscles. Alpha5 affects memory. Receptors with a delta piece, outside the synapse, answer to neurosteroids and hardly at all to benzodiazepines.
+
+### What chemists do with this
+- **Zolpidem** prefers alpha1: a sleeping tablet.
+- Medicines for **alpha2 and alpha3** only, for calm without sleepiness, have reached trials with mixed results.
+- **Neurosteroids** (zuranolone, brexanolone) also act outside the synapse and give a steady background calm.
+- **Alpha5 inverse agonists** have been studied to help memory.
 :::
 
 :::qa How do valproate's kinetics complicate monitoring? [advanced]
 ### Short answer
-Valproate is highly albumin-bound with saturable binding. Total levels can underestimate the free (active) drug in low albumin, pregnancy, old age, liver or kidney disease, and at higher doses. It also inhibits several metabolic pathways, raising other drugs.
+Most valproate rides on albumin, and the seats fill up. The usual test gives the total. The free, active part can be high while the total looks normal: with low albumin, in pregnancy, in old age, in liver or kidney disease, and at high doses.
+
 ### Practical points
-- Measure free levels where available when albumin is low or toxicity is suspected.
-- Interpret total levels as a rough guide only.
-- Watch ammonia, platelets and liver tests.
-- Remember interactions: lamotrigine, carbamazepine epoxide, phenytoin, and carbapenems lowering valproate.
+- Measure the free level, where available, if albumin is low or poisoning is suspected.
+- Treat the total as a rough guide only.
+- Check ammonia in a confused person, and platelets and liver tests too.
+- Remember its partners. It raises lamotrigine, carbamazepine epoxide and free phenytoin. Meropenem and similar antibiotics lower valproate.
 :::
 
 :::qa Critically appraise the evidence that lithium prevents suicide. [advanced]
 ### Short answer
-Meta-analyses of randomised trials show fewer suicides and suicide attempts with lithium than placebo, and cohort studies show lower suicide rates during lithium treatment than with other mood stabilisers. Limitations: suicides are rare in trials, adherent patients may differ, and a large recent trial in veterans with recent suicidal behaviour did not show a benefit.
+Pooled trials show fewer suicides with lithium than with placebo. Studies of patient records show fewer suicides during lithium than during other mood stabilisers. But a large recent trial in veterans with recent suicidal behaviour found no benefit.
+
+### Weak points of the evidence
+- Suicide is rare in trials, so a few cases change the result.
+- People who keep taking lithium may differ from those who stop.
+- More contact and blood tests may themselves protect.
+
 ### Balanced conclusion
-The evidence is strong enough to favour lithium for people with mood disorders at suicide risk, but not to rely on it alone. Safety planning, means restriction (lithium itself is dangerous in overdose) and follow-up remain essential.
+The evidence is good enough to favour lithium in a person with a mood disorder who is at risk. It is not good enough to rely on it alone. Lithium is dangerous in overdose, so safety planning, small supplies and close follow-up remain essential.
 :::
 
 :::qa How do orexin antagonists differ from GABA-acting hypnotics? [advanced]
 ### Short answer
-GABA-acting hypnotics increase inhibition throughout the brain, producing sedation along with amnesia, impaired balance and dependence. Orexin antagonists block the hypothalamic wake signal specifically, allowing sleep with less rebound insomnia and less dependence.
-| | Benzodiazepines and Z-drugs | Orexin antagonists |
+GABA medicines press the brake all over the brain. That brings sleep, but also memory gaps, poor balance and dependence. Orexin antagonists turn off one wake signal, with less rebound and less dependence.
+
+{compare}
+| Question | Benzodiazepines, Z-drugs | Orexin antagonists |
 |---|---|---|
-| Target | GABA-A | Orexin 1 and 2 receptors |
-| Effect on sleep stages | Reduce deep sleep | Preserve sleep architecture more |
-| Dependence | Yes | Low |
-| Falls, amnesia | More | Less |
-| Main side effects | Sedation, confusion | Next-day drowsiness, vivid dreams; avoid in narcolepsy |
+| Target? | GABA-A | Orexin 1 and 2 receptors |
+| Sleep stages? | More N2; less deep sleep with benzodiazepines | Changed much less |
+| Dependence? | Yes | Low |
+| Falls, memory gaps? | More | Fewer |
+| Watch for? | Confusion, slow breathing | Drowsy next day, vivid dreams; not in narcolepsy |
 :::
 
 :::qa Why might some anticonvulsants stabilise mood and others not? [advanced]
 ### Short answer
-Antiseizure action (reducing excess firing) is not enough. Valproate, carbamazepine and lamotrigine affect specific targets (sodium channel states, glutamate release, histone deacetylase, GSK-3 and PKC pathways) that may overlap with lithium's downstream effects, whereas topiramate, gabapentin and levetiracetam do not treat mania.
-### Research angle
-Shared downstream pathways (cellular resilience, circadian regulation, neuroplasticity) are more promising explanations than shared seizure-stopping mechanisms.
+Stopping fits is not enough. Topiramate and gabapentin stop fits but failed in trials in mania. So valproate, carbamazepine and lamotrigine must do something more.
+
+### What that may be
+Valproate changes gene expression and acts on GSK-3 and protein kinase C pathways, where it meets lithium. Lamotrigine and carbamazepine hold inactivated sodium channels, and lamotrigine lowers glutamate release. That may matter more for depression than for mania.
+
+### What research looks at now
+Shared pathways deeper in the cell: how nerve cells survive, how they keep time and how they rewire.
 :::
 
 :::qa Design a plan to reduce inappropriate benzodiazepine use in an Indian clinic. [advanced]
 ### Short answer
-Combine prescriber education, clear prescribing rules, patient support and audit.
-### Elements
-1. Audit current long-term prescriptions and doses.
-2. Rules: two to four weeks for new prescriptions, avoid alprazolam, written plans, review dates.
-3. Offer tapering clinics with diazepam conversion and CBT.
-4. Provide alternatives: SSRIs, CBT-I, relaxation, problem-solving.
-5. Work with local pharmacies on over-the-counter sales.
-6. Monitor outcomes: number of long-term users, doses, falls, emergency visits.
+Count the problem, set simple rules, offer people a way out, and count again.
+
+### Steps
+1. **Count** the people on long-term tablets, and their doses.
+2. **Rules** for new prescriptions: 2 to 4 weeks at most, no new alprazolam, a written end date.
+3. **A taper clinic** with diazepam equivalents, slow steps and CBT.
+4. **Alternatives** on offer from day one: SSRIs, CBT for insomnia, relaxation, problem solving.
+5. **Local chemists** as partners against sales without a prescription.
+6. **Count again**: long-term users, doses, falls, emergency visits.
+
+### A warning
+Never "clean up" by stopping everyone at once. That causes fits, and drives people to buy tablets elsewhere.
 :::
 
 :::qa How does ICD-11 change the diagnosis of bipolar and sleep disorders, and what follows for treatment? [advanced]
 ### Short answer
-ICD-11 allows bipolar I after a single manic or mixed episode, describes mixed episodes clearly, and places insomnia in a separate sleep-wake disorders chapter.
-### Treatment implications
-- Earlier diagnosis means earlier prevention and fewer antidepressant-induced switches.
-- Mixed episodes guide medicine choice (valproate, antipsychotics, less lithium).
-- Insomnia treated as a disorder in its own right supports CBT-I rather than repeated hypnotics.
+A single manic or mixed episode is enough for bipolar type I. Mixed episodes are described clearly. Insomnia has its place in a separate chapter on sleep and waking.
+
+### What follows
+- Prevention can start earlier, and fewer people are given an antidepressant alone by mistake.
+- A mixed episode points towards valproate or an antipsychotic rather than lithium alone.
+- Insomnia as a disorder of its own supports CBT for insomnia instead of one more strip of sleeping tablets.
 :::
 `;
 
@@ -482,196 +614,196 @@ Q: A lithium level should be taken:
 - *12 hours after the last dose
 - At any time
 - 24 hours after stopping
-> Trough level, about 5 to 7 days after a change.
+> 12 hours after the last dose is the only time for which the target bands are true. 2 hours after a dose reads falsely high. "At any time" gives a number nobody can use. 24 hours after stopping reads too low.
 
 Q: A patient on lithium has diarrhoea and vomiting for 3 days and now coarse tremor and unsteadiness. Next step:
 - Increase lithium
 - *Stop lithium, check level and kidney function, give fluids
 - Start an anticholinergic
 - Add ibuprofen for pain
-> Dehydration has caused toxicity.
+> Loose motions and vomiting dried the body and the level rose, so lithium is stopped, level and kidneys are checked and fluids are given. To increase lithium adds poison. An anticholinergic is for stiffness, not for this. Ibuprofen would raise the level further.
 
 Q: Which drug is most likely to raise lithium levels?
 - Paracetamol
 - *Ibuprofen
 - Omeprazole
 - Amoxicillin
-> NSAIDs reduce kidney lithium clearance.
+> Ibuprofen is an NSAID, so the kidneys clear less lithium. Paracetamol is the safer painkiller. Omeprazole and amoxicillin do not usually change the level.
 
 Q: A woman on lithium for 5 years feels tired, cold and has gained weight. Most likely:
 - Lithium toxicity
 - *Lithium-induced hypothyroidism
 - Depression only
 - Anaemia only
-> Check TSH; thyroxine can be added.
+> Tired, cold and heavier after years on lithium points to an underactive thyroid, so check TSH. Lithium toxicity brings coarse tremor and unsteadiness. "Depression only" would miss a treatable cause. "Anaemia only" does not explain the cold and the weight.
 
 Q: Which mood stabiliser should be avoided in a 22-year-old woman not using reliable contraception?
 - Lithium
 - *Valproate
 - Lamotrigine
 - Quetiapine
-> High teratogenic risk.
+> Valproate can harm a baby before she knows she is pregnant. Lithium needs planning but can be used. Lamotrigine and quetiapine are among the safer choices.
 
 Q: Before starting carbamazepine in an Indian patient, which test reduces the risk of SJS?
 - HLA-B27
 - *HLA-B*1502
 - TPMT
 - G6PD
-> HLA-B*1502 carriers have a high SJS risk.
+> HLA-B*1502 marks a high risk of Stevens-Johnson syndrome. HLA-B27 is linked with a disease of the spine. TPMT is tested before azathioprine. G6PD matters for some malaria medicines.
 
 Q: A patient on valproate needs lamotrigine. You should:
 - Use the usual dose
 - *Halve the lamotrigine dose and titrate slowly
 - Double the dose
 - Avoid titration
-> Valproate doubles lamotrigine levels.
+> Valproate doubles lamotrigine, so its dose is halved and raised slowly. The usual dose is really a double dose here. Doubling the dose invites a rash. To avoid titration, that is, to start at full dose, is the most dangerous plan of all.
 
 Q: Benzodiazepines act by:
 - Blocking dopamine
 - *Enhancing GABA-A receptor function
 - Blocking NMDA receptors
 - Inhibiting serotonin reuptake
-> Positive allosteric modulation.
+> They make GABA work better at the GABA-A receptor. Blocking dopamine is what antipsychotics do. Blocking NMDA receptors is what ketamine does. Inhibiting serotonin reuptake is what SSRIs do.
 
 Q: The usual maximum duration for benzodiazepine use in anxiety or insomnia is:
 - A single night
 - *A few weeks at most
 - Six months
 - Indefinite
-> Dependence develops quickly.
+> A few weeks at most, because dependence can begin that early. A single night is often too short for a crisis. Six months or indefinite use leads to dependence.
 
 Q: A man stops alprazolam he has taken for 3 years and has a seizure 2 days later. Cause:
 - Epilepsy
 - *Benzodiazepine withdrawal
 - Serotonin syndrome
 - Alcohol intoxication
-> Sudden cessation after long use.
+> A fit two days after stopping alprazolam taken for three years is benzodiazepine withdrawal. Epilepsy would not wait for the day he stopped. Serotonin syndrome follows serotonin medicines, with jerks and fever. Alcohol intoxication does not explain the timing.
 
 Q: First-line treatment for chronic insomnia:
 - Zolpidem
 - Clonazepam
 - *CBT for insomnia
 - Promethazine
-> Stimulus control, sleep restriction, hygiene, cognitive work.
+> CBT for insomnia treats what keeps the problem going. Zolpidem and clonazepam help only while they are taken and bring dependence. Promethazine leaves a hangover and confuses older people.
 
 Q: Which benzodiazepine is preferred in significant liver disease?
 - Diazepam
 - Chlordiazepoxide
 - *Lorazepam
 - Clonazepam
-> No active metabolites; glucuronidation preserved.
+> Lorazepam needs one simple liver step and leaves no active products. Diazepam and chlordiazepoxide form long-lasting active products. Clonazepam is long acting and also builds up.
 
 Q: A woman on lithium becomes hypothyroid. The best plan is:
 - Stop lithium immediately
 - *Start thyroxine and continue lithium
 - Switch to valproate
 - Double the lithium dose
-> Hypothyroidism is common and treatable.
+> Thyroxine is added and lithium goes on. To stop lithium immediately risks relapse. A switch to valproate gives up a medicine that works. To double lithium would make the thyroid worse.
 
 Q: Which feature predicts a POOR response to lithium?
 - Euphoric mania
 - Full recovery between episodes
 - *Rapid cycling
 - Family history of lithium response
-> Rapid cycling and mixed features respond less well.
+> Rapid cycling predicts a weaker response. Euphoric mania, full recovery between episodes and a relative who did well on lithium all predict a better one.
 
 Q: The safest first choice for bipolar maintenance in a 25-year-old woman planning pregnancy in two years is generally:
 - Valproate
 - Carbamazepine
 - *Lamotrigine or lithium with careful planning
 - Long-term alprazolam
-> Avoid valproate in women who could become pregnant.
+> Lamotrigine, or lithium with careful planning, can protect her now and in a later pregnancy. Valproate carries the highest risk for a baby. Carbamazepine causes birth defects and weakens the pill. Alprazolam prevents nothing and brings dependence.
 
 Q: A patient taking alprazolam 4 mg daily for 5 years wants to stop. The best first step is:
 - Stop today and give propranolol
 - *Switch gradually to an equivalent dose of diazepam, then taper slowly
 - Reduce by half every week
 - Replace with zolpidem
-> Long-acting switch and slow taper.
+> A gradual change to diazepam and a slow taper is safest after five years. To stop today can cause fits, and propranolol does not prevent them. To halve every week is far too fast. Zolpidem presses the same brake.
 
 Q: Lithium is thought to act partly by inhibiting:
 - Monoamine oxidase
 - *Inositol monophosphatase and GSK-3 beta
 - The serotonin pump
 - Dopamine D2 receptors
-> Enzyme targets, not receptors.
+> Inositol monophosphatase and GSK-3 beta are the two main enzymes. Monoamine oxidase is the target of MAOIs. The serotonin pump is the target of SSRIs. Dopamine D2 receptors are the target of antipsychotics.
 
 Q: Amiloride helps lithium-induced polyuria because it:
 - Raises lithium excretion in the proximal tubule
 - *Blocks ENaC, the channel lithium uses to enter collecting duct cells
 - Is a thiazide
 - Increases thirst
-> Less lithium inside the cells that handle water.
+> Amiloride blocks ENaC, so lithium cannot enter the cells that handle water. It does not work by raising excretion in the proximal tubule. It is not a thiazide, and a thiazide would raise the level. It reduces thirst; it does not increase it.
 
 Q: Activated charcoal in lithium overdose:
 - Removes most of the lithium
 - *Does not bind lithium
 - Is the first-line treatment
 - Should be repeated hourly
-> Fluids and dialysis are the treatments.
+> Lithium is a small charged ion that charcoal cannot hold. So charcoal does not remove most of it, is not the first treatment, and repeating it every hour does not help. Fluids and, if severe, dialysis do.
 
 Q: Which pattern of lithium toxicity causes severe neurotoxicity at lower blood levels?
 - Acute in a lithium-naive person
 - *Acute on chronic or chronic
 - Any pattern equally
 - None
-> The brain is already loaded.
+> In acute on chronic and in chronic poisoning the brain is already loaded, so signs are severe at lower levels. In a person new to lithium the brain is still nearly empty at first. The patterns are not equal, and "none" is wrong.
 
 Q: A woman on lamotrigine starts the combined pill. Her lamotrigine level will:
 - Double
 - *Fall by about half
 - Not change
 - Become toxic
-> Oestrogen induces glucuronidation.
+> Oestrogen speeds up its clearing, so the level falls by about half. It doubles with valproate, not with the pill. "Not change" would hide a risk of relapse. It becomes toxic only if the pill is stopped and the dose stays raised.
 
 Q: Carbamazepine levels often fall after a few weeks of treatment because of:
 - Poor adherence only
 - *Auto-induction of its own metabolism
 - Kidney failure
 - Protein binding
-> The dose often needs raising.
+> Carbamazepine speeds up its own breakdown within a few weeks. Poor adherence is possible, but the fall happens in people who take every tablet. Kidney failure would not lower it. Protein binding does not change in this way.
 
 Q: A drowsy, confused woman on valproate has normal liver tests and valproate level. The next test is:
 - Lithium level
 - *Serum ammonia
 - Thyroid function
 - CK
-> Hyperammonaemic encephalopathy.
+> Ammonia can be high while the liver tests and valproate level are normal. A lithium level does not help a person who takes none. Thyroid function would not explain a quick change. CK is the test for NMS.
 
 Q: Lithium levels around delivery:
 - Fall sharply
 - *Can rise sharply as clearance drops
 - Do not change
 - Cannot be measured
-> Plan the dose for labour.
+> Clearance drops at delivery while the dose goes on, so the level can rise sharply. It falls during pregnancy, not at birth. "Do not change" is a dangerous belief. It can be measured, and it should be, within a day.
 
 Q: In modern studies, lithium in early pregnancy raises the risk of heart malformations to about:
 - 1 in 10
 - *2 in 100
 - 1 in 2
 - No risk at all
-> About double the background risk of about 1 in 100.
+> About 2 in 100, against about 1 in 100 without lithium. "1 in 10" comes from the old fear. "1 in 2" has never been shown. "No risk at all" is false comfort.
 
 Q: Zolpidem's strong sedation with weak anxiety relief reflects its preference for:
 - Alpha2 subunits
 - *Alpha1 subunits
 - Delta subunits
 - Orexin receptors
-> Alpha1 mediates sedation.
+> Zolpidem prefers alpha1, which carries sleepiness. Alpha2 carries calm. Delta subunits answer to neurosteroids. Orexin receptors are the target of a different group.
 
 Q: Which is a dual orexin receptor antagonist?
 - Zopiclone
 - *Daridorexant
 - Buspirone
 - Clonazepam
-> It blocks the wake signal.
+> Daridorexant blocks both orexin receptors, the wake signal. Zopiclone is a Z-drug. Buspirone acts at 5-HT1A. Clonazepam is a benzodiazepine.
 
 Q: In older adults, which combination is most likely to cause delirium?
 - Paracetamol and CBT-I
 - *Promethazine, oxybutynin and alprazolam together
 - Sertraline alone
 - Melatonin alone
-> Stacked anticholinergic and sedative burden.
+> Promethazine and oxybutynin block acetylcholine and alprazolam sedates, so together they push an older brain into delirium. Paracetamol with CBT-I is safe. Sertraline alone and melatonin alone are far less likely to do this.
 :::
 `;
 

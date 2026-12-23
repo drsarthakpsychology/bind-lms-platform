@@ -9,7 +9,7 @@ export const qaBank = String.raw`
 
 :::qa What is the difference between an emotion, a mood and a mood disorder? [starting]
 ### Short answer
-An emotion is a short wave of feeling, a mood is the slower background state it rides on, and a mood disorder is when that background state changes so much, for so long, that it stops a person living their life.
+An emotion is a short wave of feeling. A mood is the slower background state it rides on. In a mood disorder, that background changes so much, for so long, that it stops a person living their life.
 
 ### Side by side
 | | Emotion | Mood | Mood disorder |
@@ -68,7 +68,7 @@ A diagnosis is an agreed name for a pattern. It helps people communicate, predic
 | Research | Everyone studies the same thing |
 
 ### What it cannot do
-- **Explain why.** That is the job of the formulation, which you will learn in the Beginner level.
+- **Explain why.** That is the job of the [[formulation = a short explanation of why this person became ill in this way at this time]].
 - **Judge character.** Depression is not laziness.
 - **Define the person.** Say "a person with depression".
 - **Replace listening.** Two people with the same diagnosis can need very different help.
@@ -84,14 +84,14 @@ Because almost everyone has a few bad days with poor sleep and sadness. The rule
 3. **The impact rule** makes sure the pattern is actually harming the person's life, not just present on a checklist.
 
 ### The slope, not the staircase
-Real life is a slope. Someone just under the line can still suffer and still deserve help. The line is there so that different clinicians make the same decision, not because suffering below it does not count.
+Real life is a slope. Someone just under the line can still be in pain and still deserve help. The line is there so that different clinicians make the same decision, not because pain below it does not count.
 :::
 
 ### Who and how often
 
 :::qa How common is depression, and why do the numbers differ between countries? [starting]
 ### Short answer
-Depression is one of the most common health conditions in the world: the World Health Organization estimates about 280 million people live with it. Rates vary between countries partly because of real differences in stress and support, and partly because of how surveys ask and how people describe distress.
+Depression is one of the most common health conditions in the world: the World Health Organization's well-known estimate is about 280 million people, and its recent counts are higher. Rates vary between countries partly because of real differences in stress and support, and partly because of how surveys ask and how people describe distress.
 
 ### Why the numbers move
 - **Words.** In many Indian homes distress is described as "tension", "kamzori" or body pain, not "depression". A survey that asks only about sadness will miss people.
@@ -181,7 +181,7 @@ Because in many communities distress is felt and spoken through the body. "Kamzo
 ### What a good clinician does
 1. Takes the body complaint seriously and checks for physical illness.
 2. Then asks gently: "How is your mann? Do you still enjoy things? How is your sleep? How do you see the future?"
-3. Asks about debt, crop failure, family worries and safety, including pesticides at home.
+3. Asks about debt, crop failure and family worries, asks directly about thoughts of suicide, and helps the family make the home safer if needed.
 
 ### The lesson
 Do not dismiss body complaints as "nothing", and do not stop at painkillers. Ask about mood.
@@ -205,7 +205,7 @@ Ask calmly, directly and kindly, using the words "ending your life". Studies of 
 "Don't talk like that", "Suicide is a sin", "You have so much to live for". They feel like judgement and make people hide.
 
 :::safety A note on help
-In India, Tele-MANAS can be reached free on 14416. In an emergency, go to the nearest hospital.
+In India, Tele-MANAS can be reached free on 14416, day and night. In an emergency, call 112 or go to the nearest hospital, and do not leave the person alone.
 :::
 :::
 
@@ -283,7 +283,7 @@ A sets the symptom pattern; B makes sure it matters; C and D exclude other expla
 | E | Never a manic or hypomanic episode | A past high makes it bipolar, which changes treatment |
 
 ### Exam tip
-Name the nine symptoms (SIG E CAPS plus mood), state the "one of the two core symptoms" rule, and then say one sentence about why E matters most in practice: an antidepressant alone in bipolar disorder can trigger mania.
+Name the nine symptoms (SIG E CAPS plus mood) and state the "one of the two core symptoms" rule. Then say why E matters most in practice: an antidepressant alone in bipolar disorder can trigger mania.
 :::
 
 :::qa What are the most common errors when counting symptoms for criterion A? [beginner]
@@ -299,7 +299,7 @@ Counting symptoms that are not new, not frequent enough, caused by a body illnes
 6. **Passive death wishes.** "I wish I wouldn't wake up" does count under symptom 9.
 
 ### Worked example
-Mr Rao has poor sleep (lifelong, no worse), tiredness (from anaemia, now treated), sadness, guilt and loss of interest. Only three clearly count. He does not meet criterion A today, but he is suffering and still needs follow-up and support.
+Mr Rao has poor sleep (lifelong, no worse), tiredness (from anaemia, now treated), sadness, guilt and loss of interest. Only three clearly count. He does not meet criterion A today, but he is in distress and still needs follow-up and support.
 :::
 
 :::qa Contrast melancholic and atypical features, and explain why the distinction matters. [beginner]
@@ -329,7 +329,7 @@ Treat this as possible bipolar depression until proven otherwise. Take a careful
 
 ### Reasoning
 1. **Pattern**: atypical features (hypersomnia, hyperphagia, leaden paralysis).
-2. **Family history**: a brother on lithium very likely has bipolar disorder, the strongest single clue.
+2. **Family history**: a brother on lithium probably has bipolar disorder, and that is a strong clue.
 3. **Age**: young onset also leans towards bipolarity.
 
 ### Next steps
@@ -374,7 +374,7 @@ Risk assessment (widowed, older, worthless), physical check (weight loss), treat
 
 :::qa Explain Beck's cognitive model of depression and how it accounts for maintenance. [beginner]
 ### Short answer
-Early experiences create core beliefs; a matching stressor activates them; negative automatic thoughts follow systematic thinking errors; and the resulting mood and behaviour seem to confirm the beliefs, which keeps the depression going.
+Early experiences create core beliefs. A matching stressor switches them on, and negative automatic thoughts follow, bent by thinking errors. The low mood and withdrawal that result seem to prove the beliefs true, and this keeps the depression going.
 
 ### The model in order
 1. **Early experience**: a critical parent, a loss, bullying.
@@ -517,26 +517,30 @@ Look at onset, effort, complaint pattern and mood. Depression-related cognitive 
 
 :::qa How do you assess suicide risk in a depressed patient and act on what you find? [beginner]
 ### Short answer
-Ask from general to specific, gather risk and protective factors, form a judgement of urgency, and match your actions to it, with a safety plan in every case.
+Ask from general to specific. Write a short explanation of why this person is suicidal now, what protects them and what would make it worse. Then match care to what they need to be safe, with a safety plan every time. Do not base care on a label such as low or high risk, because such labels do not predict who will die.
 
 ### Step 1: ask
 Future, life worth living, thoughts of ending life, method, preparations and access to means, what stops them, past attempts.
 
-### Step 2: weigh
+### Step 2: understand
+These help you explain the danger. Added up, they do not give a score.
+
 | Raises concern | Protects |
 |---|---|
 | Past attempt (strongest) | Reasons for living, such as children |
 | Hopelessness | Family and social support |
 | Alcohol, agitation, insomnia, psychosis | Engagement with care |
 | Recent loss, debt, humiliation | Religious or moral objections |
-| Access to pesticides, medicines, heights | Restricted access to means |
+| Means within easy reach | Means made harder to reach |
 
-### Step 3: act
-| Picture | Action |
+### Step 3: match care to the need
+Whatever you find, a trainee tells the supervisor or psychiatrist the same day.
+
+| What the person needs now | Action |
 |---|---|
-| Passive thoughts, no plan, strong protective factors | Treat depression, safety plan, regular review |
-| Active thoughts, vague plan | Closer follow-up, involve family with consent, remove means |
-| Clear plan, intent, means, recent attempt or psychosis | Same-day specialist assessment, do not leave alone, consider admission |
+| Has thoughts, no plan or intent, and people who help | Treat the depression, written safety plan, close follow-up |
+| In severe distress, able to work with you | Daily contact, someone at home, family involved with consent, means put out of reach |
+| Cannot stay safe: plan with intent, means at hand, recent attempt, or psychosis | Do not leave alone; psychiatrist the same day; hospital considered |
 
 ### Never forget
 Early recovery can be risky: energy can return before hope does.
@@ -554,15 +558,15 @@ The formulation explains why Raju, why now and what keeps it going; the perpetua
 | Perpetuating | Nightly alcohol, poor sleep | "I've ruined my family" rumination | Withdrawn from the panchayat; debt pressure |
 | Protective | Physically fit | Faith, pride in his children | Supportive wife, a son in the city |
 
-Presenting problem: moderate depressive episode with nightly drinking; risk to be assessed, including pesticide access.
+Presenting problem: moderate depressive episode with nightly drinking. Thoughts of suicide must be asked about today.
 
 ### From formulation to plan
-1. **Alcohol**: brief intervention, support to cut down, treat withdrawal if needed.
+1. **Alcohol**: brief intervention, support to cut down, with medical help, because sudden stopping after heavy daily drinking can be dangerous.
 2. **Sleep**: routine, no alcohol at night.
 3. **Rumination and self-blame**: CBT-based work or a trained counsellor.
 4. **Withdrawal**: activity scheduling, gradual return to village life.
 5. **Debt**: problem-solving, link to a social worker or debt-relief scheme.
-6. **Safety**: ask about suicide, store pesticides safely with family help.
+6. **Safety, first of all**: ask directly about suicide, write a safety plan with him, and with his family make the home safer.
 7. **Medicine**: an antidepressant if moderate symptoms persist.
 :::
 
@@ -570,17 +574,17 @@ Presenting problem: moderate depressive episode with nightly drinking; risk to b
 
 :::qa How would you choose a first antidepressant for a particular patient? [beginner]
 ### Short answer
-Start from an SSRI for most people, then adjust for the patient's symptoms, other illnesses, other medicines, past response, side effects they most want to avoid, pregnancy plans, overdose risk and cost.
+Start from an SSRI for most people. Then adjust for symptoms, other illnesses and medicines, and past response. Ask which side effects they most want to avoid. Think of pregnancy plans, safety and cost.
 
 ### Matching drug to patient
 | Situation | Reasonable choice | Why |
 |---|---|---|
-| Most first episodes | Sertraline or escitalopram | Effective, tolerable, safe in overdose |
+| Most first episodes | Sertraline or escitalopram | Effective, tolerable, much safer in overdose than older medicines |
 | Heart disease | Sertraline | Well studied after heart attack |
 | Poor sleep and appetite, sexual side effects a concern | Mirtazapine | Sedating, appetite-raising, little sexual dysfunction |
 | Tiredness, sexual side effects a concern | Bupropion | Activating; avoid in epilepsy and eating disorders |
 | Prominent pain | Duloxetine | Helps both |
-| Overdose risk | Avoid tricyclics | Lethal in overdose |
+| Thoughts of suicide | Avoid tricyclics; give small supplies | Dangerous if too much is taken |
 | Pregnancy planned | Often sertraline | Larger safety record; decide with the woman |
 
 ### Before you prescribe
@@ -602,17 +606,16 @@ Check the basics before changing the drug: is the diagnosis right, is the tablet
    - combine, for example an SSRI with mirtazapine.
 5. **After two adequate trials**: treatment-resistant depression. Consider ECT, rTMS or specialist options.
 
-:::clinician
-No discernible improvement by about weeks 3 to 4 at a therapeutic dose predicts non-response, so the plan should change. Partial improvement at week 4 may still become full response, so continue and review.
-:::
+### When to decide
+No improvement at all by about weeks 3 to 4 at a good dose makes a response to that dose unlikely, so the plan should change. Partial improvement at week 4 may still become a full response, so continue and review.
 :::
 
 :::qa What are the indications, procedure, side effects and legal safeguards for ECT in India? [beginner]
 ### Short answer
-ECT is the fastest and most effective treatment for severe depression, especially with psychosis, high suicide risk, refusal of food and fluids or catatonia. It is given under anaesthesia with a muscle relaxant, with mainly short-term memory side effects, and the Mental Healthcare Act 2017 regulates it.
+ECT is the fastest and most effective treatment for severe depression, especially with psychosis, immediate danger from suicide, refusal of food and fluids or catatonia. It is given under anaesthesia with a muscle relaxant, with mainly short-term memory side effects, and the Mental Healthcare Act 2017 regulates it.
 
 ### Indications
-Psychotic depression, high suicide risk, food and fluid refusal, catatonia or stupor, previous good response, treatment resistance, severe depression in pregnancy.
+Psychotic depression, immediate danger from suicide, food and fluid refusal, catatonia or stupor, previous good response, treatment resistance, severe depression in pregnancy.
 
 ### Procedure
 Consent, fasting and physical check; brief general anaesthesia; succinylcholine; brief stimulus; seizure of about 25 seconds or more on EEG; recovery. Two or three sessions a week, usually 6 to 12 in all.
@@ -658,7 +661,7 @@ These questions expect postgraduate depth: mechanisms, critical reading of evide
 
 :::qa Explain, at receptor level, why SSRIs take time to work, and what this implies for practice. [advanced]
 ### Short answer
-SERT blockade first raises serotonin at the raphe cell bodies, where 5HT1A somatodendritic autoreceptors brake firing; only after these autoreceptors desensitise does terminal release rise, followed by slower postsynaptic and neurotrophic adaptations.
+Blocking SERT first raises serotonin at the raphe cell bodies. There, 5HT1A autoreceptors slow the cell's firing. Only when these autoreceptors become less sensitive does release at the nerve endings rise. Slower changes in receptors, genes and connections follow.
 
 ### The sequence
 1. SERT blocked within hours.
@@ -674,7 +677,7 @@ SERT blockade first raises serotonin at the raphe cell bodies, where 5HT1A somat
 - **Strategies to speed onset** were designed around this model: pindolol to block autoreceptors, vilazodone and vortioxetine with 5HT1A activity.
 
 ### A more modern addition
-The cognitive neuropsychological model adds that antidepressants shift emotional processing (less attention to negative faces, more to positive) within hours, but people need time and new experiences to "relearn" before mood follows. The two accounts are compatible.
+The cognitive neuropsychological model adds that antidepressants shift emotional processing within hours: less attention to negative faces, more to positive ones. But people need time and new experiences to "relearn" before mood follows. The two accounts are compatible.
 :::
 
 :::qa Predict side effects from the receptor profiles of a tricyclic, mirtazapine, an SNRI and bupropion. [advanced]
@@ -720,11 +723,11 @@ Fluoxetine and its active metabolite norfluoxetine have very long half-lives, so
 
 :::qa Explain the neuroplasticity hypothesis of depression and how stress, ECT, exercise and ketamine fit within it. [advanced]
 ### Short answer
-Chronic stress and depression lower BDNF signalling and shrink synaptic connections in the prefrontal cortex and hippocampus; effective treatments, by different routes and at different speeds, restore BDNF and rebuild synapses.
+Long stress and depression lower BDNF signalling and shrink connections in the prefrontal cortex and hippocampus. Effective treatments restore BDNF and rebuild synapses, by different routes and at different speeds.
 
 ### The core claims
 1. **Stress lowers BDNF** and its receptor TrkB signalling, partly through cortisol and excess glutamate.
-2. **Structure suffers**: fewer dendritic spines in the prefrontal cortex, reduced hippocampal neurogenesis, smaller hippocampal volume after repeated episodes.
+2. **Structure changes**: fewer dendritic spines in the prefrontal cortex, reduced hippocampal neurogenesis, smaller hippocampal volume after repeated episodes.
 3. **Function follows**: weaker prefrontal control over limbic and reward circuits.
 4. **Treatment repairs**: raised BDNF and synaptogenesis come before or with recovery.
 
@@ -744,7 +747,7 @@ Chronic stress and depression lower BDNF signalling and shrink synaptic connecti
 
 :::qa Map the main symptoms of depression onto brain circuits, and state the limits of imaging evidence. [advanced]
 ### Short answer
-Anhedonia maps onto blunted reward circuitry, negative bias onto amygdala over-reactivity, poor concentration and rumination onto weak prefrontal control and an over-connected default mode network, and sadness onto subgenual cingulate overactivity. Effects are group averages and cannot diagnose individuals.
+Anhedonia maps onto a weak reward circuit, and negative bias onto an over-reactive amygdala. Poor concentration and rumination map onto weak prefrontal control and an over-connected default mode network. Sadness maps onto an overactive subgenual cingulate. Effects are group averages and cannot diagnose individuals.
 
 ### Circuit map
 | Symptom | Circuit | Typical finding |
@@ -768,7 +771,7 @@ Circuit models guided rTMS targeting and led to connectivity-guided stimulation,
 
 :::qa Critically discuss ketamine and esketamine for depression: mechanism, evidence, limitations and ethics. [advanced]
 ### Short answer
-Ketamine is an NMDA antagonist that produces rapid antidepressant and anti-suicidal effects within hours, probably through a glutamate burst and synaptogenesis, but the effect is short-lived, the blinding is weak, and repeated use raises safety, misuse and access concerns.
+Ketamine is an NMDA antagonist that can reduce depression and suicidal thoughts within hours, probably through a glutamate burst and new synapses. But the effect is short-lived and the blinding is weak. Repeated use raises concerns about safety, misuse and access.
 
 ### Mechanism
 NMDA block on inhibitory interneurons, disinhibition of pyramidal cells, glutamate burst, AMPA activation, BDNF and mTOR, rapid spine growth. Alternatives include metabolite effects and block of NMDA receptors active at rest.
@@ -783,7 +786,7 @@ NMDA block on inhibitory interneurons, disinhibition of pyramidal cells, glutama
 |---|---|
 | Blinding | Dissociation reveals active treatment; active placebos such as midazolam help only partly |
 | Durability | Repeated dosing needed; long-term safety data are limited |
-| Misuse | A known drug of abuse; bladder damage with heavy recreational use |
+| Misuse | Used as a recreational drug; dependence, and bladder damage with heavy use |
 | Monitoring | Blood pressure rise, sedation, dissociation |
 
 ### Ethics and access
@@ -794,11 +797,11 @@ Unregulated "ketamine clinics" and home-use products remove the monitoring that 
 
 :::qa Critically evaluate the evidence for psilocybin-assisted therapy in depression. [advanced]
 ### Short answer
-Trials show promising, sometimes large, short-term effects, but functional unblinding, expectancy, the psychological support confound, selected samples and limited long-term safety data make the true effect hard to estimate. No classic psychedelic is approved, and a US decision on psilocybin for TRD is pending.
+Trials show promising, sometimes large, short-term effects. The true effect is hard to estimate, because people guess what they received, hope strongly, get hours of support and are carefully selected. Long-term safety data are limited. No classic psychedelic is approved, and a US decision on psilocybin for TRD is pending.
 
 ### What the trials show
-- A large company-run phase 2b trial found a single high dose with psychological support beat a very low dose at the primary time point, but not clearly later; suicidal behaviour was reported in every dose group.
-- Two phase 3 trials, reported in 2025 and 2026, met their main goals; regulatory review is under way.
+- A large company-run phase 2b trial found a single high dose with psychological support beat a very low dose at three weeks, but not clearly later. Suicidal thoughts, behaviour or self-harm were reported in every dose group.
+- Two phase 3 trials, reported in 2025 and 2026, met their main goals; the application was completed in November 2026 and no decision has been made.
 
 ### Threats to validity
 | Threat | Why it matters | Partial remedies |
@@ -882,7 +885,7 @@ In mild depression, start with psychological approaches; in moderate to severe d
 
 :::qa What can the large US sequenced-treatment trial (STAR*D) teach about treatment-resistant depression and about reading trials? [advanced]
 ### Short answer
-It showed that each further treatment step helps some more people but with diminishing returns, that no switching or augmentation option clearly won, and, through later re-analyses, that headline cumulative remission figures can be optimistic when dropouts and outcome changes are not handled conservatively.
+Each further treatment step helped some more people, but fewer each time. No way of switching or adding clearly won. Later re-analyses also showed that the headline remission figure was too hopeful, because of how dropouts and outcome measures were handled.
 
 ### What it did
 Real-world outpatients started on citalopram; non-remitters moved through up to four steps of switching, augmentation and combination, including cognitive therapy options.
@@ -945,7 +948,7 @@ These models turn symptoms into measurable parameters, which might predict treat
 
 :::qa How do you weigh the evidence that a depressed patient may have bipolar disorder when no past high is reported? [advanced]
 ### Short answer
-Treat it as a probability judgement. Family history of bipolar disorder, early onset, many brief episodes, atypical and psychotic features, postpartum onset, mixed features and antidepressant-induced activation each raise the likelihood; the more present, the more cautious you should be with antidepressant monotherapy.
+Treat it as a probability judgement. Clues that raise the likelihood are bipolar disorder in the family, early onset, many brief episodes, and atypical, psychotic or mixed features. So are a start after childbirth and a high or agitation on an antidepressant. The more of them, the more careful you should be with an antidepressant alone.
 
 ### Features that raise the probability
 | Feature | Strength |
@@ -985,7 +988,7 @@ Treatment-resistant depression is failure to respond to at least two adequate an
 3. Augment: lithium has the best evidence, then atypical antipsychotics; T3.
 4. Combine antidepressants with different actions.
 5. Add or intensify psychological therapy.
-6. Consider ECT, especially if severe, psychotic or high risk.
+6. Consider ECT, especially if the illness is severe, psychotic or a danger to life.
 7. Neuromodulation: rTMS, including accelerated and connectivity-guided protocols.
 8. Esketamine or ketamine where available and appropriate.
 9. Specialist options: MAOIs, vagus nerve stimulation; deep brain stimulation only in research.
@@ -996,7 +999,7 @@ Aim for remission and functioning, not just "some improvement". Residual symptom
 
 :::qa Integrate the cognitive and biological accounts of depression into one explanation, using a single patient. [advanced]
 ### Short answer
-Biological vulnerability and early adversity set up a sensitised stress system and negative schemas; a matching stressor activates both; cognitive biases and withdrawal maintain the episode while stress hormones, poor sleep and reduced plasticity entrench it; treatments act at different levels of the same loop.
+Inherited vulnerability and early hurt leave a sensitive stress system and negative core beliefs. A matching stressor switches on both. Biased thinking and withdrawal keep the episode going, while stress hormones, poor sleep and reduced plasticity deepen it. Treatments act at different points of the same loop.
 
 ### Worked example: Ananya, 22
 | Level | Contribution |
@@ -1021,7 +1024,7 @@ Integration is not listing causes. It shows how levels interact over time and wh
 
 :::qa A woman with severe psychotic depression refuses food and fluids and says she deserves to die. She refuses ECT. How do you approach this under Indian law? [advanced]
 ### Short answer
-Assess decision-making capacity for the specific decision; if she lacks capacity and is at serious risk, use supported admission under the Mental Healthcare Act 2017, involve her nominated representative, and follow the Act's safeguards for any treatment, including ECT.
+Assess her capacity for this decision. If she lacks it and her life is in danger, use supported admission under the Mental Healthcare Act 2017 and involve her nominated representative. Follow the Act's safeguards for any treatment, including ECT.
 
 ### Step by step
 1. **Medical urgency**: hydration, kidney function, electrolytes, nutrition; treat physical risk at once.

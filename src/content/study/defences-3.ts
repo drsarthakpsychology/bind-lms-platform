@@ -3,563 +3,715 @@ export const part3 = String.raw`
 # Part V · Exam zone: Q&A bank
 
 ## 5.1 Q&A bank · Starting [starting]
+Say your own answer aloud first, in one sentence. Then open the question and compare.
 
 :::qa Is using defence mechanisms a sign of mental illness? [starting]
 ### Short answer
-No. Everyone uses defences every day. They become a problem only when they are rigid, extreme or costly.
-### How to judge a defence
-| Question | Healthier | More worrying |
+No. Everyone uses them daily, mostly without noticing. They become a problem when they are rigid, extreme or costly.
+
+### How to judge one
+| Ask | Healthier | More worrying |
 |---|---|---|
-| How flexible is it? | Used sometimes, among several ways of coping | The same defence every time |
-| How much does it distort reality? | Little (humour, suppression) | A lot (denial of an obvious fact, delusional projection) |
-| What does it cost? | Little; may even help others | Damages health, work or relationships |
-| Is the feeling still available? | Yes, it can be faced later | Kept out of awareness completely |
+| Is it flexible? | One way among several | The same one every time |
+| Does it bend reality? | Hardly: humour, suppression | Strongly: refuses a plain fact |
+| What does it cost? | Little, may even help others | Health, work, relationships |
+
 ### Example
-Joking with nurses after surgery (humour) is healthy. Insisting a lump is "nothing" and refusing a biopsy (denial) is dangerous.
+Joking with the nurses after an operation is healthy. Calling a lump “nothing” and refusing the test may cost a life. There you say, kindly and clearly, that it needs a doctor soon.
 :::
 
 :::qa How do repression, suppression and denial differ? [starting]
-| Defence | What is kept away | Awareness | Maturity | Example |
-|---|---|---|---|---|
-| Repression | An inner thought, wish or memory | Unconscious | Neurotic | Cannot recall the argument before a parent died |
-| Suppression | A worry, set aside deliberately | Conscious | Mature | "I'll think about the bill after the exam" |
-| Denial | An outside fact or its meaning | Unconscious | Immature to psychotic, depending on degree | "My drinking is not a problem" despite a liver diagnosis |
-### Memory hook
-Suppression is a **choice**; repression is a **forgetting**; denial is a **refusal** of reality.
+### Short answer
+Suppression is a choice. Repression is a forgetting that nobody chose. Denial is a refusal of a fact that others can see.
+
+### Side by side
+| | What is kept away | Noticed? | Example |
+|---|---|---|---|
+| Repression | Something inside: a memory, a wish | No | Cannot recall the quarrel before her father died |
+| Suppression | A worry, for now | Yes | “I'll think about the bill after the exam” |
+| Denial | A fact outside | No | “I have no problem with drink”, with a damaged liver |
+
+### Which level?
+Suppression is mature and repression is neurotic. Denial ranges from everyday to psychotic, depending on how far reality is bent.
 :::
 
 :::qa Why are Freud's psychosexual stages still taught if research does not support them? [starting]
 ### Short answer
-They are part of the history and language of psychology, they shaped later theories, and exams ask about them. They should be taught as history, with clear notes on what has and has not survived.
-### What survived
-- Much mental life is unconscious.
-- People use defences.
-- Early relationships shape later ones.
-### What did not
-- Fixed stages determined by bodily pleasure.
-- A universal Oedipus complex.
-- Adult traits caused by toilet training.
-### How later theories used them
-Erikson kept the idea of a developmental sequence but replaced the bodily focus with relationships and society across the whole life.
+Because later theories grew out of them, because their words are still in use, and because exams ask about them. They are taught as history and not as fact.
+
+### What has lasted and what has not
+| Supported | Not supported |
+|---|---|
+| Much of the mind works outside awareness | Fixed stages of bodily pleasure |
+| People use defences | An Oedipus complex in everybody |
+| Early relationships matter later | Tidiness caused by toilet training |
+
+### What grew out of them
+Erikson kept the idea of steps. He replaced the body by relationships and society, and went on until old age.
 :::
 
 :::qa A 6-year-old starts bedwetting when a baby brother arrives. Explain this using two different theories. [starting]
-### Psychodynamic view
-**Regression**: under the stress of losing the parents' exclusive attention, the child returns to behaviour from an earlier stage, when he was cared for like a baby.
-### Learning view
-Bedwetting brings extra attention and physical care from parents, which may **reinforce** it, especially if the child gets little attention otherwise.
-### What to do in practice
-1. Rule out medical causes (urine infection, constipation, diabetes).
-2. Reassure parents that this is common and usually passes.
-3. Give the older child special one-to-one time and praise for "big brother" roles.
-4. Avoid shaming or punishment.
+### Two explanations
+**Psychodynamic: regression.** He has lost his place as the only one. Under this strain he goes back to a time when he was cared for like a baby.
+
+**Learning: reinforcement.** A wet bed brings mother, at night, for him alone. What is followed by attention happens more often.
+
+Both can be true at once.
+
+### What to do
+1. **A doctor first**: infection, constipation and diabetes can all cause it. Great thirst or weight loss needs a doctor the same day.
+2. Tell the parents that it is common and usually passes.
+3. Give him time alone with a parent each day, and praise as the big brother.
+4. No shaming and no punishment. Both make it worse.
+
+If other things worry you, such as fear of one person, or injuries, tell your senior.
 :::
 
 :::qa List Piaget's four stages with one achievement and one limit of each. [starting]
-| Stage | Rough age | Achievement | Limit |
+### The four stages
+| Stage | Age, roughly | New | Not yet, or a new trap |
 |---|---|---|---|
-| Sensorimotor | Birth to about 2 | Object permanence | No symbols at first |
-| Preoperational | About 2 to 7 | Language and pretend play | Egocentrism; no conservation |
-| Concrete operational | About 7 to 11 | Conservation and classification | Logic tied to concrete things |
-| Formal operational | About 11 onwards | Abstract, hypothetical reasoning | Adolescent egocentrism (imaginary audience, personal fable) |
+| Sensorimotor | Birth to 2 | Hidden things still exist | At first no words or symbols |
+| Preoperational | 2 to 7 | Words, pretend play | Sees from its own side, no conservation |
+| Concrete operational | 7 to 11 | The juice stays the same, sorting | Needs real things to think about |
+| Formal operational | From 11 | “What if”, ideas | Feels watched, feels unique |
+
+### Remember
+The order is firmer than the ages. School and culture shift them.
 :::
 
 :::qa Explain id, ego and superego with one everyday example that shows all three. [starting]
-### The three parts
-| Part | Rule it follows | Awareness | Job |
-|---|---|---|---|
-| Id | Pleasure principle | Unconscious | Wants satisfaction now |
-| Ego | Reality principle | Partly conscious | Balances wishes, conscience and reality; uses defences |
-| Superego | Moral standards | Partly conscious | Conscience (guilt) and ideals (pride) |
-### Example
-A student sees a friend's exam answers on the desk.
-- **Id**: "Copy them, nobody will know."
-- **Superego**: "Cheating is wrong; you should be ashamed for even thinking it."
-- **Ego**: "If I copy I may be caught and I won't learn; I'll answer what I can and ask for help later."
+### Short answer
+The id wants it now. The superego says what is right. The ego looks for a way that works in the real world.
+
+### One moment in an exam hall
+The answer sheet of the next student lies open.
+- **Id**: “Copy it. Nobody will see.”
+- **Superego**: “Shame on you for even thinking of it.”
+- **Ego**: “If I copy, I may be caught, and I won't have learned it. I'll write what I know, and ask for help later.”
+
+### In the words of the theory
+The id follows the pleasure principle and is unconscious. The ego follows the reality principle and uses the defences. The superego holds conscience and ideals. Ego and superego are partly conscious.
 :::
 
 :::qa What is the difference between displacement and projection? Give an Indian family example of each. [starting]
+### Short answer
+In displacement the feeling gets a new **target**. In projection it gets a new **owner**.
+
+### Side by side
 | | Displacement | Projection |
 |---|---|---|
-| What happens | A feeling is moved from its real target to a safer one | One's own unacceptable feeling is seen in someone else |
-| Who has the feeling, according to the person | Themselves, aimed elsewhere | The other person |
-| Example | Scolded by his father over the shop accounts, a son shouts at his younger sister | A daughter-in-law who resents her mother-in-law is convinced the mother-in-law hates her |
-### Quick test
-Ask: "Whose feeling is it, in the person's mind?" If it is still theirs but aimed elsewhere, it is displacement. If they believe it belongs to someone else, it is projection.
+| The person says | “I'm angry”, at someone safer | “**He** is angry with me” |
+| Example | Scolded by his father about the shop, he shouts at his little sister | She resents her mother-in-law, and is sure that the mother-in-law hates her |
+
+### A caution
+Before you write “projection”, ask whether it is true. Some mothers-in-law really are hostile, and some homes are not safe. See the daughter-in-law alone, and ask how she is treated.
 :::
 
 :::qa Why is sublimation considered a mature defence, while reaction formation is not? [starting]
-### Sublimation
-- An unacceptable urge (aggression, sexual energy) is turned into a valued activity (sport, art, surgery, social work).
-- The energy is **expressed**, not hidden, in a way that helps the person and others.
-### Reaction formation
-- The opposite of the true feeling is shown (excessive sweetness to someone resented).
-- The real feeling is **kept out of awareness**, and the effort is often rigid and exaggerated.
-- It may leak out in other ways (sarcasm, illness, sudden outbursts).
+### Short answer
+Sublimation **uses** the feeling. Reaction formation **hides** it behind its opposite, and the person has to keep on hiding.
+
+### Side by side
+| | Sublimation | Reaction formation |
+|---|---|---|
+| The urge | Finds a valued form | Is kept from awareness |
+| Example | An aggressive boy boxes | Too sweet to someone she resents |
+| Cost | Little | Stiff, tiring, leaks out as a sharp remark |
+
 ### The principle
-Mature defences let feelings stay available and channel them well; neurotic defences keep feelings hidden at a cost.
+Mature defences let a feeling in and give it work. Neurotic ones lock it up and guard the door.
 :::
 
 :::qa A man laughs off his cancer diagnosis and makes jokes with the nurses. Is this denial or humour? How do you tell? [starting]
-| Clue | Humour (mature) | Denial |
+### Short answer
+Look at what he **does**. If he knows the facts and follows the treatment, it is humour. If he behaves as though there were nothing, it is denial.
+
+### Four clues
+| Ask | Humour | Denial |
 |---|---|---|
-| Does he accept the diagnosis? | Yes | No, or acts as if it is not real |
-| Does he follow treatment? | Yes | Misses appointments, refuses tests |
-| Can he talk seriously when needed? | Yes | Avoids every serious conversation |
-| Effect on others | Lightens the mood | Others feel worried and unheard |
-### What to do
-Ask gently about his understanding of the illness and plans. If he engages and follows treatment, his humour is healthy coping; leave it alone. If he denies the facts, explore the fear underneath with care.
+| Does he know the facts? | Yes | Refuses or avoids them |
+| Does he come for treatment? | Yes | Misses appointments |
+| Can he be serious for a while? | Yes | Never |
+| How do others feel? | Lighter | Worried, unheard |
+
+### What to say
+“You make us all laugh. How is it when you are alone in the evening?” If it is humour, he will tell you, and you leave his jokes alone. If it is denial, look for the fear, and make sure that the next treatment date is not lost.
 :::
 
 :::qa Describe Erikson's adolescent stage and explain how it can look in an Indian college student. [starting]
-### The stage
-**Identity versus role confusion**. The question is "Who am I, and where am I going?" The virtue is **fidelity**: being able to commit to values and people.
-### How it can look
-- Questioning the career chosen by parents (for example engineering versus music).
-- Trying different friend groups, styles, religious or political views.
-- Conflict between personal wishes and family duties, especially around marriage and career.
-### Good resolution
-A sense of self that the person owns, often negotiated with family rather than in separation from it.
-### Poor resolution
-Drifting without direction, or a rigid identity taken on without thought, sometimes with anxiety or low mood.
+### Short answer
+The stage is identity versus role confusion. The question is “Who am I, and where am I going?” The strength that grows is fidelity: being able to stand by people and values.
+
+### How it may look
+- Doubts about a career that the family chose: engineering or music?
+- New friends, clothes, religious or political ideas.
+- Her own wishes against duties, above all about marriage.
+
+### Two outcomes
+**Good enough**: she owns her choice. In many families it was talked through together, and that counts as well.
+
+**Unresolved**: he drifts, or puts on a finished identity without looking.
+
+If low mood, lack of sleep, or talk of life having no point comes along, it is no longer only a stage. Ask about suicide.
 :::
 
 :::qa What is egocentrism in Piaget's theory, and how is it shown in the three mountains task? [starting]
-### Meaning
-In the preoperational stage, a child cannot easily take another person's point of view. This is not selfishness; it is a limit of thinking.
-### The three mountains task
-1. A child sits in front of a model of three mountains of different sizes and markings.
-2. A doll is placed at another side of the model.
-3. The child is asked to choose the picture showing what the doll sees.
+### Short answer
+A small child cannot yet see things from another person's side. It has nothing to do with selfishness.
+
+### The task
+1. The child sits before a model with three mountains.
+2. A doll sits on the other side.
+3. “Which picture shows what the doll sees?”
 4. Children under about seven often choose their own view.
-### Later findings
-In simpler, more familiar tasks (hiding a toy from a policeman doll), young children can take others' perspectives earlier than Piaget thought.
+
+### What was found later
+When the task is closer to life, for example hiding a toy from a policeman doll, much younger children succeed. So part of the difficulty lay in the mountains.
+
+**In daily life**: a girl of 3 nods on the phone and wonders why Nani asks again.
 :::
 
 :::qa Explain negative reinforcement with three clinical examples. [starting]
-### Definition
-Removing something unpleasant after a behaviour, which makes the behaviour **more** likely. "Negative" means taking away; "reinforcement" means the behaviour increases.
-### Examples
-| Behaviour | Unpleasant state removed | Result |
+### Short answer
+Something unpleasant is **taken away**, and so the behaviour **grows**. It is not punishment.
+
+### Three examples
+| Behaviour | What goes away | What follows |
 |---|---|---|
-| Leaving a crowded bus | Panic falls | Avoidance grows |
-| Drinking in the morning | Withdrawal shaking stops | Drinking continues |
-| Washing hands for an hour | Anxiety about germs fades | Rituals become stronger |
-### Clinical point
-Treatment often means allowing the unpleasant state to rise and fall without the escape behaviour (exposure, response prevention, managed withdrawal).
+| Gets off the crowded bus | Panic | Avoids more and more |
+| Drinks in the morning | Shaking | Goes on drinking |
+| Washes for an hour | Fear of germs | Must wash again |
+
+### What it means for treatment
+The person learns to let the feeling rise and fall without the escape, in small steps.
+
+**One exception for safety:** alcohol withdrawal is never simply “sat out”. It can be fatal, and needs a doctor.
 :::
 
 :::qa What is attachment, and what are the four infant patterns? [starting]
-### Attachment
-A built-in system that keeps a young child close to a protective caregiver, used as a **secure base** for exploring and a **safe haven** when frightened.
-### Four patterns (Strange Situation)
-| Pattern | At separation | At reunion |
-|---|---|---|
-| Secure | Often upset | Seeks comfort, is soothed, returns to play |
-| Avoidant | Little visible distress | Ignores or turns away from the parent |
-| Ambivalent (resistant) | Very distressed | Clingy and angry, hard to soothe |
-| Disorganised | Contradictory | Frozen, fearful or confused behaviour |
+### Short answer
+Attachment is the bond that makes a child run to a protecting person when afraid, and explore when safe. The return of the parent shows which pattern it is.
+
+### The four patterns
+| Pattern | At the return |
+|---|---|
+| Secure | Seeks comfort, is soothed, plays again |
+| Avoidant | Turns away, seems not to mind |
+| Ambivalent (resistant) | Clings and is angry, hard to soothe |
+| Disorganised | Freezes, looks afraid, moves strangely |
+
 ### Remember
-The reunion, not the crying at separation, decides the classification. Deeper study of attachment is in the Psychodynamics in depth module.
+Do not go by the crying when the parent leaves. A pattern is no disorder, and “disorganised” does not prove abuse.
 :::
 
 :::qa Why do clinicians say defences are "unconscious", and how can you ever know someone is using one? [starting]
-### Unconscious means
-The person does not choose the defence or see it working. If asked, they usually give a sincere, different explanation.
-### How we infer defences
-1. **Patterns**: the same way of avoiding a feeling across many situations.
-2. **Mismatch**: words and feelings do not fit (calmly describing a terrible loss).
-3. **Exaggeration**: unusually strong opposite feelings (reaction formation).
-4. **Response to gentle comment**: when noticed kindly, the person may recognise it, or may become more defensive.
-5. **Others' reports**: family see what the person cannot.
+### Short answer
+The person does not choose the defence and does not see it work. Asked about it, they give another reason, and they mean it. You can only **infer** it, from signs.
+
+### Signs
+1. **A pattern**: the same feeling is avoided again and again.
+2. **A mismatch**: a terrible loss, told like a weather report.
+3. **Too much**: kindness that is far too kind.
+4. **What follows a gentle remark**: recognition, or more defence.
+5. **What others see** at home.
+
 ### Caution
-These are inferences. Hold them as hypotheses and check them over time.
+Your idea is a guess. Write “possibly”, look for what speaks against it, and drop it if it does not fit. If every answer “proves” your idea, the idea is worth nothing.
 :::
 
 ## 5.2 Q&A bank · Beginner [beginner]
+These join two or more ideas: look-alikes, families, wards and classrooms.
 
 :::qa A man with OCD describes his father's death with exact dates and no emotion, and taps the doorframe to "cancel" bad thoughts. Name the defences and explain how they relate to the disorder. [beginner]
-### Defences present
-- **Isolation of affect**: the memory is kept, its feeling is cut off.
-- **Undoing**: an act (tapping) symbolically cancels an unacceptable thought.
-- Often also **intellectualisation** and **reaction formation** in obsessional patterns.
-### How they relate to OCD
-1. The intrusive thought triggers anxiety.
-2. Undoing (the ritual) brings brief relief.
-3. Relief reinforces the ritual (negative reinforcement), so it repeats and grows.
-### Treatment link
-Exposure and response prevention asks him to have the thought without tapping. A psychodynamic understanding of the defences helps the therapist be patient and empathic; it does not replace the behavioural treatment.
+### Short answer
+Isolation of affect: the memory without its feeling. Undoing: the tapping cancels a thought. The relief after the tapping is what keeps the OCD going.
+
+### The loop
+1. A terrible thought comes. Fear rises.
+2. He taps. The fear falls.
+3. Because it falls, he taps again next time. That is negative reinforcement.
+
+### What it means for treatment
+In exposure with response prevention he has the thought and, step by step, does **not** tap. The fear falls by itself, a little later.
+
+Knowing his defences makes the therapist patient. “He has no feelings” would be wrong: he has them, and he cannot reach them yet. But understanding does not take the place of the exposure.
 :::
 
 :::qa How would you tell projection from projective identification in a ward setting? [beginner]
+### Short answer
+Look at the staff. In projection the patient sees her anger in the nurse, and the nurse stays as she is. In projective identification the nurse really **becomes** angry.
+
+### Side by side
 | | Projection | Projective identification |
 |---|---|---|
-| What happens | The patient sees her own feeling in someone else | The patient puts the feeling into someone else, who comes to feel or act it |
-| Effect on the other person | None necessarily | Staff begin to feel the projected feeling (anger, hopelessness, rescue) |
-| Clue | "That nurse hates me" | Staff find themselves unusually angry or divided after contact with her |
-| Team response | Gentle reality testing | Notice the feelings, discuss them in team meetings, keep one consistent plan |
-### Example
-A patient who cannot bear her own rage provokes a calm nurse until the nurse snaps. The nurse is now carrying the rage: projective identification.
+| The patient | “That nurse hates me” | Provokes, mildly, for days |
+| The nurse | Calm, surprised | Angrier than she knows herself to be |
+| What helps | Kindly check what happened | Talk in the team, one shared plan |
+
+### A useful question for the team
+“Who of us feels unlike themselves with this patient?” It is not an excuse, though. A nurse who shouted has still shouted, and she says sorry.
 :::
 
 :::qa Using Marcia's statuses, explain why "foreclosure" may be adaptive in some Indian families. [beginner]
-### Marcia's two dimensions
-Exploration (has the person tried options?) and commitment (have they chosen?).
-### Foreclosure
-Commitment without exploration, often to a path chosen by the family.
-### Why it may be adaptive
-- When the young person genuinely shares the family's values, the commitment is stable and satisfying.
-- In interdependent cultures, identity is negotiated within family roles rather than through separation.
-- Family support, resources and networks may make the chosen path realistic.
-### When it is not
-- When the person feels like a "robot", has strong hidden interests elsewhere, or develops depression or anxiety.
-- Then helping the person explore, while respecting family bonds, is the counsellor's task.
+### Short answer
+Foreclosure means deciding without having searched, often for the family's path. If the young person truly shares the family's values, it can give a firm and happy life.
+
+### Why it may go well
+- In many families a person is “someone's son” as well as “I”. Identity grows **within** the bond.
+- The family gives knowledge, money and contacts for the path.
+- To choose what one knows can also be a real choice.
+
+### When it does not
+“I feel like a robot.” A hidden wish. Low mood, poor sleep, no appetite. Then help the young person to look around, with the parents and not against them. If life seems pointless to them, ask about suicide the same day.
 :::
 
 :::qa Explain why variable ratio reinforcement makes gambling and social media so hard to stop. [beginner]
-### The schedule
-Rewards come after an unpredictable number of responses.
-### Why it is so powerful
-1. Every response **might** be the one that pays, so responding stays high and steady.
-2. Long runs without reward are normal, so a gap does not signal "stop".
-3. It is the schedule **most resistant to extinction**.
-### In daily life
-- A slot machine or online betting: occasional wins.
-- Social media: refreshing for an unpredictable new like or message.
-- Lottery tickets.
-### Treatment link
-Breaking the habit needs removing cues, delaying responses, finding other rewards, and sometimes blocking access, because extinction alone is slow.
+### Short answer
+The reward comes after a number of tries that nobody can foresee. So the **next** try may always be the one.
+
+### Why it holds so firmly
+1. Every try could win, so trying goes on, fast and steady.
+2. Losing is normal, so a long run of losses does not say “stop”.
+3. Of the four schedules, it is the hardest to extinguish.
+
+### Where you meet it
+Online betting, slot machines, lottery tickets, pulling down the screen for one more like.
+
+### What helps
+Willpower alone is weak here. Remove the signals, block the app, put a delay between urge and act, give someone else control of the money, and find other rewards. Gambling debts with hopelessness are a reason to ask about suicide.
 :::
 
 :::qa Contrast classical and operant conditioning, with one clinical example of each. [beginner]
+### Short answer
+Classical conditioning links two **events**. Operant conditioning links a **behaviour** and its consequence.
+
+### Side by side
 | | Classical | Operant |
 |---|---|---|
-| What is learned | An association between two stimuli | An association between a behaviour and its consequence |
-| Who is passive or active | Response is elicited, reflexive | Behaviour is emitted, voluntary |
-| Key names | Pavlov, Watson | Thorndike, Skinner |
-| Clinical example | A lift paired with a panic attack becomes a fear cue | Leaving the lift reduces fear, so avoidance is negatively reinforced |
-| Therapy | Exposure and extinction | Changing consequences: contingency management, reinforcing alternatives |
+| Names | Pavlov, Watson | Thorndike, Skinner |
+| The behaviour | A reaction that comes by itself | Something the person does |
+| Example | After a panic attack in a lift, the lift alone brings fear | Taking the stairs ends the fear, so she takes them again |
+| Used in | Exposure | Rewarding other behaviour |
+
 ### Together
-Mowrer's two-factor theory joins them: fear is learned classically and maintained operantly through avoidance.
+The fear is **learned** by connection and **kept** by avoidance. This is the two-factor theory. It explains why time alone does not heal a phobia: she never finds out that the lift is safe.
 :::
 
 :::qa Classify these defences by Vaillant's levels and justify each: humour, passive aggression, intellectualisation, delusional projection, altruism, undoing. [beginner]
-| Defence | Level | Why |
-|---|---|---|
-| Humour | Mature | Faces the painful reality and lightens it without denial |
-| Passive aggression | Immature | Anger expressed indirectly, harming relationships |
-| Intellectualisation | Neurotic | Feeling avoided by abstract thinking; reality kept |
-| Delusional projection | Psychotic | Own impulses turned into fixed false beliefs about others |
-| Altruism | Mature | Own need met by genuinely helping others |
-| Undoing | Neurotic | An act symbolically cancels an unacceptable thought |
-### Principle
-Levels differ in how much they distort reality and how much they cost the person and others.
+### Short answer
+Mature: humour, altruism. Neurotic: intellectualisation, undoing. Immature: passive aggression. Psychotic: delusional projection.
+
+### The reasons
+| Defence | Reason |
+|---|---|
+| Humour | Sees the hard fact, and smiles |
+| Altruism | Helps others really, and oneself as well |
+| Intellectualisation | The fact stays, the feeling is hidden |
+| Undoing | An act cancels a thought, and only he pays |
+| Passive aggression | Others pay for an anger that is never spoken |
+| Delusional projection | The outside world itself is changed |
+
+### The rule
+Two questions decide: how far is reality bent, and who pays?
 :::
 
 :::qa A ward team is split: half think a patient is "manipulative", half think she is "misunderstood". What defence is at work, and how should the team respond? [beginner]
-### The defence
-**Splitting**, usually with **projective identification**: the patient experiences staff as all good or all bad, and staff begin to feel and act out those roles, so the team divides.
-### Signs
-- Strong, opposite feelings among staff about the same patient.
-- Rules applied differently by different staff.
-- Arguments in team meetings about "who is right".
-### Response
-1. Name the pattern in a team meeting without blaming the patient or each other.
-2. Agree one consistent plan, written and shared.
-3. Support the staff member cast as the "bad" one.
-4. Keep regular team reflection or supervision.
-5. Work with the patient on emotion regulation (DBT-informed skills).
+### Short answer
+Splitting, together with projective identification. She experiences people as all good or all bad. The staff take on these parts, and quarrel with each other in place of her inner quarrel.
+
+### How to notice it
+Strong and opposite feelings about one patient. Different rules on different shifts. Meetings about who is right.
+
+### What to do
+1. Name the pattern, and blame nobody, least of all the patient.
+2. Agree on **one** plan, written down, the same for everyone.
+3. Stand by the colleague who is “the bad one” now.
+4. Go on talking in supervision.
+5. Help her with skills for strong feelings, as in DBT.
+
+“Manipulative” does not belong in the case sheet. And self-harm is assessed anew each time, however the team feels.
 :::
 
 :::qa Compare rationalisation and intellectualisation with examples. [beginner]
+### Short answer
+Rationalisation finds a **good reason**. Intellectualisation finds a **theory**. Both hide a feeling.
+
+### Side by side
 | | Rationalisation | Intellectualisation |
 |---|---|---|
-| What it does | Gives a good-sounding reason for something done or felt for another reason | Thinks about a painful situation in abstract, technical terms to avoid feeling it |
-| Typical words | "I didn't want that job anyway" | "Statistically, divorce rates are rising in urban India" |
-| Hidden feeling | Disappointment, shame | Grief, fear |
-| Level | Neurotic (often listed under disavowal) | Neurotic |
-### Clinical use
-Both are common and usually harmless. They become a focus when they block grieving or problem-solving.
+| Sounds like | “I didn't want that job anyway” | “Divorce rates are rising in cities, statistically” |
+| Hides | Disappointment, shame | Grief, fear |
+| Level | Neurotic | Neurotic |
+
+### In practice
+Both are common and mostly harmless. A gentle way in is: “And what was it like for **you**?”
+
+They matter when they stop someone from acting: “At my age everyone has chest pain.” Then say plainly that it needs a doctor now.
 :::
 
 :::qa Explain Marcia's identity statuses and the order in which people commonly move through them. [beginner]
-| Status | Exploration | Commitment |
+### Short answer
+Two questions, have you searched and have you decided, give four statuses. Many people go from diffusion or foreclosure through moratorium to achievement.
+
+### The four
+| Status | Searched? | Decided? |
 |---|---|---|
 | Diffusion | No | No |
 | Foreclosure | No | Yes |
-| Moratorium | Yes, now | Not yet |
-| Achievement | Yes, done | Yes |
-### Movement
-- A common path is diffusion or foreclosure, then moratorium, then achievement.
-- People can move back (a crisis can reopen a settled identity).
-- Statuses can differ by area: career, religion, relationships.
-### Clinical relevance
-Persistent diffusion with low mood may signal depression; identity disturbance that is severe and unstable is different from normal adolescent exploration.
+| Moratorium | Now | Not yet |
+| Achievement | Yes | Yes |
+
+### Three things to add
+- One can be settled in work and searching in faith.
+- One can move back: an illness opens the question again.
+- Many people are still moving in their late twenties.
+
+### In the clinic
+Drifting with low mood may be depression. A sense of self that breaks again and again, with self-harm and stormy relationships, is more than youth.
 :::
 
 :::qa How did Vygotsky's view of development differ from Piaget's? [beginner]
+### Short answer
+Piaget's child finds out alone, like a small scientist. Vygotsky's child finds out with others, like an apprentice.
+
+### Side by side
 | | Piaget | Vygotsky |
 |---|---|---|
-| Main driver | The child's own exploration and equilibration | Social interaction and culture |
-| Role of language | Reflects thinking | Shapes thinking (private speech becomes inner speech) |
-| Stages | Universal stages | Development varies by culture and tools |
-| Learning and development | Development comes first; learning follows | Learning leads development, within the zone of proximal development |
-| Teacher's role | Provide rich environments | Scaffold within the ZPD |
-### Practical use
-Supervision of trainee therapists, tutoring and parenting all use scaffolding: support that fades as competence grows.
+| Motor | The child's own trying, and balance | Talk with others, culture |
+| Language | Shows thinking | Makes thinking |
+| Order | Develop first, then learn | Learning pulls development along |
+| The teacher | Gives good material | Helps, and lets go bit by bit |
+
+### Use both
+From Piaget: what can this child **not yet** grasp? From Vygotsky: what can it do **with a little help**? Supervision of trainees lives on the second question.
 :::
 
 :::qa A boy throws tantrums in class and is sent to the library, which he loves. Analyse and change the contingencies. [beginner]
-### Analysis (ABC)
-- **Antecedent**: a demanding task.
-- **Behaviour**: tantrum.
-- **Consequence**: escape from the task to the library (negative reinforcement) plus a pleasant activity (positive reinforcement).
-### Plan
-1. Stop the library escape after tantrums.
-2. Give calm, minimal attention to tantrums.
-3. Teach a replacement: asking for a short break with a card.
-4. Make library time a reward for periods of calm work.
-5. Break tasks into smaller steps.
-### Expect
-An **extinction burst**: tantrums may briefly get worse before they fall. Consistency across staff is essential.
+### Short answer
+The tantrum pays twice: the hard task goes away and the library comes. Change what follows it, and teach him a better way to ask.
+
+### The analysis
+- **Before**: a difficult task.
+- **Behaviour**: a tantrum.
+- **After**: no task (negative reinforcement) and the library (positive reinforcement).
+
+### The plan
+1. No library after a tantrum. Stay calm, and say little.
+2. Teach him to ask for a pause with a card, and give it when he does.
+3. Library as a reward for calm work.
+4. Smaller tasks. Find out why they are hard: eyes, ears, reading?
+
+### Warn everyone
+At first it gets worse, for a short time. All teachers must do the same. If one gives in “just today”, he learns to hold out longer.
 :::
 
 :::qa What is learned helplessness, and how did the reformulated model improve it? [beginner]
-### Original idea
-Animals exposed to unavoidable shocks later failed to escape when escape became possible. Seligman linked this to depression: repeated uncontrollable events lead people to stop trying.
-### Problems
-Not everyone exposed to uncontrollable events becomes depressed.
-### Reformulation
-Attributional style matters. Depression is more likely when bad events are explained as:
-| Dimension | Depressive style | Healthier style |
+### Short answer
+After bad events that nobody could control, some stop trying, even when they could change things. The improved model says that it depends on how a person explains the event.
+
+### Three questions about the explanation
+| | Opens the way to depression | Protects |
 |---|---|---|
-| Internal or external | "It's me" | "The situation was hard" |
-| Stable or unstable | "It will always be like this" | "This time was difficult" |
-| Global or specific | "I fail at everything" | "I struggled with this one task" |
-### Later revision
-Passivity may be the default response to prolonged threat; what is learned is control, which protects against helplessness.
+| Who? | “It's me” (internal) | “It was a hard paper” |
+| How long? | “Always” (stable) | “This time” |
+| How much? | “Everything” (global) | “This one subject” |
+
+### Later still
+Researchers now think that giving up is the brain's first answer to long stress. What is learned is **control**.
+
+### In practice
+Small things that work are medicine: “Which one thing can you decide today?” And look honestly at the outside. A woman who is beaten at home does not need a new explanation. She needs safety.
 :::
 
 :::qa A grieving widow talks to her husband's photo each night. Is this a healthy continuing bond or a sign of prolonged grief? [beginner]
-### Continuing bonds can be healthy
-Keeping a connection (talking to the dead, rituals, keeping belongings) is common across cultures and often comforting.
-### Signs it is healthy
-- She functions at home, with family and community.
-- Yearning comes in waves and eases over time.
-- She can also enjoy some things and plan ahead.
-### Signs of prolonged grief
-- Intense yearning or preoccupation nearly every day, beyond the expected period for her culture.
-- Feeling part of herself died, disbelief, avoiding reminders, emotional numbness, feeling life is meaningless.
-- Marked impairment.
-### Response
-Assess function and distress, ask about her community's mourning customs, and offer grief-focused help only if criteria and distress are present.
+### Short answer
+Talking to the photograph alone is a normal bond. What decides is whether life goes on around it.
+
+### Look at the rest of the day
+| Healthy bond | Prolonged grief |
+|---|---|
+| The talk comforts her | Longing fills nearly every day |
+| Pain comes in waves, and eases | As sharp as at the start |
+| Cooks, meets people, laughs at times | Life feels empty, a part of her has died |
+| | Beyond what her community expects |
+
+### What to do
+Ask how people around her usually mourn. Ask about sleep, food, money and company. Ask, “Do you think of ending your life to be with him?”
+
+For the disorder, at least 12 months must have passed in DSM-5-TR, and 6 in ICD-11. For a healthy bond she needs nothing from us but respect.
 :::
 
 :::qa How does temperament interact with parenting? Explain goodness of fit with an example. [beginner]
-### Goodness of fit
-Outcome depends on the match between a child's temperament and the environment's demands and responses, not on temperament alone.
-### Example
+### Short answer
+Temperament is what the child brings. Goodness of fit is how well it matches what the parents expect and give. The match shapes the outcome more than the temperament.
+
+### Two children
 | Child | Poor fit | Good fit |
 |---|---|---|
-| A "difficult" infant: intense, irregular, slow to adapt | Tired, harsh parents who see the baby as naughty; conflict escalates | Patient parents with predictable routines and gentle preparation for changes |
-| A "slow-to-warm-up" child | Pushed suddenly into new situations | Allowed time to watch before joining |
-### Clinical use
-Help parents understand their child's temperament, adjust expectations and routines, and avoid labelling the child as bad.
+| Intense, irregular, hates change | Tired parents who punish: the storm grows | Fixed times, a warning before each change |
+| Slow to warm up | Pushed into the crowd of cousins | May watch first from her father's lap |
+
+### What to tell the parents
+“She is not naughty. She needs more time for anything new.” Many parents have felt guilty for years, and this sentence helps them. Then plan **one** change, for bath time, and not ten.
 :::
 
 ## 5.3 Q&A bank · Advanced [advanced]
+Here a list is not enough. Weigh the evidence, name a limit, and end with a patient.
 
 :::qa Critically evaluate Kohlberg's theory of moral development. [advanced]
-### Strengths
-- A clear, testable sequence of reasoning stages, with good cross-sectional and longitudinal support for the order of the first four stages.
-- Focus on reasoning, not just behaviour.
-### Main criticisms
-| Criticism | Point |
+### Short answer
+Kohlberg gave a clear, testable order of moral **reasoning**, and the first four stages have good support. He measured mainly one kind of morality, that of rights, and reasons are not yet actions.
+
+### Criticism
+| From | The point |
 |---|---|
-| Gender (Gilligan) | Built from boys; ranked justice above care |
-| Culture (Shweder) | Measures an ethic of autonomy; misses community and divinity ethics, as seen in his Bhubaneswar and Chicago comparisons |
-| Reasoning versus action | Moral reasoning predicts behaviour only modestly |
-| Intuition (Haidt) | Most moral judgement may be quick intuition, with reasoning added afterwards |
-| Stage 6 | Rarely found; more a philosophical ideal than an empirical stage |
-### Conclusion
-Useful as a map of reasoning complexity, but culturally partial and incomplete without care, intuition and duty-based ethics.
+| Gilligan | Built on boys, sets justice above care |
+| Shweder | Misses community and divinity, as in Bhubaneswar |
+| Haidt | Judgement is mostly quick feeling, and reasons come later |
+| Studies of behaviour | Reasoning foretells action only a little |
+| Stage 6 | Hardly ever found: more an ideal than a stage |
+
+### A balanced judgement
+It remains a good map of how reasons widen, from “me” to “us” to “everyone”. It is not a ladder on which to rank people or cultures.
+
+**In practice**: ask for the **reason** when a family quarrels about right and wrong. You will often find two good values.
 :::
 
 :::qa Compare reactive attachment disorder and disinhibited social engagement disorder, and explain why DSED is harder to treat. [advanced]
+### Short answer
+Both follow extreme lack of care. In RAD the child goes to nobody, in DSED to everybody. RAD usually improves much with a good family. DSED often stays.
+
+### Side by side
 | | RAD | DSED |
 |---|---|---|
-| Core | Withdrawn, rarely seeks or responds to comfort, little positive emotion | Indiscriminate approach to strangers, overfamiliarity, no checking back |
-| Cause | Extremely insufficient care | Same |
-| Response to good care | Improves substantially | Often persists |
-| Relation to attachment | Absence of organised attachment | Can coexist with developing attachment to new carers |
-| Differentials | Autism, depression, intellectual disability | ADHD, normal friendliness |
-### Why DSED persists
-It may reflect early changes in social learning and inhibitory control, not simply the absence of an attachment figure, so providing a loving carer does not by itself undo it. Treatment combines safety teaching, structured parenting and attachment-focused work.
+| Picture | Withdrawn, seeks no comfort | Overfriendly, goes off with strangers |
+| Attachment | Has not formed | May be there, even secure |
+| Confused with | Autism, depression | ADHD, friendliness |
+
+### Why DSED lasts
+It does not seem to be a missing bond. Early years without a steady person may have changed how the child learns caution and holds back an impulse. A loving mother does not switch that off.
+
+### What to do
+Protection first: nobody else fetches her from school, and strangers do not pick her up. Then clear rules, practice, and patience for years. Tell the parents that hugging strangers is no sign that she does not love them.
 :::
 
 :::qa How should a clinician distinguish normal grief, prolonged grief disorder and a depressive episode after bereavement? [advanced]
-| Feature | Normal grief | Prolonged grief disorder | Depressive episode |
+### Short answer
+Ask what the pain is about, and whether it moves. Grief longs for the person, in waves. In prolonged grief the longing stands still. In depression everything is dark, and the person feels worthless.
+
+### Side by side
+| | Grief | Prolonged grief | Depression |
 |---|---|---|---|
-| Core | Waves of yearning and sadness | Persistent intense yearning or preoccupation with the dead person | Pervasive low mood and loss of pleasure |
-| Self-esteem | Preserved | Identity disrupted ("part of me died") | Worthlessness, self-loathing |
-| Pleasure and humour | Possible between waves | Reduced, linked to the loss | Broadly lost |
-| Time | Eases over months | Beyond the expected period: 12 months in adults (DSM-5-TR) or 6 months (ICD-11), and beyond cultural norms | Two weeks of criteria, at any time |
-| Treatment | Support, no treatment needed | Grief-focused therapy | Usual depression treatment |
-### Reasoning
-Assess both: they can coexist. Ask about culture and rituals; a long, ritually expressed mourning may be normal in that context.
+| Core | Longing in waves | Longing nearly every day | Low mood, no joy anywhere |
+| Self | Intact | “Part of me died” | “I am worthless” |
+| Joy | Between the waves | Little, tied to the loss | Lost nearly everywhere |
+| Time | Eases over months | 12 months (DSM-5-TR), 6 (ICD-11) | From 2 weeks, at any time |
+| Help | Company | Grief therapy | Treat the depression |
+
+### Two warnings
+They can occur together. And a depression after a death is still a depression, so do not say, “That is only natural,” and wait.
+
+Ask everyone about the wish to follow the dead person. If there is one, do not leave them alone.
 :::
 
 :::qa What does modern research say about whether defences are real and measurable? [advanced]
-### Evidence that defences are real
-1. Defences can be reliably coded from interviews and stories by trained raters.
-2. They follow a developmental sequence in children (denial, then projection, then identification).
-3. They increase under stress and decrease when it eases.
-4. Mature defences in midlife predict later health, relationships and work.
-5. Defensive functioning improves with successful therapy.
-### Cousins in mainstream psychology
-Dissonance reduction, motivated reasoning, self-serving bias and terror management show defence-like processes in experiments.
+### Short answer
+The general idea is well supported: minds protect themselves, often unnoticed, and trained raters can measure it. Some particular claims of Freud are not.
+
+### In favour
+1. Raters who follow fixed rules agree well.
+2. In children defences come in an order: denial, projection, identification.
+3. They rise under stress.
+4. Mature defences go along with better health decades later.
+5. They mature in successful therapy.
+
+### From other laboratories
+Cognitive dissonance, motivated reasoning and the self-serving bias show the same thing under other names.
+
 ### Limits
-- Self-report measures capture conscious derivatives only.
-- Some specific claims, such as robust repression of massive trauma later accurately recovered, are not supported.
-- Post hoc interpretation can make the theory unfalsifiable.
+Questionnaires catch only what people notice. The long studies show links and not causes. And the claim that people wholly repress a terrible event and later recover it exactly has not held up.
 :::
 
 :::qa A patient with recent psychosis uses denial about his illness. A trainee wants to confront it. Advise the trainee. [advanced]
-### Step 1: Assess ego strength
-Recent psychosis, poor sleep, limited insight and weak support suggest low ego strength. Loosening defences now could destabilise him.
-### Step 2: Choose a supportive stance
-- Build the alliance around his own goals ("getting back to work", "sleeping better").
-- Avoid arguing about the label; talk about specific problems he recognises.
-- Use psychoeducation in small doses; involve family if he agrees.
-### Step 3: Work with the function of denial
-Denial may protect him from shame, fear of stigma or grief about lost plans. Name these gently over time.
-### Step 4: Review
-As he stabilises and trust grows, he may be able to look at his illness more directly. Motivational interviewing approaches help here.
+### Short answer
+Not now. After a psychosis the ground is soft. Support first, and speak about what **he** wants.
+
+### What to tell the trainee
+1. **Look at the ground**: sleep, medicines, someone at home, thoughts of suicide. After a first psychosis the danger of suicide is raised, so ask each time.
+2. **Leave the word out.** “You don't have to call it an illness. You said that you want to sleep and to work again. Shall we start there?”
+3. **Ask what the denial protects**: shame, fear of gossip, a lost plan to marry.
+4. **Agree on signs** at which he will call, and whom.
+5. **Come back to it** when he is steadier.
+
+### If he wants to stop the medicine
+Do not threaten and do not keep silent. Ask for his reasons, and bring him together with the doctor soon. Denial and lack of insight look alike. In psychosis, not seeing the illness may be **part** of the illness.
 :::
+
 :::qa Compare psychoanalytic, behavioural and cognitive explanations of a phobia of dogs. [advanced]
+### Short answer
+Psychoanalysis sees an inner fear that has moved to the dog. Behaviour therapy sees something learned, and kept by avoiding. Cognitive therapy sees a thought: “It will tear me apart.”
+
+### Side by side
 | | Psychoanalytic | Behavioural | Cognitive |
 |---|---|---|---|
-| Origin | Internal danger displaced onto an external object that can be avoided | Classical conditioning (a dog bite, a frightening scene) or modelling | Threat appraisals and catastrophic beliefs ("dogs will maul me") |
-| Maintenance | Defence keeps the inner conflict out of awareness | Avoidance is negatively reinforced | Avoidance and safety behaviours stop beliefs being tested |
-| Treatment | Explore the conflict behind the fear | Graded exposure | Cognitive restructuring and behavioural experiments |
-| Evidence | Limited for specific phobia | Strong (exposure is first-line) | Strong when combined with exposure |
-### Integration
-Exposure is the treatment of choice. Psychodynamic understanding can help when the phobia is part of wider conflicts or keeps returning.
+| Start | Displacement onto something that can be avoided | A bite, or watching a frightened mother | Danger is overrated |
+| Why it stays | The conflict remains hidden | Relief rewards avoiding | The thought is never tested |
+| Treatment | Explore the conflict | Exposure | Test the thought, in exposure |
+| Evidence here | Little | Strong | Strong, together with exposure |
+
+### Judgement
+Exposure is the first choice. Ask also how real the danger is: a lane with biting street dogs needs more than therapy. **After any bite**: wash the wound with soap and running water for 15 minutes, and go for a rabies injection the same day.
 :::
 
 :::qa Critically evaluate Erikson's theory. [advanced]
+### Short answer
+Erikson was the first to describe the whole of life, and to set the person among people. His theory is rich and hard to test, and it has a Western man of the last century in mind.
+
 ### Strengths
-- Covers the whole lifespan, not just childhood.
-- Links individual development to relationships, culture and history.
-- Concepts (identity, generativity, integrity) have shaped research and practice.
-- Marcia and others turned the identity stage into measurable statuses.
+- Goes on until old age.
+- Joins person, family, culture and history.
+- *Identity* and *generativity* became fields of research.
+
 ### Weaknesses
-| Criticism | Point |
+| Point | Why it matters |
 |---|---|
-| Vague and hard to test | Crises and virtues are broad; little direct measurement for most stages |
-| Fixed order | Real lives overlap and revisit stages |
-| Western, male, mid-century | Identity before intimacy may not fit women or collectivist cultures |
-| Social change | Emerging adulthood stretches exploration into the late twenties |
-### Indian perspective
-Identity is often relational and negotiated within the family; foreclosure may be adaptive when values are shared.
+| Vague | What exactly is “integrity”? Few measures |
+| Fixed order | Lives overlap and go back |
+| One kind of life | For many, closeness and identity grow together |
+| Its time | Today many people search until 29 |
+
+### From India
+Here “Who am I?” often means “Who am I among mine?” The theory can carry that, if you do not take cutting loose for the goal.
+
+**In practice** it gives you the best single question for any age: what is life asking of this person now?
 :::
 
 :::qa Why are the Bucharest Early Intervention Project findings so important for child protection policy? [advanced]
-### The design
-Children in Romanian institutions were **randomly** assigned to good foster care or to continued institutional care, a rare true experiment in this area.
-### Findings
-1. Foster care improved IQ, language, attachment security, brain electrical activity and emotional problems.
-2. Children placed **earlier** (roughly before two years) gained most: evidence of sensitive periods.
-3. Some outcomes (indiscriminate sociability, some attention problems) were less responsive.
-### Policy lessons
-- Prefer family-based care (kinship, foster, adoption) over institutions.
-- Act early; delays have lasting costs.
-- Provide support for carers and long-term follow-up.
-- In India, this supports the shift towards family-based alternative care under juvenile justice law.
-### Ethical note
-The study raised debate about random assignment of vulnerable children; it was designed with local authorities when foster care barely existed, and helped build it.
+### Short answer
+Because children were assigned **by lot** to foster families or to the usual care in institutions. So the difference between them came from the family, and not from which children were chosen.
+
+### What was found
+1. Foster care helped thinking, language, attachment, brain activity and feelings.
+2. Those placed **before about two years** gained most.
+3. Some things changed little, above all friendliness to strangers and attention problems.
+
+### What follows
+- A family before an institution.
+- Quickly: months count.
+- Support the new parents for years.
+- In India, the Juvenile Justice law points the same way: relatives, foster care and adoption come before a home.
+
+### Was it right to draw lots?
+Many asked. There was hardly any foster care in the country then, and the project created it. No child was kept from a family that was found for it. The question still belongs in your answer.
 :::
 
 :::qa Explain how terror management theory and cognitive dissonance research support the idea of defence. [advanced]
-### Cognitive dissonance
-- Holding two conflicting beliefs, or acting against a belief, creates discomfort.
-- People reduce it by changing beliefs, adding justifications or avoiding information.
-- In a classic study, people paid little to tell a lie came to believe it more than those paid a lot: the small reward could not justify the act, so belief shifted.
-- This resembles **rationalisation**.
-### Terror management theory
-- Awareness of death creates potential anxiety.
-- Cultural worldviews and self-esteem buffer it.
-- Reminders of death make people defend their worldview and group more strongly.
-- This resembles defences against **existential anxiety**.
-### Significance
-Both show defence-like processes in controlled experiments, giving mainstream evidence for the general idea that minds protect themselves against distress.
+### Short answer
+Both show in experiments, without any help from Freud, that people change their thinking in order to escape a painful feeling, and do not notice it.
+
+### Two lines of research
+| | Cognitive dissonance | Terror management |
+|---|---|---|
+| The painful thing | Two thoughts that do not fit | Knowing that I shall die |
+| What people do | Change the belief, find reasons | Hold on to their group and its values |
+| Classic finding | Paid little for a lie, they believed it more | Reminded of death, they judged outsiders more harshly |
+| Close to | Rationalisation | Defence against deep fear |
+
+### How far does it carry?
+It supports the general idea of defence. It does not prove an id or an Oedipus complex. And some of the findings on reminders of death have not come out again when others repeated them. Good science keeps testing its own favourites too.
 :::
 
 :::qa A therapist realises she avoids exploring a client's anger because she grew up with an angry father. How should she understand and manage this? [advanced]
-### Understanding
-This is **countertransference**: the therapist's own history shaping her reactions. Her avoidance may also be a defence, and it may collude with the client's avoidance of anger.
-### Managing it
-1. **Notice** the pattern (cutting topics short, feeling tense).
-2. **Take it to supervision**; separate what comes from her history and what the client may be evoking.
-3. **Personal therapy** if the issue keeps arising.
-4. **Gradually** allow space for the client's anger in sessions, with support.
-5. **Use** the reaction as information: perhaps others in the client's life also back away from his anger.
-### Ethics link
-Competence includes awareness of one's own limits and seeking help when personal issues affect practice.
+### Short answer
+This is countertransference: her own story shapes what she does with him. It becomes a problem only if nobody looks at it.
+
+### What is happening
+She changes the subject when his voice rises. He learns, once more, that his anger cannot be borne. Two people defend together, and the therapy stands still.
+
+### What she can do
+1. **Notice** the moment: a tense neck, a sudden new question.
+2. **Take it to supervision**: what is mine, and what does he stir up in everybody?
+3. **Her own therapy**, if it keeps coming back.
+4. **Stay a little longer** each time: “You sound angry. Go on.”
+5. **Use it**: do others back away from him too?
+
+### Keep two things apart
+Fear from childhood is one thing. A client who **threatens** her is another. Then her fear is a sound signal: end the session, get help, and tell her supervisor.
 :::
 
 :::qa Using the dual process model, explain how you would help a man who keeps busy with work and refuses to talk about his wife's death. [advanced]
-### Formulation
-He is coping almost entirely in the **restoration-oriented** mode (work, tasks) and avoiding the **loss-oriented** mode. Some avoidance is healthy; total avoidance can delay grieving and lead to later problems.
-### Approach
-1. Respect his way of coping; do not force talk about the loss.
-2. Gently invite small, safe moments of loss-oriented coping (looking at one photograph, visiting the grave on an anniversary, sharing one memory).
-3. Normalise oscillation: moving between the two is how grief works.
-4. Check for depression, alcohol use and suicide risk, which are higher in widowed men.
-5. Involve family or community rituals that he values.
-### Review
-If yearning, numbness or functional problems persist beyond what is expected in his culture, consider grief-focused therapy.
+### Short answer
+Grief swings between the loss and the new life. He lives on one side only. Do not pull him over. Open a small door, and let him go through and come back.
+
+### Step by step
+1. **Respect the work.** “The shop keeps you standing.”
+2. **Offer small moments**: one photograph, one story, her favourite dish.
+3. **Tell him about the swing**: “Weeping for ten minutes and then doing the accounts, that is how it goes.”
+4. **Use what he values**: a ritual, the yearly day of remembrance.
+5. **Meet again.** Not everyone needs to talk. If he sleeps, eats and has company, his way may be good enough.
+
+### Do not forget
+The danger of suicide, alcohol and illness is raised in widowed men. Ask about each directly: “Do you ever think of ending your life?” If yes, he is not left alone, and your senior hears of it at once.
 :::
 
 :::qa How does Shweder's three ethics framework change the way a clinician understands family conflicts in India? [advanced]
-### The three ethics
-| Ethic | Key concerns | Example in a family |
+### Short answer
+A quarrel is then no longer “modern against backward”. Two good values have met, and each person believes that they are doing right.
+
+### Three ethics in one house
+| Ethic | Asks | In the family |
 |---|---|---|
-| Autonomy | Rights, harm, personal choice | A daughter wants to choose her own career |
-| Community | Duty, hierarchy, roles, loyalty | Parents expect the eldest son to run the family shop |
-| Divinity | Purity, sacredness, spiritual order | Concerns about rituals, food rules or marriage within community |
-### Clinical use
-- Hear conflicts as clashes between ethics, not as one side being "immature".
-- Help each person articulate their moral reasoning.
-- Look for solutions that honour several ethics (for example career choice that still supports the family).
-- Avoid imposing the therapist's own ethic as the healthy one.
+| Autonomy | What do I want, and does it hurt anyone? | She wants to study in another city |
+| Community | What is my duty? | The eldest son runs the shop |
+| Divinity | What is sacred? | Food rules, marriage, rituals |
+
+### How to use it
+- Give each person a sentence for their value: “You are afraid that the family will fall apart.”
+- Look for a way that honours two of them.
+- Know your own ethic. Most training quietly teaches autonomy.
+
+### Where it ends
+Violence, forced marriage, child marriage or locking someone in is not one value among others. It is harm, and often a crime. Then protection comes first.
 :::
 
 :::qa Design a short training session for nurses on working with patients' defences. Include objectives, content and one exercise. [advanced]
-### Objectives
-By the end, nurses can recognise five common defences, understand their protective function, and respond helpfully.
-### Content
-1. What defences are and why everyone uses them.
-2. Five common ones on the ward: denial, projection, displacement, splitting, regression.
-3. Principles: respect the defence, look for the feeling underneath, avoid confrontation, stay consistent as a team.
-4. Social defences in staff: routines that protect from distress at a cost (Menzies Lyth's idea), and the value of reflective practice.
-### Exercise
-In pairs, role-play a patient who shouts at a nurse after a bad visit from family (displacement). The nurse practises an empathic response: "It sounds like that visit really upset you." Then swap and discuss what helped.
-### Evaluation
-A short quiz on examples and a feedback form.
+### Aim
+After 45 minutes nurses recognise five common defences, look for the feeling behind them, and have one sentence for each.
+
+### Plan
+| Minutes | What |
+|---|---|
+| 5 | “What did you do after your last bad news?” We all defend |
+| 15 | Five defences with ward examples: denial, projection, displacement, splitting, regression |
+| 15 | Role play |
+| 10 | Our own routines: what do they protect us from? |
+
+### The role play
+A patient shouts about cold tea. An hour ago his brother left without a word. One nurse answers: “The tea is cold, I'll bring another. That visit was hard, wasn't it?” Then they change parts.
+
+### Safety belongs in it
+Understanding a shout does not mean bearing a blow. Teach when to step back and call for help.
+
+### Did it work?
+Three short cases before and after. A month later, ask what they have used.
 :::
 
 :::qa What is the strongest scientific objection to psychoanalytic theories of defence, and how has research responded? [advanced]
-### The objection: unfalsifiability
-If any outcome can be explained (remembering or forgetting, love or hate) by invoking a different defence after the fact, the theory cannot be proved wrong.
-### Research responses
-1. **Operational definitions**: defences coded from transcripts with reliable manuals.
-2. **Prospective prediction**: defence maturity rated early predicts health and functioning decades later.
-3. **Experimental cousins**: dissonance, motivated reasoning and terror management give testable predictions.
-4. **Developmental sequences**: specific defences predicted to peak at specific ages, and they do.
-5. **Treatment studies**: defensive functioning changes with therapy and predicts outcome.
-### Remaining limits
-Specific claims (such as reliable repression and recovery of massive trauma) remain unsupported. The general construct is defensible; some specific propositions are not.
-:::
+### Short answer
+That they can explain everything **afterwards**. If he remembers, good. If he forgets, he has repressed it. A theory that no observation could contradict is *unfalsifiable*: it cannot be tested.
 
+### How research has answered
+1. **Fixed rules** for marking a defence in a recording.
+2. **Prediction**: mature defences today, better health in thirty years? That could have failed, and it did not.
+3. **Ages**: denial early, identification later. That could have failed too.
+4. **Experiments** on dissonance and motivated reasoning.
+5. **Therapy studies**: defences change along with the symptoms.
+
+### What stays open
+Raters are never perfect, and much of the work was done in Western countries. The claim about terrible memories that are repressed and later found again exactly is not supported.
+
+### The lesson for you
+Before you call something a defence, say what would show that you are **wrong**.
+:::
 `;

@@ -2,22 +2,24 @@
 
 export const startBuilt = String.raw`
 ## 1.6 How the nervous system is built, protected and fed [core][starting]
-You have met the neuron and the big areas. Now step back and see the whole system as a body part: how it grows, what holds it, what washes it and what feeds it. Many exam questions, and many emergencies, come from these plain facts.
+You have met the neuron, the synapse and the big areas. Now step back and see the whole system as a body part: how it grows, what holds it, what washes it and what feeds it. Several emergencies come straight from these plain facts.
 
-:::widget nervoussystem
-{"title":"Your nervous system, live","start":"signal","caption":"Send the hot cup through the brain, then through the reflex shortcut. Which is faster, and which part of the system did the shortcut skip?"}
-:::
+### From a flat sheet to a tube
+About two weeks after conception, a flat sheet of cells appears on the back of the embryo. It folds into a groove, and the edges meet and close into a hollow [[neural tube = the hollow tube in the early embryo that becomes the brain and spinal cord]]. This is finished by about **day 28**.
 
-### From a flat sheet to a brain
-Every brain begins as a flat sheet of cells on the back of a tiny embryo, about two weeks after conception. The sheet folds up into a groove, then closes into a hollow **neural tube** by about day 28. The front end of the tube swells into three bulges that become the **forebrain**, **midbrain** and **hindbrain**; the rest becomes the **spinal cord**. Cells that pinch off the edges of the folds, the **neural crest**, wander away and build most of the peripheral nerves.
+- The front end swells into three bulges: **forebrain**, **midbrain** and **hindbrain**.
+- The rest becomes the spinal cord.
+- The hollow inside stays for life. It becomes the [[ventricles = the four fluid-filled spaces inside the brain]] of the brain and the thin canal in the cord.
+- Cells that pinch off the edges, the [[neural crest = cells that leave the edges of the folding tube and build most nerves of the body]], wander away and build most of the peripheral nerves.
 
 :::widget figure
 {"id": "brain-vesicles"}
 :::
 
-- The hollow inside the tube stays hollow for life: it becomes the **ventricles** of the brain and the thin central canal of the spinal cord.
-- Most neurons are made before birth. After birth the brain grows mainly by making **connections** and **myelin**, not by adding neurons.
-- At birth the brain weighs about a quarter of its adult weight; an adult brain weighs about 1.3 to 1.4 kilograms.
+### Building goes on for 25 years
+Most neurons are made before birth. After birth the brain grows by making **connections** and **myelin**, not by adding many neurons. At birth it weighs about a quarter of its adult weight, which is 1.3 to 1.4 kilograms.
+
+The front of the brain, used for planning and restraint, is coated with myelin last, in the mid-twenties. That is one reason a bright 16-year-old can still act on impulse.
 
 :::widget timeline
 {
@@ -34,20 +36,31 @@ Every brain begins as a flat sheet of cells on the back of a tiny embryo, about 
 }
 :::
 
-:::example Folic acid, valproate and a closed tube
-Rekha, 26, in Nagpur, takes sodium valproate for bipolar disorder and is planning a baby. If the neural tube fails to close at the bottom end, the baby may be born with **spina bifida**; at the top end, with **anencephaly**. Valproate raises this risk several times over, and folic acid before conception lowers it. Her psychiatrist plans a switch to a safer mood stabiliser and starts folic acid before she tries to conceive. A plain fact about the first month of life changes a prescription.
+### Why the first month matters so much
+On day 28 many women do not yet know that they are pregnant. If the tube fails to close at the lower end, the baby may be born with [[spina bifida = a birth defect in which the lower end of the neural tube did not close]]. If it fails at the top end, the result is [[anencephaly = a fatal birth defect in which most of the brain does not form]].
+
+:::safety Valproate and a possible pregnancy
+Rekha, 26, from Nagpur, takes sodium **valproate** for bipolar disorder and hopes for a baby. Valproate raises the risk of these defects several times over, and it can also harm the child's later learning. Folic acid before conception lowers the general risk of tube defects, but it does **not** make valproate safe.
+
+She must not stop suddenly on her own, because mania may return. She needs her psychiatrist **before** she tries to conceive, to plan a change to a safer medicine. Ask every woman who could become pregnant and takes valproate whether anyone has told her this.
 :::
 
-### The spinal cord: a cable and a reflex centre
-The spinal cord runs inside the backbone, from the base of the skull to about the level of the first or second lumbar bone in adults. **31 pairs** of spinal nerves leave it. Each nerve joins the cord by two roots:
-- the **back (dorsal) root** carries **sensation in** (touch, pain, position);
-- the **front (ventral) root** carries **commands out** to the muscles.
+What each mood stabiliser means for a pregnancy is in [[reproductive safety -> stabilisers/5.5]].
+
+### The spinal cord: back in, front out
+The spinal cord runs inside the backbone, from the base of the skull to about the first or second bone of the lower back in adults. **31 pairs** of spinal nerves leave it. Each joins the cord by two roots.
+
+- The back or [[dorsal = towards the back of the body]] root carries **sensation in**: touch, pain, position.
+- The front or [[ventral = towards the front of the body]] root carries **commands out** to the muscles.
+
+If the back root alone is cut, the arm is numb but can still move.
 
 :::widget figure
 {"id": "reflex-arc"}
 :::
 
-The cord is not only a cable. It can act on its own in a **reflex**: touch a hot pan and your hand jerks away before the pain reaches awareness. The message goes in by the back root, crosses a relay neuron in the cord and goes straight out by the front root.
+### Reflexes: acting without asking the brain
+Touch a hot pan and your hand is back before you feel the burn. That is a [[reflex = a fast automatic action wired through the spinal cord or brainstem]]. The message goes in by the back root, crosses one relay neuron and goes straight out by the front root. The brain hears about it a moment later.
 
 :::widget flow
 {
@@ -64,31 +77,49 @@ The cord is not only a cable. It can act on its own in a **reflex**: touch a hot
 }
 :::
 
-### The twelve cranial nerves at a glance
-Twelve pairs of nerves leave the brain itself, mostly from the brainstem. They are numbered with Roman numerals from front to back. At this level, know what each one does in everyday words.
+Doctors tap your knee to test such a loop. A reflex that is lost, or far too strong, tells them where the wiring is damaged.
+
+### Send the signal two ways
+Picture a cup of tea that is far too hot. You can put it down because you decided to, and that takes the long road up to the brain and back. Or your hand can let go by itself, on the short road through the cord. Send the signal both ways. Which is faster, and what did the shortcut skip?
+
+:::widget link
+{"home":"brain/1.1","kind":"nervoussystem","title":"The hot cup: brain route or reflex","note":"New here: send a signal and compare the long road through the brain with the short road through the spinal cord.","with":{"start":"signal"}}
+:::
+
+### The twelve cranial nerves
+Twelve pairs of nerves leave the brain itself, most of them from the brainstem. These are the [[cranial nerves = twelve pairs of nerves that leave the brain directly and serve mostly the head and neck]]. They are numbered with Roman numerals from front to back. Find them on the underside of the brain.
 
 :::widget figure
 {"id": "brain-inferior"}
 :::
 
-| Number and name | What it does in plain words |
-|---|---|
-| I Olfactory | Smell |
-| II Optic | Sight |
-| III Oculomotor | Moves the eye in most directions, lifts the eyelid, narrows the pupil |
-| IV Trochlear | Moves the eye down and in (as when reading or walking downstairs) |
-| V Trigeminal | Feeling in the face; chewing muscles |
-| VI Abducens | Moves the eye outwards |
-| VII Facial | Moves the face; taste at the front of the tongue; tears and saliva |
-| VIII Vestibulocochlear | Hearing and balance |
-| IX Glossopharyngeal | Swallowing; taste at the back of the tongue |
-| X Vagus | The long "wanderer": heart, lungs, gut; voice box |
-| XI Accessory | Shrugging the shoulders, turning the head |
-| XII Hypoglossal | Moves the tongue |
-
 :::mnemonic Names: "Oh Oh Oh To Touch And Feel Very Good Velvet, Ah Heaven"
 **O**lfactory, **O**ptic, **O**culomotor, **T**rochlear, **T**rigeminal, **A**bducens, **F**acial, **V**estibulocochlear, **G**lossopharyngeal, **V**agus, **A**ccessory, **H**ypoglossal. The Beginner level adds which are sensory, motor or both.
 :::
+
+### Nerves I to VI: smell, sight and eye movement
+Learn each one in everyday words first. Three of these six only move the eyes.
+
+| Number and name | What it does |
+|---|---|
+| I Olfactory | Smell |
+| II Optic | Sight |
+| III Oculomotor | Moves the eye in most directions, lifts the lid, narrows the pupil |
+| IV Trochlear | Moves the eye down and in, as when walking downstairs |
+| V Trigeminal | Feeling in the face; chewing |
+| VI Abducens | Moves the eye outwards |
+
+### Nerves VII to XII: face, hearing, throat, tongue
+| Number and name | What it does |
+|---|---|
+| VII Facial | Moves the face; taste at the front of the tongue; tears and saliva |
+| VIII Vestibulocochlear | Hearing and balance |
+| IX Glossopharyngeal | Swallowing; taste at the back of the tongue |
+| X Vagus | The "wanderer": heart, lungs, gut and voice box |
+| XI Accessory | Shrugs the shoulders, turns the head |
+| XII Hypoglossal | Moves the tongue |
+
+The [[vagus = cranial nerve ten, which slows the heart and serves the lungs and gut]] matters most in psychiatry. It slows the heart, and it carries news from the gut up to the brain.
 
 :::widget sort
 {
@@ -104,16 +135,20 @@ Twelve pairs of nerves leave the brain itself, mostly from the brainstem. They a
 }
 :::
 
-### Wrapped and floating: meninges and CSF
-The brain is soft, about as firm as set curd. It is protected in four ways:
+### Wrapped and floating
+The living brain is about as firm as set curd. Four things protect it.
+
 1. **Bone**: the skull and the backbone.
-2. **Meninges**: three wrappings. From outside in: the tough **dura mater**, the web-like **arachnoid mater**, and the thin **pia mater** stuck to the brain's surface.
-3. **Cerebrospinal fluid (CSF)**: a clear, watery fluid in the space under the arachnoid and inside the ventricles. The brain floats in it, so its working weight drops to a few tens of grams.
-4. **The blood-brain barrier**: tightly sealed blood vessel walls that keep many substances out.
+2. [[Meninges = the three thin wrappings around the brain and spinal cord]]: three wrappings. From outside in, the tough **dura mater**, the web-like **arachnoid mater** and the thin **pia mater**.
+3. [[Cerebrospinal fluid (CSF) = the clear fluid in and around the brain that cushions it]]: a clear, watery fluid inside the ventricles and under the arachnoid. The brain floats in it, so it presses down with only a few tens of grams.
+4. The [[blood-brain barrier = tightly sealed blood vessel walls that keep many substances out of the brain]]: tightly sealed vessel walls that keep many substances out. A medicine must cross it to work on the mind.
 
 :::widget figure
 {"id": "ventricles"}
 :::
+
+### From the skin to the brain
+Each layer has its own emergency. Open them from the top and notice where the blood collects.
 
 :::widget layers
 {
@@ -131,6 +166,17 @@ The brain is soft, about as firm as set curd. It is protected in four ways:
 }
 :::
 
+:::safety Three things not to miss
+- An older person, or a heavy drinker, who becomes confused days or weeks after a small fall may have slow bleeding under the dura. It can look like dementia, delirium or depression, and an operation can cure it. Ask about falls. People on blood thinners are at higher risk.
+- A sudden "worst headache of my life" may be a burst vessel under the arachnoid.
+- Fever with headache, stiff neck and confusion may be meningitis.
+
+All three go to hospital at once.
+:::
+
+### CSF is always being made
+CSF is not a still pond. It is made mainly by the [[choroid plexus = small tufts of tissue inside the ventricles that make the brain's fluid]], flows through the ventricles, washes over the brain and drains back into the blood.
+
 :::widget guess
 {
  "prompt": "An adult has about 150 millilitres of CSF at any moment. How much new CSF does the body make in a day?",
@@ -140,20 +186,28 @@ The brain is soft, about as firm as set curd. It is protected in four ways:
  "unit": "millilitres a day",
  "answer": [400, 600],
  "reveal": "About 500 millilitres a day, so the whole volume is replaced three to four times a day. It is made mainly by the choroid plexus inside the ventricles and drains back into the blood. If the drainage is blocked, fluid builds up: hydrocephalus.",
- "clinician": "CSF is secreted mainly by the choroid plexus of the lateral, third and fourth ventricles, flows lateral ventricles to third ventricle (through the interventricular foramina) to the cerebral aqueduct to the fourth ventricle, exits through the foramina of Luschka and Magendie into the subarachnoid space, and is absorbed through the arachnoid granulations into the dural venous sinuses. Normal opening pressure at lumbar puncture is roughly 10 to 20 cm of water in a lying adult."
+ "clinician": "The fluid is made in the four ventricles. It passes from the two side ventricles to the third, down a narrow canal called the aqueduct to the fourth, and out into the space under the arachnoid. It drains back into the large veins. The narrow canal is where a blockage most easily happens. In an adult lying down, the normal pressure at a spinal tap is roughly 10 to 20 cm of water."
 }
 :::
 
-### Fed by blood
-The brain is about 2 per cent of body weight but uses about a fifth of the body's oxygen and glucose. It cannot store fuel. Four arteries feed it: two **carotid arteries** at the front of the neck and two **vertebral arteries** at the back, which join in a ring under the brain called the **circle of Willis**. If blood stops for a few minutes, neurons begin to die.
+If the flow is blocked, fluid builds up and presses on the brain. This is [[hydrocephalus = too much fluid building up inside the brain]]. In an older person, a slow form can bring a shuffling walk, loss of bladder control and poor memory. It is one of the [[reversible causes of dementia -> neurocognitive/2.6]].
+
+### Fed by blood, minute by minute
+The brain cannot store fuel. It takes about a fifth of the body's oxygen and sugar and needs it without a pause. If blood stops for a few minutes, neurons begin to die.
+
+Four arteries bring it: two **carotid arteries** at the front of the neck and two **vertebral arteries** at the back. They join in a ring under the brain, the [[circle of Willis = a ring of arteries under the brain that joins its four supply vessels]]. If one road narrows slowly, the ring can sometimes send blood round another way.
 
 :::widget figure
 {"id": "circle-of-willis"}
 :::
 
-A **stroke** is sudden loss of brain function from a blood vessel problem:
-- **Ischaemic stroke** (about 85 per cent): a vessel is blocked by a clot.
-- **Haemorrhagic stroke** (about 15 per cent): a vessel bursts and bleeds.
+### Stroke: blocked or burst
+A [[stroke = sudden loss of brain function because a blood vessel is blocked or has burst]] is a sudden loss of brain function from a blood vessel problem.
+
+- **Ischaemic stroke**, about 85 in 100: a clot blocks a vessel.
+- **Haemorrhagic stroke**, about 15 in 100: a vessel bursts and bleeds.
+
+From outside they can look the same, yet the treatment for one would be deadly in the other. So a scan comes first.
 
 :::widget compare
 {
@@ -172,6 +226,9 @@ A **stroke** is sudden loss of brain function from a blood vessel problem:
 }
 :::
 
+### The first hour decides
+Remember **FAST**: **F**ace drooping, **A**rm weak, **S**peech slurred, **T**ime to call 112. Note the time the person was last well, because it decides which treatments are still possible.
+
 :::widget decide
 {
  "scene": "Mrs Fernandes, 63, in Goa, is at a family lunch when her speech becomes slurred and her right arm drops. Her son says, 'She is just tired and upset about the wedding. Let her rest tonight and we will see the doctor tomorrow.'",
@@ -184,12 +241,12 @@ A **stroke** is sudden loss of brain function from a blood vessel problem:
 }
 :::
 
-:::student
-Stroke matters to psychology too. About a third of stroke survivors develop depression, and anxiety, apathy and personality change are common. A psychologist on a stroke ward who knows the brain can tell a sad reaction from apathy caused by the lesion itself.
-:::
+Your work does not end when the danger is over. About a third of people have depression after a stroke, and anxiety and [[apathy = loss of drive and interest, without necessarily feeling sad]] are common. Apathy can come from the damage itself. The person is not sad and not lazy: the starter motor is hurt. Ask "Are you unhappy, or do you just not feel like starting anything?"
 
-:::clinician
-The neural plate appears around day 16 to 18 after fertilisation; the anterior neuropore closes around day 25 and the posterior around day 27 to 28. The prosencephalon divides into telencephalon (cerebral hemispheres) and diencephalon (thalamus, hypothalamus); the rhombencephalon into metencephalon (pons, cerebellum) and myelencephalon (medulla), giving the five secondary vesicles. Neural crest derivatives include dorsal root and autonomic ganglia, Schwann cells, adrenal medulla chromaffin cells and melanocytes. Valproate carries the highest neural tube defect risk among mood stabilisers (about 1 to 2 per cent for spina bifida, several times background), with dose-related risks for major malformations and lower child IQ; carbamazepine also raises neural tube risk. In India, the Mental Healthcare Act and national guidance both stress counselling women of childbearing potential; check current national advice on valproate in girls and women. Chronic subdural haematoma is a classic reversible cause of fluctuating confusion in older drinkers and patients on anticoagulants: ask about falls and look for a lucid interval.
+:::deeper Embryo dates and the five bulges
+The upper opening of the tube closes around day 25 and the lower around day 27 or 28. The three bulges then become five. The forebrain divides into the *telencephalon* (the two cerebral hemispheres) and the *diencephalon* (thalamus and hypothalamus). The midbrain stays as one. The hindbrain divides into the *metencephalon* (pons and cerebellum) and the *myelencephalon* (medulla).
+
+The neural crest also forms the inner part of the adrenal gland, which makes adrenaline, and the pigment cells of the skin. That explains why some inherited illnesses affect both skin and nerves.
 :::
 
 :::recall
@@ -207,41 +264,74 @@ Q: Folic acid is advised before conception mainly because:
 - *The neural tube closes within the first month, often before pregnancy is known
 - It replaces valproate as a mood stabiliser
 - It prevents all birth defects
-> The tube closes very early, so protection must already be in place.
+> The tube closes by about day 28, often before a woman knows she is pregnant, so the folic acid must already be there. It is not given to raise later IQ in all cases. It does not replace valproate, because it has no effect on mood. It lowers the risk of tube defects and does not prevent all birth defects.
 
 Q: A man touches a hot iron and pulls his hand back before he feels pain. This is possible because:
 - The cerebellum plans the movement
 - *A spinal reflex arc links sensory and motor neurons inside the cord
 - The vagus nerve controls the arm
 - Pain travels faster than touch to the cortex
-> Spinal reflexes act without waiting for the brain.
+> In a spinal reflex, sensory and motor neurons are linked inside the cord, so the hand moves before the brain feels the pain. The cerebellum smooths movement and did not plan this one. The vagus serves the heart and gut, not the arm. Pain travels more slowly than touch, not faster.
 
 Q: An older man who drinks heavily has fluctuating confusion since a fall a fortnight ago. The bleed most likely to explain this lies:
 - *Under the dura (chronic subdural haematoma)
 - Inside the cerebellum
 - In the vagus nerve
 - In the pineal gland
-> Torn bridging veins under the dura bleed slowly after minor falls.
+> Small veins under the dura tear in a minor fall and bleed slowly, so the confusion comes and goes over days or weeks. A bleed inside the cerebellum would bring sudden vomiting and a staggering walk. The vagus is a nerve and does not bleed into confusion. The pineal gland only makes melatonin.
 :::
 
-## 1.7 How we know about the brain, and how it changes [core][starting]
-How do scientists know that the left side handles speech, or that a part of the brain stores new memories? Five kinds of evidence, each with strengths and weak spots. Then one big idea that runs through this whole module: the brain changes with experience.
+## 1.7 How we know the brain, and how it changes [core][starting]
+Everything so far was stated as fact. How does anyone know that speech sits on the left, or that one small area stores new memories? People looked, tested and argued for more than 150 years. Here are the kinds of evidence, and the weak spot of each. Then comes the idea that gives every therapist hope: the brain changes with experience.
 
-### Five ways of knowing
+### Learning from damage
+The oldest method is sad and simple. One part of the brain is damaged, and you see what the person can no longer do. The damaged spot is called a [[lesion = a damaged area in the brain or another part of the body]].
+
+:::example Broca's patient and a Kolkata clinic today
+Broca's patient Louis Leborgne was nicknamed "Tan" because it was the only syllable he could say, though he understood speech well. Broca linked his loss to a damaged area in the left frontal lobe. Today a neurologist in Kolkata sees a 58-year-old with the same pattern after a stroke and an MRI finds the damage in the same place within an hour. The method has changed; the logic of linking a loss to a place has not.
+:::
+
+The weak spot: damage is rarely neat, and the rest of the brain reorganises afterwards. A person's loss tells you that the area was **needed**. It does not tell you that the area did the job alone.
+
+### Recording the brain's electricity
+Damage shows what is missing. To see a healthy brain at work, you have to listen in. Neurons work with electricity, so metal discs on the scalp can pick up their rhythm. This is the [[EEG = a recording of the brain's electrical rhythm from the scalp]]. **Hans Berger** recorded the first one from a human in the 1920s and published it in **1929**.
+
+An EEG catches changes within thousandths of a second. That makes it the right test for a seizure that nobody can see. Its weak spot is place: from the scalp it is hard to tell exactly where a signal began.
 
 :::widget figure
-{"id": "eeg-1020"}
+{"id": "eeg-10-20"}
 :::
 
-| Method | What it does in plain words | A famous example | Weak spot |
-|---|---|---|---|
-| **Studying damage (lesions)** | See what a person cannot do after injury to one area | In 1861 Paul Broca's patient "Tan" could say only one word; after his death Broca found damage in the left frontal lobe | Damage is rarely neat; the brain also reorganises |
-| **Recording electricity** | Electrodes on the scalp pick up the brain's rhythms (EEG) | Hans Berger recorded the first human EEG in 1929 | Shows timing well but not exactly where |
-| **Pictures of structure** | CT (X-rays) and MRI (magnets) show the shape of the brain | MRI showing shrinkage of the hippocampus in Alzheimer's disease | A picture of structure says nothing about activity |
-| **Pictures of activity** | Functional MRI tracks blood oxygen; PET tracks sugar use or a chemical | Seeing language areas work while someone reads | Slow, indirect, easy to over-read |
-| **Changing activity** | Magnetic pulses (TMS) briefly switch an area up or down | A TMS pulse over the motor cortex makes the thumb twitch | Reaches only areas near the surface |
+### Pictures of structure, pictures of activity
+Scans come in two kinds, and mixing them up is a common mistake.
 
-Two more come from families and animals: **twin and adoption studies** separate genes from upbringing, and **animal studies** let scientists test causes directly, though animals are not people.
+- **Structure**: what does it look like? [[CT = a quick scan made with X-rays, good for bleeding and bone]] and [[MRI = a detailed scan made with strong magnets, without X-rays]] show the shape. An MRI can show that the hippocampus has shrunk in Alzheimer's disease.
+- **Activity**: what is it doing? [[Functional MRI = a scan that follows blood oxygen to see which areas work harder]] follows blood oxygen. [[PET = a scan that follows a weak radioactive tracer, such as labelled sugar]] follows sugar use or a chosen chemical.
+
+A structure scan is like a photograph of an office building. An activity scan shows which lights are on. Neither shows what the people inside are saying.
+
+:::trap One bright spot is not "the centre" for anything
+Pictures of activity show where blood flow rises **more** in one task than another. A glowing amygdala does not mean "the fear centre is switched on"; the amygdala responds to many things. Treat headlines like "scientists find the love centre" with suspicion.
+:::
+
+### Changing activity, and comparing families
+To prove that an area causes something, you must change it and see what follows.
+
+- **TMS** sends short magnetic pulses through the skull. One pulse over the movement area makes the thumb twitch. It reaches only the parts near the surface. Repeated pulses are also a treatment for depression.
+- **Twin and adoption studies** separate genes from upbringing. If identical twins are more alike than non-identical twins, genes play a part.
+- **Animal studies** can test causes directly, but animals are not people.
+
+### Five ways of knowing, side by side
+Read the last column first. A good clinician knows what each test **cannot** say.
+
+{rows}
+| Method | Good for | Weak spot |
+|---|---|---|
+| **Damage (lesions)** | What an area is needed for | Damage is rarely neat; the brain reorganises |
+| **EEG** | Exact timing, seizures | Poor at saying where |
+| **CT and MRI** | Bleeding, tumours, shrinkage | Says nothing about activity |
+| **Functional MRI and PET** | Which areas work harder | Slow, indirect, easy to over-read |
+| **TMS** | Testing cause by changing an area | Reaches only the surface |
 
 :::widget sort
 {
@@ -258,20 +348,21 @@ Two more come from families and animals: **twin and adoption studies** separate 
 }
 :::
 
-:::example Broca's patient and a Kolkata clinic today
-Broca's patient Louis Leborgne was nicknamed "Tan" because it was the only syllable he could say, though he understood speech well. Broca linked his loss to a damaged area in the left frontal lobe. Today a neurologist in Kolkata sees a 58-year-old with the same pattern after a stroke and an MRI finds the damage in the same place within an hour. The method has changed; the logic of linking a loss to a place has not.
-:::
-
-:::trap One bright spot is not "the centre" for anything
-Pictures of activity show where blood flow rises **more** in one task than another. A glowing amygdala does not mean "the fear centre is switched on"; the amygdala responds to many things. Treat headlines like "scientists find the love centre" with suspicion.
-:::
-
 ### The brain changes with experience
-**Neuroplasticity** means that the brain's connections, and even its size in places, change with use. Some examples you can quote:
-- **London taxi drivers**, who memorise thousands of streets, have a larger back part of the hippocampus (a memory area for places) than bus drivers who follow fixed routes, and the difference grows with years of driving.
-- **Learning to read as an adult**: women in villages in Uttar Pradesh who learned to read Hindi over six months showed changes not only in the cortex but deep in the visual system, in the thalamus and brainstem.
-- **Recovery after stroke**: practice helps nearby areas take over lost work, which is why early, intense rehabilitation matters.
-- **Use it or lose it**: unused connections are pruned, especially in childhood.
+[[Neuroplasticity = the brain's ability to change its connections with use and experience]] means that connections, and even the size of some areas, change with use.
+
+- **A new skill as an adult.** Women in villages in Uttar Pradesh learned to read Hindi over six months. Their brains changed, not only in the cortex but also deep down, in the thalamus and brainstem.
+- **After a stroke.** Practice helps nearby areas take over lost work. This is why early and regular rehabilitation matters.
+- **Use it or lose it.** Connections that are not used are removed, above all in childhood.
+
+:::analogy Footpaths across a college lawn
+New students walk wherever they like; within a term the grass wears into paths where most people walk, and the rest grows back. The brain makes paths the same way: what is used is strengthened, what is not used fades.
+:::
+
+This is the biology under your future work. Practising a new response in therapy is walking a new path until it holds. See how this is used in [[exposure therapy -> anxiety/3.1]].
+
+### Two kinds of driver
+How do we know that experience came first, and not a special brain? One famous study compared two groups who drove as many hours but used their memory differently.
 
 :::widget compare
 {
@@ -290,12 +381,17 @@ Pictures of activity show where blood flow rises **more** in one task than anoth
 }
 :::
 
-### Sensitive periods: some windows close
-Some kinds of learning are easiest, or only possible, at certain ages. A baby born with dense cataracts in both eyes needs surgery in the first months, or vision never develops fully even after later surgery, because the visual cortex wires itself up early. Accents in a new language and some social skills follow softer windows. This is one reason early childhood neglect does such lasting harm, and why early help for children matters so much.
+The follow-up settled it. The same area grew only in trainees who learned the map and passed the test.
 
-:::analogy Footpaths across a college lawn
-New students walk wherever they like; within a term the grass wears into paths where most people walk, and the rest grows back. The brain makes paths the same way: what is used is strengthened, what is not used fades.
-:::
+### Some windows close
+Some learning is easiest, or only possible, at certain ages. Such a time is a [[sensitive period = a time in life when the brain learns something most easily]].
+
+Take vision. A baby born with dense cataracts in both eyes needs surgery in the first weeks or months of life. If it is left for years, sight never develops fully even after the lens is cleared, because the visual cortex wires itself up early.
+
+Softer windows exist for the accent of a new language and for some social skills. Severe neglect in early childhood does lasting harm for the same reason. In one study, children who moved from an orphanage to a foster family before about two years of age did better than those who moved later. Early help is worth more than late help, and late help is still worth giving.
+
+### The "brain scan test" for your child
+You will be asked about claims like this one, often by a worried parent who has already been told a price.
 
 :::widget decide
 {
@@ -309,8 +405,10 @@ New students walk wherever they like; within a term the grass wears into paths w
 }
 :::
 
-:::clinician
-Each method answers a different question: lesions and stimulation (TMS, optogenetics in animals) test whether a region is necessary; recording and functional imaging show correlation. Spatial and temporal resolution trade off: EEG and MEG resolve milliseconds but localise poorly; fMRI localises to millimetres but the haemodynamic response lags by several seconds; PET is slower still but can image specific receptors and transporters. In Maguire's taxi-driver work the posterior hippocampal grey matter was larger and the anterior hippocampus smaller, and a later longitudinal study of trainees showed growth only in those who qualified, strengthening the causal claim. Sensitive periods: Hubel and Wiesel's monocular deprivation experiments in kittens established ocular dominance plasticity; the human counterpart is amblyopia, treated by patching in early childhood. The Bucharest Early Intervention Project showed that children moved from institutions to foster care before about two years did better on IQ and EEG measures than those moved later, a strong human example of timing in plasticity.
+:::deeper Need, link and speed: weighing brain evidence
+Two questions sort almost every brain study. First, does it test **need** or only a **link**? Damage and TMS change an area, so they test whether it is needed. EEG and functional MRI only watch, so they show a link.
+
+Second, how sharp is it in **time** and in **place**? EEG is sharp in time and poor in place. Functional MRI is sharp in place, within a few millimetres, but blood flow lags several seconds behind the neurons. PET is slower still, yet it can count a single kind of receptor, which nothing else here can do.
 :::
 
 :::recall
@@ -327,20 +425,21 @@ Q: Which method has the best timing precision (milliseconds) for brain activity?
 - *EEG
 - PET
 - Functional MRI
-> EEG records electrical activity directly as it happens.
+> EEG picks up electrical activity as it happens, within milliseconds. CT is a still picture of structure. PET needs minutes to collect its signal. Functional MRI follows blood flow, which lags by several seconds.
 
 Q: A newspaper says, "Scientists find the guilt centre: it lights up on brain scans." The best response is:
 - Accept it, since scans are objective
 - *Be cautious: one area's extra activity in one task does not make it the centre of a feeling
 - Conclude guilt is not real
 - Conclude scans are useless
-> Regions do many jobs; a single bright spot cannot define a feeling.
+> One area working harder in one task does not make it the centre of a feeling, so be cautious. Scans are measured by machines but read by people, so "objective" does not settle it. Guilt is real whatever a scan shows. Scans are useful for the right question, so they are not useless.
 
 Q: Taxi drivers' larger posterior hippocampus that grew with years in the job is evidence for:
 - The 10 per cent myth
 - *Neuroplasticity driven by experience
 - Left-brain dominance
 - Genetic determinism
-> Use changes structure.
+> The area grew with years in the job, which is neuroplasticity driven by experience. The 10 per cent myth is false and has nothing to do with it. Left-brain dominance is about language, and this area is on both sides. Genetic determinism would mean that training makes no difference, and it did.
 :::
+
 `;

@@ -1,37 +1,48 @@
-/* Module · Brain and behaviour, new Advanced sections: neuroendocrine tests, sleep and circadian biology in psychiatry, neuroimaging and psychophysiology by disorder, neuroinflammation and the gut-brain axis. Original text written for VIBHA School of Psychology. */
+/* Module · Brain and behaviour, Advanced sections: neuroendocrine tests, sleep and circadian biology in psychiatry, neuroimaging and psychophysiology by disorder, neuroinflammation and the gut-brain axis. Original text written for VIBHA School of Psychology. */
 
 export const advEndocrine = String.raw`
 ## 6.1 Neuroendocrine tests and hormones in psychiatry [core][advanced]
-From the 1970s to the 1990s, psychiatrists hoped that hormone "challenge tests" would become blood tests for depression. They did not, but the findings shaped biological theories, still appear in every postgraduate psychiatry and psychology syllabus, and a few remain clinically useful. Learn each test as a protocol, a finding, and a reason it failed as a diagnostic tool.
+Diabetes has a blood test. Why has depression none? For twenty years psychiatrists believed that hormones would provide one. They gave a small push to [[a hormone axis -> brain/4.3]] and measured the answer. The hope failed, but the tests taught us how stress systems differ between illnesses, and a few of the results still help in clinic. Learn each one in three steps: the idea, the finding, and why it is not a diagnosis.
 
-### The dexamethasone suppression test (DST)
-**The logic**: dexamethasone is a potent synthetic steroid that acts on pituitary glucocorticoid receptors and should switch off ACTH and therefore cortisol for about a day. If cortisol "escapes", feedback is weak.
+### Which hormone tests do help today?
+Start with what you will really use. In a person with new or stubborn mood symptoms, the useful tests look for a **medical cause**:
 
-| Step | Protocol |
-|---|---|
-| 1 | 1 mg dexamethasone by mouth at 11 pm |
-| 2 | Plasma cortisol next day at 4 pm and 11 pm (some protocols add 8 am) |
-| 3 | Cortisol above about 5 micrograms per decilitre at any point means **non-suppression** |
+- **TSH** for the thyroid, in first episodes, in poor response, and in everyone on lithium
+- **calcium** and **kidney function** in people on lithium
+- **prolactin** when periods stop, milk appears or sexual function changes
+- a **pregnancy test** whenever periods stop
+- **cortisol tests**, ordered by a physician, when the body looks like Cushing's or Addison's disease
 
-**Findings** (Bernard Carroll's work from the late 1970s):
-- Non-suppression in about **40 to 60 per cent** of inpatients with melancholic depression, higher still in **psychotic depression**, and in about 20 to 40 per cent of outpatients.
-- It tends to **normalise with recovery**; persistent non-suppression after apparent recovery predicts **relapse**.
+None of these diagnoses depression. They find something else that can be treated.
 
-**Why it failed as a test**:
-- **Low specificity**: non-suppression also occurs in mania, dementia, anorexia nervosa and weight loss, alcohol use and withdrawal, acute stress, pregnancy, Cushing's syndrome and severe physical illness.
-- **Drug interference**: enzyme inducers (carbamazepine, phenytoin, barbiturates) clear dexamethasone faster, giving **false positives**; high-dose benzodiazepines and steroids can give false negatives.
-- **Low sensitivity** in outpatients.
+### The dexamethasone test: does the brake work?
+Cortisol normally switches off its own production. **Dexamethasone** is a strong artificial steroid. Give it at night, and the pituitary should believe that there is plenty of cortisol and stay quiet for about a day. This is the [[dexamethasone suppression test = a test of whether a dose of steroid switches off the body's own cortisol]], or **DST**.
 
-The **combined dexamethasone and CRH test** (Florian Holsboer's group) is more sensitive to HPA dysregulation but remains a research tool.
+1. 1 mg of dexamethasone by mouth at 11 pm.
+2. Blood cortisol the next day at 4 pm and 11 pm.
+3. If cortisol is above about 5 micrograms per decilitre, it has "escaped". This is **non-suppression**: the brake is weak.
 
-:::widget stress
-{
- "caption": "Picture the DST on this loop: dexamethasone acts at the pituitary like a strong dose of cortisol. In a healthy person ACTH and cortisol fall and stay low. In melancholic depression, with weaker glucocorticoid receptor feedback and high CRH drive, cortisol escapes by the next afternoon."
-}
+:::widget link
+{"home":"brain/4.1","kind":"stress","title":"The stress loop, with the DST in mind","note":"Dexamethasone works at the pituitary like a big dose of cortisol. In a healthy person ACTH and cortisol fall and stay low. In melancholic depression cortisol escapes by the next afternoon."}
 :::
 
-### PTSD: the opposite pattern
-Rachel Yehuda's studies found that many people with chronic **PTSD** have **normal or low** baseline cortisol, **more** glucocorticoid receptor sensitivity, and **exaggerated suppression** on a low-dose DST: an oversensitive brake rather than a weak one. Exams like this contrast.
+### What the DST found, and why it failed
+**Bernard Carroll** found non-suppression in about 40 to 60 per cent of inpatients with **melancholic** depression, and more often still in **psychotic** depression. It usually became normal with recovery. If it did not, relapse was more likely.
+
+So why is it not used? Because a test must also be normal in people *without* the illness.
+
+- **Many other things cause it**: dementia, mania, anorexia nervosa, alcohol withdrawal, pregnancy, severe physical illness, even a stressful week.
+- **Medicines disturb it.** Carbamazepine, phenytoin and barbiturates break dexamethasone down faster, so cortisol escapes in a person who is not depressed. That is a false positive.
+- **It misses most outpatients** with depression.
+
+This is a lesson in [[specificity = how often a test is correctly negative in people without the illness]]. See how it plays out in [[screening and cut-offs -> interview-mse/2.9]].
+
+:::trap The same test, another use
+Physicians still use a 1 mg overnight DST to screen for **Cushing's syndrome**, with a much lower cut-off, about 1.8 micrograms per decilitre. Do not mix the two numbers.
+:::
+
+### PTSD runs the other way
+You might expect every stressed person to have high cortisol. **Rachel Yehuda** found the reverse in many people with long-standing PTSD: cortisol normal or low, and *too much* suppression after a small dose. The brake is not weak. It is oversensitive.
 
 :::widget compare
 {
@@ -50,19 +61,27 @@ Rachel Yehuda's studies found that many people with chronic **PTSD** have **norm
 }
 :::
 
-### The TRH stimulation test
-| Step | Protocol |
-|---|---|
-| 1 | Baseline TSH in the morning |
-| 2 | 500 micrograms of TRH (protirelin) intravenously |
-| 3 | TSH at 15, 30, 60 and 90 minutes |
-| Interpretation | A normal rise is about 5 to 25 units above baseline. A rise **below about 5 to 7** is **blunted**. A rise **above about 25 to 35** is **exaggerated** and suggests **subclinical hypothyroidism** |
+So "stress raises cortisol" is only the start. The pattern depends on the illness, and results vary between studies. The story continues in [[the neurobiology of PTSD -> trauma/4.1]].
 
-**Findings**: a **blunted** TSH response in about **a quarter** of euthyroid depressed patients, probably because the pituitary's TRH receptors are downregulated by excessive hypothalamic TRH (CSF TRH is raised in some depressed patients). Unlike the DST, blunting often **persists after recovery** and has been linked to a higher relapse risk. Blunting also occurs in alcohol use disorder and some other conditions. An **exaggerated** response identifies hidden thyroid failure, which can make depression resistant to treatment; the test was used for this, and in suspected lithium-induced hypothyroidism, before sensitive TSH assays made it largely unnecessary.
+### The TRH test: is the thyroid axis tired?
+Give **TRH** into a vein, 500 micrograms, and measure **TSH** at 15, 30, 60 and 90 minutes. A healthy pituitary answers with a rise of about 5 to 25 units.
 
-### Growth hormone and prolactin challenges
-- **Clonidine** (an alpha-2 agonist) normally raises growth hormone. The response is **blunted** in depression, and in panic and generalised anxiety disorder, suggesting reduced sensitivity of postsynaptic alpha-2 receptors in the hypothalamus. Sleep-related growth hormone release is also reduced in depression.
-- **Fenfluramine** (which releases serotonin) normally raises **prolactin**. A blunted response was found in depression, in impulsive aggression and in people who had made suicide attempts, supporting a serotonin deficit in impulsivity. Fenfluramine was later withdrawn because it damaged heart valves (through 5-HT2B receptors).
+| Answer | Rise in TSH | What it suggests |
+|---|---|---|
+| **Blunted** | Below about 5 to 7 | Found in about a quarter of depressed people with a normal thyroid |
+| **Exaggerated** | Above about 25 to 35 | A thyroid that is quietly failing: [[subclinical hypothyroidism = a thyroid that is just beginning to fail, with raised TSH but normal thyroid hormone]] |
+
+Why blunted? Perhaps because the hypothalamus shouts TRH all day, and the pituitary turns down its hearing by removing receptors. Unlike the DST, blunting often stays after recovery.
+
+Modern TSH tests are so sensitive that nobody needs the TRH test in clinic now. Its lesson remains: a hidden thyroid failure can keep a depression from lifting.
+
+### Two more pushes: clonidine and fenfluramine
+- **Clonidine** stimulates alpha-2 receptors, and growth hormone should rise. In depression, panic disorder and generalised anxiety the rise is **small**. The receptors on the far side of the synapse seem to answer less.
+- **Fenfluramine** releases serotonin, and prolactin should rise. A **small** rise was found in depression, in impulsive aggression and in people who had attempted suicide. It supported a link between low serotonin function and **impulsiveness**.
+
+Fenfluramine was withdrawn as a slimming tablet because it damaged heart valves.
+
+Match each person to a test result.
 
 :::widget sort
 {
@@ -78,27 +97,54 @@ Rachel Yehuda's studies found that many people with chronic **PTSD** have **norm
 }
 :::
 
-### Hormones as treatment and as cause
-| Situation | What to know |
+None of these can tell you who is in danger. Only [[a conversation about suicide -> suicide/2.1]] can.
+
+### When hormones cause the trouble
+Ask about hormones and hormone medicines in every history.
+
+| Cause | What it can do |
 |---|---|
-| **Lithium and the thyroid** | Hypothyroidism (clinical or subclinical) in a substantial minority, commoner in women and with thyroid antibodies; goitre; check TSH before starting and about every six months. Lithium also raises calcium through the parathyroid glands |
-| **T3 augmentation** | Liothyronine 25 to 50 micrograms added to an antidepressant; in the STAR*D trial its remission rate was similar to lithium augmentation and it was better tolerated |
-| **High-dose T4 in rapid cycling** | Used in some rapid-cycling bipolar disorder, which is itself associated with subclinical hypothyroidism |
-| **Steroid psychiatric reactions** | Dose-related, mostly in the first weeks: risk rises steeply above about 40 mg of prednisolone a day; mania and mixed states early, depression on withdrawal |
-| **Premenstrual dysphoric disorder** | Hormone levels are normal; affected women are abnormally **sensitive** to normal hormone changes (symptoms vanish when the cycle is suppressed and return when hormones are added back); SSRIs work within days, even when taken only in the luteal phase |
-| **Postpartum depression** | The sharp fall in progesterone and its neurosteroid metabolite allopregnanolone; brexanolone and zuranolone act at GABA-A receptors |
-| **Perimenopausal depression** | Transdermal oestradiol helps some women in the perimenopause, though not after it |
-| **Hormonal contraception** | A Danish registry study found a small rise in first antidepressant use, highest in adolescents; the absolute risk is low |
-| **Anabolic steroids** | Irritability, aggression, mania; depression and suicidality on withdrawal |
-| **Antiandrogens** | Used with consent in some paraphilic disorders to reduce sexual drive (cyproterone, GnRH agonists) |
+| **Prednisolone and other steroids** | Mania or a mixed state in the first weeks, more likely above about 40 mg a day; depression as the dose falls |
+| **Anabolic steroids** | Irritability, aggression, mania; depression and suicidal thoughts after stopping |
+| **Lithium** | A slow thyroid, goitre, and raised calcium |
+| **Hormonal contraception** | Low mood in a few, most often teenagers; the risk for one person is small |
 
-### Anorexia nervosa: the endocrine picture of starvation
-High cortisol (with DST non-suppression), **low T3** with normal TSH (a "sick euthyroid" adaptation), **low LH and FSH** with loss of periods (hypothalamic amenorrhoea), **high growth hormone with low IGF-1** (resistance), **high ghrelin**, low leptin, and thin bones. Most normalise with weight restoration; giving hormones is not the treatment.
+Lithium needs TSH before starting and about every six months after. A slow thyroid on lithium is treated with thyroid hormone, and the lithium usually goes on.
 
-### Interpreting prolactin
-- Normal is roughly **below 25 ng/mL in women and 20 in men**.
-- **Antipsychotic-induced** rises are usually below about 100 ng/mL (amisulpride and risperidone can go higher); **above about 200** suggests a **prolactinoma**.
-- Rule out pregnancy, hypothyroidism, kidney disease and **macroprolactin** (a large, inactive form that gives a falsely high result).
+:::safety Never stop a steroid suddenly
+If a person becomes manic or psychotic on prednisolone, call the prescribing doctor the same day. Sudden stopping after weeks of use can cause collapse. The dose is lowered under supervision and the mental symptoms are treated meanwhile.
+:::
+
+### When hormones are the treatment
+- **T3**, a thyroid hormone, can be added when an antidepressant alone has not worked. In a large US trial it did about as well as adding lithium and was easier to tolerate. High-dose **T4** has been used in rapid cycling. Both belong to specialists.
+- **Premenstrual dysphoric disorder.** The hormone levels are **normal**. The brain is unusually sensitive to their normal rise and fall. SSRIs can help within days, even when taken only in the second half of the cycle.
+- **Postpartum depression.** After birth, progesterone and its product **allopregnanolone**, which calms through GABA-A receptors, fall steeply. Two newer medicines copy it, as in [[xanomeline-trospium and zuranolone -> frontiers/2.3]].
+- **Around the menopause**, oestradiol helps the mood of some women. It does not do so years later.
+- **Antiandrogens** lower sexual drive in some paraphilic disorders. They are given only with real consent.
+
+### Starvation rewrites the hormones
+In anorexia nervosa the body saves energy like a phone on low battery. It switches off whatever is not needed today.
+
+- **Low**: LH, FSH and oestrogen, so periods stop; T3; leptin; IGF-1
+- **High**: cortisol, growth hormone, ghrelin
+
+TSH is usually normal, so this is not a thyroid illness and thyroid tablets would harm. The bones thin. **Food and weight are the treatment**, and most of this returns to normal with them. Oestrogen tablets do not repair the bones without weight gain. The care itself is in [[anorexia nervosa -> more-disorders/2.1]].
+
+### Reading a prolactin result
+Prolactin is roughly **below 25 ng/mL in women and 20 in men**.
+
+| Level | Think of |
+|---|---|
+| Slightly raised | Stress of the needle, pregnancy, a slow thyroid, kidney disease |
+| Raised, often below about 100 | An antipsychotic; risperidone and amisulpride can go higher |
+| Above about 200 | A **prolactinoma**, until shown otherwise |
+
+Sometimes the laboratory measures **macroprolactin**, a large and inactive form. The number is high and the woman is well.
+
+**Aripiprazole** usually lowers prolactin, so a high level in someone taking it needs another explanation. What to do about a raised level is in [[metabolic, cardiac and other effects -> antipsychotics/2.3]].
+
+### Mr Iyer slows down
+He has done well on lithium for eight years. Now he feels low. What comes first?
 
 :::widget decide
 {
@@ -110,10 +156,6 @@ High cortisol (with DST non-suppression), **low T3** with normal TSH (a "sick eu
   { "label": "Stop lithium because it is causing depression", "verdict": "harm", "outcome": "He relapses into mania two months later.", "why": "Hypothyroidism is treatable while continuing an effective mood stabiliser; abrupt lithium withdrawal raises relapse risk." }
  ]
 }
-:::
-
-:::clinician
-Carroll's 1981 standardised DST reported sensitivity around 40 to 50 per cent and specificity around 90 per cent for melancholia in selected inpatients, but specificity fell to near 70 per cent in heterogeneous psychiatric samples, ending clinical use. Non-suppressors may respond better to biological treatments, and HPA normalisation (on dex/CRH) predicted sustained remission in some studies; glucocorticoid receptor antagonism (mifepristone) was trialled in psychotic depression with mixed results. Low-dose (0.5 mg) DST and enhanced suppression in PTSD reflect increased glucocorticoid receptor responsiveness; FKBP5 genotype and methylation modify this. In anorexia, hypercortisolaemia and low IGF-1 contribute to osteoporosis; oestrogen replacement does not restore bone without weight gain. Subclinical hypothyroidism is associated with poorer antidepressant response and with lithium-associated rapid cycling. In endocrinology, the overnight 1 mg DST screens for Cushing's syndrome with a much lower cut-off (about 1.8 micrograms per decilitre); do not confuse the two uses. Hyperprolactinaemia raises long-term risks of osteoporosis and possibly breast cancer; aripiprazole adjunct (5 to 10 mg) lowers antipsychotic-induced prolactin.
 :::
 
 :::recall
@@ -131,54 +173,55 @@ Q: In the dexamethasone suppression test, a significant proportion of patients w
 - *Failure to suppress cortisol (escape) the next day
 - No cortisol at all
 - A blunted prolactin response
-> Non-suppression reflects weak feedback.
+> Exaggerated suppression is the pattern in PTSD. Failure to suppress, or escape, is right: the brake on cortisol is weak in melancholic depression. No cortisol at all would mean adrenal failure. A prolactin response is not what this test measures.
 
 Q: A false-positive DST (non-suppression without depression) is especially likely in a patient taking:
 - Sertraline
 - *Carbamazepine
 - Lithium
 - Propranolol
-> Enzyme induction speeds dexamethasone clearance.
+> Sertraline does not speed up the breakdown of dexamethasone. Carbamazepine does: it switches on liver enzymes, dexamethasone is gone early, and cortisol escapes. Lithium and propranolol do not have this effect.
 
 Q: Read the assertion and reason. Assertion (A): Blunted TSH response to TRH is found in about a quarter of euthyroid depressed patients. Reason (R): Excess hypothalamic TRH may downregulate pituitary TRH receptors.
 - *Both A and R are true, and R is the correct explanation of A
 - Both A and R are true, but R is not the correct explanation of A
 - A is true, but R is false
 - A is false, but R is true
-> Raised CSF TRH supports this explanation.
+> A is true: the rise in TSH is small in about a quarter. R is true and explains it, because a pituitary that hears TRH all day takes away some of its receptors. Raised TRH in the spinal fluid of some depressed people supports this.
 
 Q: In chronic PTSD, the low-dose DST typically shows:
 - Non-suppression
 - *Exaggerated suppression
 - No change
 - A rise in cortisol
-> Enhanced glucocorticoid feedback.
+> Non-suppression belongs to melancholic depression. Exaggerated suppression is typical of long-standing PTSD, because the brake is oversensitive. It is not true that nothing changes. Cortisol falls, it does not rise.
 
 Q: A prolactin of 280 ng/mL in a woman on a low dose of aripiprazole most suggests:
 - A typical antipsychotic effect
 - *A prolactinoma or other non-drug cause that needs investigation
 - Normal pregnancy only
 - Laboratory error that can be ignored
-> Aripiprazole usually lowers prolactin; very high values need work-up.
+> Aripiprazole usually lowers prolactin, so this is not a typical antipsychotic effect. A prolactinoma or another cause has to be looked for at this level. Pregnancy is possible and must be tested, but it is not the only answer. A result like this is repeated and followed up, never ignored.
 :::
 `;
 
 export const advSleep = String.raw`
 ## 6.2 Sleep and circadian biology for the psychiatrist [core][advanced]
-Almost every psychiatric disorder disturbs sleep, and disturbed sleep worsens almost every disorder. At this level you need the sleep laboratory findings in each disorder, the molecular clock, the chronotherapies that act within days, and how medicines change sleep architecture.
+Ask any person with a mental illness how they slept, and you will hear the illness. Sleep goes wrong before a relapse, during it, and often long after. It works in the other direction too: mend the sleep, and much else improves. Here you go below [[the stages and the two processes -> brain/4.4]], down to the clock inside the cell, and up to treatments that use nothing but light and timing.
 
-### The molecular clock
-Inside nearly every cell, and most tightly in the SCN, a **transcription-translation feedback loop** keeps a roughly 24-hour rhythm:
-1. Two proteins, **CLOCK and BMAL1**, pair up and switch on the **Period (PER)** and **Cryptochrome (CRY)** genes.
-2. PER and CRY proteins build up, enter the nucleus and **switch off** CLOCK and BMAL1.
-3. PER and CRY are slowly degraded (timed by kinases such as casein kinase 1 and GSK-3), releasing the brake, and the cycle restarts.
-4. Light reaches the SCN through melanopsin cells and resets the loop by inducing PER.
+### Ask about sleep in every risk assessment
+**Insomnia and nightmares raise the risk of suicide**, even when depression is taken into account. Someone who has lain awake for a week is tired, hopeless and alone at 3 am. So ask:
 
-:::widget figure
-{"id": "sleep-centres", "focus": ["scn", "pineal"]}
+- "How many hours did you sleep last night? And the nights before?"
+- "What goes through your mind when you lie awake?"
+- "Do you ever think then of ending your life?"
+
+:::safety Two hours of sleep and full of energy
+A person with bipolar disorder who sleeps little and is **not tired** may be entering mania. Call the treating team the same day. Do not wait for the next appointment.
 :::
 
-Jeffrey Hall, Michael Rosbash and Michael Young shared the 2017 Nobel Prize for discovering this loop in fruit flies.
+### A clock inside every cell
+How can a cell know the time? With a loop that takes about 24 hours to go round. Think of a tank with a float: water fills it, the float rises and closes the tap, the tank slowly drains, the float falls, and the tap opens again.
 
 :::widget flow
 {
@@ -195,36 +238,57 @@ Jeffrey Hall, Michael Rosbash and Michael Young shared the 2017 Nobel Prize for 
 }
 :::
 
-**Clinical genetics of the clock**: a PER2 mutation causes **familial advanced sleep phase** (sleeping at 7 pm, waking at 3 am); a CRY1 variant is linked to delayed sleep phase. Mice with a mutated CLOCK gene are hyperactive, sleep less and show mania-like reward seeking, reversed by **lithium**.
+1. Two proteins, **CLOCK and BMAL1**, switch on the genes **PER** and **CRY**.
+2. PER and CRY proteins build up and switch CLOCK and BMAL1 **off**.
+3. Enzymes slowly break PER and CRY down. The brake lifts, and the loop starts again.
 
-:::widget figure
-{"id": "two-process-sleep"}
+Every cell has this loop. The [[SCN = the suprachiasmatic nucleus, the master clock in the hypothalamus]] keeps them all in time, and morning light sets the SCN.
+
+:::widget link
+{"figure":"sleep-centres","title":"Where the master clock sits","note":"Look for two places only: the SCN, which keeps the time, and the pineal gland, which announces the night.","with":{"focus":["scn","pineal"]}}
 :::
+
+### When the clock genes differ
+One of the enzymes that time step 3 is **GSK-3**. **Lithium** blocks it and makes the loop slower. This is one reason to think that lithium steadies mood partly through the clock, an idea taken further in [[from a simple ion to body-clock genes -> stabilisers/5.1]].
+
+- A change in **PER2** runs in families with [[familial advanced sleep phase = an inherited body clock that runs early, with sleep at about 7 pm and waking at 3 am]].
+- A variant of **CRY1** is linked to the opposite, a clock that runs late.
+- Mice with a damaged *CLOCK* gene sleep little and chase rewards as if manic. Lithium calms them.
+
+So a "lark" and an "owl" are partly born, not badly brought up.
+
+### Clock and pressure, day after day
+You know Process S, the pressure, and Process C, the clock. See how far apart they stand at bedtime.
+
+:::widget link
+{"figure": "two-process-sleep", "title": "Sleep pressure and the clock across the day", "note": "This time look at the distance between the two curves, not at the curves."}
+:::
+
+The gap between the two curves is your sleepiness. A night shift asks a person to work when the gap is widest and to sleep when it is closed.
 
 ### Sleep in depression
-:::widget hypnogram
-{}
+About three in four depressed people sleep badly. About one in five sleeps **too much**, more often the young and those with bipolar or atypical depression. In the sleep laboratory, four things are seen:
+
+- **REM comes early**. The first REM period arrives within about an hour, not after 90 minutes. This is [[short REM latency = the first dream sleep comes sooner than usual after falling asleep]].
+- **REM is busier**, with more eye movements: higher **REM density**.
+- **Deep sleep is reduced**, above all in the first cycle.
+- **Waking comes early**, typical of melancholia.
+
+:::widget link
+{"home":"brain/4.4","kind":"hypnogram","title":"A normal night, to compare","note":"In depression, imagine the first REM period moved to the left and the deep N3 blocks at the start made shorter."}
 :::
 
-| Finding | Detail |
-|---|---|
-| Insomnia | In about three-quarters; early morning waking typical of melancholia |
-| Hypersomnia | In about a fifth, more in young people, atypical depression and bipolar depression |
-| **Short REM latency** | First REM often within about an hour of sleep onset instead of about 90 minutes; also in some unaffected relatives |
-| Increased REM density | More eye movements, especially in the first REM period |
-| Reduced slow-wave sleep | Especially in the first cycle |
-| Insomnia as a cause | Persistent insomnia roughly **doubles** the risk of a later depressive episode; treating it with CBT-I also reduces depressive symptoms |
-
-Short REM latency is **not specific**: it also occurs in schizophrenia, OCD, eating disorders, alcohol withdrawal and, most strikingly, narcolepsy.
-
-:::widget figure
-{"id": "hypnogram"}
+:::trap Short REM latency is not a test for depression
+It is also found in schizophrenia, OCD, eating disorders and alcohol withdrawal, and most strikingly in narcolepsy.
 :::
 
-### Chronotherapy: sleep, light and timing as treatments
-- **Total sleep deprivation** ("wake therapy"): keeping a depressed patient awake for one night lifts mood the next day in roughly half, within hours, faster than any medicine except ketamine. Most relapse after the next sleep, so it is combined with **sleep phase advance** (sleeping early for a few nights) and **morning bright light**, and with **lithium** in bipolar depression, a package called **triple chronotherapy**. Risk: a switch into mania in bipolar disorder.
-- **Bright light therapy**: about **10,000 lux for 30 minutes soon after waking**; first-line for **seasonal affective disorder** (described by Norman Rosenthal in 1984), effective as an add-on in non-seasonal and bipolar depression. Side effects: headache, eye strain, and occasionally hypomania.
-- **Melatonin and agomelatine**: timed melatonin shifts the clock; agomelatine (melatonin agonist plus 5-HT2C antagonist) improves sleep and rhythms in depression and needs liver tests.
+### Insomnia is a cause as well as a sign
+Long-lasting insomnia roughly **doubles** the risk of a later depression. So it deserves treatment of its own, not only a line in the depression notes. **CBT for insomnia** also lifts depressive symptoms, and its effect lasts when the course is over. The steps are in [[treating insomnia properly -> stabilisers/2.3]].
+
+One step needs care. **Sleep restriction** shortens the time in bed for a while. In **bipolar disorder** the lost sleep can set off mania, and in **epilepsy** it can set off seizures. There it is changed or left out.
+
+### A night awake that lifts mood
+This sounds impossible: keep a depressed person awake for one night, and next day the mood may be clearly better. In how many?
 
 :::widget guess
 {
@@ -238,10 +302,30 @@ Short REM latency is **not specific**: it also occurs in schizophrenia, OCD, eat
 }
 :::
 
-### Sleep and circadian rhythm in bipolar disorder
-- **Reduced need for sleep** is the most sensitive early warning sign of mania, and **sleep loss** itself can **trigger** mania (Thomas Wehr's observations of switches after nights of lost sleep, including after overnight travel and childbirth).
-- The **social zeitgeber theory** (Cindy Ehlers, Ellen Frank and David Kupfer): life events that disrupt daily routines (meals, sleep, contact with people) destabilise the clock and trigger episodes. **Interpersonal and social rhythm therapy** stabilises these routines.
-- **Lithium** lengthens the circadian period and inhibits GSK-3; some patients are "phase advanced" when manic and delayed when depressed.
+The gain is mostly lost after the next sleep. To hold it, three steps are put together as [[triple chronotherapy = one night without sleep, then earlier sleep, with bright light each morning]], often with lithium in bipolar depression.
+
+:::safety Not a home remedy
+A night without sleep can set off **mania** in bipolar disorder and seizures in epilepsy, and driving after it is dangerous. It is done with a specialist team, never as advice in passing.
+:::
+
+### Light as a medicine
+**Bright light therapy** means about **10,000 lux for 30 minutes soon after waking**. A bright room gives only a few hundred lux; a clear morning outdoors gives 10,000 or more. That is why a morning walk is good advice anywhere in India.
+
+It is a first choice for **seasonal affective disorder**, winter depression first described by **Norman Rosenthal**. It also helps as an add-on in other depressions. Headache and tired eyes are the usual complaints.
+
+Check three things first: **bipolar disorder**, because mood can switch, **eye disease** of the retina, and medicines that make eyes or skin **sensitive to light**.
+
+**Timed melatonin** can move the clock. **Agomelatine** acts on melatonin receptors and helps mood and sleep, but it needs liver blood tests.
+
+### Sleep loss and mania
+In bipolar disorder, sleep is both alarm and trigger. **Less need for sleep** is among the earliest signs of mania. And a night lost to a flight, a wedding, an exam or a new baby can start an episode. **Thomas Wehr** described this pattern.
+
+The [[social zeitgeber theory = the idea that upset daily routines disturb the body clock and so trigger mood episodes]] explains it. A *zeitgeber* is a time-giver: morning light, meals, the 9 am class, the evening call to a mother. When a life event breaks these routines, the clock drifts, and mood follows. **Interpersonal and social rhythm therapy**, from **Ellen Frank**, rebuilds them.
+
+This gives families a task that is not nagging: protect the wake-up time. It belongs in [[the relapse signature -> bipolar/3.5]].
+
+### Neha and the night shift
+How do you respect her wish to work, and her illness?
 
 :::widget decide
 {
@@ -256,30 +340,38 @@ Short REM latency is **not specific**: it also occurs in schizophrenia, OCD, eat
 :::
 
 ### Sleep in other disorders
-| Disorder | Sleep findings and clinical points |
-|---|---|
-| **Schizophrenia** | Insomnia often heralds relapse; reduced slow-wave sleep; **reduced sleep spindles**, even in unmedicated and first-episode patients and in relatives, linked to poor memory consolidation |
-| **PTSD** | Trauma nightmares in REM; hyperarousal and fragmented sleep; **imagery rehearsal therapy**; prazosin helped in early trials but a large later trial was negative |
-| **Anxiety disorders** | Difficulty falling asleep; nocturnal panic attacks arise from N2 and N3, not from dreams |
-| **ADHD** | Delayed melatonin onset and evening chronotype; stimulants can worsen sleep onset |
-| **Alcohol use disorder** | Alcohol shortens sleep onset but suppresses REM early and fragments the second half; in withdrawal, REM rebound and nightmares; persistent insomnia predicts relapse |
-| **Dementia** | **Sundowning**; SCN degeneration; poor sleep may speed amyloid build-up (clearance falls); **REM sleep behaviour disorder** precedes Lewy body dementia and Parkinson's by years |
-| **Suicide** | Insomnia and nightmares are independent risk factors; ask about them in every risk assessment |
 
-### How medicines change sleep
-| Medicine | Effect on sleep |
+| Disorder | What happens to sleep |
 |---|---|
-| Benzodiazepines and Z-drugs | Shorter sleep onset; less N3 and slightly less REM; more N2 and spindles; tolerance and rebound insomnia; Z-drugs can cause complex sleep behaviours |
-| Most antidepressants (SSRIs, SNRIs, tricyclics, MAOIs) | **Suppress REM** and lengthen REM latency (MAOIs most); can unmask REM sleep behaviour disorder and worsen restless legs and periodic limb movements; vivid dreams on stopping |
-| Mirtazapine, trazodone, low-dose doxepin | Sedating through H1 (and 5-HT2) block; trazodone and mirtazapine increase slow-wave sleep |
-| Agomelatine | Resynchronises rhythms without suppressing REM |
-| Lithium | Suppresses REM, increases N3 |
-| Antipsychotics | Sedation (H1), increased slow-wave sleep with some; weight gain raises sleep apnoea risk; restless legs |
-| Stimulants and modafinil | Delay sleep; reduce total sleep |
-| Orexin receptor antagonists | Promote sleep with little change in architecture and less next-day impairment |
+| **Schizophrenia** | Insomnia often announces relapse; **fewer sleep spindles**, also in relatives |
+| **PTSD** | Nightmares of the event, broken sleep |
+| **Panic disorder** | Attacks out of N2 or N3 sleep, without a dream |
+| **ADHD** | The clock runs late; stimulants late in the day make it worse |
+| **Alcohol use** | Falls asleep fast, wakes at 3 am; on stopping, REM comes back with nightmares |
+| **Dementia** | Restless evenings (**sundowning**), day and night reversed |
 
-:::clinician
-Kupfer's early reports established REM latency as a candidate biological marker of depression; meta-analyses show effect sizes are moderate and overlap with other disorders, so it is not diagnostic. The delta sleep ratio (slow-wave activity in the first versus second NREM period) is reduced in depression and predicts recurrence in some studies. Wake therapy response correlates with baseline hyperactivity of the anterior cingulate. Light therapy: 10,000 lux for 30 minutes, or 2,500 lux for about two hours, within an hour of waking; check for retinal disease and photosensitising drugs (some antipsychotics, St John's wort, lithium rarely). Bipolar depression: midday light (rather than morning) was used in one trial to reduce switch risk. CBT-I components are sleep restriction, stimulus control, cognitive therapy, relaxation and sleep hygiene education; sleep restriction can trigger hypomania in bipolar disorder and seizures in epilepsy, so modify it. Restless legs: check ferritin (supplement if below about 75 micrograms per litre), avoid sedating antihistamines, mirtazapine and many SSRIs where possible; dopamine agonists cause augmentation over time, so alpha-2-delta ligands are often preferred first.
+Three practical notes. For trauma nightmares, **imagery rehearsal** helps: by day the person writes a new ending and practises it. **Prazosin** helped in early trials, but a large later one found no benefit. And after alcohol is stopped, insomnia can last for months and pulls people back to drinking, so tell them in advance.
+
+### How medicines change sleep: calming ones
+
+| Medicine | What it does |
+|---|---|
+| Benzodiazepines, Z-drugs | Sleep comes sooner; **less deep sleep**; tolerance; worse insomnia on stopping |
+| Mirtazapine, trazodone | Sedating; more deep sleep |
+| Agomelatine | Steadies rhythm; leaves REM alone |
+| Orexin blockers | Help sleep with little change to its stages |
+| Lithium | Less REM, more deep sleep |
+| Antipsychotics | Sleepy; weight gain can bring **sleep apnoea** |
+
+Z-drugs can make people walk, cook or drive while asleep. If that happens even once, the medicine is stopped with the doctor's help.
+
+### Medicines that disturb sleep
+- **SSRIs, SNRIs, tricyclics and MAOIs suppress REM** and make it come later, MAOIs most. On sudden stopping, REM rushes back with vivid dreams.
+- The same medicines can bring out **REM sleep behaviour disorder** and worsen **restless legs**.
+- **Stimulants and modafinil** delay sleep. Look at the time of the last dose before you add a sleeping tablet.
+
+:::deeper Restless legs: what to check
+Low iron stores are a common and treatable cause, so the doctor checks **ferritin**, even when haemoglobin is normal. Sedating allergy tablets, mirtazapine and many SSRIs can make it worse. Dopamine medicines help at first but can make the legs worse over the years, so other medicines are often tried before them.
 :::
 
 :::recall
@@ -298,61 +390,82 @@ Q: Which of the following sleep EEG changes are classically reported in major de
 - *Shorter REM latency, increased REM density and reduced slow-wave sleep
 - Absent REM sleep
 - Increased sleep spindles only
-> The classic triad of REM changes plus reduced deep sleep.
+> Longer REM latency with more deep sleep is the reverse of what is found. Shorter REM latency, higher REM density and less slow-wave sleep is the classic picture. REM is not absent; it comes early. More spindles alone is not a finding in depression.
 
 Q: Lithium's effect on the circadian clock is thought to involve inhibition of:
 - CLOCK gene transcription directly
 - *Glycogen synthase kinase 3 (GSK-3)
 - Melatonin synthesis
 - Orexin receptors
-> GSK-3 times the breakdown of clock proteins.
+> Lithium does not act straight on the CLOCK gene. It blocks GSK-3, an enzyme that times the breakdown of clock proteins, and so the clock runs slower. Making melatonin and the orexin receptors are not its known target here.
 
 Q: The most common relapse after one night of therapeutic sleep deprivation occurs:
 - After several months
 - *After the next night's recovery sleep
 - Only if antidepressants are stopped
 - Never
-> Hence the combination with phase advance and light.
+> Months would be good news, but the benefit is much shorter. It is usually lost after the next recovery sleep, sometimes after a nap. It does not depend on stopping antidepressants. "Never" is wrong for most people.
 
 Q: A man with bipolar disorder sleeps only three hours for two nights after an overnight flight and then becomes elated and overactive. This illustrates:
 - Seasonal pattern
 - *Sleep loss as a trigger for mania
 - REM rebound
 - Antidepressant switch
-> Protecting sleep is part of relapse prevention.
+> A seasonal pattern follows the time of year. Sleep loss as a trigger for mania fits: two short nights after a flight, then elation. REM rebound means more dreaming after REM was held down. An antidepressant switch would need a new antidepressant.
 
 Q: Familial advanced sleep phase syndrome has been linked to a mutation in:
 - BDNF
 - *PER2
 - COMT
 - APOE
-> Very early sleep and waking times run in such families.
+> BDNF concerns the growth of connections. PER2 is a clock gene, and a change in it makes the clock run early in some families. COMT breaks down dopamine. APOE is linked to the risk of Alzheimer's disease.
 :::
 `;
 
 export const advImaging = String.raw`
 ## 6.4 Neuroimaging and psychophysiology by disorder [core][advanced]
-6.3 covered when to scan and the limits of imaging. Here are the methods in technical depth and the findings that exams ask for, disorder by disorder, plus the bodily measures (skin conductance, heart rate, startle, eye movements) of psychophysiology.
+A father puts a glossy scan on your table and asks, "Can you see his depression in it?" You will hear this often. The honest answer is no. Yet scans have taught us a great deal about groups of people. [[When a scan is needed -> brain/6.3]] you know already. Now learn what each method measures, what has been found in each illness, and what the body itself reveals through sweat, heart and eyes.
 
+### Three rules before any finding
+1. **Groups, not persons.** "Smaller on average" can still mean that most people in the two groups overlap.
+2. **Different is not the cause.** A small area may come before the illness, after it, or from medicines, alcohol or inactivity.
+3. **Early results shrink.** Small studies found large effects. Studies with thousands of people find small ones.
+
+So a scan in psychiatry has one job today: to **find another illness** such as a tumour, a stroke or encephalitis.
 
 :::widget brainslicer
 {"title":"Read a scan in three planes","start":"slice","caption":"Where would you look for an enlarged ventricle in schizophrenia, or a small hippocampus in depression or Alzheimer disease?"}
 :::
 
-### What each method measures
-| Method | Physical basis | Resolution | Best psychiatric uses and findings |
-|---|---|---|---|
-| **CT** | X-ray attenuation | Good spatial, no function | Bleeds, large infarcts, hydrocephalus; the first evidence of **enlarged ventricles** in schizophrenia (Eve Johnstone, 1976) |
-| **Structural MRI** | Proton behaviour in a magnetic field. **T1**: CSF dark, good anatomy. **T2**: CSF and oedema bright. **FLAIR**: CSF suppressed, so white matter lesions stand out | About 1 mm | Atrophy patterns, white matter hyperintensities, hippocampal volume |
-| **Diffusion tensor imaging (DTI)** | Direction of water diffusion along axons; **fractional anisotropy (FA)** high in healthy tracts | Tract level | **Reduced FA** suggests damaged white matter integrity (myelin or axons); widespread in schizophrenia |
-| **Functional MRI (fMRI)** | **BOLD**: deoxyhaemoglobin is paramagnetic; active areas get more oxygenated blood than they use, so signal rises | Millimetres, seconds (the response lags 4 to 6 seconds) | Task activation; resting-state connectivity. BOLD tracks synaptic input (local field potentials) more than spiking output, as Nikos Logothetis showed |
-| **MR spectroscopy (MRS)** | Chemical signatures | Centimetre voxels | N-acetylaspartate (neuronal health), glutamate and glutamine, GABA, choline; brain lithium |
-| **PET** | Positron-emitting tracers (fluorine-18, carbon-11) | About 4 to 5 mm, minutes | FDG for glucose use; **raclopride** for D2 occupancy and dopamine release; F-DOPA for dopamine synthesis; amyloid and tau tracers |
-| **SPECT** | Single-photon tracers, cheaper and more available | Lower than PET | Blood flow (HMPAO); **DaTscan** for the dopamine transporter |
-| **EEG and MEG** | Electrical and magnetic fields of synchronised neurons | Milliseconds; poor localisation (MEG better) | Epilepsy, delirium, ERPs, sleep |
-| **fNIRS** | Near-infrared light through the skull measuring blood oxygen | Surface cortex only | Infants and children: quiet, portable, tolerant of movement |
+:::deeper The dead salmon
+Researchers once scanned a dead salmon while showing it photographs. Without the proper statistical correction, its brain "lit up". Test thousands of points at once, and some will look active by chance. Another study showed that linking brain scans to behaviour reliably needs thousands of people, not thirty.
+:::
 
-The **subtraction method** (Michael Posner, Steven Petersen and Marcus Raichle) compares a task with a control task that differs in one process; Raichle later noticed regions that become **less** active during tasks, the **default mode network**.
+### Methods that show structure
+Which photograph of the city do you need: the buildings, or the roads?
+
+| Method | How it works | Use |
+|---|---|---|
+| **CT** | X-rays from all sides | Fast; bleeds, large strokes, wide ventricles |
+| **MRI, T1** | Magnet and radio waves; fluid is **dark** | Clear anatomy |
+| **MRI, T2** | The same; fluid is **bright** | Swelling |
+| **FLAIR** | T2 with the free fluid turned dark | White matter damage stands out |
+| **DTI** | Follows how water moves along fibres | The cables between areas |
+
+**DTI**, or diffusion tensor imaging, gives a number called [[fractional anisotropy = how strictly water moves in one direction along a nerve cable]], or **FA**. Lower FA suggests that the cable is less intact. It is lower in many tracts in schizophrenia.
+
+MRI uses no X-rays. Ask about metal, pacemakers and fear of narrow spaces.
+
+### Methods that show activity and chemistry
+
+| Method | What it measures | Known for |
+|---|---|---|
+| **fMRI** | Oxygen in the blood | Which areas work together |
+| **PET** | A radioactive tracer | FDG for sugar use; raclopride for D2 receptors; amyloid |
+| **SPECT** | A simpler tracer | Blood flow; **DaTscan** for dopamine endings |
+| **MRS** | Chemicals, by their signal | Glutamate, GABA, a marker of healthy neurons |
+| **EEG, MEG** | Electrical and magnetic fields | Timing to the millisecond |
+| **fNIRS** | Light shone through the skull | Babies: quiet, and they may move |
 
 :::widget sort
 {
@@ -368,43 +481,68 @@ The **subtraction method** (Michael Posner, Steven Petersen and Marcus Raichle) 
 }
 :::
 
-### Schizophrenia
-- **Structure**: enlarged lateral and third ventricles; whole-brain volume a few per cent smaller; reduced grey matter in the **superior temporal gyrus** (more with hallucinations), hippocampus, thalamus and prefrontal cortex; thinner cortex; slightly larger pallidum. Some progression around and after onset, partly related to medicines, cannabis and illness duration.
-- **Function**: **hypofrontality**: less prefrontal activation during executive tasks such as the Wisconsin Card Sorting Test (Daniel Weinberger), first noted in blood-flow studies by David Ingvar and Göran Franzén; auditory cortex and speech areas activate during hallucinations.
-- **Dopamine PET**: **raised presynaptic dopamine synthesis capacity** in the striatum (F-DOPA), present even in people at clinical high risk who later become psychotic; **exaggerated dopamine release** after amphetamine (raclopride displacement, Marc Laruelle and Anissa Abi-Dargham); D2 receptor density itself only slightly raised.
-- **MRS**: raised glutamate in early illness, reduced N-acetylaspartate.
-- **Psychophysiology**: impaired **smooth pursuit eye movements** (first described in 1908 and revived by Philip Holzman), seen in about half to most patients and many unaffected relatives; more **antisaccade** errors; reduced **prepulse inhibition** of startle (David Braff); reduced P50 gating, mismatch negativity and P300; about half are skin-conductance "non-responders".
+A trade-off runs through the list. fMRI knows **where**, within millimetres, but is seconds late. EEG knows **when**, but only roughly where.
 
-### Mood disorders
+### What the coloured spots really mean
+An fMRI does not see thought. It sees blood. When an area works, fresh blood rushes in with more oxygen than it needs. Blood that has lost its oxygen disturbs the magnetic field, so an area with *less* of it gives a stronger signal. This is the [[BOLD signal = the fMRI signal that depends on how much oxygen the blood carries]].
 
-:::widget figure
-{"id": "prefrontal", "focus": ["sgacc", "dlpfc"]}
+To find the area for reading, researchers compare reading with a task that differs in one step only. This is the **subtraction method**. **Marcus Raichle** then noticed areas that grow *quieter* during tasks. They work when the mind wanders, and are called the **default mode network**.
+
+### Schizophrenia: structure
+In 1976 **Eve Johnstone** and her colleagues used the new CT scanner and found **enlarged ventricles** in schizophrenia. It was the first clear sign in living people that this is an illness of the brain.
+
+Later findings, all as group averages:
+
+- larger lateral and third ventricles, and a slightly smaller brain
+- less grey matter in the **superior temporal gyrus**, more so in people who hear voices, and in the hippocampus, thalamus and prefrontal cortex
+- lower FA in many white matter tracts
+
+Some of this is there at the first episode, and some comes later, partly from medicines, smoking and an inactive life. That fits with [[an early cause and a late illness -> brain/5.4]].
+
+### Schizophrenia: activity and dopamine
+- **Hypofrontality.** During a planning task such as the Wisconsin Card Sorting Test, the prefrontal cortex works less.
+- **Voices.** While a person hears a voice, speech and hearing areas are active. To the brain the voice is real. This is a good sentence for families.
+- **Dopamine.** The strongest PET finding: cells in the striatum **make and release more dopamine**. The number of D2 receptors is hardly changed. It can be seen in some people at high risk before the first psychosis.
+
+:::deeper Why some people do not respond
+In some studies, people whose dopamine production is *normal* were more often resistant to ordinary antipsychotics. Their psychosis may run on another path, perhaps glutamate. It fits with [[clozapine and treatment-resistant schizophrenia -> psychosis/2.6]], but no scan is used to choose a medicine.
 :::
 
-- **Depression**: smaller **hippocampus**, especially with recurrent and early-onset illness (large ENIGMA consortium data); reduced grey matter and altered metabolism in the **subgenual anterior cingulate**; **amygdala** over-reacts to negative faces; reduced dorsolateral prefrontal activity with increased ventral limbic activity (Helen Mayberg's limbic-cortical dysregulation model), which normalises with response to medicines, CBT or stimulation; reduced striatal response to reward in anhedonia; raised brain MAO-A binding; white matter hyperintensities in late-life depression.
-- **Bipolar disorder**: more **deep white matter hyperintensities**, enlarged ventricles, thinner frontal and temporal cortex; **lithium-treated** patients have larger hippocampal and grey matter volumes than those not on lithium; MRS suggests mitochondrial energy problems.
+### Mood disorders
+**Depression:**
 
-### Anxiety, OCD and PTSD
-- **OCD**: hyperactivity in the **orbitofrontal cortex, caudate and anterior cingulate** at rest and on symptom provocation; Lewis Baxter's group showed this normalised after successful treatment with **either fluoxetine or behaviour therapy**, an early demonstration that psychotherapy changes brain function. Large error-related negativity.
-- **PTSD**: **smaller hippocampus**; amygdala hyperactivity; reduced ventromedial prefrontal and rostral anterior cingulate activity. Mark Gilbertson's study of identical twins, one of whom went to combat, found that the **unexposed** co-twins of veterans with PTSD also had small hippocampi: a small hippocampus is partly a **pre-existing vulnerability**, not only a result of trauma.
-- **Panic disorder**: hypersensitivity to body signals and to carbon dioxide; panic attacks can be provoked by **sodium lactate** infusion (Pitts and McClure, 1967), 35 per cent carbon dioxide, yohimbine, CCK-4 and caffeine. Donald Klein's **false suffocation alarm** theory proposes an oversensitive brainstem CO2 detector.
+- a slightly smaller **hippocampus**, mainly after many episodes or an early start
+- an **amygdala** that reacts more strongly to sad and angry faces
+- less activity in the dorsolateral prefrontal cortex and more in the **subgenual cingulate**. **Helen Mayberg** showed that this balance shifts back with recovery
+- a weaker answer of the reward area to good news, which is anhedonia seen from inside
 
-### Addiction, ADHD and autism
-- **Addiction**: Nora Volkow's raclopride PET studies found **reduced striatal D2 receptor availability** in people addicted to cocaine, methamphetamine, alcohol and opioids (and in severe obesity), with reduced orbitofrontal metabolism; cues trigger dopamine release and craving.
-- **ADHD**: smaller total brain and caudate volume on average; delayed cortical maturation (5.4); reduced frontostriatal activation; therapeutic methylphenidate blocks over half of dopamine transporters.
-- **Autism**: early brain overgrowth in some; altered connectivity; findings vary greatly between individuals.
+:::widget link
+{"figure": "prefrontal", "title": "The quiet area and the loud one", "note": "Find the dorsolateral area, too quiet in depression, and the subgenual cingulate, too loud.", "with": {"focus": ["sgacc", "dlpfc"]}}
+:::
 
-### Dementias and organic look-alikes
-| Condition | Imaging pattern |
-|---|---|
-| **Alzheimer's disease** | Hippocampal and entorhinal atrophy; FDG-PET and SPECT reduced in **temporoparietal** and posterior cingulate cortex; positive amyloid and tau PET |
-| **Behavioural variant frontotemporal dementia** | Frontal and anterior temporal atrophy and hypometabolism, often asymmetric |
-| **Lewy body dementia** | Relatively preserved medial temporal lobes; **reduced DaTscan uptake**; occipital hypometabolism with a spared posterior cingulate ("cingulate island sign") |
-| **Vascular dementia** | Infarcts and confluent white matter hyperintensities |
-| **Huntington's disease** | Caudate atrophy with box-shaped frontal horns of the lateral ventricles |
-| **Creutzfeldt-Jakob disease** | Cortical ribbon and basal ganglia bright on diffusion MRI; the "pulvinar sign" in variant CJD |
-| **Wernicke's encephalopathy** | T2 or FLAIR brightness in the mammillary bodies, medial thalamus and around the aqueduct |
-| **Herpes simplex encephalitis** | Medial temporal and inferior frontal brightness, often one side first |
+**Bipolar disorder:** more [[white matter hyperintensities = bright spots on MRI where small areas of the brain's wiring are damaged]] and a thinner frontal cortex. People on **lithium** have, on average, a larger hippocampus than those who do not take it.
+
+### OCD: talking changes the brain too
+In OCD, three stations of one loop are overactive: **orbitofrontal cortex, caudate and anterior cingulate**. They work even harder when the person faces what they fear.
+
+**Lewis Baxter** scanned people before and after treatment. Some took fluoxetine; others did behaviour therapy, facing the fear without the ritual. In those who improved, the loop calmed down **in both groups**.
+
+Tell this to a client who says, "But mine is chemical, talking cannot help." Therapy *is* a treatment of the brain. How it is done is in [[ERP in practice -> ocd/1.5]].
+
+### PTSD and panic: was it there before?
+In PTSD the **hippocampus** is smaller on average, the amygdala overreacts, and the inner prefrontal brake is weak. Did trauma shrink the hippocampus?
+
+**Mark Gilbertson** studied identical twins of whom only one had been to war. The twin at **home** had a small hippocampus as well. So a small hippocampus is, at least in part, a **vulnerability that was there before**.
+
+In **panic disorder** the body's alarm is set low. An infusion of **sodium lactate**, or breathing air rich in carbon dioxide, brings on an attack in many people with panic disorder and in few others. **Donald Klein** called it a **false suffocation alarm**.
+
+### Addiction, ADHD, autism
+- **Addiction.** With PET, **Nora Volkow** found **fewer available D2 receptors** in the striatum and a less active orbitofrontal cortex. Joy from ordinary things is weaker, and so is the brake. A mere picture of the drug releases dopamine, and that is craving.
+- **ADHD.** On average a slightly smaller brain and caudate, and a cortex that matures later.
+- **Autism.** Findings differ widely from person to person, and no scan can show it.
+
+### Mr Rao's son and the coloured scan
+How do you answer this offer?
 
 :::widget decide
 {
@@ -418,16 +556,47 @@ The **subtraction method** (Michael Posner, Steven Petersen and Marcus Raichle) 
 }
 :::
 
-### Psychophysiology: the body's signals
-| Measure | What it reflects | Findings |
-|---|---|---|
-| **Skin conductance (electrodermal activity)** | Sweat gland activity, driven by **sympathetic cholinergic** nerves; orienting responses and their habituation | Slow habituation in anxiety; non-responding in about half of schizophrenia; **poor fear conditioning in psychopathy** (David Lykken's 1957 study) |
-| **Resting heart rate** | Autonomic arousal | **Low resting heart rate** is one of the best-replicated biological correlates of antisocial behaviour in children and adolescents (Adrian Raine) |
-| **Heart rate variability** | Beat-to-beat variation, much of it vagal (parasympathetic) | Reduced in depression, anxiety and PTSD; rises with recovery and exercise |
-| **Startle eyeblink** | Brainstem reflex modulated by the amygdala | Fear-potentiated startle is larger in anxiety and PTSD; **prepulse inhibition** (a weak sound just before a loud one reduces startle) is reduced in schizophrenia, OCD, Tourette syndrome and Huntington's disease |
-| **Eye movements** | Smooth pursuit, saccades | Pursuit and antisaccade abnormalities in schizophrenia and relatives |
-| **Pupil size** | Sympathetic and parasympathetic balance; locus coeruleus activity | Mental effort and arousal |
-| **Polygraph** | Several autonomic measures together | Measures arousal, not lying; high error rates |
+### Dementias: where scans earn their place
+Here pictures help, because tissue is really lost.
+
+| Condition | What the scan shows |
+|---|---|
+| **Alzheimer's disease** | Small hippocampus; low sugar use at the **temples and parietal lobes** |
+| **Frontotemporal dementia** | Frontal and front temporal shrinkage, often one-sided |
+| **Lewy body dementia** | **Low DaTscan**; inner temporal lobe fairly well kept |
+| **Vascular dementia** | Strokes and widespread white matter damage |
+| **Huntington's disease** | Small caudate, so the ventricles look box-shaped |
+
+The clinical side is in [[Alzheimer's disease -> neurocognitive/2.4]].
+
+### Scans that mean "act today"
+
+| Condition | What the MRI shows |
+|---|---|
+| **Herpes encephalitis** | Bright inner temporal and lower frontal areas, often on one side first |
+| **Wernicke's encephalopathy** | Bright mammillary bodies, inner thalamus and tissue round the aqueduct |
+| **Creutzfeldt-Jakob disease** | Bright ribbon along the cortex and bright basal ganglia on diffusion MRI |
+
+:::safety Treat before the picture
+In suspected **Wernicke's encephalopathy**, thiamine is given at once, and a normal MRI does not rule it out. In suspected **encephalitis**, aciclovir is started without waiting for all results. Creutzfeldt-Jakob disease cannot be cured, but its treatable look-alikes must be excluded fast.
+:::
+
+### Reading the body: sweat, heart, startle
+[[Psychophysiology = measuring body signals such as sweat and heartbeat to learn about mental states]] listens to the autonomic nervous system.
+
+| Signal | What was found |
+|---|---|
+| **Skin conductance**, or sweat | Settles slowly in anxiety; no response in about half of people with schizophrenia |
+| **Resting heart rate** | **Low** in children and teenagers with antisocial behaviour |
+| **Heart rate variability** | Lower in depression, anxiety and PTSD; better with exercise |
+| **Startle blink** | Stronger when afraid, in anxiety and PTSD |
+| **Prepulse inhibition** | Weaker in schizophrenia, OCD and Tourette syndrome |
+| **Smooth pursuit** of the eyes | Jerky in schizophrenia and in some healthy relatives |
+
+[[Prepulse inhibition = a soft sound just before a loud one makes you startle less]] shows how well the brain shuts out what is not needed.
+
+### Too much alarm, too little alarm
+**David Lykken** showed in 1957 that people with psychopathy learn poorly from the threat of a shock: their skin hardly sweats before it. Set this beside anxiety.
 
 :::widget compare
 {
@@ -446,13 +615,16 @@ The **subtraction method** (Michael Posner, Steven Petersen and Marcus Raichle) 
 }
 :::
 
+A caution: a slow heart does not make a child dangerous. Most such children never harm anyone, and warm, steady parenting changes the path.
+
+### The lie detector, and the law in India
+A **polygraph** measures sweat, breath and heartbeat. It detects **arousal, not lies**. An honest, frightened person can fail, and a calm liar can pass.
+
 :::example Brain tests in Indian courts
-In 2010, in Selvi versus State of Karnataka, the Supreme Court of India held that narcoanalysis, polygraph and brain electrical activation profile tests cannot be administered without consent, because compulsion violates the right against self-incrimination and personal liberty, and that even voluntary results cannot be used as evidence by themselves. An earlier Pune conviction that had relied partly on an EEG-based "brain signature" test had drawn sharp scientific criticism. A psychologist asked to "prove a lie" with physiological measures should know both the science and the law.
+In 2010, in Selvi versus State of Karnataka, the Supreme Court of India held that **narcoanalysis, polygraph and brain electrical activation tests cannot be given without consent**. Compulsion violates the right against self-incrimination and personal liberty. Even with consent, the results are not evidence by themselves; only material discovered later with their help may be admitted. A Pune conviction that had rested partly on an EEG "brain signature" drew sharp criticism from scientists.
 :::
 
-:::clinician
-Interpretive pitfalls: circular analysis (selecting voxels and then reporting their effect size in the same data) inflated many early brain-behaviour correlations; uncorrected multiple comparisons famously produced "activation" in a dead salmon. Marek and colleagues (2022) showed typical brain-wide association effect sizes around r of 0.1, needing thousands of participants. ENIGMA meta-analyses: in schizophrenia, the largest effects are lower hippocampal volume (Cohen's d around minus 0.46), larger ventricles (about plus 0.37) and thinner cortex; in major depression, hippocampal reductions are small (d around minus 0.14) and driven by recurrent, early-onset cases. The F-DOPA striatal synthesis capacity elevation in schizophrenia has an effect size near 0.8 and predicts antipsychotic response: patients with normal synthesis capacity are more often treatment-resistant. TSPO PET (a putative microglial marker) has not shown consistent increases in schizophrenia; a meta-analysis found lower binding. Baxter's 1992 OCD study reported reduced right caudate glucose metabolism in responders to both fluoxetine and exposure and response prevention. Gilbertson's 2002 twin study suggests a smaller hippocampus is a risk factor for PTSD after trauma.
-:::
+If someone asks you to "prove" a lie or an illness with such a test, say what it can and cannot show, and decline to go beyond it.
 
 :::recall
 1. What does DTI measure and what does reduced FA suggest? || Directional water diffusion along tracts; reduced FA suggests impaired white matter integrity.
@@ -471,56 +643,73 @@ Q: The BOLD signal in functional MRI depends mainly on:
 - *The ratio of oxygenated to deoxygenated haemoglobin
 - Electrical currents from axons
 - Dopamine release
-> Deoxyhaemoglobin distorts the magnetic field.
+> Sugar uptake is what FDG-PET measures. The ratio of oxygenated to deoxygenated haemoglobin is right: blood without oxygen disturbs the magnetic field. Currents are measured by EEG. Dopamine release is studied with PET and raclopride.
 
 Q: PET studies with carbon-11 raclopride are used to measure:
 - Glucose metabolism
 - *D2 receptor availability and occupancy, and dopamine release by displacement
 - Amyloid plaques
 - Serotonin transporters
-> Raclopride competes with dopamine at D2 receptors.
+> Sugar use needs FDG. Raclopride sits on D2 receptors, so it shows how many are free or occupied, and dopamine can push it off. Amyloid has its own tracers, and so do serotonin transporters.
 
 Q: In a T1-weighted MRI, cerebrospinal fluid appears ____, and in a T2-weighted scan it appears ____.
 - *Dark; bright
 - Bright; dark
 - Bright; bright
 - Dark; dark
-> "World War 2: water white on T2."
+> Dark on T1 and bright on T2 is right. A memory aid is "World War 2: water is white on T2". The other pairs mix up the two, or make them the same.
 
 Q: Which pattern most supports Lewy body dementia?
 - Severe hippocampal atrophy with normal DaTscan
 - *Reduced striatal DaTscan uptake with relative sparing of the medial temporal lobes
 - Caudate atrophy with box-shaped ventricles
 - Cortical ribboning on diffusion MRI
-> Plus occipital hypometabolism.
+> Severe hippocampal shrinkage with a normal DaTscan points to Alzheimer's disease. A low DaTscan with a fairly well kept inner temporal lobe points to Lewy body dementia. A small caudate with box-shaped ventricles is Huntington's disease. A bright cortical ribbon is Creutzfeldt-Jakob disease.
 
 Q: Reduced prepulse inhibition of the startle reflex is most consistently found in:
 - *Schizophrenia
 - Specific phobia only
 - Healthy older adults only
 - Hypothyroidism
-> A sensorimotor gating deficit, also in OCD and Tourette syndrome.
+> Schizophrenia is where it is found most steadily, though also in OCD and Tourette syndrome. Specific phobia is known for strong startle to the feared thing, not for this. Healthy older adults and people with a slow thyroid are not the typical groups.
 
 Q: Which method is particularly suited to studying brain activity in infants?
 - PET
 - *Functional near-infrared spectroscopy
 - CT
 - Intracranial EEG
-> Silent, portable and tolerant of movement.
+> PET needs a radioactive tracer. Functional near-infrared spectroscopy uses light, is silent, and allows movement, so it suits babies. CT uses X-rays and shows no activity. Electrodes inside the skull need surgery.
 :::
 `;
 
 export const advImmune = String.raw`
 ## 6.6 Neuroinflammation and the gut-brain axis in depth [core][advanced]
-6.5 introduced sickness behaviour, raised CRP in a subgroup with depression, and autoimmune encephalitis. Here are the routes by which the immune system and the gut reach the brain, the molecular steps that turn inflammation into low mood and psychosis, and an honest weighing of the evidence.
+Remember your last fever. You did not want to eat, talk or laugh. Your body was fighting a virus, and your mood fell with it. For a day or two you were very like a person with depression. That is the seed of this whole field. In [[the body talks back -> brain/6.5]] you met sickness behaviour. Here is how the message travels, what the evidence is worth, and which immune illnesses you must not miss.
 
-### How immune signals reach the brain
-1. **Through the blood**: cytokines such as **interleukin-1 beta, interleukin-6 and tumour necrosis factor alpha** enter at leaky regions (circumventricular organs) and by active transport, and signal across blood vessel walls.
-2. **Through nerves**: **vagus nerve** fibres sense cytokines in the abdomen and signal the brainstem within minutes.
-3. **Through cells**: in animals under chronic stress, immune cells from the bone marrow travel to the brain's blood vessels and meninges.
-4. **Inside the brain**: **microglia**, the resident immune cells (born from yolk-sac precursors early in development), and astrocytes produce their own cytokines and complement proteins.
+### Do not miss these first
+Most depression and psychosis is not caused by inflammation. A few cases are, and there the treatment is completely different.
 
-### From inflammation to symptoms
+:::safety Think of autoimmune encephalitis
+Psychosis or odd behaviour that appears over **days to weeks**, with seizures, confusion, strange movements of face or limbs, fever, loss of speech, or catatonia. Also a person who becomes stiff and very ill on a small dose of an antipsychotic. Send to a hospital with neurology **the same day**. The full list is in [[red flags for an organic cause -> psychosis/1.4]].
+:::
+
+Others to know in India:
+
+- **Syphilis of the brain and HIV**: tested by blood, with consent and counselling, in new and unusual psychosis or early dementia.
+- **Sydenham's chorea**: jerky movements, tears and obsessions in a child after rheumatic fever. The heart must be checked too.
+- **Lupus**: psychosis or low mood with joint pain, rash or mouth ulcers. Steroids given for lupus can cause the same symptoms.
+
+### How a sick body tells the brain
+Immune cells send messages in small proteins called [[cytokines = small proteins that immune cells use to signal danger to each other and to the brain]]. The best known are **interleukin-1 beta, interleukin-6** and **TNF-alpha**. They reach the brain in four ways:
+
+1. **By blood**, through the few places without a barrier, or by special carriers.
+2. **By nerve**: the **vagus** senses them in the belly and reports within minutes.
+3. **By cell**: in stressed animals, immune cells travel to the vessels and coverings of the brain.
+4. **From inside**: [[microglia = the brain's own immune cells, which guard, clean up and trim connections]] and astrocytes make cytokines themselves.
+
+### From fever to low mood, step by step
+Follow the chain and look for the fork in the road.
+
 :::widget flow
 {
  "title": "How inflammation can lower mood and motivation",
@@ -537,14 +726,34 @@ export const advImmune = String.raw`
 }
 :::
 
-### The evidence, weighed
-| For an inflammatory contribution | Against a simple causal story |
-|---|---|
-| Meta-analyses show raised IL-6, TNF-alpha and CRP on average in depression, and raised cytokines in acute psychosis and mania | Most depressed people have normal markers; about a quarter have low-grade inflammation |
-| **Interferon-alpha** treatment (for hepatitis C or melanoma) causes depression in up to about a third to half of patients; an SSRI started beforehand can prevent much of it | Obesity, smoking, alcohol, poor sleep, inactivity and physical illness raise both inflammation and depression (confounding) |
-| Healthy volunteers given a typhoid vaccine or low-dose endotoxin develop low mood, fatigue and feelings of social disconnection, with reward and insula changes on fMRI | Anti-inflammatory add-on trials give inconsistent results |
-| Danish registers: severe infections and autoimmune diseases raise later risk of mood disorders and schizophrenia, with a dose-response pattern | Reverse causation: depression itself increases inflammation |
-| Genetic (Mendelian randomisation) studies suggest IL-6 signalling may causally raise depression risk | High-inflammation subgroups may respond to anti-inflammatories while others are harmed |
+The fork is an enzyme called **IDO**. The body makes serotonin from **tryptophan**. Cytokines switch IDO on, and it sends tryptophan down another road, the [[kynurenine pathway = the route that turns tryptophan into substances acting on glutamate receptors instead of into serotonin]]. The products act on NMDA receptors.
+
+Cytokines also dampen dopamine in the reward area. So the symptoms that fit inflammation best are **no joy, no energy and slowness**, more than guilt.
+
+:::trap "So my serotonin is low because of inflammation"
+This chain is well shown in animals and in people with strong immune activation. In an ordinary depression nobody has measured it for the person in front of you, and no blood test proves it.
+:::
+
+### Evidence for a real link
+- **Interferon-alpha**, a strong immune medicine, brought depression to between a third and half of those treated. An SSRI started beforehand prevented much of it. Here the inflammation came first.
+- **Volunteers** who received a typhoid vaccine or a tiny dose of bacterial toxin felt low, tired and cut off from others for some hours.
+- **Danish registers**: serious infections and autoimmune illness were followed by more mood disorders and schizophrenia, and more so after repeated infections.
+- **Genes** that change the interleukin-6 signal also slightly change the risk of depression.
+
+### Reasons to stay careful
+- Most depressed people have **normal** markers. Only about **a quarter** show low-grade inflammation, measured by a protein called [[CRP = a blood protein that rises when there is inflammation anywhere in the body]].
+- **Something else may cause both**: obesity, smoking, alcohol, poor sleep, too little movement.
+- **It may run backwards**: depression itself can raise inflammation.
+- Adding anti-inflammatory tablets has given **mixed results**.
+
+You will recognise these as [[the usual threats to validity -> research-methods/2.4]].
+
+:::deeper How often is CRP raised?
+Putting many studies together, a little over a quarter of people with depression had a CRP above 3 mg/L, and more than half had a value above 1 mg/L. Healthy people often have values above 1 as well, above all with extra weight. So the number alone tells you little.
+:::
+
+### The right medicine for the wrong group?
+**Infliximab** blocks TNF-alpha and is used in arthritis. It was tried in depression that had resisted treatment. Guess the result for everyone together, and then for the inflamed group.
 
 :::widget experiment
 {
@@ -560,28 +769,45 @@ export const advImmune = String.raw`
 }
 :::
 
-### Immune-linked syndromes psychiatrists must know
-- **Autoimmune encephalitis** (6.5): anti-NMDA receptor and other antibodies.
-- **Sydenham's chorea**: after rheumatic fever, chorea often with OCD symptoms and emotional lability; still seen in India.
-- **PANDAS and PANS**: sudden-onset OCD or tics in children after streptococcal or other infections. The concept is plausible and actively studied, but diagnostic criteria and treatments (antibiotics, immunoglobulin) remain **controversial**.
-- **Neuropsychiatric lupus**: psychosis, depression and cognitive change; distinguish from steroid effects.
-- **HIV** and **neurosyphilis**: still important causes of new psychiatric presentations in India.
+Only those with a **CRP above 5 mg/L** at the start did clearly better than with placebo.
 
-### Microglia and complement in schizophrenia
-Complement C4 tags synapses for pruning by microglia (5.4), and post-mortem studies show microglial activation in some patients. But PET with a microglial marker (TSPO) has **not** shown consistent increases in living patients, and trials of minocycline (an antibiotic that damps microglia) for negative symptoms were negative in the largest study. The immune story is strongest in specific subgroups.
+One trial of this kind proves little on its own. But it teaches a way of thinking: a treatment may fail on average and still help a **subgroup**, or help some and harm others. It is not a treatment you can offer today. See [[inflammation, metabolism and GLP-1 medicines -> depression/6.2]].
 
-### The gut-brain axis
-The gut talks to the brain in four ways:
-| Route | Mechanism | Example finding |
-|---|---|---|
-| **Vagus nerve** | Sensory fibres from the gut wall to the brainstem | In mice, a Lactobacillus strain reduced anxiety-like behaviour and changed GABA receptor expression; cutting the vagus abolished the effect |
-| **Immune** | A leaky gut barrier lets bacterial products (lipopolysaccharide) into the blood, raising cytokines | Raised antibodies to gut bacteria in some people with depression |
-| **Endocrine and HPA** | Gut cells make serotonin and gut hormones (GLP-1, ghrelin, PYY); microbes shape stress responses | **Germ-free mice** had exaggerated HPA responses to restraint, corrected by colonisation with Bifidobacterium only if done early in life |
-| **Microbial metabolites** | Short-chain fatty acids (butyrate), tryptophan metabolites, GABA made by some bacteria | Faecal microbes from depressed people transferred to germ-free rodents induced depression-like behaviour |
+### Sudden OCD in a child
+A girl of 8 is well on Monday. By Friday she washes for hours, refuses food and has tics. Two weeks earlier she had a sore throat.
 
-:::widget figure
-{"id": "gut-brain", "quiz": true}
+The proposed name is **PANDAS** when streptococcus is involved, and **PANS** when the trigger is something else. The idea is that antibodies against the germ also hit the basal ganglia. It is plausible, but its diagnosis and its treatment with antibiotics or immunoglobulin remain **controversial**.
+
+What should you do? A paediatrician examines her, looks for chorea and other illness, and treats an infection that is really there. The OCD gets its proven treatment, [[exposure and response prevention -> ocd/1.4]]. If she refuses food and drink, she needs hospital.
+
+### Microglia in schizophrenia: strong idea, mixed proof
+**C4** tags synapses, and microglia remove what is tagged. After death, some brains show active microglia. So far the idea holds.
+
+But scans that try to see active microglia in living people have **not** shown a steady increase. And **minocycline**, an antibiotic that quietens microglia, did not improve negative symptoms in the largest trial. The immune idea may be true for some people with schizophrenia, not for all. More in [[neuroinflammation: the immune system and the mind -> frontiers/3.1]].
+
+### Four lines between gut and brain
+You feel exam fear in the stomach. That is the [[gut-brain axis = the two-way traffic between the bowel, its microbes and the brain]] at work, and it runs in both directions.
+
+:::widget link
+{"figure": "gut-brain", "title": "The lines between gut and brain", "note": "The labels are hidden. Find the vagus first.", "with": {"quiz": true}}
 :::
+
+| Line | How it works | What animals showed |
+|---|---|---|
+| **Vagus nerve** | Fibres run from the gut wall to the brainstem | A *Lactobacillus* calmed mice; with the vagus cut, it did not |
+| **Immune** | A leaky gut wall lets bacterial pieces into the blood | Cytokines rise |
+| **Hormones** | Gut cells release serotonin, GLP-1 and ghrelin | **Germ-free mice** had an exaggerated stress response |
+| **Products of microbes** | Bacteria make **short-chain fatty acids** from fibre | Microbes from depressed people changed the behaviour of rats |
+
+The germ-free mice hold one more lesson: giving them bacteria normalised the stress response **only when it was done early in life**.
+
+### From mouse to medicine: not yet
+When the same *Lactobacillus* that had calmed mice was tested in healthy men, it did nothing. This happens often, and it is no failure of science. It is how science works.
+
+As of Nov 2026, **no probiotic is a recommended treatment for any psychiatric disorder**. The effects in trials are small and uneven. In **autism**, bowel trouble is common, but the different microbes may well be the *result* of a narrow diet and not the cause. Parents spend a great deal on "gut cures", so say this kindly and early.
+
+### Kavita wants a gut reset
+What would you answer?
 
 :::widget decide
 {
@@ -595,15 +821,20 @@ The gut talks to the brain in four ways:
 }
 :::
 
-### Diet, mood and the evidence
-- Large population studies link healthier diets (vegetables, fruit, pulses, whole grains, fish, less ultra-processed food) with lower depression risk; reverse causation is possible.
-- A small Australian randomised trial of a Mediterranean-style diet as an add-on in moderate to severe depression reported far higher remission than a social-support control, but it had about 70 participants and needs replication.
-- Probiotic ("psychobiotic") meta-analyses show small, heterogeneous effects; as of Nov 2026, no probiotic is a recommended treatment for any psychiatric disorder.
-- In **autism**, gut symptoms are common, but microbiome differences may largely reflect restricted, selective diets rather than cause the condition.
-- Classic gut-brain disorders are real and treatable: **irritable bowel syndrome** often co-occurs with anxiety and depression and responds to CBT, gut-directed hypnotherapy and low-dose tricyclics; **hepatic encephalopathy** (ammonia from gut bacteria) causes confusion treated with lactulose and rifaximin; **coeliac disease** can present with depression and fatigue.
+### What you can honestly advise
+- **Food.** People who eat vegetables, fruit, dal, whole grains and little packaged food have less depression. Cause is not proven. One small trial of a better diet as an **add-on** gave striking results and needs repeating. Dal, sabzi and roti fit this advice, and it need not be costly.
+- **Movement.** Exercise lowers inflammation and helps depression to a moderate degree. It is the most practical "anti-inflammatory".
+- **Sleep, and no tobacco.**
 
-:::clinician
-Dowlati's 2010 meta-analysis found raised IL-6 and TNF-alpha in depression; Osimo's 2019 meta-analysis estimated about 27 per cent with CRP above 3 mg/L and about 58 per cent above 1 mg/L. Raison's 2013 infliximab trial showed benefit only with baseline CRP above 5 mg/L. Musselman (2001) showed paroxetine pretreatment reduced interferon-induced depression. Benros's Danish registry studies found that hospitalisation for infection and autoimmune disease raised mood disorder risk (incidence rate ratio around 1.6) and schizophrenia risk, with dose-response effects. Felger and Miller's work links inflammation to reduced ventral striatal responses to reward and to motor slowing, symptoms that might predict response to dopaminergic agents. The Flemish Gut Flora Project found Coprococcus and Dialister depleted in depression independent of antidepressant use. Bravo and colleagues (2011) showed vagally mediated effects of Lactobacillus rhamnosus JB-1 in mice; a later human trial of the same strain was negative. The SMILES trial (Jacka, 2017) reported remission of 32 versus 8 per cent after three months. Exercise has anti-inflammatory effects and moderate antidepressant effect sizes in meta-analyses, making it the most practical "anti-inflammatory" intervention.
+These are added to treatment. They do not replace it.
+
+### Bowel illnesses with a mental side
+- **Irritable bowel syndrome** often comes with anxiety. CBT, gut-directed hypnotherapy and a low dose of a tricyclic can help.
+- **Coeliac disease**, an immune reaction to wheat, can show itself as tiredness and low mood.
+- **Hepatic encephalopathy**: when the liver fails, ammonia from the gut clouds the brain.
+
+:::safety Confused, with liver disease
+Day and night reversed, slow, muddled, hands that flap when stretched out: this can be **hepatic encephalopathy**. It needs hospital the same day. Do not give a sedative, because it can push the person into coma.
 :::
 
 :::recall
@@ -622,34 +853,34 @@ Q: Indoleamine 2,3-dioxygenase (IDO), induced by inflammatory cytokines, shifts 
 - Melatonin
 - *Kynurenine
 - Dopamine
-> Less substrate for serotonin, more NMDA-active metabolites.
+> Serotonin gets less tryptophan, not more. Melatonin is made from serotonin, so it is not favoured either. Kynurenine is right: IDO opens that road. Dopamine is made from tyrosine, not from tryptophan.
 
 Q: In germ-free mice, the HPA response to restraint stress is:
 - Absent
 - *Exaggerated, and normalised by early bacterial colonisation
 - Normal
 - Exaggerated only in old age
-> Microbes shape stress system development.
+> The response is not absent. It is exaggerated, and early bacteria bring it back to normal. It is not normal without microbes. It is seen in young animals, not only in old age.
 
 Q: Read the assertion and reason. Assertion (A): Anti-inflammatory drugs are not a routine treatment for depression as of Nov 2026. Reason (R): Only a minority of depressed patients show raised inflammatory markers, and trial results are inconsistent.
 - *Both A and R are true, and R is the correct explanation of A
 - Both A and R are true, but R is not the correct explanation of A
 - A is true, but R is false
 - A is false, but R is true
-> Stratification by markers is the research direction.
+> A is true: these medicines are not routine. R is true and explains it, because only about a quarter show raised markers and the trials disagree. That is why researchers now choose patients by their markers.
 
 Q: A child develops sudden severe OCD symptoms and tics weeks after a sore throat. The most accurate statement is:
 - The link is proven and antibiotics are standard treatment
 - *An immune-triggered mechanism (PANDAS or PANS) is proposed but its diagnosis and treatment remain controversial
 - Infections never affect the brain
 - This must be Sydenham's chorea
-> Assess carefully; evidence-based OCD treatment remains central.
+> The link is not proven, and antibiotics are not standard for OCD. A proposed but controversial immune mechanism is the accurate statement. Infections can affect the brain, so "never" is wrong. Sydenham's chorea has jerky movements after rheumatic fever; look for it, but it need not be this.
 
 Q: In mice, the anxiety-reducing effect of a Lactobacillus strain was abolished by:
 - Antidepressants
 - *Cutting the vagus nerve
 - Removing the spleen
 - Feeding sugar
-> Evidence for a vagal route.
+> Antidepressants were not what stopped the effect. Cutting the vagus nerve did, and so the message must travel by that nerve. Removing the spleen and feeding sugar were not part of this finding.
 :::
 `;

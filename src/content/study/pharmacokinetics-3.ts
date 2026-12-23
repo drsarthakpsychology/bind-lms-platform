@@ -4,30 +4,47 @@ const exam = String.raw`
 # Part VI · Exam zone
 
 ## 6.1 Long answer and short notes [core]
+A long answer is a skeleton with flesh on it. Learn the skeleton first, then hang one real medicine on each bone. Two skeletons and one finished short note stand below.
+
+### Long answer: the journey of a medicine
+Write ADME down the margin, and the headings come by themselves.
+
 :::example Q. Describe the pharmacokinetics of psychotropic drugs, with clinical examples. (15 marks)
-1. Definitions: pharmacokinetics against pharmacodynamics; ADME.
-2. Absorption: routes, bioavailability, first pass, food (lurasidone, xanomeline with trospium), formulations, depots.
-3. Distribution: volume of distribution (lithium against fat-soluble drugs), protein binding (valproate), blood-brain barrier and P-glycoprotein, areas outside the barrier.
-4. Metabolism: Phase I and II; CYP1A2, 2D6, 2C19, 3A4 with substrates, inhibitors and inducers; smoking; induction and inhibition timing.
-5. Excretion and the maths: clearance, half-life, steady state, loading and maintenance doses.
-6. TDM: lithium, clozapine, anticonvulsants.
-7. Special populations and pharmacogenomics.
+1. **Definitions**: pharmacokinetics against pharmacodynamics; ADME.
+2. **Absorption**: routes, bioavailability, first pass, food (lurasidone; xanomeline with trospium), slow-release forms, depots.
+3. **Distribution**: volume of distribution (lithium against fat-soluble medicines), protein binding (valproate), blood-brain barrier, P-glycoprotein, and the areas outside the barrier.
+4. **Metabolism**: Phase I and II. CYP1A2, 2D6, 2C19 and 3A4, each with what it clears, what blocks it and what induces it. Smoking. Blockers are fast, inducers slow.
+5. **Excretion and the maths**: clearance, half-life, steady state, loading and maintenance doses.
+6. **Levels**: lithium, clozapine, anticonvulsants.
+7. **Special groups and genes**: age, pregnancy, liver, kidney; CYP2D6 and CYP2C19.
 :::
+
+A good answer gives one patient for each stage. "He stopped smoking and his clozapine rose" is worth more than a third definition.
+
+### Long answer: receptor theory
+Draw the curve first. Most of the marks can be written around it.
 
 :::example Q. Explain receptor theory and its relevance to psychopharmacology. (15 marks)
-1. Occupancy theory; affinity (Kd) and efficacy; the hyperbolic occupancy curve.
-2. Dose-response curves: potency (EC50), Emax, slope, therapeutic index.
-3. Full, partial, antagonist and inverse agonist action, with constitutive activity; examples (aripiprazole, pimavanserin).
-4. Spare receptors and tissue-dependent partial agonism.
-5. Allosteric modulators (benzodiazepines, neurosteroids) and their ceiling effect.
-6. Signalling (ion channels, G proteins, second messengers) and adaptation (desensitisation, down-regulation, supersensitivity) explaining delayed effects, tolerance and withdrawal.
+1. **Occupancy theory**: affinity (Kd) and efficacy; occupancy = C ÷ (C + Kd).
+2. **Dose-response curve**: potency (EC50), Emax, slope, therapeutic index.
+3. **Four actions**: full agonist, partial agonist (aripiprazole), antagonist, inverse agonist (pimavanserin), with constitutive activity.
+4. **Spare receptors**: why a partial agonist acts differently in different tissues.
+5. **Allosteric modulators**: benzodiazepines and neurosteroids, and their ceiling.
+6. **Signals and adaptation**: channels, G proteins, second messengers; desensitisation, down-regulation and up-regulation. Use them to explain delayed benefit, tolerance and withdrawal.
 :::
 
-:::word Short note: therapeutic drug monitoring
-Measuring drug levels to guide dosing is most useful when the range is narrow (lithium), individual variation is large (clozapine, tricyclics), toxicity mimics illness, or adherence is uncertain. Samples are usually troughs taken at steady state (about five half-lives after a change); lithium is sampled 12 hours after the last dose. Results must be read alongside the clinical picture, timing, formulation and interacting factors such as smoking, infection and pregnancy.
+### Short note: therapeutic drug monitoring
+Notice the order: what it is, when it helps, when to sample, how to read it.
+
+:::word In an exam answer, write
+Therapeutic drug monitoring means measuring drug levels to guide dosing. It is most useful when the range is narrow (lithium), when people vary widely (clozapine, tricyclics), when toxicity can look like illness, or when adherence is uncertain.
+
+Samples are usually troughs taken at steady state, about five half-lives after a change. Lithium is sampled 12 hours after the last dose. The result is read together with the clinical picture, the timing, the formulation and other factors, such as smoking, infection and pregnancy. The patient is treated, not the number.
 :::
 
 ## 6.2 Viva rapid-fire [core]
+Answer aloud, in one breath. If you stumble, open that section again before you go on.
+
 :::viva
 Define pharmacokinetics. :: What the body does to a drug: ADME.
 Define pharmacodynamics. :: What the drug does to the body.
@@ -68,239 +85,296 @@ const qa = String.raw`
 
 :::qa What is the difference between pharmacokinetics and pharmacodynamics, with an example of each? [starting]
 ### Short answer
-Pharmacokinetics is what the body does to a medicine (absorbing, spreading, changing and removing it). Pharmacodynamics is what the medicine does to the body (which target it acts on and what follows).
+Pharmacokinetics is what the body does to a medicine: taking it in, spreading it, changing it and removing it. Pharmacodynamics is what the medicine does to the body: which target it acts on, and what follows.
+
 | | Example |
 |---|---|
-| Pharmacokinetic | Smoking speeds up the liver enzyme that clears clozapine, so its level falls |
-| Pharmacodynamic | Mirtazapine blocks histamine H1 receptors, so people feel sleepy and hungry |
+| Kinetics | Smoke makes the liver clear clozapine faster, so its level falls |
+| Dynamics | Mirtazapine blocks histamine H1 receptors, so people feel sleepy and hungry |
+
 ### Why it matters
-If a medicine is not working, the cause may be kinetic (not enough reaches the target) or dynamic (it reaches the target, but that target is not the right one for this person). The fixes differ.
+If a medicine does not work, ask which question is at fault. Perhaps too little reaches the target. Perhaps enough reaches it, but it is the wrong target for this person. The first may need another dose, the second another medicine.
 :::
 
 :::qa What happens to a tablet from the moment it is swallowed? [starting]
 ### Short answer
-It dissolves, is absorbed through the gut wall, passes through the liver (first pass), enters the blood, spreads to tissues, crosses into the brain if it can, acts on its target, and is then changed by the liver and removed by the kidneys or bile.
+It dissolves, passes through the gut wall and goes to the liver. What survives enters the blood, spreads, and crosses into the brain if it can. It acts there. Then the liver changes it, and the kidneys or the bile remove it.
+
 ### Step by step
-1. **Dissolving and absorption** in the stomach and small intestine.
-2. **First pass**: the portal vein carries it to the liver, where part is broken down.
-3. **Distribution**: blood carries it; much sticks to proteins; the free part enters tissues.
+1. **Absorption**, mostly in the small intestine.
+2. **First pass**: the liver destroys a part.
+3. **Distribution**: much of it rides on proteins; the free part enters tissue.
 4. **Blood-brain barrier**: only suitable molecules cross.
 5. **Action** at the target.
-6. **Metabolism and excretion**.
+6. **Metabolism and excretion.**
 :::
 
 :::qa Why do injections often work faster than tablets? [starting]
 ### Short answer
-An injection into a vein or muscle skips the slow absorption step and the liver's first pass, so more medicine reaches the blood, and faster. A vein injection reaches the blood at once.
+An injection goes round the slow gut and the toll at the liver. More medicine reaches the blood, and sooner. Into a vein it is there at once.
+
 ### When speed matters
-- Severe agitation (IM lorazepam or haloperidol with promethazine).
-- A long seizure (IV lorazepam, or nasal or buccal midazolam when there is no vein).
-### Trade-offs
-Injections need trained staff, can cause pain or dystonia, and cannot be taken back once given.
+- Severe agitation: lorazepam, or haloperidol with promethazine, into a muscle.
+- A long fit: lorazepam into a vein, or midazolam into the nose or cheek when no vein can be found.
+
+### The price
+Injections need trained staff and watching. They can hurt or cause sudden muscle spasm, and they cannot be taken back.
 :::
 
 :::qa What does half-life tell a patient in everyday terms? [starting]
 ### Short answer
-How often to take the medicine, how long until it reaches its full steady level, and how quickly it leaves (including how rough stopping might feel).
+How often to take the medicine, when it settles at a steady level, and how fast it leaves. It also hints at how rough a sudden stop will be.
+
 ### Plain examples
-- Short half-life (alprazolam): effect wears off between doses; stopping suddenly feels bad quickly.
-- About a day (sertraline): once a day; steady within about a week.
-- Very long (fluoxetine): a missed dose barely matters; it lingers for weeks after stopping.
+- **Hours** (alprazolam): the effect wears off between doses, and a sudden stop feels bad quickly.
+- **About a day** (sertraline): one tablet a day, steady within about a week.
+- **Very long** (fluoxetine): one missed dose hardly matters, and it stays for weeks.
 :::
 
 :::qa Why do some medicines interact with each other? [starting]
 ### Short answer
-Either one medicine changes how much of the other is in the body (by speeding up or slowing down the liver enzymes or kidneys that clear it), or both act on the same system and add up (for example two sedatives together).
-### Two everyday examples
-- **Level change**: fluvoxamine slows the enzyme that clears clozapine, so clozapine builds up.
-- **Added effects**: alcohol and a benzodiazepine both strengthen the GABA brake; together they can stop breathing.
+There are two ways. One medicine changes the **level** of the other, by speeding up or slowing down the liver or kidneys. Or both push in the **same direction**, and the effects add up.
+
+### One example of each
+- **Level**: fluvoxamine slows the enzyme that clears clozapine, so clozapine builds up.
+- **Same direction**: alcohol and a benzodiazepine both press the GABA brake. Together they can stop breathing.
 :::
 
 :::qa What is the blood-brain barrier, and why does it matter for psychiatric medicines? [starting]
 ### Short answer
-It is the tightly sealed lining of the brain's blood vessels that keeps most substances out. Medicines for the mind must be able to cross it, usually by being small and fat-soluble.
+It is the tightly sealed lining of the brain's blood vessels. It keeps most substances out. A medicine for the mind must be able to cross, usually by being small and dissolving in fat.
+
 ### Why it matters
-- Medicines that cannot cross do not act on the brain (useful: trospium blocks body side effects of xanomeline without entering the brain).
-- A few areas lie outside it, such as the pituitary and the vomiting centre, which explains some side effects (prolactin rise, nausea).
+- What cannot cross cannot act in the brain. Sometimes this is useful. Trospium stays outside and blocks the body side effects of xanomeline.
+- A few areas lie outside the barrier, such as the pituitary and the vomiting centre. This explains raised prolactin and early nausea.
 :::
 
 :::qa What do agonist, antagonist and partial agonist mean? [starting]
 ### Short answer
-An agonist switches a receptor on, an antagonist blocks it without switching it on, and a partial agonist switches it on only part of the way.
+An agonist switches a receptor on. An antagonist sits there and blocks it. A partial agonist switches it on only part of the way.
+
 | Type | Example |
 |---|---|
 | Full agonist | Morphine at opioid receptors |
-| Partial agonist | Buprenorphine at opioid receptors; aripiprazole at D2 |
-| Antagonist | Naloxone at opioid receptors; haloperidol at D2 |
-| Inverse agonist | Pimavanserin at 5-HT2A |
+| Partial agonist | Buprenorphine at opioid receptors, aripiprazole at D2 |
+| Antagonist | Naloxone at opioid receptors, haloperidol at D2 |
+| Inverse agonist | Pimavanserin at 5-HT2A: pushes below the resting level |
 :::
 
 :::qa Why can the same dose suit one person and not another? [starting]
 ### Short answer
-People differ in how they absorb, spread, change and remove medicines (genes, age, liver and kidney function, smoking, pregnancy, other medicines) and in how sensitive their targets are.
+People differ in how much medicine reaches the blood and stays there, and in how sensitive their brain is to it.
+
 ### Main reasons
 - **Genes**: fast or slow liver enzymes.
 - **Age**: slower kidneys and more body fat in older people.
-- **Other medicines**: inhibitors and inducers.
-- **Habits**: smoking, alcohol, diet.
-- **Illness**: liver, kidney or heart disease, infection.
+- **Other medicines** that block or build enzymes.
+- **Habits**: smoking, alcohol, meals.
+- **Illness and pregnancy.**
+
+So "my cousin takes 100 mg and is fine" says nothing about you.
 :::
 
 :::qa What is a drug level, and when is it worth measuring? [starting]
 ### Short answer
-A drug level is the concentration of the medicine in the blood. It is worth measuring when the safe range is narrow (lithium), when people vary a lot (clozapine), when toxicity is suspected, or when it is unclear whether doses are being taken.
+It is how much of the medicine is in the blood. It is worth measuring when the safe range is narrow (lithium), when people differ widely (clozapine), when poisoning is suspected, or when nobody is sure that the doses are taken.
+
 ### Timing matters
-Most levels are taken just before the next dose (the trough), once the drug has reached a steady level. Lithium is taken about 12 hours after the last dose.
+Most samples are taken just before the next dose, once the level is steady. Lithium is taken 12 hours after the last dose. A sample at the wrong hour can frighten or falsely reassure.
 :::
 
 :::qa Why are older adults more sensitive to medicines? [starting]
 ### Short answer
-Their kidneys and liver clear drugs more slowly, they have more body fat and less water, they often take several medicines, and their brains are more sensitive to sedation and anticholinergic effects.
+Their kidneys, and often their liver, clear medicines more slowly. They have more fat and less water. They often take many medicines. And their brain reacts more to anything that makes them sleepy or blocks acetylcholine.
+
 ### The rule
-Start low, go slow, review often, and remove what is not needed.
+Start low, go slow, review often, and take away what is not needed.
 :::
 
 :::qa What is a generic medicine, and is it the same as the brand? [starting]
 ### Short answer
-A generic contains the same active medicine as the original brand and must show similar blood levels (bioequivalence). For most medicines it works the same. For narrow-range medicines such as lithium and some anticonvulsants, switching brands can change levels, so levels are rechecked after a switch.
+A generic holds the same active medicine as the original brand and must give nearly the same blood levels. For most medicines it works the same and costs less.
+
+### The exception
+Where the safe range is narrow, as with lithium and some medicines against fits, a small change can matter. So the person keeps to one brand, and the level is checked after a switch.
 :::
 
 :::qa What does it mean that a medicine is "potent"? [starting]
 ### Short answer
-Potent means that only a small amount is needed for an effect. It does not mean stronger or better. Haloperidol is potent (a few milligrams); chlorpromazine is less potent (hundreds of milligrams); both can control psychosis.
+Only a small amount is needed. It does **not** mean stronger or better. Haloperidol works in a few milligrams and chlorpromazine needs hundreds, and both can control psychosis.
+
+### For the family
+"The number of milligrams cannot be compared between two medicines. 5 mg of one can do as much as 250 mg of another."
 :::
 
 :::qa Why do some medicines need to be taken with food and others on an empty stomach? [starting]
 ### Short answer
-Food changes how some medicines are absorbed. Lurasidone and ziprasidone are absorbed much better with a meal; zuranolone needs fat-containing food; xanomeline with trospium is absorbed less with food, so it is taken away from meals. For many others, food matters only for comfort (less nausea).
+Food changes how much of some medicines gets into the blood.
+
+| Medicine | Take it |
+|---|---|
+| Lurasidone, ziprasidone | With a proper meal |
+| Zuranolone | With food that contains fat |
+| Xanomeline with trospium | Away from meals |
+| Most others | Either way; food may ease nausea |
 :::
 
 ## 6.4 Q&A bank · Beginner [core][beginner]
 
 :::qa Explain bioavailability and first-pass metabolism with psychiatric examples. [beginner]
 ### Short answer
-Bioavailability is the fraction of a dose reaching the circulation unchanged; first-pass metabolism (in gut wall and liver) is a major cause of low oral bioavailability.
-| Drug | Oral bioavailability | Consequence |
+Bioavailability is the share of a dose that reaches the blood unchanged. The first pass, in the gut wall and the liver, is a common reason why it is low.
+
+{rows}
+| Medicine | Share when swallowed | So |
 |---|---|---|
-| Ketamine | Low | Given nasally (esketamine) or IV |
-| Asenapine | Very low swallowed | Sublingual only |
-| Buprenorphine | Very low swallowed | Sublingual |
-| Haloperidol, olanzapine | Moderate | Injected doses lower than oral |
-| Lithium | High | Oral works well |
+| Ketamine | Low | Nose (esketamine) or vein |
+| Asenapine | Very low | Under the tongue only |
+| Buprenorphine | Very low | Under the tongue |
+| Haloperidol, olanzapine | About 60% | Injected doses are smaller |
+| Lithium | High | Tablets work well |
 :::
 
 :::qa How do inhibitors and inducers differ in onset, offset and clinical importance? [beginner]
 ### Short answer
-Inhibitors act within days as they reach their level (mechanism-based ones persist until new enzyme forms); inducers take weeks to build up and to wear off, because enzyme must be made or lost.
-| | Inhibitor | Inducer |
+A blocker works within days and usually ends within days. An inducer needs weeks to build up and weeks to fade, because enzyme must be made or lost.
+
+{compare}
+| Question | Inhibitor | Inducer |
 |---|---|---|
-| Effect on substrate | Level rises | Level falls |
-| Onset | Days | Weeks |
-| Offset | Days (longer if irreversible) | Weeks |
-| Example | Fluvoxamine raises clozapine | Carbamazepine lowers quetiapine |
-| Risk | Toxicity | Treatment failure; toxicity when the inducer stops |
+| The other medicine? | Rises | Falls |
+| Starts? | Days | Weeks |
+| Ends? | Days; longer if it destroys the enzyme | Weeks |
+| Example? | Fluvoxamine raises clozapine | Carbamazepine lowers quetiapine |
+| Danger? | Poisoning | Relapse |
+
 ### The hidden danger
-When an inducer is stopped (someone quits smoking, carbamazepine is withdrawn), levels of the other drug rise over weeks.
+When an inducer **stops**, the other medicine climbs. Someone quits smoking or finishes rifampicin, and the old dose becomes too much.
 :::
 
 :::qa How does smoking affect psychiatric medicines, and what should happen when someone stops? [beginner]
 ### Short answer
-Hydrocarbons in tobacco smoke induce CYP1A2, lowering levels of clozapine, olanzapine, duloxetine, agomelatine, fluvoxamine and some others. Nicotine itself does not. Stopping smoking removes the induction over about a week, so levels rise.
+Tar in the smoke builds CYP1A2. This lowers clozapine, olanzapine, duloxetine, agomelatine and fluvoxamine. Nicotine does not do this, so gum and patches do not keep the enzyme up. After the last cigarette the levels rise within about a week.
+
 ### Plan
-- Check a clozapine level before stopping if possible.
-- Reduce clozapine by about a quarter over a week, recheck the level, and expect further reductions.
-- Ask about smoking at admission, discharge and every review.
+- Check a clozapine level before the quit date, if possible.
+- The doctor lowers clozapine by about a quarter over the first week, checks the level again, and may need to go lower.
+- Watch for sleepiness, dribbling, constipation, low blood pressure and fits.
+- Ask about smoking at admission, at discharge and at every review.
 :::
 
 :::qa Work through the half-life, steady state and washout of a medicine. [beginner]
 ### Short answer
-With first-order kinetics, the level after each half-life halves. Steady state with regular dosing is reached after about 4 to 5 half-lives; washout after stopping takes the same.
-### Worked example
-A drug with a half-life of 24 hours:
-1. Steady state after about 4 to 5 days.
-2. After stopping: 50% left at 1 day, 25% at 2, 12.5% at 3, about 3% at 5 days.
-3. If clearance halves (inhibitor, kidney decline), half-life doubles to 48 hours and the steady level doubles.
+The level halves in each half-life. With regular doses it is steady after about 4 to 5 half-lives. After stopping, it takes the same time to leave.
+
+### Example: a half-life of 24 hours
+1. Steady after about 4 to 5 days.
+2. After stopping: 50% on day 1, 25% on day 2, 12.5% on day 3, about 3% on day 5.
+3. Now a blocker, or a weak kidney, halves the clearance. The half-life becomes 48 hours, the steady level doubles, and it takes 8 to 10 days to get there.
 :::
 
 :::qa When and why is a loading dose used? [beginner]
 ### Short answer
-A loading dose is used when a drug with a long half-life must reach its target level quickly. It fills the volume of distribution at once; maintenance doses then replace what is cleared.
+When a medicine leaves slowly but must work soon. A larger first dose fills the body to the target. After that, ordinary doses replace what leaves.
+
 ### Examples
-- Valproate loading in acute mania.
-- Paliperidone palmitate's two deltoid injections a week apart.
-- Aripiprazole monthly's two-injection start.
+- Valproate in severe mania
+- The two starting injections of paliperidone palmitate, a week apart
+- Aripiprazole monthly, begun with two injections
+
 ### Caution
-Loading increases early side effects, and is avoided where slow titration is needed for safety (lamotrigine, clozapine).
+Early side effects are stronger. **Lamotrigine and clozapine are never loaded**, because their slow start is what keeps the person safe.
 :::
 
 :::qa How does pregnancy change pharmacokinetics, and what follows for psychiatric medicines? [beginner]
 ### Short answer
-Pregnancy increases blood volume and kidney clearance, raises CYP2D6, CYP3A4 and UGT activity, lowers CYP1A2, and lowers albumin.
-| Drug | Change in pregnancy | After delivery |
+There is more body water and faster filtering by the kidneys. CYP2D6, CYP3A4 and UGT work harder, and CYP1A2 slows down. Albumin falls.
+
+{rows}
+| Medicine | In pregnancy | After delivery |
 |---|---|---|
-| Lithium | Levels fall | Levels rise sharply |
-| Lamotrigine | Levels fall a lot | Levels rise within days |
-| Clozapine, olanzapine | Levels may rise (CYP1A2 down) | Fall back |
-| SSRIs cleared by CYP2D6 | Levels may fall late in pregnancy | Rise back |
-### Practice
-More frequent levels where available, planned dose changes after birth, and close clinical review.
+| Lithium | Falls | Rises quickly; danger of poisoning |
+| Lamotrigine | Falls a lot | Rises within days to weeks |
+| Clozapine, olanzapine | May rise | Falls back |
+| SSRIs cleared by CYP2D6 | May fall late in pregnancy | Rises back |
+
+### In practice
+More frequent levels where they exist, a written plan for the dose after birth, and close review of mood.
 :::
 
 :::qa How should medicines be adjusted in liver disease? [beginner]
 ### Short answer
-Liver disease reduces CYP metabolism, albumin and first-pass extraction (blood may bypass the liver), so levels of many drugs rise. Phase II (glucuronidation) is relatively spared.
+CYP enzymes weaken, albumin falls, and blood may flow past the liver, so the first pass shrinks. Many levels rise. The sugar-joining step holds out longer.
+
 ### Practical choices
-- Benzodiazepines: lorazepam or oxazepam rather than diazepam or chlordiazepoxide.
-- Avoid duloxetine and agomelatine; use caution with valproate.
-- Start low with SSRIs (sertraline, escitalopram at lower doses).
-- Watch for hepatic encephalopathy worsened by sedatives.
-- Lithium is not metabolised by the liver, but fluid shifts and diuretics in cirrhosis make levels unstable.
+- **Benzodiazepine**: lorazepam or oxazepam, not diazepam or chlordiazepoxide.
+- **Avoid** duloxetine and agomelatine. Great care with valproate.
+- **SSRIs**: start low and go up slowly.
+- **Lithium** is not touched by the liver. But swelling and water tablets in liver failure make its level hard to control.
+- Any sedative can push a person with liver failure into confusion.
 :::
 
 :::qa How should medicines be adjusted in kidney disease? [beginner]
 ### Short answer
-Drugs or active metabolites cleared mainly by the kidneys accumulate and need lower doses or alternatives.
-| Drug | Action |
+Medicines that leave mainly through the kidneys build up. They need a lower dose, or another medicine.
+
+{rows}
+| Medicine | What is done |
 |---|---|
-| Lithium | Avoid or use with specialist input and close levels |
-| Paliperidone, amisulpride | Reduce dose |
-| Pregabalin, gabapentin | Reduce dose |
-| Desvenlafaxine, venlafaxine | Reduce dose |
-| Most SSRIs, mirtazapine | Usually fine at lower starting doses |
+| Lithium | Avoid, or only with a specialist and close levels |
+| Paliperidone, amisulpride | Lower dose |
+| Pregabalin, gabapentin | Lower dose |
+| Venlafaxine, desvenlafaxine | Lower dose |
+| Most SSRIs, mirtazapine | Usually possible; start low |
 :::
 
 :::qa Explain protein binding and when it matters clinically. [beginner]
 ### Short answer
-Only free drug acts and is cleared. Binding changes matter when a drug is highly bound, has a narrow range and a small volume, or when labs measure total levels while free levels change.
+Only the free part acts and is cleared. Binding matters when most of a medicine is bound, its safe range is narrow, and the laboratory reports only the total.
+
 ### When it matters
-- Low albumin (malnutrition, liver disease, pregnancy, old age): more free valproate and phenytoin.
-- Saturable binding at high valproate doses.
-- Displacement interactions are usually short-lived, because more free drug is also cleared faster.
+- Low albumin: more free valproate and phenytoin.
+- High doses of valproate: the seats fill up.
+- One medicine pushing another off its protein: usually a short effect, because the extra free part is also cleared faster.
 :::
 
 :::qa How would you explain a "therapeutic window" with nortriptyline? [beginner]
 ### Short answer
-For most drugs, more is better up to a plateau. For nortriptyline, response is best within a middle range of levels and can fall above it. This inverted pattern is a therapeutic window, and it is one reason levels are useful for nortriptyline.
+With most medicines, more helps up to a point, and then the line goes flat. With nortriptyline the best response lies in a **middle** band of levels. Below it the medicine is too weak. Above it, people may do worse again.
+
+### Why it helps to know
+If someone is not better on a high dose, the answer may be **less**, not more. A blood level shows it.
 :::
 
 :::qa What special kinetic issues apply to depot antipsychotics? [beginner]
 ### Short answer
-Release from the injection site is slower than elimination (flip-flop kinetics), so the apparent half-life is long; steady state takes months; loading doses or oral cover are needed; dose changes take months to show; and effects linger after stopping.
+The medicine leaves the muscle more slowly than it leaves the body. So the muscle sets the pace. This is flip-flop kinetics.
+
+### What follows
+- A steady level takes months.
+- Extra injections or tablets are needed at the start.
+- A new dose shows its effect late.
+- Side effects also last long after the last injection.
+- One late injection does not mean relapse tomorrow, but it must be made up.
 :::
 
 :::qa Why are drug interactions so common in Indian clinical practice? [beginner]
 ### Short answer
-Patients often see several doctors, buy medicines over the counter, take fixed-dose combinations, use traditional remedies, and are treated for tuberculosis (rifampicin), malaria (QT-prolonging antimalarials) and infections (macrolides, fluoroquinolones). Tobacco use is common.
+People often see several doctors who do not know of each other. They buy medicines without a prescription and take fixed mixtures. Rifampicin for tuberculosis, antimalarials, common antibiotics and tobacco are all part of daily life.
+
 ### Good practice
-Ask for every strip and bottle, including Ayurvedic and homeopathic remedies; check interactions; avoid unnecessary combinations; and communicate with other prescribers.
+Ask for **every strip and bottle**, Ayurvedic and homeopathic ones too. Check for interactions, avoid mixtures that are not needed, and write to the other doctors.
 :::
 
 :::qa How do the main CYP enzymes relate to common psychiatric drugs? [beginner]
 ### Short answer
-| Enzyme | Key substrates | Key inhibitors | Key inducers |
+Learn one line for each enzyme.
+
+{rows}
+| Enzyme | Clears | Blocked by | Built up by |
 |---|---|---|---|
-| CYP1A2 | Clozapine, olanzapine, duloxetine, agomelatine | Fluvoxamine, ciprofloxacin | Smoking |
-| CYP2D6 | Tricyclics, paroxetine, fluoxetine, aripiprazole, risperidone, vortioxetine | Fluoxetine, paroxetine, bupropion | None important |
+| CYP1A2 | Clozapine, olanzapine, duloxetine, agomelatine | Fluvoxamine, ciprofloxacin | Smoke |
+| CYP2D6 | Tricyclics, paroxetine, fluoxetine, aripiprazole, risperidone, vortioxetine | Fluoxetine, paroxetine, bupropion | Nothing important |
 | CYP2C19 | Citalopram, escitalopram, diazepam | Fluvoxamine, omeprazole | Rifampicin |
 | CYP3A4 | Quetiapine, lurasidone, cariprazine, alprazolam, carbamazepine | Clarithromycin, ketoconazole, grapefruit | Carbamazepine, rifampicin, St John's wort |
 :::
@@ -309,149 +383,183 @@ Ask for every strip and bottle, including Ayurvedic and homeopathic remedies; ch
 
 :::qa Derive and apply the relationship between half-life, volume of distribution and clearance. [advanced]
 ### Short answer
-For first-order kinetics, the elimination rate constant k = CL ÷ Vd, and half-life = ln 2 ÷ k = 0.693 × Vd ÷ CL.
-### Applications
-1. Old age: Vd of fat-soluble drugs rises and clearance falls, so half-life lengthens (diazepam).
-2. Kidney decline: lithium clearance falls, half-life and steady level rise.
-3. Inhibitors: clearance falls, half-life and level rise.
-4. Dialysis works for drugs with small Vd and low binding (lithium), not for drugs with huge Vd (tricyclics).
+With first-order kinetics the share leaving per hour is k = CL ÷ Vd. The half-life is ln 2 ÷ k, so half-life = 0.693 × Vd ÷ CL.
+
+### Using it
+1. **Old age**: more fat raises Vd, and clearance falls. Diazepam stays longer.
+2. **Weak kidneys**: lithium clearance falls, so its half-life and its steady level rise.
+3. **Blockers**: clearance falls, with the same result.
+4. **Dialysis** works when Vd is small and binding is low (lithium), not when Vd is huge (tricyclics).
+
 ### Caution
-Half-life alone does not tell you clearance: two drugs with the same half-life can have very different clearance if their Vd differs.
+Half-life alone does not tell you clearance. Two medicines with the same half-life can be cleared at very different speeds if their Vd differs.
 :::
 
 :::qa Explain occupancy theory and how it explains the flat dose-response of SSRIs and antipsychotics. [advanced]
 ### Short answer
-Occupancy follows C ÷ (C + Kd), a hyperbola. Usual doses of SSRIs occupy about 80% of SERT, and antipsychotics about 65 to 80% of D2, near the plateau. Further increases add little occupancy but more off-target and on-target side effects.
-### Implications
-- Flat average dose-response in depression above starting doses.
-- Movement side effects appear above about 80% D2 occupancy.
-- Tapering must slow at low doses, where occupancy changes steeply.
-- PET imaging links dose, level and occupancy, making rational dosing possible.
+Occupancy = C ÷ (C + Kd). The curve rises steeply and then goes flat. Usual SSRI doses already fill about 80% of SERT. Antipsychotics work at about 65 to 80% of D2. More medicine adds little there, but it adds side effects.
+
+### What follows
+- In depression, doses above the usual range add little on average.
+- Stiffness and restlessness become likely above about 80% of D2.
+- At **low** doses the curve is steep, so the last steps of a taper must be the smallest.
+- Brain scans with a tracer can link dose, level and occupancy.
 :::
 
 :::qa Distinguish affinity, efficacy and potency with examples. [advanced]
 ### Short answer
+{rows}
 | Property | Meaning | Example |
 |---|---|---|
-| Affinity | How tightly a drug binds (Kd) | Aripiprazole binds D2 very tightly |
-| Efficacy | The response the bound drug produces | Aripiprazole's D2 efficacy is low (partial agonist) |
-| Potency | Dose or concentration for a given effect | Haloperidol is potent; chlorpromazine is not |
-### Key insight
-High affinity with low efficacy (aripiprazole) produces a drug that displaces dopamine yet keeps some signal: a stabiliser. Potency depends on both affinity and efficacy, plus kinetics.
+| Affinity | How tightly it holds (Kd) | Aripiprazole holds D2 very tightly |
+| Efficacy | How far it switches the receptor on | Aripiprazole: low, a partial agonist |
+| Potency | How much is needed for an effect | Haloperidol high, chlorpromazine low |
+
+### The key insight
+A tight grip with a weak turn, as in aripiprazole, pushes dopamine out and still keeps some signal. Potency depends on both grip and turn, and also on how much reaches the target.
 :::
 
 :::qa How do spare receptors and receptor reserve change what a partial agonist does? [advanced]
 ### Short answer
-Where reserve is large, a partial agonist can occupy enough receptors to produce a near-maximal response; where reserve is small, it produces a small response and blocks full agonists. Its effect therefore depends on the tissue and on receptor numbers, which change with disease and chronic treatment.
+Where there are many spare receptors, weak turns add up, and a partial agonist acts almost like a full one. Where there are few, it gives a small response and blocks stronger agonists. So its effect depends on the tissue, and changes with illness and long treatment.
+
 ### Examples
-- Buprenorphine: strong analgesia in some systems, yet blocks other opioids.
-- Aripiprazole: more agonist-like at presynaptic D2 autoreceptors, more antagonist-like in an overactive mesolimbic pathway.
-- After D2 up-regulation (chronic blockade), aripiprazole's partial agonism can feel stimulating: rebound and akathisia on switching.
+- **Buprenorphine**: good pain relief, yet it blocks other opioids.
+- **Aripiprazole**: more like an agonist at the brake receptors of the dopamine cell, more like a blocker in an overactive circuit.
+- **After long D2 block**, the cell has more receptors. A switch to aripiprazole can then feel too stimulating, with restlessness or a return of symptoms.
 :::
 
 :::qa Explain inverse agonism and constitutive activity, and why they matter. [advanced]
 ### Short answer
-Some receptors signal without any messenger (constitutive activity). An antagonist leaves this resting activity unchanged; an inverse agonist reduces it. Many clinically used "antagonists" are inverse agonists in experimental systems.
-### Relevance
-- Pimavanserin's 5-HT2A inverse agonism treats Parkinson's psychosis.
-- Inverse agonism at H1 may explain strong sedation with some antihistamines.
-- Chronic inverse agonism can up-regulate receptors, with rebound on stopping.
-- Benzodiazepine-site inverse agonists cause anxiety and seizures, showing that the GABA-A receptor can be pushed in either direction.
+Some receptors send a small signal with nothing bound: constitutive activity. An antagonist leaves this alone. An inverse agonist lowers it. In the laboratory, many medicines called antagonists turn out to be inverse agonists.
+
+### Why it matters
+- Pimavanserin, an inverse agonist at 5-HT2A, treats psychosis in Parkinson's disease.
+- Many antihistamines are inverse agonists at H1.
+- Long use can raise the number of receptors, with a rebound on stopping.
+- Inverse agonists at the benzodiazepine site cause anxiety and fits. So GABA-A can be pushed either way.
 :::
 
 :::qa How do G protein-coupled receptor signalling and adaptation explain delayed drug effects and withdrawal? [advanced]
 ### Short answer
-Drugs change second messengers within seconds, but these trigger kinase cascades, transcription factors (CREB) and gene expression (BDNF, receptor proteins) over days to weeks. The brain then adapts: desensitisation, down-regulation or up-regulation. These slow changes underlie delayed benefit, tolerance and withdrawal.
+The medicine changes second messengers within seconds. These start kinases, then switches such as CREB, then genes such as the one for BDNF. That takes days to weeks. Meanwhile the cell adapts by desensitisation, down-regulation or up-regulation. The slow changes bring late benefit and tolerance. If the medicine is stopped suddenly, they are left without a partner, and that is withdrawal.
+
 ### Examples
-- SSRIs: 5-HT1A autoreceptor desensitisation, BDNF rise, then mood improvement.
-- Benzodiazepines: GABA-A uncoupling and glutamate up-regulation, then withdrawal.
-- Antipsychotics: D2 up-regulation, then supersensitivity and tardive dyskinesia.
+- **SSRIs**: brake receptors (5-HT1A) grow quiet, BDNF rises, mood lifts.
+- **Benzodiazepines**: GABA-A loosens its link, glutamate goes up; then withdrawal.
+- **Antipsychotics**: more D2 receptors; then supersensitivity and [[tardive dyskinesia = slow, unwanted movements, often of the face, after long antipsychotic use]].
 :::
 
 :::qa Discuss non-linear pharmacokinetics in psychiatric drugs. [advanced]
 ### Short answer
-When elimination or binding saturates, levels rise disproportionately with dose and half-life lengthens.
-| Drug | Mechanism | Practical point |
+When an enzyme or a protein is full, the level rises more than the dose. If it is the enzyme, the half-life also grows.
+
+{rows}
+| Medicine | What fills up or is blocked | In practice |
 |---|---|---|
-| Paroxetine, fluoxetine | Self-inhibition of CYP2D6 | Larger level rises at higher doses; slow washout |
-| Valproate | Saturable albumin binding | Free fraction rises at high levels |
-| Clozapine | Saturable metabolism at high levels | Level jumps with small dose increases |
-| Alcohol, phenytoin | Zero-order elimination | Small dose increases, big level changes |
+| Paroxetine, fluoxetine | They block their own CYP2D6 | Bigger jumps at higher doses |
+| Valproate | Seats on albumin | The free part rises; the total misleads |
+| Clozapine | Enzymes, at high levels | A small step can be a big jump |
+| Alcohol, phenytoin | Enzymes, early | A constant amount leaves per hour |
+
+### The rule
+Small steps at the top of the range, and a level where there is a test.
 :::
 
 :::qa Explain redistribution and multi-compartment kinetics using benzodiazepines. [advanced]
 ### Short answer
-After a dose, fat-soluble drugs first reach blood and brain, then move into fat and muscle. The fast early fall in brain levels is redistribution; the slower later fall is elimination.
-### Consequences
-- Single-dose diazepam acts briefly despite a long elimination half-life.
-- Repeated doses saturate fat, so accumulation follows the long half-life.
-- Lorazepam's lower fat solubility gives a longer single-dose effect in status epilepticus.
-- Anaesthetic induction agents work on the same principle.
+A fat-soluble medicine first floods the blood and brain and then drifts into fat and muscle. The fast early fall in the brain is redistribution. The slow later fall is true leaving.
+
+### What follows
+- One dose of diazepam works for hours, although its half-life is more than a day.
+- With daily doses the fat fills. Then the long half-life rules, and the medicine builds up.
+- Lorazepam dissolves less in fat, so one dose lasts longer in the brain. This helps in a long fit.
+- Injections that start an anaesthetic wear off for the same reason.
 :::
 
 :::qa How do mechanism-based inhibition and induction through nuclear receptors work? [advanced]
 ### Short answer
-Mechanism-based inhibitors are metabolised by the enzyme into reactive forms that bind it permanently; recovery needs new enzyme (days). Inducers bind nuclear receptors (PXR, CAR, AhR), increasing transcription of CYP and transporter genes over weeks.
+A mechanism-based inhibitor is changed by the enzyme into a form that destroys it. Recovery needs new enzyme, which takes days. An inducer binds a nuclear receptor in the liver cell (PXR, CAR or AhR). The cell then reads the genes for CYP enzymes and pumps more often, and over one to three weeks there is more of them.
+
 ### Examples
-- Paroxetine (CYP2D6) and clarithromycin (CYP3A4): mechanism-based.
-- Rifampicin, carbamazepine, St John's wort: PXR inducers of CYP3A4 and P-glycoprotein.
-- Tobacco smoke: AhR inducer of CYP1A2.
-### Clinical impact
-Interaction effects outlast the presence of the inhibitor; induction must be planned for when starting and stopping.
+- **Destroyers**: paroxetine at CYP2D6, clarithromycin at CYP3A4.
+- **Through PXR**: rifampicin, carbamazepine, St John's wort. More CYP3A4 and P-glycoprotein.
+- **Through AhR**: tobacco smoke. More CYP1A2.
+
+### In the clinic
+The effect of a destroyer outlasts the medicine itself. An inducer needs a plan for the start **and** for the stop.
 :::
 
 :::qa Critically discuss pharmacogenomic testing in psychiatry. [advanced]
 ### Short answer
-Testing CYP2D6 and CYP2C19 can guide dosing for some antidepressants and antipsychotics, and HLA testing prevents serious carbamazepine reactions. Trials of genotype-guided antidepressant prescribing show modest improvements in remission, mostly from avoiding mismatches. Limitations include phenoconversion, small effect sizes, cost, variable commercial reports and the inability to predict efficacy.
-### Balanced use
-- Strongly recommended: HLA-B*15:02 before carbamazepine in at-risk populations.
-- Reasonable: after several failures or intolerance at low doses.
-- Not useful: choosing a first antidepressant by "colour codes" alone.
-- Indian context: high CYP2C19 poor metaboliser frequency makes citalopram and escitalopram dosing especially relevant.
+CYP2D6 and CYP2C19 results can guide the dose of some antidepressants and antipsychotics. HLA tests prevent severe reactions to carbamazepine. In trials, choosing antidepressants by genes gives a modest gain, mostly by avoiding a mismatch. No test tells you which medicine will work.
+
+### Where it helps, and where not
+- **Strong case**: HLA-B*15:02 before carbamazepine in people at risk.
+- **Reasonable**: after several failures, or strong side effects at low doses.
+- **Weak**: choosing a first antidepressant by a coloured report.
+- **India**: poor metabolisers for CYP2C19 are common, so citalopram and escitalopram need care.
+
+### Limits
+Other medicines change the picture (phenoconversion). Tests cost money, reports differ between companies, and effects are small.
 :::
 
 :::qa How do you interpret a CYP2D6 activity score report? [advanced]
 ### Short answer
-Each allele has an activity value (normal 1, reduced 0.25 or 0.5, none 0; duplications multiply). The total gives the phenotype: 0 poor, 0.25 to 1 intermediate, 1.25 to 2.25 normal, above 2.25 ultrarapid.
+Each copy of the gene has a value: 1 for normal, 0.25 or 0.5 for weak, 0 for none. Extra copies count again. Add them. 0 is poor, 0.25 to 1 intermediate, 1.25 to 2.25 normal, and above 2.25 ultrarapid.
+
 ### Example
-*1/*4: 1 + 0 = 1, an intermediate metaboliser. With paroxetine on board (a strong inhibitor), treat as a poor metaboliser.
-### Action
-Use the phenotype, adjusted for inhibitors, to guide doses of CYP2D6-dependent drugs such as aripiprazole, vortioxetine and tricyclics.
+One normal copy (star 1) and one dead copy (star 4) give 1 + 0 = 1: intermediate. If she also takes paroxetine, a strong blocker, treat her as a poor metaboliser.
+
+### What to do with it
+Use the type, **corrected for blockers**, for medicines such as aripiprazole, vortioxetine and tricyclics.
 :::
 
 :::qa How should the size of a treatment effect be judged? [advanced]
 ### Short answer
-Look at absolute effects (risk difference, NNT and NNH), standardised mean differences with confidence intervals, the population studied, the comparator, trial length and outcomes that matter to patients.
-### Pitfalls
-- Relative risks exaggerate small absolute changes.
-- Short trials miss relapse prevention benefits and late harms.
-- Averages hide subgroups with large or no benefit.
-- Publication bias and sponsorship inflate effects.
+Look at absolute numbers: the difference in risk, the NNT and the NNH. Look at the standardised mean difference and how certain it is. Then ask who was studied, against what, for how long, and whether the result matters to patients.
+
+### Traps
+- A relative risk makes a tiny change sound big.
+- Short trials miss late harms, and also the benefit of preventing relapse.
+- An average hides people with large benefit or none.
+- Unpublished trials and sponsors make effects look bigger.
+
 ### Example
-Antidepressants against placebo: SMD about 0.3, NNT about 6 to 9 for response; antipsychotics in relapse prevention: NNT about 3 over a year.
+Antidepressants against placebo: a difference of about 0.3, NNT about 6 to 9 for response. Antipsychotics to prevent a relapse over a year: NNT about 3.
 :::
 
 :::qa How would you apply kinetic principles to a patient whose clozapine level doubled without a dose change? [advanced]
 ### Short answer
-Think of anything that reduced clearance: stopping smoking, a new CYP1A2 inhibitor (fluvoxamine, ciprofloxacin), infection or inflammation, liver impairment, or, rarely, a sample taken too soon after a dose.
+Something reduced the clearance. Think of: he stopped smoking, a CYP1A2 blocker was started (fluvoxamine, ciprofloxacin), an infection or inflammation, or a sick liver. Or the sample was taken too soon after a dose.
+
 ### Steps
-1. Ask about smoking, new drugs, infections, caffeine changes.
-2. Check timing of the sample.
-3. Look at the clozapine to norclozapine ratio for clues (a rise suggests inhibition or saturation).
-4. Reduce the dose if toxic or at risk; treat the cause; recheck.
-5. Watch for seizures, sedation, low blood pressure and constipation.
+1. Ask about cigarettes, new medicines, fever and coffee.
+2. Check the hour of the sample.
+3. Look at clozapine against its product norclozapine. A higher ratio suggests a blocked or full enzyme.
+4. If he is ill or at risk, the doctor lowers the dose the same day. Treat the cause and check again.
+5. Watch for fits, heavy sleepiness, low blood pressure and constipation.
+
+With fever, also check the **white cell count** at once. On clozapine a fever is never "only a fever".
 :::
 
 :::qa How do regulators decide that a generic is equivalent, and why does it matter for narrow-range drugs? [advanced]
 ### Short answer
-Generics must show bioequivalence: the 90% confidence interval for the ratio of key exposure measures (peak level and area under the curve) falls within set limits (commonly 80 to 125%). For most drugs this is clinically trivial. For narrow therapeutic index drugs (lithium, carbamazepine, lamotrigine, clozapine), even small shifts can matter, so some regulators set tighter limits and clinicians recheck levels after switching brands.
+Volunteers take both, and two things are compared: the peak level, and the total exposure over time. The 90% confidence interval of the ratio must lie within set limits, commonly 80 to 125%.
+
+### What this does and does not mean
+It does **not** mean that a generic may hold 20% less medicine. The whole interval must fit inside the limits, so the true difference is usually only a few per cent.
+
+### Narrow range
+For lithium, carbamazepine, lamotrigine and clozapine even small shifts can matter. Some regulators set tighter limits. Clinicians avoid switching back and forth, and check the level or the patient after a change.
 :::
 
 :::qa Why do approvals of psychiatric medicines differ between the US and India, and what does that mean for students? [advanced]
 ### Short answer
-Regulators weigh evidence and local needs differently, companies apply at different times, and local trials may be required. Many recent US approvals (xanomeline with trospium in September 2024, zuranolone in 2023, a once-monthly subcutaneous olanzapine injection in October 2026) were not available in India in late 2026.
+Regulators weigh evidence and local needs differently. Companies apply at different times, and local trials may be asked for. Zuranolone (2023), xanomeline with trospium (September 2024) and a once-monthly olanzapine injection under the skin (October 2026) were approved in the US but not available in India in late 2026.
+
 ### For students
-Learn mechanisms and evidence for new drugs, but base practice on what is approved and available locally, and check current status rather than relying on memory.
+Learn how new medicines work and how good the evidence is. In practice, use what is approved and available where you are. Check the present status each time instead of trusting memory.
 :::
 `;
 
@@ -463,182 +571,182 @@ Q: Pharmacodynamics is best described as:
 - *What a drug does to the body
 - How drugs are made
 - How drugs are priced
-> Targets and effects.
+> Pharmacodynamics is what a drug does to the body. What the body does to a drug is pharmacokinetics. How drugs are made or priced is neither.
 
 Q: Which route avoids the first pass?
 - Tablet
 - Syrup
 - *Sublingual
 - Capsule
-> Absorbed directly into the systemic circulation.
+> Under the tongue (sublingual), the medicine passes straight into the blood. A tablet, a syrup and a capsule are swallowed, so they meet the liver first.
 
 Q: Asenapine must be dissolved under the tongue because:
 - It tastes bitter
 - *Swallowed, nearly all is lost on the first pass
 - It is a depot
 - It damages the stomach
-> Oral bioavailability is very low.
+> Swallowed, nearly all asenapine is lost on the first pass. Its taste is not the reason. It is not a depot, which is an injection. It is not a matter of protecting the stomach.
 
 Q: Lithium is efficiently removed by haemodialysis because:
 - It is highly protein-bound
 - *It has a small volume of distribution and no protein binding
 - It is metabolised by the liver
 - It is fat-soluble
-> Dialysis clears what is in the blood.
+> Lithium stays in the body's water and is not held by protein, so the machine can clear it. High protein binding would make dialysis fail. The liver does not metabolise lithium. It is not fat-soluble; that too would hide it from the machine.
 
 Q: Which area outside the blood-brain barrier explains prolactin rise with amisulpride?
 - Hippocampus
 - *Pituitary
 - Prefrontal cortex
 - Striatum
-> The pituitary sees blood levels directly.
+> The pituitary lies outside the barrier and meets the full level in the blood. The hippocampus, the prefrontal cortex and the striatum all lie behind the barrier.
 
 Q: A heavy smoker on olanzapine stops smoking. Olanzapine levels will likely:
 - Fall
 - *Rise over about a week
 - Stay the same
 - Fall to zero
-> CYP1A2 induction is lost.
+> Without smoke, CYP1A2 fades and olanzapine rises over about a week. It would fall if he started smoking. It does not stay the same. It cannot fall to zero while he takes it.
 
 Q: Which is a strong CYP3A4 inducer commonly used in India?
 - Omeprazole
 - *Rifampicin
 - Paracetamol
 - Metformin
-> Tuberculosis treatment.
+> Rifampicin, used for tuberculosis, is a strong inducer of CYP3A4. Omeprazole blocks CYP2C19. Paracetamol and metformin do not induce CYP3A4 in this way.
 
 Q: Half-life equals:
 - Dose ÷ clearance
 - *0.693 × volume of distribution ÷ clearance
 - Clearance × volume
 - Bioavailability ÷ dose
-> Larger Vd or lower clearance lengthens it.
+> Half-life is 0.693 × volume of distribution ÷ clearance. Dose ÷ clearance is about exposure, not time. Clearance × volume and bioavailability ÷ dose are not real formulas for it.
 
 Q: If clearance halves at the same dose, the steady-state level:
 - Halves
 - *Doubles
 - Stays the same
 - Becomes unpredictable always
-> Steady level = dose rate ÷ clearance.
+> The steady level is the dose rate divided by clearance, so it doubles. It would halve if clearance doubled. It cannot stay the same. It is not unpredictable; this is simple arithmetic when kinetics are linear.
 
 Q: Time to steady state depends on:
 - The dose
 - *The half-life
 - The route only
 - The brand
-> About 4 to 5 half-lives.
+> Only the half-life decides, at about 4 to 5 of them. A bigger dose gives a higher level, not an earlier one. The route matters for depots, but not "only". The brand does not decide it.
 
 Q: A loading dose is calculated as:
 - Clearance × dose
 - *Target level × volume of distribution ÷ bioavailability
 - Half-life × dose
 - Dose ÷ volume
-> It fills the volume quickly.
+> Target level × volume of distribution ÷ bioavailability fills the body to the target. Clearance × dose and half-life × dose have no such meaning. Dose ÷ volume gives a level, not a dose.
 
 Q: The best time to take a lithium level is:
 - Two hours after a dose
 - *About 12 hours after the last dose, at steady state
 - Any time
 - Immediately after a dose change
-> Trough at steady state.
+> About 12 hours after the last dose, at steady state, is what the target bands are made for. Two hours after a dose reads near the peak. "Any time" cannot be read. Immediately after a change the level has not settled.
 
 Q: In pregnancy, lamotrigine levels usually:
 - Rise
 - *Fall, then rise again quickly after delivery
 - Stay the same
 - Become zero
-> Glucuronidation rises in pregnancy.
+> UGT enzymes work harder in pregnancy, so lamotrigine falls, and it climbs again quickly after delivery. It does not rise during pregnancy. It does not stay the same. It does not become zero.
 
 Q: In liver disease, the preferred benzodiazepine is:
 - Diazepam
 - *Lorazepam
 - Chlordiazepoxide
 - Alprazolam
-> Glucuronidation is relatively preserved.
+> Lorazepam needs only the sugar-joining step, which a sick liver keeps for longer. Diazepam and chlordiazepoxide leave active products that pile up. Alprazolam depends on CYP3A4.
 
 Q: An inverse agonist:
 - Turns a receptor fully on
 - Blocks it without effect
 - *Lowers it below resting activity
 - Destroys the receptor
-> Needs constitutive activity to act.
+> It lowers the receptor below its resting activity. Turning it fully on is a full agonist. A block without effect is an antagonist. No receptor is destroyed.
 
 Q: A positive allosteric modulator:
 - Binds the messenger site and turns it on
 - *Binds a separate site and increases the messenger's effect
 - Destroys the messenger
 - Always acts alone
-> Benzodiazepines at GABA-A.
+> It binds a separate site and makes the messenger work better. Binding the messenger's own site and turning it on is an agonist. It does not destroy the messenger. It does little alone, so "always acts alone" is the opposite of the truth.
 
 Q: Potency describes:
 - The maximum effect
 - *The dose needed for an effect
 - The half-life
 - Bioavailability
-> EC50.
+> Potency is the dose needed for an effect. The maximum effect is efficacy. Half-life is about time. Bioavailability is about how much arrives.
 
 Q: Which receptor uses Gq signalling?
 - D2
 - 5-HT1A
 - *5-HT2A
 - Alpha-2
-> Phospholipase C, IP3 and DAG.
+> 5-HT2A works through Gq, with IP3, DAG and calcium. D2, 5-HT1A and alpha-2 all work through Gi, which lowers cyclic AMP.
 
 Q: Paroxetine shows non-linear kinetics because it:
 - Is renally cleared
 - *Inhibits its own CYP2D6 metabolism
 - Is poorly absorbed
 - Has a tiny volume of distribution
-> Self-inhibition.
+> Paroxetine blocks CYP2D6, the enzyme that clears it. The kidneys are not its main way out. It is absorbed well enough. Its volume of distribution is large, not tiny.
 
 Q: Single-dose diazepam wears off quickly mainly because of:
 - Rapid elimination
 - *Redistribution into fat
 - Kidney excretion
 - Protein binding
-> Elimination half-life is long.
+> It moves from the brain into fat. Rapid elimination is wrong, because its half-life is more than a day. The kidneys do not remove it quickly. Protein binding does not end the effect.
 
 Q: Mechanism-based inhibition means:
 - An inhibitor that acts only in the gut
 - *Permanent inactivation of the enzyme until new enzyme is made
 - Induction through PXR
 - Displacement from proteins
-> Paroxetine at CYP2D6.
+> The enzyme is destroyed, so recovery waits for new enzyme. It is not limited to the gut. Induction through PXR builds enzyme, the opposite. Being pushed off a protein is a different, usually short effect.
 
 Q: A CYP2D6 activity score of 0 indicates:
 - Ultrarapid metaboliser
 - Normal metaboliser
 - Intermediate metaboliser
 - *Poor metaboliser
-> No functional alleles.
+> A score of 0 means that no copy works: a poor metaboliser. Ultrarapid is above 2.25. Normal is 1.25 to 2.25. Intermediate is 0.25 to 1.
 
 Q: A normal CYP2D6 metaboliser on bupropion should be treated as:
 - An ultrarapid metaboliser
 - *A poor metaboliser for CYP2D6 drugs
 - A normal metaboliser
 - Unaffected
-> Phenoconversion.
+> Bupropion blocks CYP2D6, so in real life she is a poor metaboliser for its medicines. Ultrarapid is the opposite. "Normal" reads the genes and forgets the tablet. She is not unaffected.
 
 Q: An NNT of 3 means:
 - Three people are harmed for each benefit
 - *Three people must be treated for one extra good outcome
 - The drug works in 3%
 - Three doses are needed
-> Lower NNT, bigger benefit.
+> Three people must be treated for one extra good outcome. It is not a count of people harmed; that is the NNH. It does not mean that the drug works in 3%. It has nothing to do with the number of doses.
 
 Q: Which body approves new drugs in India?
 - FDA
 - EMA
 - *CDSCO
 - WHO
-> Central Drugs Standard Control Organisation.
+> CDSCO approves new medicines in India. The FDA does this in the US and the EMA in the European Union. The WHO gives advice and lists, not national approval.
 
 Q: Why recheck levels after switching lithium brands?
 - Brands always contain different drugs
 - *Release patterns differ and lithium's range is narrow
 - Generics are illegal
 - It is never needed
-> Narrow therapeutic index.
+> Release differs between brands and lithium's safe range is narrow, so a small shift matters. The active medicine is the same, so "different drugs" is wrong. Generics are legal. "Never needed" is unsafe.
 :::
 `;
 

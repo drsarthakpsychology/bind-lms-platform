@@ -1,36 +1,64 @@
-/* Module · Brain and behaviour, new Advanced Part VII: biological theories of the major disorders, as examinations ask them. Original text written for VIBHA School of Psychology. */
+/* Module · Brain and behaviour, Advanced Part VII: biological theories of the major disorders. Original text written for VIBHA School of Psychology. */
 
 export const advTheories = String.raw`
 ## 7.1 Biological theories of schizophrenia [core][advanced]
-Exams ask you to "discuss the biological basis of schizophrenia" in 15 marks. A strong answer moves through the hypotheses in historical order, gives the key evidence for each with a name and a number, states the limits, and ends by showing how they fit together. This section gives you that structure; imaging (6.4), development (5.4) and genetics (5.6) supply the details.
+Six blind people touch an elephant. One finds a rope, one a wall, one a tree. The theories of schizophrenia are like that: dopamine, glutamate, genes, early development, immunity. Each touched something real. In this section you hold the parts one by one, ask what each explains and what it cannot, and then put the animal together.
 
-### The dopamine hypothesis in three versions
+### What a theory is for
+A family asks "Why him?" A good theory helps you in three ways. It tells you what to say, it suggests a treatment, and it admits what it does not know.
 
-:::widget figure
-{"id": "dopamine-pathways", "quiz": true}
+For schizophrenia, this much can be said to any family: "It is an illness of the brain with many causes together. Some were there early, some came later. Nobody in this room caused it. And it can be treated."
+
+:::trap One cause, one cure
+Be careful with any sentence that begins "Schizophrenia is caused by". No single gene, chemical, parent or drug causes it. When someone sells a cure for "the cause", protect the family's money and the person's medicine.
 :::
 
-| Version | Claim | Key evidence |
-|---|---|---|
-| **I: dopamine excess** (1960s to 1970s) | Too much dopamine activity causes psychosis | Arvid Carlsson showed antipsychotics increased dopamine turnover (he shared the 2000 Nobel Prize); **Philip Seeman** and **Ian Creese, David Burt and Solomon Snyder** (1975 to 1976) found that antipsychotics' clinical potency correlates with their **D2 binding affinity**; amphetamine and levodopa can cause psychosis |
-| **II: regional imbalance** (Kenneth Davis and colleagues, 1991) | **Too much** subcortical (mesolimbic) dopamine gives positive symptoms; **too little** prefrontal (mesocortical) dopamine gives negative and cognitive symptoms | Hypofrontality; D1 signalling in working memory |
-| **III: the final common pathway** (Oliver Howes and Shitij Kapur, 2009) | Many hits (genes, development, stress, drugs) converge on **presynaptic dopamine dysregulation**, mainly in the associative striatum; dopamine excess creates **aberrant salience**, and delusions are the person's attempt to explain it | Raised dopamine synthesis capacity on F-DOPA PET, already present in high-risk people who later convert; exaggerated amphetamine-induced release |
+### First idea: too much dopamine
+In the 1960s **Arvid Carlsson** noticed that antipsychotics act on dopamine. Then **Philip Seeman**, and separately **Ian Creese, David Burt and Solomon Snyder**, made the finding everyone quotes. The more tightly a medicine holds the **D2 receptor**, the smaller the dose that works. Also, amphetamine and levodopa, which raise dopamine, can bring on psychosis.
 
-**Limits**: about a third of patients are **treatment-resistant** and often have **normal** dopamine synthesis; D2 blockade is immediate but improvement builds over days to weeks; negative and cognitive symptoms barely respond to D2 blockade.
+So the first version was simple: **too much dopamine makes psychosis**. Name the roads before you go on.
+
+:::widget link
+{"figure": "dopamine-pathways", "title": "The dopamine roads", "note": "The labels are hidden. Two of the four roads matter for the next idea: which ones?", "with": {"quiz": true}}
+:::
+
+### Second idea: too much here, too little there
+If dopamine is simply too high, why are many people with schizophrenia flat, slow and without drive? **Kenneth Davis** and his colleagues answered in 1991: it depends on the road.
+
+- **Too much** in the deep, [[mesolimbic pathway = the dopamine road from the midbrain to the reward areas]]: voices and delusions
+- **Too little** in the [[mesocortical pathway = the dopamine road from the midbrain to the prefrontal cortex]]: little drive, poor planning
+
+Block D2 in the model and watch both roads.
 
 :::widget pathways
 {
  "system": "dopamine",
- "caption": "See Version II for yourself: choose haloperidol and watch positive symptoms ease in the mesolimbic road while the already low mesocortical road falls further. Then choose risperidone and see why second-generation drugs were hoped to spare negative symptoms and movement."
+ "caption": "Use the toggles to illustrate Version II: block D2 and watch positive symptoms ease in the mesolimbic road while the already low mesocortical road falls further. Add 5-HT2A block and see why second-generation drugs were hoped to spare negative symptoms and movement."
 }
 :::
 
-### The glutamate (NMDA hypofunction) hypothesis
-- **Phencyclidine** (Edward Luby, 1959) and **ketamine** (John Krystal, 1994) block NMDA receptors and produce, in healthy volunteers, **positive, negative and cognitive** symptoms together, unlike amphetamine, which mainly produces positive symptoms.
-- **Anti-NMDA receptor encephalitis** (Josep Dalmau, 2007): antibodies that remove NMDA receptors cause psychosis and catatonia.
-- **Mechanism**: NMDA receptors on fast-spiking **parvalbumin GABA interneurons** are especially sensitive. Weakening them **disinhibits** pyramidal neurons, causing disorganised cortical activity, poor gamma oscillations, and downstream **excess striatal dopamine**: the glutamate story feeds the dopamine story.
-- **Supporting markers**: reduced mismatch negativity; raised glutamate on MRS in early illness.
-- **Limits**: drugs aimed at the glycine site or metabotropic glutamate receptors failed in large trials.
+The problem of medicine is now plain: what quietens the first road can starve the second. The roads themselves are explained in [[dopamine pathways and what blocking them does -> brain/2.6]].
+
+### Third idea: when everything seems to matter
+**Oliver Howes and Shitij Kapur** joined the pieces in 2009. Many different hits, such as genes, birth, stress and cannabis, meet at one point: cells in the striatum **make and release too much dopamine**. They called it the **final common pathway**.
+
+What does that feel like? Dopamine marks what is important. When it fires without reason, ordinary things glow with meaning. This is [[aberrant salience = neutral things feel charged with personal meaning]]. The number plate, the neighbour's cough, the colour of a sari: it must be about *me*. A **delusion** is then an attempt to explain it.
+
+Use this in OPD. The person is not foolish. He is making sense of a strange experience. That is why arguing fails, and why [[talking therapy for voices and beliefs -> psychosis/2.5]] starts from the experience.
+
+### What dopamine cannot explain
+- Medicines block D2 within hours, but the voices fade over days to weeks.
+- **Negative and thinking symptoms** hardly change with D2 blockers.
+- About **a third** of people do not respond well enough. Many of them make a **normal** amount of dopamine. This is where [[clozapine -> psychosis/2.6]] comes in.
+
+So dopamine explains the storm, but not the whole climate.
+
+### Glutamate: the drug that copies the whole picture
+Amphetamine copies the voices and suspicions. **Phencyclidine** and **ketamine** copy more: suspicions, *and* flatness, *and* muddled thinking. Both block the **NMDA receptor** for glutamate.
+
+A second clue is the illness [[anti-NMDA receptor encephalitis = antibodies remove NMDA receptors, causing psychosis, seizures and strange movements]]. Take these receptors away, and psychosis and catatonia follow.
+
+How could *less* glutamate signal end in *more* dopamine? Follow the chain.
 
 :::widget flow
 {
@@ -47,14 +75,20 @@ Exams ask you to "discuss the biological basis of schizophrenia" in 15 marks. A 
 }
 :::
 
-:::widget figure
-{"id": "nmda-receptor"}
+The weak link is a set of GABA cells that keep time for the cortex, the **parvalbumin interneurons**. When they slacken, the cortex and hippocampus fire without order, and the hippocampus drives the dopamine cells. So the two theories are **one story told from two ends**.
+
+:::widget link
+{"figure":"nmda-receptor","title":"The NMDA receptor","note":"Find the place where ketamine and phencyclidine sit: inside the channel, like a cork."}
 :::
 
-### Other neurotransmitter contributions
-- **GABA**: David Lewis's post-mortem work shows reduced GAD67 and parvalbumin in prefrontal interneurons, linked to working-memory deficits.
-- **Serotonin**: LSD and psilocybin (5-HT2A agonists) cause hallucinations; Herbert Meltzer proposed that a high **5-HT2A to D2 blocking ratio** defines "atypical" antipsychotics; pimavanserin, a 5-HT2A inverse agonist, treats Parkinson's disease psychosis.
-- **Acetylcholine**: muscarinic M1 and M4 agonism (xanomeline) treats positive symptoms without D2 block; nicotinic alpha-7 receptors are linked to P50 gating, and **most people with schizophrenia smoke**, possibly partly as self-medication.
+A fair warning: several medicines designed on this theory have failed in large trials.
+
+### Three more messengers
+- **GABA**: after death, the timekeeper cells show less of the enzyme that makes GABA.
+- **Serotonin**: LSD and psilocybin act on the **5-HT2A** receptor and bring visions. Many newer antipsychotics block it.
+- **Acetylcholine**: **xanomeline** stimulates muscarinic receptors and treats psychosis **without blocking D2**. It is the first of its kind, as you read in [[the first non-dopamine drug -> psychosis/4.2]].
+
+Most people with schizophrenia smoke. How many, would you say?
 
 :::widget guess
 {
@@ -68,15 +102,31 @@ Exams ask you to "discuss the biological basis of schizophrenia" in 15 marks. A 
 }
 :::
 
-### Environmental and other biological hypotheses
-| Factor | Evidence (approximate size of effect) |
+:::safety When a person on clozapine stops smoking
+Tobacco smoke makes the liver clear **clozapine** and **olanzapine** faster. If the person stops smoking, for example on admission, the clozapine level can climb to a dangerous height within days. Tell the prescriber **before** the last cigarette. Nicotine gum does not prevent this, because the smoke does it and not the nicotine.
+:::
+
+### Life around the brain
+These are not "soft" factors. They act on the same dopamine system.
+
+| Factor | What was found |
 |---|---|
-| **Cannabis** | Swedish conscripts who used cannabis heavily by 18 had about six times the later risk (Sven Andréasson, 1987); in a European study, daily high-potency use was linked with about five times the odds of psychosis (Marta Di Forti, 2019) |
-| **Urbanicity** | Higher incidence in cities (Robert Faris and Warren Dunham, Chicago, 1939); childhood urban upbringing roughly doubles risk, more than adult residence, arguing against pure social drift |
-| **Migration and minority status** | About two to three times the risk in many migrant groups, linked to social adversity and discrimination |
-| **Prenatal and perinatal** | Famine, infection, obstetric complications, winter or spring birth, older paternal age (5.4) |
-| **Infection and immunity** | Toxoplasma antibodies (odds about 2 to 3), raised cytokines in acute illness, complement C4 (5.4, 6.6) |
-| **Stress-vulnerability** (Joseph Zubin and Bonnie Spring, 1977) | Each person has a threshold; the greater the inherited vulnerability, the less stress needed to trigger an episode. High **expressed emotion** in families predicts relapse |
+| **Cannabis** | Heavy early use in Swedish conscripts: about six times the later risk. Strong cannabis every day: about five times the odds |
+| **City childhood** | About double the risk |
+| **Migration, discrimination** | About two to three times the risk in many groups |
+| **Before and at birth** | Famine, infection, lack of oxygen |
+| **Infection and immunity** | Traces of *Toxoplasma*; the C4 gene |
+
+Do people who are becoming ill simply drift into cities? Some do. But the risk goes with where a person **grew up**, long before the illness, so drift alone cannot explain it.
+
+### A threshold for everyone
+**Joseph Zubin and Bonnie Spring** gave the most useful model for the clinic. Everyone has a threshold. The higher the inherited vulnerability, the less stress it takes to cross it. This is the [[stress-vulnerability model = an episode comes when stress rises above a person's own limit]].
+
+Think of a vessel that already holds some water. For one person an exam fills it, for another a bereavement, for a third nothing ever does.
+
+You can work on both sides: lower the stress (sleep, no cannabis, a calm home) and strengthen the vessel (medicine, skills, company). A home with much criticism raises the risk of relapse. Families need help with this, not blame.
+
+### Which finding supports which idea?
 
 :::widget sort
 {
@@ -94,6 +144,8 @@ Exams ask you to "discuss the biological basis of schizophrenia" in 15 marks. A 
 }
 :::
 
+### Aman asks: was it the cannabis?
+
 :::widget decide
 {
  "scene": "Aman, 23, from Ludhiana, has recovered from a first psychotic episode. He used high-potency cannabis daily for three years before it began. He asks: 'Did the cannabis cause it? My friends smoke more and they are fine.'",
@@ -106,9 +158,16 @@ Exams ask you to "discuss the biological basis of schizophrenia" in 15 marks. A 
 }
 :::
 
-:::clinician
-A model answer integrates levels: polygenic and rare-variant risk enriched in synaptic genes (GRIN2A, SETD1A, complement C4); neurodevelopmental disruption of interneuron maturation and excessive pruning; NMDA hypofunction on parvalbumin interneurons producing cortical and hippocampal disinhibition; hippocampal overdrive of VTA dopamine neurons (Grace's model) producing striatal presynaptic hyperdopaminergia; aberrant salience and predictive processing errors generating delusions and hallucinations; and stress, cannabis and social adversity sensitising the dopamine system (sensitisation is shown by larger stress-induced dopamine release in high-risk individuals). Treatment-resistant schizophrenia appears to be a "normodopaminergic" subtype in many cases, with glutamatergic abnormalities (raised anterior cingulate glutamate) and better response to clozapine, whose mechanism remains uncertain (low, transient D2 occupancy, D4, 5-HT2A, muscarinic, glutamatergic and immune effects). Trace amine-associated receptor 1 agonists (ulotaront) missed primary endpoints in phase 3 trials. Kraepelin's "dementia praecox" and Bleuler's four A's frame the historical neurodegenerative versus syndromic debate.
-:::
+### The elephant, whole
+Here is the story in one breath, as you would write it in an answer:
+
+1. **Genes and early hazards** disturb the growth of the brain's timekeeper cells.
+2. In adolescence, **pruning** and stress expose the weakness.
+3. **NMDA receptors** work too little, and cortex and hippocampus lose their rhythm. That gives poor thinking and flatness.
+4. The hippocampus drives **dopamine** too hard. Things gain false meaning. That gives delusions and voices.
+5. **Cannabis, stress and isolation** push at every step.
+
+End with the limits: resistance with normal dopamine, failed glutamate medicines, small differences on scans, and **no diagnostic test** as of Nov 2026.
 
 :::recall
 1. Who showed that antipsychotic potency correlates with D2 affinity? || Seeman, and Creese, Burt and Snyder, in 1975 to 1976.
@@ -125,34 +184,41 @@ Q: The finding that best supports the original dopamine hypothesis is that:
 - *Clinical potency of antipsychotics correlates with their D2 receptor binding affinity
 - Dopamine levels are high in the blood of patients
 - All patients respond to D2 blockade
-> Seeman and Snyder's correlation.
+> Raising serotonin is what many antidepressants do. The match between a medicine's strength and its hold on D2 is the classic support. Dopamine in the blood tells us nothing about the brain. Not all people respond to D2 blockade, which is a point against the theory.
 
 Q: Unlike amphetamine, ketamine in healthy volunteers produces:
 - Only positive symptoms
 - *Positive, negative and cognitive symptoms
 - No psychological effects
 - Only euphoria
-> Why NMDA hypofunction models the whole syndrome.
+> Only positive symptoms is closer to amphetamine. Positive, negative and cognitive symptoms together are what ketamine brings, so it models more of the illness. It certainly has psychological effects. Euphoria alone does not describe them.
 
 Q: Patients with treatment-resistant schizophrenia often show:
 - Very high striatal dopamine synthesis capacity
 - *Normal striatal dopamine synthesis capacity
 - Absent D2 receptors
 - High serotonin transporter binding
-> Pointing to non-dopaminergic mechanisms and clozapine.
+> Very high dopamine production is more typical of those who respond. Normal production is often found in treatment resistance, and it suggests that another path is at work. D2 receptors are not absent. Serotonin transporter binding is not the finding here.
 
 Q: Read the assertion and reason. Assertion (A): Childhood urban upbringing is associated with higher schizophrenia risk. Reason (R): People with schizophrenia drift into cities only after illness begins.
 - Both A and R are true, and R is the correct explanation of A
 - Both A and R are true, but R is not the correct explanation of A
 - *A is true, but R is false
 - A is false, but R is true
-> Drift happens, but the risk is linked to urban birth and upbringing before any illness, so drift alone cannot explain it.
+> A is true: a childhood in the city goes with about double the risk. R is false, because the word "only" is wrong. Some people do move after they fall ill, but the risk is tied to birth and childhood, long before.
 :::
 
 ## 7.2 Biological theories of depression and bipolar disorder [core][advanced]
-Mood disorders have the longest list of biological theories in psychiatry. Exams reward an answer that starts with the monoamine hypothesis, explains why it is incomplete, then shows the newer models (receptor adaptation, stress hormones, neurotrophins, glutamate, inflammation, circadian rhythm, kindling), and finally treats bipolar disorder and lithium separately.
+"Doctor said I have a chemical imbalance." You will hear this sentence every week. It is not a lie, and it is not the truth either. This section shows where it came from, what is right about it, and what has taken its place. Then it turns to bipolar disorder and to the strange success of a simple salt, lithium.
 
-### How the monoamine hypothesis began
+### How to answer "Is it a chemical imbalance?"
+Try this: "Chemistry is part of it, but nobody can measure an imbalance in you, and we do not need to. Depression changes sleep, stress hormones, thinking and the links between brain cells. Medicine and therapy can each move that whole system."
+
+It is honest. It does not shake trust in the tablet. And it leaves room for therapy. A person who has understood it is less likely to stop suddenly after reading a headline, which can cause [[discontinuation symptoms -> antidepressants/3.2]].
+
+### Two accidents started it
+Nobody designed the first antidepressants. A tuberculosis medicine, **iproniazid**, made patients in the ward cheerful. A blood pressure medicine, **reserpine**, emptied nerve cells of their messengers, and some patients became depressed. Put the story in order.
+
 :::widget timeline
 {
  "prompt": "Put the origins of the monoamine hypothesis in order.",
@@ -168,31 +234,55 @@ Mood disorders have the longest list of biological theories in psychiatry. Exams
 }
 :::
 
-### Evidence for and against the monoamine hypothesis
+From this came the [[monoamine hypothesis = the idea that depression comes from too little serotonin, noradrenaline or dopamine]]. **Joseph Schildkraut** (1965) stressed noradrenaline. **Alec Coppen** (1967) stressed serotonin.
+
+Notice the direction. The medicine came first, and the theory was read backwards from it. Paracetamol lowers fever, but fever is not a lack of paracetamol.
+
+### For and against the monoamine idea
+{lists}
 | For | Against |
 |---|---|
-| Drugs that raise monoamines treat depression | Reuptake is blocked in hours but benefit takes weeks |
-| **Tryptophan depletion** (Pedro Delgado, 1990) causes rapid relapse in recovered patients taking SSRIs | Tryptophan depletion does **not** cause depression in people never depressed |
-| Low CSF 5-HIAA in violent suicide | Cocaine and amphetamine raise monoamines but are not antidepressants |
-| Reserpine depression in some patients | Tianeptine, which **enhances** reuptake in some studies, is an antidepressant |
-| Raised brain MAO-A binding in depression | A 2022 umbrella review found no consistent evidence of a serotonin deficit |
+| Medicines that raise monoamines treat depression | The pump is blocked in hours; relief takes weeks |
+| Lowering tryptophan brings quick relapse in people who recovered on an SSRI | It does **not** make never-depressed people depressed |
+| A serotonin breakdown product was low in violent suicide | Cocaine raises monoamines and is no antidepressant |
+| Reserpine lowered mood in some | A large review in 2022 found no steady proof of a serotonin lack |
 
-**Refinements**:
-- **Permissive hypothesis** (Arthur Prange, 1974): low serotonin "permits" mood swings, with noradrenaline deciding the direction (low in depression, high in mania).
-- **Receptor sensitivity hypothesis**: depression reflects receptor changes; chronic antidepressants and ECT **downregulate beta-adrenergic** and 5-HT2 receptors and desensitise 5-HT1A autoreceptors, matching the time course of benefit.
-- **Cholinergic-adrenergic balance** (David Janowsky, 1972): relative cholinergic excess in depression (physostigmine can induce low mood) and adrenergic excess in mania.
+Read the second line twice, because it holds the key. **Tryptophan depletion** shows that serotonin helps to *keep* some people well. It does not show that a lack of it *made* them ill.
 
-### Newer models
-| Model | Core idea | Key evidence |
+:::trap "So antidepressants do not work"
+That does not follow. The theory of *how* they work was too simple. *That* they help many people with moderate and severe depression rests on trials, not on the theory. See [[how well they work -> antidepressants/1.2]].
+:::
+
+### Mending the old theory
+Three thinkers repaired parts of it.
+
+- **Arthur Prange**, the **permissive hypothesis**: low serotonin *permits* mood to swing. Noradrenaline then decides the direction: low gives depression, high gives mania.
+- **Fridolin Sulser**, the **receptor sensitivity hypothesis**: over weeks, antidepressants and ECT lower the number of **beta-adrenergic** and 5-HT2 receptors, and the brakes on serotonin cells loosen. That slow change fits the slow relief.
+- **David Janowsky**, the **cholinergic-adrenergic balance**: too much acetylcholine in depression, too much noradrenaline in mania.
+
+The common step forward is this: look at the **receptors and their adaptation**, not at the amount of messenger.
+
+### Newer ideas: stress, growth and inflammation
+
+| Idea | In plain words | Best clue |
 |---|---|---|
-| **HPA axis** (6.1) | Chronic stress and weak feedback keep cortisol high | DST non-suppression; raised CSF CRH; Cushing's syndrome causes depression |
-| **Neurotrophic** (5.5) | Stress lowers BDNF and shrinks dendrites; treatments restore plasticity | Hippocampal and prefrontal volume loss; BDNF rises with treatment |
-| **Glutamate** | Stress-induced synaptic loss in prefrontal cortex; ketamine restores synapses in hours | Rapid antidepressant effect of ketamine and esketamine |
-| **Inflammation** (6.6) | Cytokines divert tryptophan and dampen reward | Interferon-induced depression; raised CRP in a subgroup |
-| **Circadian** (6.2) | A disrupted clock destabilises mood | Short REM latency; wake and light therapy; clock gene links |
-| **Cognitive neuropsychological** (Catherine Harmer) | Antidepressants shift emotional processing towards positive information within hours; mood improves later as the person relearns from the world | Single doses change recognition of happy and fearful faces |
-| **Learned helplessness** (Martin Seligman) | Uncontrollable stress produces passivity | Later neuroscience (Steven Maier and Seligman, 2016) reversed it: passivity is the default response, mediated by dorsal raphe serotonin, and the ventromedial prefrontal cortex learns **control**, which protects |
-| **Circuits** (Helen Mayberg) | Overactive subgenual cingulate and underactive dorsolateral prefrontal cortex | Treatment response normalises both; DBS and TMS target the circuit |
+| **Stress hormones** | The brake on cortisol is weak | Cushing's syndrome brings depression |
+| **Neurotrophic** | Stress prunes branches; treatment helps them regrow | BDNF rises with treatment |
+| **Glutamate** | Lost synapses can be rebuilt fast | Ketamine works within hours |
+| **Inflammation** | Immune signals switch off joy | Interferon brings depression |
+| **Body clock** | A disturbed clock unsettles mood | One night awake can lift it |
+
+Each of them fits **some** people. A woman with a slow, morning-heavy, sleepless depression and a man with obesity, fatigue and high CRP may share a diagnosis and not a biology.
+
+### Newer ideas: learning and circuits
+**Catherine Harmer** found something surprising. After a **single dose** of an antidepressant, long before mood improves, people notice more friendly faces. The medicine seems to tilt the lens first. Mood follows as life is seen through it, week by week. That is why medicine works best when there is some life to see: a walk, a friend, a task.
+
+**Martin Seligman** once explained depression by [[learned helplessness = giving up after bad events that one could not control]]. Later work with **Steven Maier** turned it round. **Passivity is the default** answer to long, uncontrollable stress. What must be *learned* is **control**, and the prefrontal cortex learns it. So a small success is not a small thing. It is the active ingredient in [[behavioural activation and other therapies -> depression/4.4]].
+
+**Helen Mayberg** showed the circuit: subgenual cingulate too loud, dorsolateral prefrontal cortex too quiet.
+
+### Which findings fit melancholia?
+Choose what classic research would expect.
 
 :::widget build
 {
@@ -213,25 +303,13 @@ Mood disorders have the longest list of biological theories in psychiatry. Exams
 }
 :::
 
-### Bipolar disorder: the extra theories
-- **Genetics**: higher heritability than unipolar depression (5.6), with heavy overlap with schizophrenia.
-- **Dopamine in mania**: amphetamine and levodopa can induce mania; antipsychotics treat it; dopamine overactivity in mania and underactivity in bipolar depression is a working model.
-- **Kindling and sensitisation** (Robert Post, 1992): borrowed from epilepsy (5.5). Early episodes follow major stressors; with each episode the brain is sensitised, so later episodes need smaller triggers or arise spontaneously, and intervals shorten. It supports early and continued treatment and helped introduce anticonvulsants, though evidence for the pattern is mixed.
-- **Circadian and social rhythm** disruption (6.2).
-- **Intracellular signalling and energy**: mitochondrial dysfunction and oxidative stress; altered sodium-potassium pump activity.
+Each is found in only part of the people, and in other illnesses too. None belongs in your clinic as a test. What does belong there is a question about [[suicide -> depression/3.4]], because intense guilt with sleepless early mornings is a dangerous mixture.
 
-### How lithium might work: an exam table
-| Target | Effect |
-|---|---|
-| **Inositol monophosphatase** | Lithium inhibits it, depleting inositol in overactive neurons and damping phosphatidylinositol signalling (Michael Berridge's **inositol depletion hypothesis**, 1989) |
-| **GSK-3 beta** | Inhibited directly and indirectly; affects clock proteins, neuroprotection and plasticity |
-| **Protein kinase C** | Reduced; tamoxifen, a PKC inhibitor, showed antimanic effects in small trials |
-| **Neuroprotection** | Raises BCL-2 and BDNF; lithium users have larger grey matter and hippocampal volumes |
-| **Neurotransmission** | Reduces dopamine and glutamate excess, enhances serotonin |
-| **Clock** | Lengthens the circadian period |
-| **Clinical uniqueness** | Reduces suicide and suicide attempts more than other mood stabilisers |
-
-John Cade, an Australian psychiatrist, reported lithium's effect in mania in **1949**, after noticing that lithium made guinea pigs placid.
+### Bipolar disorder: what is different?
+- **Genes** weigh more: heritability of about 60 to 85 per cent, much of it shared with schizophrenia.
+- **Dopamine** seems high in mania and low in bipolar depression. Amphetamine and levodopa can set off mania, and antipsychotics treat it.
+- **The clock** is fragile: a lost night can start an episode, as in [[sleep loss and mania -> brain/6.2]].
+- **Energy supply** in the cell, the work of the mitochondria, may be disturbed.
 
 :::widget compare
 {
@@ -250,9 +328,38 @@ John Cade, an Australian psychiatrist, reported lithium's effect in mania in **1
 }
 :::
 
-:::clinician
-For a 15-mark answer, structure: monoamine hypothesis (origins, evidence, criticisms including the 2022 umbrella review and its own critics); receptor sensitivity and autoreceptor desensitisation; neuroendocrine (HPA, HPT, GH); neurotrophic and neuroplasticity, including ketamine's synaptogenic action via mTOR and the debate about opioid involvement; inflammation; circadian; genetics (GWAS with hundreds of loci, heritability about 37 per cent); circuits and the cognitive neuropsychological account; and an integrated diathesis-stress formulation. Janowsky's cholinergic-adrenergic hypothesis gained renewed interest when scopolamine showed rapid antidepressant effects in small trials. Lithium's anti-suicidal effect may be partly independent of mood stabilisation (reduced impulsivity and aggression). Post's kindling model predicts that untreated early episodes worsen prognosis; supportive data include associations between number of prior episodes and poorer treatment response, but cycle-length shortening is not universal. Mitochondrial complex I dysfunction and raised brain lactate on MRS are reported in bipolar disorder.
+:::safety An antidepressant alone can light the fuse
+In bipolar disorder an antidepressant without a mood stabiliser can bring on mania or rapid cycling. Before anyone starts one, ask the person **and the family**: "Was there ever a time of little sleep and great energy, when others were worried?"
 :::
+
+### Does each episode make the next one easier?
+Make a small fire in the same grass again and again, and at last a spark is enough. **Robert Post** borrowed this picture from epilepsy. In the [[kindling hypothesis = each episode leaves the brain more sensitive, so the next one needs a smaller trigger]], the first episodes follow big stresses, and later ones come after small ones, or none.
+
+It gives a good reason to treat early and to prevent relapse. The proof is **mixed**: in many people the intervals do not get shorter. So do not tell a person that every episode damages the brain. Say, "Preventing the next one is worth the effort."
+
+### Lithium: a salt with many targets
+In 1949 the Australian psychiatrist **John Cade** noticed that lithium made guinea pigs calm. He tried it in mania, and it worked. We are still learning why.
+
+:::widget figure
+{"id": "lithium-neuron"}
+:::
+
+| Target | What lithium does there |
+|---|---|
+| **Inositol** recycling | Blocks **inositol monophosphatase**, so overactive cells run short of a signal: **Michael Berridge's inositol depletion hypothesis** |
+| **GSK-3** | Blocks it: affects clock, survival and growth of cells |
+| **Protein kinase C** | Turns it down |
+| **Protection** | Raises BCL-2 and BDNF; grey matter is better preserved on average |
+| **Messengers** | Less dopamine and glutamate, more serotonin |
+
+One effect stands out: lithium **lowers suicide**, probably more than other mood stabilisers, and perhaps partly by calming impulsiveness. But an overdose of lithium is dangerous, so the supply at home is planned with the family. More in [[lithium in depth -> bipolar/3.3]].
+
+### Writing it as one answer
+Start with monoamines and the two accidents. Give the case for and against. Show the repairs. Then bring stress, growth, inflammation, clock and circuits, each with one clue. Finish with a person:
+
+*Meena, 41, has a mother who had depression. She lost her job, sleeps four hours, and has stopped seeing friends. Genes set the threshold, the loss crossed it, cortisol and lost sleep keep it going, and with no friends there is nothing for a tablet to tilt the lens towards.*
+
+That is an integrated answer: every level is there, and each one suggests something to do.
 
 :::recall
 1. Who proposed the catecholamine and the indoleamine hypotheses of depression? || Schildkraut (1965) and Coppen (1967).
@@ -270,60 +377,78 @@ Q: Reserpine, used in the 1950s for high blood pressure, was linked with depress
 - *Depletes monoamines by blocking vesicular storage
 - Inhibits MAO
 - Blocks reuptake
-> VMAT blockade empties vesicles.
+> It does not block serotonin receptors. It stops the packing of monoamines into vesicles, so the stores run empty. MAO inhibitors do the opposite for mood. Blocking reuptake is how many antidepressants work.
 
 Q: Chronic antidepressant treatment and ECT both lead to:
 - Upregulation of beta-adrenergic receptors
 - *Downregulation of beta-adrenergic receptors
 - Loss of all serotonin receptors
 - No receptor changes
-> Sulser's receptor sensitivity findings.
+> The receptors do not increase in number; they fall. This lowering of beta-adrenergic receptors takes weeks, like the relief itself. Serotonin receptors are not all lost. And there clearly are changes.
 
 Q: Berridge's inositol depletion hypothesis explains the action of:
 - Valproate
 - *Lithium
 - Lamotrigine
 - Fluoxetine
-> Inhibition of inositol monophosphatase.
+> Valproate has other main actions. Lithium blocks inositol monophosphatase, so the signal runs short, and that is Berridge's idea. Lamotrigine acts mainly on sodium channels. Fluoxetine blocks the serotonin pump.
 
 Q: The kindling hypothesis of mood disorders was proposed by:
 - Schildkraut
 - *Robert Post
 - John Cade
 - Martin Seligman
-> Borrowed from Goddard's epilepsy model.
+> Schildkraut gave the catecholamine hypothesis. Robert Post brought kindling from epilepsy to mood disorders. John Cade introduced lithium for mania. Martin Seligman described learned helplessness.
 
 Q: Maier and Seligman's later neuroscience of learned helplessness concluded that:
 - Helplessness must be learned through repeated failure
 - *Passivity is the default response to uncontrollable stress, and the prefrontal cortex learns control
 - Serotonin plays no part
 - Helplessness cannot be reversed
-> A reversal of the original account.
-:::
+> Helplessness learned through failure was the original account. The later one reverses it: passivity is the default, and control is what the prefrontal cortex learns. Serotonin does play a part, from the raphe nucleus. Helplessness can be reversed, which is why the idea matters in therapy.
 
-:::widget figure
-{"id": "lithium-neuron"}
+Q: Sunil, well on an SSRI, reads that serotonin theory is "disproved". He wants to stop tonight. Best reply?
+- "Then stop, since the theory was wrong."
+- "Never read such things about medicines."
+- *"How it works is debated; that it helps you is not. Let us plan."
+- "The article is false; serotonin is low in you."
+> Stopping tonight could bring discontinuation symptoms and a relapse. Forbidding him to read insults him and ends the talk. Separating how it works from whether it helps is honest, and a planned, slow reduction stays possible. To say his serotonin is low claims something nobody has measured.
 :::
 
 ## 7.3 Biological theories of anxiety, OCD and PTSD [core][advanced]
-These disorders share the fear and threat circuits of 5.2, but each has its own signature: panic's body alarm, OCD's looping circuit, PTSD's memory that will not settle.
+Three people cannot rest. One is sure he is dying, one checks the gas for the twentieth time, one is back in the flood each night. All three have an alarm that does not stop, but it is stuck in a different place. You know [[the circuits of symptoms -> brain/5.2]]. Now see what is known about each alarm, and what follows for treatment.
 
-### Anxiety and panic
+### Rule out the body first
+Before you explain anxiety with a theory, remember what can copy it: an overactive thyroid, low blood sugar, an irregular heartbeat, asthma, a clot in the lung, too much caffeine, alcohol withdrawal, and medicines such as salbutamol. The list is in [[medical and substance causes -> anxiety/2.7]].
 
-:::widget figure
-{"id": "amygdala-fear", "quiz": true}
+:::safety Not every "panic attack" is panic
+Chest pain that spreads to the arm or jaw, fainting, blue lips, a first attack after 40, or breathlessness after a long journey or surgery: send the person to emergency care first. Panic can be named later. A missed heart attack cannot be taken back.
 :::
 
-| Theory | Core idea and evidence |
-|---|---|
-| **Noradrenergic (locus coeruleus)** | Eugene Redmond showed that stimulating the locus coeruleus in monkeys produced fear and that lesions reduced it; **yohimbine** (an alpha-2 blocker that raises noradrenaline) provokes panic in panic disorder; clonidine damps it |
-| **GABA and the benzodiazepine receptor** | Benzodiazepines relieve anxiety; in panic disorder, **flumazenil** (neutral in healthy people) provokes panic, suggesting a shifted receptor "set point"; PET shows reduced benzodiazepine binding in some studies |
-| **Serotonin's dual role** (Bill Deakin and Frederico Graeff) | Serotonin **increases** anticipatory anxiety in the amygdala but **restrains** panic in the periaqueductal grey; SSRIs at first can worsen anxiety, then reduce panic |
-| **CRH and CCK** | CRH drives fear behaviour; the peptide CCK-4 triggers panic attacks |
-| **False suffocation alarm** (Donald Klein, 1993) | Panic is a misfiring brainstem suffocation detector; patients are hypersensitive to **carbon dioxide** and **sodium lactate** |
-| **Neuroanatomical model** (Jack Gorman, 2000) | A fear network centred on the amygdala, with brainstem, hypothalamic and cortical connections; drugs act from below (brainstem), therapy from above (prefrontal cortex and hippocampus) |
-| **Behavioural inhibition** (Jerome Kagan) | About 15 to 20 per cent of toddlers are shy and wary of novelty, with higher heart rates and cortisol; they are at higher risk of later social anxiety |
-| **Gray's behavioural inhibition system** | A septo-hippocampal system that detects conflict and inhibits behaviour; anxiolytics act on it |
+### The alarm centre and its fuel
+You met the amygdala as a smoke alarm. The bell that it rings is the **locus coeruleus**, which floods the brain with noradrenaline.
+
+:::widget link
+{"figure":"amygdala-fear","title":"The fear pathways","note":"Follow the arrow that leaves the central nucleus for the brainstem. That is the way to a racing heart.","with":{"quiz":true}}
+:::
+
+The evidence comes from switching the bell on and off:
+
+- Stimulating the locus coeruleus frightened monkeys, as **Eugene Redmond** showed.
+- **Yohimbine**, which raises noradrenaline, provokes panic in people with panic disorder.
+- **Clonidine**, which lowers it, dampens the symptoms.
+
+### GABA and serotonin: brake and balance
+**GABA** is the general brake, and benzodiazepines press it. A strange finding is that **flumazenil**, which does nothing in healthy people, can provoke panic in panic disorder. The brake seems to be set differently.
+
+**Serotonin** does two things, according to **Bill Deakin and Frederico Graeff**. In the amygdala it **increases** worry about what may come. In the periaqueductal grey it **holds back** panic.
+
+This explains a common complaint: "The new tablet makes me more anxious." In the first days of an SSRI, worry may rise before panic falls. So the prescriber starts low, and you warn the person beforehand. If anyone becomes very restless or has new thoughts of suicide in those days, the doctor must hear of it the same day.
+
+### The suffocation alarm
+Why do so many people in a panic attack say, "I cannot breathe"? **Donald Klein** proposed a **false suffocation alarm**. Deep in the brainstem a sensor watches carbon dioxide. In panic disorder it is set too low and shouts "no air" in a room full of air.
+
+Test the idea. Who panics when lactate runs into a vein?
 
 :::widget experiment
 {
@@ -338,19 +463,38 @@ These disorders share the fear and threat circuits of 5.2, but each has its own 
 }
 :::
 
-### OCD
+Air rich in **carbon dioxide** does the same. This has a use in therapy: in [[treatment for panic -> anxiety/3.1]] the person breathes fast or spins on a chair on purpose, until the body's signals are only signals.
 
-:::widget figure
-{"id": "prefrontal", "focus": ["mofc", "lofc", "acc"]}
+### Two doors into the same room
+**Jack Gorman** drew panic as a network around the amygdala. **Medicine enters from below** and calms the brainstem. **Therapy enters from above**, through the prefrontal cortex and hippocampus, and teaches the alarm what is safe. Both can work, and together they are not rivals.
+
+Some children show the setting early. **Jerome Kagan** found that about 15 to 20 per cent of toddlers are wary of anything new, with faster hearts. He called it [[behavioural inhibition = a shy, watchful temperament that shows itself in the first years of life]]. It raises the risk of later social anxiety. Most of these children do well, above all when parents encourage small brave steps and do not remove every fear.
+
+**Jeffrey Gray** described a system around the hippocampus that says "stop and check" when two goals conflict. Anxiety medicines quieten it.
+
+### OCD: a loop that never says "done"
+You lock the door, hear the click, and a small feeling says *finished*. In OCD that feeling does not come. The loop from **orbitofrontal cortex** to **caudate** to thalamus and back keeps repeating "not yet".
+
+:::widget link
+{"figure":"prefrontal","title":"Where the loop starts","note":"Find the orbitofrontal cortex above the eyes and the anterior cingulate on the inner side.","with":{"focus":["mofc","lofc","acc"]}}
 :::
 
-- **Cortico-striato-thalamo-cortical (CSTC) loop**: overactivity of the **orbitofrontal cortex, caudate and anterior cingulate** with the thalamus, a loop that keeps signalling "not done" (5.2, 6.4). The direct pathway is thought to dominate the indirect pathway in this loop.
-- **Serotonin**: the key clue was that **clomipramine**, a strongly serotonergic tricyclic, works in OCD while the noradrenergic desipramine does not; SSRIs need higher doses and longer trials than in depression; the serotonin agonist mCPP can worsen symptoms.
-- **Dopamine**: low-dose antipsychotic augmentation helps, especially with **tics**; OCD and Tourette syndrome run together.
-- **Glutamate**: raised CSF glutamate in some studies, genetic signals in glutamate transporter genes; glutamate-modulating drugs are under study.
-- **Animal models**: mice lacking the synaptic protein SAPAP3 groom themselves until they are injured, and fluoxetine reverses it; mice with a mutated Hoxb8 gene in microglia also over-groom.
-- **Habit model** (Claire Gillan): people with OCD over-rely on habits rather than goal-directed control.
-- **Treatment of last resort** targets the loop: anterior capsulotomy, cingulotomy, and **deep brain stimulation** of the ventral capsule and ventral striatum.
+This is the [[CSTC loop = the circuit from cortex to striatum to thalamus and back to cortex]]. After successful treatment, with an SSRI **or** with behaviour therapy, it becomes quieter. **Claire Gillan** adds that in OCD the brain leans on **habit**: the hand washes although the person knows that it is clean.
+
+So "Just stop, it is silly" misses the point. He knows. The signal for "done" is what is missing.
+
+### Why serotonin, and what else?
+The famous clue is a comparison of two sister medicines. **Clomipramine**, strong on serotonin, helps OCD. **Desipramine**, strong on noradrenaline, does not. SSRIs help too, but at higher doses and over a longer time than in depression, as described in [[OCD treatment -> ocd/1.4]].
+
+Other messengers take part:
+
+- **Dopamine**: a small dose of an antipsychotic can be added, above all when there are **tics**.
+- **Glutamate**: some genes and some spinal fluid studies point to it. Medicines are being tested.
+- **Animals**: mice without a protein called **SAPAP3** groom until they bleed. **Fluoxetine** stops it.
+
+For the few who stay severely ill after every good treatment, surgeons can target the loop itself, for instance with **deep brain stimulation**.
+
+### Which clue belongs to which theory?
 
 :::widget sort
 {
@@ -367,18 +511,8 @@ These disorders share the fear and threat circuits of 5.2, but each has its own 
 }
 :::
 
-### PTSD
-Only a minority of people exposed to trauma develop PTSD (roughly 1 in 10 to 1 in 5 depending on the trauma), so biology helps explain **who** is vulnerable as well as what changes.
-- **Fear conditioning and failed extinction**: strong conditioning in the amygdala, weak extinction and safety signalling from the ventromedial prefrontal cortex and hippocampus (5.2).
-- **Noradrenaline**: raised levels, yohimbine provokes flashbacks; **adrenaline at the time of trauma strengthens memory consolidation** (James McGaugh), which led to trials of **propranolol** soon after trauma (mixed results).
-- **HPA**: low or normal cortisol with **enhanced feedback** (6.1); low cortisol in the hours after trauma predicted later PTSD in some studies, and early **hydrocortisone** may prevent PTSD in some groups.
-- **Structure**: small hippocampus, partly **pre-existing** (Gilbertson's twins, 6.4).
-- **Genes and epigenetics**: heritability about 30 to 40 per cent; FKBP5 variants interacting with childhood trauma (5.6).
-- **Dissociative subtype**: excess prefrontal inhibition of limbic areas ("overmodulation"), opposite to the usual undermodulation.
-
-:::widget figure
-{"id": "hippocampus", "focus": ["dg", "ammon"]}
-:::
+### PTSD: why some and not others?
+After a terrible event, most people recover. Roughly 1 in 10 to 1 in 5 develop PTSD, depending on the event. So we ask two questions: what was different **before**, and what went wrong **after**?
 
 :::widget flow
 {
@@ -395,9 +529,27 @@ Only a minority of people exposed to trauma develop PTSD (roughly 1 in 10 to 1 i
 }
 :::
 
-:::clinician
-Panic: the anxiogenic effect of flumazenil in panic disorder (Nutt, 1990) suggested an inverse-agonist shift at the benzodiazepine site. CO2 hypersensitivity is shared by unaffected first-degree relatives, suggesting a trait marker. Acid-sensing ion channels in the amygdala detect CO2-induced acidosis in rodents. OCD: SSRI response typically needs two to three months at higher doses and is partial in many; augmentation with low-dose aripiprazole or risperidone is supported, especially with tics. Glutamatergic agents (memantine, N-acetylcysteine, topiramate) have small mixed trials. DBS of the ventral capsule and ventral striatum gained a US humanitarian device exemption in 2009. PTSD: SSRIs (sertraline, paroxetine) have modest effects; trauma-focused psychotherapies are first-line. The large US Veterans Affairs prazosin trial (2018) found no benefit over placebo for nightmares in chronic military PTSD, contrasting with earlier positive smaller trials. MDMA-assisted therapy was not approved by the US FDA in 2024, which requested further trials.
+**Before**: genes (about 30 to 40 per cent), a smaller hippocampus, hardship in childhood.
+
+**During**: a flood of adrenaline. **James McGaugh** showed that adrenaline **strengthens memory**. That is why the wedding day and the accident are both sharp for ever.
+
+**After**: the memory should be filed as "past" and "over". For this the hippocampus must supply the *when and where*, and the prefrontal cortex the *safe now*. If they are weak, the smell of diesel is enough for it to be happening again.
+
+### What PTSD biology teaches you to do
+- **Avoidance blocks healing.** The alarm can only learn "safe" by meeting the reminder. That is why [[trauma-focused therapy -> trauma/3.2]] comes first, before medicines.
+- **Sleep matters** in the first weeks.
+- **Do not force the story** in the first days. A single forced debriefing does not prevent PTSD and may harm.
+- **No tablet prevents PTSD** in ordinary practice. Propranolol after the event gave mixed results. Early hydrocortisone is still research.
+- **Benzodiazepines** do not prevent it either, and may make things worse.
+
+:::deeper Two medicines that rose and fell
+**Prazosin** for nightmares looked good in small trials and failed in a large one with veterans, though some doctors still try it. **MDMA-assisted therapy** was not approved in the United States in 2024, because the regulator asked for better trials. Both stories show why [[one good study is not enough -> frontiers/1.1]].
 :::
+
+### When the brake is too strong
+Not everyone with PTSD is on fire. Some go **numb**. They feel unreal, watch themselves from outside, and lose time. In this **dissociative subtype** the prefrontal cortex presses *too hard* on the emotional areas. It is called [[overmodulation = the thinking brain shuts emotion down too strongly]].
+
+The two pictures need a different start. With the first person you help to calm the alarm. With the second you first help to **come back**: "Feel your feet on the floor. Name five things you can see." Only then does the memory work begin.
 
 :::recall
 1. Give three lines of evidence for a noradrenergic theory of panic. || Locus coeruleus stimulation causes fear in monkeys; yohimbine provokes panic; clonidine reduces it.
@@ -415,49 +567,57 @@ Q: Sodium lactate infusion provokes panic attacks in:
 - Most healthy controls
 - Only people with OCD
 - Nobody
-> Pitts and McClure, 1967.
+> Most people with panic disorder and only a few healthy people panic during the infusion, and this points to an oversensitive body alarm. Most healthy people do not. It is not limited to OCD; in fact that is not the group it is known for. "Nobody" is plainly wrong.
 
 Q: The drug whose superior efficacy in OCD led to the serotonin hypothesis is:
 - Desipramine
 - *Clomipramine
 - Bupropion
 - Diazepam
-> Strongly serotonergic.
+> Desipramine acts mostly on noradrenaline and does not help. Clomipramine acts strongly on serotonin and does, which is the clue. Bupropion acts on noradrenaline and dopamine. Diazepam acts on GABA and does not treat OCD.
 
 Q: Which finding suggests that a small hippocampus can be a pre-existing risk factor for PTSD?
 - PTSD patients have larger amygdalae
 - *Unexposed identical co-twins of veterans with PTSD also have small hippocampi
 - Hippocampal volume increases with trauma
 - PTSD has no genetic component
-> Gilbertson's twin study.
+> Larger amygdalae would say nothing about the hippocampus. The unexposed identical twin with the same small hippocampus shows that it was there before the trauma. The hippocampus does not grow with trauma. PTSD does have a genetic part.
 
 Q: Mice lacking SAPAP3 groom excessively until injured, a behaviour reversed by:
 - Haloperidol
 - *Fluoxetine
 - Diazepam only
 - Lithium only
-> A model of compulsive behaviour in the CSTC circuit.
+> Haloperidol is not the medicine that reversed it. Fluoxetine did, just as SSRIs help people with OCD. Diazepam and lithium were not shown to be the answer in these mice.
 :::
 
 ## 7.4 Biological theories of addiction and dementia [core][advanced]
-Two very different groups, one theme: in addiction, normal learning machinery is captured; in dementia, the machinery itself degenerates. Both are favourite long-answer topics.
+Why put these two together? Because they are mirror images. In addiction the machinery of learning works *too well*, for the wrong teacher. In dementia the machinery itself falls apart. In both, families say, "He is not the same person." You can explain to them why, and what still helps.
 
-### Addiction: one final common pathway, many doors
-In 1988 Gaetano Di Chiara and Assunta Imperato showed that most drugs misused by humans **raise dopamine in the nucleus accumbens**, more than natural rewards. Each drug opens a different door to the same room.
+### Addiction is not weak will
+Tell the family what the science says. The substance has trained the oldest learning system in the brain. That system does not listen to promises. This does not remove responsibility. It shows where help must work: on cues, on withdrawal, on the empty hours, and sometimes with medicine.
 
-:::widget figure
-{"id": "dopamine-pathways", "focus": ["vta", "accumbens"]}
+:::safety Two things that kill
+Stopping **alcohol or benzodiazepines** suddenly after heavy daily use can cause seizures and delirium, so it needs medical care. And using **opioids** again after a break, at the old dose, can stop the breath. Both are explained below.
 :::
 
-| Drug | How it raises accumbens dopamine |
+### Many doors, one room
+**Gaetano Di Chiara and Assunta Imperato** found that most drugs that people misuse do one thing in common: they **raise dopamine in the nucleus accumbens**, often more than food or sex. Each comes through its own door.
+
+:::widget link
+{"figure":"dopamine-pathways","title":"The road from the midbrain to the accumbens","note":"Only one road matters here: from the ventral tegmental area to the nucleus accumbens.","with":{"focus":["vta","accumbens"]}}
+:::
+
+| Drug | Its door |
 |---|---|
-| **Cocaine** | Blocks the dopamine transporter (DAT) |
-| **Amphetamine, methamphetamine** | Reverse the transporter and empty vesicles (VMAT2), pushing dopamine out |
-| **Opioids** | Act at mu receptors on GABA interneurons in the ventral tegmental area, **disinhibiting** dopamine neurons; also act directly in the accumbens |
-| **Alcohol** | Enhances GABA-A, blocks NMDA, releases endogenous opioids |
-| **Nicotine** | Stimulates alpha-4 beta-2 nicotinic receptors on VTA dopamine neurons |
-| **Cannabis** | CB1 receptors on GABA terminals in the VTA reduce inhibition of dopamine neurons |
-| **Benzodiazepines** | Enhance GABA-A on VTA interneurons, disinhibiting dopamine neurons |
+| **Cocaine** | Blocks the dopamine pump |
+| **Amphetamines** | Turn the pump **backwards** and empty the vesicles |
+| **Opioids, cannabis** | Silence the GABA cells that hold dopamine cells back |
+| **Benzodiazepines** | Press on those same GABA cells, so the dopamine cells are freed |
+| **Nicotine** | Excites dopamine cells directly |
+| **Alcohol** | Boosts GABA, blocks NMDA, frees the body's own opioids |
+
+Silencing a brake is called [[disinhibition = freeing a cell by silencing the cell that held it back]]. See the difference between a blocked and a reversed pump.
 
 :::widget release
 {
@@ -466,22 +626,42 @@ In 1988 Gaetano Di Chiara and Assunta Imperato showed that most drugs misused by
 }
 :::
 
-### Learning theories in brain terms
-- **Reward prediction error** (Wolfram Schultz): dopamine neurons fire to **unexpected** rewards; after learning they fire to the **cue** instead, and dip when an expected reward fails to appear. Drugs produce a dopamine surge every time, so the "better than expected" signal never stops: cues gain ever more value.
-- **Incentive sensitisation** (Terry Robinson and Kent Berridge): repeated drug use **sensitises** dopamine "wanting" while "liking" (pleasure, carried by opioid hotspots) stays the same or falls. People crave drugs they no longer enjoy.
-- **Opponent process and allostasis** (George Koob): with repeated use, the reward system drops below baseline (**reward deficit**) and stress systems (CRH, dynorphin, noradrenaline in the extended amygdala) rise (**stress surfeit**), so drug use shifts from seeking pleasure to escaping misery: negative reinforcement.
-- **Habit** (Barry Everitt and Trevor Robbins): control shifts from the ventral to the dorsal striatum (5.2).
-- **Impaired control** (Nora Volkow): reduced striatal D2 receptors and reduced orbitofrontal and anterior cingulate activity weaken the brake.
-- **Molecular switches**: **delta-FosB**, a stable transcription factor, accumulates in the accumbens with repeated use (Eric Nestler) and sustains changes; disturbed **glutamate homeostasis** in the accumbens (Peter Kalivas) drives cue-induced relapse.
+### The signal that says "better than expected"
+**Wolfram Schultz** recorded single dopamine cells in monkeys. They fired at an **unexpected** sip of juice. After training they fired at the *lamp* that announced the juice, and not at the juice. If the juice did not come, they fell silent. This is the [[reward prediction error = the difference between the reward you got and the one you expected]].
 
-### Tolerance, withdrawal and conditioned tolerance
-| Type | Mechanism |
+A drug cheats here. It forces dopamine up by chemistry, every time. So the brain concludes, again and again, "even better than I thought". The value of every cue grows without limit: the street corner, the lighter, the friend's ringtone.
+
+That is why he can be well for months and shake at the sight of a syringe. It is the same learning as in [[reward, tolerance and withdrawal -> substance/1.2]].
+
+### Wanting more, liking less
+"I do not even enjoy it any more." **Terry Robinson and Kent Berridge** explain this with [[incentive sensitisation = repeated drug use makes wanting stronger while pleasure does not grow]]. **Wanting** runs on dopamine and becomes ever more sensitive. **Liking** runs on the brain's own opioids and stays the same or fades.
+
+**George Koob** adds the dark side. With long use the reward system sinks below normal, and stress signals rise. The person no longer uses to feel good but to stop feeling bad. In learning terms this is **negative reinforcement**.
+
+So the question changes with time. Early on, ask: "What does it give you?" Later, ask: "What happens if you do not take it?"
+
+### From choice to habit
+**Barry Everitt and Trevor Robbins** showed that control moves from the lower to the **upper striatum**, from *choosing* to *doing without thinking*. At the same time, as **Nora Volkow** found, D2 receptors are fewer and the orbitofrontal brake is weaker.
+
+Inside the cells, a protein called **delta-FosB** builds up and stays for weeks, and glutamate traffic is disturbed. **Eric Nestler** and **Peter Kalivas** see here the reason why relapse can come long after the last dose.
+
+For your work this means: plan for cues, not only for motives. Change the route home. Delete the number. Fill the hour when he used to drink.
+
+### Tolerance: four different things
+
+| Kind | What happens |
 |---|---|
-| **Metabolic (dispositional) tolerance** | The liver clears the drug faster (enzyme induction in heavy drinkers) |
-| **Pharmacodynamic (cellular) tolerance** | Receptors downregulate or uncouple; opioid neurons upregulate cAMP signalling |
-| **Conditioned (behavioural) tolerance** | The body learns to prepare for the drug in familiar surroundings. Shepard Siegel found rats given a large heroin dose in a **new** room died far more often than rats given it in their usual room |
-| **Sensitisation (reverse tolerance)** | Repeated stimulant doses produce **larger** behavioural effects, especially psychosis-like effects |
-| **Withdrawal** | The adapted brain without the drug: alcohol (weak GABA, excess glutamate: tremor, seizures, delirium tremens); opioids (unbraked locus coeruleus and cAMP overshoot: sweating, gooseflesh, diarrhoea, pain) |
+| **Metabolic** | The liver clears the drug faster |
+| **In the cell** | Receptors become fewer or less sensitive |
+| **Conditioned** | In the usual place, the body prepares itself for the drug |
+| **Reversed** (sensitisation) | With stimulants, small doses do *more*, above all suspicion and psychosis |
+
+**Withdrawal** is the adapted brain without its drug. After alcohol, GABA is weak and glutamate too strong: tremor, sweating, seizures, [[delirium tremens -> substance/2.3]]. After opioids, the locus coeruleus runs free: sweating, gooseflesh, cramps, diarrhoea. Opioid withdrawal is miserable but rarely kills healthy adults. Alcohol withdrawal can.
+
+### The room that kept him alive
+**Shepard Siegel** gave rats a large dose of heroin. Those that received it in a **new room** died about twice as often as those in their usual room. In the familiar room, their bodies had prepared for the dose. This is **conditioned tolerance**.
+
+Firoz has been away from heroin for two months. What makes his old dose so dangerous?
 
 :::widget decide
 {
@@ -495,22 +675,17 @@ In 1988 Gaetano Di Chiara and Assunta Imperato showed that most drugs misused by
 }
 :::
 
-### Genes and protection
-Addictions are about **50 per cent heritable**. Some variants **protect**: the **ALDH2** variant common in East Asian populations causes flushing and nausea after alcohol and strongly lowers the risk of alcohol use disorder; **disulfiram** mimics this by blocking the same enzyme.
+The weeks after rehabilitation, hospital or prison are the most dangerous of all. **Naloxone** reverses an opioid overdose, but it can wear off before the opioid does. So an ambulance is needed even if the person wakes up. Practical steps are in [[opioid overdose and withdrawal -> substance/2.4]].
 
-### Dementia: Alzheimer's disease
+### Genes that load the dice, genes that protect
+Addiction is about **50 per cent heritable**. Some genes protect. Many people of East Asian descent have a slow form of the enzyme **ALDH2**. After a drink, a poison called acetaldehyde collects: the face goes red, the heart races, the stomach turns. Few of them develop alcohol use disorder.
 
-:::widget figure
-{"id": "cholinergic-projections", "focus": ["nbm"]}
-:::
+**Disulfiram** copies this on purpose by blocking the same enzyme. It is given only with the person's **full knowledge**. Families sometimes mix it secretly into food. That is dangerous and it breaks trust, so say this clearly.
 
-- **Amyloid cascade hypothesis** (John Hardy and Gerald Higgins, 1992): the amyloid precursor protein is cut by **beta-secretase** and **gamma-secretase** (whose core is **presenilin**) into **amyloid-beta 42**, which aggregates into plaques, triggering tau pathology, inflammation, synapse loss and dementia.
-- **Supporting evidence**: every known gene causing early-onset familial Alzheimer's (APP, PSEN1, PSEN2) increases amyloid-beta 42; people with **Down syndrome** (three copies of APP) develop Alzheimer's pathology by about 40; a protective APP variant (found in Iceland) reduces amyloid production.
-- **Tau**: hyperphosphorylated tau forms **neurofibrillary tangles** that spread in a predictable order (Heiko Braak's stages: transentorhinal, then limbic, then neocortex), and tangle burden matches cognitive decline **better** than plaque burden.
-- **Cholinergic hypothesis**: early loss of the nucleus basalis of Meynert and of choline acetyltransferase correlates with cognitive decline; cholinesterase inhibitors give modest symptomatic benefit.
-- **Glutamate**: excitotoxic damage; memantine (NMDA blocker) in moderate to severe disease.
-- **Genetic risk**: **APOE e4** (one copy about three times the risk, two copies roughly eight to twelve times); TREM2 variants implicate microglia.
-- **Anti-amyloid antibodies**: **lecanemab** (US approval 2023) and **donanemab** (2024) remove plaques and slowed decline by roughly a quarter to a third over 18 months in early disease, at the cost of brain swelling and microbleeds (ARIA), which are commonest in APOE e4 carriers. They are expensive, need repeated MRI and infusions, and are not widely available in India; their real-world value is debated. A blood test for p-tau217 was cleared in the United States in 2025.
+### Alzheimer's disease: plaques and tangles
+Two kinds of rubbish collect in the brain. Outside the cells lie [[plaques = clumps of amyloid protein between nerve cells]]. Inside the cells are [[tangles = twisted threads of tau protein inside dying nerve cells]].
+
+The **amyloid cascade hypothesis** of **John Hardy and Gerald Higgins** puts them in order.
 
 :::widget flow
 {
@@ -528,14 +703,53 @@ Addictions are about **50 per cent heritable**. Some variants **protect**: the *
 }
 :::
 
-### Other dementias in brief
-| Dementia | Biology | Psychiatric clue |
+Two enzymes, **beta-secretase** and **gamma-secretase**, cut a long protein, **APP**, into sticky **amyloid-beta 42**. Tangles, inflammation and cell death follow.
+
+One finding surprises many students: **tangles match the loss of memory better than plaques do.** Tangles spread in a fixed order that **Heiko Braak** described: first the gate to the hippocampus, then the limbic areas, then the cortex. That is why memory for events goes first.
+
+### Is amyloid really the cause?
+{lists}
+| For | Against, or not so simple |
+|---|---|
+| All genes for rare early family forms (*APP, PSEN1, PSEN2*) raise amyloid-beta 42 | Many healthy older people have plaques |
+| Down syndrome, with three copies of *APP*, brings the changes by about 40 | Tangles fit the symptoms better |
+| A rare form of *APP* that makes less amyloid protects | Most early anti-amyloid medicines failed |
+| Clearing amyloid slows decline a little | Vessels, inflammation and mixed disease are common |
+
+**APOE e4** is different. It is a **risk gene**, not a cause. One copy means about three times the risk, two copies about eight to twelve times. Many people who carry it never become ill, so it is not used to predict a healthy person's future.
+
+### Treatments that follow from it
+- **Cholinesterase inhibitors.** Cells in the **nucleus basalis of Meynert** die early, and acetylcholine falls. These medicines save what is left. They help a little and do not stop the disease.
+- **Memantine** protects against too much glutamate in the moderate and severe stages.
+- **Lecanemab** and **donanemab** are antibodies that clear plaques. In early disease they slowed decline by about a quarter to a third over 18 months. The price is high: infusions, repeated MRI, and swelling or small bleeds in the brain, most often in people with APOE e4. In India few people can get them.
+
+:::widget link
+{"figure":"cholinergic-projections","title":"Where acetylcholine comes from","note":"Find the nucleus basalis. It is small, and it supplies almost the whole cortex.","with":{"focus":["nbm"]}}
+:::
+
+Doses and checks are in [[medicines for dementia -> neurocognitive/3.2]]. For most families, the best treatment is still a planned day, a safe home and a carer who gets some sleep.
+
+:::deeper The disease starts long before the forgetting
+Amyloid can be seen on scans 15 to 20 years before symptoms. A blood test for a form of tau, **p-tau217**, was cleared in the United States in 2025 for people who already have memory problems. It is not a test for worried healthy people.
+:::
+
+### Other dementias, other proteins
+
+| Dementia | What goes wrong | Clue |
 |---|---|---|
-| **Lewy body dementia** | Alpha-synuclein Lewy bodies in cortex and brainstem; marked cholinergic loss | Fluctuating attention, well-formed visual hallucinations, parkinsonism, REM sleep behaviour disorder; **severe sensitivity to antipsychotics**; good response to rivastigmine |
-| **Frontotemporal dementia** | Tau, TDP-43 or FUS pathology; C9orf72 repeat expansion (also causes ALS and often psychosis), GRN, MAPT | Disinhibition, apathy, loss of empathy, compulsions, sweet craving; often misdiagnosed as mania or depression |
-| **Vascular dementia** | Infarcts and small vessel disease | Stepwise course, slowing, apathy, depression |
-| **Creutzfeldt-Jakob disease** | Misfolded prion protein converts normal protein | Rapid decline over months, myoclonus, periodic EEG; variant CJD presents with depression and anxiety in young people |
-| **Huntington's and Parkinson's disease dementia** | Basal ganglia and cortical degeneration | Slowing, apathy, depression, psychosis |
+| **Lewy body** | Clumps of **alpha-synuclein**; acetylcholine very low | Good and bad hours, detailed visions, stiffness |
+| **Frontotemporal** | Tau, TDP-43 or FUS; sometimes the *C9orf72* gene | Loss of tact and empathy, sweet craving |
+| **Vascular** | Strokes, damaged small vessels | Steps downwards, slow, apathetic |
+| **Creutzfeldt-Jakob** | A misfolded **prion** protein bends others | Gone in months, sudden jerks |
+
+Frontotemporal dementia often begins before 65 and is mistaken for mania, depression or a "midlife crisis".
+
+:::safety Visions, stiffness and falls: no haloperidol
+In **Lewy body dementia** an antipsychotic can cause sudden stiffness, confusion, collapse and death. Haloperidol is the classic mistake. Write a warning on the file and tell the family to show it in every hospital. Rivastigmine often helps the visions.
+:::
+
+### Does a hint help?
+Give a person three words, wait, and ask. If they are gone, offer a hint: "One was a fruit." What happens next tells you where the damage lies.
 
 :::widget compare
 {
@@ -554,9 +768,7 @@ Addictions are about **50 per cent heritable**. Some variants **protect**: the *
 }
 :::
 
-:::clinician
-Volkow's dopamine model of addiction: reduced D2 availability in addicted individuals correlates with orbitofrontal and cingulate hypometabolism; in non-addicted relatives of alcoholics, higher D2 availability may be protective. Koob's three-stage model maps binge-intoxication to the basal ganglia, withdrawal-negative affect to the extended amygdala, and preoccupation-anticipation to the prefrontal cortex. Siegel's 1982 study found about 64 per cent mortality when heroin was given in a novel environment versus about 32 per cent in the usual one. A 2019 national survey in India estimated current alcohol use at about 14.6 per cent of people aged 10 to 75, with opioid use about 2.1 per cent, much of it heroin and pharmaceutical opioids, and wide state variation. In Alzheimer's, amyloid PET becomes positive 15 to 20 years before symptoms; tau PET tracks symptoms and atrophy. Lecanemab reduced decline on the CDR-SB by 27 per cent at 18 months; donanemab by about 35 per cent in low-to-medium tau groups; ARIA-E occurred in roughly a quarter to a third of APOE e4 homozygotes. Aducanumab was withdrawn by its maker in 2024. In Lewy body dementia, up to about half react badly to antipsychotics (rigidity, confusion, falls, sometimes NMS-like states and death), so if needed, use very low-dose quetiapine or clozapine and favour cholinesterase inhibitors.
-:::
+In [[cortical dementia = dementia that harms the brain's surface, with early loss of memory storage, language and skills]] the word was never stored, so the hint does not help. In **subcortical** dementia it was stored but cannot be fetched, so the hint brings it back. Real illness is often mixed, so use this as a clue and not as a verdict. How to do it at the bedside is in [[cognitive testing in depth -> neurocognitive/3.1]].
 
 :::recall
 1. What did Di Chiara and Imperato show? || Most drugs misused by humans increase dopamine in the nucleus accumbens.
@@ -575,41 +787,48 @@ Q: Cocaine and amphetamine both increase synaptic dopamine. The key difference i
 - *Reverses the dopamine transporter and releases dopamine from vesicles
 - Inhibits acetylcholinesterase
 - Activates mu opioid receptors
-> Cocaine only blocks reuptake.
+> Neither of them blocks D2 receptors; antipsychotics do. Reversing the pump and emptying the vesicles is what amphetamine does in addition, while cocaine only blocks the pump. Acetylcholinesterase is blocked by dementia medicines. Mu receptors are the door for opioids.
 
 Q: Siegel's research on morphine and heroin tolerance showed that overdose deaths were more likely when a usual dose was given:
 - In the usual environment
 - *In a new environment
 - With food
 - At night
-> Conditioned compensatory responses are cue-dependent.
+> The usual environment protected the rats, because their bodies prepared for the dose. A new environment took that preparation away, and more of them died. Food and time of day were not the point of the study.
 
 Q: The incentive sensitisation theory holds that with repeated drug use:
 - Liking increases while wanting falls
 - *Wanting is sensitised while liking does not grow
 - Both disappear
 - Only withdrawal matters
-> Robinson and Berridge.
+> Liking increasing while wanting falls is the reverse of the theory. Wanting becomes sensitive while liking does not grow: that is why people crave what they no longer enjoy. The two do not both disappear. Withdrawal matters, but it is not the core of this theory.
 
 Q: Early-onset familial Alzheimer's disease is caused by mutations in all of the following EXCEPT:
 - APP
 - PSEN1
 - PSEN2
 - *APOE
-> APOE e4 is a risk gene, not a deterministic cause.
+> APP, PSEN1 and PSEN2 each raise amyloid-beta 42 and cause the rare early family form. APOE is the exception. Its e4 form raises the risk of the common late form but does not decide it.
 
 Q: A 72-year-old with fluctuating confusion, well-formed visual hallucinations of children and parkinsonism becomes rigid and confused after a small dose of haloperidol. The most likely diagnosis is:
 - Alzheimer's disease
 - *Dementia with Lewy bodies
 - Frontotemporal dementia
 - Vascular dementia
-> Severe neuroleptic sensitivity is a key feature.
+> Alzheimer's disease usually starts with forgetting, without early visions or stiffness. Dementia with Lewy bodies fits all four signs, and the bad reaction to haloperidol is a strong clue. Frontotemporal dementia starts with changed behaviour. Vascular dementia goes down in steps.
 
 Q: In subcortical dementia, memory testing typically shows:
 - Storage failure that cues cannot help
 - *Retrieval failure that cues and recognition improve
 - Normal memory with aphasia
 - Loss of remote memory first
-> Contrast with cortical (Alzheimer's) amnesia.
+> Storage failure that hints cannot help is the cortical pattern, as in Alzheimer's disease. Retrieval failure that hints improve is the subcortical pattern. Aphasia belongs to cortical illness. Losing old memories first is not typical of either.
+
+Q: Mr Pillai, 74, sees children in his room, is stiff and falls. At night he shouts. What must staff avoid?
+- Keeping a light on in his room at night
+- Asking the family about his sleep habits
+- *Giving haloperidol to calm him down fast
+- Checking him for infection or for pain
+> A night light lowers fear and falls. Asking about sleep may reveal that he acts out his dreams, another clue. Haloperidol is the danger: visions, stiffness and falls suggest Lewy body dementia, and it can cause collapse. Infection and pain are exactly what should be looked for when he becomes worse.
 :::
 `;

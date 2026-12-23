@@ -4,11 +4,11 @@ export const qa = String.raw`
 
 :::qa Why does the body react to an exam as if it were a physical danger? [starting]
 ### Short answer
-The alarm system that evolved to deal with predators reacts to any important threat in the same way, preparing the body to fight or run even when the danger is to our future, not our body.
+The alarm system that evolved to deal with predators reacts to any important threat in the same way, preparing the body to fight or run. It does this even when the danger is to our future and not to our body.
 
 ### Step by step
 1. The brain detects a threat (an exam that matters).
-2. The alarm centre (the amygdala) signals the body.
+2. The alarm centre, a small area deep in the brain called the [[amygdala = the brain area that detects threat and starts the alarm]], signals the body.
 3. Stress hormones and the nervous system speed the heart and breathing, tense muscles and slow digestion.
 4. These changes help in a physical emergency but feel frightening when you are sitting at a desk.
 
@@ -34,7 +34,7 @@ Normal worry is linked to real problems, comes and goes, and can be put aside. I
 Because panic produces chest tightness, a pounding heart, breathlessness and tingling, which feel exactly like what people imagine a heart attack to be. Without an explanation, the fear of dying makes the panic worse.
 
 ### What helps
-- A medical check to make sure the heart is healthy.
+- A medical check **first**, to make sure the heart is healthy. New or different chest pain always needs emergency care.
 - A clear explanation that each symptom comes from the body's alarm.
 - Learning that the attack peaks and passes on its own.
 - Treatment that teaches the person to face the sensations rather than fear them.
@@ -52,7 +52,7 @@ Be kind and patient, but don't help them avoid. Encourage small, planned steps t
 ### Don't
 - Always do the feared thing for them.
 - Push them into the worst situation all at once.
-- Give constant reassurance, which works like a safety blanket.
+- Give constant reassurance, which calms for a moment and keeps the fear going.
 :::
 
 :::qa What is the difference between fear and anxiety? [starting]
@@ -80,7 +80,7 @@ Small, planned steps towards the feared thing, staying long enough to learn that
 
 :::qa What does 'ghabrahat' usually mean, and how should you ask about it? [starting]
 ### Short answer
-It is a common Hindi and Urdu word for a restless, panicky, uneasy feeling. It can mean anxiety, panic, low mood or a body symptom, so ask the person to describe a recent episode.
+It is a common Hindi and Urdu word for a restless, panicky, uneasy feeling. It can mean anxiety, panic, low mood or a body symptom. So never translate it straight into a diagnosis. Ask the person to describe a recent episode.
 
 ### Good follow-up questions
 1. "Tell me about the last time it happened, from the start."
@@ -97,7 +97,7 @@ It is not recommended. It can be unsafe if the cause is actually a medical probl
 ### What helps more
 - Remembering that panic peaks within minutes and passes.
 - Slowing breathing gently, without forcing it.
-- Staying where you are rather than escaping.
+- Staying where you are rather than escaping, if a doctor has already found that these are panic attacks.
 - Learning, in treatment, that the sensations are uncomfortable but harmless.
 :::
 
@@ -136,7 +136,7 @@ Shyness is a common personality trait that may make new situations uncomfortable
 
 :::qa Do medicines for anxiety work straight away? [starting]
 ### Short answer
-Most do not. The main medicines, SSRIs, take several weeks to help and may cause jitteriness in the first days. Fast-acting sedatives like alprazolam work quickly but can cause dependence.
+Most do not. The main medicines, SSRIs, take several weeks to help and may cause jitteriness in the first days. Fast calming medicines like alprazolam work quickly but can cause dependence. Never start, stop or change any of them without the doctor.
 
 ### What to expect
 - Weeks 1 to 2: side effects possible, little benefit.
@@ -148,22 +148,22 @@ Most do not. The main medicines, SSRIs, take several weeks to help and may cause
 
 :::qa Explain how fear is learned and maintained, using learning theory. [beginner]
 ### Short answer
-Fear is acquired by classical conditioning (and by watching and being told), and maintained by operant reinforcement of avoidance, which prevents extinction; preparedness explains why some fears are learned easily and stick.
+Fear is learned by pairing (classical conditioning), and also by watching and by being told. It is kept alive because avoiding brings relief, and relief rewards avoiding. Preparedness explains why some fears are learned easily and stick.
 
 ### Acquisition: classical conditioning
-- A neutral stimulus (a lift) is paired with an aversive experience (a panic attack inside it). The lift becomes a **conditioned stimulus** that alone triggers fear.
-- Watson and Rayner's "Little Albert" demonstration showed fear conditioned to a rat and **generalising** to similar furry objects.
+- A lift means nothing special until a panic attack happens inside it. After that the lift alone brings fear. It has become a [[conditioned stimulus = a once neutral thing that now brings a reaction because of what it was paired with]].
+- Watson and Rayner's "Little Albert" demonstration taught a small child to fear a white rat, and the fear spread to other furry things. This spread is called [[generalisation = a learned reaction spreading to similar things]]. The study would never be allowed today.
 
 ### Maintenance: operant conditioning (Mowrer's two-factor theory)
-- Avoiding or escaping the conditioned stimulus brings relief, which **negatively reinforces** avoidance.
-- Because the person never stays in the situation, the fear never **extinguishes**.
+- Avoiding or escaping the lift brings relief. Relief rewards the avoiding, which is called [[negative reinforcement = a behaviour grows stronger because something unpleasant stops when you do it]].
+- Because the person never stays in the lift, the fear never gets the chance to fade.
 
 ### Refinements
-- **Preparedness** (Seligman): fears of evolutionarily relevant threats (snakes, heights, blood) are acquired more easily and extinguish less readily than fears of modern objects.
+- **Preparedness** (Seligman): we learn to fear old dangers (snakes, heights, blood) more easily than modern ones, and these fears fade more slowly.
 - **Observational learning** (watching a fearful parent) and **verbal transmission** (warnings) can create fear without direct trauma.
-- Many phobias have no remembered trauma, which the original two-factor model cannot explain; preparedness and non-associative accounts fill the gap.
+- Many people remember no bad event behind their phobia. The two-factor idea cannot explain this alone. Preparedness, and the view that some fears are inborn, fill the gap.
 
-**Clinical implication**: treatment reverses the maintaining loop: graded exposure without escape or safety behaviours, so new inhibitory learning can occur.
+**In the clinic**: treatment turns the loop around. The person faces the fear in steps, without escape or safety behaviours, so that a new memory of safety can form. See [[the learning science of exposure -> anxiety/4.3]].
 :::
 
 :::qa Outline a full treatment plan for social anxiety disorder in a 22-year-old graduate. [beginner]
@@ -180,17 +180,17 @@ Assess carefully, explain the Clark and Wells model, give individual cognitive t
 
 :::qa When should anxiety be investigated medically, and what would you order? [beginner]
 ### Short answer
-Investigate when there are red flags such as late onset, physical signs, no trigger or poor response, and order tests guided by the history: thyroid, glucose, blood count, calcium, ECG and others as indicated.
+Investigate when there are red flags such as late onset, physical signs, no trigger or poor response. Let the history choose the tests: thyroid, glucose, blood count, calcium, ECG and others where they fit.
 
 **Red flags**: onset after about 45 with no past history; no psychological trigger; physical signs (weight loss, tremor, fever, high blood pressure, arrhythmia); confusion or loss of awareness; poor response to standard treatment.
-**Investigations guided by history**: thyroid function; glucose; full blood count; calcium; ECG; urine drug screen; urinary or plasma metanephrines if phaeochromocytoma is suspected; spirometry for breathlessness; review of medicines (salbutamol, steroids, thyroxine, decongestants) and caffeine; assessment for alcohol, benzodiazepine or pregabalin withdrawal.
+**Investigations guided by history**: thyroid function; glucose; full blood count; calcium; ECG; urine drug screen; [[metanephrines = breakdown products of adrenaline, measured in blood or urine]] if phaeochromocytoma is suspected; [[spirometry = a breathing test that shows how well the lungs move air]] for breathlessness; review of medicines (salbutamol, steroids, thyroxine, decongestants) and caffeine; assessment for alcohol, benzodiazepine or pregabalin withdrawal.
 :::
 
 :::qa Why does avoidance matter so much, and how do you spot subtle avoidance? [beginner]
 ### Short answer
 Avoidance keeps fear alive by preventing new learning; it often hides in safety behaviours, distraction, reassurance and as-needed medicines, so ask what the person does to stay safe.
 
-**Why**: avoidance prevents disconfirmation of threat beliefs, maintains fear by negative reinforcement, shrinks life and often feeds depression.
+**Why**: a person who avoids never finds out that the feared thing would not have happened. The relief rewards the avoiding, life shrinks, and depression often follows.
 **Subtle forms**: safety behaviours (holding on, sitting near exits), distraction during exposure, using alcohol or as-needed medicines, reassurance-seeking, cognitive avoidance (worry as abstract verbal thought, suppressing images), going only with a companion, choosing quiet times.
 **Detection**: ask "What do you do to make sure the feared thing doesn't happen?" and "What would you do differently if you had no anxiety at all?"
 :::
@@ -261,7 +261,7 @@ Interoceptive exposure deliberately brings on the body sensations a person with 
 | Over-breathing for a minute | Light-headedness, tingling |
 | Staring at a light then a wall | Visual distortion |
 ### Steps
-1. Test each exercise and rate fear.
+1. Check first for heart disease, asthma, epilepsy and pregnancy. Then test each exercise and rate fear.
 2. Choose those most like the person's panic.
 3. Repeat until fear falls, without safety behaviours.
 4. Combine with real-life exposure.
@@ -269,16 +269,16 @@ Interoceptive exposure deliberately brings on the body sensations a person with 
 
 :::qa A patient has taken alprazolam 0.5 mg three times a day for five years. How would you plan a taper? [beginner]
 ### Short answer
-Agree goals and pace with the patient, consider switching to a long-acting benzodiazepine, then reduce by about 10% of the current dose every one to two weeks, slowing near the end, while treating the underlying anxiety and insomnia.
+Agree goals and pace with the patient, and consider switching to a long-acting benzodiazepine. Then reduce by about 5 to 10% of the current dose every 2 to 4 weeks, slowing near the end, while treating the underlying anxiety and insomnia.
 
 ### Step by step
 1. **Assess**: why it was started, current anxiety, sleep, alcohol, other sedatives, falls, memory.
 2. **Explain**: tolerance, dependence, withdrawal symptoms, and that tapering is slow and supported.
 3. **Switch** (optional): to an equivalent dose of diazepam or clonazepam to smooth levels.
-4. **Reduce**: about 10% of the current dose every 1 to 2 weeks; pause if withdrawal is severe; slow down in the last steps.
+4. **Reduce**: about 5 to 10% of the current dose every 2 to 4 weeks. Wait until each step has settled. Slow down in the last steps.
 5. **Treat the cause**: SSRI and CBT for anxiety; CBT for insomnia.
 6. **Monitor**: withdrawal (anxiety, insomnia, tremor, perceptual changes, rarely seizures).
-7. **Never stop abruptly** after long use.
+7. **Never stop suddenly** after long use: it can cause fits. A fit, confusion or seeing things is an emergency.
 :::
 
 :::qa What are the common medical mimics of anxiety, and which clues point to each? [beginner]
@@ -312,14 +312,14 @@ CBT for GAD builds awareness of worry, separates solvable problems from hypothet
 
 :::qa Why should benzodiazepines be avoided during exposure therapy? [beginner]
 ### Short answer
-Because exposure works through new learning, and benzodiazepines can impair memory consolidation, block the experience of fear needed for learning, and act as a safety signal that takes the credit for coping.
+Because exposure works through new learning. Benzodiazepines can weaken the storing of new memories, block the fear that has to be felt for learning, and take the credit for coping.
 
 ### Three mechanisms
-- **Memory**: sedation weakens consolidation of extinction learning.
+- **Memory**: the new learning is stored less well.
 - **Attribution**: the person thinks "I coped because of the tablet".
-- **State dependence**: learning in a sedated state transfers poorly to the drug-free state.
+- **State dependence**: what is learned under a calming medicine is harder to recall without it.
 ### Practical rule
-If a patient uses benzodiazepines, plan exposure sessions when they have not taken a dose, and taper over the course of therapy.
+If the patient takes one only now and then, agree not to take it before practice. If the patient takes it **every day, no dose is skipped for a session**, because withdrawal can cause fits. The prescriber plans a slow reduction alongside the therapy.
 :::
 
 :::qa A 9-year-old refuses school every morning with stomach aches. How do you assess? [beginner]
@@ -336,12 +336,12 @@ Separate separation anxiety from social anxiety, bullying, learning difficulties
 | Low mood, loss of interest? | Depression |
 | Symptoms also at weekends? | Medical cause |
 ### Next steps
-Graded return to school with the school's help, family-based CBT, reducing parental accommodation.
+Speak with the child alone and ask whether anyone has hurt or frightened her. Then plan a graded return with the school, CBT that includes the family, and less [[parental accommodation = changing family life so that a child does not have to face a fear]].
 :::
 
 :::qa What is applied relaxation, and how does it differ from relaxation as a safety behaviour? [beginner]
 ### Short answer
-Applied relaxation (Öst) is a structured programme that teaches people to relax rapidly and then apply it in real anxiety-provoking situations; it is an evidence-based treatment for GAD and panic. Relaxation becomes a safety behaviour when used to escape feelings during exposure or credited for preventing disaster.
+Applied relaxation (Öst) is a structured programme that teaches people to relax rapidly and then apply it in real anxiety-provoking situations; it is an evidence-based treatment for GAD and panic. Relaxation becomes a safety behaviour when it is used to escape feelings during exposure, or gets the credit for preventing disaster.
 
 ### Stages of applied relaxation
 1. Progressive muscle relaxation.
@@ -358,7 +358,7 @@ The aim is coping while staying in the situation, not avoiding the feelings.
 
 :::qa Compare Clark's cognitive model of panic with Klein's suffocation alarm theory. [advanced]
 ### Short answer
-Clark explains panic as catastrophic misreading of normal sensations; Klein as a hypersensitive suffocation alarm. Both have evidence, and they can be combined: a sensitive alarm produces sensations that an anxious mind misreads.
+Clark says panic comes from reading normal body feelings as a disaster. Klein says it comes from a suffocation alarm that is set too low. Both have evidence, and they fit together: a sensitive alarm makes the feelings, and an anxious mind misreads them.
 
 | | Clark's cognitive model | Klein's suffocation alarm |
 |---|---|---|
@@ -371,9 +371,9 @@ Clark explains panic as catastrophic misreading of normal sensations; Klein as a
 
 :::qa Why is GAD placed with depression in HiTOP rather than with the phobias? [advanced]
 ### Short answer
-Because in large datasets GAD clusters with depression in a 'distress' subfactor, sharing genes, symptoms and treatment response, while the phobias form a separate 'fear' subfactor.
+Because in large studies GAD keeps company with depression, in a branch called distress. The two share genes, symptoms and response to treatment. The phobias form a separate branch, called fear.
 
-- Factor analyses of large datasets split internalising disorders into **distress** (GAD, major depression, persistent depressive disorder, PTSD) and **fear** (panic, agoraphobia, social anxiety, specific phobia).
+- [[Factor analysis = a statistical method that finds which things vary together]] of large datasets splits internalising disorders into **distress** (GAD, major depression, persistent depressive disorder, PTSD) and **fear** (panic, agoraphobia, social anxiety, specific phobia).
 - GAD and depression share most of their **genetic liability**, high **neuroticism**, overlapping symptoms (sleep, fatigue, concentration, irritability), similar responses to SSRIs and SNRIs, and frequent sequential comorbidity.
 - Fear disorders share acute, cue-triggered autonomic surges and avoidance, and respond especially well to exposure.
 **Implications**: transdiagnostic treatments (the Unified Protocol) target shared processes; screening for depression is essential in GAD.
@@ -381,7 +381,7 @@ Because in large datasets GAD clusters with depression in a 'distress' subfactor
 
 :::qa Explain the inhibitory learning model of exposure and how it changes therapy. [advanced]
 ### Short answer
-Extinction builds a new inhibitory memory that competes with the old fear memory, so exposure should maximise expectancy violation, vary contexts, drop safety signals and aim for tolerance of fear rather than its disappearance.
+Exposure does not erase the old fear memory. It builds a new memory of safety that competes with it. So exposure should surprise the person as clearly as possible, vary the places, drop safety signals, and aim at bearing fear and not at having none.
 
 **Model**: extinction creates a new, competing **inhibitory memory** ("this cue is now safe"); the original fear memory remains. Retrieval of the new memory depends on context, time and cues, which explains spontaneous recovery, renewal, reinstatement and rapid reacquisition.
 ### Changes to practice
@@ -389,7 +389,7 @@ Extinction builds a new inhibitory memory that competes with the old fear memory
 2. **Fear tolerance over fear reduction**: ending a session when fear drops is less important than learning that fear is bearable.
 3. **Deepened extinction**: combine separately extinguished cues.
 4. **Variability**: vary stimuli, order, places and times.
-5. **Remove safety signals**: companions, objects, medicines taken as needed.
+5. **Remove safety signals**: companions, objects, medicines taken "just in case". Medicine taken every day is never stopped suddenly.
 6. **Retrieval cues**: carry reminders of learning into new contexts.
 7. **Affect labelling** during exposure.
 :::
@@ -411,7 +411,7 @@ SSRIs act on serotonin over weeks and are first-line; benzodiazepines act on GAB
 Two Phase 3 trials showed a real, moderate effect from a single dose, but unblinding, selected samples, short follow-up and legal status mean it is promising, not established.
 
 1. **What was found**: two Phase 3 trials (Voyage, Panorama) reported about a 5-point greater HAM-A reduction than placebo at 12 weeks after a single 100 microgram dose.
-2. **Size**: comparable to established medicines versus placebo; the novelty is a single dose.
+2. **Size**: ordinary medicines for GAD usually beat placebo by about 2 to 4 points, so this looks somewhat larger, but trials are hard to compare. The new thing is a single dose.
 3. **Blinding**: most participants can tell whether they received LSD, inflating expectancy effects.
 4. **Sample**: screened volunteers without psychosis risk or cardiac disease; motivated by interest in psychedelics.
 5. **Duration**: weeks to months, not years; need for repeat doses unknown.
@@ -433,12 +433,12 @@ Both are first-line and broadly similar in efficacy; SNRIs (venlafaxine, duloxet
 
 :::qa Explain the neurobiology of extinction and its implications for exposure therapy. [advanced]
 ### Short answer
-Extinction is new inhibitory learning stored in ventromedial prefrontal cortex and dependent on hippocampal context; it suppresses rather than erases the amygdala's fear memory. This explains relapse and guides varied, repeated exposure.
+Extinction is a new memory of safety. It depends on the ventromedial prefrontal cortex, and on the hippocampus for the sense of place. It holds the amygdala's fear memory down and does not erase it. This explains relapse, and why exposure should be varied and repeated.
 
 ### Circuit
 - Lateral amygdala stores the conditioned association.
-- Infralimbic or ventromedial prefrontal cortex stores the extinction memory and inhibits the amygdala via intercalated cells.
-- Hippocampus gates which memory wins in a given context.
+- Infralimbic or ventromedial prefrontal cortex stores the extinction memory and quiets the amygdala through [[intercalated cells = small groups of calming cells between the parts of the amygdala]].
+- The hippocampus decides which memory wins in a given place.
 ### Molecular
 NMDA receptor activity is needed for extinction learning (the rationale for D-cycloserine).
 ### Clinical implications

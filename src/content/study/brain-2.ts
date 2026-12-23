@@ -1,35 +1,57 @@
 /* Module · Brain and behaviour, Parts III and IV (Advanced level and exam zone). Original text written for VIBHA School of Psychology. */
 export const a5Signalling = String.raw`
 ## 5.1 Inside the receiving cell: signalling in depth [core][advanced]
-A medicine binds a receptor in seconds, yet most psychiatric medicines take weeks to work. The answer lies **inside** the receiving cell, in chains of reactions that end by changing which genes are switched on.
+A medicine reaches its receptor within hours, yet most psychiatric medicines take weeks to work. That gap is one of the best clues in the subject. It tells you that the first contact is not the cure. Something slower must happen **inside** the receiving cell, and you can follow it all the way to the genes. The path has a clear order, and each step is slower than the one before.
 
-### From receptor to gene
-1. A transmitter binds a **G-protein-coupled receptor**.
-2. The G-protein splits and switches an enzyme on or off. **Gs** turns adenylyl cyclase on (more cyclic AMP); **Gi** turns it off; **Gq** activates phospholipase C (making IP3 and DAG, which release calcium and activate protein kinase C).
-3. These **second messengers** activate protein kinases, which add phosphate groups to other proteins and change their behaviour.
-4. Some kinases reach the nucleus and switch on **transcription factors** such as CREB. These change gene expression, for example raising **BDNF** (brain-derived neurotrophic factor), which helps neurons grow and form connections.
+### From the receptor to a second messenger
+Start with a slow switch, a receptor joined to a **G-protein**. When the messenger binds, the G-protein splits and its parts move off to turn an enzyme up or down. There are three main kinds, and their names tell you little, so learn the effect.
 
-| Receptor | G-protein | Main effect | Clinical link |
-|---|---|---|---|
-| D1 | Gs | More cyclic AMP | Working memory in prefrontal cortex |
-| D2 | Gi | Less cyclic AMP | Target of all licensed antipsychotics except xanomeline-trospium |
-| 5-HT1A | Gi | Inhibits firing (autoreceptor and postsynaptic) | Buspirone; delay of SSRI effect |
-| 5-HT2A | Gq | Excites cortical neurons | Psychedelics (agonists); atypical antipsychotics (antagonists) |
-| Alpha-2 | Gi | Brakes noradrenaline release | Clonidine, mirtazapine |
-| M1 | Gq | Excites, supports memory | Anticholinergic confusion; xanomeline target |
+- **Gs** stimulates. It turns on the enzyme adenylyl cyclase, so there is **more** [[cyclic AMP = a small molecule inside the cell that carries a receptor's signal onward]].
+- **Gi** inhibits the same enzyme, so there is **less** cyclic AMP.
+- **Gq** turns on another enzyme, phospholipase C. It makes two products, **IP3** and **DAG**. These release calcium inside the cell and switch on protein kinase C.
 
-:::analogy Doorbell and household
-The receptor is a doorbell. Ringing it once (the transmitter) sets off a chain in the house: someone walks to the door, calls others, and eventually the family rearranges the furniture. Medicines that ring the bell every day for weeks end up changing the whole layout, which is why their full effect is slow.
-:::
+Cyclic AMP, IP3, DAG and calcium are [[second messengers = small molecules inside a cell that pass on the message brought by the first messenger outside]]. One messenger outside becomes thousands inside. The signal is amplified.
 
 :::widget figure
 {"id": "gpcr-scene"}
 :::
 
-### Receptors change with use
-- **Downregulation**: with constant stimulation, cells reduce the number of receptors or uncouple them (desensitisation). This underlies **tolerance**.
-- **Upregulation**: with constant blockade, cells add receptors. Long-term D2 blockade upregulates D2 receptors, one theory of **tardive dyskinesia** and of **supersensitivity psychosis** after stopping antipsychotics.
+### From second messenger to gene
+Second messengers switch on [[kinases = enzymes that change other proteins by adding a phosphate group to them]]. Adding a phosphate group is like turning a key in a protein: it changes shape and works differently. That part takes seconds to minutes and wears off.
 
+Some kinases go further. They enter the nucleus and switch on [[transcription factors = proteins that turn genes on or off]] such as **CREB**. Now genes are read that were silent before. One of them makes [[BDNF = brain-derived neurotrophic factor, a protein that helps neurons grow and connect]].
+
+So the chain is: receptor, G-protein, enzyme, second messenger, kinase, transcription factor, gene. The far end of it is a neuron with new connections, and growing takes weeks.
+
+:::analogy Doorbell and household
+The receptor is a doorbell. Ringing it once (the transmitter) sets off a chain in the house: someone walks to the door, calls others, and eventually the family rearranges the furniture. Medicines that ring the bell every day for weeks end up changing the whole layout, which is why their full effect is slow.
+:::
+
+### Six receptors and their switches
+You do not need to learn the letters by force. Ask whether the receptor excites or calms the cell. The calming ones are nearly all **Gi**, which cuts cyclic AMP.
+
+{rows}
+| Receptor | Type | Effect and clinical link |
+|---|---|---|
+| **D1** | Gs | More cyclic AMP; working memory in the prefrontal cortex |
+| **D2** | Gi | Less cyclic AMP; blocked by nearly all antipsychotics |
+| **5-HT1A** | Gi | Quietens the cell; buspirone, and the delay of SSRIs |
+| **5-HT2A** | Gq | Excites the cortex; switched on by psychedelics, blocked by many newer antipsychotics |
+| **Alpha-2** | Gi | Brakes noradrenaline release; clonidine, mirtazapine |
+| **M1** | Gq | Excites, helps memory; blocked by anticholinergic medicines |
+
+M2 and M4, two other acetylcholine receptors, are also Gi.
+
+### Receptors change with use
+A cell does not sit passively under a medicine. It adjusts, in the direction that brings the signal back to normal.
+
+- **Too much signal for long**: the receptors first respond less, which is [[desensitisation = a receptor responding less after being stimulated for a while]]. Then the cell keeps fewer of them, which is [[downregulation = a cell reducing the number of its receptors after long stimulation]]. This is one basis of **tolerance**.
+- **Too little signal for long**: the cell makes more, which is [[upregulation = a cell adding receptors after long blockade]].
+
+Long blocking of D2 can lead to more D2 receptors. This is one theory of **tardive dyskinesia**. It may also explain why stopping an antipsychotic suddenly can bring psychosis back harder, called *supersensitivity psychosis*. The practical rule is simple: lower antipsychotics slowly, never overnight.
+
+### A half-key at the dopamine receptor
+A partial agonist suits a system that is too high in one place and too low in another. In the overactive road it lowers the signal. Where dopamine is scarce, it lifts the signal a little. Compare haloperidol and aripiprazole at the same receptor, and watch the height of the signal, not the number of receptors filled.
 
 :::widget receptor
 {
@@ -38,13 +60,15 @@ The receptor is a doorbell. Ringing it once (the transmitter) sets off a chain i
 }
 :::
 
-### Autoreceptors explain the delay
-Serotonin neurons carry **5-HT1A autoreceptors** on their cell bodies. When an SSRI first raises serotonin, these autoreceptors sense it and **slow the neuron's firing**, cancelling much of the gain. Over a few weeks the autoreceptors desensitise, the neurons fire normally again, and serotonin release at the far ends finally rises. Downstream changes in BDNF and connections follow.
+### Why an SSRI takes weeks
+Serotonin neurons listen to themselves through **5-HT1A autoreceptors** on their cell bodies.
 
-:::widget reveal
-{"prompt": "Mirtazapine blocks alpha-2 receptors on noradrenaline and serotonin terminals. Using the idea of autoreceptors and brakes, predict what that does to transmitter release.", "answer": "Alpha-2 receptors are brakes. Blocking them takes the brake off, so more noradrenaline and serotonin are released. Mirtazapine raises monoamines without touching the reuptake pump, which is why it is called a noradrenergic and specific serotonergic antidepressant (NaSSA)."}
-:::
+1. An SSRI blocks the pump. Serotonin rises around the cell body within hours.
+2. The autoreceptors notice and **slow the neuron's firing**. Most of the gain is cancelled.
+3. Over two to three weeks the autoreceptors lose their sensitivity.
+4. The neuron fires normally again. Now serotonin rises at the far ends, and the slow chain to genes, BDNF and new connections can follow.
 
+This is a good account, not a complete one. Small changes in how people read faces and events appear within days, before mood lifts.
 
 :::widget flow
 {
@@ -81,14 +105,48 @@ Serotonin neurons carry **5-HT1A autoreceptors** on their cell bodies. When an S
 }
 :::
 
+### What to tell the person who is waiting
+In the first weeks side effects are present and the benefit is not. This is when people stop. The picture shows the pump and the brake together. Use it to practise explaining the delay in your own words, in two sentences, without the word "autoreceptor".
+
+One version: "The medicine starts working on the first day, but your brain pushes back at first. After two or three weeks it stops pushing back, and that is when most people begin to notice a change."
+
 :::widget figure
 {"id": "ssri-synapse"}
 :::
 
-### Allosteric modulators and the NMDA receptor
-- **Benzodiazepines** do not open the GABA-A channel themselves. They bind a separate site and make GABA more effective (positive allosteric modulators). That is why they are safer alone than barbiturates, which can open the channel directly at high doses.
-- The **NMDA receptor** needs two things at once: glutamate binding and a depolarised cell that pushes out the magnesium plug. It is a **coincidence detector**, which makes it the key to learning (Sections 5.3 and 5.5). Ketamine and memantine block it inside the channel.
-- **Neurosteroids** such as allopregnanolone are positive modulators at a different GABA-A site. Brexanolone and oral zuranolone, licensed in the United States for postpartum depression, act here.
+### Taking the foot off the brake
+Not every antidepressant blocks a pump. **Alpha-2** receptors are brakes on the release of noradrenaline and serotonin. Mirtazapine blocks them. Think about what follows before you open the answer: what happens to a car when you lift your foot off the brake?
+
+:::widget reveal
+{"prompt": "Mirtazapine blocks alpha-2 receptors on noradrenaline and serotonin terminals. Using the idea of autoreceptors and brakes, predict what that does to transmitter release.", "answer": "Alpha-2 receptors are brakes. Blocking them takes the brake off, so more noradrenaline and serotonin are released. Mirtazapine raises monoamines without touching the reuptake pump, which is why it is called a noradrenergic and specific serotonergic antidepressant (NaSSA)."}
+:::
+
+### Helpers that do not turn the key
+Some medicines bind at a separate place and only change how well the real messenger works. This is an [[allosteric modulator = a chemical that binds beside the main site and makes the natural messenger work better or worse]].
+
+- **Benzodiazepines** do this at GABA-A. Without GABA they do little, so they have a ceiling. Barbiturates can open the gate directly at high doses, so they do not.
+- **Neurosteroids** do it at another place on the same gate. **Allopregnanolone** is the body's own. It rises in pregnancy and falls sharply after birth. **Zuranolone**, taken by mouth for 14 days, copies it and is licensed in the United States for depression after childbirth. **Brexanolone**, given by drip, came first and is no longer sold.
+
+Zuranolone causes sleepiness, so a mother taking it must not drive for at least 12 hours after a dose, and needs help with the baby at night.
+
+### The NMDA gate and fast relief
+The NMDA receptor opens only when glutamate binds **and** the cell is already active enough to throw out the magnesium plug. Because it needs both, it is called a [[coincidence detector = something that responds only when two events happen at the same time]].
+
+**Ketamine** blocks the open gate, and mood can lift within hours. The leading explanation: it silences GABA cells first, so the pyramidal cells are freed and release a burst of glutamate. That burst acts on AMPA receptors, releases BDNF and grows new connections within a day. Details are still argued over, including the part played by its breakdown products and by the opioid system. More in [[fast-acting treatments -> depression/5.3]].
+
+:::widget link
+{"figure":"nmda-receptor","title":"The NMDA receptor","note":"Find the magnesium plug, then the place inside the channel where ketamine sits. Why can it only get in when the gate is open?"}
+:::
+
+### Why blocking NMDA can look like schizophrenia
+Ketamine and a related drug, PCP, can give healthy volunteers suspicious ideas, flatness and muddled thinking for an hour or so. Antibodies against the same receptor cause a real psychosis. Together these gave the [[glutamate hypothesis = the idea that underactive NMDA receptors contribute to schizophrenia]] of schizophrenia. It covers withdrawal and poor thinking, which the dopamine idea explains badly.
+
+A different road has already reached the clinic. **Xanomeline-trospium** switches on M1 and M4 receptors in the brain. The second part, trospium, stays outside the brain and blocks side effects there. It was approved in the United States in September 2024, the first antipsychotic that does not block D2 directly.
+
+As of Nov 2026 stay balanced. A trial of adding it to an ordinary antipsychotic missed its main goal in 2025, and a related M4 medicine, emraclidine, failed in 2024. Check whether it is available before you mention it to a patient in India.
+
+### Dr Rao and the sleepless drinker
+Three sedatives, three places on one gate. Use what you know about ceilings.
 
 :::widget decide
 {
@@ -102,8 +160,8 @@ Serotonin neurons carry **5-HT1A autoreceptors** on their cell bodies. When an S
 }
 :::
 
-:::clinician
-The NMDA receptor requires glycine or D-serine as co-agonist at the GluN1 subunit; the glutamate hypofunction model of schizophrenia derives from PCP and ketamine producing positive, negative and cognitive symptoms in healthy volunteers, and from anti-NMDA receptor encephalitis. Proposed mechanisms of ketamine's rapid antidepressant effect include blocking NMDA receptors on GABA interneurons (disinhibiting pyramidal cells), a glutamate burst activating AMPA receptors, BDNF release and mTOR-dependent synaptogenesis within hours; the metabolite hydroxynorketamine and opioid-system involvement remain debated. Muscarinic agonism as an antipsychotic mechanism reached clinical use when xanomeline-trospium (an M1 and M4 preferring agonist, with a peripheral muscarinic antagonist to limit cholinergic side effects) was approved by the US FDA in September 2024 for schizophrenia, the first approved antipsychotic without direct D2 blockade. As of Nov 2026, its adjunctive trial in inadequate responders (ARISE) missed its primary endpoint (2025), and the M4 positive allosteric modulator emraclidine failed its phase 2 trials (2024). Treat it as an important proof of principle with a still-maturing evidence base, and check current availability before mentioning it to Indian patients.
+:::safety Do not stop these suddenly either
+Someone who has used alcohol, barbiturates or benzodiazepines daily for weeks can have seizures if they stop at once. "Avoid adding" does not mean "stop tonight". It means a planned, supervised reduction.
 :::
 
 :::recall
@@ -119,33 +177,33 @@ Q: Long-term D2 receptor blockade leading to more D2 receptors is an example of:
 - *Upregulation
 - Allosteric modulation
 - Enzyme induction
-> Chronic blockade increases receptor number, a proposed mechanism of tardive dyskinesia.
+> A cell that is blocked for long adds receptors, which is upregulation. Desensitisation is a weaker response after too much stimulation, the opposite situation. Allosteric modulation means helping or hindering from a side place. Enzyme induction happens in the liver and changes the level of medicines.
 
 Q: Which receptor is a Gq-coupled target of psychedelic drugs?
 - 5-HT1A
 - 5-HT3
 - *5-HT2A
 - D2
-> Psychedelics are 5-HT2A agonists; 5-HT2A couples to Gq.
+> Psychedelics switch on 5-HT2A, which works through Gq. 5-HT1A works through Gi, and buspirone acts there. 5-HT3 is a fast gate with no G-protein. D2 works through Gi and is the target of antipsychotics.
 
 Q: Zuranolone and brexanolone act mainly as:
 - D2 antagonists
 - *Positive allosteric modulators of GABA-A receptors (neurosteroids)
 - NMDA antagonists
 - Serotonin reuptake inhibitors
-> They are neurosteroid analogues at GABA-A.
-:::
-
-:::widget figure
-{"id": "nmda-receptor"}
+> Zuranolone and brexanolone copy the body's own calming steroid and strengthen GABA at the GABA-A gate. D2 antagonists are antipsychotics. NMDA antagonists include ketamine. Serotonin reuptake inhibitors are the SSRIs.
 :::
 
 `;
 
 export const a5Circuits = String.raw`
 ## 5.2 Circuits of symptoms [core][advanced]
-Modern psychiatry increasingly thinks in **circuits**, groups of brain areas that work together, rather than single chemicals or single regions. A symptom is what a circuit produces when it runs wrongly.
+You have followed one signal inside one cell. Now step back until you see groups of areas working together. A symptom is rarely the fault of one chemical or one spot. It is what a **circuit** produces when it runs wrongly. The circuits explain why two people with the same diagnosis can be so different, and why the same therapy helps several illnesses.
 
+### Think in circuits, not in spots
+A [[circuit = a group of brain areas that work together on one job]] is like the kitchen of a large wedding. If the food comes out burnt, the cook may be at fault, or the gas, or the person who should have said "enough". Looking at one worker does not tell you.
+
+In the brain it is the same. The alarm area may be too loud, or the area that should calm it may be too quiet. From outside, both look like fear. Look at the main players first.
 
 :::widget brainmap
 {
@@ -167,24 +225,39 @@ Modern psychiatry increasingly thinks in **circuits**, groups of brain areas tha
 }
 :::
 
-### Five circuits worth knowing
+### Fear, reward and checking
+Read the third column as a sentence a patient might say.
 
-:::widget figure
-{"id": "prefrontal", "quiz": true}
-:::
-
-| Circuit | Key parts | When it misfires |
+{rows}
+| Circuit | Main parts | When it runs wrongly |
 |---|---|---|
-| **Fear and safety** | Amygdala (threat), ventromedial prefrontal cortex (safety, "it's over now"), hippocampus (context) | Anxiety disorders and PTSD: a strong amygdala alarm with weak prefrontal and hippocampal braking |
-| **Reward and motivation** | Ventral tegmental area, nucleus accumbens, orbitofrontal cortex | Addiction (cues hijack wanting); anhedonia in depression (little anticipation of reward) |
-| **Habit and checking (CSTC loop)** | Orbitofrontal cortex, anterior cingulate, caudate, thalamus | OCD: a loop that keeps signalling "not done, check again" |
-| **Default mode network** | Medial prefrontal cortex, posterior cingulate, precuneus | Rumination in depression: the self-focused "mind-wandering" network stays switched on |
-| **Salience network** | Anterior insula, dorsal anterior cingulate | Psychosis: ordinary things feel loaded with meaning (aberrant salience) |
+| **Fear and safety** | Amygdala (alarm), [[ventromedial prefrontal cortex = the lower middle part of the prefrontal cortex, which stores the message that something is now safe]] (safety), hippocampus (place) | "I know it's over, but my body doesn't" |
+| **Reward** | Ventral tegmental area, nucleus accumbens, orbitofrontal cortex | "Nothing is worth getting up for", or "I can't stop thinking of it" |
+| **Checking loop** | Orbitofrontal cortex, anterior cingulate, caudate, thalamus | "I locked it. But did I?" |
 
-:::student
-You can explain exposure therapy in brain terms to a patient: "Every time you stay with the fear and nothing bad happens, your front brain is learning a new message: this is safe. The old alarm memory stays, but the new safety memory learns to win." This is accurate, hopeful, and helps people stay in the room.
+The third is called the [[CSTC loop = the circle from cortex to striatum to thalamus and back to cortex, linked with habits and OCD]]. In OCD it seems to keep sending "not finished, check again". Medicines, therapy and, in rare severe cases, stimulation deep in the loop can all quieten it. More in [[circuits, habits and genes -> ocd/3.1]].
+
+### Two networks: the wanderer and the bell
+Two more circuits are wide networks.
+
+- The [[default mode network = areas that are active when the mind turns inward and wanders]] is busy when you do nothing: daydreaming, remembering, thinking about yourself. Its main parts are the medial prefrontal cortex, the posterior cingulate and the precuneus. It has been linked with [[rumination = going over the same sad or worried thoughts again and again]] in depression.
+- The [[salience network = areas that decide what is important enough to notice]] is the bell that says "look at this". Its main parts are the anterior insula and the upper front part of the cingulate.
+
+When the bell rings for nothing, ordinary things feel loaded with meaning. This is [[aberrant salience = ordinary things feeling strangely important, thought to be a first step to delusions]]. A number plate, a cough, a song on the radio: "This is for me." The person then builds a story to explain the feeling, and the story is the delusion.
+
+:::widget link
+{"figure":"prefrontal","title":"The parts of the prefrontal cortex","note":"The labels are hidden. Find the part that says \"safe now\", the part that holds back impulses and the part that plans.","with":{"quiz":true}}
 :::
 
+### The alarm, the brake and the place
+Take the fear circuit apart, because you will use it in every anxiety treatment.
+
+- The **amygdala** learns the danger and rings the alarm.
+- The **ventromedial prefrontal cortex** learns "this is safe now" and quietens the alarm.
+- The **hippocampus** adds the place: *here* it was dangerous, *there* it is not.
+- The **hypothalamus** turns the alarm into a fast heart and stress hormones.
+
+In anxiety disorders and PTSD the alarm is strong and the quietening is weak. The same circle, seen from the patient's side, is in [[why anxiety happens -> anxiety/1.2]].
 
 :::widget brainmap
 {
@@ -205,15 +278,25 @@ You can explain exposure therapy in brain terms to a patient: "Every time you st
 }
 :::
 
-### Fear extinction: new learning, not erasing
-When a fear is "extinguished", the original fear memory is not deleted. A new safety memory is formed in the ventromedial prefrontal cortex and competes with it. This explains three common clinical events:
-- **Spontaneous recovery**: the fear returns after time passes.
-- **Renewal**: the fear returns in a new place (a phobia treated in the clinic returns at home).
-- **Reinstatement**: a fresh shock or stress brings the old fear back.
+### Losing a fear is learning, not erasing
+When a fear fades because nothing bad happens, it is called [[extinction = a learned fear fading because the feared thing keeps not happening]]. The old memory is **not** deleted. A second memory is made, "this is safe", and the two compete.
 
-:::widget figure
-{"id": "amygdala-fear", "focus": ["vmpfc", "brake"]}
+If the old memory is still there, it can come back. It does so in three ways, and each has a name.
+
+- **Spontaneous recovery**: time passes, and some fear returns.
+- **Renewal**: the **place** changes. A fear lost in the clinic returns at home.
+- **Reinstatement**: a new shock or stress wakes the old fear.
+
+Tell people this **before** it happens. Then a return of fear is an expected step, not proof of failure.
+
+:::widget link
+{"figure":"amygdala-fear","title":"The amygdala and the fear response","note":"Look at the brake that runs from the ventromedial prefrontal cortex to the amygdala. Exposure makes this brake stronger.","with":{"focus":["vmpfc","brake"]}}
 :::
+
+### Saying it to a patient
+You can explain exposure in brain words: "Each time you stay with the fear and nothing bad happens, the front of your brain learns a new message: this is safe. The old alarm stays, but the new message learns to win." It is accurate, it is hopeful, and it helps a person stay in the room.
+
+Now use it. Farah is calm in the clinic car park and wants to stop. What has her brain learned, and what has it not?
 
 :::widget decide
 {
@@ -227,17 +310,23 @@ When a fear is "extinguished", the original fear memory is not deleted. A new sa
 }
 :::
 
-### Addiction as learning gone wrong
-Drugs raise dopamine in the nucleus accumbens far more, and more reliably, than natural rewards. With repetition:
-- Cues (a lane, a friend, a time of day) learn to predict the drug and trigger craving (**incentive salience**).
-- Control shifts from goal-directed choice to **habit** (from ventral to dorsal striatum).
-- The prefrontal "brake" weakens, so stopping feels impossible even when the person sincerely wants to.
-- Baseline reward drops, so ordinary life feels flat without the drug.
+### Wanting taken over
+Drugs of misuse raise dopamine in the nucleus accumbens more, and more reliably, than food or friendship. The brain learns from this. It learns too well.
 
-:::widget figure
-{"id": "dopamine-pathways", "focus": ["mesolimbic", "accumbens"]}
+At first the drug is pleasant. Later, things that **predict** it, a lane, a friend, payday, start the wanting by themselves. This pull is called [[incentive salience = the pull that cues gain when they predict a reward, felt as craving]]. Wanting and liking come apart: a person can crave intensely something they no longer enjoy. If you remember one idea about addiction, take this one.
+
+:::widget link
+{"figure":"dopamine-pathways","title":"The dopamine pathways","note":"Follow only the mesolimbic road to the nucleus accumbens. This is where cues gain their pull.","with":{"focus":["mesolimbic","accumbens"]}}
 :::
 
+### From choice to habit
+With repetition three more things change.
+
+- Control moves from the **ventral** striatum, which chooses for a goal, to the **dorsal** striatum, which runs habits. The hand reaches for the glass before the person has decided.
+- The prefrontal brake weakens, so "I will stop today" is sincere and still fails.
+- The baseline of pleasure falls. Without the drug, ordinary life feels flat.
+
+This is why "just use willpower" is bad advice. It asks the weakest part to do all the work. Better: change the cues, treat withdrawal and craving, and build other rewards.
 
 :::widget flow
 {
@@ -269,9 +358,19 @@ Drugs raise dopamine in the nucleus accumbens far more, and more reliably, than 
 }
 :::
 
+### A new road beside the old one
 :::analogy The well-worn path
 A habit circuit is like a path through a field. Walk it every day for years and it becomes a road; it does not vanish when you stop walking it. Recovery is building another road and walking it until it is just as easy.
 :::
+
+So a slip after two dry years does not mean that nothing was learned. The old road was always there. It means the new one needs walking again. Say this in the first session, not after the first slip.
+
+:::safety After a break, the old dose can kill
+Tolerance falls within days to weeks without the drug. Someone who returns to their old amount of opioid after detoxification, hospital or prison may stop breathing. Warn the person and the family **before** they leave, and tell them where to get naloxone if it is available.
+:::
+
+### Match the symptom to the circuit
+Ask what the person's main trouble is: alarm, wanting, not finished, turning inward, or false importance.
 
 :::widget sort
 {
@@ -288,8 +387,19 @@ A habit circuit is like a path through a field. Walk it every day for years and 
 }
 :::
 
-:::clinician
-Treat circuit models as heuristics with uneven evidence. Strongest: fear conditioning and extinction (translational from rodents, with human vmPFC and amygdala imaging), and dopamine prediction-error signalling (Schultz; human PET shows dopamine release to drugs and cues). CSTC hyperactivity in OCD rests on PET and fMRI with symptom provocation and on the efficacy of neurosurgical and DBS interventions targeting the loop (ventral capsule and ventral striatum), but newer models emphasise an imbalance between goal-directed and habitual control. Default mode hyperconnectivity in depression is inconsistent across large samples; the REST-meta-MDD consortium actually found reduced DMN functional connectivity in recurrent depression. Aberrant salience remains the most coherent bridge between presynaptic dopamine excess and delusion formation, and connects to predictive processing accounts where delusions are attempts to explain persistent prediction errors. Research Domain Criteria (RDoC) organises research around such systems (negative valence, positive valence, cognitive systems, social processes, arousal and regulatory, sensorimotor) rather than diagnoses; see the Frontiers module.
+### How strong is the evidence?
+Not all of these circuits are equally sure, and an advanced student should be able to say so.
+
+- **Strongest**: fear learning and extinction, shown in animals and people. Also the dopamine signal that marks when a reward is better or worse than expected, the [[prediction error = the difference between what was expected and what happened, which drives learning]].
+- **Fair**: the checking loop in OCD. It rests on scans and on treatments that act on it. Newer ideas stress an imbalance between choice and habit.
+- **Weaker**: the default mode network in depression. Small studies found it over-connected. A very large one found **less** connection in people with repeated depression.
+
+A research plan called **RDoC** studies such systems directly and leaves diagnoses aside. It has not replaced diagnosis in any clinic. See [[HiTOP and RDoC -> frontiers/3.3]].
+
+:::deeper Delusions as an answer to a false signal
+The brain constantly guesses what comes next and corrects itself when it is wrong. This is *predictive processing*. Suppose the "wrong guess" signal fires when nothing was wrong. The person feels that something important has happened and cannot say what. An idea that explains it brings relief, and it is held tightly.
+
+This joins the dopamine account with the person's experience. It also gives a reason for not arguing. The feeling of importance is real to the person, so proof against the story does not remove what the story was built to explain.
 :::
 
 :::recall
@@ -305,29 +415,34 @@ Q: A spider phobia treated successfully in the clinic returns when the patient s
 - *Renewal
 - Spontaneous recovery
 - Habituation failure only
-> Return of fear in a new context is renewal.
+> The fear came back in a new place, so it is renewal. Reinstatement needs a new shock or stress. Spontaneous recovery comes simply with time, in the same place. Calling it habituation failure only would miss that the clinic treatment did work there.
 
 Q: The network most associated with self-focused thought and rumination is the:
 - Salience network
 - *Default mode network
 - Dorsal attention network
 - Nigrostriatal pathway
-> The default mode network is active during self-referential mind-wandering.
+> The default mode network is active when thought turns to oneself, as in rumination. The salience network decides what deserves notice. The dorsal attention network directs attention to the outside world. The nigrostriatal pathway is a dopamine road for movement.
 :::
 
 `;
 
 export const a5Plasticity = String.raw`
 ## 5.3 Plasticity, development and genes: the overview [core][advanced]
-### Learning changes synapses
-**Neuroplasticity** is the brain's ability to change its structure and function with experience. The best-studied form is **long-term potentiation (LTP)**: when one neuron repeatedly helps fire another, the connection between them strengthens ("cells that fire together wire together", after Donald Hebb). LTP was first shown in the hippocampus in 1973.
+A circuit is not fixed. It is built by genes, shaped by growing up and changed by every experience. This section gives the overview in one sweep: how a single synapse learns, how the brain changes from womb to old age, and what genes can and cannot tell you. The three sections after it take each part further.
 
-How it works at the synapse:
-1. Repeated strong input depolarises the receiving cell.
-2. The magnesium plug leaves the NMDA receptor; calcium flows in.
-3. Calcium triggers kinases that insert more AMPA receptors (the synapse "listens harder").
-4. With repetition, new proteins are made and the synapse grows (structural change, helped by BDNF).
+### A synapse that learns
+Learning a face, a fear or a phone number changes synapses. The best-studied change is [[long-term potentiation (LTP) = a lasting strengthening of a synapse after strong, repeated use]]. In 1973 it was shown in the hippocampus: after a short burst of strong signals, a synapse answered more strongly for hours, and in later work for weeks.
 
+**Donald Hebb** had predicted the principle long before: when one neuron repeatedly helps to fire another, the link between them grows stronger. The short version is "cells that fire together wire together". So if coffee always comes with a cigarette, coffee alone comes to mean a cigarette.
+
+### Four steps of LTP
+Follow it at one synapse. You have met all the parts.
+
+1. Strong, repeated input makes the receiving cell active.
+2. The magnesium plug leaves the **NMDA** gate. Glutamate is already there, so the gate opens and **calcium** enters.
+3. Calcium switches on kinases. They put **more AMPA receptors** into the synapse. Now it "listens harder".
+4. With repetition, new proteins are made and the synapse grows, helped by BDNF. That step makes it last.
 
 :::widget flow
 {
@@ -359,26 +474,13 @@ How it works at the synapse:
 }
 :::
 
-**Long-term depression (LTD)** is the opposite: weak, poorly timed input weakens a synapse. Both are needed; a brain that only strengthened would fill up with noise.
+The reverse exists too. In [[long-term depression (LTD) = a lasting weakening of a synapse after weak or badly timed use]], weak or badly timed input makes a synapse weaker. It has nothing to do with the illness called depression. A brain that could only strengthen would soon be all noise.
 
-### The brain across life
-- **Before birth**: neurons are made, migrate to their places and connect. Problems here (infection, malnutrition, alcohol in pregnancy, genetic variants) raise later risk of autism, intellectual disability and schizophrenia.
-- **Childhood**: an overgrowth of synapses, then **synaptic pruning** of unused ones. "Use it or lose it."
-- **Adolescence**: pruning in the prefrontal cortex and myelination continue into the mid-twenties. The reward system matures earlier than prefrontal control, one reason teenagers take risks. Most serious mental illnesses begin between about 14 and 25.
-- **Adulthood and old age**: plasticity continues but slows; cognitive reserve (education, bilingualism, active life) buffers decline.
-
-:::widget guess
-{
-  "prompt": "Twin studies estimate how much of the variation in risk for schizophrenia in a population is due to genetic differences. What is the estimate?",
-  "min": 0,
-  "max": 100,
-  "unit": "per cent",
-  "answer": [70, 85],
-  "reveal": "About 80 per cent, among the highest in psychiatry. Bipolar disorder is similar (around 60 to 85 per cent), depression much lower (around 35 to 40 per cent). But 'heritable' does not mean 'inevitable': an identical twin of a person with schizophrenia has roughly a 40 to 50 per cent chance, not 100 per cent.",
-  "clinician": "Heritability is a population statistic for variance explained in a particular environment, not a statement about an individual, and it says nothing about modifiability (phenylketonuria is highly heritable and fully treatable by diet). Twin heritability for schizophrenia is about 0.79; SNP-based heritability is far lower (about 0.24), the 'missing heritability' gap."
-}
-:::
-
+### The brain from womb to old age
+- **Before birth**, neurons are made, travel to their places and connect. Infection, poor nutrition, alcohol and rare genes at this stage raise the later risk of autism, intellectual disability and schizophrenia.
+- **In childhood** far more synapses form than are needed. Then unused ones are removed. This is [[synaptic pruning = the removal of unused connections between neurons as the brain matures]].
+- **In the teenage years** pruning and myelin reach the prefrontal cortex. This goes on into the mid-twenties.
+- **In adult life and old age** change is slower but never stops. Education, two or more languages and an active life build [[cognitive reserve = the brain's spare capacity, which lets a person cope longer with damage]].
 
 :::widget timeline
 {
@@ -409,21 +511,52 @@ How it works at the synapse:
 }
 :::
 
-### Genes: many small effects
-For almost all mental disorders, there is **no single gene**. Risk comes from thousands of common variants, each with a tiny effect, plus a few rare variants with larger effects, all interacting with environment.
+### Why illness begins in youth
+The reward system matures early in the teens. The control system matures ten years later. For some years the accelerator is ready and the brakes are not. Friends watching make the gap wider. This is why information alone changes teenage risk so little, and why limits, sleep and good company change it more.
 
-| Finding | What it means |
-|---|---|
-| **Genome-wide association studies (GWAS)** | Scan the genome in huge samples to find variants linked with a disorder. The 2022 schizophrenia study found 287 linked regions; a 2025 study of depression across ancestries found about 700 variants |
-| **Polygenic risk score** | Adds up a person's many small-effect variants. Useful in research; **not** useful for diagnosing or predicting an individual's illness in the clinic as of Nov 2026 |
-| **Copy number variants (CNVs)** | Missing or extra stretches of DNA. 22q11.2 deletion carries roughly a 25 per cent lifetime risk of schizophrenia-spectrum psychosis |
-| **Shared genetics** | Many variants raise risk for several disorders (schizophrenia, bipolar, depression, ADHD, autism), challenging sharp diagnostic boundaries |
-| **Epigenetics** | Chemical tags (for example DNA methylation) that change gene activity without changing the DNA code. Early adversity can alter them |
+Most serious mental illnesses begin between about 14 and 25, in the same years. A student who withdraws and drops marks at 17 deserves a proper look, not only a lecture. See [[early intervention -> psychosis/2.4]].
+
+### How much is in the genes?
+Remember what heritability means: how much of the **difference between people** goes with genetic differences. It says nothing about how much of one person's illness is genetic. Guess the figure for schizophrenia.
+
+:::widget guess
+{
+  "prompt": "Twin studies estimate how much of the variation in risk for schizophrenia in a population is due to genetic differences. What is the estimate?",
+  "min": 0,
+  "max": 100,
+  "unit": "per cent",
+  "answer": [70, 85],
+  "reveal": "About 80 per cent, among the highest in psychiatry. Bipolar disorder is similar (around 60 to 85 per cent), depression much lower (around 35 to 40 per cent). But 'heritable' does not mean 'inevitable': an identical twin of a person with schizophrenia has roughly a 40 to 50 per cent chance, not 100 per cent.",
+  "clinician": "Twin studies give about 79 per cent. When only the common DNA differences that can be measured are added up, the figure is about 24 per cent. The space between the two is called the missing heritability. Rare variants and limits of both methods are thought to fill part of it."
+}
+:::
+
+Highly heritable does not mean untreatable either. **Phenylketonuria** is entirely genetic, and a special diet from birth prevents the damage. Poor eyesight is largely inherited, and glasses fix it.
+
+### Thousands of small nudges
+For almost every mental disorder there is **no single gene**. Risk comes from thousands of common differences in DNA, each giving a tiny nudge, plus a few rare ones that push hard. All of them act together with life.
+
+How do we know? In a [[GWAS = a genome-wide association study, which compares the DNA of very many people with and without a condition]], the DNA of huge groups is compared. In 2022 such a study of schizophrenia found **287** linked regions, many in genes used at synapses. In 2025 a study of depression in people of many ancestries found about **700** linked variants.
+
+The same variants often raise the risk of several disorders, such as schizophrenia, bipolar disorder and depression. Genes do not respect the chapters of our manuals.
+
+### Rare changes that push hard
+A [[copy number variant = a stretch of DNA that is missing or repeated]] is a missing or repeated piece of DNA. The one to know is the **22q11.2 deletion**. About 1 in 4 people who carry it develop a psychotic illness. The usual risk is under 1 in 100.
+
+Think of it when psychosis comes together with a heart defect from birth, a cleft or nasal voice, low calcium, or learning difficulties. Refer to a genetic clinic, because the finding changes the medical care of the person and can matter for the family.
+
+[[Epigenetics = chemical tags on DNA that change how genes are used without changing the code]] is a different idea. Tags on the DNA turn genes up or down without changing the letters. Early hardship can alter such tags. In people, how much this explains is still being worked out.
+
+### What a genetic score can and cannot do
+A [[polygenic risk score = one number that adds up a person's many small genetic risks]] adds up thousands of tiny risks. In research it is useful. In a clinic, as of Nov 2026, it is **not** valid for diagnosing or predicting illness in one person. Most people with a high score never become ill, and many with the illness have an ordinary score.
+
+It works even less well in India. Most scores were built from people of European ancestry, and they lose accuracy in others.
 
 :::trap "Gene for X" headlines
 Be suspicious of any headline about "the gene for depression" or a single "warrior gene". Early candidate-gene findings (such as the serotonin transporter variant with life stress, and COMT with cannabis) mostly failed to replicate in large samples. Teach students to ask: how big was the sample, and has it been replicated?
 :::
 
+### A couple asks about their unborn child
 :::widget decide
 {
   "scene": "A couple in Ahmedabad, both in their thirties, ask you: 'My brother has schizophrenia. We saw an online test that gives a genetic risk score. Should we test our unborn child?'",
@@ -436,8 +569,12 @@ Be suspicious of any headline about "the gene for depression" or a single "warri
 }
 :::
 
-:::clinician
-Adult hippocampal neurogenesis in humans is contested: Sorrells' group found it drops to undetectable levels in adults, while Boldrini and Moreno-Jiménez reported persistence into old age, with differences partly explained by tissue fixation methods; later single-cell studies remain mixed. So "antidepressants work by neurogenesis" is a rodent-derived hypothesis, not established human fact. The complement component C4 finding links the strongest schizophrenia GWAS signal (the MHC region) to synaptic pruning, a mechanism coherent with the adolescent onset and reduced dendritic spine density seen post-mortem. The Psychiatric Genomics Consortium schizophrenia GWAS reported 287 loci with enrichment in synaptic genes expressed in neurons, not glia. The trans-ancestry depression GWAS reported about 700 independent variants and highlighted the need for non-European samples; South Asian representation in psychiatric genetics remains small, so polygenic scores built in European samples predict even less well in Indian patients. Pharmacogenomic panels are a separate matter (Section 6.5).
+Notice what the right answer does. It gives a number they can hold: for someone with an affected uncle or aunt the lifetime risk is about 2 to 4 in 100, against just under 1 in 100 for anyone. So at least 96 of 100 such children never have it. It is honest about the limits, and it leaves the choice with them.
+
+:::deeper Two debates: new neurons, and the pruning gene
+**Do adults make new neurons?** In adult mice the hippocampus does, and blocking this stops some effects of antidepressants. In humans the reports conflict. Some groups found none after childhood, others found them into old age. Part of the difference comes from how brain tissue was preserved. So "antidepressants work by growing new neurons" is an idea from mice, not a proven human fact.
+
+**Why might schizophrenia begin in the teens?** The strongest common genetic signal lies in a region of immune genes. Part of it comes from **complement C4**, a protein that tags synapses for removal. More C4 may mean too much pruning, just when pruning reaches the prefrontal cortex. Brains studied after death do show fewer connections there. The pieces fit, but nobody has yet shown the whole chain in a living person.
 :::
 
 :::recall
@@ -453,34 +590,61 @@ Q: Which statement about the heritability of schizophrenia is correct?
 - *It describes how much of the variation in risk across a population relates to genetic differences
 - It proves the illness cannot be treated
 - It means identical twins are always both affected
-> Heritability is a population statistic; identical twins are concordant in only about 40 to 50 per cent.
+> Heritability describes how much of the difference in risk across a group goes with genetic differences. It does not mean that 80 per cent of one person's illness is caused by genes. It does not prove that nothing can be done; the illness is treated every day. Identical twins are both affected in only about 40 to 50 of 100 pairs, not always.
 
 Q: Long-term potentiation depends especially on which receptor acting as a coincidence detector?
 - GABA-B
 - *NMDA
 - 5-HT3
 - Nicotinic
-> NMDA receptors open only with glutamate plus depolarisation, admitting calcium.
+> The NMDA receptor opens only when glutamate binds and the cell is already active, so it detects coincidence. GABA-B is a slow brake. 5-HT3 is a fast serotonin gate linked with nausea. Nicotinic receptors open with acetylcholine alone.
 :::
 
 `;
 
 export const a6Imaging = String.raw`
 ## 6.3 Seeing and stimulating the brain [core][advanced]
+You know in plain words what an EEG and a scan do. Now use them as a clinician. Which test answers which question? When does a psychiatric patient need one? And which treatments act directly on the brain with electricity or magnets?
 
-:::widget figure
-{"id": "eeg-10-20"}
-:::
-### Tools to look at the brain
-| Tool | What it shows | Good for in psychiatry |
+### Match the tool to the question
+Start from the question, never from the machine. "Is he bleeding?" and "Is she having seizures?" need different tools, and "Is it depression?" needs neither.
+
+{rows}
+| Tool | What it shows | Use in psychiatry |
 |---|---|---|
-| **EEG** | Electrical activity, millisecond by millisecond | Epilepsy, delirium (diffuse slowing), sleep studies, some encephalitis; not a test for "mental illness" |
-| **CT** | Structure, using X-rays; quick, cheap | Bleeding, large strokes, tumours, after head injury |
-| **MRI** | Structure in fine detail, no radiation | White-matter disease, small strokes, atrophy patterns in dementia, MS, encephalitis |
-| **Functional MRI (fMRI)** | Changes in blood oxygen as a sign of activity | Research; not a clinical diagnostic tool in psychiatry |
-| **PET and SPECT** | Metabolism, blood flow or specific molecules (for example dopamine transporters, amyloid) | Dementia subtyping, DAT scan for Lewy body dementia and Parkinson's; amyloid PET where available |
+| **EEG** | Electrical activity, by the millisecond | Epilepsy, delirium, sleep, some encephalitis |
+| **CT** | Structure; quick, with X-rays | Bleeding, large stroke, tumour, head injury |
+| **MRI** | Structure in fine detail, no X-rays | Small strokes, patterns of shrinkage, MS, encephalitis |
+| **Functional MRI** | Blood oxygen as a sign of activity | Research only |
+| **PET and SPECT** | Sugar use, blood flow or one chosen molecule | Types of dementia |
 
-The EEG rhythms and sleep recording were covered in 4.4. Here the focus is on what each tool adds in the clinic and its limits.
+A special SPECT, the [[DAT scan = a scan that shows dopamine pumps, reduced in Parkinson's disease and Lewy body dementia]], shows the dopamine pumps. They are reduced in **Lewy body dementia** and Parkinson's disease and normal in Alzheimer's disease. That difference matters: an antipsychotic such as haloperidol can be dangerous in Lewy body dementia.
+
+### Reading an EEG in two lines
+In an awake, relaxed person with **eyes closed**, a calm rhythm appears over the back of the head. This is [[alpha rhythm = the calm brain rhythm of 8 to 13 waves a second in a relaxed person with eyes closed]]. Open the eyes and it fades.
+
+In **delirium** the whole recording slows. You see broad slow waves, [[theta and delta = slow brain waves, normal in sleep but not in an awake adult]], in a person who is awake. This is called *diffuse slowing*. It helps when you cannot tell a withdrawn, delirious patient from a depressed one. In depression the EEG is normal.
+
+:::widget link
+{"figure":"eeg-10-20","title":"Where the EEG discs sit on the scalp","note":"Find the discs over the back of the head, marked O. This is where alpha is clearest."}
+:::
+
+Alcohol or sedative withdrawal delirium is an exception, with fast low waves. The rhythms and sleep recordings are explained in [[sleep and EEG in depth -> brain/4.4]].
+
+### Who needs a scan?
+Most people with a typical first depression or anxiety do not. A scan "to be sure" costs money, takes time and often finds harmless oddities that frighten the family. Scan when one of these is present:
+
+- a **first** psychosis or mood episode after about 40 to 50, or with unusual features,
+- **neurological signs**: weakness on one side, seizures, an odd walk, a new severe headache,
+- **falling memory** or changed personality in middle or late life,
+- head injury, catatonia, or no response to good treatment together with odd features.
+
+:::safety Some signs cannot wait for a scan appointment
+New confusion, a seizure, one-sided weakness, fever with odd behaviour, or a sudden worst-ever headache means the emergency department today. Say clearly in the letter what you saw and when it began.
+:::
+
+### Meena's sweet tooth
+Meena is 58, and two antidepressants have not helped. Read her story and list what does not fit depression. Think back to the three frontal pictures: which ones are here?
 
 :::widget decide
 {
@@ -494,13 +658,61 @@ The EEG rhythms and sleep recording were covered in 4.4. Here the focus is on wh
 }
 :::
 
-### When should a psychiatric patient have a scan?
-Most people with a typical presentation do not need one. Red flags that justify imaging include:
-- First episode of psychosis or mood disorder **after about 40 to 50**, or with atypical features.
-- **Neurological signs**: focal weakness, seizures, abnormal gait, new severe headache.
-- **Cognitive decline** or personality change in middle or late life.
-- Head injury, catatonia, or a poor response to standard treatment with atypical features.
+The normal memory score misled people. Short memory tests hardly touch the frontal lobes. More on this illness in [[the other dementias -> neurocognitive/2.5]].
 
+### What no scan can do
+As of Nov 2026, no scan, EEG or blood test can diagnose depression, schizophrenia, ADHD or any other primary mental disorder. "Brain mapping" sold for this purpose has not been shown to work.
+
+Two reasons are worth knowing.
+
+- **Small effects.** Differences between groups exist, but they are tiny and overlap widely. Studies need thousands of people before such findings repeat. Many earlier studies had twenty or thirty.
+- [[Reverse inference = the mistake of concluding a feeling from the activity of one brain area]]: "The amygdala lit up, so he was afraid." The amygdala also answers to happy faces, novelty and food. One area does many jobs.
+
+If a family brings a coloured printout, be kind about the money they spent. Explain what the test cannot say, and take a good history.
+
+### Treating with a seizure: ECT
+[[Electroconvulsive therapy (ECT) = a brief, controlled seizure given under anaesthesia as a treatment]] is the most effective quick treatment for severe depression, and it can save life in catatonia or when a person has stopped eating and drinking. The patient is asleep, and a muscle relaxant keeps the body almost still.
+
+The Mental Healthcare Act 2017 **bans** ECT without anaesthesia and muscle relaxant. For a minor it needs the guardian's consent **and** permission from the Mental Health Review Board. See [[regulated treatments -> ethics-law/2.4]].
+
+The main cost is memory. Most people are muddled for a short time, and some lose memories from the weeks around the treatment. Placing both electrodes on the right side spares memory more.
+
+:::widget figure
+{"id": "ect-placements"}
+:::
+
+### Treating with magnets: rTMS
+[[Repetitive transcranial magnetic stimulation (rTMS) = magnetic pulses given through the scalp, over many sessions, to treat depression]] is gentler. The person sits awake while a coil sends pulses, usually over the **left dorsolateral prefrontal cortex**. There is no anaesthesia, and they can drive home. Common effects are headache and scalp discomfort. A seizure is rare, but ask about epilepsy first. Metal in the head, such as a cochlear implant or an aneurysm clip, usually rules it out.
+
+:::widget figure
+{"id": "tms"}
+:::
+
+### How long does a course take?
+Families need to plan travel and leave from work, so know the figure.
+
+:::widget guess
+{
+  "prompt": "In a standard course of rTMS for depression, how many treatment sessions are usually given?",
+  "min": 1,
+  "max": 60,
+  "unit": "sessions",
+  "answer": [20, 36],
+  "reveal": "Usually about 20 to 30 daily sessions on weekdays, each lasting from a few minutes (with newer 'theta burst' patterns) to around 40 minutes. Accelerated protocols compress this into several sessions per day.",
+  "clinician": "The first approved plan used about 37 minutes a session, five days a week, for four to six weeks. The short theta burst pattern of about 3 minutes did as well in a large comparison. The five-day plan gives ten short sessions a day."
+}
+:::
+
+A shorter pattern of pulses, *theta burst*, takes about 3 minutes and works as well as the long one. A still faster plan gives ten short sessions a day for **five days**, with an MRI to choose the spot. It was cleared in the United States in 2022 for depression that has not responded to medicines. First results were striking but came from small groups. Cost and access limit it in India.
+
+### Where each treatment is aimed
+Three more methods, from the most to the least invasive:
+
+- **Deep brain stimulation (DBS)**: thin wires placed inside the brain by surgery. Well established in Parkinson's disease. In severe OCD that nothing has helped, it is used in a few specialist centres.
+- **Vagus nerve stimulation**: a device under the skin of the chest sends pulses up the vagus nerve. Modest evidence in long-lasting depression.
+- [[tDCS = a weak electrical current passed through the scalp, cheap and still being tested]]: a weak current through pads on the scalp. Results in depression are mixed.
+
+Find each target on the map.
 
 :::widget brainmap
 {
@@ -520,41 +732,17 @@ Most people with a typical presentation do not need one. Red flags that justify 
 }
 :::
 
-### Stimulating the brain
-
-:::widget figure
-{"id": "tms"}
-:::
-
-:::widget figure
-{"id": "ect-placements"}
-:::
-
-- **Electroconvulsive therapy (ECT)**: a brief, controlled seizure under anaesthesia and muscle relaxant. The most effective acute treatment for severe depression, catatonia and some treatment-resistant states. In India, the Mental Healthcare Act 2017 bans ECT without anaesthesia and muscle relaxant (see the Ethics and law module).
-- **Repetitive transcranial magnetic stimulation (rTMS)**: magnetic pulses over the scalp, usually over the left dorsolateral prefrontal cortex for depression. No anaesthesia; awake outpatient sessions. Widely offered in Indian cities.
-- **Accelerated, imaging-guided TMS** (for example the Stanford "SAINT" protocol): many sessions per day over five days, targeted with MRI. Cleared in the United States in 2022 for treatment-resistant depression.
-- **Deep brain stimulation (DBS)**: implanted electrodes; established in Parkinson's disease, used in specialist centres for severe treatment-resistant OCD.
-- **Vagus nerve stimulation**: an implanted device; modest evidence in chronic depression.
-- **Transcranial direct current stimulation (tDCS)**: weak current via scalp electrodes; cheap and portable; evidence for depression is mixed.
+### Slice the brain and stimulate it
+Move through the slices first and find the parts you know. Then switch on each treatment and see where it lands. Carry one question into the picture. A magnet reaches only two or three centimetres deep, yet depression involves areas much deeper than that. So how can rTMS help? Because the surface area it reaches is wired to the deep ones. It rings a neighbour who has the key.
 
 :::widget brainslicer
 {"title":"Slice the brain, then stimulate it","start":"slice","caption":"Which treatment reaches deep structures directly, and which works through connections?"}
 :::
 
-:::widget guess
-{
-  "prompt": "In a standard course of rTMS for depression, how many treatment sessions are usually given?",
-  "min": 1,
-  "max": 60,
-  "unit": "sessions",
-  "answer": [20, 36],
-  "reveal": "Usually about 20 to 30 daily sessions on weekdays, each lasting from a few minutes (with newer 'theta burst' patterns) to around 40 minutes. Accelerated protocols compress this into several sessions per day.",
-  "clinician": "The original FDA-cleared protocol (2008) used 10 Hz stimulation for about 37 minutes per session, five days a week for four to six weeks. Intermittent theta burst stimulation (iTBS) was non-inferior in the THREE-D trial at about 3 minutes per session. The SAINT/Stanford neuromodulation therapy protocol (ten iTBS sessions daily for five days, targeting the DLPFC subregion most anticorrelated with subgenual cingulate on fMRI) reported high remission rates in small trials; larger replication is ongoing as of Nov 2026, and cost and access limit its use in India."
-}
-:::
+:::deeper Finding the right spot for the coil
+The left dorsolateral prefrontal cortex is a large area. Looking back at earlier patients, those who did best had been treated at a particular part of it. It was the part whose activity moves **opposite** to that of a deep mood area, the *subgenual cingulate*. When one goes up, the other goes down.
 
-:::clinician
-The strongest caution in psychiatric neuroimaging is about effect sizes and sample sizes. Marek's group showed that brain-wide associations between imaging measures and behavioural or mental health phenotypes are small and need thousands of participants to replicate; many earlier small-sample findings were inflated. Reverse inference (concluding a mental state from activation of a region, for example "amygdala lit up, so fear") is logically weak because regions serve many functions. As of Nov 2026, no imaging, EEG or blood test is approved for diagnosing a primary psychiatric disorder; quantitative EEG and "brain mapping" offered commercially for diagnosing ADHD or depression lack validation. Clinically meaningful uses are excluding organic causes, dementia subtyping (FDG-PET, amyloid and tau PET; DAT-SPECT), and EEG in delirium, epilepsy, catatonia mimics (non-convulsive status) and encephalitis. In first-episode psychosis, routine MRI yields clinically actionable findings in only a small minority, so many guidelines advise targeted rather than universal imaging.
+The five-day plan uses a resting MRI to find that spot in each person. Whether this truly beats a simple measurement on the scalp has not been settled, because the studies with careful comparison are still small.
 :::
 
 :::recall
@@ -570,35 +758,45 @@ Q: Which statement about functional MRI in psychiatry is correct as of Nov 2026?
 - *It is a research tool; no fMRI test is approved to diagnose a primary psychiatric disorder
 - It is required before starting antipsychotics
 - It measures serotonin levels directly
-> fMRI measures blood oxygen changes; diagnostic use is not validated.
+> Functional MRI is a research tool, and none is approved to diagnose a primary mental disorder. It is not the standard test for depression, because there is no such test. It is not required before antipsychotics; weight, sugar and an ECG are more useful. It follows blood oxygen and does not measure serotonin.
 
 Q: Alpha rhythm is best seen:
 - In deep sleep
 - *In an awake, relaxed person with eyes closed, over the back of the head
 - During a seizure
 - In coma
-> Posterior alpha with eyes closed is the normal awake resting rhythm.
-:::
-
-:::widget figure
-{"id": "ect-from-above"}
+> Alpha appears over the back of the head in an awake, relaxed person with eyes closed. Deep sleep shows large, slow delta waves. A seizure shows sharp, rhythmic spikes. In coma alpha of this normal kind is not expected.
 :::
 
 `;
 
 export const a6Body = String.raw`
-## 6.5 The body talks back: immunity, hormones, gut and genes in prescribing [core][advanced]
-### The immune system and the brain
-The brain is not sealed off from the body. Inflammation in the body sends signals into the brain through the blood, through nerves such as the vagus, and through the brain's own microglia. Everyone has felt this as "sickness behaviour" in fever: tired, withdrawn, no appetite, low mood. In a subgroup of people with depression, markers of inflammation (such as C-reactive protein, CRP) are raised.
+## 6.5 The body talks back: immunity, hormones, gut and genes [core][advanced]
+So far the brain has given the orders. Here the body answers. A fever changes mood. An immune attack can look like schizophrenia. A gland can imitate mania. A single gene can turn a common tablet into a deadly one. Every topic in this section has the same lesson: the person in front of you has a body, so examine it.
 
-### Autoimmune encephalitis: the diagnosis not to miss
-In **anti-NMDA receptor encephalitis**, the immune system makes antibodies against the NMDA receptor. It often starts like a psychiatric illness:
-- A young person, often a woman, sometimes after a flu-like illness.
-- Anxiety, insomnia, strange behaviour, then psychosis or mania.
-- Then: seizures, abnormal movements of the mouth and limbs, catatonia, falling consciousness, unstable pulse and blood pressure.
-- In some women an ovarian **teratoma** (a tumour) triggers it.
+### Feeling ill is a brain event
+Remember your last viral fever. You wanted to lie down, you did not want food or company, and nothing was fun. This is [[sickness behaviour = tiredness, low mood and withdrawal caused by the body's immune response]]. It looks very much like depression, and it is made by the brain on purpose, to save energy for healing.
 
-Treatment is immunotherapy (steroids, immunoglobulin, plasma exchange) and tumour removal. Many recover well if treated early.
+How does the brain know? Immune cells release signal proteins called [[cytokines = small proteins that immune cells use to signal to each other and to the brain]]. The message arrives through the blood, through nerves such as the vagus and through the brain's own microglia.
+
+### Inflammation in depression
+In about 1 in 4 people with depression a blood marker of inflammation, [[CRP = C-reactive protein, a blood marker that rises with inflammation]], is mildly raised. So inflammation may matter in **some** depressions, not in all.
+
+Can you treat it with anti-inflammatory medicines? Trials have been inconsistent, and as of Nov 2026 none is a routine treatment. Researchers now test them only in people whose markers are high. Do not suggest that someone take painkillers for low mood: in ordinary use they harm the stomach and kidneys, and they raise lithium levels.
+
+### The psychosis you must not miss
+In [[anti-NMDA receptor encephalitis = an illness in which antibodies attack NMDA receptors, often starting like a psychosis]] the immune system attacks the NMDA receptor. Blocking that receptor can cause psychosis, as you saw with ketamine. So the illness often arrives at a psychiatrist first.
+
+The usual order:
+
+1. Fever or headache, like a flu, days to two weeks before.
+2. Fear, sleeplessness, strange behaviour, then psychosis or mania. Often a young woman, but anyone can have it.
+3. Seizures, chewing or twisting movements of the mouth and limbs, catatonia, sinking consciousness, swinging pulse and blood pressure.
+
+In some women a [[teratoma = a tumour, often of the ovary, that contains several kinds of tissue, sometimes nerve tissue]] of the ovary sets it off, because it contains nerve tissue. The treatment is to calm the immune system and remove the tumour. Many people recover well if it is found **early**.
+
+### Divya: count the red flags
+Tick what points to encephalitis and not to an ordinary first psychosis. One item is true but does not help you decide. Find it.
 
 :::widget build
 {
@@ -619,18 +817,48 @@ Treatment is immunotherapy (steroids, immunoglobulin, plasma exchange) and tumou
 }
 :::
 
-### Hormones in mental health
-- **Thyroid**: underactivity mimics depression; overactivity mimics anxiety or mania. Lithium can cause hypothyroidism.
-- **Reproductive hormones**: the premenstrual phase (premenstrual dysphoric disorder), after childbirth (postpartum depression and psychosis) and the menopause transition are windows of raised risk for some women.
-- **Cortisol**: Cushing's syndrome and long-term steroid medicines can cause depression, mania or psychosis.
+:::safety Red flags in a new psychosis
+Psychosis that grows over **days**, a seizure, odd mouth movements, catatonia, fever, drowsiness, a swinging pulse, or severe stiffness after one small dose of an antipsychotic: send to a hospital with neurology **today**. The work-up is MRI, EEG and a spinal fluid test for antibodies. A normal MRI does not rule it out.
+:::
 
-### The gut-brain axis
-The gut has its own nervous system, and gut microbes produce substances that affect immunity and possibly mood. Animal studies are striking; human evidence is still early. As of Nov 2026, probiotics ("psychobiotics") do not have reliable evidence as a treatment for depression or anxiety. Diet quality does relate to mood, and a Mediterranean-style diet trial gave promising but small results.
+More in [[red flags for an organic cause -> psychosis/1.4]].
+
+### Hormones that change the mind
+- **Thyroid.** Low thyroid looks like depression, high thyroid like anxiety or mania. **Lithium** often lowers thyroid function and can cause a [[goitre = a visible swelling of the thyroid gland in the neck]].
+- **Hormones of the cycle, birth and menopause.** For some women the days before a period, the weeks after birth and the years around menopause are times of higher risk.
+- **Cortisol.** Too much, from Cushing's disease or from steroid tablets, can bring depression, mania or psychosis. Ask about steroids, including those hidden in some "herbal" joint or asthma remedies.
+
+:::safety Psychosis after childbirth is an emergency
+It begins suddenly, usually in the first two weeks: no sleep, confusion, swinging mood, strange ideas about the baby. Mother and baby are both at risk. She needs hospital care the same day, and somebody must stay with both of them until then. With treatment most women recover fully.
+:::
+
+### The gut and the mood
+The gut has a nervous system of its own, with some hundreds of millions of neurons. It talks with the brain through the vagus, through hormones and through immunity. Its bacteria make substances that may join in.
+
+In animals the results are striking. In people they are early. As of Nov 2026 [[probiotics = live bacteria taken to improve health]] are **not** a proven treatment for depression or anxiety. Diet does go together with mood, and small trials of a diet rich in vegetables, lentils, nuts and fish were promising. So good food is sensible support, and a costly "gut-brain" powder is not treatment.
 
 :::widget figure
 {"id": "gut-brain"}
 :::
 
+### Genes that change how you handle a medicine
+[[Pharmacogenomics = using a person's genes to guide the choice or dose of a medicine]] asks why the same tablet is too much for one person and nothing for another.
+
+Two liver enzymes matter most, **CYP2D6** and **CYP2C19**. Some people inherit versions that hardly work. They are *poor metabolisers*, and medicine builds up in them. Others clear it so fast that it never reaches a useful level. They are *ultra-rapid metabolisers*.
+
+If a gene result is already known, use it: there are published dose suggestions. But trials show only a modest benefit from testing everybody before choosing an antidepressant. A careful history, "What happened last time?", is still the first test.
+
+### One gene test that saves lives
+**Carbamazepine** can rarely cause [[Stevens-Johnson syndrome = a severe, life-threatening reaction in which skin and the lining of mouth and eyes blister and peel]]. The risk is far higher in people who carry the immune gene version **HLA-B*15:02**. It is common in East and South-East Asia and present in parts of India, with large differences between communities.
+
+So in people from groups at risk, test **before** the first tablet. If the test is positive, avoid carbamazepine, and be equally careful with oxcarbazepine and phenytoin. A second version, **HLA-A*31:01**, is linked with carbamazepine reactions in several populations.
+
+:::safety Rash on carbamazepine or lamotrigine
+Any rash in the first two months, above all with fever, sore eyes, mouth ulcers or blisters, means: stop the medicine and get to a hospital the same day. A negative gene test does not remove the risk completely.
+:::
+
+### Follow carbamazepine through the body
+At two stops the story turns: the liver, where it speeds up its own removal and that of other medicines, and the start, where the gene test belongs. Find both.
 
 :::widget journey
 {
@@ -650,11 +878,8 @@ The gut has its own nervous system, and gut microbes produce substances that aff
 }
 :::
 
-### Genes and prescribing (pharmacogenomics)
-Some gene variants change how a person handles a medicine:
-- **CYP2D6 and CYP2C19**: "poor metabolisers" build up high levels of some antidepressants and antipsychotics; "ultra-rapid metabolisers" may get little effect. International guidance suggests dose changes for known genotypes.
-- **HLA-B*15:02**: a variant common in people of East and South-East Asian descent, and present in parts of India, strongly raises the risk of a life-threatening skin reaction (Stevens-Johnson syndrome) with **carbamazepine** (and possibly oxcarbazepine and phenytoin). Testing before starting carbamazepine is recommended where feasible in at-risk populations.
-- **HLA-A*31:01**: linked to carbamazepine hypersensitivity in several populations.
+### Dr Sen in Guwahati
+The test is two days away and the patient is waiting. Is two days worth it? Compare what each choice risks with what it gains.
 
 :::widget decide
 {
@@ -668,8 +893,12 @@ Some gene variants change how a person handles a medicine:
 }
 :::
 
-:::clinician
-Inflammation: Osimo's group estimated that about a quarter of people with depression have low-grade inflammation (CRP above 3 mg/L). Trials of anti-inflammatory add-ons (celecoxib, minocycline, infliximab in high-CRP subgroups) show inconsistent results, and none is a routine treatment as of Nov 2026; stratifying by inflammatory markers is the main research direction. Autoimmune encephalitis: the Graus criteria define possible autoimmune encephalitis by subacute onset (under three months) of working memory deficits, altered mental status or psychiatric symptoms with at least one of new focal CNS findings, unexplained seizures, CSF pleocytosis or suggestive MRI. The 2020 Pollak consensus on autoimmune psychosis lists red flags including rapid progression, catatonia, antipsychotic intolerance, seizures, dyskinesia, autonomic instability and reduced consciousness. Pharmacogenomics: CPIC guidelines give actionable CYP2D6 and CYP2C19 recommendations for SSRIs and TCAs, but RCT evidence that panel-guided antidepressant selection improves outcomes is modest. The US label for carbamazepine advises HLA-B*15:02 screening in patients with ancestry in genetically at-risk populations, which explicitly include South Asian Indians; allele frequency varies widely between Indian communities.
+Write a positive result where nobody can miss it: on the front of the file, on a card for the patient and in the discharge letter. It holds for life, and close relatives may want the test before they are given the same medicine.
+
+:::deeper When exactly do experts suspect autoimmune encephalitis?
+The usual rule has three parts. First, a quick start, **under three months**, of poor memory, altered consciousness or psychiatric symptoms. Second, at least one of: new signs of damage in one part of the brain, seizures without another cause, extra white cells in the spinal fluid, or an MRI that suggests encephalitis. Third, other causes have been reasonably ruled out.
+
+Antibodies are looked for in blood **and** spinal fluid. In the NMDA type the spinal fluid test is the more reliable one, and a weak positive in blood alone can mislead. Treatment often begins before the result is back, because waiting costs recovery.
 :::
 
 :::recall
@@ -685,14 +914,14 @@ Q: A 19-year-old develops psychosis over a week after a fever, then has a seizur
 - *Urgent neurological work-up including antibody testing in blood and spinal fluid
 - Discharge with outpatient follow-up in a month
 - Start ECT immediately
-> Rapid psychosis with seizures and dyskinesia demands an autoimmune encephalitis work-up.
+> Psychosis over one week after a fever, with a seizure and mouth movements, points to autoimmune encephalitis, so he needs neurology and antibody tests now. Clozapine lowers the seizure threshold and treats a different illness. Going home for a month could cost his life. ECT is not the first step when the cause has not been looked for.
 
 Q: Lithium is most likely to affect which gland?
 - Adrenal
 - *Thyroid
 - Pineal
 - Pancreas
-> Lithium commonly causes hypothyroidism and goitre; check thyroid function.
+> Lithium often slows the thyroid and may enlarge it, so thyroid tests are repeated during treatment. The adrenal gland is not its usual target. The pineal gland makes melatonin and is not checked. The pancreas is a worry with some antipsychotics, through weight and sugar.
 :::
 
 `;
@@ -701,79 +930,189 @@ export const examZone = String.raw`
 # Part VIII · Exam zone
 
 ## 8.1 Long answers and short notes [core]
-### Long answer skeletons
-**1. Describe the dopamine pathways and their relevance to antipsychotic action (15 marks).**
-Introduction (dopamine synthesis, D1-like and D2-like receptors) → the four pathways with origin, target and normal role → the dopamine hypothesis of schizophrenia and its revision (presynaptic excess in the associative striatum, aberrant salience) → effects of D2 blockade in each pathway (wanted effects, negative and cognitive worsening, EPS, hyperprolactinaemia) → the therapeutic window of occupancy → how atypical drugs differ (5-HT2A block, fast-off, partial agonism) → newer non-D2 approaches (muscarinic) → conclusion.
+You know the material. Now practise giving it back in order, under time. For each question, cover the points and write your own first. Then compare: what did you leave out, and what did you put in the wrong place?
 
-**2. Neurobiology of memory and its disorders (15 marks).**
-Classification (working, explicit episodic and semantic, implicit procedural, priming, conditioning) → anatomy of each → consolidation and LTP → H.M. → amnesias (anterograde, retrograde, Ribot) → Korsakoff, transient global amnesia, dissociative amnesia, dementia → bedside and formal testing.
+### How to build a long answer
+A good long answer moves in one direction, usually from normal to abnormal to the patient. Use this order for almost any question.
 
-**3. The stress response and its role in psychiatric disorders (10 marks).**
-Sympathetic-adrenal and HPA axes → feedback → acute versus chronic stress, allostatic load → findings in depression (dexamethasone non-suppression), PTSD and early adversity → links to hippocampus, immunity and sleep → clinical implications.
+1. **Define** the thing in one or two lines.
+2. **Normal**: parts, pathway or steps. Draw it.
+3. **What goes wrong**, with the illness each fault causes.
+4. **Evidence**, for and against.
+5. **In the clinic**: signs, tests, medicines, safety.
+6. **End** with one line on what is still not known.
 
-**4. Basic principles of pharmacokinetics with clinical examples (10 marks).**
-Absorption and first pass → distribution, protein binding, blood-brain barrier → metabolism by CYP enzymes, inducers and inhibitors with psychiatric examples → excretion (lithium) → half-life, steady state, washout → therapeutic index and drug monitoring → special groups (elderly, pregnancy, liver and kidney disease, pharmacogenomics).
+Spend the first two minutes on a plan in the margin. A reader who can see the plan can give you the marks.
 
-**5. Biological basis of schizophrenia (15 marks).**
-Genetics (twin, adoption, Gottesman's risks, GWAS, CNVs) → neurodevelopmental hypothesis and its evidence → dopamine hypothesis in three versions → glutamate and GABA → other transmitters → structural and functional imaging → psychophysiology and endophenotypes → environmental risks acting on biology → an integrated circuit model → limits and conclusion.
+### Dopamine pathways and antipsychotics (15 marks)
+**1. Describe the dopamine pathways and their relevance to antipsychotic action.**
 
-**6. Biological theories of depression (15 marks).**
-Monoamine hypothesis (origins: reserpine, iproniazid, imipramine; Schildkraut, Coppen, Prange) → evidence for and against (tryptophan depletion, delay, 2022 review) → receptor sensitivity and autoreceptors → HPA axis (DST), thyroid (TRH test), growth hormone → neurotrophic and glutamate (ketamine) → inflammation → circadian and sleep → circuits and cognitive neuropsychology → genetics → conclusion.
+- Making dopamine; D1-like and D2-like receptors
+- The four pathways: start, end, normal job
+- The dopamine hypothesis and its newer form: extra release in the associative striatum, aberrant salience
+- What D2 blocking does in each pathway: the wanted effect, flatness, movement effects, prolactin
+- The window of receptor blocking
+- How newer medicines differ: 5-HT2A blocking, quick release from D2, partial agonism
+- A path without D2: muscarinic medicines
+- Conclusion
 
-**7. The basal ganglia: anatomy, circuits and disorders (15 marks).**
-Components → inputs and outputs → direct and indirect pathways with D1 and D2 → parallel frontal-subcortical loops → Parkinson's, Huntington's, hemiballismus, Wilson's disease, drug-induced movement disorders → OCD, Tourette syndrome and addiction as loop disorders → DBS → conclusion.
+### Memory and its disorders (15 marks)
+**2. Neurobiology of memory and its disorders.**
 
-**8. The hypothalamus and the neuroendocrine axes in psychiatry (15 marks).**
-Nuclei and functions → portal system and posterior pituitary → HPA, HPT, HPG axes with feedback → prolactin, growth hormone, melatonin, oxytocin and vasopressin → challenge tests (DST, TRH, clonidine GH) → endocrine disorders that mimic psychiatric illness → psychiatric medicines that disturb hormones (lithium, antipsychotics, SSRIs and SIADH) → conclusion.
+- Kinds: working; explicit (episodic, semantic); implicit (procedural, priming, conditioning)
+- Where each one lives
+- Making a memory last: consolidation and LTP
+- What Henry Molaison showed
+- Amnesias: anterograde, retrograde, Ribot's law
+- Illnesses: Korsakoff syndrome, transient global amnesia, dissociative amnesia, dementia
+- Testing at the bedside and with formal tests
 
-**9. Sleep: physiology, regulation and its disorders (10 marks).**
-EEG rhythms and stages → REM features and discovery → two-process model, flip-flop switch, reciprocal interaction → theories of dreaming and function → sleep across life → classification of sleep disorders → sleep in depression and chronotherapy.
+A small table of memory type, area and illness earns marks quickly here.
 
-**10. Neurobiology of addiction (10 marks).**
-Mesolimbic pathway and the common dopamine pathway → mechanisms of each drug class → prediction error, incentive sensitisation, allostasis, habit, impaired control → tolerance, withdrawal and conditioned tolerance → genetics → treatment implications.
+### Stress in psychiatric disorders (10 marks)
+**3. The stress response and its role in psychiatric disorders.**
 
-### Short notes (5 marks each)
-- Synaptic transmission
-- Neurotransmitter receptors: ionotropic versus metabotropic
-- Extrapyramidal side effects
-- Frontal lobe syndromes
-- Aphasias
-- Sleep architecture and changes in depression
-- Long-term potentiation
-- Anti-NMDA receptor encephalitis
-- HLA-B*15:02 and carbamazepine
-- rTMS
+- The fast road (sympathetic nerves, adrenaline) and the slow road (HPA axis)
+- Negative feedback
+- Short stress against long stress; allostatic load
+- Findings: failure to suppress cortisol in some depression, enhanced feedback in PTSD, early hardship
+- Links to the hippocampus, immunity and sleep
+- What it means for treatment
+
+Draw the HPA loop with its brake. It takes thirty seconds.
+
+### Pharmacokinetics with examples (10 marks)
+**4. Basic principles of pharmacokinetics with clinical examples.**
+
+- Absorption and first pass
+- Distribution, protein binding, the blood-brain barrier
+- Metabolism by CYP enzymes; inducers (carbamazepine, smoke) and inhibitors (fluoxetine, fluvoxamine)
+- Excretion, with lithium as the example
+- Half-life, steady state, wash-out
+- Therapeutic index and blood levels
+- Special groups: old age, pregnancy, liver and kidney disease, gene differences
+
+Give one psychiatric medicine for each step. An example is worth more than another definition.
+
+### Biological basis of schizophrenia (15 marks)
+**5. Biological basis of schizophrenia.**
+
+- Genes: twin, adoption and family risks, common variants, copy number variants
+- The developmental idea and its evidence
+- The dopamine hypothesis in its three versions
+- Glutamate and GABA; other messengers
+- Scans of structure and activity
+- Electrical and eye-movement findings, and what an endophenotype is
+- Risks from surroundings that act on biology
+- One model that joins them, its limits, and a conclusion
+
+### Biological theories of depression (15 marks)
+**6. Biological theories of depression.**
+
+- The monoamine idea and where it came from: reserpine, iproniazid, imipramine
+- Evidence for and against: tryptophan depletion, the delay, the 2022 review
+- Receptor sensitivity and autoreceptors
+- Hormones: HPA axis and dexamethasone test, thyroid and TRH test, growth hormone
+- Growth factors and glutamate, with ketamine
+- Inflammation; body clock and sleep; circuits and thinking; genes
+- Conclusion: several routes to one syndrome
+
+Schildkraut, Coppen and Prange are the names tied to the monoamine idea.
+
+### The basal ganglia (15 marks)
+**7. The basal ganglia: anatomy, circuits and disorders.**
+
+- The parts; what comes in and what goes out
+- The direct and indirect pathways, with D1 and D2
+- The parallel loops with the frontal lobe
+- Illnesses: Parkinson's, Huntington's, hemiballismus, Wilson's disease, movement effects of medicines
+- OCD, Tourette syndrome and addiction seen as loop disorders
+- Deep brain stimulation; conclusion
+
+Draw the two pathways side by side, with a plus or a minus on every arrow.
+
+### Hypothalamus and hormone axes (15 marks)
+**8. The hypothalamus and the neuroendocrine axes in psychiatry.**
+
+- The nuclei and their jobs
+- The portal blood vessels to the front pituitary; the nerve link to the back pituitary
+- HPA, thyroid and sex hormone axes with feedback
+- Prolactin, growth hormone, melatonin, oxytocin, vasopressin
+- Challenge tests: dexamethasone, TRH, growth hormone response to clonidine
+- Gland illnesses that imitate mental illness
+- Medicines that disturb hormones: lithium, antipsychotics, SSRIs and low sodium
+- Conclusion
+
+### Sleep, and addiction (10 marks each)
+**9. Sleep: physiology, regulation and its disorders.**
+
+- EEG rhythms and stages; features of REM and how it was found
+- The two-process model, the flip-flop switch, the REM-on and REM-off cells
+- Why we dream and why we sleep; sleep across life
+- Kinds of sleep disorder; sleep in depression, and treatments that use the clock
+
+**10. Neurobiology of addiction.**
+
+- The mesolimbic pathway as the common road; how each group of drugs reaches it
+- Prediction error, craving, a falling baseline of pleasure, habit, weaker control
+- Tolerance, withdrawal, and tolerance learned from the place
+- Genes; what all this means for treatment
+
+### Writing a short note
+Aim for **five crisp points**, each with one example, and one line on why it matters in the clinic. Draw a labelled picture whenever you can: a synapse, the HPA axis, the dopamine pathways. A clear figure shows in seconds that you understand.
+
+For a stronger answer add one piece of evidence **with its limits**. For example: "Scans show the best effect with about 65 to 80 per cent of D2 receptors blocked. Clozapine works with less." One such line shows more understanding than ten more facts.
+
+### Short notes: cells, synapses and medicines
+Write each in about seven minutes, with one labelled drawing where it helps. Read it back and check that every point has an example.
+
 - Nernst and Goldman equations
 - Refractory periods and saltatory conduction
+- Synaptic transmission
 - SNARE proteins and the toxins that act on them
+- Neurotransmitter receptors: ionotropic and metabotropic
 - Endocannabinoids
 - Orexin and narcolepsy
+- Extrapyramidal side effects
+
+Then these:
+
+- Lithium's mechanisms of action
+- HLA-B*15:02 and carbamazepine
+- Long-term potentiation
+- rTMS
+
+### Short notes: places and syndromes
+For a place, give where it is, what it does and what is lost when it is hurt. For a syndrome, give the signs, the place and one look-alike.
+- Frontal lobe syndromes
+- Aphasias
 - Brown-Séquard syndrome
 - Cranial nerves with parasympathetic fibres
 - Papez circuit
 - Klüver-Bucy syndrome
 - Hypothalamic nuclei
 - Brodmann areas
+
+And three illnesses of the ageing or inflamed brain:
+
 - Normal pressure hydrocephalus
+- Cortical and subcortical dementia
+- Anti-NMDA receptor encephalitis
+
+### Short notes: rhythms, tests and theories
+- Sleep architecture and changes in depression
+- Two-process model of sleep
 - Dexamethasone suppression test
 - TRH stimulation test
 - Event-related potentials in schizophrenia
-- Two-process model of sleep
+
+And from genes and theories:
+
 - Fragile X syndrome
 - Genomic imprinting
 - Epigenetics and early life stress
 - Kindling hypothesis
-- Lithium's mechanisms of action
 - Amyloid cascade hypothesis
-- Cortical versus subcortical dementia
-
-:::student
-In a short note, aim for five crisp points with one example each, plus a line on clinical relevance. Draw a labelled diagram (synapse, HPA axis or dopamine pathways) whenever you can; examiners award marks quickly for a clear figure.
-:::
-
-:::clinician
-For postgraduate and competitive exam answers, add one or two lines of current evidence with a named landmark study (for example Kapur's D2 occupancy data, Marek's brain-wide association work, the PGC 2022 schizophrenia GWAS, xanomeline-trospium approval in 2024), and show you know its limits. Examiners reward a balanced "what we know, what we do not" paragraph more than a long list.
-:::
 
 :::recall
 1. List the steps of a long answer on dopamine pathways. || Synthesis and receptors; four pathways; dopamine hypothesis and its revision; D2 blockade effects per pathway; occupancy window; atypicals; non-D2 approaches.
@@ -781,6 +1120,8 @@ For postgraduate and competitive exam answers, add one or two lines of current e
 :::
 
 ## 8.2 Viva rapid-fire [core]
+Say each answer aloud in one breath, then check. If you had to stop and think, mark it and come back tomorrow. When an answer is a name or a number, add one line of your own: what does it mean for a patient?
+
 :::viva
 What is the resting membrane potential? :: About minus 70 millivolts, inside negative.
 What is saltatory conduction? :: Jumping of the action potential between nodes of Ranvier along a myelinated axon.
@@ -852,376 +1193,378 @@ Q: The parasympathetic system is responsible for:
 - *Slowing the heart and promoting digestion
 - Releasing cortisol
 - Voluntary movement
-> Rest and digest.
+> The parasympathetic system slows the heart and helps digestion: rest and digest. Pupils widen in fear through the sympathetic system. Cortisol is released by the adrenal cortex on orders from the pituitary. Voluntary movement belongs to the somatic system.
 
 Q: Which ion rushes into the neuron during the rising phase of the action potential?
 - Potassium
 - *Sodium
 - Chloride
 - Magnesium
-> Voltage-gated sodium channels open.
+> Sodium rushes in when the voltage-gated sodium channels open. Potassium leaves afterwards and ends the spike. Chloride enters when a brake signal arrives. Magnesium plugs the NMDA gate and does not carry the spike.
 
 Q: Microglia are best described as:
 - Myelin-making cells
 - *The brain's immune cells that also prune synapses
 - Cells forming the blood-brain barrier alone
 - Neurons in the cerebellum
-> Microglia defend and prune.
+> Microglia are the immune cells of the brain and also remove unused synapses. Myelin is made by oligodendrocytes and Schwann cells. The blood-brain barrier is formed by vessel walls with help from astrocytes. They are not neurons, in the cerebellum or anywhere else.
 
 Q: Which step triggers vesicles to release their transmitter?
 - Potassium leaving the cell
 - *Calcium entering the axon terminal
 - Myelin breaking down
 - Receptors upregulating
-> Calcium influx triggers vesicle fusion.
+> Calcium entering the axon terminal makes vesicles fuse and release. Potassium leaving the cell only ends the spike. Myelin does not break down to send a signal. Receptors upregulating is a slow change on the receiving side.
 
 Q: Noradrenaline is synthesised from:
 - Serotonin
 - Tryptophan
 - *Dopamine
 - Acetylcholine
-> Tyrosine to L-DOPA to dopamine to noradrenaline.
+> Noradrenaline is made from dopamine by one more enzyme step. Serotonin is a separate product. Tryptophan is the starting point for serotonin. Acetylcholine is made from choline.
 
 Q: Ondansetron reduces nausea by blocking:
 - D2 receptors
 - *5-HT3 receptors
 - H1 receptors
 - M1 receptors
-> The ion-channel serotonin receptor.
+> Ondansetron blocks 5-HT3, the fast serotonin gate in the gut and the vomiting centre. Blocking D2 receptors also eases nausea, but that is how other medicines work. H1 receptors are blocked by allergy and travel tablets. M1 receptors are linked with memory.
 
 Q: A man on olanzapine gains 12 kg in six months. The receptors most responsible are:
 - D2 and alpha-1
 - *H1 and 5-HT2C
 - 5-HT3 and nicotinic
 - GABA-A and NMDA
-> Histamine H1 and 5-HT2C blockade drive appetite and weight gain.
+> Blocking H1 and 5-HT2C raises appetite, and olanzapine blocks both. D2 blockade explains stiffness, and alpha-1 blockade explains dizziness on standing. 5-HT3 and nicotinic receptors are gates that olanzapine does not mainly act on. GABA-A and NMDA are not its targets.
 
 Q: Tardive dyskinesia typically appears:
 - Within hours of the first dose
 - *After months to years of treatment
 - Only after stopping treatment for a day
 - Only in children
-> It is a late, sometimes permanent side effect.
+> Tardive dyskinesia comes late, after months to years. A reaction within hours of the first dose is acute dystonia. It does not need the medicine to be stopped for a day to appear, although stopping can unmask it. It is commoner in older people, not only in children.
 
 Q: Raised prolactin from risperidone is explained by D2 blockade in the:
 - Mesolimbic pathway
 - Mesocortical pathway
 - Nigrostriatal pathway
 - *Tuberoinfundibular pathway
-> Dopamine normally inhibits prolactin release from the pituitary.
+> In the tuberoinfundibular pathway dopamine holds prolactin down, so blocking it lets prolactin rise. The mesolimbic pathway is where voices and delusions ease. The mesocortical pathway is linked with drive and thinking. The nigrostriatal pathway is linked with movement.
 
 Q: A patient can speak fluently and understands well but cannot repeat sentences. The lesion is most likely in the:
 - Broca's area
 - Wernicke's area
 - *Arcuate fasciculus
 - Occipital lobe
-> Conduction aphasia.
+> The arcuate fasciculus joins hearing words to saying them, so its loss spoils repetition alone. Damage to Broca's area makes speech slow. Damage to Wernicke's area takes away understanding. The occipital lobe serves vision.
 
 Q: A retired teacher becomes apathetic, speaks little and sits for hours without starting any activity. The most likely frontal area affected is the:
 - Orbitofrontal cortex
 - *Medial frontal cortex and anterior cingulate
 - Occipital cortex
 - Primary motor cortex
-> The medial frontal (apathetic) syndrome.
+> The medial frontal cortex with the anterior cingulate starts action, and its loss gives apathy. Orbitofrontal damage gives loose, tactless behaviour. The occipital cortex serves vision. Primary motor cortex damage gives weakness, not lack of drive.
 
 Q: Henry Molaison could still learn mirror tracing because:
 - His hippocampus was intact
 - *Procedural memory depends on the basal ganglia and cerebellum, not the hippocampus
 - He was faking amnesia
 - Working memory stores skills
-> Implicit and explicit memory are separate systems.
+> Mirror tracing is a skill, and procedural memory uses the basal ganglia and cerebellum. His hippocampus had been removed on both sides, so it was not intact. He was not faking; he truly did not recall practising. Working memory holds things for seconds and stores no skills.
 
 Q: Confabulation is characteristic of:
 - Broca's aphasia
 - *Korsakoff syndrome
 - Transient global amnesia
 - Generalised anxiety disorder
-> Gaps are filled with believed false stories.
+> In Korsakoff syndrome the person fills gaps with false stories that they believe. Broca's aphasia affects speech, not memory. Transient global amnesia brings repeated questions rather than invented stories. Generalised anxiety disorder does not cause it.
 
 Q: Which hormone signals "night" to the body?
 - Cortisol
 - *Melatonin
 - Thyroxine
 - Oxytocin
-> Melatonin from the pineal gland.
+> Melatonin from the pineal gland signals night. Cortisol peaks in the early morning. Thyroxine sets the speed of the body. Oxytocin is tied to birth, milk and bonding.
 
 Q: Sleepwalking arises mostly from:
 - REM sleep
 - Stage N1
 - *Stage N3 (slow-wave sleep)
 - Wakefulness
-> Arousal disorders come from deep NREM sleep.
+> Sleepwalking comes out of N3, deep slow-wave sleep. In REM sleep the muscles are switched off, so walking is not possible. N1 is only drowsiness. In wakefulness it would not be sleepwalking.
 
 Q: Carbamazepine lowers the level of many other medicines because it:
 - Inhibits CYP enzymes
 - *Induces CYP enzymes, including its own metabolism
 - Blocks their absorption
 - Binds them in the blood
-> A strong enzyme inducer.
+> Carbamazepine induces liver enzymes, so many medicines, and carbamazepine itself, are cleared faster. If it inhibited the enzymes, the levels would rise. It does not block absorption. Binding in the blood does not explain a lasting fall.
 
 Q: A medicine with a half-life of 24 hours, given daily, reaches steady state in about:
 - 1 day
 - *4 to 5 days
 - 2 weeks
 - 6 weeks
-> Four to five half-lives.
+> Four to five half-lives of one day make 4 to 5 days. After 1 day the level is only half way. After 2 weeks it has long been steady. Six weeks describes the wait for some medicines to work, which is a different question.
 
 Q: Which medicine has the narrowest therapeutic index?
 - Sertraline
 - *Lithium
 - Fluoxetine
 - Escitalopram
-> Small rises in lithium level cause toxicity.
+> Lithium has the narrowest gap between helping and harming, so its level is measured. Sertraline, fluoxetine and escitalopram are SSRIs with a wide gap.
 
 Q: The delay in SSRI benefit is best explained at first by:
 - Slow absorption from the gut
 - *5-HT1A autoreceptors initially reducing serotonin neuron firing until they desensitise
 - The SSRI not reaching the brain for weeks
 - Liver enzymes destroying the SSRI
-> Autoreceptor desensitisation, then downstream plasticity.
+> Autoreceptors first slow the serotonin neurons, and only when they tire of doing so does release rise. Absorption from the gut takes hours. The medicine does reach the brain in the first days. The liver removes some of it but does not destroy it all.
 
 Q: A fear that was extinguished in therapy returns after a frightening new life event. This is:
 - Renewal
 - *Reinstatement
 - Habituation
 - Sensitisation only
-> A new stressor reinstates the old fear.
+> A new frightening event woke the old fear, which is reinstatement. Renewal needs a change of place. Habituation is a fading response to something repeated. Sensitisation alone is a growing response, without an earlier treated fear.
 
 Q: In addiction, control over drug-taking shifts over time from:
 - Dorsal to ventral striatum
 - *Ventral (goal-directed) to dorsal (habit) striatum
 - Cerebellum to occipital cortex
 - Brainstem to hippocampus
-> Habit takes over from goal-directed control.
+> Control moves from the ventral striatum, which acts for a goal, to the dorsal striatum, which runs habits. Dorsal to ventral is the wrong way round. The cerebellum and occipital cortex are not the main players. Nor does control pass from brainstem to hippocampus.
 
 Q: Which is TRUE about polygenic risk scores as of Nov 2026?
 - They can diagnose schizophrenia in an individual
 - *They are research tools with little power to predict an individual's illness
 - They are recommended before all pregnancies
 - They work equally well in all ancestries
-> They explain a small share of variance and transfer poorly across ancestries.
+> The scores help research and say little about one person. They cannot diagnose schizophrenia. Nobody recommends them before all pregnancies. They work worse, not equally well, in people whose ancestry was not in the studies.
 
 Q: A 22q11.2 deletion is important in psychiatry because it:
 - Causes Down syndrome
 - *Carries a high lifetime risk of psychosis
 - Protects against depression
 - Causes Huntington's disease
-> About a quarter of carriers develop psychotic illness.
+> About 1 in 4 people with a 22q11.2 deletion develop a psychotic illness. Down syndrome comes from an extra chromosome 21. The deletion does not protect against depression. Huntington's disease comes from a repeat on chromosome 4.
 
 Q: Which scan best supports a diagnosis of Lewy body dementia?
 - Plain CT
 - *Dopamine transporter (DAT) SPECT
 - fMRI during a memory task
 - EEG alone
-> Reduced striatal DAT uptake supports DLB.
+> A DAT scan shows the loss of dopamine pumps found in Lewy body dementia. Plain CT may look normal or show only shrinkage. fMRI during a memory task is research. EEG alone may slow in many illnesses.
 
 Q: rTMS for depression is usually applied over the:
 - Occipital cortex
 - *Left dorsolateral prefrontal cortex
 - Cerebellum
 - Brainstem
-> The standard target.
+> The usual target is the left dorsolateral prefrontal cortex. The occipital cortex serves vision. The cerebellum is not the standard target. The brainstem lies too deep for the coil.
 
 Q: A young woman with new psychosis, seizures and orofacial dyskinesia should be tested for:
 - Thyroid antibodies only
 - *Anti-NMDA receptor antibodies
 - HLA-B*15:02
 - Vitamin D only
-> Anti-NMDA receptor encephalitis.
+> New psychosis with seizures and mouth movements points to anti-NMDA receptor encephalitis. Thyroid antibodies only would miss it. HLA-B*15:02 is tested before carbamazepine. Vitamin D only would miss a treatable emergency.
 
 Q: HLA-B*15:02 testing is recommended before starting which medicine in at-risk Asian patients?
 - Lithium
 - Valproate
 - *Carbamazepine
 - Sertraline
-> It predicts Stevens-Johnson syndrome with carbamazepine.
+> HLA-B*15:02 predicts severe skin reactions with carbamazepine. Lithium needs kidney and thyroid tests. Valproate needs liver tests and a talk about pregnancy. Sertraline needs no gene test of this kind.
 
 Q: Xanomeline-trospium is notable because it:
 - Is a long-acting injectable haloperidol
 - *Treats schizophrenia through muscarinic receptors without direct D2 blockade
 - Is an NMDA antagonist for depression
 - Is a GABA-A modulator for postpartum depression
-> Approved in the US in 2024, a new mechanism.
+> Xanomeline-trospium acts on muscarinic receptors without directly blocking D2. It is a capsule and has nothing to do with haloperidol injections. NMDA antagonists for depression are ketamine and esketamine. The GABA-A medicine for depression after childbirth is zuranolone.
+
 Q: Vasopressin (ADH) is released from the:
 - Anterior pituitary
 - *Posterior pituitary
 - Adrenal medulla
 - Pineal gland
-> Made in the hypothalamus and released from the posterior pituitary.
+> Vasopressin is made in the hypothalamus and released from the posterior pituitary. The anterior pituitary makes ACTH, TSH, prolactin and others. The adrenal medulla makes adrenaline. The pineal gland makes melatonin.
 
 Q: Ghrelin is best described as a:
 - Fullness hormone from fat
 - *Hunger hormone from the stomach
 - Thyroid hormone
 - Sex hormone
-> It rises before meals.
+> Ghrelin comes from the empty stomach and says "eat". The fullness hormone from fat is leptin. Thyroid hormone sets the speed of the body. Sex hormones come from the ovaries and testes.
 
 Q: A split-brain patient's left hemisphere invents a reason for an action started by the right hemisphere. This illustrates:
 - The Wada test
 - *The left-hemisphere interpreter
 - Dichotic listening
 - Anosognosia from parietal stroke
-> Gazzaniga's interpreter.
+> The speaking half explains what it did not start: the interpreter. The Wada test puts one half to sleep. Dichotic listening plays different words to each ear. Anosognosia is not knowing about one's own loss.
 
 Q: In twin studies, the influence that makes siblings different from each other is called:
 - Additive genetics
 - Shared environment
 - *Unique (non-shared) environment
 - Assortative mating
-> E in the ACE model.
+> The unique environment makes siblings differ. Additive genetics and the shared environment make them alike. Assortative mating means that people choose partners like themselves.
 
 Q: Children of mothers with schizophrenia adopted at birth into healthy families still showed raised risk. This came from:
 - Twin studies
 - *Adoption studies
 - Family studies alone
 - Linkage studies
-> Heston's adoption study.
+> Separating birth parents from the parents who raise a child is what adoption studies do. Twin studies compare two kinds of twins. Family studies alone cannot separate genes from home. Linkage studies follow pieces of DNA through families.
 
 Q: The resting potential is closest to the equilibrium potential of:
 - Sodium
 - *Potassium
 - Calcium
 - Magnesium
-> Potassium leak channels dominate at rest.
+> At rest potassium leaks most easily, so the voltage sits near its balance point. Sodium would pull it to about plus 60. Calcium would pull it even higher. Magnesium does not set the resting potential.
 
 Q: Tetrodotoxin abolishes action potentials but barely changes the resting potential because it:
 - Blocks potassium leak channels
 - *Blocks voltage-gated sodium channels
 - Stops the sodium-potassium pump
 - Opens chloride channels
-> Rest depends on potassium.
+> Tetrodotoxin plugs voltage-gated sodium channels, and rest does not depend on them. If it blocked potassium leak channels, the resting potential would change. It does not stop the pump. It does not open chloride channels.
 
 Q: Lambert-Eaton syndrome is caused by antibodies against:
 - Postsynaptic nicotinic receptors
 - *Presynaptic voltage-gated calcium channels
 - NMDA receptors
 - Acetylcholinesterase
-> Often with small-cell lung cancer.
+> The antibodies hit calcium channels on the sending side, so too little acetylcholine is released. Antibodies against nicotinic receptors on the muscle cause myasthenia gravis. Antibodies against NMDA receptors cause encephalitis. Acetylcholinesterase is blocked by pesticides.
 
 Q: The rate-limiting enzyme in the synthesis of dopamine and noradrenaline is:
 - DOPA decarboxylase
 - Dopamine beta-hydroxylase
 - *Tyrosine hydroxylase
 - MAO-B
-> Tyrosine to L-DOPA.
+> Tyrosine hydroxylase does the slow first step, which sets the speed. DOPA decarboxylase works fast on the next step. Dopamine beta-hydroxylase comes later, turning dopamine into noradrenaline. MAO-B breaks dopamine down.
 
 Q: Which receptor is a G-protein receptor coupled to Gi?
 - 5-HT3
 - NMDA
 - *D2
 - Nicotinic
-> D2, 5-HT1A, alpha-2, M2 and M4 are Gi-coupled.
+> D2 works through Gi and lowers cyclic AMP. 5-HT3, NMDA and nicotinic receptors are fast gates with no G-protein.
 
 Q: A stab wound hemisects the right side of the thoracic cord. Below the lesion there will be:
 - Left weakness and right pain loss
 - *Right weakness and loss of vibration, with left loss of pain and temperature
 - Bilateral weakness only
 - No sensory loss
-> Brown-Séquard syndrome.
+> Movement and vibration fibres cross in the medulla, so they are lost on the same side as the wound. Pain and temperature fibres cross in the cord, so they are lost on the other side. Left weakness with right pain loss would be a wound on the left. Bilateral weakness only would need both sides damaged. Sensation is certainly affected.
 
 Q: Bilateral sixth nerve palsy, ataxia and confusion in a malnourished drinker suggest:
 - Korsakoff syndrome only
 - *Wernicke's encephalopathy
 - Cerebellar stroke
 - Myasthenia gravis
-> Give parenteral thiamine.
+> Confusion, ataxia and an eye-movement palsy are Wernicke's encephalopathy: give thiamine by injection at once. Korsakoff syndrome is the lasting memory loss that may follow. A cerebellar stroke is possible, but malnutrition points to thiamine first. Myasthenia gravis does not cause confusion.
 
 Q: In Huntington's disease, chorea arises mainly because of early loss of:
 - Dopamine neurons in the substantia nigra
 - *Indirect-pathway striatal neurons
 - Purkinje cells
 - Cholinergic basal forebrain neurons
-> The brake is weakened.
+> The indirect pathway normally holds movement back, and its striatal cells die first, so unwanted movements break through. Loss of dopamine neurons gives Parkinson's disease. Loss of Purkinje cells gives unsteadiness. Loss of cholinergic forebrain cells belongs to Alzheimer's disease.
 
 Q: The hypothalamic nucleus that acts as the master circadian clock is the:
 - Arcuate nucleus
 - Paraventricular nucleus
 - *Suprachiasmatic nucleus
 - Ventromedial nucleus
-> Set by light through melanopsin cells.
+> The suprachiasmatic nucleus is the clock and is set by light. The arcuate nucleus weighs hunger and fullness. The paraventricular nucleus starts the stress chain. The ventromedial nucleus is linked with fullness.
 
 Q: Alexia without agraphia follows a stroke in the territory of the:
 - Right middle cerebral artery
 - *Left posterior cerebral artery
 - Anterior cerebral artery
 - Basilar artery only
-> Left occipital cortex plus the splenium.
+> Reading is lost and writing is kept when the left occipital cortex and the back of the corpus callosum are damaged, and the left posterior cerebral artery feeds both. The right middle cerebral artery gives left weakness and neglect. The anterior cerebral artery gives leg weakness and apathy. The basilar artery feeds the brainstem.
 
 Q: Cortisol is produced mainly by the:
 - Zona glomerulosa
 - *Zona fasciculata
 - Zona reticularis
 - Adrenal medulla
-> "Salt, sugar, sex".
+> The middle layer, the zona fasciculata, makes cortisol: salt, sugar, sex, from outside in. The zona glomerulosa makes aldosterone. The zona reticularis makes weak sex hormones. The adrenal medulla makes adrenaline.
 
 Q: Prolactin taken soon after an event may help distinguish:
 - Delirium from dementia
 - *Epileptic seizures from functional (dissociative) seizures
 - Mania from schizophrenia
 - Depression from anxiety
-> Prolactin rises for about an hour after a generalised seizure.
+> Prolactin often rises for a short time after a generalised epileptic seizure and usually not after a functional one, so it can support the history. A normal level does not rule out epilepsy. It does not tell delirium from dementia. It does not separate mania from schizophrenia, or depression from anxiety.
 
 Q: In chronic PTSD, the HPA axis typically shows:
 - High cortisol with non-suppression
 - *Normal or low cortisol with enhanced negative feedback
 - Absent ACTH
 - Raised thyroid hormone
-> Yehuda's findings.
+> In long-lasting PTSD cortisol is often normal or low, with a brake that works too well. High cortisol with non-suppression is found in some severe depression. ACTH is not absent. Raised thyroid hormone is not the typical finding.
 
 Q: Shortened REM latency is:
 - Specific to depression
 - *Found in depression but also in narcolepsy, schizophrenia and other conditions
 - Never found in depression
 - Caused only by antidepressants
-> Sensitive but not specific.
+> Early REM is found in depression, narcolepsy, schizophrenia and other conditions. So it is not specific to depression. "Never found" is wrong, because it is common there. Antidepressants usually delay REM and do not shorten the wait.
 
 Q: The protein whose variation explains part of the MHC-region signal for schizophrenia and which tags synapses for pruning is:
 - BDNF
 - *Complement component 4
 - APOE
 - FMR1
-> Microglia remove tagged synapses.
+> Complement component 4 tags synapses, and microglia then remove them. BDNF helps synapses grow. APOE is linked with Alzheimer's disease. FMR1 is the gene of fragile X syndrome.
 
 Q: Meaney's work showed that high maternal licking and grooming produces offspring with:
 - More methylation of the glucocorticoid receptor gene and larger stress responses
 - *Less methylation of the glucocorticoid receptor gene and smaller stress responses
 - No epigenetic change
 - Changes only in the liver
-> Cross-fostering showed the effect was due to mothering.
+> Well-licked pups had fewer methyl tags on the stress receptor gene, a better brake and a calmer response. More methylation with larger stress responses was found in pups who were licked little. There was a clear epigenetic change. It was found in the hippocampus, not only in the liver.
 
 Q: Antidepressant-like effects of fluoxetine in mice were abolished when researchers blocked:
 - Dopamine release
 - *Hippocampal neurogenesis
 - Melatonin synthesis
 - Thyroid hormone
-> Santarelli and colleagues, 2003; human relevance is debated.
+> When new neurons in the hippocampus were prevented, the drug lost its effect in those mice. Dopamine release, melatonin and thyroid hormone were not what was blocked. Whether this holds in people is still debated.
 
 Q: Volkow's raclopride PET studies of people addicted to cocaine and alcohol showed:
 - Increased striatal D2 availability
 - *Reduced striatal D2 receptor availability
 - Absent dopamine transporters
 - Increased serotonin release
-> Linked with reduced orbitofrontal activity.
+> Fewer D2 receptors were available in the striatum, together with weaker activity in the orbitofrontal cortex. An increase in D2 is the opposite of the finding. Dopamine transporters were not absent. Serotonin release was not what this scan measured.
 
 Q: The amyloid precursor protein gene is on chromosome 21, which explains early Alzheimer's pathology in:
 - Fragile X syndrome
 - *Down syndrome
 - Turner syndrome
 - Williams syndrome
-> Three copies of APP.
+> The gene for the amyloid precursor protein is on chromosome 21, and Down syndrome brings three copies. Fragile X syndrome involves the X chromosome. In Turner syndrome one X is missing. Williams syndrome is a small deletion on chromosome 7.
 
 Q: A patient with dementia with Lewy bodies should usually avoid:
 - Rivastigmine
 - *Typical antipsychotics such as haloperidol
 - Sleep hygiene
 - Physiotherapy
-> Severe neuroleptic sensitivity.
+> Haloperidol can cause severe stiffness, collapse and even death in Lewy body dementia. Rivastigmine often helps these patients. Sleep hygiene and physiotherapy are safe and useful.
 
 Q: Interferon-alpha treatment causes depression in a substantial minority of patients, which supports:
 - The monoamine hypothesis only
 - *An inflammatory contribution to depression
 - The dopamine hypothesis of schizophrenia
 - The kindling hypothesis
-> SSRI pretreatment reduces the risk.
+> Interferon switches on the immune system, and depression often follows, so inflammation can contribute. The monoamine hypothesis only would not explain why an immune medicine does this. The dopamine hypothesis is about schizophrenia. The kindling hypothesis is about later episodes needing less stress.
 :::
+
 `;

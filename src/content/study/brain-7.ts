@@ -1,66 +1,104 @@
-/* Module · Brain and behaviour, new Beginner sections on the hormone axes and on sleep, EEG and evoked potentials. Original text written for VIBHA School of Psychology. */
+/* Module · Brain and behaviour, Beginner sections on the hormone axes and on sleep, EEG and evoked potentials. Original text written for VIBHA School of Psychology. */
 
 export const begAxes = String.raw`
 ## 4.3 The hormone axes in depth: HPA, HPT, HPG, prolactin, growth hormone, melatonin, oxytocin and vasopressin [core][beginner]
-The endocrine table in 4.2 listed the glands. Exams go further and ask how each **axis** is wired, how it switches itself off, and what its failure looks like in a psychiatric clinic. Every axis has the same plan: a **hypothalamic** releasing hormone, a **pituitary** hormone, a **target gland** hormone, and **negative feedback** from the last to the first two.
+In the last section you met the glands one by one. In real life they work in chains of command, and a chain can break at any link. A tired, low, slow woman may need a thyroid tablet and not a new antidepressant. A young man's sudden mania may come from a steroid. This section teaches you the chains, so that you know which blood test to ask about.
+
+### Look for a hormone problem when
+Low mood, anxiety and psychosis are common in hormone illness. Think of it, and send for a medical check, when mental symptoms come with:
+
+- fast change of weight without a change in eating
+- feeling cold all the time, or hot and shaking
+- periods that stop, or milk from the breast
+- great thirst and litres of urine
+- dark patches of skin with dizziness on standing
+- a new steroid, or a steroid that was just stopped
+
+:::safety Two hormone emergencies
+**Weak, vomiting, faint and confused** in a person who takes steroids or has stopped them suddenly: cortisol may be dangerously low. **High fever, racing heart and agitation** in someone with an overactive thyroid: this can be a thyroid storm. Both need hospital now. Nobody should stop long-term steroids suddenly.
+:::
+
+### One plan for every axis
+Think of a head office, a branch manager and a shop. The head office (hypothalamus) sends a note. The branch manager (pituitary) passes on an order. The shop (the target gland) delivers the goods into the blood. Such a chain is called an [[axis = a chain from the hypothalamus to the pituitary to a gland, which controls one hormone]].
+
+What stops the shop from overproducing? The goods themselves report back. When the last hormone is high, head office and manager send less. This is [[negative feedback = the end product of a chain switches the chain off]], the same trick as the thermostat in a geyser.
+
+Cope with each event through the day, then switch to lasting stress and see which part fails.
 
 :::widget hpaloop
 {"title":"Play the HPA axis through a day","caption":"Cope with each event, then switch to chronic stress. Which part of the loop fails first, and which test in the clinic shows it?"}
 :::
 
-### How the hypothalamus talks to the pituitary
+### Two ways to reach the pituitary
+The pituitary has two halves that work quite differently.
 
 :::widget figure
 {"id": "pituitary"}
 :::
 
-- To the **anterior pituitary**: hypothalamic neurons release hormones into a tiny private blood supply, the **hypophyseal portal system**, at the median eminence.
-- To the **posterior pituitary**: the neurons themselves (in the supraoptic and paraventricular nuclei) run their axons down the stalk and release **oxytocin** and **vasopressin** straight into the blood. The posterior pituitary is really brain tissue.
-
-| Hypothalamic hormone | Anterior pituitary hormone | Target and final hormone |
-|---|---|---|
-| **CRH** (helped by vasopressin) | **ACTH** | Adrenal cortex: **cortisol** |
-| **TRH** | **TSH** (and prolactin) | Thyroid: **T4 and T3** |
-| **GnRH** (released in pulses) | **LH and FSH** | Ovary and testis: **oestrogen, progesterone, testosterone** |
-| **GHRH** (and ghrelin); **somatostatin** inhibits | **Growth hormone** | Liver: **IGF-1** |
-| **Dopamine** inhibits (no releasing hormone needed for the brake) | **Prolactin** | Breast |
+- **Front half (anterior pituitary).** The hypothalamus drips its hormones into a tiny private blood supply, the [[portal system = small blood vessels that carry hormones straight from the hypothalamus to the pituitary]]. The front half answers by making hormones of its own.
+- **Back half (posterior pituitary).** This is really brain tissue. Nerve cells in the **supraoptic** and **paraventricular** nuclei send their long fibres down the stalk and release **oxytocin** and **vasopressin** straight into the blood.
 
 :::mnemonic The six anterior pituitary hormones: "FLAT PiG"
 **F**SH, **L**H, **A**CTH, **T**SH, **P**rolactin, **G**rowth hormone. The posterior pituitary releases only two: oxytocin and vasopressin.
 :::
 
-### The HPA axis and the adrenal gland
+### The five chains side by side
+Read each row from left to right, like a message passing down.
 
-:::widget figure
-{"id": "hpa-axis", "quiz": true}
-:::
-
-- **Rhythm**: cortisol peaks around waking (rising further in the half hour after waking, the "cortisol awakening response") and falls to its lowest around midnight. A test result means little without the time it was taken.
-- **Feedback**: cortisol acts on two receptors. **Mineralocorticoid receptors** bind it tightly and are filled even at low levels (rich in the hippocampus); **glucocorticoid receptors** bind it loosely and fill at peaks and in stress, switching the axis off at the hypothalamus, pituitary and hippocampus.
-- **Fast and slow arms**: the **sympathetic-adrenal-medullary (SAM)** system releases adrenaline in seconds; the HPA axis raises cortisol over 15 to 30 minutes.
-
-| Layer of the adrenal | Main product | Mnemonic "salt, sugar, sex" |
+| Hypothalamus sends | Pituitary sends | The gland makes |
 |---|---|---|
-| Cortex: zona glomerulosa | Aldosterone | Salt |
-| Cortex: zona fasciculata | Cortisol | Sugar |
-| Cortex: zona reticularis | Adrenal androgens (DHEA) | Sex |
-| Medulla | Adrenaline (mostly) and noradrenaline | Fight or flight |
+| **CRH** | **ACTH** | Adrenal: **cortisol** |
+| **TRH** | **TSH** | Thyroid: **T4 and T3** |
+| **GnRH**, in pulses | **LH and FSH** | Ovary, testis: **oestrogen, progesterone, testosterone** |
+| **GHRH** | **Growth hormone** | Liver: **IGF-1** |
+| **Dopamine**, as a brake | **Prolactin** | No gland; acts on the breast |
 
-:::widget stress
-{
- "caption": "Trigger a stressor and name each step aloud: amygdala, hypothalamus (CRH), pituitary (ACTH), adrenal cortex (cortisol), with the sympathetic arm racing ahead."
-}
+The first three have names you will use every week: the **HPA axis** (adrenal), the **HPT axis** (thyroid) and the **HPG axis** (gonads, meaning ovaries and testes). Prolactin is the odd one: it is made freely unless dopamine holds it back.
+
+### The HPA axis: cortisol through the day
+Can you name each station before you look?
+
+:::widget link
+{"figure": "hpa-axis", "title": "The stress axis, station by station", "note": "The labels are hidden. Say the hormone at each station: CRH, ACTH, cortisol.", "with": {"quiz": true}}
 :::
 
-### Classic stress theories exams name
+Cortisol follows the clock. It is highest around waking, climbs a little more in the next half hour, and is lowest around midnight. So a cortisol result without the **time of the blood test** means very little.
+
+Stress has two arms. The **fast arm** works through the sympathetic nerves and the adrenal medulla, and releases adrenaline in seconds. It is called the [[SAM system = the fast stress path, from sympathetic nerves to adrenaline out of the adrenal medulla]]. The **slow arm** is the HPA axis, and cortisol rises over 15 to 30 minutes.
+
+:::widget link
+{"home":"brain/4.1","kind":"stress","title":"The body's two stress arms","note":"Trigger a stressor and say the slow arm aloud: hypothalamus (CRH), pituitary (ACTH), adrenal cortex (cortisol)."}
+:::
+
+:::deeper Two locks for one key
+Cortisol fits two receptors. The **mineralocorticoid receptor** holds it tightly and is nearly full even on a calm day. The **glucocorticoid receptor** holds it loosely, so it fills only at the morning peak and in stress. It is this second one that tells the brain "enough now", at the hypothalamus, the pituitary and the hippocampus.
+:::
+
+### The adrenal gland: salt, sugar, sex
+The adrenal sits on the kidney like a cap. Its outer part, the cortex, has three layers. Its core is the medulla.
+
+| Layer | Makes | Think |
+|---|---|---|
+| Zona glomerulosa | Aldosterone | Salt |
+| Zona fasciculata | **Cortisol** | Sugar |
+| Zona reticularis | Adrenal androgens | Sex |
+| Medulla | Adrenaline, some noradrenaline | Fight or flight |
+
+- **Too much cortisol** is [[Cushing's syndrome = the illness caused by too much cortisol over a long time]]: a round face, weight on the trunk, purple stretch marks, high sugar. More than half of these people have mental symptoms, mostly depression, and they often improve when the cause is treated.
+- **Too little cortisol** is [[Addison's disease = failure of the adrenal cortex, so that cortisol is too low]]: exhaustion, low mood, low blood pressure, and skin that darkens because the pituitary is shouting for cortisol. It is usually autoimmune, but in India tuberculosis of the adrenals is an important cause.
+
+**Steroid medicines** such as prednisolone can bring on sleeplessness, elation, mania or psychosis within days, more often above about 40 mg a day. Depression can follow when the dose falls.
+
+### Four thinkers on stress
+Each of these ideas is still used, and each adds something to the one before.
+
 | Thinker | Idea |
 |---|---|
-| **Walter Cannon** (early 1900s) | "Fight or flight": the sympathetic and adrenal emergency response; also **homeostasis** |
-| **Hans Selye** (1936) | **General adaptation syndrome**: **alarm**, then **resistance**, then **exhaustion** with prolonged stress; the same response to many kinds of stressor |
-| **Bruce McEwen and Eliot Stellar** (1993) | **Allostasis** (stability through change) and **allostatic load**, the wear and tear from repeated or prolonged stress responses |
-| **Shelley Taylor** (2000) | **Tend and befriend**: under stress, especially in women, protecting offspring and seeking social support, with a role for oxytocin |
-
-The **Trier Social Stress Test** reliably raises cortisol in the laboratory by combining a public speech and mental arithmetic in front of an unsmiling panel: **social-evaluative threat plus uncontrollability**, the two features that drive cortisol most.
+| **Walter Cannon** | **Fight or flight**, and **homeostasis**, the body's steady state |
+| **Hans Selye** | **General adaptation syndrome**: alarm, resistance, exhaustion |
+| **Bruce McEwen and Eliot Stellar** | **Allostatic load**: the wear and tear of being stressed again and again |
+| **Shelley Taylor** | **Tend and befriend**: caring for children and seeking company under stress |
 
 :::widget timeline
 {
@@ -74,23 +112,43 @@ The **Trier Social Stress Test** reliably raises cortisol in the laboratory by c
 }
 :::
 
-### The thyroid axis (HPT)
-- TRH from the paraventricular nucleus, TSH from the pituitary, then the thyroid makes mostly **T4**, which tissues convert into the more active **T3**.
-- **Underactive (hypothyroidism)**: depression, slowing, poor memory; when severe, psychosis (once called "myxoedema madness").
-- **Overactive (hyperthyroidism)**: anxiety, irritability, insomnia, weight loss, sometimes mania-like states; in older people it can look like apathy and depression ("apathetic hyperthyroidism").
-- **Lithium** blocks release of thyroid hormone and commonly causes hypothyroidism and goitre, more in women; check thyroid function before starting and regularly after.
-- Thyroid hormone is also used as a **treatment**: T3 (liothyronine) as an add-on in treatment-resistant depression, and high-dose T4 in some rapid-cycling bipolar disorder.
+What makes a stress strong? The **Trier Social Stress Test** gives the answer. A person must give a speech and do sums aloud before a panel that never smiles. Cortisol climbs, because two things meet: **being judged** and **having no control**. An Indian board viva is the same experiment. See also [[appraisal and coping -> motivation-emotion/2.7]].
 
-### The gonadal axis (HPG)
-- **GnRH** must be released in **pulses**; a steady level switches the axis off (the basis of some prostate and puberty treatments).
-- **Prolactin** suppresses GnRH. This is why antipsychotics that raise prolactin cause missed periods, low sex drive, erectile problems, infertility and, over years, thinner bones.
-- **Organising and activating effects** (introduced in 4.2) explain why prenatal hormones matter: girls with **congenital adrenal hyperplasia**, exposed to high androgens before birth, show more male-typical play preferences on average; people with **complete androgen insensitivity** (XY, testes, but receptors that do not respond) develop a female body and usually a female identity.
-- Mood is sensitive to **falls** in oestrogen and progesterone: before periods (premenstrual dysphoric disorder), after childbirth, and around the menopause. **Anabolic steroids** used by bodybuilders can cause irritability, aggression, mania and, on stopping, depression.
+### The thyroid axis: slow or racing
+The thyroid sets the speed of the body. It releases mostly **T4**, and the tissues turn this into the more active **T3**.
 
-### Prolactin
-- Made by the anterior pituitary and held down **all the time** by dopamine from the arcuate nucleus (the tuberoinfundibular pathway). Raised by TRH, serotonin, oestrogen, suckling, stress and sleep.
-- Rises sharply for about an hour after a **generalised tonic-clonic seizure**, which is why a prolactin level taken soon after an event can help separate an epileptic seizure from a functional (dissociative) one. A normal level does not rule out epilepsy.
-- Causes of a high level: pregnancy and breastfeeding, **antipsychotics** (especially risperidone, paliperidone, amisulpride and haloperidol), metoclopramide, hypothyroidism, kidney failure, and a **prolactinoma** (a pituitary tumour).
+- **Too little (hypothyroidism)**: slow, cold, constipated, heavy, forgetful and low. It is easy to mistake for depression. Severe cases can become psychotic.
+- **Too much (hyperthyroidism)**: shaky, sweating, losing weight, irritable and sleepless. It is easy to mistake for an anxiety disorder or mania. In older people it may show only as apathy.
+
+So a thyroid blood test, **TSH**, belongs in the work-up of a first depression, anxiety disorder or mania. A **high** TSH means a slow thyroid: the pituitary is shouting at a gland that does not answer.
+
+**Lithium** slows the thyroid, more often in women. The thyroid is checked before lithium and regularly after, as in [[lithium in practice -> stabilisers/1.5]].
+
+:::deeper Thyroid hormone as a treatment, and a rare look-alike
+Doctors sometimes add T3 to an antidepressant when depression does not lift, and high-dose T4 has been tried in rapid cycling. Rarely, people with thyroid antibodies become confused or psychotic with jerks and seizures, and recover on steroids. This is steroid-responsive encephalopathy, once called Hashimoto's encephalopathy.
+:::
+
+### The gonadal axis: pulses, periods and mood
+**GnRH** must come in pulses, like a doorbell pressed again and again. A steady level switches the axis off, and some medicines use exactly that.
+
+Mood can react to a **fall** in oestrogen and progesterone. This matters before a period, after childbirth and around the menopause, though most women pass through these times without illness. Severe mood change before each period has [[a diagnosis of its own -> depression/1.4]].
+
+Hormones also shape the brain before birth. Girls with **congenital adrenal hyperplasia** meet high androgens in the womb and, on average, choose more "boyish" play. People with **complete androgen insensitivity** have XY chromosomes, but their receptors do not respond to androgens. They develop a female body and usually a female identity.
+
+Ask young men who train hard about injections or "supplements". **Anabolic steroids** can cause irritability, aggression and mania, and depression when they are stopped.
+
+### Prolactin: the hormone with a brake
+**Prolactin** makes milk. Dopamine from the arcuate nucleus holds it down all day long. Block dopamine, and it rises.
+
+High prolactin also switches off GnRH. So periods stop, sexual drive falls, erections fail, and over years the bones thin. Common causes are:
+
+- pregnancy and breastfeeding, always asked about first
+- **antipsychotics**, above all risperidone, paliperidone, amisulpride and haloperidol
+- medicines for vomiting, such as metoclopramide
+- a slow thyroid or kidney failure
+- a **prolactinoma**, a small tumour of the pituitary
+
+Ayesha will not bring this up herself. What should the team do?
 
 :::widget decide
 {
@@ -104,16 +162,24 @@ The **Trier Social Stress Test** reliably raises cortisol in the laboratory by c
 }
 :::
 
-### Growth hormone
-- Released in pulses, the **largest soon after falling asleep**, in the first period of deep (N3) sleep.
-- Stimulated by GHRH, ghrelin, deep sleep, exercise, low blood sugar and **alpha-2 receptor stimulation** (clonidine); inhibited by somatostatin.
-- **Psychosocial short stature** (deprivation dwarfism): severely neglected children can stop growing because growth hormone is suppressed; they grow again quickly when moved to a caring home.
+:::safety Headache with loss of side vision
+High prolactin with headaches or loss of the outer halves of vision may be a pituitary tumour pressing on the optic nerves. It needs a scan soon, not a change of tablet.
+:::
 
-### Melatonin
-- Made from **serotonin** in the **pineal gland**, at night only.
-- The pathway: light hits special retinal cells containing **melanopsin**, which signal the **SCN** through the retinohypothalamic tract; the SCN controls the pineal through a long route down the spinal cord and back up through sympathetic nerves.
-- Suppressed most by **blue light** (short wavelengths), which is why screens at night delay sleep.
-- Used for jet lag, delayed sleep phase and insomnia in older adults; medicines that act on melatonin receptors include **ramelteon** and **agomelatine** (which also blocks 5-HT2C).
+### Prolactin after a seizure
+A young woman falls and shakes in the waiting room. Was it epilepsy, or a [[functional seizure = an attack that looks like epilepsy but comes from distress, without abnormal brain discharge]]? Prolactin can add one clue. It rises sharply after a **generalised tonic-clonic seizure** and stays up for about an hour. So blood is best taken 10 to 20 minutes after the event, and compared with a sample from another time.
+
+Two limits keep you honest. A **normal** level never rules epilepsy out. And both kinds can occur in the same person. A functional seizure is not acting: the person needs care and an explanation, not suspicion. More in [[functional disorders -> more-disorders/2.5]].
+
+### Growth hormone: growing in your sleep
+Growth hormone comes in pulses, and the largest arrives soon after you fall asleep, in the first deep sleep of the night. Exercise, low blood sugar and the medicine clonidine raise it. **Somatostatin** lowers it.
+
+One finding every child worker should know is [[psychosocial short stature = a severely neglected child stops growing because growth hormone is held back]]. Move the child to a caring home, and growth starts again, often fast. A child who has stopped growing needs a paediatric check, and also a gentle question about home. More in [[attachment, trauma and child protection -> child/2.7]].
+
+### Melatonin: the message that it is dark
+At night the **pineal gland** turns **serotonin** into **melatonin**. It does not knock you out. It tells the body that night has come.
+
+Light stops it. Special cells in the eye contain **melanopsin** and report light to the **SCN**, the body clock, which controls the pineal by way of the spinal cord and the sympathetic nerves. Which light works most strongly?
 
 :::widget guess
 {
@@ -128,11 +194,24 @@ The **Trier Social Stress Test** reliably raises cortisol in the laboratory by c
 }
 :::
 
-### Oxytocin and vasopressin
-- Both are nine-amino-acid peptides made in the **supraoptic and paraventricular nuclei** and released from the **posterior pituitary**; both also act inside the brain.
-- **Oxytocin**: milk ejection ("let-down") and uterine contraction in labour; social bonding, trust and maternal behaviour.
-- **Vasopressin (ADH)**: water retention by the kidneys (V2 receptors) and blood vessel tone; in the brain, social recognition and male pair-bonding in some species.
-- **Prairie voles**, which pair for life, have more oxytocin receptors in the reward circuit (nucleus accumbens) and more vasopressin receptors in the ventral pallidum than promiscuous montane voles. Blocking these receptors prevents partner preference, and adding the vasopressin receptor gene to promiscuous males made them behave more like faithful ones.
+So it is **blue light**, about 460 to 480 nanometres, to which melanopsin is most sensitive. A dim, warm lamp in the evening disturbs sleep least.
+
+Two medicines act on melatonin receptors: **ramelteon**, for sleep, and **agomelatine**, for depression, which also blocks the 5-HT2C receptor. How melatonin is used for a shifted clock is in [[body clock problems -> more-disorders/2.4]].
+
+### Oxytocin and vasopressin: milk, water and bonds
+Both are small chains of nine amino acids, made in the hypothalamus and released from the posterior pituitary.
+
+- **Oxytocin** lets milk down and contracts the womb in labour. In the brain it takes part in bonding and care.
+- **Vasopressin**, also called ADH, tells the kidney to save water.
+
+**Prairie voles** are small rodents that pair for life. They have more oxytocin and vasopressin receptors in their reward areas than their wandering cousins, the montane voles. Block the receptors, and the bond does not form. In people the picture is much less simple, and oxytocin sprays have mostly disappointed.
+
+:::safety Great thirst on lithium
+After years on **lithium** the kidney may stop hearing vasopressin, and the person passes litres of pale urine. If that person cannot drink enough, in heat, vomiting or fever, lithium can rise to a dangerous level. Tell the doctor the same day.
+:::
+
+### Which hormone is it?
+Match each person to a hormone. The body signs decide, not the mood.
 
 :::widget sort
 {
@@ -149,20 +228,18 @@ The **Trier Social Stress Test** reliably raises cortisol in the laboratory by c
 }
 :::
 
-### Steroid and peptide hormones work differently
-| | Steroid hormones (cortisol, oestrogen, testosterone) | Peptide hormones (ACTH, insulin, oxytocin) |
+### Why some hormones are slow
+Why does insulin act in minutes, but a steroid cream take days? It depends on whether the hormone can walk through the wall of the cell.
+
+| Feature | Steroid hormones | Peptide hormones |
 |---|---|---|
+| Examples | Cortisol, oestrogen, testosterone | ACTH, insulin, oxytocin |
 | Made from | Cholesterol | Amino acids |
-| Dissolve in | Fat: cross cell membranes | Water: cannot cross membranes |
-| Receptor | Inside the cell; acts on genes directly | On the cell surface; acts through second messengers |
+| Cell wall | Pass through it | Stay outside |
+| Receptor | Inside the cell; switches genes | On the surface; sends a messenger in |
 | Speed | Hours to days | Seconds to minutes |
-| Travel in blood | Bound to carrier proteins | Mostly free |
 
-Thyroid hormones are made from an amino acid but behave like steroids: they enter cells and act on nuclear receptors.
-
-:::clinician
-CRH and arginine vasopressin from parvocellular PVN neurons act synergistically on corticotrophs; chronic stress shifts the drive towards vasopressin. ACTH is cleaved from pro-opiomelanocortin, which also yields beta-endorphin and alpha-MSH (hence hyperpigmentation in Addison's disease, where high ACTH accompanies high MSH-like activity). Psychiatric features occur in roughly half to two-thirds of patients with Cushing's syndrome, mostly depression, often with irritability and cognitive problems, improving after cure. Corticosteroid-induced psychiatric reactions are dose-related: risk rises steeply above about 40 mg prednisolone daily, with mania or mixed states early and depression on withdrawal; lithium prophylaxis has some support in recurrent cases. Lithium-induced hypothyroidism occurs in a substantial minority (more in women, those with thyroid antibodies, and with longer treatment); lithium also raises calcium through parathyroid effects. Hashimoto's encephalopathy (steroid-responsive encephalopathy with autoimmune thyroiditis) can present with psychosis, confusion and myoclonus with high thyroid antibodies. Tests of each axis used in research psychiatry, including the dexamethasone suppression, TRH stimulation and clonidine growth hormone tests, are covered at the Advanced level.
-:::
+Thyroid hormones break the rule. They are made from an amino acid, yet they enter cells and switch genes, as steroids do.
 
 :::recall
 1. Name the hypothalamic, pituitary and target hormones of the HPA, HPT and HPG axes. || HPA: CRH, ACTH, cortisol. HPT: TRH, TSH, T4 and T3. HPG: GnRH, LH and FSH, sex steroids.
@@ -181,97 +258,130 @@ Q: Oxytocin and vasopressin are synthesised in the ____ and released from the __
 - *Supraoptic and paraventricular nuclei of the hypothalamus; posterior pituitary
 - Pineal gland; anterior pituitary
 - Adrenal medulla; hypothalamus
-> Axons run down the pituitary stalk.
+> The anterior pituitary makes other hormones and does not supply the posterior half. The supraoptic and paraventricular nuclei make both hormones, and their fibres carry them to the posterior pituitary, so this is right. The pineal gland makes melatonin. The adrenal medulla makes adrenaline.
 
 Q: The fast sympathetic-adrenal-medullary response to an acute stressor includes:
 - *Adrenaline release from the adrenal medulla within seconds
 - Cortisol release from the zona fasciculata within seconds
 - TRH release from the pituitary
 - Melatonin release from the pineal gland
-> The HPA arm follows over minutes.
+> Adrenaline from the adrenal medulla within seconds is the fast arm. Cortisol takes 15 to 30 minutes, not seconds. TRH comes from the hypothalamus, not from the pituitary. Melatonin answers to darkness, not to a sudden stress.
 
 Q: Read the assertion and reason. Assertion (A): Antipsychotics that strongly raise prolactin can cause amenorrhoea and loss of bone density. Reason (R): Prolactin suppresses GnRH and so lowers oestrogen.
 - *Both A and R are true, and R is the correct explanation of A
 - Both A and R are true, but R is not the correct explanation of A
 - A is true, but R is false
 - A is false, but R is true
-> Hypogonadism follows hyperprolactinaemia.
+> A is true: periods stop and bones thin when prolactin stays high. R is true and explains it, because prolactin switches off GnRH, and then oestrogen falls. Low oestrogen is what stops the periods and thins the bone.
 
 Q: Addison's disease is caused by:
 - Excess cortisol from a pituitary tumour
 - *Failure of the adrenal cortex, usually autoimmune
 - Too much thyroid hormone
 - A tumour of the adrenal medulla
-> Low cortisol and aldosterone, high ACTH.
+> Excess cortisol from a pituitary tumour causes Cushing's disease, the opposite. Failure of the adrenal cortex is Addison's disease, with low cortisol and aldosterone and high ACTH. Too much thyroid hormone is hyperthyroidism. A tumour of the adrenal medulla floods the body with adrenaline.
 
 Q: Prairie vole studies showed that partner preference depends strongly on:
 - Melatonin rhythms
 - *Oxytocin and vasopressin receptors in reward areas
 - Growth hormone pulses
 - Thyroid hormone levels
-> Receptor distribution in the nucleus accumbens and ventral pallidum.
+> Melatonin rhythms follow light and dark. Oxytocin and vasopressin receptors in reward areas are what differ between faithful and wandering voles, and blocking them stops the bond. Growth hormone pulses and thyroid levels do not decide partner preference.
 
 Q: The Trier Social Stress Test raises cortisol mainly because it combines:
 - Cold water and loud noise
 - *Social-evaluative threat and uncontrollability
 - Hunger and thirst
 - Exercise and caffeine
-> The two features most linked to cortisol responses.
+> Cold water and loud noise are unpleasant but are not part of this test. Being judged and having no control are its two active parts, and together they drive cortisol most. Hunger, thirst, exercise and caffeine are kept steady so that they do not confuse the result.
+
+Q: Rekha, 34, is low and tired. She feels cold and has gained weight. Her TSH is high. What does this suggest?
+- An overactive thyroid that needs calming
+- A normal result, so the cause is her mood
+- *An underactive thyroid that needs treatment
+- A pituitary gland that has stopped working
+> An overactive thyroid would push TSH down, and she would feel hot and lose weight. The result is not normal, so it must not be put aside as "only mood". An underactive thyroid fits: the pituitary sends more TSH because the gland does not answer. If the pituitary had stopped working, TSH would be low or unsuitably normal.
 :::
 `;
 
 export const begSleep = String.raw`
 ## 4.4 Sleep, EEG and evoked potentials in depth [core][beginner]
-In 4.1 you met the sleep stages, the 90-minute cycle and the body clock. Now learn the brain waves themselves, how a sleep laboratory records them, the theories that explain how sleep is switched on and off, the main sleep disorders, and the brain's tiny electrical responses to single events.
+In [[stress, sleep and the body clock -> brain/4.1]] you learned that sleep comes in stages, about 90 minutes to a round. How does anyone know, when the sleeper cannot tell us? By listening to the brain's electricity. This section teaches you to read those waves, first in waking, then through a night, and finally in the split second after a single sound.
 
-### Recording the brain's electricity
-Hans Berger, a German psychiatrist, recorded the first human **electroencephalogram (EEG)** in 1929; the alpha rhythm was first called the "Berger rhythm". Electrodes are placed by the international **10-20 system** (spaced at 10 and 20 per cent of the distances across the skull). The EEG records the summed slow currents of millions of cortical pyramidal cells lined up side by side, not single spikes.
+### Listening to a crowd: the EEG
+Stand outside a cricket stadium. You cannot hear one person, but you hear the roar when everyone shouts together. The [[EEG = a recording of the brain's electrical rhythms from small discs on the scalp]], short for electroencephalogram, hears the brain in the same way. It picks up the slow currents of millions of cortical cells that lie side by side. It does not record single spikes.
 
-:::widget figure
-{"id": "eeg-1020", "quiz": true}
+**Hans Berger**, a German psychiatrist, published the first human recording in 1929. The discs are placed by the **10-20 system**, at 10 and 20 per cent of the distance across the skull.
+
+:::widget link
+{"figure": "eeg-10-20", "title": "Where the EEG discs sit", "note": "The labels are hidden. Odd numbers lie on the left, even numbers on the right.", "with": {"quiz": true}}
 :::
 
-| Rhythm | Frequency | Typical state |
+The test is painless and nothing is put into the person. Many families fear that it is "shock treatment", so say this first.
+
+### Five rhythms, slow to fast
+The rule is simple: the more alert the brain, the faster and smaller the waves.
+
+| Rhythm | Waves per second | You see it in |
 |---|---|---|
-| **Delta** | 0.5 to 4 per second | Deep N3 sleep; in an awake adult, a sign of disease (delirium, a lesion, encephalitis) |
-| **Theta** | 4 to 7 per second | Drowsiness and N1; normal in children; increased in some encephalopathies |
-| **Alpha** | 8 to 13 per second | Awake, relaxed, **eyes closed**, over the back of the head; disappears when the eyes open (alpha blocking) |
-| **Beta** | 13 to 30 per second | Alert concentration; increased by **benzodiazepines** and barbiturates |
-| **Gamma** | Above 30 per second | Linking features together in perception and attention |
+| **Delta** | 0.5 to 4 | Deep sleep |
+| **Theta** | 4 to 7 | Drowsiness; normal in children |
+| **Alpha** | 8 to 13 | Awake, relaxed, **eyes closed** |
+| **Beta** | 13 to 30 | Alert thinking; increased by benzodiazepines |
+| **Gamma** | Above 30 | Joining details into one perception |
 
-:::mnemonic Slow to fast: "Do Try All Brains Gladly"
-**D**elta, **T**heta, **A**lpha, **B**eta, **G**amma. Diffuse slowing (more delta and theta) in an awake confused patient is the EEG signature of **delirium**.
-:::
-
-### EEG patterns a psychiatrist should recognise by name
-| Pattern | Meaning |
-|---|---|
-| **Diffuse slowing** | Delirium, encephalopathy, dementia; also with clozapine and lithium toxicity |
-| **Three-per-second spike and wave** | Absence seizures in children, often mistaken for daydreaming or inattention |
-| **Triphasic waves** | Metabolic encephalopathy, especially liver failure; also lithium toxicity |
-| **Periodic sharp complexes about once a second** | Creutzfeldt-Jakob disease |
-| **Periodic discharges over one temporal lobe** | Herpes simplex encephalitis |
-| **Low-voltage fast activity** | Alcohol or benzodiazepine withdrawal, and benzodiazepine use |
-| **Continuous seizure activity in a patient who just looks confused or catatonic** | Non-convulsive status epilepticus |
+Alpha disappears the moment the eyes open. This is **alpha blocking**.
 
 :::widget figure
 {"id": "eeg-rhythms"}
 :::
 
+:::mnemonic Slow to fast: "Do Try All Brains Gladly"
+**D**elta, **T**heta, **A**lpha, **B**eta, **G**amma.
+:::
+
+:::safety Slow waves in a person who is awake
+An awake, confused adult whose EEG is slow all over has a sick brain, not a psychiatric illness. This is the mark of [[delirium -> neurocognitive/2.1]]. Look for the infection, the poisoning or the failing organ.
+:::
+
+### EEG patterns to know by name
+You will not read EEGs yourself. But when a report comes back, these words should make you act.
+
+| On the report | Think of |
+|---|---|
+| **Three-per-second spike and wave** | Absence seizures in a child who "daydreams" |
+| **Triphasic waves** | Failing liver or kidneys; lithium poisoning |
+| **Sharp waves about once a second** | Creutzfeldt-Jakob disease |
+| **Periodic discharges over one temporal lobe** | Herpes encephalitis |
+| **Fast, low waves** | Benzodiazepine use; withdrawal from alcohol or benzodiazepines |
+| **Seizure activity that does not stop** | Non-convulsive status epilepticus |
+
 :::widget figure
 {"id": "spike-wave"}
 :::
 
-### A night in the sleep laboratory
-**Polysomnography** records at least three signals to score sleep: **EEG** (brain waves), **EOG** (eye movements) and **chin EMG** (muscle tone). A full study adds breathing airflow and effort, blood oxygen, ECG and leg movements.
+:::safety A seizure without shaking
+In [[non-convulsive status epilepticus = a seizure that goes on and on without shaking]] the person may only stare, mumble or look catatonic. It is an emergency, and only an EEG can prove it. A normal EEG between attacks does not rule out epilepsy.
+:::
 
-| Stage | EEG | Eyes and muscles | Share of a young adult's night |
+### A night in the sleep laboratory
+To name a sleep stage you need three signals: brain waves (**EEG**), eye movements (**EOG**) and the tone of the chin muscle (**chin EMG**). A full study, called [[polysomnography = a whole night's recording of brain, eyes, muscles, breathing and heart]], adds breathing, oxygen, heart and legs.
+
+| Stage | Brain waves | Body | Share of the night |
 |---|---|---|---|
-| **Wake** | Alpha (eyes closed), beta | Blinks, high muscle tone | |
-| **N1** | Theta; vertex sharp waves | Slow rolling eye movements | About 5 per cent |
-| **N2** | **Sleep spindles** (bursts at about 12 to 14 per second) and **K-complexes** | Muscle tone lower | About 45 to 55 per cent |
-| **N3** | **Delta** (slow waves) for at least a fifth of the time | Little movement | About 15 to 20 per cent |
-| **REM** | Fast, low-voltage, like waking ("paradoxical"); sawtooth waves | **Rapid eye movements**; muscles **paralysed** except eyes and breathing | About 20 to 25 per cent |
+| **N1** | Theta | Slow rolling eyes | About 5 per cent |
+| **N2** | **Sleep spindles**, **K-complexes** | Muscles looser | About half |
+| **N3** | **Delta**, slow and tall | Still; hard to wake | About 15 to 20 per cent |
+| **REM** | Fast and small, as in waking | **Eyes dart, muscles paralysed** | About 20 to 25 per cent |
+
+A [[sleep spindle = a short burst of fast waves, about 12 to 14 per second, that marks stage N2]] and a **K-complex**, one tall sharp wave, are the signature of N2.
+
+:::widget figure
+{"id": "sleep-stage-eeg"}
+:::
+
+### The shape of a night
+Move along the night and notice what crowds the first half and what crowds the last.
 
 :::widget hypnogram
 {
@@ -279,15 +389,21 @@ Hans Berger, a German psychiatrist, recorded the first human **electroencephalog
 }
 :::
 
-:::widget figure
-{"id": "sleep-stage-eeg"}
+Deep N3 fills the early hours, and the largest pulse of growth hormone comes with it. REM grows longer towards morning. That is why sleepwalking happens before midnight or soon after, and nightmares come before dawn.
+
+This gives you a useful question: "**What time** does it happen, and does he remember it?"
+
+### REM: an awake brain in a still body
+In 1953 **Eugene Aserinsky** and **Nathaniel Kleitman** saw the eyes of sleepers dart about. Woken at that moment, people told vivid dreams. This is [[REM sleep = the sleep stage with darting eyes, slack muscles and vivid dreams]].
+
+In REM the heart and breath become uneven, temperature control weakens, and erections occur. The muscles are switched off by the pons, so that you do not act out your dreams. Michel Jouvet showed it in cats: with a small cut in the pons they rose in their sleep and hunted mice that were not there.
+
+:::trap An older man who fights in his sleep
+A man of 70 who punches and shouts, and tells you the dream that went with it, may have **REM sleep behaviour disorder**. First make the bedroom safe. Then refer him, because it can come years before Parkinson's disease or [[dementia with Lewy bodies -> neurocognitive/2.5]]. Some antidepressants can also bring it on.
 :::
 
-### What REM sleep is like
-- Discovered in **1953** by **Eugene Aserinsky** and **Nathaniel Kleitman** in Chicago, who noticed bursts of eye movement in sleepers and found that people woken from them reported vivid dreams. William Dement went on to map the cycle.
-- Features: rapid eye movements, **atonia** of most muscles, irregular heart rate and breathing, poor temperature control, penile erection and clitoral swelling, an EEG like waking, and the most vivid, story-like dreams.
-- Michel Jouvet showed that the atonia is produced in the pons: cats with small pontine lesions got up and "acted out" their dreams, the animal model of **REM sleep behaviour disorder**.
-- Newborns spend about **half** their sleep in REM; adults about a fifth to a quarter.
+### Sort the night's events
+Use the two clues: early or late, forgotten or remembered.
 
 :::widget sort
 {
@@ -306,19 +422,17 @@ Hans Berger, a German psychiatrist, recorded the first human **electroencephalog
 }
 :::
 
-:::widget figure
-{"id": "hypnogram", "quiz": true}
+### What makes you sleepy: two processes
+Two forces decide when you sleep. **Alexander Borbély** named them.
+
+:::widget link
+{"figure": "sleep-centres", "title": "The sleep and wake centres", "note": "The labels are hidden. Find the clock (SCN), and the sleep switch (VLPO) that you will need in the next part.", "with": {"quiz": true}}
 :::
 
-### What switches sleep on and off
+- **Process S** is [[sleep pressure = the need for sleep that builds with every waking hour]]. It climbs all day, partly through a substance called **adenosine**, and drains as you sleep.
+- **Process C** is the **circadian** signal, the clock in the SCN. It keeps you alert by day and lets go at night.
 
-:::widget figure
-{"id": "sleep-centres", "quiz": true}
-:::
-
-- **Borbély's two-process model** (1982): sleep timing depends on **Process S**, a homeostatic **sleep pressure** that builds the longer you are awake (carried partly by **adenosine**) and drains during sleep, and **Process C**, the **circadian** alerting signal from the SCN. You fall asleep easily when S is high and C has dropped.
-- **The flip-flop switch** (Clifford Saper): the **ventrolateral preoptic nucleus (VLPO)** uses GABA to switch off the arousal centres (locus coeruleus, raphe, tuberomammillary nucleus), and they in turn inhibit the VLPO. Like a light switch, the brain snaps between sleep and waking instead of drifting. **Orexin** holds the switch steady on the waking side.
-- **The reciprocal interaction model** of REM (Robert McCarley and Allan Hobson, 1975): **REM-on** cholinergic neurons in the pons (pedunculopontine and laterodorsal tegmental nuclei) and **REM-off** noradrenaline and serotonin neurons (locus coeruleus and raphe) inhibit each other. REM begins when the aminergic neurons fall silent and the cholinergic ones fire.
+You fall asleep easily when S is high and C has dropped.
 
 :::widget flow
 {
@@ -335,16 +449,34 @@ Hans Berger, a German psychiatrist, recorded the first human **electroencephalog
 }
 :::
 
-### Theories of dreaming and of why we sleep
-| Theory | Claim |
+This explains two pieces of advice. Coffee in the evening hides Process S, because caffeine blocks adenosine. And a long afternoon nap spends the pressure you need at night. Both are part of [[treating insomnia properly -> stabilisers/2.3]].
+
+### The switch, and what holds it steady
+You do not slide into sleep; you tip into it. **Clifford Saper** called this a [[flip-flop switch = two brain areas that switch each other off, so that only one can win at a time]]. On one side stands the **VLPO**, the sleep switch, with GABA. On the other stand the arousal centres that make noradrenaline, serotonin and histamine. Each silences the other. **Orexin** leans on the waking side and holds it steady. Lose orexin, and the switch flips without warning: that is **narcolepsy**, which you met with [[orexin -> brain/2.5]].
+
+A second seesaw runs REM. In the **reciprocal interaction model** of McCarley and Hobson, **REM-on** cells in the pons use acetylcholine, and **REM-off** cells use noradrenaline and serotonin. When the REM-off cells fall silent, REM begins. Antidepressants that raise serotonin and noradrenaline therefore cut REM down.
+
+### Why we sleep, and why we dream
+No single answer has won. These are the ideas with a name.
+
+| Idea | Claim |
 |---|---|
-| **Wish fulfilment** (Freud) | Dreams disguise forbidden wishes (latent content behind manifest content) |
-| **Activation-synthesis** (Hobson and McCarley, 1977) | The brainstem fires semi-randomly in REM and the forebrain weaves a story to fit |
-| **Threat simulation** | Dreams rehearse responses to danger |
-| **Restoration** | Sleep repairs tissue and replenishes energy |
-| **Memory consolidation** | Slow-wave sleep replays and stores new facts; REM helps procedural and emotional memories |
-| **Synaptic homeostasis** (Giulio Tononi and Chiara Cirelli) | Sleep scales down synapses strengthened during the day, saving energy and space |
-| **Clearance** | The brain's fluid-clearing (glymphatic) flow increases in sleep, washing out waste such as amyloid |
+| **Restoration** | Sleep repairs the body and saves energy |
+| **Memory** | Deep sleep replays and stores new facts; REM helps skills and feelings |
+| **Synaptic homeostasis** | Sleep trims connections that grew in the day |
+| **Clearance** | Fluid washes waste out of the sleeping brain |
+| **Wish fulfilment** (Freud) | Dreams hide forbidden wishes |
+| **Activation-synthesis** (Hobson and McCarley) | The brainstem fires at random; the cortex makes a story of it |
+| **Threat simulation** | Dreams rehearse danger |
+
+The memory idea has the best practical use: revise, then sleep. A night without sleep before an exam costs you part of what you learned.
+
+:::deeper What happens with no sleep at all?
+A 17-year-old, Randy Gardner, stayed awake for 264 hours in 1964. His attention, memory and perception suffered, but he recovered. Rats kept awake completely died after about two to three weeks. In **fatal familial insomnia**, a very rare inherited prion disease, the thalamus dies, spindles and deep sleep vanish, and dementia follows.
+:::
+
+### Your own clock, and sleep across life
+Live in a cave with no clock and no sun. How long would your day be?
 
 :::widget guess
 {
@@ -359,21 +491,31 @@ Hans Berger, a German psychiatrist, recorded the first human **electroencephalog
 }
 :::
 
-### Sleep across life
-- **Newborns**: 16 to 18 hours a day, about half in REM (active sleep).
-- **Adolescents**: the clock shifts later (phase delay), colliding with early school and college start times.
-- **Older adults**: less N3, more night waking, earlier sleep and waking (phase advance), more daytime naps.
+So the clock must be reset each morning, and light does it. The clock and the need for sleep also change with age:
 
-### Sleep disorders in brief
-| Group | Examples and key features |
+- **Newborns** sleep 16 to 18 hours, about half of it in REM.
+- **Teenagers** shift later. A boy who cannot sleep at 10 pm and cannot wake at 6 am is usually not lazy.
+- **Older adults** have less deep sleep, wake more often, and sleep and wake earlier.
+
+A rhythm of about a day is **circadian**. One that repeats within a day, such as the 90-minute sleep cycle, is **ultradian**. One longer than a day, such as the menstrual cycle, is **infradian**.
+
+### Sleep disorders in one table
+Each has a full page elsewhere; here you only need to recognise them.
+
+| Group | Key features |
 |---|---|
-| **Insomnia** | Trouble starting or staying asleep at least three nights a week for three months; CBT-I first |
-| **Breathing-related** | **Obstructive sleep apnoea**: snoring, pauses in breathing, daytime sleepiness, morning headache, low mood; common with obesity and some medicines |
-| **Hypersomnolence** | **Narcolepsy** (2.5); **Kleine-Levin syndrome**: episodes of very long sleep with overeating and disinhibition, mainly in adolescent boys |
-| **Circadian rhythm** | Delayed sleep phase (late teenagers), advanced phase (older adults), shift work, jet lag, non-24-hour (some blind people) |
-| **NREM parasomnias** | Sleepwalking, night terrors, confusional arousals: from N3, early in the night, little memory |
-| **REM parasomnias** | **Nightmare disorder**, **REM sleep behaviour disorder**, recurrent **sleep paralysis** |
-| **Movement** | **Restless legs syndrome**: an urge to move the legs in the evening, relieved by moving; linked to low iron; worsened by many antidepressants and antipsychotics |
+| **Insomnia** | Trouble sleeping at least 3 nights a week for 3 months; CBT for insomnia comes first |
+| **Sleep apnoea** | Loud snoring, pauses in breath, sleepy by day, low mood |
+| **Hypersomnolence** | **Narcolepsy**; **Kleine-Levin syndrome**, weeks of long sleep and overeating |
+| **Circadian** | Clock too late, too early, or upset by shifts and travel |
+| **NREM parasomnias** | Sleepwalking, night terrors: early, not remembered |
+| **REM parasomnias** | Nightmares, REM sleep behaviour disorder, sleep paralysis |
+| **Restless legs** | Urge to move the legs in the evening; check iron |
+
+Many antidepressants and antipsychotics worsen restless legs. The next step is [[insomnia, sleepiness and breathing in sleep -> more-disorders/2.3]].
+
+### Mr Reddy sleeps at his desk
+His doctor has treated depression. What was missed?
 
 :::widget decide
 {
@@ -387,20 +529,27 @@ Hans Berger, a German psychiatrist, recorded the first human **electroencephalog
 }
 :::
 
-### Evoked and event-related potentials
-Averaging the EEG over many repeats of the same event reveals tiny, time-locked waves: **event-related potentials (ERPs)**. They are named by their direction (P for positive, N for negative) and their timing in milliseconds.
+:::safety Two things to say before he goes home
+A person who falls asleep in meetings must not drive until treated. And sleeping tablets, alcohol and opioids can deepen the pauses in breathing.
+:::
 
-| Component | When and how it is evoked | What it means | Psychiatric link |
-|---|---|---|---|
-| **P50** | 50 ms after the second of two clicks half a second apart | **Sensory gating**: the second response is normally much smaller | Poor suppression in schizophrenia; nicotine briefly improves it |
-| **N100** | About 100 ms after a sound | Early sensory processing | Smaller in schizophrenia |
-| **Mismatch negativity (MMN)** | 100 to 250 ms after an odd sound among repeated ones, even when not attending | Automatic detection of change; depends on NMDA receptors | Reduced in schizophrenia; ketamine reduces it in volunteers |
-| **P300 (P3)** | About 300 ms after an attended rare target (an "oddball") | Updating attention and context | Smaller in schizophrenia, in their unaffected relatives, and in sons of fathers with alcohol use disorder |
-| **N400** | About 400 ms after a word that does not fit the sentence ("I take my tea with milk and socks") | Meaning and semantic expectation | Altered in schizophrenia (loosened associations) |
-| **Contingent negative variation (CNV)** | A slow negative shift between a warning signal and a target | Expectancy and preparation | Reduced in schizophrenia |
-| **Error-related negativity (ERN)** | Right after making an error | Error monitoring by the anterior cingulate | **Larger in OCD** and anxious people |
+### Catching one thought in the EEG
+A single sound changes the EEG too little to be seen. Play the sound a hundred times and average, and the noise cancels while the answer remains. That small wave is an [[event-related potential = a tiny brain wave that follows one event, found by averaging many repeats]], or **ERP**.
 
-Clinical **evoked potentials** test sensory pathways: a delayed **visual evoked potential** (P100) after past optic neuritis supports multiple sclerosis; brainstem auditory responses test hearing in infants.
+The names are simple. **P** means positive and **N** means negative. The number is the time in thousandths of a second. So the **P300** is a positive wave about 300 milliseconds after the event.
+
+Doctors use the simplest kind, **evoked potentials**, to test nerve pathways. A late answer from the visual cortex can show old damage to the optic nerve in multiple sclerosis. A baby's hearing can be tested during sleep.
+
+### ERP waves with a psychiatric link
+
+| Wave | What brings it out | Change |
+|---|---|---|
+| **P50** | The second of two clicks; normally much smaller, called **sensory gating** | Not smaller in schizophrenia |
+| **Mismatch negativity** | An odd sound among equal ones, even unattended | Reduced in schizophrenia, and by ketamine |
+| **P300** | A rare sound you are waiting for | Smaller in schizophrenia, and in sons of fathers with alcohol use disorder |
+| **N400** | A word that does not fit: "tea with milk and socks" | Altered in schizophrenia |
+| **Contingent negative variation** | Waiting between a warning and a signal | Reduced in schizophrenia |
+| **Error-related negativity** | Your own mistake | **Larger in OCD** and anxiety |
 
 :::widget sort
 {
@@ -416,8 +565,10 @@ Clinical **evoked potentials** test sensory pathways: a delayed **visual evoked 
 }
 :::
 
-:::clinician
-Sleep spindles are generated by the thalamic reticular nucleus and are reduced in schizophrenia, including first-episode and unmedicated patients, correlating with impaired sleep-dependent memory consolidation. The MSLT criteria for narcolepsy are a mean sleep latency of 8 minutes or less with two or more sleep-onset REM periods (including one on the preceding night's study). Fatal familial insomnia is a prion disease (PRNP D178N with methionine at codon 129) with thalamic degeneration, loss of sleep spindles and slow waves, dysautonomia and dementia. Rechtschaffen's rats died after about two to three weeks of total sleep deprivation; Randy Gardner stayed awake for 264 hours in 1964 with cognitive and perceptual disturbance but no lasting harm. Drugs and the EEG: benzodiazepines increase beta and spindles and reduce N3; tricyclics, SSRIs, venlafaxine and MAOIs suppress REM (MAOIs most completely); trazodone and mirtazapine increase slow-wave sleep; clozapine causes dose-related EEG slowing and epileptiform discharges; lithium can cause slowing and, in toxicity, triphasic waves. In 1980 Marta Kutas and Steven Hillyard first described the N400; Henri Begleiter's 1984 report of reduced P300 in sons of alcoholic fathers made the P300 a candidate endophenotype.
+These are differences between **groups**. No ERP can diagnose one person. Never tell a family that a wave "shows schizophrenia".
+
+:::deeper Why mismatch negativity interests researchers
+Ketamine blocks the NMDA glutamate receptor, and in healthy volunteers it shrinks this wave. So the wave seems to depend on NMDA receptors, which supports [[the glutamate idea of schizophrenia -> psychosis/4.1]]. Since the person need not pay attention, it can be measured even in someone who is very unwell.
 :::
 
 :::recall
@@ -438,41 +589,48 @@ Q: Sleep spindles and K-complexes are the defining EEG features of:
 - *N2
 - N3
 - REM
-> Spindles at about 12 to 14 per second.
+> N1 shows theta waves. N2 is defined by spindles and K-complexes. N3 is defined by slow delta waves. REM shows fast, small waves with darting eyes.
 
 Q: The first human EEG recordings were published in 1929 by:
 - Aserinsky
 - Kleitman
 - *Hans Berger
 - Moruzzi
-> The alpha rhythm was once called the Berger rhythm.
+> Aserinsky and Kleitman discovered REM sleep in 1953. Hans Berger published the first human EEG, and the alpha rhythm was once called the Berger rhythm. Moruzzi worked on the brainstem net that keeps the cortex awake.
 
 Q: In Saper's flip-flop model, the main sleep-promoting nucleus that inhibits the arousal systems is the:
 - Suprachiasmatic nucleus
 - *Ventrolateral preoptic nucleus
 - Locus coeruleus
 - Tuberomammillary nucleus
-> GABA and galanin neurons of the VLPO.
+> The suprachiasmatic nucleus is the clock, not the switch. The ventrolateral preoptic nucleus is the sleep side of the switch and uses GABA. The locus coeruleus and the tuberomammillary nucleus are on the waking side.
 
 Q: Hobson and McCarley's activation-synthesis hypothesis proposed that dreams result from:
 - Unconscious wishes disguised by censorship
 - *The forebrain making sense of semi-random brainstem activity during REM
 - Memory replay in N3 only
 - Rehearsal of threats
-> Activation from the pons, synthesis by the cortex.
+> Disguised wishes are Freud's idea. The forebrain making sense of brainstem activity in REM is right: the pons activates and the cortex builds the story. Memory replay in N3 is a theory of sleep, not of dreams. Rehearsing threats is the threat simulation theory.
 
 Q: A rhythm that repeats more than once a day, such as the roughly 90-minute sleep cycle, is called:
 - Circadian
 - Infradian
 - *Ultradian
 - Circannual
-> Infradian rhythms are longer than a day (for example the menstrual cycle).
+> Circadian means about one day. Infradian means longer than a day, such as the menstrual cycle. Ultradian means more than once a day, so it fits the sleep cycle. Circannual means about a year.
 
 Q: Mismatch negativity is reduced in schizophrenia and by ketamine, suggesting it depends on:
 - Dopamine D2 receptors
 - *NMDA glutamate receptors
 - Histamine H1 receptors
 - Melatonin receptors
-> An NMDA-dependent marker of automatic change detection.
+> Dopamine D2 receptors are blocked by antipsychotics, but this wave does not depend on them. NMDA glutamate receptors are right, because ketamine blocks them and the wave shrinks. Histamine H1 and melatonin receptors play no main part here.
+
+Q: Arjun, 6, sits up screaming an hour after falling asleep. In the morning he remembers nothing. What is it?
+- *A night terror, from deep N3 sleep early in the night
+- A nightmare, from REM sleep in the early part of the night
+- A panic attack, from worry that he is hiding by day
+- An absence seizure, from spike and wave activity
+> A night terror fits: early, out of deep sleep, and forgotten. A nightmare comes mostly towards morning and is remembered. A panic attack wakes a person fully, and it is remembered. An absence seizure is a short blank stare without screaming. If the attacks are stereotyped, happen many times a night or include jerking, ask for a check for epilepsy.
 :::
 `;

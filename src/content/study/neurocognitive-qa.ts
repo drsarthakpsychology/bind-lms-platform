@@ -5,78 +5,95 @@ export const qa = String.raw`
 
 :::qa How would you explain to a family the difference between normal forgetfulness of ageing and dementia? [starting]
 ### Short answer
-Normal ageing slows thinking and makes names harder to find, but the person still manages daily life. Dementia is a disease that steadily removes memory and other skills until the person cannot manage independently.
+Normal ageing makes the brain slower, but the person still runs her own life. Dementia is a disease. It takes away memory and skills until she cannot manage alone.
+
 ### Side by side
 | Normal ageing | Dementia |
 |---|---|
-| Forgets a name, remembers it later | Forgets recent events completely, even when reminded |
-| Misplaces keys, retraces steps to find them | Puts things in strange places and cannot work out how |
-| Takes longer to learn a new phone | Cannot learn new routines at all |
-| Occasionally unsure of the date | Often lost in time and place |
-| Manages money, cooking and travel | Needs help with money, medicines, cooking and travel |
-| Worries about memory | Often unaware; family is more worried |
+| Forgets a name, recalls it later | Forgets the whole visit, even when reminded |
+| Loses keys, retraces her steps | Keys in the fridge, cannot say why |
+| Slow to learn a new phone | Cannot learn it at all |
+| Manages money, cooking, travel | Needs help with them |
+| Worries about her memory | Often unaware; the family worries |
+
 ### What to tell the family
-If daily skills are slipping, or changes are steady over months, ask for a memory assessment. Some causes are treatable, and early diagnosis helps with planning.
+"If someone else now does things she used to do herself, let us test her. Some causes can be treated, and knowing early gives you time to plan."
 :::
 
 :::qa Why is delirium called a medical emergency? [starting]
 ### Short answer
-Delirium means the brain is failing because the body is under serious strain, often from infection, dehydration, a medicine or another illness. It raises the risk of falls, longer hospital stays, faster dementia and death, so the cause must be found quickly.
-### What it signals
-- An infection (urine, chest, skin, blood).
-- Dehydration or salt imbalance.
-- A harmful medicine or a withdrawal.
-- Low oxygen, a stroke, a head injury, a seizure.
-### Why speed matters
+Delirium means the body is in serious trouble, and the brain is showing it first. If the cause is found quickly, most people improve. If it is missed, they can fall, decline or die.
+
+### What it may be telling you
+- An infection of the urine, chest, skin or blood.
+- Too little water, or salts out of balance.
+- A harmful medicine, or a withdrawal.
+- Low oxygen, a stroke, a head injury or a seizure.
+
+### What speed changes
 | Without quick action | With quick action |
 |---|---|
-| The cause worsens (for example sepsis) | The cause is treated early |
-| Falls, pressure sores, aspiration | Safety measures in place |
-| Longer confusion, possible lasting decline | Most people return to their usual self |
-### The family's role
-Families notice the change first. "She is not herself since yesterday" should always be taken seriously.
+| The infection spreads | It is treated early |
+| Falls, bedsores, food in the lungs | She is kept safe |
+| Longer confusion, lasting decline | Most return to their usual self |
+
+### The family's part
+They notice first. When someone says "She is not herself since yesterday", get a medical check **the same day**.
 :::
 
 :::qa A daughter says, "My father's dementia suddenly got much worse this week." What should you think, and what would you do? [starting]
 ### Short answer
-Dementia worsens slowly over months, so a sudden change over days suggests delirium. Look for a new physical cause and treat it.
-### Steps
-1. **Check for illness**: fever, cough, burning urine, pain, constipation, not drinking.
-2. **Review medicines**: new tablets, dose changes, sleeping pills, painkillers.
-3. **Examine** and arrange basic tests (urine, blood counts, salts, sugar).
-4. **Keep him safe**: falls, wandering, eating and drinking.
-5. **Support orientation**: familiar people, glasses, hearing aids, a clock, calm surroundings.
-6. **Review** after recovery: most people come back to their usual level, though some do not fully.
+Think of delirium. Dementia changes over months. A change over days means a new illness, a new medicine or a withdrawal, until shown otherwise. He needs a doctor **today**.
+
+### What to do
+1. **Ask about illness**: fever, cough, burning urine, pain, constipation, not drinking, a fall.
+2. **Ask about medicines**: anything new, stopped or changed, above all sleeping tablets and painkillers.
+3. **Arrange the check**: an examination, urine, blood count, salts, sugar and oxygen.
+4. **Keep him safe**: someone beside him, water within reach, nothing to trip over.
+5. **Help him know where he is**: glasses, hearing aid, a clock, familiar faces.
+6. **Look again after recovery.** Most return to their usual level, but not all.
+
+### The mistake to avoid
+Raising his memory tablet because "the dementia is growing".
 :::
 
 :::qa What can families do to make daily life easier for a person with moderate dementia? [starting]
 ### Short answer
-Keep routines steady, simplify tasks, respond to feelings rather than facts, make the home safe, and look after the carer too.
-### Practical tips
+Keep the days the same, make each task small, answer the feeling and not the fact, make the home safe, and look after the carer too.
+
+### Tips for each day
 | Area | What helps |
 |---|---|
 | Routine | Same times for waking, meals, walks and sleep |
-| Communication | Short sentences, one idea at a time, eye contact, patience |
-| Tasks | Break into small steps; lay out clothes in order; give simple choices |
-| Memory aids | Labels and pictures on doors, a large clock and calendar, family photos with names |
-| Safety | Gas safety, locked medicines, good lighting, remove trip hazards, ID bracelet |
-| Distress | Look for pain, hunger, toileting needs, boredom or noise; use music and familiar activities |
-| Carer health | Rest, respite, sharing the load, support groups |
+| Talking | Short sentences, one idea, her name, patience |
+| Tasks | Small steps; clothes laid out in order |
+| Memory aids | Pictures on doors, a large clock, named photos |
+
+### Tips for hard times
+| Area | What helps |
+|---|---|
+| Safety | Gas cut-off, locked medicines, good light, an ID bracelet |
+| Distress | Check pain, hunger, toilet, noise; try her music |
+| The carer | Rest, shared work, a support group |
+
+If she becomes much worse within days, that is not a hard day. It needs a doctor.
 :::
 
 :::qa Why do so many families in India say "it is just old age" about dementia, and how would you respond? [starting]
 ### Short answer
-Many people believe memory loss is a normal part of growing old, so they do not seek help. Explaining that dementia is a disease, and that much can be done, encourages assessment.
-### Reasons for the belief
-- Common phrases treat confusion in elders as ageing.
-- Fewer older people were diagnosed in the past.
-- Stigma and fear of labels.
-- Limited memory clinics outside cities.
-### How to respond
-1. **Respect** the family's care and experience.
-2. **Explain**: most older people do not develop dementia; when they do, it is caused by brain disease.
-3. **Give reasons to assess**: treatable causes (thyroid, B12, depression, medicines), medicines that help some symptoms, safety planning, support for carers, legal and financial planning.
-4. **Offer a clear next step**: a memory assessment at a nearby clinic.
+Because it was all anyone ever told them. Memory loss was common in the old, there was no clinic, and the word dementia brings fear. Say with respect that it is an illness, and that a lot can be done.
+
+### Where the belief comes from
+- Everyday phrases, such as "sathiya gaye hain", call confusion old age.
+- Older relatives were never diagnosed.
+- Families fear a label, and what neighbours will say.
+- Memory clinics are few outside the cities.
+
+### How to answer
+1. **Start with thanks**: "You have looked after him very well."
+2. **Explain**: "Most old people do not get this. When they do, it is a disease of the brain."
+3. **Give a reason to come**: some causes can be treated, some symptoms can be eased, the home can be made safe, and money can be planned.
+4. **Give one next step**: a date and a place for a memory check.
 :::
 
 ${qa2.starting}
@@ -84,94 +101,115 @@ ${qa2.starting}
 ## 4.3 Q&A bank · Beginner [core][beginner]
 :::qa Construct a table comparing delirium and dementia, and explain how you would apply it at the bedside. [beginner]
 ### Short answer
-The key differences are onset, course, attention and consciousness. At the bedside, test attention, ask about the timeline from someone who knows the person, and screen with a tool such as the 4AT.
+They differ most in the start, the course, the attention and the alertness. At the bedside, get the timeline from someone who knows her, test her attention, and do a 4AT.
+
 ### Comparison
 | Feature | Delirium | Dementia |
 |---|---|---|
-| Onset | Hours to days | Months to years |
-| Course | Fluctuating, often worse at night | Slowly progressive |
-| Attention | Impaired early | Usually preserved until late |
-| Consciousness | Altered (drowsy or hyperalert) | Clear until late |
-| Hallucinations | Common, often visual | Uncommon early (except Lewy body) |
-| Cause | Medical illness, drugs, withdrawal | Brain disease |
-| Reversibility | Often reversible | Usually not |
+| Start | Hours to days | Months to years |
+| Course | Up and down, often worse at night | Slowly worse |
+| Attention | Poor early | Usually kept until late |
+| Alertness | Drowsy or too alert | Clear until late |
+| Visions | Common | Uncommon early, except Lewy body |
+| Cause | Illness, medicine, withdrawal | Brain disease |
+| Can it clear? | Often | Usually not |
+
 ### At the bedside
-1. **Timeline**: ask a relative "What was she like a week ago?"
-2. **Attention test**: months of the year backwards.
-3. **Alertness**: drowsy or agitated?
-4. **4AT**: four or more suggests delirium.
-5. **Remember overlap**: delirium on top of dementia is common.
+1. Ask a relative: "What was she like a week ago?"
+2. Ask for the months of the year backwards.
+3. Is she drowsy, or jumpy?
+4. Add up the 4AT. **Four or more** suggests delirium, so tell the doctor now.
+5. Remember that she may have both.
 :::
 
 :::qa Work through the causes of delirium in an 80-year-old woman two days after hip surgery. [beginner]
 ### Short answer
-Post-operative delirium in older people usually has several causes: pain, opioids and other medicines, infection, dehydration, low sodium, low oxygen, urinary retention, constipation, sleep loss and an unfamiliar environment.
-### Systematic check
-| Area | Questions |
+After an operation there are usually several causes at once. Check pain, medicines, infection, water and salts, oxygen, bladder, bowel, blood loss, sleep and surroundings. Do not stop at the first one you find.
+
+### In the body
+| Area | What to ask |
 |---|---|
-| Pain | Is it controlled? Untreated pain causes delirium |
-| Medicines | Opioids, sedatives, anticholinergics, anaesthetic effects |
-| Infection | Wound, urine (catheter), chest |
-| Fluids and salts | Dehydration, low sodium, kidney function |
-| Oxygen | Low oxygen from lung problems, blood clot, heart failure |
-| Bladder and bowel | Retention, constipation |
-| Blood | Anaemia from blood loss |
-| Pre-existing | Undiagnosed dementia, poor vision or hearing |
-| Environment | Night noise, no glasses, no family, catheters and drips |
-| Withdrawal | Alcohol or benzodiazepines stopped on admission |
-### Management
-Treat each cause, use non-drug measures, involve family, and avoid sedatives except for severe distress or danger.
+| Pain | Is it controlled? Pain by itself can cause delirium |
+| Infection | Wound, urine, chest? |
+| Water and salts | Dry? Low sodium? Kidneys? |
+| Oxygen | Lung problem, blood clot, weak heart? |
+| Bladder and bowel | Not passing urine? Constipated? |
+| Blood | Anaemia after blood loss? |
+
+### Around her
+| Area | What to ask |
+|---|---|
+| Medicines | Opioids, sedatives, anticholinergics? |
+| Withdrawal | Alcohol or sleeping tablets stopped on admission? |
+| Before | Dementia nobody knew of? Poor sight or hearing? |
+| The ward | Noise at night, no glasses, no family, tubes? |
+
+### Care
+Treat every cause you find. Use calm, simple care and bring her family in. Sedatives are only for severe distress or danger. **Sudden breathlessness, chest pain or a very drowsy patient is an emergency: call the doctor at once.**
 :::
 
 :::qa How do you tell dementia with Lewy bodies from Alzheimer's disease, and why does it matter? [beginner]
 ### Short answer
-Lewy body dementia shows fluctuating alertness, early vivid visual hallucinations, parkinsonism and acting out dreams, often with relatively better memory early. It matters because antipsychotics can cause severe and sometimes fatal reactions, while cholinesterase inhibitors often help.
-### Comparison
-| Feature | Dementia with Lewy bodies | Alzheimer's disease |
+In Lewy body dementia, alertness swings, clear visions come early, the body is stiff and slow, and dreams are acted out. Memory may be fairly good at first. It matters because **an antipsychotic such as haloperidol can kill him**, while a cholinesterase inhibitor often helps.
+
+### How the mind differs
+| Feature | Lewy bodies | Alzheimer's |
 |---|---|---|
-| Early memory | Relatively preserved | Prominent loss |
-| Attention and alertness | Marked fluctuation | Steadier |
-| Visual hallucinations | Early, well formed | Late if any |
-| Parkinsonism | Common | Late |
-| REM sleep behaviour disorder | Common, may precede | Uncommon |
-| Visuospatial problems | Early | Later |
-| Antipsychotic sensitivity | Severe | Less |
-| Response to cholinesterase inhibitors | Often good | Modest |
-### Practical consequence
-In any older person with visual hallucinations and parkinsonism, avoid haloperidol and other typical antipsychotics.
+| Early memory | Fairly good | Clearly lost |
+| Alertness | Marked swings | Steadier |
+| Visions | Early and detailed | Late, if at all |
+| Judging space | Hard early | Hard later |
+
+### How the body and treatment differ
+| Feature | Lewy bodies | Alzheimer's |
+|---|---|---|
+| Stiff and slow | Common | Late |
+| Acting out dreams | Common, may come years before | Uncommon |
+| Antipsychotics | Severe reactions | Less severe, still risky |
+| Cholinesterase inhibitors | Often good | Modest |
+
+### What to do
+If an older person has visions **and** is stiff or slow, warn the team before any antipsychotic is given. Write it on the front of the file.
 :::
 
 :::qa An older man seems depressed and forgetful. How do you separate depression from dementia? [beginner]
 ### Short answer
-Look at the onset, the history, the pattern of complaints and test performance, and how mood relates to memory problems. Treat depression and reassess, remembering they often coexist.
+Ask what came first, how fast it came, and how he fails the test. Ask about suicide. Treat the depression, then test his thinking again, because the two often come together.
+
 ### Clues
-| Feature | Suggests depression | Suggests dementia |
+| Feature | Depression | Dementia |
 |---|---|---|
-| Onset | Quick, can be dated | Gradual, vague |
-| History | Past depression | None |
-| Complaints | Many complaints about memory | Little awareness |
-| Testing | Low effort, "I don't know" | Effort, near-misses, cover-ups |
-| Mood | Low mood came first | Memory problems came first |
-| Course | Improves with treatment | Continues to decline |
+| Start | Quick, can be dated | Slow, vague |
+| Past | Earlier depression | None |
+| Complaint | He complains a lot | He sees no problem |
+| Testing | "I don't know", gives up | Tries, nearly right |
+| First sign | Low mood | Memory |
+| Course | Better with treatment | Goes on falling |
+
 ### Plan
-1. Assess mood, suicide risk and sleep.
-2. Basic dementia blood tests and, if indicated, a brain scan.
-3. Treat depression (antidepressant, psychological support).
-4. Repeat cognitive testing after recovery.
+1. Ask about mood, sleep and **thoughts of ending his life**. Older men have a high risk. If he has such thoughts, tell your senior the same day.
+2. Do the basic blood tests, and a scan if it is needed.
+3. Treat the depression with talking therapy, activity, and medicine if the doctor advises.
+4. Test his thinking again after he recovers, and once a year if any problem stays.
 :::
 
 :::qa A man with moderate Alzheimer's disease is agitated every evening. Use the DICE approach to plan care. [beginner]
 ### Short answer
-Describe the behaviour, Investigate causes, Create a plan with the family, and Evaluate whether it worked, before considering any medicine.
-### DICE in practice
-| Step | Example |
+Describe what happens, Investigate why, Create a plan with the family, and Evaluate it after two weeks. Do all this before anyone thinks of a medicine.
+
+### DICE for him
+| Step | What it looks like |
 |---|---|
-| Describe | Agitation from about 5 p.m., tries to leave, shouts; worse when the house is noisy |
-| Investigate | Pain (arthritis), constipation, hunger, needing the toilet, overstimulation, boredom, fading light, a lifelong habit of going out in the evening |
-| Create | Regular paracetamol for arthritis; a walk together at 4:30 p.m.; tea and a snack; lights on early; calm music; a "job" such as folding clothes |
-| Evaluate | Keep a simple diary for two weeks; adjust what is not working |
-### Medicine
-Only if severe distress or danger persists after this: a short, low-dose trial with clear review and stopping plan, because antipsychotics raise stroke and death risk in dementia.
+| Describe | From about 5 p.m. he shouts and tries to leave; worse with noise |
+| Investigate | Sore knees? Constipated? Hungry? Bored? Light fading? Did he go out every evening for years? |
+| Create | Paracetamol for the knees, a walk at 4:30, tea, lights on early, soft music, clothes to fold |
+| Evaluate | A short diary for two weeks; keep what works |
+
+### Check first
+If this began within days, it may be delirium. Get him seen **the same day**.
+
+### If it is still severe
+A doctor may try a very small dose of an antipsychotic for a short time, with a date to stop. The family must know that these medicines raise the risk of stroke and death in dementia.
 :::
 
 ${qa2.beginner}
@@ -179,108 +217,127 @@ ${qa2.beginner}
 ## 4.4 Q&A bank · Advanced [core][advanced]
 :::qa Critically evaluate anti-amyloid antibodies for Alzheimer's disease. [advanced]
 ### Short answer
-Lecanemab and donanemab clear amyloid and modestly slow decline in early symptomatic Alzheimer's disease, supporting a role for amyloid. But the benefit is small, ARIA risks are real (especially in APOE e4 homozygotes), costs and monitoring needs are high, and access is limited, especially in low-resource settings such as most of India.
-### Evidence for
-- Large phase 3 trials showed about a quarter to a third slower decline on clinical scales over 18 months.
-- Consistent amyloid removal on PET.
-- Some secondary outcomes (daily function) favoured treatment.
-### Concerns
+Lecanemab and donanemab clear amyloid and slow early Alzheimer's disease a little. This supports the idea that amyloid plays a part. But the gain is small. Brain swelling and bleeding are real risks, above all with two copies of APOE e4. And few people in India can reach the care they need.
+
+### What speaks for them
+- Large trials found decline about a quarter to a third slower over 18 months.
+- Scans show that amyloid really goes.
+- Daily function also fell a little more slowly.
+
+### What speaks against them
 | Concern | Detail |
 |---|---|
-| Size of effect | Differences of under half a point on an 18-point scale; debate about whether patients notice |
-| ARIA | Brain swelling and microbleeds; usually silent but sometimes serious; deaths reported |
-| Eligibility | Needs confirmed amyloid, early stage, MRI, APOE testing; few patients qualify |
-| Cost and infrastructure | Infusions, repeated MRI, specialist teams |
-| Generalisability | Trial populations were mostly white and well-resourced |
+| Size | Lecanemab: under half a point on an 18-point scale |
+| Risk (ARIA) | Swelling and small bleeds, mostly silent, a few deaths |
+| Who fits | Early stage, proven amyloid, safe MRI |
+| Cost | Drips, repeated MRI, a specialist team |
+| Evidence | Few trial patients came from countries like ours |
+
 ### In India
-Donanemab is available but very costly; amyloid testing and MRI monitoring are limited to a few centres. For most patients, risk-factor management, cholinesterase inhibitors, carer support and planning remain the core of care.
-### Research questions
-Combination therapy, presymptomatic treatment, blood-based selection, and outcomes that matter to patients and families.
+Donanemab is sold, at a high price, in a few centres. For most people the core of care stays the same: treat blood pressure and hearing, use the older tablets where they fit, support the carer, and plan.
+
+### What we still need to know
+Do the gains last? Does treating before symptoms help? Do **patients and families** notice a difference?
 :::
 
 :::qa Explain the pathophysiology of delirium and how it links to long-term cognitive decline. [advanced]
 ### Short answer
-Delirium arises when acute stressors (infection, surgery, drugs) act on a vulnerable brain, causing cholinergic deficiency, dopamine excess, neuroinflammation and network breakdown. Neuronal injury during delirium and the underlying vulnerability both contribute to later decline.
+A strain on the body meets a vulnerable brain. Acetylcholine falls, dopamine rises, inflammation spreads and networks lose their timing. Some nerve cells may be injured. That injury, and the weakness that was there before, both add to later decline.
+
 ### Mechanisms
-| Mechanism | Detail |
+| Mechanism | What happens |
 |---|---|
-| Neurotransmitter imbalance | Low acetylcholine and high dopamine; explains anticholinergic drug effects |
-| Neuroinflammation | Systemic cytokines signal to microglia, which in older or neurodegenerating brains are primed to over-react |
-| Stress response | High cortisol affects hippocampus and attention |
-| Network disconnection | Breakdown of coordinated activity across attention and default mode networks; diffuse EEG slowing |
-| Neuronal injury | Raised markers of neuronal damage (such as neurofilament light) during delirium |
-### Link to decline
-1. Delirium can **unmask** undiagnosed dementia.
-2. It can **accelerate** existing neurodegeneration.
-3. It may **cause** new injury through inflammation and hypoxia.
-4. Shared vulnerability (low cognitive reserve) explains part of the association.
-### Implications
-Prevention (multicomponent programmes), early detection, and follow-up cognitive assessment after delirium.
+| Messengers | Low acetylcholine, high dopamine; so anticholinergic medicines do harm |
+| Inflammation | Signals from the body stir the brain's immune cells, which over-react in old age |
+| Stress | High cortisol disturbs attention and memory |
+| Networks | Attention areas fall out of step; the EEG slows |
+| Injury | A nerve cell protein, neurofilament light, rises in the blood |
+
+### Four links with later decline
+1. It **uncovers** a dementia nobody had seen.
+2. It **speeds up** a dementia already there.
+3. It may **cause** new damage, through inflammation or low oxygen.
+4. **The same weakness** lies behind both, so part of the link is not cause and effect.
+
+### What follows from this
+Prevent it with simple hospital care. Find it early. Test thinking again some months later.
 :::
 
 :::qa Using the concept of cognitive reserve, explain why two people with similar brain pathology can show very different symptoms. [advanced]
 ### Short answer
-Cognitive reserve is the brain's ability to cope with damage, built by education, mentally demanding work, bilingualism, social and physical activity. People with more reserve can tolerate more pathology before symptoms appear, though once symptoms start, decline may be faster.
-### Key ideas
-| Concept | Meaning |
+Cognitive reserve is the brain's spare ability to work around damage. Schooling, demanding work, more than one language, company and exercise build it. A person with much reserve shows symptoms later, but may then decline faster.
+
+### Three ideas
+| Idea | Meaning |
 |---|---|
-| Brain reserve | More neurons and synapses to start with (structural) |
-| Cognitive reserve | More efficient or flexible use of networks (functional) |
-| Compensation | Recruiting other brain areas when one network fails |
-### Evidence
-- Autopsy studies show some people with heavy Alzheimer's pathology had no dementia in life.
-- Higher education and complex work are linked with later onset of symptoms.
-- After diagnosis, those with high reserve may decline faster, because pathology is more advanced when symptoms finally appear.
-### Implications for India
-- Low education, especially among older women, may partly explain higher dementia rates.
-- Cognitive tests must be interpreted with education in mind.
-- Investment in education and lifelong engagement is a population-level prevention strategy.
+| Brain reserve | More nerve cells and connections to begin with |
+| Cognitive reserve | Better and more flexible use of them |
+| Compensation | Other areas take over when one fails |
+
+### What supports it
+- After death, some people have heavy Alzheimer's damage, yet had no dementia in life.
+- More schooling goes with a later start.
+- After diagnosis they may fall faster, because the damage was already large.
+
+### A caution
+Schooling also goes with money, food and health care. So part of its effect may come from these.
+
+### What it means for India
+- Many older women were kept out of school, which may partly explain why more of them have dementia.
+- Read every test score with schooling in mind.
+- Schools, and an active old age, are prevention for a whole population.
 :::
 
 :::qa Discuss capacity, consent and planning for a person with progressing dementia under Indian law and ethics. [advanced]
 ### Short answer
-Capacity is decision-specific and fluctuates; assess each important decision, support the person to decide, and plan early while capacity remains, using advance directives, nominated representatives and powers of attorney.
-### Assessing capacity
-1. Can the person **understand** the relevant information?
-2. Can they **retain** it long enough?
-3. Can they **weigh** the options and consequences?
-4. Can they **communicate** a choice?
-### Legal tools in India
-| Tool | Use |
+Capacity belongs to one decision at one time, and it can come and go. Help the person to decide, test each important decision by itself, and prepare the papers early, while she still can.
+
+### Four questions
+1. Can she **understand** the facts that matter?
+2. Can she **hold** them long enough?
+3. Can she **weigh** them?
+4. Can she **tell** you her choice, by any means?
+
+### Papers and routes
+| Tool | What it is for |
 |---|---|
-| Advance directive (Mental Healthcare Act 2017) | States how the person wants to be treated for mental illness if they lose capacity |
-| Nominated representative (MHCA) | A chosen person to support decisions about mental health care |
-| Power of attorney | Financial and property decisions while capacity remains |
-| Advance medical directive (living will) | Recognised by the Supreme Court for end-of-life decisions |
-| Guardianship through courts | When no prior arrangements exist |
-| Senior citizens' tribunals | Maintenance and protection |
-### Ethical tensions
-- Disclosure of diagnosis versus family wishes to withhold it.
-- Safety (driving, wandering) versus autonomy.
-- Use of antipsychotics and restraints.
-- End-of-life feeding decisions.
+| Advance directive (Mental Healthcare Act 2017) | How she wants to be treated for mental illness |
+| Nominated representative (same Act) | A person she chooses to support those decisions |
+| Power of attorney | Money and property, while capacity lasts |
+| Living will | Care at the end of life, accepted by the Supreme Court |
+| Guardian through a court | When nothing was prepared |
+| Senior citizens' tribunal | Maintenance and protection |
+
+### Where duties pull apart
+- Her right to know, and a family that wants silence.
+- Safety and freedom: driving, walking out alone.
+- Antipsychotics and restraint.
+- Feeding at the end of life.
+
 ### Good practice
-Plan early, document carefully, involve the person as much as possible, and review decisions as the illness progresses.
+Plan early, keep her in the room, write down what she said in her own words, and look again as things change.
 :::
 
 :::qa Design a dementia prevention strategy for India based on modifiable risk factors. [advanced]
 ### Short answer
-Target the risk factors with the largest population impact in India (low education, high blood pressure, hearing loss, diabetes, physical inactivity, air pollution, smoking and alcohol) through public health, primary care and community programmes, with monitoring.
-### Strategy by life stage
-| Life stage | Actions |
+Aim at what is common here and can be changed: little schooling, high blood pressure, diabetes, hearing loss, inactivity, dirty air, tobacco and alcohol. Work through schools, primary care and villages, and measure the result.
+
+### By stage of life
+| Stage | Actions |
 |---|---|
-| Childhood and youth | Universal, quality schooling; head injury prevention; tobacco control |
-| Mid-life | Blood pressure and diabetes screening and treatment in primary care; hearing screening and affordable hearing aids; physical activity; weight management; alcohol and tobacco reduction |
-| Later life | Social engagement (senior clubs, day centres); vision correction; depression treatment; continued blood pressure control |
-| Environment | Cleaner air policies; safe roads |
-### Delivery
-- Integrate with existing programmes (non-communicable disease screening, National Programme for Health Care of the Elderly).
-- Train community health workers.
-- Public awareness campaigns about dementia as a disease, not normal ageing.
-### Evaluation
-Track risk factor prevalence, dementia incidence in long-term cohort studies, and equity across states, gender and rural or urban areas.
+| Childhood and youth | Good schools for every girl and boy; helmets; no tobacco |
+| Middle life | Check blood pressure, sugar and hearing; cheap hearing aids; walking; less alcohol |
+| Later life | Senior clubs, cataract surgery, treatment of depression |
+| Everyone | Cleaner air and safer roads |
+
+### How to deliver it
+- Add it to what exists: screening for blood pressure and diabetes, and the National Programme for Health Care of the Elderly.
+- Train community health workers to ask three questions about memory and daily life.
+- Tell the public that dementia is a disease and not old age.
+
+### How to know if it works
+Follow the risk factors every few years, count new cases in long studies, and compare states, women and men, villages and cities. A programme that helps only cities has not worked.
 :::
 
 ${qa2.advanced}
-
 `;
