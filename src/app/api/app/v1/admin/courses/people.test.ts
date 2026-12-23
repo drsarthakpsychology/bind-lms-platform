@@ -103,6 +103,9 @@ describe("POST /admin/courses/:id/people", () => {
   it("never enrols an admin's account or into another course's cohort or an ended one", async () => {
     expect((await post({ action: "enroll", userIds: [ADMIN_ID] })).status).toBe(404);
     expect((await post({ action: "enroll", userIds: [STUDENT_ID], cohortId: FOREIGN })).status).toBe(404);
+    // An ended cohort is out of the admin's sight unless "Batches I see" has it on.
+    expect((await post({ action: "enroll", userIds: [STUDENT_ID], cohortId: ENDED })).status).toBe(404);
+    G.db.tables.feature_flags = [{ key: `batch:${ENDED}`, status: "unlocked" }];
     const ended = await read(await post({ action: "enroll", userIds: [STUDENT_ID], cohortId: ENDED }));
     expect(ended.status).toBe(400);
     expect(ended.error?.message).toBe("Cohort One has ended. Pick a running cohort.");

@@ -215,7 +215,7 @@ describe("Rx Detective", () => {
         const tap = checked === 0 ? (right + 1) % 4 : right;
         await press(`rx-option-${tap}`);
         await waitFor(() => expect(screen.getByTestId("rx-next")).toBeTruthy());
-        expect(screen.getByTestId(`rx-option-${right}`).props.accessibilityLabel).toContain("Correct answer");
+        expect(screen.getByTestId(`rx-option-${right}`).props.accessibilityLabel).toContain("Right answer");
         if (tap !== right) expect(screen.getByTestId(`rx-option-${tap}`).props.accessibilityLabel).toContain("Your answer");
         else expect(screen.queryAllByLabelText(/Your answer/)).toHaveLength(0);
         checked++;

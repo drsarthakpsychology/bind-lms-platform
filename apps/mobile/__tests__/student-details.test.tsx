@@ -35,16 +35,16 @@ describe("as the Super Admin", () => {
 
   it("opens the form, shows a field error, then saves", async () => {
     await render(<StudentDetailsBlock id="u1" />);
-    fireEvent.press(await screen.findByTestId("edit-details"));
+    await fireEvent.press(await screen.findByTestId("edit-details"));
     expect(await screen.findByText(/It cannot be changed here/)).toBeTruthy();
-    fireEvent.changeText(screen.getByTestId("edit-full_name"), "A");
-    fireEvent.press(screen.getByTestId("edit-details-save"));
+    await fireEvent.changeText(screen.getByTestId("edit-full_name"), "A");
+    await fireEvent.press(screen.getByTestId("edit-details-save"));
     expect(await screen.findByText("Write their first and last name.")).toBeTruthy();
-    fireEvent.changeText(screen.getByTestId("edit-full_name"), "Aanya K Sharma");
-    fireEvent.press(screen.getByTestId("edit-state"));
-    fireEvent.press(await screen.findByTestId("option-Maharashtra"));
+    await fireEvent.changeText(screen.getByTestId("edit-full_name"), "Aanya K Sharma");
+    await fireEvent.press(screen.getByTestId("edit-state"));
+    await fireEvent.press(await screen.findByTestId("option-Maharashtra"));
     await waitFor(() => expect(screen.getByTestId("edit-details-save").props.accessibilityState.disabled).toBeFalsy());
-    fireEvent.press(screen.getByTestId("edit-details-save"));
+    await fireEvent.press(screen.getByTestId("edit-details-save"));
     await waitFor(() => expect(screen.queryByTestId("edit-details-save")).toBeNull(), { timeout: 4000 });
   });
 });

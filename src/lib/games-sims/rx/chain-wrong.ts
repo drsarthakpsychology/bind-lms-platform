@@ -12,8 +12,8 @@ type Line = { text: string; notFor: string[] };
 
 const lines = <K extends string>(x: Record<K, Line>) => x;
 
-const BENZOS = ["lorazepam", "clonazepam", "alprazolam", "diazepam", "chlordiazepoxide"];
-const OPIOID = ["naltrexone", "buprenorphine"];
+const BENZOS = ["lorazepam", "clonazepam", "alprazolam", "diazepam", "chlordiazepoxide", "clobazam", "etizolam"];
+const OPIOID = ["naltrexone", "buprenorphine", "methadone"];
 
 export const AE_LINES = lines({
   flush: { text: "Flushing and vomiting after any alcohol", notFor: ["disulfiram", "chlordiazepoxide", "duloxetine", "buspirone"] },
@@ -23,28 +23,28 @@ export const AE_LINES = lines({
   water: { text: "Passing litres of pale urine (the kidneys stop holding water)", notFor: ["lithium", "quetiapine", "olanzapine", "clozapine", "valproate", "memantine"] },
   highna: { text: "High sodium", notFor: ["lithium", "valproate", "clozapine"] },
   calcium: { text: "High calcium from overactive parathyroid glands", notFor: ["lithium", "paroxetine", "acamprosate"] },
-  pinpoint: { text: "Pinpoint pupils", notFor: [...OPIOID, "venlafaxine", "chlorpromazine", "trifluoperazine", "buspirone", "pregabalin", "olanzapine", "quetiapine", "oxcarbazepine", "donepezil", "clozapine", "risperidone"] },
-  breath: { text: "Slowed breathing at usual doses", notFor: [...BENZOS, "buprenorphine", "zolpidem", "pregabalin", "disulfiram", "propranolol", "olanzapine", "clozapine", "chlorpromazine", "quetiapine"] },
-  pulse: { text: "Slowed pulse", notFor: ["donepezil", "propranolol", "lithium", "clozapine", "trazodone", "escitalopram", "trihexyphenidyl"] },
-  benzowd: { text: "Dependence with withdrawal seizures", notFor: [...BENZOS, "zolpidem", "pregabalin", "bupropion", "buprenorphine", "clomipramine"] },
-  injection: { text: "Heavy sedation and delirium after a long-acting injection", notFor: ["olanzapine"] },
-  sidevision: { text: "Lasting loss of side vision", notFor: ["lithium", "pregabalin", "chlorpromazine", "trifluoperazine", "disulfiram", "clonazepam", "quetiapine"] },
-  sugar: { text: "Hides the warning signs of low blood sugar", notFor: ["propranolol", "sertraline", "escitalopram", "fluoxetine", "paroxetine", "fluvoxamine", "alprazolam", "disulfiram"] },
-  loss: { text: "Loss of appetite and marked weight loss", notFor: ["sertraline", "fluoxetine", "bupropion", "methylphenidate", "atomoxetine", "donepezil", "duloxetine", "venlafaxine", "valproate", "naltrexone", "lithium", "amitriptyline", "imipramine"] },
-  drool: { text: "Constant drooling", notFor: ["clozapine", "paroxetine", "venlafaxine", "mirtazapine", "trazodone", "bupropion", "clomipramine", "haloperidol", "risperidone", "paliperidone", "aripiprazole", "lurasidone", "clonazepam", "donepezil"] },
+  pinpoint: { text: "Pinpoint pupils", notFor: [...OPIOID, "venlafaxine", "chlorpromazine", "trifluoperazine", "buspirone", "pregabalin", "olanzapine", "quetiapine", "oxcarbazepine", "donepezil", "clozapine", "risperidone", "fluphenazine", "promethazine", "clonidine", "gabapentin", "rivastigmine", "zuclopenthixol"] },
+  breath: { text: "Slowed breathing at usual doses", notFor: [...BENZOS, "buprenorphine", "zolpidem", "pregabalin", "disulfiram", "propranolol", "olanzapine", "clozapine", "chlorpromazine", "quetiapine", "methadone", "gabapentin", "zopiclone", "promethazine", "clonidine"] },
+  pulse: { text: "Slowed pulse", notFor: ["donepezil", "propranolol", "lithium", "clozapine", "trazodone", "escitalopram", "trihexyphenidyl", "rivastigmine", "clonidine", "methadone", "citalopram"] },
+  benzowd: { text: "Dependence with withdrawal seizures", notFor: [...BENZOS, "zolpidem", "pregabalin", "bupropion", "buprenorphine", "clomipramine", "zopiclone", "gabapentin", "methadone"] },
+  injection: { text: "Heavy sedation and delirium after a long-acting injection", notFor: ["olanzapine", "zuclopenthixol", "fluphenazine"] },
+  sidevision: { text: "Lasting loss of side vision", notFor: ["lithium", "pregabalin", "chlorpromazine", "trifluoperazine", "disulfiram", "clonazepam", "quetiapine", "fluphenazine", "promethazine", "gabapentin"] },
+  sugar: { text: "Hides the warning signs of low blood sugar", notFor: ["propranolol", "sertraline", "escitalopram", "fluoxetine", "paroxetine", "fluvoxamine", "alprazolam", "disulfiram", "citalopram", "clonidine"] },
+  loss: { text: "Loss of appetite and marked weight loss", notFor: ["sertraline", "fluoxetine", "bupropion", "methylphenidate", "atomoxetine", "donepezil", "duloxetine", "venlafaxine", "valproate", "naltrexone", "lithium", "amitriptyline", "imipramine", "citalopram", "rivastigmine", "nortriptyline", "dosulepin"] },
+  drool: { text: "Constant drooling", notFor: ["clozapine", "paroxetine", "venlafaxine", "mirtazapine", "trazodone", "bupropion", "clomipramine", "haloperidol", "risperidone", "paliperidone", "aripiprazole", "lurasidone", "clonazepam", "donepezil", "zuclopenthixol", "fluphenazine", "levosulpiride", "rivastigmine", "clobazam"] },
 });
 
 export const MON_LINES = lines({
   hla: { text: "HLA-B*1502 test before the first dose", notFor: ["carbamazepine", "oxcarbazepine", "lamotrigine"] },
   white: { text: "White cell count every week for 18 weeks", notFor: ["clozapine", "carbamazepine", "mirtazapine", "valproate"] },
   troponin: { text: "Troponin (a heart test) every week for 4 weeks", notFor: ["clozapine"] },
-  level: { text: "Blood level 12 hours after the last dose", notFor: ["lithium", "clozapine", "valproate", "carbamazepine", "lamotrigine", "amitriptyline", "imipramine", "clomipramine", "haloperidol"] },
+  level: { text: "Blood level 12 hours after the last dose", notFor: ["lithium", "clozapine", "valproate", "carbamazepine", "lamotrigine", "amitriptyline", "imipramine", "clomipramine", "haloperidol", "nortriptyline", "dosulepin", "clobazam"] },
   thyroid: { text: "Thyroid and calcium blood tests every 6 months", notFor: ["lithium", "quetiapine", "carbamazepine", "valproate", "oxcarbazepine"] },
-  field: { text: "Side vision test every 6 months", notFor: ["chlorpromazine", "trifluoperazine", "lithium", "pregabalin", "quetiapine"] },
+  field: { text: "Side vision test every 6 months", notFor: ["chlorpromazine", "trifluoperazine", "lithium", "pregabalin", "quetiapine", "fluphenazine", "promethazine", "gabapentin"] },
   cheese: { text: "A diet with no aged cheese", notFor: [] },
-  injection: { text: "Three hours of watching after every injection", notFor: ["olanzapine"] },
-  cows: { text: "Opioid withdrawal score before the first dose", notFor: [...OPIOID] },
-  asthma: { text: "Asthma history before the first dose", notFor: ["propranolol", "donepezil", "chlorpromazine", "trifluoperazine", "zolpidem", "buprenorphine", "pregabalin", ...BENZOS] },
+  injection: { text: "Three hours of watching after every injection", notFor: ["olanzapine", "zuclopenthixol"] },
+  cows: { text: "Opioid withdrawal score before the first dose", notFor: [...OPIOID, "clonidine"] },
+  asthma: { text: "Asthma history before the first dose", notFor: ["propranolol", "donepezil", "chlorpromazine", "trifluoperazine", "zolpidem", "buprenorphine", "pregabalin", ...BENZOS, "rivastigmine", "methadone", "gabapentin", "zopiclone", "promethazine"] },
   prevention: { text: "A signed pregnancy prevention plan every year", notFor: ["valproate", "carbamazepine", "paroxetine"] },
   clotting: { text: "Clotting test (INR) every week", notFor: ["valproate"] },
 });
@@ -107,6 +107,21 @@ export const CHAIN_WRONG: Record<string, { ae: Three<AeKey>; mon: Three<MonKey> 
   acamprosate: { ae: ["flush", "opioidwd", "benzowd"], mon: ["hla", "white", "asthma"] },
   disulfiram: { ae: ["opioidwd", "benzowd", "water"], mon: ["thyroid", "level", "hla"] },
   buprenorphine: { ae: ["flush", "water", "cheese"], mon: ["white", "thyroid", "hla"] },
+  citalopram: { ae: ["flush", "pinpoint", "calcium"], mon: ["thyroid", "cows", "white"] },
+  nortriptyline: { ae: ["drool", "pinpoint", "highna"], mon: ["thyroid", "cheese", "prevention"] },
+  dosulepin: { ae: ["cheese", "pinpoint", "highna"], mon: ["field", "cows", "prevention"] },
+  zuclopenthixol: { ae: ["flush", "water", "opioidwd"], mon: ["hla", "cows", "thyroid"] },
+  fluphenazine: { ae: ["flush", "opioidwd", "calcium"], mon: ["cows", "thyroid", "hla"] },
+  levosulpiride: { ae: ["water", "flush", "opioidwd"], mon: ["troponin", "cheese", "hla"] },
+  zopiclone: { ae: ["cheese", "highna", "opioidwd"], mon: ["white", "thyroid", "hla"] },
+  etizolam: { ae: ["cheese", "highna", "calcium"], mon: ["white", "thyroid", "hla"] },
+  clobazam: { ae: ["cheese", "highna", "calcium"], mon: ["white", "thyroid", "troponin"] },
+  hydroxyzine: { ae: ["cheese", "opioidwd", "calcium"], mon: ["white", "thyroid", "cows"] },
+  gabapentin: { ae: ["flush", "water", "opioidwd"], mon: ["white", "thyroid", "clotting"] },
+  clonidine: { ae: ["benzowd", "water", "calcium"], mon: ["white", "thyroid", "hla"] },
+  rivastigmine: { ae: ["opioidwd", "flush", "calcium"], mon: ["white", "level", "clotting"] },
+  methadone: { ae: ["flush", "water", "cheese"], mon: ["white", "thyroid", "hla"] },
+  promethazine: { ae: ["cheese", "water", "opioidwd"], mon: ["white", "thyroid", "hla"] },
 };
 
 /** The three wrong options for one step of one medicine (empty when none are written). */
@@ -122,7 +137,8 @@ export function chainWrong(id: string, step: "ae" | "mon"): string[] {
  * medicine: { the medicine the option comes from: the medicines asked about }.
  */
 const SGA = ["olanzapine", "quetiapine", "aripiprazole", "risperidone", "paliperidone", "lurasidone", "clozapine"];
-const STABILISER_NOT_FOR = [...BENZOS, ...SGA, "pregabalin", "clomipramine", "propranolol"];
+const STABILISER_NOT_FOR = [...BENZOS, ...SGA, "pregabalin", "gabapentin", "clomipramine", "propranolol"];
+const HISTAMINE_BLOCK = ["mirtazapine", "trazodone", "amitriptyline", "nortriptyline", "imipramine", "clomipramine", "dosulepin", "chlorpromazine", "zuclopenthixol", "olanzapine", "quetiapine", "clozapine", "risperidone", "paliperidone"];
 export const ARGUABLE: Record<string, string[]> = {
   // Benzodiazepines and pregabalin also stop seizures; several antipsychotics steady mood.
   valproate: STABILISER_NOT_FOR,
@@ -134,9 +150,13 @@ export const ARGUABLE: Record<string, string[]> = {
   buspirone: ["quetiapine", "clozapine", "trazodone"],
   // Less release of excitatory messengers, calmer glutamate.
   pregabalin: ["valproate", "carbamazepine", "oxcarbazepine", "lamotrigine"],
-  acamprosate: ["lithium", "valproate", "carbamazepine", "oxcarbazepine", "lamotrigine", "pregabalin"],
+  gabapentin: ["valproate", "carbamazepine", "oxcarbazepine", "lamotrigine", "acamprosate"],
+  acamprosate: ["gabapentin", "lithium", "valproate", "carbamazepine", "oxcarbazepine", "lamotrigine", "pregabalin"],
   // Alpha-2 block.
   mirtazapine: ["risperidone", "paliperidone", "clozapine", "quetiapine"],
+  // Histamine block.
+  hydroxyzine: HISTAMINE_BLOCK,
+  promethazine: HISTAMINE_BLOCK,
   // Some acetylcholine block.
   trihexyphenidyl: ["quetiapine", "mirtazapine"],
 };

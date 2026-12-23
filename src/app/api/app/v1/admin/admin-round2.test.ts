@@ -104,7 +104,8 @@ beforeEach(() => {
   clearDeviceCache();
   for (const f of Object.values(h)) f.mockClear();
   h.summaries.mockResolvedValue({ tablesMissing: false, unassigned: 3, cohorts: [{ id: COHORT, name: "Cohort 2", course_id: COURSE, starts_on: "2026-11-01", ends_on: null, status: "active", created_at: "x", members: 2, lectures: 4, detailsDone: 1 }] });
-  h.roster.mockResolvedValue({ rows: [roster({}), roster({ id: "s2", name: "Meera", account: "invited", presence: "never", lecturesDone: 0 })], cohorts: [], publishedLectures: 4 });
+  const people = [roster({}), roster({ id: "s2", name: "Meera", account: "invited", presence: "never", lecturesDone: 0 })];
+  h.roster.mockResolvedValue({ rows: people, everyone: people, cohorts: [], publishedLectures: 4 });
   h.cohort.mockResolvedValue({
     cohort: { id: COHORT, name: "Cohort 2", course_id: COURSE, starts_on: "2026-11-01", ends_on: null, status: "active", created_at: "x" },
     members: [
