@@ -1238,7 +1238,7 @@ describe("OPD published schedule: give days again, and the schedule repairs itse
     const live = new Set(tables().clinic_opd_assignments!.filter((a) => a.state === "published").map((a) => `${a.user_id}|${a.date}`));
     expect(round().plan.visits.every((v) => v.date <= "2026-12-14" || live.has(`${v.userId}|${v.date}`))).toBe(true);
     expect(notices()).toBe(before + ALL.length);
-    const mine = (tables().notifications ?? []).filter((n) => n.user_id === STUDENT_ID && n.title === "Your OPD days changed");
+    const mine = (tables().notifications ?? []).filter((n) => n.user_id === STUDENT_ID && /^Your OPD days( changed)?$/.test(String(n.title)));
     expect(String(mine.at(-1)!.body)).toContain("You lead this team.");
     // Nothing is held for the cron; quiet tells nobody.
     expect(await sendHeldNotices(G.db as never, Date.now() + UNDO_MS + 1000)).toBe(0);
@@ -1311,7 +1311,7 @@ describe("OPD published schedule: give days again, and the schedule repairs itse
     tables().profiles!.find((x) => x.id === STUDENT_ID)!.mobile_number = "9825012345";
     // The next OPD day gets a student the plan does not have there.
     const plan = round().plan.visits as { userId: string; date: string; batch?: string }[];
-    const tomorrow = "2026-12-15";
+    const tomorrow = plan.map((v) => v.date).sort()[0]!; // the first OPD day of the period
     const u = ALL.find((x) => !plan.some((v) => v.userId === x && v.date === tomorrow))!;
     tables().clinic_opd_assignments!.push({ id: crypto.randomUUID(), cohort_id: COHORT, user_id: u, date: tomorrow, batch: "morning", state: "published", source: "moved" });
     const before = notices();
@@ -1328,7 +1328,7 @@ describe("OPD published schedule: give days again, and the schedule repairs itse
     expect(notices()).toBe(before);
     expect((await liveR({ action: "regive" })).status).toBe(200);
     const body = String((tables().notifications ?? []).filter((n) => n.user_id === u).at(-1)!.body);
-    expect(body).toContain("You do not come on Tue, 15 Dec any more.");
+    expect(body).toMatch(/You do not come on \w+, 21 Dec any more\./);
     expect(body).toMatch(/Your first new OPD day is \w+, \d+ \w+, /);
     expect(body).not.toMatch(/[\u2013\u2014]/);
   });

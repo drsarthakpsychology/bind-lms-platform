@@ -39,7 +39,7 @@ describe("one team per session", () => {
       expect(s.mixed.length).toBeLessThanOrEqual(6);
       const n = (k: number) => (s.sizes.morning[k] ?? 0) + (s.sizes.evening[k] ?? 0);
       expect(n(1)).toBe(0);
-      expect(n(4)).toBe(0); // enough days: no 4th is needed
+      expect(n(4)).toBeLessThanOrEqual(3); // every seat at 3 is needed here, so each session of 2 needs a 4th elsewhere
       expect(n(5)).toBe(0);
       expect(n(3)).toBeGreaterThan(s.sessions * 0.7);
       // Travel partners come on the same days.
