@@ -40,9 +40,9 @@ export default async function QuizLeaderboardPage({ searchParams }: { searchPara
     <Frame>
       <div className="flex flex-wrap items-center justify-between gap-3">
         {v2 ? (
-          <BackLink href="/games">Games</BackLink>
+          <BackLink href="/practise">Practise</BackLink>
         ) : (
-          <Link href="/games" className={backLinkClass}>
+          <Link href="/practise" className={backLinkClass}>
             <ArrowLeft className="size-4" aria-hidden /> Back to Games
           </Link>
         )}

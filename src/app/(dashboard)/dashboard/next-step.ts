@@ -106,7 +106,7 @@ export function pickUpNext(i: ContinueInput, hero: ContinueStep): UpNextRow[] {
     rows.push({ kind: "weak", title: i.weakest.title, meta: "Practise a weak topic", href: i.weakest.href });
   }
   if (i.dailyCase && hero.kind !== "daily") {
-    rows.push({ kind: "daily", title: "Case of the day", meta: "One new patient today", href: "/practice/daily?from=/dashboard" });
+    rows.push({ kind: "daily", title: "Daily case", meta: "One new patient today", href: "/practice/daily?from=/dashboard" });
   }
   return rows.slice(0, 3);
 }

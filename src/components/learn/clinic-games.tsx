@@ -69,6 +69,7 @@ export function ScenarioGame({
   noteId,
   topic: firstTopic = "all",
   law = false,
+  fresh = false,
   first,
   ctx,
   others = [],
@@ -82,6 +83,8 @@ export function ScenarioGame({
   topic?: DecisionTopic;
   /** Law and refer cases are open to this student. */
   law?: boolean;
+  /** One patient was asked for: start there, not at the one left half way. */
+  fresh?: boolean;
   /** The round dealt with the page. */
   first?: ScenarioDeal;
   ctx?: CaseContext;
@@ -175,7 +178,7 @@ export function ScenarioGame({
   const open = React.useEffectEvent(() => {
     if (opened.current) return;
     opened.current = true;
-    if (firstTopic === "all" && usable(saved) && begun(saved)) void resume(saved);
+    if (!fresh && firstTopic === "all" && usable(saved) && begun(saved)) void resume(saved);
     else if (!first) void start();
   });
   React.useEffect(() => open(), []);

@@ -201,7 +201,7 @@ export function MockResult({ view }: { view: MockResultView }) {
           Take another mock <ArrowRight className="size-4" aria-hidden />
         </Link>
         <Link href="/prep" className={btnPlain}>
-          <ArrowLeft className="size-4" aria-hidden /> Back to Exam Prep
+          <ArrowLeft className="size-4" aria-hidden /> Back to Exam practice
         </Link>
       </div>
     </div>

@@ -123,7 +123,7 @@ export function scoreTopics(
       if (!title) continue;
       const studyHref = look.moduleExists(a.id) ? `/study/${a.id}` : null;
       // Practise a weak topic in Exam Prep (its topic set), never a Study-side quiz.
-      const practiceHref = look.prepTopicHref?.(a.id) ?? "/prep/smart";
+      const practiceHref = look.prepTopicHref?.(a.id) ?? "/revise";
       out.push({ id: a.id, title, kind: a.kind, p, n: a.n, studyHref, practiceHref });
     }
   }

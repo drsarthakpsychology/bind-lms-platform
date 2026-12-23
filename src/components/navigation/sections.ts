@@ -15,12 +15,15 @@ type Owner = { prefix: string; section: string; back: string };
  * (/practice/... is Practice, /games/... is Games).
  */
 const OWNERS: Owner[] = [
-  // Smart practice tools (Exam Prep): Back returns to Smart practice.
-  { prefix: "/prep/smart/coach", section: "/prep", back: "/prep/smart" },
-  { prefix: "/prep/smart/quizzes", section: "/prep", back: "/prep/smart" },
-  { prefix: "/prep/smart/revise", section: "/prep", back: "/prep/smart" },
-  { prefix: "/prep/smart/play", section: "/prep", back: "/prep/smart" },
-  // Medicines has its own menu item, next to Exam Prep.
+  // The five games and Revise today are one place, Practise, whatever their address.
+  { prefix: "/practice", section: "/practise", back: "/practise" },
+  { prefix: "/games", section: "/practise", back: "/practise" },
+  { prefix: "/revise", section: "/practise", back: "/practise" },
+  // A note's own quiz.
+  { prefix: "/prep/smart", section: "/practise", back: "/practise" },
+  // The Lab is coursework: it sits in Learn.
+  { prefix: "/games/lab", section: "/learn", back: "/learn" },
+  // Medicines has its own menu item.
   { prefix: "/practice/medicines", section: "/practice/medicines", back: "/practice/medicines" },
   { prefix: "/tools/psychopharm", section: "/practice/medicines", back: "/practice/medicines" },
   { prefix: "/practice/leaderboard", section: "/leaderboard", back: "/leaderboard" },
@@ -39,7 +42,7 @@ function ownerFor(path: string): Owner | null {
   return best;
 }
 
-/** The top of the section a path belongs to: "/practice", "/games", "/prep", "/study"... */
+/** The top of the section a path belongs to: "/practise", "/prep", "/study"... */
 export function sectionOf(path: string): string {
   const owner = ownerFor(path);
   if (owner) return owner.section;
@@ -48,7 +51,7 @@ export function sectionOf(path: string): string {
 }
 
 /** Sections a `?from=` may send the student back to. */
-const FROM_ROOTS = ["dashboard", "study", "courses", "practice", "games", "prep", "progress", "learn", "practise", "me"];
+const FROM_ROOTS = ["dashboard", "study", "courses", "practice", "games", "prep", "progress", "learn", "practise", "revise", "me"];
 
 /**
  * A safe `?from=` value: an internal student path (letters, digits, dashes),
@@ -98,14 +101,11 @@ function backLabel(href: string): string {
   if (/^\/study\/notes\/[^/]+$/.test(href)) return "Back to the note";
   if (/^\/study\/[^/]+$/.test(href)) return "Back to the module";
   if (href.startsWith("/study/")) return "Back to Study";
-  if (href === "/prep/smart/quizzes") return "Back to the quiz path";
-  if (href === "/prep/smart/revise") return "Back to Revise today";
-  if (href === "/prep/smart") return "Back to Smart practice";
-  if (href.startsWith("/prep")) return "Back to Exam Prep";
+  if (href === "/revise") return "Back to Revise today";
+  if (href.startsWith("/prep")) return "Back to Exam practice";
   if (href.startsWith("/practice/medicines")) return "Back to Medicines";
-  if (href === "/practice") return "Back to Practice";
-  if (href.startsWith("/practice/")) return "Back to the practice tool";
-  if (href.startsWith("/games")) return "Back to Games";
+  if (href.startsWith("/games/lab")) return "Back to the Lab";
+  if (href.startsWith("/practice/") || href.startsWith("/games/")) return "Back to the game";
   if (href.startsWith("/courses")) return "Back to Lectures";
   if (href.startsWith("/progress")) return "Back to Progress";
   if (href.startsWith("/doubts")) return "Back to Doubts";
@@ -141,18 +141,18 @@ const PRACTICE_RUNS = /^\/practice\/(?:daily|detective|scenarios|terms|mse|judgm
  * A run: the student is answering, reading one text or playing. The phone
  * bottom bar steps aside (the page's own Back row is the way out) and the
  * desktop sidebar folds to icons (UX audit, Nov 2026, section 4).
- * - Exam Prep: a topic set, a subject's practice set, Smart practice and its
- *   tools, Saved, Wrong, review, the diagnostic, interview, a mock in progress,
- *   one long answer.
+ * - Revise today.
+ * - Exam practice: a topic set, a subject's practice set, a note's quiz, Saved,
+ *   the diagnostic, interview, a mock in progress, one long answer.
  * - Study: a section, a checkpoint, one note, one Quick Reference entry, weak
  *   topic practice.
  * - Every game (not the hubs) and the Practice tools that have their own
  *   Back row (the others keep the bottom bar, so there is always a way out).
  */
 export function isRunPath(pathname: string): boolean {
-  if (/^\/prep\/smart\/(?:quizzes|revise)$/.test(pathname)) return false;
   return (
-    /^\/prep\/(?:smart|saved|wrong|review|diagnostic|interview)(?:\/.*)?$/.test(pathname) ||
+    pathname === "/revise" ||
+    /^\/prep\/(?:smart|saved|diagnostic|interview)(?:\/.*)?$/.test(pathname) ||
     /^\/prep\/practice\/[^/]+$/.test(pathname) ||
     /^\/prep\/[^/]+\/long\/[^/]+\/[^/]+$/.test(pathname) ||
     /^\/prep\/mock\/(?!result$)[^/]+$/.test(pathname) ||
@@ -169,15 +169,13 @@ export function isRunPath(pathname: string): boolean {
  * Focus pages fold the desktop sidebar to icons (the student can open it and
  * that choice is remembered, sidebar-state.ts): every run, plus the places
  * where the student reads or picks questions: the Question Bank (a subject's
- * topics), Notes, Quick Reference, the Smart practice quiz path and revise
- * lists, and every Practice tool.
+ * topics), Notes, Quick Reference, and every Practice tool.
  */
 export function isFocusPath(pathname: string): boolean {
   return (
     isRunPath(pathname) ||
     practiceTool.test(pathname) ||
     /^\/prep\/(?!goal$|mock$)[^/]+$/.test(pathname) ||
-    /^\/prep\/smart\/(?:quizzes|revise)$/.test(pathname) ||
     /^\/study\/(?:notes|reference)$/.test(pathname)
   );
 }

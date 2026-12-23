@@ -93,7 +93,7 @@ export function ProgressV2Body({
         </div>
       ) : (
         <Section id="topics" title="Your topics">
-          <EmptyLine art={<IdleArt kind="page" />} title="No topics to show yet">Answer a few questions in Study or Exam Prep. Your weakest and strongest topics show here.</EmptyLine>
+          <EmptyLine art={<IdleArt kind="page" />} title="No topics to show yet">Answer a few questions in Study or Exam practice. Your weakest and strongest topics show here.</EmptyLine>
         </Section>
       )}
 

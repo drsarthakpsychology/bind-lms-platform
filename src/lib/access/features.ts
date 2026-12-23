@@ -9,8 +9,8 @@ export type Feature = { key: string; label: string; paths: string[]; except?: st
 
 const SECTIONS: Feature[] = [
   { key: "notes", label: "Study", paths: ["/study"], group: "Sections" },
-  { key: "games", label: "Games", paths: ["/games"], group: "Sections" },
-  { key: "practice", label: "Practice (every tool)", paths: ["/practice"], except: ["/practice/medicines", "/practice/leaderboard"], group: "Sections" },
+  { key: "games", label: "Quick quiz, Mental state exam and other games", paths: ["/games"], group: "Sections" },
+  { key: "practice", label: "Daily case, Guess from clues and Patient decisions", paths: ["/practice"], except: ["/practice/medicines", "/practice/leaderboard"], group: "Sections" },
   { key: "medicines", label: "Medicines", paths: ["/practice/medicines", "/tools/psychopharm"], group: "Sections" },
   { key: "rankings", label: "Overall leaderboard", paths: ["/leaderboard", "/practice/leaderboard"], group: "Sections" },
   { key: "doubts", label: "Doubts", paths: ["/doubts"], group: "Sections" },

@@ -35,7 +35,7 @@ export const PREP_TITLE = "Psychology Entrance & Competitive Exam Preparation";
 /** The exams the one course prepares for, shown as a separate line under the title. */
 export const PREP_EXAMS = ["CUET PG", "UGC NET", "Clinical Psychology Entrances", "MD Psychiatry"] as const;
 /** Short label for the nav and back links. */
-export const PREP_SHORT = "Exam Prep";
+export const PREP_SHORT = "Exam practice";
 
 export type Goal = { id: PrepExam; label: string; detail: string };
 

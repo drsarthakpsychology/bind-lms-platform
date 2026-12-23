@@ -34,7 +34,7 @@ export const STUDENT_TABS: Tab[] = [
   { href: "/dashboard", label: "Home", icon: Home, exact: true },
   { href: "/study", label: "Study", icon: BookOpen },
   { href: "/courses", label: "Lectures", icon: Play },
-  { href: "/prep", label: "Exam Prep", icon: Target },
+  { href: "/practise", label: "Practise", icon: Target, match: ["/practice", "/games", "/prep", "/revise"] },
 ];
 
 /** Students before Study opens: no links to locked screens. */
@@ -42,7 +42,7 @@ export const STUDENT_TABS_NO_STUDY: Tab[] = [
   { href: "/dashboard", label: "Home", icon: Home, exact: true },
   { href: "/courses", label: "Lectures", icon: Play },
   { href: "/practice/medicines", label: "Medicines", icon: Pill },
-  { href: "/practice", label: "Practice", icon: Stethoscope },
+  { href: "/practise", label: "Practise", icon: Stethoscope, match: ["/practice", "/games", "/prep", "/revise"] },
 ];
 
 /** Admin: the 4 highest-frequency destinations; everything else is in More. */

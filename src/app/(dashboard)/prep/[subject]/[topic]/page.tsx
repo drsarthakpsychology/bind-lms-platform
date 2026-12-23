@@ -20,7 +20,7 @@ type Params = { params: Promise<{ subject: string; topic: string }>; searchParam
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { subject, topic } = await params;
   const t = isSubject(subject) ? bankTopics(subject).find((x) => x.id === topic) : undefined;
-  return { title: t ? `${t.title}: ${SUBJECT_TITLE[subject as keyof typeof SUBJECT_TITLE]}` : "Exam Prep" };
+  return { title: t ? `${t.title}: ${SUBJECT_TITLE[subject as keyof typeof SUBJECT_TITLE]}` : "Exam practice" };
 }
 
 /**

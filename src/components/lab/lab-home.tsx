@@ -92,7 +92,7 @@ export function LabHome({ cases, serverState, save }: { cases: CaseSummary[]; se
   return (
     <PageFrame area="practise">
       <div className="flex min-w-0 flex-col gap-3">
-        <BackLink href="/games">Games</BackLink>
+        <BackLink href="/learn">Learn</BackLink>
         <header className="space-y-1">
           <h1 className="type-h1">Psychology Lab</h1>
           <p className="type-small text-muted-foreground">Be the participant first. Then be the experimenter.</p>

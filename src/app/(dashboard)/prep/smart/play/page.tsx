@@ -25,10 +25,9 @@ export default async function PlayPage({ searchParams }: { searchParams: Promise
   );
   // Blitz moved to its own server-scored game (the only timed one).
   if (mode === "blitz") redirect("/games/blitz");
-  if (mode === "review")
-    return frame("Review", <Player key="review" mode={{ kind: "review" }} serverState={serverState} save={saveLearnState} />, { id: "review", steps: ["Right moves a question to a longer gap. Wrong brings it back sooner."] });
+  if (mode === "review") redirect("/revise");
   const l = lesson ? findLesson(lesson) : undefined;
-  if (!lesson || !l) redirect("/prep/smart");
+  if (!lesson || !l) redirect("/revise");
   // Never-seen questions first, then wrong ones, right ones last (src/lib/history).
   const order = await orderForViewer("learn", l.lesson.items.map((it) => it.id));
   return frame(`Quiz: ${l.lesson.title}`, <Player key={lesson} mode={{ kind: "lesson", lessonId: lesson }} serverState={serverState} save={saveLearnState} order={order} />, { id: "topic-quiz", steps: ["Missed ones repeat at the end."] });

@@ -11,7 +11,7 @@ export type Place = { id: PlaceId; href: string; title: string; skill: string; k
 
 export const PLACES: readonly Place[] = [
   { id: "daily", href: "/practice/daily", title: "Daily case", skill: "Work out the diagnosis", kind: "game", icon: "sun" },
-  { id: "clues", href: "/practice/detective", title: "Guess from clues", skill: "Recognise it", kind: "game", icon: "search" },
+  { id: "clues", href: "/practice/detective", title: "Guess from clues", skill: "Recognise it", kind: "game", icon: "scan" },
   { id: "decisions", href: "/practice/scenarios", title: "Patient decisions", skill: "Choose what to do", kind: "game", icon: "route" },
   { id: "quiz", href: "/games/quiz", title: "Quick quiz", skill: "Test your facts", kind: "game", icon: "target" },
   { id: "mse", href: "/games/mse", title: "Mental state exam", skill: "Name what you see", kind: "game", icon: "stethoscope" },

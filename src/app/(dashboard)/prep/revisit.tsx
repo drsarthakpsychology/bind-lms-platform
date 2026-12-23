@@ -3,29 +3,24 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { KEY } from "@/lib/prep/bank";
 import { loadList } from "@/lib/prep/path";
 import { toView } from "@/lib/prep/view";
-import { cn } from "@/lib/utils";
 import { QuestionRunner } from "./runner";
 import { EmptySticker } from "@/components/reactions/graphics";
 import { BackToPrep, PrepFrame, btnPlain } from "./ui";
 import { prepViewer } from "./viewer";
 
-const TABS = [
-  { kind: "saved", href: "/prep/saved", label: "Saved" },
-  { kind: "wrong", href: "/prep/wrong", label: "Wrong answers" },
-] as const;
-
 /**
- * Saved and Wrong answers: the questions to look at again, 10 at a time
- * (never the whole list at once). Answer them again, or show the answer.
+ * Saved questions, 10 at a time (never the whole list at once). Answer them
+ * again, or show the answer. Wrong answers need no list: they come back by
+ * themselves in Revise today.
  */
-export async function RevisitPage({ kind, page }: { kind: "saved" | "wrong"; page: number }) {
+export async function RevisitPage({ page }: { page: number }) {
   const me = await prepViewer();
-  const list = await loadList(me.id, kind, page);
+  const list = await loadList(me.id, "saved", page);
   const questions = list.ids.flatMap((id) => {
     const q = KEY.get(id);
     return q ? [toView(q)] : [];
   });
-  const base = kind === "saved" ? "/prep/saved" : "/prep/wrong";
+  const base = "/prep/saved";
   const pageHref = (p: number) => (p > 1 ? `${base}?page=${p}` : base);
   const nextPage = list.page < list.pages ? { href: pageHref(list.page + 1), label: "More" } : null;
 
@@ -33,22 +28,7 @@ export async function RevisitPage({ kind, page }: { kind: "saved" | "wrong"; pag
     <PrepFrame>
       <BackToPrep />
       <header className="space-y-3">
-        <h1 className="text-h1">{kind === "saved" ? "Saved questions" : "Wrong answers"}</h1>
-        <nav aria-label="Lists" className="grid grid-cols-2 gap-2">
-          {TABS.map((t) => (
-            <Link
-              key={t.kind}
-              href={t.href}
-              aria-current={t.kind === kind ? "page" : undefined}
-              className={cn(
-                "inline-flex min-h-11 items-center justify-center rounded-md border-2 border-foreground px-3 text-center text-sm font-bold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60",
-                t.kind === kind ? "bg-foreground text-background" : "bg-card hover:hard-shadow-sm",
-              )}
-            >
-              {t.label}
-            </Link>
-          ))}
-        </nav>
+        <h1 className="text-h1">Saved questions</h1>
         {list.total ? (
           <p className="text-sm text-muted-foreground">
             {list.total} {list.total === 1 ? "question" : "questions"}
@@ -57,28 +37,22 @@ export async function RevisitPage({ kind, page }: { kind: "saved" | "wrong"; pag
       </header>
 
       <QuestionRunner
-        key={`${kind}:${list.page}:${list.ids.join(",")}`}
+        key={`saved:${list.page}:${list.ids.join(",")}`}
         questions={questions}
         saved={list.saved}
         canSave={list.canSave && me.learner}
         preview={!me.learner}
-        label={kind === "saved" ? "Saved questions" : "Wrong answers"}
+        label="Saved questions"
         next={nextPage}
         again="reset"
-        back={{ href: "/prep", label: "Back to Exam Prep" }}
+        back={{ href: "/prep", label: "Back to Exam practice" }}
         empty={
-          kind === "saved" ? (
-            list.canSave ? (
-              <EmptySticker sticker="pointing-cat" title="Nothing saved yet.">
-                Save any question to keep it here.
-              </EmptySticker>
-            ) : (
-              <p className="font-semibold">Your saved questions did not load on our side. Reload the page in a minute.</p>
-            )
-          ) : (
-            <EmptySticker sticker="sunlit-dog" title="No wrong answers to look at.">
-              Questions you get wrong show up here.
+          list.canSave ? (
+            <EmptySticker sticker="pointing-cat" title="Nothing saved yet.">
+              Save any question to keep it here.
             </EmptySticker>
+          ) : (
+            <p className="font-semibold">Your saved questions did not load on our side. Reload the page in a minute.</p>
           )
         }
       />

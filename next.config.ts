@@ -63,20 +63,38 @@ const nextConfig: NextConfig = {
       { source: "/refund-policy", destination: "/policies/refund", permanent: true },
       // Learning moved out of Practice: Notes live at /study, games at /games.
       // Old links keep working (query strings such as ?domain= are kept).
-      { source: "/study/activities", destination: "/games", permanent: false },
-      { source: "/study/:tool(coach|play)", destination: "/prep/smart/:tool", permanent: false },
+      { source: "/study/activities", destination: "/practise", permanent: false },
+      { source: "/study/play", destination: "/prep/smart/play", permanent: false },
+      { source: "/study/coach", destination: "/games/quiz", permanent: false },
       { source: "/study/progress", destination: "/progress", permanent: false },
-      { source: "/practice/learn", destination: "/practice", permanent: false },
-      { source: "/practice/learn/:tool(coach|play)", destination: "/prep/smart/:tool", permanent: false },
+      { source: "/practice/learn", destination: "/practise", permanent: false },
+      { source: "/practice/learn/play", destination: "/prep/smart/play", permanent: false },
+      { source: "/practice/learn/coach", destination: "/games/quiz", permanent: false },
       { source: "/practice/learn/progress", destination: "/progress", permanent: false },
-      // Clinical tools belong to Practice (plan section 8), not Games. Their old
-      // /games addresses (and the older /study and /practice/learn ones) land
-      // straight on the Practice address, one hop, query string kept.
-      { source: "/games/:tool(daily|detective|scenarios|terms)", destination: "/practice/:tool", permanent: false },
-      { source: "/study/:tool(detective|scenarios|terms)", destination: "/practice/:tool", permanent: false },
-      { source: "/practice/learn/:tool(detective|scenarios|terms)", destination: "/practice/:tool", permanent: false },
-      // Smart practice tools belong to Exam Prep (plan section 8).
-      { source: "/games/:tool(coach|play|quizzes|revise)", destination: "/prep/smart/:tool", permanent: false },
+      // The five games (23 Dec 2026): each merged tool's address opens the game
+      // that holds its questions now, on its own topic. One hop, and the rest
+      // of the query string is kept.
+      { source: "/practice", destination: "/practise", permanent: false },
+      { source: "/games", destination: "/practise", permanent: false },
+      { source: "/games/rx", destination: "/games/quiz?topic=medicines", permanent: false },
+      { source: "/games/:tool(sort|comorbid)", destination: "/games/quiz?topic=apart", permanent: false },
+      { source: "/:place(practice|games|study)/terms", destination: "/games/quiz?topic=words", permanent: false },
+      { source: "/practice/learn/terms", destination: "/games/quiz?topic=words", permanent: false },
+      { source: "/practice/landmark", destination: "/games/quiz?topic=famous", permanent: false },
+      { source: "/practice/ethics", destination: "/practice/scenarios?topic=law", permanent: false },
+      { source: "/practice/out-of-depth", destination: "/practice/scenarios?topic=refer", permanent: false },
+      { source: "/practice/two-minute-clinic", destination: "/practice/detective?topic=patient", permanent: false },
+      { source: "/prep/smart", destination: "/revise", permanent: false },
+      { source: "/prep/smart/revise", destination: "/revise", permanent: false },
+      { source: "/prep/:list(wrong|review)", destination: "/revise", permanent: false },
+      { source: "/prep/smart/:tool(coach|quizzes)", destination: "/games/quiz", permanent: false },
+      { source: "/games/revise", destination: "/revise", permanent: false },
+      { source: "/games/:tool(coach|quizzes)", destination: "/games/quiz", permanent: false },
+      { source: "/games/play", destination: "/prep/smart/play", permanent: false },
+      // Older addresses of the games that kept their page.
+      { source: "/games/:tool(daily|detective|scenarios)", destination: "/practice/:tool", permanent: false },
+      { source: "/study/:tool(detective|scenarios)", destination: "/practice/:tool", permanent: false },
+      { source: "/practice/learn/:tool(detective|scenarios)", destination: "/practice/:tool", permanent: false },
       { source: "/practice/notes", destination: "/study/notes", permanent: false },
       { source: "/practice/notes/:id", destination: "/study/notes/:id", permanent: false },
     ];

@@ -17,7 +17,7 @@ export async function StrengthsPanel({ userId }: { userId: string }) {
           <TopicList title="Strengths" items={sw.strongest} />
         </div>
       ) : (
-        <EmptyState row icon={<TrendingUp className="size-5" />} title="Answer a few questions in Study or Exam Prep and they show here." />
+        <EmptyState row icon={<TrendingUp className="size-5" />} title="Answer a few questions in Study or Exam practice and they show here." />
       )}
       <Link href="/study/map" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-link underline-offset-4 hover:underline">
         See your full map <ArrowRight className="size-4" aria-hidden />

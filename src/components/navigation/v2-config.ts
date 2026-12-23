@@ -1,6 +1,7 @@
 import { blockedBy } from "@/lib/access/features";
 import type { NavItem } from "@/components/navigation/nav-items";
 import { ADMIN_MENU } from "@/components/navigation/admin-menu";
+import { PLACES } from "@/lib/practise/places";
 
 /**
  * Navigation for the new design (ui_v2). Five places: Home, Learn, Practise,
@@ -38,31 +39,13 @@ export const LEARN_GROUPS: HubGroup[] = [
     rows: [
       { href: "/study", label: "Study", icon: "bookOpen", study: true, full: true },
       { href: "/study/notes", label: "Quick Notes", icon: "notebook", study: true, full: true },
+      { href: "/games/lab", label: "Lab", icon: "layers", flag: "lab", study: true, full: true },
     ],
   },
 ];
 
-export const PRACTISE_GROUPS: HubGroup[] = [
-  {
-    title: "Cases",
-    rows: [
-      { href: "/practice/daily", label: "Case of the day", icon: "sun", study: true, full: true },
-      { href: "/practice", label: "Practice cases", icon: "stethoscope", full: true },
-    ],
-  },
-  {
-    title: "Games",
-    rows: [{ href: "/games", label: "Games", icon: "gamepad", study: true, full: true }],
-  },
-  {
-    title: "Exam Prep",
-    rows: [
-      { href: "/prep", label: "Question bank", icon: "target", study: true, full: true },
-      { href: "/prep/smart", label: "Smart practice", icon: "sparkles", study: true, full: true },
-      { href: "/prep/mock", label: "Mock tests", icon: "clipboardCheck", study: true, full: true },
-    ],
-  },
-];
+/** Practise: the five games, Revise today and Exam practice (src/lib/practise/places.ts), one row each. */
+export const PRACTISE_GROUPS: HubGroup[] = [{ title: "Practise", rows: PLACES.map((p) => ({ href: p.href, label: p.title, icon: p.icon, study: true, full: true })) }];
 
 export const ME_GROUPS: HubGroup[] = [
   {
@@ -112,8 +95,8 @@ export function visibleGroups(groups: HubGroup[], access: Access): HubGroup[] {
 }
 
 /** Paths each of the five places owns (for the active tab and sidebar item). */
-export const LEARN_MATCH = ["/learn", "/courses", "/assignments", "/study"];
-export const PRACTISE_MATCH = ["/practise", "/practice", "/games", "/prep"];
+export const LEARN_MATCH = ["/learn", "/courses", "/assignments", "/study", "/games/lab"];
+export const PRACTISE_MATCH = ["/practise", "/practice", "/games", "/prep", "/revise"];
 export const LIBRARY_MATCH = ["/practice/medicines", "/tools/psychopharm"];
 export const ME_MATCH = [
   "/me",

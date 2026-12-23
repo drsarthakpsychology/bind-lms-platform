@@ -22,7 +22,7 @@ import type { Drug } from "@/lib/games-sims/rx/drugs";
 import { LANDMARK_CASES } from "@/lib/landmark/cases";
 import { ALL_LESSONS } from "@/lib/learn/content";
 import { similarConcepts } from "@/lib/learn/adaptive";
-import { ALL_CONCEPTS, conceptById, type Domain } from "@/lib/learn/concepts";
+import { ALL_CONCEPTS, conceptById } from "@/lib/learn/concepts";
 import { checkPick, optionsFor, questionOf, TERM_CARDS, termPhrase } from "@/lib/learn/terms-round";
 import type { Attempt } from "@/lib/learn/model/student";
 import { CONFUSABLE_PAIRS, MULTI_TERM_DRILLS } from "@/lib/mse/confusable";
@@ -30,7 +30,7 @@ import { ETHICS_QUIZ } from "@/lib/practice/ethics-quiz";
 import { referenceHref } from "@/lib/reference/href";
 import type { HistoryTool } from "@/lib/history/order";
 import type { PrepQView } from "@/lib/prep/view";
-import type { CardTopic } from "./types";
+import { topicOfDomain, type CardTopic } from "./types";
 
 export type Card = {
   tool: HistoryTool;
@@ -278,8 +278,6 @@ function famousCards(): Card[] {
   );
 }
 
-const DOMAIN_TOPIC: Record<Domain, CardTopic> = { psychopathology: "words", disorders: "disorders", neuroscience: "mind", pharmacology: "medicines", therapy: "therapy", counselling: "therapy", assessment: "clinic", ethics: "law", law: "law" };
-
 /** The Coach's words: the meaning is shown, and the wrong answers are the words most like it (the same three every time). */
 function conceptCard(id: string): Card | undefined {
   const c = conceptById(id);
@@ -290,7 +288,7 @@ function conceptCard(id: string): Card | undefined {
     tool: "coach",
     item: id,
     group: `coach:${id}`,
-    topic: DOMAIN_TOPIC[c.domain],
+    topic: topicOfDomain(c.domain) as CardTopic,
     level: 1,
     case: c.student,
     prompt: "Which one is this?",

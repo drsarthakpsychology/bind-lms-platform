@@ -59,7 +59,7 @@ function dealt(round: Round, at: number, recycled: boolean): ScenarioDeal {
 }
 
 /** A new round: never-played cases first (fresh cases), merged-away ids folded in. `seen` is this browser's copy of the history. */
-export async function dealScenarioRound(input: { noteId?: string; topic?: string; seen?: unknown } = {}): Promise<ScenarioDeal> {
+export async function dealScenarioRound(input: { noteId?: string; topic?: string; item?: string; seen?: unknown } = {}): Promise<ScenarioDeal> {
   const uid = await who();
   if (!uid) return { ok: false, error: SIGN_IN };
   const noteId = typeof input?.noteId === "string" && input.noteId.length <= 200 ? input.noteId : undefined;
@@ -73,7 +73,10 @@ export async function dealScenarioRound(input: { noteId?: string; topic?: string
   const pool = asked.length ? asked : decisionPool({ law });
   const rng = requestRng(uid, now);
   const r = decisionRound(pool, { topic: asked.length ? topic : "all", history, now, student: ownerTag(uid), rng, size: ROUND_SIZE });
-  const round: Round = { u: uid, r: newRun(), ids: r.round.map((x) => x.id), s: Math.floor(rng() * 2 ** 31), t: now, a: [] };
+  // A patient found in search comes first.
+  const found = typeof input?.item === "string" ? decisionById(input.item) : undefined;
+  const list = found && pool.includes(found) ? [found, ...r.round.filter((x) => x !== found)].slice(0, ROUND_SIZE) : r.round;
+  const round: Round = { u: uid, r: newRun(), ids: list.map((x) => x.id), s: Math.floor(rng() * 2 ** 31), t: now, a: [] };
   return dealt(round, 0, r.recycled);
 }
 
