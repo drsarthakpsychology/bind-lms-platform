@@ -92,6 +92,7 @@ function Practice({ items }: { items: Mcq[] }) {
  */
 export function partHeading(s: Pick<SectionContent, "section" | "chunks">, part: number): { heading: string | null; blocks: SectionContent["chunks"][number]["blocks"] } {
   const chunk = s.chunks[part];
+  if (!chunk) return { heading: null, blocks: [] };
   const first = chunk.blocks[0];
   const same = (a: string, b: string) => plainText(splitTag(a).text).trim().toLowerCase() === plainText(b).trim().toLowerCase();
   const blocks = first?.t === "h3" && same(first.text, chunk.title) ? chunk.blocks.slice(1) : chunk.blocks;
