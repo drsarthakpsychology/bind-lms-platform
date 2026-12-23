@@ -8,6 +8,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), refres
 
 import type { ClinicPlaceBoard, ClinicPlaceBody, ClinicPlacePerson } from "@/lib/app-api/contract";
 import { OpdDay } from "./opd-day";
+import { OpdWeek } from "./opd-week";
 
 afterEach(() => {
   cleanup();
@@ -111,5 +112,40 @@ describe("put a student on an OPD day", () => {
     cleanup();
     show({ canWrite: false, date: "2026-12-28" });
     expect(screen.queryByRole("button", { name: /Add student|Take/ })).toBeNull();
+  });
+
+  it("a past day shows who was on it and opens its own page; nobody is added", async () => {
+    show({ date: "2026-12-23", batch: "morning", over: [{ date: "2026-12-23", batch: "morning", people: [{ userId: "a", name: "Asha Rao" }], href: "/admin/clinic/session/s1" }] });
+    expect(within(screen.getByRole("list", { name: "Who comes" })).getByText("Asha Rao")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Open this session" }).getAttribute("href")).toBe("/admin/clinic/session/s1");
+    expect(screen.queryByRole("button", { name: "Add student" })).toBeNull();
+    await click(screen.getByTestId("opd-cal-2026-12-28"));
+    expect(screen.getByRole("button", { name: "Add student" })).toBeTruthy();
+  });
+});
+
+describe("this week", () => {
+  const p = (name: string) => ({ userId: name, name });
+  it("names on each day; empty coming places say so and open the add page; past ones open the session", () => {
+    render(
+      <OpdWeek
+        today="2026-12-23"
+        canWrite
+        days={[
+          { date: "2026-12-22", batch: "morning", people: [p("Asha Rao"), p("Bela Shah")] },
+          { date: "2026-12-22", batch: "evening", people: [] },
+          { date: "2026-12-23", batch: "evening", people: [] },
+          { date: "2026-12-24", batch: "morning", people: [p("Esha Jain")] },
+        ]}
+        sessionHref={(d, b) => `/s/${d}/${b}`}
+        dayHref={(d, b) => `/d/${d}/${b}`}
+      />,
+    );
+    expect(screen.getByRole("heading", { name: "This week" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Asha Rao, Bela Shah/ }).getAttribute("href")).toBe("/s/2026-12-22/morning");
+    expect(screen.getByRole("link", { name: /Nobody yet, add someone/ }).getAttribute("href")).toBe("/d/2026-12-23/evening");
+    expect(screen.getByRole("link", { name: /Esha Jain/ }).getAttribute("href")).toBe("/d/2026-12-24/morning");
+    expect(screen.getAllByRole("link")).toHaveLength(3);
+    expect(screen.getAllByText("No OPD")).toHaveLength(3);
   });
 });

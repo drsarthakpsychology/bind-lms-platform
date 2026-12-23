@@ -1,28 +1,25 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
 import type * as W from "@/api/contract";
-import { messageOf } from "@/api/errors";
 import { go } from "@/api/prefetch";
 import { useRefreshAdmin } from "@/admin/api";
 import { byName, type FindChip } from "@/admin/find";
 import { FinderLink, ListFinder, useListFind } from "@/admin/finder";
 import { FilterChips, Notice, Quiet, SmallButton, Tag } from "@/admin/kit";
-import { guarded, useAdminRole } from "@/admin/role";
+import { useAdminRole } from "@/admin/role";
 import { EmptyState, Group, Panel, Pinned, Screen, SlotRows } from "@/admin/ui";
-import { Button, Row, Sheet, T, screenList, toast } from "@/ds";
-import { haptic } from "@/lib/haptics";
+import { Button, Row, Sheet, T, screenList } from "@/ds";
 import { space } from "@/theme";
 import { cohortStore } from "../api";
-import { dateLabel, todayIST } from "../logic";
+import { dateLabel } from "../logic";
 import type { OpdPlan } from "../contract";
-import { BOARD_LISTS, boardMeta, LIST_NAME, MODE_NAME, offWords, plannerLine, runCounts, runResultLine, seatShort, type Board } from "../plan";
-import { boardCalls, useBoard, useOpdWeek, weekDays } from "../plan-api";
+import { BOARD_LISTS, boardMeta, LIST_NAME, offWords, seatShort, type Board } from "../plan";
+import { useBoard, useOpdWeek, weekDays } from "../plan-api";
 import { OpdEmails } from "./emails";
 import { PairSplits } from "./pairs";
-import { ClinicListSkeleton, ClinicLoaded, Pills } from "./kit";
+import { ClinicListSkeleton, ClinicLoaded } from "./kit";
 import { PersonPhoto } from "@/person/photos";
 
 /** The calm state before the OPD planning database update (or on an older server). */
@@ -31,7 +28,6 @@ export const BOARD_OFF = { title: "OPD planning is not set up yet", body: "The b
 const person = (r: W.ClinicOpdBoardRow) => ({ name: r.name, roll: r.roll });
 /** Everyone, then the eight lists (the website's board has the same ones). Links open on one with `?show=`. */
 export const BOARD_CHIPS: FindChip<W.ClinicOpdBoardRow>[] = [{ id: "all", label: "Everyone" }, ...BOARD_LISTS.map((l) => ({ id: l, label: LIST_NAME[l], test: (r: W.ClinicOpdBoardRow) => r.lists.includes(l) }))];
-const MODES: { id: W.ClinicOpdEngineMode; name: string }[] = (["off", "review", "auto"] as const).map((m) => ({ id: m, name: MODE_NAME[m] }));
 
 export const openOpdStudent = (userId: string) => go(`/admin/clinic/board/${encodeURIComponent(userId)}`);
 
@@ -82,7 +78,9 @@ function WeekView({ free }: { free: Board["free"] }) {
       ))}
       <Sheet open={!!open} onClose={() => setOpen(null)} title={open ? seatShort(open) : ""} testID="board-seat-sheet">
         {open ? (
-          open.people.length ? (
+          <View style={{ gap: space[3] }}>
+          <Button kind="quiet" label="Put a student on this day" onPress={() => { const { date: d, batch: x } = open; setOpen(null); go(`/admin/clinic/opd-day?date=${d}&batch=${x}`); }} testID="board-seat-add" />
+          {open.people.length ? (
             <Panel rows>
               {[...open.people].sort(byName).map((p) => (
                 <Row
@@ -97,98 +95,10 @@ function WeekView({ free }: { free: Board["free"] }) {
             </Panel>
           ) : (
             <Quiet>Nobody on this session yet.</Quiet>
-          )
+          )}
+          </View>
         ) : null}
       </Sheet>
-    </Group>
-  );
-}
-
-/** Automatic planning: its mode, Plan now, a proposal to Apply or Discard, and a refused run with what broke. */
-function Planner({ b, canAct }: { b: Board; canAct: boolean }) {
-  const qc = useQueryClient();
-  const { role } = useAdminRole();
-  const [busy, setBusy] = React.useState<string | null>(null);
-  const [all, setAll] = React.useState(false);
-  const today = todayIST();
-  const refresh = () => void qc.invalidateQueries({ queryKey: ["admin"] });
-  const act = async (tag: string, call: () => Promise<unknown>, done?: (r: unknown) => void) =>
-    guarded(role, "clinic", async () => {
-      setBusy(tag);
-      try {
-        const r = await call();
-        haptic.success();
-        done?.(r);
-      } catch (e) {
-        haptic.warn();
-        toast.show(messageOf(e));
-      } finally {
-        setBusy(null);
-        refresh();
-      }
-    });
-  const setMode = (mode: W.ClinicOpdEngineMode, undoing = false) => {
-    const was = b.rules.mode;
-    // Undo runs from the toast with the mode it was before; the screen may not have redrawn yet.
-    if (mode === was && !undoing) return;
-    void act("mode", () => boardCalls.setMode(b.cohortId, mode), () => toast.show(undoing ? `Undone. Automatic planning: ${MODE_NAME[mode]}` : `Automatic planning: ${MODE_NAME[mode]}`, undoing ? undefined : { action: { label: "Undo", onPress: () => setMode(was, true) } }));
-  };
-  const run = b.lastRun;
-  const broke = run && (run.status === "refused" || run.status === "failed") ? run : null;
-  const p = b.proposal;
-  const changes = p ? (all ? p.changes : p.changes.slice(0, 8)) : [];
-  return (
-    <Group title="Automatic planning" action={{ label: "Rules", onPress: () => go("/admin/clinic/rules"), testID: "board-rules" }} testID="board-planner">
-      <Panel style={{ gap: space[3] }}>
-        <T v="small" testID="board-planner-line">
-          {plannerLine(b, today)}
-        </T>
-        {b.dirty?.reasons.length ? (
-          <T v="small" tone="muted">
-            {`To plan again: ${b.dirty.reasons.join(", ").toLowerCase()}.`}
-          </T>
-        ) : null}
-        {canAct ? (
-          <>
-            <Pills label="Mode" options={MODES} value={b.rules.mode} onChange={(m) => setMode(m)} testID="board-mode" />
-            {b.rules.mode === "off" ? null : (
-              <View style={{ alignItems: "flex-start" }}>
-                <SmallButton label="Plan now" busy={busy === "run"} onPress={() => act("run", () => boardCalls.planNow(b.cohortId, b.rules.version), (r) => r && toast.show(runResultLine(r as W.ClinicOpdRun)))} testID="board-plan-now" />
-              </View>
-            )}
-          </>
-        ) : null}
-      </Panel>
-      {broke ? (
-        <Notice tone="alert" testID="board-refused">
-          <View style={{ gap: space[2] }}>
-            <T v="bodyStrong">{broke.status === "refused" ? "The last plan broke a rule, so nothing was changed." : "The last plan could not be made. Nothing was changed."}</T>
-            {broke.violations.map((v, i) => (
-              <T key={i} v="small">
-                {v.name && !v.text.includes(v.name) ? `${v.name}: ${v.text}` : v.text}
-              </T>
-            ))}
-            {broke.error ? <T v="small">{broke.error}</T> : null}
-          </View>
-        </Notice>
-      ) : null}
-      {p ? (
-        <Panel style={{ gap: space[3] }} testID="board-proposal">
-          <T v="bodyStrong">{`${p.changes.length || p.counts.students} ${p.changes.length === 1 ? "change is" : "changes are"} ready. ${runCounts(p.counts)}.`}</T>
-          {changes.map((c, i) => (
-            <T key={`${c.userId}-${i}`} v="small">
-              {c.text}
-            </T>
-          ))}
-          {p.changes.length > 8 && !all ? <FinderLink label={`Show all ${p.changes.length}`} onPress={() => setAll(true)} testID="board-proposal-all" /> : null}
-          {canAct ? (
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
-              <Button full={false} small label="Apply" busy={busy === "apply"} onPress={() => void act("apply", () => boardCalls.apply(p.id), () => toast.show("Applied. Students are told about their new days."))} testID="board-apply" />
-              <Button full={false} small kind="quiet" label="Discard" disabled={!!busy} onPress={() => void act("discard", () => boardCalls.discard(p.id), () => toast.show("Discarded. Nothing was changed."))} testID="board-discard" />
-            </View>
-          ) : null}
-        </Panel>
-      ) : null}
     </Group>
   );
 }
@@ -213,7 +123,11 @@ function BoardBody({ b, show }: { b: Board; show: string | null }) {
             <FilterChips label="Cohort" value={b.cohortId} onChange={(id) => cohortStore.set({ id })} testID="board-cohort" options={[...live, ...done].map((c) => ({ id: c.id, name: c.completed ? `${c.name} (completed)` : c.name }))} />
           ) : null}
           {b.readOnly ? <Notice testID="board-readonly">This batch has ended, so it is view only. Reopen the batch to change anything.</Notice> : null}
-          <Planner b={b} canAct={canAct} />
+          {b.proposal ? (
+            <Notice tone="warn" testID="board-proposal-waiting" action={<SmallButton label="Look at it" onPress={() => go("/admin/clinic/rules")} testID="board-proposal-open" />}>
+              Changes to OPD days are ready for you to check.
+            </Notice>
+          ) : null}
           {b.needsFix.length ? (
             <Notice tone="warn" testID="board-fix">
               <View style={{ gap: space[2] }}>

@@ -8,7 +8,7 @@ vi.mock("@/lib/notify/clinic", () => ({ notifyClinic: async (n: (typeof told)[nu
 
 import type { ClinicBatch, ClinicPlaceBody } from "@/lib/app-api/contract";
 import { makeTestDb } from "@/lib/app-api/test-db";
-import { NO_FILTER, dayStop, freeSeats, pickList, placeWarnings, insteadOf, sessionAt } from "./place";
+import { NO_FILTER, allDays, dayStop, freeSeats, pickList, placeWarnings, insteadOf, opensSession, sessionAt, weekDates } from "./place";
 import { placeBoard, placeByHand } from "./place-by-hand";
 import { liveEdit, repairPublished } from "./rounds";
 import type { RoundPlan } from "./round-plan";
@@ -250,6 +250,17 @@ describe("picking students", () => {
     expect(r.told).toMatch(/Extra visit: Bela\..*Instead of .*13 Nov.*: Asha\./);
     for (const x of r.undo) await placeByHand(w.db, ROUND, x, ADMIN, NOW);
     expect(w.days(A)).toEqual(w.days(B));
+  });
+
+  it("the week, and what a tap opens", () => {
+    expect(weekDates("2026-11-11")).toEqual(["2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"]);
+    expect(weekDates("2026-11-15")[0]).toBe("2026-11-16");
+    const s = (date: string, batch: ClinicBatch, n = 0) => ({ date, batch, seats: 3, people: n ? [{ userId: A, name: "Asha" }] : [] });
+    const live = [s("2026-11-10", "morning", 1), s("2026-11-11", "morning", 1), s("2026-11-13", "morning", 1)];
+    const all = allDays(live, { sessions: [s("2026-11-11", "evening"), s("2026-11-13", "morning")] }, "2026-11-11");
+    // Past and started from the live days; coming days from the board.
+    expect(all.map((x) => `${x.date} ${x.batch} ${x.people.length}`)).toEqual(["2026-11-10 morning 1", "2026-11-11 morning 1", "2026-11-11 evening 0", "2026-11-13 morning 0"]);
+    expect(all.map((x) => opensSession(x, "2026-11-11"))).toEqual([true, true, false, false]);
   });
 
   it("the app uses the same rules", () => {

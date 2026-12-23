@@ -63,6 +63,23 @@ export function placeWarnings(b: ClinicPlaceBoard, userIds: readonly string[], d
   return out;
 }
 
+/** One OPD session with who comes, past or coming. */
+export type SeatDay = { date: string; batch: ClinicBatch; people: { userId: string; name: string | null }[] };
+/** Days that are over (and sessions that have started) from the live plan; everything still open from the board, when there is one. */
+export function allDays(live: readonly SeatDay[], b: Pick<ClinicPlaceBoard, "sessions"> | null, today: string): SeatDay[] {
+  const open = b?.sessions ?? [];
+  const over = live.filter((s) => !b || (s.date <= today && !open.some((o) => o.date === s.date && o.batch === s.batch)));
+  return [...over, ...open].sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.batch === y.batch ? 0 : x.batch === "morning" ? -1 : 1));
+}
+/** Monday to Saturday of this week; on a Sunday, the week that starts tomorrow. */
+export function weekDates(today: string): string[] {
+  const t = Date.parse(`${today}T00:00:00Z`);
+  const from = Date.parse(`${mondayOf(new Date(t + (new Date(t).getUTCDay() === 0 ? DAY : 0)).toISOString().slice(0, 10))}T00:00:00Z`);
+  return Array.from({ length: 6 }, (_, i) => new Date(from + i * DAY).toISOString().slice(0, 10));
+}
+/** What a tap on a session opens: the session page (who came, case PDFs) for a past or running day, the add page for a coming one. */
+export const opensSession = (s: SeatDay, today: string) => s.date < today || (s.date === today && s.people.length > 0);
+
 const DAY = 86_400_000;
 /** Monday of the week a date is in. */
 export function mondayOf(date: string): string {

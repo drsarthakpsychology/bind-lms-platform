@@ -75,7 +75,8 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
   const remembered = (await cookies()).get(COHORT_COOKIE)?.value ?? null;
   const cohort = pickCohort(one("cohort"), remembered);
   // The old Free seats page: putting a student on a day has one place now.
-  if (one("view") === "free") redirect(`/admin/clinic/opd-day${cohort ? `?cohort=${cohort}` : ""}`);
+  // And OPD opens on its days; the student list is a page of "Set up OPD".
+  if (one("view") === "free" || (!one("view") && !one("q") && !one("show"))) redirect(`/admin/clinic/opd-day${cohort ? `?cohort=${cohort}` : ""}`);
   const view: View = VIEWS.includes(one("view") as View) ? (one("view") as View) : "students";
 
   const board = await opdBoard(cohort ?? null);
@@ -107,7 +108,7 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
     <AdminPage
       title="OPD"
       lead={b.readOnly ? "Batch ended. View only." : undefined}
-      actions={<CohortSwitcher cohorts={b.cohorts} current={b.cohortId} href={`/admin/clinic/opd-board?cohort={cohort}${view === "students" ? "" : `&view=${view}`}`} />}
+      actions={<CohortSwitcher cohorts={b.cohorts} current={b.cohortId} href={`/admin/clinic/opd-board?cohort={cohort}&view=${view}`} />}
     >
       <OpdSteps cohortId={b.cohortId} here={PLACE[view]} />
       <CasesWarning cohortId={b.cohortId} />

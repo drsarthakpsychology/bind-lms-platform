@@ -1,36 +1,70 @@
 import Link from "next/link";
 
-import { loadOverview } from "../../../_clinic/bridge";
+import { loadOverview, loadPublishedPlan, loadSessions } from "../../../_clinic/bridge";
 import { loadPlaceBoard, loadRoundAdmin, placeStudents } from "../../../_clinic/round-bridge";
+import type { ClinicBatch, ClinicPlan } from "@/lib/app-api/contract";
+import { allDays, type SeatDay } from "@/lib/clinic/place";
 import { AdminPage, Empty, link } from "../../_v2/kit";
 import { ClinicLoadError } from "../_ui/load-error";
 import { OpdDay } from "../_ui/opd-day";
 import { OpdSteps } from "../_ui/opd-steps";
+import { OpdWeek } from "../_ui/opd-week";
 import { CohortSwitch } from "../_ui/overview";
 import { clinicAdmin } from "../_ui/page-bits";
 import { publishedId } from "../_ui/round-logic";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Put a student on an OPD day" };
+export const metadata = { title: "OPD" };
 
-/** Put a student on any open OPD day by hand (?student= opens with that student picked, ?date= on that day). */
-export default async function OpdDayPage({ searchParams }: { searchParams: Promise<{ cohort?: string; student?: string; date?: string }> }) {
+const seatDays = (p: ClinicPlan): SeatDay[] =>
+  p.days.flatMap((d) => (["morning", "evening"] as const).filter((b) => d[b].seats > 0 || d[b].people.length).map((b) => ({ date: d.date, batch: b, people: d[b].people.map((x) => ({ userId: x.userId, name: x.name })) })));
+
+/**
+ * The OPD page (owner, 23 Dec 2026): this week's days with the names, then a
+ * month calendar where any day opens, and a student can be put on any open one
+ * by hand. ?student= opens with that student picked, ?date= and ?batch= on that
+ * session. Setting OPD up (steps 1 to 4) is one row underneath.
+ */
+export default async function OpdPage({ searchParams }: { searchParams: Promise<{ cohort?: string; student?: string; date?: string; batch?: string }> }) {
   const sp = await searchParams;
   const { canWrite, cohort } = await clinicAdmin(Promise.resolve(sp));
   const ov = await loadOverview(cohort);
   if (!ov.ok || !ov.data.cohortId) {
-    return <AdminPage title="Put a student on an OPD day">{ov.ok ? <p className="type-small text-muted-foreground">Make a batch first.</p> : <ClinicLoadError res={ov} what="the OPD days" />}</AdminPage>;
+    return <AdminPage title="OPD">{ov.ok ? <p className="type-small text-muted-foreground">Make a batch first.</p> : <ClinicLoadError res={ov} what="the OPD days" />}</AdminPage>;
   }
   const cohortId = ov.data.cohortId;
-  const round = await loadRoundAdmin(cohortId);
+  const today = ov.data.today;
+  const [round, plan] = await Promise.all([loadRoundAdmin(cohortId), loadPublishedPlan(cohortId)]);
   const id = round.ok && round.data.ready ? publishedId(round.data) : null;
-  const board = id ? await loadPlaceBoard(id) : null;
+  const live = plan.ok ? seatDays(plan.data) : [];
+  const past = live.filter((s) => s.date <= today);
+  const [board, sessions] = await Promise.all([id ? loadPlaceBoard(id) : null, past.length ? loadSessions(cohortId, past[0]!.date, today) : null]);
+  const pageOf = new Map((sessions?.ok ? sessions.data.sessions : []).map((s) => [`${s.date}|${s.kind}`, `/admin/clinic/session/${s.id}`]));
+  const sessionHref = (date: string, batch: ClinicBatch) => pageOf.get(`${date}|opd_${batch}`) ?? null;
+  const open = board?.ok ? board.data : null;
+  const days = allDays(live, open, today);
+  const write = canWrite && round.ok && round.data.canWrite;
+  const batch = sp.batch === "morning" || sp.batch === "evening" ? sp.batch : null;
+  const base = `/admin/clinic/opd-day?cohort=${cohortId}`;
   return (
-    <AdminPage title="Put a student on an OPD day" lead="Tap a day, then Morning or Evening. Days with nobody are in blue." actions={<CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(c) => `/admin/clinic/opd-day?cohort=${c}`} />}>
-      <OpdSteps cohortId={cohortId} here="free" />
-      {!round.ok && round.code !== "unavailable" ? (
+    <AdminPage title="OPD" actions={<CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(c) => `/admin/clinic/opd-day?cohort=${c}`} />}>
+      {days.length && !sp.student ? <OpdWeek days={days} today={today} sessionHref={sessionHref} dayHref={(d, b) => `${base}&date=${d}&batch=${b}#opd-day-title`} canWrite={write} /> : null}
+      {open ? (
+        <OpdDay
+          key={`${id}|${sp.student ?? ""}|${sp.date ?? ""}|${batch ?? ""}`}
+          initial={open}
+          actions={{ place: placeStudents, reload: loadPlaceBoard }}
+          canWrite={write}
+          student={sp.student ?? null}
+          date={sp.date ?? null}
+          batch={batch}
+          over={past.map((s) => ({ ...s, href: sessionHref(s.date, s.batch) }))}
+        />
+      ) : !round.ok && round.code !== "unavailable" ? (
         <ClinicLoadError res={round} what="the OPD days" />
-      ) : !board ? (
+      ) : board && !board.ok ? (
+        <Empty>{board.error}</Empty>
+      ) : (
         <Empty>
           No schedule is published yet.{" "}
           <Link className={link} href={`/admin/clinic/schedule?view=make&cohort=${cohortId}`}>
@@ -38,11 +72,8 @@ export default async function OpdDayPage({ searchParams }: { searchParams: Promi
           </Link>
           .
         </Empty>
-      ) : board.ok ? (
-        <OpdDay key={`${id}|${sp.student ?? ""}|${sp.date ?? ""}`} initial={board.data} actions={{ place: placeStudents, reload: loadPlaceBoard }} canWrite={canWrite && round.ok && round.data.canWrite} student={sp.student ?? null} date={sp.date ?? null} />
-      ) : (
-        <Empty>{board.error}</Empty>
       )}
+      <OpdSteps cohortId={cohortId} here="days" />
     </AdminPage>
   );
 }
