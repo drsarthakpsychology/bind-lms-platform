@@ -357,7 +357,7 @@ Psychedelic assisted therapy is a promising research area with plausible mechani
 Allopregnanolone, a metabolite of progesterone, is a positive allosteric modulator of GABA A receptors, including extrasynaptic receptors that control tonic inhibition. Levels rise in pregnancy and fall sharply after delivery; this rapid change, in women sensitive to it, is thought to contribute to postpartum depression. Restoring GABA A signalling is the rationale for neurosteroid antidepressants.
 
 ## Brexanolone
-An intravenous formulation of allopregnanolone, approved in the USA in 2019 for postpartum depression. It is given as a continuous infusion over 60 hours in hospital, with monitoring for excessive sedation and loss of consciousness. Trials showed rapid improvement within 60 hours, sustained at 30 days. The infusion setting and cost limited its use.
+An intravenous formulation of allopregnanolone, approved in the USA in 2019 for postpartum depression. It was given as a continuous infusion over 60 hours in hospital, with monitoring for excessive sedation and loss of consciousness. Trials showed rapid improvement within 60 hours, sustained at 30 days. The infusion setting and cost limited its use, and it was taken off the US market in 2025.
 
 ## Zuranolone
 An oral neuroactive steroid with similar GABA A modulation, approved in the USA in 2023 for postpartum depression, taken once daily in the evening for 14 days. Trials showed improvement from day 3, sustained at 45 days. Side effects include sleepiness, dizziness and sedation, so patients should not drive for at least 12 hours after a dose. It was not approved for major depressive disorder in general after mixed results.

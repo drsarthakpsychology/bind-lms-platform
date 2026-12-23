@@ -467,7 +467,7 @@ export const PART: PrepQuestion[] = [
     "Which cholinesterase inhibitor is approved for Parkinson's disease dementia and is available as a transdermal patch?",
     ["Donepezil", "Galantamine", "Memantine", "Rivastigmine"],
     3,
-    "Rivastigmine, which inhibits both acetylcholinesterase and butyrylcholinesterase, is approved for Parkinson's disease dementia and comes as a patch that reduces gastrointestinal side effects. Donepezil and galantamine are oral cholinesterase inhibitors without that specific approval. Memantine is an NMDA antagonist, not a cholinesterase inhibitor.",
+    "Rivastigmine, which inhibits both acetylcholinesterase and butyrylcholinesterase, is approved for Parkinson's disease dementia and comes as a patch that reduces gastrointestinal side effects. Donepezil and galantamine are cholinesterase inhibitors without that specific approval, and both are usually taken by mouth (the USA also has a weekly donepezil patch, for Alzheimer's disease only). Memantine is an NMDA antagonist, not a cholinesterase inhibitor.",
     { exams: MDC, ref: "Stahl prescriber's guide rivastigmine" },
   ),
   ps(

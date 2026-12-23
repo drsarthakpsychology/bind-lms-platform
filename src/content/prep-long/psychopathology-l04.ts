@@ -229,7 +229,7 @@ Past depression or bipolar disorder, depression in pregnancy, poor marital suppo
 ## Treatment
 - Mild to moderate: psychological therapy, including the Thinking Healthy Programme, a CBT based approach delivered by community health workers in South Asia.
 - Moderate to severe: antidepressants; sertraline is commonly preferred in breastfeeding because of low milk levels.
-- In the USA, brexanolone (intravenous) and oral zuranolone, both acting on GABA A receptors, are approved for postpartum depression.
+- In the USA, oral zuranolone, which acts on GABA A receptors, is approved for postpartum depression. Brexanolone, an earlier intravenous medicine of the same kind, is no longer sold.
 - Assess suicide and infanticide risk, mother infant bonding and infant care; involve the family.
 
 ## Conclusion

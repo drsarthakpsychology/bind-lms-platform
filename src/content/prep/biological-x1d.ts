@@ -293,7 +293,7 @@ export const QUESTIONS: PrepQuestion[] = [
     "Brexanolone and zuranolone, approved for postpartum depression, act as:",
     ["Selective serotonin reuptake inhibitors", "Oxytocin receptor agonists", "Positive allosteric modulators of GABA-A receptors", "Oestrogen receptor antagonists"],
     2,
-    "Both are neuroactive steroids related to allopregnanolone, a progesterone metabolite whose levels fall abruptly after delivery; they positively modulate synaptic and extrasynaptic GABA-A receptors. Brexanolone is given as a 60-hour intravenous infusion and zuranolone orally over 14 days. They are not SSRIs, oxytocin agonists or oestrogen antagonists.",
+    "Both are neuroactive steroids related to allopregnanolone, a progesterone metabolite whose levels fall abruptly after delivery; they positively modulate synaptic and extrasynaptic GABA-A receptors. Brexanolone was given as a 60-hour intravenous infusion and is no longer sold; zuranolone is taken by mouth for 14 days. They are not SSRIs, oxytocin agonists or oestrogen antagonists.",
     { module: "depression", ref: "Stahl, neuroactive steroids" },
   ),
   q.mcq(
