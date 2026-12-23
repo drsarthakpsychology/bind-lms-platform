@@ -97,7 +97,7 @@ No medicine yet cures dementia. Current medicines fall into three groups: those 
 Common side effects of cholinesterase inhibitors: nausea, vomiting, diarrhoea, loss of appetite, vivid dreams, muscle cramps, and a **slow heart rate** with fainting. They need care in people with heart rhythm problems, asthma and stomach ulcers.
 
 :::widget receptor
-{"receptor": "NMDA", "title": "Memantine at the NMDA receptor", "caption": "In Alzheimer's disease, a constant low-level leak of glutamate may add noise and damage. Memantine is a low-affinity antagonist: it blocks the channel during this background leak but lets go quickly when a strong, meaningful signal arrives. Compare the antagonist setting with the full agonist (glutamate itself)."}
+{"receptor": "NMDA", "title": "Memantine at the NMDA receptor", "caption": "In Alzheimer's disease, a constant low-level leak of glutamate may add noise and damage. Memantine is a low-affinity antagonist: it blocks the channel during this background leak but lets go quickly when a strong, meaningful signal arrives. Excite the cell, then add memantine and watch the calcium."}
 :::
 
 ### Anti-amyloid antibodies

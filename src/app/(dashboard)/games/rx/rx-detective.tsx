@@ -13,7 +13,8 @@ import { costsLife, LIVES, nextStreak, pointsFor, rxXp, STEPS, type Answered, ty
 import { AccuracyBoard, type AccuracyBoardData } from "@/lib/games-sims/ui/board";
 import { Btn, buzz, ChoiceCard, Kbd, PickHeading, motionCss as m, Panel, Pill, Stat, toneFor, useHotkeys, Verdict } from "@/lib/games-sims/ui/kit";
 import { ThumbBar } from "@/components/mobile/thumb-bar";
-import { Journey, Receptor } from "@/components/study/animations";
+import { Journey } from "@/components/study/animations";
+import { Receptor } from "@/components/study/receptor-widget";
 import { creditServerPlay } from "@/lib/learn/credit-play";
 import { HintBar, useHintStatus } from "@/components/hints/hint-chip";
 import { askHint } from "@/lib/hints/actions";

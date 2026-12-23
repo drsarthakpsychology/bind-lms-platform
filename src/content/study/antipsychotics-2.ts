@@ -158,7 +158,7 @@ For seventy years every antipsychotic has worked mainly by turning down D2 signa
 | Active metabolite of iloperidone | Milsaperidone | US approved in February 2026 for schizophrenia and mania in bipolar I disorder |
 
 :::widget pathways
-{"system": "dopamine", "title": "Revisit the pathways with muscarinic action in mind", "caption": "A muscarinic drug aims to quieten mainly the overactive striatal dopamine at its source, so in principle the nigrostriatal and tuberoinfundibular pathways are spared. Note: this widget shows D2 and 5-HT2A block only; use it to see what the new drugs try to avoid."}
+{"system": "dopamine", "title": "Revisit the pathways with muscarinic action in mind", "caption": "A muscarinic drug aims to quieten mainly the overactive striatal dopamine at its source, so in principle the nigrostriatal and tuberoinfundibular pathways are spared. Choose xanomeline with trospium in the medicine list, then haloperidol, and compare all four."}
 :::
 
 :::clinician

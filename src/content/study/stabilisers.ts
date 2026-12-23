@@ -80,7 +80,7 @@ The brain balances an accelerator and a brake. **Glutamate** is the main acceler
 :::
 
 :::widget receptor
-{"receptor": "GABA-A (benzodiazepine site)", "title": "Four kinds of key at the benzodiazepine site", "caption": "The benzodiazepine site is a second lock on the GABA-A receptor. Diazepam acts like a full agonist there: it makes GABA work much harder. Flumazenil is an antagonist: it sits in the site and blocks benzodiazepines, which is why it reverses an overdose. Some experimental compounds are inverse agonists: they make GABA work less and cause anxiety and seizures. Partial agonists were tried as calming drugs with less dependence."}
+{"receptor": "GABA-A (benzodiazepine site)", "title": "Four kinds of key at the benzodiazepine site", "caption": "The benzodiazepine site is a second lock on the GABA-A receptor. Diazepam is a booster there: it makes GABA work harder, and does nothing without GABA. Flumazenil sits in the site and blocks benzodiazepines, which is why it reverses an overdose. Some experimental compounds are inverse agonists: they make GABA work less and cause anxiety and seizures. Weaker boosters were tried as calming drugs with less dependence."}
 :::
 
 :::widget figure
@@ -625,7 +625,7 @@ Q: Which patient is most likely to respond well to lithium?
 {
  "transmitter": "dopamine",
  "title": "Why antipsychotics calm mania quickly",
- "caption": "In mania, dopamine signalling runs high, much as it does when you pick Amphetamine here. Now pick Antagonist: the receptors are covered, so the overactive signal cannot get through. This acts within days, faster than lithium or valproate, which is why antipsychotics are often the first step in acute mania."
+ "caption": "In mania, dopamine signalling runs high, much as it does when you pick Amphetamine here. Now pick Haloperidol: the receptors are covered, so the overactive signal cannot get through. This acts within days, faster than lithium or valproate, which is why antipsychotics are often the first step in acute mania."
 }
 :::
 

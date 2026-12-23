@@ -15,7 +15,10 @@ const SYN_CHALLENGE: ChallengeQ[] = [
   { q: "An antagonist at the receptor...", options: ["binds and switches the receptor on", "speeds up reuptake", "binds but does not switch it on, and keeps the transmitter out"], answer: 2, why: "An antagonist fits the receptor without activating it. Antipsychotics work partly this way, blocking dopamine D2 receptors." },
   { q: "Botulinum toxin stops which step?", options: ["Release from the vesicles", "Binding to receptors", "Breakdown in the gap"], answer: 0, why: "It cuts the proteins that let vesicles fuse, so no acetylcholine is released and the muscle is never told to contract." },
 ];
-import { Scene3DSlot, SceneCard, ViewSwitch, btn, chip, statusCls, useInView, useJourney, useSceneView, useThemeColors, type V3 } from "./kit";
+import { hasMao, pumpBlocker } from "@/lib/models/synapse-drugs";
+import { ModelView } from "@/components/models3d/model-view";
+import type { SynapseState } from "@/components/models3d/core/synapse-model";
+import { SceneCard, ViewSwitch, btn, chip, statusCls, useJourney, useSceneView, type V3 } from "./kit";
 
 /**
  * A synapse in 3D: fire the nerve ending and watch calcium flood in,
@@ -100,6 +103,14 @@ const DRUGS: { id: SynDrug; name: string; text: string }[] = [
   { id: "botox", name: "Botulinum toxin", text: "The toxin cuts the proteins vesicles need to fuse. Calcium still enters and the vesicles dock, but nothing is released. At nerve-muscle synapses this paralyses the muscle, which is how it smooths wrinkles and, in food poisoning, can stop breathing." },
 ];
 
+const STEP_3D = ["rest", "signal", "calcium", "release", "bind", "reuptake"] as const;
+const DRUG_3D = { none: "none", reuptake: "ssri", blocker: "antag", botox: "botox" } as const;
+/** The drug that blocks the pump depends on the messenger: an SSRI does so only at serotonin synapses. */
+function drugsFor(tx: string) {
+  const pump = pumpBlocker(tx);
+  return DRUGS.filter((x) => x.id !== "reuptake" || pump).map((x) => (x.id === "reuptake" && pump ? { ...x, name: `Pump blocker (${pump.name})`, text: `${pump.text} The message lasts much longer.` } : x));
+}
+
 function stageText(id: (typeof STAGES)[number]["id"], drug: SynDrug, tx: string) {
   switch (id) {
     case "arrive":
@@ -114,10 +125,6 @@ function stageText(id: (typeof STAGES)[number]["id"], drug: SynDrug, tx: string)
       return drug === "reuptake" ? `Normally transporter pumps would now pull the ${tx} back in. They are blocked, so it lingers and keeps binding.` : drug === "botox" ? "Nothing to clear: the vesicles are still full." : `The ${tx} lets go of the receptors. Transporter pumps pull most of it back into the ending to be reused; enzymes break a little down. The message ends.`;
   }
 }
-
-/** Loaded only when the device can draw 3D: three.js lives in this lazy chunk. */
-const View3D = React.lazy(() => import("./synapse-scene-3d"));
-export type SynViewProps = { fireAt: number | null; stage: number; running: boolean; reduce: boolean; drug: SynDrug; inView: boolean; colors: ReturnType<typeof useThemeColors>; onReady?: () => void };
 
 /** When a stage starts, in ms after the signal arrived. */
 export const stageStart = (stage: number) => STAGES.slice(0, Math.max(0, stage)).reduce((a, s) => a + s.ms, 0);
@@ -152,9 +159,6 @@ export function useElapsed(fireAt: number | null, stage: number, reduce: boolean
 
 export function SynapseScene({ d }: { d: Synapse3dData }) {
   const v = useSceneView();
-  const box = React.useRef<HTMLDivElement>(null);
-  const inView = useInView(box);
-  const colors = useThemeColors(box);
   const tx = d.transmitter ?? "serotonin";
   const [drug, setDrug] = React.useState<SynDrug>("none");
   const [fireAt, setFireAt] = React.useState<number | null>(null);
@@ -168,25 +172,14 @@ export function SynapseScene({ d }: { d: Synapse3dData }) {
   const stage = journey.cur ? journey.leg : journey.done ? STAGES.length - 1 : -1;
   const e = useElapsed(fireAt, Math.max(0, stage), v.reduce);
   const resp = stage < 0 ? 0 : response(Math.max(0, e), drug);
-  const dr = DRUGS.find((x) => x.id === drug)!;
+  const list = drugsFor(tx);
+  const dr = list.find((x) => x.id === drug)!;
+  const state3D = React.useMemo<SynapseState>(() => ({ step: STEP_3D[stage + 1], drug: DRUG_3D[drug], run: Math.round(fireAt ?? 0), tx, mao: hasMao(tx) }), [stage, drug, tx, fireAt]);
   return (
     <SceneCard title={d.title ?? `A ${tx} synapse, up close`} caption={d.caption} tools={<ViewSwitch v={v} />} sound>
-      <div ref={box} className="relative mt-3 h-[18rem] overflow-hidden rounded-xl border-2 border-foreground bg-background sm:h-[22rem]">
-        {v.use3D ? (
-          <Scene3DSlot flat={<SynapseFlat e={e} drug={drug} />} render={(onReady) => <View3D fireAt={fireAt} stage={stage} running={journey.active} reduce={v.reduce} drug={drug} inView={inView} colors={colors} onReady={onReady} />} />
-        ) : <SynapseFlat e={e} drug={drug} />}
+      <div className="relative mt-3 h-[19rem] overflow-hidden rounded-xl border-2 border-foreground bg-card sm:h-[24rem]">
+        <ModelView kind="synapse" fill state={state3D} off={v.flat} flat={<SynapseFlat e={e} drug={drug} />} label={`A ${tx} synapse cut open. ${stage < 0 ? "At rest." : stageText(STAGES[stage].id, drug, tx)}`} />
       </div>
-      <ol className="mt-3 grid gap-1.5" aria-label="Steps">
-        {STAGES.map((s, k) => (
-          <li key={s.id} aria-current={k === stage ? "step" : undefined} className={cn("flex items-start gap-2.5 rounded-md border-2 px-3 py-2 transition-colors duration-fast", k === stage ? "border-foreground bg-muted" : "border-foreground/25 bg-card")}>
-            <span aria-hidden className={cn("mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-foreground text-xs font-bold", k === stage ? "bg-primary text-primary-foreground" : "bg-card")}>{k + 1}</span>
-            <span className="min-w-0 [overflow-wrap:anywhere]">
-              <span className="block font-semibold leading-snug">{s.name}</span>
-              <span className="mt-0.5 block text-[0.92rem] leading-relaxed text-foreground/80">{stageText(s.id, drug, tx)}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button type="button" className={cn(btn, "min-h-12 bg-primary px-5 text-primary-foreground hover:-translate-y-0.5")} onClick={fire}>
           {journey.done ? <RotateCcw className="size-4" aria-hidden /> : <Zap className="size-4" aria-hidden />} {journey.done ? "Fire again" : "Fire the nerve ending"}
@@ -199,8 +192,19 @@ export function SynapseScene({ d }: { d: Synapse3dData }) {
           <span className="w-10 text-right tabular-nums">{Math.round(resp * 100)}%</span>
         </div>
       </div>
+      <ol className="mt-3 grid gap-1.5" aria-label="Steps">
+        {STAGES.map((s, k) => (
+          <li key={s.id} aria-current={k === stage ? "step" : undefined} className={cn("flex items-start gap-2.5 rounded-md border-2 px-3 py-2 transition-colors duration-fast", k === stage ? "border-foreground bg-muted" : "border-foreground/25 bg-card")}>
+            <span aria-hidden className={cn("mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-foreground text-xs font-bold", k === stage ? "bg-primary text-primary-foreground" : "bg-card")}>{k + 1}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              <span className="block font-semibold leading-snug">{s.name}</span>
+              <span className="mt-0.5 block text-[0.92rem] leading-relaxed text-foreground/80">{stageText(s.id, drug, tx)}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
       <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4" role="group" aria-label="Add a drug">
-        {DRUGS.map((x) => (
+        {list.map((x) => (
           <button key={x.id} type="button" aria-pressed={drug === x.id} className={chip(drug === x.id, "text-xs sm:text-sm")} onClick={() => { setDrug(x.id); journey.clear(); setFireAt(null); sfx("tap"); }}>{x.name}</button>
         ))}
       </div>

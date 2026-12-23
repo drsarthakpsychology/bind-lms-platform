@@ -137,7 +137,7 @@ Noradrenaline and dopamine synapses work the same way, each with its own pump (N
 - **Block the enzyme.** Less serotonin is destroyed, so more is stored and released. This is how MAOIs work.
 
 :::widget synapse
-{"drug": "ssri", "caption": "Now press 'Add SSRI'. The pump is blocked and serotonin builds up in the gap within hours. Then let time pass and notice that the important changes come later."}
+{"drug": "ssri", "caption": "Now press Add an SSRI. The pump is blocked and serotonin builds up in the gap within hours. Then let time pass and notice that the important changes come later."}
 :::
 
 :::widget sort
@@ -667,7 +667,7 @@ An SNRI blocks two recycling pumps instead of one. In the picture the round pump
 {
  "transmitter": "dopamine",
  "title": "Bupropion and amphetamine: blocking the pump or reversing it",
- "caption": "Pick SSRI to stand in for bupropion here: it blocks the dopamine and noradrenaline pumps, so released dopamine lingers, but only when the neuron fires. Now pick Amphetamine: the pump runs backwards and pushes dopamine out even without a signal. That is why bupropion is a mild, slow antidepressant and amphetamine is a strong stimulant with misuse potential."
+ "caption": "Pick the pump blocker (methylphenidate). Bupropion does the same thing more weakly: it blocks the dopamine and noradrenaline pumps, so released dopamine lingers, but only when the neuron fires. Now pick Amphetamine: the pump runs backwards and pushes dopamine out even without a signal. That is why bupropion is a mild, slow antidepressant and amphetamine is a strong stimulant with misuse potential."
 }
 :::
 
@@ -1260,7 +1260,7 @@ Every antidepressant has a **binding profile**: the list of targets it attaches 
 {
  "receptor": "histamine H1",
  "title": "Why some antidepressants make you sleepy and hungry",
- "caption": "Histamine keeps the brain awake and curbs appetite through H1 receptors. Pick Antagonist (strictly, most of these drugs are inverse agonists): the waking signal falls. Mirtazapine, trazodone at low doses and the tricyclics block H1 strongly, so they sedate and add weight; most SSRIs barely touch it."
+ "caption": "Histamine keeps the brain awake and curbs appetite through H1 receptors. Pick Inverse agonist, which is what most of these drugs are here: the waking signal falls. Mirtazapine, trazodone at low doses and the tricyclics block H1 strongly, so they sedate and add weight; most SSRIs barely touch it."
 }
 :::
 

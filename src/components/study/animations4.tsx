@@ -1,13 +1,13 @@
 "use client";
 
 import * as React from "react";
-import type { HypnogramData, ReleaseData, StrangeData, ThoughtRecordData } from "@/lib/study/types";
+import type { HypnogramData, StrangeData, ThoughtRecordData } from "@/lib/study/types";
 import { cn } from "@/lib/utils";
 import { Rich } from "./rich";
 import { trackLearn } from "@/lib/learn/track";
 import { card, choiceCls, label, statusCls } from "./animations3";
 import { StepPicker, StickyPicture } from "./pacing";
-import { Arrow, C, E, L, Label, P, R, Sheet } from "@/components/sketch/ink";
+import { C, E, L, Label, P, R, Sheet } from "@/components/sketch/ink";
 
 /**
  * Third wave, part two: transmitter release with a drug picker, a CBT
@@ -18,145 +18,6 @@ import { Arrow, C, E, L, Label, P, R, Sheet } from "@/components/sketch/ink";
 
 function Caption({ text }: { text?: string }) {
   return text ? <figcaption className="mt-2 text-sm text-muted-foreground"><Rich text={text} /></figcaption> : null;
-}
-
-/* -------------------------------------------------------------- release */
-type Drug = "none" | "ssri" | "maoi" | "amph" | "botox" | "antag";
-const REL_STEPS = [
-  { id: "ap", name: "Signal arrives", text: (tx: string) => `An electrical signal (an action potential) runs down the axon to the nerve ending. The ${tx} sits ready, packed into tiny bubbles called vesicles.` },
-  { id: "ca", name: "Calcium enters", text: () => "The change in voltage opens calcium channels. Calcium flows into the nerve ending, and this is the trigger for release." },
-  { id: "fuse", name: "Release", text: (tx: string) => `Calcium makes the vesicles fuse with the wall of the nerve ending and spill their ${tx} into the gap between the cells (the synapse).` },
-  { id: "bind", name: "Binding", text: (tx: string) => `The ${tx} drifts across the narrow gap and fits into receptors on the next cell, like a key in a lock. The next cell gets the message.` },
-  { id: "reuptake", name: "Reuptake", text: (tx: string) => `The ${tx} lets go of the receptors. Transporter pumps pull most of it back into the first nerve ending, which ends the message.` },
-  { id: "breakdown", name: "Breakdown", text: (tx: string) => `Inside the nerve ending an enzyme, monoamine oxidase (MAO), breaks some ${tx} down. The rest is packed back into vesicles to be used again.` },
-];
-const DRUGS: { id: Drug; name: string; steps: number[]; text: (tx: string) => string }[] = [
-  { id: "none", name: "No drug", steps: [], text: () => "" },
-  { id: "ssri", name: "SSRI (blocks reuptake)", steps: [4, 5], text: (tx) => `The SSRI blocks the transporter, so ${tx} cannot be pulled back in. It stays in the gap longer and keeps acting on receptors. SSRIs block the serotonin transporter; other medicines block the dopamine or noradrenaline transporters in the same way.` },
-  { id: "maoi", name: "MAOI (blocks breakdown)", steps: [5], text: (tx) => `The MAOI blocks the MAO enzyme, so less ${tx} is broken down. More is packed back into vesicles, and each signal then releases more.` },
-  { id: "amph", name: "Amphetamine (pushes it out)", steps: [1, 2, 3, 4, 5], text: (tx) => `Amphetamine enters the nerve ending through the transporter, makes ${tx} leak out of the vesicles, and turns the transporter round so it pumps ${tx} out into the gap, even without a signal. Amphetamine acts mainly on dopamine and noradrenaline.` },
-  { id: "botox", name: "Botulinum toxin (blocks release)", steps: [2, 3, 4, 5], text: () => "The toxin cuts the proteins that vesicles need to fuse with the wall. Calcium still enters, but nothing is released, so no message crosses. It acts mainly on acetylcholine nerve endings in muscles, which is why it relaxes muscles." },
-  { id: "antag", name: "Receptor blocker (antagonist)", steps: [3, 4, 5], text: (tx) => `A blocker sits in the receptors without switching them on. The ${tx} is released but has nowhere to bind, so the next cell gets little or no message. Many antipsychotics block dopamine D2 receptors this way.` },
-];
-const VES = [[110, 42], [160, 36], [210, 42]];
-const RECEPTORS = [116, 160, 204];
-const TRANSPORTER = 250;
-
-/** Where molecule m sits, given the step and the drug. */
-function molPos(m: number, step: number, drug: Drug): { x: number; y: number; o: number; s: number } {
-  const [vx, vy] = VES[m % 3];
-  const inVes = { x: vx + (m < 3 ? -4 : 4), y: vy + (m < 3 ? -3 : 4), o: 1, s: 1 };
-  const cleft = { x: 112 + m * 18, y: 100 + (m % 2) * 6, o: 1, s: 1 };
-  const bound = m < 3 ? { x: RECEPTORS[m], y: 113, o: 1, s: 1 } : cleft;
-  if (drug === "botox" && step >= 2) return inVes;
-  if (drug === "amph" && step >= 1) {
-    if (step === 1 || step === 2) return m < 3 ? inVes : { x: TRANSPORTER - 4 - (m - 3) * 16, y: 98 + (m % 2) * 6, o: 1, s: 1 };
-    return step === 3 ? bound : { ...cleft, x: cleft.x + 10 };
-  }
-  if (step < 2) return inVes;
-  if (step === 2) return cleft;
-  if (step === 3) return drug === "antag" ? { ...cleft, y: 96 } : bound;
-  if (drug === "antag") return { ...cleft, y: 96 };
-  if (drug === "ssri") return step === 4 ? cleft : bound;
-  // reuptake through the transporter
-  if (step === 4) return m < 4 ? { x: TRANSPORTER - 8 + (m % 2) * 12, y: 58 + Math.floor(m / 2) * 10, o: 1, s: 1 } : cleft;
-  // breakdown: MAO breaks two, the rest go back into a vesicle
-  if (drug !== "maoi" && (m === 1 || m === 4)) return { x: m === 1 ? 256 : 266, y: 50, o: 0.6, s: 0.5 };
-  return inVes;
-}
-
-/** Transmitter release, binding, reuptake and breakdown, with a drug picker. */
-export function Release({ d }: { d: ReleaseData }) {
-  const tx = d.transmitter ?? "serotonin";
-  const [step, setStep] = React.useState(0);
-  const [drug, setDrug] = React.useState<Drug>("none");
-  const cur = REL_STEPS[step];
-  const dr = DRUGS.find((x) => x.id === drug)!;
-  const affected = dr.steps.includes(step);
-  const signal = drug === "botox" || drug === "antag" ? 0 : drug === "amph" ? (step >= 3 ? 1 : 0) : step === 3 ? 1 : drug === "ssri" && step >= 4 ? 0.9 : 0;
-  const fused = drug !== "botox" && drug !== "amph" && step >= 2 && step <= 4;
-  return (
-    <figure className={card}>
-      <p className={label}>{d.title ? <Rich text={d.title} /> : `How ${tx} crosses a synapse`}</p>
-      <Sheet name="release" w={320} h={200} label={`${cur.name}. ${cur.text(tx)}${affected ? ` With ${dr.name}: ${dr.text(tx)}` : ""}`} className="mx-auto mt-3 max-w-[32rem]">
-        {/* axon and terminal */}
-        <R k="rel-axon" x={146} y={0} w={28} h={16} sw={2} fill={C.wash} fillStyle="solid" />
-        <P k="rel-term" d="M60 14 H260 Q280 14 280 34 V82 H40 V34 Q40 14 60 14 Z" sw={2} fill={C.wash} fillStyle="solid" />
-        <Label x={42} y={11} size={12}>nerve ending</Label>
-        {/* action potential */}
-        <circle cx="160" cy="6" r="5" fill={C.lime} stroke={C.ink} strokeWidth={1.5} style={{ opacity: step === 0 ? 1 : 0, transform: step === 0 ? "translateY(10px)" : "none", transition: "transform 900ms var(--ease-out-expo), opacity 300ms" }} />
-        {/* calcium channels */}
-        {[70, 190].map((x) => (
-          <R key={x} k={`rel-ca-${x}-${step >= 1}`} x={x - 6} y={76} w={12} h={12} sw={1.5} fill={step >= 1 ? C.lime : C.paper} fillStyle="solid" />
-        ))}
-        {step === 1 ? [70, 190].map((x) => <Label key={x} x={x} y={70} size={12} anchor="middle" color={C.blue}>Ca</Label>) : null}
-        <Label x={58} y={104} size={12} bold={false}>calcium channel</Label>
-        {/* vesicles */}
-        {VES.map(([x, y], k) => (
-          <g key={k} style={{ transform: fused ? `translateY(${78 - y - 10}px) scale(0.6)` : "none", transformBox: "fill-box", transformOrigin: "center", opacity: fused ? 0.35 : 1, transition: "transform 700ms var(--ease-out-expo), opacity 500ms" }}>
-            <E k={`rel-ves-${k}`} cx={x} cy={y} w={26} h={26} sw={1.5} fill={C.paper} fillStyle="solid" />
-          </g>
-        ))}
-        {drug === "botox" && step >= 2 ? <Label x={160} y={68} size={12} anchor="middle" color={C.red}>vesicles cannot fuse</Label> : null}
-        {/* MAO enzyme */}
-        <P k="rel-mao" d="M262 36 L271 31 A10 10 0 1 0 271 41 Z" sw={1.5} fill={C.soft} fillStyle="solid" />
-        <Label x={262} y={60} size={12} anchor="middle">MAO</Label>
-        {drug === "maoi" ? <P k="rel-mao-x" d="M254 28 l16 16 M270 28 l-16 16" stroke={C.red} sw={2.4} single /> : null}
-        {/* transporter */}
-        <R k="rel-tr" x={TRANSPORTER - 9} y={74} w={18} h={16} sw={1.5} fill={C.soft} fillStyle="solid" />
-        <Arrow k={`rel-tr-dir-${drug === "amph"}`} from={drug === "amph" ? [TRANSPORTER, 60] : [TRANSPORTER, 96]} to={drug === "amph" ? [TRANSPORTER, 96] : [TRANSPORTER, 60]} sw={1.4} />
-        <Label x={318} y={106} size={11} anchor="end" bold={false}>transporter</Label>
-        {drug === "ssri" ? <P k="rel-tr-x" d="M242 74 l16 16 M258 74 l-16 16" stroke={C.red} sw={2.4} single /> : null}
-        {/* amphetamine molecules */}
-        {drug === "amph" ? [0, 1].map((k) => (
-          <rect key={k} x={TRANSPORTER - 3} y="100" width="6" height="6" fill={C.red} style={{ transform: step >= 1 ? `translate(${k * 8 - 4}px, -44px) rotate(45deg)` : "rotate(45deg)", transformBox: "fill-box", transformOrigin: "center", transition: "transform 800ms var(--ease-out-expo)" }} />
-        )) : null}
-        <Label x={8} y={110} size={12} bold={false} color={C.soft}>gap</Label>
-        {/* next cell */}
-        <R k="rel-next" x={40} y={120} w={240} h={78} sw={2} fill={C.wash} fillStyle="solid" />
-        {RECEPTORS.map((x) => (
-          <g key={x}>
-            <P k={`rel-rec-${x}-${signal > 0}`} d={`M${x - 10} 120 V112 h6 v6 h8 v-6 h6 V120`} sw={1.5} fill={signal > 0 ? C.lime : C.paper} fillStyle="solid" />
-            {drug === "antag" ? <rect x={x - 4} y="111" width="8" height="7" fill={C.ink} style={{ opacity: step >= 2 ? 1 : 0, transition: "opacity 400ms" }} /> : null}
-          </g>
-        ))}
-        <Label x={232} y={138} size={12} bold={false}>receptors</Label>
-        <Label x={50} y={156} size={13}>Message to the next cell</Label>
-        <R k="rel-bar" x={50} y={164} w={220} h={12} sw={1.5} fill={C.paper} fillStyle="solid" />
-        <rect x="52" y="166" width="216" height="8" rx="2" fill={C.blue} style={{ transform: `scaleX(${signal})`, transformBox: "fill-box", transformOrigin: "0 50%", transition: "transform 700ms var(--ease-out-expo)" }} />
-        <Label x={160} y={192} size={12} anchor="middle" bold={false}>{signal >= 0.9 ? (drug === "ssri" && step >= 4 ? "still on: the message lasts longer" : drug === "amph" ? "strong, even without a signal" : "on") : "off"}</Label>
-        {/* molecules */}
-        {Array.from({ length: 6 }, (_, m) => {
-          const p = molPos(m, step, drug);
-          return <circle key={m} cx="0" cy="0" r="4" fill={C.lime} stroke={C.ink} strokeWidth={1} style={{ transform: `translate(${p.x}px, ${p.y}px) scale(${p.s})`, opacity: p.o, transition: `transform 900ms var(--ease-out-expo) ${m * 50}ms, opacity 500ms` }} />;
-        })}
-      </Sheet>
-      <StepPicker
-        steps={REL_STEPS.map((s, k) => ({
-          id: s.id,
-          name: s.name,
-          text: (
-            <>
-              {s.text(tx)}
-              {dr.steps.includes(k) ? <span className="mt-1 block font-semibold text-foreground">Changed by {dr.name.split(" (")[0]}</span> : null}
-            </>
-          ),
-        }))}
-        i={step}
-        onPick={setStep}
-        kind="release"
-      />
-      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Add a drug">
-        {DRUGS.map((x) => (
-          <button key={x.id} type="button" aria-pressed={drug === x.id} className={choiceCls(drug === x.id)} onClick={() => { setDrug(x.id); trackLearn({ type: "widget", kind: "release", item: x.id }); }}>{x.name}</button>
-        ))}
-      </div>
-      <p className={statusCls} key={drug} role="status" aria-live="polite">
-        {drug !== "none" ? <><span className="font-semibold">{dr.name}: </span>{dr.text(tx)}</> : null}
-      </p>
-      <Caption text={d.caption} />
-    </figure>
-  );
 }
 
 /* -------------------------------------------------------- thought record */

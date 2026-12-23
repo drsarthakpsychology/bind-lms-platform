@@ -7,6 +7,11 @@
 import type * as React from "react";
 import type { WidgetKind } from "@/lib/study/types";
 import * as visuals from "./visuals";
+import { BrainMap } from "./brain-map";
+import { Neuron } from "./neuron-widget";
+import { Pathways } from "./pathways-widget";
+import { Receptor } from "./receptor-widget";
+import { Release, Synapse } from "./synapse-widget";
 import * as a1 from "./animations";
 import * as a2 from "./animations2";
 import * as a3 from "./animations3";
@@ -29,11 +34,11 @@ export function placeholderRem(): number {
 }
 
 export const HEAVY_WIDGETS: Partial<Record<WidgetKind, Loose>> = {
-  flow: L(visuals.Flow), curve: L(visuals.Curve), layers: L(visuals.Layers), brainmap: L(visuals.BrainMap),
-  journey: L(a1.Journey), neuron: L(a1.Neuron), pathways: L(a1.Pathways), receptor: L(a1.Receptor),
+  flow: L(visuals.Flow), curve: L(visuals.Curve), layers: L(visuals.Layers), brainmap: L(BrainMap),
+  journey: L(a1.Journey), neuron: L(Neuron), pathways: L(Pathways), receptor: L(Receptor),
   conditioning: L(a2.Conditioning), memoryflow: L(a2.MemoryFlow), stress: L(a2.StressResponse), timeline: L(a2.Timeline), compare: L(a2.Compare),
   attention: L(a3.Attention), dissonance: L(a3.Dissonance), conservation: L(a3.Conservation), experiment: L(a3.Experiment), illusion: L(a3.Illusion),
-  release: L(a4.Release), thoughtrecord: L(a4.ThoughtRecord), hypnogram: L(a4.Hypnogram), strange: L(a4.Strange),
+  release: L(Release), synapse: L(Synapse), thoughtrecord: L(a4.ThoughtRecord), hypnogram: L(a4.Hypnogram), strange: L(a4.Strange),
   nervoussystem: L(NervousSystem), brainexplorer: L(BrainExplorer), actionpotential: L(ActionPotential), synapse3d: L(SynapseScene),
   genogram: L(Genogram), hpaloop: L(HpaLoop), brainslicer: L(BrainSlicer), amesroom: L(AmesRoom), figure: L(Figure),
 };

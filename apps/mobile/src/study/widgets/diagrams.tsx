@@ -1,12 +1,10 @@
 import * as React from "react";
 import { View } from "react-native";
-import Animated, { Easing, useAnimatedProps, useReducedMotion, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
 import Svg, { Circle, G, Line, SvgXml, Text as SvgText } from "react-native-svg";
 
 import { reasonOf } from "@/api/errors";
-import type { Figure, FigureData, FlowData, LayersData, SynapseData } from "@/api/contract";
+import type { Figure, FigureData, FlowData, LayersData } from "@/api/contract";
 import { useFigure } from "@/api/queries";
-import { Button } from "@/ds/button";
 import { Skeleton } from "@/ds/parts";
 import { T } from "@/ds/text";
 import { haptic } from "@/lib/haptics";
@@ -224,70 +222,6 @@ export function LayersWidget({ d }: { d: LayersData }) {
         })}
       </SketchSheet>
       {on !== null ? <Rich text={d.layers[on]!.detail} v="reading" /> : <T v="small" tone="muted">Tap a layer to read about it.</T>}
-    </WidgetFrame>
-  );
-}
-
-/* ---------------------------------------------------------------- synapse */
-
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-
-function Transmitter({ x, t, color }: { x: number; t: SharedValue<number>; color: string }) {
-  const props = useAnimatedProps(() => ({ cy: 92 + t.value * 64, opacity: t.value > 0 && t.value < 1 ? 1 : 0.0001 }));
-  return <AnimatedCircle cx={x} r={4} fill={color} animatedProps={props} />;
-}
-
-const DRUG: Record<SynapseData["drug"], { name: string; what: string }> = {
-  none: { name: "No medicine", what: "Serotonin is released, binds, then is pumped back into the first cell and broken down." },
-  ssri: { name: "SSRI", what: "The reuptake pump is blocked, so serotonin stays in the gap longer and keeps binding." },
-  snri: { name: "SNRI", what: "Serotonin and noradrenaline pumps are both blocked, so both stay in the gap longer." },
-  maoi: { name: "MAOI", what: "The enzyme that breaks serotonin down is blocked, so more is stored and released." },
-};
-
-export function SynapseWidget({ d }: { d: SynapseData }) {
-  const c = useTheme();
-  const reduce = useReducedMotion();
-  const t = useSharedValue(0);
-  const [fired, setFired] = React.useState(0);
-  const fire = () => {
-    haptic.select();
-    t.set(0);
-    t.set(withTiming(1, { duration: reduce ? 0 : 1400, easing: Easing.inOut(Easing.quad) }));
-    setFired((n) => n + 1);
-  };
-  const drug = DRUG[d.drug] ?? DRUG.none;
-  const blockPump = d.drug === "ssri" || d.drug === "snri";
-  return (
-    <WidgetFrame label="Synapse" title={`What ${drug.name === "No medicine" ? "happens at a synapse" : `an ${drug.name} does`}`} caption={d.caption} testID="w-synapse">
-      <SketchSheet name={`synapse-${d.drug}`} w={W} h={230} label={`A synapse. ${drug.what}`}>
-        <P k="syn-pre" d="M40 20 L280 20 L280 70 Q160 110 40 70 Z" fill={C.wash} fillStyle="solid" sw={2} />
-        <P k="syn-post" d="M40 210 L280 210 L280 168 Q160 140 40 168 Z" fill={C.wash} fillStyle="solid" sw={2} />
-        {[100, 140, 180, 220].map((x, i) => (
-          <E key={x} k={`syn-v${i}`} cx={x} cy={52} w={22} h={22} fill={C.paper} fillStyle="solid" sw={1.4} />
-        ))}
-        {[110, 160, 210].map((x, i) => (
-          <R key={x} k={`syn-r${i}`} x={x - 8} y={150} w={16} h={12} fill={C.blue} fillStyle="solid" sw={1.2} />
-        ))}
-        <R k="syn-pump" x={262} y={70} w={18} h={22} fill={blockPump ? C.red : C.lime} fillStyle="solid" sw={1.4} />
-        {blockPump ? <L k="syn-pump-x" x1={256} y1={66} x2={286} y2={96} stroke={C.ink} sw={2.4} /> : null}
-        {d.drug === "maoi" ? (
-          <>
-            <E k="syn-mao" cx={64} cy={44} w={26} h={18} fill={C.red} fillStyle="solid" sw={1.2} />
-            <L k="syn-mao-x" x1={52} y1={34} x2={76} y2={54} stroke={C.ink} sw={2.4} />
-          </>
-        ) : null}
-        <Label x={160} y={16} size={12} anchor="middle" bold={false} color={C.soft}>
-          first cell
-        </Label>
-        <Label x={160} y={226} size={12} anchor="middle" bold={false} color={C.soft}>
-          next cell
-        </Label>
-        {[112, 136, 160, 184, 208].map((x) => (
-          <Transmitter key={x} x={x} t={t} color={c.sk.blue} />
-        ))}
-      </SketchSheet>
-      <T>{drug.what}</T>
-      <Button kind="quiet" label={fired ? "Send another signal" : "Send a signal"} onPress={fire} testID="synapse-fire" />
     </WidgetFrame>
   );
 }

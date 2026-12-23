@@ -1,19 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { DA_PATHS } from "@/components/study/animations";
+import { PathwaysPicture } from "@/components/study/pathways-widget";
+import { DA_PATHS, type PathId } from "@/lib/models/dopamine";
 import { Choice, Fact, Figure, Say } from "@/components/sketch/ink";
-import { PathwaysArt, type PathId } from "@/components/sketch/pathways-art";
 
 type Block = "none" | "d2" | "d2-2a" | "partial";
-
-/** How much dopamine still gets through: 1 is normal flow. */
-function flow(id: PathId, block: Block): number {
-  if (block === "none") return 1;
-  if (block === "partial") return 0.55;
-  if (block === "d2-2a" && id !== "mesolimbic") return 0.6;
-  return 0.2;
-}
 
 export function PathwaysSketch({ medName, caption, atypical, partial = false, focus }: { medName: string; caption?: string; atypical: boolean; partial?: boolean; focus?: PathId }) {
   const own: Block = partial ? "partial" : atypical ? "d2-2a" : "d2";
@@ -30,7 +22,7 @@ export function PathwaysSketch({ medName, caption, atypical, partial = false, fo
   ];
   return (
     <Figure title={mine ? `${medName} on the four dopamine pathways` : "What an antipsychotic does on the dopamine pathways"}>
-      <PathwaysArt pick={pick} flow={(id) => flow(id, block)} block={block} label={`Brain cut down the middle, front to the left, with the four dopamine pathways; ${sel.name} picked`} />
+      <PathwaysPicture pick={pick} drug={block} onPick={setPick} />
       <Choice label="Pathway" value={pick} onChange={setPick} options={DA_PATHS.map((p) => ({ id: p.id, name: p.name }))} />
       <Choice label="Medicine" value={block} onChange={setBlock} options={blocks.map((b) => ({ ...b, name: mine && b.id === own ? `${b.name} (${medName.toLowerCase()})` : b.name }))} />
       <Say live>

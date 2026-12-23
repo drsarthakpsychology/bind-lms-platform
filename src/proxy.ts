@@ -190,6 +190,6 @@ export const config = {
      * Run on everything except static assets and image optimization files,
      * so we're not paying the session-refresh cost on every font/image request.
      */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|bin)$).*)",
   ],
 };

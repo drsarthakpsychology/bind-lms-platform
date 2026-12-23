@@ -99,6 +99,13 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // 3D model files carry a version number in their name.
+        source: "/models/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
         // Agent discovery — Link headers per RFC 8288 point machines at the
         // machine-readable resources (RFC 9727 API catalog).
         source: "/",

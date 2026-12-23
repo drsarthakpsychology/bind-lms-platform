@@ -12,9 +12,13 @@ import { Rich } from "../rich";
 import { BrainExplorerWidget } from "./brain-explorer";
 import { BrainMapWidget } from "./brainmap";
 import { CurveWidget } from "./curves";
-import { FigureWidget, FlowWidget, LayersWidget, SynapseWidget } from "./diagrams";
-import { ActionPotentialWidget, AmesRoomWidget, AttentionWidget, BrainSlicerWidget, ConservationWidget, DissonanceWidget, GenogramWidget, HpaLoopWidget, HypnogramWidget, IllusionWidget, JourneyWidget, NervousSystemWidget, NeuronWidget, PathwaysWidget, ReceptorWidget, ReleaseWidget, StrangeWidget, Synapse3dWidget } from "./scenes";
+import { FigureWidget, FlowWidget, LayersWidget } from "./diagrams";
+import { ActionPotentialWidget, AmesRoomWidget, AttentionWidget, ConservationWidget, DissonanceWidget, GenogramWidget, HpaLoopWidget, HypnogramWidget, IllusionWidget, JourneyWidget, NervousSystemWidget, StrangeWidget } from "./scenes";
 import { ConditioningWidget, MemoryFlowWidget, StressWidget } from "./learning";
+import { BrainSlicerWidget, PathwaysWidget } from "./brain-models";
+import { NeuronWidget } from "./neuron";
+import { ReceptorWidget } from "./receptor";
+import { ReleaseWidget, Synapse3dWidget, SynapseWidget } from "./synapse";
 import { BuildWidget, CompareWidget, DecideWidget, ExperimentWidget, GuessWidget, MoodlineWidget, RevealWidget, SortWidget, ThoughtRecordWidget, TimelineWidget, WorkedWidget } from "./interactive";
 
 /**

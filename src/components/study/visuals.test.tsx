@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, beforeAll } from "vitest";
-import { BrainMap, Curve, Flow, Layers, phi } from "./visuals";
+import { BrainMap } from "./brain-map";
+import { Curve, Flow, Layers, phi } from "./visuals";
 import { Compare, Conditioning, MemoryFlow, StressResponse, Timeline, shuffleOrder } from "./animations2";
 
 beforeAll(() => {
@@ -45,7 +46,10 @@ describe("visual widgets", () => {
   });
 });
 
-import { Journey, Neuron, Pathways, Receptor } from "./animations";
+import { Journey } from "./animations";
+import { Neuron, spikesFor } from "./neuron-widget";
+import { Pathways } from "./pathways-widget";
+import { Receptor } from "./receptor-widget";
 describe("curves", () => {
   const said = () => screen.getAllByRole("status").at(-1)!;
   it("forgetting flattens at about a fifth, as measured, and reviews lift it", () => {
@@ -107,19 +111,45 @@ describe("animated explainers", () => {
   it("neuron is all or none", () => {
     render(<Neuron d={{}} />);
     fireEvent.change(screen.getByRole("slider"), { target: { value: "20" } });
-    fireEvent.click(screen.getByRole("button", { name: /Fire/ }));
-    expect(screen.getAllByRole("status").at(-1)).toHaveTextContent(/Below threshold/);
+    fireEvent.click(screen.getByRole("button", { name: /Hold the push/ }));
+    expect(screen.getAllByRole("status").at(-1)).toHaveTextContent(/No spike/);
+  });
+  it("a stronger push gives more spikes of the same size", () => {
+    expect([0, 49, 50, 75, 100].map(spikesFor)).toEqual([0, 0, 1, 5, 8]);
+    render(<Neuron d={{}} />);
+    fireEvent.change(screen.getByRole("slider"), { target: { value: "100" } });
+    fireEvent.click(screen.getByRole("button", { name: /Hold the push/ }));
+    expect(screen.getAllByRole("status").at(-1)).toHaveTextContent(/8 spikes.*same size/);
   });
   it("pathways explain blocker effects", () => {
     render(<Pathways d={{ system: "dopamine" }} />);
-    fireEvent.click(screen.getAllByRole("button", { name: "Nigrostriatal" })[0]);
-    fireEvent.click(screen.getByRole("button", { name: /Add a D2 blocker/ }));
-    expect(screen.getAllByRole("status").at(-1)).toHaveTextContent(/Movement side effects/);
+    fireEvent.click(screen.getAllByRole("button", { name: "Nigrostriatal" })[1]);
+    expect(screen.getAllByRole("status")[0]).toHaveTextContent(/Movement side effects/);
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "partial" } });
+    expect(screen.getAllByRole("status")[0]).toHaveTextContent(/stiffness is uncommon/);
   });
   it("receptor shows partial agonist", () => {
     render(<Receptor d={{ receptor: "D2" }} />);
-    fireEvent.click(screen.getByRole("button", { name: "Partial agonist" }));
-    expect(screen.getAllByRole("status").at(-1)).toHaveTextContent(/half/);
+    fireEvent.click(screen.getByRole("button", { name: /Partial agonist/ }));
+    expect(screen.getAllByRole("status").at(-1)).toHaveTextContent(/signal goes down/);
+    fireEvent.click(screen.getByRole("button", { name: "Little" }));
+    expect(screen.getAllByRole("status").at(-1)).toHaveTextContent(/signal goes up/);
+  });
+  it("a benzodiazepine boosts GABA and does nothing alone; it is never a full agonist", () => {
+    render(<Receptor d={{ receptor: "GABA-A (benzodiazepine site)" }} />);
+    expect(screen.queryByRole("button", { name: /Full agonist/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Benzodiazepine" }));
+    expect(screen.getByRole("status")).toHaveTextContent(/not a full agonist/);
+    fireEvent.click(screen.getByRole("button", { name: "No GABA" }));
+    expect(screen.getByRole("status")).toHaveTextContent(/stays shut/);
+  });
+  it("NMDA opens only with glutamate and an excited cell, and ketamine blocks the open pore", () => {
+    render(<Receptor d={{ receptor: "NMDA" }} />);
+    expect(screen.getByRole("status")).toHaveTextContent(/magnesium still stops up/);
+    fireEvent.click(screen.getByRole("button", { name: "Already excited" }));
+    expect(screen.getByRole("status")).toHaveTextContent(/Calcium flows in/);
+    fireEvent.click(screen.getByRole("button", { name: "Ketamine" }));
+    expect(screen.getByRole("status")).toHaveTextContent(/Calcium stops flowing/);
   });
 });
 

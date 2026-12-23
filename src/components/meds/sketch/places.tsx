@@ -6,37 +6,35 @@
  * (zolpidem), and what a beta blocker quietens in the body (propranolol).
  */
 import * as React from "react";
-import { BRAIN, Brain } from "@/components/sketch/brain";
+import { ModelView } from "@/components/models3d/model-view";
+import { BrainStill } from "@/components/models3d/still";
+import type { RegionId } from "@/components/models3d/core/brain-info";
+import type { BrainLook } from "@/components/models3d/core/states";
+import { bestView, partName, partsInPlay } from "@/lib/models/brain-parts";
 import { Body } from "@/components/sketch/body";
 import { Arrow, C, Callout, Choice, Cv, Fact, Figure, Label, L, P, R, Say, Sheet } from "@/components/sketch/ink";
 
 /* ---------------------------------------------------------------- brain map */
 
-const REGION: Record<string, { spot: keyof typeof BRAIN; lines: string[]; x: number; y: number; to: [number, number] }> = {
-  hypothalamus: { spot: "scn", lines: ["body clock", "(hypothalamus)"], x: 12, y: 262, to: [188, 212] },
-  prefrontal: { spot: "prefrontal", lines: ["frontal cortex"], x: 12, y: 22, to: [74, 118] },
-};
-
+/** Where the medicine acts, on the shared 3D brain. Tap a line to turn the brain to that part. */
 export function BrainMapSketch({ title, focus, notes, caption }: { title: string; focus: string[]; notes: Record<string, string>; caption?: string }) {
-  const shown = focus.filter((f) => REGION[f]);
+  const shown = React.useMemo(() => partsInPlay({ focus }), [focus]);
+  const [pick, setPick] = React.useState<RegionId | null>(shown[0] ?? null);
+  const look = React.useMemo<BrainLook>(() => ({ focus: shown, pick, view: bestView(pick), marks: shown.length > 1, name: pick ? partName(pick) : undefined }), [shown, pick]);
+  const choose = (id: string | null) => { if (id && shown.includes(id as RegionId)) setPick(id as RegionId); };
   return (
     <Figure title={title}>
-      <Sheet name="brainmap" w={400} h={316} label={`Brain from the side, marking ${shown.map((f) => REGION[f].lines.join(" ")).join(" and ")}`}>
-        <g transform="translate(0 26)">
-          <Brain shade={shown.map((f) => REGION[f].spot)} />
-        </g>
-        {shown.map((f, i) => (
-          <Callout key={f} k={`reg-${f}`} x={REGION[f].x} y={REGION[f].y} lines={[`${i + 1}. ${REGION[f].lines[0]}`, ...REGION[f].lines.slice(1)]} to={REGION[f].to} active />
-        ))}
-      </Sheet>
+      <ModelView kind="brain" state={look} onPick={choose} label={`The brain in 3D${pick ? `, ${partName(pick)} picked` : ""}.`} flat={<BrainStill focus={shown} pick={pick} inside={bestView(pick) !== "side"} onPick={choose} label="The brain from the left side" />} />
       <Say>
         <ol className="space-y-1.5">
           {shown.map((f, i) => (
             <li key={f}>
-              <span className="font-semibold">
-                {i + 1}. {REGION[f].lines.join(" ")}:{" "}
-              </span>
-              {notes[f]}
+              <button type="button" aria-pressed={pick === f} onClick={() => setPick(f)} className="min-h-11 text-left">
+                <span className={pick === f ? "font-semibold text-link" : "font-semibold"}>
+                  {i + 1}. {partName(f)}:{" "}
+                </span>
+                {notes[f]}
+              </button>
             </li>
           ))}
         </ol>

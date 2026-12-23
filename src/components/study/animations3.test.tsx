@@ -2,7 +2,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, beforeAll } from "vitest";
 import { Attention, Conservation, Dissonance, Experiment, Illusion } from "./animations3";
-import { Hypnogram, Release, Strange, ThoughtRecord } from "./animations4";
+import { Hypnogram, Strange, ThoughtRecord } from "./animations4";
+import { Release, Synapse } from "./synapse-widget";
 import { parseBlocks } from "@/lib/study/parse";
 
 beforeAll(() => {
@@ -81,17 +82,28 @@ describe("third wave widgets", () => {
     expect(screen.getByText(/Real: 85%/)).toBeInTheDocument();
   });
 
-  it("release: every step is listed; SSRI marks reuptake as changed", () => {
-    render(<Release d={{}} />);
-    expect(screen.getByText(/Transporter pumps/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^(Back|Next|Play)/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /Reuptake/ }));
-    expect(screen.getAllByRole("status")[0]).toHaveTextContent("Showing 5: Reuptake");
-    fireEvent.click(screen.getByRole("button", { name: /SSRI/ }));
-    expect(last()).toHaveTextContent(/cannot be pulled back/);
-    expect(screen.getByRole("button", { name: /Reuptake/ })).toHaveTextContent(/Changed by SSRI/);
-    fireEvent.click(screen.getByRole("button", { name: /Botulinum/ }));
-    expect(last()).toHaveTextContent(/nothing is released/);
+  it("release: steps go forward, a medicine asks for a guess first, and names fit the messenger", () => {
+    render(<Release d={{ transmitter: "dopamine" }} />);
+    expect(screen.getByText(/1 of 6: Signal arrives/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^Next/ }));
+    expect(screen.getByText(/2 of 6: Calcium enters/)).toBeInTheDocument();
+    // an SSRI does nothing at a dopamine synapse, so it is not offered there
+    expect(screen.queryByRole("button", { name: /SSRI/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Haloperidol/ }));
+    expect(screen.queryByText(/finds its place taken/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "It does not get through" }));
+    expect(screen.getByText(/finds its place taken/)).toHaveTextContent(/^Yes\./);
+  });
+  it("synapse: an SNRI blocks two pumps, an MAOI the enzyme, and the delay is explained", () => {
+    const { unmount } = render(<Synapse d={{ drug: "snri" }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add an SNRI" }));
+    expect(screen.getByRole("status")).toHaveTextContent(/two pumps.*autoreceptors/);
+    unmount();
+    render(<Synapse d={{ drug: "maoi" }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add an MAOI" }));
+    expect(screen.getByRole("status")).toHaveTextContent(/MAO enzyme/);
+    fireEvent.click(screen.getByRole("button", { name: "Weeks later" }));
+    expect(screen.getByRole("status")).toHaveTextContent(/Mood usually lifts/);
   });
 
   it("thought record: trap feedback and the re-rating change", () => {

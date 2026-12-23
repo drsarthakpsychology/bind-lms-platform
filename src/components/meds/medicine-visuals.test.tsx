@@ -23,10 +23,10 @@ const PICTURES = MEDS.flatMap((med) => {
 });
 
 describe("medicine pictures", () => {
-  it("each page's picture renders, hand-drawn or as a labelled study figure", () => {
+  it("each page's picture renders, hand-drawn, in 3D or as a labelled study figure", () => {
     for (const { id, d } of PICTURES) {
       const { container, unmount } = render(<MedicineDiagram d={d} />);
-      expect(container.querySelector(d.kind === "figure" ? "svg[data-fig]" : "svg[data-sketch]"), `${id} ${d.kind}`).toBeTruthy();
+      expect(container.querySelector(d.kind === "figure" ? "svg[data-fig]" : "svg[data-sketch], [data-model]"), `${id} ${d.kind}`).toBeTruthy();
       unmount();
     }
   });

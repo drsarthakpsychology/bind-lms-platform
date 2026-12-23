@@ -2,11 +2,12 @@
 
 import * as React from "react";
 import * as THREE from "three";
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { glass, loadBrain, loadShape } from "@/components/models3d/core/brain-model";
 import { Glow, ParticleFlow } from "./fx";
 import { CameraRig, Pulse, Stage, Tube, segs, useLitPaths, useQuality } from "./three-kit";
 import type { V3 } from "./kit";
-import { AUTO, BODY, CHAIN, LEVEL_VIEW, LIMBS, PARA, PARTS, PATHS, SOMATIC, SYMP, levelShows, type Part } from "./nervous-system-data";
+import { AUTO, BODY, CHAIN, LEVEL_VIEW, PARA, PARTS, PATHS, SOMATIC, SYMP, levelShows, type Part } from "./nervous-system-data";
 import type { NsViewProps } from "./nervous-system";
 
 /** The nervous system body in 3D: a glass body with brain, cord, nerves and organs that respond. */
@@ -20,35 +21,46 @@ export default React.memo(function NervousSystem3D(p: NsViewProps) {
   );
 });
 
-const SKIN = "#c9a98f";
 const tap = (fn: () => void) => (e: ThreeEvent<MouseEvent>) => {
   if (e.delta > 8) return;
   e.stopPropagation();
   fn();
 };
 
-function Limb({ a, b, r }: { a: V3; b: V3; r: number }) {
-  const { pos, quat, len } = React.useMemo(() => {
-    const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b);
-    const dir = vb.clone().sub(va);
-    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
-    return { pos: va.clone().add(vb).multiplyScalar(0.5), quat: q, len: dir.length() };
-  }, [a, b]);
-  return (
-    <mesh position={pos} quaternion={quat}>
-      <capsuleGeometry args={[r, len, 4, 10]} />
-      <meshStandardMaterial color={SKIN} transparent opacity={0.28} depthWrite={false} roughness={0.8} />
-    </mesh>
-  );
+/** The clear body: one smooth shape whose edges catch the light, so nerves and organs show through. */
+function Body({ dark }: { dark: boolean }) {
+  const [geo, setGeo] = React.useState<THREE.BufferGeometry | null>(null);
+  const invalidate = useThree((st) => st.invalidate);
+  const mat = React.useMemo(() => {
+    const m = glass(dark ? "#d9c3b2" : "#a07a60");
+    m.uniforms.o.value = 1;
+    return m;
+  }, [dark]);
+  React.useEffect(() => () => mat.dispose(), [mat]);
+  React.useEffect(() => {
+    let on = true;
+    let made: THREE.BufferGeometry | null = null;
+    loadShape("/models/body-1.bin").then((d) => {
+      if (!on || !d.pieces[0]) return;
+      made = shapeOf(d.pieces[0].geo);
+      setGeo(made);
+      invalidate();
+    }, () => {});
+    return () => {
+      on = false;
+      made?.dispose();
+    };
+  }, [invalidate]);
+  return geo ? <mesh geometry={geo} material={mat} renderOrder={5} raycast={() => null} /> : null;
 }
 
-function Skin({ opacity = 0.28, children, ...rest }: { opacity?: number; children: React.ReactNode } & React.ComponentProps<"mesh">) {
-  return (
-    <mesh {...rest}>
-      {children}
-      <meshStandardMaterial color={SKIN} transparent opacity={opacity} depthWrite={false} roughness={0.8} />
-    </mesh>
-  );
+function shapeOf(p: { position: Float32Array; normal: Float32Array; color: Float32Array; index: Uint32Array }) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(p.position, 3));
+  g.setAttribute("normal", new THREE.BufferAttribute(p.normal, 3));
+  g.setAttribute("color", new THREE.BufferAttribute(p.color, 3));
+  g.setIndex(new THREE.BufferAttribute(p.index, 1));
+  return g;
 }
 
 /** Glowing particles that stream along a set of paths (the autonomic outflow). */
@@ -92,26 +104,32 @@ function Adrenaline({ on, color }: { on: boolean; color: string }) {
   );
 }
 
+/** The same real brain as everywhere else, small, inside the head. Facing the student: its front (-x) turns to +z. */
 function Brain({ opacity, color }: { opacity: number; color: string }) {
-  const q = useQuality();
-  const geo = React.useMemo(() => {
-    const g = new THREE.SphereGeometry(1, segs(40, q), segs(28, q));
-    const pos = g.attributes.position as THREE.BufferAttribute;
-    const v = new THREE.Vector3();
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i);
-      const bump = 1 + 0.045 * Math.sin(v.x * 17 + v.y * 9) * Math.sin(v.z * 15 - v.y * 11) - (Math.abs(v.x) < 0.07 && v.y > 0 ? 0.08 : 0);
-      v.multiplyScalar(bump);
-      pos.setXYZ(i, v.x * BODY.brain.r[0], v.y * BODY.brain.r[1], v.z * BODY.brain.r[2]);
-    }
-    g.computeVertexNormals();
-    return g;
-  }, [q]);
-  React.useEffect(() => () => geo.dispose(), [geo]);
+  const [geos, setGeos] = React.useState<THREE.BufferGeometry[]>([]);
+  const invalidate = useThree((st) => st.invalidate);
+  React.useEffect(() => {
+    let on = true;
+    let made: THREE.BufferGeometry[] = [];
+    loadBrain(true).then((d) => {
+      if (!on) return;
+      made = d.pieces.filter((p) => p.mesh === "cortex" || p.id === "cerebellum" || p.id === "pons" || p.id === "medulla").map((p) => shapeOf(p.geo));
+      setGeos(made);
+      invalidate();
+    }, () => {});
+    return () => {
+      on = false;
+      made.forEach((g) => g.dispose());
+    };
+  }, [invalidate]);
   return (
-    <mesh geometry={geo} position={BODY.brain.c}>
-      <meshStandardMaterial color={color} roughness={0.55} transparent opacity={opacity} />
-    </mesh>
+    <group position={BODY.brain.c} rotation={[0, Math.PI / 2, 0]} scale={0.145}>
+      {geos.map((g, i) => (
+        <mesh key={i} geometry={g}>
+          <meshStandardMaterial color={color} vertexColors roughness={0.55} transparent={opacity < 1} opacity={opacity} />
+        </mesh>
+      ))}
+    </group>
   );
 }
 
@@ -144,25 +162,13 @@ function Scene({ mode, journey, auto, level, onPart, colors }: NsViewProps) {
     bladder.current?.scale.setScalar(0.075 * (0.85 + a.bladder * 0.35 + (auto === "rest" && mode === "auto" ? Math.sin(t * 2) * 0.03 : 0)));
     if (markers.current) markers.current.children.forEach((c, i) => c.scale.setScalar(1 + 0.18 * Math.sin(t * 3 + i)));
   });
-  const nerve = colors.fg === "#ededed" || colors.bg.startsWith("#1") || colors.bg.startsWith("#0") ? "#d9b65a" : "#b8902f";
+  const isDark = colors.fg === "#ededed" || colors.bg.startsWith("#1") || colors.bg.startsWith("#0");
+  const nerve = isDark ? "#d9b65a" : "#b8902f";
   const sense = colors.brand;
   const motor = colors.danger;
   return (
     <group>
-      {/* the body */}
-      <Skin position={BODY.head.c} scale={BODY.head.r} opacity={0.16}><sphereGeometry args={[1, segs(24, q), segs(18, q)]} /></Skin>
-      <Skin position={[0, 1.27, -0.02]}><cylinderGeometry args={[0.09, 0.11, 0.22, 12]} /></Skin>
-      <Skin position={[0, 0.62, 0]} scale={[1.18, 1, 0.62]}><capsuleGeometry args={[0.38, 0.62, q ? 6 : 3, segs(16, q)]} /></Skin>
-      <Skin position={[0, -0.05, 0]} scale={[0.36, 0.2, 0.24]}><sphereGeometry args={[1, 16, 12]} /></Skin>
-      {LIMBS.map((l) => (
-        <group key={l.id}>
-          <Limb a={l.pts[0]} b={l.pts[1]} r={l.r} />
-          <Limb a={l.pts[1]} b={l.pts[2]} r={l.r * 0.85} />
-        </group>
-      ))}
-      <Skin position={[-0.8, -0.2, 0.12]} scale={[0.07, 0.11, 0.05]} opacity={0.3}><sphereGeometry args={[1, 12, 10]} /></Skin>
-      <Skin position={[0.8, -0.2, 0.12]} scale={[0.07, 0.11, 0.05]} opacity={0.3}><sphereGeometry args={[1, 12, 10]} /></Skin>
-      {[-0.27, 0.27].map((x) => <Skin key={x} position={[x, -1.9, 0.08]} scale={[0.08, 0.05, 0.16]} opacity={0.3}><sphereGeometry args={[1, 12, 10]} /></Skin>)}
+      <Body dark={isDark} />
 
       {/* brain and spinal cord */}
       <Brain opacity={show.brain ? 1 : 0.25} color="#ee9fae" />
@@ -190,19 +196,19 @@ function Scene({ mode, journey, auto, level, onPart, colors }: NsViewProps) {
       {/* organs */}
       <Glow position={BODY.heart} color="#ff5a3c" size={0.5} opacity={mode === "auto" && auto === "fight" ? 0.7 : 0} visible={mode === "auto" && auto === "fight"} />
       <group ref={heart} position={BODY.heart}>
-        <mesh scale={[0.085, 0.1, 0.08]} rotation={[0, 0, -0.5]}>
+        <mesh scale={[0.12, 0.14, 0.11]} rotation={[0, 0, -0.5]}>
           <sphereGeometry args={[1, 18, 14]} />
           <meshStandardMaterial color="#c4271b" roughness={0.45} emissive="#5a0a05" emissiveIntensity={mode === "auto" && auto === "fight" ? 0.8 : 0.2} />
         </mesh>
       </group>
       {BODY.lungs.map((pos, i) => (
-        <mesh key={i} ref={(m) => { lungs.current[i] = m; }} position={pos} scale={[0.15, 0.26, 0.14]}>
+        <mesh key={i} ref={(m) => { lungs.current[i] = m; }} position={pos} scale={[0.155, 0.27, 0.15]}>
           <sphereGeometry args={[1, 16, 12]} />
           <meshStandardMaterial color="#9cc3ea" transparent opacity={show.organs || mode !== "map" ? 0.55 : 0.2} depthWrite={false} roughness={0.7} />
         </mesh>
       ))}
       <group ref={gut} position={BODY.stomach}>
-        <mesh scale={[0.11, 0.07, 0.06]} rotation={[0, 0, 0.4]}>
+        <mesh scale={[0.14, 0.09, 0.085]} rotation={[0, 0, 0.4]}>
           <sphereGeometry args={[1, 14, 10]} />
           <meshStandardMaterial color="#d79a5c" roughness={0.6} />
         </mesh>
@@ -222,11 +228,11 @@ function Scene({ mode, journey, auto, level, onPart, colors }: NsViewProps) {
       {BODY.eyes.map((pos, i) => (
         <group key={i} position={pos}>
           <mesh>
-            <sphereGeometry args={[0.042, 14, 10]} />
+            <sphereGeometry args={[0.036, 18, 14]} />
             <meshStandardMaterial color="#ffffff" roughness={0.3} />
           </mesh>
-          <mesh ref={(m) => { pupils.current[i] = m; }} position={[0, 0, 0.041]}>
-            <circleGeometry args={[0.02, 16]} />
+          <mesh ref={(m) => { pupils.current[i] = m; }} position={[0, 0, 0.0352]}>
+            <circleGeometry args={[0.014, 20]} />
             <meshBasicMaterial color="#111111" />
           </mesh>
         </group>
