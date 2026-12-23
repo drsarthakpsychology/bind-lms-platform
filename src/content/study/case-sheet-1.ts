@@ -156,10 +156,10 @@ Psychologists have the same duty in spirit. Their professional code asks for rec
 
 :::mcq
 Q: Which entry follows good practice?
-- "Patient is attention-seeking."
+- "Patient is attention-seeking; cut herself after an argument to make her family feel guilty."
 - *"Patient cut her forearm superficially after an argument; says, 'I wanted the pain inside to stop.'"
-- "Typical borderline."
-- "Drama queen."
+- "Typical borderline. Has cut herself again after an argument and will surely do it again soon."
+- "Drama queen. Small cut on the forearm after an argument, nothing to worry about this time."
 > The line about cutting describes the act and quotes her, so a reader can judge for themselves. "Attention-seeking" is an opinion about her motive. "Typical borderline" is a label with no evidence. "Drama queen" is an insult.
 
 Q: "If it is not written, it did not happen" mainly reflects the case sheet's role as a:
@@ -360,13 +360,13 @@ Q: A patient's statement that he has felt hopeless for four months belongs in:
 - The MSE under mood
 - *The history of present illness
 - Premorbid personality
-- Family history
+- Family history, at the start
 > He is telling you about the past four months, so it goes in the history of present illness. The MSE under mood holds what he says and shows today. Premorbid personality is about the time before the illness. Family history is about relatives.
 
 Q: Information about a patient's school performance belongs in:
-- HPI
+- HPI, first lines
 - *Personal history
-- MSE
+- MSE, cognition
 - Formulation
 > School belongs to the life story, which is personal history. The HPI covers only this illness. The MSE covers only today. The formulation explains facts and is not the place where they are first written.
 :::
@@ -501,10 +501,10 @@ Also write **which language** you used, and whether someone interpreted. A sympt
 
 :::mcq
 Q: A patient says "my mind is blank". The best next step before writing a clinical term is to:
-- Write "thought block"
-- Write "dementia"
+- Write "thought block", since that is the usual term for a mind that stops suddenly
+- Write "dementia", since a blank mind usually means that the memory is failing him
 - *Clarify what he means: sudden stopping of thoughts, poor concentration, or emptiness of feeling
-- Ignore it
+- Ignore it, since many people say this when they are tired and it rarely has meaning
 > Clarify first, because "blank" can mean three different things. "Thought block" is a sudden stop in the flow of thought, and you do not know that yet. "Dementia" is a diagnosis made from a single phrase. To ignore it may lose an important symptom.
 :::
 
@@ -678,17 +678,17 @@ Did you see that Mr R says nothing is wrong? You still write it. The gap between
 
 :::mcq
 Q: A brother who lives in another city and phones once a month is best described as an informant who is:
-- Reliable and adequate
+- Reliable and adequate for the whole of the illness
 - *Possibly reliable but inadequate for recent events
-- Unreliable and inadequate
-- Not worth recording
+- Unreliable and inadequate for any part of the history
+- Not worth recording, as he lives in another city
 > He is honest as far as you know, but a monthly call cannot show him last week, so he is possibly reliable but inadequate for recent events. Reliable and adequate would need close contact. Unreliable and inadequate assumes a dishonesty you have no reason to suspect. Not worth recording is wrong, because he may know the childhood well.
 
 Q: Chief complaints should be written:
-- In alphabetical order
-- In order of severity only
+- In alphabetical order, so that they are easy to find
+- In order of severity only, with the worst one first
 - *In chronological order of onset, with durations
-- As diagnoses
+- As diagnoses, with the likely code next to each one
 > Chronological order of onset, with durations, lets the reader see how the illness grew. Alphabetical order says nothing about the illness. In order of severity only, the start of the story is lost. As diagnoses, they would be your opinion and not the complaint.
 :::
 
@@ -697,10 +697,10 @@ Score 80% or more to open the Beginner level.
 
 :::mcq
 Q: The main purpose of the case sheet is to:
-- Fill hospital forms
+- Fill hospital forms, so that the admission, the bed and the bill can be approved without any delay
 - *Record the patient's story, findings, understanding and plan clearly for care, communication and legal purposes
-- Impress examiners
-- Replace the interview
+- Impress examiners, who judge a trainee by the length and the neatness of the written case
+- Replace the interview, so that the next clinician does not need to speak with the patient again
 > The main purpose is a clear record of story, findings, understanding and plan. To fill hospital forms is office work. To impress examiners helps nobody at 2 am. It cannot replace the interview, because it is made from the interview.
 
 Q: Writing "per mother" after a statement is an example of:
@@ -711,14 +711,14 @@ Q: Writing "per mother" after a statement is an example of:
 > "Per mother" says who gave the information, which is attribution. A relevant negative is an important absent feature. Formulation explains why the problem arose. A chief complaint is a main problem with its duration.
 
 Q: Which is a relevant negative?
-- "Patient is sad"
+- "Patient is sad on most days of the week"
 - *"No history of head injury or seizures"
-- "Mother is supportive"
-- "Sleeps 4 hours"
+- "Mother is supportive and visits often"
+- "Sleeps 4 hours and wakes up tired"
 > "No history of head injury or seizures" names something important that is absent. "Patient is sad" is a finding that is present. "Mother is supportive" is a strength. "Sleeps 4 hours" is a symptom that is present.
 
 Q: "Has been hearing voices for two months" belongs in the:
-- MSE
+- MSE, under perception
 - *History of present illness
 - Premorbid personality
 - Identification data
@@ -732,10 +732,10 @@ Q: "Talks rapidly and is difficult to interrupt during the interview" belongs in
 > You observed it in the interview, so it is MSE. The HPI is what was reported. Personal history is the life story. Family history is about relatives.
 
 Q: The best way to record a key complaint is:
-- Only the clinical term
+- Only the clinical term, so that every doctor reads it the same way
 - *The patient's own words in quotes, with translation and clarification
-- The informant's opinion only
-- Leave it out if unclear
+- The informant's opinion only, since the patient may not be reliable
+- Leave it out if unclear, and come back to it at the next visit
 > The patient's own words, with translation and clarification, can be checked by any reader. Only the clinical term hides the evidence. The informant's opinion only leaves out the patient. To leave it out if unclear may lose an important symptom.
 
 Q: Which section contains birth, milestones and schooling?
@@ -760,46 +760,46 @@ Q: An informant who lives with the patient and sees them daily is:
 > Daily contact makes the informant adequate. Reliable by definition is wrong, because a person who sees everything may still have a reason to bend the story. Inadequate would mean too little contact. Irrelevant is wrong, because this is your best witness of recent events.
 
 Q: A judgemental entry such as "attention-seeking" is harmful mainly because:
-- It is too long
+- It is too long to be read quickly in an emergency
 - *It becomes a 'fact' that biases future care and damages trust
-- It is in English
-- It is a relevant negative
+- It is in English, which the family may not be able to read
+- It is a relevant negative placed under the wrong heading
 > A judgement in the record is read as a 'fact' by the next clinician, and it hurts trust. That it is too long is not the problem. That it is in English is not the problem either. It is not a relevant negative, because it does not name an absent feature.
 
 Q: The order of the history after identification is:
-- Family, personal, chief complaints
+- Family, personal, chief complaints, HPI, premorbid
 - *Chief complaints, HPI, past, family, personal, premorbid
-- MSE, HPI, family
-- Formulation, diagnosis, history
+- MSE, HPI, family, personal, chief complaints
+- Formulation, diagnosis, history, then the MSE
 > Complaints come first, then this illness, then the background: past, family, personal, premorbid. The order that starts with family puts background before the problem. The order that starts with MSE puts today before the story. The order that starts with formulation explains before it describes.
 
 Q: A patient says "people are against me". Before writing "persecutory delusion", you should:
-- Write it immediately
+- Write it immediately, before he changes his account
 - *Clarify the belief, its conviction, evidence and effect
-- Ask the family to decide
-- Start medicine
+- Ask the family to decide whether it is a delusion
+- Start medicine first and see if the belief fades
 > Clarify the belief, how sure he is, his evidence and its effect, because people may truly be against him. To write it immediately is a label without evidence. To ask the family to decide gives away your own task. To start medicine comes long after you know what the belief is.
 
 Q: The explanatory model is:
-- The doctor's diagnosis
+- The doctor's diagnosis, explained to the patient in plain words
 - *The patient's own understanding of the illness and its cause
-- A statistical model
-- The MSE
+- A statistical model of how likely the illness is to come back
+- The MSE, written out in full sentences for the family to read
 > It is the patient's own understanding of the illness and its cause. The doctor's diagnosis is the clinician's view. A statistical model is about numbers. The MSE is what you observe today.
 
 Q: Every entry in the record should be:
-- Unsigned to protect the clinician
+- Unsigned to protect the clinician if a complaint is made
 - *Dated, timed and signed with name and designation
-- Written in pencil
-- Kept on a personal phone
+- Written in pencil so that mistakes can be corrected
+- Kept on a personal phone so that it is always at hand
 > Date, time, signature, name and designation show who is responsible for the entry. An unsigned entry protects nobody. Pencil can be rubbed out. A personal phone is not a safe place for patient information.
 
 Q: Which law gives patients the right to confidentiality of their mental health information?
-- RPwD Act 2016
+- Rights of Persons with Disabilities Act 2016
 - *Mental Healthcare Act 2017
-- NDPS Act 1985
-- POCSO Act 2012
-> The Mental Healthcare Act 2017 gives this right in section 23. The RPwD Act 2016 is about disability rights. The NDPS Act 1985 is about narcotic drugs. The POCSO Act 2012 protects children from sexual offences.
+- Narcotic Drugs Act 1985
+- Child protection law (POCSO) 2012
+> The Mental Healthcare Act 2017 gives this right in section 23. The Rights of Persons with Disabilities Act 2016 is about disability. The Narcotic Drugs Act 1985 is about drugs such as opium. The POCSO Act 2012 protects children from sexual offences.
 :::
 
 # Part II · Beginner: writing each part well
@@ -1037,17 +1037,17 @@ Your notes will be messy. The work is to put them in order: last well, onset and
 
 :::mcq
 Q: "The patient was apparently well until eight months ago" establishes:
-- The precipitant
+- The precipitant, the event that set off the illness
 - *The last time well, the starting point of the HPI
-- The diagnosis
-- The premorbid personality
+- The diagnosis, since eight months is long enough
+- The premorbid personality, described as healthy
 > "Apparently well until" marks the last time well, where the story starts. The precipitant is an event near the onset. The diagnosis comes much later. The premorbid personality describes what kind of person they were.
 
 Q: Onset that develops gradually over months is called:
-- Abrupt
-- Acute
+- Abrupt in type
+- Acute in type
 - *Insidious
-- Episodic
+- Episodic in type
 > Insidious means slow, over months. Abrupt means within hours to a day or two. Acute means within days to about two weeks. Episodic describes a course that comes and goes, not an onset.
 :::
 
@@ -1219,10 +1219,10 @@ Short questionnaires such as **AUDIT**, for alcohol, and **ASSIST**, for all sub
 
 :::mcq
 Q: Before labelling depression as treatment-resistant, the record must show:
-- That the patient dislikes medicines
+- That the patient dislikes medicines and often says so
 - *Adequate dose, duration and adherence for each previous trial
-- That three doctors have been seen
-- A brain scan
+- That three doctors have been seen in the last two years
+- A brain scan that shows no response to the medicine
 > Only dose, duration and adherence for each trial can show that the medicines had a fair chance. That the patient dislikes medicines may explain missed doses, but it proves nothing about failure. That three doctors have been seen says nothing about how the medicine was taken. A brain scan cannot show resistance.
 
 Q: Which is the most important reason to record a patient's last drink?
@@ -1346,8 +1346,8 @@ Q: In a genogram, two short slashes across the line joining a couple indicate:
 Q: High expressed emotion in a family is linked most consistently with:
 - Better outcome in schizophrenia
 - *Higher relapse rates in schizophrenia
-- Higher IQ
-- Lower medication need
+- Higher IQ in the ill person
+- Lower medication need over time
 > Criticism, hostility and over-involvement at home go with higher relapse rates. Better outcome is the opposite of what is found. Higher IQ has no link with it. Lower medication need is also wrong, because relapse usually brings more treatment.
 :::
 
@@ -1509,12 +1509,12 @@ Q: Which belongs in personal history?
 - Mother treated for depression
 - *Repeated Class 7 after frequent absences
 - Hearing voices for one month
-- Today speaks slowly
+- Today speaks slowly and softly
 > School is part of the life story, so repeating Class 7 belongs in personal history. Mother treated for depression is family history. Hearing voices for one month is the present illness. Speaking slowly today is the MSE.
 
 Q: A patient's usual way of coping with stress before the illness belongs under:
-- HPI
-- MSE
+- HPI, first paragraph
+- MSE, under insight
 - *Premorbid personality
 - Investigations
 > A usual way of coping before the illness is a premorbid personality heading. The HPI tells how this illness developed. The MSE describes today. Investigations are tests.
@@ -1718,17 +1718,17 @@ Valproate can seriously harm an unborn baby. It should not be started in a girl 
 
 :::mcq
 Q: The most important baseline test in a 26-year-old woman before starting valproate is:
-- EEG
+- EEG, with a letter to a neurologist about seizures
 - *A pregnancy test, with counselling about contraception
-- Urine drug screen
-- Vitamin D
+- Urine drug screen, repeated each month of treatment
+- Vitamin D, with advice about sunlight and her diet
 > Valproate can badly harm an unborn baby, so a pregnancy test and a talk about contraception come first. An EEG is for possible seizures. A urine drug screen is for suspected drug use. Vitamin D has no link with this risk.
 
 Q: In the case sheet, the MSE should describe:
-- The whole illness history
+- The whole illness history, from the first symptom to now
 - *What is observed and elicited in today's interview
-- The family's opinion
-- The diagnosis only
+- The family's opinion of how the patient is behaving
+- The diagnosis only, with its code and its severity
 > The MSE is what you observe and elicit in today's interview. The whole illness history goes in the HPI. The family's opinion goes in the history, with their name on it. The diagnosis comes after the MSE and is not a part of it.
 :::
 
@@ -1737,16 +1737,16 @@ Score 80% or more to open the Advanced level.
 
 :::mcq
 Q: The HPI should begin with:
-- The diagnosis
+- The diagnosis and its code
 - *The last time the patient was well
-- Family history
-- The MSE
+- Family history of illness
+- The MSE, starting with mood
 > The HPI starts at the last time well, so the reader sees the whole illness. The diagnosis comes later. Family history has its own heading. The MSE describes only today.
 
 Q: Precipitating events should be written as:
 - Definite causes
 - *Temporal associations
-- Irrelevant
+- Irrelevant events
 - Part of the MSE
 > "Temporal associations" says that two things came close in time. Definite causes claims something you do not know yet. Irrelevant is wrong, because a trigger can matter a great deal. Part of the MSE is wrong, because the event is in the past.
 
@@ -1758,24 +1758,24 @@ Q: Sleep, appetite, weight, energy and libido are grouped as:
 > These are the body's daily rhythms, called biological functions. Premorbid personality is about the person before illness. Family history is about relatives. Cognitive functions are thinking skills such as memory.
 
 Q: The record of a past antidepressant trial must include:
-- Only its name
+- Only its name, because the usual dose can always be looked up later
 - *Name, dose, duration, response, side effects, adherence and reason stopped
-- Only its price
-- Only the prescriber's name
+- Only its price, because cost is the usual reason that people stop it
+- Only the prescriber's name, so that he can be asked if it is needed
 > All seven facts together show whether the trial was fair. Only its name says nothing about dose or time. Only its price may explain why it was stopped, but no more. Only the prescriber's name says nothing about the effect.
 
 Q: Where should a drug allergy be written?
-- Only in the nursing notes
+- Only in the nursing notes, since nurses give the medicines
 - *Prominently in treatment history and on the front of the record
-- In the family history
-- Nowhere
+- In the family history, since allergies often run in families
+- Nowhere, unless the patient has had to be admitted for it
 > An allergy must be seen by everyone, so it goes in the treatment history and on the front. Only in the nursing notes hides it from the prescriber. In the family history it would seem to be a relative's. Nowhere puts the patient's life at risk.
 
 Q: Which is a dependence feature to record in substance history?
-- Age of father
+- Age of father when he began to drink
 - *Withdrawal symptoms relieved by drinking
-- School marks
-- Religion
+- School marks before the drinking began
+- Religion, and its rules about alcohol
 > Withdrawal that a drink relieves is a sign of dependence. Age of father is family data. School marks are personal history. Religion is identification data.
 
 Q: In a genogram, a circle represents:
@@ -1786,24 +1786,24 @@ Q: In a genogram, a circle represents:
 > A circle is a female. A male is a square. A deceased person has a cross or diagonal line. The patient has an arrow and a double outline.
 
 Q: Consanguinity is shown by:
-- A dotted line
+- A dotted line around them
 - *A double line between partners
-- A cross
-- Shading
+- A cross over both partners
+- Shading of both symbols
 > A double line between partners shows that they are blood relatives. A dotted line shows who lives together. A cross shows a death. Shading shows an illness.
 
 Q: Why should a genogram never rely on colour alone?
-- Colours are expensive
+- Colours are expensive, and few clinics have a printer that can handle them
 - *Copies and colour-blind readers lose the meaning; shapes and written labels must carry it
-- It is illegal
-- Colour is too bright
+- It is illegal to use colour in a medical record that may go to a court
+- Colour is too bright, and it draws the eye away from the text around it
 > Copies are black and white and some readers do not see colours well, so shapes and words must carry the meaning. That colours are expensive is not the reason. It is not illegal to use colour. That it is too bright does not matter.
 
 Q: Menarche and postpartum illness are recorded in:
-- Family history
+- Family history (births and children)
 - *Personal history (menstrual and obstetric)
-- MSE
-- Formulation
+- MSE (appearance and general health)
+- Formulation (predisposing factors)
 > Periods, pregnancy and illness after birth belong to the life story, which is personal history. Family history is about relatives. The MSE is about today. The formulation uses these facts but does not list them.
 
 Q: Premorbid personality should ideally be obtained from:
@@ -1821,23 +1821,23 @@ Q: A tremor, tachycardia and sweating in a heavy drinker belong in the:
 > These are signs found on the body, so they go in the physical examination, and they suggest alcohol withdrawal. Premorbid personality is about character. Chief complaints are what the patient says. Family history is about relatives.
 
 Q: Which investigation is especially important in an older adult newly confused on an SSRI?
-- Lipids
+- Fasting lipids
 - *Serum sodium
-- HIV test
-- EEG first
+- HIV test, repeated
+- EEG first, then bloods
 > SSRIs can lower sodium in older adults, and low sodium causes confusion. Lipids do not explain a new confusion. An HIV test may be needed later, but not first. EEG first would delay a quick blood test.
 
 Q: Insight in the MSE should be recorded:
 - As present or absent only
 - *With a description and grade
 - Only in the formulation
-- Not at all
+- Not at all, in most cases
 > Insight comes in steps, so describe it and give a grade. As present or absent only loses the steps in between. Only in the formulation is the wrong place. Not at all leaves out something that guides treatment.
 
 Q: "Before the illness she was sociable and confident" belongs in:
 - *Premorbid personality
-- MSE
-- HPI
+- MSE, under behaviour
+- HPI, first paragraph
 - Investigations
 > It describes her usual self before the illness, so it is premorbid personality. The MSE is today. The HPI is this illness. Investigations are tests.
 :::

@@ -282,10 +282,10 @@ Q: Asked how long she has had fever, a woman describes her sister's wedding, the
 > She takes every side road but arrives at "four days ago", so this is circumstantiality. In tangentiality the answer never comes. In flight of ideas she would race along on chance links. In loosening of associations you could not follow how one part led to the next.
 
 Q: The essential feature distinguishing an obsession from a delusion is that the obsession is:
-- Held with less conviction
+- Held with less conviction by the person
 - *Recognised as one's own and resisted
-- Culturally sanctioned
-- Always about contamination
+- Culturally sanctioned and shared
+- Always about contamination by dirt
 > The person knows an obsession to be their own thought and fights it. "Held with less conviction" describes an overvalued idea better. "Culturally sanctioned" describes a shared belief. Contamination is only one theme among many, so it is not always about that.
 
 Q: The examiner raises a patient's arm and it stays there for twenty minutes despite discomfort. The maintained posture is:
@@ -296,8 +296,8 @@ Q: The examiner raises a patient's arm and it stays there for twenty minutes des
 > The position that is kept is catalepsy. Waxy flexibility is what the examiner feels while moving the arm. Negativism would resist the movement. Ambitendency would start an action and never complete it.
 
 Q: Which MSE finding most strongly suggests an organic psychiatric disorder?
-- Blunted affect
-- Grandiose delusion
+- Blunted affect, day after day
+- Grandiose delusion of great power
 - *Significant disturbance of cognition
 - Third-person auditory hallucination
 > Clear trouble with cognition points to the brain or the body, which is why it is never skipped. Blunted affect, a grandiose delusion and third-person voices are all seen in mental illness without a physical cause, although a physical cause must still be looked for.
@@ -317,10 +317,10 @@ Q: Thought broadcasting is the experience that:
 > Thoughts escape and others can know them: that is broadcasting. Thoughts imposed from outside are insertion. Thoughts that stop and are removed are withdrawal. Thoughts spoken aloud by voices are thought echo.
 
 Q: “Birmingham, Kingstanding; see the king he's standing, king, sing, wing, bird.” The most accurate description:
-- Loosening of associations
+- Loosening of associations between ideas
 - *Flight of ideas with clang associations
-- Word salad
-- Verbigeration
+- Word salad with no grammar left
+- Verbigeration of a few single words
 > Each jump can be followed by its sound, so it is flight of ideas with clang associations. In loosening of associations you could not trace the links. Word salad has no sentences left to follow. Verbigeration repeats the same words without sense.
 
 Q: Orientation is typically lost in the order:
@@ -333,15 +333,15 @@ Q: Orientation is typically lost in the order:
 Q: A widow of two months hears her late husband call her name once from outside the room. She is otherwise well. Best initial description:
 - Third-person auditory hallucination
 - *Second-person auditory hallucination
-- Illusion
+- Illusion from a misheard sound
 - Delusional perception
 > The voice calls her by name, so it speaks to her: second person. Third-person voices would talk about her. In an illusion a real sound would have been misheard. A delusional perception is a new meaning, not a voice. In grief, one such moment is not by itself a sign of illness.
 
 Q: A patient hears the ceiling fan and, at the same moment, a separate voice he identifies as distinct from the fan. This is:
-- An illusion
+- An illusion of hearing
 - *A functional hallucination
 - A reflex hallucination
-- Pareidolia
+- Pareidolia, a pattern
 > Fan and voice are heard together and as two things, so this is a functional hallucination. In an illusion the fan's sound would turn into the voice. In a reflex hallucination the stimulus is in one sense and the hallucination in another. Pareidolia is seeing pictures in shapes.
 
 Q: Which statement about the psychiatric interview is correct?
@@ -359,31 +359,31 @@ Q: Which is NOT one of the four parameters of informant reliability?
 > What counts is whether the informant can observe and understand, not a degree, so educational qualification is the odd one out. Relationship, concern, and familiarity with length of stay are three of the four parameters.
 
 Q: Speech adequate in amount but conveying very little information is:
-- Poverty of speech
+- Poverty of speech, a few words
 - *Poverty of content of speech
-- Mutism
-- Pressure of speech
+- Mutism, partial or complete
+- Pressure of speech, hard to stop
 > Many words and little information: poverty of content. In poverty of speech the words themselves are few. In mutism there are none. In pressure of speech they come fast and cannot be stopped.
 
 Q: A patient says his movements are controlled by a machine his neighbours operate. This is:
-- Delusion of reference
+- Delusion of reference to neighbours
 - *Delusion of control (passivity)
-- Somatic passivity
-- Thought insertion
+- Somatic passivity of the limbs
+- Thought insertion by others
 > His movements are controlled from outside, so this is a delusion of control. Reference would mean that ordinary events carry messages for him. Somatic passivity concerns sensations in the body. Thought insertion concerns thoughts.
 
 Q: In the MSE proforma, hallucinatory behaviour is recorded under:
-- Perception
-- Thought content
+- Perception and its disorders
+- Thought content and beliefs
 - *General appearance and behaviour
-- Speech
+- Speech and its flow
 > You see it, so it goes under general appearance and behaviour. Perception is where you write the voice itself, once he tells you. Thought content is for beliefs. Speech is for how he talks.
 
 Q: The best description of the difference between mood and affect:
-- Mood is observed; affect is reported
+- Mood is observed by the examiner; affect is reported by the patient
 - *Mood is sustained and subjective; affect is cross-sectional and objective
-- Mood applies to depression, affect to mania
-- They are the same thing
+- Mood applies to depression, affect to mania and other high states
+- They are the same thing, one word used in books, one in clinics
 > Mood lasts and is told by the patient, while affect is seen at this moment. The first option has them the wrong way round. Both words apply to depression and to mania. They are not the same thing, because the two can disagree.
 
 Q: Severe elevation of mood with grandiose delusions (stage III mania) is called:
@@ -408,9 +408,9 @@ Q: “I am of royal descent because I remember the spoon I used as a child had a
 > A remembered spoon, and then a new meaning that nothing explains: two steps, so it is a delusional perception. A sudden delusional idea would arrive complete, in one step. In a delusional mood he would feel that something is going on without knowing what. A misinterpretation would follow from a delusion he already had.
 
 Q: Which is true of the Cultural Formulation Interview?
-- It is only for patients from minority cultures
+- It is only for patients from minority cultures or other countries
 - *It has a 16-question core, an informant version and supplementary modules
-- It replaces the MSE
+- It replaces the MSE when patient and clinician differ in culture
 - It has right and wrong answers that score cultural competence
 > A core of 16 questions, an informant version and extra modules: that is the interview. It can be used with anyone, not only minorities. It adds to the MSE and does not replace it. It has no right or wrong answers.
 
@@ -422,17 +422,17 @@ Q: The digit span test assesses:
 > Digit span needs attention, and it holds numbers for a moment, so it tests both. Concentration is tested by long tasks such as 100 minus 7, and recent memory by an address asked again later. Remote memory needs old facts. Abstract thinking needs proverbs.
 
 Q: A 55-year-old man with four years of schooling gives a literal reading of an unfamiliar English proverb. The best conclusion:
-- Concrete thinking suggesting schizophrenia
-- Impaired abstraction from an organic cause
+- Concrete thinking suggesting schizophrenia, to be recorded in the MSE
+- Impaired abstraction from an organic cause, so ask for a brain scan
 - *The test is invalid; retest with a familiar proverb in his own language
-- Intelligence is below average
+- Intelligence is below average, so the other answers mean less as well
 > He did not know the proverb or the language well, so the test says nothing about abstraction. Test again, fairly. Concrete thinking, an organic cause and low intelligence all draw a conclusion from a test that was not valid.
 
 Q: Which statement about confidentiality is correct?
-- It is absolute with no exceptions
-- It does not apply to patients with psychosis
+- It is absolute with no exceptions, even if a life is in danger
+- It does not apply to patients with psychosis or poor insight
 - *Exceptions include risk of harm to self or others, and child abuse
-- Family may always be informed without consent
+- Family may always be informed without consent, if they ask
 > Danger to self or others and child abuse are the well-known exceptions. "Absolute" is wrong for that reason. People with psychosis have the same right as everyone else. The family needs the patient's consent, except in an emergency.
 
 Q: Which pair is correctly matched?

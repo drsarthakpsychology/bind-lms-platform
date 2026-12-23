@@ -228,19 +228,19 @@ Tablets that combine an SSRI with clonazepam make this harder, because one part 
 
 :::mcq
 Q: Propranolol before a performance mainly helps by:
-- Reducing worry thoughts
+- Reducing worry thoughts about being judged by others
 - *Blocking body symptoms such as tremor and a racing heart
-- Increasing serotonin
-- Causing sleep
+- Increasing serotonin in the parts that control fear
+- Causing sleep the night before, so the person is rested
 > Propranolol blocks the effect of adrenaline on the heart and muscles, so the hands shake less and the heart is slower. It does not reduce the worry thoughts themselves. It does not raise serotonin, which is what SSRIs do. It is not a sleeping tablet.
 :::
 
 :::mcq
 Q: Farida, 30, has panic disorder. Six days after starting a low dose of sertraline she phones: she feels more restless and wants to throw the tablets away. She has no fever, no confusion and no thoughts of suicide. What is the best reply?
-- "Stop today, this medicine is wrong for you"
-- "Double the dose, so that it works faster"
+- "Stop today, this medicine is wrong for you, and we will try another"
+- "Double the dose, so that it works faster and this stage is over sooner"
 - *"This often happens early and usually passes; let us tell your doctor today"
-- "Take a friend's alprazolam until it passes"
+- "Take a friend's alprazolam until it passes, but not for more than a week"
 > Early restlessness is common, usually settles, and her doctor can decide whether to slow down or lower the dose. To stop today would end a good treatment before it had a chance. To double the dose is likely to make the restlessness worse. Taking a friend's alprazolam is unsafe, because it was never prescribed for her.
 :::
 
@@ -311,10 +311,10 @@ If the person drinks every day, stopping suddenly can be dangerous, so plan it w
 
 :::mcq
 Q: In a mild GAD presentation, the most appropriate first step in stepped care is:
-- Long-term benzodiazepines
+- Long-term benzodiazepines at a low dose, with yearly review
 - *Information plus guided CBT-based self-help, with monitoring
-- Immediate referral for inpatient care
-- Antipsychotic medicine
+- Immediate referral for inpatient care, with daily therapy
+- Antipsychotic medicine at a low dose, taken only at night
 > Mild GAD starts at a low step: clear information, guided self-help based on CBT, and a date to check whether it helped. Long-term benzodiazepines bring dependence and are not a first step at any level. Inpatient care is for severe illness or high risk. Antipsychotic medicine has more side effects than mild anxiety can justify.
 :::
 
@@ -330,10 +330,10 @@ Q: DSM-5-TR GAD requires excessive worry for at least:
 > The worry is present more days than not for at least 6 months. 1 month is the time rule after a panic attack and in selective mutism. 3 months is not a time rule for any anxiety disorder here. 2 years is the rule for persistent depressive disorder.
 
 Q: How many of the six associated symptoms does an adult need for GAD?
-- One
-- Two
+- One only
+- Any two
 - *Three
-- Four
+- At least four
 > An adult needs three of the six. One is enough only in a child. Two is too few for an adult. Four would be more than the criteria ask.
 
 Q: A panic attack needs at least how many of the 13 symptoms?
@@ -344,10 +344,10 @@ Q: A panic attack needs at least how many of the 13 symptoms?
 > A panic attack has four or more of the 13 symptoms and peaks within minutes. With two or three symptoms it is called a limited-symptom attack. Six is more than is needed.
 
 Q: Panic disorder requires attacks that are:
-- Always triggered by a phobic object
+- Always triggered by a phobic object, and followed by avoidance of that one object
 - *Recurrent and unexpected, followed by at least a month of worry or behaviour change
-- Only at night
-- Lasting at least an hour
+- Only at night, waking the person from sleep at least once a week for a month
+- Lasting at least an hour, with no fall in the fear until some help has arrived
 > The attacks come out of the blue more than once, and then a month or more of worry or changed behaviour follows. Attacks triggered by a phobic object belong to a specific phobia. Attacks can come at night but do not have to. They peak within minutes, so an hour is not part of the rule.
 
 Q: Agoraphobia needs fear of at least how many of the five situations?
@@ -358,15 +358,15 @@ Q: Agoraphobia needs fear of at least how many of the five situations?
 > Two or more of the five situations are needed. Fear of only one situation suggests a specific phobia. Three or all five may be present, but the rule does not ask for so many.
 
 Q: A man avoids crowds because others might see him blush and think he is weak. The core fear points to:
-- Agoraphobia
+- Agoraphobia, crowd type
 - *Social anxiety disorder
 - Panic disorder
 - Specific phobia
 > He fears that others will see him blush and judge him, which is the core of social anxiety disorder. In agoraphobia he would fear having no escape or help. In panic disorder he would fear the attacks themselves. In a specific phobia the crowd itself would be the fear, not people's opinion.
 
 Q: Which phobia type can cause fainting?
-- Animal
-- Situational
+- Animal phobia
+- Situational phobia
 - *Blood-injection-injury
 - Natural environment
 > In this type, blood pressure and heart rate rise briefly and then fall, so the person can faint. With an animal phobia, blood pressure stays up. The same is true for a situational phobia such as lifts. It is also true for the natural environment type, such as heights.
@@ -379,38 +379,38 @@ Q: Separation anxiety disorder in a child must last at least:
 > Children and adolescents need at least 4 weeks. 1 week of clinging can follow any upset. 6 months is the usual time in adults. 1 year is not part of the criteria.
 
 Q: A child who is silent at school only because she does not yet understand the school's language:
-- Has selective mutism
+- Has selective mutism, because she speaks at home but is silent in the classroom
 - *Does not meet selective mutism criteria, because language unfamiliarity is an exclusion
-- Has autism
-- Has social anxiety disorder
+- Has autism, because she does not join in when the other children talk and play
+- Has social anxiety disorder, because she is afraid of being judged by the class
 > Silence from not yet knowing the language is an exclusion, so the criteria are not met. Selective mutism needs a child who can speak the expected language. Autism would show in how she relates and plays, also at home. Social anxiety disorder needs fear of being judged, not a missing language.
 
 Q: Episodic headache, sweating and severe hypertension with anxiety suggest:
 - Hypothyroidism
 - *Phaeochromocytoma
 - Panic disorder
-- Asthma
+- Asthma attacks
 > Bursts of headache, sweating and very high blood pressure are the clue to this adrenaline-releasing tumour. Hypothyroidism makes people slow, cold and tired. Panic disorder does not cause severe high blood pressure in bursts with headache. Asthma causes wheeze and cough.
 
 Q: In Clark's model, panic is driven by:
-- Low serotonin alone
+- Low serotonin alone, passed on in families
 - *Catastrophic misinterpretation of body sensations
-- Childhood trauma alone
-- Social rewards
+- Childhood trauma alone, even when forgotten
+- Social rewards, such as care from the family
 > The feeling is normal, and reading it as a disaster creates the panic. Low serotonin alone is not part of this model. Childhood trauma alone may raise the risk but does not explain an attack. Social rewards have no place in the model.
 
 Q: Which is a safety behaviour in social anxiety?
-- Looking at people while speaking
+- Looking at people while speaking, even briefly
 - *Rehearsing every sentence and avoiding eye contact
-- Joining a conversation
-- Saying something unplanned
+- Joining a conversation that has already begun
+- Saying something unplanned to a new colleague
 > Rehearsing sentences and avoiding eyes are done to prevent being judged, and they keep the fear going. Looking at people is the opposite, attention turned outwards. Joining a conversation is exposure. Saying something unplanned is a good behavioural experiment.
 
 Q: Interoceptive exposure involves:
-- Imagining a feared scene
+- Imagining a feared scene in full detail
 - *Deliberately bringing on feared body sensations
-- Relaxation training
-- Medication
+- Relaxation training before each feared task
+- Medication taken just before a feared task
 > The person brings on the feared body feelings on purpose, for example by spinning or running on the spot. Imagining a feared scene is imaginal exposure. Relaxation training aims to calm the body, not to bring feelings on. Medication is a different kind of treatment.
 
 Q: The usual maximum duration for planned benzodiazepine use in anxiety guidelines is about:
@@ -421,10 +421,10 @@ Q: The usual maximum duration for planned benzodiazepine use in anxiety guidelin
 > They are a short bridge while a longer treatment begins, so about 2 to 4 weeks at most. 1 to 2 days is shorter than guidelines set. By 6 months most regular users have become dependent. 2 years of use is a common problem, not a plan.
 
 Q: SSRIs for anxiety are started at a low dose because:
-- They are dangerous at normal doses
+- They are dangerous at normal doses in people with anxiety
 - *Anxious patients are prone to early jitteriness and worsening
-- They act within hours
-- They cause dependence
+- They act within hours, so a small dose is quite enough
+- They cause dependence if the first dose is a normal one
 > Anxious people often feel jittery at first, so a low start keeps them on the treatment. Normal doses are not dangerous for most people, and they are reached step by step. SSRIs do not act within hours. They do not cause dependence as benzodiazepines do.
 :::
 
@@ -536,9 +536,9 @@ Treatment does not aim for a line so strict that real danger is missed. It moves
 
 :::mcq
 Q: Which structure is most linked to the recall of extinction learning?
-- Cerebellum
+- Cerebellum and its deep nuclei
 - *Ventromedial prefrontal cortex
-- Occipital cortex
+- Occipital cortex at the back
 - Brainstem raphe only
 > The vmPFC recalls the safety learning and holds the amygdala back. The cerebellum mainly fine-tunes movement and timing. The occipital cortex handles sight. The raphe in the brainstem supplies serotonin and influences the circuit, but it does not store the extinction memory.
 :::
@@ -648,10 +648,10 @@ The method is in [[enzymes, inhibitors and inducers -> pharmacokinetics/1.3]].
 
 :::mcq
 Q: Barbiturates are more dangerous than benzodiazepines in overdose mainly because they:
-- Bind the alpha-2-delta subunit
+- Bind the alpha-2-delta subunit, which stops calcium entry in all of the nerve cells
 - *Increase the duration of chloride channel opening and can open it directly at high doses
-- Block serotonin reuptake
-- Are shorter acting
+- Block serotonin reuptake, which slows the heart and the breathing at high doses
+- Are shorter acting, so that people have to take many more tablets in one night
 > Barbiturates hold the chloride gate open for longer and at high doses open it without GABA, so nothing limits the effect on breathing. The alpha-2-delta subunit is where pregabalin binds. Blocking serotonin reuptake is what SSRIs do. Some barbiturates are shorter and some longer acting, and that is not the reason for the danger.
 :::
 
@@ -819,10 +819,10 @@ Think of what this means for a district in India. Training one counsellor in one
 
 :::mcq
 Q: The HiTOP finding that GAD clusters with major depression rather than with phobias best explains:
-- Why GAD responds only to exposure
+- Why GAD responds only to exposure, and not to any medicine or other therapy
 - *Why GAD and depression share genetic risk, co-occur often and respond to similar medicines
-- Why GAD is rare
-- Why GAD starts in early childhood
+- Why GAD is rare, and is mostly seen in people who already have a phobia
+- Why GAD starts in early childhood, at about the same age as animal phobias
 > GAD belongs to the distress branch with depression, which fits their shared genes, their joint appearance and the medicines that help both. GAD does not respond only to exposure; CBT aimed at worry and SSRIs help too. GAD is not rare. It usually starts later than the phobias, not in early childhood.
 :::
 
@@ -914,10 +914,10 @@ Thank her for asking. Say what is true in the claim, then what is not known, the
 
 :::mcq
 Q: The biggest methodological concern in psychedelic trials for anxiety is:
-- Too many participants
+- Too many participants, so that even a tiny effect looks important
 - *Participants can usually tell whether they received the active drug (unblinding)
-- No outcome measures
-- Use of placebo
+- No outcome measures, so that improvement is only the doctor's opinion
+- Use of placebo, since it is unfair to give anxious people no treatment
 > LSD changes perception so strongly that nearly everyone knows whether they got it, and hope can then raise the scores. Too many participants is never the worry here; the trials have a few hundred each. They do have outcome measures, such as the HAM-A. Use of a placebo is a strength, though people can see through it.
 :::
 
@@ -988,10 +988,10 @@ Each choice below sounds reasonable to somebody. For each one, ask who would be 
 
 :::mcq
 Q: In a low-resource district, the most effective way to improve care for anxiety disorders is usually:
-- Building a large psychiatric hospital
+- Building a large psychiatric hospital in the main town, with many beds
 - *Task-sharing with trained primary care and lay workers, supervised by specialists
-- Prescribing benzodiazepines widely
-- Waiting for more psychiatrists to be trained
+- Prescribing benzodiazepines widely, since they are cheap and act fast
+- Waiting for more psychiatrists to be trained and posted to the district
 > Trained local workers, supervised by specialists, reach many people close to home, and this has the best evidence. A large psychiatric hospital takes years, costs much and stays far from most villages. Giving benzodiazepines widely would create dependence. Waiting for more psychiatrists leaves today's patients without care for many years.
 :::
 

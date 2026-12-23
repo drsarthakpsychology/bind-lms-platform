@@ -575,24 +575,24 @@ Q: Pharmacodynamics is best described as:
 
 Q: Which route avoids the first pass?
 - Tablet
-- Syrup
+- Oral syrup
 - *Sublingual
 - Capsule
 > Under the tongue (sublingual), the medicine passes straight into the blood. A tablet, a syrup and a capsule are swallowed, so they meet the liver first.
 
 Q: Asenapine must be dissolved under the tongue because:
-- It tastes bitter
+- It tastes bitter and makes people feel sick
 - *Swallowed, nearly all is lost on the first pass
-- It is a depot
-- It damages the stomach
-> Swallowed, nearly all asenapine is lost on the first pass. Its taste is not the reason. It is not a depot, which is an injection. It is not a matter of protecting the stomach.
+- It is a depot, so it must be released slowly
+- It damages the stomach lining if swallowed
+> Swallowed, nearly all asenapine is lost on the first pass. It can taste bitter, but its taste is not the reason. It is not a depot, which is an injection released slowly. It does not damage the stomach lining.
 
 Q: Lithium is efficiently removed by haemodialysis because:
-- It is highly protein-bound
+- It is highly protein-bound and stays inside the blood
 - *It has a small volume of distribution and no protein binding
-- It is metabolised by the liver
-- It is fat-soluble
-> Lithium stays in the body's water and is not held by protein, so the machine can clear it. High protein binding would make dialysis fail. The liver does not metabolise lithium. It is not fat-soluble; that too would hide it from the machine.
+- It is metabolised by the liver into a form that washes out
+- It is fat-soluble, so the filter lets it through easily
+> Lithium stays in the body's water and is not held by protein, so the machine can clear it. High protein binding would make dialysis fail. Lithium is not metabolised by the liver into any other form. It is not fat-soluble; being fat-soluble would hide it from the filter, not let it through.
 
 Q: Which area outside the blood-brain barrier explains prolactin rise with amisulpride?
 - Hippocampus
@@ -602,10 +602,10 @@ Q: Which area outside the blood-brain barrier explains prolactin rise with amisu
 > The pituitary lies outside the barrier and meets the full level in the blood. The hippocampus, the prefrontal cortex and the striatum all lie behind the barrier.
 
 Q: A heavy smoker on olanzapine stops smoking. Olanzapine levels will likely:
-- Fall
+- Fall within a day or so
 - *Rise over about a week
-- Stay the same
-- Fall to zero
+- Stay the same as before
+- Fall slowly to zero
 > Without smoke, CYP1A2 fades and olanzapine rises over about a week. It would fall if he started smoking. It does not stay the same. It cannot fall to zero while he takes it.
 
 Q: Which is a strong CYP3A4 inducer commonly used in India?
@@ -616,11 +616,11 @@ Q: Which is a strong CYP3A4 inducer commonly used in India?
 > Rifampicin, used for tuberculosis, is a strong inducer of CYP3A4. Omeprazole blocks CYP2C19. Paracetamol and metformin do not induce CYP3A4 in this way.
 
 Q: Half-life equals:
-- Dose ÷ clearance
+- Dose ÷ clearance × bioavailability
 - *0.693 × volume of distribution ÷ clearance
-- Clearance × volume
-- Bioavailability ÷ dose
-> Half-life is 0.693 × volume of distribution ÷ clearance. Dose ÷ clearance is about exposure, not time. Clearance × volume and bioavailability ÷ dose are not real formulas for it.
+- Clearance × volume of distribution
+- Bioavailability ÷ total dose given
+> Half-life is 0.693 × volume of distribution ÷ clearance. Dose ÷ clearance × bioavailability is about exposure, not time. Clearance × volume of distribution is not a real formula for it. Bioavailability ÷ total dose given is not one either.
 
 Q: If clearance halves at the same dose, the steady-state level:
 - Halves
@@ -637,25 +637,25 @@ Q: Time to steady state depends on:
 > Only the half-life decides, at about 4 to 5 of them. A bigger dose gives a higher level, not an earlier one. The route matters for depots, but not "only". The brand does not decide it.
 
 Q: A loading dose is calculated as:
-- Clearance × dose
+- Clearance × usual daily dose ÷ bioavailability
 - *Target level × volume of distribution ÷ bioavailability
-- Half-life × dose
-- Dose ÷ volume
-> Target level × volume of distribution ÷ bioavailability fills the body to the target. Clearance × dose and half-life × dose have no such meaning. Dose ÷ volume gives a level, not a dose.
+- Half-life × usual daily dose × bioavailability
+- Usual daily dose ÷ volume of distribution
+> Target level × volume of distribution ÷ bioavailability fills the body to the target. Clearance × usual dose has no such meaning. Half-life × usual dose has none either. Usual daily dose ÷ volume of distribution gives a level, not a dose.
 
 Q: The best time to take a lithium level is:
-- Two hours after a dose
+- Two hours after a dose, when the level is highest
 - *About 12 hours after the last dose, at steady state
-- Any time
-- Immediately after a dose change
-> About 12 hours after the last dose, at steady state, is what the target bands are made for. Two hours after a dose reads near the peak. "Any time" cannot be read. Immediately after a change the level has not settled.
+- Any time of day, as long as it is steady state
+- Immediately after a dose change, before the next dose
+> About 12 hours after the last dose, at steady state, is what the target bands are made for. Two hours after a dose reads near the peak, when the level is highest. "Any time of day, as long as it is steady state" cannot be read. Immediately after a change the level has not settled.
 
 Q: In pregnancy, lamotrigine levels usually:
-- Rise
+- Rise, then fall quickly after delivery
 - *Fall, then rise again quickly after delivery
-- Stay the same
-- Become zero
-> UGT enzymes work harder in pregnancy, so lamotrigine falls, and it climbs again quickly after delivery. It does not rise during pregnancy. It does not stay the same. It does not become zero.
+- Stay the same until the last few weeks
+- Become zero, whatever the dose taken
+> UGT enzymes work harder in pregnancy, so lamotrigine falls, and it climbs again quickly after delivery. It does not rise during pregnancy, and it does not fall after delivery. It does not stay the same until the last weeks. It does not become zero, whatever dose is taken.
 
 Q: In liver disease, the preferred benzodiazepine is:
 - Diazepam
@@ -672,18 +672,18 @@ Q: An inverse agonist:
 > It lowers the receptor below its resting activity. Turning it fully on is a full agonist. A block without effect is an antagonist. No receptor is destroyed.
 
 Q: A positive allosteric modulator:
-- Binds the messenger site and turns it on
+- Binds the messenger site and turns the receptor fully on
 - *Binds a separate site and increases the messenger's effect
-- Destroys the messenger
-- Always acts alone
-> It binds a separate site and makes the messenger work better. Binding the messenger's own site and turning it on is an agonist. It does not destroy the messenger. It does little alone, so "always acts alone" is the opposite of the truth.
+- Destroys the messenger before it can reach its receptor
+- Always acts alone, whether or not the messenger is there
+> It binds a separate site and makes the messenger work better. Binding the messenger's own site and turning it on is an agonist. It does not destroy the messenger before it reaches the receptor. It does little alone, so "always acts alone, messenger or not" is the opposite of the truth.
 
 Q: Potency describes:
-- The maximum effect
+- The maximum effect possible
 - *The dose needed for an effect
-- The half-life
-- Bioavailability
-> Potency is the dose needed for an effect. The maximum effect is efficacy. Half-life is about time. Bioavailability is about how much arrives.
+- How long half of it stays
+- The share that is absorbed
+> Potency is the dose needed for an effect. The maximum effect is efficacy. How long half of it stays is the half-life. The share that is absorbed and arrives is bioavailability.
 
 Q: Which receptor uses Gq signalling?
 - D2
@@ -693,25 +693,25 @@ Q: Which receptor uses Gq signalling?
 > 5-HT2A works through Gq, with IP3, DAG and calcium. D2, 5-HT1A and alpha-2 all work through Gi, which lowers cyclic AMP.
 
 Q: Paroxetine shows non-linear kinetics because it:
-- Is renally cleared
+- Is cleared unchanged by the kidneys
 - *Inhibits its own CYP2D6 metabolism
-- Is poorly absorbed
+- Is poorly absorbed after a meal
 - Has a tiny volume of distribution
-> Paroxetine blocks CYP2D6, the enzyme that clears it. The kidneys are not its main way out. It is absorbed well enough. Its volume of distribution is large, not tiny.
+> Paroxetine blocks CYP2D6, the enzyme that clears it. It is not cleared unchanged, and the kidneys are not its main way out. It is absorbed well enough, after a meal too. Its volume of distribution is large, not tiny.
 
 Q: Single-dose diazepam wears off quickly mainly because of:
-- Rapid elimination
+- Rapid liver elimination
 - *Redistribution into fat
-- Kidney excretion
-- Protein binding
+- Fast kidney excretion
+- Tight protein binding
 > It moves from the brain into fat. Rapid elimination is wrong, because its half-life is more than a day. The kidneys do not remove it quickly. Protein binding does not end the effect.
 
 Q: Mechanism-based inhibition means:
-- An inhibitor that acts only in the gut
+- An inhibitor that acts only in the gut and never in the liver
 - *Permanent inactivation of the enzyme until new enzyme is made
-- Induction through PXR
-- Displacement from proteins
-> The enzyme is destroyed, so recovery waits for new enzyme. It is not limited to the gut. Induction through PXR builds enzyme, the opposite. Being pushed off a protein is a different, usually short effect.
+- Induction through PXR, so that more enzyme is slowly made
+- Displacement from proteins, so that more of the drug is free
+> The enzyme is destroyed, so recovery waits for new enzyme. It does not act only in the gut, but in the liver too. Induction through PXR builds enzyme, the opposite. Displacement from proteins, which leaves more drug free, is a different, usually short effect.
 
 Q: A CYP2D6 activity score of 0 indicates:
 - Ultrarapid metaboliser
@@ -721,32 +721,32 @@ Q: A CYP2D6 activity score of 0 indicates:
 > A score of 0 means that no copy works: a poor metaboliser. Ultrarapid is above 2.25. Normal is 1.25 to 2.25. Intermediate is 0.25 to 1.
 
 Q: A normal CYP2D6 metaboliser on bupropion should be treated as:
-- An ultrarapid metaboliser
+- An ultrarapid metaboliser for all drugs
 - *A poor metaboliser for CYP2D6 drugs
-- A normal metaboliser
-- Unaffected
-> Bupropion blocks CYP2D6, so in real life she is a poor metaboliser for its medicines. Ultrarapid is the opposite. "Normal" reads the genes and forgets the tablet. She is not unaffected.
+- A normal metaboliser, as her genes say
+- Unaffected, but only at low doses
+> Bupropion blocks CYP2D6, so in real life she is a poor metaboliser for its medicines. Ultrarapid is the opposite. "A normal metaboliser" reads the genes and forgets the tablet. She is not unaffected, even at low doses.
 
 Q: An NNT of 3 means:
-- Three people are harmed for each benefit
+- Three people are harmed for each one who gets better
 - *Three people must be treated for one extra good outcome
-- The drug works in 3%
-- Three doses are needed
-> Three people must be treated for one extra good outcome. It is not a count of people harmed; that is the NNH. It does not mean that the drug works in 3%. It has nothing to do with the number of doses.
+- The drug works in only 3% of the people who take it
+- Three doses are needed before the drug starts to work
+> Three people must be treated for one extra good outcome. It is not a count of people harmed for each one who gets better; that is the NNH. It does not mean that the drug works in 3%. It has nothing to do with how many doses are needed before it starts to work.
 
 Q: Which body approves new drugs in India?
-- FDA
+- US FDA
 - EMA
 - *CDSCO
 - WHO
 > CDSCO approves new medicines in India. The FDA does this in the US and the EMA in the European Union. The WHO gives advice and lists, not national approval.
 
 Q: Why recheck levels after switching lithium brands?
-- Brands always contain different drugs
+- Different brands always contain different drugs
 - *Release patterns differ and lithium's range is narrow
-- Generics are illegal
-- It is never needed
-> Release differs between brands and lithium's safe range is narrow, so a small shift matters. The active medicine is the same, so "different drugs" is wrong. Generics are legal. "Never needed" is unsafe.
+- Generics are illegal, so quality is not known
+- It is never needed once the level is steady
+> Release differs between brands and lithium's safe range is narrow, so a small shift matters. The active medicine is the same, so "different drugs" is wrong. Generics are not illegal, and their quality is known. "Never needed once it is steady" is unsafe.
 :::
 `;
 

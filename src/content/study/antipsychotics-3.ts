@@ -212,7 +212,7 @@ What it is for, what to expect early, which side effects to report, why not to s
 1. Some benefit often comes within days to weeks. Full benefit takes longer.
 2. Sleepiness, hunger and stiffness are common early. Tell the doctor instead of stopping.
 3. **Go to hospital the same day:** high fever with stiffness, a fit, fainting, or terrible restlessness with thoughts of dying.
-4. **On clozapine, also the same day:** fever or sore throat, chest pain or breathlessness, or no stool for 2 to 3 days with belly pain or vomiting.
+4. **On clozapine, also the same day:** fever or sore throat, chest pain or breathlessness, no stool for 2 to 3 days. With belly pain, swelling or vomiting, hospital now.
 5. Early signs of relapse: poor sleep, suspicion, withdrawal, odd talk.
 6. A calm home with little criticism lowers relapse.
 :::
@@ -696,11 +696,11 @@ Q: Raised prolactin from antipsychotics is due to blockade in the:
 > The tuberoinfundibular pathway carries the dopamine that holds prolactin down. The mesolimbic pathway handles reward and salience. The nigrostriatal pathway handles movement. The mesocortical pathway serves thinking and drive.
 
 Q: A 20-year-old man given haloperidol yesterday has his eyes stuck upward and neck twisted. Treatment:
-- Stop all medicines and wait
+- Stop all medicines and wait for the spasm to pass by itself
 - *IM anticholinergic (for example procyclidine or promethazine)
-- Propranolol
-- Dantrolene
-> An IM anticholinergic, or promethazine, ends this acute dystonia within minutes. Stopping all medicines and waiting leaves him in pain and at risk. Propranolol is for akathisia. Dantrolene is for severe NMS.
+- Oral propranolol, repeated until the restlessness settles
+- Dantrolene by drip in intensive care to relax the muscles
+> An IM anticholinergic, or promethazine, ends this acute dystonia within minutes. To stop all medicines and wait for the spasm to pass leaves him in pain and at risk. Oral propranolol is for the restlessness of akathisia. Dantrolene by drip in intensive care is for severe NMS.
 
 Q: Two weeks into aripiprazole, a patient paces, can't sit still and feels terrible inside. Most likely:
 - Worsening psychosis
@@ -724,11 +724,11 @@ Q: Fever, lead-pipe rigidity, confusion, unstable BP and a CK of 9,000 on halope
 > Neuroleptic malignant syndrome fits fever, stiffness, confusion and very high CK on haloperidol. Serotonin syndrome brings clonus after a serotonin medicine. Malignant hyperthermia follows anaesthesia. Infection only would not explain the rigid muscles and the CK.
 
 Q: The first action in suspected NMS is:
-- Increase the antipsychotic
+- Increase the antipsychotic to control the agitation
 - *Stop the antipsychotic and transfer to medical care
-- Give an SSRI
-- Start lithium
-> Stopping the antipsychotic and moving to medical care removes the cause and saves life. Increasing the antipsychotic feeds the reaction. An SSRI has no role. Lithium raises the risk of NMS.
+- Give an SSRI and keep the antipsychotic dose the same
+- Start lithium and watch the temperature on the ward
+> Stopping the antipsychotic and moving to medical care removes the cause and saves life. Increasing it to control the agitation feeds the reaction. An SSRI has no role, and keeping the dose the same leaves the cause in place. Lithium raises the risk of NMS, and watching the temperature on the ward wastes time.
 
 Q: Which antipsychotic has the highest risk of weight gain and diabetes?
 - Aripiprazole
@@ -745,39 +745,39 @@ Q: A patient on clozapine develops fever and sore throat. First step:
 > An urgent blood count looks for agranulocytosis, which can kill within days. Paracetamol and a review next week wastes that time. Increasing the dose adds danger. Antibiotics only, without the count, misses the cause.
 
 Q: A clozapine patient admitted to a no-smoking ward becomes drowsy and has a seizure. Why?
-- Clozapine was stopped
+- Clozapine was stopped when he came in
 - *Stopping smoking raised clozapine levels
 - Nicotine withdrawal causes seizures
-- Infection
-> Stopping smoking raised clozapine levels, because smoke no longer speeds up CYP1A2. If clozapine was stopped, he would not be drowsy from it. Nicotine withdrawal causes restlessness, not seizures. Infection can raise the level too, but smoking is the clue given.
+- An infection caught on the ward
+> Stopping smoking raised clozapine levels, because smoke no longer speeds up CYP1A2. If clozapine was stopped when he came in, he would not be drowsy from it. Nicotine withdrawal causes restlessness, not seizures. An infection caught on the ward can raise the level too, but smoking is the clue given.
 
 Q: Clozapine is indicated after failure of:
-- One antipsychotic for a few days
+- One antipsychotic taken for only a few days
 - *Two antipsychotics at adequate dose and duration
-- Psychotherapy alone
-- ECT only
-> Two antipsychotics at adequate dose and duration must have failed. One antipsychotic for a few days tests nothing. Psychotherapy alone and ECT only are not part of the definition.
+- Psychotherapy alone, with no medicine tried
+- ECT only, after one short course of tablets
+> Two antipsychotics at adequate dose and duration must have failed. One antipsychotic for a few days tests nothing. Psychotherapy alone, with no medicine tried, is not part of the definition. ECT only, after one short course, is not part of it either.
 
 Q: Which is a reason to choose aripiprazole?
-- Need for sedation
+- Need for sedation at night in a very agitated person
 - *Raised prolactin or weight gain on another antipsychotic
-- Severe akathisia
-- A history of gambling problems
-> Raised prolactin or weight gain on another medicine is a good reason, since aripiprazole is light on both. A need for sedation points to a sleepier medicine. Severe akathisia may get worse on it. A history of gambling problems is a warning, because it can bring back such urges.
+- Severe akathisia that began on another antipsychotic
+- A history of gambling problems on another medicine
+> Raised prolactin or weight gain on another medicine is a good reason, since aripiprazole is light on both. A need for sedation at night in an agitated person points to a sleepier medicine. Severe akathisia may get worse on it. A history of gambling problems is a warning, because it can bring back such urges.
 
 Q: Antipsychotics in older adults with dementia:
-- Are safe at any dose
+- Are safe at any dose if given at night
 - *Increase the risk of stroke and death
-- Improve memory
-- Have no side effects
-> They increase the risk of stroke and death, so they are used rarely and briefly. They are not safe at any dose. They do not improve memory. They do have side effects, often worse in old age.
+- Improve memory over the first months
+- Have fewer side effects than in the young
+> They increase the risk of stroke and death, so they are used rarely and briefly. They are not safe at any dose, at night or by day. They do not improve memory. They have more side effects than in the young, not fewer.
 
 Q: A first-episode patient on risperidone develops amenorrhoea and galactorrhoea but is otherwise well. A reasonable step is:
-- Add haloperidol
+- Add haloperidol to bring the prolactin down
 - *Reduce the dose or add low-dose aripiprazole
-- Stop all medicines suddenly
-- Add trihexyphenidyl
-> Reducing the dose or adding low-dose aripiprazole lowers prolactin while she stays well. Haloperidol raises prolactin too. Stopping all medicines suddenly risks relapse. Trihexyphenidyl is for stiffness.
+- Stop all medicines suddenly until periods return
+- Add trihexyphenidyl to stop the breast milk
+> Reducing the dose or adding low-dose aripiprazole lowers prolactin while she stays well. Haloperidol raises prolactin too, it does not bring it down. Stopping all medicines suddenly risks relapse before her periods return. Trihexyphenidyl is for stiffness and does not stop milk.
 
 Q: A patient on clozapine missed 4 days of doses. The correct plan is:
 - Restart at the previous full dose
@@ -787,18 +787,18 @@ Q: A patient on clozapine missed 4 days of doses. The correct plan is:
 > Restart titration from 12.5 mg, because more than 48 hours were missed. The previous full dose can cause collapse. Doubling the dose is more dangerous still. Haloperidol does not replace clozapine in resistant illness.
 
 Q: An 80-year-old with Alzheimer's is restless at night. The first approach is:
-- Haloperidol at night
-- Risperidone long term
+- Haloperidol at night until he sleeps through
+- Risperidone long term at the lowest dose
 - *Look for causes and use non-drug measures first
-- Clozapine
-> Look for causes and use non-drug measures first, such as treating pain or constipation. Haloperidol at night and risperidone long term raise stroke and death risk. Clozapine is not for this.
+- Clozapine, because it causes little stiffness
+> Look for causes and use non-drug measures first, such as treating pain or constipation. Haloperidol at night raises the risk of stroke and death. Risperidone long term, even at the lowest dose, does the same. Clozapine causes little stiffness, but it is not for this.
 
 Q: Which is the best treatment option for tardive dyskinesia?
-- Increase trihexyphenidyl
+- Increase trihexyphenidyl until the movements stop
 - *A VMAT2 inhibitor such as tetrabenazine or valbenazine
-- Increase haloperidol
-- Add a benzodiazepine long-term only
-> A VMAT2 inhibitor such as tetrabenazine or valbenazine has the best evidence, together with a review of the antipsychotic. More trihexyphenidyl can worsen it. More haloperidol only hides it. A long-term benzodiazepine alone brings dependence and little gain.
+- Increase haloperidol and keep it at the higher dose
+- Add a benzodiazepine long-term as the only treatment
+> A VMAT2 inhibitor such as tetrabenazine or valbenazine has the best evidence, together with a review of the antipsychotic. To increase trihexyphenidyl can worsen the movements. To increase haloperidol and keep it higher only hides them. A benzodiazepine as the only long-term treatment brings dependence and little gain.
 
 Q: Movement side effects become common above a D2 occupancy of about:
 - 30%
@@ -808,18 +808,18 @@ Q: Movement side effects become common above a D2 occupancy of about:
 > About 80% is where movement side effects become common. At 30% or 50% there is little effect at all. 95% is far past the start of the trouble.
 
 Q: Clozapine causes few movement side effects mainly because:
-- It blocks D2 completely
+- It blocks D2 completely, so the receptors have time to rest
 - *It binds D2 loosely and releases it quickly, at low occupancy
-- It is a dopamine agonist
-- It raises prolactin
+- It is a dopamine agonist that switches the receptors on
+- It raises prolactin, which protects the movement circuit
 > It binds D2 loosely and releases it quickly, at low occupancy. It does not block D2 completely, which would bring stiffness. It is not a dopamine agonist. It does not raise prolactin much, and that would not protect movement.
 
 Q: Xanomeline with trospium treats schizophrenia by:
-- Blocking D2 receptors
+- Blocking D2 receptors in the brain, with trospium blocking dopamine in the body
 - *Stimulating brain M1 and M4 muscarinic receptors, with trospium blocking peripheral effects
-- Blocking 5-HT2A only
-- Inhibiting VMAT2
-> Stimulating brain M1 and M4 receptors lowers dopamine release, and trospium blocks the effects in the body. It does not work by blocking D2 receptors. Blocking 5-HT2A only is what pimavanserin does. Inhibiting VMAT2 treats tardive dyskinesia.
+- Blocking 5-HT2A only, with trospium added to carry the medicine across into the brain
+- Inhibiting VMAT2 so that less dopamine is packed, with trospium preventing stiffness
+> Stimulating brain M1 and M4 receptors lowers dopamine release, and trospium blocks the effects in the body. It does not work by blocking D2 receptors in the brain, and trospium does not block dopamine in the body. Blocking 5-HT2A only is what pimavanserin does, and trospium does not carry the medicine across into the brain. Inhibiting VMAT2 so that less dopamine is packed treats tardive dyskinesia.
 
 Q: Why does trospium not reduce xanomeline's antipsychotic effect?
 - It is a dopamine agonist
@@ -829,39 +829,39 @@ Q: Why does trospium not reduce xanomeline's antipsychotic effect?
 > It cannot cross the blood-brain barrier, so the brain effect of xanomeline is left alone. It is not a dopamine agonist. It is not simply broken down in the gut. It is given in the same capsule, not at a different time of day.
 
 Q: A woman on lurasidone starts rifampicin for tuberculosis. The concern is:
-- QT prolongation
+- QT prolongation, because both medicines slow the heart
 - *A large fall in lurasidone levels from CYP3A4 induction
-- Agranulocytosis
-- Serotonin syndrome
-> A large fall in lurasidone levels comes from CYP3A4 induction by rifampicin, so the two are not combined. QT prolongation is not the main concern here. Agranulocytosis belongs to clozapine. Serotonin syndrome needs serotonin medicines.
+- Agranulocytosis, because both can harm the bone marrow
+- Serotonin syndrome, because rifampicin is a weak MAOI
+> A large fall in lurasidone levels comes from CYP3A4 induction by rifampicin, so the two are not combined. QT prolongation is not the main concern here, and these two do not slow the heart together. Agranulocytosis, harm to the bone marrow, belongs to clozapine. Serotonin syndrome needs serotonin medicines, and it is linezolid that is a weak MAOI, not rifampicin.
 
 Q: A patient on clozapine develops pneumonia and becomes very drowsy with jerks. The best explanation is:
-- NMS
+- NMS brought on by the fever, although his dose is the same
 - *Inflammation has suppressed CYP1A2, raising clozapine levels
-- He stopped his tablets
-- Pneumonia directly causes jerks
-> Inflammation has suppressed CYP1A2, so his clozapine level rose. NMS would bring severe stiffness. If he stopped his tablets, he would not be poisoned by them. Pneumonia directly causes fever and cough, not these jerks.
+- He stopped his tablets when he fell ill and has withdrawal
+- Pneumonia directly causes jerks and sleepiness by itself
+> Inflammation has suppressed CYP1A2, so his clozapine level rose. NMS brought on by fever would bring severe stiffness. If he had stopped his tablets when he fell ill, withdrawal would not look like this. Pneumonia by itself causes fever and cough, not these jerks and this deep sleepiness.
 
 Q: Flip-flop kinetics means that for a depot:
 - Elimination is faster than absorption, so it acts briefly
 - *Slow release from the injection site sets the apparent half-life
-- It cannot reach steady state
-- Levels rise after stopping
-> Slow release from the injection site sets the apparent half-life. Elimination being faster than absorption is true, but it makes the depot last long, not act briefly. It does reach steady state, after months. Levels fall slowly after stopping, they do not rise.
+- It cannot reach steady state, however long it is given
+- Levels rise for some weeks after the last injection is due
+> Slow release from the injection site sets the apparent half-life. Elimination being faster than absorption is true, but it makes the depot last long, not act briefly. It does reach steady state, if it is given long enough. Levels fall slowly in the weeks after the last injection, they do not rise.
 
 Q: Which criterion is part of the definition of treatment-resistant schizophrenia?
-- One failed trial of a few days
+- One failed trial of a few days, if the voices are still loud and the person is distressed
 - *Two adequate trials, each long enough at an adequate dose, with adherence confirmed
-- Any patient who smokes
-- Failure of psychotherapy
-> Two adequate trials, long enough, at an adequate dose, with adherence confirmed, are the core of the definition. One failed trial of a few days proves nothing. Smoking changes levels but is not a criterion. Failure of psychotherapy is not part of it.
+- Smoking every day, because it lowers the level of several antipsychotics in the blood
+- Failure of psychotherapy after several months, with no antipsychotic tried so far
+> Two adequate trials, long enough, at an adequate dose, with adherence confirmed, are the core of the definition. One failed trial of a few days proves nothing, even if the voices are still loud and distressing. Smoking every day lowers the level of some antipsychotics but is not a criterion. Failure of psychotherapy, with no antipsychotic tried, is not part of it.
 
 Q: A man of East African ancestry has a stable lifelong neutrophil count just below the usual clozapine threshold. The best approach is:
-- Never use clozapine
+- Never use clozapine, because a low count at the start means agranulocytosis is on its way
 - *Assess for Duffy-null associated neutrophil count and use adjusted thresholds if confirmed
-- Start clozapine with no blood tests
-- Give G-CSF routinely
-> Assess for Duffy-null associated neutrophil count and use adjusted limits, because his low count is probably harmless. Never using clozapine denies him the best treatment. Starting with no blood tests is unsafe. G-CSF routinely is not needed for a normal variant.
+- Start clozapine with no blood tests, because a lifelong low count is always harmless
+- Give G-CSF routinely to lift the count above the limit, and continue it with clozapine
+> Assess for Duffy-null associated neutrophil count and use adjusted limits, because his low count is probably harmless. To never use clozapine denies him the best treatment, and a low count at the start does not mean agranulocytosis is coming. Starting clozapine with no blood tests is unsafe, even if the lifelong count is harmless. To give G-CSF routinely to lift the count is not needed for a normal variant.
 
 Q: Which antipsychotic acts as a 5-HT2A inverse agonist without D2 block, used for Parkinson's psychosis?
 - Haloperidol
@@ -878,11 +878,11 @@ Q: The first-line treatment for catatonia is:
 > Lorazepam comes first, and ECT if it fails. Haloperidol can worsen catatonia and raise the risk of NMS. Trihexyphenidyl is for stiffness from medicines. Clozapine is not a first treatment here.
 
 Q: The most important reason to ask about bowel habit at every clozapine visit is:
-- To check diet
+- To check that the diet has enough fibre and water
 - *Clozapine gut hypomotility can cause fatal obstruction
-- To detect agranulocytosis
-- To measure adherence
-> Clozapine gut hypomotility can cause fatal obstruction, and the question finds it in time. To check diet is useful but not the reason. Agranulocytosis is found by a blood count. Adherence is checked by asking and by blood levels.
+- To detect agranulocytosis before the next blood count
+- To measure adherence, since missed doses cause diarrhoea
+> Clozapine gut hypomotility can cause fatal obstruction, and the question finds it in time. To check the diet, its fibre and water, is useful but not the reason. Agranulocytosis is found by a blood count, not before it. To measure adherence we ask about missed doses and check blood levels.
 :::
 
 `;

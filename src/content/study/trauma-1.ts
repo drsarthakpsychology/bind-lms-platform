@@ -72,10 +72,10 @@ This gives you two duties. Do not treat every survivor as ill. And do not miss t
 
 :::mcq
 Q: Which event most clearly meets the clinical definition of a traumatic event?
-- Losing a job
+- Losing a job after ten years at one company
 - *Being held at knifepoint during a robbery
-- Moving to a new city
-- A painful divorce
+- Moving to a new city without any friends
+- A painful divorce after a long marriage
 > Being held at knifepoint is a direct threat of death, so it meets the clinical meaning. Losing a job is very stressful but does not threaten life or body. Moving to a new city is a change, not a danger. A painful divorce can cause great distress, but again nobody's life was at risk.
 :::
 
@@ -144,10 +144,10 @@ Recovery means that the window slowly widens again. Safety, sleep and kind compa
 
 :::mcq
 Q: Two days after a bus accident, Ravi has nightmares, startles easily and keeps seeing the crash. The best view is:
-- He definitely has PTSD
+- He definitely has PTSD, since he already has three of the typical symptoms
 - *These are common early reactions; many people recover, so support him and monitor
-- He needs medicine at once
-- He is weak
+- He needs medicine at once, so that these reactions do not become permanent
+- He is weak, since the other passengers have already gone back to work
 > Nightmares, startle and seeing the crash are common in the first days, and many people recover, so support and watchful follow-up are right. "He definitely has PTSD" is too early, because PTSD needs more than a month. "He needs medicine at once" treats an ordinary reaction as an illness. "He is weak" is untrue and adds shame.
 :::
 
@@ -214,10 +214,10 @@ If a friend also says that life is not worth living, ask about it directly and g
 
 :::mcq
 Q: Which is a typical PTSD thought?
-- "I'm excited about the future"
+- "I'm excited about the future, and I have a lot of new plans"
 - *"It was all my fault, and the world is completely dangerous"
-- "I hear voices commenting on me"
-- "I must wash my hands to stay clean"
+- "I hear voices commenting on me when nobody is in the room"
+- "I must wash my hands to stay clean, or my family will fall ill"
 > Blaming oneself and seeing the whole world as dangerous are typical of PTSD. "I'm excited about the future" is the opposite: the future often feels cut off. Voices commenting on a person point towards psychosis. Washing hands to stay clean points towards OCD.
 :::
 
@@ -281,10 +281,10 @@ Be honest about one more thing before you go. In a case of rape the hospital **h
 
 :::mcq
 Q: The best first response to a distressed survivor at a disaster site is to:
-- Ask them to describe exactly what happened
+- Ask them to describe exactly what happened, step by step, before the memory begins to fade
 - *Check safety and needs, listen if they want to talk, and link them to help and loved ones
-- Tell them to be strong
-- Give them a sleeping tablet
+- Tell them to be strong, because others there have lost more and the children are watching
+- Give them a sleeping tablet, so that they can rest and forget the worst of it by morning
 > Checking safety and needs, listening if they want to talk, and linking them to help is psychological first aid. "Describe exactly what happened" forces the story too early and can overwhelm. "Be strong" closes the conversation. A sleeping tablet does nothing for safety, family or information, and is not first aid.
 :::
 
@@ -340,8 +340,8 @@ So ask every survivor early: "Are you safe now? Can the person who hurt you stil
 Q: A man with PTSD from domestic violence still lives with the violent partner. The first priority is:
 - Detailed memory work
 - *Safety planning and protection
-- Starting medicine
-- Group therapy
+- Starting medicine for sleep
+- Group therapy with other men
 > He still lives with the danger, so safety planning and protection come first. Detailed memory work can wait until he is safe. Medicine may help later but does not stop the violence. Group therapy does not protect him at home either.
 :::
 
@@ -350,31 +350,31 @@ Get 12 of the 15 right (80%) and the Beginner level opens. If you already know t
 
 :::mcq
 Q: In clinical terms, trauma means exposure to:
-- Any upsetting event
+- Any upsetting event that a person cannot forget or stop talking about
 - *Actual or threatened death, serious injury or sexual violence
-- Criticism at work
-- Exam failure
+- Criticism at work that goes on for months and hurts a person's pride
+- Exam failure that ends a plan the person has had since childhood
 > Actual or threatened death, serious injury or sexual violence is the clinical meaning. "Any upsetting event" is the everyday use of the word. Criticism at work and exam failure are stressful, but nobody's life or body is in danger.
 
 Q: Learning that your sister was killed in a road accident:
 - Is never a traumatic event
 - *Can count as a traumatic event
-- Is only grief
+- Is only grief, not trauma
 - Counts only if you saw it
 > Learning of a close person's violent or accidental death can count. "Never a traumatic event" is wrong for that reason. "Only grief" misses that grief and trauma can come together. "Only if you saw it" is wrong, because seeing is one route among four.
 
 Q: The freeze response is:
-- A sign of weakness
+- A sign of weakness in people who have not learned how to defend themselves
 - *An automatic survival response when fight or flight is not possible
-- A symptom of schizophrenia
-- A choice
+- A symptom of schizophrenia that can also be seen in frightened people
+- A choice that a person makes when they do not really want to resist
 > Freezing is automatic, and comes when fighting or fleeing is not possible. It is not a sign of weakness, not a symptom of schizophrenia, and not a choice.
 
 Q: After a trauma, most people:
-- Develop PTSD
+- Develop PTSD within a year, even with good support
 - *Recover over time, especially with support and safety
-- Never recover
-- Need medicine
+- Never recover fully, although they may hide it well
+- Need medicine for some months before they feel safe
 > Most people recover, especially with support and safety. Only a minority develop PTSD. "Never recover" is far too dark. Most do not need medicine.
 
 Q: Which helps natural recovery?
@@ -392,24 +392,24 @@ Q: Re-living a trauma as if it is happening now is called:
 > In a flashback the past feels as if it is happening now. A delusion is a fixed false belief. An obsession is an unwanted thought that keeps returning. A daydream is pleasant or idle, and the person knows it is one.
 
 Q: Which is an avoidance symptom?
-- Nightmares
+- Nightmares about the accident on most nights
 - *Refusing to travel on the road where the accident happened
-- Startling at loud noises
-- Feeling guilty
+- Startling at loud noises, such as a car horn
+- Feeling guilty that other people were badly hurt
 > Refusing to travel on that road is staying away from a reminder. Nightmares are re-living. Startling at noises is being on edge. Feeling guilty is a change in mood.
 
 Q: "It was my fault, and nobody can be trusted" belongs to which PTSD group?
-- Re-living
-- Avoidance
+- Re-living the event, as in flashbacks
+- Avoidance of thoughts and places
 - *Negative changes in thinking and mood
-- Being on edge
+- Being on edge, with poor sleep
 > Beliefs about blame and trust are negative changes in thinking and mood. Re-living would be a memory or nightmare. Avoidance would be staying away. Being on edge would be jumpiness or poor sleep.
 
 Q: Constantly scanning for danger and jumping at noises belongs to:
-- Avoidance
+- Avoidance of reminders
 - *Being on edge (arousal)
-- Re-living
-- Negative mood
+- Re-living the event
+- Negative mood and guilt
 > Scanning for danger and jumping at noises are being on edge. Avoidance is staying away. Re-living is the memory coming back. Negative mood is guilt, shame or numbness.
 
 Q: The three action words of psychological first aid are:
@@ -420,10 +420,10 @@ Q: The three action words of psychological first aid are:
 > Look, listen, link are the three action words. "Ask, tell, leave", "Diagnose, treat, discharge" and "Talk, cry, forget" are not part of psychological first aid.
 
 Q: When supporting a survivor, you should not:
-- Offer water
-- Help them contact family
+- Offer water and a quiet place to sit
+- Help them contact family or a friend
 - *Force them to describe the event in detail
-- Let them choose whether to talk
+- Let them choose whether to talk or not
 > Forcing a detailed account can overwhelm a survivor. Offering water, helping to contact family and letting them choose whether to talk are all good first aid.
 
 Q: More distress than expected after a job loss, settling as the person adapts, suggests:
@@ -441,10 +441,10 @@ Q: PTSD plus deep problems with emotions, self-worth and relationships after yea
 > PTSD with deep problems in emotions, self-worth and relationships is complex PTSD. Acute stress disorder lasts at most a month. Adjustment disorder follows any stressor and is milder. Normal grief follows a loss, not years of abuse.
 
 Q: The first-choice treatment for PTSD is:
-- Sleeping tablets
+- Sleeping tablets for the first few months
 - *Trauma-focused psychological therapy
-- Avoiding all reminders
-- Rest only
+- Avoiding all reminders until calm returns
+- Rest only, away from work and family
 > Trauma-focused therapy, such as trauma-focused CBT or EMDR, comes first. Sleeping tablets do not treat PTSD. Avoiding all reminders keeps it going. Rest alone is not a treatment.
 
 Q: A survivor still lives with the person harming her. Before memory work, the priority is:
@@ -517,8 +517,8 @@ A heart attack, an ICU stay or a very difficult childbirth **can** meet criterio
 Q: Which person meets criterion A?
 - A man who saw news coverage of a flood in another state
 - *A paramedic who repeatedly retrieves bodies from road accidents
-- A woman whose mother died peacefully of cancer
-- A student who failed an exam
+- A woman whose mother died peacefully of cancer at home
+- A student who failed an exam and lost a scholarship
 > The paramedic is exposed again and again to the details, through work, which is the fourth route. News of a flood is media exposure outside work. A mother's peaceful death from cancer is neither violent nor accidental. Failing an exam does not threaten life or body.
 :::
 
@@ -625,9 +625,9 @@ Children aged **6 and younger** have their own criteria. They need fewer symptom
 
 :::mcq
 Q: Which symptom belongs to cluster E (arousal and reactivity)?
-- Flashbacks
-- Avoiding the accident site
-- Persistent guilt
+- Flashbacks of the crash while awake
+- Avoiding the accident site for months
+- Persistent guilt about having survived
 - *Reckless or self-destructive behaviour
 > Reckless or self-destructive behaviour is one of the six arousal symptoms. Flashbacks are intrusion, cluster B. Avoiding the accident site is avoidance, cluster C. Persistent guilt is a negative emotion, cluster D.
 :::
@@ -709,10 +709,10 @@ A risk factor is not a fate. Many people with every risk recover, and some with 
 
 :::mcq
 Q: In Ehlers and Clark's model, a trauma memory that is fragmented and poorly linked to its time and context explains:
-- Why PTSD is rare
+- Why PTSD is rare, even among people who have been through terrible events
 - *Why reminders trigger re-experiencing as if the event were happening now
-- Why people forget trauma completely
-- Why medication works
+- Why people forget trauma completely and remember it only many years later
+- Why medication works, since tablets put the pieces of the memory in order
 > A memory that is in pieces and not tied to a time and place is easily set off and feels like now, which is what a reminder does. It does not explain why PTSD is rare. It is the opposite of forgetting completely, since the memory keeps coming back. It says nothing about why medication works.
 :::
 
@@ -805,10 +805,10 @@ Use the person's own words in quotation marks for a disclosure, and write "repor
 
 :::mcq
 Q: The most important first question in assessing a survivor of domestic violence is:
-- "Why didn't you leave?"
+- "Why didn't you leave the first time that he hit you?"
 - *"Are you safe now? Is the person still able to harm you?"
-- "Describe the worst incident"
-- "Have you forgiven him?"
+- "Describe the worst incident, from the beginning to the end"
+- "Have you forgiven him, or do you still feel angry with him?"
 > "Are you safe now?" comes first, because the danger may still be there tonight. "Why didn't you leave?" blames her. "Describe the worst incident" asks for details that you do not need and that may overwhelm her. "Have you forgiven him?" puts a duty on her and says nothing about her safety.
 :::
 
@@ -875,10 +875,10 @@ What is recommended instead is psychological first aid, safety, routine, bringin
 
 :::mcq
 Q: The recommended early response after a disaster is:
-- Compulsory debriefing for all
+- Compulsory debriefing for all, in one long group session within the first two or three days
 - *Psychological first aid, restoring safety and routine, and later screening for those who remain unwell
-- Benzodiazepines for everyone
-- Waiting a year before any help
+- Benzodiazepines for everyone, so that people can sleep and the fear does not settle in
+- Waiting a year before any help, since most people recover without anyone doing anything
 > Psychological first aid, safety and routine first, then screening for those who stay unwell, is what is recommended. Compulsory debriefing does not prevent PTSD and may harm. Benzodiazepines for everyone sedate people and can lead to dependence. Waiting a year leaves the ones who are ill without help.
 :::
 `;

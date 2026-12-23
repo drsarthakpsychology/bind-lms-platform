@@ -106,11 +106,11 @@ You now have everything needed to advise him.
 
 :::mcq
 Q: A patient on haloperidol 20 mg has severe parkinsonism and no further improvement over 10 mg. The best explanation is:
-- Haloperidol is not an antipsychotic
+- Haloperidol is not a true antipsychotic; it only makes people calm and stiff for a while
 - *D2 occupancy was already in the therapeutic window; extra dose mainly adds side effects
-- Tolerance to haloperidol
-- Haloperidol is a partial agonist
-> Haloperidol is one of the best-known antipsychotics, so the first option is untrue. "D2 occupancy was already in the therapeutic window" is right: the curve is flat there, and only harm grows. Tolerance to haloperidol would not explain the stiffness. Haloperidol is a full blocker, not a partial agonist.
+- Tolerance to haloperidol has built up; the dose must be raised again to get the same effect
+- Haloperidol is a partial agonist; at a high dose it starts to act like dopamine by itself
+> Haloperidol is one of the best-known antipsychotics, so "not a true antipsychotic" is untrue. "D2 occupancy was already in the therapeutic window" is right: the curve is flat there, and only harm grows. Tolerance to haloperidol, where a dose must be raised for the same effect, would not explain the stiffness. Haloperidol is a full blocker, not a partial agonist that can act like dopamine.
 
 Q: Which drug treats Parkinson's disease psychosis through selective 5-HT2A inverse agonism?
 - Haloperidol
@@ -234,18 +234,18 @@ Should everyone be tested before the first tablet? Trials show a small gain on a
 
 :::mcq
 Q: A patient on clozapine is prescribed ciprofloxacin for a urinary infection. The likely effect is:
-- Lower clozapine levels
+- Lower clozapine levels, with a risk that the voices come back
 - *Higher clozapine levels, with risk of sedation and seizures
-- No change
-- Agranulocytosis directly caused by ciprofloxacin
-> Lower clozapine levels follow smoking or carbamazepine. Higher clozapine levels is right: ciprofloxacin blocks CYP1A2, and infection adds to the rise. "No change" is a dangerous guess. Agranulocytosis comes from clozapine itself, not directly from ciprofloxacin.
+- No change, because antibiotics do not touch liver enzymes
+- Agranulocytosis directly caused by ciprofloxacin within days
+> Lower clozapine levels follow smoking or carbamazepine. Higher clozapine levels is right: ciprofloxacin blocks CYP1A2, and infection adds to the rise. "No change, because antibiotics do not touch liver enzymes" is a dangerous guess. Agranulocytosis comes from clozapine itself, not directly from ciprofloxacin.
 
 Q: Codeine gives little pain relief to a patient on fluoxetine because:
-- Fluoxetine blocks opioid receptors
+- Fluoxetine blocks opioid receptors, so codeine cannot reach them
 - *Fluoxetine inhibits CYP2D6, which activates codeine to morphine
-- Codeine induces fluoxetine metabolism
-- They compete for the kidney
-> Fluoxetine does not sit in opioid receptors. "Fluoxetine inhibits CYP2D6" is right, so codeine is not turned into morphine. Codeine does not speed up fluoxetine's breakdown. The two do not compete for the kidney in any important way.
+- Codeine induces fluoxetine metabolism, so both leave very fast
+- They compete for the kidney, so codeine leaves in the urine
+> Fluoxetine does not block opioid receptors, so codeine can reach them. "Fluoxetine inhibits CYP2D6" is right, so codeine is not turned into morphine. Codeine does not induce the metabolism of fluoxetine or make both leave fast. They do not compete for the kidney in any important way, and little codeine leaves in the urine.
 
 Q: Thomas takes clozapine and wants to quit smoking with nicotine patches. What should the team expect?
 - The patches will hold the clozapine level steady
@@ -386,11 +386,11 @@ Q: A woman on fluoxetine starts tramadol and within hours has agitation, sweatin
 > Neuroleptic malignant syndrome builds over days, with rigidity. Serotonin toxicity is right: hours after adding tramadol, with sweating and clonus. Anticholinergic toxicity gives dry skin and a silent bowel. Malignant hyperthermia follows certain anaesthetic medicines.
 
 Q: In suspected tricyclic overdose with a widened QRS, which treatment is used?
-- Physostigmine
+- Physostigmine with cooling and fluids
 - *Sodium bicarbonate with supportive care
-- Flumazenil
-- Haloperidol
-> Physostigmine is dangerous in a tricyclic overdose. Sodium bicarbonate with supportive care is right, because it helps the heart's sodium channels to work again. Flumazenil may set off fits here. Haloperidol can disturb the heart rhythm further.
+- Flumazenil by slow, repeated injection
+- Haloperidol with heart monitoring
+> Physostigmine with cooling and fluids is dangerous in a tricyclic overdose. Sodium bicarbonate with supportive care is right, because it helps the heart's sodium channels to work again. Flumazenil by injection may set off fits here. Haloperidol, even with heart monitoring, can disturb the heart rhythm further.
 
 Q: Mohan, 45, had his haloperidol raised five days ago. He is now silent, sweating, hot and stiff all over. Which blood test helps most to confirm the suspicion?
 - *Creatine kinase, from damaged muscle
@@ -421,7 +421,7 @@ A woman who finds she is pregnant should call her doctor **that day**, before ch
 | **Valproate** | Highest risk of birth defects and learning problems. Avoid |
 | **Carbamazepine** | Some risk, mainly of the spine. Avoid if possible |
 | **SSRIs** | Generally acceptable. Sertraline is much used. Paroxetine is avoided if possible |
-| **Lithium** | Small extra risk of heart defects, well under 1 in 100. Special heart scan of the baby |
+| **Lithium** | Heart defects in about 2 in 100 babies, against about 1 in 100 without it. The risk is higher at higher doses. Special heart scan of the baby |
 | **Antipsychotics** | Mostly reassuring. Watch for diabetes of pregnancy with olanzapine and quetiapine |
 | **Lamotrigine** | Among the safer mood stabilisers. Its level falls in pregnancy |
 
@@ -490,11 +490,11 @@ Say the reason before you place each one.
 
 :::mcq
 Q: In a woman with severe past postpartum mania who is stable on lithium and wants to become pregnant, the best approach is:
-- Stop lithium immediately and switch to valproate
+- Stop lithium immediately and switch to valproate before conception, since valproate needs fewer blood tests and is easier to carry on after delivery
 - *Plan before conception: discuss continuing lithium with monitoring, fetal echocardiography and a delivery plan, or carefully considered alternatives
-- Stop all medicine during pregnancy
-- Lithium is completely safe without monitoring
-> Stopping lithium at once and switching to valproate is the worst choice, since valproate harms the baby most. Planning before conception is right: it compares her high relapse risk with a small risk to the baby. Stopping all medicine leaves her open to severe mania. "Completely safe without monitoring" is untrue.
+- Stop all medicine during pregnancy and start again only if severe mania comes back, since every medicine is a greater risk to the baby than mania
+- Tell her that lithium is completely safe without monitoring in pregnancy, so the same dose can go on and nothing has to change around delivery
+> Stopping lithium immediately and switching to valproate before conception is the worst choice, since valproate harms the baby most. Planning before conception is right: it compares her high relapse risk with a small risk to the baby. Stopping all medicine during pregnancy leaves her open to severe mania, and that illness is a greater risk to the baby than many medicines. It is untrue that lithium is completely safe without monitoring in pregnancy: levels change, most of all around delivery.
 
 Q: Which drug should be avoided in significant liver disease?
 - Lorazepam
@@ -604,18 +604,18 @@ Judge each line as a careful reader would.
 
 :::mcq
 Q: Esketamine's main side effects during a session include:
-- Weight gain and diabetes
+- Weight gain and diabetes over weeks
 - *Dissociation and raised blood pressure
-- Agranulocytosis
-- Tardive dyskinesia
-> Weight gain and diabetes belong to some antipsychotics. Dissociation and raised blood pressure is right, which is why the person is watched for about two hours. Agranulocytosis belongs to clozapine. Tardive dyskinesia follows long dopamine block.
+- Agranulocytosis and mouth ulcers
+- Tardive dyskinesia of face and hands
+> Weight gain and diabetes belong to some antipsychotics. Dissociation and raised blood pressure is right, which is why the person is watched for about two hours. Agranulocytosis with mouth ulcers belongs to clozapine. Tardive dyskinesia of the face follows long dopamine block.
 
 Q: Zuranolone is approved in the US for:
-- Schizophrenia
+- Chronic schizophrenia
 - *Postpartum depression
-- ADHD
+- ADHD in adults
 - Alcohol use disorder
-> Schizophrenia is not treated with zuranolone. Postpartum depression is right: a 14-day course that strengthens GABA. ADHD has other new medicines. Alcohol use disorder is not one of its uses.
+> Chronic schizophrenia is not treated with zuranolone. Postpartum depression is right: a 14-day course that strengthens GABA. ADHD in adults has other new medicines. Alcohol use disorder is not one of its uses.
 
 Q: Nisha read that psilocybin "beat placebo in phase 3". What is the best reason for caution?
 - The trials used animals and not people

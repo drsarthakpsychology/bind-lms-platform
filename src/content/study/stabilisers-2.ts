@@ -67,11 +67,11 @@ Nerve cells grown from patients' own skin or blood cells are also being studied,
 
 :::mcq
 Q: Why is lithium thought to affect overactive neurons more than quiet ones?
-- It binds more receptors on them
+- It binds more receptors on busy neurons than on quiet ones
 - *Busy neurons use up inositol fastest once IMPase is blocked
-- It is concentrated by dopamine
-- It only enters active neurons
-> Busy neurons use up inositol fastest once IMPase is blocked, so they are quietened first. Lithium does not work by binding receptors, so "more receptors" cannot explain it. Dopamine does not concentrate it. It enters quiet cells too; they simply need less inositol.
+- It is concentrated by dopamine inside the busiest neurons
+- It only enters active neurons and never reaches quiet ones
+> Busy neurons use up inositol fastest once IMPase is blocked, so they are quietened first. Lithium does not work because it binds receptors, so "more receptors" cannot explain it. It is not concentrated by dopamine. It does not only enter active neurons, it reaches the quiet ones too; they simply need less inositol.
 :::
 
 ## 5.2 Anticonvulsants: channels, GABA and genes [core][advanced]
@@ -121,11 +121,11 @@ Gabapentin is still written for bipolar disorder for this reason. The trials say
 
 :::mcq
 Q: A colleague suggests gabapentin for acute mania "because all anticonvulsants stabilise mood". The best reply is:
-- Agree
+- Agree, since a medicine that calms fits in the brain will calm mania in the same way
 - *Trials show gabapentin does not treat mania; the mood effect is not shared by all anticonvulsants
-- Gabapentin is better than lithium
-- Only if combined with lamotrigine
-> Trials show that gabapentin does not treat mania, so the mood effect is not shared by all anticonvulsants. To agree would leave a manic person untreated. It has never been shown to be better than lithium. Combining it with lamotrigine does not help, since lamotrigine does not treat mania either.
+- Gabapentin is better than lithium in mania, since it needs no blood tests and acts faster
+- Only if combined with lamotrigine, and only in the first weeks
+> Trials show that gabapentin does not treat mania, so the mood effect is not shared by all anticonvulsants. To agree that a medicine for fits will calm mania would leave a manic person untreated. Gabapentin has never been shown to be better than lithium, with or without blood tests. Gabapentin only in the first weeks and combined with lamotrigine does not help, since lamotrigine does not treat mania either.
 :::
 
 ## 5.3 Kinetics and interactions in depth [core][advanced]
@@ -198,11 +198,11 @@ So write in the notes not only the dose, but also **what else changed** that mon
 
 :::mcq
 Q: A woman on lamotrigine 200 mg starts a combined oestrogen pill. The most likely result is:
-- Lamotrigine levels double
+- Lamotrigine levels double, with a high risk of rash
 - *Lamotrigine levels fall by about half, with risk of relapse
-- No change
-- Serotonin syndrome
-> Oestrogen speeds up glucuronidation, so her lamotrigine falls by about half and depression may return. It does not double; that is what valproate does. "No change" would leave her unprotected without anyone knowing. Serotonin syndrome has nothing to do with these two.
+- No change, since the pill is not cleared by the liver
+- Serotonin syndrome, since oestrogen raises serotonin
+> Oestrogen speeds up glucuronidation, so her lamotrigine falls by about half and depression may return. The level does not double and bring a rash; that is what valproate does. "No change, since the pill is not cleared by the liver" would leave her unprotected without anyone knowing. Serotonin syndrome with serotonin rising has nothing to do with these two.
 :::
 
 :::mcq
@@ -362,11 +362,11 @@ Sleep is a treatment here. In the first weeks somebody else takes one night feed
 
 :::mcq
 Q: Which statement about lithium in pregnancy is MOST accurate today?
-- It causes Ebstein's anomaly in 1 in 10 pregnancies
+- It causes Ebstein's anomaly in 1 in 10 pregnancies, so any woman who conceives on it should expect a baby who needs a heart operation
 - *It slightly raises the risk of heart malformations, about 2 in 100 versus 1 in 100, so a planned, monitored choice may be reasonable
-- It is safer than every other option in every case
-- It must always be stopped in the first trimester
-> About 2 in 100 against 1 in 100 is what large modern studies find, so continuing with careful monitoring may be reasonable. "1 in 10" comes from the old fear, not from good data. It is not safer than every other option; lamotrigine and some antipsychotics have lower risks. It need not always be stopped, and a sudden stop can bring relapse.
+- It is safer than every other option in every case, so other medicines should be changed to it before a pregnancy
+- It must always be stopped in the first trimester, on the day of the test, whatever happened in earlier episodes
+> About 2 in 100 against 1 in 100 is what large modern studies find, so continuing with careful monitoring may be reasonable. Ebstein's anomaly in "1 in 10 pregnancies" comes from the old fear, not from good data. It is not safer than every other option in every case, and other medicines are not changed to it before pregnancy; lamotrigine and some antipsychotics have lower risks. It need not always be stopped in the first trimester, and a sudden stop can bringrelapse, most of all after bad earlier episodes.
 :::
 
 ## 5.6 GABA-A receptor science, dependence and newer sleep medicines [core][advanced]
@@ -440,11 +440,11 @@ Cells in the [[hypothalamus = a small area deep in the brain that runs sleep, hu
 
 :::mcq
 Q: Zolpidem is strongly sedating but a weak anxiolytic mainly because it:
-- Blocks histamine
+- Blocks histamine receptors in the cortex
 - *Prefers alpha1-containing GABA-A receptors
-- Acts on orexin receptors
-- Is an inverse agonist
-> Zolpidem prefers receptors with alpha1, which carry sleepiness, and has little effect at alpha2 and alpha3, which carry calm. Blocking histamine is how promethazine works. Orexin receptors are the target of daridorexant. An inverse agonist would cause anxiety and wakefulness.
+- Acts on orexin receptors that keep us awake
+- Is an inverse agonist at the GABA-A receptor
+> Zolpidem prefers receptors with alpha1, which carry sleepiness, and has little effect at alpha2 and alpha3, which carry calm. Blocking histamine is how promethazine works. Orexin receptors are the target of daridorexant, which stops them keeping us awake. An inverse agonist would cause anxiety and wakefulness.
 :::
 
 ## 5.7 ICD-11 and guidelines say [core][advanced]
@@ -491,10 +491,10 @@ Think of Lakshmi, who lives four hours from the nearest laboratory. "First choic
 
 :::mcq
 Q: Which statement reflects current guidance on benzodiazepines?
-- Use alprazolam first for panic disorder long-term
+- Use alprazolam first for panic disorder long-term, if the panic attacks stay away
 - *Short courses only, avoid new alprazolam prescriptions, and offer supported tapering to long-term users
-- Stop all long-term users abruptly
-- They are first-line for insomnia ahead of CBT-I
-> Short courses, no new alprazolam where it can be avoided, and a supported taper for long-term users is what guidance says. Long-term alprazolam for panic disorder goes against it. To stop everyone abruptly can cause fits. CBT-I, not a benzodiazepine, comes first for insomnia.
+- Stop all long-term users abruptly, since a taper only makes withdrawal longer
+- They are first-line for insomnia ahead of CBT-I, as long as the lowest dose is taken every night
+> Short courses, no new alprazolam where it can be avoided, and a supported taper for long-term users is what guidance says. To use alprazolam first and long-term goes against it, even if panic attacks stay away. To stop all long-term users abruptly can cause fits, while a taper makes withdrawal milder, not only longer. CBT-I, not a tablet every night, is first-line for insomnia.
 :::
 `;

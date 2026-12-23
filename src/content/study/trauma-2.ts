@@ -203,7 +203,7 @@ Punishing the child for being "too friendly" or "cold" does not help. Both are w
 Q: A 4-year-old raised in a large orphanage happily walks off with any stranger and climbs into strangers' laps. The most likely diagnosis is:
 - Reactive attachment disorder
 - *Disinhibited social engagement disorder
-- Autism spectrum disorder
+- Autism spectrum disorder, mild
 - Separation anxiety disorder
 > Walking off with any stranger after an upbringing with too few caregivers is disinhibited social engagement disorder. Reactive attachment disorder is the opposite picture, withdrawn and not seeking comfort. Autism does not explain sudden closeness with every stranger after neglect. In separation anxiety disorder the child clings to a known person and fears leaving them.
 :::
@@ -283,10 +283,10 @@ Antidepressants help a depression that comes with the grief. They do little for 
 
 :::mcq
 Q: Which treatment has the best evidence for prolonged grief disorder?
-- Benzodiazepines
-- Supportive counselling only
+- Benzodiazepines for sleep during the first year
+- Supportive counselling only, in a weekly group
 - *Grief-focused therapy such as prolonged grief disorder therapy
-- Antipsychotics
+- Antipsychotics at a low dose, taken at bedtime
 > Therapy that targets grief itself has the best evidence. Benzodiazepines only sedate, and bring a risk of dependence. Supportive counselling alone is kinder than nothing, but works less well. Antipsychotics treat psychosis, and longing for a dead person is not psychosis.
 :::
 
@@ -350,10 +350,10 @@ Then look after yourself. Eat, rest, and talk to a colleague about the day. What
 
 :::mcq
 Q: PFA is best described as:
-- A form of psychotherapy
+- A form of psychotherapy, given over eight to ten sessions
 - *Humane, practical support after a crisis, paced by the person
-- Mandatory debriefing
-- Medication for distress
+- Mandatory debriefing, in which each person tells the story
+- Medication for distress, given at the site by a doctor
 > PFA is humane, practical support, given at the person's own pace. It is not a form of psychotherapy, because it does not treat symptoms. It is not mandatory debriefing, because nobody has to tell the story. It is not medication for distress.
 :::
 
@@ -386,7 +386,7 @@ Medicines are the second choice. Use them when therapy is not wanted, not availa
 Doses, blood checks and side effects are in [[SSRIs and SNRIs, profile by profile -> medicine-profiles/2.1]]. Three things are special in PTSD.
 
 - **Start low.** A person who is already on edge feels the early jitteriness more. Sertraline, for example, may start at 25 mg.
-- **Go high enough.** Full effect often needs a higher dose than in depression, such as fluoxetine 60 mg.
+- **Go high enough.** Full effect often needs a higher dose than in depression, sometimes up to fluoxetine 60 mg, step by step, by the prescriber.
 - **Wait longer.** Guess how long.
 
 :::widget guess
@@ -440,10 +440,10 @@ Then try a **different** trauma-focused therapy, or combine therapy with medicin
 
 :::mcq
 Q: Which statement about medicines in PTSD is correct?
-- Benzodiazepines are first-line
+- Benzodiazepines are first-line, since they calm the person quickly
 - *SSRIs or venlafaxine help, often needing higher doses and up to 12 weeks
-- Medicines work faster than in depression
-- No medicine helps PTSD
+- Medicines work faster than in depression, often within one week
+- No medicine helps PTSD, so therapy is the only choice there is
 > SSRIs or venlafaxine help, but often need higher doses and up to 12 weeks. Benzodiazepines are not first-line, and are best avoided. Medicines do not work faster than in depression. If anything, they take longer. "No medicine helps" is too gloomy, though therapy still comes first.
 :::
 
@@ -526,7 +526,7 @@ Before starting any of them, check three things. Is the person safe now? Is ther
 
 :::mcq
 Q: In cognitive processing therapy, "It happened because I didn't fight back" is an example of:
-- An intrusion
+- An intrusion memory
 - *A self-blame stuck point
 - A safety behaviour
 - A hallucination
@@ -587,10 +587,10 @@ If a colleague ever speaks of not wanting to live, treat it as you would for a p
 
 :::mcq
 Q: Which most reduces burnout in trauma services?
-- Individual resilience training alone
+- Individual resilience training alone, given to each person every year
 - *Supervision, manageable caseloads and an organisation that acknowledges stress
-- Working longer hours to finish cases
-- Avoiding talking about cases
+- Working longer hours to finish cases, so that none are left waiting
+- Avoiding talking about cases, so that the stories are soon forgotten
 > Supervision, a manageable caseload and an organisation that admits the stress work best, because burnout comes mostly from the workplace. Resilience training alone puts the whole burden on the person. Longer hours make burnout worse. Avoiding all talk about cases leaves the helper alone with them.
 :::
 
@@ -648,10 +648,10 @@ Q: Adjustment disorder begins within what time of the stressor?
 > It begins within 3 months of the stressor. One week and 1 month are too short for DSM-5-TR. Six months is the time within which it ends once the stressor is over.
 
 Q: Complex PTSD adds which three features to PTSD?
-- Psychosis, mania, catatonia
+- Psychosis, mania and catatonia, each lasting a week or more
 - *Affect dysregulation, negative self-concept, relationship difficulties
-- Obsessions, compulsions, tics
-- Amnesia, fugue, identity change
+- Obsessions, compulsions and tics that take up most of the day
+- Amnesia, fugue and identity change after the traumatic event
 > Affect dysregulation, negative self-concept and relationship difficulties are the three. Psychosis, mania and catatonia belong to other illnesses. Obsessions, compulsions and tics point to OCD and tic disorders. Amnesia, fugue and identity change point to dissociative disorders.
 
 Q: Prolonged grief disorder in an adult needs at least how long since the death (DSM-5-TR)?
@@ -664,35 +664,35 @@ Q: Prolonged grief disorder in an adult needs at least how long since the death 
 Q: One of the strongest post-trauma risk factors for PTSD is:
 - High intelligence
 - *Poor social support
-- Being male
-- Older age
+- Being male and young
+- Older age, above 60
 > Poor social support after the event is one of the strongest risks. High intelligence does not raise it. Being male does not either, since PTSD is more common in women. Older age is not one of the strong factors.
 
 Q: In Ehlers and Clark's model, PTSD persists because of:
-- Low serotonin
+- Low serotonin that does not return to normal after the event is over
 - *A sense of current threat from negative appraisals and a poorly integrated memory
-- A personality disorder
-- Childhood temperament alone
+- A personality disorder that was there before the event took place
+- Childhood temperament alone, whatever the event itself was like
 > Negative appraisals and a poorly integrated memory create the sense of current threat. Low serotonin is not part of this model. A personality disorder is not needed for PTSD. Childhood temperament alone does not explain it.
 
 Q: Single-session debriefing for everyone after a disaster is:
-- Recommended
+- Recommended, best done in the first 72 hours
 - *Not recommended; it may increase PTSD in some
-- Required by law
-- The same as PFA
+- Required by law in all government shelters
+- The same as PFA, only shorter and in a group
 > It is not recommended, because it does not prevent PTSD and may raise it in some. So "recommended" is wrong. No law requires it. It is not the same as PFA, which never asks people to go through the event.
 
 Q: First-line treatment for PTSD in adults is:
-- Benzodiazepines
+- Benzodiazepines for a few months
 - *Trauma-focused psychological therapy
-- Antipsychotics
-- Rest and distraction
+- Antipsychotics at a low dose
+- Rest and distraction at home
 > Trauma-focused therapy comes first. Benzodiazepines are best avoided. Antipsychotics are kept for special cases. Rest and distraction are a form of avoidance when used alone.
 
 Q: In CPT, "No man can ever be trusted" after an assault is an example of:
 - Assimilation
 - *Over-accommodation
-- An intrusion
+- An intrusion memory
 - Dissociation
 > "No man can ever be trusted" is a belief stretched too far, which is over-accommodation. Assimilation would bend the event to fit an old belief, often as self-blame. An intrusion is an unwanted memory. Dissociation is feeling cut off or unreal.
 
@@ -813,10 +813,10 @@ No gene test can tell who will get PTSD. And without a trauma, no gene causes it
 
 :::mcq
 Q: Compared with melancholic depression, PTSD is more often associated with:
-- High baseline cortisol and reduced feedback
+- High baseline cortisol and reduced negative feedback
 - *Normal or low baseline cortisol and enhanced negative feedback
-- No HPA changes at all
-- Raised thyroid hormone
+- No HPA changes at all, at rest or after a stressor
+- Raised thyroid hormone with a fast resting pulse
 > Normal or low cortisol at rest with stronger feedback is the pattern linked with PTSD. High cortisol with reduced feedback is the pattern of melancholic depression. "No HPA changes at all" does not fit the findings. Raised thyroid hormone is a different system, and points to a thyroid illness.
 :::
 
@@ -969,10 +969,10 @@ A researcher might measure [[fear-potentiated startle = a stronger startle while
 
 :::mcq
 Q: Compared with DSM-5-TR, ICD-11 PTSD:
-- Adds more mood symptoms
+- Adds more mood symptoms, so that more people meet the criteria for it
 - *Is narrower, focusing on re-experiencing, avoidance and sense of current threat
-- Requires 6 months of symptoms
-- Includes complex PTSD within it
+- Requires 6 months of symptoms, with at least one from every cluster
+- Includes complex PTSD within it, as the most severe of three grades
 > ICD-11 PTSD is narrower, with re-experiencing, avoidance and a sense of current threat. It does not add mood symptoms. It leaves them out. It asks for at least several weeks, not 6 months. Complex PTSD is not inside it, but stands beside it as a separate diagnosis.
 :::
 
@@ -1055,10 +1055,10 @@ Two more things belong in a good plan. People with an existing mental illness ne
 
 :::mcq
 Q: The main methodological concern raised about MDMA-assisted therapy trials was:
-- Too many participants
+- Too many participants from too many countries
 - *Functional unblinding and incomplete safety data
-- No outcome measures
-- Use of placebo
+- No outcome measures beyond the therapist's opinion
+- Use of placebo in people who were severely ill
 > Most participants could tell whether they had received MDMA, and the safety data were incomplete. Too many participants was not the problem. The trials did have outcome measures. The use of a placebo is a strength of a trial, but here it could not hide who got the drug.
 :::
 `;

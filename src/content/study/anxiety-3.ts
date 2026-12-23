@@ -96,10 +96,10 @@ Q: A man fears that if he panics in the market, no one will help him. He avoids 
 > He fears having no help if he panics, in more than two of the five situations, so this is agoraphobia. In social anxiety he would fear people's opinion. A situational phobia is limited to one situation. In separation anxiety the fear is of being apart from a loved person.
 
 Q: The best-supported psychological treatment for social anxiety disorder is:
-- Psychoanalysis
+- Psychoanalysis several times a week
 - *Individual cognitive therapy for social anxiety
-- Relaxation alone
-- Supportive counselling only
+- Relaxation alone, practised every day
+- Supportive counselling only, in a group
 > Individual cognitive therapy built on the Clark and Wells model has the strongest support. Psychoanalysis has much less evidence for this disorder. Relaxation alone does not change the fear of being judged. Supportive counselling only is kind but does not remove avoidance and safety behaviours.
 
 Q: Which patient most needs a medical work-up before an anxiety diagnosis?
@@ -117,24 +117,24 @@ Q: A 7-year-old has refused school for a month, has stomach aches each morning, 
 > School refusal, morning stomach aches and fear for her mother make three features for at least 4 weeks, which is separation anxiety disorder. In selective mutism the problem is not speaking. Generalised anxiety would cover many topics, not only being apart. A specific phobia would be about one object or situation.
 
 Q: The core feature of GAD worry is that it is:
-- About one specific object
+- About one specific object or place, and absent elsewhere
 - *Excessive, about many everyday matters, and hard to control
-- Always about health
-- Triggered only by trauma reminders
+- Always about health, with many visits to the doctor
+- Triggered only by trauma reminders, such as a sound
 > The worry in GAD moves across many everyday matters, is too strong and is hard to control. Fear of one specific object is a phobia. Worry always about health suggests illness anxiety. Anxiety triggered only by trauma reminders suggests PTSD.
 
 Q: A woman worries that her worrying will drive her mad. In Wells' metacognitive model, this is:
-- Type 1 worry
+- Type 1 worry (worry about daily life)
 - *Type 2 worry (worry about worry)
-- An obsession
-- A delusion
+- An obsession (a thought she resists)
+- A delusion (a fixed false belief)
 > She worries about worrying itself, which Wells calls type 2 worry, and it turns ordinary worry into GAD. Type 1 worry is about real-life matters such as money. An obsession is an unwanted thought that a person tries to cancel. A delusion is a fixed false belief, and she only fears that this might happen.
 
 Q: Interoceptive exposure would include:
-- Imagining a car accident
+- Imagining a car accident in detail
 - *Spinning in a chair to bring on dizziness
-- Relaxation to music
-- Talking about childhood
+- Relaxation to music with eyes shut
+- Talking about childhood illnesses
 > Spinning brings on dizziness on purpose, so the person learns that the feeling is harmless. Imagining a car accident is imaginal exposure. Relaxation to music lowers body feelings and does not bring them on. Talking about childhood is not exposure.
 
 Q: Which drug is licensed for GAD and must not be stopped abruptly because of withdrawal seizures?
@@ -145,24 +145,24 @@ Q: Which drug is licensed for GAD and must not be stopped abruptly because of wi
 > Pregabalin is used for GAD and must be reduced slowly, because stopping suddenly can bring fits. Buspirone does not cause dependence. Propranolol is not a treatment for GAD, though it too should not be stopped suddenly after regular use. Hydroxyzine is an antihistamine without this kind of withdrawal.
 
 Q: The delay in SSRI benefit is best explained by:
-- Slow absorption from the gut
+- Slow absorption from the gut over several weeks
 - *Gradual desensitisation of 5-HT1A autoreceptors
-- Liver enzyme induction
-- Blockade of dopamine
+- Liver enzyme induction, which builds up slowly
+- Blockade of dopamine, which takes weeks to show
 > The autoreceptors slow the serotonin cells at first, and only as they become less sensitive does release rise. The gut absorbs an SSRI within hours, so slow absorption is not the reason. Liver enzyme induction is not how SSRIs work. Blockade of dopamine belongs to antipsychotics.
 
 Q: Benzodiazepines increase:
-- The duration of chloride channel opening
+- The duration of chloride channel opening, even without any GABA
 - *The frequency of chloride channel opening in the presence of GABA
-- Serotonin reuptake
-- Calcium entry
+- Serotonin reuptake, which leaves less serotonin in the synapse
+- Calcium entry, which makes nerve cells release more GABA
 > They make the gate open more often when GABA is there, which is the frequency. The duration of opening is what barbiturates increase. Serotonin reuptake is the target of SSRIs. Calcium entry is what pregabalin affects.
 
 Q: Anxiety about distant, uncertain threats depends most on:
-- The cerebellum
+- The cerebellum and its links to the ear
 - *The bed nucleus of the stria terminalis
-- The occipital cortex
-- The spinal cord
+- The occipital cortex and visual pathways
+- The spinal cord and its reflexes
 > The BNST keeps up long, uncertain dread, more than the central amygdala does. The cerebellum fine-tunes movement. The occipital cortex handles sight. The spinal cord carries signals between body and brain.
 
 Q: Fear returning after exposure when the person is in a new place is called:
@@ -173,31 +173,31 @@ Q: Fear returning after exposure when the person is in a new place is called:
 > A new place brings the old fear back, and that is renewal. Reinstatement follows a new shock. Spontaneous recovery follows the passage of time. Habituation means getting used to something, not fear returning.
 
 Q: Which is a common mistake when prescribing an SSRI for panic disorder?
-- Starting at a low dose
-- Warning about early jitteriness
+- Starting at a low dose and going up in small steps
+- Warning about early jitteriness at the first visit
 - *Stopping after two weeks because there is no benefit yet
-- Continuing for months after response
+- Continuing for months after response, to stay well
 > Benefit often needs 4 to 6 weeks, so stopping after two weeks ends the treatment before it can work. Starting low is right in panic. A warning about early jitteriness helps people to stay on it. Continuing for months after response prevents relapse.
 
 Q: A 68-year-old on long-term alprazolam has falls and memory problems. The best plan is:
-- Increase the dose
-- Stop it today
+- Increase the dose at night, so that she sleeps through and does not walk
+- Stop it today, since the medicine is clearly the cause of the falls
 - *A slow agreed taper with treatment of the underlying anxiety
-- Add another benzodiazepine
+- Add another benzodiazepine that acts for longer, then review in a month
 > A slow reduction agreed with her, with treatment of the anxiety underneath, is the safe way. To increase the dose would bring more falls and confusion. To stop it today could cause fits. Another benzodiazepine would add to the same problem.
 
 Q: Which statement about panic attacks is correct?
-- They occur only in panic disorder
+- They occur only in panic disorder, so one attack makes the diagnosis
 - *They can be a specifier for many disorders and signal higher suicide risk
-- They last several hours
-- They never occur during sleep
+- They last several hours, and the fear stays at its peak all through
+- They never occur during sleep, since the alarm system is then switched off
 > Panic attacks can be added as a label to many disorders, and they go with a higher risk of suicide. They do not occur only in panic disorder. They peak within minutes and do not last several hours. They can occur during sleep.
 
 Q: Selective mutism should not be diagnosed when silence is due to:
-- Social anxiety
+- Social anxiety about being judged by others
 - *Lack of knowledge of the language expected
-- Shyness
-- Fear of speaking
+- Shyness that has been there since infancy
+- Fear of speaking in front of the class
 > A child who does not know the expected language is silent for that reason, so the diagnosis is not made. Social anxiety often goes together with selective mutism and does not exclude it. Shyness is a trait and is no exclusion either. Fear of speaking is part of the picture itself.
 
 Q: In HiTOP, GAD belongs to the:
@@ -208,38 +208,38 @@ Q: In HiTOP, GAD belongs to the:
 > GAD travels with major depression and PTSD in the distress branch. The fear branch holds panic, agoraphobia, social anxiety and phobias. The thought disorder spectrum is about psychosis. Detachment is about withdrawal from people and feelings.
 
 Q: ICD-11 differs from DSM-5-TR for GAD in that it:
-- Requires 2 years of symptoms
+- Requires 2 years of symptoms and at least three of six signs
 - *Requires several months and no fixed symptom count
-- Requires panic attacks
-- Excludes worry
+- Requires panic attacks in addition to the constant worry
+- Excludes worry and counts only the symptoms of the body
 > ICD-11 asks for several months and gives no fixed number of symptoms. 2 years is the rule for persistent depressive disorder. Panic attacks are not needed in either manual. Worry is not excluded; it is one of the two core forms.
 
 Q: In blood-injection-injury phobia, relaxation is avoided because:
-- It is too slow
+- It is too slow to help when a needle or some blood is seen suddenly
 - *The problem is a fall in blood pressure, which relaxation could worsen
-- Patients refuse it
-- It causes panic
+- Patients refuse it, because they do not like to close their eyes there
+- It causes panic, which then raises the blood pressure to a risky level
 > Blood pressure falls in this phobia, and relaxing could lower it further, so muscles are tensed instead. It is not a matter of being too slow. Patients do not usually refuse relaxation. It does not cause panic; the danger is fainting.
 
 Q: A singer fears only performing on stage. The best acute medicine to discuss is:
 - Long-term benzodiazepine
 - *Propranolol before performances
-- Antipsychotic
-- Lithium
+- Antipsychotic before each show
+- Lithium, with blood tests
 > Propranolol slows the heart and steadies the hands for a single performance, if she has no asthma. A long-term benzodiazepine brings dependence. An antipsychotic has no place here. Lithium is for bipolar disorder.
 
 Q: Which is a safety behaviour likely to maintain agoraphobia?
-- Going out alone
+- Going out alone, first to the corner and then further
 - *Carrying a water bottle and phone "in case I collapse"
-- Learning about panic
-- Doing daily exposure
+- Learning about panic from a therapist or a good book
+- Doing daily exposure, with each step a little harder
 > Carrying things "in case I collapse" gives the credit to the bottle and the phone, so the fear stays. Going out alone is exposure. Learning about panic is part of good care. Daily exposure is the treatment itself.
 
 Q: What did the Phase 3 trials of DT120 (LSD) in GAD report, as of late 2026?
-- No effect over placebo
+- No effect over placebo at any point, with anxiety back at its first level by 12 weeks
 - *About a 5-point greater HAM-A reduction than placebo at 12 weeks after a single dose
-- Approval in India
-- Benefit only with long psychotherapy
+- Approval in India for adults with GAD, with one dose to be given in a hospital each year
+- Benefit only with long psychotherapy, and none at all in people who were given the dose alone
 > Both trials found about 5 points more improvement than placebo at 12 weeks after one dose. So "no effect" is wrong. There is no approval in India or anywhere else. The dose was given without added psychotherapy, so long therapy was not needed for the result.
 
 Q: India's National Mental Health Survey found a treatment gap of roughly:
@@ -250,17 +250,17 @@ Q: India's National Mental Health Survey found a treatment gap of roughly:
 > About 85 in 100 people with a mental disorder were not in care. 10% would mean that most were treated. 40% is still far too low. 99% is too high, since some people do reach care.
 
 Q: The Unified Protocol is:
-- A drug combination
+- A drug combination for mixed anxiety
 - *A transdiagnostic CBT for emotional disorders
-- A diagnostic interview
-- A brain stimulation method
+- A diagnostic interview for anxiety
+- A brain stimulation method for mood
 > One CBT serves several emotional disorders by working on what they share. It is a talking treatment, not a drug combination. It is not a diagnostic interview, because it treats and does not diagnose. It has nothing to do with brain stimulation.
 
 Q: Which factor most strongly predicts social anxiety disorder in later childhood?
-- High intelligence
+- High intelligence in childhood
 - *Behavioural inhibition in infancy
-- Being an only child
-- Living in a city
+- Being an only child at home
+- Living in a city from birth
 > A shy, cautious nature in infancy is the best known early sign of risk for social anxiety disorder. High intelligence does not predict it. Being an only child is not a known cause. Living in a city is linked to some disorders, but far less to this one.
 :::
 

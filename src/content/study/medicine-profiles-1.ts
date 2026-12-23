@@ -125,11 +125,11 @@ Q: Aripiprazole acts at dopamine D2 receptors as a:
 > A full agonist would switch the receptor on completely, as dopamine does. A pure antagonist would block it and pass no signal. Partial agonist is right: it gives part of the signal, so it steadies dopamine. An enzyme inhibitor stops a messenger being broken down and does not sit in this receptor.
 
 Q: Why is lithium monitored with blood tests?
-- It is expensive
+- It is expensive, so no dose should be wasted
 - *Its helpful and toxic levels are close together
-- It never causes side effects
-- It works only at very high doses
-> Lithium is not tested because it is expensive; it is cheap. Its helpful and toxic levels are close together, so a small rise can harm. "It never causes side effects" is untrue: tremor and thirst are common. "It works only at very high doses" is also untrue: very high levels are poisonous.
+- It never causes side effects that could warn us
+- It works only at very high doses, near poisoning
+> Lithium is not tested because it is expensive; it is cheap. Its helpful and toxic levels are close together, so a small rise can harm. "It never causes side effects that could warn us" is untrue: tremor and thirst are common. "It works only at very high doses, near poisoning" is also untrue: it works at a modest level, and very high levels are poisonous.
 
 Q: Imran takes a medicine that stops a messenger from being pulled back into the cell that sent it. Which target does it act on?
 - A receptor on the next cell
@@ -265,18 +265,18 @@ Most medicines are fair: double the dose, and the level doubles. Some are not.
 
 :::mcq
 Q: A medicine with a short half-life is most likely to:
-- Need dosing once a week
+- Need dosing only once a week, or even less often
 - *Need several doses a day or a slow-release form
-- Never cause discontinuation symptoms
-- Take months to reach steady state
-> Dosing once a week suits a medicine with a very long half-life, not a short one. "Several doses a day or a slow-release form" is right, because the level falls quickly between doses. "Never cause discontinuation symptoms" is the opposite of the truth: short half-lives cause more of them. "Take months to reach steady state" is wrong, since a short half-life settles within days.
+- Never cause discontinuation symptoms when stopped
+- Take months of daily doses to reach steady state
+> Dosing once a week suits a medicine with a very long half-life, not a short one. "Several doses a day or a slow-release form" is right, because the level falls quickly between doses. "Never cause discontinuation symptoms when stopped" is the opposite of the truth: short half-lives cause more of them. "Take months of daily doses to reach steady state" is wrong, since a short half-life settles within days.
 
 Q: Adding valproate to lamotrigine requires:
-- No change
-- Doubling the lamotrigine dose
+- No change to either dose, because the two medicines leave the body by completely separate paths
+- Doubling the lamotrigine dose, because valproate speeds up its breakdown and the levels roughly halve
 - *Halving the lamotrigine dose and titrating slowly, because levels roughly double and rash risk rises
-- Stopping lamotrigine
-> No change would let the lamotrigine level climb. Doubling the lamotrigine dose would push it even higher. Halving the lamotrigine dose and going up slowly is right, because valproate slows its breakdown and the danger is a severe rash. Stopping lamotrigine is not needed; the pair can be used with care.
+- Stopping lamotrigine for good, because the two medicines can never be taken together by anyone
+> No change to either dose would let the lamotrigine level climb. Doubling the lamotrigine dose, as if valproate sped up its breakdown and halved it, would push it even higher. Halving the lamotrigine dose and going up slowly is right, because valproate slows its breakdown and the danger is a severe rash. Stopping lamotrigine for good is not needed; the two medicines can be taken together with care.
 
 Q: Rukhsana starts a tablet with a half-life of two days. She takes it daily. When will the level in her blood be about steady?
 - After about 2 days
@@ -413,11 +413,11 @@ As a psychologist you do not change the medicine. You are often the first to hea
 
 :::mcq
 Q: A woman on an antipsychotic develops breast discharge and her periods stop. The receptor action responsible is:
-- H1 blockade
+- H1 blockade raising appetite
 - *D2 blockade raising prolactin
-- Alpha-1 blockade
-- M1 blockade
-> H1 blockade brings sleepiness and hunger, not milk. D2 blockade raising prolactin is right: dopamine normally holds prolactin down, so blocking it lets prolactin rise. Alpha-1 blockade causes dizziness on standing. M1 blockade causes a dry mouth and constipation.
+- Alpha-1 blockade in the vessels
+- M1 blockade drying the glands
+> H1 blockade brings sleepiness and more appetite, not milk. D2 blockade raising prolactin is right: dopamine normally holds prolactin down, so blocking it lets prolactin rise. Alpha-1 blockade in the vessels causes dizziness on standing. M1 blockade dries the glands and causes a dry mouth and constipation.
 
 Q: Which medicine is most likely to cause marked weight gain and sedation?
 - Aripiprazole
@@ -532,18 +532,18 @@ Sort each statement before you check it.
 
 :::mcq
 Q: A patient asks whether sertraline is addictive. The most accurate answer is:
-- Yes, like sleeping pills
+- Yes, like sleeping pills, it leads to craving and rising doses, so it should be used for a few weeks only
 - *No, it does not cause craving or escalating use, but it should be reduced gradually rather than stopped suddenly
-- Only at high doses
-- Only in women
-> "Yes, like sleeping pills" confuses sertraline with benzodiazepines. The answer that begins "No, it does not cause craving" is right, and it adds the honest part: reduce it slowly. "Only at high doses" is untrue, as no dose causes craving. "Only in women" has no basis at all.
+- Only at high doses, so a person on a low dose can stop suddenly on any day without symptoms of any kind
+- Only in women, because hormones change how the brain adapts, so men can take it freely for as long as they like
+> "Yes, like sleeping pills, it leads to craving and rising doses, so it should be used for a few weeks only" confuses sertraline with benzodiazepines. The answer that begins "No, it does not cause craving" is right, and it adds the honest part: reduce it slowly. "Only at high doses, so a person on a low dose can stop suddenly on any day without symptoms of any kind" is untrue, as no dose causes craving. "Only in women, because hormones change how the brain adapts, so men can take it freely for as long as they like" has no basis at all.
 
 Q: The best way to reduce relapse after recovery from depression is to:
-- Stop the antidepressant as soon as mood improves
+- Stop the antidepressant as soon as mood improves, so that the brain can learn to manage alone
 - *Continue for several months after recovery, then taper slowly in agreement with the clinician
-- Double the dose
-- Switch to a herbal remedy
-> Stopping the antidepressant as soon as mood improves is the commonest way to relapse. Continuing for several months after recovery and then tapering slowly is right. Doubling the dose adds side effects and does not prevent relapse. Switching to a herbal remedy gives up a treatment that worked.
+- Double the dose on the day of recovery, then stop all at once some weeks later
+- Switch to a herbal remedy after recovery, since it protects just as well and is natural
+> Stopping the antidepressant as soon as mood improves is the commonest way to relapse. Continuing for several months after recovery and then tapering slowly is right. Doubling the dose on the day of recovery and stopping all at once some weeks later adds side effects and does not prevent relapse. Switching to a herbal remedy after recovery gives up a treatment that worked for one that does not protect just as well, natural or not.
 
 Q: Farid, 35, says he takes his tablets "mostly". Which next question will tell you the most?
 - "You know they are important, don't you?"
@@ -572,25 +572,25 @@ Q: A drug that blocks a receptor without activating it is:
 > An agonist switches the receptor on. An antagonist is right: it fills the receptor and passes no signal. A partial agonist passes some signal. An enzyme breaks substances down and is not a blocker.
 
 Q: Sertraline mainly works by:
-- Blocking dopamine receptors
+- Blocking dopamine receptors in the striatum
 - *Blocking the serotonin reuptake transporter
-- Blocking an enzyme
-- Opening ion channels
-> Blocking dopamine receptors is how haloperidol works. Blocking the serotonin reuptake transporter is right, so serotonin stays longer. Blocking an enzyme is how MAOIs work. Opening ion channels is not what sertraline does.
+- Blocking the enzyme that breaks serotonin down
+- Opening ion channels in the sending neuron
+> Blocking dopamine receptors is how haloperidol works. Blocking the serotonin reuptake transporter is right, so serotonin stays longer. Blocking the enzyme that breaks serotonin down is how MAOIs work. Opening ion channels in the neuron is not what sertraline does.
 
 Q: A partial agonist:
-- Always blocks the receptor fully
-- Always activates the receptor fully
+- Always blocks the receptor fully, however much of the natural messenger is present
+- Always activates the receptor fully, however little of the medicine has been taken
 - *Adds signal when the messenger is low and reduces it when the messenger is high
-- Has no effect
-> "Always blocks the receptor fully" describes an antagonist. "Always activates the receptor fully" describes a full agonist. Adding signal when the messenger is low and reducing it when high is right, like a dimmer at half light. "Has no effect" is wrong, because it gives a steady part signal.
+- Has no effect of its own, whether the natural messenger is low or high at that time
+> "Always blocks the receptor fully, however much of the natural messenger is present" describes an antagonist. "Always activates the receptor fully, however little of the medicine has been taken" describes a full agonist. Adding signal when the messenger is low and reducing it when high is right, like a dimmer at half light. "Has no effect of its own, whether the natural messenger is low or high at that time" is wrong, because it gives a steady part signal.
 
 Q: Steady state is reached after about:
-- One half-life
+- One half-life at most
 - *Four to five half-lives
-- Ten half-lives
+- Ten to twelve half-lives
 - One day for every drug
-> One half-life takes the level only halfway. Four to five half-lives is right, because each one covers half of what is left. Ten half-lives is longer than needed. "One day for every drug" ignores that half-lives differ from hours to weeks.
+> One half-life at most takes the level only halfway. Four to five half-lives is right, because each one covers half of what is left. Ten to twelve half-lives is longer than needed. "One day for every drug" ignores that half-lives differ from hours to weeks.
 
 Q: Most psychiatric medicines are broken down mainly in the:
 - Lungs
@@ -607,32 +607,32 @@ Q: Fluvoxamine added to clozapine is likely to:
 > "Lower clozapine levels" is what smoking does. "Raise clozapine levels" is right, because fluvoxamine blocks CYP1A2, which clears clozapine. "Have no effect" is dangerous to believe. "Stop clozapine working" is wrong, since the risk is too much, not too little.
 
 Q: Stopping smoking while on clozapine can:
-- Lower clozapine levels
+- Lower clozapine levels and bring relapse
 - *Raise clozapine levels and cause toxicity
-- Have no effect
-- Cure schizophrenia
-> "Lower clozapine levels" happens when a person starts smoking. "Raise clozapine levels and cause toxicity" is right, because smoke no longer speeds up CYP1A2. "Have no effect" is untrue. "Cure schizophrenia" is not something any habit does.
+- Have no effect on the level of clozapine
+- Cure schizophrenia in some of the people
+> "Lower clozapine levels and bring relapse" happens when a person starts smoking. "Raise clozapine levels and cause toxicity" is right, because smoke no longer speeds up CYP1A2. "Have no effect on the level of clozapine" is untrue, because the level rises. "Cure schizophrenia in some of the people" is not something any habit does.
 
 Q: H1 blockade causes:
-- Stiffness
+- Stiffness and slow steps
 - *Sleepiness and weight gain
-- Dry mouth
-- Raised prolactin
-> Stiffness comes from D2 block. Sleepiness and weight gain is right, as with sedating allergy tablets. Dry mouth comes from M1 block. Raised prolactin comes from D2 block.
+- Dry mouth and constipation
+- Raised prolactin and milk
+> Stiffness with slow steps comes from D2 block. Sleepiness and weight gain is right, as with sedating allergy tablets. Dry mouth and constipation come from M1 block. Raised prolactin with breast milk comes from D2 block.
 
 Q: Anticholinergic side effects include:
-- Diarrhoea and excess saliva
+- Diarrhoea, excess saliva and sweating
 - *Dry mouth, constipation and confusion
-- Weight loss
-- Low prolactin
-> Diarrhoea and excess saliva come from too much acetylcholine. Dry mouth, constipation and confusion is right, because acetylcholine is blocked. Weight loss is not an anticholinergic effect. Low prolactin has nothing to do with acetylcholine.
+- Weight loss, hunger and shaking hands
+- Low prolactin, brisk reflexes and fever
+> Diarrhoea, excess saliva and sweating come from too much acetylcholine. Dry mouth, constipation and confusion is right, because acetylcholine is blocked. Weight loss with hunger and shaking hands is not an anticholinergic effect. Low prolactin with brisk reflexes has nothing to do with acetylcholine.
 
 Q: Dizziness on standing is mainly due to blockade of:
-- D2
-- H1
+- Dopamine D2 receptors
+- Histamine H1 receptors
 - *Alpha-1 adrenergic receptors
-- 5-HT3
-> D2 block causes stiffness. H1 block causes sleepiness. Alpha-1 adrenergic receptors is right: blood vessels cannot tighten on standing. 5-HT3 block prevents nausea.
+- Serotonin 5-HT3 receptors
+> Dopamine D2 block causes stiffness. Histamine H1 block causes sleepiness. Alpha-1 adrenergic receptors is right: blood vessels cannot tighten on standing. Serotonin 5-HT3 block prevents nausea.
 
 Q: Raised prolactin with antipsychotics is due to:
 - H1 blockade
@@ -642,24 +642,24 @@ Q: Raised prolactin with antipsychotics is due to:
 > H1 blockade raises appetite. D2 blockade is right, since dopamine normally holds prolactin down. M1 blockade dries the mouth. Alpha-1 blockade lowers standing blood pressure.
 
 Q: Stopping paroxetine suddenly may cause:
-- Nothing
+- Nothing at all, since the medicine leaves the body slowly over several weeks
 - *Discontinuation symptoms such as dizziness and 'electric shock' sensations
-- Addiction cravings
-- Weight loss
-> "Nothing" is unlikely with such a short half-life. Discontinuation symptoms such as dizziness and "electric shock" feelings are right. Addiction cravings do not occur with paroxetine. Weight loss is not the typical problem.
+- Addiction cravings and a wish to take more tablets than the doctor ordered
+- Weight loss of several kilograms and poor appetite within the first few days
+> "Nothing at all, since the medicine leaves the body slowly over several weeks" is wrong: its half-life is short. Discontinuation symptoms such as dizziness and "electric shock" feelings are right. Addiction cravings, with a wish for more tablets, do not occur with paroxetine. Weight loss with poor appetite is not the typical problem.
 
 Q: Which statement is accurate?
-- Expensive brands always work better
+- Expensive brands always work better than the cheaper ones
 - *The active ingredient and dose matter more than the brand
-- Generic medicines are unsafe
-- Brands never matter for slow-release forms
-> "Expensive brands always work better" is untrue. "The active ingredient and dose matter more than the brand" is right. "Generic medicines are unsafe" is untrue; they must hold the same ingredient. "Brands never matter for slow-release forms" is wrong, because release can differ, above all with lithium.
+- Generic medicines are unsafe because nobody checks them
+- Brands never matter, not even for slow-release forms
+> "Expensive brands always work better than the cheaper ones" is untrue. "The active ingredient and dose matter more than the brand" is right. "Generic medicines are unsafe because nobody checks them" is untrue; they must hold the same ingredient. "Brands never matter, not even for slow-release forms" is wrong, because release can differ, above all with lithium.
 
 Q: Which practice improves adherence?
-- Avoiding talk about side effects
+- Avoiding talk about side effects, sexual ones above all, so that the person is not worried before starting
 - *Explaining the medicine, asking about side effects including sexual ones, and agreeing the plan together
-- Changing several medicines at once
-- Giving large supplies to people at risk of overdose
-> Avoiding talk about side effects makes people stop in silence. Explaining the medicine, asking about side effects and agreeing the plan together is right. Changing several medicines at once hides what helped. Giving large supplies to people at risk of overdose is dangerous.
+- Changing several medicines at once, so that the person feels a difference soon and trusts the plan more
+- Giving large supplies to people at risk of overdose, so that they never run out between two clinic visits
+> Avoiding talk about side effects, sexual ones above all, makes people stop in silence. Explaining the medicine, asking about side effects and agreeing the plan together is right. Changing several medicines at once does not build trust, it hides what helped. Giving large supplies to people at risk of overdose is dangerous; short supplies and closer visits are safer.
 :::
 `;

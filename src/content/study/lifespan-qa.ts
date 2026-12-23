@@ -3,10 +3,11 @@ export const qa = String.raw`
 # Part IV · Exam zone
 
 ## 4.1 Q&A bank · Starting [starting]
+Say your own answer aloud in one sentence. Then open the question and compare.
 
 :::qa Why can't a cross-sectional study tell us how people change as they age? [starting]
 ### Short answer
-A cross-sectional study compares **different people** of different ages at **one time**, so it shows age **differences**, not individual **change**, and it mixes up the effect of age with the effect of the **generation** (cohort) people belong to.
+Because it compares **different people**, not the same people at different ages. The older ones were also born in another time, with other schools and food. So you see a **difference** between ages, and you cannot tell whether age or birth year made it.
 ### Step by step
 1. In a cross-sectional design, 20-, 40-, 60- and 80-year-olds are tested in the same year.
 2. The 80-year-olds were born about sixty years before the 20-year-olds. They grew up with different schooling, nutrition, health care and technology.
@@ -26,9 +27,9 @@ Always name the confound (**cohort**) and give an example from India (literacy a
 
 :::qa Explain Bronfenbrenner's ecological systems theory with an Indian example. [starting]
 ### Short answer
-Bronfenbrenner pictured the developing child at the centre of **five nested systems**, from the closest relationships to the wider culture and historical time, each influencing development directly or through the others.
+Think of a child in the middle of **five circles**. The inner ones are places where she lives and learns. The outer ones, such as a parent's job, the culture and the times, reach her through the inner ones.
 ### How the parts work together
-Development happens through **proximal processes**: regular, increasingly complex interactions between the child and the people, objects and symbols around them. The outer systems matter because they shape these everyday interactions.
+The motor is what happens every day between the child and the people and things around her. These are the **proximal processes**: regular contact that slowly asks more of her. The outer circles matter because they change this daily contact.
 ### Worked chain
 1. **Macrosystem**: a cultural belief that boys' education matters more.
 2. **Exosystem**: a family's limited income is spent on a brother's coaching.
@@ -47,7 +48,7 @@ Interventions can work at any level: a teacher-parent meeting (mesosystem), flex
 
 :::qa What is the difference between a critical period and a sensitive period? Give human evidence. [starting]
 ### Short answer
-A **critical period** is a window in which a specific experience is **necessary**; if it is missed, the ability never develops normally. A **sensitive period** is a window in which development is **easiest**, but later learning is still possible, though usually less complete.
+In a **critical period** something **must** happen, or the ability never becomes normal. In a **sensitive period** it is learned **most easily**, and can still be learned later, though often less well.
 ### Examples
 | | Critical period | Sensitive period |
 |---|---|---|
@@ -62,7 +63,7 @@ Most human examples are better called **sensitive periods**. Saying so, with a r
 
 :::qa Explain how teratogens cause harm, using the four principles of teratology. [starting]
 ### Short answer
-Whether a teratogen causes harm depends on **when** exposure happens, **how much** exposure there is, the **genes** of mother and baby, and the **specific** agent.
+Four things decide: **when** it happened, **how much**, the **genes** of mother and baby, and **which** agent it was.
 ### The four principles with examples
 1. **Timing**: most organs form in the embryonic period, so exposure then is most dangerous. Thalidomide caused limb defects only when taken during a narrow early window.
 2. **Dose**: heavier and longer drinking causes more severe fetal alcohol effects, but no safe level is known.
@@ -79,7 +80,7 @@ Whether a teratogen causes harm depends on **when** exposure happens, **how much
 
 :::qa Is development continuous or stage-like? Use examples. [starting]
 ### Short answer
-Both. Some changes look **stage-like** (qualitative shifts in how a child thinks), others **continuous** (gradual gains in speed and capacity). Much depends on the level of analysis.
+Both. Some changes look like **steps**: the child suddenly thinks in a new way. Others are a **ramp**: a little faster and a little more each year. It also depends on how closely you look.
 ### Comparison
 | View | Picture | Theories | Example |
 |---|---|---|---|
@@ -90,14 +91,14 @@ Both. Some changes look **stage-like** (qualitative shifts in how a child thinks
 - **Continuous**: décalage, overlapping strategy use (Siegler), and gradual gains in processing speed.
 ### Resolution
 - Underlying growth can be continuous while visible behaviour shows jumps (like water heating gradually and then boiling).
-- Dynamic systems theory: new behaviour emerges when several gradually changing systems reach a tipping point.
+- A new skill can appear when several things that grow slowly are ready at the same time.
 ### Exam tip
 Say which domain you mean: physical growth and processing speed are largely continuous; logical reasoning and identity show more stage-like features.
 :::
 
 :::qa Explain gene-environment correlation and interaction with examples. [starting]
 ### Short answer
-**Correlation** means genes influence **which environments** we experience; **interaction** means genes change **how strongly** an environment affects us.
+In a **correlation**, our genes influence **which** surroundings we meet. In an **interaction**, our genes change **how strongly** those surroundings affect us.
 ### Gene-environment correlation
 | Type | Example |
 |---|---|
@@ -110,15 +111,15 @@ Say which domain you mean: physical growth and processing speed are largely cont
 | Diathesis-stress | A vulnerability shows only under stress | A child with a family history of depression becomes depressed after bullying |
 | Differential susceptibility | Some children are more sensitive to both bad and good environments | Highly reactive children do worst in harsh homes and best in supportive ones |
 ### Why it matters
-- Twin estimates of "environment" and "genes" are not cleanly separable.
-- Interventions may help sensitive children most.
+- Genes and surroundings can't be cleanly separated, not even in studies of twins.
+- Help may bring most to the most sensitive children.
 ### Caution
-Single-gene interaction findings often failed to replicate; modern studies use polygenic scores and large samples.
+Early findings about single genes often could not be repeated. Today thousands of small effects are added up, in very large groups.
 :::
 
 :::qa What is epigenetics, and what does the developmental origins of health and disease idea say? [starting]
 ### Short answer
-**Epigenetics** refers to chemical marks that switch genes on or off without changing the DNA sequence. The **developmental origins** idea says conditions in the womb and early life programme later health.
+Experience can put marks on genes that switch them up or down. The text of the genes stays the same. This is **epigenetics**. The second idea says that food and stress in the womb and the first years influence health for the whole of life.
 ### Key evidence
 | Study | Finding |
 |---|---|
@@ -138,7 +139,7 @@ Claims that experiences pass epigenetically across many generations in humans re
 
 :::qa Compare longitudinal and sequential designs, using real studies. [starting]
 ### Short answer
-A **longitudinal** design follows one cohort over time; a **sequential** design follows **several** cohorts over time, separating age, cohort and time-of-measurement effects.
+A **longitudinal** study follows one group over the years. A **sequential** study follows **several** groups born at different times. Only the second can tell age apart from generation.
 ### Comparison
 | Issue | Longitudinal | Sequential |
 |---|---|---|
@@ -154,7 +155,7 @@ Track participants carefully, use incentives, compare drop-outs with stayers, an
 
 :::qa What special ethical issues arise in research with children in India? [starting]
 ### Short answer
-Children have limited capacity to consent, are vulnerable to harm and pressure, and depend on adults, so research needs **parental permission**, **child assent**, **minimal risk** and **safeguarding**.
+A child can be hurt more easily and pressed more easily, and can't fully judge what taking part means. So you need the **permission of a parent**, the child's own **yes**, very **low risk**, and a plan for **protection**.
 ### Key principles
 | Issue | Practice |
 |---|---|
@@ -170,12 +171,12 @@ Children have limited capacity to consent, are vulnerable to harm and pressure, 
 - Online research: age verification and privacy.
 - Deception: rarely justified with children.
 ### Example
-In a school study on bullying, a child who reports abuse must be supported and referred, even though the study promised confidentiality; the consent form must say this.
+In a school study on bullying a girl writes that an uncle abuses her. She must be protected, and sexual abuse must be reported by law. So the form must say **before** the study that this kind of secret can't be kept.
 :::
 
 :::qa Describe the three prenatal periods and explain why timing matters. [starting]
 ### Short answer
-Prenatal development runs through the **germinal**, **embryonic** and **fetal** periods. Timing matters because each organ forms in a particular window, when it is most vulnerable to harm.
+First the egg settles (**germinal**), then the organs are formed (**embryonic**), then everything grows (**fetal**). An organ is in most danger while it is being built.
 ### The periods
 | Period | Main events | Vulnerability |
 |---|---|---|
@@ -192,7 +193,7 @@ Combine timing with the other three principles of teratology: dose, genetic vuln
 
 :::qa Describe the major newborn reflexes and their clinical significance. [starting]
 ### Short answer
-Newborn reflexes are automatic responses. Survival reflexes help feeding and protection; primitive reflexes fade as the cortex matures, and their absence or persistence can signal neurological problems.
+Newborns move in ready-made ways. Some of these help them to feed. Most fade in the first year as the outer brain takes over. One that is **missing**, **one-sided** or **stays too long** needs a check.
 ### Key reflexes
 | Reflex | Response | Function | Fades by about |
 |---|---|---|---|
@@ -202,7 +203,7 @@ Newborn reflexes are automatic responses. Survival reflexes help feeding and pro
 | Palmar grasp | Grips finger | Possibly clinging | 3 to 4 months |
 | Babinski | Toes fan out when sole is stroked | Unknown | About 12 months |
 | Stepping | Walking movements when held upright | Precursor of walking | About 2 months |
-| Tonic neck | "Fencing" posture | Possibly prepares for reaching | About 4 months |
+| Tonic neck | Like a fencer: one arm out, one bent | Perhaps prepares reaching | About 4 months |
 ### Clinical significance
 - **Absent** reflexes at birth: possible brain or nerve damage.
 - **Asymmetric** Moro: possible nerve or bone injury on one side.
@@ -212,7 +213,7 @@ Newborn reflexes are automatic responses. Survival reflexes help feeding and pro
 
 :::qa How do researchers study what infants know, and what are the limits of these methods? [starting]
 ### Short answer
-Infants can't talk, so researchers use **looking**, **sucking** and **heart rate** to infer perception and knowledge. These methods are powerful but open to over-interpretation.
+Babies can't tell us, so we watch where they **look**, how they **suck** and how fast the **heart** beats. This shows a lot. But it is easy to read too much into it.
 ### Methods
 | Method | How it works | Example |
 |---|---|---|
@@ -223,13 +224,13 @@ Infants can't talk, so researchers use **looking**, **sucking** and **heart rate
 | Heart rate | Slowing shows interest; speeding shows fear | Crawling babies' heart rate rises on the visual cliff |
 ### Limits
 - Longer looking may reflect **novelty** or **familiarity**, not understanding.
-- "Rich" interpretations can attribute adult-like knowledge to babies.
+- It is tempting to see adult knowledge in a baby's look.
 - Small samples; some findings have replicated poorly; large multi-lab infant studies now address this.
 :::
 
 :::qa Why is low birthweight common in India, and what reduces its harm? [starting]
 ### Short answer
-Low birthweight (under 2,500 grams) is common in India because of **maternal undernutrition and anaemia**, **adolescent pregnancy**, **short birth spacing**, **infections** and **poverty**. Kangaroo mother care, breastfeeding and good newborn care reduce its harm.
+Many mothers have too little food and iron, are very young, or have births close together. Infection, tobacco and poverty add to it. Skin to skin on the mother's chest, breastfeeding and good care of the newborn save lives.
 ### Causes and responses
 | Cause | Response |
 |---|---|
@@ -246,14 +247,14 @@ Skin-to-skin contact on the mother's chest plus exclusive breastfeeding. Startin
 
 :::qa Is motor development simply maturation? [starting]
 ### Short answer
-No. Maturation sets the order, but **experience, body growth, motivation and environment** all shape when and how motor skills appear.
+No. Ripening gives the **order**. But practice, body weight, wish and surroundings decide **when and how** a child moves.
 ### Two views
 | View | Idea | Evidence |
 |---|---|---|
 | Maturational | Skills unfold as the nervous system matures | The sequence (head control, sitting, standing, walking) is similar across cultures |
 | Dynamic systems | Skills emerge from body, brain, motivation and environment interacting | The stepping reflex reappears when babies' legs are in water; practice speeds milestones |
 ### Cultural evidence
-- In some African and Caribbean communities, caregivers massage and exercise babies, and they sit and walk earlier.
+- In some African and Caribbean families babies are massaged and exercised every day. They sit and walk earlier.
 - Swaddling or carrying babies most of the day can delay crawling without harm.
 ### Practical point
 Wide normal ranges exist (walking alone between about 8 and 18 months). Red flags: no sitting by 9 months, no walking by 18 months, or loss of skills at any age.
@@ -261,7 +262,7 @@ Wide normal ranges exist (walking alone between about 8 and 18 months). Red flag
 
 :::qa Explain brain development in infancy and why early experience matters. [starting]
 ### Short answer
-The infant brain grows rapidly through **synaptogenesis**, **pruning** and **myelination**. Experiences that almost every baby gets are needed for normal wiring; individual experiences shape unique skills.
+Connections grow in huge numbers, and those that are not used are cleared away. The fibres get an insulating layer. For this the brain **needs** some experiences that nearly every baby has. Others make each person different.
 ### Processes
 | Process | What happens | Timing |
 |---|---|---|
@@ -279,9 +280,10 @@ The infant brain grows rapidly through **synaptogenesis**, **pruning** and **mye
 :::
 
 ## 4.2 Q&A bank · Beginner [beginner]
+Answer first, then open. Add one example from your own life or work to each answer.
 :::qa Compare Piaget's and Vygotsky's theories of cognitive development. [beginner]
 ### Short answer
-Piaget saw the child as a **lone scientist** who builds knowledge through action and passes through universal **stages**; Vygotsky saw the child as an **apprentice** whose thinking grows through **social interaction** and **cultural tools**, especially language.
+For Piaget the child is a **scientist** who finds out by trying, in steps that are the same everywhere. For Vygotsky the child is an **apprentice** who learns from others, with language as the main tool.
 ### Point-by-point comparison
 | Issue | Piaget | Vygotsky |
 |---|---|---|
@@ -303,7 +305,7 @@ The theories are complementary: Piaget explains what children bring; Vygotsky ex
 
 :::qa Describe Marcia's identity statuses and evaluate their use with Indian young people. [beginner]
 ### Short answer
-Marcia classified identity by two dimensions, **exploration** (has the person considered alternatives?) and **commitment** (have they chosen?), giving four statuses.
+Marcia asks two things. Have you **explored** other possibilities? Have you **chosen**? The answers give four groups.
 ### The four statuses
 :::widget flow
 {
@@ -323,20 +325,20 @@ Marcia classified identity by two dimensions, **exploration** (has the person co
 :::
 ### In a family-centred culture like India
 Marcia's model was built with American college men, for whom individual choice was the ideal. In many Indian families, career, marriage and religion are **shared decisions**.
-### Evaluation
-- **Foreclosure** is common, and is often **not** linked with poor adjustment when the young person feels respected and content with the shared choice.
+### What to keep in mind
+- **Foreclosure** is common. It is often **no** problem if the young person feels respected and is content with the shared choice.
 - **Exploration** may happen **within** family approval (choosing among family-acceptable options), which standard interviews may miss.
 - **Moratorium** may be shorter or quieter, but still present in urban and educated groups.
 - Distress arises especially when a young person's own exploration clashes with family expectations (for example, a student who wants to study arts in a family that expects engineering).
 ### Practical implication
 In counselling, ask not only "What do you want?" but also "How do you and your family each see this choice, and how do you want to handle the difference?"
 ### Exam tip
-Show that you know the model, the two dimensions, and the cultural critique, with an example.
+Give the model, the two questions behind it and the cultural criticism, with one example.
 :::
 
 :::qa Why do attachment patterns differ, and how stable are they? [beginner]
 ### Short answer
-Attachment patterns develop mainly from the **quality of caregiving**, especially sensitivity, shaped by the caregiver's own history, stress and support, and by the child's temperament. They are **moderately** stable and change when caregiving changes.
+Mostly because of **care**: does someone notice, understand and answer? Stress, the parent's own childhood and the child's nature add to it. The patterns are **fairly** stable, and they change when care changes.
 ### What shapes them
 | Factor | Effect |
 |---|---|
@@ -349,14 +351,14 @@ Attachment patterns develop mainly from the **quality of caregiving**, especiall
 ### Stability
 - In stable families, patterns stay fairly consistent from infancy to childhood.
 - Major changes (divorce, illness, a new caregiver, better support) can shift them in either direction.
-- Earned security: adults can describe difficult childhoods coherently after reflection or therapy.
+- **Earned security**: an adult with a hard childhood can come to tell it clearly and calmly, through good relationships or therapy.
 ### Why it matters
 Attachment-based interventions that increase caregiver sensitivity (such as video feedback programmes) improve security, especially in high-risk families.
 :::
 
 :::qa Evaluate Kohlberg's theory of moral development. [beginner]
 ### Short answer
-Kohlberg's six-stage theory is the most influential account of moral reasoning, with good evidence for its **sequence**, but it is narrow (justice only), weakly linked to behaviour, and culturally limited at the top.
+Kohlberg showed that moral reasons develop in a fixed **order**, and long studies support it. But he looked at justice only, reasons do not always lead to deeds, and the top steps do not fit every culture.
 ### Strengths
 - **Invariant sequence** supported by a 20-year longitudinal study.
 - Links moral reasoning to cognitive development and role-taking.
@@ -370,12 +372,12 @@ Kohlberg's six-stage theory is the most influential account of moral reasoning, 
 | Intuition | Haidt: most moral judgments are fast intuitions; reasoning often comes after |
 | Stage 6 | So rare it was dropped from scoring |
 ### Conclusion
-Kohlberg's theory is best seen as an account of the development of **justice reasoning** in particular, to be combined with care, community, intuition and emotion for a full picture of moral development.
+Kohlberg explains how thinking about **justice** grows. For the whole picture add care, community, quick feelings and what people really do.
 :::
 
 :::qa Describe Piaget's six sensorimotor substages with examples. [beginner]
 ### Short answer
-The sensorimotor stage moves from **reflexes** to **mental representation** in six substages.
+In two years a child goes from **reflexes** to **thinking before acting**, in six steps.
 ### The substages
 | Substage | Approximate age | Achievement | Example |
 |---|---|---|---|
@@ -386,12 +388,12 @@ The sensorimotor stage moves from **reflexes** to **mental representation** in s
 | 5. Tertiary circular reactions | 12 to 18 months | Experimenting with variations | Dropping a spoon from different heights |
 | 6. Mental representation | 18 to 24 months | Thinking before acting; deferred imitation; pretend play | Imitating a parent's phone call hours later |
 ### Critiques
-Violation-of-expectation studies suggest some object knowledge earlier; the A-not-B error may reflect inhibition and memory limits rather than a lack of object concept.
+Studies of looking suggest that babies know something about hidden things earlier. And the A-not-B error may show that a baby can't yet stop an old movement, not that she does not know where the toy is.
 :::
 
 :::qa Explain the limitations of preoperational thought, with tasks that show each. [beginner]
 ### Short answer
-Preoperational children (about 2 to 7) can use symbols but cannot yet perform logical mental operations. Their thinking is **egocentric**, **centred**, **static** and **irreversible**.
+A child of 2 to 7 can use words and pictures. But she sees things from **her own** side, looks at **one** feature, looks at how it is **now**, and can't go **back** in her mind.
 ### Limitations and tasks
 | Limitation | Meaning | Task |
 |---|---|---|
@@ -411,7 +413,7 @@ Explain illness or family changes concretely; young children may blame themselve
 
 :::qa Compare concrete and formal operations, and discuss cultural differences. [beginner]
 ### Short answer
-**Concrete** operational children reason logically about **real, present** things; **formal** operational thinkers reason about **abstract, hypothetical** possibilities and test them systematically.
+At 7 to 11 a child thinks logically about things that are **there**. Later many can think about things that are only **possible**, and test them one by one.
 ### Comparison
 | Ability | Concrete (7 to 11) | Formal (11 onwards) |
 |---|---|---|
@@ -426,12 +428,12 @@ Explain illness or family changes concretely; young children may blame themselve
 - Even educated adults use formal reasoning mainly in **familiar** domains.
 - Conservation appears earlier where children handle materials daily (pottery-making families).
 ### Implications
-Formal thought supports adolescent identity work and idealism, and is needed for cognitive therapy's abstract work.
+Now a young person can ask who she might become, and how the world should be. Some parts of cognitive therapy need this kind of thinking too. With younger children use pictures and small experiments.
 :::
 
 :::qa How does the information-processing approach differ from Piaget's? [beginner]
 ### Short answer
-Information processing sees development as **gradual** increases in speed, capacity and strategies, studied **task by task**; Piaget saw **broad stage changes** in the structure of thought.
+Piaget saw **steps**, in which all of thinking changes. The information-processing view sees **small gains**, in speed, in memory and in tricks, and studies one task at a time.
 ### Comparison
 | Issue | Piaget | Information processing |
 |---|---|---|
@@ -451,7 +453,7 @@ Case and Pascual-Leone explained stage changes by growth in working-memory capac
 
 :::qa How does theory of mind develop, and how is it linked to autism? [beginner]
 ### Short answer
-Theory of mind develops from early social attention to understanding **desires**, then **beliefs**, with false-belief understanding around **4 to 5 years**. Many autistic children show delayed or different patterns.
+First a child follows your eyes, then she knows that you **want** other things, and at about **4 to 5** that you can **believe** something wrong. In many autistic children this comes later or in another way.
 ### Developmental steps
 | Age | Achievement |
 |---|---|
@@ -466,12 +468,13 @@ Siblings, pretend play, talk about feelings, language ability.
 ### Autism
 - In the classic study, most typically developing children passed, but only about one in five autistic children did.
 - Difficulties are not universal or specific to autism.
-- Newer views emphasise differences in social motivation and the "double empathy problem" (mutual misunderstanding between autistic and non-autistic people).
+- Newer views say that misunderstanding goes **both** ways: autistic and non-autistic people find it hard to read each other. This is called the double empathy problem.
+- A failed task is **no** test for autism.
 :::
 
 :::qa Evaluate Erikson's psychosocial theory. [beginner]
 ### Short answer
-Erikson's theory covers the whole lifespan, integrates social context and has strong clinical value, but its stages are loosely defined, hard to test and culturally specific.
+It covers the whole life, takes people and culture seriously, and gives good questions for an interview. But its steps are loose, hard to test, and drawn mostly from Western men.
 ### Strengths
 | Strength | Explanation |
 |---|---|
@@ -487,12 +490,12 @@ Erikson's theory covers the whole lifespan, integrates social context and has st
 | Culture and gender | Western, male, middle-class lives |
 | Sequence | Intimacy may come before or alongside identity for many |
 ### Indian application
-Identity is often negotiated with family; generativity in the grihastha stage and integrity linked to vanaprastha fit Indian life maps.
+In many families identity is worked out together. The householder years (grihastha) come close to generativity, and the slow stepping back (vanaprastha) comes close to integrity.
 :::
 
 :::qa Explain Bowlby's attachment theory and evaluate the idea of monotropy. [beginner]
 ### Short answer
-Bowlby argued that attachment is an **evolved survival system** that keeps infants close to protective caregivers. His idea of **monotropy** (one main attachment figure) has been revised: children form multiple attachments.
+Bowlby said that babies are born ready to stay close to someone who protects them, because this helps them to survive. He thought that one bond stands above all others (**monotropy**). Today we know that children have **several**.
 ### Key concepts
 | Concept | Meaning |
 |---|---|
@@ -511,7 +514,7 @@ Grandparents, aunts and siblings often share care; security can be built with se
 
 :::qa Describe the Strange Situation and the cultural variation in its results. [beginner]
 ### Short answer
-The Strange Situation is a laboratory sequence of short separations and reunions with a 1-year-old. Classification depends mainly on reunion behaviour. Patterns vary across cultures, but **secure** is most common everywhere studied.
+In a playroom a parent leaves a one-year-old for a short time and comes back, twice. How the child behaves at the **return** shows the pattern. **Secure** is the commonest everywhere, but the rest differs from place to place.
 ### Procedure
 Parent and child in a playroom; a stranger enters; parent leaves; parent returns; child alone; stranger returns; parent returns.
 ### Patterns
@@ -536,7 +539,7 @@ Parent and child in a playroom; a stranger enters; parent leaves; parent returns
 
 :::qa Compare Thomas and Chess, Rothbart and Kagan on temperament. [beginner]
 ### Short answer
-All see temperament as an early, partly inborn style of reacting. They differ in **dimensions** and **methods**.
+All three see an early, partly inborn style of reacting. They differ in **what** they measure and **how**.
 ### Comparison
 | Issue | Thomas and Chess | Rothbart | Kagan |
 |---|---|---|---|
@@ -552,7 +555,7 @@ All see temperament as an early, partly inborn style of reacting. They differ in
 
 :::qa Compare Piaget's and Kohlberg's theories of moral development. [beginner]
 ### Short answer
-Both see moral reasoning developing through stages linked to cognitive growth. Piaget described **two** broad stages; Kohlberg extended this to **six** across the lifespan.
+Both see steps that go along with thinking. Piaget described **two**, in childhood. Kohlberg described **six**, up to adult life.
 ### Comparison
 | Issue | Piaget | Kohlberg |
 |---|---|---|
@@ -569,7 +572,7 @@ Both see moral reasoning developing through stages linked to cognitive growth. P
 
 :::qa Compare the main theories of language acquisition. [beginner]
 ### Short answer
-Learning theory stresses **imitation and reinforcement**, nativism stresses an **inborn grammar**, interactionism stresses **biology plus social support**, and statistical learning stresses **pattern detection**.
+Skinner: children **copy** and are rewarded. Chomsky: the plan is **inborn**. Bruner: a ready brain **and** people who talk with the child. The newest idea: babies **count** which sounds go together.
 ### Comparison
 | Theory | Key figure | Claim | Supporting evidence | Problem |
 |---|---|---|---|---|
@@ -578,12 +581,12 @@ Learning theory stresses **imitation and reinforcement**, nativism stresses an *
 | Interactionist | Bruner | LASS: routines, child-directed speech, joint attention | Joint attention predicts vocabulary | Weaker on grammar |
 | Statistical learning | Saffran | Infants detect patterns in speech | 8-month-olds segment words from syllable patterns | How far it explains grammar |
 ### Indian multilingual context
-Children exposed to several languages learn all of them; total vocabulary across languages matches monolinguals.
+Children who hear several languages can learn them all. Count the words of **all** languages together, and they know about as many as other children. So two languages are never the reason for a real delay.
 :::
 
 :::qa Do parenting styles have the same effects in every culture? [beginner]
 ### Short answer
-No. Authoritative parenting tends to predict good outcomes widely, but the effects of **strictness** depend on whether it comes with **warmth** and what control **means** in that culture.
+No. Warm and clear parents do well nearly everywhere. But what **strictness** does depends on whether there is **warmth** with it, and on what it means to the child.
 ### Baumrind and Maccoby-Martin
 | | High warmth | Low warmth |
 |---|---|---|
@@ -601,13 +604,14 @@ No. Authoritative parenting tends to predict good outcomes widely, but the effec
 - Avoiding harsh physical punishment.
 - Consistency.
 ### Clinical application
-Respect cultural values about obedience and respect for elders while helping parents reduce harshness and increase warmth.
+Do not argue about respect for elders. Agree with the aim, and offer a better way: fewer harsh words, no hitting, one warm moment a day, and reasons for the rules.
 :::
 
 ## 4.3 Q&A bank · Advanced [advanced]
+These are long questions. Write three key words for your plan, then open the answer.
 :::qa Critically evaluate the dual systems model of adolescent risk-taking. [advanced]
 ### Short answer
-The model explains why adolescents take more risks, especially in emotional situations and with peers, through an early-maturing reward system and a slowly maturing control system. It fits a lot of data, but it oversimplifies the brain, underplays culture and individual differences, and can be misused in policy.
+The model says that in adolescence the wish for reward is strong before the brake is ready. This explains why friends make risk greater. But it makes the brain too simple, says little about culture, and can't judge a single young person.
 ### The model
 - The ventral striatum and wider reward system become highly responsive around puberty.
 - The prefrontal control system matures gradually into the mid-twenties.
@@ -647,7 +651,7 @@ SOC and socioemotional selectivity explain her well-being best, and both suggest
 
 :::qa How should a clinician tell normal grief from depression and from prolonged grief disorder? [advanced]
 ### Short answer
-Look at the **focus**, the **pattern** and the **duration**: normal grief is focused on the loss and comes in waves; depression is pervasive and attacks the self; prolonged grief is intense yearning that persists well beyond cultural norms and impairs life.
+Ask three things. **What** is the pain about? **How** does it come? **How long** has it lasted? Grief is about the person who died, and comes in waves. Depression is nearly always there and attacks one's own worth. Prolonged grief is strong longing that does not ease and blocks life.
 ### Comparison
 | Feature | Normal grief | Major depression | Prolonged grief disorder |
 |---|---|---|---|
@@ -660,12 +664,12 @@ Look at the **focus**, the **pattern** and the **duration**: normal grief is foc
 ### Cultural considerations in India
 Mourning rituals, collective grief, somatic expression and the treatment of widows all shape what is "beyond cultural norms". Ask the family what is expected.
 ### Practice
-Always assess suicide risk; offer targeted help rather than routine counselling for everyone, because resilience is the most common response.
+Always ask about suicide. "I want to be with him" may be longing or a plan, so ask which. If there is a plan, do not leave the person alone. Do not offer counselling to everyone as a routine, since most people cope with the help of others.
 :::
 
 :::qa Using research on cognitive ageing, explain why an older adult may perform poorly on a memory test but manage daily life well. [advanced]
 ### Short answer
-Laboratory memory tests often measure **fluid** abilities (speed, new episodic memory, working memory) that decline with age, while daily life relies more on **crystallised** knowledge, **procedural** skills, routines and **environmental support**, which hold up.
+The test measures what becomes weaker: speed, new events, juggling things in mind. Daily life uses what stays: **knowledge**, **skills**, fixed habits and reminders at home.
 ### Mechanisms
 1. **Processing speed** slows (Salthouse), hurting timed tasks.
 2. **Episodic and working memory** decline; **semantic** and **procedural** memory are spared.
@@ -681,7 +685,7 @@ Laboratory memory tests often measure **fluid** abilities (speed, new episodic m
 
 :::qa How does pubertal timing affect adolescent development? [advanced]
 ### Short answer
-Being **early** or **late** compared with peers matters more than puberty itself. Early maturation carries most risk for girls; late maturation causes more distress for boys.
+What counts is being **earlier or later than friends**. For girls early is the greater risk. For boys late is often harder at first, and early brings more risky behaviour.
 ### Effects
 | Group | Possible effects |
 |---|---|
@@ -704,7 +708,7 @@ Puberty education before onset, school support, parental warmth.
 
 :::qa Is emerging adulthood a universal stage? Discuss with Indian evidence. [advanced]
 ### Short answer
-Emerging adulthood is common in **industrialised, educated** settings, but it is not universal. In India it fits many urban, middle-class young people and much less those who work or marry early.
+No. It fits where people study long and marry late. In India it fits many young people in cities, and hardly those who work or marry early.
 ### Arnett's features
 Identity exploration, instability, self-focus, feeling in-between, possibilities.
 ### Where it fits and where it doesn't
@@ -724,7 +728,7 @@ Expect identity questions and instability in college students; involve families 
 
 :::qa Compare Erikson, Levinson and Neugarten on adult development. [advanced]
 ### Short answer
-Erikson describes **psychosocial crises**, Levinson describes **life structures and transitions**, and Neugarten describes the **social clock** and a fluid life course.
+Erikson asks **what is at stake** at each age. Levinson looks at how we **build and rebuild** our lives. Neugarten looks at the **timetable** that others hold.
 ### Comparison
 | Issue | Erikson | Levinson | Neugarten |
 |---|---|---|---|
@@ -741,7 +745,7 @@ A 45-year-old teacher reappraises her career (Levinson), mentors young teachers 
 
 :::qa Is the midlife crisis a myth? [advanced]
 ### Short answer
-Mostly. Midlife **reappraisal** is common, but dramatic crisis caused by ageing itself affects only about **one in ten** people.
+Mostly. Many people take stock in middle age. A real crisis caused by growing older comes to only about **one in ten**.
 ### Evidence
 | Evidence | Finding |
 |---|---|
@@ -760,7 +764,7 @@ Don't dismiss depression or anxiety in middle-aged clients as "just a midlife cr
 
 :::qa Compare biological theories of ageing. [advanced]
 ### Short answer
-**Programmed** theories say ageing follows a biological timetable; **damage** theories say it results from accumulated wear and molecular damage. Modern views combine both.
+One group says that ageing is **built in**, like a clock. The other says that **damage** adds up. Today most think that both are true.
 ### Comparison
 | Family | Theory | Mechanism | Evidence |
 |---|---|---|---|
@@ -772,12 +776,12 @@ Don't dismiss depression or anxiety in middle-aged clients as "just a midlife cr
 | | Free radicals | Oxygen molecules damage cells | Antioxidant supplements have not extended human life |
 | | Cross-linking | Proteins stiffen tissues | Skin and arterial stiffness |
 ### Practical implications
-Exercise, not smoking, good sleep, social connection and treating chronic disease slow secondary ageing.
+Moving, not smoking, sleeping well, seeing people and treating long illnesses slow the part of ageing that can be changed.
 :::
 
 :::qa How does cognition change with age, and why do some people age better than others? [advanced]
 ### Short answer
-**Fluid** abilities, speed and episodic memory decline; **crystallised** knowledge and procedural memory hold up. Education, activity, health and social engagement build **cognitive reserve**.
+Speed and memory for new events become weaker. Knowledge and skills stay. Schooling, movement, healthy blood vessels, good hearing and company help the brain to hold out longer.
 ### Changes
 | Ability | Change |
 |---|---|
@@ -802,7 +806,7 @@ Illiteracy lowers scores on standard tests without dementia; use education-adjus
 
 :::qa Explain socioemotional selectivity theory and the positivity effect. [advanced]
 ### Short answer
-When time feels **limited**, people prioritise **emotionally meaningful** goals and close relationships. This explains smaller but closer networks in old age and a preference for positive information.
+Whoever feels that time is **short** chooses what is close to the heart. So old people have fewer but closer ties, and they notice good things more.
 ### Evidence
 | Finding | Explanation |
 |---|---|
@@ -822,7 +826,7 @@ Support older adults' chosen close relationships; meaningful activities matter m
 
 :::qa Compare disengagement, activity and continuity theories of ageing. [advanced]
 ### Short answer
-Disengagement says withdrawal is natural, activity says staying active is key, and continuity says maintaining one's past patterns is key. Evidence best supports continuity and socioemotional selectivity.
+Withdrawing is natural, says the first. Staying active is the key, says the second. Going on being **yourself** is the key, says the third. The third fits the studies best.
 ### Comparison
 | Issue | Disengagement | Activity | Continuity |
 |---|---|---|---|
@@ -836,7 +840,7 @@ A retired government officer who always loved reading may be happiest reading to
 
 :::qa Critically evaluate Kübler-Ross's stage model of dying. [advanced]
 ### Short answer
-Kübler-Ross humanised care for dying people and gave clinicians a language for common reactions. Her stages, however, are **not a fixed sequence** and lack strong empirical support.
+Kübler-Ross taught doctors to **listen** to dying people, and gave words to what they feel. But her five stages are **not a fixed order**, and studies have not confirmed them.
 ### Strengths
 - Brought death into open discussion.
 - Encouraged listening to dying patients.
@@ -857,7 +861,7 @@ Kübler-Ross humanised care for dying people and gave clinicians a language for 
 
 :::qa Compare the main models of grief. [advanced]
 ### Short answer
-Phase models describe a **sequence**, task models describe **work to be done**, the dual process model describes **oscillation**, and continuing bonds describe **ongoing connection**.
+Phases say what comes **one after the other**. Tasks say what has to be **done**. The dual process model says that we go **to and fro**. Continuing bonds say that love may **stay**.
 ### Comparison
 | Model | Core idea | Strength | Weakness |
 |---|---|---|---|
@@ -867,13 +871,13 @@ Phase models describe a **sequence**, task models describe **work to be done**, 
 | Continuing bonds | Healthy grief keeps a bond | Fits many cultures, including India | Some bonds may be unhealthy |
 | Trajectories (Bonanno) | Resilience most common | Evidence-based | Less on lived experience |
 ### Clinical use
-Combine: normalise oscillation, respect rituals and bonds, and target help to prolonged grief.
+Use the best of each. Tell people that going to and fro is normal. Respect rites and bonds. Keep treatment for those whose grief does not ease.
 :::
 
 :::qa How should adults explain death to children of different ages? [advanced]
 ### Short answer
-Use **honest, simple, concrete** language matched to the child's understanding of death's four components, and include children in mourning in ways that suit their age.
-### By age
+Say it **truthfully, simply and soon**, with the word "dead". Fit it to what the child can understand. Let her take part in the rites if she wishes.
+### What helps at each age
 | Age | Understanding | What helps |
 |---|---|---|
 | Under 3 | Notices absence, not death | Routine, comfort, consistent caregivers |
@@ -891,7 +895,7 @@ Prolonged regression, persistent fears, school refusal, self-blame.
 
 :::qa What are the main challenges of ageing in India, and how does policy respond? [advanced]
 ### Short answer
-India's older population is growing fast, with **poverty**, **chronic disease**, **changing family support**, **women's vulnerability** and **under-treated mental illness** as key challenges.
+There are more and more old people. Many are poor and ill, live without their children, and many women are widowed. Depression and dementia are often missed. Laws and programmes exist, but they do not reach everyone.
 ### Challenges and responses
 | Challenge | Response |
 |---|---|
@@ -911,7 +915,7 @@ Community self-help groups for older adults offer social contact, income and adv
 
 :::qa Design a study testing whether living with grandparents affects young children's development in India. [advanced]
 ### Short answer
-Use a **longitudinal cohort** design with careful controls, because random assignment is impossible.
+You can't place children with grandparents by lot. So follow **many families from birth** and take into account how else they differ.
 ### Design
 | Element | Choice |
 |---|---|
@@ -932,30 +936,34 @@ Natural experiments (grandparent moves); multiple informants; preregistration.
 
 :::qa What learning techniques have the strongest evidence, and which popular ideas don't? [advanced]
 ### Short answer
-**Retrieval practice** and **spaced practice** have the strongest evidence; **learning styles** matching and **re-reading** do not.
-### Evidence ratings
+**Testing yourself** and **spreading it over days** work best. Reading again brings little. Teaching to "learning styles" has no support.
+### What works
 | Technique | Evidence |
 |---|---|
-| Retrieval practice (testing yourself) | Strong |
-| Spaced practice | Strong |
-| Interleaving similar topics | Moderate to strong |
-| Worked examples | Strong for novices |
-| Elaboration and self-explanation | Moderate |
+| Testing yourself (retrieval practice) | Strong |
+| Spreading it over days (spaced practice) | Strong |
+| Worked examples | Strong for beginners |
+| Mixing similar topics (interleaving) | Moderate to strong |
+| Asking why, explaining it to yourself | Moderate |
 | Words with pictures (dual coding) | Moderate |
+
+### What brings little
+| Technique | Evidence |
+|---|---|
 | Re-reading | Weak |
 | Highlighting | Weak |
-| Matching learning styles | No support |
+| Matching to learning styles | No support |
 ### Why learning styles fails
 People have preferences, but matching teaching to "visual" or "auditory" styles doesn't improve learning.
 ### Growth mindset
 Small average effects, mainly for lower-achieving students.
 ### Application
-This module's checkpoints and spaced re-tests use retrieval and spacing.
+Close the book, say it aloud, look again tomorrow and next week.
 :::
 
 :::qa Describe school guidance and counselling in India and the role of a school psychologist. [advanced]
 ### Short answer
-School guidance in India covers **educational, vocational and personal-social** areas. Commissions have recommended it since the 1950s, but services remain uneven.
+There are three areas: **study**, **work** and **personal life**. Commissions have asked for it since the 1950s, but many schools still have no trained person.
 ### History and policy
 | Milestone | Contribution |
 |---|---|

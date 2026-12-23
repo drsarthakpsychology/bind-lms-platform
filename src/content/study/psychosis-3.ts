@@ -86,10 +86,10 @@ Use the pathways as a tool. For each finding, ask where in the brain the change 
 
 :::mcq
 Q: Why might some people with treatment-resistant schizophrenia not respond to D2 antagonists?
-- They metabolise drugs too slowly
+- They metabolise drugs too slowly, so that very little of the medicine reaches the brain
 - *Their striatal dopamine synthesis may be normal, implying a non-dopaminergic mechanism
-- They have too many D2 receptors
-- They are non-adherent by definition
+- They have too many D2 receptors, so that no safe dose can ever block enough of them
+- They are non-adherent by definition, since the medicine works in all who really take it
 > In a subgroup striatal dopamine synthesis seems normal, so the symptoms may come from a mechanism that is not dopamine. Slow metabolism would raise drug levels, not lower the response. Too many D2 receptors is not the consistent finding. They are not non-adherent by definition: adherence must be confirmed before the label is used.
 :::
 
@@ -192,10 +192,10 @@ Do not stop an antipsychotic suddenly. A relapse can harm mother and baby. The p
 
 :::mcq
 Q: Which statement about xanomeline-trospium is correct as of late 2026?
-- It blocks D2 receptors strongly
+- It blocks D2 receptors strongly, and so it causes stiffness and restlessness as often as haloperidol does
 - *It was approved in the US in 2024 as the first schizophrenia medicine without direct D2 blockade; an adjunctive trial failed in 2025
-- It causes marked weight gain
-- It is a TAAR1 agonist
+- It causes marked weight gain, much like olanzapine, and so needs a blood sugar test in every month of treatment
+- It is a TAAR1 agonist, approved in the US in 2024 after both of its large trials showed a clear benefit over placebo
 > It was approved in the US in 2024 without direct D2 blockade, and the add-on trial failed in 2025. It does not block D2 receptors strongly. Marked weight gain is not its problem, nausea is. The TAAR1 agonist was ulotaront.
 :::
 
@@ -265,10 +265,10 @@ The groups overlap so much that **no scan can diagnose schizophrenia in one pers
 
 :::mcq
 Q: The 22q11.2 deletion is best described as:
-- A common variant with tiny effect
+- A common variant with tiny effect, found in about one in every ten healthy people
 - *A rare copy number variant carrying a high risk of psychosis and other neurodevelopmental conditions
-- A diagnostic test for schizophrenia
-- Protective against psychosis
+- A diagnostic test for schizophrenia, used when the interview does not give a clear answer
+- Protective against psychosis, though it raises the risk of heart and learning problems
 > It is a rare copy number variant with a large effect. About a quarter of carriers develop a psychotic illness, and learning and heart problems are common. It is not common with a tiny effect. It is not a test for schizophrenia, because most patients do not carry it. It raises risk, so it is not protective.
 :::
 
@@ -404,10 +404,10 @@ Now use everything: untreated time, relapse, family, task-sharing and the law. W
 
 :::mcq
 Q: The best-supported way to improve schizophrenia care in rural India is:
-- Long-stay hospitals
+- Long-stay hospitals in the cities, where patients can live for years under close care
 - *Community-based care with trained lay workers, family support and specialist supervision
-- Faith healing alone
-- Waiting for more psychiatrists
+- Faith healing alone, since families trust it and it is close to every village
+- Waiting for more psychiatrists, so that every patient can be seen by a specialist
 > Community care by trained lay workers, with family support and specialist supervision, has Indian trial evidence behind it. Long-stay hospitals are far away and break community ties. Faith healing alone leaves psychosis untreated. Waiting for more psychiatrists means years of untreated illness.
 :::
 
@@ -490,24 +490,24 @@ Q: A 24-year-old has had persecutory delusions and third-person voices for 8 mon
 > Eight months is over 6, with two core symptoms and a clear decline, so it is schizophrenia. Schizophreniform disorder ends before 6 months. Delusional disorder does not have prominent voices. Brief psychotic disorder ends before 1 month.
 
 Q: A woman develops sudden psychosis after her husband's death, lasting 12 days, with complete recovery. Diagnosis:
-- Schizophrenia
-- Schizophreniform disorder
+- Schizophrenia, first episode, in remission
+- Schizophreniform disorder of short duration
 - *Brief psychotic disorder with marked stressor
-- Adjustment disorder
+- Adjustment disorder with disturbed behaviour
 > Twelve days with complete recovery after a loss is brief psychotic disorder with marked stressor. Schizophrenia and schizophreniform disorder last longer. Adjustment disorder does not include psychosis.
 
 Q: A 50-year-old has believed for two years that his wife is unfaithful; otherwise he works and behaves normally. Diagnosis:
-- Schizophrenia
+- Schizophrenia, paranoid
 - *Delusional disorder, jealous type
-- OCD
+- OCD with jealous thoughts
 - Paranoid personality disorder
 > One fixed jealous belief with normal work and behaviour is delusional disorder, jealous type. Schizophrenia would bring other symptoms and decline. In OCD the person doubts the thought and resists it. Paranoid personality disorder is lifelong mistrust without a fixed delusion.
 
 Q: Psychotic symptoms that occur only during manic episodes indicate:
-- Schizoaffective disorder
+- Schizoaffective disorder, bipolar type
 - *Bipolar I disorder with psychotic features
-- Schizophrenia
-- Delusional disorder
+- Schizophrenia with raised mood
+- Delusional disorder, grandiose type
 > Psychosis only during manic episodes is bipolar I disorder with psychotic features. Schizoaffective disorder needs 2 weeks of psychosis without a mood episode. Schizophrenia and delusional disorder are not tied to mania.
 
 Q: Which is a negative symptom?
@@ -518,24 +518,24 @@ Q: Which is a negative symptom?
 > Avolition is loss of drive, so it is negative. Thought broadcasting and running commentary are positive symptoms. Flight of ideas is fast, linked thinking in mania.
 
 Q: Which red flag most suggests anti-NMDA receptor encephalitis?
-- Gradual withdrawal
+- Gradual withdrawal over a year, with falling marks and a loss of interest in friends
 - *Psychosis with seizures, orofacial dyskinesias and autonomic instability in a young woman
-- Persecutory delusions in clear consciousness
-- Family history of schizophrenia
+- Persecutory delusions in clear consciousness, held firmly for more than six months
+- Family history of schizophrenia in a parent and in a brother, both on treatment
 > Fits, face and mouth movements and unstable pulse or pressure in a young woman need an urgent work-up. Gradual withdrawal, persecutory delusions in clear consciousness and a family history of schizophrenia fit a primary illness.
 
 Q: The most replicated dopamine finding in schizophrenia is:
-- More D2 receptors in cortex
+- More D2 receptors in cortex, above all in the areas used for planning
 - *Increased presynaptic dopamine synthesis and release capacity in the striatum
-- Low dopamine everywhere
-- No dopamine differences
+- Low dopamine everywhere, in the cortex and in the striatum alike
+- No dopamine differences between patients and healthy people on scans
 > The nerve endings make and release more dopamine, mainly in the associative striatum. More D2 receptors in cortex is not the finding. Low dopamine everywhere is false. "No dopamine differences" goes against many scan studies.
 
 Q: NMDA receptor antagonists such as ketamine:
-- Cure schizophrenia
+- Cure schizophrenia when they are given as a single dose
 - *Produce positive, negative and cognitive symptoms in healthy people
-- Only cause sedation
-- Have no psychiatric effects
+- Only cause sedation, with no change in thought or senses
+- Have no psychiatric effects at the doses used in studies
 > They produce all three groups of symptoms in healthy people, which is the basis of the glutamate hypothesis. They do not cure schizophrenia. They do not only cause sedation, and they clearly have psychiatric effects.
 
 Q: Raised prolactin on risperidone is due to D2 blockade in the:
@@ -567,17 +567,17 @@ Q: Restlessness with an urge to keep moving two weeks after starting an antipsyc
 > An urge to keep moving two weeks after starting is akathisia, often mistaken for agitation. Tardive dyskinesia comes after months to years. Acute dystonia is a painful spasm. NMS brings fever and stiffness.
 
 Q: Which is TRUE of clozapine?
-- It is first-line in all first episodes
+- It is first-line in all first episodes, because it is the most effective of all the medicines
 - *It is indicated after two failed adequate antipsychotic trials and reduces suicidal behaviour
-- It needs no monitoring
-- It causes marked EPS
+- It needs no monitoring after the first week, if the patient feels well on the same dose
+- It causes marked EPS, so it is given together with trihexyphenidyl from the first day
 > It is used after two failed adequate trials and reduces suicidal behaviour. It is not first-line in all first episodes. It does need monitoring, above all of blood counts. Marked EPS is not its problem.
 
 Q: A patient on clozapine stops smoking on admission. The likely result is:
-- Lower levels and relapse
+- Lower levels and relapse in some weeks
 - *Rising clozapine levels with toxicity risk
-- No change
-- Agranulocytosis
+- No change, since smoke has no effect on it
+- Agranulocytosis within the first few days
 > Without smoke the enzyme CYP1A2 slows and the level rises, so the doctor checks levels and lowers the dose. Lower levels happen when a person starts smoking. "No change" is wrong. Agranulocytosis is not caused by stopping smoking.
 
 Q: High expressed emotion in a family most increases the risk of:
@@ -588,24 +588,24 @@ Q: High expressed emotion in a family most increases the risk of:
 > It roughly doubles relapse, and family intervention reduces it. Remission becomes less likely, not more. Catatonia and tardive dyskinesia are not caused by family criticism.
 
 Q: In people at clinical high risk for psychosis, recommended first-line care is:
-- Antipsychotics for all
+- Antipsychotics for all, to prevent the illness
 - *Monitoring, CBT and treatment of comorbid problems
-- ECT
-- Discharge
+- ECT in a short course, before symptoms grow
+- Discharge, since there is no illness to treat yet
 > Most never become psychotic, so review, CBT and care of other problems come first. Antipsychotics for all would harm many. ECT has no place here. Discharge leaves them without help if things worsen.
 
 Q: The goal of CBT for psychosis with voices is often to:
-- Prove the voices do not exist
+- Prove the voices do not exist, by checking the room together each time
 - *Reduce distress by changing beliefs about the voices' power and intent
-- Replace all medicine
-- Induce more voices
+- Replace all medicine, once the person has learned how to answer back
+- Induce more voices, so that the person gets used to hearing them
 > Beliefs about the voice's power and intent drive the distress. To prove the voices do not exist would start an argument. It works alongside medicine and does not replace all medicine. It never aims to induce more voices.
 
 Q: Xanomeline-trospium works mainly by:
-- D2 antagonism
+- D2 antagonism in the striatum
 - *Muscarinic M1 and M4 agonism in the brain
 - Serotonin reuptake inhibition
-- GABA-A modulation
+- GABA-A modulation, as with sedatives
 > It switches on M1 and M4 in the brain, while trospium blocks the effects in the body. It has no D2 antagonism. Serotonin reuptake inhibition belongs to SSRIs. GABA-A modulation belongs to benzodiazepines.
 
 Q: Which TAAR1 agonist failed in Phase 3?
@@ -623,24 +623,24 @@ Q: Higher C4A expression has been linked to schizophrenia through:
 > C4A tags synapses, and microglia then remove them, so more C4A may mean more pruning. The link is not through dopamine synthesis, serotonin depletion or thyroid dysfunction.
 
 Q: In DSM-5-TR, catatonia requires:
-- One sign
+- One sign at least
 - *Three of 12 signs
 - Five of 14 signs
 - Stupor only
 > Three of 12 signs are needed. One sign is not enough. "Five of 14" is not a rule in DSM-5-TR. Stupor only is a single sign.
 
 Q: Malignant catatonia is best treated urgently with:
-- Haloperidol
+- Haloperidol by injection, repeated every hour
 - *ECT (with benzodiazepines and supportive care)
-- Watchful waiting
-- An SSRI
+- Watchful waiting with fluids for the first week
+- An SSRI at a low dose, raised slowly over weeks
 > ECT acts fast and saves lives, with benzodiazepines and body care alongside. Haloperidol can worsen it. Watchful waiting risks death. An SSRI is far too slow.
 
 Q: ICD-11 differs from DSM-5-TR for schizophrenia by:
-- Keeping paranoid and hebephrenic subtypes
+- Keeping paranoid and hebephrenic subtypes, and adding a new one for the young
 - *Requiring 1 month of symptoms and using symptom specifiers instead of subtypes
-- Requiring 2 years
-- Excluding negative symptoms
+- Requiring 2 years of symptoms, with at least one long period in hospital
+- Excluding negative symptoms, and counting only the delusions and voices
 > ICD-11 asks for 1 month and uses symptom specifiers. The paranoid and hebephrenic subtypes were removed, not kept. It does not require 2 years. Negative symptoms are included, not excluded.
 
 Q: In HiTOP, negative symptoms load mainly on:
@@ -651,17 +651,17 @@ Q: In HiTOP, negative symptoms load mainly on:
 > Negative symptoms load on detachment, positive ones on thought disorder. Internalising holds anxiety and depression. Disinhibition holds impulsive problems. Somatoform holds bodily distress.
 
 Q: Life expectancy in schizophrenia is reduced by roughly:
-- 1 to 2 years
+- 1 to 2 years, mostly from accidents
 - *About 15 years, mostly from physical illness
-- 40 years
-- Not at all
+- 40 years, mostly from suicide
+- Not at all, if medicine is taken
 > About 15 years are lost, mostly to physical illness, so body care is part of treatment. One to 2 years is far too low and 40 years too high. "Not at all" ignores a real gap.
 
 Q: The COPSI trial in India showed that:
-- Hospital care alone is best
+- Hospital care alone is best, and care from lay workers at home adds nothing to it
 - *Community care by trained lay workers added to usual care modestly improved outcomes
-- Faith healing is effective
-- Medicine is unnecessary
+- Faith healing is effective when it is given along with visits to a health centre
+- Medicine is unnecessary when a trained lay worker visits the family every week
 > Lay workers added to usual care brought modest gains. Hospital care alone was the comparison and did less well. The trial did not test faith healing. Medicine remained part of care for everyone.
 :::
 `;

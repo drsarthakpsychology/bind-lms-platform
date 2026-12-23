@@ -237,7 +237,7 @@ Tramadol is a painkiller that also raises serotonin and makes fits more likely. 
 
 :::qa Why is clozapine reserved for treatment-resistant schizophrenia, and how do you make it safe enough to use? [beginner]
 ### Short answer
-It works where others have failed, and it lowers suicide risk. It also has rare, serious dangers. So it is kept for people who need it, and each danger is paired with a check.
+It works where others have failed, and it may lower suicide risk. It also has rare, serious dangers. So it is kept for people who need it, and each danger is paired with a check.
 ### The case for it
 - About 4 to 6 in 10 people respond after two other antipsychotics have failed.
 - Suicidal behaviour and aggression fall.
@@ -360,8 +360,8 @@ Long use makes the brain's brake less sensitive and its accelerator stronger. Ta
 | Step | What is done |
 |---|---|
 | 1. Agree | Explain falls, memory and the way back. No blame |
-| 2. Change over | To diazepam, bit by bit. Tables give 1.5 mg as about 30 mg of diazepam. In older people doctors often start lower, about 10 to 15 mg |
-| 3. Reduce | By about 5 to 10% of the current dose every one to two weeks. Slower at the end |
+| 2. Change over | To diazepam, bit by bit. Tables give 1.5 mg as about 30 mg of diazepam. In older people a doctor may start lower and watch closely for withdrawal |
+| 3. Reduce | By about 5 to 10% of the current dose every two to four weeks. Each step settles first. Slower at the end |
 | 4. Pause if hard | Stay at the same step. Do not go back up |
 | 5. Support | Talking therapy for sleep or worry; treat depression |
 | 6. No swap | Not another sedative, and look at alcohol |
@@ -414,18 +414,18 @@ Q: Steady state is reached after about:
 > One half-life reaches only half of the steady level. Four to five half-lives is right. Twenty half-lives is far too long. "One week for all drugs" ignores that half-lives differ.
 
 Q: Which receptor blockade most predicts sedation and weight gain?
-- D2
+- D2 (with 5-HT1A for calm)
 - *H1 (with 5-HT2C for weight)
-- Alpha-2
-- NMDA
-> D2 block predicts stiffness and prolactin. H1, with 5-HT2C for weight, is right. Alpha-2 block releases more noradrenaline. NMDA block is how ketamine works.
+- Alpha-2 (with MAO for mood)
+- NMDA (with AMPA for growth)
+> D2 block, with 5-HT1A or without, predicts stiffness and prolactin. H1, with 5-HT2C for weight, is right. Alpha-2 block, with MAO or without, releases more noradrenaline. NMDA block, with an AMPA rise, is how ketamine works.
 
 Q: Anticholinergic toxicity typically shows:
-- Sweaty skin and diarrhoea
+- Sweaty skin, diarrhoea, brisk reflexes and shaking
 - *Hot dry skin, dilated pupils, urinary retention and delirium
-- Pinpoint pupils
-- Lead-pipe rigidity
-> Sweaty skin and diarrhoea fit serotonin toxicity. Hot dry skin, dilated pupils, urinary retention and delirium is right, because acetylcholine is blocked. Pinpoint pupils suggest opioids. Lead-pipe rigidity suggests NMS.
+- Pinpoint pupils, slow breathing and deep sleep
+- Lead-pipe rigidity, high fever and a very high CK
+> Sweaty skin, diarrhoea and brisk reflexes fit serotonin toxicity. Hot dry skin, dilated pupils, urinary retention and delirium is right, because acetylcholine is blocked. Pinpoint pupils with slow breathing suggest opioids. Lead-pipe rigidity with a very high CK suggests NMS.
 
 Q: Which SSRI is a strong CYP1A2 inhibitor?
 - Sertraline
@@ -442,18 +442,18 @@ Q: Which SSRI is usually avoided in pregnancy?
 > Sertraline is much used in pregnancy. Paroxetine is right, because of a possible link with heart defects. Fluoxetine is used when needed. Escitalopram is also used when needed.
 
 Q: Mirtazapine's antidepressant action begins with blockade of:
-- SERT
+- SERT, the serotonin pump
 - *Alpha-2 adrenergic receptors
-- D2 receptors
-- MAO
-> SERT is what SSRIs block. Alpha-2 adrenergic receptors is right: blocking this brake releases more noradrenaline and serotonin. D2 receptors are the target of antipsychotics. MAO is the target of MAOIs.
+- Dopamine D2 receptors
+- MAO-A, a brain enzyme
+> The SERT pump is what SSRIs block. Alpha-2 adrenergic receptors is right: blocking this brake releases more noradrenaline and serotonin. D2 receptors are the target of antipsychotics. The MAO-A enzyme is the target of MAOIs.
 
 Q: Bupropion is contraindicated in:
-- Smokers
+- Smokers who have failed to quit
 - *Epilepsy and bulimia with purging
-- Obesity
-- Sexual dysfunction
-> Smokers may in fact be offered it, to help them stop. Epilepsy and bulimia with purging is right, because fits are more likely. Obesity is no bar, since it adds no weight. Sexual dysfunction is a reason to choose it.
+- Obesity with high cholesterol
+- Sexual dysfunction on an SSRI
+> Smokers who have failed to quit may in fact be offered it, to help them stop. Epilepsy and bulimia with purging is right, because fits are more likely. Obesity with high cholesterol is no bar, since it adds no weight. Sexual dysfunction on an SSRI is a reason to choose it.
 
 Q: Which is a tyramine-containing food dangerous with irreversible MAOIs?
 - Fresh rice
@@ -533,52 +533,52 @@ Q: The benzodiazepine preferred in liver failure is:
 > Diazepam and its products build up in a weak liver. Chlordiazepoxide builds up too. Lorazepam is right: it is cleared by a simple step and leaves no active products. Clonazepam depends more on the liver.
 
 Q: Which sign best separates serotonin toxicity from NMS?
-- Fever
-- Confusion
+- Fever with sweating
+- Confusion and agitation
 - *Clonus and hyperreflexia
-- Raised pulse
-> Fever occurs in both. Confusion occurs in both. Clonus and hyperreflexia is right, since NMS shows rigidity and slow reflexes. A raised pulse occurs in both.
+- Raised pulse and tremor
+> Fever with sweating occurs in both. Confusion with agitation occurs in both. Clonus and hyperreflexia is right, since NMS shows rigidity and slow reflexes. A raised pulse occurs in both.
 
 Q: Carbamazepine added to quetiapine will:
-- Raise quetiapine levels
+- Raise quetiapine levels in days
 - *Lower quetiapine levels markedly
-- Have no effect
+- Have no effect on quetiapine
 - Cause serotonin toxicity
-> It will not raise quetiapine. "Lower quetiapine levels markedly" is right, because carbamazepine makes the liver build more CYP3A4. "Have no effect" is wrong and leads to relapse. Serotonin toxicity is not the risk here.
+> It will not raise quetiapine levels in days. "Lower quetiapine levels markedly" is right, because carbamazepine makes the liver build more CYP3A4. "Have no effect on quetiapine" is wrong and leads to relapse. Serotonin toxicity is not the risk here.
 
 Q: Codeine is less effective with fluoxetine because:
-- It is a CYP3A4 inducer
+- Fluoxetine is an inducer that breaks codeine down
 - *Fluoxetine inhibits CYP2D6, which activates codeine
-- It blocks opioid receptors
-- Of a kidney interaction
-> Fluoxetine is not a CYP3A4 inducer. "Fluoxetine inhibits CYP2D6, which activates codeine" is right, so little morphine is made. It does not block opioid receptors. There is no kidney interaction.
+- Fluoxetine blocks the opioid receptors itself
+- Both leave by the kidney and push each other out
+> Fluoxetine is not an inducer that breaks codeine down. "Fluoxetine inhibits CYP2D6, which activates codeine" is right, so little morphine is made. It does not block the opioid receptors itself. They do not push each other out of the kidney.
 
-Q: Which medicine is most dangerous in overdose?
+Q: Which medicine would a prescriber avoid for someone at risk of suicide?
 - Sertraline
 - Mirtazapine
 - *Amitriptyline
 - Escitalopram at usual doses
-> Sertraline alone is much less toxic. Mirtazapine alone is less toxic. Amitriptyline is right, because it blocks the heart's sodium channels. Escitalopram at usual doses is not an overdose at all.
+> Amitriptyline is right, because it can block sodium channels in the heart. Sertraline, mirtazapine and escitalopram are safer choices, given in small supplies. Any overdose still needs hospital care.
 
 Q: Esketamine acts mainly by:
-- Blocking SERT
+- Blocking the SERT pump
 - *Blocking NMDA glutamate receptors
 - Stimulating GABA-A receptors
-- Blocking D2 receptors
-> Blocking SERT is what SSRIs do. Blocking NMDA glutamate receptors is right. Stimulating GABA-A receptors is closer to zuranolone. Blocking D2 receptors is what antipsychotics do.
+- Blocking dopamine D2 receptors
+> Blocking the SERT pump is what SSRIs do. Blocking NMDA glutamate receptors is right. Stimulating GABA-A receptors is closer to zuranolone. Blocking dopamine D2 receptors is what antipsychotics do.
 
 Q: Xanomeline-trospium treats schizophrenia by:
-- D2 blockade
+- D2 blockade in the striatum, with less stiffness because of trospium
 - *Muscarinic M1 and M4 agonism, with peripheral muscarinic blockade by trospium
-- 5-HT2A agonism
-- Glutamate release
-> D2 blockade is exactly what it avoids. Muscarinic M1 and M4 agonism with trospium is right: one works in the brain and one protects the body. 5-HT2A agonism is how psilocybin acts. Glutamate release is linked with ketamine.
+- 5-HT2A agonism in the cortex, with trospium preventing hallucinations
+- Glutamate release in the cortex, with trospium calming the neurons
+> D2 blockade in the striatum is exactly what it avoids. Muscarinic M1 and M4 agonism with trospium is right: one works in the brain and one protects the body. 5-HT2A agonism, which can bring hallucinations, is how psilocybin acts. Glutamate release in the cortex is linked with ketamine.
 
 Q: Which statement about valproate is correct?
-- Safe in pregnancy at low doses
+- It is safe in pregnancy at low doses, so a woman who may conceive needs only folic acid and a yearly blood test
 - *Its use in women of childbearing potential requires a pregnancy prevention plan because of major teratogenic and neurodevelopmental risk
-- It raises lithium levels
-- It has no liver effects
-> It is not safe in pregnancy at low doses. The need for a pregnancy prevention plan is right, because of birth defects and learning problems. It does not raise lithium levels. It does affect the liver, so liver tests are done.
+- It raises lithium levels to a toxic range, so the two can never be prescribed together, not even in severe mania
+- It has no liver effects, so no blood tests are needed before starting it or during the first months of treatment
+> It is not safe in pregnancy at low doses, and folic acid does not make it so. The need for a pregnancy prevention plan is right, because of birth defects and learning problems. It does not raise lithium levels, and the two can be prescribed together in severe mania. It does have liver effects, so blood tests are done before starting and in the first months.
 :::
 `;

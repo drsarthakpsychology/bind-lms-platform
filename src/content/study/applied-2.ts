@@ -3,19 +3,37 @@ export const part2 = String.raw`
 # Part III · Advanced: environment, law, sport, the digital world and AI
 
 ## 3.1 Environmental psychology [core][advanced]
-**Environmental psychology** studies the two-way relationship between people and their physical surroundings, built and natural: how places shape behaviour and wellbeing, and how behaviour shapes the planet.
+Up to now we asked what people around us do to us. This section asks what **places** do: a loud road, a full train, a tree at the window. And it asks the reverse: what do we do to the planet, and how can that change?
 
-### Behaviour settings
-**Roger Barker** spent decades observing everyday life in a small Kansas town and found that behaviour is predicted better by the **setting** than by the person: everyone behaves "church-like" in church and "shop-like" in a shop. A **behaviour setting** combines a place, a time and a standing pattern of behaviour. His **staffing theory** found that **undermanned** settings (small schools, small clubs) give each person more roles and responsibility than **overmanned** ones.
+[[Environmental psychology = the study of how surroundings affect people and how people affect their surroundings]] works in both directions.
 
-### Environmental stressors
-- **Noise**: unpredictable, uncontrollable noise is the most harmful. In laboratory studies by **Glass and Singer**, people exposed to random bursts of loud noise later showed **lower frustration tolerance**, even after the noise stopped; when they believed they could switch it off (even without doing so), the after-effects shrank. Children in a New York school whose classrooms faced an elevated train track lagged behind classmates on the quiet side in reading, and the gap closed after noise-reducing changes.
-- **Crowding**: **density** is the number of people per space; **crowding** is the **unpleasant feeling** that there are too many people (Daniel Stokols's distinction). High density is not always felt as crowding: a packed wedding hall feels festive, a packed hospital corridor feels oppressive. Control, purpose, culture and relationships change the experience. Indian researchers (notably Uday Jain) studied crowding in Indian homes and found that household density affected wellbeing and children's development, but family cohesion and cultural expectations moderated the effect.
-- **Heat and air pollution**: heat raises irritability and aggression and lowers performance; air pollution is linked with poorer cognition and higher rates of depression. Both are major issues in Indian cities, where heatwaves and winter smog are now regular events.
+### The place tells you how to behave
+Roger Barker watched daily life in a small town in Kansas for years. To know how a child behaves now, he found, it helps more to know **where** the child is than **who** it is. In a temple all are quiet. At a cricket match all shout.
+
+He called this a [[behaviour setting = a place and time with its own fixed pattern of behaviour]]. In small settings, such as a small school, everybody is needed. So each person has more roles and feels more responsible. Barker called them **undermanned**. In **overmanned** ones many only watch. A quiet patient may bloom in a small group for this reason.
+
+### Noise you cannot stop
+David Glass and Jerome Singer played loud noise to people and then gave them puzzles. Which kind of noise did the harm?
 
 :::widget compare
 {"title": "Glass and Singer's noise studies", "a": {"label": "Unpredictable, no control", "points": ["Loud bursts at random times", "No way to stop them", "Later: gives up sooner on unsolvable puzzles", "More errors on a proofreading task"], "summary": "The harm shows up after the noise ends, as lower frustration tolerance."}, "b": {"label": "Predictable, or with a stop button", "points": ["Same loudness, at regular times", "Or a button that could stop the noise, even if never pressed", "Later: persists much longer on puzzles", "Fewer errors"], "summary": "Predictability and perceived control protect against the after-effects. The belief that you could act is enough."}}
 :::
+
+So it is less the loudness than the **lack of control**, just as in [[learned helplessness -> personality-theories/3.5]]. In a school in New York, classes beside a train line were behind in reading. When the noise was reduced, the gap closed. In a ward, tell patients when it will be loud, and for how long.
+
+### Many people, or too many?
+**Density** is a number: people per square metre. [[Crowding = the unpleasant feeling that there are too many people]] is a feeling. A full wedding hall is dense and joyful. A full hospital corridor is dense and unbearable. Daniel Stokols made this difference clear.
+
+What decides is control, purpose and who the others are. Uday Jain and others studied crowded Indian homes. Many people in few rooms did affect wellbeing and children. Families who held together felt it less.
+
+:::safety Heat is a health risk
+Heat makes people irritable and lowers performance. Heatwaves go with more hospital visits for mental illness. Some psychiatric medicines, among them lithium, antipsychotics and some older antidepressants, make heat more dangerous. Tell patients to drink enough and stay in the shade. Confusion, a very hot body or collapse is an emergency: call 108 or 112. For lithium, vomiting, a coarse tremor or unsteady walking needs a doctor the same day.
+:::
+
+Bad air also matters: it goes with poorer thinking and more depression.
+
+### The bubble around you
+Someone in an empty bus sits down right beside you. You feel it at once. Your [[personal space = the invisible area around a person that others should not enter uninvited]] has been entered. Edward Hall measured four zones. Guess one of them first.
 
 :::widget guess
 {
@@ -30,12 +48,11 @@ export const part2 = String.raw`
 }
 :::
 
-### Personal space, territory and privacy
-- **Personal space**: the invisible, portable bubble around a person; intrusion causes discomfort.
-- **Territoriality** (Irwin Altman): **primary** territories (your home, your bedroom), **secondary** territories (your usual seat in class, the neighbourhood tea stall) and **public** territories (a park bench). People mark and defend them.
-- **Privacy** is not just being alone; Altman described it as the **regulation** of how much contact we have, opening and closing the boundary as needed.
+Two more ideas belong here, both from Irwin Altman.
+- **Territoriality**: we mark places as ours. **Primary**: my bedroom. **Secondary**: my usual seat in class. **Public**: a bench in the park.
+- **Privacy** is not being alone. It is being able to **choose** how much contact I have. Ask how many people sleep in one room, and where your patient can cry.
 
-
+### Hall's four zones
 :::widget layers
 {
   "title": "Hall's zones of personal space",
@@ -50,15 +67,20 @@ export const part2 = String.raw`
 }
 :::
 
-### Restorative environments
-- **Roger Ulrich's** study of patients recovering from gall bladder surgery found that those whose windows looked onto **trees** had shorter hospital stays, needed fewer strong painkillers and received fewer negative nurse notes than matched patients facing a brick wall (**stress recovery theory**).
-- **Attention restoration theory**, from a husband-and-wife team of American environmental psychologists: nature restores **directed attention** that tires with effort. Restorative settings have four qualities: **being away**, **extent** (a whole other world), **soft fascination** and **compatibility** with what you want to do.
-- **Biophilia** (E. O. Wilson): humans have an inborn affinity for living things.
+In OPD: sit at an angle, not too near, and never between a frightened person and the door.
+
+### Why does a tree help?
+Roger Ulrich compared patients after a gall bladder operation. Some saw trees from the bed, some a brick wall. Those with trees went home earlier and needed fewer strong painkillers. Two theories explain it.
 
 :::widget compare
 {"title": "Why does nature help?", "a": {"label": "Attention restoration", "points": ["Effortful focus tires directed attention", "Nature holds attention gently ('soft fascination')", "Needs being away, extent, fascination and compatibility", "Benefit: better concentration"], "summary": "Nature rests the mental muscle used for focus."}, "b": {"label": "Stress reduction", "points": ["Ulrich's view, from his hospital window study", "Natural scenes quickly calm the body", "A fast emotional response, inherited from our past", "Benefit: lower arousal, better mood, faster recovery"], "summary": "Nature lowers stress before we even think about it. The two theories are compatible."}}
 :::
 
+An American couple, both environmental psychologists, wrote the [[attention restoration theory = the idea that nature lets tired attention recover because it holds us gently]]. It names four qualities of a place that restores: **being away**, **extent** (a whole world of its own), **soft fascination** and **compatibility** (it fits what you want to do). E. O. Wilson added **biophilia**: we are born with a love for living things.
+
+The effects are real and modest. A walk helps, and does not replace treatment.
+
+### Name the idea
 :::widget sort
 {
   "prompt": "Which concept from environmental psychology fits each example?",
@@ -74,23 +96,42 @@ export const part2 = String.raw`
 }
 :::
 
-### Pro-environmental behaviour and climate
-- **The tragedy of the commons**: when a resource is shared (groundwater, fish, clean air), each person gains from using more, but everyone loses if all do. These are **social dilemmas**.
-- **Norms work**: in hotel studies, cards saying "most guests in this room reuse their towels" (a **descriptive norm**) produced more reuse than cards appealing to protecting the environment.
-- **The value-belief-norm theory** says pro-environmental action flows from values, beliefs about consequences and a sense of personal obligation.
-- **Attitude-behaviour gap**: people say they care but act otherwise when costs or habits get in the way.
-- **Climate anxiety**: a large survey of 10,000 young people in ten countries, including India, found that well over half were very or extremely worried about climate change, and many felt governments were failing them. Climate distress is usually a rational response, not a disorder.
+### Everyone's water
+Each farmer gains by pumping a little more. When all do, the well runs dry. This is the [[tragedy of the commons = a shared resource is used up because each person gains by taking a little more]]. Traffic and air work the same way.
 
-:::example Chipko and Swachh Bharat
-In the **Chipko movement** (from 1973, in what is now Uttarakhand), village women hugged trees to stop commercial felling; in 1974 **Gaura Devi** led the women of Reni village. It is studied as collective action rooted in daily dependence on forests. Decades later, **Swachh Bharat** (from 2014) tried to change sanitation behaviour across India; evaluations found toilet construction was fast, but **use** depended on social norms, beliefs about purity and pollution, and water access: a lesson in why building infrastructure is not the same as changing behaviour.
+### What moves people to act
+Knowing is not enough. Three things help.
+- **Others.** “Most guests in this room used their towel again” worked better in hotels than “save the environment”. What most people do is a **descriptive norm**. What people think one should do is an **injunctive norm**.
+- **Duty.** The **value-belief-norm theory**: I value it, I see what my act does, so I feel that I must.
+- **Ease.** We say that we care, and drive all the same. This gap closes when the good act is the easy one.
+
+:::example Trees and toilets
+**Chipko**: from 1973, village women in what is now Uttarakhand put their arms around trees to stop the felling. In 1974 Gaura Devi led the women of Reni. They lived from the forest, and they acted together.
+
+**Swachh Bharat**: from 2014 toilets were built very fast all over India. Whether people **used** them depended on water, on what neighbours did, and on ideas of purity. To build something is not yet to change behaviour.
 :::
 
-### Disasters
-Psychologists study responses to disasters such as the **Bhopal gas tragedy** (December 1984), the **2001 Gujarat earthquake**, the 2004 tsunami and repeated floods in Kerala and Assam. Recommended early support is **psychological first aid**: ensure safety, meet basic needs, calm and connect people with loved ones and services, and listen without forcing them to talk. Early, compulsory debriefing of everyone is not recommended, because it can increase distress for some people.
+### Fear for the climate
+In a survey of 10,000 young people in ten countries, India among them, well over half were very or extremely worried about the climate. This is mostly a sensible answer to a real danger, not an illness. Help the person to talk, to act together with others, and to rest from the news. If she cannot sleep, study or enjoy anything, assess her as you would for any anxiety or depression.
 
-:::clinician
-Environmental psychology's distinctive methods include behaviour mapping, post-occupancy evaluation of buildings, environmental simulation and experience sampling across settings. Crowding theories include stimulus overload (Milgram), behavioural constraint, loss of control and density-intensity models; perceived control is the most robust moderator. Restoration research has moved from self-report to physiological markers (cortisol, heart-rate variability) and attention tasks; effects are reliable but modest and sensitive to expectations and the comparison condition. Climate psychology distinguishes adaptive concern from impairing distress; scales such as the Climate Change Anxiety Scale separate cognitive-emotional impairment from functional impairment. In India, extreme heat is a growing public mental health issue, with evidence linking heatwaves to increases in hospital visits for mental disorders; heat action plans, pioneered in Ahmedabad from 2013, now include advice for vulnerable groups. After disasters, the WHO and inter-agency guidelines favour layered psychosocial support: basic services and security, community and family support, focused non-specialised support and specialised services for the few who need them.
+### After a disaster
+Think of the **Bhopal gas tragedy** of 1984, the **Gujarat earthquake** of 2001, the tsunami of 2004, or floods in Kerala and Assam. What do survivors need from a psychologist first? Mostly not therapy.
+
+:::widget layers
+{
+  "title": "Layered psychosocial support after a disaster",
+  "shape": "pyramid",
+  "layers": [
+    { "label": "Specialised services", "detail": "Psychiatric and psychological treatment for the few with severe or lasting problems." },
+    { "label": "Focused non-specialised support", "detail": "Trained health and community workers help individuals and families: psychological first aid, basic counselling." },
+    { "label": "Community and family supports", "detail": "Reuniting families, community groups, schools reopening, rituals of mourning." },
+    { "label": "Basic services and security", "detail": "Safety, food, water, shelter, health care, delivered with dignity." }
+  ],
+  "caption": "Most people need the wide base; only a few need the narrow top. Start at the bottom."
+}
 :::
+
+Give [[psychological first aid -> trauma/3.1]]: safety, food, calm, contact with family, someone who listens. Do not force anyone to tell the story. Debriefing for all, made compulsory, can make things worse.
 
 :::recall
 1. What is a behaviour setting? || A place and time with a standing pattern of behaviour that predicts what people do there (Barker).
@@ -107,40 +148,25 @@ Q: In Glass and Singer's noise studies, after-effects of noise were smaller when
 - Were told nothing about the noise
 - *Believed they could control the noise
 - Worked in groups
-> Perceived control reduced the harmful after-effects.
+> They were calmer afterwards when they believed they could control the noise, even if they never did. Louder noise does more harm, not less. Being told nothing about the noise makes it unpredictable. Working in groups was not what they studied.
 
 Q: Telling hotel guests that most previous guests reused towels is an example of using:
 - *A descriptive norm
 - An injunctive norm
 - Cognitive dissonance
 - A fear appeal
-> Descriptive norms describe what most people do.
-:::
-
-
-:::widget layers
-{
-  "title": "Layered psychosocial support after a disaster",
-  "shape": "pyramid",
-  "layers": [
-    { "label": "Specialised services", "detail": "Psychiatric and psychological treatment for the few with severe or lasting problems." },
-    { "label": "Focused non-specialised support", "detail": "Trained health and community workers help individuals and families: psychological first aid, basic counselling." },
-    { "label": "Community and family supports", "detail": "Reuniting families, community groups, schools reopening, rituals of mourning." },
-    { "label": "Basic services and security", "detail": "Safety, food, water, shelter, health care, delivered with dignity." }
-  ],
-  "caption": "Most people need the wide base; only a few need the narrow top. Start at the bottom."
-}
+> It says what most people do: a descriptive norm. An injunctive norm would say what one ought to do. Cognitive dissonance would point out that a guest acts against his own values. A fear appeal would describe the damage.
 :::
 
 ## 3.2 Forensic psychology [core][advanced]
-**Forensic psychology** applies psychology to the **legal system**: investigation, courts, prisons and victims. The word "forensic" comes from the Latin forum, where Roman trials were held.
+A witness is quite sure, and an innocent man goes to prison for ten years. It has happened many times. [[Forensic psychology = psychology used in the legal system: police work, courts and prisons]] asks how such errors arise and how to prevent them.
 
-### Eyewitness memory
-Memory is **reconstructive**, not a recording.
-- **Elizabeth Loftus and John Palmer** showed students a film of a car crash, then asked how fast the cars were going when they "**smashed**" into or "**hit**" each other. The word "smashed" produced higher speed estimates, and days later those students were more likely to "remember" broken glass that was never in the film. This is the **misinformation effect**.
-- Other factors that lower accuracy: **weapon focus** (attention goes to the weapon, not the face), high stress, brief exposure, long delays, and **own-race bias** (people recognise faces of their own group better).
-- **Lineups**: errors fall when lineups are run **double-blind** (the officer does not know who the suspect is), when witnesses are told the culprit **may not be present**, when fillers match the description, and when the witness's **initial confidence** is recorded at once (initial confidence is informative; later confidence inflates).
+Before anything else, learn one difference. In therapy your client is the person before you. In forensic work it is usually the **court**. So the person must hear at the start who you are, what the talk is for, and that it is not secret. And you cannot be both therapist and expert for the same person.
 
+### Memory is not a film
+Elizabeth Loftus and John Palmer showed a film of a car accident. Then they asked: how fast were the cars going when they **smashed** into each other? Others heard the word **hit**. “Smashed” made the cars faster. A week later more of that group “remembered” broken glass. There was none in the film.
+
+This is the [[misinformation effect = a false detail heard after an event becomes part of the memory]]. The person is not lying. [[Why memory rebuilds the past -> learning-memory/4.3]] explains how it works.
 
 :::widget flow
 {
@@ -157,23 +183,55 @@ Memory is **reconstructive**, not a recording.
 }
 :::
 
-### Interviewing and confessions
-- The **cognitive interview** (Fisher and Geiselman) improves recall with **context reinstatement**, **report everything**, **changing the order** of recall and **changing perspective**, without increasing errors much.
-- **False confessions** happen. Saul Kassin described three types: **voluntary** (offered freely, often for attention or to protect someone), **compliant** (to escape pressure, knowing one is innocent) and **internalised** (the suspect comes to believe they did it). Long, isolating, accusatory interrogations, presenting false evidence, and vulnerable suspects (young, intellectually disabled, highly suggestible) raise the risk. **Gisli Gudjonsson** developed suggestibility scales to measure how easily people yield to leading questions.
-- The **Reid technique** (accusatory, confrontational) has been criticised for producing false confessions. The UK's **PEACE model** (Preparation and planning, Engage and explain, Account, Closure, Evaluate) is an information-gathering approach now used in many countries.
+Other things that weaken a witness: a weapon, which holds the eye (**weapon focus**); fear; a short look; a long wait; and a face from another group than one's own (**own-race bias**).
 
-:::widget compare
-{"title": "Two ways to question a suspect", "a": {"label": "Accusatory (Reid)", "points": ["Assumes guilt from the start", "Confronts and rejects denials", "Offers excuses to make confessing easier", "Goal: a confession"], "summary": "Raises the risk of false confessions, especially in young, tired or vulnerable suspects."}, "b": {"label": "Information-gathering (PEACE)", "points": ["Preparation and planning", "Engage and explain", "Account, then challenge inconsistencies", "Closure, then evaluate"], "summary": "Goal: accurate information. Fewer false confessions, and no loss of true ones."}}
-:::
+### A fair line-up
+The witness looks at several people and may point to one. Four rules prevent errors:
+1. **Double-blind**: the officer in the room does not know who the suspect is.
+2. The witness hears: “The person may **not** be here.”
+3. The others in the line fit the description too.
+4. The witness says **at once** how sure he is. This first sureness means something. Later sureness grows by itself, above all when someone says “well done”.
+
+### Helping people to remember
+The [[cognitive interview = a way of questioning that helps a witness remember more without leading]] was made by Ronald Fisher and Edward Geiselman. It has four parts:
+- **Go back in your mind**: the place, the light, the smell.
+- **Report everything**, even if it seems unimportant.
+- **Change the order**: tell it from the end.
+- **Change the perspective**: what could someone at the door have seen?
+
+It brings more correct details, with few more wrong ones. Begin with an open question, as in any [[good conversation -> therapies/1.2]].
+
+### Why would an innocent person confess?
+It sounds impossible, until you imagine twenty hours without sleep. Saul Kassin described three types.
 
 :::widget sort
 {"prompt": "Which of Kassin's three types of false confession is each?", "buckets": ["Voluntary", "Compliant", "Internalised"], "items": [{"text": "After a famous murder, a man walks into a police station and confesses to get on television", "bucket": 0, "why": "Offered freely, without pressure."}, {"text": "After 20 hours of questioning, a 17-year-old signs a confession so he can go home, knowing he is innocent", "bucket": 1, "why": "Confessing to escape pressure."}, {"text": "Told falsely that his fingerprints were found, an exhausted suspect comes to believe he did it during a blackout", "bucket": 2, "why": "He now believes his own false confession."}, {"text": "A father confesses to a hit-and-run to protect his son", "bucket": 0, "why": "Voluntary, to protect someone else."}]}
 :::
 
-### Detecting deception
-- People, including police officers, detect lies only a little better than chance.
-- The **polygraph** measures heart rate, blood pressure, breathing and skin conductance. It detects **arousal**, not lies: anxious truth-tellers can fail and practised liars can pass. The **concealed information test** (does the person react to crime details only the culprit would know?) has better scientific support than the common control-question test.
-- In India, investigators have used **narco-analysis** (questioning under a sedative), **polygraph** and **brain electrical activation profiling** (including the **BEOS** test, developed in India). In **Selvi versus State of Karnataka (2010)**, the **Supreme Court** held that administering these tests **without consent** violates the right against self-incrimination (Article 20(3)) and personal liberty (Article 21). Voluntary tests are allowed with safeguards, but their results cannot by themselves be used as evidence; information later discovered because of a voluntary test may be admissible.
+- **Voluntary**: nobody pressed. The person wants attention, or protects someone.
+- **Compliant**: “I will sign anything if I can go home.”
+- **Internalised**: at the end the person believes it.
+
+Young people, people with intellectual disability, and those who give in easily are most at risk. Gisli Gudjonsson made scales to measure this [[suggestibility = how easily a person takes over what others suggest]].
+
+### Two ways to question
+:::widget compare
+{"title": "Two ways to question a suspect", "a": {"label": "Accusatory (Reid)", "points": ["Assumes guilt from the start", "Confronts and rejects denials", "Offers excuses to make confessing easier", "Goal: a confession"], "summary": "Raises the risk of false confessions, especially in young, tired or vulnerable suspects."}, "b": {"label": "Information-gathering (PEACE)", "points": ["Preparation and planning", "Engage and explain", "Account, then challenge inconsistencies", "Closure, then evaluate"], "summary": "Goal: accurate information. Fewer false confessions, and no loss of true ones."}}
+:::
+
+### Can we see a lie?
+Hardly. People, police officers too, do only a little better than a coin. Looking away and sweating show fear, and an innocent person may be afraid.
+
+The **polygraph** measures pulse, blood pressure, breathing and sweat. So it measures [[arousal = how strongly the body is activated]], not lies. The **concealed information test** has better support. It checks if someone reacts to a detail that only the guilty person can know.
+
+### The Selvi judgment
+In India investigators also used **narco-analysis**, questioning under a sedative, and tests of brain waves such as **BEOS**, often called brain mapping.
+
+:::safety Without consent it is unlawful
+In **Selvi versus State of Karnataka** (2010) the Supreme Court decided that narco-analysis, polygraph and brain mapping **without consent** break two rights. These are the right not to be made to speak against oneself, Article 20(3), and the right to personal liberty, Article 21.
+
+A person may agree freely, with safeguards. Even then the result alone is not evidence. Something that is found later with its help may be used.
+:::
 
 :::widget decide
 {
@@ -187,31 +245,39 @@ Memory is **reconstructive**, not a recording.
 }
 :::
 
-### Mental state and criminal responsibility
-- **The M'Naghten rules** (England, 1843) are the basis of the legal insanity test in India. Under the **Bharatiya Nyaya Sanhita 2023, section 22** (formerly IPC section 84, from 1 July 2024), nothing is an offence if, at the time of the act, because of **unsoundness of mind**, the person was **incapable of knowing the nature of the act** or that it was **wrong or contrary to law**.
-- Courts distinguish **legal insanity** (this narrow test) from **medical insanity** (having a mental illness). Many people with serious mental illness do not meet the legal test.
-- **Fitness (competence) to stand trial** is a separate question about the **present**: can the accused understand the proceedings and help in their defence?
-- Psychologists contribute through careful assessment, history, collateral information and testing, but the **court decides** the legal question.
+### Was he responsible? Is he fit?
+Two questions sound alike and are not. One looks back, one looks at today.
 
 :::widget compare
 {"title": "Two separate legal questions", "a": {"label": "Criminal responsibility", "points": ["About the time of the offence", "Could the person know the nature of the act, or that it was wrong or against the law, because of unsoundness of mind?", "Based on the M'Naghten rules, now BNS section 22", "A narrow legal test, not a diagnosis"], "summary": "Legal insanity looks backwards to the moment of the act."}, "b": {"label": "Fitness to stand trial", "points": ["About the present", "Can the person understand the charges and the proceedings?", "Can they instruct a lawyer and take part in their defence?", "Can change with treatment"], "summary": "Fitness looks at now. A person may be unfit today and later fit, and the court, not the psychologist, decides both questions."}}
 :::
 
-### Risk assessment
-Three approaches to predicting violence or reoffending:
-| Approach | How it works | Example |
+The first comes from the **M'Naghten rules**, England 1843. In India it is now **section 22 of the Bharatiya Nyaya Sanhita**, the BNS, in force since 1 July 2024. Before that it was section 84 of the Indian Penal Code. It asks: because of unsoundness of mind, was the person at that moment **unable to know** what he was doing, or that it was wrong or against the law?
+
+[[Legal insanity = being unable, at the time of the act, to know what one did or that it was wrong]] is not the same as having a mental illness. Most people with a serious mental illness would not meet it. And **the court decides**, not you. More on the law: [[mental illness in court -> ethics-law/3.3]].
+
+### How dangerous is this person?
+There are three ways to judge risk.
+
+{rows}
+| Way | How | Example |
 |---|---|---|
-| **Unstructured clinical judgement** | The clinician's overall impression | Often unreliable |
-| **Actuarial** | A statistical formula from fixed risk factors | Static-99 (sexual reoffending), VRAG |
-| **Structured professional judgement (SPJ)** | The clinician rates set factors, then makes a reasoned judgement | **HCR-20**: Historical, Clinical and Risk management items |
+| **Free judgement** | A general impression | Often unreliable |
+| **Actuarial** | Fixed facts go into a formula | Static-99, VRAG |
+| **Structured professional judgement** | Set points are rated, then a reasoned judgement | HCR-20: **h**istorical, **c**linical, **r**isk management |
 
-**Robert Hare's Psychopathy Checklist (PCL-R)**, a 20-item interview-based tool, measures **interpersonal-affective** traits (glibness, lack of remorse, shallow affect) and **lifestyle-antisocial** traits (impulsivity, early behaviour problems). High scores predict reoffending in many samples.
+The last two do better than a gut feeling. Still, many people rated “high risk” never do anything. So write what raises the risk **now** and what would lower it, and not “he is dangerous”.
 
-### Juveniles, victims and prisons
-- **The Juvenile Justice (Care and Protection of Children) Act 2015** allows a child aged **16 to 18** accused of a **heinous offence** to be tried as an adult only after a **preliminary assessment** by the Juvenile Justice Board of the child's mental and physical capacity, ability to understand the consequences and the circumstances of the offence, with the help of experienced psychologists or other experts.
-- **POCSO 2012** requires child-friendly procedures for child victims of sexual offences: statements at the child's home or a place of their choice, a support person, no repeated questioning, and in-camera trials.
-- **Correctional psychology**: the **risk-need-responsivity (RNR)** model says intensity of rehabilitation should match **risk**, target **criminogenic needs** (antisocial attitudes, associates, substance use) and fit the person's learning style (**responsivity**). In India, prison programmes include education, vocational training and meditation courses such as Vipassana in Tihar.
+Robert Hare's **PCL-R** measures [[psychopathy = a pattern of coldness, lack of remorse, using others and impulsive, antisocial living]] with 20 points. It is not a label for everyone who breaks the law. Someone may also pretend to be ill, which is called **malingering**. Special tests can help, but one sign is never proof.
 
+### Children before the law
+- **Juvenile Justice Act 2015**: a child of **16 to 18** accused of a **heinous** offence may be tried as an adult only after a **preliminary assessment** by the Juvenile Justice Board. It looks at the child's capacity in mind and body, the ability to understand the consequences, and the circumstances. Psychologists may help.
+- **POCSO Act 2012**: a child who has been sexually abused gives the statement at home or where the child wishes, with a trusted person. No repeated questioning, and the public stays outside.
+
+### In prison
+Which prisoner needs which help? The **risk-need-responsivity** model answers in three steps. More help for those at higher **risk**. Work on what leads to crime, such as friends, attitudes and drugs: the **need**. And do it in a way the person can take in: **responsivity**. Prisoners also have a high risk of suicide, above all in the first days. Indian prisons offer schooling, work and meditation courses.
+
+### Put the case to the idea
 :::widget sort
 {
   "prompt": "Which forensic concept fits each case?",
@@ -225,10 +291,6 @@ Three approaches to predicting violence or reoffending:
     { "text": "A man with untreated psychosis cannot follow what the court is saying today", "bucket": 3 }
   ]
 }
-:::
-
-:::clinician
-Key distinctions for PG and forensic placements: the evaluator's client is often the referring court or agency, so the duty of care and confidentiality differ from therapy (warn the person at the outset about the limits of confidentiality and the purpose of the assessment); avoid dual roles (treating clinician and expert evaluator). Indian practice: psychiatric and psychological evaluations are commonly requested under the criminal procedure provisions for accused persons of unsound mind (now in the Bharatiya Nagarik Suraksha Sanhita 2023) and under the Mental Healthcare Act 2017 for prisoners with mental illness; NIMHANS and other institutes run forensic psychiatry units. Psychological testing in forensic work needs validity checks for malingering (symptom validity tests, the Structured Interview of Reported Symptoms, performance validity indicators). On risk tools: actuarial and SPJ approaches outperform unstructured judgement, but their positive predictive value is modest for rare outcomes, and tools validated in Western samples need local validation. Eyewitness science has influenced lineup reforms worldwide; the best-supported procedural safeguards are double-blind administration, unbiased instructions, fair fillers and immediate confidence recording.
 :::
 
 :::recall
@@ -246,47 +308,24 @@ Q: The legal insanity test in India asks mainly about the accused's:
 - IQ score
 - Remorse after the act
 - *Capacity, at the time of the act, to know its nature or that it was wrong or contrary to law
-> Based on the M'Naghten rules, now BNS section 22.
+> It asks about the moment of the act: capacity to know what he did, or that it was wrong or against the law. The diagnosis at the time of trial may matter for fitness, not for this. An IQ score alone does not decide it. Remorse after the act is a different question.
 
 Q: A polygraph mainly measures:
 - Truthfulness directly
 - *Physiological arousal
 - Brain waves
 - Memory accuracy
-> Arousal can come from fear, not only lying.
+> Pulse, breath and sweat show physiological arousal. No device measures truthfulness directly. Brain waves are measured by an EEG. Memory accuracy is not measured by it at all.
 :::
 
 ## 3.3 Sports and performance psychology [core][advanced]
-**Sports psychology** studies the psychological factors that affect performance, participation and wellbeing in sport and exercise, and helps athletes, coaches and teams. Its methods apply equally to music, surgery, the military and exams.
+She serves perfectly in training. In the final her arm feels like wood. Same body, same skill. What has changed is in the head, and it can be trained. What you learn here also holds for surgeons, singers, and for you before a viva.
 
-### Beginnings
-In 1898 **Norman Triplett** noticed that cyclists rode faster when racing against others than against the clock, and found that children wound fishing reels faster in pairs: an early study of **social facilitation**. **Coleman Griffith** set up the first sports psychology laboratory at the University of Illinois in the 1920s.
+### Faster with others
+In 1898 Norman Triplett saw that cyclists rode faster against others than alone against the clock. Children turned a fishing reel faster in pairs. This is [[social facilitation = doing a well learnt task better when others are present]]. It holds for what you can do well. A new, hard task gets worse with an audience. [[Groups and performance -> social/2.4]] explains why. In the 1920s Coleman Griffith opened the first laboratory for sport psychology in the USA.
 
-### Arousal, anxiety and performance
-| Model | Main claim |
-|---|---|
-| **Drive theory** | More arousal means more of the dominant response: good for experts, bad for novices |
-| **Inverted-U** | Moderate arousal is best (Yerkes-Dodson) |
-| **Individual zones of optimal functioning (IZOF)** (Yuri Hanin) | Each athlete has their own best zone, which may be high or low |
-| **Multidimensional anxiety theory** | **Cognitive anxiety** (worry) harms performance steadily; **somatic anxiety** (bodily arousal) follows an inverted U; **self-confidence** helps. Measured with the CSAI-2 |
-| **Catastrophe model** (Lew Hardy) | When cognitive anxiety is high, rising arousal can cause a sudden, large **collapse** in performance rather than a gentle decline; recovery needs a big drop in arousal |
-| **Reversal theory** | The same arousal can be felt as excitement or as anxiety, and people can switch between them |
-
-:::widget compare
-{"title": "Inverted-U or catastrophe?", "a": {"label": "Inverted-U", "points": ["Performance rises with arousal up to a point", "Past the peak, it declines gradually", "Lowering arousal a little restores performance", "Ignores worry"], "summary": "A smooth curve: too little and too much arousal both hurt."}, "b": {"label": "Catastrophe model", "points": ["With low worry, arousal acts like an inverted U", "With high worry, past the peak performance collapses suddenly", "Recovery needs a big drop in arousal, not a small one", "Worry and arousal interact"], "summary": "Hardy's model explains the sudden collapse of a batsman or a shooter under pressure."}}
-:::
-
-:::widget figure
-{"id": "yerkes-dodson", "quiz": true}
-:::
-
-### Choking under pressure
-**Choking** is a drop in performance under pressure despite skill and motivation. Two explanations:
-- **Explicit monitoring (self-focus)**: under pressure, experts start paying conscious attention to automatic skills ("how exactly do I swing?"), which breaks them down. This is also called **reinvestment**.
-- **Distraction**: worry uses up working memory needed for the task, which hurts thinking-heavy tasks most.
-
-Remedies include pre-performance routines, an external focus of attention (on the target, not the body), practising under pressure, and reappraising arousal as excitement.
-
+### How much excitement is right?
+A little helps, too much hurts. On the curve, look at where the top lies for different tasks.
 
 :::widget curve
 {
@@ -295,6 +334,35 @@ Remedies include pre-performance routines, an external focus of attention (on th
   "caption": "A shooter or archer (complex, fine motor task) peaks at lower arousal than a weightlifter (simple, strength task)."
 }
 :::
+
+### Name the curve
+Cover the labels and test yourself. The rule behind the curve carries the names Yerkes and Dodson.
+
+:::widget figure
+{"id": "yerkes-dodson", "quiz": true}
+:::
+
+### Beyond the simple curve
+The curve is a start. Later theories correct it.
+
+**About how much arousal**
+- **Drive theory**: arousal strengthens what you do most easily. That is good for experts, bad for beginners.
+- **IZOF** (Yuri Hanin): each athlete has an own best zone. One needs quiet, another needs fire. The letters stand for individual zones of optimal functioning.
+- **Reversal theory**: the same beating heart can be felt as joy or as fear, and can switch.
+
+**About which kind of anxiety**
+- **Multidimensional theory**: **worry** in the head hurts more and more, in a straight line. **Bodily** excitement follows the curve. **Self-confidence** helps.
+- **Catastrophe model** (Lew Hardy): see the next part.
+
+### When it all collapses
+:::widget compare
+{"title": "Inverted-U or catastrophe?", "a": {"label": "Inverted-U", "points": ["Performance rises with arousal up to a point", "Past the peak, it declines gradually", "Lowering arousal a little restores performance", "Ignores worry"], "summary": "A smooth curve: too little and too much arousal both hurt."}, "b": {"label": "Catastrophe model", "points": ["With low worry, arousal acts like an inverted U", "With high worry, past the peak performance collapses suddenly", "Recovery needs a big drop in arousal, not a small one", "Worry and arousal interact"], "summary": "Hardy's model explains the sudden collapse of a batsman or a shooter under pressure."}}
+:::
+
+This tells a coach something practical. After a collapse “calm down a bit” is not enough. The player must come far down first, for example with a real break.
+
+### Choking
+[[Choking = doing much worse under pressure although one has the skill and wants to do well]] has two explanations.
 
 :::widget flow
 {
@@ -311,12 +379,35 @@ Remedies include pre-performance routines, an external focus of attention (on th
 }
 :::
 
-### Mental skills
-- **Goal setting**: **outcome** goals (win the match), **performance** goals (first-serve percentage) and **process** goals (keep the elbow high). Performance and process goals are more controllable.
-- **Imagery**: rehearsing skills in the mind. The **PETTLEP** model says imagery works best when it matches the real thing in **P**hysical position, **E**nvironment, **T**ask, **T**iming, **L**earning stage, **E**motion and **P**erspective.
-- **Self-talk**: **instructional** ("eyes on the ball") helps precision tasks; **motivational** ("come on, you can do this") helps strength and endurance.
-- **Attention**: Robert Nideffer's model crosses **broad versus narrow** with **internal versus external** focus: a captain reading the field needs broad-external; a shooter needs narrow-external; planning a strategy needs broad-internal.
-- **The "quiet eye"**: elite performers hold a longer, steady final gaze on the target before acting.
+- **Watching oneself** (explicit monitoring): the expert starts to steer by hand what runs by itself. Try to think about each step on a staircase.
+- **Distraction**: worry fills the working memory. This hurts tasks that need thinking, such as chess or an exam.
+
+What helps:
+- a short fixed **routine** before the act
+- attention **outside** the body, on the target and not on the elbow
+- practice **with** pressure
+- calling the pounding heart “ready” and not “afraid”
+
+:::widget decide
+{
+  "scene": "A 16-year-old badminton player in Hyderabad wins easily in practice but loses in tournaments. She says that in close games she starts thinking about exactly how her wrist moves, and her shots fall apart.",
+  "ask": "What is the best first intervention?",
+  "choices": [
+    { "label": "Tell her to concentrate harder on her technique during matches", "verdict": "harm", "outcome": "Her play gets worse in the next tournament.", "why": "More conscious attention to an automatic skill is exactly what causes explicit-monitoring choking." },
+    { "label": "Build a short pre-serve routine with an external focus (the shuttle, the target zone) and practise under simulated pressure", "verdict": "best", "outcome": "Over the season, her tournament results move closer to her practice level.", "why": "Routines and external focus prevent reinvestment; pressure practice builds familiarity." },
+    { "label": "Tell her to stop caring about results", "verdict": "ok", "outcome": "She tries, but still cares, and still chokes.", "why": "Caring is not the problem; where her attention goes is." }
+  ]
+}
+:::
+
+### Skills for the mind
+- **Goals** come in three kinds. **Outcome**: win. **Performance**: 70% of first serves in. **Process**: keep the elbow high. The last two are in your own hands.
+- **Imagery** is practising in the mind. It works best when it is close to the real thing. The letters **PETTLEP** help: **p**hysical, **e**nvironment, **t**ask, **t**iming, **l**earning, **e**motion, **p**erspective.
+- **Self-talk**: “eyes on the ball” guides precision. “Come on!” helps strength and endurance.
+- **Quiet eye**: the best look at the target a little longer and more calmly before they act.
+
+### Where is your attention?
+Robert Nideffer asked two questions. Is it **broad or narrow**? Is it turned **outward or inward**? That gives four styles, and each moment needs its own.
 
 :::widget sort
 {
@@ -333,30 +424,33 @@ Remedies include pre-performance routines, an external focus of attention (on th
 }
 :::
 
-### Teams, motivation and wellbeing
-- **Cohesion** (Albert Carron): **task cohesion** (united in pursuing goals) predicts performance more than **social cohesion** (liking each other).
-- **Achievement goal theory**: athletes with a **task (mastery) orientation** define success as improving; those with an **ego orientation** define it as beating others. A **mastery climate** created by coaches is linked with more enjoyment, effort and less dropout.
-- **Athlete mental health**: elite athletes face depression, anxiety, eating disorders, burnout and identity crises at retirement. High-profile athletes speaking openly in recent years (for example withdrawing from major events for mental health) have reduced stigma.
-- **Exercise psychology**: regular exercise reduces depressive and anxiety symptoms and is recommended as part of treatment.
+### Team and coach
+Albert Carron described two kinds of [[cohesion = how strongly a group sticks together]]. **Task cohesion**: we want the same goal. **Social cohesion**: we like each other. The first matters more for results. A team need not be friends.
 
-:::example Mental conditioning in Indian sport
-The South African coach **Paddy Upton** worked as mental conditioning coach with the Indian cricket team that won the 2011 World Cup, with the Indian men's hockey team that won bronze at the 2024 Paris Olympics, and with **D. Gukesh**, who became world chess champion in December 2024. India's **Target Olympic Podium Scheme (TOPS**, from 2014) funds support teams, including sports psychologists, for elite athletes. Sports psychology in India has moved from rare to routine at the top level, though most school and club athletes still have no access to it.
+Some athletes ask “Am I better than yesterday?” That is a **task** or mastery orientation. Others ask “Am I better than she is?” That is an **ego** orientation. A coach who praises effort and learning makes a **mastery climate**. There, young people enjoy sport more and stay longer.
+
+### Strong athletes, real illness
+Elite athletes get depression, anxiety and eating disorders like others. Injury and the end of the career are hard times. That well known athletes speak about it has helped many.
+
+:::safety Warning signs in athletes
+Losing weight fast, periods that stop, training in spite of injury, talk of being worthless after a defeat: these need a doctor or a psychiatrist, not a mental skills class. Ask directly about eating and about thoughts of suicide. A coach is not told more than the athlete agrees to, except to protect life.
 :::
 
-:::widget decide
-{
-  "scene": "A 16-year-old badminton player in Hyderabad wins easily in practice but loses in tournaments. She says that in close games she starts thinking about exactly how her wrist moves, and her shots fall apart.",
-  "ask": "What is the best first intervention?",
-  "choices": [
-    { "label": "Tell her to concentrate harder on her technique during matches", "verdict": "harm", "outcome": "Her play gets worse in the next tournament.", "why": "More conscious attention to an automatic skill is exactly what causes explicit-monitoring choking." },
-    { "label": "Build a short pre-serve routine with an external focus (the shuttle, the target zone) and practise under simulated pressure", "verdict": "best", "outcome": "Over the season, her tournament results move closer to her practice level.", "why": "Routines and external focus prevent reinvestment; pressure practice builds familiarity." },
-    { "label": "Tell her to stop caring about results", "verdict": "ok", "outcome": "She tries, but still cares, and still chokes.", "why": "Caring is not the problem; where her attention goes is." }
-  ]
-}
+For everyone else, movement is medicine too. Regular exercise lowers symptoms of depression and anxiety, and belongs in many treatment plans.
+
+### Sport psychology in India
+At the top it has become normal. A government scheme from 2014, **TOPS**, pays for support teams that include psychologists. Most school and club athletes still have nobody.
+
+:::example The coach for the mind
+Paddy Upton, a South African, was mental conditioning coach of the Indian cricket team that won the World Cup in 2011. He also worked with the men's hockey team that won bronze in Paris in 2024. D. Gukesh worked with him before he became world chess champion in December 2024.
 :::
 
-:::clinician
-Meta-analyses support imagery, self-talk (moderate effects, larger for fine motor tasks and when matched to task demands), goal setting and pre-performance routines. The catastrophe model is supported in its key prediction of hysteresis (performance drops abruptly at high cognitive anxiety and recovers along a different path), although full tests of the cusp model are rare. Choking research distinguishes skill-focus (explicit monitoring; motor skills) from distraction (working memory; cognitive tasks); analogy learning and implicit learning methods reduce reinvestment. The International Olympic Committee's consensus on mental health in elite athletes recommends screening, early intervention and integration of mental health into athlete support. In India, the absence of a licensing route for sports psychologists means quality varies; practitioners should hold relevant postgraduate training, use evidence-based methods and refer clinical problems to RCI-registered clinical psychologists or psychiatrists.
+There is no separate licence for sport psychologists in India so far. So ask about training, and send clinical problems to a clinical psychologist or psychiatrist.
+
+:::deeper How well do the methods work?
+Imagery, self-talk, goals and routines have support from many studies, with moderate effects. Self-talk helps most with fine skills.
+
+The catastrophe model is right in its main claim: with much worry the fall is sudden, and the way back is not the same as the way down. The whole model has seldom been tested. To prevent self-watching, some coaches teach a skill by **one picture** (“put the biscuit into the jar on the top shelf”) and not by ten rules. Then there are no rules to think of under pressure.
 :::
 
 :::recall
@@ -374,45 +468,36 @@ Q: In multidimensional anxiety theory, which component is expected to have a neg
 - Self-confidence
 - *Cognitive anxiety
 - Arousal
-> Worry harms performance steadily; somatic anxiety follows an inverted U.
+> Worry, which is cognitive anxiety, hurts more the more there is. Somatic anxiety follows an upside-down U. Self-confidence helps, so its line goes up. Arousal in general also follows a curve.
 
 Q: A coach who praises effort and improvement rather than ranking players creates:
 - *A mastery climate
 - An ego climate
 - Social facilitation
 - Reversal
-> Mastery climates focus on learning and improvement.
+> Praise for effort and improvement makes a mastery climate. An ego climate would rank the players. Social facilitation is the effect of an audience. Reversal is the switch between excitement and fear.
 :::
 
 ## 3.4 Cyberpsychology: online behaviour and digital childhood [core][advanced]
-**Cyberpsychology** studies how people think, feel and behave with digital technology: the internet, smartphones, social media, games and AI. Postgraduate syllabi list **digital learning, online behaviour and parental mediation of digital use**.
+Almost every young patient lives in two places: at home, and in the phone. If you do not ask about the second, you miss half the day. [[Cyberpsychology = the study of how people think, feel and behave with digital technology]] gives you the questions.
 
-### The online disinhibition effect
-**John Suler** described why people say and do things online they would not do face to face. Factors include:
-- **Dissociative anonymity**: "you don't know me".
-- **Invisibility**: no one sees your face or reactions.
-- **Asynchronicity**: you don't see responses in real time.
-- **Solipsistic introjection**: you imagine the other person's voice in your head.
-- **Dissociative imagination**: "it's just a game".
-- **Minimised authority**: status cues disappear.
+### Why we are different online
+A shy boy writes cruel comments at night. A silent girl tells strangers about her pain. John Suler called this the [[online disinhibition effect = saying and doing things online that one would not do face to face]]. He named six reasons:
+- **Dissociative anonymity**: you don't know me.
+- **Invisibility**: you can't see me.
+- **Asynchronicity**: I don't have to wait for your answer.
+- **Solipsistic introjection**: I hear your words in my own voice, in my head.
+- **Dissociative imagination**: it is only a game.
+- **Minimised authority**: here nobody is above me.
 
 :::widget sort
 {"prompt": "Which of Suler's disinhibition factors is most at work?", "buckets": ["Dissociative anonymity", "Invisibility", "Asynchronicity", "Dissociative imagination", "Minimised authority"], "items": [{"text": "'Nobody knows this account is mine, so I can say anything.'", "bucket": 0}, {"text": "'I can't see her face when she reads it, so it doesn't feel cruel.'", "bucket": 1}, {"text": "'I'll post it and log off. I won't see the replies until tomorrow.'", "bucket": 2}, {"text": "'It's just the game world. It isn't real.'", "bucket": 3}, {"text": "'Online, a professor's comment counts no more than mine.'", "bucket": 4}]}
 :::
 
-It can be **benign** (opening up about a problem, seeking help) or **toxic** (trolling, harassment, hate speech).
+It has two faces. It is **benign** when someone dares to ask for help. It is **toxic** when it turns into insult and hate.
 
-### Self, comparison and social media
-- People curate **idealised self-presentations**, and others compare themselves upwards, which can lower mood and body image, especially on image-based platforms.
-- **Fear of missing out (FOMO)**: worry that others are having rewarding experiences without you, linked with compulsive checking.
-- **Social media and adolescent mental health**: this is one of the most debated questions in psychology today. One side argues that the spread of smartphones and social media from around 2012 drove rising adolescent anxiety, depression and self-harm, especially in girls. The other side points out that large datasets show **small average associations** between screen time and wellbeing, that causation is unclear, and that **what** young people do online matters more than **how long**. Most researchers agree that heavy use, night-time use that disrupts sleep, cyberbullying and exposure to harmful content are real risks.
-
-### Problematic use and gaming
-- **Internet gaming disorder** is listed in DSM-5-TR as a **condition for further study** (Section III), with nine proposed criteria.
-- **ICD-11** includes **gaming disorder** as a diagnosis: **impaired control** over gaming, **increasing priority** given to gaming over other interests and activities, and **continuation despite harm**, usually for at least 12 months, with significant impairment.
-- Most heavy gamers do **not** have a disorder; the key is loss of control and harm.
-- In India, the **Promotion and Regulation of Online Gaming Act 2025** banned real-money online games and their advertising; rules under the Act took effect on **1 May 2026** and set up an online gaming authority. Esports and social games are promoted separately.
-
+### The others are always happier
+People show their best side. We compare it with our inside, and lose. Hence the [[FOMO = fear of missing out: the worry that others are enjoying something without you]]. Follow the loop, and look at the third step.
 
 :::widget flow
 {
@@ -428,26 +513,75 @@ It can be **benign** (opening up about a problem, seeking help) or **toxic** (tr
 }
 :::
 
-### Cyberbullying and online harms
-Cyberbullying differs from offline bullying: it can happen **anywhere, any time**, reach a **large audience**, be **anonymous** and stay **permanent**. Victims show higher depression and anxiety. Other harms include **sextortion**, non-consensual sharing of images, **deepfakes**, scams targeting older adults, and radicalisation. India's cyber crime reporting portal and helpline 1930 handle complaints.
+Sometimes there is a like, sometimes nothing. That is the same reward plan as in a gambling machine, a [[variable-ratio schedule -> learning-memory/2.3]]. It is hard to stop. What helps: no alerts, no phone in bed, and writing to friends in place of scrolling.
 
-### Digital learning
-- **Cognitive load theory** (John Sweller): working memory is limited, so instruction should reduce **extraneous load** (distracting design), manage **intrinsic load** (the material's own complexity) and support **germane load** (building understanding).
-- **Richard Mayer's multimedia principles**: people learn better from words plus pictures than words alone (**multimedia**), when extra material is cut (**coherence**), when key points are highlighted (**signalling**), when words and related pictures are near each other (**spatial contiguity**), when lessons are broken into learner-paced parts (**segmenting**) and when narration replaces on-screen text with graphics (**modality**).
-- **India**: platforms such as DIKSHA (school content) and SWAYAM (university courses) expanded rapidly after 2020. Access gaps remain: surveys of rural youth find most households have a smartphone, but girls and poorer families are less likely to have their own device or use it for learning.
+### Does social media make teenagers ill?
+Experts disagree. Know both sides.
 
-### Parental mediation
-Parents shape children's digital lives through different strategies:
-| Strategy | What parents do | Effect |
+{lists}
+| Those who say yes | Those who doubt it |
+|---|---|
+| Anxiety and depression rose after about 2012, as phones spread | Many things changed in those years |
+| Girls who use it a lot are worst off | On average the link is very small |
+| Using it less helps adults a little | Unhappy children may go online more |
+
+Nearly all agree on this: very heavy use, use at **night**, bullying and harmful content are real risks. So **what** and **when** matter more than how long.
+
+Ask: “What do you do online? With whom? Until when at night? Has anything there frightened or hurt you?”
+
+### When is gaming a disorder?
+Most people who play a lot are not ill. The ICD-11 has the diagnosis [[gaming disorder = losing control over gaming so that it takes over life and goes on in spite of harm]]. It needs:
+- **impaired control** over when and how long
+- gaming comes **before** everything else
+- it goes on **in spite of harm**
+- life clearly suffers, usually for at least **12 months**
+
+The DSM-5-TR lists internet gaming disorder only as a **condition for further study**. Talking therapy of the CBT type and work with the family help most, as far as we know. Look for what lies beneath: depression, ADHD, bullying, loneliness. [[Behavioural addictions -> substance/2.6]] has more.
+
+In India a law of 2025 banned online games for **real money** and advertising for them. The rules came into force on 1 May 2026.
+
+### Harm that never sleeps
+Cyberbullying differs from bullying at school. It comes **at any hour**, reaches **many**, can be **anonymous**, and **stays**. Those who are bullied have more depression and anxiety.
+
+:::safety Blackmail with pictures
+**Sextortion** means threatening to share intimate pictures, real or faked. Young people have died by suicide because of it. If someone tells you:
+- Say: “It is not your fault, and there is a way out.”
+- Ask directly about thoughts of suicide. Do not leave the person alone if there are any.
+- Do not pay and do not delete. Save the proof.
+- Report it: helpline **1930** or the national cyber crime portal. Under 18, POCSO applies, so it **must** be reported. Tell your senior now.
+:::
+
+### Learning on a screen
+John Sweller's **cognitive load theory** starts from a fact: [[working memory -> learning-memory/3.2]] is small. Three loads compete for it:
+- **intrinsic**: the matter itself is hard
+- **extraneous**: bad design, music, clutter
+- **germane**: the work of understanding, the good one
+
+So cut the second. Richard Mayer found how:
+- **Multimedia**: words with pictures beat words alone.
+- **Coherence**: leave out what is only pretty.
+- **Signalling**: mark what matters.
+- **Spatial contiguity**: put the word beside the picture.
+- **Segmenting**: small steps, at your own speed.
+- **Modality**: speak over a picture, do not write long text on it.
+
+India has large platforms, DIKSHA for schools and SWAYAM for universities. But a phone in the family is not a phone for the daughter. Girls and poorer children still get less time with it.
+
+### What parents can do
+How parents guide the digital life of children is called [[parental mediation = the ways in which parents guide a child's use of media]].
+
+{rows}
+| Way | What parents do | What comes of it |
 |---|---|---|
-| **Active (enabling) mediation** | Talk about content, explain, encourage safe and creative use | Builds digital skills and critical thinking; reduces risk without cutting opportunity |
-| **Restrictive mediation** | Rules on time, apps, content | Reduces risk exposure but also reduces opportunities and skills; can push use into secret |
-| **Co-use** | Use media together | Builds connection; effect depends on what is done together |
-| **Technical mediation** | Filters, parental controls, apps | Useful for young children; easily bypassed by teens |
-| **Monitoring** | Checking history, messages | Can erode trust if done secretly |
+| **Active** | Talk, explain, try things together | Builds skill and lowers risk |
+| **Restrictive** | Rules for time and apps | Less risk, but less learning, and sometimes secrecy |
+| **Co-use** | Watch or play together | Brings closeness |
+| **Technical** | Filters and locks | Good for small children, easily passed by teenagers |
+| **Monitoring** | Read messages, check history | Breaks trust if done in secret |
 
-Research generally finds that **active, enabling mediation** combined with **some age-appropriate rules** works best, adjusted as children grow.
+Best is **active** guidance with **a few clear rules** that fit the age. Parents' own phones at dinner teach more than any rule.
 
+### Gaming until three at night
 :::widget decide
 {
   "scene": "A mother in Kochi finds her 13-year-old son has been gaming until 3 am. She wants to take away his phone completely and install monitoring software he won't know about.",
@@ -460,12 +594,19 @@ Research generally finds that **active, enabling mediation** combined with **som
 }
 :::
 
-:::example Laws on children and social media
-Countries are trying different approaches. Australia's minimum age of 16 for many social media accounts took effect in **December 2025**. India's **Digital Personal Data Protection Act 2023**, with rules notified in **November 2025** and coming into force in phases, requires **verifiable parental consent** before platforms process the personal data of anyone **under 18** and bars targeted advertising and tracking of children. Psychologists are asked to advise on what such laws can and cannot achieve, as at November 2026.
-:::
+### What laws can do
+Countries try different ways.
+- **Australia**: since December 2025, many social media platforms may not give accounts to children under 16.
+- **India**: the **Digital Personal Data Protection Act** of 2023 protects everyone **under 18**. Its rules came in November 2025 and start step by step. Platforms need a parent's consent that can be checked before they use a child's data. They may not track children or aim advertising at them.
 
-:::clinician
-The screen-time debate turns on effect sizes and causal inference: specification-curve analyses of large adolescent datasets found average associations between digital technology use and wellbeing comparable to wearing glasses or eating potatoes, while proponents of a causal effect point to timing, dose-response in heavy users, girls' social media use, and natural experiments such as the arrival of high-speed internet. Experimental reductions of social media use in adults show small improvements in wellbeing on average, with heterogeneity. For assessment, distinguish passive from active use, content and context, displacement of sleep and exercise, and cyberbullying. Gaming disorder prevalence estimates vary widely with criteria; ICD-11 requires functional impairment, which lowers prevalence relative to symptom-count approaches. Treatment evidence for gaming disorder is limited but supports CBT approaches and family involvement for adolescents. The NIMHANS Service for Healthy Use of Technology (SHUT clinic) is an Indian specialist service. Telepsychology ethics (consent, privacy, crisis plans, jurisdiction, documentation) follow the same core principles as in-person care, with added attention to platform security.
+This is the position as of November 2026. A law can close a door. It cannot teach a child what to do behind it.
+
+:::deeper Why do experts read the same data differently?
+Large groups of teenagers were analysed in thousands of possible ways. On average, time on screens explained a very small part of wellbeing, about as little as wearing glasses does.
+
+Those who worry answer that an average hides the few who are harmed. They point to girls who use it for many hours, and to places where wellbeing fell after fast internet arrived. When adults use social media less for some weeks, they feel a little better on average, but not all do.
+
+Both can be right: little effect for most, and real harm for some.
 :::
 
 :::recall
@@ -482,61 +623,65 @@ Q: A student shares her depression on an anonymous online forum though she has t
 - Cyberbullying
 - Gaming disorder
 - *Benign disinhibition
-> Disinhibition that leads to help-seeking is benign.
+> She opens up and may find help: benign disinhibition. Toxic disinhibition would be insults or hate. Cyberbullying means being attacked by others. Gaming disorder has nothing to do with it.
 
 Q: In DSM-5-TR, internet gaming disorder is:
 - A full diagnosis in the substance chapter
 - *A condition for further study in Section III
 - Not mentioned at all
 - Classified as a personality disorder
-> ICD-11 includes gaming disorder as a diagnosis; DSM-5-TR lists it for further study.
+> It stands in Section III as a condition for further study. It is not a full diagnosis in the substance chapter. It is mentioned, and it is not classified as a personality disorder. The ICD-11 does have gaming disorder as a diagnosis.
 :::
 
 ## 3.5 AI in psychology: tools, evidence and limits [core][advanced]
-Artificial intelligence (AI) is changing how psychology is practised, researched and taught. This section gives the honest status **as at November 2026**. Check for newer developments before quoting dates.
+Your patients already talk with chatbots at night. Some of your colleagues let a program write their notes. So you need a clear head: what can it do, what can it not do, and what must you never do with it? Everything here is the position **as of November 2026**. This field changes fast, so check the date of what you read.
 
-### What AI is being used for
-| Use | Example | Honest status |
-|---|---|---|
-| **Prediction from records** | Machine-learning models predicting suicide attempts or hospital readmission from health records | Better than chance and often better than clinicians' unaided guesses, but most people flagged do not go on to the outcome; useful for prioritising, not diagnosing |
-| **Language and speech analysis** | Detecting disorganised speech that predicts later psychosis; depression markers in voice | Promising research; not yet a routine clinical test |
-| **Digital phenotyping** | Smartphone data on sleep, movement and phone use to track mood | Research and pilot stage |
-| **Rule-based chatbots** | Scripted CBT-style apps | Small to moderate short-term benefits in trials; one of the best-known apps closed its consumer service in 2025 |
-| **Generative AI chatbots** | Large language models (LLMs) offering conversation and support | The first randomised trial of a purpose-built generative AI therapy chatbot (in the United States, published in 2025) found reduced depression and anxiety symptoms over about two months, with clinicians reviewing messages for safety. General-purpose chatbots are widely used for emotional support without such safeguards |
-| **Support for clinicians** | Drafting notes, simulated patients for training, summarising research | Growing fast; needs human checking |
-| **Testing and research** | Computerised adaptive testing; generating and screening test items; coding qualitative data | Useful with validation |
+### Three kinds of tools
+[[Artificial intelligence = computer programs that do tasks which seem to need human thinking]], or AI, is a wide word. In our field you meet three kinds.
+- **Programs that foretell**: they learn patterns from many records and give a number. This is **machine learning**.
+- **Chatbots with a script**: they lead through fixed CBT exercises, step by step.
+- **Chatbots that write freely**: they rest on a [[large language model = a program that has learnt from huge amounts of text to produce likely next words]]. They sound human. They do not know if what they say is true.
 
-An Indian-founded company, **Wysa** (Bengaluru), offers an AI-guided support app used by health services and employers in several countries and received a US breakthrough-device designation for one use, though that designation is not an approval.
+### What works so far
+| Use | What we know |
+|---|---|
+| **Foretelling risk from records** | Better than guessing. But most people it marks never come to harm |
+| **Signs in speech and voice** | Promising research. Not a routine test |
+| **Tracking by phone** (sleep, movement) | Research, called **digital phenotyping** |
+| **Scripted chatbots** | Small to moderate help for a short time |
+| **Free chatbots** | One good trial, see the next part |
+| **Help for clinicians and tests** | Notes, practice patients, adaptive tests. Must be checked by a person |
 
-### The risks
-- **Wrong or invented information** ("hallucination") delivered confidently.
-- **Sycophancy**: telling users what they want to hear, including agreeing with distorted or harmful beliefs.
-- **Crisis failures**: missing or mishandling signs of risk.
-- **Dependence and isolation**: replacing human relationships rather than supporting them, especially for lonely young people.
-- **Privacy**: sensitive conversations stored and used for training or advertising.
-- **Bias**: models trained mainly on Western, English data may misread other languages, idioms of distress and cultures.
-- **Accountability**: who is responsible when a chatbot gives harmful advice?
+### One good trial, and what it does not show
+In 2025 the first proper trial of a freely writing therapy chatbot appeared, from the USA. People had less depression and anxiety after about two months. But this chatbot was **built for therapy**, and clinicians **read along** for safety.
 
-### Regulation, as at November 2026
-- **United States**: the FDA's Digital Health Advisory Committee met in November 2025 to discuss generative AI mental health devices; by mid-2026 none of the many AI-enabled devices the FDA had authorised was cleared to deliver therapy for a mental disorder. Several states have acted: **Illinois** (August 2025) and others banned AI from providing therapy without a licensed professional; **California**'s law on companion chatbots, requiring disclosure and protections for minors, took effect on 1 January 2026; **Tennessee** banned AI systems from presenting themselves as qualified mental health professionals from 1 July 2026.
-- **European Union**: the AI Act prohibits AI emotion-recognition systems in workplaces and schools (except for medical or safety reasons) from February 2025, with other rules phasing in.
-- **India**: there is no AI-specific mental health law. Relevant rules include the **Digital Personal Data Protection Act 2023** (health and children's data), ICMR's ethical guidelines on AI in health research and care (2023), the **Mental Healthcare Act 2017** (confidentiality and rights) and professional codes. Tele-MANAS remains human-staffed.
+An ordinary chatbot on a phone has neither. So the trial says nothing about it. In India a company in Bengaluru, **Wysa**, offers an app with guided exercises that is used in several countries. It has a special status with the US authority for one use. That status is not an approval.
 
-:::widget sort
-{
-  "prompt": "Responsible or risky use of AI by a psychology trainee?",
-  "buckets": ["Responsible", "Risky"],
-  "items": [
-    { "text": "Practising an intake interview with an AI-simulated patient, then reviewing it with a supervisor", "bucket": 0 },
-    { "text": "Pasting a client's full name and trauma history into a free public chatbot to get a formulation", "bucket": 1 },
-    { "text": "Using AI to draft a plain-language handout on sleep hygiene, then checking every line", "bucket": 0 },
-    { "text": "Telling a distressed client to talk to a chatbot instead of attending sessions", "bucket": 1 },
-    { "text": "Asking AI to suggest search terms for a literature review, then reading the actual studies", "bucket": 0 },
-    { "text": "Copying an AI-written test interpretation into a report without checking norms", "bucket": 1 }
-  ]
-}
+### Why a good program is still often wrong
+A program finds 8 out of 10 people who will attempt suicide, and wrongly marks 1 in 10 of the others. That sounds good. Now take 1,000 people, of whom 5 will make an attempt. It finds 4 of the 5. And it wrongly marks about 100. So of 104 marked people, 100 are false alarms.
+
+This is a low [[positive predictive value = of all the people a test marks as positive, the share who really have the problem]]. It happens with every rare event, however good the tool. [[Why suicide cannot be predicted -> suicide/4.1]] tells what to do instead: talk with the person, and make a safety plan with everyone at risk.
+
+### Seven dangers
+1. **Invention**: it states wrong things with full confidence. This is called **hallucination**.
+2. **Flattery**: it agrees with you, even when you are wrong. The word is [[sycophancy = telling people what they want to hear, even when it is false or harmful]].
+3. **Missed crises**: it overlooks a warning, or answers it badly.
+4. **Dependence**: the lonely grow lonelier.
+5. **Privacy**: what is typed may be stored and used.
+6. **Bias**: it learnt mostly from Western, English text. “Dil ghabra raha hai” (my heart is uneasy) may be misread.
+7. **No one answers for it** when harm is done.
+
+:::safety Who is most at risk with a chatbot
+Take special care with people who have **psychosis or mania** (it may agree with a delusion), an **eating disorder** (it may give harmful tips), or **thoughts of suicide**, and with **young people**. Ask every patient: “Do you talk with an AI? What does it tell you?” Give them people to call: Tele-MANAS 14416, emergency 112. A chatbot is never the crisis plan.
 :::
 
+### What the law says
+- **USA**: the authority for medicines and devices, the FDA, had cleared no AI device to give therapy for a mental disorder by the middle of 2026. Some states, such as Illinois, forbid AI therapy without a licensed professional. California protects minors who use companion chatbots.
+- **European Union**: programs that read people's emotions are forbidden at work and in schools, except for medical or safety reasons.
+- **India**: there is no special law on AI in mental health. What holds is the **data protection act** of 2023, the medical research council's guidelines on AI, the **Mental Healthcare Act**, and the codes of the professions. Tele-MANAS is answered by people.
+
+### May I use this tool with clients?
+Four questions. One “no” is enough.
 
 :::widget flow
 {
@@ -554,14 +699,30 @@ An Indian-founded company, **Wysa** (Bengaluru), offers an AI-guided support app
 }
 :::
 
-### Principles for psychologists using AI
-1. **Competence**: understand what the tool does and its limits.
-2. **Consent and transparency**: tell clients when AI is used in their care.
-3. **Confidentiality**: never enter identifiable client information into tools without approved data protection.
-4. **Human oversight**: a qualified person checks and takes responsibility for every clinical decision.
-5. **Bias and fairness**: check whether the tool works for the people you serve (languages, ages, cultures).
-6. **Safety**: tools used with clients need clear crisis pathways to human help.
+### Six rules for you
+1. **Competence**: know what it does and where it fails.
+2. **Consent and transparency**: tell the client that AI is used, and for what.
+3. **Confidentiality**: no name and no story that could reveal someone goes into a public tool.
+4. **Human oversight**: a qualified person checks and answers for every decision.
+5. **Bias and fairness**: does it work for people like mine, in their language?
+6. **Safety**: there is a clear way to a human being in a crisis.
 
+:::widget sort
+{
+  "prompt": "Responsible or risky use of AI by a psychology trainee?",
+  "buckets": ["Responsible", "Risky"],
+  "items": [
+    { "text": "Practising an intake interview with an AI-simulated patient, then reviewing it with a supervisor", "bucket": 0 },
+    { "text": "Pasting a client's full name and trauma history into a free public chatbot to get a formulation", "bucket": 1 },
+    { "text": "Using AI to draft a plain-language handout on sleep hygiene, then checking every line", "bucket": 0 },
+    { "text": "Telling a distressed client to talk to a chatbot instead of attending sessions", "bucket": 1 },
+    { "text": "Asking AI to suggest search terms for a literature review, then reading the actual studies", "bucket": 0 },
+    { "text": "Copying an AI-written test interpretation into a report without checking norms", "bucket": 1 }
+  ]
+}
+:::
+
+### One counsellor, 4,000 students
 :::widget decide
 {
   "scene": "A college counselling centre in Ahmedabad, with one counsellor for 4,000 students, wants to launch a generative AI chatbot as the “first point of contact” for all students in distress.",
@@ -574,8 +735,12 @@ An Indian-founded company, **Wysa** (Bengaluru), offers an AI-guided support app
 }
 :::
 
-:::clinician
-Methodological cautions when reading AI mental health studies: short follow-up, waitlist controls, self-report outcomes, highly selected volunteers, developer-run trials and undisclosed human supervision. Prediction models must report calibration, positive predictive value at the intended threshold, external validation and performance across subgroups; area-under-curve values around 0.8 can coexist with low positive predictive value for rare outcomes. Generative models raise specific risks for people with psychosis or mania (reinforcing delusional content), eating disorders (harmful advice) and adolescents (attachment to companion bots). Evaluation frameworks now proposed include red-teaming for crisis responses, measures of sycophancy and harmful advice, and post-deployment monitoring. For Indian deployment, language coverage (Hindi, Gujarati, Tamil and others), code-mixing and local idioms of distress are essential tests. Questions likely in viva and PhD interviews: Can a chatbot form a therapeutic alliance? (Users report alliance-like bonds, but whether this has the same mechanism and safety is unknown.) Who is liable for harm? How should RCI-registered psychologists document AI use?
+:::deeper How to read a study of an AI tool
+Ask: compared with **what**? Doing nothing is an easy opponent. **Who** took part, healthy volunteers or patients? **How long** did it last? **Who** paid? Did people quietly watch over it? Was it tested in **another** place and language?
+
+A number called the “area under the curve” of about 0.8 sounds excellent. For a rare event it can still go with nearly only false alarms, as in the example above.
+
+Can a chatbot build a bond? Users say that they feel one. Whether it works like the bond with a therapist, and whether it is safe, nobody knows yet.
 :::
 
 :::recall
@@ -592,53 +757,42 @@ Q: A suicide-risk prediction model has good overall accuracy but most people it 
 - Hallucination
 - Sycophancy
 - The online disinhibition effect
-> Rare outcomes produce many false positives even with good models.
+> Suicide attempts are rare, so even a good tool gives many false alarms: low positive predictive value for a rare outcome. Hallucination is inventing facts. Sycophancy is flattering the user. The online disinhibition effect is about how people behave online.
 
 Q: The best current description of generative AI chatbots in mental health is:
 - Proven replacements for therapy
 - *Possibly helpful adjuncts in early trials, with real safety, privacy and oversight concerns
 - Useless and always harmful
 - Approved by the FDA for depression treatment
-> Evidence is early and safeguards matter.
+> They are possibly helpful adjuncts, an addition with safeguards. They are not proven replacements for therapy. “Useless and always harmful” does not fit the first trial. None was approved by the FDA for depression treatment.
 :::
 
 ## 3.6 Electives you will meet: school, counselling, rehabilitation, military and consumer psychology [core][advanced]
-Many universities offer electives beyond the fields above. This section gives a working map of the most common ones.
+Some fields have not had their turn yet. You may study one as an elective, or work in one later. For each, remember four things: what it does, one theory, one example, one ethical trap.
 
-### Educational and school psychology
-- **Educational psychology** studies learning and teaching: motivation, assessment, instructional design, individual differences. It draws on learning theories (behavioural, cognitive, constructivist), Vygotsky's **zone of proximal development** and **scaffolding**, and research on effective study (retrieval practice, spacing).
-- **School psychology** applies this to individual children: assessing **specific learning disabilities** (dyslexia, dyscalculia, dysgraphia), ADHD and emotional difficulties, advising teachers and parents, and running school-wide wellbeing and anti-bullying programmes.
-- In India, the RPwD Act 2016 recognises specific learning disabilities, and school boards allow exam accommodations (extra time, a scribe, exemption from a third language) on certification. School counsellors are increasingly required by boards and state policies, though numbers remain low.
+### At school
+**Educational psychology** studies how people learn and teach. Lev Vygotsky gave it a beautiful idea, the [[zone of proximal development = what a learner cannot yet do alone but can do with help]]. The help is called **scaffolding**: like the bamboo poles around a new house, it is taken away when the wall stands. [[Vygotsky and Piaget -> defences/2.5]] compares the two.
 
-### Counselling psychology and guidance
-- **Counselling psychology** helps people with normal developmental and adjustment problems: relationships, study, career, transitions, grief. It emphasises strengths, the relationship and prevention.
-- **Career counselling**: **John Holland's RIASEC** model matches people and work environments as **Realistic, Investigative, Artistic, Social, Enterprising and Conventional**. **Donald Super's life-span, life-space theory** sees career as developing through stages (growth, exploration, establishment, maintenance, disengagement) and roles. In India, career choices are often family decisions, so counsellors work with parents too.
+**School psychology** looks at the single child. Why can bright Anika, 9, not read? It may be a [[specific learning disability = a lasting difficulty with reading, writing or maths that intelligence and schooling do not explain]]. Look also at eyes, ears, home and the teaching.
 
-### Rehabilitation psychology
-- Helps people with disability and chronic illness achieve the best possible function, participation and quality of life: after stroke, brain or spinal injury, amputation, or with intellectual and developmental disabilities.
-- The **Rehabilitation Council of India** was created (1986 as a society, 1992 as a statutory body) to standardise training of rehabilitation professionals, which is why clinical psychologists in India register with it.
-- **Community-based rehabilitation** brings services to villages through trained local workers and families.
+With a certificate, school boards allow more time, a writer, or freedom from a third language. The law of 2016 on disability supports this. The trap: a **label** can help a child or shrink it. Ask the child too, not only the parents.
 
-### Military psychology
-- Applies psychology to selection, training, leadership, morale, stress and mental health in the armed forces.
-- In India, the **Defence Institute of Psychological Research (DIPR)**, a DRDO laboratory in Delhi, develops selection tests and research on stress, leadership and adaptation to extreme environments such as high altitude.
-- **Services Selection Board (SSB)** officer selection is a five-day process combining: screening (an intelligence test and a **picture perception and discussion test**), **psychological tests** (**Thematic Apperception Test**, **Word Association Test**, **Situation Reaction Test** and a **self-description**), **group testing officer (GTO) tasks** (group discussion, group planning, progressive group task, command task, individual obstacles, lecturette) and a **personal interview**, followed by a conference where assessors decide together. It is a classic **assessment centre**: multiple methods and multiple assessors.
+### Counselling and career
+**Counselling psychology** helps people with the ordinary hard parts of life: a choice, a move, a parting, a loss. It builds on strengths.
 
-:::widget sort
-{
-  "prompt": "Match each elective to its typical task.",
-  "buckets": ["School", "Counselling (career)", "Rehabilitation", "Military"],
-  "items": [
-    { "text": "Assessing a Class 4 child for dyslexia and recommending exam accommodations", "bucket": 0 },
-    { "text": "Helping a Class 12 student whose RIASEC profile is Artistic-Social choose between design and teaching", "bucket": 1 },
-    { "text": "Planning cognitive and vocational retraining after a road-accident head injury", "bucket": 2 },
-    { "text": "Designing a Situation Reaction Test for officer selection", "bucket": 3 },
-    { "text": "Running an anti-bullying programme across a school", "bucket": 0 },
-    { "text": "Studying stress and sleep in soldiers posted at high altitude", "bucket": 3 }
-  ]
-}
-:::
+For careers, John Holland matched people and places of work with six types, **RIASEC**: **R**ealistic, **I**nvestigative, **A**rtistic, **S**ocial, **E**nterprising, **C**onventional. Donald Super saw a career as a life story in five stages: **growth, exploration, establishment, maintenance, disengagement**.
 
+In India the choice often belongs to the family. So bring the parents in, and first hear the young person alone. [[Career and school counselling -> therapies/2.6]] shows the talk step by step.
+
+### Back into life
+[[Rehabilitation psychology = helping people with disability or long illness to live as fully and freely as possible]] works after a stroke, a head injury or an amputation, and with people who have an intellectual disability. The question is not “What is lost?” but “What do you want to do again, and what do we need for it?”
+
+The **Rehabilitation Council of India** started in 1986 and has had legal power since 1992. That is why clinical psychologists register there. In **community-based rehabilitation**, trained local people and families bring the help to the village. The trap: to protect so much that the person decides nothing.
+
+### In uniform
+**Military psychology** deals with selection, training, leadership, stress and illness in the forces. In Delhi the **DIPR**, the Defence Institute of Psychological Research, makes tests and studies life at high altitude. The trap: a soldier's secret and the duty of command can collide. Say **before** the talk what you must report.
+
+Officers are chosen by the **Services Selection Board**, the SSB, in five days.
 
 :::widget flow
 {
@@ -655,15 +809,29 @@ Many universities offer electives beyond the fields above. This section gives a 
 }
 :::
 
-### Consumer, media and other applied fields
-- **Consumer psychology**: how people decide what to buy. Key ideas include the **elaboration likelihood model** of persuasion (the **central route** through strong arguments when people are motivated and able to think; the **peripheral route** through cues such as celebrity endorsement when they are not), brand attitudes, heuristics and nudges, and **neuromarketing** (brain and eye-tracking measures, with much hype).
-- **Media psychology**: effects of news, entertainment and advertising, including the effects of media violence, portrayal of mental illness and responsible reporting.
-- **Political psychology**: leadership, voting, polarisation and conflict.
-- **Traffic and aviation psychology**: human error, fatigue, risk perception and the design of safer roads and cockpits. India has among the highest numbers of road deaths in the world, so traffic psychology matters.
-- **Psychology of ageing**: memory, wellbeing and care in later life; successful ageing (Rowe and Kahn: low disease and disability, high cognitive and physical function, active engagement) and selective optimisation with compensation (Baltes).
+The four psychological tests are the **Thematic Apperception Test** (stories to pictures), the **Word Association Test**, the **Situation Reaction Test** and a **self-description**. Several methods and several judges make this an [[assessment centre = a way of choosing people with several tasks and several trained judges]].
 
-:::clinician
-Elective papers are often examined through short notes and application questions. For each field, prepare a one-paragraph definition, two theories, one assessment method, one Indian example and one ethical issue. Typical ethical issues: in school psychology, labelling and consent from parents versus the child's wishes; in career counselling, family pressure and gender stereotypes; in rehabilitation, autonomy versus protection and the social model; in military psychology, confidentiality versus command duties and fitness decisions; in consumer psychology, manipulation and dark patterns, especially for children. Assessment centre research shows good predictive validity when exercises are job-relevant and assessors are trained, but ratings often reflect exercises more than intended dimensions, a long-standing construct validity problem.
+### Buying, watching, driving, ageing
+- **Consumer psychology**: why do we buy? In the **elaboration likelihood model** there are two routes. On the **central route** I think about the reasons. On the **peripheral route** I follow a cue, such as a famous face. [[Persuasion -> social/2.1]] has the whole model. The trap: to use it against children.
+- **Media psychology**: what news and films do to us. After a suicide, the way it is reported can save or cost lives.
+- **Political psychology**: voting, leaders, and how groups drift apart.
+- **Traffic and aviation psychology**: tiredness, mistakes, risk. India has among the most road deaths in the world.
+- **Psychology of ageing**: John Rowe and Robert Kahn described **successful ageing**: little illness, a clear mind and body, and taking part in life. Paul and Margret Baltes added: choose fewer things, practise them, and find a way around what no longer works. The pianist plays fewer pieces, and practises them more.
+
+### Which field is it?
+:::widget sort
+{
+  "prompt": "Match each elective to its typical task.",
+  "buckets": ["School", "Counselling (career)", "Rehabilitation", "Military"],
+  "items": [
+    { "text": "Assessing a Class 4 child for dyslexia and recommending exam accommodations", "bucket": 0 },
+    { "text": "Helping a Class 12 student whose RIASEC profile is Artistic-Social choose between design and teaching", "bucket": 1 },
+    { "text": "Planning cognitive and vocational retraining after a road-accident head injury", "bucket": 2 },
+    { "text": "Designing a Situation Reaction Test for officer selection", "bucket": 3 },
+    { "text": "Running an anti-bullying programme across a school", "bucket": 0 },
+    { "text": "Studying stress and sleep in soldiers posted at high altitude", "bucket": 3 }
+  ]
+}
 :::
 
 :::recall
@@ -680,22 +848,26 @@ Q: The SSB's use of tests, group tasks, an interview and a joint assessors' conf
 - A projective test
 - *An assessment centre
 - Unstructured clinical judgement
-> Multiple methods and multiple assessors.
+> Several tasks, several judges and one joint decision: an assessment centre. The interview is only one part, so it is not a structured interview only. The picture stories are a projective test, but only one of the tools. Unstructured clinical judgement is what this method wants to avoid.
 
 Q: A shopper buys a phone because a famous cricketer advertises it, without comparing features. According to the elaboration likelihood model, this is:
 - The central route
 - Cognitive dissonance
 - A descriptive norm
 - *The peripheral route
-> Reliance on a surface cue rather than arguments.
+> He follows a famous face and does not weigh reasons: the peripheral route. The central route would mean comparing features. Cognitive dissonance is the tension when deeds and beliefs clash. A descriptive norm would be “most people buy this phone”.
 :::
 
 # Part IV · Exam zone
 
 ## 4.1 Long answers with model outlines [core]
-Frame: **definition → theory or model → evidence → Indian example → critique → conclusion.**
+A long answer is a walk with six stops: **definition, theory or model, evidence, Indian example, criticism, conclusion**. Take one minute, write down your stops, and only then open the outline. [[Frameworks for long answers -> exam-prep/3.3]] shows how to fill the pages.
 
-### Q1. Discuss models of health behaviour and their use in promoting health in India. (15 marks)
+### Models of health behaviour
+**Q1. Discuss models of health behaviour and their use in promoting health in India. (15 marks)**
+
+Name at least one barrier that an individual model does not see, such as the fare to the clinic.
+
 :::widget reveal
 {
   "prompt": "Plan in one minute, then reveal the model outline.",
@@ -703,7 +875,11 @@ Frame: **definition → theory or model → evidence → Indian example → crit
 }
 :::
 
-### Q2. Critically evaluate positive psychology, with reference to wellbeing, character strengths, resilience and post-traumatic growth. (15 marks)
+### Positive psychology under test
+**Q2. Critically evaluate positive psychology, with reference to wellbeing, character strengths, resilience and post-traumatic growth. (15 marks)**
+
+“Critically” means: say what holds, what does not, and how you know.
+
 :::widget reveal
 {
   "prompt": "Plan, then reveal.",
@@ -711,7 +887,11 @@ Frame: **definition → theory or model → evidence → Indian example → crit
 }
 :::
 
-### Q3. Describe the major theories of work motivation and leadership, with Indian examples. (15 marks)
+### Motivation and leadership
+**Q3. Describe the major theories of work motivation and leadership, with Indian examples. (15 marks)**
+
+Do not only list theories. Say which question each one answers.
+
 :::widget reveal
 {
   "prompt": "Plan, then reveal.",
@@ -719,7 +899,11 @@ Frame: **definition → theory or model → evidence → Indian example → crit
 }
 :::
 
-### Q4. What is forensic psychology? Discuss eyewitness testimony, deception detection and criminal responsibility in the Indian context. (15 marks)
+### Forensic psychology in India
+**Q4. What is forensic psychology? Discuss eyewitness testimony, deception detection and criminal responsibility in the Indian context. (15 marks)**
+
+Give the law with its present name and number.
+
 :::widget reveal
 {
   "prompt": "Plan, then reveal.",
@@ -727,7 +911,11 @@ Frame: **definition → theory or model → evidence → Indian example → crit
 }
 :::
 
-### Q5. Discuss the psychology of digital life: online behaviour, digital learning and parental mediation. (10 marks)
+### Digital life
+**Q5. Discuss the psychology of digital life: online behaviour, digital learning and parental mediation. (10 marks)**
+
+Give both sides of the debate before you give your own view.
+
 :::widget reveal
 {
   "prompt": "Plan, then reveal.",
@@ -736,8 +924,9 @@ Frame: **definition → theory or model → evidence → Indian example → crit
 :::
 
 ## 4.2 Short notes and viva [core]
-Frame: **definition, three or four key points, one example, one line of significance.**
+A short note has four things: **a definition, three or four key points, one example, one line on why it matters**. Say each note aloud first, then compare.
 
+### Body and growth
 :::widget reveal
 {
   "prompt": "Short note: Psychoneuroimmunology",
@@ -752,10 +941,11 @@ Frame: **definition, three or four key points, one example, one line of signific
 }
 :::
 
+### Groups and places
 :::widget reveal
 {
   "prompt": "Short note: Contact hypothesis",
-  "answer": "Allport (1954): intergroup contact reduces prejudice under equal status, common goals, cooperation and institutional support. Supported by a meta-analysis of over 500 studies; effects strongest when conditions are met; extended and imagined contact also help a little. Caution: contact can reduce disadvantaged groups' push for change. Example: mixed-caste sports teams and hostel projects. Significance: basis of many peace and anti-prejudice programmes."
+  "answer": "Gordon Allport: intergroup contact reduces prejudice under equal status, common goals, cooperation and institutional support. Supported by a meta-analysis of over 500 studies; effects strongest when conditions are met; extended and imagined contact also help a little. Caution: contact can reduce disadvantaged groups' push for change. Example: mixed-caste sports teams and hostel projects. Significance: basis of many peace and anti-prejudice programmes."
 }
 :::
 
@@ -766,6 +956,7 @@ Frame: **definition, three or four key points, one example, one line of signific
 }
 :::
 
+### Law and family
 :::widget reveal
 {
   "prompt": "Short note: Selvi v. State of Karnataka (2010)",
@@ -801,998 +992,937 @@ What is the SSB an example of? :: An assessment centre.
 :::
 
 ## 4.3 Q&A bank · Starting [starting]
-
 :::qa What is the biopsychosocial model, and why did Engel argue it was needed? [starting]
 ### Short answer
-The biopsychosocial model explains health and illness as the product of **biological, psychological and social factors acting together**. Engel argued that the biomedical model could not explain why people with the same disease differ so much in symptoms, course and recovery.
+Health and illness come from **body, mind and social life together**. Engel needed this wider view because the biomedical model cannot say why two people with the same disease do so differently.
 
-### Problems with the biomedical model
-- It treats the mind and social context as irrelevant.
-- It cannot explain illness without detectable disease, or disease without illness.
-- It ignores the doctor-patient relationship.
+### What the older model misses
+- People can feel very ill without a disease that can be found, or have a disease and feel well.
+- Mind, family and money are left out.
+- So is the relationship with the doctor.
 
-### The model in practice: type 2 diabetes
-| Level | Factors |
+### Type 2 diabetes seen in three rings
+| Ring | What plays a part |
 |---|---|
-| Biological | Genes, insulin resistance, the thin-fat phenotype |
-| Psychological | Beliefs about cause and control, diabetes distress, depression, self-efficacy |
-| Social | Family cooking habits, shift work, cost of medicines, stigma, clinic access |
+| Biological | Genes, insulin, fat around the organs even in thin people |
+| Psychological | What he believes, worry, depression, trust in himself |
+| Social | Who cooks, night shifts, cost, shame, how far the clinic is |
 
-### Why it matters
-Treatment plans that address all three levels (medicine, education and coping, family and community support) do better than medicine alone.
+### In practice
+A plan that touches all three rings, tablets, teaching and family, works better than tablets alone.
 :::
 
 :::qa Compare the Health Belief Model and the Theory of Planned Behaviour. [starting]
 ### Short answer
-Both are social-cognitive models of health behaviour. The **HBM** focuses on beliefs about **threat** and the **costs and benefits** of action; the **TPB** focuses on **intention**, shaped by attitude, social norms and perceived control.
+The **Health Belief Model** asks about threat, gain and cost. The **Theory of Planned Behaviour** asks what a person intends, and what shapes that.
 
-### Comparison
-| Feature | HBM | TPB |
+### Side by side
+| | Health Belief Model | Planned Behaviour |
 |---|---|---|
-| Origin | Low TB screening uptake in the 1950s | Ajzen's general model of reasoned action |
-| Key predictors | Susceptibility, severity, benefits, barriers, cues, self-efficacy | Attitude, subjective norm, perceived behavioural control |
-| Role of intention | Not central | Central: the closest predictor |
-| Social influence | Only through cues | Built in as subjective norm |
-| Best predictors in research | Barriers and benefits | Perceived control and attitude |
-| Main weakness | Weak on emotion and habit | The intention-behaviour gap |
+| Began with | Few people coming for TB tests | Ajzen's general model |
+| Main parts | Susceptibility, severity, benefits, barriers, cues, self-efficacy | Attitude, subjective norm, perceived control |
+| Intention | Not at the centre | At the centre |
+| Other people | Hardly there | Built in |
+| Strongest parts | Barriers and benefits | Control and attitude |
+| Weak point | Feelings and habits | From plan to act |
 
 ### Example
-Getting children vaccinated in a village: the HBM points to barriers (distance, lost wages) and cues (ASHA visits); the TPB adds what the mother-in-law and neighbours think (subjective norm).
+Vaccination in a village. The first model points to the distance and the lost wages. The second one adds: what does the mother-in-law say?
 :::
 
 :::qa Explain PERMA with one practical example of each element. [starting]
 ### Short answer
-PERMA is Seligman's model of wellbeing with five elements: **Positive emotion, Engagement, Relationships, Meaning and Accomplishment**. Each can be pursued for its own sake.
+PERMA names five building blocks of wellbeing. Each is worth having for its own sake.
 
-### Table
-| Element | What it means | Practical example for a college student |
+### For a college student
+| Block | It means | For example |
 |---|---|---|
-| Positive emotion | Joy, gratitude, hope | Ending each day by noting three things that went well |
-| Engagement | Absorption and flow | Joining a theatre group where skills are stretched |
-| Relationships | Warm, supportive ties | A regular call with grandparents; a study group |
-| Meaning | Serving something bigger | Volunteering at a local anganwadi |
-| Accomplishment | Mastery and achievement | Finishing a short course and seeing progress |
+| **P**ositive emotion | Joy, thanks, hope | Three good things each night |
+| **E**ngagement | Being absorbed | A theatre group that asks a lot of you |
+| **R**elationships | Warm ties | Calling the grandparents every Sunday |
+| **M**eaning | Something larger than me | Helping at an anganwadi |
+| **A**ccomplishment | Reaching something | Finishing a short course |
 
-### A caution
-PERMA describes wellbeing; it does not mean people should feel happy all the time. Sadness and stress are normal parts of a good life.
+### Caution
+PERMA is not an order to be happy. Sadness and stress belong to a good life too.
 :::
 
 :::qa Distinguish Herzberg's hygiene factors from motivators, and evaluate the theory. [starting]
 ### Short answer
-Herzberg argued that **hygiene factors** (pay, policies, supervision, conditions) prevent dissatisfaction but do not motivate, while **motivators** (achievement, recognition, the work itself, responsibility, growth) create satisfaction and effort.
+**Hygiene factors** only stop complaints. **Motivators** make people want to work.
 
-### Comparison
+### Two lists
 | Hygiene factors | Motivators |
 |---|---|
-| Salary, job security | Achievement |
-| Company policy | Recognition |
+| Pay, safe job | Achievement |
+| Rules of the company | Recognition |
 | Supervision | The work itself |
 | Working conditions | Responsibility |
-| Relations with colleagues | Advancement and growth |
+| Colleagues | Advancement |
 
-### Evaluation
-- **Strength**: practical; led to job enrichment (adding responsibility and variety).
-- **Weakness**: his interview method invited people to credit good events to themselves and blame bad ones on the company; later studies found pay can motivate.
-- **Indian note**: in many Indian jobs, security and fair pay are major motivators, especially for workers supporting large families.
+### Judging it
+- **Good**: it led to richer jobs, with more variety and responsibility.
+- **Weak**: he asked people for good and bad moments. We like to give ourselves the credit for good ones, and the company the blame for bad ones.
+- Later work shows that pay can motivate too. For someone who feeds six people on one salary, that is no surprise.
 :::
 
 :::qa What makes transformational leadership different from transactional leadership? [starting]
 ### Short answer
-**Transactional** leaders exchange rewards for performance and correct mistakes; **transformational** leaders inspire followers to go beyond self-interest, change how they see their work and grow.
+A **transactional** leader makes a deal: do this, get that. A **transformational** leader changes what people want.
 
-### Comparison
-| Feature | Transactional | Transformational |
+### Side by side
+| | Transactional | Transformational |
 |---|---|---|
-| Basis | Exchange: rewards for results | Inspiration and shared vision |
-| Behaviours | Contingent reward, management by exception | Idealised influence, inspirational motivation, intellectual stimulation, individualised consideration |
-| Follower motive | Self-interest | Commitment to the group and its purpose |
-| Best for | Stable, routine work | Change, crisis, innovation |
+| Works by | Reward and correction | A shared goal |
+| Does | Rewards results, steps in at mistakes | The four I's |
+| People follow | For themselves | For the cause |
+| Fits | Steady routine work | Times of change |
+
+### Example
+A head teacher sets clear targets and rewards them. That is a deal. She also dreams aloud of a school where every child reads, and asks young teachers for ideas. That transforms.
 
 ### Evidence
-Both are linked with performance; the best leaders use both. Laissez-faire (absent) leadership is consistently harmful.
-
-### Indian example
-A principal who sets clear targets and rewards (transactional), and also shares a vision of a school where every child reads, mentors young teachers and invites new ideas (transformational).
+Both kinds go with good results, and the best leaders do both. A leader who does nothing does harm.
 :::
 
 :::qa What is applied psychology, and how do applied fields usually come into being? [starting]
 ### Short answer
-Applied psychology uses psychological **theory, research and methods to solve practical problems**. New fields usually appear when a pressing social need meets a body of basic research that can address it.
+It uses psychological **theory, research and methods to solve practical problems**. A field is born when an urgent need meets research that can help.
 
-### How fields were born
-| Field | The need | The science it borrowed |
+### Five births
+| Field | Need | Research used |
 |---|---|---|
-| Industrial-organisational | Selecting soldiers and workers in World War I | Intelligence testing |
-| Health | Rising chronic, lifestyle illness | Learning, social cognition, stress research |
-| Forensic | Unreliable witnesses and confessions | Memory and social influence |
-| Community | Too few clinicians for the need | Ecology, prevention, social support |
-| Cyberpsychology | Life moving online | Social, developmental and cognitive psychology |
+| Work | Choosing soldiers and workers | Tests |
+| Health | Long illnesses from habits | Learning, stress |
+| Law | Wrong witnesses, false confessions | Memory, social pressure |
+| Community | Too few helpers | Prevention, support |
+| Cyberpsychology | Life online | Social and child psychology |
 
-### Features of applied work
-- Starts from a real problem, not a theory.
-- Works with other professions (doctors, lawyers, managers, teachers).
-- Must be evaluated: does the intervention work here, for these people?
+### How to know applied work
+It starts from a problem and not from a theory. It works together with doctors, lawyers, teachers. And it asks: does this help **here**, for **these** people?
 
 ### Example
-India's tele-mental health helpline needed ways to train counsellors quickly and assess risk over the phone, drawing on counselling research and task-sharing evidence.
+India's helpline Tele-MANAS had to teach many counsellors to judge risk by voice alone. It drew on research about counselling and task sharing.
 :::
 
 :::qa Compare the scientist-practitioner and practitioner-scholar models of training. [starting]
 ### Short answer
-The **scientist-practitioner** model (Boulder, 1949) trains psychologists to both **do research and practise**; the **practitioner-scholar** model (Vail, 1973) trains mainly for **practice informed by research**, and led to the PsyD.
+**Boulder** (1949): be scientist **and** practitioner. **Vail** (1973): be a practitioner who **reads and uses** science. The PsyD comes from Vail.
 
-### Comparison
-| Feature | Scientist-practitioner | Practitioner-scholar |
+### Side by side
+| | Scientist-practitioner | Practitioner-scholar |
 |---|---|---|
-| Origin | Boulder conference | Vail conference |
 | Degree | PhD | PsyD |
-| Emphasis | Producing and using research | Applying research in practice |
-| Thesis | Original research | Applied project or smaller study |
-| Strength | Research skills; evidence-based culture | Strong clinical skills |
-| Criticism | Few graduates actually do research | Weaker research training |
+| Aim | Do research and use it | Use research in practice |
+| Thesis | New research | Often a practical project |
+| Good at | Research skills | Clinical skills |
+| Critics say | Few go on to do research | Too little training in research |
 
-### Indian context
-Clinical training in India has followed a strongly applied, hospital-based route through M.Phil and now the clinical master's degree, with research expected through a dissertation. PsyD programmes are newer.
+### In India
+Clinical training happens mostly in hospitals, with a thesis. It is moving from the M.Phil. to a clinical master's degree. PsyD courses are new. Check the present rules of the RCI.
 
-### Why it matters
-Both models agree that practice should be **evidence-based** and that practitioners should evaluate their own work.
+### What both share
+Practice should rest on evidence, and you should check your own results.
 :::
 
 :::qa Explain the Transtheoretical Model of change and evaluate it. [starting]
 ### Short answer
-The model says people move through **stages** (precontemplation, contemplation, preparation, action, maintenance) and that help should be **matched to the stage**. It is popular and intuitive, but its stage boundaries and the benefit of stage matching are disputed.
+People change in **stages**, and help should fit the stage. The idea is easy to use. Its borders, and the gain from fitting the help, are in doubt.
 
-### Stages and matched help
-| Stage | Person says | Matched help |
+### Stage by stage
+| Stage | The person says | What helps |
 |---|---|---|
-| Precontemplation | "I don't have a problem" | Information, raising awareness |
-| Contemplation | "Maybe I should" | Weighing pros and cons |
-| Preparation | "I'll start next month" | A specific plan, removing barriers |
-| Action | "I've stopped" | Skills, support, rewards |
-| Maintenance | "I've kept it up" | Relapse prevention |
+| Precontemplation | “I have no problem” | Information without pressure |
+| Contemplation | “Maybe I should” | Weighing for and against |
+| Preparation | “I start next month” | A clear plan |
+| Action | “I have stopped” | Skills, support |
+| Maintenance | “Still going” | Preparing for hard days |
 
-### Other parts of the model
-- **Decisional balance**: pros of change rise across stages.
-- **Processes of change**: experiential early, behavioural later.
-- **Relapse** is normal; people often cycle.
+Relapse is common. Most people go around more than once.
 
-### Criticisms
-- Stage cut-offs are arbitrary.
-- Stage-matched interventions often do no better than unmatched ones.
-- It underplays habits, environments and impulses.
+### Criticism
+- Who says that “soon” means 30 days? The borders are drawn by hand.
+- Help fitted to the stage often does no better than other help.
+- Habit, surroundings and sudden urges get too little place.
 :::
 
 :::qa Distinguish hedonic and eudaimonic wellbeing with examples. [starting]
 ### Short answer
-**Hedonic** wellbeing is about **feeling good**: life satisfaction and more positive than negative emotion. **Eudaimonic** wellbeing is about **living well**: purpose, growth, autonomy and good relationships.
+**Hedonic** means feeling good. **Eudaimonic** means living well.
 
-### Comparison
-| Feature | Hedonic | Eudaimonic |
+### Side by side
+| | Hedonic | Eudaimonic |
 |---|---|---|
-| Roots | Pleasure and satisfaction | Aristotle's idea of flourishing |
-| Key researcher | Diener (subjective wellbeing) | Ryff (psychological wellbeing); Ryan and Deci |
-| Components | Life satisfaction, positive affect, low negative affect | Self-acceptance, positive relations, autonomy, environmental mastery, purpose, personal growth |
-| Measure | Satisfaction With Life Scale | Ryff's scales |
+| Root | Pleasure, being content | Aristotle: a life that unfolds |
+| Name | Diener | Ryff |
+| Parts | Satisfied, often good feelings, few bad ones | Self-acceptance, relations, autonomy, mastery, purpose, growth |
+| Test | Satisfaction With Life Scale | Ryff's scales |
 
 ### Example
-A doctor working long rural shifts in Chhattisgarh may report less day-to-day pleasure (lower hedonic) but a strong sense of purpose and growth (higher eudaimonic).
+A doctor on long shifts in rural Chhattisgarh has few easy days. Her life feels right. Low on the first, high on the second.
 
-### Indian perspective
-Ideas such as santosha (contentment), duty and harmony fit eudaimonic and balance-oriented views more than high-arousal happiness.
+### An Indian view
+Santosha, duty and harmony are closer to living well than to loud joy.
 :::
 
 :::qa How is the VIA classification of character strengths organised, and how can strengths be used? [starting]
 ### Short answer
-Peterson and Seligman grouped **24 character strengths under six virtues** found across cultures. People's top strengths, their **signature strengths**, can be used deliberately to raise wellbeing and engagement.
+**24 strengths** stand under **six virtues** praised in many cultures. Your few most typical ones are your **signature strengths**.
 
-### The six virtues
+### The list
 | Virtue | Strengths |
 |---|---|
-| Wisdom and knowledge | Creativity, curiosity, judgement, love of learning, perspective |
+| Wisdom | Creativity, curiosity, judgement, love of learning, perspective |
 | Courage | Bravery, perseverance, honesty, zest |
 | Humanity | Love, kindness, social intelligence |
 | Justice | Teamwork, fairness, leadership |
 | Temperance | Forgiveness, humility, prudence, self-regulation |
-| Transcendence | Appreciation of beauty, gratitude, hope, humour, spirituality |
+| Transcendence | Beauty, gratitude, hope, humour, spirituality |
 
-### Using strengths
-- Identify signature strengths with a strengths survey.
-- Use one in a new way each day.
-- In counselling, build on strengths alongside working on problems.
-- In schools, strengths-based feedback improves engagement.
+### How to use them
+Find yours with a questionnaire. Use one in a new way each day. In counselling, ask: “What helped you through last time?” The answer is usually a strength.
 
 ### Caution
-Strengths can be overused (perseverance becoming stubbornness), and the classification draws on selected traditions.
+Too much of a strength is a weakness: perseverance turns into stubbornness. And the list was made from chosen traditions, not from all.
 :::
 
 :::qa Explain Fredrickson's broaden-and-build theory with evidence. [starting]
 ### Short answer
-Negative emotions **narrow** attention to deal with threats; positive emotions **broaden** attention and thinking, and over time this **builds** lasting resources such as friendships, skills and resilience.
+Fear makes our view narrow. Good feelings make it **broad**. Over time this **builds** friends, skills and strength.
 
-### Two parts
-1. **Broaden**: joy, interest and contentment widen the range of thoughts and actions that come to mind.
-2. **Build**: broadened thinking leads to new relationships, knowledge and coping skills.
-
-### Evidence
-| Finding | What it shows |
+### The evidence
+| Finding | Shows |
 |---|---|
-| People shown amusing or calming films list more things they would like to do | Broadened action tendencies |
-| Positive mood widens visual attention in lab tasks | Broadened attention |
-| Positive emotions speed cardiovascular recovery after stress | An "undoing" effect on negative arousal |
-| Loving-kindness practice increased positive emotions and personal resources over time | Building |
+| After a funny or calm film, people name more things they want to do | Broader wishes |
+| In a good mood we see more of the edges of a picture | Broader attention |
+| The heart calms faster after stress | Good feelings undo tension |
+| People who practised kind thoughts for weeks had more support later | Building |
 
-### Critique
-Effects are often small, and the later "positivity ratio" claim was withdrawn because its mathematics was wrong.
+### Judging it
+The effects are often small. The “positivity ratio” that was added later rested on wrong mathematics, and that part was withdrawn.
 
 ### Example
-A student who laughs with friends after a tough exam may come up with better ideas for revising than one stuck in worry.
+After a bad paper, one student laughs with friends and has a new idea for revising. Another sits alone and thinks in circles.
 :::
 
 :::qa What are positive psychology interventions, and how strong is the evidence for them? [starting]
 ### Short answer
-Positive psychology interventions are **brief, intentional activities** designed to raise positive feelings, thoughts and behaviours. They produce **small to moderate** improvements in wellbeing, smaller in higher-quality trials.
+They are **short exercises** meant to raise good feelings, thoughts and acts. They help **a little**, and less in the better studies.
 
-### Common interventions
-| Intervention | What you do |
+### The best known
+| Exercise | What you do |
 |---|---|
-| Three good things | Each night, write three things that went well and why |
-| Gratitude visit | Write and deliver a thank-you letter |
-| Signature strengths | Use a top strength in a new way daily |
-| Best possible self | Write about your future going well |
-| Acts of kindness | Plan several kind acts in a day |
+| Three good things | Write them down each night, with the reason |
+| Gratitude visit | Read a letter of thanks to someone |
+| Signature strengths | Use one in a new way |
+| Best possible self | Describe your life as it could be |
+| Acts of kindness | Plan several for one day |
 
-### Evidence
-- Meta-analyses find small effects on wellbeing and depression.
-- Effects shrink when only well-controlled trials are included.
-- Benefits depend on fit: the person must want and enjoy the activity.
+### What decides if it helps
+The person must want it. Forced gratitude is no gratitude.
 
-### Use wisely
-- Helpful as part of a wider plan, not a cure for depression.
-- Should not be used to ignore structural problems at school or work.
+### Use it wisely
+It adds to a plan and does not replace treatment for depression. And it must not cover up bad conditions at work or in school.
 :::
 
 :::qa What were the Hawthorne studies, and why do they matter? [starting]
 ### Short answer
-The Hawthorne studies (1924 to 1932, at a Western Electric factory near Chicago) found that output often rose **whatever** was changed, which was read as workers responding to **attention, relationships and group norms**. They launched the human relations movement.
+In a factory near Chicago, from 1924 to 1932, output rose **whatever** was changed. The reading was: people respond to **attention and to their group**. The human relations movement grew from it.
 
-### The studies
-| Phase | Finding |
+### The four parts
+| Part | What was seen |
 |---|---|
-| Illumination experiments | Output rose with brighter and dimmer lighting |
-| Relay assembly room | Output rose with many changes to breaks and hours |
-| Interview programme | Workers valued being listened to |
-| Bank wiring room | Groups set their own output norms and pressured members |
+| Light | Output rose with more light, and with less |
+| Small assembly group | Output rose with nearly every change |
+| Interviews | People were glad to be heard |
+| Wiring room | The group itself decided how much was “right”, and pressed those who did more |
 
-### Why they matter
-- Shifted management thinking from purely economic incentives to social needs.
-- Gave the name **Hawthorne effect** to changes caused by being observed.
+### Why it matters
+Managers began to see people and not only wages. The **Hawthorne effect**, change through being watched, has its name from here.
 
-### Criticisms
-- Small groups, weak controls and confounds (fewer hours, changes in pay and supervisors).
-- Later reanalyses found the effects much less clear.
+### Criticism
+Groups were small, and pay, hours and supervisors changed at the same time. Later work with the old numbers found the effect much less clear.
 :::
 
 :::qa Explain equity theory and the idea of organisational justice. [starting]
 ### Short answer
-Adams' equity theory says people compare their **inputs and outcomes** with others'; perceived unfairness causes tension that they try to reduce. Organisational justice extends this to **outcomes, procedures and treatment**.
+We compare what we **give and get** with what others give and get. If it is unfair, we act. **Organisational justice** adds: the way to a decision, and the tone, count too.
 
-### Equity theory
-- **Inputs**: effort, skill, time, loyalty.
-- **Outcomes**: pay, recognition, promotion.
-- If my ratio seems lower than a colleague's, I may work less, ask for more, leave, or change my comparison.
+### Equity
+I give effort, skill, time. I get pay, thanks, promotion. If you get more for the same, I may work less, ask for more, compare myself with someone else, or go.
 
 ### Three kinds of justice
-| Type | Question | Example |
+| Kind | The question | Example |
 |---|---|---|
-| Distributive | Are outcomes fair? | Equal bonuses for equal work |
-| Procedural | Are decisions made fairly? | Clear, consistent appraisal criteria |
-| Interactional | Am I treated with respect and told why? | A manager explains a decision politely |
+| Distributive | Is the result fair? | The same bonus for the same work |
+| Procedural | Was the way fair? | Clear rules for all |
+| Interactional | Was I treated with respect? | The manager explains the decision |
 
-### Evidence
-Procedural and interactional justice strongly predict commitment and trust, sometimes more than pay itself.
+The last two can matter more for trust than the money itself.
 
-### Indian example
-Contract workers doing the same job as permanent staff for less pay often show the effects of perceived inequity: low commitment and high turnover.
+### Example
+Contract workers do the same job as permanent staff for less. Many do only what they must, and leave as soon as they can.
 :::
 
 :::qa Compare Fiedler's model, situational leadership and path-goal theory. [starting]
 ### Short answer
-All three are **contingency theories**: the best leadership depends on the situation. They differ on what the leader can change and which situational factors matter.
+All three say: **it depends on the situation**. They differ in **what can change**.
 
-### Comparison
-| Feature | Fiedler's contingency model | Situational leadership | Path-goal theory |
+### Side by side
+| | Fiedler | Hersey and Blanchard | House, path-goal |
 |---|---|---|---|
-| Leader style | Fixed: task- or relationship-oriented | Flexible: telling, selling, participating, delegating | Flexible: directive, supportive, participative, achievement-oriented |
-| Key situational factor | Leader-member relations, task structure, position power | Follower readiness (ability and willingness) | Follower needs and task features |
-| Advice | Match the leader to the situation, or change the situation | Change style as followers develop | Remove obstacles on the path to goals |
+| Leader's style | Fixed: task or relations | Changes: telling, selling, participating, delegating | Changes: directive, supportive, participative, achievement |
+| Look at | Relations, clear task, power | How able and willing people are | What people and task need |
+| Advice | Put the right leader in the right place | Change with your people | Clear the path |
 
 ### Example
-A new hospital ward manager with inexperienced nurses may be directive at first (situational leadership: telling) and become more participative as they gain skill.
+A new ward manager has nurses fresh from college. At first she tells and shows. Half a year later she asks them.
 
-### Evaluation
-Situational leadership is popular in training but has mixed research support; path-goal theory is useful conceptually; Fiedler's model has some support but is complex.
+### Judging them
+The second is loved in courses and only partly supported by research. Fiedler has some support and is complicated. Path-goal is a useful way to think.
 :::
 
 ## 4.4 Q&A bank · Beginner [beginner]
-
 :::qa How does psychoneuroimmunology explain the link between stress and illness? [beginner]
 ### Short answer
-PNI shows that the brain, endocrine system and immune system are in constant two-way communication, so chronic stress can **weaken defences and raise inflammation**, while immune signals can change **mood and behaviour**.
+Brain, hormones and immune system talk to each other all the time. Long stress **weakens some defences and raises inflammation**. In return, the immune system changes how we **feel**.
 
-### Evidence
+### The evidence
 | Study | Finding |
 |---|---|
-| Conditioned immunosuppression in rats | The immune system can be classically conditioned |
-| Exam stress in medical students | Lower natural killer cell activity |
-| Dementia caregivers | Slower wound healing |
-| Cold-virus exposure | Higher stress, higher infection risk |
-| Meta-analysis of hundreds of studies | Acute stress boosts some defences; chronic stress suppresses many |
+| Rats with sweet water | The immune system can learn a signal |
+| Students in exam weeks | Immune cells work less well |
+| People caring for a relative with dementia | Wounds heal more slowly |
+| Cold viruses in the nose | More stress, more colds |
+| Many studies together | Short stress can wake defences, long stress weakens many |
 
-### Pathways
-1. **Direct**: HPA axis (cortisol) and sympathetic nerves act on immune cells.
-2. **Behavioural**: poor sleep, smoking, alcohol, poor diet, missed medicines.
-3. **Reverse**: cytokines act on the brain to cause sickness behaviour and possibly depression.
+### Three roads
+1. **Direct**: cortisol and the nerves of “fight or flight” act on immune cells.
+2. **Behaviour**: less sleep, more smoking, missed tablets.
+3. **Back again**: cytokines reach the brain. We feel tired and low.
 
-### Application
-Stress reduction, sleep, exercise and social support improve some immune markers, which supports psychological care in chronic illness.
+### In practice
+Sleep, movement, support and calm help the body too. But never tell a patient that stress “gave” them their illness.
 :::
 
 :::qa Explain resilience and post-traumatic growth, and how they differ. [beginner]
 ### Short answer
-**Resilience** is maintaining or regaining healthy functioning despite adversity; **post-traumatic growth** is positive change that goes **beyond** previous functioning because of the struggle. A person can be resilient without growth, or grow while still distressed.
+**Resilience**: life works in spite of hardship. **Post-traumatic growth**: something new has come **out of** the struggle. One can exist without the other.
 
-### Comparison
-| Feature | Resilience | Post-traumatic growth |
+### Side by side
+| | Resilience | Growth |
 |---|---|---|
-| Outcome | Stable or recovered functioning | Change beyond the previous level |
-| Timing | Can be immediate | Develops over time through struggle |
-| Distress | Brief | Often coexists with continuing distress |
-| Key researchers | Werner, Masten, Bonanno | Tedeschi and Calhoun |
-| Measure | Many scales; trajectories over time | The PTG Inventory (five domains) |
+| Result | Steady, or back on one's feet | Beyond what was before |
+| When | Often from the start | Later, through struggle |
+| Pain | Short | Often still there |
+| Names | Werner, Masten, Bonanno | Tedeschi and Calhoun |
 
-### Protective factors for resilience
-Individual (hope, self-regulation, faith), family (one stable caregiver), community (schools, mentors, services).
+### What protects
+One steady adult, hope, a sense of being able, a good school, a neighbour, faith.
 
-### Critique
-Retrospective reports of growth often do not match changes measured before and after the event; some reported growth may be a coping story.
+### Caution
+When asked afterwards, people often report more growth than was measured before and after. And nobody should be told that they must grow.
 :::
 
 :::qa Describe HRD and OD, with reference to Indian contributions. [beginner]
 ### Short answer
-**HRD** develops people's competencies and potential through systems such as appraisal, training and career planning; **OD** is planned change of the whole organisation using behavioural science. Indian psychologists, especially Udai Pareek and T. V. Rao, were early world leaders in HRD.
+**HRD** develops people. **OD** changes the whole organisation in a planned way. In HRD, Udai Pareek and T. V. Rao were among the first in the world.
 
 ### HRD
-- **Mechanisms**: developmental appraisal, potential appraisal, career planning, feedback and counselling, training, rewards, welfare.
-- **Indian milestone**: an integrated HRD system designed for Larsen and Toubro in the mid-1970s; the National HRD Network followed.
-- **Evaluation**: Kirkpatrick's four levels (reaction, learning, behaviour, results).
+Appraisal that helps people grow, a look at potential, career plans, feedback, training, rewards, welfare. In the mid 1970s the two built such a system for Larsen and Toubro. A training is judged at four levels: reaction, learning, behaviour, results.
 
 ### OD
-| Approach | Idea |
+| Way | Idea |
 |---|---|
-| Lewin's three steps | Unfreeze, change, refreeze; force-field analysis |
-| Action research | Diagnose, plan, act, evaluate with members as partners |
-| T-groups | Learning about self and group through unstructured group experience (in India, through ISABS) |
-| Process consultation | Helping a group see and improve its own processes |
-| Appreciative inquiry | Build on strengths: discover, dream, design, destiny |
+| Lewin | Unfreeze, change, refreeze; first map the forces |
+| Action research | Diagnose, plan, act, check, together |
+| T-groups | Learn how you affect others |
+| Process consultation | Help a group to see how it works |
+| Appreciative inquiry | Build on what works, in four Ds |
 
-### Indian context
-Personalised, hierarchical relationships and family ownership shape both; the nurturant-task leader model fits many settings.
+### In India
+Personal ties, respect for rank and family ownership shape both. A leader who is warm **and** clear about the task fits many places.
 :::
 
 :::qa What is community psychology, and how does task sharing address India's mental health treatment gap? [beginner]
 ### Short answer
-Community psychology works **with communities** to prevent problems and promote wellbeing, using ecological, preventive and empowering approaches. **Task sharing** trains non-specialists to deliver psychological care, which is essential where specialists are few.
+Community psychology works **with** people to prevent problems. **Task sharing** trains people who are not specialists to give care. India needs both, because specialists are few and live mostly in cities.
 
-### Core principles
-- Ecological thinking (people and settings shape each other).
-- Prevention at primary, secondary and tertiary levels.
-- Empowerment and participation.
-- Sense of community and social support.
+### The ideas
+- People and places shape each other.
+- Prevent before, at the start, and after.
+- Let people gain control.
+- Build on the feeling of belonging.
 
-### The Indian gap
-- Few psychiatrists and clinical psychologists per population, concentrated in cities.
-- A large treatment gap for common and severe disorders.
-
-### Task-sharing evidence
-| Programme | What it showed |
+### What task sharing has shown
+| Where | Result |
 |---|---|
-| Lay counsellors in Goa primary care | Better recovery from common mental disorders |
-| A brief behavioural activation programme | Lay counsellors effectively treat depression |
-| Community volunteers in Mehsana | Identification, support and links to services |
-| Grandmothers on park benches in Zimbabwe | Problem-solving therapy reduces depression |
+| Health centres in Goa | More people recovered with lay counsellors |
+| A short treatment by getting active again | Lay counsellors helped with depression |
+| Volunteers in Mehsana | People found, supported, linked to services |
+| Grandmothers in Zimbabwe | Less depression through solving problems |
 
 ### Limits
-Needs training, supervision, referral pathways and fair pay for workers; scale-up is harder than trials.
+Without training, supervision, a clear way to a specialist and fair pay it fails. A helper who meets thoughts of suicide or psychosis must know whom to call at once.
 :::
 
 :::qa Explain stigma using Goffman and Link and Phelan, and suggest how to reduce mental illness stigma in India. [beginner]
 ### Short answer
-Goffman described stigma as a deeply discrediting attribute that spoils identity; Link and Phelan showed it is a **process** of labelling, stereotyping, separation, status loss and discrimination that depends on **power**. Contact-based approaches reduce it best.
+For **Goffman** stigma is a mark that spoils a person's identity. **Link and Phelan** show it as a **process**: labelling, stereotyping, separation, status loss, discrimination. It needs **power**. Personal contact helps most against it.
 
-### Levels of stigma
-| Level | Example |
+### Where it sits
+| Kind | Example |
 |---|---|
-| Public | Neighbours avoid a family after a son's psychosis |
-| Self | “People like me can't marry or work” (the why-try effect) |
-| Structural | Insurance exclusions, discriminatory rules |
-| Courtesy (associative) | The family is shamed too |
+| Public | Neighbours avoid the family |
+| Self | “People like me can't marry” |
+| Structural | An insurance that refuses to pay |
+| Courtesy, by association | The sister gets no proposals |
 
-### Reducing stigma in India
-1. **Contact**: people with lived experience speak in schools and communities.
-2. **Language**: avoid labels such as "pagal"; use person-first language.
-3. **Media**: responsible portrayals in films and news.
-4. **Law**: use the protections of the Mental Healthcare Act and the RPwD Act.
-5. **Services**: integrate mental health into general clinics so seeking help is ordinary.
+### What helps in India
+1. **Contact**: someone who has lived with it speaks at the college.
+2. **Words**: not “pagal” (mad), but “a person with ...”.
+3. **Media**: honest films and news.
+4. **Law**: use the Mental Healthcare Act and the disability act.
+5. **Place**: care in the ordinary clinic, so that nobody has to hide.
 :::
 
 :::qa Explain Leventhal's common-sense model and how it helps improve adherence. [beginner]
 ### Short answer
-People build **illness representations** (identity, cause, timeline, consequences, control) that guide how they cope. When a representation is wrong, for example seeing a chronic illness as short-lived, people stop treatment. Correcting it improves adherence.
+A patient acts on **his own picture** of the illness: identity, cause, timeline, consequences, control. If the picture is wrong, he stops the treatment. So correct the picture.
 
-### The five dimensions
-| Dimension | Patient's question | Example of a harmful belief |
-|---|---|---|
-| Identity | What is it, what are the symptoms? | "BP is only there when I feel tense" |
-| Cause | Why did I get it? | "It's the evil eye, so tablets won't help" |
-| Timeline | How long will it last? | "TB is cured once I feel well" |
-| Consequences | How will it affect me? | "Diabetes is minor" |
-| Control or cure | Can it be treated? | "Nothing I do changes it" |
+### Five parts, five harmful beliefs
+| Part | “...” |
+|---|---|
+| Identity | “BP is there only when I am tense” |
+| Cause | “It is the evil eye, tablets can't help” |
+| Timeline | “I feel well, so TB is gone” |
+| Consequences | “Sugar is nothing serious” |
+| Control | “Whatever I do, it stays the same” |
 
-### Using the model
-1. Ask open questions about the patient's own view.
-2. Correct the timeline and control beliefs gently.
-3. Link actions to the patient's goals.
-4. Check understanding with teach-back.
+### How to use it
+1. Ask first: “What do you think it is?”
+2. Correct one point, kindly.
+3. Tie the tablet to something he wants, such as walking at his daughter's wedding.
+4. Let him explain it back to you.
 
 ### Example
-A man in Nagpur stops his hypertension tablets on calm days; explaining that blood pressure stays high without symptoms, and giving him a home BP monitor, restores adherence.
+A man in Nagpur left out his tablets on calm days. He was given a machine to measure at home. He saw high numbers on calm days, and began to take them.
 :::
 
 :::qa Explain the gate control theory of pain and its implications for treatment. [beginner]
 ### Short answer
-Melzack and Wall proposed that a "gate" in the **spinal cord** controls how much pain signal reaches the brain. Touch input and **messages from the brain** (attention, emotion, expectation) can close or open the gate, so psychology changes real pain.
+A “gate” in the **spinal cord** lets more or less pain through. Touch and **messages from the brain** open or close it. So psychology changes **real** pain.
 
-### How the gate works
-| Factor | Effect on the gate |
+### What moves the gate
+| Closes | Opens |
 |---|---|
-| Large-fibre input (rubbing, massage, TENS) | Closes |
-| Distraction, calm, positive expectation | Closes |
-| Anxiety, depression, focusing on pain | Opens |
-| Catastrophising ("this will never end") | Opens |
+| Rubbing, massage | Fear |
+| Being busy, being calm | Low mood |
+| Expecting relief | Watching the pain |
+| Feeling safe | “This will never end” |
 
-### Treatment implications
-- CBT for chronic pain targets catastrophising and avoidance.
-- Relaxation and mindfulness reduce arousal.
-- Graded activity breaks the fear-avoidance cycle.
-- Placebo analgesia shows expectations act on real pain pathways.
+### What follows for treatment
+- Therapy works on frightening thoughts and on avoiding.
+- Relaxation calms the body.
+- Moving in small steps breaks the circle of fear and rest.
 
-### Later development
-Melzack's **neuromatrix** theory: pain is produced by a brain network, which explains phantom limb pain.
+### Later
+The **neuromatrix**: pain is made by a network in the brain. So a lost leg can hurt.
 
 ### Example
-A woman in Lucknow with chronic back pain reduces her pain and disability through graded walking, pacing and challenging the belief that movement will damage her spine.
+A woman in Lucknow feared that walking would ruin her back. First a doctor ruled out danger signs. Then she walked five minutes a day, then ten. Pain went down, and life came back.
+
+Back pain **with** weak legs, numbness around the seat, trouble passing urine, fever or a recent fall needs a doctor the same day.
 :::
 
 :::qa Why do patients not follow treatment, and how can adherence be improved? Use India's TB programme as an example. [beginner]
 ### Short answer
-Non-adherence has many causes: **forgetting, side effects, cost, complexity, poor understanding and beliefs**. Improving it needs good communication plus practical support.
+They forget, feel worse, cannot pay, did not understand, or **believe** something else. So you need both a good talk and practical help.
 
-### Causes
-| Type | Example |
+### Reasons
+| Kind | Example |
 |---|---|
-| Unintentional | Forgetting, complex regimens, travel |
-| Intentional | Stopping when feeling well, fear of side effects |
-| Practical | Lost wages for clinic visits, cost of travel |
-| Social | Stigma, lack of family support |
-| Communication | Not understanding instructions |
+| Cannot | Forgets, no bus fare, too many tablets |
+| Decides not to | Feels well, fears side effects |
+| Did not understand | “Twice daily” became twice a week |
+| Others | Shame, no support at home |
 
-### Ways to improve
-- **Clear communication**: plain words, key points first, written instructions, teach-back.
-- **Simplify**: fewer doses, fixed-dose combinations.
-- **Reminders**: SMS, pill boxes, digital monitors.
-- **Support**: treatment supporters, family involvement.
-- **Reduce barriers**: nearby collection points, financial help.
+### What helps
+- Plain words, the main point first, in writing, and teach-back.
+- Fewer tablets, a fixed time, a box, a message on the phone.
+- Someone at home who knows.
+- A place nearby to collect them, and help with money.
 
-### India's TB programme
-Treatment supporters, digital adherence tools and a monthly nutrition payment address both reminders and practical barriers, reflecting adherence research.
+### The TB programme
+It gives a treatment supporter, digital reminders and money for food each month. Each answers one of these reasons. Stopping early lets TB come back in a form that is hard to treat, so act the same day when someone stops.
 :::
 
 :::qa Present the main criticisms of positive psychology and the responses of later waves. [beginner]
 ### Short answer
-Critics argue that positive psychology can **pressure people to be happy, ignore social context, rest on weak evidence in places and reflect Western values**. Second-wave and third-wave positive psychology respond by valuing negative emotions and looking beyond the individual.
+Critics say: it **presses** people to be happy, **forgets** conditions, is **weak** in places, and is **Western**. The later waves have taken this up.
 
-### Criticisms
-| Criticism | Point |
+### The criticism
+| Point | In plain words |
 |---|---|
-| Tyranny of the positive | Normal sadness becomes a failure |
-| Ignoring context | Individual gratitude exercises for structural problems such as poverty or bad jobs |
-| Weak science | The withdrawn positivity ratio; small intervention effects |
-| Cultural bias | Measures centred on individual happiness and self-esteem |
+| Tyranny of the positive | Now I am sad, and guilty of being sad |
+| Blind to conditions | A diary against a ten hour night shift |
+| Weak science | The positivity ratio was withdrawn, effects are small |
+| Western | My happiness, my self-esteem |
 
-### Responses
-| Wave | Focus |
-|---|---|
-| Second wave | The interplay of positive and negative: meaning in suffering, value of sadness, courage with fear |
-| Third wave | Systems, groups, cultures and interdisciplinary work |
+### The answers
+- **Second wave**: good and bad belong together. There is meaning in suffering, and use in sadness.
+- **Third wave**: look at groups, systems and cultures.
 
-### Indian angle
-Concepts such as santosha, duty, harmony and equanimity offer non-hedonic models of wellbeing that fit these later waves.
+### An Indian voice
+Santosha, equanimity, duty and harmony are ideas of a good life that do not need constant joy.
 :::
 
 :::qa Describe Schein's model of organisational culture and Hofstede's cultural dimensions, with reference to India. [beginner]
 ### Short answer
-Schein describes culture **within an organisation** at three levels; Hofstede describes **national cultures** on several dimensions. India scores high on power distance, which shapes workplace relationships.
+**Schein** looks **inside one organisation**, at three levels. **Hofstede** compares **countries**. India scores high on power distance.
 
-### Schein's levels
-| Level | Example in an Indian firm |
+### Schein, in an Indian firm
+| Level | Example |
 |---|---|
-| Artefacts | A puja at the start of the year; senior offices on the top floor |
-| Espoused values | "We value open communication" in the brochure |
-| Basic assumptions | Juniors should not question seniors in meetings |
+| Artefacts | A puja at the start of the year |
+| Espoused values | “We value open talk”, on the website |
+| Basic assumptions | One does not question a senior |
 
-### Hofstede's dimensions
-| Dimension | India's tendency |
+### Hofstede, for India
+| Dimension | India |
 |---|---|
-| Power distance | High: hierarchy is expected |
-| Individualism | Moderate: a mix of individual and collective orientations |
-| Masculinity | Moderately high: achievement and success valued |
-| Uncertainty avoidance | Lower: tolerance of ambiguity, flexibility |
-| Long-term orientation | Moderate |
-| Indulgence | Low: restraint valued |
+| Power distance | High |
+| Individualism | In the middle, a mixture |
+| Masculinity | Rather high: success counts |
+| Uncertainty avoidance | Rather low: people can live with open ends |
+| Long-term orientation | In the middle |
+| Indulgence | Low: holding back is valued |
 
-### Critique
-National averages hide huge variation across regions, sectors and generations; young IT workers in Bengaluru may differ sharply from older public-sector staff.
+### Criticism
+An average hides a lot. A young programmer in Bengaluru and an older clerk in a government office may have less in common than two countries do.
 :::
 
 :::qa Compare Caplan's levels of prevention with the universal, selective and indicated model, using Indian examples. [beginner]
 ### Short answer
-Caplan classified prevention by **stage of illness** (before, early, after); the newer model classifies it by **who is targeted** (everyone, higher-risk groups, people with early signs).
+**Caplan** asks **when** we step in: before, early, late. The newer model asks **who** gets the help: all, groups at risk, people with first signs.
 
-### Caplan's model
-| Level | Aim | Indian example |
-|---|---|---|
-| Primary | Stop problems starting | Life-skills education in schools |
-| Secondary | Detect and treat early | Screening mothers for postnatal depression at immunisation visits |
-| Tertiary | Reduce disability | Day care and vocational rehabilitation for people with schizophrenia |
+### When?
+| Level | Example |
+|---|---|
+| Primary | Life skills in school |
+| Secondary | Asking new mothers about mood at the vaccination visit |
+| Tertiary | A day centre and work training in schizophrenia |
 
-### Universal, selective and indicated
-| Type | Target | Indian example |
-|---|---|---|
-| Universal | Whole population | Mental health awareness campaigns, helpline publicity |
-| Selective | Groups at higher risk | Support for children of parents with alcohol dependence |
-| Indicated | People with early signs | Brief counselling for students with high anxiety scores |
+### Who?
+| Kind | Example |
+|---|---|
+| Universal | Everyone hears of the helpline |
+| Selective | Groups for children of parents who drink |
+| Indicated | Short counselling for students with many signs of anxiety |
 
-### Why both are useful
-The newer model fits prevention science and avoids calling treatment "prevention"; Caplan's model is still widely used in exams.
+### Why know both?
+The first is in every textbook. The second is clearer in research, because it does not call treatment “prevention”.
 :::
 
 :::qa Explain Berry's acculturation model and apply it to internal migration in India. [beginner]
 ### Short answer
-Berry identified four strategies based on two choices: **keep the heritage culture?** and **join the new culture?** Integration usually brings the best adjustment. India's vast internal migration produces acculturation within one country.
+Two questions decide: do I **keep** the old, and do I **join** the new? Having both, **integration**, usually goes best. It holds inside India too.
 
-### The strategies
-| | Join new culture | Do not join |
+### Four ways
+| | Joins the new | Does not join |
 |---|---|---|
-| Keep heritage | Integration | Separation |
-| Do not keep | Assimilation | Marginalisation |
+| Keeps the old | Integration | Separation |
+| Does not keep it | Assimilation | Marginalisation |
 
-### Internal migration in India
-- Tens of crores of people live outside their birthplace, moving for work, study and marriage.
-- Students from the North-East in Delhi, Bihari workers in Mumbai and Tamil families in Gujarat face language barriers, discrimination and loneliness.
+### Moving within India
+A student from Nagaland in Delhi, a worker from Bihar in Mumbai, a Tamil family in Gujarat. They may meet a language they do not speak, insults, loneliness, and work without papers.
 
-### Acculturative stress
-| Stressor | Example |
-|---|---|
-| Language | Not speaking the local language |
-| Discrimination | Being labelled an outsider |
-| Loss of support | Leaving joint families |
-| Insecure work | Daily wage labour without protection |
-
-### Implications
-Integration needs both the migrant's choice and a welcoming receiving community; colleges and employers can help with mixed groups and anti-discrimination policies.
+### What helps
+It takes two sides. Mixed hostels and teams, help with the language, and clear action against insults make joining possible. Ask your patient: “Whom do you eat with?” The answer tells you a great deal.
 :::
 
 :::qa How does poverty affect the mind? Discuss with reference to the scarcity hypothesis. [beginner]
 ### Short answer
-Poverty is a **mental load** as well as a lack of money. The scarcity hypothesis says that financial worry captures attention and reduces cognitive "bandwidth", making good decisions harder, which can keep people poor.
+Being short of money is also a **load on the mind**. Worry takes up attention, and less is left for everything else. So poverty makes good decisions harder.
 
-### Key evidence
-- Sugarcane farmers in Tamil Nadu scored worse on cognitive tests before harvest (when short of money) than after harvest (when paid).
-- In lab studies, thinking about a large unexpected bill lowered poorer participants' test performance more than richer ones'.
+### The evidence
+- The **same** sugarcane farmers in Tamil Nadu did worse on thinking tasks before the harvest than after it.
+- In the laboratory, the thought of a large bill slowed poorer people down, and richer people hardly.
 
-### Effects of poverty
-| Domain | Effect |
+### What poverty does
+| Area | Effect |
 |---|---|
-| Attention and self-control | Bandwidth taxed by constant juggling |
-| Stress biology | Chronic stress and allostatic load |
-| Mental health | Higher risk of depression and anxiety |
-| Child development | Poor nutrition, less stimulation, toxic stress |
+| Attention | Always juggling |
+| Body | Long stress wears it out |
+| Mind | More depression and anxiety |
+| Children | Less food, less play, more fear |
 
-### Implications
-- Poor decisions are often a **result**, not a cause, of poverty.
-- Simplify services (fewer forms, reminders, timely payments).
-- Cash transfers and anti-poverty programmes improve mental health.
-
-### Indian research
-Earlier work on prolonged deprivation linked poverty with lower achievement motivation but stressed environment, not deficits in people.
+### What follows
+A bad decision is often the **result** of poverty, not its cause. Make services simple: few forms, reminders, money on time. Support for poor families also improves mental health. Older Indian studies of deprivation said it clearly: the lack is in the surroundings.
 :::
 
 :::qa Compare the medical, social and biopsychosocial models of disability, and link them to India's RPwD Act 2016. [beginner]
 ### Short answer
-The **medical model** locates disability in the person's impairment; the **social model** locates it in societal barriers; the **biopsychosocial (ICF) model** combines body, activity, participation and environment. India's 2016 Act reflects a rights-based, largely social approach.
+**Medical**: the problem is in the body. **Social**: it is in the barriers. **ICF**: it lies between the two. India's law of 2016 speaks of **rights**.
 
-### Comparison
-| Model | Disability is caused by | Solution |
+### Side by side
+| Model | What disables? | What to do |
 |---|---|---|
-| Medical | Impairment in the body or mind | Treatment, cure, rehabilitation |
-| Social | Barriers: steps, attitudes, inaccessible information | Remove barriers; rights and inclusion |
-| Biopsychosocial (ICF) | Interaction of health condition, personal and environmental factors | Both treatment and environmental change |
+| Medical | The impairment | Treat, train |
+| Social | Steps, attitudes, print too small | Remove the barrier |
+| ICF, biopsychosocial | Both together | Both |
 
-### The RPwD Act 2016
-- Recognises 21 conditions, including mental illness, autism, specific learning disabilities and intellectual disability.
-- Rights to non-discrimination, accessibility, education and employment.
-- Reservation for people with benchmark disability (40% or more).
-- Follows the UN Convention on the Rights of Persons with Disabilities.
+### The law of 2016
+It lists 21 conditions, among them mental illness, autism and specific learning disability. It forbids discrimination and speaks of access, school and work. Reservations need a benchmark disability of 40% or more. It follows the UN convention.
 
 ### Example
-A wheelchair user in a college without ramps is disabled by the building (social model); a ramp and lift enable her fully.
+A college without a ramp disables a student in a wheelchair. With a ramp and a lift she is simply a student. She may still want treatment for pain. Both models have a point.
 :::
 
 :::qa Explain peace psychology using Galtung's ideas, the contact hypothesis and the 1918 Ahmedabad mill strike. [beginner]
 ### Short answer
-Peace psychology studies how to prevent violence and build just, cooperative relationships. **Galtung** widened violence beyond physical harm; the **contact hypothesis** shows how prejudice can be reduced; **Gandhi's** handling of the 1918 strike illustrates nonviolent conflict resolution.
+Peace psychology asks how to prevent violence and how to build **justice**. Galtung widens what we call violence. The contact hypothesis shows how prejudice shrinks. The strike of 1918 shows how to fight without harming.
 
 ### Galtung
-| Form | Meaning |
+| Word | Meaning |
 |---|---|
-| Direct violence | Physical harm |
-| Structural violence | Harm built into systems |
-| Cultural violence | Ideas that justify harm |
-| Negative peace | Absence of war |
+| Direct violence | A blow |
+| Structural violence | Harm built into the system |
+| Cultural violence | Ideas that excuse it |
+| Negative peace | No war |
 | Positive peace | Justice and cooperation |
 
-### Contact hypothesis
-Contact reduces prejudice under equal status, common goals, cooperation and support from authorities; a meta-analysis of over 500 studies supports it.
+### Contact
+It works when both sides are equal, want the same, work together, and those in charge support it. More than 500 studies agree.
 
-### The Ahmedabad mill strike, 1918
-- Textile workers demanded higher wages; Gandhi supported them but insisted on nonviolence.
-- He kept a respectful relationship with the mill owners.
-- When the strike weakened, he fasted to strengthen the workers' resolve.
-- The dispute went to arbitration and workers received a raise.
+### Ahmedabad, 1918
+Mill workers wanted higher wages. Gandhi stood with them, asked them to stay peaceful, and kept a good bond with the owners. When they grew weak, he fasted to strengthen them. A neutral judge decided, and wages rose.
 
-### Lessons
-Focus on interests, keep relationships, use fair procedures and refuse violence.
+### What we learn
+Look at interests, keep the bond, use a fair way, do no harm. Where one side is afraid of the other, safety comes before any talks.
 :::
 
 ## 4.5 Q&A bank · Advanced [advanced]
-
 :::qa Critically evaluate the use of narco-analysis, polygraph and brain-mapping in Indian investigations. [advanced]
 ### Short answer
-These techniques measure **arousal or brain responses, not truth**, are vulnerable to error and suggestion, and, after the Supreme Court's 2010 Selvi judgment, cannot be used **without consent**. Their scientific and legal value is limited.
+They measure **excitement or brain responses, not truth**. Since the Selvi judgment of 2010 nobody may be tested **without consent**. Their value for science and in court is small.
 
-### The techniques
-| Technique | What it measures | Main problems |
+### What each one really shows
+| Method | Measures | Trouble |
 |---|---|---|
-| Polygraph | Heart rate, blood pressure, breathing, sweating | Anxious innocent people fail; practised liars pass; questions shape results |
-| Narco-analysis | Talk under a sedative | Statements can be fantasy or suggestion; not reliable truth |
-| Brain electrical activation profiling | Brain responses to crime details | Weak independent validation; experience-versus-knowledge confusion |
+| Polygraph | Pulse, breath, sweat | The frightened innocent fail, the calm liar passes |
+| Narco-analysis | Talk under a sedative | Wishes and suggestions come out as “facts” |
+| Brain mapping (BEOS) | Brain responses to details | Few independent tests. Knowing is not doing |
 
 ### The law
-- Involuntary use violates the right against self-incrimination and personal liberty.
-- Voluntary tests are allowed with safeguards; results alone are not evidence; information found as a result may be admissible.
+Forced tests break Article 20(3), the right not to speak against oneself, and Article 21, personal liberty. With free consent and safeguards they are allowed. The result alone is not evidence. What is found later with its help may be used.
 
-### Better practice
-The concealed information test has stronger science, and information-gathering interviews (PEACE) reduce false confessions. A psychologist should refuse involuntary testing and explain the limits.
+### Better ways
+The concealed information test rests on better science. Calm interviews that gather information bring fewer false confessions. As a psychologist you refuse a forced test, and you say why.
 :::
 
 :::qa How should a sports psychologist assess and help an athlete who chokes under pressure? [advanced]
 ### Short answer
-Assess **when, where and how** performance drops, distinguish the **explicit-monitoring** and **distraction** routes, rule out clinical anxiety or depression, then build routines, attentional skills and pressure practice.
+Find out **when and how** the performance drops. Is she watching herself, or is worry filling her head? Look for illness. Then train routine, attention and pressure.
 
-### Assessment
-1. Interview: situations, thoughts, focus of attention, bodily signs.
-2. Measures: competitive anxiety (cognitive, somatic, confidence), reinvestment tendency.
-3. Performance data: practice versus competition.
-4. Screen for clinical problems and refer when needed.
+### Finding out
+1. Ask about the last bad moment, second by second. Where was your attention?
+2. Compare practice with competition.
+3. Measure worry, body tension and confidence.
+4. Ask about mood, eating, sleep, injury, and thoughts of suicide. If anything is there, send her on.
 
-### Intervention plan
-| Problem | Intervention |
+### What to train
+| Trouble | Help |
 |---|---|
-| Conscious control of automatic skills | External focus, analogy cues, pre-performance routine |
-| Worry using working memory | Expressive writing before events, cognitive restructuring |
-| High somatic arousal | Breathing, relaxation; reappraise arousal as excitement |
-| Unfamiliar pressure | Practise under simulated pressure (crowds, stakes) |
-| Ego-oriented climate | Work with coach on mastery climate and process goals |
+| Steers a skill by hand | Look at the target, one picture, a fixed routine |
+| Worry fills the head | Write the worries down before the start, test the thoughts |
+| Body too tense | Slow breathing, “this is energy” |
+| Pressure is new | Practise with an audience and something at stake |
+| Coach praises only winners | Work with the coach on learning goals |
 
-### Evaluation
-Track performance under pressure over a season, not only in one match.
+### Did it help?
+Look at a whole season, not at one match.
 :::
 
 :::qa Evaluate the debate about social media and adolescent mental health. [advanced]
 ### Short answer
-Adolescent anxiety and depression rose in many countries from the early 2010s, alongside smartphones and social media. One side argues social media is a major cause; the other finds **small average associations** and argues that **content, context and vulnerability** matter more than time.
+Anxiety and depression among teenagers rose in many countries after about 2012, as phones spread. One side sees the cause there. The other finds **small average links** and looks at **what, how and who**.
 
-### The two positions
-| Position | Main arguments |
+### Two sides
+| Side | Main points |
 |---|---|
-| Social media as a major cause | Timing of the rise; stronger links for girls and heavy users; disrupted sleep and exercise; some natural experiments and experiments reducing use |
-| Small and context-dependent effects | Large datasets show very small average associations; direction of causation unclear; benefits for connection and support; measurement of "screen time" is crude |
+| A main cause | The timing, girls and heavy users are worse off, sleep is lost, using less helps a little |
+| Small, and it depends | Tiny averages in large groups, unclear what comes first, friends and support online, “screen time” says little |
 
-### Where most researchers agree
-- Night-time use that disrupts sleep, cyberbullying, harmful content and compulsive use are risks.
-- Vulnerable young people may be harmed more.
-- Active, social use differs from passive scrolling.
+### Where nearly all agree
+Use at night, bullying, harmful content and not being able to stop are risks. Some young people are hurt far more than the average.
 
-### Implications in India
-- Policy now includes parental-consent rules for children's data and a ban on real-money gaming.
-- Practical advice: active parental mediation, device-free sleep, digital skills in schools, and help for those who struggle.
+### For India
+Law now asks for a parent's consent for children's data, and bans games for real money. In the clinic: phones out of the bedroom, parents who talk instead of spying, skills taught at school, and help for those who struggle.
+
+### Conclusion
+“How long?” is the wrong first question. Ask “what, when, and how do you feel afterwards?”
 :::
 
 :::qa What are the main ethical issues when psychologists use AI, and how should they be managed? [advanced]
 ### Short answer
-The core issues are **evidence, safety, privacy, bias, transparency and accountability**. They are managed by applying ordinary professional ethics with added checks for AI-specific risks.
+Evidence, safety, privacy, bias, openness, responsibility. You manage them with the ordinary ethics of the profession, and with extra checks.
 
-### Issues and safeguards
-| Issue | Risk | Safeguard |
+### Trouble and safeguard
+| Issue | What can go wrong | What to do |
 |---|---|---|
-| Evidence | Tools marketed without good trials | Use only tools with relevant evidence; evaluate locally |
-| Safety | Missed crises, harmful or flattering replies | Human crisis routes, testing, monitoring |
-| Privacy | Sensitive data stored or reused | Consent, approved platforms, no identifiable data in public tools; follow data protection law |
-| Bias | Poor performance in Indian languages and cultures | Test on local populations and idioms of distress |
-| Transparency | Clients unaware AI is involved | Tell clients clearly and record consent |
-| Accountability | Unclear responsibility for harm | A qualified human remains responsible for decisions |
-| Competence | Misunderstanding what the tool does | Training before use |
+| Evidence | Sold without good trials | Use only what was tested for this purpose |
+| Safety | A crisis is missed | A clear way to a human being |
+| Privacy | A story leaks | No identifiable data in public tools |
+| Bias | “Dil ghabra raha hai” is misread | Test it in local languages |
+| Openness | The client does not know | Say it, and write down the consent |
+| Responsibility | “The program said so” | A qualified person decides and answers for it |
 
-### Dated context
-As at November 2026, regulators were still developing rules: several US states restrict AI therapy, the EU limits emotion recognition at work and in schools, and India relies on data protection law, research ethics guidelines and professional codes.
+Know the tool before you use it. That is the seventh: **competence**.
+
+### The position in November 2026
+Several US states limit AI therapy. The EU forbids reading emotions at work and in schools. India relies on data protection, research guidelines and professional codes.
 :::
 
 :::qa A district wants to reduce farmer distress after repeated crop failures. Design an applied psychology programme using ideas from this module. [advanced]
 ### Short answer
-Combine **community psychology** (prevention, task sharing, empowerment), **health psychology** (stress and illness), **positive psychology** (resilience and meaning) and **peace and poverty psychology** (structural causes), with careful evaluation.
+Work on **causes and people together**: money and safety first, trained neighbours, health centres, specialists. And let farmers help to plan it.
 
-### Programme design
-| Level | Action | Theory behind it |
+### Level by level
+| Level | What to do | Idea behind it |
 |---|---|---|
-| Structural | Work with officials on timely insurance payouts, debt relief information and market access | Scarcity and structural violence |
-| Community | Train volunteers and ASHAs to recognise distress, offer support and link to services; farmer support groups | Task sharing, sense of community, empowerment |
-| Primary care | Screening and brief problem-solving or behavioural activation by trained counsellors | Stepped care evidence |
-| Specialist | Clear referral to the district mental health team and Tele-MANAS | Layered support |
-| Individual coping | Problem-solving, stress management, meaning-focused and religious coping where wanted | Transactional model, goodness of fit |
-| Means and safety | Safer pesticide storage and community safety planning, led by health services | Primary prevention |
+| Causes | Insurance money on time, advice on debt | Scarcity, structural violence |
+| Safety | Locked storage for pesticides, away from homes | Primary prevention |
+| Village | Volunteers and ASHAs who notice and ask, farmers' groups | Task sharing, empowerment |
+| Health centre | Screening, short problem solving, getting active | Stepped care |
+| Specialist | A clear way to the district team, Tele-MANAS 14416 | Layered support |
 
-### Evaluation
-Use a stepped rollout across villages, measure distress, help-seeking, functioning and use of services, and include farmers in deciding what counts as success.
+### Safety from the first day
+Every volunteer learns to ask directly about suicide, to stay with the person, and whom to call at once. A visit within days after a crop failure, a death or an attempt.
+
+### Did it work?
+Start in some villages and later in the others, and compare. Count distress, use of help, daily functioning, attempts and deaths. Ask farmers what success means to them.
 :::
 
 :::qa Discuss noise and crowding as environmental stressors, and the role of perceived control. [advanced]
 ### Short answer
-Noise and crowding harm wellbeing and performance most when they are **unpredictable and uncontrollable**. Perceived control is the strongest single factor that reduces their effects.
+Noise and crowding hurt most when they **cannot be foreseen or stopped**. The feeling of control protects more than anything else.
 
 ### Noise
-- Random bursts of loud noise lowered later frustration tolerance in lab studies.
-- When people believed they could switch the noise off, after-effects shrank, even if they never used the switch.
-- Children in classrooms facing a train line lagged in reading until noise was reduced.
+- After random loud noise people gave up sooner on puzzles.
+- If they believed that they could stop it, the effect shrank, even when they never did.
+- Children beside a train line fell behind in reading until it became quieter.
 
 ### Crowding
-| Concept | Meaning |
+Density is a number. Crowding is a feeling. Purpose, bonds, culture and time make the difference.
+
+| Theory | It is too much because |
 |---|---|
-| Density | Number of people per space |
-| Crowding | The unpleasant feeling of too many people |
-| Moderators | Control, purpose, relationships, culture, duration |
+| Overload | Too many impressions |
+| Behavioural constraint | I cannot move or choose |
+| Loss of control | I can do nothing about it. The best supported |
 
-### Theories of crowding
-- **Overload**: too much stimulation.
-- **Behavioural constraint**: freedom of movement and choice is limited.
-- **Loss of control**: the most consistent explanation.
-
-### Indian applications
-Indian household crowding research found family cohesion and cultural expectations moderated the effects. Design ideas include quiet zones in schools, predictable schedules in crowded offices and privacy screens in hostels.
+### In India
+In crowded homes, families who held together felt it less. What helps: a quiet hour, a curtain in the hostel, a fixed time to be alone, and telling patients how long they must wait.
 :::
 
 :::qa Compare attention restoration theory and stress recovery theory. [advanced]
 ### Short answer
-Both explain why nature is good for us. **Attention restoration theory** says nature restores tired **directed attention**; **stress recovery theory** says nature quickly reduces **physiological stress**.
+Both explain why nature does us good. **Attention restoration**: a tired mind rests. **Stress recovery**: a tense body calms.
 
-### Comparison
-| Feature | Attention restoration theory | Stress recovery theory |
+### Side by side
+| | Attention restoration | Stress recovery |
 |---|---|---|
-| What is restored | Directed attention | Stress arousal and mood |
-| Mechanism | Soft fascination lets effortful attention rest | Evolved, rapid positive response to safe natural scenes |
-| Key features of setting | Being away, extent, soft fascination, compatibility | Water, greenery, open views, safety |
-| Classic evidence | Better attention task scores after nature walks | Surgical patients with a tree view recovered faster |
+| From | A couple of American psychologists | Roger Ulrich |
+| What recovers | The power to concentrate | Body and mood |
+| How | Nature holds us gently | A quick, old feeling of safety |
+| Needs | Being away, extent, soft fascination, compatibility | Green, water, open view, safety |
+| Evidence | Better attention after a walk in nature | Tree at the window, quicker recovery |
 
-### Applications
-- Hospital gardens and window views.
-- Green school playgrounds.
-- City parks such as riverfronts and lake gardens.
+### Where to use it
+Hospital gardens, windows with a view, green schoolyards, parks by a lake.
 
-### Critique
-Effects are real but modest and depend on expectations and comparisons; urban green space must be safe and accessible to help.
+### Judging them
+They do not exclude each other. The effects are real and modest. And a park helps only if a woman can walk there safely in the evening.
 :::
 
 :::qa How can psychology help promote pro-environmental behaviour? Use Indian examples. [advanced]
 ### Short answer
-Environmental problems are often **social dilemmas**: what is good for each person harms everyone. Psychology helps by changing **norms, habits, barriers and values**, not just giving information.
+Often what is good for me is bad for all. Psychology helps through **what others do, habits, easy ways and values**. Information alone does little.
 
-### Key ideas
-| Idea | Use |
+### Tools
+| Idea | How to use it |
 |---|---|
-| Tragedy of the commons | Shared resources are overused without rules and trust |
-| Descriptive norms | "Most guests reuse towels" works better than appeals |
-| Value-belief-norm theory | Values and personal obligation drive action |
-| Attitude-behaviour gap | Concern does not become action when costs are high |
-| Habit and defaults | Making the green choice the default |
+| Tragedy of the commons | Rules made together, and trust |
+| Descriptive norm | Show how many already do it |
+| Value-belief-norm | Link it to what people hold dear |
+| Gap between attitude and act | Lower the cost |
+| Habit and default | Make the green way the normal way |
 
-### Indian examples
-- **Chipko movement**: collective action rooted in dependence on forests.
-- **Swachh Bharat**: toilet construction was fast, but use depended on norms, purity beliefs and water access.
-- **Water conservation**: community-managed water bodies succeed where trust and rules exist.
+### From India
+- **Chipko**: women who lived from the forest protected it together.
+- **Swachh Bharat**: building was fast. Using depended on water, neighbours and ideas of purity.
+- **Village ponds**: they last where people trust each other and share the rules.
 
-### Lessons
-Combine infrastructure with norms, community ownership and feedback; information alone rarely works.
+### Lesson
+Build **and** work on norms, let people own it, and show them the result.
 :::
 
 :::qa Discuss the factors that affect eyewitness accuracy and the procedures that improve it. [advanced]
 ### Short answer
-Memory is **reconstructive**. Accuracy depends on conditions at the event (estimator variables) and on how police collect evidence (system variables), which can be improved.
+Memory **rebuilds**. Some causes of error lie in the event. Others lie in the way police ask, and those can be changed.
 
-### Estimator variables
+### Cannot be changed: estimator variables
 | Factor | Effect |
 |---|---|
-| Stress | High stress can impair memory for faces |
-| Weapon focus | Attention goes to the weapon |
-| Exposure time and distance | Brief or distant views reduce accuracy |
-| Own-group bias | Better recognition of faces from one's own group |
-| Delay | Memory fades and becomes open to change |
+| Strong fear | Faces are remembered less well |
+| A weapon | It holds the eye |
+| Short or far view | Less gets in |
+| Another group's face | Harder to recognise |
+| Long wait | It fades, and lets false details in |
 
-### System variables
-| Procedure | Improvement |
+### Can be changed: system variables
+| Procedure | Why |
 |---|---|
-| Double-blind lineups | Prevent unintended cues |
-| Unbiased instructions | "The person may not be present" |
-| Fair fillers | Match the description |
-| Immediate confidence recording | Initial confidence is informative; later confidence inflates |
-| Cognitive interview | More correct detail without many more errors |
-| Avoid leading questions | Prevents the misinformation effect |
+| Double-blind line-up | No hints |
+| “He may not be here” | No pressure to pick |
+| Others who fit the description | The suspect does not stand out |
+| Note the sureness at once | Later it grows by itself |
+| Cognitive interview | More right details |
+| No leading questions | No false details |
 
-### Indian context
-Courts rely heavily on witness testimony; training police in these procedures could reduce wrongful convictions.
+### In India
+Courts rely much on witnesses. Training the police in these steps would protect innocent people.
 :::
 
 :::qa Explain the legal test of insanity in India and distinguish it from fitness to stand trial. [advanced]
 ### Short answer
-India's test (now **section 22 of the Bharatiya Nyaya Sanhita 2023**, formerly IPC section 84) asks whether, **at the time of the act**, unsoundness of mind made the person incapable of knowing the nature of the act or that it was wrong or contrary to law. **Fitness to stand trial** concerns the person's **present** ability to take part in the trial.
+**Insanity** looks **back**. Could he know, at the moment of the act, what he did, or that it was wrong or against the law? This is section 22 of the BNS, earlier section 84 of the penal code. **Fitness** looks at **now**: can he follow the trial?
 
-### Comparison
-| Feature | Legal insanity | Fitness to stand trial |
+### Side by side
+| | Legal insanity | Fitness for trial |
 |---|---|---|
-| Time | At the time of the offence | Now, during proceedings |
-| Question | Could the person know the nature of the act or that it was wrong? | Can the person understand proceedings and instruct a lawyer? |
-| Outcome if met | Not criminally responsible; usually detained for treatment | Trial postponed until fitness returns |
-| Origin | The M'Naghten rules (1843) | Due-process principles |
+| Time | At the act | Today |
+| Question | Could he know the act, or that it was wrong? | Does he understand, can he instruct a lawyer? |
+| If yes to the defence | Not guilty, usually kept in care | Trial waits until he is fit |
+| Comes from | M'Naghten rules, 1843 | The idea of a fair trial |
 
-### Legal versus medical insanity
-Having a mental illness does not mean meeting the legal test. A person with schizophrenia who knew the act was wrong is legally responsible.
+### Illness is not enough
+Someone with schizophrenia who knew that it was wrong is responsible in law. Medical and legal insanity are two things.
 
-### The psychologist's role
-Detailed assessment, history from several sources, testing for malingering, clear reports. The court decides.
+### Your part
+A careful history from several people, records, a look at possible pretending, a clear report. The **court** decides.
 :::
 
 :::qa Compare approaches to violence risk assessment, including the PCL-R. [advanced]
 ### Short answer
-Risk can be assessed by **unstructured clinical judgement, actuarial tools or structured professional judgement (SPJ)**. Structured approaches outperform unaided judgement, but none predicts individual behaviour precisely.
+Three ways: **free judgement, a formula, or structured judgement**. The last two are better. None can say what **this** person will do.
 
-### Approaches
-| Approach | Method | Strengths | Weaknesses |
-|---|---|---|---|
-| Unstructured | Clinician's overall impression | Flexible | Unreliable, biased |
-| Actuarial | Statistical formula from fixed factors | Reliable, transparent | Ignores individual change; mostly static factors |
-| SPJ (for example HCR-20) | Rate historical, clinical and risk-management factors, then judge | Links to management plans; includes changeable factors | Needs training |
+### Side by side
+| Way | Good | Weak |
+|---|---|---|
+| Free judgement | Flexible | Unreliable, full of bias |
+| Formula (actuarial) | Clear, repeatable | Blind to change |
+| Structured, such as HCR-20 | Leads to a plan, sees change | Needs training |
 
 ### The PCL-R
-- 20 items scored from interview and records.
-- Two broad factors: interpersonal-affective (glibness, lack of remorse) and lifestyle-antisocial (impulsivity, early problems).
-- High scores predict reoffending in many samples.
-- Concerns: misuse as a label, rater bias, limited validation in India.
+Hare's list has 20 points in two groups. One is cold and charming, without remorse. The other is impulsive and in trouble early. High scores go with more offences later. The dangers: it becomes a label, raters differ, and it has been little tested in India.
 
-### Key point
-Risk tools guide management and treatment planning; they must be validated for local populations and used ethically.
+### How to write it
+Not “he is dangerous”. Write: what raises the risk now, what lowers it, what to watch for, and what to do. If a named person is in danger, tell your senior **at once**.
 :::
 
 :::qa Compare models of arousal and performance in sport. [advanced]
 ### Short answer
-Models moved from simple accounts (more arousal helps, or moderate arousal is best) to **individualised and multidimensional** models that separate worry from bodily arousal and explain sudden collapses.
+The path went from **one curve for all** to **a zone for each**, and from “arousal” to **worry and body** as two things.
 
-### Comparison
-| Model | Claim | Strength | Limit |
-|---|---|---|---|
-| Drive theory | Arousal boosts the dominant response | Explains social facilitation | Experts also choke |
-| Inverted-U | Moderate arousal is best | Simple, intuitive | One curve for all people and tasks |
-| IZOF | Each athlete has a personal optimal zone | Individualised | Hard to generalise |
-| Multidimensional anxiety theory | Cognitive anxiety harms; somatic anxiety follows an inverted-U; confidence helps | Separates components | Mixed support for specific predictions |
-| Catastrophe model | High worry plus rising arousal causes sudden collapse | Explains choking | Complex to test |
-| Reversal theory | Arousal felt as excitement or anxiety | Explains reappraisal | Less predictive |
+### Side by side
+| Model | Says | Limit |
+|---|---|---|
+| Drive | More arousal, more of what you do best | Experts choke too |
+| Inverted-U | The middle is best | One curve for everybody |
+| IZOF | Everyone has an own zone | Hard to carry over |
+| Multidimensional | Worry hurts, body follows a curve, confidence helps | Mixed support |
+| Catastrophe | High worry and high arousal: sudden fall | Hard to test |
+| Reversal | The same heartbeat is joy or fear | Foretells less |
 
-### Application
-Measure each athlete's worry and arousal before good and poor performances to find their zone; teach reappraisal and routines.
+### How to use it
+Let the athlete write down worry and tension before good and bad days. After some weeks you see **her** zone. Teach her two ways: up, and down.
 :::
 
 :::qa Explain the online disinhibition effect and its role in cyberbullying. [advanced]
 ### Short answer
-Suler's online disinhibition effect explains why people **say and do online what they would not do face to face**. Its toxic form helps drive trolling and cyberbullying; its benign form helps people seek support.
+Online we say and do what we would not dare face to face. The **toxic** side feeds bullying. The **benign** side helps people to ask for help.
 
-### Factors
-| Factor | Meaning |
+### Six reasons
+| Reason | In plain words |
 |---|---|
-| Dissociative anonymity | "You don't know who I am" |
-| Invisibility | No faces or reactions seen |
-| Asynchronicity | No immediate response |
-| Solipsistic introjection | The other person becomes a voice in one's head |
-| Dissociative imagination | "It's just a game" |
-| Minimised authority | Status cues disappear |
+| Dissociative anonymity | You don't know me |
+| Invisibility | I don't see you cry |
+| Asynchronicity | I am gone before you answer |
+| Solipsistic introjection | Your words have my voice |
+| Dissociative imagination | It is only a game |
+| Minimised authority | Nobody is above me |
 
 ### Cyberbullying
-- Can happen at any time, reaches large audiences, can be anonymous and stays online.
-- Linked with depression, anxiety and school avoidance in victims.
+It comes at any hour, reaches many, can be nameless, and stays. It goes with depression, fear and missing school.
 
-### Prevention
-- Digital citizenship education.
-- Clear reporting systems at schools and platforms.
-- Bystander training: supporting the victim and reporting.
-- Parental active mediation and open communication.
+### What helps
+- Teach how to behave online, early.
+- A clear person to tell at school, and easy ways to report.
+- Those who watch: support the one who is hurt, do not share, report.
+- Parents who talk. A child who fears losing the phone will not tell.
+
+Ask a bullied child about self-harm and suicide. Helpline 1930 takes complaints about cyber crime, and 1098 is for children.
 :::
 
 :::qa How would you advise parents worried about their teenager's gaming? [advanced]
 ### Short answer
-First distinguish **heavy but healthy gaming** from **gaming disorder** (impaired control, increasing priority, continuation despite harm, with significant impairment). Then use **active mediation**, agreed rules and attention to sleep, school and mood.
+Much gaming is not yet a **disorder**. Look for lost control, games before everything, going on in spite of harm, and a life that suffers. Then: talk, clear rules together, sleep first.
 
-### Assessment
-| Question | Warning sign |
+### What to ask
+| Area | Warning sign |
 |---|---|
-| Control | Repeated failed attempts to cut down |
-| Priority | Dropping friends, sport and study for games |
-| Harm | Falling marks, sleep loss, conflict |
-| Duration | Pattern lasting many months |
-| Other problems | Depression, anxiety, ADHD, bullying |
+| Control | Wants to cut down and cannot |
+| Priority | Friends, sport and food come second |
+| Harm | Marks, sleep, quarrels, money |
+| Time | It has been like this for many months |
+| Beneath it | Low mood, fear, ADHD, bullying |
 
-### Advice to parents
-1. Talk about what the teen enjoys in games.
-2. Agree clear rules together: no devices in the bedroom at night, games after homework.
-3. Use parental controls openly, not secretly.
-4. Encourage offline activities and friendships.
-5. Watch mood and sleep.
+### What to tell the parents
+1. Ask what he likes about it. Play one round with him.
+2. Make rules together: no phone in the bedroom, homework first.
+3. Controls yes, but openly.
+4. Something good offline, not only a ban.
+5. Watch sleep and mood.
 
-### When to refer
-If harm continues despite these steps, refer for assessment; family-based CBT approaches are used, and specialist technology-use clinics exist in India.
-
-### Legal note
-India's 2025 law banned real-money online games; esports and social games are treated separately.
+### When to send him on
+If harm goes on, if he is low, or if he threatens to hurt himself when the game is stopped. Take such words seriously and ask. Therapy of the CBT type with the family is used, and there are special clinics in India. Games for real money are banned by the law of 2025.
 :::
 
 :::qa Discuss the uses of AI in psychological assessment and therapy, and evaluate the evidence. (15 marks) [advanced]
 ### Short answer
-AI is used for **prediction, language analysis, digital phenotyping, chatbots, clinician support and testing**. Early evidence is promising in some areas, but most tools lack strong trials, local validation and safety safeguards.
+AI is used to **foretell, to listen, to track, to talk, to help clinicians and to test**. Some of it is promising. Most tools lack good trials, a check in India, and a safety net.
 
-### Answer plan
-1. **Define** AI, machine learning and large language models.
-2. **Assessment uses**: risk prediction, speech markers, adaptive testing.
-3. **Therapy uses**: rule-based and generative chatbots, digital CBT.
-4. **Clinician support**: notes, training simulations.
-5. **Evidence**: one randomised trial of a purpose-built generative chatbot showed reduced depression and anxiety with human safety oversight; rule-based apps show small short-term benefits; prediction tools have low positive predictive value for rare outcomes.
-6. **Risks**: hallucination, sycophancy, crisis failures, privacy, bias, dependence.
-7. **Regulation** as at November 2026: no FDA-cleared AI therapy device; US state restrictions; EU limits; India relies on data protection and ethics guidelines.
-8. **Indian issues**: languages, idioms of distress, digital divide.
-9. **Conclusion**: adjunct with safeguards, not replacement.
+### Plan of the answer
+1. **Define** AI, machine learning, large language model.
+2. **Assessment**: risk, signs in speech, adaptive tests.
+3. **Therapy**: scripted and free chatbots.
+4. **Help for clinicians**: notes, practice patients.
+5. **Evidence**: see the table.
+6. **Dangers**: invention, flattery, missed crises, privacy, bias, dependence.
+7. **Rules** in November 2026: no AI device cleared by the FDA for therapy, limits in US states and the EU, in India data protection and guidelines.
+8. **India**: many languages, own words for distress, unequal access.
+9. **Conclusion**: an addition with safeguards, not a replacement.
 
-### Evidence summary table
-| Use | Evidence | Status |
+### The evidence
+| Use | What we know | Stage |
 |---|---|---|
-| Risk prediction | Better than chance; low positive predictive value | Research and pilots |
-| Speech and language markers | Promising | Research |
-| Generative chatbots | One positive trial with oversight | Early |
-| Rule-based chatbots | Small short-term effects | Available |
-| Clinician support | Growing use | Needs human checking |
+| Foretelling risk | Better than chance, many false alarms | Research, pilots |
+| Speech | Promising | Research |
+| Free chatbots | One good trial, with people watching over it | Early |
+| Scripted chatbots | Small effects, short time | In use |
+| Help for clinicians | Growing | Needs checking |
 :::
 
 ## 4.6 Module test [core]
@@ -1802,223 +1932,223 @@ Q: Which conference endorsed the practitioner-scholar model?
 - Swampscott
 - Bethel
 - *Vail
-> Vail, 1973, leading to the PsyD.
+> Vail accepted training mainly for practice. Boulder wanted both science and practice. Swampscott is where community psychology began. Bethel is known for the first T-groups.
 
 Q: Engel's model was first presented as a challenge to:
 - *The biomedical model
 - Positive psychology
 - Behaviourism
 - The Health Belief Model
-> He argued the biomedical model was too narrow.
+> Engel wrote against the biomedical model, which sees only the body. Positive psychology came much later. Behaviourism and the Health Belief Model were not his target.
 
 Q: A woman delays a breast examination because the clinic is far and she would lose a day's wages. In the HBM, this is:
 - Perceived severity
 - Perceived susceptibility
 - *Perceived barriers
 - Cue to action
-> Practical costs are barriers.
+> Distance and lost wages are perceived barriers. Perceived severity is how bad it would be. Perceived susceptibility is whether it could happen to her. A cue to action would be a reminder.
 
 Q: Which is a criticism of the Transtheoretical Model?
 - It has no stages
 - *Its stage boundaries are arbitrary and stage-matching shows weak benefits
 - It was developed only in India
 - It ignores relapse completely
-> A common critique in the literature.
+> The borders between stages are arbitrary, and help matched to the stage has shown weak benefits. It does have stages. It came from the USA, not only from India. It does not ignore relapse: relapse is part of it.
 
 Q: Ryff's model of psychological wellbeing includes:
 - *Environmental mastery
 - Positive affect
 - Life satisfaction only
 - Low negative affect
-> One of Ryff's six eudaimonic dimensions.
+> Environmental mastery, managing daily life, is one of Ryff's six. Positive affect, life satisfaction and low negative affect are Diener's three parts.
 
 Q: Fairness, teamwork and leadership belong to which VIA virtue?
 - Humanity
 - Courage
 - *Justice
 - Temperance
-> Civic strengths under justice.
+> They are about living fairly together: justice. Humanity holds love and kindness, courage holds bravery and perseverance, and temperance holds forgiveness and self-control.
 
 Q: Herzberg would predict that improving office air-conditioning will:
 - Strongly motivate employees
 - *Reduce dissatisfaction but not create motivation
 - Have no effect at all
 - Increase intrinsic motivation
-> Working conditions are hygiene factors.
+> A cool office is a working condition, so a hygiene factor: it reduces dissatisfaction and does not create motivation. It will not strongly motivate employees or increase intrinsic motivation. “No effect at all” is wrong, since complaints go down.
 
 Q: Autonomy and feedback are part of:
 - Equity theory
 - Goal-setting theory
 - The Managerial Grid
 - *The job characteristics model
-> Two of the five core job characteristics.
+> They are two of the five features in the job characteristics model. Equity theory is about fairness. Goal-setting theory has feedback, but not autonomy, at its centre. The Managerial Grid is about leaders.
 
 Q: A leader who pays individual attention to each follower's growth shows which transformational component?
 - Idealised influence
 - Intellectual stimulation
 - *Individualised consideration
 - Inspirational motivation
-> Coaching and personal attention.
+> Seeing each person is individualised consideration. Idealised influence is being a model. Intellectual stimulation invites new ideas. Inspirational motivation shows a goal worth working for.
 
 Q: In Leventhal's model, "Will this illness last forever?" concerns:
 - *Timeline
 - Identity
 - Cause
 - Consequences
-> Beliefs about duration.
+> How long it lasts is the timeline. Identity is what it is. Cause is why it came. Consequences are what it does to life.
 
 Q: According to gate control theory, anxiety and attention to pain tend to:
 - Close the gate
 - Have no effect
 - Act only on the immune system
 - *Open the gate, increasing pain
-> Brain messages can open or close the gate.
+> Fear and watching the pain open the gate, and pain increases. Calm and distraction close the gate. So “no effect” is wrong, and the gate lies in the spinal cord, not in the immune system.
 
 Q: The Kauai Longitudinal Study is associated with:
 - Seligman
 - *Emmy Werner
 - Fredrickson
 - Tedeschi
-> Werner followed children born in 1955.
+> Emmy Werner followed the children of Kauai. Seligman stands for positive psychology, Fredrickson for broaden-and-build, and Tedeschi for post-traumatic growth.
 
 Q: Which PTG domain is "I feel much stronger than I thought I was"?
 - Appreciation of life
 - New possibilities
 - Relating to others
 - *Personal strength
-> Personal strength.
+> “Stronger than I thought” is personal strength. Appreciation of life is about small things. New possibilities is about new paths. Relating to others is about closeness.
 
 Q: The positivity ratio was criticised because:
 - *Its mathematical basis was invalid
 - It was too small
 - It applied only to children
 - It was never published
-> Its mathematical claims were withdrawn.
+> The mathematics behind it was invalid, and that part was withdrawn. Its size was not the point. It was about adults too, not only children. It was published, and widely quoted.
 
 Q: Unspoken beliefs that really guide behaviour in an organisation are, in Schein's model:
 - Artefacts
 - *Basic underlying assumptions
 - Espoused values
 - Hygiene factors
-> The deepest level of culture.
+> What nobody says and all follow are basic underlying assumptions. Artefacts can be seen. Espoused values are written down. Hygiene factors belong to Herzberg.
 
 Q: Evaluating training by whether employees act differently at work is Kirkpatrick's level of:
 - Reaction
 - Learning
 - *Behaviour
 - Results
-> Level three.
+> Acting differently at work is behaviour. Reaction is whether they liked it. Learning is what they know now. Results are what the organisation gains.
 
 Q: Kelly's ecological principles do NOT include:
 - Interdependence
 - *Unconditional positive regard
 - Cycling of resources
 - Succession
-> That is a Rogerian concept.
+> Unconditional positive regard comes from Carl Rogers. Interdependence, cycling of resources and succession are three of James Kelly's four principles. Adaptation is the fourth.
 
 Q: Training non-specialists to deliver psychological care is called:
 - *Task sharing
 - Indicated prevention
 - Assimilation
 - Process consultation
-> As in the MANAS and Healthy Activity Programme trials.
+> That is task sharing. Indicated prevention is help for people with first signs. Assimilation is giving up one's culture. Process consultation is a tool for organisations.
 
 Q: A migrant who drops her own language and customs to fit in completely is showing:
 - Integration
 - Separation
 - Marginalisation
 - *Assimilation
-> Adopting the new culture without keeping the heritage culture.
+> She drops the old and takes the new: assimilation. Integration keeps both, separation keeps only the old, and marginalisation has neither.
 
 Q: Which term describes how gender, caste and class combine to shape experience?
 - Androgyny
 - Gender schema
 - *Intersectionality
 - Gender similarities
-> Crenshaw's term.
+> It is intersectionality. Androgyny is being high on both masculine and feminine qualities. Gender schema is how we sort the world by gender. Gender similarities is Hyde's finding that men and women are mostly alike.
 
 Q: The contact hypothesis works best when groups have:
 - Unequal status
 - *Equal status and common goals with institutional support
 - Competitive goals
 - No interaction
-> Allport's conditions.
+> Equal status, common goals and support from institutions make contact work. Unequal status and competitive goals can make prejudice worse. With no interaction there is no contact.
 
 Q: A packed festival ground feels joyful, but a packed hospital corridor feels unbearable. This illustrates:
 - *The difference between density and crowding
 - That density always causes stress
 - Territoriality
 - Attention restoration
-> Crowding is the subjective experience.
+> The number of people is alike, the feeling is not: density is not crowding. So density does not always cause stress. Territoriality is marking a place as one's own. Attention restoration is about nature.
 
 Q: Being away, extent, soft fascination and compatibility describe:
 - Behaviour settings
 - Personal space zones
 - Social dilemmas
 - *Restorative environments
-> Attention restoration theory.
+> These four make a restorative environment. Behaviour settings are places with fixed patterns of behaviour. Personal space zones are Hall's distances. Social dilemmas are about shared resources.
 
 Q: Leading questions after an event that distort memory demonstrate:
 - Weapon focus
 - Own-race bias
 - *The misinformation effect
 - Internalised confession
-> Loftus's work.
+> A detail from outside enters the memory: the misinformation effect. Weapon focus is looking at the weapon. Own-race bias concerns faces of other groups. An internalised confession is a suspect's own false belief.
 
 Q: The PEACE model is an approach to:
 - Risk assessment
 - *Investigative interviewing
 - Lineup construction
 - Insanity evaluation
-> Information-gathering interviews.
+> PEACE is a way of questioning: investigative interviewing. Risk assessment uses tools such as the HCR-20. Lineup construction and insanity evaluation have their own rules.
 
 Q: Under the JJ Act 2015, a 17-year-old accused of a heinous offence can be tried as an adult only after:
 - *A preliminary assessment of mental and physical capacity by the Juvenile Justice Board
 - A polygraph test
 - An IQ test alone
 - The consent of the victim
-> With help from psychologists or other experts.
+> The Juvenile Justice Board must first make a preliminary assessment of mental and physical capacity. A polygraph test is not part of it. An IQ test alone is not enough. The consent of the victim is not what decides.
 
 Q: An athlete whose performance suddenly collapses as worry and arousal rise together fits:
 - Drive theory
 - The inverted-U
 - Reversal theory
 - *The catastrophe model
-> A sudden drop when cognitive anxiety is high.
+> A sudden fall when worry and arousal are both high is the catastrophe model. Drive theory says that more is better for easy tasks. The inverted-U goes down slowly. Reversal theory is about how arousal feels.
 
 Q: Instructional self-talk is most helpful for:
 - Endurance running
 - Weightlifting
 - *Precision tasks such as a free throw
 - Sprinting
-> Instructional cues aid fine skills; motivational cues aid strength and endurance.
+> Words that guide help precision tasks such as a free throw. For endurance running, weightlifting and sprinting, words that push work better.
 
 Q: Trolling under an anonymous username is an example of:
 - Benign disinhibition
 - FOMO
 - Active mediation
 - *Toxic disinhibition
-> Harmful behaviour enabled by anonymity.
+> Hurting others behind a false name is toxic disinhibition. Benign disinhibition would be asking for help. FOMO is the fear of missing out. Active mediation is something parents do.
 
 Q: Reducing distracting decorations on a slide to help learning follows Mayer's principle of:
 - *Coherence
 - Modality
 - Segmenting
 - Multimedia
-> Cut extraneous material.
+> Cutting what is only pretty is coherence. Modality is speaking instead of long text. Segmenting is teaching in small steps. Multimedia is words with pictures.
 
 Q: Which is the most responsible use of AI by a clinical psychology trainee?
 - Pasting identifiable client notes into a public chatbot
 - Replacing supervision with a chatbot
 - *Practising interviews with a simulated patient and reviewing them with a supervisor
 - Copying AI-written reports without checking
-> Human oversight and no identifiable data.
+> A practice patient and a supervisor: no real person is at risk. Pasting identifiable client notes breaks confidentiality. Replacing supervision with a chatbot leaves you without a check. Copying AI-written reports without checking lets errors through.
 
 Q: Holland's RIASEC model is used mainly in:
 - Forensic assessment
 - *Career counselling
 - Rehabilitation after stroke
 - Sports imagery
-> Matching people and work environments.
+> It matches people with kinds of work: career counselling. Forensic assessment, rehabilitation after stroke and sports imagery use other tools.
 :::
 `;

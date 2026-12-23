@@ -75,10 +75,10 @@ A person with several past attempts starts higher and climbs faster. So one asse
 
 :::mcq
 Q: The main reason "low-risk" labels are dangerous is that:
-- They are expensive
+- They are expensive, because each scale must be bought and scored by a trained person
 - *Many suicides occur among people labelled low risk, so the label can falsely reassure
-- They are illegal
-- They take too long
+- They are illegal, because the law does not allow a clinic to record a level of risk
+- They take too long, so the interview is over before the real questions can be asked
 > Scales are usually cheap, quick and legal, so "expensive", "illegal" and "take too long" miss the point. Many suicides occur among people labelled low risk, so the label can falsely reassure the team and take care away.
 
 Q: A new scale reports that 995 of every 1,000 people it calls "low risk" are alive a year later. In this clinic, 995 of every 1,000 patients are alive a year later. What does the report show?
@@ -166,10 +166,10 @@ Take Anil again. His father's suicide sits partly at the level of biology. His f
 
 :::mcq
 Q: Which finding suggests that suicidal behaviour is not simply a consequence of depression?
-- Suicide is common in depression
+- Suicide is common in depression, and more so when the depression is severe
 - *Its familial transmission is partly independent of the transmission of mental disorders
-- Antidepressants exist
-- Depression is common
+- Antidepressants exist, and they help many people who have depression
+- Depression is common, and it is seen in every country and age group
 > Suicide being common in depression would fit the idea that depression is the whole cause. Its familial transmission being partly independent of mental disorders shows that something else is passed on too. That antidepressants exist, and that depression is common, says nothing about this.
 :::
 
@@ -264,10 +264,10 @@ A call in the first days costs little. Somebody must own the list of whom to cal
 
 :::mcq
 Q: In ASSIP, the first session centres on:
-- A risk score
+- A risk score, worked out from a checklist and shared with the family
 - *A video-recorded narrative of the suicidal crisis, reviewed together
-- Medication review only
-- Family therapy
+- Medication review only, with the doses and side effects noted
+- Family therapy, with everyone at home present in the same room
 > A risk score is not part of ASSIP. A video-recorded narrative of the suicidal crisis, reviewed together, is where it begins. Medication review only and family therapy are other kinds of care, which may go on beside it.
 
 Q: In Meghna's chain analysis, at which link would a skill most easily change the night?
@@ -340,10 +340,10 @@ They may help a service to decide whom to **call first**. They must not decide w
 
 :::mcq
 Q: Which statement about machine-learning suicide prediction is accurate as of late 2026?
-- It reliably predicts individual suicides
+- It reliably predicts individual suicides, so names can be flagged for admission
 - *It identifies higher-risk groups but has low positive predictive value for individuals
-- It replaces clinical assessment
-- It has no research support at all
+- It replaces clinical assessment, because it reads far more records than any person can
+- It has no research support at all, because no team has tested it on real health records
 > "Reliably predicts individual suicides" is what the base rate makes impossible. It identifies higher-risk groups but has low positive predictive value for individuals, so it may guide outreach. It does not replace clinical assessment. "No research support at all" goes too far the other way.
 :::
 
@@ -400,7 +400,7 @@ Three-step theory steps? :: Pain and hopelessness; pain exceeding connectedness;
 Why are risk scales not used for prediction? :: Low base rate gives low positive predictive value; many deaths occur in "low-risk" groups.
 Six steps of a safety plan? :: Warning signs, internal coping, distraction, people to ask, professionals, safer environment.
 Are no-suicide contracts recommended? :: No.
-Which medicine lowers suicide in mood disorders? :: Lithium.
+Which medicine is linked with fewer suicides in mood disorders? :: Lithium.
 Which antipsychotic lowers suicidal behaviour in schizophrenia? :: Clozapine.
 Name a therapy that halved repeat attempts after an attempt. :: Cognitive therapy for suicide prevention.
 What is a chain analysis? :: A DBT method analysing the sequence leading to a target behaviour.
@@ -426,52 +426,52 @@ Q: A man says he wishes he would not wake up but has no plan or intent. This is:
 > "Active ideation with intent" does not fit, because he has no plan or intent. A wish not to wake up is passive suicidal ideation. NSSI and an aborted attempt are acts, and he has done nothing. Explore it fully and follow up.
 
 Q: Which is the strongest known risk factor for suicide?
-- Male sex
-- Unemployment
+- Male sex, at any age or income
+- Unemployment for a long time
 - *A previous suicide attempt
-- Living in a city
+- Living in a city, away from family
 > Male sex and unemployment raise risk a little across groups, and living in a city is not a strong factor. A previous suicide attempt is the strongest, though most people who attempt never die by suicide.
 
 Q: Which statement about asking about suicide is supported by evidence?
-- It plants the idea
+- It plants the idea, above all in young people who are already low
 - *It does not increase suicidal thoughts and may reduce distress
-- It should be left to the family
-- It is unethical
+- It should be left to the family, who know the person much better
+- It is unethical, unless the person has already spoken of it
 > "It plants the idea" is the myth. Asking does not increase suicidal thoughts and may reduce distress. Leaving it to the family leaves risk unknown. It is not unethical; not asking is the greater fault.
 
 Q: Perceived burdensomeness and thwarted belongingness belong to:
-- Durkheim's theory
-- Shneidman's theory
+- Durkheim's theory of social ties
+- Shneidman's theory of psychache
 - *The interpersonal theory of suicide
-- Beck's theory
+- Beck's theory of hopelessness
 > Durkheim wrote about society, Shneidman about psychache, and Beck about hopelessness. Burdensomeness and thwarted belongingness are the two beliefs in the interpersonal theory of suicide.
 
 Q: In the IMV model, the move from ideation to action is governed by:
-- Motivational factors only
+- Motivational factors only, such as defeat, humiliation and a feeling of being trapped
 - *Volitional moderators such as access to means, impulsivity and exposure to suicide
-- Durkheim's types
-- Genetics alone
+- Durkheim's types, that is, how closely the person is tied to society and its rules
+- Genetics alone, seen in the number of relatives who have died by suicide
 > "Motivational factors only" explain how the thoughts form. Volitional moderators such as access to means, impulsivity and exposure to suicide govern the step to action. Durkheim's types are another theory. Genetics alone decides nothing.
 
 Q: A risk tool with 80% sensitivity and specificity is used where suicide is rare. Its positive predictive value will be:
-- About 80%
-- About 50%
+- About 80%, the same as its sensitivity
+- About 50%, the same as a coin toss
 - *Very low (a few per cent)
-- 100%
+- 100%, because suicide is so rare
 > "About 80%" confuses sensitivity with predictive value. "About 50%" and "100%" are far too high. When the outcome is rare, false alarms outnumber true ones, so the value is very low.
 
 Q: NICE's 2022 self-harm guideline advises:
-- Allocating care by risk score
+- Allocating care by risk score, so that those with high scores are seen first
 - *Not using risk scales or categories to predict suicide or decide who receives care
-- Discharging low-risk patients without assessment
-- Admitting all self-harm patients
+- Discharging low-risk patients without assessment, to free staff for the others
+- Admitting all self-harm patients to a psychiatric ward until their scores fall
 > "Allocating care by risk score" and "discharging low-risk patients without assessment" are what the guideline warns against. It advises not using scales or categories to predict suicide or decide who receives care. "Admitting all" is neither needed nor helpful.
 
 Q: Which is a dynamic risk factor?
 - History of childhood abuse
 - *Current intoxication and agitation
 - Family history of suicide
-- Male sex
+- Male sex, noted in the file
 > A history of childhood abuse, a family history of suicide and male sex cannot be changed. Current intoxication and agitation can, so they are targets for care today.
 
 Q: The first step of the Stanley-Brown safety plan is:
@@ -482,59 +482,59 @@ Q: The first step of the Stanley-Brown safety plan is:
 > Contacting professionals is step five, and removing means is step six. Identifying warning signs comes first. Signing a contract is not a step at all.
 
 Q: No-suicide contracts are:
-- Recommended
+- Recommended for everyone who has made an attempt
 - *Not recommended; no evidence and possible harm
-- Legally required
-- The same as safety plans
+- Legally required before a person can be discharged
+- The same as safety plans, only shorter and signed
 > They are not "recommended" and not "legally required". There is no evidence for them and they may do harm. They are not "the same as safety plans", which say what to do in a crisis.
 
 Q: Means safety is effective mainly because:
-- Everyone substitutes another method
+- Everyone substitutes another method after a short delay
 - *Many crises are brief and the available method affects survival
-- It replaces treatment
-- It reduces depression directly
+- It replaces treatment for the illness behind the crisis
+- It reduces depression directly, within a few days
 > "Everyone substitutes another method" is a common belief that evidence does not support. Many crises are brief, so what is within reach matters. Means safety does not replace treatment, and it does not treat depression directly.
 
 Q: Which intervention reduced repeat suicide attempts by about half after an attempt?
-- Supportive counselling
+- Supportive counselling once a month
 - *Cognitive therapy for suicide prevention
-- Benzodiazepines
-- Hospital admission alone
+- Benzodiazepines for the first few weeks
+- Hospital admission alone, without therapy
 > Supportive counselling and hospital admission alone have not shown this. Benzodiazepines do not lower suicide. Cognitive therapy for suicide prevention cut repeat attempts by about half in a landmark trial.
 
 Q: DBT was developed mainly for:
-- Schizophrenia
+- Schizophrenia with voices that do not respond to medicine
 - *Chronic suicidality and self-harm in borderline personality disorder
-- OCD
-- Dementia
+- OCD with checking rituals that take up most of the day
+- Dementia with agitation that wears out the family
 > DBT was not made for schizophrenia, OCD or dementia. It was developed for chronic suicidality and self-harm in borderline personality disorder, and is now used more widely.
 
 Q: Clozapine reduces suicidal behaviour in:
-- Depression
+- Depression that has not responded to treatment
 - *Schizophrenia and schizoaffective disorder
-- Anxiety disorders
-- Dementia
+- Anxiety disorders with frequent panic attacks
+- Dementia with agitation in the evenings
 > The trial evidence for clozapine is in schizophrenia and schizoaffective disorder. It is not used for this purpose in depression, anxiety disorders or dementia.
 
 Q: Esketamine is approved in the US for:
-- All anxiety disorders
+- All anxiety disorders, in place of an SSRI, for long-term daily use
 - *Depression with acute suicidal ideation or behaviour, with an oral antidepressant
-- Schizophrenia
-- Bipolar mania
+- Schizophrenia with suicidal ideation, together with an antipsychotic
+- Bipolar mania with agitation, when a quick effect is needed
 > It is not approved for anxiety disorders, schizophrenia or mania. The approval is for depression with acute suicidal ideation or behaviour, together with an oral antidepressant.
 
 Q: Under section 115 of the Mental Healthcare Act 2017, a person who attempts suicide:
-- Must be prosecuted
+- Must be prosecuted, though the court may reduce the sentence if there is illness
 - *Is presumed to have severe stress, is not tried or punished, and must be offered care
-- Is detained for six months
-- Must pay a fine
+- Is detained for six months in a mental health establishment, whatever the risk
+- Must pay a fine to the state, and is then free to go home without any follow-up
 > "Must be prosecuted", "detained for six months" and "must pay a fine" are all wrong. The person is presumed to have severe stress, is not tried or punished, and must be offered care.
 
 Q: The Bharatiya Nyaya Sanhita makes it an offence to:
-- Attempt suicide in any circumstance
+- Attempt suicide in any circumstance, whatever the reason
 - *Attempt suicide to compel or restrain a public servant from duty
-- Seek help after an attempt
-- Report suicide in the media
+- Seek help after an attempt without telling the police
+- Report suicide in the media, even with care and helplines
 > "In any circumstance" is wrong, because the general offence was not kept. Section 226 covers attempting suicide to compel or restrain a public servant. Seeking help and reporting in the media are not this offence.
 
 Q: Imitative suicides after sensational reporting are called:
@@ -545,59 +545,59 @@ Q: Imitative suicides after sensational reporting are called:
 > The Papageno effect protects. The Werther effect is imitation after sensational reports. "Contagion immunity" is not a real term. Postvention is support after a suicide.
 
 Q: Which is safe messaging?
-- "Committed suicide"
-- Describing the method
+- "Committed suicide" with the name of the school and the class
+- Describing the method in detail, so that others can be warned
 - *"Died by suicide" with information about getting help
-- Publishing a suicide note
+- Publishing a suicide note, so that readers understand the reasons
 > "Committed suicide" sounds like a crime. Describing the method and publishing a note can lead to imitation. "Died by suicide" with information about getting help is safe.
 
 Q: Suicide risk after psychiatric discharge is highest:
-- After a year
+- After a year or so
 - *In the first weeks
-- Never
-- Only at night
+- Never; it stays the same
+- Only at night, on weekdays
 > "After a year" is wrong, because risk has usually fallen by then. It is highest in the first weeks, so follow up within days. "Never" and "only at night" are wrong.
 
 Q: Low cerebrospinal fluid 5-HIAA is most associated with:
 - Planned, low-lethality attempts
 - *Impulsive, violent suicidal behaviour
-- Anxiety without suicidality
-- Dementia
+- Anxiety without any suicidality
+- Dementia with loss of memory
 > Low 5-HIAA is not linked mainly with planned attempts, anxiety or dementia. It is linked with impulsive, violent suicidal behaviour.
 
 Q: Fluid vulnerability theory emphasises that:
-- Risk is fixed
+- Risk is fixed for each person, so one good assessment is enough for life
 - *Acute risk fluctuates around a baseline, so assessment must be repeated
-- Only genes matter
-- Prediction is easy
+- Only genes matter, so a family history tells you nearly all you need
+- Prediction is easy, once the right scale is given on the first visit
 > "Risk is fixed" is the opposite of the theory. Acute risk rises and falls around a baseline, so assessment must be repeated. It does not say that only genes matter, or that prediction is easy.
 
 Q: In DSM-5-TR, suicidal behaviour is:
-- A separate mental disorder
+- A separate mental disorder with its own full set of diagnostic criteria
 - *Coded as a condition of clinical focus (current or history), not a disorder
-- Not mentioned
-- A personality disorder
+- Not mentioned at all, because the manual leaves it to the law
+- A personality disorder, placed next to borderline personality disorder
 > It is not a separate mental disorder and not a personality disorder. It is mentioned, as a coded condition of clinical focus, current or past.
 
 Q: India's National Suicide Prevention Strategy (2022) aims to:
-- Eliminate suicide by 2025
+- Eliminate suicide by 2025 in every state
 - *Reduce suicide mortality by 10% by 2030
-- Criminalise attempts
-- Close psychiatric hospitals
+- Criminalise attempts, to deter others
+- Close psychiatric hospitals by 2030
 > The aim is to reduce suicide mortality by 10% by 2030. It does not promise to eliminate suicide by 2025. It moves away from criminalising attempts, and it does not close hospitals.
 
 Q: Which is the best response after a student's suicide in a coaching centre?
-- A large memorial with photos and details
-- Silence
+- A large memorial with photos and details, held in the main hall with all the batches present and the press invited
+- Silence from the staff, with classes as usual and a request that nobody bring it up, so that students can forget sooner
 - *Sensitive information, support for close friends and vulnerable students, safe messaging and clear help pathways
-- Blaming the student's family
+- Blaming the student's family in a public notice, so that the other parents know the centre was not at fault
 > A large memorial with details can lead to imitation. Silence leaves distressed students alone. Sensitive information, support for close friends and vulnerable students, safe messaging and clear help pathways protect. Blaming the family adds harm.
 
 Q: Which group has particularly high suicide risk in India?
-- Retired civil servants with pensions
+- Retired civil servants with a pension
 - *Young married women facing domestic violence
-- People who exercise regularly
-- University professors
+- People who exercise regularly each morning
+- University professors with permanent posts
 > Pensioned civil servants, people who exercise regularly and professors are not known as high-risk groups. Young married women facing domestic violence are.
 :::
 `;

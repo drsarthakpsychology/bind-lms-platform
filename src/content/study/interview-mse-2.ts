@@ -83,10 +83,10 @@ Here is the use of it. Mrs Rao, 71, was cheerful on Monday. On Wednesday she pic
 
 :::mcq
 Q: A patient says she felt very low last week but today talks cheerfully and jokes. In the MSE you record:
-- Her low mood last week
+- Her low mood last week, since that is the main complaint
 - *What you see now: her current mood in her words and the affect you observe
-- A diagnosis of bipolar disorder
-- Nothing about mood
+- A diagnosis of bipolar disorder, since her mood has changed
+- Nothing about mood until it has settled one way or the other
 > Record what is in front of you now: her mood in her words, and the affect you see. Her low mood last week is real, but it is history. Bipolar disorder is a diagnosis, and one change of mood does not prove it. "Nothing about mood" leaves a heading blank.
 :::
 
@@ -190,17 +190,17 @@ Some people never tell you about voices, but you see them listening. They smile 
 
 :::mcq
 Q: A man in a well-pressed suit with one shoe untied, who has not shaved half his face, most suggests:
-- Mania
+- Mania, as people who are high often dress in a hurry and with little care
 - *Neglect of one side, as in a right parietal lesion, or severe disorganisation
-- Normal behaviour
-- Anxiety
+- Normal behaviour in a busy man who had to leave his house early
+- Anxiety, as a worried man may forget the small steps of dressing
 > One shoe untied and half a face unshaved is a pattern of missing one side, as in a right parietal lesion, or else severe disorganisation. Mania tends to bring bright, excessive dress on both sides. It is not normal behaviour for a man who pressed his suit. Anxiety may make him untidy, but not on one side only.
 
 Q: A patient keeps a fixed, awkward posture for minutes when you raise her arm and leave it there. You record:
-- Stupor
+- Stupor, a loss of movement
 - *Catalepsy, a catatonic sign
-- Echopraxia
-- Akathisia
+- Echopraxia, a copied posture
+- Akathisia, a restless state
 > She keeps the position in which you placed her, so this is catalepsy, a sign of catatonia that needs urgent assessment. Stupor means no movement and no speech at all. Echopraxia is copying your movements. Akathisia is the opposite: she could not keep still.
 :::
 
@@ -274,10 +274,10 @@ Slurred speech, wrong words or trouble finding words that began within minutes o
 
 :::mcq
 Q: A patient's speech is fast and hard to interrupt, jumping between topics that are loosely linked by rhymes. Under Speech you write pressure of speech; under Thought you would most likely write:
-- Thought block
+- Thought block with sudden gaps
 - *Flight of ideas with clang associations
-- Poverty of thought
-- Perseveration
+- Poverty of thought with few ideas
+- Perseveration on a single idea
 > Jumping between topics with loose links that you can still follow, here by rhyme, is flight of ideas with clang associations. Thought block is a sudden stop, and he never stops. Poverty of thought would give few ideas, not a flood. Perseveration sticks to one idea, while he races on.
 :::
 
@@ -387,10 +387,10 @@ Q: A woman describes her daughter's death in a flat voice and smiles throughout.
 > Her smile does not fit the death she is describing, so her affect is incongruent with what she says. It is not euthymic, and certainly not congruent. Labile affect jumps from one feeling to another, while hers stays the same. "Restricted but congruent" fails on the second word.
 
 Q: A man says, "I'm fine," while sitting slumped, tearful and slow. You record:
-- Mood: euthymic
+- Mood: euthymic, as he says so himself and he knows best
 - *Mood (subjective): "I'm fine"; affect (objective): depressed
-- Mood: elated
-- Mood: not assessed
+- Mood: elated, as he denies any problem in his life
+- Mood: not assessed, as his words and his face differ
 > Two findings, two lines: "I'm fine" is his mood in his words, and depressed is the affect that you see. Writing "euthymic" believes the words and forgets the tears. Nothing about him is elated. "Not assessed" is untrue, because you assessed both.
 :::
 
@@ -516,10 +516,10 @@ Four early descriptions still turn up in exam answers.
 
 :::mcq
 Q: A patient stops mid-sentence, stares, and then says, "My thoughts were taken out of my head." The stop is called:
-- Derailment
+- Derailment, here a slip from one track of thought to another
 - *Thought block, here explained by the patient as thought withdrawal
-- Circumstantiality
-- Perseveration
+- Circumstantiality, here a long way round to the point
+- Perseveration, here a return to the idea he had before
 > The sudden stop you saw is thought block, and his explanation, that the thoughts were taken out, is thought withdrawal. Derailment would carry on talking, on another track. Circumstantiality is too much detail, not a stop. Perseveration would repeat the last idea.
 
 Q: Asked where he lives, a man describes his whole journey from childhood homes, but finally names his street. This is:
@@ -647,7 +647,7 @@ When all is well, write that too: goal-directed, no delusions, obsessions, phobi
 Q: A woman is sure her neighbour's TV news reader is sending her personal messages. This is best called:
 - Delusion of grandeur
 - *Delusion of reference
-- Obsession
+- Obsessional thought
 - Overvalued idea
 > An ordinary event, a news reader talking, is taken as a message meant for her, so it is a delusion of reference. Grandeur would need a belief in special power or importance. An obsession would feel senseless to her, and she would resist it. An overvalued idea is an understandable belief, and she would not be so sure.
 
@@ -803,10 +803,10 @@ Q: In the evening, a man sees his coat on the door as a person standing there, b
 > The coat was really there and was seen as something else, so it is an illusion. A hallucination needs no object at all. A pseudohallucination would be felt inside his mind. In derealisation the whole room would feel unreal, not one coat look like a man.
 
 Q: Which hallucination most strongly suggests an organic cause rather than schizophrenia?
-- Third-person voices discussing the patient
-- Running commentary
+- Third-person voices discussing the patient in clear consciousness
+- Running commentary on what the patient is doing at that moment
 - *Vivid visual hallucinations of small animals in a confused patient
-- Thought echo
+- Thought echo, the patient's own thoughts heard spoken aloud
 > Vivid small animals in a confused patient point to delirium, alcohol withdrawal or another illness of the body. Third-person voices, running commentary and thought echo, in a clear mind, are the kinds more typical of schizophrenia.
 :::
 
@@ -929,10 +929,10 @@ Look at the last sentence of the second record. It says what could **not** be ju
 
 :::mcq
 Q: A man scores poorly on serial sevens but gets every orientation question right. The most likely problem is:
-- Disorientation
+- Disorientation in time and in place
 - *Impaired attention and concentration
-- Long-term memory loss
-- Low intelligence only
+- Long-term memory loss for old events
+- Low intelligence only, since his birth
 > Serial sevens need the mind to stay on a task, so attention and concentration are the likely trouble. He is not disoriented, because he answered every orientation question. Nothing tested his long-term memory. Low intelligence only is a guess that leaves out mood, worry and schooling.
 :::
 
@@ -1019,17 +1019,17 @@ Judgement is also not the same as legal [[capacity -> interview-mse/4.4]]. Capac
 
 :::mcq
 Q: A patient says, "I know I have an illness, but it's because someone did black magic on me, so I need a faith healer, not medicine." His insight is best graded as:
-- Complete denial (grade 1)
+- Complete denial of any illness (grade 1)
 - *Awareness of illness but attributed to an external cause (grade 3)
-- Intellectual insight (grade 5)
-- True emotional insight (grade 6)
+- Intellectual insight, without change in his life (grade 5)
+- True emotional insight, with change in his life (grade 6)
 > He knows that he is ill and blames something outside, so this is grade 3. Grade 1 would deny any illness. Grade 5 would see the cause in his own feelings or thoughts. Grade 6 would also show a lasting change in how he lives.
 
 Q: Asked what he would do if he found a stamped addressed envelope on the road, a man gives the right answer, but last week he gave his savings to a stranger. You record:
-- Judgement intact
+- Judgement intact, as the standard question was answered well
 - *Test judgement intact; personal and social judgement impaired
-- Insight absent
-- Abstract thinking impaired
+- Insight absent, as he does not see that he made a mistake
+- Abstract thinking impaired, as he took the question literally
 > The envelope shows that his test judgement is intact, and the savings show that his personal and social judgement is not. "Judgement intact" believes the riddle and ignores his life. Insight was not tested here. Neither was abstract thinking, which needs proverbs or similarities.
 :::
 
@@ -1080,10 +1080,10 @@ No screen is worth as much as one good question to the family: “How is he diff
 
 :::mcq
 Q: A retired teacher with 16 years of schooling scores 26 on the MMSE but cannot plan or switch tasks. The better next test is:
-- Repeat the MMSE
+- Repeat the MMSE after a week
 - *The MoCA, which tests executive function
 - No more tests; 26 is normal
-- A projective test
+- A projective test of personality
 > She cannot plan or switch, and the MoCA tests exactly that. Repeating the MMSE measures again what it already missed. "26 is normal" trusts a number over what you can see, and 16 years of schooling can hide a loss. A projective test looks at personality, not at planning.
 :::
 
@@ -1163,10 +1163,10 @@ Q: A woman feels as if she is a robot, watching herself from outside, but knows 
 > "As if" and knowing that it is a feeling mark depersonalisation, since it is her own self that feels unreal. In a delusion of control she would be certain that something moves her. In derealisation the world would seem unreal. In thought insertion she would speak of foreign thoughts.
 
 Q: Which pair is correctly matched?
-- Echolalia: repeating the examiner's movements
+- Echolalia: repeating the examiner's movements like a mirror
 - *Perseveration: repeating a previous answer to a new question
-- Neologism: speaking very fast
-- Verbigeration: copying the examiner's words
+- Neologism: speaking very fast, so that words run together
+- Verbigeration: copying the examiner's words straight after
 > Perseveration is an earlier answer that comes back to a new question, so this pair is right. Echolalia repeats words, and copying movements is echopraxia. A neologism is a made-up word and has nothing to do with speed. Verbigeration repeats one's own words without sense, not the examiner's.
 :::
 
@@ -1365,10 +1365,10 @@ New chest pain, breathlessness or fainting goes to a doctor first, whatever word
 
 :::mcq
 Q: A rural woman says "ghabrahat hoti hai" and "dil baith jaata hai". The best next step is:
-- Diagnose a heart condition
-- Diagnose panic disorder immediately
+- Diagnose a heart condition and send her straight for a full set of heart tests
+- Diagnose panic disorder immediately, because both phrases describe a panic attack
 - *Ask what she means and explore the experience, then screen for anxiety and depression
-- Ignore it as a cultural expression
+- Ignore it as a cultural expression that village women use for ordinary tiredness
 > These are everyday words with many meanings, so ask what she feels and then screen for anxiety and depression. A heart condition needs a check if there are bodily signs, but the words alone do not make the diagnosis. Panic disorder immediately is a label too soon. Ignoring it as culture leaves her suffering unheard.
 :::
 
@@ -1411,10 +1411,10 @@ Write what you could check and what you could not, with the time. “Orientation
 
 :::mcq
 Q: You have no time to complete every MSE heading in an emergency. The headings you must never skip are:
-- Appearance and speech only
+- Appearance and speech only, because these can be noted without asking anything
 - *Risk-relevant findings: suicidal or homicidal thoughts, psychosis, orientation and capacity
-- Abstract thinking and proverbs
-- General knowledge
+- Abstract thinking and proverbs, because these show how clearly the person thinks
+- General knowledge, because it gives a quick idea of the person's intelligence
 > Safety and decisions come first: thoughts of suicide or harm, psychosis, orientation and capacity. Appearance and speech only are quickly seen, but they do not tell you about danger. Abstract thinking and proverbs can wait for a calm day. So can general knowledge.
 :::
 
@@ -1423,10 +1423,10 @@ Twelve or more right out of fifteen opens the Advanced level. These are case que
 
 :::mcq
 Q: A patient's account and his wife's account of when his illness began differ by two months. In the record you should:
-- Pick the more convincing version
-- Average the two dates
+- Pick the more convincing version and record only that one
+- Average the two dates and record the month in between
 - *Record both, with their sources, and mark onset as uncertain
-- Leave onset blank
+- Leave onset blank until the two of them can agree on it
 > Two accounts are two pieces of information, so record both, name the source, and mark the onset as uncertain. Picking the more convincing one hides the other. Averaging the dates invents a third that nobody gave. A blank tells the reader nothing.
 
 Q: Which is a recognised exception to confidentiality?
@@ -1437,38 +1437,38 @@ Q: Which is a recognised exception to confidentiality?
 > A credible threat to harm a particular person is one of the few reasons to share. An employer has no right to know. A worried relative needs the patient's consent first. A curious colleague who is not treating the patient has no reason at all.
 
 Q: The ingredient that separates empathy from identification is:
-- Warmth
+- Warmth, which is shown in empathy and hidden in identification
 - *Objectivity, which is retained in empathy and lost in identification
-- Experience
-- Age
+- Experience, which only a senior clinician can bring to the room
+- Age, since it is easier to identify with someone of your own age
 > Objectivity is what you keep in empathy and lose in identification. Warmth is present in both. Experience helps you to keep your balance, but does not define it. Age has nothing to do with it.
 
 Q: A trainee asks all open questions in the first minute and then reads a long yes/no checklist. The better model is:
-- One long funnel
+- One long funnel for the whole hour, from one open question to many closed ones
 - *A series of funnels: open, narrow and close for each topic, then transition
-- All closed questions
-- No questions; just listen
+- All closed questions from the start, so that every fact can be ticked on a list
+- No questions; just listen, and write the history from whatever the patient offers
 > Each topic gets its own funnel: open, narrow, close, and a bridge to the next. One long funnel is exactly what the trainee did. All closed questions lose the story. Only listening leaves the facts and the risk unasked.
 
 Q: Family of procreation (spouse and children) is recorded under:
-- Family history
+- Family history (family tree)
 - *Personal history (marital history)
-- Premorbid personality
-- Present illness
+- Premorbid personality (relationships)
+- Present illness (social background)
 > Husband, wife and children go under personal history, with the marriage. Family history is for the family a person was born into. Premorbid personality describes the person before the illness. The present illness tells the story of this episode.
 
 Q: Which premorbid personality entry is best?
-- "Obsessive personality"
-- "Normal personality"
+- "Obsessive personality, as described by his wife and also by his elder brother"
+- "Normal personality, with no problem reported by the patient or by his family"
 - *"Kept the same job for nine years, checked every invoice twice, and was upset by any change in routine"
-- "Introvert"
+- "Introvert, a quiet man who has always been somewhat different from his brothers"
 > Nine years in one job, invoices checked twice, upset by change: these can be checked and compared. "Obsessive personality" is a label. "Normal personality" says nothing. "Introvert" is a label as well.
 
 Q: A mute, rigid patient has not eaten for three days. The best record of the MSE is:
-- "MSE could not be done"
+- "MSE could not be done, as the patient did not speak or follow instructions. To be tried again when he is able to talk"
 - *A detailed record of observed consciousness, posture, rigidity, catatonic signs and responses, noting what could not be assessed
-- A diagnosis of depression
-- "Patient uncooperative"
+- A diagnosis of depression with loss of appetite, since a man who neither eats nor speaks must be very low in his mood
+- "Patient uncooperative. He refused to answer any question, refused his food and did not let the examiner move his arm"
 > When he cannot speak, what you observe is the examination, so describe it all and name what you could not assess. "Could not be done" is untrue. Depression is a guess, and it may hide catatonia. "Uncooperative" blames a man who is dangerously ill.
 
 Q: An arm placed in an odd position stays there for minutes. Waxy flexibility describes the moulding; the held position is:
@@ -1481,7 +1481,7 @@ Q: An arm placed in an odd position stays there for minutes. Waxy flexibility de
 Q: A man smiles while describing his plan to die. His affect is:
 - Blunted
 - *Incongruent
-- Labile
+- Labile all through
 - Euthymic
 > His smile does not match his own words, so his affect is incongruent. Blunted would show very little feeling. Labile would swing from one feeling to another. Euthymic means a normal mood, and a plan to die is far from that.
 
@@ -1500,17 +1500,17 @@ Q: A woman is tormented by the thought that she might shout an obscenity in the 
 > It is her own thought, unwanted and pushed away, so it is an obsession. A delusion would seem true to her. In thought insertion she would say that someone else put it there. An overvalued idea would matter to her, and she would not fight it.
 
 Q: Which hallucination most suggests an organic cause?
-- Third-person voices commenting on his actions
+- Third-person voices commenting on his actions while he is alert
 - *Vivid visual hallucinations of insects in a drowsy, disoriented man
-- A voice heard while falling asleep
-- Thought echo
+- A voice heard while falling asleep, once or twice in a month
+- Thought echo, his own thoughts heard aloud in a clear mind
 > Insects seen by a drowsy, disoriented man point to delirium. Third-person voices and thought echo, in a clear mind, are more typical of schizophrenia. A voice while falling asleep is a normal experience.
 
 Q: A drowsy patient fails serial sevens. The correct conclusion is:
-- Concentration impaired
-- Early dementia
+- Concentration impaired, so the rest of the cognitive tests can go on as usual
+- Early dementia, so the family should be told and a memory clinic booked
 - *Consciousness is impaired, so later cognitive tests cannot be interpreted
-- Low intelligence
+- Low intelligence, so easier questions should be used for the rest of the tests
 > Consciousness comes first, and he fails there, so the later tests cannot be interpreted. "Concentration impaired" names the wrong level. Early dementia cannot be judged in a drowsy person. Neither can low intelligence.
 
 Q: "I know I'm ill, but it's because of black magic." Insight grade:
@@ -1521,10 +1521,10 @@ Q: "I know I'm ill, but it's because of black magic." Insight grade:
 > He knows that he is ill and blames something outside: grade 3. Grade 1 denies the illness. Grade 5 sees the cause in his own feelings or thoughts. Grade 6 adds a real change in his life.
 
 Q: A farmer with three years of schooling explains an English proverb literally. You should:
-- Record concrete thinking
+- Record concrete thinking, since a proverb must be explained by its deeper meaning to be correct
 - *Retest with a proverb from his own language and with similarities, and record the exact items and answers
-- Skip cognition
-- Refer for an IQ test
+- Skip cognition, since the tests are not meant for people who have had so few years of school
+- Refer for an IQ test, since a literal answer usually means that his intelligence is low
 > Test him fairly, with a proverb from his language and with similarities, and write down the exact words. Recording concrete thinking would judge his English. Skipping cognition may miss something. An IQ test answers a question that nobody has asked yet.
 :::
 

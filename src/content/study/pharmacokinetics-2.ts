@@ -90,10 +90,10 @@ An [[allosteric = acting at a different place on the receptor from the natural m
 
 :::mcq
 Q: In a tissue with a large receptor reserve, a partial agonist is most likely to:
-- Act as an inverse agonist
+- Act as if it were an inverse agonist
 - *Produce an effect close to a full agonist
-- Have no effect
-- Block all receptors permanently
+- Have no effect at any safe dose
+- Block all of the receptors permanently
 > With a large reserve even weak turns add up, so the effect comes close to that of a full agonist. It does not become an inverse agonist, since it still switches the receptor on. "No effect" is wrong where reserve is large. It does not block receptors for good.
 :::
 
@@ -175,11 +175,11 @@ Now stop the medicine suddenly. The changes are still there, and nothing holds t
 
 :::mcq
 Q: Ketamine acts faster than SSRIs partly because its target is:
-- A transporter
+- A transporter, which answers faster than any receptor and quickly triggers new growth
 - *A ligand-gated ion channel (NMDA), acting in milliseconds and triggering rapid plasticity
-- An enzyme in the liver
-- A Gs receptor
-> NMDA is a gate opened by a messenger. It answers in thousandths of a second and quickly sets off new growth. It is not a transporter; that is the target of SSRIs. It is not a liver enzyme. It is not a Gs receptor.
+- An enzyme in the liver, which turns it at once into several active products
+- A Gs receptor, acting in milliseconds through a second messenger inside the cell
+> NMDA is a gate opened by a messenger. It answers in thousandths of a second and quickly sets off new growth. It is not a transporter; that is the target of SSRIs, which work slowly. It is not an enzyme in the liver that makes active products. It is not a Gs receptor, and second messengers inside the cell are slower.
 :::
 
 ## 5.3 Non-linear kinetics and compartments [core][advanced]
@@ -320,11 +320,11 @@ Pass the answers to the prescriber the same day. A faint, a new confusion or ver
 
 :::mcq
 Q: Why does the effect of stopping paroxetine on another drug's CYP2D6 clearance take days to disappear?
-- Paroxetine has a very long half-life
+- Paroxetine has a very long half-life, so it stays in the blood for weeks
 - *Paroxetine permanently inactivates CYP2D6, so recovery needs new enzyme
-- CYP2D6 is induced
-- The other drug accumulates in fat
-> Paroxetine destroys CYP2D6, so the effect ends only when new enzyme is built. Its half-life is about a day, so a "very long half-life" is not the reason. CYP2D6 is hardly induced by anything. The other drug hiding in fat does not explain a blocked enzyme.
+- CYP2D6 is induced by paroxetine, so extra enzyme must first be lost
+- The other drug accumulates in fat and leaks back out for several days
+> Paroxetine destroys CYP2D6, so the effect ends only when new enzyme is built. Its half-life is about a day, so a "very long half-life" with weeks in the blood is not the reason. CYP2D6 is hardly induced by anything, so there is no extra enzyme to be lost. A drug that accumulates in fat and leaks out does not explain a blocked enzyme.
 :::
 
 :::mcq
@@ -406,11 +406,11 @@ A gene test can say **how much** and sometimes **not this one**. It cannot say w
 
 :::mcq
 Q: A CYP2D6 normal metaboliser on bupropion is started on aripiprazole. The best approach is:
-- Use the usual dose; genotype is normal
+- Use the usual dose, since her genotype is normal and bupropion leaves by CYP2B6
 - *Treat her as a poor metaboliser while on bupropion and halve the aripiprazole dose
-- Avoid aripiprazole entirely
-- Double the dose
-> Bupropion blocks CYP2D6, so she behaves like a poor metaboliser, and the aripiprazole dose is halved. The usual dose trusts the genes and forgets the bupropion. There is no need to avoid aripiprazole entirely. Doubling would make the level far too high.
+- Avoid aripiprazole entirely, since no dose of it is safe together with bupropion
+- Double the aripiprazole dose, since bupropion will speed up its clearance
+> Bupropion blocks CYP2D6, so she behaves like a poor metaboliser, and the aripiprazole dose is halved. The usual dose trusts the genes and forgets the bupropion. There is no need to avoid aripiprazole entirely, since a lower dose is safe. To double the dose would make the level far too high, since bupropion does not speed up its clearance.
 :::
 
 ## 5.6 From laboratory to clinic: how a medicine earns its place [core][advanced]
@@ -467,10 +467,10 @@ With a narrow safe range, small shifts count. For lithium and for some medicines
 
 :::mcq
 Q: A drug doubles the risk of a side effect from 1 in 1000 to 2 in 1000. Which statement is MOST accurate?
-- The risk is now high
+- The risk is now high, because it has doubled in every patient
 - *The relative risk doubled, but the absolute increase is 1 in 1000
-- Everyone will get the side effect
-- The NNH is 2
-> It rose from 1 to 2 in 1000: the relative risk doubled, but the absolute rise is 1 in 1000. The risk is still low, not high. Almost nobody gets it, so "everyone" is wrong. The NNH is 1000, not 2, because 1000 people must be treated for one extra harm.
+- Everyone will get the side effect if they take it long enough
+- The NNH is 2, because 2 in 1000 people now have the side effect
+> It rose from 1 to 2 in 1000: the relative risk doubled, but the absolute rise is 1 in 1000. The risk is still low, not high, though it has doubled for the patient. Almost nobody gets it, so "everyone will get it" is wrong, however long they take it. The NNH is 1000, not 2, because 1000 people must be treated for one extra harm.
 :::
 `;

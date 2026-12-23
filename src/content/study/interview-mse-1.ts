@@ -65,10 +65,10 @@ This teaches what a clinician asks, observes and records. It does not qualify yo
 
 :::mcq
 Q: A trainee spends 45 friendly minutes with a patient but cannot say how long the problem has lasted or whether the patient feels unsafe. What went wrong?
-- Nothing; rapport is all that matters at first
+- Nothing; rapport is all that matters at first, and facts can wait
 - *The interview built trust but forgot its other job, finding out
 - The trainee should have used a questionnaire instead
-- The patient was hiding things
+- The patient was hiding things and should have been challenged
 > The interview has two jobs, and this one did only the first: it built trust but did not find out the duration or the risk. "Rapport is all that matters" forgets that trust is there so that facts can be shared. A questionnaire would not repair it, because nobody asked. Nothing shows that the patient was hiding things: the trainee never put the question.
 :::
 
@@ -251,10 +251,10 @@ The **MMSE** (Mini-Mental State Examination) is a short test of memory and think
 
 :::mcq
 Q: A woman told you she was very anxious last month. Today she is calm and smiling. What goes in today's MSE?
-- That she was anxious last month
+- That she was anxious last month, with the details she gave you about her worries then
 - *That she appears calm and smiling today, with her own words for how she feels now
-- A diagnosis of anxiety disorder
-- Nothing, because she has recovered
+- A diagnosis of anxiety disorder, since she told you clearly about it last month
+- Nothing, because she has recovered and there is no finding left to write down
 > The MSE is today's photograph: calm and smiling, with her own words for how she feels. Last month's anxiety is true, but it belongs in the history. A diagnosis is a conclusion, not something you see in the room. "Nothing" is wrong because a normal finding is still a finding and is written down.
 :::
 
@@ -314,10 +314,10 @@ A feeling of weakness or a heavy chest can also be a real physical illness, such
 
 :::mcq
 Q: Which question is most likely to give you an honest, detailed answer about mood?
-- "You're depressed, right?"
+- "You're depressed, right? You do look very low."
 - "Are you feeling sad or anxious or angry?"
 - *"How have you been feeling in yourself lately?"
-- "Is your mood bad?"
+- "Is your mood bad on most days, yes or no?"
 > "How have you been feeling in yourself lately?" is open and neutral, so the words that come back are the person's own. "You're depressed, right?" leads. "Sad or anxious or angry?" asks three things at once. "Is your mood bad?" is closed and already suggests the answer.
 :::
 
@@ -387,10 +387,10 @@ A clinician from a city may wrongly call a village belief a delusion. A clinicia
 
 :::mcq
 Q: A college student says she once heard her name called as she was falling asleep. She is otherwise well. The best view is:
-- She has a psychotic illness
-- She needs medicine
+- She has a psychotic illness in its first stage, and should be told so today
+- She needs medicine for a short time, so that the voice does not come back
 - *This is a common experience at the edge of sleep and, on its own, is not a sign of illness
-- She is making it up
+- She is making it up, perhaps to get attention or to be excused from college
 > A voice at the edge of sleep, once, in someone who is well, is common and harmless. One such moment does not make a psychotic illness, which needs lasting symptoms that disturb life. With no illness there is nothing for medicine to treat. "Making it up" insults her: the experience was real to her.
 :::
 
@@ -399,59 +399,59 @@ Twelve or more right out of fifteen (80%) opens the Beginner level. If you alrea
 
 :::mcq
 Q: Why is the interview the main tool for assessing mental health?
-- Because blood tests are too expensive
+- Because blood tests are too expensive for most patients
 - *Because there is usually no test or scan that makes the diagnosis
-- Because patients prefer talking
+- Because patients prefer talking to being examined
 - Because it is quicker than a physical examination
 > There is usually no test or scan that makes the diagnosis, so talking and watching must do it. Cost of blood tests is not the reason: they would not show it at any price. Patients prefer talking only sometimes. Quicker is wrong too, since a full interview often takes longer than a physical examination.
 
 Q: The two jobs of every interview are:
-- Diagnosing and prescribing
+- Diagnosing the illness and prescribing
 - *Finding out what is wrong and building trust
 - Testing memory and intelligence
 - Filling a form and closing the case
 > Finding out and building trust go on together from the first minute. Diagnosing and prescribing come after, and not everyone may do them. Testing memory is one small part of the MSE. Filling a form is only the record of the work.
 
 Q: Which is something you should do in a clinical interview but not usually in a chat with a friend?
-- Tell your own similar story
-- Give quick advice
+- Tell your own similar story to build trust
+- Give quick advice so they leave with a plan
 - *Explain privacy and its limits at the start
 - Change the subject when it gets heavy
 > Explaining privacy and its limits first is fair, because the person can then choose what to say. Telling your own story moves the focus to you. Quick advice comes before you understand. Changing the subject when it gets heavy tells them you cannot hear it.
 
 Q: The best way to open an interview after introducing yourself is:
-- A list of yes/no questions
+- A list of yes/no questions, so that nothing is missed
 - *One open question, then silence while the person talks
-- The memory tests
+- The memory tests, while the person is still fresh
 - Asking the relative to explain the problem
 > One open question and then silence gives you the person's own story. A list of yes or no questions brings only short answers. Memory tests come near the end. Asking the relative first tells the person that their own voice does not count.
 
 Q: A patient hints that life feels pointless. You should:
-- Move on and return later
-- Reassure them it will pass
+- Move on and return later, when they know you better
+- Reassure them it will pass and that life has a purpose
 - *Ask calmly and directly about thoughts of ending life
 - Avoid the topic so you don't plant the idea
 > Asking calmly and directly is safe, and it is the only way to know. Moving on may mean never returning. Reassuring closes the door. Avoiding the topic rests on a myth: asking does not plant the idea.
 
 Q: The MSE describes:
-- The person's whole life story
+- The person's whole life story, from birth up to this illness
 - *How the person's mind is working right now, in the interview
-- Only memory
-- The family's view of the patient
+- Only memory, tested with words, dates and simple sums
+- The family's view of the patient, as told by the relative
 > The MSE is the photograph of the mind now, in the room. The whole life story is the history. Memory is only one part of it. The family's view is information from others, which also goes in the history.
 
 Q: Which belongs in the history rather than the MSE?
-- Avoids eye contact today
-- Speaks very fast in the room
+- Avoids eye contact with you today
+- Speaks very fast in the room today
 - *Stopped going to work three months ago
-- Cannot say what day it is
+- Cannot say what day it is when asked
 > Stopping work three months ago is a past event that somebody reported, so it is history. Avoiding eye contact, speaking fast and not knowing the day are all things you notice in the room today, so they are MSE.
 
 Q: MSE and MMSE are:
-- Two names for the same thing
+- Two names for the same thing: the full form is used in books, the short one on the ward
 - *Different: the MSE is the whole examination; the MMSE is a short thinking test used within it
-- Both blood tests
-- Both used only in children
+- Both blood tests: one is done at admission and the other is repeated before discharge
+- Both used only in children: the MSE before the age of five and the MMSE after it
 > The MSE is the whole examination, and the MMSE is a short thinking test used inside it. They are not two names for one thing. Neither is a blood test. Both are used with adults, not only with children.
 
 Q: Which is an open question?
@@ -462,24 +462,24 @@ Q: Which is an open question?
 > "Tell me about your sleep" lets the person choose where to begin. "Do you sleep well?" and "Is it every day?" get one word. "Did you sleep at 10 or 11?" offers only two answers.
 
 Q: "How are your sleep, appetite and mood?" is a poor question because:
-- It is too short
+- It is too short, so the patient does not know what you want
 - *It asks three things at once, so you cannot tell which was answered
-- It is too open
-- It is rude
+- It is too open, so the patient could talk for an hour
+- It is rude to ask about such private things so early
 > It asks three things at once, so "fine" could be about any of them. Being short is not a fault. It is not too open: each piece is quite narrow. It is not rude, only unclear.
 
 Q: A patient says "bas tension rehti hai". The best next step is:
-- Write "anxiety disorder"
+- Write "anxiety disorder" and move to the next heading
 - *Ask what tension feels like for them and when it comes
-- Ignore it as a figure of speech
-- Prescribe rest
+- Ignore it as a figure of speech that everyone uses
+- Prescribe rest and ask them to come back in a week
 > "Tension" can mean worry, body pain or a quarrel at home, so ask what it feels like and when it comes. Writing "anxiety disorder" is a label without evidence. Ignoring it loses the person's own word for the problem. Prescribing rest treats something you have not understood.
 
 Q: Reflecting a feeling means:
-- Repeating the patient's words back exactly
+- Repeating the patient's words back exactly, in the same order and tone
 - *Naming the emotion you heard, such as "It sounds like you've been very alone"
-- Telling them how you would feel
-- Writing it down
+- Telling them how you would feel if the same thing had happened to you
+- Writing it down in their own words, so that it is not forgotten later
 > You name the emotion under the words. Repeating the words exactly is only an echo. Telling them how you would feel turns the talk to you. Writing it down is useful, but it is not reflecting.
 
 Q: A widow sometimes senses her late husband in his chair, two months after his death. She is otherwise coping. This is best seen as:
@@ -490,16 +490,16 @@ Q: A widow sometimes senses her late husband in his chair, two months after his 
 > Sensing a dead husband for a while is a common part of grief, and she is coping. A psychotic illness would bring lasting symptoms that disturb her life. A personality disorder is a lifelong pattern, not a response to a loss. It is no matter for the police.
 
 Q: Whose background do you use to judge whether a belief is unusual?
-- The clinician's
-- The textbook author's
+- The clinician's own upbringing, faith and training
+- The textbook author's culture and time
 - *The person's own community, culture and education
 - The majority religion of the country
 > A belief is unusual only if the person's own community finds it so. The clinician's background, the textbook author's, and the majority religion can all be different from the patient's.
 
 Q: A trainee does not want to say they are a student, in case the patient refuses. The right approach is:
-- Say "doctor" to gain trust
+- Say "doctor" to gain trust, and correct it later on
 - *Always say honestly who you are and whom you work with
-- Avoid introducing yourself
+- Avoid introducing yourself unless the patient asks
 - Ask the nurse to introduce you as a doctor
 > Honesty about your role is the first act of trust, and the patient has a right to refuse. Saying "doctor" is a lie. Avoiding the introduction hides the same fact. Asking the nurse to call you a doctor only makes someone else tell the lie.
 :::
@@ -581,10 +581,10 @@ A [[delusion of persecution = a fixed false belief that others want to harm you]
 
 :::mcq
 Q: A 30-year-old man answers every question in one word and keeps looking at the door. The most useful thing to write down first is:
-- A diagnosis of depression
+- A diagnosis of depression, since he speaks so little
 - *What you observe: his brief answers and his watchfulness
-- That he is uncooperative
-- Nothing until he talks more
+- That he is uncooperative and refuses to answer
+- Nothing until he talks more and the picture is clear
 > What you see is already information, so write his brief answers and his watchfulness first, and explain them later. A diagnosis of depression is a guess: fear, psychosis or being brought by force could look the same. "Uncooperative" is a judgement about him, not a description. Writing nothing throws away the best evidence you have.
 :::
 
@@ -670,17 +670,17 @@ A full history often needs more than one meeting. It is never complete, and neve
 
 :::mcq
 Q: A young woman's mother insists on staying for the whole interview. The patient keeps glancing at her before answering. Best next step:
-- Continue; the mother is helpful
+- Continue; the mother is helpful and knows the whole story
 - *Thank the mother, then see the patient alone for part of the interview
-- Ask the mother to answer instead
-- End the interview
+- Ask the mother to answer instead, since the patient is shy
+- End the interview and ask them to come back on another day
 > Her glances say that she is not free to talk, so thank the mother and then see the patient alone for a part of the time. Continuing gets you the mother's version. Asking the mother to answer makes that worse. Ending the interview helps nobody, when a few private minutes would do.
 
 Q: On a ward you are about to interview an agitated man. Which seating is safest?
-- He sits between you and the door
+- He sits between you and the door, so that he feels free to go
 - *Both of you have a clear route to the door, with you nearer it
-- Door closed and locked for privacy
-- Sit very close to calm him
+- Door closed and locked for privacy, with the two of you alone
+- Sit very close to calm him, with a hand on his arm if needed
 > Both of you need a clear way out, and you sit nearer to it, so that nobody feels trapped and you can leave. If he sits between you and the door, you cannot. A locked door is dangerous for both. Sitting very close feels like a threat to an agitated person.
 :::
 
@@ -778,10 +778,10 @@ Write down strengths beside the problems. Then ask for the person's own goal, in
 
 :::mcq
 Q: A patient says, "Nobody understands what I am going through." The most empathic reply is:
-- "I understand exactly how you feel."
-- "Everyone feels that sometimes."
+- "I understand exactly how you feel. I went through something very similar last year."
+- "Everyone feels that sometimes. You will see that it gets better with a little time."
 - *"It sounds like you've been carrying this on your own. Tell me what it has been like."
-- "Let's stick to the questions."
+- "Let's stick to the questions. We have a lot to cover before the end of the hour."
 > She feels alone, and the best reply names that and asks for more. "I understand exactly how you feel" cannot be true and stops her from explaining. "Everyone feels that sometimes" makes her pain small. "Let's stick to the questions" says that the form matters more than she does.
 :::
 
@@ -865,17 +865,17 @@ If the answer is yes, go down the funnel. What do you hear? How many voices? Do 
 
 :::mcq
 Q: You want to know whether a patient hears voices without putting the idea in their head. Which question fits best early in the interview?
-- "Do you hear voices telling you to kill yourself?"
+- "Do you hear voices telling you to kill yourself? Many patients on this ward do, so you can tell me."
 - *"Sometimes when people are under stress, they hear or see things others don't. Has anything like that happened to you?"
-- "You hear voices, don't you?"
-- "Are you schizophrenic?"
+- "You hear voices, don't you? Your family has told me already, so please tell me what they say to you."
+- "Are you schizophrenic? I am asking because some of the things you said today made me think of it."
 > It first says that such things happen to people and then asks openly, so she can say yes or no without shame. "Voices telling you to kill yourself" jumps to one frightening detail before you know there are voices. "You hear voices, don't you?" leads. "Are you schizophrenic?" uses a label as an insult, and she could not answer it.
 
 Q: A talkative patient keeps drifting to old stories. The best technique to keep the history on track is:
-- Interrupting harshly
+- Interrupting harshly, so that they learn to keep to the point
 - *A brief summary, then a focused question that brings them back
-- Letting them talk for the full hour
-- Switching to a questionnaire
+- Letting them talk for the full hour, since every story matters
+- Switching to a questionnaire that they can fill in by themselves
 > A short summary shows that you heard, and the focused question brings the talk back. Interrupting harshly damages trust. Letting them talk for the full hour leaves the risk and the history unasked. Switching to a questionnaire gives up on the conversation.
 :::
 
@@ -1039,10 +1039,10 @@ For depression, one memory aid gives eight of the nine symptoms. The ninth is lo
 
 :::mcq
 Q: A man says his "tension" started "after the business loss", but his wife says he stopped sleeping two months before the loss. In the history you should:
-- Record only the patient's version
-- Record only the wife's version
+- Record only the patient's version, since it is his history
+- Record only the wife's version, since she is more reliable
 - *Record both, with their sources, and note the onset as uncertain
-- Ignore the dates
+- Ignore the dates, since the two of them cannot agree on one
 > Record both accounts, say who gave each, and mark the onset as uncertain until it is clear. Only the patient's version hides that sleep went first, so the illness may have led to the loss. Only the wife's version drops his own view. Ignoring the dates throws away the best clue to the cause.
 :::
 
@@ -1183,17 +1183,17 @@ Four more topics are easily missed: abuse in childhood, trouble with the law, mo
 
 :::mcq
 Q: In the family history, a patient mentions an uncle who "was mad and was taken to a temple for years". This most matters because:
-- It proves the patient has the same illness
+- It proves the patient has the same illness, which has now come down to the next generation
 - *It may point to a familial psychiatric illness, which you should clarify (symptoms, treatment, course)
-- It is irrelevant to the present illness
-- It is a cultural belief and should be left out
+- It is irrelevant to the present illness, because an uncle is not a close enough relative
+- It is a cultural belief and should be left out, so that the record stays strictly medical
 > "Mad" can mean anything, so clarify the symptoms, treatment and course, because an illness that runs in families changes risk and treatment. It does not prove the same illness, since most relatives of an ill person stay well. It is not irrelevant for the same reason. Being taken to a temple is where the family sought help, and does not make the illness a cultural belief.
 
 Q: A woman describes drinking "only on weekends". Which follow-up gives the most useful information?
-- "Is that a problem?"
+- "Is that a problem for you, or for anyone in your family?"
 - *"On a usual weekend, what do you drink, how much, and over how long?"
-- "Do you drink socially?"
-- "Why do you drink?"
+- "Do you drink socially, like most people do at weekends?"
+- "Why do you drink, when you know that it is bad for you?"
 > Kind, amount and time span let you work out how much she really drinks. "Is that a problem?" invites no. "Do you drink socially?" repeats a vague word. "Why do you drink?" can sound like blame, and gives no amount.
 :::
 
@@ -1366,17 +1366,17 @@ Much of the MSE is lost on a screen. You may not see walking, trembling hands, r
 
 :::mcq
 Q: An elderly woman is brought confused, with poor attention that varies through the day. Before a long psychiatric history, the priority is:
-- A detailed childhood history
+- A detailed childhood history from the family
 - *A medical assessment for delirium and its causes
-- Projective testing
-- Insight grading
+- Projective testing, to see what lies beneath
+- Insight grading, to plan how to explain it
 > Poor attention that changes through the day suggests delirium, a medical emergency, so the cause must be looked for first. A detailed childhood history can wait, and she could not give it now. Projective testing needs a clear mind. Grading insight means little while she is confused.
 
 Q: Interviewing a 14-year-old about self-harm, the best approach is:
-- Only talk to the parents
+- Only talk to the parents, who are responsible for her and will know what has been going on
 - *See the young person alone, explain the limits of confidentiality, then involve parents as needed
-- Promise to keep everything secret
-- Use only a questionnaire
+- Promise to keep everything secret, whatever she says, so that she feels able to talk freely
+- Use only a questionnaire, because young people write more honestly than they speak
 > Time alone with honest limits lets her talk, and lets you act if she is in danger. Talking only to the parents misses what they do not know. Promising to keep everything secret is a promise you may have to break. A questionnaire alone cannot build trust or a safety plan.
 :::
 
@@ -1433,10 +1433,10 @@ Every interviewer makes these errors for years. The way out is feedback. With th
 
 :::mcq
 Q: A trainee asks, "You're not suicidal, are you?" The main error is:
-- It is too open
+- It is too open, so she cannot answer
 - *It is a leading question that invites "no"
-- It is too long
-- It should be asked first
+- It is too long for an upset patient
+- It should be asked first, not later
 > "You're not suicidal, are you?" pushes her towards no, so it is a leading question. It is not too open: it is closed. Its length is not the problem. It need not be asked first either, but it must be asked neutrally: "Have you had thoughts of ending your life?"
 :::
 
@@ -1538,10 +1538,10 @@ Then talk the plan through with her, in her words, and build it on **her** goal.
 
 :::mcq
 Q: Which statement belongs in a formulation rather than the history?
-- "Onset 3 months ago after job loss"
-- "Father has depression"
+- "Onset 3 months ago after job loss, with low mood, poor sleep and loss of interest since then"
+- "Father has depression, treated for two years with tablets; mother and one younger sister are well"
 - *"A vulnerable perfectionist whose low mood was triggered by job loss and is kept going by withdrawal and rumination"
-- "Sleeps 4 hours a night"
+- "Sleeps 4 hours a night, wakes at 3 a.m., and has lost five kilos since the illness began"
 > It says who she is, what set the illness off and what keeps it going, so it explains. "Onset 3 months ago after job loss" is a fact for the present illness. "Father has depression" is family history. "Sleeps 4 hours a night" is one symptom. Those are the bricks, and the formulation is the house.
 :::
 

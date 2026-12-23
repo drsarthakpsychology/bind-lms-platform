@@ -149,11 +149,11 @@ A person who refuses tablets may ask for "the injection that works for a month".
 
 :::mcq
 Q: Why is esketamine given as a nasal spray rather than a tablet?
-- It tastes bad
+- It tastes bad, and many people with depression would stop taking a bitter tablet after a few days of treatment
 - *Swallowed, much of it would be destroyed on its first pass through the liver; the nose route avoids this and acts fast
-- Nasal sprays have no side effects
-- It cannot cross the blood-brain barrier
-> Swallowed, most of it is destroyed on the first pass; the nose goes round the liver and acts fast. Taste is not the reason. Nasal sprays do have side effects, such as a rise in blood pressure with esketamine. It does cross the blood-brain barrier; that is how it works.
+- Nasal sprays have no side effects, while a tablet of the same medicine would raise blood pressure and cause dizziness
+- It cannot cross the blood-brain barrier, so it has to travel along the nerves of the nose to get to the brain
+> Swallowed, most of it is destroyed on the first pass; the nose goes round the liver and acts fast. It does taste bad to many people, but a bitter tablet is not the reason. Nasal sprays do have side effects, such as a rise in blood pressure with esketamine. It does cross the blood-brain barrier from the blood, so it does not have to travel along nerves to get to the brain.
 :::
 
 ## 0.3 Half-life in plain words [core][starting]
@@ -216,10 +216,10 @@ A person who stops a short half-life medicine can feel ill within a day or two: 
 
 :::mcq
 Q: Medicine A has a half-life of 6 hours, medicine B of 6 days. Which is TRUE?
-- A takes longer to reach steady state
+- A takes longer to reach steady state and to wash out
 - *B takes longer to reach steady state and to wash out
-- Both settle after one dose
-- Half-life affects only side effects
+- Both settle after one dose and wash out in a day
+- Half-life affects only side effects, not timing
 > Both need 4 to 5 half-lives, so B, with 6 days, takes about a month to settle and to wash out. A needs only about a day, so it does not take longer. Neither settles after one dose. Half-life affects the level, the timing and the withdrawal, not only side effects.
 :::
 
@@ -296,11 +296,11 @@ Aripiprazole works in this way on dopamine. You will find it again in [[partial 
 
 :::mcq
 Q: Drug X needs 2 mg and drug Y needs 200 mg for the same antipsychotic effect, and both reach the same maximum benefit. Which is TRUE?
-- X is more effective
+- X is more effective; their potency is similar
 - *X is more potent; their efficacy is similar
-- Y is more potent
-- Y is more effective
-> X needs far fewer milligrams, so it is more potent; both reach the same maximum, so their efficacy is similar. X is not more effective, since the ceiling is the same. Y is less potent, because it needs more. Y is not more effective either, however large its dose looks.
+- Y is more potent; X is more effective
+- Y is more effective; X has fewer uses
+> X needs far fewer milligrams, so it is more potent; both reach the same maximum, so their efficacy is similar. X is not more effective, since the ceiling is the same. Y is less potent, because it needs more. Y is not more effective, whatever uses X has, and however large its dose looks.
 :::
 
 ## 0.5 Level check · Starting [starting]
@@ -317,9 +317,9 @@ Q: Pharmacokinetics is the study of:
 Q: The "M" in ADME stands for:
 - Movement
 - *Metabolism
-- Mood
+- Mood change
 - Membrane
-> M is for metabolism, the changing of a medicine, mostly in the liver. Movement is what "kinetics" means, but it is not the M. Mood and membrane are not stages.
+> M is for metabolism, the changing of a medicine, mostly in the liver. Movement is what "kinetics" means, but it is not the M. A mood change is an effect of a medicine, not a stage. Membrane is not a stage either.
 
 Q: Which route gives the fastest effect?
 - Tablet
@@ -329,17 +329,17 @@ Q: Which route gives the fastest effect?
 > Into a vein, the medicine is in the blood at once. A tablet must first be absorbed. A skin patch and a depot injection are slow on purpose.
 
 Q: The first-pass effect means:
-- A drug works on the first day
+- A drug works on the first day and then loses a part of its effect each week
 - *Part of a swallowed dose is broken down by the liver before reaching the body
-- The first dose is always the biggest
-- The kidneys remove the drug first
-> Part of a swallowed dose is broken down by the liver before it reaches the body. It is not about working on the first day. It does not mean that the first dose is the biggest. The kidneys come last, not first.
+- The first dose is always the biggest, so the body has to get used to the drug
+- The kidneys remove the drug first, before the liver has had any time to act
+> Part of a swallowed dose is broken down by the liver before it reaches the body. It is not that a drug works on the first day and loses its effect later. It does not mean that the first dose is always the biggest or that the body must get used to it. The kidneys do not remove the drug first; they come last, after the liver has had time to act.
 
 Q: Which route avoids the first pass?
-- Tablet
+- Coated tablet
 - *Nasal spray
 - Capsule
-- Syrup
+- Oral syrup
 > A nasal spray passes into the blood through the lining of the nose. A tablet, a capsule and a syrup are all swallowed, so they meet the liver first.
 
 Q: A medicine has a half-life of 1 day. After 3 days without a dose, what fraction is left?
@@ -357,10 +357,10 @@ Q: Steady state is reached after about:
 > It takes about 4 to 5 half-lives. After 1 half-life the level is only half way there. 20 is far too many. One week is right only for a medicine with a half-life of about a day and a half.
 
 Q: Short half-life medicines tend to cause:
-- No withdrawal
+- No withdrawal, even after a year of use
 - *Faster and stronger withdrawal when stopped
-- Longer build-up
-- More weight gain
+- Longer build-up with each new dose
+- More weight gain than the long ones
 > The level falls quickly, so withdrawal is faster and stronger. No withdrawal is wrong. Longer build-up belongs to a long half-life. Weight gain does not depend on half-life.
 
 Q: A full agonist:
@@ -371,25 +371,25 @@ Q: A full agonist:
 > A full agonist switches the receptor fully on, like the body's own messenger. To block is what an antagonist does. Part way on is a partial agonist. Below resting is an inverse agonist.
 
 Q: An inverse agonist:
-- Turns the receptor fully on
-- Blocks it without effect
+- Turns the receptor on as far as it will go
+- Sits on the receptor and has no effect at all
 - *Pushes the receptor below its resting activity
-- Destroys the receptor
-> An inverse agonist pushes the receptor below its resting activity. Fully on is a full agonist. A block without effect is an antagonist. No medicine here destroys the receptor.
+- Destroys the receptor so it cannot be used
+> An inverse agonist pushes the receptor below its resting activity. To turn it on as far as it will go is a full agonist. To sit there and have no effect is an antagonist. No medicine here destroys the receptor or stops it from being used again.
 
 Q: Potency describes:
-- The maximum possible effect
+- The maximum possible effect of a drug
 - *How much drug is needed for an effect
-- How long the drug lasts
-- How safe it is
+- How long the drug lasts in the body
+- How safe it is in an overdose
 > Potency is how much is needed for an effect. The maximum possible effect is efficacy. How long it lasts is half-life. How safe it is depends on the gap between help and harm.
 
 Q: Efficacy describes:
-- The milligram dose
+- The milligram dose of the usual tablet
 - *The maximum effect a drug can produce
-- The half-life
-- The price
-> Efficacy is the maximum effect. The milligram dose is about potency. Half-life is about time. Price is not a property of the medicine's action.
+- How long half of the drug stays there
+- The price of the drug for one month
+> Efficacy is the maximum effect. The milligram dose is about potency. How long half of it stays is the half-life. The price of the drug for a month is not a property of the medicine's action.
 
 Q: Which drug is mainly removed by the kidneys without liver metabolism?
 - Fluoxetine
@@ -399,18 +399,18 @@ Q: Which drug is mainly removed by the kidneys without liver metabolism?
 > Lithium is a simple salt that the kidneys remove unchanged. Fluoxetine, diazepam and olanzapine are all changed by the liver first.
 
 Q: Why is a depot injection useful?
-- It acts in seconds
+- It acts in seconds, so it helps in a sudden crisis
 - *It releases drug slowly for weeks, covering missed tablets
-- It has no side effects
-- It avoids the brain
-> A depot releases the medicine slowly for weeks, so a forgotten tablet does not matter. It does not act in seconds. It has the same side effects as the tablets. It must reach the brain to work.
+- It has no side effects, since it goes around the gut
+- It avoids the brain and works only on the body
+> A depot releases the medicine slowly for weeks, so a forgotten tablet does not matter. It does not act in seconds, so it is no help in a crisis. It has the same side effects as the tablets, though it goes around the gut. It does not avoid the brain; it must work there.
 
 Q: Which is a pharmacodynamic statement?
-- Smoking lowers clozapine levels
-- Lithium is removed by the kidneys
+- Smoking lowers clozapine levels by inducing an enzyme
+- Lithium is removed by the kidneys, not by the liver
 - *Mirtazapine blocks histamine receptors, causing sleepiness
-- Fluoxetine has a long half-life
-> Blocking histamine receptors is something the medicine does to the body. Smoking and clozapine levels, lithium and the kidneys, and the half-life of fluoxetine are all about what the body does to the medicine.
+- Fluoxetine has a long half-life and leaves slowly
+> Blocking histamine receptors is something the medicine does to the body. Smoking lowers clozapine levels through an enzyme, which is about what the body does to the medicine. Lithium and the kidneys that remove it are the same kind of statement. So is the long half-life of fluoxetine.
 :::
 
 # Part I · Beginner: the numbers behind the journey
@@ -486,11 +486,11 @@ Crushing a slow-release tablet sets free the whole day's dose at once. If someon
 
 :::mcq
 Q: A man on lurasidone takes it at bedtime on an empty stomach and his psychosis returns. The best explanation is:
-- Lurasidone does not work
+- Lurasidone does not work for him, and he needs another medicine
 - *Absorption is much lower without food, so his levels are too low
-- He is a CYP2D6 poor metaboliser
-- He has tolerance
-> Without a meal about half the lurasidone is lost, so his level is too low. The medicine worked before, so "does not work" is unfair to it. CYP2D6 hardly matters, because CYP3A4 clears lurasidone. Tolerance does not explain a return after a change in how he takes it.
+- He is a CYP2D6 poor metaboliser, so his levels are far too low
+- He has tolerance, so the same dose no longer blocks D2 enough
+> Without a meal about half the lurasidone is lost, so his level is too low. The medicine worked before, so "does not work for him" is unfair to it. Being a CYP2D6 poor metaboliser hardly matters, because CYP3A4 clears lurasidone. Tolerance, where the same dose no longer blocks D2, does not explain a return after a change in how he takes it.
 :::
 
 ## 1.2 Distribution, protein binding and the blood-brain barrier [core][beginner]
@@ -553,11 +553,11 @@ This explains two common complaints. Many medicines cause **nausea** in the firs
 
 :::mcq
 Q: Haemodialysis removes lithium well but removes little sertraline in overdose. Why?
-- Sertraline is more toxic
+- Sertraline is more toxic, so it damages the filter; lithium is mild and passes through without any harm
 - *Lithium has a small volume of distribution and no protein binding; sertraline is highly bound and mostly in tissues
-- Lithium is metabolised by the liver
-- Sertraline is not absorbed
-> Lithium stays in body water and rides on no protein, so the machine can reach it; sertraline is bound and hidden in tissue. That sertraline is more toxic is not the reason, and not true. Lithium is not metabolised by the liver. Sertraline is absorbed; it has simply left the blood.
+- Lithium is metabolised by the liver into small pieces that pass the filter; sertraline stays whole
+- Sertraline is not absorbed in an overdose, so there is nothing in the blood for the machine to remove
+> Lithium stays in body water and rides on no protein, so the machine can reach it; sertraline is bound and hidden in tissue. That sertraline is more toxic and damages the filter is not the reason, and not true. Lithium is not metabolised by the liver into small pieces, so that is not how it passes the filter. Sertraline is absorbed in an overdose; little is in the blood for the machine to remove because it has moved into tissue.
 :::
 
 ## 1.3 Metabolism: the CYP family, inhibitors and inducers [core][beginner]
@@ -639,11 +639,11 @@ Chewed tobacco such as gutkha is harmful in other ways, but it does not have thi
 
 :::mcq
 Q: A woman on clozapine starts fluvoxamine for OCD. The most likely result is:
-- Clozapine levels fall
+- Clozapine levels fall by about half
 - *Clozapine levels rise several-fold
-- No change
-- Fluvoxamine levels fall
-> Fluvoxamine blocks CYP1A2, the enzyme that clears clozapine, so the level can rise several-fold and cause fits. It does not fall; smoke does that. "No change" is a dangerous guess. The fluvoxamine level is not the problem here.
+- No change, as they use other enzymes
+- Fluvoxamine levels fall in a week
+> Fluvoxamine blocks CYP1A2, the enzyme that clears clozapine, so the level can rise several-fold and cause fits. It does not fall; smoke does that. "No change, as they use other enzymes" is a dangerous guess, because both use CYP1A2. The fluvoxamine level is not the problem here.
 :::
 
 :::mcq
@@ -704,11 +704,11 @@ This is why an older person can look well for a week on a new dose, and be confu
 
 :::mcq
 Q: A patient's dose is doubled. With linear kinetics, the time to reach the new steady state is:
-- Halved
+- Halved, because more goes in
 - *Unchanged, about 4 to 5 half-lives
-- Doubled
-- Instant
-> Time to steady state depends only on the half-life, so it stays about 4 to 5 half-lives. It is not halved, because a bigger dose does not hurry the climb. It is not doubled either. "Instant" is never true for a repeated dose.
+- Doubled, because there is more
+- Instant, from the first new dose
+> Time to steady state depends only on the half-life, so it stays about 4 to 5 half-lives. It is not halved, because more going in does not hurry the climb. It is not doubled either. "Instant, from the first new dose" is never true for a repeated dose.
 :::
 
 ## 1.5 Loading doses and therapeutic drug monitoring [core][beginner]
@@ -777,11 +777,11 @@ A number never stands alone. Write next to it the hour of the last dose, the hou
 
 :::mcq
 Q: Why is a level drawn 2 hours after a dose misleading for most drugs?
-- The lab cannot measure it
+- The lab cannot measure a drug so soon after the tablet was taken
 - *It catches the peak, not the trough the reference range is based on
-- It is always too low
-- Drugs are not absorbed in 2 hours
-> At 2 hours the level is near its peak, and the reference range was made for the trough. The lab can measure it without trouble. It is usually too high, not too low. Most medicines are at least partly absorbed in 2 hours, which is exactly the problem.
+- It is always too low, because the drug is still in the stomach
+- Drugs are not absorbed in 2 hours, so nothing is there to find
+> At 2 hours the level is near its peak, and the reference range was made for the trough. The lab can measure a drug so soon after a tablet without trouble. It is usually too high, not too low, because little of the drug is still in the stomach. Most drugs are at least partly absorbed in 2 hours, so there is something to find, which is exactly the problem.
 :::
 
 ## 1.6 Special populations [core][beginner]
@@ -856,11 +856,11 @@ Twelve or more right out of fifteen (80%) opens the Advanced level.
 
 :::mcq
 Q: Bioavailability is:
-- The time to peak level
+- The time a drug takes to reach its peak level in blood
 - *The fraction of a dose reaching the circulation unchanged
-- The half-life
-- The protein-bound fraction
-> Bioavailability is the share of a dose that reaches the blood unchanged. Time to peak is about speed. Half-life is about leaving. The protein-bound share is about distribution.
+- The time in which half of the drug leaves the body
+- The fraction of a drug that is bound to blood proteins
+> Bioavailability is the share of a dose that reaches the blood unchanged. The time to reach the peak level is about speed. The time in which half of it leaves is the half-life. The fraction bound to proteins is about distribution.
 
 Q: Which drug must be taken with a meal for good absorption?
 - Escitalopram
@@ -905,11 +905,11 @@ Q: Which is a strong CYP2D6 inhibitor?
 > Paroxetine is a strong blocker of CYP2D6, like fluoxetine and bupropion. Sertraline at low dose is a weak one. Mirtazapine blocks it very little. Lithium does not meet liver enzymes at all.
 
 Q: Rifampicin added to quetiapine will:
-- Raise quetiapine levels
+- Raise quetiapine levels sharply
 - *Lower quetiapine levels sharply
-- Not affect it
-- Cause serotonin syndrome
-> Rifampicin builds CYP3A4, and quetiapine falls sharply. It does not raise it. "Not affect it" would leave the patient without treatment. Serotonin syndrome has nothing to do with this pair.
+- Not affect quetiapine levels
+- Cause serotonin syndrome in days
+> Rifampicin builds CYP3A4, and quetiapine falls sharply. It does not raise it. "Not affect quetiapine levels" would leave the patient without treatment. Serotonin syndrome has nothing to do with this pair.
 
 Q: Induction of liver enzymes typically takes:
 - Minutes
@@ -926,25 +926,25 @@ Q: If clearance halves and the dose stays the same, the steady-state level:
 > The steady level is the dose rate divided by clearance, so half the clearance means double the level. It would halve only if clearance doubled. It cannot stay the same or fall to zero while the doses go on.
 
 Q: Half-life equals 0.693 multiplied by:
-- Dose ÷ clearance
+- Dose ÷ clearance of the drug
 - *Volume of distribution ÷ clearance
-- Clearance ÷ volume
-- Bioavailability ÷ dose
+- Clearance ÷ volume of distribution
+- Bioavailability ÷ total dose
 > Half-life is 0.693 × volume of distribution ÷ clearance. Dose ÷ clearance is not a time. Clearance ÷ volume is upside down. Bioavailability ÷ dose has no meaning here.
 
 Q: A loading dose is used to:
-- Reduce side effects
+- Reduce early side effects
 - *Reach the target level quickly
 - Lengthen the half-life
-- Avoid TDM
-> It reaches the target level quickly. It tends to increase early side effects, not reduce them. It does not change the half-life. It does not replace monitoring.
+- Avoid checking blood levels
+> It reaches the target level quickly. It tends to increase early side effects, not reduce them. It does not change the half-life. It does not mean that you can avoid checking levels.
 
 Q: A clozapine level is most useful when:
-- The patient is well with no concerns
+- The patient is well and takes the same dose with no concerns
 - *Response is poor, toxicity is suspected, or smoking changes
-- Every day
-- Never
-> A level answers a question: poor response, possible poisoning, or a change in smoking. In a well person with no concerns it is less useful. Every day is pointless, and "never" throws away a good tool.
+- Every day of treatment, even when nothing has changed
+- Never, since how the patient feels shows the level
+> A level answers a question: poor response, possible poisoning, or a change in smoking. In a well person with no concerns it is less useful. Every day of treatment is pointless when nothing has changed. "Never" throws away a good tool: how the patient feels does not show the level.
 
 Q: In liver disease, the preferred benzodiazepine is:
 - Diazepam

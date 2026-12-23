@@ -77,17 +77,17 @@ Answer every question before looking back. Your best score is saved.
 
 :::mcq
 Q: A woman watches hours of news footage of a bombing in another city and later has nightmares. Under DSM-5-TR, this exposure:
-- Meets criterion A
+- Meets criterion A, because the event itself involved real deaths and injuries
 - *Does not meet criterion A, because media exposure counts only when work-related
-- Counts if the nightmares last a month
-- Counts if she knows someone there
+- Counts if the nightmares last a month and get in the way of her daily work
+- Counts if she knows someone there, even if that person was not harmed at all
 > News footage counts only when watching it is part of her work, so criterion A is not met. "Meets criterion A" ignores that rule. A month of nightmares does not change what the event was. Knowing someone there would count only if a close person had been harmed, and then the route is learning about it, not the footage.
 
 Q: Which is an intrusion symptom?
-- Avoiding the hospital
+- Avoiding the hospital for months
 - *Marked physical reactions to reminders
-- Loss of interest
-- Hypervigilance
+- Loss of interest in old hobbies
+- Hypervigilance in crowded places
 > A strong body reaction to a reminder is intrusion. Avoiding the hospital is avoidance. Loss of interest belongs to thinking and mood. Hypervigilance is arousal.
 
 Q: Which is NOT a cluster D symptom?
@@ -105,10 +105,10 @@ Q: A soldier has full PTSD only nine months after a blast. The specifier is:
 > The full picture came at nine months, past the 6-month mark, so it is delayed expression. "With dissociative symptoms" needs depersonalisation or derealisation. "Acute" and "Chronic" are not PTSD specifiers in DSM-5-TR.
 
 Q: Two weeks after an assault, a woman meets nine of 14 trauma symptoms. The diagnosis is:
-- PTSD
+- PTSD, early onset
 - *Acute stress disorder
 - Adjustment disorder
-- Complex PTSD
+- Complex PTSD, mild
 > Two weeks is within 3 days to 1 month, and nine of 14 symptoms are met, so it is acute stress disorder. PTSD needs more than a month. Adjustment disorder is not used when another disorder fits. Complex PTSD needs PTSD plus three further problems.
 
 Q: After his shop failed, a man is unusually low and anxious and stops functioning, starting within 6 weeks. The best diagnosis is:
@@ -119,45 +119,45 @@ Q: After his shop failed, a man is unusually low and anxious and stops functioni
 > A failed shop is a stressor, not a trauma, and it began within 3 months, so adjustment disorder fits. PTSD and acute stress disorder both need a criterion A trauma. Prolonged grief disorder needs a death.
 
 Q: Which feature favours complex PTSD over borderline personality disorder?
-- Frantic efforts to avoid abandonment
-- Unstable identity
+- Frantic efforts to avoid abandonment by a partner
+- Unstable identity, with sudden changes of goals and values
 - *A stable, deeply negative self-concept and avoidance of closeness
-- Recurrent self-harm
+- Recurrent self-harm after arguments with close people
 > A steadily negative self and staying away from closeness point to complex PTSD. Frantic efforts to avoid abandonment and an unstable identity are typical of borderline personality disorder. Recurrent self-harm is also more typical of it.
 
 Q: Which is the best predictor of PTSD after trauma among these?
-- Higher education
+- Higher education or a good job
 - *Low social support afterwards
-- Being male
-- Living in a city
+- Being male, at any age at all
+- Living in a city, not a village
 > Low social support afterwards is one of the strongest predictors. Higher education is linked with lower risk. Being male is linked with lower risk too. Living in a city is not an established predictor.
 
 Q: In Ehlers and Clark's model, a key target of therapy is:
-- Increasing avoidance
+- Increasing avoidance, so that the memory is set off less often each week
 - *Updating the meaning of hotspots and discriminating "then" from "now"
-- Prescribing benzodiazepines
-- Stopping all talk about trauma
+- Prescribing benzodiazepines, so that the memory loses its feeling of fear
+- Stopping all talk about trauma, so that the wound has some time to close
 > Updating the hotspots and telling "then" from "now" lowers the sense of current threat. More avoidance would keep PTSD going. Benzodiazepines are not part of the model and are best avoided. Stopping all talk about the trauma is another form of avoidance.
 
 Q: Dual representation theory says flashbacks arise because:
-- Memories are erased
+- Memories are erased by the shock, and the mind fills in the gaps
 - *Sensory-bound trauma memories are poorly linked to contextual memory
-- The hippocampus is too large
-- Cortisol is high
+- The hippocampus is too large and stores far too many details
+- Cortisol is high for years and keeps the memory fresh and vivid
 > Sensory memories that are poorly tied to their context come back as if now. The memories are not erased, since they return too often. The hippocampus is smaller on average, not too large. High cortisol is not part of this theory.
 
 Q: In typical PTSD, the amygdala is:
-- Under-responsive
+- Under-responsive, with a prefrontal brake that is too strong
 - *Hyperresponsive, with weak prefrontal inhibition
-- Removed
-- Normal
+- Removed from the circuit by the shock of the event
+- Normal in its response, as in people without PTSD
 > The amygdala reacts too strongly and the prefrontal brake is weak. "Under-responsive" is nearer to the dissociative subtype, where control is too strong. It is not removed. "Normal" does not fit the usual findings.
 
 Q: HPA findings in PTSD typically include:
-- High cortisol with reduced feedback
+- High cortisol with reduced negative feedback
 - *Normal or low cortisol with enhanced negative feedback
-- Absent cortisol
-- Raised thyroxine
+- Absent cortisol, with no feedback at all
+- Raised thyroxine with normal cortisol
 > Normal or low cortisol with stronger feedback is typical. High cortisol with reduced feedback is the melancholic depression pattern. Cortisol is not absent, which would be a medical emergency. Raised thyroxine is a thyroid problem.
 
 Q: The recommended early response to a disaster is:
@@ -168,17 +168,17 @@ Q: The recommended early response to a disaster is:
 > Psychological first aid is recommended for the early days. Debriefing for all does not prevent PTSD and may harm. Benzodiazepines sedate and can cause dependence. Therapy for all wastes help on people who would recover by themselves.
 
 Q: Which therapy uses a "flowers and stones" lifeline?
-- CPT
-- PE
+- CPT, a cognitive therapy
+- PE, an exposure therapy
 - *Narrative exposure therapy
-- EMDR
+- EMDR, with eye movements
 > The lifeline of flowers and stones belongs to narrative exposure therapy. CPT works with stuck points and worksheets. PE works with imaginal and in vivo exposure. EMDR uses bilateral stimulation.
 
 Q: Prolonged exposure therapy includes:
-- Only medication
+- Only medication, taken daily
 - *Imaginal and in vivo exposure
-- Hypnosis
-- Only relaxation
+- Hypnosis to recover memories
+- Only relaxation and breathing
 > Imaginal exposure faces the memory, and in vivo exposure faces safe situations. Medication is not part of the method. Hypnosis is not used. Relaxation alone is not exposure, though breathing may be taught.
 
 Q: Which medicine should generally be avoided for PTSD?
@@ -189,17 +189,17 @@ Q: Which medicine should generally be avoided for PTSD?
 > Clonazepam is a benzodiazepine, does not treat the core symptoms and may worsen the outcome. Sertraline, venlafaxine and fluoxetine are all used for PTSD.
 
 Q: Prazosin for PTSD nightmares:
-- Is universally effective
+- Is universally effective, and works from the first night
 - *Had a negative large trial in 2018 but is still used selectively
-- Is a benzodiazepine
-- Is contraindicated in all PTSD
+- Is a benzodiazepine, so it can cause dependence in weeks
+- Is contraindicated in all PTSD, because it lowers blood pressure
 > The large trial of 2018 was negative, yet it is still used in selected people. It is not universally effective. It is an alpha-1 blocker, not a benzodiazepine. It is not forbidden in all PTSD, but needs care with low blood pressure.
 
 Q: ICD-11 PTSD differs from DSM-5-TR by:
-- Adding more mood items
+- Adding more mood items, such as guilt, shame and loss of interest
 - *Focusing on re-experiencing, avoidance and sense of current threat
-- Requiring 12 months
-- Including adjustment disorder
+- Requiring 12 months of symptoms before the diagnosis can be made
+- Including adjustment disorder as a milder form of the same illness
 > ICD-11 keeps re-experiencing, avoidance and a sense of current threat. It removes mood items and does not add them. It asks for several weeks, not 12 months. Adjustment disorder is a separate diagnosis.
 
 Q: In ICD-11, prolonged grief disorder requires at least:
@@ -210,7 +210,7 @@ Q: In ICD-11, prolonged grief disorder requires at least:
 > ICD-11 asks for at least 6 months. One month is far too early. Twelve months is the DSM-5-TR rule for adults. Twenty-four months is not used by either.
 
 Q: A paramedic who repeatedly sees fatal injuries develops PTSD. Her exposure is under which route?
-- Direct
+- Direct, since she is there at the scene
 - Witnessing a stranger only once
 - *Repeated or extreme exposure to aversive details
 - Learning of a close friend's death
@@ -224,30 +224,30 @@ Q: Which is true about acute stress disorder?
 > It predicts PTSD only moderately. "Everyone with it develops PTSD" is wrong, because many recover. It lasts at most a month. It does need a trauma, by criterion A.
 
 Q: Vicarious traumatisation refers to:
-- Trauma from a car accident
+- Trauma from a car accident in which the helper was hurt along with others
 - *Changes in a helper's beliefs and emotions from repeated exposure to others' trauma
-- A personality disorder
-- Faking symptoms
+- A personality disorder that is common in people who choose helping work
+- Faking symptoms so as to be moved away from difficult cases and long shifts
 > A helper's beliefs and feelings change after hearing many trauma stories. A car accident is direct trauma. It is not a personality disorder. It is real, and has nothing to do with faking symptoms.
 
 Q: Which statement on MDMA-assisted therapy is accurate as of November 2026?
-- Approved in India
-- Approved by the FDA in 2024
+- Approved in India since 2025, for use only in a few licensed psychiatric hospitals
+- Approved by the FDA in 2024, for adults who had not improved with two other treatments
 - *Declined by the FDA in 2024; a resubmission was reported in 2026 with no decision announced
-- Shown to be ineffective
+- Shown to be ineffective, with no difference from placebo in either of the large trials
 > The FDA declined it in 2024, and a resubmission was reported in 2026 with no decision yet. It is not approved in India. It was not approved in 2024. It was not shown to be ineffective either, since the trials were positive but had serious weaknesses.
 
 Q: The best-supported treatment for childhood PTSD is:
-- Benzodiazepines
+- Benzodiazepines at a dose set by body weight
 - *Trauma-focused CBT with caregiver involvement
-- Play only
-- Waiting
+- Play only, with no mention of the event at all
+- Waiting, since children forget such events
 > Trauma-focused CBT with the caregiver has the best support. Benzodiazepines are not a treatment for childhood PTSD. Play helps a child settle, but play only is not enough for PTSD. Waiting leaves an ill child untreated.
 
 Q: A child raised in a neglectful institution who rarely seeks comfort and shows little positive emotion most likely has:
-- DSED
+- DSED, the overfriendly type
 - *Reactive attachment disorder
-- Autism
+- Autism spectrum disorder
 - Separation anxiety disorder
 > The withdrawn child who seldom seeks comfort has reactive attachment disorder. DSED is the opposite, overly familiar with strangers. Autism does not come from neglect, and has repetitive behaviour or narrow interests. In separation anxiety disorder the child clings to a loved person.
 

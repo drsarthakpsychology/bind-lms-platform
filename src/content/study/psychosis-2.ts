@@ -88,10 +88,10 @@ Now place each clue in its group. For each one ask: is it inherited, did it affe
 
 :::mcq
 Q: The stress-vulnerability model proposes that schizophrenia appears when:
-- Stress alone is severe enough
-- Genes alone are present
+- Stress alone is severe enough to cause it
+- Genes alone are present in enough numbers
 - *Stress acts on an underlying vulnerability
-- Parents are cold
+- Parents are cold in the first years of life
 > Stress acting on an underlying vulnerability is the model. Stress alone is not enough for most people, and genes alone are not either, as identical twins show. Cold parents do not cause schizophrenia. That old idea did great harm to mothers.
 :::
 
@@ -180,10 +180,10 @@ Every person has their own early signs, and they tend to repeat. For one it is t
 
 :::mcq
 Q: Which factor predicts a poorer prognosis?
-- Acute onset
-- Clear precipitant
+- Acute onset over some days
+- Clear precipitant at the start
 - *Prominent negative symptoms
-- Married status
+- Married status before the illness
 > Prominent negative symptoms predict poorer work and social life, and medicine helps them least. Acute onset, a clear precipitant and married status all point to a better outlook.
 :::
 
@@ -386,10 +386,10 @@ Nisha's parents want certainty. You cannot give that. Decide what you can give.
 
 :::mcq
 Q: Which statement about clinical high-risk states is correct?
-- Almost all develop schizophrenia
+- Almost all develop schizophrenia within a year or two of the first visit
 - *Most do not develop psychosis, but many need help for other problems
-- Antipsychotics are first-line
-- They are diagnosed by brain scan
+- Antipsychotics are first-line, and should be started at the first visit
+- They are diagnosed by brain scan, well before any symptom can be seen
 > Most do not develop psychosis, yet many need help for depression, anxiety or study problems. "Almost all develop schizophrenia" is false. Antipsychotics are not first-line here. No brain scan can diagnose it: it is found by a careful interview.
 :::
 
@@ -462,10 +462,10 @@ Trials so far are promising. It needs trained therapists and special software, s
 
 :::mcq
 Q: In CBTp, which belief would therapy most likely target to reduce distress from voices?
-- That the voices exist
+- That the voices exist, although no one else can hear them
 - *That the voice is all-powerful and must be obeyed
-- That the person has an illness
-- That medicine is unnecessary
+- That the person has an illness that needs some treatment
+- That medicine is unnecessary once the voices are quieter
 > The belief that the voice is all-powerful and must be obeyed drives the fear, so therapy works there. Whether the voices exist is not argued. Beliefs about having an illness or about medicine may be discussed, but they do not make the voice frightening.
 :::
 
@@ -684,10 +684,10 @@ A colleague offers something "to calm him". Think about what you have just read,
 
 :::mcq
 Q: Malignant catatonia is distinguished by:
-- Mutism only
+- Mutism only, with normal pulse and temperature
 - *Fever and autonomic instability, making it life-threatening
-- Response to haloperidol
-- Hallucinations
+- Response to haloperidol within the first few hours
+- Hallucinations, mostly of voices that give orders
 > Fever and autonomic instability, meaning an unstable pulse and blood pressure, make it life-threatening. Mutism only can occur in any catatonia. Response to haloperidol is wrong, because haloperidol may worsen it. Hallucinations are not part of the definition.
 :::
 
@@ -698,8 +698,8 @@ A score of 80% or more opens the Advanced level.
 Q: Criterion A of schizophrenia requires two or more symptoms, including at least one of:
 - Negative symptoms or catatonia
 - *Delusions, hallucinations or disorganised speech
-- Depression or mania
-- Cognitive impairment
+- Depression or mania in the same month
+- Cognitive impairment shown on testing
 > At least one must be delusions, hallucinations or disorganised speech. Negative symptoms or catatonia count towards the two, but cannot stand alone. Depression or mania points to a mood disorder. Cognitive impairment is common but is not in criterion A.
 
 Q: Total duration of continuous signs for DSM-5-TR schizophrenia is at least:
@@ -718,9 +718,9 @@ Q: Psychosis for 3 months with no mood episodes is:
 
 Q: Brief psychotic disorder lasts:
 - *At least 1 day but less than 1 month
-- 1 to 6 months
-- 6 months or more
-- Less than a day
+- 1 to 6 months, with full recovery
+- 6 months or more, with some decline
+- Less than a day, often a few hours only
 > At least 1 day but less than 1 month, with full return to the earlier level. From 1 to 6 months is schizophreniform disorder. At 6 months or more think of schizophrenia. Less than a day is too short.
 
 Q: Schizoaffective disorder requires delusions or hallucinations without a mood episode for at least:
@@ -731,10 +731,10 @@ Q: Schizoaffective disorder requires delusions or hallucinations without a mood 
 > Two weeks without a mood episode, with mood episodes for most of the illness. One day is too short to count. Six months belongs to schizophrenia. One year is not a rule here.
 
 Q: Which suggests an organic cause of psychosis?
-- Third-person voices in clear consciousness
+- Third-person voices heard in clear consciousness
 - *Seizures, dyskinesias and fluctuating consciousness
-- Gradual withdrawal over a year
-- Family history of schizophrenia
+- Gradual withdrawal over a year or longer
+- Family history of schizophrenia in a parent
 > Seizures, abnormal movements and fluctuating consciousness suggest encephalitis or delirium. Third-person voices in clear consciousness, gradual withdrawal over a year and a family history of schizophrenia all fit a primary illness.
 
 Q: The twin heritability of schizophrenia is about:
@@ -745,17 +745,17 @@ Q: The twin heritability of schizophrenia is about:
 > It is about 80%, among the highest in psychiatry. The figures 10%, 30% and 50% are too low. Do not confuse it with the twin's own risk, which is about 40 to 50%.
 
 Q: Which is a poor prognostic factor?
-- Acute onset
-- Prominent mood symptoms
+- Acute onset over a few days or a week
+- Prominent mood symptoms from the start
 - *Long duration of untreated psychosis
-- Good premorbid functioning
+- Good premorbid functioning at work
 > A long duration of untreated psychosis predicts a worse outcome. Acute onset, prominent mood symptoms and good premorbid functioning all predict a better one.
 
 Q: High expressed emotion includes:
-- Warmth and praise
+- Warmth and praise, given often and in front of others
 - *Critical comments, hostility and emotional over-involvement
-- Silence
-- Religious belief
+- Silence at meals, with little talk between the members
+- Religious belief that shapes how the illness is seen
 > The three parts are criticism, hostility and over-involvement, and together they roughly double relapse. Warmth and praise protect. Silence and religious belief are not part of the measure.
 
 Q: The earliest-onset extrapyramidal side effect is:
@@ -766,9 +766,9 @@ Q: The earliest-onset extrapyramidal side effect is:
 > Acute dystonia comes within hours to days. Akathisia follows in days to weeks, parkinsonism in weeks, and tardive dyskinesia after months to years.
 
 Q: Fever, rigidity, confusion and raised CK on an antipsychotic suggest:
-- Akathisia
+- Akathisia from a high dose
 - *Neuroleptic malignant syndrome
-- Tardive dyskinesia
+- Tardive dyskinesia, early
 - Serotonin syndrome
 > This is neuroleptic malignant syndrome, an emergency. Akathisia is restlessness without fever. Tardive dyskinesia is late mouth and tongue movement. Serotonin syndrome follows serotonin medicines and shows jerks and brisk reflexes.
 
@@ -780,10 +780,10 @@ Q: Antipsychotics for clinical high-risk young people are:
 > They are not routinely recommended: review and CBT come first. So they are not first-line, not required by law, and not given to all with a family history.
 
 Q: Treatment-resistant schizophrenia is defined by failure of at least:
-- One antipsychotic for 1 week
+- One antipsychotic for 1 week at a normal dose
 - *Two adequate antipsychotic trials with confirmed adherence
 - Three antipsychotics including clozapine
-- Psychotherapy alone
+- Psychotherapy alone, after ten or more sessions
 > Two adequate trials with confirmed adherence, and then clozapine. One antipsychotic for 1 week is no trial at all. Three including clozapine describes a later stage. Psychotherapy alone is not part of the definition.
 
 Q: Stopping smoking in a patient on clozapine is likely to:

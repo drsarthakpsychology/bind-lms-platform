@@ -3,82 +3,82 @@ export const part1 = String.raw`
 # Part I · Starting: why we act and what we feel
 
 ## 1.1 What motivation is: push, pull and the body's balance [core][starting]
-**Motivation** is whatever starts behaviour, gives it a direction, keeps it going and decides how hard we try. Psychologists usually split it into three measurable parts:
-- **Activation**: whether you start at all.
-- **Direction**: which goal you choose among many.
-- **Intensity and persistence**: how much effort you put in, and for how long.
+Two students in the same hostel have the same exam on Monday. One opens her book at six in the morning. The other means to, and at noon he is still scrolling. They have the same exam and the same books. What differs is their **motivation**.
 
-:::widget figure
-{"id": "hypothalamus"}
+:::define Motivation
+Motivation is whatever starts our behaviour, points it at a goal and keeps it going.
 :::
 
-A motive is never seen directly. We **infer** it from behaviour, the way a doctor infers fever from a thermometer. That is why every theory of motivation is really a theory about what explains the pattern of behaviour we can see.
+### Three things motivation explains
+When you say that someone is motivated, you may mean any of three things:
+- **Activation**: do you start at all?
+- **Direction**: which goal do you choose, out of many?
+- **Intensity and persistence**: how hard do you try, and for how long?
 
-### Push and pull
-The oldest split in the field is between forces that **push** from inside (needs, drives, instincts) and forces that **pull** from outside (incentives, rewards, goals). A hungry student is pushed by hunger and pulled by the smell of vada pav at the college gate. Most real behaviour is both.
+This helps in the clinic too. A father says, "My son has no motivation." Ask which of the three he means. Perhaps the boy cannot start. Perhaps he starts well and stops after ten minutes. Perhaps he has plenty of energy, but all of it goes to cricket.
 
-### Instinct theory: the first answer
-Early psychologists such as **William McDougall** (1908) and William James explained behaviour by listing **instincts**: inborn, unlearned, goal-directed patterns found in every member of a species. McDougall listed instincts like flight, curiosity, pugnacity and parental care, each tied to an emotion.
+### We never see a motive
+A doctor cannot see fever itself. She reads it from a thermometer. In the same way, nobody can see a [[motive = a reason inside a person that moves them towards a goal]]. We [[infer = to work out something we cannot see from something we can see]] it from what the person does.
 
-The theory collapsed for two reasons. First, the lists grew to thousands of "instincts", one for each behaviour. Second, it was **circular**: "Why does he fight? Because of a fighting instinct. How do we know he has one? Because he fights." Naming a behaviour is not explaining it. The idea of inborn, species-wide patterns survived in ethology (fixed action patterns) and later in evolutionary psychology.
+So be careful. "He came late because he does not care" is a guess about a motive. The bus may have broken down. A good clinician states what she saw first, and offers the motive as an idea to check.
 
-### Drive-reduction theory and homeostasis
-**Walter Cannon** (1932) coined **homeostasis**: the body keeps internal states such as temperature, blood sugar and water within a narrow range. **Clark Hull** (1943) built a theory on it:
-1. A biological **need** (lack of water) creates a **drive**, an unpleasant state of tension (thirst).
-2. The drive energises behaviour.
-3. Any behaviour that **reduces the drive** is reinforced, so it is learned.
+### Push from inside, pull from outside
+Some forces **push** us from inside. Hunger, thirst and pain are examples. Other forces **pull** us from outside, such as a prize, a smell or a person we want to meet. An outside thing that pulls is called an [[incentive = something outside us that attracts us, such as food, money or praise]].
 
-Hull separated **primary drives** (hunger, thirst, pain avoidance, sex) from **secondary (acquired) drives** learned by association, such as the drive for money, which reduces many primary drives. He even wrote it as a formula: the strength of a response depends on habit strength multiplied by drive, so with zero drive, no habit, however strong, produces behaviour.
-
-:::analogy The thermostat
-Drive reduction works like an air-conditioner thermostat. When the room drifts away from the set temperature, the machine switches on; once it is back, it switches off. Hunger, thirst and the need for warmth behave a lot like this.
-:::
+Most behaviour has both. A hungry student is pushed by hunger and pulled by the smell of vada pav at the college gate. For each card below, ask one question. Is something missing in the body, or is something attractive waiting outside?
 
 :::widget sort
-{
-  "prompt": "Push or pull? Sort each force behind the behaviour.",
-  "buckets": ["Push from inside (need or drive)", "Pull from outside (incentive)"],
-  "items": [
-    { "text": "A labourer in Surat drinks two glasses of water after a shift in the sun", "bucket": 0 },
-    { "text": "A student studies late because the topper gets a scholarship", "bucket": 1 },
-    { "text": "A baby cries when its blood sugar drops", "bucket": 0 },
-    { "text": "You order dessert though you are full, because it looks delicious", "bucket": 1, "why": "No need is being reduced; the food's appeal pulls you. Drive theory cannot explain eating when full." },
-    { "text": "A runner in Nairobi trains for a medal and a sponsorship deal", "bucket": 1 },
-    { "text": "A person in a cold room shivers and looks for a blanket", "bucket": 0 }
-  ]
-}
+{"prompt":"Push or pull? Sort each force behind the behaviour.","buckets":["Push from inside (need or drive)","Pull from outside (incentive)"],"items":[{"text":"A labourer in Surat drinks two glasses of water after a shift in the sun","bucket":0},{"text":"A student studies late because the topper gets a scholarship","bucket":1},{"text":"A baby cries when its blood sugar drops","bucket":0},{"text":"You order dessert though you are full, because it looks delicious","bucket":1,"why":"No need is being reduced; the food's appeal pulls you. Drive theory cannot explain eating when full."},{"text":"A runner in Nairobi trains for a medal and a sponsorship deal","bucket":1},{"text":"A person in a cold room shivers and looks for a blanket","bucket":0}]}
 :::
 
+### Instincts: the first answer, and why it failed
+Early psychologists, among them **William McDougall** and William James, explained behaviour by [[instincts = inborn patterns of behaviour that every member of a species shows without learning them]]. McDougall listed flight, curiosity, fighting and parental care, and tied each one to an emotion.
+
+The idea collapsed for two reasons. First, the lists had no end. Soon there were thousands of "instincts", one for every action. Second, the explanation went round in a circle. "Why does he fight? He has a fighting instinct. How do we know? Because he fights." That gives the behaviour a new name. It does not explain it.
+
+One part of the idea survived. Animals do have inborn patterns shared by a whole species, and people who study animal behaviour still describe them.
+
+### Drives: the body wants balance
+The next answer began with the body. **Walter Cannon** noticed that the body holds its temperature, blood sugar and water within a narrow range. He called this [[homeostasis = the body keeping its inner state, such as temperature and water, within a narrow range]]. An air conditioner works in the same way. It switches on when the room gets too warm, and off when the room is right again.
+
+**Clark Hull** built a theory of motivation on this:
+1. The body lacks something, such as water. This is a **need**.
+2. The need creates a [[drive = an unpleasant inner tension that pushes a person to act]], such as thirst.
+3. The drive gives energy, and the person acts.
+4. An act that lowers the drive is learned, because relief rewards it.
+
+This is **drive-reduction theory**. The link between relief and learning is the same one you meet in [[learning from consequences -> learning-memory/1.3]].
+
+:::widget link
+{"figure":"hypothalamus","title":"The hypothalamus","note":"This small area at the base of the brain reads the body's water, heat and sugar. It is where balance is watched."}
+:::
+
+### Follow the loop once
+Start at the need and go round. Notice the last step. Relief teaches us what to do next time.
 
 :::widget flow
-{
-  "title": "Hull's drive-reduction loop",
-  "layout": "cycle",
-  "nodes": [
-    { "id": "need", "label": "Need", "detail": "A biological deficit, such as low body water after a long shift in the sun." },
-    { "id": "drive", "label": "Drive", "detail": "An unpleasant state of tension (thirst) that energises the body." },
-    { "id": "act", "label": "Behaviour", "detail": "Whatever the animal or person does: looking for water, walking to the tap." },
-    { "id": "reduce", "label": "Drive reduced", "detail": "Drinking lowers the tension and restores balance (homeostasis)." },
-    { "id": "learn", "label": "Learning", "detail": "The behaviour that reduced the drive is reinforced, so it is more likely next time." }
-  ],
-  "edgeLabels": { "need>drive": "creates", "drive>act": "energises", "act>reduce": "succeeds", "reduce>learn": "reinforces" },
-  "caption": "The loop explains thirst and hunger well; it cannot explain why we seek excitement when no need is pressing."
-}
+{"title":"Hull's drive-reduction loop","layout":"cycle","nodes":[{"id":"need","label":"Need","detail":"A biological deficit, such as low body water after a long shift in the sun."},{"id":"drive","label":"Drive","detail":"An unpleasant state of tension (thirst) that energises the body."},{"id":"act","label":"Behaviour","detail":"Whatever the animal or person does: looking for water, walking to the tap."},{"id":"reduce","label":"Drive reduced","detail":"Drinking lowers the tension and restores balance (homeostasis)."},{"id":"learn","label":"Learning","detail":"The behaviour that reduced the drive is reinforced, so it is more likely next time."}],"edgeLabels":{"need>drive":"creates","drive>act":"energises","act>reduce":"succeeds","reduce>learn":"reinforces"},"caption":"The loop explains thirst and hunger well. It cannot explain why we look for excitement when the body lacks nothing."}
 :::
 
-### Where drive theory fails
-Drive reduction explains eating and drinking well. It cannot explain why people **seek tension**: climbing mountains, watching horror films, solving puzzles for fun, or eating dessert when full. Monkeys will work for nothing more than the chance to look out of a window (1953) or open a latch puzzle (Harlow). Those findings pushed the field towards **arousal** and **incentive** theories, which come next.
+Hull spoke of two kinds of drive. **Primary drives**, such as hunger, thirst, sex and avoiding pain, are inborn. **Secondary drives**, also called acquired drives, are learned. The drive for money is one. Money cannot be eaten, but it has helped us to lower so many primary drives that we want it for itself.
+
+He also said that habit and drive are multiplied. If the drive is zero, even a strong habit gives no behaviour. You know the way to the water tap perfectly, but you do not walk there when you are not thirsty.
+
+### What drives cannot explain
+If we only wanted less tension, nobody would pay to watch a horror film. People climb mountains, solve puzzles for fun, and eat dessert when they are already full. Monkeys will work just for the chance to look out of a window, or to open a latch puzzle, with no food as a reward.
+
+So lowering tension is only half the story. Compare the two lists before you go on.
 
 :::widget compare
-{"title": "What drive theory explains, and what it cannot", "a": {"label": "Explains well", "points": ["Eating when hungry, drinking when thirsty", "Seeking warmth when cold", "Resting when tired", "Behaviour that stops once the need is met"], "summary": "When the body is out of balance, a drive pushes us to restore it. Here the theory works."}, "b": {"label": "Cannot explain", "points": ["Climbing a mountain for fun", "Watching a horror film on purpose", "Eating dessert when already full", "Monkeys solving puzzles for no reward"], "summary": "People and animals often seek tension and stimulation. Arousal and incentive theories were built to fill this gap."}}
+{"title":"What drive theory explains, and what it cannot","a":{"label":"Explains well","points":["Eating when hungry, drinking when thirsty","Seeking warmth when cold","Resting when tired","Behaviour that stops once the need is met"],"summary":"When the body is out of balance, a drive pushes us to restore it. Here the theory works."},"b":{"label":"Cannot explain","points":["Climbing a mountain for fun","Watching a horror film on purpose","Eating dessert when already full","Monkeys solving puzzles for no reward"],"summary":"People and animals often seek tension and stimulation. Arousal and incentive theories were built to fill this gap."}}
 :::
 
-:::student
-Keep a simple picture: **instinct** says "born that way", **drive** says "the body wants balance", and the theories in the next section say "we also want the right amount of stimulation, and we chase rewards".
-:::
+:::deeper How drive theory lost its place
+Hull's was the most formal learning theory of its time, with symbols and equations. Three findings weakened it.
 
-:::clinician
-Hull's hypothetico-deductive system (1943) was the most formal learning theory of its time: reaction potential as a multiplicative function of habit strength and drive, later extended with incentive motivation (K) after Crespi's (1942) contrast effects showed that rats' running speed tracked reward size immediately, which a pure habit account could not explain. Woodworth (1918) had introduced "drive" earlier. The decline of drive theory came from three directions: stimulus-seeking behaviour (Harlow, Butler, Berlyne), incentive effects independent of need, and the physiological discovery that "drive centres" were circuits for reward and salience rather than for tension reduction. The homeostatic idea remains central for hunger, thirst and thermoregulation, now refined as **allostasis** (anticipatory regulation), which you meet in Part III.
+First came the monkeys who worked for a view or a puzzle. Second, rats ran faster at once when the reward became bigger. A habit grows slowly, so habit and drive could not explain a sudden change. Hull added an incentive term to repair this. Third, brain research showed that the supposed "drive centres" were often circuits for reward and attention.
+
+The idea of balance is still used for hunger, thirst and body heat. A newer form of it, [[allostasis = the body keeping stable by changing its settings ahead of a demand]], returns in Part III.
 :::
 
 :::recall
@@ -94,123 +94,107 @@ Q: A student explains a classmate's habit of helping others by saying, "He has a
 - *Circular: the behaviour is used to prove the cause that is meant to explain it
 - Untestable because instincts are unconscious
 - Based on drive reduction
-> Circularity was the central criticism of instinct theory.
+> "Too biological" misses the problem, because an inborn cause can still be a real explanation. The explanation is circular: helping is the only proof of the instinct that is meant to explain helping. "Untestable because instincts are unconscious" is not the claim, as nothing was said about awareness. "Based on drive reduction" is wrong, because no need or tension was mentioned.
 
 Q: According to Hull, a secondary (acquired) drive is best illustrated by:
 - Thirst after exercise
 - Pain avoidance
 - *The drive for money, learned because money reduces many primary drives
 - Shivering in the cold
-> Secondary drives are learned through association with primary drive reduction.
+> Thirst after exercise is a primary drive, because it comes from the body. Pain avoidance is primary too, as nobody has to learn it. The drive for money is learned, because money has helped to lower many primary drives. Shivering in the cold is an automatic response that keeps the body warm.
 :::
 
 ## 1.2 Arousal, incentives and Maslow's ladder [core][starting]
-### Arousal theory: not too little, not too much
-**Arousal** is the general level of alertness and activation of the body and brain, from deep sleep to panic. Arousal theory says we are motivated to keep arousal at an **optimal level**. When bored, we seek stimulation; when overwhelmed, we seek calm.
+Drive theory could not explain the horror film or the mountain climber. Three newer ideas can. We look for the right amount of excitement, we are pulled by rewards, and we have needs that go far beyond food and water.
 
-The **Yerkes-Dodson law** (Yerkes and Dodson in 1908; from experiments with mice learning to avoid a shock) describes the link between arousal and performance as an **inverted U**: performance is poor at very low arousal, best at moderate arousal, and poor again at very high arousal. The key refinement is about **task difficulty**:
-- For **simple or well-practised tasks**, the best level of arousal is **fairly high**.
-- For **complex or new tasks**, the best level is **lower**.
+### Arousal: not too little, not too much
+How awake and activated your body and brain are is called [[arousal = how awake and activated the body and brain are, from deep sleep to panic]]. **Arousal theory** says that each of us tries to stay at a comfortable middle level. When we are bored, we look for something exciting. When too much is going on, we look for a quiet room.
 
-:::example Two people on exam morning
-Deepa has revised thoroughly and the paper is mostly recall; a bit of nervous energy sharpens her. Arjun faces a new kind of problem-solving section; the same level of arousal floods his working memory and he freezes. Same arousal, different tasks, different results.
-:::
+This explains why the same person may want loud music on a dull Sunday and silence after a hard shift. It also explains the horror film. For a bored person, a little fear is better than nothing.
 
-:::widget guess
-{
-  "prompt": "On a scale of 0 (asleep) to 10 (panic), where does the Yerkes-Dodson law place the best arousal for a hard, unfamiliar task?",
-  "min": 0,
-  "max": 10,
-  "unit": "out of 10",
-  "answer": [3, 5],
-  "reveal": "Low to moderate. Hard, new tasks need a calmer state than simple, practised ones. That is why surgeons and pilots train until complex steps become simple ones.",
-  "clinician": "The inverted U with a task-difficulty interaction is the textbook reading. Note that Yerkes and Dodson's original data (discrimination learning in dancing mice) were sparse, and the term 'law' was applied decades later. Modern accounts separate arousal into components (cognitive anxiety versus physiological arousal) and use models such as Hardy's catastrophe model and Hanin's individual zones of optimal functioning, both covered in the applied module."
-}
-:::
+### Arousal and doing well
+Arousal also changes how well we work. The **Yerkes-Dodson law** says that the link has the shape of an upside-down U. With very little arousal we are sleepy and careless. With a medium amount we do best. With too much we panic, and our work gets worse.
 
+The best level depends on the task:
+- For a **simple or well-practised** task, the best level is fairly **high**.
+- For a **complex or new** task, the best level is **lower**.
+
+Move the slider from an easy task to a hard one, and watch where the top of the curve goes.
 
 :::widget curve
-{
-  "kind": "inverted-u",
-  "title": "Arousal and performance: move the task-difficulty slider",
-  "caption": "The best arousal for a hard, unfamiliar task is lower than for a simple, practised one."
-}
+{"kind":"inverted-u","title":"Arousal and performance: move the task-difficulty slider","caption":"The best arousal for a hard, unfamiliar task is lower than for a simple, practised one."}
 :::
 
-:::widget figure
-{"id": "yerkes-dodson"}
+### Two people on exam morning
+Deepa has revised well, and her paper mostly asks for facts she knows. A little nervous energy makes her sharper. Arjun has the same amount of arousal, but his paper has a new kind of problem. The worry fills the small mental space he needs for thinking, and he freezes.
+
+They have the same arousal and different tasks, so their results differ. Now make a guess.
+
+:::widget guess
+{"prompt":"On a scale of 0 (asleep) to 10 (panic), where does the Yerkes-Dodson law place the best arousal for a hard, unfamiliar task?","min":0,"max":10,"unit":"out of 10","answer":[3,5],"reveal":"Low to moderate. Hard, new tasks need a calmer state than simple, practised ones. That is why surgeons and pilots train until complex steps become simple ones.","clinician":"Yerkes and Dodson worked with mice that had to learn which box to avoid. Their data were few, and others gave the finding the name \"law\" many years later. Sports psychologists now separate worried thoughts from bodily arousal, and they look for the level that suits each athlete."}
 :::
 
-### Incentive theory: the pull of the goal
-Incentive theory says behaviour is pulled by **expected rewards** in the environment: money, praise, grades, food that looks good. An incentive's power depends on its **value** to the person and how **likely** they think it is. A cash prize means more to a struggling student than to a rich one.
+This is why nurses practise emergency steps again and again. A practised step survives high arousal. You will meet the same curve in [[sport and performance -> applied/3.3]].
 
-### Opponent-process theory
-**Solomon and Corbit** (1974) proposed that every strong emotional state is followed by an **opposite after-reaction**. First-time skydivers feel terror, then relief and elation after landing. With repetition, the first reaction weakens and the after-reaction grows. The theory explains why thrill-seeking becomes pleasant and why drug use moves from pleasure to taking the drug simply to escape withdrawal.
+### Incentives: the pull of a goal
+**Incentive theory** looks at what waits outside. Behaviour is pulled by the rewards we expect, such as money, praise, marks or good food. Two things decide how strong the pull is: how much the person **values** the reward, and how **likely** they think it is.
 
+A prize of 5,000 rupees pulls a student with unpaid fees more than it pulls a rich one. It pulls neither of them if both believe the winner is already chosen. Remember this when a patient "does not want" treatment. Perhaps he wants to get well, but does not believe it can happen.
+
+### The after-feeling that grows
+A strong feeling is often followed by its opposite. After great fear comes relief. **Opponent-process theory**, from **Richard Solomon and John Corbit**, says what happens when we repeat the experience. The first feeling gets weaker, and the opposite after-feeling gets stronger.
+
+A new skydiver feels terror, then mild relief. After many jumps she feels little fear and a long, happy rush. Step through the picture.
 
 :::widget flow
-{
-  "title": "Opponent process: what repetition does",
-  "layout": "chain",
-  "nodes": [
-    { "id": "a1", "label": "First jump: strong A-state", "detail": "Terror during the first skydive. The primary emotional reaction is intense." },
-    { "id": "b1", "label": "Weak B-state", "detail": "Mild relief after landing. The opposite after-reaction is small." },
-    { "id": "rep", "label": "Many repetitions", "detail": "Each exposure strengthens the opponent process and weakens the first reaction." },
-    { "id": "a2", "label": "Weak A-state", "detail": "Only a little fear before the hundredth jump." },
-    { "id": "b2", "label": "Strong B-state", "detail": "A long, intense rush of elation afterwards, which now drives the behaviour." }
-  ],
-  "caption": "The same pattern runs the other way in addiction: early pleasure shrinks, and the opposite state (withdrawal) grows."
-}
+{"title":"Opponent process: what repetition does","layout":"chain","nodes":[{"id":"a1","label":"First jump: strong A-state","detail":"Terror during the first skydive. The primary emotional reaction is intense."},{"id":"b1","label":"Weak B-state","detail":"Mild relief after landing. The opposite after-reaction is small."},{"id":"rep","label":"Many repetitions","detail":"Each exposure strengthens the opponent process and weakens the first reaction."},{"id":"a2","label":"Weak A-state","detail":"Only a little fear before the hundredth jump."},{"id":"b2","label":"Strong B-state","detail":"A long, intense rush of elation afterwards, which now drives the behaviour."}],"caption":"In addiction the same pattern runs the other way. The early pleasure shrinks, and the bad after-feeling, withdrawal, grows."}
 :::
 
-### Maslow's hierarchy of needs
-**Abraham Maslow** (in a 1943 paper and a 1954 book), a founder of humanistic psychology, arranged needs in a hierarchy:
-1. **Physiological**: food, water, sleep, warmth.
+So a person may begin a drug for pleasure and go on only to escape feeling ill. [[Tolerance and withdrawal -> substance/1.2]] build on this idea.
+
+### Maslow's five needs
+**Abraham Maslow** asked what people want once they are fed and safe. He put human needs in an order, from the most urgent up:
+1. **Physiological** needs: food, water, sleep, warmth.
 2. **Safety**: security, stability, freedom from fear.
-3. **Love and belonging**: friendship, family, intimacy.
+3. **Love and belonging**: friends, family, closeness.
 4. **Esteem**: respect from others, self-respect, achievement.
-5. **Self-actualisation**: becoming what one is capable of becoming.
+5. **Self-actualisation**: becoming all that one is able to become.
 
-Maslow called the lower four **deficiency needs (D-needs)**: their lack creates tension. **Growth needs (B-needs, "being" needs)** such as truth, beauty and meaning drive self-actualisation. Late in life he added **self-transcendence** above self-actualisation. He described self-actualising people (Lincoln, Einstein, Eleanor Roosevelt) as accepting, spontaneous, problem-centred and prone to **peak experiences**.
-
-:::widget sort
-{"prompt": "Which level of Maslow's hierarchy is each person mainly working on?", "buckets": ["Physiological", "Safety", "Love and belonging", "Esteem", "Self-actualisation"], "items": [{"text": "A migrant labourer who has not eaten since morning and only thinks about food", "bucket": 0, "why": "Hunger dominates everything until it is met."}, {"text": "A family in a flood relief camp worrying about where they will live next month", "bucket": 1, "why": "Security and stability."}, {"text": "A first-year hostel student who feels lonely and wants a group of friends", "bucket": 2, "why": "Belonging and friendship."}, {"text": "A junior doctor who wants her seniors to respect her clinical judgement", "bucket": 3, "why": "Respect from others and achievement."}, {"text": "A retired banker learning the sitar because he always wanted to become a musician", "bucket": 4, "why": "Becoming what one is capable of becoming."}, {"text": "A woman who leaves an abusive home for a shelter", "bucket": 1, "why": "Freedom from fear and danger is a safety need."}]}
-:::
-
+He called the lower four [[deficiency needs = needs that make us tense when they are not met, such as food, safety, love and respect]], or **D-needs**. At the top are [[growth needs = needs that pull us to develop, such as truth, beauty and meaning]]. He also called them being needs, or **B-needs**.
 
 :::widget layers
-{
-  "title": "Maslow's hierarchy of needs",
-  "shape": "pyramid",
-  "layers": [
-    { "label": "Self-actualisation", "detail": "Becoming what one is capable of becoming. A growth (B) need: truth, beauty, meaning, peak experiences." },
-    { "label": "Esteem", "detail": "Respect from others, self-respect, a sense of achievement. The top deficiency (D) need." },
-    { "label": "Love and belonging", "detail": "Friendship, family, intimacy, being part of a group." },
-    { "label": "Safety", "detail": "Security, stability, freedom from fear, a predictable world." },
-    { "label": "Physiological", "detail": "Food, water, sleep, warmth: the base that must usually be met first." }
-  ],
-  "caption": "The four lower layers are deficiency needs; the top is a growth need. Maslow treated the order as a general tendency, not a fixed rule."
-}
+{"title":"Maslow's hierarchy of needs","shape":"pyramid","layers":[{"label":"Self-actualisation","detail":"Becoming what one is capable of becoming. A growth (B) need: truth, beauty, meaning, peak experiences."},{"label":"Esteem","detail":"Respect from others, self-respect, a sense of achievement. The top deficiency (D) need."},{"label":"Love and belonging","detail":"Friendship, family, intimacy, being part of a group."},{"label":"Safety","detail":"Security, stability, freedom from fear, a predictable world."},{"label":"Physiological","detail":"Food, water, sleep, warmth: the base that must usually be met first."}],"caption":"The four lower layers are deficiency needs and the top is a growth need. Maslow saw this order as what usually happens, not as a fixed rule."}
 :::
 
-:::trap The pyramid is not Maslow's drawing, and the order is not rigid
-Maslow never drew the pyramid; it was popularised later by management writers. He also said the order is flexible: a need need not be fully met before the next appears, and some people (an artist, a freedom fighter) put higher needs first. Exams like statements such as "a lower need must be completely satisfied before a higher need emerges". That statement is **false**.
+### Which need is speaking?
+Listen for what fills the person's thoughts today. The same woman can work on safety this month and on esteem next year.
+
+:::widget sort
+{"prompt":"Which level of Maslow's hierarchy is each person mainly working on?","buckets":["Physiological","Safety","Love and belonging","Esteem","Self-actualisation"],"items":[{"text":"A migrant labourer who has not eaten since morning and only thinks about food","bucket":0,"why":"Hunger dominates everything until it is met."},{"text":"A family in a flood relief camp worrying about where they will live next month","bucket":1,"why":"Security and stability."},{"text":"A first-year hostel student who feels lonely and wants a group of friends","bucket":2,"why":"Belonging and friendship."},{"text":"A junior doctor who wants her seniors to respect her clinical judgement","bucket":3,"why":"Respect from others and achievement."},{"text":"A retired banker learning the sitar because he always wanted to become a musician","bucket":4,"why":"Becoming what one is capable of becoming."},{"text":"A woman who leaves an abusive home for a shelter","bucket":1,"why":"Freedom from fear and danger is a safety need."}]}
 :::
+
+Late in life Maslow added **self-transcendence**, which means going beyond one's own self, for example in service or faith. He also wrote about [[peak experiences = short moments of deep joy, wonder or wholeness]]. The person behind the theory is in [[Maslow's needs and self-actualisation -> personality-theories/2.3]].
+
+### The order can bend
+Many books show a pyramid and say that each floor must be finished before the next begins. Maslow himself did not draw the pyramid. Later writers on management did. He also said that the order can change.
+
+:::trap "A lower need must be completely satisfied first"
+This statement is **false**. Maslow said that a need can appear while a lower one is only partly met. Some people even turn the order round. A freedom fighter on a hunger strike puts meaning above food.
+:::
+
+**ERG theory**, from **Clayton Alderfer**, kept this flexible part. It has three needs: **existence**, **relatedness** and **growth**. All three can be active together. It adds [[frustration-regression = going back to a lower need when a higher one is blocked]]. A worker who is refused every chance to grow may begin to fight for more pay.
+
+### Use it in a school
+Maslow is most useful as a reminder. Before you speak of dreams, check food, sleep and safety.
 
 :::widget decide
-{
-  "scene": "A school counsellor in a government school in Bihar notices that Class 8 students from the poorest homes are inattentive in the first period. The headmaster wants a motivational talk on dreams and ambition.",
-  "ask": "Using Maslow, what should the counsellor suggest first?",
-  "choices": [
-    { "label": "A talk on self-actualisation and career dreams", "verdict": "ok", "outcome": "Students enjoy the talk, but attention in first period stays poor.", "why": "Inspiring, but it aims at higher needs while a basic need may be unmet." },
-    { "label": "Check whether students are coming to school hungry, and make sure breakfast or the midday meal reaches them", "verdict": "best", "outcome": "Many children had skipped breakfast. Once food arrives early, attention improves.", "why": "Physiological needs come first in Maslow's model, and research on school meals supports this." },
-    { "label": "Punish late or inattentive students to build discipline", "verdict": "harm", "outcome": "Children feel unsafe and some stop coming.", "why": "Threat undermines safety needs, the next rung up. It makes learning harder, not easier." }
-  ]
-}
+{"scene":"A school counsellor in a government school in Bihar notices that Class 8 students from the poorest homes are inattentive in the first period. The headmaster wants a motivational talk on dreams and ambition.","ask":"Using Maslow, what should the counsellor suggest first?","choices":[{"label":"A talk on self-actualisation and career dreams","verdict":"ok","outcome":"Students enjoy the talk, but attention in first period stays poor.","why":"Inspiring, but it aims at higher needs while a basic need may be unmet."},{"label":"Check whether students are coming to school hungry, and make sure breakfast or the midday meal reaches them","verdict":"best","outcome":"Many children had skipped breakfast. Once food arrives early, attention improves.","why":"Physiological needs come first in Maslow's model, and research on school meals supports this."},{"label":"Punish late or inattentive students to build discipline","verdict":"harm","outcome":"Children feel unsafe and some stop coming.","why":"Threat undermines safety needs, the next rung up. It makes learning harder, not easier."}]}
 :::
 
-:::clinician
-Empirical tests of a strict hierarchy (1976) found little support for ordered prepotency. A large survey across 123 countries (2011) found the needs broadly universal and linked to wellbeing, but people reported satisfying higher needs even when basic ones were unmet: the hierarchy describes tendencies, not stages. **Alderfer's ERG theory** (1969) collapsed the levels into Existence, Relatedness and Growth, allowed several to operate at once, and added **frustration-regression**: when a higher need is blocked, people fall back on a lower one (a worker denied growth demands more pay). Evolutionary psychologists later proposed an evolutionary "renovated pyramid" with mate acquisition, retention and parenting at the top. For exam answers: state the model, the D/B distinction, the empirical critique, ERG, and the cross-cultural critique that the hierarchy reflects an individualist ideal; in many Indian families belonging and duty may be weighed above individual self-actualisation.
+:::deeper Does the evidence support the order?
+Studies that tested a strict order found little support for it. A survey across 123 countries found that the needs themselves are nearly universal and go with wellbeing. But people also reported friendship and respect while their basic needs were still unmet.
+
+There is a cultural question too. Self-actualisation at the top fits a society that puts the individual first. In many Indian families, duty and belonging may stand higher. Some evolutionary psychologists have redrawn the top of the pyramid with finding a partner, keeping a partner and raising children.
 :::
 
 :::recall
@@ -227,127 +211,108 @@ Q: Which statement about Maslow's hierarchy is most accurate?
 - Esteem needs are growth needs
 - Self-actualisation is a deficiency need
 - *Maslow described the order as a general tendency that individuals can reverse
-> Maslow himself allowed flexibility; strict prepotency is a textbook myth.
+> "Must be completely satisfied" is the common myth, because Maslow said a need can be partly met. Esteem needs are deficiency needs, not growth needs. Self-actualisation is a growth need, not a deficiency need. Maslow described the order as a general tendency that individuals can reverse.
 
 Q: A worker who is repeatedly denied promotion starts demanding much higher pay. Which concept explains this best?
 - *Frustration-regression in ERG theory
 - Opponent process
 - Drive reduction
 - Optimal arousal
-> Blocked growth needs lead to renewed focus on existence needs.
-:::
-
-:::widget figure
-{"id": "maslow-pyramid"}
+> Frustration-regression fits: his need to grow is blocked, so he goes back to a lower need, pay. Opponent process is about an after-feeling that grows with repetition. Drive reduction is about bodily needs such as thirst. Optimal arousal is about the right level of excitement, which is not the issue here.
 :::
 
 ## 1.3 What an emotion is, and the first two theories [core][starting]
-An **emotion** is a short-lived, organised response to something that matters to us. It has several parts that usually move together:
-| Component | What it is | Example (sudden dog bark) |
+Motivation moves us. Emotion tells us what matters, and it moves us too. The two words even share a root, the Latin word for "to move".
+
+:::define Emotion
+An emotion is a short, whole-body response to something that matters to us.
+:::
+
+### One bark, five parts
+You are walking home in the dark, and a dog barks right behind you. In one second, five things happen. Together they make one emotion.
+
+| Part | What it is | At the bark |
 |---|---|---|
 | **Appraisal** | Judging what the event means for you | "That could bite me" |
-| **Body changes** | Heart rate, breathing, sweating, hormones | Pounding heart |
+| **Body changes** | Heart, breath, sweat, hormones | Your heart pounds |
 | **Expression** | Face, voice, posture | Wide eyes, a gasp |
-| **Feeling** | The inner experience | Fear |
-| **Action tendency** | The urge to act | Step back, run |
+| **Feeling** | What it is like inside | Fear |
+| **Action tendency** | The urge to do something | Step back, run |
 
-:::widget figure
-{"id": "autonomic"}
-:::
+The first word matters most for later sections. An [[appraisal = a quick judgement of what an event means for me]] can be so fast that you do not notice it.
+
+### See the five parts in order
+Tap each step. Then ask yourself which part a patient tells you about first. Many people in an Indian clinic begin with the body: "Dil ghabrata hai" (my heart feels uneasy).
 
 :::widget flow
-{"title": "One emotion, five parts", "layout": "chain", "nodes": [{"id": "e", "label": "A dog barks suddenly", "detail": "The event that starts it all."}, {"id": "a", "label": "Appraisal", "detail": "'That could bite me.' A fast judgement of what the event means for you."}, {"id": "b", "label": "Body changes", "detail": "The heart pounds, breathing speeds up, muscles tense."}, {"id": "x", "label": "Expression", "detail": "Wide eyes, raised eyebrows, a gasp."}, {"id": "f", "label": "Feeling", "detail": "The inner experience you would call fear."}, {"id": "t", "label": "Action tendency", "detail": "The urge to step back or run."}], "caption": "The parts usually move together, but the theories that follow argue about their order and about which part causes which."}
+{"title":"One emotion, five parts","layout":"chain","nodes":[{"id":"e","label":"A dog barks suddenly","detail":"The event that starts it all."},{"id":"a","label":"Appraisal","detail":"'That could bite me.' A fast judgement of what the event means for you."},{"id":"b","label":"Body changes","detail":"The heart pounds, breathing speeds up, muscles tense."},{"id":"x","label":"Expression","detail":"Wide eyes, raised eyebrows, a gasp."},{"id":"f","label":"Feeling","detail":"The inner experience you would call fear."},{"id":"t","label":"Action tendency","detail":"The urge to step back or run."}],"caption":"The parts usually move together. The theories that follow argue about their order, and about which part causes which."}
 :::
 
-Three related words are often confused. An **emotion** is brief and about something. A **mood** is longer, weaker and often without a clear object ("I've been low all day"). **Affect** is the umbrella term for both, and in clinical work it means the emotion you observe in a person.
+### Emotion, mood and affect
+These three words are often mixed up, and a case sheet needs them kept apart.
+- An **emotion** is short and is about something. "I got angry when he pushed me."
+- A **mood** is longer, weaker and often about nothing clear. "I have been low all week."
+- [[Affect = the emotion you can observe in a person's face, voice and body]] is the wide word for both. In clinical work it means the emotion you can see while you talk with someone.
 
+[[Mood and affect in the mental state examination -> interview-mse/2.3]] shows how to write them down.
+
+### James and Lange: the body comes first
+Common sense says that we see the dog, feel afraid, and then tremble. **William James** and the Danish doctor **Carl Lange** turned this round. First the body reacts. Then we notice our own pounding heart, and that noticing **is** the fear.
+
+In James's famous words, we "feel sorry because we cry, afraid because we tremble". If this is right, each emotion needs its own pattern in the body. Otherwise we could not tell fear from anger.
+
+:::widget flow
+{"title":"James-Lange: the body comes first","layout":"chain","nodes":[{"id":"ev","label":"Event","detail":"A dog suddenly barks behind you."},{"id":"body","label":"Bodily change","detail":"Heart pounds, you tremble and jump."},{"id":"per","label":"Perception of the body","detail":"The brain registers the pounding and trembling."},{"id":"feel","label":"Feeling of fear","detail":"The feeling is the perception of the bodily change: you are afraid because you tremble."}],"caption":"In James-Lange theory the feeling waits for the body. Compare this with the next theory, where neither waits."}
+:::
+
+### Watch the body switch
+Before you judge the theory, see what the body does. The part of the nervous system that prepares us for danger is the **sympathetic** system. The part that calms us is the **parasympathetic** system. Switch between the two and read what changes in the heart, the lungs and the gut.
 
 :::widget nervoussystem
-{"title":"The body in an emotion","start":"auto","caption":"Switch the body to fight or flight and read what changes. James and Lange said we feel afraid because we notice these changes; Cannon replied that the same changes come with very different emotions, and too slowly to explain them."}
+{"title":"The body in an emotion","start":"auto","caption":"James and Lange said that we feel afraid because we notice these changes. Cannon replied that very different emotions share them, and that they come too slowly."}
 :::
 
-### James-Lange theory: the body comes first
-**William James** (1884, "What is an emotion?") and the Danish physician **Carl Lange** (1885) independently argued that emotion is **the perception of bodily changes**. The order is:
+### Cannon's five objections
+**Walter Cannon**, who gave us homeostasis, did not agree with James. He gave five reasons. His word [[viscera = the inner organs, such as the heart, stomach and gut]] will help you here.
+1. Animals still showed emotion when their viscera were cut off from the brain.
+2. Fear, anger and excitement bring much the same body changes.
+3. The viscera do not send very fine signals.
+4. The viscera react slowly, and a feeling can come at once.
+5. An injection of adrenaline makes the heart race, but it does not bring true fear. People say they feel "as if" they were afraid.
 
-**event → bodily response → feeling.**
-
-James's famous line: we do not cry because we are sorry; "we feel sorry because we cry, afraid because we tremble". Each emotion should therefore have its own bodily signature.
-
+### Cannon and Bard: both at the same time
+Cannon and **Philip Bard** offered another order. The [[thalamus = a relay station deep in the brain that passes on signals]] sends two messages at the same moment. One goes up to the cortex, and we feel fear. The other goes down to the body, and the heart races. The feeling does not wait for the body.
 
 :::widget flow
-{
-  "title": "James-Lange: the body comes first",
-  "layout": "chain",
-  "nodes": [
-    { "id": "ev", "label": "Event", "detail": "A dog suddenly barks behind you." },
-    { "id": "body", "label": "Bodily change", "detail": "Heart pounds, you tremble and jump." },
-    { "id": "per", "label": "Perception of the body", "detail": "The brain registers the pounding and trembling." },
-    { "id": "feel", "label": "Feeling of fear", "detail": "The feeling is the perception of the bodily change: you are afraid because you tremble." }
-  ],
-  "caption": "Compare this chain with the Cannon-Bard picture below, where feeling and body change happen together."
-}
+{"title":"Cannon-Bard: brain first, both at once","layout":"tree","nodes":[{"id":"ev","label":"Event","detail":"A dog suddenly barks behind you."},{"id":"th","label":"Thalamus","parent":"ev","detail":"Cannon and Bard gave the thalamus the role of sending two signals at the same moment."},{"id":"cx","label":"Cortex: the feeling of fear","parent":"th","detail":"The conscious feeling does not wait for the body."},{"id":"bd","label":"Body: arousal","parent":"th","detail":"Heart rate and breathing rise in parallel, not as the cause of the feeling."}],"caption":"One event, two branches at the same moment. Today the thalamus is seen as a relay station, not as the centre of emotion."}
 :::
 
-### Cannon-Bard theory: brain first, body and feeling together
-**Walter Cannon** (1927), with **Philip Bard**, attacked James-Lange with five arguments:
-1. Animals whose viscera were cut off from the brain still showed emotional behaviour.
-2. Very different emotions (fear, anger, excitement) share similar bodily changes.
-3. The viscera are relatively insensitive.
-4. Visceral changes are too slow to produce instant feelings.
-5. Producing the body changes artificially (an adrenaline injection) does not produce a real emotion; people say they feel "as if" afraid.
+### Which theory is speaking?
+Ask one question of each sentence. Does the feeling come **from** the body, or **together with** it?
 
-:::widget compare
-{"title": "James-Lange or Cannon-Bard?", "a": {"label": "James-Lange", "points": ["Event, then body change, then feeling", "We feel afraid because we tremble", "Each emotion has its own body pattern", "Feeling is the perception of the body"], "summary": "James-Lange: the body comes first, and the feeling is our reading of it."}, "b": {"label": "Cannon-Bard", "points": ["Event, then the thalamus fires both ways at once", "Body change and feeling happen together", "Different emotions share similar body changes", "Animals cut off from their viscera still show emotion"], "summary": "Cannon-Bard: the brain comes first, and body and feeling run in parallel."}, "caption": "Modern work gives each a little ground: body feedback can colour feeling, but appraisal and the brain do most of the work."}
-:::
-
-Cannon and Bard proposed that the **thalamus** sends signals **at the same time** to the cortex (producing the feeling) and to the body (producing the arousal):
-
-**event → thalamus → feeling and bodily response together.**
-
-
-:::widget flow
-{
-  "title": "Cannon-Bard: brain first, both at once",
-  "layout": "tree",
-  "nodes": [
-    { "id": "ev", "label": "Event", "detail": "A dog suddenly barks behind you." },
-    { "id": "th", "label": "Thalamus", "parent": "ev", "detail": "Cannon and Bard gave the thalamus the role of sending two signals at the same moment." },
-    { "id": "cx", "label": "Cortex: the feeling of fear", "parent": "th", "detail": "The conscious feeling does not wait for the body." },
-    { "id": "bd", "label": "Body: arousal", "parent": "th", "detail": "Heart rate and breathing rise in parallel, not as the cause of the feeling." }
-  ],
-  "caption": "One trigger, two simultaneous branches. Today the thalamus is seen as a relay, but the idea that feeling need not wait for the body survives."
-}
+:::widget sort
+{"prompt":"Which theory is speaking?","buckets":["James-Lange","Cannon-Bard"],"items":[{"text":"“I noticed my heart racing, and that is when I knew I was scared.”","bucket":0},{"text":"“The fear and the racing heart hit me at the very same moment.”","bucket":1},{"text":"Different emotions should have different bodily patterns.","bucket":0},{"text":"Fear and anger share almost the same arousal, so arousal cannot tell them apart.","bucket":1},{"text":"If you cut the feedback from the body, emotion should weaken.","bucket":0,"why":"This is the prediction Cannon tested and argued against with his animal studies."},{"text":"The thalamus sends signals to the cortex and to the body together.","bucket":1}]}
 :::
 
 :::mnemonic The order of the old theories
-**J**ames-Lange: **J**ust the body first. **C**annon-Bard: **C**oncurrent, at the same time. The two-factor theory (next level): **S**chachter-**S**inger needs **S**ome thinking: arousal plus a label.
+**J**ames-Lange: **J**ust the body first. **C**annon-Bard: **C**oncurrent, which means at the same time. The next level adds **S**chachter and **S**inger, who say that emotion needs **S**ome thinking.
 :::
 
-:::widget figure
-{"id": "emotion-theories"}
+### Who was right?
+Each side was partly right. Signals from the body do colour our feelings, as James said. That is one reason why slow breathing can calm a worried mind. But the brain can also produce a feeling fast, without waiting for the body, as Cannon said.
+
+Neither theory says much about **how we understand** the event. The same bark means danger to you and "my dog is home" to its owner. That missing piece comes in [[thinking and emotion -> motivation-emotion/2.5]]. Before that, set the two old theories side by side.
+
+:::widget compare
+{"title":"James-Lange or Cannon-Bard?","a":{"label":"James-Lange","points":["Event, then body change, then feeling","We feel afraid because we tremble","Each emotion has its own body pattern","Feeling is the perception of the body"],"summary":"James-Lange: the body comes first, and the feeling is our reading of it."},"b":{"label":"Cannon-Bard","points":["Event, then the thalamus fires both ways at once","Body change and feeling happen together","Different emotions share similar body changes","Animals cut off from their viscera still show emotion"],"summary":"Cannon-Bard: the brain comes first, and body and feeling run in parallel."},"caption":"Modern work gives each a little ground: body feedback can colour feeling, but appraisal and the brain do most of the work."}
 :::
 
-:::widget sort
-{
-  "prompt": "Which theory is speaking?",
-  "buckets": ["James-Lange", "Cannon-Bard"],
-  "items": [
-    { "text": "“I noticed my heart racing, and that is when I knew I was scared.”", "bucket": 0 },
-    { "text": "“The fear and the racing heart hit me at the very same moment.”", "bucket": 1 },
-    { "text": "Different emotions should have different bodily patterns.", "bucket": 0 },
-    { "text": "Fear and anger share almost the same arousal, so arousal cannot tell them apart.", "bucket": 1 },
-    { "text": "If you cut the feedback from the body, emotion should weaken.", "bucket": 0, "why": "This is the prediction Cannon tested and argued against with his animal studies." },
-    { "text": "The thalamus sends signals to the cortex and to the body together.", "bucket": 1 }
-  ]
-}
-:::
+:::deeper What later research found
+Some studies found small body differences between emotions. In one, anger raised heart rate and finger temperature more than fear did. When many studies are put together, though, these patterns are not steady.
 
-:::student
-Neither old theory "won". Modern research shows some truth in both: bodily signals do shape feelings (James was partly right), and the brain can produce feelings quickly without waiting for the body (Cannon was partly right). The theories in the Beginner level add the missing piece: **how we interpret** what is happening.
-:::
+An early report said that people with a high spinal cord injury felt weaker emotions, which would support James. Better studies did not find this.
 
-:::clinician
-Cannon's critique was strong but not final. Later work found some autonomic differentiation between emotions (1990, using directed facial actions: anger raised heart rate and finger temperature more than fear did), though meta-analyses show patterns are inconsistent across studies and contexts (2018). Hohmann's (1966) report that people with higher spinal cord injuries felt less intense emotion supported James, but better-controlled studies (1988) did not replicate it. The thalamus is no longer seen as the emotion centre; it is a relay, and the amygdala, insula, hypothalamus and prefrontal cortex carry most of the weight. James's core intuition returned in **Damasio's somatic marker hypothesis** and in interoception research (Craig; Critchley), where awareness of internal bodily states, mapped in the insula, contributes to feeling.
+James's main idea has returned in a new form. The **somatic marker hypothesis** of Antonio Damasio says that signals from the body guide our choices. The brain's sense of the inner body is called [[interoception = the brain's sense of what is going on inside the body]], and a region named the insula is important for it.
 :::
 
 :::recall
@@ -363,102 +328,109 @@ Q: Which statement would Cannon and Bard accept?
 - Emotion is the label we give to unexplained arousal
 - Each emotion has a unique visceral pattern
 - *Feeling and bodily arousal are triggered at the same time by the brain
-> Cannon-Bard holds that the thalamus triggers feeling and arousal simultaneously.
+> "Afraid because we tremble" is James-Lange, where the body comes first. Emotion as a label for unexplained arousal is the later two-factor theory. A unique visceral pattern for each emotion is what James-Lange needs and what Cannon denied. Feeling and bodily arousal starting at the same time is the Cannon-Bard view.
 
 Q: A person injected with adrenaline says, "I feel as if I were afraid, but I'm not really afraid." Which theory does this observation challenge?
 - *James-Lange
 - Cannon-Bard
 - Opponent-process
 - Drive reduction
-> If bodily change were enough for emotion, the injection should produce real fear (Marañón's observation, used by Cannon).
+> It challenges James-Lange: if body changes were enough, the injection should bring real fear. Cannon-Bard is supported, because it says that the body alone does not make the feeling. Opponent-process is about after-feelings that grow with repetition. Drive reduction is about bodily needs, not about how an emotion arises.
 :::
 
 ## 1.4 Stress: the starting picture [core][starting]
-In everyday speech "stress" means both the cause and the effect. Psychologists separate them:
-- A **stressor** is the demand: an exam, a debt, a noisy neighbour, a flood.
-- The **stress response** is what happens in body and mind: arousal, worry, tension.
-- **Stress** in the modern sense is the **mismatch** a person feels between demands and their resources.
+Fear at a barking dog lasts a minute. What happens when the danger is a loan, a sick parent or an exam that is months away? The same body systems switch on, but they stay on. That is where stress begins.
 
-:::widget figure
-{"id": "hpa-axis"}
+### Three words that people mix up
+In daily talk "stress" means both the cause and the effect. Keep three things apart:
+- A [[stressor = the event or demand that causes stress]] is the demand: an exam, a debt, a flood.
+- The **stress response** is what happens in body and mind: a fast heart, worry, tight shoulders.
+- [[Stress = the feeling that demands are greater than what we have to meet them]] is the **mismatch** between what is asked of us and what we feel we can give.
+
+Stress is not always bad. **Hans Selye** used the word **eustress** for the helpful kind, such as planning a wedding or starting a project you love. The harmful kind he called **distress**.
+
+### When it is more than stress
+Most stress passes, or gets lighter with rest, help and time. Some signs mean that you must not wait.
+
+:::safety Do not call these "only stress"
+- **Chest pain, breathlessness or fainting**: this is a medical emergency until a doctor has checked it.
+- **Talk of dying, or of being a burden**: ask directly and calmly, stay with the person, and get help the same day. [[Warning signs, and how to ask -> suicide/0.4]] shows you the words.
+- **Not eating, not sleeping, or not managing work or home for days**: arrange a proper assessment.
 :::
 
-Stress is not always harmful. **Hans Selye** called helpful, motivating stress **eustress** (a wedding, a promotion, a challenging project) and harmful stress **distress**.
+### The fast alarm: fight or flight
+Cannon described what the body does when it meets a threat. The [[sympathetic nervous system = the part of the nervous system that prepares the body for action]] fires. It also signals the inner part of the adrenal glands, the **adrenal medulla**. Out come **adrenaline** (also called epinephrine) and noradrenaline.
 
-### Cannon's fight-or-flight response
-Cannon described how threat triggers the **sympathetic nervous system** and the adrenal medulla to release **adrenaline (epinephrine) and noradrenaline**. Heart rate and blood pressure rise, breathing quickens, glucose floods the blood, digestion slows and pupils widen: the body is ready to fight or flee.
+The heart beats faster and blood pressure rises. Breathing quickens, and sugar flows into the blood. Digestion slows and the pupils widen. The body is ready to fight or to run away, so this is called the **fight-or-flight response**.
+
+### The slow alarm, and a day of stress
+A second alarm is slower. A chain of hormones runs from the brain to the outer part of the adrenal glands, which release [[cortisol = a slow stress hormone that keeps energy ready for a long effort]]. This chain is the **HPA axis**, for hypothalamus, pituitary and adrenal.
+
+Play one hard day. Watch how quickly each line rises, and how your choices bring it down.
 
 :::widget hpaloop
 {"title":"Play a stressful day","caption":"The fast sympathetic surge (adrenaline) peaks within minutes; the slower hormone chain (cortisol) peaks after about half an hour. Pick how to cope after each event, then try chronic stress, where the switch-off fails."}
 :::
 
-### Selye's General Adaptation Syndrome (GAS)
-**Hans Selye**, an endocrinologist in Montreal, noticed in the 1930s that rats exposed to very different harmful agents (cold, injections, injury, forced exercise) showed the **same triad** of damage: enlarged adrenal glands, shrunken thymus and lymph glands, and stomach ulcers. He concluded that the body has a **non-specific** response to any demand, which unfolds in three stages:
-1. **Alarm**: the first shock (resistance briefly drops), then a counter-shock as the body mobilises.
-2. **Resistance**: the body adapts and copes, at a cost. Resistance to this stressor is high, but resistance to other stressors falls.
-3. **Exhaustion**: if the stressor goes on, reserves run out; illness, "diseases of adaptation" and even death follow.
+The parts of the chain are shown in detail in [[stress, sleep and the body clock -> brain/4.1]].
 
-:::mnemonic GAS = "A R E you stressed?"
-**A**larm, **R**esistance, **E**xhaustion.
-:::
+### Selye's three stages
+Selye was a hormone scientist in Montreal. He gave rats very different troubles: cold, injury, injections, forced exercise. To his surprise, the damage was always the same. The adrenal glands had grown, the thymus and lymph glands had shrunk, and there were ulcers in the stomach.
 
-:::widget guess
-{
-  "prompt": "In Selye's model, during the resistance stage the person copes well with the original stressor. What happens to their ability to cope with a NEW, different stressor? (0 = collapses, 10 = much better than usual)",
-  "min": 0,
-  "max": 10,
-  "unit": "out of 10",
-  "answer": [2, 4],
-  "reveal": "It drops. The body is spending its resources on the first stressor, so a second one hits harder. A student who has been nursing a sick parent for months often falls ill during exams.",
-  "clinician": "Selye described heightened specific resistance with lowered cross-resistance during the resistance stage. The original account rested on glucocorticoid and adrenal changes, and Mason (1971) later showed that the 'non-specific' response depends heavily on the psychological meaning of the stressor, which opened the door to appraisal models."
-}
-:::
+He decided that the body has one general answer to any demand, the **General Adaptation Syndrome (GAS)**:
+1. **Alarm**: a short shock, and then the body gathers its strength.
+2. **Resistance**: the body copes, but at a cost.
+3. **Exhaustion**: if it goes on, the reserves run out and illness follows.
 
+The first letters make a question: **ARE** you stressed?
 
 :::widget flow
-{
-  "title": "Selye's General Adaptation Syndrome",
-  "layout": "chain",
-  "nodes": [
-    { "id": "al", "label": "Alarm", "detail": "Shock (resistance briefly drops), then counter-shock: the sympathetic system and stress hormones mobilise the body." },
-    { "id": "re", "label": "Resistance", "detail": "The body adapts and copes with this stressor, at a cost: resistance to other stressors falls." },
-    { "id": "ex", "label": "Exhaustion", "detail": "If the stressor goes on, reserves run out. Selye's 'diseases of adaptation' appear: ulcers, high blood pressure, infections." }
-  ],
-  "edgeLabels": { "al>re": "stressor continues", "re>ex": "stressor still continues" },
-  "caption": "The model describes the body; it says nothing about how the person interprets the stressor, which is what Lazarus added."
-}
+{"title":"Selye's General Adaptation Syndrome","layout":"chain","nodes":[{"id":"al","label":"Alarm","detail":"Shock (resistance briefly drops), then counter-shock: the sympathetic system and stress hormones mobilise the body."},{"id":"re","label":"Resistance","detail":"The body adapts and copes with this stressor, at a cost: resistance to other stressors falls."},{"id":"ex","label":"Exhaustion","detail":"If the stressor goes on, reserves run out. Selye's 'diseases of adaptation' appear: ulcers, high blood pressure, infections."}],"edgeLabels":{"al>re":"stressor continues","re>ex":"stressor still continues"},"caption":"The model describes the body. It says nothing about how the person sees the stressor. Richard Lazarus added that later."}
 :::
 
-### Measuring stress through life events
-**Thomas Holmes and Richard Rahe** (1967) built the **Social Readjustment Rating Scale (SRRS)**: 43 life events, each given **life change units (LCU)** based on how much readjustment it demands. Death of a spouse scored 100, divorce 73, marriage 50 (the anchor event), and even holidays and minor law violations scored a little. A total above about 300 LCU in a year was linked with a higher risk of illness. The key idea: **change itself**, good or bad, demands adjustment.
+### The hidden price of coping
+In the resistance stage a person may look perfectly fine. Think of a student who has nursed her mother for months and still goes to every class. What will happen if exams come now?
 
 :::widget guess
-{"prompt": "On the Holmes and Rahe scale, death of a spouse scores 100 and marriage 50. Where would you put retirement, an event many people look forward to?", "min": 0, "max": 100, "step": 1, "unit": "units", "answer": [40, 50], "reveal": "45: almost as much as marriage, and close to being fired from work (47). Retirement is often welcome, but it changes routine, income, identity and time with a spouse. The scale measures how much readjustment an event demands, not how bad it is.", "clinician": "The SRRS has been criticised for treating all people alike, mixing events that may be consequences of illness with its causes, and relying on recall. Scales adapted for Indian life, such as the PSLES, include events like a daughter's marriage or a change in the joint family."}
+{"prompt":"In Selye's model, during the resistance stage the person copes well with the original stressor. What happens to their ability to cope with a NEW, different stressor? (0 = collapses, 10 = much better than usual)","min":0,"max":10,"unit":"out of 10","answer":[2,4],"reveal":"It drops. The body is spending its resources on the first stressor, so a second one hits harder. A student who has been nursing a sick parent for months often falls ill during exams.","clinician":"During resistance the body copes better with the first stressor and worse with a new one. Later work showed that the response also depends on what the stressor means to the person, so it is less general than Selye thought."}
 :::
 
-In India, **Gurmeet Singh and colleagues** (1984) developed the **Presumptive Stressful Life Events Scale (PSLES)**, with events that fit Indian life, such as a family conflict, a daughter's marriage, a change in a joint family or a crop failure.
+### Counting big life events
+Can we measure stress by adding up what has happened to someone? **Thomas Holmes and Richard Rahe** tried. Their **Social Readjustment Rating Scale (SRRS)** lists 43 events. Each has a number of **life change units**, according to how much a person must readjust.
 
-### Daily hassles
-**Kanner, Coyne, Schaefer and Lazarus** (1981) argued that the small, repeated irritations of daily life (crowded trains, misplaced keys, a nagging relative, slow internet) predict health and mood **better than major life events** do. They balanced the **Hassles Scale** with an **Uplifts Scale** for small pleasures.
+The death of a spouse scores 100 and divorce 73. Marriage scores 50, and all other events were compared with it. A total above about 300 in one year went with more illness. The idea behind it is that **change itself**, good or bad, asks something of us.
+
+:::widget guess
+{"prompt":"On the Holmes and Rahe scale, death of a spouse scores 100 and marriage 50. Where would you put retirement, an event many people look forward to?","min":0,"max":100,"step":1,"unit":"units","answer":[40,50],"reveal":"45: almost as much as marriage, and close to being fired from work (47). Retirement is often welcome, but it changes routine, income, identity and time with a spouse. The scale measures how much readjustment an event demands, not how bad it is.","clinician":"The scale gives everyone the same number for the same event. A scale made for India includes events such as a daughter's marriage or a change in the joint family."}
+:::
+
+### What such a scale misses
+In India, **Gurmeet Singh and colleagues** made the **Presumptive Stressful Life Events Scale (PSLES)**. Its 51 events fit Indian life, such as conflict in the family, a daughter's marriage or a failed crop.
+
+All such scales share some limits:
+- They treat good and bad changes alike, although bad events predict illness far better.
+- They ignore what the event **means**. A divorce can be a disaster or a relief.
+- People who are already ill search their memory harder for a cause.
+- Some items, such as a change in sleep, may be signs of the illness itself.
+
+So use a score to open a conversation. "You ticked a change in the family. What has that been like for you?"
+
+### Small troubles, every day
+**Kanner, Coyne, Schaefer and Lazarus** looked at the small things: crowded trains, lost keys, slow internet, a relative who criticises. They called them [[daily hassles = small troubles that come back day after day]]. Hassles predicted health and mood **better than major life events** did. Next to the **Hassles Scale** they made an **Uplifts Scale**, for small pleasures.
 
 :::widget compare
-{"title": "Big life events or daily hassles?", "a": {"label": "Major life events", "points": ["Rare and dramatic: bereavement, divorce, job loss", "Scored with a fixed value for everyone", "Easy to count and remember"], "summary": "Life events matter, but they predict later illness only modestly."}, "b": {"label": "Daily hassles", "points": ["Small and frequent: crowded trains, misplaced keys, slow internet", "Rated by the person for how much they bother them", "Pile up day after day"], "summary": "Hassles predicted health and mood better than major events. Big events often hurt partly by creating many new hassles."}}
+{"title":"Big life events or daily hassles?","a":{"label":"Major life events","points":["Rare and dramatic: bereavement, divorce, job loss","Scored with a fixed value for everyone","Easy to count and remember"],"summary":"Life events matter, but they predict later illness only modestly."},"b":{"label":"Daily hassles","points":["Small and frequent: crowded trains, misplaced keys, slow internet","Rated by the person for how much they bother them","Pile up day after day"],"summary":"Hassles predicted health and mood better than major events. Big events often hurt partly by creating many new hassles."}}
 :::
+
+### A man with a low score
+Now use both ideas on one person. Ravi's list of big events is empty.
 
 :::widget decide
-{
-  "scene": "Ravi, 41, an auto driver in Pune, has no major life events this year, but he reports daily traffic fights, rising fuel costs, a leaking roof and constant worry about his son's fees. His SRRS score is low, yet he has headaches and poor sleep.",
-  "ask": "What is the best interpretation?",
-  "choices": [
-    { "label": "His stress is low because his life-event score is low", "verdict": "harm", "outcome": "His distress is dismissed and he stops seeking help.", "why": "A low life-event score does not mean low stress. Chronic hassles can be more damaging than single events." },
-    { "label": "His accumulation of daily hassles and chronic strain is likely driving his symptoms", "verdict": "best", "outcome": "Naming the daily strain lets him and the counsellor target the most changeable hassles first.", "why": "Hassles research shows small, repeated stressors predict symptoms well, often better than major events." },
-    { "label": "His headaches must be purely medical", "verdict": "ok", "outcome": "A medical check is sensible, but the stress picture is ignored.", "why": "Rule out medical causes, yes, but stress and somatic symptoms often travel together." }
-  ]
-}
+{"scene":"Ravi, 41, an auto driver in Pune, has no major life events this year, but he reports daily traffic fights, rising fuel costs, a leaking roof and constant worry about his son's fees. His SRRS score is low, yet he has headaches and poor sleep.","ask":"What is the best interpretation?","choices":[{"label":"His stress is low because his life-event score is low","verdict":"harm","outcome":"His distress is dismissed and he stops seeking help.","why":"A low life-event score does not mean low stress. Chronic hassles can be more damaging than single events."},{"label":"His accumulation of daily hassles and chronic strain is likely driving his symptoms","verdict":"best","outcome":"Naming the daily strain lets him and the counsellor target the most changeable hassles first.","why":"Hassles research shows small, repeated stressors predict symptoms well, often better than major events."},{"label":"His headaches must be purely medical","verdict":"ok","outcome":"A medical check is sensible, but the stress picture is ignored.","why":"Rule out medical causes, yes, but stress and somatic symptoms often travel together."}]}
 :::
 
-:::clinician
-Critiques of the life-events approach are standard exam material: (1) it treats positive and negative events as equivalent, though undesirable events predict illness far better; (2) it ignores appraisal: a divorce can be relief or catastrophe; (3) retrospective recall is biased, especially in people who are already ill (effort after meaning); (4) several items (changes in sleep or eating habits) overlap with symptoms, inflating correlations; and (5) correlations with illness are modest. Brown and Harris's Life Events and Difficulties Schedule (LEDS), a semi-structured interview rated for contextual threat, addresses many of these flaws and remains the research standard. The PSLES (1984) has 51 items rated for presumptive stress and is still used in Indian clinical research.
+:::deeper A better way to study life events
+Researchers who need more than a checklist use a long interview, the **Life Events and Difficulties Schedule** of George Brown and Tirril Harris. The interviewer asks about the whole situation around each event. Trained raters then judge how threatening it would be for most people in that position. This avoids two problems at once: the same number for everybody, and the person's present mood colouring the score.
 :::
 
 :::recall
@@ -466,7 +438,7 @@ Critiques of the life-events approach are standard exam material: (1) it treats 
 2. What is eustress? || Positive, motivating stress (Selye).
 3. Name the three stages of Selye's GAS. || Alarm, resistance, exhaustion.
 4. Which life event anchors the SRRS at 50 LCU? || Marriage.
-5. Who showed that daily hassles predict symptoms better than major events? || Kanner, Coyne, Schaefer and Lazarus (1981).
+5. Who showed that daily hassles predict symptoms better than major events? || Kanner, Coyne, Schaefer and Lazarus.
 :::
 
 :::mcq
@@ -475,14 +447,14 @@ Q: Selye's original observation was that rats exposed to different harmful agent
 - *The same triad: enlarged adrenals, shrunken thymus and lymph glands, and stomach ulcers
 - Only behavioural changes
 - Improved immunity
-> The sameness of the response led to the idea of a non-specific stress syndrome.
+> "Different responses to each agent" is what Selye expected and did not find. The same triad appeared each time: bigger adrenals, a smaller thymus and lymph glands, and stomach ulcers. "Only behavioural changes" is wrong, because the damage was in the organs. "Improved immunity" is wrong, as the glands of the immune system shrank.
 
 Q: Which is a major criticism of the Social Readjustment Rating Scale?
 - It contains too few events
 - It was developed only in India
 - *It treats positive and negative changes as equally stressful and ignores the person's appraisal
 - It measures daily hassles instead of life events
-> Undesirable events and their meaning matter far more than change per se.
+> "Too few events" is not the main problem, since it has 43. It was not developed only in India; the PSLES is the Indian scale. The major criticism is that it treats good and bad changes alike and ignores what they mean to the person. It does not measure daily hassles, which have their own scale.
 :::
 
 ## 1.5 Level check · Starting [core][starting]
@@ -494,207 +466,216 @@ Q: Motivation is said to explain three features of behaviour. Which set is corre
 - Stimulus, response and reinforcement
 - Id, ego and superego
 - *Activation, direction and intensity or persistence
-> These three are the standard dimensions of motivated behaviour.
+> Memory, attention and perception are mental processes, not features of motivation. Stimulus, response and reinforcement are the words of learning theory. Id, ego and superego are Freud's parts of the mind. Activation, direction and intensity or persistence are the three features that motivation explains.
 
 Q: The term homeostasis was introduced by:
 - *Walter Cannon
 - Clark Hull
 - William McDougall
 - Hans Selye
-> Cannon, The Wisdom of the Body (1932).
+> Walter Cannon gave the body's balance this name. Clark Hull built drive theory on Cannon's idea. William McDougall listed instincts. Hans Selye described the stages of stress.
 
 Q: Which behaviour is hardest for drive-reduction theory to explain?
 - Drinking when thirsty
 - Eating when hungry
 - *Riding a roller-coaster for fun
 - Putting on a sweater in the cold
-> Seeking stimulation and tension is a problem for a theory based on reducing tension.
+> Drinking when thirsty lowers a drive, so the theory fits. Eating when hungry fits in the same way. Riding a roller-coaster for fun raises tension, which a theory of lowering tension cannot explain. Putting on a sweater brings the body back into balance.
 
 Q: The Yerkes-Dodson law predicts that, for a very complex task, the best performance comes with:
 - Very high arousal
 - *Lower-moderate arousal
 - No arousal at all
 - Arousal that keeps rising
-> The optimum shifts lower as task difficulty rises.
+> Very high arousal harms a complex task most of all. Lower-moderate arousal is best, because hard tasks need a calmer state. No arousal at all means sleepiness and careless work. Arousal that keeps rising leads past the best point.
 
 Q: A first-time bungee jumper feels terror, but after many jumps feels mainly exhilaration afterwards. This fits:
 - *Opponent-process theory
 - Drive reduction
 - James-Lange theory
 - Maslow's hierarchy
-> The after-reaction strengthens with repetition.
+> Opponent-process theory fits, because the first fear shrinks and the opposite after-feeling grows. Drive reduction cannot explain looking for terror. James-Lange theory is about whether the body or the feeling comes first. Maslow's hierarchy is about the order of needs.
 
 Q: In Maslow's hierarchy, the need directly above safety is:
 - Esteem
 - Self-actualisation
 - *Love and belonging
 - Physiological
-> Physiological, safety, belonging, esteem, self-actualisation.
+> Esteem comes after belonging. Self-actualisation is at the top. Love and belonging comes directly above safety. Physiological needs are below safety.
 
 Q: Maslow's growth needs are also called:
 - D-needs
 - Primary drives
 - Secondary drives
 - *B-needs (being needs)
-> Being needs drive self-actualisation.
+> D-needs are the four lower needs, whose lack makes us tense. Primary drives belong to Hull and are inborn bodily drives. Secondary drives are Hull's learned drives. B-needs, or being needs, are Maslow's growth needs.
 
 Q: "We feel afraid because we tremble" summarises:
 - Cannon-Bard theory
 - *James-Lange theory
 - Schachter-Singer theory
 - Lazarus's appraisal theory
-> Bodily change first, then feeling.
+> Cannon-Bard says that body and feeling start together. James-Lange says that the trembling comes first and the fear is our noticing of it. Schachter-Singer adds a label from the situation. Lazarus begins with what the event means to us.
 
 Q: According to Cannon-Bard theory, which structure sends signals to both cortex and body at the same time?
 - *Thalamus
 - Amygdala
 - Hippocampus
 - Cerebellum
-> Cannon and Bard gave the thalamus this role.
+> The thalamus was given this double role by Cannon and Bard. The amygdala became important in later research on fear. The hippocampus is known mainly for memory. The cerebellum mainly helps with movement and balance.
 
 Q: Which of these is a MOOD rather than an emotion?
 - A jolt of fear when a car swerves
 - A flash of anger at an insult
 - Surprise at a sudden noise
 - *Feeling irritable all day without a clear reason
-> Moods are longer, weaker and often objectless.
+> A jolt of fear at a car is short and has a clear cause, so it is an emotion. A flash of anger at an insult is an emotion for the same reason. Surprise at a noise is an emotion too. Feeling irritable all day without a clear reason is long and has no object, so it is a mood.
 
 Q: Selye's term for positive, motivating stress is:
 - Distress
 - Allostasis
 - *Eustress
 - Hardiness
-> Eustress: helpful stress.
+> Distress is the harmful kind. Allostasis is the body's way of staying stable by changing. Eustress is Selye's word for helpful stress. Hardiness is a set of attitudes that protects against stress.
 
 Q: The correct order of Selye's General Adaptation Syndrome is:
 - Resistance, alarm, exhaustion
 - *Alarm, resistance, exhaustion
 - Alarm, exhaustion, resistance
 - Exhaustion, alarm, resistance
-> A-R-E.
+> Resistance cannot come first, because the body must first be alarmed. Alarm, resistance, exhaustion is the right order. Exhaustion does not come before resistance, as the body copes for a time. Exhaustion comes last, not first.
 
 Q: The fight-or-flight response is driven mainly by:
 - *The sympathetic nervous system and adrenal medulla
 - The parasympathetic nervous system
 - The cerebellum
 - Growth hormone
-> Sympathetic activation with adrenaline and noradrenaline release.
+> The sympathetic nervous system and adrenal medulla release adrenaline and noradrenaline. The parasympathetic system calms the body down. The cerebellum helps with movement. Growth hormone is mainly about growth and repair.
 
 Q: The Hassles Scale was developed because:
 - Life events had no link with health at all
 - Selye asked for a measure of exhaustion
 - Maslow needed a measure of esteem
 - *Daily irritations were found to predict health better than major life events
-> Kanner and colleagues (1981) showed hassles are strong predictors.
+> "No link at all" goes too far, because life events do predict illness a little. Selye's exhaustion stage was not the reason for the scale. Maslow's esteem has nothing to do with it. Daily irritations predicted health better than major life events, so a scale was needed to measure them.
 :::
 
 # Part II · Beginner: the theories in depth
 
 ## 2.1 Thinking about goals: self-determination, expectancy and attribution [core][beginner]
-The biological theories treat people like thermostats. **Cognitive theories** add what people think: their beliefs about why things happen, what they expect, and what they value.
+Drive theory treats a person like a thermostat. But we also think. We ask "Is this my choice?", "Can I do it?", "Is it worth it?" and "Why did I fail last time?" **Cognitive theories** of motivation begin with these questions. [[Cognitive = to do with thinking, beliefs and expectations]] is the word for anything about thinking.
 
-### Self-determination theory (SDT)
-**Edward Deci and Richard Ryan** (from 1985) proposed that people have three **basic psychological needs**, and that wellbeing and high-quality motivation depend on meeting them:
-1. **Autonomy**: feeling that you choose and endorse what you do.
-2. **Competence**: feeling effective and able to grow.
-3. **Relatedness**: feeling connected and cared for.
+### Three needs of the mind
+**Edward Deci and Richard Ryan** say that the mind has basic needs, just as the body does. Their **self-determination theory (SDT)** names three:
+1. **Autonomy**: I feel that I agree with what I am doing.
+2. **Competence**: I feel able, and I am getting better.
+3. **Relatedness**: I feel close to people who care about me.
 
-SDT separates **intrinsic motivation** (doing something because it is interesting or enjoyable in itself) from **extrinsic motivation** (doing it for an outcome separate from the activity). It does not treat extrinsic motivation as one thing. On a continuum from least to most self-determined:
-| Type | Why the person acts | Student example |
+When all three are met, people try harder, last longer and feel better. When one is starved, motivation fades. A trainee who is watched every minute (no autonomy), never told what went well (no competence) and eats alone (no relatedness) will not be helped by a speech.
+
+Autonomy does not mean being alone or disobeying. A person can freely choose to follow an elder's advice, and that is autonomous too.
+
+### Six reasons for the same study hour
+Doing something because it is interesting in itself is [[intrinsic motivation = doing something because the activity itself is interesting or enjoyable]]. Doing it for some other result is [[extrinsic motivation = doing something for a result outside the activity, such as money or praise]]. SDT adds that extrinsic reasons differ greatly. Read down the table, and see the reason move from outside the person to inside.
+
+| Type | Why the person acts | A student says |
 |---|---|---|
-| **Amotivation** | No intention, no value | "I don't know why I'm in this course" |
-| **External regulation** | Rewards and punishments | "I study so my father won't shout" |
-| **Introjected regulation** | Guilt, pride, ego | "I'd feel ashamed if I failed" |
-| **Identified regulation** | Valuing the outcome | "Statistics matters for my research career" |
-| **Integrated regulation** | Fits who I am | "Being a careful scientist is part of me" |
-| **Intrinsic motivation** | Interest and enjoyment | "I love solving these problems" |
+| **Amotivation** | No aim, no value | "I don't know why I'm here" |
+| **External regulation** | Reward or punishment | "Father will shout if I don't" |
+| **Introjected regulation** | Guilt, shame, pride | "I'd feel ashamed to fail" |
+| **Identified regulation** | The result matters to me | "I need statistics for research" |
+| **Integrated regulation** | It fits who I am | "Being careful is part of me" |
+| **Intrinsic motivation** | Interest and joy | "I love these problems" |
 
+### The ladder of reasons
+Here are the same six as a ladder. Read it from the bottom up. The higher the rung, the more the act feels like one's own.
 
 :::widget layers
-{
-  "title": "The self-determination continuum",
-  "shape": "stack",
-  "layers": [
-    { "label": "Intrinsic motivation", "detail": "Doing it for the interest and enjoyment itself. Fully self-determined." },
-    { "label": "Integrated regulation", "detail": "The activity fits who I am and my other values." },
-    { "label": "Identified regulation", "detail": "I value the outcome personally: it matters for my goals." },
-    { "label": "Introjected regulation", "detail": "Guilt, pride and ego push me: I would feel ashamed not to." },
-    { "label": "External regulation", "detail": "Rewards and punishments from outside control me." },
-    { "label": "Amotivation", "detail": "No intention and no value: I don't know why I am doing this." }
-  ],
-  "caption": "Read from the bottom up. The higher the rung, the more the behaviour feels chosen, and the better the persistence, learning and wellbeing that tend to follow."
-}
+{"title":"The self-determination continuum","shape":"stack","layers":[{"label":"Intrinsic motivation","detail":"Doing it for the interest and enjoyment itself. Fully self-determined."},{"label":"Integrated regulation","detail":"The activity fits who I am and my other values."},{"label":"Identified regulation","detail":"I value the outcome personally: it matters for my goals."},{"label":"Introjected regulation","detail":"Guilt, pride and ego push me: I would feel ashamed not to."},{"label":"External regulation","detail":"Rewards and punishments from outside control me."},{"label":"Amotivation","detail":"No intention and no value: I don't know why I am doing this."}],"caption":"Higher rungs go with trying longer, learning better and feeling well."}
 :::
 
-### The overjustification effect
-Can rewards kill interest? **Deci** (1971) paid students to solve interesting puzzles; in a later free period, paid students spent **less** time on the puzzles than unpaid ones. **Lepper, Greene and Nisbett** (1973) gave nursery children who already loved drawing an **expected** "good player" certificate for drawing; later, those children drew less in free play than children who got no reward or an unexpected one. The explanation: an external reward can shift the reason in the person's mind from "I enjoy this" to "I do this for the reward" (**cognitive evaluation theory**, part of SDT).
+[[Introjected = taken in from others and followed out of guilt or pride]] is the rung that people miss. Nobody is forcing the student now, but the voice that scolds has moved inside.
+
+### Whose reason is it?
+Listen to the reason, not to the activity. Two people at the same gym can stand on different rungs.
 
 :::widget sort
-{
-  "prompt": "Place each reason on the self-determination continuum.",
-  "buckets": ["External", "Introjected", "Identified", "Intrinsic"],
-  "items": [
-    { "text": "“I go to the gym because my company pays a bonus for attendance.”", "bucket": 0 },
-    { "text": "“I'd feel guilty if I skipped the gym after telling everyone.”", "bucket": 1 },
-    { "text": "“My blood sugar matters to me, so I exercise.”", "bucket": 2 },
-    { "text": "“I just love the feeling of a good run in the morning at Sabarmati riverfront.”", "bucket": 3 },
-    { "text": "“I learn Sanskrit because it will help me read primary texts for my thesis.”", "bucket": 2 },
-    { "text": "“I practise sitar to avoid being scolded by my guru.”", "bucket": 0, "why": "Avoiding punishment is external regulation, even in a respected relationship." }
-  ]
-}
+{"prompt":"Place each reason on the self-determination continuum.","buckets":["External","Introjected","Identified","Intrinsic"],"items":[{"text":"“I go to the gym because my company pays a bonus for attendance.”","bucket":0},{"text":"“I'd feel guilty if I skipped the gym after telling everyone.”","bucket":1},{"text":"“My blood sugar matters to me, so I exercise.”","bucket":2},{"text":"“I just love the feeling of a good run in the morning at Sabarmati riverfront.”","bucket":3},{"text":"“I learn Sanskrit because it will help me read primary texts for my thesis.”","bucket":2},{"text":"“I practise sitar to avoid being scolded by my guru.”","bucket":0,"why":"Avoiding punishment is external regulation, even in a respected relationship."}]}
 :::
 
-### Expectancy-value theories
-These theories say motivation is a **product** of how likely you think success is (expectancy) and how much you value it.
-- **Atkinson's achievement theory** (1957): the tendency to approach success equals the motive for success × the probability of success × the incentive value of success. Since a hard task is worth more (incentive value equals 1 minus probability), people high in achievement motivation prefer **moderately difficult** tasks; people high in **fear of failure** choose very easy or very hard ones (failing a near-impossible task is no disgrace).
-- **Vroom's expectancy theory** (1964, work settings): motivation equals **expectancy** (effort leads to performance) × **instrumentality** (performance leads to reward) × **valence** (value of the reward). If any one is zero, motivation is zero.
+This is useful with patients. "My wife made me come" is external. "I want to be sober at my daughter's wedding" is identified. [[Motivational interviewing -> therapies/2.3]] helps people to find and say reasons of the second kind.
 
-### Attribution and explanatory style
-**Bernard Weiner** analysed how people explain success and failure along three dimensions: **locus** (internal or external), **stability** (stable or unstable) and **controllability**. Attributing failure to lack of effort (internal, unstable, controllable) keeps motivation up; attributing it to low ability (internal, stable, uncontrollable) lowers it.
+### When a reward kills the joy
+Can a reward do harm? **Deci** paid some students for solving puzzles they liked. Later, in their free time, the paid students played with the puzzles **less** than the unpaid ones.
 
-**Martin Seligman** found that dogs exposed to inescapable shock later failed to escape when escape was possible: **learned helplessness** (Seligman and Maier in 1967). The **reformulated** model (1978) said what matters in humans is **explanatory style**: people who explain bad events as **internal, stable and global** ("It's me, it will always be like this, it ruins everything") are more prone to depression.
+**Lepper, Greene and Nisbett** worked with nursery children who loved to draw. Some were promised a certificate for drawing, and got it. Later these children drew less than children who got nothing, or who got a certificate as a surprise.
 
-:::widget compare
-{"title": "Two ways to explain the same failure", "a": {"label": "Pessimistic style", "points": ["Internal: 'It is my fault'", "Stable: 'It will always be like this'", "Global: 'I am useless at everything'"], "summary": "This style after bad events predicts hopelessness and depression."}, "b": {"label": "Optimistic style", "points": ["External: 'The paper was unusually hard'", "Unstable: 'I was ill that week'", "Specific: 'I find this one subject hard'"], "summary": "This style protects mood and keeps effort going. Cognitive therapy teaches people to test the pessimistic version against evidence."}}
-:::
+This is the [[overjustification effect = losing interest in an enjoyable activity after being rewarded for it]]. The mind moves from "I enjoy this" to "I do it for the prize". The part of SDT that explains it is **cognitive evaluation theory**.
 
-:::widget decide
-{
-  "scene": "Sana, a BSc student in Lucknow, fails her first statistics test. She tells you: “I'm just not a maths person. I'll never get it.”",
-  "ask": "As her mentor, which response best protects her motivation?",
-  "choices": [
-    { "label": "“Don't worry, the test was unfair anyway.”", "verdict": "ok", "outcome": "She feels better today but has no plan, and the next test goes the same way.", "why": "An external attribution soothes, but it removes any sense of control over the next result." },
-    { "label": "“Let's look at which questions went wrong and what study method you used. Those are things we can change.”", "verdict": "best", "outcome": "She finds she only reread notes and never practised problems. With practice her next score rises.", "why": "This shifts the attribution from stable ability to unstable, controllable strategy and effort." },
-    { "label": "“Maybe statistics isn't for you. Some people just can't do it.”", "verdict": "harm", "outcome": "She drops the subject she needed for her MA entrance.", "why": "Confirming a stable, uncontrollable cause produces helplessness." }
-  ]
-}
-:::
+The harm comes mostly from rewards that are **expected, can be touched, and depend on doing the task**. Honest praise tends to raise interest, because it tells us that we are able.
 
+### Can I do it, and is it worth it?
+**Expectancy-value theories** say that motivation is a product, as in multiplication. We multiply how likely success seems by how much we value it.
+
+**John Atkinson** used this for achievement. Success at a hard task is worth more, but it is less likely. If the chance is 0.9, the value is only 0.1, and 0.9 × 0.1 is 0.09. If the chance is 0.5, the value is also 0.5, and the product is 0.25. That is the highest it can be. So people who love achievement choose **moderately difficult** tasks.
+
+People with a strong [[fear of failure = a wish to avoid failing that is stronger than the wish to succeed]] choose very easy or almost impossible tasks. The easy one cannot go wrong, and nobody is blamed for failing the impossible one.
+
+### Three questions at work
+**Victor Vroom** used the same idea for jobs. A worker asks three questions:
+- **Expectancy**: if I try, will I do it well?
+- **Instrumentality**: if I do it well, will I get the reward?
+- **Valence**: do I care about that reward?
+
+The answers are multiplied, so one zero makes the whole thing zero. A ward attendant may work well and be sure of the "employee of the month" photograph. If the photograph means nothing to him, it will not move him.
+
+The theory gives you a way to find the block. Ask which of the three is missing, and repair that one. [[Motivation at work -> applied/1.4]] takes this further.
+
+### Why did I fail?
+After a result, we look for a cause. A person's explanation of a cause is an [[attribution = the reason a person gives for why something happened]]. **Bernard Weiner** sorted causes with three questions:
+- **Locus**: is the cause inside me or outside me?
+- **Stability**: will it still be there next time?
+- **Controllability**: can I change it?
+
+"I did not practise enough" is inside, can change, and is under my control. So I try again. "I am stupid" is also inside, but it feels fixed and out of my hands. So I stop. Follow one failed test.
 
 :::widget flow
-{
-  "title": "Weiner's attribution chain after a failed test",
-  "layout": "chain",
-  "nodes": [
-    { "id": "out", "label": "Outcome", "detail": "Sana fails her first statistics test." },
-    { "id": "why", "label": "Why did it happen?", "detail": "She searches for a cause: ability, effort, luck, the paper's difficulty, her study method." },
-    { "id": "dim", "label": "Three dimensions", "detail": "Locus (inside or outside me), stability (will it last?), controllability (can I change it?)." },
-    { "id": "exp", "label": "Expectancy and emotion", "detail": "A stable cause lowers expectancy of future success; an internal, controllable cause brings guilt and resolve, an internal, uncontrollable one brings shame and hopelessness." },
-    { "id": "act", "label": "Persistence", "detail": "Low ability (stable, uncontrollable) leads to giving up. Poor strategy or effort (unstable, controllable) leads to trying again differently." }
-  ],
-  "caption": "The same failure can end in quitting or in a better plan. The attribution in the middle makes the difference."
-}
+{"title":"Weiner's attribution chain after a failed test","layout":"chain","nodes":[{"id":"out","label":"Outcome","detail":"Sana fails her first statistics test."},{"id":"why","label":"Why did it happen?","detail":"She searches for a cause: ability, effort, luck, the paper's difficulty, her study method."},{"id":"dim","label":"Three dimensions","detail":"Locus (inside or outside me), stability (will it last?), controllability (can I change it?)."},{"id":"exp","label":"Expectancy and emotion","detail":"A stable cause lowers expectancy of future success; an internal, controllable cause brings guilt and resolve, an internal, uncontrollable one brings shame and hopelessness."},{"id":"act","label":"Persistence","detail":"Low ability (stable, uncontrollable) leads to giving up. Poor strategy or effort (unstable, controllable) leads to trying again differently."}],"caption":"The same failure can end in giving up or in a better plan. The explanation in the middle decides."}
 :::
 
-### Goal-setting and self-efficacy
-**Edwin Locke and Gary Latham** showed across hundreds of studies that **specific, difficult goals** produce better performance than vague "do your best" goals, provided there is **feedback**, **commitment** and the needed skill. **Albert Bandura's self-efficacy** (1977), the belief that you can perform a specific task, predicts effort and persistence. It grows from four sources: **mastery experiences** (the strongest), **vicarious experience** (seeing similar others succeed), **verbal persuasion** and **physiological and emotional states**.
+### When people learn to give up
+**Martin Seligman** and Steven Maier gave dogs shocks that they could not escape. Later the dogs could have escaped easily, but many did not even try. This is [[learned helplessness = giving up trying after learning that nothing one does helps]].
+
+People are not dogs, and meaning matters. The later form of the theory looks at our **explanatory style**, the way we usually explain bad events. The risky style has three parts: **internal** ("it is me"), **stable** ("it will always be so") and **global** ("it spoils everything"). People with this style more easily become depressed.
 
 :::widget compare
-{"title": "A vague goal or a specific, hard one?", "a": {"label": "'Do your best'", "points": ["No clear target", "No way to tell if you are on track", "Easy to feel you did enough", "Effort drifts"], "summary": "Vague goals feel kind, but they lead to lower performance."}, "b": {"label": "Specific and difficult", "points": ["'Solve 40 statistics problems this week'", "Feedback shows progress", "Commitment to a clear standard", "Effort and persistence rise"], "summary": "Specific, difficult goals work best, provided there is feedback, commitment and the needed skill."}}
+{"title":"Two ways to explain the same failure","a":{"label":"Pessimistic style","points":["Internal: 'It is my fault'","Stable: 'It will always be like this'","Global: 'I am useless at everything'"],"summary":"This style after bad events predicts hopelessness and depression."},"b":{"label":"Optimistic style","points":["External: 'The paper was unusually hard'","Unstable: 'I was ill that week'","Specific: 'I find this one subject hard'"],"summary":"This style protects mood and keeps effort going. Cognitive therapy teaches people to test the first style against the facts."}}
 :::
 
-:::clinician
-SDT now contains six mini-theories: cognitive evaluation theory (effects of rewards and feedback on intrinsic motivation), organismic integration theory (the internalisation continuum above), causality orientations theory (autonomy, controlled and impersonal orientations), basic psychological needs theory, goal contents theory (intrinsic goals such as growth and community versus extrinsic goals such as wealth and image) and relationship motivation theory. The meta-analysis by Deci, Koestner and Ryan (1999, 128 studies) found that **expected, tangible, performance-contingent** rewards undermine free-choice intrinsic motivation, while **verbal praise** tends to enhance it; Cameron and Pierce argued the effect is narrower than claimed. Practical summary: rewards that feel controlling undermine; rewards that convey competence and preserve choice do not. Cross-culturally, Iyengar and Lepper (1999) found Asian-American children were more motivated when trusted others (mothers) made choices for them, which some read as a challenge to autonomy; SDT replies that autonomy means volition (endorsing an action), not independence, and that choosing to follow a respected elder can be autonomous (2003). That reply is useful in Indian classrooms and families.
+[[Explanatory style -> personality-theories/3.5]] has the full story, and [[psychological causes of depression -> depression/2.2]] shows it in a patient.
+
+### What do you say to Sana?
+A mentor's words can change an explanation. Choose the words that leave her with something she can do.
+
+:::widget decide
+{"scene":"Sana, a BSc student in Lucknow, fails her first statistics test. She tells you: “I'm just not a maths person. I'll never get it.”","ask":"As her mentor, which response best protects her motivation?","choices":[{"label":"“Don't worry, the test was unfair anyway.”","verdict":"ok","outcome":"She feels better today but has no plan, and the next test goes the same way.","why":"An external attribution soothes, but it removes any sense of control over the next result."},{"label":"“Let's look at which questions went wrong and what study method you used. Those are things we can change.”","verdict":"best","outcome":"She finds she only reread notes and never practised problems. With practice her next score rises.","why":"This shifts the attribution from stable ability to unstable, controllable strategy and effort."},{"label":"“Maybe statistics isn't for you. Some people just can't do it.”","verdict":"harm","outcome":"She drops the subject she needed for her MA entrance.","why":"Confirming a stable, uncontrollable cause produces helplessness."}]}
+:::
+
+### Goals that work, and belief in oneself
+**Edwin Locke and Gary Latham** found that **specific and difficult goals** lead to better work than "do your best". They also need feedback, commitment and the skill for the job.
+
+:::widget compare
+{"title":"A vague goal or a specific, hard one?","a":{"label":"'Do your best'","points":["No clear target","No way to tell if you are on track","Easy to feel you did enough","Effort drifts"],"summary":"Vague goals feel kind, but they lead to lower performance."},"b":{"label":"Specific and difficult","points":["'Solve 40 statistics problems this week'","Feedback shows progress","Commitment to a clear standard","Effort and persistence rise"],"summary":"Specific, difficult goals work best, provided there is feedback, commitment and the needed skill."}}
+:::
+
+**Albert Bandura** added [[self-efficacy = the belief that I can do this particular task]]. It has four sources: **mastery experiences** (I did it before), **vicarious experience** (someone like me did it), **verbal persuasion** and our **physical and emotional state**. The first is the strongest, so let a frightened patient begin with a step small enough to succeed.
+
+:::deeper The six small theories inside SDT
+SDT now has six parts. One is about rewards and feedback, and another about the ladder of reasons. A third is about the usual style of each person, and a fourth about the three needs. The last two deal with the content of goals and with close relationships. Goals such as growth and community go with better wellbeing than goals such as wealth and fame.
+
+When 128 studies on rewards were put together, expected prizes did lower interest, and praise often raised it. Some critics say the harm is narrower than SDT claims.
+
+In one study, Asian-American children worked harder when their mothers had chosen the task for them. Does this break the rule about autonomy? SDT says no: a choice made by someone I trust can still feel like my own.
 :::
 
 :::recall
@@ -712,70 +693,90 @@ Q: According to Atkinson, a person high in achievement motivation is most likely
 - *0.5
 - 0.95
 - It makes no difference
-> Moderate difficulty maximises the product of probability and incentive value.
+> At 0.05 success is worth a lot but is far too unlikely. At 0.5 chance and value are balanced, so their product is highest. At 0.95 success is almost sure, so it is worth little. "It makes no difference" is wrong, because people high in this motive prefer moderate difficulty.
 
 Q: Under Vroom's theory, an employee who believes hard work will raise performance and that performance will be rewarded, but who does not value the reward at all, will have motivation that is:
 - High
 - Moderate
 - *Close to zero
 - Unaffected
-> The terms multiply; a zero valence makes motivation zero.
+> "High" ignores that he does not want the reward. "Moderate" would be right if the three terms were added. Close to zero is right, because they are multiplied and valence is zero. "Unaffected" is wrong, since each of the three terms counts.
 
 Q: In Lepper, Greene and Nisbett's study, which group drew least in later free play?
 - Children who got no reward
 - Children who got an unexpected reward
 - All groups drew the same
 - *Children who expected and received a reward
-> Expected reward undermined intrinsic interest.
+> Children who got no reward kept their interest. Children who got an unexpected reward kept it too, because they had not drawn for a prize. "All groups drew the same" was not the result. Children who expected and received a reward drew least, as the prize had become the reason.
 :::
 
 ## 2.2 Social motives: achievement, affiliation and power [core][beginner]
-**Henry Murray** (1938) listed about twenty **psychogenic needs** (achievement, affiliation, dominance, autonomy, nurturance and others) and paired them with environmental **press**, the forces that help or block a need. To measure needs that people might not report, Murray and **Christiana Morgan** created the **Thematic Apperception Test (TAT)**: people tell stories about ambiguous pictures, and the themes reveal their needs.
+Ask ten people why they work. Some want to do the job well, some want good company, and some want to lead. These wishes are learned largely among other people, so they are called [[social motives = needs that we learn and satisfy among other people]].
 
-**David McClelland** and colleagues developed TAT scoring systems for three needs that dominate much research:
-| Need | What the person wants | Typical behaviour |
+### Murray's list, and a test made of pictures
+**Henry Murray** listed about twenty [[psychogenic needs = needs of the mind rather than the body, such as achievement or friendship]]. Among them were achievement, affiliation, dominance, autonomy and caring for others. He used the word **press** for anything in the surroundings that helps or blocks a need. A strict father can be a press, and so can a kind teacher.
+
+People do not always know their needs, or do not like to admit them. So Murray and **Christiana Morgan** made the **Thematic Apperception Test (TAT)**. You see a picture that could mean many things, and you tell a story about it. The needs show in the themes that return. The test itself is described in [[projective tests -> assessment/2.4]].
+
+### Three needs that lead the research
+**David McClelland** and his team learned to score such stories for three needs. As you read, think of one person you know for each row.
+
+| Need | The person wants | You will often see |
 |---|---|---|
-| **Need for achievement (nAch)** | To meet a standard of excellence | Prefers moderate risks, wants feedback, takes personal responsibility |
-| **Need for affiliation (nAff)** | Warm, close relationships | Seeks approval, avoids conflict, works well in teams |
-| **Need for power (nPow)** | To have impact, influence or control others | Seeks status and leadership; can be personalised (for self) or socialised (for the group) |
+| **Achievement (nAch)** | To do something really well | Moderate risks, a wish for feedback, taking responsibility |
+| **Affiliation (nAff)** | Warm, close relationships | Seeks approval, avoids conflict, good in teams |
+| **Power (nPow)** | To have an effect on others | Seeks influence, status and leadership |
+
+Power is not a bad word here. **Personalised power** serves the person's own image. [[Socialised power = using influence for the good of the group]] is used to help others succeed.
+
+### Where would you stand?
+In a ring-toss game, you may choose how far from the peg to stand. Decide where a person with a high need for achievement will stand, and why. Then open the answer.
 
 :::widget reveal
-{"prompt": "In a ring-toss game, people can stand as near to the peg or as far from it as they like. Where do people high in need for achievement choose to stand? Decide, then open.", "answer": "At a middle distance. Standing very close makes success certain and meaningless; standing very far makes failure certain and tells you nothing. A moderate risk gives the most information about your own skill. People high in fear of failure, by contrast, often choose very easy or very hard positions, where the outcome says little about them."}
+{"prompt":"In a ring-toss game, people can stand as near to the peg or as far from it as they like. Where do people high in need for achievement choose to stand? Decide, then open.","answer":"At a middle distance. Standing very close makes success certain and meaningless; standing very far makes failure certain and tells you nothing. A moderate risk gives the most information about your own skill. People high in fear of failure, by contrast, often choose very easy or very hard positions, where the outcome says little about them."}
 :::
 
-### Achievement and nations
-In 1961 McClelland argued that the achievement imagery in a nation's children's stories predicted its later economic growth. He then tested whether achievement motivation could be **trained**.
+This is Atkinson's rule from [[expectancy and value -> motivation-emotion/2.1]], seen on a playground. Someone who fears failure stands very near or very far.
 
-:::example The Kakinada experiment
-In the 1960s McClelland and David Winter ran achievement-motivation training for small businessmen in **Kakinada**, a town in Andhra Pradesh, comparing them with businessmen in a similar town. Trainees practised thinking in achievement terms, set concrete goals and studied models. In the following years trained men started more new businesses, invested more and created more jobs than the comparison group (1969). It is one of the earliest attempts anywhere to change a motive deliberately, and it was done in India.
-:::
-
-### The leadership motive pattern
-McClelland found that successful managers in large organisations typically show **moderate to high nPow, lower nAff and high self-control (activity inhibition)**, the **leadership motive pattern**. High nAch suits entrepreneurs and individual contributors; it can backfire in managers who want to do everything themselves.
-
-### Fear of failure and fear of success
-Atkinson added **fear of failure**, which leads to avoidance of moderate challenges. **Matina Horner** (1968) proposed **fear of success** in women (worry that success brings social rejection); the idea drew attention to gender roles but did not hold up well in later studies.
+### Which need is strongest?
+The same job can feed different needs. Look for what gives each person the most pleasure.
 
 :::widget sort
-{
-  "prompt": "Which need is strongest in each person?",
-  "buckets": ["Achievement", "Affiliation", "Power"],
-  "items": [
-    { "text": "A tailor in Ahmedabad who keeps refining her stitching and asks clients for detailed feedback", "bucket": 0 },
-    { "text": "A team member who agrees with everyone to keep the peace", "bucket": 1 },
-    { "text": "A student union leader who enjoys persuading the principal and shaping rules", "bucket": 2 },
-    { "text": "An engineer who prefers projects with a real chance of failure but a real chance of success", "bucket": 0 },
-    { "text": "A nurse who most enjoys the friendships on her ward", "bucket": 1 },
-    { "text": "A manager who wants a bigger office and a title, mainly for his own image", "bucket": 2, "why": "That is personalised power; socialised power is used for the group's benefit." }
-  ]
-}
+{"prompt":"Which need is strongest in each person?","buckets":["Achievement","Affiliation","Power"],"items":[{"text":"A tailor in Ahmedabad who keeps refining her stitching and asks clients for detailed feedback","bucket":0},{"text":"A team member who agrees with everyone to keep the peace","bucket":1},{"text":"A student union leader who enjoys persuading the principal and shaping rules","bucket":2},{"text":"An engineer who prefers projects with a real chance of failure but a real chance of success","bucket":0},{"text":"A nurse who most enjoys the friendships on her ward","bucket":1},{"text":"A manager who wants a bigger office and a title, mainly for his own image","bucket":2,"why":"That is personalised power; socialised power is used for the group's benefit."}]}
 :::
 
-### Achievement in Indian contexts
-Indian researchers questioned whether a purely individual achievement motive fits collectivist settings. **Agarwal and Misra** (1986) described **socially oriented achievement motivation**: striving for excellence to meet the expectations of family and community, with goals and standards set by significant others. A student who chooses engineering to fulfil a parent's wish may show high striving without the self-chosen standards that McClelland's model assumes. Both individual and social forms coexist in most Indian students.
+### Can a motive be trained?
+McClelland believed that achievement can rise in a whole country. He reported that nations whose children's stories were full of achievement later grew faster in wealth. This claim is much debated. His next question was more practical: can we teach the motive?
 
-:::clinician
-Implicit motives (measured with picture story exercises, the modern TAT) and explicit, self-reported motives correlate weakly (meta-analytic r around 0.1, 2014), and they predict different things: implicit motives predict spontaneous, long-term behavioural trends (operant behaviour), explicit motives predict choices in structured situations (respondent behaviour) (1989). Reliability of TAT scoring is acceptable with trained coders, but test-retest reliability is modest, partly because people deliberately vary stories. In Indian work on achievement, Mehta (1969) adapted achievement measures for Indian students, and Agarwal and Misra's distinction parallels Markus and Kitayama's independent and interdependent self-construals. A good exam answer contrasts the McClelland framework with the socially oriented model and adds the Kakinada evidence.
+:::example The Kakinada experiment
+McClelland and David Winter trained small businessmen in **Kakinada**, a town in Andhra Pradesh. The men practised thinking in terms of achievement, set clear goals and studied good examples. Businessmen from a similar town got no training. In the next years, the trained men started more businesses, invested more and gave more people work.
+:::
+
+It was one of the first attempts anywhere to change a motive on purpose, and it was done in India.
+
+### The motives of a good manager
+You might expect the best managers to be highest in achievement. Often they are not. People who love achievement want to do everything themselves, and a manager must let others do it.
+
+In large organisations McClelland found the **leadership motive pattern**. Good managers had moderate to high need for power, a lower need for affiliation, and strong self-control. They wanted to have an effect, could bear being disliked for a while, and held back their impulses.
+
+Need for achievement fits people who start their own business or work alone on hard problems.
+
+### Afraid to fail, afraid to succeed
+Fear of failure makes people avoid just the tasks that would teach them most. **Matina Horner** proposed another fear in women: the **fear of success**. A woman may worry that if she does very well, others will turn away from her.
+
+Later studies did not support it well as a fixed trait of women. The idea still did something useful. It made people look at how families and workplaces punish a woman for doing well. If a patient hides her promotion at home, ask what would happen if they knew.
+
+### Achievement for the family
+Does achievement always mean *my* goal and *my* standard? **Agarwal and Misra** described [[socially oriented achievement = trying to excel in order to meet the hopes of family and community]]. The person tries just as hard, but others set the goal.
+
+Think of Harsh, who studies engineering because his father sold land to pay the fees. His effort is high. In McClelland's terms something looks missing, as the standard is not his own. Most students have both kinds together.
+
+So do not call a student "without motivation" because the dream began with someone else. Ask how much of it has become his own.
+
+:::deeper Two kinds of motive that hardly agree
+Needs read from picture stories are called **implicit** motives. Needs that people report about themselves are **explicit** motives. The two hardly go together. Implicit motives are better at predicting what a person does freely over years. Explicit ones are better at predicting choices when the options are clear.
+
+Trained raters agree well when they score the stories. The same person's score can change from one time to the next, partly because people try to tell a new story. The Indian work on social achievement fits a wider idea: some cultures teach a more separate self, others a more connected one.
 :::
 
 :::recall
@@ -783,7 +784,7 @@ Implicit motives (measured with picture story exercises, the modern TAT) and exp
 2. Who created the TAT? || Henry Murray and Christiana Morgan.
 3. Describe a person high in nAch. || Prefers moderate risks, wants concrete feedback, takes personal responsibility for outcomes.
 4. What is the leadership motive pattern? || Moderate to high need for power, lower need for affiliation, high self-control.
-5. What is socially oriented achievement motivation? || Striving for excellence to meet family and community expectations (1986).
+5. What is socially oriented achievement motivation? || Striving for excellence to meet family and community expectations.
 :::
 
 :::mcq
@@ -792,111 +793,107 @@ Q: The Kakinada study is best known for showing that:
 - *Achievement motivation training could increase entrepreneurial activity
 - Affiliation is the strongest motive in India
 - The TAT is invalid in India
-> McClelland and Winter trained businessmen and found more business activity afterwards.
+> "Purely inherited" is the opposite, because training changed behaviour. The training led to more new businesses, more investment and more jobs. Affiliation was not studied as India's strongest motive. The study did not test whether the TAT is valid in India.
 
 Q: A manager uses influence to help her team succeed rather than to boost her own status. McClelland would call this:
 - *Socialised power
 - High affiliation
 - Fear of success
 - Personalised power
-> Power used for the group is socialised power.
+> Socialised power is influence used for the group. High affiliation is a wish for close relationships, and nothing here says that. Fear of success is worry about being rejected for doing well. Personalised power would mean using influence for her own status.
 :::
 
 ## 2.3 Curiosity, sensation seeking, flow and self-control [core][beginner]
-These topics appear by name in postgraduate syllabi. Each answers a question drive theory could not.
+Why does a full, rested, safe child still open every drawer in the house? Drives cannot say. Here are four motives that begin when the body needs nothing: the wish to know, the wish for thrills, the joy of being absorbed, and the power to steer oneself.
 
-### Curiosity
-**Daniel Berlyne** (1960) described two pairs of curiosity:
-- **Perceptual** curiosity (towards novel sights and sounds) versus **epistemic** curiosity (the desire for knowledge).
-- **Specific** curiosity (wanting a particular piece of information) versus **diversive** curiosity (seeking any stimulation to relieve boredom).
+### Curiosity comes in pairs
+**Daniel Berlyne** described two pairs. The first pair is about what we want:
+- **Perceptual** curiosity is the pull of a new sight or sound.
+- **Epistemic** curiosity is the wish for knowledge.
 
-Berlyne said novelty, complexity, surprise and uncertainty (**collative variables**) raise arousal, and we prefer moderate levels. **George Loewenstein's information-gap theory** (1994) says curiosity arises when we notice a gap between what we know and what we want to know, which is why a cliffhanger in a web series or a puzzle question at the start of a lecture works so well.
+The second pair is about how clear the wish is:
+- **Specific** curiosity wants one particular answer.
+- **Diversive** curiosity wants anything at all, to end boredom.
 
-### Sensation seeking
-**Marvin Zuckerman** defined **sensation seeking** as the need for varied, novel, complex and intense experiences, and the willingness to take risks for them. His Sensation Seeking Scale (form V) has **four subscales**:
-1. **Thrill and adventure seeking**: risky sports such as skydiving.
-2. **Experience seeking**: new experiences through the mind and senses, travel, unusual art, unconventional lifestyles.
-3. **Disinhibition**: social and sexual disinhibition, parties, drinking.
-4. **Boredom susceptibility**: dislike of repetition and dull people.
+A student who must know who the murderer is shows specific curiosity. A student who opens one app after another shows the diversive kind. Berlyne said that things attract us when they are new, complex, surprising or uncertain, but not too much so.
 
-High sensation seekers are more likely to drive fast, try drugs and choose exciting jobs (firefighters, journalists), but also to be creative and tolerant of new ideas. The trait is partly heritable, peaks in late adolescence and falls with age.
+### The gap that itches
+Why do we stay awake for the next episode? **George Loewenstein's information-gap theory** gives a simple answer. We become curious when we notice a gap between **what we know** and **what we want to know**.
+
+Two things follow. If we know nothing about a subject, we see no gap and feel no curiosity. If we think we know everything, we see no gap either. A little knowledge makes us curious.
+
+A good teacher uses this. She begins with a question the class can almost answer. You can use it with a patient as well: "What do you already know about this medicine? What would you like to find out?"
+
+### Sensation seeking has four sides
+**Marvin Zuckerman** studied people who want strong and new experiences and accept risk to get them. He called this [[sensation seeking = a lasting wish for new, varied and intense experiences, even at some risk]]. His scale has four parts:
+1. **Thrill and adventure seeking**: risky sports, speed.
+2. **Experience seeking**: travel, unusual art, unfamiliar food, other ways of living.
+3. **Disinhibition**: wild parties, drinking, loosening social and sexual rules.
+4. **Boredom susceptibility**: cannot bear routine or dull people.
+
+The trait is partly inherited. High scorers more often drive fast and try drugs. They are also found among firefighters, journalists and artists. It is not an illness.
+
+### When is it at its highest?
+Think of road accidents and first drug use before you answer.
 
 :::widget guess
-{
-  "prompt": "At what age does sensation seeking usually peak?",
-  "min": 8,
-  "max": 50,
-  "unit": "years",
-  "answer": [16, 22],
-  "reveal": "In late adolescence and the early twenties, then it falls steadily. That is one reason road accidents and first drug use cluster in this age band.",
-  "clinician": "Cross-sectional and longitudinal data show sensation seeking peaking around ages 16 to 19 and declining across adulthood, with consistently higher scores in males, especially on thrill and adventure seeking and disinhibition. The dual-systems model (Steinberg) links the adolescent peak to early maturation of reward circuits relative to later-maturing prefrontal control."
-}
+{"prompt":"At what age does sensation seeking usually peak?","min":8,"max":50,"unit":"years","answer":[16,22],"reveal":"In late adolescence and the early twenties, then it falls steadily. That is one reason road accidents and first drug use cluster in this age band.","clinician":"Scores are highest at about 16 to 19 years and fall through adult life. On average men score higher, above all on thrill seeking and disinhibition. One explanation is that the reward systems of the brain mature earlier than the parts that hold back an impulse."}
 :::
 
-### Flow
-**Mihaly Csikszentmihalyi** studied artists, climbers, surgeons and chess players and described **flow**: a state of complete absorption in a task that is intrinsically rewarding. Flow occurs when **challenge and skill are both high and well matched**:
+### Flow: lost in the task
+**Mihaly Csikszentmihalyi** talked with climbers, surgeons, artists and chess players. He kept hearing about the same state and called it [[flow = being fully absorbed in a task that is its own reward]].
+
+Flow comes when **challenge and skill are both high and match each other**. If the task is too hard for our skill, we become anxious. If it is too easy, we get bored.
+
 | | Low skill | High skill |
 |---|---|---|
 | **High challenge** | Anxiety | **Flow** |
 | **Low challenge** | Apathy | Boredom or relaxation |
 
 :::widget sort
-{"prompt": "Where does each moment sit in Csikszentmihalyi's map of challenge and skill?", "buckets": ["Flow", "Anxiety", "Boredom", "Apathy"], "items": [{"text": "An experienced tabla player improvising in a demanding concert", "bucket": 0, "why": "High challenge, high skill."}, {"text": "A new trainee asked to run a group therapy session alone on day one", "bucket": 1, "why": "High challenge, low skill."}, {"text": "A senior accountant entering the same figures into a sheet all afternoon", "bucket": 2, "why": "Low challenge, high skill."}, {"text": "Scrolling through videos you do not care about, with nothing to master", "bucket": 3, "why": "Low challenge, low skill."}, {"text": "A surgeon in the middle of a complex but familiar operation", "bucket": 0, "why": "Skill well matched to a high challenge."}]}
+{"prompt":"Where does each moment sit in Csikszentmihalyi's map of challenge and skill?","buckets":["Flow","Anxiety","Boredom","Apathy"],"items":[{"text":"An experienced tabla player improvising in a demanding concert","bucket":0,"why":"High challenge, high skill."},{"text":"A new trainee asked to run a group therapy session alone on day one","bucket":1,"why":"High challenge, low skill."},{"text":"A senior accountant entering the same figures into a sheet all afternoon","bucket":2,"why":"Low challenge, high skill."},{"text":"Scrolling through videos you do not care about, with nothing to master","bucket":3,"why":"Low challenge, low skill."},{"text":"A surgeon in the middle of a complex but familiar operation","bucket":0,"why":"Skill well matched to a high challenge."}]}
 :::
 
-Features of flow include clear goals, immediate feedback, a merging of action and awareness, deep concentration, a sense of control, loss of self-consciousness, a distorted sense of time and an **autotelic** experience (the activity is its own reward). He gathered data with the **experience sampling method**: people carried pagers and wrote down what they were doing and feeling when signalled at random moments.
+### What flow feels like
+In flow, the goal is clear and feedback comes at once. Doing and noticing become one. The person is deeply concentrated, feels in control and forgets herself. Time runs fast or slow. The activity is its own reward, which he called **autotelic**.
 
-:::example Flow in Chennai and Chicago
-A Carnatic violinist during a long improvisation, a software developer debugging late at night, a farmer in Punjab ploughing at a steady pace, a surgeon in the middle of a complex operation: Csikszentmihalyi found flow across cultures and in very ordinary work, and he found people reported it more often at work than in leisure.
-:::
-
-### Self-regulation and self-control
-
-:::widget flow
-{
-  "title": "Self-regulation as a feedback loop (TOTE)",
-  "layout": "cycle",
-  "nodes": [
-    { "id": "goal", "label": "Reference goal", "detail": "Revise two chapters before dinner." },
-    { "id": "test", "label": "Test", "detail": "Compare where you are with the goal: one chapter done." },
-    { "id": "op", "label": "Operate", "detail": "There is a gap, so act to reduce it: open chapter two, phone in another room." },
-    { "id": "test2", "label": "Test again", "detail": "Check progress. Still a gap? Operate again. No gap? Exit and move to the next goal." }
-  ],
-  "caption": "Carver and Scheier modelled self-control as this loop. Problems arise when goals are vague (nothing to compare against) or when monitoring stops."
-}
-:::
-
-
-**Self-regulation** is steering your own behaviour towards goals. **Carver and Scheier's control theory** models it as a **feedback loop**: compare where you are with a reference goal; if there is a gap, act to reduce it; check again. Miller, Galanter and Pribram called this loop the TOTE unit: Test, Operate, Test, Exit.
-
-**Walter Mischel's** "marshmallow" studies at Stanford (from the late 1960s) offered preschoolers one treat now or two if they waited. Children who used strategies (looking away, singing, thinking of the marshmallow as a cloud) waited longer, and longer waiting predicted later academic and social outcomes in follow-ups.
-
-:::trap Two famous findings that shrank
-**Ego depletion**, Baumeister's idea that self-control is a limited resource that runs down with use (1998, the radish and cookie study), failed in a large pre-registered replication across 23 labs (2016), which found an effect close to zero. A larger, more diverse marshmallow replication (2018) found the link with later achievement was about half as large and largely explained by family background. Exams may still teach both; you should know both the original claim and the replication.
-:::
+Read about Meera, and tick only what the story really says.
 
 :::widget build
-{
-  "vignette": "Meera, a classical dancer in Bengaluru, is rehearsing a new, difficult varnam for a performance. She has trained for fifteen years. She knows exactly what each passage should look like and feels each step land or slip. For two hours she forgets to check her phone, loses track of time and stops worrying how she looks. She calls the rehearsal its own reward.",
-  "rule": "Tick the features of flow present in the story. Flow needs a high, matched challenge and skill, plus several of the experiential features.",
-  "symptoms": [
-    { "label": "High challenge matched by high skill", "present": true, "core": true },
-    { "label": "Clear goals", "present": true },
-    { "label": "Immediate feedback", "present": true, "why": "She feels each step land or slip." },
-    { "label": "Loss of self-consciousness", "present": true },
-    { "label": "Distorted sense of time", "present": true },
-    { "label": "Autotelic experience", "present": true },
-    { "label": "Anxiety about failing", "present": false, "why": "Anxiety is what happens when challenge exceeds skill, not flow." },
-    { "label": "Low challenge and boredom", "present": false }
-  ],
-  "need": 4,
-  "needCore": true,
-  "verdict": "Meera is in flow: a hard, new piece matched to fifteen years of skill, with clear goals, feedback, absorption and time distortion."
-}
+{"vignette":"Meera, a classical dancer in Bengaluru, is rehearsing a new, difficult varnam for a performance. She has trained for fifteen years. She knows exactly what each passage should look like and feels each step land or slip. For two hours she forgets to check her phone, loses track of time and stops worrying how she looks. She calls the rehearsal its own reward.","rule":"Tick the features of flow present in the story. Flow needs a high, matched challenge and skill, plus several of the experiential features.","symptoms":[{"label":"High challenge matched by high skill","present":true,"core":true},{"label":"Clear goals","present":true},{"label":"Immediate feedback","present":true,"why":"She feels each step land or slip."},{"label":"Loss of self-consciousness","present":true},{"label":"Distorted sense of time","present":true},{"label":"Autotelic experience","present":true},{"label":"Anxiety about failing","present":false,"why":"Anxiety is what happens when challenge exceeds skill, not flow."},{"label":"Low challenge and boredom","present":false}],"need":4,"needCore":true,"verdict":"Meera is in flow: a hard, new piece matched to fifteen years of skill, with clear goals, feedback, absorption and time distortion."}
 :::
 
-:::clinician
-Ego depletion: Hagger and colleagues' Registered Replication Report (2016, 23 labs, over 2,000 participants) found d close to 0.04; a second multisite study (2021) also found a very small effect. Alternative accounts treat fatigue after effort as a motivational shift (Inzlicht and Schmeichel's process model) rather than a depleted resource; the glucose hypothesis did not hold. **Implementation intentions** (Peter Gollwitzer's plans of the form “If situation X, then I will do Y”) are one of the better-supported self-regulation tools (meta-analysis of 94 studies, d about 0.65, 2006). For sensation seeking, Zuckerman later linked the trait to low monoamine oxidase activity and dopaminergic reward sensitivity, and to his **impulsive sensation seeking** factor in the Alternative Five model. Flow has been operationalised with the Flow State Scale (Jackson and Marsh) and is central to positive psychology and sports psychology.
+### Catching flow in daily life
+How do you study a state that ends when you ask about it? Csikszentmihalyi gave people a pager. At random moments it rang, and they wrote down what they were doing and how they felt. This is the [[experience sampling method = asking people at random moments of the day what they are doing and feeling]].
+
+He found flow in many cultures and in ordinary work. A violinist in Chennai can have it, and so can a farmer ploughing in Punjab. People even reported it more often at work than in their free time. One reason may be that work gives a clear goal, feedback and a challenge, and an evening on the phone gives none of the three.
+
+[[Positive psychology -> applied/1.3]] builds on this.
+
+### Steering yourself is a loop
+Flow carries you. On other days you must steer. [[Self-regulation = guiding one's own thoughts, feelings and actions towards a goal]] works like a loop. **Charles Carver and Michael Scheier** described it in this way: compare where you are with where you want to be, act on the gap, and compare again.
+
+An older name for the loop is **TOTE**: Test, Operate, Test, Exit.
+
+:::widget flow
+{"title":"Self-regulation as a feedback loop (TOTE)","layout":"cycle","nodes":[{"id":"goal","label":"Reference goal","detail":"Revise two chapters before dinner."},{"id":"test","label":"Test","detail":"Compare where you are with the goal: one chapter done."},{"id":"op","label":"Operate","detail":"There is a gap, so act to reduce it: open chapter two, phone in another room."},{"id":"test2","label":"Test again","detail":"Check progress. Still a gap? Operate again. No gap? Exit and move to the next goal."}],"caption":"The loop breaks in two ways. The goal is too vague to compare with, or we stop checking."}
+:::
+
+A simple tool helps the loop. Make a plan in the form **"If this happens, I will do that"**. "If I sit down after dinner, I will open chapter two." Such plans are among the best supported ways to act on a goal.
+
+### Two famous findings that shrank
+**Walter Mischel** told small children that they could eat one marshmallow now, or wait and get two. Those who looked away, sang or pretended it was a cloud waited longer. Children who waited longer did better in later life. When the study was repeated with more children, from more varied homes, the link was about half as strong. Much of it was explained by family background.
+
+:::trap Is willpower a battery?
+Roy Baumeister said that self-control runs down with use, which he called [[ego depletion = the idea that self-control is used up and gets weaker with use]]. When 23 laboratories tested it together, the effect was close to zero. Know the claim, and know that it did not hold up.
+:::
+
+[[Why some famous studies fail -> social/3.6]] explains how this can happen.
+
+:::deeper What is left of the willpower idea?
+People do work less well after a long effort. The newer view is that the wish to go on changes, not that a fuel is used up. The idea that sugar refills willpower did not hold.
+
+Plans of the "if this, then that" kind did better: in 94 studies the effect was medium to large. For sensation seeking, Zuckerman looked for causes in brain messengers, above all dopamine, and later joined the trait with impulsiveness.
 :::
 
 :::recall
@@ -913,94 +910,106 @@ Q: A student with very high skill is given a very easy task. According to Csiksz
 - Anxiety
 - *Boredom or relaxation
 - Apathy
-> High skill with low challenge gives boredom or relaxation.
+> Flow needs a high challenge, and this task is very easy. Anxiety comes when the task is too hard for the skill. Boredom or relaxation is what high skill with low challenge brings. Apathy comes when both skill and challenge are low.
 
 Q: Which subscale of Zuckerman's scale is tapped by "I like to travel to unusual places and try unfamiliar food"?
 - Thrill and adventure seeking
 - Disinhibition
 - Boredom susceptibility
 - *Experience seeking
-> New experiences through the mind and senses are experience seeking.
+> Thrill and adventure seeking is about risky sports and speed. Disinhibition is about parties, drinking and loosening rules. Boredom susceptibility is about not bearing routine. Experience seeking fits, because travel and new food are new experiences of the mind and senses.
 :::
 
 ## 2.4 The biology of wanting: hunger, thirst, sex and reward [core][beginner]
-Biological motives are where homeostasis works best, but even here learning, culture and reward matter.
+The body's balance explains more about hunger and thirst than about any other motive. But even here, the smell of food, the habits of a family and the brain's reward system all have a say.
 
-:::widget figure
-{"id": "hypothalamus", "quiz": true}
-:::
+### Hunger: the old idea of two centres
+Early studies damaged small areas of the hypothalamus in rats. The [[hypothalamus = a small area at the base of the brain that watches hunger, thirst, heat and hormones]] seemed to hold two switches.
+- Damage to the side part, the **lateral hypothalamus (LH)**, made rats stop eating. So it was called the hunger centre, the switch for "start".
+- Damage to the lower middle part, the **ventromedial hypothalamus (VMH)**, made rats eat far too much. So it was called the [[satiety = the feeling of having had enough food]] centre, the switch for "stop".
 
-:::widget figure
-{"id": "dopamine-pathways", "focus": ["mesolimbic"]}
-:::
+An easy way to keep them apart: **L**ateral damage gives a **l**ean rat, and **v**entromedial damage gives a **v**ery heavy one.
 
-### Hunger
-The older **dual-centre model** came from lesion studies in rats:
-- Damage to the **lateral hypothalamus (LH)** made rats stop eating: it was called the "start eating" or hunger centre.
-- Damage to the **ventromedial hypothalamus (VMH)** made rats overeat and become obese: the "stop eating" or satiety centre.
+### Hunger: a network that listens
+Today we speak of a network, not of two switches. Its centre is the **arcuate nucleus** of the hypothalamus. It listens to messages from the whole body. Look for the one signal in the table that raises hunger.
 
-Today hunger is understood as a network centred on the **arcuate nucleus** and **paraventricular nucleus** of the hypothalamus, which read many signals:
-| Signal | Source | Effect |
+| Signal | Comes from | Effect |
 |---|---|---|
-| **Ghrelin** | Stomach | Rises before meals, **increases** hunger |
-| **Leptin** | Fat cells | Long-term signal of fat stores, **reduces** hunger |
-| **Insulin** | Pancreas | Reduces hunger; signals blood glucose |
-| **CCK, PYY, GLP-1** | Gut | Short-term fullness signals after a meal |
-| **Stomach stretch** | Stomach | Fullness via the vagus nerve |
-
-**Set-point theory** says the body defends a weight range by adjusting hunger and metabolism, which is why diets often fail. **Settling-point** models add that weight settles where genes, food environment and habits balance out. External cues matter: portion size, plate size, smell, time of day and company all change how much we eat (Schachter's work on externality).
-
-:::example The thin-fat Indian baby
-Researchers in Pune (Yajnik and colleagues) showed that Indian newborns are often small and thin but carry relatively more body fat than European babies, the "thin-fat" phenotype. Combined with a modern, calorie-rich diet, this helps explain India's high rates of type 2 diabetes at lower body weights. Hunger, metabolism and culture all meet here.
-:::
-
+| **Ghrelin** | Stomach | Rises before meals, **raises** hunger |
+| **Leptin** | Fat cells | Reports long-term stores, **lowers** hunger |
+| **Insulin** | Pancreas | Follows blood sugar, lowers hunger |
+| **CCK, PYY, GLP-1** | Gut | Fullness after a meal |
+| **Stretch** | Stomach wall | Fullness, sent by the vagus nerve |
 
 :::widget brainmap
-{
-  "title": "Where hunger is regulated",
-  "focus": ["hypothalamus", "brainstem"],
-  "notes": {
-    "hypothalamus": "The arcuate and paraventricular nuclei read leptin, ghrelin, insulin and gut signals. The old lateral (start) and ventromedial (stop) 'centres' are parts of this network.",
-    "brainstem": "Receives vagus nerve signals of stomach stretch and gut hormones, and passes them up to the hypothalamus."
-  },
-  "caption": "Hunger is a network reading many signals, not a single switch."
-}
+{"title":"Where hunger is regulated","focus":["hypothalamus","brainstem"],"notes":{"hypothalamus":"The arcuate and paraventricular nuclei read leptin, ghrelin, insulin and gut signals. The old lateral (start) and ventromedial (stop) 'centres' are parts of this network.","brainstem":"Receives vagus nerve signals of stomach stretch and gut hormones, and passes them up to the hypothalamus."},"caption":"Hunger is a network reading many signals, not a single switch."}
 :::
 
-### Thirst
-Thirst has two triggers. **Osmotic thirst** comes from salty, concentrated body fluid detected by brain osmoreceptors (after eating salty bhujia). **Hypovolaemic thirst** comes from loss of fluid volume, as in bleeding, vomiting or diarrhoea, detected by the kidneys (via renin and angiotensin) and blood-volume receptors. The hormone **vasopressin (ADH)** makes the kidneys keep water.
-
-### Sexual motivation
-**Masters and Johnson** (1966) observed the human sexual response directly and described four phases: **excitement, plateau, orgasm and resolution**. Later sex therapists added a **desire** phase at the start, giving a triphasic model of desire, excitement and orgasm. Hormones (testosterone in both sexes) affect desire, but human sexuality is shaped heavily by learning, culture, relationship and meaning. Clinical sexual dysfunctions map onto these phases.
-
-### Reward: wanting is not liking
-**Kent Berridge and Terry Robinson** showed that two different systems are often confused:
-- **Wanting** (incentive salience): the pull towards a reward, driven by **dopamine** in the mesolimbic pathway (ventral tegmental area to nucleus accumbens).
-- **Liking**: the actual pleasure, driven by small **opioid and endocannabinoid "hotspots"**.
-
-Rats with dopamine blocked still show pleasure faces to sugar but will not work for it. In addiction, wanting grows (sensitisation) even as liking falls: people crave what they no longer enjoy.
-
-:::widget compare
-{"title": "Wanting is not liking", "a": {"label": "Wanting", "points": ["The pull towards a reward", "Dopamine, VTA to nucleus accumbens", "Dopamine-blocked rats will not work for sugar", "Grows with repeated drug use"], "summary": "Wanting is incentive salience: the reward and its cues grab attention and drive effort."}, "b": {"label": "Liking", "points": ["The pleasure when the reward arrives", "Small opioid and endocannabinoid hotspots", "Dopamine-blocked rats still show pleasure faces to sugar", "Often falls with repeated drug use"], "summary": "In addiction the two pull apart: people crave what they no longer enjoy."}}
-:::
+### Raises or lowers?
+Try the signals before you go on. **Gh**relin is the one that **gr**owls.
 
 :::widget sort
-{
-  "prompt": "Does each signal raise or lower hunger?",
-  "buckets": ["Raises hunger", "Lowers hunger"],
-  "items": [
-    { "text": "Ghrelin rising before lunch", "bucket": 0 },
-    { "text": "Leptin from fat stores", "bucket": 1 },
-    { "text": "Stomach stretch after a full thali", "bucket": 1 },
-    { "text": "CCK released from the gut after a meal", "bucket": 1 },
-    { "text": "The smell of fresh jalebis at a sweet shop", "bucket": 0, "why": "External cues can trigger hunger even when the body has enough energy." },
-    { "text": "Damage to the ventromedial hypothalamus (in the old rat studies)", "bucket": 0, "why": "VMH lesions led to overeating, so the VMH was called the satiety centre." }
-  ]
-}
+{"prompt":"Does each signal raise or lower hunger?","buckets":["Raises hunger","Lowers hunger"],"items":[{"text":"Ghrelin rising before lunch","bucket":0},{"text":"Leptin from fat stores","bucket":1},{"text":"Stomach stretch after a full thali","bucket":1},{"text":"CCK released from the gut after a meal","bucket":1},{"text":"The smell of fresh jalebis at a sweet shop","bucket":0,"why":"External cues can trigger hunger even when the body has enough energy."},{"text":"Damage to the ventromedial hypothalamus (in the old rat studies)","bucket":0,"why":"VMH lesions led to overeating, so the VMH was called the satiety centre."}]}
 :::
 
-:::clinician
-The dual-centre model was simplified: LH lesions also damage dopaminergic fibres of passage (the nigrostriatal bundle), producing general akinesia, and VMH lesions alter insulin secretion and vagal tone, raising fat storage. Leptin was cloned by Friedman's group in 1994 (the ob gene); leptin-deficient humans are rare, and most obesity involves leptin resistance rather than deficiency, which is why leptin treatment failed for common obesity. GLP-1 receptor agonists such as semaglutide act on these satiety pathways and on reward circuits; their psychiatric relevance is covered in the frontiers module. The wanting-liking distinction (incentive sensitisation theory, 1993) is now standard in addiction teaching and helps explain anhedonia in depression as involving motivational (anticipatory) deficits more than consummatory ones.
+### Why willpower is only part of eating
+**Set-point theory** says that the body defends a range of weight. When weight falls, hunger grows and the body uses less energy. **Settling-point** models say that weight settles where genes, habits and the food around us meet. Both teach the same lesson: weight is not simply a matter of character.
+
+The world outside counts too. Smell, the time of day, the size of the plate and the company all change how much we eat.
+
+:::safety When eating itself becomes the trouble
+Someone may eat very little, vomit after meals, or feel ruled by food and weight. Do not praise weight loss, and do not give diet tips. Ask kindly, and arrange a medical check soon, because the heart and the salts in the blood can be in danger at any weight. Fainting, chest pain or great weakness needs care the same day. Start with [[eating, weight and the body -> more-disorders/1.1]].
+:::
+
+### The thin-fat Indian baby
+Researchers in Pune found that many Indian newborns are small and thin, and yet carry more body fat than European babies. This is called the **thin-fat** body type. Later in life, rich food meets a body that was built for scarcity. It helps to explain why type 2 diabetes appears in India at lower body weights than in Europe.
+
+So hunger is never only biology. Genes, the mother's food in pregnancy, city life and custom meet in one plate.
+
+### Two kinds of thirst
+- **Osmotic thirst** comes when the body fluids are too salty, for example after a packet of bhujia. Sensors in the brain notice it.
+- **Hypovolaemic thirst** comes when fluid is lost, through bleeding, vomiting or diarrhoea. The kidneys and blood vessels notice it. [[Hypovolaemic = having too little fluid in the blood vessels]] means "low volume".
+
+A hormone, **vasopressin**, also called ADH, tells the kidneys to keep water.
+
+Both kinds matter on a ward. Someone who takes lithium and becomes dehydrated in summer can reach a dangerous level of lithium in the blood. [[Lithium -> stabilisers/1.1]] explains it.
+
+### Sexual motivation
+**William Masters and Virginia Johnson** observed the body's sexual response directly. They described four phases: **excitement, plateau, orgasm and resolution**. Later therapists put **desire** at the beginning, because many people who seek help have lost the wish and not the ability.
+
+Hormones matter. Testosterone affects desire in men and in women. But learning, culture, tiredness, the relationship and meaning matter just as much. Ask about them in plain words and in private. The [[sexual dysfunctions -> more-disorders/2.7]] are sorted by these phases.
+
+### Wanting is not liking
+**Kent Berridge and Terry Robinson** showed that a reward has two sides, and that the brain treats them separately.
+- **Wanting** is the pull. It depends on [[dopamine = a brain messenger that marks what is worth going after]], in a path from the midbrain (the **ventral tegmental area**) to the **nucleus accumbens**. Its other name is **incentive salience**.
+- **Liking** is the pleasure itself. It depends on small **opioid and endocannabinoid hotspots**.
+
+:::widget compare
+{"title":"Wanting is not liking","a":{"label":"Wanting","points":["The pull towards a reward","Dopamine, VTA to nucleus accumbens","Dopamine-blocked rats will not work for sugar","Grows with repeated drug use"],"summary":"Wanting is incentive salience: the reward and its cues grab attention and drive effort."},"b":{"label":"Liking","points":["The pleasure when the reward arrives","Small opioid and endocannabinoid hotspots","Dopamine-blocked rats still show pleasure faces to sugar","Often falls with repeated drug use"],"summary":"In addiction the two pull apart: people crave what they no longer enjoy."}}
+:::
+
+Rats without dopamine still enjoy sugar on the tongue, but they will not walk across the cage to get it.
+
+### When wanting grows and liking fades
+With repeated drug use, the wanting system becomes more and more sensitive, and the pleasure shrinks. This is [[incentive sensitisation = the growing pull of a drug and its cues with repeated use, even when pleasure fades]]. "I don't even enjoy it any more," says a man who drinks every night, "but I can't stop wanting it." He is not lying, and he is not weak.
+
+:::widget brainmap
+{"title":"Wanting and liking in the brain","focus":["brainstem","basal-ganglia","prefrontal"],"notes":{"brainstem":"The ventral tegmental area in the midbrain sends dopamine forward: the source of the 'wanting' signal.","basal-ganglia":"The nucleus accumbens (ventral striatum) receives dopamine; small opioid hotspots here produce 'liking'.","prefrontal":"Weighs rewards against long-term goals and helps hold back impulses."},"caption":"In addiction, the dopamine 'wanting' pathway becomes sensitised even as 'liking' fades."}
+:::
+
+### Find the wanting path
+Four dopamine paths run through the brain, and only one of them is the path of wanting.
+
+:::widget link
+{"home":"brain/2.6","kind":"pathways","note":"Find the mesolimbic path here. It carries the *wanting*. The other three paths do other work."}
+:::
+
+The same split helps with depression. Some people can still enjoy a cup of tea if you bring it, but cannot want it or go and get it. [[Reward, tolerance and withdrawal -> substance/1.2]] takes up the thread.
+
+:::deeper Why the two-centre idea was too simple
+Damage to the lateral hypothalamus also cuts dopamine fibres that only pass through. The rats did not only stop eating. They hardly moved. Damage to the ventromedial part changes insulin, so the body stores more fat.
+
+Leptin was found in 1994. A few people are born without it, and leptin treats them well. Most people with obesity have plenty of it, but the brain no longer listens. That is why leptin did not become a general treatment. Medicines that copy GLP-1 work on fullness and probably on reward as well. [[GLP-1 medicines and mental health -> frontiers/2.4]] has the present evidence.
 :::
 
 :::recall
@@ -1017,141 +1026,118 @@ Q: A person with long-term heavy alcohol use says, "I don't even enjoy it any mo
 - *Incentive sensitisation: wanting grows while liking falls
 - Set-point theory
 - The Yerkes-Dodson law
-> Wanting and liking are separable; in addiction wanting is sensitised.
+> Drive reduction would expect drinking to stop once the need is met. Incentive sensitisation fits, because the wanting has grown while the liking has fallen. Set-point theory is about body weight. The Yerkes-Dodson law is about arousal and performance.
 
 Q: Leptin is best described as:
 - A stomach hormone that increases hunger before meals
 - A brain area that starts eating
 - *A hormone from fat cells that signals long-term energy stores and reduces hunger
 - A thirst hormone
-> Leptin reflects fat stores; ghrelin is the stomach hunger hormone.
-:::
-
-
-:::widget brainmap
-{
-  "title": "Wanting and liking in the brain",
-  "focus": ["brainstem", "basal-ganglia", "prefrontal"],
-  "notes": {
-    "brainstem": "The ventral tegmental area in the midbrain sends dopamine forward: the source of the 'wanting' signal.",
-    "basal-ganglia": "The nucleus accumbens (ventral striatum) receives dopamine; small opioid hotspots here produce 'liking'.",
-    "prefrontal": "Weighs rewards against long-term goals and helps hold back impulses."
-  },
-  "caption": "In addiction, the dopamine 'wanting' pathway becomes sensitised even as 'liking' fades."
-}
-:::
-
-
-:::widget pathways
-{
-  "system": "dopamine",
-  "title": "The four dopamine pathways, and which one carries 'wanting'",
-  "caption": "The mesolimbic pathway (from the ventral tegmental area to the nucleus accumbens) carries incentive salience, the 'wanting' signal."
-}
-:::
-
-:::widget release
-{"transmitter": "dopamine", "caption": "Amphetamine floods the gap with dopamine, which boosts wanting far more than liking."}
+> The stomach hormone that raises hunger before meals is ghrelin. A brain area that starts eating describes the old idea of the lateral hypothalamus. Leptin comes from fat cells, reports long-term stores and lowers hunger. The hormone linked with body water is vasopressin.
 :::
 
 ## 2.5 Cognition and emotion: Schachter-Singer, Lazarus and the debate [core][beginner]
-### Schachter and Singer's two-factor theory (1962)
-**Stanley Schachter and Jerome Singer** argued that emotion needs **two factors**: **physiological arousal** and a **cognitive label** that explains it. Arousal tells you how strongly you feel; the label, taken from the situation, tells you which emotion it is.
+James said that the body comes first. Cannon said that body and feeling come together. Neither asked what the event **means** to the person. The theories here put thinking into the picture.
 
-:::widget timeline
-{"prompt": "Put the major theories of emotion in the order they were proposed.", "events": [{"label": "James-Lange: we feel afraid because we tremble", "when": "1880s"}, {"label": "Cannon-Bard: body and feeling arise together from the brain", "when": "1927"}, {"label": "Schachter-Singer: arousal plus a cognitive label", "when": "1962"}, {"label": "Lazarus: appraisal of meaning comes first", "when": "1966"}, {"label": "Zajonc: feeling can come before thinking", "when": "1980"}], "why": "The debate moved from body first, to brain first, to cognition first, and then to whether cognition is needed at all. The Lazarus and Zajonc argument largely turned on how widely you define 'appraisal'."}
-:::
+### Arousal needs a label
+**Stanley Schachter and Jerome Singer** said that emotion needs **two factors**. The first is bodily [[arousal = how awake and activated the body and brain are, from deep sleep to panic]]. The second is a **cognitive label**, a thought that explains the arousal.
 
-**The experiment.** Participants were told they were getting a vitamin ("Suproxin") to test vision. In fact most got **adrenaline**, which produces arousal. Some were **informed** about the real side effects (racing heart, trembling); others were **misinformed** or told nothing. Each then waited with a **stooge** who acted either **euphoric** (playing with paper planes and hula hoops) or **angry** (complaining about an insulting questionnaire). Participants who were aroused **and had no explanation** for their arousal tended to catch the stooge's emotion; informed participants, who could put their arousal down to the injection, did so less.
-
+Your heart is racing. Is it love, fear, anger or three cups of coffee? The arousal tells you **how strongly** you feel. The label, which you take from the situation, tells you **what** you feel. This is the **two-factor theory**.
 
 :::widget flow
-{
-  "title": "The two-factor sequence",
-  "layout": "chain",
-  "nodes": [
-    { "id": "ev", "label": "Event or injection", "detail": "Adrenaline, coffee, a swaying bridge or a real threat." },
-    { "id": "ar", "label": "Physiological arousal", "detail": "Racing heart, trembling hands. On its own this says how strongly, not what." },
-    { "id": "se", "label": "Search for an explanation", "detail": "If the cause is unclear, the person looks to the situation and to other people." },
-    { "id": "lab", "label": "Cognitive label", "detail": "“That man is making me angry” or “I'm excited at this party.”" },
-    { "id": "em", "label": "Emotion", "detail": "Arousal plus label gives a specific emotion. With a clear non-emotional cause (the injection), the emotion is weaker." }
-  ],
-  "caption": "Compare with James-Lange (body then feeling) and Cannon-Bard (both at once): here thinking decides which emotion the arousal becomes."
-}
+{"title":"The two-factor sequence","layout":"chain","nodes":[{"id":"ev","label":"Event or injection","detail":"Adrenaline, coffee, a swaying bridge or a real threat."},{"id":"ar","label":"Physiological arousal","detail":"Racing heart, trembling hands. On its own this says how strongly, not what."},{"id":"se","label":"Search for an explanation","detail":"If the cause is unclear, the person looks to the situation and to other people."},{"id":"lab","label":"Cognitive label","detail":"“That man is making me angry” or “I'm excited at this party.”"},{"id":"em","label":"Emotion","detail":"Arousal plus label gives a specific emotion. With a clear non-emotional cause (the injection), the emotion is weaker."}],"caption":"In James-Lange theory the body gives the feeling. Here a thought decides which feeling the arousal becomes."}
 :::
 
-### Misattribution of arousal
-If arousal is labelled from context, it can be **mislabelled**. In **Dutton and Aron's** (1974) study on the **Capilano Suspension Bridge** in Vancouver, an attractive female interviewer approached men either on a swaying, frightening bridge or on a low, stable one. Men on the scary bridge wrote more sexual imagery into stories and were more likely to phone her later. Their fear arousal had been partly read as attraction.
+### The experiment with the false vitamin
+Volunteers were told that they would get a vitamin called "Suproxin". Most in fact got **adrenaline**, which makes the heart race. Some were **informed** what they would feel. Others were told nothing, or were told something wrong.
+
+Then each waited with another person, who secretly worked for the researchers. Such a helper is called a [[stooge = a person who secretly acts a part for the researchers]]. He was either wildly happy, playing with paper planes, or angry about a rude questionnaire.
+
+People who had **no explanation** for their racing heart more often caught his mood. Informed people did so less. They already knew why their heart raced.
+
+Such a study would need far more honesty today, as [[research ethics -> research-methods/3.3]] explains.
+
+### When the label is wrong
+If we take the label from the situation, we can take the wrong one. This is [[misattribution of arousal = giving a wrong reason for one's own bodily arousal]].
+
+**Dutton and Aron** sent an attractive woman to interview men on the high, swaying **Capilano Suspension Bridge** in Canada, and on a low, solid bridge. She gave each man her number.
 
 :::widget compare
-{"title": "Dutton and Aron's two bridges", "a": {"label": "Low, solid bridge", "points": ["Calm, little arousal", "Fewer sexual themes in stories written for the interviewer", "About one man in eight later phoned her"], "summary": "Without strong arousal, there is little to mislabel."}, "b": {"label": "High, swaying bridge", "points": ["Heart racing from fear", "More sexual themes in their stories", "About half later phoned her"], "summary": "Some men read fear arousal as attraction to the interviewer. Arousal plus a plausible label gives the emotion, as two-factor theory predicts."}, "caption": "A male interviewer produced no such effect, which supports the misattribution explanation."}
+{"title":"Dutton and Aron's two bridges","a":{"label":"Low, solid bridge","points":["Calm, little arousal","Fewer sexual themes in stories written for the interviewer","About one man in eight later phoned her"],"summary":"Without strong arousal, there is little to mislabel."},"b":{"label":"High, swaying bridge","points":["Heart racing from fear","More sexual themes in their stories","About half later phoned her"],"summary":"Some men read fear arousal as attraction to the interviewer. Arousal plus a plausible label gives the emotion, as two-factor theory predicts."},"caption":"A male interviewer produced no such effect, which supports the misattribution explanation."}
 :::
+
+### Three strong coffees
+You can use this tomorrow. When a patient fears his own heartbeat, ask what else could have caused it: coffee, stairs, heat, a missed meal, a new medicine.
 
 :::widget decide
-{
-  "scene": "Karan, 23, drinks three strong coffees before a group presentation in Mumbai. His heart races and his hands shake. He concludes, “I'm terrible at public speaking; I'm panicking.”",
-  "ask": "Using the two-factor theory, what would you help him notice?",
-  "choices": [
-    { "label": "That he is right: the arousal proves he has social anxiety disorder", "verdict": "harm", "outcome": "He starts avoiding presentations.", "why": "A diagnosis cannot be made from one episode, and the theory points to another cause of the arousal." },
-    { "label": "That some of his arousal has an obvious source, the caffeine, so it does not have to mean panic", "verdict": "best", "outcome": "Relabelling part of the arousal lowers his fear, and next time he skips the extra coffee.", "why": "When arousal has a clear non-emotional explanation, people label it less as emotion. This is the informed condition of Schachter and Singer." },
-    { "label": "Tell him to ignore his body completely", "verdict": "ok", "outcome": "He tries, but the sensations keep drawing his attention.", "why": "Ignoring sensations rarely works; reinterpreting them does better." }
-  ]
-}
+{"scene":"Karan, 23, drinks three strong coffees before a group presentation in Mumbai. His heart races and his hands shake. He concludes, “I'm terrible at public speaking; I'm panicking.”","ask":"Using the two-factor theory, what would you help him notice?","choices":[{"label":"That he is right: the arousal proves he has social anxiety disorder","verdict":"harm","outcome":"He starts avoiding presentations.","why":"A diagnosis cannot be made from one episode, and the theory points to another cause of the arousal."},{"label":"That some of his arousal has an obvious source, the caffeine, so it does not have to mean panic","verdict":"best","outcome":"Relabelling part of the arousal lowers his fear, and next time he skips the extra coffee.","why":"When arousal has a clear non-emotional explanation, people label it less as emotion. This is the informed condition of Schachter and Singer."},{"label":"Tell him to ignore his body completely","verdict":"ok","outcome":"He tries, but the sensations keep drawing his attention.","why":"Ignoring sensations rarely works; reinterpreting them does better."}]}
 :::
 
-### Lazarus: appraisal comes first
-**Richard Lazarus** (1966, 1991) argued that emotion depends on **cognitive appraisal**: our evaluation of what an event means for our wellbeing. The same event can produce different emotions in different people because they appraise it differently. In his **cognitive-motivational-relational theory**, each emotion has a **core relational theme**: anger is "a demeaning offence against me and mine", anxiety is "facing an uncertain, existential threat", guilt is "having transgressed a moral imperative", pride is "enhancing one's ego-identity by taking credit for a valued achievement".
+A first attack of racing heart, chest pain or fainting needs a medical check **before** anyone calls it anxiety. After that, a new label for a harmless feeling is a large part of the [[treatment of panic -> anxiety/2.2]].
 
-In early experiments Lazarus showed people a disturbing film of a tribal circumcision ritual. Those told beforehand that the procedure was not painful (denial) or who were encouraged to watch it like an anthropologist (intellectualisation) showed **less** physiological stress than those told it was harmful.
+### Lazarus: what does it mean for me?
+**Richard Lazarus** said that every emotion begins with [[cognitive appraisal = a judgement of what an event means for my wellbeing]]. One bus is cancelled. One man is angry, for he will be late. A second is relieved, for he did not want to go.
 
+Lazarus gave each emotion its own **core relational theme**, which is its central meaning:
+- **Anger**: a demeaning offence against me and mine.
+- **Anxiety**: facing an uncertain threat to who I am.
+- **Guilt**: I have broken a moral rule.
+- **Pride**: I take credit for something valued.
 
 :::widget flow
-{
-  "title": "Lazarus's appraisal sequence",
-  "layout": "chain",
-  "nodes": [
-    { "id": "ev", "label": "Event", "detail": "Your manager comments on your report in front of the team." },
-    { "id": "rel", "label": "Is it relevant to my goals?", "detail": "Yes: my reputation matters to me." },
-    { "id": "cong", "label": "Good or bad for me?", "detail": "Bad: it feels like a public put-down." },
-    { "id": "who", "label": "Who is responsible? Can I cope?", "detail": "He chose to say it publicly; I can respond calmly later." },
-    { "id": "theme", "label": "Core relational theme", "detail": "A demeaning offence against me and mine." },
-    { "id": "emo", "label": "Emotion: anger", "detail": "A different appraisal (“I really did make an error”) would give guilt or embarrassment instead." }
-  ],
-  "caption": "Appraisal theorists differ: some reduce emotion to a few core themes, others list dimensions such as certainty, control and agency. Most now accept that appraisal can be fast and unconscious."
-}
+{"title":"Lazarus's appraisal sequence","layout":"chain","nodes":[{"id":"ev","label":"Event","detail":"Your manager comments on your report in front of the team."},{"id":"rel","label":"Is it relevant to my goals?","detail":"Yes: my reputation matters to me."},{"id":"cong","label":"Good or bad for me?","detail":"Bad: it feels like a public put-down."},{"id":"who","label":"Who is responsible? Can I cope?","detail":"He chose to say it publicly; I can respond calmly later."},{"id":"theme","label":"Core relational theme","detail":"A demeaning offence against me and mine."},{"id":"emo","label":"Emotion: anger","detail":"A different appraisal (“I really did make an error”) would give guilt or embarrassment instead."}],"caption":"Change one judgement and the emotion changes. An appraisal can be very fast, and we may not notice it."}
 :::
+
+### Change the meaning, change the body
+Lazarus showed people a film of a painful ritual. Before it, some heard that the boys were not really hurt. Others were asked to watch it coolly, as a scientist would. Both groups had **less** stress in the body than people who were told how harmful it was.
+
+The film was the same, and only the meaning had changed. This idea became one of the roots of [[cognitive behavioural therapy -> therapies/2.2]]. The two ways of softening the film are also old friends: [[denial and intellectualisation -> defences/1.3]].
 
 ### Zajonc: feeling can come first
-**Robert Zajonc** (1980) argued that **affect can arise without cognition**. His evidence was the **mere exposure effect**: people come to like shapes or symbols shown to them so briefly that they cannot say they saw them. The **Lazarus-Zajonc debate** (1984) was partly about definitions: Lazarus counted fast, automatic, unconscious evaluations as appraisal; Zajonc meant deliberate thought.
+**Robert Zajonc** did not agree. "Preferences need no inferences," he wrote. He meant that we can like something without thinking about it.
 
-:::analogy Two routes to fear
-Seeing something shaped like a snake on a forest path near Mahabaleshwar, you jump before you think. A second later you see it is a stick and calm down. The jump looks like Zajonc's fast affect; the "it's a stick" moment looks like Lazarus's appraisal. LeDoux's brain research (Part III) shows both routes are real.
+His proof was the [[mere exposure effect = liking something more simply because we have met it before]]. Shapes were shown so briefly that people could not say whether they had seen them. Later they still liked those shapes more than new ones.
+
+The **Lazarus-Zajonc debate** was partly about a word. Lazarus counted fast, unnoticed judgements as appraisal. Zajonc meant slow, careful thought.
+
+:::analogy The snake that was a stick
+On a forest path near Mahabaleshwar you jump back from something thin and curved. A second later you see that it is a stick, and you laugh. The jump is like Zajonc's fast feeling. The laugh follows an appraisal, as Lazarus said. [[Two roads to fear -> motivation-emotion/3.1]] shows that the brain has a path for each.
 :::
+
+### Five theories in a row
+First put the theories in order of time. You will see how the argument moved: body, then brain, then thought.
+
+:::widget timeline
+{"prompt":"Put the major theories of emotion in the order they were proposed.","events":[{"label":"James-Lange: we feel afraid because we tremble","when":"1880s"},{"label":"Cannon-Bard: body and feeling arise together from the brain","when":"1927"},{"label":"Schachter-Singer: arousal plus a cognitive label","when":"1962"},{"label":"Lazarus: appraisal of meaning comes first","when":"1966"},{"label":"Zajonc: feeling can come before thinking","when":"1980"}],"why":"The debate moved from body first, to brain first, to cognition first, and then to whether cognition is needed at all. The Lazarus and Zajonc argument largely turned on how widely you define 'appraisal'."}
+:::
+
+### Whose sentence is it?
+Now listen to single statements.
 
 :::widget sort
-{
-  "prompt": "Which theory is each statement closest to?",
-  "buckets": ["Schachter-Singer", "Lazarus", "Zajonc"],
-  "items": [
-    { "text": "Unexplained arousal takes its label from the situation.", "bucket": 0 },
-    { "text": "What the event means to you decides which emotion you feel.", "bucket": 1 },
-    { "text": "People prefer symbols they were shown too fast to recognise.", "bucket": 2 },
-    { "text": "Men on a frightening bridge mistook fear for attraction.", "bucket": 0 },
-    { "text": "Anger means appraising a demeaning offence against me and mine.", "bucket": 1 },
-    { "text": "Preferences need no inferences.", "bucket": 2 }
-  ]
-}
+{"prompt":"Which theory is each statement closest to?","buckets":["Schachter-Singer","Lazarus","Zajonc"],"items":[{"text":"Unexplained arousal takes its label from the situation.","bucket":0},{"text":"What the event means to you decides which emotion you feel.","bucket":1},{"text":"People prefer symbols they were shown too fast to recognise.","bucket":2},{"text":"Men on a frightening bridge mistook fear for attraction.","bucket":0},{"text":"Anger means appraising a demeaning offence against me and mine.","bucket":1},{"text":"Preferences need no inferences.","bucket":2}]}
 :::
 
-:::clinician
-The Schachter-Singer findings were weaker than textbooks suggest: the predicted effects appeared mainly on behavioural and self-report measures in some conditions, the euphoria-anger contrast was not symmetrical, and attempts to replicate (1979, 1979) found that unexplained arousal tends to be labelled **negatively**, not neutrally, whatever the context. Valins (1966) showed that **false heart-rate feedback** alone shifted ratings of attractiveness, suggesting that perceived rather than actual arousal matters. The lasting contributions are misattribution, the role of context in labelling, and the general cognitive turn. Appraisal theories were later formalised as multidimensional models (Scherer's component process model, with sequential stimulus evaluation checks; Smith and Ellsworth's dimensions such as pleasantness, certainty, control and agency) and are the basis of cognitive therapy's emphasis on interpretation. The constructionist **theory of constructed emotion** (Lisa Feldman Barrett in 2017) is a modern descendant of the two-factor view: the brain predicts and categorises interoceptive changes using learned emotion concepts.
+### Five theories side by side
+This figure sets the theories next to each other. Cover the names and explain each row aloud.
+
+:::widget figure
+{"id":"emotion-theories"}
+:::
+
+:::deeper How strong was the famous experiment?
+It was weaker than its fame. The effects showed only on some measures and in some groups. When others tried again, people with unexplained arousal mostly felt **bad**, whatever the stooge did.
+
+Another study let men hear a false heartbeat while they looked at pictures. They liked the pictures better when they believed that their heart had jumped. So the arousal we **believe** in may count as much as the real one.
+
+A modern relative is the **theory of constructed emotion** of Lisa Feldman Barrett. The brain guesses what the signals of the body mean, and it uses the emotion words it has learned.
 :::
 
 :::recall
 1. What two factors did Schachter and Singer propose? || Physiological arousal and a cognitive label.
 2. Which group in their study was most influenced by the stooge? || Aroused participants who had no explanation for their arousal (misinformed or uninformed).
 3. What did Dutton and Aron show? || Fear arousal on a frightening bridge was partly misattributed to attraction.
-4. What is a core relational theme? Give one. || The central meaning of an emotion in Lazarus's theory, e.g. anger: a demeaning offence against me and mine.
+4. What is a core relational theme? Give one. || The central meaning of an emotion in Lazarus's theory, for example anger: a demeaning offence against me and mine.
 5. What was Zajonc's main evidence that affect can come before cognition? || The mere exposure effect with stimuli too brief to recognise.
 :::
 
@@ -1161,88 +1147,87 @@ Q: In Schachter and Singer's experiment, participants who were correctly informe
 - Showed the strongest emotional contagion
 - Felt no arousal at all
 - Became angry in every condition
-> They could attribute their arousal to the injection.
+> Informed people were less likely to take on the stooge's emotion, because the injection explained their racing heart. The strongest contagion was in people who had no explanation. "No arousal at all" is wrong, since they got adrenaline too. They did not become angry in every condition; the mood depended on the stooge.
 
 Q: Zajonc's "preferences need no inferences" means that:
 - All emotion depends on conscious appraisal
 - *Affective reactions can occur without prior cognitive processing
 - Emotion needs both arousal and a label
 - Feelings follow bodily changes
-> Mere exposure shows liking without recognition.
+> "All emotion depends on conscious appraisal" is the view that Zajonc attacked. He meant that affective reactions can occur without earlier thinking. Arousal plus a label is the two-factor theory. Feelings that follow bodily changes are James-Lange theory.
 :::
 
 ## 2.6 Faces, feedback and culture: is emotion universal? [core][beginner]
-### Basic emotions
-Darwin, in 1872, argued that facial expressions evolved and are shared across humans and other animals. **Paul Ekman** tested this. With Wallace Friesen he travelled to the **Fore** people of Papua New Guinea, who had little contact with outsiders, and found that they matched faces to emotion stories much as Westerners did. Ekman proposed **six basic emotions**: happiness, sadness, fear, anger, disgust and surprise (he later added **contempt**). Ekman and Friesen also created the **Facial Action Coding System (FACS)**, which codes any expression as a set of numbered muscle movements (action units).
+If meaning shapes emotion, do people in Bihar, Japan and Papua New Guinea feel and show the same things? You will meet patients from many homes and languages, so this question is practical.
 
-### Display rules
-Cultures have **display rules**: norms about which emotions may be shown, by whom and when. In a classic study, Japanese and American students watched a stressful film. Alone, both showed similar disgust. With an older experimenter present, Japanese students masked negative expressions with polite smiles more than Americans did.
+### Six faces that travel
+Charles Darwin thought that our expressions developed long ago and are shared by all people. **Paul Ekman** tested this. With Wallace Friesen he went to the **Fore** people of Papua New Guinea, who had met few outsiders. They matched photographs of faces to short stories much as Westerners did.
+
+Ekman named **six basic emotions**: happiness, sadness, fear, anger, disgust and surprise. Later he added **contempt**. He and Friesen also made the **Facial Action Coding System (FACS)**. It describes any expression by the small muscle movements in it.
+
+### Rules about showing
+Every culture has [[display rules = the rules of a culture about who may show which emotion, and when]]. A son may be told not to cry at a funeral. A bride may be expected to cry when she leaves home.
+
+In a well-known study, Japanese and American students watched an unpleasant film, first alone and then with an older researcher.
 
 :::widget compare
-{"title": "Display rules: watching a stressful film", "a": {"label": "Alone", "points": ["Japanese students: clear disgust", "American students: clear disgust", "Faces look much the same"], "summary": "Alone, the basic facial expression appears in both groups. This supports universality."}, "b": {"label": "With an older experimenter", "points": ["Japanese students: often masked disgust with a polite smile", "American students: still showed disgust", "Faces now differ"], "summary": "In company, culture decides what may be shown. The emotion is universal; its display is managed."}}
+{"title":"Display rules: watching a stressful film","a":{"label":"Alone","points":["Japanese students: clear disgust","American students: clear disgust","Faces look much the same"],"summary":"Alone, the basic facial expression appears in both groups. This supports universality."},"b":{"label":"With an older experimenter","points":["Japanese students: often masked disgust with a polite smile","American students: still showed disgust","Faces now differ"],"summary":"In company, culture decides what may be shown. The emotion is universal; its display is managed."}}
 :::
 
-:::example Lajja in Bhubaneswar
-In Odisha, the image of the goddess **Kali with her tongue out**, standing on Shiva, is read locally as **lajja**: a sudden, proper shame and restraint when she realises she has stepped on her husband. Many Western viewers read the same face as anger or aggression. Menon and Shweder (1994) used this to show that the meaning of an expression depends on cultural knowledge, and that lajja (a positive, socially valued restraint) has no neat English equivalent.
+For the clinic this means that a calm face is not proof of a calm mind. "She was smiling" is something you saw. "She was not distressed" is a guess. Ask.
+
+### Lajja: one face, two readings
+:::example Kali in Bhubaneswar
+In many temple images, Kali stands on Shiva with her tongue out. Western viewers often read her face as rage. People in Bhubaneswar told the researchers Menon and Shweder something else. She has just seen that she stepped on her husband, and she feels **lajja**.
 :::
+
+[[Lajja = a respected feeling of modesty and self-restraint, close to shame but valued]] has no exact English word. In Odisha it is a good quality, a sign that a person holds herself back. So the meaning of an expression depends on what the viewer knows. If you translate lajja as "low self-esteem" in a case sheet, you have made an error. [[Culture and language in the interview -> interview-mse/2.12]] has more such words.
 
 ### Rasa: an Indian theory of emotion
-The **Natyashastra**, attributed to **Bharata** (roughly 200 BCE to 200 CE), is one of the oldest systematic accounts of emotion. It distinguishes:
-- **Bhava**: the emotional state. Eight (later nine) **sthayi bhavas** are lasting, dominant emotions, such as love (rati), laughter (hasa), sorrow (shoka), anger (krodha), energy (utsaha), fear (bhaya), disgust (jugupsa) and wonder (vismaya).
-- **Rasa**: the aesthetic "taste" of an emotion that the audience savours when a performance combines causes (vibhava), expressions (anubhava) and passing states (vyabhichari bhava). The eight rasas are **shringara** (erotic love), **hasya** (comic), **karuna** (pathos), **raudra** (fury), **vira** (heroic), **bhayanaka** (terror), **bibhatsa** (disgust) and **adbhuta** (wonder). **Abhinavagupta** (about the 10th to 11th century CE) defended a ninth, **shanta** (peace), giving the familiar **navarasa**.
+The **Natyashastra**, linked with the name of **Bharata**, is about two thousand years old. It asks how actors can make a whole audience feel. It keeps two things apart:
+- [[Bhava = the emotional state itself, as the character has it]] is the emotion. Eight lasting ones, the **sthayi bhavas**, lie underneath, such as love, sorrow, anger and fear.
+- [[Rasa = the taste of an emotion that an audience enjoys in a performance]] is what the audience savours.
 
-Rasa theory is strikingly modern: it separates the felt emotion from its expression and context, describes transient states layered on stable ones, and studies how emotions are communicated and shared.
-
-:::widget sort
-{
-  "prompt": "Match each rasa to the emotion it savours.",
-  "buckets": ["Karuna", "Raudra", "Bhayanaka", "Adbhuta"],
-  "items": [
-    { "text": "A mother weeping for a lost son in a Kathakali scene", "bucket": 0 },
-    { "text": "Bhima's fury as he vows revenge", "bucket": 1 },
-    { "text": "A demon's sudden appearance making the audience shrink back", "bucket": 2 },
-    { "text": "Krishna revealing the universe in his mouth", "bucket": 3 },
-    { "text": "An audience moved by a widow's grief", "bucket": 0 },
-    { "text": "Astonishment at a magical transformation", "bucket": 3 }
-  ]
-}
-:::
-
+Three things together bring a rasa about. **Vibhava** are the causes, **anubhava** are the visible expressions, and **vyabhichari bhava** are the passing feelings on top.
 
 :::widget flow
-{
-  "title": "How a rasa is produced",
-  "layout": "tree",
-  "nodes": [
-    { "id": "rasa", "label": "Rasa: the savoured emotion", "detail": "What the audience tastes, such as karuna (pathos) in a scene of loss." },
-    { "id": "vib", "label": "Vibhava: causes", "parent": "rasa", "detail": "The characters and situation that give rise to the emotion, such as a mother and her lost son." },
-    { "id": "anu", "label": "Anubhava: expressions", "parent": "rasa", "detail": "Tears, a trembling voice, drooping posture: the visible signs on stage." },
-    { "id": "vya", "label": "Vyabhichari bhava: passing states", "parent": "rasa", "detail": "Transient feelings layered on top: despair, remembering, weariness." },
-    { "id": "sth", "label": "Sthayi bhava: the lasting emotion", "parent": "rasa", "detail": "Shoka (sorrow), the stable emotion that the whole scene builds and that becomes karuna rasa." }
-  ],
-  "caption": "The Natyashastra separates causes, expressions and passing states, much as modern emotion science separates triggers, expression and feeling."
-}
+{"title":"How a rasa is produced","layout":"tree","nodes":[{"id":"rasa","label":"Rasa: the savoured emotion","detail":"What the audience tastes, such as karuna (pathos) in a scene of loss."},{"id":"vib","label":"Vibhava: causes","parent":"rasa","detail":"The characters and situation that give rise to the emotion, such as a mother and her lost son."},{"id":"anu","label":"Anubhava: expressions","parent":"rasa","detail":"Tears, a trembling voice, drooping posture: the visible signs on stage."},{"id":"vya","label":"Vyabhichari bhava: passing states","parent":"rasa","detail":"Transient feelings layered on top: despair, remembering, weariness."},{"id":"sth","label":"Sthayi bhava: the lasting emotion","parent":"rasa","detail":"Shoka (sorrow), the stable emotion that the whole scene builds and that becomes karuna rasa."}],"caption":"Causes, expressions and passing feelings are kept apart, much as in the science of emotion today."}
 :::
 
-### Facial feedback
-The **facial feedback hypothesis** (from Darwin, James, Tomkins and Izard) says expressions do not only show emotion; they also **feed back** and intensify it. In **Strack, Martin and Stepper's** (1988) study, people holding a pen in their **teeth** (which forces a smile) rated cartoons as funnier than people holding a pen in their **lips** (which blocks a smile).
+### The nine rasas
+There were eight at first:
+- **Shringara** (love) and **hasya** (laughter)
+- **Karuna** (pathos) and **raudra** (fury)
+- **Vira** (courage) and **bhayanaka** (terror)
+- **Bibhatsa** (disgust) and **adbhuta** (wonder)
 
-:::trap Facial feedback: small, not zero
-A 17-lab replication of the pen study (2016) found no effect. Later work suggested the replication's video cameras may have made people self-conscious (2018), and a meta-analysis (2019) found a **small but real** effect overall. Answer exam questions on facial feedback with "small effects, contested methods", not "proven" or "debunked".
-:::
-
-### Dimensions and wheels
-Not everyone thinks in discrete emotions:
-- **Robert Plutchik's wheel** has eight primary emotions in four opposing pairs (joy and sadness, trust and disgust, fear and anger, surprise and anticipation), with blends such as love (joy plus trust).
-- **James Russell's circumplex** (1980) places all feelings on two dimensions: **valence** (pleasant to unpleasant) and **arousal** (calm to excited). Excitement is pleasant and high-arousal; contentment is pleasant and low-arousal; anxiety is unpleasant and high; sadness is unpleasant and low.
-- **Watson and Tellegen** found that **positive affect** and **negative affect** are relatively independent dimensions (measured by the **PANAS**).
+**Abhinavagupta**, a thinker from Kashmir about a thousand years ago, defended a ninth, **shanta** (peace). Together they are the **navarasa**, which every dancer of Bharatanatyam or Kathakali learns.
 
 :::widget sort
-{"prompt": "Place each feeling on Russell's two dimensions.", "buckets": ["Pleasant, high arousal", "Pleasant, low arousal", "Unpleasant, high arousal", "Unpleasant, low arousal"], "items": [{"text": "Excited before a cricket final", "bucket": 0}, {"text": "Content after a good meal with family", "bucket": 1}, {"text": "Panicky in a crowded lift", "bucket": 2}, {"text": "Bored and flat on a rainy holiday", "bucket": 3}, {"text": "Angry at a rude shopkeeper", "bucket": 2}, {"text": "Relaxed on an evening walk", "bucket": 1}, {"text": "Sad and tired after a loss", "bucket": 3}, {"text": "Delighted by a surprise result", "bucket": 0}]}
+{"prompt":"Match each rasa to the emotion it savours.","buckets":["Karuna","Raudra","Bhayanaka","Adbhuta"],"items":[{"text":"A mother weeping for a lost son in a Kathakali scene","bucket":0},{"text":"Bhima's fury as he vows revenge","bucket":1},{"text":"A demon's sudden appearance making the audience shrink back","bucket":2},{"text":"Krishna revealing the universe in his mouth","bucket":3},{"text":"An audience moved by a widow's grief","bucket":0},{"text":"Astonishment at a magical transformation","bucket":3}]}
 :::
 
-:::clinician
-The universality debate continues. Russell (1994) argued that Ekman's forced-choice method inflated agreement; free-labelling studies show lower consensus. Later field studies found that the Himba of Namibia sorted faces mainly by valence and arousal rather than into Western categories, and Jack and colleagues (2012) showed that East Asian observers rely more on the eyes and do not represent the six categories as distinctly. The current consensus is **minimal universality**: some facial movements reliably signal broad states such as positive versus negative and high versus low arousal across cultures, while specific categories, intensity and meaning are culturally shaped. The **Many Smiles Collaboration** (2022, 19 countries) found that voluntary smiling and facial mimicry produced small increases in happiness, while the pen-in-mouth task did not. Rasa theory has been used in contemporary research on emotion in music and dance (2000, showed that Americans and Indians could recognise rasa-based bhavas performed by an Indian dancer above chance), and it is a common short-note topic under Indian psychology.
+### Does a smile make you happy?
+The [[facial feedback hypothesis = the idea that our own expression can strengthen the feeling it shows]] says that the face also talks back to the feeling. In one study, people held a pen in their **teeth**, which pulls the mouth into a smile. They found cartoons funnier than people who held it with their **lips**, which blocks a smile.
+
+:::trap Neither "proven" nor "false"
+When 17 laboratories repeated the pen study, they found no effect. Studies of posed smiles in 19 countries did find a **small** rise in happiness. So the safe answer is: a small effect that depends on the method. And never tell a person with depression to "just smile".
+:::
+
+### Maps instead of boxes
+Not everyone sorts feelings into separate boxes.
+- **Robert Plutchik's wheel** has eight emotions in four opposite pairs: joy and sadness, trust and disgust, fear and anger, surprise and anticipation. They mix: joy and trust make love.
+- **James Russell's circumplex** uses two lines. [[Valence = how pleasant or unpleasant a feeling is]] is one, and arousal is the other. Contentment is pleasant and calm. Panic is unpleasant and highly aroused.
+- **David Watson and Auke Tellegen** found that **positive** and **negative affect** are two fairly separate things. The **PANAS** scale measures both. A mother can be proud and worried on the same day.
+
+:::widget sort
+{"prompt":"Place each feeling on Russell's two dimensions.","buckets":["Pleasant, high arousal","Pleasant, low arousal","Unpleasant, high arousal","Unpleasant, low arousal"],"items":[{"text":"Excited before a cricket final","bucket":0},{"text":"Content after a good meal with family","bucket":1},{"text":"Panicky in a crowded lift","bucket":2},{"text":"Bored and flat on a rainy holiday","bucket":3},{"text":"Angry at a rude shopkeeper","bucket":2},{"text":"Relaxed on an evening walk","bucket":1},{"text":"Sad and tired after a loss","bucket":3},{"text":"Delighted by a surprise result","bucket":0}]}
+:::
+
+:::deeper Is it really universal?
+Ekman gave people a list of words to choose from. When they must find their own word, they agree less. The Himba people of Namibia sorted faces mostly by how pleasant and how strong they looked. East Asian viewers look more at the eyes, Western viewers also at the mouth.
+
+Many researchers now hold a middle view, called **minimal universality**. All people can read broad states, such as pleasant or unpleasant, calm or excited. The finer names, the strength and the meaning depend on culture. There is Indian evidence too: both Americans and Indians could name the emotions of a classical dancer better than by chance.
 :::
 
 :::recall
@@ -1259,116 +1244,100 @@ Q: In Russell's circumplex model, "calm contentment" lies in which region?
 - *Pleasant, low arousal
 - Unpleasant, low arousal
 - Pleasant, high arousal
-> Contentment is pleasant and low in arousal.
+> Unpleasant and high arousal is where panic and rage lie. Pleasant and low arousal is right for calm contentment. Unpleasant and low arousal is where sadness and boredom lie. Pleasant and high arousal is where excitement lies.
 
 Q: Which statement about the facial feedback hypothesis best reflects current evidence?
 - It has been completely disproved
 - It shows that facial expressions are the only cause of emotion
 - *Expressions can slightly intensify feelings, but effects are small and method-dependent
 - It works only in Western cultures
-> Meta-analysis and the Many Smiles study point to small effects.
+> "Completely disproved" goes too far, because posed smiles do have a small effect. "The only cause of emotion" was never shown. Expressions can strengthen feelings slightly, and the result depends on the method. "Only in Western cultures" is wrong, as the study of smiles covered 19 countries.
 
 Q: In rasa theory, the aesthetic emotion savoured by the audience is called:
 - *Rasa
 - Sthayi bhava
 - Vibhava
 - Anubhava
-> Bhava is the emotion; rasa is its aesthetic savouring.
+> Rasa is the taste that the audience enjoys. Sthayi bhava is the lasting emotion underneath. Vibhava is the cause shown on stage. Anubhava is the visible expression, such as tears.
 :::
 
 ## 2.7 Stress in depth: appraisal, coping and personality types [core][beginner]
-### Lazarus and Folkman's transactional model (1984)
-Selye looked at the body. **Richard Lazarus and Susan Folkman** said stress is a **transaction** between person and environment: it exists when a person appraises demands as **taxing or exceeding their resources** and endangering their wellbeing.
+In [[the starting picture of stress -> motivation-emotion/1.4]] you met Selye, who looked at the body. **Richard Lazarus and Susan Folkman** looked at the person in the situation. The idea of appraisal now returns, and this time it explains stress.
 
-1. **Primary appraisal**: "Is this relevant to me, and how?" The event may be **irrelevant**, **benign-positive**, or **stressful**. Stressful appraisals come in three kinds: **harm or loss** (damage already done), **threat** (damage expected) and **challenge** (a chance for growth).
-2. **Secondary appraisal**: "What can I do about it?" The person weighs coping options and resources: skills, money, social support, time.
-3. **Reappraisal**: as things change, the person re-evaluates.
+### Stress as a meeting
+Lazarus and Folkman call stress a [[transaction = a two-way meeting in which the person and the situation keep changing each other]]. In their **transactional model**, stress exists when a person judges that the demands **are taxing or exceed the resources** and that wellbeing is in danger.
 
-The same viva exam can be a threat for one student and a challenge for another. Challenge appraisals go with better performance and healthier cardiovascular responses.
+So stress does not sit in the viva exam, and it does not sit in the student. It arises between them. This is why "it is only an exam" does not help. For this student, with these resources, it may not be "only".
 
+### Two questions in the mind
+**Primary appraisal** asks: "Does this matter to me, and how?" The event may be irrelevant, good, or stressful. Stressful has three forms:
+- **Harm or loss**: the damage is done.
+- **Threat**: damage is coming.
+- **Challenge**: it is hard, but I can gain from it.
+
+**Secondary appraisal** asks: "What can I do about it?" Now we count our resources: skills, money, time, people.
+
+**Reappraisal** is looking again as things change.
 
 :::widget flow
-{
-  "title": "The transactional stress loop",
-  "layout": "cycle",
-  "nodes": [
-    { "id": "ev", "label": "Demand", "detail": "A viva in a few days, a sick parent, a loan repayment." },
-    { "id": "pa", "label": "Primary appraisal", "detail": "Is it relevant? Is it harm or loss, threat, or challenge?" },
-    { "id": "sa", "label": "Secondary appraisal", "detail": "What can I do? What resources do I have: skills, time, money, people?" },
-    { "id": "cope", "label": "Coping", "detail": "Problem-focused (change the situation) or emotion-focused (change how I feel), often both." },
-    { "id": "out", "label": "Outcome", "detail": "The situation and my feelings change, for better or worse." },
-    { "id": "rea", "label": "Reappraisal", "detail": "I look again: the threat may now be a challenge, or a loss. The loop runs again." }
-  ],
-  "caption": "Stress is not in the event or in the person but in this running transaction between them."
-}
+{"title":"The transactional stress loop","layout":"cycle","nodes":[{"id":"ev","label":"Demand","detail":"A viva in a few days, a sick parent, a loan repayment."},{"id":"pa","label":"Primary appraisal","detail":"Is it relevant? Is it harm or loss, threat, or challenge?"},{"id":"sa","label":"Secondary appraisal","detail":"What can I do? What resources do I have: skills, time, money, people?"},{"id":"cope","label":"Coping","detail":"Problem-focused (change the situation) or emotion-focused (change how I feel), often both."},{"id":"out","label":"Outcome","detail":"The situation and my feelings change, for better or worse."},{"id":"rea","label":"Reappraisal","detail":"I look again: the threat may now be a challenge, or a loss. The loop runs again."}],"caption":"The names do not mean first and second in importance. The two questions run together and change each other."}
 :::
 
-### Coping
-**Coping** is the effort, thought or action used to manage demands appraised as stressful. Lazarus and Folkman separated:
-- **Problem-focused coping**: changing the situation (making a study plan, negotiating a deadline, getting a loan restructured).
-- **Emotion-focused coping**: changing how you feel about it (venting, reappraising, distracting yourself, praying, accepting).
+The same viva can be a threat to one student and a challenge to another. People who see a challenge usually do better, and the heart works more easily too.
+
+### Two ways of coping
+[[Coping = what we think and do to manage demands that feel stressful]] has two main forms. **Problem-focused coping** changes the situation. **Emotion-focused coping** changes how we feel about it.
 
 :::widget compare
-{"title": "Problem-focused or emotion-focused coping?", "a": {"label": "Problem-focused", "points": ["Change the situation itself", "Make a study plan, ask for an extension", "Get the loan restructured", "Fits stressors you can control"], "summary": "Best when something can actually be done about the problem."}, "b": {"label": "Emotion-focused", "points": ["Change how you feel about it", "Reappraise, accept, pray, talk, distract", "Calm the body with breathing", "Fits stressors you cannot control"], "summary": "Best when the stressor cannot be changed, such as a loved one's terminal illness. Most people use both, and matching style to control is the goodness-of-fit idea."}}
+{"title":"Problem-focused or emotion-focused coping?","a":{"label":"Problem-focused","points":["Change the situation itself","Make a study plan, ask for an extension","Get the loan restructured","Fits stressors you can control"],"summary":"Best when something can actually be done about the problem."},"b":{"label":"Emotion-focused","points":["Change how you feel about it","Reappraise, accept, pray, talk, distract","Calm the body with breathing","Fits stressors you cannot control"],"summary":"Best when the stressor cannot be changed, such as a loved one's terminal illness. Most people use both, and matching style to control is the goodness-of-fit idea."}}
 :::
 
-Other useful splits:
-- **Approach versus avoidance** coping (1986): facing the stressor or turning away from it. Avoidance helps briefly but usually harms in the long run.
-- **Meaning-focused coping** (Folkman in 1997): drawing on values and beliefs to find meaning, such as finding purpose while caring for a dying partner.
-- **Religious coping** (Pargament): **positive** (seeking spiritual support, benevolent reappraisal) or **negative** ("God is punishing me"). Negative religious coping predicts worse outcomes.
+No way is always best. The [[goodness-of-fit = the idea that coping works best when it matches how much control we have]] idea says: use problem-focused coping for what you **can** control, and emotion-focused coping for what you **cannot**. So prayer or acceptance is not "weak" coping. For a loss that nothing can undo, it may be the wisest kind.
 
-No style is always best. The **goodness-of-fit** idea says problem-focused coping suits **controllable** stressors and emotion-focused coping suits **uncontrollable** ones. Measures include the **Ways of Coping Questionnaire** and Carver's **COPE** and **Brief COPE** (14 subscales such as active coping, planning, denial, substance use, humour, religion and acceptance).
+### Turning towards, turning away, finding meaning
+There are other useful pairs.
+- **Approach or avoidance**: we face the problem or turn away. Avoidance brings short relief and long trouble.
+- **Meaning-focused coping**: a man caring for his dying wife finds purpose in the caring itself.
+- **Religious coping**: the **positive** kind looks for support and hope. The **negative** kind says "God is punishing me", and goes with worse results. If you hear it, ask gently about guilt and about hope.
+
+Two common questionnaires are the **Ways of Coping Questionnaire** and the **Brief COPE**, which has 14 small scales, from planning and humour to denial and substance use.
+
+### Mrs Kulkarni at night
+Carers often fight what cannot change and leave what can. Help her to sort the two.
 
 :::widget decide
-{
-  "scene": "Mrs Kulkarni, 52, in Nagpur, cares for her husband after a severe stroke. Doctors say his disability is likely to be permanent. She spends nights reading about miracle cures and getting angry at every new specialist.",
-  "ask": "Which coping suggestion fits the goodness-of-fit idea best?",
-  "choices": [
-    { "label": "Keep searching for a cure: problem-focused coping is always best", "verdict": "harm", "outcome": "She exhausts herself and her savings on unproven treatments.", "why": "For an uncontrollable stressor, relentless problem-solving aimed at the unchangeable increases distress." },
-    { "label": "Accept what cannot change, find meaning and support, and use problem-solving for the parts she can control, like respite care and his physiotherapy routine", "verdict": "best", "outcome": "She joins a carers' group, arranges two afternoons of help, and sleeps better.", "why": "Emotion- and meaning-focused coping for the uncontrollable, problem-focused coping for the controllable parts." },
-    { "label": "Avoid thinking about it and keep busy all the time", "verdict": "ok", "outcome": "It helps for a while, then she breaks down.", "why": "Avoidance can give short relief but tends to fail with long-term stressors." }
-  ]
-}
+{"scene":"Mrs Kulkarni, 52, in Nagpur, cares for her husband after a severe stroke. Doctors say his disability is likely to be permanent. She spends nights reading about miracle cures and getting angry at every new specialist.","ask":"Which coping suggestion fits the goodness-of-fit idea best?","choices":[{"label":"Keep searching for a cure: problem-focused coping is always best","verdict":"harm","outcome":"She exhausts herself and her savings on unproven treatments.","why":"For an uncontrollable stressor, relentless problem-solving aimed at the unchangeable increases distress."},{"label":"Accept what cannot change, find meaning and support, and use problem-solving for the parts she can control, like respite care and his physiotherapy routine","verdict":"best","outcome":"She joins a carers' group, arranges two afternoons of help, and sleeps better.","why":"Emotion- and meaning-focused coping for the uncontrollable, problem-focused coping for the controllable parts."},{"label":"Avoid thinking about it and keep busy all the time","verdict":"ok","outcome":"It helps for a while, then she breaks down.","why":"Avoidance can give short relief but tends to fail with long-term stressors."}]}
 :::
 
-### Personality and stress: Types A to D
-**Meyer Friedman and Ray Rosenman**, two San Francisco cardiologists, noticed in the 1950s that their heart patients seemed driven and impatient (an upholsterer reportedly pointed out that the front edges of their waiting-room chairs were worn). They described the **Type A behaviour pattern**:
-- **Competitive achievement striving**
-- **Time urgency** and impatience
-- **Hostility** and aggressiveness
+### Type A, and its poisonous part
+Two heart doctors, **Meyer Friedman and Ray Rosenman**, noticed that many of their patients were always in a hurry. They described the **Type A** pattern: competitive, impatient, short of time and hostile. **Type B** people are relaxed and patient.
 
-**Type B** people are relaxed, patient and easy-going. In the **Western Collaborative Group Study** (over 3,000 men followed for about eight and a half years), Type A men had about **twice** the rate of coronary heart disease. Later, larger studies were less consistent, and researchers found that the "toxic" part is **hostility**, especially **cynical hostility** (a mistrustful, angry view of others).
+In the **Western Collaborative Group Study**, more than 3,000 men were followed for over eight years. Type A men had about **twice** as much heart disease. Later studies did not always find this. When researchers looked at the parts one by one, the harmful part was **hostility**, above all [[cynical hostility = an angry mistrust of other people and their motives]]. Working hard was not the danger.
 
-Two later types are often examined:
-- **Type C** (Lydia Temoshok in the 1980s): cooperative, unassertive, patient, suppressing negative emotions; proposed as cancer-prone. Evidence is **weak**.
-- **Type D** ("distressed"; Johan Denollet in 1996): **negative affectivity** plus **social inhibition** (high worry and gloom, combined with not sharing it). Linked with worse outcomes in heart patients, though later studies were mixed. Measured with the 14-item **DS14**.
+### Type C and Type D
+**Type C** people are agreeable, do not assert themselves, and hide anger. Lydia Temoshok thought that this pattern makes cancer more likely. The evidence is **weak**. Never let a patient believe that his character caused his cancer.
+
+**Type D** stands for "distressed", and was described by **Johan Denollet**. It joins two traits: **negative affectivity**, which means often feeling gloomy and worried, and **social inhibition**, which means not telling anyone. It went with worse results in heart patients, but later studies were mixed. A 14-item scale, the **DS14**, measures it.
 
 :::mnemonic Types in one line
-**A**: Aggressive, in A hurry. **B**: Be calm. **C**: Cooperative, Conceals feelings (Cancer, weak evidence). **D**: Distressed: gloomy and keeps it in.
+**A**: angry and in **a** hurry. **B**: **b**e calm. **C**: **c**ooperative and **c**onceals. **D**: **d**istressed and doesn't tell.
 :::
 
-### Protective personality factors
-- **Hardiness** (Suzanne Kobasa in 1979), from a study of executives at Illinois Bell during a stressful company break-up: the **three Cs** of **commitment** (involvement rather than alienation), **control** (believing you can influence events) and **challenge** (seeing change as an opportunity).
-- **Sense of coherence** (Aaron Antonovsky): seeing life as **comprehensible**, **manageable** and **meaningful**. Antonovsky founded **salutogenesis**, the study of what keeps people healthy rather than what makes them ill.
-- **Optimism**, internal **locus of control** and **social support** also buffer stress.
+### What protects people
+**Suzanne Kobasa** studied managers whose company was breaking up. Some stayed healthy. She called their attitude **hardiness**, with **three Cs**: **commitment** (I stay involved), **control** (I can influence something) and **challenge** (change can teach me).
+
+**Aaron Antonovsky** asked what keeps people well, and named that study [[salutogenesis = the study of what keeps people healthy, not of what makes them ill]]. His answer was a **sense of coherence**: life feels **comprehensible**, **manageable** and **meaningful**.
+
+Hope, an inner **locus of control** and **social support** protect too. In India, family and faith are often the first support that people name.
 
 :::widget sort
-{
-  "prompt": "Which personality pattern is each description?",
-  "buckets": ["Type A", "Type C", "Type D", "Hardiness"],
-  "items": [
-    { "text": "Honks at every red light, interrupts others, works through lunch", "bucket": 0 },
-    { "text": "Always agreeable, never complains, hides anger even when wronged", "bucket": 1 },
-    { "text": "Worries constantly and feels low, but tells nobody", "bucket": 2 },
-    { "text": "Sees a forced job transfer as a chance to learn and stays fully involved", "bucket": 3 },
-    { "text": "Cynical about colleagues' motives, quick to irritation", "bucket": 0, "why": "Cynical hostility is the component of Type A most linked with heart disease." },
-    { "text": "Commitment, control and challenge", "bucket": 3 }
-  ]
-}
+{"prompt":"Which personality pattern is each description?","buckets":["Type A","Type C","Type D","Hardiness"],"items":[{"text":"Honks at every red light, interrupts others, works through lunch","bucket":0},{"text":"Always agreeable, never complains, hides anger even when wronged","bucket":1},{"text":"Worries constantly and feels low, but tells nobody","bucket":2},{"text":"Sees a forced job transfer as a chance to learn and stays fully involved","bucket":3},{"text":"Cynical about colleagues' motives, quick to irritation","bucket":0,"why":"Cynical hostility is the component of Type A most linked with heart disease."},{"text":"Commitment, control and challenge","bucket":3}]}
 :::
 
-:::clinician
-Meta-analyses (1987, 1996) confirm that hostility and anger predict coronary heart disease more consistently than global Type A, partly through cardiovascular reactivity, health behaviours and social isolation. The Multiple Risk Factor Intervention Trial (MRFIT) found no global Type A effect, although its hostility measures did predict outcome. Global Type A was measured by the Structured Interview (scored on speech style as much as content) and the Jenkins Activity Survey. Type D's predictive value fell in later, larger cohorts once depression and disease severity were controlled (2012). Antonovsky's Sense of Coherence scale (SOC-29 and SOC-13) has strong links with perceived health. In India, research on stress and coping often finds family support and religious or spiritual coping as prominent resources; a good answer notes that "emotion-focused" coping such as acceptance or prayer is not automatically maladaptive, a point the goodness-of-fit model makes explicit.
+:::deeper Why global Type A lost its power
+When many studies are combined, hostility and anger predict heart disease more steadily than Type A as a whole. They may do so through stronger reactions of heart and blood pressure, through smoking and drinking, and through loneliness. One large trial found no effect of Type A as a whole, but it did find one for hostility.
+
+Type D also predicted less in later, bigger groups, once depression and the severity of the heart disease were taken into account.
 :::
 
 :::recall
@@ -1386,14 +1355,14 @@ Q: A student says, "My chances in the viva are poor and I can't do anything abou
 - Reappraisal as a challenge
 - Problem-focused coping
 - *A secondary appraisal of few coping resources
-> Secondary appraisal asks what can be done and with what resources.
+> A positive primary appraisal would mean that the event looks good. Reappraisal as a challenge would sound hopeful. Problem-focused coping would be an action, such as practising with a friend. "I can't do anything about it" is a secondary appraisal: he counts his resources and finds few.
 
 Q: Antonovsky's three components of a sense of coherence are:
 - Commitment, control and challenge
 - *Comprehensibility, manageability and meaningfulness
 - Autonomy, competence and relatedness
 - Alarm, resistance and exhaustion
-> The SOC components; the three Cs belong to hardiness.
+> Commitment, control and challenge are Kobasa's three Cs of hardiness. Comprehensibility, manageability and meaningfulness are Antonovsky's three. Autonomy, competence and relatedness are the needs of self-determination theory. Alarm, resistance and exhaustion are Selye's stages.
 :::
 
 ## 2.8 Level check · Beginner [core][beginner]
@@ -1405,104 +1374,104 @@ Q: In self-determination theory, "I study because I'd feel ashamed if I failed" 
 - Identified regulation
 - *Introjected regulation
 - Intrinsic motivation
-> Guilt and ego involvement mark introjection.
+> External regulation would be reward or punishment by others. Identified regulation would be "this subject matters to me". Introjected regulation fits, because shame, a voice taken inside, drives the student. Intrinsic motivation would be interest and joy.
 
 Q: Which kind of reward is most likely to undermine intrinsic motivation?
 - *An expected, tangible reward given for doing an enjoyable task
 - Unexpected verbal praise
 - Informational feedback
 - No reward at all
-> Expected, tangible, contingent rewards undermine; praise tends not to.
+> An expected, tangible reward can turn "I enjoy it" into "I do it for the prize". Unexpected verbal praise tends to keep interest alive. Informational feedback tells people that they are able, which helps. No reward at all leaves interest as it was.
 
 Q: Weiner would predict the LEAST future motivation after a failure attributed to:
 - Lack of effort
 - Bad luck
 - A noisy exam hall
 - *Low ability
-> Low ability is internal, stable and uncontrollable.
+> Lack of effort can be changed, so hope remains. Bad luck may not come again. A noisy exam hall is outside and will pass. Low ability feels inside, lasting and beyond control, so effort seems useless.
 
 Q: The reformulated learned helplessness model links depression to explaining bad events as:
 - External, unstable and specific
 - Internal, unstable and specific
 - *Internal, stable and global
 - External, stable and global
-> This explanatory style predicts depression.
+> External, unstable and specific is the protecting style. Internal, unstable and specific leaves room for change. Internal, stable and global is the risky style: it is me, always, everywhere. External causes blame the self less, even if they last.
 
 Q: The strongest source of self-efficacy according to Bandura is:
 - Verbal persuasion
 - Watching others
 - Physiological states
 - *Mastery experiences
-> Personal success is the most powerful source.
+> Verbal persuasion helps, but fades if success does not follow. Watching others is useful, though second to doing it. Physiological states give only a hint of how able we are. Mastery experiences are strongest, because we have already done it.
 
 Q: The TAT was created by:
 - *Murray and Morgan
 - McClelland and Atkinson
 - Rorschach and Binet
 - Deci and Ryan
-> Henry Murray and Christiana Morgan, 1935.
+> Murray and Morgan made the TAT. McClelland and Atkinson used such stories later to study achievement. Rorschach made the inkblot test, and Binet an intelligence test. Deci and Ryan built self-determination theory.
 
 Q: Socially oriented achievement motivation was described by:
 - McClelland and Winter
 - *Agarwal and Misra
 - Zuckerman
 - Kobasa
-> Indian research, 1986.
+> McClelland and Winter ran the Kakinada training. Agarwal and Misra described achievement that serves the hopes of family and community. Zuckerman studied sensation seeking. Kobasa described hardiness.
 
 Q: Which is NOT one of Zuckerman's sensation-seeking subscales?
 - Thrill and adventure seeking
 - *Achievement striving
 - Disinhibition
 - Boredom susceptibility
-> The four are thrill and adventure seeking, experience seeking, disinhibition, boredom susceptibility.
+> Thrill and adventure seeking is one of the four. Achievement striving is not; it belongs to Type A and to the need for achievement. Disinhibition is one of the four. Boredom susceptibility is one of the four, and experience seeking is the last.
 
 Q: Csikszentmihalyi collected data on flow mainly with:
 - *The experience sampling method
 - Lesion studies
 - The TAT
 - Brain scans
-> Participants recorded experience when signalled at random times.
+> The experience sampling method caught people at random moments with a pager. Lesion studies look at brain damage. The TAT uses stories about pictures. Brain scans were not his main method.
 
 Q: In "wanting versus liking", dopamine is most closely tied to:
 - The pleasure of a sweet taste
 - Satiety after a meal
 - *Incentive salience, the pull towards a reward
 - Pain relief
-> Dopamine mediates wanting; opioid hotspots mediate liking.
+> The pleasure of a sweet taste is liking, which depends on opioid hotspots. Satiety is the feeling of fullness. Incentive salience, the pull towards a reward, is the work of dopamine. Pain relief is linked mainly with opioids.
 
 Q: In the Capilano bridge study, men on the scary bridge:
 - Rated the interviewer as less attractive
 - Showed no difference from the control group
 - Refused to take part
 - *Were more likely to call the interviewer later, suggesting misattributed arousal
-> Fear arousal was partly read as attraction.
+> They did not find the interviewer less attractive. They did differ from the men on the low bridge. They did not refuse to take part. They were more likely to call her, as if they had read their fear as attraction.
 
 Q: The Lazarus-Zajonc debate was about whether:
 - Emotions are inherited
 - *Emotion requires prior cognitive appraisal
 - Stress causes illness
 - Facial expressions are universal
-> Zajonc argued affect can precede cognition.
+> The debate was not about inheritance. It was about whether emotion needs an appraisal first. Whether stress causes illness is another question. Whether faces are universal was Ekman's question.
 
 Q: Ekman's research among the Fore of Papua New Guinea supported:
 - The two-factor theory
 - The overjustification effect
 - Type A behaviour
 - *The universality of some basic facial expressions
-> They matched expressions to stories much as Westerners did.
+> The two-factor theory was tested with adrenaline. The overjustification effect was tested with rewards. Type A behaviour was studied in heart patients. The Fore matched faces to stories much as Westerners did, which supports universal expressions.
 
 Q: Abhinavagupta is credited with defending which rasa as the ninth?
 - Vira
 - Adbhuta
 - *Shanta
 - Hasya
-> Shanta (peace) completed the navarasa.
+> Vira, courage, is one of the first eight. Adbhuta, wonder, is one of the eight too. Shanta, peace, is the ninth. Hasya, laughter, is among the first eight.
 
 Q: A person who sees a sudden job loss as "a chance to retrain" is making which primary appraisal?
 - *Challenge
 - Harm or loss
 - Threat
 - Irrelevant
-> Challenge appraisals focus on potential gain or growth.
+> Challenge is right, because she sees something to gain. Harm or loss would look at the damage already done. Threat would look at damage still to come. Irrelevant would mean that it does not matter to her.
 :::
 `;

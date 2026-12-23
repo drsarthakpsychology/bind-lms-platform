@@ -87,10 +87,10 @@ A line drawn over time shows this better than words. Zero is the person's usual 
 
 :::mcq
 Q: Anjali's mood changes several times a day depending on texts from her friends. This is best described as:
-- Bipolar disorder
+- Bipolar disorder with fast changes of mood
 - *Ordinary reactions to events, not bipolar episodes
-- Mania
-- Hypomania
+- Mania that comes and goes in one day
+- Hypomania set off by the messages
 > Ordinary reactions fit, because each change follows a text and passes within hours. Bipolar disorder means episodes of days to months with changed sleep, energy and activity. Mania and hypomania are both lasting highs of that kind, not several changes in one day.
 :::
 
@@ -168,10 +168,10 @@ Notice the last line. A high is not always cheerful. Many people in mania are ma
 
 :::mcq
 Q: Which feature most suggests mania rather than ordinary happiness?
-- Laughing at a joke
+- Laughing at a joke long after everyone else has stopped
 - *Needing only 2 to 3 hours of sleep for days without feeling tired
-- Being excited about a holiday
-- Talking a lot at a party
+- Being excited about a holiday and packing two days early
+- Talking a lot at a party and coming home after midnight
 > Needing only 2 to 3 hours of sleep for days without tiredness is an early, central sign of mania. Laughing at a joke, being excited about a holiday and talking a lot at a party all fit the moment and pass.
 :::
 
@@ -233,10 +233,10 @@ The hardest line to draw is the one between a really good mood and the start of 
 
 :::mcq
 Q: A depressed student asks for an antidepressant. Which question is most important before prescribing?
-- "Do you exercise?"
+- "Do you exercise or walk on most days of the week?"
 - *"Have you ever had days of unusual energy, little sleep and big plans?"
-- "Do you drink tea?"
-- "What are your marks?"
+- "Do you drink tea or coffee late in the evening?"
+- "What are your marks this year, compared with last year?"
 > Asking about days of unusual energy, little sleep and big plans can change both the diagnosis and the medicine. Exercise, tea and marks are fair things to talk about, but none of them makes an antidepressant unsafe.
 :::
 
@@ -304,10 +304,10 @@ You do not need to be a doctor to change how an episode ends. Arguing with someo
 
 :::mcq
 Q: Which statement about bipolar disorder is TRUE?
-- It always causes violence
+- It always causes violence when the mood is high
 - *With treatment most people live full working lives
-- It is caused by poor parenting
-- Mood changes every few minutes
+- It is caused by poor parenting in the early years
+- Mood changes every few minutes through the day
 > With treatment most people live full working lives. It does not always cause violence, and most people with it are never violent. Poor parenting does not cause it; genes and triggers do. Mood that changes every few minutes is not bipolar disorder, because episodes last days to months.
 :::
 
@@ -316,10 +316,10 @@ Twelve or more right out of fifteen (80%) opens the Beginner level. If you alrea
 
 :::mcq
 Q: "Bipolar" refers to:
-- Two personalities
+- Two personalities living in one person
 - *Illness at two poles of mood: highs and lows
-- Being moody
-- Two diagnoses at once
+- Being moody and hard to live with
+- Two diagnoses at once, given together
 > Illness at two poles of mood is the meaning: highs at one end, lows at the other. Two personalities is a different and mistaken idea. Being moody is ordinary. Two diagnoses at once is called comorbidity.
 
 Q: Bipolar episodes usually last:
@@ -330,24 +330,24 @@ Q: Bipolar episodes usually last:
 > Episodes last days to months. Changes over seconds, a few minutes or exactly one hour are passing feelings, not episodes.
 
 Q: The commonest early warning sign of mania is:
-- Sleeping more
+- Sleeping more than usual and waking up late
 - *Needing much less sleep without feeling tired
-- Loss of appetite only
-- Headache
+- Loss of appetite only, with normal sleep
+- Headache on most mornings of the week
 > Needing much less sleep without feeling tired often comes first. Sleeping more is commoner in bipolar depression. Loss of appetite only and headache do not point to mania.
 
 Q: Which is typical of mania?
-- Slowed speech
+- Slowed speech and long pauses
 - *Grandiose plans and fast speech
-- Loss of interest
-- Excess guilt
+- Loss of interest in all things
+- Excess guilt over small things
 > Grandiose plans and fast speech are typical of mania. Slowed speech, loss of interest and excess guilt all belong to depression.
 
 Q: Why do families often bring a manic person to hospital?
-- The person asks to go
+- The person asks to go as soon as the mood begins to rise
 - *The person often feels better than ever and sees nothing wrong
-- Mania is never dangerous
-- Mania only happens at night
+- Mania is never dangerous, but it disturbs the neighbours
+- Mania only happens at night, when clinics are closed
 > The person often feels better than ever and sees nothing wrong, so others must act. The person rarely asks to go. Mania can be very dangerous. It does not happen only at night.
 
 Q: People with bipolar disorder spend more time:
@@ -358,17 +358,17 @@ Q: People with bipolar disorder spend more time:
 > Low is right: over the years depression takes up far more time than highs do. Time spent high is shorter, and time in hospital is shorter still. Asleep is wrong, since sleep shrinks in a high.
 
 Q: Why ask a depressed person about past highs?
-- To make conversation
+- To make conversation and put the person at ease before the exam
 - *Because an antidepressant alone can trigger a high in bipolar disorder
-- To check their memory
-- Because highs are always dangerous
+- To check their memory, which is often weak during depression
+- Because highs are always dangerous and need admission at once
 > An antidepressant alone can trigger a high in bipolar disorder, so the answer changes the treatment. It is not to make conversation or to check their memory. Highs are not always dangerous, but they always matter for the diagnosis.
 
 Q: Hypomania differs from mania because it is:
-- More severe
+- More severe, longer and more likely to need admission
 - *Milder, shorter, without delusions or serious disruption
-- Always followed by psychosis
-- The same thing
+- Always followed by psychosis if it is not treated early
+- The same thing, named differently in different manuals
 > Hypomania is milder and shorter, without delusions or serious disruption. More severe describes mania. It is not always followed by psychosis. It is not the same thing as mania, because the rules differ.
 
 Q: Who reported lithium's effect on mania in 1949?
@@ -393,31 +393,31 @@ Q: About how common is bipolar disorder?
 > About 1 in 100 people have it. 1 in 5 is far too many and 1 in a million far too few. It is not only seen in artists.
 
 Q: Which is a myth?
-- It runs in families
-- Sleep matters
+- It runs in families, although no single gene causes it
+- Sleep matters, and losing it can start a high
 - *People with bipolar disorder can never work
-- Lithium is a long-standing treatment
+- Lithium is a long-standing treatment that still works
 > That people with bipolar disorder can never work is a myth, since many do. It does run in families, sleep does matter, and lithium is a long-standing treatment.
 
 Q: Your friend hasn't slept for four nights and is spending heavily on a grand plan. The best action is to:
-- Encourage the plan
+- Encourage the plan, since saying no will only make her more angry with you
 - *Stay calm and get responsible adults involved so she sees a doctor soon
-- Argue loudly
-- Ignore it
+- Argue loudly until she sees that the plan makes no sense at all
+- Ignore it, since a few nights of poor sleep will pass by themselves
 > Staying calm and getting responsible adults involved brings early help. Encouraging the plan feeds the high. Arguing loudly provokes anger. Ignoring it lets the harm grow.
 
 Q: Bipolar disorder usually begins:
-- In early childhood
+- In early childhood, before school
 - *In the late teens or twenties
-- After 70
-- Only in middle age
+- After 70, along with memory loss
+- Only in middle age, after a loss
 > The late teens or twenties is the usual time. Early childhood is rare. Onset after 70 should make you look for a medical cause. It does not begin only in middle age.
 
 Q: Stopping mood-stabilising medicine as soon as you feel well is:
-- Safe
+- Safe, as the illness has now gone
 - *Risky, as relapse often follows
-- Recommended
-- Required by law
+- Recommended, to avoid side effects
+- Required by law after a year
 > Relapse often follows, so stopping early is risky. It is not safe or recommended, and no law requires it.
 :::
 
@@ -531,10 +531,10 @@ A person in stage III does not know the day or the place. This is called [[delir
 
 :::mcq
 Q: A man has slept 2 hours a night for 5 days, talks fast and has spent his savings. He was admitted after fighting police. The episode counts as mania because:
-- It lasted at least 4 days
+- It lasted at least 4 days, which is the time that mania needs in every case
 - *It led to admission, which makes any duration count, with marked impairment
-- He has insomnia
-- He is irritable
+- He has insomnia, which is one of the seven symptoms listed for mania
+- He is irritable, which counts as much as a high mood and is enough alone
 > Admission makes any duration count, and spending his savings and fighting show marked impairment. Lasting at least 4 days is the rule for hypomania. Insomnia is wrong, because he does not feel tired. Being irritable is a kind of mood, and is not enough alone.
 
 Q: A woman's mood has been only irritable for 8 days. How many other manic symptoms are needed?
@@ -730,10 +730,10 @@ Pooja's story below has every trap in it. Before you choose, find the two words 
 
 :::mcq
 Q: The most reliable way to find past hypomania in a depressed patient is to:
-- Ask only "Have you ever been manic?"
+- Ask only "Have you ever been manic?" and note down the exact answer
 - *Ask about specific periods of less sleep and more energy, and ask a family member
-- Rely on a rating scale alone
-- Wait for a manic episode
+- Rely on a rating scale alone, since a score is not open to opinion
+- Wait for a manic episode, since only that can settle the question
 > Asking about specific periods of less sleep and more energy, and asking a family member, finds highs the patient never reports. Asking only "Have you ever been manic?" uses a word few people recognise. A rating scale alone misses cases and flags others wrongly. Waiting for a manic episode leaves the person on the wrong treatment.
 :::
 
@@ -911,10 +911,10 @@ It is an idea, not a law. Many people never follow this pattern. Still, it is a 
 
 :::mcq
 Q: Which statement about the genetics of bipolar disorder is TRUE?
-- It is caused by one gene
+- It is caused by one gene, which can now be found with a simple blood test
 - *It is among the most heritable psychiatric disorders, with many genes involved
-- Identical twins always share it
-- Family history is irrelevant to treatment
+- Identical twins always share it, even when they have grown up in separate homes
+- Family history is irrelevant to treatment, though it helps with the diagnosis
 > It is among the most heritable psychiatric disorders, and many genes are involved. It is not caused by one gene. Identical twins do not always share it; about 40 to 70% do. Family history is far from irrelevant, since it guides both the diagnosis and the choice of medicine.
 :::
 
@@ -1008,10 +1008,10 @@ No blood test proves bipolar disorder. Tests look for other causes, and they mak
 
 :::mcq
 Q: A 55-year-old with no psychiatric history becomes grandiose and disinhibited over a month, with new headaches. The priority is:
-- Start lithium
+- Start lithium today, and check the level after one week of treatment
 - *Look for a secondary cause with neurological examination and brain imaging
-- Diagnose bipolar I
-- Start an antidepressant
+- Diagnose bipolar I, since the high has already lasted for one month
+- Start an antidepressant, since headaches often mean a hidden depression
 > Looking for a secondary cause comes first, because a first change at 55 with new headaches may be a tumour or another brain illness. Lithium can wait until the cause is known. Diagnosing bipolar I needs medical causes ruled out. An antidepressant treats nothing here and may worsen a high.
 :::
 
@@ -1086,10 +1086,10 @@ Heart disease is a leading cause of early death in people with bipolar disorder.
 
 :::mcq
 Q: Three days after delivery, a woman with a family history of bipolar disorder is confused, cannot sleep and believes her baby is evil. The best action is:
-- Reassure her it's baby blues
+- Reassure her it's baby blues, which most mothers have in the first week
 - *Urgent psychiatric care the same day: possible postpartum psychosis
-- An SSRI and outpatient review
-- Ask her to stop breastfeeding and review later
+- An SSRI and outpatient review in two weeks, with her mother to help at home
+- Ask her to stop breastfeeding and review later, once she has slept well
 > Same-day psychiatric care is right, because confusion, no sleep and a strange belief about the baby three days after birth suggest postpartum psychosis. Baby blues bring tears, not confusion or delusions. An SSRI with outpatient review is slow and could worsen a high. Stopping breastfeeding and reviewing later leaves mother and baby in danger.
 :::
 
@@ -1192,10 +1192,10 @@ Before you choose, find the trigger in his story.
 
 :::mcq
 Q: A manic patient on an SSRI for depression is brought in. The first medicine change is to:
-- Increase the SSRI
+- Increase the SSRI, since the dose was too low to hold the mood
 - *Stop the antidepressant and start an antimanic medicine
-- Add a stimulant
-- Add a second antidepressant
+- Add a stimulant, since it calms people who are overactive
+- Add a second antidepressant from another group of medicines
 > Stopping the antidepressant and starting an antimanic medicine removes the trigger and treats the high. Increasing the SSRI, or adding a second antidepressant, can drive the mania further. A stimulant raises dopamine and makes mania worse.
 :::
 
@@ -1259,7 +1259,7 @@ Two others are better at holding the ground than at winning it.
 Work through the first branch before the others. It is the one that saves lives.
 
 :::widget flow
-{"title": "Choosing treatment for bipolar depression", "layout": "tree", "nodes": [{"id": "r", "label": "A person with bipolar disorder is depressed", "detail": "First check adherence, sleep, alcohol, thyroid and recent stressors."}, {"id": "s", "parent": "r", "label": "Severe, psychotic, or not eating?", "detail": "Consider ECT and admission."}, {"id": "q", "parent": "r", "label": "Acute treatment with evidence", "detail": "Quetiapine (bipolar I and II), lurasidone, olanzapine with fluoxetine, cariprazine, lumateperone."}, {"id": "l", "parent": "r", "label": "Prevention of further depressions", "detail": "Lamotrigine (slow start) and lithium, which also lowers suicide risk."}, {"id": "a", "parent": "r", "label": "Antidepressant?", "detail": "Never alone in bipolar I. If used, add to a mood stabiliser, choose an SSRI or bupropion, avoid in mixed features or rapid cycling, stop after recovery."}, {"id": "p", "parent": "r", "label": "Alongside every option", "detail": "Psychoeducation, a sleep routine, social rhythm therapy, family work, CBT."}], "caption": "Bipolar depression is treated with its own set of medicines, not simply with antidepressants."}
+{"title": "Choosing treatment for bipolar depression", "layout": "tree", "nodes": [{"id": "r", "label": "A person with bipolar disorder is depressed", "detail": "First check adherence, sleep, alcohol, thyroid and recent stressors."}, {"id": "s", "parent": "r", "label": "Severe, psychotic, or not eating?", "detail": "Consider ECT and admission."}, {"id": "q", "parent": "r", "label": "Acute treatment with evidence", "detail": "Quetiapine (bipolar I and II), lurasidone, olanzapine with fluoxetine, cariprazine, lumateperone."}, {"id": "l", "parent": "r", "label": "Prevention of further depressions", "detail": "Lamotrigine (slow start) and lithium, which may also lower suicide risk."}, {"id": "a", "parent": "r", "label": "Antidepressant?", "detail": "Never alone in bipolar I. If used, add to a mood stabiliser, choose an SSRI or bupropion, avoid in mixed features or rapid cycling, stop after recovery."}, {"id": "p", "parent": "r", "label": "Alongside every option", "detail": "Psychoeducation, a sleep routine, social rhythm therapy, family work, CBT."}], "caption": "Bipolar depression is treated with its own set of medicines, not simply with antidepressants."}
 :::
 
 ### Talking treatments belong beside the tablets
@@ -1431,10 +1431,10 @@ In early pregnancy lithium slightly raises the risk of a heart defect in the bab
 
 :::mcq
 Q: A woman stable on lithium develops fever and diarrhoea for 3 days and now has coarse tremor and unsteadiness. The most likely cause is:
-- Relapse of mania
+- Relapse of mania after an infection
 - *Lithium toxicity from dehydration
-- A normal side effect
-- Tardive dyskinesia
+- A normal side effect of lithium
+- Tardive dyskinesia from lithium
 > Lithium toxicity from dehydration fits: fever and diarrhoea dry the body, and coarse tremor with unsteadiness follows. Relapse of mania does not cause tremor and ataxia. It is not a normal side effect, because the usual tremor is fine. Tardive dyskinesia is slow movement of the face and tongue after long antipsychotic use.
 
 Q: Which medicine is safest for pain in a patient on lithium?
@@ -1525,10 +1525,10 @@ Q: A woman of 24 with bipolar I is planning a family. Which mood stabiliser shou
 > Valproate should be avoided, because of its high risk of birth defects and developmental problems. Lithium needs careful planning and extra checks, but may be used. Quetiapine and lamotrigine are among the safer choices in pregnancy.
 
 Q: A man on carbamazepine says his partner's contraceptive pill failed while she was also on carbamazepine for epilepsy. The mechanism is:
-- Carbamazepine blocks absorption
+- Carbamazepine blocks absorption of the pill in the gut
 - *Enzyme induction speeds breakdown of the hormones
-- It causes vomiting
-- It inhibits liver enzymes
+- It causes vomiting soon after the pill is taken
+- It inhibits liver enzymes that clear the hormones
 > Enzyme induction speeds the breakdown of the hormones, so the pill fails. Carbamazepine does not block absorption, and vomiting is not the mechanism. Inhibiting liver enzymes would raise hormone levels, not lower them.
 :::
 
@@ -1631,10 +1631,10 @@ A formulation puts it all on one page. Look for a strength in each ring, not onl
 
 :::mcq
 Q: Ravi's agreed early warning sign is sleeping 5 hours and feeling fine. When it happens, the plan should first be:
-- Wait until he believes he is a minister
+- Wait until he believes he is a minister, since one short night proves nothing by itself
 - *Keep his routine, cut caffeine, tell his wife, and contact the clinic within days
-- Stop all medicines
-- Start an antidepressant
+- Stop all medicines for a few days, so that his natural sleep has a chance to come back
+- Start an antidepressant early, so that the low which follows a high can be prevented
 > Keeping his routine, cutting caffeine, telling his wife and contacting the clinic within days is the agreed early action. Waiting until he believes he is a minister means waiting for the late stage. Stopping all medicines or starting an antidepressant would both push him higher.
 :::
 
@@ -1704,10 +1704,10 @@ Draw the chart **with** the person and the family. When they see for themselves 
 
 :::mcq
 Q: Which patient has the BEST outlook in bipolar disorder?
-- Early onset with rapid cycling and cannabis use
+- Early onset with rapid cycling and cannabis use in the teenage years
 - *Classic mania with full recovery between episodes and good adherence
-- Mixed episodes with poor support
-- Many episodes before treatment
+- Mixed episodes with poor support and frequent changes of doctor
+- Many episodes before treatment, with only a partial recovery after each
 > Classic mania with full recovery between episodes and good adherence has the best outlook. Early onset with rapid cycling and cannabis use holds three bad signs. Mixed episodes with poor support raise relapse and suicide risk. Many episodes before treatment usually means a harder course.
 :::
 
@@ -1716,10 +1716,10 @@ Twelve or more right out of fifteen (80%) opens the Advanced level.
 
 :::mcq
 Q: A manic episode requires a minimum duration of:
-- 4 days
+- 4 days, with or without admission
 - *7 days, or any duration if admitted
-- 14 days
-- 1 month
+- 14 days of raised mood
+- 1 month, or less if treated
 > 7 days is the rule, and admission makes any duration count. 4 days is the rule for hypomania. 14 days belongs to a major depressive episode. 1 month is not a mood episode rule.
 
 Q: If mood is only irritable, how many B symptoms are needed for mania?
@@ -1737,10 +1737,10 @@ Q: Which feature makes an episode mania rather than hypomania, whatever its leng
 > Psychotic features always mean mania. Decreased need for sleep, overspending and flight of ideas can appear in both.
 
 Q: Bipolar II requires:
-- One manic episode
+- One manic episode, with or without any depression before or after it
 - *At least one hypomanic and one major depressive episode, never mania
-- Two years of mild highs and lows
-- Four episodes in a year
+- Two years of mild highs and lows that never reach a full episode
+- Four episodes in a year, of any kind, with short gaps between them
 > At least one hypomanic and one major depressive episode, never mania, defines bipolar II. One manic episode makes bipolar I. Two years of mild highs and lows is cyclothymia. Four episodes in a year is rapid cycling.
 
 Q: Four or more mood episodes in 12 months is:
@@ -1751,10 +1751,10 @@ Q: Four or more mood episodes in 12 months is:
 > Rapid cycling is four or more episodes in 12 months. Cyclothymia is two years of smaller waves. Mixed features means both poles in one episode. A seasonal pattern ties episodes to a time of year.
 
 Q: The strongest clue to bipolarity in a depressed patient is:
-- Poor appetite
+- Poor appetite with weight loss
 - *A family history of bipolar disorder
-- Insomnia
-- A recent stressor
+- Insomnia in the early morning
+- A recent stressor, such as a loss
 > A family history of bipolar disorder is the strongest clue. Poor appetite, insomnia and a recent stressor are common in any depression.
 
 Q: In the MSE, "clang associations" are recorded under:
@@ -1765,24 +1765,24 @@ Q: In the MSE, "clang associations" are recorded under:
 > Thought form is right, because the words are linked by sound. Thought content is what the person believes. Perception holds voices and visions. Insight is about knowing one is ill.
 
 Q: Mood shifts lasting hours, triggered by arguments, with chronic emptiness suggest:
-- Bipolar I disorder
-- Rapid cycling
+- Bipolar I disorder with mania
+- Rapid cycling in bipolar II
 - *Borderline personality disorder
-- Cyclothymia
+- Cyclothymia over two years
 > Borderline personality disorder fits shifts of hours after arguments, with chronic emptiness. Bipolar I disorder and rapid cycling need full episodes lasting days or longer. Cyclothymia is not tied to arguments in this way.
 
 Q: New mania in a 62-year-old should first prompt:
-- Lithium at once
+- Lithium at once, with a level after five days
 - *A search for a medical or neurological cause
-- An antidepressant
-- Discharge
+- An antidepressant to prevent the low that follows
+- Discharge with advice to sleep well and rest
 > A search for a medical or neurological cause comes first in late-onset mania. Lithium at once could miss a tumour or a stroke. An antidepressant may worsen the high. Discharge leaves the person at risk.
 
 Q: The first step for a patient who becomes manic on sertraline is:
-- Increase the sertraline
+- Increase the sertraline to a dose that steadies the mood
 - *Stop the sertraline and start an antimanic medicine
-- Add a second antidepressant
-- Wait and watch
+- Add a second antidepressant and review after one week
+- Wait and watch, since such highs usually settle alone
 > Stopping sertraline and starting an antimanic medicine removes the trigger and treats the high. Increasing the sertraline or adding a second antidepressant feeds it. Waiting and watching lets the harm grow.
 
 Q: Which has good evidence for acute bipolar depression?
@@ -1795,8 +1795,8 @@ Q: Which has good evidence for acute bipolar depression?
 Q: Lithium levels are taken:
 - *12 hours after the last dose
 - 1 hour after the dose
-- Only once a year
-- At any time
+- Only once a year or so
+- At any time of the day
 > 12 hours after the last dose is the rule. A sample 1 hour after the dose reads falsely high. Once a year is too rare. A sample at any time cannot be compared with the target range.
 
 Q: A woman on lithium starts ibuprofen and develops vomiting, coarse tremor and unsteadiness. Most likely:
@@ -1814,10 +1814,10 @@ Q: Which mood stabiliser needs slow titration because of rash risk?
 > Lamotrigine is started slowly because of rare but serious rashes. Lithium is guided by blood level. Valproate can be raised quickly. Quetiapine is raised over a few days for sleepiness and blood pressure, not rash.
 
 Q: A relapse signature is:
-- A blood test
+- A blood test that shows a rise some weeks before the mood changes
 - *The person's early warning signs with agreed actions, written when well
-- A legal document for admission
-- A list of side effects
+- A legal document for admission, signed by the family when the person is ill
+- A list of side effects that tells the person when to stop the medicine
 > It is the person's early warning signs with agreed actions, written when well. It is not a blood test, nor a list of side effects. A legal document for admission is a different thing, and so is an advance directive.
 :::
 
@@ -1918,10 +1918,10 @@ The larger volumes fit a protective effect, and laboratory work on cell survival
 
 :::mcq
 Q: Which finding supports a circadian model of bipolar disorder?
-- Mania only occurs in winter
+- Mania only occurs in winter, when the days are short and dark
 - *Sleep deprivation can trigger mania, and lithium lengthens the circadian period
-- Lithium shortens sleep
-- Circadian genes play no role
+- Lithium shortens sleep, and people who sleep less have fewer relapses
+- Circadian genes play no role, although sleep is disturbed in most patients
 > Sleep deprivation can trigger mania and lithium lengthens the circadian period, so both ends of the model have support. Mania does not only occur in winter; in many countries it peaks in spring and summer. Lithium shortening sleep is not the finding. Circadian genes do play a role, as the CLOCK mice show.
 :::
 
@@ -2049,17 +2049,17 @@ A **fine** tremor of the outstretched hands is common. A lower dose or propranol
 
 :::mcq
 Q: Lamotrigine prevents bipolar depression more than mania. Its main mechanism is:
-- D2 antagonism
+- D2 antagonism that lowers dopamine activity
 - *Sodium channel block reducing glutamate release
-- GSK-3 inhibition
-- SERT inhibition
+- GSK-3 inhibition inside the nerve cell
+- SERT inhibition that raises serotonin
 > Sodium channel block that reduces glutamate release is lamotrigine's main action. D2 antagonism belongs to antipsychotics. GSK-3 inhibition belongs to lithium. SERT inhibition belongs to SSRIs.
 
 Q: A woman on lithium for 10 years drinks 5 litres a day and passes large volumes of dilute urine. The mechanism is:
-- Diabetes mellitus
+- Diabetes mellitus that began during lithium treatment
 - *Lithium blocking the kidney's response to antidiuretic hormone
-- Psychogenic polydipsia only
-- Hypercalcaemia only
+- Psychogenic polydipsia only, a habit of drinking too much
+- Hypercalcaemia only, from overactive parathyroid glands
 > Lithium blocking the kidney's response to antidiuretic hormone fits ten years of treatment and dilute urine. Diabetes mellitus puts sugar in the urine and needs a glucose test. Psychogenic polydipsia only is a guess that ignores the lithium. Hypercalcaemia only can add to thirst, so calcium is checked too.
 :::
 
@@ -2135,10 +2135,10 @@ Water contains tiny natural traces of lithium, far below a medical dose. Some st
 
 :::mcq
 Q: A man with bipolar I, stable on lithium, plans to try psilocybin at a retreat. The most important specific risk to discuss is:
-- Weight gain
+- Weight gain that adds to the weight gained on lithium
 - *Mania or psychosis, and possible seizures with lithium
-- Constipation
-- Hair loss
+- Constipation, which can slow the loss of lithium
+- Hair loss, which both of the medicines can cause
 > Mania or psychosis is a risk of psilocybin in bipolar I, and lithium adds a possible risk of seizures. Weight gain, constipation and hair loss are not specific dangers of this combination.
 :::
 
@@ -2282,10 +2282,10 @@ Place each treatment where the evidence stands today, not where you hope it will
 
 :::mcq
 Q: A woman with bipolar disorder on lithium starts semaglutide and has repeated vomiting. The specific risk to check is:
-- Hypothyroidism
+- Hypothyroidism from the two medicines
 - *Lithium toxicity from dehydration
-- Serotonin syndrome
-- Tardive dyskinesia
+- Serotonin syndrome from the vomiting
+- Tardive dyskinesia after some weeks
 > Lithium toxicity from dehydration is the risk, because repeated vomiting dries the body and the kidneys hold on to lithium. Hypothyroidism develops slowly and is not caused by vomiting. Serotonin syndrome follows serotonin medicines. Tardive dyskinesia follows long antipsychotic use.
 :::
 
@@ -2488,17 +2488,17 @@ Q: Four or more mood episodes in a year is called:
 > Rapid cycling is four or more episodes in a year. Cyclothymia has no full episodes. Mixed features describes one episode. Ultradian cycling means mood changes within a day, which is a different idea.
 
 Q: The best way to find past hypomania in a depressed patient is to:
-- Wait for a manic episode
+- Wait for a manic episode, since that alone can prove the diagnosis
 - *Ask about specific periods of less sleep and more energy, and ask family
-- Use a brain scan
-- Ask only "Have you been manic?"
+- Use a brain scan to look for the marks of earlier high periods
+- Ask only "Have you been manic?" and accept the first answer given
 > Asking about specific periods of less sleep and more energy, and asking family, finds what the patient does not report. Waiting for a manic episode loses years. No brain scan shows past hypomania. "Have you been manic?" is a word few people recognise.
 
 Q: The first step for a patient who becomes manic on sertraline is:
-- Increase the sertraline
-- Add a second antidepressant
+- Increase the sertraline to a dose that steadies the mood
+- Add a second antidepressant and review after one week
 - *Stop the sertraline and start an antimanic medicine
-- Wait and watch
+- Wait and watch, since such highs usually settle alone
 > Stopping the sertraline and starting an antimanic medicine removes the trigger and treats the mania. Increasing it or adding a second antidepressant feeds the high. Waiting and watching lets harm grow.
 
 Q: Which maintenance treatment has the best evidence for reducing suicide in bipolar disorder?
@@ -2525,7 +2525,7 @@ Q: A patient on lithium develops diarrhoea, vomiting, coarse tremor and unsteadi
 Q: Lithium levels should be measured:
 - *12 hours after the last dose
 - 1 hour after the dose
-- Only once a year
+- Only once a year or so
 - At any time of day
 > 12 hours after the last dose, and about 5 to 7 days after a change. A sample 1 hour after the dose reads falsely high. Once a year is too rare. A sample at any time of day cannot be compared with the target.
 
@@ -2544,31 +2544,31 @@ Q: Which drug is used mainly to prevent depressive relapses in bipolar disorder?
 > Lamotrigine prevents depression more than mania. Haloperidol treats mania. Lorazepam only calms for a short time. Fluoxetine alone risks a switch.
 
 Q: When valproate is added to lamotrigine, the lamotrigine dose should be:
-- Doubled
+- Doubled at once
 - *Roughly halved
-- Unchanged
-- Stopped
-> Roughly halved, because valproate slows its breakdown and doubles the level. Doubled would raise the risk of a serious rash, and so would leaving it unchanged. Stopped is not necessary.
+- Left unchanged
+- Stopped for good
+> Roughly halved, because valproate slows its breakdown and doubles the level. Doubling it would raise the risk of a serious rash, and so would leaving it unchanged. Stopping it is not necessary.
 
 Q: Mood swings lasting hours, triggered by arguments, with chronic emptiness and fear of abandonment suggest:
-- Bipolar I disorder
-- Rapid cycling
+- Bipolar I disorder with mania
+- Rapid cycling in bipolar II
 - *Borderline personality disorder
-- Cyclothymia
+- Cyclothymia over two years
 > Borderline personality disorder fits shifts of hours tied to relationships. Bipolar I disorder and rapid cycling need full episodes lasting days or longer. Cyclothymia is not tied to arguments and abandonment.
 
 Q: A 62-year-old with no psychiatric history develops mania. What is most important?
-- Start lithium at once
+- Start lithium at once, before any tests
 - *Look for a medical or neurological cause
 - Diagnose bipolar I and discharge
-- Prescribe an antidepressant
+- Prescribe an antidepressant for a month
 > Looking for a medical or neurological cause matters most at 62. Lithium at once could miss a stroke or a tumour. Diagnosing bipolar I and discharging is unsafe. An antidepressant may worsen the mania.
 
 Q: Three days after delivery, a woman is confused, sleepless and believes her baby is evil. Best action:
-- Reassure: baby blues
+- Reassure: baby blues, which pass within a week or two
 - *Same-day psychiatric care for possible postpartum psychosis
-- Outpatient SSRI
-- Review next month
+- Outpatient SSRI, with the family watching her at home
+- Review next month, if the sleep has not improved by then
 > Same-day psychiatric care is right, because this may be postpartum psychosis. Baby blues do not bring confusion or delusions. An outpatient SSRI and a review next month both leave mother and baby in danger.
 
 Q: For acute bipolar depression, which option has the best evidence?
@@ -2579,10 +2579,10 @@ Q: For acute bipolar depression, which option has the best evidence?
 > Quetiapine has the best evidence of these. Fluoxetine alone risks a switch. Haloperidol treats mania, not depression. Alprazolam only calms.
 
 Q: Lithium's polyuria is caused by:
-- High blood glucose
+- High blood glucose, which pulls water out into the urine
 - *Blocking the kidney's response to antidiuretic hormone
-- Low calcium
-- Excess thyroid hormone
+- Low calcium, which stops the kidney from holding on to water
+- Excess thyroid hormone, which makes the kidney work faster
 > Blocking the kidney's response to antidiuretic hormone causes it. High blood glucose is the cause in diabetes mellitus. Low calcium is wrong, as lithium tends to raise calcium. Excess thyroid hormone is wrong, as lithium tends to lower it.
 
 Q: Which enzyme is inhibited by lithium?
@@ -2593,38 +2593,38 @@ Q: Which enzyme is inhibited by lithium?
 > GSK-3 is inhibited by lithium, and so is inositol monophosphatase. MAO-A is blocked by MAOIs. CYP3A4 is a liver enzyme that lithium does not touch. Acetylcholinesterase is blocked by dementia medicines such as donepezil.
 
 Q: Before carbamazepine in a patient of Indian ancestry, test for:
-- CYP2D6
+- CYP2D6 type
 - *HLA-B*15:02
-- APOE4
-- MTHFR
+- APOE4 gene
+- MTHFR gene
 > HLA-B*15:02 is linked to Stevens-Johnson syndrome. CYP2D6 matters for risperidone and aripiprazole. APOE4 is linked to Alzheimer's disease. MTHFR has no role in this decision.
 
 Q: Which is TRUE about the genetics of bipolar disorder?
-- One gene causes it
+- One gene causes it, and it has now been found in most patients
 - *Hundreds of risk regions; bipolar I is genetically closer to schizophrenia
-- Identical twins always share it
-- Genes play no role
+- Identical twins always share it, whatever their life has been
+- Genes play no role; family life explains why relatives share it
 > Hundreds of risk regions were found, and bipolar I is genetically closer to schizophrenia. No single gene causes it. Identical twins do not always share it. Genes play a large part, so "no role" is wrong.
 
 Q: A man with bipolar I on lithium wants to try psilocybin. A specific risk is:
-- Weight gain
+- Weight gain, on top of the weight gained with lithium
 - *Mania or psychosis, and possible seizures with lithium
-- Low sodium
-- Hair loss
+- Low sodium, which can come on within a few hours
+- Hair loss, which lithium alone can also cause
 > Mania or psychosis is a risk of psilocybin in bipolar I, and lithium adds a possible risk of seizures. Weight gain, low sodium and hair loss are not the specific danger here.
 
 Q: Which statement about GLP-1 agonists in bipolar disorder is best supported?
-- They are mood stabilisers
-- They clearly cause mania
+- They are mood stabilisers, and they are approved for the depressive phase
+- They clearly cause mania, so they must never be used in bipolar disorder
 - *They help weight; mood effects are uncertain; vomiting can raise lithium levels
-- They replace lithium
+- They replace lithium in people who have gained a lot of weight while on it
 > They help weight, their mood effects are uncertain, and vomiting can raise lithium levels. They are not mood stabilisers, there is no proof that they clearly cause mania, and they do not replace lithium.
 
 Q: In ICD-11, mixed states are coded as:
-- A specifier only
+- A specifier only, as in DSM
 - *A separate mixed episode
-- Rapid cycling
-- Not recognised
+- Rapid cycling of moods
+- Not recognised at all
 > A separate mixed episode is the ICD-11 way. A specifier only is the DSM-5-TR way. Rapid cycling is something else. "Not recognised" is wrong.
 
 Q: A 9-year-old has been restless, distractible and impulsive since age 3, without euphoria or episodes. Most likely:

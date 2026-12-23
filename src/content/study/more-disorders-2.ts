@@ -22,6 +22,10 @@ Read B and C again. "I am scared of being fat" is not required. A girl who says 
 
 Ask about both kindly. "Some people who struggle with eating also vomit afterwards. Does that happen to you?"
 
+:::safety If this topic is personal for you
+Reading about eating problems can be hard if food or your body is a struggle for you. These numbers are for exams. They are not targets. You can stop here and come back later. Talk to someone you trust, a doctor or a counsellor. In India, Tele-MANAS is free at any hour on **14416**.
+:::
+
 ### How severity is graded
 Doctors use the [[BMI = body mass index: weight in kilograms divided by height in metres squared]] of adults to grade severity. Learn the four bands for your notes and your exam.
 

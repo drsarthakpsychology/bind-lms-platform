@@ -3,16 +3,26 @@ export const part1 = String.raw`
 # Part I · Starting: the inner world
 
 ## 1.1 What "psychodynamic" means, and why it still matters [core][starting]
-"Psychodynamic" means that the mind has **forces inside it that push against each other**, mostly outside awareness, and that these forces shape how we feel, what we do and how we relate to people. A symptom, a habit or a repeating pattern in relationships is understood as the **visible end of an inner struggle**.
+Neha, 27, works in a design firm in Pune. Her last three boyfriends all forgot her birthday, cancelled plans and left her messages unread. Each time she was hurt, and each time she chose the same kind of man again. "I know he is like the others," she says, "and still I feel at home with him." Why would a sensible person repeat what hurts her?
 
-You already met Freud's maps of the mind and the list of defences in the module **Mind, development and defence mechanisms** (Module 3). This module goes further: how the schools after Freud changed the picture, what happens between patient and therapist, how to write a psychodynamic formulation, and what the research really says.
+### Forces that push against each other
+One answer says that part of Neha wants closeness, and another part is afraid of it. A man who never really looks at her is painful. He is also safe, because he will never see too much of her. She does not know that she is choosing this.
 
-### Five ideas that run through every psychodynamic school
-1. **Much of mental life is unconscious.** We act on wishes, fears and memories we cannot see directly.
-2. **Feelings and wishes can conflict.** Wanting closeness and fearing it; loving a parent and resenting them.
-3. **The mind protects itself.** Defences keep painful feelings out of awareness, at a cost.
-4. **The past lives on in the present.** Early relationships leave templates that we repeat with partners, bosses and therapists.
-5. **The therapy relationship is a window.** How the patient treats the therapist (and how the therapist feels) shows the pattern live, in the room.
+That is the psychodynamic way of thinking. **Psychodynamic** means that the mind holds forces that push against each other, mostly outside our awareness. "Dynamic" here means moving and pushing, as in physics. These forces shape what we feel, what we do and whom we love. A symptom, or a pattern that keeps repeating, is seen as the **visible end of an inner struggle**.
+
+### Five ideas every school shares
+Many people have added to this way of thinking, and they often disagree. Five ideas run through all of them. Look for each one in Neha.
+
+1. **Much of mental life is [[unconscious = going on in the mind without the person knowing it]].** She feels the pull, and cannot say where it comes from.
+2. **Feelings and wishes can conflict.** She wants closeness and she fears it.
+3. **The mind protects itself.** Its protections are called [[defences = ways the mind keeps painful feelings out of awareness without deciding to]]. They help, and they cost something.
+4. **The past lives on in the present.** Early relationships leave a pattern that we repeat with partners, bosses and helpers.
+5. **The therapy relationship is a window.** How she treats her therapist shows the same pattern live, in the room.
+
+The third idea has a topic of its own. If words such as denial or projection are new to you, start with [[the everyday defences -> defences/1.3]].
+
+### One family, many schools
+All these schools grew from the work of **Sigmund Freud**, a doctor in Vienna. Those who came after him kept the five ideas and changed the question. Tap each branch and ask: what does this school think a person needs most?
 
 :::widget flow
 {
@@ -31,6 +41,9 @@ You already met Freud's maps of the mind and the list of defences in the module 
 }
 :::
 
+### When each idea arrived
+It helps to have the order in your head, because each school answers a gap left by the one before. Notice that India was there early: **Girindrasekhar Bose** founded a psychoanalytic society in Calcutta in 1922.
+
 :::widget timeline
 {
   "prompt": "Put these landmarks of psychodynamic thought in the order they happened.",
@@ -48,13 +61,34 @@ You already met Freud's maps of the mind and the list of defences in the module 
 }
 :::
 
-:::student
-Think of a person who always ends up with partners who ignore them, then feels hurt but "chooses" the same kind again. A psychodynamic therapist asks: what is this repetition doing for them? Is it familiar? Does it protect them from something even more frightening, such as being truly seen?
-:::
+### Psychodynamic is not the same as psychoanalysis
+The two words are often mixed up, and you may be asked to tell them apart.
 
-:::clinician
-Contemporary psychodynamic practice is not classical drive theory. Most clinicians work from a blend of ego psychology, object relations, self psychology, attachment and relational ideas, with an emphasis on affect, avoidance, recurring interpersonal themes, the therapy relationship and past experience. A well-known 2000 review of recorded therapy sessions distilled seven features that distinguish psychodynamic from cognitive-behavioural sessions in recorded therapy: focus on affect and its expression; exploring attempts to avoid distressing thoughts and feelings; identifying recurring themes and patterns; discussing past experience; focus on interpersonal relations; focus on the therapy relationship; and exploring fantasy life. These remain a useful operational definition when you read trials.
-:::
+{compare}
+| Psychoanalysis | Psychodynamic therapy |
+|---|---|
+| One intensive form | The whole wider family |
+| Several sessions a week | Usually once a week |
+| Often lying on a couch | Face to face |
+| Goes on for years | Can be brief, with a set end |
+
+So every psychoanalysis is psychodynamic, but most psychodynamic therapy is not psychoanalysis. A counsellor in a college can work psychodynamically without a couch anywhere in the building.
+
+### What you would notice in a session
+Suppose you listened to recordings of sessions without being told the method. Researchers have done this. Compared with [[CBT = a therapy that works on present thoughts and behaviour, with practice between sessions]], psychodynamic sessions spend more time on seven things:
+
+- feelings, and putting them into words
+- what the person avoids feeling or thinking
+- themes and patterns that come back
+- past experience
+- relationships with other people
+- the relationship with the therapist
+- wishes, dreams and daydreams
+
+Keep this list. It tells you what a study means when it says it tested "psychodynamic therapy".
+
+### A pattern in the room
+Here the fifth idea is at work. Before you choose, ask what Priya may be showing without saying it.
 
 :::widget decide
 {
@@ -68,8 +102,10 @@ Contemporary psychodynamic practice is not classical drive theory. Most clinicia
 }
 :::
 
-:::trap Psychodynamic is not the same as psychoanalysis
-**Psychoanalysis** is one intensive form (lying on the couch, several sessions a week, for years). **Psychodynamic therapy** is the broader family, usually face to face, weekly or time-limited. Exams often ask you to tell them apart.
+Notice how the best answer is spoken. It is a gentle guess, made **with** her. A psychodynamic idea is never a verdict on someone.
+
+:::safety When an inner meaning is not the first question
+A new symptom needs a medical check first. Thoughts of suicide, violence at home, confusion or heavy use of alcohol or drugs need action the same day, with your senior. Look for the meaning of a missed session only after you know that the person is safe.
 :::
 
 :::recall
@@ -84,19 +120,21 @@ Q: A therapist notices that a client talks about everything except her feelings 
 - *Exploring attempts to avoid distressing feelings
 - Giving advice to solve the problem
 - Measuring symptoms each session
-> Noticing and exploring avoidance of painful affect is one of the core features that distinguish psychodynamic sessions.
+> She notices what the client keeps away from, and that is exploring attempts to avoid distressing feelings. Setting homework to test beliefs belongs to CBT. Giving advice is not a psychodynamic aim. Measuring symptoms each session can be done in any therapy, and it is not what she is doing here.
+
+Q: Neha says, "I know he is like the others, and still I feel at home with him." Which shared idea does this sentence show best?
+- Symptoms come from a shortage of brain chemicals
+- Behaviour changes only when it is rewarded by others
+- *Early patterns repeat themselves in present relationships
+- Talking about feelings always makes a person worse
+> What feels like home is an old pattern, so early patterns repeating themselves in the present fits best. Nothing here is about brain chemicals. Rewards from others do not explain why she returns to men who hurt her. That talking makes a person worse is not a psychodynamic idea at all.
 :::
 
 ## 1.2 Freud's maps of the mind, taken further [core][starting]
-Module 3 gave you the outline: conscious, preconscious, unconscious; id, ego, superego. Here is what the maps were **for**, and the parts exams ask about in depth.
+Freud drew two maps of the mind. The first sorts thoughts by how aware we are of them. The second sorts the mind by the jobs its parts do. If they are new to you, read [[Freud's basic map of the mind -> defences/1.2]] first. Here you see what the maps are **for**.
 
-### The topographic model: three ways of thinking
-| Term | What it means | Where you see it |
-|---|---|---|
-| **Primary process** | Thinking ruled by wishes. No sense of time, no contradiction, images instead of words, one thing standing for another | Dreams, slips, psychosis, small children's play |
-| **Secondary process** | Logical, ordered, realistic thinking that can wait | Planning, problem solving |
-| **Pleasure principle** | Seek relief from tension now | The id's rule |
-| **Reality principle** | Delay relief until it is safe and possible | The ego's rule |
+### Three depths of awareness
+The first map is called the [[topographic model = Freud's map of the mind by depth: conscious, preconscious and unconscious]]. "Topographic" means that it describes places, like a map of hills and valleys. Tap each depth.
 
 :::widget layers
 {
@@ -111,12 +149,22 @@ Module 3 gave you the outline: conscious, preconscious, unconscious; id, ego, su
 }
 :::
 
-### Dreams: "the royal road to the unconscious"
-Freud separated the **manifest content** (the dream you remember) from the **latent content** (the hidden wish). The **dream work** turns one into the other:
-- **Condensation**: several ideas squeezed into one image.
-- **Displacement**: feeling moved from an important thing to an unimportant one.
-- **Symbolisation**: one thing stands for another.
-- **Secondary revision**: on waking, the mind tidies the dream into a story.
+The **preconscious** is easy to forget. What did you eat last night? You were not thinking of it, yet it came at once. That is preconscious. An unconscious wish does not come when you call it.
+
+### Two ways of thinking
+Each depth has its own way of thinking. Imagine that you want to scold your teacher. In a dream she turns into a crow and flies away. Awake, you think, "I will speak to her after class."
+
+The dream uses **primary process**: thinking ruled by wishes. It has no clock and no "but that is impossible". It works in pictures, and one thing can stand for another. You see it in dreams, slips of the tongue, small children's play and sometimes in [[psychosis = losing touch with what is real, as with voices or fixed false beliefs]].
+
+The plan for after class uses **secondary process**: logical, ordered thinking that can wait. You use it to plan and to solve problems.
+
+### Two rules: pleasure and reality
+Each kind of thinking follows a rule. The **pleasure principle** says: relief, now. A hungry baby screams at once. The **reality principle** says: relief, when it is safe and possible. You feel hungry in a lecture and wait for the bell.
+
+Growing up means that the second rule slowly takes over from the first. It never takes over completely. That is why a tired adult can still eat a whole box of sweets at midnight.
+
+### Dreams: the royal road
+Freud called dreams "the royal road" to the unconscious. He separated two things. The **manifest content** is the dream as you remember it. The **latent content** is the wish hidden behind it. The **dream work** is the disguise that turns the second into the first. Follow it step by step.
 
 :::widget flow
 {
@@ -139,6 +187,18 @@ Freud separated the **manifest content** (the dream you remember) from the **lat
 **C**ondensation, **D**isplacement, **S**ymbolisation, **S**econdary revision.
 :::
 
+### One dream, taken apart
+Sameer, 23, dreams that his flatmate, his cousin and his father sit at one desk with one face. They are marking his exam paper. In the dream he worries only about a missing pen.
+
+- Three people have become one figure: **condensation**.
+- The fear is about the pen, not about being judged: **displacement**.
+- An exam stands for being judged: **symbolisation**.
+- When he tells it, it has a beginning, a middle and an end: **secondary revision**.
+
+A therapist does not translate this from a dream dictionary. She asks Sameer what each part brings to his mind. Saying whatever comes, without choosing, is called [[free association = saying whatever comes to mind, without choosing or tidying it]].
+
+### What sleep science says about dreams
+Look at the picture for where the long, story-like dreams happen.
 
 :::widget hypnogram
 {
@@ -147,12 +207,10 @@ Freud separated the **manifest content** (the dream you remember) from the **lat
 }
 :::
 
-### The structural model: conflict is normal
-In the structural model the **ego** has three demanding masters: the **id** (wishes), the **superego** (conscience and ideals) and **reality**. When they clash, the ego feels anxiety and uses defences. A symptom is often a **compromise formation**: it partly expresses the wish, partly punishes it, and partly keeps it hidden.
+So a dream can be a good way to start talking about a feeling. It is not a coded message with one right answer.
 
-:::example A compromise in a clinic in Kolkata
-Ritu, 19, develops a sudden weakness of her right hand on the morning of an engineering exam her father insisted she take; she wanted to study music. The weakness (no neurological cause) stops her writing the exam (the wish is met), makes her suffer (the guilt is paid), and lets nobody, including her, see the rebellion (it stays hidden). That is a compromise formation. Psychodynamic thinking adds meaning; it never replaces a proper medical work-up.
-:::
+### The ego has three masters
+The second map is the [[structural model = Freud's map of the mind by job: id, ego and superego]]. The **id** wants. The **superego** judges, and holds up ideals. The **ego** has to run a life between them, and outer **reality** also makes demands. So the ego serves three masters: the id, the superego and reality. Who is speaking in each line?
 
 :::widget sort
 {
@@ -169,8 +227,36 @@ Ritu, 19, develops a sudden weakness of her right hand on the morning of an engi
 }
 :::
 
-:::clinician
-Drive theory (libido and aggression as the engines of mental life) has largely been set aside in mainstream practice, and Freud's specific developmental claims (fixed psychosexual stages, universal Oedipal fantasies, penis envy) have weak or no empirical support. What survived is broader. Westen's 1998 review of Freud's scientific legacy argued that several core propositions are well supported by cognitive and social psychology: much of mental life, including thought, feeling and motive, is unconscious; mental processes run in parallel and can conflict; stable personality patterns begin in childhood and shape later relationships; mental representations of self and others guide interactions; and development involves learning to regulate feelings and move from immature dependence to mature interdependence. Implicit memory, implicit attitudes and motivated reasoning are the experimental cousins of "the unconscious", although they are not the same thing as a dynamic unconscious that actively keeps material out of awareness. Teach Freud as a starting map, not a set of facts.
+Conflict between them is **normal**. Everyone has it every day. It becomes a problem only when the ego's way of settling it costs too much.
+
+### A symptom as a compromise
+When no clear solution can be found, the mind may settle for a deal. A **compromise formation** is a symptom or habit that does three things at once. It partly satisfies the wish, partly punishes it, and keeps it hidden.
+
+:::example A compromise in a clinic in Kolkata
+Ritu, 19, wants to study music. Her father insists on engineering. On the morning of the entrance exam her right hand goes weak, and she cannot write. The wish is met: no exam. The guilt is paid: she suffers. And nobody sees the rebellion, not even Ritu.
+:::
+
+:::safety Sudden weakness is a medical emergency first
+A hand that suddenly goes weak can be a stroke, at any age. The person goes to hospital at once. Doctors diagnose a [[functional symptom = a real symptom that comes from how the nervous system is working, not from damage]] from positive signs on examination, never only because the story fits.
+:::
+
+### What has survived, and what has not
+You will hear that Freud was a genius, and that he was a fraud. Neither helps you. Ask about each claim by itself. What do you expect to find on each side?
+
+{lists}
+| Held up well, in a broader form | Little or no support |
+|---|---|
+| Much of mental life is unconscious | Fixed psychosexual stages that shape character |
+| Motives run side by side and can conflict | A universal Oedipus complex |
+| Personality patterns begin in childhood | Every dream is a hidden wish |
+| Inner pictures of people guide relationships | Sex and aggression as the only engines |
+
+Use Freud as a **first map**, not as a set of facts.
+
+:::deeper Is the laboratory's unconscious Freud's unconscious?
+Experiments show that we remember, judge and want things without knowing it. A word shown too briefly to be seen can still change the next answer. People also reason towards the conclusion they prefer, and believe that they were being fair.
+
+This is not quite what Freud meant. The unconscious of the laboratory is mostly just out of sight, like the working of an engine. Freud's unconscious is **kept** out of sight, because seeing it would hurt. That is called a dynamic unconscious. The first kind is well proven. The second is harder to test, and still argued about.
 :::
 
 :::recall
@@ -186,18 +272,30 @@ Q: In a dream, a woman's boss, her elder brother and her school principal merge 
 - *Condensation
 - Secondary revision
 - Sublimation
-> Several people or ideas compressed into one image is condensation.
+> Three people squeezed into one figure is condensation. Displacement would move a feeling from something important to something minor. Secondary revision tidies the dream into a story on waking. Sublimation is a defence, not a part of the dream work.
 
 Q: Which statement about Freud's legacy is most accurate today?
 - Every psychosexual stage has been proven in long-term studies
 - *The idea that much mental life is unconscious is broadly supported, while many specific developmental claims are not
 - Psychoanalysis has been shown to be the only effective therapy
 - The unconscious has been located in the brainstem
-> Broad propositions survive; specific stage claims lack support.
+> That much of mental life is unconscious is broadly supported, while many of Freud's exact claims about development are not. The psychosexual stages have not been proven in long studies. Many therapies work, so psychoanalysis is not the only effective one. No one has found the unconscious in the brainstem.
+
+Q: Ritu's hand goes weak on the exam morning, and doctors have found a functional cause. Which reading treats the weakness as a compromise formation?
+- She is pretending to be weak, so that her father will feel sorry
+- She has tired out her hand by practising the violin for too long
+- She has learned from her friends that illness brings extra marks
+- *She avoids the exam, suffers for it, and does not see her own anger
+> Avoiding the exam meets the wish, suffering pays the guilt, and not seeing her anger keeps it hidden: the three parts of a compromise. Pretending would be deliberate, and this is not. Tiring out her hand would be a physical cause. Learning from friends describes a reward, with no hidden wish or guilt in it.
 :::
 
 ## 1.3 Anxiety, conflict and the symptom [core][starting]
-In Freud's later theory, anxiety is a **signal**. When a forbidden wish or a frightening memory starts to rise, the ego feels a small dose of anxiety and switches on a defence. If the defence works, the person feels nothing. If it fails, the anxiety floods through, or a symptom forms.
+In the last section, Ritu's mind made a deal that she knew nothing about. What tells the mind that a deal is needed? Freud's later answer was: **anxiety**.
+
+### Anxiety as an alarm
+Think of a smoke alarm in a kitchen. It is loud and unpleasant, and it is not the fire. It tells you to act before the fire spreads.
+
+**Signal anxiety** works in the same way. A forbidden wish or a painful memory begins to rise. The ego feels a small dose of anxiety and switches on a defence. If the defence works, the person notices almost nothing. If it fails, the alarm grows into open anxiety, or a symptom forms. Follow the steps.
 
 :::widget flow
 {
@@ -214,20 +312,35 @@ In Freud's later theory, anxiety is a **signal**. When a forbidden wish or a fri
 }
 :::
 
-### The developmental ladder of fears
-Psychodynamic writers describe the danger behind anxiety in a rough order from earliest to latest:
-| Danger | The fear in plain words | Often seen in |
-|---|---|---|
-| **Disintegration** | "I will fall apart, stop existing" | Psychosis, severe trauma, fragile self |
-| **Persecutory** | "Something bad will get me" | Paranoid states |
-| **Separation, loss of the object** | "The person I need will leave" | Panic, dependent and borderline patterns |
-| **Loss of the object's love** | "They will stop loving me" | Depression, people-pleasing |
-| **Castration or bodily harm** | "I'll be punished or damaged" (originally Oedipal) | Performance and rivalry anxieties |
-| **Superego anxiety** | "I am bad; I deserve punishment" | Guilt, obsessional and depressive patterns |
-
-:::student
-The usefulness of this ladder is a simple question to ask yourself in session: **"What is this person most afraid would happen?"** Being abandoned feels very different from being punished, and each calls for a different kind of care.
+:::deeper What Freud believed before
+At first Freud thought that anxiety was blocked sexual energy that had "gone bad", almost like milk. In 1926 he turned the idea round. Anxiety does not come **from** the blocking. It comes first, and it **causes** the blocking. This second theory is the one still in use.
 :::
+
+### Six fears, from earliest to latest
+If anxiety is an alarm, what is it an alarm **about**? Psychodynamic writers list six dangers. They run in rough order, from the fears of a baby to the fears of an older child with a conscience. Say each line aloud to yourself.
+
+| Danger | In plain words | Often heard with |
+|---|---|---|
+| **Disintegration** | "I will fall apart" | Psychosis, severe trauma |
+| **Persecution** | "Something bad will get me" | Paranoid states |
+| **Separation** | "The person I need will leave" | Panic, clinging patterns |
+| **Loss of love** | "They will stop loving me" | Depression, pleasing everyone |
+| **Bodily harm** | "I will be damaged or punished" | Fear of performing and competing |
+| **Superego guilt** | "I am bad, I deserve punishment" | Obsessional and depressive patterns |
+
+The older name for the fifth is **castration anxiety**, because Freud linked it to a boy's fear of his father. An older name for the third is loss of the object. "Object" there means a person.
+
+### The one question to carry with you
+You do not need the table in the room. You need one question: **"What is this person most afraid would happen?"**
+
+Two students both cannot sleep before a result. One says, "If I fail, my mother will not speak to me." The other says, "If I fail, everyone will see that I am rotten inside." The first fears losing love. The second fears guilt. The first needs to hear that the relationship can bear bad news. The second needs help with a harsh inner judge.
+
+:::trap A list of fears is not a diagnosis
+Panic can come from an overactive thyroid, a heart rhythm problem, too much caffeine or alcohol withdrawal. It can also be [[panic disorder -> anxiety/2.2]], which has its own tested treatments. Check these first. Then use the six fears to understand the person.
+:::
+
+### From a symptom to its conflict
+Now put the pieces together. Work through Kabir one step at a time, and answer each question in your head before you open it.
 
 :::widget worked
 {
@@ -244,8 +357,10 @@ The usefulness of this ladder is a simple question to ask yourself in session: *
 }
 :::
 
-:::clinician
-Signal anxiety comes from Freud's 1926 revision of his theory of anxiety, replacing his earlier "toxic" theory in which dammed-up libido turned into anxiety. Modern psychodynamic models of panic (for example the model underlying panic-focused psychodynamic psychotherapy, first tested in a 2007 randomised trial) emphasise conflicts around separation and autonomy and around anger, with panic attacks following unacknowledged angry feelings towards attachment figures. Note the practical point: an anxiety hierarchy of this kind is a hypothesis-generating tool, not a diagnostic test, and it does not replace screening for medical, substance and primary anxiety disorders.
+You have just used the whole chain. A **wish** meets a **danger**, the danger raises **anxiety**, and a **defence** or a symptom settles it.
+
+:::deeper A modern use: panic and hidden anger
+One tested therapy for panic builds on this model. It looks at what happened in the hours before an attack. Often there was anger towards someone the person depends on, and the anger was never noticed. It feels dangerous, because it might drive that person away. Putting it into words takes away part of the alarm. You meet this therapy again among the brief therapies, later in this topic.
 :::
 
 :::recall
@@ -260,17 +375,29 @@ Q: A young woman has panic attacks whenever her husband travels for work, and be
 - *Separation, fear of losing the person she needs
 - Disintegration anxiety
 - Castration anxiety
-> Panic around separation from an attachment figure points to separation anxiety.
+> The attacks come when her husband leaves, so the danger is separation. Superego anxiety would sound like guilt: "I am bad." Disintegration would be a fear of falling to pieces, not of his going away. Castration anxiety is a fear of bodily harm or punishment.
+
+Q: Imran, 20, prays again and again because "a decent person would not have had that thought". He is not afraid that anyone will leave or hurt him. Which danger is this?
+- Persecution, because he fears that something outside will attack him
+- *Superego guilt, because he fears that he is bad and must pay for it
+- Separation, because he fears that someone he needs will go away
+- Disintegration, because he fears that his mind will fall into pieces
+> "A decent person would not" is the voice of a conscience, so this is superego guilt. Persecution would come from outside, and he fears no attacker. Separation is ruled out, because he does not fear that anyone will leave. Disintegration would be a fear of falling apart, which he does not mention.
 :::
 
 ## 1.4 Attachment: the starting picture [core][starting]
-Attachment theory came from a psychoanalyst, **John Bowlby**, who looked at real children separated from their parents in hospitals and war-time evacuations. He concluded that the need for a protective person is a **built-in survival system**, not a by-product of feeding.
+One of the six fears was that the person I need will leave. Where does such a strong fear come from? A psychoanalyst called **John Bowlby** did not look for the answer in adults on a couch. He looked at real children who had been taken away from their parents, in hospitals and during the war.
 
-### Bowlby's key ideas
-- **Secure base**: the caregiver as a safe place to explore from.
-- **Safe haven**: the caregiver as the place to return to when frightened.
-- **Protest, despair, detachment**: the three stages of a young child's response to a long separation (cries and searches; gives up and grieves; seems not to care, and may ignore the parent on return).
-- **Internal working models**: from repeated experience, the child forms an inner expectation of others ("people come when I need them") and of the self ("I am worth coming for").
+### Why a baby needs one special person
+At the time many people believed that a baby loves its mother because she feeds it. Bowlby disagreed. A baby cannot run or fight. It survives by keeping a stronger person close. So the need for a protecting person is a **built-in survival system**, like hunger. It is not a side effect of milk.
+
+The lasting bond with that person is called [[attachment = the bond with a particular person whom we seek when we are afraid, tired or ill]].
+
+### Secure base and safe haven
+Watch a two-year-old in a park in Nagpur. She runs to the slide, looks back at her grandfather and runs on. A dog barks. She runs back, holds his leg, is patted, and goes off again. He is two things to her:
+
+- a **secure base**: a safe place to explore **from**
+- a **safe haven**: the place to run back **to** when she is frightened
 
 :::widget flow
 {
@@ -287,8 +414,29 @@ Attachment theory came from a psychoanalyst, **John Bowlby**, who looked at real
 }
 :::
 
-### Mary Ainsworth and sensitivity
-Ainsworth watched mothers and babies at home in **Uganda** and then in **Baltimore**. The best predictor of a secure child was **maternal sensitivity**: noticing the baby's signals, reading them correctly and responding promptly and fittingly. She built the **Strange Situation**, a short laboratory sequence of separations and reunions, to see how a one-year-old uses the parent under mild stress.
+Many people think that comfort makes a child clingy. The circle shows the opposite. A child who is comforted goes back to playing sooner.
+
+### When the person goes away
+What if the special person does not come back for weeks? Small children in hospital, in the days when parents could hardly visit, went through three stages:
+
+1. **Protest**: the child cries, searches and is angry.
+2. **Despair**: she goes quiet, eats little and grieves.
+3. **Detachment**: she seems to have "settled". When her mother comes, she looks away.
+
+The third stage fooled the nurses. It looked like recovery, and it was the opposite. This is one reason why parents may now stay with a small child in hospital.
+
+### The map a child carries inside
+After hundreds of small moments a child learns what to expect. Bowlby called this an **internal working model**: an inner picture of others and of oneself. "People come when I need them" is the picture of others. "I am worth coming for" is the picture of oneself.
+
+Nobody decides to have such a model. It works like a habit. Go back to Neha, who chose men who did not answer. Her model may say that people do not come, and so a man who does not come feels like home. A model can also change when new relationships are different, and that includes a good therapy.
+
+### Sensitivity, not perfection
+**Mary Ainsworth** worked with Bowlby. She watched mothers and babies at home, first in **Uganda** and then in the American city of Baltimore. She looked for what makes a child secure. The best clue was **sensitivity**: noticing the baby's signals, reading them rightly, and answering soon and fittingly. Money did not decide it, and neither did breast or bottle.
+
+Fittingly matters as much as soon. A tired baby who is given a toy has been answered quickly, and wrongly.
+
+### A test with a door in it
+How do you see a bond? You strain it a little. In the **Strange Situation** a child of about one year is in a playroom with the parent. A stranger comes in. The parent leaves and returns, twice. How long would you let each step last?
 
 :::widget guess
 {
@@ -302,6 +450,8 @@ Ainsworth watched mothers and babies at home in **Uganda** and then in **Baltimo
 }
 :::
 
+### Four patterns at the reunion
+Now watch four babies. Look at the moment when the parent **comes back**, not at the moment of leaving.
 
 :::widget strange
 {
@@ -310,8 +460,19 @@ Ainsworth watched mothers and babies at home in **Uganda** and then in **Baltimo
 }
 :::
 
+{rows}
+| Pattern | What the baby does when the parent returns |
+|---|---|
+| **Secure** | Goes to the parent, is soothed, plays again |
+| **Avoidant** | Looks or turns away, keeps busy |
+| **Ambivalent** (also called resistant) | Clings and pushes away, is hard to soothe |
+| **Disorganised** | Freezes, or approaches with the face turned away |
+
+How these patterns fit with temperament and with later growth is told in [[attachment and temperament -> lifespan/2.4]].
+
+### Calm is not the same as secure
 :::trap Crying is not the test
-Exams try to trick you: a baby who does not cry when the mother leaves is not "secure and confident". Classification depends on **what happens at the reunion**. An avoidant infant often has a raised heart rate while looking calm.
+A baby who does not cry when the mother leaves is not proved to be secure and confident. What counts is **what happens at the reunion**. An avoidant baby often looks calm while the heart is racing.
 :::
 
 :::widget decide
@@ -326,8 +487,15 @@ Exams try to trick you: a baby who does not cry when the mother leaves is not "s
 }
 :::
 
-:::clinician
-Internal working models are best treated as procedural, largely non-conscious expectations about the availability of others and the worthiness of self, which bias attention, memory and interpretation in relationships. Cross-cultural Strange Situation studies show secure attachment as the modal pattern in most samples, with variation in the distribution of insecure categories (more resistant classifications in some Japanese and Israeli kibbutz samples, more avoidant in some north German samples, as a 1988 cross-cultural meta-analysis of Strange Situation studies showed). In India, care is often shared among grandparents, aunts and older siblings; attachment can be secure to several figures, and the "primary caregiver" may not be the mother. Ask who actually cares for the child.
+A pattern is a style, **not a disorder**. It describes one relationship, not the worth of a mother.
+
+### Who is the special person in India?
+In many Indian homes a child is held by a grandmother, an aunt, an older sister and a neighbour, all in one day. That is not a problem for attachment. A child can be secure with several people. So do not assume that it is the mother. Ask: "Who does she run to when she is hurt?"
+
+:::deeper Does the picture look the same everywhere?
+The Strange Situation has been used in many countries. In most groups, secure is the most common pattern. The insecure patterns differ. Some Japanese and Israeli kibbutz groups had more ambivalent babies, and some north German groups had more avoidant ones.
+
+This may say something about the test itself. A Japanese baby who has almost never been apart from its mother finds the same three minutes far more frightening. Differences **within** one country were larger than differences between countries.
 :::
 
 :::recall
@@ -343,7 +511,14 @@ Q: Which statement about the Strange Situation is correct?
 - *Classification rests mainly on the infant's behaviour at reunion
 - It is used to diagnose autism
 - It was designed for adolescents
-> Reunion behaviour, not separation distress, is the key.
+> What the child does when the parent comes back decides the pattern, so behaviour at reunion is right. A child who does not cry may be avoidant, not secure. The test does not diagnose autism. It was made for babies of about one year, not for adolescents.
+
+Q: Zoya, 2, falls in the courtyard. She runs past her mother to her grandmother, is held, and goes back to play. What does this show best?
+- She is avoidant, because she did not go to her mother
+- She is disorganised, because she chose between two people
+- She has lost her bond with her mother and needs assessment
+- *She uses her grandmother as a safe haven, then explores again
+> She ran to a trusted person when hurt and went back to play, so her grandmother is a safe haven. She did not avoid comfort, so she is not avoidant. Choosing one of two trusted people is not disorganised behaviour. Nothing here shows a lost bond, because a child can be secure with several people.
 :::
 
 ## 1.5 Level check · Starting [core][starting]
@@ -355,177 +530,157 @@ Q: Which idea is shared by almost all psychodynamic schools?
 - *Much of mental life is outside awareness and can be in conflict
 - Symptoms are caused only by brain chemistry
 - The past has no effect on the present
-> Unconscious processes and inner conflict run through all the schools.
+> Unconscious mental life and inner conflict run through all the schools. Reward and punishment alone is the behaviourist view. Brain chemistry alone is a biological view. Every psychodynamic school says that the past does affect the present.
 
 Q: Psychoanalysis differs from psychodynamic psychotherapy mainly in:
 - Being based on learning theory
 - *Its intensity: several sessions a week, often on the couch, over years
 - Never discussing the past
 - Being given only by psychiatrists
-> Psychoanalysis is the intensive form within the wider psychodynamic family.
+> Psychoanalysis is the intensive form: several sessions a week, often on a couch, for years. It is not based on learning theory. It talks about the past a great deal. It is not given only by psychiatrists, since psychologists and others train in it too.
 
 Q: Thinking that is illogical, wish-driven and full of images, as in dreams, is called:
 - Secondary process
 - *Primary process
 - Reality principle
 - Sublimation
-> Primary process is the id's mode of thinking.
+> Wish-driven thinking in images is primary process. Secondary process is logical and can wait. The reality principle is a rule about delaying relief, not a way of thinking. Sublimation is a defence.
 
 Q: Which principle does the ego follow?
 - Pleasure principle
 - *Reality principle
 - Nirvana principle
 - Constancy of drives
-> The ego delays satisfaction until it is safe and possible.
+> The ego waits until relief is safe and possible, and that is the reality principle. The pleasure principle is the rule of the id. The nirvana principle is about bringing tension down to nothing. Constancy of drives is not a principle that the ego follows.
 
 Q: The dream as the dreamer remembers it is the:
 - Latent content
 - *Manifest content
 - Day residue only
 - Primary gain
-> The remembered story is manifest; the hidden wish is latent.
+> The dream as told is the manifest content. The latent content is the hidden wish behind it. The day residue is the small event of the day before that found its way in. Primary gain is the inner relief that a symptom brings.
 
 Q: On waking, a man's dream becomes a tidy story with a beginning and end. This is:
 - Condensation
 - Symbolisation
 - *Secondary revision
 - Displacement
-> The mind organises the dream into a coherent narrative.
+> Tidying the dream into a story on waking is secondary revision. Condensation joins several things into one. Symbolisation lets one thing stand for another. Displacement moves the feeling onto something minor.
 
 Q: A symptom that partly expresses a wish, partly punishes it and keeps it hidden is a:
 - Primary process
 - *Compromise formation
 - Transference
 - Reaction formation only
-> The classic psychodynamic understanding of a neurotic symptom.
+> Part wish, part punishment, and hidden: that is a compromise formation. Primary process is a way of thinking. Transference is an old relationship repeated with the therapist. Reaction formation is showing the opposite of what one feels, which is only one defence.
 
 Q: In Freud's later theory, anxiety is mainly:
 - Dammed-up sexual energy
 - *A signal that triggers defences
 - Caused only by real danger
 - A sign of psychosis
-> Signal anxiety warns the ego.
+> In the later theory anxiety is a signal that switches on defences. Dammed-up sexual energy was the earlier theory. It is not caused only by real danger, because inner wishes also set it off. It is not a sign of psychosis.
 
 Q: A man fears that if he relaxes he will be found to be bad and deserve punishment. The danger is:
 - Separation
 - Disintegration
 - *Superego guilt
 - Persecution from outside
-> Inner moral punishment is superego anxiety.
+> Fear of being bad and deserving punishment is superego guilt. Separation is the fear that someone will leave. Disintegration is the fear of falling apart. In persecution the danger comes from outside, and here it comes from within.
 
 Q: Which person founded attachment theory?
 - Melanie Klein
 - *John Bowlby
 - Heinz Kohut
 - Albert Bandura
-> Bowlby, a psychoanalyst, built attachment theory from observing separated children.
+> John Bowlby founded attachment theory after watching children who had been separated from their parents. Melanie Klein worked on object relations. Heinz Kohut founded self psychology. Albert Bandura is known for learning by watching others.
 
 Q: A two-year-old in hospital for a month first cries for his mother, then becomes listless, then seems to ignore her when she visits. This sequence is:
 - Secure, avoidant, ambivalent
 - *Protest, despair, detachment
 - Oral, anal, phallic
 - Denial, anger, bargaining
-> Bowlby's three stages of response to prolonged separation.
+> First crying, then listless, then ignoring her: protest, despair, detachment. Secure, avoidant and ambivalent are patterns, not stages. Oral, anal and phallic are Freud's stages. Denial, anger and bargaining come from a model of facing death.
 
 Q: In Ainsworth's work, the strongest predictor of a secure infant was:
 - The family's income
 - *Caregiver sensitivity to the infant's signals
 - How early the infant walked
 - Breastfeeding versus bottle feeding
-> Sensitive responsiveness predicted security.
+> Caregiver sensitivity was the best clue to security. Income, early walking and the way of feeding did not decide it.
 
 Q: A toddler ignores his mother when she returns in the Strange Situation but keeps playing. The most likely classification is:
 - Secure
 - *Avoidant
 - Ambivalent (resistant)
 - Normal for all toddlers
-> Avoiding the parent at reunion defines avoidant attachment.
+> Turning away at the reunion and playing on is the avoidant pattern. A secure child would greet the parent and be soothed. An ambivalent child would cling and push away. It is not simply what all toddlers do, since most of them go to the parent.
 
 Q: An inner expectation such as "people come when I need them" is called:
 - A defence mechanism
 - *An internal working model
 - A compromise formation
 - A superego introject only
-> Bowlby's term for templates of self and others.
+> A picture of what to expect from others is an internal working model. A defence mechanism keeps a feeling out of awareness. A compromise formation is a symptom. A superego introject would be a parent's voice of judgement taken inside.
 :::
 
 # Part II · Beginner: the schools and the room
 
 ## 2.1 Ego psychology: defences as adaptation [core][beginner]
-Ego psychology moved the spotlight from the wild id to the **ego as the organ of adaptation**. Its question is not only "what is the conflict?" but "**how well is this person coping, and with what tools?**"
+In Part I the ego was a tired servant with three masters. After Freud, a group of analysts looked at that servant with more respect. They saw that the ego also copes, learns and adapts. Their school is called **ego psychology**. Its main question is not only "What is the conflict?" but **"How well is this person coping, and with which tools?"**
 
+### Two people, one bad letter
+Two men in Surat lose the same job on the same day. One is ashamed, tells his wife that night, and next week helps a friend with accounts while he looks for work. The other says that the company will collapse without him, drinks, and shouts at his son.
 
-:::widget timeline
-{
- "prompt": "Put the main psychodynamic ideas in the order they appeared.",
- "events": [
-  {
-   "label": "Freud's topographic model: conscious, preconscious and unconscious",
-   "when": "1900"
-  },
-  {
-   "label": "Freud's structural model: id, ego and superego",
-   "when": "1923"
-  },
-  {
-   "label": "Anna Freud sets out the defences of the ego",
-   "when": "1936"
-  },
-  {
-   "label": "Klein describes the paranoid-schizoid position",
-   "when": "1946"
-  },
-  {
-   "label": "Bowlby's first account of the child's tie to the mother",
-   "when": "1958"
-  },
-  {
-   "label": "Kernberg describes borderline personality organisation",
-   "when": "1967"
-  },
-  {
-   "label": "Kohut's self psychology of narcissism",
-   "when": "1971"
-  },
-  {
-   "label": "Mentalisation-based treatment for borderline personality disorder",
-   "when": "1990s to 2000s"
-  }
- ],
- "why": "Each school answered a gap in the one before: from drives and conflict, to the ego's coping, to relationships inside the mind, to the self, to the capacity to understand minds."
-}
+The loss is the same. The wish behind it, to be valued, is probably the same too. The difference lies in what each man's ego can do. This is why ego psychology is so useful in a clinic. It shows you **strengths**, and not only problems.
+
+### Three people who built it
+- **Anna Freud**, Sigmund's daughter, set out the defences in order in 1936. Before her they were scattered through her father's papers.
+- **Heinz Hartmann** pointed out that much of the ego works without any conflict. Seeing, remembering, speaking and walking grow by themselves in an ordinary, good enough setting. He called this the **conflict-free sphere**.
+- **George Vaillant** used a study that followed young Harvard men into old age. Those who used more mature defences had better health, work and relationships decades later.
+
+Where this school stands in time, you can see again here.
+
+:::widget link
+{"home":"psychodynamics/1.1","kind":"timeline","note":"Ego psychology starts with Anna Freud's book of 1936. Object relations, self psychology and attachment research follow."}
 :::
 
-### The key contributors
-- **Anna Freud** systematised the defences in 1936 and described defences such as identification with the aggressor and altruistic surrender.
-- **Heinz Hartmann** argued that much of the ego works without conflict (the **conflict-free sphere**: perception, memory, language, motor skill) and develops in an **average expectable environment**.
-- **George Vaillant** followed Harvard men across their adult lives and found that **mature defences predicted better health, work and relationships** decades later.
+### Identification with the aggressor
+Anna Freud also described defences that had no name before. The best known is **identification with the aggressor**: becoming like the person one is afraid of.
 
-### Ego functions: a checklist you can use
-Clinicians assess ego strength across functions. A practical list:
-| Function | Ask yourself |
+:::example Rohan in a Delhi school
+Rohan, 12, was bullied for a year. In his new school he mocks smaller boys, in exactly the words that were used on him. By **becoming** the frightening one, he turns helpless fear into control. Punishment alone will not touch the fear underneath.
+:::
+
+She also described **altruistic surrender**: giving up one's own wish and living it through someone else. A woman who "never cared about clothes" spends her days making her sister beautiful.
+
+### Eight jobs of the ego
+"Ego strength" sounds vague. It becomes clear when you split it into jobs, the [[ego functions = the separate jobs the ego does, such as judging, controlling impulses and testing what is real]]. For the first four, ask yourself:
+
+| Job | Your question |
 |---|---|
-| **Reality testing** | Can they tell inner experience from outer reality? |
-| **Judgement** | Do they foresee consequences? |
-| **Regulation of impulses and feelings** | Can they feel strongly without acting on it? |
-| **Object relations** | Are relationships stable, with others seen as whole people? |
-| **Thought processes** | Is thinking organised under stress? |
-| **Defensive functioning** | Which defences, how flexible, how mature? |
-| **Mastery and competence** | Can they get things done? |
-| **Synthetic function** | Can they hold contradictions together into a whole sense of self? |
+| **Reality testing** | Can she tell fears inside from facts outside? |
+| **Judgement** | Does she foresee what will follow? |
+| **Control of impulses and feelings** | Can she feel strongly without acting on it? |
+| **Object relations** | Are her relationships steady, with people seen as whole? |
 
+The last word has a school of its own, which comes next. The other four jobs are about thinking and holding together:
 
-:::widget dissonance
-{
- "belief": "I am a fair and honest manager.",
- "behaviour": "I gave the promotion to my nephew over a stronger candidate.",
- "title": "Rationalisation seen from two traditions",
- "caption": "Social psychology calls the easy route, 'He will be more loyal, and the other one would have left anyway', dissonance reduction. Ego psychology calls the same move rationalisation, a disavowal-level defence. The difference is mainly about awareness: dissonance research shows it in ordinary people in the lab, while the defence idea adds that the motive is kept out of awareness."
-}
-:::
+| Job | Your question |
+|---|---|
+| **Thought processes** | Does thinking stay ordered under stress? |
+| **Defensive functioning** | Which defences, how mature, how flexible? |
+| **Mastery and competence** | Can she get things done? |
+| **Synthetic function** | Can she hold opposite sides of herself together? |
 
-### Defensive functioning: going deeper than Module 3
-Module 3 gave you four maturity levels. Researchers use a finer seven-level ladder from the DSM-IV appendix's Defensive Functioning Scale. The point is not to memorise every name: it is to see that **defences cluster**, and the overall level predicts how a person copes.
+### What ego strength decides
+This is not only theory. It helps to choose the kind of help. A person with steady reality testing and good control can use a therapy that stirs up painful feelings. A person who loses touch with reality, acts at once on impulse, or has only stormy relationships first needs a **supportive** therapy, with more structure and less digging.
+
+Think of a house. Before you open up a wall, you check whether the roof is standing on it.
+
+### The seven-level defence ladder
+You may know four levels of defence, from psychotic to mature. They are explained in [[Vaillant's four levels -> defences/2.1]]. Researchers use a finer ladder with seven steps, taken from an appendix of DSM-IV. Tap from the top down. Watch how each step bends reality a little more.
+
 :::widget layers
 {
   "title": "The seven-level defence ladder, most adaptive at the top",
@@ -543,6 +698,11 @@ Module 3 gave you four maturity levels. Researchers use a finer seven-level ladd
 }
 :::
 
+You need not learn every name. See the main point: **defences come in clusters**, and the usual level tells you how a person copes.
+
+### Placing a defence on the ladder
+Try it. Ask of each one: does the feeling stay in view, is it kept out, or is the world itself bent?
+
 :::widget sort
 {
   "prompt": "Place each defence on the coping ladder: more adaptive, middle, or most distorting.",
@@ -559,13 +719,27 @@ Module 3 gave you four maturity levels. Researchers use a finer seven-level ladd
 }
 :::
 
-:::example Identification with the aggressor, in a Delhi school
-Rohan, 12, was bullied for a year. Now in a new school he mocks smaller boys in exactly the words used on him. Anna Freud described this: by **becoming** the frightening person, the child turns passive fear into active control. Punishment alone will not touch the fear underneath.
+Everyone goes down a few steps under heavy stress. A good student may refuse to believe a failed result for an hour. Look at where a person usually stands.
+
+:::deeper Can you measure a defence?
+Trained raters can read the written record of a session and mark each defence. The tool is called the Defense Mechanism Rating Scales. It gives one overall number, which tends to rise when a therapy goes well, together with relief of symptoms.
+
+Two cautions. Vaillant's men were privileged, white and American, so his results may not hold for everyone. And his study only watched. It cannot prove that mature defences **caused** the better lives.
 :::
 
-:::clinician
-The Defense Mechanism Rating Scales (DMRS; Perry) code defences from transcripts and yield an Overall Defensive Functioning score, which tends to rise with successful dynamic therapy and correlates with symptom improvement (for example in a 2012 study of long-term dynamic psychotherapy). Vaillant's Grant Study findings (reported in 1977 and again in 2012) are observational and based on a sample of privileged white American men, so treat their generality with caution. Ego strength is a clinical rather than a psychometric concept, but it is decisive in selection for brief expressive therapy versus supportive work: low reality testing, poor impulse control and unstable object relations point towards a more supportive, structured approach.
+### One excuse, two traditions
+Social psychology met the same thing by another road. Look at this manager. What will he tell himself tonight?
+
+:::widget dissonance
+{
+ "belief": "I am a fair and honest manager.",
+ "behaviour": "I gave the promotion to my nephew over a stronger candidate.",
+ "title": "Rationalisation seen from two traditions",
+ "caption": "Social psychology calls the easy route, 'He will be more loyal, and the other one would have left anyway', dissonance reduction. Ego psychology calls the same move rationalisation, a disavowal-level defence. The difference is mainly about awareness: dissonance research shows it in ordinary people in the lab, while the defence idea adds that the motive is kept out of awareness."
+}
 :::
+
+The laboratory side of this story is in [[cognitive dissonance -> social/2.1]].
 
 :::recall
 1. What shift did ego psychology make? || From the id and conflict to the ego as the organ of adaptation and coping.
@@ -581,27 +755,33 @@ Q: A patient's ability to tell her inner fears from what is actually happening o
 - *Reality testing
 - Sublimation
 - Mastery
-> Reality testing separates inner experience from outer reality.
+> Telling inner fears from outer facts is reality testing. The synthetic function holds opposite sides of the self together. Sublimation is a mature defence. Mastery is the ability to get things done.
 
 Q: A man asks his therapist for advice every week and rejects every idea, while complaining nothing helps. On the defensive functioning ladder this is:
 - High adaptive
 - Mental inhibition
 - *Action level
 - Psychotic level
-> Help-rejecting complaining is an action-level defence.
+> Asking for help and rejecting all of it is help-rejecting complaining, a defence at the action level. A high adaptive defence would keep the feeling in view and use the help. Mental inhibition would keep the anger out of awareness without the weekly battle. At the psychotic level he would lose touch with reality, and he has not.
+
+Q: After failing an interview, Lata cries, calls a friend, says "I am hurt and I need company", and goes for a walk with her. Which level of the ladder is this?
+- *High adaptive, because the feeling stays in view and she reaches out
+- Disavowal, because she puts the blame for the failure on other people
+- Action, because she does something instead of feeling the hurt inside
+- Mental inhibition, because she keeps the hurt out of her awareness
+> She owns the hurt and asks for company, which is affiliation, a high adaptive defence. In disavowal she would deny it or blame others, and she does neither. At the action level, doing takes the place of feeling, and she feels it fully. In mental inhibition the hurt would be out of awareness, and she names it aloud.
 :::
 
 ## 2.2 Object relations: Klein, Winnicott and Kernberg [core][beginner]
-"Object" here means **a person, or the inner picture of a person**, who is the target of feeling. Object relations theory says the mind is built from **inner relationships**: a self linked to another by a feeling ("a small me, a cold mother, and fear").
+Ego psychology asked how a person copes. The next school asked a different question: **who is living in this person's mind?** We all carry inner pictures of people. A strict teacher from class five may still speak in your head when you make a mistake.
 
-### Melanie Klein: the infant's inner theatre
-- **Unconscious phantasy**: from the start, the infant has raw inner stories about good and bad.
-- **Paranoid-schizoid position**: early on, experience is **split** into all-good and all-bad (the "good breast" that feeds and the "bad breast" that frustrates). The main fear is of being attacked.
-- **Depressive position**: later, the child realises the loved and the hated mother are **the same person**. This brings guilt, concern and the wish to repair (**reparation**). The main fear is of having harmed someone loved.
-- **Projective identification**: putting an unbearable part of oneself into another person, who is then pressured to feel or act it.
-- **Envy and gratitude**: envy attacks the good thing because it is good and not one's own.
+### What "object" means
+In this school an **object** is a person, or the inner picture of a person, towards whom we have feelings. The word is unlucky. It has nothing to do with things.
 
-Klein called these **positions**, not stages, because adults move back and forth between them throughout life.
+**Object relations** theory says that the mind is built out of inner **relationships**. Each has three parts: a picture of me, a picture of the other, and a feeling that joins them. For example: a small me, a cold mother, and fear. When something today resembles it, the whole set wakes up at once.
+
+### What changed from Freud
+Read the two columns side by side. The engine changes, from wishes that press for release to the need for people.
 
 :::widget compare
 {
@@ -620,18 +800,44 @@ Klein called these **positions**, not stages, because adults move back and forth
 }
 :::
 
+### Melanie Klein: an inner theatre
+**Melanie Klein** worked with very young children through play. She believed that from the beginning a baby has raw inner stories about good and bad. She called them **unconscious phantasy**, with "ph" to set them apart from daydreams.
+
+For a baby, she said, there is a "good breast" that feeds and a "bad breast" that does not come. The baby does not yet know that both belong to one mother. Out of this Klein built two **positions**, which are ways of experiencing people.
+
+### Two positions
+{compare}
+| Paranoid-schizoid position | Depressive position |
+|---|---|
+| People are all good or all bad | One person is both good and bad |
+| "Something bad will attack me" | "I have hurt someone I love" |
+| Splitting keeps the two apart | Guilt, concern and the wish to repair |
+
+Keeping the good and the bad apart is **splitting**. The wish to make good again is **reparation**. "Depressive" does not mean ill here. It means able to feel sorry. It is the more grown-up of the two.
+
+Klein said **position**, not stage. A stage is passed once. Between positions we move back and forth all our lives.
+
 :::analogy The two positions on a bad day
-You wait for a friend who is late. In the paranoid-schizoid mood: "She doesn't care. She's always been selfish." In the depressive mood: "I'm upset she's late, and she's also the friend who stayed with me in hospital." Same friend; one view splits, the other holds both.
+You wait for a friend who is late. In the first position: "She doesn't care. She has always been selfish." In the second: "I am upset that she is late, and she is also the one who sat with me in hospital." Same friend, same evening. One view splits, the other holds both.
 :::
 
-### Projective identification: three uses
-| Use | What happens | In the room |
-|---|---|---|
-| **Communication** | The therapist is made to feel what the patient cannot put into words | You feel inexplicably hopeless with a patient who says she is "fine" |
-| **Evacuation** | Getting rid of an unbearable feeling | A patient accuses you of being angry while he is the one seething |
-| **Control** | Controlling the other through the projected part | You find yourself acting harshly towards a patient who expects harshness |
+Klein also wrote about **envy**. Jealousy fears losing someone to a third person. Envy attacks a good thing **because** it is good and not mine. Its opposite is gratitude.
 
-**Wilfred Bion** added **container and contained**: a mother (or therapist) takes in the infant's raw distress, digests it and gives it back in bearable form. Much of therapy is containment.
+### Feelings that land in someone else
+In simple **projection** I see my own feeling in you. **Projective identification** goes one step further. I treat you in such a way that you begin to **feel** it. A man who is boiling says, "Why are you so angry with me?" again and again, until you are.
+
+It is used in three ways. Look at what each would do to you as the listener.
+
+| Use | What happens in the room |
+|---|---|
+| **Communication** | She says that she is "fine", and you feel hopeless. She has no words for it |
+| **Evacuation** | He seethes, and gets rid of it by accusing you of anger |
+| **Control** | You find yourself being harsh with someone who expects harshness |
+
+Your feeling may be a clue. It may also be your own bad day. How to tell them apart comes in [[working with your own feelings -> psychodynamics/2.5]].
+
+### Bion: holding a feeling until it can be thought
+**Wilfred Bion** asked what a good mother does with a screaming baby. She takes the terror in, stays calm enough to think, and gives it back in a form that can be borne: "You are hungry. It is coming." He called this **container and contained**. Follow the circle, and then think of a frightened patient instead of a baby.
 
 :::widget flow
 {
@@ -648,13 +854,24 @@ You wait for a friend who is late. In the paranoid-schizoid mood: "She doesn't c
 }
 :::
 
-### Donald Winnicott: the facilitating environment
-- "**There is no such thing as a baby**": only a baby with someone caring for it.
-- **Good-enough mother**: adapts closely at first, then fails in small, bearable ways that let the child grow.
-- **Holding environment**: physical and emotional holding that makes the infant feel safe and in one piece. Therapy provides a holding frame.
-- **Transitional object**: the blanket or teddy that is neither fully "me" nor fully "not me"; the root of play and culture.
-- **True and false self**: if the environment demands compliance, the child builds a **false self** to please, hiding the spontaneous true self.
-- **Capacity to be alone**: learned by being alone in the presence of someone safe.
+Much of therapy is this. You do not take the feeling away. You help it become small enough to think about.
+
+### Winnicott: good enough is enough
+**Donald Winnicott** was a children's doctor before he was an analyst. His ideas are warm and practical.
+
+- "**There is no such thing as a baby.**" There is only a baby together with someone who cares for it.
+- The **good-enough mother** fits the baby closely at first. Later she fails in small ways that can be borne, and the child grows through them. Perfect care would leave nothing to learn.
+- The **holding environment** is the arms, the routine and the calm that make a baby feel in one piece. Therapy offers the same with a fixed time, a fixed place and a steady person.
+
+### Winnicott: the blanket and the false self
+- A **transitional object** is the blanket or teddy that is neither fully "me" nor fully "not me". It helps the child bear being apart, and it is where play begins.
+- The **capacity to be alone** is learned, oddly, by being alone **while someone safe is near**.
+- When a child has to please in order to be loved, a **false self** grows. It smiles, obeys and scores well. The **true self**, which is spontaneous, hides behind it.
+
+You will meet the false self often. "I did medicine because Papa wanted it. Everyone is proud. I don't know what I like."
+
+### When you turn from angel to monster
+Now use splitting in the room. Which reply helps Sneha to hold both pictures of you at once?
 
 :::widget decide
 {
@@ -668,20 +885,27 @@ You wait for a friend who is late. In the paranoid-schizoid mood: "She doesn't c
 }
 :::
 
-### Otto Kernberg: levels of personality organisation
-Kernberg combined ego psychology and object relations into a practical way to judge **how a personality is organised**, regardless of the diagnosis.
+Notice that the helpful therapist did two things. She **stayed**, and she did not hit back. When a relationship survives anger, a person learns that anger does not destroy it.
+
+### Kernberg: how is this personality built?
+**Otto Kernberg** joined ego psychology with object relations. He asked three questions about any patient, whatever the diagnosis. Does she have a steady sense of who she is? Which defences does she use? Does she know what is real?
+
 | | Neurotic | Borderline | Psychotic |
 |---|---|---|---|
-| **Identity** | Integrated | **Identity diffusion** (contradictory, unstable self and others) | Diffuse |
-| **Defences** | Repression and higher-level defences | **Splitting** and primitive defences | Primitive defences |
-| **Reality testing** | Intact | **Intact**, may lapse under stress | **Lost** |
+| **Identity** | Steady | Diffuse | Diffuse |
+| **Defences** | Repression and its relatives | Splitting and its relatives | Splitting and its relatives |
+| **Reality testing** | Intact | Intact, may slip under stress | Lost |
 
-:::trap Borderline organisation is not the same as borderline personality disorder
-Kernberg's **borderline personality organisation** is a wide band that includes many personality disorders (narcissistic, antisocial, paranoid and others). DSM **borderline personality disorder** is one specific diagnosis.
+[[Identity diffusion = no steady picture of oneself or of others, so that both keep changing]] is the sign of the middle level. The last row separates the middle from the right.
+
+:::trap Borderline organisation is wider than borderline personality disorder
+Kernberg's **borderline organisation** is a broad band. It includes many people with narcissistic, antisocial or paranoid personalities. **Borderline personality disorder** is one diagnosis with its own criteria. Read about it in [[borderline personality in plain words -> personality/1.3]].
 :::
 
-:::clinician
-Kleinian "positions" are best taught as modes of experiencing rather than developmental claims about neonates, which are untestable. The clinical value lies in recognising splitting and projective identification in the countertransference, and in the move towards integration as a therapeutic aim. Kernberg's structural interview and the derived Structured Interview of Personality Organization (STIPO) operationalise identity, defences and reality testing; transference-focused psychotherapy (TFP) is the treatment built on this model: a 2007 randomised comparison with DBT and supportive therapy found that all three improved, with TFP showing more change in reflective function. The ICD-11 and DSM-5-TR Alternative Model level-of-personality-functioning dimension (self: identity, self-direction; interpersonal: empathy, intimacy) owes much to this tradition.
+:::deeper Do babies really think like this?
+Nobody can ask a newborn. Klein's account of the first months cannot be tested, and few researchers accept it as a fact about babies. Her positions are best used as a description of how **adults** see people when they are calm and when they are frightened.
+
+Kernberg's three questions have been turned into a structured interview that can be scored. ICD-11 and the alternative model in DSM-5-TR now rate how severe a personality problem is by looking at the self and at relationships. That way of thinking owes much to this school.
 :::
 
 :::recall
@@ -699,36 +923,65 @@ Q: A child carries a frayed blanket everywhere and cannot sleep without it. In W
 - *A transitional object
 - Splitting
 - A selfobject failure
-> Neither fully me nor not-me: the transitional object.
+> The blanket is neither fully "me" nor fully "not me", so it is a transitional object. A false self is a way of pleasing others, not a thing. Splitting keeps good and bad apart. A selfobject failure is Kohut's term for care that let the self down.
 
 Q: A patient has an unstable sense of who she is, uses splitting, but knows clearly what is real. Kernberg would place her in:
 - Neurotic organisation
 - *Borderline organisation
 - Psychotic organisation
 - Normal organisation
-> Identity diffusion plus primitive defences with intact reality testing.
+> An unsteady identity with splitting, while she knows what is real, is borderline organisation. In neurotic organisation her sense of herself would be steady. In psychotic organisation reality testing would be lost. Normal organisation would show neither splitting nor an unstable self.
 
 Q: After a session, a therapist feels unusually hopeless and heavy, though the patient said she was "fine". The most useful Kleinian idea is:
 - Sublimation
 - *Projective identification used as communication
 - Reaction formation
 - Secondary gain
-> The therapist may be feeling what the patient cannot yet put into words.
+> She may be feeling what the patient cannot say, which is projective identification used as communication. Sublimation turns a wish into something useful. Reaction formation shows the opposite of a feeling. Secondary gain is a benefit of being ill.
+
+Q: Rekha says, "I was so angry with my mother, and then I saw how tired she looked. I made her tea." In Klein's terms, what has just happened?
+- She has split her mother into one good and one bad person
+- She has put her own anger into her mother to be rid of it
+- *She has seen one whole person, felt concern and tried to repair
+- She has envied her mother, and tried to spoil what is good in her
+> She holds the anger and the love for one person and makes tea, so this is concern and reparation, the depressive position. Splitting would keep the good and the bad mother apart. Putting the anger into her mother would be projective identification. Envy would attack what is good, and she takes care of it.
 :::
 
 ## 2.3 Self psychology: Kohut [core][beginner]
-**Heinz Kohut** worked with narcissistic patients who did not fit the conflict model. They did not seem driven by forbidden wishes. They seemed **fragile, easily deflated, and hungry for recognition**. He concluded that the self needs others to grow, in the way the body needs oxygen.
+In the last section problems came from love and hate that could not be joined. **Heinz Kohut**, working in Chicago, met patients who did not fit. They were often successful, proud and hard to like. Behind the pride they were **fragile, easily deflated and hungry to be noticed**. They did not seem to be hiding a forbidden wish. Something in them seemed not to have been built.
 
-### Selfobjects
-A **selfobject** is another person experienced as part of one's own self, doing a job the self cannot yet do alone. Kohut named three selfobject needs:
-| Need | What the child needs | When it goes right | When it fails |
-|---|---|---|---|
-| **Mirroring** | A face that lights up at the child: "you are wonderful" | Healthy ambition and self-esteem | Craving for admiration, fragile grandiosity |
-| **Idealising** | A calm, strong figure to look up to and merge with | Values, ideals, self-soothing | Searching for gurus; collapse when heroes disappoint |
-| **Twinship (alter ego)** | Someone "like me" | Belonging, sense of being human among humans | Feeling alien, different from everyone |
+### Borrowing strength from another person
+Watch a small boy who has just drawn a sun. He does not look at the drawing. He looks at your **face**. If your face lights up, he feels wonderful. He cannot make that feeling alone yet. He borrows it from you.
 
-### Optimal frustration and transmuting internalisation
-Caregivers inevitably fail sometimes. If the failures are **small and repaired**, the child gradually takes over the function (soothing, valuing itself). Kohut called this **transmuting internalisation**. If failures are big or unrepaired, the self stays **fragile** and prone to **fragmentation** (feeling scattered, empty, enraged) when slighted. **Narcissistic rage** is the fury of a self that has been wounded.
+Kohut gave this borrowed help a name. A **selfobject** is another person whom we experience as a part of ourselves, because that person does a job which our own self cannot yet do. The need becomes quieter as we grow, but it never ends. You also feel better when a friend nods as you speak.
+
+### Three things a self needs
+Kohut named three such needs. Read across each row: the need, what grows from it, and what happens when it is not met.
+
+| Need | If it goes right | If it fails |
+|---|---|---|
+| **Mirroring**: a face that says "you are wonderful" | Healthy ambition, self-respect | Craving praise |
+| **Idealising**: someone calm and strong to look up to | Values, able to soothe oneself | Always seeking a guru |
+| **Twinship**: someone "like me" | Belonging | Feeling like an alien |
+
+The third is also called the **alter ego** need. Alter ego means "another I".
+
+### How a fragile self sounds
+:::sounds Three voices, three needs
+- "My manager didn't mention my name in the meeting. I felt that I had disappeared. I couldn't work for the rest of the day."
+- "When I am near Guruji I am calm. Then I saw him lose his temper, and I could not get out of bed for a week."
+- "Everyone else seems to know how to be a person. I feel I am from another planet."
+:::
+
+The first needs mirroring, the second idealising, the third twinship. When a fragile self is slighted it may feel scattered or empty. Kohut called this **fragmentation**. It may also explode. That fury of a wounded self is **narcissistic rage**.
+
+### Growing through small failures
+No parent mirrors a child all day. Is that a harm? Not if the failures are small and are put right. The child is upset, is met again, and has learned to manage a little by itself. Kohut called such failures **optimal frustration**.
+
+Bit by bit the child takes the job over: "I can calm myself." "I know that my drawing is good." He called this **transmuting internalisation**. Transmuting means changing: the borrowed thing becomes your own. If failures are large, or nobody repairs them, the self stays dependent on praise from outside.
+
+### Rupture and repair in therapy
+The same thing happens in therapy. You will come late one day, or miss what mattered. Follow what can happen next.
 
 :::widget flow
 {
@@ -746,19 +999,29 @@ Caregivers inevitably fail sometimes. If the failures are **small and repaired**
 }
 :::
 
-:::sounds How a fragile self sounds
-- "When my manager didn't mention my name in the meeting, I felt like I'd disappeared. I couldn't work for the rest of the day."
-- "I need my boyfriend to text me every hour. When he doesn't, I feel like I'm falling to pieces."
-- "Everyone else seems to know how to be a person. I feel like I'm from another planet." (a twinship need)
+So a small break is not only an accident. Handled well, it is where the change happens.
+
+:::deeper Is there evidence for repair?
+Yes, for this part. Studies across many kinds of therapy find that when a strain in the relationship is noticed and repaired, clients do better. That supports what Kohut told therapists to **do**. It does not prove his story about how a self develops in childhood.
+
+Later schools went further. They say that therapist and patient create together whatever happens in the room. These are called relational or intersubjective schools.
 :::
 
-### Kohut versus Kernberg on narcissism
-| | Kohut | Kernberg |
+### Kohut and Kernberg disagree
+Both men wrote about people who seem to think too much of themselves. They saw the same behaviour and read it in opposite ways.
+
+{compare}
+| Question | Kohut | Kernberg |
 |---|---|---|
-| Narcissism is | A **developmental arrest**: unmet selfobject needs | A **pathological defensive structure** against envy and rage |
-| Grandiosity | An unmet normal need, left over from childhood | A defence: the grandiose self |
-| Therapist stance | **Empathic immersion**; allow the idealising or mirroring transference to unfold | **Confront and interpret** the grandiose self and the hidden aggression |
-| Rupture | Explore the empathic failure and repair it | Interpret the envious attack |
+| What is it? | Growth that stopped early | A defence |
+| Against what? | Nothing: a need was never met | Envy and rage |
+| What do I do? | Understand, let trust grow | Point out the contempt, interpret it |
+| After a rupture? | "I let you down" | "You are attacking what I give" |
+
+In practice many therapists begin nearer to Kohut and move towards Kernberg when the alliance can bear it.
+
+### Who would say it?
+Test yourself. Listen for need or for defence.
 
 :::widget sort
 {
@@ -775,6 +1038,9 @@ Caregivers inevitably fail sometimes. If the failures are **small and repaired**
 }
 :::
 
+### Five minutes late
+Vikram is a grown man and a surgeon. Look past the anger. What did five minutes say to him?
+
 :::widget decide
 {
   "scene": "Vikram, 38, a successful surgeon in Mumbai, comes in furious. You arrived five minutes late. “If this is how you value my time, I'm not sure what we're doing here.” He has told you before that his father only noticed his exam rankings.",
@@ -787,9 +1053,7 @@ Caregivers inevitably fail sometimes. If the failures are **small and repaired**
 }
 :::
 
-:::clinician
-Kohut's later work (1977 and 1984) described mirror, idealising and twinship transferences, and a therapeutic sequence of understanding followed by explanation. Self psychology fed into intersubjective and relational schools (Stolorow, Mitchell), which treat the therapy as co-created by two subjectivities. Empirically, rupture-and-repair in the alliance is well supported as a process: a 2018 meta-analysis found that repair of alliance ruptures is associated with better outcomes, across therapy models. This gives some empirical backing to Kohut's emphasis, though not to his developmental theory as such.
-:::
+You do not have to agree that it was terrible. You only have to see what it **meant** to him. The diagnosis of narcissistic personality disorder is a separate matter, explained in [[Cluster B -> personality/2.3]].
 
 :::recall
 1. What is a selfobject? || Another person experienced as part of the self, performing a function the self cannot yet do alone.
@@ -804,30 +1068,57 @@ Q: A young man feels he does not belong anywhere and is "from another planet". I
 - Idealising
 - *Twinship
 - Containment
-> Twinship is the need to feel like others.
+> Feeling like someone from another planet is an unmet need for likeness, which is twinship. Unmet mirroring would sound like a craving for praise. Unmet idealising would be a search for someone strong. Containment is Bion's word, not one of Kohut's needs.
 
 Q: After a session ends early, a patient becomes enraged and says she feels "in pieces". Kohut would call this:
 - A depressive position
 - *Fragmentation and narcissistic rage after an empathic failure
 - Reaction formation
 - An oral fixation
-> A fragile self fragments and rages when the selfobject tie breaks.
+> A self that falls "in pieces" and rages after a small break shows fragmentation and narcissistic rage after an empathic failure. The depressive position is Klein's, and it brings concern. Reaction formation would hide the anger under sweetness. An oral fixation is a Freudian idea about early feeding.
+
+Q: Mohit, 25, was let down by a teacher he adored, and now he cannot settle to any work. "Without someone great to follow, I am nothing." Which selfobject need is speaking?
+- Mirroring, the need to be admired by a warm and attentive face
+- *Idealising, the need to lean on someone who is calm and strong
+- Twinship, the need to be close to another person who is like him
+- Holding, the need for a fixed time, a safe place and a routine
+> He needs a strong figure to look up to, and that is idealising. Mirroring would be a wish that the teacher admired him. Twinship would be a wish for someone similar. Holding is Winnicott's idea, not one of Kohut's three needs.
 :::
 
 ## 2.4 Attachment in depth: from infants to adults [core][beginner]
-Module 3 gave you the four infant patterns. Here is how the field followed those infants into adulthood, and why it matters clinically.
+In Part I you watched one-year-olds at a door. What happened to them later? Researchers followed some of them for decades, and also turned round and studied their parents. The surprise was this: how a parent **talks** about childhood tells you something about the baby.
 
-### The fourth pattern: disorganised
-**Mary Main and Judith Solomon** noticed infants who did not fit the three Ainsworth patterns: they froze, approached with the head turned away, or fell to the floor at reunion. This **disorganised** attachment is thought to arise when the caregiver is **both the source of fear and the only source of comfort**: a frightening, or frightened, parent. It is strongly linked to later **dissociation** and difficulty regulating feelings.
+### The babies who did not fit
+Two researchers, **Mary Main and Judith Solomon**, looked again at films of babies whom nobody could classify. When the parent came back, some froze. Some walked towards the parent with the head turned away. Some fell to the floor.
 
-### The Adult Attachment Interview (AAI)
-The AAI asks an adult about childhood relationships with parents ("Give me five words to describe your relationship with your mother... Now a memory for each word"). What is scored is **not what happened** but **how coherently the person tells it**.
-| AAI category | How it sounds | Infant pattern their child tends to show |
+These babies had no plan at all, so the pattern was called **disorganised**. How can that happen? Think of the smoke alarm again. Danger tells a baby to run **to** the parent. If the parent is what frightens it, the alarm says run away and run back at the same time. The parent may be frightening, or may be frightened, for example by an old loss that has never healed.
+
+### What disorganised does and does not mean
+As a group, these children have more difficulty later with strong feelings, with aggression and with [[dissociation = feeling cut off from one's feelings, body, memory or surroundings]]. But this is a tendency in groups. It does not tell you what will happen to one child.
+
+:::safety Two mistakes to avoid
+Do not conclude from this pattern that a child is being abused. Many of these children have never been harmed. And do not ignore signs of harm because "it is only attachment". Injuries, fear of going home, or a child's own words need [[child protection -> child/2.7]] steps, with your senior, the same day.
+:::
+
+### An interview about childhood
+How do you measure attachment in an adult? You cannot send her out of a playroom. The **Adult Attachment Interview** (AAI) asks about childhood instead: "Give me five words for your relationship with your mother." Then, for each word, "Can you remember a time that shows this?"
+
+Here is the clever part. The score does **not** depend on what happened. It depends on **how coherently** the person can tell it. A hard childhood told clearly counts as secure. A "perfect" childhood without one memory does not.
+
+### Four ways of telling the story
+Each way of telling is linked to the pattern that the teller's own baby tends to show.
+
+| How the adult tells it | Name | Baby's pattern |
 |---|---|---|
-| **Secure-autonomous** | Coherent, balanced, can describe hurt and love together; values relationships | Secure |
-| **Dismissing** | Idealises parents ("perfect childhood") but cannot give memories; minimises: "I don't remember, it didn't affect me" | Avoidant |
-| **Preoccupied** | Long, tangled, still angry or passive, past and present mixed: "and even now she..." | Ambivalent (resistant) |
-| **Unresolved/disorganised** | Lapses in reasoning when discussing loss or trauma (speaks of a dead person as alive, long silences, odd detail) | Disorganised |
+| Clear and balanced, love and hurt together | **Secure-autonomous** | Secure |
+| "Perfect", but no memories. "It didn't affect me" | **Dismissing** | Avoidant |
+| Long, tangled, still angry | **Preoccupied** | Ambivalent |
+| Loses the thread when speaking of a loss or trauma | **Unresolved** | Disorganised |
+
+Each pair makes sense. A mother who has put her own needs aside will be uneasy when her baby shows need. Her baby learns not to show it.
+
+### Listen and sort
+Pay attention to the shape of each sentence, not to how sad it is.
 
 :::widget sort
 {
@@ -844,8 +1135,10 @@ The AAI asks an adult about childhood relationships with parents ("Give me five 
 }
 :::
 
-### Intergenerational transmission
-Parents' AAI categories predict their infants' Strange Situation classifications strongly. How it passes on is only partly understood: parental **sensitivity** explains some of it; the rest is called the "**transmission gap**". **Mentalising** (the parent's ability to think about the baby's mind; Fonagy and colleagues called this reflective function) helps fill the gap.
+A painful past, told with understanding, can count as secure. This is called **earned security**. It is good news for your clients, and perhaps for you.
+
+### From a parent's story to a baby's pattern
+The passing on of a pattern from parent to child is called **intergenerational transmission**. How does it travel? Not by the story itself, since the baby has never heard it. Follow the chain.
 
 :::widget flow
 {
@@ -863,6 +1156,11 @@ Parents' AAI categories predict their infants' Strange Situation classifications
 }
 :::
 
+One link has its own name. **Mentalising** is seeing behaviour in terms of thoughts and feelings: "He isn't being naughty. He is tired and cannot say so." In this research it is also called **reflective function**. Sensitive care explains only a part of the passing on. The part we cannot explain yet is called the **transmission gap**.
+
+### How strong is the link?
+Make a guess before you look.
+
 :::widget guess
 {
   "prompt": "In meta-analysis, when a parent is secure versus insecure on the Adult Attachment Interview, in roughly what percentage of cases does the infant's Strange Situation pattern match (secure versus insecure)?",
@@ -872,25 +1170,33 @@ Parents' AAI categories predict their infants' Strange Situation classifications
   "unit": "%",
   "answer": [70, 80],
   "reveal": "About three quarters. That is high for psychology, but it also means about a quarter do not match, so attachment is not destiny.",
-  "clinician": "A 1995 meta-analysis (18 samples, n about 850) found roughly 75% correspondence for secure versus insecure classifications, with sensitivity accounting for only a modest part of the association, giving rise to the 'transmission gap'. A 2016 meta-analysis using larger, more diverse samples found a weaker but still significant association that has declined in more recent and high-risk samples. Teach it as a meaningful tendency, not a law."
+  "clinician": "The first large pooling of studies found a match of about 75 in 100. By chance alone about half would match. A later pooling, with more families and more kinds of families, still found the link, but a weaker one, above all where families lived under great strain. So it is a real tendency, not a law."
 }
 :::
 
-### Adult romantic attachment: a second tradition
-Social psychologists **Hazan and Shaver** (1987) applied attachment to adult love using self-report. **Bartholomew and Horowitz** (1991) crossed a model of **self** (worthy or not) with a model of **others** (available or not):
-| | Others seen positively | Others seen negatively |
-|---|---|---|
-| **Self seen positively** | **Secure**: comfortable with closeness and autonomy | **Dismissing**: self-reliant, avoids closeness |
-| **Self seen negatively** | **Preoccupied**: craves closeness, fears rejection | **Fearful**: wants closeness but fears it, avoids |
+### Love as attachment
+Another group of researchers, in social psychology, asked whether adult lovers behave like the babies at the door. They used questionnaires about **partners**. **Kim Bartholomew and Leonard Horowitz** crossed two questions: Am I worth loving? Are others there for me?
 
-Modern measures usually score two dimensions instead of boxes: **anxiety** (fear of rejection) and **avoidance** (discomfort with closeness).
+| | Others are there for me | Others will let me down |
+|---|---|---|
+| **I am worth loving** | **Secure**: at ease with closeness | **Dismissing**: relies on self |
+| **I am not** | **Preoccupied**: craves closeness | **Fearful**: wants it, keeps away |
+
+Newer questionnaires do not put people into boxes. They measure two lines: **anxiety**, the fear of being left, and **avoidance**, the discomfort with closeness.
 
 :::trap Two traditions, two kinds of measure
-The AAI (developmental, interview, scores **coherence of narrative** about parents) and romantic attachment questionnaires (social psychology, self-report about **partners**) correlate only weakly. Do not treat "dismissing on the AAI" and "dismissing on a questionnaire" as the same finding.
+The interview scores how a person **talks about parents**. The questionnaire scores what a person **says about partners**. The two agree only weakly. "Dismissing" in one is not the same finding as "dismissing" in the other. Always say which measure was used.
 :::
 
-:::clinician
-Clinically relevant findings: disorganised infant attachment is over-represented in maltreated samples and predicts later dissociative symptoms and externalising problems, but it is not a diagnosis and many disorganised infants have not been maltreated (frightened or frightening parental behaviour, unresolved parental loss). Attachment-based interventions with good evidence include video-feedback to promote positive parenting (VIPP-SD) and Attachment and Biobehavioral Catch-up (ABC). Mentalization-based treatment (developed by Bateman and Fonagy and tested in randomised trials in borderline personality disorder in 1999 and 2009) translates attachment and mentalising theory into therapy. Indian data are limited and mostly questionnaire-based; joint families and multiple caregivers mean the "primary attachment figure" may be a grandmother or aunt, and many measures were normed in Western samples, so interpret cautiously.
+### What you can do with it
+Attachment is not only for research. Three uses matter in a clinic.
+
+- **Parents can be helped.** In one tested method, the parent watches short films of herself with her child. The helper points out the moments that went well.
+- **Adults can be helped to mentalise.** [[Mentalisation-based treatment -> personality/3.3]] was built on this research, for people with borderline personality disorder.
+- **You can fit your style.** A dismissing man may need more time before he speaks of feelings. A preoccupied woman may need a clear plan for the days between sessions.
+
+:::deeper What we do not know about India
+Indian studies are few, and most use questionnaires that were first tested in Western groups. In a joint family the main attachment figure may be a grandmother or an aunt. A form that asks only about "your mother" will miss her. Treat a score as a beginning for questions, not as an answer.
 :::
 
 :::recall
@@ -907,36 +1213,79 @@ Q: An adult describes her childhood as "perfect, normal, very happy" but cannot 
 - *Dismissing
 - Preoccupied
 - Unresolved
-> Idealisation without support, with minimising of attachment, is dismissing.
+> Perfect words, no memories and "it didn't affect me" make the dismissing pattern. A secure-autonomous adult could give memories, good and bad. A preoccupied adult would be tangled and still angry. An unresolved adult loses the thread when speaking of a loss or trauma.
 
 Q: A man wants a close relationship but believes he is unlovable and that others will hurt him, so he keeps away. In Bartholomew's model he is:
 - Secure
 - Preoccupied
 - Dismissing
 - *Fearful
-> Negative self and negative other: fearful.
+> He sees himself as unlovable and others as hurtful, so he is fearful: he wants closeness and keeps away. A secure man would trust both himself and others. A preoccupied man would run after closeness. A dismissing man would say that he does not need it.
+
+Q: In the interview, Mr Pillai calmly says that his father beat him, that he hated him for years, and that he now understands how lonely his father was. How is he most likely classified?
+- *Secure-autonomous, because he tells a hard story in a clear and balanced way
+- Preoccupied, because he remembers his father's violence after so many years
+- Dismissing, because he stays calm while he talks about such painful events
+- Unresolved, because a childhood with violence in it cannot count as secure
+> The hard story is told clearly, with hurt and understanding together, so he is secure-autonomous. Remembering is not enough for preoccupied, which would sound tangled and still angry. Being calm is not dismissing, because he gives real memories and says that they mattered. Unresolved depends on losing the thread, not on what happened.
 :::
 
 ## 2.5 Transference, countertransference and resistance [core][beginner]
-These three ideas are the engine room of psychodynamic work. Module 3 defined transference and countertransference in a line each; here is how they actually work.
+Every school so far says that old relationships live on inside us. Then they must also turn up in the therapy room. This section is about noticing them there. It is the part of psychodynamic thinking that you can use from your first week, even if you never become a psychodynamic therapist.
 
-### Transference, in more detail
-**Transference** is the patient's experience of the therapist **coloured by templates from earlier relationships**. It happens everywhere (with teachers, doctors, bosses); therapy makes it visible and usable.
-| Type | What it looks like |
+### Transference: an old picture on a new face
+A client in Kochi apologises each time she speaks. You have never criticised her. Someone else did, long ago, and now she sees your face through that old picture.
+
+**Transference** means that the patient experiences the therapist through patterns from earlier relationships. It happens with teachers, doctors and bosses too. In therapy it becomes visible, and so it can be used. You do not cause it, and it is not really about you, whether it is praise or anger.
+
+### The forms it takes
+| Type | How it looks |
 |---|---|
-| **Positive** | Warmth, trust, wish to please. Helps the alliance; can hide criticism |
-| **Negative** | Suspicion, hostility, expecting to be let down |
-| **Idealising** | The therapist as perfect, all-knowing (common in Indian settings where the healer is a guru figure) |
-| **Erotic or eroticised** | Romantic or sexual feelings towards the therapist. Must be explored, never acted upon |
-| **Mirror** (Kohut) | Needing the therapist's admiring attention |
-| **Transference neurosis** | In long therapy, the patient's core conflict becomes focused on the therapist |
+| **Positive** | Warm, trusting, wants to please. May hide criticism |
+| **Negative** | Suspicious, hostile, expects to be let down |
+| **Idealising** | "You are the best doctor in India" |
+| **Erotic** | Loving or sexual feelings for the therapist |
+| **Mirror** (Kohut) | Needs you to admire |
 
-### Countertransference: from obstacle to tool
-- **Classical view** (Freud): the therapist's own unresolved conflicts, an obstacle to be removed by personal analysis.
-- **Totalist view** (Paula Heimann, 1950): **all** of the therapist's feelings towards the patient, which can be a **source of information** about the patient.
-- **Concordant** countertransference (Racker): the therapist feels what the patient feels (identifying with the patient's self).
-- **Complementary** countertransference: the therapist feels like the important other in the patient's life (for example the critical parent).
-- **Objective** countertransference (Winnicott, "Hate in the countertransference"): the reaction almost anyone would have to this patient's behaviour.
+In long therapies the person's main conflict may gather almost completely around the therapist. That is called a **transference neurosis**.
+
+:::safety Loving feelings are explored, never acted on
+A patient who falls in love with you has done nothing wrong. Stay warm and clear, and take it to supervision at once. A romantic or sexual relationship with a patient is always a serious violation by the therapist, whoever began it. See [[boundaries and professional conduct -> ethics-law/1.4]].
+:::
+
+### Countertransference: what you feel
+You are not made of stone. **Countertransference** is what the therapist feels towards the patient. Two views of it matter.
+
+- The **classical view**, Freud's: it comes from the therapist's own unsolved problems. It is an obstacle.
+- The **totalist view**, set out by **Paula Heimann** in 1950: it is **everything** you feel. It may tell you something about the patient.
+
+Today most therapists use both, in this order. First ask, "What in this is mine?" Am I tired, does he look like my uncle? Only then ask, "What might this tell me about him?"
+
+### Two directions of feeling
+**Heinrich Racker** noticed that the therapist can take up either of two places.
+
+- **Concordant**: you feel what the **patient** feels. She describes waiting for her father's verdict, and your own throat becomes tight.
+- **Complementary**: you feel like the **other person** in her story. You notice an urge to correct her, just as her father did.
+
+Try it with these four.
+
+:::widget sort
+{
+  "prompt": "A patient describes years of being criticised by her father. Sort each therapist reaction.",
+  "buckets": ["Concordant (feeling with the patient)", "Complementary (feeling like the other person)"],
+  "items": [
+    { "text": "You feel small and anxious, as if you too might be told off", "bucket": 0 },
+    { "text": "You notice an urge to correct her and tell her she should have known better", "bucket": 1, "why": "You are being pulled into the father's role." },
+    { "text": "You feel a lump in your throat as she describes waiting for his verdict on her report card", "bucket": 0 },
+    { "text": "You catch yourself feeling impatient and harsh when she apologises again", "bucket": 1 }
+  ]
+}
+:::
+
+Winnicott added a third, the **objective** kind: a reaction that nearly anyone would have. If a man spits on the floor and insults the nurse, your anger is no riddle.
+
+### The loop, and where it breaks
+Put the two together. The patient expects something. Without knowing it, she pulls you towards it. What happens if you notice, and what happens if you do not?
 
 :::widget flow
 {
@@ -954,29 +1303,60 @@ These three ideas are the engine room of psychodynamic work. Module 3 defined tr
 }
 :::
 
-:::widget sort
+You break the loop by **not** doing what you feel pushed to do, and by becoming curious about the push.
+
+### Resistance: the brake that nobody pressed
+A patient pays, travels for an hour and then talks about the weather. Something in him wants to change, and something is working against it. **Resistance** is anything that works against the change, mostly without intention. It is not bad behaviour. It is the person's defences at work in the room. Common forms are:
+
+- coming late, missing sessions, forgetting the fee
+- silence, small talk, or talking only about others
+- "I know it's from my childhood", said without any feeling
+- agreeing with everything you say
+
+### Where resistance comes from
+Freud named five sources. A plain sentence goes with each.
+
+| Source | In plain words |
+|---|---|
+| **Repression** | "I don't remember anything" |
+| **Transference** | "I can't tell you that, you would think badly of me" |
+| **Secondary gain** | "If I am well, I must go back to that job" |
+| **Id** | "I always end up doing the same" |
+| **Superego** | "I don't deserve to feel better" |
+
+[[Secondary gain = a benefit that comes from being ill, such as care or rest]] is not the same as faking. The person usually does not see it. Meeting resistance by pushing makes it grow, a finding you meet again in [[motivational interviewing -> therapies/2.3]].
+
+### Too well, too soon
+A special form is **flight into health**: a sudden "cure" just as something painful comes near.
+
+:::widget decide
 {
-  "prompt": "A patient describes years of being criticised by her father. Sort each therapist reaction.",
-  "buckets": ["Concordant (feeling with the patient)", "Complementary (feeling like the other person)"],
-  "items": [
-    { "text": "You feel small and anxious, as if you too might be told off", "bucket": 0 },
-    { "text": "You notice an urge to correct her and tell her she should have known better", "bucket": 1, "why": "You are being pulled into the father's role." },
-    { "text": "You feel a lump in your throat as she describes waiting for his verdict on her report card", "bucket": 0 },
-    { "text": "You catch yourself feeling impatient and harsh when she apologises again", "bucket": 1 }
+  "scene": "Dr Thomas, 50, a lecturer in Kochi, has been in weekly therapy for six months. Last week he talked, for the first time, about his brother's suicide. Today he arrives saying, “I feel completely better. I think we can stop. Thank you so much.”",
+  "ask": "What is the most useful response?",
+  "choices": [
+    { "label": "Congratulate him and agree to end today", "verdict": "harm", "outcome": "He leaves. Months later he returns in a severe depressive episode around the anniversary of his brother's death.", "why": "Sudden 'cure' right after touching a painful core is often a flight into health, a form of resistance." },
+    { "label": "Welcome the relief, and wonder aloud with him about the timing, just after he spoke about his brother", "verdict": "best", "outcome": "He is quiet, then admits he dreaded coming back after crying last week. They agree to keep going and plan a proper ending later.", "why": "Naming the possible resistance without dismissing his wish respects his autonomy and keeps the work alive." },
+    { "label": "Tell him he is in denial and must continue for at least another year", "verdict": "ok", "outcome": "He feels controlled and pushes back.", "why": "The idea may be right, but stating it as a verdict invites a power struggle instead of exploration." }
   ]
 }
 :::
 
-### Resistance
-**Resistance** is anything in the patient (or in the therapy) that works against the process of change, **usually without the patient intending it**. It is not bad behaviour; it is the defences showing up in the room. Freud described five sources: **repression**, **transference resistance**, **secondary gain** (benefits of being ill), **id resistance** (the pull to repeat), and **superego resistance** (feeling one does not deserve to get better).
+Dr Thomas has lost his brother to suicide. That raises his own risk too. So the therapist also asks him directly and kindly about his own thoughts of suicide, and does not leave it for "later".
 
-How resistance shows:
-- Lateness, missed sessions, forgetting fees, wanting to end suddenly.
-- Silence, small talk, talking only about others, endless detail.
-- Intellectualising: "I know it's from my childhood" with no feeling.
-- **Flight into health**: sudden "cure" just as something painful approaches.
-- Agreeing with everything the therapist says.
+### Four techniques, from surface to depth
+| Technique | An example |
+|---|---|
+| **Clarification**: make it clearer | "When you say upset, what did it feel like?" |
+| **Confrontation**: point to something not noticed | "You smile each time you mention the divorce" |
+| **Interpretation**: offer a hidden meaning | "Perhaps the smile keeps your anger away, as it did with your father" |
+| **Working through**: meet it again and again | The same pattern with husband, boss and therapist, over months |
 
+"Confrontation" sounds like a fight. Here it only means placing something in front of the person, gently.
+
+Two old rules guide the order: **surface before depth**, and **defence before impulse**. "You seem to change the subject when your sister comes up" comes long before "You are furious with your sister."
+
+### Arjun's bad meeting, read two ways
+A cognitive therapist would work on Arjun's thought like this.
 
 :::widget thoughtrecord
 {
@@ -1016,40 +1396,17 @@ How resistance shows:
 }
 :::
 
-:::note The same moment, read psychodynamically
-The thought record tests whether Arjun's thought is accurate, and it often brings quick relief. A psychodynamic therapist asks a different question: why does one correction carry so much force? Arjun's father praised him only when he came first and went silent when he did not. The senior engineer now stands in for that father, and the shame belongs partly to the old relationship. The work is to notice the pattern as it repeats at work, at home and with the therapist, and to feel and understand it rather than only dispute it. The two readings are not rivals: one works on the present thought, the other on why that thought keeps returning.
-:::
+The question there is: **is this thought true?** It often brings quick relief. A psychodynamic therapist asks something else: **why does one correction hurt so much?** Arjun's father praised him only when he came first, and went silent when he did not. The senior engineer now stands where the father stood. The work is to notice this old scene at the office, at home and with the therapist. The two readings are not rivals. One works on the thought of today, the other on why it keeps coming back.
 
-### Techniques: from surface to depth
-| Technique | What you do | Example line |
-|---|---|---|
-| **Clarification** | Gather and sharpen what was said | "When you say 'upset', what did that feel like?" |
-| **Confrontation** | Point to something the patient hasn't noticed (gently) | "You've smiled each time you mention the divorce." |
-| **Interpretation** | Offer a link to unconscious meaning or the past | "Perhaps smiling keeps away how angry you are, the way it did with your father." |
-| **Working through** | Repeating and deepening an insight across many situations until change follows | Over months, recognising the same pattern with partner, boss and therapist |
+### The guru and the disciple
+Psychiatrist **J. S. Neki** noticed that many Indian patients bring a known model to therapy: **guru and chela**, teacher and disciple. They expect a healer to be wise, warm and ready to guide. A silent, neutral therapist may seem cold or not interested.
 
-:::note Interpret the defence before the content
-A classic rule: **surface before depth** and **defence before impulse**. "You seem to change the subject when your sister comes up" comes before "You are furious with your sister."
-:::
+An idealising transference is then common. You need not refuse the role, and you must never exploit it. Begin more actively, explain what you do, give some guidance. Then use the trust to invite the person's own thinking: "You ask what I would do. I will tell you what I see. First, what does your own mind say?"
 
-:::widget decide
-{
-  "scene": "Dr Thomas, 50, a lecturer in Kochi, has been in weekly therapy for six months. Last week he talked, for the first time, about his brother's suicide. Today he arrives saying, “I feel completely better. I think we can stop. Thank you so much.”",
-  "ask": "What is the most useful response?",
-  "choices": [
-    { "label": "Congratulate him and agree to end today", "verdict": "harm", "outcome": "He leaves. Months later he returns in a severe depressive episode around the anniversary of his brother's death.", "why": "Sudden 'cure' right after touching a painful core is often a flight into health, a form of resistance." },
-    { "label": "Welcome the relief, and wonder aloud with him about the timing, just after he spoke about his brother", "verdict": "best", "outcome": "He is quiet, then admits he dreaded coming back after crying last week. They agree to keep going and plan a proper ending later.", "why": "Naming the possible resistance without dismissing his wish respects his autonomy and keeps the work alive." },
-    { "label": "Tell him he is in denial and must continue for at least another year", "verdict": "ok", "outcome": "He feels controlled and pushes back.", "why": "The idea may be right, but stating it as a verdict invites a power struggle instead of exploration." }
-  ]
-}
-:::
+:::deeper Does interpreting the transference help?
+A Norwegian trial gave a year of dynamic therapy with or without comments on the transference. Most people expected that such comments suit the stronger patients. The opposite was found. Those with **poorer** relationships gained more from them.
 
-:::example The guru transference in India
-Psychiatrist J. S. Neki described the **guru-chela** (teacher-disciple) relationship as a model many Indian patients bring to therapy: they expect the healer to be wise, directive and caring, and may find the neutral, questioning Western stance cold. An idealising transference is common. Rather than refusing the role or exploiting it, many Indian therapists start more actively and use the trust to gradually invite the patient's own reflection.
-:::
-
-:::clinician
-Empirical work supports parts of this framework. In the transference literature, the First Experimental Study of Transference interpretations (FEST, 2008) randomised patients in dynamic therapy to sessions with or without moderate transference interpretation; patients with poor object relations benefited more from transference work, contrary to the conventional expectation. Countertransference management (self-insight, self-integration, anxiety management, empathy, conceptualising skill) is associated with better outcomes, and acting out countertransference with worse (a 2018 meta-analysis). Miller and Rollnick's motivational interviewing reframes resistance as "sustain talk" and "discord", which overlaps with the psychodynamic concept, and its research shows that confrontational styles increase it.
+On countertransference, studies agree on a simple point. Therapists who notice and manage their feelings have better results. Those who act them out have worse ones.
 :::
 
 :::recall
@@ -1067,21 +1424,28 @@ Q: A therapist finds herself feeling irritated and critical towards a patient in
 - *Complementary countertransference
 - Positive transference
 - Sublimation
-> The therapist is pulled into the role of the patient's important other.
+> She feels as the mother felt, not as the patient feels, so it is complementary. Concordant would mean feeling small and criticised, like the patient. Positive transference is a warm feeling of the patient's. Sublimation is a defence.
 
 Q: "You have smiled each time you mentioned your husband's affair." This intervention is:
 - Clarification
 - *Confrontation
 - Interpretation
 - Working through
-> Pointing to something the patient has not noticed, without linking it to deeper meaning yet.
+> Pointing out the smile, without explaining it, is confrontation. Clarification would ask her what she means. An interpretation would add a hidden reason for the smile. Working through is the long repetition of an insight across many situations.
 
 Q: A patient feels he does not deserve to get better and sabotages progress. Freud would call this:
 - Id resistance
 - *Superego resistance
 - Secondary gain
 - Transference neurosis
-> Unconscious guilt opposing recovery is superego resistance.
+> "I do not deserve to get better" is the voice of the superego, so it is superego resistance. Id resistance is the pull to repeat the same old pattern. Secondary gain would be a benefit from staying ill. A transference neurosis is a whole conflict gathered around the therapist.
+
+Q: A trainee feels bored and sleepy with one patient, and with no other. She slept well. What should she do first?
+- Tell the patient that he is boring her and ask him to change the subject
+- Ignore it, because a professional therapist does not have such feelings
+- *Take it to supervision and ask what is hers and what may belong to him
+- Conclude that he is depressed, because the feeling must have come from him
+> A feeling that comes with only one patient may be a clue, so she sorts out in supervision what is hers and what may be his. Telling him that he is boring acts the feeling out. Ignoring it throws information away, and every therapist has feelings. Concluding that he is depressed makes a guess into a fact.
 :::
 
 ## 2.6 Level check · Beginner [core][beginner]
@@ -1093,104 +1457,104 @@ Q: Ego psychology's main focus is:
 - *How the ego adapts and copes, using defences and other functions
 - Learned behaviour only
 - Brain chemistry
-> Ego psychology shifted attention to adaptation.
+> Ego psychology looks at how the ego copes and adapts, with defences and its other functions. The drives of the id were Freud's first interest. Learned behaviour alone is behaviourism. Brain chemistry belongs to biological psychiatry.
 
 Q: Who systematised the ego's defence mechanisms in 1936 and described identification with the aggressor?
 - Melanie Klein
 - *Anna Freud
 - Heinz Hartmann
 - Karen Horney
-> Anna Freud systematised the defences.
+> Anna Freud put the defences in order in 1936. Melanie Klein is known for the two positions. Heinz Hartmann described the conflict-free sphere. Karen Horney wrote about basic anxiety and culture.
 
 Q: A bullied boy starts bullying younger children in the same words. Anna Freud's term is:
 - Reaction formation
 - *Identification with the aggressor
 - Sublimation
 - Projection
-> Becoming the aggressor turns fear into control.
+> He becomes like those who frightened him, which is identification with the aggressor. Reaction formation would make him unusually gentle. Sublimation would turn his anger into something useful, such as sport. In projection he would say that the others want to bully him.
 
 Q: In Klein's depressive position, the child:
 - Splits the mother into all-good and all-bad
 - *Sees the mother as one whole person, with guilt and the wish to repair
 - Has no feelings
 - Fears only external attack
-> Integration, concern and reparation define the depressive position.
+> In the depressive position the mother is one whole person, and there is guilt and the wish to repair. Splitting her into good and bad belongs to the paranoid-schizoid position, and so does the fear of attack from outside. The child is full of feeling, not without it.
 
 Q: A patient insists the therapist is angry while he himself is seething, and acts in ways that provoke the therapist. This is:
 - Sublimation
 - *Projective identification
 - Undoing
 - Isolation of affect
-> Projecting a feeling and pressuring the other to carry it.
+> He puts his anger into the therapist and pushes until the therapist feels it: projective identification. Sublimation would use the anger for something useful. Undoing would cancel it with a ritual. Isolation of affect would keep the idea and lose the feeling.
 
 Q: Bion's idea that a carer takes in raw distress and returns it in bearable form is:
 - Holding environment
 - *Container and contained
 - Mirroring
 - Transitional space
-> Bion's containment.
+> Taking in raw distress and giving it back in a bearable form is Bion's container and contained. The holding environment and transitional space are Winnicott's ideas. Mirroring is Kohut's word for admiring recognition.
 
 Q: A young woman who always pleased her parents says she does not know who she really is or what she wants. Winnicott's concept is:
 - Transitional object
 - *False self
 - Paranoid-schizoid position
 - Twinship
-> A compliant self hides the spontaneous true self.
+> Someone who only pleases and does not know her own wishes shows a false self. A transitional object is a thing such as a blanket. The paranoid-schizoid position is Klein's split view of people. Twinship is Kohut's need for someone alike.
 
 Q: In Kernberg's model, which feature separates borderline from psychotic organisation?
 - Splitting
 - Identity diffusion
 - *Reality testing, intact in borderline and lost in psychotic
 - Use of repression
-> Both use primitive defences; reality testing differs.
+> Reality testing is kept in borderline and lost in psychotic organisation. Splitting and identity diffusion are found in both, so they cannot separate the two. Repression belongs to the neurotic level.
 
 Q: Kohut saw pathological narcissism mainly as:
 - A defence against envy
 - *A developmental arrest from unmet selfobject needs
 - A learned habit
 - A psychotic process
-> Kohut's deficit model, in contrast to Kernberg's defensive model.
+> Kohut saw growth that stopped because needs were not met: a developmental arrest. A defence against envy is Kernberg's view. He did not call it a learned habit, and he did not call it a psychotic process.
 
 Q: A patient needs her therapist to admire every achievement she brings. In Kohut's terms this is a:
 - Twinship transference
 - Idealising transference
 - *Mirror transference
 - Negative transference
-> The need for admiring recognition is mirroring.
+> Needing the therapist's admiration is a mirror transference. In a twinship transference she would want to be alike. In an idealising transference she would admire the therapist. A negative transference would be hostile or suspicious.
 
 Q: The Adult Attachment Interview classifies adults mainly by:
 - What happened to them in childhood
 - *How coherently they describe their childhood relationships
 - Their current relationship status
 - Personality test scores
-> Coherence of discourse, not events.
+> The interview is scored by how coherently a person tells the story. What happened is not the score. It does not ask about relationship status, and it is not a personality test.
 
 Q: A parent's unresolved status on the AAI is most associated with which infant pattern?
 - Secure
 - Avoidant
 - Ambivalent
 - *Disorganised
-> Unresolved loss or trauma in the parent links to disorganised infant attachment.
+> Unresolved loss or trauma in a parent goes with a disorganised baby. Secure babies go with secure-autonomous parents, avoidant with dismissing, and ambivalent with preoccupied.
 
 Q: Paula Heimann's main contribution was to show that countertransference:
 - Must always be eliminated
 - *Can be a valuable source of information about the patient
 - Only occurs in psychosis
 - Is the same as transference
-> The totalist view.
+> Heimann showed that the therapist's feelings can inform about the patient. That they must be removed is the older, classical view. They occur with every kind of patient, not only in psychosis. Transference is the patient's side, so the two are not the same.
 
 Q: A patient suddenly announces he is cured just after first discussing his abuse. The best term is:
 - Working through
 - *Flight into health
 - Transference neurosis
 - Positive transference
-> A form of resistance.
+> Suddenly "cured" just after touching something painful is flight into health. Working through is slow and repeated. A transference neurosis gathers around the therapist. Positive transference is warmth, not a sudden end.
 
 Q: Which order runs from surface to depth?
 - Interpretation, clarification, confrontation
 - *Clarification, confrontation, interpretation
 - Confrontation, interpretation, clarification
 - Working through, clarification, interpretation
-> Start at the surface and move deeper.
+> First make it clear, then point it out, then offer a meaning: clarification, confrontation, interpretation. The other orders begin with interpretation or confrontation before the facts are clear, or put working through first, although it comes last.
 :::
 `;

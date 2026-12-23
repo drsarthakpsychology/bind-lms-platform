@@ -86,9 +86,9 @@ Feeling, thinking, body and doing have all changed, and they have stayed changed
 
 :::mcq
 Q: Priya gets angry when her brother teases her, then laughs at a film an hour later. This is best described as:
-- A mood disorder
+- A mood disorder in its early stage
 - *Normal emotions changing with events
-- Low mood
+- Low mood that needs watching
 - Mood swings that need treatment
 > Normal emotions fit best, because each feeling was short and followed an event. A mood disorder or low mood would last and colour the whole day. Mood swings that need treatment are far bigger than anger and laughter in one evening.
 :::
@@ -169,17 +169,17 @@ A useful picture: rain can start a flood, but once the house is under water, kno
 
 :::mcq
 Q: Which detail most suggests depression rather than ordinary sadness?
-- She cried at a sad film
-- She felt low after an argument with her mother
+- She cried at a sad film, and was still quiet when she reached home that night
+- She felt low after an argument with her mother, and skipped dinner that evening
 - *Nothing has felt enjoyable for many weeks, and she has stopped meeting friends
-- She was upset that her exam was postponed
+- She was upset that her exam was postponed, and complained about it to her friends
 > Crying at a sad film, feeling low after an argument and being upset about a postponed exam all pass and stay tied to one event. Losing enjoyment for many weeks and no longer meeting friends is wide, long, and stops normal life.
 
 Q: Kabir, 45, lost his job a month ago. He now sleeps poorly, has lost weight, and feels worthless every day. His wife says, "It's natural, he has a reason." The best view is:
 - She is right; a reason means it is not depression
 - *A trigger does not rule out depression; he needs an assessment
-- He should just find a new job
-- It can only be depression if there is no reason
+- He should just find a new job, and the rest will settle
+- It can only be depression if there is no reason for it
 > A trigger does not rule out depression, and his poor sleep, weight loss and worthlessness every day need an assessment. "A reason means it is not depression" is the common mistake. A new job may help later but does not treat an illness. It is also wrong that depression needs to have no reason.
 :::
 
@@ -254,10 +254,10 @@ The same limit, and the reasons behind it, come back in [[boundaries and profess
 
 :::mcq
 Q: Which statement about a psychiatric diagnosis is TRUE?
-- It is confirmed by a brain scan
+- It is confirmed by a brain scan or a blood test
 - *It names a pattern; finding the cause is a separate step
-- It means the person has a weak personality
-- It is permanent
+- It means the person has a weak personality or poor will
+- It is permanent, so the person will always carry it
 > It names a pattern, and finding the cause is a separate step. No brain scan confirms it; scans only look for other illnesses. It says nothing about a weak personality. It is not permanent, since most people with depression recover.
 :::
 
@@ -320,10 +320,10 @@ A myth is not harmless. "It is weakness" keeps a person silent for years. Sort t
 
 :::mcq
 Q: Ramesh, a 52-year-old farmer from Vidarbha, visits a clinic three times for "body pain and weakness". All tests are normal. What is the most useful next step for the doctor?
-- Prescribe a stronger painkiller
-- Tell him nothing is wrong
+- Prescribe a stronger painkiller and a vitamin tonic
+- Tell him nothing is wrong, since all the tests are normal
 - *Ask gently about his mood, interest, sleep, worries and hope
-- Refer him for a brain scan
+- Refer him for a brain scan and more blood tests
 > Asking about mood, interest, sleep, worries and hope opens the door, because body pain and weakness are a common way depression shows itself. A stronger painkiller treats a cause nobody has found. Telling him nothing is wrong ends the talk. A brain scan is not the next step when nothing points to the brain.
 :::
 
@@ -403,10 +403,10 @@ You will find how to ask, word by word, in [[warning signs, and how to ask -> su
 
 :::mcq
 Q: A friend says she feels hopeless. Which question is most helpful to ask?
-- "Why are you being so negative?"
+- "Why are you being so negative these days?"
 - *"Are you having thoughts of ending your life?"
-- "Have you tried yoga?"
-- "Isn't everyone stressed?"
+- "Have you tried yoga or a morning walk?"
+- "Isn't everyone stressed at this time of year?"
 > Asking whether she is having thoughts of ending her life is safe, kind, and tells you how urgent things are. "Why are you being so negative?" blames her. "Have you tried yoga?" jumps to advice. "Isn't everyone stressed?" makes her pain small.
 :::
 
@@ -422,45 +422,45 @@ Q: Which best describes mood?
 > Mood is the slower background state, lasting days or longer. A short burst lasting minutes is an emotion. A trait that never changes is personality. A thought about the future is a thought, not a mood.
 
 Q: Which is a sign of a healthy mood?
-- It never changes
+- It never changes, whatever happens around the person
 - *It reacts to good and bad events and then recovers
-- It stays high all the time
-- It stays low after every setback
+- It stays high all the time, even after bad news
+- It stays low after every setback, for weeks at a time
 > Healthy mood reacts to events and then recovers. Mood that never changes, stays high all the time, or stays low after every setback has lost that movement.
 
 Q: Mood shows up in feeling, thinking, doing and:
-- Hair colour
+- Hair colour (greying, loss of shine)
 - *The body (sleep, appetite, energy)
-- Height
-- Handwriting only
+- Height (standing tall or stooping)
+- Handwriting only (size, speed, slant)
 > The body is the fourth place: sleep, appetite and energy change. Hair colour and height do not follow mood, and handwriting is only a small part of doing.
 
 Q: Which feature most separates depression from ordinary sadness?
-- Crying
-- Having a reason
+- Crying on most evenings of a bad week
+- Having a reason that others can understand
 - *A long, wide change that stops normal life
-- Feeling upset after bad news
+- Feeling upset after bad news from home
 > A long, wide change that stops normal life is what separates them. Crying, having a reason, and feeling upset after bad news all happen in ordinary sadness too.
 
 Q: "Mann nahi lagta" most often describes:
-- Anger
+- Anger at small things
 - *Loss of interest or pleasure
-- Fear
-- Excess energy
+- Fear of going outside
+- Excess energy at night
 > Loss of interest or pleasure is what the phrase means: the heart is not in anything. It does not describe anger, fear or excess energy.
 
 Q: A clear trigger, such as losing a job:
-- Rules out depression
+- Rules out depression, since the sadness makes sense
 - *Can start a real depression; the pattern decides
-- Means it is always grief
-- Means no treatment is needed
+- Means it is always grief, not an illness
+- Means no treatment is needed, only time
 > A trigger can start a real depression, and the pattern decides. It does not rule depression out, it does not make every low state grief, and it does not mean no treatment is needed.
 
 Q: A diagnosis is best described as:
-- A blood test result
+- A blood test result, read against a normal range
 - *An agreed name for a pattern, with rules for its use
-- The cause of an illness
-- A judgement about character
+- The cause of an illness, found by careful testing
+- A judgement about character and strength of will
 > An agreed name for a pattern, with rules, is what a diagnosis is. It is not a blood test result, it does not give the cause, and it is no judgement about character.
 
 Q: Which is the World Health Organization's diagnostic system?
@@ -471,38 +471,38 @@ Q: Which is the World Health Organization's diagnostic system?
 > ICD-11 is from the World Health Organization. DSM-5-TR is from the American Psychiatric Association. PHQ-9 is a questionnaire. MSE is the mental state examination.
 
 Q: Why do diagnostic criteria include a minimum time?
-- To delay treatment
+- To delay treatment until the person has tried to manage alone
 - *To separate a passing rough patch from an illness that has taken hold
-- Because doctors are busy
-- So that only adults are diagnosed
+- Because doctors are busy and cannot see everyone in the first week
+- So that only adults are diagnosed, as children's moods change fast
 > A minimum time separates a rough patch from an illness that has taken hold. It is not there to delay treatment, or because doctors are busy, and it applies to children as well as adults.
 
 Q: In Indian clinics, depression is often first described as:
-- Hearing voices
+- Hearing voices when alone
 - *Body pain, weakness or "gas"
-- Excess happiness
-- Memory loss only
+- Excess happiness and talk
+- Memory loss only, in the old
 > Body pain, weakness or "gas" is a common first complaint. Hearing voices, excess happiness and memory loss alone point to other problems first.
 
 Q: Which statement about antidepressants is TRUE?
-- They make anyone euphoric
-- They change personality
+- They make anyone euphoric, even people who are not depressed
+- They change personality, so the person is no longer themselves
 - *They are not addictive like sleeping pills, but should be stopped slowly
-- They work the same day
+- They work the same day, so they can be taken only when needed
 > They are not addictive like sleeping pills, but should be stopped slowly. They do not make anyone euphoric, they do not change personality, and they take weeks, so not the same day.
 
 Q: Asking someone directly about suicidal thoughts:
-- Plants the idea
-- Should be avoided
+- Plants the idea in someone who had not thought of it
+- Should be avoided until the person is feeling better
 - *Is safe and helps judge how urgent things are
-- Is only for police
+- Is only for police or a doctor in an emergency
 > Asking is safe and shows how urgent things are. It does not plant the idea, it should not be avoided, and it is a job for anyone who cares, not only police.
 
 Q: Your friend's online quiz says "severe depression". The best response is to:
-- Confirm the diagnosis
-- Suggest a medicine
+- Confirm the diagnosis, since the quiz and her mood agree
+- Suggest a medicine that has helped someone you know
 - *Listen, and encourage a proper assessment by a professional
-- Tell her quizzes are meaningless
+- Tell her quizzes are meaningless and she should forget it
 > Listening and encouraging a proper assessment keeps you in your role. Confirming the diagnosis or suggesting a medicine goes beyond it. Calling quizzes meaningless brushes off real distress.
 
 Q: Depression is about how many times more common in women than men, from adolescence?
@@ -513,10 +513,10 @@ Q: Depression is about how many times more common in women than men, from adoles
 > About twice as common in women, from the teenage years on. It is not the same in both, ten times is far too high, and men do get depression.
 
 Q: The most hopeful fact about depression is that:
-- It always goes away on its own
+- It always goes away on its own if you wait
 - *It is treatable and most people recover
-- It only affects the rich
-- It never returns
+- It only affects the rich, who can pay for care
+- It never returns once a person has recovered
 > It is treatable and most people recover. It does not always go away on its own, it does not affect only the rich, and it can return, so follow-up matters.
 :::
 
@@ -711,17 +711,17 @@ ICD-11 lists **ten** symptoms in three groups: feelings, thinking and behaviour,
 
 :::mcq
 Q: A man has had low mood, poor sleep, guilt and tiredness for 10 days after losing his job. His concentration is poor. Does he meet criteria for a major depressive episode?
-- Yes, he has five symptoms
+- Yes, he has five symptoms already
 - *Not yet: it has not lasted long enough
-- Yes, any stressor counts
-- No, because there is a trigger
+- Yes, any stressor counts as proof
+- No, because there is a trigger for it
 > Not yet, because 10 days is short of the 2 weeks needed. Having five symptoms is not enough without the time. A stressor does not make him meet criteria sooner. A trigger does not rule depression out either, so see him again in a few days.
 
 Q: Which symptom does NOT count towards the nine?
-- Early morning waking
-- Indecision
+- Early morning waking, two hours before the usual time
+- Indecision about small things, like what to cook
 - *Hearing a voice saying "you are a sinner"
-- Passive death wishes
+- Passive death wishes, such as hoping not to wake up
 > Hearing a voice is a psychotic symptom: it adds "with psychotic features" but is not one of the nine. Early morning waking counts under sleep. Indecision counts with poor concentration. Passive death wishes count with thoughts of death.
 :::
 
@@ -828,10 +828,10 @@ Q: A depressed patient wakes at 4 a.m., feels worst in the morning, has lost wei
 > Melancholic features fit: early waking, worst mornings, weight loss and no lift even briefly. Atypical features would keep the lift and bring more sleep and appetite. A seasonal pattern is about the time of year. Mixed features need manic symptoms.
 
 Q: A 24-year-old with depression sleeps 12 hours, eats more, feels her limbs are heavy, and brightens when friends visit. Which is TRUE?
-- These are melancholic features
+- These are melancholic features, so the illness is severe
 - *These are atypical features, and past highs should be asked about
-- She cannot be depressed if her mood lifts
-- Tricyclics are the first choice
+- She cannot be depressed if her mood lifts with friends
+- Tricyclics are the first choice, because she sleeps so much
 > These are atypical features, and because they are commoner in bipolar depression, ask about past highs. They are not melancholic features, which bring early waking and weight loss. A mood that lifts for friends does not rule out depression. Tricyclics are not the first choice, since they are more dangerous in overdose and likelier to set off mania.
 :::
 
@@ -929,10 +929,10 @@ It has its own treatment, a therapy built around the loss, described in [[prolon
 
 :::mcq
 Q: A 9-year-old has severe temper outbursts four times a week and is irritable and angry between them, for over a year. Most likely:
-- Bipolar disorder
+- Bipolar disorder, with rapid cycling
 - *Disruptive mood dysregulation disorder
-- Persistent depressive disorder
-- Normal childhood
+- Persistent depressive disorder in a child
+- Normal childhood, with a strong temper
 > Disruptive mood dysregulation disorder fits: severe outbursts 3 or more times a week, and anger between them, for over a year. Bipolar disorder comes in episodes. Persistent depressive disorder is a low mood without such outbursts. Outbursts this severe are not part of normal childhood.
 
 Q: Three months after her son's death, Mrs Iyer has waves of crying with reminders, laughs at family stories, and keeps her self-esteem. Best description:
@@ -1161,10 +1161,10 @@ Causes in the world also point to help in the world: a debt relief office, a hos
 
 :::mcq
 Q: A student fails one test and says, "I'm useless, I'll fail everything, my future is ruined." In Beck's triad these thoughts are about:
-- The self only
+- The self only, as useless
 - *The self, the world and the future
-- Others only
-- The past
+- Others only, as unkind to her
+- The past, and what went wrong
 > The self, the world and the future all appear: "I'm useless", "I'll fail everything", "my future is ruined". The self only misses two of the three. Others only does not fit, since she speaks of herself. The past is not part of the triad.
 :::
 
@@ -1259,8 +1259,8 @@ More on this fork in the road is in [[reversible causes, and depression versus d
 Q: A 60-year-old man in an Indian clinic complains only of "gas", body aches and weakness. Tests are normal. He has stopped going to the temple and no longer plays with his grandson. The likely missed diagnosis is:
 - Somatic symptom disorder only
 - *Depression presenting with physical complaints
-- Hypochondriasis
-- Malingering
+- Hypochondriasis, a fear of serious disease
+- Malingering to gain the family's attention
 > Depression presenting with physical complaints fits, because he has lost interest in the temple and in his grandson. Somatic symptom disorder only would leave out this loss of joy. Hypochondriasis means fear of a serious disease, which he does not describe. Malingering means pretending for some gain, and nothing suggests it.
 :::
 
@@ -1370,10 +1370,10 @@ No blood test shows depression. Tests look for causes that imitate it, and prepa
 
 :::mcq
 Q: In the MSE, "the patient took several seconds before answering each question" is recorded under:
-- Thought content
+- Thought content (slowed ideas)
 - *Speech (increased reaction time)
-- Perception
-- Insight
+- Perception (delayed response)
+- Insight (partial awareness)
 > Speech is right: the gap before an answer is increased reaction time, a sign of psychomotor retardation. Thought content is what the person thinks about. Perception is about the senses, such as hearing voices. Insight is the person's understanding of being ill.
 
 Q: Which scale is designed to avoid body symptoms in medically ill patients?
@@ -1594,16 +1594,16 @@ Tele-MANAS, the national tele-mental health service, answers free on **14416**, 
 :::mcq
 Q: Which statement about asking about suicide is TRUE?
 - It plants the idea in the patient's mind
-- It should wait until the second visit
+- It should wait until the second visit, when trust is built
 - *Asking directly and calmly is safe and may bring relief
-- Only psychiatrists may ask
+- Only psychiatrists may ask, because others are not trained
 > Asking directly and calmly is safe and may bring relief. It does not plant the idea in the patient's mind. Waiting until the second visit can be too late. It is not only for psychiatrists: everyone who assesses a person asks.
 
-Q: A depressed man has a plan to take pesticide, has bought it, and says he cannot see any future. The best action is:
-- Start an SSRI and review in a month
-- Give him a safety plan and send him home alone
+Q: A depressed man has a plan to end his life, has the means at home, and says he cannot see any future. The best action is:
+- Start an SSRI today, ask the family to be kind to him, and review in a month
+- Give him a safety plan and send him home alone, with a phone number to call
 - *Urgent specialist assessment, keep him safe and not alone, remove means, consider admission
-- Tell his employer
+- Tell his employer, so that he can have some days off work and be watched there
 > Urgent assessment, company and removing the means are needed today, because plan, intent and means are all there. An SSRI and review in a month leaves him in danger for weeks. A safety plan and home alone leaves him alone with the means. Telling his employer breaks trust and protects nobody.
 :::
 
@@ -1745,10 +1745,10 @@ The steps and time limits are in [[admission and emergency treatment -> ethics-l
 
 :::mcq
 Q: A woman with mild depression for a month, no risk, asks for "the strongest tablet". In stepped care the best first step is:
-- High-dose antidepressant plus a benzodiazepine
+- High-dose antidepressant plus a benzodiazepine for sleep
 - *Guided self-help or behavioural activation, with review
-- ECT
-- Admission
+- ECT, since it works faster than any tablet can
+- Admission for two weeks, so that she can be observed
 > Guided self-help or behavioural activation, with review, is the right step for mild depression without risk. A high-dose antidepressant plus a benzodiazepine brings side effects and dependence for little gain. ECT and admission belong to severe or unsafe illness.
 :::
 
@@ -1836,13 +1836,13 @@ Bipolar depression has its own medicines, described in [[bipolar depression -> b
 
 :::mcq
 Q: A young man with depression has a past episode of a week of no sleep, grandiosity and overspending. Which plan is safest?
-- Fluoxetine alone at a high dose
+- Fluoxetine alone at a high dose, as he is low now
 - *Treat as bipolar depression and avoid antidepressant monotherapy
-- Amitriptyline alone
-- No treatment until he is seen manic
+- Amitriptyline alone at night, to bring back his sleep
+- No treatment until he is seen manic by a doctor
 > Treating it as bipolar depression without an antidepressant alone is safest, because a week of no sleep, grandiosity and overspending was a high. Fluoxetine alone or amitriptyline alone can set off mania. No treatment until he is seen manic leaves him ill and at risk.
 
-Q: Which antidepressant is most dangerous in overdose?
+Q: Which antidepressant is best avoided when someone has thoughts of suicide?
 - Sertraline
 - Mirtazapine
 - *Amitriptyline
@@ -2063,10 +2063,10 @@ This is called [[task-sharing = training people who are not specialists to give 
 
 :::mcq
 Q: A new mother in a village is depressed after childbirth. There is no psychologist nearby. Which approach has the best evidence?
-- Wait until a psychiatrist visits
+- Wait until a psychiatrist visits the district hospital
 - *A CBT-based programme delivered by trained community health workers
-- High-dose tricyclic
-- Advice to rest only
+- High-dose tricyclic, started by the nearest chemist
+- Advice to rest only, with the baby cared for by others
 > A CBT-based programme given by trained community health workers fits, as the Thinking Healthy Programme showed. Waiting until a psychiatrist visits leaves mother and baby without help. A high-dose tricyclic is unsafe and not needed first. Advice to rest only makes withdrawal worse.
 :::
 
@@ -2097,7 +2097,7 @@ Only when both are clear does the medicine itself count as failed.
 - [[Augment = add a second medicine that is not itself an antidepressant, to strengthen the first]] when there was some benefit you do not want to lose: with lithium, with an antipsychotic such as aripiprazole or quetiapine, or with thyroid hormone (T3).
 - **Combine** two antidepressants that work differently, for example an SSRI with mirtazapine.
 
-Each has its price. Lithium needs blood tests and lowers suicide. Aripiprazole can cause [[akathisia = a tormenting inner restlessness, with an urge to keep moving]], which itself raises distress and suicide risk, so ask about it. Quetiapine brings sleepiness and weight. Doses and checks are in [[treatment-resistant depression -> antidepressants/5.5]].
+Each has its price. Lithium needs blood tests and may lower suicide. Aripiprazole can cause [[akathisia = a tormenting inner restlessness, with an urge to keep moving]], which itself raises distress and suicide risk, so ask about it. Quetiapine brings sleepiness and weight. Doses and checks are in [[treatment-resistant depression -> antidepressants/5.5]].
 
 Through all of this, **keep the therapy going**.
 
@@ -2183,16 +2183,16 @@ Then ask what they have heard about it. The fear you do not hear is the one that
 
 :::mcq
 Q: A 70-year-old has stopped eating and drinking, believes her intestines have rotted, and is losing weight fast. The most appropriate treatment is:
-- Wait for an SSRI to work
+- Wait for an SSRI to work, with fluids by mouth if she agrees
 - *ECT, given life-threatening refusal and psychotic features
-- A benzodiazepine only
-- Psychotherapy only
+- A benzodiazepine only, so that she is calm enough to eat
+- Psychotherapy only, aimed at her belief about her intestines
 > ECT is right, because refusing food and fluids is a danger to life and she has psychotic features. Waiting for an SSRI to work takes weeks she does not have. A benzodiazepine only calms and does not treat this. Psychotherapy only cannot reach someone this ill.
 
 Q: Compared with bilateral ECT, right unilateral ECT:
-- Works faster
+- Works faster in severe illness
 - *Has fewer memory side effects
-- Needs no anaesthesia
+- Needs no anaesthesia at all
 - Is banned in older adults
 > Fewer memory side effects is the advantage of right unilateral ECT. It does not work faster; bilateral does. It needs anaesthesia like all ECT. It is not banned in older adults, who are often helped by it.
 :::
@@ -2260,7 +2260,7 @@ After repeated episodes, the talk turns from "getting well" to "staying well".
 :::mcq
 Q: Which feature predicts a WORSE course of depression?
 - Acute onset with a clear stressor
-- Good social support
+- Good social support from family and friends
 - *Residual symptoms after the episode improves
 - A first episode with full recovery
 > Residual symptoms after the episode predict relapse most strongly. An acute onset with a clear stressor, good social support, and a first episode with full recovery all point to a better course.
@@ -2271,10 +2271,10 @@ Twelve or more right out of fifteen (80%) opens the Advanced level.
 
 :::mcq
 Q: Criterion A of a major depressive episode requires:
-- Three of nine symptoms
+- Three of nine symptoms, present on most days for one month
 - *Five of nine, including depressed mood or loss of interest
-- Depressed mood alone
-- Five of nine, any combination
+- Depressed mood alone, if it is there every day for two weeks
+- Five of nine, any combination, as long as they are present
 > Five of nine, with depressed mood or loss of interest among them. Three of nine is too few. Depressed mood alone is one symptom. Five of nine in any combination misses the rule about the two core symptoms.
 
 Q: Which finding in the history converts a depressive diagnosis to bipolar disorder?
@@ -2292,10 +2292,10 @@ Q: Mood reactivity, hypersomnia, weight gain and leaden paralysis describe:
 > Atypical features fit, with mood reactivity as the core sign. Melancholic features bring early waking, weight loss and no lift. Catatonia is about movement and speech. A seasonal pattern is about the time of year.
 
 Q: "With mixed features" in a depressive episode means:
-- Anxiety and depression together
+- Anxiety and depression together, both on most days
 - *Three or more manic or hypomanic symptoms on most days
-- Psychotic and non-psychotic symptoms
-- Mood swings within a day
+- Psychotic and non-psychotic symptoms in one episode
+- Mood swings within a day, worse in the morning
 > Three or more manic or hypomanic symptoms on most days is the rule, and a warning of bipolar disorder. Anxiety and depression together is anxious distress. Psychotic symptoms have their own label. Mood swings within a day do not count.
 
 Q: Persistent depressive disorder in an adult requires depressed mood more days than not for at least:
@@ -2307,9 +2307,9 @@ Q: Persistent depressive disorder in an adult requires depressed mood more days 
 
 Q: Grief differs from depression mainly because in grief:
 - *Pain comes in waves and self-esteem is kept
-- Self-esteem collapses
-- Anhedonia is pervasive
-- Psychosis is common
+- Self-esteem collapses and guilt is wide
+- Anhedonia is pervasive and never lifts
+- Psychosis is common and lasts for months
 > In grief, pain comes in waves and self-esteem is kept. Collapsed self-esteem and anhedonia that is always there point to depression. Psychosis is not common in grief.
 
 Q: In the MSE of a depressed man, "long pauses before answering" belongs under:
@@ -2327,10 +2327,10 @@ Q: Before diagnosing depression in a woman with weight gain, cold intolerance an
 > Thyroid function, because weight gain, cold intolerance and dry skin suggest hypothyroidism, which imitates depression. A lithium level is only for people on lithium. An EEG looks for seizures. A urine drug screen only would miss the thyroid.
 
 Q: The strongest single risk factor for suicide is:
-- Female sex
+- Female sex, at any age
 - *A previous suicide attempt
-- Living in a city
-- Being a student
+- Living in a large city
+- Being a student in a hostel
 > A previous suicide attempt is the strongest single factor, so ask about it every time. Female sex goes with more attempts but fewer deaths. Living in a city and being a student are not strong factors alone.
 
 Q: In a 5 Ps formulation, nightly drinking that worsens mood is a:
@@ -2341,17 +2341,17 @@ Q: In a 5 Ps formulation, nightly drinking that worsens mood is a:
 > A perpetuating factor, because the drinking keeps the depression going and is a target for treatment. Predisposing factors came long before, precipitating factors started it, and protective factors help.
 
 Q: A moderate first episode with no risk is best treated with:
-- ECT
+- ECT, twice a week for six weeks
 - *An SSRI plus a psychological therapy
-- A benzodiazepine
-- Lithium alone
+- A benzodiazepine for six months
+- Lithium alone, with blood tests
 > An SSRI plus a psychological therapy is step 3. ECT is for severe or dangerous illness. A benzodiazepine does not treat depression and can cause dependence. Lithium alone is not a first treatment.
 
 Q: If there is no improvement at all after a fair trial of an antidepressant at a good dose, you should:
-- Continue unchanged for a year
+- Continue unchanged for a year, since the medicine may still work
 - *Recheck diagnosis and adherence, then raise the dose or switch
-- Stop all treatment
-- Add a benzodiazepine long term
+- Stop all treatment, since medicine clearly does not suit the person
+- Add a benzodiazepine long term, to be taken with the antidepressant
 > Recheck diagnosis and adherence, then raise the dose or switch. Continuing unchanged for a year wastes time. Stopping all treatment abandons the person. A long-term benzodiazepine brings dependence, not recovery.
 
 Q: Clonus, fever, sweating and agitation after adding tramadol to an SSRI suggest:
@@ -2362,15 +2362,15 @@ Q: Clonus, fever, sweating and agitation after adding tramadol to an SSRI sugges
 > Serotonin syndrome, and clonus is the key sign. Neuroleptic malignant syndrome follows antipsychotics and causes stiffness. Discontinuation symptoms follow stopping. Lithium toxicity needs lithium.
 
 Q: Treatment-resistant depression usually means failure of:
-- One week of treatment
+- One week of treatment at a low dose
 - *At least two adequate antidepressant trials
-- Psychotherapy alone
-- Any single medicine
+- Psychotherapy alone, after a few sessions
+- Any single medicine, at any dose
 > At least two adequate antidepressant trials, with enough dose and time. One week of treatment proves nothing. Failure of psychotherapy alone, or of any single medicine, does not meet the usual meaning.
 
 Q: The main relative contraindication to ECT is:
-- Pregnancy
-- Old age
+- Pregnancy at any stage
+- Old age, above 70 years
 - *Raised intracranial pressure
 - Psychotic depression
 > Raised intracranial pressure, because the seizure raises it further. Pregnancy and old age are not barriers, and psychotic depression is one of the best reasons to give ECT.
@@ -2510,10 +2510,10 @@ Q: Why does mirtazapine cause little nausea compared with an SSRI?
 > Blocking 5HT3 receptors is the reason, since these receptors cause serotonin's nausea. It does raise serotonin, by lifting the alpha-2 brake. Being given at night does not remove nausea. Blocking H1 receptors explains sleepiness and hunger.
 
 Q: A man on phenelzine eats aged cheese at a wedding and develops a severe headache and very high blood pressure. The mechanism is:
-- Serotonin syndrome
+- Serotonin syndrome from too much serotonin in the blood
 - *Tyramine is not broken down in the gut, releasing noradrenaline
-- Anticholinergic toxicity
-- Lithium toxicity
+- Anticholinergic toxicity from the medicine and the heat
+- Lithium toxicity from too little water and too much salt
 > Tyramine was not broken down in the gut and released noradrenaline, which raised the blood pressure. Serotonin syndrome brings clonus and fever after a second serotonin medicine. Anticholinergic toxicity brings dry skin and confusion. Lithium toxicity brings tremor and unsteadiness, and he takes no lithium.
 :::
 
@@ -2701,17 +2701,17 @@ Each is one more choice, not a cure. How new treatments earn their place is the 
 
 :::mcq
 Q: Ketamine's rapid antidepressant effect is thought to begin with blockade of:
-- SERT
+- SERT, the serotonin pump
 - Dopamine D2 receptors
 - *NMDA glutamate receptors
-- MAO-A
+- MAO-A, the enzyme
 > NMDA glutamate receptors are blocked first, and the glutamate burst follows. SERT is the target of SSRIs, dopamine D2 receptors of antipsychotics, and MAO-A of MAOIs.
 
 Q: Which statement about zuranolone is TRUE as of late 2026?
 - *It is FDA-approved for postpartum depression as a short oral course
-- It is approved worldwide for all depression
-- It is an SSRI
-- It is given by 60-hour infusion
+- It is approved worldwide for all depression, at any age
+- It is an SSRI that is taken only after childbirth
+- It is given by 60-hour infusion in a hospital
 > It is FDA-approved for postpartum depression as a short oral course. It is not approved worldwide for all depression. It is a neurosteroid and not an SSRI. The 60-hour infusion is brexanolone.
 :::
 
@@ -2733,7 +2733,7 @@ For treatment-resistant depression, one company has gone furthest. In a large mi
 "Met its main goal" is not the same as "cures". Ask how large the difference was, how long it lasted, and who was left out.
 
 ### MDMA, Australia and India
-- **MDMA with therapy for PTSD**: in August 2024 the FDA declined to approve it and asked for one more final-stage trial.
+- **MDMA with therapy for PTSD**: in August 2024 the FDA declined to approve it and asked for one more final-stage trial. It was sent in again in August 2026, with no decision yet.
 - **Australia**: since July 2023, specially authorised psychiatrists may prescribe psilocybin for treatment-resistant depression and MDMA for PTSD.
 - **India**: both are controlled under the [[NDPS Act = the Indian law that controls narcotic and psychotropic substances]], with no approved medical use. Possessing them is a crime.
 
@@ -2770,10 +2770,10 @@ A person with psychosis or bipolar disorder, or with a close relative who has ei
 
 :::mcq
 Q: Which statement about psychedelic medicine is accurate as of late 2026?
-- Psilocybin is FDA-approved for depression
-- MDMA is FDA-approved for PTSD
+- Psilocybin is FDA-approved for depression that resists treatment
+- MDMA is FDA-approved for PTSD when given along with therapy
 - *No classic psychedelic is FDA-approved; psilocybin for TRD is under review
-- Psychedelics are legal medicines in India
+- Psychedelics are legal medicines in India if a psychiatrist prescribes
 > No classic psychedelic is FDA-approved, and psilocybin for treatment-resistant depression is under review. MDMA for PTSD was declined in 2024. Psychedelics are not legal medicines in India; they are controlled under the NDPS Act.
 :::
 
@@ -2840,10 +2840,10 @@ Patients will bring you all of these. Which are approved in the US, which are pr
 
 :::mcq
 Q: Which statement about GLP-1 agonists and mood is best supported in late 2026?
-- They are approved antidepressants
-- They clearly cause suicide
+- They are approved antidepressants for people who also have obesity
+- They clearly cause suicide, and regulators have asked for their withdrawal
 - *Evidence is observational and mixed; regulators found no causal link with suicidality
-- They have no brain effects
+- They have no brain effects, because they act only on the gut and pancreas
 > The evidence is observational and mixed, and regulators found no causal link with suicidality. They are not approved antidepressants. It is wrong that they clearly cause suicide. They do have brain effects, on appetite and reward.
 :::
 
@@ -2902,10 +2902,10 @@ What would you tell someone who wants to pay for one?
 
 :::mcq
 Q: Which statement about pharmacogenomic testing in depression is most accurate?
-- It identifies the single best antidepressant
+- It identifies the single best antidepressant, so every patient should have it first
 - *It shows how some drugs are metabolised; trial benefit is small, so it is used selectively
-- It diagnoses depression
-- It is useless in all cases
+- It diagnoses depression by finding the genes that cause it, before symptoms appear
+- It is useless in all cases, because genes have no effect on how drugs are broken down
 > It shows how some drugs are metabolised, and because the benefit in trials is small, it is used selectively. It does not identify the single best antidepressant, and it does not diagnose depression. It is not useless in all cases, since it can help after repeated failures or side effects.
 :::
 
@@ -2971,10 +2971,10 @@ So what do you use tomorrow in clinic? DSM or ICD for the name, the formulation 
 
 :::mcq
 Q: Why does HiTOP help explain the high comorbidity of depression and anxiety?
-- It treats them as the same disease
+- It treats them as the same disease with two different names
 - *It shows they share a common internalising, distress dimension
-- It removes anxiety as a diagnosis
-- It relies on brain scans
+- It removes anxiety as a diagnosis and keeps only depression
+- It relies on brain scans that look alike in the two conditions
 > It shows that they share a common internalising, distress dimension, so they often come together. It does not treat them as the same disease. It does not remove anxiety as a diagnosis. It relies on symptoms from large samples, not on brain scans.
 :::
 
@@ -3081,7 +3081,7 @@ Associated features of atypical depression? :: Weight or appetite gain, hypersom
 How many symptoms define anxious distress? :: Two of five.
 How many manic symptoms define mixed features? :: Three.
 Peripartum onset window in DSM-5-TR? :: Pregnancy or the first 4 weeks after delivery.
-How do baby blues differ from postpartum depression? :: Common, mild, no loss of function, settle within days.
+How do baby blues differ from postpartum depression? :: Common, mild, no loss of function, usually settle within two weeks. Longer than two weeks needs an assessment.
 Age rules for DMDD? :: Diagnosed between 6 and 18; onset before 10.
 How is PMDD confirmed? :: Daily prospective ratings over at least 2 cycles.
 Prolonged grief disorder duration in DSM-5-TR and ICD-11? :: 12 months; 6 months.
@@ -3101,7 +3101,7 @@ Main relative contraindication to ECT? :: Raised intracranial pressure.
 rTMS target for depression? :: Left dorsolateral prefrontal cortex.
 Receptor behind early SSRI nausea? :: 5HT3.
 Mirtazapine's sedating action? :: H1 antagonism.
-Why are TCAs lethal in overdose? :: Cardiac sodium channel blockade.
+Why are TCAs avoided when there is suicide risk? :: Cardiac sodium channel blockade.
 MAOI plus aged cheese? :: Tyramine hypertensive crisis.
 Ketamine's primary target? :: NMDA receptor.
 Zuranolone indication? :: Postpartum depression (US).
@@ -3124,10 +3124,10 @@ Q: A 30-year-old woman has had low mood, loss of interest, poor sleep, low energ
 > Enough duration is missing: ten days is less than two weeks. Five symptoms are there, both core ones among them. Psychomotor change is not required. A trigger is never needed.
 
 Q: Which history finding most changes the treatment of a depressed patient?
-- Family history of depression
+- Family history of depression in a parent and a sister
 - *A past week of elation, little sleep and overspending
-- Poor appetite
-- A recent breakup
+- Poor appetite with some loss of weight this month
+- A recent breakup after a relationship of three years
 > A past week of elation, little sleep and overspending suggests bipolar disorder, where an antidepressant alone can do harm. A family history of depression, poor appetite and a recent breakup are useful, but they do not change the treatment so much.
 
 Q: Early waking, morning worsening, weight loss and excessive guilt suggest:
@@ -3152,10 +3152,10 @@ Q: A depressed woman also has racing thoughts, pressured speech and more energy 
 > With mixed features: three or more manic symptoms on most days, and a warning of bipolar disorder. Anxious distress is tension and worry. Catatonia is about movement. A seasonal pattern is about timing in the year.
 
 Q: A 9-year-old has severe temper outbursts four times a week and is irritable between them for over a year. The most likely diagnosis is:
-- Bipolar I disorder
+- Bipolar I disorder with short cycles
 - *Disruptive mood dysregulation disorder
 - Persistent depressive disorder
-- ADHD
+- ADHD, hyperactive and impulsive type
 > Disruptive mood dysregulation disorder: frequent outbursts with irritability between them, for over a year. Bipolar I disorder comes in episodes. Persistent depressive disorder has no such outbursts. ADHD is inattention and overactivity.
 
 Q: Which is NOT part of Beck's cognitive triad?
@@ -3168,8 +3168,8 @@ Q: Which is NOT part of Beck's cognitive triad?
 Q: A 70-year-old with low mood answers memory questions with "I don't know" and complains loudly of forgetfulness that began after a bereavement. Most likely:
 - Alzheimer's disease
 - *Depressive pseudodementia
-- Delirium
-- Vascular dementia
+- Delirium after an infection
+- Vascular dementia after a stroke
 > Depressive pseudodementia: a start that can be dated, "I don't know" answers and loud complaints. Alzheimer's disease starts slowly and is often denied. Delirium comes in hours to days with clouded attention. Vascular dementia often worsens in steps, with signs of stroke.
 
 Q: In the MSE, a "depressed, restricted and non-reactive" description belongs to:
@@ -3180,17 +3180,17 @@ Q: In the MSE, a "depressed, restricted and non-reactive" description belongs to
 > Affect is what you observe. Mood is what the patient reports. Thought content is what they think about. Insight is their understanding of the illness.
 
 Q: The best first step when a depressed patient says "What's the point?" is to:
-- Change the subject
+- Change the subject to something she used to enjoy
 - *Ask directly about suicidal thoughts, plans and means
-- Prescribe a sedative
-- Call the police
+- Prescribe a sedative so that she can sleep tonight
+- Call the police, since the words suggest danger
 > Ask directly about suicidal thoughts, plans and means: it is safe and shows what is needed. Changing the subject closes the door. A sedative does not answer the question. Calling the police is not the first step for words like these.
 
 Q: Which is a protective factor against suicide?
-- Living alone
-- Alcohol use
+- Living alone, with quiet and time to think
+- Alcohol use at weekends, with friends
 - *Strong reasons for living, such as children
-- Recent discharge
+- Recent discharge from a psychiatric ward
 > Strong reasons for living, such as children, protect, though they never guarantee safety. Living alone, alcohol use and recent discharge all raise concern.
 
 Q: A man on escitalopram starts tramadol and develops clonus, fever and agitation. The likely cause is:
@@ -3215,17 +3215,17 @@ Q: Which antidepressant is a good choice when insomnia and poor appetite dominat
 > Mirtazapine helps sleep and appetite through H1 and 5HT2C block. Bupropion and fluoxetine can disturb sleep and lower appetite. Venlafaxine is activating and can cause nausea.
 
 Q: Fluoxetine should be avoided with tamoxifen because it:
-- Causes bleeding
+- Causes bleeding when the two are taken together
 - *Inhibits CYP2D6, reducing tamoxifen's activation
-- Causes low sodium
-- Prolongs QT
+- Causes low sodium, which tamoxifen then worsens
+- Prolongs QT, which adds to tamoxifen's effect
 > It inhibits CYP2D6, so less tamoxifen is turned into its active form. Causing bleeding and causing low sodium are real SSRI risks, but not the reason here. Prolonging QT is mainly a citalopram and escitalopram concern.
 
 Q: After a first episode fully remits, the antidepressant should usually continue for:
-- 1 month
-- 2 months
+- 1 month, then stop if still well
+- 2 months, then use only when low
 - *At least 6 months, often up to a year
-- Lifelong
+- Lifelong, even with no further episode
 > At least 6 months, often up to a year, protects against relapse. 1 month and 2 months are too short. Lifelong treatment is not usual after a first episode.
 
 Q: Which is the fastest, most effective treatment for severe depression with delusions of guilt and refusal to eat?
@@ -3236,10 +3236,10 @@ Q: Which is the fastest, most effective treatment for severe depression with del
 > ECT is fastest when someone with delusions refuses to eat. A higher-dose SSRI takes weeks. CBT needs a person who can take part. Benzodiazepines calm but do not treat this.
 
 Q: The Healthy Activity Program in India is an example of:
-- ECT in rural areas
+- ECT in rural areas given by visiting hospital teams
 - *Behavioural activation delivered by trained lay counsellors
-- A new antidepressant
-- A screening scale
+- A new antidepressant made for low-income countries
+- A screening scale used by village health workers
 > Behavioural activation delivered by trained lay counsellors. It is not ECT, not a new antidepressant and not a screening scale.
 
 Q: Which therapy focuses on grief, role disputes, role transitions and interpersonal deficits?
@@ -3250,10 +3250,10 @@ Q: Which therapy focuses on grief, role disputes, role transitions and interpers
 > Interpersonal therapy works on these four areas. CBT works on thoughts, behavioural activation on withdrawal, and MBCT on being carried away by thoughts.
 
 Q: SSRI benefit lags behind SERT blockade mainly because:
-- The drug is absorbed slowly
+- The drug is absorbed slowly and takes weeks to reach and block the pump
 - *5HT1A autoreceptors must desensitise and downstream plasticity must develop
-- Serotonin rises slowly
-- The dose is too low
+- Serotonin rises slowly, because the brain must first make a new store of it
+- The dose is too low at first, and only the later, higher dose has any effect
 > 5HT1A autoreceptors must become less sensitive and plasticity must develop. Slow absorption is wrong, since the pump is blocked within hours. Serotonin does not rise slowly. A dose that is too low is a different problem.
 
 Q: Dry mouth, constipation and urinary retention from a tricyclic come from blocking:
@@ -3264,8 +3264,8 @@ Q: Dry mouth, constipation and urinary retention from a tricyclic come from bloc
 > Muscarinic receptors: the classic dry, slowed body. H1 receptors cause sleepiness and weight gain. Alpha-1 receptors cause dizziness on standing. 5HT3 receptors are linked with nausea.
 
 Q: Ketamine's antidepressant action begins at:
-- SERT
-- MAO-A
+- SERT, the serotonin pump
+- MAO-A, the enzyme
 - *The NMDA receptor
 - The D2 receptor
 > The NMDA receptor is blocked first, then come the glutamate burst, AMPA, BDNF and mTOR. SERT is the SSRI target, MAO-A the MAOI target, and the D2 receptor the antipsychotic target.
@@ -3278,43 +3278,43 @@ Q: Zuranolone is approved in the US for:
 > Postpartum depression, as a short oral course with a warning about driving. It was not approved for all major depression, for bipolar depression or for insomnia.
 
 Q: Which statement about psychedelics is accurate as of late 2026?
-- Psilocybin is FDA-approved for depression
+- Psilocybin is FDA-approved for depression, after two large trials were completed in 2024
 - *No classic psychedelic is FDA-approved; MDMA therapy received a complete response letter in 2024
-- MDMA is approved for depression
-- Psychedelics are legal medicines in India
+- MDMA is approved for depression, but only when it is given together with talking therapy
+- Psychedelics are legal medicines in India, if they are given inside a psychiatric hospital
 > No classic psychedelic is FDA-approved, and MDMA therapy received a complete response letter in 2024. A psilocybin application is under review, so it is not approved. MDMA is not approved for depression. Psychedelics are controlled and not legal medicines in India.
 
 Q: In depression trials, the anti-inflammatory infliximab helped:
-- Everyone
-- No one at all
+- Everyone who was given it
+- No one at all in the trial
 - *Only those with raised CRP
 - Only those with psychosis
 > Only those with raised CRP seemed to benefit. It did not help everyone, but "no one at all" is also wrong. Psychosis was not the deciding feature.
 
 Q: Which is TRUE about pharmacogenomic testing for antidepressants?
-- It diagnoses depression
-- It picks the perfect drug
+- It diagnoses depression from a sample of saliva or blood
+- It picks the perfect drug, so no second trial is needed
 - *It informs dosing for some drugs; benefit in trials is small
-- It replaces clinical judgement
+- It replaces clinical judgement when choosing a medicine
 > It informs dosing for some drugs, and the benefit in trials is small. It does not diagnose depression, does not pick the perfect drug, and does not replace clinical judgement.
 
 Q: In HiTOP, depression is grouped most closely with:
-- Schizophrenia
+- Schizophrenia and related illnesses in a psychosis group
 - *Generalised anxiety disorder and PTSD in a distress subfactor
-- ADHD
-- Antisocial personality disorder
+- ADHD and other conditions that begin in early childhood
+- Antisocial personality disorder and substance use problems
 > Generalised anxiety disorder and PTSD share the distress subfactor with depression. Schizophrenia belongs to thought disorder. ADHD and antisocial personality disorder belong mainly to the externalising side.
 
 Q: Which symptom does ICD-11 list separately that DSM-5-TR does not?
 - Insomnia
-- Guilt
+- Excessive guilt
 - *Hopelessness
 - Fatigue
 > Hopelessness is the tenth symptom in ICD-11. Insomnia, guilt and fatigue are in both lists.
 
 Q: Which is a relative contraindication to ECT?
-- Pregnancy
-- Old age
+- Pregnancy at any stage
+- Old age, above 70 years
 - *Raised intracranial pressure
 - Psychotic depression
 > Raised intracranial pressure, because the seizure raises it further. Pregnancy and old age are not barriers. Psychotic depression is a strong reason for ECT.

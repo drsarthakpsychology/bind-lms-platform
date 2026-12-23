@@ -242,7 +242,7 @@ The older ones, **phenelzine and tranylcypromine**, block the enzyme for good. T
 
 - **Food**: no aged cheese, cured meat, soy sauce or strongly fermented food. These hold [[tyramine = a substance in aged and fermented food that can push blood pressure very high on an MAOI]].
 - **Medicines**: no other antidepressant, tramadol, pethidine, stimulants, decongestants or cough syrup with dextromethorphan.
-- **Waiting**: about two weeks between an MAOI and another antidepressant, and five weeks after fluoxetine.
+- **Waiting**: about two weeks between an MAOI and another antidepressant, three weeks with clomipramine or imipramine, and five weeks after fluoxetine.
 
 **Moclobemide** lets go of the enzyme when tyramine arrives, so it is much safer. Its usual dose is 150 mg twice daily, up to 600 mg.
 
@@ -280,11 +280,11 @@ Look for the detail that rules a medicine in or out.
 
 :::mcq
 Q: A patient on an irreversible MAOI eats a large amount of aged cheese and develops a pounding headache and very high blood pressure. The cause is:
-- Serotonin syndrome
+- Serotonin syndrome from the cheese
 - *Tyramine-induced hypertensive crisis
 - Neuroleptic malignant syndrome
-- Hyponatraemia
-> Serotonin syndrome comes from too much serotonin and shows as jerking and sweating, not after cheese. Tyramine-induced hypertensive crisis is right: gut MAO normally destroys tyramine, and the medicine has blocked it. Neuroleptic malignant syndrome follows dopamine blockers. Hyponatraemia causes confusion, not very high blood pressure.
+- Hyponatraemia from too much salt
+> Serotonin syndrome comes from too much serotonin and shows as jerking and sweating, not after cheese. Tyramine-induced hypertensive crisis is right: gut MAO normally destroys tyramine, and the medicine has blocked it. Neuroleptic malignant syndrome follows dopamine blockers. Hyponatraemia is not from salt, and it causes confusion, not very high blood pressure.
 
 Q: Which antidepressant is most suitable for an underweight older adult with insomnia?
 - Bupropion
@@ -422,9 +422,9 @@ A depot is a choice, not a punishment. Its strength is also its weakness: a side
 
 :::mcq
 Q: Raised prolactin from antipsychotics results from D2 blockade in which pathway?
-- Mesolimbic
-- Mesocortical
-- Nigrostriatal
+- Mesolimbic pathway
+- Mesocortical pathway
+- Nigrostriatal pathway
 - *Tuberoinfundibular
 > The mesolimbic pathway is where block eases voices and delusions. The mesocortical pathway deals with drive and thinking. The nigrostriatal pathway controls movement. Tuberoinfundibular is right: it runs from the hypothalamus to the pituitary, where dopamine holds prolactin down.
 
@@ -500,7 +500,7 @@ Constipation sounds harmless. On clozapine it can kill. The gut slows, stool bac
 People rarely mention it. So **ask at every visit**: "When did you last pass stool? Is it hard? Any pain or swelling?" Laxatives are started early, and other drying medicines are avoided.
 
 :::safety Go to hospital now
-No stool for several days with belly pain, swelling or vomiting is an emergency on clozapine. It is not a matter for more isabgol at home.
+On clozapine, belly pain, swelling or vomiting with no stool is an emergency. No stool for 2 to 3 days, even without pain, needs a doctor the same day. It is not a matter for more isabgol at home.
 :::
 
 ### Danger four: fits, and why the level matters
@@ -542,11 +542,11 @@ Your part as a psychologist is large. You see the person more often than anyone.
 
 :::mcq
 Q: A patient on clozapine has had no bowel movement for five days and has abdominal pain. The correct action is:
-- Reassure; constipation is harmless
+- Reassure; constipation is harmless on clozapine, and it settles by itself with more water and walking
 - *Treat as possible clozapine-induced gut hypomotility: urgent assessment and laxatives, and medical review
-- Increase clozapine
-- Add an anticholinergic
-> "Reassure; constipation is harmless" is the mistake that kills. Treating it as possible gut slowing with urgent assessment is right, because five days with pain may mean a blocked bowel. Increasing clozapine slows the gut further. Adding an anticholinergic also slows it further.
+- Increase clozapine, because pain with no clear cause may be a new delusion about the body; review in a week
+- Add an anticholinergic to relax the bowel, and see the patient again at the next planned blood test
+> "Reassure; constipation is harmless on clozapine, and it settles by itself with more water and walking" is the mistake that kills. Treating it as possible gut slowing with urgent assessment is right, because five days with pain may mean a blocked bowel. Increasing clozapine slows the gut further, and pain must not be taken for a delusion. Adding an anticholinergic does not help the bowel move, it slows it further, and the next planned blood test is far too late.
 
 Q: Clozapine levels are typically lower in:
 - Non-smokers
@@ -663,18 +663,18 @@ The level of each of these settles only after four to five half-lives, as you sa
 
 :::mcq
 Q: A woman on lithium starts diclofenac for back pain and develops coarse tremor and vomiting. The most likely cause is:
-- Viral gastroenteritis
+- Viral gastroenteritis that began by chance
 - *Lithium toxicity from reduced lithium excretion
-- Hypothyroidism
-- Serotonin syndrome
-> A stomach infection could cause vomiting, but a coarse shake after a new painkiller points elsewhere. Lithium toxicity from reduced excretion is right: diclofenac makes the kidney hold on to lithium. Hypothyroidism develops over months. Serotonin syndrome needs a serotonin medicine.
+- Hypothyroidism after years of lithium use
+- Serotonin syndrome from the two together
+> Viral gastroenteritis could cause vomiting, but a coarse shake after a new painkiller points elsewhere. Lithium toxicity from reduced excretion is right: diclofenac makes the kidney hold on to lithium. Hypothyroidism after lithium use develops over months. Serotonin syndrome does not come from these two together; it needs a serotonin medicine.
 
 Q: Lamotrigine must be titrated slowly mainly to reduce the risk of:
-- Weight gain
+- Weight gain and raised blood sugar in time
 - *Serious rash such as Stevens-Johnson syndrome
-- Kidney damage
-- Hypothyroidism
-> Weight gain is not typical of lamotrigine. Serious rash such as Stevens-Johnson syndrome is right, and a slow start lowers the risk. Kidney damage belongs to lithium. Hypothyroidism also belongs to lithium.
+- Kidney damage with thirst and much urine
+- Hypothyroidism with tiredness and dry skin
+> Weight gain with raised blood sugar is not typical of lamotrigine. Serious rash such as Stevens-Johnson syndrome is right, and a slow start lowers the risk. Kidney damage with thirst belongs to lithium. Hypothyroidism with tiredness also belongs to lithium.
 
 Q: Sunita, 26, has bipolar disorder. She is well on valproate and says she would like a baby next year. What is the best next step?
 - Stop valproate tonight, to be on the safe side
@@ -783,11 +783,11 @@ Judge each prescription. Ask what it is for, for how long, and with what else.
 
 :::mcq
 Q: Which combination carries the greatest risk of fatal respiratory depression?
-- Sertraline and propranolol
+- Sertraline, propranolol and paracetamol
 - *Methadone, a benzodiazepine and alcohol
-- Lithium and quetiapine
-- Mirtazapine and melatonin
-> Sertraline and propranolol do not slow breathing. Methadone, a benzodiazepine and alcohol is right: all three slow breathing, and together they can stop it. Lithium and quetiapine need watching, but not for breathing. Mirtazapine and melatonin cause sleepiness, not this danger.
+- Lithium, quetiapine and thyroxine
+- Mirtazapine, melatonin and caffeine
+> Sertraline, propranolol and paracetamol do not slow breathing. Methadone, a benzodiazepine and alcohol is right: all three slow breathing, and together they can stop it. Lithium, quetiapine and thyroxine need watching, but not for breathing. Mirtazapine and melatonin, with caffeine or without, cause sleepiness, not this danger.
 
 Q: Propranolol should be avoided in a patient with:
 - Akathisia
@@ -837,10 +837,10 @@ Q: Which antidepressant should be avoided in a person with a seizure disorder?
 > Sertraline is generally safe in epilepsy. Bupropion is right, because it makes fits more likely. Mirtazapine carries a low risk. Escitalopram also carries a low risk.
 
 Q: Tyramine-rich foods are dangerous with:
-- SSRIs
+- SSRIs at any dose
 - *Irreversible MAOIs
-- Mirtazapine
-- Bupropion
+- Mirtazapine at night
+- Bupropion tablets
 > SSRIs need no special diet. Irreversible MAOIs is right, because they stop the gut from destroying tyramine. Mirtazapine needs no such diet. Bupropion needs no such diet.
 
 Q: D2 blockade in the nigrostriatal pathway causes:
@@ -858,11 +858,11 @@ Q: Which antipsychotic has the strongest evidence in treatment-resistant schizop
 > Haloperidol works in ordinary schizophrenia, not in resistant illness. Aripiprazole has no such proof. Clozapine is right, after two good trials have failed. Quetiapine has no such proof.
 
 Q: Fever, fast pulse and chest pain in the third week of clozapine suggest:
-- Benign fever only
+- Benign fever only, so just rest
 - *Myocarditis until proven otherwise
-- Agranulocytosis
-- Akathisia
-> "Benign fever only" is a dangerous guess in week three. Myocarditis until proven otherwise is right, so troponin, CRP and a heart tracing are done at once. Agranulocytosis shows as fever and sore throat with a low blood count. Akathisia is restlessness, without fever.
+- Agranulocytosis with an infection
+- Akathisia with great restlessness
+> "Benign fever only, so just rest" is a dangerous guess in week three: this person needs tests, not just rest. Myocarditis until proven otherwise is right, so troponin, CRP and a heart tracing are done at once. Agranulocytosis shows as fever and sore throat with a low blood count. Akathisia is restlessness, without fever.
 
 Q: Which antipsychotic lowers prolactin?
 - Risperidone
@@ -872,18 +872,18 @@ Q: Which antipsychotic lowers prolactin?
 > Risperidone raises prolactin. Amisulpride raises it most. Aripiprazole is right, because it half opens the dopamine receptor. Haloperidol raises prolactin.
 
 Q: Lithium levels rise with:
-- Paracetamol
+- Paracetamol for a headache
 - *NSAIDs and thiazide diuretics
-- Caffeine
-- Theophylline
-> Paracetamol is the safer painkiller on lithium. NSAIDs and thiazide diuretics is right: both make the kidney hold on to lithium. Caffeine makes the kidney pass a little more lithium. Theophylline also lowers the level.
+- Caffeine from strong coffee
+- Theophylline for asthma
+> Paracetamol for a headache is the safer painkiller on lithium. NSAIDs and thiazide diuretics is right: both make the kidney hold on to lithium. Caffeine from coffee makes the kidney pass a little more lithium. Theophylline for asthma also lowers the level.
 
 Q: Valproate should be avoided in women of childbearing potential because of:
-- Weight loss
+- Weight loss and poor growth of the hair
 - *Teratogenicity and neurodevelopmental harm
-- Kidney stones
-- Hypothyroidism
-> Weight loss is not the problem; valproate adds weight. Teratogenicity and neurodevelopmental harm is right: birth defects and learning problems in the child. Kidney stones are not the reason. Hypothyroidism belongs to lithium.
+- Kidney stones and high blood pressure
+- Hypothyroidism with raised calcium
+> Weight loss is not the problem, though thinner hair can happen; valproate adds weight. Teratogenicity and neurodevelopmental harm is right: birth defects and learning problems in the child. Kidney stones with high blood pressure are not the reason. Hypothyroidism with raised calcium belongs to lithium.
 
 Q: Lamotrigine's main danger is:
 - Weight gain
@@ -893,24 +893,24 @@ Q: Lamotrigine's main danger is:
 > Weight gain is not typical of lamotrigine. Serious rash is right, and a slow start lowers the risk. Hyponatraemia belongs to carbamazepine and SSRIs. QT prolongation belongs to citalopram and some antipsychotics.
 
 Q: Benzodiazepines act by:
-- Blocking dopamine
+- Blocking dopamine at D2 receptors
 - *Enhancing GABA at GABA-A receptors
 - Blocking serotonin reuptake
-- Blocking NMDA receptors
-> Blocking dopamine is what antipsychotics do. Enhancing GABA at GABA-A receptors is right, from a side site. Blocking serotonin reuptake is what SSRIs do. Blocking NMDA receptors is what ketamine does.
+- Blocking glutamate at NMDA receptors
+> Blocking dopamine at D2 receptors is what antipsychotics do. Enhancing GABA at GABA-A receptors is right, from a side site. Blocking serotonin reuptake is what SSRIs do. Blocking glutamate at NMDA receptors is what ketamine does.
 
 Q: Acute dystonia is best treated with:
-- More haloperidol
+- More haloperidol by injection
 - *An anticholinergic injection
-- A benzodiazepine taper
-- Lithium
-> More haloperidol would make the spasm worse. An anticholinergic injection is right, and it works within minutes. A benzodiazepine taper is for stopping benzodiazepines. Lithium has no role in a spasm.
+- A slow benzodiazepine taper
+- Lithium by mouth for a week
+> More haloperidol by injection would make the spasm worse. An anticholinergic injection is right, and it works within minutes. A slow benzodiazepine taper is for stopping benzodiazepines. Lithium by mouth has no role in a spasm.
 
 Q: A gene test advised before carbamazepine in people of South Asian ancestry is:
-- CYP2D6
+- CYP2D6*4
 - *HLA-B*15:02
-- APOE
-- MTHFR
+- APOE e4
+- MTHFR C677T
 > CYP2D6 affects levels of many medicines, but not this rash. HLA-B*15:02 is right: carriers have a much higher risk of Stevens-Johnson syndrome. APOE is linked with Alzheimer's disease. MTHFR testing has no role here.
 :::
 `;

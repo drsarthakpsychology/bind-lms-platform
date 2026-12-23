@@ -488,7 +488,7 @@ Under the Mental Healthcare Act, 2017, a person under 18 is admitted only in spe
 1. The [[nominated representative = the person who may act for a patient under the Act; for a child, usually a parent]] applies.
 2. **Two professionals**, at least one of them a psychiatrist, examine the child separately. They agree that admission is needed, is in the child's best interest, and that care outside is not enough.
 3. The child stays **apart from adults**, with the representative or an attendant. A girl has a female attendant.
-4. The Mental Health Review Board is told **within 72 hours**. A stay beyond **30 days** must be reviewed by the Board.
+4. The Mental Health Review Board is told **within 72 hours** (longer in some hill and north-eastern states, see [[admission under the Act -> ethics-law/2.3]]). A stay beyond **30 days** must be reviewed by the Board.
 
 ECT is not given to a minor without the guardian's informed consent **and** the Board's permission beforehand. More is in [[admission under the Act -> ethics-law/2.3]].
 

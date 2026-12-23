@@ -3,51 +3,80 @@ export const part1 = String.raw`
 # Part I · Starting: what psychology is and where it came from
 
 ## 1.1 What psychology is: definitions, goals and fields [core][starting]
-The word comes from Greek: **psyche** (breath, soul, mind) and **logos** (study, account). The definition has changed with the field, and exams like to ask which definition belongs to which era:
-| Era | Definition | Associated with |
-|---|---|---|
-| Ancient and medieval | Study of the soul | Plato, Aristotle |
-| Late 1800s | Science of conscious experience; "the science of mental life" | Wundt; William James (1890) |
-| 1913 to 1950s | Science of observable behaviour | John B. Watson, B. F. Skinner |
-| From the 1960s | **Scientific study of behaviour and mental processes** | The modern consensus |
+Tanvi, 18, tells her uncle in Rajkot that she will study psychology. "So you will read my mind," he says. Her aunt says, "So you will treat mad people." Both are wrong, and most people would say something similar. What does psychology really study?
 
-Each part of the modern definition matters. **Scientific** means claims are tested against evidence collected systematically. **Behaviour** means anything we can observe: speech, actions, facial expressions, reaction times. **Mental processes** means inner experience we infer: thoughts, memories, feelings, motives, dreams.
+### The definition, word by word
+**Psychology** is the scientific study of behaviour and mental processes. Take it apart.
+
+- **Behaviour** is anything that others can observe: what you say, how you walk, how fast you press a key.
+- **Mental processes** happen inside: thoughts, memories, feelings, dreams. Nobody can see them. We work them out from behaviour, from what people tell us and from the body.
+- **Scientific** means that a claim is tested with evidence collected in a planned way, so that others can check it.
+
+The last word makes the difference between Tanvi and her uncle. He also has opinions about why people behave as they do. She will learn how to find out whether they are true.
+
+### The definition has changed
+The word comes from Greek: **psyche**, the breath or soul, and **logos**, study. What counted as the subject has changed four times. Read down the middle column and see what comes in, and what is thrown out.
+
+| Time | Psychology is the study of | Names |
+|---|---|---|
+| Ancient and medieval | the soul | Plato, Aristotle |
+| Late 1800s | conscious experience, "the science of mental life" | Wundt, William James |
+| 1913 to the 1950s | observable behaviour only | Watson, Skinner |
+| From the 1960s | behaviour **and** mental processes | Most psychologists today |
+
+"The science of mental life" was William James's phrase, in 1890.
 
 ### Four goals
-Psychology tries to:
-1. **Describe**: what happens? (How common is exam anxiety among Class 12 students?)
-2. **Explain**: why does it happen? (Is it linked to parental pressure, perfectionism, poor sleep?)
-3. **Predict**: when will it happen? (Which students are most likely to develop severe anxiety?)
-4. **Control or change**: can we influence it for the better? (Does a school-based relaxation programme reduce it?)
+Suppose that many Class 12 students in your city panic before the board exams. Psychology can do four things with this: **describe** it, **explain** it, **predict** it, and **control or change** it. Follow one problem through all four.
 
 :::widget flow
 {"title": "The four goals of psychology, one problem", "layout": "chain", "nodes": [{"id": "d", "label": "Describe", "detail": "What happens, and how often? A survey finds that many Class 12 students report severe exam anxiety."}, {"id": "e", "label": "Explain", "detail": "Why? Studies link it to perfectionism, parental pressure and poor sleep."}, {"id": "p", "label": "Predict", "detail": "Who is most at risk? Students high in perfectionism who sleep under six hours can be flagged early."}, {"id": "c", "label": "Control or change", "detail": "Can we help? A school relaxation and sleep programme is tested to see whether it lowers anxiety."}], "edgeLabels": {"d>e": "then ask why", "e>p": "use the cause", "p>c": "step in"}, "caption": "Each goal builds on the one before. You cannot change what you cannot explain, and you cannot explain what you have not described."}
 :::
 
-### Basic and applied
-**Basic research** seeks knowledge for its own sake (how memory is organised). **Applied research** solves practical problems (how to help older adults remember to take their medicines). The line is blurry: basic memory research led to better ways of studying.
+"Control" sounds unpleasant. It means helping something to change for the better, with the consent of the person concerned.
+
+### Basic and applied research
+Some researchers want to know how something works. Others want to solve a problem now.
 
 :::widget compare
 {"title": "Basic or applied research?", "a": {"label": "Basic", "points": ["Asks how something works", "Knowledge for its own sake", "How is memory organised?", "May find uses only years later"], "summary": "Basic research builds the theory that applied work stands on."}, "b": {"label": "Applied", "points": ["Asks how to solve a practical problem", "Knowledge for use now", "How can older adults remember their tablets?", "Often leads to new basic questions"], "summary": "Applied research turns theory into help. The line is blurry: memory theory led straight to better study methods."}}
 :::
 
-### Levels and perspectives
-A single behaviour can be studied at several **levels of analysis**: **biological** (genes, brain, hormones), **psychological** (thoughts, emotions, learning) and **social-cultural** (family, community, culture). Together these make the **biopsychosocial** approach.
+The two feed each other. Nobody who first studied how memory fades was thinking of your timetable. Yet that work now tells you to space out your revision.
 
-:::widget figure
-{"id": "brain-lateral"}
+### Three levels of one behaviour
+Why does a boy bully? His temperament may play a part. So may what he believes about others, and what his school allows. All three can be true, because they are different **levels** of one behaviour. Looking at all of them together is the **biopsychosocial** approach.
+
+:::widget layers
+{
+  "title": "Three levels of analysis",
+  "shape": "rings",
+  "layers": [
+    { "label": "Biological", "detail": "Genes, brain circuits, hormones, sleep, illness. The innermost level, inside the body." },
+    { "label": "Psychological", "detail": "Thoughts, emotions, learning, memory, motives, personality." },
+    { "label": "Social and cultural", "detail": "Family, peers, school, caste and class, religion, language, media, the economy." }
+  ],
+  "caption": "One behaviour, such as exam anxiety, can be studied at every ring. The biopsychosocial approach asks how the rings act on each other."
+}
 :::
 
-The main **perspectives** you will meet in this module and across the course:
-| Perspective | Main question | Example: a child who bullies others |
+At the innermost ring stands the brain. If you have never looked at one, start with [[the big areas of the brain -> brain/1.4]].
+
+### Seven ways to look
+Within these levels, psychologists look through different glasses, called **perspectives**. Here each one looks at the same boy who bullies.
+
+| Perspective | It asks | In this boy |
 |---|---|---|
-| **Biological** | What brain and body processes are involved? | Temperament, testosterone, frontal lobe maturity |
-| **Evolutionary** | How did this help our ancestors survive and reproduce? | Status-seeking in groups |
-| **Psychodynamic** | What unconscious conflicts drive it? | Displaced anger from a harsh home |
-| **Behavioural** | How was it learned and reinforced? | Bullying gets attention and goods |
-| **Cognitive** | How does the child think about others? | Hostile attribution bias: reads accidents as attacks |
-| **Humanistic** | What blocks growth and self-worth? | Low self-regard, lack of unconditional acceptance |
-| **Sociocultural** | How do culture and setting shape it? | School norms, caste or class hierarchies, peer groups |
+| **Biological** | What do brain and body do? | Temperament, brain still maturing |
+| **Evolutionary** | How did this once help survival? | Seeking rank in a group |
+| **Psychodynamic** | What is hidden from him? | Anger from a harsh home |
+| **Behavioural** | What did he learn, what rewards it? | He gets attention and snacks |
+| **Cognitive** | How does he think? | Takes accidents as attacks |
+| **Humanistic** | What blocks his growth? | He never feels accepted |
+| **Sociocultural** | What does his world teach? | The school looks away |
+
+### Which glasses is each one wearing?
+Listen for the kind of cause: body, reward, thought or society.
 
 :::widget sort
 {
@@ -64,37 +93,17 @@ The main **perspectives** you will meet in this module and across the course:
 }
 :::
 
+### The fields, and who may do what
+Psychology has many fields. **Clinical** psychologists assess and treat mental disorders. **Counselling** psychologists help with life problems and decisions. **Developmental** psychology studies change across life, **social** psychology how people affect each other, and **cognitive** psychology attention, memory and thinking. Others work in factories, schools, courts, hospitals and sport. You will find them in [[the map of fields -> applied/1.1]].
 
-:::widget layers
-{
-  "title": "Three levels of analysis",
-  "shape": "rings",
-  "layers": [
-    { "label": "Biological", "detail": "Genes, brain circuits, hormones, sleep, illness. The innermost level, inside the body." },
-    { "label": "Psychological", "detail": "Thoughts, emotions, learning, memory, motives, personality." },
-    { "label": "Social and cultural", "detail": "Family, peers, school, caste and class, religion, language, media, the economy." }
-  ],
-  "caption": "One behaviour, such as exam anxiety, can be studied at every ring. The biopsychosocial approach asks how the rings act on each other."
-}
+:::trap Psychiatrist, clinical psychologist, counsellor
+A **psychiatrist** is a medical doctor with further training (MD or DNB) and may prescribe medicines. A **clinical psychologist** in India has a professional training recognised by the **Rehabilitation Council of India (RCI)** and is on its register. The psychologist assesses and gives therapy, and does not prescribe. A **counsellor** may have a master's degree without RCI registration, and may not use the title of clinical psychologist. Course names change, so check [[the training routes -> ethics-law/2.6]].
 :::
 
-### The fields of psychology
-Psychology has grown into dozens of fields. A few you will meet in Indian MA programmes and entrance exams:
-- **Clinical**: assessment and treatment of mental disorders. In India, practising as a clinical psychologist requires registration with the **Rehabilitation Council of India (RCI)**.
-- **Counselling**: helping people with everyday adjustment, career and relationship issues.
-- **Developmental**: change across the lifespan.
-- **Social**: how people think about, influence and relate to each other.
-- **Cognitive**: attention, perception, memory, language, thinking.
-- **Biological (biopsychology, neuropsychology)**: brain and behaviour.
-- **Industrial-organisational**: people at work.
-- **Health, educational and school, forensic, sports, environmental, community, positive and cyberpsychology**: the applied fields, taught in the applied module.
+:::deeper Is psychology a natural science at all?
+The German philosopher Wilhelm Dilthey thought that there are two kinds of knowledge. In nature we **explain**: this causes that. With people we also want to **understand**: what does it mean to her, from the inside? You can explain a tear by glands and nerves. You understand it when you know that her son has just come home.
 
-:::trap Psychologist or psychiatrist?
-A **psychiatrist** is a medical doctor (MBBS plus MD or DNB in psychiatry) who can prescribe medicines. A **clinical psychologist** in India holds an RCI-recognised professional qualification (M.Phil in Clinical Psychology, now being replaced by the two-year M.A. or M.Sc. in Clinical Psychology, or a PsyD) and provides assessment and psychotherapy but does not prescribe. A **counsellor** may have a master's in psychology or counselling without RCI registration. Entrance interviews often ask you to explain these differences clearly.
-:::
-
-:::clinician
-Definitional debates are not trivial. The behaviourist definition (1913) excluded consciousness as unscientific; the cognitive revolution readmitted mental processes as theoretical constructs inferred from behaviour (reaction times, error patterns), which is the methodological sense of "mental processes" in the modern definition. A frequent PG question asks whether psychology is a natural science (Naturwissenschaft) or a human science (Geisteswissenschaft); Wilhelm Dilthey's distinction between **explaining** (Erklären, causal laws) and **understanding** (Verstehen, grasping meaning from within) underlies this, and is why Dilthey appears among the "four founding paths" of academic psychology in Indian postgraduate syllabi (Wundt, Freud, James, Dilthey). Indian scholars (Paranjpe; Misra) argue that Indian traditions add a third aim, **self-knowledge and transformation**, which neither explanation nor understanding fully captures. You will return to this in the section on paradigms.
+Because of this idea Dilthey is often named beside Wundt, Freud and James as one of four founders of academic psychology. Some Indian scholars add a third aim: to know **oneself**, and to be changed by it.
 :::
 
 :::recall
@@ -111,19 +120,28 @@ Q: Watson's 1913 definition of psychology emphasised:
 - Conscious experience studied by introspection
 - The unconscious mind
 - The soul
-> Watson excluded consciousness and focused on observable behaviour.
+> Watson wanted psychology to study observable behaviour only. Studying conscious experience by introspection belongs to Wundt's time and to Titchener. The unconscious mind was Freud's subject. The soul was the subject of ancient thinkers.
 
 Q: A researcher wants to know whether a school yoga programme lowers exam anxiety. Which goal of psychology does this mainly serve?
 - Describe
 - Explain
 - Predict
 - *Control or change
-> Testing an intervention aims to change behaviour for the better.
+> She tests whether a programme changes something for the better, so the goal is control or change. Describing would count how common the anxiety is. Explaining would look for its causes. Predicting would find out who is likely to have it.
+
+Q: Two researchers study the same shy girl. One measures her stress hormones, the other asks how her family treats quiet daughters. What is the best conclusion?
+- One of the two must be wrong, because a behaviour has only one true cause
+- *Both can be right, because they work at different levels of one behaviour
+- The hormone study is better, because only the body can be studied by science
+- The family study is better, because behaviour always comes from the culture
+> They look at the biological and the social level, so both can be right. A behaviour usually has more than one cause. Science can study families as well as hormones. Behaviour does not always come from culture alone, since body and mind take part.
 :::
 
 ## 1.2 How psychologists find things out: the methods [core][starting]
-A method is a set of rules for collecting evidence so that other people can check it. Each method answers a different kind of question, and each has strengths and blind spots.
+"Children who play video games become violent." "Fish oil makes you clever." You hear such sentences every week. How could anyone know? A **method** is a set of rules for collecting evidence so that others can check it. Each method answers one kind of question, and is blind to others.
 
+### Start from the question
+Beginners choose a method that they like. Experts begin with what they want to know. Tap the question that is nearest to yours.
 
 :::widget flow
 {
@@ -142,57 +160,38 @@ A method is a set of rules for collecting evidence so that other people can chec
 }
 :::
 
-### Introspection
-**Introspection** means looking inward and reporting your own conscious experience. Wundt used **trained** observers reporting immediate experience under controlled conditions (the colour, intensity and duration of a light). Titchener pushed it further, asking observers to break experience into its elements. Introspection fell out of favour because trained observers in different labs **disagreed** and there was no way to settle disputes (the "imageless thought" controversy with the Würzburg school). Today, careful self-report remains essential in questionnaires, interviews and **think-aloud** protocols, and contemplative traditions (including Indian ones) are being studied as forms of trained first-person observation.
+### Looking inward
+The oldest method is **introspection**: looking into your own experience and reporting it. Wundt used trained observers under strict conditions. "How bright was the light? How long did it last?"
 
-### Observation
-- **Naturalistic observation**: watching behaviour in its natural setting without interfering (children's play at an anganwadi, chimpanzees in Gombe as Jane Goodall did).
-- **Participant observation**: the researcher joins the group (living in a slum community to study its support networks).
-- **Controlled (laboratory) observation**: observing in a structured setting, such as the Strange Situation.
+It lost its place because observers in different laboratories disagreed, and nobody could decide who was right. How would you prove that your red is clearer than mine? Still, asking people about themselves has never gone away. Questionnaires and interviews do it. So does **thinking aloud**, where someone solves a problem and says every thought. Trained observation of one's own mind also has a long history in India.
 
-The main risks are **observer bias** (seeing what you expect) and **reactivity** (people behave differently when watched, the Hawthorne effect). Clear coding schemes and **inter-rater reliability** help.
+### Watching
+**Observation** means watching behaviour in a planned way. It comes in three forms:
 
-### Case study
-An in-depth study of one person, group or event. **Phineas Gage** (frontal lobe injury), **H.M.** (amnesia after hippocampal surgery) and Freud's patients are famous cases. Case studies give rich detail and can challenge theories, but they cannot establish cause or be generalised safely.
+- **naturalistic**: children at play in an anganwadi, without interfering
+- **participant**: you live in the community that you study
+- **controlled**: everyone is seen in the same arranged situation, as in the [[Strange Situation -> psychodynamics/1.4]]
 
-### Surveys, interviews and tests
-**Surveys** ask many people the same questions. The key is a **representative sample**: one that reflects the population. The **wording** and **order** of questions can change answers, and people may give **socially desirable** responses. **Psychological tests** measure abilities, traits or symptoms with standardised items, scoring and norms.
+There are two dangers. **Observer bias** means that you see what you expect. **Reactivity** means that people change because they are watched, often called the **Hawthorne effect** after a factory where it was described. So two people observe separately with clear rules, and we check how well they agree. That is [[inter-rater reliability = how far two independent observers give the same judgement]].
 
-### Correlational research
-A **correlation** measures how strongly two variables move together, from −1 through 0 to +1. A correlation of +0.6 between hours of sleep and exam marks means more sleep tends to go with higher marks.
+### One person, or a thousand
+A **case study** looks deeply at one person. Phineas Gage survived an iron rod through the front of his brain, and people said that he had changed. H.M. could make no new memories after an operation. Such cases can overturn a theory. They cannot tell you what is true of most people.
+
+A **survey** asks many people the same questions. It is only as good as its **sample**. If you want to know about India and ask only students in Bengaluru, a million answers will not help. Wording matters too, and people like to look good. A **psychological test** is a survey with stricter rules: fixed items, fixed scoring, and [[norms = the scores of a large comparison group, used to judge one person's score]].
+
+### Do two things go together?
+A **correlation** shows how closely two things move together. It runs from minus 1 through 0 to plus 1. Suppose that hours of sleep and exam marks correlate at plus 0.6. Then students who sleep more tend to have better marks. How the number is worked out is in [[correlation -> statistics/2.4]].
 
 :::widget compare
 {"title": "A correlational study or an experiment?", "a": {"label": "Correlational", "points": ["Measures two variables as they are", "Sleep hours and exam marks in 300 students", "Shows whether and how strongly they move together", "Cannot show which causes which, or rule out a third factor"], "summary": "Use it when you cannot or should not manipulate the variable, such as smoking or poverty."}, "b": {"label": "Experiment", "points": ["Manipulates one variable, measures another", "Students randomly assigned to 8 or 5 hours of sleep before a test", "Holds everything else constant", "Can show cause and effect"], "summary": "Only an experiment with random assignment can show that one thing causes another."}}
 :::
 
 :::trap Correlation is not causation
-If sleep and marks are correlated, sleep might improve marks, good marks might reduce worry and improve sleep (**reverse causation**), or a third factor such as a calm home environment might improve both (**third-variable problem**). Only an experiment can test cause directly.
+Sleep may improve marks. Good marks may let people sleep in peace: **reverse causation**. Or a calm home gives both: a **third variable**. The number is the same in all three cases.
 :::
 
-### Experiments
-An **experiment** is the only method that can establish **cause and effect**. The researcher:
-1. Manipulates an **independent variable (IV)**: the presumed cause.
-2. Measures a **dependent variable (DV)**: the presumed effect.
-3. Uses **random assignment** so that groups are equal on average before the manipulation.
-4. Keeps everything else constant to avoid **confounding variables**.
-5. Compares an **experimental group** with a **control group**.
-
-:::widget sort
-{"prompt": "A study in Pune: students are randomly assigned to learn a word list with music playing or in silence, then their recall is counted. Everyone studies for 10 minutes, in the same room, at the same time of day. Label each part.", "buckets": ["Independent variable", "Dependent variable", "Controlled variable", "Balanced by random assignment"], "items": [{"text": "Music or silence while studying", "bucket": 0, "why": "This is what the researcher changes on purpose."}, {"text": "Number of words recalled", "bucket": 1, "why": "This is what is measured to see the effect."}, {"text": "Ten minutes of study for everyone", "bucket": 2, "why": "Kept the same so it cannot explain a difference."}, {"text": "The same room and the same time of day", "bucket": 2, "why": "Held constant by design."}, {"text": "How well each student slept the night before", "bucket": 3, "why": "It cannot be held constant, but random assignment spreads good and poor sleepers evenly across both groups."}, {"text": "Each student's natural memory ability", "bucket": 3, "why": "Random assignment makes the groups equal on average."}]}
-:::
-
-:::widget decide
-{
-  "scene": "A researcher in Jaipur finds that students who drink more tea score higher on attention tests. She wants to tell parents that tea improves attention.",
-  "ask": "What should she do before making that claim?",
-  "choices": [
-    { "label": "Publish the claim: the correlation is strong", "verdict": "harm", "outcome": "Parents push tea on children, and a later study finds no effect.", "why": "Correlation cannot show causation; a third factor (sleep, age, wealth) may explain both." },
-    { "label": "Run an experiment: randomly assign students to drink tea or a matched caffeine-free drink, then measure attention blind", "verdict": "best", "outcome": "She finds a small, short-lived effect of caffeine, not of tea itself.", "why": "Random assignment and a control group let her test cause and separate caffeine from tea." },
-    { "label": "Survey more students to make the correlation stronger", "verdict": "ok", "outcome": "The correlation is more precise but still says nothing about cause.", "why": "More data improves the estimate but not the design." }
-  ]
-}
-:::
-
+### The experiment
+To learn whether one thing **causes** another, you must change it yourself. In an **experiment** the researcher changes one thing, the **independent variable (IV)**, and measures its effect on another, the **dependent variable (DV)**. Follow the chain.
 
 :::widget flow
 {
@@ -210,23 +209,55 @@ An **experiment** is the only method that can establish **cause and effect**. Th
 }
 :::
 
-### Other designs you must know
-- **Field experiment**: an experiment in a real setting (testing a new teaching method in actual classrooms).
-- **Quasi-experiment**: like an experiment but without random assignment, because groups already exist (comparing schools that chose to adopt a programme with those that did not).
-- **Cross-sectional** design: compares different age groups at one time (quick, but confounds age with generation).
-- **Longitudinal** design: follows the same people over time (shows change, but costly and people drop out).
-- **Qualitative methods**: in-depth interviews, focus groups and ethnography, analysed for themes and meaning rather than numbers.
-- **Meta-analysis**: a statistical summary of many studies on the same question.
+The key step is **random assignment**: chance decides who goes into which group. The good sleepers, the rich and the clever are then spread evenly. Whatever else might explain the result, a [[confounding variable = something else that differs between the groups and could explain the result]], loses its power. The group without the treatment is the **control group**.
 
-### Ethics
-Modern research follows ethical codes (APA; in India, the ICMR's national ethical guidelines for biomedical and health research). Core principles: **informed consent**, **right to withdraw**, **confidentiality**, **minimising harm**, and **debriefing** after any deception. Studies such as Milgram's obedience experiments and the Stanford prison study pushed these rules into place.
+### Find the parts
+Here is a small study from Pune. Which part is which?
+
+:::widget sort
+{"prompt": "A study in Pune: students are randomly assigned to learn a word list with music playing or in silence, then their recall is counted. Everyone studies for 10 minutes, in the same room, at the same time of day. Label each part.", "buckets": ["Independent variable", "Dependent variable", "Controlled variable", "Balanced by random assignment"], "items": [{"text": "Music or silence while studying", "bucket": 0, "why": "This is what the researcher changes on purpose."}, {"text": "Number of words recalled", "bucket": 1, "why": "This is what is measured to see the effect."}, {"text": "Ten minutes of study for everyone", "bucket": 2, "why": "Kept the same so it cannot explain a difference."}, {"text": "The same room and the same time of day", "bucket": 2, "why": "Held constant by design."}, {"text": "How well each student slept the night before", "bucket": 3, "why": "It cannot be held constant, but random assignment spreads good and poor sleepers evenly across both groups."}, {"text": "Each student's natural memory ability", "bucket": 3, "why": "Random assignment makes the groups equal on average."}]}
+:::
+
+### Before you promise anything to parents
+A researcher in Jaipur has found a link between tea and attention. She is excited, and about to tell the parents. Remember what a correlation can and cannot say.
+
+:::widget decide
+{
+  "scene": "A researcher in Jaipur finds that students who drink more tea score higher on attention tests. She wants to tell parents that tea improves attention.",
+  "ask": "What should she do before making that claim?",
+  "choices": [
+    { "label": "Publish the claim: the correlation is strong", "verdict": "harm", "outcome": "Parents push tea on children, and a later study finds no effect.", "why": "Correlation cannot show causation; a third factor (sleep, age, wealth) may explain both." },
+    { "label": "Run an experiment: randomly assign students to drink tea or a matched caffeine-free drink, then measure attention blind", "verdict": "best", "outcome": "She finds a small, short-lived effect of caffeine, not of tea itself.", "why": "Random assignment and a control group let her test cause and separate caffeine from tea." },
+    { "label": "Survey more students to make the correlation stronger", "verdict": "ok", "outcome": "The correlation is more precise but still says nothing about cause.", "why": "More data improves the estimate but not the design." }
+  ]
+}
+:::
+
+### Five more designs by name
+{rows}
+| Design | What it is |
+|---|---|
+| **Field experiment** | An experiment in real life, such as in real classrooms |
+| **Quasi-experiment** | Groups that already exist are compared, without random assignment |
+| **Cross-sectional** | Different ages, all tested at one time |
+| **Longitudinal** | The same people, followed for years |
+| **Meta-analysis** | Many studies on one question, pooled |
+
+A cross-sectional study is quick, and it has a trap. A person of 60 differs from one of 20 in age, and also in having grown up without a telephone. This is a **cohort effect**: a difference between generations. **Qualitative** methods, such as long interviews and group discussions, look for meaning and themes, not for numbers. All of these are explained in [[the experiment and its relatives -> research-methods/2.3]].
+
+### Do no harm while finding out
+Every study needs **informed consent**, the **right to withdraw**, **confidentiality**, as little harm as possible, and **debriefing** if people were misled. In India the national guidelines come from the ICMR, the Indian Council of Medical Research. The rules became strict because some famous studies had caused distress.
 
 :::widget decide
 {"scene": "Ritika, an MA student in Jaipur, plans a study of exam anxiety in Class 9. Her plan: hand out a questionnaire in class, ask for names so she can match scores to marks, and not tell parents because 'it is only a questionnaire'. Some items ask about thoughts of self-harm.", "ask": "What should her supervisor tell her?", "choices": [{"label": "Go ahead: questionnaires carry no risk", "verdict": "harm", "outcome": "Minors take part without parental consent, names link sensitive answers, and a student who reports self-harm thoughts gets no help.", "why": "Children cannot give full consent alone, and self-harm items create a duty to act. This breaks consent, confidentiality and minimising harm."}, {"label": "Get the principal's written permission, then proceed as planned", "verdict": "ok", "outcome": "The school is informed, but parents and students are not asked, and the safety gap remains.", "why": "Institutional permission is needed but does not replace parental consent and the child's own assent."}, {"label": "Get ethics approval, school permission, parental consent and each student's assent; use codes instead of names; explain the right to withdraw; and set up a referral path to the school counsellor for any student who reports self-harm thoughts", "verdict": "best", "outcome": "The study runs safely, and a few at-risk students are connected to help.", "why": "This covers informed consent and assent, confidentiality, the right to withdraw and minimising harm, which are the core principles of research ethics with children."}]}
 :::
 
-:::clinician
-Two methodological issues dominate PG discussions. First, **WEIRD samples**: Henrich, Heine and Norenzayan (2010) showed that most published participants are Western, Educated, Industrialised, Rich and Democratic, yet are often the least typical humans on visual illusions, fairness, self-concept and moral reasoning. Indian samples are under-represented and often urban, English-speaking and student-based, which limits generalisation even within India. Second, the **replication crisis**: a large collaborative project in 2015 repeated 100 studies from leading psychology journals; about 97% of originals had significant results versus about 36% of replications, with effect sizes roughly halved. Responses include pre-registration, registered reports, larger samples and open data. Detailed design, sampling and statistics are taught in the research methods and statistics modules; here the aim is to place the methods in the history of the discipline.
+If a questionnaire asks about self-harm, someone must read the answers the same day and know what to do. More in [[research ethics -> research-methods/3.3]].
+
+:::deeper Two problems that every student should know
+**Who takes part?** Most published studies tested people from Western, educated, industrialised, rich and democratic countries. The first letters give the word **WEIRD**. On many tasks these people are unusual, and not typical of humanity. Indian samples are often city students who speak English, so they may not speak for India either.
+
+**Does it repeat?** In a large project, 100 published studies were done again. Nearly all the first versions had found a clear effect. Only a little over a third of the repeats did, and the effects were about half as large. Now many researchers publish their plan **before** they collect data. You will meet this again as the replication crisis.
 :::
 
 :::recall
@@ -243,53 +274,71 @@ Q: A psychologist compares memory in 20-, 40- and 60-year-olds tested in the sam
 - The Hawthorne effect
 - *Generation (cohort) effects
 - Reverse causation
-> Cross-sectional designs confound age with cohort.
+> People of 20, 40 and 60 also belong to different generations, so cohort effects are possible. Random assignment is impossible here, since nobody can be assigned an age. The Hawthorne effect would touch all three groups. Reverse causation would mean that memory causes age.
 
 Q: Which method can establish cause and effect?
 - A case study
 - *An experiment with random assignment
 - A survey
 - Naturalistic observation
-> Only experiments manipulate the cause and control alternatives.
+> Only in an experiment with random assignment does the researcher change the cause while chance makes the groups equal. A case study describes one person. A survey and naturalistic observation show what happens, not why.
+
+Q: A school in Nashik starts a reading hour, and a neighbouring school does not. After a year the first school reads better. What is the main weakness of this as proof?
+- Reading cannot be measured, so the result has no meaning
+- One year is too long a time for a study in a real school
+- *The schools may have differed before the reading hour began
+- The pupils knew that they were reading, so nothing was tested
+> The schools chose for themselves, so they may have differed from the start: this is a quasi-experiment. Reading can be measured with tests. A year is a sensible time. That the pupils knew they were reading does not make the comparison empty.
 :::
 
 ## 1.3 From philosophy to the laboratory [core][starting]
-Psychology became a separate science in the late 1800s, but its questions are ancient. Two streams fed it: **philosophy** (what is the mind, how do we know?) and **physiology** (how do nerves and senses work?).
+Two of the methods you have just met, introspection and the experiment, met each other in one room in Leipzig in 1879. That is why this year is called the birthday of psychology. The questions are much older. Two rivers flowed into that room: **philosophy** asked what the mind is, and **physiology** asked how nerves and senses work.
 
-### Philosophical roots
-- **Plato** (around 400 BCE): knowledge is innate and recalled through reason (**rationalism**, **nativism**); the soul has reason, spirit and appetite.
-- **Aristotle**: wrote the first systematic account of the mind (the soul); knowledge comes through the senses; memory works by **association** (similarity, contrast, contiguity).
-- **René Descartes** (1600s): **mind-body dualism**: mind and body are different substances that interact (he suggested the pineal gland as the meeting point); the body works like a machine through **reflexes**. "I think, therefore I am."
-- **British empiricists**: **John Locke** said the mind at birth is a **tabula rasa** (blank slate) written on by experience; **Berkeley**, **Hume**, **Hartley** and **James Mill** developed **associationism**, the idea that complex ideas are built from simple ones by association. **John Stuart Mill** added **mental chemistry**: combined ideas can produce something new, as water differs from hydrogen and oxygen.
-- **Immanuel Kant**: the mind brings built-in categories (space, time, causality) to experience; he also doubted that the mind could ever be measured.
+### Is the mind a blank sheet?
+Philosophers argued about one question for two thousand years. Is knowledge already in us at birth, or does it all come from experience?
 
 :::widget compare
 {"title": "Where does knowledge come from?", "a": {"label": "Rationalism and nativism", "points": ["Plato, Descartes, Kant", "Some knowledge is inborn or built into the mind", "Reason is the main route to truth", "The mind brings categories such as space, time and cause"], "summary": "The sheet comes pre-printed. Modern echoes: Chomsky's universal grammar and infant core knowledge."}, "b": {"label": "Empiricism and associationism", "points": ["Aristotle, Locke, Hume, the Mills", "The mind starts as a blank slate", "Knowledge comes through the senses", "Complex ideas are built by association"], "summary": "Experience writes on the sheet. Modern echoes: learning theory and behaviourism."}, "caption": "This is the start of the nature-nurture debate. Today's answer is that both matter, and they interact."}
 :::
 
-:::analogy The great debate in one image
-Locke: the mind is a blank sheet that experience writes on. Plato and Kant: the sheet comes pre-printed with lines and margins. The **nature-nurture** debate starts here, and modern psychology's answer is that both matter and interact.
-:::
+This is the beginning of the **nature and nurture** debate. Today's answer is that both matter and that they work on each other. A child is born ready to learn a language, and which one depends on the home.
 
-### Physiological roots
-- **Bell-Magendie law** (early 1800s): sensory nerves enter the spinal cord at the back, motor nerves leave at the front.
-- **Johannes Müller**: **specific nerve energies**: each sensory nerve produces its own kind of sensation, however it is stimulated (pressing on the eye produces light).
-- **Hermann von Helmholtz**: measured the **speed of nerve conduction** (about 30 metres a second in frogs, far slower than people expected), showing that mental processes take measurable time; also developed the trichromatic theory of colour vision.
-- **Paul Broca** (1861) and later **Carl Wernicke**: language areas of the brain; **Fritsch and Hitzig** (1870): electrical stimulation of the motor cortex.
+### The philosophers to remember
+- **Plato**: knowledge is in us from birth. Reason brings it out.
+- **Aristotle**: it comes through the senses. Memory links things that are alike, opposite, or met together. These links are **associations**.
+- **René Descartes**: mind and body are two different substances that act on each other. This is **dualism**. The body works like a machine, by reflexes.
+- **John Locke**: at birth the mind is a **tabula rasa**, a blank slate, and experience writes on it.
+- **John Stuart Mill**: ideas can combine into something new, as two gases make water. He called it **mental chemistry**.
+- **Immanuel Kant**: the mind brings its own forms, such as space, time and cause. He doubted that it could ever be **measured**.
 
+Keep Kant's doubt in mind. The next pages are the answer to it.
+
+### Nerves can be studied like anything else
+Physiologists found that the nervous system follows rules.
+
+- The **Bell-Magendie law**: in the spinal cord, sensory nerves enter at the back and motor nerves leave at the front.
+- **Johannes Müller**: each sensory nerve gives its own kind of sensation, however you excite it. Press gently on your closed eye, and you see light. This is his doctrine of **specific nerve energies**.
+- **Hermann von Helmholtz** measured how fast a nerve signal travels.
+
+People had thought that it was instant. In a frog he found about 30 metres a second. That is about as fast as a car on a highway, and no faster.
 
 :::widget actionpotential
 {"title":"Helmholtz's discovery: nerve signals take time","myelinated":true,"caption":"Helmholtz measured nerve conduction at about 30 metres a second in frogs. Push the neuron past threshold (it fires all or none), then switch myelin off and watch conduction slow. Mental processes take measurable time."}
 :::
 
+If a signal takes time, then a thought takes time. And what takes time can be measured with a clock.
+
+### Functions have places
+In 1861 **Paul Broca** described a man who understood speech and could hardly speak. Part of the front of his brain, on the left, was damaged. **Carl Wernicke** later described people with damage further back. They spoke fluently, and it made little sense.
+
 :::widget brainexplorer
 {"title":"What Broca and Wernicke found","focus":["broca","wernicke","motor","temporal","frontal"],"caption":"Two small patches of cortex, two very different language problems: the first strong evidence that mental functions live in particular places."}
 :::
 
-### Psychophysics: measuring the mind
-**Ernst Weber** found that the **just noticeable difference (JND)** between two stimuli is a **constant proportion** of the original stimulus (**Weber's law**). If you can just tell 100 g from 102 g, you will just tell 200 g from 204 g.
+### Weber: how small a difference can you feel?
+Put 100 grams on one hand and 102 on the other. You can just feel the difference. Now take 200 grams. Will 202 feel different? No, you need 204.
 
-**Gustav Fechner**, in **Elements of Psychophysics (1860)**, extended this: sensation grows with the **logarithm** of stimulus intensity (**Fechner's law**). He developed three classic methods: **limits**, **constant stimuli** and **adjustment**. Fechner showed that the relation between mind and the physical world could be **measured**, answering Kant.
+**Ernst Weber** found this rule. The smallest difference that you can notice, the [[just noticeable difference = the smallest change in a stimulus that a person can detect, JND for short]], is a **fixed share** of what you began with. This is **Weber's law**. Use it before you look.
 
 :::widget guess
 {
@@ -303,37 +352,29 @@ Locke: the mind is a blank sheet that experience writes on. Plato and Kant: the 
 }
 :::
 
+It explains why ten rupees matter in the price of tea, and not in the price of a scooter.
 
-:::widget flow
-{
-  "title": "From psychophysics to a new science",
-  "layout": "chain",
-  "nodes": [
-    { "id": "f", "label": "1860: Fechner", "detail": "Psychophysics: the relation between stimulus and sensation can be measured." },
-    { "id": "w", "label": "1879: Wundt's laboratory", "detail": "Leipzig. The conventional birth date of experimental psychology." },
-    { "id": "e", "label": "1885: Ebbinghaus", "detail": "Memory studied experimentally with nonsense syllables." },
-    { "id": "j", "label": "1890: James", "detail": "His two-volume textbook: stream of consciousness, habit, self, emotion." },
-    { "id": "a", "label": "1892: APA founded", "detail": "G. Stanley Hall founds the American Psychological Association." }
-  ],
-  "caption": "Five dates that examiners love."
-}
-:::
+### Fechner answers Kant
+**Gustav Fechner** went a step further, in a famous work of 1860. As a stimulus grows, the sensation grows too, but ever more slowly. In mathematical words, it grows with the **logarithm** of the intensity: **Fechner's law**. One candle in a dark room changes everything. One more candle among a hundred changes nothing.
 
-### The birth of a science
-**Wilhelm Wundt** set up the first formal psychology laboratory at the **University of Leipzig in 1879**, which is taken as the birth of experimental psychology. He wrote the first textbook of physiological psychology (1873 to 1874), trained many of the first generation of psychologists (including Titchener, James McKeen Cattell and Oswald Külpe) and founded the first psychology journal. Key ideas:
-- **Voluntarism**: the mind actively organises experience (apperception).
-- The **tridimensional theory of feeling**: pleasant-unpleasant, tension-relaxation, excitement-calm.
-- **Völkerpsychologie** (folk or cultural psychology, in ten volumes): higher mental processes such as language, myth and custom must be studied through cultural products, not laboratory introspection.
+He called this new field **psychophysics**, the study of how the outer and the inner world are related. It showed that a mental event could be measured after all. His three methods are in [[psychophysics -> sensation-perception/2.1]].
 
-:::widget timeline
-{"prompt": "Order the steps that turned psychology from philosophy into a laboratory science.", "events": [{"label": "Weber shows the just noticeable difference is a fixed fraction", "when": "1834"}, {"label": "Helmholtz measures the speed of the nerve impulse", "when": "1850"}, {"label": "Fechner founds psychophysics", "when": "1860"}, {"label": "Wundt opens the first psychology laboratory at Leipzig", "when": "1879"}, {"label": "Ebbinghaus publishes the first experiments on memory", "when": "1885"}, {"label": "William James publishes his great textbook of psychology", "when": "1890"}], "why": "Physiology and psychophysics showed that mental events could be timed and measured. Wundt then gave psychology its own laboratory, and the new science spread quickly."}
-:::
+### Wundt opens a laboratory
+**Wilhelm Wundt** founded the first formal laboratory for psychology at the **University of Leipzig in 1879**. He also wrote a textbook, started a journal and trained students from many countries. One of them later taught the man who built India's first psychology department. What did he teach?
 
-Around him:
-- **Hermann Ebbinghaus** (1885) studied memory on himself with **nonsense syllables** and drew the **forgetting curve**: rapid loss soon after learning, then a slower decline.
-- **William James** published his two-volume textbook of psychology (1890), introducing the stream of consciousness, habit, the self and his theory of emotion.
-- **Francis Galton** studied individual differences, heredity and early mental tests, and introduced correlation (refined by Pearson).
-- **G. Stanley Hall** founded the American Psychological Association in 1892 and studied adolescence.
+- **Voluntarism**: the mind is not passive. It selects and organises, by an act of will.
+- **Three dimensions of feeling**: pleasant or unpleasant, tense or relaxed, excited or calm.
+- **Völkerpsychologie**, a psychology of cultures: language, myth and custom are too complex for the laboratory, and must be studied through what cultures produce. He wrote ten volumes on it.
+
+Many books leave out the last point. The founder of the laboratory himself said that a laboratory is not enough.
+
+### The others around him
+- **Hermann Ebbinghaus** (1885) studied memory with **nonsense syllables** such as WUX, because nobody has feelings about WUX. He was his own only subject.
+- **William James** wrote the great American textbook (1890). He described the stream of consciousness, habit, the self and emotion.
+- **Francis Galton** measured how people differ, and prepared the way for correlation. He also founded eugenics, a harmful idea that later served cruel policies.
+- **G. Stanley Hall** founded the American Psychological Association in 1892.
+
+Sort them by what each one gave.
 
 :::widget sort
 {
@@ -350,8 +391,30 @@ Around him:
 }
 :::
 
-:::clinician
-Historiographers warn against "great man" and presentist accounts. Wundt is often misrepresented through Titchener's lens: he did not reduce psychology to introspective elements, his laboratory used mainly reaction-time and psychophysical methods with brief, controlled self-reports, and his Völkerpsychologie anticipated cultural psychology (1990, is the standard revisionist account). James had a demonstration laboratory at Harvard from 1875 but did not use it for systematic research. For dates, exams commonly expect: Fechner 1860, Wundt's laboratory 1879, Ebbinghaus 1885, James 1890, APA 1892. Kuhn would call the late nineteenth century "pre-paradigmatic" for psychology: several schools competed without a shared paradigm, which is the frame for the next part.
+### What Ebbinghaus found
+He forgot fastest in the first hours. After that he lost less and less. Move the reviews and watch what happens.
+
+:::widget curve
+{
+  "kind": "forgetting",
+  "title": "Ebbinghaus's forgetting curve, and what spaced review does",
+  "caption": "Ebbinghaus found that forgetting is fastest soon after learning. Add reviews and watch the curve flatten: the same principle is behind the spaced checkpoints in this course."
+}
+:::
+
+Use it tonight: look at your notes again tomorrow, and not only before the exam. Why we forget is explained in [[forgetting -> learning-memory/3.4]].
+
+### The whole road in order
+Put the steps in a row. Notice how physiology comes first, then measurement, and then a laboratory of its own.
+
+:::widget timeline
+{"prompt": "Order the steps that turned psychology from philosophy into a laboratory science.", "events": [{"label": "Weber shows the just noticeable difference is a fixed fraction", "when": "1834"}, {"label": "Helmholtz measures the speed of the nerve impulse", "when": "1850"}, {"label": "Fechner founds psychophysics", "when": "1860"}, {"label": "Wundt opens the first psychology laboratory at Leipzig", "when": "1879"}, {"label": "Ebbinghaus publishes the first experiments on memory", "when": "1885"}, {"label": "William James publishes his great textbook of psychology", "when": "1890"}], "why": "Physiology and psychophysics showed that mental events could be timed and measured. Wundt then gave psychology its own laboratory, and the new science spread quickly."}
+:::
+
+:::deeper Was Wundt the man in the textbooks?
+Not quite. His English-speaking student Titchener described him as someone who broke the mind into tiny pieces. Historians have since read Wundt himself. His laboratory used mostly reaction times and simple judgements. Long inward reports were rare.
+
+And was 1879 really the first? William James had a small room for demonstrations at Harvard in 1875. He did no steady research in it, so Leipzig keeps the honour. A "first" always depends on what you count.
 :::
 
 :::recall
@@ -369,86 +432,56 @@ Q: Pressing on your closed eye produces a sensation of light. This illustrates:
 - The Bell-Magendie law
 - *Müller's doctrine of specific nerve energies
 - Associationism
-> Each sensory nerve produces its own kind of sensation however it is stimulated.
+> Pressure on the eye gives light, because each sensory nerve answers in its own way: Müller's doctrine. Weber's law is about noticing differences. The Bell-Magendie law is about where nerves enter and leave the spinal cord. Associationism is about linking ideas.
 
 Q: Which pair is correctly matched?
 - Descartes: tabula rasa
 - Locke: mind-body dualism
 - Kant: forgetting curve
 - *J. S. Mill: mental chemistry
-> Mill argued combined ideas can create something new.
-:::
+> John Stuart Mill spoke of mental chemistry, so that pair is right. Tabula rasa belongs to Locke. Mind-body dualism belongs to Descartes. The forgetting curve belongs to Ebbinghaus.
 
-
-:::widget curve
-{
-  "kind": "forgetting",
-  "title": "Ebbinghaus's forgetting curve, and what spaced review does",
-  "caption": "Ebbinghaus found that forgetting is fastest soon after learning. Add reviews and watch the curve flatten: the same principle is behind the spaced checkpoints in this course."
-}
+Q: Your phone is at half volume in a quiet room. One step louder is easy to hear. At a wedding, with a band playing, the same step makes no difference. Which idea explains this best?
+- *Weber's law, because a change must be a fixed share of what is there
+- Dualism, because the mind and the body are two different substances
+- Mental chemistry, because two sounds join and make something new
+- The blank slate, because a person has to learn how to hear loudness
+> The louder the background, the larger a change must be before you notice it, and this is Weber's law. Dualism is about mind and body. Mental chemistry is about how ideas combine. The blank slate is about where knowledge comes from.
 :::
 
 ## 1.4 Indian psychological thought: the starting picture [core][starting]
-India did not have "psychology departments" until the twentieth century, but it had thousands of years of careful thinking about the **mind, the self, consciousness, suffering and how to change**. Scholars such as **K. Ramakrishna Rao, Anand Paranjpe and Ajit Dalal** define **Indian psychology** as psychology **rooted in the Indian traditions of thought and practice**, not simply psychology done in India by Indians.
+Two thousand years before that room in Leipzig, thinkers in India were already asking what the mind is, why people suffer and how a mind can change. They had no laboratories. They had debate, careful observation of their own minds, and methods of practice that were handed on for centuries.
 
-### Where the ideas come from
-- **The Vedas and Upanishads**: early texts on the self (atman), consciousness and ultimate reality (Brahman).
-- **The six classical systems (darshanas)**: "darshana" means a way of seeing. They come in three pairs:
-| Pair | System and its founding text or figure | Main psychological interest |
-|---|---|---|
-| 1 | **Nyaya** (Gautama) and **Vaisheshika** (Kanada) | Logic, valid knowledge, categories of reality |
-| 2 | **Samkhya** (Kapila) and **Yoga** (Patanjali) | Consciousness versus nature, the three gunas, mental states and their control |
-| 3 | **Mimamsa** (Jaimini) and **Vedanta** (Badarayana) | Ritual and duty; the self and reality |
-- **Heterodox (nastika) systems** that do not accept Vedic authority: **Buddhism**, **Jainism** and the materialist **Charvaka (Lokayata)**.
-- **Later traditions**: the **Bhagavad Gita**, Bhakti movements, **Sufism**, and modern thinkers such as **Sri Aurobindo** and Swami Vivekananda.
+### What "Indian psychology" means
+It does not mean "psychology done in India". Most of that is Western psychology with Indian participants. The scholars **K. Ramakrishna Rao, Anand Paranjpe and Ajit Dalal** use the term for a psychology that is **rooted in the Indian traditions of thought and practice**.
 
-### What Indian thought emphasises
-| Emphasis | Typical Western academic psychology | Indian traditions |
+These traditions are many, and they disagree with each other. Learn them as ideas to be understood and tested. You need not share a belief to study it. You also should not mock a belief that a client lives by.
+
+### The six systems, in three pairs
+A classical system of thought is called a **darshana**, a way of seeing. Six of them accept the authority of the Vedas. They come in pairs, so you learn three things, not six.
+
+| Pair | Founders by tradition | What it gives psychology |
 |---|---|---|
-| Goal | Explain and predict behaviour | Understand and **transform** the self; freedom from suffering (moksha) |
-| Consciousness | Product of the brain; one topic among many | Fundamental; the central topic |
-| Self | A construct: self-concept, identity | Layers of self; a deeper self (atman) behind the changing ego |
-| Method | Third-person observation and experiment | Also **first-person**, trained contemplation (meditation, self-inquiry) |
-| Good life | Wellbeing, adjustment | Equanimity, non-attachment, wisdom, service |
+| **Nyaya** and **Vaisheshika** | Gautama, Kanada | Logic, how we know |
+| **Samkhya** and **Yoga** | Kapila, Patanjali | Mind and consciousness, training the mind |
+| **Mimamsa** and **Vedanta** | Jaimini, Badarayana | Duty, the self and reality |
+
+Three other systems do **not** accept the Vedas as an authority: **Buddhism**, **Jainism** and the materialists, called **Charvaka** or Lokayata. They are called **nastika**. Here the word means that they do not follow the Vedas. It does not simply mean "atheist".
+
+### Before and after the systems
+The oldest questions stand in the **Vedas and Upanishads**: what is the self, the **atman**, and what is the ground of everything, **Brahman**? Later came the **Bhagavad Gita**, the songs of the Bhakti poets, and **Sufism**, which grew within Islam and took deep root in India. In modern times came Swami Vivekananda and **Sri Aurobindo**.
+
+### What is different about them?
+Compare the two columns as emphases, not as "West" and "East" in a fight. There are exceptions on both sides.
 
 :::widget compare
 {"title": "Two traditions, two emphases", "a": {"label": "Western academic psychology", "points": ["Goal: explain and predict behaviour", "Consciousness: a product of the brain", "Self: a construct such as self-concept", "Method: third-person observation and experiment", "Good life: wellbeing and adjustment"], "summary": "Strong on measurement, testing and replication."}, "b": {"label": "Indian traditions", "points": ["Goal: understand and transform the self", "Consciousness: fundamental, the central topic", "Self: layers, with a deeper atman behind the ego", "Method: also trained first-person contemplation", "Good life: equanimity, non-attachment, wisdom"], "summary": "Strong on inner experience and on practices for changing it."}, "caption": "The two are not rivals. Mindfulness research is one place where they have already met."}
 :::
 
-### Two ideas you will meet everywhere
-**The three gunas (triguna)**, from Samkhya: everything in nature, including the mind, is a mix of three qualities:
-- **Sattva**: clarity, calm, balance, knowledge, goodness.
-- **Rajas**: activity, passion, restlessness, desire.
-- **Tamas**: inertia, dullness, confusion, heaviness.
+One difference is worth keeping. A textbook of psychology wants to **describe** you. Most Indian traditions want to **change** you, and they treat the change itself as a way of knowing.
 
-All three are always present; their balance shifts with food, habits, company and practice.
-
-**The five sheaths (panchakosha)**, from the **Taittiriya Upanishad**: the person is pictured as five nested layers, from the outermost to the innermost:
-1. **Annamaya kosha**: the physical body, "made of food".
-2. **Pranamaya kosha**: the vital layer of breath and energy.
-3. **Manomaya kosha**: the mind of thoughts, feelings and senses.
-4. **Vijnanamaya kosha**: the discerning intellect and wisdom.
-5. **Anandamaya kosha**: the layer of bliss, closest to the self.
-
-:::widget figure
-{"id": "panchakosha"}
-:::
-
-
-:::widget layers
-{
-  "title": "The five koshas (sheaths) of the person",
-  "shape": "rings",
-  "layers": [
-    { "label": "Anandamaya kosha", "detail": "The sheath of bliss, closest to the self." },
-    { "label": "Vijnanamaya kosha", "detail": "The discerning intellect, wisdom and judgement." },
-    { "label": "Manomaya kosha", "detail": "The mind of thoughts, feelings and the senses." },
-    { "label": "Pranamaya kosha", "detail": "The vital layer: breath and energy." },
-    { "label": "Annamaya kosha", "detail": "The physical body, 'made of food'. The outermost sheath." }
-  ],
-  "caption": "From the Taittiriya Upanishad. Yoga therapy plans care at every ring."
-}
-:::
+### Three gunas
+From Samkhya comes an idea that you will meet everywhere. All of nature, the mind included, is woven from three qualities, the **gunas**. Tap each.
 
 :::widget layers
 {
@@ -463,9 +496,7 @@ All three are always present; their balance shifts with food, habits, company an
 }
 :::
 
-:::example Panchakosha in a Bengaluru yoga university
-At **S-VYASA** (Swami Vivekananda Yoga Anusandhana Samsthana), near Bengaluru, an **Integrated Approach to Yoga Therapy** plans treatment across all five koshas: postures and diet for the body, breathing practices for the vital layer, relaxation and devotional chanting for the mind, counselling and self-study for the intellect, and service and joy for the innermost layer. Trials from this group report benefits in anxiety, depression and chronic illness, though many are small. The model gives a biopsychosocial-spiritual map in Indian terms.
-:::
+Now recognise them in people.
 
 :::widget sort
 {
@@ -482,12 +513,47 @@ At **S-VYASA** (Swami Vivekananda Yoga Anusandhana Samsthana), near Bengaluru, a
 }
 :::
 
-:::trap Gunas are not doshas
-The **three gunas** (sattva, rajas, tamas) are qualities of mind and nature from **Samkhya**. The **three doshas** (vata, pitta, kapha) are bodily humours from **Ayurveda**. Exams mix them up deliberately. Also, gunas are not simply "good, average, bad": rajas drives all action, and some tamas is needed for rest and sleep.
+:::trap Gunas are not doshas, and not grades
+**Sattva, rajas and tamas** are qualities of mind and nature, from Samkhya. **Vata, pitta and kapha** are the **doshas**, bodily principles from Ayurveda. And the gunas are not "good, average, bad". Without rajas nobody would act. Without some tamas nobody would sleep.
 :::
 
-:::clinician
-Distinguish three terms that the literature often blurs: (1) **psychology in India** (the discipline as practised in Indian institutions, largely Western in origin); (2) **indigenous Indian psychology** (concepts and methods drawn from Indian culture and life, studied empirically); and (3) **Indian psychology** in the narrower sense developed by Rao, Paranjpe and Dalal, a psychology derived from classical Indian thought, which treats consciousness as primary and gives first-person, transformative methods a legitimate place. The Pondicherry **Manifesto of Indian Psychology** (2002) argued for this third sense. Critics (discussed in Part III) warn that the label can privilege Sanskritic, Brahminical and Hindu texts over Buddhist, Jain, Islamic, Dalit, tribal and folk traditions, and that some claims are framed in ways that resist testing. A balanced PG answer presents Indian psychology as a source of theory, method and practice that should be tested and debated like any other.
+As a theory of personality they are explained in [[Indian views of personality -> personality-theories/3.3]].
+
+### Five sheaths
+The **Taittiriya Upanishad** pictures a person as five layers, one inside the other, like the skins of an onion. Each is a **kosha**, a sheath. The model is called **panchakosha**, five sheaths. Go from the outside in.
+
+:::widget layers
+{
+  "title": "The five koshas (sheaths) of the person",
+  "shape": "rings",
+  "layers": [
+    { "label": "Anandamaya kosha", "detail": "The sheath of bliss, closest to the self." },
+    { "label": "Vijnanamaya kosha", "detail": "The discerning intellect, wisdom and judgement." },
+    { "label": "Manomaya kosha", "detail": "The mind of thoughts, feelings and the senses." },
+    { "label": "Pranamaya kosha", "detail": "The vital layer: breath and energy." },
+    { "label": "Annamaya kosha", "detail": "The physical body, 'made of food'. The outermost sheath." }
+  ],
+  "caption": "From the Taittiriya Upanishad. Yoga therapy plans care at every ring."
+}
+:::
+
+You have already met a cousin of this picture: the three rings of body, mind and society. The koshas add breath on the outside, and wisdom and joy on the inside.
+
+### The sheaths in use
+:::example A yoga university near Bengaluru
+At S-VYASA, treatment is planned for all five layers. For the body there are postures and diet. For the breath there is pranayama. For the mind there are relaxation and devotional song. For wisdom there are talks and self-study, and for joy there is service.
+:::
+
+Studies from this group report less anxiety and low mood. Many are small, and some come from the people who teach the method. So it is promising and not proven, and it stands **beside** needed treatment, not in its place. Use the figure to test your memory.
+
+:::widget figure
+{"id": "panchakosha"}
+:::
+
+:::deeper Three terms that are often mixed up
+**Psychology in India** is the subject as it is taught in Indian universities, mostly of Western origin. **Indigenous psychology** builds ideas from Indian life and tests them, for example how a good boss behaves in Patna. **Indian psychology** in the narrow sense grows out of classical thought, and takes consciousness as its starting point.
+
+Critics point out that the last often means Sanskrit and Hindu texts, and leaves out much of India. Part III returns to this.
 :::
 
 :::recall
@@ -505,14 +571,21 @@ Q: Which of these is NOT one of the three gunas?
 - *Pitta
 - Rajas
 - Tamas
-> Pitta is an Ayurvedic dosha, not a guna.
+> Pitta is a dosha from Ayurveda, so it is not a guna. Sattva, rajas and tamas are the three gunas of Samkhya.
 
 Q: In the panchakosha model, the layer of thoughts, emotions and the senses is:
 - *Manomaya kosha
 - Annamaya kosha
 - Pranamaya kosha
 - Vijnanamaya kosha
-> Manomaya is the mental-emotional layer; vijnanamaya is the discerning intellect.
+> Thoughts, feelings and the senses belong to the manomaya kosha. Annamaya is the body. Pranamaya is breath and vital energy. Vijnanamaya is the layer of wisdom and judgement.
+
+Q: A client says, "Doctor, I have become tamasic. I lie in bed all day, nothing interests me and I have stopped eating." What is the best next step?
+- Agree that tamas is high, and advise lighter food and earlier rising
+- Explain that the gunas are not scientific, and change the subject
+- *Take her word seriously, and also assess for depression and for safety
+- Tell her that some tamas is useful, because everyone needs to sleep
+> Her word tells you how she understands it, and the signs she names may be depression, so you assess it and ask about safety. Advice on food alone could miss a serious illness. Dismissing the gunas closes the conversation. That some tamas is needed for sleep is true, and it does not help her now.
 :::
 
 ## 1.5 Level check · Starting [core][starting]
@@ -524,229 +597,114 @@ Q: The modern definition of psychology is the scientific study of:
 - Conscious experience only
 - *Behaviour and mental processes
 - Observable behaviour only
-> Both behaviour and inferred mental processes.
+> The modern definition includes behaviour and mental processes. The soul was the subject in ancient times. Conscious experience only was the view of the late 1800s. Observable behaviour only was Watson's view.
 
 Q: "The science of mental life" is the definition given by:
 - Watson
 - Skinner
 - Wundt
 - *William James
-> James, Principles of Psychology (1890).
+> The phrase comes from William James's textbook of 1890. Watson and Skinner spoke of behaviour. Wundt spoke of immediate experience.
 
 Q: Predicting which students are most likely to develop severe exam anxiety serves which goal?
 - Describe
 - *Predict
 - Explain
 - Control
-> Forecasting who or when is prediction.
+> Saying beforehand who will be anxious is prediction. Describing says how many are. Explaining says why. Control would mean helping them to be less anxious.
 
 Q: Explaining a child's aggression through hostile attribution bias is which perspective?
 - *Cognitive
 - Behavioural
 - Biological
 - Humanistic
-> Interpretations and beliefs are the cognitive perspective.
+> Reading accidents as attacks is a way of thinking, so the perspective is cognitive. The behavioural view would look at rewards. The biological view would look at brain and body. The humanistic view would look at acceptance and growth.
 
 Q: Students who sleep more tend to get better marks. The best conclusion is:
 - *The two are related, but the cause is unknown without an experiment
 - Sleep causes better marks
 - Good marks cause better sleep
 - There is no relationship
-> Correlation does not establish causation.
+> Two things that go together may be linked in several ways, so the cause stays unknown without an experiment. That sleep causes good marks, or good marks cause sleep, are only two of the possibilities. A relationship does exist.
 
 Q: In an experiment, the variable the researcher manipulates is the:
 - Dependent variable
 - *Independent variable
 - Confounding variable
 - Control variable
-> The IV is the presumed cause.
+> What the researcher changes is the independent variable. The dependent variable is measured. A confounding variable is an unwanted difference between the groups. A control variable is kept the same.
 
 Q: Workers who improve their output simply because they know they are being studied show:
 - Observer bias
 - Social desirability
 - *The Hawthorne effect
 - A cohort effect
-> Reactivity to being observed.
+> Working better because of being watched is the Hawthorne effect. Observer bias is a fault of the observer. Social desirability means giving answers that look good. A cohort effect is a difference between generations.
 
 Q: The idea that the mind is a blank slate at birth comes from:
 - Plato
 - Descartes
 - Kant
 - *John Locke
-> Tabula rasa.
+> The blank slate, tabula rasa, is Locke's picture. Plato believed in knowledge from birth. Descartes also believed in some inborn ideas. Kant thought that the mind brings its own forms.
 
 Q: Who proposed that mind and body are separate substances that interact?
 - Aristotle
 - Hume
 - Fechner
 - *Descartes
-> Cartesian dualism.
+> Two substances that act on each other: that is Descartes. Aristotle saw the soul as the form of the living body. Hume was an empiricist who wrote on association. Fechner measured sensation.
 
 Q: The first formal psychology laboratory was founded in:
 - 1860, by Fechner
 - *1879, by Wundt in Leipzig
 - 1890, by James at Harvard
 - 1913, by Watson
-> 1879 is the conventional birth date of experimental psychology.
+> The conventional date is 1879, with Wundt in Leipzig. In 1860 Fechner published his work on psychophysics. In 1890 James published his textbook. In 1913 Watson wrote his manifesto.
 
 Q: If the Weber fraction for weight is 2%, the just noticeable difference for a 1,000 g weight is about:
 - 2 g
 - *20 g
 - 200 g
 - 2,000 g
-> 2% of 1,000 g is 20 g.
+> Two per cent of 1,000 grams is 20 grams. Two grams would be 0.2 per cent. The other two figures are 20 and 200 per cent.
 
 Q: Nonsense syllables were used to study memory by:
 - *Ebbinghaus
 - Galton
 - Wundt
 - Helmholtz
-> Ebbinghaus, 1885.
+> Ebbinghaus used nonsense syllables to study memory. Galton studied differences between people. Wundt studied immediate experience. Helmholtz measured the speed of nerves.
 
 Q: Which pair of darshanas is correctly matched?
 - Nyaya with Vedanta
 - Mimamsa with Vaisheshika
 - *Samkhya with Yoga
 - Yoga with Charvaka
-> The pairs are Nyaya-Vaisheshika, Samkhya-Yoga, Mimamsa-Vedanta.
+> Samkhya and Yoga are a pair. Nyaya goes with Vaisheshika, and Mimamsa with Vedanta. Charvaka stands outside the six.
 
 Q: Restlessness, passion and drive to act are qualities of:
 - Sattva
 - *Rajas
 - Tamas
 - Kapha
-> Rajas is the active, restless guna.
+> Restless drive is rajas. Sattva is clear and calm. Tamas is heavy and dull. Kapha is a dosha from Ayurveda, not a guna.
 
 Q: The innermost of the five koshas is:
 - Annamaya
 - Manomaya
 - *Anandamaya
 - Vijnanamaya
-> The sheath of bliss.
+> The innermost sheath is anandamaya, the layer of joy. Annamaya is the outermost. Manomaya and vijnanamaya lie between them.
 :::
 
 # Part II · Beginner: the schools and the Indian systems
 
 ## 2.1 The first schools: structuralism, functionalism and behaviourism [core][beginner]
-In its first decades psychology was a set of competing **schools**, each with its own subject matter, method and aims.
+Psychology now had a laboratory. It had no agreement on what to study in it. For fifty years several **schools** argued. A school is a group with its own subject, its own method and its own enemies. Ask three questions of each: What do they study? How? And what did they get wrong?
 
-### Structuralism: the elements of the mind
-**Edward Bradford Titchener**, an Englishman trained by Wundt, set up structuralism at **Cornell University**. He asked: **what is consciousness made of?** His answer: three elements:
-- **Sensations** (the elements of perception),
-- **Images** (the elements of ideas),
-- **Affections** (the elements of emotion; only pleasant or unpleasant).
-
-Each element has attributes such as quality, intensity, duration and clearness. His method was strict **introspection** by trained observers, who had to avoid the **stimulus error**: describing the object ("a book") instead of the raw experience ("a patch of red, rectangular, bright").
-
-:::widget compare
-{"title": "Structuralism or functionalism?", "a": {"label": "Structuralism", "points": ["Titchener, at Cornell", "What is consciousness made of?", "Sensations, images and affections", "Trained introspection, avoiding the stimulus error", "Adult human minds only"], "summary": "Structuralism broke the mind into elements, and died with Titchener largely because introspection could not settle disputes."}, "b": {"label": "Functionalism", "points": ["James, Dewey, Angell and Carr", "What is consciousness for?", "A continuous stream that helps us adapt", "Many methods, including tests and observation", "Animals, children, individual differences, education"], "summary": "Functionalism, shaped by Darwin, widened psychology and gave rise to applied psychology."}}
-:::
-
-Structuralism faded after Titchener's death in 1927. Its legacy: it made psychology an experimental science and gave the other schools something to rebel against.
-
-:::trap Wundt is not a structuralist
-Titchener labelled himself a structuralist and presented his work as Wundt's. Wundt called his own approach **voluntarism** and stressed the mind's active, organising role (apperception) and cultural psychology. Exams set "Wundt founded structuralism" as a trap; the safer answer is **Titchener**.
-:::
-
-
-:::widget flow
-{
-  "title": "Structuralism: breaking experience into elements",
-  "layout": "tree",
-  "nodes": [
-    { "id": "c", "label": "Conscious experience", "detail": "Titchener's subject matter, studied by trained introspection." },
-    { "id": "s", "label": "Sensations", "parent": "c", "detail": "Elements of perception: a patch of red, a tone." },
-    { "id": "i", "label": "Images", "parent": "c", "detail": "Elements of ideas: the remembered red." },
-    { "id": "a", "label": "Affections", "parent": "c", "detail": "Elements of feeling: only pleasant or unpleasant." },
-    { "id": "attr", "label": "Attributes of each element", "parent": "s", "detail": "Quality, intensity, duration, clearness." }
-  ],
-  "caption": "Titchener's map of the mind. The method could not settle disagreements between laboratories, which helped bring the school down."
-}
-:::
-
-### Functionalism: what the mind is for
-American psychologists, influenced by **Darwin**, asked a different question: **what is consciousness for?** How does it help us adapt?
-- **William James**: consciousness is a continuous **stream**, not a set of elements; it is personal, changing and selective; **habit** frees attention.
-- **John Dewey**'s paper on the **reflex arc** (1896) argued that stimulus and response form a coordinated whole, not separate parts.
-- **James Rowland Angell** and **Harvey Carr** at the **University of Chicago** made functionalism a school.
-- Functionalism widened psychology to include **animals, children, abnormal people, individual differences, mental testing and education**, and gave rise to applied psychology.
-
-:::widget sort
-{
-  "prompt": "Structuralism or functionalism?",
-  "buckets": ["Structuralism", "Functionalism"],
-  "items": [
-    { "text": "Break conscious experience into sensations, images and affections", "bucket": 0 },
-    { "text": "Ask how a mental process helps a person adapt", "bucket": 1 },
-    { "text": "Avoid the stimulus error", "bucket": 0 },
-    { "text": "Consciousness is a stream, not a set of blocks", "bucket": 1 },
-    { "text": "Study children, animals and mental tests", "bucket": 1 },
-    { "text": "Associated with Titchener at Cornell", "bucket": 0 }
-  ]
-}
-:::
-
-### Behaviourism: only what can be observed
-**John B. Watson**'s **behaviourist manifesto** (1913) declared that psychology should be the objective, experimental study of **observable behaviour**; its goal is the **prediction and control** of behaviour; consciousness and introspection have no place. Watson drew on:
-- **Ivan Pavlov**'s **classical conditioning** in dogs (a neutral stimulus paired with food comes to trigger salivation).
-- **Edward Thorndike**'s **law of effect** (1898, cats in puzzle boxes): responses followed by satisfaction are stamped in.
-
-Watson and Rosalie Rayner's **"Little Albert"** study (1920) conditioned an infant to fear a white rat; it is now an example of unethical research.
-
-Later **neo-behaviourists** refined the approach:
-- **B. F. Skinner**: **operant conditioning**, reinforcement schedules, radical behaviourism (private events exist but obey the same laws).
-- **Clark Hull**: a formal hypothetico-deductive theory of learning and drive.
-- **Edward Tolman**: **purposive behaviourism**, **cognitive maps** and **latent learning** in rats, a bridge to cognitive psychology.
-
-Behaviourism dominated American psychology from the 1920s to the 1950s and gave us behaviour therapy, applied behaviour analysis and many teaching methods.
-
-:::widget decide
-{
-  "scene": "In an exam viva in Pune, the examiner asks: “Was behaviourism good or bad for psychology?”",
-  "ask": "Which answer would score best?",
-  "choices": [
-    { "label": "“Bad: it ignored the mind completely and set psychology back.”", "verdict": "ok", "outcome": "The examiner asks, “Then why is behaviour therapy still used?” and you have no answer.", "why": "One-sided. The critique is valid, but behaviourism's methods and therapies were major gains." },
-    { "label": "“It made psychology objective and experimental and produced effective therapies, but by excluding mental processes it could not explain language, thinking or latent learning, which led to the cognitive revolution.”", "verdict": "best", "outcome": "The examiner nods and asks a follow-up about Chomsky.", "why": "Balanced, specific, and it links forward to the next school." },
-    { "label": "“Behaviourism is the same as psychoanalysis.”", "verdict": "harm", "outcome": "The viva goes badly from here.", "why": "They are opposite in method and subject matter." }
-  ]
-}
-:::
-
-:::clinician
-The schools can be compared on four classic dimensions: subject matter, method, unit of analysis and aim. Structuralism: consciousness, analytic introspection, elements, pure science. Functionalism: mental acts and their adaptive use, introspection plus objective methods, functions, practical application. Behaviourism: behaviour, objective observation and experiment, stimulus-response units, prediction and control. Watson's methodological behaviourism (consciousness unscientific to study) differs from Skinner's radical behaviourism (private events are behaviour accessible to one person, governed by the same contingencies). Tolman's latent learning (1930) and cognitive maps (1948) are the standard evidence that behaviourism needed intervening variables, a term Tolman himself introduced.
-:::
-
-:::recall
-1. What were Titchener's three elements of consciousness? || Sensations, images and affections.
-2. What is the stimulus error? || Describing the object (a book) instead of the raw experience.
-3. What question did functionalism ask? || What is consciousness for: how does it help us adapt?
-4. What did Watson's 1913 manifesto demand? || That psychology study only observable behaviour, objectively, with the goal of prediction and control.
-5. What did Tolman's latent learning show? || Rats learn a maze without reward and show it once reward is introduced, implying cognitive maps.
-:::
-
-:::mcq
-Q: Structuralism was founded and named by:
-- *Titchener
-- Wundt
-- James
-- Dewey
-> Titchener at Cornell; Wundt called his approach voluntarism.
-
-Q: Dewey's 1896 paper on the reflex arc is a founding document of:
-- Structuralism
-- *Functionalism
-- Behaviourism
-- Gestalt psychology
-> It argued stimulus and response form a coordinated, adaptive whole.
-
-Q: A rat explores a maze without food for several days. When food is placed at the end, it immediately runs the fastest route. This finding is associated with:
-- Watson
-- Thorndike
-- Skinner
-- *Tolman
-> Latent learning and cognitive maps.
-:::
-
+### The schools in order
+Here is the whole road first, so that you never get lost. Each school begins as an objection to the one before.
 
 :::widget flow
 {
@@ -766,68 +724,215 @@ Q: A rat explores a maze without food for several days. When food is placed at t
 }
 :::
 
-## 2.2 Gestalt, psychoanalysis, humanism and the cognitive revolution [core][beginner]
-### Gestalt psychology: the whole is different from its parts
-In 1912 **Max Wertheimer** published his study of the **phi phenomenon**: two lights flashed one after the other, at the right interval, look like one light moving. The movement is **not in either light**; it is in the pattern. With **Wolfgang Köhler** and **Kurt Koffka**, he founded **Gestalt psychology** ("Gestalt" is German for form or whole) in opposition to structuralism's elements and later to behaviourism's stimulus-response chains.
+### Structuralism: what is experience made of?
+**Edward Titchener**, an Englishman trained by Wundt, worked at **Cornell University** in America. A chemist asks what water is made of. He asked what **consciousness** is made of. His school is called **structuralism**.
 
-Key ideas:
-- **The whole is different from the sum of its parts.**
-- **Laws of perceptual organisation**: proximity, similarity, closure, continuity, common fate, figure-ground, and the overarching **law of Prägnanz** (we see the simplest, most stable form possible).
-- **Insight learning**: Köhler, stranded on Tenerife during World War I, watched chimpanzees such as **Sultan** suddenly solve problems (joining two sticks to reach a banana) after a pause, not by gradual trial and error.
-- **Kurt Lewin** applied Gestalt ideas to motivation and social behaviour (**field theory**: behaviour is a function of the person and the environment, B = f(P, E)).
+He found three elements. **Sensations** are the elements of perceiving. **Images** are the elements of ideas. **Affections** are the elements of feeling, and are only pleasant or unpleasant.
 
-:::example Gestalt on a Diwali night
-A string of small lights flashing one after another along a balcony in Ahmedabad looks like a single light racing around the building. That is the phi phenomenon. Rangoli patterns rely on closure and symmetry: your eye completes the shape even where the powder line breaks.
+:::widget flow
+{
+  "title": "Structuralism: breaking experience into elements",
+  "layout": "tree",
+  "nodes": [
+    { "id": "c", "label": "Conscious experience", "detail": "Titchener's subject matter, studied by trained introspection." },
+    { "id": "s", "label": "Sensations", "parent": "c", "detail": "Elements of perception: a patch of red, a tone." },
+    { "id": "i", "label": "Images", "parent": "c", "detail": "Elements of ideas: the remembered red." },
+    { "id": "a", "label": "Affections", "parent": "c", "detail": "Elements of feeling: only pleasant or unpleasant." },
+    { "id": "attr", "label": "Attributes of each element", "parent": "s", "detail": "Quality, intensity, duration, clearness." }
+  ],
+  "caption": "Titchener's map of the mind. The method could not settle disagreements between laboratories, which helped bring the school down."
+}
 :::
+
+### The stimulus error
+Look at the book beside you and describe it. If you said "a book", Titchener would have shaken his head. You named the **thing**. He wanted the raw experience: "a rectangle of red, bright, with a darker edge." Naming the object instead of the experience is the **stimulus error**.
+
+His observers needed long training to avoid it. That was the weakness. Observers from different laboratories reported different things, and nobody could settle it. Children, animals and people with illness could not take part at all. The school faded after his death in 1927.
+
+:::trap Wundt did not found structuralism
+Titchener presented his work as Wundt's. Wundt called his own approach **voluntarism**, and he stressed the active mind and culture. If you are asked who founded structuralism, answer **Titchener**.
+:::
+
+### Functionalism: what is the mind for?
+**Darwin** had shown that a body part survives because it is useful. American psychologists asked the same about the mind: what is it **for**? This is **functionalism**.
+
+- **William James** said that consciousness is a **stream**, always moving, always choosing. Cutting it into elements is like trying to understand a river by the bucket. **Habit** is useful, because it leaves attention free.
+- **John Dewey** (1896) wrote about the **reflex arc**. A child reaches for a flame and pulls back. Seeing, reaching and being burnt are one act, not separate pieces.
+- **James Angell** and **Harvey Carr** made Chicago the home of the school.
+
+Because it asked what helps people to adapt, functionalism opened the door to children, animals, schools, tests and work.
+
+### Side by side
+:::widget compare
+{"title": "Structuralism or functionalism?", "a": {"label": "Structuralism", "points": ["Titchener, at Cornell", "What is consciousness made of?", "Sensations, images and affections", "Trained introspection, avoiding the stimulus error", "Adult human minds only"], "summary": "Structuralism broke the mind into elements, and died with Titchener largely because introspection could not settle disputes."}, "b": {"label": "Functionalism", "points": ["James, Dewey, Angell and Carr", "What is consciousness for?", "A continuous stream that helps us adapt", "Many methods, including tests and observation", "Animals, children, individual differences, education"], "summary": "Functionalism, shaped by Darwin, widened psychology and gave rise to applied psychology."}}
+:::
+
+If you can say "made of" and "for", you have the difference. Try it.
+
+:::widget sort
+{
+  "prompt": "Structuralism or functionalism?",
+  "buckets": ["Structuralism", "Functionalism"],
+  "items": [
+    { "text": "Break conscious experience into sensations, images and affections", "bucket": 0 },
+    { "text": "Ask how a mental process helps a person adapt", "bucket": 1 },
+    { "text": "Avoid the stimulus error", "bucket": 0 },
+    { "text": "Consciousness is a stream, not a set of blocks", "bucket": 1 },
+    { "text": "Study children, animals and mental tests", "bucket": 1 },
+    { "text": "Associated with Titchener at Cornell", "bucket": 0 }
+  ]
+}
+:::
+
+### Behaviourism: only what can be seen
+In 1913 **John B. Watson** lost patience. His manifesto said that psychology should study only **observable behaviour**, by objective methods. Its goal is to **predict and control** it. Consciousness was out.
+
+He built on two discoveries. **Ivan Pavlov** in Russia had shown that a dog comes to salivate at a signal that has been paired with food. **Edward Thorndike** had put cats into puzzle boxes. He found the **law of effect**: what is followed by satisfaction is more likely to happen again.
+
+In 1920 Watson and Rosalie Rayner taught a baby, "Little Albert", to fear a white rat, and never took the fear away. Today it is an example of what must not be done.
+
+### The later behaviourists
+- **B. F. Skinner** studied how consequences shape behaviour, **operant conditioning**. For him, thoughts exist too. They are behaviour that only one person can observe.
+- **Clark Hull** tried to write learning as formulas.
+- **Edward Tolman** noticed something awkward. Rats walked through a maze without any reward. Later, when food was placed there, they ran straight to it. They had learned **without showing it**: **latent learning**. They seemed to carry a **cognitive map** in the head.
+
+A map in the head is not observable behaviour. With Tolman, the mind came back in by the rear door. The details are in [[cognitive learning -> learning-memory/2.4]].
+
+### Was behaviourism good or bad?
+You are in a viva. What would you say?
+
+:::widget decide
+{
+  "scene": "In an exam viva in Pune, the examiner asks: “Was behaviourism good or bad for psychology?”",
+  "ask": "Which answer would score best?",
+  "choices": [
+    { "label": "“Bad: it ignored the mind completely and set psychology back.”", "verdict": "ok", "outcome": "The examiner asks, “Then why is behaviour therapy still used?” and you have no answer.", "why": "One-sided. The critique is valid, but behaviourism's methods and therapies were major gains." },
+    { "label": "“It made psychology objective and experimental and produced effective therapies, but by excluding mental processes it could not explain language, thinking or latent learning, which led to the cognitive revolution.”", "verdict": "best", "outcome": "The examiner nods and asks a follow-up about Chomsky.", "why": "Balanced, specific, and it links forward to the next school." },
+    { "label": "“Behaviourism is the same as psychoanalysis.”", "verdict": "harm", "outcome": "The viva goes badly from here.", "why": "They are opposite in method and subject matter." }
+  ]
+}
+:::
+
+That pattern works for every school: what it gave, what it missed, and who objected.
+
+:::deeper Two kinds of behaviourism
+Watson's is called **methodological**: the mind may exist, but science cannot study it. Skinner's is called **radical**, which means "down to the root". Thinking and feeling are included, and they follow the same laws as any other behaviour.
+
+Tolman needed a word for things such as "expecting food" that lie between stimulus and response. He called them **intervening variables**. Much of modern psychology is about them.
+:::
+
+:::recall
+1. What were Titchener's three elements of consciousness? || Sensations, images and affections.
+2. What is the stimulus error? || Describing the object (a book) instead of the raw experience.
+3. What question did functionalism ask? || What is consciousness for: how does it help us adapt?
+4. What did Watson's 1913 manifesto demand? || That psychology study only observable behaviour, objectively, with the goal of prediction and control.
+5. What did Tolman's latent learning show? || Rats learn a maze without reward and show it once reward is introduced, implying cognitive maps.
+:::
+
+:::mcq
+Q: Structuralism was founded and named by:
+- *Titchener
+- Wundt
+- James
+- Dewey
+> Titchener named and led structuralism. Wundt called his own approach voluntarism. James and Dewey belong to functionalism.
+
+Q: Dewey's 1896 paper on the reflex arc is a founding document of:
+- Structuralism
+- *Functionalism
+- Behaviourism
+- Gestalt psychology
+> Dewey saw stimulus and response as one useful act, a founding idea of functionalism. Structuralism would have cut the act into elements. Behaviourism came later, with Watson. Gestalt psychology began in Germany with Wertheimer.
+
+Q: A rat explores a maze without food for several days. When food is placed at the end, it immediately runs the fastest route. This finding is associated with:
+- Watson
+- Thorndike
+- Skinner
+- *Tolman
+> Learning without reward, shown only when food appears, is Tolman's latent learning. Watson studied conditioning. Thorndike's cats learned through satisfaction. Skinner worked with consequences.
+
+Q: A teacher says, "I don't care what happens in Ravi's head. I will count how often he leaves his seat, and change what follows." Which school does she follow?
+- Structuralism, because she breaks his behaviour into its smallest elements
+- Functionalism, because she asks how his restlessness helps him to adapt
+- Gestalt, because she looks at the whole pattern of the classroom at once
+- *Behaviourism, because she counts what is visible and changes consequences
+> She counts visible behaviour and changes what follows it, which is behaviourism. Structuralism broke experience into elements, not behaviour. Functionalism would ask what leaving the seat is good for. Gestalt psychology would ask how the parts form a whole.
+:::
+
+## 2.2 Gestalt, psychoanalysis, humanism and the cognitive revolution [core][beginner]
+The first three schools fought in America and England. Now go back to 1912. In Germany, a young man on a train had an idea about blinking lights. In Vienna, a doctor was listening to patients. Neither cared much for counting elements.
+
+### Gestalt: more than parts
+**Max Wertheimer** showed two lights, one after the other. At the right speed, people saw **one light moving**. No light had moved. The movement was in neither lamp. It was in the **pattern**. This is the **phi phenomenon**, and films depend on something very like it.
+
+:::example On a balcony in Ahmedabad
+At Diwali a string of small lights blinks one after another. You see one light running round the building. If you studied each bulb for years, you would never find the running light.
+:::
+
+With **Wolfgang Köhler** and **Kurt Koffka** he founded **Gestalt psychology**. Gestalt is German for form, or whole. Its motto: **the whole is different from the sum of its parts.**
+
+### We complete what is missing
+What do you see here that is not on the page?
 
 :::widget figure
 {"id": "kanizsa-triangle"}
 :::
 
-### Psychoanalysis
-**Sigmund Freud**, a Viennese neurologist, developed psychoanalysis from his work with patients with "hysteria" (conversion symptoms). His great book on dreams appeared in 1900. Psychoanalysis differed from the academic schools: it came from the **clinic**, not the laboratory; it centred on the **unconscious**, conflict, sexuality and early childhood; and its method was **free association** and interpretation. The detailed theory is in the defences and psychodynamics modules. For this module, know its place: one of the **four founding paths** in Indian postgraduate syllabi, a "first force", and the source of much of clinical psychology.
+The mind organises by rules. Things that are near each other, look alike, or move together are seen as one group. These rules are called **proximity, similarity** and **common fate**. We follow smooth lines (**continuity**), close gaps (**closure**), and separate a **figure** from its **ground**. Above them all stands **Prägnanz**: we see the simplest and most stable form possible. More in [[making sense of shapes -> sensation-perception/1.4]].
 
+### Insight, and a field of forces
+During the First World War Köhler was on the island of Tenerife with a group of chimpanzees. A banana lay out of reach. **Sultan** tried, stopped, and sat. Suddenly he joined two sticks and pulled it in. This is **insight learning**: the problem is seen in a new way, all at once.
 
-:::widget layers
-{
-  "title": "Freud's topographic model",
-  "shape": "iceberg",
-  "layers": [
-    { "label": "Conscious", "detail": "What you are aware of right now. The tip above the water." },
-    { "label": "Preconscious", "detail": "Not in awareness now but easily recalled: your phone number, yesterday's lunch." },
-    { "label": "Unconscious", "detail": "Wishes, fears and memories kept out of awareness, which still shape feelings and behaviour." }
-  ],
-  "caption": "Most of the mind, Freud argued, lies below the surface. The details are in the psychodynamics module."
-}
+**Kurt Lewin** took the idea to people. Behaviour depends on the **person and the situation together**. He wrote it as B = f(P, E). The quiet boy at school may be the loudest one at cricket.
+
+### Psychoanalysis came from the clinic
+**Sigmund Freud** had no laboratory. He had patients whose symptoms no doctor could explain. He asked them to say whatever came to mind, **free association**, and looked for what was hidden. His subject was the **unconscious**, inner conflict and early childhood.
+
+It is often called the **first force** in psychology. The theory has its own topic.
+
+:::widget link
+{"home":"psychodynamics/1.2","kind":"layers","note":"The iceberg picture shows Freud's first map: conscious, preconscious and unconscious. The part under water is what set him apart from every other school of his time."}
 :::
 
-### Humanistic psychology: the third force
-In the 1950s and 1960s **Abraham Maslow** and **Carl Rogers** described a **"third force"** against behaviourism (which saw people as machines) and psychoanalysis (which saw them as driven by dark forces). Humanistic psychology emphasises:
-- **Free will**, choice and responsibility,
-- **Self-actualisation** and growth (Maslow),
-- The **self-concept**, **unconditional positive regard**, **empathy** and **congruence** (Rogers' person-centred therapy),
-- The **whole person** and subjective experience, studied through phenomenological methods.
+What survived from it, and what did not, is weighed in [[Freud's maps, taken further -> psychodynamics/1.2]].
+
+### The third force
+By the 1950s there were two great answers to the question of why people act. Freud said: hidden drives. The behaviourists said: rewards. **Abraham Maslow** and **Carl Rogers** found both too small.
 
 :::widget flow
 {"title": "The three forces in psychology", "layout": "tree", "nodes": [{"id": "q", "label": "What drives human behaviour?", "detail": "By the middle of the twentieth century, three big answers competed."}, {"id": "p", "label": "First force: psychoanalysis", "parent": "q", "detail": "Freud: unconscious drives and early conflicts. People are pushed by forces they do not see."}, {"id": "b", "label": "Second force: behaviourism", "parent": "q", "detail": "Watson and Skinner: behaviour is shaped by the environment through conditioning. Study only what can be observed."}, {"id": "h", "label": "Third force: humanism", "parent": "q", "detail": "Maslow and Rogers: free will, the self and growth towards self-actualisation. Study the whole person and their experience."}], "caption": "Humanism called itself the third force because it rejected both the 'dark forces' of psychoanalysis and the 'machine' of behaviourism."}
 :::
 
-**Existential psychology** (Rollo May, Viktor Frankl's logotherapy) shares this concern with meaning, freedom, anxiety and death. **Transpersonal psychology** (Maslow later, Stanislav Grof, Ken Wilber) studies experiences beyond the individual ego: peak, mystical and meditative states, and was called the **fourth force**. It draws openly on Indian and Buddhist traditions.
+**Humanistic psychology** speaks of choice, of growth and of **self-actualisation**, becoming what one can be. Rogers turned it into a way of helping: empathy, honesty, and respect without conditions. Read more in [[Rogers and the self -> personality-theories/2.2]].
 
-### The cognitive revolution
-By the 1950s behaviourism could not explain language, problem solving or memory well. Several events turned the field:
-- **George Miller**, "The Magical Number Seven, Plus or Minus Two" (1956): limits of short-term memory.
-- A symposium at **MIT on 11 September 1956**, where Miller, Chomsky, Newell and Simon presented work often taken as the start of cognitive science.
-- **Noam Chomsky**'s **review of Skinner's book on language** (1959): children produce sentences they have never heard, so language cannot be learned by reinforcement alone.
-- **Newell and Simon**'s computer programs that solved problems, and the **computer metaphor** of the mind as an information processor.
-- **Ulric Neisser**'s 1967 textbook gave the new field its name: **cognitive psychology**.
+### Meaning, and beyond the self
+Two neighbours belong here. **Existential psychology** asks how we live with freedom, meaning, loneliness and death. Its names are **Rollo May** and **Viktor Frankl**, who survived the concentration camps and wrote about finding meaning.
 
+**Transpersonal psychology** studies experiences in which the everyday self seems to fall away, as in deep meditation. It borrowed openly from India.
+
+:::mnemonic The forces of psychology
+**First**: psychoanalysis. **Second**: behaviourism. **Third**: humanistic. **Fourth**: some mean transpersonal, others mean multicultural psychology. Say which one you mean.
+:::
+
+### The mind returns
+Behaviourism could not explain how you understand a sentence that you have never heard. In the 1950s several people said so, almost at once.
+
+- **George Miller** (1956) showed that we can hold only about seven items in mind at a time. Later work says about four.
+- On **11 September 1956**, he, **Noam Chomsky**, **Allen Newell** and **Herbert Simon** met at a symposium at MIT. Many call it the birthday of cognitive science.
+- **Chomsky** (1959) attacked Skinner's account of language. Children say things that nobody has rewarded or even said before.
+- **Ulric Neisser** gave the field its name in his 1967 book: **cognitive psychology**.
+
+The picture behind it was new too. The mind takes in information, works on it, stores it and uses it, somewhat like a **computer**. This turn is called the **cognitive revolution**.
+
+### Who came when?
 :::widget timeline
 {"prompt": "Put the founding moments of the big schools of psychology in order.", "events": [{"label": "Wundt's Leipzig laboratory; Titchener later builds structuralism on it", "when": "1879"}, {"label": "James describes the stream of consciousness, the root of functionalism", "when": "1890"}, {"label": "Freud publishes his first major book, on dreams and the unconscious", "when": "1900"}, {"label": "Wertheimer's phi phenomenon starts Gestalt psychology", "when": "1912"}, {"label": "Watson's behaviourist manifesto", "when": "1913"}, {"label": "Maslow and Rogers launch humanistic psychology, the third force", "when": "1950s"}, {"label": "Neisser names cognitive psychology", "when": "1967"}], "why": "Psychoanalysis, Gestalt and behaviourism all appeared within about 15 years of each other. Humanism and the cognitive revolution were reactions, mostly against behaviourism."}
 :::
 
-### Multiculturalism and beyond
-From the 1980s, **multicultural and cross-cultural psychology** argued that most theories were built on narrow samples and that culture shapes the mind (sometimes called a "fourth force" too). Indian indigenous psychology belongs partly to this movement.
+Since the 1980s, **cross-cultural and multicultural** psychology has added an objection of its own. Most of these theories were built on narrow groups of people. Culture shapes the mind too. Part III follows this into India.
+
+### Match the idea to its school
+Ask of each line: does it speak of wholes, of hidden wishes, of growth, or of handling information?
 
 :::widget sort
 {
@@ -844,12 +949,10 @@ From the 1980s, **multicultural and cross-cultural psychology** argued that most
 }
 :::
 
-:::mnemonic The "forces" of psychology
-**First** force: psychoanalysis. **Second**: behaviourism. **Third**: humanistic. **Fourth**: transpersonal (in Maslow's usage), or multicultural (in Pedersen's usage). Say which usage you mean in an answer.
-:::
+:::deeper Four founders, and was it really a revolution?
+Many Indian master's courses name **four founding paths**: Wundt (the laboratory), Freud (the clinic), James (usefulness in life) and Dilthey (understanding meaning). Remember them as four doors into the same house.
 
-:::clinician
-The "four founding paths of academic psychology" in Indian postgraduate syllabi are **Wundt, Freud, James and Dilthey**, framed in Indian syllabus writing as four distinct entry points: experimental-physiological psychology (Wundt), clinical-depth psychology (Freud), pragmatic-functional psychology (James) and interpretive human-science psychology (Dilthey's descriptive and analytic psychology, 1894, and his Verstehen tradition, later developed in phenomenological and hermeneutic psychology). The "cognitive revolution" narrative is itself debated: some historians argue there was no Kuhnian revolution but continuity with Tolman's neo-behaviourism, information theory and cybernetics; others stress the rupture over language (Chomsky). Gestalt's influence runs into perception research, Lewin's social psychology and group dynamics, Gestalt therapy (Perls, a separate tradition with the same name) and modern predictive-coding accounts of perceptual organisation. For long answers, a comparison table of schools on founder, subject matter, method, key concepts, contribution and criticism earns marks quickly.
+As for the "revolution", some historians doubt the word. Tolman had spoken of maps in the head long before, and Gestalt psychologists in Europe had never given up the mind. Perhaps it was less a new country than a return home.
 :::
 
 :::recall
@@ -866,36 +969,44 @@ Q: The Gestalt law that we tend to perceive the simplest, most stable form is th
 - *Prägnanz
 - Common fate
 - Similarity
-> Prägnanz (good form) is the overarching law.
+> Prägnanz means that we see the simplest, most stable form. Proximity groups what is near. Common fate groups what moves together. Similarity groups what looks alike.
 
 Q: Chomsky's 1959 review argued that language cannot be explained by reinforcement because:
 - *Children produce and understand sentences they have never heard
 - Children never imitate adults
 - Language is learned only after age ten
 - Animals can learn grammar
-> Generativity was the key argument against Skinner.
+> Children produce and understand sentences that they have never heard, so reward cannot be the whole story. Children do imitate adults, but this does not explain new sentences. Language is learned long before the age of ten. Animal grammar was not his argument.
+
+Q: Leela stares at a puzzle for ten minutes, moves nothing, then says "Oh!" and solves it in one go. Which idea fits best?
+- The law of effect, because she was rewarded for the right moves
+- *Insight, because she suddenly saw the whole problem in a new way
+- Free association, because she said the first word in her mind
+- Self-actualisation, because she became what she was able to be
+> Nothing was tried out step by step, and the solution came at once, so it is insight. The law of effect needs responses that are followed by satisfaction. Free association is Freud's method of listening. Self-actualisation is about growth as a person, not about a puzzle.
 :::
 
 ## 2.3 Vedanta, the Upanishads and the Bhagavad Gita [core][beginner]
-### The self in the Upanishads
-The **Upanishads** (the oldest roughly 800 to 500 BCE) ask: **who am I?** Their central answer is that behind the changing body, senses and mind there is an unchanging, conscious **self (atman)**, and that this self is ultimately one with **Brahman**, the ground of all reality ("tat tvam asi": you are that).
+From the schools of Europe and America, turn to a question that none of them put in the middle: **who is it that knows?** You notice the traffic, a pain, a worry. Who notices? The Upanishads begin there.
 
-**Vedanta** ("end of the Vedas") systematised these teachings. Its three main schools disagree on how the self relates to Brahman:
-| School | Teacher | Relationship |
+### The self behind the changing mind
+Your body at 5 and your body today are different. So are your thoughts. Yet you say "I" of both. The **Upanishads**, the oldest of them perhaps 2,500 years old or more, say that behind the changing body and mind there is an unchanging, conscious self. They call it **atman**. In the end, they say, it is one with **Brahman**, the ground of all that is. The short form is "**tat tvam asi**", you are that.
+
+This is a claim about reality, not a finding of psychology. As a student you should know it well, and know what kind of claim it is.
+
+### Three schools of Vedanta
+**Vedanta** means "end of the Vedas". Its teachers agree on the texts and disagree on one question: how does the self relate to Brahman?
+
+| School | Teacher | Self and Brahman |
 |---|---|---|
-| **Advaita** (non-dual) | Shankara (around 8th century) | Atman and Brahman are identical; the sense of separateness is **avidya** (ignorance) and **maya** |
-| **Vishishtadvaita** (qualified non-dual) | Ramanuja (11th to 12th century) | Selves are real parts of Brahman, as qualities belong to a substance |
-| **Dvaita** (dual) | Madhva (13th century) | Selves and Brahman are eternally distinct |
+| **Advaita**, non-dual | Shankara | One and the same |
+| **Vishishtadvaita**, qualified non-dual | Ramanuja | The self is a real part of Brahman |
+| **Dvaita**, dual | Madhva | Two, for ever |
+
+If they are one, why do I feel separate? Shankara answers: through **avidya**, not knowing, which goes together with **maya**, appearance. In dim light you take a rope for a snake. Your fear is real. The snake is not.
 
 ### Four states of consciousness
-The **Mandukya Upanishad** describes four states:
-1. **Jagrat**: waking, aware of the outer world.
-2. **Svapna**: dreaming, aware of an inner world.
-3. **Sushupti**: deep dreamless sleep, with no objects but (it is argued) a residual awareness, since we later say "I slept well".
-4. **Turiya**: "the fourth", pure consciousness that underlies and witnesses the other three.
-
-The idea of a **witness (sakshi)** that observes thoughts without being them has parallels in mindfulness-based and acceptance-based therapies ("you are not your thoughts").
-
+The **Mandukya Upanishad** looks at an ordinary day and night. You are awake. You dream. You sleep without dreams. And it asks: who is there in all three? Read from the bottom up.
 
 :::widget layers
 {
@@ -911,30 +1022,48 @@ The idea of a **witness (sakshi)** that observes thoughts without being them has
 }
 :::
 
-:::widget hypnogram
-{"caption": "Modern sleep science maps a night in stages."}
+The names are **jagrat**, **svapna**, **sushupti** and **turiya**, which simply means "the fourth".
+
+### What a sleep laboratory adds
+Sleep science also finds waking, dreaming and deep sleep. It gives them other names and measures them with electrodes. It has no fourth state on its chart.
+
+:::widget link
+{"home":"psychodynamics/1.2","kind":"hypnogram","note":"Look for deep sleep in the first half of the night. The Upanishad says that you were there too, since in the morning you can say: I slept well."}
 :::
 
-### The inner instrument (antahkarana)
-Vedanta describes the mind as a fourfold **inner instrument**:
-| Part | Function | Modern parallel |
-|---|---|---|
-| **Manas** | Receives sense data, deliberates, doubts | Sensory processing, working memory |
-| **Buddhi** | Decides, discerns, judges | Executive function, judgement |
-| **Ahamkara** | The "I-maker": owns experience as "mine" | Ego, self-concept |
-| **Chitta** | Storehouse of impressions and memories | Long-term memory, implicit memory |
+Some researchers now study long-term meditators who report awareness without any content. That is an honest beginning, and it proves nothing about turiya.
+
+The idea of a **witness**, sakshi, who watches thoughts without **being** them, is easy to use. "I am having the thought that I am useless" is a different sentence from "I am useless." Modern [[mindfulness therapies -> therapies/3.3]] teach the same step.
+
+### The inner instrument
+Vedanta divides the working mind into four parts, together called **antahkarana**, the inner instrument. Take one moment. You see a sweet at a wedding.
+
+- **Manas** receives it and wavers: "Shall I? Shall I not?"
+- **Buddhi** decides: "No, the doctor said no."
+- **Ahamkara**, the I-maker, says: "**I** am someone who keeps his word."
+- **Chitta** stores it, and brings back your grandmother's sweets.
 
 :::widget layers
 {"title": "The fourfold inner instrument (antahkarana)", "shape": "stack", "layers": [{"label": "Manas", "detail": "Receives sense data, deliberates and doubts. Modern parallel: sensory processing and working memory."}, {"label": "Buddhi", "detail": "Decides, discerns and judges. Modern parallel: executive function and judgement."}, {"label": "Ahamkara", "detail": "The 'I-maker' that owns experience as 'mine'. Modern parallel: ego and self-concept."}, {"label": "Chitta", "detail": "The storehouse of impressions (samskaras) and memories. Modern parallel: long-term and implicit memory."}], "caption": "Vedanta sees all four as instruments of a deeper self, not the self itself."}
 :::
 
-### The Bhagavad Gita
-The **Gita** (700 verses in 18 chapters, within the Mahabharata) opens with **Arjuna's despair** (vishada) on the battlefield: trembling, a dry mouth, confusion and a wish to give up. Krishna's teaching that follows is often read as one of the oldest recorded counselling dialogues. Its key psychological ideas:
-- **Sthitaprajna**: the person of steady wisdom, unshaken by pleasure and pain, praise and blame (Chapter 2).
-- **Nishkama karma**: act fully and well, but **without attachment to the fruits** of action (2.47). Indian researchers have studied this as **anasakti** (non-attachment).
-- **Svadharma**: one's own duty, suited to one's nature and role.
-- **Three (or four) paths**: **karma yoga** (action), **jnana yoga** (knowledge), **bhakti yoga** (devotion), and **dhyana yoga** (meditation, Chapter 6).
-- **The gunas** shape food, faith, knowledge, action and character (Chapters 14, 17 and 18).
+The modern parallels in the picture help the memory. They are not matches, and none of the four is a place in the brain. For Vedanta, all four are only **tools** of the self.
+
+### Arjuna cannot fight
+The **Bhagavad Gita**, 700 verses inside the Mahabharata, opens with a man in crisis. **Arjuna** stands between two armies and sees teachers and cousins on the other side. His limbs give way, his mouth is dry, his skin burns, and he puts down his bow. Any clinician would recognise the state.
+
+Krishna does not say, "Pull yourself together." He listens, and then he talks with him for eighteen chapters. Some Indian psychiatrists have read this as one of the oldest records of counselling. It is an interpretation. Krishna also commands, which a counsellor does not do.
+
+### The Gita's ideas for daily life
+- **Nishkama karma**: act fully, without clinging to the result. This is also called **anasakti**, non-attachment. A student who thinks only of the rank cannot read the page in front of her.
+- **Sthitaprajna**: a person of steady wisdom, not thrown about by praise and blame, pleasure and pain.
+- **Svadharma**: the duty that fits one's own nature and place.
+- Paths to the goal: **karma yoga** (action), **jnana yoga** (knowledge), **bhakti yoga** (devotion) and **dhyana yoga** (meditation).
+
+Non-attachment is not indifference. The archer aims with all his skill. He knows that the arrow, once it has left, is no longer in his hand.
+
+### From a thought to a ruin
+Two verses in the second chapter describe how a person falls, link by link. Work through them with modern eyes.
 
 :::widget worked
 {
@@ -951,12 +1080,17 @@ The **Gita** (700 verses in 18 chapters, within the Mahabharata) opens with **Ar
 }
 :::
 
-:::example Anasakti research
-**Pande and Naidu** (1992) developed a measure of **anasakti**, operationalised as effort orientation without concern for outcome, equanimity in success and failure, and selflessness. People higher in anasakti reported less strain under stress, a finding later research has explored in work and health settings. It is a good example of a classical concept turned into a testable construct.
-:::
+Where would you break the chain? Both the Gita and modern research answer: **early**.
 
-:::clinician
-Jeste and Vahia (2008) compared the conception of wisdom in the Gita with modern empirical models (Baltes's Berlin wisdom paradigm; Ardelt's three-dimensional model) and found substantial overlap: emotional regulation, control over desires, decisiveness, love of god, duty and work, self-contentedness, compassion and sacrifice, insight and humility, and knowledge of life. Psychiatrists from Indian traditions (Neki; Balodhi) have discussed the Gita as a model of supportive and directive psychotherapy, with Krishna using normalisation, reframing, values clarification and behavioural activation, though such readings are interpretive. The Mandukya states have been compared with sleep architecture and with research on "minimal phenomenal experience" and pure awareness in long-term meditators (Metzinger; Josipovic), an active but early research area. The antahkarana is a functional model and should not be mapped one-to-one onto brain regions.
+### Can an old idea be measured?
+In 1992 **Pande and Naidu** built a questionnaire for **anasakti**. It asks about working hard without worrying over the outcome, and about staying even in success and failure. People with higher scores reported less strain under stress.
+
+This is how a classical idea becomes something that can be tested. One study like this does not show that non-attachment **causes** calm. It opens the door.
+
+:::deeper Old wisdom, compared with new
+Researchers have searched the Gita for its picture of a wise person and laid it beside modern models of wisdom. Much is shared: calm feelings, control of desire, decisiveness, compassion, humility and knowledge of life. The Gita adds love of God and duty, which modern scales mostly leave out.
+
+A caution on the other side. "Do your duty" can be used to keep people in their place, and svadharma was long tied to caste. Read the text, and also ask who has used it, and for what.
 :::
 
 :::recall
@@ -974,35 +1108,43 @@ Q: In Vedanta, the part of the inner instrument that decides and discerns is:
 - Chitta
 - Ahamkara
 - *Buddhi
-> Buddhi is the discerning intellect.
+> Buddhi decides and discerns. Manas receives and wavers. Chitta stores impressions. Ahamkara says "I" and "mine".
 
 Q: Turiya refers to:
 - Deep dreamless sleep
 - The dream state
 - *Pure consciousness that underlies waking, dreaming and deep sleep
 - The physical body
-> The "fourth" state in the Mandukya Upanishad.
+> Turiya is the fourth, the consciousness said to lie beneath waking, dreaming and deep sleep. Dreamless sleep is sushupti. The dream state is svapna. The physical body is not a state of consciousness.
 
 Q: The concept of anasakti, studied by Pande and Naidu, is drawn from:
 - *The Bhagavad Gita
 - The Yoga Sutras
 - The Natyashastra
 - The Nyaya Sutras
-> Non-attachment to the fruits of action is the Gita's teaching.
+> Working fully without clinging to the result is a teaching of the Bhagavad Gita. The Yoga Sutras speak of a related idea, vairagya. The Natyashastra is about drama and feeling. The Nyaya Sutras are about logic.
+
+Q: Before her finals Pooja decides, "I will prepare as well as I can. The rank is not in my hands." Which idea is she living, and is it the same as not caring?
+- Maya, and it is the same as not caring about the examination
+- Ahamkara, and it differs because she thinks only of her own self
+- *Nishkama karma, and it differs because she still acts with full effort
+- Sushupti, and it is the same because her mind has become very quiet
+> She acts fully and lets go of the result, which is nishkama karma, and full effort is not indifference. Maya is about how things appear. Ahamkara is the sense of "I" and "mine". Sushupti is dreamless sleep.
 :::
 
 ## 2.4 Samkhya and Yoga: nature, consciousness and the disciplined mind [core][beginner]
-### Samkhya: two realities
-**Samkhya** (traditionally founded by **Kapila**; the oldest surviving text is Ishvarakrishna's **Samkhya Karika**) is one of India's oldest systematic philosophies and gives **Yoga** its theory. It is **dualist**:
-- **Purusha**: pure consciousness, the witness. It does nothing and changes not; there are many purushas.
-- **Prakriti**: nature or matter, which includes the body **and the mind**. Prakriti is made of the **three gunas**. When they are in balance, nothing happens; when the balance is disturbed (in the presence of purusha), the world evolves.
+Vedanta says that in the end there is one reality. **Samkhya** says that there are two. It then draws a line in a place that will surprise you.
 
-From prakriti evolve, in order: **mahat or buddhi** (intellect), **ahamkara** (I-sense), **manas** (mind), the five senses of knowledge, five organs of action, five subtle elements and five gross elements. With purusha, there are **25 tattvas** (principles).
+### Your thoughts are part of nature
+We usually draw the line between body and mind. Samkhya, traditionally founded by **Kapila**, draws it between **everything that changes** and **the one who watches**.
 
-The striking psychological point: in Samkhya, **the mind is part of matter**. Thoughts, feelings and the ego are activities of prakriti. Consciousness (purusha) only **witnesses** them. Suffering comes from **confusing** the witness with what it witnesses ("I am angry" instead of "anger is happening and I am aware of it"). Liberation (**kaivalya**, aloneness) comes through **viveka**, discriminating knowledge of the difference.
+- **Prakriti** is nature. It includes stones, bodies, **and also thoughts, feelings and the ego**.
+- **Purusha** is pure consciousness. It does nothing and never changes. It only sees. There are many purushas.
 
-Samkhya names three kinds of suffering: **adhyatmika** (from within: illness, desire, grief), **adhibhautika** (from other beings: injury, conflict) and **adhidaivika** (from nature or fate: floods, earthquakes).
+So your anger belongs to nature, like rain. "I am angry" mixes up the two. "Anger is here, and I see it" keeps them apart. Suffering, says Samkhya, comes from this confusion. Freedom comes from telling them apart, **viveka**.
 
+### How the world unfolds
+Prakriti is woven of the three gunas. While they are in balance, nothing happens. Near purusha the balance is disturbed, and the world unfolds step by step.
 
 :::widget flow
 {
@@ -1020,47 +1162,70 @@ Samkhya names three kinds of suffering: **adhyatmika** (from within: illness, de
 }
 :::
 
-### Patanjali's Yoga Sutras
-The **Yoga Sutras** of **Patanjali** (dates are uncertain, often placed between the 2nd century BCE and the 4th century CE) are 196 short aphorisms in four chapters (**samadhi, sadhana, vibhuti, kaivalya**). Sutra 1.2 defines yoga: **"yogas chitta vritti nirodhah"**: yoga is the **stilling of the fluctuations of the mind**.
+With purusha there are **25 principles**, called **tattvas**. Notice how early the mind appears, and how late matter appears. In Samkhya the finer comes before the coarser.
 
-**The five vrittis (fluctuations)** (1.6):
-1. **Pramana**: correct knowledge (through perception, inference, testimony).
-2. **Viparyaya**: error, false knowledge (seeing a rope as a snake).
-3. **Vikalpa**: verbal construction or imagination with no real object.
-4. **Nidra**: sleep.
-5. **Smriti**: memory.
+### Three sources of suffering
+Samkhya sorts suffering by where it comes from:
+
+- from **within**: illness, desire, grief (**adhyatmika**)
+- from **other beings**: injury, quarrels (**adhibhautika**)
+- from **nature or fate**: floods, earthquakes (**adhidaivika**)
+
+It is a good list to have in mind when you take a history. Ask about all three.
+
+### Yoga is something you do
+Samkhya gives the theory, and **Yoga** gives the practice. In the **Yoga Sutras**, **Patanjali** gathered 196 very short sentences in four chapters. The second one defines yoga: **yogas chitta vritti nirodhah**. Yoga is the **stilling of the movements of the mind**.
+
+There is no word here about bending the body. How do you still the mind? By two things together: **abhyasa**, steady practice, and **vairagya**, letting go. Practice without letting go becomes strain. Letting go without practice becomes laziness.
+
+### Five movements of the mind
+The movements are called **vrittis**, and there are five: right knowledge (**pramana**), error (**viparyaya**), words without an object (**vikalpa**), sleep (**nidra**) and memory (**smriti**). Even right knowledge is a movement. Name each one.
 
 :::widget sort
 {"prompt": "Which of Patanjali's five vrittis (fluctuations of the mind) is each?", "buckets": ["Pramana", "Viparyaya", "Vikalpa", "Nidra", "Smriti"], "items": [{"text": "Seeing smoke on the hill and correctly inferring a fire", "bucket": 0, "why": "Correct knowledge, here by inference."}, {"text": "Seeing a coiled rope at dusk as a snake", "bucket": 1, "why": "Error: false knowledge of a real object."}, {"text": "Thinking about 'the horns of a hare'", "bucket": 2, "why": "A verbal idea with no real object behind it."}, {"text": "Deep dreamless sleep", "bucket": 3, "why": "Nidra is itself counted as a fluctuation."}, {"text": "Recalling your grandmother's kitchen", "bucket": 4, "why": "Bringing back a past impression."}]}
 :::
 
-**Two means** (1.12): **abhyasa** (steady practice) and **vairagya** (non-attachment).
+### Five roots of suffering
+What stirs the mind again and again? Patanjali names five **kleshas**, afflictions. The first is the soil in which the others grow.
 
-**The five kleshas (afflictions)** (2.3), the roots of suffering:
-| Klesha | Meaning | Modern echo |
-|---|---|---|
-| **Avidya** | Ignorance: mistaking the impermanent and non-self for the permanent self | Core cognitive error |
-| **Asmita** | I-am-ness: identifying with mind and body | Over-identification with self-concept |
-| **Raga** | Attachment to pleasure | Craving |
-| **Dvesha** | Aversion to pain | Avoidance |
-| **Abhinivesha** | Clinging to life, fear of death | Existential anxiety |
-
-**Five states of mind (bhumis)** (from Vyasa's classical commentary): **kshipta** (restless, scattered), **mudha** (dull, stupefied), **vikshipta** (distracted, occasionally focused), **ekagra** (one-pointed) and **niruddha** (fully restrained).
-
-### The eight limbs (ashtanga)
-| Limb | Meaning |
+| Klesha | In plain words |
 |---|---|
-| 1. **Yama** | Ethical restraints: non-violence (ahimsa), truthfulness, non-stealing, moderation, non-possessiveness |
-| 2. **Niyama** | Observances: purity, contentment (santosha), discipline (tapas), self-study, surrender to the divine |
-| 3. **Asana** | Steady, comfortable posture |
-| 4. **Pranayama** | Regulation of breath |
-| 5. **Pratyahara** | Withdrawal of the senses from their objects |
-| 6. **Dharana** | Concentration on one point |
-| 7. **Dhyana** | Meditation: unbroken flow of attention |
-| 8. **Samadhi** | Absorption |
+| **Avidya** | Not seeing things as they are |
+| **Asmita** | "I am my body, my job, my marks" |
+| **Raga** | Clinging to what felt good |
+| **Dvesha** | Running from what felt bad |
+| **Abhinivesha** | Clinging to life, fear of death |
 
-The first five are the **outer** limbs; the last three together are called **samyama**.
+Raga and dvesha will remind you of craving and avoidance. See them at work.
 
+:::widget sort
+{
+  "prompt": "Which klesha is at work?",
+  "buckets": ["Raga", "Dvesha", "Asmita", "Abhinivesha"],
+  "items": [
+    { "text": "Checking Instagram again and again for the pleasure of likes", "bucket": 0 },
+    { "text": "Avoiding the dentist for years because of the memory of pain", "bucket": 1 },
+    { "text": "“If I fail this exam, I am nothing.”", "bucket": 2, "why": "Identifying the whole self with a role or result is asmita." },
+    { "text": "Intense fear of death that blocks enjoyment of life", "bucket": 3 },
+    { "text": "Clinging to a relationship because it feels good, though it harms you", "bucket": 0 },
+    { "text": "Refusing to read any message from a critical relative", "bucket": 1 }
+  ]
+}
+:::
+
+### Five conditions of the mind
+An old commentary by **Vyasa** describes how steady a mind can be. The five conditions are called **bhumis**.
+
+1. **Kshipta**: thrown about, restless
+2. **Mudha**: dull, half asleep
+3. **Vikshipta**: steady for a moment, then away again
+4. **Ekagra**: one-pointed
+5. **Niruddha**: fully still
+
+Only the last two are counted as the soil of yoga. Most of us, while reading, live in the third.
+
+### Eight limbs
+The path has eight parts, **ashtanga**. Read the picture from the bottom up: from how you treat others, to the body, to the breath, to attention.
 
 :::widget layers
 {
@@ -1080,24 +1245,14 @@ The first five are the **outer** limbs; the last three together are called **sam
 }
 :::
 
+The first five are the **outer** limbs. The last three, concentration, meditation and absorption, are together called **samyama**. Notice that **not harming** comes before any posture.
+
 :::mnemonic Eight limbs: "Your New Aunt Prefers Peaceful Days Doing Sudoku"
 **Y**ama, **N**iyama, **A**sana, **P**ranayama, **P**ratyahara, **D**harana, **D**hyana, **S**amadhi.
 :::
 
-:::widget sort
-{
-  "prompt": "Which klesha is at work?",
-  "buckets": ["Raga", "Dvesha", "Asmita", "Abhinivesha"],
-  "items": [
-    { "text": "Checking Instagram again and again for the pleasure of likes", "bucket": 0 },
-    { "text": "Avoiding the dentist for years because of the memory of pain", "bucket": 1 },
-    { "text": "“If I fail this exam, I am nothing.”", "bucket": 2, "why": "Identifying the whole self with a role or result is asmita." },
-    { "text": "Intense fear of death that blocks enjoyment of life", "bucket": 3 },
-    { "text": "Clinging to a relationship because it feels good, though it harms you", "bucket": 0 },
-    { "text": "Refusing to read any message from a critical relative", "bucket": 1 }
-  ]
-}
-:::
+### Yoga beside treatment, not instead of it
+A client of yours has been given bad advice. What do you say?
 
 :::widget decide
 {
@@ -1111,8 +1266,14 @@ The first five are the **outer** limbs; the last three together are called **sam
 }
 :::
 
-:::clinician
-Samkhya's metaphysics is unusual among world philosophies in placing mind (buddhi, ahamkara, manas) within matter while keeping consciousness separate, a position that some philosophers of mind compare with modern debates on the "hard problem" (Chalmers): cognitive functions are explainable mechanistically, but subjective awareness is not obviously so. The guna model has been operationalised in several inventories, notably the **Vedic Personality Inventory** (introduced by Wolf in 1998; 56 items, three subscales with adequate internal consistency) and Indian scales developed at NIMHANS and elsewhere; correlations with the Big Five are moderate (sattva with conscientiousness and agreeableness, rajas with extraversion and neuroticism facets, tamas with neuroticism and low conscientiousness), but factor structures vary across samples. Patanjali's vrittis and kleshas map loosely onto CBT concepts (viparyaya as cognitive distortion; raga and dvesha as approach and avoidance), and the bhumis onto attention research (mind-wandering versus sustained attention). Yoga as an adjunct for anxiety and depression has meta-analytic support with high risk of bias; it should not replace evidence-based treatment for moderate to severe disorders.
+:::safety Never stop a medicine suddenly on anyone's word
+Stopping an antidepressant or a benzodiazepine suddenly can bring withdrawal, a relapse, and with benzodiazepines even seizures. Any change is planned with the prescriber. Yoga can be added.
+:::
+
+:::deeper Do the gunas hold up when they are measured?
+Several questionnaires measure sattva, rajas and tamas. One of the best known, the Vedic Personality Inventory, has 56 items. The scores are fairly steady. Sattva goes with being careful and friendly. Tamas goes with low mood and little order.
+
+The trouble comes in the next step. In different groups, the items do not always fall into the same three heaps. And much of what the scales catch is already covered by the five big personality traits. On yoga itself, studies find small to moderate help for low mood and anxiety, and many of the studies are weak.
 :::
 
 :::recall
@@ -1130,54 +1291,67 @@ Q: Seeing a coiled rope in dim light and mistaking it for a snake is which vritt
 - Smriti
 - *Viparyaya
 - Nidra
-> Viparyaya is false knowledge or error.
+> Taking a rope for a snake is error, viparyaya. Pramana would be seeing the rope as a rope. Smriti would be remembering a snake. Nidra is sleep.
 
 Q: In Samkhya, thoughts and emotions belong to:
 - Purusha
 - *Prakriti
 - Neither
 - Both equally
-> Mind is part of prakriti; purusha only witnesses.
+> Thoughts and emotions belong to prakriti, nature. Purusha only witnesses them. So "neither" and "both equally" are wrong for Samkhya.
 
 Q: The fifth limb of yoga, withdrawing the senses from their objects, is:
 - Dharana
 - *Pratyahara
 - Pranayama
 - Dhyana
-> Pratyahara links the outer and inner limbs.
+> Turning the senses away from their objects is pratyahara. Dharana is concentration on one point. Pranayama is regulation of the breath. Dhyana is meditation.
+
+Q: Sana has avoided the phone for months, because calls once brought bad news. "It keeps me calm," she says. Which klesha is it, and which modern idea is closest?
+- Raga, and it is closest to craving for something pleasant
+- Asmita, and it is closest to a very fixed idea of the self
+- *Dvesha, and it is closest to avoidance that keeps fear alive
+- Abhinivesha, and it is closest to a fear of her own death
+> She runs from what once felt bad, which is dvesha, and avoiding keeps the fear alive. Raga would pull her towards something pleasant. Asmita would be "I am a failure". Abhinivesha is the fear of death, and nothing here points to it.
 :::
 
 ## 2.5 Buddhism, Sufism and Integral Yoga [core][beginner]
-Postgraduate syllabi list these three by name, along with the Gita.
+Samkhya said that a silent watcher stands behind the mind. The Buddha looked just as closely and said: I find no such watcher. This section takes up three traditions that ask how a self can change: one from the plains of Bihar, one from the world of Islam, one from modern Pondicherry.
 
-### Buddhism: suffering and its end
-**Siddhartha Gautama** (the Buddha, around the 5th century BCE, in what is now Bihar and Uttar Pradesh) taught a path to end suffering based on careful observation of the mind. Its psychology is so detailed that some scholars call it the first cognitive-behavioural system.
+### The Buddha as a doctor
+**Siddhartha Gautama**, the Buddha, taught around the 5th century BCE. He refused to argue about the origin of the world. A man hit by a poisoned arrow, he said, should not ask first who carved it. Pull it out.
 
-**The Four Noble Truths** work like a medical model:
-| Truth | Medical parallel | Content |
-|---|---|---|
-| 1. **Dukkha** | Diagnosis | Life involves suffering and dissatisfaction |
-| 2. **Samudaya** | Cause | Suffering arises from **craving (tanha)** |
-| 3. **Nirodha** | Prognosis | Suffering can end (nirvana) |
-| 4. **Magga** | Treatment | The **Noble Eightfold Path** |
+His **Four Noble Truths** go in the order that a doctor uses.
 
 :::widget flow
 {"title": "The Four Noble Truths as a medical model", "layout": "chain", "nodes": [{"id": "a", "label": "Dukkha: the diagnosis", "detail": "Life involves suffering and dissatisfaction, including the subtle unease of change and loss."}, {"id": "b", "label": "Samudaya: the cause", "detail": "Suffering arises from craving (tanha): clinging to what is pleasant and pushing away what is not."}, {"id": "c", "label": "Nirodha: the prognosis", "detail": "Suffering can end. The end of craving is nirvana."}, {"id": "d", "label": "Magga: the treatment", "detail": "The Noble Eightfold Path: right view, intention, speech, action, livelihood, effort, mindfulness and concentration."}], "edgeLabels": {"a>b": "why?", "b>c": "can it end?", "c>d": "how?"}, "caption": "Diagnosis, cause, prognosis, treatment: the same order a clinician follows. Mindfulness-based therapies borrow from the last step."}
 :::
 
-**The Eightfold Path** in three groups:
-- **Wisdom (panna)**: right view, right intention.
-- **Ethical conduct (sila)**: right speech, right action, right livelihood.
-- **Mental discipline (samadhi)**: right effort, right **mindfulness (sati)**, right concentration.
+The key word is **tanha**, craving. It means both "I must have it" and "I must get away from it". You know this pair already: raga and dvesha.
 
-**The three marks of existence**: **anicca** (impermanence), **dukkha** (unsatisfactoriness) and **anatta** (no fixed self). The person is not a single unchanging self but five changing **aggregates (skandhas)**: **form** (body), **feeling** (pleasant, unpleasant, neutral), **perception**, **mental formations** (intentions, habits) and **consciousness**.
+### The path in three parts
+The treatment is the **Eightfold Path**. Eight items are easier in three groups:
 
-**The three poisons**: greed (lobha), hatred (dosa) and delusion (moha). Their antidotes include the **four immeasurables (brahmaviharas)**: loving-kindness (metta), compassion (karuna), sympathetic joy (mudita) and equanimity (upekkha).
+- **Wisdom**: right view, right intention
+- **Conduct**: right speech, right action, right livelihood
+- **Training the mind**: right effort, right mindfulness, right concentration
 
-The **Abhidhamma** texts analyse the mind into moments of consciousness and **52 mental factors** (cetasikas), and the **Yogacara** school (Asanga and Vasubandhu) described a "storehouse consciousness" (alaya-vijnana) holding the seeds of habits, an early idea of an unconscious.
+**Mindfulness**, sati, is one item among eight. Today it is often taught by itself. There are two kinds of meditation. **Samatha** makes the mind calm. **Vipassana** looks at how each experience comes and goes.
 
-Two kinds of meditation: **samatha** (calm, concentration) and **vipassana** (insight into impermanence and no-self).
+### No fixed self
+The Buddha named **three marks** of everything that exists: it does not last (**anicca**), it never satisfies fully (**dukkha**), and it has no fixed self (**anatta**).
 
+Then what are you? A bundle of five changing things, the **skandhas**: body, feeling (pleasant, unpleasant or neutral), perception, mental formations such as habits and intentions, and consciousness.
+
+Think of a river. The Sabarmati has a name, and the water is never the same. This is not "I don't exist". It is "I am not a **thing**". A person with depression who says "I am simply a failure, always was" has made a thing out of a river.
+
+### Three poisons and four cures
+Three **poisons** keep suffering going: greed, hatred and delusion. Against them stand four attitudes that can be practised, the **brahmaviharas**: loving-kindness (**metta**), compassion (**karuna**), joy in the joy of others (**mudita**) and equanimity (**upekkha**).
+
+Later Buddhist thinkers went into great detail. The **Abhidhamma** lists 52 mental factors. The **Yogacara** school described a "storehouse consciousness", **alaya-vijnana**, which holds the seeds of old habits. It is one of the earliest ideas of something like an unconscious.
+
+### Where the chain can be cut
+Suffering keeps itself going in a circle. Follow it, and look for the step from **feeling** to **craving**.
 
 :::widget flow
 {
@@ -1198,24 +1372,17 @@ Two kinds of meditation: **samatha** (calm, concentration) and **vipassana** (in
 }
 :::
 
-:::example Vipassana in Tihar Jail
-In 1993 to 1994, under Inspector General **Kiran Bedi**, **Tihar Jail** in Delhi held ten-day Vipassana courses in the tradition taught by **S. N. Goenka** (whose main centre is at Igatpuri, Maharashtra), including one for about a thousand prisoners. Early studies reported less hostility and better wellbeing among participants, and the documentary "Doing Time, Doing Vipassana" brought it to the world. Later prison programmes, such as one in Alabama in the United States, reported similar early findings. The studies were mostly uncontrolled, so they suggest benefit rather than prove it.
+You cannot stop an itch from itching. You can notice the itch and not scratch. That small gap is what mindfulness trains.
+
+### Vipassana in Tihar
+:::example A thousand prisoners sit in silence
+In 1994 the Tihar prison in Delhi, then under Inspector General **Kiran Bedi**, held a ten-day Vipassana course for about a thousand prisoners. It followed the teaching of **S. N. Goenka**. Early reports spoke of less hostility and better mood.
 :::
 
-### Sufism: the transformation of the self
-**Sufism** is the mystical tradition of Islam. It came to India from about the 11th to 12th centuries; the **Chishti** order (**Khwaja Moinuddin Chishti** at Ajmer, **Nizamuddin Auliya** in Delhi) became the most influential. In Ahmedabad, the **Sarkhej Roza** complex grew around the shrine of the Sufi saint Shaikh Ahmed Khattu.
+Most of these studies had no comparison group. Those who sit for ten days may differ from those who do not. So they suggest something, and do not prove it. Long silent courses can also be too much for a person with psychosis, recent trauma or severe depression.
 
-Sufi psychology describes the human being as **nafs** (the lower, ego-self), **qalb** (the heart, centre of spiritual perception), **ruh** (spirit) and **aql** (intellect). The nafs develops through stages; the Qur'an names three:
-1. **Nafs al-ammara**: the commanding self that pushes towards impulses.
-2. **Nafs al-lawwama**: the self-reproaching self, aware of its faults (something like conscience).
-3. **Nafs al-mutma'inna**: the self at peace.
-
-Sufis distinguish **maqamat** (stations), earned through effort (repentance, patience, gratitude, trust, love), from **ahwal** (states), which come as grace. The goal is **fana** (passing away of the ego in the divine) followed by **baqa** (subsistence, returning to life transformed). Practices include **dhikr** (repeated remembrance of God), **muraqaba** (meditation), **sama** (listening to devotional music such as qawwali) and **khidmat** (service).
-
-:::example Dava and Dua in Gujarat
-At the **Mira Datar dargah** in Unava, Mehsana district, families have long brought relatives with mental illness for healing. A Gujarat-based partnership known as **"Dava and Dua"** (medicine and prayer) set up a mental health clinic beside the shrine, so people could receive psychiatric care while continuing their faith practices. After the **Erwadi tragedy** in Tamil Nadu (2001), when chained patients at a dargah died in a fire, such respectful partnerships became a model: work with faith healing rather than against it, and remove restraint and neglect.
-:::
-
+### Sufism: a heart that can be polished
+**Sufism** is the mystical path within Islam. In India the **Chishti** order became the best loved, with **Moinuddin Chishti** in Ajmer and **Nizamuddin Auliya** in Delhi. It speaks of the **qalb**, the heart that can see, the **ruh**, the spirit, the **aql**, the intellect, and the **nafs**, the self that wants. The nafs can grow. Read from the bottom up.
 
 :::widget layers
 {
@@ -1230,30 +1397,21 @@ At the **Mira Datar dargah** in Unava, Mehsana district, families have long brou
 }
 :::
 
-### Integral Yoga: evolving consciousness
-**Sri Aurobindo** (1872 to 1950) worked in the Baroda state service and taught at Baroda College (now Vadodara, Gujarat) before joining the freedom struggle and settling in Pondicherry, where, with **the Mother** (Mirra Alfassa), he developed **Integral Yoga**. Its aim is not to escape the world but to **transform the whole of human nature**: body, life (vital), mind and spirit.
+The middle stage is worth a pause. Reproaching yourself is not the goal, only a stage on the way to peace. Many of our clients are stuck there.
 
-Key ideas:
-- **Consciousness evolves**: matter → life → mind → and beyond, towards higher levels Aurobindo called higher mind, illumined mind, intuition, overmind and **supermind**.
-- **Planes of the person**: the outer being (physical, vital, mental), an **inner being** behind it, and the **psychic being**, the evolving soul that grows across lives and guides the person from within. Below waking awareness lie the **subconscient** and **inconscient**.
-- **Triple transformation**: **psychic** (the inner soul comes forward and guides life), **spiritual** (opening to higher consciousness) and **supramental** (transformation of the whole nature).
-- **Integral education**: education of the physical, vital, mental, psychic and spiritual aspects of the child, practised at the Sri Aurobindo International Centre of Education.
+### Effort and gift
+Sufis separate two things. **Maqamat**, stations, are reached by effort: repentance, patience, gratitude, trust. **Ahwal**, states, come as a gift and pass. At the end stands **fana**, the passing away of the ego in God. After it comes **baqa**: returning to ordinary life, changed.
 
-:::widget sort
-{
-  "prompt": "Which tradition does each concept come from?",
-  "buckets": ["Buddhism", "Sufism", "Integral Yoga"],
-  "items": [
-    { "text": "Anatta: no fixed, unchanging self", "bucket": 0 },
-    { "text": "Nafs al-lawwama: the self-reproaching self", "bucket": 1 },
-    { "text": "The psychic being as the evolving soul", "bucket": 2 },
-    { "text": "Fana and baqa", "bucket": 1 },
-    { "text": "The five skandhas", "bucket": 0 },
-    { "text": "Supermind and the triple transformation", "bucket": 2 }
-  ]
-}
+The practices are **dhikr** (remembering God by repeating his names), **muraqaba** (meditation), **sama** (listening, as to qawwali) and **khidmat** (service).
+
+:::example Medicine and prayer in Gujarat
+Families have long brought ill relatives to the Mira Datar dargah at Unava. A programme called **Dava and Dua**, medicine and prayer, put a mental health clinic beside the shrine. People could take treatment and keep their faith.
 :::
 
+Such partnerships grew after the fire at **Erwadi** in Tamil Nadu in 2001. More than twenty people who had been kept in chains near a dargah died. Prayer and treatment can stand together. **Chains cannot.** They are against the law today.
+
+### Integral Yoga: change everything
+**Sri Aurobindo** (1872 to 1950) taught in Baroda, joined the freedom movement, and later settled in Pondicherry. There he and **the Mother**, Mirra Alfassa, developed **Integral Yoga**. Older paths often turned away from the world. He wanted to **transform** all of human nature, body included.
 
 :::widget layers
 {
@@ -1271,8 +1429,30 @@ Key ideas:
 }
 :::
 
-:::clinician
-Buddhist psychology has had the deepest influence on modern clinical practice: MBSR and MBCT (mindfulness), DBT (mindfulness and radical acceptance, drawn partly from Zen), ACT (self-as-context, defusion), compassion-focused therapy and loving-kindness interventions. The Mind and Life dialogues between the Dalai Lama and scientists (from 1987) helped launch contemplative neuroscience (Davidson, Lutz). Caution: secular mindfulness extracts sati from its ethical framework (sila), which critics call "McMindfulness" (Purser). Sufi concepts have been discussed in Islamic psychology (al-Ghazali's Ihya, with nafs, qalb, ruh and aql as a model of the person) and studied in qawwali and dhikr research on altered states. Aurobindo's psychology has been developed by the **Indian Psychology Institute** in Pondicherry (Matthijs Cornelissen) and by other Indian scholars. Its claims about higher planes are not empirically testable in standard ways, which exam answers should note while explaining its value as a developmental and educational model.
+Behind all these levels he placed the **psychic being**, a soul that grows and guides from within. Change comes in three steps: **psychic**, **spiritual** and **supramental**. His ideas also shaped a kind of schooling, **integral education**, for body, feeling, mind and spirit.
+
+### Which tradition?
+:::widget sort
+{
+  "prompt": "Which tradition does each concept come from?",
+  "buckets": ["Buddhism", "Sufism", "Integral Yoga"],
+  "items": [
+    { "text": "Anatta: no fixed, unchanging self", "bucket": 0 },
+    { "text": "Nafs al-lawwama: the self-reproaching self", "bucket": 1 },
+    { "text": "The psychic being as the evolving soul", "bucket": 2 },
+    { "text": "Fana and baqa", "bucket": 1 },
+    { "text": "The five skandhas", "bucket": 0 },
+    { "text": "Supermind and the triple transformation", "bucket": 2 }
+  ]
+}
+:::
+
+These higher levels cannot be tested as a drug can be tested. Say so in an answer, and also say what the model is good for: a picture of lifelong growth.
+
+:::deeper What therapy took from Buddhism, and what it left
+Mindfulness-based stress reduction, mindfulness-based cognitive therapy, parts of DBT and ACT, and compassion-focused therapy all borrowed from Buddhist practice. For preventing a new episode in people who have had several depressions, the evidence is good.
+
+Critics speak of "McMindfulness". Taken out of the path, without right speech and right livelihood, mindfulness can become a way to help workers bear a bad job. The Buddha gave ethics three of the eight places.
 :::
 
 :::recall
@@ -1290,69 +1470,99 @@ Q: In Buddhism, the cause of suffering (the second noble truth) is:
 - Bad karma from past lives only
 - The gunas
 - *Craving (tanha)
-> Samudaya: suffering arises from craving.
+> The second truth names craving, tanha, as the cause. Not knowing the Vedas plays no part, because Buddhism does not rest on them. Karma alone is not the answer that he gave. The gunas belong to Samkhya.
 
 Q: The Sufi distinction between stations earned by effort and states given as grace is between:
 - Fana and baqa
 - Nafs and ruh
 - *Maqamat and ahwal
 - Dhikr and sama
-> Maqamat are stations; ahwal are states.
+> Stations reached by effort are maqamat, and states given as a gift are ahwal. Fana and baqa are the end of the path and the return. Nafs and ruh are parts of the person. Dhikr and sama are practices.
 
 Q: In Sri Aurobindo's psychology, the evolving soul that guides the person from within is the:
 - *Psychic being
 - Supermind
 - Inconscient
 - Vital being
-> The psychic being comes forward in the psychic transformation.
+> The soul that grows and guides from within is the psychic being. The supermind is the highest level of consciousness. The inconscient lies below awareness. The vital being is the part of life energy and desire.
+
+Q: Your phone buzzes while you study. You notice the pull, breathe out, and do not reach for it. In Buddhist terms, where did you cut the chain?
+- Between ignorance and the first formations, because you now know everything
+- *Between feeling and craving, because the pull did not turn into grasping
+- Between birth and ageing, because the wish came to an end by itself
+- Between the senses and contact, because you did not hear the phone at all
+> The buzz was heard and the pull was felt, and you did not grasp: the cut lies between feeling and craving. Ignorance in the Buddhist sense does not end with one phone. Birth and ageing are other links. Contact had already taken place, since you heard the sound.
 :::
 
 ## 2.6 Nyaya and the ways of knowing [core][beginner]
-How do we know anything? **Nyaya**, the Indian school of logic and epistemology (founded on **Gautama's Nyaya Sutras**), answered with a theory of **pramanas**: valid **means of knowledge**. This topic appears in **both** the psychology paper (Indian psychology) and the general paper (logical reasoning) of competitive exams, so learn it carefully.
+Every tradition so far has made claims: there is a watcher, there is no watcher. How should we decide? **Nyaya**, the Indian school of logic, asked the question that comes before all others. **How do you know?** It goes back to the Nyaya Sutras of **Gautama**, who is not the Buddha.
 
-### Four terms
-- **Pramata**: the knower.
-- **Prameya**: the object known.
-- **Pramana**: the means of valid knowledge.
-- **Prama**: valid knowledge itself.
+### Four words for one act
+You see a red bus. Four things are there.
 
-### Nyaya's four pramanas
-1. **Pratyaksha (perception)**: knowledge from contact of the senses with objects. Nyaya distinguished **nirvikalpaka** (indeterminate, bare awareness before naming) from **savikalpaka** (determinate, recognised and named) perception, close to the modern difference between **sensation** and **perception**.
-2. **Anumana (inference)**: knowledge from a sign that is invariably connected with something else. The invariable connection is **vyapti** ("wherever there is smoke, there is fire").
-3. **Upamana (comparison or analogy)**: learning what a new word refers to through a described similarity. Told that a **gavaya** (wild ox) is "like a cow", a villager recognises one in the forest.
-4. **Shabda (verbal testimony)**: knowledge from the words of a **reliable person (apta)**, such as an expert or, for the orthodox schools, the Vedas.
+- You are the knower, **pramata**.
+- The bus is what is known, **prameya**.
+- Seeing is the means, **pramana**.
+- The result, true knowledge, is **prama**.
 
-### Two more pramanas
-**Mimamsa** and **Advaita Vedanta** accept six:
-5. **Arthapatti (postulation)**: assuming something to explain an apparent contradiction. "Devadatta is fat but does not eat during the day; therefore he eats at night."
-6. **Anupalabdhi (non-perception)**: knowing that something is absent because it is not perceived where it would be seen ("there is no pot on the floor").
+The most important word is **pramana**: a valid means of knowledge. Fear is not a pramana. Neither is "everyone says so".
 
-### Which school accepts how many
-| School | Pramanas accepted | Number |
-|---|---|---|
-| **Charvaka** | Perception only | 1 |
-| **Buddhism, Vaisheshika** | Perception, inference | 2 |
-| **Samkhya, Yoga** | Perception, inference, testimony | 3 |
-| **Nyaya** | Perception, inference, comparison, testimony | 4 |
-| **Prabhakara Mimamsa** | The four plus postulation | 5 |
-| **Bhatta Mimamsa, Advaita Vedanta** | The five plus non-perception | 6 |
+### Perception and inference
+**Pratyaksha, perception.** The senses meet the object. Nyaya noticed two steps. First there is a bare "something red", without a name (**nirvikalpaka**). Then comes "a bus" (**savikalpaka**). Modern psychology calls them [[sensation and perception -> sensation-perception/1.1]].
+
+**Anumana, inference.** You see smoke on a hill and know that there is fire. You did not see the fire. You know that the two always go together. This constant link is called **vyapti**, and the whole inference stands on it.
+
+### Comparison and testimony
+**Upamana, comparison.** A villager is told, "A gavaya is a wild animal like a cow." In the forest he sees such an animal and knows: that is a gavaya. He has learned what a **word** refers to.
+
+**Shabda, testimony.** You know the year of Independence without having been there. Someone reliable told you. Such a person is an **apta**: one who knows, and who has no wish to deceive. For some schools the Vedas are the highest testimony.
+
+How much of what you know comes from shabda? Nearly all of it. That is why it matters so much **whom** you trust.
+
+### Two more ways
+Some schools of **Mimamsa** and **Vedanta** add two.
+
+**Arthapatti, postulation.** "Devadatta is fat, and he does not eat by day." The two do not fit together. So he must eat at night. You assume what is needed to make sense of the facts.
+
+**Anupalabdhi, non-perception.** You look at the table and know that there is no cup on it. You see no "no-cup". You know it because you **would** have seen a cup.
+
+### Who accepts how many?
+Count upwards.
+
+{rows}
+| School | How many, and which |
+|---|---|
+| **Charvaka** | 1: perception only |
+| **Buddhism, Vaisheshika** | 2: and inference |
+| **Samkhya, Yoga** | 3: and testimony |
+| **Nyaya** | 4: and comparison |
+| **Mimamsa of Prabhakara** | 5: and postulation |
+| **Mimamsa of Kumarila Bhatta, Advaita Vedanta** | 6: and non-perception |
 
 :::mnemonic Counting up the schools
 **C**harvaka 1, **B**uddhists 2, **S**amkhya 3, **N**yaya 4, **M**imamsa and **V**edanta up to 6: "**C**areful **B**rains **S**eek **N**ew **M**eans of **V**alid knowledge."
 :::
 
-### The five-membered syllogism
-For inference **for others** (parartha anumana), Nyaya used five steps:
-| Step | Name | The classic example |
-|---|---|---|
-| 1 | **Pratijna** (proposition) | The hill has fire. |
-| 2 | **Hetu** (reason) | Because it has smoke. |
-| 3 | **Udaharana** (example with the rule) | Wherever there is smoke there is fire, as in a kitchen. |
-| 4 | **Upanaya** (application) | This hill has smoke, which is always accompanied by fire. |
-| 5 | **Nigamana** (conclusion) | Therefore the hill has fire. |
+### Name the means
+:::widget sort
+{
+  "prompt": "Which pramana is being used?",
+  "buckets": ["Pratyaksha", "Anumana", "Upamana", "Shabda"],
+  "items": [
+    { "text": "You see dark clouds and wet roads and conclude it rained", "bucket": 1 },
+    { "text": "You touch a stove and feel it is hot", "bucket": 0 },
+    { "text": "You learn the boiling point of water from a reliable chemistry teacher", "bucket": 3 },
+    { "text": "Told a jackfruit looks like a giant, spiky green melon, you recognise one at the market", "bucket": 2 },
+    { "text": "A trusted psychiatrist tells you lithium needs blood-level monitoring", "bucket": 3 },
+    { "text": "You hear a baby crying in the next room and know a baby is there", "bucket": 1, "why": "You infer the baby from the sound; you hear the cry directly, but the baby is inferred." }
+  ]
+}
+:::
 
-Unlike Aristotle's three-part syllogism, it includes a concrete **example** and is meant to persuade a listener. Inference for oneself (**svartha anumana**) needs no such formal steps.
+Bring it into the clinic. "I saw him pacing" is perception. "He is probably anxious" is inference. "His wife says that he has not slept" is testimony. A good case sheet never mixes the three.
 
+### Five steps to convince someone
+An inference that you make for yourself (**svartha**) needs no form. To convince another person (**parartha**), Nyaya used five steps.
 
 :::widget flow
 {
@@ -1369,23 +1579,19 @@ Unlike Aristotle's three-part syllogism, it includes a concrete **example** and 
 }
 :::
 
-### Fallacies (hetvabhasa)
-A reason that only looks like a reason is a **hetvabhasa**. Nyaya lists five kinds, including the **inconclusive** reason (savyabhichara: "the hill has fire because it is knowable", but many knowable things lack fire), the **contradictory** reason (viruddha), the **counterbalanced** reason (satpratipaksha), the **unproved** reason (asiddha) and the **contradicted** reason (badhita, refuted by stronger evidence such as perception).
+The third step is the special one. It gives the rule **together with an example** that the listener knows: a kitchen. Aristotle's syllogism has three steps and no example. Nyaya was made for debate between people.
 
-:::widget sort
-{
-  "prompt": "Which pramana is being used?",
-  "buckets": ["Pratyaksha", "Anumana", "Upamana", "Shabda"],
-  "items": [
-    { "text": "You see dark clouds and wet roads and conclude it rained", "bucket": 1 },
-    { "text": "You touch a stove and feel it is hot", "bucket": 0 },
-    { "text": "You learn the boiling point of water from a reliable chemistry teacher", "bucket": 3 },
-    { "text": "Told a jackfruit looks like a giant, spiky green melon, you recognise one at the market", "bucket": 2 },
-    { "text": "A trusted psychiatrist tells you lithium needs blood-level monitoring", "bucket": 3 },
-    { "text": "You hear a baby crying in the next room and know a baby is there", "bucket": 1, "why": "You infer the baby from the sound; you hear the cry directly, but the baby is inferred." }
-  ]
-}
-:::
+### When a reason only looks like one
+A false reason is a **hetvabhasa**. There are five kinds. Ask of any argument that you hear: which of these is it?
+
+{rows}
+| Kind | What is wrong |
+|---|---|
+| **Savyabhichara**, inconclusive | The reason also occurs without the claim |
+| **Viruddha**, contradictory | It proves the opposite |
+| **Satpratipaksha**, counterbalanced | An equally strong reason speaks against it |
+| **Asiddha**, unproved | The reason itself is not established |
+| **Badhita**, contradicted | Stronger evidence, such as perception, already refutes it |
 
 :::widget reveal
 {
@@ -1394,8 +1600,12 @@ A reason that only looks like a reason is a **hetvabhasa**. Nyaya lists five kin
 }
 :::
 
-:::clinician
-Nyaya epistemology is a realist, externalist theory: a cognition is valid (prama) if it corresponds to its object and arises from a reliable process (paratah pramanya, extrinsic validity, as against Mimamsa's svatah pramanya, intrinsic validity, where cognitions are presumed valid until defeated). This parallels the debate between reliabilism and evidentialism in contemporary epistemology. The nirvikalpaka and savikalpaka distinction anticipates modern work on pre-conceptual sensory registration versus categorical perception. In psychological research the pramanas map onto sources of evidence: perception (observation), inference (theory-guided reasoning from data), comparison (analogical reasoning and model-based learning) and testimony (literature and expert consensus), which makes a useful frame for exam answers linking Indian logic to research methods. General paper questions commonly ask the number of pramanas per school, examples of each, the members of the syllogism and the hetvabhasa types.
+You can test health messages on your family's phone in the same way. More practice with arguments is in [[Indian logic -> net-paper1/2.3]].
+
+:::deeper When is a belief innocent until proved guilty?
+Nyaya says that knowledge needs a check from outside. You trust your eyes because acting on them works. Mimamsa answers that a belief may stand **until** something speaks against it. Otherwise every check would need another check, without end.
+
+The same quarrel is alive in philosophy today, and in science too: may we trust a result until it fails, or only after someone has repeated it?
 :::
 
 :::recall
@@ -1413,14 +1623,21 @@ Q: Which school accepts exactly three pramanas: perception, inference and testim
 - *Samkhya
 - Charvaka
 - Advaita Vedanta
-> Samkhya and Yoga accept three.
+> Samkhya, and Yoga with it, accepts perception, inference and testimony. Nyaya adds comparison and has four. Charvaka accepts perception only. Advaita Vedanta accepts six.
 
 Q: "Ram is alive but not at home; therefore he is somewhere else." This is an example of:
 - Upamana
 - Anupalabdhi
 - Pratyaksha
 - *Arthapatti
-> Postulating something to resolve an apparent conflict is arthapatti.
+> Two facts do not fit unless he is somewhere else, so you assume it: arthapatti. Upamana works by likeness. Anupalabdhi would be only the step "he is not at home". Pratyaksha would be seeing him.
+
+Q: "This syrup cures anxiety, because it is natural." Snake venom is natural as well. Which kind of faulty reason is this, in Nyaya's terms?
+- Contradictory, because being natural proves that the syrup is harmful
+- Unproved, because nobody can ever know what a syrup is made from
+- Contradicted, because we can see directly that the syrup is not a cure
+- *Inconclusive, because natural things are found with and without a cure
+> Many natural things cure nothing, so the reason occurs without the claim and is inconclusive. It would be contradictory only if being natural proved the opposite. It would be unproved if we could not say that the syrup is natural. Nothing has refuted the claim directly yet, so it is not contradicted.
 :::
 
 ## 2.7 Level check · Beginner [core][beginner]
@@ -1432,104 +1649,104 @@ Q: Titchener's three elements of consciousness were:
 - Id, ego and superego
 - Stimulus, response and reinforcement
 - Figure, ground and closure
-> The structuralist elements.
+> Titchener's elements were sensations, images and affections. Id, ego and superego are Freud's. Stimulus, response and reinforcement belong to behaviourism. Figure, ground and closure belong to Gestalt psychology.
 
 Q: Functionalism was strongly influenced by:
 - Descartes
 - Freud
 - *Darwin
 - Wertheimer
-> The adaptive value of consciousness came from evolutionary thinking.
+> The question "What is it for?" came from Darwin. Descartes gave dualism. Freud worked in the clinic. Wertheimer began Gestalt psychology.
 
 Q: The law of effect was formulated by:
 - Pavlov
 - Watson
 - Skinner
 - *Thorndike
-> Thorndike, cats in puzzle boxes (1898).
+> Thorndike found the law of effect with cats in puzzle boxes. Pavlov studied signals and salivation. Watson wrote the manifesto. Skinner built on Thorndike's law later.
 
 Q: Gestalt psychology began with Wertheimer's study of:
 - Insight learning
 - *The phi phenomenon
 - Cognitive maps
 - Nonsense syllables
-> Apparent motion (1912).
+> Two still lights seen as one moving light, the phi phenomenon, began it. Insight learning came later, with Köhler. Cognitive maps are Tolman's. Nonsense syllables are Ebbinghaus's.
 
 Q: Indian postgraduate syllabi name the four founding paths of academic psychology as:
 - Wundt, Titchener, Watson, Skinner
 - Plato, Aristotle, Descartes, Locke
 - Maslow, Rogers, May, Frankl
 - *Wundt, Freud, James, Dilthey
-> As listed in the first unit of postgraduate syllabi.
+> The four named together are Wundt, Freud, James and Dilthey. The second group are philosophers of earlier times. The third group are humanistic and existential writers. The first list leaves out Freud, James and Dilthey.
 
 Q: The book that named cognitive psychology in 1967 was written by:
 - George Miller
 - Noam Chomsky
 - *Ulric Neisser
 - Herbert Simon
-> Neisser, Cognitive Psychology.
+> Ulric Neisser's book of 1967 gave the field its name. Miller wrote about the limits of memory. Chomsky wrote about language. Simon built problem-solving programs.
 
 Q: In Advaita Vedanta, the sense that the self is separate from Brahman is due to:
 - Karma yoga
 - *Avidya (ignorance)
 - Sattva
 - Pratyahara
-> Avidya and maya create apparent separateness.
+> For Advaita, not knowing, avidya, makes the self seem separate. Karma yoga is a path. Sattva is a guna. Pratyahara is a limb of yoga.
 
 Q: The part of the antahkarana that stores impressions and memories is:
 - *Chitta
 - Buddhi
 - Manas
 - Ahamkara
-> Chitta is the storehouse.
+> Chitta is the storehouse of impressions. Buddhi decides, manas receives and wavers, ahamkara says "I".
 
 Q: In Samkhya, the witnessing consciousness that does not change is:
 - Prakriti
 - *Purusha
 - Mahat
 - Ahamkara
-> Purusha is pure consciousness.
+> The watcher that never changes is purusha. Prakriti is nature, which changes. Mahat and ahamkara are its first products.
 
 Q: "Yogas chitta vritti nirodhah" is:
 - The first noble truth
 - A Sufi dhikr
 - The Gita's definition of nishkama karma
 - *Patanjali's definition of yoga
-> Yoga Sutra 1.2.
+> It is Patanjali's definition of yoga. The first noble truth is about suffering. A Sufi dhikr is a remembrance of God. Nishkama karma is about acting without clinging to the result.
 
 Q: Clinging to life and fear of death is the klesha called:
 - Raga
 - Asmita
 - *Abhinivesha
 - Avidya
-> The fifth klesha.
+> Clinging to life is abhinivesha. Raga clings to pleasure. Asmita is identifying with body and mind. Avidya is not seeing things as they are.
 
 Q: In Buddhism, loving-kindness, compassion, sympathetic joy and equanimity together are the:
 - *Four brahmaviharas
 - Five skandhas
 - Three poisons
 - Eight limbs
-> The four immeasurables.
+> These four attitudes are the brahmaviharas. The skandhas are the five parts of a person. The poisons are greed, hatred and delusion. The eight limbs belong to yoga.
 
 Q: The Sufi stage of the self at peace is:
 - Nafs al-ammara
 - Nafs al-lawwama
 - Qalb
 - *Nafs al-mutma'inna
-> The self at peace.
+> The self at peace is the nafs al-mutma'inna. Al-ammara commands and pushes. Al-lawwama reproaches itself. The qalb is the heart, not a stage of the nafs.
 
 Q: Learning to recognise a wild ox because you were told it is like a cow is:
 - Anumana
 - Shabda
 - *Upamana
 - Arthapatti
-> Comparison or analogy.
+> Knowing it by its likeness to a cow is upamana, comparison. Anumana is inference from a sign. Shabda is the word of a reliable person. Arthapatti assumes something so that the facts fit.
 
 Q: In the Nyaya syllogism, "wherever there is smoke there is fire, as in a kitchen" is the:
 - Pratijna
 - *Udaharana
 - Hetu
 - Nigamana
-> The example stating the general rule.
+> The rule with its example is the udaharana. The pratijna states the claim. The hetu gives the reason. The nigamana draws the conclusion.
 :::
 `;

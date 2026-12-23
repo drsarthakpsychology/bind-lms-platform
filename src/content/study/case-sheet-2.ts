@@ -170,10 +170,10 @@ Q: A patient's continued cannabis use that worsens his paranoia is a:
 > Continued cannabis use keeps the paranoia going now, so it is perpetuating. Predisposing would mean it made him vulnerable long before. Precipitating would mean it set off the start. Protective would mean it helps.
 
 Q: The main purpose of a formulation is to:
-- Replace the diagnosis
+- Replace the diagnosis with a description in everyday words
 - *Explain this person's problem in a way that guides treatment
-- List all symptoms
-- Satisfy insurance
+- List all symptoms in the order in which they first appeared
+- Satisfy insurance rules, so that the cost of care is paid
 > A formulation explains this person's problem so that treatment can be chosen. It does not replace the diagnosis, because the two work together. To list all symptoms is the job of the history. Satisfying insurance is not its purpose.
 :::
 
@@ -354,10 +354,10 @@ Q: In an older adult with acute, fluctuating confusion and visual hallucinations
 > Sudden, changing confusion with visions in an older person is delirium until shown otherwise. Late-onset schizophrenia does not come with clouded, changing attention. Personality disorder does not begin over days. Generalised anxiety disorder does not cause visions or confusion.
 
 Q: A differential diagnosis entry should include:
-- Only the name of the condition
+- Only the name of the condition and its code
 - *The condition with points for and against
-- The treatment only
-- The family's preferred diagnosis
+- The treatment only, with doses and dates
+- The family's preferred diagnosis, if any
 > Points for and against let the reader check your thinking. Only the name of the condition hides the reasoning. The treatment only comes later, in the plan. The family's preferred diagnosis can be recorded in the history, but it does not decide.
 :::
 
@@ -551,10 +551,10 @@ Q: Under the MHCA 2017, independent admission is under:
 > Section 86 is independent admission. Section 23 is confidentiality. Section 94 is emergency treatment. Section 115 is about attempted suicide.
 
 Q: Guidelines advise that risk scales should:
-- Decide who is discharged
+- Decide who is discharged, because a number is fairer than the opinion of a tired doctor late at night
 - *Not be used alone to predict suicide or to decide treatment; use a full assessment and formulation instead
-- Replace interviews
-- Be given only to men
+- Replace interviews when the clinic is busy, since they are quicker and give the same information as talking
+- Be given only to men, because men die by suicide more often and the scales were first made for them
 > Scales predict poorly for one person, so they must not be used alone. To decide who is discharged with a score is exactly what guidelines warn against. To replace interviews loses the person's story. Given only to men makes no sense, because risk concerns everyone.
 :::
 
@@ -686,10 +686,10 @@ Q: In a SOAP note, a YMRS score belongs under:
 > A YMRS score is a measured finding, so it is objective. Subjective is what the patient or family says. Assessment is what you conclude from the score. The plan is what you will do next.
 
 Q: The most common serious omission in discharge summaries is:
-- The patient's religion
+- The patient's religion and mother tongue
 - *Changes to medicines (including those stopped)
-- The weather
-- The family tree
+- The weather on the day of admission
+- The family tree over three generations
 > Changes to medicines, including those stopped, are the omission that most often leads to harm. The patient's religion rarely changes safety at discharge. The weather has no place there. The family tree stays in the case sheet.
 :::
 
@@ -809,15 +809,15 @@ Each item below is needed most in one kind of record. Sort them.
 Q: Managing money and taking medicines independently are examples of:
 - Basic activities of daily living
 - *Instrumental activities of daily living
-- Premorbid personality
-- MSE findings
+- Premorbid personality traits
+- MSE findings on cognition
 > Money and medicines need planning, so they are instrumental activities. Basic activities are bathing, dressing, eating and using the toilet. Premorbid personality is the usual self before illness. MSE findings are what you see in the interview.
 
 Q: In a medicolegal record, statements should be recorded:
-- In your own summary words only
+- In your own summary words only, so that they are clear
 - *Word for word, with exact times and who was present
-- Only if the patient agrees with your view
-- Only after the trial
+- Only if the patient agrees with your view of the event
+- Only after the trial, once the court has asked for them
 > Exact words, times and witnesses keep the meaning safe for a court. In your own summary words only, the meaning may shift. That the patient agrees with your view has nothing to do with it. Only after the trial is far too late.
 :::
 
@@ -1128,10 +1128,10 @@ Cover the notes and answer aloud.
 
 :::mcq
 Q: In the sample case, "understands the language of birds" without hearing voices is best recorded as:
-- An auditory hallucination
+- An auditory hallucination, as she hears birds speak
 - *A delusional interpretation, after careful enquiry
-- An illusion
-- Normal religious belief
+- An illusion, since the sound of the birds is real
+- Normal religious belief that needs no more enquiry
 > She hears real birds and gives them a special meaning, so it is a delusional interpretation. An auditory hallucination would be a voice with no source. An illusion would be a real sound heard as something else, such as words in the noise. Normal religious belief would be shared by her community.
 
 Q: The precipitating factor in the sample case is:
@@ -1301,10 +1301,10 @@ A well-argued doubt with a plan scores better than a confident mistake. It is al
 
 :::mcq
 Q: When asked "Why not schizophrenia?" in a case of mania with psychosis, the best answer focuses on:
-- The patient's age only
+- The patient's age only, since schizophrenia nearly always begins before twenty and mania begins much later than that
 - *The psychotic features occurring only within the mood episode, the full manic syndrome, and the family history of bipolar disorder
-- The family's opinion
-- The patient's religion
+- The family's opinion, since they have watched the illness from its start and they know the patient better than any doctor
+- The patient's religion, since beliefs with a religious theme are found in mania and are not usually found in schizophrenia
 > The pattern of psychosis only within the mood episode, the full manic syndrome and the family history are what separate the two. The patient's age only does not help, because both can begin in the twenties. The family's opinion is worth hearing, but it is not evidence for a diagnosis. The patient's religion cannot tell the two apart.
 :::
 
@@ -1421,10 +1421,10 @@ Score 80% or more to complete the module.
 
 :::mcq
 Q: The case sheet's legal role means:
-- It can be written later from memory
+- It can be written later from memory, if the clinician was busy on that day
 - *Contemporaneous, accurate, signed records are the evidence of what was done
-- Only diagnoses need to be written
-- Opinions should be unattributed
+- Only diagnoses need to be written, as the reasons can be given in court
+- Opinions should be unattributed, so that no one person can be blamed
 > Contemporaneous means written at the time, and such signed records are the evidence of what was done. Written later from memory, they lose their value. That only diagnoses need to be written is wrong, because the reasons matter most. Opinions without a source weaken the record.
 
 Q: Which identification item most changes the likely diagnosis of a first psychosis?
@@ -1442,59 +1442,59 @@ Q: A neighbour who has known the patient for two days is likely:
 > Two days is too little contact to know the person, so inadequate. Reliable and adequate would need long, close contact. The best informant is someone who lives with the patient. Unnecessary to record is wrong, because even a small account may help.
 
 Q: "Wakes at 3 am and cannot sleep again" is described as:
-- Initial insomnia
-- Middle insomnia
+- Initial insomnia (sleep onset type)
+- Middle insomnia (broken sleep)
 - *Early morning awakening (terminal insomnia)
-- Hypersomnia
+- Hypersomnia (unrefreshing sleep)
 > Waking too early and not sleeping again is early morning awakening, common in melancholic depression. Initial insomnia is trouble falling asleep. Middle insomnia is waking in the night and falling asleep again. Hypersomnia is sleeping too much.
 
 Q: Writing "patient says 'I feel empty inside'" follows the rule of:
-- Relevant negatives
+- Relevant negatives in the history
 - *Recording the patient's own words
-- Formulation
+- Formulation in one short line
 - Attribution to an informant
 > The quotation marks keep the patient's own words. Relevant negatives name what is absent. Formulation explains the problem. Attribution to an informant would name another person as the source.
 
 Q: Insidious onset means:
-- Within hours
-- Within a day
+- Within hours of an event
+- Within a day of an event
 - *Gradually over weeks to months
 - After a head injury only
 > Insidious means slow, over weeks to months. Within hours and within a day describe an abrupt onset. After a head injury only is wrong, because the word is about speed and not about cause.
 
 Q: In depression, asking the informant about past periods of elevated mood is done to:
-- Calculate SES
+- Calculate SES from past work and income
 - *Exclude bipolar disorder before choosing treatment
-- Draw the genogram
-- Record premorbid personality
+- Draw the genogram with the right symbols
+- Record premorbid personality more fully
 > Past highs suggest bipolar disorder, which is treated differently, so ask before choosing treatment. To calculate SES you need education, occupation and income. The genogram shows the family. Premorbid personality is the usual self, not an episode.
 
 Q: An adequate trial of an antidepressant requires:
-- Any dose for any time
+- Any dose for any time, as long as the patient has tried it
 - *A therapeutic dose for an adequate duration with adherence confirmed
-- Only a brand-name medicine
-- Hospital admission
+- Only a brand-name medicine, since the others are weaker
+- Hospital admission, so that each dose is seen to be taken
 > A treating dose, enough time and regular use make a trial fair. Any dose for any time proves nothing. Only a brand-name medicine is not needed. Hospital admission is not needed either.
 
 Q: "Doda post" in a substance history refers to:
-- A sedative tablet
+- A sedative tablet, sold loose in parts of north-west India
 - *Poppy husk, an opioid used in parts of north-west India
-- A cannabis drink
-- An inhalant
+- A cannabis drink, made with milk and served at festivals
+- An inhalant, used mostly by children who live on the street
 > Doda post is poppy husk, an opioid. A sedative tablet is a different group of drugs. A cannabis drink is bhang. An inhalant is breathed in, such as glue or thinner.
 
 Q: In a genogram, the index patient is shown by:
-- A dotted line
+- A dotted line and a name
 - *An arrow and a double outline
 - A double partner line
-- A diamond
+- A diamond with shading
 > The patient has an arrow and a double outline. A dotted line shows who lives together. A double partner line shows a blood relationship. A diamond shows unknown sex.
 
 Q: Expressed emotion in families is assessed mainly because it predicts:
-- IQ
+- IQ, especially in young children
 - *Relapse, especially in schizophrenia
-- Height
-- Response to ECT only
+- Height, especially in teenagers
+- Response to ECT only, not to drugs
 > Criticism, hostility and over-involvement go with relapse, especially in schizophrenia. IQ and height have no link with it. Response to ECT only is not what it predicts.
 
 Q: Age at menarche and postpartum illness belong in:
@@ -1505,10 +1505,10 @@ Q: Age at menarche and postpartum illness belong in:
 > First period and illness after birth are part of the life story, so personal history. Family history is about relatives. Premorbid personality is about character. The MSE is about today.
 
 Q: Premorbid personality describes:
-- The patient during the illness
+- The patient during the illness, as the family sees him
 - *The patient's usual personality before the illness began
-- The family's personalities
-- The doctor's impression
+- The family's personalities, and how they get on
+- The doctor's impression after the first interview
 > It is the usual self before the illness began. The patient during the illness is described in the HPI and MSE. The family's personalities belong to family history. The doctor's impression is not personality.
 
 Q: Weight, waist and blood pressure must be recorded before starting:
@@ -1519,17 +1519,17 @@ Q: Weight, waist and blood pressure must be recorded before starting:
 > Antipsychotics can raise weight, sugar and fats, so a starting point is needed. Psychotherapy, psychological testing and relaxation training do not have these effects.
 
 Q: Why write a reason next to each investigation?
-- To lengthen the record
+- To lengthen the record and show hard work
 - *To show reasoning and avoid unnecessary tests
 - Because the law requires it for every test
-- To impress the patient
+- To impress the patient with your knowledge
 > A reason shows your thinking and avoids tests that help nobody. To lengthen the record is no benefit. The law does not require it for every test. To impress the patient is not the aim.
 
 Q: A formulation answers:
-- Only "what is the diagnosis?"
+- Only "what is the diagnosis?", with the code and the points for and against it
 - *Why this person, why this problem, why now, what keeps it going and what helps
-- Only "what medicine?"
-- Only "what is the prognosis?"
+- Only "what medicine?", with its dose, its side effects and its length of use
+- Only "what is the prognosis?", with the good and the bad signs in two lists
 > Formulation explains why this person, this problem and this time, and what keeps it going. "What is the diagnosis?" is answered by the differential. "What medicine?" is answered by the plan. "What is the prognosis?" is answered by the outlook.
 
 Q: Avoidance of the shop that deepens a man's depression is a:
@@ -1547,17 +1547,17 @@ Q: A family history of bipolar disorder is a:
 > Family history was there long before the illness, so it is predisposing. A precipitating factor is a recent trigger. A perpetuating factor keeps the illness going. A protective factor helps.
 
 Q: The first step in a differential diagnosis is to:
-- Choose a treatment
+- Choose a treatment to start
 - *Describe the syndrome clearly
 - Ask the family their opinion
-- Write the code
+- Write the code in the file
 > Describe the syndrome first, so that you know what must be explained. To choose a treatment comes later. The family's opinion does not define the pattern. The code comes last.
 
 Q: Organic causes are placed first in a differential because:
-- They are the most common
+- They are the most common causes in every clinic
 - *They must not be missed and are often treatable
-- They are the easiest
-- The law requires it
+- They are the easiest to find with a quick test
+- The law requires it in every hospital record
 > Physical causes can be dangerous when missed, and many can be treated. They are not the most common in most clinics. They are often not the easiest to find. The law does not set this order.
 
 Q: Under the MHCA 2017, supported admission for up to 30 days is under:
@@ -1568,17 +1568,17 @@ Q: Under the MHCA 2017, supported admission for up to 30 days is under:
 > Section 89 is supported admission for up to 30 days. Section 86 is independent admission. Section 94 is emergency treatment, up to 72 hours. Section 23 is confidentiality.
 
 Q: Capacity under the MHCA involves the ability to:
-- Read and write
+- Read and write in at least one language, and sign one's own name on a form
 - *Understand information, appreciate consequences and communicate a decision
-- Agree with the doctor
-- Pay for treatment
+- Agree with the doctor, since refusing good treatment shows poor thinking
+- Pay for treatment, or name a relative who has agreed to pay all of it
 > Understand, appreciate and communicate are the three abilities. To read and write is not needed. To agree with the doctor is not needed, because a person with capacity may refuse. To pay for treatment has nothing to do with it.
 
 Q: A risk entry should be:
-- A single word: low, medium or high
+- A single word: low, medium or high, so it is quick to read
 - *A formulation with factors, current state and a concrete plan
-- Left out if the patient denies risk
-- Written only by a senior
+- Left out if the patient denies risk, so as not to alarm them
+- Written only by a senior, since a trainee may be mistaken
 > Factors, current state and a plan tell the next person what to do. A single word hides the reasons. Left out if the patient denies risk is unsafe, because people may hide it. Everyone who sees the patient records risk, not only a senior.
 
 Q: In SOAP, "Manic episode improving; mild drug-induced parkinsonism" belongs under:
@@ -1589,10 +1589,10 @@ Q: In SOAP, "Manic episode improving; mild drug-induced parkinsonism" belongs un
 > "Improving" and "drug-induced" are your conclusions, so this is the assessment. Subjective is what the patient says. Objective is what you see and measure. The plan is what you will do.
 
 Q: A discharge summary should state medicines that were stopped because:
-- It makes the summary longer
+- It makes the summary longer and more complete
 - *It prevents them being restarted by mistake
-- It is required by insurance
-- It is not needed
+- It is required by insurance before the bill is paid
+- It is not needed, but it is a common habit
 > If the letter is silent, someone may restart the medicine. That it makes the summary longer is no reason. Insurance is not the reason. That it is not needed is a dangerous belief.
 
 Q: Instrumental activities of daily living are most important in the case record of:
@@ -1603,17 +1603,17 @@ Q: Instrumental activities of daily living are most important in the case record
 > Money, cooking and medicines show how independent an older adult still is. A child is described through development and school. A substance user only, or a medicolegal case only, may need them at times, but they are not the main heading there.
 
 Q: In medicolegal records, statements should be:
-- Paraphrased
+- Paraphrased in clear and formal language
 - *Quoted word for word with exact times
-- Omitted
-- Written after the trial
+- Omitted, unless a judge has asked for them
+- Written after the trial from the notes
 > Exact words and times keep the meaning safe for a court. Paraphrased words can change the meaning. Omitted statements are lost evidence. Written after the trial is too late.
 
 Q: In an exam, when asked only for the diagnosis, you should:
-- Present the whole case anyway
+- Present the whole case anyway, so that the examiner sees how much you have found out
 - *Give the provisional diagnosis with key supporting features, a key negative and the main differential
-- Refuse to answer
-- Ask to see the patient again
+- Refuse to answer until the examiner has given you time to present the full history
+- Ask to see the patient again, so that you can check the findings before you commit
 > Give the diagnosis, its key supports, one key negative and the main alternative. To present the whole case anyway ignores the question. To refuse to answer earns nothing. To ask to see the patient again wastes your chance to reason.
 :::
 `;

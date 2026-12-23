@@ -85,11 +85,11 @@ One rule holds for all of them: nobody should stop one suddenly without the doct
 
 :::mcq
 Q: Which statement about mood stabilisers is TRUE?
-- They work in one dose
+- They work in one dose, so they are taken only on the days when mood is too high
 - *They are judged mainly by how well they prevent new episodes over months and years
-- They are all the same
-- They are tranquillisers
-> They are judged by prevention, because the aim is fewer and milder episodes over months and years. They do not work in one dose; most need days to weeks. They are not all the same: lithium, valproate and lamotrigine have different strengths and dangers. They are not tranquillisers, even if some cause sleepiness.
+- They are all the same, so they all prevent mania and depression equally well
+- They are tranquillisers, so they are judged by how calm and sleepy a person feels
+> They are judged by prevention, because the aim is fewer and milder episodes over months and years. They do not work in one dose, and they are taken every day; most need days to weeks. They are not all the same: lithium, valproate and lamotrigine do not prevent mania and depression equally well. They are not tranquillisers judged by how calm a person feels, even if some cause sleepiness.
 :::
 
 ## 0.2 GABA: the brain's brake, and medicines that press it [core][starting]
@@ -164,11 +164,11 @@ So these medicines are for short use, and long use is ended slowly. The way to d
 
 :::mcq
 Q: Why are alcohol and benzodiazepines dangerous together?
-- They cancel each other out
+- They cancel each other out, so neither has its full effect on the brain
 - *Both strengthen the brain's GABA brake, and together they can stop breathing
-- Alcohol blocks benzodiazepines
-- They cause serotonin syndrome
-> Both press the same brake, so together they can stop breathing. They do not cancel each other out; the effects add up. Alcohol does not block benzodiazepines. Serotonin syndrome comes from medicines that raise serotonin, and neither of these does that.
+- Alcohol blocks benzodiazepines, so the illness being treated comes back fast
+- They cause serotonin syndrome, because both of them raise serotonin quickly
+> Both press the same brake, so together they can stop breathing. They do not cancel each other out; neither loses its effect, and the effects add up. Alcohol does not block benzodiazepines, so the illness coming back is not the danger. Serotonin syndrome comes from medicines that raise serotonin, and neither of these does that.
 :::
 
 ## 0.3 How these medicines travel, and how they leave [core][starting]
@@ -220,11 +220,11 @@ The curve opens on a short one. Slide the half-life up towards 40 hours and watc
 
 :::mcq
 Q: A man on lithium has liver cirrhosis. Which statement is TRUE?
-- Lithium is dangerous because the liver breaks it down
+- Lithium is dangerous because the liver breaks it down and the damaged liver cannot
 - *Lithium is not metabolised by the liver; kidney function and fluid balance matter more
-- Lithium levels fall in liver disease
-- Lithium cannot be used at all
-> The liver does not touch lithium, so his kidneys and his fluid balance matter more than the cirrhosis. It is not broken down by the liver at all, so that cannot be the danger. Liver disease by itself does not make the level fall; swelling, water tablets and weak kidneys can push it up or down. It can still be used, with extra care and closer blood tests.
+- Lithium levels fall in liver disease; the dose must be raised to keep the same effect
+- Lithium cannot be used at all in liver disease, however healthy the kidneys are
+> The liver does not touch lithium, so his kidneys and his fluid balance matter more than the cirrhosis. It is not broken down by the liver at all, so that cannot be the danger. Liver disease by itself does not make the levels fall, so the dose is not raised for that; swelling, water tablets and weak kidneys can push it up or down. It is wrong that it cannot be used at all: it can, with healthy kidneys, extra care and closer blood tests.
 :::
 
 ## 0.4 Level check · Starting [starting]
@@ -232,11 +232,11 @@ Twelve or more right out of fifteen (80%) opens the Beginner level. If you alrea
 
 :::mcq
 Q: The main purpose of a mood stabiliser is to:
-- Cause sleep
+- Cause sleep during a manic phase
 - *Treat episodes and prevent new ones
-- Cure anxiety
-- Replace therapy
-> A mood stabiliser treats episodes and, above all, prevents new ones. Causing sleep is at most a side effect. Curing anxiety is not its job. It does not replace therapy; the two work side by side.
+- Cure anxiety between the episodes
+- Replace therapy and other support
+> A mood stabiliser treats episodes and, above all, prevents new ones. Causing sleep in a manic phase is at most a side effect. Curing anxiety is not its job. It does not replace therapy; the two work side by side.
 
 Q: The oldest and best-proven mood stabiliser is:
 - Valproate
@@ -253,11 +253,11 @@ Q: Lithium is removed from the body mainly by the:
 > The kidneys remove lithium and treat it much like sodium. The liver does nothing to it. The lungs do not remove it. The skin loses only a little in sweat, and heavy sweating raises the level by drying the body.
 
 Q: Which of these is most likely to raise a lithium level?
-- Drinking more water
+- Drinking more water in the summer
 - *Two days of vomiting and diarrhoea
-- Eating more salt
-- Taking paracetamol
-> Two days of vomiting and diarrhoea dry the body, so the kidneys hold on to lithium. Drinking more water protects. Eating more salt tends to lower the level. Paracetamol does not change it, unlike ibuprofen.
+- Eating more salt with every meal
+- Taking paracetamol for a cold
+> Two days of vomiting and diarrhoea dry the body, so the kidneys hold on to lithium. Drinking more water protects. Eating more salt tends to lower the level. Paracetamol for a cold does not change it, unlike ibuprofen.
 
 Q: The brain's main calming messenger is:
 - Glutamate
@@ -267,32 +267,32 @@ Q: The brain's main calming messenger is:
 > GABA is the brake. Glutamate is the accelerator. Dopamine is about drive and reward. Serotonin has many roles in mood, but it is not the main calming messenger.
 
 Q: Benzodiazepines act at:
-- Dopamine receptors
+- The dopamine D2 receptor
 - *A site on the GABA-A receptor
-- Serotonin pumps
-- NMDA receptors
-> They sit at their own site on the GABA-A receptor and make GABA work harder. Dopamine receptors are the target of antipsychotics. Serotonin pumps are the target of SSRIs. NMDA receptors are the target of ketamine.
+- The serotonin pump, SERT
+- The NMDA glutamate receptor
+> They sit at their own site on the GABA-A receptor and make GABA work harder. The dopamine D2 receptor is the target of antipsychotics. The serotonin pump, SERT, is the target of SSRIs. The NMDA glutamate receptor is the target of ketamine.
 
 Q: Flumazenil reverses benzodiazepines because it is:
-- A full agonist
+- A full agonist at the benzodiazepine site
 - *An antagonist at the benzodiazepine site
-- A stimulant
-- A GABA blocker
-> Flumazenil is an antagonist: it fills the benzodiazepine site and does nothing there, so the benzodiazepine cannot act. A full agonist would add to the effect. It is not a stimulant. It does not block GABA itself.
+- A stimulant that wakes the brain stem
+- A GABA blocker that closes the channel
+> Flumazenil is an antagonist: it fills the benzodiazepine site and does nothing there, so the benzodiazepine cannot act. A full agonist would add to the effect. It is not a stimulant that wakes the brain. It is not a GABA blocker, and it does not close the channel itself.
 
 Q: Taking a benzodiazepine every night for months often leads to:
-- Better sleep forever
+- Better sleep for good
 - *Tolerance and dependence
-- Weight loss
-- Mania
-> The brain adapts, which brings tolerance and dependence. Better sleep forever is the hope, not the result. Weight loss is not an effect. Mania is not caused by regular use.
+- Weight loss and thirst
+- Mania or hypomania
+> The brain adapts, which brings tolerance and dependence. Better sleep for good is the hope, not the result. Weight loss is not an effect. Mania or hypomania is not caused by regular use.
 
 Q: Stopping a long-used benzodiazepine suddenly can cause:
-- Nothing
+- Nothing, if the person has been calm for months
 - *Rebound anxiety, insomnia and sometimes seizures
-- Mania only
-- Low blood pressure only
-> The brake fails suddenly, so anxiety and sleeplessness rebound and fits can follow. Nothing happening is a dangerous belief. Mania only is wrong. Low blood pressure only is wrong too; blood pressure tends to rise.
+- Mania only, and only in bipolar disorder
+- Low blood pressure only, with some dizziness
+> The brake fails suddenly, so anxiety and sleeplessness rebound and fits can follow. "Nothing, if the person has been calm" is a dangerous belief. "Mania only" is wrong, in bipolar disorder too. Low blood pressure only is wrong too; blood pressure tends to rise.
 
 Q: Which benzodiazepine is preferred in liver disease?
 - Diazepam
@@ -302,11 +302,11 @@ Q: Which benzodiazepine is preferred in liver disease?
 > Lorazepam needs one simple step in the liver and leaves no active products. Diazepam and chlordiazepoxide turn into long-lasting active products. Clonazepam is long acting and depends more on the liver.
 
 Q: A benzodiazepine with a short half-life tends to cause:
-- Build-up over days
+- Build-up over days and a long, slow withdrawal
 - *Rebound symptoms between doses and faster withdrawal
-- No dependence
-- Longer sleep the next day
-> A fast fall between doses brings rebound and quick withdrawal. Build-up over days belongs to long half-lives. No dependence is false; short ones are the worst for it. Longer sleep the next day also belongs to long half-lives.
+- No dependence, since it leaves the body so fast
+- Longer sleep the next day and a heavy hangover
+> A fast fall between doses brings rebound and quick withdrawal. Build-up over days belongs to long half-lives. "No dependence" is false: leaving the body fast makes short ones the worst for it. Longer sleep and a hangover the next day also belongs to long half-lives.
 
 Q: Which medicine is NOT a mood stabiliser?
 - Lithium
@@ -316,25 +316,25 @@ Q: Which medicine is NOT a mood stabiliser?
 > Alprazolam is a benzodiazepine: it calms, but it does not prevent episodes. Lithium, lamotrigine and valproate are all mood stabilisers.
 
 Q: Bipolar disorder is best described as:
-- Ordinary mood ups and downs
+- Ordinary mood ups and downs that follow good and bad days and pass in hours
 - *Episodes of mania or hypomania and depression, often with well periods between
-- Depression only
-- A personality type
-> Bipolar disorder means episodes at both ends, often with well periods between. Ordinary ups and downs pass with the day. Depression only is a different illness. It is an illness, not a personality type.
+- Depression only, which comes back many times with well periods in between
+- A personality type in which a person is quick to anger and changes their mind
+> Bipolar disorder means episodes at both ends, often with well periods between. Ordinary mood ups and downs follow good and bad days and pass in hours. Depression only, even when it comes back many times, is a different illness. It is an illness with episodes, not a personality type that is quick to anger.
 
 Q: Why does driving become unsafe on sedatives?
-- They cause blindness
+- They cause blindness in the dark
 - *They slow reactions and dull judgement
-- They raise blood pressure
-- They cause hunger
-> Sedatives slow reactions and dull judgement, and the person may not notice. They do not cause blindness. They do not raise blood pressure. Hunger is not the problem.
+- They raise blood pressure at the wheel
+- They cause hunger on long journeys
+> Sedatives slow reactions and dull judgement, and the person may not notice. They do not cause blindness. They do not raise blood pressure. Hunger on long journeys is not the problem.
 
 Q: Which route of midazolam can stop a seizure at home?
-- Into a vein
+- Into a vein, given by a relative
 - *Into the nose or inside the cheek
-- Skin patch
-- Eye drops
-> The lining of the nose and cheek takes midazolam up fast, without a needle. Into a vein also works, but it needs trained staff. A skin patch is far too slow. Eye drops are not used for this.
+- Onto the arm, as a skin patch
+- Into the eye, as drops
+> The lining of the nose and cheek takes midazolam up fast, without a needle. Into a vein also works, but it needs trained staff, not a relative. A skin patch on the arm is far too slow. Drops into the eye are not used for this.
 :::
 
 # Part I · Mood stabilisers
@@ -460,18 +460,18 @@ Starting doses, brands and how to stop are in [[lithium in practice -> stabilise
 
 :::mcq
 Q: A woman on lithium has a level of 0.8 mmol/L taken 4 hours after her morning dose. What do you conclude?
-- Her level is right in range
+- Her level is right in range, so nothing needs to change until next year
 - *The sample was taken at the wrong time; repeat it 12 hours after the last dose
-- She is toxic
-- She is not taking it
-> The sample was taken at the wrong time, because the bands are true only 12 hours after the last dose; at 4 hours the level is still near its peak. You cannot say it is right in range, since her true level is probably lower. She is not shown to be toxic. She is clearly taking it, as there is lithium in her blood.
+- She is toxic; stop lithium today and send her to the emergency department at once
+- She is not taking it every day, because the level would be much higher at 4 hours
+> The sample was taken at the wrong time, because the bands are true only 12 hours after the last dose; at 4 hours the level is still near its peak. You cannot say it is right in range and leave it until next year, since her true level is probably lower. She is not shown to be toxic, so there is no reason to stop lithium today. You cannot say she is not taking it every day, because this level at 4 hours fits with daily tablets.
 
 Q: A man stable on lithium is started on ibuprofen for back pain by his GP. The main risk is:
-- Lithium level falls
+- Lithium level falls below the range
 - *Lithium level rises toward toxicity
-- No interaction
-- Kidney stones only
-> Ibuprofen is an NSAID: the kidneys clear less lithium, so the level rises toward toxicity. It does not fall. There is a well-known interaction, so "no interaction" is unsafe. Kidney stones are not the main worry here.
+- No interaction, only more sleepiness
+- Kidney stones only, after some years
+> Ibuprofen is an NSAID: the kidneys clear less lithium, so the level rises toward toxicity. The level does not fall below the range. There is a well-known interaction, so "no interaction" is unsafe. Kidney stones are not the main worry here.
 :::
 
 :::mcq
@@ -559,11 +559,11 @@ Slide between the two and look for the lines that would decide it for a woman of
 
 :::mcq
 Q: A 22-year-old woman with bipolar disorder who may want children asks for valproate because a friend takes it. The key advice is:
-- It is the safest in pregnancy
+- It is the safest mood stabiliser in pregnancy, so it is a good choice for her as it was for her friend
 - *Valproate carries a high risk of birth defects and of lower IQ and autism in the child; choose another medicine
-- It is fine with any contraception
-- Only the dose matters
-> Valproate brings a high risk of birth defects and of lower IQ and autism, so another medicine is chosen. It is the least safe mood stabiliser in pregnancy, not the safest. Contraception lowers the chance of pregnancy but can fail, so "fine with any contraception" is wrong. The dose matters, but no dose is known to be safe.
+- It is fine with any contraception, because a pregnancy is then impossible and the child is never at risk
+- Only the dose matters, so she can take it safely in pregnancy on the lowest dose that keeps her well
+> Valproate brings a high risk of birth defects and of lower IQ and autism, so another medicine is chosen. It is the least safe mood stabiliser in pregnancy, not the safest. Contraception lowers the chance of pregnancy, and with it the risk to a child, but can fail, so "fine with any contraception" is wrong. It is not true that only the dose matters: no dose, even the lowest that keeps her well, can be taken safely in pregnancy.
 :::
 
 ## 1.3 Carbamazepine and oxcarbazepine [core][beginner]
@@ -698,10 +698,10 @@ Learn one strength and one danger for each. The rest will hang on those two hook
 
 :::mcq
 Q: A patient on valproate is started on lamotrigine. The correct approach is:
-- Usual lamotrigine dose
+- Usual lamotrigine dose with the usual steps
 - *Halve the lamotrigine dose and titrate more slowly
-- Double the lamotrigine dose
-- Stop valproate first always
+- Double the lamotrigine dose and titrate more quickly
+- Stop valproate first always, then wait for a month
 > Valproate slows the clearing of lamotrigine and doubles its level, so the dose is halved and raised more slowly. The usual dose would act like a double one and invite a rash. Doubling the dose makes that worse. Valproate need not always be stopped first; the two can be used together with care.
 :::
 
@@ -797,11 +797,11 @@ Lithium works on a narrow path: a little too low and it does nothing, a little t
 
 :::mcq
 Q: Which patient is most likely to respond well to lithium?
-- Rapid cycling with cannabis use
+- Rapid cycling with cannabis use, many short episodes a year, no relative with the illness
 - *Classic euphoric mania, full recovery between episodes, a parent who did well on lithium
-- Mixed episodes with residual symptoms
-- First episode at 60 after a stroke
-> Classic euphoric mania, full recovery between episodes and a parent who did well on lithium are the three strongest clues to a good response. Rapid cycling with cannabis use predicts a weaker one. Mixed episodes with remaining symptoms do too. A first episode at 60 after a stroke suggests that the brain injury is the cause, which needs its own work-up.
+- Mixed episodes with residual symptoms, much anxiety, and several years of heavy drinking
+- First episode at 60 after a stroke, with no earlier mood episode and no family history
+> Classic euphoric mania, full recovery between episodes and a parent who did well on lithium are the three strongest clues to a good response. Rapid cycling with cannabis use predicts a weaker one. Mixed episodes with residual symptoms, anxiety and heavy drinking do too. A first episode at 60 after a stroke, with no earlier episode or family history, suggests that the brain injury is the cause, which needs its own work-up.
 :::
 
 ## 1.6 Choosing a mood stabiliser [core][beginner]
@@ -1036,11 +1036,11 @@ The brand **Libotryp** is not plain chlordiazepoxide. It also holds amitriptylin
 
 :::mcq
 Q: A 70-year-old on clonazepam for years has had two falls and is confused at night. Most likely contribution:
-- None, benzodiazepines are safe
+- None, benzodiazepines are safe at any age
 - *Benzodiazepine sedation and poor balance
-- Clonazepam improves memory
-- Dementia only
-> Clonazepam slows reactions, weakens balance and clouds thinking, and an older body clears it slowly, so it fits the falls and the night-time confusion. "Benzodiazepines are safe" is a common and costly belief. Clonazepam harms memory; it does not improve it. Dementia only may be present too, but you cannot say so until the medicine has been dealt with.
+- Low mood, since clonazepam improves memory
+- Dementia only, in an early stage
+> Clonazepam slows reactions, weakens balance and clouds thinking, and an older body clears it slowly, so it fits the falls and the night-time confusion. "Benzodiazepines are safe at any age" is a common and costly belief. Clonazepam harms memory; it does not improve it. Dementia in an early stage may be present too, but you cannot say so until the medicine has been dealt with.
 :::
 
 ## 2.2 Other anxiolytics and hypnotics [core][beginner]
@@ -1054,7 +1054,7 @@ For an anxiety disorder that lasts, **SSRIs and SNRIs** come first, as you saw i
 |---|---|---|---|
 | Buspirone (Buspin) | Start 5 mg two or three times a day; 30 to 60 mg a day | [[GAD = generalised anxiety disorder: constant, hard to control worry about many things]] | Takes weeks; no use in a panic attack |
 | Pregabalin (Pregeb, Lyrica) | Start 75 mg twice a day; 150 to 600 mg a day | GAD | Misuse; dangerous with opioids; never stop suddenly |
-| Propranolol (Ciplar, Inderal) | 10 to 40 mg an hour before | A single performance | **Not in asthma**; very dangerous in overdose |
+| Propranolol (Ciplar, Inderal) | 10 to 20 mg an hour before | A single performance | **Not in asthma**; very dangerous in overdose |
 | Hydroxyzine (Atarax) | 50 to 100 mg a day; 50 mg at most in older people | Short use | Sleepy; heart rhythm |
 
 ### Why buspirone disappoints at first
@@ -1097,11 +1097,11 @@ Older people are told that promethazine is "only an allergy tablet". Mrs Gupta i
 
 :::mcq
 Q: A man with GAD wants something without dependence risk that he can take long-term. A reasonable option is:
-- Alprazolam
-- Zolpidem
+- Alprazolam twice daily
+- Zolpidem at night
 - *Buspirone or an SSRI
-- Diazepam
-> Buspirone or an SSRI can be taken for long periods without craving or dose creep, and both treat GAD. An SSRI is still reduced slowly when it ends. Alprazolam brings strong dependence. Zolpidem is a sleeping tablet, with dependence too. Diazepam stays longer, but regular use still leads to dependence.
+- Diazepam when needed
+> Buspirone or an SSRI can be taken for long periods without craving or dose creep, and both treat GAD. An SSRI is still reduced slowly when it ends. Alprazolam taken twice daily brings strong dependence. Zolpidem is a sleeping tablet, with dependence too. Diazepam stays longer, but regular use still leads to dependence.
 :::
 
 ## 2.3 Treating insomnia properly [core][beginner]
@@ -1170,11 +1170,11 @@ Read each pair of lines. Which side looks better on night one? Which looks bette
 
 :::mcq
 Q: A woman sleeps badly for 6 months, lies in bed for 10 hours awake, and naps in the afternoon. The first-line treatment is:
-- Zolpidem nightly
+- Zolpidem nightly for some months, until the habit of sleep returns
 - *CBT for insomnia: fixed wake time, sleep restriction, stimulus control
-- A sedating antihistamine
-- Alcohol at bedtime
-> CBT for insomnia fits: ten hours in bed and an afternoon nap are exactly the habits it changes. Zolpidem nightly brings tolerance and leaves the habits alone. A sedating antihistamine brings a hangover and soon works less. Alcohol at bedtime breaks up the second half of the night.
+- A sedating antihistamine an hour before bed, on most nights
+- Alcohol at bedtime in a small amount, so that she falls asleep sooner
+> CBT for insomnia fits: ten hours in bed and an afternoon nap are exactly the habits it changes. Zolpidem nightly for some months brings tolerance, and the habit of sleep does not return. A sedating antihistamine before bed on most nights brings a hangover and soon works less. Alcohol at bedtime, even a small amount that makes her fall asleep sooner, breaks up the second half of the night.
 :::
 
 :::mcq
@@ -1255,11 +1255,11 @@ Good care is simple: a clear diagnosis, a short course, a written end date and a
 
 :::mcq
 Q: A man on alprazolam 3 mg a day for 4 years wants to stop. Which plan is safest?
-- Stop today
+- Stop today and use propranolol for shaking, since a daily dose of 3 mg is too low for danger
 - *Switch gradually to an equal dose of diazepam, then reduce by about a tenth at a time, step by step
-- Halve every week
-- Swap to zolpidem
-> A gradual change to diazepam and then small cuts of about a tenth let his brain adjust step by step. To stop today can cause fits after four years at 3 mg. To halve every week is far too fast. To swap to zolpidem keeps the same brake pressed and changes nothing.
+- Halve the dose every week, so that he is free of it within a month or a little longer
+- Swap to zolpidem on the same day, since it works on another receptor and can be stopped at once
+> A gradual change to diazepam and then small cuts of about a tenth let his brain adjust step by step. To stop today, even with propranolol, can cause fits after four years, and 3 mg is not a low dose. To halve the dose every week so that he is free of it within a month is far too fast. To swap to zolpidem on the same day changes nothing: it works on the same receptor and cannot be stopped at once either.
 :::
 
 :::mcq
@@ -1283,18 +1283,18 @@ Q: The usual maintenance lithium level is about:
 > 0.6 to 0.8 is the usual band for prevention. 0.1 to 0.3 is too low to protect. 1.5 to 2.0 is poisonous. 3 to 4 is life-threatening.
 
 Q: A lithium level is taken:
-- Two hours after the dose
+- Two hours after the morning dose
 - *About 12 hours after the last dose
-- At any time
-- Only when toxic
-> The bands hold only for a sample about 12 hours after the last dose. Two hours after the dose reads falsely high. At any time gives a number nobody can interpret. Only when toxic is too late, since the test is there to prevent that.
+- At any time, with food or without
+- Only when toxic signs appear
+> The bands hold only for a sample about 12 hours after the last dose. Two hours after the dose reads falsely high. At any time gives a number nobody can interpret. Only when toxic signs show in the person is too late, since the test is there to prevent that.
 
 Q: Which is NOT a cause of a rising lithium level?
-- Thiazide diuretic
-- Diarrhoea
-- Ibuprofen
+- Taking a thiazide water tablet
+- Diarrhoea for two or three days
+- Regular ibuprofen for back pain
 - *Drinking more water in summer
-> Drinking more water in summer protects. A thiazide, diarrhoea and ibuprofen all make the kidneys hold on to lithium.
+> Drinking more water in summer protects. A thiazide water tablet makes the kidneys hold on to lithium. Diarrhoea for some days does the same, and so does regular ibuprofen for pain.
 
 Q: Coarse tremor, vomiting and slurred speech on lithium suggest:
 - Usual side effects
@@ -1311,11 +1311,11 @@ Q: Lithium-induced hypothyroidism is usually managed by:
 > Thyroxine is added and lithium goes on. Stopping lithium risks a relapse for a problem that is easy to treat. Carbimazole is for an overactive thyroid. Raising lithium would make it worse.
 
 Q: Valproate is avoided in women who could become pregnant mainly because of:
-- Weight gain
+- Weight gain and a higher risk of diabetes in her
 - *Birth defects and lower IQ and autism in the child
-- Hair loss
-- Low sodium
-> The gravest harm is to an unborn child: birth defects, lower IQ and autism. Weight gain and hair loss happen, but they are not the main reason. Low sodium belongs to carbamazepine and oxcarbazepine.
+- Hair loss that does not grow back in most women
+- Low sodium with confusion in the first weeks
+> The gravest harm is to an unborn child: birth defects, lower IQ and autism. Weight gain and a higher risk of diabetes happen, but they are not the main reason. Hair loss happens too, and it often grows back. Low sodium with confusion in the first weeks belongs to carbamazepine and oxcarbazepine.
 
 Q: Carbamazepine lowers the level of the combined pill because it:
 - Blocks absorption
@@ -1325,23 +1325,23 @@ Q: Carbamazepine lowers the level of the combined pill because it:
 > It induces liver enzymes, which clear the hormones faster. It does not block absorption. It is not a diuretic. It does not bind the hormone.
 
 Q: HLA-B*1502 testing before carbamazepine reduces the risk of:
-- Agranulocytosis
+- A fall in white cells
 - *Stevens-Johnson syndrome
-- Liver failure
-- Weight gain
-> People with this gene type are at high risk of Stevens-Johnson syndrome. Agranulocytosis is watched for with blood counts. Liver failure is watched for with liver tests. Weight gain has nothing to do with it.
+- Sudden liver failure
+- Rapid weight gain
+> People with this gene type are at high risk of Stevens-Johnson syndrome. A fall in white cells is watched for with blood counts. Liver failure is watched for with liver tests. Weight gain has nothing to do with it.
 
 Q: Lamotrigine's dose must be built up slowly to reduce:
 - Weight gain
 - *Serious rash
-- Tremor
-- Thirst
-> A slow climb lowers the risk of a serious rash. Weight gain is not a problem with lamotrigine. Tremor and thirst belong to lithium.
+- Hand tremor
+- Great thirst
+> A slow climb lowers the risk of a serious rash. Weight gain is not a problem with lamotrigine. Hand tremor belongs to lithium. Great thirst belongs to lithium too.
 
 Q: Adding valproate to lamotrigine:
-- Lowers lamotrigine levels
+- Lowers lamotrigine levels by half
 - *Roughly doubles lamotrigine levels
-- Has no effect
+- Has no effect on lamotrigine
 - Causes serotonin syndrome
 > Valproate slows the clearing of lamotrigine, so its level roughly doubles and the dose is halved. It does not lower it; carbamazepine does. "No effect" is dangerous here. Serotonin syndrome is not involved.
 
@@ -1353,11 +1353,11 @@ Q: Which antipsychotic treats bipolar depression but not mania?
 > Lurasidone works in bipolar depression but is not used for mania. Haloperidol, risperidone and aripiprazole treat mania and do not treat bipolar depression.
 
 Q: The usual maximum length of a benzodiazepine course for anxiety or insomnia is:
-- A single night
+- A single night only
 - *A few weeks at most
-- Six months
-- Lifelong
-> A few weeks at most, because dependence can begin within weeks. A single night is shorter than is often needed in a crisis. Six months and lifelong use lead to dependence.
+- About six months
+- Lifelong, if needed
+> A few weeks at most, because dependence can begin within weeks. A single night is shorter than is often needed in a crisis. About six months leads to dependence. Lifelong use does too.
 
 Q: Which benzodiazepine is most associated with rebound anxiety and misuse?
 - Diazepam
@@ -1367,10 +1367,10 @@ Q: Which benzodiazepine is most associated with rebound anxiety and misuse?
 > Alprazolam is strong and short acting, so fear returns between doses. Diazepam, chlordiazepoxide and clonazepam all leave more slowly.
 
 Q: First-line treatment for chronic insomnia is:
-- Zolpidem
+- Zolpidem nightly
 - *CBT for insomnia
 - Promethazine
-- Alcohol
+- Alcohol at night
 > CBT for insomnia treats what keeps the problem going. Zolpidem helps only while it is taken. Promethazine brings a hangover and confuses older people. Alcohol breaks up sleep.
 
 Q: About how much diazepam equals alprazolam 0.5 mg?

@@ -74,10 +74,10 @@ So the aim of help is never "no anxiety". The aim is an alarm that rings at the 
 
 :::mcq
 Q: Kavita's heart races and her hands sweat before she presents in class. Afterwards she feels fine. This is best described as:
-- An anxiety disorder
+- An anxiety disorder in its first stage
 - *A normal anxiety response to a stressful situation
-- A heart problem
-- Depression
+- A heart problem that needs an urgent test
+- Depression that shows up as nervousness
 > A short rise in anxiety that fits the situation and then passes is the alarm working normally. An anxiety disorder would last, spread and get in the way of her life. A heart problem is unlikely when the racing comes only before a talk and settles after it. Depression shows as low mood or lost joy for weeks, not as nerves before a class.
 :::
 
@@ -140,10 +140,10 @@ What helps is in the middle: take the fear seriously, and still help the person 
 
 :::mcq
 Q: Which detail most suggests an anxiety disorder rather than normal anxiety?
-- Feeling nervous before a job interview
-- Worrying when a parent is unwell in hospital
+- Feeling nervous before a job interview and sleeping badly the night before
+- Worrying when a parent is unwell in hospital and phoning them every few hours
 - *Avoiding all lifts for years and turning down a job on the tenth floor because of it
-- Feeling tense during exam week
+- Feeling tense during exam week, eating less, and being short with everyone at home
 > Years of avoiding every lift, at the price of a job, shows a fear that is out of proportion, long-lasting and in the way of life. Nerves before an interview are normal and pass the same day. Worry about a parent in hospital fits a real danger. Feeling tense in exam week is common and ends with the exams.
 :::
 
@@ -259,10 +259,10 @@ A person with known panic attacks can also have a heart attack. A pain that feel
 
 :::mcq
 Q: Why is telling a person with panic attacks "it's just stress, relax" unhelpful?
-- Because panic is a heart disease
+- Because panic is a heart disease, and stress has nothing to do with the attacks
 - *Because it gives no explanation of the symptoms and no plan, and can feel dismissive
-- Because stress never causes symptoms
-- Because they should be admitted
+- Because stress never causes symptoms in the body, so the advice is simply untrue
+- Because they should be admitted to hospital until the attacks have fully stopped
 > Telling him to relax gives no explanation and no plan, so he leaves as frightened as he came, and feels dismissed. Panic is not a heart disease, though it feels like one. Stress certainly can cause symptoms, so the claim that it never does is false. Most people with panic attacks are treated as outpatients and need not be admitted.
 :::
 
@@ -331,10 +331,10 @@ If they talk of not wanting to live, take it seriously, stay with them and get h
 
 :::mcq
 Q: Which plan is most likely to help a person afraid of lifts?
-- Always using the stairs
-- Taking a sedative before every lift ride
+- Always using the stairs, and choosing flats and jobs on the lower floors
+- Taking a sedative before every lift ride, so that the body stays calm
 - *Gradually practising riding lifts, starting with one floor, without safety behaviours
-- Waiting until the fear goes away by itself
+- Waiting until the fear goes away by itself, however many years it takes
 > Practising lifts in small steps, without safety behaviours, gives the alarm a chance to learn that lifts are safe. Always using the stairs is avoidance, which keeps the fear alive. A sedative before every ride takes the credit for coping and can lead to dependence. Waiting for the fear to go rarely works, because an untested fear tends to stay.
 :::
 
@@ -343,10 +343,10 @@ Get at least 80% right to open the Beginner level. If you already know this, tak
 
 :::mcq
 Q: Fear and anxiety differ mainly in that:
-- Fear is mental, anxiety physical
+- Fear is mental, anxiety physical, so they need different care
 - *Fear is about danger now; anxiety is about something that might happen
-- Anxiety is always a disorder
-- Fear never causes body symptoms
+- Anxiety is always a disorder; fear is always a normal feeling
+- Fear never causes body symptoms, while anxiety always does
 > Both are the same alarm, and only the timing differs: fear is about now, anxiety about what may come. Both of them are mental and physical, so splitting them that way is wrong. Anxiety is a disorder only when it is too strong, lasts and gets in the way. Fear causes strong body symptoms, such as a pounding heart.
 
 Q: Which is a body sign of anxiety?
@@ -357,24 +357,24 @@ Q: Which is a body sign of anxiety?
 > The alarm speeds up the heart, to send blood to the muscles. Breathing becomes fast and shallow, not slow and deep. The person feels alert, not sleepy. Hands turn cold and sweaty, not warm and dry.
 
 Q: A moderate amount of anxiety before an exam:
-- Always harms performance
+- Always harms performance, however small it is
 - *Can sharpen attention and improve performance
-- Means an anxiety disorder
-- Should be treated with medicine
+- Means an anxiety disorder has already begun
+- Should be treated with medicine before the exam
 > Performance is best at a middle level of arousal, so some anxiety sharpens attention. It harms performance only when there is too much of it. Nerves before an exam do not mean a disorder. They pass by themselves and need no medicine.
 
 Q: Which feature marks anxiety as a disorder?
-- It happens before exams
+- It happens before exams and comes back every year
 - *It is out of proportion, long-lasting and stops normal life
-- It causes a racing heart
-- It has a clear trigger
+- It causes a racing heart, sweating and a dry mouth
+- It has a clear trigger that the person can name
 > Anxiety is a disorder when it is too strong for the situation, lasts long and stops normal life. Feeling it before exams is common and normal. A racing heart comes with every kind of anxiety. A clear trigger can be there in normal anxiety and in a phobia, so it does not decide.
 
 Q: Avoiding feared situations:
-- Cures anxiety over time
+- Cures anxiety over time, because the mind slowly forgets the fear
 - *Gives quick relief but keeps the fear going and often makes it grow
-- Has no effect
-- Is the main treatment
+- Has no effect on the fear, which is set by genes and childhood
+- Is the main treatment, along with rest and a change of place
 > Staying away brings relief at once, and the fear is never tested, so it stays and often grows. It does not cure anxiety over time. It is wrong to say it has no effect, because it feeds the fear. The main treatment is the opposite: facing the fear in steps.
 
 Q: Sudden attacks of intense fear with a pounding heart and fear of dying, out of the blue, suggest:
@@ -392,10 +392,10 @@ Q: Fear of being judged or embarrassed in front of others is the core of:
 > Being judged or embarrassed is the fear at the centre of social anxiety disorder. In agoraphobia the fear is of having no escape or help. Generalised anxiety is worry about many everyday things. In separation anxiety the fear is of being apart from loved ones.
 
 Q: Constant worry about many everyday things, with tension, most suggests:
-- Specific phobia
+- Specific phobia, situational
 - *Generalised anxiety disorder
-- Panic disorder
-- Selective mutism
+- Panic disorder in early form
+- Selective mutism in an adult
 > Worry about many everyday things, all the time, with tension, is generalised anxiety disorder. A specific phobia is about one thing only. Panic comes in sudden attacks. Mutism is about not speaking in certain places.
 
 Q: The most common anxiety disorder is:
@@ -406,45 +406,45 @@ Q: The most common anxiety disorder is:
 > Specific phobia is the most common, and most people never ask for help because they can avoid the feared thing. Panic disorder affects far fewer people. Agoraphobia is less common still. Selective mutism is rare and mostly seen in young children.
 
 Q: A man has had three emergency visits with chest pain and normal tests. The most helpful approach is:
-- Repeat every test
-- Tell him it's just stress
+- Repeat every test, so that he feels sure that nothing at all has been missed
+- Tell him it's just stress, and that he should come back only if it gets worse
 - *Explain that his heart is healthy, how panic causes the symptoms, and refer for treatment
-- Prescribe a sleeping tablet
+- Prescribe a sleeping tablet, so that he rests well and the pain does not return
 > He needs to hear that his heart is healthy, what caused the symptoms, and what can be done. To repeat every test suggests that something was missed. "It's just stress" sounds dismissive and gives no plan. A sleeping tablet does not treat panic and can cause dependence.
 
 Q: "Ghabrahat hoti hai" most often describes:
-- A stomach ulcer
+- A stomach ulcer with burning
 - *Anxiety or panic-like restlessness
-- A delusion
-- Memory loss
+- A delusion about the body
+- Memory loss that comes and goes
 > The phrase describes a restless, panicky feeling inside, and you should ask the person to describe it. A stomach ulcer causes burning pain in the upper belly. A delusion is a fixed false belief, not a feeling. Memory loss would be described as forgetting.
 
 Q: The engine of most successful psychological treatment for anxiety is:
-- Relaxation alone
+- Relaxation alone, practised twice a day
 - *Exposure: gradually facing what is feared
-- Talking about childhood
-- Avoiding stress
+- Talking about childhood and its hurts
+- Avoiding stress until the fear settles
 > Facing what is feared, step by step, is the active part of most successful treatment. Relaxation alone does not test the fear. Talking about childhood may help understanding but does not retrain the alarm. Avoiding stress keeps the fear going.
 
 Q: Which is a safety behaviour?
-- Going to a party and staying
+- Going to a party and staying until the end of it
 - *Always sitting by the door "in case I need to escape"
-- Learning about panic
-- Joining a CBT group
+- Learning about panic from a book or from a therapist
+- Joining a CBT group with others who have the same fear
 > Sitting by the door "in case" is done to prevent a disaster, so the person never learns that no disaster was coming. Going to a party and staying there is exposure. Learning about panic is part of treatment. Joining a CBT group is asking for good help.
 
 Q: A friend with a fear of dogs asks you to always walk with her on the other side of the road. Helping her this way:
-- Is the best support
+- Is the best support, because she stays calm on every walk
 - *Brings short-term relief but may keep the fear going
-- Is a form of exposure
-- Will cure the fear
+- Is a form of exposure, because dogs are still on the road
+- Will cure the fear, if you do it every day for some months
 > Crossing the road each time feels kind and brings relief, but it helps her avoid, so the fear may stay. It is not the best support, which would be small steps towards calm dogs. It is not exposure, because she never faces a dog. It will not cure the fear for the same reason.
 
 Q: Medicines used for anxiety disorders are mainly:
-- Painkillers
+- Painkillers, which are taken only on the bad days
 - *Certain antidepressants, which take some time to work
-- Antibiotics
-- Vitamins
+- Antibiotics, which are taken as a short full course
+- Vitamins, which take some months to build up
 > Certain antidepressants treat anxiety disorders too, and they need some weeks to work. Painkillers act on pain, not on the alarm. Antibiotics treat infections. Vitamins help only when a person lacks them.
 :::
 
@@ -522,10 +522,10 @@ Numbers like these can hide men. A man who drinks before every party, or who is 
 
 :::mcq
 Q: A 58-year-old with no past anxiety develops daily panic attacks and tremor over two months. The first step is:
-- Start an SSRI
-- Diagnose panic disorder
+- Start an SSRI at a low dose, explain how panic works, teach slow breathing and see him again in two weeks
+- Diagnose panic disorder, since daily attacks for two months are enough to meet the time rule, and refer for CBT
 - *Look for a medical or substance cause (thyroid, cardiac, medicines, alcohol) and screen for depression
-- Reassure and review in six months
+- Reassure and review in six months, since anxiety that starts at this age is nearly always due to retirement
 > A first anxiety at 58 is unusual, so a body cause, a substance or depression must be looked for before anything else. To start an SSRI now could treat the wrong illness. Panic disorder can be diagnosed only after such causes are excluded. To reassure and review in six months could miss a dangerous illness, and the tremor needs an answer today.
 :::
 
@@ -619,10 +619,10 @@ None of these made her ill alone. Together they built panic disorder. Writing th
 
 :::mcq
 Q: In Mowrer's two-factor theory, what maintains a phobia over time?
-- Repeated frightening experiences
+- Repeated frightening experiences with the thing that is feared
 - *The relief that follows avoidance, which reinforces avoiding
-- Genetic factors alone
-- Low intelligence
+- Genetic factors alone, passed on through one of the parents
+- Low intelligence, which makes new learning slow and difficult
 > Mowrer's second factor is relief: each time the person avoids, fear drops, and that drop rewards avoiding. Repeated frightening experiences are not needed, since many people never meet the feared thing again. Genetic factors alone raise the risk but are not part of this theory. Intelligence plays no role, and very bright people have phobias too.
 :::
 
@@ -716,8 +716,8 @@ Why a cut-off can mislead is explained in [[cut-offs and base rates -> assessmen
 Q: A woman has attacks of intense fear only when she sees a dog. These are best called:
 - Unexpected panic attacks, suggesting panic disorder
 - *Expected (cued) panic attacks within a specific phobia
-- Generalised anxiety
-- Agoraphobia
+- Generalised anxiety that shows itself mostly near dogs
+- Agoraphobia, since dogs are met outside the home
 > The attacks come only when she sees a dog, so they are expected, and the diagnosis is a specific phobia. Unexpected attacks, out of the blue, are what panic disorder needs. Generalised anxiety is steady worry about many things. Agoraphobia is about places where escape or help would be hard.
 :::
 
@@ -816,10 +816,10 @@ More than two thirds of people with GAD have another disorder as well, most ofte
 
 :::mcq
 Q: Which feature is required for GAD in DSM-5-TR?
-- Panic attacks
+- Panic attacks that come at least once in every week
 - *Worry that the person finds difficult to control
-- Avoidance of public places
-- A traumatic event
+- Avoidance of public places where help is far away
+- A traumatic event in the months before the worry began
 > Worry that is hard to control is criterion B, and without it there is no GAD. Panic attacks can occur in GAD but are not needed. Avoidance of public places points to agoraphobia. A traumatic event is needed for PTSD, not for GAD.
 :::
 
@@ -1100,8 +1100,8 @@ In India the fear may be of bringing shame on the family. A young woman may not 
 Q: A professional singer becomes terrified only when performing on stage; she is relaxed in all other social situations. This is:
 - Generalised anxiety disorder
 - *Social anxiety disorder, performance only
-- Agoraphobia
-- Specific phobia
+- Agoraphobia, stage type only
+- Specific phobia, situational type
 > The fear is limited to performing on stage, so it is social anxiety disorder with the performance only specifier. Generalised anxiety would be worry about many everyday matters. Agoraphobia is fear of having no escape or help. A specific phobia is not used here, because what she fears is an audience that judges.
 :::
 
@@ -1249,10 +1249,10 @@ In India this question comes up every year when schools reopen. A child moves to
 
 :::mcq
 Q: Which is the best predictor that a child's school refusal is due to separation anxiety?
-- She fears a particular bully
+- She fears a particular bully, and is calm on the days when the bully is away from school
 - *She is fine at school if her mother stays, and has stomach aches each morning before leaving her
-- She cannot read
-- She refuses only on test days
+- She cannot read, and becomes upset each time she is asked to read aloud in her class
+- She refuses only on test days, and goes happily on every other day of the school week
 > Being fine while her mother stays, and ill each morning before leaving her, shows that the fear is about being apart. A particular bully would make her afraid even with her mother nearby. If she cannot read, the trouble would be with lessons. Refusing only on test days points to fear of failing.
 :::
 
@@ -1333,10 +1333,10 @@ Put it together. A man of 50 has never been anxious and now wakes each day in dr
 
 :::mcq
 Q: Which history most strongly suggests a substance-induced anxiety state?
-- Anxiety since childhood
+- Anxiety since childhood that became worse in the months before an exam
 - *Anxiety beginning after drinking four energy drinks a day during exam preparation
-- A family history of panic
-- Fear of dogs after a bite
+- A family history of panic, with an aunt and a cousin who have the same attacks
+- Fear of dogs after a bite, with a racing heart when one comes close by
 > The anxiety began after four energy drinks a day, so the timing points to caffeine. Anxiety since childhood suggests an anxiety disorder that began early. A family history of panic raises the risk of panic disorder but shows no substance. Fear of dogs after a bite is a learned phobia.
 :::
 
@@ -1419,10 +1419,10 @@ So when you assess someone, you are already planning treatment. Every answer to 
 
 :::mcq
 Q: In Clark's model, which belief would most likely maintain panic?
-- "My heart races because I climbed stairs"
+- "My heart races because I climbed stairs too quickly just now"
 - *"My racing heart means I'm about to have a heart attack"
-- "Anxiety is uncomfortable but harmless"
-- "I can cope with this feeling"
+- "Anxiety is uncomfortable but harmless, and it always passes"
+- "I can cope with this feeling until it goes away by itself"
 > Reading a racing heart as a coming heart attack is the catastrophic step that turns a normal feeling into panic. Knowing that the heart races because of climbed stairs gives it a harmless meaning. "Uncomfortable but harmless" is the belief that therapy aims for. "I can cope" lowers fear and lets the attack pass.
 :::
 

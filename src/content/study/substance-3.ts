@@ -142,7 +142,7 @@ Read the last column first. It decides who must **not** have which.
 
 | Medicine | Usual dose | Check first | Danger |
 |---|---|---|---|
-| Naltrexone | 25 mg for a few days, then 50 mg a day | Liver tests; no opioids for 7 to 10 days | Sudden opioid withdrawal; blocks opioid pain relief; not in liver failure |
+| Naltrexone | 25 mg for a few days, then 50 mg a day | Liver tests; no opioids for 7 to 10 days, up to 2 weeks after methadone or buprenorphine | Sudden opioid withdrawal; blocks opioid pain relief; not in liver failure |
 | Acamprosate | 666 mg three times a day; less under 60 kg | Kidney function | Lower dose in weak kidneys, never in severe kidney failure |
 | Disulfiram | 250 mg a day, from 24 hours after the last drink | Consent, heart, liver | Not in heart disease, stroke, psychosis or pregnancy; rare liver failure |
 
@@ -530,7 +530,7 @@ Before you sort, ask of each claim: tested in people? Against what? How many? Fo
 :::recall
 1. What did a 2026 randomised trial find about semaglutide in alcohol use disorder with obesity? || It reduced heavy-drinking days more than placebo over about six months.
 2. Why does naloxone not fully reverse an overdose involving xylazine? || Xylazine is not an opioid; naloxone reverses only the opioid component.
-3. What are nitazenes? || Synthetic opioids many times more potent than fentanyl.
+3. What are nitazenes? || Synthetic opioids, some of them far more potent than fentanyl.
 4. Is psilocybin approved for addiction as of Nov 2026? || No; early trials are encouraging, larger trials are ongoing.
 :::
 

@@ -321,7 +321,7 @@ Each is found in only part of the people, and in other illnesses too. None belon
  },
  "b": {
   "label": "Bipolar disorder",
-  "points": ["Heritability about 60 to 85 per cent", "Strong circadian and sleep sensitivity", "Kindling-like course in some", "Antidepressants alone can trigger switches", "Lithium is uniquely effective and anti-suicidal"],
+  "points": ["Heritability about 60 to 85 per cent", "Strong circadian and sleep sensitivity", "Kindling-like course in some", "Antidepressants alone can trigger switches", "Lithium is very effective and may lower suicide"],
   "summary": "A highly heritable disorder of mood regulation and rhythm."
  },
  "caption": "Shared features (short REM latency, DST non-suppression in depressive phases) make biology a poor guide to telling them apart in one patient."
@@ -352,7 +352,7 @@ In 1949 the Australian psychiatrist **John Cade** noticed that lithium made guin
 | **Protection** | Raises BCL-2 and BDNF; grey matter is better preserved on average |
 | **Messengers** | Less dopamine and glutamate, more serotonin |
 
-One effect stands out: lithium **lowers suicide**, probably more than other mood stabilisers, and perhaps partly by calming impulsiveness. But an overdose of lithium is dangerous, so the supply at home is planned with the family. More in [[lithium in depth -> bipolar/3.3]].
+One effect stands out: lithium is **linked with fewer suicides**, perhaps partly by calming impulsiveness. One large trial found no benefit, so the size of the effect is debated. But an overdose of lithium is dangerous, so the supply at home is planned with the family. More in [[lithium in depth -> bipolar/3.3]].
 
 ### Writing it as one answer
 Start with monoamines and the two accidents. Give the case for and against. Show the repairs. Then bring stress, growth, inflammation, clock and circuits, each with one clue. Finish with a person:

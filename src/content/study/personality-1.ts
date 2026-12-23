@@ -102,17 +102,17 @@ And never let a label make you careless. If any person speaks of dying or of har
 
 :::mcq
 Q: Lata, 45, has become suspicious, irritable and forgetful over the past year after a head injury. Before that, her family say she was warm and trusting. The best view is:
-- Paranoid personality disorder
+- Paranoid personality disorder, since suspicion of others is its main sign and it has already lasted for a whole year
 - *A recent change after a brain injury suggests personality change due to a medical condition, not a personality disorder
-- Borderline personality disorder
-- Normal ageing
+- Borderline personality disorder, since irritable mood and trouble with close people are both typical of this disorder
+- Normal ageing, since most people become a little more suspicious and forgetful in their forties, with or without an injury
 > Personality disorders go back to youth, and this change is new and follows a head injury, so a medical cause fits. Paranoid personality disorder would show lifelong suspicion, but Lata was warm and trusting. Borderline personality disorder also starts by early adulthood, not at 45. Normal ageing does not make a person suspicious and forgetful within a year.
 
 Q: Which statement about personality disorders is most accurate?
-- They never change
+- They never change, whatever treatment the person is given
 - *Many people improve over the years, and effective therapies exist
-- They are a sign of bad character
-- They cannot be diagnosed in India
+- They are a sign of bad character, not of any illness
+- They cannot be diagnosed in India, as the criteria are Western
 > Many people improve over the years, and therapies made for these patterns work. "They never change" is an old myth. "A sign of bad character" is stigma, not a finding. They can be diagnosed in India, as long as culture is taken into account.
 
 Q: Imran, 29, is tense, silent and watchful with his new manager, who shouts at him daily. With friends, family and his old team he is relaxed and funny. What does this tell you?
@@ -356,14 +356,14 @@ Brain studies compare groups. They cannot diagnose one person.
 
 :::mcq
 Q: A woman's mood shifts from calm to rage to tears several times a day, usually after arguments with her partner. She has never had days of reduced sleep with high energy. This most suggests:
-- Bipolar I disorder
+- Bipolar I disorder with very fast changes of mood
 - *Emotional instability typical of borderline personality disorder
-- Cyclothymia
-- Schizophrenia
+- Cyclothymia that has become much worse with the stress
+- Schizophrenia in its first stage, before any voices
 > Her mood changes several times a day and after arguments, which is typical of borderline instability. Bipolar I disorder needs a manic episode of about a week, with high energy and little need for sleep, and she has never had that. Cyclothymia is years of milder ups and downs that last days and do not simply follow quarrels. Schizophrenia shows as voices, fixed false beliefs or muddled thinking, not as changing moods.
 
 Q: Which statement about borderline personality disorder is true?
-- It never improves
+- It never improves, even with long treatment
 - *Most people have a remission within ten years
 - Self-harm is always manipulative
 - It is the same as bipolar disorder
@@ -464,17 +464,17 @@ This order explains two rules you already know. A personality disorder is diagno
 
 :::mcq
 Q: The biosocial model of borderline personality disorder proposes:
-- Bad parenting alone causes the disorder
+- Bad parenting alone causes the disorder, whatever the child is like
 - *An emotionally sensitive temperament meets an environment that invalidates emotions
-- It is purely genetic
-- It results from head injury
+- It is purely genetic, and the home makes no difference to the outcome
+- It results from head injury in childhood that nobody noticed then
 > The biosocial model joins two things: a child who feels strongly and a home that keeps dismissing feelings. "Bad parenting alone" is wrong, because temperament matters and the model blames nobody. "Purely genetic" leaves out experience. A head injury causes a medical change in personality, which is a different condition.
 
 Q: A 24-year-old Indian woman lets her parents help choose her marriage partner. This is best seen as:
-- Dependent personality disorder
+- Dependent personality disorder, mild
 - *A cultural practice, not evidence of disorder by itself
-- Avoidant personality disorder
-- Borderline personality disorder
+- Avoidant personality disorder in a shy person
+- Borderline personality disorder without self-harm
 > Sharing the choice of a husband with parents is common practice in many Indian families, so it is no sign of a disorder by itself. Dependent personality disorder means being unable to manage daily life without others, far beyond what the culture expects. Avoidant personality disorder is fear of rejection, and nothing here shows it. Borderline personality disorder is instability, and nothing here shows that either.
 
 Q: A father asks, "Did we make our daughter borderline by being strict?" Which answer is both true and helpful?
@@ -490,24 +490,24 @@ Twelve or more right out of fifteen opens the Beginner level.
 
 :::mcq
 Q: Personality is best described as:
-- A mood that lasts a few days
+- A mood that lasts a few days and then passes off
 - *A person's usual way of thinking, feeling, relating and acting
-- An illness that starts suddenly
-- Intelligence
+- An illness that starts suddenly in a healthy person
+- Intelligence, as measured by a standard test
 > Personality is the usual way a person thinks, feels, relates and acts, over years. A mood that lasts a few days passes, and personality stays. An illness that starts suddenly is a change from the usual self. Intelligence is the ability to reason and learn, which is only one part of a person.
 
 Q: A personality disorder pattern must usually be traceable to:
-- Old age
+- Old age or retirement
 - *Adolescence or early adulthood
-- Last month
+- Last month, or last year
 - Early childhood only
 > The pattern goes back to adolescence or early adulthood. If it began in old age or last month, look for another cause, such as dementia, depression or a drug. Early childhood only is wrong, since the pattern must continue into adult life.
 
 Q: Which feature is needed for a personality disorder?
-- High intelligence
+- High intelligence in most tests
 - *Rigidity across many situations
-- A recent stressor
-- Hallucinations
+- A recent stressor at home
+- Hallucinations under stress
 > Rigidity, reacting in the same way everywhere, is part of every personality disorder. High intelligence has nothing to do with it. A recent stressor suggests a reaction to stress, not a lifelong pattern. Hallucinations point to psychosis or another illness.
 
 Q: Which cluster contains the anxious and fearful disorders?
@@ -546,52 +546,52 @@ Q: Which is a core feature of borderline personality disorder?
 > Intense fear of being left is at the centre of borderline personality disorder. Elation for weeks points to mania. Lack of interest in relationships is schizoid. Odd magical beliefs only point to schizotypal.
 
 Q: Mood changes in borderline personality disorder usually last:
-- Several weeks
+- Several weeks, with no clear trigger
 - *Hours, and are often triggered by events
-- Months
-- Exactly one day
+- Months, and often follow the seasons
+- Exactly one day, from morning to night
 > These moods last hours and usually follow an event, such as a quarrel. Several weeks or months fits a mood episode in depression or bipolar disorder. "Exactly one day" is not a rule for any disorder.
 
 Q: Self-harm in borderline personality disorder is best understood as:
-- Manipulation
+- Manipulation, meant to make other people give in, so it is best to take no notice
 - *A way of coping with or communicating unbearable distress, needing careful risk assessment
-- Harmless
-- A sign of psychosis
+- Harmless, since the wounds are mostly small and the person does not want to die
+- A sign of psychosis, needing an antipsychotic and admission to a closed ward
 > Self-harm usually brings down unbearable distress or shows it to others, and it always needs a careful look at risk. "Manipulation" is a label that hides the pain. "Harmless" is dangerous, because the risk of suicide is raised. It is not a sign of psychosis by itself.
 
 Q: Over ten years, most people with borderline personality disorder:
-- Get worse
+- Get worse with each year
 - *Have a period of remission
 - Develop schizophrenia
-- Never change
+- Never change in any way
 > Over ten years most people have a period of remission. "Get worse" and "never change" are myths. Developing schizophrenia is not the usual course.
 
 Q: Which best explains why personality disorders develop?
-- Genes alone
-- Bad luck alone
+- Genes alone, passed on from one parent
+- Bad luck alone, which nobody can predict
 - *A mix of temperament, early experience and culture
-- Diet
+- Diet in the first years of childhood
 > Temperament, early experience and culture act together over years. Genes alone explain only about half of the differences between people. Bad luck alone explains nothing you can work with. Diet is not a cause.
 
 Q: An invalidating environment is one in which:
-- A child is given too many choices
+- A child is given too many choices about daily things
 - *A child's emotions are repeatedly dismissed or punished
-- A child lives with grandparents
-- A child moves school
+- A child lives with grandparents while the parents work
+- A child moves school several times in a few years
 > An invalidating environment dismisses or punishes a child's feelings again and again. Too many choices, living with grandparents and moving school are ordinary events. None of them means that feelings are ignored.
 
 Q: Before diagnosing a personality disorder you must consider:
-- Only the patient's words
+- Only the patient's words, since nobody else can know how the person feels inside
 - *Cultural expectations, and whether another illness or a drug explains the picture
-- Only the family's view
-- Blood tests
+- Only the family's view, since the person will not see the pattern in himself
+- Blood tests, since a normal result is what confirms a personality disorder
 > You must check culture, other illnesses and drugs before you use this diagnosis. Only the patient's words, or only the family's view, gives half the picture, so ask both. Blood tests may help to find a medical cause, but they cannot diagnose a personality disorder.
 
 Q: The "mad, bad, sad" shorthand should be used:
-- To describe patients in notes
+- To describe patients in notes, because it is short and all doctors know it
 - *Only as a private memory aid for the clusters, never to label a person
-- With families
-- In court reports
+- With families, so that they can understand the diagnosis in simple words
+- In court reports, where the judge needs a clear and quick description
 > Keep the shorthand in your own head as a memory aid. Used in notes, with families or in court reports, it is an insult that follows the person for years.
 :::
 
@@ -681,10 +681,10 @@ In the notes, describe what you saw. "Phoned his wife twelve times today" is a f
 
 :::mcq
 Q: The main reason not to diagnose a personality disorder during a severe depressive episode is:
-- Depression protects against personality disorder
+- Depression protects against personality disorder, so the two are hardly ever seen together
 - *Depression distorts self-report and behaviour, so the long-term pattern cannot be judged reliably
-- It is illegal
-- Personality disorders cannot coexist with depression
+- It is illegal to give a second diagnosis before the first illness has been fully treated
+- Personality disorders cannot coexist with depression, so one of the two must be wrong
 > Severe depression changes how people behave and how they describe themselves, so the lifelong pattern cannot be seen clearly. Depression does not protect against personality disorder. It is not illegal to diagnose, only unreliable at that moment. The two can certainly exist together, and often do.
 
 Q: Which tool is used to assess psychopathy in forensic settings?
@@ -805,8 +805,8 @@ Treatment for Cluster A is mostly a steady, supportive talking therapy with prac
 Q: A man in Varanasi believes a family elder's blessing protects him from accidents, as does everyone in his village. He has friends and a stable job. This is:
 - Schizotypal personality disorder
 - *A culturally shared belief, not pathology
-- Delusional disorder
-- Paranoid personality disorder
+- Delusional disorder, religious type
+- Paranoid personality disorder, mild
 > Everyone in his village shares the belief and his life goes well, so it is culture. Schizotypal personality disorder needs beliefs that are odd for his own community, with other signs. In delusional disorder the belief is false, fixed and not shared by his people. Paranoid personality disorder is distrust, and he has friends.
 
 Q: Which Cluster A disorder has the strongest genetic link with schizophrenia?
@@ -935,10 +935,10 @@ Q: A man of 30 has repeated arrests for fraud and assault, lies easily, and show
 > Fraud, assault, lying and no remorse in an adult, with theft and fighting from age 12, make antisocial personality disorder. Narcissistic personality disorder is about admiration, and repeated crime is not its core. Borderline personality disorder is about unstable feelings and fear of being left. Paranoid personality disorder is about distrust.
 
 Q: A confident executive becomes suicidal after being publicly sacked for fraud. Which personality style puts him at particular risk at this moment?
-- Schizoid
-- Dependent
+- Schizoid, because of a cold and distant manner
+- Dependent, because of a need for guidance
 - *Narcissistic, because of shame after a public fall
-- Avoidant
+- Avoidant, because of a long fear of criticism
 > A public fall hits the narcissistic person where the self is most fragile, so shame can turn into suicidal risk. A schizoid person cares little about what others think. A dependent person is most at risk when a relationship ends. An avoidant person fears shame too, but does not usually live on public success.
 
 Q: Sameer, 16, has stolen, lied and hurt younger boys for two years. A teacher asks if he "has antisocial personality disorder". What do you say?
@@ -1054,17 +1054,17 @@ Why not simply admit everyone? Sometimes a stay is needed to keep a person alive
 
 :::mcq
 Q: A woman with borderline personality disorder has repeated long admissions after self-harm, and self-harms more on the ward. The best plan is usually:
-- Longer admissions
+- Longer admissions, of at least three months, so that the ward staff have enough time to change the pattern
 - *Brief, goal-focused admissions when needed, with a community-based structured therapy and crisis plan
-- Discharge and no follow-up
-- Sedation with benzodiazepines
+- Discharge and no follow-up, so that she learns that self-harm will no longer bring her any care from the clinic
+- Sedation with benzodiazepines each day, on the ward and at home, until the urge to harm herself has gone
 > Short stays with a clear goal, and structured therapy with a crisis plan outside, keep her safe without the harm that long stays can do. Longer admissions have already made her self-harm more. Discharge with no follow-up leaves her alone at a dangerous time. Sedation with benzodiazepines can weaken self-control and brings a risk of dependence.
 
 Q: Which feature best distinguishes bipolar II disorder from borderline personality disorder?
-- Self-harm
-- Anger
+- Self-harm on more than one occasion in the past year or two
+- Anger that comes on fast and is hard to control afterwards
 - *Distinct episodes of hypomania lasting days with reduced need for sleep
-- Fear of abandonment
+- Fear of abandonment, with frantic calls when a partner is late
 > A clear episode of hypomania, days of high energy with little need for sleep, is what bipolar II has and borderline does not. Self-harm occurs in both. Anger occurs in both. Fear of abandonment points towards borderline.
 
 Q: Nurse Leela says, "Pooja trusts only me. The others are cruel to her." Two nurses are now quarrelling. What helps most?
@@ -1173,7 +1173,7 @@ About a quarter of people with OCPD also have OCD, so one does not rule out the 
 
 :::mcq
 Q: A man rewrites emails many times, will not let anyone else touch his projects, and works seventy-hour weeks, believing this is simply how work should be done. He has no intrusive unwanted thoughts. The diagnosis is:
-- OCD
+- OCD with checking rituals at work
 - *Obsessive-compulsive personality disorder
 - Avoidant personality disorder
 - Generalised anxiety disorder
@@ -1279,14 +1279,14 @@ Q: A 60-year-old woman who was always cheerful becomes apathetic, loses empathy 
 - Late-onset borderline personality disorder
 - *Behavioural variant frontotemporal dementia
 - Dependent personality disorder
-- Normal ageing
+- Normal ageing with some low mood
 > New apathy, loss of empathy and compulsive eating at 60 suggest behavioural variant frontotemporal dementia. Borderline personality disorder does not begin at 60. Dependent personality disorder is a lifelong need to be looked after, and she was always cheerful and warm. Normal ageing does not take away empathy.
 
 Q: A young man is aggressive and impulsive only during heavy alcohol use. The best next step before diagnosing a personality disorder is:
-- Diagnose antisocial personality disorder now
+- Diagnose antisocial personality disorder now, on this pattern
 - *Treat the alcohol use and reassess his behaviour during abstinence
-- Start an antipsychotic
-- Refer for psychoanalysis
+- Start an antipsychotic to control the aggression at home
+- Refer for psychoanalysis to find the source of his anger
 > His behaviour is seen only with heavy drinking, so treat the alcohol use and look again when he is sober. Diagnosing antisocial personality disorder now skips that step, and needs a history from before 15. An antipsychotic does not treat a drinking problem. Psychoanalysis does not answer the question of what causes the behaviour.
 
 Q: Zoya, 24, was gentle and studious. Over ten days she has become suspicious and aggressive, and today she had a fit. What comes first?
@@ -1302,16 +1302,16 @@ Twelve or more right out of fifteen opens the Advanced level.
 
 :::mcq
 Q: The best time to assess personality in someone with severe depression is:
-- During the worst of the episode
+- During the worst of the episode, when nothing is hidden
 - *After recovery, with a lifetime history and collateral
-- Never
-- Only with a questionnaire
+- Never, since the depression will always colour it
+- Only with a questionnaire, filled in at the clinic
 > After recovery you can see the usual self, and a life history with a relative's view fills in the years. During the worst of the episode, depression looks like personality. "Never" is wrong, since a lasting pattern matters for treatment. A questionnaire alone picks up the low mood.
 
 Q: Which is a structured interview for personality disorders?
 - MMSE
 - *SCID-5-PD
-- PHQ-9
+- PHQ-9, long
 - AUDIT
 > The SCID-5-PD is a structured interview for personality disorders. The MMSE tests memory and thinking. The PHQ-9 measures depression. The AUDIT asks about alcohol.
 
@@ -1323,17 +1323,17 @@ Q: A man has suspected his colleagues and neighbours of plotting against him for
 > Thirty years of suspicion that he can sometimes doubt is paranoid personality disorder. Schizophrenia would bring voices, muddled thinking or decline. In delusional disorder the belief does not bend. Schizoid personality disorder is a lack of interest in people, not distrust.
 
 Q: Which feature belongs to schizotypal rather than schizoid personality?
-- Little interest in relationships
-- Flat emotion
+- Little interest in close relationships
+- Flat emotion, with few facial expressions
 - *Magical thinking and unusual perceptions
-- Prefers solitary activities
+- Prefers solitary activities to company
 > Magical thinking and strange perceptions belong to schizotypal. Little interest in relationships and preferring to be alone describe schizoid. Flat emotion can be seen in both, so it does not separate them.
 
 Q: Antisocial personality disorder can be diagnosed only if:
-- The person has been in prison
+- The person has been in prison at least once for a violent act
 - *The person is at least 18 and had conduct disorder before about 15
-- The PCL-R score is above 30
-- The person is male
+- The PCL-R score is above 30 on two separate occasions
+- The person is male and has broken the law more than once
 > Two rules apply: at least 18 now, and conduct disorder before about 15. Prison is not needed, and many people with the disorder never go there. The PCL-R measures psychopathy and is not required. Women can have it too.
 
 Q: Superficial charm, callousness and shallow emotions are core to:
@@ -1351,17 +1351,17 @@ Q: A vague, dramatic, impressionistic speaking style is typical of:
 > Dramatic speech with few facts is the histrionic style. Schizoid people say little and show little. Obsessive-compulsive people give too many details, not too few. Paranoid people are guarded.
 
 Q: Narcissistic injury is:
-- A physical injury
+- A physical injury that spoils a person's looks and pride
 - *Rage or collapse after criticism exposes fragile self-esteem
-- A type of self-harm
-- A delusion
+- A type of self-harm that is meant to punish another person
+- A delusion of being greater and more gifted than others
 > Narcissistic injury is rage or collapse when criticism hits a fragile self-worth. It is not a physical injury. It is not a type of self-harm, though the risk of self-harm can rise. It is not a delusion.
 
 Q: How many borderline criteria must be present for diagnosis?
-- Three
+- Three of nine
 - *Five of nine
-- All nine
-- Two
+- All of the nine
+- Two of nine
 > Five of the nine are enough. Three or two are too few. All nine are not required, and most people do not have all of them.
 
 Q: Which is NOT one of the nine borderline criteria?
@@ -1379,31 +1379,31 @@ Q: Which principle is part of good general care for borderline personality disor
 > A written crisis plan that both of you share is part of good care. Long admissions after every self-harm often make things worse. Avoiding any talk of the diagnosis leaves the person alone with it. Frequent changes of clinician repeat the experience of being left.
 
 Q: A woman longs for friends but avoids them for fear of rejection. Which other condition overlaps most with her pattern?
-- Schizophrenia
+- Schizophrenia, early on
 - *Social anxiety disorder
-- Bipolar disorder
-- ADHD
+- Bipolar II disorder
+- ADHD, inattentive type
 > Social anxiety disorder shares the fear of being judged, and overlaps strongly with her avoidant pattern. Schizophrenia brings psychosis. Bipolar disorder brings mood episodes. ADHD brings poor attention and restlessness since childhood.
 
 Q: The commonest Cluster C disorder in community surveys is:
-- Dependent
-- Avoidant
+- Dependent personality disorder
+- Avoidant personality disorder
 - *Obsessive-compulsive personality disorder
-- Histrionic
+- Histrionic personality disorder
 > Obsessive-compulsive personality disorder is the most common in Cluster C. Dependent is rare. Avoidant is less common than OCPD in most surveys. Histrionic belongs to Cluster B.
 
 Q: A previously courteous 55-year-old becomes disinhibited and impulsive. You should first think of:
 - Late-onset antisocial personality disorder
 - *A neurocognitive disorder such as frontotemporal dementia
-- Histrionic personality disorder
-- Normal ageing
+- Histrionic personality disorder under stress
+- Normal ageing after a stressful few years
 > A courteous man who becomes disinhibited at 55 needs tests for a brain illness such as frontotemporal dementia. Antisocial personality disorder starts before 15 with conduct problems. Histrionic personality disorder begins by early adult life. Normal ageing does not remove good manners.
 
 Q: Which statement about personality disorders and depression is true?
-- They cannot coexist
+- They cannot coexist, so only one of the two should ever be diagnosed
 - *A personality disorder can make depression harder to treat, but treatment still helps
-- Antidepressants cure personality disorders
-- Personality disorders cause depression to remit faster
+- Antidepressants cure personality disorders once the low mood has lifted
+- Personality disorders cause depression to remit faster, with less treatment
 > A personality disorder can make depression harder to treat, and treatment still helps. The two often exist together, so "cannot coexist" is wrong. Antidepressants do not cure a personality disorder. Depression settles more slowly with a personality disorder, not faster.
 :::
 `;

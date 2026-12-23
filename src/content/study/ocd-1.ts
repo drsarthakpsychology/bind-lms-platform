@@ -66,10 +66,10 @@ A person can have both OCD and a wish to die. So ask, even when the thoughts sou
 
 :::mcq
 Q: Sunil, a loving new father, has a sudden image of hurting his baby. He is horrified. What is the most accurate statement?
-- He secretly wants to hurt the baby
-- He is dangerous and should be kept away
+- He secretly wants to hurt the baby, perhaps because he is jealous of the time it takes from his wife
+- He is dangerous and should be kept away from the baby until a doctor has said that he is safe
 - *Unwanted harm thoughts are common and do not show intent; his horror shows the thought goes against his values
-- He has schizophrenia
+- He has schizophrenia, since a sudden image that he did not call up must have come from outside him
 > A loving father can have such an image, as most new parents do. His horror shows it goes against his values. "He secretly wants to hurt the baby" is wrong, because an intrusive thought is not a wish. "He is dangerous and should be kept away" is wrong, because these thoughts are not a sign of intent. "He has schizophrenia" is wrong: he knows the image is his own and unwanted, and there are no voices or false beliefs.
 :::
 
@@ -137,10 +137,10 @@ You can be warm without answering the question: "I can see this is hard. I am he
 
 :::mcq
 Q: Which most suggests OCD rather than a neat personality?
-- Enjoying a tidy room
-- Making a to-do list every day
+- Enjoying a tidy room so much that she cleans it before she sits down to study
+- Making a to-do list every day and feeling pleased when all of it is done
 - *Spending three hours a day redoing tasks until they feel "just right", while wishing she could stop
-- Liking books arranged by colour
+- Liking books arranged by colour and putting them back when a friend moves them
 > Three hours a day, redoing tasks and wishing she could stop: time lost and unwanted rituals point to OCD. Enjoying a tidy room is a preference, because it is wanted. Making a to-do list every day is ordinary planning. Liking books arranged by colour is a taste that costs nothing.
 :::
 
@@ -203,9 +203,9 @@ Faith brings most people comfort. In scrupulosity the person is tormented, repea
 
 :::mcq
 Q: Meena repeats a short prayer silently every time she has an unwanted blasphemous thought. Her prayer is best called:
-- A delusion
+- A delusion about sin
 - *A mental compulsion
-- Normal faith
+- Normal faith at work
 - A hallucination
 > She prays silently to cancel an unwanted thought, so the prayer is a compulsion in the mind. "A delusion" is wrong, because a delusion is a fixed false belief, not an act. "Normal faith" is wrong, because the prayer is driven by fear and brings no comfort. "A hallucination" is wrong, because she does not hear or see anything that is not there.
 :::
@@ -272,10 +272,10 @@ The family needs care too. Ask who is most tired, and who can take over for an e
 
 :::mcq
 Q: Which is an example of family accommodation?
-- Encouraging the person to see a therapist
+- Encouraging the person to see a therapist and going along for the first visit
 - *Answering "Are you sure the door is locked?" twenty times a night
-- Learning about OCD
-- Praising the person for resisting a ritual
+- Learning about OCD from a good book and from the therapist's family sessions
+- Praising the person for resisting a ritual, even when it was only a small one
 > Answering "Are you sure the door is locked?" twenty times a night is taking part in a reassurance ritual. "Encouraging the person to see a therapist" is support, because it leads to treatment. "Learning about OCD" helps the family understand and feeds no ritual. "Praising the person for resisting a ritual" strengthens the resisting, not the ritual.
 :::
 
@@ -344,10 +344,10 @@ People with it have a high risk of suicidal thoughts. Never laugh it off. Ask ho
 
 :::mcq
 Q: In ERP for contamination OCD, a person would most likely:
-- Wash hands more carefully
+- Wash hands more carefully, with a fixed number of steps
 - *Touch a "dirty" door handle and not wash for a planned time
-- Avoid door handles
-- Talk only about childhood
+- Avoid door handles until the fear has come down by itself
+- Talk only about childhood and how the fear first began
 > Touching a "dirty" door handle and waiting without washing has both parts: exposure and response prevention. "Wash hands more carefully" is doing the ritual better, which feeds OCD. "Avoid door handles" keeps the fear alive, because nothing new is learned. "Talk only about childhood" does not face the trigger or stop the ritual.
 :::
 
@@ -356,73 +356,73 @@ Twelve or more right out of fifteen (80%) opens the Beginner level. If you alrea
 
 :::mcq
 Q: Intrusive unwanted thoughts are:
-- Rare and a sign of illness
+- Rare and a sign of illness in most people
 - *Very common in the general population
-- Always signs of hidden wishes
-- Only found in OCD
+- Always signs of hidden wishes in the person
+- Only found in OCD and never in healthy people
 > Over 9 in 10 people report them, so "very common" is right. "Rare and a sign of illness" is wrong for the same reason. "Always signs of hidden wishes" is wrong, because the thoughts go against what the person wants. "Only found in OCD" is wrong: OCD differs in the reaction, not in having the thought.
 
 Q: What makes an intrusive thought turn into an obsession?
-- Its exact content
+- Its exact content, such as harm, sex or religion
 - *The meaning given to it and attempts to get rid of it
-- How intelligent the person is
-- Watching too much TV
+- How intelligent the person is and how much they read
+- Watching too much TV, above all news about crime
 > The meaning, such as "I must be evil", and the fight against the thought make it stick. "Its exact content" is wrong, because people without OCD have the same content. "How intelligent the person is" has no link with it. "Watching too much TV" does not cause obsessions.
 
 Q: A compulsion is best defined as:
-- A pleasurable habit
+- A pleasurable habit that the person repeats many times a day and would miss if it stopped
 - *An action or mental act the person feels driven to do to reduce distress or prevent harm
-- A delusion
-- A personality trait
+- A delusion that makes the person repeat an act because a voice or a power has ordered it
+- A personality trait, such as being careful, that has been there since the school years
 > A compulsion is something the person feels driven to do, by hand or in the mind, to lower distress or prevent harm. "A pleasurable habit" is wrong, because compulsions are not enjoyed. "A delusion" is a fixed false belief, not an act. "A personality trait" is a lasting style, not a ritual.
 
 Q: In the OCD cycle, what keeps the compulsions going?
-- Punishment
+- Punishment by the family at home
 - *The relief that follows each ritual
-- Boredom
-- Sleep loss
+- Boredom in the long evenings
+- Sleep loss over many weeks
 > Relief after the ritual rewards it, so it is repeated. "Punishment" makes behaviour rarer, not stronger. "Boredom" does not drive the cycle; fear does. "Sleep loss" may make things harder, but it is not the engine.
 
 Q: A person who says "I'm so OCD" about liking neat shelves, with no distress, most likely:
-- Has severe OCD
+- Has severe OCD but hides the distress
 - *Does not have OCD; this is a preference
-- Has hoarding disorder
-- Has schizophrenia
+- Has hoarding disorder in an early stage
+- Has schizophrenia with odd interests
 > There is no distress and nothing is lost, so it is a preference. "Has severe OCD" is wrong, because OCD is unwanted and disabling. "Has hoarding disorder" is about not being able to discard things. "Has schizophrenia" would need signs such as voices or delusions.
 
 Q: Which is a mental ritual?
-- Washing hands
-- Checking the stove
+- Washing hands seven times after touching a coin
+- Checking the stove seven times before going out
 - *Silently counting to seven to cancel a "bad" thought
-- Arranging books
+- Arranging books until they all feel "just right"
 > Counting to seven to cancel a thought happens in the mind, so it is a mental ritual. "Washing hands", "Checking the stove" and "Arranging books" can all be rituals, but others can see them.
 
 Q: Fear of being "impure" after touching certain objects, with hours of bathing, is an example of:
 - Symmetry OCD
 - *Contamination OCD
-- Hoarding
+- Hoarding of objects
 - Trichotillomania
 > The fear is of being made impure, so the theme is contamination. "Symmetry OCD" is about evenness and order. "Hoarding" is about not discarding. "Trichotillomania" is hair pulling.
 
 Q: Religious scrupulosity is:
-- Being very religious
+- Being very religious, with prayers several times a day and strict fasts
 - *OCD focused on fear of sin or ritual mistakes, with excessive repetition
-- A delusion
-- A personality disorder
+- A delusion about God that is not shared by others of the same faith
+- A personality disorder in which rules matter more than people do
 > Fear of sin or of mistakes in ritual, with repetition far beyond what the faith asks, is scrupulosity. "Being very religious" is wrong, because faith brings comfort and not torment. "A delusion" is wrong, because it is a pattern of doubt and ritual. "A personality disorder" is wrong, because it is a form of OCD.
 
 Q: A mother answers her son's question "Are my hands clean?" thirty times a day. This is:
-- Good parenting
+- Good parenting, which will calm the boy in time
 - *Family accommodation, which can keep OCD going
-- Exposure therapy
-- A cure
+- Exposure therapy, since the doubt is faced each time
+- A cure, if she gives the same answer every time
 > She is giving reassurance thirty times, so she has been drawn into the ritual. "Good parenting" shows her love, but the answers feed the doubt. "Exposure therapy" would mean facing the doubt without an answer. "A cure" is wrong, because the question keeps coming back.
 
 Q: Why can suddenly refusing all accommodation backfire?
-- It is illegal
+- It is illegal to refuse help to an ill person in the family
 - *It can be frightening and cause crisis without a plan and treatment
-- It cures OCD too fast
-- It has no effect
+- It cures OCD too fast, and the person cannot get used to it
+- It has no effect, since the rituals do not depend on others
 > A sudden refusal removes the person's only way to feel safe, before treatment has given another. "It is illegal" is wrong: no law is involved. "It cures OCD too fast" is wrong, because it does not cure. "It has no effect" is wrong, because it can cause a crisis.
 
 Q: ERP stands for:
@@ -433,17 +433,17 @@ Q: ERP stands for:
 > ERP is exposure and response prevention: face the trigger, leave out the ritual. "Early Response Planning", "Emotional Release Practice" and "Extended Relaxation Programme" are not treatments for OCD.
 
 Q: Medicines that help OCD are mainly:
-- Sleeping tablets
+- Sleeping tablets, taken at night so that the mind can rest from the thoughts
 - *SSRIs and clomipramine, often at higher doses and taking longer to work
-- Painkillers
-- Antibiotics
+- Painkillers, since the distress of an obsession is felt in the same areas as pain
+- Antibiotics, since the illness often follows an infection of the throat
 > SSRIs and clomipramine act strongly on serotonin and help OCD. "Sleeping tablets" do not touch obsessions. "Painkillers" have no role. "Antibiotics" treat infections, not OCD.
 
 Q: Constant worry that one's nose is ugly, though others see nothing wrong, with mirror checking, suggests:
-- OCD only
+- OCD only, with checking
 - *Body dysmorphic disorder
 - Hoarding disorder
-- Vanity
+- Vanity in a young adult
 > Worry about a flaw that others do not see, with mirror checking, is body dysmorphic disorder. "OCD only" is wrong, because the worry is about appearance alone. "Hoarding disorder" is about possessions. "Vanity" is wrong, because this is suffering and not pride.
 
 Q: Great difficulty discarding things, so living areas become unusable, suggests:
@@ -534,10 +534,10 @@ Thought content: recurrent intrusive doubts of having left the gas on, recognise
 
 :::mcq
 Q: Which feature best distinguishes an obsession from a delusion of thought insertion?
-- The content is violent
+- The content is violent and shocks the person
 - *The person knows the thought comes from their own mind
-- It causes distress
-- It recurs
+- It causes distress on most days of the week
+- It recurs many times, even when resisted
 > In an obsession the person knows the thought is their own, and in thought insertion they say it was put there. "The content is violent" does not separate them, because both can be violent. "It causes distress" is true of both. "It recurs" is true of both too.
 :::
 
@@ -648,10 +648,10 @@ Ask about unwanted thoughts of harm **and** about a wish to die. "Do you get tho
 
 :::mcq
 Q: A man is completely convinced that if he does not wash 50 times his family will die. He has no other psychotic symptoms. The best diagnosis is:
-- Delusional disorder
-- Schizophrenia
+- Delusional disorder, persecutory type
+- Schizophrenia with a single delusion
 - *OCD with absent insight (delusional beliefs)
-- GAD
+- GAD with severe worry about family
 > The conviction is about an OCD fear, he washes to prevent it, and there are no other psychotic signs. So it is OCD, and the specifier records the insight. "Delusional disorder" is not used when the belief is the content of OCD. "Schizophrenia" needs other signs, such as voices or disorganised speech. "GAD" is worry about many everyday matters, without rituals.
 :::
 
@@ -760,10 +760,10 @@ Onset helps too. OCD usually starts in the teens or early twenties and goes up a
 
 :::mcq
 Q: A 40-year-old manager insists on perfect order, cannot delegate, and believes this is simply the right way to work. He has no intrusive thoughts. This most suggests:
-- OCD
+- OCD with symmetry and ordering rituals
 - *Obsessive-compulsive personality disorder
-- GAD
-- Hoarding disorder
+- GAD with constant worry about work
+- Hoarding disorder at an early stage
 > He is proud of his order, cannot delegate and has no intrusive thoughts, which fits OCPD. "OCD" needs obsessions or compulsions that the person does not want. "GAD" is worry about many things, not control. "Hoarding disorder" is about not being able to discard possessions.
 :::
 
@@ -963,10 +963,10 @@ In real life she also returns to what she avoids, such as bathing the baby. That
 
 :::mcq
 Q: During ERP, Lakshmi uses her elbow instead of her hand to open doors. This is best understood as:
-- Progress
+- Progress, since the door is being opened
 - *Subtle avoidance that should be addressed
-- A cure
-- Appropriate hygiene
+- A cure, since she no longer washes
+- Appropriate hygiene in a public place
 > Using the elbow lets her pass the door without facing the fear, so it is subtle avoidance, and it goes on the list. "Progress" is wrong, because the fear stays untested. "A cure" is wrong for the same reason. "Appropriate hygiene" is wrong, because hands on a door handle are part of ordinary life.
 :::
 
@@ -1039,10 +1039,10 @@ When depression is severe, treat it at the same time. A person without hope cann
 
 :::mcq
 Q: A mother has horrifying, unwanted images of harming her infant and avoids being alone with him. The most important point is:
-- She is likely to harm him
+- She is likely to harm him, since such images usually come before the act itself
 - *These ego-dystonic obsessions are common and are not linked to increased risk of acting on them
-- She has postpartum psychosis
-- She should stop all contact with the baby
+- She has postpartum psychosis and needs to be admitted to a ward today without her baby
+- She should stop all contact with the baby until the images have been gone for a month
 > The images horrify her and she avoids being alone with him, so these are obsessions, and they do not raise the risk. "She is likely to harm him" is wrong, because she does everything to prevent it. "She has postpartum psychosis" would need delusions, voices or confusion. "She should stop all contact with the baby" feeds the avoidance and hurts both.
 :::
 

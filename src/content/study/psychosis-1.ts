@@ -77,10 +77,10 @@ Wrong ideas about psychosis keep people away from help. Four are very common in 
 
 :::mcq
 Q: Which statement about psychosis is correct?
-- It means having two personalities
+- It means having two personalities that take turns to control the person
 - *It is a state of losing touch with shared reality that has many possible causes
-- It is always lifelong
-- It only happens in schizophrenia
+- It is always lifelong, so the person will need care in a hospital
+- It only happens in schizophrenia, so the two words mean the same
 > Psychosis is a state with many possible causes, and schizophrenia is only one of them. Two personalities belong to dissociative identity disorder. It is not always lifelong, because many people recover. It does not only happen in schizophrenia: mania, drugs and delirium cause it too.
 :::
 
@@ -168,9 +168,9 @@ From then on, each new event seems to prove it. This is why arguing fails. You a
 
 :::mcq
 Q: Which is a delusion of reference?
-- "I hear voices calling me"
+- "I hear voices calling me when no one is at home"
 - *"The radio presenter is speaking directly about me"
-- "I am the richest man on earth"
+- "I am the richest man on earth, and it is a secret"
 - "My thoughts are being taken out of my head"
 > The radio presenter is a real person on a real programme, but his words are taken as a message about the listener. That is reference. "I hear voices" is a hallucination. "I am the richest man" is grandiose. "My thoughts are being taken out" is thought withdrawal, a belief about control of thoughts.
 :::
@@ -271,10 +271,10 @@ You will often be the first person with some training whom a family meets. You d
 
 :::mcq
 Q: The most helpful message for a family who believes their son's psychosis is caused by black magic is:
-- "Your belief is wrong and harmful"
+- "Your belief is wrong and harmful; you must give it up before we can begin any treatment for him"
 - *"Your prayers can continue; please also get a medical assessment soon, because early treatment helps"
-- "Wait and see for a year"
-- "Only a faith healer can help"
+- "Wait and see for a year; many young men go through such a phase, and most come out of it alone"
+- "Only a faith healer can help; come back to the clinic if the prayers have not worked in a year"
 > Prayers and a medical assessment can go together, and early treatment helps. "Your belief is wrong" closes the door. "Wait and see for a year" lengthens the untreated illness. "Only a faith healer" keeps him away from the treatment that works.
 :::
 
@@ -339,10 +339,10 @@ Here are things people really say to someone who hears voices. For each one ask:
 
 :::mcq
 Q: A friend says the voices tell him to hurt himself. The most important next step is:
-- Change the subject
-- Tell him voices aren't real
+- Change the subject to something pleasant, so that his mind moves away from the voices
+- Tell him voices aren't real, and that nothing can happen if he pays no attention to them
 - *Ask gently whether he feels he must obey, and help him get urgent professional help
-- Ignore it
+- Ignore it, since talking about the voices may give them more importance in his mind
 > A voice that orders harm can be obeyed, so ask gently and get urgent help. To change the subject leaves him alone with the danger. "Voices aren't real" starts an argument and tells you nothing about risk. To ignore it could cost his life.
 :::
 
@@ -353,29 +353,29 @@ A score of 80% or more opens the Beginner level. If you already know this, take 
 Q: Psychosis is best described as:
 - Having two personalities
 - *Losing touch with shared reality
-- Being very anxious
-- Low intelligence
+- Being very anxious for weeks
+- Low intelligence from birth
 > Losing touch with shared reality is the core idea. Two personalities is a myth. Being very anxious can be painful, but reality stays shared. Low intelligence is a separate matter.
 
 Q: Which can cause psychosis?
-- Only schizophrenia
+- Only schizophrenia, since any other illness with voices is given a different name
 - *Mania, severe depression, drugs, delirium and brain disease, as well as schizophrenia
-- Only stress
-- Only black magic
+- Only stress, such as a loss, a failed exam or a long quarrel inside the family
+- Only black magic, since tests and scans in these patients are usually normal
 > Mania, severe depression, drugs, delirium and brain disease can all cause it, as well as schizophrenia. Only schizophrenia and only stress are both too narrow. Black magic is a belief about the cause, not the cause.
 
 Q: People with psychosis are:
-- Usually violent
+- Usually violent when they hear voices
 - *More often victims of violence than perpetrators
-- Always dangerous
-- Never at risk
+- Always dangerous unless kept in hospital
+- Never at risk, since others keep away
 > They are more often victims of violence than perpetrators. Usually violent and always dangerous are myths. Never at risk is also wrong, because the risk of suicide and exploitation is real.
 
 Q: A hallucination is:
-- A false belief
+- A false belief held firmly for months
 - *A perception without an outside cause
-- A dream
-- A memory
+- A dream that feels very real at the time
+- A memory of an old and painful event
 > A hallucination is sensed, with no outside cause. A false belief is a delusion. A dream happens in sleep. A memory is of something past, and the person knows it.
 
 Q: Which is NOT a feature of a delusion?
@@ -388,43 +388,43 @@ Q: Which is NOT a feature of a delusion?
 Q: "The TV newsreader is sending me messages" is:
 - A grandiose delusion
 - *A delusion of reference
-- A hallucination
-- An obsession
+- A hallucination of hearing
+- An obsession with news
 > An ordinary broadcast is taken as personal, which is reference. A grandiose delusion is about being special or powerful. A hallucination would be hearing a voice with no source. An obsession is an unwanted thought that the person sees as their own and tries to resist.
 
 Q: Which is a negative symptom?
-- Voices
-- Delusions
+- Voices that comment on the person
+- Delusions about being followed
 - *Lack of motivation and emotional expression
-- Jumbled speech
+- Jumbled speech that is hard to follow
 > Motivation and expression have been taken away, so this is negative. Voices, delusions and jumbled speech are all added, so they are positive.
 
 Q: Cognitive symptoms in schizophrenia include:
-- Grandiosity
+- Grandiosity and big plans
 - *Poor attention and memory
-- Euphoria
-- Tics
+- Euphoria for no reason
+- Tics of the face and neck
 > Attention and memory are thinking skills. Grandiosity and euphoria belong to high mood. Tics are sudden movements or sounds.
 
 Q: Schizophrenia usually begins:
-- In early childhood
+- In early childhood, before school age
 - *In the late teens to early thirties
-- In old age
-- At any age equally
+- In old age, usually after retirement
+- At any age equally, in men and women
 > Onset is most common in the late teens to early thirties. Early childhood onset is very rare. Old age needs a search for a body or brain illness. The risk is not equal at any age.
 
 Q: Delusional disorder involves:
-- Many hallucinations and disorganised speech
+- Many hallucinations and disorganised speech every day
 - *Fixed delusions with otherwise fairly normal functioning
-- Only mood symptoms
-- Memory loss
+- Only mood symptoms, such as long periods of sadness
+- Memory loss that slowly gets worse over the years
 > The delusions are fixed while the rest of life stays fairly normal. Many hallucinations with disorganised speech point to schizophrenia. Only mood symptoms point to a mood disorder. Memory loss points to dementia.
 
 Q: The duration of untreated psychosis matters because:
-- It has no effect
+- It has no effect on how the illness goes
 - *Longer delays are linked to poorer recovery
-- Shorter delays are harmful
-- It only affects children
+- Shorter delays are harmful to the brain
+- It only affects children and teenagers
 > Longer delays are linked to poorer recovery, so shorter delays help and are not harmful. It is not true that delay has no effect, or that it only affects children.
 
 Q: Under the Mental Healthcare Act 2017, chaining people with mental illness is:
@@ -435,24 +435,24 @@ Q: Under the Mental Healthcare Act 2017, chaining people with mental illness is:
 > The Act prohibits it everywhere. It is not allowed at shrines or with family consent, and it is never required for safety.
 
 Q: When someone describes a delusion, you should:
-- Argue firmly
-- Agree to keep them calm
+- Argue firmly, with facts that show the belief is false
+- Agree to keep them calm, and act as if the belief is true
 - *Stay calm, acknowledge their feelings, and neither argue nor agree
-- Laugh it off
+- Laugh it off, so that the belief begins to feel less serious
 > Acknowledge the feeling and stay neutral. To argue firmly breaks trust. To agree can strengthen the belief. To laugh it off shames the person.
 
 Q: Antipsychotic medicines mainly help:
-- Memory
+- Memory and planning
 - *Hallucinations and delusions
-- Weight loss
-- Sleep only
+- Weight loss and appetite
+- Sleep only, at night
 > Hallucinations and delusions respond best. Memory changes little. Weight tends to rise, so weight loss is wrong. Some of these medicines cause sleep, but sleep only is not their main use.
 
 Q: Which statement about recovery is true?
-- No one with schizophrenia recovers
+- No one with schizophrenia recovers, even with treatment
 - *Many people recover well with treatment and support
-- Recovery needs no treatment
-- Recovery only happens in rich countries
+- Recovery needs no treatment, only rest and enough time
+- Recovery only happens in rich countries with big hospitals
 > Many people recover well with treatment and support. That no one recovers is a myth. Most people do need treatment. Recovery happens in every country, not only rich ones.
 :::
 
@@ -803,10 +803,10 @@ Use this as your last check before you accept "this is psychiatric". Start from 
 
 :::mcq
 Q: Which feature most suggests a medical cause of psychosis?
-- Third-person voices in clear consciousness
-- Gradual social withdrawal over a year
+- Third-person voices heard in clear consciousness
+- Gradual social withdrawal over a year, with poor marks
 - *Fluctuating consciousness with prominent visual hallucinations
-- Delusions of reference
+- Delusions of reference about neighbours and the television
 > Fluctuating consciousness with visual hallucinations is delirium until proved otherwise. Third-person voices in clear consciousness, gradual social withdrawal over a year, and delusions of reference all fit a primary psychotic illness.
 :::
 `;

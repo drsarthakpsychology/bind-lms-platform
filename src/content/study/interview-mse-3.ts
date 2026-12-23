@@ -76,8 +76,8 @@ High risk is not illness. Most people who meet such criteria do not go on to dev
 Q: Two patients hear voices: one hears God praising him, the other hears neighbours insulting him. Both are external, third-person and heard in clear consciousness. Phenomenologically:
 - They are different phenomena because the content differs
 - *They share the same form; the content differs and carries meaning and risk
-- Only the insulting voices are hallucinations
-- Neither can be classified without a brain scan
+- Only the insulting voices are hallucinations; praise is a wish
+- Neither can be classified without a brain scan or a blood test
 > Both hear outer, third-person voices in a clear mind, so the form is the same. Praise and insult are the content, which carries meaning and risk. They are not different phenomena because the words differ. Both are hallucinations, not only the insulting one. No brain scan can classify a voice: the description does.
 :::
 
@@ -156,10 +156,10 @@ One question separates most of them: **whose thought is it?**
 
 :::mcq
 Q: Which statement about first-rank symptoms is best supported by evidence?
-- They are present in nearly all people with schizophrenia
-- They never occur in mania
+- They are present in nearly all people with schizophrenia, so their absence rules it out
+- They never occur in mania, so finding even one of them settles the diagnosis at once
 - *They are moderately specific but miss many cases, so they cannot diagnose schizophrenia alone
-- DSM-5-TR still lets one FRS meet criterion A on its own
+- DSM-5-TR still lets one FRS meet criterion A on its own, with no other symptom needed
 > Fairly specific, but absent in about four in ten people with schizophrenia: that is what the evidence shows, so they cannot make the diagnosis alone. "Nearly all" is far too high. They do occur in mania. DSM-5-TR no longer lets one of them meet criterion A by itself.
 :::
 
@@ -328,10 +328,10 @@ Another well-known scheme names four abilities: to express a choice, to understa
 
 :::mcq
 Q: A man with bipolar disorder in remission refuses lithium. He understands the risks, weighs them, and explains he prefers to accept the risk of relapse. Under the Mental Healthcare Act:
-- He lacks capacity because the choice is unwise
-- His family's view decides
+- He lacks capacity because the choice is unwise and relapse is likely
+- His family's view decides, because they will care for him in a relapse
 - *He has capacity for this decision; an unwise choice alone does not show incapacity
-- Capacity cannot be judged in bipolar disorder
+- Capacity cannot be judged in bipolar disorder, even in remission
 > He understands, weighs the risk and says what he wants, so he has capacity, and an unwise choice alone proves nothing. "Because the choice is unwise" is exactly what the Act rules out. His family may advise but not decide for him. Bipolar disorder does not make capacity impossible to judge.
 :::
 
@@ -413,10 +413,10 @@ Everyday practice in India still runs on ICD-11 and DSM-5-TR. The newer lenses a
 
 :::mcq
 Q: Under ICD-11, a patient with personality difficulties is described by:
-- One of ten specific personality disorder types
+- One of ten specific personality disorder types, sorted into three clusters
 - *A severity level, with optional trait domains and a borderline pattern specifier
-- A single yes/no label
-- RDoC domains
+- A single yes/no label, given once and kept for the rest of the person's life
+- RDoC domains, each measured with brain scans, genes and behaviour tasks
 > ICD-11 asks how severe the disorder is, and lets you add traits and a borderline pattern. "One of ten specific types" is the DSM way. A single yes or no loses the severity, which matters most for care. RDoC domains belong to research, not to this diagnosis.
 :::
 
@@ -467,10 +467,10 @@ Treat a score from speech or a phone as a hint, until it has been tested in peop
 
 :::mcq
 Q: Which MSE content is an audio-only AI scribe most likely to miss?
-- The patient's stated mood
+- The patient's stated mood, given in answer to an open question
 - *Observed hallucinatory behaviour, facial affect and psychomotor change
-- The chief complaint
-- The list of current medicines
+- The chief complaint, told in the patient's own words at the start
+- The list of current medicines, read aloud from the prescription
 > What is seen and not said is lost to a tool that only hears: signs of hearing voices, the face, slowed or restless movement. The stated mood is spoken aloud, so it is recorded. So is the chief complaint. The list of medicines is usually spoken as well.
 :::
 
@@ -540,10 +540,10 @@ Often the difference between two stories is the most useful finding of the day. 
 
 :::mcq
 Q: A man facing a court case reports "constant voices telling me everything" and all classic symptoms on a checklist, but none of the subtle features of psychosis. The best course is:
-- Diagnose schizophrenia
-- Write "malingering" in the notes
+- Diagnose schizophrenia, since every classic symptom on the checklist is present, start treatment today and send a letter to the court
+- Write "malingering" in the notes, since he has a clear reason to pretend, and tell the court that no further assessment is needed
 - *Record exactly what was reported and observed, gather collateral and records, observe over time, and consider structured tests for feigning
-- Refuse to assess him
+- Refuse to assess him, since anything he says may be shaped by the case, and ask the court to send him back when the case is over
 > Feigning is a possibility to be tested, so record exactly, gather records and other accounts, observe over time, and consider special tests. Diagnosing schizophrenia believes a checklist. Writing "malingering" after one meeting is a label without proof. Refusing to assess him leaves a man who may be ill without help.
 :::
 

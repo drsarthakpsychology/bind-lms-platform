@@ -162,11 +162,11 @@ Most antipsychotics are antagonists. Aripiprazole is the best known partial agon
 
 :::mcq
 Q: Which statement about dopamine and psychosis is most accurate?
-- Psychosis is caused only by too little dopamine
+- Psychosis is caused only by too little dopamine, so medicines that raise it should help the voices
 - *Excess dopamine release in the striatum can make random things feel meaningful, feeding delusions
-- Dopamine controls only movement
-- Antipsychotics raise dopamine
-> Excess dopamine release in the striatum gives random things too much meaning, and that feeds delusions. Too little dopamine is not the only cause, and it is not the main idea for voices and delusions. Dopamine controls more than movement: also motivation, reward and salience. Antipsychotics do not raise dopamine signals, they turn them down.
+- Dopamine controls only movement, so its link with voices and delusions is a side effect of medicines
+- Antipsychotics raise dopamine signals in the striatum until random things stop feeling full of meaning
+> Excess dopamine release in the striatum gives random things too much meaning, and that feeds delusions. Psychosis is not caused by too little dopamine, and medicines that raise it can make voices worse. Dopamine controls more than movement: its link with motivation, reward and salience is not a side effect of medicines. Antipsychotics do not raise dopamine signals in the striatum: they turn them down, and that is why random things stop feeling special.
 :::
 
 ## 0.3 How an antipsychotic reaches the brain: tablet, injection or depot [core][starting]
@@ -213,11 +213,11 @@ The danger comes when smoking stops. The enzyme slows down, and the same tablets
 
 :::mcq
 Q: Which statement about long-acting injections is TRUE?
-- They work within minutes
+- They work within minutes, so they are the first choice when someone is about to be violent
 - *They give steady levels for weeks, but cannot be removed quickly if side effects occur
-- They have no side effects
-- They are only for violent patients
-> The level stays steady for weeks, and that same dose cannot be taken back if side effects come. They do not work within minutes: that is a short-acting injection. They do have side effects, the same ones as the tablet. They are not only for violent patients: many calm people choose them.
+- They have no side effects, because the medicine goes around the stomach
+- They are only for violent patients, and a court order is needed before the first dose
+> The level stays steady for weeks, and that same dose cannot be taken back if side effects come. They do not work within minutes: that is a short-acting injection. They do have side effects, the same as the tablet, even though they go around the stomach. They are not only for violent patients, and no court order is needed: many calm people choose them.
 :::
 
 ## 0.4 What antipsychotics do and don't do, and the side effects people notice [core][starting]
@@ -267,7 +267,7 @@ Akathisia is the one most often missed, because it looks like agitation. Ask: "D
 - **A painful spasm** of the neck, jaw, tongue or eyes.
 - **Fainting,** or a fit.
 - **Unbearable restlessness,** above all with thoughts of dying.
-- **On clozapine:** fever or sore throat, chest pain, breathlessness, or no stool for 2 to 3 days with belly pain or vomiting.
+- **On clozapine:** fever or sore throat, chest pain, breathlessness, no stool for 2 to 3 days. With belly pain, swelling or vomiting, go to hospital now.
 :::
 
 Give this list to the family in their own language when the medicine is started, not after something has gone wrong. Each item is explained later, starting with [[the movement side effects -> antipsychotics/2.1]].
@@ -304,11 +304,11 @@ A psychologist's part is just as real. You notice the side effect, you ask about
 
 :::mcq
 Q: A woman on an antipsychotic notices milk from her breasts and missed periods. The likely cause is:
-- Pregnancy only
+- Pregnancy only, since no medicine can bring breast milk
 - *Raised prolactin from dopamine block at the pituitary
-- Weight gain
-- Too little medicine
-> Dopamine blocked at the pituitary lets prolactin rise, which brings milk and stops periods. Pregnancy only is too narrow: do a pregnancy test, but the medicine is a likely cause too. Weight gain does not make milk. Too little medicine would bring back symptoms, not milk.
+- Weight gain, which makes the breasts produce some milk
+- Too little medicine, so the hormones are not controlled
+> Dopamine blocked at the pituitary lets prolactin rise, which brings milk and stops periods. Pregnancy only is too narrow: do a pregnancy test, but this medicine can bring breast milk too. Weight gain does not make the breasts produce milk. Too little medicine would bring back symptoms, it would not upset the hormones.
 :::
 
 ## 0.5 Level check · Starting [starting]
@@ -351,11 +351,11 @@ Q: Aripiprazole at the D2 receptor is a:
 > Aripiprazole is a partial agonist: it turns the receptor partly on. A full agonist would act like dopamine itself. A pure antagonist only blocks, as haloperidol does. An enzyme blocker works on an enzyme, not on this receptor.
 
 Q: Aberrant salience means:
-- Hearing voices
+- Hearing voices that comment on what you do
 - *Ordinary things feeling strangely important
-- Feeling sleepy
-- Being unable to move
-> Aberrant salience is ordinary things feeling strangely important. Hearing voices can follow from it but is not its meaning. Feeling sleepy is a histamine effect. Being unable to move is a different problem.
+- Feeling sleepy and slow after a new medicine
+- Being unable to move though you are awake
+> Aberrant salience is ordinary things feeling strangely important. Hearing voices that comment can follow from it but is not its meaning. Feeling sleepy and slow after a medicine is a histamine effect. Being unable to move while awake is a different problem.
 
 Q: Which group of symptoms do antipsychotics help most?
 - Negative
@@ -372,25 +372,25 @@ Q: Smoking tobacco lowers the level of which antipsychotic most?
 > Smoke speeds up CYP1A2, which clears clozapine. Aripiprazole is cleared by other enzymes. Amisulpride and paliperidone leave mostly through the kidneys.
 
 Q: A long-acting injection is most useful when:
-- The person takes tablets reliably and prefers them
+- The person takes tablets reliably and prefers them to an injection
 - *The person relapses after stopping tablets, or chooses an injection
-- The person has never been ill
-- Rapid calming is needed in minutes
-> It helps most after relapses from stopped tablets, or when the person chooses it. Someone who takes tablets reliably and prefers them can stay on them. Someone who has never been ill needs no antipsychotic. Rapid calming needs a short-acting medicine.
+- The person has never been ill, but psychosis runs in the family
+- Rapid calming is needed in minutes because of danger to others
+> It helps most after relapses from stopped tablets, or when the person chooses it. Someone who takes tablets reliably and prefers them can stay on them. Someone who has never been ill needs no antipsychotic, even if psychosis runs in the family. Rapid calming within minutes, when there is danger, needs a short-acting medicine.
 
 Q: Stiffness and shaking on an antipsychotic come from dopamine block in the:
-- Pituitary
+- Pituitary gland
 - *Movement circuit
-- Gut
-- Heart
-> Dopamine block in the movement circuit gives stiffness and shaking. At the pituitary it raises prolactin. The gut and the heart have other side effects, such as constipation and a changed heart tracing.
+- Wall of the gut
+- Heart muscle
+> Dopamine block in the movement circuit gives stiffness and shaking. At the pituitary it raises prolactin. In the wall of the gut, other blocks cause constipation. In the heart muscle, they can change the heart tracing.
 
 Q: Weight gain and sleepiness on many antipsychotics come mainly from blocking:
-- Dopamine
+- Dopamine D2 (in the movement circuit)
 - *Histamine H1 (with serotonin 2C for appetite)
-- GABA
-- Sodium channels
-> Histamine H1 block makes people sleepy and hungry, and serotonin 2C block adds to appetite. Dopamine block gives stiffness and prolactin rise. GABA and sodium channels are targets of other medicines.
+- GABA-A (with a slow fall in body heat)
+- Sodium channels (in nerves and heart)
+> Histamine H1 block makes people sleepy and hungry, and serotonin 2C block adds to appetite. Dopamine D2 block in the movement circuit gives stiffness. GABA-A is a target of benzodiazepines, and body heat is not the reason for weight gain. Sodium channels in nerves and heart are targets of other medicines.
 
 Q: A restless inner feeling with an urge to keep moving is called:
 - Dystonia
@@ -400,11 +400,11 @@ Q: A restless inner feeling with an urge to keep moving is called:
 > Akathisia is inner restlessness with an urge to move. Dystonia is a painful spasm. Tardive dyskinesia is late, repeated movement of mouth or limbs. Catatonia is a state of not moving or speaking, or of odd postures.
 
 Q: Which is TRUE about antipsychotics?
-- They are addictive
-- They change personality
+- They are addictive if taken for many months
+- They change personality in most people
 - *Continuing them lowers the risk of relapse
-- They cure negative symptoms
-> Continuing them lowers the risk of relapse, by about half. They are not addictive, and they do not change personality. They do not cure negative symptoms, which they help only a little.
+- They cure negative symptoms such as low drive
+> Continuing them lowers the risk of relapse, by about half. They are not addictive, even after many months. They do not change personality. They do not cure negative symptoms such as low drive, which they help only a little.
 
 Q: Which pituitary hormone rises with dopamine block?
 - Insulin
@@ -414,11 +414,11 @@ Q: Which pituitary hormone rises with dopamine block?
 > Prolactin rises, because dopamine normally holds it down. Insulin comes from the pancreas. Thyroid hormone and growth hormone are not the ones released in this way.
 
 Q: The best first response when a client says side effects made them stop their antipsychotic is:
-- Tell them they must restart today
+- Tell them they must restart today, because any gap always brings the illness back
 - *Listen, explain the relapse risk, and link them back to the prescriber quickly
-- Suggest a different dose yourself
-- Ignore it
-> Listening, explaining the relapse risk and linking them back quickly keeps both trust and safety. Telling them to restart today ignores the side effect. Suggesting a different dose yourself is the prescriber's job. Ignoring it leaves them without cover.
+- Suggest a different dose yourself, so that they do not have to wait for a doctor
+- Ignore it for now, and bring it up only if the voices or fears come back again
+> Listening, explaining the relapse risk and linking them back quickly keeps both trust and safety. Telling them they must restart today ignores the side effect, and a short gap does not always bring the illness back. A different dose is for the doctor to decide, so do not suggest one yourself. To ignore it until the voices or fears come back leaves them without cover.
 :::
 
 # Part I · How they work
@@ -505,18 +505,18 @@ Other receptors explain other side effects. Histamine H1 block brings sleep and 
 
 :::mcq
 Q: A young woman on risperidone stops having periods and notices milk from her breasts. The pathway responsible is:
-- Mesolimbic
-- Mesocortical
-- Nigrostriatal
+- Mesolimbic pathway
+- Mesocortical pathway
+- Nigrostriatal pathway
 - *Tuberoinfundibular
 > The tuberoinfundibular pathway holds prolactin down, so blocking it brings milk and stops periods. The mesolimbic pathway handles reward and salience. The mesocortical pathway serves thinking and drive. The nigrostriatal pathway controls movement.
 
 Q: Amisulpride raises prolactin strongly despite being "second generation" mainly because:
-- It blocks 5-HT2A strongly
-- *It has little 5-HT2A action and crosses poorly into the brain, so the pituitary (outside the barrier) sees much more drug than the brain
-- It is a partial agonist
-- It is a histamine blocker
-> It has little 5-HT2A action and crosses poorly into the brain, while the pituitary outside the barrier meets much more of it. It does not block 5-HT2A strongly, and that would lower the risk. It is not a partial agonist, which would lower prolactin. It is not a histamine blocker of any strength, and histamine does not explain prolactin.
+- It blocks 5-HT2A strongly, and that block lets prolactin rise in every person who takes the tablets
+- *It has little 5-HT2A action and crosses poorly into the brain, so the pituitary (outside the barrier) sees much more of it
+- It is a partial agonist, so it switches the prolactin cells of the pituitary on part of the way
+- It is a histamine blocker, and histamine is the messenger that normally holds prolactin down
+> It has little 5-HT2A action and crosses poorly into the brain, while the pituitary outside the barrier meets much more of it. It does not block 5-HT2A strongly, and such a block would lower prolactin, not let it rise. It is not a partial agonist: that would lower prolactin, not switch its cells on. It is not a histamine blocker of any strength, and dopamine, not histamine, is the messenger that holds prolactin down.
 :::
 
 ## 1.2 The drugs [core][beginner]
@@ -740,11 +740,11 @@ What helps: one dose a day, fast action on side effects, a trusted family member
 
 :::mcq
 Q: A man recovered fully from a first psychotic episode 4 months ago and wants to stop his medicine now. The best advice is:
-- Stop today
+- Stop today, since a full recovery at 4 months means that the illness has ended
 - *Continue for at least 1 to 2 years after remission, then a slow, watched taper if he wishes
-- Continue lifelong without discussion
-- Switch to a benzodiazepine
-> At least 1 to 2 years after remission, then a slow and watched taper if he wishes, is the usual advice after a first episode. Stopping today, at 4 months, carries a high risk of relapse. Lifelong treatment without discussion ignores his voice and is not needed for everyone. A benzodiazepine calms, but does not prevent psychosis.
+- Continue lifelong without discussion, since the illness always comes back in everyone
+- Switch to a benzodiazepine for the next year, since it prevents relapse more gently
+> At least 1 to 2 years after remission, then a slow and watched taper if he wishes, is the usual advice after a first episode. To stop today, even after full recovery at 4 months, carries a high risk of relapse. To continue lifelong without discussion ignores his voice and is not needed for everyone. To switch to a benzodiazepine calms, but it does not prevent relapse.
 :::
 
 ## 1.4 Antipsychotics in special groups [core][beginner]
@@ -908,11 +908,11 @@ Good clinics measure movements before the first dose and then regularly. The [[A
 
 :::mcq
 Q: Two days after starting haloperidol, a 19-year-old has painful neck twisting and his eyes roll upward. Treatment:
-- Increase haloperidol
+- A higher dose of haloperidol, since the illness is getting worse
 - *An anticholinergic such as procyclidine or benztropine injection
-- Propranolol
-- Stop all fluids
-> An anticholinergic such as procyclidine or benztropine injection stops acute dystonia within minutes. Increasing haloperidol would make the spasm worse. Propranolol is for akathisia, not for spasm. Stopping fluids has no role and can harm.
+- Propranolol by mouth, since this is restlessness from the medicine
+- Stop all fluids and send him for a scan of the neck and the eyes
+> An anticholinergic such as procyclidine or benztropine injection stops acute dystonia within minutes. A higher dose of haloperidol would make the spasm worse, and this is not the illness. Propranolol is for restlessness (akathisia), not for spasm. To stop fluids can harm, and a scan of the neck only delays treatment.
 
 Q: A patient on aripiprazole paces, cannot sit still and feels restless inside. This is most likely:
 - Anxiety
@@ -1002,11 +1002,11 @@ The doctor waits **at least 2 weeks** after full recovery, and longer after a de
 
 :::mcq
 Q: Five days after a haloperidol increase, a man has high fever, rigid limbs, confusion, swinging blood pressure and a very high CK. First step:
-- Increase the dose
+- Increase the dose, because confusion shows that psychosis is worse
 - *Stop the antipsychotic and transfer for urgent medical care
-- Give an anticholinergic and continue
-- Start lithium
-> Stopping the antipsychotic and moving him for urgent medical care is the first step in NMS. Increasing the dose adds to the cause. An anticholinergic while continuing the medicine leaves the cause in place and may raise the fever. Lithium adds to the risk of NMS.
+- Give an anticholinergic for the stiffness and continue haloperidol
+- Start lithium to steady the swinging blood pressure and the mood
+> Stopping the antipsychotic and moving him for urgent medical care is the first step in NMS. To increase the dose adds to the cause, and here the confusion is not from psychosis. An anticholinergic for the stiffness while haloperidol goes on leaves the cause in place and may raise the fever. Lithium does not steady the blood pressure, and it adds to the risk of NMS.
 :::
 
 ## 2.3 Metabolic, cardiac and other effects [core][beginner]
@@ -1112,11 +1112,11 @@ She has been vomiting, her potassium is low, and three of her medicines can leng
 
 :::mcq
 Q: Which check is essential at baseline and regularly for someone starting olanzapine?
-- EEG
+- EEG, eye pressure and a tracing of the nerves in the arms and legs
 - *Weight, waist, blood pressure, fasting glucose or HbA1c and lipids
-- Lithium level
-- Thyroid scan
-> Weight, waist, blood pressure, sugar and lipids are the checks olanzapine needs from the start. An EEG is for fits, not a routine check. A lithium level is only for people taking lithium. A thyroid scan has no part in this.
+- Lithium level, kidney tests and a drink of water before each test
+- Thyroid scan, chest X-ray and a test for stones in the gall bladder
+> Weight, waist, blood pressure, sugar and lipids are the checks olanzapine needs from the start. An EEG is for fits, and eye pressure and nerve tracing are not routine checks here. A lithium level with kidney tests is for people taking lithium. A thyroid scan, a chest X-ray and a gall bladder test have no part in this.
 :::
 
 :::mcq
@@ -1185,11 +1185,11 @@ Three things happen here. The person is believed, hope is given without a false 
 
 :::mcq
 Q: A man on risperidone has put on 10 kg in 6 months. He is well and wants to stay on it. A reasonable addition is:
-- A second sedating antipsychotic
+- A second sedating antipsychotic at night, so he sleeps and eats less
 - *Lifestyle support and metformin, or adding low-dose aripiprazole
-- A benzodiazepine
-- Stopping all medicines
-> Lifestyle support with metformin, or adding low-dose aripiprazole, treats the weight while he stays well. A second sedating antipsychotic would add more weight. A benzodiazepine does nothing for weight and can cause dependence. Stopping all medicines risks relapse, and he wants to continue.
+- A benzodiazepine for some months, to take away the wish to snack
+- Stopping all medicines for some months, until the weight comes off
+> Lifestyle support with metformin, or adding low-dose aripiprazole, treats the weight while he stays well. A second sedating antipsychotic at night would add more weight. A benzodiazepine for some months does nothing for the wish to snack and can cause dependence. Stopping all medicines until the weight comes off risks relapse, and he wants to continue.
 :::
 
 # Part III · Special uses
@@ -1220,7 +1220,7 @@ In India and elsewhere, people often wait years for it. Doctors fear the blood t
 :::safety Any of these means today, not next week
 - **Fever or sore throat:** urgent blood count for [[neutrophils = the white cells that fight bacteria]].
 - **Chest pain, breathlessness or a racing heart:** hospital, with heart blood tests and an ECG.
-- **Belly pain, vomiting, or no stool for 2 to 3 days:** emergency care. The bowel may be blocked, and this can kill.
+- **Belly pain, swelling or vomiting:** hospital now. The bowel may be blocked, and this can kill. **No stool for 2 to 3 days**, even without pain: see the doctor the same day.
 :::
 
 ### The side effects of everyday life
@@ -1250,7 +1250,7 @@ Two medicines raise the level sharply as well: **fluvoxamine** and **ciprofloxac
 
 ### Mr Thomas has a seizure after his operation
 :::widget decide
-{"scene": "Mr Thomas, 38, in Thrissur, has done very well on clozapine 400 mg for a year. He smoked 20 bidis a day. He is admitted for a hernia operation to a ward where smoking is forbidden. A week later he is very drowsy, drooling heavily, has myoclonic jerks and has a seizure.", "ask": "What happened, and what should have been done?", "choices": [{"label": "Infection: start antibiotics and continue clozapine at 400 mg", "verdict": "harm", "outcome": "He has another seizure.", "why": "The timing points to clozapine toxicity after stopping smoking, not infection."}, {"label": "Stopping smoking removed CYP1A2 induction, so his clozapine level rose sharply. Check the level, hold or reduce the dose and treat the seizure. Before admission the dose should have been reduced in steps over a week with a level checked", "verdict": "best", "outcome": "His level is very high. After a pause and a lower dose, the jerks stop. A plan is written for the next time he stops or restarts smoking.", "why": "Stopping smoking can raise clozapine levels by up to half. Planning, levels and dose changes prevent this."}, {"label": "Stop clozapine for good", "verdict": "harm", "outcome": "He relapses badly within weeks.", "why": "The problem was the dose after a change in smoking, not clozapine itself."}]}
+{"scene": "Mr Thomas, 38, in Thrissur, has done very well on clozapine 400 mg for a year. He smoked 20 bidis a day. He is admitted for a hernia operation to a ward where smoking is forbidden. A week later he is very drowsy, drooling heavily, has myoclonic jerks and has a seizure.", "ask": "What happened, and what should have been done?", "choices": [{"label": "Infection: start antibiotics and continue clozapine at 400 mg", "verdict": "harm", "outcome": "He has another seizure.", "why": "The timing points to clozapine toxicity after stopping smoking, not infection."}, {"label": "Stopping smoking removed CYP1A2 induction, so his clozapine level rose sharply. Check the level, hold or reduce the dose and treat the seizure. Before admission the dose should have been reduced in steps over a week with a level checked", "verdict": "best", "outcome": "His level is very high. After a pause and a lower dose, the jerks stop. A plan is written for the next time he stops or restarts smoking.", "why": "Stopping smoking can raise clozapine levels by about half, sometimes double. Planning, levels and dose changes prevent this."}, {"label": "Stop clozapine for good", "verdict": "harm", "outcome": "He relapses badly within weeks.", "why": "The problem was the dose after a change in smoking, not clozapine itself."}]}
 :::
 
 One question on admission would have prevented this: "Do you smoke, and will you be able to smoke here?" Ask it for everyone on clozapine or olanzapine. Ask again on discharge, because starting to smoke again lowers the level and the voices may return.
@@ -1264,18 +1264,18 @@ One question on admission would have prevented this: "Do you smoke, and will you
 
 :::mcq
 Q: A man who started clozapine recently has fever, a sore throat and mouth ulcers. The first test is:
-- Clozapine level
+- Clozapine level, taken before the next dose
 - *Full blood count (neutrophils), urgently
-- Chest X-ray only
-- Liver tests
-> A full blood count with neutrophils, urgently, because fever and sore throat may mean agranulocytosis. A clozapine level does not show the white cells. A chest X-ray only would miss it. Liver tests do not answer the urgent question.
+- Chest X-ray only, to look for pneumonia
+- Liver tests, repeated in one week's time
+> A full blood count with neutrophils, urgently, because fever and sore throat may mean agranulocytosis. A clozapine level before the next dose does not show the white cells. A chest X-ray only would miss it, whatever it shows about pneumonia. Liver tests do not answer the urgent question, and one week is too long to wait.
 
 Q: A clozapine patient admitted to a non-smoking ward becomes very drowsy and has a seizure a week later. The likely reason is:
-- Infection
+- An infection caught on the ward raised his fever
 - *Clozapine levels rose because he stopped smoking
-- Lower adherence
-- NMS
-> Clozapine levels rose because he stopped smoking, and a high level brings sleepiness and seizures. Infection can also raise the level, but the timing points to smoking. Lower adherence would lower the level. NMS brings fever and stiffness.
+- Lower adherence, because the ward routine is new
+- NMS brought on by the stress of the admission
+> Clozapine levels rose because he stopped smoking, and a high level brings sleepiness and seizures. An infection caught on the ward can also raise the level, but the timing points to smoking. Lower adherence on the ward would lower the level. NMS brought on now would show fever and stiffness.
 :::
 
 ## 3.2 Long-acting injections (depots) [core][beginner]
@@ -1350,9 +1350,9 @@ In October 2026 the US approved a monthly olanzapine injection given under the s
 Q: Which patient is the best candidate for a long-acting injection?
 - A woman with first-episode psychosis who takes tablets reliably and prefers them
 - *A man with repeated relapses after stopping tablets, who agrees to a monthly injection
-- A man allergic to all antipsychotics
-- A patient with NMS last week
-> A man with repeated relapses after stopping tablets, who agrees, is the best candidate. The woman who takes tablets reliably and prefers them has no need to change. A man allergic to all antipsychotics cannot have one, and a depot cannot be removed. After NMS last week no antipsychotic is given for at least 2 weeks, and a depot is a poor choice even later.
+- A man allergic to all antipsychotics, because an injection goes around the stomach
+- A patient with NMS last week, because the slow release of a depot is safer for him
+> A man with repeated relapses after stopping tablets, who agrees, is the best candidate. The woman who takes tablets reliably and prefers them has no need to change. A man allergic to all antipsychotics cannot have an injection either: it goes around the stomach, but not around the allergy, and a depot cannot be removed. After NMS last week no antipsychotic is given for at least 2 weeks, and the slow release of a depot is not safer but a poor choice even later.
 :::
 
 ## 3.3 Rapid tranquillisation [core][beginner]
@@ -1436,11 +1436,11 @@ When he is calm, sit with him. "Yesterday was hard. What happened from your side
 
 :::mcq
 Q: After calm talk and oral medicine fail, a man is about to hit staff. Which IM option is commonly used in India?
-- Haloperidol alone at high dose
+- Haloperidol alone at high dose, repeated until he is asleep
 - *Haloperidol with promethazine, or lorazepam, then monitoring
-- Diazepam by IM injection
-- Chlorpromazine IV push
-> Haloperidol with promethazine, or lorazepam, followed by monitoring, is the usual choice in India. Haloperidol alone at high dose brings a high risk of dystonia. Diazepam is absorbed slowly and unevenly from muscle. A chlorpromazine IV push can drop the blood pressure dangerously.
+- Diazepam by IM injection, because it acts fastest that way
+- Chlorpromazine IV push, because it does not lower pressure
+> Haloperidol with promethazine, or lorazepam, followed by monitoring, is the usual choice in India. Haloperidol alone at high dose brings a high risk of dystonia. Diazepam by IM injection is not fastest that way: it is absorbed slowly and unevenly from muscle. A chlorpromazine IV push can drop the blood pressure dangerously.
 :::
 
 :::mcq
@@ -1488,7 +1488,7 @@ After week 3 the dose rises by at most 50 to 100 mg a week. The blood level shou
 ### Blood counts: how often
 A common schedule is **every week for 18 weeks, every 2 weeks until one year, then every 4 weeks** for as long as it is taken. The exact rule depends on the country and the clinic.
 
-Clozapine is stopped if neutrophils fall **below 1.5 x 10^9/L**. Some healthy people have lower counts all their life, and a specialist uses other limits for them. In the US the national clozapine register ended in 2025, but blood counts are still advised.
+In many clinics clozapine is stopped if neutrophils fall **below 1.5 x 10^9/L**. Newer European rules stop it below 1.0. Follow your hospital's rule. Some healthy people have lower counts all their life, and a specialist uses other limits for them. In the US the national clozapine register ended in 2025, but blood counts are still advised.
 
 ### If doses are missed
 :::safety More than 48 hours missed: back to 12.5 mg
@@ -1516,7 +1516,7 @@ Improvement can take **3 to 6 months**, so a slow start is not a failure. Clozap
 :::safety A card for the fridge door, in the family's language
 - **Fever, sore throat, mouth ulcers:** blood count today.
 - **Chest pain, breathlessness, fast heart:** hospital now.
-- **No stool for 2 to 3 days, belly pain, vomiting:** hospital now.
+- **Belly pain, swelling or vomiting:** hospital now. No stool for 2 to 3 days: doctor the same day.
 - **Fits, or very hard to wake:** hospital now.
 - **Two days of tablets missed:** phone before the next one.
 - **Stopping or starting smoking:** tell the doctor.
@@ -1538,9 +1538,9 @@ A normal blood count does not clear the heart. Fever has two dangerous causes in
 
 :::mcq
 Q: A man missed 3 days of clozapine. The safe way to restart is:
-- His usual full dose
+- His usual full dose tonight
 - *Restart titration from 12.5 mg
-- Half his usual dose
+- Half his usual dose for a week
 - Double dose to catch up
 > Restart titration from 12.5 mg, because after more than 48 hours without it the body is no longer used to clozapine. His usual full dose can cause collapse and seizures. Half his usual dose is still far too much. A double dose is the most dangerous of all.
 :::
@@ -1578,42 +1578,42 @@ Q: Which antipsychotic is weight-friendly and can lower prolactin?
 > Aripiprazole is a partial agonist: light on weight, and it can lower prolactin. Olanzapine and clozapine bring the most weight. Chlorpromazine brings weight and sleepiness.
 
 Q: Acute dystonia is treated with:
-- Propranolol
+- Propranolol by mouth
 - *An IM anticholinergic
-- Valbenazine
+- Valbenazine capsules
 - More haloperidol
-> An IM anticholinergic relieves the spasm within minutes. Propranolol is for akathisia. Valbenazine is for tardive dyskinesia. More haloperidol makes the spasm worse.
+> An IM anticholinergic relieves the spasm within minutes. Propranolol by mouth is for akathisia. Valbenazine capsules are for tardive dyskinesia. More haloperidol makes the spasm worse.
 
 Q: A man paces and says he cannot sit still a week after starting an antipsychotic. Best treatment:
-- Increase the dose
+- Increase the dose for the agitation
 - *Reduce the dose and add propranolol
 - Add trihexyphenidyl only
-- Start a second antipsychotic
-> Reducing the dose and adding propranolol treats akathisia, which this is. Increasing the dose makes it worse. Trihexyphenidyl only helps little. A second antipsychotic adds to the cause.
+- Start a second antipsychotic at night
+> Reducing the dose and adding propranolol treats akathisia, which this is. To increase the dose for the agitation makes it worse. Trihexyphenidyl only helps little. A second antipsychotic adds to the cause.
 
 Q: Tardive dyskinesia is best treated with:
-- Anticholinergics
+- Anticholinergics such as trihexyphenidyl, long term
 - *A VMAT2 inhibitor, after reviewing the antipsychotic
-- Haloperidol at higher dose
-- Lithium
-> A VMAT2 inhibitor after reviewing the antipsychotic is the best treatment. Anticholinergics can worsen it. Haloperidol at a higher dose hides it for a while and deepens the problem. Lithium has no role.
+- Haloperidol at higher dose, to hold the movements
+- Lithium, with regular blood levels and kidney tests
+> A VMAT2 inhibitor after reviewing the antipsychotic is the best treatment. Anticholinergics such as trihexyphenidyl can worsen it. Haloperidol at a higher dose hides the movements for a while and deepens the problem. Lithium has no role, whatever the blood levels.
 
 Q: The laboratory test that is very high in NMS is:
-- Prolactin
+- Prolactin level
 - *Creatine kinase
-- Sodium
-- Lithium
-> Creatine kinase is very high, because stiff muscle breaks down. Prolactin rises with many antipsychotics without NMS. Sodium is not the marker. A lithium level matters only if lithium is taken.
+- Sodium in blood
+- Lithium level
+> Creatine kinase is very high, because stiff muscle breaks down. Prolactin rises with many antipsychotics without NMS. Sodium in the blood is not the marker. A lithium level matters only if lithium is taken.
 
 Q: Which feature favours NMS over serotonin syndrome?
-- Clonus
-- Hyperreflexia
+- Clonus at the ankles that keeps going
+- Hyperreflexia, most of all in the legs
 - *Lead-pipe rigidity developing over days
 - Onset within hours of a new drug
-> Lead-pipe rigidity over days points to NMS. Clonus and hyperreflexia point to serotonin syndrome. So does an onset within hours of a new drug.
+> Lead-pipe rigidity over days points to NMS. Clonus at the ankles points to serotonin syndrome. Hyperreflexia, most of all in the legs, points the same way. So does an onset within hours of a new drug.
 
 Q: On clozapine, the most important urgent test for fever and sore throat is:
-- ECG
+- ECG for the heart
 - *Neutrophil count
 - Clozapine level
 - Liver tests
@@ -1641,18 +1641,18 @@ Q: Rapid tranquillisation with IM haloperidol is commonly combined in India with
 > Promethazine adds sleep and protects against dystonia. Diazepam IM is absorbed unevenly. Chlorpromazine adds a drop in blood pressure. Ondansetron treats vomiting and can lengthen QT.
 
 Q: In an older person with dementia, antipsychotics increase the risk of:
-- Hair loss
+- Sudden hair loss
 - *Stroke and death
-- Mania
-- Hypoglycaemia
-> Stroke and death become more likely. Hair loss is not the concern. Antipsychotics treat mania, they do not cause it. Hypoglycaemia is low sugar, while some of these medicines raise sugar.
+- Mania and anger
+- Low blood sugar
+> Stroke and death become more likely. Sudden hair loss is not the concern. Antipsychotics treat mania, they do not cause it. Low blood sugar is not the risk: some of these medicines raise it.
 
 Q: The main risk of olanzapine in pregnancy is:
-- Major birth defects
+- Major birth defects of the heart
 - *Weight gain and gestational diabetes
-- Neural tube defects
-- Lithium-like toxicity
-> Weight gain and gestational diabetes are the main risk, so sugar is tested early. Major birth defects are not the main concern. Neural tube defects are linked with valproate. Lithium-like toxicity does not occur.
+- Neural tube defects in the baby
+- Lithium-like toxicity at birth
+> Weight gain and gestational diabetes are the main risk, so sugar is tested early. Major birth defects are not the main concern. Neural tube defects in the baby are linked with valproate. Lithium-like toxicity at birth does not occur.
 :::
 
 `;

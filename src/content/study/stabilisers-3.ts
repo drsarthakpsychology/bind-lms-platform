@@ -610,18 +610,18 @@ const test = String.raw`
 ## 3.3 Module test [core]
 :::mcq
 Q: A lithium level should be taken:
-- 2 hours after the dose
+- 2 hours after the last dose
 - *12 hours after the last dose
-- At any time
-- 24 hours after stopping
-> 12 hours after the last dose is the only time for which the target bands are true. 2 hours after a dose reads falsely high. "At any time" gives a number nobody can use. 24 hours after stopping reads too low.
+- At any time that suits the patient
+- 24 hours after stopping it
+> 12 hours after the last dose is the only time for which the target bands are true. 2 hours after a dose reads falsely high. "At any time that suits the patient" gives a number nobody can use. 24 hours after stopping reads too low.
 
 Q: A patient on lithium has diarrhoea and vomiting for 3 days and now coarse tremor and unsteadiness. Next step:
-- Increase lithium
+- Increase lithium, since tremor shows the dose is too low
 - *Stop lithium, check level and kidney function, give fluids
-- Start an anticholinergic
-- Add ibuprofen for pain
-> Loose motions and vomiting dried the body and the level rose, so lithium is stopped, level and kidneys are checked and fluids are given. To increase lithium adds poison. An anticholinergic is for stiffness, not for this. Ibuprofen would raise the level further.
+- Start an anticholinergic for the tremor and go on as before
+- Add ibuprofen for pain and keep the lithium level as it is
+> Loose motions and vomiting dried the body and the level rose, so lithium is stopped, level and kidneys are checked and fluids are given. To increase lithium adds poison, since this tremor means too much, not too low. An anticholinergic is for the tremor of antipsychotics, not for this. Ibuprofen for pain would raise the level further.
 
 Q: Which drug is most likely to raise lithium levels?
 - Paracetamol
@@ -631,11 +631,11 @@ Q: Which drug is most likely to raise lithium levels?
 > Ibuprofen is an NSAID, so the kidneys clear less lithium. Paracetamol is the safer painkiller. Omeprazole and amoxicillin do not usually change the level.
 
 Q: A woman on lithium for 5 years feels tired, cold and has gained weight. Most likely:
-- Lithium toxicity
+- Early lithium toxicity
 - *Lithium-induced hypothyroidism
-- Depression only
-- Anaemia only
-> Tired, cold and heavier after years on lithium points to an underactive thyroid, so check TSH. Lithium toxicity brings coarse tremor and unsteadiness. "Depression only" would miss a treatable cause. "Anaemia only" does not explain the cold and the weight.
+- Depression only, a new episode
+- Anaemia only, from poor food
+> Tired, cold and heavier after years on lithium points to an underactive thyroid, so check TSH. Early lithium toxicity brings coarse tremor and unsteadiness. "Depression only, a new episode" would miss a treatable cause. "Anaemia only, from poor food" does not explain the cold and the weight.
 
 Q: Which mood stabiliser should be avoided in a 22-year-old woman not using reliable contraception?
 - Lithium
@@ -647,44 +647,44 @@ Q: Which mood stabiliser should be avoided in a 22-year-old woman not using reli
 Q: Before starting carbamazepine in an Indian patient, which test reduces the risk of SJS?
 - HLA-B27
 - *HLA-B*1502
-- TPMT
-- G6PD
+- TPMT level
+- G6PD level
 > HLA-B*1502 marks a high risk of Stevens-Johnson syndrome. HLA-B27 is linked with a disease of the spine. TPMT is tested before azathioprine. G6PD matters for some malaria medicines.
 
 Q: A patient on valproate needs lamotrigine. You should:
-- Use the usual dose
+- Use the usual lamotrigine dose from day one
 - *Halve the lamotrigine dose and titrate slowly
-- Double the dose
-- Avoid titration
-> Valproate doubles lamotrigine, so its dose is halved and raised slowly. The usual dose is really a double dose here. Doubling the dose invites a rash. To avoid titration, that is, to start at full dose, is the most dangerous plan of all.
+- Double the lamotrigine dose, since valproate clears it
+- Avoid titration and begin at the full lamotrigine dose
+> Valproate doubles lamotrigine, so its dose is halved and raised slowly. The usual lamotrigine dose from day one is really a double dose here. Doubling the dose invites a rash, since valproate slows its clearing. To avoid titration, that is, to begin at the full dose, is the most dangerous plan of all.
 
 Q: Benzodiazepines act by:
-- Blocking dopamine
+- Blocking dopamine D2 receptors
 - *Enhancing GABA-A receptor function
-- Blocking NMDA receptors
+- Blocking NMDA glutamate receptors
 - Inhibiting serotonin reuptake
 > They make GABA work better at the GABA-A receptor. Blocking dopamine is what antipsychotics do. Blocking NMDA receptors is what ketamine does. Inhibiting serotonin reuptake is what SSRIs do.
 
 Q: The usual maximum duration for benzodiazepine use in anxiety or insomnia is:
-- A single night
+- A single night only
 - *A few weeks at most
-- Six months
-- Indefinite
-> A few weeks at most, because dependence can begin that early. A single night is often too short for a crisis. Six months or indefinite use leads to dependence.
+- About six months
+- Indefinite, if it helps
+> A few weeks at most, because dependence can begin that early. A single night is often too short for a crisis. About six months leads to dependence. Indefinite use does too, even if it helps.
 
 Q: A man stops alprazolam he has taken for 3 years and has a seizure 2 days later. Cause:
-- Epilepsy
+- Epilepsy that began by chance
 - *Benzodiazepine withdrawal
 - Serotonin syndrome
 - Alcohol intoxication
-> A fit two days after stopping alprazolam taken for three years is benzodiazepine withdrawal. Epilepsy would not wait for the day he stopped. Serotonin syndrome follows serotonin medicines, with jerks and fever. Alcohol intoxication does not explain the timing.
+> A fit two days after stopping alprazolam taken for three years is benzodiazepine withdrawal. Epilepsy that began by chance would not wait for the day he stopped. Serotonin syndrome follows serotonin medicines, with jerks and fever. Alcohol intoxication does not explain the timing.
 
 Q: First-line treatment for chronic insomnia:
-- Zolpidem
-- Clonazepam
+- Zolpidem nightly
+- Clonazepam nightly
 - *CBT for insomnia
 - Promethazine
-> CBT for insomnia treats what keeps the problem going. Zolpidem and clonazepam help only while they are taken and bring dependence. Promethazine leaves a hangover and confuses older people.
+> CBT for insomnia treats what keeps the problem going. Zolpidem helps only while it is taken and brings dependence. Clonazepam does the same. Promethazine leaves a hangover and confuses older people.
 
 Q: Which benzodiazepine is preferred in significant liver disease?
 - Diazepam
@@ -694,11 +694,11 @@ Q: Which benzodiazepine is preferred in significant liver disease?
 > Lorazepam needs one simple liver step and leaves no active products. Diazepam and chlordiazepoxide form long-lasting active products. Clonazepam is long acting and also builds up.
 
 Q: A woman on lithium becomes hypothyroid. The best plan is:
-- Stop lithium immediately
+- Stop lithium immediately and watch her
 - *Start thyroxine and continue lithium
-- Switch to valproate
-- Double the lithium dose
-> Thyroxine is added and lithium goes on. To stop lithium immediately risks relapse. A switch to valproate gives up a medicine that works. To double lithium would make the thyroid worse.
+- Switch to valproate for the long term
+- Double the lithium dose for some weeks
+> Thyroxine is added and lithium goes on. To stop lithium immediately risks relapse. A switch to valproate gives up a medicine that works. To double lithium, even for some weeks, would make the thyroid worse.
 
 Q: Which feature predicts a POOR response to lithium?
 - Euphoric mania
@@ -708,32 +708,32 @@ Q: Which feature predicts a POOR response to lithium?
 > Rapid cycling predicts a weaker response. Euphoric mania, full recovery between episodes and a relative who did well on lithium all predict a better one.
 
 Q: The safest first choice for bipolar maintenance in a 25-year-old woman planning pregnancy in two years is generally:
-- Valproate
-- Carbamazepine
+- Valproate, with folic acid added every day
+- Carbamazepine together with the combined pill
 - *Lamotrigine or lithium with careful planning
-- Long-term alprazolam
-> Lamotrigine, or lithium with careful planning, can protect her now and in a later pregnancy. Valproate carries the highest risk for a baby. Carbamazepine causes birth defects and weakens the pill. Alprazolam prevents nothing and brings dependence.
+- Long-term alprazolam to prevent episodes
+> Lamotrigine, or lithium with careful planning, can protect her now and in a later pregnancy. Valproate carries the highest risk for a baby, and folic acid does not remove it. Carbamazepine causes birth defects and weakens the pill. Alprazolam prevents nothing long-term and brings dependence.
 
 Q: A patient taking alprazolam 4 mg daily for 5 years wants to stop. The best first step is:
-- Stop today and give propranolol
+- Stop today and give propranolol for the shaking that may follow
 - *Switch gradually to an equivalent dose of diazepam, then taper slowly
-- Reduce by half every week
-- Replace with zolpidem
-> A gradual change to diazepam and a slow taper is safest after five years. To stop today can cause fits, and propranolol does not prevent them. To halve every week is far too fast. Zolpidem presses the same brake.
+- Reduce by half every week, so that it is over within one month
+- Replace with zolpidem, which does not lead to any dependence
+> A gradual change to diazepam and a slow taper is safest after five years. To stop today can cause fits, and propranolol does not prevent them. To reduce by half every week is far too fast. To replace it with zolpidem presses the same brake, and it does lead to dependence.
 
 Q: Lithium is thought to act partly by inhibiting:
-- Monoamine oxidase
+- Monoamine oxidase A and B in the neuron
 - *Inositol monophosphatase and GSK-3 beta
-- The serotonin pump
-- Dopamine D2 receptors
+- The serotonin pump on the sending neuron
+- Dopamine D2 receptors in the striatum
 > Inositol monophosphatase and GSK-3 beta are the two main enzymes. Monoamine oxidase is the target of MAOIs. The serotonin pump is the target of SSRIs. Dopamine D2 receptors are the target of antipsychotics.
 
 Q: Amiloride helps lithium-induced polyuria because it:
-- Raises lithium excretion in the proximal tubule
+- Raises lithium excretion in the proximal tubule, so the level falls
 - *Blocks ENaC, the channel lithium uses to enter collecting duct cells
-- Is a thiazide
-- Increases thirst
-> Amiloride blocks ENaC, so lithium cannot enter the cells that handle water. It does not work by raising excretion in the proximal tubule. It is not a thiazide, and a thiazide would raise the level. It reduces thirst; it does not increase it.
+- Is a thiazide, so the kidney makes more concentrated urine by itself
+- Increases thirst, so the water that was lost in urine is replaced
+> Amiloride blocks ENaC, so lithium cannot enter the cells that handle water. It does not work by raising excretion in the proximal tubule. It is not a thiazide that makes the urine concentrated, and a thiazide would raise the level. It reduces thirst because less water is lost; it does not increase it.
 
 Q: Activated charcoal in lithium overdose:
 - Removes most of the lithium
@@ -750,18 +750,18 @@ Q: Which pattern of lithium toxicity causes severe neurotoxicity at lower blood 
 > In acute on chronic and in chronic poisoning the brain is already loaded, so signs are severe at lower levels. In a person new to lithium the brain is still nearly empty at first. The patterns are not equal, and "none" is wrong.
 
 Q: A woman on lamotrigine starts the combined pill. Her lamotrigine level will:
-- Double
+- Double, or nearly so
 - *Fall by about half
-- Not change
-- Become toxic
-> Oestrogen speeds up its clearing, so the level falls by about half. It doubles with valproate, not with the pill. "Not change" would hide a risk of relapse. It becomes toxic only if the pill is stopped and the dose stays raised.
+- Not change at all
+- Become toxic slowly
+> Oestrogen speeds up its clearing, so the level falls by about half. It will double with valproate, not with the pill. "Not change at all" would hide a risk of relapse. It can become toxic only if the pill is stopped and the dose stays raised.
 
 Q: Carbamazepine levels often fall after a few weeks of treatment because of:
-- Poor adherence only
+- Poor adherence only, once people feel well
 - *Auto-induction of its own metabolism
-- Kidney failure
-- Protein binding
-> Carbamazepine speeds up its own breakdown within a few weeks. Poor adherence is possible, but the fall happens in people who take every tablet. Kidney failure would not lower it. Protein binding does not change in this way.
+- Kidney failure that comes on slowly
+- Protein binding that grows with time
+> Carbamazepine speeds up its own breakdown within a few weeks. Poor adherence is possible, but the fall happens in people who take every tablet. Kidney failure would not lower it. Protein binding does not grow with time in this way.
 
 Q: A drowsy, confused woman on valproate has normal liver tests and valproate level. The next test is:
 - Lithium level
@@ -771,11 +771,11 @@ Q: A drowsy, confused woman on valproate has normal liver tests and valproate le
 > Ammonia can be high while the liver tests and valproate level are normal. A lithium level does not help a person who takes none. Thyroid function would not explain a quick change. CK is the test for NMS.
 
 Q: Lithium levels around delivery:
-- Fall sharply
+- Fall sharply as the baby is born
 - *Can rise sharply as clearance drops
-- Do not change
-- Cannot be measured
-> Clearance drops at delivery while the dose goes on, so the level can rise sharply. It falls during pregnancy, not at birth. "Do not change" is a dangerous belief. It can be measured, and it should be, within a day.
+- Do not change until the milk comes
+- Cannot be measured for one week
+> Clearance drops at delivery while the dose goes on, so the level can rise sharply. It can fall during pregnancy, not sharply as the baby is born. "Do not change until the milk comes" is a dangerous belief. It can be measured, and it should be, within a day, not after one week.
 
 Q: In modern studies, lithium in early pregnancy raises the risk of heart malformations to about:
 - 1 in 10
@@ -799,11 +799,11 @@ Q: Which is a dual orexin receptor antagonist?
 > Daridorexant blocks both orexin receptors, the wake signal. Zopiclone is a Z-drug. Buspirone acts at 5-HT1A. Clonazepam is a benzodiazepine.
 
 Q: In older adults, which combination is most likely to cause delirium?
-- Paracetamol and CBT-I
+- Paracetamol with CBT-I for sleep and pain
 - *Promethazine, oxybutynin and alprazolam together
-- Sertraline alone
-- Melatonin alone
-> Promethazine and oxybutynin block acetylcholine and alprazolam sedates, so together they push an older brain into delirium. Paracetamol with CBT-I is safe. Sertraline alone and melatonin alone are far less likely to do this.
+- Sertraline alone at the usual starting dose
+- Melatonin alone at a low dose each night
+> Promethazine and oxybutynin block acetylcholine and alprazolam sedates, so together they push an older brain into delirium. Paracetamol with CBT-I is safe. Sertraline alone, at the usual starting dose, is far less likely to do this. Melatonin alone, at a low dose each night, is less likely still.
 :::
 `;
 

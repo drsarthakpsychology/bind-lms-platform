@@ -77,11 +77,11 @@ The practical rule is short. A stiff person who is still unwell does not need mo
 
 :::mcq
 Q: In a first-episode patient, increasing haloperidol from 4 mg to 15 mg will most likely:
-- Double the antipsychotic effect
+- Double the antipsychotic effect, since each extra milligram blocks as much as the first
 - *Push D2 occupancy past 80%, adding movement side effects with little extra benefit
-- Lower prolactin
-- Reduce akathisia
-> Moving from 4 mg to 15 mg pushes occupancy past 80%, which adds movement side effects with little extra benefit. It will not double the antipsychotic effect, because the curve is already flat. Prolactin would go up, not lower. Akathisia would get worse, not reduce.
+- Lower prolactin and calm him, since the pituitary adapts better to a higher dose
+- Reduce akathisia, since a higher dose settles the restlessness of the first weeks
+> Moving from 4 mg to 15 mg pushes occupancy past 80%, which adds movement side effects with little extra benefit. It will not double the antipsychotic effect, because the curve is already flat. It will not lower prolactin and calm him: prolactin would go up. It will not reduce akathisia: a higher dose makes the restlessness worse.
 :::
 
 ## 5.2 Partial agonists: the dopamine stabiliser idea [core][advanced]
@@ -147,11 +147,11 @@ She is well, and afraid of losing that. The best plan changes as little as possi
 
 :::mcq
 Q: A man on aripiprazole develops new urges to gamble. The best explanation is:
-- A personality disorder
+- A personality disorder that the psychosis was hiding until the tablet worked
 - *Partial agonist activity acting like a weak dopamine boost in reward circuits
-- Low prolactin
-- Serotonin syndrome
-> Partial agonist activity can act like a weak dopamine boost in reward circuits, and new gambling is a known effect. A personality disorder does not begin with a tablet. Low prolactin does not cause urges. Serotonin syndrome brings fever, jerks and confusion.
+- Low prolactin from the medicine, which removes the usual brake on urges
+- Serotonin syndrome in a mild form, which shows first as restless spending
+> Partial agonist activity can act like a weak dopamine boost in reward circuits, and new gambling is a known effect. A personality disorder that the psychosis was hiding does not fit, because the urges began with the tablet. Low prolactin is not a brake that is removed, and it does not cause urges. Serotonin syndrome, even in a mild form, brings sweating, jerks and restless muscles, not spending.
 :::
 
 ## 5.3 Beyond dopamine: serotonin, glutamate and muscarinic drugs [core][advanced]
@@ -242,11 +242,11 @@ Emraclidine and ulotaront had looked excellent in early, small studies. Remember
 
 :::mcq
 Q: A drug company proposes an antipsychotic with no D2 action. Which side effect profile would you predict for a muscarinic agonist approach like xanomeline with trospium?
-- High prolactin and marked EPS
-- Marked weight gain and diabetes
+- High prolactin and marked EPS, with little nausea, constipation or change in the pulse
+- Marked weight gain and diabetes, with sleepiness, but no nausea and little constipation
 - *Nausea, constipation, dry mouth and raised pulse, with little EPS, prolactin rise or weight gain
-- Agranulocytosis
-> Nausea, constipation, dry mouth and raised pulse fit a muscarinic medicine, with little stiffness, prolactin rise or weight gain. High prolactin and marked EPS come from D2 block, which is absent. Marked weight gain and diabetes come with olanzapine and clozapine. Agranulocytosis is a risk of clozapine.
+- Agranulocytosis in the first months, so that weekly blood counts are needed as with clozapine
+> Nausea, constipation, dry mouth and raised pulse fit a muscarinic medicine, with little stiffness, prolactin rise or weight gain. High prolactin and marked EPS come from D2 block, which is absent. Marked weight gain and diabetes come with olanzapine and clozapine. Agranulocytosis in the first months, with weekly blood counts, is a risk of clozapine.
 :::
 
 ## 5.4 Pharmacokinetics of antipsychotics [core][advanced]
@@ -341,11 +341,11 @@ Three rules follow. The level takes **months** to become steady, so tablets or l
 
 :::mcq
 Q: A woman on quetiapine 600 mg for bipolar disorder starts carbamazepine. Within weeks she becomes manic. The best explanation is:
-- Carbamazepine causes mania
+- Carbamazepine causes mania in some people who take it
 - *CYP3A4 induction has lowered quetiapine levels dramatically
-- Quetiapine and carbamazepine add sedation
-- She stopped her tablets
-> Carbamazepine speeds up CYP3A4, and quetiapine levels can fall by over 80%, so the mania returned. Carbamazepine does not cause mania, it is used to treat it. Added sedation would make her sleepy, not manic. She may have stopped her tablets, and you should ask, but the timing fits the interaction.
+- Quetiapine and carbamazepine together add too much sedation
+- She stopped her tablets because carbamazepine suited her better
+> Carbamazepine speeds up CYP3A4, and quetiapine levels can fall by over 80%, so the mania returned. Carbamazepine does not cause mania in people who take it, it is used to treat it. Too much sedation, added by the two together, would make her sleepy, not manic. She may have stopped her tablets, and you should ask, but nothing says carbamazepine suited her better, and the timing fits the interaction.
 :::
 
 ## 5.5 Treatment-resistant schizophrenia and the science of clozapine [core][advanced]
@@ -411,11 +411,11 @@ If all are in order, a specialist may add amisulpride or aripiprazole, or offer 
 
 :::mcq
 Q: Which clozapine-related problem is most often fatal in some long-term case series, yet is preventable with routine questions?
-- Hypersalivation
+- Hypersalivation with a wet pillow every night
 - *Gut hypomotility leading to bowel obstruction
-- Weight gain
-- Fever early in titration
-> Gut hypomotility leading to bowel obstruction can kill, and regular questions and laxatives prevent it. Hypersalivation is unpleasant and only rarely dangerous. Weight gain harms slowly over years. Fever early in titration is often harmless, though it must always be checked.
+- Weight gain in the first months of treatment
+- Fever early in titration without other signs
+> Gut hypomotility leading to bowel obstruction can kill, and regular questions and laxatives prevent it. Hypersalivation with a wet pillow is unpleasant and only rarely dangerous. Weight gain, even in the first months, harms slowly over years. Fever early in titration is often harmless, though it must always be checked.
 :::
 
 ## 5.6 Metabolic harm, tardive dyskinesia and supersensitivity: the mechanisms [core][advanced]
@@ -481,11 +481,11 @@ Last, put the mechanisms on the map. Name the side effect that starts in each ma
 
 :::mcq
 Q: A man on haloperidol for ten years has his dose halved and, weeks later, develops chewing and lip-smacking movements. The best explanation is:
-- A new stroke
+- A new stroke in the part of the brain that moves the mouth
 - *Unmasking of tardive dyskinesia after a dose reduction
-- Acute dystonia
-- Akathisia
-> The dose reduction unmasked tardive dyskinesia that the higher dose had been hiding. A new stroke comes suddenly and usually affects one side. Acute dystonia comes within days of a new or raised dose. Akathisia is restlessness of the whole body, not chewing.
+- Acute dystonia, brought on by the change of haloperidol dose
+- Akathisia, showing itself in the mouth instead of the legs
+> The dose reduction unmasked tardive dyskinesia that the higher dose had been hiding. A new stroke in the brain comes suddenly and usually affects one side. Acute dystonia is not brought on by a lower dose, and comes within days of a new or raised dose. Akathisia is restlessness, showing itself in the legs instead of the mouth.
 :::
 
 ## 5.7 ICD-11 and guidelines say [core][advanced]
@@ -533,11 +533,11 @@ If you find one of these errors in a real case sheet, raise it as a question: "C
 
 :::mcq
 Q: A patient with schizophrenia becomes mute, stares and holds odd postures for hours. The first-line treatment is:
-- Increase haloperidol
+- Haloperidol at a higher dose
 - *Lorazepam (and ECT if needed)
-- Trihexyphenidyl
-- Clozapine immediately
-> Lorazepam, with ECT if needed, is the first treatment, because mute, staring and odd postures point to catatonia. Increasing haloperidol can worsen it and raise the risk of NMS. Trihexyphenidyl treats stiffness from medicines, not this. Clozapine is not started in this emergency.
+- Trihexyphenidyl twice a day
+- Clozapine started immediately
+> Lorazepam, with ECT if needed, is the first treatment, because mute, staring and odd postures point to catatonia. Haloperidol at a higher dose can worsen it and raise the risk of NMS. Trihexyphenidyl, even twice a day, treats stiffness from medicines, not this. Clozapine is not started in this emergency.
 :::
 
 `;

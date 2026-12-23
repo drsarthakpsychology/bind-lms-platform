@@ -48,10 +48,10 @@ Take Sunita, 31, who comes to the OPD in Nagpur for headaches. Nothing in a tabl
 
 :::mcq
 Q: Which statement about suicide in India is accurate?
-- It is rare
+- It is rare, with only a few thousand deaths recorded each year
 - *About 171,000 suicides were recorded in 2023, likely an under-count
-- Only older people are affected
-- Students are rarely affected
+- Only older people are affected, mostly after retirement
+- Students are rarely affected, because they live with their families
 > "It is rare" is wrong, because India records well over a lakh of suicides every year. About 171,000 in 2023 is the official figure, and it is likely an under-count because some deaths are hidden. "Only older people" is wrong, because many who die are young adults. "Students are rarely affected" is wrong, because student suicides reached a record number.
 :::
 
@@ -100,17 +100,17 @@ The **Mental Healthcare Act 2017** says the opposite. A person who attempts suic
 
 :::mcq
 Q: Your friend says, "Sometimes I think everyone would be better off without me." The best first response is:
-- Change the topic to cheer her up
+- Change the topic to cheer her up, and plan something fun so that the mood passes
 - *Take it seriously, stay with her and ask gently whether she has thoughts of ending her life
-- Tell her that's selfish
-- Ignore it; she's just upset
+- Tell her that's selfish, and remind her how much her family has done for her
+- Ignore it; she's just upset, and she will feel better once she has slept
 > Changing the topic to cheer her up tells her the subject is too much for you. Taking it seriously, staying and asking gently opens the door to help, because "better off without me" is a common way of hinting at suicide. Telling her that's selfish adds shame to her pain. Ignoring it leaves her alone with a thought she has just risked sharing.
 
 Q: Ravi, 45, says, "I'm tired of living, but my daughter's wedding is in May." What do you build on first?
-- The first half: tell him that life is beautiful
+- The first half: tell him that life is beautiful and he must not think so
 - *The second half: ask about his daughter, and what she means to him
-- Neither half: ask him to be stronger
-- The date: tell him to wait until May
+- Neither half: ask him to be stronger for the sake of the family
+- The date: tell him to wait until May and then see how he feels
 > Telling him that life is beautiful argues with his pain and usually ends the talk. Asking about his daughter speaks to the part of him that wants to live. Asking him to be stronger adds shame. Telling him to wait until May only names a day after which he may feel free to act.
 :::
 
@@ -169,10 +169,10 @@ Nothing on the list alone explains his thoughts of dying. Together, they do. And
 
 :::mcq
 Q: Which combination most raises concern?
-- Mild stress at work with good friends
+- Mild stress at work, with good friends to talk to every evening
 - *Hopelessness, feeling like a burden, a recent loss and heavy drinking
-- Worry about exams with a supportive family
-- Sadness after a film
+- Worry about exams, some lost sleep and a supportive family at home
+- Sadness after a film that lasts through the evening and fades by morning
 > Mild stress at work with good friends has a strong pillar beside a small load. Hopelessness, feeling like a burden, a recent loss and heavy drinking is several heavy loads at once, and alcohol weakens self-control. Worry about exams with a supportive family is ordinary worry with good support. Sadness after a film passes by itself.
 :::
 
@@ -303,10 +303,10 @@ Scolding does not break this circle. It adds shame, and shame feeds the next rou
 
 :::mcq
 Q: Which statement about non-suicidal self-injury is correct?
-- It is harmless attention-seeking
+- It is harmless attention-seeking, and it fades if everyone around ignores it
 - *It is a way of coping with distress, needs care, and raises long-term suicide risk
-- It always means the person wants to die
-- It should be punished
+- It always means the person wants to die, whatever they say about it
+- It should be punished early, so that it does not turn into a habit
 > "Harmless attention-seeking" is wrong, because it comes from real distress and carries risk. "A way of coping with distress" that needs care and raises long-term suicide risk is the accurate description. "It always means the person wants to die" is wrong, because by definition there is no wish to die at that time. "It should be punished" is wrong, because punishment adds shame and drives it into hiding.
 :::
 
@@ -315,52 +315,52 @@ Twelve or more right out of fifteen (80%) opens the Beginner level. If you alrea
 
 :::mcq
 Q: Asking someone directly about suicide:
-- Puts the idea in their head
+- Puts the idea in their head, so it is safer to wait for them
 - *Does not increase suicidal thoughts and can open the door to help
-- Is rude and should be avoided
-- Is only for psychiatrists
+- Is rude and should be avoided unless they bring it up first
+- Is only for psychiatrists, who are the ones trained to ask
 > "Puts the idea in their head" is the myth to correct. "Does not increase suicidal thoughts" is what studies found, and asking often opens the door to help. "Is rude" is wrong, because a kind question shows care. "Only for psychiatrists" is wrong, because anyone can ask and then bring in help.
 
 Q: The strongest single predictor of future suicide is:
-- Being young
+- Being young, under the age of 25
 - *A previous suicide attempt
-- Living in a city
-- Being a student
+- Living in a big and busy city
+- Being a student away from home
 > Being young, living in a city and being a student describe very large groups, most of whom are never at risk. A previous suicide attempt is the strongest single predictor.
 
 Q: Most people who feel suicidal:
-- Definitely want to die
+- Definitely want to die, with no doubt in their mind
 - *Feel ambivalent: part of them wants to live
-- Never tell anyone
-- Are attention-seeking
+- Never tell anyone and never give any kind of hint
+- Are attention-seeking and do not really mean what they say
 > "Definitely want to die" misses the part that wants to live. "Feel ambivalent" is right, and that second part is where help begins. "Never tell anyone" is wrong, because many give hints. "Are attention-seeking" is a judgement, not a fact.
 
 Q: Which is a warning sign?
-- Planning a holiday
+- Planning a holiday with friends for the next long weekend
 - *Giving away valued possessions and saying goodbyes
-- Joining a gym
-- Studying harder
+- Joining a gym and starting to eat better food
+- Studying harder and asking a teacher for extra help
 > Planning a holiday, joining a gym and studying harder all look towards a future. Giving away valued possessions and saying goodbyes is a warning sign that needs a direct question today.
 
 Q: A sudden calm after deep distress can be:
-- Always a sign of recovery
+- Always a sign of recovery, so there is no need to ask
 - *A warning sign that someone has decided to act
-- Irrelevant
-- A sign of mania only
+- Irrelevant, because moods change from day to day
+- A sign of mania only, not of any risk to life
 > "Always a sign of recovery" is a dangerous guess. "A warning sign that someone has decided to act" is possible, so ask gently. "Irrelevant" is wrong for any sudden change. "A sign of mania only" is wrong, because calm is not a sign of mania.
 
 Q: Under the Mental Healthcare Act 2017, a person who attempts suicide:
-- Must be prosecuted
+- Must be prosecuted, because the attempt itself is a crime
 - *Is presumed to be under severe stress and must receive care
-- Is sent to jail
-- Loses legal rights
+- Is sent to jail until a court has heard the case
+- Loses legal rights until a doctor certifies recovery
 > "Must be prosecuted", "is sent to jail" and "loses legal rights" are all wrong. The Act presumes severe stress and requires care.
 
 Q: Which is a protective factor?
-- Heavy drinking
-- Social isolation
+- Heavy drinking to get through a hard week
+- Social isolation from friends and neighbours
 - *Strong connection with family or community
-- Access to lethal means
+- Access to lethal means in the home
 > Heavy drinking, social isolation and access to lethal means all raise risk. Strong connection with family or community protects.
 
 Q: Feeling like a burden on others:
@@ -371,52 +371,52 @@ Q: Feeling like a burden on others:
 > Feeling like a burden is not protective and not irrelevant: it raises risk. "Only matters in old age" is wrong, because it matters at every age.
 
 Q: If someone tells you they are suicidal, you should:
-- Promise to keep it secret
-- Leave them to think
+- Promise to keep it secret, so that they go on trusting you
+- Leave them to think it over alone until they feel calmer
 - *Listen, stay with them if risk is high, and help them get professional help
-- Argue that life is good
+- Argue that life is good, and list the reasons they should be happy
 > "Promise to keep it secret" ties your hands. "Leave them to think" leaves them alone. Listening, staying and helping them reach professional help is right. "Argue that life is good" ends the conversation.
 
 Q: Alcohol in a suicidal crisis:
-- Calms and protects
+- Calms and protects, because it eases the pain for a while
 - *Lowers inhibition and deepens despair, raising risk
-- Has no effect
-- Is recommended
+- Has no effect on what the person thinks or does
+- Is recommended in small amounts, to help the person sleep
 > "Calms and protects" is how it may feel, not what it does. Alcohol lowers inhibition and deepens despair. It does have an effect, and it is never recommended.
 
 Q: A safety plan is:
-- A promise not to die
-- *A plan made together listing warning signs, coping steps, people and professionals to contact, and ways to make surroundings safer
-- A hospital form
-- A list of medicines
+- A promise not to die, written down and signed by the person in front of the therapist, the family and a witness
+- *A plan made together: warning signs, coping steps, people and professionals to contact, and safer surroundings
+- A hospital form that the ward staff fill in at discharge and keep in the file for the next admission
+- A list of medicines with their doses and times, to be kept at home and shown at each follow-up visit
 > "A promise not to die" describes a contract, which does not help. A plan made together, with signs, steps, people and safer surroundings, is right. It is not a hospital form or a list of medicines.
 
 Q: Self-harm without wanting to die is called:
-- A failed suicide
+- A failed suicide attempt
 - *Non-suicidal self-injury
-- Attention-seeking
-- Malingering
+- Attention-seeking behaviour
+- Malingering for some gain
 > "A failed suicide" and "attention-seeking" are judgements. Non-suicidal self-injury is the right term. Malingering means pretending to be ill for gain, which is something else.
 
 Q: The weeks after hospital discharge are a time of:
-- Low risk
+- Low risk, because treatment is done
 - *High risk, so follow-up contact matters
-- No risk
-- Irrelevant to suicide
+- No risk, if the person feels well
+- Irrelevant to suicide, good or bad
 > "Low risk", "no risk" and "irrelevant" are all wrong. The weeks after discharge carry high risk, so contact must come early.
 
 Q: Suicide is best understood as:
-- Caused by one thing only
+- Caused by one thing only, usually the last bad event before the death
 - *Arising from many factors, including pain, hopelessness, crises, illness and access to means
-- Always impulsive
-- Always planned for years
+- Always impulsive, with no warning and no earlier thoughts of death
+- Always planned for years, whatever is happening in the person's life
 > "Caused by one thing only" is too simple. Many factors come together. "Always impulsive" and "always planned for years" are both wrong, because it varies from person to person.
 
 Q: Which is the most helpful response?
-- "Think how your parents would feel"
-- "Everyone feels that way"
+- "Think how your parents would feel if they heard you say this."
+- "Everyone feels that way at times. It will pass if you keep busy."
 - *"Thank you for telling me. I'm here, and we'll get help together."
-- "Don't be silly"
+- "Don't be silly. You have so much to be happy about in your life."
 > "Think how your parents would feel" adds guilt. "Everyone feels that way" makes the pain small. "Thank you for telling me" welcomes the truth and promises company. "Don't be silly" shames.
 :::
 
@@ -586,10 +586,10 @@ Most people with any one risk factor will never die by suicide. Risk factors des
 
 :::mcq
 Q: Which is a dynamic risk factor?
-- Previous attempt
-- Family history of suicide
+- Previous attempt some years ago
+- Family history of suicide in a parent
 - *Current severe insomnia and agitation
-- Male sex
+- Male sex, as recorded in the file
 > A previous attempt is static, because the past cannot be undone. Family history of suicide is static for the same reason. Current severe insomnia and agitation is dynamic: it can be treated this week. Male sex is static in this list, as a fact about the person and not a target for care.
 :::
 
@@ -671,10 +671,10 @@ Match each voice to its model. Listen for the key word in the sentence.
 
 :::mcq
 Q: In the three-step theory, suicidal ideation grows strongest when:
-- Pain is low
+- Pain is low but the person feels bored and restless
 - *Pain and hopelessness exceed the person's connectedness
-- The person has many friends
-- Capability is high
+- The person has many friends and sees them each week
+- Capability is high but there is little pain or despair
 > When pain is low, step one has not begun. When pain and hopelessness exceed the person's connectedness, step two is complete and the thoughts grow strong. Having many friends usually adds connectedness, which protects. High capability belongs to step three, where thoughts may become action.
 
 Q: Joseph, 60, retired last year. "At home I only eat their food and take up a room," he says. Which idea from the models fits best?
@@ -746,10 +746,10 @@ One person can belong to several of these groups at once. A young doctor may als
 
 :::mcq
 Q: Which group has the highest suicide risk in the first weeks after a key event?
-- People starting a new job
+- People starting a new job in a city far from their home
 - *People recently discharged from psychiatric inpatient care
-- People going on holiday
-- People who have just married
+- People going on holiday after a long and tiring year
+- People who have just married and moved into a new home
 > People starting a new job, going on holiday or just married may feel stress, but none of these is known for a sharp rise in the first weeks. People recently discharged from psychiatric inpatient care are at very high risk then, so follow-up is planned within days.
 :::
 `;

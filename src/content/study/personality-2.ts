@@ -251,17 +251,17 @@ In India, full programmes with all four modes are rare, because they need many t
 
 :::mcq
 Q: In the DBT target hierarchy, which of these is addressed first?
-- Unemployment
+- Unemployment for a year
 - Missing diary cards
 - *A recent suicide attempt
 - Learning DEAR MAN
 > A recent suicide attempt threatens life, so it comes first. Missing diary cards interfere with therapy and come second. Unemployment is a quality-of-life problem and comes third. Learning DEAR MAN is a skill and comes after these.
 
 Q: In Linehan's larger trial against community treatment by experts, DBT's clearest advantage was:
-- Better general mood only
+- Better general mood only, with no difference in suicide attempts
 - *About half as many suicide attempts, with fewer emergency visits and dropouts
-- Faster weight gain
-- Fewer hallucinations
+- Faster weight gain, with better sleep and fewer physical illnesses
+- Fewer hallucinations, with a lower dose of antipsychotic medicine
 > DBT had about half as many suicide attempts, with fewer emergency visits and dropouts. General mood improved in both groups, so "better general mood only" misses the point. Weight gain was never the aim. Hallucinations are not what DBT treats.
 
 Q: After a chain analysis, Tanya sees that sleeping three hours made everything harder. Which skill meets that link best?
@@ -371,10 +371,10 @@ Q: A patient says, 'You looked at your watch, so you want me gone.' In MBT terms
 > "You looked at your watch, so you want me gone" treats a feeling as a fact, which is psychic equivalence. Pretend mode would be fluent talk with no real feeling. Mature mentalising would add a "maybe". Teleological mode would demand an action as proof, such as a longer session.
 
 Q: When good psychiatric management (GPM) was compared head to head with DBT for suicidal patients with borderline personality disorder, the result was:
-- DBT was far superior
+- DBT was far superior on every measure used
 - *The two gave similar outcomes at one and two years
-- GPM made patients worse
-- Neither helped
+- GPM made patients worse, and it was stopped early
+- Neither helped, and most patients stayed the same
 > GPM and DBT gave similar results at one and two years. "DBT was far superior" was not found. GPM did not make patients worse. "Neither helped" is wrong, since both groups improved a great deal.
 
 Q: Sana shouts, "You were late, you don't care about me!" You were four minutes late. Which reply fits the not-knowing stance?
@@ -405,7 +405,7 @@ What goes wrong is easy to understand. In each crisis everyone wants to do **som
 
 ### The dangers to know
 :::safety Medicines and overdose
-- **Most dangerous in overdose:** tricyclic antidepressants, lithium, paracetamol, and any large store of tablets. Ask what is at home. Supplies are kept small.
+- **Keep supplies small:** ask which medicines are at home, and tell the prescriber. A trusted person can keep them. The prescriber chooses medicines with safety in mind.
 - **Benzodiazepines** can weaken self-control, increase impulsive self-harm and cause dependence. They are avoided, or kept very short.
 - **Never stop a medicine suddenly.** Stopping a benzodiazepine at once can cause fits.
 - **Valproate** can seriously harm an unborn child. It is avoided in anyone who could become pregnant.
@@ -470,17 +470,17 @@ Feeling helpless, angry or guilty is expected, and it is not a sign that you are
 
 :::mcq
 Q: A patient with borderline personality disorder and no comorbid illness asks for 'a tablet to fix my personality'. The most accurate reply is:
-- Lamotrigine will fix it
+- Lamotrigine will fix it, but it must be raised slowly and taken for at least two years
 - *No medicine treats the disorder itself; structured psychological therapy is the main treatment
-- Clonazepam daily will help
-- Lithium is first line
+- Clonazepam daily will help, since it keeps the moods steady and it is safe in the long run
+- Lithium is first line, since the changes of mood are the same as those in bipolar disorder
 > No medicine treats the disorder itself, and structured therapy is the main treatment. Lamotrigine did no better than a dummy tablet in a large trial. Clonazepam every day risks dependence and more impulsive acts. Lithium is not first line here, and it is dangerous in overdose.
 
 Q: Which is the safest prescribing practice for a person with recurrent impulsive overdoses?
-- One-month supplies of amitriptyline
+- One-month supplies of amitriptyline, to save extra visits
 - *Small supplies, avoiding medicines that are highly toxic in overdose
-- Benzodiazepines as needed
-- No follow-up
+- Benzodiazepines as needed, to be taken when the urge comes
+- No follow-up, so that the person learns to cope alone
 > Small supplies and safer medicines lower the danger when an impulse comes. A month of amitriptyline puts a very dangerous medicine at home. Benzodiazepines as needed can weaken self-control. No follow-up leaves her alone with the risk.
 
 Q: Gaurav, on clonazepam for two years, says he will throw it all away tonight because he read that it is "bad for borderline". What do you tell him?
@@ -569,17 +569,17 @@ No brain scan or blood test can diagnose a personality disorder.
 
 :::mcq
 Q: A family asks for a certificate that their daughter-in-law has a personality disorder because she is 'dramatic'. She reports violence at home. The best response is:
-- Issue the certificate if the family pays
+- Issue the certificate if the family pays, since a certificate does no harm to anyone
 - *Assess her privately, address safety and abuse, and do not label without a full assessment
-- Diagnose histrionic personality disorder
-- Refer her to a faith healer
+- Diagnose histrionic personality disorder, since the family has seen her every day for years
+- Refer her to a faith healer, since the family will accept that more easily than a clinic
 > See her alone, deal with safety and abuse, and give no label without a full assessment. Taking money for a certificate is dishonest and dangerous to her. Diagnosing histrionic personality disorder on the family's word uses a label against her. A faith healer does not answer violence at home.
 
 Q: Which statement about personality disorder research is accurate as of Nov 2026?
-- Brain scans can diagnose borderline personality disorder
+- Brain scans can diagnose borderline personality disorder, and are now part of routine care
 - *Structured psychotherapies have the best evidence; early intervention and digital tools are promising but uncertain
-- Medicines are first-line for borderline personality disorder
-- Personality disorders cannot change
+- Medicines are first-line for borderline personality disorder, with therapy kept for later on
+- Personality disorders cannot change, so research now looks only at how to support the families
 > Structured therapies have the best evidence, while early help and digital tools are promising but not settled. Brain scans cannot diagnose any personality disorder. Medicines are not first line for borderline personality disorder. "Cannot change" is wrong, because most people improve.
 
 Q: Your notes say, "Mrs Das, 29, dramatic, cries loudly, wants attention." What is the best way to improve them?
@@ -688,17 +688,17 @@ export const test = String.raw`
 ## 4.5 Module test [core]
 :::mcq
 Q: Which is a general criterion for a personality disorder?
-- Onset after 40
+- Onset after 40 in a person who was well before
 - *An enduring pattern that is inflexible and pervasive
-- A single episode lasting weeks
-- Hallucinations
+- A single episode lasting weeks, with full recovery
+- Hallucinations that come and go over many years
 > A lasting pattern that is inflexible and shows everywhere is a general criterion. Onset after 40 points to another cause, since personality disorders begin by early adult life. A single episode lasting weeks suggests a mood or stress disorder. Hallucinations suggest psychosis or another illness.
 
 Q: Personality disorders can be diagnosed in someone under 18 when traits have lasted at least:
-- A month
+- A month (in all of the personality disorders)
 - *One year (except antisocial personality disorder)
-- Ten years
-- Never
+- Ten years (or since early primary school)
+- Never (the diagnosis is for adults only)
 > Under 18 the pattern must have lasted at least one year, and antisocial personality disorder is excluded. A month is too short for a lasting pattern. Ten years is not asked for. "Never" is wrong, because the diagnosis is allowed with care.
 
 Q: A man has no interest in relationships, prefers to be alone and shows restricted emotion. He has no odd beliefs. The diagnosis is:
@@ -723,17 +723,17 @@ Q: Which disorder requires evidence of conduct disorder before about 15?
 > Antisocial personality disorder needs conduct disorder before about 15. Borderline, narcissistic and paranoid disorders have no such rule about childhood behaviour.
 
 Q: Which is a PCL-R Factor 1 feature?
-- Juvenile delinquency
+- Juvenile delinquency and early arrests
 - *Shallow affect and lack of remorse
-- Parasitic lifestyle
-- Poor behavioural control
+- Parasitic lifestyle, living off others
+- Poor behavioural control when angry
 > Shallow feelings and lack of remorse belong to Factor 1, the cold inner side. Juvenile delinquency, a parasitic lifestyle and poor behavioural control belong to Factor 2, the lifestyle side.
 
 Q: Which feature is typical of histrionic personality disorder?
-- Fear of criticism
+- Fear of criticism in any new group
 - *Discomfort when not the centre of attention
-- Lack of interest in sex
-- Perfectionism
+- Lack of interest in sex or closeness
+- Perfectionism that slows down work
 > Being uneasy when not the centre of attention is histrionic. Fear of criticism is avoidant. Lack of interest in sex is schizoid. Perfectionism is obsessive-compulsive.
 
 Q: A person with grandiosity who becomes enraged when criticised is showing:
@@ -744,17 +744,17 @@ Q: A person with grandiosity who becomes enraged when criticised is showing:
 > Rage after criticism in a person who feels special is narcissistic injury. Psychic equivalence is treating a feeling as a fact. Splitting is seeing people as all good or all bad. Anankastia is the ICD-11 domain of perfectionism and control.
 
 Q: Which is NOT a borderline criterion?
-- Identity disturbance
-- Chronic emptiness
+- Identity disturbance, with shifting goals
+- Chronic emptiness, felt on most days
 - *Grandiose fantasies of unlimited success
 - Frantic efforts to avoid abandonment
 > Dreams of unlimited success are a narcissistic sign. Identity disturbance, chronic emptiness and frantic efforts to avoid abandonment are all among the nine borderline signs.
 
 Q: Mood changes in borderline personality disorder typically last:
-- Weeks
+- Weeks, without any trigger
 - *Hours, triggered by events
-- Months
-- Years
+- Months, often in winter
+- Years, with no change
 > In borderline personality disorder moods last hours and follow events. Weeks or months suggest a mood episode. Years of steady low mood suggest persistent depression.
 
 Q: Over ten years, most people with borderline personality disorder:
@@ -772,17 +772,17 @@ Q: Which Cluster C disorder involves longing for closeness but avoiding it from 
 > Longing for closeness but staying away from fear of rejection is avoidant. A dependent person clings instead of avoiding. An obsessive-compulsive person wants order and control. A schizoid person does not long for closeness, and is not in Cluster C.
 
 Q: A person who cannot make everyday decisions without reassurance and fears being alone most likely has:
-- Avoidant
+- Avoidant personality disorder
 - *Dependent personality disorder
-- Histrionic
-- Schizoid
+- Histrionic personality disorder
+- Schizoid personality disorder
 > Needing reassurance for daily decisions and fearing to be alone is dependent personality disorder. An avoidant person fears rejection more than being alone. A histrionic person wants attention. A schizoid person prefers to be alone.
 
 Q: OCPD differs from OCD in that OCPD traits are usually:
 - Unwanted and seen as excessive
 - *Experienced as right and part of the self
 - Always accompanied by compulsions
-- Of sudden onset
+- Of sudden onset, often after stress
 > OCPD traits feel right and like part of oneself. "Unwanted and seen as excessive" describes OCD. Compulsions belong to OCD and are not part of OCPD. OCPD does not begin suddenly.
 
 Q: A new, marked personality change in a 58-year-old most suggests:
@@ -800,10 +800,10 @@ Q: Which ICD-11 domain describes perfectionism and rigidity?
 > Anankastia is perfectionism and rigidity. Dissociality is putting oneself first with little care for others. Detachment is distance from people and feelings. Disinhibition is acting on impulse.
 
 Q: The AMPD Criterion A assesses:
-- Specific symptoms
+- Specific symptoms, such as self-harm, anger or odd beliefs
 - *Level of personality functioning in self and interpersonal areas
-- Number of criteria met
-- Childhood history
+- Number of criteria met in each of the ten categories
+- Childhood history, with neglect, abuse and early losses
 > Criterion A rates how well the personality works in the self and with others. Specific symptoms are not rated there. Counting criteria belongs to the ten categories. Childhood history matters for understanding, but Criterion A does not score it.
 
 Q: In ICD-11, a person with limited personality problems that do not cause pervasive impairment has:
@@ -837,36 +837,36 @@ Q: 'If you really cared, you'd stay with me all night' illustrates which mode?
 Q: Schema therapy uses:
 - Exposure and response prevention only
 - *Limited reparenting and imagery rescripting
-- Free association only
-- Medication
+- Free association only, on a couch
+- Medication together with rest
 > Schema therapy uses limited reparenting and imagery rescripting. Exposure and response prevention is for OCD. Free association belongs to psychoanalysis. Medication is not part of schema therapy.
 
 Q: Which statement about medicines in borderline personality disorder is correct?
-- Lamotrigine is first line
+- Lamotrigine is first line, because it steadies the fast changes in mood
 - *No medicine treats the disorder itself; medicines are for comorbid illness or brief crisis use
-- Benzodiazepines reduce self-harm
-- Lithium is approved
+- Benzodiazepines reduce self-harm, so a small supply should be kept at home
+- Lithium is approved for this disorder, as long as the levels are checked
 > Medicines are for other illnesses that are present, or for a short crisis. Lamotrigine did not help in a large trial. Benzodiazepines may increase self-harm. Lithium is not approved for this disorder.
 
 Q: The safest approach to polypharmacy in a patient with BPD is:
-- Stop everything at once
+- Stop everything at once, so that the clinic can see how the person is without any medicine
 - *Review and reduce one medicine at a time, removing lethal and dependence-forming drugs first
-- Add another medicine
-- Ignore it
+- Add another medicine to treat the side effects of those that are already being taken
+- Ignore it, since any change in the tablets could upset a person who is only just stable
 > Reduce one medicine at a time, beginning with the most dangerous. Stopping everything at once can cause withdrawal and fits. Adding another medicine repeats the problem. Ignoring it leaves her with side effects and overdose risk.
 
 Q: A young married woman in India self-harms after arguments; she discloses violence at home. The priority is:
-- Diagnose borderline personality disorder
+- Diagnose borderline personality disorder and start therapy
 - *Assess safety and abuse, and treat self-harm as distress in context
-- Prescribe a benzodiazepine
-- Certify a mental disorder for the family
+- Prescribe a benzodiazepine, so that the arguments calm down
+- Certify a mental disorder for the family, as they have asked
 > Her safety and the abuse come first, and the self-harm is seen in that light. Diagnosing borderline personality disorder now ignores the violence. A benzodiazepine does not make her safe. A certificate for the family could be used against her.
 
 Q: A clinician notices a strong urge to rescue a patient and bend the clinic's rules for her. This is best understood as:
-- Proof that the patient is manipulative
+- Proof that the patient is manipulative and is trying to control the whole team
 - *Countertransference: useful information to take to supervision, not proof of anything
-- A reason to end treatment
-- Irrelevant to the work
+- A reason to end treatment at once and pass her on to another clinician
+- Irrelevant to the work, as long as the clinician keeps the feeling to himself
 > Such an urge is countertransference, a clue to take to supervision. It proves nothing about the patient, so "manipulative" is unfair. It is no reason to end treatment. It is not irrelevant, because acting on it unseen can harm the work.
 :::
 `;

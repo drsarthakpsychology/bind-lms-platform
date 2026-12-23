@@ -172,10 +172,10 @@ Scales still help you ask everything and speak the same language.
 
 :::mcq
 Q: Which finding most raises immediate concern?
-- Passive thoughts of death a year ago, none now
+- Passive thoughts of death a year ago, none now, with good support at home
 - *Active ideation with a specific plan, access to means and preparatory acts
-- Feeling sad after an argument
-- Worry about exams
+- Feeling sad after an argument, with tears that settle by the next morning
+- Worry about exams, with poor sleep and more tea than usual this week
 > Passive thoughts a year ago with none now need a note and a question at each visit. Active ideation with a specific plan, access to means and preparatory acts is the most urgent picture, and the person must not be left alone. Feeling sad after an argument and worry about exams are ordinary distress, though you still ask.
 :::
 
@@ -241,10 +241,10 @@ Then explain why leaving now is a risk. **Paperwork must never delay treatment.*
 
 :::mcq
 Q: When is the best time for psychosocial assessment after self-poisoning?
-- While the person is still intoxicated
+- While the person is still intoxicated, because people hide less and speak more openly at that time
 - *As soon as the person is awake, safe and able to take part, without waiting for all medical treatment to finish
-- Only after a week
-- Never; medical care is enough
+- Only after a week, once the family has settled and the person has had time to forget the worst of it
+- Never; medical care is enough, because the crisis is over once the body has recovered from the poison
 > "While still intoxicated" is too early, because the person cannot take part and the picture will change. "As soon as the person is awake, safe and able to take part" is right, even if some medical treatment is still going on. "Only after a week" misses the days of highest risk. "Never" leaves the cause of the crisis untouched.
 :::
 
@@ -330,7 +330,7 @@ Match the care to the need, not to a score. The question is, "**Where can this p
 ### Hospital and the law
 Under the Mental Healthcare Act 2017 there are two main routes for an adult. **Independent admission** means the person asks for it and agrees. It is always preferred. **Supported admission** is for a severe illness when the person needs very high support to decide. Among its grounds are recent threats or attempts of self-harm. Two professionals must examine the person separately, and the Mental Health Review Board is told. It lasts up to 30 days at first.
 
-In an emergency any registered doctor may give treatment for up to **72 hours**, or until the person is assessed at a mental health establishment. The details are in [[admission under the Act -> ethics-law/2.3]].
+In an emergency any registered doctor may give treatment for up to **72 hours** (longer in some hill and north-eastern states), or until the person is assessed at a mental health establishment. The details are in [[admission under the Act -> ethics-law/2.3]].
 
 Admission lowers danger for a while. It does not remove it. **The first weeks after discharge need the closest follow-up of all**, so the first appointment is fixed before the person leaves.
 
@@ -342,17 +342,17 @@ Admission lowers danger for a while. It does not remove it. **The first weeks af
 
 :::mcq
 Q: Which is part of a Stanley-Brown safety plan?
-- A signed promise not to self-harm
+- A signed promise not to self-harm, kept in the clinic file
 - *A list of people and professionals to contact when warning signs appear
-- A risk score
-- A diagnosis
+- A risk score that puts the person into a low or high group
+- A diagnosis, with the code and the date it was first made
 > A signed promise not to self-harm is a contract, and contracts are not recommended. A list of people and professionals to contact when warning signs appear is the heart of the plan. A risk score and a diagnosis may be in the file, but they do not tell a person what to do at night.
 
 Q: Anil says step two of his plan, a walk to the temple, will not work because it is shut at night. What do you do?
-- Leave it, since the plan has been typed
+- Leave it, since the plan has been typed and signed
 - *Ask what he could do at that hour, and write that instead
-- Remove step two and keep the other five
-- Tell him to go early each evening
+- Remove step two and keep the other five as they are
+- Tell him to go early each evening, before it shuts
 > Leaving it keeps a step he already knows will fail. Asking what he could do at that hour makes the plan fit his real night. Removing step two takes away what he can do alone. Telling him to go early misses the hour when the urge comes.
 :::
 
@@ -462,10 +462,10 @@ Do not decide this alone. Call your supervisor at once, agree the step, and writ
 
 :::mcq
 Q: Which factor most increases violence risk in a person with psychosis?
-- Having a diagnosis alone
+- Having a diagnosis alone, even when well and in treatment
 - *Co-occurring substance misuse with threat-related delusions
-- Being female
-- Taking medicine regularly
+- Being female and living with parents or a husband
+- Taking medicine regularly and coming to each follow-up
 > "Having a diagnosis alone" adds little, because most people with psychosis are never violent. "Co-occurring substance misuse with threat-related delusions" is the combination to act on. Being female does not raise the risk. Taking medicine regularly lowers it.
 :::
 
@@ -557,10 +557,10 @@ It surprises many students that the bottom layer often saves the most lives. Mak
 
 :::mcq
 Q: Which statement about antidepressants and suicide is correct?
-- They always increase suicide risk
-- They have no relation to suicidal thinking
+- They always increase suicide risk, at every age, so they are kept for mild illness only
+- They have no relation to suicidal thinking, so no extra watching is needed at any age
 - *Treating depression lowers risk overall, but young people need close monitoring early in treatment
-- They are contraindicated in suicidal patients
+- They are contraindicated in suicidal patients, who should have talking therapy alone
 > "They always increase suicide risk" is wrong, because overall treatment lowers it. "They have no relation to suicidal thinking" ignores the early warning in young people. "Treating depression lowers risk overall, but young people need close monitoring" holds both facts together. "They are contraindicated in suicidal patients" is wrong, and would leave the illness untreated.
 :::
 
@@ -618,10 +618,10 @@ Then rest, talk and accept help, as in [[looking after the helper -> trauma/3.4]
 
 :::mcq
 Q: After a suicide in a college, the main reason to avoid sharing details and images is:
-- Legal liability only
+- Legal liability only, since the college could be taken to court
 - *To reduce the risk of imitation among vulnerable students
-- To hide what happened
-- To save time
+- To hide what happened, so that the college keeps its good name
+- To save time, since students will hear the details anyway
 > "Legal liability only" misses the main reason. "To reduce the risk of imitation among vulnerable students" is right, because details and images can draw in those already in pain. "To hide what happened" is wrong, because the death itself is told simply and honestly. "To save time" is not a reason.
 :::
 
@@ -630,10 +630,10 @@ Twelve or more right out of fifteen opens the Advanced level.
 
 :::mcq
 Q: Self-injury without any intent to die is called:
-- Aborted attempt
+- Aborted suicide attempt
 - *Non-suicidal self-injury
-- Interrupted attempt
-- Passive ideation
+- Interrupted suicide attempt
+- Passive suicidal ideation
 > An aborted attempt and an interrupted attempt both include some wish to die, and were stopped. Non-suicidal self-injury has no such wish. Passive ideation is a thought, not an act.
 
 Q: After hospital-treated self-harm, suicide within 5 years occurs in roughly:
@@ -644,24 +644,24 @@ Q: After hospital-treated self-harm, suicide within 5 years occurs in roughly:
 > "Under 0.1%" is far too low, and "about 25%" and "about 50%" are far too high. About 4% die by suicide within 5 years, with the highest risk in the first year.
 
 Q: The strongest single risk factor for suicide is:
-- Unemployment
+- Unemployment for a year
 - *A previous attempt
-- Living alone
-- Young age
+- Living alone in a city
+- Young age, under 25
 > Unemployment, living alone and young age each add a little across groups. A previous attempt adds the most.
 
 Q: In Joiner's interpersonal theory, suicidal desire arises from:
-- Anomie and fatalism
+- Anomie and fatalism, set by how society is ordered
 - *Thwarted belongingness and perceived burdensomeness
-- Psychache alone
-- Low serotonin
+- Psychache alone, when it becomes unbearable
+- Low serotonin, passed down through the family
 > "Anomie and fatalism" come from Durkheim. "Thwarted belongingness and perceived burdensomeness" are Joiner's two beliefs. "Psychache alone" is Shneidman's idea. "Low serotonin" is a biological finding, not part of this theory.
 
 Q: In the IMV model, the key link to ideation is:
-- Impulsivity
+- Impulsivity in day to day decisions
 - *Entrapment after defeat or humiliation
-- Access to means
-- Genetics
+- Access to means in or near the home
+- Genetics, through a family history
 > Impulsivity and access to means govern the later step, from thoughts to action. Entrapment after defeat or humiliation is the link to ideation. Genetics belongs to the background.
 
 Q: Durkheim's suicide from sudden loss of social regulation is:
@@ -672,17 +672,17 @@ Q: Durkheim's suicide from sudden loss of social regulation is:
 > Egoistic means too little belonging. Altruistic means too much. Anomic is the sudden loss of rules, as in an economic crash. Fatalistic means too much control.
 
 Q: The CASE approach covers:
-- Only current thoughts
+- Only current thoughts, as told on the day of the visit
 - *Presenting, recent, past and immediate suicidal events
-- Family history only
-- Medication history only
+- Family history only, going back three generations
+- Medication history only, with doses and side effects
 > "Only current thoughts" would miss an attempt last month. The CASE approach covers presenting, recent, past and immediate events. Family history and medication history are asked elsewhere.
 
 Q: NICE advises that risk scales should:
-- Decide who gets treatment
+- Decide who gets treatment and who is sent home
 - *Not be used to predict suicide or allocate care
-- Replace clinical assessment
-- Be used only in children
+- Replace clinical assessment when the clinic is busy
+- Be used only in children, whose risk is easier to score
 > "Decide who gets treatment" is exactly what NICE warns against. Scales should not be used to predict suicide or allocate care. They do not replace assessment, and the advice is not only about children.
 
 Q: Which is NOT a step of the Stanley-Brown safety plan?
@@ -693,17 +693,17 @@ Q: Which is NOT a step of the Stanley-Brown safety plan?
 > Warning signs, coping strategies and people to contact are all steps of the plan. A signed no-suicide contract is not a step, and it is not recommended.
 
 Q: Means safety works because:
-- People always find another way
+- People always find another way, so delay is the only gain
 - *Many crises are brief, and the method available affects survival
-- It replaces treatment
-- It is required by law
+- It replaces treatment, so no other care is needed after it
+- It is required by law in every home after an attempt
 > "People always find another way" is a common belief that evidence does not support. Many crises are brief, so distance from means saves lives. It works beside treatment, not in place of it, and it is not done because a law demands it.
 
 Q: Under section 115 of the Mental Healthcare Act 2017, a person who attempts suicide:
-- Is prosecuted under IPC 309
+- Is prosecuted under IPC 309, then sent for treatment once the case is over
 - *Is presumed under severe stress, not tried or punished, and must receive care
-- Must be admitted for 6 months
-- Loses the right to vote
+- Must be admitted for 6 months in a government hospital, even if risk has passed
+- Loses the right to vote and to sign papers until declared well by a doctor
 > "Is prosecuted under IPC 309" is the old approach. Under section 115 the person is presumed to be under severe stress, is not tried or punished, and must receive care. No fixed admission is required, and no right to vote is lost.
 
 Q: Sensational media reporting of suicide can cause:
@@ -728,10 +728,10 @@ Q: The strongest predictor of future violence is:
 > A diagnosis of schizophrenia by itself predicts little. Past violence is the strongest predictor. Being young and low income are weaker factors.
 
 Q: People bereaved by suicide:
-- Are at lower risk themselves
+- Are at lower risk themselves, having seen the harm
 - *Are at raised risk and need postvention support
-- Need no special support
-- Should not talk about it
+- Need no special support once the rituals are over
+- Should not talk about it, so the pain fades sooner
 > "At lower risk" and "need no special support" are wrong. They are at raised risk and need postvention support. Talking about the loss usually helps, so "should not talk about it" is wrong too.
 :::
 `;

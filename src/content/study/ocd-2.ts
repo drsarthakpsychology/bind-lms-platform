@@ -177,10 +177,10 @@ A realistic first goal is [[harm reduction = making things safer first, even if 
 
 :::mcq
 Q: Which feature most strongly separates hoarding disorder from OCD with hoarding-like behaviour?
-- The amount of clutter
+- The amount of clutter, which is always much greater in hoarding disorder than it is in OCD
 - *In hoarding disorder, saving is due to a perceived need to keep items, not to obsessions like fear of harm
-- Age of the person
-- Gender
+- Age of the person, since hoarding disorder starts only after sixty and OCD only before thirty
+- Gender, since hoarding disorder is seen only in women and OCD of this kind only in men
 > In hoarding disorder the person saves because they feel a need to keep the item. In OCD the saving prevents a feared harm. "The amount of clutter" can be the same in both. "Age of the person" does not separate them, although hoarding is more common in later life. "Gender" does not separate them either.
 :::
 
@@ -337,10 +337,10 @@ ICD-11 puts hair pulling and skin picking together as body-focused repetitive be
 
 :::mcq
 Q: A man constantly smells his armpits, showers four times a day and avoids buses, convinced others notice his foul body odour, though no one does. ICD-11 would call this:
-- OCD
+- OCD, contamination type
 - *Olfactory reference disorder
 - Social anxiety disorder
-- Schizophrenia
+- Schizophrenia, early stage
 > A lasting belief about a foul smell that nobody else notices, with sniffing, washing and avoidance, is olfactory reference disorder. DSM-5-TR has it only as an example of "other specified". "OCD" would need obsessions and rituals beyond this one belief. "Social anxiety disorder" is fear of being judged, without a fixed belief about smell. "Schizophrenia" needs other signs, such as voices or disorganised speech.
 :::
 
@@ -356,25 +356,25 @@ Q: DSM-5-TR criterion B for OCD gives what example of "time-consuming"?
 > The manual's example is more than 1 hour a day, or else distress or impairment. "More than 10 minutes a day" would include many healthy habits. "More than 4 hours a day" is severe OCD, not the threshold. "More than 1 day a week" is not how the criterion counts.
 
 Q: A woman fully believes that if she does not wash 50 times her child will die. There are no other psychotic features. The diagnosis is:
-- Delusional disorder
+- Delusional disorder, somatic or mixed type
 - *OCD with absent insight or delusional beliefs
-- Schizophrenia
-- BDD
+- Schizophrenia with only one false belief
+- BDD with absent insight or delusional beliefs
 > The belief is about an OCD fear and she washes to prevent it, so it is OCD with absent insight. "Delusional disorder" is not used when the belief is OCD content. "Schizophrenia" needs other psychotic signs. "BDD" is about appearance.
 
 Q: Tic-related OCD is typically:
-- More common in women, with late onset
+- More common in women, with late onset and mostly washing
 - *More common in males, with earlier onset and symmetry symptoms
-- Unresponsive to any treatment
-- Always psychotic
+- Unresponsive to any treatment, whether therapy or medicine
+- Always psychotic, with voices that order the movements
 > Tic-related OCD is more common in males, starts earlier, and has more symmetry symptoms. "More common in women, with late onset" is the reverse. "Unresponsive to any treatment" is wrong, because an added low-dose antipsychotic helps this group more. "Always psychotic" is wrong, because tics are not psychosis.
 
 Q: The mean age of onset of OCD is about:
-- 8 years
+- 8 to 9 years
 - *19 to 20 years
-- 35 years
-- 50 years
-> The mean is about 19.5 years, and a quarter start by 14. "8 years" fits some boys, not the average. "35 years" is already an unusual age to begin. "50 years" should make you look for a brain or body cause.
+- 35 to 36 years
+- 50 to 51 years
+> The mean is about 19.5 years, and a quarter start by 14. "8 to 9 years" fits some boys, not the average. "35 to 36 years" is already an unusual age to begin. "50 to 51 years" should make you look for a brain or body cause.
 
 Q: The belief that thinking something makes it more likely to happen is called:
 - Magical thinking in psychosis
@@ -398,59 +398,59 @@ Q: The active ingredient of ERP is:
 > Not doing the ritual is what lets the person learn that the fear passes. "Relaxation" is not needed, and can become an escape. "Insight into childhood" does not break the loop. "Distraction" keeps the person from learning that they can bear the fear.
 
 Q: An adequate SSRI trial in OCD usually means:
-- 2 weeks at a starting dose
-- 4 weeks at any dose
+- 2 weeks at a starting dose, then a switch if nothing has changed
+- 4 weeks at any dose, as long as no tablet has been missed
 - *At least 8 to 12 weeks, with several weeks at the top tolerated dose
-- 1 week at a high dose
+- 1 week at a high dose, followed by a lower dose for a month
 > OCD answers slowly, so the trial is at least 8 to 12 weeks, with several weeks at the top tolerated dose. "2 weeks at a starting dose" and "1 week at a high dose" are too short. "4 weeks at any dose" is too short, and the dose matters.
 
 Q: Which augmenting drug has the best evidence in SSRI-resistant OCD?
-- Alprazolam
+- Alprazolam three times a day
 - *Low-dose risperidone or aripiprazole
-- Lithium
-- Propranolol
+- Lithium at the usual dose
+- Propranolol before exposure
 > Low-dose risperidone or aripiprazole has the best evidence, and about a third respond. "Alprazolam" calms but does not treat OCD. "Lithium" helps in mood disorders, not here. "Propranolol" eases shaking, not obsessions.
 
 Q: A new mother has horrifying, unwanted thoughts of harming her baby and avoids being alone with him. The most important point is:
-- She will likely act on them
+- She will likely act on them, so she must be watched at all times
 - *Such ego-dystonic obsessions are not linked to increased risk; assess and treat
-- She has postpartum psychosis
-- The baby must be removed
+- She has postpartum psychosis and needs admission the same day
+- The baby must be removed until every one of the thoughts has gone
 > The thoughts horrify her, so they are obsessions and do not raise the risk. She needs assessment and treatment. "She will likely act on them" is wrong for that reason. "She has postpartum psychosis" would need delusions, voices or confusion. "The baby must be removed" harms both.
 
 Q: BDD carries a markedly raised risk of:
-- Dementia
+- Dementia in later life
 - *Suicidal thoughts and attempts
-- Mania
-- Seizures
+- Mania in the first year
+- Seizures during sleep
 > Suicidal thoughts are about four times more common than in comparison groups. "Dementia", "Mania" and "Seizures" are not linked to BDD in this way.
 
 Q: A coin collector with organised, catalogued albums and usable rooms has:
-- Hoarding disorder
+- Hoarding disorder, mild
 - *A hobby, not hoarding disorder
-- OCD
-- BDD
+- OCD with symmetry rituals
+- BDD about his belongings
 > Order, a theme, usable rooms and pleasure make it a hobby. "Hoarding disorder" blocks rooms and brings distress. "OCD" needs unwanted thoughts or rituals. "BDD" is about looks.
 
 Q: The best-supported treatment for trichotillomania is:
-- ERP alone
+- ERP alone, twice a week
 - *Habit reversal training
-- Antipsychotics
+- Antipsychotics at a low dose
 - Cosmetic treatment
 > Habit reversal training teaches the person to notice and replace the habit. "ERP alone" is for fears. "Antipsychotics" are not the core treatment. "Cosmetic treatment" can hide the hair loss but leaves the pulling.
 
 Q: Picking at the skin to remove "insects" after using methamphetamine suggests:
-- Excoriation disorder
+- Excoriation disorder made worse by the drug
 - *A substance-induced tactile hallucination (formication)
-- OCD
-- BDD
+- OCD with a fear of being contaminated
+- BDD with a worry about marks on the skin
 > The drug has caused a false feeling of insects, called formication. "Excoriation disorder" is ruled out when a substance or a hallucination explains the picking. "OCD" would need an obsession and a ritual to prevent harm. "BDD" would need a worry about looks.
 
 Q: Which disorder is grouped with OCD-related disorders in ICD-11 but with somatic symptom disorders in DSM-5-TR?
-- Panic disorder
+- Panic disorder with agoraphobia
 - *Hypochondriasis (illness anxiety)
-- Trichotillomania
-- Hoarding disorder
+- Trichotillomania (hair pulling)
+- Hoarding disorder in later life
 > ICD-11 groups hypochondriasis with OCD because of the checking and reassurance. "Panic disorder" is an anxiety disorder in both. "Trichotillomania" and "Hoarding disorder" are grouped with OCD in both.
 :::
 
@@ -542,10 +542,10 @@ Each finding supports one idea more than the others.
 
 :::mcq
 Q: Which finding supports the idea that CBT and medicines act on a common circuit in OCD?
-- Both increase dopamine in the occipital cortex
+- Both increase dopamine in the occipital cortex within a few days
 - *Both reduce orbitofrontal and caudate hyperactivity in responders
-- Both act on GABA-A receptors
-- Neither changes brain activity
+- Both act on GABA-A receptors in the amygdala of most patients
+- Neither changes brain activity, even in people who respond well
 > Scans show that orbitofrontal and caudate activity falls in people who respond, whichever treatment they had. "Both increase dopamine in the occipital cortex" is wrong, because the occipital cortex handles vision and is not part of this loop. "Both act on GABA-A receptors" describes benzodiazepines. "Neither changes brain activity" is wrong, because both do.
 :::
 
@@ -634,10 +634,10 @@ Work out two things first. Were her trials adequate? What was her response in pe
 
 :::mcq
 Q: Which statement about benzodiazepines in OCD is accurate?
-- They are first-line
+- They are first-line, because they act much faster than an SSRI
 - *They do not treat core obsessions and compulsions and may hinder ERP
-- They work better than SSRIs
-- They are needed in all cases
+- They work better than SSRIs when the rituals take up the whole day
+- They are needed in all cases during the first months of exposure work
 > Benzodiazepines may calm for an hour, but obsessions and compulsions stay, and the person learns to trust the tablet and not themselves. "They are first-line" is wrong, because ERP and SSRIs are. "They work better than SSRIs" is wrong, because trials show no real effect on OCD. "They are needed in all cases" is wrong, because most people never need one.
 :::
 
@@ -717,10 +717,10 @@ Consent here is a process, not a signature. The person must know the chance of b
 
 :::mcq
 Q: ECT in OCD is best described as:
-- First-line for severe OCD
+- First-line for severe OCD, because it acts faster than an SSRI can
 - *Not effective for core OCD, though it may help severe comorbid depression
-- The treatment of choice for contamination OCD
-- Better than ERP
+- The treatment of choice for contamination OCD that has lasted for years
+- Better than ERP, though it needs an anaesthetic and a stay in hospital
 > ECT does not treat obsessions and compulsions, but it can treat a severe depression that comes with them. "First-line for severe OCD" is wrong, because ERP and an SSRI are. "The treatment of choice for contamination OCD" is wrong for the same reason. "Better than ERP" is wrong, because ERP has strong evidence in OCD and ECT does not.
 :::
 

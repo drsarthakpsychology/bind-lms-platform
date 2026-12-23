@@ -3,32 +3,12 @@ export const part2 = String.raw`
 # Part III · Advanced: psychology in India, indigenous psychology and paradigms
 
 ## 3.1 How modern psychology came to India [core][advanced]
-Modern academic psychology reached India through **colonial universities** that taught Western subjects in English. It grew from philosophy departments, as it had in Europe, and for decades it was largely a copy of British and American psychology.
+You now know two worlds: the laboratories and schools of the West, and the systems of India. In 1900 they hardly spoke to each other. Then psychology arrived in Calcutta, by ship, in English, inside a colonial university. What did it bring, and what did it not see?
 
-### Milestones
-| Year | Event |
-|---|---|
-| **1905** | At **Calcutta University**, the philosopher **Brajendranath Seal** drafted a syllabus for experimental psychology and set up a demonstration laboratory |
-| **1915 to 1916** | With the support of vice-chancellor **Sir Ashutosh Mukherjee**, the laboratory became a **Department of Experimental Psychology** (from 1916), usually described as the **first psychology department in India**, under **N. N. Sengupta** |
-| **1922** | **Girindrasekhar Bose** founded the **Indian Psychoanalytical Society** in Calcutta |
-| **1923** | The **Indian Science Congress** gave psychology its own section |
-| **1924 to 1925** | The **Indian Psychological Association** was founded in 1924; the **Indian Journal of Psychology** followed in 1925 |
-| **1920s** | **M. V. Gopalaswamy**, trained with Spearman in London, built psychology at **Mysore**, including what is often called India's first animal laboratory |
-| **1938** | An **Applied Psychology** wing opened at Calcutta under Bose |
-| **1940** | Bose opened the **Lumbini Park Mental Hospital** in Calcutta; the journal **Samiksha** began in 1947 |
-| **1946 to 1947** | Psychology began at **Patna** (with H. P. Maiti); Uttar Pradesh set up a **Bureau of Psychology** at Allahabad for educational and vocational guidance |
-| **1950** | After Partition, the Government of India and UNESCO invited **Gardner Murphy** to study the roots of communal tension; his report appeared as a book in 1953 |
-| **1954** | The **All India Institute of Mental Health** opened in Bangalore (it became **NIMHANS** in 1974), with clinical psychology training |
-| **1960s** | Rapid expansion with UGC funding; **Centres of Advanced Study** in psychology at **Utkal** and **Allahabad** |
-| **1970s onward** | **ICSSR surveys** of Indian psychology research (the first edited by S. K. Mitra, 1972, later surveys by Udai Pareek) |
-| **1989** | The **National Academy of Psychology (NAoP)** was formed |
-| **1992** | The **RCI Act** made RCI a statutory body that registers clinical psychologists |
-| **2002** | The **Pondicherry conference** issued the **Manifesto of Indian Psychology** |
-| **2020** | The **National Education Policy** promoted **Indian Knowledge Systems**, now part of competitive exam syllabi and several MA syllabi |
+### The beginning in Calcutta
+In **1905** the philosopher **Brajendranath Seal** wrote a syllabus for experimental psychology at Calcutta University and set up a small demonstration laboratory. The vice-chancellor, **Sir Ashutosh Mukherjee**, gave support. By **1916** there was a **Department of Experimental Psychology**, usually called the **first in India**. Its first head was **N. N. Sengupta**.
 
-:::widget timeline
-{"prompt": "Put these milestones in the history of psychology in India in the right order.", "events": [{"label": "Brajendranath Seal drafts an experimental psychology syllabus at Calcutta", "when": "1905"}, {"label": "The first psychology department in India opens at Calcutta", "when": "1916"}, {"label": "Girindrasekhar Bose founds the Indian Psychoanalytical Society", "when": "1922"}, {"label": "The All India Institute of Mental Health opens in Bangalore", "when": "1954"}, {"label": "The National Academy of Psychology is formed", "when": "1989"}, {"label": "The RCI Act makes registration of clinical psychologists statutory", "when": "1992"}, {"label": "The Manifesto of Indian Psychology is issued at Pondicherry", "when": "2002"}], "why": "Calcutta came first, in both experimental psychology and psychoanalysis. Clinical training followed at Bangalore, and professional regulation and the indigenous psychology movement came much later."}
-:::
+Make a guess before you check the year. Think of Leipzig in 1879.
 
 :::widget guess
 {
@@ -42,17 +22,44 @@ Modern academic psychology reached India through **colonial universities** that 
 }
 :::
 
-### Phases of Indian academic psychology
-Postgraduate syllabi follow a scheme built on the work of **Durganand Sinha** and later **Girishwar Misra**:
-| Phase | What characterised it |
-|---|---|
-| **Pre-independence** | Implantation of Western experimental psychology and psychoanalysis; small, elite departments; Bose's original psychoanalysis is the striking exception |
-| **Post-independence (1950s to 1960s)** | Expansion of departments and testing; research largely **replicated Western studies** on Indian samples; borrowed tests and theories |
-| **1970s: towards social issues** | **Problem-oriented** research on national concerns: poverty and deprivation, rural development, population, education, communal tension |
-| **1980s: indigenisation** | Growing criticism of borrowed psychology; efforts to develop concepts and methods from Indian culture |
-| **1990s: paradigmatic concerns** | Debates about whether positivist methods fit Indian realities; a **disciplinary identity crisis** |
-| **2000s onward: Indian psychology in academia** | The Pondicherry Manifesto (2002), a 2008 handbook, new courses and, after 2020, Indian Knowledge Systems in syllabi |
+Some books say 1915, when the programme was set up, and others 1916. In an answer, give both, and name all three people.
 
+### The first thirty years
+Read the dates as a story. First come societies and a journal, then other cities, then hospitals.
+
+| Year | What happened |
+|---|---|
+| **1922** | Girindrasekhar Bose founds the Indian Psychoanalytical Society |
+| **1923** | The Indian Science Congress gives psychology its own section |
+| **1924 to 1925** | The Indian Psychological Association, then its journal |
+| **1920s** | M. V. Gopalaswamy builds psychology at Mysore |
+| **1938** | Calcutta opens a wing for applied psychology, under Bose |
+| **1940** | Bose opens the Lumbini Park Mental Hospital |
+| **1946 to 1947** | Patna starts, and Allahabad gets a Bureau of Psychology |
+
+### After independence
+| Year | What happened |
+|---|---|
+| **1950** | Gardner Murphy is invited to study tension between communities |
+| **1954** | The All India Institute of Mental Health opens in Bangalore |
+| **1960s** | Many new departments, advanced centres at Utkal and Allahabad |
+| **1970s** | The first national survey of Indian research appears |
+| **1974** | The Bangalore institute becomes part of the new NIMHANS |
+
+After Partition, India and UNESCO asked the American psychologist **Gardner Murphy** why neighbours had turned on each other. His report came out in 1953. It was one of the first times that psychology in India studied a wound of its own society.
+
+### Recent milestones
+- **1989**: the National Academy of Psychology is formed.
+- **1992**: the **RCI Act** makes registration a matter of law for clinical psychologists.
+- **2002**: scholars in Pondicherry issue the **Manifesto of Indian Psychology**. They ask for a psychology that grows from Indian roots.
+- **2020**: the National Education Policy brings **Indian Knowledge Systems** into many courses.
+
+:::widget timeline
+{"prompt": "Put these milestones in the history of psychology in India in the right order.", "events": [{"label": "Brajendranath Seal drafts an experimental psychology syllabus at Calcutta", "when": "1905"}, {"label": "The first psychology department in India opens at Calcutta", "when": "1916"}, {"label": "Girindrasekhar Bose founds the Indian Psychoanalytical Society", "when": "1922"}, {"label": "The All India Institute of Mental Health opens in Bangalore", "when": "1954"}, {"label": "The National Academy of Psychology is formed", "when": "1989"}, {"label": "The RCI Act makes registration of clinical psychologists statutory", "when": "1992"}, {"label": "The Manifesto of Indian Psychology is issued at Pondicherry", "when": "2002"}], "why": "Calcutta came first, in both experimental psychology and psychoanalysis. Clinical training followed at Bangalore, and professional regulation and the indigenous psychology movement came much later."}
+:::
+
+### Six phases
+The dates fall into six phases. The scheme goes back to **Durganand Sinha**, and **Girishwar Misra** and others took it further.
 
 :::widget flow
 {
@@ -70,12 +77,10 @@ Postgraduate syllabi follow a scheme built on the work of **Durganand Sinha** an
 }
 :::
 
-### The colonial encounter and its effects
-Indian psychologists have described several problems inherited from the colonial start:
-- **A borrowed discipline**: concepts, tests and theories arrived ready-made and were applied without asking whether they fit. Durganand Sinha called much early work "**Western psychology in Indian garb**".
-- **Intellectual dependency**: prestige came from publishing in Western journals and testing Western hypotheses; Indian problems were studied less.
-- **Alienation**: psychology seemed irrelevant to most Indians, and Indian traditions of thinking about the mind were treated as philosophy or religion, not psychology.
-- **Ashis Nandy** (1983) described how colonialism colonised minds as well as land, shaping how Indians saw themselves; his work is central to **postcolonial** psychology, now developed by scholars such as **Sunil Bhatia** .
+Phases are a way to remember, not a fence. Bose was original in the first phase, when others were copying. Copying still goes on today.
+
+### Which phase is it?
+Ask what the researcher is doing: copying, solving a national problem, or building from Indian life?
 
 :::widget sort
 {
@@ -92,8 +97,20 @@ Indian psychologists have described several problems inherited from the colonial
 }
 :::
 
-:::clinician
-Historians stress that "phases" overlap and that the narrative of pure imitation is too simple. Bose's psychoanalysis was original and critical of Freud from the start; Indian psychologists contributed to personality, intelligence and social research early (Kuppuswamy's social psychology, J. P. Das's cognitive work); and the 1970s problem orientation drew on Indian concerns such as caste, deprivation and communal conflict (Misra and Tripathi's deprivation research; Pandey's work on ingratiation). The "disciplinary identity crisis" refers to the felt gap between a positivist, imported discipline and Indian social reality and intellectual traditions, debated in Indian journals and in the ICSSR surveys. For a PG answer: give dated milestones, the phases, the critique (borrowed discipline, dependency, alienation), the responses (problem orientation, indigenisation, Indian psychology), and a balanced view of current debates, including the risk of replacing one uncritical import with an uncritical revival.
+### What was wrong with a borrowed psychology?
+Imagine a test of intelligence that asks a child in Bastar about a fireplace. The low score says nothing about the child. Indian critics described the damage in four words.
+
+- **Borrowed**: theories and tests came ready made. Much early work was called "**Western psychology in Indian garb**", a phrase linked with Durganand Sinha.
+- **Dependent**: honour came from Western journals, so Western questions were asked.
+- **Alienated**: most Indians could find nothing of their lives in it. Their own thinking about the mind was filed under religion.
+- **Colonised**: **Ashis Nandy** showed that colonial rule also entered people's picture of **themselves**. They began to see themselves through the ruler's eyes.
+
+This gap between the subject and the country is called the **identity crisis** of Indian psychology.
+
+:::deeper Was it all imitation?
+No. Bose disagreed with Freud from the start. B. Kuppuswamy wrote on Indian social problems. J. P. Das built a theory of intelligence that is used far beyond India. In the 1970s researchers studied what long poverty does to a child's thinking.
+
+A fair judgement needs both halves. It also needs a warning. After uncritical borrowing, the next mistake would be uncritical pride. An idea is not right because it came from London, and it is not right because it is old and ours.
 :::
 
 :::recall
@@ -111,51 +128,78 @@ Q: The phrase "Western psychology in Indian garb" was used to criticise:
 - The Pondicherry Manifesto
 - *Research that simply replicated Western studies on Indian samples
 - Yoga research at NIMHANS
-> The criticism of borrowed, unadapted psychology is associated with Durganand Sinha.
+> The phrase was aimed at research that repeated Western studies with Indian participants. Bose's psychoanalysis was original. The Pondicherry Manifesto asked for the opposite of copying. Yoga research starts from an Indian practice.
 
 Q: Research on rural development, poverty and deprivation is most typical of which phase?
 - *The 1970s turn to social issues
 - Pre-independence
 - The 2000s Indian psychology phase
 - The 1950s expansion only
-> Problem-oriented research on national concerns marked the 1970s.
+> The 1970s turned to national problems such as poverty and rural development. Before independence there were a few laboratories and Bose's work. The phase from 2000 is about psychology with Indian roots. The 1950s mostly expanded and copied.
+
+Q: A researcher gives an American loneliness scale, in English, to villagers in Kutch. They score "very lonely". Which criticism from this section comes first?
+- *The borrowed tool may not fit, so the score may say little about them
+- The study is useless, because feelings can never be measured by scales
+- The villagers must be lonely, because the scale has been tested abroad
+- The study should have been done in a laboratory with trained observers
+> A borrowed tool in a foreign language may not measure the same thing here, so the score is doubtful. Feelings can be measured, if the scale fits the people. Being tested abroad does not prove that it works in Kutch. A laboratory would not solve the problem of meaning.
 :::
 
 ## 3.2 The pioneers [core][advanced]
-Exams ask for names, institutions, key works and ideas. Learn the people in clusters.
+Dates are easier to remember when they have faces. Learn these people in groups: who began, who built, who criticised, and who listened to patients. For each, hold on to **one** idea.
 
-### The founders in Calcutta
-**Narendra Nath Sengupta** (1889 to 1944) earned his doctorate at **Harvard under Hugo Münsterberg**, one of Wundt's students. He led the Calcutta department from its start and set up experimental work on attention, perception and psychophysics. With the sociologist **Radhakamal Mukerjee** he wrote one of the earliest social psychology textbooks by Indian authors (1928). In 1929 he moved to **Lucknow University**, where he built psychology within philosophy. He is often called the founder of experimental psychology in India.
+### Sengupta, the experimenter
+**Narendra Nath Sengupta** (1889 to 1944) took his doctorate at **Harvard** with **Hugo Münsterberg**, who had been a student of Wundt. So a direct line runs from Leipzig to Calcutta. He set up experiments on attention and perception.
 
-**Girindrasekhar Bose** (1887 to 1953) trained in medicine, then psychology, and earned one of the first doctorates in psychology at Calcutta (1921) with a thesis on **the concept of repression**. He corresponded with **Freud** from 1921, founded the **Indian Psychoanalytical Society** (1922), succeeded Sengupta as head of the Calcutta department, opened the **Lumbini Park Mental Hospital** (1940) and started the journal **Samiksha** (1947).
-- His **theory of the opposite wish**: every wish has an opposite (to beat and to be beaten, to see and to be seen); one side is repressed while the other is expressed, and both are present together. He argued this made Freud's castration complex less central.
-- He described Indian men's wish to be female and the importance of the **mother** in Indian development, and he used Indian texts in his writing.
-- He was not a disciple; he disagreed with Freud and Freud replied with respect. He also wrote a children's book, Lal Kalo.
+In 1928 he and the sociologist **Radhakamal Mukerjee** published one of the first textbooks of social psychology by Indian authors. In 1929 he moved to **Lucknow** and built the subject there. He is often called the founder of experimental psychology in India.
 
-### Builders in other centres
-- **M. V. Gopalaswamy** (Mysore): trained with **Spearman** in London; built experimental and animal research and early test development at Mysore.
-- **B. Kuppuswamy** (Mysore): social psychology, and the widely used **Kuppuswamy socioeconomic status scale** (urban), still used, with updated income bands, in Indian clinical case sheets and research.
-- **H. P. Maiti** (Patna): trained with Bose; founded psychology and an institute of psychological research and services at Patna.
-- **Kamla Chowdhry** (Ahmedabad): headed the psychology division of the **Ahmedabad Textile Industry's Research Association (ATIRA)**, worked with Vikram Sarabhai and was among the founding faculty of **IIM Ahmedabad**, bringing organisational psychology into Indian industry.
+### Bose, the independent
+**Girindrasekhar Bose** (1887 to 1953) was first a doctor. His thesis of 1921 was on **the concept of repression**. He wrote to **Freud** for many years as an equal, and often disagreed. He founded the society in 1922, later led the Calcutta department, opened the Lumbini Park hospital in 1940 and started the journal *Samiksha* in 1947.
 
-### The indigenisation generation
-- **Durganand Sinha** (died 1998; **Allahabad**): built the Centre of Advanced Study in Psychology at Allahabad; wrote the landmark 1986 critique of psychology in India as a "third world" discipline; studied **motivation and rural development** and ecology and behaviour; was **president of the International Association for Cross-Cultural Psychology**; argued for **indigenisation** and an ecologically grounded, socially relevant psychology. He mentored J. B. P. Sinha among others.
-- **Jai B. P. Sinha** (**Patna**): the **nurturant-task leader** (1980): an effective Indian manager is **task-focused but nurturant**, offering care, guidance and personal interest **contingent on** the subordinate's work, and gradually moving towards participation as the subordinate grows. He also wrote on Indian **work culture** and the Indian mindset.
-- **Udai Pareek** (IIM Ahmedabad and elsewhere): with **T. V. Rao** designed the **HRD system at Larsen and Toubro** (mid-1970s), among the first in the world; co-founded the **Indian Society for Applied Behavioural Science (ISABS)**; developed many instruments on roles, stress and organisational climate.
-- **D. M. Pestonjee** (IIM Ahmedabad): organisational stress and coping, and handbooks of Indian psychological instruments.
-- **J. P. Das** (Utkal, later Alberta): with Naglieri and Kirby developed the **PASS model of intelligence** (planning, attention, simultaneous and successive processing), taught in the intelligence unit of postgraduate syllabi.
+His idea to remember is the **theory of the opposite wish**: every wish has its opposite, and one of the two is hidden. He also wrote a children's book about ants. The theory is explained, with an example, in [[Bose, the family and the self -> psychodynamics/3.5]].
 
-### Clinical and cultural voices
-- **J. S. Neki** (PGIMER, Chandigarh): the **guru-chela relationship** as a model for therapy in India (1973): more directive, more dependent, with the therapist as a guide.
-- **Sudhir Kakar**: psychoanalytic studies of Indian childhood and society (1978) and of traditional healing (1982).
-- **Ashis Nandy**: colonialism and the self.
+### Builders in other cities
+- **M. V. Gopalaswamy** trained with Charles Spearman in London and built the department in **Mysore**, with one of India's first animal laboratories.
+- **B. Kuppuswamy**, also in Mysore, gave us the **Kuppuswamy scale** of socioeconomic status for urban families. You will use it in case sheets.
+- **H. P. Maiti** trained with Bose and founded psychology in **Patna**.
+- **Kamla Chowdhry** studied workers and managers at **ATIRA**, the textile research association in Ahmedabad. She was among the first teachers at **IIM Ahmedabad**.
 
-### Indian psychology scholars
-- **K. Ramakrishna Rao** (Andhra University): consciousness studies and parapsychology (he worked with J. B. Rhine in the United States); a leader of national initiatives in Indian psychology; co-editor of a major 2008 handbook of Indian psychology.
-- **Anand C. Paranjpe** (Simon Fraser University): studies of self and identity in modern psychology and Indian thought (1998); theoretical psychology between East and West.
-- **Ajit K. Dalal**: health and Indian psychology; co-editor of the 2008 handbook.
-- **Girishwar Misra**: cultural psychology, the fourth and fifth ICSSR surveys, and work with Kenneth Gergen on culture and psychological science.
-- **Janak Pandey**: social psychology, a three-volume review of psychology in India (2000 to 2004).
+The Kuppuswamy scale adds points for education, occupation and family income. The income bands must be updated for prices, so always write down which update you used.
+
+### Durganand Sinha, the critic
+**Durganand Sinha** (died 1998) worked at **Allahabad** and made it a centre of advanced study. He studied motivation in villages. In 1986 he wrote the best known criticism of psychology in India as a borrowed subject. He was also president of the international association for cross-cultural psychology.
+
+His question to remember: **does this fit here?** He wanted psychology to begin from Indian life, and to be useful to it.
+
+### J. B. P. Sinha and the nurturant boss
+**Jai B. P. Sinha** in **Patna** asked what a good boss looks like in India. Western books said: let everybody take part. In many Indian offices this failed at first, and pure strictness failed too.
+
+He described the **nurturant-task leader** (1980). This leader insists on the work **and** cares for the person, like a good elder. The care is not free. It **follows good work**. As the junior grows, the leader shares more and more decisions. Try the model on a real problem in Surat.
+
+:::widget decide
+{
+  "scene": "You are a new HR psychologist in a family-owned textile firm in Surat. The owner says young supervisors want “democratic” management, but older workers expect a strong boss who looks after them.",
+  "ask": "What would J. B. P. Sinha's model suggest?",
+  "choices": [
+    { "label": "Switch everyone to fully participative management at once", "verdict": "ok", "outcome": "Some young staff thrive; many workers are confused and output drops.", "why": "Participation is the end point in Sinha's model, not the start, for people used to hierarchy." },
+    { "label": "Train supervisors to be task-focused and caring, giving support and personal attention when work is done well, and to share decisions more as each worker grows", "verdict": "best", "outcome": "Output and morale improve, and over a year more workers take part in planning.", "why": "This is the nurturant-task leader: nurturance contingent on task performance, moving towards participation." },
+    { "label": "Run the firm strictly and impersonally; caring makes people lazy", "verdict": "harm", "outcome": "Absenteeism rises and good workers leave.", "why": "Sinha found that purely authoritarian, impersonal leadership did poorly in Indian settings." }
+  ]
+}
+:::
+
+### Work, stress and thinking
+- **Udai Pareek**, with **T. V. Rao**, designed the human resource system at **Larsen and Toubro** in the 1970s. It was among the first of its kind anywhere.
+- **D. M. Pestonjee** at IIM Ahmedabad studied stress at work.
+- **J. P. Das** began in Odisha and later worked in Canada. With colleagues he built the **PASS** model of intelligence: **p**lanning, **a**ttention, **s**imultaneous and **s**uccessive processing.
+
+### Listeners: patients and culture
+**J. S. Neki** in Chandigarh described therapy on the model of **guru and chela**. **Sudhir Kakar** wrote about childhood and healing in India as a psychoanalyst. **Ashis Nandy** wrote about colonialism and the self.
+
+A last group turned to classical thought. **K. Ramakrishna Rao** worked on consciousness, and also on parapsychology, which most psychologists do not accept. **Anand Paranjpe** compared Western and Indian ideas of the self. **Ajit Dalal** wrote on health, and **Girishwar Misra** on culture. **Janak Pandey** edited large surveys of Indian research.
+
+### Who did what?
+Cover the names above first. For each line, ask yourself which question that person asked all his life.
 
 :::widget sort
 {
@@ -172,20 +216,10 @@ Exams ask for names, institutions, key works and ideas. Learn the people in clus
 }
 :::
 
-:::widget decide
-{
-  "scene": "You are a new HR psychologist in a family-owned textile firm in Surat. The owner says young supervisors want “democratic” management, but older workers expect a strong boss who looks after them.",
-  "ask": "What would J. B. P. Sinha's model suggest?",
-  "choices": [
-    { "label": "Switch everyone to fully participative management at once", "verdict": "ok", "outcome": "Some young staff thrive; many workers are confused and output drops.", "why": "Participation is the end point in Sinha's model, not the start, for people used to hierarchy." },
-    { "label": "Train supervisors to be task-focused and caring, giving support and personal attention when work is done well, and to share decisions more as each worker grows", "verdict": "best", "outcome": "Output and morale improve, and over a year more workers take part in planning.", "why": "This is the nurturant-task leader: nurturance contingent on task performance, moving towards participation." },
-    { "label": "Run the firm strictly and impersonally; caring makes people lazy", "verdict": "harm", "outcome": "Absenteeism rises and good workers leave.", "why": "Sinha found that purely authoritarian, impersonal leadership did poorly in Indian settings." }
-  ]
-}
-:::
+:::deeper Does the nurturant boss still fit?
+The model rests on a bond that Indian offices know well: affection from the senior, respect from the junior. It was tested mostly in public companies and factories, many of them in Bihar.
 
-:::clinician
-Bose's correspondence with Freud (1921 to 1937) has been studied by historians of psychoanalysis and by Ashis Nandy. Bose's opposite-wish theory treats wishes as pairs held in balance, with symptoms arising when the balance is disturbed; he also gave greater weight to identification with the mother and to the wish to be female in male development. Bose's 1938 Applied Psychology wing and the Lumbini Park hospital made Calcutta an early centre of clinical work. On J. B. P. Sinha: his model draws on the Indian preference for personalised, hierarchical relationships (sneha and shraddha: affection from the senior, deference from the junior) and was tested in public-sector and industrial organisations in Bihar and elsewhere; it is a standard competitive exam and organisational psychology question, and is compared with the Ohio State and Michigan two-factor models. On the Kuppuswamy scale: it scores education and occupation of the head of family and monthly family income, with income bands that must be updated using the consumer price index, which many papers have done for recent years; always cite the update you use.
+A software team in Pune may want something else. Care can also turn into favouritism: the boss's "own people" rise. And a junior who is always looked after may never be asked to decide. Sinha himself saw the model as a road towards participation, not as the last stop.
 :::
 
 :::recall
@@ -203,55 +237,51 @@ Q: Which pioneer moved from Calcutta to build psychology at Lucknow University?
 - Durganand Sinha
 - B. Kuppuswamy
 - *N. N. Sengupta
-> Sengupta moved to Lucknow in 1929.
+> Sengupta moved from Calcutta to Lucknow in 1929. Bose stayed in Calcutta. Durganand Sinha worked at Allahabad. Kuppuswamy worked in Mysore.
 
 Q: The PASS model of intelligence was developed by:
 - J. B. P. Sinha
 - *J. P. Das and colleagues
 - Udai Pareek
 - K. Ramakrishna Rao
-> Planning, attention, simultaneous and successive processing.
+> J. P. Das and his colleagues built the PASS model: planning, attention, simultaneous and successive processing. J. B. P. Sinha studied leadership. Udai Pareek worked on human resources. K. Ramakrishna Rao worked on consciousness.
 
 Q: Kamla Chowdhry is associated with:
 - The Indian Psychoanalytical Society
 - The Pondicherry Manifesto
 - *ATIRA and the founding faculty of IIM Ahmedabad
 - The Bureau of Psychology at Allahabad
-> She brought organisational psychology into Indian industry.
+> Kamla Chowdhry worked at ATIRA and was among the first teachers at IIM Ahmedabad. The Psychoanalytical Society was Bose's. The Manifesto came from Pondicherry. The Bureau of Psychology was a government office for guidance.
+
+Q: A manager gives a festival bonus and warm words to everyone, also to those who did no work all year. What would J. B. P. Sinha say?
+- He is a nurturant-task leader, because he is warm towards all of his workers
+- He should give no warmth at all, because care always makes people lazy
+- He should let the workers decide everything, starting from their first day
+- *His care does not depend on the work, so the "task" half is missing here
+> In Sinha's model care follows good work, so this manager has lost the task half. Warmth alone does not make a nurturant-task leader. The model does not reject warmth. Full participation comes at the end of the road, not on the first day.
 :::
 
 ## 3.3 Indigenous psychology [core][advanced]
-**Indigenous psychology** is "the scientific study of human behaviour or mind that is native, that is not transported from other regions, and that is designed for its people" (**Kim and Berry**, 1993). It does not reject science; it asks that psychology start from the concepts, problems and ways of life of the people it studies.
+Durganand Sinha asked, "Does this fit here?" People in Manila, Tokyo and Taipei were asking the same question. Together their answers are called **indigenous psychology**.
 
-### Why it arose
-Psychology's theories were built mainly on Western, often American, college students. When applied elsewhere they sometimes failed or missed what mattered locally. Indigenous movements grew in the **Philippines** (Virgilio Enriquez's **Sikolohiyang Pilipino**, built around **kapwa**, the shared self), **Taiwan and China** (Kuo-Shu Yang; work on face, guanxi and filial piety), **Japan** (the psychiatrist's concept of **amae**, the wish to be indulged and to depend on another's goodwill, 1971), **Korea**, Mexico and **India**.
+### What the word means
+**Uichol Kim and John Berry** gave the definition that most people use: the scientific study of human behaviour or mind that is **native**, that is **not transported** from other regions, and that is **designed for its people**.
 
-### From without and from within
-**Enriquez** distinguished two routes, a distinction developed for India by **Durganand Sinha**:
-- **Indigenisation from without**: take an imported concept or test and adapt it, by translating, re-norming and modifying items for local fit.
-- **Indigenisation from within**: start from local concepts, practices and language, and build theory and methods from them.
+Notice the word "scientific". Indigenous psychology does not reject science. It says: begin with the ideas and problems of the people you study.
 
-Sinha saw the Indian story as moving from the first towards the second, and argued that the deepest indigenisation would also draw on India's **classical** traditions.
+### Words that do not travel
+Why is this needed? Try to translate **lajja**. "Shame" is too heavy, and "shyness" is too light. Lajja can be a grace: knowing how to behave. Other languages have such words too.
 
-### Indian examples
-| Concept | Researcher | What it shows |
-|---|---|---|
-| **Nurturant-task leader** | J. B. P. Sinha | Effective leadership in Indian organisations mixes care with task focus |
-| **Socially oriented achievement** | Agarwal and Misra | Striving for excellence for family and community, not only for oneself |
-| **Anasakti** | Pande and Naidu | Non-attachment to outcomes buffers stress |
-| **Guru-chela therapy** | Neki | A culturally fitting therapeutic relationship |
-| **Familial self** | Alan Roland | Indian selves are experienced through family relationships and hierarchy |
-| **The Indian inner world** | Sudhir Kakar | Indian childhood, the mother and the extended family shape identity |
-| **Lajja** | Menon and Shweder | An emotion of proper restraint with no neat English equivalent |
-| **Dividual person** | McKim Marriott | In South Asian thought, persons exchange substances and are not sealed individuals |
-| **Deprivation** | Misra and Tripathi | Effects of prolonged poverty on cognition and motivation |
+- **Kapwa** in the Philippines: the self that is shared with others. **Virgilio Enriquez** built a whole psychology on it, **Sikolohiyang Pilipino**.
+- **Amae** in Japan: the sweet wish to lean on someone and be indulged. A Japanese psychiatrist made it known to the world.
+- **Face** and **guanxi** in China: one's standing before others, and the net of personal ties.
 
-### Emic, etic and derived etic
-**John Berry** described a sequence: researchers often begin with an **imposed etic** (a concept from one culture assumed to be universal), then study the **emic** (the concept as understood inside the new culture), and finally arrive at a **derived etic** (a truly comparable concept built from several emic studies). Indigenous psychologies supply the emic studies that make real universals possible. Some scholars call this **cross-indigenous** psychology.
+A test made in English will never ask about these. It cannot find what it has no word for.
 
-:::widget compare
-{"title": "Emic or etic?", "a": {"label": "Emic", "points": ["From inside one culture", "Uses the culture's own concepts and words", "Example: studying 'lajja' or 'izzat' as people use them", "Rich and valid locally, hard to compare"], "summary": "Emic research asks what the concept means to the people who live with it."}, "b": {"label": "Etic", "points": ["From outside, across cultures", "Uses concepts assumed to be universal", "Example: giving the same anxiety scale in 20 countries", "Comparable, but may impose a foreign concept"], "summary": "An imposed etic can miss what matters locally. Berry's answer is a derived etic: compare emic findings and keep only what really is shared."}}
-:::
+### From without, or from within
+There are two ways to make psychology fit. Enriquez named them, and Durganand Sinha used them for India.
+
+**From without**: take a foreign tool and adapt it. Translate the test, change the fireplace into a chulha, collect new norms. **From within**: start with a local idea, listen to how people use it, and build the theory and the scale from there.
 
 :::widget sort
 {
@@ -268,6 +298,29 @@ Sinha saw the Indian story as moving from the first towards the second, and argu
 }
 :::
 
+The first is quicker and often good enough. The second can find something new.
+
+### What India has contributed
+{rows}
+| Idea | Who, and what it shows |
+|---|---|
+| **Nurturant-task leader** | J. B. P. Sinha: good leading joins care with work |
+| **Socially oriented achievement** | Agarwal and Misra: one can strive for family, not only for oneself |
+| **Anasakti** | Pande and Naidu: letting go of results goes with less strain |
+| **Guru and chela** | Neki: a guiding bond as a model for therapy |
+| **Familial self** | Alan Roland: a self lived through family |
+| **Lajja** | Menon and Shweder: restraint that can be admired |
+| **Deprivation** | Misra and Tripathi: how long poverty touches thinking and motivation |
+
+### Inside view, outside view
+How do you compare cultures without forcing one upon the other? Two words help. An **emic** view comes from inside a culture and uses its own words. An **etic** view comes from outside and uses words meant for all.
+
+:::widget compare
+{"title": "Emic or etic?", "a": {"label": "Emic", "points": ["From inside one culture", "Uses the culture's own concepts and words", "Example: studying 'lajja' or 'izzat' as people use them", "Rich and valid locally, hard to compare"], "summary": "Emic research asks what the concept means to the people who live with it."}, "b": {"label": "Etic", "points": ["From outside, across cultures", "Uses concepts assumed to be universal", "Example: giving the same anxiety scale in 20 countries", "Comparable, but may impose a foreign concept"], "summary": "An imposed etic can miss what matters locally. Berry's answer is a derived etic: compare emic findings and keep only what really is shared."}}
+:::
+
+### Berry's three steps
+Comparing usually begins badly. We take our own idea and assume that everyone has it, an **imposed etic**. John Berry showed the way out.
 
 :::widget flow
 {
@@ -282,14 +335,19 @@ Sinha saw the Indian story as moving from the first towards the second, and argu
 }
 :::
 
-### The critics
-Indigenous and Indian psychology face serious criticisms, which a PG answer must include:
-- **Essentialism**: treating "Indian culture" as one fixed thing ignores huge variation of region, language, caste, class, gender, religion, urban and rural life, and change over time.
-- **Narrow sources**: much of what is called Indian psychology draws on **Sanskrit, Brahminical and Hindu** texts, leaving out Buddhist, Jain, Islamic, Sikh, Christian, Dalit, Adivasi and folk traditions. Ambedkar's critique of caste and Phule's writings are rarely treated as psychology.
-- **Romanticism**: presenting the ancient past as wise and complete can block critical thinking.
-- **Politics**: cultural revival can be used for nationalist or communal purposes.
-- **Testability**: some claims (about higher consciousness, past lives) are framed so they cannot be tested.
-- **Isolation**: if every culture has its own psychology, can they talk to each other? The answer favoured by most scholars is cross-indigenous comparison.
+Suppose that you study "a good marriage". You begin with a Western scale about romance (imposed). You talk with couples in Bhuj, Kochi and Shillong (emic). At the end you keep only what all of them share, perhaps respect and reliability (derived).
+
+### What the critics say
+The critics are friends of the idea, not only enemies. A good answer includes them.
+
+- **Essentialism**: "Indians are like this" ignores region, language, caste, class, gender and time.
+- **Narrow sources**: "Indian" often means Sanskrit and Hindu texts. Buddhist, Jain, Muslim, Sikh, Christian, Dalit and Adivasi thought is left out. Phule and Ambedkar thought deeply about what caste does to the mind, and are hardly ever taught as psychology.
+- **Romance and politics**: the past is painted golden, and pride is used against others.
+- **Testability**: some claims are put so that nothing could ever refute them.
+- **Isolation**: if every people has its own psychology, can we still talk? The best answer is to **compare** local psychologies.
+
+### Guide this student
+Her heart is in the right place. Her question is not. What would you suggest?
 
 :::widget decide
 {
@@ -303,8 +361,10 @@ Indigenous and Indian psychology face serious criticisms, which a PG answer must
 }
 :::
 
-:::clinician
-Kim, Yang and Hwang (2006) frame indigenous psychology as a "transactional-scientific" approach compatible with universal aims; Hwang's work on Confucian relationalism is the most developed example of building formal theory from indigenous concepts. In India, Sinha (1997) described four stages from Westernisation to indigenisation; Misra and Mohanty edited a key 2002 volume on indigenous psychology. Contemporary critiques include Bhatia's postcolonial analysis (urban middle-class Indian identities are hybrid, globalised and not captured by "the traditional Indian self") and calls for caste-conscious psychology (for instance research on stigma, discrimination and mental health among Dalit students). Methodologically, indigenous research often combines emic qualitative work (interviews, discourse in local languages) with etic measurement invariance testing (multi-group confirmatory factor analysis) to see whether constructs are comparable across groups, which is the modern operational form of Berry's derived etic.
+:::deeper Which India?
+Sunil Bhatia and others have asked who the "traditional Indian" of the textbooks is. A young woman in a call centre in Gurugram changes her name and accent at night, and lights a lamp at home in the morning. Her self is neither the old village nor America. It is something new.
+
+Other researchers ask why psychology was silent on caste for so long. Being insulted because of caste harms mental health, and studies among students show it. A psychology "designed for its people" has to mean **all** its people.
 :::
 
 :::recall
@@ -321,36 +381,37 @@ Q: Re-norming an American personality test for Tamil Nadu is an example of:
 - Indigenisation from within
 - A derived etic
 - Postcolonial critique
-> Adapting an imported tool is indigenisation from without.
+> Adapting a foreign test with new norms is indigenisation from without. From within, one would start with a Tamil idea. A derived etic comes after comparing several cultures. A postcolonial critique would ask about power, not make norms.
 
 Q: Sikolohiyang Pilipino is built around the concept of:
 - Amae
 - Guanxi
 - Lajja
 - *Kapwa
-> Enriquez's Filipino psychology centres on kapwa, the shared self.
+> Enriquez built it on kapwa, the shared self. Amae is Japanese. Guanxi is Chinese. Lajja is Indian.
+
+Q: A team asks women in Odisha what "a peaceful mind" means, collects their words, and writes a new questionnaire from them. Which description fits best?
+- An imposed etic, because the team decided to use a questionnaire
+- Indigenisation from without, because the result is a written test
+- *Indigenisation from within, because it grows from the women's words
+- A derived etic, because it already compares many different cultures
+> The scale grows from the women's own words, so it is indigenisation from within. An imposed etic would bring a foreign idea and assume that it fits. From without would mean adapting an existing test. A derived etic needs several cultures, and this is one.
 :::
 
 ## 3.4 Paradigms: ontology, epistemology, methodology and the crisis [core][advanced]
-A **paradigm** (Thomas Kuhn, 1962) is a shared set of assumptions, methods and model problems that a scientific community takes for granted during "normal science". When anomalies pile up, a crisis can lead to a **paradigm shift**.
+Two researchers study the same thing, exam anxiety in Kota. One measures the heartbeat of 400 students. The other sits with six of them for hours. Each thinks that the other is wasting time. They do not disagree about anxiety. They disagree about something underneath: what is real, and how one can know it.
 
-Every paradigm answers three linked questions:
-1. **Ontology**: what is the nature of reality? Is there one objective reality, or are realities constructed?
-2. **Epistemology**: what is the relationship between the knower and what can be known? Can we know reality objectively, or is knowledge always shaped by the knower?
-3. **Methodology**: how should we go about finding out? Experiments and measurement, or interpretation, dialogue and participation?
+### What a paradigm is
+**Thomas Kuhn** (1962) studied how sciences change. Most of the time, he said, scientists share a **paradigm**: a common set of assumptions, methods and model solutions. They solve puzzles inside it and hardly notice it, as a fish does not notice water. This is **normal science**.
 
-### Paradigms in Western psychology
-| Paradigm | Ontology | Epistemology | Typical methods |
-|---|---|---|---|
-| **Positivism** | One real world, governed by laws | Objective knowledge is possible; observer separate from observed | Experiments, measurement, hypothesis testing, verification |
-| **Post-positivism** | A real world, known only imperfectly | Objectivity is an ideal; knowledge is probable and open to falsification (Popper) | Experiments with critical tests, multiple measures, triangulation |
-| **Critical perspective** | Reality shaped by social, political, economic power | Knowledge is value-laden; research should expose and change oppression | Participatory, action-oriented, ideology critique (Frankfurt School, feminist, postcolonial) |
-| **Social constructionism** | Realities are constructed in language and social interaction | Knowledge is co-created; no view from nowhere | Discourse analysis, narrative analysis (1985) |
-| **Existential phenomenology** | Reality as lived and experienced | Understanding through careful description of first-person experience | Phenomenological interviews and analysis (Husserl, Heidegger, Merleau-Ponty; Giorgi; IPA) |
-| **Co-operative inquiry** | Participatory reality | People are co-researchers in their own lives | Cycles of action and reflection with participants (John Heron and Peter Reason) |
+Now and then too many things do not fit. There is a crisis, and a new paradigm takes over: a **paradigm shift**. The sun no longer goes round the earth.
 
-Guba and Lincoln's essays on these "**paradigmatic controversies**" are the standard reference: they argue that the paradigms differ on deep assumptions, not just techniques, but that there are also "confluences" (mixed methods) between them.
+### Three questions under every study
+Each paradigm answers three questions.
 
+- **Ontology**: What is **real**? One world, the same for all? Or worlds that people make together?
+- **Epistemology**: How can I **know** it? From outside, like a camera? Or only by coming closer?
+- **Methodology**: So what should I **do**? Measure and test, or listen and interpret?
 
 :::widget flow
 {
@@ -366,22 +427,23 @@ Guba and Lincoln's essays on these "**paradigmatic controversies**" are the stan
 }
 :::
 
-### The crisis in psychology
-Postgraduate syllabi speak of a **crisis in psychology due to strict adherence to the experimental-analytical paradigm (logical empiricism)**. In the early twentieth century the **Vienna Circle**'s **logical positivism** held that only statements that can be verified by observation or logic are meaningful. Psychology adopted **operationism** (Bridgman; S. S. Stevens): a concept means the operations used to measure it ("intelligence is what intelligence tests measure").
+Each answer limits the next. If you believe that meaning is made in conversation, a heart monitor will not find it.
 
-Critics argued that this made psychology:
-- **Narrow**: meaning, purpose, values, culture and consciousness were pushed out because they were hard to measure.
-- **Artificial**: laboratory tasks with students lacked ecological validity.
-- **Ahistorical**: Kenneth Gergen (1973) argued that social behaviour changes with history and culture, so its "laws" are not timeless.
-- **Fragmented**: Sigmund Koch argued psychology was a collection of studies, not a unified science.
+### Six paradigms
+{rows}
+| Paradigm | What it assumes, and what it does |
+|---|---|
+| **Positivism** | One real world with laws. Measure, test, confirm |
+| **Post-positivism** | One real world, never known perfectly. Try to prove yourself **wrong** |
+| **Critical perspective** | Power shapes what counts as true. Expose it and change it |
+| **Social constructionism** | Realities are made in language. Study talk, texts, media |
+| **Existential phenomenology** | Begin with life as it is lived. Describe it carefully from within |
+| **Co-operative inquiry** | People study their own lives as co-researchers. Act, reflect, repeat |
 
-The "**crisis in social psychology**" of the 1970s (1972) followed. Indian critics added that the paradigm suited neither Indian realities nor Indian traditions.
+Post-positivism owes much to **Karl Popper**. A scientific claim, he said, must be open to being shown false. Most psychologists today work here, even if they never use the word.
 
-A second, newer "crisis" is the **replication crisis**: many published findings did not replicate (ego depletion, some priming effects). Its causes include small samples, flexible analysis ("p-hacking"), publication bias and incentives. The response has been **open science**: pre-registration, registered reports, larger samples and data sharing. It is a crisis within the experimental paradigm rather than a rejection of it.
-
-:::widget flow
-{"title": "How the replication crisis happened, and the fix", "layout": "cycle", "nodes": [{"id": "i", "label": "Pressure to publish", "detail": "Careers depend on papers, and journals prefer new, positive, striking results."}, {"id": "f", "label": "Flexible analysis", "detail": "Small samples, many measures and analysis choices made after seeing the data ('p-hacking') make false positives likely."}, {"id": "p", "label": "Positive results published, null results filed away", "detail": "Publication bias fills the literature with effects that may not be real."}, {"id": "r", "label": "Replications fail", "detail": "Large careful repeats of famous studies, such as ego depletion, find smaller effects or none."}, {"id": "x", "label": "Reforms", "detail": "Preregistration, registered reports, larger samples, shared data and valuing replications. These change the incentives at the start of the loop."}], "edgeLabels": {"i>f": "tempts", "f>p": "produces", "p>r": "exposed by", "r>x": "leads to", "x>i": "resets"}, "caption": "The crisis is a story about incentives as much as about statistics."}
-:::
+### Recognise the paradigm
+What does each researcher take to be real?
 
 :::widget sort
 {
@@ -398,13 +460,42 @@ A second, newer "crisis" is the **replication crisis**: many published findings 
 }
 :::
 
-### Indian paradigms of knowledge
-Indian traditions add their own answers to the three questions:
-- **Ontology**: consciousness is fundamental (in Vedanta and Samkhya), not a by-product of matter; Buddhism stresses impermanence and interdependence.
-- **Epistemology**: valid knowledge comes through pramanas, including perception and inference, but also through **trained first-person insight**, which is held to be reliable when the mind is disciplined.
-- **Methodology**: practices such as meditation, self-inquiry and ethical discipline are means of knowing, and **knowledge should transform the knower**.
+The paradigms can also meet. In **mixed methods**, one study measures and listens. The practical side of this is in [[paradigms and qualitative research -> research-methods/3.1]].
 
-**Avidya and vidya.** The **Isha Upanishad** speaks of both: avidya (here, worldly or lower knowledge) and vidya (knowledge of the self), and says one should know both. The **Mundaka Upanishad** distinguishes **apara vidya** (lower knowledge, including the sciences, grammar and even the Vedas as texts) from **para vidya** (higher knowledge, by which the imperishable is known). In this frame, science is valuable apara vidya and spiritual self-knowledge is para vidya; they are different, not enemies. Indian psychology scholars use this to argue that psychology needs both third-person science and first-person self-knowledge, the "**primacy of self-knowledge**" in postgraduate syllabi.
+### The first crisis: too narrow
+In the 1920s a group of philosophers in Vienna said that a sentence has meaning only if observation or logic can check it. This is **logical positivism**, or logical empiricism. Psychology wanted to be a real science, and it took the advice strictly.
+
+One result was **operationism**, from the physicist Percy Bridgman: a concept **is** the way you measure it. "Intelligence is what intelligence tests measure." It is clear, and also a little empty.
+
+From the 1960s on, critics said that the price was too high. Meaning, values and culture had dropped out, because they are hard to measure. The laboratory had become artificial. **Kenneth Gergen** (1973) added that social behaviour changes with history, so its "laws" are more like a photograph of one time. **Sigmund Koch** doubted that psychology was one science at all.
+
+### The second crisis: not reliable
+The newer crisis comes from **inside** the experimental camp. When famous studies were repeated, many did not hold. This is the **replication crisis**. How could that happen, with so many honest people? Follow the loop.
+
+:::widget flow
+{"title": "How the replication crisis happened, and the fix", "layout": "cycle", "nodes": [{"id": "i", "label": "Pressure to publish", "detail": "Careers depend on papers, and journals prefer new, positive, striking results."}, {"id": "f", "label": "Flexible analysis", "detail": "Small samples, many measures and analysis choices made after seeing the data ('p-hacking') make false positives likely."}, {"id": "p", "label": "Positive results published, null results filed away", "detail": "Publication bias fills the literature with effects that may not be real."}, {"id": "r", "label": "Replications fail", "detail": "Large careful repeats of famous studies, such as ego depletion, find smaller effects or none."}, {"id": "x", "label": "Reforms", "detail": "Preregistration, registered reports, larger samples, shared data and valuing replications. These change the incentives at the start of the loop."}], "edgeLabels": {"i>f": "tempts", "f>p": "produces", "p>r": "exposed by", "r>x": "leads to", "x>i": "resets"}, "caption": "The crisis is a story about incentives as much as about statistics."}
+:::
+
+The first crisis asks, "Are we asking the right questions?" The second asks, "Are our answers true?" A field needs both. More on this in [[open science and extraordinary claims -> research-methods/3.5]].
+
+### What India adds to the three questions
+The Indian traditions have answers of their own.
+
+- **What is real?** For Vedanta and Samkhya, consciousness is basic, not a product of matter. For Buddhism, everything is changing and connected.
+- **How can I know?** Through the pramanas. And also through a **trained mind** that looks at itself. An untrained mind is like a shaking telescope.
+- **What should I do?** Meditate, inquire, live ethically. **Knowing should change the knower.**
+
+The last sentence is the most foreign to a modern university. Nobody asks whether you became a better person by passing statistics.
+
+### Two kinds of knowledge
+The **Mundaka Upanishad** divides knowledge into two. **Apara vidya**, the lower, includes grammar, astronomy, and even the Vedas as texts. **Para vidya**, the higher, is that by which the imperishable is known. All of science would belong to the first.
+
+The **Isha Upanishad** speaks of **avidya** and **vidya**, and says that one should know **both**. Here avidya does not simply mean ignorance. It means the knowledge needed to live in the world.
+
+So "lower" is no insult. Scholars of Indian psychology use this pair to say that psychology needs two eyes: science about people, and knowledge of oneself. They speak of the **primacy of self-knowledge**.
+
+### One topic, two paradigms
+Go back to Kota. Can you now say what separates the two researchers?
 
 :::widget reveal
 {
@@ -413,8 +504,10 @@ Indian traditions add their own answers to the three questions:
 }
 :::
 
-:::clinician
-Kuhn's own view was that the social sciences were pre-paradigmatic; Lakatos's research programmes and Laudan's research traditions are often better fits for psychology's coexisting approaches. The standard comparison tables list positivism, post-positivism, critical theory, constructivism and the participatory paradigm (1997, which also adds axiology: what is intrinsically worthwhile). Pragmatism (Dewey) is the usual philosophical basis for mixed methods. In the replication debate, Simmons, Nelson and Simonsohn's "False-positive psychology" (2011) showed how undisclosed flexibility inflates false-positive rates far beyond 5%, and Bem's precognition paper (2011) exposed weaknesses in standard practice. Indian psychology's methodological claims have been linked to **neurophenomenology** (Varela), which combines trained first-person reports with neural measures, and to second-person and contemplative methods (Thompson; Petitmengin's micro-phenomenology interviews), giving a research route to "self-knowledge" that is open to peer evaluation.
+:::deeper Can first-person knowledge be checked?
+Titchener's observers could not agree. Is trained introspection doomed, then? The biologist Francisco Varela proposed a way: **neurophenomenology**. A trained person reports the finest changes in her experience, while the brain is measured at the same time. Each side helps to read the other.
+
+Another way is the careful interview, which helps a person to describe one single moment, not a general opinion. Neither makes inner life as public as a stone. They make it more open to discussion than it was in 1910.
 :::
 
 :::recall
@@ -431,25 +524,37 @@ Q: A researcher who believes reality is constructed through language and studies
 - *Social constructionism
 - Post-positivism
 - Logical empiricism
-> Knowledge and realities are constructed in discourse.
+> She sees depression as something made in talk, so she works in social constructionism. A positivist or a post-positivist would treat depression as a real state and measure it. Logical empiricism would accept only what observation or logic can check.
 
 Q: The "crisis" in postgraduate syllabi refers mainly to problems caused by:
 - The rise of Indian psychology
 - Too much qualitative research
 - The decline of psychoanalysis
 - *Strict adherence to the experimental-analytical paradigm of logical empiricism
-> The critique targets narrow positivist methodology.
+> The criticism was aimed at holding strictly to the experimental paradigm of logical empiricism, which left out meaning and culture. The rise of Indian psychology was one answer to it. There was too little qualitative research, not too much. The decline of psychoanalysis was a separate matter.
+
+Q: A researcher writes down, before the study, which result would show that her idea is wrong. Then she collects the data. Which way of thinking does this show best?
+- Social constructionism, because she writes about her idea before she starts
+- Co-operative inquiry, because she shares every decision with her participants
+- *Post-positivism, because she gives the facts a fair chance to refute her
+- Logical positivism, because she wants only to confirm what she believes
+> Saying beforehand what would prove her wrong is Popper's spirit, and so post-positivism. Social constructionism would study how the idea is made in talk. In co-operative inquiry the participants would share the decisions, and nothing says so. Looking only for confirmation is the opposite of what she does.
 :::
 
 ## 3.5 Indian psychology today: science, spirituality and self-knowledge [core][advanced]
-### Indic influences on modern psychology
-Indian ideas have shaped Western psychology more than most textbooks admit:
-- **William James** discussed Indian mysticism and Vivekananda in his 1902 lectures on religious experience. **Swami Vivekananda**'s talks after the 1893 Parliament of the World's Religions in Chicago, and his 1896 book on raja yoga, introduced yoga psychology to the West.
-- **Carl Jung** studied yoga and gave a seminar on Kundalini yoga (1932) and wrote on Indian thought, though he warned Westerners against imitating it.
-- **Transcendental Meditation** research from 1970 and **Herbert Benson**'s relaxation response brought meditation into physiology labs.
-- **Mindfulness**: MBSR (1979), MBCT, DBT and ACT draw on Buddhist practice, much of it transmitted from South and Southeast Asia.
-- **Yoga therapy** and **breath practices** are now studied in hospitals worldwide; NIMHANS has a department of integrative medicine for yoga research.
-- **Humanistic and transpersonal psychology** drew on Vedanta and Buddhism (Maslow's peak experiences, Ken Wilber's spectrum of consciousness).
+You have now walked from Plato to Patanjali and from Leipzig to Allahabad. One question is left, and patients will ask you before any examiner does: "Doctor, do you believe in these things?" What can you say, honestly, as a scientist in India?
+
+### The traffic has gone both ways
+Indian ideas shaped Western psychology more than most textbooks admit.
+
+- **William James** read about yoga and quoted **Swami Vivekananda**, whose talks in Chicago in 1893 had made yoga known in America.
+- **Carl Jung** gave a seminar on Kundalini yoga in 1932. He warned Europeans not to copy it blindly.
+- From 1970 on, laboratories measured people during transcendental meditation. **Herbert Benson** then described the **relaxation response**, the body's opposite of stress.
+- **Mindfulness** came from Buddhist practice into MBSR, MBCT, DBT and ACT.
+- **Maslow** and the transpersonal school drew on Vedanta and Buddhism.
+
+### What the evidence allows you to say
+A cousin has seen a video. Your answer could help her or harm her.
 
 :::widget decide
 {
@@ -463,22 +568,37 @@ Indian ideas have shaped Western psychology more than most textbooks admit:
 }
 :::
 
-### How to study Indian concepts scientifically
-1. **Define the construct carefully** from the source texts, with scholars who read them in the original language.
-2. **Build measures** (with emic interviews first) and test their **reliability and validity**, including whether they add anything beyond existing constructs (incremental validity).
-3. **Test predictions** with appropriate designs: longitudinal studies, randomised trials of practices, and measurement invariance across groups.
-4. **Use first-person methods carefully**: trained meditators' reports combined with physiological and neural data (neurophenomenology).
-5. **Report honestly**, including null results, and invite critique from inside and outside the tradition.
+{rows}
+| Practice | A fair sentence |
+|---|---|
+| **Mindfulness programmes** | Moderate help for anxiety, low mood and stress. Similar to other active treatments |
+| **MBCT** | Helps to prevent new episodes in people with repeated depression |
+| **Yoga** | Small to moderate help, as an addition. Many trials are weak |
+| **Transcendental meditation** | Relaxing. No good proof that it beats other methods |
+| **Compassion training** | Small to moderate help for wellbeing |
 
-### Science and spirituality
-Postgraduate syllabi pair "science and spirituality" with "avidya and vidya". A balanced position:
-- **Science** (apara vidya) gives public, testable, cumulative knowledge about behaviour, the brain and the effects of practices.
-- **Spiritual traditions** (aiming at para vidya) offer models of the self, ethical frameworks and **practices** that change experience and behaviour.
-- The two meet where practices can be studied (meditation, yoga, compassion training), where traditions offer testable models (the kleshas as roots of distress; the gunas as personality dimensions), and where psychology needs meaning, values and wisdom.
-- They part ways where claims cannot be tested (rebirth, supernatural powers) or where traditions demand belief rather than evidence. A psychologist can respect a client's spiritual worldview without endorsing or testing every claim.
+:::safety Meditation is not harmless for everyone
+Long silent retreats can bring panic, sleeplessness, frightening memories, and, rarely, psychosis or mania. Ask about such illnesses first, begin with short practice, and stop if the person becomes worse.
+:::
 
-### The primacy of self-knowledge
-Classical Indian thought treats **self-knowledge** ("know thyself", atmanam viddhi; Ramana Maharshi's question "Who am I?") as the highest aim of inquiry. In psychology this raises good questions: How accurately can we know our own minds? (Western research says: less than we think, as studies of confabulation and introspective error show.) Can training improve self-knowledge? (Contemplative research is exploring this.) And what changes when knowledge is meant to transform the knower, not just inform them?
+### From a verse to a study
+How do you study an old idea fairly? In five steps. Take **santosha**, contentment, as an example.
+
+1. **Define** it with someone who reads the source. Is it joy? Is it wanting less?
+2. **Measure** it. Talk to people first, then build a scale. Is it steady? Does it add anything to the scales that we already have?
+3. **Test** a prediction. Do people high in santosha sleep better a year later?
+4. **Use inner reports** with care, together with other measures.
+5. **Report honestly**, also when nothing was found.
+
+The question in step 2 is called [[incremental validity = whether a new measure adds something that older measures miss]]. Many beautiful ideas fail exactly there.
+
+### Where science and spirituality meet
+- They **meet in practice**. Whether an hour of yoga lowers anxiety can be tested.
+- They **meet in models**. The kleshas suggest what keeps distress going, and one can look.
+- They **meet in questions** of meaning, which science alone does not answer.
+- They **part** where a claim cannot be tested, such as rebirth, or where belief is demanded and evidence refused.
+
+Sort these claims. The question is not which are true. It is which can be **tested**.
 
 :::widget sort
 {
@@ -495,8 +615,22 @@ Classical Indian thought treats **self-knowledge** ("know thyself", atmanam vidd
 }
 :::
 
-:::clinician
-Evidence status for key practices (as of November 2026, summarised from published meta-analyses): mindfulness-based interventions have moderate effects on anxiety, depression and stress versus inactive controls and comparable effects to other active treatments; MBCT reduces relapse risk in recurrent depression; yoga shows small to moderate short-term effects on depressive and anxiety symptoms with high risk of bias; TM claims of unique superiority over other relaxation methods are not supported by independent reviews; compassion and loving-kindness training shows small to moderate effects on wellbeing and prosocial outcomes. Guna inventories show acceptable reliability but uneven factor structure. Under NEP 2020, Indian Knowledge Systems content entered many curricula through a Ministry of Education IKS division; critics have asked for peer-reviewed, critical scholarship rather than celebratory content. A strong PG answer on "science and spirituality" would define both, present Indian frameworks (vidya and avidya; para and apara), give two examples of successful empirical study (mindfulness, anasakti), two limits (untestable metaphysics; selection and allegiance bias in practice research) and end with a stance: complementary domains with a productive overlap in practice research and self-knowledge.
+"Cannot be tested" does not mean "false". It means that science has to be silent about it.
+
+### Know yourself, but how well?
+Indian thought sets **self-knowledge** above all other knowledge. **Ramana Maharshi** gave people a single question to stay with: "Who am I?"
+
+Modern research adds a surprising warning. We know our own minds **less well** than we think. Asked why we chose something, we often invent a reason and believe it. Both sides, then, agree that the ordinary view of oneself is mistaken. They differ about the cure: training the mind, or trusting outside measures. Perhaps you need both.
+
+### When a client brings faith into the room
+Do not argue, and do not pretend. **Ask**: "Does your faith help you in this? Is there someone you go to?" **Respect** what gives strength, such as prayer, satsang or a visit to a dargah. **Combine** it with treatment where it is safe. **Protect** the person when it is not: chains, beating, starving, or stopping a needed medicine.
+
+If you are asked about your own belief, you may say, "What matters here is what it means to you." That is no trick. The session belongs to the client. More on this in [[culture in the interview -> interview-mse/2.12]].
+
+:::deeper Knowledge systems in the university: two dangers
+Since the policy of 2020, Indian Knowledge Systems are taught in many universities. That brings money, attention and a chance. The first danger is **celebration**: texts are praised and not examined. The second is **contempt**: they are laughed at and not read.
+
+The cure for both is the same, and it is old. Nyaya demanded that you state your opponent's view fairly **before** you answer it. That rule would improve many discussions of the present day.
 :::
 
 :::recall
@@ -512,106 +646,104 @@ Q: Which statement best reflects the evidence on yoga for depression?
 - It has been shown to have no effect
 - *It shows modest benefits, mainly as an add-on, with many trials at risk of bias
 - It works only for people raised in India
-> Meta-analyses report small to moderate short-term effects.
+> Studies show modest help, mostly as an addition, and many of them are weak. It is not a proven cure and must not replace therapy. That it has no effect is also wrong. There is no good reason to think that it helps only people raised in India.
 
 Q: The claim that "Sattva scores predict wellbeing beyond the Big Five" is best tested by:
 - Reading the Gita more closely
 - *Measuring both in a sample and testing incremental validity
 - Asking a guru
 - A single case study
-> Incremental validity requires both measures and a regression or similar analysis.
+> To see whether one measure adds something to another, you must measure both in the same people. Reading the Gita helps to define sattva, not to test the claim. A guru's opinion is testimony. A single case cannot show what is true of many.
+
+Q: A client with severe depression says, "My guruji says that medicine disturbs the soul. I stopped it last week." What is the best first response?
+- "Your guruji is wrong, and you should not go back to him any more."
+- *"I can see that his word matters. How have you been since you stopped?"
+- "I respect all beliefs, so we will leave the matter of medicine there."
+- "Prayer has never been shown to help anyone, so please begin again."
+> The answer respects the bond and asks at once how she has been, which opens the way to checking her mood, withdrawal and safety. Attacking the guru forces her to choose. Leaving the matter there ignores a real danger. Rejecting prayer is an insult, and it does not ask how she is.
 :::
 
 # Part IV · Exam zone
 
 ## 4.1 Long answers with model outlines [core]
-Frame: **definition → theory or history → evidence → Indian example → critique → conclusion.**
+A long answer needs a spine: **definition, story or theory, evidence, an Indian example, criticism, conclusion.** For each question, close the page, plan for two minutes, and then compare.
 
 ### Q1. Trace the development of psychology in India from the colonial period to the present. (15 marks)
-:::widget reveal
-{
-  "prompt": "Plan in one minute, then reveal the model outline.",
-  "answer": "1. Introduction: psychology came through colonial universities; distinguish psychology in India, indigenous psychology and Indian psychology. 2. Milestones: Seal's 1905 syllabus and laboratory; the 1916 Calcutta department under Sengupta; Bose and the Indian Psychoanalytical Society (1922); Science Congress section (1923); Indian Psychological Association and journal; Mysore (Gopalaswamy), Patna, Lucknow, Allahabad; Gardner Murphy's UNESCO study; AIIMH (1954) and NIMHANS; UGC expansion and Centres of Advanced Study; ICSSR surveys; NAoP; RCI. 3. Phases: pre-independence, post-independence replication, 1970s social issues, 1980s indigenisation, 1990s paradigmatic concerns and identity crisis, 2000s Indian psychology (Pondicherry Manifesto, the 2008 handbook, NEP and IKS). 4. Critique: borrowed discipline, dependency, alienation; Nandy and Bhatia. 5. Contributions: Bose's opposite wish, J. B. P. Sinha's nurturant-task leader, Pareek's HRD, Das's PASS, Neki, Kakar. 6. Current debates: essentialism, narrow sources, testability, cross-indigenous comparison. 7. Conclusion: from imitation to critical engagement; the task now is rigorous, plural, socially relevant psychology."
-}
-:::
+1. **Open** by separating three things: psychology in India, indigenous psychology, Indian psychology.
+2. **Beginning**: Seal's syllabus of 1905, Mukherjee's support, the Calcutta department of 1916 under Sengupta.
+3. **Bose**: the society of 1922, the letters to Freud, the opposite wish.
+4. **Growth**: Mysore, Patna, Lucknow, Allahabad, the Bangalore institute of 1954, Murphy's study after Partition.
+5. **Six phases**, one line each.
+6. **Criticism**: borrowed, dependent, alienated. Name Durganand Sinha and Nandy.
+7. **Answers**: J. B. P. Sinha, Pareek, Das, Neki, the Pondicherry Manifesto.
+8. **Close**: from copying to critical exchange, with a warning against uncritical pride.
 
 ### Q2. Compare the major schools of psychology. (15 marks)
-:::widget reveal
-{
-  "prompt": "Plan, then reveal.",
-  "answer": "1. Context: pre-paradigmatic science; Wundt's laboratory (1879) and voluntarism. 2. A comparison table across structuralism (Titchener; elements; analytic introspection; stimulus error), functionalism (James, Dewey, Angell; adaptation; broadened scope), behaviourism (Watson 1913, observable behaviour, prediction and control), Gestalt (Wertheimer 1912, wholes, laws of organisation, insight), psychoanalysis (Freud; unconscious; clinical method), humanistic and existential (Maslow, Rogers, May, Frankl; growth and meaning), transpersonal, cognitive (Miller, Chomsky, Neisser; information processing), multicultural. 3. For each: founder, subject matter, method, key concepts, contribution, criticism. 4. The four founding paths (Wundt, Freud, James, Dilthey). 5. The forces of psychology. 6. Conclusion: schools gave way to perspectives and integrative approaches, but each left lasting methods and questions."
-}
-:::
+1. **Open** with 1879 and with the question on which nobody agreed: what do we study?
+2. **A table** with founder, subject, method and one criticism for structuralism, functionalism, behaviourism, Gestalt and psychoanalysis.
+3. **The third force**, humanistic psychology, with its existential and transpersonal neighbours.
+4. **The cognitive turn**: Miller, Chomsky, Neisser. Say what behaviourism could not explain.
+5. **Dilthey**: understanding beside explaining.
+6. **Close**: the schools are gone as armies, and each left a tool behind.
 
 ### Q3. Discuss the psychological ideas in the Bhagavad Gita, Buddhism and Yoga. (15 marks)
-:::widget reveal
-{
-  "prompt": "Plan, then reveal.",
-  "answer": "1. Introduction: Indian psychology as rooted in traditions; aims of transformation and freedom from suffering. 2. Gita: Arjuna's vishada; sthitaprajna; nishkama karma and anasakti (Pande and Naidu); svadharma; paths of action, knowledge, devotion, meditation; gunas; the chain from attention to ruin (2.62 to 2.63). 3. Samkhya-Yoga: purusha and prakriti; mind as part of nature; triguna; Patanjali's definition, five vrittis, abhyasa and vairagya, five kleshas, eight limbs, bhumis. 4. Buddhism: Four Noble Truths as medical model; Eightfold Path; three marks; five skandhas; three poisons and brahmaviharas; Abhidhamma; samatha and vipassana; Tihar example. 5. Modern links: mindfulness-based therapies, yoga therapy, CBT parallels, wisdom research (Jeste and Vahia). 6. Critique: testability, translation, secularisation of practices. 7. Conclusion."
-}
-:::
+1. **Open** with the common aim: to end suffering by changing the mind.
+2. **Gita**: Arjuna's despair, nishkama karma, the person of steady wisdom, the chain from attention to ruin.
+3. **Samkhya and Yoga**: purusha and prakriti, the gunas, Patanjali's definition, vrittis, kleshas, eight limbs.
+4. **Buddhism**: the four truths as a doctor's method, the path in three groups, no fixed self, the gap between feeling and craving.
+5. **Compare**: Yoga has a watcher behind the mind, Buddhism has none.
+6. **Today**: mindfulness therapies, yoga as an addition to treatment, the anasakti scale.
+7. **Criticism**: what cannot be tested, and what is lost when a practice leaves its home.
 
 ### Q4. What is indigenous psychology? Discuss with Indian examples. (10 marks)
-:::widget reveal
-{
-  "prompt": "Plan, then reveal.",
-  "answer": "Kim and Berry's definition; reasons it arose (WEIRD samples, irrelevance); indigenisation from without and within (Enriquez, Sinha); emic, imposed etic and derived etic (Berry); Asian examples (kapwa, amae); Indian examples in a table (nurturant-task leader, socially oriented achievement, anasakti, guru-chela, familial self, lajja, deprivation); critiques (essentialism, narrow sources, romanticism, politics, testability); conclusion on cross-indigenous psychology."
-}
-:::
+1. **Define** it with Kim and Berry: native, not transported, designed for its people.
+2. **Why** it arose: narrow samples, tests that do not fit.
+3. **Two roads**: from without and from within, with an example of each.
+4. **Emic and etic**, and Berry's three steps.
+5. **India**: the nurturant-task leader, anasakti, guru and chela, lajja.
+6. **Critics**: one fixed India, narrow sources, politics. End with comparing local psychologies.
 
 ### Q5. Explain ontology, epistemology and methodology, and compare the major paradigms of psychology. (10 marks)
-:::widget reveal
-{
-  "prompt": "Plan, then reveal.",
-  "answer": "Define paradigm (Kuhn) and the three questions; table of positivism, post-positivism, critical perspective, social constructionism, existential phenomenology and co-operative inquiry; the crisis of logical empiricism (operationism, Koch, Gergen, Harré and Secord) and the replication crisis; Indian paradigms (consciousness as fundamental, pramanas, first-person methods, vidya and avidya, para and apara vidya, self-knowledge); conclusion on methodological pluralism and mixed methods."
-}
-:::
+1. **Define** paradigm with Kuhn, and give the three questions in plain words.
+2. **One topic, several paradigms**: take exam anxiety through all six.
+3. **Two crises**: too narrow, and not reliable.
+4. **Indian answers**: consciousness as basic, the pramanas, a trained mind, higher and lower knowledge.
+5. **Close**: choose the method that fits the question, and say what you assume.
 
 ## 4.2 Short notes and viva [core]
-Frame: **definition, three or four key points, one example, one line of significance.**
+A short note has four parts: what it is, three or four main points, one example, and why it matters. Say yours aloud before you open each one.
 
+### Bose
 :::widget reveal
-{
-  "prompt": "Short note: Girindrasekhar Bose",
-  "answer": "Calcutta psychiatrist and psychologist (1887 to 1953); early doctorate on repression (1921); founded the Indian Psychoanalytical Society (1922); corresponded with Freud from 1921; head of the Calcutta department; founded Lumbini Park Mental Hospital (1940) and Samiksha (1947). Theory of the opposite wish: wishes come in pairs, one expressed and one repressed. Significance: the first original non-Western psychoanalyst, who challenged Freud on equal terms."
-}
+{"prompt":"Short note: Girindrasekhar Bose","answer":"He was a Calcutta doctor and psychologist (1887 to 1953). His thesis of 1921 was on repression. He founded the Indian Psychoanalytical Society in 1922, wrote to Freud for many years, led the Calcutta department and opened the Lumbini Park Mental Hospital in 1940. His theory of the opposite wish says that every wish has its opposite, and that one side is repressed. Why it matters: he was the first to rethink psychoanalysis from outside the West, and he argued with Freud as an equal."}
 :::
 
+### The pramanas
 :::widget reveal
-{
-  "prompt": "Short note: Pramanas",
-  "answer": "Valid means of knowledge in Indian epistemology. Nyaya accepts four: perception, inference, comparison, testimony. Mimamsa and Advaita add postulation and non-perception. Charvaka accepts only perception; Buddhists and Vaisheshika two; Samkhya-Yoga three. Inference rests on vyapti and is presented as a five-membered syllogism. Significance: a systematic theory of evidence, tested in both the general and the psychology papers."
-}
+{"prompt":"Short note: Pramanas","answer":"A pramana is a valid means of knowledge. Nyaya accepts four: perception, inference, comparison and testimony. Some schools add postulation and non-perception. Charvaka accepts perception only. Inference rests on vyapti, the constant link between a sign and what it shows, such as smoke and fire. Example: a wife's report that her husband does not sleep is testimony, and your view that he is anxious is inference. Why it matters: it is a full theory of evidence, made long before modern research methods."}
 :::
 
+### The three gunas
 :::widget reveal
-{
-  "prompt": "Short note: Triguna",
-  "answer": "From Samkhya: prakriti, including the mind, consists of three qualities: sattva (clarity, balance), rajas (activity, passion) and tamas (inertia, dullness). All are always present; their balance changes with food, habit and practice. The Gita applies them to food, faith, action and character. Measured by the Vedic Personality Inventory and Indian scales. Not to be confused with Ayurvedic doshas. Significance: an indigenous personality model now tested empirically."
-}
+{"prompt":"Short note: Triguna","answer":"In Samkhya all of nature, the mind included, is woven of three qualities. Sattva is clear and calm, rajas is active and restless, tamas is heavy and dull. All three are always present, and the balance changes with food, habits, company and practice. The Gita applies them to food, faith and action. They are not the doshas of Ayurveda. Today they are measured with questionnaires, although the three factors do not always appear cleanly. Why it matters: it is an Indian idea of personality that can be tested."}
 :::
 
+### Gestalt psychology
 :::widget reveal
-{
-  "prompt": "Short note: Gestalt psychology",
-  "answer": "Founded by Wertheimer (phi phenomenon, 1912), Köhler and Koffka. The whole differs from the sum of its parts. Laws of organisation: proximity, similarity, closure, continuity, common fate, figure-ground, Prägnanz. Insight learning in Köhler's chimpanzees. Lewin's field theory extended it to social psychology. Significance: opposed structuralism and behaviourism and shaped perception and cognitive psychology."
-}
+{"prompt":"Short note: Gestalt psychology","answer":"It was founded by Wertheimer, Köhler and Koffka, and began with the phi phenomenon in 1912: two lights in turn are seen as one moving light. The whole is different from the sum of its parts. We group by proximity, similarity, closure, continuity and common fate, and we see the simplest form, Prägnanz. Köhler's ape Sultan showed insight. Lewin took the ideas to groups and motivation. Why it matters: it showed the limits of cutting experience into elements, and it still guides design and the study of perception."}
 :::
 
+### The nurturant-task leader
 :::widget reveal
-{
-  "prompt": "Short note: The nurturant-task leader",
-  "answer": "J. B. P. Sinha (1980). An effective leader in Indian organisations combines task orientation with nurturance (care, guidance, personal interest) that is contingent on performance, and gradually moves to participative style as subordinates mature. Rooted in hierarchical, personalised relationships (affection from seniors, deference from juniors). Significance: a leading example of indigenous organisational psychology."
-}
+{"prompt":"Short note: The nurturant-task leader","answer":"J. B. P. Sinha described this Indian style of leading in 1980. The leader insists on the task and also cares for the person. The care follows good work. As the junior grows, the leader shares more decisions. Example: a supervisor in a mill trains a new worker closely, praises good output, asks about his family, and a year later lets him plan the shift. Limits: care can become favouritism, and young urban teams may want less hierarchy. Why it matters: it is a theory built from Indian working life."}
 :::
 
+### The five sheaths
 :::widget reveal
-{
-  "prompt": "Short note: Panchakosha",
-  "answer": "From the Taittiriya Upanishad: five sheaths of the person, from outer to inner: annamaya (body), pranamaya (vital, breath), manomaya (mind and emotion), vijnanamaya (intellect, wisdom), anandamaya (bliss). Used in yoga therapy (the Integrated Approach to Yoga Therapy at S-VYASA) to plan care at every layer. Significance: a holistic model of the person comparable to biopsychosocial-spiritual frameworks."
-}
+{"prompt":"Short note: Panchakosha","answer":"The Taittiriya Upanishad pictures the person as five sheaths, from outside to inside: annamaya (body), pranamaya (breath and vital energy), manomaya (thoughts and feelings), vijnanamaya (wisdom and judgement) and anandamaya (joy). In yoga therapy at S-VYASA, treatment is planned for every layer. It resembles the approach that joins body, mind and society, and it adds a spiritual side. Why it matters: it gives an Indian picture of the whole person. It is a model for thinking, not a finding about anatomy."}
 :::
 
+### Quick viva
 :::viva
 Who opened the first psychology laboratory, and where? :: Wundt, Leipzig, 1879.
 Who named structuralism? :: Titchener.
@@ -632,956 +764,753 @@ What is the Pondicherry Manifesto? :: A 2002 statement calling for an Indian psy
 :::
 
 ## 4.3 Q&A bank · Starting [starting]
+Answer each question aloud first, with an example from your own life. Then open the answer.
 
 :::qa Why is psychology called a science, and what makes it different from common sense? [starting]
-### Short answer
-Psychology is a science because it tests its claims against **systematically collected, public evidence** using methods others can repeat. Common sense is often right, but it is untested, contradictory and shaped by bias.
+**In short:** a science tests its claims with evidence that others can check. Common sense does not test. It only remembers when it was right.
 
-### Four features of a scientific approach
-1. **Empirical**: claims are checked against observation, not authority.
-2. **Systematic**: data are collected with clear procedures and measures.
-3. **Public and repeatable**: methods are reported so others can check them.
-4. **Self-correcting**: findings are revised when better evidence appears, as the replication crisis showed.
+Four things make a study scientific:
 
-### Common sense versus evidence
-| Common-sense belief | What research shows |
-|---|---|
-| "Opposites attract" | Similarity predicts attraction far more |
-| "Venting anger gets it out of your system" | Venting tends to keep anger going |
-| "Birds of a feather flock together" and "opposites attract" | Proverbs contradict each other; only data can decide |
+1. It looks at **evidence**, not at who said it.
+2. It collects the evidence by a **plan**.
+3. It is **public**, so others can repeat it.
+4. It **corrects itself** when better evidence comes.
 
-### Example
-"Children from joint families are more secure." It sounds plausible, but whether it is true, for whom and under what conditions is an empirical question.
+Look at two proverbs: "Birds of a feather flock together" and "Opposites attract." Both sound wise, and they cannot both be the rule. Studies decided it: on the whole, similar people attract each other more. People also say that shouting "lets the anger out". Tested, it tends to keep anger alive.
+
+Take a sentence that you may hear at home: "Children from joint families are more secure." It may be true. For whom? Compared with whom? Measured how? The moment you ask these questions, you are doing psychology.
 :::
 
 :::qa Distinguish between correlational and experimental research, with an Indian example. [starting]
-### Short answer
-Correlational research **measures** two variables and asks whether they go together; experimental research **manipulates** one variable and randomly assigns people, so it can test cause.
+**In short:** a correlational study **measures** two things as they are. An experiment **changes** one thing and watches the other.
 
-### Comparison
-| Feature | Correlational | Experimental |
+| | Correlational | Experiment |
 |---|---|---|
-| Researcher's role | Measures | Manipulates the IV |
-| Assignment | None; people come as they are | Random assignment to groups |
+| The researcher | Measures only | Changes one variable |
+| Groups | People as they come | Formed by chance |
 | Can it show cause? | No | Yes, if well controlled |
-| Main threats | Reverse causation, third variables | Artificiality, demand effects |
-| When used | When manipulation is impossible or unethical | When cause is the question |
+| Weakness | Reverse cause, third variable | Can be artificial |
 
-### Indian example
-- **Correlational**: in schools in Rajasthan, students who eat the midday meal score higher on attention tests. But poorer children may also miss school more, so other factors could explain it.
-- **Experimental**: randomly assign schools to receive breakfast or not, then compare attention scores. Now a difference can be attributed to the breakfast.
+In some schools in Rajasthan, children who eat the midday meal pay better attention. Does the meal do it? Perhaps children who come every day both eat and learn more. That was **correlational**.
+
+Now let chance decide which schools add a breakfast this term and which begin next term. Compare attention at the end. That is an **experiment**. A difference can now be put down to the breakfast. And nobody is denied food for good, because the second group only waits.
 :::
 
 :::qa What did Wundt contribute to psychology, and why is he often misunderstood? [starting]
-### Short answer
-Wundt founded the first formal psychology laboratory (Leipzig, 1879), trained the first generation of psychologists and made psychology an experimental science. He is often wrongly presented as a structuralist, because his student Titchener reshaped his ideas.
+**Wilhelm Wundt** founded the first formal laboratory for psychology, in Leipzig in 1879. He gave the new science a journal, a textbook and students from many countries.
 
-### Contributions
-- The laboratory and the first psychology journal.
-- Reaction-time and psychophysical experiments with brief, controlled self-reports.
-- **Voluntarism**: the mind actively organises experience (apperception).
-- The **tridimensional theory of feeling**: pleasant-unpleasant, tension-relaxation, excitement-calm.
-- **Folk (cultural) psychology**: higher mental processes must be studied through language, myth and custom.
+His ideas were wider than most books say:
 
-### The misunderstanding
-| Popular view | More accurate view |
+- **Voluntarism**: the mind actively selects and organises.
+- **Feelings** vary along three lines: pleasant or unpleasant, tense or relaxed, excited or calm.
+- **Cultural psychology**: language, myth and custom cannot be studied in a laboratory.
+
+| People say | More exactly |
 |---|---|
-| Wundt founded structuralism | Titchener named structuralism; Wundt called his system voluntarism |
-| He only used introspection | He relied mostly on measured reactions, with limited self-report |
-| He ignored culture | He wrote ten volumes on cultural psychology |
+| He founded structuralism | Titchener did |
+| He only used introspection | He mostly used reaction times and simple judgements |
+| He ignored culture | He wrote ten volumes about it |
+
+The mistake began with his student **Titchener**, who brought Wundt to America and presented him as a man of elements. For decades, few people who wrote in English checked the German.
 :::
 
 :::qa What do the three gunas and the five koshas tell us about the person? [starting]
-### Short answer
-The **gunas** describe the **qualities** that colour all mental life (clarity, activity and inertia, in shifting balance), while the **koshas** describe the **layers** of the person, from body to bliss. Together they give a holistic, change-oriented picture.
+**In short:** the gunas describe the **quality** of the mind right now. The koshas describe its **layers**.
 
-### The gunas
-| Guna | In the mind | Increased by (traditional view) |
-|---|---|---|
-| Sattva | Clarity, calm, kindness | Fresh food, study, good company, meditation |
-| Rajas | Drive, restlessness, desire | Stimulants, competition, overwork |
-| Tamas | Dullness, confusion, inertia | Heavy food, oversleeping, neglect |
+**The gunas.** Sattva is clear and calm. Rajas is driven and restless. Tamas is heavy and dull. All three are in everyone. By tradition, food, company, sleep and practice shift the balance.
 
-### The koshas, outer to inner
-Annamaya (body), pranamaya (breath and energy), manomaya (mind and emotion), vijnanamaya (intellect and wisdom), anandamaya (bliss).
+**The koshas**, from outside in: body, breath and energy, thoughts and feelings, wisdom, joy.
 
-### What they add to psychology
-- A person is not only a mind in a body but **layers that affect each other**: poor sleep (body) disturbs breath and mood.
-- Change is possible at every layer.
-- Yoga therapy and some Indian personality measures use these ideas, which can then be tested empirically.
+Take Harsh, who sleeps four hours before an exam. The body layer is tired, so the breath is shallow, the mood is low, and judgement is poor. One layer pulls the others with it. In the language of the gunas, rajas at midnight has become tamas by noon.
+
+What do they add to psychology? A whole picture of the person, and the hope that one can begin **at any layer**. Both can be turned into questions and tested. Neither is a map of organs, and neither replaces a diagnosis.
 :::
 
 :::qa List the six darshanas and say what each contributes to psychology. [starting]
-### Short answer
-The six classical systems come in three pairs, and each pair offers something different: **logic and knowledge** (Nyaya-Vaisheshika), **mind and its discipline** (Samkhya-Yoga) and **duty and the self** (Mimamsa-Vedanta).
+They come in three pairs. All six accept the authority of the Vedas.
 
-### Table
-| System | Main idea | Psychological relevance |
-|---|---|---|
-| Nyaya | Valid means of knowledge (pramanas), logic | Theory of evidence and reasoning |
-| Vaisheshika | Categories of reality, atoms | Early classification of experience |
-| Samkhya | Purusha and prakriti; the gunas | A model of mind as part of nature, and personality qualities |
-| Yoga | Disciplining the mind | Attention, mental states, practice and detachment |
-| Mimamsa | Ritual, duty, interpretation of texts | Theories of meaning and action |
-| Vedanta | The self (atman) and Brahman | Models of self, consciousness and identity |
+{rows}
+| System | What psychology can take from it |
+|---|---|
+| **Nyaya** | How we know, and how to reason |
+| **Vaisheshika** | Sorting reality into kinds |
+| **Samkhya** | Consciousness and nature, the three gunas |
+| **Yoga** | Training attention, states of the mind |
+| **Mimamsa** | Duty, action, the meaning of texts |
+| **Vedanta** | The self and consciousness |
 
-Add the heterodox systems (Buddhism, Jainism and Charvaka) for a complete answer.
+For a complete answer, add the three that do **not** accept the Vedas: Buddhism, Jainism and Charvaka.
+
+To remember the pairs, think of three jobs. Nyaya and Vaisheshika **think clearly**. Samkhya and Yoga **train the mind**. Mimamsa and Vedanta ask about **duty and the self**.
 :::
 
 :::qa State the four goals of psychology and give one example of each from Indian life. [starting]
-### Short answer
-Psychology aims to **describe, explain, predict and control (or change)** behaviour and mental processes.
+The goals are to **describe, explain, predict** and **control or change**. Take one problem through all four: poor sleep in a hostel in Delhi.
 
-### Goals with examples
-| Goal | Question | Example |
-|---|---|---|
-| Describe | What happens, and how often? | How many college students in Delhi report poor sleep before exams? |
-| Explain | Why does it happen? | Is poor sleep linked to phone use at night, anxiety or hostel noise? |
-| Predict | When or in whom will it happen? | Which first-year students are most likely to struggle with sleep? |
-| Control or change | Can we improve it? | Does a sleep-hygiene workshop improve sleep and marks? |
+| Goal | The question |
+|---|---|
+| **Describe** | How many students sleep badly before exams? |
+| **Explain** | Is it phones, worry or noise? |
+| **Predict** | Which new students are likely to have trouble? |
+| **Change** | Does a short sleep course help? |
 
-### How they connect
-- Good description makes explanation possible.
-- A good explanation allows prediction.
-- Prediction and explanation guide change.
+Each goal stands on the one before it. If you begin with the last, you may sell a course for a problem that nobody has measured.
 
-### Ethical note
-"Control" in psychology means helping people change for their benefit, with consent, not manipulation.
+"Control" is an unlucky word. In psychology it means helping, with the person's consent. It never means pulling strings behind someone's back.
 :::
 
 :::qa Explain one behaviour from five psychological perspectives. [starting]
-### Short answer
-Each perspective asks a different question, so together they give a fuller explanation. Take a student who **copies in exams**.
+Take a student who **copies in an exam**. Ask five people why.
 
-### Five perspectives
-| Perspective | Explanation of copying |
+{rows}
+| Perspective | Its answer |
 |---|---|
-| Biological | Stress hormones and immature impulse control under pressure |
-| Behavioural | Copying was reinforced before: it worked and was never caught |
-| Cognitive | Beliefs such as "everyone does it" and "marks matter more than learning" |
-| Psychodynamic | Fear of a harsh parent's disapproval drives avoidance of failure at any cost |
-| Sociocultural | High-stakes exams, coaching culture, peer norms and lax invigilation |
+| **Biological** | Under stress, control of impulses is weaker, and he is still young |
+| **Behavioural** | It worked last time, and nobody caught him |
+| **Cognitive** | "Everyone does it. Marks matter, learning doesn't" |
+| **Psychodynamic** | He fears his father's contempt more than being caught |
+| **Sociocultural** | One exam decides his future, and the guards look away |
 
-### Using the perspectives
-- They are not rivals but **levels** of one explanation.
-- Interventions follow: reduce pressure (sociocultural), change beliefs (cognitive), remove the reinforcement (behavioural).
+None of them is **the** reason. Together they are an explanation. Each one also suggests a remedy: calmer exams, consequences that really follow, a talk about beliefs, help with the fear, a fairer system.
 
-### Exam tip
-Name the perspective, its key question and its main method for full marks.
+In an answer, name the perspective, the question that it asks and one example. Then say in one sentence how they fit together.
 :::
 
 :::qa How do a psychiatrist, a clinical psychologist and a counsellor differ in India? [starting]
-### Short answer
-They differ in **training, legal registration and what they are allowed to do**.
+They differ in training, in registration and in what they may do.
 
-### Comparison
-| Feature | Psychiatrist | Clinical psychologist | Counsellor |
-|---|---|---|---|
-| Training | MBBS plus MD or DNB in psychiatry | MA or MSc in psychology plus an RCI-recognised clinical qualification (M.Phil, now the two-year clinical master's) or PsyD | MA in psychology or counselling, or a diploma |
-| Registration | Medical council | Rehabilitation Council of India | No specific licence at present |
-| Can prescribe | Yes | No | No |
-| Main work | Diagnosis, medicines, ECT, admission | Assessment, psychological testing, psychotherapy | Guidance and support for everyday problems |
-| Typical setting | Hospitals, clinics | Hospitals, clinics, rehabilitation, private practice | Schools, colleges, NGOs, workplaces |
+{rows}
+| | Training and register | Main work |
+|---|---|---|
+| **Psychiatrist** | MBBS, then MD or DNB in psychiatry. Medical council | Diagnosis, medicines, admission |
+| **Clinical psychologist** | A professional training recognised by the RCI, on its register | Assessment, testing, therapy. No medicines |
+| **Counsellor** | Usually a master's degree or a diploma | Support with life problems and decisions |
 
-### Why it matters
-Clients and families often confuse the roles. Entrance interviews often ask you to explain them, and the Mental Healthcare Act 2017 recognises RCI-registered clinical psychologists as mental health professionals.
+The Mental Healthcare Act 2017 counts registered clinical psychologists among mental health professionals. The names of the courses have changed several times. The old MPhil has given way to a two-year master's degree, so check the current notice of the RCI. Rules for other psychologists are also being built up.
+
+A practical tip for families: ask for the registration number. And whoever they meet first, a person who is suicidal or has lost touch with reality needs a psychiatrist or a hospital **the same day**.
 :::
 
 :::qa What is introspection, why did it decline, and is it still used? [starting]
-### Short answer
-Introspection is **looking inward and reporting one's conscious experience**. It declined because trained observers disagreed and disputes could not be settled, but careful self-report is still central to psychology.
+**Introspection** is looking at your own experience and reporting it. **Wundt** used short, controlled reports. **Titchener** trained observers to cut an experience into elements.
 
-### History
-| Period | Use |
-|---|---|
-| Wundt | Brief, controlled reports alongside reaction times |
-| Titchener | Detailed analysis of experience into elements by trained observers |
-| Würzburg school | "Imageless thought" findings that clashed with Titchener's |
-| Behaviourism | Rejected introspection as unscientific |
+It declined for three reasons:
 
-### Why it declined
-- No way to check one person's report against another's.
-- Training could bias reports.
-- People often cannot report the causes of their behaviour.
+1. When two observers disagreed, **nobody could decide**.
+2. Training taught people what they were supposed to find.
+3. We often do **not know** why we do something. We make up a reason that sounds good.
 
-### Modern forms
-- Questionnaires and interviews.
-- Think-aloud protocols in problem-solving research.
-- Experience sampling via phone prompts.
-- Trained first-person reports in meditation research, combined with brain measures.
+In Würzburg, observers even reported thoughts without any image. Titchener said that this was impossible. The quarrel never ended, and the behaviourists threw the method out.
+
+It is not dead. Every questionnaire asks you to look inside. In **think-aloud** studies, people speak while they solve a problem. A phone may ask you five times a day how you feel. Meditators' reports are compared with measures of the brain. Today we ask smaller questions, closer to the moment, and we check the answers against something else.
 :::
 
 :::qa Evaluate the case study method with examples. [starting]
-### Short answer
-A case study is an **in-depth study of one person, group or event**. It gives rich detail and can challenge theories, but it cannot show cause or be safely generalised.
+A **case study** looks deeply at one person, group or event.
 
-### Strengths and limits
+{lists}
 | Strengths | Limits |
 |---|---|
-| Rich, detailed information | No control group |
-| Studies rare conditions | Hard to generalise |
-| Generates hypotheses | Researcher bias in selection and interpretation |
-| Can disprove a universal claim | Often relies on memory and retrospective reports |
+| Rich detail | No comparison group |
+| Reaches what is rare | One person is not everyone |
+| Gives new ideas | The writer may see what he hopes to see |
+| Can overturn a rule | Often leans on memory |
 
-### Famous cases
-- **Phineas Gage**: frontal lobe damage and personality change.
-- **H.M.**: amnesia after removal of the hippocampus, showing different memory systems.
-- **Freud's cases**: the basis of psychoanalysis, criticised for selective reporting.
+**H.M.** could make no new lasting memories after an operation, and still he learned new movements. One man showed that memory is not one thing. **Phineas Gage** taught people to ask what the front of the brain does, though the story has been made more dramatic over time. **Freud** built a theory on cases, and chose himself what to report.
 
-### Indian use
-Case studies are central in clinical training (case presentations) and in studies of rare disorders or unusual healing practices.
+So one case can **disprove** "all". It can never **prove** "all". In India you will write cases from your first posting. Describe before you explain, protect the person's identity, and ask for consent.
 :::
 
 :::qa Compare cross-sectional and longitudinal designs. [starting]
-### Short answer
-A **cross-sectional** design compares different age groups at one time; a **longitudinal** design follows the same people over time. The first is quick but confuses age with generation; the second shows real change but is slow and costly.
+**Cross-sectional**: different ages, one day. **Longitudinal**: the same people, many years.
 
-### Comparison
-| Feature | Cross-sectional | Longitudinal |
+| | Cross-sectional | Longitudinal |
 |---|---|---|
-| Who | Different people of different ages | Same people repeatedly |
-| Time | One occasion | Years or decades |
-| Cost | Low | High |
-| Main problem | Cohort effects | Dropout, practice effects, ageing of the measures |
-| Shows | Age differences | Individual change and stability |
+| People | Different ones at each age | The same ones |
+| Cost | Low, quick | High, slow |
+| Main problem | Generations differ | People drop out |
+| Shows | Differences between ages | Change in a person |
 
-### A combined option
-**Sequential (cohort-sequential) designs** follow several age groups over time, separating age from cohort effects.
+You ask people of 15, 35 and 55 in Bengaluru about their phones. The oldest use them least. Is that **age**? Or is it that they met their first smartphone at 40? You cannot tell. This is the **cohort effect**. If you follow the 15-year-olds for twenty years, you will know. You will also be twenty years older.
 
-### Example
-Comparing smartphone use in 15-, 35- and 55-year-olds in Bengaluru today (cross-sectional) confuses age with growing up with or without smartphones; following 15-year-olds for 20 years (longitudinal) does not.
+A **sequential** design joins the two: it follows several age groups for a few years. That is often the wisest choice.
 :::
 
 :::qa How did rationalism and empiricism shape the nature-nurture debate? [starting]
-### Short answer
-**Rationalists and nativists** (Plato, Descartes, Kant) held that some knowledge or mental structure is inborn; **empiricists** (Locke, Hume, the associationists) held that knowledge comes from experience. Modern psychology treats both as interacting.
+The question is old: does the mind bring something with it, or does it get everything from outside?
 
-### Comparison
-| Position | Key thinkers | Claim | Modern descendants |
-|---|---|---|---|
-| Rationalism and nativism | Plato, Descartes, Kant | Inborn ideas or categories organise experience | Chomsky's language faculty, evolutionary psychology, infant core knowledge |
-| Empiricism | Locke, Hume, Hartley, the Mills | The mind starts as a blank slate; ideas form by association | Behaviourism, learning theory, connectionism |
+- **Rationalists and nativists**, such as Plato, Descartes and Kant, said that it brings something with it.
+- **Empiricists**, such as Locke and Hume, said that experience writes on an empty sheet.
 
-### Today's view
-- Genes and environment **interact**: genes affect which environments people seek and how they respond.
-- Epigenetics shows environment can change gene expression.
+You can still see the two families. Chomsky, who said that children are born ready for language, stands with the first. The behaviourists stand with the second.
 
-### Example
-Language: children are born ready to learn language (nature) but learn Gujarati, Tamil or English depending on what they hear (nurture).
+**Today** the question "Which one?" has been given up. Take language. A baby in Surat is born ready to learn any language. She learns Gujarati because she hears it. Without the first there would be no words, and without the second also none.
+
+The two also change each other. A lively child gets more conversation, and conversation makes her livelier. Experience can even influence which genes are active. So ask **how** they work together, not how much per cent belongs to each.
 :::
 
 :::qa Explain Weber's law and Fechner's law with numerical examples. [starting]
-### Short answer
-**Weber's law**: the just noticeable difference (JND) is a constant **proportion** of the original stimulus. **Fechner's law**: sensation grows with the **logarithm** of stimulus intensity, so equal ratios feel like equal steps.
+**Weber's law** is about the smallest difference that you can notice. It is a fixed **share** of what was there. For lifted weights the share is about 2 per cent.
 
-### Weber's law worked
-| Original weight | Weber fraction (2%) | JND |
-|---|---|---|
-| 100 g | 0.02 | 2 g |
-| 500 g | 0.02 | 10 g |
-| 2,000 g | 0.02 | 40 g |
+| You hold | You notice a change of |
+|---|---|
+| 100 grams | 2 grams |
+| 500 grams | 10 grams |
+| 2,000 grams | 40 grams |
 
-### Fechner's law in words
-Doubling a light's intensity adds a step in brightness; doubling again adds another equal step. Sensation rises quickly at first and then slowly.
+**Fechner's law** goes further: sensation grows with the **logarithm** of the intensity. In simple words, equal **multiplying** feels like equal **steps**. Go from 10 lamps to 20, and it is a step brighter. For the next equal step you need 40, not 30. Then 80.
 
-### Limits
-- Weber fractions differ by sense and break down at extremes.
-- Stevens later proposed a power law that fits some senses better.
+**Limits.** The share differs between senses. At very weak and very strong levels the law fails. Later, S. S. Stevens offered a different formula, a power law, that fits many senses better.
 
-### Significance
-Fechner showed the mind could be measured, a founding step for experimental psychology.
+**Why it matters.** Kant had doubted that the mind could be measured. Fechner measured a part of it.
 :::
 
 :::qa How does Indian psychology differ in emphasis from mainstream Western academic psychology? [starting]
-### Short answer
-Indian psychology centres on **consciousness, the self and transformation**, and accepts trained **first-person** methods; mainstream academic psychology centres on **explaining and predicting behaviour** with third-person methods. The contrast is one of emphasis, not a wall.
+They ask different first questions. One asks, "What do people do, and why?" The other asks, "Who is it that suffers, and how can that end?"
 
-### Comparison
-| Aspect | Mainstream academic psychology | Indian psychology |
+| | Mainstream academic | Indian |
 |---|---|---|
-| Central topic | Behaviour and cognition | Consciousness and self |
-| Aim | Explain, predict, change | Understand and transform; freedom from suffering |
-| Self | A construct (self-concept) | Layers, with a deeper witnessing self in some schools |
-| Method | Experiments, surveys, tests | Also meditation, self-inquiry, ethical discipline |
-| Wellbeing | Satisfaction, adjustment | Equanimity, non-attachment, wisdom |
+| At the centre | Behaviour and thinking | Consciousness and the self |
+| Aim | Explain, predict, help | Understand and transform |
+| Method | Tests and experiments | Also meditation, self-inquiry |
+| A good life | Satisfaction, adjustment | Steadiness, letting go, wisdom |
 
-### Overlaps
-- Mindfulness, acceptance and compassion therapies draw on Indian and Buddhist practice.
-- Contemplative research uses both first- and third-person methods.
+They already meet. Mindfulness went from monasteries into hospitals, and is studied there with ordinary trials.
 
-### Caution
-"Western" and "Indian" are broad labels; each contains many traditions and debates.
+Two cautions. "Western" and "Indian" are large boxes with quarrels inside: Buddhism and Vedanta do not agree on whether there is a self at all. And it is an **emphasis**, not a wall. William James was deeply interested in the inner life, and the Charvakas trusted only what the senses show.
 :::
 
 :::qa What are the basic ethical principles of psychological research? [starting]
-### Short answer
-Research must **respect participants' autonomy, avoid harm, protect privacy and be honest**. Key rules are informed consent, the right to withdraw, confidentiality, minimal harm and debriefing.
+Respect the person, do no harm, protect what they tell you, and be honest.
 
-### Principles
-| Principle | What it requires | Example |
-|---|---|---|
-| Informed consent | Clear information and voluntary agreement | A consent form in the participant's language |
-| Right to withdraw | Leave at any time without penalty | A student can stop a survey midway |
-| Confidentiality | Protect identity and data | Code numbers instead of names |
-| Minimal harm | Avoid physical or psychological damage | No needless distress |
-| Deception and debriefing | Use deception only when essential; explain afterwards | Revealing the true aim after a study |
-| Special care for vulnerable groups | Extra protection for children, patients, prisoners | Parental consent plus child assent |
+{rows}
+| Principle | In practice |
+|---|---|
+| **Informed consent** | Clear information, in the person's language, and a free yes |
+| **Right to withdraw** | Leave at any time, without losing anything |
+| **Confidentiality** | Codes instead of names, data locked away |
+| **Little harm** | No needless distress, and help ready if it comes |
+| **Debriefing** | If people were misled, explain afterwards |
+| **Extra care** | Children need a parent's consent **and** their own yes |
 
-### History
-Studies such as Milgram's obedience research and the Little Albert study pushed these rules into place. In India, ethics committees follow national guidelines for health research.
+These rules have a history. "Little Albert" was made afraid and never helped. In Milgram's studies people believed that they were hurting someone. Today an **ethics committee** must approve a study before it begins, and in India the national guidelines of the ICMR apply.
+
+A point that students forget: a teacher's own students, or a doctor's own patients, may not feel free to say no. Someone else should ask them.
 :::
 
 ## 4.4 Q&A bank · Beginner [beginner]
+These questions use the schools and the Indian systems. Compare fairly, then say what you think.
 
 :::qa Compare structuralism and functionalism on subject matter, method, aims and legacy. [beginner]
-### Short answer
-Structuralism asked **what consciousness is made of** and used trained introspection; functionalism asked **what consciousness is for** and used many methods to study adaptation. Functionalism proved more lasting because it opened psychology to applied work.
+**In short:** structuralism asked what the mind is **made of**. Functionalism asked what it is **for**.
 
-### Comparison
-| Dimension | Structuralism | Functionalism |
+| | Structuralism | Functionalism |
 |---|---|---|
-| Key figures | Titchener (Cornell) | James, Dewey, Angell, Carr (Chicago) |
-| Subject matter | Elements of conscious experience | Mental acts and their adaptive use |
-| Method | Analytic introspection by trained observers | Introspection plus objective observation, tests, animal and child studies |
-| Influence | Darwin played no role | Strongly Darwinian |
-| Aim | Pure science of mind | Practical application as well as science |
-| Fate | Ended with Titchener in 1927 | Absorbed into mainstream American psychology |
+| People | Titchener | James, Dewey, Angell, Carr |
+| Subject | Elements of experience | Mental life and its use |
+| Method | Trained introspection | Many: watching, tests, animals |
+| Aim | Pure science | Science and practical use |
 
-### Legacy
-- Structuralism: made psychology experimental; a clear target for later schools.
-- Functionalism: individual differences, testing, educational and applied psychology, and the bridge to behaviourism.
+Think of a clock. The structuralist takes it apart and lists the wheels. The functionalist asks how it helps people to come on time.
+
+**What remains?** Structuralism showed that inner life can be studied in a laboratory, and gave the others a clear opponent. It ended soon after Titchener died in 1927. Functionalism did not end. It dissolved into everything else: school psychology, testing, work psychology. Its interest in useful behaviour also prepared the way for **behaviourism**.
 :::
 
 :::qa Why did behaviourism give way to the cognitive revolution? [beginner]
-### Short answer
-Behaviourism made psychology objective and produced effective therapies, but it could not explain **language, problem solving, memory and expectation** without talking about inner processes. New ideas from computing, linguistics and information theory gave psychologists a scientific way to study the mind again.
+Behaviourism had promised to explain everything without the mind. Four things would not fit.
 
-### What behaviourism could not explain
-1. **Language**: children produce sentences they have never heard; reinforcement alone cannot explain this.
-2. **Latent learning**: rats learn mazes without reward, implying inner maps.
-3. **Insight**: sudden solutions without trial and error.
-4. **Memory limits**: the capacity of short-term memory needed an inner system.
+1. **Language.** A child says, "I goed there." Nobody has taught or rewarded that. She has found a rule.
+2. **Latent learning.** Tolman's rats knew the way before any reward came.
+3. **Insight.** Sultan sat still, and then solved it at once.
+4. **Memory.** That we can hold only a few items says something about an inner system.
 
-### What made the shift possible
-| Source | Contribution |
-|---|---|
-| Computer science | The mind as an information processor; programs that solve problems |
-| Linguistics | Chomsky's generative grammar and his critique of Skinner's account of language |
-| Information theory | Measuring capacity and channels |
-| Neo-behaviourists | Tolman's intervening variables and cognitive maps |
+A better picture was also ready. The **computer** showed that a machine can take in, store and transform information, and that nobody calls it a ghost. **Chomsky** brought grammar, and engineers brought the measuring of information. **Tolman** had already given permission to speak of maps.
 
-### Balanced conclusion
-Behaviourism did not vanish: its methods and therapies remain. Cognitive psychology kept its rigour while readmitting the mind.
+So the mind returned, with stricter manners. Cognitive psychology kept the behaviourists' care: it draws conclusions about thought from reaction times and errors, not from opinions. And behaviour therapy is still among the best treatments that we have.
 :::
 
 :::qa How does Patanjali's model of the mind compare with modern cognitive-behavioural ideas? [beginner]
-### Short answer
-Both see suffering as rooted in **how the mind works**, both describe recurring mental patterns that can be changed with practice, and both value attention. They differ in their final aims and in their view of the self.
+Both say that much suffering comes from the way the mind works, and that practice can change it. Their final goals differ.
 
-### Parallels
-| Patanjali | Modern parallel |
+{rows}
+| Patanjali | A modern neighbour |
 |---|---|
-| Vrittis (fluctuations), including viparyaya (error) | Automatic thoughts and cognitive distortions |
-| Kleshas: raga (attachment) and dvesha (aversion) | Approach and avoidance; craving and avoidance cycles |
-| Abhyasa (steady practice) | Repeated practice and homework |
-| Vairagya (non-attachment) | Acceptance and defusion |
-| Five mental states, from scattered to one-pointed | Mind-wandering versus sustained attention |
-| Samskaras (deep impressions) | Schemas and habits |
+| **Viparyaya**, error | Distorted thoughts |
+| **Raga and dvesha** | Craving and avoiding |
+| **Abhyasa**, steady practice | Homework, repetition |
+| **Vairagya**, letting go | Acceptance, stepping back from a thought |
+| From scattered to one-pointed | Wandering and steady attention |
 
-### Differences
-- **Aim**: CBT aims at symptom relief and functioning; yoga aims at liberation (kaivalya).
-- **Self**: Yoga posits a witnessing consciousness (purusha) separate from the mind; CBT makes no such claim.
-- **Method**: CBT tests thoughts against evidence; yoga stills them through practice.
+**Where they part.** CBT wants you to feel and live better. Yoga wants final freedom. CBT **examines** a thought: is it true? Yoga lets it **become quiet**. And Yoga says that behind the mind there is a pure watcher. CBT says nothing about that.
 
-### Why it matters
-Mindfulness and acceptance therapies sit between the two, which helps explain their appeal in India.
+Mindfulness and acceptance therapies stand between them. Neighbours are not twins, so avoid the sentence "Patanjali discovered CBT". It is unfair to both.
 :::
 
 :::qa Explain the Nyaya theory of pramanas and its relevance to research methods. [beginner]
-### Short answer
-Nyaya holds that valid knowledge comes through four **pramanas**: perception, inference, comparison and testimony. These correspond closely to the sources of evidence a researcher uses.
+A **pramana** is a valid way to know. Nyaya accepts four. Each has a place in a modern study.
 
-### The four pramanas
-1. **Pratyaksha (perception)**: from indeterminate (bare awareness) to determinate (recognised and named).
-2. **Anumana (inference)**: from a sign that has an invariable connection (vyapti) with what it shows, set out in a five-step syllogism for others.
-3. **Upamana (comparison)**: learning what a new term refers to through a described likeness.
-4. **Shabda (testimony)**: reliable words of an expert.
-
-### Mapping to research
-| Pramana | Research equivalent |
+{rows}
+| Pramana | In a study |
 |---|---|
-| Perception | Observation and measurement |
-| Inference | Drawing conclusions from data with clear rules; avoiding faulty reasons (hetvabhasa) |
-| Comparison | Analogy and model-building |
-| Testimony | Literature review and expert consensus, judged for reliability |
+| **Perception** | Observing and measuring |
+| **Inference** | Drawing a conclusion from the data |
+| **Comparison** | Using a model or an analogy |
+| **Testimony** | Reading earlier work, asking experts |
 
-### Example of a fallacy
-"This therapy works because many famous people use it" is an **inconclusive reason**: fame does not invariably go with effectiveness.
+Inference rests on **vyapti**, a link that always holds. Researchers know the problem well: does this score **always** go with depression, or only often? Mostly it is "often", and so we need statistics.
+
+Nyaya also collected **false reasons**. "This therapy works, because film stars use it." Being used by film stars also goes with things that do not work. The reason is inconclusive.
+
+There is one difference. Nyaya wanted certain knowledge. Modern science offers **probable** knowledge and says how probable. On another point they agree: testimony is only as good as the witness.
 :::
 
 :::qa Compare the Buddhist and Vedantic views of the self. [beginner]
-### Short answer
-Vedanta teaches an **unchanging true self (atman)**, ultimately one with Brahman, behind the changing mind; Buddhism teaches **no fixed self (anatta)**, only five changing aggregates. Both agree that ordinary identification with body and mind causes suffering.
+**In short:** Vedanta finds an unchanging self behind the changing mind. Buddhism looks in the same place and finds only change.
 
-### Comparison
-| Point | Vedanta (especially Advaita) | Buddhism |
+| | Advaita Vedanta | Buddhism |
 |---|---|---|
-| The self | Atman: pure, unchanging consciousness | No permanent self; the person is five skandhas |
-| Cause of suffering | Avidya: mistaking the self for body and mind | Craving rooted in ignorance of impermanence and no-self |
-| Liberation | Realising atman is Brahman | Nirvana: ending craving |
-| Main method | Self-inquiry, discrimination, devotion, meditation | The Eightfold Path, samatha and vipassana |
+| Self | Atman, unchanging | None that is fixed |
+| The person | Body and mind, and the self behind them | Five changing parts |
+| Why we suffer | We take body and mind for the self | We cling to what cannot last |
+| Freedom | Knowing that atman is Brahman | The end of craving |
 
-### Psychological relevance
-- Both encourage **observing thoughts without identifying with them**, the basis of decentring in mindfulness therapies.
-- The Buddhist model fits modern views of the self as a constructed process; the Vedantic model fits work on a witnessing awareness in long-term meditators.
+They agree on more than it seems. Both say, "You are **not** the angry thought." Both train a person to watch without grabbing. This is the step on which mindfulness therapies rest.
+
+For psychology the Buddhist view is near to modern ideas of the self as something that is constantly being **made**. Vedanta raises a question that nobody has solved: who, then, is aware of the making?
 :::
 
 :::qa Distinguish Watson's methodological behaviourism from Skinner's radical behaviourism. [beginner]
-### Short answer
-Watson said psychology should **ignore consciousness** because it cannot be observed scientifically. Skinner said private events such as thoughts **exist and are behaviour too**, governed by the same laws, though observable only to one person.
+**Watson** shuts the door on the inner world: you cannot observe it, so science must leave it alone. **Skinner** opens the door and says that inside there is more of the same. A thought is behaviour too. Only one person can see it.
 
-### Comparison
-| Feature | Methodological (Watson) | Radical (Skinner) |
+| | Watson, methodological | Skinner, radical |
 |---|---|---|
-| Inner events | Excluded from science | Included as private behaviour |
-| Learning model | Mainly classical conditioning | Mainly operant conditioning |
-| Explanation | Stimulus-response | Behaviour shaped by consequences |
-| Aim | Prediction and control | Prediction and control; designing environments |
-| Famous work | The 1913 manifesto; Little Albert | Schedules of reinforcement; teaching machines |
+| Thoughts and feelings | Left out | Included, as private behaviour |
+| Main kind of learning | Pairing of signals | Consequences |
+| Known for | Manifesto, Little Albert | Schedules of reinforcement |
 
-### Neo-behaviourist variety
-- Hull: formal drive-reduction theory.
-- Tolman: purposive behaviourism, cognitive maps and latent learning, which pointed towards cognitive psychology.
+A headache shows the difference. For Watson only "holds his head and groans" counts. For Skinner the ache is real, but it is not a **cause** hidden in the mind. It is one more event that needs an explanation.
 
-### Legacy
-Behaviour therapy, token economies, applied behaviour analysis for autism, and programmed instruction.
+"Radical" here means "to the root", not "extreme". Hull and Tolman went other ways. Tolman's maps led out of behaviourism. Skinner's work led to token systems and to applied behaviour analysis.
 :::
 
 :::qa Explain the Gestalt laws of perceptual organisation and Gestalt psychology's wider contribution. [beginner]
-### Short answer
-Gestalt psychology holds that **the whole is different from the sum of its parts**: we perceive organised patterns, not collections of sensations. Its laws describe how we group elements.
+The mind does not collect dots. It sees **forms**. The laws say how it groups.
 
-### The laws
-| Law | Meaning | Example |
+| Law | We group things that | You see it in |
 |---|---|---|
-| Proximity | Close items group together | Dots in pairs look like pairs |
-| Similarity | Similar items group | Rows of red and blue beads in a rangoli |
-| Closure | We complete gaps | A broken circle looks whole |
-| Continuity | We follow smooth paths | Crossing lines seen as two lines |
-| Common fate | Items moving together group | A flock of birds |
-| Figure-ground | Objects stand out from a background | The vase and faces picture |
-| Prägnanz | We see the simplest stable form | The overarching law |
+| **Proximity** | are near each other | Words, because of the gaps |
+| **Similarity** | look alike | The colours of a rangoli |
+| **Closure** | almost close | A circle with a gap |
+| **Continuity** | follow a smooth line | Two wires that cross |
+| **Common fate** | move together | A flock of birds |
+| **Figure and ground** | stand out | A kite in the sky |
 
-### Wider contribution
-- **Insight learning** in Köhler's chimpanzees.
-- **Lewin's field theory** and group dynamics.
-- Influence on cognitive psychology, perception research and design.
+Above them stands **Prägnanz**: we see the simplest, most stable form.
 
-### Critique
-The laws describe rather than explain, and brain-field theories proposed by Gestaltists were not supported.
+**Beyond perception,** Köhler showed insight in apes, and Lewin showed that behaviour depends on the person and the situation together. Designers of apps and road signs use the laws every day.
+
+**Criticism.** The laws describe, and they do not say why. The founders believed in electrical fields in the brain that match what we see. That was not confirmed.
 :::
 
 :::qa What are the core assumptions of humanistic psychology, and how has it been criticised? [beginner]
-### Short answer
-Humanistic psychology sees people as **free, growth-oriented and best understood through their own experience**. It was called the third force against behaviourism and psychoanalysis.
+It answers Freud and the behaviourists with one sentence: a person is **not a thing that is pushed**.
 
-### Core assumptions
-1. **Free will and responsibility**: people choose.
-2. **Growth tendency**: people strive towards self-actualisation (Maslow) or the actualising tendency (Rogers).
-3. **Subjective experience matters**: phenomenology.
-4. **The whole person**: not reduced to parts.
-5. **The relationship heals**: empathy, unconditional positive regard and congruence.
+Its assumptions are these. People can **choose**, and so are responsible. They tend to **grow**, if conditions allow. What counts is how the world looks **to them**. A person is a **whole**. And a certain kind of relationship heals: empathy, respect, honesty.
 
-### Contributions
-- Person-centred therapy and counselling skills.
-- Positive psychology's later focus on strengths.
-- Humanised education and nursing.
+**What it gave us.** The way we listen in counselling. Better teaching and nursing. The later interest in strengths.
 
-### Criticisms
-| Criticism | Point |
-|---|---|
-| Vague concepts | Self-actualisation is hard to define and test |
-| Optimistic bias | Underplays destructive tendencies |
-| Cultural bias | Centres individual growth over duty and community |
-| Weak research base | Relied on case studies and self-report early on |
+**What critics say**
+
+- "Self-actualisation" is hard to define and to measure.
+- It is too hopeful, and says little about cruelty.
+- It puts the single self above duty and family. For many people in India a good life looks different.
+- Early research was thin. Yet Rogers himself was among the first to record and study therapy sessions.
+
+A fair conclusion: weaker as a theory, very strong as an attitude.
 :::
 
 :::qa What are the "four founding paths" of academic psychology in postgraduate syllabi? [beginner]
-### Short answer
-The syllabus names **Wundt, Freud, James and Dilthey**: four distinct routes into psychology, from the laboratory, the clinic, pragmatic philosophy and the human sciences.
+Many Indian master's courses begin with four men who opened four doors.
 
-### The four paths
-| Founder | Path | Key idea |
+{rows}
+| Founder | His door | What came through it |
 |---|---|---|
-| Wundt | Experimental and physiological | Measured mental processes in the laboratory; cultural psychology for higher processes |
-| Freud | Clinical and depth | The unconscious, conflict and the talking cure |
-| James | Pragmatic and functional | Consciousness as a stream with adaptive functions; habit and self |
-| Dilthey | Interpretive human science | Understanding (Verstehen) meaning from within, not only explaining causes |
+| **Wundt** | The laboratory | Experimental and cognitive psychology |
+| **Freud** | The clinic | Psychodynamic therapy |
+| **James** | Everyday life and its uses | Functional and applied psychology |
+| **Dilthey** | Meaning and history | Qualitative and interpretive work |
 
-### Why include Dilthey?
-His distinction between **explaining** and **understanding** underlies qualitative, hermeneutic and phenomenological psychology and today's debates about paradigms.
+The surprise is **Wilhelm Dilthey**. He was a philosopher, and had no laboratory and no patients. He said that nature we **explain**, and people we must also **understand**.
 
-### Exam tip
-Link each path to a modern field: Wundt to cognitive and experimental psychology, Freud to psychodynamic therapy, James to functional and positive psychology, Dilthey to qualitative methods.
+Take grief. Wundt's followers would time and measure it. Freud would ask what is hidden. James would ask how it helps or hinders life. Dilthey would ask what this death **means** to this widow. You will need all four doors.
 :::
 
 :::qa Explain the psychology of the Bhagavad Gita and how it has been studied empirically. [beginner]
-### Short answer
-The Gita presents a model of **steady wisdom, duty and non-attached action** for handling distress and conflict. Indian researchers have turned concepts such as **anasakti** into measurable constructs.
+The Gita begins with a breakdown and ends with a decision. Between them lies a psychology.
 
-### Key ideas
-| Concept | Meaning |
-|---|---|
-| Vishada | Arjuna's despair: a picture of acute distress and indecision |
-| Sthitaprajna | A person of steady wisdom, unshaken by pleasure and pain |
-| Nishkama karma | Acting fully without attachment to results |
-| Svadharma | Duty suited to one's nature and role |
-| Paths | Action, knowledge, devotion and meditation |
-| Gunas | Qualities shaping food, faith, action and character |
+- **Vishada**: Arjuna's collapse. He shakes, his mouth is dry, he cannot act.
+- **Nishkama karma**: act fully, and let go of the result.
+- **Sthitaprajna**: a mind that stays steady in praise and blame.
+- **The chain**: dwelling on a thing leads to wanting it, then to anger, then to confusion, then to ruin.
+- **Paths**: action, knowledge, devotion, meditation.
 
-### Empirical work
-- **Anasakti**: measured as effort without concern for outcome and equanimity in success and failure; higher scores linked with less stress-related strain.
-- **Wisdom research**: comparisons with modern models found overlap in emotional regulation, insight and compassion.
-- **Guna measures**: inventories of sattva, rajas and tamas.
+**What has been studied?** Pande and Naidu built a scale for **anasakti**, non-attachment. People who scored higher reported less strain under stress. Others compared the Gita's wise person with modern models of wisdom and found much in common. The gunas have been made into questionnaires.
 
-### Critique
-Interpretations of an ancient text vary; constructs need careful definition and cross-cultural validation.
+**How strong is this?** It is a beginning. Most studies ask people about themselves, at one time. They cannot show that non-attachment protects. And the Gita can be read in many ways. A researcher has to say which reading he is testing.
 :::
 
 :::qa Compare Samkhya's dualism with Descartes' dualism. [beginner]
-### Short answer
-Both are dualist, but they draw the line in different places. Descartes separated **mind from body**; Samkhya separates **consciousness (purusha) from nature (prakriti)**, and puts the **mind inside nature**.
+Both say that there are two kinds of reality. They cut in different places.
 
-### Comparison
-| Feature | Descartes | Samkhya |
+| | Descartes | Samkhya |
 |---|---|---|
-| Two realities | Mind (thinking substance) and body (extended substance) | Purusha (pure consciousness) and prakriti (nature, made of gunas) |
-| Where is thought? | In the mind, separate from the body | In prakriti: buddhi, ahamkara and manas are natural |
-| Role of consciousness | Thinking itself | A witness that does nothing |
-| Interaction | Through the pineal gland | Proximity of purusha disturbs the balance of gunas |
-| Cause of suffering | Not a central concern | Confusing the witness with what it witnesses |
+| The two | Mind and body | Consciousness and nature |
+| Where is thinking? | In the mind | In **nature** |
+| Consciousness | It thinks | It only watches |
+| How do they meet? | In the pineal gland | By being near each other |
 
-### Psychological relevance
-- Samkhya anticipates the modern idea that **cognition can be explained mechanistically**, while leaving subjective awareness as a separate question.
-- Its witness idea parallels **decentring** in mindfulness-based therapies.
+Put a memory, a worry and a decision on the table. Descartes puts all three on the side of the soul. Samkhya puts all three on the side of nature, beside the stones, and leaves only the bare **seeing** on the other side.
+
+This sounds oddly modern. Science makes progress in explaining memory and decision by the brain. Why any of it is **felt** remains an open question. The old difficulty is shared by both: if the two are so different, how can they affect each other at all?
 :::
 
 :::qa How can the kleshas and the eight limbs be read as a model of mental health? [beginner]
-### Short answer
-The **kleshas** describe the roots of distress (ignorance, ego-identification, attachment, aversion and fear of death); the **eight limbs** describe a graded path from conduct and body to attention and absorption that weakens them.
+Read the kleshas as **causes** and the limbs as **treatment**.
 
-### Kleshas as causes
-| Klesha | Mental health reading |
+{rows}
+| Klesha | How it may look in a life |
 |---|---|
-| Avidya | Distorted perception of self and world |
-| Asmita | Over-identification with roles and results |
-| Raga | Craving and compulsive pursuit of pleasure |
-| Dvesha | Avoidance of pain and discomfort |
-| Abhinivesha | Fear of death and existential anxiety |
+| **Avidya** | He takes a passing mood for the truth |
+| **Asmita** | "I am my rank" |
+| **Raga** | One more drink, one more message |
+| **Dvesha** | He does not open the letter |
+| **Abhinivesha** | Fear of death spoils the day |
 
-### Eight limbs as treatment
-| Limbs | Modern parallel |
-|---|---|
-| Yama and niyama | Values, ethics, healthy routines |
-| Asana and pranayama | Exercise, breathing, arousal regulation |
-| Pratyahara | Reducing reactivity to triggers |
-| Dharana, dhyana, samadhi | Attention training and meditation |
+The limbs then work from outside in. **Yama and niyama** give a decent, regular life. **Asana and pranayama** settle the body and the breath. **Pratyahara** loosens the pull of triggers. **The last three** train attention.
 
-### Caution
-This is a framework, not a diagnostic system; yoga is an adjunct, not a replacement for treatment of moderate to severe disorders.
+It is a good framework for talking with a client who knows yoga. It is not a diagnosis, and it leaves out much: genes, poverty, violence. For moderate or severe illness, yoga is an **addition** to treatment and never a substitute. Do not tell anyone that he is ill because of his attachments. That is blame in Sanskrit.
 :::
 
 :::qa Explain the Four Noble Truths and the Eightfold Path as a psychological model. [beginner]
-### Short answer
-The Buddha's teaching follows a **medical structure**: diagnosis, cause, prognosis and treatment. Its psychology centres on craving, attention and ethical living.
+The Buddha speaks like a doctor.
 
-### The model
-| Truth | Medical step | Psychological meaning |
+| Truth | The doctor's step | In plain words |
 |---|---|---|
-| Dukkha | Diagnosis | Dissatisfaction is part of life |
-| Samudaya | Cause | Craving and clinging cause suffering |
-| Nirodha | Prognosis | Suffering can end |
-| Magga | Treatment | The Eightfold Path |
+| **Dukkha** | Diagnosis | Life contains suffering |
+| **Samudaya** | Cause | Craving keeps it going |
+| **Nirodha** | Outlook | It can end |
+| **Magga** | Treatment | There is a path |
 
-### The path in three parts
-- **Wisdom**: right view, right intention.
-- **Ethics**: right speech, action, livelihood.
-- **Mental discipline**: right effort, mindfulness and concentration.
+The path has three parts. **Wisdom**: see rightly, intend rightly. **Conduct**: speak, act and earn your living without harm. **Mind training**: effort, mindfulness, concentration.
 
-### Links to modern therapy
-- Mindfulness (MBSR, MBCT), acceptance (ACT), compassion-focused therapy and DBT draw on these ideas.
-- The step from feeling to craving matches urge-surfing in addiction treatment.
+The point that a psychologist will value most lies between **feeling and craving**. An urge to drink rises like a wave. If you watch it and do not feed it, it falls again. In the treatment of addiction this is called **urge surfing**.
 
-### Indian example
-Ten-day Vipassana courses, including those in prisons, apply the path's mental discipline in a secular format.
+"Life is suffering" is a poor translation. It means that nothing holds for ever, and that it hurts to cling. It is not a call to be gloomy. A doctor who names an illness is not a pessimist, above all when he adds that it can be cured.
 :::
 
 :::qa What does Sufi psychology say about the self, and how is it relevant in India today? [beginner]
-### Short answer
-Sufi psychology sees the person as a **lower self (nafs)** that can be transformed through love, remembrance and service, moving from the commanding self to the self at peace, and ultimately to the passing away of ego (fana) and return (baqa).
+In Sufi thought the self, the **nafs**, is not fixed. It can be refined, like a metal.
 
-### Key concepts
-| Concept | Meaning |
-|---|---|
-| Nafs al-ammara | Commanding, impulsive self |
-| Nafs al-lawwama | Self-reproaching self, aware of faults |
-| Nafs al-mutma'inna | Self at peace |
-| Qalb, ruh, aql | Heart, spirit, intellect |
-| Maqamat and ahwal | Stations earned by effort; states given as grace |
-| Dhikr, sama, khidmat | Remembrance, devotional music, service |
+1. **Nafs al-ammara**: it commands. "I want it now."
+2. **Nafs al-lawwama**: it reproaches itself. "Why did I do that again?"
+3. **Nafs al-mutma'inna**: it is at peace.
 
-### Relevance in India
-- Sufi shrines are important places of healing and comfort for people of many faiths.
-- Partnerships that place mental health clinics beside shrines respect faith while offering treatment.
-- Qawwali and dhikr are studied for their effects on emotion and altered states.
+The way leads through remembrance of God (**dhikr**), music (**sama**), service (**khidmat**), and love. Some steps are earned by effort, others come as a gift. At the end the ego falls silent, **fana**, and the person returns to life changed, **baqa**.
 
-### Psychological parallels
-Self-reproach resembles conscience and guilt; the self at peace resembles equanimity and integrated identity.
+**Why it matters in a clinic.** People of many faiths go to dargahs with their distress, often before they come to a hospital. So ask about it without a smile. Where a clinic stands beside a shrine, people have taken medicine **and** kept their prayers.
+
+Never accept chains, beating or the stopping of a needed medicine, whatever reason is given. Those are harms, not faith.
 :::
 
 :::qa Compare the states of consciousness in the Mandukya Upanishad with modern sleep and consciousness research. [beginner]
-### Short answer
-The Mandukya describes **waking, dreaming, deep sleep and turiya** (pure awareness). Modern research maps the first three onto measurable brain states and is beginning to study reports of "pure awareness" in meditators.
+{rows}
+| State | What a sleep laboratory finds |
+|---|---|
+| **Jagrat**, waking | Fast, mixed brain waves, attention to the world |
+| **Svapna**, dreaming | Mostly REM sleep: a busy brain in a still body |
+| **Sushupti**, deep sleep | Slow, large waves. Woken people report little |
+| **Turiya**, "the fourth" | No stage of sleep. Some meditators report awareness without content |
 
-### Comparison
-| Mandukya | Modern parallel | What research says |
-|---|---|---|
-| Jagrat (waking) | Wakefulness | Fast, mixed brain waves; awareness of the outer world |
-| Svapna (dreaming) | REM sleep | Vivid dreams, active brain, relaxed muscles |
-| Sushupti (deep sleep) | Slow-wave sleep | Little reported experience; debate about minimal awareness |
-| Turiya | Pure awareness reported by meditators | Early research on states of awareness without content |
+The first three fit well. That is remarkable for a text without instruments. The method, though, is different. The Upanishad asks what it is **like**, and the laboratory asks what can be **measured**.
 
-### Points of interest
-- The claim that we "know" we slept well raises the question of awareness in deep sleep.
-- The witness idea links to metacognition and mindfulness.
+Here is its interesting argument. In the morning you say, "I slept well." So something must have been aware. A sceptic answers: perhaps you only conclude it from feeling rested. Researchers still discuss whether deep sleep is always empty.
 
-### Caution
-Turiya is a metaphysical claim; science can study reports and brain correlates, not prove the ultimate nature of consciousness.
+**Careful with turiya.** Science can study what meditators report, and what the brain does then. It cannot decide whether this is the ground of all reality.
 :::
 
 ## 4.5 Q&A bank · Advanced [advanced]
+These questions ask for a judgement. Give the best case for a view, the best case against it, and then your own.
 
 :::qa Critically evaluate the contribution of Girindrasekhar Bose to psychology. [advanced]
-### Short answer
-Bose was the first original psychoanalyst outside Europe: he developed his own **theory of the opposite wish**, engaged Freud as an equal, and built Indian institutions for clinical and academic psychology. His theory was less influential internationally than it deserved, partly because of colonial hierarchies of knowledge.
+**In short:** he was an original thinker, not a pupil of Freud, and he built the institutions that carried psychology and psychoanalysis in eastern India. His theory is as hard to test as Freud's.
 
-### Contributions
-| Area | Contribution |
-|---|---|
-| Theory | Opposite wish: wishes come in pairs (to beat and be beaten); one is expressed, the other repressed |
-| Engagement | Long correspondence with Freud, disagreeing on the castration complex |
-| Institutions | Indian Psychoanalytical Society (1922); head of the Calcutta department; applied psychology wing; Lumbini Park Mental Hospital; the journal Samiksha |
-| Culture | Used Indian texts and examples; stressed the mother and male identification with femininity |
+**What he gave**
 
-### Critique
-- Like Freud's, the theory is difficult to test.
-- His clinical samples were small and mostly Bengali middle-class.
-- Yet he showed that psychoanalysis could be rethought from another culture, anticipating indigenous psychology.
+- **An idea**: every wish has its opposite, and one of the two is repressed.
+- **A debate**: he told Freud that fear of castration was not at the centre for his Indian patients. He stressed the bond with the mother and the wish to be like her.
+- **Institutions**: the society of 1922, applied psychology at Calcutta, the Lumbini Park hospital, a journal.
+- **An example**: a theory from Europe can be answered, and not only applied.
+
+**What limits it**
+
+- Nobody has found a way to show that the opposite wish is **absent**. So the theory is safe from refutation, and that is a weakness.
+- His patients were few, and mostly educated Bengalis.
+- "The Indian man" in his writing can become a stereotype.
+
+**Why is he so little known?** Partly because he wrote from a colony, and the centre of the movement did not expect to learn from there. Freud was polite, and changed nothing.
+
+**Judgement.** Do not read him as a source of facts about Indian men. Read him as an early model of **critical exchange**: he learned a theory thoroughly, tested it on people whom he knew, and said where it failed.
 :::
 
 :::qa Discuss the phases of development of psychology in India and the "identity crisis" of the discipline. [advanced]
-### Short answer
-Indian psychology moved from **implantation** of Western ideas, through **expansion and replication**, to **problem-oriented** research, **indigenisation** and now **Indian psychology** in academia. The identity crisis is the felt gap between an imported, positivist discipline and Indian social realities and intellectual traditions.
-
-### Phases
-| Phase | Hallmark |
+{rows}
+| Phase | Its mark |
 |---|---|
-| Pre-independence | Calcutta, Mysore, Patna; experimental work and Bose's psychoanalysis |
-| Post-independence | Expansion; testing; replication of Western studies |
-| 1970s | Poverty, deprivation, rural development, population, communal tension |
-| 1980s | Indigenous concepts: nurturant-task leader, anasakti, socially oriented achievement |
-| 1990s | Paradigm debates; doubts about relevance |
-| 2000s onward | Pondicherry Manifesto, Indian psychology courses, Indian Knowledge Systems |
+| **Before independence** | A few laboratories, and Bose |
+| **After independence** | Growth, tests, repeating Western studies |
+| **1970s** | Poverty, villages, tension between communities |
+| **1980s** | Ideas from Indian life |
+| **1990s** | Doubts about the method itself |
+| **From 2000** | Psychology from Indian thought, new courses |
 
-### The identity crisis
-- **Borrowed tools** that did not fit, a sense of **irrelevance** to most Indians, and **dependence** on Western prestige.
-- Three responses: make psychology socially useful, build theory from Indian life, and draw on classical thought.
-- A risk now: replacing uncritical borrowing with uncritical revival. The way forward is rigorous, plural and socially relevant research.
+**The crisis.** A discipline should know what it is for. Psychologists in India saw three gaps. The **tools** did not fit the people. The **questions** came from elsewhere. And most Indians had never been helped by the subject.
+
+**Three answers were given.** Be useful: study what hurts the country. Be local: build ideas from Indian life. Be rooted: draw on classical thought. They can support each other, and they can also compete for the same money.
+
+**Judgement.** The scheme makes the story tidier than it was. Bose was no copyist, and many copy today. The crisis is also not only Indian, since psychologists in the West have asked whom their subject serves. The present danger is to exchange one uncritical habit for another. A fair test of any new work is simple. Does it ask a real question, and could the answer have been different?
 :::
 
 :::qa What is indigenous psychology, and how can it avoid becoming essentialist? [advanced]
-### Short answer
-Indigenous psychology builds psychological knowledge from the concepts, problems and practices of a people rather than importing it. It avoids essentialism by recognising **diversity within a culture**, testing its claims, and comparing across cultures.
+**Indigenous psychology** builds knowledge from the ideas and problems of a people, for that people. **Essentialism** is the belief that a people has one fixed nature: "Indians are collectivist, full stop."
 
-### Core ideas
-- Indigenisation **from without** (adapt imported tools) and **from within** (start from local concepts).
-- Emic, imposed etic and derived etic.
-- Examples: kapwa, amae, the nurturant-task leader, lajja.
+The danger is built in. To say "this idea is Indian", you must first say what Indian is. And then the fisherwoman in Kerala, the Sikh farmer and the student from Aizawl have already been forgotten.
 
-### Safeguards against essentialism
-| Risk | Safeguard |
+{rows}
+| Danger | What protects against it |
 |---|---|
-| "Indians are collectivist" as a fixed fact | Sample across region, class, caste, gender, religion, urban and rural settings |
-| Relying only on Sanskrit texts | Include Buddhist, Jain, Islamic, Sikh, Dalit, Adivasi and folk sources |
-| Romanticising the past | Treat traditions as theories to test |
-| Isolation from global psychology | Cross-indigenous comparison; measurement invariance testing |
-| Political misuse | Transparent, peer-reviewed scholarship |
+| One India | Sample across region, class, caste, gender, faith |
+| Only Sanskrit sources | Use folk, Dalit, Adivasi, Muslim, Buddhist and other voices too |
+| A golden past | Treat an old idea as a claim to be tested |
+| A closed world | Compare with other local psychologies |
+| Use for politics | Open data, honest criticism |
 
-### Conclusion
-Indigenous psychology is strongest when it is both culturally rooted and scientifically open.
+**One good habit** helps more than any table: write about **people in a situation**, and not about "the Indian". Say "junior staff in public offices in Bihar in the 1970s". It sounds smaller, and it is truer.
+
+**Judgement.** Avoiding essentialism does not mean giving up on culture. It means treating culture as something that people **do**, argue about and change. Then an indigenous psychology can be rooted and open at once.
 :::
 
 :::qa Compare positivism and social constructionism as paradigms for researching mental health stigma in India. [advanced]
-### Short answer
-A positivist study would **measure** stigma as a real attitude and test predictors; a constructionist study would analyse how stigma is **produced in language and interaction**. They answer different questions and can complement each other.
+Stigma means that a person is seen as less because of an illness. Two researchers study it.
 
-### Comparison
-| Dimension | Positivism or post-positivism | Social constructionism |
+{rows}
+| | Positivist or post-positivist | Social constructionist |
 |---|---|---|
-| Ontology | Stigma is a real, measurable attitude | Stigma is constructed in talk, media and institutions |
-| Epistemology | Objective measurement by a separate researcher | Knowledge is co-constructed; the researcher is part of it |
-| Method | Standardised scales, surveys, experiments on contact | Discourse analysis of films, news, WhatsApp forwards and family talk |
-| Typical question | Does contact with people with lived experience reduce stigma scores? | How do Bollywood films build the figure of the "pagal"? |
-| Strength | Generalisable, testable interventions | Reveals meanings and power that scales miss |
-| Weakness | Can miss local meanings | Hard to generalise or evaluate interventions |
+| What is stigma? | An attitude that people have | Something made in talk and images |
+| How do I know it? | Measure it from outside | Study how it is said. I am part of it |
+| What do I do? | Scales, surveys, experiments | Analyse films, jokes, family talk |
+| A typical question | Does meeting a recovered person lower the score? | How does a film make a "pagal"? |
+| Strength | Shows whether something works | Shows where the meaning comes from |
+| Weakness | May miss the local meaning | Hard to say how far it holds |
 
-### Integration
-A mixed-methods design could first map local meanings qualitatively, then build and test a culturally valid stigma scale and an intervention.
+**A criticism of each.** The first may give a foreign scale to a village and measure politeness. The second may describe beautifully how the word "pagal" works, and leave the patient's sister without any help.
+
+**Together** they are strong. First listen: which words hurt, and who says them? Build a scale from those words. Then test a programme in which people meet someone who has recovered.
+
+**Judgement.** Purists say that the two cannot be mixed, because they disagree about reality. For a practical problem, the question should lead. But say openly which assumption stands behind which part of the study.
 :::
 
 :::qa How should a psychologist reconcile science and spirituality when working with clients in India? [advanced]
-### Short answer
-Treat science and spirituality as **different kinds of knowledge**: use evidence to guide treatment, and respect the client's spiritual worldview as a source of meaning, coping and community, while staying alert to harm.
+**In short:** use science to decide what **helps**, and use the client's faith to understand what **matters**. Watch for harm throughout.
 
-### A working framework
-1. **Assess**: ask about faith, practices and healers as part of the history.
-2. **Respect**: spiritual coping (prayer, satsang, dargah visits) can help; do not dismiss it.
-3. **Integrate where safe**: breathing, meditation or prayer can sit alongside therapy and medicine.
-4. **Protect**: challenge practices that cause harm, such as chaining, fasting a sick person or stopping essential medicine.
-5. **Collaborate**: partnerships such as clinics beside shrines show that care and faith can work together.
+1. **Ask**, as part of every history: "What gives you strength? Have you seen a healer?"
+2. **Respect.** Prayer, satsang or a dargah may carry someone through a night when you are asleep.
+3. **Combine** where it is safe. Breathing practice and tablets do not exclude each other.
+4. **Protect.** Chains, beating, long fasting of an ill person, or stopping a needed medicine are harms. Speak plainly, involve the family, and act.
+5. **Work together** with healers who are willing to send people on.
 
-### The Indian frame
-| Concept | Use |
-|---|---|
-| Apara vidya | Science: public, testable, cumulative |
-| Para vidya | Self-knowledge and spiritual insight |
-| Avidya and vidya | Know both, as the Isha Upanishad advises |
+**The Indian frame** can help. The Mundaka Upanishad calls the sciences lower knowledge, and self-knowledge the higher. The Isha asks us to know **both**. So a client does not have to choose.
 
-### Boundary
-A psychologist offers evidence-based care and does not endorse or test every metaphysical claim; the aim is the client's wellbeing, not winning an argument.
+**The hard case.** A mother says that her son's voices are a gift from the goddess. Do not fight about the goddess. Ask how he sleeps, whether he eats, and what the voices tell him to do. "Whatever they are, he is suffering, and there is something that helps."
+
+**The limit.** You do not judge whether her belief is true, and you do not pretend to share it. If your own faith, or your dislike of faith, begins to lead the session, take it to supervision.
 :::
 
 :::qa Assess Durganand Sinha's contribution to psychology in India. [advanced]
-### Short answer
-Durganand Sinha diagnosed Indian psychology as a **borrowed discipline** and led the movement towards **indigenisation** and socially relevant, ecologically grounded research. He also put Indian psychology on the international map through cross-cultural psychology.
+He asked one question for forty years: **does this fit here?**
 
-### Contributions
-| Area | Contribution |
-|---|---|
-| Critique | Described much Indian research as Western psychology in Indian garb |
-| Indigenisation | Developed the move from adapting imported concepts to building them from Indian life |
-| Research | Motivation and rural development; ecology and behaviour; poverty |
-| Institutions | Built the Centre of Advanced Study in Psychology at Allahabad |
-| International | President of the International Association for Cross-Cultural Psychology |
-| Mentoring | Trained a generation including J. B. P. Sinha |
+**What he did**
 
-### Evaluation
-- **Strength**: gave Indian psychology a self-critical agenda and a research direction.
-- **Limit**: indigenisation remained uneven; much research still follows imported paradigms.
+- **He named the problem.** Much Indian research, he said, was Western psychology in Indian dress.
+- **He showed two roads.** Adapt what comes from outside, or build from within. He wanted the field to move towards the second.
+- **He went to the villages.** He studied motivation and development where most Indians lived, and how surroundings shape the mind.
+- **He built.** Allahabad became a centre of advanced study, and he trained many who later became well known.
+- **He connected.** He led the international association for cross-cultural psychology. So the criticism came from a colleague, and not from a stranger.
 
-### Exam tip
-Link Sinha to the phases of Indian psychology and to the later Indian psychology movement.
+**What can be said against it?** To diagnose is easier than to cure. Many Indian studies still use borrowed scales. "Within" is also a vague word: within which India? Later writers found that he said too little about caste and gender.
+
+**Judgement.** His largest gift was permission. After him, a student in Allahabad could say that a famous theory does not fit her people, and call that a **finding** and not a failure. That his programme remains unfinished says as much about universities as about him.
 :::
 
 :::qa Critically evaluate J. B. P. Sinha's nurturant-task leader model. [advanced]
-### Short answer
-Sinha proposed that effective Indian leaders combine **task focus** with **nurturance** that depends on performance, gradually moving to participation as subordinates mature. It fits hierarchical, personalised work cultures, but may fit less well in changing Indian workplaces.
+**The model.** A good leader in India insists on the task and cares for the person. The care follows good work. Step by step the leader hands over decisions, until the style becomes participative.
 
-### The model
-- Task-oriented: clear goals, standards, discipline.
-- Nurturant: care, guidance, personal interest.
-- Contingent: nurturance follows good work.
-- Developmental: shifts towards participative leadership.
-
-### Evaluation
-| Strengths | Limitations |
+{rows}
+| In favour | Against |
 |---|---|
-| Built from Indian organisational research | Studied mainly in public sector and industry in particular regions |
-| Explains why purely authoritarian or purely participative styles failed | Assumes high power distance, which is changing in young, urban, IT workforces |
-| Combines the two classic leadership dimensions in a cultural form | Risk of paternalism and favouritism |
-| Developmental path is practical | Few long-term outcome studies |
+| Comes from Indian workplaces | Mostly public firms and factories |
+| Explains why pure strictness and instant participation both failed | Assumes that juniors accept rank |
+| Shows a way forward, not only a style | The step to participation may never come |
+| Joins two known sides of leading, task and people | "Caring" may become favouritism |
 
-### Comparison
-It resembles high initiating structure plus high consideration (Ohio State), and situational leadership's shift with follower readiness, but with a distinctly Indian emphasis on personalised care.
+**Compare.** American studies at Ohio State also found two sides, structure and consideration. The situational model also changes the style as people mature. What is new in Sinha is that care is **personal and conditional**, like that of a good elder.
+
+**A deeper criticism.** Does the model describe what is **good**, or only what people are **used to**? If a daughter-in-law works best when treated as a child, would we recommend it? An idea can be Indian and still keep people small.
+
+**Judgement.** It is one of the best examples of building a theory from within. Use it where rank is strong and trust is personal. In a young team, begin further along the road. And watch whether juniors really gain a voice.
 :::
 
 :::qa How did colonialism shape psychology in India, and what is postcolonial psychology? [advanced]
-### Short answer
-Psychology arrived through **colonial universities** as a Western discipline that ignored Indian traditions and problems. **Postcolonial psychology** examines how colonial power shaped knowledge and identity and seeks to decentre Western norms.
+Psychology came as a subject of the ruler's universities, in the ruler's language.
 
-### Effects of colonialism
-| Effect | Example |
-|---|---|
-| Borrowed theories and tests | Western intelligence tests used without adaptation |
-| Intellectual dependency | Prestige from Western journals and approval |
-| Neglect of Indian thought | Indian ideas of mind treated as religion or philosophy |
-| Colonised self-image | Ashis Nandy's analysis of how colonial ideas about masculinity and modernity entered Indian minds |
+**What followed**
 
-### Postcolonial responses
-- Indigenous psychology and Indian psychology.
-- Critical work on how global psychology defines "normal" using Western samples.
-- Studies of hybrid, globalised Indian identities in cities.
+- **Theories and tests** arrived ready made. A test built in London judged a child in Bihar.
+- **Honour** came from abroad. A paper counted when a Western journal had taken it.
+- **Indian thought** was moved to the shelf for religion.
+- **The self** was touched too. **Ashis Nandy** described how colonised people take over the coloniser's scale: manly or weak, modern or backward. They then measure themselves by it, even while they fight him.
 
-### Balanced view
-Rejecting all Western psychology would be a new error; the aim is a plural, critical psychology that uses the best tools while asking whose questions they answer.
+**Postcolonial psychology** studies this and its long shadow. Who decides what is normal? Whose sadness has a name in the manual? It also looks at new Indian selves, for example young people in call centres who live in two worlds at once.
+
+**Against it.** Some of this writing is hard to read and harder to test. It can also explain everything by colonialism and forget what Indians did to each other. Caste was here before the British, though colonial rule changed and hardened it.
+
+**Judgement.** The aim is not to throw out all that is Western. A depressed farmer has a right to a treatment that works, wherever it was invented. The aim is to ask of every tool, foreign or our own: **for whom was it made, and whom does it serve?**
 :::
 
 :::qa Design a study using Berry's emic-etic approach to examine "family harmony" in India. [advanced]
-### Short answer
-Start with **emic** exploration of what family harmony means in different Indian groups, build a measure, then test whether it works equivalently across groups and compare with related Western constructs (**derived etic**).
+**The question.** What do Indians mean by a harmonious family? And is it the same thing in different groups?
 
-### Design
-| Step | Method |
-|---|---|
-| 1. Emic exploration | Focus groups and interviews in Hindi, Gujarati and Tamil across rural and urban, joint and nuclear families |
-| 2. Item generation | Items drawn from participants' own words |
-| 3. Pilot and refine | Item analysis and reliability |
-| 4. Validation | Correlations with wellbeing, conflict, family functioning |
-| 5. Cross-group equivalence | Test whether the measure works the same way across regions and family types |
-| 6. Comparison | Relate to Western constructs such as family cohesion |
+1. **Listen first (emic).** Hold interviews and groups in Gujarati, Tamil and Khasi, in villages and cities, in joint and small families. Talk to daughters-in-law and to grandmothers **separately**. In front of each other they will say what is expected.
+2. **Build the items** from their words. "Nobody eats alone" may tell you more than "We are close."
+3. **Try it out.** Drop items that people misunderstand. See whether the scale is steady.
+4. **Check its meaning.** Does it go with wellbeing? Does it add something to scales of family closeness that we already have?
+5. **Check that it is equal.** Does the scale work in the same way in each group? If not, you may not compare the scores.
+6. **Compare more widely (derived etic).** What is shared with ideas of family from other countries?
 
-### Pitfalls
-- Assuming one "Indian family".
-- Translating Western scales and calling them indigenous.
-- Ignoring gender and generation differences in what harmony costs.
+**The trap to name.** Harmony may have a **price**. A family can be quiet because one person swallows everything. So ask as well, "Who gives in, and what happens if she does not?" Violence at home can hide behind the word "harmony". Prepare for this: private interviews, a helpline number, a clear plan when someone is in danger.
 
-### Expected contribution
-A culturally valid construct that can also be compared internationally.
+**What you may claim at the end.** Not "the Indian family is harmonious". Rather, "In these groups harmony means these three things, and two of them are shared."
 :::
 
 :::qa Is psychology a paradigmatic science in Kuhn's sense? [advanced]
-### Short answer
-Kuhn suggested that a mature science works within **one shared paradigm** during normal science. Psychology has several coexisting approaches, so many argue it is **pre-paradigmatic** or **multi-paradigmatic**.
+**Kuhn's story** has five steps: rival schools, then one shared paradigm and normal science, then things that do not fit, then crisis, then revolution.
 
-### Kuhn's model
-1. Pre-paradigm: competing schools.
-2. Normal science: one paradigm guides puzzle-solving.
-3. Anomalies build up.
-4. Crisis.
-5. Revolution: a new paradigm.
+**Three answers for psychology**
 
-### Applying it to psychology
-| View | Argument |
-|---|---|
-| Pre-paradigmatic | Schools never fully unified; no single shared framework |
-| Multi-paradigmatic | Biological, cognitive, psychodynamic and sociocultural paradigms coexist productively |
-| Revolutions happened | Behaviourism and the cognitive revolution look like paradigm shifts |
-| No revolution | Historians note continuity, for example between neo-behaviourism and cognitive psychology |
+1. **Not yet.** There has never been one frame that all accept. A neuroscientist and a psychoanalyst hardly share a sentence. Kuhn himself had this impression of the social sciences.
+2. **Yes, and it had revolutions.** Behaviourism ruled, language and memory did not fit, and the cognitive view took over.
+3. **It has several at once,** and that is no weakness. Pain can be studied as nerve, as thought and as culture. Why should one swallow the others?
 
-### Alternatives to Kuhn
-Lakatos's research programmes and Laudan's research traditions allow several competing frameworks, which fits psychology better.
+**Against the second answer:** behaviourism never ruled in Europe, and it did not disappear. Tolman had maps long before the "revolution". It looks more like a change of majority.
 
-### Exam conclusion
-Psychology is best described as a pluralistic science with integrative frameworks such as the biopsychosocial model.
+**Is Kuhn the right measure?** He wrote about physics. **Imre Lakatos** spoke of research programmes that live side by side. Some progress, and some only defend themselves. This fits psychology better, and it gives a useful question. Which programme still predicts something **new**?
+
+**Judgement.** Psychology is a science with several paradigms. That is a strength when they answer different questions. It is a weakness when people use it to avoid being tested: "In my paradigm, this is true."
 :::
 
 :::qa Compare the "crisis" of logical empiricism with the replication crisis. [advanced]
-### Short answer
-The first crisis questioned **what psychology studies and how** (narrow positivist methods excluded meaning and culture); the replication crisis questions **whether its findings are reliable** even within experimental methods.
+One crisis says, "You ask the **wrong questions**." The other says, "Your **answers** do not hold."
 
-### Comparison
-| Feature | Crisis of logical empiricism | Replication crisis |
+{rows}
+| | Crisis of logical empiricism | Replication crisis |
 |---|---|---|
-| When | Mid to late twentieth century | From about 2011 |
-| Core complaint | Operationism and lab experiments miss meaning, history and culture | Many published effects do not replicate |
-| Causes | Narrow philosophy of science | Small samples, flexible analysis, publication bias, incentives |
-| Critics | Koch, Gergen, Harré and Secord; Indian critics on relevance | Open science reformers |
-| Response | Qualitative methods, social constructionism, indigenous psychology | Pre-registration, larger samples, registered reports, data sharing |
+| When | Mostly the 1960s to 1980s | From about 2011 |
+| Complaint | Meaning, history and culture are missing | Famous findings cannot be repeated |
+| Cause | Too narrow an idea of science | Small samples, flexible analysis, only successes printed |
+| Voices | Koch, Gergen, critics in India | Experimenters themselves |
+| Cure | Qualitative and indigenous work | Plans published first, larger samples, open data |
 
-### Link
-Both crises push towards methodological honesty: the first towards fitting methods to questions, the second towards rigour and transparency.
+**What joins them.** Both come from a wish to look like physics. The first group copied its language. The second copied its certainty, and hid the doubts. Both crises are also about honesty.
+
+**What divides them.** The reformers of today mostly want **better** experiments. The earlier critics wanted something **besides** experiments. Preregistration does not help you to understand what a ritual means.
+
+**Judgement.** A finding can be perfectly repeatable and trivial. It can also be deep and false. A mature psychology must pass both tests. For India this is a chance. Departments that are building now can begin with open habits, without first having to give up bad ones.
 :::
 
 :::qa Describe Indic influences on modern psychology and evaluate them. [advanced]
-### Short answer
-Indian and Buddhist traditions have shaped modern psychology through **meditation, yoga, mindfulness, ideas of self and consciousness and transpersonal psychology**. Their influence is real but often uncredited or simplified.
+**The influences**
 
-### Influences
-| Area | Influence |
-|---|---|
-| Early psychology | William James on Indian mysticism; Vivekananda's teaching on yoga |
-| Depth psychology | Jung's study of yoga and Indian thought |
-| Physiology of meditation | Research on transcendental meditation and the relaxation response |
-| Therapy | MBSR, MBCT, DBT, ACT, compassion-focused therapy |
-| Transpersonal psychology | States of consciousness, self-transcendence |
-| Health | Yoga therapy research in hospitals worldwide |
+- **William James** met yoga through Vivekananda's writings and used it in his thinking about religious experience.
+- **Jung** studied yoga and the mandala, and warned against simple imitation.
+- **Laboratories** measured meditators from 1970 on, and the relaxation response was named.
+- **Therapies** such as MBSR, MBCT, DBT and ACT took over mindfulness and acceptance.
+- **Transpersonal psychology** took over ideas of states beyond the ego.
 
-### Evaluation
-- **Gains**: effective, low-cost interventions; new research on attention and wellbeing.
-- **Losses**: practices stripped of ethics and context; little credit to Indian sources; commercialisation.
-- **Evidence**: moderate support for mindfulness programmes, smaller and less certain effects for yoga.
+**What was gained?** Methods that cost little and help many. MBCT lowers the risk of a new episode in people with repeated depression. Yoga gives modest help as an addition. A new field studies attention and compassion.
 
-### Conclusion
-A two-way exchange is now possible, with Indian researchers studying their own traditions rigorously.
+**What was lost?** A path with ethics became an exercise in breathing. The source was often left out: "An ancient technique, now proven by science." And a market grew that promises everything.
+
+**A fair objection.** Every idea changes when it travels. Buddhism itself changed in China and Japan. Must a patient in London accept rebirth in order to be allowed to calm down?
+
+**Judgement.** Borrowing is not theft, if the source is named and the limits are said. The best form is a two-way road, on which Indian researchers also ask the questions, including the uncomfortable one: does it work?
 :::
 
 :::qa How would you design a rigorous study of the triguna model of personality? [advanced]
-### Short answer
-Define sattva, rajas and tamas carefully from the sources, build and validate a measure, test its structure and **incremental validity** over existing personality models, and test predictions with longitudinal or experimental designs.
+**The claim to test:** sattva, rajas and tamas describe personality, and they tell us something that known traits do **not**.
 
-### Steps
-1. **Conceptual definition** with Sanskrit scholars.
-2. **Item writing** from texts and interviews.
-3. **Pilot and item analysis**.
-4. **Factor analysis**: do three factors appear?
-5. **Reliability**: internal consistency and test-retest.
-6. **Validity**: correlations with the Big Five, wellbeing and health behaviours.
-7. **Incremental validity**: does the guna measure predict outcomes beyond the Big Five?
-8. **Equivalence** across regions, languages and religions.
-9. **Change**: does a sattvic lifestyle programme raise sattva scores in a controlled trial?
+1. **Meaning.** Work out with scholars of the texts what each guna is. Decide whether you study a lasting trait or a passing state. The tradition speaks of both.
+2. **Items.** Use texts **and** talks with people. Avoid pious words.
+3. **Structure.** Do the answers fall into three groups, in one sample and again in another?
+4. **Steadiness.** Do people score alike a month later?
+5. **Added value.** Measure the five big traits as well. Does sattva still predict wellbeing after these are taken into account? This is the step that decides.
+6. **Fairness.** Does it work the same way for Hindus, Muslims and Christians, in Hindi and in Tamil?
+7. **Change.** The tradition says that a way of life shifts the balance. Let chance decide who joins such a programme, and who joins an equally friendly one without this content.
 
-### Threats
-| Threat | Safeguard |
-|---|---|
-| Social desirability (everyone wants to be sattvic) | Indirect items, validity scales |
-| Hindu-specific framing | Neutral wording; test across groups |
-| Overlap with existing traits | Incremental validity analysis |
+**Dangers.** Everyone wants to be sattvic, so people will answer politely. Ask a friend of each person to rate her too. The word "tamasic" has also been used against castes and foods. The scale must not rank **groups** of people.
 
-### Contribution
-Turns a classical model into testable science.
+**What if it fails?** If the gunas add nothing to the big traits, print that. The gunas would remain a rich language for self-understanding. They would not be a better personality test.
 :::
 
 :::qa Define Indian psychology and critically evaluate its prospects as an academic field. (15 marks) [advanced]
-### Short answer
-Indian psychology is **psychology rooted in Indian traditions of thought and practice**, with consciousness at the centre and room for first-person, transformative methods. It has rich resources and growing institutional support, but must answer critiques of narrowness, testability and politics.
+**Define.** Indian psychology is a psychology **rooted in Indian traditions of thought and practice**. Separate it from psychology **in** India, and from indigenous psychology, which starts from present Indian life.
 
-### Answer plan
-1. **Definitions**: psychology in India, indigenous psychology, Indian psychology.
-2. **Sources**: Upanishads, darshanas, Gita, Buddhism, Jainism, Sufism, Bhakti, Integral Yoga.
-3. **Core ideas**: self, consciousness, gunas, koshas, pramanas, kleshas, non-attachment.
-4. **Methods**: textual study, first-person practice, empirical testing.
-5. **Contributions**: mindfulness, yoga therapy, anasakti, the nurturant-task leader, guru-chela therapy.
-6. **Institutional growth**: the Pondicherry Manifesto, courses, Indian Knowledge Systems in syllabi.
-7. **Critiques**: Sanskritic bias, essentialism, untestable claims, politicisation, isolation.
-8. **Conclusion**: strong prospects if pluralistic, critical and empirical.
+**What it offers**
 
-### Summary table
-| Strengths | Challenges |
+- A rich account of consciousness and the self, a subject that others long avoided.
+- Practices that can be studied: meditation, yoga, non-attachment.
+- Theories of knowing, such as the pramanas.
+- A reminder that knowing may change the knower.
+
+**What stands in its way**
+
+{rows}
+| Problem | What it would need |
 |---|---|
-| Deep theories of self and consciousness | Testing metaphysical claims |
-| Practices with evidence | Avoiding romanticism |
-| Cultural relevance | Including all Indian traditions |
-| Policy support | Keeping scholarship independent |
+| Mostly Sanskrit and Hindu sources | All of India's traditions |
+| Claims that nothing could refute | Say what is testable, and test it |
+| Praise instead of criticism | Reviewers who may say no |
+| Support from politics | Independence from it |
+| Few people trained in both worlds | Joint courses in texts and methods |
+
+**The strongest objection** is this. If it is tested by ordinary methods, it becomes part of ordinary psychology. If it refuses, it becomes philosophy or faith. Where is its own place? One answer: it brings **questions and trained inner observation** that ordinary psychology lacks, and then shares the common rules of evidence.
+
+**Prospects.** There are courses, funds and interest since 2020. Whether a field grows from them depends on one thing: whether it can bear to find out that some old ideas are wrong.
 :::
 
 :::qa Explain Dilthey's distinction between explaining and understanding and its relevance to research methods today. [advanced]
-### Short answer
-Dilthey argued that the **natural sciences explain** events through causal laws, while the **human sciences understand** meaning from within by interpreting experience in context. Psychology needs both, which is why it uses both quantitative and qualitative methods.
+**Wilhelm Dilthey** wrote: nature we **explain**, the life of the mind we **understand**.
 
-### The distinction
-| Feature | Explaining (Erklären) | Understanding (Verstehen) |
+| | Explaining | Understanding |
 |---|---|---|
-| Goal | Causal laws | Meaning and intention |
-| Stance | Observer outside | Interpreter entering the perspective |
-| Methods | Experiments, measurement | Interpretation, narrative, phenomenology |
-| Modern heirs | Experimental and quantitative psychology | Qualitative, hermeneutic and cultural psychology |
+| Looks for | Causes and laws | Meaning and intention |
+| Stands | Outside | Tries to enter the other's view |
+| Uses | Experiments, numbers | Interpretation, stories, context |
+| Today | Quantitative work | Qualitative work |
 
-### Relevance today
-- **Mixed methods** combine both: measure symptom change, and interview patients about what change means.
-- **Indian psychology** adds self-understanding through first-person practice.
+**An example.** A widow in Varanasi goes to the river every morning for a year. A survey can explain which mourners are still unwell after a year: those who are alone, perhaps, or who lost someone suddenly. An interview can show what the river **means** to her. The first helps you to plan a service. The second helps you to sit with her.
 
-### Example
-Studying grief in Varanasi: a survey can explain who develops prolonged grief; interviews can show what rituals at the ghats mean to mourners.
+**Criticism.** Is the line so sharp? A reason can also be a cause: she goes **because** she promised him. And understanding can go wrong. You may feel sure that you have entered her world, and only have met your own. So interpretation needs checks as well: go back and ask her, let a second person read the interview, look for the passage that does not fit.
+
+**Judgement.** Most good clinical work does both within an hour. The psychiatrist and philosopher **Karl Jaspers** took the distinction into the study of mental illness, and it still guides how we listen to a [[first account of psychosis -> interview-mse/4.1]]. In research, mixed methods are its modern form.
 :::
 
 ## 4.6 Module test [core]
@@ -1591,216 +1520,230 @@ Q: Which era defined psychology as the study of the soul?
 - Wundt's laboratory era
 - Behaviourism
 - The cognitive revolution
-> Psyche as soul goes back to Greek philosophy.
+> Psyche meant soul for the ancient and medieval thinkers. Wundt studied immediate experience. Behaviourism studied behaviour. The cognitive revolution brought back mental processes.
 
 Q: A study follows the same 500 children in Odisha from age 5 to age 25. This design is:
 - Cross-sectional
 - *Longitudinal
 - Quasi-experimental
 - A case study
-> The same people over time.
+> The same children, followed for years: longitudinal. A cross-sectional study would test different ages on one day. A quasi-experiment compares groups that already exist. A case study looks at one person or group in depth.
 
 Q: Which method was central to Titchener's structuralism?
 - *Trained analytic introspection
 - Free association
 - Operant conditioning
 - Psychophysical scaling only
-> Trained observers analysing experience into elements.
+> Titchener's observers were trained to analyse their own experience. Free association is Freud's method. Operant conditioning is Skinner's. Psychophysical scaling goes back to Fechner.
 
 Q: Fechner's law states that sensation increases with:
 - Stimulus intensity in a straight line
 - The square of stimulus intensity
 - *The logarithm of stimulus intensity
 - The number of trials
-> Sensation is proportional to log intensity.
+> Sensation grows with the logarithm of the intensity, quickly at first and then ever more slowly. A straight line or a square would mean that it keeps pace or runs ahead. The number of trials has nothing to do with it.
 
 Q: Which philosopher argued that complex ideas can create new qualities, like a chemical compound?
 - Locke
 - Hume
 - Hartley
 - *J. S. Mill
-> Mental chemistry.
+> John Stuart Mill called it mental chemistry. Locke is known for the blank slate. Hume and Hartley built ideas by association, more like bricks than like a compound.
 
 Q: Which school asked "What is consciousness for?"
 - Structuralism
 - *Functionalism
 - Gestalt
 - Behaviourism
-> Functionalism studied the adaptive uses of mind.
+> Functionalism asked what consciousness is for. Structuralism asked what it is made of. Gestalt psychology asked how wholes are formed. Behaviourism did not want to speak of it at all.
 
 Q: Tolman's research showed that rats can form:
 - *Cognitive maps
 - Conditioned emotional responses
 - Reaction formations
 - Gestalts of colour
-> Latent learning implies cognitive maps.
+> Rats that take the right way at once must have some map in the head, a cognitive map. Conditioned emotional responses belong to Watson. Reaction formation is a defence. Gestalts are about perceiving forms.
 
 Q: Köhler's chimpanzee Sultan is associated with:
 - Trial-and-error learning
 - Classical conditioning
 - *Insight learning
 - Observational learning
-> Sudden restructuring of the problem.
+> Sultan sat, and then solved the problem at once, which is insight learning. Trial and error is Thorndike's picture. Classical conditioning pairs signals. Observational learning needs someone to copy.
 
 Q: Humanistic psychology was called the third force because it opposed:
 - Structuralism and functionalism
 - *Psychoanalysis and behaviourism
 - Gestalt and cognitive psychology
 - Indian and Western psychology
-> The first two forces.
+> The first two forces were psychoanalysis and behaviourism, and humanism opposed both. The other pairs name different schools or traditions that were not called forces in this sense.
 
 Q: Which event is NOT part of the cognitive revolution?
 - Miller's magical number seven
 - Chomsky's review of Verbal Behavior
 - Neisser's Cognitive Psychology
 - *Watson's Little Albert study
-> Little Albert is a behaviourist study of 1920.
+> Little Albert is a behaviourist study from 1920, so it does not belong. Miller's number seven, Chomsky's review and Neisser's book are all parts of the cognitive turn.
 
 Q: Which school of Vedanta holds that atman and Brahman are identical?
 - Dvaita
 - Vishishtadvaita
 - *Advaita
 - Samkhya
-> Shankara's non-dualism.
+> Advaita means "not two": atman and Brahman are one. Dvaita says that they are two for ever. Vishishtadvaita says that selves are real parts of Brahman. Samkhya is not a school of Vedanta.
 
 Q: In the Mandukya Upanishad, the state of deep dreamless sleep is:
 - *Sushupti
 - Jagrat
 - Svapna
 - Turiya
-> Sushupti is deep sleep.
+> Deep sleep without dreams is sushupti. Jagrat is waking, svapna is dreaming, and turiya is the fourth.
 
 Q: The Gita's ideal of a person of steady wisdom is the:
 - Guru
 - Bodhisattva
 - Sufi pir
 - *Sthitaprajna
-> Described in Chapter 2.
+> The person of steady wisdom is the sthitaprajna. A guru is a teacher. A bodhisattva is a Buddhist ideal of compassion. A pir is a Sufi guide.
 
 Q: According to Samkhya, how many tattvas are there, including purusha?
 - 5
 - 18
 - *25
 - 52
-> Twenty-four from prakriti plus purusha.
+> Twenty-four principles from nature, with purusha, make 25. Five is the number of vrittis or kleshas. Eighteen is the number of chapters in the Gita. Fifty-two is the number of mental factors in the Abhidhamma.
 
 Q: The vritti called vikalpa refers to:
 - Correct knowledge
 - *Verbal construction or imagination without a real object
 - Memory
 - Sleep
-> Vikalpa is conceptual construction.
+> Vikalpa is made of words, with no real object behind them. Correct knowledge is pramana. Memory is smriti. Sleep is nidra.
 
 Q: Which limb of yoga refers to ethical restraints such as non-violence?
 - Niyama
 - *Yama
 - Dharana
 - Asana
-> Yama: the five restraints.
+> Yama holds the restraints towards others, such as not harming. Niyama holds one's own observances. Dharana is concentration. Asana is posture.
 
 Q: Which mental state (bhumi) is one-pointed?
 - *Ekagra
 - Kshipta
 - Mudha
 - Vikshipta
-> Ekagra means one-pointed.
+> One-pointed is ekagra. Kshipta is scattered, mudha is dull, and vikshipta is steady only for moments.
 
 Q: In the Four Noble Truths, the Eightfold Path corresponds to:
 - Diagnosis
 - Cause
 - *Treatment
 - Prognosis
-> Magga, the path, is the treatment.
+> The path is what the doctor prescribes, so it is the treatment. Suffering is the diagnosis, craving the cause, and the end of suffering the prognosis.
 
 Q: The Yogacara concept of a storehouse consciousness is:
 - Anatta
 - Vedana
 - Samadhi
 - *Alaya-vijnana
-> It holds the seeds of habits, an early idea of an unconscious.
+> The storehouse of old seeds is alaya-vijnana. Anatta means no fixed self. Vedana is feeling. Samadhi is absorption.
 
 Q: Dhikr in Sufism means:
 - *Repeated remembrance of God
 - Annihilation of the self
 - The self at peace
 - A spiritual station
-> A central Sufi practice.
+> Dhikr is remembering God by repetition. The passing away of the ego is fana. The self at peace is the nafs al-mutma'inna. A station is a maqam.
 
 Q: Sri Aurobindo's psychology names the evolving soul as:
 - The supermind
 - The inconscient
 - Turiya
 - *The psychic being
-> The psychic being guides the psychic transformation.
+> The growing soul is the psychic being. The supermind is the highest level. The inconscient lies below awareness. Turiya comes from the Mandukya Upanishad.
 
 Q: Which school accepts only perception as a pramana?
 - Nyaya
 - Buddhism
 - *Charvaka
 - Advaita Vedanta
-> The materialist school.
+> Charvaka trusts perception only. Buddhism adds inference. Nyaya accepts four, and Advaita Vedanta six.
 
 Q: The reason "because it has smoke" in the classic syllogism is the:
 - Pratijna
 - *Hetu
 - Upanaya
 - Nigamana
-> Hetu is the reason.
+> The reason is the hetu. The pratijna is the claim. The upanaya applies the rule to this case. The nigamana is the conclusion.
 
 Q: N. N. Sengupta co-wrote an early social psychology book with:
 - Girindrasekhar Bose
 - Gardner Murphy
 - Durganand Sinha
 - *Radhakamal Mukerjee
-> An early social psychology textbook, 1928.
+> His partner in 1928 was the sociologist Radhakamal Mukerjee. Bose worked on psychoanalysis. Murphy came to India much later, in 1950. Durganand Sinha belongs to a later generation.
 
 Q: Who founded the Indian Psychoanalytical Society in 1922?
 - *Girindrasekhar Bose
 - N. N. Sengupta
 - Sudhir Kakar
 - J. S. Neki
-> Bose, in Calcutta.
+> Bose founded it in Calcutta. Sengupta led the experimental department. Kakar and Neki belong to later generations.
 
 Q: The Kuppuswamy scale measures:
 - Intelligence
 - *Socioeconomic status
 - Personality
 - Psychopathology
-> Education, occupation and family income.
+> It adds up education, occupation and family income, so it measures socioeconomic status. It says nothing about intelligence, personality or illness.
 
 Q: In J. B. P. Sinha's model, the leader's nurturance is:
 - Given unconditionally to all
 - Avoided completely
 - *Contingent on the subordinate's task performance
 - Given only to relatives
-> Nurturance is tied to work done.
+> The leader's care follows good work, so it is contingent. It is not given to everyone alike, it is not left out, and it does not depend on being a relative.
 
 Q: Building a theory from the local concept of kapwa is an example of:
 - Indigenisation from without
 - *Indigenisation from within
 - An imposed etic
 - Logical positivism
-> It starts from a local concept.
+> The theory grows from a local word, so it is indigenisation from within. From without means adapting a foreign tool. An imposed etic takes a foreign idea as universal. Logical positivism is a view of science.
 
 Q: In paradigm terms, "What is the nature of reality?" is a question of:
 - Methodology
 - Epistemology
 - Axiology
 - *Ontology
-> Ontology concerns the nature of being and reality.
+> What is real? That is ontology. Epistemology asks how we can know. Methodology asks what to do. Axiology asks what is of value.
 
 Q: Operationism defines a concept by:
 - *The operations used to measure it
 - Its meaning in everyday language
 - Its cultural origin
 - First-person experience
-> Bridgman and Stevens.
+> For operationism a concept is the way it is measured. Everyday meaning, cultural origin and inner experience are exactly what it leaves out.
 
 Q: The Mundaka Upanishad's para vidya is:
 - Lower knowledge, including the sciences
 - Knowledge through perception only
 - *Higher knowledge by which the imperishable is known
 - Knowledge of grammar
-> Para vidya is higher self-knowledge; apara vidya includes the sciences.
+> Para vidya is the higher knowledge of the imperishable. The sciences, grammar and other learning are apara, the lower knowledge. Perception is one of the pramanas.
+
+Q: An app claims that its "ancient breathing code" is proven, and shows letters from happy users. Which response uses the ideas of this topic best?
+- Trust it, because testimony is one of the four pramanas in Nyaya
+- Reject it, because old Indian methods have never helped anyone
+- *Ask for a comparison group, since happy letters are weak testimony
+- Trust it, because breath is one of the five sheaths of the person
+> Letters chosen by the seller are not the word of a reliable witness, and only a comparison shows whether the breathing did it. Testimony counts in Nyaya only when the speaker knows and does not deceive. That such methods never helped anyone is untrue. That breath belongs to the five sheaths says nothing about this app.
+
+Q: Two therapists hear, "I am possessed by my dead aunt." One reaches for a rating scale. The other asks what the aunt wants. How do their questions relate?
+- The first is scientific and the second is mere superstition
+- The second is Indian, so it is always better in an Indian clinic
+- They contradict each other, so a clinic has to choose only one
+- *The first explains and the second understands, and both are needed
+> Measuring looks for causes and severity, and asking what the aunt wants looks for meaning: Dilthey's pair, and a clinic needs both. Asking about meaning is not superstition, since the therapist need not share the belief. Being Indian does not make a question better. The two do not contradict each other.
 :::
 `;
