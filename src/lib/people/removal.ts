@@ -180,7 +180,7 @@ export const DELETE_PLAN: readonly PlanStep[] = [
     "quiz_attempts", "sct_attempts", "osce_attempts", "mse_attempts", "formulation_attempts", "sim_interview_grades", "sim_scores",
     "blitz_results", "daily_case_results", "sort_results", "lab_runs", "games2_results", "games2_run_steps", "games2_votes", "match_answers",
     "clinic_online_marks", "clinic_online_requests", "clinic_attendance", "clinic_case_logs", "clinic_case_extras", "clinic_case_quotas", "clinic_day_requests", "clinic_leave_requests",
-    "clinic_leave_allowances", "clinic_leave_allowance_log", "clinic_opd_assignments", "clinic_opd_prefs", "clinic_team_members",
+    "clinic_leave_allowances", "clinic_leave_allowance_log", "clinic_opd_assignments", "clinic_opd_prefs", "clinic_team_members", "clinic_phone_sharing",
     // Their place in batches, courses and the OPD plan: without these a deleted person still counted and showed as a nameless row.
     "cohort_members", "course_enrollments", "lesson_grants", "access_blocks", "clinic_opd_students", "clinic_opd_student_staff", "clinic_opd_pairs", "clinic_opd_away", "clinic_opd_away_ranges",
     "clinic_opd_round_prefs", "clinic_opd_round_invites", "clinic_opd_extra_interests", "clinic_opd_email_sends", "clinic_opd_events", "clinic_case_papers", "clinic_case_records", "clinic_attendance_removed",
@@ -189,6 +189,10 @@ export const DELETE_PLAN: readonly PlanStep[] = [
   { group: "learning", table: "games2_team_members", col: "user_id", blank: { name: "" } },
   { group: "learning", table: "pair_messages", col: "sender_id", blank: { content: REMOVED_TEXT } },
   { group: "learning", table: "clinic_teams", col: "lead_id", blank: { lead_id: null } },
+  // Team updates and private replies go altogether: what they wrote, and what was written to them.
+  { group: "doubts", table: "clinic_team_replies", col: "author_id" },
+  { group: "doubts", table: "clinic_team_replies", col: "member_id" },
+  { group: "doubts", table: "clinic_team_updates", col: "author_id" },
   // Class discussion: others' replies, votes and reactions hang from these rows, so the words go and the row stays.
   { group: "doubts", table: "doubts", col: "user_id", blank: { title: REMOVED_TEXT, body: "", status: "hidden" } },
   { group: "doubts", table: "doubt_replies", col: "user_id", blank: { body: REMOVED_TEXT, hidden: true } },

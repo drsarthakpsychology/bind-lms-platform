@@ -95,7 +95,7 @@ export function NumberAsk() {
   return (
     <Sheet open={open} onClose={() => void later()} title="Add your WhatsApp number" testID="number-ask">
       <View style={{ gap: space[3] }}>
-        <T tone="muted">Your faculty uses it to reach you. Outside India, add your country code, like +971. Only the school sees it.</T>
+        <T tone="muted">Your faculty uses it to reach you. Outside India, add your country code, like +971. The school sees it. Your team sees it only if you say yes in My team.</T>
         <Field label="WhatsApp number" value={value} onChangeText={(v) => (setValue(v), setError(null))} keyboardType="phone-pad" autoComplete="tel" maxLength={16} placeholder="98765 43210 or +971 58 695 3353" testID="number-ask-number" />
         <Field label="Type it again" value={again} onChangeText={(v) => (setAgain(v), setError(null))} keyboardType="phone-pad" maxLength={16} error={error ?? undefined} returnKeyType="done" onSubmitEditing={() => void save()} testID="number-ask-again" />
         <Button label="Save number" busy={busy} needsServer disabled={!value.trim() || !again.trim()} onPress={() => save()} testID="number-ask-save" />

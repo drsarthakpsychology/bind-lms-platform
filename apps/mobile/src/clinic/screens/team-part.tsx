@@ -3,6 +3,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type * as W from "@/api/contract";
+import { pushOnce } from "@/api/prefetch";
 import { messageOf } from "@/api/errors";
 import { Button, Field, Label, QuietEmpty, Sheet, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
@@ -85,6 +86,7 @@ function MyTeam({ data }: { data: W.ClinicMyTeam }) {
               </Line>
             ))}
           </StoneList>
+          <Button kind="quiet" label="Call or message my team" onPress={() => pushOnce("/clinic/team")} testID="opd-team-open" />
         </>
       ) : (
         <QuietEmpty title={data.batch ? "Not in a team yet" : "Pick morning or evening first"} body={data.batch ? "Your team shows here once the admin makes teams." : "Your team shows here after that."} />

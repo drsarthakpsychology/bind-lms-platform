@@ -3504,3 +3504,60 @@ export type ClinicAdminVisitCases = {
 /** POST /clinic/admin/opd/visits/:paperId */
 export type ClinicVisitDecideBody = { decision: "accept" | "send_back" | "take_back"; note?: string };
 export type ClinicVisitDecideResult = { state: ClinicVisitCaseState; message: string };
+
+/* ------------------------------------------------------------ OPD team: numbers and lead updates */
+
+/** One teammate. `phone` is sent only when that student said yes to showing it. */
+export type ClinicTeamMate = { userId: string; name: string | null; lead: boolean; me: boolean; phone: string | null };
+export type ClinicTeamReply = {
+  id: string;
+  authorName: string | null;
+  from: "member" | "lead" | "admin";
+  /** Whose conversation this is; null when the admin wrote to the whole team. */
+  memberId: string | null;
+  memberName: string | null;
+  mine: boolean;
+  text: string;
+  at: string;
+  /** Only the admin ever receives removed messages. */
+  removed: boolean;
+};
+export type ClinicTeamUpdate = {
+  id: string;
+  teamId: string | null;
+  teamName: string;
+  authorName: string | null;
+  text: string;
+  at: string;
+  edited: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+  removed: boolean;
+  replies: ClinicTeamReply[];
+};
+/** GET /clinic/team: my team with names (lead first), shared numbers and my lead's updates. Every team write answers this too. */
+export type ClinicTeamPage = {
+  v: 1;
+  /** False before OPD teams are switched on. */
+  ready: boolean;
+  /** False before the team updates database step: no numbers, no updates. */
+  updatesReady: boolean;
+  cohortId: string | null;
+  team: { id: string; name: string; batch: ClinicBatch; time: string } | null;
+  members: ClinicTeamMate[];
+  /** My answer to "Show my number to my team?"; null until I answer. */
+  share: boolean | null;
+  /** The school has a number for me. */
+  hasNumber: boolean;
+  /** I am the lead of this team. */
+  canPost: boolean;
+  updates: ClinicTeamUpdate[];
+};
+/** PUT /clinic/team/share */
+export type ClinicTeamShareBody = { share: boolean };
+/** POST /clinic/team/updates and PATCH /clinic/team/updates/[id] */
+export type ClinicTeamPostBody = { text: string };
+/** POST /clinic/team/updates/[id]/replies (memberId: the lead or admin answering one student) and the admin's POST /clinic/admin/team-updates/[id]/replies */
+export type ClinicTeamReplyBody = { text: string; memberId?: string };
+/** GET /clinic/admin/team-updates?team=&q=&cohort= */
+export type ClinicTeamUpdatesAdmin = { v: 1; ready: boolean; teams: { id: string; name: string; cohortName: string }[]; updates: ClinicTeamUpdate[] };

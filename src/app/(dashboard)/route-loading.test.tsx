@@ -51,6 +51,7 @@ import Reflect from "./reflect/loading";
 import Schedule from "./schedule/loading";
 import Settings from "./settings/loading";
 import StudyMap from "./study/map/loading";
+import Team from "./team/loading";
 import StudyMapPractice from "./study/map/practice/loading";
 import Reference from "./study/reference/loading";
 import ReferenceOne from "./study/reference/[slug]/loading";
@@ -98,6 +99,7 @@ const ROUTES: [string, () => ReactNode, string?][] = [
   ["reflect", Reflect, "Journal"],
   ["schedule", Schedule, "Schedule"],
   ["settings", Settings, "Settings"],
+  ["team", Team, "My team"],
   ["study/map", StudyMap, "What you know, and what to fix"],
   ["study/map/practice", StudyMapPractice],
   ["study/reference", Reference, "One-page summaries"],
