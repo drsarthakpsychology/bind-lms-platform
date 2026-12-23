@@ -3,165 +3,157 @@ export const part3 = String.raw`
 # Part V · Exam zone: Q&A bank
 
 ## 5.1 Q&A bank · Starting [core][starting]
-Two kinds of question here: how to prepare and answer, and **model short notes** on core topics, written the way an examiner wants them.
+How to prepare and answer, and short notes written the way an examiner wants them. Try each one on paper before you open it.
 
 :::qa How do I turn the official syllabus into a study plan I can actually follow? [starting]
 ### Short answer
-Break the syllabus into **units and sub-topics**, rate each one honestly, order them by **weight and weakness**, and attach a **test** to each so you know when it is done.
+Cut the syllabus into small topics. Judge each one honestly. Order them by **how often they are asked** and **how weak you are**. Give each a **test** that decides when it is done.
 
 ### Step by step
-1. **Download the official syllabus** and paste it into a table, one row per sub-topic.
-2. **Rate each row**: 2 = I can answer questions on this from memory; 1 = I have read it but cannot recall it well; 0 = new to me.
-3. **Mark the weight**: how often it appears in past papers (high, medium, low).
-4. **Order the work**: high weight with low rating first; low weight with high rating last.
-5. **Attach a test**: for each row, the question set you will use (a practice set, past-paper questions, or ten questions you write yourself).
-6. **Track**: a row is "done" only when you score well on its test after a gap of a few days.
+1. **Copy the official syllabus** into a table, one row for each small topic.
+2. **Rate yourself**: 2 means "I can answer from memory", 1 means "I have read it", 0 means "new to me".
+3. **Mark the weight** from past papers: high, medium or low.
+4. **Set the order**: high weight and low rating come first.
+5. **Name the test**: a practice set, past questions, or ten questions of your own.
+6. **Tick it off** only when you do well on the test after a gap of some days.
 
-### A worked example (part of a general psychology paper)
-| Sub-topic | Rating | Weight | Order | Test |
-|---|---|---|---|---|
-| Reliability and validity | 1 | High | 1 | 20 past-paper MCQs |
-| Theories of emotion | 2 | Medium | 6 | Explain all four from memory in 5 minutes |
-| Signal detection theory | 0 | Medium | 2 | Practice set B, then a worked numerical |
-| Psychology of ageing | 0 | Low | 5 | One short note written from memory |
-| Gestalt laws | 2 | Medium | 7 | Name and draw all six |
-| Statistics: ANOVA | 1 | High | 3 | Choose the test for 10 designs |
-| Indian psychology: concepts of self | 0 | Medium | 4 | A short note from memory |
+### What it looks like
+| Topic | You | Weight | Order |
+|---|---|---|---|
+| Reliability and validity | 1 | High | 1 |
+| Signal detection | 0 | Medium | 2 |
+| ANOVA | 1 | High | 3 |
+| Indian ideas of self | 0 | Medium | 4 |
+| Ageing | 0 | Low | 5 |
+| Theories of emotion | 2 | Medium | 6 |
+
+The tests for the first three rows could be: 20 past questions, one worked numerical, and "choose the right test for 10 designs".
 
 ### Why it works
-The plan is built on **evidence of what you can retrieve**, not on what you have read. It also stops you from spending hours on topics you already know because they feel comfortable.
+The plan rests on what you can **recall**, not on what you have read. It also keeps you from spending evenings on topics you already know because they feel pleasant.
 :::
 
 :::qa Why does testing yourself work better than rereading? Explain the psychology. [starting]
 ### Short answer
-Because **retrieving** information strengthens the memory and the routes to it, while **rereading** mainly increases familiarity, which feels like learning but does not guarantee recall later.
+**Recalling** something makes the memory stronger and easier to reach. **Rereading** mostly makes the page feel familiar, and you mistake that for knowing.
 
-### The mechanisms
-| Idea | What it means | Effect |
-|---|---|---|
-| **Testing effect** | Recalling information from memory improves later retention more than restudying for the same time | Stronger, longer-lasting memories |
-| **Retrieval routes** | Each successful recall adds cues and connections | Easier to find the memory from different question angles |
-| **Desirable difficulty** | Effortful learning (spacing, mixing, testing) feels harder but sticks better | Slower progress in the session, better results in the exam |
-| **Fluency illusion** | Rereading makes text familiar, and familiarity is mistaken for knowing | Overconfidence |
-| **Feedback** | Testing shows what you do not know | Study time goes to the right places |
+### What happens
+| Idea | In plain words |
+|---|---|
+| **Testing effect** | Recall fixes a memory better than the same time spent rereading |
+| **More routes** | Each recall adds a path to the memory, so a new wording can still reach it |
+| **Desirable difficulty** | Effort during study feels bad and makes learning last |
+| **Fluency illusion** | A smooth page feels like knowledge |
+| **Feedback** | A failed answer shows you where to work |
 
-### Classic evidence in brief
-- Students who studied a passage once and then took recall tests remembered more a week later than students who reread it several times, though the rereaders felt more confident.
-- Spacing: the same total time spread over several sessions beats one long session.
-- Interleaving: mixing problem types helps students choose the right method, which matters for MCQs with look-alike options.
+### The classic finding
+Students read a short text once and then tried to recall it. Others read it several times. A week later the first group remembered more, although the rereaders had felt surer of themselves.
 
-### Using it today
-1. Close the book and write or say what you remember.
-2. Then check and fill the gaps.
-3. Next session, start with yesterday's questions before new material.
+Two more findings go with it. **Spacing**: the same hours spread over several days beat one long sitting. **Interleaving**: mixing kinds of problem teaches you to choose the right method, which helps when options look alike.
+
+### Use it today
+1. Close the book. Write what you remember.
+2. Open it. Fill the gaps in another colour.
+3. Tomorrow, begin with today's questions before anything new.
 :::
 
 :::qa How do you answer assertion-reason questions without falling into their traps? Show the method on an example. [starting]
-### The standard options
-1. Both A and R are true, and R is the correct explanation of A.
-2. Both A and R are true, but R is not the correct explanation of A.
-3. A is true, but R is false.
-4. A is false, but R is true.
+### The four usual options
+1. Both A and R are true, and R explains A.
+2. Both are true, but R does not explain A.
+3. A is true, R is false.
+4. A is false, R is true.
 
-### The method, step by step
-1. **Judge A alone**: true or false?
-2. **Judge R alone**: true or false?
-3. If both are true, ask: **does R answer the question "Why is A true?"** If yes, option 1; if R is true but about something else, option 2.
+### The method
+1. Cover R. **Is A true?**
+2. Cover A. **Is R true?**
+3. Only if both are true, join them: "A is so **because** R". Does it make sense? Then option 1. If not, option 2.
 
-### Worked example
-**A**: Proactive interference increases when the old and new material are similar.
-**R**: In proactive interference, new learning disrupts the recall of old learning.
+### Example one
+**A**: Proactive interference grows when old and new material are alike.
+**R**: In proactive interference, new learning disturbs the memory of old learning.
 
-| Step | Judgement |
-|---|---|
-| A alone | True: similarity increases interference |
-| R alone | False: that describes **retroactive** interference; proactive is old learning disrupting new |
-| Answer | Option 3: A is true, R is false |
+A is true. R is false, because that describes **retroactive** interference. The answer is option 3.
 
-### Second example
-**A**: Variable-ratio schedules produce behaviour that is highly resistant to extinction.
-**R**: Under variable-ratio schedules, the learner cannot predict which response will be reinforced.
+### Example two
+**A**: Behaviour learned on a variable-ratio schedule is very hard to unlearn.
+**R**: The learner cannot tell which response will be rewarded.
 
-Both true, and R explains A (unpredictability makes non-reinforcement hard to detect). **Option 1.**
+Both are true. "Hard to unlearn **because** he cannot tell which try will pay" makes sense. The answer is option 1.
 
-### The common traps
-- Both statements true but **unrelated**: option 2.
-- R is a true statement that is **too general** to explain A.
-- R reverses a concept (retroactive and proactive, as above).
+### Three traps
+- Two true facts that have nothing to do with each other: option 2.
+- R is true but too general to explain A.
+- R turns an idea round, as in example one.
 :::
 
 :::qa What is the fastest reliable method for "match the following" and "arrange in sequence" questions? [starting]
-### Match the following: use elimination
-1. **Find the pair you are surest of.**
-2. **Strike out every option that does not contain that pair.**
-3. Find your second-surest pair among the remaining options.
-4. Usually one option remains after two or three pairs.
+### Match the following: strike out
+1. Find the pair you are **surest** of.
+2. Cross out every option that does not have it.
+3. Do the same with your second pair. Usually one option is left.
 
-### Worked example
+### Example
 List I: A. Thurstone B. Guilford C. Gardner D. Sternberg
 List II: i. Triarchic theory ii. Primary mental abilities iii. Structure of intellect iv. Multiple intelligences
 
 Options: (a) A-ii, B-iii, C-iv, D-i (b) A-iii, B-ii, C-iv, D-i (c) A-ii, B-iv, C-iii, D-i (d) A-i, B-iii, C-iv, D-ii
 
-| Step | Reasoning | Options left |
+| Pair you use | Crossed out | Left |
 |---|---|---|
-| Surest pair: D-i (Sternberg, triarchic) | Removes (d) | a, b, c |
-| Next: A-ii (Thurstone, primary mental abilities) | Removes (b) | a, c |
-| Next: B-iii (Guilford, structure of intellect) | Removes (c) | **a** |
+| D-i, Sternberg and triarchic | d | a, b, c |
+| A-ii, Thurstone and primary abilities | b | a, c |
+| B-iii, Guilford and structure of intellect | c | **a** |
 
-### Arrange in sequence: anchor the ends
-1. Identify the **first** and **last** items with certainty.
-2. Remove options that do not start and end with them.
-3. Place the middle items.
+### Arrange in order: fix the ends
+Find the first and the last for certain. Cross out options that begin or end otherwise. Then place the middle. For Piaget's stages, sensorimotor must be first and formal operational last.
 
-Example: arrange Piaget's stages. Sensorimotor must come first and formal operational last; only options with that frame need checking.
-
-### Common errors
-- Rushing to the first option that has one correct pair.
-- Not checking every pair in the final option: one wrong pair makes the whole option wrong.
+### Common mistakes
+- Taking the first option that has one right pair.
+- Not checking every pair in the option you choose. One wrong pair spoils it.
 :::
 
 :::qa A student's master's entrance mock (+4, minus 1): 75 questions, 60 attempted, 42 correct, 18 wrong. Work out the score and say what she should change. [starting]
-### Step 1: score
-- Correct: 42 × 4 = **168**
-- Wrong: 18 × 1 = **18** deducted
-- Unattempted: 15 × 0 = 0
-- **Net score = 168 minus 18 = 150 out of 300**
+### Step 1: the score
+- Right: 42 × 4 = **168**
+- Wrong: 18 × 1 = **18** taken away
+- Not attempted: 15, which count 0
+- **Score: 168 minus 18 = 150 out of 300**
 
-### Step 2: accuracy
-- Accuracy on attempted questions = 42 divided by 60 = **70%**.
-- Marks lost to wrong answers = 18; marks not earned from skipped questions: unknown, so look at her error log.
+### Step 2: how accurate was she?
+42 of the 60 she tried were right, which is **70 percent**.
 
-### Step 3: analyse the wrong answers
-Ask her to sort the 18 wrong answers:
-| Reason | Count (example) | Fix |
+### Step 3: why were 18 wrong?
+She goes through them one by one. It might look like this.
+
+| Reason | How many | What to do |
 |---|---|---|
-| Did not know the content | 8 | Add those units to the Build phase |
-| Confused two look-alikes (Capgras and Fregoli) | 5 | Interleaved practice of confusable pairs |
-| Misread (missed NOT or EXCEPT) | 3 | Underline key words; slower first read |
-| Changed a correct answer without a reason | 2 | Change only with a clear reason |
+| Did not know it | 8 | Study those units |
+| Mixed up two look-alikes | 5 | Practise confusing pairs together |
+| Missed a NOT or EXCEPT | 3 | Mark such words first |
+| Changed a right answer without a reason | 2 | Change only with a reason |
 
-### Step 4: analyse the skipped questions
-For each of the 15, could she have eliminated **one or two** options? If so, guessing would have had a positive expected value (about +0.67 with one eliminated, +1.5 with two). If several were partial-knowledge skips, she left marks on the table.
+### Step 4: look at the 15 blanks
+Could she have ruled out one or two options? Then a guess was worth about +0.67 or +1.5 marks each. If ten of the fifteen were like that, she left around seven marks or more on the table.
 
-### Step 5: what to change
-1. Content gaps first: they explain most errors.
-2. A short daily set of confusable pairs.
-3. A rule: guess when you can eliminate at least one option.
-4. Track **net score** and **accuracy** across mocks, not just raw attempts.
+### Step 5: what she should change
+1. Fill the content gaps first, since they cost most.
+2. Do a few confusing pairs every day.
+3. Guess whenever at least one option is out.
+4. Write down both the score and the accuracy after each mock.
 :::
 
 :::qa Model short note (5 marks): Classical conditioning. [starting]
 ### Definition
-Classical conditioning is learning in which a **neutral stimulus**, after repeated pairing with a stimulus that naturally produces a response, comes to produce a similar response on its own. It was described systematically by **Ivan Pavlov** in his work on salivation in dogs.
+Classical conditioning is learning that one thing signals another. A neutral stimulus is paired with one that brings a response by itself. After some pairings the neutral one brings a similar response alone. **Ivan Pavlov** described it in dogs.
 
-### Key terms
-| Term | Pavlov's example |
+### The four terms
+| Term | In Pavlov's work |
 |---|---|
 | Unconditioned stimulus (UCS) | Food |
-| Unconditioned response (UCR) | Salivation to food |
-| Neutral stimulus, becoming the conditioned stimulus (CS) | Bell (or metronome) |
-| Conditioned response (CR) | Salivation to the bell alone |
+| Unconditioned response (UCR) | Saliva to food |
+| Conditioned stimulus (CS), neutral at first | Sound of a metronome or bell |
+| Conditioned response (CR) | Saliva to the sound alone |
 
 :::widget conditioning
 {
@@ -170,33 +162,33 @@ Classical conditioning is learning in which a **neutral stimulus**, after repeat
 }
 :::
 
-### Key phenomena
-- **Acquisition**: strongest when the CS comes just before the UCS (forward conditioning).
-- **Extinction**: the CR fades when the CS is repeatedly presented without the UCS.
-- **Spontaneous recovery**: the CR returns after a rest.
-- **Generalisation and discrimination**: similar stimuli produce the CR; training can narrow it to one.
-- **Higher-order conditioning**: a CS can condition a new neutral stimulus.
+### What else to name
+- **Acquisition** is best when the CS comes just before the UCS.
+- **Extinction**: the CS comes again and again without the UCS, and the CR fades.
+- **Spontaneous recovery**: after a rest the CR returns.
+- **Generalisation** spreads to similar stimuli. **Discrimination** limits it to one.
+- **Higher-order conditioning**: a CS can train a new neutral stimulus.
 
 ### Example
-Watson and Rayner's "Little Albert" was conditioned to fear a white rat by pairing it with a loud noise; the fear generalised to other furry objects. The study is now criticised on ethical grounds.
+Watson and Rayner paired a white rat with a loud noise. A baby known as "Little Albert" then feared the rat, and other furry things too. No ethics committee would allow this today.
 
-### Significance
-Explains the learning of fears and phobias, taste aversions and some drug cravings; the basis of exposure therapy and systematic desensitisation. Later work showed that **contingency** (the CS must predict the UCS) and **preparedness** (some links are learned faster) matter, so conditioning is more cognitive than Pavlov assumed.
+### Why it matters
+It explains many fears, taste aversions and cravings, and it is the ground on which exposure therapy stands. Later work changed the picture. The CS must really **foretell** the UCS (contingency). And some links are learned faster than others, such as sickness with a taste (preparedness).
 :::
 
 :::qa Model short note (5 marks): The multi-store model of memory. [starting]
 ### Definition
-The multi-store (modal) model, proposed by **Atkinson and Shiffrin** in 1968, describes memory as information flowing through **three stores**: sensory memory, short-term memory and long-term memory, controlled by processes such as attention and rehearsal.
+The multi-store model, by **Atkinson and Shiffrin** (1968), says that information flows through **three stores**: sensory, short-term and long-term.
 
 ### The three stores
-| Store | Capacity | Duration | Coding |
+| Store | How much | How long | In what form |
 |---|---|---|---|
-| Sensory (iconic for vision, echoic for hearing) | Large | A fraction of a second (iconic) to a few seconds (echoic) | Sensory |
-| Short-term | About 7 plus or minus 2 items (Miller); later estimates about 4 chunks | About 15 to 30 seconds without rehearsal | Mainly acoustic |
-| Long-term | Very large | Potentially lifelong | Mainly semantic |
+| Sensory | A great deal | Under a second for sight, a few seconds for sound | As it was sensed |
+| Short-term | About 7 items; newer work says about 4 chunks | About 15 to 30 seconds | Mostly sound |
+| Long-term | No known limit | Up to a lifetime | Mostly meaning |
 
-### The processes
-**Attention** moves information from sensory to short-term memory; **rehearsal** keeps it there and transfers it to long-term memory; **retrieval** brings it back.
+### What moves it along
+**Attention** brings it into short-term memory. **Rehearsal** holds it there and passes it on. **Retrieval** brings it back.
 
 :::widget memoryflow
 {
@@ -205,156 +197,155 @@ The multi-store (modal) model, proposed by **Atkinson and Shiffrin** in 1968, de
 :::
 
 ### Evidence
-- The **serial position effect**: in free recall, early items (primacy, from long-term memory) and late items (recency, from short-term memory) are recalled best.
-- **Case H.M.**: after surgery he could not form new long-term memories but had normal short-term memory, suggesting separate stores.
+- **Serial position effect**: from a list we recall best the first words, already in the long store, and the last words, still in the short one.
+- **H.M.** could not store new events after brain surgery, but his short-term memory was normal.
 
 ### Criticism
-- Short-term memory is not one store: the **working memory model** (Baddeley and Hitch) replaced it with several components.
-- Rehearsal is not the only route to long-term memory: **depth of processing** matters.
-- Patient K.F. had impaired short-term but normal long-term memory, which challenges a strict one-way flow.
+- Short-term memory is not one box. The **working memory model** gives it several parts.
+- Rehearsal is not the only road. Thinking about the **meaning** works better.
+- The patient K.F. had a poor short-term store and a normal long-term one. A strict one-way flow cannot explain that.
 :::
 
 :::qa Model short note (5 marks): Piaget's stages of cognitive development. [starting]
 ### Definition
-Jean Piaget proposed that children actively construct knowledge through **schemas**, adapted by **assimilation** (fitting new experience into existing schemas) and **accommodation** (changing schemas), and that thinking develops through **four invariant stages**.
+Piaget said that children **build** knowledge in mental patterns called **schemas**. They fit new things into a schema (**assimilation**), or change the schema when it does not fit (**accommodation**). Thinking grows in **four stages**, always in the same order.
 
 ### The stages
-| Stage | Approximate age | Key achievement | Limitation |
+| Stage | Age | What appears | What is still hard |
 |---|---|---|---|
-| Sensorimotor | Birth to 2 | Object permanence; beginnings of symbolic thought | Thinking tied to action |
-| Preoperational | 2 to 7 | Language and symbolic play | Egocentrism (three mountains task), centration, no conservation, animism |
-| Concrete operational | 7 to 11 | Conservation, classification, seriation, reversibility | Logic limited to concrete objects |
-| Formal operational | 11 onwards | Abstract and hypothetical reasoning (pendulum task) | Not reached by all adults in all areas |
+| Sensorimotor | 0 to 2 | Object permanence | Thinking without acting |
+| Preoperational | 2 to 7 | Words, pretend play | Conservation, another's view; looks at one side only |
+| Concrete operational | 7 to 11 | Conservation, sorting, putting in order, reversing | Ideas without real objects |
+| Formal operational | From 11 | Abstract thinking, testing a "what if" | Not reached by all, or in all areas |
+
+Three names to know in the second stage: **egocentrism**, shown by the three mountains task; **centration**, looking at one feature only; and **animism**, giving life to things. Formal thinking was tested with the **pendulum task**.
 
 ### Example
-A five-year-old says a tall thin glass holds more juice than a short wide glass with the same amount: failure of conservation. A nine-year-old explains that nothing was added or taken away.
+You pour the same juice into a tall thin glass. A child of five says that there is more now. A child of nine says "you added nothing".
 
-### Evaluation
-- Hugely influential in education (discovery learning, readiness).
-- Underestimated young children: simpler tasks show object permanence and less egocentrism earlier.
-- Stages are less uniform than proposed (décalage across tasks).
-- Culture and schooling affect performance, especially on formal operations.
-- Vygotsky emphasised social learning and the zone of proximal development, which Piaget underplayed.
+### Judgement
+- It changed schools: children learn by doing, when they are ready.
+- It **underrated** small children. Easier tasks show object permanence much earlier.
+- The stages are less tidy than he thought. One child may be ahead in one task and behind in another, which Piaget called *décalage*.
+- Culture and schooling matter, above all in the last stage.
+- Vygotsky adds what Piaget left out: other people, and the **zone of proximal development**, what a child can do with help.
 :::
 
 :::qa On exam day, what actually helps with anxiety? Give evidence-based steps. [starting]
 ### Short answer
-Some arousal helps; too much narrows attention and blocks recall. The best-supported steps are **preparation that builds confidence through practice**, **sleep**, **reappraising arousal as energy**, **slow breathing**, and a **fixed routine** for the paper.
+Some nervousness helps. Too much blocks recall. What helps most is **practice under exam conditions**, **sleep**, **seeing the fast heartbeat as energy**, **slow breathing** and a **fixed routine** in the hall.
 
-### Before the exam
-1. **Practise under exam conditions** (timed mocks). Familiarity with the format lowers threat.
-2. **Sleep** the night before; avoid all-night revision.
-3. **Plan logistics** the day before (documents, route, time).
+### In the days before
+1. Do full papers against the clock. What you know well frightens you less.
+2. Sleep. Do not read through the night.
+3. Put your papers, your route and your bag in order the day before.
 
-### Just before the paper
-| Strategy | How | Why it helps |
+### In the last minutes
+| What | How | Why |
 |---|---|---|
-| Slow breathing | Breathe out longer than you breathe in, for a few minutes | Activates calming parasympathetic responses |
-| Reappraisal | Tell yourself: "This racing heart is my body getting ready" | Studies show reframing arousal as helpful improves performance compared with trying to calm down |
-| Expressive writing | Write your worries on paper for a few minutes | In some studies this freed working memory and improved scores for anxious students |
-| Avoid last-minute cramming | Glance at your one-page summary only | New information now adds confusion |
+| Slow breathing | Out longer than in, for a few minutes | It calms the body's alarm |
+| New meaning | "My heart is getting me ready" | In studies this did better than trying to be calm |
+| Write the worry down | A few minutes on rough paper | It frees the mind, for some students |
+| No new reading | Only your one-page summary | New facts now confuse |
 
-### During the paper
-1. Start with questions you know: early success settles nerves.
-2. If you blank, mark the question and move on; memory often returns later.
-3. Use the planned pacing; check the time at set points.
+### In the paper
+1. Begin with what you know.
+2. If your mind goes empty, mark the question and move on. The answer often comes later.
+3. Look at the clock at fixed points, not all the time.
 
-### When to seek help
-If anxiety is severe, long-lasting, or affects sleep, eating or mood, talk to a counsellor. In India, Tele-MANAS (14416) offers free support.
+### When it is more than nerves
+If fear takes your sleep, food or mood for weeks, talk to a counsellor. Tele-MANAS on 14416 is free. If you think of harming yourself, tell someone today, and in immediate danger call 112.
 :::
 
 :::qa Model short note (5 marks): Defence mechanisms. [starting]
 ### Definition
-Defence mechanisms are **unconscious** mental processes by which the ego protects itself from anxiety arising from conflict between the id, the superego and reality. The idea comes from **Sigmund Freud** and was systematised by **Anna Freud** in 1936.
+Defence mechanisms are **unconscious** ways in which the mind protects itself from anxiety. In Freud's picture the **ego** defends itself. The anxiety comes from conflict between the **id** (wishes), the **superego** (conscience) and reality. **Anna Freud** put the defences in order in 1936.
 
 ### Key features
-1. Unconscious and automatic.
-2. They distort, deny or redirect awareness of a feeling or impulse.
-3. Everyone uses them; they become a problem when rigid or dominant.
-4. They can be ranked from **mature** to **immature**.
+1. They work by themselves. The person does not choose them.
+2. They hide, bend or move a feeling.
+3. Everybody uses them. They harm when they are rigid.
+4. They can be ranked from mature to immature.
 
-### Examples by level
+### Examples
 | Level | Defence | Example |
 |---|---|---|
-| Mature | Sublimation | Aggression channelled into competitive sport |
-| Mature | Humour | Joking about one's own nervousness |
+| Mature | Sublimation | Anger goes into competitive sport |
+| Mature | Humour | Joking about one's own fear |
 | Neurotic | Repression | No memory of a painful event |
-| Neurotic | Reaction formation | Excessive sweetness towards a disliked sister-in-law |
-| Neurotic | Displacement | Shouting at a younger brother after being scolded by the boss |
-| Immature | Projection | Accusing others of the hostility one feels |
-| Immature | Denial | Refusing to accept a diagnosis |
+| Neurotic | Reaction formation | Too sweet to a disliked sister-in-law |
+| Neurotic | Displacement | Scolded by the boss, he shouts at his brother |
+| Immature | Projection | "They all hate me", when he feels the hate |
+| Immature | Denial | "The report is wrong, I am not ill" |
 
-### Significance
-Vaillant's long-term study of adult development found that **mature defences predicted better health, work and relationships**. Defences are central to psychodynamic assessment and formulation. Experimental work on motivated forgetting gives partial support; the concept is hard to measure directly.
+### Why it matters
+Vaillant followed men for decades and found that **mature defences went with better health, work and relationships**. Therapists use defences in a formulation. The weak point is that something unconscious is hard to measure.
 :::
 
 :::qa Model short note (5 marks): Gestalt principles of perceptual organisation. [starting]
 ### Definition
-Gestalt psychologists (**Wertheimer, Köhler, Koffka**) held that perception organises sensations into **meaningful wholes**: "the whole is different from the sum of its parts". The organising rules are the **laws of perceptual organisation**, governed by the principle of **Prägnanz** (good form): we see the simplest, most stable organisation possible.
+The Gestalt psychologists, **Wertheimer, Köhler and Koffka**, said that we see **wholes** and not a sum of parts. "The whole is different from the sum of its parts." Behind all their laws is **Prägnanz**: we see the simplest and most stable form that fits.
 
-### The main laws
+### The laws
 | Law | What we do | Example |
 |---|---|---|
-| Figure-ground | Separate an object from its background | Rubin's vase: two faces or a vase |
-| Proximity | Group items close together | Dots in pairs are seen as pairs |
-| Similarity | Group items that look alike | Rows of circles and squares |
-| Closure | Fill gaps to see a complete figure | A broken circle seen as whole |
-| Continuity (good continuation) | Follow smooth lines | Two crossing lines seen as two, not four |
-| Common fate | Group items moving together | A flock of birds |
+| Figure and ground | Lift a thing from its background | Rubin's vase, or two faces |
+| Proximity | Group what is near | Dots in pairs |
+| Similarity | Group what looks alike | Rows of circles and squares |
+| Closure | Fill gaps | A broken circle looks whole |
+| Continuity | Follow a smooth line | Two crossing lines |
+| Common fate | Group what moves together | A flock of birds |
 
-### Significance
-- A challenge to structuralism's breaking down of experience into elements.
-- Applied in design (logos, interfaces, signage) and in understanding illusions.
-- **Phi phenomenon** (Wertheimer): apparent movement from stationary lights in sequence, the basis of cinema.
+### Why it matters
+- It answered structuralism, which cut experience into pieces.
+- Designers use it for logos, screens and signs.
+- Wertheimer's **phi phenomenon** belongs here: lights that go on one after another look like one moving light. Films work in a similar way.
 
 ### Criticism
-The laws describe rather than explain; later work on neural processing and on learning in perception added the mechanisms.
+The laws describe what we see. They do not explain how the brain does it. Later research on nerve cells and learning began to fill that gap.
 :::
 
 :::qa Compare structuralism and functionalism (5 marks). [starting]
 ### Introduction
-Structuralism and functionalism were the first two schools of psychology. Both studied consciousness, but asked different questions: **what** it is made of, versus **what it is for**.
+These were the first two schools of psychology. Both studied consciousness. Structuralism asked **what it is made of**. Functionalism asked **what it is for**.
 
 ### Comparison
-| Feature | Structuralism | Functionalism |
+| | Structuralism | Functionalism |
 |---|---|---|
-| Key figures | Wilhelm Wundt (founded the first laboratory in Leipzig, 1879), Edward Titchener | William James, John Dewey, James Angell |
-| Question | What are the elements of consciousness? | What does consciousness do; how does it help us adapt? |
-| Method | Trained introspection under controlled conditions | Introspection, observation, tests, animal studies |
-| Influence | Darwin less relevant; chemistry-like analysis | Darwin's evolution: mind as adaptive |
-| Units | Sensations, images, feelings | Mental processes in action ("stream of consciousness") |
-| Applied interest | Little | Education, mental testing, child development |
-| Legacy | Experimental method; ended with Titchener | Led to applied psychology and influenced behaviourism |
+| Names | Wundt, first laboratory, Leipzig, 1879; Titchener | William James, Dewey, Angell |
+| Like which science | Chemistry: find the elements | Biology: Darwin, and how the mind helps us adapt |
+| Method | Trained introspection | Introspection, observation, tests, animals |
+| Units | Sensations, images, feelings | The "stream of consciousness" |
+| Use in life | Little | Schools, testing, child study |
+| What remained | The experiment | Applied psychology, the way to behaviourism |
 
-### Similarities
-Both studied conscious experience, valued systematic observation, and helped establish psychology as separate from philosophy.
+### What they share
+Both looked at conscious experience, both observed carefully, and both helped psychology to leave philosophy.
 
 ### Criticism
-Structuralism's introspection was unreliable and could not study children, animals or unconscious processes. Functionalism was criticised as vague in theory, though it broadened psychology's scope.
+Two trained observers could look inwards and report different things, and nobody could say who was right. Children, animals and the unconscious were out of reach. Functionalism was broad but vague.
 
 ### Conclusion
-Structuralism gave psychology its laboratory; functionalism gave it its practical reach.
+Structuralism gave psychology its laboratory. Functionalism gave it its use.
 :::
 
 ## 5.2 Q&A bank · Beginner [core][beginner]
-Model answers on high-yield psychology paper and entrance topics. Note how each answer follows its command word.
+Longer answers on topics that come up often. Look at the first word of each question, and see how the answer obeys it.
 
 :::qa Long answer (10 marks): Compare and contrast classical and operant conditioning. [beginner]
 ### Introduction
-Classical and operant conditioning are the two basic forms of associative learning. **Classical conditioning** (Pavlov) is learning an association between **two stimuli**; **operant conditioning** (Thorndike, Skinner) is learning an association between **a behaviour and its consequence**.
+Both are learning by association. In **classical** conditioning (Pavlov) two **stimuli** are joined. In **operant** conditioning (Thorndike, Skinner) a **behaviour** is joined to its **consequence**. Thorndike's **law of effect** says that acts with good results are repeated.
 
-### Point-by-point comparison
-| Feature | Classical | Operant |
+### Point by point
+| | Classical | Operant |
 |---|---|---|
-| What is associated | CS with UCS | Response with consequence |
-| Learner's role | Passive: responses are elicited | Active: responses are emitted |
-| Type of response | Mainly reflexive, emotional, physiological | Voluntary, goal-directed |
-| Key procedure | Pairing stimuli | Reinforcement and punishment |
-| Timing | CS just before UCS | Consequence just after response |
-| Extinction | CS without UCS | Response no longer reinforced |
-| Key figures | Pavlov, Watson | Thorndike (law of effect), Skinner |
-| Example | Anxiety at the dentist's drill sound | A child cleans her room to earn screen time |
-| Applications | Exposure therapy, systematic desensitisation, aversion therapy | Token economy, behaviour modification, shaping skills |
+| What is joined | Signal and event | Behaviour and result |
+| The learner | Reacts: responses are **elicited** | Acts: responses are **emitted** |
+| Kind of response | Reflex, feeling, body | Voluntary |
+| Timing | Signal just before the event | Result just after the behaviour |
+| Unlearned when | The signal comes alone | The result stops coming |
+| Example | Fear at the sound of the dentist's drill | A child tidies her room for screen time |
+| Used in | Exposure, desensitisation, aversion therapy | Token economy, shaping |
 
 :::widget conditioning
 {
@@ -363,159 +354,155 @@ Classical and operant conditioning are the two basic forms of associative learni
 }
 :::
 
-### Similarities
-1. Both show acquisition, extinction, spontaneous recovery, generalisation and discrimination.
-2. Both are shaped by biological preparedness (taste aversion; instinctive drift in operant training).
-3. Both involve cognitive elements: the CS must **predict** the UCS (contingency), and expectations shape operant learning.
+### What they share
+1. Both show acquisition, extinction, recovery, generalisation and discrimination.
+2. Biology sets limits in both. Some links are learned at once, such as a taste with sickness, and others hardly at all. Trained animals also slip back to their instincts, which is **instinctive drift**.
+3. Both involve expecting: the signal foretells an event, or the act foretells a result.
 
-### How they work together
-**Mowrer's two-factor theory** of phobias: fear is acquired by classical conditioning and maintained by operant conditioning, because avoidance is **negatively reinforced** by relief.
+### Working together
+**Mowrer's two-factor theory** joins them to explain a phobia. A fear is **learned** by classical conditioning. It is **kept** by operant conditioning, because running away brings relief, and relief rewards the running. This is **negative reinforcement**.
 
-### Evaluation
-- Both explain much of human learning and underpin effective therapies.
-- Neither explains learning without direct experience: **observational learning** (Bandura) and **latent learning** (Tolman) show cognitive processes.
+### Judgement
+Both explain much and have given us good treatments. Neither explains learning by watching (**observational learning**, Bandura) or learning that stays hidden until it is needed (**latent learning**, Tolman).
 
 ### Conclusion
-The two differ in what is associated and in the learner's role, but share processes and often operate together, as in the development and maintenance of phobias.
+They differ in what is joined and in what the learner does. In real life they often work as a pair.
 :::
 
 :::qa Model short note (5 marks): Types of validity. [beginner]
 ### Definition
-Validity is the extent to which a test **measures what it claims to measure**, and the degree to which evidence supports the **intended interpretation and use** of its scores.
+Validity is how far a test **measures what it claims to measure**, and how well the evidence supports the way its scores are used.
 
-### The main types
-| Type | Question it answers | How it is established | Example |
-|---|---|---|---|
-| Content | Do the items cover the domain? | Expert judgement against a blueprint | An achievement test covering all syllabus units |
-| Criterion: concurrent | Does it agree with a criterion measured now? | Correlation with an existing measure | A new depression scale against a clinical interview |
-| Criterion: predictive | Does it predict a future criterion? | Correlation with later outcomes | An entrance test predicting first-year marks |
-| Construct: convergent | Does it correlate with measures of the same construct? | Correlations | A new anxiety scale correlating with an established one |
-| Construct: discriminant | Does it not correlate with unrelated constructs? | Low correlations | Anxiety scale not correlating with IQ |
-| Face | Does it look as if it measures the construct? | Test-takers' and users' impressions | Not technical validity, but affects motivation |
+### The types
+| Type | Its question | Example |
+|---|---|---|
+| Content | Do the items cover the subject? | A paper with questions from every unit |
+| Concurrent | Does it agree with a good measure now? | New scale against a clinical interview |
+| Predictive | Does it foretell something later? | Entrance marks and first-year marks |
+| Convergent | Does it agree with tests of the same thing? | Two anxiety scales |
+| Discriminant | Is it unrelated to other things? | Anxiety and IQ hardly correlate |
+| Face | Does it look right? | Not real evidence, but people try harder |
 
-### Methods to know
-- **Multitrait-multimethod matrix** (Campbell and Fiske) for convergent and discriminant validity.
-- **Factor analysis** for structural evidence of construct validity.
+Concurrent and predictive are the two kinds of **criterion** validity. Convergent and discriminant are the two sides of **construct** validity. Content validity is judged by experts against a plan of the subject, called a **blueprint**. The others are shown by correlations.
 
-### Significance
-A test must be reliable to be valid, but reliability does not ensure validity. Modern views treat validity as **one unified concept** (construct validity) supported by several kinds of evidence, including the consequences of test use.
+### Two methods to name
+- The **multitrait-multimethod matrix** of Campbell and Fiske, which checks convergent and discriminant validity together.
+- **Factor analysis**, which shows whether the items group as the theory says.
+
+### Why it matters
+A test cannot be valid if it is not reliable, but it can be reliable and still not valid. Today validity is seen as **one idea**, construct validity, supported by many kinds of evidence. What happens to people because of the test counts too.
 :::
 
 :::qa Long answer (15 marks): Critically evaluate major theories of intelligence. [beginner]
 ### Introduction
-Intelligence is the capacity to learn from experience, reason, solve problems and adapt to the environment. Theories differ on whether it is **one general ability** or **many**, and on whether it includes practical and cultural skills.
+Intelligence is the ability to learn, to reason, to solve problems and to adapt. The great question is whether it is **one** ability or **many**.
 
-### 1. Psychometric (factor-analytic) theories
-| Theorist | Theory | Key idea |
+### 1. Theories from test scores
+| Who | Idea |
+|---|---|
+| Spearman, 1904 | Two factors: **g**, general, and **s**, special to each test |
+| Thurstone | About seven primary abilities; later he accepted a g above them |
+| Cattell and Horn | **Fluid** ability falls with age; **crystallised** ability holds |
+| Guilford | **Structure of intellect**: operations, contents and products, over 100 abilities |
+| Carroll | **Three strata**: g, broad abilities, narrow abilities |
+
+Thurstone's seven are verbal comprehension, word fluency, number, space, memory, perceptual speed and reasoning. Guilford also set **convergent** thinking apart from **divergent** thinking. Carroll's model, joined with Cattell and Horn, became the **CHC model** behind many modern tests.
+
+### 2. Theories of process
+- **Sternberg**, the **triarchic** theory: analytical, creative and practical intelligence.
+- **J. P. Das**: PASS, for planning, attention, simultaneous and successive processing. It rests on Luria's work. The **Cognitive Assessment System** is built on it and helps to understand learning problems.
+
+### 3. Wider views
+- **Gardner**: separate intelligences, among them language, logic, space, music, body, others, oneself and nature.
+- **Salovey and Mayer**: emotional intelligence. You perceive, use, understand and manage emotion. Goleman made the idea popular.
+
+### Evaluation
+| Theory | Strong | Weak |
 |---|---|---|
-| Spearman (1904) | Two-factor | A general factor (g) plus specific factors (s); g explains why tests correlate |
-| Thurstone | Primary mental abilities | About seven abilities (verbal comprehension, word fluency, number, space, memory, perceptual speed, reasoning); later admitted a higher g |
-| Cattell and Horn | Fluid and crystallised | Gf: reasoning on novel problems, declines with age; Gc: knowledge, rises or holds |
-| Guilford | Structure of intellect | Operations × contents × products, giving over 100 abilities; distinguished convergent and divergent thinking |
-| Carroll | Three-stratum | g at the top, broad abilities, then narrow abilities; the basis of the CHC model used in modern tests |
+| g | Foretells school and work well | Narrow; schooling plays in |
+| Fluid and crystallised | Explains ageing | The border is not sharp |
+| Guilford | Opened the study of creativity | Too many abilities, not independent |
+| Sternberg | Values practical sense | His tests still correlate with g |
+| Gardner | Loved by teachers | Little evidence that they are separate |
+| PASS | Points to teaching | Less tested in ordinary groups |
+| Emotional | Matters in relationships | Overlaps with personality; oversold |
 
-### 2. Cognitive and process theories
-- **Sternberg's triarchic theory**: analytical, creative and practical intelligence; "successful intelligence" is achieving goals in one's context.
-- **PASS theory** (J. P. Das and colleagues, from Luria's work): Planning, Attention, Simultaneous and Successive processing; the basis of the Cognitive Assessment System, useful in assessing learning difficulties.
-
-### 3. Multiple intelligences
-**Gardner**: linguistic, logical-mathematical, spatial, musical, bodily-kinaesthetic, interpersonal, intrapersonal, naturalistic. Popular in education.
-
-### 4. Emotional intelligence
-Salovey and Mayer: perceiving, using, understanding and managing emotions; popularised by Goleman.
-
-### Critical evaluation
-| Theory | Strengths | Weaknesses |
-|---|---|---|
-| g theories | Strong statistical support; g predicts school and job performance | Narrow; may reflect test content and schooling |
-| Gf and Gc | Explains age changes; supported by data | Boundary between the two is debated |
-| Guilford | Drew attention to creativity | Too many abilities; little support for independence |
-| Sternberg | Includes practical and creative abilities | Measures of practical intelligence correlate with g; limited validation |
-| Gardner | Broadens the idea; valued in education | Little empirical support for separate intelligences; some are talents or personality |
-| PASS | Links to neuropsychology; useful for diagnosis and remediation | Less widely validated outside specific groups |
-| EI | Relevant to work and relationships | Overlaps with personality; inflated popular claims |
-
-### Indian perspective
-Indian concepts of intelligence often emphasise **social and moral competence** (for example, the idea of "buddhi" includes judgement and self-awareness). Test adaptations (Binet-Kamat, MISIC, Bhatia Battery) and culture-reduced tests (Raven's Matrices) address cultural fairness, but schooling and language still affect scores.
+### The Indian view
+Indian thought joins intelligence with good conduct. *Buddhi* includes judgement and knowing oneself. The Binet-Kamat, MISIC and Bhatia tests, and Raven's matrices, try to be fairer. Language and schooling still move the scores.
 
 ### Conclusion
-Evidence favours a **hierarchical model** with g at the top and broad abilities beneath, while process and multiple-intelligence theories remind us that intelligence in real life includes practical, creative and cultural skills that tests capture poorly.
+The evidence fits a **hierarchy** best: g on top, broad abilities below. The wider theories remind us of what tests miss.
 :::
 
 :::qa Long answer (10 marks): Compare the major theories of emotion, with evidence. [beginner]
 ### Introduction
-Theories of emotion disagree about the **order** and **role** of bodily arousal, brain processes and thought.
+All theories of emotion have the same pieces: an event, the body, the brain and a thought. They disagree about the **order**.
 
 ### The four classic theories
-| Theory | Sequence | Key claim |
-|---|---|---|
-| James-Lange | Event, bodily change, emotion | We feel afraid because we tremble |
-| Cannon-Bard | Event, then thalamus sends signals at the same time to cortex (feeling) and body (arousal) | Feeling and arousal occur together and independently |
-| Schachter-Singer (two-factor) | Event, arousal, cognitive label, emotion | Emotion is arousal plus an interpretation |
-| Lazarus (cognitive appraisal) | Event, appraisal, emotion and arousal | The meaning we give an event comes first |
+| Theory | Order |
+|---|---|
+| James-Lange | Event, body, feeling |
+| Cannon-Bard | Event, then body and feeling at the same time |
+| Schachter-Singer, two factors | Event, arousal, label, feeling |
+| Lazarus | Event, appraisal, then feeling and arousal |
 
-### Evidence for and against
-1. **James-Lange**
-   - For: facial feedback studies (holding a pen in the teeth to force a smile slightly raises amusement in some studies); people with spinal cord injuries sometimes report less intense emotions.
-   - Against: Cannon's points: visceral changes are slow and similar across emotions; artificial arousal (adrenaline) does not create a specific emotion.
-2. **Cannon-Bard**
-   - For: emotions can be felt quickly; different emotions share similar arousal.
-   - Against: the thalamus is not the emotion centre; the limbic system (especially the amygdala) and cortex are central.
-3. **Schachter-Singer**
-   - For: the 1962 adrenaline experiment: participants who did not know why they were aroused took on the emotion of a stooge (euphoric or angry). Misattribution studies (the Capilano bridge study) support labelling.
-   - Against: replication has been weak; arousal does not always need a label.
-4. **Lazarus**
-   - For: the same event produces different emotions depending on appraisal; supports cognitive therapies.
-   - Against: **Zajonc** argued that some emotional reactions (preferences from mere exposure) occur without conscious thought; **LeDoux** showed a fast "low road" from thalamus to amygdala before cortical appraisal.
+### The evidence
+1. **James-Lange.** For: some studies find that making a smile lifts the mood a little, though this has been hard to repeat. Some people with spinal injury report weaker emotions. Against: the body changes slowly, and in much the same way for fear and anger.
+2. **Cannon-Bard.** The thalamus signals to cortex and body at once. For: feelings can come fast. Against: the thalamus is not the centre of emotion. The amygdala and the cortex do more.
+3. **Schachter-Singer.** For: in 1962 people were given adrenaline without being told what it does, and took on the mood of an actor in the room. In another study, men who had just crossed a high, shaky bridge were more drawn to a woman they met there. Against: later studies repeated the first result only weakly.
+4. **Lazarus.** For: the same exam result pleases one student and hurts another. Against: Zajonc showed that we can like a thing before we know what it is, only because we have met it often (**mere exposure**).
 
-### Integration
-Modern views combine **fast, automatic** emotional processes (amygdala) with **slower appraisals** and bodily feedback. Constructionist theories propose that emotions are built from core affect (pleasant or unpleasant, aroused or calm) and conceptual knowledge, shaped by culture.
+### Bringing them together
+LeDoux described two roads. A **fast** one, the "low road", runs from the thalamus straight to the amygdala. A **slow** one, the "high road", goes through the cortex. You jump first, and see a second later that it is a rope and not a snake. Newer theories add that the brain builds an emotion out of bodily feeling, past experience and the words of a culture.
 
 ### Conclusion
-No single classic theory is correct; each captures a part. Body, brain and appraisal all contribute, often in loops rather than a single sequence.
+No classic theory is right alone. Body, brain and meaning act on each other in loops, not in one line.
 :::
 
 :::qa Model short note (5 marks): Cognitive dissonance. [beginner]
 ### Definition
-Cognitive dissonance, proposed by **Leon Festinger** (1957), is the uncomfortable tension felt when a person holds **two inconsistent cognitions** (beliefs, attitudes or knowledge of one's behaviour). People are motivated to reduce it.
+Cognitive dissonance, by **Leon Festinger** (1957), is the discomfort of holding **two thoughts that do not fit**. "I smoke" and "smoking kills" is the usual example. We want to end the discomfort.
 
-### Ways of reducing dissonance
-1. Change the behaviour.
-2. Change the attitude.
-3. Add consonant cognitions ("everyone does it").
-4. Reduce the importance of the conflict.
+### Four ways out
+1. Change what you do: stop smoking.
+2. Change what you think: "the danger is exaggerated".
+3. Add a thought that helps: "my grandfather smoked and lived to 90".
+4. Make it small: "everyone dies of something".
 
-### Classic study
-**Festinger and Carlsmith (1959)**: students did a boring task, then were paid **$1 or $20** to tell the next participant it was interesting.
-| Group | Justification for lying | Later rating of the task |
+### The classic study
+Festinger and Carlsmith (1959) gave students a very dull task and paid them to tell the next person that it was fun.
+
+| Paid | Reason for the lie | Later opinion of the task |
 |---|---|---|
-| $20 | Sufficient (the money) | Boring |
-| $1 | Insufficient | More interesting |
-The $1 group had too little external justification, so they reduced dissonance by **changing their attitude**.
+| 20 dollars | Enough: the money | Dull |
+| 1 dollar | Not enough | Rather interesting |
 
-### Other evidence
-- **Effort justification**: people who undergo a harsh initiation value the group more.
-- **Post-decision dissonance**: after choosing, people rate the chosen option higher and the rejected one lower.
+With so small a reason, the students changed what they **thought**.
 
-### Significance and criticism
-Explains attitude change after behaviour, used in health campaigns and in therapy (motivational interviewing draws out discrepancies). **Bem's self-perception theory** offers an alternative explanation: we infer our attitudes from our behaviour. Cross-cultural work suggests dissonance may work differently in collectivist settings, where concern for others' views matters more.
+### More evidence
+- **Effort justification**: what we suffered for, we value more, as after hard ragging in a group.
+- **After a choice** we like the chosen thing better and the other one less.
+
+### Use and criticism
+It helps in health campaigns and in motivational interviewing, where the person hears the gap in his own words. Bem's **self-perception theory** gives another explanation: we look at what we did and conclude what we must think. In cultures where others' opinion counts more, dissonance may arise in different situations.
 :::
 
 :::qa Long answer (15 marks): Describe and evaluate Erikson's theory of psychosocial development. [beginner]
 ### Introduction
-Erik Erikson, a psychoanalyst influenced by Freud, proposed that personality develops through **eight psychosocial stages** across the **whole lifespan**. Each stage presents a **crisis** between two outcomes; resolving it favourably yields a **virtue** (basic strength). The principle that development unfolds in a set order is called the **epigenetic principle**.
+Erik Erikson came from Freud's circle but looked at **relationships** and at the **whole life**. There are eight stages, each with a **crisis**. When it goes well, a strength remains, which he called a **virtue**. That the stages unfold in a fixed order is the **epigenetic principle**.
 
-### The eight stages
-| Stage (approximate age) | Crisis | Virtue | Key relationships |
-|---|---|---|---|
-| Infancy | Trust versus mistrust | Hope | Mother or main caregiver |
-| Early childhood | Autonomy versus shame and doubt | Will | Parents |
-| Play age | Initiative versus guilt | Purpose | Family |
-| School age | Industry versus inferiority | Competence | School, neighbourhood |
-| Adolescence | Identity versus role confusion | Fidelity | Peers, role models |
-| Young adulthood | Intimacy versus isolation | Love | Partners, friends |
-| Middle adulthood | Generativity versus stagnation | Care | Household, work |
-| Late adulthood | Integrity versus despair | Wisdom | Humankind |
+### The stages
+| Age | Crisis | Strength |
+|---|---|---|
+| Infancy | Trust or mistrust | Hope |
+| Early childhood | Autonomy or shame and doubt | Will |
+| Play age | Initiative or guilt | Purpose |
+| School age | Industry or inferiority | Competence |
+| Adolescence | Identity or role confusion | Fidelity |
+| Young adulthood | Intimacy or isolation | Love |
+| Middle adulthood | Generativity or stagnation | Care |
+
+The eighth, in late adulthood, is **integrity or despair**, and its strength is **wisdom**. At each age other people matter most: first the mother or main caregiver, then both parents, the family, and the school. Later come friends and role models, a partner, the household and work, and at last all humankind.
 
 :::widget timeline
 {
@@ -535,284 +522,268 @@ Erik Erikson, a psychoanalyst influenced by Freud, proposed that personality dev
 :::
 
 ### Key ideas
-- **Psychosocial**, not psychosexual: social relationships and culture shape development.
-- Crises are never fully resolved; earlier outcomes influence later ones.
-- **Identity** was his central concept; **Marcia** later described four identity statuses (diffusion, foreclosure, moratorium, achievement).
+- A crisis is a turning point, not a disaster. It is never closed for good.
+- It is **psychosocial**, not psychosexual: people and culture shape us, and not only drives.
+- **Identity** was his main theme. **Marcia** found four states of it: diffusion, foreclosure, moratorium and achievement.
 
 ### Example
-A college student in Pune who has accepted the career her parents chose without exploring alternatives shows **foreclosure**. A peer who is actively exploring options before committing is in **moratorium**.
+Sneha in Pune takes the career her parents chose, without looking at any other. That is **foreclosure**. Her friend is still trying things out and has not decided. That is **moratorium**.
 
 ### Evaluation
-**Strengths**
-1. A lifespan view: development does not stop at adolescence.
-2. Emphasises culture and society, not only drives.
-3. Influenced counselling, education and gerontology; Marcia's statuses have research support.
+**Strong**: it covers the whole life, it makes room for culture, and it has shaped counselling and the study of ageing.
 
-**Weaknesses**
-1. Stages are loosely defined and hard to test; ages are approximate.
-2. Based mainly on Western, male, middle-class lives; the order of identity and intimacy may differ for many women and in other cultures.
-3. Little explanation of **how** crises are resolved.
+**Weak**: the stages are hard to test. They rest mostly on Western men. The theory does not say **how** a crisis is solved. For many women, closeness and identity may grow together.
 
-### Indian relevance
-In many Indian families, identity may be formed **within** family and community expectations rather than through separation from them; marriage and career decisions are often collective. Erikson's stages remain useful questions, but "foreclosure" should not automatically be seen as unhealthy in this context. Parallels with the **ashrama** stages of life (student, householder, retirement, renunciation) are often discussed in Indian psychology.
+### In India
+Identity often grows **inside** the family and not away from it. So foreclosure is not always unhealthy. Many writers compare the stages with the **ashramas**: student, householder, retired person and renouncer.
 
 ### Conclusion
-Erikson offers a rich lifespan framework that remains a useful guide to developmental tasks, although its universality and testability are limited.
+Erikson gives us good questions for every age of life. As a testable theory for all cultures it is weaker.
 :::
 
 :::qa Model short note (5 marks): Kohlberg's theory of moral development. [beginner]
 ### Definition
-Lawrence Kohlberg extended Piaget's work to propose that **moral reasoning** develops through **three levels and six stages**, assessed by asking people to reason about dilemmas such as the **Heinz dilemma** (should Heinz steal a drug to save his dying wife?). The **reasoning**, not the answer, is scored.
+Kohlberg built on Piaget and said that **moral reasoning** grows through **three levels with two stages each**. He told people about the **Heinz dilemma**: may a man steal a medicine to save his dying wife? He scored the **reason** and not the yes or no.
 
-### The levels and stages
-| Level | Stage | Reasoning |
+### Levels and stages
+| Level | Stage | The reason sounds like |
 |---|---|---|
-| Pre-conventional | 1. Obedience and punishment | Avoid punishment |
-| | 2. Individualism and exchange | What do I get? |
-| Conventional | 3. Good interpersonal relationships | Be a good person, gain approval |
-| | 4. Maintaining social order | Obey laws, do one's duty |
-| Post-conventional | 5. Social contract and individual rights | Laws serve people and can be changed |
-| | 6. Universal ethical principles | Justice and human dignity above laws |
+| Pre-conventional | 1. Punishment | "He will go to jail" |
+| Pre-conventional | 2. Exchange | "She will do something for him" |
+| Conventional | 3. Being good | "A good husband would do it" |
+| Conventional | 4. Law and order | "Stealing is against the law" |
+| Post-conventional | 5. Social contract | "Laws should serve people" |
+| Post-conventional | 6. Principles | "A life counts more than property" |
 
-### Criticisms
-1. **Gilligan**: the theory reflects an ethic of **justice** and undervalues an ethic of **care**, which she linked to women's reasoning (later research found smaller gender differences than she proposed).
-2. **Culture**: cross-cultural studies, including research in Odisha comparing Indian and American moral codes, found that duty, community and divinity shape moral reasoning in ways the scale does not capture.
-3. Reasoning does not always predict behaviour.
-4. Stage 6 is rare and was later dropped from scoring.
+### Criticism
+1. **Gilligan**: he measured **justice** and undervalued **care**. Later studies found smaller differences between men and women than she thought.
+2. **Culture**: research in Odisha found that duty, community and purity guide moral thinking. The scale does not see that.
+3. Good reasons do not always lead to good acts.
+4. Stage 6 was so rare that it was dropped from the scoring.
 
-### Significance
-A foundational account of moral reasoning; used in moral education and research on delinquency.
+### Why it matters
+It showed that morality is thought through and not only trained, and it is used in moral education.
 :::
 
 :::qa Model short note (5 marks): The Big Five model of personality. [beginner]
 ### Definition
-The Big Five (Five-Factor Model) describes personality in terms of **five broad trait dimensions**, found through **factor analysis** of trait adjectives (the lexical hypothesis) and of questionnaires. Key contributors: **Costa and McCrae** (NEO-PI-R), **Goldberg**.
+The Big Five describes personality on **five broad scales**. They came out of **factor analysis** of the words we use for people, and later of questionnaires. That everyday words hold the main traits is the **lexical hypothesis**. Names: **Goldberg**, and **Costa and McCrae** with their NEO test.
 
-### The five factors (OCEAN)
-| Factor | High scorers | Low scorers |
+### The five
+| Factor | High | Low |
 |---|---|---|
-| Openness to experience | Imaginative, curious | Conventional, practical |
-| Conscientiousness | Organised, dependable | Careless, impulsive |
-| Extraversion | Sociable, energetic | Reserved, quiet |
-| Agreeableness | Warm, cooperative | Critical, competitive |
-| Neuroticism | Anxious, moody | Calm, stable |
+| Openness | Curious, imaginative | Practical, likes the usual |
+| Conscientiousness | Organised, dependable | Careless, acts on impulse |
+| Extraversion | Sociable, lively | Quiet, reserved |
+| Agreeableness | Warm, cooperative | Critical, competing |
+| Neuroticism | Worries, moody | Calm, steady |
 
 ### Evidence
-- Moderate to high heritability (roughly 40 to 50% in twin studies).
-- Fairly stable in adulthood, with average rises in conscientiousness and agreeableness and falls in neuroticism with age.
-- Predicts outcomes: conscientiousness predicts job and academic performance; neuroticism predicts mental health problems.
-- Found in many cultures, including Indian samples, though some studies find additional or differently organised factors.
+- In twin studies, about 40 to 50 percent of the differences go back to genes.
+- They stay fairly stable in adults. With age most people become a little more conscientious and agreeable, and less neurotic.
+- Conscientiousness foretells work and marks. Neuroticism foretells mental health problems.
+- They appear in many cultures, India among them, though sometimes in another arrangement.
 
-### Criticisms
-- Describes but does not explain behaviour.
-- Ignores situation and person-by-situation interaction (Mischel's critique).
-- Lexical origins may miss traits absent from everyday language; the HEXACO model adds **honesty-humility**.
+### Criticism
+- It **describes** and does not explain.
+- It says little about the situation, as Mischel argued.
+- It depends on everyday words. HEXACO adds a sixth factor, **honesty-humility**.
 
-### Clinical link
-The Big Five underlies dimensional models of personality disorder: ICD-11 trait domains and the DSM-5-TR alternative model map broadly onto low agreeableness, high neuroticism and so on.
+### In the clinic
+The newer models of personality disorder use similar scales. The ICD-11 domain "negative affectivity", for example, is close to very high neuroticism.
 :::
 
 :::qa Long answer (10 marks): Discuss theories of attribution and the main attribution biases. [beginner]
 ### Introduction
-Attribution is the process of **explaining the causes** of behaviour and events. Fritz Heider, who founded the field, distinguished **internal** (dispositional) from **external** (situational) causes.
+Attribution is how we **explain** behaviour. Heider began the field. He separated causes **inside** the person (dispositional) from causes in the **situation**.
 
 ### Theories
-1. **Heider's naive psychology**: people act as "intuitive scientists" explaining behaviour.
-2. **Jones and Davis: correspondent inference**: we infer a disposition from behaviour when it is freely chosen, unexpected and has distinctive effects.
-3. **Kelley's covariation model**: we use three kinds of information.
+1. **Heider**: we are all small scientists who look for causes.
+2. **Jones and Davis**, correspondent inference: we infer character from an act that was free, unusual and had a special effect.
+3. **Kelley**, the covariation model: we use three clues.
 
-| Information | Question | Example: Ravi laughs at a comedian |
-|---|---|---|
-| Consensus | Do others react the same way? | Do other people laugh? |
-| Distinctiveness | Does the person react this way only to this stimulus? | Does Ravi laugh at other comedians? |
-| Consistency | Does the person react this way every time? | Does Ravi always laugh at this comedian? |
+| Clue | Ask about Ravi, who laughs at a comedian |
+|---|---|
+| Consensus | Do others laugh too? |
+| Distinctiveness | Does he laugh only at this one? |
+| Consistency | Does he laugh every time? |
 
-- High consensus, high distinctiveness, high consistency: **external** (the comedian is funny).
-- Low consensus, low distinctiveness, high consistency: **internal** (Ravi laughs easily).
+All three high: the cause is **outside**, the comedian is funny. Consensus and distinctiveness low, consistency high: the cause is **in Ravi**, who laughs easily.
 
-4. **Weiner's attribution theory** of achievement: **locus** (internal or external), **stability** (stable or unstable) and **controllability**. Attributing failure to low effort (internal, unstable, controllable) motivates; to low ability (internal, stable, uncontrollable) discourages.
+4. **Weiner** asked how we explain success and failure: inside or outside (**locus**), lasting or passing (**stability**), in our control or not (**controllability**). "I did not work enough" is inside, passing and in our control, so it can be changed. "I am stupid" is inside and lasting, and takes hope away.
 
 ### Biases
-| Bias | Description | Example |
-|---|---|---|
-| Fundamental attribution error | Overestimating dispositional causes for others' behaviour | "He is late because he is lazy" (ignoring traffic) |
-| Actor-observer bias | Situational for self, dispositional for others | "I was late because of traffic; he was late because he is careless" |
-| Self-serving bias | Success to self, failure to circumstances | "I topped because I worked; I failed because the paper was unfair" |
-| Hostile attribution bias | Seeing hostile intent in ambiguous acts | Linked to aggression |
-| Just-world belief | Victims must deserve their fate | Blaming survivors of assault |
+| Bias | Example |
+|---|---|
+| Fundamental attribution error | "He is late because he is lazy" |
+| Actor-observer | "I was late because of traffic. He is careless" |
+| Self-serving | "I passed by work. I failed because of the paper" |
+| Hostile attribution | "He bumped into me on purpose" |
+| Just world | "She must have done something to deserve it" |
 
-### Cultural evaluation
-The fundamental attribution error is **weaker in collectivist cultures**; studies comparing Indian and American participants found that Indians made more situational and contextual attributions. Attribution styles (pessimistic: internal, stable, global for bad events) are linked to depression in Seligman's learned helplessness reformulation.
+The last one is cruel in practice, because it blames people who were attacked.
+
+### Culture
+Indian adults in one well-known study explained acts by the situation more often than American adults did. So the "fundamental" error is not equally strong everywhere. In depression, people often explain bad events as **internal, stable and global**: "my fault, for ever, in everything". Seligman joined this style to learned helplessness.
 
 ### Conclusion
-Attribution theories describe a logical process, but actual attributions are shaped by bias, motivation and culture.
+The theories show how we could reason. The biases show how we do.
 :::
 
 :::qa Worked statistics: a student scores 65 on a test with mean 50 and SD 10. Find z, the percentile, the T-score and the equivalent Wechsler IQ. Then interpret t(58) = 2.40, p = .02 for a two-group study. [beginner]
-### Part 1: standard scores
-1. **z** = (score minus mean) divided by SD = (65 minus 50) divided by 10 = **1.5**.
-2. **Percentile**: the area below z = 1.5 is about 0.933, so the score is at about the **93rd percentile**.
-3. **T-score** = 50 + 10z = 50 + 15 = **65** (here the test's own scale already has mean 50 and SD 10).
-4. **Wechsler-type IQ** = 100 + 15z = 100 + 22.5 = **122.5**, about 122 or 123.
+### Part 1: four ways to write one score
+1. **z** = (65 minus 50) divided by 10 = **1.5**. She is one and a half standard deviations above average.
+2. **Percentile**: about 93 percent of people score below z = 1.5, so she is at the **93rd percentile**.
+3. **T-score** = 50 + 10 × 1.5 = **65**. It equals her raw score only because this test already has an average of 50 and a standard deviation of 10.
+4. **IQ scale** = 100 + 15 × 1.5 = **122.5**.
 
-| Scale | Mean | SD | This student |
+| Scale | Average | SD | She has |
 |---|---|---|---|
 | z | 0 | 1 | 1.5 |
 | T | 50 | 10 | 65 |
 | IQ | 100 | 15 | about 122 |
-| Percentile | 50 | | about 93 |
 
-### Part 2: interpreting a t-test
-"An independent-samples t-test showed that the intervention group scored higher than the control group, t(58) = 2.40, p = .02."
-1. **Degrees of freedom** 58 = n1 + n2 minus 2, so about **60 participants** in total.
-2. **p = .02**: if there were truly no difference, a result at least this extreme would occur about 2% of the time. Below alpha .05, so the null hypothesis is **rejected**.
-3. **Effect size**: for two equal groups, d is about 2t divided by the square root of df = 2 × 2.40 divided by about 7.6 = **about 0.63**, a medium effect.
-4. **What it does not tell you**: whether the effect is clinically important, whether the design was free of confounds, or that there is a 98% chance the hypothesis is true.
+### Part 2: what does t(58) = 2.40, p = .02 say?
+1. **58** is the number of degrees of freedom. With two groups it is everyone minus 2, so about **60 people** took part.
+2. **p = .02** means: if there were no real difference, a result this large or larger would come up about 2 times in 100. That is under .05, so the null hypothesis is **rejected**.
+3. **How big is it?** With equal groups, d is about 2 × 2.40 divided by the square root of 58, which is **about 0.63**. That is a medium effect.
+4. **What it does not say**: that the effect matters in daily life, that the study was well made, or that the idea is 98 percent sure.
 
-### Exam tip
-Report test, degrees of freedom, value, p and an effect size. Interpret p as a statement about the data **given the null**, not the probability that the null is true.
+### In an exam answer, write:
+the test, the degrees of freedom, the value, p **and** an effect size. Remember that p is about the data **if the null is true**. It is not the chance that the null is true.
 :::
 
 :::qa Model short note (5 marks): Type I and Type II errors, power and effect size. [beginner]
 ### Definitions
 | Term | Meaning |
 |---|---|
-| Type I error (alpha) | Rejecting a **true** null hypothesis: a false positive |
-| Type II error (beta) | Failing to reject a **false** null hypothesis: a false negative |
-| Power (1 minus beta) | The probability of detecting a real effect |
-| Effect size | The size of a difference or relationship, independent of sample size (Cohen's d, r, eta squared) |
+| Type I error, alpha | You reject a **true** null: a false alarm |
+| Type II error, beta | You keep a **false** null: a miss |
+| Power | 1 minus beta: the chance of finding a real effect |
+| Effect size | How big the effect is, whatever the sample |
 
-### The decision table
-| | Null actually true | Null actually false |
+### The table to draw
+| | Null is true | Null is false |
 |---|---|---|
-| Reject null | Type I error (alpha) | Correct (power) |
-| Do not reject null | Correct | Type II error (beta) |
+| You reject it | Type I error | Right, this is power |
+| You keep it | Right | Type II error |
 
-### What affects power
-1. **Effect size**: bigger effects are easier to detect.
-2. **Sample size**: larger samples increase power.
-3. **Alpha**: a stricter alpha (.01) reduces power.
-4. **Measurement reliability** and design (within-subjects designs often increase power).
+### What raises power
+1. A **bigger effect**.
+2. A **bigger sample**.
+3. A **less strict alpha**. Going from .05 to .01 lowers power.
+4. **Better measures**, and testing the same people twice.
 
 ### Example
-A trial with 20 people per group has only about a one-in-three chance (power about 0.34) of detecting a medium effect (d = 0.5) at alpha .05. About 64 per group are needed for power of 0.80. A "non-significant" result from the small trial says little.
+A trial has 20 people in each group. The true effect is medium (d = 0.5). It has only about a **one in three** chance of finding it. For power of .80 it needs about **64 in each group**. So "not significant" in the small trial means very little.
 
-### Significance
-Researchers conventionally aim for alpha .05 and power .80. Reporting effect sizes and confidence intervals, not only p values, is now standard practice.
+### Why it matters
+Researchers plan for alpha .05 and power .80. They report effect sizes and confidence intervals, and not p alone.
 :::
 
 :::qa Model short note with calculation (5 marks): Item analysis. [beginner]
 ### Definition
-Item analysis is the statistical evaluation of individual test items to judge their **difficulty** and their ability to **discriminate** between high and low scorers, so that poor items can be revised or removed.
+Item analysis looks at **each question** of a test. Is it too easy or too hard? Does it separate strong from weak students? Poor items are changed or removed.
 
-### The two main indices
-1. **Difficulty index (p)**: the proportion of test-takers who answer the item correctly. Higher p = easier item. For most ability tests, items of moderate difficulty (p around 0.3 to 0.7) are preferred.
-2. **Discrimination index (D)**: compares the upper and lower scoring groups (often the top and bottom 27%). D = (correct in upper group minus correct in lower group) divided by the number in each group. Values around 0.3 or more are considered good; negative values mean a faulty item.
+### The two numbers
+1. **Difficulty index, p**: the share who answered correctly. High p means **easy**. Between 0.3 and 0.7 is usually best.
+2. **Discrimination index, D**: right answers in the top group minus right answers in the bottom group, divided by the size of one group. Often the top and bottom 27 percent are used. About 0.3 or more is good. A **minus** means that weak students did better, so something is wrong with the item.
 
 ### Worked example
-In a class of 148, the top 40 and bottom 40 scorers are compared on item 12.
-- Upper group correct: 32
-- Lower group correct: 16
-- **p** (using both groups) = (32 + 16) divided by 80 = **0.60**: moderate difficulty.
-- **D** = (32 minus 16) divided by 40 = **0.40**: good discrimination.
+In a class of 148, compare the best 40 and the weakest 40 on one item. In the top group 32 are right, in the bottom group 16.
 
-### Distractor analysis
-For multiple-choice items, check each wrong option: a good distractor attracts more lower-group than upper-group students. A distractor nobody chooses should be replaced.
+- **p** = (32 + 16) divided by 80 = **0.60**, a medium item.
+- **D** = (32 minus 16) divided by 40 = **0.40**, good.
 
-### Significance
-Item analysis improves reliability and validity. Item response theory (IRT) offers a more advanced approach in which item difficulty and discrimination are estimated independently of the particular sample.
+### Look at the wrong options too
+A good wrong option attracts weak students more than strong ones. An option nobody chooses does no work and should be replaced.
+
+### Why it matters
+Better items make a test more reliable and more valid. **Item response theory** goes further: its values for difficulty and discrimination depend less on the group that took the test.
 :::
 
 :::qa Long answer (15 marks): Compare the multi-store model, levels of processing and the working memory model. [beginner]
 ### Introduction
-Three influential accounts of memory differ in whether memory is a set of **stores**, a by-product of **processing**, or an active **workspace**.
+Is memory a set of **stores**, a result of **how we process**, or an active **workspace**? Three models, three answers.
 
-### 1. Multi-store model (Atkinson and Shiffrin, 1968)
-Sensory, short-term and long-term stores, linked by attention and rehearsal. Supported by the serial position effect and by H.M.
+### 1. Multi-store model: Atkinson and Shiffrin, 1968
+Sensory, short-term and long-term stores in a row, joined by attention and rehearsal. The serial position effect and the patient H.M. support it.
 
-### 2. Levels of processing (Craik and Lockhart, 1972)
-Memory depends on **depth of processing**, not on stores: shallow (structural: what the word looks like), intermediate (phonemic: how it sounds), deep (semantic: what it means). Deeper processing gives better recall. Craik and Tulving's experiments showed that questions about meaning ("Does the word fit in this sentence?") produced better recall than questions about case or rhyme.
+### 2. Levels of processing: Craik and Lockhart, 1972
+What counts is **depth**. You can look at a word's shape (**structural**, shallow), its sound (**phonemic**, middle) or its meaning (**semantic**, deep). In Craik and Tulving's studies, questions about meaning led to the best recall.
 
-### 3. Working memory model (Baddeley and Hitch, 1974)
-Short-term memory is an active system with:
-- a **central executive** (attention control),
-- a **phonological loop** (speech-based information; the articulatory rehearsal process),
-- a **visuospatial sketchpad**,
-- an **episodic buffer** (added in 2000), linking components and long-term memory.
-Evidence: dual-task studies (two verbal tasks interfere; a verbal and a visual task interfere much less); the word-length effect.
+### 3. Working memory: Baddeley and Hitch, 1974
+Short-term memory is a desk with parts: the **central executive**, the **phonological loop**, the **visuospatial sketchpad** and, from 2000, the **episodic buffer**. Two tasks with words disturb each other. A word task and a picture task do so much less. Short words are also remembered better than long ones, the **word-length effect**, which speaks for the loop.
 
 ### Comparison
-| Feature | Multi-store | Levels of processing | Working memory |
+| | Multi-store | Levels | Working memory |
 |---|---|---|---|
-| View of memory | Structural: separate stores | Process: depth of encoding | Structural and functional: a multi-part workspace |
-| Short-term memory | One unitary store | Not central | Several components |
-| How information is retained | Rehearsal | Depth of processing | Active manipulation and rehearsal |
-| Key evidence | Serial position, amnesic cases | Craik and Tulving's experiments | Dual-task studies, neuropsychological dissociations |
-| Main criticism | Too simple; rehearsal not the only route | "Depth" is circular and hard to measure independently | The central executive is vague |
+| Memory is | Boxes | A result of processing | A workspace |
+| What keeps it | Rehearsal | Depth | Active use |
+| Best evidence | Serial position, amnesia | Meaning beats sound | Two tasks at once |
+| Weak point | Too simple | "Depth" is circular: we know it only by the recall | The executive is vague |
 
 ### Evaluation
-- The models address **different questions** and can be seen as complementary: working memory refines the short-term store; levels of processing describes encoding into long-term memory.
-- **Transfer-appropriate processing** showed that the best encoding depends on how memory will be tested, a refinement of levels of processing.
-- Neuroimaging supports separable systems (prefrontal regions for executive control, the hippocampus for long-term encoding).
+They answer **different questions** and fit together. Working memory opens up the short-term box. Levels of processing says how things enter the long one. One refinement: the best way to learn depends on how you will be tested. This is called **transfer-appropriate processing**.
 
-### Application
-For exam study: process material deeply (explain, link to examples), and retrieve it in the form the exam requires.
+### For your own study
+Work with the meaning, and practise in the form the exam will use.
 
 ### Conclusion
-Memory is best understood as **interacting systems and processes**: active working memory, encoding that varies in depth, and long-term storage with varied retrieval routes.
+Memory is several systems and processes working together.
 :::
 
 :::qa Model short note (5 marks): Concepts of self in Indian psychology. [beginner]
 ### Introduction
-Indian philosophical traditions offer rich accounts of the self that are part of postgraduate syllabi under Indian psychology. They differ from Western views by emphasising **consciousness beyond the ego**, **self-regulation** and **liberation**.
+Indian traditions thought deeply about the self. Many look for something **beyond the everyday "I"**, and value self-control and inner freedom.
 
-### Main concepts
-| Tradition | View of the self | Key terms |
+### Main ideas
+| Tradition | The self | Words to know |
 |---|---|---|
-| Vedanta (Upanishads) | The true self (**Atman**) is pure consciousness, identical with ultimate reality (**Brahman**) in Advaita | Atman, Brahman, maya (illusion) |
-| Samkhya-Yoga | Pure consciousness (**purusha**) is distinct from matter and mind (**prakriti**); the mind is made of three **gunas** | Purusha, prakriti; sattva, rajas, tamas |
-| Yoga (Patanjali) | Liberation through stilling the fluctuations of the mind | Chitta vritti nirodha; the eight limbs (ashtanga) |
-| Buddhism | No permanent self (**anatta**); the person is a changing combination of five aggregates (**skandhas**) | Anatta, anicca (impermanence), dukkha (suffering) |
-| Bhagavad Gita | Action without attachment to results | Nishkama karma; sthitaprajna (steady wisdom) |
+| Advaita Vedanta | The true self is pure awareness, one with all that is | Atman, Brahman, maya |
+| Samkhya | Awareness is separate from nature and mind | Purusha, prakriti, three gunas |
+| Yoga of Patanjali | Freedom comes when the mind grows still | Chitta vritti nirodha (stilling the mind), eight limbs |
+| Buddhism | There is no fixed self, only changing parts | Anatta (no self), anicca (nothing lasts), dukkha (suffering), five skandhas |
+| Bhagavad Gita | Act without clinging to the result | Nishkama karma, sthitaprajna (a steady mind) |
 
-### Psychological relevance
-1. The **triguna** model has been measured in Indian personality research (for example, scales of sattva, rajas and tamas).
-2. Mindfulness-based therapies draw on Buddhist meditation.
-3. Ideas of detachment from outcomes inform research on stress and coping.
-4. Durganand Sinha and others argued for an **indigenous psychology** grounded in Indian concepts and contexts.
+### Why psychology cares
+1. The three gunas, *sattva, rajas* and *tamas*, have been turned into personality scales.
+2. Therapies based on mindfulness draw on Buddhist meditation.
+3. Letting go of results is studied in work on stress and coping.
+4. Durganand Sinha and others asked for a psychology that starts from Indian life.
 
-### Evaluation
-These are philosophical systems first; translating them into testable psychological constructs requires care to avoid both dismissal and uncritical acceptance.
+### Judgement
+These are philosophies first. Turning them into something you can measure needs care. Two mistakes are open: to dismiss them, or to accept them without a test.
 :::
 
 :::qa General paper short note (5 marks): Levels of teaching and effective teaching methods. [beginner]
 ### Introduction
-Teaching aptitude is a core unit of the general paper on teaching and research aptitude. A common framework describes **three levels of teaching**, each with a different aim and teacher role.
+A common way to sort teaching is by **three levels**. Each asks more of the student than the one before.
 
-### The three levels
-| Level | Associated with | Aim | Teacher's role | Student's role |
-|---|---|---|---|---|
-| Memory level | Herbart | Recall of facts | Presents, drills | Memorises |
-| Understanding level | Morrison | Grasping relationships and principles | Explains, demonstrates, links ideas | Generalises, applies |
-| Reflective level | Hunt | Problem solving, critical thinking | Poses problems, facilitates inquiry | Investigates, evaluates |
+### The levels
+| Level | Name | Aim | The student |
+|---|---|---|---|
+| Memory | Herbart | Recall facts | Memorises |
+| Understanding | Morrison | See relations and rules | Explains, applies |
+| Reflective | Hunt | Solve open problems | Inquires, judges |
 
-### Teacher-centred and learner-centred methods
-| Teacher-centred | Learner-centred |
+### Methods
+| Teacher in the centre | Learner in the centre |
 |---|---|
-| Lecture, demonstration | Discussion, project method, problem-based learning |
-| Efficient for large groups and facts | Develops reasoning and independence |
-| Student passive | Student active |
+| Lecture, demonstration | Discussion, project, problem-based learning |
+| Good for large groups and basics | Good for reasoning and independence |
+| Student mostly listens | Student works |
 
-### Factors affecting teaching
-Teacher (knowledge, communication, attitude), learner (motivation, prior knowledge, ability), support material, institution and environment.
+### What else affects teaching
+The teacher's knowledge and manner, the learner's interest and earlier knowledge, the materials, and the place.
 
-### Evaluation in teaching
-**Formative** (during learning, to guide it) and **summative** (at the end, to grade); **continuous and comprehensive evaluation**; choice-based credit systems in higher education.
+### Checking learning
+**Formative** evaluation happens during the course and guides it. **Summative** evaluation comes at the end and gives a grade. **Continuous and comprehensive evaluation** checks regularly, in studies and in other areas. In colleges, the **choice-based credit system** gives credits and grades for each course.
 
 ### Example
-A psychology lecturer teaching signal detection theory moves from defining hits and false alarms (memory), to explaining how criterion shifts affect them (understanding), to asking students to design a radiology training study (reflective).
+A lecturer teaches signal detection. First students define hits and false alarms (memory). Then they explain what a stricter criterion does (understanding). Last they plan how to train radiologists to miss fewer tumours (reflective).
 :::
 
 ## 5.3 Q&A bank · Advanced [core][advanced]
-Entrance-level and university long answers, case vignettes and interview answers. Each models the structure examiners reward.
+Long answers, case vignettes and interview answers at entrance level. Follow the order of each answer as closely as its content.
 `;

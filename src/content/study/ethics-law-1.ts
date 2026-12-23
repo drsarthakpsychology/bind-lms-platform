@@ -1240,6 +1240,8 @@ The names have changed so often that students get lost. Follow it in order.
 
 Anyone trained and registered through the MPhil stays registered.
 
+In July 2026 the Delhi High Court ordered that the MPhil be opened again, from the 2026 to 2027 session, for students already on the old path. Before you apply, check on the RCI's own list which colleges really offer it.
+
 :::widget timeline
 {"prompt": "Put these steps in the history of clinical psychology training in India in order.", "events": [{"label": "RCI Act passed", "when": "1992"}, {"label": "MPhil Clinical Psychology as the main RCI route", "when": "1990s to 2020s"}, {"label": "National Education Policy discontinues MPhil degrees", "when": "2020"}, {"label": "Two-year MA Clinical Psychology replaces the MPhil route", "when": "mid-2020s"}, {"label": "RCI renames it Master in Clinical Psychology (M.Clin.Psy)", "when": "3 May 2026"}], "why": "Clinicians trained through any recognised route remain registered; check RCI notices for current rules."}
 :::

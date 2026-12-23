@@ -1,68 +1,106 @@
-/* Module · UGC NET Paper 1, Parts III and IV (Advanced level and exam zone). Original text written for VIBHA School of Psychology. Dated facts checked November 2026; recheck every exam cycle. */
+/* Module · General paper, Part III (Advanced level). Original text written for VIBHA School of Psychology. Dated facts checked December 2026; recheck every exam cycle. */
 export const part2 = String.raw`
 # Part III · Advanced: ICT, environment and higher education
 
 ## 3.1 Information and communication technology (ICT) [core][advanced]
-ICT questions mix fixed basics (which never change) with digital initiatives (which change every year). Learn the basics once; recheck the initiatives before each exam.
+The last three units are facts. Some never change, like the bits in a byte. Others change every year, like the names of digital schemes. Learn the first kind once, and look up the second kind again before each exam.
 
-### Computer basics
-- **Hardware:** physical parts. **Input** (keyboard, mouse, scanner, microphone), **output** (monitor, printer, speaker), **processing** (CPU: control unit, arithmetic logic unit, registers) and **storage**.
-- **Memory:** **RAM** (random access memory: temporary, **volatile**, lost when power goes off) and **ROM** (read-only: permanent, holds start-up instructions, non-volatile). **Cache** is small, very fast memory near the CPU. **Secondary storage:** hard disk, SSD, pen drive, optical discs, cloud.
-- **Units:** 1 nibble = 4 bits; **1 byte = 8 bits**; 1 KB = 1,024 bytes; 1 MB = 1,024 KB; then GB, TB, PB, EB, ZB, YB.
-- **Software:** **system software** (operating systems: Windows, macOS, Linux, Android, iOS) and **application software** (word processors, spreadsheets, browsers). **Open-source** software (Linux, LibreOffice, Moodle) has freely available source code; **freeware** is free to use but not necessarily open.
-- **Number systems:** binary (base 2), octal (8), decimal (10), hexadecimal (16). Binary 1011 = 8 + 0 + 2 + 1 = 11 in decimal; decimal 25 = 11001 in binary.
-- **Generations of computers:** vacuum tubes, transistors, integrated circuits, microprocessors, and the fifth generation built around AI and parallel processing.
+### What is inside a computer
+**Hardware** is what you can touch. Some of it brings things in, such as a keyboard, a scanner or a microphone: **input**. Some of it gives things out, such as a screen or a **printer**: **output**. Between them sits the [[CPU = the central processing unit, the part of a computer that carries out instructions]].
+
+**Software** is the set of instructions. **System** software, such as Windows, Linux or Android, runs the machine. **Application** software, such as a browser, does a job for you. In **open-source** software everyone may read the code. **Freeware** only costs nothing.
+
+### Two kinds of memory
+Think of a desk and a cupboard. **RAM** is the desk, where work lies open. Cut the power and the desk is empty. Such memory is called [[volatile = losing its contents when the power goes off]].
+
+**ROM** holds the instructions for starting, and keeps them without power. **Cache** is a tiny and very fast store close to the CPU. The cupboard is the hard disk, the SSD or the cloud.
 
 :::widget flow
 {"title": "Computer memory", "layout": "tree", "nodes": [{"id": "m", "label": "Memory and storage", "detail": ""}, {"id": "pm", "label": "Primary", "detail": "Directly used by the CPU", "parent": "m"}, {"id": "sm", "label": "Secondary", "detail": "Long-term storage", "parent": "m"}, {"id": "ram", "label": "RAM", "detail": "Volatile working memory", "parent": "pm"}, {"id": "rom", "label": "ROM", "detail": "Non-volatile start-up instructions", "parent": "pm"}, {"id": "cache", "label": "Cache", "detail": "Very fast, near the CPU", "parent": "pm"}, {"id": "hd", "label": "Hard disk, SSD, pen drive, cloud", "detail": "Keeps data without power", "parent": "sm"}]}
 :::
 
-### The internet and the web
-- The **internet** is the global network of networks; the **World Wide Web** is a service on it, invented by **Tim Berners-Lee** at CERN (proposed in 1989).
-- **Protocols:** **TCP/IP** (basic communication), **HTTP/HTTPS** (web pages; the S means secure, encrypted), **FTP** (file transfer), **SMTP** (sending e-mail), **POP3** and **IMAP** (receiving e-mail; IMAP keeps mail synchronised on the server), **DNS** (turns website names into IP addresses).
-- **IP addresses:** **IPv4** is 32-bit (for example 192.168.1.1); **IPv6** is 128-bit, written in hexadecimal.
-- **URL** (uniform resource locator): protocol, domain, path. **Domains:** .com, .org, .edu, .gov, .ac.in (Indian academic), .nic.in (government), .in (India).
-- **Networks:** **PAN** (personal), **LAN** (local area), **MAN** (metropolitan), **WAN** (wide area; the internet is the largest). **Wi-Fi**, **Bluetooth**, **modem**, **router**, **switch**.
-- **Browser** (Chrome, Firefox: displays pages) versus **search engine** (Google, Bing: finds pages).
-- **Cloud computing:** **IaaS** (infrastructure), **PaaS** (platform), **SaaS** (software, such as Gmail or Google Docs).
+### Counting in bits
+A **bit** is a 0 or a 1. **8 bits are a byte**, and 4 bits are a nibble. Then it goes up in steps of 1,024: KB, MB, GB, TB, PB.
 
-### E-mail
-- **To:** main recipients. **CC** (carbon copy): others who should see it, visible to all. **BCC** (blind carbon copy): hidden from other recipients.
-- **Attachment**, **signature**, **spam**, **draft**, **reply all**, **forward**.
-- **Phishing:** fake messages that try to steal passwords or money. Never share an OTP.
+We count in tens, and a computer counts in twos. In binary the places are worth 1, 2, 4, 8, 16, from right to left. So 1101 is 8 + 4 + 0 + 1 = **13**. **Octal** counts in eights, and **hexadecimal** in sixteens, with the letters A to F for 10 to 15.
 
+Computers grew in generations: vacuum tubes, transistors, integrated circuits, microprocessors, and then machines built around AI.
+
+### The internet is not the web
+The **internet** is the net of all the connected machines. The **World Wide Web** is one service on it, the pages with links. **Tim Berners-Lee** proposed it at CERN in 1989. E-mail is another service.
+
+A **browser**, such as Chrome, shows pages. A **search engine**, such as Google, finds them.
+
+Networks are named by size: **PAN** around one person, **LAN** in a building, **MAN** in a city, **WAN** across the world.
+
+### Protocols: the rules of the road
+A [[protocol = an agreed set of rules by which machines talk to each other]] is needed for each job.
+
+| Protocol | Job |
+|---|---|
+| **TCP/IP** | Carries everything in small packets |
+| **HTTP, HTTPS** | Web pages; the S means encrypted |
+| **FTP** | Moves files |
+| **SMTP** | **Sends** e-mail |
+| **POP3, IMAP** | **Fetch** e-mail; IMAP keeps all devices the same |
+| **DNS** | Turns a name into a number address |
+
+That number is the IP address. **IPv4** has 32 bits and **IPv6** has 128, because the world ran out of the short ones. Web names tell you something too: **.ac.in** is an Indian college, and **.gov.in** the government.
+
+### How an e-mail travels
 :::widget flow
 {"title": "How an e-mail travels", "layout": "chain", "nodes": [{"id": "n0", "label": "Compose", "detail": "Attachment encoded"}, {"id": "n1", "label": "SMTP out", "detail": "To the sender's mail server"}, {"id": "n2", "label": "DNS lookup", "detail": "Find the receiver's mail server"}, {"id": "n3", "label": "SMTP across", "detail": "Server to server over TCP/IP"}, {"id": "n4", "label": "Mailbox", "detail": "Stored on the receiving server"}, {"id": "n5", "label": "IMAP or POP3", "detail": "Fetched by the reader's device"}]}
 :::
 
-### Security
-- **Malware:** **virus** (attaches to files, needs a host), **worm** (spreads itself across networks), **Trojan horse** (looks useful, hides harm), **ransomware** (locks files for payment), **spyware**, **adware**.
-- Protection: antivirus, **firewall**, updates, strong passwords, **two-factor authentication**, **encryption**, backups. India's national agency for cyber incidents is **CERT-In**; the main law is the **Information Technology Act, 2000**.
+People in **To** and **CC** are seen by everybody. People in **BCC** are hidden from the others. When you write to forty clients of a clinic, only BCC keeps their names private.
+
+### Renting computers: the cloud
+You can rent bare machines (**IaaS**, infrastructure), a place to build programs (**PaaS**, platform), or a finished program (**SaaS**, software). Webmail is SaaS.
+
+### Five ways to do harm
+| Threat | How it works |
+|---|---|
+| **Virus** | Hides in a file and spreads when it is opened |
+| **Worm** | Spreads through a network by itself |
+| **Trojan horse** | Looks useful and hides harm |
+| **Ransomware** | Locks your files and asks for money |
+| **Phishing** | A false message that makes **you** give the password |
 
 :::widget sort
 {"prompt": "Name the threat.", "buckets": ["Virus", "Worm", "Trojan horse", "Ransomware", "Phishing"], "items": [{"text": "Attaches itself to a file and spreads when the file is opened", "bucket": 0}, {"text": "Copies itself across a network without anyone opening anything", "bucket": 1}, {"text": "A free 'exam result checker' app that secretly steals your contacts", "bucket": 2}, {"text": "Locks a hospital's files and demands payment in cryptocurrency", "bucket": 3}, {"text": "An email that looks like it is from your bank, asking you to 'verify' your password", "bucket": 4, "why": "Phishing tricks a person rather than infecting a machine; two-factor authentication limits the damage."}]}
 :::
 
-### Digital initiatives in higher education (as of November 2026)
-| Initiative | What it is |
+### Keeping safe
+- Use a different strong password for each account, and **two-factor authentication**, which asks for a second proof.
+- Install updates. Keep a copy of your files somewhere else.
+- **Never tell anyone an OTP.** No bank asks for it.
+- A **firewall** guards the border of a network. **Encryption** makes data unreadable to others.
+
+In India, serious attacks are reported to **CERT-In**. The main law is the **Information Technology Act, 2000**.
+
+### Digital schemes for learning and research
+As of December 2026. Sort them by what they are for, and they are easy to keep.
+
+| For | Schemes |
 |---|---|
-| **SWAYAM** | National MOOC platform (2017); credit transfer up to 40% of a programme |
-| **SWAYAM Prabha** | Educational DTH television channels |
-| **NPTEL** | Online courses from IITs and IISc |
-| **e-PG Pathshala** | Postgraduate e-content in many subjects (UGC, INFLIBNET) |
-| **National Digital Library of India (NDLI)** | A single-window library (developed at IIT Kharagpur) |
-| **Shodhganga** | Repository of Indian PhD theses (INFLIBNET) |
-| **Shodhgangotri** | Repository of research synopses |
-| **Shodh Shuddhi** | Plagiarism-detection software provided to universities |
-| **One Nation One Subscription (ONOS)** | National access to thousands of international journals for government institutions, from 1 January 2025, run through INFLIBNET |
-| **Vidwan** | Database of experts and researchers |
-| **Academic Bank of Credits (ABC)** | Digital store of a student's credits, allowing multiple entry and exit (NEP 2020) |
-| **APAAR ID** | "One Nation One Student ID", linked to ABC and DigiLocker |
-| **DigiLocker** and **National Academic Depository (NAD)** | Digital storage and verification of degrees and mark sheets |
-| **Samarth** | E-governance software for universities |
-| **Virtual Labs** | Online laboratory experiments |
-| **PM eVidya** | Umbrella for digital and on-air education (2020) |
-| **DIKSHA** | Digital platform for school teachers and students |
+| Courses | **SWAYAM**; **NPTEL** by the IITs; SWAYAM Prabha on television |
+| Reading | **e-PG Pathshala**; **National Digital Library**, built at IIT Kharagpur |
+| Journals | **One Nation One Subscription**, since 1 January 2025 |
+| Theses and plans | **Shodhganga** and **Shodhgangotri**, both by INFLIBNET |
+| Experts | **Vidwan** |
+| Copied text | **Shodh Shuddhi** |
+
+One Nation One Subscription opens thousands of international journals to government institutions.
+
+### Digital schemes for records and schools
+| For | Schemes |
+|---|---|
+| Credits | **Academic Bank of Credits**: a store of what you have earned |
+| Identity | **APAAR**, one number for each student |
+| Certificates | **DigiLocker** and the National Academic Depository |
+| Running a university | **Samarth** |
+| Schools | **DIKSHA**; **PM eVidya** is the umbrella |
+| Experiments | **Virtual Labs** |
 
 :::widget sort
 {"prompt": "Which is each?", "buckets": ["Hardware or memory", "Protocol or network", "Security threat", "Indian digital initiative"], "items": [{"text": "Volatile memory that loses data when power is off", "bucket": 0, "why": "RAM."}, {"text": "The protocol used to send e-mail", "bucket": 1, "why": "SMTP."}, {"text": "A program that spreads across networks by itself", "bucket": 2, "why": "A worm."}, {"text": "Repository of Indian PhD theses", "bucket": 3, "why": "Shodhganga."}, {"text": "Translates domain names into IP addresses", "bucket": 1, "why": "DNS."}, {"text": "Locks files and demands payment", "bucket": 2, "why": "Ransomware."}, {"text": "A digital store of credits for multiple entry and exit", "bucket": 3, "why": "Academic Bank of Credits."}, {"text": "Read-only memory holding start-up instructions", "bucket": 0}]}
@@ -83,116 +121,149 @@ Q: The binary number 1101 equals the decimal number:
 - 11
 - 12
 - 15
-> 8 + 4 + 0 + 1 = 13.
+> The places are 8, 4, 2 and 1, and 8 + 4 + 0 + 1 = 13. The number 11 is 1011. The number 12 is 1100. The number 15 is 1111.
 
 Q: Which is NOT an input device?
 - *Printer
 - Scanner
 - Keyboard
 - Microphone
-> A printer is an output device.
+> A printer gives something out, so it is output. A scanner, a keyboard and a microphone all bring something in.
 
 Q: A program that disguises itself as useful software but carries hidden harm is a:
 - Worm
 - Firewall program
 - Cookie
 - *Trojan horse
-> Named after the wooden horse of Troy.
+> It looks useful and hides harm, like the horse of Troy. A worm spreads by itself without a disguise. A firewall protects. A cookie is a small note a website leaves in your browser.
 
 Q: Shodhganga is maintained by:
 - *INFLIBNET
 - NAAC
 - AICTE's library
 - NCERT
-> INFLIBNET Centre, Gandhinagar.
+> INFLIBNET in Gandhinagar runs it. NAAC accredits institutions. AICTE looks after technical education. NCERT works for schools.
+
+Q: Farhan's grandmother gets a message: "Your pension stops today. Open this link and enter your bank password." No program is installed on her phone. What is this?
+- A worm, because it has spread to her through the network
+- Ransomware, because it threatens her with losing money
+- *Phishing, because it tricks her into giving a secret
+- A virus, because opening the link would infect a file
+> The message works on the person and asks for a password, which is phishing. A worm copies itself between machines. Ransomware locks files and then demands payment. A virus hides in a file, and here nothing has been infected.
 :::
 
 ## 3.2 People, development and environment [core][advanced]
+This unit asks one large question: how can people live well now without spoiling the world for those who come later? The answer has a name, and nearly everything in the unit hangs on it.
 
-### Development goals
-- **Millennium Development Goals (MDGs):** 8 goals, 2000 to 2015.
-- **Sustainable Development Goals (SDGs):** adopted by the UN General Assembly in **September 2015** as the 2030 Agenda for Sustainable Development. **17 goals, 169 targets**, to be met by **2030**. Goal 3 is good health and well-being (including mental health and substance use); goal 4 quality education; goal 13 climate action. NITI Aayog publishes India's **SDG India Index**.
-- **Sustainable development** was defined in the **Brundtland Report** (1987) of the World Commission on Environment and Development: development that meets the needs of the present without compromising the ability of future generations to meet their own needs.
+### Development that lasts
+In 1987 a United Nations commission led by Gro Harlem Brundtland wrote a report. It defined [[sustainable development = meeting the needs of today without making it impossible for future generations to meet theirs]]. Every exam asks for this **Brundtland Report**.
 
-### Human-environment interaction and pollution
-- **Anthropogenic** (human-caused) activities: deforestation, urbanisation, industry, intensive agriculture, mining, fossil fuels.
-- **Air pollution:** particulate matter (**PM2.5** and **PM10**), nitrogen oxides, sulphur dioxide, carbon monoxide, ozone, ammonia, lead. India's **National Air Quality Index** (2014) uses these eight pollutants and six bands: good (0 to 50), satisfactory (51 to 100), moderately polluted (101 to 200), poor (201 to 300), very poor (301 to 400) and severe (401 to 500). The **National Clean Air Programme** began in 2019.
-- **Water pollution:** sewage, industrial effluents, fertiliser run-off (eutrophication), arsenic and fluoride in groundwater. **Biochemical oxygen demand (BOD)** measures organic pollution.
-- **Soil pollution:** pesticides, heavy metals, plastics. **Noise pollution** is measured in decibels.
-- **E-waste** is governed by the **E-Waste (Management) Rules, 2022**; India banned identified **single-use plastic** items from **1 July 2022**.
-- **Health effects:** respiratory and heart disease, cancers, developmental harm to children, and **mental health effects** (air pollution is linked with depression and cognitive decline; climate change brings heat stress, displacement and "eco-anxiety").
+Goals followed. First came the 8 **Millennium Development Goals**, from 2000 to 2015. In September 2015 the **Sustainable Development Goals** replaced them: **17 goals and 169 targets**, to be reached by **2030**.
 
-### Energy and natural resources
-- **Conventional (non-renewable):** coal, oil, natural gas. **Non-conventional (renewable):** solar, wind, hydro, biomass, geothermal, tidal; nuclear is low-carbon but non-renewable.
-- **National Solar Mission** (2010), the **International Solar Alliance** (launched by India and France at COP21 in Paris, 2015; headquartered in Gurugram), the **National Green Hydrogen Mission** (2023) and rooftop solar schemes.
-- India reached **50% of its installed electricity capacity from non-fossil sources in 2025**, five years ahead of its 2030 target.
+Know three of them. Goal **3** is health and well-being, and mental health is in it. Goal **4** is good education. Goal **13** is climate action. In India, NITI Aayog scores each state in its **SDG India Index**.
 
-### Climate change and India's commitments
-- Greenhouse gases: carbon dioxide, methane, nitrous oxide, HFCs, PFCs, sulphur hexafluoride (the six in the Kyoto Protocol), and nitrogen trifluoride.
-- India's **National Action Plan on Climate Change (2008)** has **eight national missions**: solar; enhanced energy efficiency; sustainable habitat; water; sustaining the Himalayan ecosystem; Green India; sustainable agriculture; and strategic knowledge for climate change.
-- India's **updated NDC (2022)**: cut the **emissions intensity of GDP by 45% from 2005 levels by 2030**; reach **50% of installed power capacity from non-fossil sources by 2030**; create an additional carbon sink of **2.5 to 3 billion tonnes** of CO2 equivalent through forests and trees; and promote **LiFE** (Lifestyle for Environment). India's goal of **net zero by 2070** was announced at **COP26 (Glasgow, 2021)** as part of the "Panchamrit".
+### The air we breathe
+The finest dust is the worst. **PM2.5** is so small that it passes from the lungs into the blood.
 
-### Natural hazards and disasters
-- Hazards: earthquakes, cyclones, floods, droughts, landslides, heatwaves, tsunamis.
-- **Disaster Management Act, 2005** set up the **National Disaster Management Authority** (chaired by the Prime Minister) and the **NDRF**.
-- **Hyogo Framework** (2005 to 2015) was followed by the **Sendai Framework for Disaster Risk Reduction (2015 to 2030)**, with seven targets and four priorities.
-- Psychological first aid and community mental health are part of disaster response (NIMHANS has trained responders for many disasters).
+India's **Air Quality Index** puts eight pollutants into one number.
 
-:::widget flow
-{"title": "India's environment laws, in order", "layout": "chain", "nodes": [{"id": "n0", "label": "1972", "detail": "Wildlife (Protection) Act"}, {"id": "n1", "label": "1974", "detail": "Water Act"}, {"id": "n2", "label": "1980", "detail": "Forest (Conservation) Act"}, {"id": "n3", "label": "1981", "detail": "Air Act"}, {"id": "n4", "label": "1986", "detail": "Environment (Protection) Act, after Bhopal"}, {"id": "n5", "label": "2002", "detail": "Biological Diversity Act"}, {"id": "n6", "label": "2010", "detail": "National Green Tribunal Act"}]}
-:::
-
-### Indian environmental laws
-| Law | Year |
+| Number | Band |
 |---|---|
-| Wildlife (Protection) Act | 1972 |
-| Water (Prevention and Control of Pollution) Act | 1974 |
-| Forest (Conservation) Act (amended 2023 and renamed the Van (Sanrakshan Evam Samvardhan) Adhiniyam) | 1980 |
-| Air (Prevention and Control of Pollution) Act | 1981 |
-| **Environment (Protection) Act** (an umbrella law passed after the Bhopal gas disaster of 1984) | **1986** |
-| Biological Diversity Act | 2002 |
-| National Green Tribunal Act | 2010 |
+| 0 to 50 | Good |
+| 51 to 100 | Satisfactory |
+| 101 to 200 | Moderately polluted |
+| 201 to 300 | Poor |
+| 301 to 400 | Very poor |
+| 401 to 500 | Severe |
+
+The **National Clean Air Programme** began in 2019. Bad air harms the heart and lungs. It is also linked with depression and with weaker memory in old age.
+
+### Water, soil, noise and waste
+- **Water**: sewage, factories, fertiliser. Too much fertiliser makes a lake choke on its own plants, which is **eutrophication**. **BOD** measures how much oxygen the rot uses up.
+- **Soil**: pesticides, heavy metals, plastic.
+- **Noise**: measured in decibels.
+- **Waste**: old electronics fall under the **E-Waste Rules of 2022**. Certain **single-use plastics** have been banned since **1 July 2022**.
+
+### Energy
+Coal, oil and gas will run out, so they are **non-renewable**. Sun, wind, water, biomass and heat from the earth are **renewable**. Nuclear power gives little carbon, but its fuel is limited.
+
+The **National Solar Mission** dates from 2010. India and France started the **International Solar Alliance** in 2015, and its seat is in Gurugram. The **Green Hydrogen Mission** came in 2023.
+
+In 2025 India reached a mark five years early: **half of its installed power capacity** no longer needs fossil fuel. Capacity is what could be produced. Coal still gives most of the electricity that is really used.
+
+### Why the earth warms
+Sunlight warms the ground, and the ground sends back heat. Some gases hold that heat, like a blanket. Without them we would freeze. With more of them we overheat. These [[greenhouse gases = gases in the air that hold back heat from leaving the earth]] are above all carbon dioxide, methane and nitrous oxide.
+
+India answered in 2008 with the **National Action Plan on Climate Change** and its **eight missions**:
+
+- solar, energy efficiency, sustainable habitat, water,
+- the Himalayan ecosystem, Green India, sustainable agriculture, strategic knowledge.
+
+### What India has promised
+Each country writes its own promise, called a [[NDC = nationally determined contribution, a country's own climate promise under the Paris Agreement]]. India has two that you should keep apart.
+
+| | For 2030, set in 2022 | For 2035, set in March 2026 |
+|---|---|---|
+| Emissions for each rupee of GDP, against 2005 | 45 percent less | 47 percent less |
+| Power capacity without fossil fuel | 50 percent | 60 percent |
+| Extra carbon held by forests and trees | 2.5 to 3 billion tonnes | 3.5 to 4 billion tonnes |
+
+Behind both stands **net zero by 2070**, announced in Glasgow in 2021. **Net zero** means giving out no more than is taken up again.
+
+### When disaster strikes
+The **Disaster Management Act, 2005** set up the **NDMA**, chaired by the Prime Minister, and the rescue force **NDRF**. Worldwide the **Sendai Framework** guides the years **2015 to 2030**. Before it came Hyogo.
+
+After a flood people need water, shelter and their family first. Then comes [[psychological first aid -> trauma/3.1]], which is part of the plan too.
+
+### Seven laws in India
+In 1984 gas leaked from a factory in **Bhopal** and killed thousands. Two years later came the **Environment (Protection) Act, 1986**, a wide umbrella over the older laws.
 
 :::widget timeline
 {"prompt": "Put India's main environmental laws in the order they were passed.", "events": [{"label": "Wildlife (Protection) Act", "when": "1972"}, {"label": "Water (Prevention and Control of Pollution) Act", "when": "1974"}, {"label": "Forest (Conservation) Act", "when": "1980"}, {"label": "Air (Prevention and Control of Pollution) Act", "when": "1981"}, {"label": "Environment (Protection) Act, after the Bhopal gas disaster", "when": "1986"}, {"label": "Biological Diversity Act", "when": "2002"}, {"label": "National Green Tribunal Act", "when": "2010"}], "why": "Water came before air, and the umbrella Environment (Protection) Act followed Bhopal. A hook: Wildlife, Water, Forest, Air, Environment, Biodiversity, Tribunal."}
 :::
 
-The **Constitution** places duties on the state (**Article 48A**: protect and improve the environment) and on citizens (**Article 51A(g)**). Courts read the right to a clean environment into **Article 21** (right to life).
+The Constitution speaks as well. **Article 48A** tells the state to protect the environment, and **Article 51A(g)** tells every citizen. Courts have read a clean environment into **Article 21**, the right to life.
+
+### The story of the world's agreements
+Follow six stops, and the long list becomes a story.
 
 :::widget flow
 {"title": "Global environment milestones", "layout": "chain", "nodes": [{"id": "n0", "label": "1972 Stockholm", "detail": "First UN environment conference; UNEP"}, {"id": "n1", "label": "1987 Montreal", "detail": "Ozone layer"}, {"id": "n2", "label": "1992 Rio", "detail": "UNFCCC, biodiversity convention, Agenda 21"}, {"id": "n3", "label": "1997 Kyoto", "detail": "Binding cuts for developed countries"}, {"id": "n4", "label": "2015 Paris", "detail": "Every country's NDC; well below 2°C"}, {"id": "n5", "label": "2022 Kunming-Montreal", "detail": "Biodiversity: 30% protected by 2030"}]}
 :::
 
-### International agreements
-| Agreement | Year | Purpose |
-|---|---|---|
-| Ramsar Convention | 1971 | Wetlands |
-| **Stockholm Conference** (UN Conference on the Human Environment) | **1972** | First global environment conference; created **UNEP**; 5 June became World Environment Day |
-| CITES | 1973 | Trade in endangered species |
-| Vienna Convention | 1985 | Ozone layer (framework) |
-| **Montreal Protocol** | **1987** | Phasing out ozone-depleting substances; **Kigali Amendment (2016)** adds HFCs |
-| Basel Convention | 1989 | Movement of hazardous wastes |
-| **Rio Earth Summit** (UN Conference on Environment and Development) | **1992** | Produced the **UNFCCC**, the **Convention on Biological Diversity**, **Agenda 21** and the Rio Declaration |
-| **Kyoto Protocol** | **1997** (in force 2005) | Binding emission cuts for developed (Annex I) countries; clean development mechanism |
-| Rotterdam Convention | 1998 | Prior informed consent for hazardous chemicals |
-| Stockholm Convention | 2001 | Persistent organic pollutants |
-| Minamata Convention | 2013 | Mercury |
-| **Paris Agreement** | **2015** (in force 2016) | Hold warming well below 2°C and pursue 1.5°C; every country submits **nationally determined contributions (NDCs)**; a global stocktake every five years (the first concluded at COP28, Dubai, 2023) |
-| Kunming-Montreal Global Biodiversity Framework | 2022 | Including protecting 30% of land and sea by 2030 |
+### Climate, ozone, nature or poison?
+Ozone is a thin layer high above us that blocks harmful rays. It is another problem than warming, and has other treaties.
+
+| About | Agreements |
+|---|---|
+| **Ozone** | Vienna 1985, **Montreal 1987**; the Kigali Amendment of 2016 adds HFC gases |
+| **Climate** | UNFCCC 1992, **Kyoto 1997**, **Paris 2015** |
+| **Nature** | Ramsar 1971 (wetlands), CITES 1973 (trade in rare species), Biological Diversity 1992 |
+| **Poisons and waste** | Basel 1989, Rotterdam 1998, Stockholm 2001, Minamata 2013 (mercury) |
+
+:::trap Two Stockholms
+The Stockholm **Conference** of 1972 was the first world meeting on the environment and gave us UNEP. The Stockholm **Convention** of 2001 is about poisons that stay in nature for decades.
+:::
+
+### Sort them by purpose
+:::widget sort
+{"prompt": "Match each agreement to its main purpose.", "buckets": ["Ozone", "Climate", "Biodiversity or wetlands", "Chemicals or waste"], "items": [{"text": "Montreal Protocol (1987)", "bucket": 0}, {"text": "Kyoto Protocol (1997)", "bucket": 1, "why": "Binding cuts in greenhouse gas emissions for developed countries."}, {"text": "Ramsar Convention (1971)", "bucket": 2}, {"text": "Basel Convention (1989)", "bucket": 3}, {"text": "Paris Agreement (2015)", "bucket": 1}, {"text": "Minamata Convention (2013)", "bucket": 3, "why": "Mercury."}, {"text": "Vienna Convention (1985)", "bucket": 0}, {"text": "Convention on Biological Diversity (1992)", "bucket": 2}]}
+:::
+
+### From Kyoto to Paris
+**Kyoto** was adopted in 1997 and came into force only in **2005**. It bound the rich countries alone, with fixed numbers. **Paris** asks **every** country for its own promise, and keeps warming "well below 2°C", if possible 1.5. Every five years a **global stocktake** checks the sum. The first ended in Dubai in 2023.
 
 :::widget timeline
 {"prompt": "Put these international environmental agreements in order.", "events": [{"label": "Ramsar Convention on wetlands", "when": "1971"}, {"label": "Stockholm Conference creates UNEP", "when": "1972"}, {"label": "Montreal Protocol on the ozone layer", "when": "1987"}, {"label": "Rio Earth Summit: UNFCCC and the biodiversity convention", "when": "1992"}, {"label": "Kyoto Protocol: binding cuts for developed countries", "when": "1997"}, {"label": "Minamata Convention on mercury", "when": "2013"}, {"label": "Paris Agreement: nationally determined contributions", "when": "2015"}, {"label": "Kunming-Montreal biodiversity framework", "when": "2022"}], "why": "Ramsar is the oldest of these. Stockholm began global environmental diplomacy; Rio produced the climate convention that Kyoto and Paris build on."}
 :::
 
-:::widget sort
-{"prompt": "Which goal does each agreement or law mainly serve?", "buckets": ["Climate", "Ozone", "Nature and biodiversity"], "items": [{"text": "Paris Agreement", "bucket": 0}, {"text": "Kigali Amendment", "bucket": 1, "why": "It phases down HFCs under the ozone treaty, which also helps the climate."}, {"text": "Ramsar Convention", "bucket": 2}, {"text": "National Action Plan on Climate Change", "bucket": 0}, {"text": "Vienna Convention", "bucket": 1}, {"text": "Biological Diversity Act, 2002", "bucket": 2}]}
-:::
+### The latest climate meetings
+Each yearly meeting is called a **COP**.
 
-Recent climate summits: **COP29** (Baku, 2024) set a new finance goal of at least **US$300 billion a year by 2035** for developing countries; **COP30** was held in **Belém, Brazil** (November 2025); **COP31** is in **Antalya, Türkiye, 9 to 20 November 2026**, with Australia presiding over the negotiations.
-
-:::widget sort
-{"prompt": "Match each agreement to its main purpose.", "buckets": ["Ozone", "Climate", "Biodiversity or wetlands", "Chemicals or waste"], "items": [{"text": "Montreal Protocol (1987)", "bucket": 0}, {"text": "Kyoto Protocol (1997)", "bucket": 1, "why": "Binding cuts in greenhouse gas emissions for developed countries."}, {"text": "Ramsar Convention (1971)", "bucket": 2}, {"text": "Basel Convention (1989)", "bucket": 3}, {"text": "Paris Agreement (2015)", "bucket": 1}, {"text": "Minamata Convention (2013)", "bucket": 3, "why": "Mercury."}, {"text": "Vienna Convention (1985)", "bucket": 0}, {"text": "Convention on Biological Diversity (1992)", "bucket": 2}]}
-:::
+- **COP29**, Baku, 2024: at least 300 billion dollars a year for poorer countries by 2035.
+- **COP30**, Belém in Brazil, November 2025.
+- **COP31**, **Antalya** in Türkiye, November 2026, with Australia leading the talks. It ended on 22 November **without an overall agreement**, because countries could not agree on what to say about fossil fuels.
+- **COP32** is planned for Addis Ababa in Ethiopia, November 2027.
 
 :::recall
 1. How many SDGs and targets are there, and for which year? || 17 goals and 169 targets, for 2030.
@@ -209,108 +280,110 @@ Q: The Brundtland Report (1987) is best known for:
 - Creating the UN Environment Programme
 - *Defining sustainable development
 - Setting binding emission targets
-> It defined sustainable development as meeting present needs without compromising future generations.
+> It gave the definition of sustainable development. The Sustainable Development Goals came in 2015. UNEP grew out of the Stockholm meeting of 1972. Binding targets came with Kyoto.
 
 Q: India's National Air Quality Index treats an AQI of 250 as:
 - Satisfactory
 - *Poor
 - Moderately polluted
 - Severe
-> 201 to 300 is poor.
+> 250 lies between 201 and 300, which is poor. Satisfactory ends at 100. Moderately polluted ends at 200. Severe begins at 401.
 
 Q: The Kyoto Protocol came into force in:
 - 1997
 - *2005
 - 2001
 - 2015
-> Adopted 1997; in force 2005.
+> It was adopted in 1997 and in force from 2005. In 2001 its rules were agreed. The year 2015 belongs to Paris.
 
 Q: Which constitutional article directs the state to protect and improve the environment?
 - Article 21A
 - Article 45
 - Article 51A(h)
 - *Article 48A
-> A Directive Principle added by the 42nd Amendment.
+> Article 48A was added in 1976 and speaks to the state. Article 21A is about free education. Article 45 is about small children. Article 51A(h) asks citizens for a scientific temper; the environment is in 51A(g).
 :::
 
 ## 3.3 Higher education in India: from Takshashila to independence [core][advanced]
+Why do Indian colleges still belong to a university in another town? Why is English so strong? The answers lie in history. Read this section as a story in three acts: old centres, colonial rule, a free country.
 
-### Ancient centres of learning
-| Centre | Where | Key facts |
+### Act one: the old centres
+**Takshashila**, near today's Rawalpindi in Pakistan, is the oldest. It had no campus. Students came to live with a teacher. Tradition connects it with Panini the grammarian, Chanakya and the physician Charaka.
+
+**Nalanda** in Bihar was different: a great monastery where thousands lived and studied. It was founded in the 5th century under the Gupta ruler **Kumaragupta I**. In the 7th century the Chinese monk **Xuanzang**, also written Hiuen Tsang, studied there and described it. It was destroyed around 1200. A new Nalanda University was set up by a law of 2010.
+
+### The Pala kings and the west
+| Centre | Where | Founder or ruler |
 |---|---|---|
-| **Takshashila (Taxila)** | Near present-day Rawalpindi, Pakistan | One of the oldest; associated with Chanakya, Panini and the physician Charaka (by tradition); no single campus, teachers taught independently |
-| **Nalanda** | Bihar | Founded in the 5th century CE under the Gupta ruler **Kumaragupta I**; a residential Buddhist mahavihara; visited by **Xuanzang** (Hiuen Tsang) and Yijing; destroyed around 1193 (attributed to Bakhtiyar Khilji); a new Nalanda University was set up by an Act of 2010 |
-| **Vikramashila** | Bihar | Founded by the Pala king **Dharmapala** (late 8th century); famous for Tantric Buddhism; the scholar **Atisha** taught there |
-| **Odantapuri** | Bihar | Founded by the Pala king Gopala |
-| **Somapura Mahavihara** | Present-day Bangladesh | Built by Dharmapala; a UNESCO World Heritage Site |
-| **Valabhi** | Gujarat | Under the Maitraka dynasty; Hinayana Buddhist learning and secular subjects |
-| **Jagaddala** | Bengal | Founded by the Pala king Ramapala |
-| **Kanchi (Kanchipuram)** | Tamil Nadu | A centre of Sanskrit, Buddhist and Jain learning |
+| **Vikramashila** | Bihar | **Dharmapala**, a Pala king; Atisha taught there |
+| **Odantapuri** | Bihar | Gopala, the first Pala king |
+| **Somapura** | Now in Bangladesh | Dharmapala |
+| **Jagaddala** | Bengal | Ramapala |
+| **Valabhi** | Gujarat | The Maitraka rulers |
+| **Kanchi** | Tamil Nadu | Many faiths and rulers |
 
-Medieval India had **maktabs** (elementary) and **madrasas** (higher learning) alongside **pathshalas**, **tols** and **gurukuls**.
+Later there were **maktabs** for children and **madrasas** for higher study, next to pathshalas and tols.
 
 :::widget timeline
 {"prompt": "Put these centres of learning in the order they were founded or flourished.", "events": [{"label": "Takshashila, linked by tradition with Panini and Chanakya", "when": "Earliest"}, {"label": "Nalanda, founded under Kumaragupta I", "when": "5th c. CE"}, {"label": "Valabhi, under the Maitrakas", "when": "6th c. CE"}, {"label": "Vikramashila, founded by Dharmapala", "when": "Late 8th c."}, {"label": "Jagaddala, founded by Ramapala", "when": "11th to 12th c."}], "why": "Takshashila had no single campus and is the oldest. Nalanda was Gupta; Vikramashila and Jagaddala were Pala foundations."}
 :::
 
-:::widget flow
-{"title": "Ancient centres of learning", "layout": "chain", "nodes": [{"id": "n0", "label": "Takshashila", "detail": "Oldest; teachers taught independently"}, {"id": "n1", "label": "Nalanda", "detail": "Gupta period, Kumaragupta I; Xuanzang studied here"}, {"id": "n2", "label": "Valabhi", "detail": "Gujarat, Maitraka rulers"}, {"id": "n3", "label": "Vikramashila", "detail": "Pala king Dharmapala; Atisha"}, {"id": "n4", "label": "Odantapuri and Jagaddala", "detail": "Later Pala foundations"}]}
-:::
+### Act two: English education
+In **1813** the East India Company had to set aside money for education for the first time. For what kind? In **1835** **Macaulay** decided the quarrel in favour of English and Western learning. Only a small upper class was to be taught, and knowledge should trickle down. This idea is called **downward filtration**.
 
-### The colonial period
-| Year | Landmark | What it did |
+In **1854** **Wood's Despatch** planned a whole system: departments of education, grants to schools, and universities like the one in London. It is called the "**Magna Carta of English education in India**".
+
+### The first universities, and what they lacked
+In **1857** came the universities of **Calcutta, Bombay and Madras**. They did not teach. They examined the students of colleges, which were **affiliated** to them. That is why so many colleges belong to a distant university until today.
+
+| Year | Commission | What it did |
 |---|---|---|
-| 1813 | Charter Act | First allocation of funds for education in India by the East India Company |
-| 1835 | Macaulay's Minute | Favoured English-medium Western education ("downward filtration") |
-| **1854** | **Wood's Despatch** | Called the "**Magna Carta of English education in India**"; proposed universities on the London model, grants-in-aid and departments of public instruction |
-| **1857** | Universities of **Calcutta, Bombay and Madras** | The first modern universities, affiliating and examining bodies |
-| 1882 | **Hunter Commission** (Indian Education Commission) | Focused on primary and secondary education |
-| 1902 | **Raleigh Commission** (Indian Universities Commission) | Under Lord Curzon; led to the **Indian Universities Act, 1904** |
-| 1917-19 | **Sadler Commission** (Calcutta University Commission) | Recommended a 12-year school stage before university, and an intermediate stage |
-| 1929 | Hartog Committee | Quality over expansion |
-| 1944 | **Sargent Plan** | A 40-year post-war plan for education |
+| 1882 | **Hunter** | Looked at school education |
+| 1902 | **Raleigh** | Led to the **Indian Universities Act, 1904**, under Curzon |
+| 1917 | **Sadler** | Twelve years of school before university |
+| 1929 | **Hartog** | Quality before quantity |
+| 1944 | **Sargent** | A plan for 40 years after the war |
 
 :::widget timeline
 {"prompt": "Put these colonial landmarks in Indian education in order.", "events": [{"label": "Charter Act: first funds for education", "when": "1813"}, {"label": "Macaulay's Minute favours English education", "when": "1835"}, {"label": "Wood's Despatch, the 'Magna Carta' of English education", "when": "1854"}, {"label": "Universities of Calcutta, Bombay and Madras", "when": "1857"}, {"label": "Hunter Commission on primary and secondary education", "when": "1882"}, {"label": "Indian Universities Act under Curzon", "when": "1904"}, {"label": "Sadler Commission on Calcutta University", "when": "1917"}, {"label": "Sargent Plan for post-war education", "when": "1944"}], "why": "Wood's Despatch proposed the universities, which opened three years later. Hook: Charter, Macaulay, Wood, Universities, Hunter, Curzon, Sadler, Sargent."}
 :::
 
-:::widget flow
-{"title": "Colonial landmarks", "layout": "chain", "nodes": [{"id": "n0", "label": "1835 Macaulay", "detail": "English-medium education"}, {"id": "n1", "label": "1854 Wood's Despatch", "detail": "Magna Carta of English education"}, {"id": "n2", "label": "1857 Universities", "detail": "Calcutta, Bombay, Madras"}, {"id": "n3", "label": "1882 Hunter", "detail": "Primary and secondary"}, {"id": "n4", "label": "1902 Raleigh", "detail": "Then the 1904 Universities Act"}, {"id": "n5", "label": "1917 Sadler", "detail": "Calcutta University"}, {"id": "n6", "label": "1944 Sargent", "detail": "Post-war plan"}]}
-:::
+### Act three: a free country asks what for
+The **Radhakrishnan Commission** of 1948 and 1949 was the first after independence. It asked for a body to look after universities. So the **UGC** was opened on 28 December **1953** and became a body by law in **1956**.
 
-### After independence
-| Year | Landmark | Key point |
-|---|---|---|
-| **1948-49** | **University Education Commission** (chaired by **S. Radhakrishnan**) | The first commission of free India; recommended a **University Grants Commission** on the British model |
-| 1952-53 | Secondary Education Commission (Mudaliar) | Diversified secondary education |
-| **1953 / 1956** | **UGC** inaugurated (28 December 1953); statutory under the **UGC Act, 1956** | Coordinates, funds and maintains standards in universities |
-| **1964-66** | **Education Commission** (chaired by **D. S. Kothari**) | "The destiny of India is now being shaped in her classrooms"; the **10 + 2 + 3** structure; spending 6% of national income on education |
-| 1968 | First National Policy on Education | Based on Kothari |
-| 1976 | **42nd Amendment** | Moved education from the State List to the **Concurrent List** |
-| 1985 | **IGNOU** | National open university |
-| **1986** | **National Policy on Education** (revised by the **Programme of Action, 1992**) | Access, equity, Operation Blackboard, open universities, autonomous colleges, NAAC |
-| 2002 | **86th Amendment** | **Article 21A**: free and compulsory education for children aged 6 to 14 (Right to Education Act, 2009) |
-| 2005-09 | National Knowledge Commission (Sam Pitroda) | Expansion, excellence, a single regulator |
-| 2009 | Yash Pal Committee | Renovation and rejuvenation of higher education; proposed an overarching regulator |
-| 2013 | **RUSA** (Rashtriya Uchchatar Shiksha Abhiyan) | Central funding for state universities |
-| **2020** | **National Education Policy 2020** | See 3.4 |
+The **Kothari Commission** (1964 to 1966) began its report with a famous line: "The destiny of India is now being shaped in her classrooms." It gave us the pattern **10 + 2 + 3** and asked for 6 percent of national income for education. The first **National Policy on Education** followed in 1968.
+
+### From 1976 to 2020
+- **1976**: the 42nd Amendment moves education from the states' list to the **Concurrent List**, shared by the Centre and the states.
+- **1985**: IGNOU, the national open university.
+- **1986**: the second national policy, renewed in 1992. NAAC and autonomous colleges come from it.
+- **2002**: the 86th Amendment makes education a right for children of 6 to 14, in **Article 21A**. The Act for it came in 2009.
+- **2009**: the **Yash Pal** Committee asks for one regulator.
+- **2013**: **RUSA** gives central money to state universities.
+- **2020**: the present policy.
 
 :::widget timeline
 {"prompt": "Put these milestones in Indian higher education since independence in order.", "events": [{"label": "Radhakrishnan's University Education Commission", "when": "1948"}, {"label": "UGC becomes a statutory body", "when": "1956"}, {"label": "Kothari Commission: 10 + 2 + 3", "when": "1964"}, {"label": "First National Policy on Education", "when": "1968"}, {"label": "42nd Amendment puts education on the Concurrent List", "when": "1976"}, {"label": "National Policy on Education with open universities and NAAC", "when": "1986"}, {"label": "86th Amendment: Article 21A, right to education", "when": "2002"}, {"label": "National Education Policy 2020", "when": "2020"}], "why": "Commissions came first and policies followed them: Kothari led to the 1968 policy. The 1976 amendment made education a shared Centre and State subject."}
 :::
 
-:::widget flow
-{"title": "After independence", "layout": "chain", "nodes": [{"id": "n0", "label": "1948 Radhakrishnan", "detail": "Recommends a UGC"}, {"id": "n1", "label": "1953 UGC", "detail": "Statutory in 1956"}, {"id": "n2", "label": "1964 Kothari", "detail": "10 + 2 + 3"}, {"id": "n3", "label": "1968 and 1986 NPE", "detail": "National policies"}, {"id": "n4", "label": "1976", "detail": "Education to the Concurrent List"}, {"id": "n5", "label": "2002", "detail": "Article 21A"}, {"id": "n6", "label": "2020 NEP", "detail": "5 + 3 + 3 + 4; 50% GER by 2035"}]}
-:::
+### What the Constitution says
+| Article | About |
+|---|---|
+| **21A** | Free, compulsory education from 6 to 14 |
+| **29, 30** | Minorities: their culture, their own institutions |
+| **45** | Care and education up to 6 |
+| **46** | Scheduled Castes, Scheduled Tribes, weaker sections |
+| **350A** | Mother tongue in the primary years |
+| **51A(k)** | The parents' duty |
 
-### The Constitution and education
-- **Entry 66, Union List:** coordination and determination of standards in higher education and research (the basis of UGC's powers).
-- **Entry 25, Concurrent List:** education, including universities (after the 42nd Amendment, 1976).
-- **Article 21A** (right to education, 6 to 14), **Article 45** (early childhood care up to 6), **Article 46** (educational interests of Scheduled Castes, Scheduled Tribes and weaker sections), **Article 29** and **Article 30** (minorities' cultural and educational rights), **Article 350A** (instruction in the mother tongue at the primary stage), **Article 51A(k)** (parents' duty to provide education).
+Two entries in the lists matter. **Entry 66** of the Union List gives the Centre the standards of higher education, and the UGC rests on it. **Entry 25** of the Concurrent List holds education in general.
 
+### Put each in its time
 :::widget sort
 {"prompt": "Place each landmark in its period.", "buckets": ["Ancient", "Colonial (before 1947)", "After independence"], "items": [{"text": "Nalanda founded under Kumaragupta I", "bucket": 0}, {"text": "Wood's Despatch", "bucket": 1}, {"text": "Radhakrishnan Commission recommends a UGC", "bucket": 2}, {"text": "Indian Universities Act under Curzon", "bucket": 1}, {"text": "Kothari Commission proposes 10 + 2 + 3", "bucket": 2}, {"text": "Vikramashila founded by Dharmapala", "bucket": 0}, {"text": "Sadler Commission on Calcutta University", "bucket": 1}, {"text": "Education moved to the Concurrent List", "bucket": 2}]}
 :::
+
+How psychology itself came into these universities is told in [[how modern psychology came to India -> foundations/3.1]].
 
 :::recall
 1. Which document is called the Magna Carta of English education in India, and when? || Wood's Despatch, 1854.
@@ -327,76 +400,103 @@ Q: The Indian Universities Act of 1904 followed the recommendations of the:
 - Sadler Commission
 - Sargent Plan of 1944
 - *Raleigh Commission
-> The Raleigh (Indian Universities) Commission of 1902.
+> The Raleigh Commission of 1902 led to the Act of 1904. Hunter wrote in 1882, about schools. Sadler came later, in 1917. Sargent came in 1944.
 
 Q: "The destiny of India is now being shaped in her classrooms" is from the report of the:
 - Radhakrishnan Commission
 - Mudaliar Commission
 - *Kothari Commission
 - Yash Pal Committee
-> The Education Commission, 1964-66.
+> The line opens the Kothari report. Radhakrishnan's report led to the UGC. Mudaliar's was about secondary schools. Yash Pal's was about renewing higher education.
 
 Q: The Chinese pilgrim who studied at Nalanda in the 7th century was:
 - Fa-Hien
 - Al-Biruni
 - Megasthenes (Greek envoy)
 - *Xuanzang (Hiuen Tsang)
-> He studied there and wrote about it in detail.
+> Xuanzang studied there in the 7th century. Fa-Hien came earlier, in the 5th. Al-Biruni came in the 11th, with Mahmud of Ghazni. Megasthenes was a Greek at the Maurya court.
 :::
 
 ## 3.4 Higher education today: NEP 2020, regulators and governance [core][advanced]
+The history ended with a new policy in 2020. It wants to undo two things you have just read about: colleges that only prepare for a distant exam, and too many bodies that control. Keep these two aims in mind and the details make sense.
 
-### National Education Policy 2020
-- Approved by the Union Cabinet on **29 July 2020**; drafted by a committee chaired by **Dr K. Kasturirangan**. It replaced the 1986 policy. The Ministry of Human Resource Development was renamed the **Ministry of Education**.
-- **School:** a **5 + 3 + 3 + 4** structure (foundational, preparatory, middle, secondary) replacing 10 + 2; teaching in the **mother tongue or regional language at least up to Grade 5**, preferably Grade 8.
-- **Higher education targets:** a **gross enrolment ratio of 50% by 2035** (AISHE 2021-22 reported about 28%).
-- **Multidisciplinary education** in large institutions; colleges move toward autonomous degree-granting status, and the **affiliation system is to be phased out over 15 years**.
-- **Four-year undergraduate programme** with **multiple entry and exit**: a certificate after 1 year, a diploma after 2, a bachelor's degree after 3, and a bachelor's with honours or research after 4.
-- **Academic Bank of Credits**; **Multidisciplinary Education and Research Universities (MERUs)**.
-- **M.Phil is discontinued.** (For clinical psychology, RCI has moved to a two-year M.A. in Clinical Psychology on a "4 + 2" model from 2025-26.)
-- A single overarching regulator, the **Higher Education Commission of India (HECI)**, with **four verticals**: **NHERC** (regulation), **NAC** (accreditation), **HEGC** (grants) and **GEC** (General Education Council, for learning outcomes and standards). Medical and legal education are kept outside it.
-- A **National Research Foundation** (now the **Anusandhan National Research Foundation**, set up under a 2023 Act).
-- Public spending on education to reach **6% of GDP**; the **National Testing Agency** to run common entrance tests; the **National Educational Technology Forum (NETF)**; **Indian Knowledge Systems** in the curriculum; internationalisation.
+### The policy in brief
+The **National Education Policy** was approved on **29 July 2020**. The committee was led by **Dr K. Kasturirangan**. The ministry became the **Ministry of Education** again.
 
-:::note The regulator bill (status as of November 2026)
-The **Viksit Bharat Shiksha Adhishthan Bill, 2025** was introduced in the Lok Sabha on **15 December 2025** to replace the UGC, AICTE and NCTE with one body and three councils (for regulation, accreditation and standards), as NEP 2020 proposed. It was referred to a **Joint Parliamentary Committee**, whose report had not been finalised as of November 2026. **The UGC, AICTE and NCTE continue to function.** Check the current status before your exam.
-:::
+**In schools** the pattern **5 + 3 + 3 + 4** takes the place of 10 + 2: foundational, preparatory, middle, secondary. Children should learn in their mother tongue at least up to Grade 5.
+
+### Numbers to remember
+- The [[gross enrolment ratio = students in higher education for every 100 people of the age 18 to 23]] is to reach **50 percent by 2035**. In 2023-24 it stood at **30**, according to the survey published in July 2026.
+- Public spending on education is to reach **6 percent of GDP**, the old wish of Kothari.
+- Affiliation is to end within **15 years**.
+
+### A degree with several exits
+A degree now has four years, and you may leave and return.
+
+| You leave after | You get |
+|---|---|
+| 1 year | Certificate |
+| 2 years | Diploma |
+| 3 years | Bachelor's degree |
+| 4 years | Bachelor's with honours or research |
+
+Your credits wait for you in the **Academic Bank of Credits**.
+
+The policy also **ended the MPhil**. For clinical psychology the RCI has a two-year **Master in Clinical Psychology** instead. In July 2026 a High Court asked for the MPhil to be opened again for students already on the old path. See [[how the training route changed -> ethics-law/2.6]].
+
+### One regulator with four arms
+The policy wants one body, the **Higher Education Commission of India**. Each arm has a single job, so that nobody gives money and judges as well.
 
 :::widget flow
 {"title": "NEP 2020's proposed regulator", "layout": "tree", "nodes": [{"id": "h", "label": "Higher Education Commission of India", "detail": "One umbrella body"}, {"id": "n1", "label": "NHERC", "detail": "Regulation", "parent": "h"}, {"id": "n2", "label": "NAC", "detail": "Accreditation", "parent": "h"}, {"id": "n3", "label": "HEGC", "detail": "Grants", "parent": "h"}, {"id": "n4", "label": "GEC", "detail": "Standards and learning outcomes", "parent": "h"}], "caption": "Medical and legal education stay outside. NAC is not the existing NAAC."}
 :::
 
-### Regulators and other bodies
-| Body | Set up | Role |
-|---|---|---|
-| **UGC** (University Grants Commission) | 1953 (statutory 1956) | Standards and grants for universities |
-| **AICTE** | 1945 (statutory 1987) | Technical and management education |
-| **NCTE** | Statutory from 1995 | Teacher education |
-| **NMC** (National Medical Commission) | 2020, replacing the MCI | Medical education |
-| **Bar Council of India** | Advocates Act, 1961 | Legal education and the legal profession |
-| **RCI** (Rehabilitation Council of India) | RCI Act 1992 (statutory 1993) | Rehabilitation professionals, **including clinical psychologists**; maintains the Central Rehabilitation Register |
-| **NAAC** (National Assessment and Accreditation Council) | 1994, Bengaluru (autonomous body under UGC) | Accredits institutions; moving from letter grades to **binary accreditation** (accredited or not) with **maturity-based levels** |
-| **NBA** (National Board of Accreditation) | 1994; independent since 2010 | Accredits programmes, mainly technical |
-| **NIRF** (National Institutional Ranking Framework) | Launched 2015; first rankings 2016 | Ranks institutions on teaching, learning and resources; research and professional practice; graduation outcomes; outreach and inclusivity; and perception |
-| **NTA** (National Testing Agency) | 2017 | Conducts the national entrance and eligibility tests |
-| **INFLIBNET** | 1991, Gandhinagar | Library network; Shodhganga; ONOS |
-| **ICSSR** | 1969 | Social science research councils (also ICHR 1972, ICPR 1977) |
-| **IGNOU** | 1985 | Open and distance learning |
-| **NIOS** | 1989 | Open schooling |
+Medicine and law stay outside. The policy also asked for a research fund. It exists now as the **Anusandhan National Research Foundation**, under a law of 2023.
+
+### Has it happened? As of December 2026, no
+A bill to do it came to the Lok Sabha on **15 December 2025**: the **Viksit Bharat Shiksha Adhishthan Bill**, or VBSA Bill for short. It would replace the UGC, AICTE and NCTE by one body with three councils, for regulation, accreditation and standards. A **Joint Parliamentary Committee** is studying it, and its report had not been adopted in December 2026.
+
+**So the UGC, AICTE and NCTE are still working.** Check again before your exam.
+
+:::widget decide
+{"scene": "A general paper question asks: 'Under NEP 2020, which is NOT one of the four verticals of the proposed Higher Education Commission of India?' The options are NHERC, NAC, HEGC and NAAC.", "ask": "Which do you choose?", "choices": [{"label": "NAC", "verdict": "harm", "outcome": "Wrong: the National Accreditation Council is one of the four verticals.", "why": "NAC is the proposed accreditation vertical."}, {"label": "NAAC", "verdict": "best", "outcome": "Correct. NAAC is the existing accreditation council; the NEP's proposed vertical is the NAC. The fourth vertical, missing from the options, is the General Education Council (GEC).", "why": "Exam setters use near-identical names: NAC (proposed) versus NAAC (existing)."}, {"label": "HEGC", "verdict": "harm", "outcome": "Wrong: the Higher Education Grants Council is the funding vertical.", "why": "NHERC, NAC, HEGC and GEC are the four verticals."}]}
+:::
+
+### Who looks after what
+| Body | Its field |
+|---|---|
+| **UGC**, by law since 1956 | Universities: standards and grants |
+| **AICTE** | Technical and management education |
+| **NCTE** | Training of teachers |
+| **NMC**, since 2020 | Medicine, in place of the old council |
+| **Bar Council** | Law |
+| **RCI**, Act of 1992 | Rehabilitation, **with clinical psychologists** |
+
+### Who checks and who counts
+- **NAAC**, Bengaluru, 1994: **accredits** institutions, which means saying that they reach a standard. It has announced a change from grades to yes or no, with levels above that. The new system was not fully running in late 2026.
+- **NBA**: accredits single programmes, mostly technical.
+- **NIRF**, launched in **2015**: **ranks** institutions against each other. It looks at teaching, research, results of graduates, inclusion and reputation.
+- **NTA**, 2017: holds the national tests.
+- **INFLIBNET**, Gandhinagar: joins the libraries.
+- **ICSSR**, 1969: supports social science research.
 
 :::widget sort
 {"prompt": "Which body does each job?", "buckets": ["UGC", "NAAC", "RCI", "NTA"], "items": [{"text": "Accredits colleges and universities", "bucket": 1}, {"text": "Registers clinical psychologists", "bucket": 2}, {"text": "Conducts the national entrance and eligibility tests", "bucket": 3}, {"text": "Gives grants and sets standards for universities", "bucket": 0}, {"text": "Maintains the Central Rehabilitation Register", "bucket": 2}, {"text": "Moving to binary accreditation with maturity levels", "bucket": 1}]}
 :::
 
-### Types of institutions and governance
-- **Central universities** (Act of Parliament), **state universities** (state Act), **state private universities**, **deemed-to-be universities** (declared by the Centre on UGC's advice, under Section 3 of the UGC Act), **Institutions of National Importance** (IITs, IIMs, AIIMS, NITs, by Act of Parliament) and **Institutions of Eminence** (a 2017 scheme).
-- The **Visitor** of central universities is the **President of India**; the **Chancellor** of state universities is usually the **Governor**. The **Vice-Chancellor** is the chief executive and academic officer.
-- Bodies inside a university: **Court or Senate** (supreme authority in many universities), **Executive Council or Syndicate** (executive), **Academic Council** (academic standards), **Boards of Studies**, the **Finance Committee**, and an **Internal Quality Assurance Cell (IQAC)**.
-- **Value education** and **professional, technical and skill-based education** (the **National Council for Vocational Education and Training**, NCVET, 2018) are part of this unit.
+### Kinds of universities
+**Central** universities are made by Parliament, and **state** universities by a state law. A **deemed** university gets its status from the Centre on the advice of the UGC. **Institutions of National Importance**, such as the IITs and AIIMS, each stand under a law of Parliament.
 
-:::widget decide
-{"scene": "A general paper question asks: 'Under NEP 2020, which is NOT one of the four verticals of the proposed Higher Education Commission of India?' The options are NHERC, NAC, HEGC and NAAC.", "ask": "Which do you choose?", "choices": [{"label": "NAC", "verdict": "harm", "outcome": "Wrong: the National Accreditation Council is one of the four verticals.", "why": "NAC is the proposed accreditation vertical."}, {"label": "NAAC", "verdict": "best", "outcome": "Correct. NAAC is the existing accreditation council; the NEP's proposed vertical is the NAC. The fourth vertical, missing from the options, is the General Education Council (GEC).", "why": "Exam setters use near-identical names: NAC (proposed) versus NAAC (existing)."}, {"label": "HEGC", "verdict": "harm", "outcome": "Wrong: the Higher Education Grants Council is the funding vertical.", "why": "NHERC, NAC, HEGC and GEC are the four verticals."}]}
-:::
+### Who runs a university
+The head in name is the **Visitor** in a central university, who is the **President of India**. In a state university it is the **Chancellor**, usually the **Governor**, though some states have changed this. The person who really leads is the **Vice-Chancellor**.
+
+| Body | Decides on |
+|---|---|
+| Court or Senate | The broad line |
+| Executive Council or Syndicate | Money, posts, property |
+| Academic Council | Courses, exams, standards |
+| Board of Studies | The syllabus of one subject |
+| IQAC | Quality, from inside |
 
 :::recall
 1. When was NEP 2020 approved, and who chaired its drafting committee? || 29 July 2020; Dr K. Kasturirangan.
@@ -404,7 +504,7 @@ The **Viksit Bharat Shiksha Adhishthan Bill, 2025** was introduced in the Lok Sa
 3. Name the four verticals of HECI. || NHERC (regulation), NAC (accreditation), HEGC (grants), GEC (standards).
 4. What are the exit points in the four-year undergraduate programme? || Certificate after 1 year, diploma after 2, degree after 3, honours or research degree after 4.
 5. Which body registers clinical psychologists in India? || The Rehabilitation Council of India.
-6. What is the status of the VBSA Bill as of November 2026? || Introduced 15 December 2025 and referred to a Joint Parliamentary Committee; not passed; UGC, AICTE and NCTE continue.
+6. What is the status of the VBSA Bill as of December 2026? || Introduced 15 December 2025 and referred to a Joint Parliamentary Committee; not passed; UGC, AICTE and NCTE continue.
 :::
 
 :::mcq
@@ -413,40 +513,50 @@ Q: Under NEP 2020, the school structure is:
 - 10 + 2
 - 8 + 4
 - 6 + 3 + 3 + 2
-> Foundational, preparatory, middle and secondary stages.
+> The four stages are 5, 3, 3 and 4 years. The pattern 10 + 2 is the old one. The patterns 8 + 4 and 6 + 3 + 3 + 2 are not in the policy.
 
 Q: NIRF was launched by the Ministry of Education in:
 - 2010
 - *2015
 - 2018
 - 2020
-> First rankings published in 2016.
+> It was launched in 2015, and the first ranks came in 2016. The years 2010 and 2018 have no link with it. In 2020 the new policy came.
 
 Q: The President of India is the Visitor of:
 - All state universities
 - *Central universities
 - Private universities only
 - Deemed universities only
-> Governors usually head state universities as Chancellors.
+> The President is Visitor of the central universities. State universities usually have the Governor as Chancellor. Private and deemed universities have their own chancellors.
 :::
 
 ## 3.5 General paper question styles: practice across units [core][advanced]
-The paper uses the same few formats across units. Recognising the format saves time.
+You have the facts of all ten units. The paper asks for them in only a few forms. Whoever knows the form saves time and falls into fewer traps.
+
+### Assertion and reason
+You get a claim (A) and a reason (R). There are **three** questions in one: is A true, is R true, and does R explain A?
 
 :::widget flow
 {"title": "Tackling an assertion and reason item", "layout": "chain", "nodes": [{"id": "n0", "label": "Is A true?", "detail": "Judge it alone"}, {"id": "n1", "label": "Is R true?", "detail": "Judge it alone"}, {"id": "n2", "label": "Does R explain A?", "detail": "Only if both are true"}, {"id": "n3", "label": "Pick the code", "detail": "Match your three judgements to the options"}]}
 :::
 
-### The formats
-- **Statement I and Statement II:** decide whether each is true. Judge each statement **alone** first.
-- **Assertion (A) and Reason (R):** decide whether A is true, whether R is true, and whether R **correctly explains** A. Both can be true without R explaining A.
-- **Match List I with List II:** start with the pair you are surest of; it usually removes two options at once.
-- **Choose the correct ones ("A, B and D only"):** decide each statement as true or false, then find the matching option.
-- **Arrange in order (chronology or sequence):** fix the first and last items first.
+The trap is the third question. "RAM is volatile" is true. "RAM is faster than a hard disk" is true as well. But speed is not **why** it forgets. It forgets because it needs power to hold its data. For more examples see [[the clinical and general question sets -> exam-prep/5.1]].
+
+### Four other forms
+- **Two statements**: judge each one alone, as if the other were not there.
+- **Match the lists**: begin with the pair you are surest of, and cross out all options without it.
+- **"A, B and D only"**: write true or false beside each statement first. Then look at the options.
+- **Put in order**: fix the first and the last. Often only one option is left.
+
+### One of each, worked
+Cover the answers and try.
 
 :::widget worked
 {"title": "Working through the formats", "steps": [{"q": "Assertion (A): Kyoto Protocol imposed binding targets on all countries. Reason (R): The Paris Agreement requires every country to submit an NDC. How do you answer?", "a": "A is false: Kyoto bound only developed (Annex I) countries. R is true. So the answer is 'A is false, but R is true'."}, {"q": "Match: (a) Lasswell, (b) Berlo, (c) Dance, (d) Osgood and Schramm with (i) SMCR, (ii) helical, (iii) circular, (iv) 'who says what in which channel'. Which pair fixes it fastest?", "a": "Lasswell-(iv) and Berlo-(i) are the surest. Then Dance-(ii), Osgood and Schramm-(iii). Answer: a-iv, b-i, c-ii, d-iii."}, {"q": "Arrange in chronological order: (A) Kothari Commission, (B) Wood's Despatch, (C) NEP 2020, (D) Radhakrishnan Commission, (E) Sadler Commission.", "a": "Wood's 1854, Sadler 1917-19, Radhakrishnan 1948-49, Kothari 1964-66, NEP 2020: B, E, D, A, C."}, {"q": "Which are accepted as pramanas by Nyaya? (A) pratyaksha (B) anumana (C) arthapatti (D) upamana (E) shabda. Options: A, B and C only; A, B, D and E only; A and B only; all five.", "a": "Nyaya accepts four: perception, inference, comparison and testimony. Answer: A, B, D and E only."}]}
 :::
+
+### When you have no idea
+Even then, do not leave it blank, for nothing is taken away. Cross out what is surely wrong. Be careful with options that say "all" or "never". Then choose and go on.
 
 :::recall
 1. In an assertion-reason item, what extra judgement is needed when both are true? || Whether R correctly explains A.
@@ -459,13 +569,13 @@ Q: Assertion (A): RAM is volatile memory. Reason (R): RAM is much faster than a 
 - *Both A and R are true, but R is not the correct explanation of A
 - A is true, but R is false
 - A is false, but R is true
-> Both statements are true, but speed does not explain volatility; RAM is volatile because it holds data only while powered.
+> Both are true. Speed does not explain why RAM loses its data; the need for power does. The option that says R explains A misses this. The options that call A or R false are wrong, since both are standard facts.
 
 Q: Arrange in order: (A) Montreal Protocol (B) Stockholm Conference (C) Paris Agreement (D) Rio Earth Summit.
 - A, B, D, C
 - B, D, A, C
 - D, B, A, C
 - *B, A, D, C
-> 1972, 1987, 1992, 2015.
+> Stockholm 1972, Montreal 1987, Rio 1992, Paris 2015. The option that begins with A puts Montreal first. The one that begins B, D puts Rio before Montreal. The one that begins with D puts Rio before both.
 :::
 `;

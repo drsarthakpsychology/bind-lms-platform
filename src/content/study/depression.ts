@@ -2675,7 +2675,7 @@ Private centres now sell "ketamine therapy" for use at home. What do you say to 
 It strengthens the effect of [[GABA = the brain's main calming messenger]] at the GABA-A receptor, as a [[positive allosteric modulator = a substance that does not switch a receptor on by itself but makes the natural messenger work better]]. Benzodiazepines do this only at receptors inside the synapse. Neurosteroids also reach receptors **outside** it, which give a steady background calm.
 
 - **Brexanolone**, given by vein over 60 hours in hospital, was approved in the US in 2019 for postpartum depression.
-- **Zuranolone**, a capsule, followed in August 2023. For general major depression it was **not** approved.
+- **Zuranolone**, a capsule, followed in August 2023. In the US it may now be given from **age 15**. For general major depression it was **not** approved.
 
 ### A two-week course
 How long must zuranolone be taken?
@@ -2728,7 +2728,7 @@ Ketamine showed that fast change is possible. Now patients ask about mushrooms. 
 ### Psilocybin: where the evidence stands
 As of late 2026, **no classic psychedelic is approved by the US FDA**.
 
-For treatment-resistant depression, one company has gone furthest. In a large mid-stage trial, a single 25 mg dose with psychological support beat a tiny 1 mg dose at three weeks, but not clearly at twelve. Suicidal thoughts, behaviour or self-harm were reported **in every dose group**, a signal that must be watched. The company then reported that two large final-stage trials met their main goals. The application was completed in November 2026, and no decision has been made.
+For treatment-resistant depression, one company has gone furthest. In a large mid-stage trial, a single 25 mg dose with psychological support beat a tiny 1 mg dose at three weeks, but not clearly at twelve. Suicidal thoughts, behaviour or self-harm were reported **in every dose group**, a signal that must be watched. The company then reported that two large final-stage trials met their main goals. The FDA accepted the application in December 2026 and must decide by July 2027.
 
 "Met its main goal" is not the same as "cures". Ask how large the difference was, how long it lasted, and who was left out.
 
@@ -2764,7 +2764,7 @@ A person with psychosis or bipolar disorder, or with a close relative who has ei
 :::recall
 1. What receptor do classic psychedelics act on? || 5HT2A, as agonists.
 2. What did the FDA decide on MDMA-assisted therapy in August 2024? || A complete response letter declining approval and requesting another phase 3 trial.
-3. Is any classic psychedelic FDA-approved as of late 2026? || No; a psilocybin application is under review.
+3. Is any classic psychedelic FDA-approved as of late 2026? || No; the FDA accepted a psilocybin application in December 2026 and must decide by July 2027.
 4. Give three reasons psychedelic trial results are hard to judge. || Failed blinding, expectancy and hype, therapy confound (and selected participants).
 :::
 
@@ -2828,7 +2828,7 @@ The gut's bacteria also differ on average in depression. But low mood changes wh
 Patients will bring you all of these. Which are approved in the US, which are promising, and which are uncertain?
 
 :::widget sort
-{"prompt": "Evidence status as of late 2026: place each treatment for depression.", "buckets": ["Approved for a depression use (US)", "Promising, not approved", "Uncertain or mixed"], "items": [{"text": "Esketamine nasal spray for treatment-resistant depression", "bucket": 0}, {"text": "Zuranolone for postpartum depression", "bucket": 0}, {"text": "Psilocybin with psychological support for TRD", "bucket": 1, "why": "Positive phase 3 results reported; application under review."}, {"text": "Semaglutide as a treatment for depression", "bucket": 2, "why": "Observational data only, pointing in different directions."}, {"text": "Anti-inflammatory drugs for everyone with depression", "bucket": 2, "why": "Benefit seems limited to a high-inflammation subgroup, if any."}, {"text": "Accelerated, scan-guided rTMS for TRD", "bucket": 0, "why": "An accelerated, connectivity-targeted protocol received US clearance in 2022 as a device."}, {"text": "Probiotics for depression", "bucket": 2}, {"text": "Dextromethorphan with bupropion", "bucket": 0}]}
+{"prompt": "Evidence status as of late 2026: place each treatment for depression.", "buckets": ["Approved for a depression use (US)", "Promising, not approved", "Uncertain or mixed"], "items": [{"text": "Esketamine nasal spray for treatment-resistant depression", "bucket": 0}, {"text": "Zuranolone for postpartum depression", "bucket": 0}, {"text": "Psilocybin with psychological support for TRD", "bucket": 1, "why": "Positive phase 3 results reported; the FDA accepted the application in December 2026."}, {"text": "Semaglutide as a treatment for depression", "bucket": 2, "why": "Observational data only, pointing in different directions."}, {"text": "Anti-inflammatory drugs for everyone with depression", "bucket": 2, "why": "Benefit seems limited to a high-inflammation subgroup, if any."}, {"text": "Accelerated, scan-guided rTMS for TRD", "bucket": 0, "why": "An accelerated, connectivity-targeted protocol received US clearance in 2022 as a device."}, {"text": "Probiotics for depression", "bucket": 2}, {"text": "Dextromethorphan with bupropion", "bucket": 0}]}
 :::
 
 :::recall
@@ -3105,7 +3105,7 @@ Why are TCAs avoided when there is suicide risk? :: Cardiac sodium channel block
 MAOI plus aged cheese? :: Tyramine hypertensive crisis.
 Ketamine's primary target? :: NMDA receptor.
 Zuranolone indication? :: Postpartum depression (US).
-Is any classic psychedelic FDA-approved? :: No, as of late 2026; an application for psilocybin is with the FDA.
+Is any classic psychedelic FDA-approved? :: No, as of late 2026; the FDA has accepted an application for psilocybin and must decide by July 2027.
 Which enzyme handles escitalopram? :: CYP2C19.
 Gene to test before carbamazepine in Indians? :: HLA-B*15:02.
 ICD-11 symptom added to the depressive episode list? :: Hopelessness.

@@ -979,14 +979,14 @@ Q: Compared with DSM-5-TR, ICD-11 PTSD:
 ## 4.4 Frontiers, and trauma in India [core][advanced]
 Two questions remain. What is new, and can it be trusted? And how do we bring what already works to a country with many survivors and few therapists? The second question will matter more to most of your patients.
 
-### New treatments as of November 2026
+### New treatments as of December 2026
 Read the second column with one question in mind: would you offer this tomorrow?
 
 {rows}
 | Treatment | Where it stands |
 |---|---|
 | MDMA-assisted therapy | Two large trials were positive. Not approved by the FDA. Not legal in India |
-| Psilocybin | Small early studies only |
+| Psilocybin | Small early studies only. The application that the FDA accepted in December 2026 is for depression |
 | Ketamine | Repeated infusions gave quick relief in one trial, and other results are mixed. The effect fades. Not standard care |
 | Stellate ganglion block | An injection of local anaesthetic in the neck. One trial against a sham injection was positive, others were mixed |
 | Massed therapy | Exposure or CPT given daily for 1 to 3 weeks. Results like weekly therapy, with fewer dropouts |
