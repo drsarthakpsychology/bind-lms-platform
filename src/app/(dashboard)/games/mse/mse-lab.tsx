@@ -8,7 +8,7 @@ import type { LearnState } from "@/lib/learn/engine";
 import { cn } from "@/lib/utils";
 import { LearnLink } from "@/lib/games/ui/learn-link";
 import { pct } from "@/lib/games-sims/common";
-import { nextStreak, pointsFor, segments, type FindingReveal, type Level, type PublicExcerpt, type Tag } from "@/lib/games-sims/mse/rules";
+import { LEVELS, nextStreak, pointsFor, segments, type FindingReveal, type Level, type PublicExcerpt, type Tag } from "@/lib/games-sims/mse/rules";
 import { DOMAINS, TERMS, domainLabel, type Domain } from "@/lib/games-sims/mse/terms";
 import { AccuracyBoard, type AccuracyBoardData } from "@/lib/games-sims/ui/board";
 import { Btn, buzz, Kbd, motionCss as m, Panel, Pill, readLocal, Stat, toneFor, useGameXp, useHotkeys, Verdict, verdictWord, writeLocal } from "@/lib/games-sims/ui/kit";
@@ -22,11 +22,6 @@ import { askHint } from "@/lib/hints/actions";
 import { hintedPoints, POINTS_KEPT } from "@/lib/hints/rules";
 import { useReaction } from "@/components/reactions/use-reaction";
 
-const LEVELS: { id: Level; label: string; line: string }[] = [
-  { id: 1, label: "Clear findings", line: "One for each part of the exam." },
-  { id: 2, label: "Look-alikes", line: "Tangential or circumstantial?" },
-  { id: 3, label: "Hard pairs", line: "Pseudo or true, overvalued idea or delusion." },
-];
 const PLAY = (d: Extract<MseDeal, { ok: true }>): Play => ({ token: d.token, seed: d.run, level: d.excerpt.level, seen: [], excerpt: d.excerpt, next: undefined, idx: 0, tags: [], results: [], pick: null, revealed: false, streak: 0, best: 0, points: 0, scores: [], tagsDone: 0, tagsScore: 0, gained: 0, ruled: {} });
 const LETTERS = ["a", "b", "c", "d", "e"];
 const BEST_KEY = "vibha-mse-best-streak";

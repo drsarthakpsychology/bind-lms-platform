@@ -15,6 +15,9 @@ const ROLE_LABEL: Record<string, string> = { admin: "Admin", view_admin: "Admin 
 import { leaveWithoutSession } from "@/lib/auth/session-redirect";
 import { uiV2Role } from "@/lib/ui/v2-server";
 import { LEGAL } from "@/lib/legal-constants";
+import { isFeatureEnabled } from "@/lib/flags";
+import { DailyGoal } from "@/components/settings/daily-goal";
+import { loadLearnState, saveLearnState } from "../study/actions";
 import { SettingsV2 } from "./settings-v2";
 import { ReminderSwitches } from "@/components/settings/reminder-switches";
 import { loadReminderPrefs } from "@/lib/reminders/prefs";
@@ -51,6 +54,7 @@ export default async function SettingsPage() {
   const devices = myDevices ? <DevicesSection lines={myDevices.lines} browsersReady={myDevices.browsersReady} /> : null;
 
   if (await uiV2Role(role)) {
+    const learning = role === "student" && session.profile.scope !== "lectures_only" && (await isFeatureEnabled("learn"));
     return (
       <SettingsV2
         email={email}
@@ -59,6 +63,7 @@ export default async function SettingsPage() {
         student={role === "student"}
         whatsappHref={`https://wa.me/${LEGAL.phone.replace(/[^\d]/g, "")}`}
         reminders={reminders}
+        goal={learning ? <DailyGoal serverState={await loadLearnState()} save={saveLearnState} /> : null}
         devices={devices}
       />
     );

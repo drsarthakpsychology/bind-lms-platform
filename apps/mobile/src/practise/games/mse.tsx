@@ -59,10 +59,14 @@ export function MseGame() {
     setResults([]);
     setOver(false);
   }, []);
-  const start = async () => {
+  /** The level the student asked for; "all" while the server picks it. */
+  const [asked, setAsked] = React.useState("all");
+  const start = async (level = asked) => {
     react.reset();
-    const r = await mv.run(() => play<MseDeal>("mse", "deal", null));
-    if (r) show(r);
+    const r = await mv.run(() => play<MseDeal>("mse", "deal", Number(level) || null));
+    if (!r) return;
+    setAsked(level);
+    show(r);
   };
   // The first interview, as soon as the screen opens.
   React.useEffect(() => {
@@ -132,11 +136,11 @@ export function MseGame() {
   const hud = (
     <View style={{ gap: space[2] }}>
       <StepStrip at={f} total={ex.quotes.length} marks={marks} />
-      <HudLine left={`Finding ${f + 1} of ${ex.quotes.length} · Interview ${exN + 1}`} right={<ChangeTopic place={place} />} />
+      <HudLine left={`Finding ${f + 1} of ${ex.quotes.length} · Interview ${exN + 1}`} right={<ChangeTopic place={place} at={asked} onPick={(l) => void start(l)} />} />
     </View>
   );
   return (
-    <GameFrame testID="game-mse" title={TITLE} howTo={HOW} score={String(score)} hud={hud} confirmLeave thumb={reveal ? <Button label={f + 1 < ex.quotes.length ? "Next finding" : pending?.next ? "Next interview" : "See my score"} onPress={next} testID="mse-next" /> : undefined}>
+    <GameFrame testID="game-mse" title={TITLE} howTo={HOW} score={String(score)} hud={hud} confirmLeave={marks.length > 0 || exN > 0} thumb={reveal ? <Button label={f + 1 < ex.quotes.length ? "Next finding" : pending?.next ? "Next interview" : "See my score"} onPress={next} testID="mse-next" /> : undefined}>
       <Swap k={`${exN}`} style={{ gap: space[4] }}>
         <View style={{ gap: 2 }}>
           <T v="bodyStrong">{ex.who}</T>

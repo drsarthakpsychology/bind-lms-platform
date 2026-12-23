@@ -19,6 +19,7 @@ export function SettingsV2({
   student,
   whatsappHref,
   reminders,
+  goal = null,
   devices = null,
 }: {
   email: string | null;
@@ -27,6 +28,8 @@ export function SettingsV2({
   student: boolean;
   whatsappHref: string;
   reminders: ReminderPrefs | null;
+  /** Students with Study: the daily goal. */
+  goal?: React.ReactNode;
   /** Admins: the "Devices signed in" section. */
   devices?: React.ReactNode;
 }) {
@@ -64,6 +67,7 @@ export function SettingsV2({
 
       {student ? (
         <Section id="learning" title="Learning">
+          {goal}
           <LearningSwitches />
         </Section>
       ) : null}

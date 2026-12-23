@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { OLD_GAMES, OLD_TOOLS, shownTools, type ShownTool } from "@/lib/practise/tools";
 import { openMore, openPlaces, openPractical, type PlaceId } from "@/lib/practise/places";
 import { placeStates } from "@/lib/practise/states";
+import { LEVELS } from "@/lib/games-sims/mse/rules";
 import { DECISION_TOPICS, LAW_TOPICS } from "@/lib/learn/decision-topics";
 import { FAMILIES } from "@/lib/learn/detective-rules";
 import { QUIZ_TOPICS } from "@/lib/quick/types";
@@ -64,6 +65,7 @@ function topicsOf(id: PlaceId, law: boolean): PlaceTopic[] {
   if (id === "quiz") return QUIZ_TOPICS.map(({ id, label, line }) => ({ id, label, line }));
   if (id === "clues") return FAMILIES.map(({ id, label, line }) => ({ id, label, line }));
   if (id === "decisions") return DECISION_TOPICS.filter((t) => law || !LAW_TOPICS.has(t.id)).map(({ id, label, line }) => ({ id, label, line }));
+  if (id === "mse") return [{ id: "all", label: "My level", line: "Gets harder after three good rounds." }, ...LEVELS.map(({ id, label, line }) => ({ id: String(id), label, line }))];
   return [];
 }
 
