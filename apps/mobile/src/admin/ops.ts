@@ -80,7 +80,7 @@ export function lessonTitleProblem(title: string): string | null {
 
 export function cohortNameProblem(name: string): string | null {
   const n = name.trim();
-  if (!n) return "Give the cohort a name.";
+  if (!n) return "Give the batch a name.";
   if (n.length > 80) return "Keep the name under 80 characters.";
   if (n.startsWith("Test mode ")) return "That name is kept for test mode. Pick another.";
   return null;
@@ -163,7 +163,7 @@ export const useLessons = (watch = false) =>
 export function cohortChoicesFrom(v: unknown): A.CourseCohortChoices {
   const r = obj(v);
   const cohorts = arr(r.cohorts)
-    .map((x) => ({ id: str(obj(x).id), name: str(obj(x).name, "Cohort") }))
+    .map((x) => ({ id: str(obj(x).id), name: str(obj(x).name, "Batch") }))
     .filter((c) => c.id);
   const choice = typeof r.choice === "string" && cohorts.some((c) => c.id === r.choice) ? r.choice : null;
   return { cohorts, choice, all: typeof r.all === "string" && r.all ? r.all : null };

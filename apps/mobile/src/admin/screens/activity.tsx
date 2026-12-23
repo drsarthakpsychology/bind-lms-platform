@@ -16,7 +16,7 @@ const VIEWS = [
   { id: "live" as const, name: "Live" },
   { id: "behind" as const, name: "Need help" },
   { id: "students" as const, name: "Each student" },
-  { id: "cohorts" as const, name: "Cohorts" },
+  { id: "cohorts" as const, name: "Batches" },
 ];
 type View_ = (typeof VIEWS)[number]["id"];
 
@@ -127,7 +127,7 @@ function Students() {
 function Cohorts() {
   const q = useCohorts();
   return (
-    <Loaded q={q} soon what="cohorts" skeleton={<RowsSkeleton rows={3} />}>
+    <Loaded q={q} soon what="batches" skeleton={<RowsSkeleton rows={3} />}>
       {(d) => (
         <RowList>
           {d.items.length ? (
@@ -142,7 +142,7 @@ function Cohorts() {
               />
             ))
           ) : (
-            <EmptyState mood="empty" title="No cohorts yet" body="Cohorts you make show here." />
+            <EmptyState mood="empty" title="No batches yet" body="Batches you make show here." />
           )}
         </RowList>
       )}

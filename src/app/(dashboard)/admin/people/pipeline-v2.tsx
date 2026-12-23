@@ -270,7 +270,7 @@ export function PipelineV2({
       <div id="pipeline-filters" hidden={!filtersOpen} className="min-w-0">
         <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <FilterSelect label="Stage" value={s.stage} onChange={(v) => set({ stage: v as StageId | "" })} options={[{ v: "", l: "Any stage" }, ...STAGES.map((x) => ({ v: x.id, l: x.label }))]} />
-          <FilterSelect label="Cohort" value={s.cohortId} onChange={(v) => set({ cohortId: v })} options={[{ v: "", l: "Any cohort" }, ...cohorts.map((c) => ({ v: c.id, l: c.name }))]} />
+          <FilterSelect label="Batch" value={s.cohortId} onChange={(v) => set({ cohortId: v })} options={[{ v: "", l: "Any batch" }, ...cohorts.map((c) => ({ v: c.id, l: c.name }))]} />
           <FilterSelect label="Source" value={s.source} onChange={(v) => set({ source: v })} options={[{ v: "", l: "Any source" }, ...sources.map((x) => ({ v: x, l: x }))]} />
           <FilterSelect
             label="Last contact"

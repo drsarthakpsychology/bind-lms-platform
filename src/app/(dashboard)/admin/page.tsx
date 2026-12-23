@@ -196,9 +196,9 @@ export default async function AdminOverviewPage() {
 
         {/* Cohorts at a glance + the most-used places. */}
         <Reveal delay={0.2}>
-          <section aria-label="Cohorts" className="space-y-3">
+          <section aria-label="Batches" className="space-y-3">
             <h2 className="flex items-center justify-between gap-2 text-h2">
-              Cohorts
+              Batches
               <Link href="/admin/activity?view=cohorts" className="text-sm font-bold text-link underline-offset-4 hover:underline">Compare</Link>
             </h2>
             {cohortCards.length ? (
@@ -221,7 +221,7 @@ export default async function AdminOverviewPage() {
                 ))}
               </ul>
             ) : (
-              <p className="rounded-2xl border-2 border-dashed border-foreground/30 p-4 text-sm text-muted-foreground">No running cohorts. <Link href="/admin/cohorts" className="font-bold underline">Make one</Link>.</p>
+              <p className="rounded-2xl border-2 border-dashed border-foreground/30 p-4 text-sm text-muted-foreground">No running batches. <Link href="/admin/cohorts" className="font-bold underline">Make one</Link>.</p>
             )}
             <ul className="grid grid-cols-2 gap-2 pt-2">
               {shortcuts.map((sc) => (

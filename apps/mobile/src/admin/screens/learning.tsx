@@ -57,7 +57,7 @@ function StudentList({ d }: { d: Learning }) {
       />
       <View style={{ gap: space[2] }}>
         <SearchBox value={q} onChange={setQ} placeholder="Name or email" label="Search students" testID="learn-search" />
-        {d.cohorts.length > 1 ? <FilterChips label="Cohort" value={cohort} onChange={setCohort} testID="learn-cohort" options={[{ id: "", name: "All cohorts" }, ...d.cohorts.map((c) => ({ id: c.id, name: c.name }))]} /> : null}
+        {d.cohorts.length > 1 ? <FilterChips label="Batch" value={cohort} onChange={setCohort} testID="learn-cohort" options={[{ id: "", name: "All batches" }, ...d.cohorts.map((c) => ({ id: c.id, name: c.name }))]} /> : null}
         <FilterChips label="Order" value={sort} onChange={setSort} testID="learn-sort" options={SORTS} />
       </View>
       {rows.length ? (
@@ -78,7 +78,7 @@ function StudentList({ d }: { d: Learning }) {
           {rows.length > shown ? <Button kind="quiet" label={`Show ${Math.min(PAGE, rows.length - shown)} more`} onPress={() => setShown((n) => n + PAGE)} testID="learn-more" /> : null}
         </Group>
       ) : (
-        <EmptyState title={d.students.length ? "Nobody matches" : "No students yet"} body={d.students.length ? "Try another name, or all cohorts." : "Students show here once they are added to a cohort."} />
+        <EmptyState title={d.students.length ? "Nobody matches" : "No students yet"} body={d.students.length ? "Try another name, or all batches." : "Students show here once they are added to a batch."} />
       )}
     </>
   );

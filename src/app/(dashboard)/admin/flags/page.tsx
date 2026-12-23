@@ -47,7 +47,7 @@ const EXTRA: Record<string, string> = {
   lab: "Experiments in Games. Check the educator review notes before switching it on.",
   ethics: "Dilemmas on MHCA 2017, POCSO and RCI scope (includes Out of Depth).",
   journal: "Private reflective journal.",
-  checkin: "Weekly anonymous wellbeing check-in. You see only cohort trends.",
+  checkin: "Weekly anonymous wellbeing check-in. You see only batch trends.",
   supervision: "Students log supervised hours; you sign them off.",
   skills_passport: "Competencies with evidence, as a PDF.",
   weak_spots: "Where each student keeps slipping, from their answers.",

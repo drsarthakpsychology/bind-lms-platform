@@ -318,9 +318,9 @@ export function LectureReviewV2({
               </label>
               {cohorts.length > 1 ? (
                 <label className="min-w-0 flex-1 basis-40 sm:flex-none">
-                  <span className="sr-only">Cohort</span>
+                  <span className="sr-only">Batch</span>
                   <select name="cohort" defaultValue={cohort} className={cn(control, "w-full sm:max-w-56")}>
-                    <option value="">All cohorts</option>
+                    <option value="">All batches</option>
                     {cohorts.map((c) => (
                       <option key={c} value={c}>{c}</option>
                     ))}

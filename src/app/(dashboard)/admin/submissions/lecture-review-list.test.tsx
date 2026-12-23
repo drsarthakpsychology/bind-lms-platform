@@ -166,7 +166,7 @@ describe("lecture header", () => {
     expect(screen.getByText("8 / 10")).toBeInTheDocument();
     expect(screen.getByText("on time / late")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /To check/ })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("combobox", { name: "Cohort" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Batch" })).toBeInTheDocument();
     expect(screen.getByText(/database step 2026_12_13_lecture_tasks.sql/)).toBeInTheDocument();
     expect(screen.getByText("Nothing is waiting for a check.")).toBeInTheDocument();
   });

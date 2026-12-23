@@ -37,7 +37,7 @@ describe("rules", () => {
     expect(cohortPick(person({ cohortIds: ["c1", "c3"] }), "c2")).toEqual({ action: "add" });
     expect(cohortPick(person({ cohortIds: ["c2"] }), "c2")).toBeNull();
     expect(cohortLine(person({ cohortIds: ["c1"] }), [{ id: "c1", name: "Cohort One", status: "active", members: 1 }])).toBe("p@x.org · Cohort One");
-    expect(cohortLine(person(), [])).toBe("p@x.org · No cohort");
+    expect(cohortLine(person(), [])).toBe("p@x.org · No batch");
   });
   it("the website's file rules, links and order", () => {
     const accept = ["pdf", "png"];

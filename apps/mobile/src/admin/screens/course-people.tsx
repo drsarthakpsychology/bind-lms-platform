@@ -27,7 +27,7 @@ const label = (p: CoursePersonRow) => p.name?.trim() || p.email || "Student";
 export function cohortLine(p: CoursePersonRow, cohorts: readonly CoursePeopleCohort[]): string {
   const names = p.cohortIds.map((id) => cohorts.find((c) => c.id === id)?.name).filter(Boolean);
   if (!p.enrolled) return p.email;
-  return [p.email, names.length ? names.join(", ") : "No cohort"].filter(Boolean).join(" · ");
+  return [p.email, names.length ? names.join(", ") : "No batch"].filter(Boolean).join(" · ");
 }
 
 /** People on one tab, matching the search (name or email). Pure. */
@@ -51,9 +51,9 @@ const running = (cohorts: readonly CoursePeopleCohort[]) => cohorts.filter((c) =
 function CohortChoice({ cohorts, value, onChange, testID }: { cohorts: readonly CoursePeopleCohort[]; value: string; onChange: (v: string) => void; testID: string }) {
   if (!running(cohorts).length) return null;
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel="Cohort" style={{ gap: space[1] }} testID={testID}>
-      <T v="bodyStrong">Cohort</T>
-      <OptionRow label="No cohort" on={!value} onPress={() => onChange("")} testID={`${testID}-none`} />
+    <View accessibilityRole="radiogroup" accessibilityLabel="Batch" style={{ gap: space[1] }} testID={testID}>
+      <T v="bodyStrong">Batch</T>
+      <OptionRow label="No batch" on={!value} onPress={() => onChange("")} testID={`${testID}-none`} />
       {running(cohorts).map((c) => (
         <OptionRow key={c.id} label={c.name} meta={c.status === "active" ? "Running" : "Starting soon"} on={value === c.id} onPress={() => onChange(c.id)} testID={`${testID}-${c.id}`} />
       ))}
@@ -68,7 +68,7 @@ function PersonView({ courseId, person, data, onBack, onUndo }: { courseId: stri
   const { run, busy } = useAdminAction();
   const [target, setTarget] = React.useState("");
   const name = label(person);
-  const nameOf = (id: string) => data.cohorts.find((c) => c.id === id)?.name ?? "the cohort";
+  const nameOf = (id: string) => data.cohorts.find((c) => c.id === id)?.name ?? "the batch";
 
   const pickCohort = async (to: string) => {
     const how = cohortPick(person, to);
@@ -113,7 +113,7 @@ function PersonView({ courseId, person, data, onBack, onUndo }: { courseId: stri
         <>
           {data.cohortsReady && data.cohorts.length ? (
             <View accessibilityRole="radiogroup" accessibilityLabel={`${name}: cohort`} style={{ gap: space[1] }}>
-              <T v="bodyStrong">Cohort</T>
+              <T v="bodyStrong">Batch</T>
               {data.cohorts.map((c) => {
                 const on = person.cohortIds.includes(c.id);
                 const ended = c.status === "ended";
@@ -152,7 +152,7 @@ function NewCohort({ courseId }: { courseId: string }) {
   const [name, setName] = React.useState("");
   const [share, setShare] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  if (!open) return <Button kind="quiet" label="New cohort" icon={<Plus size={18} color={c.ink} />} onPress={() => setOpen(true)} testID="people-cohort-new" />;
+  if (!open) return <Button kind="quiet" label="New batch" icon={<Plus size={18} color={c.ink} />} onPress={() => setOpen(true)} testID="people-cohort-new" />;
   const make = async () => {
     const p = cohortNameProblem(name);
     if (p) return setError(p);
@@ -166,9 +166,9 @@ function NewCohort({ courseId }: { courseId: string }) {
   };
   return (
     <View style={{ gap: space[3] }} testID="people-cohort-form">
-      <Field label="Cohort name" value={name} onChangeText={setName} error={error} maxLength={80} testID="people-cohort-name" />
-      <ControlSwitch title="Share the lectures already in the course" meta="Off: this cohort sees only lectures you share with it later." value={share} onChange={setShare} testID="people-cohort-share" />
-      <Button label="Make the cohort" busy={busy === "cohort-new"} onPress={() => make()} testID="people-cohort-save" />
+      <Field label="Batch name" value={name} onChangeText={setName} error={error} maxLength={80} testID="people-cohort-name" />
+      <ControlSwitch title="Share the lectures already in the course" meta="Off: this batch sees only lectures you share with it later." value={share} onChange={setShare} testID="people-cohort-share" />
+      <Button label="Make the batch" busy={busy === "cohort-new"} onPress={() => make()} testID="people-cohort-save" />
       <Button kind="text" label="Close" onPress={() => setOpen(false)} />
     </View>
   );
@@ -245,7 +245,7 @@ export function CoursePeopleSheet({ courseId, title, onClose }: { courseId: stri
                 <>
                   {d.cohortsReady ? (
                     <View style={{ gap: space[2] }}>
-                      <T v="bodyStrong">Cohorts</T>
+                      <T v="bodyStrong">Batches</T>
                       {d.cohorts.length ? (
                         <Panel rows>
                           {d.cohorts.map((co) => (
@@ -253,12 +253,12 @@ export function CoursePeopleSheet({ courseId, title, onClose }: { courseId: stri
                           ))}
                         </Panel>
                       ) : (
-                        <Quiet>No cohorts in this course yet.</Quiet>
+                        <Quiet>No batches in this course yet.</Quiet>
                       )}
                       {viewOnly ? null : <NewCohort courseId={courseId} />}
                     </View>
                   ) : (
-                    <Notice tone="warn">Cohorts need a database update first. You can still add and remove people.</Notice>
+                    <Notice tone="warn">Batches need a database update first. You can still add and remove people.</Notice>
                   )}
                   <FilterChips
                     label="Who"

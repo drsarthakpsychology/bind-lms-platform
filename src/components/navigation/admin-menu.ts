@@ -55,10 +55,10 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
     title: "Students",
     rows: [
       { href: "/admin/students", label: "Students", hint: "Find a student, their record and access", icon: "users", keywords: ["all students", "student", "roster", "people", "roll number"], start: true },
-      { href: "/admin/cohorts", label: "Cohorts", hint: "Batches and who is in them", icon: "layers", keywords: ["batch", "cohort", "group"] },
+      { href: "/admin/cohorts", label: "Batches", hint: "Batches and who is in them", icon: "layers", keywords: ["batch", "cohort", "group"] },
       { href: "/admin/students/add", label: "Add students", hint: "New accounts, by name or from a file", icon: "user", keywords: ["add", "new student", "invite", "enrol", "import", "csv"] },
       { href: "/admin/students/logins", label: "Logins", hint: "Setup links and who never signed in", icon: "key", keywords: ["password", "login", "setup link", "invite"] },
-      { href: "/admin/access", label: "Access for many", hint: "Open or close parts for a whole cohort", icon: "key", keywords: ["block", "unblock", "access"] },
+      { href: "/admin/access", label: "Access for many", hint: "Open or close parts for a whole batch", icon: "key", keywords: ["block", "unblock", "access"] },
       { href: "/admin/activity", label: "Activity", hint: "Who is on, hours and progress", icon: "activity", keywords: ["live", "hours", "engagement", "tracker"] },
       { href: "/admin/pulse", label: "Students who need help", hint: "Attendance, cases, assignments and who has gone quiet", icon: "heartPulse", keywords: ["who needs a nudge", "quiet", "behind", "nudge", "pulse"] },
       { href: "/admin/people", label: "Enquiries", hint: "People who asked about joining", icon: "radar", keywords: ["people", "pipeline", "leads", "follow up", "crm", "enquiry"] },

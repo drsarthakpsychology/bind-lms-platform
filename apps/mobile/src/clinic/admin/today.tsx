@@ -276,7 +276,7 @@ export function AdminClinicScreen() {
           return (
             <View style={{ gap: space[5] }}>
               {isToday ? <StartBanner sessions={d.sessions} today={d.today} /> : null}
-              {pick.length > 1 ? <Pills label="Cohort" value={d.cohortId} onChange={(id) => cohortStore.set({ id })} options={pick} testID="clinic-cohort" /> : null}
+              {pick.length > 1 ? <Pills label="Batch" value={d.cohortId} onChange={(id) => cohortStore.set({ id })} options={pick} testID="clinic-cohort" /> : null}
               {!isToday ? (
                 <View style={{ gap: space[1] }}>
                   <T v="bodyStrong" num testID="clinic-day-label" accessibilityLiveRegion="polite">

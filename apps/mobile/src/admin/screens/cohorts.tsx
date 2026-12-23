@@ -59,7 +59,7 @@ function CohortSheet({ open, onClose, before }: { open: boolean; onClose: () => 
     if (before) {
       const body = cohortChanges(before, d);
       if (!Object.keys(body).length) return onClose();
-      const r = await run("access", () => opsCalls.editCohort(before.id, body), { done: "Cohort saved", tag: "cohort" });
+      const r = await run("access", () => opsCalls.editCohort(before.id, body), { done: "Batch saved", tag: "cohort" });
       if (r) onClose();
     } else {
       const r = await run("access", () => opsCalls.createCohort({ name: d.name.trim(), status: d.status, startsOn: d.starts || null, courseId: d.courseId || null }), { done: `${d.name.trim()} made`, tag: "cohort" });
@@ -71,7 +71,7 @@ function CohortSheet({ open, onClose, before }: { open: boolean; onClose: () => 
   };
   const courseList = courses.data?.courses ?? [];
   return (
-    <Sheet open={open} onClose={onClose} title={before ? "Change this cohort" : "Make a cohort"} testID="cohort-sheet">
+    <Sheet open={open} onClose={onClose} title={before ? "Change this batch" : "Make a batch"} testID="cohort-sheet">
       <View style={{ gap: space[4] }}>
         <Field label="Name" value={d.name} onChangeText={(v) => set({ name: v })} maxLength={80} hint="For example: Cohort Three" testID="cohort-name" />
         {/* Ending and reopening are never here: they sit under the three dots, with their own question. */}
@@ -86,7 +86,7 @@ function CohortSheet({ open, onClose, before }: { open: boolean; onClose: () => 
             {error}
           </T>
         ) : null}
-        <Button label={before ? "Save" : "Make the cohort"} icon={before ? undefined : <Plus size={20} />} busy={busy === "cohort"} onPress={() => save()} testID="cohort-save" />
+        <Button label={before ? "Save" : "Make the batch"} icon={before ? undefined : <Plus size={20} />} busy={busy === "cohort"} onPress={() => save()} testID="cohort-save" />
         <Button kind="text" full label="Cancel" onPress={onClose} />
       </View>
     </Sheet>
@@ -100,8 +100,8 @@ export function AdminCohortsScreen() {
   const { canWrite } = useAdminRole();
   const [making, setMaking] = React.useState(false);
   return (
-    <Screen title="Cohorts" testID="admin-cohorts" onRefresh={refresh} refreshing={refreshing} right={canWrite ? <BarAction label="Make a cohort" icon={Plus} onPress={() => setMaking(true)} testID="cohort-make" /> : undefined}>
-      <Loaded q={q} soon what="cohorts" skeleton={<RowsSkeleton rows={3} />}>
+    <Screen title="Batches" testID="admin-cohorts" onRefresh={refresh} refreshing={refreshing} right={canWrite ? <BarAction label="Make a batch" icon={Plus} onPress={() => setMaking(true)} testID="cohort-make" /> : undefined}>
+      <Loaded q={q} soon what="batches" skeleton={<RowsSkeleton rows={3} />}>
         {(d) =>
           d.items.length ? (
             <RowList>
@@ -118,7 +118,7 @@ export function AdminCohortsScreen() {
               ))}
             </RowList>
           ) : (
-            <EmptyState mood="empty" title="No cohorts yet" body={canWrite ? undefined : "A Super Admin can make one."} action={canWrite ? { label: "Make a cohort", onPress: () => setMaking(true), primary: true } : undefined} />
+            <EmptyState mood="empty" title="No batches yet" body={canWrite ? undefined : "A Super Admin can make one."} action={canWrite ? { label: "Make a batch", onPress: () => setMaking(true), primary: true } : undefined} />
           )
         }
       </Loaded>
@@ -198,7 +198,7 @@ function CohortPeople({ people, tab, onTyping }: { people: Member[]; tab: "membe
     onTyping(typing);
     return () => onTyping(false);
   }, [typing, onTyping]);
-  if (!people.length) return <Quiet>No students in this cohort yet.</Quiet>;
+  if (!people.length) return <Quiet>No students in this batch yet.</Quiet>;
   return (
     <>
       <Pinned>
@@ -236,8 +236,8 @@ export function AdminCohortScreen() {
   const [editing, setEditing] = React.useState(false);
   const [finding, setFinding] = React.useState(false);
   return (
-    <Screen title={q.data?.name ?? "Cohort"} testID="admin-cohort" gap={space[5]} right={canWrite && q.data ? <CohortMenu id={String(id)} name={q.data.name} ended={Boolean(q.data.completedAt) || q.data.status === "ended"} onEdit={() => setEditing(true)} /> : undefined} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={canWrite && q.data?.people.length ? <Button label="Message this cohort" icon={<PenLine size={20} color={c.onPrimary} />} onPress={() => openCompose({ cohort: String(id) })} testID="cohort-message" /> : undefined}>
-      <Loaded q={q} soon what="this cohort" skeleton={<RowsSkeleton rows={6} />}>
+    <Screen title={q.data?.name ?? "Batch"} testID="admin-cohort" gap={space[5]} right={canWrite && q.data ? <CohortMenu id={String(id)} name={q.data.name} ended={Boolean(q.data.completedAt) || q.data.status === "ended"} onEdit={() => setEditing(true)} /> : undefined} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={canWrite && q.data?.people.length ? <Button label="Message this batch" icon={<PenLine size={20} color={c.onPrimary} />} onPress={() => openCompose({ cohort: String(id) })} testID="cohort-message" /> : undefined}>
+      <Loaded q={q} soon what="this batch" skeleton={<RowsSkeleton rows={6} />}>
         {(d) => (
           <>
             {/* While a name is typed the list comes straight under the finder. */}
@@ -279,7 +279,7 @@ export function AdminCohortScreen() {
                 ))}
               </RowList>
             ) : (
-              <Quiet>Nothing sent to this cohort yet.</Quiet>
+              <Quiet>Nothing sent to this batch yet.</Quiet>
             )}
           </>
         )}

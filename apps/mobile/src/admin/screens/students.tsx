@@ -81,9 +81,9 @@ function FiltersSheet({ open, onClose, value, onChange, cohorts, shown }: { open
       <View style={{ gap: space[5] }}>
         <View style={{ gap: space[1] }}>
           <T v="small" tone="muted">
-            Cohort
+            Batch
           </T>
-          <Chips label="Cohort" value={value.cohort} onChange={(v) => set({ cohort: v })} options={[{ id: "", name: "All" }, ...cohorts.map((c) => ({ id: c.id, name: c.name })), { id: "none", name: "Not in a cohort" }]} />
+          <Chips label="Batch" value={value.cohort} onChange={(v) => set({ cohort: v })} options={[{ id: "", name: "All" }, ...cohorts.map((c) => ({ id: c.id, name: c.name })), { id: "none", name: "Not in a batch" }]} />
         </View>
         <View style={{ gap: space[1] }}>
           <T v="small" tone="muted">
@@ -254,8 +254,8 @@ export function AdminStudentsScreen() {
             <MoreMenu
               title="More for students"
               items={[
-                { label: "Change what many can open", meta: "For a whole cohort or the ones you pick", onPress: () => pushOnce("/admin/access"), testID: "students-access" },
-                { label: "Cohorts", meta: "Make or change a cohort", onPress: () => pushOnce("/admin/cohorts"), testID: "students-cohorts" },
+                { label: "Change what many can open", meta: "For a whole batch or the ones you pick", onPress: () => pushOnce("/admin/access"), testID: "students-access" },
+                { label: "Batches", meta: "Make or change a batch", onPress: () => pushOnce("/admin/cohorts"), testID: "students-cohorts" },
               ]}
               testID="students-more"
             />

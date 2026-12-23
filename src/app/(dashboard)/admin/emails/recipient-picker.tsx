@@ -121,13 +121,13 @@ export function RecipientPicker({
       {/* By cohort: message just one batch; the other cohort gets nothing. */}
       {data.cohorts.length > 0 ? (
         <div className="space-y-1.5">
-          <p className="text-caption font-semibold text-foreground">Message one cohort</p>
+          <p className="text-caption font-semibold text-foreground">Message one batch</p>
           <div className="flex flex-wrap gap-2">
             {data.cohorts.map((c) =>
               chip(c.id, c.status === "ended" ? `${c.name} (ended)` : c.name, cohortEmails[c.id] ?? [], () => toggleGroup(cohortEmails[c.id] ?? [])),
             )}
           </div>
-          <p className="text-caption text-muted-foreground">Only the people in the cohort you pick are emailed. Nobody in another cohort is notified.</p>
+          <p className="text-caption text-muted-foreground">Only the people in the batch you pick are emailed. Nobody in another batch is notified.</p>
         </div>
       ) : null}
 

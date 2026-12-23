@@ -70,7 +70,7 @@ export function AdminMoreScreen() {
       </Group>
       <Group title="Students" testID="more-people-tools">
         <Panel rows>
-          <Row title="Cohorts" meta="Make or change a cohort, and see who is in it" icon={<IconDot icon={Users} />} onPress={() => pushOnce("/admin/cohorts")} testID="more-cohorts" />
+          <Row title="Batches" meta="Make or change a batch, and see who is in it" icon={<IconDot icon={Users} />} onPress={() => pushOnce("/admin/cohorts")} testID="more-cohorts" />
           <Row title="Activity" meta="Who is on VIBHA, and who is falling behind" icon={<IconDot icon={Activity} />} onPress={() => pushOnce("/admin/activity")} testID="more-activity" />
           <Row title="Certificates" meta="Give certificates and badges, and see the ones given" icon={<IconDot icon={Award} />} onPress={() => pushOnce("/admin/certificates")} testID="more-certificates" />
           <Row title="Letters, certificates, data" meta="What students asked for" icon={<IconDot icon={FileCheck} />} onPress={() => pushOnce("/admin/course-requests")} testID="more-course-requests" />

@@ -84,7 +84,7 @@ export function NewCohortForm({ courses }: { courses: { id: string; title: strin
         </div>
       </div>
       <Button type="submit" disabled={pending || !name.trim()}>
-        {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Plus aria-hidden />} Create cohort
+        {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Plus aria-hidden />} Create batch
       </Button>
     </form>
   );
@@ -94,7 +94,7 @@ export function NewCohortForm({ courses }: { courses: { id: string; title: strin
 const OUTCOME: Record<AddRow["outcome"], string> = {
   created: "New account",
   added: "Added",
-  already: "Already in this cohort",
+  already: "Already in this batch",
   failed: "Not added",
 };
 
@@ -102,7 +102,7 @@ const OUTCOME: Record<AddRow["outcome"], string> = {
 const REVIEW_OUTCOME: Record<ReviewRow["outcome"], string> = {
   new: "New account",
   existing: "Existing student",
-  already: "Already in this cohort",
+  already: "Already in this batch",
   duplicate: "Duplicate",
 };
 
@@ -145,9 +145,9 @@ export function AddPeopleForm({
   const [unmatched, setUnmatched] = React.useState<NameMatch[]>([]);
   const [review, setReview] = React.useState<{ rows: ReviewRow[]; unmatched: NameMatch[]; emailCount: number } | null>(null);
   const count = pasteCount(text);
-  const cohortName = cohorts.find((c) => c.id === cohortId)?.name ?? "the cohort";
+  const cohortName = cohorts.find((c) => c.id === cohortId)?.name ?? "the batch";
 
-  if (!cohorts.length) return <p className="text-sm text-muted-foreground">Create a cohort first.</p>;
+  if (!cohorts.length) return <p className="text-sm text-muted-foreground">Create a batch first.</p>;
 
   /** The one write path: run the add and show what happened. */
   const finish = (r: { error: string | null; rows: AddRow[]; invalid: string[]; unmatched: NameMatch[]; opd?: "on" | "failed" }) => {
@@ -161,7 +161,7 @@ export function AddPeopleForm({
     setInvalid(r.invalid);
     setReview(null);
     const ok = r.rows.filter((x) => x.outcome !== "failed").length;
-    toast.success(`${ok} ${ok === 1 ? "person" : "people"} in ${cohorts.find((c) => c.id === cohortId)?.name ?? "the cohort"}`);
+    toast.success(`${ok} ${ok === 1 ? "person" : "people"} in ${cohorts.find((c) => c.id === cohortId)?.name ?? "the batch"}`);
     setText("");
     router.refresh();
   };
@@ -209,7 +209,7 @@ export function AddPeopleForm({
             <p className="text-sm font-bold">Check before anything is added</p>
             <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
               <li>
-                Cohort: <span className="font-semibold text-foreground">{cohortName}</span>
+                Batch: <span className="font-semibold text-foreground">{cohortName}</span>
               </li>
               <li>
                 Access: <span className="font-semibold text-foreground">{scope === "full" ? "Full platform" : "Lectures only"}</span>
@@ -273,7 +273,7 @@ export function AddPeopleForm({
           </div>
           {!defaultCohortId || pickCohort ? (
             <div className="space-y-1.5">
-              <Label htmlFor={`${idPrefix}-cohort`}>Cohort</Label>
+              <Label htmlFor={`${idPrefix}-cohort`}>Batch</Label>
               <select id={`${idPrefix}-cohort`} className={field} value={cohortId} onChange={(e) => setCohortId(e.target.value)}>
                 {cohorts.length > 1 ? <option value="">Pick the batch</option> : null}
                 {cohorts.map((c) => (
@@ -565,7 +565,7 @@ export function MemberActions({ cohortId, userId, email, setUp, firstDay }: { co
   if (removed) {
     return (
       <span role="status" className="text-xs font-semibold text-muted-foreground">
-        Removed from this cohort
+        Removed from this batch
       </span>
     );
   }
@@ -599,7 +599,7 @@ export function MemberActions({ cohortId, userId, email, setUp, firstDay }: { co
       <button
         type="button"
         disabled={pending}
-        aria-label={`Remove ${email} from this cohort`}
+        aria-label={`Remove ${email} from this batch`}
         onClick={() => {
           // No question first: the account stays and only the membership goes, so Undo puts it back exactly.
           setErr(null);
@@ -608,13 +608,13 @@ export function MemberActions({ cohortId, userId, email, setUp, firstDay }: { co
             const r: { error: string | null; was?: RemovedMembership } = await removeFromCohort(cohortId, userId).catch(() => ({ error: SAVE_FAILED }));
             if (r.error) {
               setRemoved(false);
-              setErr(`Still in this cohort. ${r.error}`);
+              setErr(`Still in this batch. ${r.error}`);
               return;
             }
             router.refresh();
             const was = r.was;
             if (!was) return;
-            toast.success(`${email} removed from this cohort. Their account stays.`, {
+            toast.success(`${email} removed from this batch. Their account stays.`, {
               duration: 8000,
               action: {
                 label: "Undo",
@@ -693,7 +693,7 @@ export function PersonAccess({
     else if (cohortLessonIds.length) m.set("_", cohortLessonIds);
     return m;
   }, [cohortLinks, cohortLessonIds]);
-  const myCohorts = React.useMemo(() => (cohortLinks ? cohortLinks.map((c) => ({ id: c.id, name: c.name })) : cohortLessonIds.length ? [{ id: "_", name: "Their cohort" }] : []), [cohortLinks, cohortLessonIds]);
+  const myCohorts = React.useMemo(() => (cohortLinks ? cohortLinks.map((c) => ({ id: c.id, name: c.name })) : cohortLessonIds.length ? [{ id: "_", name: "Their batch" }] : []), [cohortLinks, cohortLessonIds]);
   const held: HeldLecture[] = React.useMemo(() => heldLectures({ lessons, myCohorts, links, grants }), [lessons, myCohorts, links, grants]);
   const countLine = (n: number) => `${name} now has ${n} ${n === 1 ? "lecture" : "lectures"}`;
 
@@ -727,7 +727,7 @@ export function PersonAccess({
         return;
       }
       const n = typeof r.openCount === "number" ? r.openCount : heldLectures({ lessons, myCohorts, links, grants: next }).filter((h) => h.open).length;
-      const still = r.stillViaCohort?.length ? " It stays open through their cohort." : "";
+      const still = r.stillViaCohort?.length ? " It stays open through their batch." : "";
       setSavedLine(`Saved. ${countLine(n)}.`);
       router.refresh();
       if (isUndo) return;
@@ -741,8 +741,8 @@ export function PersonAccess({
   return (
     <div className={v2 ? "flex min-w-0 flex-col" : "space-y-6"}>
       <section className={v2 ? V2_SECTION : "rounded-2xl border-2 border-foreground bg-card p-4"}>
-        <h2 className={v2 ? "type-h3" : "text-base font-bold"}>Cohorts</h2>
-        <p className={v2 ? "type-small text-muted-foreground" : "text-caption text-muted-foreground"}>They watch the lectures shared with any cohort ticked here.</p>
+        <h2 className={v2 ? "type-h3" : "text-base font-bold"}>Batches</h2>
+        <p className={v2 ? "type-small text-muted-foreground" : "text-caption text-muted-foreground"}>They watch the lectures shared with any batch ticked here.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {cohorts.map((c) => {
             const on = mine.has(c.id);
@@ -844,7 +844,7 @@ export function PersonAccess({
         <SaveError message={err?.where === "lessons" ? err.text : null} className="mt-2" />
         <details className="mt-4 group/give">
           <summary className={cn("inline-flex min-h-11 cursor-pointer list-none items-center gap-1 font-semibold text-link outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-h-9 [&::-webkit-details-marker]:hidden", v2 ? "type-small" : "text-sm")}>
-            <Plus className="size-4" aria-hidden /> Give a lecture their cohort doesn&apos;t have
+            <Plus className="size-4" aria-hidden /> Give a lecture their batch doesn&apos;t have
           </summary>
           <ul className={v2 ? "mt-2 max-h-96 overflow-y-auto border-y border-[var(--ds-hairline)]" : "mt-2 max-h-96 overflow-y-auto"}>
             {lessons.map((l) => {
@@ -865,7 +865,7 @@ export function PersonAccess({
                       <span className={v2 ? "block text-muted-foreground [overflow-wrap:anywhere]" : "block text-caption text-muted-foreground"}>
                         {l.course_title}
                         {l.week ? ` · Week ${l.week}` : ""}
-                        {viaCohort ? " · from their cohort" : grants.has(l.id) ? " · given to them" : ""}
+                        {viaCohort ? " · from their batch" : grants.has(l.id) ? " · given to them" : ""}
                       </span>
                     </span>
                   </label>

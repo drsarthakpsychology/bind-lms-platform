@@ -65,7 +65,7 @@ export function NextStepAction({ action, email }: { action: "login-link" | "add-
   if (action === "login-link") return <SendLinkButton email={email} variant="default" className="pointer-coarse:min-h-11" />;
   return (
     <Button type="button" size="sm" className="pointer-coarse:min-h-11" onClick={() => openAddPeople(undefined, email)}>
-      <Users aria-hidden /> Add to cohort
+      <Users aria-hidden /> Add to batch
     </Button>
   );
 }

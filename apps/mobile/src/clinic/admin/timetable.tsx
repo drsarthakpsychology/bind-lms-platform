@@ -54,7 +54,7 @@ function SessionSheet({ open, onClose, cohorts, cohortId, slot, oneOff }: { open
   const go = async () => {
     const t = checkTimes(d.start, d.end);
     if (typeof t === "string") return setError(t);
-    if (!d.cohortIds.length) return setError("Pick at least one cohort.");
+    if (!d.cohortIds.length) return setError("Pick at least one batch.");
     if (d.kind === "other" && !d.title.trim()) return setError("Name this session.");
     if (!oneOff && !d.validTo) return setError("Pick the last day it repeats.");
     setError(null);
@@ -92,7 +92,7 @@ function SessionSheet({ open, onClose, cohorts, cohortId, slot, oneOff }: { open
           </View>
         </View>
         {d.kind === "online_class" ? <Field label="Link" value={d.link} onChangeText={(v) => set({ link: v })} autoCapitalize="none" keyboardType="url" testID="slot-link" /> : <Field label="Place" value={d.place} onChangeText={(v) => set({ place: v })} maxLength={80} testID="slot-place" />}
-        <MultiPills label="Cohorts" options={cohorts.filter((x) => !x.ended || d.cohortIds.includes(x.id))} value={d.cohortIds} onChange={(v) => set({ cohortIds: v })} testID="slot-cohorts" />
+        <MultiPills label="Batches" options={cohorts.filter((x) => !x.ended || d.cohortIds.includes(x.id))} value={d.cohortIds} onChange={(v) => set({ cohortIds: v })} testID="slot-cohorts" />
         <SwitchRow title="Compulsory" meta={isOpd(d.kind) ? "OPD is only for the students assigned that day" : "Counts for attendance"} value={d.compulsory} onChange={(v) => set({ compulsory: v })} testID="slot-compulsory" />
         {oneOff ? <Field label="Note to students (optional)" value={d.note} onChangeText={(v) => set({ note: v })} maxLength={200} testID="slot-note" /> : <DateField label={`Last ${dayLong(d.weekday)}`} value={d.validTo} onChange={(v) => set({ validTo: v })} min={todayIST()} testID="slot-until" />}
         {error ? (

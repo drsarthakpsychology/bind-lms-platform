@@ -75,9 +75,9 @@ describe("OPD planner page", () => {
   });
 
   it("a cohort with no OPD settings yet is not called a database problem", async () => {
-    h.board = { ok: false, code: "unavailable", error: "OPD is not set up for this cohort yet. Put students on the OPD list in step 1 to start." };
+    h.board = { ok: false, code: "unavailable", error: "OPD is not set up for this batch yet. Put students on the OPD list in step 1 to start." };
     render(await OpdBoardPage({ searchParams: Promise.resolve({}) }));
-    expect(screen.getByText("OPD is not set up for this cohort yet. Put students on the OPD list in step 1 to start.")).toBeTruthy();
+    expect(screen.getByText("OPD is not set up for this batch yet. Put students on the OPD list in step 1 to start.")).toBeTruthy();
     expect(screen.queryByText(/database update/)).toBeNull();
   });
 

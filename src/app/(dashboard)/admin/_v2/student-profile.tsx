@@ -68,7 +68,7 @@ export function StudentProfileV2({ head, tabs, tab, children }: { head: ProfileH
               </Link>
             ))
           ) : (
-            <Tag>No cohort</Tag>
+            <Tag>No batch</Tag>
           )}
           {p.isTest ? <span className="inline-flex items-center"><Tag tone="warn">Test account</Tag></span> : null}
           {p.flags.map((f) => (

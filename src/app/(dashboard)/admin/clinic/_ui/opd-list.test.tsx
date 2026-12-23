@@ -8,7 +8,7 @@ describe("OPD list words", () => {
   });
   it("says what happened in one line", () => {
     expect(listResultLine({ changed: 23, notFound: ["a@b.com"], notInCohort: [] }, true)).toBe("Added 23. Not found: a@b.com (no account).");
-    expect(listResultLine({ changed: 1, notFound: [], notInCohort: ["c@d.com"] }, false, ["x"])).toBe("Taken off 1. Not in this cohort: c@d.com. Not an email: x.");
+    expect(listResultLine({ changed: 1, notFound: [], notInCohort: ["c@d.com"] }, false, ["x"])).toBe("Taken off 1. Not in this batch: c@d.com. Not an email: x.");
     expect(prefsSummaryLine({ onList: 23, filled: 5, waiting: 18 })).toBe("On the OPD list: 23. Filled: 5. Waiting: 18.");
   });
   it("the typed name ignores case and spacing", () => {

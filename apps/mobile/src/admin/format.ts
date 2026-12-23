@@ -60,7 +60,7 @@ export const FLAG_DETAIL: Record<AttentionFlag, string> = {
   "no-mobile": "No WhatsApp number on file.",
   quiet: "Not on VIBHA for a week or more.",
   "never-seen": "Invited but never came in.",
-  behind: "Fewer lectures finished than their cohort.",
+  behind: "Fewer lectures finished than their batch.",
   "email-failing": "Emails to them bounce.",
   "no-details": "They have not filled the details form.",
 };
@@ -228,7 +228,7 @@ export const filterCount = (f: StudentFilters) => [f.cohort, f.account, f.presen
 
 /** The list as CSV, for the share sheet (the website's Download list). */
 export function studentsCsv(rows: AdminStudentRow[]): string {
-  const head = ["Name", "Roll number", "Email", "Mobile", "Cohorts", "Account", "Last active", "Minutes (7 days)", "Lectures finished", "Lectures available", "Access", "Needs attention"];
+  const head = ["Name", "Roll number", "Email", "Mobile", "Batches", "Account", "Last active", "Minutes (7 days)", "Lectures finished", "Lectures available", "Access", "Needs attention"];
   const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
   return [head, ...rows.map((r) => [r.name, r.rollNumber ?? "", r.email, r.mobileNumber ?? "", r.cohorts.map((c) => c.name).join("; "), accountLabel(r.account), r.lastSeen ?? "", r.minutes7, r.lecturesDone, r.lecturesAvailable, r.scope === "full" ? "Full" : "Lectures only", r.flags.map((x) => FLAG_LABEL[x]).join("; ")])]
     .map((line) => line.map(esc).join(","))

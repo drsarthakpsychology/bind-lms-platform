@@ -525,8 +525,8 @@ function SheetBody({ b, userId }: { b: Board; userId: string }) {
   if (!row)
     return (
       <EmptyState
-        title="Not in this cohort"
-        body="This student is not on the OPD board of the cohort you are looking at."
+        title="Not in this batch"
+        body="This student is not on the OPD board of the batch you are looking at."
         testID="opd-student-missing"
       />
     );

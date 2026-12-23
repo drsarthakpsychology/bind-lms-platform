@@ -9,7 +9,7 @@ import type { AdminAlertKind, AdminPushData, AdminPushKind } from "./extra";
 export const ADMIN_PUSH: Record<AdminPushKind, { title: string; about: string; pref: "newDoubt" | "newEnquiry" | "fallingBehind" }> = {
   new_doubt: { title: "New doubts and concerns", about: "When a student asks a doubt or raises a concern.", pref: "newDoubt" },
   new_enquiry: { title: "New enquiries", about: "When someone fills the enquiry form on the website.", pref: "newEnquiry" },
-  falling_behind: { title: "Students falling behind", about: "Once a day, when a student falls behind their cohort.", pref: "fallingBehind" },
+  falling_behind: { title: "Students falling behind", about: "Once a day, when a student falls behind their batch.", pref: "fallingBehind" },
 };
 
 /**

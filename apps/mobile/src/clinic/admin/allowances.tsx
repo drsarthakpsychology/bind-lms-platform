@@ -212,7 +212,7 @@ export function AdminAllowancesScreen() {
       <ClinicLoaded admin q={q} what="the students" skeleton={<ClinicListSkeleton search rows={6} />}>
         {(d) => {
           const id = d.cohortId ?? o.data?.cohortId ?? "";
-          return <Body d={d} cohort={{ id, name: o.data?.cohorts.find((x) => x.id === id)?.name ?? "the cohort" }} />;
+          return <Body d={d} cohort={{ id, name: o.data?.cohorts.find((x) => x.id === id)?.name ?? "the batch" }} />;
         }}
       </ClinicLoaded>
     </Screen>

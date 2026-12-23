@@ -144,13 +144,13 @@ function StartRules({ b, canAct }: { b: Board; canAct: boolean }) {
     <Group title="When OPD starts" testID="rules-start">
       <Panel style={{ gap: space[3] }}>
         <T v="small" tone="muted">
-          {"No OPD day before the start date for the internship length. Empty: the cohort's OPD start date. A date set on one student wins."}
+          {"No OPD day before the start date for the internship length. Empty: the batch's OPD start date. A date set on one student wins."}
         </T>
         {START_KEYS.map((k) =>
           canAct ? (
-            <DateField key={k} label={startLabel(k)} value={dates[k]} onChange={(v) => setDates((x) => ({ ...x, [k]: v }))} optional="The cohort's OPD start date" testID={`rules-start-${k}`} />
+            <DateField key={k} label={startLabel(k)} value={dates[k]} onChange={(v) => setDates((x) => ({ ...x, [k]: v }))} optional="The batch's OPD start date" testID={`rules-start-${k}`} />
           ) : (
-            <Row key={k} title={startLabel(k)} trailing={was[k] ? dateLabel(was[k]) : "Cohort start"} testID={`rules-start-${k}`} />
+            <Row key={k} title={startLabel(k)} trailing={was[k] ? dateLabel(was[k]) : "Batch start"} testID={`rules-start-${k}`} />
           ),
         )}
         {canAct && changed ? (

@@ -117,7 +117,7 @@ export function TaskSheet({ row, task, canWrite, ready, redoNotes, onDecide, onC
           <>
             <View style={{ gap: space[2] }}>
               <T v="small" tone="muted">
-                {[row.cohorts.join(", ") || "No cohort", sentLine].join(" · ")}
+                {[row.cohorts.join(", ") || "No batch", sentLine].join(" · ")}
               </T>
               <Tags>
                 <Status tone={word.tone} testID="task-sheet-state">

@@ -136,7 +136,7 @@ export function checkDraft(d: Draft): string | null {
   if (!d.title.trim()) return "Name this session.";
   if (!d.date) return "Pick the date.";
   if (minutesOf(d.end) <= minutesOf(d.start)) return "The end must be after the start.";
-  if (!d.cohortIds.length) return "Pick at least one cohort.";
+  if (!d.cohortIds.length) return "Pick at least one batch.";
   if (d.repeat && !d.until) return "Pick the last day it repeats.";
   if (d.repeat && d.until < d.date) return "The last day must be on or after the date.";
   return null;
@@ -255,7 +255,7 @@ export function NewSessionSheet({ open, onClose, cohorts, cohortId, date, prefil
           <>
         <Pills label="Kind" value={d.kind} onChange={(v) => set({ kind: v, compulsory: !isOpd(v) })} options={KINDS.map((k) => ({ id: k, name: KIND_NAME[k] }))} testID="new-kind" />
         {d.kind === "online_class" ? <Field label="Link" value={d.link} onChangeText={(v) => set({ link: v })} autoCapitalize="none" keyboardType="url" testID="new-link" /> : <Field label="Place (optional)" value={d.place} onChangeText={(v) => set({ place: v })} maxLength={80} testID="new-place" />}
-        {cohorts.filter((x) => !x.ended || d.cohortIds.includes(x.id)).length > 1 ? <MultiPills label="Cohorts" options={cohorts.filter((x) => !x.ended || d.cohortIds.includes(x.id))} value={d.cohortIds} onChange={(v) => set({ cohortIds: v })} testID="new-cohorts" /> : null}
+        {cohorts.filter((x) => !x.ended || d.cohortIds.includes(x.id)).length > 1 ? <MultiPills label="Batches" options={cohorts.filter((x) => !x.ended || d.cohortIds.includes(x.id))} value={d.cohortIds} onChange={(v) => set({ cohortIds: v })} testID="new-cohorts" /> : null}
         <SwitchRow title="Compulsory" meta={isOpd(d.kind) ? "OPD is only for the students assigned that day" : "Counts for attendance"} value={d.compulsory} onChange={(v) => set({ compulsory: v })} testID="new-compulsory" />
         <SwitchRow title="Repeat every week" meta={d.repeat ? `Every ${weekday} until the last day` : `Off: only on ${dateLabel(d.date || todayIST())}`} value={d.repeat} onChange={(v) => set({ repeat: v })} testID="new-repeat" />
         {d.repeat ? <DateField label={`Last ${weekday}`} value={d.until} onChange={(v) => set({ until: v })} min={d.date} testID="new-until" /> : null}

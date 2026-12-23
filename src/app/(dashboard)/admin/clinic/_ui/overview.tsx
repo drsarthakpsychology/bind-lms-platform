@@ -22,7 +22,7 @@ import { repeatTag } from "./session-words";
 export function CohortSwitch({ cohorts, current, hrefFor }: { cohorts: ClinicCohortRef[]; current: string | null; hrefFor: (id: string) => string }) {
   if (cohorts.length < 2) return null;
   return (
-    <nav aria-label="Cohort" className="flex min-w-0 flex-wrap items-center gap-1">
+    <nav aria-label="Batch" className="flex min-w-0 flex-wrap items-center gap-1">
       {cohorts.map((c) => (
         <Link key={c.id} href={hrefFor(c.id)} aria-current={c.id === current ? "page" : undefined} className={cn(btn.ghost, c.id === current && "bg-[var(--ds-tint)] text-foreground")}>
           {c.name}

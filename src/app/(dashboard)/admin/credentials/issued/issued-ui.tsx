@@ -151,9 +151,9 @@ export function IssuedList({
           </label>
           {cohorts.length ? (
             <label className="min-w-0 flex-1 basis-40 md:flex-none">
-              <span className="sr-only">Cohort</span>
+              <span className="sr-only">Batch</span>
               <select value={f.cohortId} onChange={(e) => set({ cohortId: e.target.value })} className={cn(control, "w-full")}>
-                <option value="">Every cohort</option>
+                <option value="">Every batch</option>
                 {cohorts.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}

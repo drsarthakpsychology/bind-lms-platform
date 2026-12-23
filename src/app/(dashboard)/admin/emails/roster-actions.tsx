@@ -236,7 +236,7 @@ export function RosterActions({ rows, v2 = false }: { rows: InviteRow[]; /** Adm
             <span className="text-caption font-semibold text-muted-foreground">{shown.length} shown</span>
           </div>
           {shown.length === 0 && needle ? (
-            <p className="p-5 text-sm font-semibold text-muted-foreground">Nobody matches &quot;{q}&quot;. Add them on People → Cohorts.</p>
+            <p className="p-5 text-sm font-semibold text-muted-foreground">Nobody matches &quot;{q}&quot;. Add them on People → Batches.</p>
           ) : null}
           <ul className={v2 ? "flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-b border-[var(--ds-hairline)]" : "divide-y-2 divide-foreground/10"}>
             {shown.map((r) => {

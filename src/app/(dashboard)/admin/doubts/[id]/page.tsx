@@ -43,7 +43,7 @@ export default async function AdminDoubtPage({ params, searchParams }: { params:
   const place = placeIn(list.map((d) => d.id), id);
   const keep = keepQuery({ view: sp.view ? view : null, cohort, q: sp.q, status: sp.status });
   const href = (x: string | null) => (x ? `/admin/doubts/${x}${keep}` : null);
-  const cohortName = thread.cohortId ? (((await createAdminClient().from("cohorts").select("name").eq("id", thread.cohortId).maybeSingle()).data?.name as string | undefined) ?? "Cohort") : null;
+  const cohortName = thread.cohortId ? (((await createAdminClient().from("cohorts").select("name").eq("id", thread.cohortId).maybeSingle()).data?.name as string | undefined) ?? "Batch") : null;
   const concern = thread.kind === "complaint";
 
   return (

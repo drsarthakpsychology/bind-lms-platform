@@ -184,7 +184,7 @@ describe("course builder screen (Super Admin)", () => {
   it("a course with running cohorts asks who the recording is for (the video can be picked straight away), and keeps the typed title", async () => {
     await openAddLecture();
     expect(await screen.findByTestId("lecture-add-cohort")).toBeTruthy();
-    expect(screen.getByText("All cohorts")).toBeTruthy();
+    expect(screen.getByText("All batches")).toBeTruthy();
     // The video can be picked straight away: the first step never waits on the cohort list.
     expect(screen.getByTestId("lecture-upload-pick")).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId("lecture-add-title"), "Lecture 5: Psychosis");

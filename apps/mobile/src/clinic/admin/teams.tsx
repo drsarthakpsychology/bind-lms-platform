@@ -45,7 +45,7 @@ function useOneAction() {
 }
 
 /** The cohort's schedule is made from preferences: the old team tools only rename and change leads. */
-export const ROUND_MODE_LINE = "This cohort's OPD schedule is made from preferences. Open OPD schedule to change it.";
+export const ROUND_MODE_LINE = "This batch's OPD schedule is made from preferences. Open OPD schedule to change it.";
 function RoundMode() {
   return (
     <Notice testID="teams-round-mode" action={<Button kind="quiet" full={false} label="Open OPD schedule" onPress={() => go("/admin/clinic/schedule")} testID="teams-round-open" />}>

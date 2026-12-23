@@ -63,7 +63,7 @@ export function TaskLectureRows({ title = "Lecture tasks", testID = "task-lectur
 /* ------------------------------------------------------- one lecture */
 
 function rowMeta(r: TaskRow): string {
-  const who = r.cohorts.join(", ") || "No cohort";
+  const who = r.cohorts.join(", ") || "No batch";
   const sent = r.sentAt ? `Sent ${ago(r.sentAt).toLowerCase()}` : "Not sent";
   const what = r.link ? (r.link.handle ? `LinkedIn: ${r.link.handle}` : "Link, name not in it") : r.quiz ? `Quiz ${r.quiz.right} of ${r.quiz.total}` : r.files.length ? plural(r.files.length, "file") : r.text ? "Typed answer" : null;
   return [`${who} · ${sent}`, what].filter(Boolean).join("\n");

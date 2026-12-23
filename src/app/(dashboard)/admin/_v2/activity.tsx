@@ -57,7 +57,7 @@ export function LiveV2({
               <thead>
                 <tr>
                   <th scope="col" className={table.th}>Student</th>
-                  <th scope="col" className={table.th}>Cohort</th>
+                  <th scope="col" className={table.th}>Batch</th>
                   <th scope="col" className={table.th}>Doing</th>
                   <th scope="col" className={cn(table.th, "text-right")}>Since</th>
                 </tr>
@@ -117,7 +117,7 @@ export function CohortsV2({ groups }: { groups: CohortLine[] }) {
       <table className={cn(table.root, "hidden md:table")}>
         <thead>
           <tr>
-            <th scope="col" className={table.th}>Cohort</th>
+            <th scope="col" className={table.th}>Batch</th>
             <th scope="col" className={cn(table.th, "text-right")}>Students</th>
             <th scope="col" className={cn(table.th, "w-[24%]")}>Lectures finished</th>
             <th scope="col" className={cn(table.th, "text-right")}>Active this week</th>
@@ -156,7 +156,7 @@ export function CohortsV2({ groups }: { groups: CohortLine[] }) {
               {g.week}/{g.n} active this week · {g.time} study time · {g.behind} behind · {g.never} never came in
             </span>
             <span className="flex flex-wrap gap-2 pt-1">
-              {g.id !== "none" ? <Link href={`/admin/cohorts/${g.id}`} className={btn.quiet}>Open cohort</Link> : null}
+              {g.id !== "none" ? <Link href={`/admin/cohorts/${g.id}`} className={btn.quiet}>Open batch</Link> : null}
             </span>
           </li>
         ))}

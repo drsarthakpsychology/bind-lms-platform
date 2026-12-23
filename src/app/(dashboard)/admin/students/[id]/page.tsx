@@ -354,7 +354,7 @@ function Overview({ r, details, doubts, canWrite, v2, editDetails }: { r: Row; d
  * clinic record.
  */
 async function ClinicTab({ id, cohorts, cohort }: { id: string; cohorts: { id: string; name: string }[]; cohort?: string }) {
-  if (!cohorts.length) return <Empty>Not in a cohort yet, so there is no clinic record.</Empty>;
+  if (!cohorts.length) return <Empty>Not in a batch yet, so there is no clinic record.</Empty>;
   const asked = cohorts.find((c) => c.id === cohort);
   const order = asked ? [asked, ...cohorts.filter((c) => c.id !== asked.id)] : cohorts;
   let res = await loadClinicDetail(id, order[0].id);

@@ -52,7 +52,7 @@ export default async function AdminInboxPage() {
           reason: REASON[t.need.reason].label,
           author: t.author,
           authorHref: `/admin/students/${t.authorId}`,
-          where: t.kind === "complaint" ? "Only you and the student see this" : (t.cohortName ?? "No cohort"),
+          where: t.kind === "complaint" ? "Only you and the student see this" : (t.cohortName ?? "No batch"),
           when: agoLabel(t.need.lastAt),
           followUp: t.followUp,
           reply: <InlineReply target="doubt" id={t.id} label={`Reply to ${t.author}`} canWrite={canWrite} />,
@@ -120,7 +120,7 @@ export default async function AdminInboxPage() {
                         {t.author}
                       </Link>
                       {" · "}
-                      {t.kind === "complaint" ? "Only you and the student see this" : (t.cohortName ?? "No cohort")}
+                      {t.kind === "complaint" ? "Only you and the student see this" : (t.cohortName ?? "No batch")}
                       {" · "}
                       {agoLabel(t.need.lastAt)}
                     </p>

@@ -129,7 +129,7 @@ export function StudentSections({ id, name }: { id: string; name: string }) {
 /* --------------------------------------------------------- add a student */
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const OUTCOME: Record<AddRow["outcome"], string> = { created: "New account made", added: "Added to the cohort", already: "Already in this cohort", failed: "Could not be added" };
+const OUTCOME: Record<AddRow["outcome"], string> = { created: "New account made", added: "Added to the batch", already: "Already in this batch", failed: "Could not be added" };
 
 /**
  * Add students: paste one email or many (one on each line). New emails get
@@ -225,9 +225,9 @@ export function AddStudentScreen() {
         </T>
       </Panel>
       <Field label="Email addresses" value={list} onChangeText={setList} area error={err ?? undefined} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" hint={emails.length ? `${plural(good.length, "address", "addresses")} ready${bad ? `, ${bad} not an email and left out` : ""}` : "One email, or many: one on each line"} testID="add-list" />
-      <Group title="Cohort">
-        <Loaded q={cohorts} what="cohorts" skeleton={<RowsSkeleton rows={2} />}>
-          {() => (open.length ? <Pills label="Cohort" value={picked} onChange={setCohort} options={open.map((x) => ({ id: x.id, name: x.name }))} testID="add-cohort" /> : <Quiet>Make a batch first, under More, Batches.</Quiet>)}
+      <Group title="Batch">
+        <Loaded q={cohorts} what="batches" skeleton={<RowsSkeleton rows={2} />}>
+          {() => (open.length ? <Pills label="Batch" value={picked} onChange={setCohort} options={open.map((x) => ({ id: x.id, name: x.name }))} testID="add-cohort" /> : <Quiet>Make a batch first, under More, Batches.</Quiet>)}
         </Loaded>
       </Group>
       <Group title="First day">
@@ -280,7 +280,7 @@ export function BulkAccessScreen() {
   const list = (cohorts.data?.items ?? []).filter((c) => c.status !== "ended");
   const picked = list.find((x) => x.id === (cohort ?? list[0]?.id));
   const n = ids.length || picked?.members || 0;
-  const who = ids.length ? plural(ids.length, "picked student") : picked ? `${picked.name} (${plural(n, "student")})` : "Pick a cohort";
+  const who = ids.length ? plural(ids.length, "picked student") : picked ? `${picked.name} (${plural(n, "student")})` : "Pick a batch";
   const names = Object.fromEntries((sections.data ?? []).map((s) => [s.key, s.name]));
   const line = changeLine(scope, change, names);
   const target = ids.length ? { ids } : picked ? { cohortId: picked.id } : null;
@@ -327,8 +327,8 @@ export function BulkAccessScreen() {
       </Panel>
       {ids.length ? null : (
         <Group title="Who">
-          <Loaded q={cohorts} what="cohorts" skeleton={<RowsSkeleton rows={2} />}>
-            {() => <Pills label="Cohort" value={picked?.id ?? null} onChange={setCohort} options={list.map((x) => ({ id: x.id, name: x.name }))} testID="bulk-cohort" />}
+          <Loaded q={cohorts} what="batches" skeleton={<RowsSkeleton rows={2} />}>
+            {() => <Pills label="Batch" value={picked?.id ?? null} onChange={setCohort} options={list.map((x) => ({ id: x.id, name: x.name }))} testID="bulk-cohort" />}
           </Loaded>
           <T v="caption" tone="muted" style={{ paddingHorizontal: space[1] }}>
             To pick single students, press and hold a name in Students, tick the others, then use the three dots.

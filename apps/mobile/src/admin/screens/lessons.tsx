@@ -181,7 +181,7 @@ function LessonSheet({ lesson, courseId, statusReady, onClose, onNotice, onUndo 
  * cohorts when there are two or more. Nothing to ask when none is running.
  */
 function CohortPick({ choices, value, onChange }: { choices: CourseCohortChoices; value: string; onChange: (v: string) => void }) {
-  const options = [...choices.cohorts.map((x) => ({ id: x.id, label: x.name, meta: `Only ${x.name} can watch it.` })), ...(choices.all ? [{ id: choices.all, label: "All cohorts", meta: "Every running cohort can watch it." }] : [])];
+  const options = [...choices.cohorts.map((x) => ({ id: x.id, label: x.name, meta: `Only ${x.name} can watch it.` })), ...(choices.all ? [{ id: choices.all, label: "All batches", meta: "Every running batch can watch it." }] : [])];
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel="Who is this recording for?" style={{ gap: space[1] }} testID="lecture-add-cohort">
       <T v="bodyStrong">Who is this recording for?</T>
@@ -228,7 +228,7 @@ function AddLectureSheet({ course, onClose, asPage = false }: { course: AdminLes
   // The video can go up straight away: who it is for only matters when it is saved.
   const cohortReady = !testing;
   const save = async () => {
-    if (cq.isError) return setError("The cohorts did not load. Tap Try again above, then save.");
+    if (cq.isError) return setError("The batches did not load. Tap Try again above, then save.");
     if (needsCohort && !shareWith) return setError("Pick who this recording is for.");
     const p = lessonTitleProblem(title);
     if (p) return setError(p);
@@ -267,7 +267,7 @@ function AddLectureSheet({ course, onClose, asPage = false }: { course: AdminLes
         {cq.data && needsCohort ? <CohortPick choices={cq.data} value={shareWith} onChange={setShareWith} /> : null}
         {cq.isError ? (
           <Notice tone="warn" testID="lecture-add-cohort-error" action={<Button kind="text" label="Try again" onPress={() => void cq.refetch()} testID="lecture-add-cohort-retry" />}>
-            Could not load the cohorts. You can still pick the video now.
+            Could not load the batches. You can still pick the video now.
           </Notice>
         ) : null}
         {cohortReady ? (
@@ -356,7 +356,7 @@ function CourseSheet({ course, onClose, onUndo, onPeople, onFiles }: { course: A
         {title.trim() !== course.title ? <Button label="Save name" busy={busy === "course-title"} onPress={() => rename()} testID="course-title-save" /> : null}
         {people.data || files.data ? (
           <Panel rows>
-            {people.data ? <Row title="People and cohorts" meta={`${people.data.people.filter((p) => p.enrolled).length} in the course`} chevron onPress={onPeople} testID="course-people" /> : null}
+            {people.data ? <Row title="People and batches" meta={`${people.data.people.filter((p) => p.enrolled).length} in the course`} chevron onPress={onPeople} testID="course-people" /> : null}
             {files.data ? <Row title="Files and links" meta={files.data.items.length ? `${files.data.items.length} in the course` : "None yet"} chevron onPress={onFiles} testID="course-files" /> : null}
           </Panel>
         ) : null}

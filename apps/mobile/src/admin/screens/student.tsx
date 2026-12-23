@@ -276,7 +276,7 @@ export function AdminStudentView({ r, d, tab, onTab, phone, tasks }: { r: AdminS
           </T>
         </View>
         <Tags>
-          {r.cohorts.length ? r.cohorts.map((c) => <Tag key={c.id}>{c.name}</Tag>) : <Tag>No cohort</Tag>}
+          {r.cohorts.length ? r.cohorts.map((c) => <Tag key={c.id}>{c.name}</Tag>) : <Tag>No batch</Tag>}
           {r.flags.map((f) => (
             <Tag key={f} tone="warn">
               {FLAG_LABEL[f]}

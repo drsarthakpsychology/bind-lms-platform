@@ -75,7 +75,7 @@ function PickPeople({ d, set }: { d: Draft; set: (p: Partial<Draft>) => void }) 
         }}
         options={[
           { id: "students" as const, name: "Pick students" },
-          { id: "cohort" as const, name: "A whole cohort" },
+          { id: "cohort" as const, name: "A whole batch" },
         ]}
       />
       {mode === "cohort" ? (

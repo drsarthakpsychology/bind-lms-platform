@@ -56,7 +56,7 @@ describe("LectureList (course editor)", () => {
     expect(weekOf("c")).toBe("Week 2");
     expect(screen.getAllByText("No video").length).toBe(2);
     expect(screen.getAllByText("Task to set up").length).toBe(2);
-    expect(screen.getByText("Not shared, no cohort can see it")).toBeInTheDocument();
+    expect(screen.getByText("Not shared, no batch can see it")).toBeInTheDocument();
   });
 
   it("the arrow keys move a lecture at once, across weeks, and ONE save follows however many steps", async () => {

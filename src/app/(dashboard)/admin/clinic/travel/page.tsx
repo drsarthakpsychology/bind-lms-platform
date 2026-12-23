@@ -19,7 +19,7 @@ export default async function AdminTravelPage({ searchParams }: { searchParams: 
       {!res.ok ? (
         <ClinicLoadError res={res} what="the travel list" href="/admin/clinic/travel" />
       ) : !id ? (
-        <Empty>Make a cohort first.</Empty>
+        <Empty>Make a batch first.</Empty>
       ) : !res.data.ready ? (
         <Notice>Travel details start once this database file is run: 2026_12_23_travel_details.sql</Notice>
       ) : (

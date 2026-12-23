@@ -56,7 +56,7 @@ function ago(iso: string | null): string {
 
 /** The download. Cells go through the shared safe cell (a name starting with = runs as no formula; +91 numbers stay as they are). */
 export function csv(rows: StudentRowLite[]): string {
-  const head = ["Name", "Roll number", "Email", "Mobile", "Cohorts", "Account", "Last active", "Minutes (7 days)", "Lectures finished", "Lectures available", "Access", "Needs attention"];
+  const head = ["Name", "Roll number", "Email", "Mobile", "Batches", "Account", "Last active", "Minutes (7 days)", "Lectures finished", "Lectures available", "Access", "Needs attention"];
   return [head, ...rows.map((r) => [r.name, r.roll ?? "", r.email, r.mobile ?? "", r.cohorts.map((c) => c.name).join("; "), r.joinsOn ? `Joins on ${r.joinsOn}` : ACCOUNT_LABEL[r.account], r.lastSeen ?? "", r.min7, r.lecturesDone, r.lecturesAvailable, r.scope === "full" ? "Full" : "Lectures only", r.flags.map((f) => FLAG_LABEL[f]).join("; ")])]
     .map((line) => line.map(csvCell).join(","))
     .join("\n");
@@ -181,12 +181,12 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
           </button>
         </div>
         <div id="students-filters" className={cn("min-w-0 grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center", showFilters ? "grid" : "hidden")}>
-          <select aria-label="Cohort" value={cohort} onChange={(e) => setCohort(e.target.value)} className={cn(control, "md:max-w-48")}>
-            <option value="">All cohorts</option>
+          <select aria-label="Batch" value={cohort} onChange={(e) => setCohort(e.target.value)} className={cn(control, "md:max-w-48")}>
+            <option value="">All batches</option>
             {cohorts.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
-            <option value="none">Not in a cohort</option>
+            <option value="none">Not in a batch</option>
           </select>
           <select aria-label="Account" value={account} onChange={(e) => setAccount(e.target.value as AccountStatus | "")} className={control}>
             <option value="">Any account state</option>
@@ -252,7 +252,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                   </label>
                 </th>
                 <th scope="col" className={table.th}>Student</th>
-                <th scope="col" className={cn(table.th, "hidden xl:table-cell")}>Cohort</th>
+                <th scope="col" className={cn(table.th, "hidden xl:table-cell")}>Batch</th>
                 <th scope="col" className={table.th}>Account</th>
                 <th scope="col" className={table.th}>Last active</th>
                 <th scope="col" className={cn(table.th, "w-36")}>Lectures</th>

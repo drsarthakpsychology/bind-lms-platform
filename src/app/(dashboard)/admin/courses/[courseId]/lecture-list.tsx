@@ -236,7 +236,7 @@ export function LectureList({
   const find = useListFind({ items: inCohort, person: asPerson, chips: LECTURE_CHIPS, defaultChip: "all", initial: findFirst });
   const rows = find.rows;
   const unshared = React.useMemo(() => lectures.filter((l) => !l.sharedWith.length).length, [lectures]);
-  const cohortName = cohort === "none" ? "no cohort" : cohorts.find((c) => c.id === cohort)?.name;
+  const cohortName = cohort === "none" ? "no batch" : cohorts.find((c) => c.id === cohort)?.name;
 
   const weeks = React.useMemo(() => {
     const m = new Map<number, EditorLecture[]>();
@@ -306,7 +306,7 @@ export function LectureList({
             <>
               {cohorts.length ? (
                 <select aria-label="Show lectures for" value={cohort} onChange={(e) => pickCohort(e.target.value)} className={cn(control, "max-w-[7.5rem] sm:max-w-none")}>
-                  <option value="">All cohorts</option>
+                  <option value="">All batches</option>
                   {cohorts.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.status === "ended" ? `${c.name} (ended)` : c.name}
@@ -362,7 +362,7 @@ export function LectureList({
         )
       ) : rows.length === 0 ? (
         <Empty>
-          {find.query.trim() || find.chip !== "all" ? "No lecture matches." : cohort === "none" ? "Every lecture is shared with at least one cohort." : `No lectures for ${cohortName ?? "this cohort"} yet.`}{" "}
+          {find.query.trim() || find.chip !== "all" ? "No lecture matches." : cohort === "none" ? "Every lecture is shared with at least one batch." : `No lectures for ${cohortName ?? "this batch"} yet.`}{" "}
           <button
             type="button"
             onClick={() => {

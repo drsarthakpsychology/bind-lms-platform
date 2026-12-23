@@ -86,14 +86,14 @@ export default async function LabWorkPage({ searchParams }: { searchParams: Prom
     >
       <form method="get" action="/admin/lab" className="flex min-w-0 flex-col gap-2 md:flex-row md:items-center">
         <input type="search" name="q" defaultValue={q} placeholder="Search by student name" aria-label="Search by student name" className={cn(control, "md:w-64")} />
-        <select name="cohort" defaultValue={cohortOk ? cohort : ""} aria-label="Cohort" className={control}>
-          <option value="">All cohorts</option>
+        <select name="cohort" defaultValue={cohortOk ? cohort : ""} aria-label="Batch" className={control}>
+          <option value="">All batches</option>
           {data.cohorts.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
             </option>
           ))}
-          <option value="none">No cohort</option>
+          <option value="none">No batch</option>
         </select>
         <select name="exp" defaultValue={exp} aria-label="Practical" className={control}>
           <option value="">All practicals</option>
@@ -132,7 +132,7 @@ export default async function LabWorkPage({ searchParams }: { searchParams: Prom
                   <thead>
                     <tr>
                       <th scope="col" className={table.th}>Student</th>
-                      <th scope="col" className={table.th}>Cohort</th>
+                      <th scope="col" className={table.th}>Batch</th>
                       <th scope="col" className={cn(table.th, "text-right")}>Key number</th>
                       <th scope="col" className={table.th}>Report</th>
                       <th scope="col" className={table.th}>Date</th>

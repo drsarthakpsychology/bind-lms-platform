@@ -103,7 +103,7 @@ export function AdminComposeScreen() {
     setConfirming(false);
     if (r) router.back();
   };
-  const whom = to === "everyone" ? "every student" : (cohortOptions.find((x) => x.id === cohort)?.name ?? "this cohort");
+  const whom = to === "everyone" ? "every student" : (cohortOptions.find((x) => x.id === cohort)?.name ?? "this batch");
 
   return (
     <Screen title="New message" testID="compose" gap={space[5]} footer={<Button label={reach ? `Send to ${plural(reach, "student")}` : "Send"} busy={busy === "message"} onPress={check} testID="compose-send" />}>
@@ -113,7 +113,7 @@ export function AdminComposeScreen() {
           label="To"
           options={[
             { id: "students" as const, name: "Students" },
-            { id: "cohort" as const, name: "A cohort" },
+            { id: "cohort" as const, name: "A batch" },
             { id: "everyone" as const, name: "Everyone" },
           ]}
           value={to}
@@ -150,7 +150,7 @@ export function AdminComposeScreen() {
             </RowList>
           ) : (
             <T v="small" tone="muted">
-              No cohorts with students yet.
+              No batches with students yet.
             </T>
           )}
         </View>

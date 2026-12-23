@@ -24,7 +24,7 @@ export function StudentClinic({ d, cohorts }: { d: ClinicStudentDetail; cohorts?
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-6)]">
       {cohorts && cohorts.length > 1 ? (
-        <nav aria-label="Cohort" className="flex min-w-0 flex-wrap gap-1.5">
+        <nav aria-label="Batch" className="flex min-w-0 flex-wrap gap-1.5">
           {cohorts.map((c) => (
             <Link
               key={c.id}

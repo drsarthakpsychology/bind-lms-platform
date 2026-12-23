@@ -37,7 +37,7 @@ export function CohortTrendChart({ rows }: { rows: AggregateRow[] }) {
         ))}
       </div>
 
-      <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 w-full max-w-[560px]" role="img" aria-label="Cohort check-in trends over weeks">
+      <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 w-full max-w-[560px]" role="img" aria-label="Batch check-in trends over weeks">
         {/* 1-5 grid */}
         {[1, 2, 3, 4, 5].map((v) => (
           <g key={v}>

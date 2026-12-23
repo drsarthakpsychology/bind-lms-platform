@@ -215,7 +215,7 @@ function CatchUp({ b }: { b: Board }) {
     <Group title="Case records" testID="cases-catch-up">
       <Panel style={{ gap: space[2] }}>
         <T v="small" tone="muted">
-          Makes every OPD day's case count match the cases listed, for the whole cohort. Safe to repeat. It also runs every hour.
+          Makes every OPD day's case count match the cases listed, for the whole batch. Safe to repeat. It also runs every hour.
         </T>
         <View style={{ alignItems: "flex-start" }}>
           <SmallButton label="Match cases to case counts" busy={busy === "catch"} onPress={() => go()} testID="cases-catch-up-run" />

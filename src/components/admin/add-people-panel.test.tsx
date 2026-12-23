@@ -45,7 +45,7 @@ describe("AddPeoplePanel", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     act(() => openAddPeople("c1"));
     expect(await screen.findByRole("dialog", { name: /Add people/ })).toBeInTheDocument();
-    expect(screen.getByLabelText("Cohort")).toHaveValue("c1");
+    expect(screen.getByLabelText("Batch")).toHaveValue("c1");
     expect(screen.getByLabelText("Send login email now")).toBeChecked();
     fireEvent.change(screen.getByLabelText("Names or emails"), { target: { value: "a@b.co\nNobody Here" } });
     fireEvent.click(screen.getByRole("button", { name: "Review 2 people" }));
@@ -75,9 +75,9 @@ describe("AddPeoplePanel", () => {
     render(<AddPeoplePanel cohorts={cohorts} canWrite />);
     await screen.findByRole("dialog");
     fireEvent.change(screen.getByLabelText("Names or emails"), { target: { value: "a@b.co" } });
-    expect(screen.getByLabelText("Cohort")).toHaveValue("");
+    expect(screen.getByLabelText("Batch")).toHaveValue("");
     expect(screen.getByRole("button", { name: "Add 1 person" })).toBeDisabled();
-    fireEvent.change(screen.getByLabelText("Cohort"), { target: { value: "c2" } });
+    fireEvent.change(screen.getByLabelText("Batch"), { target: { value: "c2" } });
     expect(screen.getByRole("button", { name: "Add 1 person" })).toBeEnabled();
     params.value = new URLSearchParams();
   });
@@ -86,7 +86,7 @@ describe("AddPeoplePanel", () => {
     params.value = new URLSearchParams("add=people&addCohort=c2");
     render(<AddPeoplePanel cohorts={cohorts} canWrite />);
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByLabelText("Cohort")).toHaveValue("c2");
+    expect(screen.getByLabelText("Batch")).toHaveValue("c2");
     params.value = new URLSearchParams();
   });
 

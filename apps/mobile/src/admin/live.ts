@@ -53,7 +53,7 @@ export type Learning = { today: string; students: LearnerRow[]; cohorts: { id: s
 export type LearnerModule = { id: string; title: string; sectionsDone: number; sections: number; testPct: number | null };
 export type Learner = { row: LearnerRow; modules: LearnerModule[]; weak: { label: string; why: string }[]; xp: number };
 
-const cohortsOf = (v: unknown) => arr(v).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id);
+const cohortsOf = (v: unknown) => arr(v).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Batch") })).filter((c) => c.id);
 
 export function learnerRowFrom(v: unknown): LearnerRow {
   const r = obj(v);
@@ -297,12 +297,12 @@ function lectureItemFrom(v: unknown): AdminLectureItem {
   const state = STATES.includes(l.state as AdminLectureState) ? (l.state as AdminLectureState) : "open";
   return { id: str(l.id), title: str(l.title, "Lecture"), courseId: str(l.courseId), courseTitle: str(l.courseTitle, "Course"), week: numOr(l.week), state };
 }
-const pairs = (v: unknown) => arr(v).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id);
+const pairs = (v: unknown) => arr(v).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Batch") })).filter((c) => c.id);
 
 export function cohortLecturesFrom(v: unknown, id: string): AdminCohortLectures {
   const d = obj(v);
   const items = arr(d.items).map((x) => ({ ...lectureItemFrom(x), shared: obj(x).shared === true })).filter((x) => x.id);
-  return { v: 1, cohortId: str(d.cohortId, id), cohortName: str(d.cohortName, "Cohort"), canWrite: d.canWrite === true, sharedCount: num(d.sharedCount, items.filter((i) => i.shared).length), items };
+  return { v: 1, cohortId: str(d.cohortId, id), cohortName: str(d.cohortName, "Batch"), canWrite: d.canWrite === true, sharedCount: num(d.sharedCount, items.filter((i) => i.shared).length), items };
 }
 
 export function personLecturesFrom(v: unknown, id: string): AdminPersonLectures {

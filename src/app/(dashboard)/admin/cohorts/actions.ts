@@ -23,7 +23,7 @@ import { setOpdList } from "@/lib/clinic/engine/prefs-refill";
 type Result = { error: string | null };
 
 /** Cohort saved, course roster not: handouts and tasks may not open yet. Saving again is safe. */
-const ROSTER_NOT_SAVED = "In the cohort, but the course list did not save, so handouts and tasks may not open yet. Save again.";
+const ROSTER_NOT_SAVED = "In the batch, but the course list did not save, so handouts and tasks may not open yet. Save again.";
 const SCOPE_NOT_SAVED = "Account made, but Lectures only or Full did not save. Set it on their page.";
 const APP_URL = () => liveAppUrl();
 
@@ -45,7 +45,7 @@ async function inBatches<T, R>(items: T[], size: number, fn: (t: T) => Promise<R
 export async function createCohort(form: { name: string; startsOn?: string; status?: string; courseId?: string | null }): Promise<Result & { id?: string }> {
   if (!(await requireSuperAdmin())) return { error: "Not authorized." };
   const name = form.name.trim();
-  if (!name) return { error: "Give the cohort a name." };
+  if (!name) return { error: "Give the batch a name." };
   if (isTestCohort({ name })) return { error: "That name is kept for test mode. Pick another." };
   const admin = createAdminClient();
   const { data, error } = await admin
@@ -58,7 +58,7 @@ export async function createCohort(form: { name: string; startsOn?: string; stat
     })
     .select("id")
     .single();
-  if (error) return { error: /duplicate|unique/i.test(error.message) ? "A cohort with that name already exists." : error.message };
+  if (error) return { error: /duplicate|unique/i.test(error.message) ? "A batch with that name already exists." : error.message };
   refresh();
   return { error: null, id: data.id as string };
 }
@@ -114,7 +114,7 @@ export async function addPeopleToCohort(
 
   const admin = createAdminClient();
   const { data: cohort } = await admin.from("cohorts").select("id, course_id").eq("id", cohortId).maybeSingle();
-  if (!cohort) return { error: "That cohort doesn't exist.", rows: [], invalid };
+  if (!cohort) return { error: "That batch doesn't exist.", rows: [], invalid };
 
   const { data: existing } = await admin.from("profiles").select("id, email").in("email", valid);
   const idByEmail = new Map((existing ?? []).map((p) => [String(p.email).toLowerCase(), p.id as string]));
@@ -257,7 +257,7 @@ export async function previewPeopleFromPaste(
 
   const admin = createAdminClient();
   const { data: cohort } = await admin.from("cohorts").select("id").eq("id", cohortId).maybeSingle();
-  if (!cohort) return { error: "That cohort doesn't exist.", rows: [], unmatched: [], emailCount: 0 };
+  if (!cohort) return { error: "That batch doesn't exist.", rows: [], unmatched: [], emailCount: 0 };
 
   const { emails, names } = splitPeople(text);
   let matched: NameMatch[] = [];
@@ -368,7 +368,7 @@ export async function restoreToCohort(cohortId: string, userId: string, was: Rem
       .from("cohort_members")
       .upsert({ cohort_id: cohortId, user_id: userId, added_at: addedAt, added_by: addedBy, ...(mark && firstDay ? { first_day: firstDay } : {}) }, { onConflict: "cohort_id,user_id", ignoreDuplicates: true }),
   );
-  if (error) return { error: `Not put back. ${error.message} Add them again from the cohort page.` };
+  if (error) return { error: `Not put back. ${error.message} Add them again from the batch page.` };
   await markOpdDirty(createAdminClient() as unknown as Db, cohortId, "member", Date.now());
   refresh(cohortId);
   revalidatePath(`/admin/students/${userId}`);
@@ -385,7 +385,7 @@ export async function setPersonCohorts(userId: string, cohortIds: string[]): Pro
   if (!me) return { error: "Not authorized." };
   const admin = createAdminClient();
   const { data: cur, error: readError } = await admin.from("cohort_members").select("cohort_id").eq("user_id", userId);
-  if (readError) return { error: "Could not read this person's cohorts. Nothing was changed. Press Try again." };
+  if (readError) return { error: "Could not read this person's batches. Nothing was changed. Press Try again." };
   const have = new Set((cur ?? []).map((c) => c.cohort_id as string));
   const want = new Set(cohortIds);
   const drop = [...have].filter((c) => !want.has(c));
@@ -393,7 +393,7 @@ export async function setPersonCohorts(userId: string, cohortIds: string[]): Pro
   let rosterFailed = false;
   if (add.length) {
     const { error } = await admin.from("cohort_members").insert(add.map((cohort_id) => ({ cohort_id, user_id: userId, added_by: me.id })));
-    if (error) return { error: "Could not add this person to the new cohort. Nothing was changed. Press Try again." };
+    if (error) return { error: "Could not add this person to the new batch. Nothing was changed. Press Try again." };
     const { data: cs, error: csError } = await admin.from("cohorts").select("course_id").in("id", add);
     const courses = [...new Set((cs ?? []).map((c) => c.course_id as string | null).filter(Boolean))] as string[];
     if (csError) rosterFailed = true;
@@ -406,7 +406,7 @@ export async function setPersonCohorts(userId: string, cohortIds: string[]): Pro
     const { error } = await admin.from("cohort_members").delete().eq("user_id", userId).in("cohort_id", drop);
     if (error) {
       refresh();
-      return { error: add.length ? "Added to the new cohort, but could not take them out of the old one. Press Try again." : "Could not take this person out of that cohort. Press Try again." };
+      return { error: add.length ? "Added to the new batch, but could not take them out of the old one. Press Try again." : "Could not take this person out of that batch. Press Try again." };
     }
   }
   refresh();

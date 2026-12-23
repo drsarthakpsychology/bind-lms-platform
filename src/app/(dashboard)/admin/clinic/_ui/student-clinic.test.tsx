@@ -40,9 +40,9 @@ describe("StudentClinic (the Clinic tab of a student's page)", () => {
 
   it("offers the other cohorts only when there is more than one", () => {
     const { rerender } = render(<StudentClinic d={d} cohorts={[{ id: "c1", name: "Cohort 1", href: "/a" }]} />);
-    expect(screen.queryByRole("navigation", { name: "Cohort" })).toBeNull();
+    expect(screen.queryByRole("navigation", { name: "Batch" })).toBeNull();
     rerender(<StudentClinic d={d} cohorts={[{ id: "c1", name: "Cohort 1", href: "/a" }, { id: "c2", name: "Cohort 2", href: "/b" }]} />);
-    const nav = within(screen.getByRole("navigation", { name: "Cohort" }));
+    const nav = within(screen.getByRole("navigation", { name: "Batch" }));
     expect(nav.getByRole("link", { name: "Cohort 1" }).getAttribute("aria-current")).toBe("page");
     expect(nav.getByRole("link", { name: "Cohort 2" }).getAttribute("href")).toBe("/b");
   });

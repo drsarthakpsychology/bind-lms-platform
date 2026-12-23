@@ -89,7 +89,7 @@ describe("as the Super Admin", () => {
     expect(screen.getByTestId("cohort-ends")).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId("cohort-name"), "");
     await fireEvent.press(screen.getByTestId("cohort-save"));
-    expect(await screen.findByText("Give the cohort a name.")).toBeTruthy();
+    expect(await screen.findByText("Give the batch a name.")).toBeTruthy();
   });
 
   it("signs out other devices after a confirm, and this phone stays", async () => {

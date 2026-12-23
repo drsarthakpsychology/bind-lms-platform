@@ -116,14 +116,14 @@ export function AdminHomeV2({
         </Block>
       </div>
 
-      <Block title="Cohorts" action={<Link className={link} href="/admin/activity?view=cohorts">Compare</Link>}>
+      <Block title="Batches" action={<Link className={link} href="/admin/activity?view=cohorts">Compare</Link>}>
         {cohorts.length ? (
           <>
             {/* Desktop: a table. */}
             <table className={`${table.root} hidden md:table`}>
               <thead>
                 <tr>
-                  <th scope="col" className={table.th}>Cohort</th>
+                  <th scope="col" className={table.th}>Batch</th>
                   <th scope="col" className={`${table.th} text-right`}>Students</th>
                   <th scope="col" className={`${table.th} w-[32%]`}>Lectures finished</th>
                   <th scope="col" className={`${table.th} text-right`}>Active this week</th>
@@ -164,7 +164,7 @@ export function AdminHomeV2({
           </>
         ) : (
           <Empty>
-            No running cohorts. <Link href="/admin/cohorts" className={link}>Make one</Link>
+            No running batches. <Link href="/admin/cohorts" className={link}>Make one</Link>
           </Empty>
         )}
       </Block>

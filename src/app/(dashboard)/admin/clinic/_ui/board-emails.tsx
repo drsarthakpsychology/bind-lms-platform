@@ -41,7 +41,7 @@ export function onLine(nextSendAt: string | null): string {
 const AUDIENCE: { id: ClinicOpdEmailReminders["audience"]; label: string }[] = [
   { id: "active", label: "Students still doing OPD" },
   { id: "papers", label: "Only students with papers late or sent back" },
-  { id: "all", label: "Every student in the cohort" },
+  { id: "all", label: "Every student in the batch" },
 ];
 
 type Person = { userId: string; name: string | null; roll: string | null };

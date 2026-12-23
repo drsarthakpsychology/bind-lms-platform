@@ -129,14 +129,14 @@ export function AccessManager({
             </button>
           ) : null}
         </div>
-        <select value={cohort} onChange={(e) => setCohort(e.target.value)} aria-label="Cohort" className="h-11 rounded-2xl border-2 border-foreground bg-card px-3 text-sm font-semibold">
-          <option value="">Every cohort</option>
+        <select value={cohort} onChange={(e) => setCohort(e.target.value)} aria-label="Batch" className="h-11 rounded-2xl border-2 border-foreground bg-card px-3 text-sm font-semibold">
+          <option value="">Every batch</option>
           {cohorts.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
             </option>
           ))}
-          <option value="none">In no cohort</option>
+          <option value="none">In no batch</option>
         </select>
         <select value={scopeFilter} onChange={(e) => setScopeFilter(e.target.value as typeof scopeFilter)} aria-label="Access level" className="h-11 rounded-2xl border-2 border-foreground bg-card px-3 text-sm font-semibold">
           <option value="">Full and Lectures only</option>
@@ -284,7 +284,7 @@ export function AccessManager({
               <span className="flex flex-wrap gap-1">
                 {r.cohortIds.map((c) => (
                   <Link key={c} href={`/admin/cohorts/${c}`} className={v2 ? "inline-flex min-h-11 items-center px-1 type-small text-muted-foreground underline-offset-4 hover:text-foreground hover:underline lg:min-h-0" : "rounded-full border-2 border-foreground/30 px-2 text-[0.7rem] font-bold hover:border-foreground"}>
-                    {cohortName.get(c) ?? "Cohort"}
+                    {cohortName.get(c) ?? "Batch"}
                   </Link>
                 ))}
               </span>
