@@ -27,6 +27,7 @@ import { checkPick, optionsFor, questionOf, TERM_CARDS, termPhrase } from "@/lib
 import type { Attempt } from "@/lib/learn/model/student";
 import { CONFUSABLE_PAIRS, MULTI_TERM_DRILLS } from "@/lib/mse/confusable";
 import { ETHICS_QUIZ } from "@/lib/practice/ethics-quiz";
+import { GLOSSARY } from "@/lib/study/glossary";
 import { referenceHref } from "@/lib/reference/href";
 import type { HistoryTool } from "@/lib/history/order";
 import type { PrepQView } from "@/lib/prep/view";
@@ -145,7 +146,7 @@ function wordCards(): Card[] {
         make: (rng: () => number) => split(optionsFor(id, Math.floor(rng() * 2 ** 31))),
         why: [r.why, r.meaning, r.note].filter(Boolean).map((x) => stop(x!)).join(" "),
         whyNot: (picked: string) => {
-          const phrase = PHRASE_OF_TERM.get(picked);
+          const phrase = PHRASE_OF_TERM.get(picked.toLowerCase());
           return phrase && q.kind === "term" ? `${cap(picked)} is what you write for: “${phrase}”` : null;
         },
       },
@@ -153,7 +154,7 @@ function wordCards(): Card[] {
   });
 }
 /** A phrase each clinical word stands for, to explain a wrong pick. */
-const PHRASE_OF_TERM = new Map(TERM_CARDS.flatMap(({ id, term }) => (term ? [[term, termPhrase(id) ?? ""] as const] : [])).filter(([, p]) => p));
+const PHRASE_OF_TERM = new Map(TERM_CARDS.flatMap(({ id, term }) => (term ? [[term.toLowerCase(), termPhrase(id) ?? ""] as const] : [])).filter(([, p]) => p));
 
 function lookAlikeCards(): Card[] {
   const name = (id: string) => diagnosisById(id)?.name ?? id;
@@ -254,7 +255,7 @@ function tileCards(): Card[] {
       ? b.groups.flatMap((g): Card[] => {
           const wrong = b.thresholds!.filter((t) => t !== g.threshold);
           if (!g.threshold || wrong.length < 2) return [];
-          return [{ tool: "sort", item: `${b.id}/rule:${g.dx}`, group: `sort:${b.id}`, topic, level: 4, prompt: `Which rule on time or number fits ${name(g)}?`, make: (rng) => [g.threshold!, ...shuffled(wrong, rng).slice(0, 3)], why: stop(`${name(g)}: ${g.threshold}`), whyNot: (picked) => { const other = b.groups.find((x) => x.threshold === picked); return other ? `That is the rule for ${name(other)}.` : null; } }];
+          return [{ tool: "sort", item: `${b.id}/rule:${g.dx}`, group: `sort:${b.id}`, topic, level: 4, prompt: `Which rule on time or number fits ${name(g)}?`, make: (rng) => [g.threshold!, ...shuffled(wrong, rng).slice(0, 3)], why: stop(`${name(g)}: ${g.threshold}`), whyNot: (picked) => { const other = b.groups.find((x) => x.threshold === picked); return other ? `That is the rule for ${name(other)}.` : b.groups.every((x) => x.threshold) ? "That rule fits none of the ones in this set." : null; } }];
         })
       : [];
     return [...tiles, ...rules];
@@ -276,7 +277,7 @@ function mseWordCards(): Card[] {
 }
 
 function lawCards(): Card[] {
-  return ETHICS_QUIZ.map((q) => ({ tool: "quick", item: `law:${q.id}`, group: `law:${q.id}`, topic: "law", level: 2, ...(q.excerpt ? { case: q.excerpt } : {}), prompt: q.prompt, make: fixedOptions(q.options, q.correct), why: q.rationale, learn: study("ethics-law") }));
+  return ETHICS_QUIZ.map((q) => ({ tool: "quick", item: `law:${q.id}`, group: `law:${q.id}`, topic: "law", level: 2, ...(q.excerpt ? { case: q.excerpt } : {}), prompt: q.prompt, make: fixedOptions(q.options, q.correct), why: q.rationale, whyNot: (picked) => q.whyNot?.[q.options.indexOf(picked)] || null, learn: study("ethics-law") }));
 }
 
 /** A lesson question (true or false, and single choice): from the review boxes, or one too long for the fast facts. */
@@ -330,8 +331,11 @@ function shuffled<T>(a: readonly T[], rng: () => number): T[] {
 /** What a word or a medicine is, for a wrong pick with no line of its own. */
 let meanings: Map<string, string> | null = null;
 function meaningOf(picked: string): string | undefined {
-  meanings ??= new Map([...DRUGS.map((d) => [d.name.toLowerCase(), `${d.name}: ${stop(d.cls)}`] as const), ...ALL_CONCEPTS.map((c) => [c.term.toLowerCase(), `${c.term}: ${stop(c.student)}`] as const)]);
-  return meanings.get(picked.toLowerCase());
+  // The notes' own word list first; the lesson words are written for lessons and win where both have one.
+  meanings ??= new Map([...Object.values(GLOSSARY).map((g) => [g.term.toLowerCase(), `${g.term}: ${stop(g.means.replace(/\*/g, ""))}`] as const), ...DRUGS.map((d) => [d.name.toLowerCase(), `${d.name}: ${stop(d.cls)}`] as const), ...ALL_CONCEPTS.map((c) => [c.term.toLowerCase(), `${c.term}: ${stop(c.student)}`] as const)]);
+  const word = picked.toLowerCase().trim();
+  // "Pressured speech (fast, hard to stop)" is the same word as "Pressured speech".
+  return meanings.get(word) ?? meanings.get(word.replace(/\s*\(.*\)$/, ""));
 }
 /** Why the option they picked is not the one, when there is something true to say. */
 export function whyNotOf(c: Card, picked: string): string | null {
