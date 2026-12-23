@@ -10,6 +10,8 @@ const h = vi.hoisted(() => ({
   wwydDeal: vi.fn(),
   wwydAnswer: vi.fn(),
   investigate: vi.fn(),
+  quizDeal: vi.fn(),
+  also: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -21,6 +23,7 @@ vi.mock("@/lib/access/blocks", async () => (await import("@/lib/app-api/test-gua
 vi.mock("@/lib/rate-limit", async () => (await import("@/lib/app-api/test-guard")).rateMock());
 vi.mock("@/lib/rate-limit-fast", async () => (await import("@/lib/app-api/test-guard")).fastRateMock());
 vi.mock("@/app/(dashboard)/games/blitz/actions", () => ({ startBlitz: h.start, answerBlitz: h.answer, finishBlitz: vi.fn() }));
+vi.mock("@/app/(dashboard)/games/quiz/actions", () => ({ dealQuizRound: h.quizDeal, answerQuizRound: vi.fn(), alsoDueRows: h.also }));
 vi.mock("@/app/(dashboard)/games/sort/actions", () => ({ loadSort: vi.fn(), checkSort: vi.fn() }));
 vi.mock("@/app/(dashboard)/games/rx/actions", () => ({ dealRxRun: vi.fn(), pickRxAnswer: vi.fn(), finishRxRun: vi.fn() }));
 vi.mock("@/app/(dashboard)/games/mse/actions", () => ({ dealMseRound: vi.fn(), tagMseFinding: vi.fn() }));
@@ -53,6 +56,17 @@ describe("POST /play/:game/:action", () => {
     const r = await read(await call("blitz", "answer", ["t1", 3, 1]));
     expect(r.data).toEqual({ kind: "blitz.answer", v: 1, data: { ok: true, token: "t2", right: true, answer: 1 } });
     expect(h.answer).toHaveBeenCalledWith("t1", 3, 1);
+  });
+
+  it("Quick quiz and Revise today are the same moves, each behind its own page", async () => {
+    h.quizDeal.mockResolvedValue({ ok: true, empty: true });
+    h.also.mockResolvedValue({ ok: true, rows: [] });
+    expect((await read(await call("quiz", "deal", [{ mode: "quiz", topic: "medicines" }]))).data).toMatchObject({ kind: "quiz.deal" });
+    expect(h.quizDeal).toHaveBeenCalledWith({ mode: "quiz", topic: "medicines" });
+    G.blocks = ["games"];
+    expect((await read(await call("quiz", "deal", [{}]))).error?.code).toBe("access_block");
+    expect((await read(await call("revise", "deal", [{ mode: "revise" }]))).data).toMatchObject({ kind: "revise.deal" });
+    expect((await read(await call("revise", "also"))).data).toMatchObject({ kind: "revise.also", data: { ok: true, rows: [] } });
   });
 
   it("unknown games and actions (and object keys) are not found", async () => {

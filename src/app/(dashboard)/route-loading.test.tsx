@@ -41,10 +41,7 @@ import PrepMock from "./prep/mock/loading";
 import PrepMockRun from "./prep/mock/[spec]/loading";
 import PrepMockResult from "./prep/mock/result/[id]/loading";
 import PrepSaved from "./prep/saved/loading";
-import PrepSmart from "./prep/smart/loading";
-import PrepQuizzes from "./prep/smart/quizzes/loading";
-import PrepRevise from "./prep/smart/revise/loading";
-import PrepWrong from "./prep/wrong/loading";
+import PrepPlay from "./prep/smart/play/loading";
 import Progress from "./progress/loading";
 import Record from "./record/loading";
 import Reflect from "./reflect/loading";
@@ -79,20 +76,17 @@ const ROUTES: [string, () => ReactNode, string?][] = [
   ["passport", Passport, "Skills passport"],
   ["practise", Practise, "Practise"],
   ["practice/testing", Testing, "Testing Lab"],
-  ["prep/[subject]", PrepSubject, "Exam Prep"],
+  ["prep/[subject]", PrepSubject, "Exam practice"],
   ["prep/[subject]/[topic]", PrepTopic],
   ["prep/[subject]/long/[topic]", PrepLongTopic],
   ["prep/[subject]/long/[topic]/[id]", PrepLongOne],
   ["prep/interview", PrepInterview],
-  ["prep/long", PrepLong, "Back to Exam Prep"],
-  ["prep/mock", PrepMock, "Back to Exam Prep"],
+  ["prep/long", PrepLong, "Back to Exam practice"],
+  ["prep/mock", PrepMock, "Back to Exam practice"],
   ["prep/mock/[spec]", PrepMockRun],
   ["prep/mock/result/[id]", PrepMockResult, "Back to Mock tests"],
-  ["prep/saved", PrepSaved, "Back to Exam Prep"],
-  ["prep/smart", PrepSmart, "Smart practice"],
-  ["prep/smart/quizzes", PrepQuizzes],
-  ["prep/smart/revise", PrepRevise],
-  ["prep/wrong", PrepWrong, "Back to Exam Prep"],
+  ["prep/saved", PrepSaved, "Back to Exam practice"],
+  ["prep/smart/play", PrepPlay],
   ["progress", Progress, "Progress"],
   ["record", Record, "Your record"],
   ["reflect", Reflect, "Journal"],

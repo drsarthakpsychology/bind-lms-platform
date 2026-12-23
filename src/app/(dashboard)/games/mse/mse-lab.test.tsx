@@ -8,7 +8,7 @@ import { DOMAINS, TERMS, type Domain } from "@/lib/games-sims/mse/terms";
 import type { MseTag } from "./actions";
 import { MseLab } from "./mse-lab";
 
-/** MSE Lab against a fake server that runs the same pure rules (deal.ts). */
+/** Mental state exam against a fake server that runs the same pure rules (deal.ts). */
 
 vi.mock("@/components/reactions/store", () => ({ showEndReaction: vi.fn(), showReaction: vi.fn(), lastShownAt: () => 0, dismissReaction: vi.fn(), subscribeShown: () => () => {}, getShown: () => null, getShownServer: () => null }));
 vi.mock("@/lib/tips/actions", () => ({ loadTips: vi.fn(async () => ({ owner: "u1", ids: [] })), saveTips: vi.fn(async () => true) }));
@@ -41,11 +41,12 @@ function server() {
 
 const click = async (el: HTMLElement) => act(async () => void fireEvent.click(el));
 
-describe("MSE Lab, dealt on the server", () => {
-  it("shows a finding's explanation only after the tag comes back, then deals the next excerpt", async () => {
+describe("Mental state exam, dealt on the server", () => {
+  it("shows a finding's explanation only after the tag comes back, then deals the next interview", async () => {
     const s = server();
     render(<MseLab serverState={null} save={async () => true} board={board} actions={s} />);
-    await click(screen.getByRole("button", { name: /Starting/ }));
+    // It opens on an interview: no level to choose first.
+    await act(async () => {});
     const e = s.current();
     for (const f of e.findings) expect(document.body.textContent).not.toContain(f.why);
     for (const [i, f] of e.findings.entries()) {
@@ -54,11 +55,11 @@ describe("MSE Lab, dealt on the server", () => {
       await click(screen.getByRole("button", { name: new RegExp(TERMS[f.a].label.replace(/[()]/g, ".")) }));
       expect(screen.getByText(f.why)).toBeTruthy();
       if (i + 1 < e.findings.length) expect(document.body.textContent).not.toContain(e.findings[i + 1].why);
-      await click(screen.getByRole("button", { name: /Next finding|Next excerpt/ }));
+      await click(screen.getByRole("button", { name: /Next finding|Next interview/ }));
     }
     const e2 = s.current();
     expect(e2.id).not.toBe(e.id);
-    expect(screen.getByText(/Excerpt 2/)).toBeTruthy();
+    expect(screen.getByText(/Interview 2/)).toBeTruthy();
   });
 
   it("a lost connection is not a wrong answer", async () => {
@@ -67,7 +68,8 @@ describe("MSE Lab, dealt on the server", () => {
       throw new Error("offline");
     };
     render(<MseLab serverState={null} save={async () => true} board={board} actions={s} />);
-    await click(screen.getByRole("button", { name: /Starting/ }));
+    // It opens on an interview: no level to choose first.
+    await act(async () => {});
     const f = s.current().findings[0];
     await click(screen.getByRole("button", { name: new RegExp(DOMAINS.find((x) => x.id === TERMS[f.a].domain)!.label.replace(/[()&]/g, ".")) }));
     await click(screen.getByRole("button", { name: new RegExp(TERMS[f.a].label.replace(/[()]/g, ".")) }));

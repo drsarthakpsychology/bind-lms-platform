@@ -42,17 +42,17 @@ afterEach(() => {
   resetHowTo();
 });
 
-describe("What would you do: a deep case on the website", () => {
+describe("Patient decisions: a deep case on the website", () => {
   it("shows the case file, names a weak choice with its reason, and ends with the debrief", async () => {
     render(<ScenarioGame serverState={null} save={vi.fn(async () => null)} noteId={deep.noteId} {...fake} />);
-    await tap("Start");
+    await act(async () => {});
     for (const label of ["Where you are", "Who is here", "The story so far", "What the family says", "What you notice", "Culture and beliefs"]) expect(screen.getByText(label)).toBeTruthy();
 
     const poor = deep.beats[0]!.choices.find((c) => c.grade === "poor")!;
-    expect(screen.queryByText(`Why: ${poor.why}`)).toBeNull();
+    expect(document.body.textContent).not.toContain(poor.why);
     await tap(poor.text);
     expect(screen.getAllByText("Weak choice").length).toBeGreaterThan(0);
-    expect(screen.getByText(`Why: ${poor.why}`)).toBeTruthy();
+    expect(document.body.textContent).toContain(poor.why);
     await tap(/What happens next/);
 
     const best = deep.beats[1]!.choices.find((c) => c.grade === "best")!;

@@ -14,7 +14,8 @@ import { ADMIN_TABS, LECTURE_ONLY_TABS, STUDENT_TABS, STUDENT_TABS_NO_STUDY } fr
 import { backTarget, defaultBack } from "./sections";
 import { STATIC_ENTRIES } from "@/lib/search/palette";
 import { BOARDS } from "@/lib/standing/boards";
-import { MAIN_TOOLS, MORE_TOOLS, THINK_TOOLS } from "@/components/practice/practice-hub";
+import { MORE, PLACES as GAME_PLACES, PRACTICAL } from "@/lib/practise/places";
+import { OLD_GAMES, OLD_TOOLS } from "@/lib/practise/tools";
 import { pickContinue } from "@/app/(dashboard)/dashboard/next-step";
 import { APP_LINK_PATHS } from "@/lib/app-links";
 
@@ -76,10 +77,10 @@ describe("every menu link opens a page", () => {
     expect(missing([...ADMIN_MENU_ROWS.map((r) => r.href), ...ADMIN_ITEMS.map((i) => i.href)])).toEqual([]);
   });
 
-  it("search entries, leaderboards and the Practice hub", () => {
+  it("search entries, leaderboards, Practise and what older apps list", () => {
     expect(missing(STATIC_ENTRIES.map((e) => e.href))).toEqual([]);
     expect(missing(Object.values(BOARDS).map((b) => b.href))).toEqual([]);
-    expect(missing([...MAIN_TOOLS, ...THINK_TOOLS, ...MORE_TOOLS].map((t) => t.href))).toEqual([]);
+    expect(missing([...GAME_PLACES, ...PRACTICAL, ...Object.values(MORE).flatMap((m) => m.choices), ...OLD_TOOLS, ...OLD_GAMES].map((t) => t.href))).toEqual([]);
   });
 
   it("every Home Continue card", () => {
@@ -102,7 +103,7 @@ describe("every Back button opens a page", () => {
   });
 
   it("a ?from= Back goes to a real page", () => {
-    for (const from of ["/dashboard", "/study/depression", "/prep/smart/quizzes", "/practice/weak-spots", "/progress"]) {
+    for (const from of ["/dashboard", "/study/depression", "/revise", "/practice/weak-spots", "/progress"]) {
       expect(resolves(backTarget("/practice/daily", from).href), from).toBe(true);
     }
   });
@@ -147,7 +148,7 @@ function isAppScreen(p: string): boolean {
   const parts = p.split(/[?#]/)[0].split("/").filter(Boolean);
   return APP_SCREENS.some((r) => r.length === parts.length && r.every((s, i) => s.startsWith("[") || s === parts[i]));
 }
-const PLACES = "dashboard|study|courses|practice|prep|games|progress|doubts|achievements|leaderboard|reflect|wall|journey|today|record|passport|tools|notifications|settings|learn|admin";
+const PLACES = "dashboard|study|courses|practice|practise|revise|prep|games|progress|doubts|achievements|leaderboard|reflect|wall|journey|today|record|passport|tools|notifications|settings|learn|admin";
 
 describe("no link in the source points to a missing page", () => {
   it("plain links", () => {
@@ -182,9 +183,9 @@ describe("no link in the source points to a missing page", () => {
     expect(bad).toEqual([]);
   });
 
-  it("no link to an address that moved", () => {
+  it("no link to an address that moved or became part of a game", () => {
     // "/learn" itself is the Learn hub again (new design); only the old /learn/... pages moved.
-    const moved = /["'`]\/(?:games\/(?:daily|detective|scenarios|terms|coach|play|quizzes|revise)|learn\/|practice\/learn|study\/(?:activities|progress|coach|play|detective|scenarios|terms)["'`/?]|practice\/notes)/;
+    const moved = /["'`]\/(?:games\/(?:daily|detective|scenarios|terms|coach|play|quizzes|revise|rx|sort|comorbid)["'`?]|practice\/(?:terms|ethics|landmark|out-of-depth|two-minute-clinic)["'`?]|prep\/(?:wrong|review|smart\/(?:coach|quizzes|revise))["'`?]|learn\/|practice\/learn|study\/(?:activities|progress|coach|play|detective|scenarios|terms)["'`/?]|practice\/notes)/;
     expect(FILES.filter(({ text }) => moved.test(text)).map(({ f }) => f)).toEqual([]);
   });
 });

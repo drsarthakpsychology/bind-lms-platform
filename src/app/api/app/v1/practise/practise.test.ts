@@ -40,6 +40,8 @@ vi.mock("@/lib/games-sims/server/results", () => ({ loadAccuracyBoard: h.board }
 vi.mock("@/lib/games-sims/server/teams", () => ({ teamsReady: async () => false, myTeams: async () => [] }));
 vi.mock("@/app/(dashboard)/games/sort/actions", () => ({ loadSort: h.sort, checkSort: vi.fn() }));
 vi.mock("@/app/(dashboard)/practice/daily/actions", () => ({ dailyMove: h.daily, dailyRest: vi.fn(), nextPractice: vi.fn(), investigateList: vi.fn() }));
+vi.mock("@/app/(dashboard)/games/quiz/actions", () => ({ dealQuizRound: vi.fn(), answerQuizRound: vi.fn(), alsoDueRows: vi.fn() }));
+vi.mock("@/lib/practise/states", () => ({ placeStates: async () => ({ daily: "Done today", revise: "3 due" }) }));
 vi.mock("@/lib/practice/mse-content", () => ({ loadMseLadderContent: async () => ({ observe: [] }) }));
 vi.mock("@/lib/practice/formulation-load", () => ({ loadFormulationCases: vi.fn() }));
 vi.mock("@/lib/practice/weak-spots-load", () => ({ loadWeakSpots: async () => null }));
@@ -86,23 +88,42 @@ beforeEach(() => {
 });
 
 describe("GET /practise", () => {
-  it("the website's hubs: tools gated by flag (off hidden, live locked), games, prep, boards", async () => {
+  it("the five games, Revise today and Exam practice, with their states, topics and other ways to play", async () => {
+    const r = await read(await hub(appReq("/practise"), noParams));
+    const places = r.data.places as { id: string; title: string; line: string; state: string | null; target: { web: string }; topics?: { id: string }[]; more?: { choices: { id: string; target: { web: string } }[] } }[];
+    expect(places.map((p) => p.id)).toEqual(["daily", "clues", "decisions", "quiz", "mse", "revise", "exam"]);
+    const at = (id: string) => places.find((p) => p.id === id)!;
+    expect(at("quiz").topics!.map((t) => t.id)).toEqual(expect.arrayContaining(["all", "medicines", "clinic", "law"]));
+    expect(at("quiz").more!.choices.map((c) => c.target.web)).toEqual(["/games/blitz", "/games/duel"]);
+    expect(at("decisions").topics!.map((t) => t.id)).toContain("law");
+    // Writing the findings in your own words has its own switch.
+    expect(at("mse").more!.choices.map((c) => c.id)).toEqual(["write"]);
+    // Practical tools: only the ones that are switched on ("live" is not open).
+    expect((r.data.practical as { id: string }[]).map((p) => p.id)).toEqual(["osce"]);
+    G.flags.ethics = "off";
+    G.flags.mse = "off";
+    const closed = (await read(await hub(appReq("/practise"), noParams))).data.places as typeof places;
+    expect(closed.find((p) => p.id === "decisions")!.topics!.map((t) => t.id)).not.toContain("law");
+    expect(closed.find((p) => p.id === "mse")!.more).toBeUndefined();
+  });
+
+  it("phones with an older app still get their rows, with only what is open", async () => {
     const r = await read(await hub(appReq("/practise"), noParams));
     const ids = r.data.cases.map((x: { id: string }) => x.id);
-    expect(ids).toContain("daily");
-    expect(ids).not.toContain("judgment");
-    expect(r.data.cases.find((x: { id: string }) => x.id === "formulation")).toMatchObject({ locked: true, play: "native" });
+    expect(ids).toEqual(expect.arrayContaining(["daily", "detective", "wwyd", "terms", "ethics"]));
+    for (const id of ["judgment", "formulation", "two-minute", "landmark"]) expect(ids).not.toContain(id);
+    expect(r.data.cases.every((x: { locked: boolean }) => !x.locked)).toBe(true);
     expect(r.data.cases.find((x: { id: string }) => x.id === "daily")).toMatchObject({ trailing: "Done today", target: { screen: "practice", tool: "daily" } });
-    expect(r.data.cases.find((x: { title: string }) => x.title === "AI patient interview")).toMatchObject({ play: "web" });
-    expect(r.data.games.map((x: { id: string }) => x.id)).toEqual(expect.arrayContaining(["blitz", "sort", "duel", "comorbid"]));
+    expect(r.data.games.map((x: { id: string }) => x.id)).toEqual(expect.arrayContaining(["blitz", "sort", "rx", "duel", "ward", "escape", "mse-lab"]));
     expect(r.data.prep[0]).toMatchObject({ id: "prep" });
-    expect(r.data.resume).toMatchObject({ title: "Mental state exam" });
     expect(r.data.newCases.practice).toBe("120+ new cases");
   });
 
   it("switched-off sections drop out; lectures-only accounts cannot open Practise or any game", async () => {
     G.blocks = ["games"];
-    expect((await read(await hub(appReq("/practise"), noParams))).data.games).toEqual([]);
+    const off = (await read(await hub(appReq("/practise"), noParams))).data;
+    expect(off.games).toEqual([]);
+    expect(off.places.map((p: { id: string }) => p.id)).toEqual(["daily", "clues", "decisions", "revise", "exam"]);
     G.blocks = [];
     G.db.tables.profiles[0] = profileRow({ scope: "lectures_only" });
     expect((await read(await hub(appReq("/practise"), noParams))).error?.code).toBe("scope");

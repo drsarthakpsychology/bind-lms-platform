@@ -41,7 +41,7 @@ describe("v2 hubs", () => {
     const learn = visibleGroups(LEARN_GROUPS, { ...full, showStudy: false });
     expect(learn.flatMap((g) => g.rows.map((r) => r.href))).toEqual(["/courses", "/assignments"]);
     const practise = visibleGroups(PRACTISE_GROUPS, { ...full, showStudy: false });
-    expect(practise.flatMap((g) => g.rows.map((r) => r.href))).toEqual(["/practice"]);
+    expect(practise.flatMap((g) => g.rows.map((r) => r.href))).toEqual([]);
   });
   it("My tasks sits with Lectures for every student, lectures-only accounts too", () => {
     const lo = { scope: "lectures_only" as const, showStudy: false, blocked: [], flags: {} };
@@ -68,11 +68,10 @@ describe("v2 desktop sidebar", () => {
     expect(items[0].href).toBe("/dashboard");
     expect([...new Set(items.map((i) => i.section).filter(Boolean))]).toEqual(["Learn", "Practise", "Library", "Me"]);
   });
-  it("the medicine pages light Medicines, a case lights All practice cases", () => {
+  it("the medicine pages light Medicines, a game lights Practise or itself", () => {
     const items = v2SidebarItems(full);
     expect(activeNavHref(items, "/tools/psychopharm/compare")).toBe("/practice/medicines");
-    expect(activeNavHref(items, "/practice/osce")).toBe("/practice");
-    // Smart practice runs belong to Exam Prep (sections.ts OWNERS).
-    expect(activeNavHref(items, "/prep/smart/play")).toBe("/prep");
+    expect(activeNavHref(items, "/practice/daily")).toBe("/practice/daily");
+    expect(activeNavHref(items, "/games/quiz")).toBe("/games/quiz");
   });
 });
