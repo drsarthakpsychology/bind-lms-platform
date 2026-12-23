@@ -305,8 +305,9 @@ function toDrug(m: Med): Drug | null {
   };
 }
 
-// Only medicines with checked wrong options: a new medicine page never enters the game with guessed ones.
-export const DRUGS: Drug[] = MEDS.filter((m) => m.id in CHAIN_WRONG).flatMap((m) => toDrug(m) ?? []);
+export const DRUGS: Drug[] = MEDS.flatMap((m) => toDrug(m) ?? []);
+/** Only medicines with checked wrong options get a chain or lend an option: a new page never enters it with guessed ones. */
+export const CHAIN_DRUGS: Drug[] = DRUGS.filter((d) => d.id in CHAIN_WRONG);
 
 const BY_ID = new Map(DRUGS.map((d) => [d.id, d]));
 export const drugById = (id: string) => BY_ID.get(id);

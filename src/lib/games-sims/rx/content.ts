@@ -12,7 +12,7 @@ import { MORE_PUZZLES } from "./puzzles";
 import { PUZZLES_B } from "./puzzles-b";
 import { REVIEWS } from "./reviews";
 
-export { DRUGS, FAMILY, drugById, type Action, type Drug, type Topic } from "./drugs";
+export { CHAIN_DRUGS, DRUGS, FAMILY, drugById, type Action, type Drug, type Topic } from "./drugs";
 
 /* ------------------------------------------------------- side effects */
 export type Effect = { id: string; label: string; receptor: string; action: Action };
