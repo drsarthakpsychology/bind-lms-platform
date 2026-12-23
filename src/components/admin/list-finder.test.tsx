@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { openFilter, pickFilter } from "@/components/filters/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -46,12 +47,13 @@ describe("ListFinder", () => {
     render(<Harness />);
     expect(screen.getByRole("status").textContent).toBe("3 students");
     expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Not done 2" }));
+    pickFilter("Not done 2");
     expect(shown()).toEqual(["Dev Shah", "Meera Iyer"]);
     expect(screen.getByRole("status").textContent).toBe("2 of 3");
+    expect(screen.getByText("Not done")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Clear" }));
     expect(shown()).toHaveLength(3);
-    expect(screen.getByRole("button", { name: "Everyone 3" }).getAttribute("aria-pressed")).toBe("true");
+    expect(openFilter().getByRole("radio", { name: "Everyone 3" })).toBeChecked();
   });
 
   it("/ focuses the box from the page, but not while typing in another field", () => {
@@ -95,7 +97,7 @@ describe("ListFinder", () => {
       const push = vi.spyOn(window.history, "pushState");
       render(<Harness url />);
       fireEvent.change(box(), { target: { value: "de" } });
-      fireEvent.click(screen.getByRole("button", { name: "Not done 2" }));
+      pickFilter("Not done 2");
       await act(async () => {
         await vi.advanceTimersByTimeAsync(300);
       });

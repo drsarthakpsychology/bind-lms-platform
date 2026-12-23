@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { filterButton, filterChoices, pickFilter } from "@/components/filters/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -50,21 +51,21 @@ describe("Trackers", () => {
   it("?show=logs opens on the students with case counts due, with the reminder for them", () => {
     render(<Trackers data={trackers} find={{ chip: "logs" }} remind={<button type="button">Remind about case counts</button>} />);
     expect(names()).toEqual(["Asha Rao", "Dev Shah"]);
-    expect(screen.getByRole("button", { name: "Case counts due 2" }).getAttribute("aria-pressed")).toBe("true");
+    expect(filterButton().getAttribute("aria-label")).toBe("Filter, 1 on: Case counts due");
     expect(screen.getByRole("button", { name: "Remind about case counts" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Everyone 4" }));
+    pickFilter("Everyone 4");
     expect(screen.queryByRole("button", { name: "Remind about case counts" })).toBeNull();
   });
 
   it("chips count the students who need a look", () => {
     render(<Trackers data={trackers} />);
-    expect(within(screen.getByRole("group", { name: "Show" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Everyone 4", "Under 80% 1", "Case counts due 2", "No leaves left 1"]);
+    expect(filterChoices("Show")).toEqual(["Everyone 4", "Under 80% 1", "Case counts due 2", "No leaves left 1"]);
     expect(trackerChips(80).find((c) => c.id === "low")!.test!(tr("9", "No sessions yet", { pct: null }))).toBe(false);
   });
 
   it("the attendance needed comes from the batch's setting, not a fixed 80", () => {
     render(<Trackers data={{ ...trackers, attendanceMin: 95 }} />);
-    expect(screen.getByRole("button", { name: /^Under 95% / }).textContent).not.toBe("Under 95% 1");
+    expect(filterChoices("Show").find((t) => t?.startsWith("Under 95% "))).not.toBe("Under 95% 1");
     expect(trackerDraft("low", 60)!.text).toContain("under 60 percent");
   });
 
@@ -120,7 +121,7 @@ const allowances = { v: 1 as const, cohortId: "c1", rows: [al("1", "Zoya Khan", 
 describe("Leaves allowed", () => {
   it("finds a student, and the chips narrow by what needs a look", () => {
     render(<Allowances data={allowances} save={vi.fn()} canWrite />);
-    expect(within(screen.getByRole("group", { name: "Show" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Everyone 3", "No leaves left 1", "Request waiting 1", "Changed by hand 1"]);
+    expect(filterChoices("Show")).toEqual(["Everyone 3", "No leaves left 1", "Request waiting 1", "Changed by hand 1"]);
     type("as");
     expect(screen.getByText("Asha Rao")).toBeTruthy();
     expect(screen.queryByText("Zoya Khan")).toBeNull();
@@ -189,7 +190,7 @@ describe("OPD teams", () => {
 
   it("chips: time of day, not in a team, no time of day", () => {
     render(<TeamsAdmin data={teams} actions={{ make: noop, change: noop, saveTimes: noop, message: noop }} canWrite />);
-    expect(within(screen.getByRole("group", { name: "Show" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Everyone 6", "Morning 3", "Evening 2", "Not in a team 1", "No time of day 1"]);
+    expect(filterChoices("Show")).toEqual(["Everyone 6", "Morning 3", "Evening 2", "Not in a team 1", "No time of day 1"]);
     fireEvent.click(screen.getByRole("button", { name: "No time of day 1" }));
     expect(screen.getByText("Omar Bose")).toBeTruthy();
     expect(screen.queryByText("Team Pons")).toBeNull();
@@ -222,7 +223,7 @@ describe("Cohort members", () => {
     expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(2);
     expect(within(screen.getByRole("table")).getByText("Dev Shah")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Clear" }));
-    fireEvent.click(screen.getByRole("button", { name: "Not signed in yet 1" }));
+    pickFilter("Not signed in yet 1");
     expect(within(screen.getByRole("table")).getByText("Asha Rao")).toBeTruthy();
     expect(count()).toBe("1 of 3");
   });
