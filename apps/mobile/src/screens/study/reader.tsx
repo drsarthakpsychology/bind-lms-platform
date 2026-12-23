@@ -8,17 +8,16 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Card as RecallCard, Mcq, SectionContent } from "@/api/contract";
 import { useMarks } from "@/api/learn";
 import { keys, useModule, useSection } from "@/api/queries";
-import { Button, Chips, HintText, Label, OfflineLine, OptionList, ProgressLine, QuietEmpty, RoundButton, Sheet, Skeleton, StillTrying, T } from "@/ds";
+import { Button, HintText, OfflineLine, OptionList, ProgressLine, QuietEmpty, RoundButton, Sheet, Skeleton, StillTrying, T } from "@/ds";
 import { reasonOf } from "@/api/errors";
 import { Burst, Enter, Press, StaggerList, Swap } from "@/motion";
 import { Pill, StateMark, Tile } from "@/screens/learn/parts";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
-import { Blocks, type BlockContext } from "@/study/blocks";
-import { plainText, Rich, TermPress } from "@/study/rich";
+import { Blocks, splitTag, type BlockContext } from "@/study/blocks";
+import { LinkPress, plainText, Rich, TermPress } from "@/study/rich";
 import { useOnce } from "@/lib/once";
 import { ReadingSize, TextSizeSheet } from "@/lib/reading";
-import { settingsStore, updateSettings } from "@/lib/settings";
 import { NoteSheet, saveMark } from "@/screens/learn/saved";
 import { TermSheet } from "@/screens/reference/reference";
 import { saveLearn, withLastRead, withSectionDone } from "@/study/state";
@@ -86,9 +85,25 @@ function Practice({ items }: { items: Mcq[] }) {
   );
 }
 
-export function ReaderBody({ s, view, part, finished }: { s: SectionContent; view: "student" | "clinician"; part: number; finished: boolean }) {
+/**
+ * The one heading of a part, and the blocks under it. A section saved on the
+ * phone before the parts changed still carries the heading inside its blocks:
+ * it is taken out here, so it is never printed twice.
+ */
+export function partHeading(s: Pick<SectionContent, "section" | "chunks">, part: number): { heading: string | null; blocks: SectionContent["chunks"][number]["blocks"] } {
+  const chunk = s.chunks[part];
+  if (!chunk) return { heading: null, blocks: [] };
+  const first = chunk.blocks[0];
+  const same = (a: string, b: string) => plainText(splitTag(a).text).trim().toLowerCase() === plainText(b).trim().toLowerCase();
+  const blocks = first?.t === "h3" && same(first.text, chunk.title) ? chunk.blocks.slice(1) : chunk.blocks;
+  // The section title is already on the page above part one.
+  const heading = chunk.quiet || same(chunk.title, s.section.title) ? null : plainText(chunk.title);
+  return { heading, blocks };
+}
+
+export function ReaderBody({ s, part, finished }: { s: SectionContent; part: number; finished: boolean }) {
   const c = useTheme();
-  const ctx: BlockContext = { moduleId: s.moduleId, sectionId: s.section.id, view };
+  const ctx: BlockContext = { moduleId: s.moduleId, sectionId: s.section.id };
   const chunk = s.chunks[part];
   if (finished || !chunk) {
     return (
@@ -105,27 +120,23 @@ export function ReaderBody({ s, view, part, finished }: { s: SectionContent; vie
             <T v="h1">{s.section.title}</T>
           </View>
         </View>
-        {s.recall.length ? (
-          <View style={{ gap: space[3] }}>
-            <T v="h3">Say it out loud</T>
-            <RecallCards cards={s.recall} />
-          </View>
-        ) : null}
         {s.viva.length ? (
           <View style={{ gap: space[3] }}>
             <T v="h3">Viva questions</T>
             <RecallCards cards={s.viva} />
           </View>
         ) : null}
-        {s.mcq.length ? (
+        {/* Recall and case questions wait for the checkpoint, as on the website: never the same question twice in a row. */}
+        {s.section.levelCheck && s.mcq.length ? (
           <View style={{ gap: space[3] }}>
-            <T v="h3">{s.section.levelCheck ? s.section.title : "Check yourself"}</T>
+            <T v="h3">{s.section.title}</T>
             <Practice items={s.mcq} />
           </View>
         ) : null}
       </View>
     );
   }
+  const { heading, blocks } = partHeading(s, part);
   return (
     <View style={{ gap: space[5] }} testID={`reader-part-${part}`}>
       {part === 0 ? (
@@ -136,8 +147,22 @@ export function ReaderBody({ s, view, part, finished }: { s: SectionContent; vie
           <T v="h1">{s.section.title}</T>
         </View>
       ) : null}
-      {s.chunks.length > 1 ? <T v="h2">{chunk.title}</T> : null}
-      <Blocks blocks={chunk.blocks} ctx={ctx} />
+      {chunk.under || heading ? (
+        <View style={{ gap: space[1] }}>
+          {chunk.under ? (
+            <T v="small" tone="muted">
+              {heading ? chunk.under : `${chunk.under}, continued`}
+            </T>
+          ) : null}
+          {heading ? <T v="h2">{heading}</T> : null}
+          {heading && chunk.tag === "extra" ? (
+            <T v="caption" tone="muted">
+              Extra
+            </T>
+          ) : null}
+        </View>
+      ) : null}
+      <Blocks blocks={blocks} ctx={ctx} />
     </View>
   );
 }
@@ -176,8 +201,6 @@ export function ReaderScreen() {
   const mod = useModule(moduleId);
   const [part, setPart] = React.useState(0);
   const [finished, setFinished] = React.useState(false);
-  const view = settingsStore.use((x) => x.readAs);
-  const setView = (v: "student" | "clinician") => updateSettings({ readAs: v });
   const [toc, setToc] = React.useState(false);
   const [sizeOpen, setSizeOpen] = React.useState(false);
   const closeSize = React.useCallback(() => setSizeOpen(false), []);
@@ -197,6 +220,11 @@ export function ReaderScreen() {
   }, []);
   const scroll = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const s = q.data;
+  // A tapped link opens on top, so Back returns to this same part.
+  const links = React.useMemo(
+    () => new Map((s?.links ?? []).map((l) => [l.word, () => router.push(`/study/${encodeURIComponent(l.moduleId)}/${encodeURIComponent(l.sectionId)}`)] as const)),
+    [s?.links],
+  );
 
   // Remember where they are reading (Home's Continue uses it).
   React.useEffect(() => {
@@ -264,6 +292,7 @@ export function ReaderScreen() {
   const closeToc = React.useCallback(() => setToc(false), []);
 
   return (
+    <LinkPress.Provider value={links}>
     <TermPress.Provider value={setWord}>
     <View testID="reader" style={{ flex: 1, backgroundColor: c.bg }}>
       <View style={{ paddingTop: insets.top, backgroundColor: c.bg }}>
@@ -299,7 +328,7 @@ export function ReaderScreen() {
           <ReadingSize>
             {/* One part swaps for the next; the words themselves never move. */}
             <Swap k={finished ? "end" : part} dir={1}>
-              <ReaderBody s={s} view={view} part={part} finished={finished} />
+              <ReaderBody s={s} part={part} finished={finished} />
             </Swap>
           </ReadingSize>
         ) : q.isError ? (
@@ -339,18 +368,6 @@ export function ReaderScreen() {
       ) : null}
       <Sheet open={toc} onClose={closeToc} title={mod.data?.title ?? "Sections"}>
         <View style={{ gap: space[4] }}>
-          <View style={{ gap: space[2] }}>
-            <Label>Read as a</Label>
-            <Chips
-              label="Read as a"
-              options={[
-                { id: "student", name: "Student" },
-                { id: "clinician", name: "Clinician" },
-              ]}
-              value={view}
-              onChange={setView}
-            />
-          </View>
           <StaggerList style={{ gap: space[2] }}>
             {(mod.data?.sections ?? []).map((x) => (
               <Tile
@@ -371,8 +388,9 @@ export function ReaderScreen() {
       </Sheet>
       <TextSizeSheet open={sizeOpen} onClose={closeSize} />
       <NoteSheet open={noteOpen} onClose={closeNote} markKey={markKey} label={s ? `${s.section.num} ${s.section.title}` : ""} />
-      <TermSheet word={word} onClose={closeWord} />
+      <TermSheet word={word} means={word ? s?.words?.find((w) => w.word.toLowerCase() === word.toLowerCase())?.means : undefined} onClose={closeWord} />
     </View>
     </TermPress.Provider>
+    </LinkPress.Provider>
   );
 }

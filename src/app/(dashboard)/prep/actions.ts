@@ -21,6 +21,7 @@ import { abandonMockAttempt, completeInterview, finishAttempt, liveMockHolds, lo
 import { loadAnswers, saveAnswer, saveAnswers, setSaved } from "@/lib/prep/answers";
 import { prepHistory } from "@/lib/prep/history";
 import { MOCK_GRACE_MS } from "@/lib/prep/grace";
+import { splitWhy } from "@/lib/prep/why";
 import { refusal, toView, type PrepQView, type PrepRefusal, type PrepReveal } from "@/lib/prep/view";
 import type { PrepQuestion } from "@/lib/prep/types";
 
@@ -75,8 +76,8 @@ async function whoForReveal(qid: string): Promise<{ me: { id: string; learner: b
 
 const checkSchema = z.object({ id, choice: z.number().int().min(0).max(3), ms: z.number().min(0).max(3_600_000).optional() });
 
-function reveal(q: PrepQuestion): PrepReveal {
-  return { id: q.id, answer: q.answer, explanation: q.explanation, learnHref: learnHrefForQuestion(q), ...(q.visual ? { visual: q.visual } : {}) };
+function reveal(q: PrepQuestion, picked: number | null = null): PrepReveal {
+  return { id: q.id, answer: q.answer, explanation: q.explanation, why: splitWhy(q.explanation, q.options, q.answer, picked), learnHref: learnHrefForQuestion(q), ...(q.visual ? { visual: q.visual } : {}) };
 }
 
 /**
@@ -101,7 +102,7 @@ export async function checkAnswer(input: { id: string; choice: number; ms?: numb
     await saveAnswer(learner, q.id, picked, correct);
     later(() => recordPrep(learner, [{ q, outcome: correct ? 1 : 0, ms }]));
   }
-  return { ...reveal(q), correct };
+  return { ...reveal(q, parsed.data.choice), correct };
 }
 
 /** Show the answer without answering (nothing is recorded). */

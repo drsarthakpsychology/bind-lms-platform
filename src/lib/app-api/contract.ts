@@ -783,13 +783,14 @@ export type Block =
   | { t: "p"; text: Inline }
   | { t: "ul"; items: ListItem[] }
   | { t: "ol"; items: ListItem[] }
-  | { t: "table"; head: Inline[]; rows: Inline[][] }
+  /** `look`: how a phone draws it. compare = side by side, lists = two separate lists, rows = one block a row. */
+  | { t: "table"; head: Inline[]; rows: Inline[][]; look?: "compare" | "lists" | "rows" }
   | { t: "box"; kind: BoxKind; title?: Inline; blocks: Block[] }
   | { t: "recall"; items: Card[] }
   | { t: "mcq"; items: Mcq[] }
   | { t: "viva"; items: Card[] }
-  /** Shown only in one reading view (the Student / Clinician switch). */
-  | { t: "view"; view: "student" | "clinician"; blocks: Block[] }
+  /** "clinician" is a closed "Go deeper" line, `title` says what is inside; "student" is ordinary text. */
+  | { t: "view"; view: "student" | "clinician"; title?: Inline; blocks: Block[] }
   /** An interactive piece. `v` is the version of this kind's data shape. */
   | WidgetBlock
   /** A question with a fully developed answer. */
@@ -953,7 +954,12 @@ export type ModuleDetail = ModuleSummary & {
 };
 
 /** A short part of a section (the reader shows one at a time). */
-export type SectionChunk = { title: string; words: number; blocks: Block[] };
+/**
+ * One part of a section. `title` is its one heading (not repeated in blocks).
+ * `quiet`: do not print the title as a heading (it is the section's own title,
+ * or the first block prints it). `under`: the earlier heading this part carries on.
+ */
+export type SectionChunk = { title: string; words: number; blocks: Block[]; tag?: "core" | "extra"; under?: string; quiet?: boolean };
 
 /**
  * A question of a server-graded test. No answer is sent. `key` is what the
@@ -969,6 +975,10 @@ export type SectionContent = {
   moduleTitle: string;
   section: SectionToc;
   chunks: SectionChunk[];
+  /** Short meanings of the key words marked in the text (drawn as `word`). */
+  words?: { word: string; means: string }[];
+  /** Links to other sections: the words are drawn as *words* in the text; the app makes them tappable. */
+  links?: { word: string; moduleId: string; sectionId: string }[];
   /** Say-it-out-loud cards, shown after the reading. */
   recall: Card[];
   viva: Card[];

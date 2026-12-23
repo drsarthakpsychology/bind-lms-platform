@@ -6,7 +6,6 @@ import { readingSections, sectionHref, sectionTitle } from "@/lib/study/plan";
 import { Blocks } from "@/components/study/blocks";
 import { SectionReader, type TocItem } from "@/components/study/reader";
 import { splitSection } from "@/lib/study/chunk";
-import { sectionHasViews } from "@/lib/study/views";
 import { checkpointHref, checkpoints, laterSectionIds } from "@/lib/study/checkpoints";
 import { loadLearnState, saveLearnState, submitModuleTest } from "../../actions";
 import { studyOwner } from "../../owner";
@@ -48,14 +47,15 @@ export default async function SectionPage({ params }: { params: Promise<{ module
       moduleId={m.id}
       moduleNum={m.num}
       moduleTitle={m.title}
-      section={{ id: s.id, num: s.num, title: sectionTitle(s), part: s.part, tag: s.tag, level: s.level, levelCheck: s.levelCheck, isTest: s.isTest, views: sectionHasViews(s) }}
+      section={{ id: s.id, num: s.num, title: sectionTitle(s), part: s.part, tag: s.tag, level: s.level, levelCheck: s.levelCheck, isTest: s.isTest }}
       toc={toc}
       prevHref={prev ? sectionHref(m, prev) : undefined}
       next={next}
       serverState={serverState}
       save={saveLearnState}
       owner={owner}
-      chunks={parts.chunks.map((c) => ({ title: c.title, node: <Blocks blocks={c.blocks} v2={v2} /> }))}
+      oldParts={parts.oldParts}
+      chunks={parts.chunks.map((c) => ({ title: c.title, tag: c.tag, under: c.under, quiet: c.quiet, node: <Blocks blocks={c.blocks} v2={v2} /> }))}
       recall={parts.recall}
       viva={parts.viva}
       // The module test is graded on the server: its questions reach the browser without answers.

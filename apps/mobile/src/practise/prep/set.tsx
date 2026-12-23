@@ -139,11 +139,7 @@ function PrepSetRun({ p, path }: { p: PrepSetParams; path: string }) {
             <View style={{ gap: space[2] }}>
               <Label>Look again</Label>
               {missed.map(({ q: m, r }) => (
-                <Stone key={m.id} style={{ gap: space[1] }}>
-                  <Rich text={m.stem} v="small" tone="muted" />
-                  <T v="bodyStrong">{m.options[r.answer]}</T>
-                  <Rich text={r.explanation} v="small" />
-                </Stone>
+                <Missed key={m.id} q={m} r={r} />
               ))}
             </View>
           ) : null}
@@ -175,6 +171,26 @@ function PrepSetRun({ p, path }: { p: PrepSetParams; path: string }) {
   );
 }
 
+/** A missed question at the end: the right answer and the one reason; tap for the rest. */
+function Missed({ q, r }: { q: PrepQView; r: PrepChecked }) {
+  const [open, setOpen] = React.useState(false);
+  const more = !!r.why && r.explanation.length > r.why.right.length + 1;
+  return (
+    <Stone style={{ gap: space[1] }}>
+      <Rich text={q.stem} v="small" tone="muted" />
+      <T v="bodyStrong">{q.options[r.answer]}</T>
+      <Rich text={open || !r.why ? r.explanation : r.why.right} v="small" />
+      {more ? (
+        <Press accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} innerStyle={{ minHeight: layout.target, justifyContent: "center" }}>
+          <T v="small" tone="link">
+            {open ? "Less" : "More"}
+          </T>
+        </Press>
+      ) : null}
+    </Stone>
+  );
+}
+
 /** One question of a set, in the shared player: choose, Check (the server grades it), the verdict, then the why. */
 function PrepQuestion({ set, q, i, marks, saved, onSave, onChecked, onNext, error, run, started }: { set: PrepSet; q: PrepQView; i: number; marks: ("ok" | "miss" | null)[]; saved: boolean; onSave: (want: boolean) => void; onChecked: (r: PrepChecked) => void; onNext: () => void; error: string | null; run: <T>(fn: () => Promise<T>) => Promise<T | null>; started: React.RefObject<number> }) {
   const c = useTheme();
@@ -200,8 +216,9 @@ function PrepQuestion({ set, q, i, marks, saved, onSave, onChecked, onNext, erro
       if (!r) return null;
       onChecked(r);
       const options: StepKey["options"] = {};
-      q.options.forEach((_, k) => (options[String(k)] = { grade: k === r.answer ? "best" : "poor" }));
-      return { options, explanation: { whyCorrect: r.explanation } };
+      q.options.forEach((_, k) => (options[String(k)] = { grade: k === r.answer ? "best" : "poor", ...(k === j && !r.correct && r.why?.picked ? { feedback: r.why.picked } : {}) }));
+      if (!r.why) return { options, explanation: { whyCorrect: r.explanation } };
+      return { options, explanation: { whyCorrect: r.why.right, more: r.why.rest ? { label: "More", text: r.why.rest } : null } };
     },
   });
   const hud = (

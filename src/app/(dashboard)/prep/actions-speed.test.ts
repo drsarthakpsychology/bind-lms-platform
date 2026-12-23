@@ -56,7 +56,7 @@ describe("prep check speed", () => {
     const r = await checkAnswer({ id: q.id, choice: q.answer, ms: 1200 });
     const took = performance.now() - t;
     expect(took).toBeLessThan(STEP * 3);
-    expect(r).toEqual({ id: q.id, answer: q.answer, explanation: q.explanation, learnHref: learnHrefForQuestion(q), ...(q.visual ? { visual: q.visual } : {}), correct: true });
+    expect(r).toMatchObject({ id: q.id, answer: q.answer, explanation: q.explanation, learnHref: learnHrefForQuestion(q), ...(q.visual ? { visual: q.visual } : {}), correct: true });
   });
 
   it("saves the answer record before the reply and the model update after it", async () => {

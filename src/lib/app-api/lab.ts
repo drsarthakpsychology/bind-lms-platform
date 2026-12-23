@@ -9,6 +9,7 @@ import { withSources, type LabExperimentFull } from "@/lib/lab/sources";
 import { ATTRIBUTION_CASES, CONS_ITEMS, CONS_REASONS, CONS_STAGES, CONS_TASK_TEXT, CORR_READINGS, CORR_SCENARIOS } from "@/lib/lab/experiments2";
 import { CASEBOOK, caseById, caseKey } from "@/content/casebook";
 import { nextTier } from "@/lib/casebook/rounds";
+import { splitNext, splitWhy } from "@/lib/prep/why";
 import type { CaseActivity } from "@/lib/casebook/types";
 import { moduleById } from "@/lib/study";
 import { myLearnState } from "./learn-state";
@@ -73,7 +74,15 @@ export function caseOut(c: CaseActivity): CaseOut {
   const { bookRef: _b, reviewFlags: _r, ...rest } = c;
   void _b;
   void _r;
-  return rest as CaseOut;
+  if (rest.format !== "differential") return rest as CaseOut;
+  return {
+    ...rest,
+    items: rest.items.map((it) => {
+      const { text, next } = splitNext(it.explain);
+      const cuts = it.options.map((_, k) => splitWhy(text, it.options, it.answer, k));
+      return { ...it, parts: { right: cuts[0].right, picked: cuts.map((w) => w.picked ?? null), rest: cuts.map((w) => w.rest || null), ...(next ? { next } : {}) } };
+    }),
+  } as CaseOut;
 }
 
 const isCaseKey = (k: string) => k.startsWith("cb-");

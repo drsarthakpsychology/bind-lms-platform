@@ -1,4 +1,7 @@
 import { parseModule, sectionMinutes } from "./parse";
+import { lookupIn, resolveKeywords, termKey } from "./keywords";
+import { GLOSSARY } from "./glossary";
+import { ALL_CONCEPTS } from "@/lib/learn/concepts";
 import type { ModuleMeta, Section, StudyModule } from "./types";
 import * as m_antidepressants from "@/content/study/antidepressants";
 import * as m_antipsychotics from "@/content/study/antipsychotics";
@@ -47,8 +50,23 @@ import * as m_trauma from "@/content/study/trauma";
  */
 const SOURCES: { meta: ModuleMeta; text: string }[] = [m_antidepressants, m_antipsychotics, m_anxiety, m_applied, m_assessment, m_bipolar, m_brain, m_caseSheet, m_child, m_defences, m_depression, m_ethicsLaw, m_examPrep, m_foundations, m_frontiers, m_interviewMse, m_learningMemory, m_lifespan, m_medicineProfiles, m_moreDisorders, m_motivationEmotion, m_mseDeep, m_netPaper1, m_neurocognitive, m_ocd, m_personality, m_personalityTheories, m_pharmacokinetics, m_psychodynamics, m_psychosis, m_researchMethods, m_sensationPerception, m_social, m_stabilisers, m_statistics, m_substance, m_suicide, m_therapies, m_thinkingLanguage, m_trauma];
 
+/** Key words marked in the text with no meaning anywhere (study.test.ts keeps this empty). */
+export const UNEXPLAINED: { module: string; word: string }[] = [];
+
+const glossaryMeaning = lookupIn(
+  new Map([
+    ...ALL_CONCEPTS.map((c): [string, string] => [termKey(c.term), c.student]),
+    ...Object.entries(GLOSSARY).flatMap(([id, g]): [string, string][] => [
+      [termKey(id), g.means],
+      [termKey(g.term), g.means],
+    ]),
+  ]),
+);
+
 function build(src: { meta: ModuleMeta; text: string }): StudyModule {
-  const sections = parseModule(src.text);
+  const missing: string[] = [];
+  const sections = resolveKeywords(parseModule(src.text), glossaryMeaning, missing);
+  for (const word of missing) UNEXPLAINED.push({ module: src.meta.id, word });
   // Honest study time: careful reading with recall checks, plus the written
   // practice (about 45 minutes) and about 15 minutes per activity.
   const reading = sections.reduce((a, s) => a + sectionMinutes(s), 0);

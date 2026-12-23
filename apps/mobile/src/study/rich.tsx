@@ -30,14 +30,22 @@ export function parseInline(raw: string): Piece[] {
  */
 export const TermPress = React.createContext<((word: string) => void) | null>(null);
 
+/** Words that lead to another section, and what tapping them does. The reader provides it. */
+export const LinkPress = React.createContext<ReadonlyMap<string, () => void> | null>(null);
+
 /** Text with the inline marks drawn. A `term` is a glossary word: underlined with dots. */
 export function Rich({ text, ...props }: { text: string } & Omit<TProps, "children">) {
   const pieces = parseInline(text);
   const onTerm = React.useContext(TermPress);
+  const links = React.useContext(LinkPress);
   return (
     <T {...props}>
       {pieces.map((p, i) =>
-        p.bold || p.italic || p.term ? (
+        p.italic && links?.has(p.text) ? (
+          <T key={i} v={props.v} tone="link" onPress={links.get(p.text)} accessibilityRole="link" accessibilityHint="Opens that lesson" style={{ textDecorationLine: "underline" }}>
+            {p.text}
+          </T>
+        ) : p.bold || p.italic || p.term ? (
           <T
             key={i}
             v={props.v}

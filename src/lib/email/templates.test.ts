@@ -30,6 +30,12 @@ describe("compose templates", () => {
     expect(text).toContain("vibhapsychology.com/login");
   });
 
+  it("an announcement says its first line once, as the heading", () => {
+    const { html } = announcementTemplate.build({ detail: "Class moved to Friday\nSame time, same room." });
+    expect(html.match(/Class moved to Friday/g)).toHaveLength(1);
+    expect(html).toContain("Same time, same room.");
+  });
+
   it("announcement template carries the detail into both html and text", () => {
     const { html, text } = announcementTemplate.build({ detail: "Cohort meeting Thursday" });
     expect(html).toContain("Cohort meeting Thursday");
