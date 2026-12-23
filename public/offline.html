@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>No internet</title>
+    <style>
+      :root { color-scheme: light dark; --bg: #fff; --ink: #111; --quiet: #555; --tile: #1d44d8; --plain: #f3f4f6; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #111318; --ink: #f5f5f5; --quiet: #b5b8c0; --tile: #2b4fdc; --plain: #1d2027; } }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.5 Archivo, system-ui, sans-serif; }
+      main { max-width: 36rem; margin: 0 auto; padding: max(1.5rem, env(safe-area-inset-top)) 1rem 2rem; display: grid; gap: 1rem; }
+      h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; }
+      p { margin: 0; }
+      .quiet { color: var(--quiet); }
+      ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.625rem; }
+      li { border-radius: 10px; padding: 1rem; background: var(--plain); overflow-wrap: anywhere; }
+      li:first-child { background: var(--tile); color: #fff; }
+      li b { display: block; font-size: 0.875rem; }
+      li span { font-size: 1.125rem; font-weight: 700; }
+      button { min-height: 3rem; padding: 0.75rem 1.25rem; border: 2px solid #111; border-radius: 10px; background: #cdf24b; color: #111; font: inherit; font-weight: 700; cursor: pointer; justify-self: start; }
+      button:focus-visible { outline: 3px solid var(--tile); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>No internet</h1>
+      <p id="when" class="quiet">VIBHA opens again when you are online.</p>
+      <ul id="day" aria-label="Your last known day"></ul>
+      <button type="button" id="again">Try again</button>
+    </main>
+    <script>
+      (function () {
+        function reload() { location.reload(); }
+        document.getElementById("again").addEventListener("click", reload);
+        addEventListener("online", reload);
+        try {
+          var d = JSON.parse(localStorage.getItem("vibha-last-today") || "null");
+          if (!d || d.v !== 1 || !d.lines || !d.lines.length) return;
+          var at = new Date(d.at);
+          document.getElementById("when").textContent = "Last updated " + at.toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) + ". Something may have changed since.";
+          d.lines.slice(0, 6).forEach(function (l) {
+            var li = document.createElement("li"), b = document.createElement("b"), s = document.createElement("span");
+            b.textContent = String(l.label);
+            s.textContent = String(l.text);
+            li.append(b, s);
+            document.getElementById("day").appendChild(li);
+          });
+        } catch (e) { /* Nothing kept: the plain page stands. */ }
+      })();
+    </script>
+  </body>
+</html>

@@ -23,6 +23,7 @@ import { leaveWithoutSession } from "@/lib/auth/session-redirect";
 import { TodayBlock } from "@/components/clinic/sessions";
 import { loadToday } from "../_clinic/bridge";
 import { loadMyRound } from "../_clinic/round-bridge";
+import { KeepToday } from "@/components/offline/keep-today";
 import { PrefPopup } from "@/components/clinic/pref-popup";
 import { OpdHomeCard, homeCardOf } from "@/components/clinic/opd-plan-card";
 import { myOpdPlan } from "../opd/actions";
@@ -153,11 +154,11 @@ async function TodayData({ sectionOff }: { sectionOff: boolean }) {
   const preview = profile.role === "admin" && viewingAsStudent;
   const lecturesOnly = !preview && profile.scope === "lectures_only";
   const endedP = myBatchEnded();
-  const [home, ended, { clinic, changed, round }, team] = await Promise.all([
+  const [home, ended, { clinic, changed, round, keep }, team] = await Promise.all([
     loadHomeModel(profile, { preview }),
     endedP,
     // Lectures only and ended batches have no clinic to come to: nothing is read for them.
-    endedP.then(async (over): Promise<Pick<ClinicTiles, "clinic" | "changed" | "round">> => (lecturesOnly || over ? { clinic: null, changed: null, round: null } : loadClinicTiles(nowMs()))),
+    endedP.then(async (over): Promise<Pick<ClinicTiles, "clinic" | "changed" | "round" | "keep">> => (lecturesOnly || over ? { clinic: null, changed: null, round: null, keep: [] } : loadClinicTiles(nowMs()))),
     // My lead's newest message (My team). Nothing shows when there is none, or it did not load.
     endedP.then((over) => (lecturesOnly || over ? null : teamPageAction().catch(() => null))),
   ]);
@@ -166,6 +167,7 @@ async function TodayData({ sectionOff }: { sectionOff: boolean }) {
     <>
       <RefreshOnSave kinds={["learn", "complete", "progress"]} />
       <PrefPopup data={round} />
+      {preview ? null : <KeepToday lines={keep} />}
       <HomeBlocks
         adminPreview={preview}
         welcomeBack={home.welcomeBack}

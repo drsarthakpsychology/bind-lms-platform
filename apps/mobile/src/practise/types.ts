@@ -96,7 +96,9 @@ export type DetGuess = { ok: true; right: boolean; answer: string | null; item?:
 export type QuizView = { n: number; topic: string; case?: string; lines?: string[]; prompt: string; options: string[]; exam?: PrepQView; again?: true };
 export type QuizReveal = { picked: number; correct: boolean; answer: number; why: string; whyNot?: string; learn?: { label: string; href: string } };
 export type QuizEnd = { right: number; total: number; xp: number; missed: { prompt: string; answer: string }[] };
-export type QuizDeal = { ok: true; token: string; total: number; topic: string; question: QuizView } | { ok: true; empty: true };
+/** One Study topic to revise; `note`: its one-page summary. */
+export type StudyChoice = { id: string; label: string; note?: string };
+export type QuizDeal = { ok: true; token: string; total: number; topic: string; question: QuizView; /** Revise today, newer servers: the Study topics it can ask instead. */ study?: StudyChoice[] } | { ok: true; empty: true; study?: StudyChoice[] };
 export type QuizAnswer = { ok: true; token: string; reveal: QuizReveal; next: QuizView | null; end?: QuizEnd };
 
 /* ------------------------------------------------------------------ daily */
