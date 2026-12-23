@@ -65,4 +65,26 @@ describe("FormBuilder", () => {
     expect(screen.getByLabelText("Question")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Untitled question/ })).toHaveAttribute("aria-expanded", "true");
   });
+
+  it("copies a question with a new key, sets a condition, and follows a renamed answer", async () => {
+    render(
+      <FormBuilder
+        formId="f1"
+        initial={{ title: "T", description: "", isActive: true, fields: [{ key: "come", type: "single_choice", label: "Coming", required: true, options: ["Yes", "No"] }, { key: "n", type: "text", label: "Who with", required: false }] }}
+        reservedKeys={["come", "n"]}
+        responses={0}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Who with/ }));
+    fireEvent.change(screen.getByLabelText("When to ask it"), { target: { value: "come" } });
+    fireEvent.click(screen.getByLabelText("Yes"));
+    fireEvent.click(screen.getByRole("button", { name: "Copy question 2" }));
+    fireEvent.click(screen.getByRole("button", { name: /Coming/ }));
+    fireEvent.change(screen.getByLabelText("Choice 1"), { target: { value: "Yes, sure" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(updateForm).toHaveBeenCalled());
+    const fields = updateForm.mock.calls[0][1].fields;
+    expect(fields.map((f: { key: string }) => f.key)).toEqual(["come", "n", "who_with"]);
+    expect(fields.slice(1).map((f: { showIf: unknown }) => f.showIf)).toEqual([{ key: "come", is: ["Yes, sure"] }, { key: "come", is: ["Yes, sure"] }]);
+  });
 });

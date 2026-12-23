@@ -72,6 +72,7 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
       { href: "/admin/clinic/teams", label: "OPD teams", hint: "Teams, team leads and travel partners", icon: "users", keywords: ["team", "lead", "travel partner"] },
       { href: "/admin/clinic/opd", label: "OPD cases", hint: "Cases students saw", icon: "clipboardList", keywords: ["cases", "case count", "log"] },
       { href: "/admin/clinic/requests", label: "Requests", hint: "Leave, OPD leave and online", icon: "calendarOff", keywords: ["leave", "absent", "holiday", "online", "opd leave"], start: true },
+      { href: "/admin/clinic/travel", label: "Travel", hint: "Who comes with whom, guests, and who is held up", icon: "users", keywords: ["travel", "guest", "late", "held up", "delay", "return", "partner"] },
       { href: "/admin/clinic/allowances", label: "Leaves allowed", hint: "How many leaves each student may take", icon: "calendarOff", keywords: ["allowance", "leave limit"] },
       { href: "/admin/clinic/timetable", label: "Sessions", hint: "The timetable and one-off sessions", icon: "calendar", keywords: ["timetable", "session", "class", "add session"] },
       { href: "/admin/clinic/attendance", label: "Attendance", hint: "Mark or fix attendance", icon: "scan", keywords: ["present", "absent", "mark", "scan", "qr"] },

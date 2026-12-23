@@ -34,7 +34,7 @@ function cleanDraft(d: FormDraft) {
   if (description.length > LIMITS.description) return { error: "The description is too long." } as const;
   const v = validateFieldDefs(d.fields);
   if (!v.ok) return { error: v.error } as const;
-  const fields = v.fields.map((f) => ({ ...f, label: stripMarkup(f.label), ...(f.section ? { section: stripMarkup(f.section) } : {}), ...(f.options ? { options: f.options.map(stripMarkup) } : {}) }));
+  const fields = v.fields.map((f) => ({ ...f, label: stripMarkup(f.label), ...(f.section ? { section: stripMarkup(f.section) } : {}), ...(f.help ? { help: stripMarkup(f.help) } : {}), ...(f.options ? { options: f.options.map(stripMarkup) } : {}), ...(f.showIf ? { showIf: { key: f.showIf.key, is: f.showIf.is.map(stripMarkup) } } : {}) }));
   return { title, description: description || null, fields, is_active: d.isActive === true } as const;
 }
 
