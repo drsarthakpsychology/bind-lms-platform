@@ -1,22 +1,21 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { FileText, Minus, Plus } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
 import type * as W from "@/api/contract";
 import { messageOf } from "@/api/errors";
-import { Button, IconButton, Label, QuietEmpty, Stone, T, toast } from "@/ds";
-import { haptic } from "@/lib/haptics";
+import { Button, Label, QuietEmpty, Stone, T, toast } from "@/ds";
+import type { Answers, FormField } from "@/forms/fields";
+import { PdfPickQ, SentQ } from "@/forms/kit";
+import { KitForm, type Hows, type SendResult } from "@/forms/kit-form";
 import { openLink } from "@/lib/open";
 import type { Picked } from "@/lecture/handin";
-import { RollingNumber } from "@/motion";
-import { space, useTheme } from "@/theme";
+import { space } from "@/theme";
 import { clinicKeys } from "../api";
 import { todayIST } from "../logic";
 import { checkPdf, newPaperJob, type PaperJob } from "../papers";
 import { pickPdf } from "../pick-pdf";
 import { planCalls } from "../plan-api";
-import { DetailsTick } from "../details-tick";
 import { caseCount, PATIENT_DETAILS, splitVisits, visitLine } from "../requests";
 import { sendVisit, visitKeys } from "../visit-upload";
 import { Pill, StoneList } from "../ui";
@@ -30,57 +29,59 @@ type Visit = W.ClinicVisitCase;
 export const MAX_CASES = 20;
 const PILL = { to_send: { text: "To send", tone: "warn" }, waiting: { text: "With the admin", tone: "info" }, sent_back: { text: "Sent back", tone: "alert" }, accepted: { text: "Accepted", tone: "ok" } } as const;
 
+const ASK: FormField[] = [
+  { key: "cases", type: "stepper", label: "How many cases did you take?", required: true },
+  { key: "pdf", type: "long_text", label: "One PDF with all your cases", required: true, help: PATIENT_DETAILS.remind },
+  { key: "clean", type: "checkbox", label: PATIENT_DETAILS.tick, required: true },
+];
+
+/** Three quick things on one screen, as on the website. Nothing leaves the phone before the tick. */
 function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: number; onDone: (v: Visit) => void; onCancel?: () => void }) {
-  const c = useTheme();
-  const [n, setN] = React.useState(v.cases ?? 2);
   const [file, setFile] = React.useState<Picked | null>(null);
-  const [clean, setClean] = React.useState(false);
-  const [share, setShare] = React.useState<number | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
-  // Kept for Try again: a finished upload is never sent twice.
+  const [pct, setPct] = React.useState(0);
+  // Kept for the next try: a finished upload is never sent twice.
   const job = React.useRef<PaperJob | null>(null);
   const id = `send-${v.assignmentId}`;
-  const busy = share !== null;
-  const step = (d: number) => setN((x) => Math.max(1, Math.min(MAX_CASES, x + d)));
-  const bad = (line: string) => {
-    haptic.warn();
-    setError(line);
+  const how: Hows = {
+    cases: { min: 1, max: MAX_CASES, check: (x) => (Number(x) >= 1 && Number(x) <= MAX_CASES ? null : `Pick 1 to ${MAX_CASES}.`) },
+    pdf: {
+      // Another file: its details have to be checked again. A picked file cannot wait in a draft.
+      clears: ["clean"],
+      keep: false,
+      missing: "Add your PDF first.",
+      check: () => (file ? null : "Add your PDF first."),
+      draw: (q) => (
+        <PdfPickQ
+          label={q.label}
+          required={q.required}
+          help={q.help}
+          error={q.error}
+          testID={q.testID}
+          file={file}
+          pick={pickPdf}
+          check={(f) => checkPdf(f, maxBytes)}
+          onFile={(f) => {
+            setFile(f);
+            q.onChange(f.name);
+          }}
+        />
+      ),
+    },
+    clean: { keep: false, missing: PATIENT_DETAILS.missing },
   };
-  const pick = async () => {
-    setError(null);
-    try {
-      const f = await pickPdf();
-      if (!f) return;
-      const no = checkPdf(f, maxBytes);
-      if (no) return bad(no);
-      setFile(f);
-      // Another file: its details have to be checked again.
-      setClean(false);
-    } catch {
-      setError("The file picker did not open. Try again.");
-    }
-  };
-  const send = async () => {
-    if (busy) return;
-    if (!file) return bad("Add your PDF first.");
-    if (!clean) return bad(PATIENT_DETAILS.missing);
-    setError(null);
-    setShare(0);
-    try {
-      job.current ??= newPaperJob();
-      const done = await sendVisit(v.assignmentId, n, file, setShare, job.current);
-      haptic.success();
-      job.current = null;
-      onDone(done);
-    } catch (e) {
-      bad(messageOf(e));
-    } finally {
-      setShare(null);
-    }
+  const send = async (a: Answers): Promise<SendResult> => {
+    if (!file) return { ok: false, error: "Add your PDF first." };
+    setPct(0);
+    job.current ??= newPaperJob();
+    // A failure is thrown: the form says it in the server's own words.
+    const done = await sendVisit(v.assignmentId, Number(a.cases), file, (share) => setPct(Math.round(share * 100)), job.current);
+    job.current = null;
+    onDone(done);
+    return { ok: true };
   };
   return (
     <Stone pad={space[5]} testID={id}>
-      <View style={{ gap: space[4] }}>
+      <View style={{ gap: space[5] }}>
         <View style={{ gap: space[1] }}>
           <T v="h3" num>
             {visitLine({ ...v, start: null, end: null }, todayIST())}
@@ -91,48 +92,7 @@ function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: numbe
             </T>
           ) : null}
         </View>
-        <T>How many cases did you take?</T>
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[5] }} accessible accessibilityRole="adjustable" accessibilityLabel={`Cases taken: ${n}`} accessibilityActions={[{ name: "increment" }, { name: "decrement" }]} onAccessibilityAction={(e) => !busy && step(e.nativeEvent.actionName === "increment" ? 1 : -1)}>
-          <IconButton label="One less" onPress={() => !busy && step(-1)} testID={`${id}-minus`}>
-            <Minus size={24} color={n <= 1 ? c.faint : c.ink} />
-          </IconButton>
-          <View style={{ minWidth: 72, alignItems: "center" }}>
-            <RollingNumber v="display" value={n} />
-          </View>
-          <IconButton label="One more" onPress={() => !busy && step(1)} testID={`${id}-plus`}>
-            <Plus size={24} color={n >= MAX_CASES ? c.faint : c.ink} />
-          </IconButton>
-        </View>
-        <View style={{ gap: space[2] }}>
-          <T>One PDF with all your cases</T>
-          {file ? (
-            <T v="small" tone="muted" testID={`${id}-file`}>
-              {file.name}
-            </T>
-          ) : null}
-          <Button small kind="quiet" full={false} icon={<FileText size={18} color={c.ink} />} label={file ? "Pick another PDF" : "Add PDF"} disabled={busy} onPress={() => void pick()} testID={`${id}-pick`} />
-        </View>
-        <DetailsTick
-          on={clean}
-          disabled={busy}
-          onChange={(x) => {
-            setError(null);
-            setClean(x);
-          }}
-          testID={`${id}-clean`}
-        />
-        {busy ? (
-          <View accessible accessibilityRole="progressbar" accessibilityLabel="Sending" accessibilityValue={{ min: 0, max: 100, now: Math.round(share * 100) }} style={{ height: 6, borderRadius: 3, backgroundColor: c.hairline, overflow: "hidden" }}>
-            <View style={{ width: `${Math.round(share * 100)}%`, height: 6, backgroundColor: c.dark ? c.lime : c.brand }} />
-          </View>
-        ) : null}
-        {error ? (
-          <T v="small" tone="alert" accessibilityRole="alert" testID={`${id}-error`}>
-            {error}
-          </T>
-        ) : null}
-        <Button label={busy ? `Sending ${Math.round(share * 100)}%` : `Send ${caseCount(n)}`} disabled={busy} needsServer onPress={() => void send()} testID={`${id}-go`} />
-        {onCancel ? <Button kind="text" full label="Cancel" disabled={busy} onPress={onCancel} testID={`${id}-cancel`} /> : null}
+        <KitForm fields={ASK} how={how} initial={{ cases: String(v.cases ?? 2) }} draftKey={`visit-${v.assignmentId}`} sendingLabel={`Sending ${pct}%`} onSend={send} onClose={onCancel} testID={`${id}-form`} />
       </View>
     </Stone>
   );
@@ -174,14 +134,16 @@ function SentRow({ v, onChange }: { v: Visit; onChange: () => void }) {
 export function VisitSend({ d }: { d: W.ClinicMyVisitCases }) {
   const qc = useQueryClient();
   const [changing, setChanging] = React.useState<string | null>(null);
+  const [justSent, setJustSent] = React.useState<Visit | null>(null);
   const { todo, sent } = splitVisits(d.visits);
   const done = (v: Visit) => {
     setChanging(null);
     // The day comes back as it now stands: show it at once, then read everything again.
     qc.setQueryData<W.ClinicMyVisitCases>(visitKeys.mine, (old) => (old ? { ...old, visits: old.visits.map((x) => (x.assignmentId === v.assignmentId ? v : x)) } : old));
-    toast.show(`Sent. ${v.cases === null ? "" : `${caseCount(v.cases)}. `}The admin will accept it.`);
+    setJustSent(v);
     void qc.invalidateQueries({ queryKey: clinicKeys.all });
   };
+  if (justSent) return <SentQ line={`${justSent.cases === null ? "" : `${caseCount(justSent.cases)}. `}The admin will accept it.`} label="See my cases" onPress={() => setJustSent(null)} testID="visit-sent" />;
   if (!todo.length && !sent.length) return <QuietEmpty sketch="calendar" title="Nothing to send yet" body="On your OPD day you send your cases here." testID="visits-empty" />;
   return (
     <View style={{ gap: space[5] }}>
