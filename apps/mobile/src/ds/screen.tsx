@@ -152,7 +152,7 @@ export type ScreenProps = {
   /** False for screens that manage their own scrolling. */
   scroll?: boolean;
   /** The page's own scroller, for a screen with steps that opens each one at its start. */
-  scrollRef?: React.RefObject<React.ComponentRef<typeof ScrollView> | null>;
+  scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView> | null>;
   /** Add the status-bar inset (screens with no bar above them). */
   safeTop?: boolean;
   /** Inside the tab bar: it already clears the gesture bar. */
@@ -209,6 +209,8 @@ export function Screen({ children, title, lead, top, pinned, footer, onRefresh, 
   }, [onRefresh]);
   // A tab screen: pressing its tab again brings the page back to the top.
   const scroller = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
+  // Handed over after every render, so it is right even when the page took the place of its loading state.
+  React.useImperativeHandle(scrollRef, () => scroller.current);
   const lister = React.useRef<{ scrollToOffset: (p: { offset: number; animated?: boolean }) => void } | null>(null);
   const toTop = React.useCallback((animated: boolean) => {
     if (lister.current) lister.current.scrollToOffset({ offset: 0, animated });
@@ -334,10 +336,7 @@ export function Screen({ children, title, lead, top, pinned, footer, onRefresh, 
           {onField ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "45%", backgroundColor: c.bg }} /> : null}
           {listed ?? (scroll ? (
             <ScrollView
-              ref={(r) => {
-                scroller.current = r;
-                if (scrollRef) scrollRef.current = r;
-              }}
+              ref={scroller}
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
               contentInsetAdjustmentBehavior="automatic"
