@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Keyboard, Square } from "lucide-react";
 import { useLiveKitSession, type LkPhase } from "@/lib/voice/use-livekit-session";
-import { useReducedMotion } from "@/lib/motion";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
 const PHASE_LABEL: Record<LkPhase, string> = {

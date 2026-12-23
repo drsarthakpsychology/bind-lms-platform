@@ -10,7 +10,7 @@ import "server-only";
  * The scoring lives in ./strengths-core.ts (pure and tested).
  */
 import { createAdminClient } from "@/lib/supabase/server";
-import { normalise } from "@/lib/learn/engine";
+import { normalise, type LearnState } from "@/lib/learn/engine";
 import { SKILLS_WITH_ITEMS, splitSkill, topicById } from "@/lib/learn/model/topics";
 import { computeLearningProfile } from "@/lib/practice/learning-profile";
 import { SUBJECT_MODULE, SUBJECT_TITLE, isSubject, studyHref } from "@/lib/prep/catalog";
@@ -66,7 +66,8 @@ const LOOKUPS: Lookups = {
   subjectStudyHref: (s) => (isSubject(s) ? studyHref(SUBJECT_MODULE[s], moduleExists) : null),
 };
 
-export async function getStrengthsWeaknesses(userId: string, now = new Date()): Promise<StrengthsWeaknesses> {
+/** `learn`: the learn state the page is reading anyway, so it is read once. Null (that read failed) reads it here. */
+export async function getStrengthsWeaknesses(userId: string, now = new Date(), learn?: Promise<LearnState | null>): Promise<StrengthsWeaknesses> {
   if (!userId) return EMPTY_STRENGTHS;
   let db: ReturnType<typeof createAdminClient>;
   try {
@@ -75,9 +76,13 @@ export async function getStrengthsWeaknesses(userId: string, now = new Date()): 
     return EMPTY_STRENGTHS;
   }
   try {
-    const [skillsRes, learnRes, profile] = await Promise.all([
+    const own = async () => {
+      const r = await db.from("learn_progress").select("state").eq("user_id", userId).maybeSingle();
+      return !r.error && r.data ? normalise(r.data.state) : null;
+    };
+    const [skillsRes, state, profile] = await Promise.all([
       allRows(() => db.from("skill_state").select("skill, theta, n, last_at").eq("user_id", userId).order("skill")),
-      db.from("learn_progress").select("state").eq("user_id", userId).maybeSingle(),
+      learn ? learn.then((s) => s ?? own()) : own(),
       computeLearningProfile(db, userId).catch(() => ({ sessions: 0, dimensions: [] })),
     ]);
     const skills: SkillRowLite[] = (Array.isArray(skillsRes.data) ? skillsRes.data : []).map((r: Record<string, unknown>) => ({
@@ -87,8 +92,8 @@ export async function getStrengthsWeaknesses(userId: string, now = new Date()): 
       lastAt: typeof r.last_at === "string" ? r.last_at : null,
     }));
     const tests: Record<string, TestScore> = {};
-    if (!learnRes.error && learnRes.data) {
-      for (const [m, t] of Object.entries(normalise(learnRes.data.state).study.tests)) tests[m] = { best: t.best, total: t.total };
+    if (state) {
+      for (const [m, t] of Object.entries(state.study.tests)) tests[m] = { best: t.best, total: t.total };
     }
     const scores = scoreTopics(
       { skills, tests, profile: { sessions: profile.sessions, dims: profile.dimensions.map((d) => ({ key: d.key, label: d.label, score: d.score })) } },

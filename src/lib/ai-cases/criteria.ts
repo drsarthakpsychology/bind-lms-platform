@@ -299,17 +299,7 @@ export function dxForTopic(topic: string): string[] {
   return CRITERIA.filter((c) => c.topic === topic).map((c) => c.dx);
 }
 
-export const AI_TOPICS: { id: string; title: string }[] = [
-  { id: "depression", title: "Depression" },
-  { id: "bipolar", title: "Bipolar" },
-  { id: "anxiety", title: "Anxiety" },
-  { id: "ocd", title: "OCD" },
-  { id: "trauma", title: "Trauma & stress" },
-  { id: "psychosis", title: "Psychosis" },
-  { id: "substance", title: "Alcohol & drugs" },
-  { id: "neurocognitive", title: "Delirium & dementia" },
-  { id: "eating", title: "Eating" },
-];
+export { AI_TOPICS } from "./topics";
 
 /** Every rule a diagnosis uses (for the prompt). */
 export function rulesFor(c: DxCriteria): Rule[] {

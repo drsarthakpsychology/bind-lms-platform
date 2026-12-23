@@ -15,6 +15,7 @@ import Certificate from "./achievements/[id]/loading";
 import Attendance from "./attendance/loading";
 import Scan from "./attendance/scan/loading";
 import Clinic from "./clinic/loading";
+import Travel from "./clinic/travel/loading";
 import Courses from "./courses/loading";
 import Material from "./courses/[courseId]/materials/[materialId]/loading";
 import Doubts from "./doubts/loading";
@@ -59,6 +60,7 @@ const ROUTES: [string, () => ReactNode, string?][] = [
   ["attendance", Attendance, "My attendance"],
   ["attendance/scan", Scan, "Scan attendance"],
   ["clinic", Clinic, "Schedule today"],
+  ["clinic/travel", Travel, "Travel"],
   ["courses", Courses],
   ["materials/[materialId]", Material, "Opening the file"],
   ["doubts", Doubts, "Doubts"],

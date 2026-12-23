@@ -2,14 +2,12 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
-import { STATIC_ENTRIES, visibleEntries, type PaletteEntry } from "@/lib/search/palette";
+import type { PaletteEntry } from "@/lib/search/palette";
 import { OPEN_SEARCH_EVENT, searchKey } from "@/lib/search/triggers";
-import { blockedBy } from "@/lib/access/features";
-import { lectureOnlyAllowed } from "@/lib/auth/scope";
 
-// The search itself loads as its own small file after the page is up, so it
-// never slows the first screen.
-const CommandPalette = dynamic(() => import("./command-palette").then((m) => m.CommandPalette), { ssr: false });
+// The search itself, with the menu places it knows, loads as its own small
+// file after the page is up, so it never slows the first screen.
+const PaletteWithPlaces = dynamic(() => import("./palette-with-places").then((m) => m.PaletteWithPlaces), { ssr: false });
 
 /** Where the full list comes from: topics, medicines, Quick Reference and, for admins, students. */
 export const SEARCH_INDEX_URL = "/api/search/index";
@@ -17,9 +15,8 @@ export const SEARCH_INDEX_URL = "/api/search/index";
 type Props = { isAdmin?: boolean; flags?: Record<string, string>; blocked?: string[]; scope?: "full" | "lectures_only" };
 
 /**
- * Light search host, mounted once by the signed-in shell. It holds only the
- * menu places (so search answers at once), loads the search code when the
- * browser is idle, and fetches the full list the first time search opens.
+ * Light search host, mounted once by the signed-in shell. It loads the search
+ * code and the menu places (so search answers at once) when the browser is idle, and fetches the full list the first time search opens.
  * Until the search code is in, it listens for ⌘K, "/" and the top bar's
  * search box itself, so no early tap is lost: search then mounts already open.
  */
@@ -31,16 +28,7 @@ export function PaletteHost({ isAdmin = false, flags = {}, blocked = [], scope =
 
   // Admin side and student side get different lists; a view switch fetches again.
   const key = `${isAdmin ? "a" : "s"}:${scope}`;
-  const blockedKey = blocked.join(",");
-
-  const base = React.useMemo(() => {
-    const allowed = !isAdmin && scope === "lectures_only" ? lectureOnlyAllowed : undefined;
-    const off = blockedKey ? blockedKey.split(",") : [];
-    return visibleEntries(STATIC_ENTRIES, { flags, isAdmin, allowed, blocked: (href) => Boolean(blockedBy(href, off)) });
-  }, [flags, isAdmin, scope, blockedKey]);
-
   const heavy = loaded?.key === key ? loaded.entries : null;
-  const entries = React.useMemo(() => (heavy ? [...base, ...heavy] : base), [base, heavy]);
 
   const loadList = React.useCallback(() => {
     if (heavy || inflight.current === key) return;
@@ -87,5 +75,5 @@ export function PaletteHost({ isAdmin = false, flags = {}, blocked = [], scope =
   }, [mounted]);
 
   if (!mounted) return null;
-  return <CommandPalette entries={entries} defaultOpen={openAtMount} onOpen={loadList} loading={!heavy} admin={isAdmin} />;
+  return <PaletteWithPlaces list={heavy} flags={flags} blocked={blocked} scope={scope} defaultOpen={openAtMount} onOpen={loadList} admin={isAdmin} />;
 }

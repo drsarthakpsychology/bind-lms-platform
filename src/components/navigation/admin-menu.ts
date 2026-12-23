@@ -118,7 +118,7 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
 ];
 
 /** Every row, in menu order. */
-export const ADMIN_MENU_ROWS: AdminMenuRow[] = ADMIN_MENU.flatMap((g) => g.rows);
+export const ADMIN_MENU_ROWS: AdminMenuRow[] = /* @__PURE__ */ ADMIN_MENU.flatMap((g) => g.rows);
 
 /** The rows this admin may open (a View Admin does not get Super Admin pages). */
 export function adminMenuFor(viewOnly: boolean): AdminMenuGroup[] {

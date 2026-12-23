@@ -197,12 +197,13 @@ async function finishedGameToday(userId: string, day: string, ledger: { source: 
  * Today's quests with quiet progress, and pay what was earned: 5 XP per quest
  * and, for all three, 10 XP more plus 2 spare hints. Every payout has a
  * unique ref, so loading this twice never pays twice. Also pays the spare
- * hints for keeping the streak and hitting the daily goal.
+ * hints for keeping the streak and hitting the daily goal. `learn`: the learn
+ * state the page is reading anyway, so it is read once.
  */
-export async function loadQuests(userId: string, now = new Date()): Promise<QuestCard> {
+export async function loadQuests(userId: string, now = new Date(), learn?: Promise<LearnState | null>): Promise<QuestCard> {
   const day = istToday(now);
   const ids = questsFor(userId, day);
-  const [state, ledger] = await Promise.all([learnState(userId), todaysLedger(userId, day)]);
+  const [state, ledger] = await Promise.all([learn ? learn.then((s) => s ?? learnState(userId)) : learnState(userId), todaysLedger(userId, day)]);
   const s = state;
   const quests = questProgress(ids, {
     sectionToday: s ? Object.values(s.study.done).includes(day) : false,

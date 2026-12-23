@@ -45,7 +45,7 @@ import { copyText, readLocal, useLocalJson, writeLocal, writeLocalShared } from 
 import { btnInk, btnPrimary, btnSecondary, card, chip } from "@/lib/games/ui/styles";
 import fx from "@/lib/games/ui/fx.module.css";
 import { AI_CASE_LABEL, AI_CASE_NOTE } from "@/lib/ai-cases/types";
-import { AI_TOPICS } from "@/lib/ai-cases/criteria";
+import { AI_TOPICS } from "@/lib/ai-cases/topics";
 import { RecycleNote } from "@/components/cases/case-mark";
 import { dailyMove, dailyRest, flagAiCaseAction, nextAiCase, nextPractice, type AnyAction, type DailyMeta, type MoveResult } from "./actions";
 import type { WorkupView } from "@/lib/games/daily/workup/view";

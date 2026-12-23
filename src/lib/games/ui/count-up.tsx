@@ -1,7 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { animate, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
+
+/** Fast at first, then easing in to the end (close to cubic-bezier(0.16, 1, 0.3, 1)). */
+const ease = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));
 
 /**
  * A number that counts up to `value` when it changes. The server (and
@@ -23,16 +26,15 @@ export function CountUp({ value, from: start = 0, duration = 0.8, delay = 0, for
       return;
     }
     el.textContent = fmt.current(Math.round(from.current));
-    const controls = animate(from.current, value, {
-      duration,
-      delay,
-      ease: [0.16, 1, 0.3, 1],
-      onUpdate: (v) => {
-        el.textContent = fmt.current(Math.round(v));
-      },
-    });
+    const first = from.current;
     from.current = value;
-    return () => controls.stop();
+    const start = performance.now() + delay * 1000;
+    let frame = requestAnimationFrame(function step(now) {
+      const t = Math.min(1, Math.max(0, (now - start) / (duration * 1000)));
+      el.textContent = fmt.current(Math.round(first + (value - first) * ease(t)));
+      if (t < 1) frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
   }, [value, duration, delay, reduce]);
   return (
     <span ref={ref} className={className} aria-live="polite">

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useReducedMotion } from "@/lib/motion";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { SupportLine } from "../support-line";
 import { BIAS_CASES, BIASES, biasRight } from "@/lib/lab/experiments";
 import { fadeReason, simulateSchedule, type RewardHistory, type Schedule } from "@/lib/lab/scoring";

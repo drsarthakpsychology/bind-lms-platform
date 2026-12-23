@@ -143,7 +143,8 @@ export const ADMIN_PLACES: AdminPlace[] = [
   },
 ];
 
-const ROW = new Map<string, AdminMenuRow>(ADMIN_MENU_ROWS.map((r) => [r.href, r]));
+// Marked pure so a student's page, which never asks for it, leaves the admin menu out.
+const ROW = /* @__PURE__ */ new Map<string, AdminMenuRow>(/* @__PURE__ */ ADMIN_MENU_ROWS.map((r) => [r.href, r]));
 const own = (t: PlaceTab): string[] => [t.href, ...(t.sub ?? []), ...(t.inside ?? [])];
 const under = (path: string, p: string) => path === p || (p !== "/admin" && path.startsWith(`${p}/`));
 
