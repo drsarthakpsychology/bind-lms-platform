@@ -151,7 +151,7 @@ const risk: FigureDef = {
   ),
   labels: [
     L("ask", "Ask directly", 8, 25, "Use plain words, in the person's language. Asking about suicide does not put the idea in their head; many people feel relief at being asked."),
-    L("detail", "Weigh the details", 8, 98, "Plan, intent, access to means (pesticide, pills, a height), past attempts, recent losses, alcohol, hopelessness, and what stops them. Ask family separately too; their account may differ."),
+    L("detail", "Weigh the details", 8, 98, "Plan, intent, whether they have a way within reach, past attempts, recent losses, alcohol, hopelessness, and what stops them. Ask family separately too; their account may differ."),
     L("lower", "Thoughts without a plan", 8, 167, "Still serious. Agree a written safety plan: warning signs, things that help, people to call, how to make means safer. Tell the psychiatrist the same day."),
     L("higher", "Plan, intent or means", 272, 167, "Do not leave the person alone. Tell the psychiatrist now, even mid-session, and involve family to remove means. Confidentiality gives way when life is at risk."),
     L("never", "You are never alone with this", 272, 247, "A trainee never holds suicide risk alone or decides it is low on their own. Write down exactly what was said and what you did."),
