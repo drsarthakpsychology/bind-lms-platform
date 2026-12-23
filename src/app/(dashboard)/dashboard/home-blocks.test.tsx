@@ -70,4 +70,20 @@ describe("Today, Blocks", () => {
     render(<HomeBlocks {...base} clinic="failed" />);
     expect(screen.getByRole("link", { name: /Did not load/ })).toBeInTheDocument();
   });
+  it("a day that is today is the one big tile; otherwise the two dates stand side by side", () => {
+    const size = (name: RegExp) => screen.getByRole("link", { name }).closest("li")!.getAttribute("data-size");
+    const { unmount } = render(<HomeBlocks {...base} />);
+    expect([size(/Next OPD/), size(/Next class/)]).toEqual(["1", "1"]);
+    unmount();
+    const opd = { ...(clinic.opd as object), big: "Today", now: true } as typeof clinic.opd;
+    render(<HomeBlocks {...base} clinic={{ ...clinic, opd }} />);
+    expect([size(/Next OPD/), size(/Next class/)]).toEqual(["2", "1"]);
+    expect(halves() % 2).toBe(0);
+  });
+  it("the class being scanned is not named a second time", () => {
+    const nextClass = { ...clinic.nextClass!, big: "Today", now: true };
+    render(<HomeBlocks {...base} clinic={{ ...clinic, nextClass, scan: { title: "Class 9", open: true, out: false } }} />);
+    expect(screen.queryByRole("link", { name: /Next class/ })).toBeNull();
+    expect(halves() % 2).toBe(0);
+  });
 });

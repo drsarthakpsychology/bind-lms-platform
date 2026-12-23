@@ -2293,6 +2293,8 @@ a.ds-day:active { scale: 0.92; }
   /* The picture slides into its corner, the blocks land one by one. */
   :root:has([data-look="blocks"]) .ds-tile-art { animation: look-art 700ms var(--look-spring) backwards; animation-delay: calc(var(--look-i, 0) * 50ms + 120ms); transition: scale var(--look-release) var(--look-spring), rotate var(--look-release) var(--look-spring); }
   :root:has([data-look="blocks"]) .ds-blocks > [data-on] { animation: look-block 420ms var(--look-spring) backwards; animation-delay: calc(var(--look-i, 0) * 50ms + 260ms + var(--b, 0) * 45ms); }
+  /* Two weeks land day by day. */
+  :root:has([data-look="blocks"]) .ds-days > li { animation: look-row 360ms var(--look-spring) backwards; animation-delay: calc(var(--b, 0) * 18ms + 120ms); }
   @media (hover: hover) {
     :root:has([data-look="blocks"]) a.ds-tile:hover .ds-tile-art { scale: 1.08; rotate: -4deg; }
   }
