@@ -66,8 +66,6 @@ export const fonts = {
   display: "Bricolage-600",
   /** The big IN and OUT words. */
   big: "Bricolage-700",
-  /** The big number on a tile. */
-  big: "Archivo-800",
   wordmark: "Archivo-Wordmark",
   /** Pixel accents: letters and digits. Scores and timers only. */
   pixel: "Silkscreen",

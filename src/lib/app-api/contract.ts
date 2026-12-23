@@ -1180,6 +1180,13 @@ export type NotificationPrefs = {
   studyReminder: boolean;
   /** "HH:MM" India time. */
   studyReminderTime: string;
+  /**
+   * Who makes the study reminder. "server": sent once a day at most, not on a
+   * day already done. "phone" (or missing): the phone makes it itself, as
+   * older apps and an older server do. An app that can leave it to the server
+   * sends "server" with its own changes.
+   */
+  studyReminderBy?: "phone" | "server";
   /** False until the app database step is run: preferences are then kept on the phone only. */
   synced: boolean;
   /** Clinic reminders, each on or off (missing from older servers: all on). */

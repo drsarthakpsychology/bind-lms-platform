@@ -14,12 +14,14 @@ import { Group, Load } from "@/screens/me/parts";
 import { PermissionsSection } from "@/screens/me/permissions";
 import { layout, space, useTheme } from "@/theme";
 
-const TIMES = [
-  { id: "07:00", name: "7 am" },
-  { id: "13:00", name: "1 pm" },
-  { id: "19:00", name: "7 pm" },
-  { id: "21:00", name: "9 pm" },
-];
+/** Every hour from 6 am to 10 pm, in one row that slides. */
+const TIMES = Array.from({ length: 17 }, (_, i) => i + 6).map((h) => ({ id: `${String(h).padStart(2, "0")}:00`, name: `${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? "am" : "pm"}` }));
+
+/** "19:30" to "7:30 pm" (a time picked on the website). */
+const timeName = (t: string) => {
+  const [h = 0, m = 0] = t.split(":").map(Number);
+  return `${h % 12 === 0 ? 12 : h % 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
+};
 
 const REMINDERS_ON: ReminderPrefs = { opdDay: true, sessionSoon: true, scanOut: true, caseLog: true, leaveLow: true };
 
@@ -70,8 +72,10 @@ export function NotificationPrefsBody({ prefs }: { prefs: NotificationPrefs }) {
         if (s === "unavailable" && problem !== "web") toast.show("Phone notifications are not set up in this version of the app yet.");
       }
       if (patch.push === false) await disablePush();
-      if (patch.studyReminder !== undefined || patch.studyReminderTime) await setStudyReminder(patch.studyReminder ?? prefs.studyReminder, patch.studyReminderTime ?? prefs.studyReminderTime);
-      await api.put<NotificationPrefs>("/notifications/preferences", patch);
+      const reminder = patch.studyReminder !== undefined || patch.studyReminderTime !== undefined;
+      // A server that can send the reminder says so (studyReminderBy). It knows what was done on the website too.
+      const saved = await api.put<NotificationPrefs>("/notifications/preferences", reminder && prefs.studyReminderBy ? { ...patch, studyReminderBy: "server" } : patch);
+      if (reminder) await setStudyReminder((patch.studyReminder ?? prefs.studyReminder) && saved?.studyReminderBy !== "server", patch.studyReminderTime ?? prefs.studyReminderTime);
     } catch (e) {
       if (prev) qc.setQueryData(keys.settings, prev);
       toast.show(messageOf(e));
@@ -93,14 +97,14 @@ export function NotificationPrefsBody({ prefs }: { prefs: NotificationPrefs }) {
           <SwitchRow key={r.key} testID={`pref-rem-${r.key}`} title={r.title} meta={r.meta} value={reminders[r.key]} onChange={(v) => void save({ reminders: { [r.key]: v } })} />
         ))}
       </Group>
-      <Group title="A nudge to study" note={prefs.synced ? undefined : "These choices are kept on this phone for now."}>
-        <SwitchRow testID="pref-reminder" title="A daily study reminder" meta="Made on this phone; nothing is sent to us." value={prefs.studyReminder} onChange={(v) => void save({ studyReminder: v })} />
+      <Group title="Study reminder" note={prefs.synced ? undefined : "These choices are kept on this phone for now."}>
+        <SwitchRow testID="pref-reminder" title="Study reminder" meta={prefs.studyReminderBy ? "Once a day, unless you have already studied" : "Once a day"} value={prefs.studyReminder} disabled={Boolean(prefs.studyReminderBy) && (!prefs.push || cannot)} onChange={(v) => void save({ studyReminder: v })} />
       </Group>
       {prefs.studyReminder ? (
         <View style={{ gap: space[2] }}>
           <Label>Remind me at</Label>
           <Stone pad={space[3]}>
-            <Chips label="Remind me at" options={TIMES.some((t) => t.id === prefs.studyReminderTime) ? TIMES : [...TIMES, { id: prefs.studyReminderTime, name: prefs.studyReminderTime }]} value={prefs.studyReminderTime} onChange={(t) => void save({ studyReminderTime: t })} />
+            <Chips scroll label="Remind me at" options={TIMES.some((t) => t.id === prefs.studyReminderTime) ? TIMES : [...TIMES, { id: prefs.studyReminderTime, name: timeName(prefs.studyReminderTime) }]} value={prefs.studyReminderTime} onChange={(t) => void save({ studyReminderTime: t })} />
           </Stone>
         </View>
       ) : null}

@@ -9,7 +9,6 @@ import { refLines } from "@/screens/reference/reference";
 import { AdminActivityScreen } from "@/admin/screens/activity";
 import { AdminPeopleScreen } from "@/admin/screens/people";
 import { AdminStudentsScreen } from "@/admin/screens/students";
-import { BoardScreen } from "@/practise/board";
 import { PostView, WallScreen, type ReplyDraft } from "@/screens/wall/wall";
 import { render } from "./utils";
 
@@ -58,12 +57,6 @@ jest.mock("@/api/map-wall", () => {
   const posts = Array.from({ length: 500 }, (_, i) => ({ id: `w${i}`, content: `Post ${i}`, isAnonymous: false, isFaculty: false, createdAt: new Date().toISOString(), reactions: {}, mine: [], isPinned: false, replies: [] }));
   return { ...actual, useWall: () => uq({ queryKey: ["t-wall"], queryFn: async () => ({ posts }) }) };
 });
-jest.mock("@/practise/api", () => {
-  const actual = jest.requireActual("@/practise/api");
-  const rows = Array.from({ length: 500 }, (_, i) => ({ rank: i + 1, name: `Rank ${i + 1}`, points: 1000 - i, me: false }));
-  return { ...actual, readQuery: () => ({ queryKey: ["t-board"], queryFn: async () => ({ v: 1, board: "league", label: "League", period: "This week", explainer: "", scope: null, rows, me: { rank: null, total: 500 }, raw: {} }) }) };
-});
-
 const drawn = (re: RegExp) => screen.queryAllByTestId(re).length;
 
 describe("500 rows, a window drawn", () => {
@@ -123,13 +116,6 @@ describe("500 rows, a window drawn", () => {
     expect(drawn(/^post-w\d+$/)).toBeLessThan(60);
     expect(screen.queryByTestId("post-w499")).toBeNull();
     expect(screen.getByTestId("wall-write")).toBeTruthy();
-  });
-
-  it("the leaderboard: a window of ranks, with the end below", async () => {
-    await render(<BoardScreen />);
-    await waitFor(() => expect(screen.getByLabelText(/^4\. Rank 4,/)).toBeTruthy());
-    expect(screen.getAllByLabelText(/^\d+\. Rank \d+,/).length).toBeLessThan(60);
-    expect(screen.queryByLabelText(/^500\. Rank 500,/)).toBeNull();
   });
 });
 

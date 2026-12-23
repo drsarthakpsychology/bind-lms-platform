@@ -5,9 +5,8 @@ import { View } from "react-native";
 import { Button, Field, Row, RowsSkeleton, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { FilterChips } from "../kit";
-import { boardPath, type AdminFilter } from "@/practise/board";
 import { readQuery } from "@/practise/api";
-import type { Leaderboard } from "@/practise/contract";
+import type { Leaderboard, LeaderboardAdmin, LeaderboardRow } from "@/practise/contract";
 import { EmptyState, Panel, PlainLoaded, Screen } from "../ui";
 
 /**
@@ -17,9 +16,28 @@ import { EmptyState, Panel, PlainLoaded, Screen } from "../ui";
 const ADMIN_BOARDS = [
   { id: "league", name: "This week" },
   { id: "overall", name: "All time" },
-  { id: "quiz", name: "Games" },
 ] as const;
 type BoardId = (typeof ADMIN_BOARDS)[number]["id"];
+
+export type AdminFilter = { q: string; cohort: string; sort: LeaderboardAdmin["sort"]; page: number };
+
+/** The board's path with the admin query (only what differs from the defaults). Pure. */
+export function boardPath(path: string, f: AdminFilter): string {
+  const qs = new URLSearchParams();
+  if (f.q.trim()) qs.set("q", f.q.trim());
+  if (f.cohort) qs.set("cohort", f.cohort);
+  if (f.sort !== "rank") qs.set("sort", f.sort);
+  if (f.page > 1) qs.set("page", String(f.page));
+  const s = qs.toString();
+  return s ? `${path}?${s}` : path;
+}
+
+/** Under the name: the batch, and the student's other numbers. */
+function under(board: BoardId, r: LeaderboardRow): string {
+  const x = r.extra ?? {};
+  const more = x.last === undefined ? null : board === "league" ? `last week ${String(x.last)}, all time ${String(x.all)}` : `this week ${String(x.now)}, last week ${String(x.last)}`;
+  return [r.title ?? "No batch", more].filter(Boolean).join(" · ");
+}
 
 /** Every student on a board (GET /leaderboards/:board answers an admin with full names, cohorts, search and pages). */
 export function AdminLeaderboardScreen() {
@@ -33,7 +51,7 @@ export function AdminLeaderboardScreen() {
     setF((o) => ({ ...o, page: 1 }));
   };
   // While the next page loads, the last one stays up (no blank).
-  const q = useQuery({ ...readQuery<Leaderboard>(boardPath(`/leaderboards/${board}`, board, f)), placeholderData: (prev) => (prev?.board === board ? prev : undefined) });
+  const q = useQuery({ ...readQuery<Leaderboard>(boardPath(`/leaderboards/${board}`, f)), placeholderData: (prev) => (prev?.board === board ? prev : undefined) });
   const d = q.data;
   const admin = d?.admin;
   return (
@@ -52,7 +70,7 @@ export function AdminLeaderboardScreen() {
                     key={`${r.rank}-${r.name}-${i}`}
                     testID={`board-row-${i}`}
                     title={r.name}
-                    meta={r.title ?? "No cohort"}
+                    meta={under(board, r)}
                     icon={
                       <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: r.rank <= 3 ? c.ink : c.bg, alignItems: "center", justifyContent: "center" }}>
                         <T v="caption" num style={{ color: r.rank <= 3 ? c.bg : c.ink }}>

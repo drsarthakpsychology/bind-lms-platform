@@ -3,18 +3,14 @@ import { View } from "react-native";
 
 import type { Journey, JourneyStat } from "@/api/contract";
 import { useJourney } from "@/api/learn";
-import { RowsSkeleton, Screen, Stone, T, useBigText } from "@/ds";
-import { PixelStar } from "@/moments/parts";
-import { Enter, PixelBurst, ProgressRing, RollingNumber, useNewWins } from "@/motion";
-import { space, useTheme } from "@/theme";
-import { ArrowRight } from "lucide-react-native";
+import { Block, BlockGrid, RowsSkeleton, Screen, T } from "@/ds";
+import { Enter } from "@/motion";
+import { space } from "@/theme";
 import { Load, StatStone } from "./parts";
 
 /**
- * Your level and your numbers (the website's /journey). The level sits on one
- * stone with a ring that draws in; the numbers are small stones in a shelf.
- * A new level, once: the number rolls up from the old one, a pixel star grows
- * behind the ring and a pixel burst pops from it. This is a part of Progress;
+ * Your numbers (the website's /journey): points this week and all time as
+ * tiles, then the rest as small stones in a shelf. This is a part of Progress;
  * /journey opens Progress.
  */
 
@@ -26,43 +22,13 @@ function statValue(s: JourneyStat): string {
   return s.key === "streak" && (raw === "None yet" || raw === "0") ? "Start today" : raw;
 }
 
-/** The level stone. With `onPress` it opens the leaderboard. */
-export function LevelStone({ j, onPress }: { j: Journey; onPress?: () => void }) {
-  const c = useTheme();
-  const big = useBigText();
-  const pct = Math.round(j.levelPct * 100);
-  const levelUp = useNewWins("journey-level", j.level > 1 ? [`level-${j.level}`] : null);
+/** The two numbers of the leaderboard and the days in a row, as tiles. Each opens the leaderboard. */
+export function PointsTiles({ j, onPress }: { j: Journey; onPress?: () => void }) {
   return (
-    <Stone testID="journey-level" pad={space[5]} onPress={onPress} accessibilityLabel={`Level ${j.level}, ${j.title}. ${pct}% of the way to the next level.${j.rank ? ` Number ${j.rank} on the leaderboard.` : ""}`}>
-      {/* Large text: the ring sits over the words, so a long title ("Keen Observer") keeps the stone's width. */}
-      <View style={{ flexDirection: big ? "column" : "row", alignItems: big ? "flex-start" : "center", gap: space[4] }}>
-        <View>
-          <ProgressRing pct={pct} size={84} stroke={7} delay={150} label={`${pct}% to the next level`}>
-            <View style={{ alignItems: "center" }}>
-              <T v="caption" tone="muted">
-                Level
-              </T>
-              <RollingNumber key={levelUp} value={j.level} from={levelUp ? j.level - 1 : undefined} v="h1" />
-            </View>
-          </ProgressRing>
-          <PixelStar fire={levelUp} size={104} />
-          <PixelBurst fire={levelUp} reach={58} />
-        </View>
-        <View style={big ? { alignSelf: "stretch", gap: 2 } : { flex: 1, minWidth: 0, gap: 2 }}>
-          <T v="h2">{j.title || "Curious Mind"}</T>
-          <T v="small" tone="muted" num>
-            {pct}% of the way to level {j.level + 1}
-          </T>
-          {j.points !== null ? (
-            <T v="small" tone="muted" num>
-              {j.points.toLocaleString("en-IN")} points{j.rank ? ` · number ${j.rank} in your batch` : ""}
-            </T>
-          ) : null}
-        </View>
-        {/* Large text: the words take the arrow's room (the whole stone is the button). */}
-        {onPress && !big ? <ArrowRight size={20} color={c.muted} /> : null}
-      </View>
-    </Stone>
+    <BlockGrid testID="journey-points">
+      <Block tone="blue" label="Points this week" big={typeof j.week === "number" ? String(j.week) : undefined} title={typeof j.week === "number" ? undefined : "Open the leaderboard"} onPress={onPress} testID="journey-week" />
+      <Block label="All time" big={j.points !== null ? String(j.points) : undefined} title={j.points !== null ? undefined : "Not counted yet"} note={j.points !== null ? "points" : undefined} onPress={onPress} testID="journey-all" />
+    </BlockGrid>
   );
 }
 
@@ -78,11 +44,11 @@ export function JourneyStats({ stats }: { stats: JourneyStat[] }) {
   );
 }
 
-export function JourneyBody({ j, onLevel }: { j: Journey; onLevel?: () => void }) {
+export function JourneyBody({ j, onPoints }: { j: Journey; onPoints?: () => void }) {
   return (
     <View style={{ gap: space[3] }}>
       <Enter i={0}>
-        <LevelStone j={j} onPress={onLevel} />
+        <PointsTiles j={j} onPress={onPoints} />
       </Enter>
       <Enter i={1}>
         <JourneyStats stats={j.stats} />

@@ -10,6 +10,7 @@ import { layout, space, useTheme } from "@/theme";
 import { pushOnce } from "@/api/prefetch";
 import { useMove } from "../api";
 import { EndPanel, GameFrame, HudLine, MoveError } from "../frame";
+import { BatchResult } from "./batch-result";
 import { AskFirst, Story, Tile } from "../parts";
 import { useReactions } from "../reactions";
 import type { DailyMove, WorkupAction, WorkupView } from "../types";
@@ -50,7 +51,7 @@ export function WorkupCase({ first, mode, caseId, another }: { first: DailyMove 
 type Act = (a: WorkupAction) => void;
 
 /** The board itself, separate from the server calls so it can be tested with any view. */
-export function WorkupBoard({ w, title, pending, error, act, another, xp = 0, streak = null, replay }: { w: WorkupView; title: string; pending: boolean; error: string | null; act: Act; another: () => void; xp?: number; streak?: number | null; /** Investigate any case: kept on this phone only, never saved or paid. */ replay?: { restart: () => void } }) {
+export function WorkupBoard({ w, title, pending, error, act, another, xp = 0, streak = null, batch = null, replay }: { w: WorkupView; title: string; pending: boolean; error: string | null; act: Act; another: () => void; xp?: number; streak?: number | null; /** How the batch did today (the server's own numbers). */ batch?: unknown; /** Investigate any case: kept on this phone only, never saved or paid. */ replay?: { restart: () => void } }) {
   const [draft, setDraft] = React.useState<Draft>(EMPTY);
   const [draftStage, setDraftStage] = React.useState(w.stage);
   if (draftStage !== w.stage) {
@@ -83,6 +84,7 @@ export function WorkupBoard({ w, title, pending, error, act, another, xp = 0, st
         }
       >
         <EndPanel quiet kicker="Debrief" score={String(w.score.total)} scoreOf="100" line={w.ddx?.answer?.name} outcome={w.status === "solved" ? (w.score.total >= 70 ? "won" : "mixed") : "lost"} stats={[...(w.score.reasoning ? [{ label: "Reasoning", value: `${w.score.reasoning.got}/${w.score.reasoning.max}` }] : []), ...(xp ? [{ label: "XP", value: `+${xp}` }] : []), ...(streak !== null ? [{ label: "Days in a row", value: String(streak) }] : [])]}>
+          {batch ? <BatchResult stats={batch} /> : null}
           <Debrief w={w} name={name} />
         </EndPanel>
       </GameFrame>

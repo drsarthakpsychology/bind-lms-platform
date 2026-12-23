@@ -4,6 +4,7 @@ import { PageFrame, Row, RowList, Section } from "@/components/ds";
 import { MiddleTruncate } from "@/components/ui/middle-truncate";
 import { logout } from "@/lib/auth/actions";
 import { ReminderSwitches } from "@/components/settings/reminder-switches";
+import { StudyReminder } from "@/components/settings/study-reminder";
 import type { ReminderPrefs } from "@/lib/app-api/contract";
 import { DisplaySwitches, LearningSwitches, LogOutRow } from "./settings-controls";
 
@@ -19,6 +20,7 @@ export function SettingsV2({
   student,
   whatsappHref,
   reminders,
+  study = null,
   devices = null,
   teamNumber = null,
 }: {
@@ -28,6 +30,8 @@ export function SettingsV2({
   student: boolean;
   whatsappHref: string;
   reminders: ReminderPrefs | null;
+  /** The daily study reminder. Null: the server cannot send it yet (the phone makes its own). */
+  study?: { on: boolean; time: string; phone: boolean } | null;
   /** Admins: the "Devices signed in" section. */
   devices?: React.ReactNode;
   /** Students: "Show my number to my team?" (draws nothing when it does not apply). */
@@ -64,6 +68,12 @@ export function SettingsV2({
       {student ? (
         <Section id="learning" title="Learning">
           <LearningSwitches />
+        </Section>
+      ) : null}
+
+      {student && study ? (
+        <Section id="study-reminder" title="Study reminder">
+          <StudyReminder {...study} />
         </Section>
       ) : null}
 

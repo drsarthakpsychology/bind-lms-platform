@@ -19,15 +19,16 @@ export const DEFAULT_PREFS: Omit<NotificationPrefs, "synced" | "reminders"> = {
   achievements: true,
   studyReminder: false,
   studyReminderTime: "19:00",
+  studyReminderBy: "phone",
 };
 
-type Row = { user_id: string; push: boolean; messages: boolean; doubt_replies: boolean; achievements: boolean; study_reminder: boolean; study_reminder_time: string };
+type Row = { study_from_server?: boolean; user_id: string; push: boolean; messages: boolean; doubt_replies: boolean; achievements: boolean; study_reminder: boolean; study_reminder_time: string };
 
 type Base = Omit<NotificationPrefs, "synced" | "reminders">;
 
 const fromRow = (r: Row | null): Base =>
   r
-    ? { push: r.push, messages: r.messages, doubtReplies: r.doubt_replies, achievements: r.achievements, studyReminder: r.study_reminder, studyReminderTime: r.study_reminder_time }
+    ? { push: r.push, messages: r.messages, doubtReplies: r.doubt_replies, achievements: r.achievements, studyReminder: r.study_reminder, studyReminderTime: r.study_reminder_time, studyReminderBy: r.study_from_server ? "server" : "phone" }
     : { ...DEFAULT_PREFS };
 
 function db() {
@@ -39,18 +40,26 @@ function db() {
 }
 
 const COLS = "user_id, push, messages, doubt_replies, achievements, study_reminder, study_reminder_time";
+/** With the column of 2026_12_23_points.sql. */
+const COLS_NEW = `${COLS}, study_from_server`;
 
-async function loadBase(userId: string): Promise<Base & { synced: boolean }> {
+/** `canServe`: the server can send the study reminder (its database step has run). */
+async function loadBase(userId: string): Promise<Base & { synced: boolean; canServe: boolean }> {
   const d = db();
-  if (!d) return { ...DEFAULT_PREFS, synced: false };
-  const { data, error } = await d.from("app_notification_prefs").select(COLS).eq("user_id", userId).maybeSingle();
-  if (error) return { ...DEFAULT_PREFS, synced: false };
-  return { ...fromRow(data as Row | null), synced: true };
+  if (!d) return { ...DEFAULT_PREFS, synced: false, canServe: false };
+  const read = (cols: string) => d.from("app_notification_prefs").select(cols).eq("user_id", userId).maybeSingle();
+  const full = await read(COLS_NEW);
+  const { data, error } = full.error ? await read(COLS) : full;
+  if (error) return { ...DEFAULT_PREFS, synced: false, canServe: false };
+  const base = fromRow(data as unknown as Row | null);
+  // No choice saved yet: the server is ready to take the reminder.
+  return { ...base, studyReminderBy: full.error ? undefined : base.studyReminderBy, synced: true, canServe: !full.error };
 }
 
 /** Every choice, with the reminder switches (their own table, all on until saved). */
 export async function loadPrefs(userId: string): Promise<NotificationPrefs> {
-  const [base, rem] = await Promise.all([loadBase(userId), loadReminderPrefs(userId)]);
+  const [{ canServe: _c, ...base }, rem] = await Promise.all([loadBase(userId), loadReminderPrefs(userId)]);
+  void _c;
   return { ...base, reminders: rem.prefs };
 }
 
@@ -68,12 +77,14 @@ export async function loadPrefsMany(userIds: string[]): Promise<Map<string, Base
 }
 
 export async function savePrefs(userId: string, input: Partial<Omit<NotificationPrefs, "synced" | "reminders">> & { reminders?: Partial<ReminderPrefs> }): Promise<NotificationPrefs> {
-  const { reminders: remPatch, ...patch } = input;
+  const { reminders: remPatch, studyReminderBy: by, ...patch } = input;
   const reminders = remPatch && Object.keys(remPatch).length ? (await saveReminderPrefs(userId, remPatch)).prefs : (await loadReminderPrefs(userId)).prefs;
   const d = db();
-  const current = await loadBase(userId);
+  const { canServe, ...current } = await loadBase(userId);
   if (!d || !current.synced) return { ...current, ...patch, reminders, synced: false };
   const next = { ...current, ...patch };
+  // An older app changes the reminder without saying "server": its phone makes it, so the server must not.
+  if (canServe && (patch.studyReminder !== undefined || patch.studyReminderTime !== undefined)) next.studyReminderBy = by === "server" ? "server" : "phone";
   const { error } = await d.from("app_notification_prefs").upsert(
     {
       user_id: userId,
@@ -83,6 +94,7 @@ export async function savePrefs(userId: string, input: Partial<Omit<Notification
       achievements: next.achievements,
       study_reminder: next.studyReminder,
       study_reminder_time: next.studyReminderTime,
+      ...(canServe ? { study_from_server: next.studyReminderBy === "server" } : {}),
       updated_at: new Date().toISOString(),
     },
     { onConflict: "user_id" },

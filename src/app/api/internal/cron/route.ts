@@ -128,6 +128,7 @@ async function runTask(task: string, q: URLSearchParams): Promise<NextResponse> 
     case "clinic-reminders": {
       // Smart reminders (every 10 minutes): OPD today, session in 30 minutes,
       // forgot to scan out, log your cases, only 1 leave left. Each is sent once.
+      // Also keeps the weekly points and sends the study reminders.
       // Also checks the delivery receipts of earlier pushes and clears dead phones,
       // and sends again the pushes Expo did not take (a few tries, then given up).
       const [{ runRemindersNow }, { checkReceipts }, { retryFailedPushes }] = await Promise.all([import("@/lib/reminders/run"), import("@/lib/app-api/push-receipts"), import("@/lib/app-api/push-retry")]);
@@ -143,9 +144,14 @@ async function runTask(task: string, q: URLSearchParams): Promise<NextResponse> 
       } catch (e) {
         rounds = { ok: false, error: e instanceof Error ? e.message : String(e) };
       }
+      // The kept weekly totals, then the study reminder at each student's own time.
+      // In their own try, so they never stop the clinic reminders.
+      const own = async (run: () => Promise<unknown>) => run().catch((e: unknown) => ({ ok: false, error: e instanceof Error ? e.message : String(e) }));
+      const points = await own(async () => (await import("@/lib/points/keep")).keepWeeklyPoints());
+      const study = await own(async () => (await import("@/lib/reminders/study-run")).runStudyReminders());
       // A missing database step is reported in the note, not as a failure
       // (this runs every 10 minutes; a crash still answers 500).
-      return cronResponse(task, { ...report, receipts, pushRetry, rounds, errors: [] });
+      return cronResponse(task, { ...report, receipts, pushRetry, rounds, points, study, errors: [] });
     }
     case "task-reminders": {
       // Lecture tasks (every 30 minutes): "due tomorrow" and "due now" to must-do

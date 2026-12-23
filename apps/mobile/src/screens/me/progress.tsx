@@ -13,7 +13,7 @@ import { openTarget } from "@/nav/targets";
 import { layout, space, useTheme } from "@/theme";
 import { dateLabel } from "@/clinic/logic";
 import { Badge, BadgeSheet, stillToEarn } from "./certificates";
-import { JourneyStats, LevelStone } from "./journey";
+import { JourneyStats, PointsTiles } from "./journey";
 import { Group, HubSkeleton, IconPatch, Load, QuietNote, Rise, StatStone } from "./parts";
 
 /**
@@ -204,7 +204,7 @@ export function ProgressScreen() {
               {showJourney && j.data ? (
                 <>
                   <Enter i={0}>
-                    <LevelStone j={j.data} onPress={showBoard ? () => pushOnce("/game/leaderboard") : undefined} />
+                    <PointsTiles j={j.data} onPress={showBoard ? () => pushOnce("/game/leaderboard") : undefined} />
                   </Enter>
                   <Enter i={1}>
                     <JourneyStats stats={j.data.stats} />

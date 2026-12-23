@@ -50,7 +50,7 @@ export function hub(): C.PractiseHubData {
       row("comorbid", "Comorbid", "A card duel. Build a diagnosis; block your rival with rule-outs.", "game", game("comorbid", "/games/comorbid")),
     ],
     prep: [row("prep", "Exam Prep", "Questions with answers and explanations", "prep", practice("prep", "/prep"))],
-    boards: [row("league", "League", "Points from everything you practise, this week", "board", { screen: "unknown", web: "/leaderboard" }, { trailing: "This week" }), row("quiz", "Games board", "Your best game scores", "board", { screen: "unknown", web: "/games/leaderboard" }, { trailing: "This week" })],
+    boards: [row("league", "Leaderboard", "This week, most improved and OPD teams", "board", { screen: "unknown", web: "/leaderboard" })],
     newCases: { practice: "120+ new cases", games: null },
     resume: null,
   };
@@ -231,6 +231,44 @@ export function board(id: string): C.Leaderboard {
   return { v: 1, board: id, label: label[id]!, period: id === "overall" ? "All time" : "This week", explainer: id === "league" ? "Points from everything you practise. Monday to Sunday." : "Your best scores this week.", scope: "Your cohort only. First name and initial.", rows, me: { rank: 2, total: rows.length }, raw: {} };
 }
 
+let nameHidden = false;
+export function hideName(hide: boolean): { hidden: boolean } {
+  nameHidden = hide;
+  return { hidden: hide };
+}
+
+/** The one leaderboard: a Wednesday, a student in the lower half, two teams. */
+export function points(): C.PointsBoard {
+  const part = (key: string, title: string, line: string, got: number, max: number) => ({ key, title, line, points: got, max });
+  const day = (d: number, state: "done" | "rest" | "today" | "later") => ({ day: `2026-12-${d}`, state });
+  return {
+    v: 1,
+    weekLine: "New week in 5 days",
+    batch: "Cohort Two",
+    me: {
+      week: 34,
+      weekMax: 100,
+      allTime: 212,
+      parts: [
+        part("questions", "Right the first time", "Hard question 4, medium 2, easy 1. The daily case is 4.", 14, 35),
+        part("days", "Coming regularly", "5 for each day you study or attend, up to 5 days.", 10, 25),
+        part("cases", "OPD cases", "10 for each accepted case, up to 2.", 0, 20),
+        part("attendance", "Attendance", "10 for each class or OPD day, up to 2.", 10, 20),
+      ],
+      hidden: nameHidden,
+      canHide: true,
+    },
+    notes: ["Every week starts at zero on Monday.", "Easy questions stop at 10 points a week.", "Answering the same question again adds nothing."],
+    streak: { days: 6, todayDone: false, restLeft: false, week: [day(21, "done"), day(22, "rest"), day(23, "today"), day(24, "later"), day(25, "later"), day(26, "later"), day(27, "later")] },
+    boards: [
+      { id: "week", name: "This week", about: "Points since Monday, out of 100.", rows: [{ rank: 1, name: "Diya P.", points: 82, me: false }, { rank: 2, name: "Kabir R.", points: 71, me: false }, { rank: 3, name: "A classmate", points: 64, me: false }, { rank: null, name: "Meera S.", points: 38, me: false, gap: true }, { rank: null, name: "Ananya M.", points: 34, me: true }, { rank: null, name: "Rohan D.", points: 30, me: false }], line: "4 points to the next place.", empty: "The board fills up as your batch earns points this week." },
+      { id: "improved", name: "Most improved", about: "How far you moved from your own usual week towards 100. Everyone starts from their own level.", rows: [], line: "Your usual week is 40 points. 11 more points and you are on this board.", empty: "Nobody has passed their usual week yet. It is early." },
+      { id: "teams", name: "OPD teams", about: "Average points a member this week, so team size does not matter.", rows: [{ rank: 1, name: "Team Cortex", points: 48.2, me: true }, { rank: 2, name: "Team Pons", points: 41, me: false }], line: null, empty: "Teams show here once their members earn points this week." },
+    ],
+    winners: [{ id: "week", label: "Most points", names: ["Kabir R."] }, { id: "teams", label: "Best OPD team", names: ["Team Pons"] }],
+  };
+}
+
 const ADMIN_COHORTS = [
   { id: "c1", name: "Cohort One" },
   { id: "c2", name: "Cohort Two" },
@@ -252,7 +290,7 @@ export function adminBoard(id: string, q: URLSearchParams): C.Leaderboard {
   const size = 50;
   const pages = Math.max(1, Math.ceil(found.length / size));
   const page = Math.min(pages, Math.max(1, Number(q.get("page")) || 1));
-  const rows = found.slice((page - 1) * size, page * size).map((s) => ({ rank: s.rank, name: s.name, points: s.points, me: false, title: s.cohort.name, extra: { level: 1, hours: 0, tier: "Neuron", xp: s.points } }));
+  const rows = found.slice((page - 1) * size, page * size).map((s) => ({ rank: s.rank, name: s.name, points: s.points, me: false, title: s.cohort.name, extra: { now: s.points, last: 40, all: s.points + 40 } }));
   return { ...base, scope: `${cohort ? ADMIN_COHORTS.find((c) => c.id === cohort)!.name : "All cohorts"}. Every student, full names.`, rows, me: { rank: null, total: ranked.length }, admin: { page, pages, size, total: ranked.length, matched: found.length, q: needle, cohort, sort, dir: "asc", cohorts: ADMIN_COHORTS } };
 }
 

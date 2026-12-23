@@ -17,7 +17,8 @@ import { uiV2Role } from "@/lib/ui/v2-server";
 import { LEGAL } from "@/lib/legal-constants";
 import { SettingsV2 } from "./settings-v2";
 import { ReminderSwitches } from "@/components/settings/reminder-switches";
-import { loadReminderPrefs } from "@/lib/reminders/prefs";
+import { activePushTargets } from "@/lib/app-api/devices";
+import { loadPrefs } from "@/lib/app-api/prefs";
 import { loadMyDevices } from "@/lib/auth/my-devices";
 import { DevicesSection } from "./devices-section";
 import { TeamNumberSetting } from "@/components/clinic/team/number-setting";
@@ -46,7 +47,10 @@ export default async function SettingsPage() {
 
   const { email, role } = session.profile;
   const roleLabel = ROLE_LABEL[role] ?? role;
-  const reminders = role === "student" ? (await loadReminderPrefs(session.profile.id)).prefs : null;
+  const [prefs, phones] = role === "student" ? await Promise.all([loadPrefs(session.profile.id), activePushTargets([session.profile.id]).catch(() => [])]) : [null, []];
+  const reminders = prefs?.reminders ?? null;
+  // Shown once the server can send it (studyReminderBy is there); until then the phone makes its own.
+  const study = prefs?.studyReminderBy ? { on: prefs.studyReminder && prefs.studyReminderBy === "server", time: prefs.studyReminderTime, phone: prefs.push && phones.length > 0 } : null;
   // Admins only: their browsers and phones (students never see this).
   const myDevices = await loadMyDevices(session.profile).catch(() => null);
   const devices = myDevices ? <DevicesSection lines={myDevices.lines} browsersReady={myDevices.browsersReady} /> : null;
@@ -60,6 +64,7 @@ export default async function SettingsPage() {
         student={role === "student"}
         whatsappHref={`https://wa.me/${LEGAL.phone.replace(/[^\d]/g, "")}`}
         reminders={reminders}
+        study={study}
         devices={devices}
         teamNumber={role === "student" ? <TeamNumberSetting /> : null}
       />

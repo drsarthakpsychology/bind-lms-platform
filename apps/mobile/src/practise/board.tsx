@@ -1,80 +1,76 @@
-import { useQuery } from "@tanstack/react-query";
-import { pushOnce } from "@/api/prefetch";
-import { Stack, useLocalSearchParams } from "expo-router";
-import { ArrowRight, ShoppingBag } from "lucide-react-native";
+import { useQueryClient } from "@tanstack/react-query";
+import { Stack } from "expo-router";
+import { Check, Crown, Moon, ShoppingBag, TrendingUp, Users } from "lucide-react-native";
 import * as React from "react";
-import { View } from "react-native";
+import { View, type ViewStyle } from "react-native";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring } from "react-native-reanimated";
 
-import { Button, Chips, Field, FieldCard, QuietEmpty, RowsSkeleton, Screen, screenList, StillTrying, Stone, T } from "@/ds";
-import { RollingNumber } from "@/motion";
-import { RankUp, useRankUp } from "./rank-up";
-import { IconPatch, QuietError, Rise } from "@/screens/me/parts";
-import { fonts, layout, space, useTheme } from "@/theme";
+import { AdminLeaderboardScreen } from "@/admin/screens/leaderboard";
+import { messageOf } from "@/api/errors";
+import { pushOnce } from "@/api/prefetch";
 import { useMe } from "@/api/queries";
-import { isSoon, readQuery } from "./api";
-import type { Leaderboard, LeaderboardAdmin, LeaderboardRow } from "./contract";
+import { api } from "@/auth";
+import { Block, BlockGrid, BlockLink, Row, RowList, Screen, Section, Sheet, Skeleton, SkeletonGroup, StillTrying, SwitchRow, T, TabRow } from "@/ds";
+import { toast } from "@/ds/toast";
+import { Enter, ProgressFill, RollingNumber, springs, useFirstActive } from "@/motion";
+import { QuietError } from "@/screens/me/parts";
+import { fonts, layout, space, useTheme } from "@/theme";
+import { isSoon, readQuery, useRead } from "./api";
+import type { PointsBoard, PointsRow } from "./contract";
+import { RankUp, useRankUp } from "./rank-up";
 import { SoonState } from "./soon";
 
-/** The boards the server keeps (GET /leaderboards/:board and /leaderboards/games/:game). */
-const BOARDS = [
-  { id: "league", name: "League", path: "/leaderboards/league" },
-  { id: "quiz", name: "Games", path: "/leaderboards/quiz" },
-  { id: "overall", name: "All time", path: "/leaderboards/overall" },
-  { id: "rx", name: "Rx Detective", path: "/leaderboards/games/rx" },
-  { id: "mse", name: "MSE Lab", path: "/leaderboards/games/mse" },
-  { id: "comorbid", name: "Comorbid", path: "/leaderboards/games/comorbid" },
-];
+/**
+ * The leaderboard (the website's /leaderboard, GET /leaderboards/points).
+ * Mine first: points this week, all time, days in a row. Then one board with
+ * three tabs. The first three stand on towers, one block for every ten points,
+ * so the towers grow through the week; after them only me and the people beside
+ * me. All three tabs come in one answer, so a tab answers at once.
+ */
+const PATH = "/leaderboards/points";
 
-/** The boards that answer an admin with every student (search, cohort, sort, pages). */
-const ADMIN_BOARDS = new Set(["league", "quiz", "overall"]);
-
-export type AdminFilter = { q: string; cohort: string; sort: LeaderboardAdmin["sort"]; page: number };
-const NO_FILTER: AdminFilter = { q: "", cohort: "", sort: "rank", page: 1 };
-
-/** The board's path with the admin query (only what differs from the defaults). Pure. */
-export function boardPath(path: string, board: string, f: AdminFilter): string {
-  if (!ADMIN_BOARDS.has(board)) return path;
-  const qs = new URLSearchParams();
-  if (f.q.trim()) qs.set("q", f.q.trim());
-  if (f.cohort) qs.set("cohort", f.cohort);
-  if (f.sort !== "rank") qs.set("sort", f.sort);
-  if (f.page > 1) qs.set("page", String(f.page));
-  const s = qs.toString();
-  return s ? `${path}?${s}` : path;
+/** One square of a tower or of the week: it drops into its place on a spring. Reduce Motion: it is simply there. */
+function Drop({ i, style, children }: { i: number; style: ViewStyle; children?: React.ReactNode }) {
+  const reduce = useReducedMotion();
+  const seen = useFirstActive();
+  const v = useSharedValue(reduce ? 1 : 0);
+  React.useEffect(() => {
+    if (!reduce && !seen) return;
+    v.set(reduce ? 1 : withDelay(140 + i * 40, withSpring(1, springs.snappy)));
+  }, [reduce, seen, i, v]);
+  const move = useAnimatedStyle(() => ({ opacity: Math.min(1, v.value * 2), transform: [{ translateY: (1 - v.value) * -14 }, { scale: 0.6 + v.value * 0.4 }] }));
+  return <Animated.View style={[style, move]}>{children}</Animated.View>;
 }
 
-/** The small line under a name on the admin board: cohort, then the board's own numbers. */
-function adminMeta(board: string, r: LeaderboardRow): string {
-  const x = r.extra ?? {};
-  const own = board === "league" ? `${String(x.tier ?? "Neuron")} league` : board === "quiz" ? `${Number(x.xp ?? 0)} XP all time` : board === "overall" ? `Level ${Number(x.level ?? 1)} · ${Number(x.hours ?? 0)} h` : null;
-  return [r.title ?? "No cohort", own].filter(Boolean).join(" · ");
+const DAY = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const SAY = { done: "done", rest: "rest day", missed: "missed", today: "today", later: "to come" } as const;
+
+/** Under the days in a row: what today still needs, never a warning. */
+export function streakWords(s: PointsBoard["streak"]): string {
+  if (s.days === 0) return "Study, a class or an OPD day starts it.";
+  if (s.todayDone) return "Today is done.";
+  return s.restLeft ? "Today is still open. One rest day a week is free." : "Today is still open.";
 }
 
-/** The first three, as steps that rise: second, first, third. The first step is the lime one. */
-function Podium({ rows }: { rows: LeaderboardRow[] }) {
+/** This week as seven squares. One missed day a week is a rest day, so it never looks like a failure. */
+function WeekStrip({ s }: { s: PointsBoard["streak"] }) {
   const c = useTheme();
-  const order = [rows[1], rows[0], rows[2]].filter(Boolean) as LeaderboardRow[];
-  const H: Record<number, number> = { 1: 104, 2: 80, 3: 64 };
   return (
-    <View testID="board-podium" style={{ flexDirection: "row", alignItems: "flex-end", gap: space[2] }}>
-      {order.map((r, i) => {
-        const first = r.rank === 1;
+    <View accessible accessibilityLabel={s.week.map((d, i) => `${DAY[i]} ${SAY[d.state]}`).join(", ")} style={{ flexDirection: "row", gap: 6 }} testID="week-strip">
+      {s.week.map((d, i) => {
+        const box: ViewStyle = { height: 32, borderRadius: 7, alignItems: "center", justifyContent: "center", backgroundColor: d.state === "done" ? c.brand : d.state === "rest" || d.state === "today" ? c.bg : c.hairline, borderWidth: d.state === "today" ? 2 : 0, borderColor: c.accent };
         return (
-          <View key={`${r.rank}-${r.name}`} testID={r.me ? "board-you" : undefined} accessible accessibilityLabel={`${r.rank}. ${r.name}${r.me ? " (you)" : ""}, ${r.points} points`} style={{ flex: 1, gap: space[2] }}>
-            <View style={{ alignItems: "center", gap: 2 }}>
-              <T v="bodyStrong" center numberOfLines={1} tone={r.me ? "link" : "ink"}>
-                {r.name}
-              </T>
-              <T v="caption" tone="muted" center>
-                {r.me ? "You" : " "}
-              </T>
-            </View>
-            <Rise i={i * 3} h={H[r.rank] ?? 64} radius={layout.radius} color={first ? c.lime : c.card} style={{ alignItems: "center", justifyContent: "center", gap: 2 }}>
-              <T maxFontSizeMultiplier={1.2} style={{ fontFamily: fonts.big, fontSize: first ? 30 : 24, lineHeight: first ? 32 : 26, color: first ? c.onLime : c.ink }} num>
-                {r.rank}
-              </T>
-              <RollingNumber v="small" value={r.points} format={(n) => n.toLocaleString("en-IN")} style={{ color: first ? c.onLime : c.muted, fontFamily: fonts.semibold }} />
-            </Rise>
+          <View key={d.day} style={{ flex: 1, gap: 4 }}>
+            {d.state === "done" ? (
+              <Drop i={i} style={box}>
+                <Check size={16} color={c.onBrand} strokeWidth={3} />
+              </Drop>
+            ) : (
+              <View style={box}>{d.state === "rest" ? <Moon size={16} color={c.accent} /> : null}</View>
+            )}
+            <T v="caption" center tone={d.state === "today" ? "ink" : "muted"}>
+              {DAY[i]![0]}
+            </T>
           </View>
         );
       })}
@@ -82,133 +78,270 @@ function Podium({ rows }: { rows: LeaderboardRow[] }) {
   );
 }
 
+const place = (n: number) => (n === 1 ? "1st" : n === 2 ? "2nd" : n === 3 ? "3rd" : `${n}th`);
+const sayRow = (r: PointsRow, unit: string) => `${r.rank ? `${place(r.rank)}. ` : ""}${r.name}${r.me ? " (you)" : ""}, ${r.points}${unit === "%" ? " percent" : " points"}`;
 
-/** One rank on a board. The rows sit in one soft card: the first and last round its corners. */
-function BoardLine({ r, board, admin, first, last }: { r: LeaderboardRow; board: string; admin: boolean; first: boolean; last: boolean }) {
+/** One of the first three, on one block for every ten points. */
+function Tower({ r, unit, at }: { r: PointsRow; unit: string; at: number }) {
   const c = useTheme();
-  const round = layout.radius;
+  const top = r.rank === 1;
+  const n = Math.max(1, Math.min(10, Math.round(r.points / 10)));
+  const numeral = { fontFamily: fonts.big, fontSize: top ? 34 : 24, lineHeight: top ? 38 : 28, color: c.ink };
   return (
-    <View
-      accessible
-      accessibilityLabel={`${r.rank}. ${r.name}${r.me ? " (you)" : ""}, ${r.points} points`}
-      style={{ minHeight: layout.row, flexDirection: "row", alignItems: "center", gap: space[3], paddingHorizontal: space[5], backgroundColor: r.me ? c.areas.me.wash : c.card, borderTopLeftRadius: first ? round : 0, borderTopRightRadius: first ? round : 0, borderBottomLeftRadius: last ? round : 0, borderBottomRightRadius: last ? round : 0 }}
-      testID={r.me ? "board-you" : undefined}
-    >
-      <T v="bodyStrong" numberOfLines={1} tone="muted" style={{ minWidth: 34, flexShrink: 0, color: r.me ? c.areas.me.deep : c.muted }} num>
-        {r.rank}
-      </T>
-      {admin ? (
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <T v="bodyStrong" numberOfLines={1}>
-            {r.name}
-          </T>
-          <T v="caption" tone="muted" numberOfLines={1}>
-            {adminMeta(board, r)}
-          </T>
-        </View>
+    <View testID={r.me ? "board-you" : undefined} accessible accessibilityLabel={sayRow(r, unit)} style={{ flex: 1, gap: space[2], alignItems: "center" }}>
+      {Number.isInteger(r.points) ? (
+        <RollingNumber value={r.points} suffix={unit} cap={1.2} style={numeral} />
       ) : (
-        <T v="bodyStrong" style={{ flex: 1, minWidth: 0, color: r.me ? c.areas.me.deep : c.ink }}>
-          {r.me ? `${r.name} (you)` : r.name}
+        <T num maxFontSizeMultiplier={1.2} style={numeral}>
+          {r.points}
         </T>
       )}
-      <T v="bodyStrong" numberOfLines={1} style={{ flexShrink: 0, color: r.me ? c.areas.me.deep : c.ink }} num>
-        {r.points.toLocaleString("en-IN")}
-      </T>
+      <View style={{ alignSelf: "stretch", flexDirection: "column-reverse", gap: 3 }}>
+        {Array.from({ length: n }, (_, b) => (
+          <Drop key={b} i={b + at * 2} style={{ height: 14, borderRadius: 4, backgroundColor: top ? c.brand : c.areas.practise.wash, borderWidth: top ? 0 : 1.5, borderColor: c.accent }} />
+        ))}
+      </View>
+      <View style={{ alignItems: "center" }}>
+        <T v="bodyStrong" center tone={r.me ? "link" : "ink"} numberOfLines={2}>
+          {r.me ? "You" : r.name}
+        </T>
+        <T v="caption" tone="muted" center>
+          {r.note ?? place(r.rank ?? 1)}
+        </T>
+      </View>
     </View>
   );
 }
 
-/** A board: your cohort only, first name and initial. You are marked. Admins see every student, with search and pages. */
-export function BoardScreen() {
+function Line({ r, unit, i }: { r: PointsRow; unit: string; i: number }) {
   const c = useTheme();
-  const p = useLocalSearchParams<{ board?: string; game?: string }>();
-  const want = p.board ?? p.game;
-  const [board, setBoardRaw] = React.useState(want && BOARDS.some((g) => g.id === want) ? want : "league");
-  const [filter, setFilter] = React.useState<AdminFilter>(NO_FILTER);
-  const [draft, setDraft] = React.useState("");
-  const setBoard = (b: string) => {
-    setBoardRaw(b);
-    setFilter((f) => ({ ...f, page: 1 }));
-  };
-  // While the next page or search loads, the last page of the same board stays up (no blank, the search box keeps focus).
-  const q = useQuery({ ...readQuery<Leaderboard>(boardPath(BOARDS.find((b) => b.id === board)!.path, board, filter)), placeholderData: (prev) => (prev?.board === board ? prev : undefined) });
-  const d = q.data;
-  const admin = d?.admin;
-  const patch = (x: Partial<AdminFilter>) => setFilter((f) => ({ ...f, page: 1, ...x }));
-  const canShop = useMe().data?.role === "student";
-  const podium = !admin && d && d.rows.length >= 3 && d.rows[0]?.rank === 1;
-  const rest = d ? (podium ? d.rows.slice(3) : d.rows) : [];
-  const mine = d && !admin && d.me.rank ? { title: `You are number ${d.me.rank} of ${d.me.total}`, meta: d.period } : null;
-  // Climbed since the last look at this board (same week): said once, under the student's place.
-  const up = useRankUp(board, mine && d ? d.period : null, mine && d ? d.me.rank : null);
-  // The ranks are one virtualised list: only the rows on screen are drawn, however many students a board has.
-  const list = screenList<LeaderboardRow>({
-    data: rest,
-    keyOf: (r) => `${r.rank}-${r.name}`,
-    render: (r, i) => (
-      <BoardLine r={r} board={board} admin={!!admin} first={i === 0} last={i === rest.length - 1} />
-    ),
-    after: (
-      <>
-      {admin && admin.matched ? (
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space[3] }} testID="board-pager">
-            {admin.page > 1 ? <Button kind="quiet" full={false} label="Back" onPress={() => setFilter((f) => ({ ...f, page: admin.page - 1 }))} testID="board-prev" /> : <View />}
-            <T v="small" tone="muted" num>
-              {`Page ${admin.page} of ${admin.pages} · ${admin.matched} ${admin.matched === 1 ? "student" : "students"}`}
-            </T>
-            {admin.page < admin.pages ? <Button kind="quiet" full={false} label="Next" onPress={() => setFilter((f) => ({ ...f, page: admin.page + 1 }))} testID="board-next" /> : <View />}
-          </View>
-        ) : null}
-        {d?.explainer ? (
-          <T v="small" tone="muted" style={{ paddingHorizontal: space[1] }}>
-            {d.explainer}
+  const fg = r.me ? c.onBrand : c.ink;
+  return (
+    <Enter i={i + 3}>
+      <View testID={r.me ? "board-you" : undefined} accessible accessibilityLabel={sayRow(r, unit)} style={{ minHeight: layout.row, flexDirection: "row", alignItems: "center", gap: space[3], paddingHorizontal: space[4], paddingVertical: space[2], borderRadius: layout.radiusLg, backgroundColor: r.me ? c.brand : c.card }}>
+        {r.rank !== null ? (
+          <T v="bodyStrong" num style={{ minWidth: 28, color: fg, fontFamily: fonts.big }}>
+            {r.rank}
           </T>
         ) : null}
-        {canShop && !admin ? (
-          <Stone quiet grow={() => pushOnce("/shop")} testID="board-shop" accessibilityLabel="XP shop. Spend what you earn on name frames, titles and a streak repair">
-            <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
-              <IconPatch icon={ShoppingBag} area="home" />
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <T v="bodyStrong">XP shop</T>
-                <T v="small" tone="muted">
-                  Spend what you earn on name frames and titles
-                </T>
-              </View>
-              <ArrowRight size={20} color={c.muted} />
-            </View>
-          </Stone>
-        ) : null}
-      </>
-    ),
-  });
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <T v="bodyStrong" style={{ color: fg }}>
+            {r.me ? `${r.name} (you)` : r.name}
+          </T>
+          {r.note ? (
+            <T v="caption" style={{ color: r.me ? c.onBrand : c.muted }}>
+              {r.note}
+            </T>
+          ) : null}
+        </View>
+        <T v="bodyStrong" num style={{ color: fg, fontFamily: fonts.big }}>
+          {`${r.points}${unit}`}
+        </T>
+      </View>
+    </Enter>
+  );
+}
+
+function Rows({ rows, unit }: { rows: PointsRow[]; unit: string }) {
+  const c = useTheme();
+  const first = rows.slice(0, 3).filter((r) => r.rank !== null && r.rank <= 3);
+  const rest = rows.slice(first.length);
+  const steps = [first[1], first[0], first[2]].filter((r): r is PointsRow => !!r);
   return (
-    <Screen list={list} testID="board" title={d?.label ?? "Leaderboard"} lead={d ? [mine ? null : d.period, d.scope].filter(Boolean).join(" · ") || undefined : undefined} gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} field={mine ? (
-        <View style={{ gap: space[3] }}>
-          <FieldCard testID="board-mine" live title={mine.title} meta={mine.meta} />
-          <RankUp key={`${board}-${up}`} places={up} />
+    <View style={{ gap: space[4] }}>
+      <View testID="board-podium" style={{ flexDirection: "row", alignItems: "flex-end", gap: space[3] }}>
+        {steps.map((r, i) => (
+          <Tower key={i} r={r} unit={unit} at={i} />
+        ))}
+      </View>
+      {rest.length ? (
+        <View style={{ gap: 6 }}>
+          {rest.map((r, i) => (
+            <React.Fragment key={i}>
+              {r.gap ? (
+                <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: "row", justifyContent: "center", gap: 4, paddingVertical: 4 }}>
+                  {[0, 1, 2].map((d) => (
+                    <View key={d} style={{ width: 6, height: 6, borderRadius: 2, backgroundColor: c.muted }} />
+                  ))}
+                </View>
+              ) : null}
+              <Line r={r} unit={unit} i={i} />
+            </React.Fragment>
+          ))}
         </View>
-      ) : undefined}>
+      ) : null}
+    </View>
+  );
+}
+
+/** Before anyone has points: three empty places, waiting. */
+function Waiting({ text }: { text: string }) {
+  const c = useTheme();
+  return (
+    <View testID="board-empty" style={{ gap: space[4] }}>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: "row", alignItems: "flex-end", gap: space[3] }}>
+        {[2, 3, 1].map((n) => (
+          <View key={n} style={{ flex: 1, gap: 3 }}>
+            {Array.from({ length: n }, (_, b) => (
+              <View key={b} style={{ height: 14, borderRadius: 4, backgroundColor: c.hairline }} />
+            ))}
+          </View>
+        ))}
+      </View>
+      <T>{text}</T>
+    </View>
+  );
+}
+
+function PointsSheet({ open, onClose, d }: { open: boolean; onClose: () => void; d: PointsBoard }) {
+  return (
+    <Sheet open={open} onClose={onClose} title="How points work" testID="points-sheet">
+      <View style={{ gap: space[5] }}>
+        {d.me.parts.map((p, i) => (
+          <View key={p.key} accessible accessibilityLabel={`${p.title}: ${p.points} of ${p.max} this week. ${p.line}`} style={{ gap: space[1] }}>
+            <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: space[3] }}>
+              <T v="bodyStrong" style={{ flex: 1 }}>
+                {p.title}
+              </T>
+              <T v="small" num>
+                {`${p.points} of ${p.max}`}
+              </T>
+            </View>
+            <T v="small" tone="muted">
+              {p.line}
+            </T>
+            <ProgressFill pct={(p.points / p.max) * 100} height={6} delay={200 + i * 60} />
+          </View>
+        ))}
+        <View style={{ gap: space[1] }}>
+          {d.notes.map((n) => (
+            <T key={n} v="small">
+              {n}
+            </T>
+          ))}
+        </View>
+      </View>
+    </Sheet>
+  );
+}
+
+const WIN_ICON = { week: Crown, improved: TrendingUp, teams: Users } as const;
+
+/** Drawn from one answer; the parts below the tabs change with the tab, nothing is asked again. */
+export function PointsView({ d, onHide }: { d: PointsBoard; onHide: (hide: boolean) => void }) {
+  const c = useTheme();
+  const [tab, setTab] = React.useState<PointsBoard["boards"][number]["id"]>("week");
+  const [how, setHow] = React.useState(false);
+  const board = d.boards.find((b) => b.id === tab) ?? d.boards[0];
+  const myPlace = d.boards.find((b) => b.id === "week")?.rows.find((r) => r.me)?.rank ?? null;
+  // Climbed since the last look, this week: said once. The Monday of the week keeps last week's place out of it.
+  const up = useRankUp("week", d.streak.week[0]?.day, myPlace);
+  return (
+    <>
+      <BlockGrid testID="points-tiles">
+        <Block tone="blue" label="This week" big={String(d.me.week)} note={`of ${d.me.weekMax}`} testID="points-week">
+          <ProgressFill pct={(d.me.week / d.me.weekMax) * 100} height={6} delay={300} color={c.onBrand} track="rgba(255,255,255,0.28)" />
+        </Block>
+        <Block label="All time" big={String(d.me.allTime)} note="every week added up" testID="points-all" />
+        <Block wide label="Days in a row" big={String(d.streak.days)} note={streakWords(d.streak)} testID="points-streak">
+          <WeekStrip s={d.streak} />
+        </Block>
+        <BlockLink label="How points work" onPress={() => setHow(true)} testID="points-how" />
+      </BlockGrid>
+      <PointsSheet open={how} onClose={() => setHow(false)} d={d} />
+
+      {board ? (
+        <View style={{ gap: space[5] }}>
+          <TabRow tabs={d.boards.map((b) => ({ id: b.id, name: b.name }))} value={board.id} onChange={setTab} />
+          <View key={board.id} style={{ gap: space[5] }} testID={`board-${board.id}`}>
+            <T v="small" tone="muted">
+              {board.about}
+            </T>
+            {board.rows.length ? <Rows rows={board.rows} unit={board.id === "improved" ? "%" : ""} /> : <Waiting text={board.empty} />}
+            {board.id === "week" ? <RankUp key={up} places={up} /> : null}
+            {board.line ? (
+              <T v="bodyStrong" testID="board-line">
+                {board.line}
+              </T>
+            ) : null}
+          </View>
+        </View>
+      ) : (
+        <T testID="board-none">{d.batch ? "The leaderboard opens when more students join your batch." : "The leaderboard is for running batches. Your own points and days still count here."}</T>
+      )}
+
+      {d.winners.length ? (
+        <Section title="Last week's winners">
+          <RowList>
+            {d.winners.map((w) => {
+              const Icon = WIN_ICON[w.id];
+              return <Row key={w.id} testID={`winner-${w.id}`} icon={<Icon size={20} color={c.accent} />} title={w.names.join(", ")} meta={w.label} />;
+            })}
+          </RowList>
+        </Section>
+      ) : null}
+
+      <Section title="More">
+        <RowList>
+          {d.me.canHide && d.batch ? <SwitchRow testID="board-name" title="Show my name" meta={d.me.hidden ? 'Your batch sees "A classmate"' : "Your batch sees your first name and initial"} value={!d.me.hidden} onChange={(on) => onHide(!on)} /> : null}
+          <Row testID="board-shop" icon={<ShoppingBag size={20} color={c.ink} />} title="XP shop" onPress={() => pushOnce("/shop")} />
+        </RowList>
+      </Section>
+    </>
+  );
+}
+
+function BoardSkeleton() {
+  return (
+    <SkeletonGroup gap={space[2] + 2} testID="board-skeleton" label="Loading the leaderboard">
+      <View style={{ flexDirection: "row", gap: space[2] + 2 }}>
+        {[0, 1].map((i) => (
+          <View key={i} style={{ flex: 1 }}>
+            <Skeleton h={124} r={layout.radiusLg} />
+          </View>
+        ))}
+      </View>
+      <Skeleton h={176} r={layout.radiusLg} />
+      <Skeleton h={56} r={layout.radiusLg} />
+    </SkeletonGroup>
+  );
+}
+
+function StudentBoard() {
+  const qc = useQueryClient();
+  const q = useRead<PointsBoard>(PATH);
+  const d = q.data;
+  const key = readQuery<PointsBoard>(PATH).queryKey;
+  // The switch moves at once; it goes back, with a line, if it was not saved.
+  const hide = async (hidden: boolean) => {
+    const set = (h: boolean) => qc.setQueryData<PointsBoard>(key, (o) => (o ? { ...o, me: { ...o.me, hidden: h } } : o));
+    set(hidden);
+    try {
+      await api.put<{ hidden: boolean }>(PATH, { hideName: hidden });
+    } catch (e) {
+      set(!hidden);
+      toast.show(messageOf(e));
+    }
+  };
+  return (
+    <Screen testID="board" title="Leaderboard" lead={d ? [d.batch, d.weekLine].filter(Boolean).join(". ") : undefined} gap={space[6]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       <Stack.Screen options={{ title: "" }} />
-      <Chips scroll label="Board" options={BOARDS.map((b) => ({ id: b.id, name: b.name }))} value={board} onChange={setBoard} />
-      {admin ? (
-        <View style={{ gap: space[3] }} testID="board-admin">
-          <Field label="Find a student" placeholder="Name" value={draft} onChangeText={setDraft} returnKeyType="search" autoCapitalize="none" autoCorrect={false} onSubmitEditing={() => patch({ q: draft })} testID="board-search" />
-          <Chips scroll label="Cohort" options={[{ id: "", name: "All cohorts" }, ...admin.cohorts.map((x) => ({ id: x.id, name: x.name }))]} value={admin.cohort ?? ""} onChange={(cohort) => patch({ cohort })} />
-          <Chips label="Sort" options={[{ id: "rank" as const, name: "Rank" }, { id: "name" as const, name: "Name" }, { id: "cohort" as const, name: "Cohort" }]} value={admin.sort} onChange={(sort) => patch({ sort })} />
-        </View>
-      ) : null}
-      {(q.isError && q.data === undefined) ? (
-        isSoon(q.error) ? <SoonState web="/leaderboard" /> : <QuietError what="the board" error={q.error} onRetry={() => void q.refetch()} />
-      ) : !d ? (
-        <View style={{ gap: space[3] }}>
-          <RowsSkeleton rows={8} />
+      {d ? (
+        <PointsView d={d} onHide={(h) => void hide(h)} />
+      ) : q.isError ? (
+        isSoon(q.error) ? <SoonState web="/leaderboard" /> : <QuietError what="the leaderboard" error={q.error} onRetry={() => void q.refetch()} />
+      ) : (
+        <>
+          <BoardSkeleton />
           <StillTrying failed={q.failureCount > 0} />
-        </View>
-      ) : !d.rows.length ? (
-        admin ? <QuietEmpty title={admin.q ? "No student matches" : "No students here yet"} body={admin.q ? `Nobody called "${admin.q}" on this board.` : "Add students to this cohort and they show up here."} /> : <QuietEmpty testID="board-empty" title="Nobody on the board yet" body="Play this week and your name shows up here." action={{ label: "Open Practise", onPress: () => pushOnce("/practise") }} />
-      ) : podium ? (
-        <Podium rows={d.rows} />
-      ) : null}
+        </>
+      )}
     </Screen>
   );
+}
+
+/** Students see their batch; anyone who runs the school sees every student. */
+export function BoardScreen() {
+  const role = useMe().data?.role;
+  return role && role !== "student" && role !== "alumni" ? <AdminLeaderboardScreen /> : <StudentBoard />;
 }

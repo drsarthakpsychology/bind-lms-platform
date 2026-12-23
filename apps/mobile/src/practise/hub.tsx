@@ -49,9 +49,7 @@ const APP: Record<string, { href: string; icon: Icon }> = {
   escape: { href: "/game/escape", icon: "door" },
   comorbid: { href: "/game/comorbid", icon: "layers" },
   prep: { href: "/prep", icon: "list" },
-  league: { href: "/game/leaderboard?board=league", icon: "trophy" },
-  quiz: { href: "/game/leaderboard?board=quiz", icon: "trophy" },
-  overall: { href: "/game/leaderboard?board=overall", icon: "trophy" },
+  league: { href: "/game/leaderboard", icon: "trophy" },
   testing: { href: "/testing", icon: "list" },
   // "Investigate any case": the server builds this id from the website link (/practice/daily?investigate=1).
   [INVESTIGATE_ROW]: { href: "/case/investigate", icon: "search" },
@@ -291,9 +289,9 @@ function Numbers({ shop, rank }: { shop: XpShop | undefined; rank: string | null
         {cell("hub-xp", "XP to spend", `${shop.balance} XP to spend. Open the XP shop`, () => go("/shop"), <RollingNumber value={shop.balance} v="h2" />, <Sparkles size={18} color={c.areas.me.deep} />)}
         {cell(
           "hub-board",
-          "This week's board",
-          "This week's board",
-          () => go("/game/leaderboard?board=league"),
+          "Leaderboard",
+          "Leaderboard",
+          () => go("/game/leaderboard"),
           <T v="h2" num>
             {rank ?? "Open"}
           </T>,

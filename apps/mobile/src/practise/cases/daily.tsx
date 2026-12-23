@@ -16,6 +16,7 @@ import { useReactions } from "../reactions";
 import type { DailyAction, DailyMove, DailyView } from "../types";
 import { dailyMoveOrReload } from "./daily-move";
 import { GuessSheet } from "./guess";
+import { BatchResult } from "./batch-result";
 import { WorkupCase } from "./workup";
 
 const HOW = ["One new patient a day. You start with who they are, what they say, how long, and what anyone would notice.", "Name the diagnosis. A wrong guess shows why it's wrong and opens the next clue.", "You may open a clue or order a test instead; each costs one clue point. From clue four, a guess comes first.", "100 points at the start, 15 less for each clue point. Up to 3 hints: the first is free, the next two cost 5 points each."];
@@ -157,6 +158,7 @@ function CaseBoard({ first, mode, caseId, another }: { first: DailyMove; mode: "
     return (
       <GameFrame testID="case-daily" title={title} thumb={<><Button label="Play a practice case" onPress={another} testID="daily-another" /><Button kind="text" label="Back to Practise" onPress={leave} /></>}>
         <EndPanel kicker={v.status === "solved" ? "Solved" : "The answer"} score={String(v.score)} line={r.answer} outcome={v.status === "solved" ? (v.points <= 1 ? "won" : "mixed") : "lost"} stats={[{ label: "Clue points", value: String(v.points) }, ...(res.xp ? [{ label: "XP", value: `+${res.xp}` }] : []), ...(mode === "daily" ? [{ label: "Days in a row", value: String(res.meta.streak) }] : [])]}>
+          {mode === "daily" ? <BatchResult stats={res.meta.cohort} /> : null}
           <AskHere place={{ at: "case", page: mode === "daily" ? "Daily case" : "Practice case", part: r.answer, path: "/practice/daily", q: { key: `daily:${v.caseId}`, text: `${mode === "daily" ? "Daily case" : "Practice case"}: ${v.clues[0] ?? r.topic}`, right: r.answer, pick: v.guesses[v.guesses.length - 1]?.name } }} />
           <T v="h1" accessibilityLabel={`Your round: ${v.grid}`}>
             {v.grid}

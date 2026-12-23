@@ -19,6 +19,7 @@
 
 import { CHAPTERS, diagnosisById, normaliseName } from "../diagnoses";
 import { clueOpens } from "@/lib/hints/rules";
+import { daysInARow } from "@/lib/points/streak";
 import type { DailyCase } from "./types";
 import { orderByHistory, tierOf, type HistoryRow } from "@/lib/history/order";
 

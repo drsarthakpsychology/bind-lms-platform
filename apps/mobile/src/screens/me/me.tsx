@@ -18,7 +18,7 @@ import { Avatar, Group, Tile } from "./parts";
 
 /**
  * Me, in the Layers look (docs/DESIGN.md, "Hub or dashboard with numbers").
- * On the field: who you are, and your level as the one pill.
+ * On the field: who you are, and your points as the one pill.
  * On the layer, top to bottom:
  *   1. How you are doing: one stone with a ring that draws in and three rolling
  *      numbers. It grows into Progress.
@@ -146,11 +146,11 @@ function ClinicPebbles() {
   );
 }
 
-/** "Level 4 · Keen Observer", with how far to the next one. */
-function levelCard(j: Journey | undefined): { title: string; meta: string } | null {
-  if (!j) return null;
-  const pct = Math.round(j.levelPct * 100);
-  return { title: `Level ${j.level} · ${j.title || "Curious Mind"}`, meta: `${pct}% of the way to level ${j.level + 1}` };
+/** "34 points this week", with all time and the days in a row. */
+function pointsCard(j: Journey | undefined): { title: string; meta: string } | null {
+  if (!j || (j.week == null && j.points === null)) return null;
+  const more = [j.points !== null ? `${j.points.toLocaleString("en-IN")} all time` : null, j.streak > 0 ? `${j.streak} ${j.streak === 1 ? "day" : "days"} in a row` : null].filter(Boolean).join(" · ");
+  return { title: j.week == null ? "Your points" : `${j.week} ${j.week === 1 ? "point" : "points"} this week`, meta: more };
 }
 
 export function MeScreen() {
@@ -164,7 +164,7 @@ export function MeScreen() {
   const j = useJourney();
   const a = useAchievements();
   const sub = me ? [me.rollNumber, (me.cohorts ?? []).map((x) => x.name).join(", "), lecturesOnly ? "Lectures" : null].filter(Boolean).join(" · ") : "";
-  const level = showJourney ? levelCard(j.data) : null;
+  const level = showJourney ? pointsCard(j.data) : null;
   const certs = a.data?.earned.filter((x) => x.type === "certificate" && x.status !== "draft").length ?? 0;
   const board = !lecturesOnly && can?.leaderboard !== false;
   const refresh = () => void Promise.all([q.refetch(), p.refetch(), a.refetch(), showJourney ? j.refetch() : null]);
@@ -234,6 +234,6 @@ export function MeScreen() {
 
 /** What the Progress screen holds for this account, in a few words. */
 export function progressMeta(lecturesOnly: boolean, journey: boolean, badges: boolean): string {
-  const parts = [lecturesOnly ? "Lectures watched" : "Topics, map", journey ? "your level" : null, badges ? "badges" : null].filter(Boolean) as string[];
+  const parts = [lecturesOnly ? "Lectures watched" : "Topics, map", journey ? "your points" : null, badges ? "badges" : null].filter(Boolean) as string[];
   return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0]!;
 }

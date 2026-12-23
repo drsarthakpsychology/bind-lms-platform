@@ -12,6 +12,7 @@ const schema = z
     doubtReplies: z.boolean(),
     achievements: z.boolean(),
     studyReminder: z.boolean(),
+    studyReminderBy: z.literal("server"),
     studyReminderTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
     reminders: z
       .object({ opdDay: z.boolean(), sessionSoon: z.boolean(), scanOut: z.boolean(), caseLog: z.boolean(), leaveLow: z.boolean() })
