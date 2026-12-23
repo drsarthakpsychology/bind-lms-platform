@@ -1,5 +1,5 @@
 import type { FigureDef } from "../types";
-import { Arrow, Axes, FILL, L, Line, P, T, callouts, plot, polar } from "./kit";
+import { Arrow, Axes, FILL, L, Line, P, T, callouts, plot } from "./kit";
 
 /** A trace over [x0, x1] at baseline y: fn(u) gives the upward deflection for u in 0..1 (u = fraction of the trace). */
 function trace(x0: number, x1: number, y: number, fn: (u: number) => number, n = 400) {

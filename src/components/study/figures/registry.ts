@@ -3,7 +3,6 @@ import { ANATOMY } from "./anatomy";
 import { CHARTS } from "./charts";
 import { withLeaders } from "./leaders";
 
-
 const drawn = Object.fromEntries([...ANATOMY, ...CHARTS].map((f) => [f.id, withLeaders(f)]));
 
 /** Two drawings of the same thing became one. The old id still works and draws the one that was kept. */

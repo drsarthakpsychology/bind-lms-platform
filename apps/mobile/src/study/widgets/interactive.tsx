@@ -4,7 +4,6 @@ import { Pressable, View } from "react-native";
 
 import type { BuildData, CompareData, DecideData, ExperimentData, GuessData, MoodlineData, RevealData, SortData, ThoughtRecordData, TimelineData, WorkedData } from "@/api/contract";
 import { Button } from "@/ds/button";
-import { TabRow } from "@/ds/parts";
 import { OptionRow, VerdictBand } from "@/ds/quiz";
 import { Slider } from "@/ds/slider";
 import { T } from "@/ds/text";

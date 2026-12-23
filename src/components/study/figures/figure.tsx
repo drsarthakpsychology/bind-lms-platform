@@ -169,7 +169,7 @@ export function Figure({ d }: { d: FigureData }) {
               type="button"
               aria-pressed={open === l.id}
               onClick={() => pick(l.id)}
-              className={`flex h-full min-h-11 w-full items-center gap-2 rounded-[10px] border px-2 py-1.5 text-left [overflow-wrap:anywhere] ${open === l.id ? "border-foreground bg-primary font-semibold text-primary-foreground" : focus.has(l.id) ? "border-foreground/25 bg-muted" : "border-foreground/25 hover:bg-accent"}`}
+              className={`flex h-full min-h-11 w-full items-center gap-2 rounded-[10px] border px-2 py-1.5 text-left hyphens-auto [overflow-wrap:anywhere] ${open === l.id ? "border-foreground bg-primary font-semibold text-primary-foreground" : focus.has(l.id) ? "border-foreground/25 bg-muted" : "border-foreground/25 hover:bg-accent"}`}
             >
               <span className="shrink-0 font-bold tabular-nums">{num.get(l.id)}</span>
               <span className="min-w-0">{named(l.id) ? l.name : "Tap to name it"}</span>
