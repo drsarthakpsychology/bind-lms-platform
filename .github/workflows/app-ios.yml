@@ -1,7 +1,8 @@
 # Proves the Vibha Psychology iPhone app compiles: builds it for the iPhone
 # Simulator on a Mac, without signing (no Apple account needed).
-# The result cannot go on a real iPhone or to TestFlight; that needs the Apple
-# Developer account (see apps/mobile/docs/release/OWNER_STEPS.md, part 5).
+# The result cannot go on a real iPhone or to TestFlight; that is "App iPhone
+# TestFlight" (app-ios-testflight.yml), which needs the Apple Developer account
+# (docs/app/IPHONE_STEPS.md).
 #
 # Runs only by hand: Actions > App iPhone check > Run workflow.
 # Mac runners use 10x the free GitHub minutes, so it does not run on every push.

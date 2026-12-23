@@ -67,8 +67,10 @@ export function tooOld(appVersion: string | null | undefined, env: Record<string
   return compareVersions(v, minSupportedVersion(env)) < 0;
 }
 
-export function storeUrls() {
-  return { android: `https://play.google.com/store/apps/details?id=${APP_RULES.androidPackage}`, ios: null as string | null };
+/** The iPhone address needs APPLE_APP_ID on Vercel: the number App Store Connect shows as "Apple ID" for the app. */
+export function storeUrls(env: Record<string, string | undefined> = process.env) {
+  const ios = (env.APPLE_APP_ID ?? "").trim().replace(/^id/i, "");
+  return { android: `https://play.google.com/store/apps/details?id=${APP_RULES.androidPackage}`, ios: /^\d{6,12}$/.test(ios) ? `https://apps.apple.com/app/id${ios}` : null };
 }
 
 export function supportContacts() {
@@ -89,7 +91,7 @@ export function buildConfig(now = new Date(), env: Record<string, string | undef
     apiVersion: "v1",
     minSupportedVersion: minSupportedVersion(env),
     latestVersion: latestVersion(env),
-    storeUrl: storeUrls(),
+    storeUrl: storeUrls(env),
     notice: notice || null,
     security: {
       pinLength: APP_RULES.pinLength,

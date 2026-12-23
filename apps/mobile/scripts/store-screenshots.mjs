@@ -1,6 +1,8 @@
 // Run: export the web build (EXPO_PUBLIC_API_MODE=mock npx expo export -p web --output-dir <dir>), serve it on a port,
 // then: node apps/mobile/scripts/store-screenshots.mjs apps/mobile/docs/release/phone-screenshots http://localhost:<port>
 // Play phone screenshots: 360x640 CSS px at 3x = 1080x1920 PNG.
+// App Store: add iphone-large (1320x2868, "6.9 inch") or iphone-medium (1206x2622, "6.3 inch") as the third word, with its own
+// folder (docs/release/iphone-screenshots/large and /medium).
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -10,6 +12,8 @@ const require = createRequire(path.join(path.dirname(fileURLToPath(import.meta.u
 const { chromium } = require("playwright");
 const OUT = process.argv[2];
 const BASE = process.argv[3] ?? "http://localhost:8941";
+const SIZES = { play: [360, 640], "iphone-large": [440, 956], "iphone-medium": [402, 874] };
+const [WIDTH, HEIGHT] = SIZES[process.argv[4] ?? "play"] ?? SIZES.play;
 const S = "as=student";
 // Play allows 8: the two signed-out screens first (no ?as=, so nobody is signed in), then the student app.
 const SCREENS = [
@@ -31,7 +35,7 @@ fs.mkdirSync(OUT, { recursive: true });
 // Old names would upload twice: start from an empty folder.
 for (const f of fs.readdirSync(OUT)) if (f.endsWith(".png")) fs.rmSync(path.join(OUT, f));
 for (const [name, url] of SCREENS) {
-  const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true, colorScheme: "light" });
+  const ctx = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 3, hasTouch: true, isMobile: true, colorScheme: "light" });
   const page = await ctx.newPage();
   const errs = [];
   page.on("pageerror", (e) => errs.push("PAGEERR " + e.message.slice(0, 160)));
