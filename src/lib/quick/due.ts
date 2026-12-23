@@ -14,7 +14,7 @@ import { findItem } from "@/lib/learn/content";
 import { updateLearnStateChecked } from "@/lib/learn/save-state";
 import { toHistoryRow } from "@/lib/history/server";
 import { isHistoryTool, type HistoryTool } from "@/lib/history/order";
-import { cardByKey, cardsUnder, topicOfLessonItem, topicOfModule, type Card } from "./cards";
+import { cardByKey, cardsUnder, lessonCard, topicOfModule, type Card } from "./cards";
 
 /** Tools whose rows are single questions this screen can ask. */
 const DUE_TOOLS: HistoryTool[] = ["blitz", "say-it", "duel", "rx", "sort", "mse-trainer", "landmark", "quick", "study-check", "module-test"];
@@ -37,14 +37,6 @@ export async function studyCard(tool: HistoryTool, item: string): Promise<Card |
   if (!m || !section || !q || q.options.length < 2 || !q.options[q.answer]) return undefined;
   const options = q.options.map(plain);
   return { tool, item, group: `study:${item.slice(at + 1)}`, topic: topicOfModule(moduleId), level: 2, prompt: plain(q.q), make: () => [options[q.answer]!, ...options.filter((_, i) => i !== q.answer)], why: q.why ? plain(q.why) : `The answer is ${options[q.answer]}.`, learn: { label: `Read ${section.title}`, href: `/study/${moduleId}/${section.id}` } };
-}
-
-/** A lesson question from the review boxes ("learn" rows: true or false, and single choice). */
-export function lessonCard(id: string): Card | undefined {
-  const it = findItem(id);
-  if (it?.kind === "tf") return { tool: "learn", item: id, group: `learn:${id}`, topic: topicOfLessonItem(id), level: 1, prompt: it.statement, make: () => ["True", "False"], tf: it.answer ? 0 : 1, why: it.student };
-  if (it?.kind === "mcq") return { tool: "learn", item: id, group: `learn:${id}`, topic: topicOfLessonItem(id), level: 2, ...(it.vignette ? { case: it.vignette } : {}), prompt: it.prompt, make: () => [it.options[it.answer]!, ...it.options.filter((_, i) => i !== it.answer)], why: it.student };
-  return undefined;
 }
 
 /** An exam bank question. The bank is large, so it is loaded only when one is due. */

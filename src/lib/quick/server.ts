@@ -11,7 +11,7 @@ import { normalise, type LearnState } from "@/lib/learn/engine";
 import { adminDb, gradeAnswers, payXp, saveResult } from "@/lib/games-sims/server/results";
 import { oncePerStep } from "@/lib/games-sims/server/run-steps";
 import { rxXp } from "@/lib/games-sims/rx/rules";
-import { allCards, shownOptions, type Card } from "./cards";
+import { allCards, shownOptions, whyNotOf, type Card } from "./cards";
 import { dueCards, dueList, findCard, saveToLearnState } from "./due";
 import { pastRounds } from "./level";
 import { pickCards, stageFrom, startStage, type Books } from "./pick";
@@ -25,7 +25,7 @@ const LIFE_MS = 6 * 3600_000;
 const FAIL = "This did not load on our side. Try again in a minute.";
 const ENDED = "This round has ended. Start a new one.";
 
-const QUIZ_TOOLS = ["blitz", "say-it", "duel", "rx", "sort", "mse-trainer", "landmark", "quick", "coach"] as const;
+const QUIZ_TOOLS = ["blitz", "say-it", "duel", "rx", "sort", "mse-trainer", "landmark", "quick", "coach", "learn"] as const;
 
 const split = (key: string): [string, string] => {
   const i = key.indexOf("|");
@@ -144,7 +144,7 @@ export async function answerRound(user: User, input: { token?: unknown; n?: unkn
   if (fresh) await save(user, card, correct, options[picked]!).catch((e) => console.error("quick quiz: answer not saved:", e instanceof Error ? e.message : e));
 
   const next: Round = { ...round, a: round.a + (correct ? "1" : "0") };
-  const no = correct ? null : card.whyNot?.(options[picked]!);
+  const no = correct ? null : whyNotOf(card, options[picked]!);
   const reveal: QuizReveal = { picked, correct, answer, why: card.why, ...(no ? { whyNot: no } : {}), ...(card.learn ? { learn: card.learn } : {}) };
   const following = await cardAt(next, n + 1);
   if (n + 1 < round.q.length && following) return { ok: true, token: sign(next), reveal, next: view(following, next, n + 1) };

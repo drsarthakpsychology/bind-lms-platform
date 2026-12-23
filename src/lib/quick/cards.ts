@@ -20,7 +20,7 @@ import { chainOptions, STEPS } from "@/lib/games-sims/rx/game";
 import { learnFor } from "@/lib/games-sims/rx/deal";
 import type { Drug } from "@/lib/games-sims/rx/drugs";
 import { LANDMARK_CASES } from "@/lib/landmark/cases";
-import { ALL_LESSONS } from "@/lib/learn/content";
+import { ALL_ITEMS, ALL_LESSONS, findItem } from "@/lib/learn/content";
 import { similarConcepts } from "@/lib/learn/adaptive";
 import { ALL_CONCEPTS, conceptById } from "@/lib/learn/concepts";
 import { checkPick, optionsFor, questionOf, TERM_CARDS, termPhrase } from "@/lib/learn/terms-round";
@@ -163,7 +163,7 @@ function lookAlikeCards(): Card[] {
     const shared = { tool: "duel" as const, group: `duel:${d.id}`, topic, level: d.level ?? 3, case: d.vignette, learn: study(d.module) };
     return [
       { ...shared, item: d.id, prompt: "What is the most likely diagnosis?", make: () => [...options], why: `${stop(d.why)} What tells it apart: ${stop(d.features[0])}`, whyNot: dxNeeds },
-      { ...shared, item: `${d.id}:tell`, after: d.id, prompt: `This is ${options[0]}. What tells it apart from its look-alikes?`, make: () => [...d.features], why: d.why },
+      { ...shared, item: `${d.id}:tell`, after: d.id, prompt: `This is ${options[0]}. What tells it apart from its look-alikes?`, make: () => [...d.features], why: d.why, whyNot: () => `That points to a look-alike, not to ${options[0]}.` },
     ];
   });
 }
@@ -240,7 +240,12 @@ function tileCards(): Card[] {
         prompt: disorders ? "Which disorder does this fit best?" : b.title,
         make: () => [names[gi]!, ...names.filter((_, k) => k !== gi)],
         why: stop(it.why),
-        whyNot: disorders ? dxNeeds : undefined,
+        whyNot: (picked) => {
+          const need = disorders ? dxNeeds(picked) : null;
+          // On a board of ideas there is no rule to quote: show what does belong there.
+          const own = need ? undefined : b.groups[names.indexOf(picked)]?.items[0]?.text;
+          return need ?? (own ? `This would fit there instead: “${own}”` : null);
+        },
       })),
     );
     // The time rules (the old Advanced level): one question for each group that has its own rule.
@@ -248,7 +253,7 @@ function tileCards(): Card[] {
       ? b.groups.flatMap((g): Card[] => {
           const wrong = b.thresholds!.filter((t) => t !== g.threshold);
           if (!g.threshold || wrong.length < 2) return [];
-          return [{ tool: "sort", item: `${b.id}/rule:${g.dx}`, group: `sort:${b.id}`, topic, level: 4, prompt: `Which rule on time or number fits ${name(g)}?`, make: (rng) => [g.threshold!, ...shuffled(wrong, rng).slice(0, 3)], why: stop(`${name(g)}: ${g.threshold}`) }];
+          return [{ tool: "sort", item: `${b.id}/rule:${g.dx}`, group: `sort:${b.id}`, topic, level: 4, prompt: `Which rule on time or number fits ${name(g)}?`, make: (rng) => [g.threshold!, ...shuffled(wrong, rng).slice(0, 3)], why: stop(`${name(g)}: ${g.threshold}`), whyNot: (picked) => { const other = b.groups.find((x) => x.threshold === picked); return other ? `That is the rule for ${name(other)}.` : null; } }];
         })
       : [];
     return [...tiles, ...rules];
@@ -256,20 +261,35 @@ function tileCards(): Card[] {
 }
 
 function mseWordCards(): Card[] {
+  const example = (prompt: string | undefined) => (prompt ? `That word is for this: “${prompt}”` : null);
   const pairs = CONFUSABLE_PAIRS.flatMap((p) =>
     p.items.map((it, i): Card => {
       const [right, wrong] = it.correct === "a" ? [p.a, p.b] : [p.b, p.a];
-      return { tool: "mse-trainer", item: `pair:${p.id}:${i}`, group: `mse:${p.id}`, topic: "words", level: 2, case: it.prompt, prompt: "Which word fits?", make: () => [right, wrong], why: p.rule };
+      return { tool: "mse-trainer", item: `pair:${p.id}:${i}`, group: `mse:${p.id}`, topic: "words", level: 2, case: it.prompt, prompt: "Which word fits?", make: () => [right, wrong], why: p.rule, whyNot: () => example(p.items.find((x) => x.correct !== it.correct)?.prompt) };
     }),
   );
   const sets = MULTI_TERM_DRILLS.flatMap((d) =>
-    d.items.map((it, i): Card => ({ tool: "mse-trainer", item: `set:${d.id}:${i}`, group: `mse:${d.id}`, topic: "words", level: 3, case: it.prompt, prompt: "Which word fits?", make: () => [it.correct, ...d.terms.filter((t) => t !== it.correct)], why: d.rule })),
+    d.items.map((it, i): Card => ({ tool: "mse-trainer", item: `set:${d.id}:${i}`, group: `mse:${d.id}`, topic: "words", level: 3, case: it.prompt, prompt: "Which word fits?", make: () => [it.correct, ...d.terms.filter((t) => t !== it.correct)], why: d.rule, whyNot: (picked) => example(d.items.find((x) => x.correct === picked)?.prompt) })),
   );
   return [...pairs, ...sets];
 }
 
 function lawCards(): Card[] {
   return ETHICS_QUIZ.map((q) => ({ tool: "quick", item: `law:${q.id}`, group: `law:${q.id}`, topic: "law", level: 2, ...(q.excerpt ? { case: q.excerpt } : {}), prompt: q.prompt, make: fixedOptions(q.options, q.correct), why: q.rationale, learn: study("ethics-law") }));
+}
+
+/** A lesson question (true or false, and single choice): from the review boxes, or one too long for the fast facts. */
+export function lessonCard(id: string): Card | undefined {
+  const it = findItem(id);
+  if (it?.kind === "tf") return { tool: "learn", item: id, group: `learn:${id}`, topic: topicOfLessonItem(id), level: 1, prompt: it.statement, make: () => ["True", "False"], tf: it.answer ? 0 : 1, why: it.student };
+  if (it?.kind === "mcq") return { tool: "learn", item: id, group: `learn:${id}`, topic: topicOfLessonItem(id), level: 2, ...(it.vignette ? { case: it.vignette } : {}), prompt: it.prompt, make: () => [it.options[it.answer]!, ...it.options.filter((_, i) => i !== it.answer)], why: it.student };
+  return undefined;
+}
+
+/** The lesson questions the fast facts leave out: those about a patient, and the longer ones. */
+function lessonCards(): Card[] {
+  const facts = new Set(BLITZ_QUESTIONS.map((q) => q.id));
+  return ALL_ITEMS.flatMap((it) => (facts.has(`l:${it.id}`) ? [] : (lessonCard(it.id) ?? [])));
 }
 
 function famousCards(): Card[] {
@@ -282,7 +302,8 @@ function famousCards(): Card[] {
 function conceptCard(id: string): Card | undefined {
   const c = conceptById(id);
   if (!c) return undefined;
-  const wrong = similarConcepts(c, 8).filter((x, i, a) => x.term !== c.term && a.findIndex((y) => y.term === x.term) === i).slice(0, 3);
+  // Words like it first; where the list has too few, others from its own area.
+  const wrong = [...similarConcepts(c, 8), ...ALL_CONCEPTS.filter((x) => x.domain === c.domain)].filter((x, i, a) => x.term !== c.term && a.findIndex((y) => y.term === x.term) === i).slice(0, 3);
   if (wrong.length < 2) return undefined;
   return {
     tool: "coach",
@@ -305,11 +326,22 @@ function shuffled<T>(a: readonly T[], rng: () => number): T[] {
   return permutation(Math.floor(rng() * 2 ** 31), a.length).map((i) => a[i]!);
 }
 
+/** What a word or a medicine is, for a wrong pick with no line of its own. */
+let meanings: Map<string, string> | null = null;
+function meaningOf(picked: string): string | undefined {
+  meanings ??= new Map([...DRUGS.map((d) => [d.name.toLowerCase(), `${d.name}: ${stop(d.cls)}`] as const), ...ALL_CONCEPTS.map((c) => [c.term.toLowerCase(), `${c.term}: ${stop(c.student)}`] as const)]);
+  return meanings.get(picked.toLowerCase());
+}
+/** Why the option they picked is not the one, when there is something true to say. */
+export function whyNotOf(c: Card, picked: string): string | null {
+  return c.whyNot?.(picked) ?? (c.tf === undefined ? meaningOf(picked) : null) ?? null;
+}
+
 let all: Card[] | null = null;
 let byKey: Map<string, Card> | null = null;
 /** Every quick question (built once per server). */
 export function allCards(): Card[] {
-  all ??= [...BLITZ_QUESTIONS.map(factCard), ...wordCards(), ...lookAlikeCards(), ...medicineCards(), ...tileCards(), ...mseWordCards(), ...lawCards(), ...famousCards(), ...ALL_CONCEPTS.flatMap((c) => conceptCard(c.id) ?? [])];
+  all ??= [...BLITZ_QUESTIONS.map(factCard), ...wordCards(), ...lookAlikeCards(), ...medicineCards(), ...tileCards(), ...mseWordCards(), ...lawCards(), ...lessonCards(), ...famousCards(), ...ALL_CONCEPTS.flatMap((c) => conceptCard(c.id) ?? [])];
   return all;
 }
 export function cardByKey(key: string): Card | undefined {

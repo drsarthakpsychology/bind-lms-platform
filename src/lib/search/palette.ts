@@ -190,6 +190,8 @@ export function scoreEntry(entry: PaletteEntry, query: string): number {
   // A page used every day, by one of its other names ("leave" opens Requests).
   if (entry.start && kws.includes(q)) return 85;
   if (label.startsWith(q)) return 80;
+  // One of its other names, whole ("mse lab"), before a page that only has the word somewhere.
+  if (q.length > 3 && kws.includes(q)) return 70;
   if (label.includes(q)) return 60;
   // A keyword that starts with what was typed, or a whole keyword inside a longer query.
   if (kws.some((k) => k.includes(q) || (k.length > 1 && hasWord(q, k)))) return 40;

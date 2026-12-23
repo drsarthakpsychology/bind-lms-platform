@@ -6,7 +6,7 @@ import { DRUGS, MYSTERIES, PUZZLES, REVIEWS } from "@/lib/games-sims/rx/content"
 import { HISTORY_TOOLS } from "@/lib/history/order";
 import { TERM_CARDS } from "@/lib/learn/terms-round";
 import { LANDMARK_CASES } from "@/lib/landmark/cases";
-import { allCards, cardByKey, cardKey, shownOptions } from "./cards";
+import { allCards, cardByKey, cardKey, shownOptions, whyNotOf } from "./cards";
 import { QUIZ_TOPICS } from "./types";
 
 const cards = allCards();
@@ -57,10 +57,24 @@ describe("quick quiz cards", () => {
       const { options, answer } = shownOptions(c, 5);
       options.forEach((o, i) => {
         if (i === answer) return;
-        const no = c.whyNot?.(o);
+        const no = whyNotOf(c, o);
         if (no) expect(no, cardKey(c)).not.toMatch(/undefined|null|\u2013|\u2014/);
       });
     }
+  });
+
+  it("a wrong pick is explained in every game that has something true to say about it", () => {
+    const share = (tool: string) => {
+      const mine = cards.filter((c) => c.tool === tool);
+      let n = 0;
+      let said = 0;
+      for (const c of mine) {
+        const { options, answer } = shownOptions(c, 5);
+        options.forEach((o, i) => i !== answer && (n++, whyNotOf(c, o) && said++));
+      }
+      return said / n;
+    };
+    for (const tool of ["rx", "sort", "duel", "coach", "mse-trainer"]) expect(share(tool), tool).toBeGreaterThan(0.9);
   });
 
   it("asks what tells a patient apart only after the diagnosis", () => {
