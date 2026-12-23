@@ -183,6 +183,8 @@ export function studyKeyPoints(blocks: readonly Block[], max = 8): string[] {
     }
   }
   if (out.length < 3) for (const h of headingsOf(blocks)) if (out.length < max && !SHORT_ANSWER.test(h)) add(h);
+  // An answer written in plain paragraphs: the first sentence of each one carries its point.
+  if (out.length < 3) for (const b of blocks) if (b.t === "p" && out.length < max) add(firstSentence(b.text));
   return out.slice(0, max);
 }
 

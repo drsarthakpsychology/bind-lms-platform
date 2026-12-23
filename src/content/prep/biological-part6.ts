@@ -186,7 +186,7 @@ export const QUESTIONS: PrepQuestion[] = [
     options: [
       "D2 occupancy is unrelated to either response or side effects",
       "Higher D2 occupancy always means better clinical response with no side-effect cost",
-      "There is a therapeutic window of D2 occupancy for most antipsychotics; clozapine's efficacy at low occupancy suggests mechanisms beyond D2 blockade",
+      "There is a therapeutic window of D2 occupancy, and clozapine works in other ways too",
       "Clozapine works by blocking more D2 receptors than other drugs",
     ],
     answer: 2,
@@ -296,7 +296,7 @@ export const QUESTIONS: PrepQuestion[] = [
     ],
     answer: 3,
     explanation:
-      "TCAs have quinidine-like sodium channel blockade in the heart, plus α1 blockade (hypotension) and anticholinergic effects; overdose produces broad QRS, ventricular arrhythmias, seizures and coma, and as little as a few weeks' supply can be fatal. Sodium bicarbonate is used to treat cardiotoxicity. Liver failure is typical of paracetamol overdose. TCAs do not act on opioid receptors. Hypoglycaemia is not the main danger.",
+      "TCAs have quinidine-like sodium channel blockade in the heart, plus α1 blockade (hypotension) and anticholinergic effects; overdose produces broad QRS, ventricular arrhythmias, seizures and coma. Sodium bicarbonate is used to treat cardiotoxicity. Liver failure is not the typical problem with these drugs. TCAs do not act on opioid receptors. Hypoglycaemia is not the main danger.",
     module: "antidepressants",
     ref: "Kaplan & Sadock's Synopsis, TCAs",
   }),
@@ -542,7 +542,7 @@ export const QUESTIONS: PrepQuestion[] = [
     type: "statement",
     stem: "Which of the following statements about opioid substitution and antagonist treatment are correct?",
     statements: [
-      "A. Buprenorphine's ceiling effect on respiratory depression makes it safer in overdose than methadone.",
+      "A. Buprenorphine has a ceiling effect on respiratory depression, which methadone does not have.",
       "B. Giving buprenorphine to someone with high levels of a full agonist on board can precipitate withdrawal.",
       "C. Naltrexone should be started only after the person is opioid-free, to avoid precipitated withdrawal.",
       "D. Methadone has a short half-life and must be taken four times a day.",
@@ -641,7 +641,7 @@ export const QUESTIONS: PrepQuestion[] = [
     options: [
       "The drug has no pharmacological effect at all",
       "Placebo response in depression is negligible",
-      "Part of the apparent drug-placebo difference in the first comparison may reflect unblinding through side effects, which raises expectations",
+      "Guessing from side effects may inflate the difference",
       "Atropine is an effective antidepressant",
     ],
     answer: 2,
@@ -1020,7 +1020,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "Lithium toxicity causing psychogenic polydipsia",
       "Central diabetes insipidus: lithium destroys vasopressin neurons",
       "Diabetes mellitus caused by lithium",
-      "Nephrogenic diabetes insipidus: lithium reduces the kidney's response to vasopressin",
+      "Nephrogenic diabetes insipidus: lithium blunts the kidney's response",
     ],
     answer: 3,
     explanation:

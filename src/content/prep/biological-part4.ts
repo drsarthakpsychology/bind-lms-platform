@@ -247,7 +247,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "A 22-year-old reports irresistible daytime sleep attacks for two years and episodes in which his knees buckle when he laughs at a joke, without loss of consciousness. Overnight polysomnography shows normal breathing. On the next day's Multiple Sleep Latency Test, mean sleep latency is 4 minutes and REM appears within 15 minutes of sleep onset in 3 of 5 naps. CSF hypocretin is very low.",
     options: [
       "Obstructive sleep apnoea",
-      "Narcolepsy type 1 (with cataplexy and orexin deficiency)",
+      "Narcolepsy type 1",
       "Idiopathic hypersomnia",
       "Kleine-Levin syndrome",
     ],
@@ -460,7 +460,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "In mice, a fluorescent tracer is injected into the CSF. Using two-photon imaging, researchers find that the tracer flows into the brain's interstitial space about 60% more during natural sleep or anaesthesia than during waking, and that soluble β-amyloid is cleared about twice as fast in sleep. The interstitial space expands by about 60% during sleep. Noradrenaline antagonists given to awake mice produce a similar expansion.",
     options: [
       "Sleep reduces brain waste clearance to save energy",
-      "Sleep increases glymphatic clearance of waste, partly because reduced noradrenergic tone during sleep enlarges the interstitial space",
+      "Sleep widens the interstitial space and speeds waste clearance",
       "β-amyloid is produced only during sleep",
       "The findings show that noradrenaline promotes sleep",
     ],
@@ -693,7 +693,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "An fMRI study finds greater activation in the left dorsolateral prefrontal cortex when participants hold six letters in mind than when they hold one letter. A follow-up applies inhibitory repetitive TMS over the same region; participants then make more errors on the six-letter condition but not on the one-letter condition. Applying the same TMS over the vertex (a control site) has no effect.",
     options: [
       "The fMRI result alone shows that left DLPFC is necessary for high working-memory load",
-      "Together, the results suggest left DLPFC activity is associated with and contributes causally to performance under high working-memory load",
+      "Together, the results suggest left DLPFC contributes causally under high load",
       "The TMS result shows that the region is unrelated to working memory",
       "Vertex stimulation shows that TMS has no effect anywhere in the brain",
     ],
@@ -964,7 +964,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "A researcher scans 20 people while they look at photographs of their romantic partner and of a friend. The ventral striatum is more active for partners. He writes: 'The ventral striatum is the brain's reward centre. Therefore people find their partners rewarding, and love is a form of addiction.' He notes that the ventral striatum also activates for money, food, novelty, salience and aversive surprises.",
     options: [
       "The sample was too small to detect any activation",
-      "He uses reverse inference from a region that is not selective for reward, so activation alone cannot establish that reward was processed",
+      "He infers reward from a region that is not selective for it",
       "fMRI cannot detect striatal activity",
       "He should have used EEG for better spatial resolution",
     ],

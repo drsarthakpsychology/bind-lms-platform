@@ -781,7 +781,7 @@ export const PART: PrepQuestion[] = [
       "A 68-year-old woman with recurrent depression has stopped eating and drinking for 4 days, is mute and believes she is already dead. She has acute kidney injury from dehydration. She lacks capacity to consent to ECT and has no advance directive. Her nominated representative supports treatment. She is admitted as a supported admission under the Mental Healthcare Act 2017.",
     stem: "Which is the most appropriate course?",
     options: [
-      "Medical stabilisation and modified ECT with anaesthesia, following MHCA procedures for treatment without capacity",
+      "Medical stabilisation, then modified ECT under MHCA rules",
       "Emergency unmodified ECT under section 94 today",
       "Wait 6 weeks for an SSRI to work",
       "Discharge because she cannot consent",
@@ -803,7 +803,7 @@ export const PART: PrepQuestion[] = [
     stem: "What is the best judgement?",
     options: [
       "Proceed today at 84 mg because his depression is severe",
-      "Esketamine is not appropriate given his history of intracranial haemorrhage and uncontrolled BP",
+      "Esketamine is not suitable, given his past brain bleed",
       "Proceed if he promises not to drink on treatment days",
       "Proceed, because esketamine lowers blood pressure",
     ],

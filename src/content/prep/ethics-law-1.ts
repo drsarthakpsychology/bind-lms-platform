@@ -163,8 +163,8 @@ export const QUESTIONS_1: PrepQuestion[] = [
       "Emergency treatment under Section 94",
       "The ways in which the person wishes NOT to be treated",
     ], 2,
-    "Section 7 says an advance directive does not apply to emergency treatment under s.94. Sections 89 and 90 tell clinicians to take the directive into account during supported admission. Naming nominated representatives and stating treatments the person does not want are core contents of the directive under s.5(1).",
-    { ref: `${MHCA} s.5, s.7` }),
+    "Section 9 says an advance directive does not apply to emergency treatment, which s.94 covers. Sections 89 and 90 tell clinicians to take the directive into account during supported admission. Naming nominated representatives and stating treatments the person does not want are core contents of the directive under s.5(1).",
+    { ref: `${MHCA} s.5, s.9` }),
   mcq("el-019", "mhca-advance-directive", 3,
     "A psychiatrist believes following a patient's valid advance directive would be harmful. Under Section 11 of the MHCA, the right course is to:",
     [
@@ -517,7 +517,7 @@ export const QUESTIONS_1: PrepQuestion[] = [
     "Police bring a homeless man found wandering on a highway to a district hospital under Section 100. The psychiatrist finds he has no mental illness that needs admission; he is dehydrated and confused from heat.",
     "Under Section 100, what must now happen?",
     [
-      "The police take him to a government establishment for homeless persons, and a missing-person FIR is lodged so his family can be traced",
+      "Police take him to a government shelter and trace his family",
       "He stays in the psychiatry ward until he is traced",
       "He is released at the hospital gate",
       "He is admitted under Section 89 for 30 days to be safe",
@@ -585,7 +585,7 @@ export const QUESTIONS_1: PrepQuestion[] = [
     "A 19-year-old student is brought to the emergency department after an overdose. The police constable on duty says he must register a case for attempted suicide and wants the patient's statement recorded.",
     "What is the correct position for the treating team in 2026?",
     [
-      "Explain that the person is presumed to have severe stress and is not to be prosecuted (MHCA s.115; no general offence in the BNS), focus on medical care and risk assessment, and complete the medico-legal record as hospital policy requires",
+      "No prosecution; treat the student, assess risk and keep the record",
       "Register the case, because attempted suicide is punishable under the BNS",
       "Discharge the student at once to avoid police involvement",
       "Admit the student under Section 90 for 90 days",
@@ -852,7 +852,7 @@ export const QUESTIONS_1: PrepQuestion[] = [
     "By what point at the latest must the Board be informed, and is the examination valid?",
     [
       "Within 7 days; valid, because a psychiatrist examined her",
-      "Within 3 days; valid, because a psychiatrist and a mental health professional each examined her within the 7 days up to admission",
+      "Within 3 days; valid, because two qualified people examined her in time",
       "Within 72 hours; invalid, because two psychiatrists are needed",
       "Within 3 days; invalid, because both examinations had to be on the same day",
     ], 1,
@@ -864,11 +864,11 @@ export const QUESTIONS_1: PrepQuestion[] = [
     [
       "The resident may give olanzapine because the patient now lacks capacity",
       "The nominated representative can cancel the directive",
-      "The team must follow the directive (for example, use lithium); if they believe it should not be followed, they must apply to the Board under Section 11",
+      "Follow the directive, or apply to the Board to depart from it",
       "The directive lapses on admission",
     ], 2,
     "Section 10 puts a duty on the psychiatrist to follow a valid directive, and s.89 says treatment must take it into account. The right to depart from it lies with the Board on application under s.11. Losing capacity is exactly when the directive applies. The nominated representative cannot cancel it, and admission does not end it. Only emergency treatment under s.94 is excluded.",
-    { ref: `${MHCA} ss.7, 10, 11` }),
+    { ref: `${MHCA} ss.9, 10, 11` }),
   mcq("el-096", "mhca-rights", 3,
     "Under Section 25, a mental health professional may withhold specific information in a patient's medical records when:",
     [

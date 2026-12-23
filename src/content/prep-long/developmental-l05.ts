@@ -250,7 +250,7 @@ Alice Eagly argued that gender differences come from the different social roles 
 | Gender schema | Schemas built on basic identity | Active, from about 2 |
 
 ## Indian context
-Son preference shapes gender socialisation from birth, seen in the skewed sex ratio at birth, which the Pre Conception and Pre Natal Diagnostic Techniques Act of 1994 tries to prevent. Girls are often given more household duties and fewer freedoms in adolescence. The Supreme Court's NALSA judgement of 2014 recognised transgender people as a third gender, and the Transgender Persons (Protection of Rights) Act of 2019 followed, which reminds clinicians that gender identity does not always match sex assigned at birth.
+Son preference shapes gender socialisation from birth, seen in the skewed sex ratio at birth, which the Pre Conception and Pre Natal Diagnostic Techniques Act of 1994 tries to prevent. Girls are often given more household duties and fewer freedoms in adolescence. The Supreme Court's NALSA judgement of 2014 recognised transgender people as a third gender, and the Transgender Persons (Protection of Rights) Act of 2019 followed. A 2026 amendment removed that Act's right to a self-perceived identity and is being challenged in the Supreme Court. Clinicians should remember that gender identity does not always match sex assigned at birth.
 
 ## Conclusion
 The theories are complementary: biology sets predispositions, social learning supplies content, and children actively construct gender through schemas and identity. Gender schema theory best explains how early and how strongly children stereotype.`,

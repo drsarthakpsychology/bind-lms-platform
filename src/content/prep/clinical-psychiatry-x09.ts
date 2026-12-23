@@ -259,7 +259,7 @@ export const PART: PrepQuestion[] = [
     [
       "Start haloperidol 1.5 mg twice daily",
       "Start risperidone 2 mg at night indefinitely",
-      "Assess for pain, constipation and environmental triggers, and change the bathing routine",
+      "Check for pain, constipation and other triggers",
       "Start lorazepam before each bath",
     ],
     2,
@@ -477,7 +477,7 @@ export const PART: PrepQuestion[] = [
     "A 78-year-old widow living alone with severe hearing loss has, for 6 months, believed that neighbours enter her flat through the walls and steal her groceries. Cognition is largely intact on testing and she functions independently. There is no mood disturbance.",
     "Which management is most appropriate first?",
     [
-      "Correct her hearing loss, reduce isolation, and consider a low-dose antipsychotic if distress persists",
+      "Correct hearing loss and reduce her isolation",
       "High-dose haloperidol",
       "Start donepezil for presumed dementia",
       "Admit her for ECT",
@@ -532,7 +532,7 @@ export const PART: PrepQuestion[] = [
       "Alzheimer's disease; avoid SSRIs",
       "Late-onset bipolar disorder; avoid lithium",
       "Dementia with Lewy bodies; avoid rivastigmine",
-      "Behavioural variant frontotemporal dementia; cholinesterase inhibitors are ineffective and may worsen behaviour",
+      "Frontotemporal dementia; avoid cholinesterase inhibitors",
     ],
     3,
     "Disinhibition, loss of empathy, hyperorality, compulsive hoarding and executive deficits with relatively spared memory and frontotemporal atrophy fit behavioural variant FTD. Cholinesterase inhibitors do not help and can increase agitation; SSRIs or trazodone may help behaviour. Alzheimer's disease presents with early memory loss. DLB shows fluctuation, hallucinations and parkinsonism, and rivastigmine is useful there. Late-onset bipolar disorder would show episodic mood change rather than progressive atrophy.",
@@ -623,7 +623,7 @@ export const PART: PrepQuestion[] = [
     "Which interpretation is most appropriate?",
     [
       "Both have the same degree of impairment",
-      "The score is more concerning for Patient A, whose expected score is higher",
+      "The score is more concerning for Patient A",
       "The score is more concerning for Patient B",
       "MMSE scores are not affected by education",
     ],

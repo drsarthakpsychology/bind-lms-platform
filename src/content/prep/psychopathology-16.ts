@@ -99,16 +99,16 @@ export const PART: PrepQuestion[] = [
     exams: CUET_NET_MA,
     difficulty: 1,
     type: "mcq",
-    stem: "Globally, the most common method of suicide in many rural low- and middle-income settings, including parts of India, has been:",
+    stem: "According to WHO, suicide is among the top few causes of death worldwide in which age group?",
     options: [
-      "Pesticide ingestion",
-      "Firearms",
-      "Jumping from height",
-      "Carbon monoxide poisoning",
+      "People aged 15 to 29 years",
+      "Children under 10 years",
+      "Adults aged 50 to 59 years",
+      "Adults aged over 80 years",
     ],
     answer: 0,
     explanation:
-      "Pesticide self-poisoning accounts for a large share of suicides in rural Asia, including India, and bans on highly hazardous pesticides (e.g., in Sri Lanka) have markedly reduced suicide rates. Hanging is also very common in India. Firearms dominate in the US. Jumping and carbon monoxide matter more in urban or high-income settings.",
+      "WHO lists suicide as the third leading cause of death among people aged 15 to 29, which is why schools and colleges need support services and clear routes to help. It is rare in children under 10. In people in their fifties, heart disease and cancer cause far more deaths. Suicide rates are high in the oldest people in many countries, but most deaths at that age come from illness.",
     ref: "Gunnell et al. 2017 Lancet Global Health",
   }),
   Q({

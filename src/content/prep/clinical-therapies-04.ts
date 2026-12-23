@@ -88,7 +88,7 @@ export const PART: PrepQuestion[] = [
     stem: "Match each problem raised in a DBT individual session (List I) with its level in the Stage 1 target hierarchy (List II).",
     lists: {
       left: [
-        "A. Cut her arms deeply on Saturday",
+        "A. Harmed herself on Saturday",
         "B. Arrived 30 minutes late and did not bring her diary card",
         "C. Is about to lose her job because of absences",
         "D. Wants help using DEAR MAN with her landlord",
@@ -144,7 +144,7 @@ export const PART: PrepQuestion[] = [
     difficulty: 3,
     type: "passage",
     passage:
-      "In a DBT session, the therapist and patient go step by step through the evening before an overdose: she was already exhausted and had not eaten (vulnerability), her sister cancelled a visit (prompting event), she thought 'nobody cares', felt shame and rage, sat alone scrolling old messages, then swallowed tablets. They then identify where she could have used a different skill and what happened afterwards (her sister rushed over).",
+      "In a DBT session, the therapist and patient go step by step through the evening before an overdose: she was already exhausted and had not eaten (vulnerability), her sister cancelled a visit (prompting event), she thought 'nobody cares', felt shame and rage, sat alone scrolling old messages, then took the overdose. They then identify where she could have used a different skill and what happened afterwards (her sister rushed over).",
     stem: "This procedure is called:",
     options: ["Free association about the overdose", "Behavioural chain analysis, then solution analysis", "Systematic desensitisation to rejection", "Paradoxical intention about the urge"],
     answer: 1,

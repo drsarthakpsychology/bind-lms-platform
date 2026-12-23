@@ -810,7 +810,7 @@ export const PART: PrepQuestion[] = [
     options: [
       "Start warfarin to prevent further haemorrhage",
       "Increase the dose to clear amyloid faster",
-      "Suspend dosing, manage symptoms, repeat MRI, and decide on resumption according to ARIA severity",
+      "Suspend dosing, manage symptoms and repeat the MRI",
       "Continue dosing and ignore the MRI because he is only mildly symptomatic",
     ],
     answer: 2,
@@ -832,7 +832,7 @@ export const PART: PrepQuestion[] = [
       "Increase his donepezil dose",
       "Start haloperidol 5 mg at night",
       "Start lorazepam as needed",
-      "Assess and treat physical causes such as constipation and pain",
+      "Check for pain, constipation and illness",
     ],
     answer: 3,
     explanation:

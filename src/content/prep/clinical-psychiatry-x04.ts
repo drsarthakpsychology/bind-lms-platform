@@ -584,7 +584,7 @@ export const PART: PrepQuestion[] = [
     [
       "Proceed with ECT under the Mental Healthcare Act despite her refusal",
       "Repeat escitalopram at a higher dose for another 8 weeks",
-      "Offer rTMS or esketamine where available, or a monoamine oxidase inhibitor or tricyclic, with psychotherapy",
+      "Offer rTMS, esketamine, an MAOI or a tricyclic, with psychotherapy",
       "Stop all treatment and refer for supportive counselling only",
     ],
     2,

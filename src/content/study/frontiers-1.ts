@@ -303,8 +303,8 @@ Q: In India, the body that approves new drugs is:
 - The FDA
 - The EMA
 - *The CDSCO
-- The Medical Council of India
-> The CDSCO approves new drugs in India. The FDA is American and the EMA European. The Medical Council looked after doctors, not medicines, and has been replaced.
+- The National Medical Commission
+> The CDSCO approves new drugs in India. The FDA is American and the EMA European. The National Medical Commission looks after doctors, not medicines.
 
 Q: A "complete response letter" from the FDA means:
 - Final approval, once the last fee has been paid
