@@ -13,7 +13,7 @@ import { Block, BlockGrid, Row, Skeleton, SkeletonGroup, SkeletonRow, SkeletonTi
 import { config } from "@/lib/config";
 import { TwoUp } from "@/screens/home/home";
 import { layout, space, useTheme } from "@/theme";
-import { useAdminHome, useEnquiries } from "../api";
+import { useAdminHome, useEnquiries, useNeedHelp } from "../api";
 import { useFailedEmails, useWallReports } from "../live";
 import type { AdminHome } from "../contract";
 import { todoHref } from "../safe";
@@ -86,6 +86,17 @@ export function useWaiting(): { list: Todo[]; loading: boolean } {
  */
 export function NeedHelpSlot({ children }: { children?: React.ReactNode }) {
   return children ?? null;
+}
+
+/** One tile with how many students need help (the same count as its page). Nobody, or not loaded: no tile. */
+function NeedHelpBlock() {
+  const n = useNeedHelp().data?.students.length ?? 0;
+  if (!n) return null;
+  return (
+    <BlockGrid testID="need-help-block">
+      <Block wide label="Students who need help" big={String(n)} note="Low attendance, away, or work not sent" onPress={() => pushOnce("/admin/activity?view=behind")} testID="home-need-help" />
+    </BlockGrid>
+  );
 }
 
 /** The tiles at the top of admin Today. Nothing waiting: no tiles. */
@@ -193,7 +204,9 @@ export function AdminHomeScreen() {
     >
       <WaitingTiles />
       <AdminTodayBlock />
-      <NeedHelpSlot />
+      <NeedHelpSlot>
+        <NeedHelpBlock />
+      </NeedHelpSlot>
       <Loaded q={q} soon what="today" skeleton={<AdminHomeSkeleton />}>
         {(d) => <AdminHomeView data={d} />}
       </Loaded>

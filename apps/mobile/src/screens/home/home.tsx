@@ -15,6 +15,9 @@ import { TabTop } from "@/nav/top";
 import { NumberAsk } from "@/screens/me/number-ask";
 import { layout, space, useAccent, useTheme } from "@/theme";
 import { CantCome, CasesTile, CertificatesTile, ClassTile, DoubtsTile, LessonTile, OpdTile, PrefTile, ScanTile, TeamTile, UpdatesSlot } from "./tiles";
+import { AssignmentsBlock } from "./assignments-block";
+import { useTeamPage } from "@/clinic/team-page";
+import { UpdatesBlock } from "@/clinic/team-updates-block";
 import { useClinicTiles } from "./use-clinic";
 
 /**
@@ -252,6 +255,7 @@ export function AssignmentsSlot({ children }: { children?: React.ReactNode }) {
 /** A student at the clinic. What is next first: OPD, class, the lesson to carry on with; then assignments; then the rest. */
 export function ClinicHome({ data }: { data: HomeData }) {
   const k = useClinicTiles();
+  const updates = useTeamPage().data?.updates ?? [];
   const showOpd = k.doesOpd || !!k.nextOpd;
   // The first visit ever: the lesson is ready before the clinic is, so it is there to tap, in its place.
   if (k.loading)
@@ -273,10 +277,12 @@ export function ClinicHome({ data }: { data: HomeData }) {
         {k.nextClass && k.nextClass.id !== k.scan?.id ? <ClassTile s={k.nextClass} today={k.today} wide={!showOpd} lead={!showOpd} /> : null}
         <LessonTile data={data} quiet={!!k.scan} />
       </BlockGrid>
-      <AssignmentsSlot />
+      <AssignmentsSlot>
+        <AssignmentsBlock />
+      </AssignmentsSlot>
       {k.none ? null : (
         <BlockGrid testID="home-more">
-          <UpdatesSlot note={k.day?.note} />
+          <UpdatesSlot note={k.day?.note}>{updates.length ? <UpdatesBlock updates={updates} /> : null}</UpdatesSlot>
           {showOpd && k.opd ? <CasesTile opd={k.opd} /> : null}
           {k.team ? <TeamTile team={k.team} /> : null}
           <CantCome left={k.day?.leavesLeft} />
@@ -314,7 +320,9 @@ export const HomeView = React.memo(function HomeView({ data }: { data: HomeData 
           <BlockGrid testID="home-tiles">
             <LessonTile data={data} wide />
           </BlockGrid>
-          <AssignmentsSlot />
+          <AssignmentsSlot>
+            <AssignmentsBlock />
+          </AssignmentsSlot>
           <BlockGrid>
             <CertificatesTile />
           </BlockGrid>
