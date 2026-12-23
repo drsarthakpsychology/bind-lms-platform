@@ -46,6 +46,12 @@ export async function realRoster(): Promise<RosterRow[]> {
   return roster.rows.filter((r) => !hidden.has(r.id));
 }
 
+/** One student by id, whatever batch they are in (a page opened by its own address, and actions on it). */
+export async function rosterStudent(id: string): Promise<RosterRow | null> {
+  const roster = await loadRoster();
+  return (roster.everyone ?? roster.rows).find((r) => r.id === id) ?? null;
+}
+
 /** "Mon, 16 Nov" in India time. */
 export function istDateLine(now = new Date()): string {
   return now.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" }).replace(/^(\w+) /, "$1, ");

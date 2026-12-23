@@ -19,7 +19,7 @@ export function emailRank(templateId: string | null | undefined, subject: string
   return RANK.other;
 }
 
-type Waiting = { id: unknown; recipient: unknown; subject?: unknown; body_text?: unknown; template_id?: unknown; created_at?: unknown };
+type Waiting = { id: unknown; recipient: unknown; subject?: unknown; body_text?: unknown; html?: unknown; template_id?: unknown; created_at?: unknown };
 
 /** Most important first, oldest first within the same importance. */
 export function byImportance<T extends Waiting>(rows: readonly T[]): T[] {
@@ -29,16 +29,35 @@ export function byImportance<T extends Waiting>(rows: readonly T[]): T[] {
   });
 }
 
-/** The words of an email without its links (each copy of one notice has its own link). */
-const wordsOf = (r: Waiting) => String(r.body_text ?? "").replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim();
-export const sameEmailKey = (r: Waiting): string => `${String(r.recipient).trim().toLowerCase()}\u0000${String(r.subject ?? "").trim()}\u0000${wordsOf(r)}`;
+const LINK = /https?:\/\/[^\s"'<>]+/g;
+/** Our own "open this notice" link: every copy of one notice has its own, so it says nothing about the email. */
+const NOTICE = /\/notifications\/[\w-]+\/?$/;
 
-/** Waiting rows that repeat an email this person already has waiting: only the newest copy is kept. */
+/** The words of an email without its links. */
+const wordsOf = (r: Waiting) => String(r.body_text ?? "").replace(LINK, "").replace(/\s+/g, " ").trim();
+/** Where an email leads: every link in its text and its designed copy. */
+function linksOf(r: Waiting): string {
+  const all = `${String(r.body_text ?? "")} ${String(r.html ?? "").replace(/&amp;/g, "&")}`.match(LINK) ?? [];
+  return [...new Set(all.map((l) => l.replace(/[).,;:!?]+$/, "")).filter((l) => !NOTICE.test(l)))].sort().join(" ");
+}
+const purposeKey = (r: Waiting) => [String(r.recipient).trim().toLowerCase(), String(r.template_id ?? ""), String(r.subject ?? "").trim(), wordsOf(r)].join("\u0000");
+
+/** Two copies of one email: same person, same kind, same words and the same links. */
+export const sameEmailKey = (r: Waiting): string => `${purposeKey(r)}\u0000${linksOf(r)}`;
+
+/**
+ * An email whose kind names exactly what it is about (one OPD change, one form, a login):
+ * a newer one with the same words and another link corrects the older one. For an
+ * ordinary message that is not known, so another link makes it another email.
+ */
+const oneThing = (r: Waiting) => String(r.template_id ?? "") === "credential" || String(r.template_id ?? "").includes(":");
+
+/** Waiting rows that a newer waiting row replaces: a second copy, or the older version of the same one thing. */
 export function repeatedWaiting<T extends Waiting>(rows: readonly T[]): Set<string> {
   const newest = new Map<string, T>();
   const drop = new Set<string>();
   for (const r of rows) {
-    const k = sameEmailKey(r);
+    const k = oneThing(r) ? purposeKey(r) : sameEmailKey(r);
     const cur = newest.get(k);
     if (!cur) newest.set(k, r);
     else if (String(r.created_at ?? "") > String(cur.created_at ?? "")) {

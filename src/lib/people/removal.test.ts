@@ -315,6 +315,37 @@ describe("deleteAccount when a clean-up step fails", () => {
   });
 });
 
+describe("deleting again", () => {
+  const finish = (over: Record<string, unknown> = {}) => Object.assign(row("s1"), { status: "blocked", block_reason: "[deleted]", name: DELETED_NAME, deleted_at: "2026-11-01T00:00:00Z", ...over });
+  const papers = () => (db.tables.clinic_case_papers = [{ id: "cp1", user_id: "s1", r2_key: "papers/a.pdf" }]);
+
+  it("leaves the records of a new person who has the same address now", async () => {
+    finish();
+    db.tables.profiles.push(profile({ id: "new", email: "Asha@x.org", name: "Asha Two" }));
+    db.tables.enquiries = [{ id: "q1", email: "asha@x.org" }];
+    db.tables.email_sends = [{ id: "m1", recipient: "asha@x.org", status: "pending", user_id: "new" }, { id: "m2", recipient: "asha@x.org", status: "sent", user_id: "s1", name: "Asha" }];
+    expect(await deleteAccount(client, ME, "s1", DELETED_NAME, { now: NOW, keepCertificates: true })).toEqual({ error: null });
+    expect(db.tables.credential_invites).toHaveLength(1);
+    expect(db.tables.crm_contacts[0]).toMatchObject({ name: "Asha", phone: "98" });
+    expect(db.tables.enquiries).toHaveLength(1);
+    expect(db.tables.email_sends).toMatchObject([{ id: "m1", recipient: "asha@x.org" }, { id: "m2", name: null }]);
+    expect(row("s1").email).toBeNull();
+  });
+
+  it("clears the case papers of someone deleted before the clean-up covered them", async () => {
+    finish({ email: null, roll_number: null });
+    expect((await deleteAccount(client, ME, "s1", DELETED_NAME, { now: NOW })).error).toBe(REFUSE.alreadyDeleted);
+    papers();
+    const listed = (await loadRemovalData(client, { id: "me" })).people.find((p) => p.id === "s1");
+    expect(listed).toMatchObject({ unfinished: true, confirmWord: DELETED_NAME });
+    const files: string[] = [];
+    expect(await deleteAccount(client, ME, "s1", DELETED_NAME, { now: NOW, keepCertificates: true, deletePaperFile: async (k) => void files.push(k) })).toEqual({ error: null });
+    expect(files).toEqual(["papers/a.pdf"]);
+    expect(db.tables.clinic_case_papers).toEqual([]);
+    expect((await loadRemovalData(client, { id: "me" })).people.map((p) => p.id)).not.toContain("s1");
+  });
+});
+
 describe("requests and lists", () => {
   it("declines an open request once", async () => {
     expect(await declineDeletionRequest(client, ME, "r1", NOW)).toEqual({ error: null });

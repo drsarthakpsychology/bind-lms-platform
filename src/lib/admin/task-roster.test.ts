@@ -6,7 +6,7 @@ let db: FakeDb;
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => db }));
 const ids = vi.hoisted(() => ({ hidden: new Set<string>(), removed: new Set<string>() }));
 vi.mock("@/lib/people/sight", () => ({ adminSight: async () => ({ batches: [], hiddenCohorts: new Set(), hiddenPeople: ids.hidden, hiddenEmails: new Set() }) }));
-vi.mock("@/lib/people/hidden-ids", () => ({ loadHiddenIds: async () => ids.hidden, loadRemovedIds: async () => ids.removed }));
+vi.mock("@/lib/people/hidden-ids", () => ({ loadHiddenIds: async () => new Set<string>(), loadRemovedIds: async () => ids.removed }));
 
 import { loadTaskRoster, loadTaskRosterAll } from "./task-roster";
 
@@ -63,8 +63,14 @@ describe("task roster: who can watch the lecture now", () => {
   it("leaves out blocked, test, removed, hidden and non-student accounts", async () => {
     ids.removed = new Set(["granted"]);
     ids.hidden = new Set(["lecturesOnly"]);
-    const all = (await loadTaskRosterAll(L)).map((s) => s.id).sort();
+    const all = (await loadTaskRosterAll(L, { seenOnly: true })).map((s) => s.id).sort();
     expect(all).toEqual(["enrolledNoCohort", "inCohort"]);
+  });
+
+  it("Batches I see never changes who gets the task: only the screen list is shorter", async () => {
+    ids.hidden = new Set(["inCohort"]);
+    expect((await loadTaskRosterAll(L)).map((s) => s.id)).toContain("inCohort");
+    expect((await loadTaskRoster(L)).students.map((s) => s.id)).not.toContain("inCohort");
   });
 
   it("is empty when the course is not published", async () => {

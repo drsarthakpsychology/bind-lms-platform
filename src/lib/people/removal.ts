@@ -81,6 +81,23 @@ async function loadTarget(db: RemovalDb, id: string): Promise<Target | null> {
   return r.data ?? null;
 }
 
+/** A deleted person who still has case papers (deleted before the clean-up covered them). Unreadable or no such table: false. */
+async function hasCasePapers(db: RemovalDb, id: string): Promise<boolean> {
+  const r: Res<{ id: string }[] | null> = await db.from("clinic_case_papers").select("id").eq("user_id", id).limit(1);
+  return !r.error && Boolean(r.data?.length);
+}
+
+/**
+ * Whether another person who is still here has this address now. Then the
+ * records kept by address (invites, enquiries, emails) may be theirs and are
+ * left alone. Null when it could not be read.
+ */
+async function addressInUse(db: RemovalDb, email: string, exceptId: string): Promise<boolean | null> {
+  const r: Res<Target[] | null> = await db.from("profiles").select("id, status, block_reason").ilike("email", email.replace(/[\\%_]/g, (c) => `\\${c}`));
+  if (r.error) return null;
+  return (r.data ?? []).some((p) => p.id !== exceptId && removalOf(p) !== "deleted");
+}
+
 /** Super Admins who still have access. */
 async function activeSupers(db: RemovalDb): Promise<number> {
   const r: Res<{ id: string; status: string | null }[] | null> = await db.from("profiles").select("id, status").eq("role", "admin");
@@ -395,13 +412,14 @@ export const CLEANUP_WARNING = "Account deleted, but some clean-up did not finis
 export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: string | null }, targetId: string, typedName: string, opts: { requestId?: string | null; now?: Date; keepCertificates?: boolean; /** Deletes one case paper file from storage (tests pass their own). */ deletePaperFile?: (key: string) => Promise<unknown> } = {}): Promise<Outcome> {
   const target = await loadTarget(db, targetId);
   // Finished earlier, but the roll number could not be cleared then: only that step runs again.
-  if (rollNumberPending(target) && actor.role === "admin" && target!.id !== actor.id) {
+  const papersLeft = removalOf(target) === "deleted" && !cleanupUnfinished(target) && (await hasCasePapers(db, targetId));
+  if (!papersLeft && rollNumberPending(target) && actor.role === "admin" && target!.id !== actor.id) {
     if (!nameMatches(typedName, target!)) return { error: REFUSE.nameMismatch };
     const ok = await clearRollNumber(db, targetId);
     await audit(db as never, { action: "person.account_cleanup", targetType: "profile", targetId, details: { role: target!.role, ...(ok ? {} : { unfinished: ["roll number"] }) }, actor: who(actor) });
     return ok ? { error: null } : { error: null, warning: CLEANUP_WARNING };
   }
-  const finishing = cleanupUnfinished(target) && actor.role === "admin" && target!.id !== actor.id;
+  const finishing = (cleanupUnfinished(target) || papersLeft) && actor.role === "admin" && target!.id !== actor.id;
   if (!finishing) {
     const refused = checkRemoval("delete", actor, target, await activeSupers(db), typedName);
     if (refused) return { error: refused };
@@ -412,8 +430,14 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
   const certCount = (certs.data ?? []).length;
   if (certCount && opts.keepCertificates === undefined) return { error: REFUSE.certificateChoice, certificates: certCount };
   const at = (opts.now ?? new Date()).toISOString();
-  const oldEmail = (target!.email ?? "").trim().toLowerCase();
   const failed: string[] = [];
+  let oldEmail = (target!.email ?? "").trim().toLowerCase();
+  if (oldEmail) {
+    const taken = await addressInUse(db, oldEmail, targetId);
+    if (taken === null) failed.push("address check");
+    // Someone here has this address now: only what is tied to this account goes, never what is kept by address.
+    if (taken !== false) oldEmail = "";
+  }
 
   // 1. Profile first: from this moment every request of theirs is refused.
   //    The email stays until the end (the address-based steps need it on a re-run).
@@ -469,7 +493,11 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
     await step(db.from("credentials").update({ status: "revoked", revoked_at: at, revoke_reason: DELETED_MARK, revoked_by: actor.id, student_name: DELETED_NAME, recipient_name: null, is_public: false }).eq("user_id", targetId).eq("type", "certificate"), "certificates", failed);
   await step(db.from("credentials").delete().eq("user_id", targetId).neq("type", "certificate"), "credentials (badges)", failed);
 
-  // 5. Records kept by address.
+  // Emails tied to this account, whatever address they went to.
+  await step(db.from("email_sends").delete().eq("user_id", targetId).eq("status", "pending"), "email_sends (waiting, by account)", failed);
+  await step(db.from("email_sends").update({ recipient: tombstoneEmail(targetId), name: null, body_text: null, html: null }).eq("user_id", targetId), "email_sends (by account)", failed);
+
+  // 5. Records kept by address (skipped when another living person has it).
   if (oldEmail) {
     await step(db.from("credential_invites").delete().eq("email", oldEmail), "credential_invites by email", failed);
     // An enquiry record with a payment stays for the accounts, without a name or phone.
@@ -587,13 +615,15 @@ export async function loadRemovalData(db: RemovalDb, me: { id: string }): Promis
   const cr: Res<Row[] | null> = await allRows<Row>(() => db.from("credentials").select("id, user_id").eq("type", "certificate").eq("status", "issued").order("id"));
   const certs = new Map<string, number>();
   for (const c of cr.data ?? []) if (c.user_id) certs.set(String(c.user_id), (certs.get(String(c.user_id)) ?? 0) + 1);
+  const pp: Res<{ id: string; user_id: string }[] | null> = await allRows<{ id: string; user_id: string }>(() => db.from("clinic_case_papers").select("id, user_id").order("id"));
+  const withPapers = new Set((pp.data ?? []).map((x) => String(x.user_id)));
   let supers = 0;
   for (const p of rows) {
     const state: Removal = removalOf(p as Target);
     if (state === "deleted") {
-      // Listed only while its clean-up is unfinished, so Delete account can be run again to finish it.
-      if (cleanupUnfinished(p as Target)) {
-        people.push({ id: String(p.id), name: `${DELETED_NAME} (clean-up not finished)`, email: null, role: "student", rollNumber: (p.roll_number as string | null) ?? null, state: "removed", note: "Run Delete account again to finish.", removedAt: (p.deleted_at as string | null) ?? null, confirmWord: DELETED_NAME, certificates: 0, isYou: false, unfinished: true });
+      // Listed only while its clean-up is unfinished (or case papers from an older delete are left), so Delete account can be run again to finish it.
+      if (cleanupUnfinished(p as Target) || withPapers.has(String(p.id))) {
+        people.push({ id: String(p.id), name: `${DELETED_NAME} (clean-up not finished)`, email: null, role: "student", rollNumber: (p.roll_number as string | null) ?? null, state: "removed", note: "Run Delete account again to finish.", removedAt: (p.deleted_at as string | null) ?? null, confirmWord: DELETED_NAME, certificates: certs.get(String(p.id)) ?? 0, isYou: false, unfinished: true });
       }
       continue;
     }
