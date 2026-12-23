@@ -18,7 +18,7 @@ const low = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice
 /** "25 mg (gentle start); 50 mg (usual start); ...": every dose on the medicine's page. */
 export function medDoses(id: string): string {
   return med(id)
-    .doses.map((d) => `${d.amount}: ${low(d.label)}`)
+    .doses.map((d) => `${low(d.amount)}: ${low(d.label)}`)
     .join("; ");
 }
 

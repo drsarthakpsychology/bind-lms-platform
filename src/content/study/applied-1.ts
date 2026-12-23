@@ -1225,7 +1225,7 @@ Q: An employee stays in a job mainly because leaving would cost him his pension 
 - *Continuance commitment
 - Normative commitment
 - Organisational citizenship
-> She stays because leaving costs too much: continuance commitment. Affective commitment would be liking the place. Normative commitment would be a feeling of duty. Organisational citizenship is helping beyond the job.
+> He stays because leaving costs too much: continuance commitment. Affective commitment would be liking the place. Normative commitment would be a feeling of duty. Organisational citizenship is helping beyond the job.
 
 Q: The four Ds (discover, dream, design, destiny) belong to:
 - Force-field analysis

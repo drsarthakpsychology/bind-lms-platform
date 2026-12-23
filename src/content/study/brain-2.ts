@@ -764,8 +764,8 @@ Q: Alpha rhythm is best seen:
 - In deep sleep, as large slow waves over the front of the head
 - *In an awake, relaxed person with eyes closed, over the back of the head
 - During a seizure, as sharp rhythmic spikes over the temporal lobe
-- In coma, as a steady rhythm that does not change with eye opening
-> Alpha appears over the back of the head in an awake, relaxed person with eyes closed. Deep sleep shows large, slow delta waves. A seizure shows sharp, rhythmic spikes. In coma alpha of this normal kind is not expected.
+- In REM sleep, as a steady rhythm over the front of the head
+> Alpha appears over the back of the head in an awake, relaxed person with eyes closed. Deep sleep shows large, slow delta waves. A seizure shows sharp, rhythmic spikes. REM sleep shows fast, small waves.
 :::
 
 `;

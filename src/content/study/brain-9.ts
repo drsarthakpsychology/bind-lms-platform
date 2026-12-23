@@ -192,9 +192,9 @@ Q: Read the assertion and reason. Assertion (A): Blunted TSH response to TRH is 
 Q: In chronic PTSD, the low-dose DST typically shows:
 - Failure to suppress cortisol
 - *Exaggerated suppression
-- No change in cortisol
+- A blunted rise in TSH
 - A rise in cortisol
-> Non-suppression belongs to melancholic depression. Exaggerated suppression is typical of long-standing PTSD, because the brake is oversensitive. It is not true that nothing changes. Cortisol falls, it does not rise.
+> Non-suppression belongs to melancholic depression. Exaggerated suppression is typical of long-standing PTSD, because the brake is oversensitive. A blunted rise in TSH is a finding of the TRH test, not of this one. Cortisol falls, it does not rise.
 
 Q: A prolactin of 280 ng/mL in a woman on a low dose of aripiprazole most suggests:
 - A typical antipsychotic effect that will settle if the dose is lowered

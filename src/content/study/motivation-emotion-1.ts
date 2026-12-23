@@ -454,7 +454,7 @@ Q: Which is a major criticism of the Social Readjustment Rating Scale?
 - It was developed only in India, and has never been tested with people in other countries
 - *It treats positive and negative changes as equally stressful and ignores the person's appraisal
 - It measures daily hassles instead of life events, such as traffic jams and lost keys
-> "Too few events" is not the main problem, since it has 43. It was not developed only in India; the PSLES is the Indian scale. The major criticism is that it treats good and bad changes alike and ignores what they mean to the person. It does not measure daily hassles, which have their own scale.
+> It does not have too few events: it has 43, and marriage, divorce and the death of a partner are among them. It was not developed only in India; the PSLES is the Indian scale. The major criticism is that it treats good and bad changes alike and ignores what they mean to the person. It does not measure daily hassles, which have their own scale.
 :::
 
 ## 1.5 Level check · Starting [core][starting]

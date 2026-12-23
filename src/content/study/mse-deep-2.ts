@@ -231,12 +231,12 @@ Q: Which MSE finding most raises immediate risk to others?
 - Poor abstract thinking, with only literal answers when asked to explain a proverb
 > A persecutory belief about one named neighbour, together with a plan, points to immediate danger to that person. Circumstantial speech is a long detour and harms nobody. Restricted affect shows few feelings and says nothing about violence. Poor abstract thinking may reflect schooling or illness, and not danger.
 
-Q: Lalita, 36, hears a voice telling her to jump. She says, "I hum a bhajan and it goes quieter. Last month I went up to the roof because of it." What matters most for tonight?
+Q: Lalita, 36, hears a voice telling her to end her life. She says, "I hum a bhajan and it goes quieter. Last month I nearly did what it said." What matters most for tonight?
 - She has a method that works, so the voice is no danger tonight
 - The voice is not real, so it is unable to make her do anything
-- *She has acted on it before, so she needs to be kept safe now
+- *She came close to acting on it, so she needs to be kept safe now
 - She sings to herself, so her judgement is likely to be impaired
-> Her bhajan is a real strength, but it did not stop her last month. A voice need not be real to be obeyed. She has already gone to the roof because of it, so she must not be alone tonight, and a senior must know now. Humming in order to cope is sensible, and no sign of poor judgement.
+> Her bhajan is a real strength, but it did not stop her last month. A voice need not be real to be obeyed. She has already come close to obeying it, so she must not be alone tonight, and a senior must know now. Humming in order to cope is sensible, and no sign of poor judgement.
 :::
 
 ## 3.3 Writing the MSE report [core][advanced]

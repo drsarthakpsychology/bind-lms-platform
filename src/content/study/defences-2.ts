@@ -1015,7 +1015,7 @@ Q: Which pair is correctly matched with Vaillant's level?
 - Altruism: psychotic
 > Undoing is neurotic. Sublimation and altruism are mature. Distortion is psychotic, since it reshapes reality.
 
-Q: A patient cuts herself whenever she feels rejected, instead of feeling the hurt. The defence is:
+Q: A patient hurts herself whenever she feels rejected, instead of feeling the hurt. The defence is:
 - Sublimation
 - *Acting out
 - Isolation

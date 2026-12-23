@@ -1891,8 +1891,8 @@ Q: A 68-year-old man punches and kicks in his sleep while dreaming of being chas
 - Night terrors, which are common and harmless at this age
 - *A future synucleinopathy such as Parkinson's disease
 - Normal ageing, in which dreams become more violent
-- Sleep apnoea only, so a breathing study is all he needs
-> Acting out dreams means the paralysis of REM sleep is lost, and this can come years before Parkinson's disease. Night terrors belong to children and to deep sleep, with no dream story. It is not normal ageing. Sleep apnoea can disturb sleep but does not by itself make a man fight in his dreams.
+- Sleep apnoea only, so no other cause need be looked for
+> Acting out dreams means the paralysis of REM sleep is lost, and this can come years before Parkinson's disease. Night terrors belong to children and to deep sleep, with no dream story. It is not normal ageing. Severe sleep apnoea can imitate this, so a sleep study checks for it, but stopping there could miss an early warning.
 :::
 
 `;
@@ -2085,7 +2085,7 @@ Q: A patient taking lamotrigine is started on valproate. What should happen to t
 - *Reduce it (roughly halve it), because valproate slows its breakdown and raises rash risk
 - No change is needed, because the two medicines are cleared by separate routes
 - Stop lamotrigine permanently, because the two medicines can never be used together
-> Valproate slows the breakdown of lamotrigine, so the dose is reduced to about half to avoid a high level and a serious rash. Doubling it would be right with a medicine that speeds breakdown, such as carbamazepine. "No change" would let the level rise. Stopping lamotrigine permanently is not needed; the two can be used together with care.
+> Valproate slows the breakdown of lamotrigine, so the dose is reduced to about half to avoid a high level and a serious rash. A higher dose, reached slowly, may be needed with a medicine that speeds breakdown, such as carbamazepine. "No change" would let the level rise. Stopping lamotrigine permanently is not needed; the two can be used together with care.
 
 Q: Naloxone reverses an opioid overdose because it is:
 - A partial agonist at opioid receptors
