@@ -473,7 +473,7 @@ describe("clinic: leave", () => {
     expect((await get(myLeave, "/clinic/leave", T.student)).data.requests).toEqual([]);
     G.db.tables.clinic_opd_assignments!.push({ id: "a5a5a5a5-0000-4000-8000-000000000077", cohort_id: COHORT, user_id: PEER, date: "2026-11-13", batch: "morning", state: "published", source: "new", published_at: null });
     const seen = async () => (await get(overview, "/clinic/admin/overview", T.view)).data;
-    expect((await seen()).toMark).toEqual([{ sessionId: PAST_OPD, date: "2026-11-13", batch: "morning", count: 2, label: "Mark OPD: Fri morning, 2 students" }]);
+    expect((await seen()).toMark).toEqual([{ sessionId: PAST_OPD, date: "2026-11-13", batch: "morning", count: 2, waiting: 0, left: 2, label: "Mark OPD: Fri morning, 2 students" }]);
     expect((await seen()).logsDue).toBe(0);
     markAbsent(PAST_OPD, PEER);
     expect((await get(myLeave, "/clinic/leave", T.student)).data.balance).toMatchObject({ used: 0 });
@@ -482,8 +482,10 @@ describe("clinic: leave", () => {
     markAbsent(PAST_OPD);
     expect((await get(myLeave, "/clinic/leave", T.student)).data.balance).toMatchObject({ used: 0 });
     expect((await seen()).toMark).toBeUndefined();
-    // Today's session joins the list once it is over.
+    // Today's session joins the next day (they can still send), or at once when someone sent.
     at(Date.parse("2026-11-16T09:00:00Z"));
+    expect((await seen()).toMark).toBeUndefined();
+    at(Date.parse("2026-11-17T03:00:00Z"));
     expect((await seen()).toMark).toMatchObject([{ sessionId: OPD, count: 1 }]);
   });
 

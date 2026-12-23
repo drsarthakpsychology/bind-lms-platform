@@ -7,7 +7,7 @@ const c = (id: string, o = {}) => ({ id, name: `Cohort ${id}`, requests: 0, pape
 describe("admin Today, waiting list", () => {
   it("leaves zero out, keeps what could not be counted, adds up the rest", () => {
     const rows = waitingRows([c("2", { requests: 3, papers: null })], { ...none, doubts: 4 }, true);
-    expect(rows.map((r) => [r.label, r.count])).toEqual([["Requests", 3], ["Case PDFs", null], ["Doubts", 4]]);
+    expect(rows.map((r) => [r.label, r.count])).toEqual([["Requests", 3], ["Papers of offline cases", null], ["Doubts", 4]]);
     expect(waitingTotal(rows)).toBe(7);
   });
   it("names the batch only when there is more than one, and opens that batch", () => {

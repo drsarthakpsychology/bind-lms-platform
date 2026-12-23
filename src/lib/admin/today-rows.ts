@@ -4,7 +4,7 @@
  * the row stays and says so. Zero rows are left out.
  */
 
-export type CohortWaiting = { id: string; name: string; /** Everything on the Requests page: leave, OPD leave, online. */ requests: number | null; papers: number | null };
+export type CohortWaiting = { id: string; name: string; /** Everything on the Requests page: leave, OPD leave, online. */ requests: number | null; /** Papers of cases done offline: an OPD day's cases are approved on its session. */ papers: number | null };
 export type GlobalWaiting = { submissions: number | null; doubts: number | null; concerns: number | null; replies: number | null; enquiries: number | null; failedEmails: number | null };
 export type TodayWaiting = { key: string; label: string; detail: string; href: string; icon: string; count: number | null };
 
@@ -15,7 +15,7 @@ export function waitingRows(cohorts: readonly CohortWaiting[], g: GlobalWaiting,
     for (const c of cohorts) rows.push({ key: `${key}-${c.id}`, label: many ? `${label}, ${c.name}` : label, detail, icon, count: c[key], href: href(c.id) });
   };
   per("requests", "Requests", "Leave, OPD leave and online", "calendarOff", (id) => `/admin/clinic/requests?cohort=${id}`);
-  per("papers", "Case PDFs", "Accept or send back", "fileCheck", (id) => `/admin/clinic/opd-board/papers?cohort=${id}`);
+  per("papers", "Papers of offline cases", "Accept or send back", "fileCheck", (id) => `/admin/clinic/opd-board/papers?cohort=${id}&show=waiting`);
   rows.push(
     { key: "submissions", label: "Submitted work", detail: "Lecture tasks to check", icon: "clipboardCheck", count: g.submissions, href: "/admin/submissions?status=pending" },
     { key: "doubts", label: "Doubts", detail: "No answer yet", icon: "doubt", count: g.doubts, href: "/admin/doubts?view=open" },

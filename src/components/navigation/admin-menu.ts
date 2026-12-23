@@ -70,7 +70,7 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
     rows: [
       { href: "/admin/clinic", label: "Clinic", hint: "Today's sessions, codes and who came", icon: "calendar", keywords: ["clinic today", "clinic", "today", "qr", "code", "start session"], start: true },
       { href: "/admin/clinic/opd-board", label: "OPD", hint: "OPD steps: teams, numbers, schedule, publish", icon: "stethoscope", keywords: ["opd", "rota", "roster", "morning", "evening"], start: true },
-      { href: "/admin/clinic/opd-board/papers", label: "Case PDFs", hint: "Accept what students sent", icon: "fileCheck", keywords: ["opd case papers", "papers", "pdf", "case paper", "upload", "review"] },
+      { href: "/admin/clinic/opd-board/papers", label: "OPD attendance", hint: "Approve the cases students sent", icon: "fileCheck", keywords: ["opd case papers", "papers", "pdf", "case paper", "upload", "review"] },
       { href: "/admin/clinic/schedule", label: "OPD schedule", hint: "Who goes on which day", icon: "calendar", keywords: ["schedule", "days", "dates away", "time of day"] },
       { href: "/admin/clinic/teams", label: "OPD teams", hint: "Teams, team leads and travel partners", icon: "users", keywords: ["team", "lead", "travel partner"] },
       { href: "/admin/clinic/opd", label: "OPD days", hint: "Seats and settings for OPD days", icon: "clipboardList", keywords: ["opd cases", "cases", "case count", "log"] },

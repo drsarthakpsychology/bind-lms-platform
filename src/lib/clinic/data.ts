@@ -12,7 +12,7 @@ import { isOpen, markOf, myStatus, sessionTimes, summarize } from "./attendance"
 import { quotaOf, toVisit, visitTally } from "./cases";
 import { approvedLeaveMap, balance, daysOffCovers, earlyLeaveMap, type DaysOffRow } from "./leave";
 import { mergeToMark } from "./opd-to-mark";
-import { localDate, localTime } from "./time";
+import { localDate } from "./time";
 import { isEnded } from "@/lib/cohorts/ended";
 import { countsFrom, currentFirst, pickedDay } from "@/lib/cohorts/joining";
 import { offlineDone, softAll } from "./papers/records";
@@ -417,20 +417,18 @@ export function myVisits(b: Bundle, userId: string, today: string): ClinicVisit[
 }
 
 /**
- * OPD sessions that are over and still have students the admin has not marked,
- * oldest first. Left out: anyone on leave, logged, or whose case PDF waits (Accept marks them).
+ * OPD sessions with work for the admin, oldest first: cases sent and not decided
+ * (that is the request for attendance), and days that are over where someone
+ * sent nothing and is not marked. Left out: anyone on leave, logged or marked.
  */
 export function opdToMark(b: Bundle, userIds: readonly string[], now: number): ClinicOpdToMark[] {
   const today = localDate(now);
-  const marks = new Set(b.att.map((a) => `${a.session_id}|${a.user_id}`));
   const out = new Map<string, Omit<ClinicOpdToMark, "label">>();
   for (const u of userIds)
     for (const v of myVisits(b, u, today)) {
-      if (!v.sessionId) continue;
-      const open = v.notMarked || (v.state === "today" && !v.sent && b.sessionById.get(v.sessionId)?.status !== "cancelled" && !marks.has(`${v.sessionId}|${u}`) && Boolean(v.end) && localTime(now) >= v.end!);
-      if (!open) continue;
-      const x = out.get(v.sessionId) ?? { sessionId: v.sessionId, date: v.date, batch: v.batch, count: 0 };
-      out.set(v.sessionId, { ...x, count: x.count + 1 });
+      if (!v.sessionId || v.date > today || v.state === "on_leave" || !(v.sent || v.notMarked)) continue;
+      const x = out.get(v.sessionId) ?? { sessionId: v.sessionId, date: v.date, batch: v.batch, count: 0, waiting: 0, left: 0 };
+      out.set(v.sessionId, { ...x, count: x.count + 1, ...(v.sent ? { waiting: x.waiting + 1 } : { left: x.left + 1 }) });
     }
   return mergeToMark([[...out.values()].map((x) => ({ ...x, label: "" }))], today);
 }

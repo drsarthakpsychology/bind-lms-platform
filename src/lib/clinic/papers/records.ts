@@ -1,4 +1,5 @@
 import "server-only";
+import type { AssignmentRow } from "../types";
 import { z } from "zod";
 import { tableMissing } from "@/lib/app-api/devices";
 import { isHiddenAccount } from "@/lib/people/hidden";
@@ -161,6 +162,12 @@ export async function staffCan(db: Db, who: Staff, perm: StaffPermission, cohort
     return false;
   }
   return (r.data ?? []).some((g) => g.permission === perm && (g.cohort_id === null || g.cohort_id === undefined || g.cohort_id === cohortId));
+}
+
+/** May this person approve the cases of a session shared by these cohorts? */
+export async function mayApprove(db: Db, who: Staff, cohortIds: readonly string[]): Promise<boolean> {
+  for (const c of cohortIds) if (!(await staffCan(db, who, "opd.papers.review", c))) return false;
+  return cohortIds.length > 0;
 }
 
 export async function requireStaff(db: Db, who: Staff, perm: StaffPermission, cohortId: string): Promise<void> {
@@ -400,7 +407,7 @@ export const caseCorrectSchema = z
   })
   .strict();
 
-export const caseLogCorrectSchema = z.object({ cases: z.number().int().min(0).max(50), absent: z.boolean().optional(), reason: z.string().trim().min(1).max(300) }).strict();
+export const caseLogCorrectSchema = z.object({ cases: z.number().int().min(0).max(50), absent: z.boolean().optional(), present: z.literal(true).optional(), reason: z.string().trim().min(1).max(300) }).strict();
 
 const OFFLINE_NOTE = "Done offline";
 
@@ -547,6 +554,11 @@ export async function correctCaseLog(db: Db, who: Staff, assignmentId: string, b
     after: { cases: n, absent },
     reason: body.reason,
   });
+  // Cases and attendance are one thing: the admin was asked, and said the student was there.
+  if (body.present && n > 0) {
+    const { presentWithCount } = await import("../visit-cases");
+    await presentWithCount(db, a as unknown as AssignmentRow, who.id, now);
+  }
   await markDirty(db, a.cohort_id, "case_count", now);
   return { cohortId: a.cohort_id, userId: a.user_id };
 }

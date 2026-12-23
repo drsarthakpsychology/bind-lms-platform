@@ -707,6 +707,7 @@ export async function liveAttendance(db: Db, sessionId: string, now: number): Pr
       const o = await loadBundle(db, c, undefined, { now });
       b.assignments.push(...o.assignments);
       b.leaves.push(...o.leaves);
+      b.logs.push(...o.logs);
       if (o.online) b.online = [...(b.online ?? []), ...o.online];
     }
   }
@@ -714,6 +715,16 @@ export async function liveAttendance(db: Db, sessionId: string, now: number): Pr
   b.att = must(await db.from("clinic_attendance").select("*").eq("session_id", sessionId), [] as AttendanceRow[]);
   const people = await studentsOfCohorts(db, row.cohort_ids);
   const { rows, counts } = liveRows(b, row, people, now);
+  // OPD: what each student sent for this day, so the admin approves on this one page.
+  const batch = batchOfKind(row.kind);
+  if (batch) {
+    const { sessionVisits } = await import("./visit-cases");
+    const visits = await sessionVisits(db, b, row.date, batch, now).catch(() => null);
+    for (const r of rows) {
+      const v = visits?.get(r.userId);
+      if (v) r.visit = v;
+    }
+  }
   // "Counted on time by": the admin's name, not an id.
   const by = await namesOf(db, rows.map((r) => r.onTimeBy).filter((x): x is string => Boolean(x)));
   for (const r of rows) if (r.onTimeBy) r.onTimeBy = by.get(r.onTimeBy)?.name ?? "Admin";

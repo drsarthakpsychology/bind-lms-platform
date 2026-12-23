@@ -1,9 +1,9 @@
 import "server-only";
 import { z } from "zod";
-import type { ClinicAdminVisitCase, ClinicAdminVisitCases, ClinicMyVisitCases, ClinicOpdPaperUpload, ClinicVisit, ClinicVisitCase, ClinicVisitDecideResult } from "@/lib/app-api/contract";
+import type { ClinicAdminVisitCase, ClinicAdminVisitCases, ClinicMyVisitCases, ClinicOpdPaperUpload, ClinicOpdSessionLine, ClinicBatch, ClinicSessionVisit, ClinicVisit, ClinicVisitCase, ClinicVisitDecideResult } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
-import { adminCohort, assertSandbox, cohortStudents, loadBundle, loadSettings, must, myVisits, studentCohort, todayOf, type Bundle, type Db } from "./data";
+import { adminCohort, assertSandbox, chunk, cohortStudents, loadBundle, loadSettings, must, myVisits, studentCohort, todayOf, type Bundle, type Db } from "./data";
 import { markOpdDirty } from "./engine/guard";
 import { giveBackDays, keepMemory, keptLine, readMemory, rememberDays, type DayMemory, type KeptDay } from "./opd-day-memory";
 import { dropUnusedSession, ensureOpdSession } from "./opd-sessions";
@@ -53,7 +53,7 @@ type Notify = (input: { userIds: readonly string[]; title: string; text: string;
 export const MAX_CASES = 20;
 export const visitUploadSchema = z.object({ clientId: z.string().uuid(), bytes: z.number().int().min(1).max(20 * 1024 * 1024), name: z.string().trim().max(200).optional() }).strict();
 export const visitSendSchema = z.object({ paperId: z.string().uuid(), cases: z.number().int().min(1).max(MAX_CASES), detailsRemoved: z.literal(true) }).strict();
-export const visitDecideSchema = z.object({ decision: z.enum(["accept", "send_back", "take_back"]), note: z.string().trim().max(500).optional(), cases: z.number().int().min(0).max(60).optional() }).strict();
+export const visitDecideSchema = z.object({ decision: z.enum(["accept", "send_back", "take_back", "absent"]), note: z.string().trim().max(500).optional(), cases: z.number().int().min(0).max(60).optional(), present: z.literal(true).optional() }).strict();
 
 const SENT: readonly CasePaperRow["status"][] = ["submitted", "under_review", "approved", "changes_requested", "rejected"];
 const ACCEPTED = "visit_accepted";
@@ -71,7 +71,24 @@ async function sentByDay(db: Db, cohortId: string, userId?: string): Promise<Map
   const own = <Q extends { eq: (c: string, v: string) => Q }>(q: Q): Q => (userId ? q.eq("user_id", userId) : q);
   const records = await softAll<CaseRecordRow>(() => own(db.from("clinic_case_records").select("*").eq("cohort_id", cohortId).eq("source", "opd")).order("id"));
   const papers = records && (await softAll<CasePaperRow>(() => own(db.from("clinic_case_papers").select("*").eq("cohort_id", cohortId)).order("id")));
-  if (!records || !papers) return null;
+  return records && papers ? byDay(records, papers) : null;
+}
+
+/** The same, for these OPD days only. */
+async function sentOn(db: Db, assignmentIds: readonly string[]): Promise<Map<string, Sent> | null> {
+  if (!assignmentIds.length) return new Map();
+  const records = await softAll<CaseRecordRow>(() => db.from("clinic_case_records").select("*").in("assignment_id", [...assignmentIds]).order("id"));
+  if (!records) return null;
+  const papers: CasePaperRow[] = [];
+  for (const ids of chunk(records.map((r) => r.id))) {
+    const part = await softAll<CasePaperRow>(() => db.from("clinic_case_papers").select("*").in("case_id", ids).order("id"));
+    if (!part) return null;
+    papers.push(...part);
+  }
+  return byDay(records, papers);
+}
+
+function byDay(records: readonly CaseRecordRow[], papers: readonly CasePaperRow[]): Map<string, Sent> {
   const dayOf = new Map(records.map((r) => [r.id, r.assignment_id]));
   const out = new Map<string, Sent>();
   for (const r of records) if (r.assignment_id && r.completion !== "void") (out.get(r.assignment_id) ?? out.set(r.assignment_id, { records: [], paper: null, files: [] }).get(r.assignment_id)!).records.push(r);
@@ -104,6 +121,24 @@ function visitView(v: ClinicVisit, sent: Sent | undefined, today: string): Clini
     note: state === "sent_back" ? (p?.review_note ?? null) : null,
     canSend: v.date <= today && v.state !== "on_leave" && (state === "to_send" || state === "sent_back" || (state === "waiting" && p?.status === "submitted")),
   };
+}
+
+const filesOf = (s: Sent | undefined) => (s?.files ?? []).map((f) => ({ paperId: f.id, name: f.original_name ?? null }));
+
+/** What each student of one OPD session sent for it, by user id. Null before the papers step. `b` holds the session's students, days and logs. */
+export async function sessionVisits(db: Db, b: Bundle, date: string, batch: ClinicBatch, now: number): Promise<Map<string, ClinicSessionVisit> | null> {
+  const days = b.assignments.filter((a) => a.date === date && a.batch === batch);
+  const sent = await sentOn(db, days.map((a) => a.id));
+  if (!sent) return null;
+  const today = todayOf(now);
+  const out = new Map<string, ClinicSessionVisit>();
+  for (const a of days) {
+    const v = myVisits(b, a.user_id, today).find((x) => x.assignmentId === a.id);
+    if (!v) continue;
+    const { state, cases, paperId, sentAt, note } = visitView(v, sent.get(a.id), today);
+    out.set(a.user_id, { state, cases, paperId, sentAt, note, files: filesOf(sent.get(a.id)) });
+  }
+  return out;
 }
 
 /** GET /clinic/opd/visits: my OPD days up to today, newest first, with what I sent for each. */
@@ -281,11 +316,13 @@ export async function adminVisitCases(db: Db, who: Staff, cohort: string | null,
   const today = todayOf(now);
   const b = await loadBundle(db, cohortId, undefined, { now });
   const out: ClinicAdminVisitCases = { ...empty, ready: true, waiting: [], sentBack: [], accepted: [], notSent: [] };
+  const lines = new Map<string, ClinicOpdSessionLine>();
   for (const p of await cohortStudents(db, cohortId)) {
     for (const v of myVisits(b, p.userId, today)) {
       if (v.date > today) continue;
       const s = sent.get(v.assignmentId);
-      const item: ClinicAdminVisitCase = { ...visitView(v, s, today), userId: p.userId, name: p.name, roll: p.roll, attendance: attendanceOf(b, p.userId, v), files: (s?.files ?? []).map((f) => ({ paperId: f.id, name: f.original_name ?? null })) };
+      const item: ClinicAdminVisitCase = { ...visitView(v, s, today), userId: p.userId, name: p.name, roll: p.roll, attendance: attendanceOf(b, p.userId, v), files: filesOf(s), sessionId: v.sessionId };
+      addToLine(lines, v, item);
       if (!s?.paper) {
         if (item.attendance === "present" && item.state === "to_send") out.notSent.push(item);
       } else if (item.state === "waiting") out.waiting.push(item);
@@ -295,13 +332,29 @@ export async function adminVisitCases(db: Db, who: Staff, cohort: string | null,
   }
   out.waiting.sort((x, y) => String(x.sentAt).localeCompare(String(y.sentAt)));
   for (const list of [out.sentBack, out.accepted, out.notSent]) list.sort((x, y) => y.date.localeCompare(x.date) || (x.name ?? "").localeCompare(y.name ?? ""));
+  out.sessions = [...lines.values()].sort((x, y) => y.date.localeCompare(x.date) || (x.batch === y.batch ? 0 : x.batch === "evening" ? -1 : 1));
   return out;
+}
+
+function addToLine(lines: Map<string, ClinicOpdSessionLine>, v: ClinicVisit, item: ClinicAdminVisitCase): void {
+  if (!v.sessionId) return;
+  const waits = item.state === "waiting";
+  const line = lines.get(v.sessionId) ?? { sessionId: v.sessionId, date: v.date, batch: v.batch, start: v.start, end: v.end, expected: 0, present: 0, absent: 0, waiting: 0, left: 0 };
+  lines.set(v.sessionId, line);
+  if (waits) line.waiting++;
+  if (v.state === "on_leave") return;
+  line.expected++;
+  if (item.attendance === "present") line.present++;
+  else if (v.state === "absent") line.absent++;
+  else if (!waits) line.left++;
 }
 
 type AttMemory =
   /** A new row. */
   | { did: "made"; id: string; stamp: string }
   | { did: "out"; id: string; stamp: string }
+  /** The admin's Absent, turned into present because they approved it anyway. */
+  | { did: "turned"; id: string; stamp: string; note: string | null; by: string | null }
   | { did: "kept"; why: "present" | "absent" | "no_session" };
 type LogLite = { id: string; cases: number; absent: boolean; note: string | null; updated_at?: string };
 type Before = { id: string } & ReturnType<typeof asBefore>;
@@ -325,11 +378,15 @@ async function daySession(db: Db, a: AssignmentRow, actor: string): Promise<{ ro
 }
 
 /** Present that day. A row an admin or a scan already made is only completed (a missing check-out), never changed. */
-async function givePresent(db: Db, a: AssignmentRow, s: SessionRow | null, actor: string, stamp: string): Promise<AttMemory> {
+async function givePresent(db: Db, a: AssignmentRow, s: SessionRow | null, actor: string, stamp: string, turn = false): Promise<AttMemory> {
   if (!s) return { did: "kept", why: "no_session" };
   const t = sessionTimes(toSession(s));
   const e = must(await db.from("clinic_attendance").select("*").eq("session_id", s.id).eq("user_id", a.user_id).maybeSingle(), null as AttendanceRow | null);
-  if (e && !e.in_at) return { did: "kept", why: "absent" };
+  if (e && !e.in_at) {
+    if (!turn) return { did: "kept", why: "absent" };
+    const done = must(await db.from("clinic_attendance").update({ in_at: new Date(t.startsAt).toISOString(), in_method: "manual", out_at: new Date(t.endsAt).toISOString(), out_method: "manual", note: "Case PDF accepted", marked_by: actor, updated_at: stamp, ...(trackingOf(s).ready ? { on_time: true, on_time_by: actor, on_time_at: stamp } : {}) }).eq("id", e.id).is("in_at", null).select("id"), [] as { id: string }[]);
+    return done.length ? { did: "turned", id: e.id, stamp, note: e.note, by: e.marked_by } : { did: "kept", why: "present" };
+  }
   if (e?.out_at) return { did: "kept", why: "present" };
   if (e) {
     const out = new Date(Math.max(t.endsAt, Date.parse(e.in_at!))).toISOString();
@@ -362,7 +419,8 @@ async function takePresentBack(db: Db, m: AttMemory, now: number): Promise<boole
   const e = must(await db.from("clinic_attendance").select("*").eq("id", m.id).maybeSingle(), null as (AttendanceRow & { updated_at?: string | null }) | null);
   if (!e) return true;
   if (Date.parse(e.updated_at ?? "") !== Date.parse(m.stamp)) return false;
-  if (m.did === "made") must(await db.from("clinic_attendance").delete().eq("id", m.id), null);
+  if (m.did === "turned") must(await db.from("clinic_attendance").update({ in_at: null, in_method: null, out_at: null, out_method: null, note: m.note, marked_by: m.by, updated_at: new Date(now).toISOString() }).eq("id", m.id), null);
+  else if (m.did === "made") must(await db.from("clinic_attendance").delete().eq("id", m.id), null);
   else must(await db.from("clinic_attendance").update({ out_at: null, out_method: null, updated_at: new Date(now).toISOString() }).eq("id", m.id), null);
   return true;
 }
@@ -407,11 +465,11 @@ async function lockedPaper<T>(db: Db, paperId: string, work: () => Promise<T>): 
 }
 
 /** Accept, in one tap: the cases count and the student is present that day. `seen`: the number of cases on the admin's screen. */
-export async function acceptVisit(db: Db, who: Staff, paperId: string, now: number, notify: Notify = notifyClinic, seen?: number): Promise<ClinicVisitDecideResult> {
-  return lockedPaper(db, paperId, () => acceptIn(db, who, paperId, now, notify, seen));
+export async function acceptVisit(db: Db, who: Staff, paperId: string, now: number, notify: Notify = notifyClinic, seen?: number, present = false): Promise<ClinicVisitDecideResult> {
+  return lockedPaper(db, paperId, () => acceptIn(db, who, paperId, now, notify, seen, present));
 }
 
-async function acceptIn(db: Db, who: Staff, paperId: string, now: number, notify: Notify, seen?: number): Promise<ClinicVisitDecideResult> {
+async function acceptIn(db: Db, who: Staff, paperId: string, now: number, notify: Notify, seen?: number, present = false): Promise<ClinicVisitDecideResult> {
   const { p, a } = await loadDecision(db, who, paperId);
   if (p.status === "approved") return { state: "accepted", message: "Already accepted." };
   if (!SENT.includes(p.status)) throw new ApiFail("conflict", p.status === "superseded" ? NEWER : "This PDF has not arrived yet.");
@@ -435,9 +493,9 @@ async function acceptIn(db: Db, who: Staff, paperId: string, now: number, notify
     if (others.length) needStep(await db.from("clinic_case_papers").update({ status: "approved", reviewer_id: who.id, reviewed_at: stamp, review_note: null, updated_at: stamp }).in("id", others.map((x) => x.id)), null);
     const session = await daySession(db, a, who.id);
     if (session.made) madeSession = session.row?.id ?? null;
-    attendance = await givePresent(db, a, session.row, who.id, stamp);
+    attendance = await givePresent(db, a, session.row, who.id, stamp, present);
     const old = must(await db.from("clinic_case_logs").select("*").eq("assignment_id", a.id).maybeSingle(), null as (LogLite & { source?: string | null }) | null);
-    if (old?.absent && old.source === "admin") throw new ApiFail("conflict", "An admin marked this student absent for the cases of this day, so that stays. Correct the count on the student's page first.");
+    if (old?.absent && old.source === "admin" && !present) throw new ApiFail("conflict", "An admin marked this student absent for the cases of this day, so that stays. Correct the count on the student's page first.");
     const before = old ? { id: old.id, cases: old.cases, absent: old.absent, note: old.note, updated_at: old.updated_at } : null;
     const row = must(await db.from("clinic_case_logs").upsert({ assignment_id: a.id, user_id: a.user_id, cohort_id: a.cohort_id, date: a.date, cases: n, absent: false, note: before?.note ?? null, updated_at: stamp }, { onConflict: "assignment_id" }).select("id").maybeSingle(), null as { id: string } | null)!;
     log = { id: row.id, before };
@@ -566,11 +624,34 @@ async function takeBackIn(db: Db, who: Staff, paperId: string, now: number, noti
   return { state: "waiting", message: `${takenBackLine(byHand ? staying : null, clean)}${keptLine(kept)}` };
 }
 
+const NOT_THERE = "The admin marked you absent for this day. If you came, tell the admin.";
+
+/** "Absent" after Approve, when the admin says the cases go too: the approval is taken back, the PDF goes back with the reason, and the student is absent. */
+async function absentWithCases(db: Db, who: Staff, paperId: string, now: number, notify: Notify): Promise<ClinicVisitDecideResult> {
+  const { p, a } = await loadDecision(db, who, paperId);
+  if (p.status !== "approved") throw new ApiFail("conflict", "These cases are not approved any more. Reload the list.");
+  const rec = must(await db.from("clinic_case_records").select("*").eq("id", p.case_id).maybeSingle(), null as CaseRecordRow | null);
+  if (!(await sendAcceptedBack(db, who, p, rec, NOT_THERE, now, async () => 0))) throw new ApiFail("conflict", "These cases were counted in an older version. Correct the count on the student's page, then mark Absent.");
+  const { row } = await daySession(db, a, who.id);
+  if (!row) throw new ApiFail("conflict", "That OPD session was cancelled, so there is no attendance to change. The cases are taken back.");
+  const { bulkMark } = await import("./tracking-admin");
+  await bulkMark(db, row.id, { userIds: [a.user_id], action: "absent", overrideLeave: true }, who.id, now);
+  await notify({ userIds: [a.user_id], title: "Your OPD day changed", text: `${fmtDay(a.date)}: ${NOT_THERE} The cases of that day do not count now.`, sentBy: who.id, link: "/opd" }).catch(() => 0);
+  return { state: "sent_back", message: "Marked absent. The cases are taken back." };
+}
+
+/** An admin wrote the count of a day by hand and says the student was there: present too. Nothing changes when they already are. */
+export async function presentWithCount(db: Db, a: AssignmentRow, actor: string, now: number): Promise<boolean> {
+  const { row } = await daySession(db, a, actor);
+  return (await givePresent(db, a, row, actor, new Date(now).toISOString(), true)).did !== "kept";
+}
+
 export async function decideVisit(db: Db, who: Staff, paperId: string, body: z.infer<typeof visitDecideSchema>, now: number, notify: Notify = notifyClinic): Promise<ClinicVisitDecideResult> {
   if (body.decision === "accept") {
     if (body.cases === undefined) throw new ApiFail("bad_request", "Reload the list, check the number of cases, then accept.", { fields: ["cases"] });
-    return acceptVisit(db, who, paperId, now, notify, body.cases);
+    return acceptVisit(db, who, paperId, now, notify, body.cases, body.present);
   }
+  if (body.decision === "absent") return absentWithCases(db, who, paperId, now, notify);
   if (body.decision === "send_back") return sendVisitBack(db, who, paperId, body.note, now, notify);
   return takeVisitBack(db, who, paperId, now, notify);
 }

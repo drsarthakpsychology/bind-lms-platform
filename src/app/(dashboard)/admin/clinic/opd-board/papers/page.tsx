@@ -12,20 +12,22 @@ import { NOT_SET_UP } from "../../_ui/board-logic";
 import { OpdSteps } from "../../_ui/opd-steps";
 import { filterFrom } from "../../_ui/papers-logic";
 import { PaperReview, PapersList, RemoveOldPapers } from "../../_ui/papers-review";
+import { OpdSessions } from "../../_ui/opd-sessions-list";
 import { VisitCases } from "../../_ui/visit-cases";
 import { opdAddOfflineCases, opdCasesOf, opdDecideVisit, opdOldPapers, opdPaperLink, opdPapers, opdRelinkPaper, opdRemoveOldPapers, opdReviewPaper, opdVisitCases } from "../actions";
 
 export const dynamic = "force-dynamic";
 
 const todayInIndia = () => localDate(Date.now());
-export const metadata = { title: "Case PDFs" };
+export const metadata = { title: "OPD attendance" };
 
 const isDay = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
 
 /**
- * Case PDFs of one cohort: one per student per OPD day. Accept counts the
- * cases and marks the student present; Send back says what to fix. Papers of
- * cases done offline (one per case) are listed below them only when there are
+ * OPD attendance of one cohort: its OPD sessions, the ones with work first.
+ * Each opens its own page, where the cases students sent are approved (that
+ * makes them present) and marks by hand are the backup. A PDF of a day with no
+ * session is still decided here. Papers of cases done offline (one per case) are listed below them only when there are
  * any. Only the Super Admin, or staff given the review permission.
  */
 export default async function OpdPapersPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -42,7 +44,7 @@ export default async function OpdPapersPage({ searchParams }: { searchParams: Pr
   if (!res.ok || !visits.ok) {
     const bad = !res.ok ? res : (visits as Extract<typeof visits, { ok: false }>);
     return (
-      <AdminPage title="Case PDFs" back={{ href: "/admin/clinic/opd-board", label: "OPD" }}>
+      <AdminPage title="OPD attendance" back={{ href: "/admin/clinic/opd-board", label: "OPD" }}>
         {bad.code === "unavailable" ? (
           <div className="flex min-w-0 flex-col gap-1 border-y border-[var(--ds-hairline)] py-6">
             <p className="type-body font-semibold">{NOT_SET_UP}.</p>
@@ -70,11 +72,14 @@ export default async function OpdPapersPage({ searchParams }: { searchParams: Pr
   const paperId = one("paper");
   const paper = paperId ? data.papers.find((p) => p.id === paperId) : null;
   const actions = { list: opdPapers, review: opdReviewPaper, link: opdPaperLink, relink: opdRelinkPaper, casesOf: opdCasesOf, addOffline: opdAddOfflineCases, oldPapers: opdOldPapers, removeOld: opdRemoveOldPapers };
+  // A day whose session was never made has no session page: its PDF is decided here.
+  const noSession = (v: { sessionId?: string | null }) => !v.sessionId;
+  const loose = { ...visits.data, waiting: visits.data.waiting.filter(noSession), sentBack: visits.data.sentBack.filter(noSession), accepted: [], notSent: [] };
   const offline = data.papers.length + (data.missing?.length ?? 0) > 0 || one("show") !== null;
 
   return (
     <AdminPage
-      title="Case PDFs"
+      title="OPD attendance"
       lead={completed ? "Batch ended. View only." : undefined}
       actions={<CohortSwitcher cohorts={cohorts} current={data.cohortId} href={`/admin/clinic/opd-board/papers?cohort={cohort}${show === "waiting" ? "" : `&show=${show}`}`} />}
     >
@@ -83,9 +88,10 @@ export default async function OpdPapersPage({ searchParams }: { searchParams: Pr
         <PaperReview key={paper.id} paper={paper} list={data.papers} filters={filters} query={one("q")} write={write} actions={actions} today={today} />
       ) : (
         <>
-          <VisitCases data={visits.data} write={write} actions={{ decide: opdDecideVisit, link: opdPaperLink }} />
+          <OpdSessions sessions={visits.data.sessions ?? []} cohort={data.cohortId} />
+          {loose.waiting.length + loose.sentBack.length ? <VisitCases data={loose} write={write} actions={{ decide: opdDecideVisit, link: opdPaperLink }} /> : null}
           {offline ? (
-            <More summary="Papers for cases done offline">
+            <More summary="Papers of cases done offline" open={one("show") !== null}>
               <PapersList data={data} filters={filters} initialQuery={one("q")} today={today} />
             </More>
           ) : null}
