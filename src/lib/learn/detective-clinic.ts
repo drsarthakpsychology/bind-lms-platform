@@ -11,7 +11,7 @@ import type { Case } from "./detective";
 /** An expert's short note in brackets ("Alcohol dependence (morning shakes)") would give the answer away. */
 export const plainName = (s: string) => s.replace(/\s*\([^()]*\)\s*$/, "").trim() || s;
 
-export type ClinicCase = Omit<Case, "family"> & { family: "patient"; item: string; options: string[]; reveal: { list: string[]; next: string; lesson: string } };
+export type ClinicCase = Omit<Case, "family" | "wrong"> & { family: "patient"; item: string; options: string[]; reveal: { list: string[]; next: string; lesson: string } };
 
 function clinicCase(c: ClinicPrompt): ClinicCase | null {
   const options = c.expertDifferential.map(plainName).filter((x, i, a) => a.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i);

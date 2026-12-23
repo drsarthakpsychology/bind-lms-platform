@@ -191,7 +191,7 @@ const ticked = (v: string) => v === "yes" || v === "on" || v === "true" || v ===
 /** "year_of_study" -> "Year of study" (for answers whose field was removed). */
 export function humanizeKey(key: string): string {
   const s = key.replace(/[_-]+/g, " ").trim();
-  return s ? s[0].toUpperCase() + s.slice(1) : key;
+  return s ? s[0]!.toUpperCase() + s.slice(1) : key;
 }
 
 /** Check a form definition from the builder. Returns the cleaned fields or the first problem. */
@@ -417,7 +417,7 @@ export function formSections(fields: readonly FormField[]): FormSection[] {
   const out: FormSection[] = [];
   for (const f of fields) {
     if (f.section || !out.length) out.push({ title: f.section ?? null, fields: [] });
-    out[out.length - 1].fields.push(f);
+    out[out.length - 1]!.fields.push(f);
   }
   return out;
 }
@@ -441,7 +441,7 @@ export function formPages(fields: readonly FormField[]): FormSection[] {
       const q = QUICK.has(f.type);
       const last = out[out.length - 1];
       // A question asked only sometimes keeps its own screen, so nothing jumps in or out of a group.
-      const same = last && JSON.stringify(last.fields[0].showIf) === JSON.stringify(f.showIf);
+      const same = last && JSON.stringify(last.fields[0]!.showIf) === JSON.stringify(f.showIf);
       if (same && q && quick && last.fields.length < TOGETHER) last.fields.push(f);
       else out.push({ title: s.title, fields: [f] });
       quick = q;

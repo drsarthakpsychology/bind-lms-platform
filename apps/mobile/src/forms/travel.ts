@@ -111,7 +111,7 @@ export function matchPartners(written: string | null, people: readonly TravelPer
     if (!w) continue;
     const exact = others.filter((p) => (p.roll && plain(p.roll) === w) || plain(p.name) === w);
     const hits = exact.length ? exact : others.filter((p) => plain(p.name).split(" ")[0] === w);
-    if (hits.length === 1) found.set(hits[0].userId, hits[0]);
+    if (hits.length === 1) found.set(hits[0]!.userId, hits[0]!);
   }
   return [...found.values()];
 }

@@ -207,7 +207,7 @@ function Desk({ q, filter }: { q: Question; filter: string }) {
 
   // Each step opens at the step line, so its first words are what the student sees.
   const page = React.useRef<React.ComponentRef<typeof ScrollView> | null>(null);
-  const start = React.useRef<View>(null);
+  const start = React.useRef<React.ComponentRef<typeof View>>(null);
   function toStart() {
     requestAnimationFrame(() => {
       const inner = page.current?.getInnerViewRef?.();

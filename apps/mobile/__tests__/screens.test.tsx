@@ -83,7 +83,7 @@ describe("Request an invitation", () => {
 describe("Quiz", () => {
   it("one question per screen, then the server's score and a review", async () => {
     const submit = jest.fn(async (picks: Record<string, number>) => ({ right: 2, total: 3, review: fx.review(picks) }));
-    await render(<QuizRunner title="Checkpoint 1" questions={fx.testQuestions} submit={submit} onDone={() => undefined} doneLabel="Back" />);
+    await render(<QuizRunner sitting="s1:0" title="Checkpoint 1" questions={fx.testQuestions} submit={submit} onDone={() => undefined} doneLabel="Back" />);
     expect(screen.getByTestId("question-0")).toBeTruthy();
     expect(screen.getByTestId("quiz-next")).toBeDisabled();
     await fireEvent.press(screen.getByText("Two weeks"));

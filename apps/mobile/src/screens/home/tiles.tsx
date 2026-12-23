@@ -68,7 +68,7 @@ export function TeamTile({ team }: { team: NonNullable<ClinicTiles["team"]> }) {
   const lead = team.members.find((m) => m.lead)?.name ?? team.lead?.name;
   return (
     <Block label="My team" icon={Users} title={team.name} note={lead ? `${lead.split(" ")[0]} leads` : undefined} grow={() => go(TEAM_HREF)} testID="tile-team">
-      <Faces names={team.members.map((m) => m.name)} />
+      <Faces names={team.members.map((m) => m.name ?? "")} />
     </Block>
   );
 }

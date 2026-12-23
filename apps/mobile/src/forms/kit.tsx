@@ -236,7 +236,7 @@ export function TimeQ({ value, onChange, onBlur, ...p }: Str) {
   const m = /^(\d\d):(\d\d)$/.exec(value);
   const h24 = m ? Number(m[1]) : null;
   const [hour, setHour] = React.useState(h24 === null ? "" : String(h24 % 12 || 12));
-  const [min, setMin] = React.useState(m ? m[2] : "");
+  const [min, setMin] = React.useState<string>(m?.[2] ?? "");
   const [half, setHalf] = React.useState<"am" | "pm">(h24 !== null && h24 >= 12 ? "pm" : "am");
   function put(h: string, mm: string, x: "am" | "pm") {
     setHour(h);

@@ -245,7 +245,7 @@ export function summarise(rows: readonly SummaryRow[]): WrittenSummary[] {
     .map((list) => {
       const s = [...list].sort((a, b) => a.n - b.n);
       const done = s.filter((r) => r.mark.done);
-      const last = s[s.length - 1];
+      const last = s[s.length - 1]!;
       return { kind: last.kind, item: last.item, tries: s.length, words: last.words, at: Math.max(...s.map((r) => r.at)), first: done[0]?.mark ?? null, last: done[done.length - 1]?.mark ?? null, writing: !last.mark.done };
     })
     .sort((a, b) => b.at - a.at);

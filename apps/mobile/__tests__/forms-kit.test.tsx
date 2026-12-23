@@ -34,7 +34,7 @@ describe("KitForm", () => {
 
   it("a time is hour, minutes, am or pm", async () => {
     const onSend = jest.fn(async () => ({ ok: true as const }));
-    await render(<KitForm fields={[HELD_FIELDS[1]]} onSend={onSend} testID="t" />);
+    await render(<KitForm fields={[HELD_FIELDS[1]!]} onSend={onSend} testID="t" />);
     await fireEvent.changeText(screen.getByTestId("t-new_time-hour"), "12");
     await fireEvent.changeText(screen.getByTestId("t-new_time-min"), "15");
     await press("t-new_time-half");
@@ -45,6 +45,6 @@ describe("KitForm", () => {
 
   it("a wrong or empty server answer never breaks the lists", () => {
     expect(readMyTravel(null)).toEqual({ ready: true, today: "", days: [], items: [] });
-    expect(readAdminTravel({ items: [{ person: null }] }).items[0].match).toEqual([]);
+    expect(readAdminTravel({ items: [{ person: null }] }).items[0]!.match).toEqual([]);
   });
 });

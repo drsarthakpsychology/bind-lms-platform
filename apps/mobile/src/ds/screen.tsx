@@ -205,7 +205,7 @@ export function Screen({ children, title, lead, top, pinned, footer, onRefresh, 
   // A tab screen: pressing its tab again brings the page back to the top.
   const scroller = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   // Handed over after every render, so it is right even when the page took the place of its loading state.
-  React.useImperativeHandle(scrollRef, () => scroller.current);
+  React.useImperativeHandle(scrollRef, () => scroller.current!);
   const lister = React.useRef<{ scrollToOffset: (p: { offset: number; animated?: boolean }) => void } | null>(null);
   const toTop = React.useCallback((animated: boolean) => {
     if (lister.current) lister.current.scrollToOffset({ offset: 0, animated });

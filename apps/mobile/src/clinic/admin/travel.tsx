@@ -11,7 +11,7 @@ import { sayAnswer } from "@/forms/kit-form";
 import { space, useTheme } from "@/theme";
 import { ClinicLoaded } from "../loaded";
 import { longDate } from "../logic";
-import { planCalls } from "../plan-api";
+import { boardCalls } from "../plan-api";
 import { travelLine } from "../screens/travel";
 import { useAdminTravel } from "../travel";
 
@@ -24,7 +24,7 @@ export function AdminTravelScreen() {
   const qc = useQueryClient();
   const { run, busy } = useAdminAction();
   const keep = (cohortId: string, i: AdminTravelItem) =>
-    void run(`pair-${i.person.userId}`, () => planCalls.linkPair({ cohortId, userIds: [i.person.userId, ...i.match.map((m) => m.userId)] }), { done: "Linked. The planner keeps them on the same days when it can." }).then(() => qc.invalidateQueries({ queryKey: ["admin", "clinic"] }));
+    void run("clinic", () => boardCalls.linkPair({ cohortId, userIds: [i.person.userId, ...i.match.map((m) => m.userId)] }), { tag: `pair-${i.person.userId}`, done: "Linked. The planner keeps them on the same days when it can." }).then(() => qc.invalidateQueries({ queryKey: ["admin", "clinic"] }));
   return (
     <Screen title="Travel" testID="admin-travel" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       <ClinicLoaded q={q} admin what="the travel list" skeleton={<RowsSkeleton rows={4} />}>

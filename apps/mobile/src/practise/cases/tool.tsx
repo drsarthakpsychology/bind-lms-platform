@@ -320,7 +320,7 @@ function RevealBand({ step, reveal, seed }: { step: ToolStep; reveal: ToolReveal
   );
 }
 
-function StepView({ step, reveal, picked, disabled, onAnswer }: { step: ToolStep; reveal: ToolReveal | null; picked: unknown; disabled: boolean; onAnswer: (a: unknown) => void }) {
+function StepView({ step, reveal, picked, disabled = false, onAnswer }: { step: ToolStep; reveal: ToolReveal | null; picked: unknown; disabled?: boolean; onAnswer: (a: unknown) => void }) {
   const c = useTheme();
   switch (step.kind) {
     case "pick":

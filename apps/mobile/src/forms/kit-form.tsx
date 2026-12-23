@@ -83,7 +83,7 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
     if (busy.current) return;
     const { answers, bad } = check(vals);
     if (page) {
-      const here = Object.fromEntries(page.fields.filter((f) => bad[f.key]).map((f) => [f.key, bad[f.key]]));
+      const here = Object.fromEntries(page.fields.filter((f) => bad[f.key]).map((f) => [f.key, bad[f.key]!]));
       if (Object.keys(here).length) {
         haptic.warn();
         return setErrors(here);
@@ -136,7 +136,7 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
       const keep = Object.fromEntries(fields.filter((f) => keepable(f) && now[f.key]?.length).map((f) => [f.key, now[f.key]]));
       void saveDraft(draftKey, { until: Date.now() + DRAFT_MS, values: keep });
     }
-    const one = page?.fields.length === 1 ? page.fields[0].type : null;
+    const one = page?.fields.length === 1 ? page.fields[0]!.type : null;
     if (steps > 1 && (one === "single_choice" || one === "yes_no")) timer.current = setTimeout(() => next(now), NEXT_MS);
   }
 
@@ -173,7 +173,7 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
       ) : null}
 
       {page ? (
-        <View key={page.fields[0].key} style={{ gap: space[6] }}>
+        <View key={page.fields[0]!.key} style={{ gap: space[6] }}>
           {page.title ? (
             <T v="small" tone="link">
               {page.title}

@@ -371,7 +371,7 @@ async function deleteWrittenPhotos(db: RemovalDb, userId: string, failed: string
     for (let round = 0; round < 50; round++) {
       const listed = await bucket.list(userId, { limit: 1000 });
       if (listed.error) {
-        if (/not.?found/i.test(listed.error.message)) return;
+        if (/not.?found/i.test(listed.error.message ?? "")) return;
         throw new Error(listed.error.message);
       }
       const names = (listed.data ?? []).flatMap((o) => (o?.name ? [`${userId}/${o.name}`] : []));

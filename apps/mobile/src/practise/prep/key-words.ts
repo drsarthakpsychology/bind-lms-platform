@@ -171,20 +171,20 @@ export function stemOf(word: string): string {
 
 const PHRASES: { words: string[]; id: number }[] = SAME.flatMap((list, id) => list.map((p) => ({ words: wordsOf(p).map(stemOf), id }))).sort((a, b) => b.words.length - a.words.length);
 const BY_FIRST = new Map<string, { words: string[]; id: number }[]>();
-for (const p of PHRASES) BY_FIRST.set(p.words[0], [...(BY_FIRST.get(p.words[0]) ?? []), p]);
+for (const p of PHRASES) BY_FIRST.set(p.words[0]!, [...(BY_FIRST.get(p.words[0]!) ?? []), p]);
 /** Phrases like "US" and "act" are short forms only in capitals. */
 const CAPS_ONLY = new Set(["us", "ur", "cs", "cr", "act", "who", "ans", "sem", "sd"]);
 
 const phraseAt = (stems: readonly string[], raw: readonly string[], i: number) =>
-  BY_FIRST.get(stems[i])?.find((p) => p.words.every((w, k) => stems[i + k] === w) && !(p.words.length === 1 && CAPS_ONLY.has(raw[i])));
+  BY_FIRST.get(stems[i]!)?.find((p) => p.words.every((w, k) => stems[i + k] === w) && !(p.words.length === 1 && CAPS_ONLY.has(raw[i]!)));
 
 /** Short forms written in capitals become a word of their own, so "US" is not "us". */
-const capitals = (text: string) => text.replace(/\b(US|UR|CS|CR|ACT|WHO|ANS|SEM|SD)\b/g, (m) => LONG_FORM[m]);
+const capitals = (text: string) => text.replace(/\b(US|UR|CS|CR|ACT|WHO|ANS|SEM|SD)\b/g, (m) => LONG_FORM[m]!);
 const LONG_FORM: Record<string, string> = { US: "unconditioned stimulus", UR: "unconditioned response", CS: "conditioned stimulus", CR: "conditioned response", ACT: "acceptance and commitment therapy", WHO: "world health organisation", ANS: "autonomic nervous system", SEM: "standard error of measurement", SD: "standard deviation" };
 
 /* -------------------------------------------------------- typing slips */
 
-const TWINS = [["hyper", "hypo"], ["inter", "intra"], ["macro", "micro"], ["over", "under"], ["triad", "trial"], ["trait", "trial"], ["trait", "triad"]];
+const TWINS: readonly (readonly [string, string])[] = [["hyper", "hypo"], ["inter", "intra"], ["macro", "micro"], ["over", "under"], ["triad", "trial"], ["trait", "trial"], ["trait", "triad"]];
 const twins = (a: string, b: string) => TWINS.some(([x, y]) => (a.startsWith(x) && b.startsWith(y)) || (a.startsWith(y) && b.startsWith(x)));
 
 /** Edits between two words (a swap of neighbours is one), giving up past `max`. */
@@ -196,14 +196,14 @@ function edits(a: string, b: string, max: number): number {
     const row = [i];
     for (let j = 1; j <= b.length; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + cost);
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], before[j - 2] + 1);
+      row[j] = Math.min(prev[j]! + 1, row[j - 1]! + 1, prev[j - 1]! + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j]!, before[j - 2]! + 1);
     }
     if (Math.min(...row) > max) return max + 1;
     before = prev;
     prev = row;
   }
-  return prev[b.length];
+  return prev[b.length]!;
 }
 
 function slip(want: string, wrote: string): boolean {
@@ -226,7 +226,7 @@ function read(text: string): { raw: string[]; stems: string[]; neg: boolean[] } 
     const w = wordsOf(clause);
     w.forEach((x, i) => {
       raw.push(x);
-      neg.push(i > 0 && (NOT.test(w[i - 1]) || (i > 1 && ARTICLE.has(w[i - 1]) && NOT.test(w[i - 2]))));
+      neg.push(i > 0 && (NOT.test(w[i - 1]!) || (i > 1 && ARTICLE.has(w[i - 1]!) && NOT.test(w[i - 2]!))));
     });
   }
   return { raw, stems: raw.map(stemOf), neg };
@@ -246,7 +246,7 @@ function unitsOf(point: string): Unit[] {
     const p = phraseAt(stems, raw, i);
     const len = p ? p.words.length : 1;
     const words = raw.slice(i, i + len);
-    if (p || !SMALL.has(raw[i])) all.push({ label: words.join(" "), stems: stems.slice(i, i + len), ...(p ? { id: p.id } : {}), ...(neg[i] ? { neg: true } : {}), about: !p && ABOUT.has(raw[i]) });
+    if (p || !SMALL.has(raw[i]!)) all.push({ label: words.join(" "), stems: stems.slice(i, i + len), ...(p ? { id: p.id } : {}), ...(neg[i] ? { neg: true } : {}), about: !p && ABOUT.has(raw[i]!) });
     i += len;
   }
   const real = all.filter((u) => !u.about);
@@ -273,8 +273,8 @@ export function checkPoints(points: readonly string[], answer: string): PointChe
     stems.forEach((s, i) => {
       if (!use(i)) return;
       has.add(s);
-      if (NUMBERS[raw[i]]) has.add(NUMBERS[raw[i]]);
-      for (const p of BY_FIRST.get(s) ?? []) if (p.words.every((w, k) => stems[i + k] === w) && !(p.words.length === 1 && CAPS_ONLY.has(raw[i]))) ids.add(p.id);
+      if (NUMBERS[raw[i]!]) has.add(NUMBERS[raw[i]!]!);
+      for (const p of BY_FIRST.get(s) ?? []) if (p.words.every((w, k) => stems[i + k] === w) && !(p.words.length === 1 && CAPS_ONLY.has(raw[i]!))) ids.add(p.id);
     });
     return { has, ids };
   };
@@ -288,11 +288,11 @@ export function checkPoints(points: readonly string[], answer: string): PointChe
   const seen = (u: Unit, where: typeof plain, slips: string[]): boolean =>
     (u.id !== undefined && where.ids.has(u.id)) ||
     u.stems.every((s, k) => {
-      const w = u.label.split(" ")[k];
-      return SMALL.has(w) || where.has.has(s) || (NUMBERS[w] !== undefined && where.has.has(NUMBERS[w])) || slips.some((o) => slip(s, o));
+      const w = u.label.split(" ")[k]!;
+      return SMALL.has(w) || where.has.has(s) || (NUMBERS[w] !== undefined && where.has.has(NUMBERS[w]!)) || slips.some((o) => slip(s, o));
     });
   return units.map((list, i) => {
-    if (isJudged(points[i])) return { state: "judge", found: [], missing: [] };
+    if (isJudged(points[i]!)) return { state: "judge", found: [], missing: [] };
     const found: string[] = [];
     const missing: string[] = [];
     for (const u of list) {
@@ -314,7 +314,7 @@ export function markWords(text: string, found: readonly string[]): TextPart[] {
   const units = found.flatMap(unitsOf);
   if (!units.length || !text) return text ? [{ text, on: false }] : [];
   const ids = new Set(units.flatMap((u) => (u.id === undefined ? [] : [u.id])));
-  const want = new Set(units.flatMap((u) => u.stems.filter((_, k) => !SMALL.has(u.label.split(" ")[k]))));
+  const want = new Set(units.flatMap((u) => u.stems.filter((_, k) => !SMALL.has(u.label.split(" ")[k]!))));
   for (const u of units) for (const w of u.label.split(" ")) if (NUMBERS[w]) want.add(NUMBERS[w]);
   const pieces = text.split(/(\s+)/);
   const raw: string[] = [];
@@ -334,8 +334,8 @@ export function markWords(text: string, found: readonly string[]): TextPart[] {
   const lit = new Set<number>();
   stems.forEach((s, i) => {
     if (neg.length === raw.length && neg[i] && !ownNo.has(s)) return;
-    if (!SMALL.has(raw[i]) && (want.has(s) || want.has(NUMBERS[raw[i]] ?? "") || long.some((w) => slip(w, s)))) lit.add(from[i]);
-    for (const p of BY_FIRST.get(s) ?? []) if (ids.has(p.id) && p.words.every((w, k) => stems[i + k] === w) && !(p.words.length === 1 && CAPS_ONLY.has(raw[i]))) p.words.forEach((_, k) => lit.add(from[i + k]));
+    if (!SMALL.has(raw[i]!) && (want.has(s) || want.has(NUMBERS[raw[i]!] ?? "") || long.some((w) => slip(w, s)))) lit.add(from[i]!);
+    for (const p of BY_FIRST.get(s) ?? []) if (ids.has(p.id) && p.words.every((w, k) => stems[i + k] === w) && !(p.words.length === 1 && CAPS_ONLY.has(raw[i]!))) p.words.forEach((_, k) => lit.add(from[i + k]!));
   });
 
   const out: TextPart[] = [];
@@ -346,11 +346,11 @@ export function markWords(text: string, found: readonly string[]): TextPart[] {
     else out.push({ text: t, on });
   };
   pieces.forEach((p, i) => {
-    const m = lit.has(i) ? p.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}%]*)$/su) : null;
+    const m = lit.has(i) ? p.match(/^([^\p{L}\p{N}]*)([\s\S]*?)([^\p{L}\p{N}%]*)$/u) : null;
     if (!m) return add(p, false);
-    add(m[1], false);
-    add(m[2], true);
-    add(m[3], false);
+    add(m[1]!, false);
+    add(m[2]!, true);
+    add(m[3]!, false);
   });
   return out;
 }

@@ -49,7 +49,7 @@ export function findPatientDetails(...texts: (string | null | undefined)[]): Pat
     if (MOBILE.test(rest) || ABROAD.test(rest)) found.add("phone");
     for (const line of t.split(/\r?\n/)) {
       const m = NAME.exec(line);
-      if (m && !NO_NAME.test(m[1])) found.add("name");
+      if (m && !NO_NAME.test(m[1]!)) found.add("name");
     }
   }
   return (["name", "phone", "email", "id"] as const).filter((k) => found.has(k));

@@ -187,7 +187,7 @@ function lookAlikeCards(): Card[] {
 }
 
 /** The medicine a class or mechanism line belongs to, to explain a wrong pick. */
-const DRUG_OF = new Map(CHAIN_DRUGS.flatMap((d) => [[`cls|${d.cls}`, d] as const, [`mech|${d.mech}`, d] as const]));
+const DRUG_OF = new Map<string, Drug>(CHAIN_DRUGS.flatMap((d) => [[`cls|${d.cls}`, d] as const, [`mech|${d.mech}`, d] as const]));
 
 function medicineCards(): Card[] {
   const learn = (kind: "chain" | "mystery" | "puzzle" | "review", id: string) => {
