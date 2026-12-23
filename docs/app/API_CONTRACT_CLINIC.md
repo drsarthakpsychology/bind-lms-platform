@@ -276,7 +276,7 @@ When the planner runs: weekly at the cohort's day and time; "Plan again now"; an
 | POST | `/clinic/admin/requests/decide` | `ClinicRequestDecideBody` (`approve`, `decline` with an optional `note`, `take_back`) | `ClinicRequestDecideResult` |
 | GET | `/clinic/opd/visits` | | `ClinicMyVisitCases`: my OPD days up to today and what I sent |
 | POST | `/clinic/opd/visits/:assignmentId/upload` | `ClinicVisitUploadBody` | a private place for the day's one PDF (PUT the file there) |
-| POST | `/clinic/opd/visits/:assignmentId/send` | `ClinicVisitSendBody` (number of cases and the PDF, together) | `ClinicVisitCase` |
+| POST | `/clinic/opd/visits/:assignmentId/send` | `ClinicVisitSendBody` (number of cases, the PDF, and `detailsRemoved: true`: the student ticked that the patient's name, phone and address are not in it; refused without it) | `ClinicVisitCase` |
 | GET | `/clinic/admin/opd/visits` | `?cohort=` | `ClinicAdminVisitCases` |
 | POST | `/clinic/admin/opd/visits/:paperId` | `ClinicVisitDecideBody` | `accept`: cases counted and present that day; `send_back` needs a `note`; `take_back` undoes both |
 | DELETE | `/clinic/admin/opd/case-extras/:id` | | takes one gift of extra cases away; the base stays |

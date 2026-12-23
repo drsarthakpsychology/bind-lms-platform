@@ -101,7 +101,7 @@ export async function startMyVisit(assignmentId: unknown, body: unknown): Promis
 export async function sendMyVisit(assignmentId: unknown, body: unknown): Promise<MyPapersResult<ClinicVisitCase>> {
   const r = await run((p) => {
     const b = visitSendSchema.safeParse(body);
-    if (!b.success) throw new ApiFail("bad_request", "Write how many cases you took, from 1 to 20.");
+    if (!b.success) throw new ApiFail("bad_request", (body as { detailsRemoved?: unknown } | null)?.detailsRemoved === true ? "Write how many cases you took, from 1 to 20." : "Remove the patient's details from the PDF, then tick the box.");
     return sendVisit(clinicDb(), paperStore(), p.id, id(assignmentId, "That OPD day was not found. Reload the page."), b.data, Date.now());
   }, true);
   if (r.ok) fresh();

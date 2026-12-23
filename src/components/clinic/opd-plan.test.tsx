@@ -6,6 +6,7 @@ import type { ClinicMyOpdCases, ClinicMyOpdPlan, ClinicOpdCase } from "@/lib/app
 import { AvailabilityForm, monthsOf, stretchText } from "./availability-form";
 import { CasePapers, canUpload, newId, stateText } from "./case-papers";
 import { OpdHomeCard, OpdPlanCard, TENTATIVE, casesText, homeCardOf, namesLine, papersLine, statusLine } from "./opd-plan-card";
+import { PATIENT_DETAILS } from "./format";
 import { NOT_PDF, checkPdf, startsLikePdf, uploadPaper } from "./paper-upload";
 
 const refresh = vi.fn();
@@ -197,6 +198,10 @@ describe("case paper upload", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
     expect(screen.getByText("Due by Sun 20 Dec")).toBeTruthy();
     const file = pdf();
+    fireEvent.click(screen.getByText("Upload case paper (PDF)"));
+    expect(screen.getByText(PATIENT_DETAILS.missing)).toBeTruthy();
+    expect(actions.start).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("checkbox", { name: PATIENT_DETAILS.tick }));
     await act(async () => {
       fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [file] } });
     });

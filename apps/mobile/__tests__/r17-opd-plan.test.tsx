@@ -279,6 +279,11 @@ describe("the case papers screen", () => {
     await wf(() => expect(screen.getByTestId("papers-todo")).toBeTruthy());
     expect(screen.getByText(/^Done offline at the district hospital, /)).toBeTruthy();
     expect(screen.queryByTestId("case-case-1")).toBeNull();
+    // Without the tick the file picker does not even open.
+    await fireEvent.press(screen.getByTestId("paper-case-4-case-upload"));
+    expect(screen.getByTestId("paper-case-4-case-error").props.children).toBe("Remove the patient's details, then tick the box.");
+    expect(File.pickFileAsync).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId("papers-clean"));
     await fireEvent.press(screen.getByTestId("paper-case-4-case-upload"));
     await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Uploaded. Waiting for review."));
     await wf(() => expect(screen.getByTestId("paper-case-4-case-line").props.children).toBe("Uploaded. Waiting for review."));
@@ -290,6 +295,7 @@ describe("the case papers screen", () => {
     const post = jest.spyOn(api, "post");
     await render(<PapersScreen />);
     await wf(() => expect(screen.getByTestId("paper-case-4-case-upload")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("papers-clean"));
     await fireEvent.press(screen.getByTestId("paper-case-4-case-upload"));
     await wf(() => expect(screen.getByTestId("paper-case-4-case-error").props.children).toBe("This is not a PDF. Scan it to PDF and try again."));
     expect(post).not.toHaveBeenCalled();

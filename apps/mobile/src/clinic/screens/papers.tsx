@@ -5,16 +5,19 @@ import { View } from "react-native";
 
 import type * as W from "@/api/contract";
 import { messageOf } from "@/api/errors";
-import { BackBar, Button, EmptyState, Label, OwnHeader, Screen, SkeletonCard, SkeletonGroup, T, toast } from "@/ds";
+import { BackBar, Button, EmptyState, Label, OwnHeader, ProgressLine, Screen, SkeletonCard, SkeletonGroup, Stone, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { openLink } from "@/lib/open";
 import type { Picked } from "@/lecture/handin";
 import { AreaProvider, space, useTheme } from "@/theme";
-import { clinicKeys } from "../api";
+import { clinicKeys, useOpd } from "../api";
+import { DetailsTick } from "../details-tick";
 import { ClinicLoaded } from "../loaded";
+import { casesLine, pct } from "../logic";
 import { caseTitle, checkPdf, KIND_NAME, needsUpload, newPaperJob, paperLine, uploadButton, uploadPaper, type MyCases, type PaperJob } from "../papers";
 import { pickPdf } from "../pick-pdf";
 import { planCalls, planKeys, useMyCases } from "../plan-api";
+import { PATIENT_DETAILS } from "../requests";
 import { useMyVisits } from "../visit-upload";
 import { Pill, StoneList } from "../ui";
 import { NOT_SET_UP } from "./plan-part";
@@ -26,7 +29,7 @@ const TONE: Record<W.ClinicOpdPaperState, "ok" | "warn" | "alert" | "info" | "qu
 const PILL: Record<W.ClinicOpdPaperState, string> = { pending: "To upload", overdue: "Late", submitted: "Uploaded", under_review: "Uploaded", approved: "Approved", changes_requested: "Needs changes", rejected: "Not accepted" };
 
 /** One paper of one case: its state, and Upload (with progress, Try again that keeps what was sent), Open, or Upload again. */
-function PaperLine({ c, slot, maxBytes, jobs, onDone }: { c: W.ClinicOpdCase; slot: Slot; maxBytes: number; jobs: Map<string, PaperJob>; onDone: (r: W.ClinicOpdPaperDone, undo: (() => Promise<void>) | null) => void }) {
+function PaperLine({ c, slot, maxBytes, clean, jobs, onDone }: { c: W.ClinicOpdCase; slot: Slot; maxBytes: number; /** The tick that the patient's details are removed. */ clean: boolean; jobs: Map<string, PaperJob>; onDone: (r: W.ClinicOpdPaperDone, undo: (() => Promise<void>) | null) => void }) {
   const th = useTheme();
   const [share, setShare] = React.useState<number | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -53,6 +56,10 @@ function PaperLine({ c, slot, maxBytes, jobs, onDone }: { c: W.ClinicOpdCase; sl
   };
   const pick = async () => {
     setError(null);
+    if (!clean) {
+      haptic.warn();
+      return setError(PATIENT_DETAILS.missing);
+    }
     try {
       const f = await pickPdf();
       if (!f) return;
@@ -115,12 +122,12 @@ function PaperLine({ c, slot, maxBytes, jobs, onDone }: { c: W.ClinicOpdCase; sl
   );
 }
 
-function CaseBlock({ c, maxBytes, jobs, onDone }: { c: W.ClinicOpdCase; maxBytes: number; jobs: Map<string, PaperJob>; onDone: (r: W.ClinicOpdPaperDone, undo: (() => Promise<void>) | null) => void }) {
+function CaseBlock({ c, maxBytes, clean, jobs, onDone }: { c: W.ClinicOpdCase; maxBytes: number; clean: boolean; jobs: Map<string, PaperJob>; onDone: (r: W.ClinicOpdPaperDone, undo: (() => Promise<void>) | null) => void }) {
   return (
     <View style={{ paddingVertical: space[3], paddingHorizontal: space[4], gap: space[3] }} testID={`case-${c.id}`}>
       <T v="bodyStrong">{caseTitle(c)}</T>
       {c.papers.map((p) => (
-        <PaperLine key={p.kind} c={c} slot={p} maxBytes={maxBytes} jobs={jobs} onDone={onDone} />
+        <PaperLine key={p.kind} c={c} slot={p} maxBytes={maxBytes} clean={clean} jobs={jobs} onDone={onDone} />
       ))}
     </View>
   );
@@ -138,11 +145,14 @@ function Body({ d }: { d: MyCases }) {
   // Each paper's upload, kept while the screen is open: Try again carries on and never makes a second paper.
   const [jobs] = React.useState(() => new Map<string, PaperJob>());
   const { todo, done } = splitCases(d.cases);
+  const [clean, setClean] = React.useState(false);
   const refresh = () => void qc.invalidateQueries({ queryKey: clinicKeys.all });
   const onDone = (r: W.ClinicOpdPaperDone, undo: (() => Promise<void>) | null) => {
     // The case comes back with the paper in it: show it at once, then read everything again.
     qc.setQueryData<MyCases>(planKeys.cases, (old) => (old ? { ...old, cases: old.cases.map((c) => (c.id === r.case.id ? r.case : c)) } : old));
     for (const k of [...jobs.keys()]) if (k.startsWith(`${r.case.id}|${r.paper.kind}`)) jobs.delete(k);
+    // The next PDF has to be checked again.
+    setClean(false);
     toast.show("Uploaded. Waiting for review.", undo ? { action: { label: "Undo", onPress: () => void undo().then(refresh, (e: unknown) => toast.show(messageOf(e))) } } : undefined);
     refresh();
   };
@@ -151,9 +161,10 @@ function Body({ d }: { d: MyCases }) {
       {todo.length ? (
         <View style={{ gap: space[2] }}>
           <Label>Cases done offline, to upload</Label>
+          <DetailsTick on={clean} onChange={setClean} testID="papers-clean" />
           <StoneList testID="papers-todo">
             {todo.map((c) => (
-              <CaseBlock key={c.id} c={c} maxBytes={d.maxBytes} jobs={jobs} onDone={onDone} />
+              <CaseBlock key={c.id} c={c} maxBytes={d.maxBytes} clean={clean} jobs={jobs} onDone={onDone} />
             ))}
           </StoneList>
         </View>
@@ -163,7 +174,7 @@ function Body({ d }: { d: MyCases }) {
           <Label>Cases done offline</Label>
           <StoneList testID="papers-done">
             {done.map((c) => (
-              <CaseBlock key={c.id} c={c} maxBytes={d.maxBytes} jobs={jobs} onDone={onDone} />
+              <CaseBlock key={c.id} c={c} maxBytes={d.maxBytes} clean={clean} jobs={jobs} onDone={onDone} />
             ))}
           </StoneList>
         </View>
@@ -172,8 +183,25 @@ function Body({ d }: { d: MyCases }) {
   );
 }
 
+/** Cases done of the ones asked, extra ones apart. Nothing while it loads or fails: sending never waits for it. */
+function CaseCount() {
+  const o = useOpd().data;
+  if (!o) return null;
+  const line = casesLine(o.done, o.total, o.extras);
+  return (
+    <Stone pad={space[5]} testID="papers-count">
+      <View style={{ gap: space[2] }}>
+        <T v="h3" num>
+          {line}
+        </T>
+        <ProgressLine value={pct(o.done, o.total) ?? 0} label={line} />
+      </View>
+    </Stone>
+  );
+}
+
 /**
- * My cases: each OPD day's number of cases and one PDF, sent together
+ * My cases: how many are done, then each OPD day's number of cases and one PDF, sent together
  * (./visit-send.tsx). Cases done offline still have one paper each, below,
  * only when there are any.
  */
@@ -197,6 +225,7 @@ export function PapersScreen() {
         >
           {(d) => (
             <View style={{ gap: space[5] }}>
+              <CaseCount />
               {d.ready ? <VisitSend d={d} /> : <EmptyState mood="soon" title={NOT_SET_UP.title} body={NOT_SET_UP.body} testID="papers-off" />}
               {offline?.cases.length ? <Body d={offline} /> : null}
             </View>

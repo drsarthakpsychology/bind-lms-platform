@@ -104,7 +104,7 @@ function RulesForm({ b, canAct }: { b: Board; canAct: boolean }) {
           <SwitchRow title="High priority may take a seat given to someone else" meta="Never in the held days, and only if the other student can still finish in time." value={d.bump === "high_only"} onChange={(v) => set({ bump: v ? "high_only" : "off" })} disabled={!canAct} testID="rules-bump" />
         </Panel>
       </Group>
-      <Group title="Case papers" testID="rules-papers">
+      <Group title="Case PDFs" testID="rules-papers">
         <Panel style={{ gap: space[2] }}>
           {nums("papers")}
           <SwitchRow title="Also ask for the MMCQ paper" meta="The case paper is always asked for." value={d.docKinds.includes("mmcq")} onChange={(v) => set({ docKinds: v ? ["case", "mmcq"] : ["case"] })} disabled={!canAct} testID="rules-mmcq" />

@@ -8,7 +8,8 @@ import { StatusWord, labelClass, primaryButton, quietButton, textButton } from "
 import type { ClinicMyVisitCases, ClinicOpdFileLink, ClinicOpdPaperUpload, ClinicVisitCase, ClinicVisitSendBody, ClinicVisitUploadBody } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
 import { newId } from "./case-papers";
-import { BATCH_LABEL, cases, dayLong } from "./format";
+import { DetailsTick } from "./details-tick";
+import { BATCH_LABEL, PATIENT_DETAILS, cases, dayLong } from "./format";
 import { LOST, checkPdf, xhrPutWithHeaders, type PutFn } from "./paper-upload";
 
 /**
@@ -111,6 +112,7 @@ function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; 
   const input = React.useRef<HTMLInputElement>(null);
   const [n, setN] = React.useState(v.cases ?? 2);
   const [file, setFile] = React.useState<File | null>(null);
+  const [clean, setClean] = React.useState(false);
   const [pct, setPct] = React.useState<number | null>(null);
   const [err, setErr] = React.useState<string | null>(null);
   const [sent, setSent] = React.useState(false);
@@ -126,12 +128,15 @@ function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; 
     if (bad) return;
     job.current = { clientId: newId(), paperId: null };
     setFile(f);
+    // Another file: its details have to be checked again.
+    setClean(false);
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (pct !== null) return;
     if (!file || !job.current) return setErr("Add your PDF first.");
+    if (!clean) return setErr(PATIENT_DETAILS.missing);
     setErr(null);
     setPct(0);
     const stop = (text: string) => {
@@ -152,7 +157,7 @@ function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; 
       }
       j.paperId = place.data.paperId;
     }
-    const done = await actions.send(v.assignmentId, { paperId: j.paperId, cases: n }).catch(() => lost);
+    const done = await actions.send(v.assignmentId, { paperId: j.paperId, cases: n, detailsRemoved: true }).catch(() => lost);
     if (!done.ok) {
       // A file the server refused needs a new pick; a dropped line keeps it.
       if (/PDF|too big|arrive|expired/i.test(done.error) && done.error !== LOST) {
@@ -206,6 +211,7 @@ function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; 
         </button>
         <input ref={input} type="file" accept="application/pdf,.pdf" className="sr-only" tabIndex={-1} aria-label={`PDF for ${dayLong(v.date)}`} onChange={(e) => void pick(e)} />
       </div>
+      <DetailsTick on={clean} disabled={busy} onChange={(v) => { setErr(null); setClean(v); }} />
       {err ? (
         <p role="alert" className="type-small text-status-alert-fg">
           {err}

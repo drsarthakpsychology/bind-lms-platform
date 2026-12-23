@@ -184,7 +184,7 @@ function RulesForm({ cohortId, rules, write, save }: { cohortId: string; rules: 
           </label>
         </div>
       </Block>
-      <Block title="Case papers">
+      <Block title="Case PDFs">
         <div className="grid min-w-0 gap-4 sm:grid-cols-2">
           {NUMBERS.filter((n) => n.group === "papers").map((n) => numField(n.key))}
           <label className="flex min-h-11 items-start gap-2 type-small">

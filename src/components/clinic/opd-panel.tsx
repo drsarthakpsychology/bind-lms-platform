@@ -39,31 +39,35 @@ export function needsLog(v: ClinicVisit): boolean {
   return (v.state === "today" || v.state === "due") && !v.sent;
 }
 
+/** Cases done of the ones asked, with the extra ones apart: "3 of 8 + 2 extra cases". On My cases (and My days when the summary above does not show it). */
+export function CaseCount({ data, estimate = false }: { data: Pick<ClinicMyOpd, "quota" | "casesPerVisit">; estimate?: boolean }) {
+  const q = data.quota;
+  const target = caseTarget(q.total, extraCases(q));
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      <p className="flex flex-wrap items-baseline gap-x-2">
+        <span className="type-display type-num">{q.done}</span>
+        <span className="type-h3 text-muted-foreground type-num">of {target} cases</span>
+      </p>
+      <ProgressLine pct={q.total ? (q.done / q.total) * 100 : 0} label={`${q.done} of ${target} cases done`} />
+      <p className="type-small text-muted-foreground type-num">{`${q.pending ? `${cases(q.pending)} to go` : "All cases done"}.${estimate ? ` About ${cases(data.casesPerVisit)} a visit.` : ""}`}</p>
+    </div>
+  );
+}
+
 /**
  * `times`: the clock times of morning and evening (from the team answer), shown with the choice.
  * `teamMode`: the student is in an OPD team, so days follow the team and the cases-a-visit estimate is left out.
  * `round`: the server sent an OPD preference round, so the one-time morning or evening pick is hidden (the preference form replaces it).
  */
-export function OpdPanel({ data, actions, times, teamMode = false, round = null, children }: { data: ClinicMyOpd; actions: OpdActions; times?: ClinicBatchTimes; teamMode?: boolean; round?: "waiting" | "published" | "absent" | null; children?: React.ReactNode }) {
+export function OpdPanel({ data, actions, times, teamMode = false, round = null, count = true, children }: { /** False when the summary above already shows the case count. */ count?: boolean; data: ClinicMyOpd; actions: OpdActions; times?: ClinicBatchTimes; teamMode?: boolean; round?: "waiting" | "published" | "absent" | null; children?: React.ReactNode }) {
   const router = useRouter();
-  const q = data.quota;
-  const pct = q.total ? (q.done / q.total) * 100 : 0;
   const now = data.visits.filter(needsLog);
   const later = data.visits.filter((v) => v.state === "upcoming");
   const past = data.visits.filter((v) => !needsLog(v) && v.state !== "upcoming");
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
-      <div className="flex min-w-0 flex-col gap-3">
-        <p className="flex flex-wrap items-baseline gap-x-2">
-          <span className="type-display type-num">{q.done}</span>
-          <span className="type-h3 text-muted-foreground type-num">of {caseTarget(q.total, extraCases(q))} cases</span>
-        </p>
-        <ProgressLine pct={pct} label={`${q.done} of ${caseTarget(q.total, extraCases(q))} cases done`} />
-        <p className="type-small text-muted-foreground type-num">
-          {q.pending ? `${cases(q.pending)} to go` : "All cases done"}
-          .{teamMode ? "" : ` About ${cases(data.casesPerVisit)} a visit.`}
-        </p>
-      </div>
+      {count ? <CaseCount data={data} estimate={!teamMode} /> : null}
 
       {round ? null : <BatchChoice batch={data.batch} canChoose={data.canChooseBatch} choose={actions.chooseBatch} onDone={() => router.refresh()} times={times} />}
 

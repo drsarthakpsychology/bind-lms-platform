@@ -125,3 +125,13 @@ export function splitVisits(visits: readonly W.ClinicVisitCase[]): { todo: W.Cli
   const todo = visits.filter((v) => v.state === "sent_back" || (v.state === "to_send" && v.canSend));
   return { todo, sent: visits.filter((v) => !todo.includes(v) && v.state !== "to_send") };
 }
+
+/** Before any case PDF is sent, and when one comes back for it. The same words on the website and in the app. */
+export const PATIENT_DETAILS = {
+  remind: "First remove the patient's name, phone number and address from the PDF.",
+  tick: "I removed the patient's details",
+  missing: "Remove the patient's details, then tick the box.",
+  check: "Before you accept, check that no patient's name, phone number or address shows.",
+  reason: "Patient details showing",
+  note: "Patient details showing. Remove the patient's name, phone number and address, then send it again.",
+} as const;

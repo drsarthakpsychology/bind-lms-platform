@@ -19,7 +19,7 @@ import { AdminTrackersScreen, trackerChips } from "@/clinic/admin/trackers";
 import { cohortStore } from "@/clinic/api";
 import { caseTarget, casesLine, todayIST } from "@/clinic/logic";
 import { clinicMock } from "@/clinic/mock";
-import { readRequests, requestCost } from "@/clinic/requests";
+import { PATIENT_DETAILS, readRequests, requestCost } from "@/clinic/requests";
 import * as S from "@/clinic/safe";
 import { PapersScreen } from "@/clinic/screens/papers";
 import { ToastHost } from "@/ds/toast";
@@ -146,9 +146,15 @@ describe("one PDF for an OPD day", () => {
     await fireEvent.press(screen.getByTestId(`${id}-plus`));
     await fireEvent.press(screen.getByTestId(`${id}-pick`));
     await wf(() => expect(screen.getByTestId(`${id}-file`).props.children).toBe("day.pdf"));
+    const sends = () => post.mock.calls.filter((c) => String(c[0]).endsWith("/send"));
+    // The patient's details first: without the tick nothing leaves the phone.
+    await fireEvent.press(screen.getByTestId(`${id}-go`));
+    await wf(() => expect(screen.getByTestId(`${id}-error`).props.children).toBe(PATIENT_DETAILS.missing));
+    expect(post).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId(`${id}-clean`));
     await fireEvent.press(screen.getByTestId(`${id}-go`));
     await toastIs(/^Sent\. 3 cases\. The admin will accept it\.$/);
-    expect(post.mock.calls.filter((c) => String(c[0]).endsWith("/send"))).toEqual([[expect.any(String), { paperId: expect.any(String), cases: 3 }]]);
+    expect(sends()).toEqual([[expect.any(String), { paperId: expect.any(String), cases: 3, detailsRemoved: true }]]);
     await wf(() => expect(within(screen.getByTestId(`sent-${day.assignmentId}`)).getByText("With the admin")).toBeTruthy());
     (UploadTask as unknown as jest.Mock).mockReset();
   });
@@ -180,6 +186,18 @@ describe("one PDF for an OPD day", () => {
     await fireEvent.press(screen.getByTestId("visits-accepted"));
     await fireEvent.press(await screen.findByTestId("visit-a2-undo"));
     await wf(() => expect(post).toHaveBeenLastCalledWith("/clinic/admin/opd/visits/p2", { decision: "take_back" }));
+  });
+
+  it("admin: patient details showing is one tap in Send back", async () => {
+    await signInAs("admin@example.com");
+    serve(visits({ waiting: [V] }));
+    const post = jest.spyOn(api, "post").mockResolvedValue({ state: "sent_back", message: "Sent back. The student is told why." } as never);
+    await render(withToast(<AdminOpdPapersScreen />));
+    await fireEvent.press(await screen.findByTestId("visit-a1-back", {}, { timeout: 8000 }));
+    expect(screen.getByText(PATIENT_DETAILS.check)).toBeTruthy();
+    await fireEvent.press(await screen.findByTestId("visit-back-details"));
+    await fireEvent.press(screen.getByTestId("visit-back-go"));
+    await wf(() => expect(post).toHaveBeenCalledWith("/clinic/admin/opd/visits/p1", { decision: "send_back", note: PATIENT_DETAILS.note }));
   });
 
   it("without the review permission there is nothing to press but Open PDF", async () => {

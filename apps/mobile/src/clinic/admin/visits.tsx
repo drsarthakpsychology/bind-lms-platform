@@ -15,7 +15,7 @@ import { layout, space } from "@/theme";
 import { adminClinicCalls } from "../api";
 import { todayIST } from "../logic";
 import { boardCalls } from "../plan-api";
-import { caseCount, visitLine } from "../requests";
+import { caseCount, PATIENT_DETAILS, visitLine } from "../requests";
 
 /**
  * Case PDFs, one per student per OPD day, as on the website. Accept is one
@@ -59,6 +59,16 @@ function SendBackSheet({ v, busy, onClose, onSend }: { v: Visit | null; busy: bo
   return (
     <Sheet open={!!v} onClose={onClose} title={v ? `Send back to ${v.name ?? "the student"}` : ""} testID="visit-back-sheet">
       <View style={{ gap: space[4] }}>
+        <View style={{ flexDirection: "row" }}>
+          <SmallButton
+            label={PATIENT_DETAILS.reason}
+            onPress={() => {
+              setError(null);
+              setNote(PATIENT_DETAILS.note);
+            }}
+            testID="visit-back-details"
+          />
+        </View>
         <Field
           label="What to fix"
           value={note}
@@ -133,6 +143,7 @@ export function VisitCases({ d, write }: { d: W.ClinicAdminVisitCases; write: bo
   return (
     <View style={{ gap: space[5] }}>
       <Group title="To accept" count={d.waiting.length || undefined} testID="visits-waiting">
+        {d.waiting.length ? <Quiet>{PATIENT_DETAILS.check}</Quiet> : null}
         {d.waiting.length ? (
           <Panel rows>
             {d.waiting.map((v) =>

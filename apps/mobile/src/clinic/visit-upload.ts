@@ -33,6 +33,7 @@ export const visitQo = {
 };
 export const useMyVisits = () => useQuery(visitQo.mine());
 
+/** Only called once the student ticked that the patient's details are removed (the server refuses it otherwise). */
 export async function sendVisit(assignmentId: string, cases: number, f: Picked, onShare: (share: number) => void, job: PaperJob): Promise<W.ClinicVisitCase> {
   const bytes = f.size;
   if (bytes === null) throw new ApiFailure("bad_request", UNREADABLE, 0);
@@ -56,7 +57,7 @@ export async function sendVisit(assignmentId: string, cases: number, f: Picked, 
   tell(0.95);
   let done: W.ClinicVisitCase | null;
   try {
-    done = readVisitCase(await withTries(() => api.post<unknown>(`${base}/send`, { paperId: job.paperId!, cases } satisfies W.ClinicVisitSendBody)));
+    done = readVisitCase(await withTries(() => api.post<unknown>(`${base}/send`, { paperId: job.paperId!, cases, detailsRemoved: true } satisfies W.ClinicVisitSendBody)));
   } catch (e) {
     // The server read the file and said no (not a PDF, too big): the next try sends a file again.
     if (e instanceof ApiFailure && e.code !== "network" && e.status < 500) Object.assign(job, newPaperJob());

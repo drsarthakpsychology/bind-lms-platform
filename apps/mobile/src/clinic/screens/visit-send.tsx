@@ -16,7 +16,8 @@ import { todayIST } from "../logic";
 import { checkPdf, newPaperJob, type PaperJob } from "../papers";
 import { pickPdf } from "../pick-pdf";
 import { planCalls } from "../plan-api";
-import { caseCount, splitVisits, visitLine } from "../requests";
+import { DetailsTick } from "../details-tick";
+import { caseCount, PATIENT_DETAILS, splitVisits, visitLine } from "../requests";
 import { sendVisit, visitKeys } from "../visit-upload";
 import { Pill, StoneList } from "../ui";
 
@@ -33,6 +34,7 @@ function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: numbe
   const c = useTheme();
   const [n, setN] = React.useState(v.cases ?? 2);
   const [file, setFile] = React.useState<Picked | null>(null);
+  const [clean, setClean] = React.useState(false);
   const [share, setShare] = React.useState<number | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   // Kept for Try again: a finished upload is never sent twice.
@@ -52,6 +54,8 @@ function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: numbe
       const no = checkPdf(f, maxBytes);
       if (no) return bad(no);
       setFile(f);
+      // Another file: its details have to be checked again.
+      setClean(false);
     } catch {
       setError("The file picker did not open. Try again.");
     }
@@ -59,6 +63,7 @@ function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: numbe
   const send = async () => {
     if (busy) return;
     if (!file) return bad("Add your PDF first.");
+    if (!clean) return bad(PATIENT_DETAILS.missing);
     setError(null);
     setShare(0);
     try {
@@ -107,6 +112,15 @@ function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: numbe
           ) : null}
           <Button small kind="quiet" full={false} icon={<FileText size={18} color={c.ink} />} label={file ? "Pick another PDF" : "Add PDF"} disabled={busy} onPress={() => void pick()} testID={`${id}-pick`} />
         </View>
+        <DetailsTick
+          on={clean}
+          disabled={busy}
+          onChange={(x) => {
+            setError(null);
+            setClean(x);
+          }}
+          testID={`${id}-clean`}
+        />
         {busy ? (
           <View accessible accessibilityRole="progressbar" accessibilityLabel="Sending" accessibilityValue={{ min: 0, max: 100, now: Math.round(share * 100) }} style={{ height: 6, borderRadius: 3, backgroundColor: c.hairline, overflow: "hidden" }}>
             <View style={{ width: `${Math.round(share * 100)}%`, height: 6, backgroundColor: c.dark ? c.lime : c.brand }} />

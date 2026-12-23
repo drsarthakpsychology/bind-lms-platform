@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { StudentLink } from "@/components/admin/student-link";
-import { BATCH_LABEL, cases, dayShort } from "@/components/clinic/format";
+import { BATCH_LABEL, PATIENT_DETAILS, cases, dayShort } from "@/components/clinic/format";
 import type { ClinicAdminVisitCase, ClinicAdminVisitCases, ClinicOpdFileLink, ClinicVisitDecideBody, ClinicVisitDecideResult } from "@/lib/app-api/contract";
 import { Block, Empty, Field, More, Rows, RowItem, Status, btn, control } from "../../_v2/kit";
 
@@ -59,6 +59,7 @@ export function VisitCases({ data, actions, write }: { data: ClinicAdminVisitCas
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-6)]">
       <Block title="To accept" count={data.waiting.length || undefined}>
+        {data.waiting.length ? <p className="type-small text-muted-foreground">{PATIENT_DETAILS.check}</p> : null}
         {data.waiting.length ? (
           <Rows label="Case PDFs to accept">
             {data.waiting.map((v) => (
@@ -158,6 +159,9 @@ function Waiting({ v, write, busy, locked, run, open }: { v: ClinicAdminVisitCas
             void run(v, { decision: "send_back", note: note.trim() });
           }}
         >
+          <button type="button" disabled={locked} className={`${btn.quiet} self-start`} onClick={() => { setErr(null); setNote(PATIENT_DETAILS.note); }}>
+            {PATIENT_DETAILS.reason}
+          </button>
           <Field label="What to fix">
             <input autoFocus value={note} maxLength={500} onChange={(e) => { setErr(null); setNote(e.target.value); }} className={control} />
           </Field>

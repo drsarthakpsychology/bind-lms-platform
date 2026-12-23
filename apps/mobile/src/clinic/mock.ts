@@ -1314,6 +1314,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
   if ((m = is("POST", "/clinic/opd/visits/:id/send"))) {
     const x = s.sent?.[m[0]!];
     if (!x || x.paperId !== body.paperId) return fail(404, "not_found", "That upload was not found. Pick the PDF again.");
+    if (body.detailsRemoved !== true) return fail(400, "bad_request", "Remove the patient's details from the PDF, then tick the box.");
     Object.assign(x, { state: "waiting", cases: Number(body.cases), note: null, at: nowIso() });
     return ok(visitCases(s, id).find((v) => v.assignmentId === m![0])!);
   }

@@ -55,7 +55,7 @@ export const TodayBlockView = React.memo(function TodayBlockView({ d }: { d: Cli
       <Label action={<HeadLink label="Week" onPress={() => go("/clinic/schedule")} testID="today-week" />}>Your day</Label>
       <View testID="clinic-today" style={{ gap: space[3] }}>
         {d.opd ? (
-          <Stone testID="today-opd" onPress={() => go("/clinic/opd")} accessibilityLabel={`${opdLine(d.opd)}${d.opd.place ? `, ${d.opd.place}` : ""}. Opens OPD cases`}>
+          <Stone testID="today-opd" onPress={() => go("/clinic/opd")} accessibilityLabel={`${opdLine(d.opd)}${d.opd.place ? `, ${d.opd.place}` : ""}. Opens My OPD`}>
             <View style={{ flexDirection: "row", gap: space[3], alignItems: "center" }}>
               <IconDot icon={Hospital} />
               <View style={{ flex: 1, minWidth: 0 }}>

@@ -3464,7 +3464,8 @@ export type ClinicMyVisitCases = { v: 1; ready: boolean; cohortId: string | null
 /** POST /clinic/opd/visits/:assignmentId/upload: a place for the PDF (then PUT the file, then send). */
 export type ClinicVisitUploadBody = { clientId: string; bytes: number; name?: string };
 /** POST /clinic/opd/visits/:assignmentId/send: the count and the PDF together. */
-export type ClinicVisitSendBody = { paperId: string; cases: number };
+/** `detailsRemoved`: the student ticked that the patient's name, phone and address are not in the PDF. Refused without it. */
+export type ClinicVisitSendBody = { paperId: string; cases: number; detailsRemoved: true };
 export type ClinicAdminVisitCase = ClinicVisitCase & {
   userId: string;
   name: string | null;

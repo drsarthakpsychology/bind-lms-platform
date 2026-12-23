@@ -186,3 +186,13 @@ export function caseTarget(total: number, extra: number): string {
 }
 /** The extra cases in a quota. */
 export const extraCases = (q: { extras: readonly { count: number }[] }): number => q.extras.reduce((n, e) => n + e.count, 0);
+
+/** Before any case PDF is sent, and when one comes back for it. The same words on the website and in the app. */
+export const PATIENT_DETAILS = {
+  remind: "First remove the patient's name, phone number and address from the PDF.",
+  tick: "I removed the patient's details",
+  missing: "Remove the patient's details, then tick the box.",
+  check: "Before you accept, check that no patient's name, phone number or address shows.",
+  reason: "Patient details showing",
+  note: "Patient details showing. Remove the patient's name, phone number and address, then send it again.",
+} as const;

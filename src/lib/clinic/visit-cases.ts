@@ -50,7 +50,7 @@ type Notify = (input: { userIds: readonly string[]; title: string; text: string;
 
 export const MAX_CASES = 20;
 export const visitUploadSchema = z.object({ clientId: z.string().uuid(), bytes: z.number().int().min(1).max(20 * 1024 * 1024), name: z.string().trim().max(200).optional() }).strict();
-export const visitSendSchema = z.object({ paperId: z.string().uuid(), cases: z.number().int().min(1).max(MAX_CASES) }).strict();
+export const visitSendSchema = z.object({ paperId: z.string().uuid(), cases: z.number().int().min(1).max(MAX_CASES), detailsRemoved: z.literal(true) }).strict();
 export const visitDecideSchema = z.object({ decision: z.enum(["accept", "send_back", "take_back"]), note: z.string().trim().max(500).optional() }).strict();
 
 const SENT: readonly CasePaperRow["status"][] = ["submitted", "under_review", "approved", "changes_requested", "rejected"];

@@ -2,6 +2,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { PATIENT_DETAILS } from "@/components/clinic/format";
 import type { ClinicAdminVisitCase, ClinicAdminVisitCases, ClinicRequestItem, ClinicRequests } from "@/lib/app-api/contract";
 import { Requests, leavesLine } from "./requests";
 import { VisitCases } from "./visit-cases";
@@ -71,6 +72,16 @@ describe("Case PDFs", () => {
     fireEvent.change(row.getByRole("textbox"), { target: { value: "Page 2 is missing" } });
     await act(async () => fireEvent.click(row.getByRole("button", { name: "Send back" })));
     expect(decide).toHaveBeenLastCalledWith("p1", { decision: "send_back", note: "Page 2 is missing" });
+  });
+
+  it("patient details showing is one tap in Send back", async () => {
+    const decide = vi.fn(async () => ({ ok: true as const, data: { state: "sent_back" as const, message: "Sent back." } }));
+    render(<VisitCases data={list({ waiting: [v] })} actions={{ decide, link: vi.fn() }} write />);
+    expect(screen.getByText(PATIENT_DETAILS.check)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Send back" }));
+    fireEvent.click(screen.getByRole("button", { name: PATIENT_DETAILS.reason }));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send back" })));
+    expect(decide).toHaveBeenCalledWith("p1", { decision: "send_back", note: PATIENT_DETAILS.note });
   });
 
   it("without the permission: Open PDF only", () => {

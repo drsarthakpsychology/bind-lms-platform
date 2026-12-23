@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Moon, Sun } from "lucide-react-native";
+import { ChevronRight, Moon, Sun } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -159,8 +159,8 @@ export function OpdScreen() {
   return (
     <AreaProvider area="home">
       <OwnHeader />
-      <Screen area="home" safeTop top={<BackBar home="/home" />} title="OPD cases" field={field} footer={formBar ? <StepFooter bar={formBar} /> : prefBar ? <PrefSaveFooter bar={prefBar} /> : undefined} testID="clinic-opd" onRefresh={() => void Promise.all([q.refetch(), round.refetch(), team.refetch()])} refreshing={q.isRefetching}>
-        <ClinicLoaded q={q} what="your OPD cases" skeleton={<OpdSkeleton />}>
+      <Screen area="home" safeTop top={<BackBar home="/home" />} title="My OPD" field={field} footer={formBar ? <StepFooter bar={formBar} /> : prefBar ? <PrefSaveFooter bar={prefBar} /> : undefined} testID="clinic-opd" onRefresh={() => void Promise.all([q.refetch(), round.refetch(), team.refetch()])} refreshing={q.isRefetching}>
+        <ClinicLoaded q={q} what="your OPD days" skeleton={<OpdSkeleton />}>
           {(p: OpdPage) => {
             const needed = visitsNeeded(p.total, p.done, p.casesPerVisit);
             // In an OPD team the days follow the team, not the cases left: no visits estimate.
@@ -189,7 +189,7 @@ export function OpdScreen() {
                   </LoadSwap>
                 ) : null}
                 {plan ? <PlanPart plan={plan} /> : null}
-                <Stone pad={space[5]} testID="opd-cases">
+                <Stone pad={space[5]} testID="opd-cases" onPress={() => go("/clinic/papers")} accessibilityLabel={`${casesLine(p.done, p.total, p.extras)}. Opens My cases`}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: space[5] }}>
                     <View style={{ alignItems: "center", justifyContent: "center" }}>
                       <ProgressRing pct={pct(p.done, p.total) ?? 0} size={104} stroke={9} color={c.dark ? c.lime : c.brand} track={c.dark ? c.fieldTint : c.hairline} label={casesLine(p.done, p.total, p.extras)}>
@@ -220,6 +220,7 @@ export function OpdScreen() {
                         </T>
                       ) : null}
                     </View>
+                    <ChevronRight size={18} color={c.muted} />
                   </View>
                 </Stone>
                 {!p.batch && roundKnown && !rd && !plan ? <BatchChoice onPick={setBatch} times={times} /> : null}

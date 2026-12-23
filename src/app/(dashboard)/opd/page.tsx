@@ -8,7 +8,7 @@ import { OpdScheduleCalendar } from "@/components/clinic/opd-schedule-calendar";
 import { AskChange } from "@/components/clinic/change-request";
 import { MySchedule } from "@/components/clinic/my-schedule";
 import { OpdForm } from "@/components/clinic/opd-form";
-import { OpdPanel } from "@/components/clinic/opd-panel";
+import { CaseCount, OpdPanel } from "@/components/clinic/opd-panel";
 import { OpdQuickActions } from "@/components/clinic/quick-actions";
 import { MyPreference } from "@/components/clinic/pref-form";
 import { OpdExtras } from "@/components/clinic/opd-extras";
@@ -22,7 +22,7 @@ import { ClinicNotReady } from "../_clinic/not-ready";
 import { finishMyPaper, myOpdCases, myOpdPlan, myPaperLink, myVisits, removeMyAwayStretch, saveMyAvailability, saveMyAwayStretch, sendMyVisit, startMyPaper, startMyVisit, takeBackMyPaper, tellAdminOpdProblem } from "./actions";
 import { saveInterest } from "./extras-actions";
 
-export const metadata: Metadata = { title: "OPD cases" };
+export const metadata: Metadata = { title: "My OPD" };
 export const dynamic = "force-dynamic";
 
 /** Read on the server at request time. */
@@ -88,7 +88,7 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
   const primaryAction = toSend && view !== "papers" ? { href: "/opd?view=papers", label: "Send my cases" } : undefined;
 
   return (
-    <PageFrame title="OPD cases">
+    <PageFrame title="My OPD">
       <OpdQuickActions papers={Boolean(visits)} scan={scan} />
       {plan ? <OpdPlanCard plan={plan} onFillIn="/opd?view=availability" cases upcoming={!res.ok} action={primaryAction} /> : null}
       <TabRow label="OPD" tabs={VIEWS} current={view} />
@@ -98,6 +98,7 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
           {plan?.schedule?.length ? <OpdScheduleCalendar days={plan.schedule} /> : null}
           {res.ok ? (
             <OpdPanel
+              count={!plan}
               data={res.data}
               actions={{ chooseBatch }}
               times={r?.round?.times ?? (team.ok ? team.data.times : undefined)}
@@ -136,6 +137,7 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
 
       {view === "papers" ? (
         <div id="case-papers" className="flex min-w-0 scroll-mt-24 flex-col gap-[var(--ds-section)]">
+          {res.ok ? <CaseCount data={res.data} /> : null}
           {visits ? <VisitSend data={visits} actions={{ start: startMyVisit, send: sendMyVisit, link: myPaperLink }} /> : <p className="type-small text-muted-foreground">Sending cases is not switched on yet.</p>}
           {offline?.cases.length ? (
             <CasePapers data={offline} actions={{ start: startMyPaper, finish: finishMyPaper, link: myPaperLink, takeBack: takeBackMyPaper }} />

@@ -8,7 +8,7 @@ import { makeTestDb } from "@/lib/app-api/test-db";
 import { addExtra, removeExtra } from "./admin";
 import { getMyLeave, getMyOpd } from "./student";
 import type { PaperStore } from "./papers/storage";
-import { acceptVisit, adminVisitCases, myVisitCases, sendVisit, sendVisitBack, startVisitUpload, takeVisitBack } from "./visit-cases";
+import { acceptVisit, adminVisitCases, myVisitCases, sendVisit, sendVisitBack, startVisitUpload, takeVisitBack, visitSendSchema } from "./visit-cases";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
 const S = "11111111-1111-4111-8111-111111111111";
@@ -59,7 +59,7 @@ function world(over: Record<string, Record<string, unknown>[]> = {}) {
   const send = async (cases: number, client = 1, now = NOW) => {
     const up = await startVisitUpload(db, store, S, DAY, { clientId: id(client), bytes: PDF.length, name: "cases.pdf" }, now);
     files.set(up.uploadUrl.replace("https://r2.example/", ""), PDF);
-    return { up, visit: await sendVisit(db, store, S, DAY, { paperId: up.paperId, cases }, now) };
+    return { up, visit: await sendVisit(db, store, S, DAY, { paperId: up.paperId, cases, detailsRemoved: true }, now) };
   };
   const done = async (now = NOW) => (await getMyOpd(db, S, COHORT, now)).quota.done;
   const att = () => t().clinic_attendance![0];
@@ -71,7 +71,7 @@ describe("one count and one PDF for an OPD day", () => {
     const w = world();
     const { up, visit } = await w.send(3);
     expect(visit).toMatchObject({ state: "waiting", cases: 3, fileName: "cases.pdf" });
-    await sendVisit(w.db, w.store, S, DAY, { paperId: up.paperId, cases: 3 }, NOW);
+    await sendVisit(w.db, w.store, S, DAY, { paperId: up.paperId, cases: 3, detailsRemoved: true }, NOW);
     expect(w.t().clinic_case_papers).toHaveLength(1);
     expect(w.t().clinic_case_records!.filter((r) => r.completion !== "void")).toHaveLength(3);
     expect(await w.done()).toBe(0);
@@ -190,6 +190,15 @@ describe("extra cases", () => {
     const back = await removeExtra(w.db, r.quota.extras[0]!.id!, NOW);
     expect(back.quota).toMatchObject({ base: 8, total: 8, extras: [] });
     await expect(removeExtra(w.db, r.quota.extras[0]!.id!, NOW)).rejects.toThrow("already removed");
+  });
+});
+
+describe("the patient's details", () => {
+  it("nothing is sent without the tick that they are removed", () => {
+    const body = { paperId: id(1), cases: 2 };
+    expect(visitSendSchema.safeParse(body).success).toBe(false);
+    expect(visitSendSchema.safeParse({ ...body, detailsRemoved: false }).success).toBe(false);
+    expect(visitSendSchema.safeParse({ ...body, detailsRemoved: true }).success).toBe(true);
   });
 });
 
