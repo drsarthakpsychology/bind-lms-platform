@@ -29,5 +29,6 @@ export * from "./quiz";
 export * from "./progressive";
 export * from "./meme";
 export * from "./layers";
+export * from "./blocks";
 export * from "./jyo";
 export * from "./nav";

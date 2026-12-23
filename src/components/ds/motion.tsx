@@ -70,12 +70,15 @@ export function SkeletonMotion({ children }: { children: React.ReactNode }) {
 /* ------------------------------------------------------------------ */
 
 /** Whole numbers up to 9999, alone or followed by "%". Anything else is shown as it is. */
-function countable(value: React.ReactNode): { n: number; digits: number; suffix: string } | null {
+function countable(value: React.ReactNode, lead = false): { n: number; digits: number; suffix: string } | null {
   if (typeof value === "number") {
     if (!Number.isInteger(value) || value <= 0 || value > 9999) return null;
     return { n: value, digits: String(value).length, suffix: "" };
   }
   if (typeof value === "string") {
+    // Tiles: the number a date or a score starts with ("5 Jan", "2/8") counts, the rest stays put.
+    const head = lead ? /^([1-9]\d{0,3})(\D.*)$/.exec(value) : null;
+    if (head) return { n: Number(head[1]), digits: head[1].length, suffix: head[2] };
     const m = /^(\d{1,4})(%?)$/.exec(value);
     if (!m || Number(m[1]) === 0 || m[1].startsWith("0")) return null;
     return { n: Number(m[1]), digits: m[1].length, suffix: m[2] };
@@ -90,8 +93,8 @@ function countable(value: React.ReactNode): { n: number; digits: number; suffix:
  * The real number holds the width from the first frame (no shift) and is what
  * screen readers read; with reduced motion it is simply the number.
  */
-export function CountUp({ value, className }: { value: React.ReactNode; className?: string }) {
-  const c = countable(value);
+export function CountUp({ value, lead = false, className }: { value: React.ReactNode; /** Also count the number a text starts with ("5 Jan", "2/8"). */ lead?: boolean; className?: string }) {
+  const c = countable(value, lead);
   if (!c) return <>{value}</>;
   // The real digits stay in the page (read aloud, copied, and holding the exact
   // width) but are see-through; the counting digits are drawn over them.
@@ -100,7 +103,8 @@ export function CountUp({ value, className }: { value: React.ReactNode; classNam
       <span data-ds-count className="ds-count" style={{ ["--ds-to" as string]: c.n }}>
         <span className="ds-count-real">{c.n}</span>
       </span>
-      {c.suffix}
+      {/* inline-flex drops a leading space: keep it. */}
+      <span className="whitespace-pre">{c.suffix}</span>
     </span>
   );
 }
@@ -138,6 +142,8 @@ export const MOMENT = {
   stamp: "ds-stamp",
   /** A card turns over. */
   flip: "ds-flip",
+  /** Right: the chosen answer swells and springs home. */
+  pop: "ds-pop",
   /** Not quite: a short sideways shake. Words must also say what was wrong. */
   nudge: "ds-nudge",
   /** One soft ring leaves a thing that just turned right (needs a positioned element). */
