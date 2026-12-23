@@ -125,7 +125,7 @@ function DoseRows({ doses }: { doses: MedDose[] }) {
             {`${d.label}. ${d.use}`}
           </T>
           <T>{d.student}</T>
-          <T v="small" tone="muted">{`For prescribers: ${d.clinician}`}</T>
+          <T v="small" tone="muted">{`Full dose range: ${d.clinician}`}</T>
         </View>
       ))}
     </View>

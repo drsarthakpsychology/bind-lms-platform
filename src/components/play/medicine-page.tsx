@@ -175,7 +175,7 @@ function FoldBody({ s }: { s: PageSection }) {
                 <span className="flex min-w-0 flex-col gap-1">
                   <span className="type-small font-semibold">{d.use}</span>
                   <span className="type-body">{d.student}</span>
-                  <span className="type-small text-muted-foreground">For prescribers: {d.clinician}</span>
+                  <span className="type-small text-muted-foreground">Full dose range: {d.clinician}</span>
                 </span>
               </li>
             ))}
