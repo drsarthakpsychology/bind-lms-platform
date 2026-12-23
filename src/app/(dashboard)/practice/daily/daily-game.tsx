@@ -11,6 +11,7 @@ import {
   CalendarDays,
   Camera,
   Check,
+  ChevronDown,
   ClipboardList,
   CloudOff,
   Copy,
@@ -49,6 +50,7 @@ import { AI_TOPICS } from "@/lib/ai-cases/criteria";
 import { RecycleNote } from "@/components/cases/case-mark";
 import { dailyMove, dailyRest, flagAiCaseAction, nextAiCase, nextPractice, type AnyAction, type DailyMeta, type MoveResult } from "./actions";
 import type { WorkupView } from "@/lib/games/daily/workup/view";
+import { applyTap, applyTaps, isTap, type StageAhead } from "@/lib/games/daily/workup/local";
 import { WorkupBoard } from "./workup-board";
 import { InvestigatePicker } from "./investigate-picker";
 import { creditServerPlay } from "@/lib/learn/credit-play";
@@ -60,7 +62,8 @@ import { EndReaction } from "@/components/reactions/graphics";
 
 const EMPTY = emptyState();
 type Save = (s: LearnState) => Promise<unknown>;
-type Game = { view: CaseView; workup?: WorkupView; meta: DailyMeta; log: AnyAction[] };
+/** `ahead`: the answers of the open stage. `queue`: its taps so far, shown already and sent at the end of the stage. */
+type Game = { view: CaseView; workup?: WorkupView; ahead?: StageAhead | null; meta: DailyMeta; log: AnyAction[]; queue?: AnyAction[] };
 type Ok = Extract<MoveResult, { ok: true }>;
 /** "any": investigate any case again (a replay kept in this browser, never saved or paid). */
 type Tab = "daily" | "practice" | "ai" | "any";
@@ -73,6 +76,9 @@ const LOCAL_LOG = (mode: string, day: string, id: string) => `vibha-daily-log:${
 const LOCAL_DAYS = "vibha-daily-days";
 const LOCAL_REPLAY = (id: string) => `vibha-daily-replay:${id}`;
 const modeOf = (t: Tab) => (t === "daily" ? "daily" : t === "any" ? "replay" : "practice");
+/** Taps of the open stage not sent yet, with how long the saved log was when they were made. */
+const LOCAL_QUEUE = (mode: string, id: string) => `vibha-daily-queue:${mode}:${id}`;
+type Queue = { n: number; q: AnyAction[] };
 const LOCAL_PRACTICE = "vibha-daily-practice";
 const LOCAL_AI_SEEN = "vibha-ai-cases-seen";
 const NO_DAYS: string[] = [];
@@ -81,6 +87,15 @@ const LOAD_FAIL = "This did not load. Check your internet and try again.";
 
 function dayLabel(day: string) {
   return new Date(`${day}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+}
+
+/** A game as the server sent it, with the taps this browser had not sent yet put back. */
+function gameFrom(mode: string, res: Ok): Game {
+  const g: Game = { view: res.view, workup: res.workup, ahead: res.ahead, meta: res.meta, log: res.log };
+  const kept = readLocal<Queue | null>(LOCAL_QUEUE(mode, res.view.caseId), null);
+  if (!g.workup || !kept?.q?.length || kept.n !== g.log.length) return g;
+  const r = applyTaps(g.workup, g.ahead, kept.q);
+  return { ...g, workup: r.view, queue: r.kept };
 }
 
 function worth(v: CaseView) {
@@ -93,7 +108,7 @@ export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn
   const state = useLearnState(serverState ?? EMPTY);
   const [tab, setTab] = React.useState<Tab>(startTab);
   const [anyGame, setAnyGame] = React.useState<Game | null>(null);
-  const [daily, setDaily] = React.useState<Game | null>(initial.ok ? { view: initial.view, workup: initial.workup, meta: initial.meta, log: initial.log } : null);
+  const [daily, setDaily] = React.useState<Game | null>(initial.ok ? { view: initial.view, workup: initial.workup, ahead: initial.ahead, meta: initial.meta, log: initial.log } : null);
   const [practice, setPractice] = React.useState<Game | null>(null);
   /** Every practice case is played: they come round again (fresh cases, src/lib/cases). */
   const [recycled, setRecycled] = React.useState(false);
@@ -112,11 +127,16 @@ export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn
   React.useEffect(() => {
     if (restored.current || !initial.ok) return;
     restored.current = true;
-    if (initial.meta.stored) return;
+    if (initial.meta.stored) {
+      // Taps made just before the page was closed are put back.
+      const g = gameFrom("daily", initial);
+      if (g.queue?.length) setDaily(g);
+      return;
+    }
     const log = readLocal<AnyAction[]>(LOCAL_LOG("daily", initial.meta.day, initial.view.caseId), []);
     if (!log.length) return;
-    void dailyMove({ mode: "daily", log, format: "workup" }).then((r) => {
-      if (r.ok) setDaily({ view: r.view, workup: r.workup, meta: r.meta, log: r.log });
+    void dailyMove({ mode: "daily", log, format: "workup", ahead: true }).then((r) => {
+      if (r.ok) setDaily(gameFrom("daily", r));
     });
   }, [initial]);
 
@@ -128,7 +148,7 @@ export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn
 
   function after(t: Tab, res: Ok, action?: AnyAction) {
     const mode = t === "daily" ? "daily" : "practice";
-    const g = { view: res.view, workup: res.workup, meta: res.meta, log: res.log };
+    const g = gameFrom(modeOf(t), res);
     if (t === "any") {
       // A replay lives in this browser only; it pays nothing and counts for no streak or history.
       setAnyGame(g);
@@ -181,25 +201,47 @@ export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn
     }
   }
 
+  function put(t: Tab, g: Game) {
+    if (t === "daily") setDaily(g);
+    else if (t === "practice") setPractice(g);
+    else if (t === "any") setAnyGame(g);
+    else setAiGame(g);
+  }
+
+  /** What goes to the server: the waiting taps first, then this move. */
+  const sendOf = (cur: Game, action?: AnyAction) => (cur.queue?.length ? { actions: [...cur.queue, ...(action ? [action] : [])] } : { action });
+  const clearQueue = (t: Tab, cur: Game) => writeLocal(LOCAL_QUEUE(modeOf(t), cur.view.caseId), null);
+
   function move(action?: AnyAction) {
     const t = tab;
     const cur = gameOf(t);
     if (!cur) return;
     setError(null);
+    // A tap inside a stage shows at once from the answers that came with it; the stage is sent when it ends.
+    const local = action && cur.workup && isTap(action) ? applyTap(cur.workup, cur.ahead, action) : null;
+    if (local && action) {
+      const queue = [...(cur.queue ?? []), action];
+      haptic("tap");
+      writeLocal(LOCAL_QUEUE(modeOf(t), cur.view.caseId), { n: cur.log.length, q: queue } satisfies Queue);
+      put(t, { ...cur, workup: local, queue });
+      return;
+    }
     startTransition(async () => {
-      const res = await dailyMove({ mode: modeOf(t), caseId: cur.view.caseId, log: cur.log, action, format: "workup" }).catch(() => ({ ok: false as const, error: "Connection lost. Try that again." }));
+      const res = await dailyMove({ mode: modeOf(t), caseId: cur.view.caseId, log: cur.log, ...sendOf(cur, action), format: "workup", ahead: true }).catch(() => ({ ok: false as const, error: "Connection lost. Try that again." }));
       if (!res.ok) {
         setError(res.error, t);
         if ("stale" in res && res.stale) await reload(t, cur);
         return;
       }
+      clearQueue(t, cur);
       after(t, res, action);
     });
   }
 
   /** Another move on this case was saved first: show the case as the server has it now. */
   async function reload(t: Tab, cur: Game) {
-    const fresh = await dailyMove({ mode: modeOf(t), caseId: cur.view.caseId, log: cur.log, format: "workup" }).catch(() => null);
+    clearQueue(t, cur);
+    const fresh = await dailyMove({ mode: modeOf(t), caseId: cur.view.caseId, log: cur.log, format: "workup", ahead: true }).catch(() => null);
     if (fresh?.ok) after(t, fresh);
   }
 
@@ -211,12 +253,13 @@ export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn
       if (!cur) return resolve({ ok: false, error: "Reload the page to carry on with this case." });
       setError(null);
       startTransition(async () => {
-        const res = await dailyMove({ mode: modeOf(t), caseId: cur.view.caseId, log: cur.log, action: { t: "hint" }, format: "workup" }).catch(() => null);
+        const res = await dailyMove({ mode: modeOf(t), caseId: cur.view.caseId, log: cur.log, ...sendOf(cur, { t: "hint" }), format: "workup", ahead: true }).catch(() => null);
         if (!res) return resolve({ ok: false, error: "The hint did not load. Try again in a minute." });
         if (!res.ok) {
           if (res.stale) await reload(t, cur);
           return resolve({ ok: false, error: res.error });
         }
+        clearQueue(t, cur);
         after(t, res, { t: "hint" });
         resolve({ ok: true, status: res.meta.hints });
       });
@@ -236,9 +279,12 @@ export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn
   function openAny(caseId: string, fresh = false) {
     setError(null, "any");
     setTab("any");
-    if (fresh) writeLocal(LOCAL_REPLAY(caseId), []);
+    if (fresh) {
+      writeLocal(LOCAL_REPLAY(caseId), []);
+      writeLocal(LOCAL_QUEUE("replay", caseId), null);
+    }
     startTransition(async () => {
-      const res = await dailyMove({ mode: "replay", caseId, log: fresh ? [] : readLocal<AnyAction[]>(LOCAL_REPLAY(caseId), []), format: "workup" }).catch(() => ({ ok: false as const, error: LOAD_FAIL }));
+      const res = await dailyMove({ mode: "replay", caseId, log: fresh ? [] : readLocal<AnyAction[]>(LOCAL_REPLAY(caseId), []), format: "workup", ahead: true }).catch(() => ({ ok: false as const, error: LOAD_FAIL }));
       if (!res.ok) {
         setError(res.error, "any");
         return;
@@ -261,7 +307,7 @@ export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn
           return;
         }
         writeLocal(LOCAL_AI_SEEN, [...seen.filter((x) => x !== pick.caseId), pick.caseId].slice(-100));
-        const res = await dailyMove({ mode: "practice", caseId: pick.caseId, log: readLocal<AnyAction[]>(LOCAL_LOG("practice", daily?.meta.day ?? "", pick.caseId), []), format: "workup" }).catch(() => ({ ok: false as const, error: AI_DOWN }));
+        const res = await dailyMove({ mode: "practice", caseId: pick.caseId, log: readLocal<AnyAction[]>(LOCAL_LOG("practice", daily?.meta.day ?? "", pick.caseId), []), format: "workup", ahead: true }).catch(() => ({ ok: false as const, error: AI_DOWN }));
         if (!res.ok) {
           setError(res.error || AI_DOWN, "ai");
           return;
@@ -285,7 +331,7 @@ export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn
         return;
       }
       setRecycled(pick.recycled);
-      const res = await dailyMove({ mode: "practice", caseId: pick.caseId, log: readLocal<AnyAction[]>(LOCAL_LOG("practice", daily?.meta.day ?? "", pick.caseId), []), format: "workup" }).catch(() => ({ ok: false as const, error: LOAD_FAIL }));
+      const res = await dailyMove({ mode: "practice", caseId: pick.caseId, log: readLocal<AnyAction[]>(LOCAL_LOG("practice", daily?.meta.day ?? "", pick.caseId), []), format: "workup", ahead: true }).catch(() => ({ ok: false as const, error: LOAD_FAIL }));
       if (!res.ok) {
         setError(res.error, "practice");
         return;
@@ -297,7 +343,7 @@ export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn
   function reloadDaily() {
     setError(null, "daily");
     startTransition(async () => {
-      const res = await dailyMove({ mode: "daily", format: "workup" }).catch(() => ({ ok: false as const, error: LOAD_FAIL }));
+      const res = await dailyMove({ mode: "daily", format: "workup", ahead: true }).catch(() => ({ ok: false as const, error: LOAD_FAIL }));
       if (!res.ok) setError(res.error, "daily");
       else after("daily", res);
     });
@@ -312,13 +358,6 @@ export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4">
-      <ModeSwitch tab={tab} onPick={openTab} aiOn={aiOn} />
-      {tab !== "any" ? (
-        <button type="button" className={cn(btnSecondary, "w-full justify-center")} onClick={() => setTab("any")}>
-          <Route className="size-4" aria-hidden /> Investigate any case
-        </button>
-      ) : null}
-
       {tab === "any" && !anyGame ? (
         <>
           {shownError ? <CalmLine text={shownError} /> : null}
@@ -345,6 +384,7 @@ export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn
             error={shownError}
             onMove={move}
             header={<WorkupHeader game={game} streak={streak} />}
+            half={tab === "daily" ? streak : null}
             hints={tab === "any" ? null : <GuidedHints view={game.workup} status={game.meta.hints} onStatus={setHints} onUse={takeHint} disabled={pending} />}
             end={
               tab === "any" ? (
@@ -371,6 +411,8 @@ export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn
         )}
         </>
       )}
+      {/* The patient comes first; another case is one closed line under the page. */}
+      <OtherCases tab={tab} onPick={openTab} aiOn={aiOn} />
     </div>
   );
 }
@@ -917,39 +959,41 @@ function AiStart({ choice, onChoice, making, error, onStart }: { choice: AiChoic
 }
 
 /** The three ways to play, as one obvious switch. */
-export function ModeSwitch({ tab, onPick, aiOn }: { tab: Tab; onPick: (t: Tab) => void; aiOn: boolean }) {
-  const modes: [Tab, string, typeof Brain][] = [
+/** Another case than the one on the page: closed until it is wanted. */
+export function OtherCases({ tab, onPick, aiOn }: { tab: Tab; onPick: (t: Tab) => void; aiOn: boolean }) {
+  const all: [Tab, string, typeof Brain][] = [
     ["daily", "Today's case", CalendarDays],
-    ["practice", "Practice", Shuffle],
+    ["practice", "A practice case", Shuffle],
+    ["any", "Investigate any case", Route],
     ...(aiOn ? ([["ai", AI_CASE_LABEL, Sparkles]] as [Tab, string, typeof Brain][]) : []),
   ];
+  const [open, setOpen] = React.useState(false);
   return (
-    <div role="tablist" aria-label="Case type" className={cn("grid gap-1 rounded-lg border-2 border-foreground bg-card p-1", modes.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
-      {modes.map(([t, label, Icon]) => (
-        <button
-          key={t}
-          role="tab"
-          type="button"
-          aria-selected={tab === t}
-          onClick={() => onPick(t)}
-          className={cn(
-            "flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-md px-2 text-sm font-bold transition-colors duration-200",
-            tab === t ? "bg-foreground text-background" : "text-foreground hover:bg-accent",
-          )}
-        >
-          {/* Narrow phones: words only, so the three names fit without being cut. */}
-          <Icon className="hidden size-4 shrink-0 min-[420px]:block" aria-hidden />
-          {t === "daily" ? (
-            <>
-              <span className="truncate min-[380px]:hidden">Today</span>
-              <span className="hidden truncate min-[380px]:inline">{label}</span>
-            </>
-          ) : (
-            <span className="truncate">{label}</span>
-          )}
-        </button>
-      ))}
-    </div>
+    <section aria-label="Other cases" className="space-y-2">
+      <button type="button" aria-expanded={open} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-link" onClick={() => setOpen((o) => !o)}>
+        Change case
+        <ChevronDown className={cn("size-4 transition-transform motion-reduce:transition-none", open && "rotate-180")} aria-hidden />
+      </button>
+      {open ? (
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          {all
+            .filter(([t]) => t !== tab)
+            .map(([t, label, Icon]) => (
+              <button
+                key={t}
+                type="button"
+                className={cn(btnSecondary, "justify-center")}
+                onClick={() => {
+                  setOpen(false);
+                  onPick(t);
+                }}
+              >
+                <Icon className="size-4" aria-hidden /> {label}
+              </button>
+            ))}
+        </div>
+      ) : null}
+    </section>
   );
 }
 

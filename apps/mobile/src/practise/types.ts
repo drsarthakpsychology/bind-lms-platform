@@ -11,6 +11,8 @@
 
 /* ------------------------------------------------------------------ blitz */
 /** src/lib/games/blitz/questions.ts, engine.ts, server.ts */
+import type { StageAhead } from "./cases/workup-local";
+
 export type BlitzPrompt = { n: number; kind: "tf" | "pick"; prompt: string; options: string[]; /** Newer servers: a short patient picture above the question. */ case?: string };
 export type BlitzRun = { answered: number; correct: number; score: number; combo: number; best: number };
 export type BlitzBests = { mine: number; cohort: { score: number; name: string; you: boolean; scope: "batch" | "everyone" } | null; stored: boolean };
@@ -124,7 +126,7 @@ export type DailyView = {
   reveal: null | { answer: string; chapter: string; topic: string; overview: string; lookAlikes: { name: string; whyNot: string }[]; module: string; refs: string[] | null };
 };
 export type DailyMeta = { day: string; number: number; streak: number; playedDays: string[]; hints: unknown; cohort: unknown; stored: boolean };
-export type DailyMove = { ok: true; view: DailyView; meta: DailyMeta; log: DailyAction[]; justFinished: boolean; xp: number; xpSaved: boolean; /** The staged work-up (newer servers, asked for with format "workup"). */ workup?: WorkupView };
+export type DailyMove = { ok: true; view: DailyView; meta: DailyMeta; log: DailyAction[]; justFinished: boolean; xp: number; xpSaved: boolean; /** The staged work-up (newer servers, asked for with format "workup"). */ workup?: WorkupView; /** The answers of the open stage, when asked for (newer servers): its taps show at once and go together. */ ahead?: StageAhead | null };
 
 /** src/lib/games/daily/workup/engine.ts: moves of the staged work-up. */
 export type WorkupAction =

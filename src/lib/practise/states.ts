@@ -2,6 +2,7 @@ import "server-only";
 /** The small word under a place on Practise: done today, half way, how many are due. Each read fails open (no word). */
 import { adminDb } from "@/lib/games-sims/server/results";
 import { progressSnapshot } from "@/lib/cases/progress-server";
+import { halfDoneDays } from "@/lib/games/daily/half-server";
 import { istToday } from "@/lib/learn/engine";
 import { dueCount } from "@/lib/quick/server";
 import type { PlaceId } from "./places";
@@ -13,7 +14,9 @@ export const DONE_TODAY = "Done today";
 async function dailyDone(userId: string): Promise<boolean> {
   try {
     const { data } = (await adminDb()?.from("daily_case_results").select("day").eq("user_id", userId).eq("mode", "daily").eq("day", istToday()).neq("status", "playing").limit(1)) ?? { data: null };
-    return (data ?? []).length > 0;
+    if ((data ?? []).length > 0) return true;
+    const db = adminDb();
+    return db ? (await halfDoneDays(db, userId)).includes(istToday()) : false;
   } catch {
     return false;
   }

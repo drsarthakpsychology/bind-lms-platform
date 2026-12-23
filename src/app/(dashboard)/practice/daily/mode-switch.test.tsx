@@ -1,24 +1,28 @@
-import { describe, expect, it, vi } from "vitest";
-import { renderToString } from "react-dom/server";
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./actions", () => ({ dailyMove: vi.fn(), dailyRest: vi.fn(), flagAiCaseAction: vi.fn(), nextAiCase: vi.fn(), nextPractice: vi.fn() }));
 import { AI_CASE_LABEL } from "@/lib/ai-cases/types";
-import { ModeSwitch } from "./daily-game";
+import { OtherCases } from "./daily-game";
 
-describe("Daily case tabs", () => {
-  it("leaves the AI tab out when the AI service is off", () => {
-    const html = renderToString(<ModeSwitch tab="daily" onPick={() => {}} aiOn={false} />);
-    expect(html).not.toContain(AI_CASE_LABEL);
-    expect(html).not.toMatch(/soon/i);
-    expect(html.match(/role="tab"/g)?.length).toBe(2);
-    expect(html).toContain("grid-cols-2");
+afterEach(cleanup);
+const names = () => screen.getAllByRole("button").map((b) => b.textContent);
+
+describe("Change case, under the patient", () => {
+  it("is one closed line; opening it offers the others, never the one on the page", () => {
+    const pick = vi.fn();
+    render(<OtherCases tab="daily" onPick={pick} aiOn={false} />);
+    expect(names()).toEqual(["Change case"]);
+    fireEvent.click(screen.getByRole("button", { name: "Change case" }));
+    expect(names()).toEqual(["Change case", " A practice case", " Investigate any case"]);
+    fireEvent.click(screen.getByRole("button", { name: "A practice case" }));
+    expect(pick).toHaveBeenCalledWith("practice");
+    expect(names()).toEqual(["Change case"]);
   });
-
-  it("shows three tabs, with no Soon tag, when the AI service is on", () => {
-    const html = renderToString(<ModeSwitch tab="daily" onPick={() => {}} aiOn />);
-    expect(html).toContain(AI_CASE_LABEL);
-    expect(html).not.toMatch(/soon/i);
-    expect(html.match(/role="tab"/g)?.length).toBe(3);
-    expect(html).toContain("grid-cols-3");
+  it("offers an AI case only while the AI service is on", () => {
+    render(<OtherCases tab="practice" onPick={() => {}} aiOn />);
+    fireEvent.click(screen.getByRole("button", { name: "Change case" }));
+    expect(screen.getByRole("button", { name: AI_CASE_LABEL })).toBeTruthy();
   });
 });

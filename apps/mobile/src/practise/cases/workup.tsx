@@ -8,13 +8,14 @@ import { haptic } from "@/lib/haptics";
 import { presets, Press } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { pushOnce } from "@/api/prefetch";
-import { useMove } from "../api";
-import { EndPanel, GameFrame, HudLine, MoveError } from "../frame";
+import { play, useMove } from "../api";
+import { EndPanel, GameFrame, HudLine, leave, MoveError } from "../frame";
 import { BatchResult } from "./batch-result";
 import { AskFirst, Story, Tile } from "../parts";
 import { useReactions } from "../reactions";
 import type { DailyMove, WorkupAction, WorkupView } from "../types";
 import { dailyMoveOrReload } from "./daily-move";
+import { applyTap, isTap } from "./workup-local";
 import { CaseGenogram, CaseTimeline } from "./workup-diagrams";
 import { BudgetLine, canPay, CollateralPanel, InvestigationDebrief, RankPicker, SnapStep, testLine } from "./workup-investigation";
 
@@ -37,21 +38,47 @@ export function WorkupCase({ first, mode, caseId, another }: { first: DailyMove 
   const [res, setRes] = React.useState(first);
   const w = res.workup;
   const id = caseId ?? w.caseId;
+  // The taps of the open stage: shown at once, sent together when the stage ends (or when the screen is left).
+  const queue = React.useRef<WorkupAction[]>([]);
+  React.useEffect(
+    () => () => {
+      const actions = queue.current;
+      if (actions.length) void play("daily", "move", { mode, caseId: id, actions, format: "workup" }).catch(() => undefined);
+      queue.current = [];
+    },
+    [mode, id],
+  );
   const act = async (action: WorkupAction) => {
-    const r = await mv.run(() => dailyMoveOrReload({ mode, caseId: id, action, format: "workup" }, (fresh) => fresh.workup && setRes({ ...fresh, workup: fresh.workup })));
+    if (mv.pending) return;
+    const local = isTap(action) ? applyTap(res.workup, res.ahead, action) : null;
+    if (local) {
+      queue.current = [...queue.current, action];
+      haptic.select();
+      setRes({ ...res, workup: local });
+      return;
+    }
+    const waiting = queue.current;
+    const move = waiting.length ? { actions: [...waiting, action] } : { action };
+    const r = await mv.run(() =>
+      dailyMoveOrReload({ mode, caseId: id, ...move, format: "workup", ahead: true }, (fresh) => {
+        queue.current = [];
+        if (fresh.workup) setRes({ ...fresh, workup: fresh.workup });
+      }),
+    );
     if (!r?.workup) return;
+    queue.current = [];
     if (action.t === "w" && action.k === "risk") react.answer(r.workup.risk?.actions.find((a) => a.i === action.i)?.grade === "best");
     else if (action.t === "w" && action.k === "ddx") react.answer(r.workup.ddx?.why?.find((x) => x.id === action.ids[0])?.correct === true);
     else haptic.select();
     setRes({ ...r, workup: r.workup });
   };
-  return <WorkupBoard w={w} title={mode === "daily" ? `Daily case #${res.meta.number}` : "Practice case"} pending={mv.pending} error={mv.error} act={(a) => void act(a)} another={another} xp={res.xp} streak={mode === "daily" ? res.meta.streak : null} />;
+  return <WorkupBoard w={w} title={mode === "daily" ? `Daily case #${res.meta.number}` : "Practice case"} pending={mv.pending} error={mv.error} act={(a) => void act(a)} another={another} xp={res.xp} streak={mode === "daily" ? res.meta.streak : null} half={mode === "daily"} />;
 }
 
 type Act = (a: WorkupAction) => void;
 
 /** The board itself, separate from the server calls so it can be tested with any view. */
-export function WorkupBoard({ w, title, pending, error, act, another, xp = 0, streak = null, batch = null, replay }: { w: WorkupView; title: string; pending: boolean; error: string | null; act: Act; another: () => void; xp?: number; streak?: number | null; /** How the batch did today (the server's own numbers). */ batch?: unknown; /** Investigate any case: kept on this phone only, never saved or paid. */ replay?: { restart: () => void } }) {
+export function WorkupBoard({ w, title, pending, error, act, another, xp = 0, streak = null, batch = null, replay, half = false }: { /** Today's case: after the first half (risk and a first diagnosis) the day is done; the rest waits for a tap. */ half?: boolean;  w: WorkupView; title: string; pending: boolean; error: string | null; act: Act; another: () => void; xp?: number; streak?: number | null; /** How the batch did today (the server's own numbers). */ batch?: unknown; /** Investigate any case: kept on this phone only, never saved or paid. */ replay?: { restart: () => void } }) {
   const [draft, setDraft] = React.useState<Draft>(EMPTY);
   const [draftStage, setDraftStage] = React.useState(w.stage);
   if (draftStage !== w.stage) {
@@ -59,6 +86,7 @@ export function WorkupBoard({ w, title, pending, error, act, another, xp = 0, st
     setDraftStage(w.stage);
     setDraft(EMPTY);
   }
+  const [goOn, setGoOn] = React.useState(false);
   const c = useTheme();
   const stage = w.stages[w.stage];
   const snapNow = w.investigation?.snapNow ?? null;
@@ -87,6 +115,31 @@ export function WorkupBoard({ w, title, pending, error, act, another, xp = 0, st
           {batch ? <BatchResult stats={batch} /> : null}
           <Debrief w={w} name={name} />
         </EndPanel>
+      </GameFrame>
+    );
+  }
+
+  if (half && w.stage === 6 && !goOn) {
+    return (
+      <GameFrame
+        testID="case-workup"
+        title={title}
+        score={String(w.score.total)}
+        scoreLabel="Points so far"
+        thumb={
+          <>
+            <Button label="Finish the full work-up" onPress={() => setGoOn(true)} testID="workup-go-on" />
+            <Button kind="text" label="Later" onPress={leave} testID="workup-later" />
+          </>
+        }
+      >
+        <Stone testID="workup-half">
+          <View style={{ gap: space[2] }}>
+            <T v="h2">Done for today</T>
+            <T>{`${streak ? `${streak} ${streak === 1 ? "day" : "days"} in a row.` : "Today counts for your streak."} The formulation and the plan are left. Do them now or any time today, for the full points.`}</T>
+          </View>
+        </Stone>
+        <CaseSoFar w={w} />
       </GameFrame>
     );
   }

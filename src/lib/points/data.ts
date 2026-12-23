@@ -1,4 +1,5 @@
 import "server-only";
+import { halfDoneSince } from "@/lib/games/daily/half-server";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -113,6 +114,8 @@ export async function readFacts(admin: Admin, from: string): Promise<Fact[]> {
     day(r.user_id, r.first_at);
     if (r.first_ok === undefined ? r.right_n === 1 && n === 1 : r.first_ok === true) right(r.user_id, r.first_ok === undefined ? r.last_at : r.first_at, levels.get(`prep:${r.item}`) ?? 1);
   }
+  // Risk and a first diagnosis done is a day done, even while the rest of the work-up waits.
+  for (const r of await halfDoneSince(admin, from)) out.push({ kind: "day", user: r.user_id, day: r.day });
   for (const r of daily) {
     if (r.status !== "solved" && r.status !== "lost") continue;
     out.push(r.status === "solved" ? { kind: "right", user: r.user_id, day: r.day, level: 3 } : { kind: "day", user: r.user_id, day: r.day });
