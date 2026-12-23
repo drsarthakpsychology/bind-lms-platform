@@ -169,7 +169,7 @@ export async function answerRound(user: User, input: { token?: unknown; n?: unkn
 
 /** How many questions are due now (for the Practise page). */
 export async function dueCount(userId: string): Promise<number> {
-  return (await dueList(userId, await loadState(userId), Date.now())).length;
+  return (await dueList(userId, loadState(userId), Date.now())).length;
 }
 
 /** Old links to one note or one subject open its topic. */
