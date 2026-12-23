@@ -52,6 +52,7 @@ import {
   loadSettings,
   must,
   missedOpdSessions,
+  opdToMark,
   myVisits,
   mySessions,
   namesOf,
@@ -121,9 +122,10 @@ export async function overview(db: Db, cohort: string | null | undefined, canWri
   // Every request waiting (leave, OPD leave, online): the one count of the Requests page.
   const pendingLeave = b.leaves.filter((l) => l.status === "pending").length + (await waitingElsewhere(db, cohortId));
   const logsDue = people.reduce((n, p) => n + myVisits(b, p.userId, today).filter(owesCases).length, 0);
+  const toMark = opdToMark(b, people.map((p) => p.userId), now);
   // "Add next session" copies this one (any day, not just the day shown).
   const last = lastSessionOf(b.sessions.map(toSession));
-  return { v: 1, cohorts, cohortId, today, date: day, sessionDays, sessions: bySchedule(sessions), pendingLeave, logsDue, canWrite, ...(last ? { lastSession: last } : {}) };
+  return { v: 1, cohorts, cohortId, today, date: day, sessionDays, sessions: bySchedule(sessions), pendingLeave, logsDue, canWrite, ...(toMark.length ? { toMark } : {}), ...(last ? { lastSession: last } : {}) };
 }
 
 /** Someone has an attendance mark on the session, or a leave request for it that still counts. */
@@ -665,7 +667,7 @@ export function liveRows(b: Bundle, row: SessionRow, people: readonly Person[], 
     if (!required && !att && !onLeave.has(p.userId) && batch) continue; // OPD: only the assigned and anyone who came
     // A past assigned OPD day missed with no approved leave counts as a leave (the same rule as the student's own page).
     const missedOpd = Boolean(batch && required && !att?.in_at && !onLeave.has(p.userId) && s.date < today && missedOpdSessions(b, p.userId, today).has(s.id));
-    const st = myStatus({ session: s, now, required, att, onLeave: onLeave.has(p.userId), missedOpdLeave: missedOpd, lateMinutes: b.settings.late_minutes, startedAt: trackingOf(row).startedAt });
+    const st = myStatus({ session: s, now, required, att, onLeave: onLeave.has(p.userId), missedOpdLeave: missedOpd, waitsForMark: Boolean(batch) && required && !att, lateMinutes: b.settings.late_minutes, startedAt: trackingOf(row).startedAt });
     if (required) counts.expected++;
     if (att?.in_at) counts.in++;
     if (att?.out_at) counts.out++;

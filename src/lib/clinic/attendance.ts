@@ -66,6 +66,8 @@ export type MyStatusInput = {
    * "I was absent"): it is counted as one leave, so here it is "on leave", not absent.
    */
   missedOpdLeave?: boolean;
+  /** An assigned OPD day with no mark: only the admin marks OPD, so it waits for them and is never absent. */
+  waitsForMark?: boolean;
   lateMinutes: number;
 };
 
@@ -87,7 +89,7 @@ export function myStatus(i: MyStatusInput): { status: ClinicMyStatus; late: bool
   }
   if (i.missedOpdLeave && i.required) return { status: "on_leave", late: false, minutes: null };
   if (!i.required) return { status: "not_required", late: false, minutes: null };
-  return { status: i.now > endsAt ? "absent" : "upcoming", late: false, minutes: null };
+  return { status: i.now > endsAt && !i.waitsForMark ? "absent" : "upcoming", late: false, minutes: null };
 }
 
 /* ------------------------------------------------- one way of counting */

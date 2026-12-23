@@ -63,7 +63,7 @@ export type ClinicSession = {
   /** Scanning is accepted now, for any student of the cohort (also an optional class, or one they are on leave for). */
   open?: boolean;
   /** For a student, when it is theirs (a compulsory class or an OPD day they are assigned to): their state. */
-  mine: { state: AttendState; inAt: string | null; outAt: string | null; late: boolean; leaveAt: string | null; /** On leave because an assigned OPD day was missed. */ missedOpd?: boolean; /** Present online (watched the recording): full present. */ online?: boolean; /** Online present given, added once the class is over (an in person scan wins). */ onlineHeld?: boolean } | null;
+  mine: { state: AttendState; inAt: string | null; outAt: string | null; late: boolean; leaveAt: string | null; /** On leave because an assigned OPD day was missed. */ missedOpd?: boolean; /** An OPD day the admin has not marked yet: in no count. */ notMarked?: boolean; /** Present online (watched the recording): full present. */ online?: boolean; /** Online present given, added once the class is over (an in person scan wins). */ onlineHeld?: boolean } | null;
 };
 
 /* ------------------------------------------------------------ student */
@@ -142,6 +142,7 @@ export type OpdVisitStatus =
   | "today"
   /** Over, no log yet. */
   | "to_log"
+  | "unmarked" // over, the admin has not marked it: no leave used
   /** The cases and PDF are with the admin. */
   | "sent"
   | "logged"
@@ -185,7 +186,7 @@ export type MyAttendance = {
   total: number;
   minutes: number;
   /** `start`/`end`: the session's planned times ("08:20"). */
-  rows: { sessionId: string; date: string; title: string; kind: SessionKind; state: AttendState; inAt: string | null; outAt: string | null; late: boolean; missedOpd?: boolean; start?: string; end?: string; online?: boolean; onlineHeld?: boolean }[];
+  rows: { sessionId: string; date: string; title: string; kind: SessionKind; state: AttendState; inAt: string | null; outAt: string | null; late: boolean; missedOpd?: boolean; notMarked?: boolean; start?: string; end?: string; online?: boolean; onlineHeld?: boolean }[];
   /** Of the sessions came to, the ones present online (already in `came` and `present`). Absent from older servers. */
   online?: number;
 };
@@ -207,7 +208,7 @@ export type AdminSession = ClinicSession & { counts: SessionCounts; tracking: Tr
 
 /** `date`: the day shown (today unless the admin picked another); `today`: today in India; `sessionDays`: days near it with sessions (calendar dots). */
 /** `lastSession`: the cohort's last session that is on, which "Add next session" copies (null from an older server or when there is none). */
-export type AdminClinicToday = { cohorts: Ref[]; cohortId: string | null; date: string; today: string; sessionDays: string[]; note: string | null; sessions: AdminSession[]; pendingLeaves: number; logsDue: number; canWrite: boolean; lastSession: ClinicSession | null };
+export type AdminClinicToday = { cohorts: Ref[]; cohortId: string | null; date: string; today: string; sessionDays: string[]; note: string | null; sessions: AdminSession[]; pendingLeaves: number; logsDue: number; /** OPD sessions that are over and not fully marked, oldest first. */ toMark?: { sessionId: string; label: string }[]; canWrite: boolean; lastSession: ClinicSession | null };
 
 export type RosterState = "in" | "out" | "missing" | "leave" | "no_out" | "left_early";
 export type RosterRow = {

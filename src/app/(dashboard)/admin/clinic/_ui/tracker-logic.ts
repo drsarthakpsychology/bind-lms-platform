@@ -52,11 +52,12 @@ export function trackerDraft(chip: string, min: number): { who: string; title: s
 }
 
 /** One OPD day in plain words: the case count sent, or what is still open. */
-export function visitWords(v: Pick<ClinicVisit, "state" | "log" | "sent">): string {
+export function visitWords(v: Pick<ClinicVisit, "state" | "log" | "sent" | "notMarked">): string {
   if (v.log) return v.log.absent ? "Absent, counted as a leave" : cases(v.log.cases);
   if (v.state === "upcoming") return "Coming up";
   if (v.state === "missed") return "Missed, counted as a leave";
   if (v.sent) return "Sent, waiting for you";
+  if (v.notMarked) return "Not marked yet";
   if (v.state === "due") return "Cases not sent";
   if (v.state === "on_leave") return "On leave";
   if (v.state === "absent") return "Absent";
@@ -83,7 +84,7 @@ export function studentClinicCsv(d: ClinicStudentDetail): string {
     "",
     line(["Sessions"]),
     line(["Date", "Session", "Status", "In", "Out", "Late"]),
-    ...d.sessions.map((s) => line([s.date, s.title, s.my.status.replace(/_/g, " "), clock(s.my.inAt), clock(s.my.outAt), s.my.late ? "Late" : ""])),
+    ...d.sessions.map((s) => line([s.date, s.title, s.my.notMarked ? "not marked yet" : s.my.status.replace(/_/g, " "), clock(s.my.inAt), clock(s.my.outAt), s.my.late ? "Late" : ""])),
     "",
     line(["OPD days"]),
     line(["Date", "Batch", "Status", "Cases"]),

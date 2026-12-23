@@ -1591,6 +1591,8 @@ export type ClinicMySession = ClinicSession & {
     mark?: "present" | "late" | "on_leave" | "absent" | "left_early" | null;
     /** On leave because the assigned OPD day was missed (counted as one leave). */
     missedOpd?: boolean;
+    /** An OPD day that is over and the admin has not marked: "Not marked yet", in no count. `status` is "upcoming" (older apps). */
+    notMarked?: true;
     /** Present online (watched the recording): counts as full present. Absent from older servers. */
     online?: boolean;
     /** Online present is given for this class and is added once it is over (an in person scan wins). */
@@ -1761,11 +1763,13 @@ export type ClinicVisit = {
   start: string | null;
   end: string | null;
   sessionId: string | null;
-  /** done: case log sent; due: past and no log yet; upcoming; missed: no scan and no leave (counts as a leave). */
+  /** done: case log sent; due: past and no log yet; upcoming; missed: the admin marked Absent, no leave (counts as a leave). */
   state: "upcoming" | "today" | "due" | "done" | "absent" | "missed" | "on_leave";
   log: { cases: number; absent: boolean; note: string | null } | null;
   /** The day's case PDF is with the admin: nothing more to send now. */
   sent?: true;
+  /** The day is over and the admin has not marked it: never missed, no leave used. `state` is "due" (older apps). */
+  notMarked?: true;
   /** True when this is a voluntary extra day (never part of the required total unless the admin counts it). */
   extra?: boolean;
 };
@@ -1792,6 +1796,8 @@ export type ClinicCaseLogBody = { assignmentId: string; cases: number; absent?: 
 export type ClinicCohortRef = { id: string; name: string; ended?: boolean };
 
 /** GET /clinic/admin/overview?cohort=&date= (date: any day, default today, India time) */
+/** `label`: "Mark OPD: Tue evening, 3 students". */
+export type ClinicOpdToMark = { sessionId: string; date: string; batch: ClinicBatch; count: number; label: string };
 export type ClinicAdminOverview = {
   v: 1;
   cohorts: ClinicCohortRef[];
@@ -1806,6 +1812,8 @@ export type ClinicAdminOverview = {
   /** Every request waiting (leave, OPD leave, online): the Requests page's one count. */
   pendingLeave: number;
   logsDue: number;
+  /** OPD sessions that are over and not fully marked, oldest first (absent when there are none, and in older answers). */
+  toMark?: ClinicOpdToMark[];
   canWrite: boolean;
   /** The cohort's last session that is on (not OPD, one day first): "Add next session" copies it (absent in older answers or when there is none). */
   lastSession?: ClinicSession;

@@ -4,7 +4,7 @@ import { batchOfKind, expandTimetable, timetableConflicts, toSession } from "./t
 import { CODE_RE, codeFor, newSecret, parseQr, showCode, tokenFor, verifyCode, verifyToken, WINDOW_MS, windowOf } from "./qr";
 import { decideScan, isLate, isOpen, minutesPresent, myStatus, sessionTimes, summarize } from "./attendance";
 import { approvedLeaveMap, balance, checkLeaveSessions, earlyLeaveMap, leaveCost, overLimit, overLimitOnApprove, sessionsTaken, toLeaveRequest } from "./leave";
-import { quotaOf, toVisit, visitState, visitTally } from "./cases";
+import { owesCases, quotaOf, toVisit, visitState, visitTally } from "./cases";
 import type { LeaveRow, SessionRow, SlotRow } from "./types";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
@@ -212,7 +212,14 @@ describe("visits and case tallies", () => {
   const s = { id: "s", start: "08:00", end: "10:00", cancelled: false };
   const base = { assignment: a, today: "2026-11-16", log: null, attended: false, onLeave: false, session: s };
   it("works out each visit's state", () => {
-    expect(visitState(base)).toBe("missed");
+    // Nobody marked them: it waits. Only the admin's Absent (or a logged one) is missed.
+    expect(visitState(base)).toBe("due");
+    expect(toVisit(base).notMarked).toBe(true);
+    expect(owesCases(toVisit(base))).toBe(false);
+    expect(visitState({ ...base, markedAbsent: true })).toBe("missed");
+    expect(toVisit({ ...base, markedAbsent: true }).notMarked).toBeUndefined();
+    expect(toVisit({ ...base, attended: true }).notMarked).toBeUndefined();
+    expect(toVisit({ ...base, sent: "waiting" }).notMarked).toBeUndefined();
     expect(visitState({ ...base, attended: true })).toBe("due");
     expect(visitState({ ...base, log: { cases: 2, absent: false, note: null } })).toBe("done");
     expect(visitState({ ...base, log: { cases: 0, absent: true, note: null } })).toBe("absent");
@@ -226,7 +233,7 @@ describe("visits and case tallies", () => {
     const visits = [
       toVisit({ ...base, log: { cases: 3, absent: false, note: null } }),
       toVisit({ ...base, assignment: { ...a, id: "a2" }, attended: true }), // attended, log not sent: counts cases per visit
-      toVisit({ ...base, assignment: { ...a, id: "a3" } }), // missed: nothing
+      toVisit({ ...base, markedAbsent: true, assignment: { ...a, id: "a3" } }), // missed: nothing
       toVisit({ ...base, assignment: { ...a, id: "a4" }, session: null }), // due but never attended: nothing
     ];
     const q = quotaOf({ base: 7, extras: [{ count: 2, note: "paid 12 Nov", created_at: "2026-11-12T00:00:00Z" }], visits, casesPerVisit: 2, attended: new Set(["a2"]) });

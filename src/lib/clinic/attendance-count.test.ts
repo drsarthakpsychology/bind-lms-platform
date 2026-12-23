@@ -216,9 +216,15 @@ describe("mySessions + summaryOf: real situations", () => {
     expect(r.by("s1").my.mark).toBe("present");
     expect(r.sum).toMatchObject({ percent: 100, noScanOut: 1 });
   });
-  it("missed assigned OPD day with no leave: counted as a leave, not an absence", () => {
+  it("assigned OPD day nobody marked: not marked yet, in no count", () => {
     const opd = sess("o1", d1, { kind: "opd_morning", compulsory: false, title: "OPD" });
-    const b = bundle({ sessions: [opd, sess("s2", d2)], att: [att("s2", "08:00", "10:00", d2)], assignments: [assign("as1", d1)] });
+    const r = run(bundle({ sessions: [opd, sess("s2", d2)], att: [att("s2", "08:00", "10:00", d2)], assignments: [assign("as1", d1)] }));
+    expect(r.by("o1").my).toMatchObject({ status: "upcoming", mark: null, missedOpd: false, notMarked: true });
+    expect(r.sum).toMatchObject({ percent: 100, counted: 1, onLeave: 0, absent: 0 });
+  });
+  it("assigned OPD day marked Absent with no leave: counted as a leave, not an absence", () => {
+    const opd = sess("o1", d1, { kind: "opd_morning", compulsory: false, title: "OPD" });
+    const b = bundle({ sessions: [opd, sess("s2", d2)], att: [att("s2", "08:00", "10:00", d2), { ...att("o1", "08:00", null, d1), in_at: null }], assignments: [assign("as1", d1)] });
     const r = run(b);
     expect(r.by("o1").my.status).toBe("on_leave");
     expect(r.by("o1").my.missedOpd).toBe(true);
