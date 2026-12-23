@@ -29,8 +29,8 @@ export const QUESTIONS_3: PrepQuestion[] = [
       "D. The nominated representative may cancel it on the person's behalf once the person loses capacity",
     ],
     ["A and C only", "A, B and C only", "B, C and D only", "A, B, C and D"], 1,
-    "A is s.5, B is s.7, and C is s.11. D is false: the nominated representative has no power to cancel a directive; only the person (while having capacity) can revoke it, and the Board decides on applications to override it. So A, B and C. 'A and C only' leaves out the emergency exception in B.",
-    { ref: `${MHCA} ss.5, 7, 11` }),
+    "A is s.5, B is s.9, and C is s.11. D is false: the nominated representative has no power to cancel a directive; only the person (while having capacity) can revoke it, and the Board decides on applications to override it. So A, B and C. 'A and C only' leaves out the emergency exception in B.",
+    { ref: `${MHCA} ss.5, 9, 11` }),
   st("el-217", "mhca-admission", 4,
     "Compare Section 89 and Section 90 of the MHCA. Which statements are correct?",
     [

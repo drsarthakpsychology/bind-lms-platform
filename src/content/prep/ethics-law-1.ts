@@ -163,8 +163,8 @@ export const QUESTIONS_1: PrepQuestion[] = [
       "Emergency treatment under Section 94",
       "The ways in which the person wishes NOT to be treated",
     ], 2,
-    "Section 7 says an advance directive does not apply to emergency treatment under s.94. Sections 89 and 90 tell clinicians to take the directive into account during supported admission. Naming nominated representatives and stating treatments the person does not want are core contents of the directive under s.5(1).",
-    { ref: `${MHCA} s.5, s.7` }),
+    "Section 9 says an advance directive does not apply to emergency treatment, which s.94 covers. Sections 89 and 90 tell clinicians to take the directive into account during supported admission. Naming nominated representatives and stating treatments the person does not want are core contents of the directive under s.5(1).",
+    { ref: `${MHCA} s.5, s.9` }),
   mcq("el-019", "mhca-advance-directive", 3,
     "A psychiatrist believes following a patient's valid advance directive would be harmful. Under Section 11 of the MHCA, the right course is to:",
     [
@@ -868,7 +868,7 @@ export const QUESTIONS_1: PrepQuestion[] = [
       "The directive lapses on admission",
     ], 2,
     "Section 10 puts a duty on the psychiatrist to follow a valid directive, and s.89 says treatment must take it into account. The right to depart from it lies with the Board on application under s.11. Losing capacity is exactly when the directive applies. The nominated representative cannot cancel it, and admission does not end it. Only emergency treatment under s.94 is excluded.",
-    { ref: `${MHCA} ss.7, 10, 11` }),
+    { ref: `${MHCA} ss.9, 10, 11` }),
   mcq("el-096", "mhca-rights", 3,
     "Under Section 25, a mental health professional may withhold specific information in a patient's medical records when:",
     [

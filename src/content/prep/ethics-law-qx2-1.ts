@@ -119,7 +119,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "Overriding emergency treatment under section 94",
       "Refusing a particular medicine that previously caused serious side effects",
     ], 2,
-    "Advance directives can state how a person wishes or does not wish to be treated and who should be the nominated representative (section 5), but section 94 makes clear that an advance directive does not apply to emergency treatment. Stating wishes, naming or excluding representatives, and refusing specific treatments are permitted.",
+    "Advance directives can state how a person wishes or does not wish to be treated and who should be the nominated representative (section 5), but section 9 makes clear that an advance directive does not apply to emergency treatment. Stating wishes, naming or excluding representatives, and refusing specific treatments are permitted.",
     { ...MD, ref: `${MHCA} ss.5, 94` }),
   mcq("elq2-018", "mhca-nominated-representative", 2,
     "For a minor with mental illness under the MHCA, the nominated representative is ordinarily:",
