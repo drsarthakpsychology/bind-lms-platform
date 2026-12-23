@@ -58,11 +58,11 @@ describe("Trackers", () => {
 
   it("chips count the students who need a look", () => {
     render(<Trackers data={trackers} />);
-    expect(within(screen.getByRole("group", { name: "Show" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Everyone 4", "Under 75% 1", "Case counts due 2", "No leaves left 1"]);
+    expect(within(screen.getByRole("group", { name: "Show" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Everyone 4", "Under 80% 1", "Case counts due 2", "No leaves left 1"]);
     expect(trackerChips(75).find((c) => c.id === "low")!.test!(tr("9", "No sessions yet", { pct: null }))).toBe(false);
   });
 
-  it("the attendance needed comes from the batch's setting, not a fixed 75", () => {
+  it("the attendance needed comes from the batch's setting, not a fixed 80", () => {
     render(<Trackers data={{ ...trackers, attendanceMin: 95 }} />);
     expect(screen.getByRole("button", { name: /^Under 95% / }).textContent).not.toBe("Under 95% 1");
     expect(trackerDraft("low", 60)!.text).toContain("under 60 percent");
@@ -77,19 +77,19 @@ describe("Trackers", () => {
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
     expect(screen.getByRole("alert").textContent).toBe("Write a whole number from 0 to 100.");
     expect(saveMin).not.toHaveBeenCalled();
-    fireEvent.change(box, { target: { value: "80" } });
+    fireEvent.change(box, { target: { value: "85" } });
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
-    expect(saveMin).toHaveBeenCalledWith({ cohortId: trackers.cohortId, min: 80 });
+    expect(saveMin).toHaveBeenCalledWith({ cohortId: trackers.cohortId, min: 85 });
   });
 
   it("messages the students under a chip through the sender given, after showing who", async () => {
     const notify = vi.fn(async () => ({ error: null, created: 1, emailed: 0, emailFailed: 0 }));
     render(<Trackers data={trackers} notify={notify} />);
     expect(screen.queryByRole("button", { name: /Message these/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Under 75% 1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Under 80% 1" }));
     fireEvent.click(screen.getByRole("button", { name: "Message these 1" }));
     const sheet = within(screen.getByRole("dialog", { name: "Send a message" }));
-    expect(sheet.getByText("To students who have attendance under 75%.")).toBeTruthy();
+    expect(sheet.getByText("To students who have attendance under 80%.")).toBeTruthy();
     expect(sheet.getAllByText("Zoya Khan").length).toBeGreaterThan(0);
     await act(async () => fireEvent.click(sheet.getByRole("button", { name: "Send to 1 student" })));
     expect(notify).toHaveBeenCalledWith(expect.objectContaining({ userIds: ["1"], title: "Your clinic attendance" }));

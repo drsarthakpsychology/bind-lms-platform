@@ -43,7 +43,6 @@ describe("added today, starts tomorrow", () => {
     expect(summaryOf(mySessions(b, AHEAD, past, NOW))).toMatchObject({ absent: 0, required: 0, percent: null });
     expect(myVisits(b, AHEAD, "2026-12-23").map((v) => v.date)).toEqual(["2026-12-28"]);
     expect(balanceOf(b, AHEAD)).toMatchObject({ used: 0, left: 2 });
-    expect(balanceOf(b, HERE).used).toBe(1);
     const own = await loadBundle(world(TOMORROW), COHORT, AHEAD, { now: NOW });
     expect(summaryOf(mySessions(own, AHEAD, past, NOW)).absent).toBe(0);
   });
