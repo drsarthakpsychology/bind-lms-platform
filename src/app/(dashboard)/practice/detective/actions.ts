@@ -1,12 +1,14 @@
 "use server";
 
 import { currentPlayer } from "@/lib/games/server";
-import { sign } from "@/lib/games/token";
-import { loadHistory, requestRng } from "@/lib/history/server";
+import { sign, verify } from "@/lib/games/token";
+import { loadHistory, record, requestRng } from "@/lib/history/server";
+import { oncePerStep } from "@/lib/games-sims/server/run-steps";
 import { cleanItem, mergeHistory, type HistoryRow } from "@/lib/history/order";
 import { freshRound, arrangeCases, type CaseMark } from "@/lib/cases/fresh";
 import { ownerTag } from "@/lib/cases/progress";
-import { clueOf, deal, hintOf, judge, poolFor, ROUNDS, type DealtRound, type Family } from "@/lib/learn/detective-deal";
+import { clinicOf, clueOf, deal, hintOf, itemOf, judge, poolFor, ROUNDS, type DealToken, type DealtRound, type Family } from "@/lib/learn/detective-deal";
+import { FAMILIES, type ClinicReveal } from "@/lib/learn/detective-rules";
 import { detectiveCase, detectiveMask as mask } from "@/lib/learn/detective-server";
 
 /** Clinic detective on the server: the answer and the clues not yet opened never reach the browser early. */
@@ -33,9 +35,9 @@ export type DealResult = { ok: true; token: string; run: string; rounds: DealtRo
 export async function dealDetective(family: Family, seen: unknown = []): Promise<DealResult> {
   const me = await currentPlayer({ path: "/practice" });
   if (!me) return { ok: false, error: "Please sign in again." };
-  const f: Family = family === "drug" || family === "disorder" ? family : "mixed";
+  const f: Family = FAMILIES.some((x) => x.id === family) ? family : "mixed";
   const run = newRun();
-  const ids = poolFor(f).map((c) => c.answer);
+  const ids = poolFor(f).map(itemOf);
   const book = await loadHistory(me.id, "detective", ids).catch(() => ({ ready: false, map: new Map<string, HistoryRow>() }));
   const now = Date.now();
   const local = new Map<string, HistoryRow>();
@@ -46,6 +48,9 @@ export async function dealDetective(family: Family, seen: unknown = []): Promise
   const history = mergeHistory(local, book.map);
   const opts = { history, now, student: ownerTag(me.id), rng: requestRng(me.id) };
   const picked = freshRound(ids, (x) => x, ROUNDS, opts);
+  // One they missed comes back in third place, as in the other games.
+  const missed = ids.filter((id) => history.get(id)?.ok === false && (history.get(id)?.due ?? 0) <= now);
+  if (!picked.recycled && missed.length && picked.round.length > 3) picked.round[2] = missed[Math.floor(opts.rng() * missed.length)]!;
   const mark = new Map(arrangeCases(ids, (x) => x, opts).list.map((x) => [x.id, x.mark]));
   const { payload, rounds } = deal(me.id, run, picked.round, mask, requestRng(me.id));
   if (!rounds.length) return { ok: false, error: FAIL };
@@ -72,9 +77,22 @@ export async function detectiveAllClues(token: string, round: number): Promise<{
   return c ? { ok: true, clues: [...c.clues] } : { ok: false, error: FAIL };
 }
 
-/** Check a guess. The answer comes back only when right, or when the round is over. */
-export async function detectiveGuess(token: string, round: number, guess: string, final: boolean): Promise<{ ok: true; right: boolean; answer: string | null } | { ok: false; error: string }> {
-  const c = await caseFor(token, round);
-  if (!c || typeof guess !== "string") return { ok: false, error: FAIL };
-  return { ok: true, ...judge(c, guess, final === true) };
+export type GuessResult = { ok: true; right: boolean; answer: string | null; /** The case's id in the answer history, once it is over. */ item?: string; clinic?: ClinicReveal } | { ok: false; error: string };
+
+/**
+ * Check a guess. The answer comes back only when right, or when the round is
+ * over; then the case also goes into the answer history, right when the first
+ * guess was.
+ */
+export async function detectiveGuess(token: string, round: number, guess: string, final: boolean): Promise<GuessResult> {
+  const me = await currentPlayer({ path: "/practice" });
+  const c = me ? detectiveCase(me.id, token, round) : null;
+  if (!me || !c || typeof guess !== "string") return { ok: false, error: FAIL };
+  const res = judge(c, guess, final === true);
+  const run = verify<DealToken>(token)?.run ?? "";
+  const { result: first } = await oncePerStep(me.id, "detective", run, `${round}`, () => ({ ok: res.right }));
+  if (res.answer === null) return { ok: true, ...res };
+  await record(me.id, "detective", itemOf(c), first?.ok === true).catch(() => false);
+  const clinic = clinicOf(c);
+  return { ok: true, ...res, item: itemOf(c), ...(clinic ? { clinic } : {}) };
 }

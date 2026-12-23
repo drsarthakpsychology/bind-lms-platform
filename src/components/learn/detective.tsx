@@ -1,32 +1,31 @@
 "use client";
 
 import * as React from "react";
-import { startHowTo } from "@/components/help/how-to";
-import { Brain, FolderOpen, LoaderCircle, Pill, Search, Shuffle, Trophy } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { CaseFilePlayer, seenCaseFiles } from "./casefile";
 import { dealCaseFile, type CaseFileDeal } from "@/app/(dashboard)/practice/detective/casefile-actions";
-import { ChoiceCard } from "@/lib/games-sims/ui/kit";
 import { emptyState, finishLesson, istToday, type LearnState, type Payout } from "@/lib/learn/engine";
 import { historyFor, noteAnswer, useHistoryPrefetch } from "@/lib/history/client";
 import type { CaseMark } from "@/lib/cases/fresh";
 import type { ProgressSnapshot } from "@/lib/cases/progress";
 import { clearCaseProgress, saveCaseProgress, useCaseProgress } from "@/lib/cases/progress-client";
-import { CaseMarkTag, RecycleNote } from "@/components/cases/case-mark";
-import { CLUES, HINT_COST, HINTS, hintLoss, POINTS, ROUNDS, WRONG_PENALTY, type DealtRound, type Family } from "@/lib/learn/detective-rules";
-import { dealDetective, detectiveAllClues, detectiveClue, detectiveGuess, detectiveHint } from "@/app/(dashboard)/practice/detective/actions";
+import { RecycleNote } from "@/components/cases/case-mark";
+import { CLUES, FAMILIES, HINT_COST, HINTS, hintLoss, POINTS, WRONG_PENALTY, type ClinicReveal, type DealtRound, type Family } from "@/lib/learn/detective-rules";
+import { dealDetective, detectiveAllClues, detectiveClue, detectiveGuess, detectiveHint, type DealResult } from "@/app/(dashboard)/practice/detective/actions";
 import { conceptById } from "@/lib/learn/concepts";
 import { initLearnStore, setLearnState, useLearnState } from "@/lib/learn/store";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { LearnLink } from "@/lib/games/ui/learn-link";
-import { Chai, ChaiSays } from "./chai";
-import { Summary } from "./player";
-import { useReaction } from "@/components/reactions/use-reaction";
-import { moodForScore } from "@/lib/reactions/stickers";
-import { useExplainView } from "./view-toggle";
-import s from "./learn.module.css";
-import { Kbd, useHotkeys } from "@/lib/games-sims/ui/kit";
+import { ProgressLine, primaryButton, quietButton, textButton } from "@/components/ds/parts";
+import { PendingRing } from "@/components/ds/save";
+import { ThumbBar } from "@/components/mobile/thumb-bar";
+import { ChangeTopic, type TopicGroup } from "@/components/play/change-topic";
 import { SrStatus } from "@/components/play/feedback";
+import { RoundEnd } from "@/components/play/round-end";
+import { useReaction } from "@/components/reactions/use-reaction";
+import { useExplainView } from "./view-toggle";
+import { Kbd, useHotkeys } from "@/lib/games-sims/ui/kit";
 import { clueOpens } from "@/lib/hints/rules";
 
 const EMPTY = emptyState();
@@ -38,7 +37,7 @@ function roll() {
 
 type Deal = { token: string; run: string; rounds: DealtRound[]; marks?: CaseMark[]; recycled?: boolean };
 /** A run left half-way: the case and the clue reached (saved progress, src/lib/cases). */
-type SavedRun = { family: Family; game: Deal; r: number; opened: string[]; wrong: string[]; solved: null | { gained: number; correct: boolean; answer: string }; score: number; answers: { id: string; correct: boolean }[]; tips?: string[] };
+type SavedRun = { family: Family; game: Deal; r: number; opened: string[]; wrong: string[]; solved: null | { gained: number; correct: boolean; answer: string; clinic?: ClinicReveal }; score: number; answers: { id: string; correct: boolean; name?: string }[]; tips?: string[] };
 const RUN = "run";
 
 /** Keys 1 to 4 make a guess (desktop). Its own component so the keys follow the case on screen. */
@@ -47,38 +46,49 @@ function GuessKeys({ options, onGuess, enabled }: { options: readonly string[]; 
   return null;
 }
 
-export function Detective({ serverState, save, progress: serverProgress }: { serverState: LearnState | null; save: (s: LearnState) => Promise<unknown>; progress?: ProgressSnapshot }) {
+const nameOf = (id: string) => conceptById(id)?.term ?? id;
+const usable = (s: SavedRun | null | undefined): s is SavedRun => !!s && !!s.game && Array.isArray(s.game.rounds) && s.game.rounds.length > 0 && Number.isInteger(s.r) && s.r < s.game.rounds.length && Array.isArray(s.opened) && s.opened.length > 0;
+const gameOf = (d: Extract<DealResult, { ok: true }>): Deal => ({ token: d.token, run: d.run, rounds: d.rounds, marks: d.marks, recycled: d.recycled });
+
+/**
+ * Guess from clues. Opens on a case: the run left half way, or a new one
+ * (`first`, dealt with the page). A full case file is in the Change topic
+ * sheet.
+ */
+export function Detective({ serverState, save, progress: serverProgress, first, family: firstFamily = "all" }: { serverState: LearnState | null; save: (s: LearnState) => Promise<unknown>; progress?: ProgressSnapshot; /** The run dealt with the page. */ first?: DealResult; family?: Family }) {
   initLearnStore(serverState, save);
   const state = useLearnState(serverState ?? EMPTY);
   const view = useExplainView();
-  const [game, setGame] = React.useState<Deal | null>(null);
+  const [game, setGame] = React.useState<Deal | null>(first?.ok ? gameOf(first) : null);
   const [r, setR] = React.useState(0);
   /** The clues opened in this round (their text comes from the server one at a time). */
-  const [opened, setOpened] = React.useState<string[]>([]);
+  const [opened, setOpened] = React.useState<string[]>(first?.ok ? [first.rounds[0].clue] : []);
   const [wrong, setWrong] = React.useState<string[]>([]);
-  const [solved, setSolved] = React.useState<null | { gained: number; correct: boolean; answer: string }>(null);
+  const [solved, setSolved] = React.useState<SavedRun["solved"]>(null);
   const [score, setScore] = React.useState(0);
-  const [answers, setAnswers] = React.useState<{ id: string; correct: boolean }[]>([]);
+  const [answers, setAnswers] = React.useState<SavedRun["answers"]>([]);
   const [result, setResult] = React.useState<Payout | null>(null);
   const reaction = useReaction();
-  const [family, setFamily] = React.useState<Family>("mixed");
+  const [family, setFamily] = React.useState<Family>(firstFamily);
   /** This round's guided hints opened so far (the first is free). */
   const [tips, setTips] = React.useState<string[]>([]);
   /** After a round ends: every clue, once the student asks to see the others. */
   const [rest, setRest] = React.useState<string[] | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
+  const [error, setError] = React.useState<string | null>(first && !first.ok ? first.error : null);
   const [busy, setBusy] = React.useState(false);
+  /** The guess on its way to the server: it fills at once. */
+  const [sent, setSent] = React.useState<string | null>(null);
   /** Case files: one full investigation instead of a run of clue cases. */
   const [files, setFiles] = React.useState<Extract<CaseFileDeal, { ok: true }> | null>(null);
   useHistoryPrefetch("detective");
   const progress = useCaseProgress("detective", serverProgress);
   const saved = progress.get<SavedRun>(RUN);
-  const resumable = saved && saved.game && Array.isArray(saved.game.rounds) && saved.game.rounds.length > 0 && Number.isInteger(saved.r) && saved.r < saved.game.rounds.length && Array.isArray(saved.opened) && saved.opened.length > 0 ? saved : null;
-  // Keep the run's place saved while it is open.
+  // Keep the run's place saved once something is done in it.
+  const begun = r > 0 || opened.length > 1 || wrong.length > 0 || solved !== null;
   React.useEffect(() => {
-    if (!game || result) return;
+    if (!game || result || !begun) return;
     saveCaseProgress("detective", RUN, { family, game, r, opened, wrong, solved, score, answers, tips } satisfies SavedRun);
-  }, [game, result, family, r, opened, wrong, solved, score, answers, tips]);
+  }, [game, result, begun, family, r, opened, wrong, solved, score, answers, tips]);
   /** One server call at a time, so a double tap can't count an answer twice. */
   const inflight = React.useRef(false);
 
@@ -99,14 +109,13 @@ export function Detective({ serverState, save, progress: serverProgress }: { ser
   }
 
   async function start(f = family) {
-    startHowTo("clinic-detective");
     setFamily(f);
     // This browser's copy of what was done goes with the request (it counts when the server has none).
     const d = await call(() => dealDetective(f, [...historyFor("detective").keys()].slice(0, 200)));
     if (!d) return;
     if (!d.ok) return setError(d.error);
     reaction.reset();
-    setGame({ token: d.token, run: d.run, rounds: d.rounds, marks: d.marks, recycled: d.recycled });
+    setGame(gameOf(d));
     setR(0);
     setOpened([d.rounds[0].clue]);
     setWrong([]);
@@ -120,8 +129,6 @@ export function Detective({ serverState, save, progress: serverProgress }: { ser
 
   /** Carry on a run where it was left: the same case, the same clues open. */
   function resume(s: SavedRun) {
-    startHowTo("clinic-detective");
-    reaction.reset();
     setFamily(s.family);
     setGame(s.game);
     setR(s.r);
@@ -135,72 +142,48 @@ export function Detective({ serverState, save, progress: serverProgress }: { ser
     setResult(null);
   }
 
-  if (files && !game) return <CaseFilePlayer serverState={serverState} save={save} first={files} onBack={() => setFiles(null)} />;
+  // Once, when the page opens: back to the case left half way, unless one kind was asked for.
+  const opening = React.useRef(false);
+  const open = React.useEffectEvent(() => {
+    if (opening.current) return;
+    opening.current = true;
+    if (firstFamily === "all" && usable(saved)) resume(saved);
+    else if (!first) void start();
+  });
+  React.useEffect(() => open(), []);
 
-  if (result) return <Summary result={result} state={state} confetti={[]} title={`Detective · ${score} points`} mood={moodForScore(score, POINTS[0] * (game?.rounds.length || ROUNDS))} onAgain={() => void start()} />;
+  async function openFile() {
+    const d = await call(() => dealCaseFile(seenCaseFiles()));
+    if (!d) return;
+    if (!d.ok) return setError(d.error);
+    setFiles(d);
+  }
+
+  if (files) return <CaseFilePlayer serverState={serverState} save={save} first={files} onBack={() => setFiles(null)} />;
+
+  const groups: TopicGroup[] = [{ choices: FAMILIES.map((f) => ({ id: f.id, label: f.label, line: f.line, on: f.id === family })) }, { title: "Longer cases", choices: [{ id: "file", label: "A full case file", line: "Open the documents you choose, then name it." }] }];
+  const change = <ChangeTopic now={FAMILIES.find((f) => f.id === family)?.label} groups={groups} onPick={(id) => void (id === "file" ? openFile() : start(id as Family))} />;
+  const errorLine = error ? (
+    <p role="alert" className="rounded-[var(--ds-radius)] bg-status-alert-bg px-4 py-3 type-small font-semibold text-status-alert-fg">
+      {error}
+    </p>
+  ) : null;
+
+  if (result) return <RoundEnd right={answers.filter((a) => a.correct).length} total={answers.length} points={result.xp} missed={answers.filter((a) => !a.correct).map((a) => ({ prompt: "It was", answer: a.name ?? nameOf(a.id) }))} againLabel="New cases" onAgain={() => void start()} busy={busy} error={errorLine} change={change} />;
 
   if (!game) {
     return (
-      <div className="mx-auto max-w-xl space-y-5 px-4 py-4 lg:px-2">
-        <div className="flex items-center gap-4">
-          <Chai mood="think" size={88} />
-          <div className="min-w-0 space-y-1">
-            <h1 className="text-h3">Pick a case type</h1>
-            {state.detectiveBest ? (
-              <p className="inline-flex items-center gap-1.5 rounded-full border-2 border-foreground bg-card px-2.5 py-0.5 text-sm font-bold tabular-nums">
-                <Trophy className="size-4" aria-hidden /> Your best: {state.detectiveBest}
-              </p>
-            ) : null}
-          </div>
-        </div>
-        {resumable ? (
-          <button type="button" disabled={busy} onClick={() => resume(resumable)} className="btn-sweep inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-foreground bg-foreground text-lg font-bold text-background hard-shadow-md disabled:opacity-60">
-            Carry on: case {resumable.r + 1}, clue {resumable.opened.length}
-          </button>
-        ) : null}
-        <div className="grid gap-3">
-          <ChoiceCard
-            icon={FolderOpen}
-            disabled={busy}
-            onClick={async () => {
-              startHowTo("clinic-detective");
-              const d = await call(() => dealCaseFile(seenCaseFiles()));
-              if (!d) return;
-              if (!d.ok) return setError(d.error);
-              setFiles(d);
-            }}
-            title="Case files"
-            line="Read the file, open the documents you choose, then name the diagnosis and your evidence."
-          />
-          {(
-            [
-              ["mixed", "Mixed", "Disorders and medicines.", Shuffle],
-              ["drug", "Medicines", "Name the medicine from its clues.", Pill],
-              ["disorder", "Disorders", "Name the disorder from its clues.", Brain],
-            ] as const
-          ).map(([f, label, line, Icon]) => (
-            <ChoiceCard
-              key={f}
-              icon={Icon}
-              suggested={f === "mixed"}
-              disabled={busy}
-              aria-busy={busy && family === f}
-              onClick={() => void start(f)}
-              title={
-                <span className="inline-flex items-center gap-2">
-                  {label}
-                  {busy && family === f ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : null}
-                </span>
-              }
-              line={line}
-            />
-          ))}
-        </div>
-        {error ? (
-          <p role="alert" className="rounded-md border-2 border-foreground bg-status-alert-bg px-3 py-2 text-sm font-semibold text-status-alert-fg">
-            {error}
+      <div className="flex flex-col gap-5">
+        {errorLine}
+        {busy || !error ? (
+          <p role="status" className="flex items-center gap-2 type-body text-muted-foreground">
+            <PendingRing delayMs={0} /> Finding a case
           </p>
-        ) : null}
+        ) : (
+          <button type="button" onClick={() => void start()} className={cn(primaryButton, "w-full sm:w-fit")}>
+            New cases
+          </button>
+        )}
       </div>
     );
   }
@@ -209,6 +192,7 @@ export function Detective({ serverState, save, progress: serverProgress }: { ser
   const round = deal.rounds[r];
   const clues = opened.length;
   const answer = solved ? conceptById(solved.answer) : undefined;
+  const label = (id: string) => round.names?.[round.options.indexOf(id)] ?? nameOf(id);
 
   async function nextClue() {
     if (clues >= CLUES || solved) return;
@@ -221,7 +205,10 @@ export function Detective({ serverState, save, progress: serverProgress }: { ser
   async function guess(id: string) {
     if (solved || wrong.includes(id)) return;
     const final = clues >= CLUES;
+    setSent(id);
+    haptic("tap");
     const res = await call(() => detectiveGuess(deal.token, r, id, final));
+    setSent(null);
     if (!res) return;
     if (!res.ok) return setError(res.error);
     if (res.right && res.answer) {
@@ -229,9 +216,11 @@ export function Detective({ serverState, save, progress: serverProgress }: { ser
       const gained = Math.max(0, POINTS[clues - 1] - wrong.length * WRONG_PENALTY - hintLoss(tips.length));
       haptic("success");
       setScore((x) => x + gained);
-      setSolved({ gained, correct: true, answer: res.answer });
-      setAnswers((a) => [...a, { id: res.answer!, correct: wrong.length === 0 && tips.length < 2 }]);
-      noteAnswer("detective", res.answer, wrong.length === 0 && tips.length < 2);
+      setSolved({ gained, correct: true, answer: res.answer, ...(res.clinic ? { clinic: res.clinic } : {}) });
+      const ok = wrong.length === 0 && tips.length < 2;
+      setAnswers((a) => [...a, { id: res.item ?? res.answer!, correct: ok, name: label(res.answer!) }]);
+      // The server wrote the answer history with the guess; this keeps the browser copy in step.
+      noteAnswer("detective", res.item ?? res.answer, ok, { server: false });
       // Solved after a wrong guess or a hint: right, but only partly.
       reaction.onAnswer(true, { partial: wrong.length > 0 || tips.length >= 2 });
       return;
@@ -245,9 +234,9 @@ export function Detective({ serverState, save, progress: serverProgress }: { ser
       return;
     }
     if (!res.answer) return setError(FAIL);
-    setSolved({ gained: 0, correct: false, answer: res.answer });
-    setAnswers((a) => [...a, { id: res.answer!, correct: false }]);
-    noteAnswer("detective", res.answer, false);
+    setSolved({ gained: 0, correct: false, answer: res.answer, ...(res.clinic ? { clinic: res.clinic } : {}) });
+    setAnswers((a) => [...a, { id: res.item ?? res.answer!, correct: false, name: label(res.answer!) }]);
+    noteAnswer("detective", res.item ?? res.answer, false, { server: false });
     reaction.onAnswer(false);
   }
 
@@ -283,126 +272,132 @@ export function Detective({ serverState, save, progress: serverProgress }: { ser
     clearCaseProgress("detective", RUN);
   }
 
-  const lastWrong = wrong.length ? conceptById(wrong[wrong.length - 1])?.term : null;
+  const lastWrong = wrong.length ? label(wrong[wrong.length - 1]) : null;
+  const worth = Math.max(0, POINTS[clues - 1] - wrong.length * WRONG_PENALTY - hintLoss(tips.length));
   return (
-    <div className={cn("mx-auto max-w-2xl space-y-5")}>
+    <div className={cn("flex flex-col gap-5", busy && !sent && "opacity-60 transition-opacity duration-[var(--ds-state)]")}>
       <GuessKeys options={round.options} onGuess={(id) => void guess(id)} enabled={!solved && !busy} />
       {/* Screen readers hear a wrong guess and each newly opened clue. */}
       <SrStatus>{!solved && lastWrong ? `Not ${lastWrong}.` : ""}</SrStatus>
       <SrStatus>{!solved && clues > 1 ? `Clue ${clues}: ${opened[clues - 1] ?? ""}` : ""}</SrStatus>
       {deal.recycled && r === 0 && clues === 1 && !solved ? <RecycleNote /> : null}
-      <div className="flex items-center justify-between">
-        <span className="flex items-center gap-2 font-bold">
-          <Search className="size-5" aria-hidden /> Case {r + 1}
-          {deal.marks?.[r] && deal.marks[r] !== "new" ? <CaseMarkTag mark={deal.marks[r]} /> : null}
-        </span>
-        <span className="rounded-full border-2 border-foreground bg-foreground px-3 py-1 font-pix text-sm text-primary">{score} pts</span>
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="mb-1.5 flex items-baseline justify-between gap-2 type-small text-muted-foreground">
+            <span className="font-semibold text-foreground">Case {r + 1}</span>
+            <span className="tabular-nums">{score} points</span>
+          </p>
+          <ProgressLine pct={((r + (solved ? 1 : 0)) / deal.rounds.length) * 100} label={`Case ${r + 1} of ${deal.rounds.length}`} size="sm" />
+        </div>
+        {change}
       </div>
 
-      {round.picture ? (
-        <p className={cn("rounded-2xl border-2 border-foreground bg-card p-4 leading-snug", s.rise)}>
-          <span className="block text-eyebrow text-link">The patient</span>
-          {round.picture}
-        </p>
-      ) : null}
+      {round.picture ? <p className="ds-reveal rounded-[var(--ds-radius)] bg-[var(--ds-tint)] px-4 py-3.5 type-body [overflow-wrap:anywhere]">{round.picture}</p> : null}
 
-      <ol className="space-y-2" aria-label="Clues">
-        {Array.from({ length: CLUES }, (_, k) => {
-          const text = k < clues ? opened[k] : rest ? rest[k] : null;
-          return (
-            <li
-              key={k}
-              className={cn(
-                "flex items-start gap-3 rounded-2xl border-2 p-3",
-                k < clues ? cn("border-foreground bg-card", s.rise) : text ? "border-dashed border-foreground bg-background" : cn("border-dashed border-foreground/30 text-muted-foreground", s.stripes),
-              )}
-            >
-              <span className="grid size-7 shrink-0 place-items-center rounded-lg border-2 border-current font-pix text-xs">{k + 1}</span>
-              <span className="text-sm font-semibold">{text ?? `Clue ${k + 1} · worth ${POINTS[k]} points`}</span>
-            </li>
-          );
-        })}
+      <ol className="flex flex-col gap-2" aria-label="Clues">
+        {(rest ?? opened).map((text, k) => (
+          <li key={`${r}-${k}`} className={cn("ds-reveal flex items-start gap-3 rounded-[var(--ds-radius)] border-[1.5px] border-[var(--ds-card-line)] bg-card p-4", k >= clues && "opacity-70")}>
+            <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-foreground type-caption font-bold text-background">
+              {k + 1}
+            </span>
+            <span className="min-w-0 flex-1 type-body font-medium [overflow-wrap:anywhere]">{text}</span>
+          </li>
+        ))}
       </ol>
-      {solved && clues < CLUES ? (
-        <button type="button" disabled={busy} aria-expanded={rest !== null} onClick={() => void showRest()} className="min-h-11 w-full rounded-2xl border-2 border-dashed border-foreground/50 px-3 text-sm font-bold">
-          {rest ? "Hide the other clues" : "Show the other clues"}
-        </button>
-      ) : null}
-      {error ? (
-        <p role="status" className="text-sm font-semibold">
-          {error}
-        </p>
-      ) : null}
+      {errorLine}
 
       {!solved ? (
         <>
-          <p className="text-eyebrow text-link">Your guess ({Math.max(0, POINTS[clues - 1] - wrong.length * WRONG_PENALTY - hintLoss(tips.length))} points now)</p>
-          {tips.map((t, i) => (
-            <p key={i} role="status" className="rounded-xl border-2 border-foreground bg-status-info-bg px-3 py-2 text-sm text-status-info-fg">
-              <span className="font-bold">Hint {i + 1}. </span>
-              {t}
-            </p>
-          ))}
-          {tips.length < HINTS ? (
-            <button type="button" disabled={busy} onClick={() => void takeHint()} className="flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-foreground px-4 py-2 text-left text-sm font-semibold">
-              <span>
-                Hint {tips.length + 1} of {HINTS}
-              </span>
-              <span className="font-normal text-muted-foreground">{HINT_COST[tips.length] ? `minus ${HINT_COST[tips.length]} points` : "free"}</span>
-            </button>
-          ) : null}
-          <div className="grid grid-cols-2 gap-2.5">
-            {round.options.map((id) => {
-              const o = conceptById(id)!;
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+            <h2 className="type-h3">{round.noHints ? "What would you put first?" : "What is it?"}</h2>
+            <p className="type-small text-muted-foreground tabular-nums">{worth} points now</p>
+          </div>
+          <div role="group" aria-label="Your guess" className="grid gap-2.5 sm:grid-cols-2">
+            {round.options.map((id, k) => {
               const isWrong = wrong.includes(id);
               return (
                 <button
                   key={id}
                   type="button"
                   disabled={isWrong || busy}
+                  aria-busy={sent === id}
+                  data-answer={isWrong ? "wrong" : undefined}
                   onClick={() => void guess(id)}
                   className={cn(
-                    "min-h-16 min-w-0 rounded-2xl border-2 border-foreground px-3 py-2 text-left text-sm font-semibold leading-tight [overflow-wrap:anywhere] hard-shadow-sm transition-transform active:translate-y-0.5 sm:text-base",
-                    isWrong ? cn("bg-foreground text-background line-through opacity-60", s.shake) : "bg-card",
+                    "ds-press flex min-h-14 min-w-0 items-center gap-3 rounded-[var(--ds-radius)] border-[1.5px] border-[var(--ds-card-line)] bg-card px-4 py-3 text-left type-body font-medium outline-none transition-[border-color,background-color] duration-[var(--ds-state)] ease-[var(--ds-ease)] enabled:hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring",
+                    sent === id && "border-foreground bg-[var(--ds-tint)]",
+                    isWrong && "bg-status-alert-bg text-status-alert-fg line-through",
                   )}
                 >
-                  {o.term}
-                  {isWrong ? <span className="sr-only"> (not this one)</span> : null}
-                  {!isWrong ? (
+                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{label(id)}</span>
+                  {isWrong ? (
+                    <span className="sr-only"> (not this one)</span>
+                  ) : (
                     <span aria-hidden>
-                      <Kbd>{round.options.indexOf(id) + 1}</Kbd>
+                      <Kbd>{k + 1}</Kbd>
                     </span>
-                  ) : null}
+                  )}
                 </button>
               );
             })}
           </div>
-          {clues < 4 && clueOpens(clues + 1, false) ? (
-            <button type="button" disabled={busy} onClick={() => void nextClue()} className="min-h-11 w-full rounded-2xl border-2 border-dashed border-foreground/50 py-3 text-sm font-bold">
-              Show next clue (minus 10 points)
-            </button>
-          ) : clues < 4 ? (
-            <p className="text-center text-sm text-muted-foreground">Make a guess to open clue {clues + 1}.</p>
-          ) : null}
+          {tips.map((t, i) => (
+            <p key={i} role="status" className="rounded-[var(--ds-radius)] bg-status-info-bg px-4 py-3 type-small text-status-info-fg">
+              <span className="font-bold">Hint {i + 1}. </span>
+              {t}
+            </p>
+          ))}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            {clues < CLUES && clueOpens(clues + 1, false) ? (
+              <button type="button" disabled={busy} onClick={() => void nextClue()} className={quietButton}>
+                Next clue <span className="font-normal text-muted-foreground">(minus 10)</span>
+              </button>
+            ) : clues < CLUES ? (
+              <p className="type-small text-muted-foreground">Make a guess to open clue {clues + 1}.</p>
+            ) : null}
+            {!round.noHints && tips.length < HINTS ? (
+              <button type="button" disabled={busy} onClick={() => void takeHint()} className={textButton}>
+                {tips.length ? "Another hint" : "Show a hint"} <span className="font-normal text-muted-foreground">({HINT_COST[tips.length] ? `minus ${HINT_COST[tips.length]}` : "free"})</span>
+              </button>
+            ) : null}
+          </div>
         </>
       ) : (
-        <div className={cn("rounded-3xl border-2 border-foreground p-4 hard-shadow-md", solved.correct ? "bg-primary text-primary-foreground" : "bg-foreground text-background", s.rise)}>
-          <div className="flex items-start gap-3">
-            <Chai mood={solved.correct ? (clues === 1 ? "cheer" : "happy") : "sad"} size={64} className="shrink-0" />
-            <div role="status">
-              <p className="text-lg font-bold">{solved.correct ? (clues === 1 ? `First clue! +${solved.gained}` : `Solved! +${solved.gained}`) : "Case closed without you."}</p>
-              <p className="font-bold">{answer?.term ?? solved.answer}</p>
-              {answer ? <p className="text-sm">{view === "clinician" ? answer.clinician : answer.student}</p> : null}
-              <LearnLink topic={answer?.term ?? solved.answer} className="text-current" />
-            </div>
+        <div className="ds-reveal flex flex-col gap-3 rounded-[var(--ds-radius)] bg-[var(--ds-tint)] p-4">
+          <div role="status" className="flex flex-col gap-2 type-body [overflow-wrap:anywhere]">
+            <p className={cn("w-fit type-h3", solved.correct && "ds-pop")}>{solved.correct ? `Right, +${solved.gained}` : "Not this time"}</p>
+            <p>
+              <span className="font-semibold">It is {label(solved.answer)}. </span>
+              {answer ? (view === "clinician" ? answer.clinician : answer.student) : solved.clinic?.lesson}
+            </p>
+            {solved.clinic ? (
+              <>
+                <p>
+                  <span className="font-semibold">What to think of, in order: </span>
+                  {solved.clinic.list.join(", then ")}.
+                </p>
+                <p>
+                  <span className="font-semibold">What to ask next: </span>
+                  {solved.clinic.next}
+                </p>
+              </>
+            ) : null}
           </div>
-          <button type="button" autoFocus onClick={nextRound} className={cn("mt-3 h-12 w-full rounded-2xl border-2 border-foreground font-bold", solved.correct ? "bg-foreground text-primary" : "bg-primary text-primary-foreground")}>
-            {r + 1 < deal.rounds.length ? "Next case" : "See results"}
-          </button>
+          <div className="flex flex-wrap items-center gap-x-5">
+            {answer ? <LearnLink topic={answer.term} className="text-current" /> : null}
+            {clues < CLUES ? (
+              <button type="button" disabled={busy} aria-expanded={rest !== null} onClick={() => void showRest()} className={textButton}>
+                {rest ? "Hide the other clues" : "Show the other clues"}
+              </button>
+            ) : null}
+          </div>
+          <ThumbBar label="Next step">
+            <button type="button" autoFocus onClick={nextRound} className={cn(primaryButton, "w-full")}>
+              {r + 1 < deal.rounds.length ? "Next case" : "See how you did"} <ArrowRight className="size-5" aria-hidden />
+            </button>
+          </ThumbBar>
         </div>
       )}
-
-      {r === 0 && clues === 1 && !solved ? <ChaiSays mood="think" size={56}>Guess early for big points, or wait for more clues.</ChaiSays> : null}
     </div>
   );
 }
