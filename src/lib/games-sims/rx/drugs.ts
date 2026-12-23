@@ -16,6 +16,7 @@
  * options in chain-wrong.ts.
  */
 import { MEDS, type Med } from "@/lib/meds";
+import { CHAIN_WRONG } from "./chain-wrong";
 import { MECHANISMS, type Mechanism } from "@/lib/meds/mechanisms";
 
 export type Topic =
@@ -304,7 +305,8 @@ function toDrug(m: Med): Drug | null {
   };
 }
 
-export const DRUGS: Drug[] = MEDS.flatMap((m) => toDrug(m) ?? []);
+// Only medicines with checked wrong options: a new medicine page never enters the game with guessed ones.
+export const DRUGS: Drug[] = MEDS.filter((m) => m.id in CHAIN_WRONG).flatMap((m) => toDrug(m) ?? []);
 
 const BY_ID = new Map(DRUGS.map((d) => [d.id, d]));
 export const drugById = (id: string) => BY_ID.get(id);
