@@ -505,6 +505,16 @@ export type PlayerControl = { seek: (seconds: number) => void; play: () => void 
 
 type Phase = { kind: "loading" } | { kind: "ready"; access: StreamAccess } | { kind: "refused"; message: string } | { kind: "error"; message: string };
 
+/** Rooted Android or jailbroken iPhone. False when the phone cannot say. Never throws. */
+async function isTampered(): Promise<boolean> {
+  if (Platform.OS === "web") return false;
+  try {
+    return (await Device.isRootedExperimentalAsync()) === true;
+  } catch {
+    return false;
+  }
+}
+
 export function ProtectedPlayer({ lessonId, onTime, compromised, intro, full = false, onFull, control }: PlayerProps) {
   useVideoCaptureBlock();
   // Per lecture: Next and Previous replace the lecture in the same player.
@@ -537,7 +547,7 @@ export function ProtectedPlayer({ lessonId, onTime, compromised, intro, full = f
     let live = true;
     void (async () => {
       // A rooted Android or a jailbroken iPhone can switch the screenshot block off, so the server refuses the video there.
-      const rooted = compromised ?? (Platform.OS === "web" ? false : await Device.isRootedExperimentalAsync().catch(() => false));
+      const rooted = compromised ?? (await isTampered());
       try {
         const access = streamView(await api.post<unknown>(`/lectures/${encodeURIComponent(lessonId)}/stream`, { deviceCompromised: rooted }), session.store.get().me?.watermark.text);
         if (!live) return;
