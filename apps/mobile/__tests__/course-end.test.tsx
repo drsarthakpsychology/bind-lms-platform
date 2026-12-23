@@ -19,6 +19,19 @@ import { ToastHost } from "@/ds/toast";
 import { pathFromLink } from "@/nav/targets";
 import { render } from "./utils";
 
+jest.mock("expo-file-system", () => {
+  class File {
+    uri: string;
+    exists = false;
+    constructor(...parts: string[]) {
+      this.uri = parts.join("/");
+    }
+    create() {}
+    write() {}
+    delete() {}
+  }
+  return { File, Paths: { cache: "cache" } };
+});
 jest.mock("expo-sharing", () => ({ shareAsync: jest.fn(async () => undefined) }));
 (useLocalSearchParams as jest.Mock).mockReturnValue({ id: "cr1" });
 afterAll(() => (useLocalSearchParams as jest.Mock).mockReturnValue({}));
