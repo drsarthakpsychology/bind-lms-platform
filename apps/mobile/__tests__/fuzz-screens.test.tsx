@@ -246,6 +246,7 @@ const ADMIN: Shot[] = [
   { file: "(admin)/admin/doubts" },
   { file: "(admin)/admin/form/[id]", params: { id: "f1" } },
   { file: "(admin)/admin/forms" },
+  { file: "(admin)/admin/form-edit" },
   { file: "(admin)/admin/inbox" },
   { file: "(admin)/admin/people" },
   { file: "(admin)/admin/person/[key]", params: { key: "tanvi@example.com" } },

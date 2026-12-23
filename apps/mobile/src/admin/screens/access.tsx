@@ -14,7 +14,7 @@ import { space } from "@/theme";
 import { useCohorts } from "../api";
 import { DateField } from "../date-field";
 import { plural } from "../format";
-import { ConfirmSheet, Loaded, OptionRow, Quiet, Status } from "../kit";
+import { ConfirmSheet, Loaded, MoreMenu, OptionRow, Quiet } from "../kit";
 import { liveCalls, useSections, useStudentAccess, type AddRow, type Section, type StudentAccess } from "../live";
 import { guarded, useAdminRole, type AdminAction } from "../role";
 import { ControlSwitch, Group, Locked, Panel, Screen } from "../ui";
@@ -252,6 +252,7 @@ export function BulkAccessScreen() {
   const cohorts = useCohorts();
   const sections = useSections();
   const { run, busy } = useWrite();
+  const { canWrite } = useAdminRole();
   const [cohort, setCohort] = React.useState<string | null>(null);
   const [scope, setScope] = React.useState<Scope | null>(null);
   const [change, setChange] = React.useState<Change>({});
@@ -274,9 +275,20 @@ export function BulkAccessScreen() {
   };
   return (
     <Screen
-      title="Access for many"
+      title="What many can open"
       lead="Change what a group of students can open"
       testID="admin-bulk-access"
+      right={
+        <MoreMenu
+          title={who}
+          label="More for these students"
+          testID="bulk-more"
+          items={[
+            canWrite && !!target && { label: "Resume sign in for all", meta: "They can come in again with their own password", onPress: () => setAsk("resume"), testID: "bulk-resume" },
+            canWrite && !!target && { label: "Pause sign in for all", meta: "They cannot come in. Nothing is deleted", danger: true, onPress: () => setAsk("pause"), testID: "bulk-pause" },
+          ]}
+        />
+      }
       gap={space[4]}
       footer={
         <Locked>
@@ -299,7 +311,7 @@ export function BulkAccessScreen() {
             {() => <Pills label="Cohort" value={picked?.id ?? null} onChange={setCohort} options={list.map((x) => ({ id: x.id, name: x.name }))} testID="bulk-cohort" />}
           </Loaded>
           <T v="caption" tone="muted" style={{ paddingHorizontal: space[1] }}>
-            To pick single students, press and hold a name in People, tick the others, then choose Access.
+            To pick single students, press and hold a name in Students, tick the others, then use the three dots.
           </T>
         </Group>
       )}
@@ -336,26 +348,11 @@ export function BulkAccessScreen() {
           )}
         </Loaded>
       </Group>
-      <Group title="Pause or resume sign-in">
-        <Panel style={{ gap: space[3] }}>
-          <Status tone="quiet">Paused students cannot sign in. Nothing is deleted.</Status>
-          <Locked>
-            <View style={{ flexDirection: "row", gap: space[2] }}>
-              <View style={{ flex: 1 }}>
-                <Button small kind="quiet" label="Pause all" disabled={!target} busy={busy === "pause"} onPress={() => setAsk("pause")} testID="bulk-pause" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Button small kind="quiet" label="Resume all" disabled={!target} busy={busy === "resume"} onPress={() => setAsk("resume")} testID="bulk-resume" />
-              </View>
-            </View>
-          </Locked>
-        </Panel>
-      </Group>
       <ConfirmSheet
         open={!!ask}
         onClose={() => setAsk(null)}
         title={ask === "pause" ? `Pause ${plural(n, "student")}?` : ask === "resume" ? `Resume ${plural(n, "student")}?` : `Change access for ${plural(n, "student")}?`}
-        body={ask === "pause" ? "They are signed out and cannot sign in until you resume them." : ask === "resume" ? "They can sign in again with their own password." : `${who}. ${line}. It takes effect at once.`}
+        body={ask === "pause" ? "They are signed out and cannot sign in until you press Resume." : ask === "resume" ? "They can sign in again with their own password." : `${who}. ${line}. It takes effect at once.`}
         confirm={ask === "pause" ? "Pause them" : ask === "resume" ? "Resume them" : "Apply"}
         danger={ask === "pause"}
         onConfirm={() => ask && go(ask)}

@@ -261,11 +261,11 @@ export function AdminTimetableScreen() {
   const { refresh, refreshing } = useRefreshAdmin();
   const [tab, setTab] = React.useState<"week" | "next">("week");
   const tabs = [
-    { id: "week" as const, name: "Repeating" },
+    { id: "week" as const, name: "Every week" },
     { id: "next" as const, name: "Next two weeks" },
   ];
   return (
-    <Screen testID="admin-timetable" title="Timetable" onRefresh={refresh} refreshing={refreshing}>
+    <Screen testID="admin-timetable" title="Sessions every week" onRefresh={refresh} refreshing={refreshing}>
       <ScrollTabs tabs={tabs} value={tab} onChange={setTab} />
       <ClinicLoaded admin q={q} what="the timetable" skeleton={<ClinicSectionsSkeleton button sections={2} rows={3} />}>
         {(t) => (

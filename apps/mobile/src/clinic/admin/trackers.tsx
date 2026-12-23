@@ -87,8 +87,8 @@ export function AdminTrackersScreen() {
   const { refresh, refreshing } = useRefreshAdmin();
   const params = useLocalSearchParams<{ show?: string; q?: string }>();
   return (
-    <Screen listSlot testID="admin-trackers" title="Trackers" onRefresh={refresh} refreshing={refreshing}>
-      <ClinicLoaded admin q={q} what="the trackers" skeleton={<ClinicListSkeleton figures={4} chips rows={5} />}>
+    <Screen listSlot testID="admin-trackers" title="Student progress" onRefresh={refresh} refreshing={refreshing}>
+      <ClinicLoaded admin q={q} what="the students" skeleton={<ClinicListSkeleton figures={4} chips rows={5} />}>
         {(d) => <TrackersBody d={d} show={typeof params.show === "string" ? params.show : null} query={typeof params.q === "string" ? params.q : null} />}
       </ClinicLoaded>
     </Screen>

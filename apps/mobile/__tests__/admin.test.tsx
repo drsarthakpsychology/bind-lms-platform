@@ -217,8 +217,9 @@ describe("admin screens as a Super Admin", () => {
     await fireEvent.press(screen.getByTestId("student-u2-check"));
     expect(screen.getByText("2 selected")).toBeTruthy();
     expect(screen.getByTestId("bulk-links")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("bulk-lock"));
-    await fireEvent.press(screen.getByTestId("confirm-go"));
+    await fireEvent.press(screen.getByTestId("action-more"));
+    await fireEvent.press(await screen.findByTestId("bulk-lock"));
+    await fireEvent.press(await screen.findByTestId("confirm-go"));
     await waitFor(() => expect(adminMock.state().students.find((s) => s.id === "u1")?.blocked).toBe(true));
     expect(adminMock.state().students.find((s) => s.id === "u2")?.blocked).toBe(true);
     await waitFor(() => expect(screen.queryByTestId("action-bar")).toBeNull());
@@ -234,12 +235,13 @@ describe("admin screens as a Super Admin", () => {
     expect(screen.getByTestId("student-u3")).toBeTruthy();
   });
 
-  it("a student's page: next step, then unlock from Access", async () => {
+  it("a student's page: next step, then Resume from the three dots", async () => {
     params.mockReturnValue({ id: "u4", tab: "access" });
     await render(<AdminStudentScreen />);
     expect(await screen.findByText("Karan Desai")).toBeTruthy();
-    expect(screen.getByText("Next: Unlock.")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("access-unlock"));
+    expect(screen.getByText("Next: Resume.")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("student-more"));
+    await fireEvent.press(await screen.findByTestId("access-unlock"));
     await waitFor(() => expect(adminMock.state().students.find((s) => s.id === "u4")?.blocked).toBe(false));
   });
 
@@ -247,6 +249,7 @@ describe("admin screens as a Super Admin", () => {
     params.mockReturnValue({ id: "u6", tab: "access" });
     await render(<AdminStudentScreen />);
     await screen.findByText("Arjun Nair");
+    await fireEvent.press(screen.getByTestId("student-more"));
     await fireEvent.press(await screen.findByTestId("access-link"));
     expect(await screen.findByTestId("link-sheet")).toBeTruthy();
     expect(screen.getByText(/has it by email/)).toBeTruthy();
@@ -329,7 +332,8 @@ describe("admin screens as a view-only admin", () => {
     // A long press on a row starts select mode with that row ticked.
     await fireEvent(screen.getByTestId("student-u1"), "longPress");
     expect(screen.getByText("1 selected")).toBeTruthy();
-    expect(screen.getByTestId("bulk-share")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("action-more"));
+    expect(await screen.findByTestId("bulk-share")).toBeTruthy();
     expect(screen.queryByTestId("bulk-lock")).toBeNull();
     expect(screen.queryByTestId("bulk-links")).toBeNull();
     expect(screen.queryByTestId("bulk-message")).toBeNull();
@@ -341,6 +345,7 @@ describe("admin screens as a view-only admin", () => {
     await screen.findByText("Karan Desai");
     expect(screen.queryByTestId("access-unlock")).toBeNull();
     expect(screen.queryByTestId("access-link")).toBeNull();
+    expect(screen.queryByTestId("student-more")).toBeNull();
     expect(screen.queryByTestId("next-step-do")).toBeNull();
     expect(screen.queryByTestId("student-message")).toBeNull();
   });

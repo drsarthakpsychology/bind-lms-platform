@@ -128,8 +128,7 @@ describe("as a Super Admin", () => {
     await fireEvent.press(screen.getByTestId("grade-approve"));
     await waitFor(() => expect(adminMock.state().submissions.find((x) => x.id === "s1")?.reviewed).toBe("approved"));
     await fireEvent.press(await screen.findByTestId("sub-s2"));
-    await fireEvent.press(screen.getByTestId("grade-save"));
-    expect(screen.getByText("Write feedback, or approve it as it is.")).toBeTruthy();
+    expect(screen.queryByTestId("grade-save")).toBeNull();
     await fireEvent.changeText(screen.getByTestId("grade-feedback"), "Good notes. Add the mood rating.");
     await fireEvent.press(screen.getByTestId("grade-save"));
     await waitFor(() => expect(adminMock.state().submissions.find((x) => x.id === "s2")).toMatchObject({ reviewed: "returned", grade: null }));

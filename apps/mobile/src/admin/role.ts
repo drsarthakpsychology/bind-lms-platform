@@ -51,6 +51,7 @@ export type AdminAction =
   | "wall"
   | "add-student"
   | "edit-details"
+  | "form-edit"
   /** Course builder: courses, lectures, order and lecture uploads (Dec 2026). */
   | "course";
 

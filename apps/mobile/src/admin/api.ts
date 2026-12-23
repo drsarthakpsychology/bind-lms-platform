@@ -11,6 +11,7 @@ import { haptic } from "@/lib/haptics";
 import type * as A from "./contract";
 import type * as X from "./extra";
 import { guarded, useAdminRole, type AdminAction } from "./role";
+import { formEditFrom } from "./form-build";
 import { anyoneResultFrom, arr, badgesFrom, certListFrom, certTypesFrom, cohortFrom, cohortsFrom, courseTasksFrom, drawingFrom, emailReportFrom, enquiriesFrom, formFrom, formsFrom, inboxFrom, issueResultFrom, lectureReviewFrom, needHelpFrom, newKeyFrom, num, obj, peopleFrom, personPageFrom, previewFrom, pushPrefsFrom, safeActivity, safeDoubt, safeDoubts, safeHome, safeMessages, safeStudent, safeStudentList, signOffsFrom, studentDetailsFrom, studentMessagesFrom, studioFrom, studioSettingsFrom, submissionsFrom, systemFrom } from "./safe";
 
 /** Admin server data. Every key starts with "admin" so one call refreshes it all after an action. */
@@ -142,6 +143,7 @@ export function useCertAttendance(userIds: string[], cohortId: string | null = n
 export const useCertDrawing = (body: X.StudioIssueInput | null, showing: number) =>
   useQuery({ queryKey: k("cert-drawing", JSON.stringify([body, showing])), queryFn: async () => drawingFrom(await api.post<unknown>("/admin/certificates/preview", { ...body, showing })), enabled: !!body, placeholderData: (prev) => prev, staleTime: 5 * 60_000 });
 export const useForms = () => useQuery({ queryKey: k("forms3"), queryFn: async () => formsFrom(await get("/admin/forms")) });
+export const useFormEdit = (id: string, enabled = true) => useQuery({ queryKey: k("form-edit", id), queryFn: async () => formEditFrom(await get(`/admin/forms/${enc(id)}/edit`)), enabled, staleTime: 0 });
 export const useForm = (id: string, emailed: "" | "yes" | "no" = "") => useQuery({ queryKey: k("form3", `${id}:${emailed}`), queryFn: async () => formFrom(await getAll(`/admin/forms/${enc(id)}`, { emailed: emailed || undefined, limit: 500 }), id), placeholderData: (prev) => prev });
 export const usePushPrefs = () => useQuery({ queryKey: k("push-prefs"), queryFn: async () => pushPrefsFrom(await get("/admin/push-preferences")) });
 export const useSystem = () => useQuery({ queryKey: k("system"), queryFn: async () => systemFrom(await get("/admin/system")) });
@@ -163,6 +165,10 @@ export const adminCalls = {
   saveStudentDetails: async (id: string, body: A.AdminDetailsValues) => {
     const r = obj(await api.post<unknown>(`/admin/students/${enc(id)}/details`, body));
     return { changed: arr<string>(r.changed), logged: r.logged !== false };
+  },
+  saveSignIn: async (id: string, body: A.AdminSignInBody): Promise<A.AdminSignInSaved> => {
+    const r = obj(await api.post<unknown>(`/admin/students/${enc(id)}/sign-in`, body, SLOW));
+    return { changed: r.changed !== false, logged: r.logged !== false, note: typeof r.note === "string" && r.note ? r.note : null };
   },
   allowPhoneChange: (userId: string) => api.post<C.AllowDeviceChangeResult>("/admin/devices/allow-change", { userId } satisfies C.AllowDeviceChangeBody),
   send: async (body: A.AdminSendBody): Promise<A.AdminSendResult> => {
@@ -227,6 +233,9 @@ export const adminCalls = {
   sendWaitingPeople: () => api.post<A.PeopleSendWaitingResult>("/admin/people/email/send-waiting", {}, SLOW),
   emailForm: async (id: string, body: X.FormEmailBody) => emailReportFrom(await api.post<unknown>(`/admin/forms/${enc(id)}/email`, { submissionIds: body.ids, subject: body.subject, body: body.text } satisfies A.FormEmailBody, SLOW)),
   previewFormEmail: async (id: string, submissionId: string, subject: string, text: string) => previewFrom(await api.post<unknown>(`/admin/forms/${enc(id)}/email/preview`, { submissionId, subject, body: text } satisfies A.FormEmailPreviewBody)),
+  createForm: (body: A.AdminFormDraft) => api.post<A.AdminFormSaved>("/admin/forms", body),
+  updateForm: (id: string, body: A.AdminFormDraft) => api.put<A.AdminFormSaved>(`/admin/forms/${enc(id)}/edit`, body),
+  changeForm: (id: string, action: "open" | "close" | "copy" | "remove") => api.post<A.AdminFormChanged>(`/admin/forms/${enc(id)}/change`, { action }),
   sendWaitingForm: (id: string) => api.post<A.FormSendWaitingResult>(`/admin/forms/${enc(id)}/email/send-waiting`, {}, SLOW),
   saveSignatories: async (signatories: X.StudioSignatory[]) => studioSettingsFrom(await api.put<unknown>("/admin/certificates/settings", { signatories: signatories.map((x) => ({ name: x.name, role: x.role, signatureFrom: x.signatureFrom ?? null })) } satisfies A.CertificateSettingsBody)),
   uploadSignature: async (label: string, dataUrl: string) => studioSettingsFrom(await api.post<unknown>("/admin/certificates/signatures", { label, dataUrl } satisfies A.SignatureUploadBody)),

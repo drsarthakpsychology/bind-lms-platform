@@ -42,14 +42,14 @@ describe("round 12 rules", () => {
   it("lesson words and rules", () => {
     expect(closesLesson("unlocked", "hidden")).toBe(true);
     expect(closesLesson("hidden", "live")).toBe(false);
-    expect(statusChangeWords("Lecture 3", "live", "unlocked")).toMatchObject({ confirm: "Unlock", danger: false });
+    expect(statusChangeWords("Lecture 3", "live", "unlocked")).toMatchObject({ confirm: "Open it", danger: false });
     expect(statusChangeWords("Lecture 3", "unlocked", "hidden").body).toMatch(/progress is kept/);
-    // Hidden to Yet to be live shows the lecture (with a lock): not a warning, and not called "Lock".
+    // Hidden to Coming soon shows the lecture (with a lock): not a warning, and not called "Lock".
     const show = statusChangeWords("Lecture 3", "hidden", "live");
     expect(show.danger).toBe(false);
     expect(`${show.title} ${show.confirm}`).not.toMatch(/\bLock\b/);
     expect(show.body).toMatch(/with a lock/);
-    expect(statusChangeWords("Lecture 3", "unlocked", "live")).toMatchObject({ confirm: "Lock it", danger: true });
+    expect(statusChangeWords("Lecture 3", "unlocked", "live")).toMatchObject({ confirm: "Close it", danger: true });
     expect(lessonTitleProblem(" ")).toMatch(/title/);
     for (const f of ["unlocked", "live", "hidden"] as const) for (const w of ["unlocked", "live", "hidden"] as const) expect(JSON.stringify(statusChangeWords("L", f, w))).not.toMatch(/[\u2013\u2014]/);
   });
@@ -84,6 +84,7 @@ describe("as the Super Admin", () => {
   it("changes a cohort from its page", async () => {
     params.mockReturnValue({ id: "c2" });
     await render(<AdminCohortScreen />);
+    await fireEvent.press(await screen.findByTestId("cohort-more"));
     await fireEvent.press(await screen.findByTestId("cohort-edit"));
     expect(screen.getByTestId("cohort-ends")).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId("cohort-name"), "");
@@ -112,16 +113,17 @@ describe("as the Super Admin", () => {
 
   it("unlocks a lesson with one tap and a confirm, and renames one", async () => {
     await render(<AdminLessonsScreen />);
-    expect(await screen.findByTestId("course-new")).toBeTruthy();
+    expect(await screen.findByTestId("lessons-more")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("lesson-l3"));
     await fireEvent.press(screen.getByTestId("lesson-state-unlocked"));
-    expect(screen.getByText(/Unlock Lecture 3/)).toBeTruthy();
+    expect(screen.getByText(/Open Lecture 3/)).toBeTruthy();
     await fireEvent.press(screen.getByTestId("confirm-go"));
     await waitFor(() => expect(opsMock.state().lessons[0]!.lessons[2]!.status).toBe("unlocked"));
 
     await fireEvent.press(await screen.findByTestId("lesson-l4"));
+    await fireEvent.press(screen.getByTestId("lesson-edit"));
     await fireEvent.changeText(screen.getByTestId("lesson-title"), "Lecture 4: Anxiety");
-    await fireEvent.press(screen.getByTestId("lesson-title-save"));
+    await fireEvent.press(screen.getByTestId("lesson-save"));
     await waitFor(() => expect(opsMock.state().lessons[0]!.lessons[3]!.title).toBe("Lecture 4: Anxiety"));
   });
 

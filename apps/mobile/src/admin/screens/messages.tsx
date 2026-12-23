@@ -12,9 +12,9 @@ import { adminCalls, useAdminAction, useBatches, useInbox, useInboxThread, useRe
 import type { InboxItem } from "../extra";
 import { ago, plural, whatsapp } from "../format";
 import { Loaded, Notice, ScrollTabs, SmallButton, TabSwap, Tag } from "../kit";
-import { AdminTop, openCompose, openStudent } from "../nav";
+import { openCompose, openStudent } from "../nav";
 import { liveCalls, useWaitingEmails, type BouncedAddress } from "../live";
-import { useAdminRole, VIEW_ONLY_LINE } from "../role";
+import { useAdminRole } from "../role";
 
 export function InboxLine({ i }: { i: InboxItem }) {
   const tag = i.kind === "enquiry" ? "Enquiry" : i.kind === "concern" ? "Concern" : i.kind === "doubt" ? "Doubt" : null;
@@ -188,7 +188,7 @@ export function AdminThreadScreen() {
               </T>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2], paddingTop: space[1] }}>
                 {t.studentId ? <SmallButton label="Open student" onPress={() => openStudent(t.studentId!)} /> : null}
-                {t.email ? <SmallButton label="Open in People" onPress={() => pushOnce(`/admin/person/${encodeURIComponent(t.email)}`)} /> : null}
+                {t.email && !t.studentId ? <SmallButton label="Open enquiry" onPress={() => pushOnce(`/admin/person/${encodeURIComponent(t.email)}`)} /> : null}
                 {t.phone ? <SmallButton label="WhatsApp" onPress={() => void openLink(whatsapp(t.phone!))} /> : null}
               </View>
             </View>

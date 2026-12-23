@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { pushOnce } from "@/api/prefetch";
 import { useLocalSearchParams } from "expo-router";
-import { ChevronRight, KeyRound, ListFilter, Lock, MessageSquare, Share2, SlidersHorizontal, Unlock, UserPlus, X } from "lucide-react-native";
+import { ChevronRight, KeyRound, ListFilter, MessageSquare, UserPlus, X } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, Share, View } from "react-native";
 import Animated from "react-native-reanimated";
@@ -15,8 +15,8 @@ import { layout, space, useTheme, fonts } from "@/theme";
 import { adminCalls, useStudents } from "../api";
 import type { AdminStudentRow, AttentionFlag } from "../contract";
 import { ACCOUNT_LABEL, accountLabel, accountTone, ago, day, filterCount, filterStudents, FLAG_LABEL, NO_FILTERS, PRESENCE_LABEL, studentsCsv, type Presence, type StudentFilters } from "../format";
-import { ActionBar, Check, ConfirmSheet, Loaded, SearchBox, SelectRow, SmallButton, Status, SwipeRow, Tag, Tags } from "../kit";
-import { AdminTop, openCompose, openStudent } from "../nav";
+import { ActionBar, Check, ConfirmSheet, Loaded, MoreMenu, SearchBox, SelectRow, SmallButton, Status, SwipeRow, Tag, Tags } from "../kit";
+import { openCompose, openStudent } from "../nav";
 import { guarded, useAdminRole } from "../role";
 import { PersonPhoto } from "@/person/photos";
 
@@ -178,7 +178,7 @@ export function AdminStudentsScreen() {
       for (const r of pickedRows) {
         try {
           if (kind === "links") await adminCalls.loginLink(r.id);
-          else if (kind === "lock") await adminCalls.lock(r.id, "Locked from the app (several at once)");
+          else if (kind === "lock") await adminCalls.lock(r.id, "Paused from the app (several at once)");
           else await adminCalls.unlock(r.id);
           good++;
         } catch {
@@ -187,7 +187,7 @@ export function AdminStudentsScreen() {
       }
       setBusy(null);
       setConfirmLock(false);
-      const what = kind === "links" ? "Login links sent" : kind === "lock" ? "Locked" : "Unlocked";
+      const what = kind === "links" ? "Login links sent" : kind === "lock" ? "Paused" : "Can sign in again";
       if (bad) haptic.warn();
       else haptic.success();
       toast.show(bad ? `${what}: ${good}. ${bad} did not work.` : `${what}: ${good}.`);
@@ -203,17 +203,23 @@ export function AdminStudentsScreen() {
 
   const icon = { size: 18, color: c.ink };
   const bar = picked.size ? (
-    <ActionBar count={picked.size} onClear={stopSelecting} testID="action-bar">
+    <ActionBar
+      count={picked.size}
+      onClear={stopSelecting}
+      testID="action-bar"
+      menu={[
+        canWrite && { label: "Change what they can open", meta: "Sections, lectures only or everything", onPress: () => pushOnce(`/admin/access?ids=${pickedRows.map((r) => r.id).join(",")}`), testID: "bulk-access" },
+        { label: "Share the list", meta: "Names and details, as a list you can send", onPress: share, testID: "bulk-share" },
+        canWrite && { label: "Resume sign in", meta: "Paused students can come back in", onPress: () => bulk("unlock"), testID: "bulk-unlock" },
+        canWrite && { label: "Pause sign in", meta: "They cannot come in until you press Resume", danger: true, onPress: () => setConfirmLock(true), testID: "bulk-lock" },
+      ]}
+    >
       <Locked row>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
           <SmallButton label="Send login link" icon={<KeyRound {...icon} />} busy={busy === "links"} onPress={() => bulk("links")} testID="bulk-links" />
-          <SmallButton label="Pause" icon={<Lock {...icon} />} onPress={() => setConfirmLock(true)} testID="bulk-lock" />
-          <SmallButton label="Resume" icon={<Unlock {...icon} />} busy={busy === "unlock"} onPress={() => bulk("unlock")} testID="bulk-unlock" />
-          <SmallButton label="Access" icon={<SlidersHorizontal {...icon} />} onPress={() => pushOnce(`/admin/access?ids=${pickedRows.map((r) => r.id).join(",")}`)} testID="bulk-access" />
           <SmallButton label="Message" icon={<MessageSquare {...icon} />} onPress={() => openCompose({ to: pickedRows.map((r) => r.id) })} testID="bulk-message" />
         </View>
       </Locked>
-      <SmallButton label="Share list" icon={<Share2 {...icon} />} onPress={share} testID="bulk-share" />
     </ActionBar>
   ) : undefined;
 
@@ -241,7 +247,22 @@ export function AdminStudentsScreen() {
   });
 
   return (
-    <Screen tab title="Students" lead={q.data ? `${shown.length} of ${rows.length} students` : undefined} right={<><BarAction label="Access for many students" icon={SlidersHorizontal} onPress={() => pushOnce("/admin/access")} testID="students-access" /><BarAction label="Add a student" icon={UserPlus} onPress={() => pushOnce("/admin/students/new")} testID="students-add" /></>} testID="admin-students" gap={space[4]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={bar} list={list}>
+    <Screen tab title="Students" lead={q.data ? `${shown.length} of ${rows.length} students` : undefined} right={
+        canWrite ? (
+          <>
+            <BarAction label="Add a student" icon={UserPlus} onPress={() => pushOnce("/admin/students/new")} testID="students-add" />
+            <MoreMenu
+              title="More for students"
+              items={[
+                { label: "Change what many can open", meta: "For a whole cohort or the ones you pick", onPress: () => pushOnce("/admin/access"), testID: "students-access" },
+                { label: "Cohorts", meta: "Make or change a cohort", onPress: () => pushOnce("/admin/cohorts"), testID: "students-cohorts" },
+                { label: "End a student or batch", meta: "Keep the records or delete everything, and reopen", danger: true, onPress: () => pushOnce("/admin/remove"), testID: "students-end" },
+              ]}
+              testID="students-more"
+            />
+          </>
+        ) : undefined
+      } testID="admin-students" gap={space[4]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={bar} list={list}>
       <View style={{ flexDirection: "row", gap: space[2], alignItems: "center" }}>
         <SearchBox value={f.search} onChange={(search) => setF((x) => ({ ...x, search }))} placeholder="Name, email, roll, mobile" label="Search students" testID="students-search" />
         <Pressable
@@ -286,13 +307,13 @@ export function AdminStudentsScreen() {
               {shown.length ? <Button kind="text" label={selecting ? "Done" : "Select"} onPress={() => (selecting ? stopSelecting() : setSelecting(true))} testID="students-select" /> : null}
             </View>
             {shown.length === 0 ? (
-              <EmptyState mood={rows.length ? "missing" : "empty"} title={rows.length ? "No one matches" : "No students yet"} body={rows.length ? "Try fewer filters." : "Students appear here once they are added on the website."} />
+              <EmptyState mood={rows.length ? "missing" : "empty"} title={rows.length ? "No one matches" : "No students yet"} body={rows.length ? "Try fewer filters." : "Press the person with a plus at the top to add one."} />
             ) : null}
           </View>
         )}
       </Loaded>
       <FiltersSheet open={sheet} onClose={() => setSheet(false)} value={f} onChange={setF} cohorts={q.data?.cohorts ?? []} shown={shown.length} />
-      <ConfirmSheet open={confirmLock} onClose={() => setConfirmLock(false)} title={`Lock ${pickedRows.length} account${pickedRows.length === 1 ? "" : "s"}?`} body="They cannot sign in until you unlock them." confirm="Lock" danger busy={busy === "lock"} onConfirm={() => void bulk("lock")} testID="confirm-lock" />
+      <ConfirmSheet open={confirmLock} onClose={() => setConfirmLock(false)} title={`Pause ${pickedRows.length} student${pickedRows.length === 1 ? "" : "s"}?`} body="They cannot sign in until you press Resume." confirm="Pause" danger busy={busy === "lock"} onConfirm={() => void bulk("lock")} testID="confirm-lock" />
     </Screen>
   );
 }

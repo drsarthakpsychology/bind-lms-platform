@@ -270,7 +270,7 @@ export function dueLine(v: Pick<LessonTaskSetup, "dueMoved" | "dueAt" | "dueHour
   if (preview) return `Due ${formatDueIST(preview)} India time.`;
   if (v.dueMoved || v.dueHours === null) return "No due time.";
   const afterWatch = `Due ${v.dueHours} hours after students can watch it.`;
-  return lectureOpen === false ? `${afterWatch} Due date is set when you unlock the lecture.` : afterWatch;
+  return lectureOpen === false ? `${afterWatch} Due date is set when you open the lecture.` : afterWatch;
 }
 
 /** One line for the lecture sheet: what the task is now. */

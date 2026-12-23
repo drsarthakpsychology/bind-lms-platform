@@ -15,9 +15,9 @@ import { space, useTheme } from "@/theme";
 import { adminCalls, useAdminAction, useBadges, useCertTypes, useCertificates, useEligible, useRefreshAdmin, useStudents, useStudioSettings } from "../api";
 import { KIND_DEFAULTS, type BadgeRow, type CertRow, type CertStatus, type CertType, type CertTypeList, type RuleKind, type StudioSignatory, type TypeRule } from "../extra";
 import { day, plural, type Tone } from "../format";
-import { Block, ConfirmSheet, Facts, FilterChips, Loaded, Meter, Notice, OptionRow, Quiet, ScrollTabs, SearchBox, SelectRow, SmallButton, Status, SwipeRow, TabSwap, Tag } from "../kit";
+import { Block, ConfirmSheet, Facts, FilterChips, Loaded, Meter, MoreMenu, MoreRows, Notice, OptionRow, Quiet, ScrollTabs, SearchBox, SelectRow, SmallButton, Status, SwipeRow, TabSwap, Tag } from "../kit";
 import { openStudent } from "../nav";
-import { useAdminRole, VIEW_ONLY_LINE } from "../role";
+import { useAdminRole } from "../role";
 import { pickSignature } from "../signature-pick";
 import { PersonPhoto } from "@/person/photos";
 
@@ -82,34 +82,37 @@ function CertSheet({ x, onClose, onRevoke }: { x: CertRow | null; onClose: () =>
             },
             { label: "Number", value: x.credentialId },
             { label: "Issued", value: x.issuedAt ? day(x.issuedAt) : "Not issued" },
-            { label: x.status === "revoked" ? "Revoked" : "Runs out", value: x.status === "revoked" ? day(x.revokedAt) : x.expiresAt ? day(x.expiresAt) : "Never" },
+            { label: x.status === "revoked" ? "Cancelled" : "Runs out", value: x.status === "revoked" ? day(x.revokedAt) : x.expiresAt ? day(x.expiresAt) : "Never" },
             ...(x.kind !== "badge" ? [{ label: "Email", value: EMAIL[x.emailStatus] ?? "Not emailed" }] : []),
-            ...(x.revokeReason ? [{ label: "Why revoked", value: x.revokeReason }] : []),
+            ...(x.revokeReason ? [{ label: "Why cancelled", value: x.revokeReason }] : []),
             ...(x.replacedBy ? [{ label: "Replaced by", value: x.replacedBy }] : []),
           ]}
         />
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
-          <SmallButton label="Check page" onPress={() => void openUrl(x.verifyUrl || `${config.site}/verify/${encodeURIComponent(x.credentialId)}`)} />
-          {x.hasPdf ? <SmallButton label="PDF" icon={<FileDown size={16} />} onPress={() => void openLink(() => adminCalls.certificatePdf(x.credentialId))} testID="cert-pdf" /> : null}
-        </View>
+        {x.hasPdf ? <Button kind="quiet" label="Open the PDF" icon={<FileDown size={18} />} onPress={() => void openLink(() => adminCalls.certificatePdf(x.credentialId))} testID="cert-pdf" /> : null}
         {live ? <Locked><View style={{ gap: space[2] }}>
-            {x.isDraft ? <Button label="Issue this draft" busy={busy === "issue-certificate"} onPress={() => run("issue-certificate", () => adminCalls.issueDraft(x.credentialId), { done: "Issued" }).then((r) => r && onClose())} testID="cert-issue-draft" /> : null}
+            {x.isDraft ? <Button label="Give this one now" busy={busy === "issue-certificate"} onPress={() => run("issue-certificate", () => adminCalls.issueDraft(x.credentialId), { done: "Issued" }).then((r) => r && onClose())} testID="cert-issue-draft" /> : null}
             {x.kind !== "badge" && !x.isDraft ? <Button kind="quiet" label="Send it again" busy={busy === "resend-certificate"} onPress={() => run("resend-certificate", () => adminCalls.resend(x.credentialId, true), { done: `Sent again to ${x.recipient}` }).then((r) => r && onClose())} testID="cert-resend" /> : null}
-            {x.canCorrect && !x.isDraft ? (
-              <Button
-                kind="quiet"
-                label="Correct and reissue"
-                onPress={() => {
+          </View>
+        </Locked> : null}
+        <MoreRows
+          testID="cert-more"
+          items={[
+            { label: "Open its public page", meta: "What someone sees when they check the number", onPress: () => openUrl(x.verifyUrl || `${config.site}/verify/${encodeURIComponent(x.credentialId)}`) },
+            canWrite &&
+              live &&
+              x.canCorrect &&
+              !x.isDraft && {
+                label: "Correct it and send a new one",
+                meta: "The new one replaces this one",
+                onPress: () => {
                   onClose();
                   pushOnce(correctHref(x) as never);
-                }}
-                testID="cert-reissue"
-              />
-            ) : null}
-            <Button kind="danger" full label="Revoke" onPress={() => onRevoke(x)} testID="cert-revoke" />
-          </View>
-        ) : !canWrite ? (
-          <Notice>{VIEW_ONLY_LINE}</Notice></Locked> : null}
+                },
+                testID: "cert-reissue",
+              },
+            canWrite && live && { label: "Cancel this certificate", meta: "It asks why first. This cannot be undone", danger: true, onPress: () => onRevoke(x), testID: "cert-revoke" },
+          ]}
+        />
       </View>
     </Sheet>
   );
@@ -121,13 +124,13 @@ function RevokeSheet({ x, onClose }: { x: CertRow | null; onClose: () => void })
     <ConfirmSheet
       open={!!x}
       onClose={onClose}
-      title={x ? `Revoke ${x.recipient}'s ${x.kind === "badge" ? "badge" : "certificate"}?` : ""}
-      body="The check page will say it was revoked. This cannot be undone; you can issue a new one."
-      confirm="Revoke"
+      title={x ? `Cancel ${x.recipient}'s ${x.kind === "badge" ? "badge" : "certificate"}?` : ""}
+      body="Its public page will say it was cancelled. This cannot be undone. You can give a new one."
+      confirm="Cancel it"
       danger
       busy={busy === "revoke-certificate"}
-      reason={{ label: "Why (shown on the check page)", required: true }}
-      onConfirm={(reason) => x && void run("revoke-certificate", () => adminCalls.revoke(x.credentialId, reason), { done: "Revoked" }).then((r) => r && onClose())}
+      reason={{ label: "Why (shown on its public page)", required: true }}
+      onConfirm={(reason) => x && void run("revoke-certificate", () => adminCalls.revoke(x.credentialId, reason), { done: "Certificate cancelled" }).then((r) => r && onClose())}
       testID="confirm-revoke"
     />
   );
@@ -138,9 +141,9 @@ const SHOW = [
   { id: "certificate" as const, name: "Certificates" },
   { id: "badge" as const, name: "Badges" },
   { id: "valid" as const, name: "Valid" },
-  { id: "provisional" as const, name: "Provisional" },
+  { id: "provisional" as const, name: "For now" },
   { id: "draft" as const, name: "Drafts" },
-  { id: "revoked" as const, name: "Revoked" },
+  { id: "revoked" as const, name: "Cancelled" },
 ];
 type Show = (typeof SHOW)[number]["id"];
 
@@ -171,7 +174,7 @@ function Issued({ openId }: { openId?: string }) {
               {d.items.length ? (
                 <RowList>
                   {d.items.map((x) => (
-                    <SwipeRow key={x.credentialId} enabled={canWrite && x.status !== "revoked"} action={{ label: "Revoke", danger: true, onPress: () => setRevoking(x) }} testID={`swipe-${x.credentialId}`}>
+                    <SwipeRow key={x.credentialId} enabled={canWrite && x.status !== "revoked"} action={{ label: "Cancel it", danger: true, onPress: () => setRevoking(x) }} testID={`swipe-${x.credentialId}`}>
                       <CertLine x={x} onPress={() => setOpen(x.credentialId)} />
                     </SwipeRow>
                   ))}
@@ -219,7 +222,7 @@ function Find() {
       <Sheet open={!!who} onClose={() => setWho(null)} title={who?.name} testID="find-sheet">
         {who ? (
           <View style={{ gap: space[2] }}>
-            <Button label="Issue a certificate" onPress={() => { const id = who.id; setWho(null); pushOnce(`/admin/certificates/new?to=${encodeURIComponent(id)}` as never); }} testID="find-issue" />
+            <Button label="Give a certificate" onPress={() => { const id = who.id; setWho(null); pushOnce(`/admin/certificates/new?to=${encodeURIComponent(id)}` as never); }} testID="find-issue" />
             <Button kind="quiet" label="Give a badge" onPress={() => { const id = who.id; setWho(null); setBadgeFor([id]); }} testID="find-badge" />
             <Button kind="text" full label="See what they have" onPress={() => { const id = who.id; setWho(null); openStudent(id, "credentials"); }} />
           </View>
@@ -539,8 +542,9 @@ export function AdminCertificatesScreen() {
   const { canWrite } = useAdminRole();
   const { refresh, refreshing } = useRefreshAdmin();
   return (
-    <Screen title="Certificates" testID="admin-certificates" gap={space[4]} onRefresh={refresh} refreshing={refreshing} footer={<Locked><Button label="Issue certificates" icon={<Plus size={20} color={c.onPrimary} />} onPress={() => pushOnce("/admin/certificates/new")} testID="certs-issue" /></Locked>}>
-      <ScrollTabs tabs={TABS} value={tab} onChange={setTab} />
+    <Screen title="Certificates" testID="admin-certificates" right={<MoreMenu title="More for certificates" testID="certs-more" items={[{ label: "Kinds of badges and certificates", meta: "Make one, change it, or switch it off", onPress: () => setTab("types"), testID: "certs-types" }, { label: "Who signs, and emails", meta: "Names and signatures on every new certificate", onPress: () => setTab("settings"), testID: "certs-settings" }]} />} gap={space[4]} onRefresh={refresh} refreshing={refreshing} footer={<Locked><Button label="Give certificates" icon={<Plus size={20} color={c.onPrimary} />} onPress={() => pushOnce("/admin/certificates/new")} testID="certs-issue" /></Locked>}>
+      {/* Given and Give are the everyday two. The set-up pages open from the three dots, and show here while open. */}
+      <ScrollTabs tabs={TABS.filter((t) => t.id === "issued" || t.id === "find" || t.id === tab)} value={tab} onChange={setTab} />
       <TabSwap tabs={TABS} value={tab} gap={space[4]}>
         {tab === "issued" ? <Issued openId={params.open} /> : tab === "find" ? <Find /> : tab === "types" ? <Types /> : <Settings />}
       </TabSwap>

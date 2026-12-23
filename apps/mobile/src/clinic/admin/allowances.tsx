@@ -206,7 +206,7 @@ export function AdminAllowancesScreen() {
   const o = useAdminClinicToday();
   const { refresh, refreshing } = useRefreshAdmin();
   return (
-    <Screen listSlot testID="admin-allowances" title="Allowances" lead={o.data?.cohorts.find((x) => x.id === (q.data?.cohortId ?? o.data?.cohortId))?.name} onRefresh={refresh} refreshing={refreshing}>
+    <Screen listSlot testID="admin-allowances" title="Leaves and cases allowed" lead={o.data?.cohorts.find((x) => x.id === (q.data?.cohortId ?? o.data?.cohortId))?.name} onRefresh={refresh} refreshing={refreshing}>
       <ClinicLoaded admin q={q} what="the students" skeleton={<ClinicListSkeleton search rows={6} />}>
         {(d) => {
           const id = d.cohortId ?? o.data?.cohortId ?? "";

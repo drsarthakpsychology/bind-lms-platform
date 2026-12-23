@@ -14,9 +14,9 @@ import { adminCalls, useAdminAction, useEnquiries, usePeople, usePerson, useRefr
 import { emailReportLine } from "../safe";
 import { PEOPLE_VIEWS, STAGE_LABEL, STAGES, type EmailPreview, type LoginLinkResult, type PeopleView, type PersonRow, type StageId } from "../extra";
 import { ago, callLink, day, followUpDate, followUpLine, inPeopleView, plural, whatsapp, type Tone } from "../format";
-import { ActionBar, Check, Dot, Facts, FilterChips, Loaded, Notice, OptionRow, Quiet, ScrollTabs, SearchBox, SelectRow, SmallButton, Status, SwipeRow, TabSwap, Tag } from "../kit";
+import { ActionBar, Check, Dot, Facts, FilterChips, Loaded, MoreMenu, Notice, OptionRow, Quiet, ScrollTabs, SearchBox, SelectRow, SmallButton, Status, SwipeRow, TabSwap, Tag } from "../kit";
 import { openStudent } from "../nav";
-import { useAdminRole, VIEW_ONLY_LINE } from "../role";
+import { useAdminRole } from "../role";
 import { LinkSheet } from "./student";
 
 export function stageTone(s: StageId): Tone {
@@ -150,7 +150,7 @@ function Pipeline({ initialView, picked, setPicked, sheet, setSheet }: { initial
   const setContact = (on: boolean) => setSheet(on ? "email" : null);
   const setWaText = (on: boolean) => setSheet(on ? "whatsapp" : null);
   return (
-    <Loaded q={q} soon what="the pipeline" skeleton={<RowsSkeleton rows={6} />}>
+    <Loaded q={q} soon what="the list" skeleton={<RowsSkeleton rows={6} />}>
       {(d) => {
         // The server filters by view and search; an older answer without counts is filtered here.
         const needle = asked.toLowerCase();
@@ -352,6 +352,23 @@ const FOLLOW = [
   { id: "7", name: "Next week", days: 7 },
 ] as const;
 
+/** The rarer things to do with a person, once each. */
+function PersonMenu({ p, invite, unpay }: { p: { email: string; name: string; isStudent: boolean; invitedAt: string | null; paid: boolean }; invite: () => unknown; unpay: () => unknown }) {
+  const { canWrite } = useAdminRole();
+  return (
+    <MoreMenu
+      title={p.name}
+      label={`More for ${p.name}`}
+      testID="person-more"
+      items={[
+        { label: "Email", meta: p.email, onPress: () => openLink(`mailto:${p.email}`), testID: "person-email" },
+        canWrite && !p.isStudent && { label: p.invitedAt ? "Send the invitation again" : "Send an invitation", meta: "A link to set up their account", onPress: invite, testID: "person-invite" },
+        canWrite && p.paid && { label: "Mark not paid", danger: true, onPress: unpay, testID: "person-unpaid" },
+      ]}
+    />
+  );
+}
+
 /** One person: contact them, move them along, write a note. The timeline is the page. */
 export function AdminPersonScreen() {
   const c = useTheme();
@@ -368,7 +385,7 @@ export function AdminPersonScreen() {
   const [link, setLink] = React.useState<LoginLinkResult | null>(null);
   const icon = { size: 18, color: c.ink };
   return (
-    <Screen title={q.data?.name ?? "Person"} testID="admin-person" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+    <Screen title={q.data?.name ?? "Person"} testID="admin-person" right={q.data ? <PersonMenu p={q.data} invite={() => run("invite", () => adminCalls.invite(q.data!.key, q.data!.name), { done: `Invitation sent to ${q.data!.name}` }).then((x) => x && setLink(x))} unpay={() => run("mark-paid", () => adminCalls.markPaid(q.data!.key, false), { done: "Marked as not paid" })} /> : undefined} gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       <Loaded q={q} soon what="this person" skeleton={<RowsSkeleton rows={6} />}>
         {(p) => (
           <>
@@ -387,14 +404,13 @@ export function AdminPersonScreen() {
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
               {p.whatsappUrl || p.phone ? <SmallButton label="WhatsApp" icon={<MessageCircle {...icon} />} onPress={() => void openLink(p.whatsappUrl ?? whatsapp(p.phone!))} testID="person-whatsapp" /> : null}
               {p.phone ? <SmallButton label="Call" icon={<Phone {...icon} />} onPress={() => void openLink(callLink(p.phone!))} /> : null}
-              <SmallButton label="Email" icon={<Mail {...icon} />} onPress={() => void openLink(`mailto:${p.email}`)} />
               {p.studentId ? <SmallButton label="Open student" onPress={() => openStudent(p.studentId!)} /> : null}
             </View>
             <Locked><View style={{ gap: space[2] }}>
                 <T v="h3">Next step</T>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
                   <SmallButton
-                    label="Move stage"
+                    label="Change where they are"
                     testID="person-stage"
                     onPress={() => {
                       setStage(p.stage);
@@ -403,8 +419,7 @@ export function AdminPersonScreen() {
                     }}
                   />
                   <SmallButton label="Add a note" testID="person-note" onPress={() => setNoteOpen(true)} />
-                  {!p.isStudent ? <SmallButton label={p.invitedAt ? "Send invite again" : "Send invite"} testID="person-invite" busy={busy === "invite"} onPress={() => run("invite", () => adminCalls.invite(p.key, p.name), { done: `Invitation sent to ${p.name}` }).then((x) => x && setLink(x))} /> : null}
-                  <SmallButton label={p.paid ? "Mark not paid" : "Mark paid"} testID="person-paid" busy={busy === "mark-paid"} onPress={() => run("mark-paid", () => adminCalls.markPaid(p.key, !p.paid), { done: p.paid ? "Marked as not paid" : "Marked as paid" })} />
+                  {p.paid ? null : <SmallButton label="Mark paid" testID="person-paid" busy={busy === "mark-paid"} onPress={() => run("mark-paid", () => adminCalls.markPaid(p.key, true), { done: "Marked as paid" })} />}
                 </View>
               </View></Locked>
             <View style={{ gap: space[3] }}>
@@ -424,7 +439,7 @@ export function AdminPersonScreen() {
               <Facts items={[{ label: "Email", value: p.email }, { label: "Phone", value: p.phone ? (p.phone.startsWith("+") ? p.phone : `+91 ${p.phone}`) : "Not given" }, ...p.facts, ...(p.invitedAt ? [{ label: "Invited", value: day(p.invitedAt) }] : []), ...(p.paidAt ? [{ label: "Paid", value: `${day(p.paidAt)}${p.paidAmount ? `, ${p.paidAmount}` : ""}` }] : [])]} />
             </View>
 
-            <Sheet open={stageOpen} onClose={() => setStageOpen(false)} title="Move stage" testID="stage-sheet">
+            <Sheet open={stageOpen} onClose={() => setStageOpen(false)} title="Where are they now?" testID="stage-sheet">
               <View style={{ gap: space[4] }}>
                 <View accessibilityRole="radiogroup">
                   {STAGES.map((s) => (

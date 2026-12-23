@@ -57,9 +57,9 @@ export function lessonsFrom(v: unknown): A.AdminLessons {
 
 /** The website builder's words for each status, and what students see. */
 export const LESSON_STATUS: Record<A.LessonStatus, { label: string; about: string; tone: "quiet" | "info" | "ok" }> = {
-  hidden: { label: "Hidden", about: "Students do not see this lesson.", tone: "quiet" },
-  live: { label: "Yet to be live", about: "Students see it with a lock and cannot play it.", tone: "info" },
-  unlocked: { label: "Unlocked", about: "Students see it and can play it.", tone: "ok" },
+  hidden: { label: "Hidden", about: "Students do not see this lecture.", tone: "quiet" },
+  live: { label: "Coming soon", about: "Students see it with a lock and cannot play it.", tone: "info" },
+  unlocked: { label: "Open", about: "Students see it and can play it.", tone: "ok" },
 };
 export const LESSON_ORDER: readonly A.LessonStatus[] = ["unlocked", "live", "hidden"];
 

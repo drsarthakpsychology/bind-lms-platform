@@ -16,8 +16,8 @@ import { ListFinder, useListFind } from "../finder";
 import { layout, space, useTheme } from "@/theme";
 import { adminCalls, useAdminAction, useAdminDoubt, useAdminDoubts, useRefreshAdmin } from "../api";
 import { ago, type Tone } from "../format";
-import { ConfirmSheet, Loaded, Notice, Quiet, ScrollTabs, SmallButton, Status, Tag } from "../kit";
-import { useAdminRole, VIEW_ONLY_LINE } from "../role";
+import { ConfirmSheet, Loaded, MoreMenu, Quiet, ScrollTabs, SmallButton, Status, Tag } from "../kit";
+import { useAdminRole } from "../role";
 
 export function doubtState(d: Pick<DoubtRow, "status" | "replies" | "lastReplyBy">): { tone: Tone; label: string } {
   if (d.status === "hidden") return { tone: "quiet", label: "Hidden" };
@@ -117,7 +117,7 @@ export function AdminDoubtScreen() {
     if (r) setText("");
   };
   return (
-    <Screen title="Doubt" testID="admin-doubt" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={q.data && q.data.status !== "hidden" ? <Locked><Button label="Post answer" busy={busy === "answer-doubt"} onPress={() => answer()} testID="doubt-answer" /></Locked> : undefined}>
+    <Screen title="Doubt" testID="admin-doubt" right={q.data && canWrite ? <MoreMenu title="More for this doubt" testID="doubt-more" items={[q.data.status === "hidden" ? { label: "Show it to students again", onPress: () => run("hide-doubt", () => adminCalls.hideDoubt(q.data!.id, false), { done: "Shown again" }), testID: "doubt-hide" } : { label: "Hide from students", meta: "You can show it again", danger: true, onPress: () => setHiding(true), testID: "doubt-hide" }]} /> : undefined} gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={q.data && q.data.status !== "hidden" ? <Locked><Button label="Post answer" busy={busy === "answer-doubt"} onPress={() => answer()} testID="doubt-answer" /></Locked> : undefined}>
       <Loaded q={q} soon what="this doubt" skeleton={<RowsSkeleton rows={4} />}>
         {(d) => {
           const st = doubtState({ status: d.status, replies: d.replies.length });
@@ -159,8 +159,7 @@ export function AdminDoubtScreen() {
                       </View>
                     </View>
                   ) : null}
-                  <Button kind={d.status === "hidden" ? "quiet" : "danger"} label={d.status === "hidden" ? "Show it to students again" : "Hide from students"} busy={busy === "hide-doubt"} onPress={() => (d.status === "hidden" ? void run("hide-doubt", () => adminCalls.hideDoubt(d.id, false), { done: "Shown again" }) : setHiding(true))} testID="doubt-hide" />
-                  <ConfirmSheet open={hiding} onClose={() => setHiding(false)} title="Hide this doubt?" body="Students stop seeing it and its answers. You can show it again from here." confirm="Hide from students" danger busy={busy === "hide-doubt"} onConfirm={() => void run("hide-doubt", () => adminCalls.hideDoubt(d.id, true), { done: "Hidden from students" }).then(() => setHiding(false))} testID="confirm-hide" />
+                  <ConfirmSheet open={hiding} onClose={() => setHiding(false)} title="Hide this doubt?" body="Students stop seeing it and its answers. You can show it again from the three dots." confirm="Hide from students" danger busy={busy === "hide-doubt"} onConfirm={() => void run("hide-doubt", () => adminCalls.hideDoubt(d.id, true), { done: "Hidden from students" }).then((r) => r !== undefined && setHiding(false))} testID="confirm-hide" />
                 </></Locked>
             </>
           );

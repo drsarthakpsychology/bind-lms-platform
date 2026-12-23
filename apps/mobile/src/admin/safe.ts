@@ -965,6 +965,7 @@ export function studentDetailsFrom(v: unknown): A.AdminStudentDetails {
   return {
     v: 1,
     email: str(r.email),
+    ...("rollNumber" in r ? { rollNumber: str(r.rollNumber) || null } : {}),
     values: Object.fromEntries(DETAIL_KEYS.map((key) => [key, str(values[key])])) as A.AdminDetailsValues,
     hasDetails: bool(r.hasDetails),
     lastChange: change && str(change.at) ? { at: str(change.at), by: str(change.by, "an admin"), fields: list(change.fields) } : null,

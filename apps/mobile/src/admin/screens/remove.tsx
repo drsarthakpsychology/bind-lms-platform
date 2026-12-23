@@ -189,7 +189,21 @@ export function RemoveSheet({ target: given, open, onClose, start }: { target: R
   );
 }
 
-/** On a student's page (Access tab): the way off VIBHA, or back on. Reads the same list as the End screen, so the word to type and the state are the server's. */
+/** "End student" from the three dots on a student's page: the same sheet, opened from outside. */
+export function EndStudentSheet({ id, name, open, onClose }: { id: string; name: string; open: boolean; onClose: () => void }) {
+  const q = useRemoval();
+  const p = q.data?.people.find((x) => x.id === id);
+  // Never a silent press: the list may still be loading, or may have failed.
+  if (open && !p)
+    return (
+      <Sheet open onClose={onClose} title={`End ${name}`} testID="end-student-wait">
+        <Loaded q={q} what="this student">{() => <Quiet>This student is not in the list. Pull down on the page and try again.</Quiet>}</Loaded>
+      </Sheet>
+    );
+  return <RemoveSheet target={p ? { id, name: p.name || name, confirmWord: p.confirmWord, state: p.state, unfinished: p.unfinished } : null} open={open} onClose={onClose} />;
+}
+
+/** On an ended student's page: the way back on, or delete for good. Reads the same list as the End screen, so the word to type and the state are the server's. */
 export function RemoveBlock({ id, name }: { id: string; name: string }) {
   const q = useRemoval();
   const [open, setOpen] = React.useState<Step | null>(null);

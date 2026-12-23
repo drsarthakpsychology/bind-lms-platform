@@ -256,7 +256,7 @@ export function AdminIssueScreen() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
           <Button kind="text" label={step === 0 ? "Cancel" : "Back"} onPress={back} testID="issue-back" />
           <View style={{ flex: 1 }}>
-            <Button label={last ? `Issue ${plural(d.recipients.length, "certificate")}` : "Next"} busy={busy === "issue-certificate"} onPress={() => next()} testID="issue-next" />
+            <Button label={last ? `Give ${plural(d.recipients.length, "certificate")}` : "Next"} busy={busy === "issue-certificate"} onPress={() => next()} testID="issue-next" />
           </View>
         </View>
       }
@@ -266,7 +266,7 @@ export function AdminIssueScreen() {
           Step {step + 1} of {STEPS.length} · {STEPS[step]}
         </T>
         {replaces ? (
-          <Notice testID="issue-replaces">{`This corrects ${replaces}. The old one is revoked and points to the new one.`}</Notice>
+          <Notice testID="issue-replaces">{`This corrects ${replaces}. The old one is cancelled and points to the new one.`}</Notice>
         ) : null}
         <ProgressLine value={((step + 1) / STEPS.length) * 100} label={`Step ${step + 1} of ${STEPS.length}`} height={4} />
         <T v="h1">{["What kind of certificate?", "Who gets it?", "What it says", "Check it", "Send"][step]}</T>
@@ -291,14 +291,14 @@ export function AdminIssueScreen() {
               { label: "Type", value: def?.label ?? "" },
               { label: "Students", value: String(d.recipients.length) },
               { label: "Title", value: d.title },
-              { label: "Issued on", value: day(d.issuedOn) },
+              { label: "Date", value: day(d.issuedOn) },
               { label: "Runs out", value: d.expiresOn ? day(d.expiresOn) : "Never" },
               { label: "Signed by", value: d.signatories.filter((s) => s.name.trim()).map((s) => s.name).join(", ") },
             ]}
           />
           <SwitchRow title="Email each student a copy" meta="They always see it in the app" value={d.email} onChange={(email) => set({ email })} testID="issue-email" />
           <T v="small" tone="muted">
-            Each one gets its own number and a check page. You can revoke or issue a corrected one later.
+            Each one gets its own number and a public page to check it. You can cancel or correct one later.
           </T>
         </View>
       )}
