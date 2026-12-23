@@ -253,7 +253,17 @@ export function AssignmentsSlot({ children }: { children?: React.ReactNode }) {
 export function ClinicHome({ data }: { data: HomeData }) {
   const k = useClinicTiles();
   const showOpd = k.doesOpd || !!k.nextOpd;
-  if (k.loading) return <HomeSkeleton />;
+  // The first visit ever: the lesson is ready before the clinic is, so it is there to tap, in its place.
+  if (k.loading)
+    return (
+      <>
+        <Skeleton h={124} r={layout.radiusLg} />
+        <BlockGrid testID="home-tiles">
+          <LessonTile data={data} quiet wide />
+        </BlockGrid>
+        <TwoUp h={124} />
+      </>
+    );
   return (
     <>
       <BlockGrid testID="home-tiles">
