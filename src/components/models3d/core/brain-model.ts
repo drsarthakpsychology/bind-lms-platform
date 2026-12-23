@@ -459,12 +459,6 @@ export class BrainModel implements Model<BrainLook> {
         m.renderOrder = 7;
         m.userData.ghost = true;
         g.add(m);
-        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.42, 18), skin);
-        nose.position.set(c.x - r.x * 0.98, c.y - 0.62, 0);
-        nose.rotation.z = 0.5;
-        nose.geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(nose.geometry.attributes.position.count * 3).fill(1), 3));
-        nose.userData.ghost = true;
-        g.add(nose);
         const out = (p: Vec) => {
           const d = new THREE.Vector3(...p).sub(c);
           const k = 1 / Math.sqrt((d.x / r.x) ** 2 + (d.y / r.y) ** 2 + (d.z / r.z) ** 2);

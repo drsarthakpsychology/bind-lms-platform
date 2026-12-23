@@ -309,7 +309,7 @@ export class ReceptorModel implements Model<ReceptorState> {
     if (s.ligand !== "none") names.push({ text: s.ligandName ?? s.ligand, at: seat.clone(), side: "right", hot: s.ligand === "antagonist" || s.ligand === "inverse" });
     if (s.second) names.push({ text: s.second.name, at: seat2.clone(), side: "left", hot: s.second.look === "inverse" });
     if (s.plug) names.push({ text: s.plug.name, at: hole.clone(), side: "right", hot: s.plug.look === "drug" });
-    if (s.build !== "coupled") names.push({ text: s.signal > 0.05 ? `${s.ion ?? "ions"} flowing in` : "pore shut", at: V(0.05, -0.95, 0.1), side: "right" });
+    if (s.build !== "coupled") names.push({ text: s.signal > 0.05 ? `${s.ion ?? "ions"} flowing in` : s.plug ? "pore plugged" : "pore shut", at: V(0.05, -0.95, 0.1), side: "right" });
     else names.push({ text: "helper (G protein)", at: V(-0.42, -1.32, 0.2), side: "left" }, { text: "signal", at: V(0.95, -1.62, 0.3), side: "right" });
     this.v.setNames(names);
   }

@@ -54,7 +54,10 @@ export function hasWebGL(): boolean {
   if (!("WebGLRenderingContext" in window)) return (glCache = false);
   try {
     const c = document.createElement("canvas");
-    glCache = !!(c.getContext("webgl2") || c.getContext("webgl"));
+    const gl = (c.getContext("webgl2") || c.getContext("webgl")) as WebGLRenderingContext | null;
+    glCache = !!gl;
+    // phones allow few 3D contexts: give the test one back
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
   } catch {
     glCache = false;
   }
