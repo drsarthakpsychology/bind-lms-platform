@@ -51,7 +51,7 @@ export function Requests({ data, decide, onlineLink }: { data: ClinicRequests; d
     if (decision === "take_back") toast.success(`${who}: ${r.data.message}`);
     else toast.success(`${who}: ${r.data.message}`, { duration: 10_000, action: { label: "Undo", onClick: () => void run({ ...item, status: r.data.status }, "take_back") } });
     // Days that are still missing: said on their own, with the way to give one.
-    if (r.data.giveDay) toast.warning(`${who} needs an OPD day.`, { duration: 20_000, action: { label: "Give a day", onClick: () => router.push(`/admin/clinic/opd-board?student=${r.data.giveDay!.userId}`) } });
+    if (r.data.giveDay) toast.warning(`${who} needs an OPD day.`, { duration: 20_000, action: { label: "Give a day", onClick: () => router.push(`/admin/clinic/opd-board${data.cohortId ? `?cohort=${data.cohortId}` : ""}`) } });
     router.refresh();
     return true;
   };

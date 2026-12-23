@@ -66,8 +66,8 @@ describe("words", () => {
   it("an answer with missing parts never breaks the page", () => {
     expect(readRequests({}).sections).toEqual({ leave: { waiting: [], decided: [] }, opd: { waiting: [], decided: [] }, online: { waiting: [], decided: [] } });
   });
-  it("the attendance needed is the batch's own number, 75 from an older server", () => {
-    expect(S.trackers({ rows: [] }).attendanceMin).toBe(75);
+  it("the attendance needed is the batch's own number, 80 from an older server", () => {
+    expect(S.trackers({ rows: [] }).attendanceMin).toBe(80);
     expect(S.trackers({ rows: [], attendanceMin: 0 }).attendanceMin).toBe(0);
     expect(trackerChips(60)[1]!.label).toBe("Under 60%");
     const a = { min: { u: 80, v: 80, w: 80 }, percent: { u: 79, v: 80, w: null } };
@@ -114,6 +114,19 @@ describe("Requests, one page", () => {
     await wf(() => expect(screen.getByText("Your note: Please come in person")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("req-or1-back"));
     await wf(() => expect(screen.getByTestId("req-or1-approve")).toBeTruthy());
+  });
+
+  it("travel partners: one Approve moves them together; days still missing stay on the page", async () => {
+    const real = api.get.bind(api);
+    const x = { id: "ch1", section: "opd", source: "change", userId: "u1", name: "Asha Rao", roll: null, what: "Move to the evening", reason: null, status: "waiting", note: null, createdAt: "x", decidedAt: null, leaves: null, partners: { names: "Ravi", note: null } };
+    jest.spyOn(api, "get").mockImplementation((async (path: string, o?: unknown) => (path === "/clinic/admin/requests" ? { v: 1, cohorts: [], cohortId: "c2", canWrite: true, sections: { leave: {}, opd: { waiting: [x], decided: [] }, online: {} } } : real(path, o as never))) as never);
+    const post = jest.spyOn(api, "post").mockResolvedValue({ ok: true, status: "approved", message: "Approved. The student is told.", giveDay: { userId: "u1", dates: ["2026-12-28"] } } as never);
+    await render(withToast(<AdminRequestsScreen />));
+    await wf(() => expect(screen.getByText("Travels with Ravi, so they move together.")).toBeTruthy());
+    expect(screen.queryByTestId("req-ch1-alone")).toBeNull();
+    await fireEvent.press(screen.getByTestId("req-ch1-approve"));
+    await wf(() => expect(post).toHaveBeenCalledWith("/clinic/admin/requests/decide", { source: "change", id: "ch1", decision: "approve", partners: "together" }));
+    await wf(() => expect(screen.getByTestId("req-give-day")).toBeTruthy());
   });
 
   it("a View Admin reads and cannot decide", async () => {
@@ -165,7 +178,7 @@ describe("one PDF for an OPD day", () => {
     const post = jest.spyOn(api, "post").mockImplementation((async (_p: string, b: W.ClinicVisitDecideBody) => (b.decision === "accept" ? { state: "accepted", message: "Accepted. 2 cases counted. Marked present." } : { state: "waiting", message: "Taken back. The cases and the attendance are undone." })) as never);
     await render(withToast(<AdminOpdPapersScreen />));
     await fireEvent.press(await screen.findByTestId("visit-a1-accept", {}, { timeout: 8000 }));
-    await wf(() => expect(post).toHaveBeenCalledWith("/clinic/admin/opd/visits/p1", { decision: "accept" }));
+    await wf(() => expect(post).toHaveBeenCalledWith("/clinic/admin/opd/visits/p1", { decision: "accept", cases: 2 }));
     await toastIs(/^Riya Shah: Accepted\. 2 cases counted\. Marked present\.$/);
     await fireEvent.press(screen.getByTestId("toast-action"));
     await wf(() => expect(post).toHaveBeenLastCalledWith("/clinic/admin/opd/visits/p1", { decision: "take_back" }));
