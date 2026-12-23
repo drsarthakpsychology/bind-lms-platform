@@ -23,7 +23,7 @@ import { SMALL_THINGS } from "@/lib/mse/small-things";
 import { foldMergedHistory, SCENARIO_HISTORY_IDS, SCENARIOS, scenarioId, WORDS } from "@/lib/learn/scenarios";
 import { ALL_TERMS } from "@/lib/learn/notes";
 import { SAY_IT } from "@/lib/decode/say-it";
-import { ALL_SEED_SCT_ITEMS } from "@/lib/practice/sct";
+import { KEYED_SCT_ITEMS } from "@/lib/practice/sct";
 import { todaysDilemmas } from "@/lib/practice/ethics";
 import { ETHICS_QUIZ } from "@/lib/practice/ethics-quiz";
 import { OUT_OF_DEPTH_SCENARIOS } from "@/lib/out-of-depth/scenarios";
@@ -210,7 +210,8 @@ export const TOOLS: Record<PractiseToolId, ToolDef> = {
     howTo: ["Say whether each new fact makes the diagnosis more or less likely."],
     moves: [],
     records: ["judgment", "competency"],
-    load: async () => ({ data: { items: ALL_SEED_SCT_ITEMS.slice(0, 5) } }),
+    // Under a new name on purpose: older app builds read `items` and mark them against a panel they make up, so they get none.
+    load: async () => ({ data: { calls: KEYED_SCT_ITEMS } }),
   },
   ethics: {
     gate: flagGate("/practice/ethics", "ethics"),

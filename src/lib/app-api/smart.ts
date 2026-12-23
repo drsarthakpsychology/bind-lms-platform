@@ -101,7 +101,11 @@ export function gradeItem(it: Item, a: SmartAnswer): { correct: boolean; answer:
   if (it.kind === "tf" && a.kind === "tf") return { correct: a.value === it.answer, answer: it.answer ? "True" : "False" };
   if (it.kind === "match" && a.kind === "match") {
     const p = secretOrder(it.id, "r", it.pairs.length);
-    const correct = it.pairs.every((_, i) => p[a.pairs[String(i)] ?? -1] === i);
+    const correct = it.pairs.every((pair, i) => {
+      const orig = p[a.pairs[String(i)] ?? -1];
+      // Two pairs can share the same words on the right: either copy is right.
+      return orig !== undefined && it.pairs[orig]![1] === pair[1];
+    }) && new Set(it.pairs.map((_, i) => a.pairs[String(i)])).size === it.pairs.length;
     return { correct, answer: it.pairs.map((x) => `${x[0]} → ${x[1]}`).join(" · ") };
   }
   if (it.kind === "order" && a.kind === "order") {

@@ -12,7 +12,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
 import { isTransient, withRetry } from "@/lib/save/retry";
 import { clientIdMissing } from "@/lib/save/once";
-import { cleanItem, isHistoryTool, nextRow, orderByHistory, seededRng, type History, type HistoryRow, type HistoryTool } from "./order";
+import { cleanItem, cleanPick, isHistoryTool, nextRow, orderByHistory, seededRng, type History, type HistoryRow, type HistoryTool } from "./order";
 
 const TABLE = "answer_history";
 const MAX_READ = 5000;
@@ -75,7 +75,11 @@ export async function loadHistory(userId: string, tool: HistoryTool, items?: rea
   }
 }
 
-export type Answered = { item: string; correct: boolean | null };
+/** `pick`: the option chosen, by its original place (0 is the first as written), for tools that keep it. */
+export type Answered = { item: string; correct: boolean | null; pick?: number | null };
+
+/** Tools whose rows keep the option last picked, in `state` as { pick }, so a complaint can be checked. */
+const KEEPS_PICK: ReadonlySet<HistoryTool> = new Set<HistoryTool>(["study-check", "module-test"]);
 
 /** The last answer per item (the same item twice counts once, with its last answer), at most MAX_WRITE items. */
 function lastAnswers(answers: readonly Answered[]): Map<string, boolean | null> {
@@ -85,6 +89,16 @@ function lastAnswers(answers: readonly Answered[]): Map<string, boolean | null> 
     if (item) last.set(item, a.correct === true ? true : a.correct === false ? false : null);
   }
   return new Map([...last].slice(0, MAX_WRITE));
+}
+
+/** The last pick per item, as stored in `state` (null when none was sent, so an old pick never stays beside a newer answer). */
+function lastPicks(answers: readonly Answered[]): Map<string, { pick: number } | null> {
+  const out = new Map<string, { pick: number } | null>();
+  for (const a of answers) {
+    const item = cleanItem(a?.item);
+    if (item) out.set(item, cleanPick(a.pick) === null ? null : { pick: cleanPick(a.pick)! });
+  }
+  return out;
 }
 
 /** True when a book is a complete read of the tool (not cut off at MAX_READ, not a failed read). */
@@ -144,7 +158,9 @@ async function writeHistory(userId: string, tool: HistoryTool, answers: readonly
       }
       had = read;
     }
+    const picks = KEEPS_PICK.has(tool) ? lastPicks(answers) : null;
     const planned = plannedRows(had, answers, now).map((n) => ({
+      ...(picks ? { state: picks.get(n.item) ?? null } : {}),
       user_id: userId,
       tool,
       item: n.item,

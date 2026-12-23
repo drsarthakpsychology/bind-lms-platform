@@ -75,6 +75,11 @@ export function cleanItem(x: unknown): string | null {
   return typeof x === "string" && x.length > 0 && x.length <= MAX_ITEM_LEN ? x : null;
 }
 
+/** An option's place, 0 to 19; anything else is ignored. */
+export function cleanPick(x: unknown): number | null {
+  return typeof x === "number" && Number.isInteger(x) && x >= 0 && x < 20 ? x : null;
+}
+
 /** The record after one more answer. */
 export function nextRow(prev: HistoryRow | undefined, item: string, correct: boolean | null, now: number): HistoryRow {
   const seen = (prev?.seen ?? 0) + 1;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkPicks, markQuiz, parseQuiz, publicQuiz, quizReview, readStoredAnswers, scaleMarks } from "./quiz";
+import { checkPicks, markQuiz, parseQuiz, publicQuiz, quizLayoutChanged, quizReview, readStoredAnswers, scaleMarks, type QuizQuestion } from "./quiz";
 
 const raw = [
   { q: "Which lobe holds the primary visual cortex?", options: ["Frontal", "Occipital", "Temporal"], answer: 1, why: "Vision is processed at the back of the brain." },
@@ -62,5 +62,20 @@ describe("answer protection and marking", () => {
     expect(readStoredAnswers({ picks: [1, null], right: 1, total: 2 })).toEqual({ picks: [1, null], right: 1, total: 2 });
     expect(readStoredAnswers(null)).toBeNull();
     expect(readStoredAnswers({ picks: "x" })).toBeNull();
+  });
+});
+
+describe("editing a quiz after answers were sent", () => {
+  const q = (over: Partial<QuizQuestion> = {}): QuizQuestion => ({ id: "q1", q: "Which lobe?", options: ["Frontal", "Occipital"], answer: 0, why: null, ...over });
+  it("a new right option, wording or explanation keeps the layout", () => {
+    expect(quizLayoutChanged([q()], [q({ answer: 1, why: "x", q: "Which lobe plans?" })])).toBe(false);
+    expect(quizLayoutChanged([q()], [q({ options: ["Frontal lobe", "Occipital"] })])).toBe(false);
+  });
+  it("moved, added or removed options and questions change it", () => {
+    expect(quizLayoutChanged([q()], [q({ options: ["Occipital", "Frontal"] })])).toBe(true);
+    expect(quizLayoutChanged([q()], [q({ options: ["Frontal", "Occipital", "Parietal"] })])).toBe(true);
+    expect(quizLayoutChanged([q()], [q(), q({ id: "q2", q: "Two?" })])).toBe(true);
+    const two = q({ id: "q2", q: "Two?" });
+    expect(quizLayoutChanged([q(), two], [two, q()])).toBe(true);
   });
 });

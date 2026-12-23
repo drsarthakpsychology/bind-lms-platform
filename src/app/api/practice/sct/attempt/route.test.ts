@@ -38,7 +38,6 @@ vi.mock("@/lib/rate-limit", () => ({
 }));
 
 import { POST } from "./route";
-import { scoreSctResponse, simulatedPanel } from "@/lib/practice/sct";
 
 const VALID_BODY = {
   item_id: "sct-1",
@@ -86,8 +85,8 @@ describe("POST /api/practice/sct/attempt", () => {
     expect(row.user_id).toBe("user-1");
     expect(row.item_id).toBe("item-uuid");
     expect(row.response).toBe(1);
-    // Scored on the server from the panel, never the browser's 0.75.
-    expect(row.scored).toBe(scoreSctResponse(1, simulatedPanel("sct-1")));
+    // Scored on the server from the written key, never the browser's 0.75.
+    expect(row.scored).toBe(1);
     expect(row.scored).not.toBe(0.75);
     expect(row.seconds_spent).toBe(42);
     expect(opts).toEqual({ onConflict: "item_id,user_id" });

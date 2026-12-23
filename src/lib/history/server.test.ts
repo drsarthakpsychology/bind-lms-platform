@@ -80,6 +80,14 @@ describe("answer history server", () => {
     expect(await order("u1", "rx", ["a", "b", "c"], { rng: seededRng(1), now: t })).toEqual(["c", "b", "a"]);
   });
 
+  it("keeps the option picked for checkpoints and module tests only", async () => {
+    await recordHistory("u1", "study-check", [{ item: "a", correct: false, pick: 2 }, { item: "b", correct: true }]);
+    expect(state.upserts.map((r) => r.state)).toEqual([{ pick: 2 }, null]);
+    state.upserts = [];
+    await recordHistory("u1", "rx", [{ item: "a", correct: true, pick: 1 }]);
+    expect(state.upserts[0]).not.toHaveProperty("state");
+  });
+
   it("upserts one row per item with the last answer, counting up", async () => {
     state.rows = [{ item: "a", seen_count: 3, last_correct: false, last_seen_at: "2026-11-07T10:00:00Z", next_due: null }];
     expect(await recordHistory("u1", "rx", [{ item: "a", correct: false }, { item: "a", correct: true }, { item: "", correct: true }])).toBe(true);

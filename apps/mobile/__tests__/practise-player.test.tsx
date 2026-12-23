@@ -86,7 +86,7 @@ describe("the case player", () => {
     await press("player-why");
     await waitFor(() => expect(screen.getByTestId("player-feedback")).toBeTruthy());
     for (const t of ["Why this is right", "The concept", "The clinical point", "Common errors"]) expect(screen.getByText(t)).toBeTruthy();
-    expect(screen.getAllByText("Correct answer").length).toBe(1);
+    expect(screen.getAllByText("Right answer").length).toBe(1);
     // Next step: new information arrives first.
     await press("player-next");
     await waitFor(() => expect(screen.getByTestId("case-new")).toBeTruthy());

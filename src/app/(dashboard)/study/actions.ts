@@ -93,8 +93,8 @@ export async function submitModuleTest(moduleId: string, picks: Record<string, n
 /**
  * Mark one checkpoint sitting on the server. The browser has only the
  * questions; it sends the picks and gets the marks, the right answers and why.
- * Answers go into the answer history here (`kept`), so they are the server's
- * own marks. The score line itself is saved with the student's progress, as
+ * Answers go into the answer history here (`kept`) with the option picked, so
+ * they are the server's own marks and a complaint can be checked. The score line itself is saved with the student's progress, as
  * for every other practice.
  */
 export async function submitCheckpoint(moduleId: string, n: number, picks: Record<string, number>): Promise<ModuleTestGrade> {
@@ -111,7 +111,7 @@ export async function submitCheckpoint(moduleId: string, n: number, picks: Recor
     const review = checkpointReview(mod, cp, picks);
     if (!review.length) return { ok: false };
     const { recordHistory } = await import("@/lib/history/server");
-    const kept = await recordHistory(userId, "study-check", review.map((r) => ({ item: r.key, correct: r.correct })));
+    const kept = await recordHistory(userId, "study-check", review.map((r) => ({ item: r.key, correct: r.correct, pick: r.picked })));
     return { ok: true, kept, right: review.filter((r) => r.correct).length, total: review.length, review: review.map((r) => ({ key: r.key, answer: r.answer, correct: r.correct, why: r.why })) };
   } catch (e) {
     console.warn("submitCheckpoint failed:", e instanceof Error ? e.message : e);

@@ -270,7 +270,7 @@ function OptionPill({ text, picked, checked, right, onPress, testID }: { text: s
   const c = useTheme();
   const wrong = checked && picked && !right;
   const { style, handlers, gesture, depth } = usePressScale(0.98, false, !checked);
-  const state = right ? "Correct answer" : wrong ? "Your answer" : null;
+  const state = right ? "Right answer" : wrong ? "Your answer" : null;
   const bg = right ? c.right : wrong ? c.missBg : picked ? c.ink : c.card;
   const fg = right ? c.onRight : wrong ? c.ink : picked ? c.bg : c.ink;
   return (

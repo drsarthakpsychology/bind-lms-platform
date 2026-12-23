@@ -1,12 +1,14 @@
 /**
- * SCT Arena (Part 6.3): Script Concordance Test.
- *
- * Scoring is against an expert PANEL, not a key: the modal answer scores 1.0,
- * other answers score count(option)/count(modal). Partial credit for
- * reasonable disagreement is the entire methodology. sct_expert_responses is
- * admin-only RLS, if a student can read panel answers the instrument is
- * worthless (tested).
+ * Judgment calls: a working diagnosis, then a new fact. Does the fact make the
+ * diagnosis more or less likely? Each item that is asked carries a written key
+ * (the direction and why). An item without a key is never asked or scored.
  */
+
+/** The direction the new fact moves the diagnosis, and why (shown after the answer). */
+export interface SctKey {
+  move: "more" | "less" | "same";
+  why: string;
+}
 
 export interface SctItem {
   id: string;
@@ -15,51 +17,23 @@ export interface SctItem {
   new_information: string;
   response_scale?: "5"; // 7-point scale not yet supported by the scoring path
   topic?: string;
+  key?: SctKey;
 }
 
 export type SctResponse = -2 | -1 | 0 | 1 | 2;
 
 /**
- * Score a single response against the panel distribution.
- * modal = most common panel answer; score = count(option)/count(modal).
+ * Score a call against the item's written key. Only the direction is marked:
+ * "more likely" and "much more likely" are both right when the fact supports
+ * the diagnosis, because how strongly it does is a matter of judgment.
  */
-export function scoreSctResponse(response: SctResponse, panelResponses: SctResponse[]): number {
-  if (!panelResponses.length) return 0;
-  const counts = new Map<SctResponse, number>();
-  for (const r of panelResponses) counts.set(r, (counts.get(r) ?? 0) + 1);
-  const modal = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
-  const modalCount = modal[1];
-  const myCount = counts.get(response) ?? 0;
-  return myCount / modalCount;
+export function scoreSctResponse(response: SctResponse, key: SctKey): 0 | 1 {
+  const move = response > 0 ? "more" : response < 0 ? "less" : "same";
+  return move === key.move ? 1 : 0;
 }
 
-/**
- * Deterministic simulated panel responses for the seed items (the admin flow
- * wires real ones). Shared by the arena (instant feedback) and the attempt
- * route, which scores every call itself and never trusts a browser score.
- */
-export function simulatedPanel(id: string): SctResponse[] {
-  const h = id.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
-  const base = (h % 5) - 2; // -2..2
-  // A distribution clustered around `base`.
-  return [
-    base as SctResponse,
-    base as SctResponse,
-    Math.max(-2, Math.min(2, base + 1)) as SctResponse,
-    Math.max(-2, Math.min(2, base - 1)) as SctResponse,
-    Math.max(-2, Math.min(2, base + (h % 2 === 0 ? 1 : -1))) as SctResponse,
-  ];
-}
-
-/** The panel distribution (for the student-facing bar chart + expert note). */
-export function panelDistribution(panelResponses: SctResponse[]): Array<{ response: SctResponse; count: number }> {
-  const counts = new Map<SctResponse, number>();
-  for (const r of panelResponses) counts.set(r, (counts.get(r) ?? 0) + 1);
-  return [-2, -1, 0, 1, 2].map((r) => ({
-    response: r as SctResponse,
-    count: counts.get(r as SctResponse) ?? 0,
-  }));
-}
+/** What the reveal says, for example "More likely". */
+export const SCT_MOVE_LABEL: Record<SctKey["move"], string> = { more: "More likely", less: "Less likely", same: "No change" };
 
 /** Seed SCT items: the daily "5 Judgment Calls" habit anchor. */
 export const SEED_SCT_ITEMS: SctItem[] = [
@@ -69,6 +43,7 @@ export const SEED_SCT_ITEMS: SctItem[] = [
     hypothesis: "Major depressive episode",
     new_information: "Her appetite has increased and she has gained 4 kg. She sleeps 12+ hours on weekends.",
     topic: "depression",
+    key: { move: "more", why: "Eating more, gaining weight and sleeping far more than usual are symptoms of a depressive episode too. Appetite and sleep can go up as well as down." },
   },
   {
     id: "sct-2",
@@ -76,6 +51,7 @@ export const SEED_SCT_ITEMS: SctItem[] = [
     hypothesis: "Panic disorder",
     new_information: "He now avoids buses and crowds, and has stopped going to the gym because 'the heart thing' might happen there.",
     topic: "anxiety",
+    key: { move: "more", why: "Changing your life to avoid another attack (no buses, crowds or gym) is part of what makes repeated attacks a panic disorder." },
   },
   {
     id: "sct-3",
@@ -83,6 +59,7 @@ export const SEED_SCT_ITEMS: SctItem[] = [
     hypothesis: "Obsessive-compulsive disorder",
     new_information: "He has missed 11 days of college this semester because of the washing rituals.",
     topic: "ocd",
+    key: { move: "more", why: "Washing that costs him 11 days of college shows the compulsions take up time and harm his life, which the diagnosis needs." },
   },
   {
     id: "sct-4",
@@ -90,6 +67,7 @@ export const SEED_SCT_ITEMS: SctItem[] = [
     hypothesis: "Alcohol use disorder",
     new_information: "He drives home from work after drinking most evenings.",
     topic: "substance",
+    key: { move: "more", why: "Drinking again and again when it is dangerous, such as before driving, is one of the signs of alcohol use disorder." },
   },
   {
     id: "sct-5",
@@ -97,6 +75,7 @@ export const SEED_SCT_ITEMS: SctItem[] = [
     hypothesis: "Postpartum depression",
     new_information: "She has had thoughts of 'the baby would be better off without me': passive, no plan.",
     topic: "perinatal",
+    key: { move: "more", why: "Thoughts of death, even without a plan, are a symptom of depression. Ask about her safety, and the baby's, today." },
   },
   {
     id: "sct-6",
@@ -104,6 +83,7 @@ export const SEED_SCT_ITEMS: SctItem[] = [
     hypothesis: "Complicated grief",
     new_information: "He laughs with his grandchildren, eats well, and sleeps except on anniversaries.",
     topic: "grief",
+    key: { move: "less", why: "He still enjoys his grandchildren, eats well and mostly sleeps. Complicated grief takes over daily life, and this does not." },
   },
   {
     id: "sct-7",
@@ -206,3 +186,6 @@ export function makeMoreSctItems(): SctItem[] {
 }
 
 export const ALL_SEED_SCT_ITEMS: SctItem[] = [...SEED_SCT_ITEMS, ...makeMoreSctItems()];
+
+/** The items that may be asked: those with a written key. */
+export const KEYED_SCT_ITEMS: (SctItem & { key: SctKey })[] = SEED_SCT_ITEMS.filter((i): i is SctItem & { key: SctKey } => !!i.key);

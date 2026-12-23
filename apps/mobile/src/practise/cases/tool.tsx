@@ -333,8 +333,8 @@ function RevealBand({ step, reveal, seed }: { step: ToolStep; reveal: ToolReveal
     );
   }
   const v = reveal.verdict;
-  const title = v === "best" ? "Best choice" : v === "ok" ? "Acceptable, not best" : v === "harm" ? "This could harm" : step.kind === "scale" ? (reveal.score >= 1 ? "Same as the panel" : reveal.score > 0 ? "Close to the panel" : "Far from the panel") : undefined;
-  const right = v ? v === "best" : reveal.score >= 0.75;
+  const title = v === "best" ? "Best choice" : v === "ok" ? "Acceptable, not best" : v === "harm" ? "This could harm" : undefined;
+  const right = v ? v === "best" : (reveal.counts ?? reveal.score >= 0.75);
   const pct = step.kind === "buckets" || step.kind === "checklist" ? ` ${Math.round(reveal.score * 100)}% right.` : "";
   return (
     <View style={{ gap: space[3] }}>

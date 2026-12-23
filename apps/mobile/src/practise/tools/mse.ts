@@ -3,7 +3,7 @@
  * the OSCE stations and the formulation, copied unchanged so the app shows
  * the same marks and sends the same records:
  *   src/lib/mse/ladder.ts            scoreObserve, scoreMseCode, summarizeMseScore, MSE_DOMAIN_ORDER, formatDomainKey
- *   src/lib/practice/mse-attempt.ts  scoreMseLevel1Attempt, scoreMseLevel2Attempt
+ *   src/lib/practice/mse-attempt.ts  scoreMseLevel1Attempt, scoreMseLevel2Attempt, mseLevel2Right, missedExpert
  *   src/lib/practice/osce.ts         scoreOsce, and the 60/40 composite of osce-attempt.ts
  *   src/lib/practice/formulation.ts  scoreSort, diffNarratives
  *   src/lib/practice/competency-client.ts  the competency keys
@@ -35,19 +35,54 @@ export function scoreMseLevel1Attempt(observations: number, labels: string[], wo
   const coverage = Math.max(Math.min(1, observations / 20), Math.min(1, wordCount / 100));
   return Math.max(0, Math.round((coverage - 0.25 * labels.length) * 100) / 100);
 }
+/** Two names for the same finding: either one is right. */
+const SAME_WORDS: readonly (readonly [string, string])[] = [["restricted", "constricted"], ["impaired", "poor"]];
+export const sameWordAs = (tag: string): string | null => {
+  for (const [a, b] of SAME_WORDS) {
+    if (tag === a) return b;
+    if (tag === b) return a;
+  }
+  return null;
+};
+/** "auditory hallucinations" is a more exact way to say "hallucinations". */
+function moreExact(tag: string, general: string): boolean {
+  if (tag === general) return false;
+  if (general === "hallucinations") return tag.endsWith(" hallucinations") || tag === "third-person voices";
+  return general === "delusions" && /\bdelusion\b/.test(tag);
+}
+/** The picked word that covers an expert word: the word itself, its other name, or a more exact word that is accepted for this case. */
+function coveredBy(tag: string, picked: ReadonlySet<string>, amber: readonly string[]): string | null {
+  if (picked.has(tag)) return tag;
+  const same = sameWordAs(tag);
+  if (same && picked.has(same)) return same;
+  return amber.find((a) => picked.has(a) && moreExact(a, tag)) ?? null;
+}
+/** The expert words the picks do not cover. */
+export const missedExpert = (picked: readonly string[], expert: readonly string[], amber: readonly string[]): string[] => expert.filter((t) => coveredBy(t, new Set(picked), amber) === null);
+
+/**
+ * Level 2 score, 0 to 1. Every expert word covered scores 1, whatever else is
+ * also fair. An "also fair" word on its own earns half of one expert word.
+ */
 export function scoreMseLevel2Attempt(picked: string[], expert: string[], amber: string[]): number {
+  if (!expert.length) return 0;
   const set = new Set(picked);
-  let score = 0;
-  let max = 0;
-  for (const t of expert) {
-    max += 1;
-    if (set.has(t)) score += 1;
+  const used = new Set<string>();
+  let hits = 0;
+  for (const tag of expert) {
+    const by = coveredBy(tag, set, amber);
+    if (by === null) continue;
+    hits += 1;
+    used.add(by);
   }
-  for (const t of amber) {
-    max += 0.5;
-    if (set.has(t)) score += 0.5;
-  }
-  return max > 0 ? Math.round((score / max) * 100) / 100 : 0;
+  const fair = amber.filter((t) => set.has(t) && !used.has(t)).length;
+  return Math.round(Math.min(1, (hits + fair * 0.5) / expert.length) * 100) / 100;
+}
+/** Right for the answer history: most of the expert words, or only fair words worth at least half. */
+export function mseLevel2Right(picked: string[], expert: string[], amber: string[]): boolean {
+  const score = scoreMseLevel2Attempt(picked, expert, amber);
+  const ok = new Set([...expert, ...amber, ...expert.map(sameWordAs)]);
+  return score >= 0.6 || (score >= 0.5 && picked.every((t) => ok.has(t)));
 }
 
 export type Light = "green" | "amber" | "red";

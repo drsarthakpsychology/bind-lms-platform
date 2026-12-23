@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireStudentApi } from "@/lib/auth/api-guard";
 import { createAdminClient } from "@/lib/supabase/server";
-import { ALL_SEED_SCT_ITEMS, scoreSctResponse, simulatedPanel, type SctResponse } from "@/lib/practice/sct";
+import { KEYED_SCT_ITEMS, scoreSctResponse, type SctResponse } from "@/lib/practice/sct";
 import { rateLimitWrite } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -15,7 +15,7 @@ const schema = z.object({
   scored: z.number().min(0).max(1).optional(),
   seconds_spent: z.number().int().min(0).max(86_400),
   // Carried so the route can create the sct_items row on first write (the
-  // arena runs on static ALL_SEED_SCT_ITEMS).
+  // arena runs on static items).
   vignette: z.string().optional(),
   hypothesis: z.string().optional(),
   new_information: z.string().optional(),
@@ -41,12 +41,12 @@ export async function POST(req: Request) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "invalid body" }, { status: 400 });
 
-  // Only the arena's own seed items exist. The item text, the panel and the
+  // Only the arena's own keyed items exist. The item text, the key and the
   // score all come from the server copy: a student cannot publish a new item
   // or send their own score.
-  const seed = ALL_SEED_SCT_ITEMS.find((i) => i.id === parsed.data.item_id);
+  const seed = KEYED_SCT_ITEMS.find((i) => i.id === parsed.data.item_id);
   if (!seed) return NextResponse.json({ error: "unknown item" }, { status: 404 });
-  const scored = scoreSctResponse(parsed.data.response as SctResponse, simulatedPanel(seed.id));
+  const scored = scoreSctResponse(parsed.data.response as SctResponse, seed.key);
 
   const admin = createAdminClient();
 

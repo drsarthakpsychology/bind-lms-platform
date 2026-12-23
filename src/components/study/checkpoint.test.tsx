@@ -73,3 +73,17 @@ describe("checkpoint retake", () => {
     expect(screen.getByText("Every question here is right now.")).toBeInTheDocument();
   });
 });
+
+describe("the review of a checkpoint", () => {
+  it("names your answer and the right answer, wrong ones first, and sends the pick's original place", async () => {
+    grade.mockClear();
+    render(view());
+    fireEvent.click(screen.getByRole("button", { name: /Start/ }));
+    const submit = answerAll((q) => (q.startsWith("Bravo") ? "wrong" : "right"));
+    await act(async () => void fireEvent.click(submit));
+    const items = screen.getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent(/Bravo question\?Your answer: wrongRight answer: right/);
+    expect(items[1]).not.toHaveTextContent("Your answer");
+    expect(grade.mock.calls[0][2]).toEqual({ [mcqKey(KEY, mcq[0])]: 0, [mcqKey(KEY, mcq[1])]: 1, [mcqKey(KEY, mcq[2])]: 0 });
+  });
+});

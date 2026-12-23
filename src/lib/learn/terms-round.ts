@@ -15,7 +15,7 @@ const NOTE_CARDS: Card[] = ALL_TERMS.map((t) => ({
   id: `note-${t.noteId}-${t.term}`,
   phrase: t.lay,
   term: t.term,
-  wrong: [],
+  wrong: t.wrong,
   why: `${t.topic}: “${t.lay}” is written as ${t.term}.`,
   level: 2,
 }));
