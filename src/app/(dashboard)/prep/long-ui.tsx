@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Blocks } from "@/components/study/blocks";
 import { DIFFICULTY_WORD, LEVEL_WORD, headingsOf, type LongItem } from "@/lib/prep/long";
 import { placeVisuals } from "@/lib/prep/visual";
@@ -6,7 +5,6 @@ import type { Block } from "@/lib/study/types";
 import type { PrepVisual } from "@/lib/prep/types";
 import { cn } from "@/lib/utils";
 import { PrepVisualView } from "./visual";
-import { segmentGroup, segmentItem } from "@/components/design-system/segment";
 
 const chip = "inline-flex items-center rounded-full border-2 border-foreground/70 px-2 py-0.5 text-xs font-bold";
 
@@ -19,21 +17,6 @@ export function LongMeta({ item, className }: { item: Pick<LongItem, "marks" | "
       {item.level ? <span className={cn(chip, "border-dashed")}>{LEVEL_WORD[item.level]}</span> : null}
       {item.source === "study" ? <span className={cn(chip, "border-dashed text-muted-foreground")}>From Study</span> : null}
     </span>
-  );
-}
-
-/** "Questions" and "Long answers" on a subject page: two links styled as tabs. */
-export function SubjectTabs({ subject, active, counts }: { subject: string; active: "bank" | "long"; counts: { bank: number; long: number } }) {
-  const tab = (on: boolean) => segmentItem(on, "flex-1 gap-2");
-  return (
-    <nav aria-label="Practice type" className={cn(segmentGroup, "flex w-full")}>
-      <Link href={`/prep/${subject}`} aria-current={active === "bank" ? "page" : undefined} className={tab(active === "bank")}>
-        Questions{counts.bank >= 100 ? <span className="font-mono text-xs opacity-80">{Math.floor(counts.bank / 100) * 100}+</span> : null}
-      </Link>
-      <Link href={`/prep/${subject}?tab=long`} aria-current={active === "long" ? "page" : undefined} className={tab(active === "long")}>
-        Long answers{counts.long >= 100 ? <span className="font-mono text-xs opacity-80">{Math.floor(counts.long / 100) * 100}+</span> : null}
-      </Link>
-    </nav>
   );
 }
 

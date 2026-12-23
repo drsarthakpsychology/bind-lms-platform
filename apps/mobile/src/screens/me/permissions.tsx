@@ -45,7 +45,7 @@ export function PermissionsSection({ only }: { /** Show one permission only (the
   return (
     <Group title={only ? "This phone's permission" : "Permissions"} testID="permissions">
       {!only || only === "notifications" ? <PermRow kind="notifications" title="Notifications" meta="Class changes, new lectures and answers." icon={Bell} /> : null}
-      {!only || only === "camera" ? <PermRow kind="camera" title="Camera" meta="The attendance code and your profile photo." icon={Camera} /> : null}
+      {!only || only === "camera" ? <PermRow kind="camera" title="Camera" meta="The attendance code, your profile photo and photos of your written answers." icon={Camera} /> : null}
       {!only || only === "microphone" ? <PermRow kind="microphone" title="Microphone" meta="Recording a spoken answer." icon={Mic} /> : null}
       <Row testID="perm-open-settings" title="Open phone settings" onPress={openPhoneSettings} />
     </Group>

@@ -149,6 +149,8 @@ export type ScreenProps = {
   refreshing?: boolean;
   /** False for screens that manage their own scrolling. */
   scroll?: boolean;
+  /** The page's own scroller, for a screen with steps that opens each one at its start. */
+  scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView> | null>;
   /** Add the status-bar inset (screens with no bar above them). */
   safeTop?: boolean;
   /** Inside the tab bar: it already clears the gesture bar. */
@@ -175,7 +177,7 @@ export type ScreenProps = {
  * refresh, an optional pinned footer, and a centred column on wide screens.
  * When a card grew into this screen (`growFrom`), it opens out of that card.
  */
-export function Screen({ children, title, lead, top, pinned, footer, onRefresh, refreshing = false, scroll = true, safeTop, tab, bleed, gap = layout.section, testID, contentStyle, area, field, list }: ScreenProps) {
+export function Screen({ children, title, lead, top, pinned, footer, onRefresh, refreshing = false, scroll = true, scrollRef, safeTop, tab, bleed, gap = layout.section, testID, contentStyle, area, field, list }: ScreenProps) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
@@ -202,6 +204,8 @@ export function Screen({ children, title, lead, top, pinned, footer, onRefresh, 
   }, [onRefresh]);
   // A tab screen: pressing its tab again brings the page back to the top.
   const scroller = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
+  // Handed over after every render, so it is right even when the page took the place of its loading state.
+  React.useImperativeHandle(scrollRef, () => scroller.current);
   const lister = React.useRef<{ scrollToOffset: (p: { offset: number; animated?: boolean }) => void } | null>(null);
   const toTop = React.useCallback((animated: boolean) => {
     if (lister.current) lister.current.scrollToOffset({ offset: 0, animated });

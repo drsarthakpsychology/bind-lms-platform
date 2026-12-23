@@ -256,6 +256,8 @@ const USER_TABLES: readonly [string, string][] = [
   ["progress", "user_id"],
   ["xp_ledger", "user_id"],
   ["answer_history", "user_id"],
+  ["answer_reviews", "user_id"],
+  ["written_answers", "user_id"],
   ["review_cards", "user_id"],
   ["skill_state", "user_id"],
   ["hint_ledger", "user_id"],

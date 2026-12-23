@@ -18,7 +18,7 @@ Paste: `https://vibhapsychology.com/policies/privacy` > **Save**.
 ```
 Sign in with the email and password above. The app then asks you to choose a 4-digit PIN: choose any PIN that is not easy to guess, for example 2580. Accounts are made by the school; there is no sign-up. Lecture videos do not play on rooted phones or emulators that report root; every other screen works there.
 
-About Clinic and Lab: the Clinic tab shows a student's clinic days. The attendance scanner needs the code shown at a real session, so it cannot be tried in review; the camera is used only for that scan and for the student's own profile photo. The Lab runs short psychology experiments on the student and shows their own results.
+About Clinic and Lab: the Clinic tab shows a student's clinic days. The attendance scanner needs the code shown at a real session, so it cannot be tried in review; the camera is used only for that scan, for the student's own profile photo, and for photos of answers the student wrote on paper. The Lab runs short psychology experiments on the student and shows their own results.
 
 About the Shop: it is a small shop inside the Practise tab where students spend study points they earn by studying. Study points are not money and cannot be bought. Nothing in the app is sold for money and there are no payments.
 ```

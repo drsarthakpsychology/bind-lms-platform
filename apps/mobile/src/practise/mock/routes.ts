@@ -154,9 +154,9 @@ export function prepList(list: string): C.PrepSet {
 }
 export const toggleSaved = (id: string, on: boolean) => (on ? saved.add(id) : saved.delete(id));
 
-type Long = { id: string; subject: string; topic: string; marks: number; difficulty: number; question: string; plan: string[]; answer: string; keyPoints: string[]; pitfalls?: string[] };
+export type Long = { id: string; subject: string; topic: string; marks: number; difficulty: number; question: string; plan: string[]; answer: string; keyPoints: string[]; pitfalls?: string[] };
 /** The website's answer text ("## " headings, "- " bullets) as Study blocks. */
-function blocks(text: string) {
+export function blocks(text: string) {
   const out: ({ t: "h3"; text: string } | { t: "p"; text: string } | { t: "ul"; items: { text: string }[] })[] = [];
   for (const l of text.split("\n").map((x) => x.trim()).filter(Boolean)) {
     if (l.startsWith("## ")) out.push({ t: "h3", text: l.slice(3) });

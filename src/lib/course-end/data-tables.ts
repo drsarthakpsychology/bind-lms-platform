@@ -90,6 +90,8 @@ export const DATA_GROUPS: readonly DataGroup[] = [
       t("competency_events", "Skills practised"),
       t("corpus_dictations", "Dictations"),
       t("answer_history", "Answers", { order: "item" }),
+      t("written_answers", "Long and short answers you wrote", { order: "edited_at,item" }),
+      t("answer_reviews", "Written answers sent for marking", { only: ["kind", "item", "n", "question", "points", "marks", "body", "own_ticks", "status", "ticks", "comment", "sent_at", "marked_at"], order: "sent_at" }),
       t("quiz_attempts", "Quiz answers"),
       t("prep_profile", "Exam practice: your goal", { order: "user_id" }),
       t("prep_answers", "Exam practice: answers", { order: "item" }),

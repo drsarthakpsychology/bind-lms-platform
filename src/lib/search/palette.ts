@@ -54,7 +54,8 @@ const TOOLS: PaletteEntry[] = [
   { id: "marks", label: "Bookmarks and notes", hint: "Sections you saved in Study", href: "/study#marks", group: "Nav", keywords: ["bookmark", "my notes", "saved", "highlight"], flag: "learn" },
   { id: "saved-q", label: "Saved questions", hint: "Exam questions you saved", href: "/prep/saved", group: "Nav", keywords: ["saved", "bookmark", "starred"], flag: "learn" },
   { id: "mocks", label: "Mock tests", hint: "Timed papers with marking", href: "/prep/mock", group: "Tools", keywords: ["mock", "paper", "timed", "test"], flag: "learn" },
-  { id: "long", label: "Long answers", hint: "Written answers", href: "/prep/long", group: "Tools", keywords: ["essay", "written", "long answer", "short notes"], flag: "learn" },
+  { id: "long", label: "Long answers", hint: "Written answers", href: "/prep/long", group: "Tools", keywords: ["essay", "written", "long answer"], flag: "learn" },
+  { id: "short", label: "Short answers", hint: "Three minutes each", href: "/prep/short", group: "Tools", keywords: ["short answer", "short notes", "one line", "key points"], flag: "learn" },
 
   { id: "daily", label: "Daily case", hint: "One new patient a day", href: "/practice/daily", group: "Tools", keywords: ["case", "diagnose", "daily"], flag: "learn" },
   { id: "cr", label: "AI patient interview", hint: "Talk to an AI patient", href: "/practice/consulting-room", group: "Tools", keywords: ["sim", "patient", "voice", "interview", "ai patient", "consulting room"], flag: "consulting_room" },

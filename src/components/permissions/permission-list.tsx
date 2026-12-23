@@ -7,7 +7,7 @@ import { askWeb, useWebPermission, type WebPermission } from "./use-permission";
 import { TURN_ON } from "./ask-permission";
 
 const ROWS: { kind: WebPermission; icon: typeof Camera; name: string; use: string }[] = [
-  { kind: "camera", icon: Camera, name: "Camera", use: "To scan the attendance code and take your profile photo." },
+  { kind: "camera", icon: Camera, name: "Camera", use: "To scan the attendance code, and take your profile photo and photos of your written answers." },
   { kind: "microphone", icon: Mic, name: "Microphone", use: "To speak to a practice patient. You can always type." },
 ];
 

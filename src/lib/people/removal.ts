@@ -193,7 +193,7 @@ export const DELETE_PLAN: readonly PlanStep[] = [
   { group: "learning", table: "journal_shares", col: "shared_by" },
   { group: "learning", table: "journal_entries", col: "user_id" },
   ...[
-    "progress", "learn_progress", "learn_events", "answer_history", "review_cards", "card_reviews", "skill_state", "learn_saves", "study_marks",
+    "progress", "learn_progress", "learn_events", "answer_history", "answer_reviews", "written_answers", "review_cards", "card_reviews", "skill_state", "learn_saves", "study_marks",
     "library_notes", "confusions", "hint_ledger", "xp_ledger", "placement", "streaks", "streak_repairs",
     "league_weeks", "standing_snapshots", "weekly_points", "leaderboard_prefs", "ratings", "tip_dismissals", "attention_checks", "checkins", "competency_events",
     "supervision_entries", "corpus_dictations", "page_visits", "psych_user_acknowledgements", "ai_case_flags",
@@ -231,7 +231,7 @@ export const DELETE_PLAN: readonly PlanStep[] = [
 /** Steps that need more than one query; listed so the page test can see every group is covered. */
 export const DELETE_SPECIAL: Record<DeleteGroup, readonly string[]> = {
   account: ["profiles", "profile_photos and their pictures", "auth sign-in", "crm_contacts", "crm_activities", "link_form_submissions", "credential_invites by email", "email_inbound", "email_sends", "enquiries", "contacts", "clinic_opd_round_invites by email", "rate_limits", "app_deletion_requests"],
-  learning: ["sim_sessions", "sim_turns", "sim_branches", "credentials (badges; certificates only when not kept)", "case paper files"],
+  learning: ["sim_sessions", "sim_turns", "sim_branches", "credentials (badges; certificates only when not kept)", "case paper files", "written-photos bucket"],
   doubts: [],
   assignments: ["submissions bucket", "submission_files", "submissions"],
   phone: [],
@@ -342,6 +342,28 @@ async function deleteSubmissions(db: RemovalDb, userId: string, failed: string[]
   const ids = subs.map((x) => x.id);
   await step(db.from("submission_files").delete().in("submission_id", ids), "submission_files", failed);
   await step(db.from("submissions").delete().eq("user_id", userId), "submissions", failed);
+}
+
+/** Photos of answers they wrote on paper (bucket `written-photos`, folder `<userId>/`). No bucket yet means no photos. */
+async function deleteWrittenPhotos(db: RemovalDb, userId: string, failed: string[]): Promise<void> {
+  const bucket = db.storage?.from("written-photos");
+  if (!bucket) return;
+  try {
+    for (let round = 0; round < 50; round++) {
+      const listed = await bucket.list(userId, { limit: 1000 });
+      if (listed.error) {
+        if (/not.?found/i.test(listed.error.message)) return;
+        throw new Error(listed.error.message);
+      }
+      const names = (listed.data ?? []).flatMap((o) => (o?.name ? [`${userId}/${o.name}`] : []));
+      if (!names.length) return;
+      const removed = await bucket.remove(names);
+      if (removed.error) throw new Error(removed.error.message);
+    }
+  } catch (e) {
+    console.error("account delete: answer photos not removed:", e instanceof Error ? e.message : e);
+    failed.push("written-photos bucket");
+  }
 }
 
 /** The files behind their OPD case papers (private storage). False when any could not be removed: the rows then stay, so a second run finds them. */
@@ -509,6 +531,7 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
     await step(p.blank ? q.update(p.blank).eq(p.col, targetId) : q.delete().eq(p.col, targetId), p.table, failed);
   }
   await deleteSubmissions(db, targetId, failed);
+  await deleteWrittenPhotos(db, targetId, failed);
   await deleteSimSessions(db, targetId, failed);
   await deletePhoto(db, targetId, failed);
   for (const b of batches) {

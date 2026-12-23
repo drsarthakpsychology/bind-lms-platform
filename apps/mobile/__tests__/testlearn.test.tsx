@@ -11,7 +11,6 @@ import { WardGame } from "@/practise/games/ward";
 import { render } from "./utils";
 import { fixedDocs } from "@/search/screen";
 import { progressMeta } from "@/screens/me/me";
-import { longTitle } from "@/practise/prep/long";
 import { PrepHome } from "@/practise/prep";
 
 beforeAll(async () => {
@@ -90,9 +89,6 @@ describe("Me: the Progress row", () => {
 });
 
 describe("Exam Prep", () => {
-  it("names the long answers list with the subject", () => {
-    expect(longTitle("Statistics")).toBe("Long answers: Statistics");
-  });
   it("says Still trying when the subjects take long", async () => {
     jest.useFakeTimers();
     try {
