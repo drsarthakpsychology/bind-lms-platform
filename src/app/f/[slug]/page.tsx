@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import { createAdminClient } from "@/lib/supabase/server";
 import { loadFormBySlug } from "@/lib/forms/load";
-import { Rule } from "@/components/landing/landing-primitives";
 import { PublicForm } from "./public-form";
 
 export const dynamic = "force-dynamic";
@@ -27,23 +26,23 @@ export default async function PublicFormPage({ params }: Props) {
   if (!form) notFound();
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:px-6 sm:py-14">
-        <p className="font-mono text-xs font-bold tracking-[0.2em] text-muted-foreground uppercase">{BRAND.name}</p>
-        <div className="mt-4 rounded-[10px] border-2 border-foreground bg-card p-5 hard-shadow-md sm:p-8">
-          <h1 className="text-h1 break-words">{form.title}</h1>
-          {form.description ? <p className="mt-3 whitespace-pre-wrap break-words text-muted-foreground">{form.description}</p> : null}
-          <Rule className="mt-5 mb-6" />
+    // The public pages have no app shell, so the look is named here (globals.css, Blocks).
+    <div data-look="blocks" className="flex min-h-dvh flex-col bg-background">
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-6 sm:px-6 sm:py-12">
+        <p className="type-small font-bold text-muted-foreground">{BRAND.name}</p>
+        <h1 className="mt-3 text-3xl leading-tight font-extrabold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{form.title}</h1>
+        {form.description ? <p className="mt-3 type-body whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">{form.description}</p> : null}
+        <div className="mt-8 flex-1">
           {form.isActive ? (
             <PublicForm slug={form.slug} fields={form.fields} />
           ) : (
-            <div role="status" className="py-4 text-center">
-              <p className="text-xl font-bold">This form is closed.</p>
-              <p className="mt-3 text-small text-muted-foreground">It is not taking answers any more. Thank you for your interest.</p>
+            <div role="status" className="py-8 text-center">
+              <p className="text-2xl font-bold">This form is closed.</p>
+              <p className="mt-2 text-muted-foreground">It is not taking answers any more. Thank you for your interest.</p>
             </div>
           )}
         </div>
-        <p className="mt-6 text-caption text-muted-foreground">
+        <p className="mt-10 text-caption text-muted-foreground">
           Your answers go only to the {BRAND.shortName} team. See our{" "}
           <Link href="/policies/privacy" className="text-link underline underline-offset-4">privacy policy</Link>.
         </p>
