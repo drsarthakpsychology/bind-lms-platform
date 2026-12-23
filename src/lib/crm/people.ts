@@ -1,3 +1,4 @@
+import { STAGES, STAGE_LABEL, isStage, nowMs, type Person, type StageId } from "./stages";
 import { isGone } from "@/lib/people/visible";
 import { adminSight } from "@/lib/people/sight";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -5,56 +6,8 @@ import { latest } from "@/lib/people/presence";
 import { emailTotals, pageAll, progressTotals, visitTotals } from "@/lib/db/counts";
 import { isRobotEmail } from "@/lib/people/hidden";
 
-/** Pipeline stages, in order. Students are "joined" and beyond. */
-export const STAGES = [
-  { id: "new", label: "New enquiry" },
-  { id: "contacted", label: "Contacted" },
-  { id: "call_done", label: "Call done" },
-  { id: "fee_shared", label: "Fee shared" },
-  { id: "joined", label: "Joined" },
-  { id: "no_reply", label: "No reply" },
-  { id: "not_interested", label: "Not interested" },
-] as const;
-export type StageId = (typeof STAGES)[number]["id"];
-export const STAGE_LABEL = Object.fromEntries(STAGES.map((s) => [s.id, s.label])) as Record<StageId, string>;
-export function isStage(v: string): v is StageId {
-  return STAGES.some((s) => s.id === v);
-}
-
-export type Person = {
-  key: string;
-  email: string;
-  name: string;
-  phone: string | null;
-  isStudent: boolean;
-  isEnquiry: boolean;
-  stage: StageId;
-  followUpAt: string | null;
-  enquiredAt: string | null;
-  source: string | null;
-  /** Student account facts */
-  studentId: string | null;
-  signedIn: boolean;
-  locked: boolean;
-  setupDone: boolean;
-  inviteSentAt: string | null;
-  /** Contact facts */
-  emailsSent: number;
-  opened: boolean;
-  replied: boolean;
-  lastContactAt: string | null;
-  contacted: boolean;
-  /** Last moment on VIBHA (students): page time, lectures. */
-  lastSeen: string | null;
-  /** Marked paid (Pipeline, Mark paid). Null until then, or before the database step. */
-  paidAt: string | null;
-  paidAmount: number | null;
-  /** Cohorts a student is in. */
-  cohorts: Array<{ id: string; name: string }>;
-  college: string | null;
-  /** The latest enquiry message. */
-  message: string | null;
-};
+export { STAGES, STAGE_LABEL, isStage, nowMs };
+export type { Person, StageId };
 
 export const personKey = (email: string) => Buffer.from(email.toLowerCase()).toString("base64url");
 export const emailFromKey = (key: string) => {
@@ -235,9 +188,4 @@ export async function loadTimeline(admin: SupabaseClient, email: string): Promis
   for (const a of acts ?? []) items.push({ at: a.created_at as string, kind: a.kind as string, title: LABEL[a.kind as string] ?? String(a.kind), body: (a.body as string) ?? null, tone: a.kind === "stage" ? "ink" : "lime" });
   if (invite?.setup_completed_at) items.push({ at: invite.setup_completed_at as string, kind: "setup", title: "Set up their account", tone: "ink" });
   return items.sort((a, b) => b.at.localeCompare(a.at));
-}
-
-/** Current time in ms (a plain function so render code stays lint-pure). */
-export function nowMs(): number {
-  return Date.now();
 }

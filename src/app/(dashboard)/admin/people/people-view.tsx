@@ -5,7 +5,7 @@ import { presenceOf } from "@/lib/people/presence";
 import Link from "next/link";
 import { CalendarClock, KanbanSquare, MailOpen, MessageCircle, Reply, Rows3, Search, X } from "lucide-react";
 
-import { STAGES, STAGE_LABEL, nowMs, type Person, type StageId } from "@/lib/crm/people";
+import { STAGES, STAGE_LABEL, nowMs, type Person, type StageId } from "@/lib/crm/stages";
 import { useStageMoves } from "./use-stage-moves";
 import { SaveError } from "@/components/ds/save";
 import { cn } from "@/lib/utils";

@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
 
-import { STAGES, STAGE_LABEL, nowMs, type Person, type StageId } from "@/lib/crm/people";
+import { STAGES, STAGE_LABEL, nowMs, type Person, type StageId } from "@/lib/crm/stages";
 import { presenceOf } from "@/lib/people/presence";
 import { cn } from "@/lib/utils";
 import { VIEWS, matches, pickLayout, readLayout, subscribeLayout, type ViewId } from "../people/people-view";
