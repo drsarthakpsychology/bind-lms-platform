@@ -13,6 +13,7 @@ import type {
   ClinicChangeRequestBody,
   ClinicChatLinkBody,
   ClinicMakeupOption,
+  ClinicPlaceBody,
   ClinicRoundMakeBody,
   ClinicRoundOpenBody,
   ClinicRoundPatchBody,
@@ -53,6 +54,9 @@ export async function loadRoundPreview(id: string) { return pass(A.clinicRoundPr
 export async function editRoundPreview(id: string, body: ClinicRoundPreviewEdit) { return pass(A.clinicEditPreview(id, body)); }
 export async function publishRound(id: string, body: { notify?: boolean }) { return pass(A.clinicPublishRound(id, body)); }
 export async function editLiveRound(id: string, body: ClinicRoundLiveEdit) { return pass(A.clinicLiveEdit(id, body)); }
+
+export async function loadPlaceBoard(id: string) { return pass(A.clinicPlaceBoard(id)); }
+export async function placeStudents(id: string, body: ClinicPlaceBody) { return pass(A.clinicPlace(id, body)); }
 
 /** One student's own visit dates from today in a round's schedule (draft or published), each with the dates it could move to (a free seat, not a date they are away). Any admin may read. */
 export type VisitChoices = { dates: { date: string; options: ClinicMakeupOption[] }[] };

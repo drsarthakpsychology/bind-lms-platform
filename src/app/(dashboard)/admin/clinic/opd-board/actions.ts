@@ -40,7 +40,7 @@ import { adminVisitCases, decideVisit, visitDecideSchema } from "@/lib/clinic/vi
 import { isDate, localDate, mondayOf } from "@/lib/clinic/time";
 import { rateLimitWrite } from "@/lib/rate-limit";
 
-import { freeSlotsWithEligible, weekGrid, type FreeSlotStudent, type OpdFreeSlotsResult, type OpdStudentDetail, type OpdWeek } from "../_ui/board-logic";
+import { weekGrid, type OpdStudentDetail, type OpdWeek } from "../_ui/board-logic";
 
 export type OpdPageResult<T> = { ok: true; data: T } | { ok: false; code: ApiErrorCode; error: string; fields?: string[] };
 
@@ -147,37 +147,6 @@ export async function opdStudentDetail(cohortId: unknown, userId: unknown): Prom
       startOverride: prof?.start_override ?? null,
       endOverride: prof?.end_override ?? null,
     };
-  });
-}
-
-/** Free seats from tomorrow on, each with the students who can fill it ranked best fit first. */
-export async function opdFreeSlots(cohortId: unknown): Promise<OpdPageResult<OpdFreeSlotsResult>> {
-  return run(async () => {
-    const id = uuid(cohortId);
-    const loaded = await loadCohort(clinicDb(), id, Date.now());
-    if (!loaded) throw new ApiFail("unavailable", OPD_NOT_READY);
-    const today = loaded.input.today;
-    // Seats in the planner's input already leave out strangers and today's missed visits, so used counts students only.
-    const studentIds = new Set(loaded.names.keys());
-    const used = new Map<string, number>();
-    for (const a of loaded.assignments) {
-      if (!studentIds.has(a.user_id)) continue;
-      used.set(`${a.date}|${a.batch}`, (used.get(`${a.date}|${a.batch}`) ?? 0) + 1);
-    }
-    const assigned = new Map<string, Set<string>>();
-    for (const d of loaded.input.current) (assigned.get(d.userId) ?? assigned.set(d.userId, new Set()).get(d.userId)!).add(d.date);
-    const students: FreeSlotStudent[] = loaded.input.students.map((s) => ({
-      userId: s.userId,
-      name: loaded.names.get(s.userId)?.name ?? null,
-      roll: loaded.names.get(s.userId)?.roll ?? null,
-      status: s.status,
-      shift: s.shift,
-      startDate: s.startDate,
-      endDate: s.endDate,
-      away: [...new Set([...s.away, ...(s.leave ?? [])])],
-      assignedDates: assigned.get(s.userId) ?? new Set<string>(),
-    }));
-    return freeSlotsWithEligible({ today, sessions: loaded.input.sessions, used, students });
   });
 }
 

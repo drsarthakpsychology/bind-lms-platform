@@ -87,6 +87,12 @@ export const liveEditSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("regive"), seats: z.number().int().min(1).max(200).optional(), keepUntil: date.optional(), oneTeam: z.boolean().optional(), check: z.boolean().optional(), ...notify }),
   z.object({ action: z.literal("chatLink"), teamId: uuid, link: z.string().trim().max(300).nullable() }),
 ]);
+const students = z.array(uuid).min(1).max(20).transform((x) => [...new Set(x)]);
+/** Students put on an open OPD day by hand, or an extra visit taken off again. */
+export const placeSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("add"), userIds: students, date, batch, instead: z.record(uuid, date).optional(), ok: z.array(z.enum(["time", "partner", "list", "fourth"])).max(4).optional() }),
+  z.object({ action: z.literal("off"), userIds: students, date }),
+]);
 /** The change request decision: the old body plus `apply`. */
 export const changeDecisionSchema = z.object({
   decision: z.enum(["approve", "reject"]),

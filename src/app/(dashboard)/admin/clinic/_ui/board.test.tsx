@@ -193,6 +193,11 @@ describe("BoardView", () => {
     expect(toast.success).toHaveBeenCalledWith("Applied: 3 added, 1 moved. Students were told.");
   });
 
+  it("planner off: nothing about it in the student list", () => {
+    render(<BoardView board={board({ rules: { ...RULES, mode: "off" } })} today="2026-12-20" canWrite actions={actions()} />);
+    expect(screen.queryByText(/planning is off|Turn on/i)).toBeNull();
+  });
+
   it("read only (View Admin, or a completed cohort): no Plan now, Apply or Remove", () => {
     const b = board({ readOnly: true, needsFix: [{ userId: "u1", name: "Asha Rao", date: "2026-12-22", batch: "morning", text: "Approved leave" }], proposal: { id: "r9", trigger: "weekly", status: "proposed", startedAt: "", finishedAt: null, counts: { added: 1, moved: 0, removed: 0, students: 1 }, violations: [], error: null, by: null, changes: [] } });
     render(<BoardView board={b} today="2026-12-20" canWrite actions={actions()} />);
@@ -266,14 +271,19 @@ describe("BoardView", () => {
     expect(a.detail).toHaveBeenCalled();
     expect(await screen.findByText("Coming days")).toBeTruthy();
     expect(await screen.findByText("Tue 22 Dec, morning")).toBeTruthy();
+    // Adding a day has one place, opened with this student picked.
+    expect(screen.getByRole("link", { name: "Add OPD day" }).getAttribute("href")).toBe("/admin/clinic/opd-day?cohort=c0c0c0c0-0000-4000-8000-000000000001&student=u1");
   });
 });
 
 describe("planner settings and emails", () => {
-  it("the mode saves on the tap with Undo; a read-only admin sees but cannot change", async () => {
+  it("turning automatic planning on asks first, then saves with Undo; a read-only admin sees but cannot change", async () => {
     const saveRules = vi.fn(async () => ok(RULES));
     render(<BoardSettings cohortId="c1" rules={RULES} write actions={{ saveRules, saveStartRules: vi.fn() }} />);
     await act(async () => fireEvent.click(screen.getByRole("radio", { name: /Automatic/ })));
+    // It changes how every OPD day is made: it asks first.
+    expect(saveRules).not.toHaveBeenCalled();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Turn on" })));
     expect(saveRules).toHaveBeenCalledWith({ cohortId: "c1", mode: "auto" });
     expect(toast.success.mock.calls[0][1]).toMatchObject({ action: { label: "Undo" } });
   });

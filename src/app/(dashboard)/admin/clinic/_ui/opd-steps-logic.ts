@@ -72,7 +72,7 @@ export function opdSteps(cohortId: string): OpdStep[] {
         { id: "preview", label: "Review and publish", href: sched("preview") },
         { id: "published", label: "Published", href: sched("published") },
         { id: "week", label: "Seats by week", href: board("week") },
-        { id: "free", label: "Free seats", href: board("free") },
+        { id: "free", label: "Add to a day", href: `/admin/clinic/opd-day?${c}` },
         { id: "extras", label: "Extra days", href: board("extras") },
         { id: "team-days", label: "Team days", href: teams("schedule") },
       ],

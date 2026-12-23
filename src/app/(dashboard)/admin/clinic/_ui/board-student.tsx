@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { MoreHorizontal, Pin } from "lucide-react";
@@ -23,7 +24,6 @@ import {
   STATUS_LABEL,
   casesLine,
   doneText,
-  isSunday,
   papersText,
   parseDates,
   pastDayText,
@@ -208,7 +208,11 @@ function Panel({ row, cohortId, write, change, actions, rows, splits }: { row: C
             ))}
           </ul>
         ) : null}
-        {write ? <AddDay row={row} change={change} after={after} /> : null}
+        {write ? (
+          <Link href={`/admin/clinic/opd-day?cohort=${cohortId}&student=${row.userId}`} className={cn(btn.quiet, "self-start")}>
+            Add OPD day
+          </Link>
+        ) : null}
       </section>
 
       {d?.ranges ? <StudentRanges ranges={d.ranges} userId={row.userId} name={row.name} cohortId={cohortId} write={write} actions={actions} after={after} /> : null}
@@ -306,49 +310,6 @@ function WhyPart({ title, lines }: { title: string; lines: string[] }) {
         ))}
       </ul>
     </div>
-  );
-}
-
-function AddDay({ row, change, after }: { row: ClinicOpdBoardRow; change: DayChange; after: () => void }) {
-  const id = React.useId();
-  const [date, setDate] = React.useState("");
-  const [batch, setBatch] = React.useState<ClinicBatch>(row.shift === "evening" ? "evening" : "morning");
-  const [err, setErr] = React.useState<string | null>(null);
-  return (
-    <form
-      className="flex min-w-0 flex-wrap items-end gap-2 pt-1"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        if (!date) return setErr("Pick a date.");
-        if (isSunday(date)) return setErr("There is no OPD on Sundays. Pick another date.");
-        setErr(null);
-        const ok = await change.run({ action: "add", userId: row.userId, date, batch, name: row.name });
-        if (ok) {
-          setDate("");
-          after();
-        }
-      }}
-    >
-      <label className="flex min-w-0 flex-col gap-1">
-        <span className="type-caption font-semibold text-muted-foreground">Add a day</span>
-        <input id={`${id}-d`} type="date" value={date} onChange={(e) => setDate(e.target.value)} className={cn(control, "w-44")} aria-invalid={Boolean(err) || undefined} aria-describedby={err ? `${id}-e` : undefined} />
-      </label>
-      <label className="flex min-w-0 flex-col gap-1">
-        <span className="sr-only">Time of day</span>
-        <select value={batch} onChange={(e) => setBatch(e.target.value as ClinicBatch)} className={cn(control, "w-32")}>
-          <option value="morning">Morning</option>
-          <option value="evening">Evening</option>
-        </select>
-      </label>
-      <button type="submit" className={btn.quiet} disabled={change.busy}>
-        Add day
-      </button>
-      {err ? (
-        <p id={`${id}-e`} role="alert" className="w-full type-small text-status-alert-fg">
-          {err}
-        </p>
-      ) : null}
-    </form>
   );
 }
 
