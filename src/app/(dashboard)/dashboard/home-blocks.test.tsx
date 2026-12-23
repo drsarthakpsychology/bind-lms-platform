@@ -37,7 +37,7 @@ describe("Today, Blocks", () => {
   it("OPD and class are separate tiles; Continue is the one lime tile", () => {
     render(<HomeBlocks {...base} updates={<UpdateTile href="/opd" text="Your day moved." />} />);
     expect(screen.getByRole("link", { name: /Next OPD/ })).toHaveAttribute("href", "/opd");
-    expect(screen.getByRole("link", { name: /Next class/ })).toHaveAttribute("href", "/schedule");
+    expect(screen.getByRole("link", { name: /Next class/ })).toHaveAttribute("href", "/clinic");
     expect(screen.getByRole("link", { name: /I can't come/ })).toHaveAttribute("href", "/leave");
     expect(cells("lime").map((c) => c.textContent)).toEqual([expect.stringContaining("Mood and affect")]);
     expect(halves() % 2).toBe(0);
@@ -53,6 +53,28 @@ describe("Today, Blocks", () => {
   it("while a class is open for scanning, Scan is the one lime tile", () => {
     render(<HomeBlocks {...base} clinic={{ ...clinic, scan: { title: "Class 9", open: true, out: false } }} />);
     expect(cells("lime").map((c) => c.querySelector("a")?.getAttribute("href"))).toEqual(["/attendance/scan"]);
+  });
+  const day = { id: "a1", date: "2027-01-05", start: "11:00", end: "14:00", moment: "before", isToday: false, travel: ["Asha"], who: ["Ravi", "Mira"], also: null, today: "2026-12-23", note: null } as const;
+  it("the OPD day card: who comes, who I travel with, one button for the moment", () => {
+    render(<HomeBlocks {...base} clinic={{ ...clinic, day: { ...day, travel: [...day.travel], who: [...day.who] } }} />);
+    expect(screen.getByText("You travel with Asha")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Next OPD" })).toHaveAttribute("href", "/opd");
+    expect(screen.getAllByRole("link", { name: "I can't come" })[0]).toHaveAttribute("href", "/leave?day=2027-01-05");
+    expect(cells("lime").map((c) => c.textContent)).toEqual([expect.stringContaining("Mood and affect")]);
+    expect(halves() % 2).toBe(0);
+  });
+  it("while cases are owed, Send is the lime button on the right day and the lesson steps back", () => {
+    render(<HomeBlocks {...base} clinic={{ ...clinic, logsDue: 1, day: { ...day, date: "2026-12-23", isToday: true, moment: "send", travel: [], who: [] } }} />);
+    expect(screen.getByRole("link", { name: "Send cases and ask for attendance" })).toHaveAttribute("href", "/opd?view=papers&day=a1");
+    expect(screen.getByText("Waiting for approval")).toBeTruthy();
+    expect(cells("lime")).toHaveLength(0);
+    expect(screen.getByRole("link", { name: /My cases/ })).toHaveAttribute("href", "/opd?view=papers");
+    expect(screen.getByText("1 OPD day to send")).toBeTruthy();
+  });
+  it("sent back shows why", () => {
+    render(<HomeBlocks {...base} clinic={{ ...clinic, day: { ...day, date: "2026-12-22", moment: "back", note: "Page 2 is not clear", travel: [], who: [] } }} />);
+    expect(screen.getByText("The admin says: Page 2 is not clear")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Send again" })).toBeTruthy();
   });
   it.each([
     ["no clinic", { clinic: null }],

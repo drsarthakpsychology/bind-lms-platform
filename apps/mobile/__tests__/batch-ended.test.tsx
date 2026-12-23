@@ -41,6 +41,6 @@ describe("Leave screen in an ended batch", () => {
     await wf(() => expect(screen.getByTestId("leave-batch-ended")).toBeTruthy());
     expect(screen.queryByTestId("ask-what-leave")).toBeNull();
     expect(screen.queryByTestId("ask-what-early")).toBeNull();
-    expect(screen.getByText("My requests")).toBeTruthy();
+    expect(screen.getByText("What I asked for")).toBeTruthy();
   });
 });

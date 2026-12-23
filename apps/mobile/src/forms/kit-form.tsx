@@ -196,7 +196,7 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
     }
     const one = page?.fields.length === 1 ? page.fields[0]!.type : null;
     // A tap never sends: when this answer turns out to be the only question, Send waits for its own press.
-    if (lay(now).steps > 1 && (one === "single_choice" || one === "yes_no")) timer.current = setTimeout(() => next(now), NEXT_MS);
+    if (step < lay(now).steps - 1 && (one === "single_choice" || one === "yes_no")) timer.current = setTimeout(() => next(now), NEXT_MS);
   }
 
   function blur(key: string) {

@@ -29,14 +29,13 @@ async function fill() {
   put(/^College or workplace/, "LD Arts College");
   await press("Next");
   fireEvent.click(screen.getByRole("radio", { name: "Student" }));
-  await press("Check answers");
 }
 
 describe("DetailsGate", () => {
   it("says what is wrong on the screen it is on, with the server's own rules", async () => {
     render(<DetailsGate initial={{ full_name: "Ananya" }} />);
     await press("Next");
-    expect(screen.getByLabelText(/^Full name/)).toHaveAccessibleDescription("Write your first and last name.");
+    expect(screen.getByLabelText(/^Full name/)).toHaveAccessibleDescription(expect.stringContaining("Write your first and last name."));
     expect(screen.getByLabelText(/^State/)).toHaveAccessibleDescription("Pick your state.");
     expect(submit).not.toHaveBeenCalled();
   });

@@ -104,14 +104,14 @@ describe("the Leave page views", () => {
 
   it("switches to My requests and shows the history; the leave form stays mounted", () => {
     renderPage({ data: data([request("r1", { createdAt: "2026-12-01T00:00:00Z" })]) });
-    fireEvent.click(screen.getByRole("tab", { name: "My requests" }));
-    expect(screen.getByRole("heading", { name: "My requests" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "What I asked for" }));
+    expect(screen.getByRole("heading", { name: "What I asked for" })).toBeInTheDocument();
     expect(screen.getByText("1 leave")).toBeInTheDocument();
   });
 
   it("opens the requests view from a deep link (view=requests)", () => {
     renderPage({ data: data([request("r1", { createdAt: "2026-12-01T00:00:00Z" })]), initialView: "requests" });
-    expect(screen.getByRole("tab", { name: "My requests" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("tab", { name: "What I asked for" }).getAttribute("aria-selected")).toBe("true");
     expect(screen.getByText("1 leave")).toBeInTheDocument();
   });
 
@@ -131,7 +131,7 @@ describe("the Leave page views", () => {
     await press("Next");
     fireEvent.click(screen.getByRole("radio", { name: "Other" }));
     fireEvent.change(reason(), { target: { value: "Family wedding" } });
-    fireEvent.click(screen.getByRole("tab", { name: "My requests" }));
+    fireEvent.click(screen.getByRole("tab", { name: "What I asked for" }));
     fireEvent.click(screen.getByRole("tab", { name: "Ask" }));
     expect(reason().value).toBe("Family wedding");
   });
@@ -143,7 +143,7 @@ describe("an ended batch on the Leave page", () => {
     expect(screen.getByText("Your batch has ended, so new leave and online attendance requests are closed. Your history stays here.")).toBeInTheDocument();
     expect(screen.queryByText("What do you need?")).toBeNull();
     expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
-    fireEvent.click(screen.getByRole("tab", { name: "My requests" }));
+    fireEvent.click(screen.getByRole("tab", { name: "What I asked for" }));
     expect(screen.getByText("1 leave")).toBeInTheDocument();
   });
 });
@@ -222,7 +222,7 @@ describe("attend online request", () => {
     await press("Send request");
     expect(oa.request).toHaveBeenCalledWith({ sessionIds: ["oc1"], reason: undefined, clientId: expect.stringMatching(/^on-/) });
     expect(await screen.findByText("Sent")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: "My requests" }));
+    fireEvent.click(screen.getByRole("tab", { name: "What I asked for" }));
     expect(screen.getByText("Ward round")).toBeInTheDocument();
   });
 });

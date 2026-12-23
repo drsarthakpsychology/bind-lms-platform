@@ -29,4 +29,13 @@ describe("the Assignments block", () => {
     expect(screen.getByText("Good work")).toBeTruthy();
     expect(screen.getByText(/8/, { selector: "span.rounded-full" })).toBeTruthy();
   });
+
+  it("Today holds two to do and the newest mark; the rest is a number, and waiting ones alone show nothing", () => {
+    const four = [item("Shut", { closed: true }), item("A"), item("B"), item("C"), item("Sent", { group: "sent" }), item("New mark", { group: "checked" }), item("Old mark", { group: "checked" })];
+    const { container, unmount } = render(<AssignmentsList items={four} tasks={{}} viewerId="u" />);
+    expect([...container.querySelectorAll("li")].map((l) => l.textContent)).toEqual([expect.stringContaining("A"), expect.stringContaining("B"), expect.stringContaining("New mark")]);
+    expect(screen.getByRole("link", { name: "4 more assignments" }).getAttribute("href")).toBe("/assignments");
+    unmount();
+    expect(render(<AssignmentsList items={[item("Sent", { group: "sent" })]} tasks={{}} viewerId="u" />).container).toBeEmptyDOMElement();
+  });
 });

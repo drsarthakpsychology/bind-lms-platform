@@ -212,7 +212,7 @@ function MyRequests({
   return (
     <section aria-labelledby="my-requests" className="flex min-w-0 flex-col gap-2">
       <h2 id="my-requests" className="type-h3">
-        My requests
+        What I asked for
       </h2>
       {items.length ? (
         <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">

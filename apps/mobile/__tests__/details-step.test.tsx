@@ -36,7 +36,7 @@ async function fill() {
   await fireEvent.changeText(screen.getByTestId("details-institution"), "LD Arts College");
   await press("details-next");
   await press("details-occupation-Student");
-  await waitFor(() => expect(screen.getByText("Check your answers")).toBeTruthy());
+  await waitFor(() => expect(screen.getByTestId("details-confirm-I have checked these details and they are correct.")).toBeTruthy());
 }
 
 describe("the first details in the app", () => {

@@ -131,7 +131,7 @@ export function KitForm({
     // Picked with a finger or a mouse, and nothing else to do here: go on. Arrow keys only move the choice.
     const one = page?.fields.length === 1 ? page.fields[0].type : null;
     // A tap never sends: when this answer turns out to be the only question, Send waits for its own press.
-    if (lay(now).steps > 1 && (one === "single_choice" || one === "yes_no") && since(tapped.current) < 600) timer.current = setTimeout(() => formRef.current?.requestSubmit(), NEXT_MS);
+    if (step < lay(now).steps - 1 && (one === "single_choice" || one === "yes_no") && since(tapped.current) < 600) timer.current = setTimeout(() => formRef.current?.requestSubmit(), NEXT_MS);
   }
 
   /** A box just left: say what is wrong with what was written, but never nag about an empty one. */
