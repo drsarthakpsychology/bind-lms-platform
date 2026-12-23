@@ -40,13 +40,13 @@ export function quietTag(lastSeen: string | null, createdAt: string | null, now:
   return age >= QUIET_DAYS * DAY_MS ? "Never opened" : null;
 }
 
-export type OpdDay = { assignmentId: string; date: string; state: string; extra?: boolean };
+export type OpdDay = { assignmentId: string; date: string; state: string; extra?: boolean; notMarked?: boolean };
 
 /**
  * How many OPD cases a student is behind, judged only on the days already given
  * (never on the final 8): every past day asks for `perVisit` cases, up to the
  * student's total. Not counted against them: days on approved leave or days
- * off, voluntary extra days, today, and days whose cases are sent and waiting
+ * off, voluntary extra days, days the admin has not marked yet, today, and days whose cases are sent and waiting
  * for the admin.
  */
 export function casesBehind(input: {
@@ -61,7 +61,7 @@ export function casesBehind(input: {
   let days = 0;
   let waiting = 0;
   for (const v of input.visits) {
-    if (v.date >= input.today || v.state === "on_leave" || v.extra) continue;
+    if (v.date >= input.today || v.state === "on_leave" || v.extra || v.notMarked) continue;
     days++;
     if (input.waiting.has(v.assignmentId) && v.state !== "done") waiting++;
   }

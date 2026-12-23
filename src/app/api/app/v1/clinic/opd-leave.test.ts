@@ -159,7 +159,7 @@ describe("OPD leave", () => {
     expect(days(S)).not.toContain(day);
   });
 
-  it("declined with a reason: nothing moves, no leave used; not there that day counts as missed", async () => {
+  it("declined with a reason: nothing moves, no leave used; marked Absent that day counts as missed", async () => {
     await published();
     const before = rowsOf(S);
     const day = String(before[0]!.date);
@@ -169,6 +169,9 @@ describe("OPD leave", () => {
     expect(tables().clinic_leave_requests![0]).toMatchObject({ status: "rejected", decision_note: "We need you that day" });
     expect(await used()).toMatchObject({ used: 0 });
     vi.setSystemTime(Date.parse(`${day}T20:00:00Z`));
+    expect(await used()).toMatchObject({ used: 0 }); // nobody marked it yet
+    const s = tables().clinic_sessions!.find((x) => x.date === day && x.kind === `opd_${before[0]!.batch}`)!;
+    (tables().clinic_attendance ??= []).push({ id: "abs", session_id: s.id, user_id: S, in_at: null, out_at: null });
     expect(await used()).toMatchObject({ used: 1 });
   });
 

@@ -226,7 +226,7 @@ export function clockOf(iso: string | null | undefined): string {
 }
 
 /** Online attendance on a student's session (docs/app/ONLINE_ATTENDANCE.md), as the server says it. */
-export type OnlineMark = { online?: boolean; onlineHeld?: boolean } | null | undefined;
+export type OnlineMark = { online?: boolean; onlineHeld?: boolean; /** An OPD day the admin has not marked yet. */ notMarked?: boolean } | null | undefined;
 
 /** "Present, online" (watched the recording, full present) or "Online" (given, counted once the class is over; never "waiting", which reads like a request not yet decided); null otherwise. */
 export function onlineWord(s: AttendState, o?: OnlineMark): string | null {
@@ -250,10 +250,12 @@ export function scanOpen(s: Scannable): boolean {
  */
 export const offerScan = (d: { scan?: boolean; sessions: readonly Scannable[] } | null | undefined): boolean => !d || (d.scan ?? d.sessions.some((s) => !isOpdKind(s.kind) && s.status !== "cancelled"));
 
+export const NOT_MARKED = "Not marked yet";
 /** The words for a student's state in a session. `o`: the session's online attendance, when there is any. */
 export function stateWord(s: AttendState, late = false, o?: OnlineMark): string {
   const online = onlineWord(s, o);
   if (online) return online;
+  if (o?.notMarked && s === "upcoming") return NOT_MARKED;
   switch (s) {
     case "upcoming":
       return "Later";
@@ -278,7 +280,7 @@ export function stateWord(s: AttendState, late = false, o?: OnlineMark): string 
 
 export const ROSTER_WORD: Record<RosterState, string> = { in: "In", out: "Left", missing: "Not here", leave: "On leave", no_out: "No scan out", left_early: "Left early (approved)" };
 export const LEAVE_WORD: Record<LeaveStatus, string> = { pending: "Waiting", approved: "Approved", rejected: "Declined", cancelled: "Cancelled" };
-export const VISIT_WORD: Record<OpdVisitStatus, string> = { upcoming: "Coming up", today: "Today", to_log: "Cases to send", sent: "With the admin", logged: "Accepted", absent: "Missed, counted as a leave", leave: "On leave" };
+export const VISIT_WORD: Record<OpdVisitStatus, string> = { upcoming: "Coming up", today: "Today", to_log: "Cases to send", unmarked: "Not marked yet", sent: "With the admin", logged: "Accepted", absent: "Missed, counted as a leave", leave: "On leave" };
 
 /* ------------------------------------------------------------ the code */
 

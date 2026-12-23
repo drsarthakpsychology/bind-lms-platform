@@ -49,6 +49,7 @@ export function myLine(s: ClinicMySession): { text: string; tone: StatusTone } {
     return { text: `${m.status === "late" ? "Late" : "Present"}${d}`, tone: STATUS_TONE[m.status] };
   }
   if (m.onlineHeld && (m.status === "upcoming" || m.status === "absent")) return { text: "Online", tone: "quiet" };
+  if (m.notMarked) return { text: "Not marked yet", tone: "quiet" };
   if (m.status === "upcoming" && !s.required) return { text: s.kind.startsWith("opd") ? "Not your day" : "Optional", tone: "quiet" };
   return { text: STATUS_LABEL[m.status], tone: STATUS_TONE[m.status] };
 }
