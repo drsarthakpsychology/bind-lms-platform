@@ -88,7 +88,7 @@ const D: Draft[] = [
     options: ["F = 4.00, η² = .23", "F = 4.00, η² = .30", "F = 3.00, η² = .23", "F = 0.30, η² = .77"],
     answer: 0,
     explanation:
-      "Step 1: df_between = k − 1 = 3; df_within = N − k = 40. Step 2: SS_within = 520 − 120 = 400. Step 3: MS_between = 120/3 = 40; MS_within = 400/40 = 10. Step 4: F = 40/10 = 4.00. Step 5: η² = SS_between/SS_total = 120/520 = .23. η² = .30 divides 120 by 400 (SS_within) instead of SS_total. F = 3.00 uses the wrong df. 'F = 0.30, η² = .77' inverts the ratios.",
+      "Step 1: df_between = k − 1 = 3; df_within = N − k = 40. Step 2: SS_within = 520 − 120 = 400. Step 3: MS_between = 120/3 = 40; MS_within = 400/40 = 10. Step 4: F = 40/10 = 4.00. Step 5: η² = SS_between/SS_total = 120/520 = .23. η² = .30 divides 120 by 400 (SS_within) instead of SS_total. F = 3.00 uses the wrong df. 'F = 0.30, η² = .77' divides the two SS without using df, and gives the unexplained share as η².",
     module: "exam-prep",
     ref: "standard stats",
   },
@@ -295,10 +295,10 @@ const D: Draft[] = [
     difficulty: 3,
     type: "numerical",
     stem: "After a one-way ANOVA with 9 participants per group, MS_within = 16 and the critical studentised range value is q = 3.53. Using HSD = q√(MS_within/n), what is Tukey's honestly significant difference?",
-    options: ["1.33", "4.71", "6.27", "18.83"],
+    options: ["1.33", "4.71", "6.28", "18.83"],
     answer: 1,
     explanation:
-      "Step 1: MS_within/n = 16/9 = 1.778. Step 2: √1.778 = 1.333. Step 3: HSD = 3.53 × 1.333 = 4.71. Any two group means that differ by more than 4.71 points are significantly different. 1.33 is the square-root term alone. 6.27 multiplies q by √(16/5). 18.83 forgets the square root (3.53 × 16/3).",
+      "Step 1: MS_within/n = 16/9 = 1.778. Step 2: √1.778 = 1.333. Step 3: HSD = 3.53 × 1.333 = 4.71. Any two group means that differ by more than 4.71 points are significantly different. 1.33 is the square-root term alone. 6.28 leaves out the square root (3.53 × 16/9). 18.83 takes the square root of n only (3.53 × 16/3).",
     module: "exam-prep",
     ref: "standard stats",
   },
@@ -799,7 +799,7 @@ const D: Draft[] = [
     options: ["F = 5.00, SS_between = 135", "F = 5.00, SS_between = 15", "F = 0.20, SS_between = 135", "F = 4.05, SS_between = 360"],
     answer: 0,
     explanation:
-      "Step 1: F = MS_between/MS_within = 45/9 = 5.00. Step 2: SS_between = MS_between × df_between = 45 × 3 = 135. SS_between = 15 divides MS by df instead of multiplying. F = 0.20 inverts F. 'F = 4.05, SS_between = 360' has no basis in the formulas.",
+      "Step 1: F = MS_between/MS_within = 45/9 = 5.00. Step 2: SS_between = MS_between × df_between = 45 × 3 = 135. SS_between = 15 divides MS by df instead of multiplying. F = 0.20 inverts F. SS = 360 is SS_within (9 × 40), and F = 4.05 has no basis in the formulas.",
     module: "exam-prep",
     ref: "standard stats",
   },

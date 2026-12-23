@@ -73,7 +73,7 @@ const D: Draft[] = [
     options: ["χ² = 3.33; not significant", "χ² = 6.67; significant", "χ² = 6.67; not significant", "χ² = 20.00; significant"],
     answer: 1,
     explanation:
-      "Step 1: expected count in each slot = 90/3 = 30. Step 2: (O − E)²/E = (40 − 30)²/30 + (30 − 30)²/30 + (20 − 30)²/30 = 100/30 + 0 + 100/30. Step 3: χ² = 6.67, with df = 3 − 1 = 2. Step 4: 6.67 > 5.99, so the slots are not equally popular. 3.33 counts only one of the two deviations. 20.00 forgets to divide by E. 'χ² = 6.67; not significant' gets χ² right but compares it wrongly with the critical value.",
+      "Step 1: expected count in each slot = 90/3 = 30. Step 2: (O − E)²/E = (40 − 30)²/30 + (30 − 30)²/30 + (20 − 30)²/30 = 100/30 + 0 + 100/30. Step 3: χ² = 6.67, with df = 3 − 1 = 2. Step 4: 6.67 > 5.99, so the slots are not equally popular. 3.33 counts only one of the two deviations. 20.00 just adds the sizes of the deviations (10 + 0 + 10), without squaring or dividing by E. 'χ² = 6.67; not significant' gets χ² right but compares it wrongly with the critical value.",
     module: "exam-prep",
     ref: "standard stats",
   },
@@ -151,10 +151,10 @@ const D: Draft[] = [
     difficulty: 4,
     type: "numerical",
     stem: "For the earlier 2 × 2 table (expected counts 20, 30, 20, 30; each |O − E| = 10), what is the chi-square value with Yates' continuity correction, which subtracts 0.5 from each |O − E| before squaring?",
-    options: ["14.25", "15.04", "16.67", "18.38"],
+    options: ["13.50", "15.04", "16.67", "18.38"],
     answer: 1,
     explanation:
-      "Step 1: corrected |O − E| = 10 − 0.5 = 9.5, and 9.5² = 90.25. Step 2: Σ(1/E) = 1/20 + 1/30 + 1/20 + 1/30 = .05 + .0333 + .05 + .0333 = .1667. Step 3: χ²_Yates = 90.25 × .1667 = 15.04. The correction always lowers χ², which makes the test more conservative. 16.67 is the uncorrected value. 18.38 adds 0.5 instead of subtracting. 14.25 subtracts 1 instead of 0.5.",
+      "Step 1: corrected |O − E| = 10 − 0.5 = 9.5, and 9.5² = 90.25. Step 2: Σ(1/E) = 1/20 + 1/30 + 1/20 + 1/30 = .05 + .0333 + .05 + .0333 = .1667. Step 3: χ²_Yates = 90.25 × .1667 = 15.04. The correction always lowers χ², which makes the test more conservative. 16.67 is the uncorrected value. 18.38 adds 0.5 instead of subtracting. 13.50 subtracts 1 instead of 0.5.",
     module: "exam-prep",
     ref: "Yates 1934",
   },
@@ -449,7 +449,7 @@ const D: Draft[] = [
     options: [".011", ".021", ".055", ".107"],
     answer: 1,
     explanation:
-      "Step 1: under H0, improvements and declines are equally likely, so the number improving follows a binomial distribution with n = 10, p = .5. Step 2: P(9 or 10 improve) = [C(10,9) + C(10,10)]/2¹⁰ = (10 + 1)/1024 = .0107. Step 3: two-tailed p doubles this: .0215, about .021. This is significant at .05. .011 is the one-tailed p. .055 and .107 come from adding the wrong binomial terms.",
+      "Step 1: under H0, improvements and declines are equally likely, so the number improving follows a binomial distribution with n = 10, p = .5. Step 2: P(9 or 10 improve) = [C(10,9) + C(10,10)]/2¹⁰ = (10 + 1)/1024 = .0107. Step 3: two-tailed p doubles this: .0215, about .021. This is significant at .05. .011 is the one-tailed p. .055 is the chance of 8 or more, one outcome too many. .107 has the decimal point of .0107 in the wrong place.",
     module: "exam-prep",
     ref: "standard stats",
   },

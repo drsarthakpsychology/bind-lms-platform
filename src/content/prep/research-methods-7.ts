@@ -450,7 +450,7 @@ const D: Draft[] = [
     options: ["10%", "80%", "85%", "90%"],
     answer: 3,
     explanation:
-      "Percentage agreement = agreements/(agreements + disagreements) × 100 = 45/50 × 100 = 90%. 10% is the disagreement rate, not the agreement rate. 80% and 85% come from subtracting the disagreements twice or similar errors. Percentage agreement is easy to calculate but does not correct for chance agreement.",
+      "Percentage agreement = agreements/(agreements + disagreements) × 100 = 45/50 × 100 = 90%. 10% is the disagreement rate, not the agreement rate. 80% takes the 5 disagreements away twice (40/50). 85% does not follow from these counts. Percentage agreement is easy to calculate but does not correct for chance agreement.",
     module: "assessment",
     ref: "Cooper, Heron & Heward ch.5",
   },

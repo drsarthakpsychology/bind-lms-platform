@@ -139,7 +139,7 @@ export const QUESTIONS_5: PrepQuestion[] = [
     options: ["6.0", "3.0", "4.5", "5.0"],
     answer: 3,
     explanation:
-      "Weights: FC = 0.5, CF = 1.0, C = 1.5. WSumC = 3(0.5) + 2(1.0) + 1(1.5) = 1.5 + 2 + 1.5 = 5.0. 6.0 is the unweighted count. 3.0 weights every response at 0.5. 4.5 reverses the FC and C weights. Colour naming (Cn) is not included in WSumC.",
+      "Weights: FC = 0.5, CF = 1.0, C = 1.5. WSumC = 3(0.5) + 2(1.0) + 1(1.5) = 1.5 + 2 + 1.5 = 5.0. 6.0 is the unweighted count. 3.0 weights every response at 0.5. 4.5 gives pure C a weight of 1.0 instead of 1.5. Colour naming (Cn) is not included in WSumC.",
     module: M,
     ref: "Exner 2003 ch. 7",
   },
@@ -169,7 +169,7 @@ export const QUESTIONS_5: PrepQuestion[] = [
     options: [".29", ".67", ".40", ".60"],
     answer: 2,
     explanation:
-      "Afr = responses to VIII to X ÷ responses to I to VII = 6 / (21 − 6) = 6/15 = .40, which is low for adults and suggests avoidance of emotional stimulation. .29 is 6/21, dividing by total R. .67 and .60 come from inverting or miscounting the card groups.",
+      "Afr = responses to VIII to X ÷ responses to I to VII = 6 / (21 − 6) = 6/15 = .40, which is low for adults and suggests avoidance of emotional stimulation. .29 is 6/21, dividing by total R. .60 divides by 10 and .67 divides by 9, both miscounting the 15 responses to the first seven cards.",
     module: M,
     ref: "Exner 2003 ch. 7",
   },
@@ -196,10 +196,10 @@ export const QUESTIONS_5: PrepQuestion[] = [
     difficulty: 4,
     type: "numerical",
     stem: "A protocol has M = 7 and WSumC = 2.5. Its es variables are FM 4, m 2, SumC' 1, SumT 1, SumV 0, SumY 2. What is the raw difference EA − es, and what D score does it yield (differences from −2.5 to +2.5 convert to D = 0)?",
-    options: ["+0.5; D = 0", "−0.5; D = 0", "−2.5; D = −1", "+3.0; D = +1"],
+    options: ["+0.5; D = 0", "−0.5; D = 0", "−3.0; D = −1", "+3.5; D = +1"],
     answer: 1,
     explanation:
-      "EA = M + WSumC = 9.5. es = FM + m + SumC' + SumT + SumV + SumY = 4 + 2 + 1 + 1 + 0 + 2 = 10. EA − es = −0.5, which lies within ±2.5, so D = 0 (stress tolerance and controls in the expected range). +0.5 reverses the sign. −2.5 and +3.0 come from leaving out components of es (for example, ignoring m and Y or adding them to EA).",
+      "EA = M + WSumC = 9.5. es = FM + m + SumC' + SumT + SumV + SumY = 4 + 2 + 1 + 1 + 0 + 2 = 10. EA − es = −0.5, which lies within ±2.5, so D = 0 (stress tolerance and controls in the expected range). +0.5 reverses the sign. −3.0 leaves WSumC out of EA (7 − 10). +3.5 leaves m and SumY out of es (9.5 − 6).",
     module: M,
     ref: "Exner 2003 ch. 7",
   },

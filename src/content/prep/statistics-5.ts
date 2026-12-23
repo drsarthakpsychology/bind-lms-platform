@@ -44,7 +44,7 @@ const D: Draft[] = [
     options: ["t = 0.50, df = 25", "t = 2.50, df = 24", "t = 2.50, df = 25", "t = 12.50, df = 24"],
     answer: 1,
     explanation:
-      "Step 1: standard error SE = s/√n = 10/√25 = 10/5 = 2. Step 2: t = (M − μ)/SE = (105 − 100)/2 = 5/2 = 2.50. Step 3: df = n − 1 = 24. 'df = 25' forgets that one degree of freedom is used in estimating the mean. 0.50 divides the difference by the SD instead of the SE. 12.50 multiplies by √n instead of dividing.",
+      "Step 1: standard error SE = s/√n = 10/√25 = 10/5 = 2. Step 2: t = (M − μ)/SE = (105 − 100)/2 = 5/2 = 2.50. Step 3: df = n − 1 = 24. 'df = 25' forgets that one degree of freedom is used in estimating the mean. 0.50 divides the difference by the SD instead of the SE. 12.50 multiplies that 0.50 by n (25) instead of by √n (5).",
     module: "exam-prep",
     ref: "standard stats",
   },

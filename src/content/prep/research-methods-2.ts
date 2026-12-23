@@ -256,7 +256,7 @@ const D: Draft[] = [
     options: ["2.00", "0.38", "1.50", "2.67"],
     answer: 3,
     explanation:
-      "OR = (a × d)/(b × c) = (40 × 80)/(60 × 20) = 3200/1200 = 2.67. Odds of exposure in cases are 40/60 = 0.667, and in controls 20/80 = 0.25; 0.667/0.25 = 2.67. The value 2.00 is the ratio of the proportions exposed (0.40/0.20), which is not the right measure for case-control data. 1.50 confuses odds with a difference. 0.38 is the inverted ratio (1/2.67).",
+      "OR = (a × d)/(b × c) = (40 × 80)/(60 × 20) = 3200/1200 = 2.67. Odds of exposure in cases are 40/60 = 0.667, and in controls 20/80 = 0.25; 0.667/0.25 = 2.67. The value 2.00 is the ratio of the proportions exposed (0.40/0.20), which is not the right measure for case-control data. 1.50 is 60/40, the odds that a case does not report trauma. 0.38 is the inverted ratio (1/2.67).",
     module: "exam-prep",
     ref: "standard epidemiology",
   },

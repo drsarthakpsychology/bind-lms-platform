@@ -244,7 +244,7 @@ export const QUESTIONS_1: PrepQuestion[] = [
     options: ["0.60", "1.34", "1.90", "4.24"],
     answer: 1,
     explanation:
-      "SE(diff) = SD × √(2 − r₁ − r₂) = 3 × √(2 − .89 − .91) = 3 × √.20 = 3 × .447 = 1.34. The value 0.60 is 3 × .20, forgetting the square root. The value 1.90 is roughly √(SEM₁² + SEM₂²) computed with a wrong SEM. The value 4.24 is 3 × √2, the standard error of a difference if both reliabilities were zero.",
+      "SE(diff) = SD × √(2 − r₁ − r₂) = 3 × √(2 − .89 − .91) = 3 × √.20 = 3 × .447 = 1.34. The value 0.60 is 3 × .20, forgetting the square root. The value 1.90 is 1.34 × √2, which counts the errors of the two tests twice. The value 4.24 is 3 × √2, the standard error of a difference if both reliabilities were zero.",
     module: M,
     ref: "Anastasi & Urbina ch. 4",
   },
@@ -805,7 +805,7 @@ export const QUESTIONS_1: PrepQuestion[] = [
     options: ["121.2 to 138.8", "118.2 to 135.8", "124.0 to 136.0", "127.0 to 133.0"],
     answer: 1,
     explanation:
-      "Estimated true score = M + r(X − M) = 100 + .9 × 30 = 127. SE(estimation) = 15 × √(.9 × .1) = 15 × .3 = 4.5. 95% CI = 127 ± 1.96 × 4.5 = 127 ± 8.8, so 118.2 to 135.8. The interval 121.2 to 138.8 centres on 130 with SEM 4.74, ignoring regression to the mean. 124 to 136 is 130 ± 6 and uses no standard formula. 127 to 133 mixes the estimated true score with the obtained score and is far too narrow.",
+      "Estimated true score = M + r(X − M) = 100 + .9 × 30 = 127. SE(estimation) = 15 × √(.9 × .1) = 15 × .3 = 4.5. 95% CI = 127 ± 1.96 × 4.5 = 127 ± 8.8, so 118.2 to 135.8. The interval 121.2 to 138.8 is centred on 130 instead of 127, ignoring regression to the mean. 124 to 136 is 130 ± 6 and uses no standard formula. 127 to 133 mixes the estimated true score with the obtained score and is far too narrow.",
     module: M,
     ref: "Sattler 2008; Nunnally & Bernstein",
   },

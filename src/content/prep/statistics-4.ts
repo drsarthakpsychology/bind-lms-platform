@@ -122,10 +122,10 @@ const D: Draft[] = [
     difficulty: 3,
     type: "numerical",
     stem: "A regression with 5 predictors on 51 participants gives R² = .30. What is the adjusted R²? Use 1 − (1 − R²)(n − 1)/(n − k − 1).",
-    options: [".22", ".24", ".28", ".30"],
+    options: [".22", ".24", ".29", ".30"],
     answer: 0,
     explanation:
-      "Adjusted R² = 1 − (.70 × 50/45) = 1 − .778 = .222. The adjustment penalises predictors that inflate R² by chance, which matters most when n is small relative to k. .30 is unadjusted. .28 and .24 come from using the wrong df, such as 50/49.",
+      "Adjusted R² = 1 − (.70 × 50/45) = 1 − .778 = .222. The adjustment penalises predictors that inflate R² by chance, which matters most when n is small relative to k. .30 is unadjusted. .24 divides by n − k (46) instead of n − k − 1 (45). .29 adjusts for only one predictor (50/49).",
     module: "exam-prep",
     ref: "Field 2018 ch.9",
   },
@@ -172,7 +172,7 @@ const D: Draft[] = [
     options: ["F(3, 100) ≈ 1.43", "F(3, 100) ≈ 3.33", "F(3, 100) ≈ 4.76", "F(5, 100) ≈ 14.29"],
     answer: 2,
     explanation:
-      "ΔR² = .10, with m = 3 added predictors. Numerator = .10/3 = .0333. Denominator = .70/(106 − 5 − 1) = .70/100 = .007. F = .0333/.007 = 4.76 on (3, 100) df, which is significant at .01, since F crit ≈ 3.98. 14.29 forgets to divide ΔR² by the 3 added predictors (.10/.007), and its df are wrong. 1.43 and 3.33 do not follow from the formula; they come from dividing by the wrong quantities.",
+      "ΔR² = .10, with m = 3 added predictors. Numerator = .10/3 = .0333. Denominator = .70/(106 − 5 − 1) = .70/100 = .007. F = .0333/.007 = 4.76 on (3, 100) df, which is significant at .01, since F crit ≈ 3.98. 14.29 forgets to divide ΔR² by the 3 added predictors (.10/.007), and its df are wrong. 1.43 divides .10 by .07, a slip with the decimal point and no division by 3. 3.33 divides .0333 by .01, leaving out 1 − R².",
     module: "exam-prep",
     ref: "Cohen et al. 2003 ch.5",
   },
@@ -702,7 +702,7 @@ const D: Draft[] = [
     options: ["0.07", "0.33", "3.00", "6.75"],
     answer: 2,
     explanation:
-      "Step 1: the t statistic for a regression coefficient tests H0: β = 0 and is the estimate divided by its standard error: t = B/SE. Step 2: t = 0.45/0.15 = 3.00, with n − k − 1 df. With large df, |t| = 3.00 corresponds to p ≈ .003. 0.33 is SE/B, upside down. 0.07 is B × SE. 6.75 is an arithmetic slip.",
+      "Step 1: the t statistic for a regression coefficient tests H0: β = 0 and is the estimate divided by its standard error: t = B/SE. Step 2: t = 0.45/0.15 = 3.00, with n − k − 1 df. With large df, |t| = 3.00 corresponds to p ≈ .003. 0.33 is SE/B, upside down. 0.07 is B × SE. 6.75 is B × SE with the decimal point in the wrong place.",
     module: "exam-prep",
     ref: "Field 2018 ch.9",
   },

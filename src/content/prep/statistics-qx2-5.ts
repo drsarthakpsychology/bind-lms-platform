@@ -12,7 +12,7 @@ export const QUESTIONS: PrepQuestion[] = [
   num("stq2-401", "effect-size-power", 4,
     "Two trials report d = 0.20 (SE 0.10) and d = 0.50 (SE 0.20). What is the fixed-effect (inverse-variance weighted) pooled d?",
     ["0.35", "0.26", "0.44", "0.32"], 1,
-    "Step 1: weights are 1/SE²: 1/0.01 = 100 and 1/0.04 = 25. Step 2: pooled d = (100 × 0.20 + 25 × 0.50)/125 = (20 + 12.5)/125 = 0.26. The more precise trial counts four times as much. 0.35 is the unweighted mean. 0.44 weights by SE instead of by inverse variance, favouring the less precise trial. 0.32 is close to the random-effects estimate with τ² = .04, which spreads weight more evenly; it is not the fixed-effect answer.",
+    "Step 1: weights are 1/SE²: 1/0.01 = 100 and 1/0.04 = 25. Step 2: pooled d = (100 × 0.20 + 25 × 0.50)/125 = (20 + 12.5)/125 = 0.26. The more precise trial counts four times as much. 0.35 is the unweighted mean. 0.44 weights by variance instead of by inverse variance, favouring the less precise trial. 0.32 is close to the random-effects estimate with τ² = .04, which spreads weight more evenly; it is not the fixed-effect answer.",
     { ref: R }),
   num("stq2-402", "descriptives", 3,
     "In a grouped frequency table (N = 50), the median class is 20 to 29 (exact lower limit 19.5, width 10). The cumulative frequency below this class is 18, and the class frequency is 14. What is the median? Use Mdn = L + [(N/2 − cf)/f] × i.",

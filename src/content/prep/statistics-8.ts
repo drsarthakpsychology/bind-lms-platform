@@ -366,10 +366,10 @@ const D: Draft[] = [
     difficulty: 2,
     type: "numerical",
     stem: "An intelligence test has SD = 15 and reliability .91. What is the standard error of measurement? Use SEM = SD√(1 − r).",
-    options: ["1.35", "4.50", "13.65", "14.30"],
+    options: ["1.35", "4.50", "13.65", "14.31"],
     answer: 1,
     explanation:
-      "Step 1: 1 − r = 1 − .91 = .09. Step 2: √.09 = .30. Step 3: SEM = 15 × .30 = 4.50. So an obtained score typically misses the true score by about 4.5 points. 1.35 forgets the square root (15 × .09). 13.65 multiplies 15 by .91. 14.30 multiplies 15 by √.91.",
+      "Step 1: 1 − r = 1 − .91 = .09. Step 2: √.09 = .30. Step 3: SEM = 15 × .30 = 4.50. So an obtained score typically misses the true score by about 4.5 points. 1.35 forgets the square root (15 × .09). 13.65 multiplies 15 by .91. 14.31 multiplies 15 by √.91.",
     module: "assessment",
     ref: "standard psychometrics",
   },
