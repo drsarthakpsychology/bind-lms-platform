@@ -1654,6 +1654,8 @@ export type ClinicLeaveRequest = {
   createdAt: string;
   /** Admin decision only: the student's bell/push notice could not be written. */
   notifyFailed?: boolean;
+  /** Only on an approval just taken back: OPD days that could not be put back (give the student a day), and new days that stay because they came. */
+  daysBack?: { missing: string[]; kept: string[] };
 };
 export type ClinicLeaveBalance = { allowance: number; used: number; pending: number; left: number };
 
@@ -1936,7 +1938,7 @@ export type ClinicTrackerRow = {
   opd?: boolean;
 };
 /** GET /clinic/admin/trackers?cohort= */
-export type ClinicTrackers = { v: 1; cohortId: string; rows: ClinicTrackerRow[]; /** Attendance a certificate needs in this batch, in percent (75 when absent: older servers). Set with PUT /clinic/admin/attendance-min. */ attendanceMin?: number };
+export type ClinicTrackers = { v: 1; cohortId: string; rows: ClinicTrackerRow[]; /** Attendance a certificate needs in this batch, in percent (80 when absent: older servers). Set with PUT /clinic/admin/attendance-min. */ attendanceMin?: number };
 /** GET /clinic/admin/students/:id?cohort= */
 export type ClinicStudentDetail = {
   v: 1;
@@ -2203,7 +2205,8 @@ export type ClinicMyTeamRoundFields = { mode?: "rotation" | "round"; chatLink?: 
 /** Rows of GET /clinic/admin/opd/day-requests (`?kinds=all` adds change requests; default fixed weekday rows only). */
 export type ClinicDayRequestRoundFields = { kind?: "weekday" | ClinicChangeKind; fromDate?: string | null; toBatch?: ClinicBatch | null; replacements?: ClinicMakeupOption[] };
 /** POST /clinic/admin/opd/day-requests/:id: for change requests, what to apply on approve. `toDate: null` = no replacement. */
-export type ClinicDayDecisionRoundFields = { apply?: { toDate?: string | null; /** The time of day the admin picked for the replacement date. */ toBatch?: ClinicBatch; toTeamId?: string } };
+export type ClinicPartnerChoice = "together";
+export type ClinicDayDecisionRoundFields = { apply?: { /** Needed when the student travels with someone this would part them from: they move together. */ partners?: ClinicPartnerChoice; toDate?: string | null; /** The time of day the admin picked for the replacement date. */ toBatch?: ClinicBatch; toTeamId?: string } };
 /** GET /clinic/admin/opd/teams and /schedule */
 export type ClinicTeamsModeFields = { mode?: "rotation" | "round" };
 
@@ -3452,6 +3455,8 @@ export type ClinicRequestItem = {
   note: string | null;
   createdAt: string;
   decidedAt: string | null;
+  /** Travels with someone it would part from: Approve then needs `partners` (they all move together). `note`: what the others asked for. */
+  partners?: { names: string; note: string | null };
   /** Leaves it uses and how many the student has left (null: it uses none). */
   leaves: { uses: number; left: number; over: boolean } | null;
 };
@@ -3462,8 +3467,9 @@ export type ClinicRequests = {
   canWrite: boolean;
   sections: Record<ClinicRequestSection, { waiting: ClinicRequestItem[]; decided: ClinicRequestItem[] }>;
 };
-export type ClinicRequestDecideBody = { source: ClinicRequestSource; id: string; decision: "approve" | "decline" | "take_back"; note?: string };
-export type ClinicRequestDecideResult = { ok: true; status: ClinicRequestItem["status"]; message: string };
+export type ClinicRequestDecideBody = { source: ClinicRequestSource; id: string; decision: "approve" | "decline" | "take_back"; note?: string; /** The admin saw that their travel partners move too. */ partners?: ClinicPartnerChoice };
+/** `giveDay`: OPD days the student still needs (they could not be put back, or no other day was given). */
+export type ClinicRequestDecideResult = { ok: true; status: ClinicRequestItem["status"]; message: string; giveDay?: { userId: string; dates: string[] } };
 
 /* ------------------------------------- one case PDF for one OPD day (23 Dec 2026) */
 
@@ -3498,6 +3504,8 @@ export type ClinicAdminVisitCase = ClinicVisitCase & {
   roll: string | null;
   /** The attendance on that day now. */
   attendance: "none" | "present" | "absent";
+  /** Every PDF of that day, newest first (older apps sent one for each case). */
+  files?: { paperId: string; name: string | null }[];
 };
 /** GET /clinic/admin/opd/visits */
 export type ClinicAdminVisitCases = {
@@ -3512,5 +3520,6 @@ export type ClinicAdminVisitCases = {
   notSent: ClinicAdminVisitCase[];
 };
 /** POST /clinic/admin/opd/visits/:paperId */
-export type ClinicVisitDecideBody = { decision: "accept" | "send_back" | "take_back"; note?: string };
+/** `cases`: the number on the admin's screen. Accept needs it, and is refused when the student changed it since. */
+export type ClinicVisitDecideBody = { decision: "accept" | "send_back" | "take_back"; note?: string; cases?: number };
 export type ClinicVisitDecideResult = { state: ClinicVisitCaseState; message: string };

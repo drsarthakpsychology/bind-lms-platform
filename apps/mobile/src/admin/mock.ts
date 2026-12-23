@@ -714,7 +714,7 @@ export async function adminRoute(req: RawRequest, role: "admin" | "view_admin", 
   }
   if (is("POST", "/admin/certificates/attendance")) {
     const ids = (Array.isArray(body.userIds) ? body.userIds : []) as string[];
-    return ok({ min: Object.fromEntries(ids.map((id) => [id, 75])), percent: Object.fromEntries(ids.map((id, i) => [id, i % 2 ? 90 : 62])) });
+    return ok({ min: Object.fromEntries(ids.map((id) => [id, 80])), percent: Object.fromEntries(ids.map((id, i) => [id, i % 2 ? 90 : 62])) });
   }
   if (is("POST", "/admin/certificates/preview")) return ok(mockDrawing(body));
   if (is("POST", "/admin/certificates/anyone/preview")) {

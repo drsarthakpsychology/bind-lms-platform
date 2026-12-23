@@ -21,6 +21,7 @@ export const REQUEST_SECTIONS: { id: W.ClinicRequestSection; title: string; none
 function readItem(v: unknown, section: W.ClinicRequestSection): W.ClinicRequestItem | null {
   const r = obj(v);
   if (!str(r.id)) return null;
+  const p = r.partners && typeof r.partners === "object" ? obj(r.partners) : null;
   const l = r.leaves && typeof r.leaves === "object" ? obj(r.leaves) : null;
   return {
     id: str(r.id),
@@ -36,6 +37,7 @@ function readItem(v: unknown, section: W.ClinicRequestSection): W.ClinicRequestI
     createdAt: str(r.createdAt),
     decidedAt: strOr(r.decidedAt),
     leaves: l ? { uses: num(l.uses), left: num(l.left), over: bool(l.over) } : null,
+    ...(p && str(p.names) ? { partners: { names: str(p.names), note: strOr(p.note) } } : {}),
   };
 }
 
@@ -56,7 +58,11 @@ export function readRequests(v: unknown): W.ClinicRequests {
   };
 }
 
-export const readDecided = (v: unknown): W.ClinicRequestDecideResult => ({ ok: true, status: oneOf(obj(v).status, ["waiting", "approved", "declined"] as const, "waiting"), message: str(obj(v).message, "Saved.") });
+export const readDecided = (v: unknown): W.ClinicRequestDecideResult => {
+  const r = obj(v);
+  const g = r.giveDay && typeof r.giveDay === "object" ? obj(r.giveDay) : null;
+  return { ok: true, status: oneOf(r.status, ["waiting", "approved", "declined"] as const, "waiting"), message: str(r.message, "Saved."), ...(g && str(g.userId) ? { giveDay: { userId: str(g.userId), dates: arr(g.dates).map((d) => str(d)).filter(Boolean) } } : {}) };
+};
 
 /** "Uses 1 leave, 2 left" or "Uses 1 leave, none left"; null when it uses none. */
 export function requestCost(l: W.ClinicRequestItem["leaves"]): string | null {
@@ -103,7 +109,7 @@ export function readAdminVisits(v: unknown): W.ClinicAdminVisitCases {
       .map((i): W.ClinicAdminVisitCase | null => {
         const c = readVisitCase(i);
         const o = obj(i);
-        return c && str(o.userId) ? { ...c, userId: str(o.userId), name: strOr(o.name), roll: strOr(o.roll), attendance: oneOf(o.attendance, ["none", "present", "absent"] as const, "none") } : null;
+        return c && str(o.userId) ? { ...c, userId: str(o.userId), name: strOr(o.name), roll: strOr(o.roll), attendance: oneOf(o.attendance, ["none", "present", "absent"] as const, "none"), files: arr(o.files).map((f) => ({ paperId: str(obj(f).paperId), name: strOr(obj(f).name) })).filter((f) => f.paperId) } : null;
       })
       .filter((i): i is W.ClinicAdminVisitCase => !!i);
   return { v: 1, ready: bool(r.ready), cohorts: arr(r.cohorts).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id), cohortId: strOr(r.cohortId), waiting: list(r.waiting), sentBack: list(r.sentBack), accepted: list(r.accepted), notSent: list(r.notSent) };

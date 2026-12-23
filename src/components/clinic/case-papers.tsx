@@ -20,7 +20,8 @@ import { uploadPaper, xhrPutWithHeaders, type PutFn } from "./paper-upload";
 type R<T> = { ok: true; data: T } | { ok: false; error: string; code?: string };
 export type PaperActions = {
   start: (caseId: string, body: { kind: ClinicOpdPaperKind; clientId: string; bytes: number; name?: string }) => Promise<R<ClinicOpdPaperUpload>>;
-  finish: (paperId: string) => Promise<R<ClinicOpdPaperDone>>;
+  /** `detailsRemoved`: the student's tick; the server refuses without it. */
+  finish: (paperId: string, detailsRemoved: boolean) => Promise<R<ClinicOpdPaperDone>>;
   link: (paperId: string) => Promise<R<ClinicOpdFileLink>>;
   takeBack: (paperId: string) => Promise<R<ClinicOpdCase>>;
 };
@@ -111,7 +112,7 @@ function PaperSlot({ c, p, many, maxBytes, actions, put, clean, onSent }: { c: C
     if (!j) return;
     ctl.current = new AbortController();
     setPhase({ at: "sending", pct: 0 });
-    const r = await uploadPaper({ file: j.file, caseId: c.id, kind: p.kind, clientId: j.clientId, maxBytes, start: actions.start, finish: actions.finish, put, onProgress: (pct) => setPhase({ at: "sending", pct }), signal: ctl.current.signal });
+    const r = await uploadPaper({ file: j.file, caseId: c.id, kind: p.kind, clientId: j.clientId, maxBytes, start: actions.start, finish: (paperId) => actions.finish(paperId, true), put, onProgress: (pct) => setPhase({ at: "sending", pct }), signal: ctl.current.signal });
     if (r.ok) {
       job.current = null;
       setPhase({ at: "done" });
